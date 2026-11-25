@@ -44,9 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -236,10 +237,12 @@ two-step law gives thermal suppression for the unresummed seed
 masks and their four ordered contacts. A local gauge comparison
 and a symmetric Haar translation give a positive signed reserve
 for arbitrary selected current roots under the full two-kernel
-law. A Gaussian forest expansion controls the warm fluctuation
-normalizer on connected live supports at fixed exterior.
-The full exterior dependence, the connected physical bad sectors
-and iteration remain open.
+law. A supported Gaussian forest expansion controls the warm
+fluctuation normalizer as the regular exterior varies, with four
+thermally scaled ordered responses. A local source changes its
+centered log normalization by a constant per selected face.
+The connected physical bad-region normalization and iteration
+remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -24147,12 +24150,447 @@ The scalar term \(H(0,z;V)\) keeps its actual
 retained interaction. These analytic
 representations apply at globally regular curved
 retention and fixed first generated depth.
-The remaining exterior calculation concerns the
-fluctuation factor \(\Xi_{\mathrm{warm}}\) when its
-Gaussian law and its factors both vary with the
-exterior. The physical bad-region weights and their
-normalization require a separate estimate for the
-running step.
+The following calculation treats the fluctuation
+factor with its varying Gaussian law. It uses these
+stationary coefficients at the same retained
+fields and free masks.
+
+\paragraph{The warm normalizer with its exterior arguments.}
+\label{par:ym-warm-varying-exterior}
+Keep the first generated two-kernel geometry,
+arbitrary free roots \(D\), regular retained
+fields \(V\) and thermal held logarithms \(z\).
+Use a common bound \(a=C_0p/\sqrt\beta\)
+for the retained chords and the held scalar
+logs, with \(C_0\geq1\) fixed. Use the frozen
+\(p=p_0(1+\log\beta_{\rm start})^2\), with
+\(p_0\) fixed and \(\beta_{\rm start}\) comparable
+to \(\beta\) in this first generated step.
+The coupling floor below may depend on those
+fixed choices. All constants
+below precede torus size, the mask, the fields
+and the selection of the source. We prove an
+exact support expansion of \(\log\Xi_{\rm warm}\)
+on this retained class. Its absolute incidence
+row at \(W_2\), including the first four
+thermally scaled ordered responses of retained
+links and held rooted variables, is at most
+\begin{equation}\label{eq:ym-warm-exterior-row}
+ C_1\bigl(p^3/\sqrt\beta+e^{-c_1p^2}\bigr).
+\end{equation}
+The supremum of each coefficient and response
+is taken before the sum through a marked link.
+The caps in this statement are the translated
+root caps of \eqref{eq:ym-warm-forest-normalization}.
+
+\emph{Ordered probes in the exact factors.}
+To track four contacts, at each exterior variable
+use four slots of left group rotations. A slot is
+the exponential of a complexified quaternion
+tangent, with three scalar coefficients. Put
+later slots to the left. Differentiating one scalar
+from each of \(k\) distinct slots at zero and
+contracting with the \(k\) frames gives the
+specified ordered derivative, even if some links
+coincide. Held variables use the log of the
+resulting local group product in the same rooted
+chart. The matrix log series near the identity
+has an absolute local coefficient row \(O(a)\)
+on the probe polydisc of radius \(2a\).
+
+For the proof of \eqref{eq:ym-sourced-curved-center}
+one now includes these slot variables. Choose
+\(R_{\rm a}=\min(\delta/2^{15},2^{-28})\) for the
+primitive analytic discs and
+\(r_{\rm a}=R_{\rm a}\min(\delta/2^{20},2^{-22})\)
+for their Taylor sums. An integer pair of length
+cost \(b\) reads at most \(b\) rooted inputs and
+\(b\) retained inputs. Its group words cost at
+most \(e^{20R_{\rm a} b}\) on the primitive disc.
+The Taylor mass at \(2r_{\rm a}\) costs at most
+\(\exp(120r_{\rm a}b/R_{\rm a})\). Together with
+\(W_4\) the exponent is less than \(\delta b/32\).
+The matrix realization and the radial branch
+at the aligned unit means give the uniform
+analytic rows for the short factors as well.
+The original factor constants stay in \(H\).
+The stationary substitution then gives the same
+supported \(O(a)\) bound in the coefficient norm
+at radius \(2a\), treating the held logarithms
+and the probe perturbations as inputs of that
+size. In particular the stationary covariance
+has a supported expansion
+\[
+ C^b=C^0+\Delta C,\qquad C^0=(P^0)^{-1},\qquad
+ \|\Delta C\|_{\#,4}+\|\Delta C\|_{\mathrm{inc},4}\leq C_2 a .
+\]
+The norms of a probe series include the
+absolute coefficient sum at radius \(2a\).
+The real aligned covariance \(C^0\) is computed
+at zero held logarithms and zero probes. The
+Neumann expansion of the supported stationary
+Hessian is valid with this coefficient norm.
+
+\emph{Local covariance and its supported tail.}
+Let \(A\) consist of the terms of \(C^0\) with
+\(|S|+\tau_{\rm S}(S)\leq R\), for a fixed
+large \(R\). Symmetrize the labeled expansions
+with their transposes first. Put \(E=C^b-A\).
+The \(W_3\) absolute row and column bound of
+\(E\) is at most
+\(\epsilon_R=\|C^0\|_{\#,4}e^{-\eta R}+C_2a\).
+For \(Y\subset D\), the restriction \(A_Y\)
+has range \(R\) and reads the union of the
+radius-\(R\) halos of \(Y\). Forest weakening
+between disjoint active sets is a Schur product
+with a positive matrix of diagonal one. Thus
+every such weakened \(A_Y\) is between
+\((m/2)I\) and \(M_0 I\) for \(M_0=M+1\),
+if \(\epsilon_R\leq\min(1,m/2)\).
+The same weakening preserves the absolute
+tail bound. We use \(A,E\) also for these
+restrictions and weakenings.
+
+The entrywise supremum of block norms of
+\(A^{-1}\) has row and column bounded by
+\[
+ K_R=\max\left(1,\frac{c(1+R)^4}{2M_0}
+        \sum_{n\geq0}(1+n)^4(1-m/(4M_0))^n\right).
+\]
+Indeed its Neumann series in \(I-A/(2M_0)\)
+has range \(nR\) at order \(n\), and the
+volume bound is polynomial in the radius
+with constant \(c\). This gives the bound on
+the sum of entrywise suprema.
+
+For selected covariance derivative edges choose
+their physical endpoints \(i,k\) and one
+unit symmetric block direction per edge.
+Let \(d_i\) be the endpoint incidence count.
+Give the corresponding scalar variables \(u_e\)
+radii \(\zeta/\sqrt{d_i d_k}\), with
+\[
+ \zeta=\min\bigl(1/(8K_R),1/(32 M_0 K_R^2),m/16\bigr).
+\]
+Choose \(R\) and then the thermal floor so
+\(\epsilon_R\leq\zeta\). This is possible
+since the truncation error is exponential in
+\(R\) and \(K_R\) is polynomial in \(R\).
+The entrywise absolute matrix of the perturbation
+\(B(u)\) in the covariance has operator norm at
+most \(\zeta\) on those radii. The endpoint
+inequality applied to each edge is
+\(2|v_i v_k|/\sqrt{d_i d_k}\leq v_i^2/d_i+v_k^2/d_k\).
+Summing pays each endpoint \(d_i\) times, as
+checked in \ymcomb{EndpointDegree}.
+
+Expand the exact density ratio with \(U=E+B(u)\)
+by its trace logarithm and Neumann series,
+\[
+ \frac{d\gamma_{A+U}}{d\gamma_A}(y)
+ = \exp\left(
+   -\tfrac12\operatorname{tr}\log(I+A^{-1}U)
+   +\tfrac12 y^{\mathsf T}\bigl[A^{-1}-(A+U)^{-1}\bigr]y
+    \right).
+\]
+For the absolute sum of its coefficients use
+the operator bound \(u=K_R(\epsilon_R+\zeta)
+\leq1/4\) on the nonnegative block majorant
+of \(A^{-1}U\). The trace series costs at
+most \((3|Y|/2)\sum_{n\geq1}u^n/n\).
+The quadratic series costs at most
+\(\|y\|^2K_R^2(\epsilon_R+\zeta)/(2(1-u))
+\leq\|y\|^2/(24M_0)\).
+The series conserves all labels of the tail
+entries. Those labels attach at endpoints in
+\(Y\), so the spatial weight charges the base
+carrier, the near halos and the product of
+the weighted tails. The near halos have one
+fixed cost per active root. This expansion
+also applies to the holomorphic probe
+coefficients, since \(A\) is real and independent
+of the probes.
+
+The density of \(\gamma_A\) is bounded by
+\((2M_0/m)^{3|Y|/2}\) times the product Gaussian
+of variance \(M_0\). This common majorant
+allows the sum of suprema of the integrated
+coefficients. After the quadratic charge one
+may use the product variance \(2M_0\) at the
+cost of another fixed exponential in \(|Y|\).
+Distinct sharp-cap failures then cost at most
+\(2^{3/2}e^{-p^2/(8M_0)}\) each. Taking one
+coefficient of every \(u_e\) costs
+\(\zeta^{-|F|}\prod_i d_i^{d_i/2}
+\leq(e^2/\zeta)^{|F|}\prod_i d_i!\).
+The exact forest derivative is the sum of these
+directions multiplied by the corresponding
+supported covariance block coefficients. The
+directions are chosen coefficient by coefficient
+using the norm of each coefficient as a scalar
+majorant. Retained-argument and probe labels
+of these coefficients stay in the expansion.
+
+An incidence mark inside an \(E\) label can
+be counted once by tagging its occurrence in
+the density series. The absolute trace derivative
+in the tagged direction is bounded by
+\(3|Y|K_R/(2(1-u))\) times its weighted block
+norm. The quadratic derivative is bounded by
+\(\|y\|^2K_R^2/(2(1-u)^2)\) times that norm.
+The extra factors of \(|Y|\) and \(\|y\|^2\)
+fit a larger fixed charge per active root and
+the same product variance \(2M_0\). The tagged
+tail block keeps at least one active endpoint
+at which to root the connected sum.
+
+\emph{Activated factors and the exact gas.}
+In each Taylor remainder replace \(y\) by
+the radial clipping of each root to the
+radius-\(p\) ball. The separate product of cap
+indicators gives precisely the original warm
+integral. Expand each clipped remainder in
+monomials of the clipped free variables. All
+nonzero terms have at least three activated
+slots. Each term declares the original
+physical support and all substituted center
+supports. The charges for the Gaussian
+comparisons and near halos just proved cost
+a fixed multiplier \(D_R\) per activated slot.
+Choosing three activated slots in advance
+gives a factor \(\beta(D_Rp/\sqrt\beta)^3\)
+times a uniformly bounded coefficient sum.
+The choice count and one incidence mark cost
+at most a fourth-degree polynomial in the
+Taylor order, paid by reducing the Taylor
+radius by a factor of two. Products in the
+exponential of a single remainder have the
+same original support in common. In its
+absolute incidence bound one can mark one
+factor in that product and sum the others by
+the exponential of the one-factor mass.
+Consequently the absolute \(W_3\) atom row,
+with these charges and \(e^{3\eta |D_f|}\)
+for an active set \(D_f\), is bounded by
+\(\epsilon=C_R(p^3/\sqrt\beta+e^{-c_1p^2})\).
+
+At a finite cutoff the product selects at most
+one atom from each original remainder or cap
+factor. Group selected atoms by connected
+overlap of their active roots. The groups
+have disjoint active sets. Apply the forest
+formula to the covariance between the groups.
+At all evaluation points the Gaussian
+expectation is smooth in the covariance on a
+neighborhood of the positive matrices. A
+smooth extension on the finite edge parameter
+space justifies the formula. Its integrals
+factor over the forest components.
+Each resulting tree component, with its atoms
+and root choices, is one polymer. Two polymers
+are allowed together exactly when their active
+sets are disjoint and their original factor
+labels are disjoint. For the inverse grouping
+take the union of their atoms and the disjoint
+union of their forests. Disjoint active sets
+ensure that the overlap groups reconstructed
+from this union are the original ones. Disjoint
+factor labels ensure a valid original selection.
+Thus the regrouping is exact with unit weight
+for each unordered family. If two atoms come
+from the same original factor, a rule using
+only active overlaps would introduce their
+spurious product even at independent covariance.
+Two allowed polymers may also read the same
+retained link, since that argument is fixed
+in both factors. The two overlap tests use
+the original choices and the Gaussian variables.
+The tail and covariance coefficient series
+can be expanded inside each tree component
+by absolute convergence.
+
+For the bound through an active root, first
+root an overlap tree at an incident atom.
+Increase the coupling floor so \(\epsilon\leq\eta/2\).
+The sum over ordered children divided by
+their factorial pays at most
+\(\exp(\epsilon |D_f|)\) at each parent. The
+remaining \(\exp(2\eta |D_f|)\) is available
+for the covariance tree. Put
+\(K=\max(1,e^2\|C^b\|_{\#,3}/\zeta)\), using
+a uniform coefficient bound. At each active
+root the child-count factorial cancels \(d_i!\),
+leaving the factor \(k_i+1\) at the incoming
+root when there are \(k_i\) children there.
+With child sums bounded by \(\epsilon\),
+the resulting factor at a group of active
+set \(Y_0\) is at most
+\((1-K\epsilon)^{-|Y_0|-1}\leq
+e^{\eta |Y_0|}\) if \(K\epsilon\leq\eta/4\).
+This closes the tree induction. A mark in
+an original declared support roots the
+first overlap tree at that atom. A halo mark
+roots the sum within distance \(R\), of
+bounded capacity. For a mark on a selected
+covariance edge split the tree at that edge
+and keep an incoming flag in each of the two
+sums. The edge is paid by the incidence row
+of \(C^b\). For a marked internal tail term
+use the tagged density bound and root at its
+active endpoint. Its sum over labels is paid
+by the incidence row of \(E\). These four
+choices yield an absolute full physical
+polymer row at \(W_3\) bounded by \(C_R'\epsilon\).
+
+Incompatibility always entails physical
+support intersection, including when the
+polymers share a primitive label. The
+\(W_3\) bound pays for \(W_2\) and the
+cluster criterion with size penalty
+\(\eta|S|\) once \(C_R'\epsilon\leq\eta\).
+The logarithmic series then has the claimed
+incidence bound by the anchored cluster
+sum of \cite[Theorem~1]{ueltschi-cluster-expansions}.
+At fixed volume, let the primitive-factor and
+atom cutoffs increase, keeping the same exact
+stationary center and covariance in every
+approximation. The clipped product converges
+uniformly in the free variables, since the
+sum of the absolute non-cap amplitudes is
+finite at that volume. The absolutely
+summable diagram majorants permit the same
+limit in the connected logarithmic series.
+The real logarithm is determined by the
+positive warm integral. For \(k\leq4\),
+summing the ordered response words extracts
+one coefficient from each of \(k\) probe slots.
+The thermally scaled factor charged to the
+coefficient row is at most
+\(\beta^{-k/2}(2a)^{-k}\leq1\).
+This proves \eqref{eq:ym-warm-exterior-row}
+for the full regular exterior class.
+
+\emph{Localized source entropy in the warm integrals.}
+Give the source a separate strength
+\(\xi_p\in[0,\sigma_E]\) at each current
+plaquette. Declare a link label at its base
+site in its integer-path network. Adding
+that label costs at most \(e^{6\eta}\)
+in the precision estimate, and the supported
+Neumann series still converges at the
+original strength. Keep this label in each
+source factor and derivative. All expansions
+can use the same labels for every \(\xi\),
+including their zero coefficients at \(\xi=0\).
+The logarithm of the determinant and
+\(\log\Xi_{\rm warm}\) have summable absolute
+rows on these extended supports. Changing
+\(\xi\) only at plaquettes of \(T\) changes
+only coefficients meeting their base labels.
+The incident-sum inequality of
+\ymcomb{PolymerGas/SupportIncidence} bounds the change by
+twice the common row times \(|T|\).
+In particular, for
+\(\xi_p=t\beta'/\beta\,{\bf1}_{p\in T}\),
+\begin{equation}\label{eq:ym-warm-sourced-entropy}
+ \left|
+ \log\frac{Z_{\rm warm}(\xi)}{Z_{\rm warm}(0)}
+      +H_\xi(b_\xi)-H_0(b_0)
+ \right|\leq C_3 |T|.
+\end{equation}
+This comparison includes all retained radial
+normalizers and the exact stationary shift.
+Each integral has its own centered caps.
+The corresponding fixed-domain full Haar
+source ratio requires the complementary
+sectors and their regional normalizers.
+
+\emph{Curvature guards on a local mask.}
+\path{fixedChartAction_curved_second_lower_on_support}
+in \ymlean{WilsonHistoryLocalConfinement} shows that
+the term \(216\theta\) in the aligned Hessian bound
+uses only inherited finest plaquettes whose rooted
+supports meet \(D\). Their chords are measured on
+the actual retained lift. Along a direction
+supported in \(D\), every untouched contact
+is constant. Thus the aligned supported
+inverse and determinant apply to this locally
+guarded mask, with arbitrary remote retained
+curvature. The source Hessian estimate is
+uniform in those retained fields. Without a
+source the centered warm calculation also
+applies if the held logarithms in short factors
+meeting \(D\) are thermal. Other short factors
+are scalar in those free variables and stay in
+the cost.
+
+For a selected source, let \(D_{\rm c}\) be its
+current free roots. Evaluate the force at an actual
+base field \(U\) with free coordinates zero, leaving
+its held group letters fixed. Suppose the current
+plaquette chords within the radius-\(2R\) halo of
+\(D_{\rm c}\) are at most \(\theta\), with \(R\geq1\).
+The other current chords may be as large as two.
+Write \(g\) for the labeled gradient of the integer
+pair part of the source in these coordinates, with
+strengths \(\xi_p\). Older roots do not enter this part.
+Then
+\begin{equation}\label{eq:ym-warm-masked-force}
+ \|g\|_{\mathrm{inc},4}\leq C_4\bigl(\theta+2e^{-4\eta R}\bigr),
+ \qquad C_4=2^{12}e^{228\eta}\sigma_E10^{26}\delta^{-8} .
+\end{equation}
+Indeed, \path{pair_force_halo} in \ymlean{WilsonWindingLocality},
+applied in a single coordinate direction, supplies
+the bound \(12\xi_p|c_kc_l|b e^{4\eta b}(\theta+2e^{-4\eta R})\).
+A coordinate rotation in the free chart at zero is
+the left rotation of that root of the base field.
+With the extra base label for \(\xi_p\), a mark has
+at most \(18b\) placements per plane, and each such
+factor has at most \(b\) root outputs with three scalar
+components each. The physical weight costs
+\(e^{24\eta b+4\eta}\). Thus the six planes contribute
+at most \(2^{12}\sigma_E\) times the supremum of
+\(\sum_{k,l}|c_kc_l|b^3e^{28\eta b+4\eta}\), with the
+force factor extracted. Since \(\eta\leq\delta/1024\)
+and \(b=2(|k|_1+|l|_1)+8\), the fourth length moment
+\eqref{eq:ym-winding-fourth-length} bounds that sum by
+\(e^{228\eta}10^{26}\delta^{-8}\). For
+\(R\geq\log(\beta_{\rm start})/(8\eta)\) the tail is at
+most \(\beta_{\rm start}^{-1/2}\). This gives a
+thermal-size supported first jet when the physical
+halo is regular. The actual sector reconstruction
+must establish and pay those guards together with
+the boundary and bulk partition costs.
+
+\emph{Boundary holonomy of a removed region.}
+On a torus of side \(L\geq4\), put the unit
+quaternion \(\mathbf i\) on the direction-zero
+seam at \(x_0=L-1\) and \(\mathbf j\) on the
+direction-one seam at \(x_1=L-1\). Put the identity
+on all other links. The only curved plaquettes
+are the seam-intersection faces in the zero-one
+planes. Remove the interior edges of the side-two
+square based at \((L-2,L-2)\) in each transverse
+slice. Every plaquette supported entirely on the
+fixed links is flat. The square boundary has
+holonomy \(\mathbf i\mathbf j\mathbf i^{-1}\mathbf j^{-1}=-1\).
+For an arbitrary filling, compare the two
+corner-path products in the order
+\(HHVV,HVHV,VHHV,VHVH,VVHH\), where \(H,V\)
+are unit steps in the zero and one directions.
+Consecutive paths differ by one face, and
+their products differ by its curvature chord
+in norm. The triangle inequality shows that
+the sum of the four chords is at least two.
+One chord is at least \(1/2\), and their total
+Wilson cost is at least \(1/2\) by the squared-chord
+identity. Thus even a flat fixed exterior can
+force a bad face in every filling. A normalized
+conditional rare-defect bound from exterior
+plaquettes alone fails for this boundary. The
+physical mask price also contains the retained
+action and the completed-reference partition;
+this example leaves their comparison open.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -31946,7 +32384,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/e6e979c85a3df7373e3858cf8913546015951da0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e6e979c85a}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5a1003cee7e2f9349106867051f08b3d4d2a033c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a1003cee7}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -32130,6 +32568,16 @@ determinant at curved retention are analytic consequences
 in the fixed two-kernel geometry, using
 \eqref{eq:ym-aligned-sourced-inverse} and
 \eqref{eq:ym-sourced-curved-center}.
+\ymcomb{EndpointDegree} gives the normalized
+covariance edge bound. \ymcomb{PolymerGas/SupportIncidence}
+checks the difference bound on absolutely summable
+labeled series. The varying-exterior fluctuation
+row and centered source comparison
+\eqref{eq:ym-warm-exterior-row}--\eqref{eq:ym-warm-sourced-entropy}
+are analytic applications in the translated warm caps.
+\ymlean{WilsonHistoryLocalConfinement} restricts the
+aligned inherited curvature guard to contacts meeting
+the chosen free-root support.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter

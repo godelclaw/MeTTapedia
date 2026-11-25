@@ -4792,8 +4792,18 @@ is at most `10^(-101)` before torus size, retained field and unit
 directions. The paper combines this with a finite-propagation
 polynomial expansion to represent the two-kernel stationary cost,
 inverse and determinant on retained-link supports at globally regular
-curved fields. The varying-exterior fluctuation term, physical bad regions
-and the running step remain open.
+curved fields. The analytic warm fluctuation normalizer also varies the
+regular exterior, with a spatial incidence row bounded by
+`C*(p^3/sqrt(beta) + exp(-c*p^2))` through four thermally scaled
+ordered responses. Its centered source entropy is bounded by `C*card(T)`
+on the moving warm caps. The density comparison uses the degree-normalized
+edge bound in [EndpointDegree.lean](../../Combinatorics/EndpointDegree.lean)
+and the supported sum comparison in
+[SupportIncidence.lean](../../Combinatorics/PolymerGas/SupportIncidence.lean).
+[WilsonHistoryLocalConfinement.lean](WilsonHistoryLocalConfinement.lean)
+checks the aligned curvature guard restricted to inherited plaquettes
+touching a free-root mask. Physical bad-region normalization and the
+running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

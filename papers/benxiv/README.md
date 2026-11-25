@@ -1641,8 +1641,15 @@ complete integer winding Hessian in physical supports at the frozen
 source rate, including retained-link dependence. The analytic
 supported inverse and stationary expansion give the corresponding
 two-kernel cost and determinant at globally regular curved retention.
-The varying-exterior fluctuation series, physical bad sectors and
-running-step estimates remain open.
+With that regular exterior varying, the analytic warm fluctuation
+series has a spatial incidence bound through four thermally scaled
+ordered responses. Localized source entropy on the moving caps
+costs at most a constant per source face after the exact stationary
+cost change is subtracted. Lean localizes the aligned Hessian
+guard to inherited contacts meeting the free mask. A noncommuting
+boundary holonomy can force a bad face even with flat exterior
+plaquettes. The physical mask normalization and running-step
+estimates remain open.
 
 ## Status discipline
 
