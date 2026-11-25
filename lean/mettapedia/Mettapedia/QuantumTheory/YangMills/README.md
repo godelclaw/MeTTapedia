@@ -4739,8 +4739,17 @@ analytic second-response row of the matched older cost is bounded
 by `C*(beta*theta^(1/4)+1+b)` at weight `2*eta`, with all torus
 sizes and winding terms retained. Here `theta` is the maximum
 plaquette chord and `beta-b<=beta'<=beta` is the reference
-coefficient. Connected support bounds for the fluctuating term
-and the signed reserve for the full running step remain open.
+coefficient. At central seam holonomies a one-direction seam
+variation is a flat curve. `centralSeam_hessian_fderiv_eq_zero`
+uses this for the third derivative of any smooth difference
+whose Hessian vanishes on the flat locus. The resulting analytic
+first-response bound is `C*(beta*theta^(11/10)+1+b)`.
+It gives an `exp(o(1)*card(D))` upper bound on the normalized
+full-Haar reference quotient at every free collar `D` with
+the stated thermal pins. For bounded interfaces the same
+quotient has `o(beta)` signed second response, including
+the covariance and the trial contact. Connected support
+bounds and the reserve for the full running step remain open.
 
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any

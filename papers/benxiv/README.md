@@ -1613,8 +1613,14 @@ retained fields. The curved extension bounds the spatial second
 response by `C*(beta*theta^(1/4)+1+b)`, where `theta` is a
 uniform plaquette chord bound and the reference coefficient lies
 in `[beta-b,beta]`. The proof is analytic and uses the Lean-checked
-two-sided full-group cost barrier. The connected support expansion
-and signed reserve of the full running step remain open.
+two-sided full-group cost barrier. The central-seam cancellation
+improves the first response to `C*(beta*theta^(11/10)+1+b)`.
+With thermal pins, a full-Haar comparison at the common trial
+has upper cost `o(1)*card(D)` in the log partition ratio for
+arbitrary free collars `D`. Its signed second response is
+`o(beta)` on bounded interfaces with the actual source and
+both normalizers present. The unrestricted connected support
+expansion and signed reserve of the full running step remain open.
 
 ## Status discipline
 

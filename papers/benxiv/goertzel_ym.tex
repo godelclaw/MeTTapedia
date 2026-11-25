@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f250c2bd76d814fb8939dde1dfb3c3af03eee7d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f250c2bd76d814fb8939dde1dfb3c3af03eee7d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2774d3d201b3163ed0d68ecdd08a6c3be37f4d5e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2774d3d201b3163ed0d68ecdd08a6c3be37f4d5e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/363fbfc6d43f4f77b92682557191f793433837c9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -221,6 +221,10 @@ thermal size $O((1+p^2)/\sqrt\beta)$ near any flat retained field.
 Local gauge comparison of the complete stationary Schur form gives
 a second-response bound \(o(\beta)\) throughout the thermal
 small-plaquette sector, including periodic seams.
+A cancellation at central seam holonomies makes the associated
+first response small along thermal motions. This gives a full-Haar
+collar normalization estimate and pays the signed response of its
+matched quotient on bounded interfaces.
 Connected coefficients of the older integral and regions of
 unrestricted size still require support estimates.
 The full activity expansion remains open.
@@ -22107,6 +22111,298 @@ first generated kinetic reference on the curved regular
 sector. The full current integral still needs its bad-region
 interface bounds and the signed variance comparison.
 
+\paragraph{The first response near central seam holonomies.}
+\label{par:ym-curved-older-first}
+With the same hypotheses as \eqref{eq:ym-curved-older-hessian-row},
+decreasing \(\theta_*\) if necessary, one has
+\begin{equation}\label{eq:ym-curved-older-first-row}
+ \sup_{\ell,V,\mathrm{unit\ frame}}
+ \bigl|D_\ell(-\log W_1-\beta' E^\natural)(V)\bigr|
+ \leq C_1(\beta\theta^{11/10}+1+b).
+\end{equation}
+The supremum uses the same plaquette bound \(\theta\).
+The exponent greater than one gives a small change of the
+incoming comparison factor along thermal boundary motions.
+
+Let \(J(V)\) be the minimum of the primitive classical cost
+at width ratio four. At fixed geometry, the radial corrections
+divided by \(\beta\) converge uniformly to zero on the entire
+group. Indeed \(0\leq\varphi_{4\beta}(r)\leq
+-\log\operatorname{laplace}(4\beta)\) for \(0\leq r\leq1\),
+by \(\log Z_s(r)\leq sr\) and the unit normalization.
+The one-link cost grows at most logarithmically.
+Taking the limit of the actual minima in
+\eqref{eq:ym-curved-older-centered-barrier} yields a unique
+classical minimum with \(\|b_{\rm cl}\|_\infty\leq C_*\theta\).
+Dividing the \(32\eta\) lower Hessian form by \(\beta\)
+and taking the limit gives the same positive classical
+chart reserve, since the radial and Haar Hessians there
+are uniformly bounded. Between \(b_V\) and \(b_{\rm cl}\),
+the inverse of the averaged classical Hessian bounds their
+difference by \(C/\beta\) in sup norm: the difference of
+the stationary forces is \(\beta^{-1}\nabla\mathcal N_\beta\),
+which has a uniform short row. The stationary first
+response is the explicit held-field partial derivative.
+The radial factor is independent of the target link
+in the fixed older chart. The short mixed row bounds
+the difference of the stationary first responses at
+the two centers by \(O(1)\) in unscaled cost.
+The fluctuation part also has \(O(1)\) first response.
+It thus suffices to estimate the first derivative of
+\(L=J-E^\natural\).
+
+Its first and second derivatives are zero at every flat
+field, because the two energies attain zero there and have
+the exact same quadratic form. The classical Schur proof
+of \eqref{eq:ym-curved-older-hessian-row} bounds its
+second row by \(C\theta^{1/4}\). The supported stationary
+expansions and the ordered reference rows give uniform
+third and fourth anchored derivatives in the fixed
+exponential neighborhoods of flat fields. They also give
+these derivatives in simultaneous exponential coordinates,
+by the linkwise smooth frame change on that chart.
+
+For \(\theta>0\) use \(R=8+\lceil\log(1/\theta)/(4\eta)\rceil\).
+On a torus of side greater than \(4(R+1)\), use the
+coordinate-path gauge and move the links of the box
+of radius \(R+1\) about \(\ell\) to identity on short arcs.
+The speeds and the plaquette chords of the interpolated
+field, including the box interface, are \(O((R+1)\theta)\).
+Integrating the second row changes \(D_\ell L\) by
+\(O(((R+1)\theta)^{5/4})\).
+At the field flattened in the box the aligned
+classical old force is zero within radius \(R-4\)
+and \(O((R+1)\theta)\) elsewhere.
+To solve the stationary equation, subtract the aligned
+force and apply the inverse of the Hessian averaged
+along the old center segment. The \(32\eta\) inverse bounds
+the classical center at the roots read by \(\ell\) by
+\(C(R+1)\theta e^{-16\eta(R-8)}\).
+The stationary partial derivative is bounded by this
+center displacement, since it vanishes at the aligned
+mean. In \(D_\ell E^\natural\) every term with a nonzero
+undifferentiated curvature reads outside the flattened box,
+so the long-row estimate gives \(O((R+1)\theta e^{-\eta R})\).
+
+On the smaller torus put \(d_*=L_{\rm side}^2\theta\).
+In the coordinate-path gauge the field moves to the seam
+field of its actual cycle holonomies at link speeds
+\(O(d_*)\), with plaquette chords \(O(d_*)\).
+The second row gives an \(O(d_*^{5/4})\) change
+of the marked first response. At the seam field put
+\(t_*=\max_\mu\|\operatorname{Im}h_\mu\|\).
+For \(t_*>d_*^{2/5}\), rounding into a common plane
+gives a flat field within \(O(d_*^{3/5})\) in left logs.
+The flat first and second jets and the third row then
+give a first response of order \(d_*^{6/5}\).
+For \(t_*\leq d_*^{2/5}\), round to the central signs \(B\).
+The seam log vector \(z\) has sup norm at most \(2t_*\)
+when \(d_*\) is sufficiently small. In the exponential
+chart at \(B\) the Hessian of \(L\) vanishes along
+every single-direction seam ray. Only one central
+holonomy changes along each ray, so that ray is flat.
+Differentiate the zero Hessian and add in the direction
+slot to get
+\[
+    D^3(L\circ\operatorname{rotate}_B)(0)[z,\cdot,\cdot]=0 .
+\]
+Linearity permits the full vector \(z\) even when its
+four components fail to commute. The exact implication
+is \path{centralSeam_hessian_fderiv_eq_zero}
+of \ymlean{WilsonIncomingMixedResponse}.
+Taylor expansion of the marked first response with
+the fourth row costs \(O(t_*^3)=O(d_*^{6/5})\).
+Conversion from the final log frame to the left Lie
+frame costs a bounded factor.
+Since \(d_*\leq16(R+1)^2\theta\), the logarithmic powers
+fit the margin from \(6/5\) to \(11/10\).
+At \(\theta=0\) use the flat first jet directly.
+Adding the stationary and fluctuation corrections and the
+\(O(b)\) kinetic coefficient difference proves
+\eqref{eq:ym-curved-older-first-row}.
+
+\paragraph{Normalized curved collar and its signed response.}
+\label{par:ym-curved-normalized-collar}
+Use the actual two weights \(A,R\) of
+\eqref{eq:ym-matched-flat-collar-jets} with common-trial factor
+\(\lambda_\xi=A(1)/R(1)\), now allowing arbitrary retained
+plaquette chords at most \(2\theta\).
+Both widths are \(4\beta\), \(p=p_0(1+\log\beta)^2\),
+\(p_0\geq1\), \(\theta=p/\sqrt\beta\), and the selected
+source strength satisfies \(0\leq t\leq\sigma_E\).
+The reference coefficient satisfies
+\(\beta-b\leq\beta'\leq\beta\) for fixed \(b\geq0\);
+we take \(\beta\geq\max(1,2b)\).
+For the free current roots \(D\), pin the remaining roots
+within log radius \(2\theta\) about the actual retained
+lift. The older field is integrated over full Haar in \(A\).
+The literal winding reference and selected source
+remain in the weights. Both \(Z_A,Z_R\) integrate
+the same free current roots over the whole group.
+
+On \(W_D(K)\), where the free current roots are within
+log radius \(K\theta\), move them to the trial through
+their one-link arcs. Their total speed integral is at
+most \(K\theta|D|\). The lift and ordered chord bound
+give a plaquette radius at most \((2+12K)\theta\) on the
+motion for \(K\geq2\). Apply
+\eqref{eq:ym-curved-older-first-row} to the incoming ratio:
+\begin{equation}\label{eq:ym-curved-warm-ratio}
+ \left|\log\frac{A(u)}{\lambda_\xi R(u)}\right|
+ \leq d_\beta|D|,\qquad
+ d_\beta=C_K\bigl(\beta\theta^{21/10}+(1+b)\theta\bigr).
+\end{equation}
+The exact outgoing kernel and the complete source
+cancel in this pointwise ratio and remain in the laws.
+
+The root moment \eqref{eq:ym-sourced-full-root-moment}
+on the two-kernel history applies at \(u_V=u_P=2p^2\),
+also under separate caps by the one-root Haar
+precision comparison. Write its entropy as \(h_0+h_1p^2\)
+and choose \(K\) so \(2\sigma_g K^2/\pi^2\geq h_1+1\).
+Every new cap fails with conditional probability at most
+\(q_A=e^{h_0-p^2}\). Sequential conditioning gives
+\(\nu_A(W_D(K))\geq(1-q_A)^{|D|}\) for the actual
+normalized law. The common-event comparison gives
+\begin{equation}\label{eq:ym-curved-full-collar-normalization}
+  \frac{Z_A}{\lambda_\xi Z_R}
+  \leq \exp\bigl((d_\beta-\log(1-q_A))|D|\bigr)
+\end{equation}
+for arbitrary \(D\). The coefficient tends to zero
+for fixed \(p_0,b\), uniformly before volume, sources,
+retained fields and pins.
+
+\emph{Signed comparison at a bounded interface.}
+Fix \(N\) before volume and assume \(|D|\leq N\).
+Vary held physical links by a simultaneous left
+group rotation with generators \(v\) on at most \(N\)
+links disjoint from the free links. Use the same
+physical extension for the trial as for the density.
+There is an error \(\varepsilon_{\beta,N}\to0\) for which
+\begin{equation}\label{eq:ym-curved-normalized-interface-second}
+ \left|\frac{d^2}{d\tau^2}\log
+         \frac{Z_A}{\lambda_\xi Z_R}\right|_{\tau=0}
+ \leq \beta\varepsilon_{\beta,N}\|v\|_2^2 .
+\end{equation}
+The constants and coupling threshold precede volume and
+all boundary and source data.
+
+For the reference cap estimate put \(U_0=U_\xi(1)\),
+\(M=\sum_{i\in D}\psi(u_i)\), and let \(S_{\rm rel}\)
+be half the squared plaquette chord difference between \(U\)
+and \(U_0\), summed over the lattice.
+The trial plaquette chords are \(O(\theta)\).
+Expand the energy difference as squares of row differences
+and cross terms with the trial rows. In the transported
+curvature difference separate the transported plaquette
+difference and the change of transport of the trial
+curvature. Translation and unitary conjugation give an
+\(\ell^2\) bound \(\sqrt{2}\,\text{\path{kernelBudget}}\,
+\sqrt{2S_{\rm rel}}\) for the first part of the two real
+rows. The ordered chord estimate and the length
+moments in the coefficient budget bound the second part
+by \(C\theta\sqrt{2M}\).
+The source square debit including its Wilson reserve
+therefore costs at most
+\(\sigma_E(4 C_E S_{\rm rel}+C\theta^2 M)\) per unit
+\(\beta'\). The inequality
+\(4\sigma_E C_E\leq\kappa/4<\text{\path{wilsonReserve}}/2\)
+pays the curvature term.
+The trial rows have sup norm \(O(\theta)\), and the
+sum of the row differences in \(\ell^1\) is at most
+\(C\sqrt{|D|M}\) by their path incidences.
+These estimates include every selected source anchor.
+
+Use \path{lattice_curved_comparison} for the outgoing
+normalized cost. Its trial paths are within \(4\theta\)
+of the target. The first response costs
+\(C\beta\theta\sqrt{|D|M}\) at the regular trial, using
+the annular radial derivative and \(\beta^{-1}\leq\theta\).
+The error costs \(C\beta\theta M\).
+The relative kernel cost and the remaining
+\((\beta'\text{\path{wilsonReserve}}/2)S_{\rm rel}\)
+pay \(c\beta M\) by \path{rooted_relative_coercivity}.
+For this use its Wilson coefficient is
+\(\beta'\text{\path{wilsonReserve}}/2\) and its width
+is \(4\beta\). The upper bound follows from the same
+ordered chord estimates for the relative terms and
+square rows. Shrinking the geometric window and
+completing the square in \(\sqrt M\) gives
+\[
+ c\beta M-Cp^2|D|\leq -\log R(u)+\log R(1)
+                   \leq C\beta M+Cp^2|D|
+\]
+on the entire group, with \(c,C>0\) before \(D\).
+The reference probability of \(W_D(K)^c\) is at most
+\((2C/c)^{8|D|}\exp((2C|D|-cK^2/\pi^2)p^2)\):
+on that event \(M\geq2K^2\theta^2/\pi^2\),
+so half the precision pays the tail and half pays the
+product Haar comparison. Increase \(K\) using \(N\).
+Both failure probabilities are then at most \(C_N e^{-p^2}\).
+The same warm comparison and the lower cap probability
+give \(Z_A/(\lambda_\xi Z_R)\geq
+e^{-d_\beta|D|}(1-C_Ne^{-p^2})\) when \(|D|\leq N\).
+
+Put \(a=-\log A\), \(r=-\log R\), \(h=a-r\),
+\(x=r'-r'(1)\), and \(d=h'-h'(1)\), with primes
+for the held variation. Exact differentiation gives
+\begin{equation}\label{eq:ym-curved-interface-signed-debits}
+ \begin{split}
+ \left(\log\frac{Z_A}{\lambda_\xi Z_R}\right)''
+  ={}&(\mathbb E_R-\mathbb E_A) r''
+      -\mathbb E_A(h''-h''(1))\\
+     &+\operatorname{Var}_A x-\operatorname{Var}_R x
+      +2\operatorname{Cov}_A(x,d)+\operatorname{Var}_A d .
+ \end{split}
+\end{equation}
+Thus the common-trial contact and the signed variance
+terms are explicit.
+The normalized laws restricted to the same warm event
+have \(L^1\) distance at most \(L_\beta=e^{2N d_\beta}-1\)
+by \eqref{eq:ym-curved-warm-ratio}.
+For unit \(\ell^2\) speed there,
+\(|r''|\leq C_N\beta\) and \(|x|\leq C_N\beta\theta\)
+by the regular reference rows and free-link arcs.
+The bounds for \(d\) and \(h''-h''(1)\) are respectively
+\(C_N(\beta\theta^{11/10}+1+b)\) and
+\(C_N(\beta\theta^{1/4}+1+b)\).
+A variance of a bounded mark of size \(M_0\) changes
+between the two warm laws by at most \(3M_0^2 L_\beta\),
+using the mean-square formula. The mixed terms use
+Cauchy--Schwarz. Passing back to the full laws costs
+\(C_N\beta^2 e^{-p^2}\) using the cap bounds and the
+global normalized kernel and prior derivative rows:
+on the declared directions the full-group scores cost
+\(O(\beta)\) and contacts \(O(\beta^2)\).
+This gives, for example,
+\[
+ \varepsilon_{\beta,N}= C_N\left[
+ \theta^{1/4}+(1+p^2)L_\beta+p^2\theta^{1/10}
+ +(1+b)\theta+(1+b)^2/\beta+\beta e^{-p^2}\right].
+\]
+The exact first derivative of the same log ratio is
+\((\mathbb E_R-\mathbb E_A)x-\mathbb E_A d\).
+The corresponding bound divided by \(\beta\), per unit
+speed, is
+\(C_N[\theta L_\beta+\theta^{11/10}+(1+b)/\beta+e^{-p^2}]\).
+Thus the stationary log-coordinate acceleration contact
+is also small: the map from bounded rooted logs to left
+rotation frames has bounded velocity operator norm and
+its angular acceleration has \(\ell^1\) norm bounded by
+a constant times the squared log speed, coordinate by
+coordinate. The signed response in held logarithms
+therefore obeys \eqref{eq:ym-curved-normalized-interface-second}
+after increasing its error by a term tending to zero.
+The held log Haar factor is common to the two weights
+when it is included in the comparison, so its ratio is
+one and its reference contribution remains in the cost.
+Since \(p^2d_\beta\to0\) in the frozen window, this
+debit is at most \(\beta'\gamma/8\) times the squared
+speed at large enough \(\beta\) for this fixed \(N\).
+The spatial sum over connected interfaces of unrestricted
+size and the differentiated physical bad masks still
+require bounds.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -29899,7 +30195,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/0f250c2bd76d814fb8939dde1dfb3c3af03eee7d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0f250c2bd7}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/2774d3d201b3163ed0d68ecdd08a6c3be37f4d5e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2774d3d201}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -30034,6 +30330,13 @@ gives the two full-group barriers in
 \eqref{eq:ym-curved-older-centered-barrier}. The analytic argument
 uses them with the local Schur match to obtain
 \eqref{eq:ym-curved-older-hessian-row} for curved retention.
+\path{centralSeam_hessian_fderiv_eq_zero} of
+\ymlean{WilsonIncomingMixedResponse} is the cancellation
+used in \eqref{eq:ym-curved-older-first-row}.
+The analytic normalization and signed comparisons using
+the actual sourced full collar are
+\eqref{eq:ym-curved-full-collar-normalization} and
+\eqref{eq:ym-curved-normalized-interface-second}.
 \ymlean{WilsonHistoryHessianUpper} gives the upper form
 \eqref{eq:ym-history-second-hessian-upper}.
 \ymlean{WilsonConditionalWindingSource} bounds the projected diameter
