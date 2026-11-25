@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -26885,6 +26885,515 @@ connecting factors beyond the shell envelope.
 Removing the matched guard and charging the
 larger retained debit also remain obligations.
 
+\paragraph{Supported normalization on fixed balls with rough distant pins.}
+\label{par:ym-guarded-fixed-caps}
+Use the first-entry two-kernel joint law with the complete
+winding source. Let \(D\) be the free roots of both layers
+and integrate them on the fixed product ball
+\(K=\prod_{i\in D}\{\|x_i\|\leq\theta/16\}\) in their
+relative logarithms. The retained lift chords and the
+held root logarithms, except for a declared set \(B\),
+are bounded by \(\varepsilon\theta\) with fixed small
+\(\varepsilon>0\). Roots in \(B\) are arbitrary group
+elements, subject to \(d_0(B,D)\geq R\).
+The retained fields may have nontrivial flat holonomies.
+Keep the previous small retained-debit class.
+Choose \(\varepsilon\) and the constants below before
+volume, masks, data, sources and rotation frames.
+
+Write \(H_1\) for the exact log-Haar cost on \(K\) and
+\(H_0\) for that cost after erasing just the roots of \(B\)
+to their relative identities. Put \(Z_s=\int_K e^{-H_s}\)
+for \(s=0,1\), with all free Haar chart factors in \(H_s\).
+Use the same measure and fixed domain in both integrals.
+The cost \(H_1(0)-H_0(0)\) is retained explicitly. It
+includes the full change at zero free roots, even for
+short exterior factors at a zero kernel mean.
+Good cuts reading \(D\) are one on \(K\), by the guard
+and the plateau argument above. The product of good
+cuts disjoint from \(D\) is the literal exterior factor
+in each integral. This factor stays outside the
+logarithms below, including where it vanishes.
+
+For \(W_k(S)=e^{k\eta(|S|+\tau_{\rm S}(S))}\), take
+\(\chi=\delta/2048>0\), \(\delta=\mathtt{factorDecayRate}\).
+For a fixed \(p_0\), at a coupling floor and
+\(R\geq R_0+(2/\chi)\log\beta\), there is an exact
+connected expansion
+\begin{equation}\label{eq:ym-rough-fixed-cap-ratio}
+ \log Z_1-\log Z_0+H_1(0)-H_0(0)
+   =\sum_\Gamma b_\Gamma .
+\end{equation}
+Each term has a declared physical support \(\Sigma_\Gamma\)
+meeting the free set and the changed exterior. In the
+absolute \(W_2\) incidence row, with the supremum of
+each coefficient taken before summation, the bound
+through four thermally scaled ordered exterior
+rotations is \(C e^{-\chi R}\). Here a rotation
+can be on a retained input, a thermal held root
+or a rough held root. The row sums all ordered
+tuples on the corresponding support, including
+repetitions. The cut domain is fixed in these
+rooted coordinates.
+
+\emph{The exact crossing factors.}
+Set
+\(\Delta(x)=H_1(x)-H_0(x)-H_1(0)+H_0(0)\).
+Terms missing \(B\) agree at both pin values.
+Terms missing \(D\) cancel against the zero-free-root
+subtraction. Hence only original winding terms
+touching both sets survive, since a short factor
+cannot cross the guard. A term of word cost \(L\)
+has \(L\geq R\) by
+\path{pairRootSupport_diameter_le} in
+\ymlean{WilsonConditionalWindingSource}.
+Its support includes the current letters and the
+retained inputs of their rooted reconstruction.
+For each physical incidence mark, the number of
+translations of the pair is at most \(17L\).
+One copy comes from a current letter and up to
+sixteen from the fine preimages of a retained
+label. The parity injection and the word incidence
+are checked in \ymlean{WilsonWindingSupportBudget}.
+At \(W_4\) the exponent in the weight is at most
+\(24\eta L\). The \(r\)-th word-length moment of
+the complete row with \(L\geq R\) is bounded by
+\begin{equation}\label{eq:ym-guarded-literal-word-tail}
+ 102 e^{\delta/8}\mathtt{pairBudget}(r+1)
+                e^{-\delta R/128}.
+\end{equation}
+\path{has_full_guardedPairIncidence_budget} checks
+this for the actual \path{pairMajorant}, with its
+normalization and without an offset cutoff. It uses
+\(24\eta+\delta/128\leq\delta/32\) and the wide
+coefficient moment, before volume, reference
+index and incidence mark.
+
+For the analytic expansion of \(\Delta\), expand
+each changed winding word in the free logarithms
+and ordered exterior probes. A rough letter and
+its inverse use left group exponentials about
+their actual unit matrices. The products in the two
+transported chords keep their order. A word has
+at most a fixed multiple of \(L\) letters and
+scalar inputs, also after inserting four probe
+slots per exterior input. On a fixed primitive
+complex radius \(r_0\) their norms cost at most
+\(e^{C r_0 L}\). At a smaller coefficient
+radius \(r_1\leq r_0/2\), the absolute Taylor
+sum costs at most \(e^{C L r_1/r_0}\) by the
+product Cauchy bounds. Choose these fixed radii
+so that the sum of the two added exponents
+is at most \(\delta L/256\). The unused length
+moment then bounds the \(W_4\) incidence row of
+the coefficients by \(C\beta e^{-4\chi R}\).
+This bound holds at fixed analytic radius in
+the free and probe slots. Nonzero terms have
+at least one free slot by the zero-root
+subtraction. Every label still declares the
+actual pair support.
+
+\emph{A Gaussian expansion on the fixed product balls.}
+Use the supported stationary expansion of the
+erased cost \(H_0\), with center \(b\) and
+precision \(P=\beta^{-1}D^2 H_0(b)\).
+All exterior arguments of \(H_0\) are on the thermal
+class. Its supported center row is at most
+\(C_b\varepsilon\theta\).
+Choose \(C_b\varepsilon\leq1/64\), and use
+\(y=\sqrt\beta\, x\), \(m=\sqrt\beta\, b\).
+The Gaussian has covariance \(P^{-1}\) and mean
+\(m\), and each of its separate cap factors is
+\(\mathbf 1_{\{\|y_i\|\leq p/16\}}\).
+Use the same Gaussian, center determinant and
+stationary cost for the two pressure terms
+in \eqref{eq:ym-rough-fixed-cap-ratio}. Add the
+new factors \(e^{-\Delta_f}\) to the exact erased
+Gaussian product for the actual cost. This
+factors the free-zero cost difference outside
+both Gaussian pressures.
+
+The centered density proof of
+\eqref{eq:ym-warm-exterior-row} separates the
+covariance into \(A+E\) with fixed-range near
+part and arbitrarily small weighted tail.
+For the mean, keep in \(m^{\rm near}_i\) the
+supported coefficients of \(m_i\) whose
+cardinality plus tree length is at most
+\[
+ L_p=\left\lceil (2/\eta)\log(2+p)\right\rceil .
+\]
+The supports contain their output root.
+Their union lies in its radius-\(L_p\) halo
+in the finest lattice. At \(W_3\) the tail
+has incidence and anchored row at most
+\(C p e^{-\eta L_p}\) from its \(W_4\) row.
+The real near mean has size at most \(p/64\)
+at each root. For all ordered exterior
+derivatives take Lie probe radius
+\(c_{\rm pr}/\sqrt\beta\), with \(c_{\rm pr}>0\)
+small and fixed. Changes of the near mean
+from its real value cost \(O(c_{\rm pr})\)
+in absolute coefficient row. This follows
+by keeping only positive probe degrees
+from the supported center row on the
+original probe radius \(2\varepsilon\theta\).
+Changes of the near covariance cost
+\(O(c_{\rm pr}/\sqrt\beta)\) by the same
+argument. Include these changes in the
+tail for the absolute density comparison,
+retaining their near supports.
+
+At a forest covariance evaluation on live set
+\(Y\), write \(t=y-m^{\rm near}_{\rm real}\),
+\(U\) for the total covariance change from
+the real near \(A_Y\), and \(v\) for the
+total mean change. Keep the forest
+covariance edge parameters and their
+endpoint radii from the centered proof.
+The density ratio relative to the near
+Gaussian at its real near mean has the
+same trace-log and quadratic terms as
+before, and the additional exponent
+\[
+ t^{\mathsf T}(A_Y+U)^{-1}v
+       -\tfrac12 v^{\mathsf T}(A_Y+U)^{-1}v.
+\]
+Expand the inverse and both terms with
+their individual covariance and mean labels.
+The absolute nonnegative matrix majorant
+of the inverse is bounded in operator norm
+by a fixed constant from the row and column
+bounds on \(A_Y^{-1}\) and the smallness
+of \(U\). The absolute vector for \(v\)
+has Euclidean norm at most \(s\sqrt{|Y|}\),
+where \(s\) is fixed as small as needed by
+the floor and \(c_{\rm pr}\).
+Young's inequality bounds the absolute
+mean terms by \(\|t\|^2/(24M_0)+C|Y|\)
+with the same near covariance upper \(M_0\)
+as in the centered proof. Together with
+the previous quadratic charge, the absolute
+coefficient integrals are dominated by a product
+Gaussian in \(t\) of variance \(2M_0\) times a
+fixed constant per live root. In particular a
+failed cap requires \(\|t_i\|>3p/64\), so
+distinct cap failures retain \(C e^{-c p^2}\)
+each in this common majorant. This argument
+keeps the sharp cap indicators fixed as the
+derivatives act on the Gaussian density.
+If a physical incidence mark lies
+in a mean-tail coefficient, tag its occurrence
+in these two extra terms. Its derivative
+charge is at most \(C(\|t\|+\sqrt{|Y|})\)
+times its norm, paid by a fixed increase in
+the charge per live root and the unused
+Gaussian exponent. The tagged coefficient
+has a live endpoint.
+
+\emph{Connected supports and the normalized pressure.}
+Clip \(y_i\) to the fixed cap when evaluating
+the nonlinear remainder and crossing factors.
+The original cap products make this exact.
+An activated slot of the stationary remainder
+uses \(y_i^{\rm clip}-m_i\). Expand the two
+summands, assigning each mean coefficient its
+own support and including \(i\) as a live
+root in both choices. The Taylor remainder
+still has degree at least three in these
+slots. The \(W_4\) row of each slot before
+division by \(\sqrt\beta\) is \(O(p)\).
+Crossing factors use the clipped \(y_i\)
+and have degree at least one. The actual
+coefficient labels retain their current and
+retained links. Add the near covariance and
+near mean halos about each live root.
+Their cardinality and tree length cost
+at most \(C(1+L_p)^4\) per root.
+The number of roots whose halo contains
+a marked link is also polynomial in \(L_p\).
+By increasing the fixed \(C\), all these
+charges fit an extra factor
+\(D_p=\exp(C(1+L_p)^4)\) per activated slot,
+with the incidence marking charge included.
+In particular \(D_p=\beta^{o(1)}\).
+
+For a complex parameter \(v_*\) with \(|v_*|\leq1\),
+use \(v_*e^{\chi R}\Delta\) for the crossing
+increment. The cap, remainder and crossing
+atom rows, including near halos and the
+fixed Gaussian moment charges, are bounded
+by
+\[
+ C D_p^3\,p^3/\sqrt\beta
+   + C D_p e^{-c p^2}
+   + C D_p\,\beta e^{-\chi R}.
+\]
+To get the first term, choose three free slots
+in each remainder and sum all remaining
+slots at radius \(O(D_p p/\sqrt\beta)\).
+The third term uses \(D_p p/\sqrt\beta\to0\)
+and the coefficient tail with room for the
+inflation of \(\Delta\). Exponentiating an
+individual log factor preserves its primitive
+label. The absolute product series is bounded
+by marking one slot-bearing term and summing
+the remaining terms by the exponential of
+its local absolute mass, as for
+\eqref{eq:ym-warm-exterior-row}. These bounds
+tend to zero at the stated logarithmic guard.
+
+Group atoms by active-root overlap and apply the
+same covariance forest formula to these groups.
+The means restrict separately to each block, so
+factorization over forest components is unchanged.
+Positive real comparison matrices satisfy the
+fixed spectral bounds after the forest
+weakening. The small complex neighborhood
+is controlled by the density expansion above.
+Thus bounded measurable cap marks give the
+required smooth function of forest parameters
+by density differentiation. The tagged mean
+coefficients attach at live endpoints. The
+other tags, endpoint factorials and the two
+incompatibility tests remain as in the
+centered proof. The small atom row gives a
+uniform \(W_3\) physical polymer row.
+Inflating the polymer masses by \(W_2\),
+and using size penalty \(\eta|\Sigma|\)
+with incompatibility implying physical
+support intersection, gives the hypotheses
+of \cite[Theorem~1]{ueltschi-cluster-expansions}.
+A zero-mass probe supported at a single link
+gives the corresponding anchored bound.
+This applies to absolute coefficient masses,
+including the probe slots and the parameter
+\(v_*\). The resulting logarithmic series
+is absolutely convergent with a fixed
+incidence row bound. Each label of a
+covariance edge or tail term keeps its
+original support. Limits from finite word
+cutoffs use the same absolute coefficient
+majorant and the exact finite-volume
+integral on \(K\).
+
+The two evaluations \(v_*=e^{-\chi R}\) and
+\(v_*=0\) subtract all diagrams without a
+crossing word. All other terms carry at
+least one power of \(v_*\), so the difference
+has incidence row \(C e^{-\chi R}\).
+Extraction of \(k\leq4\) ordered probe
+slots costs at most \(c_{\rm pr}^{-k}\)
+after thermal scaling. The probe monomial
+labels include the rotated links and the
+slot order. This proves the claimed row
+of \eqref{eq:ym-rough-fixed-cap-ratio}.
+
+\emph{Two disjoint distant pin groups.}
+The test also gives a mixed supported change
+for disjoint \(B_1,B_2\) with guard radii
+\(R_1,R_2\). Write \(H_I,Z_I\) for the cost
+and integral with only the groups in \(I
+\subseteq\{1,2\}\) present. Subtract the
+free-zero cost in each difference. The
+pure increments \(\Delta_1,\Delta_2\)
+read the corresponding groups. The connected
+increment \(\Delta_{12}\), defined by the
+mixed difference of costs after their
+free-zero subtraction, only uses pairs
+touching both groups and the free set.
+Such a pair has \(L\geq\max(R_1,R_2)\).
+The coefficient budget above pays a
+factor \(e^{-2\chi(R_1+R_2)}\) for this
+increment. Insert the exact polynomial
+family \(u_1\Delta_1+u_2\Delta_2+
+u_1u_2\Delta_{12}\) on the same Gaussian
+base. This gives all four actual integrals
+at \(u_i\in\{0,1\}\), with free-zero costs
+as above. The same row estimate holds
+for the coefficient series in
+\(v_i=e^{-\chi R_i}u_i\), \(|v_i|\leq1\).
+The mixed difference of the four log
+partitions, plus that of the four
+free-zero costs, retains exactly the
+diagrams of positive degree in both
+\(v_1,v_2\). Their supports meet both groups.
+Their \(W_2\) row through order four
+is at most \(C e^{-\chi(R_1+R_2)}\).
+The pin margin appears in the Gaussian density
+argument for these fixed ball integrals.
+
+\emph{A fixed-cap margin test in the actual rooted coordinates.}
+Take identity retention, zero source and one free older
+direction-zero root at \((1,0,0,0)\). In the classical
+quadratic form, the older physical coordinate in direction
+\(\mu\) is its older root coordinate plus the current
+link coordinate at its projected base if that direction
+is odd. On tree links it is zero. The quadratic cost
+has the six older curl rows reading the selected root,
+and the incoming kernel mismatches with strength four.
+The selected root has coefficient \(1/8\) in one
+incoming path mean and occurs in no other incoming
+mean. The outgoing kernel depends only on the current
+field. Write \(P_{ij}\) for the selected row of the
+leading precision. The diagonal is
+\(P_{ii}=6+4(1/8)^2=97/16\).
+Summing the signed curl and kernel contributions
+before taking absolute values gives
+\(\sum_{j\ne i}|P_{ij}|=43/2\).
+The finite rational calculation uses the four-dimensional
+plaquette slots, the two rooted lifts and the sixteen
+translated paths. It is reproduced at retained sides
+3, 4 and 6 by the
+\href{https://github.com/godelclaw/MeTTapedia/blob/840f1ff973985d36a35feb75fc154f9988abc29b/tools/yang-mills/fixed_cap_center_trial.py}{exact row calculation}.
+
+Let the cap radius be \(\rho=\theta/16\), and pin the
+other roots in one Cartan direction with angular
+coefficients \(-\rho(441/688)\operatorname{sgn}(P_{ij})\).
+Every pin is strictly inside the same cap.
+The stationary older root in the leading quadratic
+form is \(\rho(441/194)\). This calculation also locates
+the regular stationary point of the actual normalized
+log-Haar cost at leading order. At a fixed finite
+geometry, the group cost has the stated quadratic
+Taylor term near alignment. The first derivative of
+the kernel mean norm vanishes at the aligned field.
+The normalizer correction therefore contributes \(O(\rho)\)
+to the selected score at \(x_i=\rho z\) for bounded \(z\),
+by the radial first derivative bound on norms above
+one half. The Haar contribution is \(O(\rho)\) as well.
+After dividing the score by \(\beta\rho\), the remaining
+error is \(O(\rho+\beta^{-1})\), uniformly on a fixed
+bounded \(z\)-interval. The Cartan symmetry keeps the
+stationary equation on this line, and the positive
+regular Hessian ensures the local stationary point is
+unique. Its ratio to the cap radius tends to \(441/194>1\).
+This margin failure arises with all pins below the
+angular-mask threshold. An extension using Gaussian
+cap failures as rare insertions needs a new treatment
+of these boundary layers.
+
+\emph{Two angular thresholds give the pin margin exactly.}
+Use the full actual law with the common physical
+good cutoffs and take the original lift and pin
+data sufficiently small on the thermal scale.
+Let \(r_1=\theta/16\) and pick \(r_0=\nu\theta\)
+with \(0<\nu\leq\min(\varepsilon,1/32)\).
+Join distinct free roots whose projected
+positions are at distance at most \(R+4\).
+Select all components of the \(r_0\)-excursion
+set that meet the \(r_1\)-excursion set.
+Call their union \(C\), their closed graph
+neighborhood \(N(C)\), and let \(D\) be the
+remaining free roots outside \(N(C)\).
+The rule can use the maximum of the two angles
+at each root for a pair of replicas.
+
+The event of selecting a prescribed \(C\)
+has an exact description. Every root of
+\(C\) exceeds \(r_0\), each component of
+\(C\) has a root exceeding \(r_1\), every
+root of \(N(C)\setminus C\) is at most \(r_0\),
+and all roots of \(D\) are at most \(r_1\).
+Indeed any component meeting a larger excursion
+is kept. The small boundary separates the
+kept components from any other moderate
+excursions. The converse follows because
+components in the remaining interior can have
+only moderate excursions. The characterization
+is checked as \path{seedClosure_thresholds_eq_iff}
+in \ymcomb{PolymerGas/SeedClosure}.
+In the disintegration for fixed \(C\) and
+exterior values, the first three conditions
+are exterior tests. The last condition is
+exactly the product ball in
+\eqref{eq:ym-rough-fixed-cap-ratio}.
+The possible rough pins \(C\) are farther
+than \(R+4\) from \(D\), and all pinned
+variables of the added boundary have the
+smaller radius. Overlapping neighborhoods
+are taken as a single set of held coordinates.
+A good factor reading an interior root
+has all its relative logs at most \(r_1\)
+and lies on its plateau. Exterior factors
+and the cost at zero free roots are kept.
+Thus the supported regular-interior expansion
+applies on each realized sector of this
+disintegration at the smaller original
+thermal data class. An empty free set has
+the exact exterior weight and no interior
+pressure.
+
+\emph{The weighted count of selected components.}
+With \(k_\nu=2\sigma_g\nu^2/\pi^2\), the
+localized moment and avoidance proof of
+\eqref{eq:ym-shared-cuts-angular} at \(r_0\)
+gives \( (2e^{-k_\nu p^2/2})^{|T|} \)
+for any specified moderate excursion set
+\(T\). Use \(4\) in place of \(2\) for
+the paired union. This requires
+\(C_M C_Y\varepsilon_{\rm o}^2\leq k_\nu/4\)
+for the original fixed-data potential bound
+\(\varepsilon_{\rm o}^2\theta^2\).
+The \(R\)-guards may be increased by a fixed
+multiple without altering the form of the bound.
+The coupling floor also pays the cutoff
+neighborhood count as in the earlier avoidance
+proof. It precedes every possible realized
+component and external cutoff set.
+
+For a connected set \(S\) of size \(k\) in
+the neighborhood graph, let \(B_S\) be the
+union of the declared physical guard cubes
+about its vertices. They are joined along
+the edges of the graph, and their \(W_2\)
+weight is bounded by the product of the
+individual guard weights. Fix \(p_0\) large
+enough, as in the guard computation with
+\(k_\nu\) in place of \(k_0\), to charge
+each cube at most \(e^{k_\nu p^2/4}\).
+For each \(S\) the event that it is one kept
+component is contained in its joint moderate
+excursion event. A spanning-tree walk bounds
+the number of \(k\)-vertex connected sets
+through one root by \(Q(R+4)^{2(k-1)}\).
+Thus in either the actual law or its paired
+union, for a uniform coupling floor,
+\begin{equation}\label{eq:ym-two-threshold-component-charge}
+ \sup_i\sum_{S\ni i} W_2(B_S)\,
+     \Pr(S\text{ is a selected component})
+       \leq 8 e^{-k_\nu p^2/4},
+\end{equation}
+where the sum uses nonempty connected sets.
+In fact the series is bounded by its first
+term \(4e^{-k_\nu p^2/4}\) times the
+geometric series with ratio
+\(4Q(R+4)^2e^{-k_\nu p^2/4}\leq1/2\).
+The sum is over components through a
+specified root. Each probability integrates
+all distant masks under the actual law.
+An incidence mark anywhere in the declared
+guard support costs an additional \(O(Q(R+4))\)
+choices for a guard center through that mark.
+This polynomial fits the same estimate with
+exponent decreased to \(k_\nu p^2/8\) at a
+uniform floor.
+
+This supplies fixed regular balls with the
+smaller adjacent pins even for realized
+rough sectors of the first-entry law. The
+exact physical-sector activity construction
+still needs the change of the erased regular
+partition when the free mask changes, all
+exterior good factors, and the matched bulk
+normalization of the original bad marks.
+The component probability in
+\eqref{eq:ym-two-threshold-component-charge}
+uses the actual normalized law. A bound
+for the activity divided by its stated
+regional reference partition is a further
+estimate.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -34677,7 +35186,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/78f1d5d370e6964bd606f8a72fb5a132cf9ee024/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{78f1d5d370}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/840f1ff973985d36a35feb75fc154f9988abc29b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{840f1ff973}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -34826,6 +35335,19 @@ For separated guarded cores
 \path{abs_matchedInsertion_sub_mul_le} for the
 mixed reference exponent and the exact
 normalization of the two insertions.
+\path{has_full_guardedPairIncidence_budget} in
+\ymlean{WilsonWindingSupportBudget} bounds the
+winding coefficients using actual current and
+retained support and a distance guard.
+The analytic normalized expansion
+\eqref{eq:ym-rough-fixed-cap-ratio} uses that
+reserve at fixed angular caps.
+\path{seedClosure_thresholds_eq_iff} in
+\ymcomb{PolymerGas/SeedClosure} gives the two
+angular thresholds of each sector. The
+component probability bound
+\eqref{eq:ym-two-threshold-component-charge}
+uses the full actual cut law analytically.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

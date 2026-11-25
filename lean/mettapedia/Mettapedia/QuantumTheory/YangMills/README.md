@@ -4867,6 +4867,22 @@ analytic estimate pays exponential decay in the seed count and
 separation. The supported connected activity sum, larger retained
 debits and the running step remain open.
 
+`has_full_guardedPairIncidence_budget` in
+[WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)
+charges distant winding words using their actual current and retained
+link supports, uniformly over the finite torus. The analytic fixed-ball
+normalizer with rough distant pins expands the Gaussian density in its
+mean while keeping the caps fixed. With small adjacent pins it gives
+an absolute support-weighted row through four exterior rotations.
+A rational one-root calculation rules out inferring that pin margin
+from the same threshold on both sides. The
+[seed closure theorem](../../Combinatorics/PolymerGas/SeedClosure.lean)
+gives an exact decomposition using two angular thresholds, with the
+smaller pin bound on the collar and the larger fixed cap throughout
+the interior. The actual law pays a weighted rooted component count.
+The mask-dependent erased regular partition and physical matched
+activity ledger remain open.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

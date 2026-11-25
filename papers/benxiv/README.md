@@ -1689,6 +1689,18 @@ algebra. The occupation and spatial estimates use the full Haar law
 analytically. The frozen supported connected expansion, larger
 retained debits and the running step remain open.
 
+For the same entry law, the fixed-ball normalizer has an analytic
+support expansion in the presence of arbitrary guarded distant pins.
+A Lean incidence estimate pays the literal winding supports and their
+retained inputs. A rational one-root Hessian calculation shows why
+equal pin and integration thresholds cannot give a Gaussian cap
+margin. The exact two-threshold sector decomposition uses smaller
+logs only at the collar, and the actual normalized law pays the
+weighted count of its connected components. The analytic pressure
+coefficients include four ordered exterior rotations. The erased
+regular partition under changes of the mask and the matched activity
+sum are further steps.
+
 ## Status discipline
 
 - “Proved” means a theorem about the stated object was checked in the relevant
