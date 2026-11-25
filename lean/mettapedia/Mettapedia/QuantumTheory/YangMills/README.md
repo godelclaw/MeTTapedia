@@ -4990,6 +4990,17 @@ orientation of a tree-path swap.
 checks the measure of thresholds with slack to finitely many cutoffs
 and the stability of each label. These are used in the analytic
 same-partition bound for a recovered component.
+[WilsonCutoffFlux.lean](WilsonCutoffFlux.lean) checks compact abelian
+plane flux quantization and transverse constancy on the small-angle
+support. `setIntegral_le_sqrt_pow_mul_softened` in `CutoffAvoidance`
+compares a small-cut marked sector with the half-power partition.
+The analytic four-dimensional U(1) Wilson law with a real sine
+source gives a superpolynomial ratio at a flux-sector pressure
+crossing. The manuscript also uses exact Haar translations to
+bound the signed response of gauge-invariant restrictions along
+compatible cell gauge pin rotations in the actual SU(2) law.
+Physical cycle variations and their normalized boundary costs
+remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

@@ -1787,7 +1787,14 @@ interacting law. A threshold-preserving radial move also pays bounded
 components of nearly saturated faces without summing over shapes.
 The remaining dense tail requires a link-connected near-saturation
 path leaving the box. Its normalized probability and the regional
-normalizers still enter the signed reserve.
+normalizers still enter the signed reserve. An analytic compact
+U(1) test uses the dense cutoff mask and integrates all links.
+With a real sine source it gives superpolynomial growth of the
+same-support half-power ratio for a fixed path at a flux-sector
+pressure crossing. In the actual matched SU(2) law, an exact cell
+gauge translation puts derivatives on the smooth weight for
+compatible pin rotations and gauge-invariant restrictions. The
+remaining mixed physical cutoff estimate needs its own normalization.
 
 ## Status discipline
 

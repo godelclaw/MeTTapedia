@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a0f52ce4e7368ad5f6278a2b0db96c871b49405a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a0f52ce4e7368ad5f6278a2b0db96c871b49405a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a0f52ce4e7368ad5f6278a2b0db96c871b49405a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a0f52ce4e7368ad5f6278a2b0db96c871b49405a/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -309,6 +309,14 @@ box without counting their shapes \eqref{eq:ym-connected-slack-tail}.
 The remaining event needs a link-connected path to the box exterior
 \eqref{eq:ym-connected-slack-residual}. Its normalized probability
 and the individual regional quotients still enter the signed reserve.
+With a smooth real oriented source in an auxiliary compact abelian
+Wilson law, a winding sector can make the path's same-support
+partition ratio superpolynomial \eqref{eq:ym-cutoff-flux-softening}.
+A comparison for the actual matched SU(2) weight must use more
+than its volume-uniform one-link log slope. Along a cell gauge orbit,
+the signed response of a gauge-invariant cut restriction costs only
+its actual normalized mass times the smooth derivative budget
+\eqref{eq:ym-cutoff-gauge-probe}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -32419,6 +32427,208 @@ flux and belong to the freely integrated law. The equal
 six-plane flux remains a test of the connected-path case in
 \eqref{eq:ym-connected-slack-residual}.
 
+\paragraph{Flux-sector pressure and softened cutoffs.}
+\label{par:ym-cutoff-flux-softening}
+The ratio for the eighteen-face path can be large in a
+fully integrated compact gauge law with the same cutoff
+schedule and a uniform one-link smooth log slope. To see
+this, use a periodic four-dimensional \(\mathrm U(1)\)
+lattice of even side \(L\), and let \(N=L^2\). Write
+\(a_f\) for the principal angle of a positive plaquette
+\(f\), and impose the original degree-nine cutoff \(g_f\)
+at every face, or at the six faces at each non-seed base
+of the dense mask. Each imposed face has \(|a_f|<r\) on
+the positive support, where \(r=2\arcsin(\theta/2)\). Use
+\(\theta=p_0(1+\log\beta)^2/\sqrt\beta\) with any fixed
+\(p_0\geq1\). Take product probability Haar on all links
+and the smooth weight
+\[
+ w_\beta=\exp\!\left(\beta\sum_{f\parallel01}\sin a_f
+                   -\beta\sum_f(1-\cos a_f)\right).
+\]
+The first sum is a real oriented source. The Wilson
+action is the second sum, and the absolute angular log
+slope at any link is at most \(8\beta\) by face incidence.
+The source is well defined and smooth on the circles.
+
+The sum of \(a_f\) on each periodic \(01\)-plane is
+\(2\pi k\) for an integer \(k\), by the exact product
+of its plaquettes. This is the compact abelian flux of
+\cite[Section~3, Eq.~(3)]{vettorazzo-u1}.
+The five-face comparison on the dense mask bounds all
+face angles by \(5r\) for \(5r<\pi\). Indeed each omitted
+face is the signed sum modulo \(2\pi\) of five imposed
+faces on its adjacent cube. At least three quarters of
+the \(01\)-planes are entirely cut, those with a transverse
+parity pair different from the seed. For \(5r<\pi/3\) all
+planes have the same \(k\).
+Each signed cube sum is an integer multiple of \(2\pi\)
+with absolute value strictly smaller than \(2\pi\).
+Summing the resulting real cube identity in a plane
+cancels its two tangential increments. Lean verifies
+the quantization and the transverse equality in
+\ymlean{WilsonCutoffFlux}.
+
+Set \(r_0=2\pi/N\), \(r_1=2\pi/(N-1/4)\), and use
+\(r\in[r_0,r_1]\) along the decreasing large-\(\beta\)
+branch of the cutoff schedule. This branch covers the
+interval for all sufficiently large even \(L\).
+Let \(Z_j\) be the integral of \(w_\beta\prod_{f\in G} g_f\)
+on the flux-\(j\) sector, and \(Z=Z_{-1}+Z_0+Z_1\),
+since \(Nr<4\pi\). Put \(d=(Nr-2\pi)/r\) so that
+\(0\leq d\leq1/4\). At \(r_0\), \(Z_1=0<Z_0\).
+On the sector \(1\) at \(r>r_0\) each entirely cut \(01\)-plane
+has nonnegative angle deficits \(x_f=r-a_f\) with
+sum \(dr\). In particular \(a_f\in[3r/4,r]\) and
+\[
+ x_f/r\leq s_f\leq 7x_f/r,
+ \qquad x_f=r-a_f,
+\]
+by \(s_f=8(\cos a_f-\cos r)/(3\theta^2)\),
+\(\sin a\in[(2/\pi)a,a]\) for \(0\leq a\leq r\),
+and \((2/\pi)r\leq\theta\leq r\). Concavity of sine on
+this interval puts the chords above \(\theta/2\), in the
+transition portion of the cutoff.
+Inversion of all links sends this sector to \(-1\) and
+reverses the sine sum while preserving the
+Wilson and cutoff factors. Hence \(Z_{-1}\leq Z_1\).
+Here the flux-\(1\) sine sum is at least \(2\pi N-N^2(5r)^3/6>0\)
+by the cubic Taylor error. The same error gives
+\(Z_0\leq\exp(\beta N^2(5r)^3/6)\).
+
+For a lower bound on \(Z_1\), use the uniform flux field
+from \hyperref[par:ym-erasure-pivot-power]{the cutoff comparison},
+with angle \(2\pi/N\) on the \(01\)-faces and zero on the
+others. Its nontrivial seam is included in the field.
+Perturb each link by an angle of absolute value at most
+\(dr/(8N)\). This Haar tube has mass
+\((dr/(8\pi N))^{4N^2}\). Every \(01\)-deficit lies in
+\([dr/(2N),3dr/(2N)]\) and all other cutoffs equal one.
+The product of the \(01\) cutoffs is at least
+\((d/(2N))^{5N^2}\). The total sine source is at least
+\(2\pi N-N^2(5r)^3/6\), and the Wilson action is at most
+\(3N^2r^2\). The resulting lower bound is
+\[
+ \log Z_1\geq \beta(2\pi N-N^2(5r)^3/6-3N^2r^2)
+                  +9N^2\log d-E_N,
+ \quad E_N=5N^2\log(2N)+4N^2\log(4N^2).
+\]
+Indeed \(r\geq2\pi/N\) gives the stated entropy constant
+for the tube. For \(N\geq 2^{16}\) use \(r\leq12/N\)
+and \(\beta\geq r^{-2}\geq N^2/144\) to obtain
+\[
+ N^2(5r)^3/3+3N^2r^2\leq \pi N/2,
+ \qquad E_N+9N^2\log4\leq \pi\beta N/2 .
+\]
+The second follows from \(13\log N+31\log2\leq N/96\),
+using the tangent line for the logarithm at \(2^{16}\).
+Thus \(Z_1>Z_0\) at \(r_1\). At fixed \(L\) the sector
+partitions vary continuously by dominated convergence on
+this compact coupling interval, with measurable sectors
+defined from one plane's flux. Take a crossing \(r_*\)
+where \(Z_1=Z_0>0\). The two partition bounds imply
+\(\log(1/d)\geq\pi\beta/(9N)\) at the crossing.
+
+At \(r_*\), any fixed-size set \(S\) in the fully cut \(01\)-planes,
+including a straight eighteen-face path, has
+\(g_f\leq126(7d)^5\) on the flux-\(1\) sector. Its hard
+mass is at least \(Z/3\). Softening just those cutoffs
+by taking square roots therefore gives
+\begin{equation}\label{eq:ym-cutoff-flux-softening}
+ \frac{Z_{S,1/2}}{Z}
+ \geq \frac{1}{3\,(126\cdot7^5)^{|S|/2}}
+       \exp\!\left(\frac{5\pi |S|}{18}\frac{\beta}{N}\right) .
+\end{equation}
+The sector integral comparison is verified in
+\ymprob{CutoffAvoidance}. Since \(\beta\geq N^2/144\),
+\(\beta/N\) grows faster than \(\log\beta\) on these
+crossings as \(L\) increases. This defeats a uniform
+polynomial ratio derived from the smooth slope, common
+cutoff support and free Haar geometry alone.
+
+For the unforced abelian Wilson action at these same
+crossings, the two flux sectors \(\pm1\) contribute at
+most \(2[126(7d)^5]^{3N^2/4-|S|/2}\) to the soft partition,
+using \(e^{-\beta\sum_f(1-\cos a_f)}\leq1\).
+A Haar tube of link radius \(1/(16\sqrt\beta)\) about
+identity gives the unforced hard partition a lower
+bound \((16\pi\sqrt\beta)^{-4N^2}e^{-3N^2/16}\).
+The normalized contribution of these sectors tends to
+zero, since \(\beta N\) dominates \(N^2\log\beta\).
+The real source and the sector normalizations account
+for the divergence in \eqref{eq:ym-cutoff-flux-softening}.
+The signed, sourced \(\mathrm{SU}(2)\) comparison still
+needs a bound under its own complete matched law.
+
+\paragraph{Signed cutoff responses along a cell gauge orbit.}
+\label{par:ym-cutoff-gauge-probe}
+For the actual matched \(\mathrm{SU}(2)\) law, let \(g_t\)
+equal \(\exp(tX)\) on one current dyadic cell and one
+elsewhere, with \(X\) a unit Lie algebra direction.
+Apply the induced gauge action \(\Gamma_t\) to the selected
+current pins. Require that any other fixed current links
+are preserved by this action. A single held crossing link
+can be varied this way if all other held links are outside
+the cell or are internal and commute with \(X\). The
+within-cell tree links remain the unit links of the rooted
+chart. The smooth factor uses the original older Haar
+coordinates, retained argument, source and erasure prescriptions
+at the transformed current field.
+
+Let \(B\) be a measurable event that is gauge invariant in the
+current field and can also depend on the older field.
+Write \(Z_B(t)\) for the literal joint integral
+with those rotated pins and the mark \(1_B\). Each free
+current link transforms by a left and a right Haar
+translation. The physical cutoffs and the event depend
+on gauge-invariant data, so the exact change of variables
+gives
+\[
+ Z_B(t)=\int 1_B(U,Y)\,w_\lambda(\Gamma_t U,Y)
+                  \prod_{f\in G}g_f(U)\,dH .
+\]
+This uses \mbox{\path{measurePreserving_solvePivots}} of
+\ymlean{WilsonCutoffHolonomy} with the inversion flag
+false, and the plaquette gauge identity in
+\ymlean{WilsonBlockGauge}. All factors of the actual
+smooth weight are evaluated at the changed field.
+Thus near-cut path events in the physical plaquettes can
+also be used as fixed tests in this integral.
+
+The cell has sixteen sites, so it has at most \(128\)
+link rotation slots counting left and right endpoints
+separately. In the expansion into ordered derivatives,
+right multiplications can be moved past left ones and
+converted to left multiplications by conjugating their
+frames at the base link. This preserves their speeds
+and the order of the group factors. With the actual
+smooth log-contact bound \(K_\beta\geq1\) of
+\hyperref[par:ym-restricted-ordered-response]{the signed comparison},
+put \(D_\beta=128K_\beta\). Differentiating the exponential
+and then the integral gives
+\[
+ |Z_B^{(k)}(0)|\leq b_k D_\beta^k Z_B(0),\qquad
+ (b_0,b_1,b_2,b_3,b_4)=(1,1,2,5,15).
+\]
+The same bound holds for \(Z_{B^c}\). These constants
+precede volume, the pins, the erasures and the cell.
+Let \(Z=Z_B+Z_{B^c}\) and assume \(Z_{B^c}(0)>0\).
+The logarithmic second response then satisfies
+\begin{equation}\label{eq:ym-cutoff-gauge-probe}
+ \left|(-\log Z)''(0)-(-\log Z_{B^c})''(0)\right|
+        \leq 8 D_\beta^2\, Z_B(0)/Z(0).
+\end{equation}
+Indeed the normalized first and second raw derivatives
+are convex averages of the two sector derivatives
+divided by their masses. Their changes after restriction
+are at most \(2D_\beta\,Z_B/Z\) and
+\(4D_\beta^2\,Z_B/Z\). The first derivative square costs
+another \(4D_\beta^2\,Z_B/Z\). When \(Z_B(0)=0\) the raw
+derivative bounds give zero contributions. This is an
+estimate on the actual signed response along the stated
+gauge orbit. Cycle-changing probes and nongauge-invariant
+angular events still require separate estimates.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -40211,7 +40421,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/a0f52ce4e7368ad5f6278a2b0db96c871b49405a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a0f52ce4e7}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b157147d08627aaaa01c24b3a4aa2e8e30926b2c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b157147d08}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -40521,6 +40731,18 @@ check the interval measure and label stability. The radial
 map on the recovered component gives \eqref{eq:ym-connected-slack-tail}
 and \eqref{eq:ym-connected-slack-residual} analytically under the same
 partition. The disjoint cube example uses exact Cartan face words.
+\ymlean{WilsonCutoffFlux} checks the small-angle real Bianchi
+identity and its quantized, transverse-constant plane flux.
+\mbox{\path{setIntegral_le_sqrt_pow_mul_softened}} in
+\ymprob{CutoffAvoidance} transfers the mass of a measurable
+sector to the half-power partition. The flux-sector pressure
+crossing in \eqref{eq:ym-cutoff-flux-softening} uses product Haar
+tube estimates analytically in the real sine-tilted abelian law.
+The gauge orbit estimate \eqref{eq:ym-cutoff-gauge-probe} uses the
+product Haar translation and plaquette conjugation identities in
+\ymlean{WilsonCutoffHolonomy} and \ymlean{WilsonBlockGauge}.
+The signed response bound follows analytically from the two
+sector moment estimates in the actual matched law.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
