@@ -1757,7 +1757,12 @@ A rational periodic trial has a nonzero force when one physical face is
 opened. Exact Haar pivot coordinates permit integration over two
 conjugate rough neighborhoods and give a linear log-weight gain on that
 part of the fiber. The full response still depends on its normalized
-mass. Thermal-size escape from the locally rough branch remains open.
+mass. The shifted Fourier identity permits a full ordered winding
+comparison with a noncommuting profile. Interval evaluation certifies
+its lower cost and nonzero physical force. The analytic substitution
+gives a uniform exponential bound on the specified Cartan windows
+under the exact normalized law. Thermal-size escape from the locally
+rough branch remains open.
 
 ## Status discipline
 

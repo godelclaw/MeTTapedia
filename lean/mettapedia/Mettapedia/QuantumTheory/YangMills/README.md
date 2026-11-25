@@ -4964,6 +4964,16 @@ variables and gives a log response at least `beta*abs(h)/8 - log 2`
 on that part of the face fiber. The estimate for the unrestricted
 fiber retains the normalized mass of the two neighborhoods.
 
+[WilsonWindingPeriodic.lean](WilsonWindingPeriodic.lean) selects
+any residue class of the complete winding Fourier coefficients on a
+shifted grid. The period-two formula keeps the four adjoint transports
+in order. A second rational trial, certified with interval arithmetic,
+has noncommuting plaquette holonomies and a lower cost at the same
+six flat faces. A regional substitution bounds the actual normalized
+mass of the specified Cartan windows by `exp(-beta*b^4/16)` uniformly
+in the exterior. Normalized mass of the competing force sector remains
+an input to the unrestricted path estimate.
+
 [WilsonHistoryCollarConcentration.lean](WilsonHistoryCollarConcentration.lean)
 controls local sources under the full actual history posterior at any
 flat retained field, including flat holonomy. A configuration of large

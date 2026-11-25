@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -270,7 +270,11 @@ and removes the upper volume constraint from the rough-core trial.
 A physical face variation then exhibits a linear response on
 integrated conjugate rough neighborhoods. Its unrestricted effect
 is controlled by their normalized mass in the full face fiber
-\eqref{eq:ym-rough-face-integrated-cusp}. The general attached
+\eqref{eq:ym-rough-face-integrated-cusp}.
+A noncommuting competitor lowers the matched window cost and yields
+an exponentially small Cartan window probability
+\eqref{eq:ym-cartan-window-suppression}. The competitor carries a
+larger physical force on the trial field. The general attached
 shapes and their cutoff rotations remain part of the signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
@@ -30421,6 +30425,224 @@ fixed geometry. The full good-tube escape estimate
 requires that comparison with the physical cuts
 along the tube as well.
 
+\paragraph{A noncommuting competitor in the full matched face fiber.}
+\label{par:ym-noncommuting-face-competitor}
+Keep the parameters and the six good face coordinates of
+\hyperref[par:ym-rough-face-force]{the preceding face calculation}.
+A second trial also uses periods two and four for \(U\) and \(Y\),
+with two noncommuting based plaquette holonomies at the same site.
+Local replacement by the second trial gives an upper bound on
+the normalized mass of the specified Cartan neighborhoods.
+
+\emph{The complete winding factor on a two-periodic field.}
+Write \(a_k\) for the Fourier coefficient of the factor \(F\)
+in a fixed plane, so that \(F(p)=\sum_{k\in\mathbb Z^4}a_k e^{i k\cdot p}\).
+Let \(k=2m+r\), with \(r\in\{0,1\}^4\). In the integer
+connector from the anchor \(x\), the step in direction \(j\)
+starts at \(x+\sum_{i<j}r_i e_i\) up to period two. Write \(A_j\)
+for the first positive link there and \(L_j=A_j A'_j\) for
+the ordered two-link product. The segment is \(L_j^{m_j}A_j^{r_j}\).
+This holds also for negative displacement by inversion of the
+reversed positive word. The four segments multiply in increasing
+direction order.
+
+Complexify the real quaternion coordinates and take the orthogonal
+spectral projections \(P_{j,s}\) for conjugation by \(L_j\).
+If \(L_j=a_j+v_j\) with \(v_j\ne0\), set
+\(\gamma_j=\arg(a_j+i\|v_j\|)\). The eigenvalues are
+\(e^{2i s\gamma_j}\), \(s\in\{-1,0,1\}\).
+The zero phase contains the scalar and the axis of \(v_j\).
+On the imaginary coordinates put \(u=v_j/\|v_j\|\).
+The two other projections are
+\(\tfrac12(I-u u^{\mathsf T}\mp i[u]_\times)\), where
+\([u]_\times v=u\times v\).
+A central \(L_j\) has just the identity projection at the zero
+phase. Put \(\omega_j=s_j\gamma_j\).
+For every \(r\) and polarization tuple \(s\), the coefficient
+multiplying the ordered product of
+\(P_{j,s_j}\operatorname{Ad}(A_j)^{r_j}\) on the chord at \(x+r\) is
+\begin{equation}\label{eq:ym-periodic-ordered-winding-alias}
+ \sum_{k\equiv r\ (2)} a_k e^{i(k-r)\cdot\omega}
+ = e^{-i r\cdot\omega}\,\frac1{16}
+   \sum_{f\in\{0,1\}^4}(-1)^{f\cdot r}F(\omega+\pi f).
+\end{equation}
+Absolute convergence of the actual Fourier coefficients permits
+this grouping. The two-point average in each coordinate selects
+the parity. Lean checks the shifted residue-class sum for every
+positive grid period in \path{hasSum_shiftedAlias} of
+\ymlean{WilsonWindingPeriodic}. The product of the projections
+and transports above is ordered. Its factors need not commute.
+This formula evaluates every integer winding on the repeating
+field on each of the physical tori.
+
+\emph{Enclosures for the two profiles.}
+The
+\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/tools/yang-mills/matched_collar_nonabelian_trial.json}{rational quaternions}
+are specified by stereographic coordinates. Solve the six
+private pivots by ordered multiplication. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/6edcb5495643ebab7a3551b507f7fa197ea58971/tools/yang-mills/matched_collar_nonabelian_certificate.py}{enclosure program}
+checks their six flat holonomies, including their incidences.
+It evaluates the sixteen-path means, old Wilson action and both
+complete reference energies. For the shifted samples use the
+one-step width-four alias formula. For
+\(u_j=\sin^2(p_j/4)\) in a reduced momentum coordinate, each of
+the sixteen aliases has \(u_j^b\) equal to \(u_j\) or \(1-u_j\).
+The noise covariance in direction \(\mu\) is
+\[
+ d_\mu=\tfrac14+
+ \tfrac1{16}\sum_b
+   \frac{(1-u_\mu^b)\prod_j(1-u_j^b)}{\sum_j u_j^b}.
+\]
+At nonzero momentum put \(w_\mu=1/d_\mu\). The curvature
+coefficient in plane \((\mu,\nu)\) is
+\(w_\mu w_\nu/(\sum_j 16 u_j(1-u_j)w_j)\).
+Its value at zero is one. The program cancels the common pole at
+zero before interval evaluation. In the shifted samples the
+half-angle radicals use \(a_j\) and \(1\pm a_j\), so the inputs
+can be enclosed using square roots and rational arithmetic.
+The derivative is propagated through the ordered formula
+on the face curve \(e^{hI}\). The changed mean radii stay
+positive at the trial, and the noncentral spectral branches
+are regular where the pivot moves.
+
+With \(\lambda=987/1000\), the two strict enclosures at both
+128 and 192 bits give
+\begin{equation}\label{eq:ym-noncommuting-face-certificate}
+ -1/5<C_\lambda^{\rm nc}(0)<-19/100,
+ \qquad
+ 21/100<\partial_h C_\lambda^{\rm nc}(0)<23/100
+ \qquad\text{per retained cell.}
+\end{equation}
+The older mean radii exceed \(9/10\) and the outgoing radii exceed
+\(7/10\). One seed squared chord exceeds \(1/3\). For one pair
+of plaquettes \(P,Q\) at a shared base,
+\(\|\operatorname{quaternion}(PQ)-\operatorname{quaternion}(QP)\|^2>1/100\),
+an invariant test under gauge conjugation. All group coordinates
+used as inputs are exact. The arithmetic encloses real and complex
+operations with Arb \cite[Sections~1 and 2.2]{johansson-arb}.
+The numerical search motivates the trial. The strict enclosures
+compare the specified fields.
+
+\emph{Cost and normalized mass of the Cartan window.}
+Choose a fixed cube \(Q_b\) of \(b^4\) retained cells.
+Restrict the identical seed erasures \(D\) to this cube.
+Inside it repeat the Cartan or noncommuting trial, use identity
+in a fixed padding region \(\Omega\), and hold all older and
+current values outside \(\Omega\) arbitrary. Impose the single
+good cell used for the six face coordinates, at an interior
+anchor. Other cut factors whose variables are outside
+\(\Omega\) multiply the common exterior weight. Work in the
+private-pivot coordinates with the same \(h\) in both costs.
+
+Consider every primitive term that reads \(\Omega\), including
+both shifted reference energies before taking their difference.
+The lifted surface count in the proof of
+\eqref{eq:ym-localized-rough-pressure} bounds the difference of
+each patched regional cost from \(b^4\) times its periodic cost
+by \(C_{\partial} b^3\), uniformly in the common outside values.
+The same count applies to the noncommuting trial since it
+uses absolute amplitudes and support radii of the ordered words.
+Choose \(b\) with \(C_{\partial} b^3\leq b^4/64\) for both trials,
+and choose a torus floor so the padded cube embeds.
+
+Let \(B_{\rm C}\) require all free coordinates of \(\Omega\) to lie
+in a sufficiently small fixed neighborhood of the Cartan
+padded profile or of its conjugate. No outside coordinates
+are restricted by this event. The complement of the erased
+set is still integrated. The uniform first-response word
+moment and the finite short supports bound changes of the
+regional classical costs in this fixed window. This also uses
+global Lipschitz continuity of the path norm at a zero mean.
+Choose the Cartan neighborhoods and a fixed \(h_*>0\) so their
+cost variation from the zero-face patched trial is at most
+\(b^4/64\) for \(|h|\leq h_*\). Require the same budget for the
+radius-\(\beta^{-1}\) Haar neighborhood of the noncommuting
+profile after increasing the coupling floor. Its pivot is
+reconstructed at the same \(h\).
+
+The exact Cartan cost exceeds \(-1/500\) per cell. The difference
+from \eqref{eq:ym-noncommuting-face-certificate} exceeds \(47/250\)
+per cell. Deducting twice the surface and twice the variation
+budget leaves more than \(b^4/8\) in the regional classical gap.
+This holds for each common exterior value. In aligned units
+the radial corrections in the numerator are nonnegative.
+The sum of radial corrections in the competing tube is
+\(O_\Omega(1+\log\beta)\) with every incoming and outgoing
+row included. The good cut is one on that tube for
+\(|h|\leq\min(h_*,\theta/4)\). The tube has Haar mass
+\(\geq c_\Omega\beta^{-d_\Omega}\) in the common exact chart.
+Above a fixed floor the radial and tube-mass debits cost
+at most \(\beta b^4/32\). An upper bound on the restricted
+Cartan integral is then \(e^{-\beta b^4/16}\) times the lower
+bound furnished by that tube in the same full conditional
+integral. Integration of the exterior retains the entire
+denominator. Writing \(\nu_{\lambda,h}\) for the exact matched
+law on the face fiber gives
+\begin{equation}\label{eq:ym-cartan-window-suppression}
+    \nu_{\lambda,h}(B_{\rm C}) \leq e^{-\beta b^4/16}
+      \qquad (|h|\leq \min(h_*,\theta/4)).
+\end{equation}
+Here the window, neighborhoods, geometric floor and coupling
+floor precede the torus volume and outside values.
+Conjugating the Cartan trial changes none of its periodic
+costs, so the same comparison bounds its pair of neighborhoods.
+
+The competing tube also compares to the unmodified face
+partition. Its classical regional cost is at most
+\((-19/100+2/64)b^4\). The unmodified regional partition is
+at most one in the same aligned units, by nonnegativity of
+its costs. Keeping the common exterior factors and the
+radial and tube-mass debit gives
+\begin{equation}\label{eq:ym-noncommuting-window-pressure}
+    \log\frac{Z_\lambda(h)}{Z_{\lambda=0}(h)}
+       \geq \beta b^4/8\geq \beta |D|/192.
+\end{equation}
+The last inequality uses at most 24 rooted links per seed.
+In this face fiber the large-enhancement implication of
+\eqref{eq:ym-protected-weighted-escape} therefore applies,
+with its exact base probability for the same face coordinates.
+
+\emph{Integrating the good faces.}
+The same comparison holds when all six faces of the good
+cell are integrated under their actual cutoff. Use the
+original independent rooted Haar coordinates. In the
+competitor tube every one of the six chords is
+\(O_\Omega(\beta^{-1})\), hence below \(\theta/2\) at a
+fixed floor. The tube now includes the six pivots, which
+only enlarges \(d_\Omega\) in its mass lower bound.
+The numerator window constrains all roots of \(\Omega\)
+near the corresponding Cartan profiles. Its cut weight
+is at most one. The same regional cost gaps and the same
+exterior integration then give
+\eqref{eq:ym-cartan-window-suppression} and
+\eqref{eq:ym-noncommuting-window-pressure} for this
+unconditioned matched law with the literal good factor.
+
+For the resulting interpolation write
+\(S_a=\log(Z_a/Z_0)\), \(0\leq a\leq1\), and let
+\(\lambda=987/1000\). Equation
+\eqref{eq:ym-noncommuting-window-pressure} puts \(S_\lambda\)
+above \(\beta|D|/192\) at the uniform floor.
+The exact bound \(|\Delta_D|\leq C_\Delta\beta|D|\) gives
+\(|S_{a}-S_\lambda|\leq C_\Delta\beta|D||a-\lambda|\).
+Convexity and \(S_0=0\) also give
+\(S_a\geq (a/\lambda) S_\lambda\) for \(a\geq\lambda\).
+Consequently every parameter with
+\(S_a\leq \beta|D|/384\) lies at
+\[
+                  a\leq \lambda-\frac{1}{384C_\Delta}.
+\]
+The bound separates this certified competitor test from
+the low-pressure part of the actual interpolation.
+
+The two rough profiles can each be localized near a chosen face
+as before. Equation \eqref{eq:ym-cartan-window-suppression}
+pays the specified Cartan neighborhoods once the larger fixed
+window is included. The new competitive profile has its own
+nonzero force. Its normalized mass and that of the entire
+large-force sector are still needed for the unrestricted
+attached-path estimate.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -38213,7 +38435,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/2809ad6fa9a0bed127e752be79c21d9ec5a864b7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{2809ad6fa9}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/6edcb5495643ebab7a3551b507f7fa197ea58971/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{6edcb54956}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -38454,6 +38676,14 @@ is rational arithmetic on a periodic Cartan field. Localization and
 conjugation give \eqref{eq:ym-rough-face-integrated-cusp} and
 \eqref{eq:ym-rough-face-variance} analytically on open full-group
 neighborhoods. The unrestricted response retains their normalized mass.
+\ymlean{WilsonWindingPeriodic} checks the shifted alias used in
+\eqref{eq:ym-periodic-ordered-winding-alias}. The two-periodic
+ordered transport reduction, interval evaluation
+\eqref{eq:ym-noncommuting-face-certificate} and full conditional
+competitor comparison are analytic and computational.
+Equations~\eqref{eq:ym-cartan-window-suppression} and
+\eqref{eq:ym-noncommuting-window-pressure} retain the actual
+cut weight and common exterior.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -41702,6 +41932,10 @@ Moscow Mathematical Journal \textbf{4} (2004), 511--522.
 \emph{A rigorous theory of finite-size scaling at first-order phase transitions},
 Journal of Statistical Physics \textbf{61} (1990), 79--119.
 \url{https://doi.org/10.1007/BF01013955}.
+\bibitem{johansson-arb} F.~Johansson,
+\emph{Arb: Efficient arbitrary-precision midpoint-radius interval arithmetic},
+IEEE Transactions on Computers \textbf{66} (2017), 1281--1292.
+\url{https://arxiv.org/abs/1611.02831}.
 \bibitem{bernhard-rapaport-danskin} P.~Bernhard and A.~Rapaport,
 \emph{On a theorem of Danskin with an application to a theorem of Von Neumann--Sion},
 Nonlinear Analysis \textbf{24} (1995), 1163--1181.
