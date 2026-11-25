@@ -1769,7 +1769,10 @@ bounded pressure exhibits a growing moderate path sustained by a
 linear force. A filled planar slice limits the transmitted rim.
 Summing unheld cutoff labels with the common squared partition
 pays escape and four cutoff contacts in the two-copy law.
-The fixed-sector normalizers still require an interface estimate.
+At that normalization the ordered quotient change retains the
+physical birth price through order four, and the signed Hessian
+changes by at most the proved small escape error. The fixed-sector
+normalizers still require an interface estimate.
 
 ## Status discipline
 

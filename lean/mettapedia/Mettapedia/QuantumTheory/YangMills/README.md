@@ -5250,6 +5250,15 @@ normalizer. Constants precede volume, depth and boundary data.
 At `s=4*betaStart`, `beta>=1`, `0<betaStart<=2*beta`, the fourth-response L1
 norm divided by `beta^2` is at most `251942400*beta^2 = 150*36^4*beta^2`.
 These are retained-field derivatives with the fine exterior fixed.
+
+`quotient_restriction_response_bound` transfers a small removed mass and
+its ordered derivatives through the full and restricted quotients.
+For the negative log partitions, `neg_log_restriction_response2_bound`
+retains both signed terms and gives `12*C^2*epsilon` when the restricted
+partition is at least half the full one and the raw contact bounds hold.
+The Wilson application uses the common normalization after summing
+unheld labels and pays physical marker derivatives by the same birth
+witnesses.
 Fine-exterior/cutoff derivatives, a same-law small bad-region mass, spatial
 activity summability and the full-Haar signed reserve remain open.
 

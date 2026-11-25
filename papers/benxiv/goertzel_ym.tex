@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{25 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -283,8 +283,12 @@ chords that a Wilson tube can transmit \eqref{eq:ym-filled-rim-bound}.
 Summing unheld cutoff labels in
 the actual two-copy integral gives an escape bound with the common
 squared partition, including cutoff contacts through order four
-\eqref{eq:ym-summed-cutoff-escape}. Individual regional quotients
-with fixed cuts still enter the signed reserve.
+\eqref{eq:ym-summed-cutoff-escape}. The same raw sum gives a
+fourth-order marked quotient estimate and a signed Hessian error
+\eqref{eq:ym-marked-restricted-four}--\eqref{eq:ym-signed-restriction-contact}.
+These retain the physical birth weight and the score covariance.
+Individual regional quotients with fixed cuts still enter the
+signed reserve.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -31117,6 +31121,241 @@ permits the common denominator and which fixed physical labels
 the regional activity has to keep.
 
 
+\paragraph{The signed response with unheld cutoff labels summed.}
+\label{par:ym-restricted-ordered-response}
+Use the first generated joint Wilson law of
+\eqref{eq:ym-summed-cutoff-escape}, with the same normalized
+kernels, thermal class, complete winding reference and allowed
+source. Write \(u\) for the held variables in the ordered
+physical link probes. Keep the retained background and Haar
+coordinates fixed when forming the derivatives. The truly held
+good factors \(J_{G_0}\) miss the tested cavity and are independent
+of the probed variables. Keep them in the base measure. At
+fixed erased support \(D\), the action and sourced erasure
+are common to the optional cutoff choices \(e\subseteq C\).
+Choose a physical bad marker \(M_X=\prod_{z\in X}(1-g_z)\),
+with \(X\) disjoint from the optional cells and \(D\) the
+erased free link support of \(X\). Thus \(|D|\leq24|X|\).
+The label sum reconstructs the original integrals
+\[
+ \begin{split}
+ F_X(u)&=\sum_{e\subseteq C}\int w_0(u,\omega)M_X(u,\omega)q_e(u,\omega)\,dH(\omega),\\
+ Z(u)&=\sum_{e\subseteq C}\int w_\lambda(u,\omega)q_e(u,\omega)\,dH(\omega).
+ \end{split}
+\]
+Both sums are evaluated before taking a reciprocal. In particular
+\(F_X/Z\) uses the full comparison partition on the same variable
+domain, with the source and all fixed cut factors in place. The
+individual conditional quotients in
+\eqref{eq:ym-angular-matched-insertion} still carry their own
+regional partitions when the fixed-cut data differ.
+
+Let \(B_e\) be a measured escape event at each optional label,
+contained in the same prescribed distant angle event \(A_T\)
+for nonempty \(T\) as in \eqref{eq:ym-summed-cutoff-escape}.
+Use fixed tests in the unchanging integration coordinates during
+the ordered derivatives. Define
+\begin{equation}\label{eq:ym-raw-ordered-partition-split}
+ Z_-(u)=\sum_{e\subseteq C}\int_{B_e} w_\lambda(u,\omega)q_e(u,\omega)\,dH(\omega),
+ \qquad Z_+(u)=Z(u)-Z_-(u).
+\end{equation}
+An angle test or angular window defined in the fixed complementary
+coordinates is independent of \(e\). The mass bound below also
+allows label-dependent subevents of \(A_T\) with the same fixed
+integration domains for each label. For fixed \(T\), take
+\(\epsilon=\exp(-k_0p^2|T|/4)\). For a union of prescribed
+prefixes use the sum of their bounds for \(\epsilon\).
+
+\emph{Raw derivatives and physical birth mass.}
+At the actual retained parameters the positive part of
+\(w_\lambda\) apart from \(J_{G_0}\) has log contacts of each
+positive order at most four bounded by \(K_\beta=C(1+\beta)^4\),
+taking \(K_\beta\geq1\). For the short terms this is the finite
+incidence of the actual Wilson words and averaged paths.
+For a kernel normalizer, differentiate its integral in the
+quaternion mean. Its normalized moments are bounded by the
+unit target norm, including at zero mean. The long terms,
+with the selected sources included, use the complete fourth
+word moment. Each ordered contact is counted at a probed root.
+These bounds also apply to the convex corner interpolation of
+two erasures. They precede volume and the erased sets.
+With the fixed cutoff factored out, the exponential chain rule
+bounds the raw weight derivative of order \(k\) by
+\((4K_\beta)^k w_\lambda\), including at its zero sets.
+
+The one-copy version of the cutoff contact calculation after
+\eqref{eq:ym-shared-cutoff-product} gives
+\(\sum_e |D^w q_e|\leq(12C_1\theta^{-2})^k\). Each cell hit by
+an ordered rotation has two cutoff derivatives of equal absolute
+value. Untouched cells sum to one.
+Here \(k=|w|\leq4\) and \(C_1=288\cdot1360801\). Put
+\(L_\beta=4K_\beta+18C_1\theta^{-2}\), including the marker
+contacts below.
+The ordered product rule followed by full Haar integration gives
+\begin{equation}\label{eq:ym-raw-restricted-contact-bound}
+ \begin{aligned}
+ |D^w Z|, |D^w Z_+|&\leq L_\beta^k Z,\\
+ |D^w Z_-|&\leq L_\beta^k Z\epsilon .
+ \end{aligned}
+\end{equation}
+In the second line every restricted term is supported on \(A_T\).
+After summing the absolute cutoff contacts, its actual mass
+is bounded by the cavity estimate for \(w_\lambda\) with \(G_0\).
+For a union of prefixes the same proof sums over the tests.
+Compact finite-volume Haar and the fixed test domains justify
+the four differentiations. There is no four-derivative estimate
+of a logarithm of a vanishing cutoff in this argument.
+
+For a physical cell \(z\) write \(b_z^\sharp\) for the indicator
+that one of its six chords is at least \(\theta/2\). At a field
+where this indicator is zero, every derivative through order four
+of \(1-g_z\) vanishes, including its undifferentiated value.
+The Leibniz rule for \(M_X\) thus retains
+\(\Phi_X=\prod_{z\in X}b_z^\sharp\) in the upper bound for
+every contact of \(M_X\). A differentiated slot can hit at
+most six cells and contributes at most the established
+\(C_1^k\theta^{-2k}\) per contacted cell of order \(k\).
+Allow any bounded measurable test \(\varphi(e,\omega)\) with
+\(|\varphi|\leq1\), fixed during differentiation. Let
+\(F_{X,\varphi}=\sum_e\int\varphi(e,\omega) w_0 M_X q_e\,dH\).
+Combining the weight, marker and optional cutoff derivatives gives
+\[ |D^w F_{X,\varphi}|\leq L_\beta^k N_X,
+       \qquad N_X=\int w_0\Phi_X\,dH . \]
+Each indicated cell has a free root of angle greater than
+\(\theta/16\), since the aligned chord is at most \(\theta/8\)
+and the original pins have the smaller thermal margin.
+There are at most \(24^{|X|}\) witness lists and at least
+\(|X|/6\) distinct roots in each list. Using the simultaneous
+base moments of \eqref{eq:ym-cut-weighted-root-moment} with
+the thermal debit in \eqref{eq:ym-local-chart-escape}, make
+\(H_\beta\leq k_0p^2/2\) by a fixed small pin fraction and
+uniform floor. At \(\log24\leq k_0p^2/24\) this gives
+\(N_X/Z_0\leq e^{-k_0p^2|X|/24}\).
+In the Jensen bound of \eqref{eq:ym-summed-cutoff-escape}
+choose \(c_\partial\leq k_0/1152\). With \(|D|\leq24|X|\),
+\begin{equation}\label{eq:ym-ordered-physical-birth-debit}
+          N_X/Z\leq \exp(-k_0p^2|X|/48).
+\end{equation}
+The contact estimate therefore uses the same number of physical
+birth witnesses as the undifferentiated bad marker.
+
+\emph{Signed normalization.}
+The ordered normalized quotient bound applied directly to
+\(F_{X,\varphi}/Z\) and then to the supremum over tests
+gives the total variation estimate \(a_k L_\beta^k
+e^{-k_0p^2|X|/48}\) for the \(k\)-th derivative of the
+reconstructed marked measure. This uses the common partition at
+every label. For \(\epsilon\leq1/2\), \(Z_+\geq Z/2>0\) at the
+evaluation point. Replacing the full partition in the marked
+quotient has the exact difference
+\[ \frac{F_{X,\varphi}}{Z_+}-\frac{F_{X,\varphi}}{Z}
+                                  =\frac{F_{X,\varphi} Z_-}{Z Z_+}. \]
+The ordered product bound costs \((2L_\beta)^k\) in the
+numerator and denominator. For positive-order denominator
+contacts use \(Z^2\leq2ZZ_+\) and absorb the two by
+\(2^k\). The normalized quotient coefficients are
+\((a_0,\ldots,a_4)=(1,2,6,26,150)\).
+Equations~\eqref{eq:ym-raw-restricted-contact-bound} and
+\eqref{eq:ym-ordered-physical-birth-debit} yield
+\begin{equation}\label{eq:ym-marked-restricted-four}
+ \left|D^w\left(\frac{F_{X,\varphi}}{Z_+}-\frac{F_{X,\varphi}}{Z}\right)\right|
+    \leq 2 a_k(4L_\beta)^k\,\epsilon\,
+                   \exp(-k_0p^2|X|/48).
+\end{equation}
+Lean proves the ordered quotient comparison in
+\mbox{\path{quotient_restriction_response_bound}} of
+\ymlean{WilsonNormalizedResponse}. Its positive partitions
+are functions of all probed group inputs. For a fixed angular
+test independent of the optional labels, \(Z_+\) is positive
+for every such input. The fixed positive-measure restriction
+and every fixed cutoff are common, and the Wilson density is
+strictly positive there. For label-dependent tests the same
+Leibniz calculation applies locally at \(Z_+>0\). Taking the
+supremum over \(\varphi\) bounds the ordered derivative of the
+difference in total variation, including after marginalization
+to the bad variables. The variation is measured in the
+reconstructed measure with its common partition.
+
+For two ordered probes \(a,b\), the full signed response is
+\[
+ D_bD_a(-\log Z)=\frac{(D_a Z)(D_b Z)-Z D_bD_a Z}{Z^2}.
+\]
+For the literal action this is the mean contact minus the
+score covariance under the actual conditioned Haar law. The
+selected Haar Jacobian in the log chart adds its same contact
+to both the full and the restricted cost. Equation
+\eqref{eq:ym-raw-restricted-contact-bound} gives a normalized
+derivative difference bound \(3 L_\beta^k\epsilon\) for
+\(k=1,2\), by estimating the removed numerator and the change
+of scalar denominator separately. The first ratios have
+bounds \(L_\beta\) in the full law and \(2L_\beta\) in the
+restricted law. Thus
+\begin{equation}\label{eq:ym-signed-restriction-contact}
+ \left|D_bD_a(-\log Z)-D_bD_a(-\log Z_+)\right|
+                              \leq12 L_\beta^2\epsilon .
+\end{equation}
+Lean checks the signed identity and this bound in
+\mbox{\path{neg_log_restriction_response2_bound}} and its
+partition response input. The first log derivatives differ
+by at most \(3L_\beta\epsilon\). In the selected log chart
+\(U_\ell=e^{a_\ell}B_\ell\), a unit coordinate probe \(v\)
+has group frame \(\int_0^1\operatorname{Ad}_{e^{t a_\ell}}v\,dt\),
+of norm at most one. Differentiation in a second unit coordinate
+direction costs at most \(\int_0^1 2t\,dt=1\) in that frame.
+This follows by differentiating both exponential factors,
+using the exponential derivative integral with unit quaternion
+products. The frame derivative vanishes for distinct probe
+links. Thus the absolute error for an entry in the log-chart
+Hessian of the cost, with the selected Haar contact retained,
+is bounded by \((12L_\beta^2+3L_\beta\mathbf{1}_{\ell=\ell'})\epsilon\).
+A window chosen before taking
+derivatives gives \(\epsilon\) from the actual far-exit test. For
+\(\epsilon=e^{-k_0p^2|T|/4}\) the polynomial costs of both
+displayed transfer bounds fit \(k_0p^2|T|/8\) at a uniform
+floor, since \(L_\beta=O((1+\beta)^4)\) and \(T\ne\varnothing\).
+
+For the two separated windows, let \(F=F_1\cup F_2\) contain
+the forced supports and erasures. Suppose the fixed cutoff reads
+are within radius \(b\) of \(F\), where \(b=O(R)\) with fixed
+constant. Put \(r=\max(3R+4,\lceil R+b\rceil)\) and \(g=3R+8\).
+For windows of radius \(\ell\) at separation greater than
+\(2\ell+3g\), an escaping selected path has at least
+\(q=\lfloor(\ell-r)/(3g)\rfloor\) distinct moderate roots after
+its last vertex within radius \(r\) of \(F\). The first \(q\),
+together with that last vertex, have at most \(Q(r)|F|Q(3g)^q\)
+choices. Their free log cavity misses the fixed cutoffs. In the
+smaller thermal class for the moderate threshold \(\nu\theta\),
+the same conditional tilt bound as in
+\eqref{eq:ym-matched-cavity-occupation} gives
+\(\epsilon=Q(r)|F|[Q(3g)e^{-k_\nu p^2/4}]^q\),
+with \(k_\nu=2\sigma_g\nu^2/\pi^2\).
+For projected separation \(d_*=d_0(F_1,F_2)\), take
+\(\ell=\lfloor d_*/4\rfloor\) and \(d_*\geq8(r+3g+1)\).
+Then \(q\geq d_* /(24g)\). Choose a floor with
+\(\log Q(3g)\leq k_\nu p^2/8\).
+For a fixed bound on \(|F|\), the polynomial prefactors and
+the remaining count fit \(k_\nu p^2 q/16\) at a uniform floor.
+Consequently the transfer error pays any fixed exponential rate
+in \(d_*\) after increasing that floor, with the birth factor in
+\eqref{eq:ym-marked-restricted-four} retained. This is the error
+from the removed configurations in the normalized comparison.
+The restricted signed response still needs its own spatial bound.
+
+The separate inverses of label-conditioned partitions would
+also change the signed response. At positive sector masses
+\(Z_e\) put \(G_e=-\log Z_e\), \(r_e=Z_e/\sum_j Z_j\). The
+full signed response equals \(\sum_e r_e D_bD_a G_e\) minus
+the covariance of \(D_aG_e,D_bG_e\) under \(r_e\), the second
+cumulant conditioning term of \cite[(3), Example~1]{brillinger-conditioning}.
+For instance \(Z_\pm(t)=e^{-\beta t^2/2\pm\beta t}\) each
+give a second cost derivative \(\beta\) at zero, and the
+full derivative there is \(\beta-\beta^2\). The bounds above
+keep the physical labels unheld in the raw sums and use the
+literal full and restricted partitions. The remaining
+regional terms of \eqref{eq:ym-angular-matched-insertion},
+the held cutoff responses and the retained-field extension
+still enter the signed reserve.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -38909,7 +39148,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/957216f90c1f6799f76f8ce42aca58d322ffe75a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{957216f90c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/c0a394a4187b10f8b547e72c5045b01a7ccaa2aa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c0a394a418}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -39179,6 +39418,14 @@ verify the label algebra and the common normalization.
 Equation~\eqref{eq:ym-summed-cutoff-escape} applies the earlier
 full cavity law analytically. The ordered cutoff contact estimate
 uses the finite Leibniz expansion with the same normalization.
+\mbox{\path{quotient_restriction_response_bound}} and
+\mbox{\path{neg_log_restriction_response2_bound}} in
+\ymlean{WilsonNormalizedResponse} verify the exact full-to-restricted
+quotient and signed second response comparisons. Their applications
+\eqref{eq:ym-marked-restricted-four} and
+\eqref{eq:ym-signed-restriction-contact} use the actual marked
+contact, the earlier cavity moment and the selected chart
+correction analytically.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
