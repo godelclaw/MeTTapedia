@@ -292,4 +292,36 @@ theorem sum_shared_marked_mass_le {κ : Type*} (s : Finset κ)
   refine (div_le_div_of_nonneg_right hprod (sq_nonneg Z)).trans_eq ?_
   field_simp
 
+omit [DecidableEq ι] in
+/-- An inward deformation that raises every factor and restores the
+selected factors above a positive floor pays the original square roots. -/
+theorem prod_softened_le_of_inward {κ : Type*} [DecidableEq κ]
+    {S T : Finset κ} (hST : S ⊆ T) {g h : κ → ℝ} {q : ℝ} (hq : 0 < q)
+    (hg : ∀ i ∈ T, 0 ≤ g i) (hgh : ∀ i ∈ T, g i ≤ h i)
+    (hfloor : ∀ i ∈ S, q ^ 2 ≤ h i) :
+    (∏ i ∈ T \ S, g i) * (∏ i ∈ S, Real.sqrt (g i)) ≤
+      q⁻¹ ^ S.card * (∏ i ∈ T, h i) := by
+  have hsoft (i : κ) (hi : i ∈ S) : Real.sqrt (g i) ≤ q⁻¹ * h i := by
+    have hh := (hg i (hST hi)).trans (hgh i (hST hi))
+    have hs : q ≤ Real.sqrt (h i) := by
+      rw [← Real.sqrt_sq hq.le]
+      exact Real.sqrt_le_sqrt (hfloor i hi)
+    refine (Real.sqrt_le_sqrt (hgh i (hST hi))).trans ?_
+    rw [inv_mul_eq_div, le_div_iff₀ hq]
+    calc
+      Real.sqrt (h i) * q ≤ Real.sqrt (h i) * Real.sqrt (h i) :=
+        mul_le_mul_of_nonneg_left hs (Real.sqrt_nonneg _)
+      _ = h i := Real.mul_self_sqrt hh
+  calc
+    _ ≤ (∏ i ∈ T \ S, h i) * (∏ i ∈ S, q⁻¹ * h i) :=
+      mul_le_mul
+        (Finset.prod_le_prod (fun i hi ↦ hg i (Finset.mem_sdiff.mp hi).1)
+          (fun i hi ↦ hgh i (Finset.mem_sdiff.mp hi).1))
+        (Finset.prod_le_prod (fun _ _ ↦ Real.sqrt_nonneg _) hsoft)
+        (Finset.prod_nonneg fun _ _ ↦ Real.sqrt_nonneg _)
+        (Finset.prod_nonneg fun i hi ↦
+          (hg i (Finset.mem_sdiff.mp hi).1).trans (hgh i (Finset.mem_sdiff.mp hi).1))
+    _ = _ := by
+      rw [Finset.prod_mul_distrib, Finset.prod_const, mul_left_comm, Finset.prod_sdiff hST]
+
 end Mettapedia.ProbabilityTheory.CutoffAvoidance
