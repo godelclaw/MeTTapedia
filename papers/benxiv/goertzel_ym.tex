@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f4bd7003b288e223717c7e3f6046f22b8bbe9c5/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f4bd7003b288e223717c7e3f6046f22b8bbe9c5/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f4bd7003b288e223717c7e3f6046f22b8bbe9c5/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f4bd7003b288e223717c7e3f6046f22b8bbe9c5/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -346,6 +346,10 @@ and permits rough free fields outside the guards.
 The joint interpolation before the older integral needs only the
 physical side cuts used to bound each detour, and allows their
 stencils to overlap \eqref{eq:ym-side-cut-signed-reserve}.
+An aligned reset on a current region gives a pointwise normalized
+birth bound at the uncut regional reference with its actual trial
+multiplier \eqref{eq:ym-regional-reset-marked}. It uses small thermal
+current pins in a logarithmic halo and retains arbitrary distant values.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -36028,6 +36032,400 @@ cuts where a link is replaced. If an omitted bad
 face prevents this control, its connected core and
 its interface still need their own normalizer estimate.
 
+\paragraph{Matching a regional reference at a held exterior.}
+\label{par:ym-regional-reset-matching}
+Work at the same flat retention, with the complete
+winding energy and source, both widths \(4\beta\) and
+the same additive window for \(\beta'\). Fix a finite
+region \(D\) of free current roots. Use the flat lift
+\(B\) as reference in both layers. Hold the current
+exterior \(\xi\) fixed, with relative angles at most
+\(\varepsilon\theta\) within distance \(R+r_*\) of \(D\).
+Here \(R=\lceil C_R(1+\log(2+\beta))\rceil\), and \(r_*\)
+is a fixed margin for the primitive factor stencils.
+Use any free older region \(P\) containing the older
+roots within the same distance of \(D\). Hold its
+older exterior \(\omega\) at arbitrary values. The
+current pins farther away are unrestricted. The
+entire older Haar integral is included by taking
+\(P\) to be the whole older layer. Write \(u\) for
+the relative current variables in \(D\), \(U=U_\xi(u)\),
+and \(U^0=U_\xi(1)\). Keep only cut factors with a
+free current read in \(D\) in this regional partition.
+Factors with no free read belong to the common
+exterior weight. Let \(G\) be any family of these
+kept cuts at scales at least \(\theta\).
+
+The fully erased current target \(U^0\) is independent
+of \(u\). Use the normalized old cost \(C_\beta(Y,U)\)
+and outgoing-source cost \(H_{\rm out}(U)\) as above.
+Set
+\[
+ \begin{aligned}
+ H_s(Y,U)={}&(1-s)C_\beta(Y,U)+s C_\beta(Y,U^0)\\
+   &+s\beta'[E^\natural(U)-E^\natural(U^0)]+H_{\rm out}(U),\qquad 0\leq s\leq1,\\
+ R_f(U)={}&\exp[-\beta' E^\natural(U)-H_{\rm out}(U)],\qquad
+ Z_{s,G}=\int e^{-H_s(Y,U)}J_G(U)\,dH_P(Y)\,dH_D(u).
+ \end{aligned}
+\]
+The ordinary and the fully erased endpoint use the
+same two Haar regions, source and actual normalizers.
+In particular define
+\[
+ Z_{{\rm ref},D}(\xi)=\int R_f(U_\xi(u))\,dH_D(u),\qquad
+ \lambda(\xi,\omega)=e^{\beta'E^\natural(U^0)}
+                    \int e^{-C_\beta(Y,U^0)}\,dH_P(Y).
+\]
+By \path{integral_incomingPatch_weight_eq_on} of
+\ymlean{WilsonMatchedCollar}, the erased endpoint
+has current density \(\lambda R_f\), with any common
+cuts kept explicitly. Thus
+\begin{equation}\label{eq:ym-regional-reset-endpoint}
+ Z_{1,\varnothing}=\lambda(\xi,\omega) Z_{{\rm ref},D}(\xi).
+\end{equation}
+The reference integral on the right is uncut and
+carries the identical current variables and all its
+original factors. The older trial multiplier is
+retained in the exact sector identity.
+
+\emph{Cavity costs along the entire regional interpolation.}
+For comparison on the underlying product of both
+layers, let \(H_0\) be the un-erased cost, and \(H_*\)
+the cost with every incoming target set to \(B\),
+including the compensating difference of reference
+energy. The latter is the older cost at \(B\) plus
+\(-\log R_f(U)-\beta'E^\natural(B)\). Both have the
+flat full-group barriers used in the joint-cavity
+proof of \eqref{eq:ym-local-erasure-softening}.
+In that proof the local erasure bounds for these
+two endpoints are stated before any interpolation
+perturbation. For every free root set \(Q\) in the
+two layers, resetting it to alignment gives
+\[
+ c_0 M_Q-C_0 L_Q\leq [H_e(w)-H_e(w^Q)]/\beta
+       \leq C_0(M_Q+L_Q),\qquad e=0,* ,
+\]
+where \(M_Q=\sum_{i\in Q}\psi(w_i)\) and
+\(L_Q=\sum_{i\in Q,k\notin Q}e^{-a_0 d_0(i,k)}\psi(w_k)\)
+at a fixed \(a_0>0\). This includes arbitrary points
+outside the local erasure halo and the original
+vacuum constants in each relative cost.
+
+On the restricted fiber with current exterior \(\xi\),
+the difference between the actual erased endpoint
+\(H_1\) and \(H_*\) is
+\[
+ C_\beta(Y,U^0)-C_\beta(Y,B)
+                +\beta'[E^\natural(B)-E^\natural(U^0)] .
+\]
+The energy difference is constant on the entire
+fiber. The remaining difference changes only the
+incoming target pairings outside \(D\). All older
+radial normalizers cancel at fixed \(Y\). By
+\path{abs_incomingPatch_sub_le} in
+\ymlean{WilsonMatchedCollar}, its change under
+resetting \(Q\) is bounded in absolute value by
+\[
+ \beta \sum_{i\in Q\cap P,\,j\notin D}
+                  K_{ij}^{\rm pin}|z_i||z_j| ,
+\]
+where each \(z_i\) is a shortest relative angle
+vector and \(j\) is a held current root. Indeed a
+changed old mean reads finitely many ordered links,
+and the difference of its path products is bounded
+by the sum of their changed chords. The finite
+incidence of the means gives a nonnegative row
+\(K^{\rm pin}\) of uniformly bounded exponential
+row sum \(J_{\rm pin}\) at the same \(a_0\), after
+reducing \(a_0\) if needed. The bilinear product
+bound holds including at zero means. Choose
+\(\delta=c_0/(\pi^2(1+J_{\rm pin}))\) in
+\(|z_i||z_j|\leq\delta |z_i|^2+|z_j|^2/(4\delta)\).
+The first term spends at most \(c_0 M_Q/2\) and the
+second at most \((\pi^2J_{\rm pin}/(8\delta))L_Q\).
+It follows that the local erasure comparison holds
+for the literal \(H_s\) for every \(s\in[0,1]\),
+with positive interior coefficient \(c_0/2\) and a
+fixed larger exterior constant. There is no volume
+debit in this comparison. Only the held exterior
+of the chosen regional integral enters its pin term.
+
+Apply the maximizing-shell moment argument of
+\eqref{eq:ym-erased-interior-moment} with zero force
+debit. For tested roots in the fixed stencil
+halo of \(D\), choose the union of logarithmic
+cavities of radius \(R\). The new arbitrary pins
+outside those cavities cost at most a constant per
+test by the exponential root sum and by choosing
+\(C_R\) before the coupling floor. Original nearby
+current pins cost at most \(C\varepsilon^2 p^2\) per
+test. The older arbitrary pins outside \(P\) and
+the distant original current pins use the same
+exponential sum. Thus the conditional moment of
+\(\exp(\sigma\beta \sum_{i\in Q}\psi(w_i))\) costs at
+most \(\exp(C(1+\varepsilon^2p^2)|Q|)\), where
+\(\sigma>0\) is fixed. The test sets include the
+older roots read by changed targets and the
+current roots needed for a kept cut.
+
+For \(\varepsilon\) below a fixed positive number,
+this moment gives \(Ce^{-k p^2}\) conditional
+deficit at each cut when the other cuts meeting
+its test cavity are omitted. Every cut has its
+plateau when its roots have angle at most
+\(\theta/32\), including the small original pins.
+The same weighted avoidance argument as in
+\eqref{eq:ym-cut-detour-marked} restores the exact
+partitions with \(r_\beta=1-Ce^{-k p^2}\) per
+removed factor. A simultaneous test in \(Q\) deletes
+at most \(C(1+R)^4 |Q|\) cuts of any kept family.
+Its restoration cost per test tends to zero.
+Consequently the normalized joint law for
+\(Z_{s,G}\) has the same exponential moment with
+a larger fixed \(C\). In particular for each root
+in those stencils it has
+\(\beta\mathbb E_{s,G}\psi(w_i)\leq C(1+\varepsilon^2p^2)\).
+The cost retains the factor \(\varepsilon^2\).
+
+\emph{The scalar ratio to the declared uncut reference.}
+Write \(\Delta=\partial_s H_s\). In the incoming
+term only targets in \(D\) change. For \(i\in D\),
+the chord from \(U_i\) to \(B_i\) contributes its
+squared chord divided by two, plus its product with
+the distance of the older mean from \(B_i\), by
+\path{abs_pairing_target_sub_le}. The mean distance
+is bounded by a sum of the angles of its actual
+older reads. Thus the absolute divided contact is
+bounded by a constant times the sum of potentials
+on \(D\) and on a bounded stencil of older roots
+per member of \(D\). The entire kinetic difference
+\(E^\natural(U)-E^\natural(U^0)\) is bounded by
+\[
+ \sum_{i\in D,j} K^{E}_{ij}|z_i||z_j|,
+ \qquad
+ \sup_i\sum_j e^{a_0d_0(i,j)}K^E_{ij}\leq C .
+\]
+Use the complete ordered Hessian row and its zero
+first response at the flat field, then integrate
+all the rays from alignment and the resetting ray
+in \(D\). For \(j\) a held root, charge its angle
+to the nearby thermal pins or the exponential far
+tail. For \(j\in D\) use the one-root moment. The
+ancestor sums have uniform row and column bounds
+from ordered word incidence. Young's inequality
+therefore gives
+\[
+ \bigl|\partial_s\log Z_{s,G}\bigr|
+ \leq\mathbb E_{s,G}|\Delta|
+ \leq C(1+\varepsilon^2p^2)|D|.
+\]
+Differentiation here is on a fixed finite product
+of Haar spaces, with the cut factors held fixed.
+There are at most \(6|D|\) cut factors reading free
+variables in \(D\). At \(s=1\) the restoration estimate
+between the cut and uncut partitions costs at most
+\(6|D|\log(1/r_\beta)\). Integrating the preceding
+derivative and using \eqref{eq:ym-regional-reset-endpoint}
+proves the comparison
+\begin{equation}\label{eq:ym-regional-reset-ratio}
+ \left|\log\frac{Z_{s,G}}{\lambda Z_{{\rm ref},D}(\xi)}\right|
+      \leq C(1+\varepsilon^2p^2)|D|,\qquad 0\leq s\leq1 .
+\end{equation}
+Every constant is uniform in the size and shape of
+\(D\), in \(P\), in the arbitrary older exterior and
+in the allowed current exterior and flat holonomies.
+
+\emph{Thermal and fixed-radius marked activities.}
+Take a nonempty set of current cells \(X\), each
+reading at least one free root from \(D\), and let
+\(B_X\) be the product of the complementary good-cell
+factors at radius \(h\geq\theta\), as in the frozen
+partition. Each cell has six positive plaquettes.
+If it has a nonzero bad factor, a free current root
+has angle greater than \(h/16\) from \(B\). All
+pinned roots of that cell are within the stipulated
+nearby current pins. Each assignment has at least
+\(|X|/6\) distinct witnesses and there are at most
+\(24^{|X|}\) assignments. The simultaneous test of
+these roots gives an exponential price
+\(e^{-k\beta h^2|X|}\) under the literal cut law
+after a uniform floor. The same price with a fixed
+smaller \(k\) holds after at most four further cut
+deletions, relative to the kept partition. This
+uses the same restoration costs as
+\eqref{eq:ym-side-cut-fixed-radius-marks}.
+
+Suppose \(|D|\leq C_D |X|\), which holds for the
+free root reads of the marked cells. Choose the
+pin coefficient \(\varepsilon>0\) even smaller so
+\(C C_D\varepsilon^2\leq k/8\), with \(C\) from
+\eqref{eq:ym-regional-reset-ratio}. Increase the floor
+to absorb \(C C_D |X|\) into the thermal price.
+Then the exponential comparison remains small
+relative to the exact uncut reference and its
+actual trial multiplier. More precisely, put
+\[
+ a_{s,X}(u;\xi,\omega)=
+ \frac{J_G(U) B_X(U)\int e^{-H_s(Y,U)}\,dH_P(Y)}
+      {\lambda(\xi,\omega) Z_{{\rm ref},D}(\xi)}.
+\]
+For any finite set of probed roots
+\(\Sigma\) consisting of free current or held roots,
+with \(|\Sigma|\leq C_\Sigma(1+\log\beta)^4|X|\),
+there are \(c>0\) and a further uniform floor with
+\begin{equation}\label{eq:ym-regional-reset-marked}
+ \sum_{m=0}^4\beta^{-m/2}\sum_{\mathbf w\in\Sigma^m}
+ \sup_{\rm frames}\int |D_{\mathbf w} a_{s,X}|\,dH_D
+    \leq e^{-c\beta h^2 |X|}.
+\end{equation}
+The ordered derivatives include repeated slots. The
+pointwise estimates before taking their suprema are
+uniform over the allowed \(\xi,\omega\).
+For a smooth factor its absolute derivative relative
+to its density is bounded by a fixed polynomial in
+\(\beta\) for each prescribed ordered word. Use short
+normalized kernel bounds and the complete winding
+rows, including the derivatives of the aligned
+reset in the held slots. At the zeros of a cut or
+of a bad factor all its derivatives through order
+four vanish. Each product-rule term in the numerator
+is therefore bounded by the same marked witness
+event with at most four hit cuts removed. The
+corresponding exact positive partition loss costs
+at most \(r_\beta^{-4}\). For the differentiated
+denominator use its identity as \(Z_{1,\varnothing}\).
+Its relative derivatives have the same polynomial
+bounds by integrating the positive weight with the
+original normalizers. The reciprocal rule thus
+includes both \(\lambda\) and the declared reference
+integral. Integration over \(Y\) preserves the absolute
+upper bounds. The count of ordered words costs at
+most a polynomial in \((1+\log\beta)\) and \(|X|\),
+which fits the remaining price at the uniform floor.
+This proves \eqref{eq:ym-regional-reset-marked} at
+the frozen thermal radius \(h=\theta\) as well as
+at a fixed radius. For fixed \(h>0\) the same proof
+allows a logarithmic current halo in \(D\), of size
+\(O((1+\log\beta)^4|X|)\). Its full scalar debit is
+then \(o(\beta)|X|\). At \(s=0\) the numerator is the
+original generated law in that region. No detour or
+condition on side faces is needed for this regional
+comparison.
+
+\emph{A finite support factor and the literal long normalizer.}
+For clarity, set \(P\) to the specified logarithmic
+old halo and take \(s=0\). Divide the actual and the
+reference weights by their values at \(U^0\).
+This gives a representation of the same activity
+with numerator
+\[
+ J_G B_X\,
+ \frac{\int e^{-C_\beta(Y,U)}dH_P(Y)}
+      {\int e^{-C_\beta(Y,U^0)}dH_P(Y)}
+        e^{-[H_{\rm out}(U)-H_{\rm out}(U^0)]}
+\]
+and denominator \(\int \exp[-c_R(u)]dH_D\), where
+\(c_R(u)=-\log(R_f(U)/R_f(U^0))\). All primitive
+older factors missing the free old region and the
+changed targets cancel in their ratio. For the
+two current differences, omit winding terms of
+word cost greater than \(L\) in the differences
+only, and call their long differences \(T_A\) in
+the numerator cost and \(T_R\) in the reference cost.
+Use superscript \([L]\) for the resulting finite
+support quotient, with its own actual short
+reference partition. There is an exact identity
+\begin{equation}\label{eq:ym-regional-reset-tail-factor}
+ a_{0,X}=a_{0,X}^{[L]}\exp(-T_A)/\Xi_{R,L},\qquad
+ \Xi_{R,L}=\mathbb E_{c_R-T_R}\exp(-T_R).
+\end{equation}
+The expectation uses the normalized short reference
+on those same variables. It retains the complete
+scalar partition change. Each term of the tails
+touches \(D\) and carries its actual winding path
+support. By the absolute word moment its total
+weighted value row costs \(C\beta e^{-\delta_0L}|D|\)
+and its ordered derivative row through a fixed
+slot costs \(C_m\beta e^{-\delta_0 L}\) for \(m\leq4\),
+at the frozen support weight and some \(\delta_0>0\).
+These are whole-group bounds, with the aligned
+subtraction counted as a second word.
+
+In particular \(|\log\Xi_{R,L}|\leq
+C\beta e^{-\delta_0 L}|D|\). Its ordered derivatives
+at any prescribed word through order four cost a
+polynomial in \(\beta\) times this bound, by
+interpolating the tail in the exact normalized
+expectation. Each derivative of a normalized moment
+uses an actual logarithmic derivative of the tilted
+weight and its partition. The relative derivatives
+of those weights are polynomial per slot, uniformly
+on the group by the same kernel and word bounds.
+Take \(L\) a fixed sufficiently large multiple of
+\(1+\log(2+\beta)\), so both losses through order
+four are at most \(C\beta^{-3}|D|\). Equation
+\eqref{eq:ym-regional-reset-marked} then transfers to
+\(a_{0,X}^{[L]}\) with a smaller \(c>0\). The support
+of this quotient consists of the old halo and its
+primitive exterior, the current roots read by
+those factors, and the short current factors
+touching \(D\). For a geometrically connected
+\(X\) with \(D\) taken from its reads, the size and
+a spanning network length of that declared support
+are \(O((1+\log\beta)^4|X|)\). Each logarithmic
+ball has such a lattice network and the cell
+adjacencies join them. The spatial support weight
+of the quotient thus fits its exponential birth
+price at \(h=\theta\) for sufficiently large fixed
+\(p_0\), chosen before the final coupling floor.
+At fixed radius this follows directly as
+\((1+\log\beta)^4=o(\beta)\).
+
+The same support count holds for sets connected in
+the graph joining seed cells at distance at most
+\(C_*(1+R+L)\), with fixed \(C_*\) large enough for
+all short reads. Join the ball networks along a
+spanning tree in this graph. Its degree is bounded
+by \(d_*=C(1+R+L)^4\), enlarged to at least one.
+A connected set of \(m\) seeds at a given seed is
+counted by a tree walk of \(2(m-1)\) steps. Hence its
+count is at most \(d_*^{2(m-1)}\). A fixed support link
+lies within distance \(C(1+R+L)\) of one of the seeds,
+so marking such a link costs at most \(C(1+R+L)^4\)
+choices of the first seed. Write \(\|\cdot\|_{1,4}\)
+for the norm on the left of
+\eqref{eq:ym-regional-reset-marked} on the declared
+short support \(\Sigma_X\), including the supremum
+over allowed pin values. There is \(c_1>0\) such that
+\begin{equation}\label{eq:ym-regional-reset-short-row}
+ \sup_\ell\sum_{X:\ell\in\Sigma_X}
+   e^{2a|\Sigma_X|+2\eta\tau_{\rm S}(\Sigma_X)}
+   \|a_{0,X}^{[L]}\|_{1,4}\leq C e^{-c_1p^2} .
+\end{equation}
+Indeed the individual weighted birth is bounded
+by \(e^{-c_2p^2 m}\) for a fixed \(c_2>0\), and the
+logarithmic degree fits its geometric sum.
+For distinct components separated in this graph,
+their short factors and older Haar guards read no
+other component's free variables. At the same held
+exterior, the older trial ratios and the short
+reference partitions for their union factor by
+Fubini. Every unchanged exterior multiplier remains
+in the joint integral. The short quotient for this
+union is the product of the component quotients.
+
+Expanding the explicit
+\(\exp(-T_A)\) by its exponential series adds only
+paths meeting that support, with the given
+summable weighted coefficient row. The reciprocal
+\(\Xi_{R,L}^{-1}\) stays explicit in
+\eqref{eq:ym-regional-reset-tail-factor}. Its scalar
+and ordered bounds do not supply the required
+support expansion for unbounded connected regions.
+The trial multipliers, that connected normalization
+and the curved retained class remain in the
+full running-step obligation.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -43820,7 +44218,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/0f4bd7003b288e223717c7e3f6046f22b8bbe9c5/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0f4bd7003b}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{82e92996e4}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -44237,6 +44635,14 @@ The analytic joint comparison
 uses the checked amplitude estimate and local side-face bound.
 It retains the signed reserve at flat retention with overlapping
 stencils and arbitrary other kept cuts.
+\ymlean{WilsonMatchedCollar} checks the incoming bilinear difference
+against held target chords, its centered absolute value bound, and
+the exact trial partition at a held older exterior. These give the
+analytic uncut regional normalization and marked comparison in
+\eqref{eq:ym-regional-reset-endpoint}--\eqref{eq:ym-regional-reset-marked}.
+The finite support sum \eqref{eq:ym-regional-reset-short-row} retains
+the exact longer reference factor in
+\eqref{eq:ym-regional-reset-tail-factor}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

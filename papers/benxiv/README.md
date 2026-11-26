@@ -1858,6 +1858,13 @@ failure marks outside the required side cuts are exponentially suppressed
 through four ordered contacts with the same normalizer. The connected
 normalization across failed sides, curved retention and the depth-uniform
 running step remain open.
+For a fixed regional exterior with flat retention and small thermal current
+pins near the region, an aligned reset gives the uncut reference partition
+times its actual older trial. Only held target pairings enter the erasure
+debit. This yields a pointwise comparison with the same reference and
+through-four thermal bad-cell activity estimate for any shape. The finite
+path activity has a weighted connected sum. The full long-path reciprocal
+and its support expansion remain part of the regional normalization problem.
 
 ## Status discipline
 

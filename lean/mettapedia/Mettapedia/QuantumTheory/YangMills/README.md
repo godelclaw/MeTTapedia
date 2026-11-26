@@ -5125,6 +5125,16 @@ radius. Fixed-radius failure marks outside the required side cuts have
 exponential activity bounds through four ordered contacts under the
 same normalized law. Reconstructing the regional normalizers across
 failed side faces, curved retention and the depth-uniform step are open.
+An aligned reset also gives a pointwise comparison at the uncut regional
+reference for arbitrary shapes with flat retention and small thermal current
+pins in a logarithmic halo. The exact older trial factor uses the same older
+variables and permits arbitrary fixed older pins beyond that halo.
+`integral_incomingPatch_weight_eq_on` and the pairing bounds in
+[WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) verify the identities
+used by the analytic interpolation. It pays thermal bad-cell marks through
+four ordered contacts under the literal reference and its trial factor.
+The short terms have a weighted connected sum. The exact reciprocal from
+the longer reference paths remains explicit and needs its own supported sum.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
