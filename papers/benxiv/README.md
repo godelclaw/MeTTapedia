@@ -1893,8 +1893,15 @@ integer-path insertion. The manuscript bounds physical cutoff marks
 in the comparison reference averaged under the actual retained law.
 It also gives physical birth tails under the full actual joint law
 and moving-center tails at globally regular retention with thermal
-pins. The moving-cap normalizers and the signed generated interface
-remain open.
+pins. [Right Haar translation](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMovingCapWindow.lean)
+keeps the full correction when the reference center moves. The analytic
+cap normalization uses a common finite-support center in the window
+denominators and keeps the remaining center reads in the connected
+expansion through four pin responses. This covers globally regular
+curved retention. An application to the actual sourced two-layer
+law bounds the log partition change from removing all caps, with
+all older variables integrated and globally thermal original data.
+The signed reserve across rough retained interfaces remains open.
 
 ## Status discipline
 

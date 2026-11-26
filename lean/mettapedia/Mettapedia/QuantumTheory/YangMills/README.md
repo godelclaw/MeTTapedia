@@ -5179,6 +5179,12 @@ center-or-link witness at the physical plaquette cutoff. The
 manuscript uses these results for the stationary center comparison
 and for birth tails under the actual two-layer law.
 [WilsonSecondGeneratedSources](WilsonSecondGeneratedSources.lean)
+Right translation in a finite Haar window keeps a fixed radial sector
+and the exact correction to a common translated cost. A uniform
+cost difference `B` pays the failed-to-passed mass ratio by
+`exp(2*B)` and preserves positivity of its denominator. The manuscript uses
+these identities to normalize moving caps in the curved reference.
+[WilsonMovingCapWindow](WilsonMovingCapWindow.lean)
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
