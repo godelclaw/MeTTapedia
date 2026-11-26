@@ -5197,6 +5197,13 @@ the first and second actual normalized Wilson marginals. The
 manuscript uses these bounds for rough-exterior replica switching and
 a signed Hessian estimate in the actual pin average at the second
 transition.
+[WilsonAxialBoundary](WilsonAxialBoundary.lean) proves the exact
+axial mismatch recurrence and the joint Maxwell minimum when the
+coarse links in an affine strip are free. The manuscript compares
+the resulting axial fiber with the actual nonlinear Haar integral.
+The bad mass divided by the trial and same-boundary completed
+reference partition has zero exponential rate at thermal scale
+even with a free logarithmic cubical collar.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

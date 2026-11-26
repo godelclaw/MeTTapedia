@@ -1910,8 +1910,12 @@ checks the averaging of a local curvature debit under each actual
 retained law. The manuscript uses it for rough-site replica switching,
 spatial discarded covariance at the first two averaged steps, and a
 positive signed Hessian in expectation over the actual retained and
-held data. The fixed-boundary partition charge and depth-uniform
-estimates remain open.
+held data. [Axial boundary profiles](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAxialBoundary.lean)
+verify the one-step Maxwell minimum with a free coarse collar.
+The manuscript uses this minimum to show that regular boundary
+curvature can prevent an exponential bad-region price for the
+actual forward generated law with the same-boundary reference.
+Connected boundary costs and depth-uniform estimates remain open.
 
 ## Status discipline
 
