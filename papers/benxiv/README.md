@@ -1849,8 +1849,15 @@ Conditional partition ratios then give an exact joint representation
 for arbitrarily many separated detour components with logarithmic
 guards. Screening the older conditional score means controls the mixed
 responses even for repeated probes and yields the same signed bound and
-positive reserve. Detours adjacent to rough cores, overlapping guards
-and the depth-uniform running step remain open.
+positive reserve. A joint interpolation with matching winding energy
+then retains the positive signed reserve with overlapping detours and
+only their actual side cuts. The proof combines small- and large-angle
+costs and restores the exact marked Haar partitions. Side cuts may be
+imposed at a fixed small radius above the thermal scale. Fixed-radius
+failure marks outside the required side cuts are exponentially suppressed
+through four ordered contacts with the same normalizer. The connected
+normalization across failed sides, curved retention and the depth-uniform
+running step remain open.
 
 ## Status discipline
 

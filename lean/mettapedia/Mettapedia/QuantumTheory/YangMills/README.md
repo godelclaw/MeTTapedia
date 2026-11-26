@@ -5112,8 +5112,19 @@ marks, including repeated probes. The manuscript uses this to get the
 same signed row and positive reserve at flat retention for separated
 detour components with logarithmic guards. The number of components is
 unrestricted. The regional ratios allow arbitrary older exterior values
-and rough free current fields away from the guards. Detours adjacent to
-rough cores, overlapping guards and the depth-uniform running step are open.
+and rough free current fields away from the guards. The joint interpolation
+before the older integral also has an analytic positive reserve at flat
+retention with overlapping detours and only the required side cuts.
+`complete_chord_le_of_side_faces` gives the displacement from the one or
+two actual side faces of each stencil. `coercive_of_amplitude_bands`
+combines small- and large-angle costs in the positive full-group extension.
+Its local barrier bounds actual normalized angular failures and the
+signed marginal retains both cutoff and smooth score contacts. The side
+cuts can be at scales between the thermal radius and a fixed positive
+radius. Fixed-radius failure marks outside the required side cuts have
+exponential activity bounds through four ordered contacts under the
+same normalized law. Reconstructing the regional normalizers across
+failed side faces, curved retention and the depth-uniform step are open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
