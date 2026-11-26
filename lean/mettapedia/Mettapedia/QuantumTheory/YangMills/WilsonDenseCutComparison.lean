@@ -25,6 +25,11 @@ A sequence of cap insertions on four integration domains changes their
 mixed log partition by the sum of the mixed log cap probabilities. A
 uniform lower bound for these probabilities lets either domain direction
 pay each summand.
+
+On binary boundary fields the full parity coefficient gives a lower
+bound on the mass of terms declaring all the coordinates. This tests
+whether a scalar partition comparison can be upgraded to a supported
+expansion.
 -/
 
 noncomputable section
@@ -386,5 +391,131 @@ theorem thirdCumulant_le_of_support_covariance (C a : ℝ) (hC : 0 ≤ C) (ha : 
     ring
 
 end Moments
+
+section BinaryBoundary
+
+variable {X : Type*} [Fintype X] [DecidableEq X]
+
+/-- The sign associated with a binary coordinate. -/
+def bitSign (b : Bool) : ℝ := if b then -1 else 1
+
+private def flipBit (i : X) : Equiv.Perm (X → Bool) :=
+  Function.Involutive.toPerm (f := fun u => Function.update u i (!u i)) <| by
+    intro u
+    funext j
+    by_cases h : j = i
+    · subst j
+      simp
+    · simp [Function.update_of_ne h]
+
+/-- The normalized coefficient against the product of all binary signs. -/
+def parityCoefficient (F : (X → Bool) → ℝ) : ℝ :=
+  (Fintype.card (X → Bool) : ℝ)⁻¹ *
+    ∑ u : X → Bool, (∏ i, bitSign (u i)) * F u
+
+private theorem parityCoefficient_eq_zero_of_dependsOn {S : Finset X}
+    {F : (X → Bool) → ℝ} (hF : DependsOn S F) (i : X) (hi : i ∉ S) :
+    parityCoefficient F = 0 := by
+  let φ (u : X → Bool) := (∏ j, bitSign (u j)) * F u
+  have hφ (u : X → Bool) : φ (flipBit i u) = -φ u := by
+    have hsame : F (flipBit i u) = F u :=
+      hF _ _ fun j hj => Function.update_of_ne (ne_of_mem_of_not_mem hj hi) _ _
+    have hsign : bitSign (flipBit i u i) = -bitSign (u i) := by
+      cases hu : u i <;> simp [flipBit, Function.Involutive.toPerm, bitSign, hu]
+    have hr : (∏ j ∈ univ.erase i, bitSign (flipBit i u j)) =
+        ∏ j ∈ univ.erase i, bitSign (u j) :=
+      prod_congr rfl fun j hj => congrArg bitSign
+        (Function.update_of_ne (mem_erase.mp hj).1 _ _)
+    dsimp only [φ]
+    rw [hsame, ← mul_prod_erase univ _ (mem_univ i), hsign, hr, neg_mul, neg_mul,
+      mul_prod_erase univ (fun j => bitSign (u j)) (mem_univ i)]
+  have hsum : (∑ u, φ u) = -(∑ u, φ u) := by
+    calc
+      _ = ∑ u, φ (flipBit i u) := (Equiv.sum_comp (flipBit i) φ).symm
+      _ = _ := by simp only [hφ, sum_neg_distrib]
+  change _ * (∑ u, φ u) = 0
+  rw [show (∑ u, φ u) = 0 by linarith, mul_zero]
+
+private theorem abs_bitSign (b : Bool) : |bitSign b| = 1 := by
+  cases b <;> simp [bitSign]
+
+private theorem abs_parityCoefficient_le (F : (X → Bool) → ℝ)
+    (W : ℝ) (hW : ∀ u, |F u| ≤ W) : |parityCoefficient F| ≤ W := by
+  have hcard : 0 < (Fintype.card (X → Bool) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  rw [parityCoefficient, abs_mul, abs_of_nonneg (inv_nonneg.mpr hcard.le)]
+  calc
+    _ ≤ (Fintype.card (X → Bool) : ℝ)⁻¹ *
+        ∑ u : X → Bool, |(∏ i, bitSign (u i)) * F u| :=
+      mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (by positivity)
+    _ ≤ (Fintype.card (X → Bool) : ℝ)⁻¹ * ∑ _u : X → Bool, W := by
+      refine mul_le_mul_of_nonneg_left (sum_le_sum fun u _ => ?_) (by positivity)
+      simpa [abs_mul, Finset.abs_prod, abs_bitSign] using hW u
+    _ = _ := by simp
+
+/-- Any full parity coefficient must be paid by functions with the full
+boundary among their declared reads. The envelopes are pointwise absolute
+bounds on the summands, and labels may repeat the same support. -/
+theorem abs_parityCoefficient_sum_le_full_support
+    {J : Type*} (s : Finset J) (S : J → Finset X) (F : J → (X → Bool) → ℝ)
+    (W : J → ℝ) (hF : ∀ j ∈ s, DependsOn (S j) (F j))
+    (hW : ∀ j ∈ s, ∀ u, |F j u| ≤ W j) :
+    |parityCoefficient (fun u => ∑ j ∈ s, F j u)| ≤
+      ∑ j ∈ s, if S j = univ then W j else 0 := by
+  classical
+  have hsum : parityCoefficient (fun u => ∑ j ∈ s, F j u) =
+      ∑ j ∈ s, parityCoefficient (F j) := by
+    simp only [parityCoefficient, mul_sum]
+    exact sum_comm
+  rw [hsum]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j hj => ?_)
+  split_ifs with h
+  · exact abs_parityCoefficient_le _ _ (hW j hj)
+  · rw [eq_univ_iff_forall] at h
+    push Not at h
+    obtain ⟨i, hi⟩ := h
+    rw [parityCoefficient_eq_zero_of_dependsOn (hF j hj) i hi, abs_zero]
+
+/-- A full parity interaction of amplitude `t` has coefficient `t`. -/
+private theorem parityCoefficient_signedProduct (t : ℝ) :
+    parityCoefficient (fun u : X → Bool => t * ∏ i, bitSign (u i)) = t := by
+  have hs (u : X → Bool) : (∏ i, bitSign (u i)) * (t * ∏ i, bitSign (u i)) = t := by
+    have ha : |∏ i, bitSign (u i)| = 1 := by simp [Finset.abs_prod, abs_bitSign]
+    rcases (abs_eq (by norm_num : (0 : ℝ) ≤ 1)).mp ha with h | h <;> rw [h] <;> ring
+  simp [parityCoefficient, hs]
+
+/-- The full parity coefficient is unchanged by an additive vacuum
+term on a nonempty boundary. -/
+theorem parityCoefficient_affine_signedProduct [Nonempty X] (c t : ℝ) :
+    parityCoefficient (fun u : X → Bool => c + t * ∏ i, bitSign (u i)) = t := by
+  obtain ⟨i⟩ := ‹Nonempty X›
+  have hc : parityCoefficient (fun _ : X → Bool => c) = 0 :=
+    parityCoefficient_eq_zero_of_dependsOn (S := ∅) (fun _ _ _ => rfl) i (by simp)
+  calc
+    _ = parityCoefficient (fun _ : X → Bool => c) +
+        parityCoefficient (fun u : X → Bool => t * ∏ i, bitSign (u i)) := by
+      simp only [parityCoefficient, mul_add, sum_add_distrib]
+    _ = _ := by rw [hc, parityCoefficient_signedProduct, zero_add]
+
+/-- A full parity coefficient gives a lower bound on the exponentially
+weighted incidence row through any boundary coordinate. -/
+theorem exp_card_mul_abs_parityCoefficient_le_incidence
+    {J : Type*} (s : Finset J) (S : J → Finset X) (F : J → (X → Bool) → ℝ)
+    (W : J → ℝ) (hF : ∀ j ∈ s, DependsOn (S j) (F j))
+    (hW : ∀ j ∈ s, ∀ u, |F j u| ≤ W j) (a : ℝ) (i : X) :
+    Real.exp (a * Fintype.card X) * |parityCoefficient (fun u => ∑ j ∈ s, F j u)| ≤
+      ∑ j ∈ s, if i ∈ S j then Real.exp (a * (S j).card) * W j else 0 := by
+  refine (mul_le_mul_of_nonneg_left (abs_parityCoefficient_sum_le_full_support s S F W hF hW)
+    (Real.exp_nonneg _)).trans ?_
+  rw [mul_sum]
+  apply sum_le_sum
+  intro j hj
+  by_cases hS : S j = univ
+  · simp [hS]
+  · simp only [hS, ite_false, mul_zero]
+    split_ifs
+    · exact mul_nonneg (Real.exp_nonneg _) ((abs_nonneg _).trans (hW j hj fun _ => false))
+    · exact le_rfl
+
+end BinaryBoundary
 
 end Mettapedia.QuantumTheory.YangMills.WilsonDenseCutComparison
