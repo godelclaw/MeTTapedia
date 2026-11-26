@@ -5103,8 +5103,17 @@ the actual sourced dense-cut and uncut signed responses at the first
 generated scale, with weighted row error $O(\beta^{49/50})$ at flat
 retention and small thermal pins. It gives a positive dense-cut reserve
 for arbitrary selected current logarithms in that small class. The local
-guarded detour estimate allows rough distant fields. The normalizers
-of sparse interfaces and the depth-uniform step are open.
+guarded detour estimate allows rough distant fields.
+[WilsonGuardedDetourComparison.lean](WilsonGuardedDetourComparison.lean)
+checks the product of conditional partition ratios and exact marginal
+reweighting. A uniform bound on an interior conditional mean's deviation
+from a constant controls its covariance and third cumulant with exterior
+marks, including repeated probes. The manuscript uses this to get the
+same signed row and positive reserve at flat retention for separated
+detour components with logarithmic guards. The number of components is
+unrestricted. The regional ratios allow arbitrary older exterior values
+and rough free current fields away from the guards. Detours adjacent to
+rough cores, overlapping guards and the depth-uniform running step are open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

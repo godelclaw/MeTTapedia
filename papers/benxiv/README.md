@@ -1845,8 +1845,12 @@ response differs from the actual uncut sourced one by
 $O(\beta^{49/50})$. The dense matched law inherits a positive selected
 logarithm Hessian in every volume. A separate local score comparison
 pays one detour in a regular guard with arbitrary distant curvature.
-Sparse-interface normalizers and the depth-uniform running step remain
-open.
+Conditional partition ratios then give an exact joint representation
+for arbitrarily many separated detour components with logarithmic
+guards. Screening the older conditional score means controls the mixed
+responses even for repeated probes and yields the same signed bound and
+positive reserve. Detours adjacent to rough cores, overlapping guards
+and the depth-uniform running step remain open.
 
 ## Status discipline
 
