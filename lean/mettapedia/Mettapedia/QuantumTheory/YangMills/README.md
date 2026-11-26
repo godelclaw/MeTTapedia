@@ -5142,6 +5142,14 @@ with both the path tail and thermal failure factors. The lemma
 `hasDerivAt_logPartition_sub_cap` keeps the covariance with a cap failure
 and the actual tilted cap probability. The cardinality-weighted support
 expansion remains open.
+The subsequent domain comparison allows changing the integrated set
+by fixing arbitrary disjoint subsets at alignment, while retaining
+any original one-link caps. The analytic residual rectangle after
+subtracting the same quadratic reference is bounded by
+$C(1+p)^5/\sqrt{\beta}$ times a spatial pair sum. The Gaussian
+determinant and its shifted mean remain explicit.
+`abs_logPartition_mixed_sub_le_of_caps` checks the mixed bound
+for the sequence of literal cap probabilities on the four domains.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

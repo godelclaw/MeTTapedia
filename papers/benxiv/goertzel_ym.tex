@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -358,6 +358,9 @@ spatial responses \eqref{eq:ym-regional-tail-mixed-cap-jets}.
 The covariance estimate also controls finite changes of separated pins
 over any fixed multiple of the thermal scale
 \eqref{eq:ym-regional-tail-pin-rectangle}.
+For changes of the free region itself, the four relative Haar partitions
+have a small spatial gluing error after subtracting their common
+quadratic reference \eqref{eq:ym-regional-domain-gaussian-error}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -36755,6 +36758,297 @@ summable cardinality weight. The mixed-cap covariance
 formula singles out the reference insertions for
 that expansion.
 
+\paragraph{Changing the free region of the reference.}
+\label{par:ym-regional-domain-rectangle}
+Use the same flat retained field, with the stated width, source and
+additive coupling window. Fix the initial free set \(D\), its exterior
+\(\xi\), and any initial one-root caps as in
+\hyperref[par:ym-regional-tail-mixed-caps]{the mixed-cap comparison}.
+Let the near original pins be at most \(C_{\rm pin}\theta\) in angle
+for an arbitrary fixed \(C_{\rm pin}<\infty\) and let distant pins
+be arbitrary. For each \(E\subseteq D\) integrate over precisely
+\(E\), with other roots of \(D\) fixed at alignment and with the
+initial caps on the surviving roots. Write this Haar partition as
+\(Z_\lambda(E)\), using \(H_\lambda\) for the tail interpolation
+of \eqref{eq:ym-regional-reset-tail-factor}. The reference subtraction
+at \(U_\xi(1)\) is the
+same at every corner. Set \(\Xi(E)=Z_1(E)/Z_0(E)\). For \(i,j\in E\),
+\(i\ne j\), write
+\[
+ {\cal R}_{ij} F(E)
+ = F(E)-F(E\setminus\{i\})-F(E\setminus\{j\})
+                          +F(E\setminus\{i,j\}).
+\]
+There are \(C<\infty\), \(v,\delta_3>0\) and a coupling floor
+before \(D,E,\xi\), the cap mask, the indices \(i,j\), source and
+\(\lambda\), such that
+\begin{equation}\label{eq:ym-regional-tail-domain-rectangle}
+ |{\cal R}_{ij}\log\Xi(E)|
+     \leq C \beta (1+p^2)e^{-\delta_3 L-vd_0(i,j)}.
+\end{equation}
+
+To state the reference for the raw partitions, replace the original
+pins outside the logarithmic halo of \(D\) by their flat lift in the
+quadratic comparison. Denote the resulting held logarithms by \(z_P\).
+Let \(P_\lambda\) be \(\beta^{-1}\) times the Hessian at alignment of
+the complete classical reference with the same tail coefficients and
+the classical part of the actual outgoing kernel. Use its restriction
+to each free set, with \(z_k=0\) on \(D\setminus E\).
+The Gaussian uses the potential
+\[
+ Q_\lambda(z_E;z_P)=\frac{\beta}{2} P_\lambda[z_E+z_P,z_E+z_P]
+                     -\frac{\beta}{2} P_\lambda[z_P,z_P].
+\]
+The raw Gaussian integral \(G_\lambda(E)\) is over \(\mathbb R^{3E}\)
+with the initial caps only and the factor \(c_H^{|E|}\). Here \(c_H\)
+is the Haar density at zero in the logarithm. With empty initial caps
+the complete integral is
+\[
+ G_\lambda(E)=
+ c_H^{|E|}(2\pi/\beta)^{3|E|/2}
+ (\det (P_\lambda)_{EE})^{-1/2}
+ \exp\!\left\{\frac{\beta}{2}
+       \langle f_E,(P_\lambda)_{EE}^{-1} f_E\rangle\right\},
+ \qquad f_E=(P_\lambda)_{EP}z_P .
+\]
+With initial caps multiply this by their probability under the
+same shifted Gaussian. In this convention
+\begin{equation}\label{eq:ym-regional-domain-gaussian-error}
+ \left|{\cal R}_{ij}\bigl(\log Z_\lambda-\log G_\lambda\bigr)(E)\right|
+     \leq C\frac{(1+p)^5}{\sqrt\beta}\,e^{-vd_0(i,j)} .
+\end{equation}
+In both bounds disjoint sets \(I,J\subseteq E\) can be pinned at
+once, replacing the last exponential by
+\(\sum_{i\in I,j\in J}e^{-v d_0(i,j)}\). The constants are uniform
+in all intermediate subsets. The logarithmic halo may be chosen
+with a fixed larger coefficient before the coupling floor.
+
+\emph{Pinning a root in a normalized marked integral.}
+In the Haar reference use any mask of additional one-site caps of
+positive radii at most \(K\theta\) for a fixed \(K<\infty\), with the
+original caps retained. The capped precision ratio in
+\eqref{eq:ym-regional-tail-mixed-cap-prob} gives the same
+maximizing-shell estimate on every such product. Its one-site
+bound is \(\log \mathbb E e^{\sigma\beta\psi(u_k)}
+\leq C(1+p^2)\) at any fixed near pin multiple.
+By using exponent \(\sigma/(1+p^2)\) it gives
+\(\|\angle u_k\|_4\leq C\theta\) and, for a sufficiently large
+fixed \(K_0\), mass at least \(1-e^{-c p^2}\) on the ball of
+radius \(K_0\theta\). The constants in these two uses are
+independent of the additional cap mask. The tail oscillation
+comparison takes place inside the very same capped cavity.
+The fixed radius \(r_0\) in the two-copy argument contains
+every such cap above a floor. Thus the covariance bound
+\eqref{eq:ym-regional-tail-cap-covariance} holds with the
+same proof for this cap family.
+
+For a fixed pin probe at a root \(i\) originally in \(D\), the
+part of its action score that varies with the remaining free
+variables has weighted \(L^4\) incidence row \(C\beta\theta\).
+Here the row charges the cube of each factor's support size and
+an exponential in its radius about \(i\), at a small fixed rate.
+Indeed, each classical summand has zero first derivative at
+alignment. The outgoing normalized kernel has the same property:
+at the aligned unit mean the infinitesimal change of its norm
+is zero and its scalar mismatch has zero first response.
+On the fixed small chart the second derivatives of a primitive
+factor cost \(C\beta\), with the radial remainder bounded there.
+Hence its first contact costs \(C\beta\) times the sum of the
+relative angles in its stencil. Those angles have \(L^4\) norms
+at most \(C\theta\), including the allowed pinned angles. A
+primitive factor seeing a free root is inside the local halo.
+Away from the fixed chart use the global \(C\beta\) first score
+bound and the union of fixed-angle failures in its stencil.
+For a winding term the absolute second word row gives the
+same angle comparison with its coefficient and a fixed power
+of the length. Terms seeing an originally rough distant pin
+and a varying root have length at least a fixed multiple
+of \(R\). The tail row \(C\beta e^{-\delta_4 R}\) fits
+under \(C\beta\theta\). These arguments also apply after holding
+a root at any value in the \(K_0\theta\) ball, using the
+corresponding fixed enlarged pin multiple.
+
+For a bounded mark \(F\) with declared support \(S\) use its
+\(L^4\) bound \(M_F\)
+on the original law and the single-root conditional laws just
+described. When \(i\notin S\), first restrict \(u_i\) to the
+\(K_0\theta\) ball. The difference of the two means is the
+negative covariance with failure divided by the cap probability,
+as checked in \ymlean{WilsonDenseCutComparison}. The denominator
+is at least \(1/2\). This term costs
+\(C |S|^3 M_F e^{-v_0 d_0(i,S)}\) by the reference covariance
+bound. For each \(u_i\) in the ball, compare the exact conditional
+mean at that value with the mean at alignment. The derivative
+is a covariance with the supported action scores just bounded,
+since \(F\) itself is unchanged. The score row pays the
+attachments from \(i\) to the factor supports in the covariance
+bound. At most \(K_0\theta\) rotation length costs an additional
+\(C\beta\theta^2\) in the same estimate. Disintegrating over
+the conditional Haar marginal of \(u_i\) on this ball gives
+\begin{equation}\label{eq:ym-regional-domain-pin-mark}
+ \left|\mathbb E_E F-\mathbb E_{E\setminus\{i\}}F\right|
+    \leq C(1+p^2)|S|^3 M_F e^{-v_0d_0(i,S)} .
+\end{equation}
+When \(i\in S\) use the bound \(2M_F\) directly. In every
+case the final pin is at alignment in the literal model.
+The law obtained by conditioning at an intermediate value
+uses the same interaction with that value held. Changing its
+trial subtraction by a scalar leaves that normalized law
+unchanged. This verifies the comparisons for any previously
+pinned subset of \(D\).
+
+For a doubly pinned difference of a mean, take either order of
+the changes in \eqref{eq:ym-regional-domain-pin-mark}. This
+bounds it by twice the smaller of the two rows through \(i\)
+and \(j\). For supported terms \(F_f\) with a weighted incidence
+row, anchor each at \(a_f\) in its support \(S_f\).
+The minimum of the two exponentials is bounded by
+\[
+ e^{v_0\operatorname{diam}S_f}
+ e^{-\frac{v_0}{2}(d_0(i,a_f)+d_0(j,a_f))}.
+\]
+Spend half the joint rate on \(d_0(i,j)\) and sum the anchor
+locations at the remaining rate. The word row pays the
+diameter multiplier and \(|S_f|^3\). Using this with
+\(\log\Xi(E)=-\int_0^1\mathbb E_E T_R\,d\lambda\) gives
+\eqref{eq:ym-regional-tail-domain-rectangle}, including the
+trial subtractions in \(T_R\).
+
+\emph{Comparing all four partitions with their broad caps.}
+Choose \(K\) large after \(K_0\), so failures at radius
+\(K\theta\) have bound \(e^{-c p^2}\) under every law of the
+preceding one-root comparison. This includes the temporary
+pin at radius \(K_0\theta\) on another root.
+Use a fixed enumeration of \(D\) to impose the \(K\theta\)
+caps. When a root is already pinned, its cap probability
+is one. Otherwise every prefix uses its exact normalized
+probability \(q_k(E)\) of passing the next cap at root \(k\).
+For \(k\ne i\) apply \eqref{eq:ym-regional-domain-pin-mark}
+to the failure indicator, whose \(L^4\) bound is
+\(e^{-c p^2/4}\). When \(k=i\) the comparison is to probability
+one and uses its failure bound at distance zero. Thus
+\[
+ |\Delta_i q_k(E)|\leq C(1+p^2)e^{-c' p^2-v_0d_0(i,k)},
+ \qquad q_k(E)\geq\tfrac12 ,
+\]
+where \(\Delta_i\) is the effect of pinning \(i\).
+For each cap the four-corner increment of \(\log q_k(E)\)
+is bounded by four times the smaller of the estimates
+through \(i\) and \(j\). The prefix sum is justified by
+\path{abs_logPartition_mixed_sub_le_of_caps} in
+\ymlean{WilsonDenseCutComparison}.
+Summing the same geometric mean of the two spatial weights
+yields an error at most \(C(1+p^2)e^{-c' p^2-v_1d_0(i,j)}\)
+for the domain rectangle on removing all broad caps.
+
+The Gaussian with the original caps satisfies the same
+broad-cap comparison. The principal precision has a
+uniform weighted lower form and diagonal upper bound
+since the cut tail is small in its second word row.
+In the Gaussian erasure comparison the cross term into
+the exterior is bounded by Young's inequality and the
+exponential matrix row. This gives the same two-sided
+mass estimate with interior mass \(\sum\|z_k\|^2\), an
+exponentially weighted exterior debit and zero bulk force.
+The maximizing-shell calculation now uses one-site
+Gaussian precision ratios in place of the Haar ratios,
+which also decrease on restricting to any norm sublevel.
+All original Gaussian pins are thermal. This gives the
+uniform one-site moment and the enlarged thermal ball
+tail for all cap masks, including after a temporary thermal
+pin. Its exact marked covariance follows from the weighted
+Neumann estimate on product balls with the same precision
+and then passing to infinite radii on the unrestricted
+coordinates. The Gaussian mass is integrable and its fourth
+moments are finite. The score at a held root is linear and
+has the same \(C\beta\theta\) row by the one-site moments.
+Consequently the one-pin mean comparison and the cap
+telescope apply also to \(G_\lambda\), with their own
+partitions and with the same sufficiently enlarged \(K\).
+
+\emph{The difference on the shared product domains.}
+On the broad chart retain the Haar density relative to
+its value \(c_H\) at zero. With the patched original pins,
+the \(Q_\lambda\) term is precisely the quadratic Taylor
+part of the classical relative cost. Both references use
+the same pinned subset in every corner. Subtract the
+Gaussian cost from the actual logarithmic cost including
+the log-Haar density. Write the difference as a sum of
+terms \(V_f\) on their declared supports, using the same
+ambient functions for all the subdomains. Terms lacking a
+variable read cancel in the relative cost. For the
+classical pieces with the patched pins the third word
+bound on the chart gives \(C\beta\theta^3\) in the
+weighted absolute incidence row. This uses the literal
+path coefficient, the cubes of support sizes and a fixed
+exponential radius weight. Subtracting the trial value
+adds at most the same row. The regular radial remainder
+and log-Haar terms cost \(C\theta^2\), using their zero
+first derivatives at alignment. Comparing the originally
+rough pins to the patched pins contributes a supported
+tail row \(C\beta e^{-\delta_4 R}\), because every
+surviving affected factor reads \(D\) and a far pin.
+Thus the total row of the \(V_f\) is at most
+\[
+ \epsilon_\beta=C\bigl(\beta\theta^3+\theta^2+
+                                      \beta e^{-\delta_4R}\bigr).
+\]
+This is a termwise estimate. No volume factor is used.
+
+Interpolate the actual broad-cap cost with \(Q_\lambda\)
+on the exact common log domains. The precision comparison
+from the small chart, the \(O(1)\) radial and log-Haar
+debits and the far word bound keep the lower weighted
+form \(g\beta\) with a fixed positive \(g\).
+The diagonal upper bound is \(C\beta\). These statements
+hold even when one or both varying roots are pinned at
+any value in their caps. The weighted Neumann estimate
+therefore gives the one-pin estimate for each \(V_f\)
+under the interpolating law, with the pointwise bound
+\(\|V_f\|_\infty\) and again the \(C\beta\theta\) score row.
+Every integrated root already lies in the broad chart,
+so the comparison integrates the conditional means
+directly over that root and compares them to alignment
+along the radial arcs. If the mark reads the pinned root,
+use twice its absolute bound.
+
+The difference of the two log partitions on the chart
+is the integral of minus the expectation of
+\(\sum_f V_f\) along this interpolation. Apply the two-pin
+mean bound and sum anchors as before. It costs
+\(C(1+p^2)\epsilon_\beta e^{-v_2d_0(i,j)}\).
+Combining with the two broad-cap errors yields
+\eqref{eq:ym-regional-domain-gaussian-error}, using
+\(\theta=p/\sqrt\beta\), the logarithmic \(p\) schedule
+and a logarithmic halo with \(\beta e^{-\delta_4 R}
+\leq\beta^{-1/2}\) at the floor. The claim for arbitrary
+disjoint sets follows by two successive telescopes of the
+single-root rectangles. The same constant works at every
+intermediate aligned pin mask.
+
+The same proof permits a common prescribed thermal pin
+at each removed root instead of alignment. Fix their maximum
+log norm \(C_{\rm add}\theta\) before all domains and hold
+those values whenever the corresponding roots are removed.
+Use \(K>C_{\rm add}\) for the broad caps. In the one-root
+comparison move along the two radial segments through zero,
+of total length at most \((K_0+C_{\rm add})\theta\).
+The normalized law at a held root uses the original
+caps on the remaining free roots. In the Gaussian use
+the sum \(z_H\) of all held logs in the four corners,
+and keep the factor
+\(\exp\{-\tfrac{\beta}{2}(P_\lambda[z_H,z_H]
+ -P_\lambda[z_P,z_P])\}\) as well as the shifted mean.
+Extending the log-Haar cost to the held coordinates
+introduces only a product of their one-root Haar densities.
+Its logarithm has zero mixed domain rectangle.
+
+This subtraction supplies a small two-domain gluing error
+with a shared Gaussian determinant and mean term. The
+required activity expansion still needs consistency of
+coefficients on their declared physical reads and control
+of their support cardinalities.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -44547,7 +44841,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{90a3ceb46c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{11daef7bb6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -44981,6 +45275,12 @@ uses arbitrary preceding one-link caps in that reference, with
 the cap ratio in \eqref{eq:ym-regional-tail-cap-telescope}.
 Its spatially summed four-response bound leaves the full
 declared support expansion open.
+The cap-sequence lemma of \ymlean{WilsonDenseCutComparison}
+also checks the two-direction sum for the four exact log partitions
+as their free sets change. The analytic estimate
+\eqref{eq:ym-regional-domain-gaussian-error} then subtracts the
+same quadratic reference, with its literal determinant and
+mean term, for those four domains.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -47977,6 +48277,15 @@ buffer. It comes from a full-Haar shell estimate and the regular
 conditional Hessian. The activity-uniform mixing required by GMUSM
 would also have to control rough targets and the subsequent generated
 laws.
+Section~3.2 of the same source uses exact four-partition gluing
+and splitting on staggered blocks before the polymer expansion.
+The ratio estimates there are tied to that finite-range geometry
+and its mixing condition. The new reference comparison
+\eqref{eq:ym-regional-domain-gaussian-error} gives a gluing
+bound uniform in the free mask after subtraction of the
+quadratic partition. Constructing the corresponding compact
+SU(2) block factors with their full physical supports remains
+an additional step.
 Bertini, Cirillo and Olivieri's tree estimate \cite{bco-tree}
 starts from a supported log partition on unions of fixed lattice blocks
 for finite-range Gibbs fields. Theorem~2.1 assumes consistency of each

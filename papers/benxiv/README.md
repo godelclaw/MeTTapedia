@@ -1869,6 +1869,10 @@ cap correction to the exact long-path log normalization retains the
 winding tail and thermal failure factors through four ordered spatial
 responses. The reciprocal still needs its cardinality-weighted
 support expansion.
+Pinning two disjoint sets at alignment gives a spatial comparison
+of the four exact free-region partitions. Subtracting their common
+quadratic reference makes the gluing residual vanish at the thermal
+scale, with the original caps, determinant and shifted mean retained.
 
 ## Status discipline
 
