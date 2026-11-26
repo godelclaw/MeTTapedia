@@ -42,12 +42,12 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{25 November 2026}
+\date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -34350,6 +34350,510 @@ conditional precision. The intergroup interaction,
 nontrivial pair transport around a triangle and the
 contacts under exterior variation remain in the comparison.
 
+\paragraph{Restoring dense physical cuts under detour matching.}
+\label{par:ym-cut-detour-restoration}
+Take the actual once-generated weight \(A\) of
+\hyperref[par:ym-varying-trial-collar]{the varying-trial collar}
+at flat retention, with both widths \(4\beta\), the complete
+older Haar integration and the stated source and additive coupling
+window. Any original current pins obey the small thermal
+condition of the un-erased moment
+\eqref{eq:ym-erased-interior-moment}; all other current
+roots are free. Fix one seed parity
+and let \(G\) contain every physical face based at the other parities.
+Additional faces may be kept. For an arbitrary subset \(D\)
+of the free physical links in the seed mask write
+\[
+ \Gamma_D(U)=H(U)-H(T_D U),\qquad H=-\log W_1-\beta'E^\natural .
+\]
+Here \(T_D\) uses the same exterior paths for every submask.
+For any finite convex combination \((\alpha_D)\) of these masks put
+\(B_\alpha=A\exp(\sum_D\alpha_D\Gamma_D)\).
+Each vertex is the actual detour-matched law with its exact
+normalizers. The interpolation acts on the generated log
+weights after the older Haar integration.
+
+\emph{Bounded extension at the level of one-link increments.}
+Let \(\mathcal K\) be the closed domain on which every nonseed
+face has chord at most \(\theta\). On this domain all
+chords are at most \(5\theta\) by the cube comparison.
+Every link move to its detour has chord at most \(2\theta\).
+For a fixed ordering of \(D\), telescope
+\(\Gamma_D=\sum_{\ell\in D}(H(T_{D_{<\ell}}U)-
+H(T_{D_{\leq\ell}}U))\).
+Only \(\ell\) moves in each increment, and its shortest arc
+has length at most \(4\theta\). Every chord during the move
+is at most \(13\theta\). Equation
+\eqref{eq:ym-curved-older-first-row} gives an absolute bound
+\(\varepsilon_\beta=4C_1\theta(\beta(13\theta)^{11/10}+1+b)\)
+per increment. This bound holds for every submask separately.
+
+Use the supported expansion \eqref{eq:ym-detour-supported-prior}.
+In the increment at \(\ell\) only labels with
+\(\ell\in S_\lambda\) remain, and their reads are in
+\(\widehat S_\lambda\). Put
+\(L_\lambda=|\widehat S_\lambda|+\tau_{\rm S}(\widehat S_\lambda)\)
+and \(R_d=\lceil16\eta^{-1}\log(2+p)\rceil\).
+The labels with \(L_\lambda\leq R_d\) at that anchor sum to
+one function supported in its radius-\(R_d\) ball. Its
+absolute bound is \(\varepsilon_\beta+u_\beta\), with
+\(u_\beta=2C(1+p)^2e^{-5\eta R_d/2}\)
+by the sum of the longer labels. Summing this short part
+at a single anchor before extending preserves the cancellation
+in the first response of the actual incoming mismatch.
+Extend it from the projection of \(\mathcal K\) onto the ball,
+with its absolute bound unchanged. The projection is compact,
+and the function there is continuous by the quotient property.
+Tietze extension followed by clipping gives the extension.
+Extend the long increments individually from their projected
+closed supports with bounds \(2\sup|h_\lambda|\).
+The longer terms remain uniformly summable. Lean checks the
+telescoping, read closure and support-preserving bounded
+extensions in \ymlean{WilsonErasureCutRestoration}.
+
+Denote the resulting extension on the whole current torus
+by \(\widetilde\Gamma_D\). It agrees with \(\Gamma_D\) on
+\(\mathcal K\). Its oscillation between fields differing only
+on a current link set \(P\) satisfies
+\begin{equation}\label{eq:ym-cut-detour-extension}
+ \operatorname{osc}_{P}\widetilde\Gamma_D
+ \ \leq\ |P|\left[
+ 2N(R_d)(\varepsilon_\beta+u_\beta)
+ +4C(1+p)^2\eta^{-1}e^{-3\eta R_d/2}
+ \right],
+\end{equation}
+where \(N(r)=4(2\lceil r\rceil+1)^4\) bounds the link
+multiplicity of a radius-\(r\) ball. For the short part,
+only anchors at distance at most \(R_d\) from \(P\) vary.
+For the long part each label meeting \(P\) contributes at
+most \(4|S_\lambda|\sup|h_\lambda|\); use
+\(L_\lambda e^{-\eta L_\lambda}\leq\eta^{-1}\) in the
+supported row at a link in \(P\).
+The same bound holds for the convex combination, uniformly
+in the number and size of the masks.
+
+\emph{Local restoration on the exact cut support.}
+Set the auxiliary positive density to
+\(\widetilde B_\alpha=A\exp(\sum_D\alpha_D\widetilde\Gamma_D)\).
+Every comparison with a product of strictly positive powers
+of the full kept family \(G\) has exactly the same integral
+under \(B_\alpha\) and \(\widetilde B_\alpha\).
+For an elementary test at a face \(f\) use the union of the
+radius-\(R\) cavities of its root reads, with
+\(R=\lceil C_R(1+\log\beta)\rceil\) as in the
+un-erased case of \eqref{eq:ym-erased-interior-moment}.
+The cavity can contain older Haar variables too, since the
+extension reads only the current field. There are
+\(O((1+R)^4)\) current links in one such cavity.
+For the union of the cavities of \(Q\), \eqref{eq:ym-cut-detour-extension}
+therefore gives oscillation at most \(\delta_\beta|Q|\),
+with \(\delta_\beta=o(1)\). This follows from
+\(\varepsilon_\beta=O(p^{21/10}\beta^{-1/20}+(1+b)p/\sqrt\beta)\)
+on the fixed logarithmic schedule for \(p\).
+All constants precede volume and the mask family.
+
+For each tested face let \(c_f\) be its chord, \(g_f\) its
+physical cutoff and \(m_f=1-P((16c_f^2-\theta^2)/(3\theta^2))\).
+This mark is zero at \(c_f\leq\theta/4\) and one on
+\(g_f<1\). If \(\prod_{f\in Q}m_f>0\), each such face reads
+a root of angle greater than \(\theta/16\) from the flat lift.
+There are at most \(4^{|Q|}\) assignments and at least
+\(|Q|/6\) distinct witnesses per assignment. In the union
+cavity each witness is buffered by \(R\) from the new pins.
+The un-erased conditional moment
+\eqref{eq:ym-erased-interior-moment} gives a common rate
+\(k>0\) and the joint witness tail \(e^{-kp^2|Q|/12}\)
+for each assignment. Tilt comparison increases this by at
+most \(e^{\delta_\beta|Q|}\): at every fixed exterior the
+ratio of the largest and smallest tilt factors is bounded
+by that number. Fubini keeps any nonnegative multiplier
+depending only on the exterior. Lean checks this normalized
+cavity comparison in \path{weighted_cavity_mark_le}.
+
+Use a neighborhood of each test consisting of that test
+and all faces with reads meeting its cavity. Its size
+is bounded by \(D_R=O((1+R)^4)\).
+The single-face activation bound is at most
+\(d_\beta=4\exp(\delta_\beta-kp^2/12)\).
+Take \(r_\beta=1-2d_\beta\). At a fixed floor
+\(r_\beta^{D_R}\geq1/2\), so cutoff avoidance
+restores a factor \(r_\beta\) per deleted cut in the
+auxiliary density. For \(S\subseteq G\), let
+\(0<a_f\leq1\) on \(S\), and \(a_f=1\) elsewhere.
+With \(Z_\alpha(G)=\int B_\alpha\prod_{G}g_f\), omit \(S\)
+and every neighbor of \(Q\) in the auxiliary numerator.
+Restore their partition with the same exterior multipliers.
+Using \(4e^{\delta_\beta}r_\beta^{-D_R}\leq e^{kp^2/24}\)
+at a uniform floor gives
+\begin{equation}\label{eq:ym-cut-detour-marked}
+ \frac{\int B_\alpha\,(\prod_{f\in G}g_f^{a_f})\,
+                 \prod_{f\in Q}m_f}{Z_\alpha(G)}
+ \ \leq\ r_\beta^{-|S|}e^{-kp^2|Q|/24}.
+\end{equation}
+This pays all retained contacts on the original dense
+cut support, including when several contacted faces read
+one released exterior link. The comparison connects literal
+normalizers for positive powers. Deleted cuts used during
+the proof belong to the auxiliary density. The physical
+uncut reference has its own normalization obligation.
+
+\emph{The direct cutoff contribution to the signed Hessian.}
+For the physical variation with left speeds \(v_\ell\),
+let \(s_f\) be the sum of their lengths in the ordered face
+word. The scalar cutoff argument has first and second
+derivatives bounded by \(8s_f/(3\theta^2)\) and
+\(8s_f^2/(3\theta^2)\). The polynomial vanishing order gives
+\(g_f|D^2\log g_f|\leq10^{14}\theta^{-4}g_f^{3/5}s_f^2 m_f\)
+on positive support. This uses the square of the first
+cutoff derivative divided by \(g_f\), controlled by
+\path{weighted_cutoff_log_contact_le}. When a free exterior
+link is replaced by the exact face Haar coordinate, the
+inverse substitutes its other three ordered letters and
+the held holonomy. Every remaining differentiated face
+then reads at most six moving letters, with repetitions
+counted. Each physical direction occurs at most twelve
+times across the words, from the six original incidences
+and the at most six substituted incidences. Both before
+and after this reindexing
+\(\sum_f s_f^2\leq72\sum_\ell\|v_\ell\|^2\).
+Exact Haar transport keeps all weights. Taking
+\(S=Q=\{f\}\) in \eqref{eq:ym-cut-detour-marked} proves
+\begin{equation}\label{eq:ym-cut-detour-direct-contact}
+ \mathbb E_{\alpha,G}\sum_{f\in G}|D^2\log g_f|
+ \ \leq\ 10^{16}\theta^{-4}r_\beta^{-1}e^{-kp^2/24}
+                           \sum_\ell\|v_\ell\|^2 .
+\end{equation}
+The coefficient is \(o(\beta)\), uniformly in volume
+and the detour masks. The analogous finite-word bounds
+through fourth order use powers \(g_f^{1-m/5}\) for
+\(m\) cutoff slots at one face. Their positivity keeps
+the common support. The same face estimate with the
+square of its first log derivative gives a second moment
+bounded by \(10^{14}\theta^{-4}r_\beta^{-1}e^{-kp^2/24}\)
+per unit slot. The smooth one-link scores are \(O(\beta)\)
+by the exact normalized kernel derivative, the complete
+source row and the bounded incidence of detour paths.
+Cauchy--Schwarz already makes the near score covariance
+rows involving a cutoff \(o(\beta)\) at any fixed multiple
+of the logarithmic radius.
+
+\emph{All-distance cutoff covariance with the complete source.}
+Use the two-layer joint Haar law whose current marginal is the
+normalized \(B_\alpha J_G\). Here the source is the complete
+\(t\beta' E_{k,T}\) in \(A\), with \(0\leq t\leq\sigma_E\).
+Use \(R_d=R_*=\lceil C_*(1+\log(2+\beta))\rceil\) in the
+detour extension, with \(C_*\geq4\) chosen below.
+The proof of \eqref{eq:ym-cut-detour-extension} still gives
+oscillation \(o(1)\) on each logarithmic cavity, since
+\(\varepsilon_\beta=O(\beta^{-1/20}(1+p)^3)\).
+The restoration estimate holds with \(r_\beta\) computed
+using this choice. Choose
+\(\rho=\theta/32\) as the regular angular cap in both layers,
+and choose the original pin fraction small enough for this cap.
+The un-erased joint-cavity argument for
+\eqref{eq:ym-erased-interior-moment} applies with \(D_e=0\).
+For a test set \(Q\) use the union of its logarithmic cavities
+in both Haar layers. The angular failure threshold costs at least
+\(2\sigma\beta\rho^2/\pi^2\) per root in the exponential moment.
+Small original pins and a sufficiently large cavity coefficient
+bound the total pin debit by a fixed fraction of this price.
+Consequently the conditional probability that all \(Q\) fail
+is at most \(e^{-c_0p^2|Q|}\), for some fixed \(c_0>0\).
+The detour tilt increases this by at most \(e^{o(1)|Q|}\)
+by \eqref{eq:ym-cut-detour-extension}. On removing the
+\(O((1+\log\beta)^4|Q|)\) cuts meeting the cavities, all remaining
+cut factors are exterior multipliers. Restore the omitted cuts
+using the same auxiliary law as in \eqref{eq:ym-cut-detour-marked}.
+The resulting joint failure probability under the exact
+\(B_\alpha J_G\) law is at most \(q_\beta^{|Q|}\), where
+\(q_\beta=e^{-c_0p^2/2}\) at a larger coupling floor.
+This argument uses the full sourced, two-layer law before
+splitting any of its interactions.
+
+In the source, keep the literal selected Wilson terms and
+winding terms of word cost at most \(R_*/4\) as regular factors.
+The longer winding terms and all extended detour terms
+will be separated by positive flags. With \(S_i\) the
+support of a term \(t_i\) of either of the latter types, let
+\(a_i\) be its absolute bound, including \(t\beta'\) or
+\(\alpha_D\), respectively.
+
+For the long source terms choose \(\delta_*>0\) so that for
+\(0<a\leq\delta_*\) the coefficient budget gives
+\[
+ \sup_x\sum_{i:x\in S_i,\ 4L_i>R_*}
+       |S_i|e^{a\operatorname{diam}S_i}a_i
+       \ \leq\ C\beta e^{-\delta_*R_*}.
+\]
+Indeed, the word of cost \(L_i\) has projected diameter
+at most \(4L_i\) and size at most \(L_i\).
+Its translates incident to \(x\) number at
+most \(L_i\) per plane and two offsets, and its sup norm
+costs at most \(2t\beta'\|c_k\|\|c_h\|\).
+For example, take \(\delta_*=\texttt{factorDecayRate}/1024\)
+in the coefficient row at \(\texttt{factorDecayRate}/8\).
+The polynomial factors from the two counts fit in the
+remaining exponential weight. The same row bounds every
+subfamily of source terms and every reference index.
+Take \(C_*\geq\max(4,20/\eta,20/\delta_*)\), with \(\eta\)
+from \eqref{eq:ym-detour-supported-prior}.
+
+In the actual pair of replicas, split the factor of each
+such term into the constant \(e^{-2a_i}\) and the nonnegative
+remainder \(e^{t_i(w)+t_i(w')}-e^{-2a_i}\).
+Its conditional activation probability is at most \(4a_i\).
+The flags are independent given the pair. The summable
+infinite product uses \path{hasSum_finiteActiveWeight_required}
+of \ymprob{ReplicaSwitchingMeasure}. The two-copy angular
+failure union has joint occupation bound \((2q_\beta)^{|Q|}\).
+Thus requiring any set of distinct failed roots and
+distinct designated active labels costs the product of
+these root and label bounds. Call a failed singleton root
+or an active label support an occupied set for the path count.
+
+For each realized pair pattern hold the \(R_*\)-neighborhood
+of all occupied sets and the original pins. The remaining
+free roots in both copies are exactly on their regular caps.
+Any kept physical cut meeting this interior is on its
+plateau on the whole cap product: each of its four
+current root angles is at most \(\rho\), and the
+reference plaquette is flat. Active labels read only the
+exterior and inactive labels supply constants. The exact
+regular partition therefore integrates the primitive
+factors and the short source factors that touch its free
+variables. All the latter factors see only regular exterior
+values or the original pins. Every exterior-only primitive,
+short source or physical cutoff factor has diameter at
+most \(R_*\). Its free reads have witnesses among occupied
+supports at distance at most \(R_*\), so these witnesses
+lie in one component when occupied supports within
+distance \(3R_*\) are joined. The exterior factor weight and
+the pattern restrictions are invariant under component
+exchange. An active-label remainder is invariant because
+the exchange swaps its whole support. This applies to
+source winding factors crossing a periodic seam.
+
+\emph{Thermal bounds for the regular partition shells.}
+Apply the weighted Hessian estimate used in
+\eqref{eq:ym-sourced-interior-cov-weighted}. Its source
+debit sums the absolute termwise bounds, so a subfamily
+of the source factors obeys the same bound. This applies
+to the free regular chart with any of its exterior
+regular coordinates replaced by the aligned values,
+and to the affine interpolations of these costs.
+The rate \(s_*>0\) of the regular weighted covariance
+is fixed independently of \(R_*,\beta\) and volume.
+The interacting factors that vary on changing one such
+exterior root have total cost variation at most
+\(C(1+p)^2\), supported in the radius-\(R_*\) ball of
+that root. For the Wilson and normalized-kernel
+terms, the cost relative to alignment is \(O(\beta\rho^2)\)
+per term. For a normalized kernel all path endpoints
+are \(O(\rho)\) in chord from the aligned target, so
+\(1-\langle V,M\rangle=O(\rho^2)\) and
+\(1-|M|\leq1-\langle V,M\rangle\); the radial log
+normalizer is Lipschitz with constant at most \(4\beta\).
+Each source winding term pairs two chords of transported
+plaquettes. Both plaquettes have chord at most \(4\rho\);
+conjugation by either connector preserves its chord,
+including at a flat winding holonomy. The term costs
+\(O(\beta\rho^2\|c_k\|\|c_h\|)\) and the absolute
+incident coefficient row sums these bounds. Fixed Haar
+Jacobian constants for held variables cancel in the
+regular partition.
+
+The mixed log-partition increment at two exterior roots
+at distance \(d>2R_*\) is the double integral of the
+regular covariance of their separate cost increments.
+The affine rectangle is exact since no retained factor
+sees both changes. The regular weighted Neumann estimate
+\eqref{eq:ym-regular-weighted-neumann-cov} bounds it by
+\(C(1+p)^4 N_{\rm h}(R_*) e^{-s_*(d-2R_*)}\).
+Here \(N_{\rm h}(r)\leq C(1+r)^4\) counts both history
+layers in a projected ball. At shorter distances twice
+the single-root bound suffices. In the exact ordered
+radius telescope for the exterior partition this gives
+the individual shell bound
+\begin{equation}\label{eq:ym-dense-cut-thermal-shell}
+ B_m=C(1+p)^4 N_{\rm h}(R_*)N_{\rm h}(m)
+       e^{-s_*(m-1-2R_*)_+}.
+\end{equation}
+Use \(C\) also for the radius-zero increment.
+The shell depends only on exterior values within its
+radius \(m\). Its paired exponential gives a second flag
+with conditional activation bound \(4B_m\) as in
+\ymlean{WilsonReplicaPartition}. This is the regular
+conditional partition of the flagged law, with its
+original normalizer before pattern splitting.
+
+\emph{Summing the paths with both types of flags.}
+Use
+\(0<a\leq\min(\eta/8,\delta_*,s_*/8,1/(1000C_*))\).
+A path lifts from the orientation signs to occupied sets
+and regular shells. Between consecutive occupied sets
+there is either a short joining edge or one active
+regular shell. Take a simple path before paying its
+distinct roots and labels. For each occupied set \(S_i\)
+allow a transition between any points of its
+\(3R_*\)-neighborhood, costing its probability cap.
+For a regular shell use the ball of radius \(m+3R_*\)
+at its anchor and cap \(4B_m\).
+Adjacent supports on the path have a common point in
+these enlargements, so summing these point transitions
+overcounts the paths that contribute. Put a factor
+\(e^{a d(x,y)}\) on each such transition.
+The occupied-set row \(E_\beta\) and shell row \(W_\beta\) obey
+\begin{align*}
+ E_\beta &\leq C(1+R_*)^8 e^{8aR_*}
+  \left[q_\beta+\varepsilon_\beta+
+        (1+p)^2e^{-\eta R_*}+\beta e^{-\delta_*R_*}\right],\\
+ W_\beta &\leq C(1+p)^4(1+R_*)^{17} e^{10aR_*}.
+\end{align*}
+For a short detour term there are at most \(N_{\rm h}(4R_*)\)
+anchor choices and as many possible exit points. Sum the
+mask coefficients to one. Long detour terms at an incident
+root cost their amplitude row with the factor
+\(|S_\lambda||\widehat S_\lambda|\) from anchor and exit
+choices, which fits in the \(W_{5/2}\) budget after reserving
+\(e^{-\eta R_*}\). The collar multiplies the row for either
+long family by at most \(N_{\rm h}(3R_*)^2 e^{6aR_*}\).
+For a regular shell use at most \(N_{\rm h}(m+3R_*)^2\)
+choices of center and exit. Sum its bound
+\eqref{eq:ym-dense-cut-thermal-shell} first to \(2R_*+1\),
+then use \(2a<s_*\) for the tail. Thus
+\(E_\beta(1+W_\beta)=o(1)\):
+the factor \(e^{18aR_*}\) costs a power at most
+\(18aC_*<1/20\) of \(2+\beta\).
+After bounding each simple path by its joint probability
+cap, drop simplicity in the positive row sum. The
+geometric ratio is at most \(1/2\) above a floor
+chosen before volume and all the stated fields and masks.
+
+\emph{Supported marks and the cutoff score rows.}
+For two bounded marks \(F_1,F_2\), let \(X_1,X_2\) be
+their nonempty supports and let \(d=d(X_1,X_2)\) be
+the minimum distance in the projected root metric.
+An empty support gives zero covariance.
+The conditional-mean difference of the replicas
+telescopes in the \(m\)-neighborhoods of \(X_i\).
+For \(m\geq1\) a changed root lies outside the mark
+support. Interpolating its single cost difference
+as above bounds the paired mean shell by
+\[
+ C\|F_i\|_\infty(1+p)^2
+  |X_i|^{3/2}\sqrt{N_{\rm h}(R_*)}\,N_{\rm h}(m)
+         e^{-s_*(m-1-R_*)_+}.
+\]
+For the weighted covariance take the distance to
+\(X_i\) in the Neumann estimate. There are at most
+\(|X_i|N_{\rm h}(m)\) roots to insert in the shell.
+The radius-zero term costs at most \(2\|F_i\|_\infty\).
+Use the same weighted chart covariance estimate
+for the two regular interior covariances in the
+paired identity \eqref{eq:ym-sourced-pair-covariance}.
+For the two mean shells of widths \(m,n\),
+switching the active components meeting one shell
+cancels their product unless their signs connect.
+The path bound starts at most
+\(|X_1|N_{\rm h}(m+3R_*)\) points from the first
+enlarged neighborhood. It costs
+\(E_\beta/(1-E_\beta(1+W_\beta))\) per starting point
+and gains \(e^{-a(d-m-n-6R_*)}\).
+Summing the two shell bounds and estimating the
+regular covariances yields
+\begin{equation}\label{eq:ym-dense-cut-bounded-cov}
+ |\operatorname{Cov}(F_1,F_2)|\leq
+ C_\beta\|F_1\|_\infty\|F_2\|_\infty
+                |X_1|^3|X_2|^3 e^{-ad}.
+\end{equation}
+For example one may take
+\(C_\beta=C(1+p)^4(1+R_*)^{50}e^{20aR_*}\).
+In the shell sums the two ball counts have degree at
+most four each. Sum first to \(R_*+1\) and use
+\(a<s_*\) thereafter.
+The fixed-\(\beta\) constant is polynomially bounded in
+\(\beta\). The proof also covers coincident supports.
+The exact conditional integrals and component switches
+are analytic applications of the verified two-replica
+identities.
+
+Normalize each mark by its \(L^4\) norm and truncate at
+\(e^{ad/3}\). Cauchy--Schwarz bounds the two
+\(L^2\) truncation errors by \(2e^{-ad/3}\) in total.
+This gives \eqref{eq:ym-dense-cut-bounded-cov}
+with \(L^4\) norms, \(e^{-ad/3}\), and \(C_\beta+2\).
+In particular, for a unit cutoff slot \(L_f=D\log g_f\),
+\(g_f|L_f|^4\leq C\theta^{-8}g_f^{1/5}m_f\), so
+\[
+ \|L_f\|_4\leq C\theta^{-2}r_\beta^{-1/4}e^{-kp^2/96}
+\]
+by \eqref{eq:ym-cut-detour-marked}.
+Assign the score zero outside its positive support.
+The score is constant or zero on any regular free
+interior of the flagged law.
+
+The \(W_1\) score in \(A\) lifts to its local older-kernel
+score in the joint law, because the remaining factors
+are current-measurable. Its mixed covariance with a
+cutoff score is exactly the lifted covariance.
+The complete source score uses its actual supported
+word row with the first derivative counted.
+For each detour score on the positive cut use the
+derivatives of \(h_\lambda(U)-h_\lambda(T_DU)\)
+in \eqref{eq:ym-detour-supported-prior}, on their declared
+enlarged supports. These derivatives are those of the
+original smooth functions. For a unit variation at
+\(\ell\), the chain rule costs at most the five-letter
+word bound times \(\sqrt\beta\,{\cal J}_{4,\beta}\)
+per term, and only \(\ell\in\widehat S_\lambda\) contributes.
+Extend the derivative values themselves from the projected
+closed cut set with the indicated bound. The extension
+argument needs only those values on the cut.
+With a probed link as center, support \(X\) and radius
+\(r\), the row of bounds on the smooth-score pieces,
+weighted by \(|X|^3e^{a r}\), is at most \(C\beta\).
+This follows from the local kernel scores, the absolute
+source word moment and the \(W_{5/2}\) row for the detour
+scores. It includes terms incident to each unit slot.
+The bounded word footprint in one face-coordinate shear
+preserves the row after pullback to the original Haar
+pair integral.
+
+Use \eqref{eq:ym-dense-cut-bounded-cov} in its \(L^4\)
+version and sum at spatial weight \(e^{(a/6)d}\).
+The cutoff--cutoff and cutoff--smooth covariance rows
+are \(o(\beta)\), since every cutoff score carries the
+displayed \(e^{-kp^2/96}\), which absorbs every polynomial
+in \(\beta\) and the cutoff powers of \(\theta^{-1}\).
+At a zero of \(g_f\) its first two derivatives vanish.
+Differentiating the unlogged integral on the compact Haar
+domain therefore gives the same signed identity with
+log scores evaluated on the positive support.
+Write \(u=-\sum_{f\in G}\log g_f\) and \(H_{\rm sm}=-\log B_\alpha\).
+For simultaneous link rotations with speeds \(v_\ell\),
+the signed cutoff contribution satisfies
+\begin{equation}\label{eq:ym-dense-cut-signed-contact}
+ \left|\mathbb E D_v^2u-\operatorname{Var}(D_vu)
+                 -2\operatorname{Cov}(D_vH_{\rm sm},D_vu)\right|
+ \ \leq\ D_\beta\sum_\ell\|v_\ell\|^2 ,
+\end{equation}
+where one may take
+\[
+\begin{aligned}
+ D_\beta={}&10^{16}\theta^{-4}r_\beta^{-1}e^{-kp^2/24}\\
+  &+C(C_\beta+2)
+     \left[\theta^{-4}r_\beta^{-1/2}e^{-kp^2/48}
+           +\beta\theta^{-2}r_\beta^{-1/4}e^{-kp^2/96}\right].
+\end{aligned}
+\]
+The weighted rows for both orders of the mixed covariance
+give the quadratic bound by \(2xy\leq x^2+y^2\).
+Here \(C\) precedes volume and \(D_\beta=o(\beta)\).
+This conclusion holds uniformly in volume on the dense
+first-generated cut at flat retention and on the stated
+smaller thermal pin class. The smooth signed reserve
+and the sparse mixed-sector reconstruction remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -42142,7 +42646,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/349fbb7a70dd8867a01e2b9587b083f135c28c2f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{349fbb7a70}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{f802addfa6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -42523,6 +43027,16 @@ by base, the support diameter with translated guards and
 the same-cut comparison for marked actual and reference
 integrals. Its normalized two-path cost bound pays the
 scalar part of \eqref{eq:ym-cut-group-mixed-cost}.
+\ymlean{WilsonErasureCutRestoration} checks the exact
+detour telescoping, compact supportwise extension,
+normalized cavity tilt comparison and polynomial log
+contact bound. The actual analytic dense-cut comparison
+\eqref{eq:ym-cut-detour-extension}--\eqref{eq:ym-cut-detour-direct-contact}
+uses these with the first-generated-law input. The sourced
+covariance bound \eqref{eq:ym-dense-cut-bounded-cov} applies
+the pair switching identities to the exact dense cut and
+pays its signed cutoff contribution
+\eqref{eq:ym-dense-cut-signed-contact}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

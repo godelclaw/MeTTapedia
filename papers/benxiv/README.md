@@ -1831,6 +1831,17 @@ analytic two-root calculation shows that the normalized kernel
 still couples these groups even on the cutoff plateau. The
 analytic convexity calculation covers compatible transports
 within a cutoff group.
+Local extension of the actual one-link detour increments gives a
+volume-uniform marked restoration estimate on the dense first-generated
+cut at flat retention. The analytic two-copy comparison keeps the full
+source by assigning activity labels to its long winding terms together
+with the supported detour increments. The direct cutoff Hessian and the
+weighted covariance rows involving a cutoff score cost $o(\beta)$,
+including mixed rows with the sourced detour scores. All positive
+cutoff powers use the true dense support and its normalizer. The result
+allows one face-coordinate Haar reindexing in the full integral.
+The smooth signed reserve and the sparse-sector reconstruction remain
+open.
 Current reference normalization across mixed sectors and the running
 signed reserve remain open.
 

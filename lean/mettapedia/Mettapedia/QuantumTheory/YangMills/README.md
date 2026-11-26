@@ -5079,6 +5079,21 @@ two-path Haar calculation is the scalar input for the manuscript's
 mixed-cost lower bound p²/8192 at primitive Wilson entry.
 The analytic convex-coordinate result covers compatible cutoff
 transports within a group.
+[WilsonErasureCutRestoration.lean](WilsonErasureCutRestoration.lean)
+checks the one-link detour telescoping and bounded extensions with
+preserved supports. The oscillation of an extended sum in a free
+cavity is paid by its incident coefficients. The normalized tilt
+comparison retains arbitrary nonnegative exterior multipliers, and
+the scalar log contact bound includes the squared cutoff score.
+The manuscript applies these to the actual first-generated dense
+cut and obtains uniform marked restoration and an $o(\beta)$
+direct cutoff Hessian bound. The interpolation combines actual
+generated log densities after the older Haar integration.
+An analytic two-copy comparison with the complete source
+sums the cutoff-score covariance over all separations on the
+dense cut, including its mixed rows with the sourced detour score.
+Long winding factors and the detour increments retain their exact
+positive pair expansions. The smooth signed response remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
