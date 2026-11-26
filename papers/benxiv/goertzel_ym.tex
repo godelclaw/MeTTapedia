@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -102,10 +102,10 @@ thermal boundary cost from the bad-field budget. A fixed collar
 at flat retention suppresses a single bad seed with four local
 responses. At flat retention, a connected expansion of the full
 reference ratio over arbitrary free regions retains the exact
-capped window normalizers. It controls the declared current pin
-supports through four responses at a positive spatial rate.
-Support under changes of the free mask and retained field,
-and comparison with the frozen spatial rate, remain open.
+capped window normalizers and the exact shifted Gaussian.
+The fixed spatial and cardinality rates hold through four
+current-pin responses with the free-mask and flat retained
+reads declared. Extension to curved retention remains open.
 The older Wilson marginal, matched to its full flat kinetic tangent,
 has four thermally small response rows at the frozen spatial weight
 on a near-flat pin window.
@@ -364,10 +364,13 @@ over any fixed multiple of the thermal scale
 For changes of the free region itself, the four relative Haar partitions
 have a small spatial gluing error after subtracting their common
 quadratic reference \eqref{eq:ym-regional-domain-gaussian-error}.
-At fixed free geometry, restoring the angular caps with normalized
-window measures gives an actual connected reference ratio and restores
-the long terms in the regional activity
+Restoring the angular caps with normalized window measures gives a
+connected reference ratio and restores the long terms in the regional activity
 \eqref{eq:ym-capped-window-tagged-row}--\eqref{eq:ym-capped-window-restored-activity}.
+At flat retention the padded joint precision gives the actual covariance
+and its held-source mean with free-mask and retained-link supports at
+the frozen spatial rate
+\eqref{eq:ym-mask-joint-precision}--\eqref{eq:ym-mask-joint-mean}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -35666,7 +35669,8 @@ all-aligned value of \(\mathcal H_s\) and divide by
 write its quadratic form as
 \(\|y-Pu\|_A^2+K(u)\), with \(K\) the Schur Hessian.
 The complete winding identity
-\path{integerEnergy_hessian_eq_generated} at \(j=1\)
+\path{integerEnergy_hessian_eq_generated} at its
+one-elimination index \(j=0\)
 identifies \(D^2E^\natural(B)\) with \(K\) at this very
 flat holonomy. Thus at \(\beta'=\beta\) the trial target
 has no residual \(K(v)\). The quadratic Taylor term is
@@ -37211,13 +37215,13 @@ The coefficients are unchanged by a change of \(A\) outside
 their declared set. The parameters, spatial and size rates
 and coupling floor precede volume, free and cap sets, allowable
 pins, flat holonomy, source selection and frames.
-The size rate \(a\) is the frozen one. The spatial rate in
-this proof is chosen from the inverse of the short quadratic
-precision and may be smaller than the frozen \(\eta\).
-The dependence on the flat lift and on the original free mask
-in that precision is kept fixed within each coefficient
-comparison. The estimate does not make a support assertion
-for changing either of those data.
+The size rate \(a\) is the frozen one. The first proof below
+uses an entry bound for the inverse of the short precision,
+at a possibly smaller spatial rate. It fixes the flat lift
+and original free mask within each coefficient comparison.
+\hyperref[par:ym-masked-reference-covariance]{The supported
+inverse argument} extends the coefficient comparisons to
+both data and recovers the frozen rate \(\eta\).
 
 \emph{The exact mass used for one window.}
 On the eligible seeds \(D\setminus A\), join two roots at
@@ -37723,13 +37727,266 @@ uniform exponential volume sum therefore give
 Here \(\mathcal L\) is the list of attached terms and
 \(\sum_{\mathcal L} a_{0,X,\mathcal L}=a_{0,X}\)
 with the original smooth bad factors and the literal
-reference denominator. The row has the same fixed
-free-geometry and flat-retained scope as
-\eqref{eq:ym-capped-window-tagged-row} and keeps the
-specified older exterior. The flat lift, original
-free-mask supports and the frozen spatial rate
-still need their own coefficient estimates when
-this regional identity is used in the running step.
+reference denominator. The row keeps the flat
+retention and the specified older exterior.
+The following construction recovers the frozen
+rate with supported dependence on the free mask
+and flat retained field.
+
+\paragraph{Supported covariance for changing free masks at flat retention.}
+\label{par:ym-masked-reference-covariance}
+Use the hypotheses of
+\hyperref[par:ym-capped-window-recombination]{cap restoration},
+including the one-layer prior \(E^\natural\), normalized
+outgoing kernel, selected source and additive window
+\(\beta'\in[\beta-b,\beta]\).
+At a flat retained field \(V\) with reference lift \(B\),
+\path{integerEnergy_hessian_eq_generated} at its
+one-elimination index \(j=0\)
+identifies \(D^2E^\natural(B)\) with the old classical
+Schur form at the actual holonomy. Use the older and
+current fixed-root coordinates \(y,u\), extending
+their directions by zero on the respective cell trees.
+The rooted rebasing \path{rootedSection_rebase} is
+invertible in the older directions at fixed current
+field. Its linear change of older tangent, which may
+depend linearly on \(u\), preserves the infimum
+defining the Schur form. Hence the uncut unsourced
+current classical precision divided by \(\beta\) is the
+old Schur complement of \(J=qJ_{\rm in}+J_{\rm out}\),
+where \(q=\beta'/\beta\) and the two forms are
+\[
+ \langle (y,u),J_{\rm in}(y,u)\rangle
+   =\|{\rm d}_B y\|^2+4\|Q_{\rm in}y-u\|^2,\qquad
+ \langle (y,u),J_{\rm out}(y,u)\rangle=4\|Q_{\rm out}u\|^2 .
+\]
+The Wilson curl is taken at the older aligned lift and
+the \(Q\)'s are the derivatives of the ordered path means.
+The scalar \(q\) multiplies this auxiliary incoming form.
+The two nominal physical widths remain \(4\beta\).
+The old block of \(J\) uses the whole auxiliary lattice.
+The regional activity retains its specified older Haar region.
+
+At \(\beta\geq8b\), one has
+\(J\succeq q(J_{\rm in}+J_{\rm out})\succeq gI\),
+where \(g=7h/8\) and \(h=\mathtt{curvedHessianRate}(4,1)\).
+The second bound is
+\path{fixedChartAction_curved_second_lower} at zero
+retained curvature. The upper bound \(J\preceq40I\)
+uses the plaquette and path incidences. An oriented
+link occurs twice for each of the three transverse
+directions, and each plaquette jet sums four
+isometrically transported link directions. Thus
+\(\|{\rm d}_B y\|^2\leq24\|y\|^2\).
+By \path{path_eq_gaugeFix_pair}, each rooted path
+uses two variable slots. Each slot enumerates the fine
+links once, by the sixteen cell offsets and translation
+by one step on the torus. Cauchy--Schwarz in the \(32\)
+slots with coefficient \(1/16\) gives
+\(\|Q_{\rm in}\|,\|Q_{\rm out}\|\leq1/2\).
+The two kernel forms are bounded by
+\(5(\|y\|^2+\|u\|^2)\) and \(\|u\|^2\).
+These counts include the unit transports at every
+flat \(V\).
+
+Put the full scaled source Hessian and the subtraction
+of the deleted winding tail Hessians in a current-current
+perturbation \(\Delta_L\) of \(J\). This retains every
+short source term. The trial subtraction affects
+only the pure held block. Let \(P\) be the diagonal
+projection onto the current free set \(D\), and write
+\(J+\Delta_L=\left(\begin{smallmatrix}A&B_{12}\\
+C_{21}&K\end{smallmatrix}\right)\) with older roots first.
+The exact padded joint and current short Schur matrices are
+\begin{equation}\label{eq:ym-mask-joint-precision}
+\begin{aligned}
+ J_D&=\Pi(J+\Delta_L)\Pi+I-\Pi,\qquad \Pi=I_{\rm old}\oplus P,\\
+ S_D&=P(K-C_{21}A^{-1}B_{12})P+I-P .
+\end{aligned}
+\end{equation}
+\ymlean{WilsonMaskedReferenceCovariance} specializes
+principal padding to this joint matrix. Its
+\path{current_covariance} gives the current-to-current
+block of \(J_D^{-1}\) as \(S_D^{-1}\).
+Restricted to \(D\), this is the covariance of the
+short Gaussian in \eqref{eq:ym-capped-window-tagged-row}.
+The scalar determinant satisfies
+\(\det J_D=\det A\,\det S_D\).
+
+For the supported inverse, first set \(\Delta_L=0\).
+Principal padding leaves the spectrum in \([g,40]\)
+since the interval contains \(1\). Use the residual and
+inverse polynomials of
+\hyperref[par:ym-sourced-supported-inverse]{the supported
+inverse construction} with upper endpoint \(40\)
+and degree \(N=400000000\).
+Each block of the padded primitive matrix has projected
+range four, and its retained reads are in the same
+radius-sixteen halo as for the unmasked primitive form.
+Group each polynomial block on its projected halo of
+radius \(4N+16\). Declare the retained link arguments,
+current mask bits in that halo and the two matrix
+endpoints. Put \(J_*=(8N+33)^4\). Each projected site
+has four retained links and at most \(49\) current
+mask roots. A tree through the sites costs at most
+\(4(J_*-1)\) in the finest metric, and each mask root
+and each endpoint attach at cost at most three.
+The label satisfies \(|S|+\tau_{\rm S}(S)\leq204J_*+16\).
+Wrapping only identifies sites. There are at most
+\(833(8N+1)^4\) blocks per row or column, counting
+color as a vector block.
+
+Set \(W_j(S)=e^{j\eta(|S|+\tau_{\rm S}(S))}\), using
+the frozen \(a=\eta\). The constants above give
+\(g>10^{-12}\), \(\sqrt{g/40}\geq163/10^9\),
+\(8\eta(204J_*+16)<24\) and
+\(2\cdot833(8N+1)^4<e^{96}\) by rational arithmetic
+and exponential series bounds. The spectral residual
+bound \(2e^{-130.4}\) therefore gives a \(W_8\)
+residual row and column less than
+\(e^{96+24-130.4}<10^{-4}\). The inverse polynomial
+has spectral norm at most \(2/g\). Its halo weight and
+endpoint count, followed by the geometric residual
+sum, give a supported inverse row less than \(10^{66}\).
+A mark at any internal datum restricts the anchor of
+a grouped polynomial block to a fixed halo. Marking
+one factor of each residual power then yields a
+finite incidence sum by the differentiated geometric series.
+
+For the perturbation, a winding pair of cost
+\(b_f=2(|k|_1+|l|_1)+8\) has label cost at most
+\(6b_f\). Its \(W_8\) weight is at most
+\(e^{(3/8)\delta}e^{(3/32)\delta(|k|_1+|l|_1)}\)
+since \(\eta\leq\delta/1024\). The moment
+\eqref{eq:ym-winding-fourth-length} thus pays
+\eqref{eq:ym-winding-supported-hessian-row} at
+\(W_8\), with the same elementary stencil bound
+for the short Wilson source. The spare length
+rate \(\delta/32\) pays extra placements for an
+internal mark. It bounds the deleted tails by
+\(Ce^{-cL}\) in both norms. Mask multiplication
+reads the current endpoints. Choose the uniform
+floor to make \(\|\Pi\Delta_L\Pi\|_{\#,8}<10^{-99}\).
+The Neumann series around the padded unsourced
+inverse gives an exact \(W_8\) supported expansion
+of \(J_D^{-1}\), with row and column less than
+\(2\cdot10^{66}\) and finite incidence.
+The labels have common ambient index sets for
+different masks and values depend only on the
+declared mask bits and retained links.
+
+For held current logarithms \(z\), the shifted
+Gaussian mean is the current part of the solve
+\begin{equation}\label{eq:ym-mask-joint-mean}
+ -\sqrt\beta\,J_D^{-1}
+       \begin{pmatrix} B_{12}(I-P)z\\ P K(I-P)z\end{pmatrix}.
+\end{equation}
+The theorem \path{current_solve_held} verifies equality
+with the short Schur solve, including the older source.
+Clip all possible held logarithms by a smooth radial
+cutoff at \(2\varepsilon\theta\), equal to the actual
+logarithm through \(\varepsilon\theta\), with zero
+extension away from the chart. This makes them
+uniformly small functions of a single held root and
+its reference link. The mixed block of the short
+Schur form with one endpoint in \(D\) reads only
+the thermal guard because its range is \(r_s\).
+The clipped solve therefore gives the exact mean
+and has a \(W_8\) weighted row \(O(\varepsilon p)\)
+and finite incidence. On four held slots the clip
+can use its total-degree-four Taylor polynomial at
+the original values. Its \(k\)-th derivatives cost
+\(C_k\theta^{1-k}\). At probe radius \(c_*/\beta\)
+the shift in each unscaled held angle is \(O(1/\beta)\),
+with the prescribed jets through four. The common
+quadratic scalar, including the literal pinned cost,
+determinant and mean square, cancels between the
+two endpoint partitions.
+
+\emph{Restoration at the frozen rate.}
+Symmetrize the covariance series by pairing each
+block with its transpose on the same support.
+Split it at support cost \(R_C\). The distant
+part has \(W_6\) endpoint and incidence bounds
+\(Ce^{-2\eta R_C}\). The true covariance is between
+\(I/41\) and \(2I/g\). Take \(R_C\) large enough
+that the core has fixed strictly positive spectral
+bounds \(m_C,M_C\), also after principal restriction
+and path-minimum forest weakening. Its range is
+at most \(R_C\) in the finest metric. The ordinary
+geometric inverse series after these operations
+has absolute row and column at most
+\(K_C'\leq C(1+R_C)^4\). Its \(k\)-th power
+has range at most \(k R_C\), operator norm at most
+\((1-m_C/M_C)^k\), and at most \(C(1+kR_C)^4\)
+entries per row. Choose \(R_C\) so the tail row
+times \((1+K_C')^2\) fits the perturbation
+radius of the preceding Gaussian density bound.
+This is a fixed choice, made before coupling and
+volume.
+
+Use the restricted and weakened core as the real
+base covariance at the active Gaussian roots.
+Its density reads one fixed halo per active root.
+Expand the covariance tail together with the
+complex edge directions in the trace logarithm
+and inverse series. The \(W_6\) tail row is part
+of the allowed perturbation radius, so the same
+product Gaussian majorant applies. A tail occurrence
+marked at an internal datum \(\ell\) leaves the
+incident sum of its \(W_6\)-weighted coefficients
+with both endpoints active. In the trace the
+remaining factors cost a bounded absolute inverse
+row at that entry, by cyclicity. In the quadratic
+term the two inverse rows cost \(C\|y_0\|^2\)
+after the bounded mean shifts, with an added
+constant for the mean terms. A spare variance
+enlargement absorbs this factor. Anchor the
+incident sum at an active endpoint. A forest
+edge itself uses the full labelled covariance.
+For an internal edge mark, split the tree at
+the edge and use its incidence bound to sum
+the two endpoints. Each rooted subtree pays
+one incoming edge in its degree factorial.
+The same marked-mean argument uses the
+incident sum of the labelled mean.
+
+Retain near mean labels of cost at most
+\(R_\mu=C_\mu\log(2+p)\), leaving far \(W_6\)
+row at most \(Cp e^{-2\eta R_\mu}\).
+The core and near halos are charged only to
+activated Gaussian roots. For analytic factors
+the slot charge is now \(\exp(C(1+R_C+R_\mu)^4)\),
+whose logarithm is \(o(\log\beta)\).
+A chosen window pays its whole enlarged halo
+by the birth bound, with cost
+\(O((1+\log\beta)^4|X|)\).
+The overlap and forest connectivity tests still
+use the integrated variables and seed eligibility
+of the exact restoration identity. Distinct
+forest components factor at fixed deterministic
+reads, including when those reads overlap. Include the
+original words and padded window reads, even at
+inactive candidate roots, for the mask tests and
+the long-word substitutions. Index the terms
+on the common geometry with zero weight at
+failed eligibility tests. The incident and
+endpoint counts now pay the same overlap,
+forest and tagged cluster bounds at the frozen
+rate.
+
+This establishes \eqref{eq:ym-capped-window-tagged-row}
+at \(u=\eta\), also with the \(W_3\) bound for the
+attachment in \eqref{eq:ym-capped-window-restored-activity}.
+Each ratio coefficient agrees across changes of
+the free and cap masks and the flat retained field
+outside its declared reads, for admissible data
+in both evaluations. The constants and floors
+precede volume, fields, masks, source selection
+and frames. The derivatives are the four ordered
+current-pin derivatives. Retained directions
+leaving the flat locus require a comparison
+with the actual curved generated precision.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -45523,7 +45780,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{14b01ac958}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{487c59926c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -45975,8 +46232,12 @@ retains that denominator on each window and joins long
 factors that read the same integrated variables.
 The supported expansion \eqref{eq:ym-capped-window-tagged-row}
 uses the common Gaussian, including its shifted mean with
-labelled pin reads. This gives four ordered pin responses
-for fixed free geometry and flat retained data.
+labelled pin reads. \ymlean{WilsonMaskedReferenceCovariance}
+checks the exact covariance, determinant and held force relations
+of the joint and Schur systems. The analytic expansion of that
+joint inverse restores the frozen spatial rate and declares the
+free mask and flat retained reads through four ordered pin
+responses \eqref{eq:ym-mask-joint-precision}--\eqref{eq:ym-mask-joint-mean}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

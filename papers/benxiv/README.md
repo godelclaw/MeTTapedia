@@ -1879,10 +1879,10 @@ undetermined. The exact short-reference window split retains each
 window mass in the separator measure.
 Placing the windows at failed caps gives an exact restoration sum.
 The full reference ratio then has a connected expansion through
-four ordered current-pin responses, with the frozen size weight
-and a positive spatial rate, at fixed free geometry and flat lift.
-The Gaussian support under changes of geometry or retained field
-and the comparison with the frozen spatial rate remain open.
+four ordered current-pin responses at the frozen size and spatial
+rates. A padded joint inverse declares the free-mask and flat
+retained reads of the exact covariance and shifted mean. The
+comparison with the curved generated precision remains open.
 
 ## Status discipline
 

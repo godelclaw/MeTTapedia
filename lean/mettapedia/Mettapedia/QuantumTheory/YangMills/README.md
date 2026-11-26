@@ -5157,8 +5157,12 @@ from smallness in the exponential support-cardinality weight.
 `bad_mass_div_le_of_cap_ratios` bounds a jointly failed cap pattern
 relative to its literal fully capped window mass. The manuscript
 uses this comparison in an analytic restoration of the whole
-reference integral, with connected current-pin support at fixed
-geometry and flat retention.
+reference integral. Lean checks the exact identities for the padded
+joint covariance, determinant and held-source solve. The analytic
+application declares the free-mask and flat retained reads of the
+connected reference ratio at the frozen spatial and cardinality
+rates through four current-pin responses.
+[WilsonMaskedReferenceCovariance](WilsonMaskedReferenceCovariance.lean)
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
