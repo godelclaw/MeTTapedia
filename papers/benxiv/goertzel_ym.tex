@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -350,6 +350,14 @@ An aligned reset on a current region gives a pointwise normalized
 birth bound at the uncut regional reference with its actual trial
 multiplier \eqref{eq:ym-regional-reset-marked}. It uses small thermal
 current pins in a logarithmic halo and retains arbitrary distant values.
+On the same pin class, imposing any set of fixed one-link caps preserves
+spatial covariance decay in the exact regional reference. The change
+in the long-path log normalization on removing these caps carries both
+the winding tail and a thermal failure factor through four ordered
+spatial responses \eqref{eq:ym-regional-tail-mixed-cap-jets}.
+The covariance estimate also controls finite changes of separated pins
+over any fixed multiple of the thermal scale
+\eqref{eq:ym-regional-tail-pin-rectangle}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -36426,6 +36434,327 @@ The trial multipliers, that connected normalization
 and the curved retained class remain in the
 full running-step obligation.
 
+\paragraph{Long reference paths under arbitrary one-link cap masks.}
+\label{par:ym-regional-tail-mixed-caps}
+Keep the law in \eqref{eq:ym-regional-reset-tail-factor}. In particular
+the retained field is flat with its holonomy, \(D\) is arbitrary and
+the original current pins in its logarithmic halo are small thermal
+pins. Use
+\[
+ H_\lambda=c_R-(1-\lambda)T_R,\qquad
+ Z_\lambda^A=\int e^{-H_\lambda}\prod_{i\in A}1_{W_i}\,dH_D,\qquad
+ \nu_\lambda^A=(Z_\lambda^A)^{-1}e^{-H_\lambda}
+                       \prod_{i\in A}1_{W_i}\,dH_D .
+\]
+Here \(0\leq\lambda\leq1\), \(A\subseteq D\), and \(W_i\) is a
+fixed ball in the relative logarithm of \(u_i\) about zero, of radius
+in \([\theta/32,\theta]\). The caps are independent of the held
+probe parameters. All the partitions are positive. Write
+\(\Xi^A=Z_1^A/Z_0^A\), so \(\Xi^\varnothing=\Xi_{R,L}\).
+Here \(L\) denotes the winding path length threshold.
+
+There are \(c,\delta_1,\zeta>0\), \(C<\infty\) and a coupling floor
+preceding the torus, \(D\), caps, admissible pins, frames and complete
+source selections, for which \(J=\log\Xi^\varnothing-\log\Xi^D\)
+obeys
+\begin{equation}\label{eq:ym-regional-tail-mixed-cap-jets}
+\begin{aligned}
+ |J| &\leq C\beta e^{-\delta_1 L-cp^2}|D|,\\
+ \sup_{\ell_1\notin D}
+ \sum_{\ell_2,\ldots,\ell_m\notin D}
+ e^{\zeta\tau_{\rm S}(\{\ell_1,\ldots,\ell_m\})}
+ \sup_{\xi,\,\mathrm{frames}}\beta^{-m/2}
+                 |D_{\ell_1\cdots\ell_m}J|
+ &\leq C(1+\beta)^3e^{-\delta_1 L-cp^2},\qquad 1\leq m\leq4 .
+\end{aligned}
+\end{equation}
+The sum is over ordered words of held current roots, including
+repetitions. The same spatial response row for \(\log\Xi^\varnothing\)
+alone has bound \(C(1+\beta)^3e^{-\delta_1 L}\). All estimates use
+the actual partitions over the same Haar variables. The new rate
+\(\zeta\) is a fixed positive rate for these response sums.
+
+\emph{Joint angular tests with the same caps in every partition.}
+First use the cavity argument of
+\hyperref[par:ym-regional-reset-matching]{the regional reset} at
+\(s=1\) with the exact older trial factor canceled. The uncut
+reference at \(\lambda=1\) is precisely the normalized current
+marginal there. For any test set \(Q\subset D\), use the pure
+reference erasure sandwich with zero bulk force.
+In the maximizing-shell proof of
+\eqref{eq:ym-erased-interior-moment} keep the product caps on
+every tested cavity and every shell. The precision ratio there
+is a product of single-root ratios. On \(W_i\) the low-precision
+to high-precision Laplace ratio is no larger than the
+uncapped ratio, since \(W_i\) is a sublevel of \(\psi\).
+This is \path{energy_cap_partition_cross_le} of
+\ymprob{BoundedTiltComparison}. Cap factors on the held
+roots remain part of the exterior integral. Thus the
+same shell moment holds for any cap mask, with its own
+literal normalized partition.
+
+The union of the logarithmic cavities of \(Q\) contains
+at most \(C(1+R)^4|Q|\) free roots. The change from
+\(\lambda=1\) in that conditional has log oscillation at most
+\(C\beta e^{-\delta_0 L}(1+R)^4|Q|\), since only tail words touching
+the cavities can vary. The trial subtraction is constant on the free
+variables. This oscillation is the only extra term in the
+log moment from the conditioning comparison. Choose the fixed pin
+fraction small enough to fit the angular debit for the minimum
+cap radius \(\theta/32\). The distant pin term in each cavity is
+\(O(\beta e^{-a_0 R/2})\).
+At a fixed floor Markov's inequality now gives, for every cap mask,
+\begin{equation}\label{eq:ym-regional-tail-mixed-cap-prob}
+ \nu_\lambda^A\{u_i\notin W_i,\ i\in Q\}\leq e^{-c_3 p^2|Q|},
+ \qquad
+ \nu_\lambda^A\{\angle u_i>r_0,\ i\in Q\}
+                         \leq e^{-c_4\beta |Q|}.
+\end{equation}
+For a test at an already capped root the corresponding event is
+empty, once \(\theta<r_0\) for the second bound. All comparisons
+leave the exact normalizer \(Z_\lambda^A\) in the denominator.
+For the fixed-radius bound alone, the original near pins can
+have angles at most \(C_{\rm pin}\theta\) for any fixed
+\(C_{\rm pin}<\infty\), at a floor depending on that constant.
+The corresponding \(O(p^2|Q|)\) debit fits in \(c_4\beta|Q|\).
+The first estimate retains the smaller pin fraction.
+
+\emph{Covariance for the reference with the caps imposed.}
+We give the inputs to the replica argument for this one-layer law.
+At a completely aligned field the normalized classical precision
+of \(\mathcal V\) has gap \(c_D>0\) from
+\eqref{eq:ym-reference-uniform-region-cost} and its centered proof.
+The second and third kinetic and kernel rows there give a
+common exponential row bound for the compressed precision.
+Choose a sufficiently small weighted rate and then \(r_0>0\)
+so the Hessian variation on the radius-\(r_0\) product chart
+costs at most \(\beta c_D/4\) in the weighted form.
+The radial and log-Haar terms cost \(O(1)\) there.
+For the mixed regular interior hold the \(L_0\)-neighborhood of
+the union of the two replicas' \(r_0\)-failures, with fixed
+\(L_0\) beyond the primitive range. Replace rough pins by alignment
+only for comparison of Hessians. Words through the interior that
+can see a replaced root have length at least a fixed multiple
+of \(L_0\). Their error is bounded by the weighted second word
+tail, at most \(C\beta e^{-\delta_2 L_0}\). The original near
+pins are in the chart and the rough original pins are outside
+this halo for \(R\geq L_0\). Changing \(\lambda\) costs at most
+\(C\beta e^{-\delta_2 L}\) in that same row. Choose \(L_0\)
+large and then the coupling floor, retaining a lower weighted
+form \(g\beta\), \(g>0\), and an upper diagonal \(K\beta\).
+These estimates also hold with patched exterior values along
+arcs towards alignment. The actual regular integral retains
+all its winding terms and its literal exterior. Its domains
+are the product balls of radius \(r_0\) shortened by the given
+one-link caps.
+
+Consequently \eqref{eq:ym-regular-weighted-neumann-cov} holds
+on every regular interior with ratio \(K/g\). The first held-root
+score row has absolute bound \(C\beta\), and its second contact
+row has bound \(C(1+\beta)^2\), by the global ordered kernel
+and word bounds. The mixed derivative of the regular log
+partition is the direct contact plus the signed covariance
+of these supported scores. The weighted Neumann estimate
+and a smaller fixed rate \(v>0\) bound this derivative by
+\(C(1+\beta)^2 e^{-v d_0(i,j)}\). For the covariance part,
+apply the estimate to each pair of factors and pay the distances
+from their probe roots to their support points by the word
+rows. The same argument gives a mean shell for a bounded
+mark \(F\) of support \(X\), at distance \(m\) from \(X\),
+with bound \(C(1+\beta)|X|^{3/2}(1+m)^4e^{-v(m-1)_+}
+\|F\|_\infty\), after decreasing \(v\) if needed. These
+are the ordered exterior insertion and mark telescopes in
+\eqref{eq:ym-sourced-exterior-means} and
+\eqref{eq:ym-dense-cut-thermal-shell}.
+
+Every free exterior root has an \(r_0\)-failed witness within
+\(L_0\). A cap at that root is invariant under exchanging
+the replicas there. Short exterior cost factors are invariant
+under exchanging a whole component of witnesses joined
+within \(3L_0\). For a long exterior factor and for each
+regular log partition shell, split the paired factor into
+its constant lower bound and nonnegative remainder, as in
+\eqref{eq:ym-sourced-exterior-connection}. The shell activation
+bound is at most \(C(1+\beta)^2(1+m)^4 e^{-v(m-1)_+}\) for
+radius \(m\). A winding factor of amplitude \(a_w\) has
+activation bound at most \(4a_w\). Include the actual complete
+word supports, also at a seam. The choices of two witnesses
+through a shell are bounded by a polynomial in \(m+L_0\)
+of degree eight. At any sufficiently small fixed spatial
+weight the exponential shell decay sums this count. The
+corresponding word count has two factors of the word length
+and two fixed-radius halo counts, paid by the exponential
+word row. Thus the total weighted transition row per failed
+root is at most \(C(1+\beta)^2\). In the pair the distinct
+failed roots cost \(b_\beta^{|Q|}\), with
+\(b_\beta=2e^{-c_4\beta}\) from \eqref{eq:ym-regional-tail-mixed-cap-prob}.
+These probabilities are combined with conditional activation
+bounds by first integrating the flags at a fixed pair.
+At a fixed floor the simple incidence paths sum with
+ratio \(C(1+\beta)^2 b_\beta\leq1/2\).
+
+With no connection between the two mark shells, exchanging
+the active components meeting the first shell changes its
+sign, preserves the flagged exterior weight and leaves
+the second shell unchanged. Use \eqref{eq:ym-sourced-pair-covariance}
+for the regular covariance and the paired mean product.
+Summing the above mean shells with the path bound costs
+\(C(1+\beta)^2 b_\beta\) times an exponential in minus the
+distance of the mark supports, with factors at most
+\(|X|^3|Y|^3\) from the two support sizes. The interior
+term uses the ratio \(K/g\) and has a fixed positive
+exponential rate as well. For \(L^4\) marks truncate as
+after \eqref{eq:ym-dense-cut-bounded-cov}. We obtain some
+\(u>0\) and \(K_4<\infty\), independent of the volume and
+the preceding mask, such that on every \(\nu_\lambda^A\)
+\begin{equation}\label{eq:ym-regional-tail-cap-covariance}
+ |\operatorname{Cov}(F,G)|\leq K_4 |X|^3|Y|^3
+           e^{-u d_0(X,Y)}\|F\|_4\|G\|_4 .
+\end{equation}
+An empty variable support means the covariance is zero.
+All the arguments use the exact reference law with the
+specified cap factors, including unrestricted distant held values.
+This covariance comparison uses the fixed-radius failure bound
+and therefore holds on the larger \(C_{\rm pin}\theta\) pin window.
+
+For two finite changes of held variables on disjoint supports
+\(P_1,P_2\), vary them along arcs in the enlarged pin class and
+let \(s_1,s_2\) be the sums of their individual rotation lengths.
+Write \(\Delta_1,\Delta_2\) for the changes evaluated at their
+respective endpoints, with a common initial exterior.
+Then
+\begin{equation}\label{eq:ym-regional-tail-pin-rectangle}
+ |\Delta_1\Delta_2\log Z_\lambda^A|
+ \leq C(1+\beta)^2 s_1s_2 e^{-u_1 d_0(P_1,P_2)}
+\end{equation}
+for some fixed \(u_1>0\). In the mixed derivative the direct
+second contact sees both probes only in a shared factor.
+The covariance of their first contacts is bounded by
+\eqref{eq:ym-regional-tail-cap-covariance} after summing
+the absolute first word rows with the distances to the
+two probe roots. Those word rows absorb the support counts
+and the attachment distances. This gives
+\(C(1+\beta)^2e^{-u_1d_0(\ell,k)}\) per unit pair of probes.
+Integrating over the two changes proves
+\eqref{eq:ym-regional-tail-pin-rectangle}, with the same free
+set and cap domains in all four partitions. This controls
+the change of the regional partition with its original
+fixed-cut measure.
+
+\emph{A finite-order cut bound and the exact tail response.}
+For \(2\leq n\leq6\) consider \(n\) labeled marks, with
+bounded marks except for at most one \(L^4\) mark. Let
+\(M_j\) be the respective supremum or \(L^4\) bound.
+Cut a longest edge of a minimum tree on the supports
+with edges of length equal to minimum set distances.
+For total length \(T\) its two parts are separated by
+at least \(T/(n-1)\), since a shorter crossing would
+replace the cut edge. In the moment-partition formula for the
+cumulant, replace each moment by the product of its
+two moments on the cut. The resulting cumulant is zero
+by independence of the two copies. For a crossing block
+the difference of the two moments is a covariance of
+the two products, so \eqref{eq:ym-regional-tail-cap-covariance}
+bounds it using just the one \(L^4\) mark. Telescope
+the product of moments of each partition. Each partition
+with \(k\) blocks contributes at most \(k!\) times the
+common bound, including its cumulant coefficient. Thus
+\[
+ |\kappa_n(F_1,\ldots,F_n)|
+ \leq n^6 K_4\Big(\sum_{\mathfrak p}|\mathfrak p|!\Big)
+ e^{-uT/(n-1)}\prod_j |X_j|^3 M_j .
+\]
+Coincident supports and zero distances are allowed.
+
+Fix an enumeration of \(D\), with \(A_i\) its prefix
+before \(i\), and write \(B_i=1_{W_i^c}\) and
+\(q_i=\nu_\lambda^{A_i}(B_i)\). Direct normalization gives
+\begin{equation}\label{eq:ym-regional-tail-cap-telescope}
+ J=-\int_0^1 \sum_{i\in D}
+       \frac{\operatorname{Cov}_{\nu_\lambda^{A_i}}(T_R,B_i)}
+            {1-q_i}\,d\lambda .
+\end{equation}
+Indeed, the derivative of
+\(\log Z_\lambda^{A_i}-\log Z_\lambda^{A_i\cup\{i\}}\)
+in \(\lambda\) is the negative uncut mean of \(T_R\)
+plus its capped mean. Lean checks the identity for this
+derivative in \path{hasDerivAt_logPartition_sub_cap}
+of \ymlean{WilsonDenseCutComparison}. A normalization
+of the Haar base restricted to preceding caps adds
+only constants independent of \(\lambda\).
+
+For each ordered external derivative use its own slot,
+also at a repeated link. In a differentiated covariance
+of \(T_R,B_i\), a subset of slots differentiates
+the \(T_R\) mark. Partition the remaining slots into
+nonempty blocks, each one contributing a derivative
+of \(-H_\lambda\) as an extra cumulant argument.
+For derivatives of \(q_i\), all slots are partitioned
+into score blocks and the first mark is \(B_i\).
+This follows by extracting the multilinear coefficient
+of the logarithm with separate sources for the marks
+and with the actual varied density. The slot order
+within every block is inherited from the physical
+rotation word. The formula includes direct contacts
+of the density and the long marks. In the inverse
+denominator the ordinary product and chain rules
+give products of these derivatives of \(q_i\), with
+powers of \((1-q_i)^{-1}\). Each such power is at
+most \(2^5\) through order four. Constant score
+terms cancel in the connected moments.
+
+All cumulants in the numerator have order at most six,
+and each includes \(B_i\) with \(L^4\) norm at most
+\(e^{-c_3p^2/4}\). The extra denominator trees also
+meet \(i\). The score rows for a block of \(b\) slots
+cost \(C_b(1+\beta)^b\) in the absolute supported word
+row. For the windings this follows by the ordered
+path coefficient moment. For the primitive kernels
+the derivatives of their log Haar normalizers are
+bounded cumulants of bounded factors, with at most
+\(b\) powers of the width at all means. A tail mark
+with up to four contacts has incidence row
+\(C\beta e^{-\delta_1 L}\) after reserving a fixed
+positive word weight for the following attachments.
+
+For each occurrence choose an anchor in its declared
+support. Replacing distances between supports by
+anchor distances costs at most the sum of the incident
+radii on every tree edge. Reduce \(u\) if needed
+so the path exponential row pays this cost and the
+polynomial support counts. The contact probes attach
+to their respective supports. A tree for each term
+from the reciprocal joins the numerator tree at
+the common cap root \(i\). The resulting network
+contains every probe and so pays their Steiner
+length at a fixed smaller rate \(\zeta>0\).
+After paying that weight, sum all unanchored
+centers by exponential lattice counting along the
+remaining tree edges. The incidence of the first
+probe anchors one score or one long mark. There
+are at most four probe attachments and a bounded
+number of cumulant labels and tree shapes. The
+unnormalized contact count costs at most \(C\beta^{m+1}\).
+Multiplication by \(\beta^{-m/2}\) leaves at most
+\(C(1+\beta)^3\). This gives the second row of
+\eqref{eq:ym-regional-tail-mixed-cap-jets}. With no
+probes, anchor the pair bound at \(i\) and sum
+\(i\in D\), giving its value bound. The same argument
+for \(-\int_0^1\mathbb E_{\nu_\lambda^\varnothing}T_R\,d\lambda\)
+uses one long mark and at most four score blocks,
+without the cap insertion. A term with only the
+differentiated long mark is summed by its absolute
+incidence row. This proves the stated bound for
+\(\log\Xi^\varnothing\).
+
+These rows control the spatially summed response
+of the literal reference ratio. To use its inverse
+as a supported activity one still needs coefficients
+with declared full boundary dependence and a
+summable cardinality weight. The mixed-cap covariance
+formula singles out the reference insertions for
+that expansion.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -44218,7 +44547,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/82e92996e4b4f71cb597d453ed6db77ab14d8477/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{82e92996e4}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/90a3ceb46cd7520ce45e6cf78efbd72820587d8b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{90a3ceb46c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -44615,7 +44944,11 @@ pays its signed cutoff contribution
 \eqref{eq:ym-dense-cut-signed-contact}.
 \ymlean{WilsonDenseCutComparison} checks the three-support
 tree consequence of an \(L^4\) covariance bound and the
-softened-cutoff score bound. The analytic comparison
+softened-cutoff score bound. It also verifies the derivative
+of the log-partition change for a fixed measurable cap using
+the normalized covariance with its failure indicator divided
+by the cap probability in the actual tilted law.
+The analytic comparison
 \eqref{eq:ym-dense-cut-signed-comparison} uses those inputs
 with the exact signed moments of the first generated law.
 It gives the matched dense reserve
@@ -44643,6 +44976,11 @@ analytic uncut regional normalization and marked comparison in
 The finite support sum \eqref{eq:ym-regional-reset-short-row} retains
 the exact longer reference factor in
 \eqref{eq:ym-regional-reset-tail-factor}.
+The analytic estimate \eqref{eq:ym-regional-tail-mixed-cap-jets}
+uses arbitrary preceding one-link caps in that reference, with
+the cap ratio in \eqref{eq:ym-regional-tail-cap-telescope}.
+Its spatially summed four-response bound leaves the full
+declared support expansion open.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -47639,6 +47977,16 @@ buffer. It comes from a full-Haar shell estimate and the regular
 conditional Hessian. The activity-uniform mixing required by GMUSM
 would also have to control rough targets and the subsequent generated
 laws.
+Bertini, Cirillo and Olivieri's tree estimate \cite{bco-tree}
+starts from a supported log partition on unions of fixed lattice blocks
+for finite-range Gibbs fields. Theorem~2.1 assumes consistency of each
+coefficient under changes of the free region off its label, a uniformly
+summable tree and diameter weight, and observable supports separated
+beyond the interaction range. The sharper rate uses the additional
+separation sum in (2.13). The mixed-cap argument here obtains
+finite-order tree responses from the two-mark inequality on the
+actual reference. A consistent supported log partition with its
+cardinality weight remains an independent requirement.
 Balaban, Imbrie and Jaffe's exact RG overview \cite{bij-exact} develops
 periodic compact Abelian Higgs theory in dimensions two and three, with
 small couplings. Its gauge block averages parallel-transported paths,
@@ -47717,6 +48065,10 @@ Yang--Mills Group, \emph{OpenAI Yang--Mills: November assessment},
 Gibbsianness and Convergence of Renormalized Interactions} (1999),
 Sections~2.6--2.9, Theorems~2.1--2.3 and Appendix~A.2.
 \url{https://arxiv.org/abs/cond-mat/9905434v1}.
+\bibitem{bco-tree} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
+\emph{A Combinatorial Proof of Tree Decay of Semi-Invariants},
+Theorem~2.1 and Remark~2.2.
+\url{https://arxiv.org/abs/1110.6034}.
 \bibitem{bij-exact} T.~Balaban, J.~Imbrie and A.~Jaffe,
 \emph{Exact Renormalization Group for Gauge Theories}, in
 \emph{Progress in Gauge Field Theory} (1984), 79--103, Sections~1--2.4.

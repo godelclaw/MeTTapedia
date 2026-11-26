@@ -5135,6 +5135,13 @@ used by the analytic interpolation. It pays thermal bad-cell marks through
 four ordered contacts under the literal reference and its trial factor.
 The short terms have a weighted connected sum. The exact reciprocal from
 the longer reference paths remains explicit and needs its own supported sum.
+The regional reference has an analytic covariance bound under arbitrary
+preceding one-link caps in the same small-pin class. In the exact long-path
+normalization, removing the caps costs a spatially summed four-response row
+with both the path tail and thermal failure factors. The lemma
+`hasDerivAt_logPartition_sub_cap` keeps the covariance with a cap failure
+and the actual tilted cap probability. The cardinality-weighted support
+expansion remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

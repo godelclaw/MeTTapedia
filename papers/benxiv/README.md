@@ -1863,8 +1863,12 @@ pins near the region, an aligned reset gives the uncut reference partition
 times its actual older trial. Only held target pairings enter the erasure
 debit. This yields a pointwise comparison with the same reference and
 through-four thermal bad-cell activity estimate for any shape. The finite
-path activity has a weighted connected sum. The full long-path reciprocal
-and its support expansion remain part of the regional normalization problem.
+path activity has a weighted connected sum. In the same reference,
+arbitrary one-link cap masks preserve spatial covariance decay. The
+cap correction to the exact long-path log normalization retains the
+winding tail and thermal failure factors through four ordered spatial
+responses. The reciprocal still needs its cardinality-weighted
+support expansion.
 
 ## Status discipline
 
