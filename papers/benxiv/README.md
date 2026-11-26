@@ -1905,8 +1905,13 @@ all older variables integrated and globally thermal original data.
 preserves plaquette curvature at thermal order. The manuscript uses it
 to compare exact normalized scores and contacts and obtain a full-Haar
 signed reserve on one logarithmically guarded patch with arbitrary
-distant retained fields and pins. Summable mixed responses and
-the absolute partition charge at rough interfaces remain open.
+distant retained fields and pins. [Retained occupation](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRetainedOccupation.lean)
+checks the averaging of a local curvature debit under each actual
+retained law. The manuscript uses it for rough-site replica switching,
+spatial discarded covariance at the first two averaged steps, and a
+positive signed Hessian in expectation over the actual retained and
+held data. The fixed-boundary partition charge and depth-uniform
+estimates remain open.
 
 ## Status discipline
 

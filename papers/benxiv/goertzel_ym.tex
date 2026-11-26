@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a5642ee594945aa8b5b5adecae32c842e75dd97d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a5642ee594945aa8b5b5adecae32c842e75dd97d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a5642ee594945aa8b5b5adecae32c842e75dd97d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a5642ee594945aa8b5b5adecae32c842e75dd97d/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -106,9 +106,11 @@ in the actual two-layer integral on the global thermal class.
 The second Wilson marginal pays center curvature and marked tails.
 Thermal completion gives a full-Haar signed reserve on one guarded
 patch with arbitrary distant retained and held data.
-The repeatable step still needs depth-uniform signed reserves,
-connected interfaces and fresh sources. RG gain, original-observable
-decay, weak-to-strong entrance and continuum construction remain open.
+With the actual retained and pinned data integrated, replica switching
+gives spatial discarded covariance at the first two averaged steps and
+a signed Hessian bound in expectation. The repeatable step still needs
+depth-uniform bounds, connected interfaces and fresh sources.
+Weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -395,6 +397,11 @@ plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
 \eqref{eq:ym-thermal-patch-reserve}, allowing arbitrary retained
 and held values beyond its guard.
+Under the actual shared retained and pin law, the bad-site
+occupation bound also permits replica switching with rough
+retention. The result gives discarded covariance at each of the
+first two averaged steps and an expected signed Hessian bound
+\eqref{eq:ym-first-two-averaged-discard}--\eqref{eq:ym-averaged-signed-reserve}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -39559,6 +39566,324 @@ interface comparison one still needs connected mixed
 response estimates and the physical reference partition
 charge at rough components.
 
+\paragraph{Shared retained fields and rough exterior covariance.}
+\label{par:ym-rough-averaged-covariance}
+Keep the actual width \(4\beta\) in the first and second
+averaged transitions of the unsourced Wilson law. Use the
+independent rooted Haar coordinates, relative to the fixed
+reference lifts of the final retained field \(V\), of
+\ymlean{SU2WilsonAveragedFixedRoot}. Let \(P\) be any
+deterministic set of held current roots. Write \(B=(V,u_P)\)
+for their actual joint marginal, \(\overline\mu\) for its
+law, and \(\nu_B\) for the exact complementary Haar law.
+Use two copies sampled independently conditional on \(B\).
+Either copy with \(B\) has the original joint law. At fixed
+\(B\) the weight on the pair contains the factor \(Z(B)^{-2}\)
+for its literal conditional partition. It is constant in
+both copies and is kept in the marginal integration.
+
+\emph{Occupation under the shared marginal.}
+In the two-layer law first leave all current and older
+roots free. At each \(V\),
+\eqref{eq:ym-full-domain-local-root-moment} bounds
+the conditional probability \(f(V)\) that
+\(\psi(u_i)\ge v\) for all \(i\in S\) by
+\(\exp((C_M-\sigma_g\beta v)|S|+\beta\sum_q w_q\psi_q(V))\).
+To get \(w_q\), project each inherited plaquette label
+onto its ancestor \(q\). The two reference-lift comparisons in
+\ymlean{SU2WilsonAssembly} bound its potential by
+\(\psi_q(V)\). At most \(16+256\) inherited plaquettes
+of the same plane project to \(q\). The root projection has
+bounded multiplicity at these two depths. Summing the
+exponential rows and columns in the local debit therefore
+gives \(\sup_q w_q\le L_0\) and \(\sum_q w_q\le L_1|S|\),
+with \(L_0,L_1\) before volume and \(S\).
+
+Of course \(f(V)\le1\). For any \(x\in\mathbb R\) and
+\(0<\alpha\le1\), \(\min(1,e^x)\le e^{\alpha x}\).
+Choose \(\alpha=\min(1,u_2/(1+L_0))\) with \(u_2\) the
+proved second Wilson source rate. The fractional weights
+\(\alpha w_q/u_2\) fit the exact second retained source.
+\ymlean{WilsonRetainedOccupation} proves this integration
+inequality against both actual retained laws. In particular,
+\begin{equation}\label{eq:ym-averaged-rough-root-occupation}
+ \Pr\{\psi(u_i)\ge v\ \text{for every }i\in S\}
+ \leq \exp\big((H_{\rm r}-\rho_{\rm r}\beta v)|S|\big),
+ \quad
+ H_{\rm r}=\alpha(C_M+H_2L_1/u_2),\quad
+ \rho_{\rm r}=\alpha\sigma_g .
+\end{equation}
+This is a bound on either copy, including any selected
+roots now shared as pins, since the one-copy marginal
+has the original law. For one layer use instead the
+actual root source of \ymlean{WilsonRootNoiseBirth},
+which gives the same form with rate \(1/206695301120\).
+An analogous bound for any selected retained plaquettes
+follows from the actual first or second Wilson source.
+
+\emph{A common mask of defects.}
+Take \(r=\min_{j=0,1}\mathtt{curvedRegularRadius}(4,j)/4\)
+and \(d_{\rm c}=\min_{j=0,1}\mathtt{curvedHessianRate}(4,j)/3456\).
+Declare a projected site bad if it carries a retained
+plaquette with chord above \(d_{\rm c}\), or a
+root with angle above \(r\) in either copy or among the
+shared pins. Denote this set of sites by \(\mathcal B\).
+The potential thresholds are \(d_{\rm c}^2/2\) and
+\(1-\cos r\). Choose the radius and thresholds before
+coupling and volume. There are at most
+\(M=6+2\cdot4(16+256)\) witnesses per site.
+For a fixed selected set of sites \(T\), choose one witness
+per site and partition its labels into the retained
+plaquette family and the two root families, assigning
+shared pins to the first copy. All labels within each
+family are distinct. Some family contains at least
+\(|T|/3\) labels. Let \(v_*\) be the smaller of the
+two positive potential thresholds, \(\rho_*\) the
+smallest source rate in the three families, and \(H_*\)
+ the largest of their entropies. At
+\(\beta\ge2H_*/(\rho_*v_*)\), the individual family bound
+is \(e^{-c_0\beta}\) per selected label with
+\(c_0=\rho_*v_*/2\), by
+\eqref{eq:ym-averaged-rough-root-occupation} and the
+retained sources. Sum over the witness choices to get
+\(\Pr(T\subseteq\mathcal B)\le b_\beta^{|T|}\)
+with \(b_\beta=M e^{-c_0\beta/3}\), under the actual
+joint marginal of the shared data and both copies.
+
+Disintegrate the pair at fixed \(B,\mathcal B\) and free
+exterior of the common interior \(I\) beyond a fixed
+stencil collar of \(\mathcal B\). Only the free roots of
+\(I\) have fresh variables. Each copy there has the
+same product of radius-\(r\) balls and its exact
+conditional weight in that product. Every short factor
+reading \(I\) has its regular inherited data and regular
+root collar. The compressed mixed gap and diagonal
+upper bound apply after patching any free exterior
+coordinate to identity, since a coordinate that meets
+\(I\) in a factor stays regular along its radial arc.
+The one-layer estimate uses the index-zero compressed
+form. At both depths the mixed weight can use rate
+\(8\eta\), with the fixed projected metric.
+
+For each copy keep the exact log partition of \(I\)
+and all exterior-only factors, as in
+\eqref{eq:ym-sourced-pair-covariance}. Two bad sites
+are in the same short component when their collar
+roots can meet in a short factor. For counting, join
+all bad sites within \(3R_s\), with \(R_s\) the fixed
+collar radius at least the short stencil. Every free
+exterior root has a witness within \(R_s\), and all
+witnesses for a root belong to one such component.
+Exterior-only short factors and the mask restriction
+are invariant under a swap of all attached free exterior
+coordinates in a component. The retained and held
+values are common parameters throughout.
+
+The mixed boundary derivative calculation of
+\eqref{eq:ym-sourced-exterior-log-derivs} uses only the
+compressed gap on \(I\) and the global score and
+contact caps. It gives \(C\beta^2 e^{-8\eta d_0(i,k)}\)
+for the log partition at every patched exterior.
+The insertion shells have suprema
+\(C\beta^2 e^{-7\eta m}\) at radius \(m\). Use their
+positive flags with the same exact partition factors as
+in \eqref{eq:ym-sourced-exterior-connection}. The
+long-factor edges in that connection argument are
+absent for the present unsourced law. The shell flag
+cap is \(C\beta^2 e^{-7\eta m}\), supported within
+\(m+R_s\) in the geometric bad-site graph. Each
+step of length at most \(2(m+R_s)\) costs \(e^{3\eta d_0}\).
+The center choices and the next bad sites cost at most
+\(C(1+m+R_s)^8\). Thus the weighted step row is
+\(\Lambda(\beta)\le C(1+\beta^2)\) with \(C\ge1\), using
+\(\sum_m (1+m+R_s)^8 e^{-\eta m}<\infty\) and the
+bounded short row. Distinct witnesses along a shortest
+incidence path cost \(b_\beta\) each. The required flags
+pay the product of their caps conditional on that mask
+and its exterior. Requiring
+\(\beta\ge\max(1,(12/c_0)^2,6\log(4CM)/c_0)\)
+ensures \(b_\beta\Lambda(\beta)\le1/2\), by
+\(\log\beta\le\sqrt{\beta}\). The path sum then retains
+the endpoint factor
+\(e^{-3\eta(d_0(o_F,o_G)-r_F-r_G-m-l-2R_s)}\)
+for mark shells at radii \(r_F+m,r_G+l\).
+
+For bounded marks \(F,G\) with fixed free-root supports
+in balls of radii at most \(r_*\) about \(o_F,o_G\), their
+conditional mean differences have exactly the odd
+shell expansion used in
+\eqref{eq:ym-sourced-exterior-means}.
+The support of each shell lies in the indicated ball
+and its absolute bound is \(C\beta e^{-7\eta m}\|F\|_\infty\)
+or the corresponding bound for \(G\). The support
+sizes and the fixed \(r_*\) cost constants here.
+Disconnected terms vanish by switching at fixed
+\(B,\mathcal B\) and active flags. The component swap
+in van den Berg's uniqueness proof \cite{van-den-berg-disagreement}
+uses a discrete Markov field. Here the common mask
+and the positive partition flags supply the invariant
+weight for the compact-group swap. Multiplying by the
+measurable sign of the conditional covariance at \(B\)
+preserves this cancellation. The interior term of
+\eqref{eq:ym-sourced-pair-covariance} uses the weighted
+Neumann covariance and Cauchy--Schwarz over the exact
+pair law. Its conditional variances average to no more
+than the corresponding one-copy second moments.
+Writing \(D=d_0(o_F,o_G)\), we obtain
+\begin{equation}\label{eq:ym-rough-averaged-covariance}
+ \int|\operatorname{Cov}_{\nu_B}(F,G)|\,d\overline\mu(B)
+ \le C e^{-8\eta D}(\mathbb EF^2\,\mathbb EG^2)^{1/2}
+    +C\beta^2 b_\beta e^{-3\eta D}\|F\|_\infty\|G\|_\infty .
+\end{equation}
+Constants precede volume, \(P\), and the marks of the
+stated support size. The marks may depend on the shared
+data. The logarithmic shells give a distance-weighted
+connection estimate; this argument keeps the original
+conditional normalizers.
+
+\emph{The two actual discarded covariances.}
+Take \(P=\varnothing\) and use \(F_p=\beta\psi_p(U_0)\),
+with \(U_0\) the reconstructed original Wilson field.
+Its free-root support radius is bounded at the two
+depths and its one-copy second moment is bounded by the
+original Wilson source, uniformly in volume and \(\beta\).
+Its supremum is at most \(2\beta\). In
+\eqref{eq:ym-rough-averaged-covariance},
+\(\beta^4 b_\beta\) is bounded on the coupling interval.
+This bounds the conditional covariance given \(U_1\)
+and given \(U_2\) separately, in absolute mean under
+their actual marginals. The second discarded covariance
+is \(\operatorname{Cov}(P_0F_p,P_0F_q\mid U_2)\), where
+\(P_0F=\mathbb E[F\mid U_1]\). The conditional covariance
+tower writes it as \(\operatorname{Cov}(F_p,F_q\mid U_2)\)
+minus \(\mathbb E[\operatorname{Cov}(F_p,F_q\mid U_1)\mid U_2]\).
+The latter's absolute mean is bounded by the first
+discarded estimate by the exact marginal law of \(U_1\).
+For \(D^{(0)}_{pq}=\operatorname{Cov}(F_p,F_q\mid U_1)\)
+and \(D^{(1)}_{pq}=\operatorname{Cov}(P_0F_p,P_0F_q\mid U_2)\),
+we have
+\begin{equation}\label{eq:ym-first-two-averaged-discard}
+ \sup_p \sum_q e^{(\eta/4)d_{\rm fine}(p,q)}
+                   \mathbb E|D^{(i)}_{pq}|\le C,
+ \qquad i=0,1 .
+\end{equation}
+Indeed the finer base distance is at most \(4D+3\)
+at the second projection, and \(2D+1\) at the first.
+The exponential volume sum includes near and coincident
+plaquettes. This is the averaged-path kernel of the frozen
+map in both steps, with all normalization and the original
+physical marks.
+
+\paragraph{The signed reserve in the actual pin average.}
+\label{par:ym-averaged-signed-reserve}
+In the unsourced two-layer law let \(P\) be any deterministic
+mask of held current roots and \(S\subseteq P\) a selected
+set. The complement of \(P\) and all older roots are
+integrated. Denote the selected negative log density,
+with its selected log Haar Jacobian, by \(G\).
+For a deterministic real logarithmic direction \(A\) on \(S\),
+the full joint marginal of \(V,u_P\) satisfies
+\begin{equation}\label{eq:ym-averaged-signed-reserve}
+ \mathbb E_{V,u_P} D^2G[A,A]\ \ge\
+               \tfrac12\beta\gamma\sum_{i\in S}\|A_i\|^2 .
+\end{equation}
+The floor precedes volume, \(P,S\), and \(A\).
+
+Here is the needed thermal size of the group-cost entries.
+In the literal joint cost \(g\), a unit log derivative
+of a plaquette is bounded by a fixed multiple of its
+chord, with a finite count of insertions. The source of
+the original law bounds its squared score mean
+by \(C\beta\). For one kernel of mean \(M\) and unit
+target \(v\), its signed first contact is
+\[
+ s\bigl(\langle v-\mathbb E_{s,M}v,\dot M\rangle
+                  +\langle M,\dot v\rangle\bigr).
+\]
+Here \(\mathbb E_{s,M}\) is the normalized Haar law of
+that kernel at the fixed mean, and the contact displayed
+is for the log weight. All first and second derivatives
+of the local quaternion words in these unit log
+directions are bounded. Since \(\dot v\) is tangent,
+the target term uses \(M-v\). The exact forward
+kernel and the two adjacent physical laws give
+\(\mathbb E\|v-M\|^2\le C/\beta\): pointwise it is at most
+\(2(1-\|M\|)+2\,\mathrm{softGap}\). The first part uses
+the local input-curvature bound for the mean defect
+and the original or first generated plaquette source.
+The second uses the single-kernel mismatch moment.
+The conditional variance of \(v\) at \(M\) is bounded
+by its conditional squared distance from \(M\).
+This proves \(\mathbb E|D_i g|^2\le C\beta\) per scalar
+slot. A second kernel contact costs \(C\beta\) plus
+\(C s^2\operatorname{Var}_{s,M}(v)\), by differentiating
+its Haar log normalizer. Its mean is therefore at most
+\(C\beta\), also when \(M=0\). These moment computations
+use invariant chord, mismatch and mean norm under the
+rooted gauge, with the forward law before the gauge change.
+
+Apply \eqref{eq:ym-rough-averaged-covariance} to the two
+actual scores, with deterministic bounded support geometry.
+Their suprema are \(C\beta\), so the exterior contribution
+is at most \(C\beta^4 b_\beta e^{-3\eta d_0(i,k)}\).
+The direct contact is finite range and has mean absolute
+size at most \(C\beta\). With the exact signed response
+identity this gives the row
+\(\mathbb E\|H_{ik}\|\le C\beta e^{-3\eta d_0(i,k)}\)
+for the group-part Hessian \(H\). The selected negative
+log Haar term is diagonal and nonnegative. Its two
+radial Hessian eigenvalues are obtained from
+\(-2\log(\sin r/r)\), with radial second derivative
+\(2(\csc^2 r-r^{-2})\) and transverse derivative divided
+by \(r\). These terms are integrable at the antipodal
+boundary since the Haar radial density vanishes
+quadratically there.
+
+Let \(R\) be the logarithmic guard parameter of
+\eqref{eq:ym-thermal-patch-reserve}. Use its sliding
+radius-\(R\) boxes on the retained torus, with weights
+\(w_z=\ell^{-2}{\bf1}_{B_R(z)}\) for
+\(\ell=\min(L,2R+1)\) and periodic side \(L\).
+They satisfy \(\sum_z w_z(i)^2=1\). For \(L>2R+1\)
+the overlap deficit is at most \(4d_0(i,k)/\ell\):
+shifting by one site loses at most one slice in one
+coordinate, and take the shortest coordinate shifts.
+When all boxes cover the torus the deficit is zero.
+The actual row just proved, summed against the deficit
+using \(2\|A_i\|\|A_k\|\le\|A_i\|^2+\|A_k\|^2\),
+charges \(C\beta/R\) in the expected quadratic form per
+unit selected mass. The diagonal Haar term is exact
+under this decomposition.
+
+For each box use \eqref{eq:ym-thermal-patch-reserve}
+on the direction \(w_z A\) when that box has a thermal
+guard. Other selected values stay held, so the
+conditional partition is the same. The probability
+of a failed guard is at most \(C(1+R)^4 e^{-c p^2}\)
+by the one-root case of
+\eqref{eq:ym-averaged-rough-root-occupation}, the
+retained source and the local union bound. The lower
+group-part bound on a failed box is
+\(-C\beta^2(1+R)^4\|w_z A\|_2^2\), by the global score
+and contact caps. Thus the expected loss from those
+boxes is bounded by \(C\beta^2(1+R)^8e^{-c p^2}\)
+per unit mass, after summing their squared weights.
+At a fixed floor this and the overlap deficit cost at
+most \(\beta\gamma/4\) each, which proves
+\eqref{eq:ym-averaged-signed-reserve}.
+
+These are analytic estimates under the original joint
+marginal and exact complement at the stated depths.
+The reference partition charge for a connected rough
+component at fixed regular boundary is still required.
+The partition shells here are charged by diameter.
+The frozen cardinality weight on their full radius-\(m\)
+supports would cost \(\exp(O(m^4))\) against decay
+\(\exp(-7\eta m)\). A supported activity estimate needs
+finer control of those coefficients. The bound in
+expectation permits exceptional boundary data, and the
+longest histories used here have two kernels.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -47351,7 +47676,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{778928484c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/a5642ee594945aa8b5b5adecae32c842e75dd97d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a5642ee594}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -47848,6 +48173,14 @@ The normalized mark comparison \eqref{eq:ym-thermal-patch-mark-screen}
 and the local signed reserve \eqref{eq:ym-thermal-patch-reserve}
 are analytic consequences using a logarithmic thermal guard,
 with distant retained fields and pins unrestricted.
+\ymlean{WilsonRetainedOccupation} proves the normalized
+integration of the curvature debit on both actual retained laws.
+Equations \eqref{eq:ym-averaged-rough-root-occupation}--\eqref{eq:ym-averaged-signed-reserve}
+use that inequality analytically to include rough retention in the
+spatial estimates with actual marginal averaging. The two discarded
+covariance rows concern the original Wilson plaquette marks and
+the actual averaged-path transitions. The signed inequality is
+in expectation over the actual retained and held data.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

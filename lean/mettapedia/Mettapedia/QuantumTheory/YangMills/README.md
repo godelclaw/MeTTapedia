@@ -5191,6 +5191,12 @@ plus `24*M^2 + 2*K*M`, with log amplitude `M` and site slope `K`.
 The manuscript combines this completion with a normalized comparison of
 the full two-layer score and its variance on a logarithmically guarded
 thermal patch. Distant retained and held group values are arbitrary.
+[WilsonRetainedOccupation](WilsonRetainedOccupation.lean) integrates
+conditional occupation bounds with a retained-curvature debit under
+the first and second actual normalized Wilson marginals. The
+manuscript uses these bounds for rough-exterior replica switching and
+a signed Hessian estimate in the actual pin average at the second
+transition.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
