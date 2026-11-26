@@ -125,6 +125,17 @@ def detourPath {n : ℕ} (seed : Parity) (l : CurrentLink n)
     (h : seedMask seed l) : List (OrientedLink (CurrentSite n)) :=
   path step l.1 l.2 (detourDirections (directionChoice seed l h))
 
+/-- The side plaquettes between a detour and its original link, recorded
+by base point and transverse direction. -/
+def detourSideFaces {n : ℕ} (seed : Parity) (l : CurrentLink n)
+    (h : seedMask seed l) : List (CurrentSite n × Fin 4) :=
+  faces step l.1 (detourDirections (directionChoice seed l h))
+
+theorem detourSideFaces_length_le {n : ℕ} (seed : Parity) (l : CurrentLink n)
+    (h : seedMask seed l) : (detourSideFaces seed l h).length ≤ 2 := by
+  cases hdir : (directionChoice seed l h).2 <;>
+    simp [detourSideFaces, detourDirections, hdir, faces]
+
 private lemma parity_path {n : ℕ} (seed : Parity) (x : CurrentSite n)
     (μ : Fin 4) (dirs : List (Fin 4)) :
     (path step x μ dirs).map (fun q ↦ ((relativeParity seed q.1.1, q.1.2), q.2)) =
@@ -140,6 +151,18 @@ private lemma parity_faces {n : ℕ} (seed : Parity) (x : CurrentSite n)
   induction dirs generalizing x with
   | nil => rfl
   | cons ν rest ih => simp [faces, ih]
+
+/-- A side plaquette has nonseed base and uses distinct directions. -/
+theorem detourSideFaces_spec {n : ℕ} (seed : Parity) (l : CurrentLink n)
+    (h : seedMask seed l) (f : CurrentSite n × Fin 4) (hf : f ∈ detourSideFaces seed l h) :
+    parityProfile f.1 ≠ seed ∧ f.2 ≠ l.2 := by
+  let dirs := detourDirections (directionChoice seed l h)
+  have had := Classical.choose_spec (exists_admissible (relativeParity seed l.1) l.2 h)
+  have hz := had.2 (relativeParity seed f.1, f.2) (by
+    change (relativeParity seed f.1, f.2) ∈ faces parityStep (relativeParity seed l.1) dirs
+    rw [← parity_faces]
+    exact List.mem_map.mpr ⟨f, hf, rfl⟩)
+  exact ⟨fun he ↦ hz.1 (sub_eq_zero.mpr he), hz.2⟩
 
 theorem detourPath_avoids_seedMask {n : ℕ} (seed : Parity) (l : CurrentLink n)
     (h : seedMask seed l) {q : OrientedLink (CurrentSite n)} (hq : q ∈ detourPath seed l h) :
@@ -451,6 +474,30 @@ private lemma transport_chord_le {n : ℕ} (U : CurrentLink n → SU2)
     rw [hface, norm_quaternion_mul_sub_mul]
     exact add_le_add le_rfl (ih y)
 
+/-- The chord bound only uses the side plaquettes of this link's detour. -/
+theorem complete_chord_le_of_side_faces {n : ℕ} (seed : Parity)
+    (D : Finset (CurrentLink n)) (hD : ∀ l ∈ D, seedMask seed l)
+    (U : CurrentLink n → SU2) {θ : ℝ} (hθ : 0 ≤ θ) (l : CurrentLink n)
+    (hgood : ∀ hl : l ∈ D, ∀ f ∈ detourSideFaces seed l (hD l hl),
+      faceChord U f.1 l.2 f.2 ≤ θ) :
+    ‖quaternion (U l) - quaternion (complete seed D hD U l)‖ ≤ 2 * θ := by
+  by_cases hl : l ∈ D
+  · simp only [complete, dite_eq_left hl, detourPath]
+    let side := detourSideFaces seed l (hD l hl)
+    have hpath := transport_chord_le U l.1 l.2 (detourDirections (directionChoice seed l (hD l hl)))
+    refine hpath.trans ?_
+    change (side.map (fun f ↦ faceChord U f.1 l.2 f.2)).sum ≤ 2 * θ
+    have hsum := List.sum_le_card_nsmul (side.map (fun f ↦ faceChord U f.1 l.2 f.2)) θ
+      (by
+        intro x hx
+        obtain ⟨f, hf, rfl⟩ := List.mem_map.mp hx
+        exact hgood hl f hf)
+    rw [List.length_map, nsmul_eq_mul] at hsum
+    apply hsum.trans
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast detourSideFaces_length_le seed l (hD l hl)) hθ
+  · simp only [complete, dite_eq_right hl, sub_self, norm_zero]
+    linarith
+
 theorem complete_chord_le {n : ℕ} (seed : Parity)
     (D : Finset (CurrentLink n)) (hD : ∀ l ∈ D, seedMask seed l)
     (U : CurrentLink n → SU2) {θ : ℝ} (hθ : 0 ≤ θ)
@@ -458,37 +505,15 @@ theorem complete_chord_le {n : ℕ} (seed : Parity)
       ‖quaternion (holonomy (fun i ↦ U (linkAt p i))) - 1‖ ≤ θ)
     (l : CurrentLink n) :
     ‖quaternion (U l) - quaternion (complete seed D hD U l)‖ ≤ 2 * θ := by
-  by_cases hl : l ∈ D
-  · simp only [complete, dite_eq_left hl, detourPath]
-    let v := directionChoice seed l (hD l hl)
-    let dirs := detourDirections v
-    have had := Classical.choose_spec (exists_admissible (relativeParity seed l.1) l.2 (hD l hl))
-    have hfaces : ∀ f ∈ faces step l.1 dirs, faceChord U f.1 l.2 f.2 ≤ θ := by
-      intro f hf
-      have hz := had.2 (relativeParity seed f.1, f.2) (by
-        change (relativeParity seed f.1, f.2) ∈ faces parityStep (relativeParity seed l.1) dirs
-        rw [← parity_faces]
-        exact List.mem_map.mpr ⟨f, hf, rfl⟩)
-      have hp : parityProfile f.1 ≠ seed := fun he ↦ hz.1 (sub_eq_zero.mpr he)
-      rcases lt_or_gt_of_ne hz.2 with hlt | hgt
-      · rw [faceChord_comm]
-        rw [show faceChord U f.1 f.2 l.2 = _ from faceChord_eq_holonomy U (f.1, ⟨(f.2, l.2), hlt⟩)]
-        exact hgood _ hp
-      · rw [show faceChord U f.1 l.2 f.2 = _ from faceChord_eq_holonomy U (f.1, ⟨(l.2, f.2), hgt⟩)]
-        exact hgood _ hp
-    apply (transport_chord_le U l.1 l.2 dirs).trans
-    cases hv : v.2 with
-    | none =>
-      have h₁ := hfaces (l.1 - step v.1, v.1) (by simp [dirs, detourDirections, hv, faces])
-      simp [dirs, detourDirections, hv, faces]
-      linarith
-    | some ρ =>
-      have h₁ := hfaces (l.1 - step v.1, v.1) (by simp [dirs, detourDirections, hv, faces])
-      have h₂ := hfaces (l.1 - step v.1 - step ρ, ρ) (by simp [dirs, detourDirections, hv, faces])
-      simp [dirs, detourDirections, hv, faces]
-      linarith
-  · simp only [complete, dite_eq_right hl, sub_self, norm_zero]
-    linarith
+  apply complete_chord_le_of_side_faces seed D hD U hθ l
+  intro hl f hf
+  obtain ⟨hp, hdir⟩ := detourSideFaces_spec seed l (hD l hl) f hf
+  rcases lt_or_gt_of_ne hdir with hlt | hgt
+  · rw [faceChord_comm]
+    rw [show faceChord U f.1 f.2 l.2 = _ from faceChord_eq_holonomy U (f.1, ⟨(f.2, l.2), hlt⟩)]
+    exact hgood _ hp
+  · rw [show faceChord U f.1 l.2 f.2 = _ from faceChord_eq_holonomy U (f.1, ⟨(l.2, f.2), hgt⟩)]
+    exact hgood _ hp
 
 /-- Completing a flat field reproduces its original link values. -/
 theorem complete_eq_of_flat {n : ℕ} (seed : Parity)
