@@ -7,6 +7,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStiffness
 import Mettapedia.QuantumTheory.YangMills.SU2FlatGauge
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCoherence
 import Mettapedia.QuantumTheory.YangMills.WilsonReverseGuardedSource
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedCurrentKinetic
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -368,6 +369,24 @@ theorem fixed_three_tangent_lower (n : ℕ) (V : Field n)
   have h := free_three_tangent_lower n b hb A₀
   rw [hM, freeTangentAction_eq_deriv2 n 2 4 B (circleFamily_flat n b) hblock, hE] at h
   exact h
+
+/-- The classical Hessian pays a current-coordinate reserve and a
+separate joint mass debit at the same flat retained field. -/
+theorem fixed_three_tangent_current_lower (n : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0) (A : HistoryTangent n 2) :
+    2 * SU2WilsonAveragedStiffness.uniformConditionalRate 4 *
+        SU2HaarLaplace.coordinateMass (WilsonBoundaryScoreForcing.coarsestL n 2 A) +
+      (1 / 8000000000 : ℝ) * SU2HaarLaplace.coordinateMass A ≤
+        2 * fixedTangentAction n 2 4 V A := by
+  have hm := fixed_three_tangent_lower n V hV A
+  have hc := WilsonCurvedCurrentKinetic.currentRate_mass_le_flat_gram n 2 le_rfl V hV A
+  have hg := WilsonCurvedHistoryHessian.action_second n 2 4 V A
+  rw [WilsonCurvedHistoryHessian.contact_eq_zero n 2 V hV A, add_zero] at hg
+  rw [← hg] at hc
+  change 4 * SU2WilsonAveragedStiffness.uniformConditionalRate 4 *
+    SU2HaarLaplace.coordinateMass (WilsonBoundaryScoreForcing.coarsestL n 2 A) ≤ _ at hc
+  unfold fixedTangentAction at hm ⊢
+  linarith only [hm, hc]
 
 open Mettapedia.Analysis
 open WilsonGaussianSourceLocality (frozenSpatialRate)
