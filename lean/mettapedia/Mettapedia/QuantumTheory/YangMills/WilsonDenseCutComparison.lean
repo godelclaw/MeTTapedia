@@ -20,6 +20,11 @@ For a fixed measurable cap the derivative of the uncut log partition
 minus the capped log partition is a covariance with cap failure. The
 denominator is the cap probability under the tilted law. The reference
 measure may already impose other caps.
+
+A sequence of cap insertions on four integration domains changes their
+mixed log partition by the sum of the mixed log cap probabilities. A
+uniform lower bound for these probabilities lets either domain direction
+pay each summand.
 -/
 
 noncomputable section
@@ -121,6 +126,46 @@ theorem hasDerivAt_logPartition_sub_cap {X : Type*} [TopologicalSpace X] [Compac
       expectation μ (W t) (A t) := by ring
   rw [← hsign]
   exact hfull.sub hcut
+
+/-- Each cap is charged in the smaller of the two available directions
+of the domain change. An already pinned root can use cap probability one. -/
+theorem abs_logPartition_mixed_sub_le_of_caps (Z p : ℕ → Bool → Bool → ℝ)
+    (n : ℕ) {r : ℝ} (hr : 0 < r) (A B : ℕ → ℝ)
+    (hZ : ∀ k < n, ∀ x y, 0 < Z k x y)
+    (hstep : ∀ k < n, ∀ x y, Z (k + 1) x y = Z k x y * p k x y)
+    (hp : ∀ k < n, ∀ x y, r ≤ p k x y)
+    (hA : ∀ k < n, ∀ y, |p k false y - p k true y| ≤ A k)
+    (hB : ∀ k < n, ∀ x, |p k x false - p k x true| ≤ B k) :
+    let D (k : ℕ) := Real.log (Z k false false) - Real.log (Z k true false) -
+      Real.log (Z k false true) + Real.log (Z k true true)
+    |D n - D 0| ≤ (2 / r) * ∑ k ∈ range n, min (A k) (B k) := by
+  intro D
+  rw [← sum_range_sub D n, mul_sum]
+  apply (abs_sum_le_sum_abs _ _).trans
+  apply sum_le_sum
+  intro k hk
+  have hk' := mem_range.mp hk
+  let l (x y : Bool) := Real.log (p k x y)
+  have hlog (x y : Bool) : Real.log (Z (k + 1) x y) = Real.log (Z k x y) + l x y := by
+    rw [hstep k hk', Real.log_mul (hZ k hk' x y).ne' (hr.trans_le (hp k hk' x y)).ne']
+  have he : D (k + 1) - D k = l false false - l true false - l false true + l true true := by
+    dsimp only [D]
+    simp only [hlog]
+    ring
+  have ha (y : Bool) : |l false y - l true y| ≤ A k / r :=
+    (WilsonBoundaryResponse.abs_log_sub_le hr (hp k hk' false y) (hp k hk' true y)).trans
+      (div_le_div_of_nonneg_right (hA k hk' y) hr.le)
+  have hb (x : Bool) : |l x false - l x true| ≤ B k / r :=
+    (WilsonBoundaryResponse.abs_log_sub_le hr (hp k hk' x false) (hp k hk' x true)).trans
+      (div_le_div_of_nonneg_right (hB k hk' x) hr.le)
+  rw [he]
+  rcases le_total (A k) (B k) with hab | hba
+  · rw [min_eq_left hab, show l false false - l true false - l false true + l true true =
+      (l false false - l true false) - (l false true - l true true) by ring]
+    exact (abs_sub _ _).trans ((add_le_add (ha false) (ha true)).trans_eq (by ring))
+  · rw [min_eq_right hba, show l false false - l true false - l false true + l true true =
+      (l false false - l false true) - (l true false - l true true) by ring]
+    exact (abs_sub _ _).trans ((add_le_add (hb false) (hb true)).trans_eq (by ring))
 
 end CapComparison
 
