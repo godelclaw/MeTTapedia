@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
+import Mettapedia.ProbabilityTheory.GaussianQuadraticSources
 
 /-!
 # Relative comparison of marked partition functions across an annulus
@@ -161,5 +162,62 @@ theorem abs_log_ratio_restore_cap {A B Ac Bc ε : ℝ}
   obtain ⟨hBl, hBu⟩ := hlog B Bc hB hBp hBc hBc'
   rw [Real.log_div hA.ne' hB.ne', Real.log_div hAp.ne' hBp.ne']
   exact abs_le.mpr ⟨by linarith only [hAl, hBu], by linarith only [hAu, hBl]⟩
+
+section GaussianCutoffs
+
+open Matrix Finset
+open scoped Matrix ComplexOrder
+open Mettapedia.ProbabilityTheory.GaussianMatrixIntegral
+  Mettapedia.ProbabilityTheory.GaussianQuadraticElimination
+  Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
+  Mettapedia.ProbabilityTheory.GaussianQuadraticSources
+
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+  (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+  (hH : H.PosDef) (hHr : ∀ i j, (H i j).im = 0) (hCr : ∀ i j, (C i j).im = 0)
+  (hC : ∀ z, (∑ i, ‖(C *ᵥ z) i‖ ^ 2) ≤ quadratic H z)
+
+include hH hHr hCr hC
+
+/-- Subtracting the prescribed mean charge leaves a source bound sized
+by its number of rows. The rows can overlap or be linearly dependent. -/
+theorem compensated_real_source_le {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) (m : ι → ℝ) :
+    (∫ z : ι → ℝ, Real.exp (t * sourceEnergy C (realEmbed m) (realEmbed z)) ∂realLaw H) *
+        Real.exp (-(t / (1 - t) * sourceEnergy C (realEmbed m) 0)) ≤
+      Real.exp (-(Fintype.card κ : ℝ) / 2 * Real.log (1 - t)) := by
+  let M := sourceEnergy C (realEmbed m) 0
+  let B := -(Fintype.card κ : ℝ) / 2 * Real.log (1 - t)
+  let moment (z : ι → ℝ) := Real.exp (t * sourceEnergy C (realEmbed m) (realEmbed z))
+  have hT := tiltedPrecision_posDef H C hH hC ht ht1
+  have hp : 0 < ∫ z, moment z ∂realLaw H :=
+    sourceEnergy_real_moment_pos H C hH hHr hCr t m hT
+  have hshift : minimumShift H C t (realEmbed m) ≤ t / (1 - t) * M := by
+    simpa only [M, sourceEnergy, zero_add, mul_div_assoc] using
+      (minimumShift_bounds H C hH hC ht ht1 (realEmbed m)).2
+  have hent := (sourceEnergy_real_entropy H C hH hHr hCr hC ht ht1 m).2
+  change Real.log (∫ z, moment z ∂realLaw H) - minimumShift H C t (realEmbed m) ≤ B at hent
+  have hmoment : (∫ z, moment z ∂realLaw H) ≤ Real.exp (t / (1 - t) * M + B) := by
+    rw [← Real.exp_log hp]
+    exact Real.exp_le_exp.mpr (by linarith only [hshift, hent])
+  calc
+    _ ≤ Real.exp (t / (1 - t) * M + B) * Real.exp (-(t / (1 - t) * M)) :=
+      mul_le_mul_of_nonneg_right hmoment (Real.exp_pos _).le
+    _ = Real.exp B := by rw [← Real.exp_add]; congr 1; ring
+
+/-- The prescribed mean charge is bounded by the actual normalized source
+moment of the same Gaussian fiber. -/
+theorem real_center_charge_le_source {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) (m : ι → ℝ) :
+    Real.exp (t * sourceEnergy C (realEmbed m) 0) ≤
+      ∫ z, Real.exp (t * sourceEnergy C (realEmbed m) (realEmbed z)) ∂realLaw H := by
+  have hT := tiltedPrecision_posDef H C hH hC ht ht1
+  have hp := sourceEnergy_real_moment_pos H C hH hHr hCr t m hT
+  have hshift : t * sourceEnergy C (realEmbed m) 0 ≤ minimumShift H C t (realEmbed m) := by
+    simpa only [sourceEnergy, zero_add, mul_div_assoc] using
+      (minimumShift_bounds H C hH hC ht ht1 (realEmbed m)).1
+  have hent := (sourceEnergy_real_entropy H C hH hHr hCr hC ht ht1 m).1
+  rw [← Real.exp_log hp]
+  exact Real.exp_le_exp.mpr (by linarith only [hshift, hent])
+
+end GaussianCutoffs
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAnnularComparison
