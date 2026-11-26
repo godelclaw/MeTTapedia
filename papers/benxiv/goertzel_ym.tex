@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -100,11 +100,11 @@ covariance at the first two averaged steps. At three kernels the full Haar
 identity keeps all cutoff contacts and gives a positive selected Hessian
 at regular next retention. There the uncut denominator matches its
 completed reference and the raw regional quotient has four-response
-bounds in the actual exterior average. Uniform pointwise birth fails
-even with all held fields on the good cutoff plateau. A regular annulus
-pays larger excursions with the same Haar variables and exact reference.
-The near-threshold interface, iteration, weak-to-strong entrance and
-continuum construction remain open.
+bounds in the actual exterior average. Pointwise birth can fail on the
+good cutoff plateau. In a common regular annulus, a shared source pays
+the original cutoff after averaging its exact reference debit. Connected
+interfaces, iteration, weak-to-strong entrance and continuum construction
+remain open.
 \end{abstract}
 
 \clearpage
@@ -413,6 +413,11 @@ has order \(p^2\) on some plateau boundaries and long-range mixed
 response on others \eqref{eq:ym-regional-debit-lower}--\eqref{eq:ym-regional-debit-mixed}.
 A regular annulus gives a four-response bound for larger excursions
 in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
+In one common guard a shared source uses the union of the selected faces.
+Its exact reference debit has a second moment under the actual exterior
+law. The reference match and the resulting price at the original cutoff
+keep four ordered responses
+\eqref{eq:ym-shared-source-denominators}--\eqref{eq:ym-shared-source-averaged-price}.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -43853,6 +43858,397 @@ identity and satisfy their own spatial estimates.
 The full connected activity bound at the original
 radius and a uniform running-step estimate remain open.
 
+\paragraph{A shared source pays the original cutoff after exterior averaging.}
+\label{par:ym-annular-shared-debit}
+Two adjacent regions in the same guarded box can use one
+source on their union. The original cutoff is retained.
+The sourced reference gives a uniform price on the box.
+The ratio of reference normalizers has a separate moment
+budget under the actual exterior distribution.
+
+Use \(W_2\), \(K\), \(D,D^+\), \(U^0\), \(E\), \(T\), \(Q\)
+and \(\Lambda\) from \eqref{eq:ym-annular-strong-birth}.
+Keep \(R=R_0+\lceil C_R\log(2+\beta)\rceil\) and the original
+\(\theta=p/\sqrt{\beta}\), \(p=p_0(1+\log\beta)^2\). Take the
+same current annulus and the bound \(C_{\rm pin}R\theta\)
+on held current link logs in \(B_{16R}\). Test link slots
+at both levels with projected bases in \(B_{2R}\).
+Choose \(\mathcal L\) to contain all outgoing rows whose
+target or mean reads a free or tested slot and all
+boundary rows of selected next faces. Every stencil in
+\(\mathcal L\) lies in \(B_{4R}\) for \(R_0\) sufficiently
+large. The held next links in these reads also satisfy the
+log bound \(C_{\rm pin}R\theta\) in the common frame.
+Elsewhere the holds are arbitrary. Denote this class of
+exteriors by \(\mathcal G\), with that frame fixed.
+Free masks and selected face halos are as in the core of
+\eqref{eq:ym-annular-strong-birth}. The same guard may cover
+two adjoining marked sets, their shared links and their
+joined masks.
+
+Let \(\mathcal P_M^-\) and \(\mathcal P_M^+\) be the six
+positive faces per marked base in the current and next
+lattice, respectively. Write \(\mathcal P_M\) for the
+union with scale labels and \(J_M\) for their sum of
+squared chords. Distinct faces enter once on their
+own scale. If two marked sets intersect, use their
+literal union. Put \(u_2=\texttt{secondWilsonRate}>0\)
+and \(H_2=\texttt{secondEntropy}\). Use the rate
+\[
+ v=\min\!\left\{\frac{\gamma_*}{16},
+                  \frac{u_2}{8(1+C_E)}\right\}>0 .
+\]
+For a vector \(\mathbf z\) of rates on selected faces
+at both levels with \(0\leq z_q\leq2v\), write
+\(I_{\mathbf z}=\beta\sum_q z_q c_q^2\).
+Define \(Z_A(\mathbf z)\) and \(Z_R(\mathbf z)\) as the
+uncut integrals with weights \(W_2 K e^{Q+I_{\mathbf z}}\)
+and \(e^{-\beta'E}K e^{Q+I_{\mathbf z}}\), respectively,
+on the same product \(dH_D\,dH_{D^+}\). In particular
+\(Z_R(0)\) uses the whole winding energy and \(Q\).
+For \(L_\beta=1+\log\beta\) and
+\(\ell_{\mathbf z}=\log[Z_A(\mathbf z)/(\Lambda Z_R(\mathbf z))]\),
+the matching estimate is
+\begin{equation}\label{eq:ym-shared-source-denominators}
+ \begin{aligned}
+ |\ell_{\mathbf z}|&\leq C L_\beta^4\beta^{-1/8},\\
+ \sum_{k=0}^4\beta^{-k/2}\!
+  \sum_{w\in\Sigma_{\rm held}^k}
+       \sup_{\rm unit\ frames}|D_w\ell_{\mathbf z}|
+   &\leq C L_\beta^{60}\beta^{-1/40}.
+ \end{aligned}
+\end{equation}
+Here \(\Sigma_{\rm held}\) consists of the tested held
+slots. Constants and the coupling floor precede
+volume, all masks and selected sets, the permitted
+source rates, the pins in \(\mathcal G\), and the frames.
+
+\emph{Matching the uncut denominators.}
+The rows outside \(\mathcal L\) are common positive
+factors. They are constant in the free and tested
+variables and cancel. Divide the remaining rows by
+their values at alignment \(\rho_{4\beta}(1,1)\).
+Copy the current pins through \(B_{16R}\) onto the
+side-\((64R+8)\) auxiliary torus, using identity farther
+away. The outgoing factors kept in the comparison
+are the literal common factors. By
+\eqref{eq:ym-annular-forward-density} the true and
+auxiliary relative actual weights \(W_2(U)/W_2(U^0)\)
+agree pointwise within the logarithmic screening error
+\(C(1+R)^{12}(\beta^2e^{-a_*R}+e^{-c_*\beta})\).
+This holds on the entire free Haar domain.
+The increments of \(\beta'E\) and \(Q\) from \(U^0\)
+match up to \(C\beta(|D|+|T|)e^{-aR}\) by the ordered
+winding incidence row, as in
+\eqref{eq:ym-annular-strong-birth}. The constant
+\(Q(U^0)-\widetilde Q(\widetilde U^0)\) is common.
+Take \(C_R\) large enough that the total screening error
+is at most \(C\beta^{-1}\). The same pointwise comparison
+transfers relative probabilities of nonnegative retained
+marks for each law.
+
+Write \(S\) for the auxiliary current Wilson action and
+\(N=\sum_{\ell\in\mathcal L}\mathrm{softGap}_\ell(V^+,U)\).
+After dividing \(W_2\) by its older aligned kernel product,
+the negative log is at least \(\beta\kappa S\), where
+\(\kappa=\kappa(4)\). In the reference the energy cost is at
+least \(\beta\lambda_W S/2\), with \(\lambda_W=1/557568\),
+by \(\beta'\geq\beta/2\). The defining constants give
+\(\kappa\leq2^{-200}<\lambda_W\), as in
+\path{localHistoryCoercivity_four_le_radius} of
+\ymlean{WilsonKineticWindingSources}. The common \(Q\)
+uses at most \(\beta\kappa S/16\). The relative outgoing
+cost is at least \(4\beta N\), including at zero mean.
+Since \(c_q^2=2V_q\) for the Wilson potential \(V_q\),
+the tilt costs at most
+\(4v\beta[(1+C_E)S+1024N]\) by
+\path{coarse_energy_selected_le}. We have
+\(4v(1+C_E)\leq\kappa/8\) and \(4096v\leq1\).
+Thus both tilted densities in these units are bounded
+by \(\exp[-\beta(\kappa S/4+N)]\).
+The product of Haar balls of radius \(\beta^{-1}\) about
+identity gives a lower partition bound \(e^{-CR^6p^2}\)
+in both units, including a separate older test box for
+the actual law. This is the test of
+\eqref{eq:ym-annular-strong-birth}, applied to all
+free current and next links in the retained rows and
+all older links of the auxiliary integrand. All tested
+pinned letters have logs \(O(R\theta)\). The two tilts
+are nonnegative.
+
+On the auxiliary curvature cap \(\max_q c_q\leq
+r_2=\beta^{-11/24}\), use a spanning tree rooted at a
+site with all coordinates outside the copied intervals.
+Its four coordinate winding loops have identity pins.
+In the tree gauge an arbitrary link closes a word of length \(O(R^4)\).
+Reordering the word into coordinate windings uses at
+most \(O(R^8)\) square interchanges, each with the invariant
+chord bound \(r_2\). All logs in this gauge are therefore
+\(O(R^8r_2)=o(\beta^{-5/12})\). This gauge
+argument is a pointwise comparison of the gauge-invariant
+\(W_2\) and \(E\). The outgoing kernel and all pins in the
+integration stay in their original coordinates.
+Equation~\eqref{eq:ym-axial-haar-match} with its quantitative
+error \(\smash{C(1+R)^4\beta^{-1/8}}\) applies to the
+auxiliary \(U\) on the cap and to the identity-free
+auxiliary trial. There the two weights relative to their
+trials match within that error, also after multiplication
+by the common kernel and the tilts. Off the cap,
+\(S\geq r_2^2/2\), so both normalized tail probabilities
+are at most \(\exp(CR^6p^2-c\beta^{1/12})\).
+The exact trial \(\Lambda\) then gives the value estimate
+in \eqref{eq:ym-shared-source-denominators} on the
+original volume.
+
+\emph{Local thermal derivatives.}
+Pull the held variables back by ordered products of up
+to five unit rotations with angles \(s_i/\sqrt{\beta}\),
+\(|s_i|\leq1\). The annulus bound becomes at most
+\(3\theta\), and the log constant can be enlarged by a
+fixed amount. The same value comparison holds on the
+enlarged class, with unchanged physical \(\theta\).
+Let \(H_\beta=(1+R)^8p^2\). The auxiliary energy bound
+and the test mass give
+\(\Pr(S+N>H_\beta/\beta)\leq e^{-cH_\beta}\).
+Pointwise transfer gives the same tail up to a constant
+under the actual and reference laws on the original box.
+On its complement every local current face is thermal
+at squared radius \(C H_\beta/\beta\). The selected
+outgoing rows bound the same quantity for next faces
+in the source. Each outgoing mean \(m\) in \(\mathcal L\)
+has \(1-\|m\|\leq CS\), by
+\path{meanDefect_local_curvature_le}. For a target \(g\)
+of such a row, use
+\(\|m-g\|^2=(1-\|m\|)^2+2\,\mathrm{softGap}\).
+For \(w\) drawn from the normalized one-link kernel at \(m\),
+\path{kernel_mismatch_moment_le} gives
+\(\mathbb E\|w-m\|^h\leq C_h[(1+H_\beta)/\beta]^{h/2}\)
+at every fixed order used below. Here and in these
+moment bounds group elements are identified with their
+unit quaternions.
+
+In an unscaled unit rotation the first log-kernel
+derivative is
+\[
+ 4\beta \bigl(\langle g-\mathbb E w,Dm\rangle+
+                    \langle m-g,Dg\rangle\bigr),
+\]
+where the latter difference uses \(\langle g,Dg\rangle=0\).
+This gives \(C(1+H_\beta)^{1/2}\) after thermal scaling.
+At order \(r\geq2\) the Haar log normalizer has terms
+with \(h\) insertions of ordered path derivatives and
+factor \((4\beta)^h\beta^{-r/2}\), \(1\leq h\leq r\).
+In cumulants with \(h\geq2\), subtract \(m\) from the
+single Haar variable in each insertion. The preceding
+moments bound every cumulant by
+\(C_h[(1+H_\beta)/\beta]^{h/2}\).
+The single-insertion and linear-numerator terms use
+bounded ordered word derivatives and
+\(\beta^{1-r/2}\leq1\). In \(E\) and the sources
+the differentiated first square or pair leaves one
+curvature factor. Short words use the thermal bound,
+and for reference words of length at least a fixed
+multiple of \(R\) the ordered incidence bound is
+\(C\beta(1+R)^4e^{-aR}\), including through order five.
+All higher per-word derivatives use the absolute
+length moments. Per prescribed word of order \(r\)
+these estimates cost at most \(C_r(1+H_\beta)^{r/2}\).
+
+For the actual older integral differentiate the original
+last-older target factors before integration. At fixed
+current \(U\) on the retained thermal event, the older
+local root estimate \eqref{eq:ym-full-domain-local-root-moment}
+has \(\beta b(\{i\})\leq C(1+H_\beta)\) at each required
+root in \(B_{3R}\). Every nearby inherited plaquette reads
+current data in the common box. The outside convolution
+is \(O(e^{-a_0R})\) by the fixed projection multiplicities.
+The estimate with no additional old pins and a union
+bound put all these relative roots within squared
+radius \(C H_\beta/\beta\) with conditional exception
+probability \(Ce^{-cH_\beta}\). In these rooted
+representatives the old outgoing mean agrees with the
+current target at zero relative roots, and has bounded
+local word derivatives in the roots. Thus the original
+target score \(4\beta\langle m-g,Dg\rangle\), evaluated at
+fixed old variables, also costs \(C\sqrt{1+H_\beta}\) in
+scaled units. This evaluation uses the exact Haar
+rooting at each fixed target, whose internal gauge
+changes preserve the old last mean at the current
+endpoints. Higher target contacts cost \(C_r\beta\)
+before scaling. The same local estimate holds at \(U^0\),
+whose copied auxiliary action is \(O(R^6p^2/\beta)\).
+
+All these original log-kernel derivatives have
+polynomial bounds in \(\beta\) on the full group from
+the compact Haar cumulants of bounded derivatives.
+The winding sums have the same property. Hence the
+two exponentially small exceptions pay those derivative
+moments. The exact log-partition formula sums products
+of moments of these ordered log-weight derivatives,
+with total order \(r\leq5\), including for
+\(\log W_2(U^0)\). This gives order-\(r\) scaled
+bounds \(C_r(1+H_\beta)^{r/2}\) for the derivatives
+needed in \(\ell_{\mathbf z}\). All estimates apply
+on the parameter box, with differentiation through
+the smooth uncut group densities. For \(k\leq4\),
+take \(k\) successive forward differences at step
+\(h=\beta^{-1/40}\) as in \eqref{eq:ym-annular-paired-four}.
+The quotient is at most \(2^k C L_\beta^4
+\beta^{-1/8}h^{-k}\) and differs from the derivative
+by at most \(C_k h(1+H_\beta)^{(k+1)/2}\).
+There are \(O(R^{4k})\) slot words. Since
+\(H_\beta=O(L_\beta^{12})\), this proves the second
+line of \eqref{eq:ym-shared-source-denominators},
+including repeated held slots.
+
+\emph{The normalized activity and its debit.}
+Put \(\mathbf v=v\,1_{\mathcal P_M}\) and let
+\(\chi_M\) contain the literal product of the bad
+factors at radius \(\theta\) and optionally the
+original good factors on other tagged cells in the
+box, used once per cell. Define on the same Haar variables
+\begin{equation}\label{eq:ym-shared-source-identity}
+ a_M^{(v)}=\frac{\chi_M W_2 K e^Q}{\Lambda Z_R(\mathbf v)},
+ \qquad D_M=\frac{Z_R(\mathbf v)}{Z_R(0)},\qquad
+ D_M a_M^{(v)}=\frac{\chi_M W_2 K e^Q}{\Lambda Z_R(0)}.
+\end{equation}
+This is a density identity. With the changed bulk
+reference multiplication by \(e^{v\beta J_M}\),
+the compensating insertion is \(\chi_M e^{-v\beta J_M}\).
+The partition of unity remains literal when the
+sectors are summed on these masks and the common
+denominator is restored. The union debit is kept
+as one ratio with the shared variables integrated
+once.
+
+Let \(\mathcal N_b(f)\) be the sum of the integrated
+absolute derivatives over orders \(k=0,\ldots,4\) and
+all words in the tested free and held slots, with
+weight \(\beta^{-k/2}\) and supremum over unit frames.
+Free slot derivatives act on the density at a group
+point and hold its integrated denominator fixed.
+Then for \(M\ne\varnothing\),
+\begin{equation}\label{eq:ym-shared-source-local-price}
+ \sup_{b\in\mathcal G}\mathcal N_b(a_M^{(v)})
+ \leq e^{-vp^2|M|/8}.
+\end{equation}
+In a nonzero term of the product rule every bad
+factor still needs a witness \(c_q\geq\theta/2\) because
+its jets through order four vanish on the plateau.
+Each distinct witness contributes to \(J_M\), so
+\(J_M\geq |M|\theta^2/4\). Thus the uncut actual
+tilted integrand pays a factor \(e^{-v p^2|M|/4}\).
+The whole-group derivative bounds, the compact
+cutoff jets, the derivative of \(\Lambda\) and the
+positive-normalizer derivatives as in
+\eqref{eq:ym-annular-strong-birth} cost a fixed
+polynomial in \(\beta,1+R\). Apply the value matching
+at \(\mathbf v\). The polynomial fits the remaining
+half of the witness exponent at a fixed floor since
+\(|M|\geq1\) and \(p^2=p_0^2(1+\log\beta)^4\).
+
+Let \(\zeta_Q\) be the marginal law of all held variables
+under the normalized joint density \(W_2 K e^Q\)
+on the original torus. Set
+\(\epsilon_\beta=C L_\beta^4\beta^{-1/8}\) from
+\eqref{eq:ym-shared-source-denominators}.
+On \(\mathcal G\), comparing \(\mathbf v\) and \(0\)
+and applying conditional Jensen under the actual
+normalized fiber gives
+\[
+ D_M(b)^2
+ \leq e^{4\epsilon_\beta}
+    \left[\frac{Z_A(\mathbf v)}{Z_A(0)}\right]^2
+ \leq e^{4\epsilon_\beta}\frac{Z_A(2\mathbf v)}{Z_A(0)}.
+\]
+Integrate this inequality over \(\mathcal G\). The last
+ratio is the actual conditional moment of \(e^{2v\beta J_M}\).
+The full \(Q\)-tilted law has normalization
+\(\mathbb E_{\rm joint}e^Q\geq1\).
+The theorem \path{second_joint_source_le} in
+\ymlean{WilsonAdjacentSource} with \(\sigma=4v\) and
+\(j=1\) applies since \(4v\leq1/512\) and
+\((1+C_E)4v\leq u_2/2\). It proves
+\begin{equation}\label{eq:ym-shared-source-debit-moment}
+ \int_{\mathcal G}D_M^2\,d\zeta_Q
+ \leq
+ \exp\!\left(4\epsilon_\beta+65536v|\mathcal P_M^+|
+   +\frac{H_2}{2}\bigl(|T|+|\mathcal P_M^-|
+                                      +1028|\mathcal P_M^+|\bigr)\right).
+\end{equation}
+In this theorem the forward kernel pays the selected
+mismatch rows and charges only the union of the current
+faces and backward stencils. The two older normalized
+kernels enter the proof of its mixed winding and
+plaquette source bound.
+
+The whole-group response bounds for normalized positive
+integrals control each ordered derivative of \(D_M\)
+by \(D_M\) times a fixed polynomial in \(\beta,1+R\),
+uniformly in volume. Use Leibniz in
+\eqref{eq:ym-shared-source-identity}, Cauchy--Schwarz in
+the exterior law and \(|\mathcal P_M^-|+|\mathcal P_M^+|
+\leq6|M|\). Increasing the coupling floor absorbs the
+fixed entropy per mark and the polynomial. This gives
+the original-threshold raw price
+\begin{equation}\label{eq:ym-shared-source-averaged-price}
+ \int_{\mathcal G}\mathcal N_b(D_M a_M^{(v)})\,d\zeta_Q
+     \leq \exp\!\left(-vp^2|M|/16+(H_2/4)|T|\right).
+\end{equation}
+Responses are taken before the actual exterior average.
+This proves the local original-threshold estimate also
+for adjoining marked subsets with overlapping source reads.
+The debit is retained in the joined reference.
+
+The same exterior-averaged bound holds for any finite
+nonempty collection of mutually disjoint \(B_{16R}\)
+guards. Each has its own masks, nonempty mark set,
+local \(\mathcal L\), and regular exterior as above.
+Use the union of masks, sources and tested slots, the
+same global \(Z_R(\mathbf z)\), and the trial \(U^0\)
+with all free current links set to identity. If there
+are \(m\) guards, telescope \(W_2(U)/W_2(U^0)\) by
+introducing the free current values one guard at a time.
+Equation~\eqref{eq:ym-annular-forward-density} compares
+each increment to its own fixed auxiliary torus,
+uniformly in the variables in the other free cores.
+The analogous increments of \(E\) and \(Q\) use their
+absolute winding incidence rows. A term whose value
+could distinguish the two tori must read the changed
+core and leave its guard, so its length is at least a
+fixed multiple of \(R\). Outside the local
+kernel rows the factors cancel as before. Each remaining
+outgoing factor and physical tilt reads only one guard.
+The resulting pointwise comparisons have total log error
+at most \(C m\beta^{-1}\) relative to the products of the
+auxiliary weights. Integrating and matching each auxiliary
+denominator yields
+\begin{equation}\label{eq:ym-shared-source-disjoint}
+ \left|\log\frac{Z_A(\mathbf z)}{\Lambda Z_R(\mathbf z)}\right|
+ \leq m\epsilon_\beta .
+\end{equation}
+The estimate uses these products. The exact denominators
+and the debit use the joint integral.
+The proof of \eqref{eq:ym-shared-source-local-price}
+now incurs \(e^{m\epsilon_\beta}\) and a polynomial in
+\(m,R,\beta\). The debit moment has
+\(4m\epsilon_\beta\) in place of \(4\epsilon_\beta\).
+Both losses fit the original estimates for the sourced
+and exterior-averaged raw prices since \(m\leq|M|\)
+and a fixed power of \(m\) is at most \(e^{C|M|}\).
+The global mixed moment from \ymlean{WilsonAdjacentSource}
+is unchanged, with the full unions as its selected sets.
+This yields \eqref{eq:ym-shared-source-averaged-price}
+for arbitrary many such guards with the same coefficient
+\(v/16\) and a floor independent of their number.
+
+The frozen connected norm still requires finite supported
+regional activities, their boundary supremum and summable
+interactions between arbitrary guards. The moment above
+uses the actual second marginal as the current law.
+Preservation of that source budget at growing depth
+requires a further estimate.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -51645,7 +52041,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{858cca3b28}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{df077d369e}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -52242,6 +52638,13 @@ reference debit response and annular full-Haar estimate in
 are analytic. The last comparison controls the larger-threshold
 excursions at two older kernels, on a common logarithmic patch with
 the stated exterior bounds.
+\ymlean{WilsonAdjacentSource} bounds a joint physical source at adjacent
+levels by the union of its backward and current face sets, with an
+explicit mismatch cost. At the second Wilson marginal the bound keeps the
+integer winding source. The matched denominators and exterior price at
+the original cutoff in
+\eqref{eq:ym-shared-source-denominators}--\eqref{eq:ym-shared-source-averaged-price}
+are analytic on the stated common guard and use the latter Lean moment.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

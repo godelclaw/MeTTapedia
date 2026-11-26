@@ -1961,8 +1961,15 @@ retain the exact source multiplier and pay selected faces at adjacent
 levels through the older cost and the contributing kernel rows.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
-four ordered responses in the same-variable Haar activity. The
-near-threshold rough interface and growing-depth iteration remain open.
+four ordered responses in the same-variable Haar activity.
+[Adjacent Wilson sources](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAdjacentSource.lean)
+control the shared selected-face insertions with the full winding source.
+For two adjoining regions in one guard the analytic comparison pays
+the original threshold and four ordered responses under the actual
+exterior law, with the changed reference normalizer explicit. The
+same price holds for finitely many disjoint guards using one joint
+normalizer. The exact connected activity norm and growing-depth
+iteration remain open.
 
 ## Status discipline
 

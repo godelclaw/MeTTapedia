@@ -5279,9 +5279,16 @@ and local outgoing kernel rows, uniformly in the older depth.
 The manuscript keeps the completed-reference source ratio, with its
 order-`p^2` lower bound and inverse-power mixed response. At three
 kernels a regular annulus pays larger excursions through four
-thermal responses on the same regional variables. The original
-birth threshold, the full connected activity norm and iteration
-remain open.
+thermal responses on the same regional variables.
+[WilsonAdjacentSource](WilsonAdjacentSource.lean) controls mixed sources
+at adjacent levels by the union of their current and backward face
+sets. For the actual second marginal it also keeps the selected winding
+source. In a common guard the analytic reference comparison and debit
+moment pay joined marks at the original cutoff, through four ordered
+responses under the actual exterior law. The exterior-averaged price
+extends to a finite collection of disjoint guards with a joint
+normalizer. The exact connected activity norm with its boundary
+supremum and growing-depth iteration remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
