@@ -5150,6 +5150,10 @@ $C(1+p)^5/\sqrt{\beta}$ times a spatial pair sum. The Gaussian
 determinant and its shifted mean remain explicit.
 `abs_logPartition_mixed_sub_le_of_caps` checks the mixed bound
 for the sequence of literal cap probabilities on the four domains.
+The same module checks the incidence lower bound from a full binary
+parity coefficient. The auxiliary nearest-neighbor control in the
+manuscript uses it to distinguish spatial rows through order four
+from smallness in the exponential support-cardinality weight.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

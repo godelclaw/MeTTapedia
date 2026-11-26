@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -37049,6 +37049,117 @@ required activity expansion still needs consistency of
 coefficients on their declared physical reads and control
 of their support cardinalities.
 
+\paragraph{A support test for spatial gluing estimates.}
+\label{par:ym-domain-gluing-parity}
+A positive finite-range auxiliary law has small mixed domain
+rectangles and four small spatial response rows, while its
+cardinality-weighted log row diverges.
+Visit the \(m=L^4\) sites of a four-dimensional box in a
+nearest-neighbor path, using successive reflected slabs.
+The real retained variables \(q_i\) have an independent centered
+Gaussian reference of variance \(1/\beta\). Write
+\(x_i=\cos(\pi q_i/\theta)\), where \(\theta=p/\sqrt\beta\) and
+\(p\geq1\). Introduce independent fair signs \(z_1,\ldots,z_{m-1}\)
+with \(z_0=z_m=1\), and use the positive local factors
+\[
+   1+t_i x_i z_{i-1}z_i,\qquad
+   t_i=t=1-L^{-3}\ (i>1),\qquad t_1=\epsilon t
+\]
+for \(L\geq2\) and any \(0<\epsilon\leq1/4\).
+The sign at a path edge can be recorded at either adjacent site.
+Only the empty set and the entire path have even selection
+degree at every internal vertex, so only those terms survive
+averaging over the signs. The generated relative weight
+after the common alignment subtraction is
+\begin{equation}\label{eq:ym-gluing-parity-control}
+  \frac{1+\delta\prod_{i=1}^m x_i}{1+\delta},
+  \qquad
+  \delta=\epsilon(1-L^{-3})^{L^4},\qquad
+  \epsilon e^{-2L}\leq\delta\leq\epsilon e^{-L}.
+\end{equation}
+The last bounds use \(-2s\leq\log(1-s)\leq-s\) for
+\(0\leq s\leq1/2\).
+
+Let \(Z(E)\) integrate any free mask under the product Gaussian,
+with any fixed positive-mass single-site caps, and let \(G(E)\)
+be that same product Gaussian mass. The ratio has exactly
+the form in \eqref{eq:ym-gluing-parity-control} with each free
+\(x_i\) replaced by its capped Gaussian mean and each held
+one by its prescribed value. All four ratios lie in
+\([(1-\delta)/(1+\delta),1]\).
+Consequently the absolute mixed log rectangle is at
+most \(2\log((1+\delta)/(1-\delta))\leq8\delta\).
+Since the box has supremum diameter at most \(L\), this is
+at most \(8\epsilon e^{-d_0(i,j)}\).
+For \(1\leq k\leq4\) the individual thermally scaled
+held-coordinate derivatives are at most
+\[
+ (\pi/p)^k\sum_{r\geq1}\delta^r r^{k-1}
+ \leq C_k\epsilon e^{-L}.
+\]
+This follows by using the logarithm series, whose \(r\)-th
+term differentiates a product of \(r\) factors per probe
+and includes its original \(1/r\). It also covers
+coincident probes. A fixed probe anchors at most
+\(m^{k-1}\) ordered words, and their Steiner lengths are at
+most \((k-1)L\). The anchored derivative sums weighted by
+\(e^{\tau_{\rm S}/8}\) are therefore \(O_k(\epsilon)\)
+uniformly in \(L\). The same argument allows \(\epsilon\)
+to tend to zero with \(\beta\), at any positive rate
+independent of \(L\).
+
+Now hold all the \(q_i\) in \(\{0,\theta\}\).
+Their \(x_i\)'s run over the whole sign cube.
+The normalized full parity coefficient of the log of
+\eqref{eq:ym-gluing-parity-control} is
+\(\tfrac12\log((1+\delta)/(1-\delta))\geq\delta\).
+Flipping an unread bit cancels a summand's contribution
+to this coefficient.
+\path{exp_card_mul_abs_parityCoefficient_le_incidence}
+in \ymlean{WilsonDenseCutComparison} proves the resulting
+weighted incidence lower bound for any finite supported
+decomposition. The same bound follows by a limit for a
+uniformly absolutely summable decomposition on the finite
+sign cube. Its row through every site, with size weight
+\(e^{a|S|}\) for any \(a>0\), is at least
+\(\epsilon\,e^{a L^4-2L}\). It diverges at any fixed
+\(\beta\) with \(\epsilon>0\).
+This example has a hidden transfer factor \(t\) approaching
+one with volume. It tests the inference from the output
+comparisons alone. A volume-uniform cost along the hidden
+connections would change the cardinality calculation.
+
+For the actual short reference, a separator gives the first
+exact step of window gluing. Partition \(D\) into its separator
+\(B\) and free windows \(D_j\), with no short factor reading
+two distinct \(D_j\). Keep the same original pins, cap masks
+and common trial subtraction throughout. Write
+\(H_0=H_B+\sum_j H_j\), assigning each short term reading
+a window to that window and the other terms to \(H_B\).
+For fixed separator values, \(Z_j\) is the exact restricted
+Haar integral of \(e^{-H_j}\) on \(D_j\), with probability
+law \(\nu_j\) given by this normalization. The read set of
+\(Z_j\) is contained in the fixed arguments of the short
+factors reading \(D_j\). Fubini gives
+\[
+ \Xi = \mathbb E_{\pi_B}
+             \mathbb E_{\otimes_j\nu_j}\!\left[e^{-T_R}\right],
+ \qquad
+ d\pi_B=Z_0^{-1}e^{-H_B}\prod_j Z_j\,dH_B^{\rm cap}.
+\]
+Here \(dH_B^{\rm cap}\) is the restricted Haar base on
+the separator. Both the window masses and the full supported
+tail are retained. A sufficient next estimate is a
+connected bound on the tail factors with their true window
+reads, also after integration against \(\pi_B\).
+Assigning an entire radius-\(c\log\beta\) box to one
+coefficient in four dimensions would charge
+\(e^{a\Theta((\log\beta)^4)}\) on large tori.
+Equation~\eqref{eq:ym-regional-tail-domain-rectangle} supplies
+only a power of \(\beta^{-1}\) from its logarithmic cutoff.
+The estimate requires the word supports or another
+payment tied to connected support size.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -44841,7 +44952,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/11daef7bb66efd124ad1177745f5952168a4ba0e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{11daef7bb6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{173eae692c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -45281,6 +45392,11 @@ as their free sets change. The analytic estimate
 \eqref{eq:ym-regional-domain-gaussian-error} then subtracts the
 same quadratic reference, with its literal determinant and
 mean term, for those four domains.
+The full parity coefficient bound in the same module
+certifies the support-norm lower bound for the auxiliary
+gluing control \eqref{eq:ym-gluing-parity-control}.
+The nearest-neighbor construction and the actual short
+reference's separator integral are analytic.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

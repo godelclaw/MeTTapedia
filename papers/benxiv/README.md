@@ -1873,6 +1873,10 @@ Pinning two disjoint sets at alignment gives a spatial comparison
 of the four exact free-region partitions. Subtracting their common
 quadratic reference makes the gluing residual vanish at the thermal
 scale, with the original caps, determinant and shifted mean retained.
+A positive nearest-neighbor control shows that these rectangles and
+four spatial response rows alone leave the large-support norm
+undetermined. The exact short-reference window split retains each
+window mass in the separator measure.
 
 ## Status discipline
 
