@@ -5172,6 +5172,13 @@ whole-group cost bound about it, with the actual kernel.
 It uses this bound to control normalized local angular
 tails of the uncut reference about the same center.
 [WilsonCurvedReferenceMatching](WilsonCurvedReferenceMatching.lean)
+The second generated Wilson law has volume-uniform exponential
+sources for integer-path energies and fractional plaquette weights,
+including their simultaneous insertion. The module also checks the
+center-or-link witness at the physical plaquette cutoff. The
+manuscript uses these results for the stationary center comparison
+and for birth tails under the actual two-layer law.
+[WilsonSecondGeneratedSources](WilsonSecondGeneratedSources.lean)
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

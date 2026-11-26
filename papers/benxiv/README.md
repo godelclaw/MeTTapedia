@@ -1887,7 +1887,14 @@ defect, a moving stationary center and a whole-group quadratic
 cost comparison at globally regular retained fields. Joint
 angular failures about that center have normalized thermal
 tails under the uncut reference and arbitrary centered cap
-masks. The physical marks and full generated interface remain open.
+masks. The [second Wilson source bound](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonSecondGeneratedSources.lean)
+pays fractional plaquette sources jointly with the retained
+integer-path insertion. The manuscript bounds physical cutoff marks
+in the comparison reference averaged under the actual retained law.
+It also gives physical birth tails under the full actual joint law
+and moving-center tails at globally regular retention with thermal
+pins. The moving-cap normalizers and the signed generated interface
+remain open.
 
 ## Status discipline
 
