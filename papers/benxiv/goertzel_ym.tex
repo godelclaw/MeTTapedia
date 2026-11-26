@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -100,9 +100,12 @@ source in both full Haar laws, a matched boundary comparison
 cancels their common stationary quadratic score and pays the
 thermal boundary cost from the bad-field budget. A fixed collar
 at flat retention suppresses a single bad seed with four local
-responses. The direct winding inverse on separated bounded
-regions has a weighted support expansion through four ordered
-boundary derivatives with exact regional Haar normalizers.
+responses. At flat retention, a connected expansion of the full
+reference ratio over arbitrary free regions retains the exact
+capped window normalizers. It controls the declared current pin
+supports through four responses at a positive spatial rate.
+Support under changes of the free mask and retained field,
+and comparison with the frozen spatial rate, remain open.
 The older Wilson marginal, matched to its full flat kinetic tangent,
 has four thermally small response rows at the frozen spatial weight
 on a near-flat pin window.
@@ -361,6 +364,10 @@ over any fixed multiple of the thermal scale
 For changes of the free region itself, the four relative Haar partitions
 have a small spatial gluing error after subtracting their common
 quadratic reference \eqref{eq:ym-regional-domain-gaussian-error}.
+At fixed free geometry, restoring the angular caps with normalized
+window measures gives an actual connected reference ratio and restores
+the long terms in the regional activity
+\eqref{eq:ym-capped-window-tagged-row}--\eqref{eq:ym-capped-window-restored-activity}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -37160,6 +37167,570 @@ only a power of \(\beta^{-1}\) from its logarithmic cutoff.
 The estimate requires the word supports or another
 payment tied to connected support size.
 
+\paragraph{Restoring all angular caps with marked windows.}
+\label{par:ym-capped-window-recombination}
+We apply the preceding split with windows placed by failed
+caps. Use the literal one-layer reference \(H_\lambda=c_R-
+(1-\lambda)T_R\) of
+\hyperref[par:ym-regional-tail-mixed-caps]{the mixed-cap comparison}
+at flat retention, including the same holonomy, source, kernel
+width and additive window for \(\beta'\).
+Write \(T_R=\sum_f t_f\), with each \(t_f\) an actual long
+word difference relative to the original aligned trial.
+Choose the length cutoff \(L=C_L(1+\log(2+\beta))\), with
+rounding to an integer, and let \(r_s=O(1+L)\) bound the
+projected diameters of the short factors.
+Choose \(R=C_R(1+\log(2+\beta))\) for the angular tests below.
+We use original held angles at most \(\varepsilon\theta\)
+within the larger of the two logarithmic guards and the fixed
+primitive margin, and arbitrary original values beyond it.
+The larger guard ensures all short words touching the free set
+see only thermal original pins.
+Fix \(D\), the flat retained lift, the source selection and the
+centered cap radii in \([\theta/32,\theta]\).
+For \(A\subseteq D\) let \(Z_\lambda^A\) keep just the caps at
+\(A\), with the same free set \(D\).
+
+There are a positive spatial rate \(u\), a constant \(C\),
+an integer \(b_0<\infty\) and a tail rate \(\delta'>0\)
+for which the exact difference admits the expansion
+\begin{equation}\label{eq:ym-capped-window-tagged-row}
+\begin{aligned}
+ \log(Z_1^A/Z_0^A)&=\sum_{\mathcal D} c_{\mathcal D}(\xi),\\
+ \sup_\ell\sum_{\mathcal D:\ell\in\Sigma_{\mathcal D}}
+  e^{2a|\Sigma_{\mathcal D}|+2u\tau_{\rm S}(\Sigma_{\mathcal D})}
+  \sum_{k=0}^4\beta^{-k/2}
+  \sum_{\mathbf w\in(\Sigma_{\mathcal D}\setminus D)^k}
+     \sup_{\xi,\,{\rm frames}}|D_{\mathbf w}c_{\mathcal D}(\xi)|
+ &\leq C(1+\beta)^{b_0}e^{-\delta'L}.
+\end{aligned}
+\end{equation}
+Here every coefficient reads the original current pins only
+on its declared set \(\Sigma_{\mathcal D}\).
+The coefficients are unchanged by a change of \(A\) outside
+their declared set. The parameters, spatial and size rates
+and coupling floor precede volume, free and cap sets, allowable
+pins, flat holonomy, source selection and frames.
+The size rate \(a\) is the frozen one. The spatial rate in
+this proof is chosen from the inverse of the short quadratic
+precision and may be smaller than the frozen \(\eta\).
+The dependence on the flat lift and on the original free mask
+in that precision is kept fixed within each coefficient
+comparison. The estimate does not make a support assertion
+for changing either of those data.
+
+\emph{The exact mass used for one window.}
+On the eligible seeds \(D\setminus A\), join two roots at
+projected distance at most \(2R+r_s\).
+For a finite connected nonempty seed set \(X\) use the
+free window \(I_X=D\cap\bigcup_{i\in X}B_R(i)\).
+Components of a failure mask give disjoint windows, and no
+short term reads two windows belonging to different components.
+The short cost \(H_X\) contains all short factors reading
+\(I_X\), with the common trial subtractions.
+For fixed outside values \(v\), let \(Z_X^{\rm g}(v)>0\)
+be the exact \(H_X\) Haar mass with all window roots in their
+caps. Form the measure on the whole window
+\begin{equation}\label{eq:ym-capped-window-replacement}
+ d\sigma_X(v,u)=
+ \frac{e^{-H_X(v,u)}}{Z_X^{\rm g}(v)}
+   \prod_{i\in X}1_{W_i^c}(u_i)
+   \prod_{i\in I_X\setminus X}1_{W_i}(u_i)\,dH_{I_X}(u).
+\end{equation}
+This denominator and the caps outside \(X\) are literal.
+
+For any tested \(Q\subseteq X\), the union of its logarithmic
+test cavities lies inside \(I_X\), using radius \(R/2\)
+and the primitive margin. In the pure reference erasure
+bound the original nearby pins cost \(C\varepsilon^2p^2|Q|\).
+New pins beyond the test cavities, including the subsequently
+held values outside \(I_X\), cost
+\(C\beta e^{-cR}|Q|\). The same maximum-shell precision ratios
+as in \eqref{eq:ym-regional-tail-mixed-cap-prob} apply with
+arbitrary preceding caps inside these test cavities.
+Removing the long terms for \(H_0\) changes only the tested
+cavity conditional oscillation. Its cost is at most
+\(C\beta e^{-\delta_0L}(1+R)^4|Q|\).
+Integrate over the untested exterior of these cavities in
+the actual window law. At a fixed small pin fraction and then
+large fixed \(C_R,C_L\), the resulting joint failure bound
+is \(b_\beta^{|Q|}\), where \(b_\beta=e^{-c p^2}\).
+It holds with any cap mask on the other roots of \(I_X\).
+Starting with the \(I_X\setminus X\) caps, imposing the caps
+at \(X\) thus costs a factor at least \(1-b_\beta\) each,
+while the joint failure numerator is at most \(b_\beta^{|X|}\)
+of this same starting partition. The quotient lemma
+\path{bad_mass_div_le_of_cap_ratios} in
+\ymlean{WilsonDenseCutComparison} gives
+\[
+       \int d\sigma_X(v,u)\leq
+       \bigl(b_\beta/(1-b_\beta)\bigr)^{|X|}.
+\]
+The bound treats the new pins by their distance from the
+tested seeds, uniformly in their group values.
+
+The exterior rotations of a window mark have uniform relative
+bounds as well. Use at most four complex rotation slots of
+radius \(c_*/\beta\), with \(c_*>0\) fixed small. For an actual
+short kernel normalizer and a real center \(M\), moving its
+center by \(\Delta M\) gives
+\[
+ \left|Z_s(M+\Delta M)/Z_s(M)-1\right|
+             \leq e^{s\|\Delta M\|}-1 .
+\]
+This follows under its exact tilted Haar law and holds at
+\(M=0\). The incident kernel counts and the absolute winding
+word sums bound the whole change of \(H_X\) by \(C\beta\)
+times the sum of slot radii. For the winding terms the
+group word bound holds with complex exponential slots and
+real arbitrary remaining group letters. Taking \(c_*\) smaller
+makes the relative change of the numerator density and of
+\(Z_X^{\rm g}\) less than one half.
+The cap indicators in \eqref{eq:ym-capped-window-replacement}
+do not move. Thus the complex continued window density has
+absolute mass at most three times its real birth bound,
+uniformly in the window and even at rough integrated inputs.
+
+The explicit window reads lie in the \(r_s\)-halo of \(I_X\).
+We also declare the roots within \(2R+r_s\) of \(X\) for
+the incompatibility of seed sets.
+The cardinality and tree length of those padded supports
+are at most \(C(1+R+r_s)^4|X|\). The same bound holds
+after adding another halo of radius \(O(\log(2+p))\).
+Join the ball networks by a tree of the seed graph for
+this length estimate. The number of size-\(n\) seed sets
+through one seed is at most \(d_s^{2(n-1)}\), with
+\(d_s\leq C(1+R+r_s)^4\), by a rooted tree walk.
+Choose \(p_0\) before the coupling floor so the birth
+\(e^{-cp^2|X|}\) pays the \(e^{6a|S|+6u\tau_{\rm S}(S)}\)
+weight of these supports, a fixed exponential in the
+number of active Gaussian roots in the window, and the
+factors of three above. The resulting incidence row is
+\(Ce^{-c'p^2}\) for a smaller \(c'>0\).
+This uses \(p=p_0(1+\log\beta)^2\) and the fact that every
+geometric degree contributes only powers of \(1+\log\beta\).
+
+\emph{Exact restoration with long marks.}
+Let \(v\) be a full configuration in the all-capped fiber.
+For a compatible collection \(\Gamma\) of seed sets, let
+\(v[u]\) replace its windows by variables \(u_X\).
+With \(w_f^\lambda=\exp(-\lambda t_f)-1\) one has
+\begin{equation}\label{eq:ym-capped-window-exact}
+ \frac{Z_\lambda^A}{Z_0^D} =
+ \mathbb E_{\nu_0^D}\!
+ \sum_{\Gamma,\,F}\int
+        \prod_{X\in\Gamma}d\sigma_X(v,u_X)
+        \prod_{f\in F} w_f^\lambda(v[u]).
+\end{equation}
+Here \(F\) runs through finite subsets of the long labels.
+For finite frequency cutoffs expand their product of
+\(1+w_f^\lambda\). In each failure mask use its seed
+components. First integrate the windows at the same
+outside values. The window masses in the all-capped
+law cancel the \(Z_X^{\rm g}\)'s exactly, and what
+remains is the corresponding short mass of the failed
+mask with its long marks. This proves the identity
+before summing the masks. The geometric separation
+applies to short factors only. Long factors may read
+several windows and their integrals are kept together.
+In an absolute bound a window contributes its own
+birth price only if selected in \(\Gamma\). A long word
+without such a window keeps just its original word reads.
+
+\emph{One Gaussian for both endpoints.}
+At the common alignment take \(P\) to be the classical Hessian
+of \(H_0\) divided by \(\beta\), using short words only before
+free compression. The aligned reference moment lower bound
+behind \eqref{eq:ym-reference-uniform-region-cost} gives
+a positive fixed counting gap for the full classical
+precision. The deleted second word row is \(O(e^{-\delta_0L})\).
+Thus \(P_{DD}\) has a fixed lower bound \(g>0\)
+and a diagonal and absolute exponential row bound \(J<\infty\).
+These bounds are independent of the original current pins.
+Let \(C=P_{DD}^{-1}\), and let
+\(\mu=-\sqrt\beta\, C P_{D,D^c} z_{D^c}\) for the
+scaled log variables \(y=\sqrt\beta z_D\).
+Only the original pins in the short guard enter this expression.
+The positive Gaussian scalar \(G_0\) is the uncapped
+full quadratic mass of the short cost, including its
+determinant, Haar constant and \(\exp(\mu^{\mathsf T}P_{DD}\mu/2)\)
+mean term, as in \eqref{eq:ym-regional-domain-gaussian-error}.
+It is the same mass at both endpoints.
+
+For clarity, an exponential row of entries at a rate \(v_0>0\)
+and a counting gap \(g\) yield an entry rate \(v>0\) for
+the inverse by diagonal conjugation. With weight
+\(e^{v d_0(i,k)}\) centered at \(k\), the difference of the
+conjugated precision and the precision has row and column
+at most \((v/v_0)J\), using convexity of the exponential.
+Choose \(0<v\leq v_0/2\) with \((v/v_0)J\leq g/2\).
+Its inverse has operator norm at most \(2/g\).
+This proves the entry bound \(2g^{-1}e^{-v d_0(i,k)}\)
+uniformly, also for any principal free block.
+The same argument and exponential volume counting bound
+the mean coefficients between a live root and a pin
+by \(C'e^{-v'd_0(i,k)}\) for some \(v'>0\), in the units
+\(\sqrt\beta\,z_k\).
+With \(d\leq4d_0+3\) the choice
+\(u=\min(\eta,v/256,v'/256)\) leaves a spare exponential
+in the joining edges at the weights used below. Decrease the
+original thermal pin fraction so the absolute sum of
+these mean shifts is at most \(p/128\) at any live root.
+
+Extend the warm Taylor remainders to all Gaussian variables
+by clipping each \(z_i\) to its cap. Write the exact
+all-capped factor relative to \(G_0\) as
+\(\mathcal W=\prod_i1_{W_i}\prod_h(1+u_h)\).
+Each \(u_h\) is the exponential of minus one clipped Taylor
+remainder, less one, with the radial and log-Haar terms
+included. All remainder factors have their original labels.
+The free and pin quadratic terms, including the mixed
+ones, are already in \(G_0\) and its probability
+\(\gamma_{C,\mu}\). Thus \(Z_\lambda^A/G_0\) is exactly
+the Gaussian expectation of \(\mathcal W\) times the
+sum and integrals in \eqref{eq:ym-capped-window-exact}.
+For window and tail marks we also use clipped values of
+every unchanged free input. The global cap product makes
+these extensions exact.
+
+The normalized outgoing kernel has a uniform analytic
+radial remainder near its aligned unit mean. In the
+radial variable \(r\) its normalization satisfies
+\[
+ e^{-sr}s^{3/2}Z_s(r)
+ =\frac2\pi\int_0^{2s} e^{-r h}\sqrt{h(2-h/s)}\,dh .
+\]
+This is the \(S^3\) coordinate integral with \(h=s(1-x)\).
+For \(s\geq1\) the right side has a uniform bound and
+uniform first derivative near \(r=1\), by
+\(\operatorname{Re}r\geq1/2\). It is bounded below at
+\(r=1\) by its integral over \([0,1]\).
+Thus its logarithm has a uniformly bounded relative
+analytic branch on a smaller fixed disk.
+The group word means have \(r-1\) of order at least two
+at alignment. The relative radial remainder and the
+logarithmic Haar density therefore start at order two,
+with uniform analytic coefficient bounds on each
+fixed-size stencil.
+
+\emph{Gaussian means with actual pin reads.}
+For each active Gaussian variable retain its mean contributions
+from pins within a radius \(r_\mu=O(\log(2+p))\) as one
+finite function \(\mu^0_i(\xi)\).
+The remaining entries \(m_{ik}(\xi_k)\) are separate mean
+increments on the two-endpoint support \(\{i,k\}\).
+Choose the fixed coefficient of \(r_\mu\) large enough
+that their absolute row, including the support weight, is
+less than a fixed positive constant to be specified.
+This is possible because their unweighted amplitude is
+bounded by \(Cp e^{-v'd_0(i,k)}\) and the weighted
+tail decays exponentially in \(r_\mu\).
+The near mean acts only on variables actually used by
+a Gaussian integral. We charge its full pin halo for those
+variables and retain far mean increments individually.
+
+Here are the coefficient estimates for this decomposition.
+Group selected factors by overlap of their declared free
+read sets, including the incompatibility padding on the
+windows. Their actual Gaussian variables are subsets of
+these sets. The Gaussian covariance between different
+groups can be weakened by the forest formula
+\cite[Theorem III.1]{abdesselam-rivasseau-forest}.
+The path-minimum weakening matrix is positive with unit
+diagonal, so every resulting covariance \(C_0\) is between
+\(mI\) and \(MI\) for fixed \(m,M>0\). Its exponential
+entry bound is unchanged. Principal restriction to actual
+Gaussian variables retains both bounds.
+Consequently the absolute row and column of \(C_0^{-1}\)
+are bounded by a common \(K\), by the same conjugation
+estimate and volume sum. This uses no spatial decay of the
+interacting law beyond the Gaussian comparison.
+
+For a forest with prescribed physical endpoints \(i,k\)
+on each edge, let \(d_i\) be the number of incidences at
+\(i\). Give a unit block covariance perturbation \(B_e\)
+on edge \(e=(i,k)\) radius
+\(\zeta/\max(d_i,d_k)\). The block absolute matrix of the
+sum \(B\) has row and column at most \(\zeta\).
+Choose \(\zeta>0\) so \(K\zeta\leq1/4\) and
+\(K^2\zeta/(1-K\zeta)\leq1/(32M)\).
+Write \(Y\) for the active root set of this integral
+and \(y_0=y-\mu^{0,{\rm real}}\).
+Expand the determinant and inverse of \(C_0+B\) by the
+trace logarithm and the Neumann series as in
+\hyperref[par:ym-warm-varying-exterior]{the warm calculation}.
+The sum of absolute determinant coefficients is bounded
+by \(e^{C|Y|}\), since the absolute trace at power \(r\)
+is at most \(3|Y|(K\zeta)^r\).
+The inverse difference in the quadratic exponent costs
+at most \(\|y_0\|^2/(64M)\).
+
+For the mean use the additional density factor
+\[
+ \exp\!\left(y_0^{\mathsf T}(C_0+B)^{-1}m_t
+            -\tfrac12 m_t^{\mathsf T}(C_0+B)^{-1}m_t\right).
+\]
+Here \(m_t\) is the sum of the labelled far mean increments,
+including the analytic perturbation of the near mean if
+there are exterior probe slots. The near perturbation is
+within the already declared near reads. Take the far
+weighted row and the near perturbation small enough that
+the absolute exponent is at most
+\(\|y_0\|^2/(32M)+C|Y|\), by the inverse row
+\(K/(1-K\zeta)\) and Young's inequality.
+These bounds are coefficientwise. After taking absolute
+values inside each power series, each mean term carries
+its own endpoint pair, attached to an active root.
+Weight those terms before evaluating the row. Their
+pair weights cover the additional Steiner joins.
+For a fixed pin \(\ell\) in such a term, mark one occurrence
+of \(m_{i\ell}\) in the exponential. Differentiating the
+positive majorant with respect to that occurrence's scalar
+weight bounds the marked sum by the same Gaussian
+majorant, enlarged by \(e^{C|Y|}\), times
+\(\sum_{i\in Y}\|m_{i\ell}\|\) with the pair weights.
+Indeed the linear term costs at most \(C\|y_0\|\) times
+that sum, and the quadratic term at most a fixed multiple
+of it. The extra norm is absorbed into a further
+\(\|y_0\|^2/(32M)\) in the exponent. The column of the
+mean coefficients bounds the resulting sum rooted at \(i\).
+Near means and at most four external complex slots remain
+in this bound, since the slots change the small held
+logarithms by \(O(1/\beta)\).
+
+The real Gaussian density at \(\mu^{0,{\rm real}}\) is
+bounded by \((M/m)^{3|Y|/2}\) times a product of
+variance-\(M\) Gaussians about that mean. The preceding
+quadratic costs can be paid with product variance \(2M\)
+and a fixed additional factor per active root.
+At any cap failure \(\|y_i\|>p/32\), the real near
+mean bound implies \(\|y_{0,i}\|>p/64\).
+Hence distinct selected failures cost \(Ce^{-c'p^2}\)
+each under this common majorant, after the fixed
+per-root constants are included. Taking a coefficient
+of each of the forest perturbations costs at most
+\((e^2/\zeta)^{|E|}\prod_i d_i!\) for the \(E\) forest
+edges. It is multiplied by the product of the actual
+covariance block entries used for those edges.
+The uniform positive domain of the weakened Gaussian
+makes its bounded-mark expectation smooth in the
+covariance. A smooth extension from a neighborhood of the
+finite-volume forest evaluation set justifies applying
+the Taylor forest formula even with sharp caps.
+
+\emph{Summable input labels.}
+For each activated Gaussian root the near mean halo and
+the fixed Gaussian majorant cost at most
+\(D_\beta=\exp(C(1+r_\mu)^4)\). This has
+\(\log D_\beta=o(\log\beta)\). For a window we pay
+all its actual Gaussian arguments at once by its
+birth bound, with the halo of \(I_X\) enlarged by
+\(r_\mu\). Its label can contain every free root of
+this padded window even if only boundary roots are
+used by the mark. This prevents two incompatible seed
+sets in different overlap groups.
+
+For an analytic group factor, expand in monomials of
+the clipped live logarithms and charge \(D_\beta\) per
+activated slot. For a long word touching a selected
+window, expand only the live variables outside the
+replaced windows. The inserted window variables are
+real group elements and stay inside the conditional
+integral. One can index these monomials by the original
+word occurrences, with positive degrees absent on
+replaced occurrences. The original physical word
+support is always declared, including all held reads.
+The product of the matrix exponential series at the
+nonzero degrees costs at most \(e^{C D_\beta\theta b}\)
+on a word of length \(b\). The undeveloped letters
+have norm one, with at most four small complex
+rotation slots paid by another \(e^{Cr_* b/\beta}\)
+for fixed \(r_*\). Thus the absolute weight sums can
+ignore the neighboring window selections without a
+factor counting their possible classifications of
+word letters. There is at most one selected atom
+per original factor. The terms in the expansion of
+a single exponential keep that same factor label.
+
+The warm classical remainders have total degree at
+least three in their logarithms, including held
+thermal ones. Their analytic rows therefore cost
+\(C\beta(D_\beta\theta)^3\). The radial and Haar
+remainders cost \(C(D_\beta\theta)^2\). These are the
+primitive Taylor bounds and the winding path moment
+used in \eqref{eq:ym-warm-exterior-row}. One may see
+the length estimate for a winding term directly by
+taking three orders of its product series first,
+paying a fixed third power of its length, and summing
+the remaining series at a fixed small radius.
+\(D_\beta\theta\) tends to zero, so the analyticity
+loss in the word exponent fits a fixed fraction of
+its coefficient decay. An atom anchor in a near mean
+halo costs at most \(C(1+r_\mu)^4\) choices of the
+active root. Include this fixed power in \(D_\beta\).
+For \(w_f^\lambda\) use its exponential series with
+at least one occurrence of the whole-group long word.
+Its weighted input row is at most
+\(\epsilon_T=C(1+\beta)^{b_1} e^{-\delta_1 L}\)
+for fixed \(b_1<\infty,\delta_1>0\).
+The estimate follows from the same absolute path
+moment with a fixed spare exponential in length.
+It retains both terms of the original trial difference.
+The \(W_6\) weight, with \(W_j(S)=
+e^{j(a|S|+u\tau_{\rm S}(S))}\), fits that moment
+since \(u\leq\eta\) and \(a=\eta\leq\eta_g/1024\).
+This charges near mean halos only at activated
+Gaussian variables. Charging one such halo at every
+letter of an undeveloped long word would give a
+growing loss per letter.
+
+\emph{Connected sums and the four responses.}
+All the preceding input rows tend to zero at a
+fixed coupling floor. For the tail row choose \(C_L\)
+large before choosing \(p_0\) and the floor.
+The terms in a chosen subset factor over overlap
+components at fixed Gaussian values. If a tail reads
+an integrated window root, that window is in the
+same overlap component. Compatibility of seed
+sets, uniqueness of a factor label and the assignment
+of a tail's replaced letters can thus be tested
+inside the components. Disjoint free supports ensure
+that the union of their forests reconstructs the
+original selection with its stated weights. Gaussian
+forest edges then join these components into an
+exact hard-core gas, incompatible on overlap of
+their declared free supports. The density series is
+expanded separately inside each forest component.
+
+For an absolute count root the overlap tree at a
+specified incident atom. Each child attaches at a
+root in its parent's declared free support. With
+input row \(\epsilon\), the ordered child lists with
+their factorial denominators cost at most
+\(e^{\epsilon |S|}\) at that parent. For the Gaussian
+tree use the weighted row of its covariance edges,
+bounded by a fixed \(K_C\). At a live root with
+\(k\) children the child-order denominator cancels
+the factor \(k!\) from the covariance derivative.
+At an incoming root it leaves at most \(k+1\).
+If the child row is at most \(2\epsilon\), the sums
+at a component with free support \(U\) cost at
+most \((1-2K_C\epsilon)^{-|U|-1}\).
+For \(\epsilon\) small compared with \(a/K_C\)
+this and the overlap cost fit spare size weight
+between \(W_4\) and \(W_6\).
+This closes the tree induction. An exterior anchor
+in an explicit label or its near mean halo roots the
+same count there. An anchor in a far mean term
+uses its marked column bound above. A covariance
+edge has just its endpoints and its Steiner join.
+Thus the per-physical-link polymer row at \(W_4\)
+with a further size penalty \(a|S|/2\) is
+\(O(\epsilon)\). The cluster criterion of
+\cite[Theorem 1 and (4)]{ueltschi-cluster-expansions}
+applies with this penalty once the row is at most
+\(a/2\). It yields an absolute connected logarithm
+and its anchored sum. Selections with zero Gaussian
+variables use no Gaussian edges and the same overlap
+count. Taking finite frequency and series cutoffs
+first justifies all identities, and the absolute rows
+give the limits. The positive actual endpoint
+masses determine the real logarithms.
+
+All these bounds remain true on the specified complex
+probe slots. They majorize each coefficient before
+summing the diagrams, because the translated density
+is dominated by the same product Gaussian bound
+and the failure thresholds used above are uniform
+in the real near mean. A change of a current pin
+outside the declared reads affects no coefficient.
+Changing the original cap mask \(A\) only changes
+eligibility of the selected seeds, which lie in
+their window labels.
+The zero-tail terms are identical at the two endpoints,
+including all untagged windows. To bound the difference
+multiply the tail atom envelopes by
+\(\epsilon_*/(2\epsilon_T)\), with fixed
+\(\epsilon_*>0\) smaller than the convergence radius
+and the other input rows at most \(\epsilon_*/2\).
+Every retained connected term has a tail tag, so
+the prior logarithm bound gives an \(O(\epsilon_T)\)
+row for their difference.
+Choose the uniform floor so \(\epsilon_T\leq\epsilon_*/2\).
+Cauchy's estimate in each of the at most four
+slots gives a factor \((\beta/c_*)^k\), with the
+specified order of the actual rotations, including
+coincident roots. The thermal scaling and the explicit
+word count \(|\Sigma|^k\) cost a fixed polynomial in
+\(\beta\) and part of \(W_4/W_2\).
+This proves \eqref{eq:ym-capped-window-tagged-row}.
+Sharp cap sectors here are integration devices for this
+reference ratio.
+
+\emph{Application to the literal regional activity.}
+Take the smooth physical marked quotient
+in \eqref{eq:ym-regional-reset-tail-factor}, with
+the specified older halo at flat retention, and use
+\(A=\varnothing\) in \eqref{eq:ym-capped-window-tagged-row}.
+The truncated quotient has its short support \(S_X\)
+containing the free current reads \(D\), and
+\(|D|\leq C_D|X|\) as in
+\eqref{eq:ym-regional-reset-marked}.
+Both \(T_A\) and \(\log\Xi_{R,L}\) are now sums of
+terms with declared supports meeting \(D\).
+For the latter, each term has at least one long tag,
+whose trial difference is zero without a free read.
+For a term with declared support, give its \(k\)-slot
+norm the extra \(1/k!\) for \(0\leq k\leq4\).
+These norms are submultiplicative for scalar factors,
+and for their product with the \(L^1\) density norm.
+Under an ordered product differentiation, choose the
+subsequence of slots going to each factor. The multinomial
+choice cancels the factorial in the norm, with the slot
+order unchanged inside the factors. The original
+unweighted slot convention costs at most \(4!\) when
+passing back from this auxiliary bound.
+
+Expand \(\exp(-T_A-\log\Xi_{R,L})\) as the
+absolutely convergent exponential series with those
+labels. All supports in a term intersect \(S_X\), so
+the support weight of their union is bounded by the
+product of their weights. The sum of the new scalar
+norms at \(W_3\) is at most \(\epsilon_\beta |D|\),
+where \(\epsilon_\beta=C(1+\beta)^{b_0'}e^{-\delta'L}\).
+Use the same proof of
+\eqref{eq:ym-capped-window-tagged-row} at \(W_3\)
+after paying the word count from \(W_4\).
+If \(C_L\) is chosen large enough, the exponential
+series costs at most \(e^{\epsilon_\beta |D|}\),
+which fits the birth price of the short quotient.
+For an anchor not in \(S_X\), mark an occurrence
+whose support contains that anchor. Its spare
+spatial weight gives a further
+\(C\epsilon_\beta e^{-u d(\ell,D)}\) after counting
+the factorial list with that mark.
+The distance to \(D\) differs from the distance to
+the nearest seed by at most the logarithmic support
+radius. The seed count used in
+\eqref{eq:ym-regional-reset-short-row} and the
+uniform exponential volume sum therefore give
+\begin{equation}\label{eq:ym-capped-window-restored-activity}
+ \sup_\ell \sum_{X,\mathcal L:\ell\in\Sigma_{X,\mathcal L}}
+    e^{2a|\Sigma_{X,\mathcal L}|+2u\tau_{\rm S}(\Sigma_{X,\mathcal L})}
+    \|a_{0,X,\mathcal L}\|_{1,4}
+       \leq C e^{-c'p^2}.
+\end{equation}
+Here \(\mathcal L\) is the list of attached terms and
+\(\sum_{\mathcal L} a_{0,X,\mathcal L}=a_{0,X}\)
+with the original smooth bad factors and the literal
+reference denominator. The row has the same fixed
+free-geometry and flat-retained scope as
+\eqref{eq:ym-capped-window-tagged-row} and keeps the
+specified older exterior. The flat lift, original
+free-mask supports and the frozen spatial rate
+still need their own coefficient estimates when
+this regional identity is used in the running step.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -44952,7 +45523,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/173eae692c4bbbe5c3cac0f2c3334d5914649cfa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{173eae692c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/14b01ac95838b0019832df83fea4923d3a7cf412/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{14b01ac958}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -45397,6 +45968,15 @@ certifies the support-norm lower bound for the auxiliary
 gluing control \eqref{eq:ym-gluing-parity-control}.
 The nearest-neighbor construction and the actual short
 reference's separator integral are analytic.
+The same module checks the joint failed-cap mass relative
+to the fully capped window denominator. The analytic
+replacement identity \eqref{eq:ym-capped-window-exact}
+retains that denominator on each window and joins long
+factors that read the same integrated variables.
+The supported expansion \eqref{eq:ym-capped-window-tagged-row}
+uses the common Gaussian, including its shifted mean with
+labelled pin reads. This gives four ordered pin responses
+for fixed free geometry and flat retained data.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

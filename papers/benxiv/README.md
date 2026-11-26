@@ -1877,6 +1877,12 @@ A positive nearest-neighbor control shows that these rectangles and
 four spatial response rows alone leave the large-support norm
 undetermined. The exact short-reference window split retains each
 window mass in the separator measure.
+Placing the windows at failed caps gives an exact restoration sum.
+The full reference ratio then has a connected expansion through
+four ordered current-pin responses, with the frozen size weight
+and a positive spatial rate, at fixed free geometry and flat lift.
+The Gaussian support under changes of geometry or retained field
+and the comparison with the frozen spatial rate remain open.
 
 ## Status discipline
 

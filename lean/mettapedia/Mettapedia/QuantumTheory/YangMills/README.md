@@ -5154,6 +5154,11 @@ The same module checks the incidence lower bound from a full binary
 parity coefficient. The auxiliary nearest-neighbor control in the
 manuscript uses it to distinguish spatial rows through order four
 from smallness in the exponential support-cardinality weight.
+`bad_mass_div_le_of_cap_ratios` bounds a jointly failed cap pattern
+relative to its literal fully capped window mass. The manuscript
+uses this comparison in an analytic restoration of the whole
+reference integral, with connected current-pin support at fixed
+geometry and flat retention.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
