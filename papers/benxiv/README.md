@@ -1943,8 +1943,17 @@ angular tails around that minimum. [Physical cutoff compensation](../../lean/met
 checks the cellwise witness and overlap count. The accompanying analytic
 comparison restores touching windows with four ordered physical responses.
 At three kernels the full selected Hessian has a volume-uniform reserve
-at globally regular next retention. The raw physical charge and the
-completed-reference normalizers still enter the regional interface estimates.
+at globally regular next retention.
+[Lifted reference matching](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonLiftedReferenceMatching.lean)
+checks the exact torus-sum argument and ordered quadratic gauge error.
+The analytic comparison matches the uncut completed-reference denominator
+after exact trial normalization, retaining four thermal boundary responses.
+A flat pair of pin and retained fields can force an uncompensated bad-cell
+pattern through a relative kernel mismatch. In the actual exterior
+average on the thermal event the raw regional quotient is bounded
+through four ordered responses, with the exact minimum charge retained.
+Rough retained interfaces, their differentiated activity norm and
+growing-depth iteration remain open.
 
 ## Status discipline
 

@@ -5255,7 +5255,19 @@ retention and thermal holds. Its integrated selected Hessian is at least
 `beta * uniformConditionalRate 4` times selected mass. Literal good cutoffs
 admit the same connected comparison with the stated center margin. In the
 general class the physical mean charge stays in the exact source ratio.
-Regional reference normalization at rough interfaces and iteration remain open.
+[WilsonLiftedReferenceMatching](WilsonLiftedReferenceMatching.lean)
+proves uniqueness of an absolutely summable lifted row from its torus
+sums, a quadratic ordered endpoint gauge bound and the spatial inverse
+budget. The manuscript uses these for the two older kernels to match the
+classical force to quadratic accuracy in the curvature radius. The actual
+and completed-reference uncut partitions on a common free region match
+after division by the aligned trial factor at globally regular next
+retention. A flat-pin example has a raw bad-cell sector whose probability
+tends to one under that fixed-next law. The retained kernel deviation
+has a thermal price in the joint law. Averaging over the actual exterior
+pays the raw regional quotient and four ordered responses on the thermal
+event. The second Wilson source bounds the exact minimum charge. Rough
+interfaces, their differentiated activity norm and iteration remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
