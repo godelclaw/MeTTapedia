@@ -1935,8 +1935,12 @@ mean charge is integrable under the actual sourced pin law.
 checks the compressed Hessian at the frozen weight. The analytic
 three-kernel entropy comparison pays the charge at fixed next
 retention, with small current-root holds and the exact minimum
-shift retained. A supported sum for the remaining separator multiplier
-and depth-uniform estimates remain open.
+shift retained. [Three-kernel precision](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonShortHistoryPrecision.lean)
+checks the joint flat gap and the fixed-weight halo arithmetic. Its
+analytic application supports the shifted Gaussian normalization and the
+nonlinear correction to the joint minimum under mask edits, with full-Haar
+angular tails around that minimum. The connected fluctuation and physical
+cutoff comparisons and growing-depth estimates remain open.
 
 ## Status discipline
 

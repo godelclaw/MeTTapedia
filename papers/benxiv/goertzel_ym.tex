@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -106,14 +106,10 @@ in the actual two-layer integral on the global thermal class.
 The second Wilson marginal pays center curvature and marked tails.
 Thermal completion gives a full-Haar signed reserve on one guarded
 patch with arbitrary distant retained and held data.
-Replica switching gives spatial discarded covariance at the first two
-averaged steps and a signed Hessian bound under the actual pin average.
-Regular axial exteriors force long-range forward source responses.
-Regular annuli localize matched sources and bound compensated
-weights for touching bad cells. At fixed next retention the actual
-three-kernel source entropy retains its exact minimum shift.
-Depth-uniform iteration, weak-to-strong entrance and continuum
-construction remain open.
+Replica switching bounds discarded covariance at the first two averaged
+steps. The three-kernel reverse law has a supported minimum and Gaussian
+normalizer, with full-Haar angular tails about the minimum. Depth-uniform
+iteration, weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -41414,6 +41410,711 @@ the exact separator across arbitrary adjoining
 regions, the fixed-selected-coordinate signed
 reserve and the growing-depth estimate remain open.
 
+\paragraph{Supported quadratic normalization at fixed next retention.}
+\label{par:ym-three-kernel-supported-precision}
+The bound \(\texttt{curvedHessianRate}(4,2)\) suffices
+for the mixed Hessian estimate but is too small for the
+polynomial support count used at two kernels. The
+three-kernel quadratic form has a stronger bound. At
+flat retention let \(E\) be twice its classical tangent,
+so \(E=E_3+4(P_1+P_2+P_3)\). The fields are numbered
+from coarsest free to finest. The \(E_k\) are their
+phased curl squares and the \(P_k\) are the actual
+squared parent-child mismatches, with the next field
+held fixed. Apply the depth-uniform phased Maxwell
+inequality to the history from the finest field to
+each intermediate field. At width four its rate is
+\(1/9\). Hence \(E_1+E_2\leq18E\). In
+\path{fixed_noise_le_steps} of
+\ymlean{SU2WilsonAveragedFixedRoot}, the curvature sum
+and the penalty together have tangent at most \(10E\).
+The mass coefficient in that inequality is
+\(2(65536+8)17^2=37884432\). Taking the quadratic
+limit in the true independent rooted charts gives
+\[
+ (2/\pi^2)\|A\|_2^2\leq 10\cdot37884432\,E.
+\]
+\ymlean{WilsonShortHistoryPrecision} checks this
+argument in the charged sector. At identity an exact
+constant gauge rotation sends the neutral axis to one
+charged axis. The neutral tangent is independent of
+the flat Cartan background, and its cross terms with
+the charged sector vanish. The flat gauge normal form
+and the exact lift of the frames extend the conclusion
+to every flat retained field. Thus the actual aligned
+classical Hessian \(P_{\rm cl}(V^+)\) satisfies
+\begin{equation}\label{eq:ym-three-kernel-flat-gap}
+ P_{\rm cl}(V^+)\succeq g_* I,\qquad
+ g_*=(4000000000)^{-1},
+ \qquad \text{for all flat }V^+.
+\end{equation}
+Here \(P_{\rm cl}\) is the whole joint Hessian on the
+three root levels, with the Wilson normalization and
+all three mismatches. Its upper bound is \(234 I\)
+by \path{fixedChartAction_aligned_upper} of
+\ymlean{WilsonHistoryHessianUpper}.
+
+\emph{Transfer to curved retention.}
+The aligned classical blocks join projected bases at
+distance at most four. The block row and column of
+absolute norms are uniformly bounded, since each
+block is a second derivative of finitely many of the
+actual unit words. All its retained arguments lie
+within projected distance sixteen of its row origin.
+Indeed the factors through a root are the finest
+plaquettes and the parent-child kernels specified in
+\ymlean{WilsonCurrentSourceGeometry}. Each path and
+its connectors read the two side-two cells of its link.
+Project these cells to the next torus and use the single
+retained link per letter of the successive reference
+lifts. This gives the stated halo, including seam
+letters. The physical plaquette source has projected
+range at most one and lies in the same halo.
+
+For a large integer \(l\), multiply a direction by
+indicators of all translates of an \(l^4\) box in
+projected bases, divided by \(l^2\). The squares of
+these multipliers sum to one at every root. For two
+bases at distance at most four, the sum of products
+differs from one by at most \(16/l\), from the four
+coordinate overlaps. Thus the sum of localized forms
+and the original form differ by at most \(C/l\)
+times the counting mass. Fix \(l\) so this is at most
+\(g_*/16\). Suppose each retained chord is at most
+\(a\). On the enlarged box, choose the gauge given by
+ordered paths from a corner. The gauged link is the
+loop comparing the path to its head with the path
+through that link. Interchanging consecutive coordinate
+steps fills the loop by at most \(C(l+32)^2\) elementary
+plaquettes. Each conjugate has the same chord, and
+\(\|AB-1\|\leq\|A-1\|+\|B-1\|\) for unit quaternions.
+So the new links on the reads of the localized form
+have chords at most \(C(l+32)^2a\) from identity.
+The lift commutes with this retained gauge, extended
+constantly on parity cells. On the roots its effect is
+component conjugation, which preserves counting mass.
+The local block row changes from identity by at most
+\(C_l a\), by the smooth unit-word formulas. Choose
+\(a\) so this loss is at most \(g_*/16\). The boxes
+and read halos embed when the next side is larger
+than \(2(l+32)\). On the finitely many smaller sides,
+compactness of the retained group variables and
+continuity of the aligned Hessian extend the same
+flat lower bound with loss at most \(g_*/8\), after a
+fixed further decrease of \(a\). This treats all flat
+holonomies on the small sides.
+
+Now take the actual log-Haar cost \(H\) of the previous
+reverse comparison, with the allowed complete source
+and physical tilt. Work at root logarithms \(B\) of
+uniformly small fixed norm, including any held root
+values used in the quadratic comparison. The change
+of the classical Hessian from alignment is at most
+\(C\sup_i\|B_i\|\), by the finite-range third rows.
+The exact radial normalizers and the one-root Haar
+terms contribute \(O(1/\beta)\) to \(\beta^{-1}H''\).
+These are the literal radial terms on the regular
+mean disks, with no expansion of a denominator at
+zero mean. Keep the physical source in the finite-range
+operator. Its norm cost is at most \(2^{20}z_*\), which
+is at most \(g_*/16\) by the choice of \(z_*\) in the
+reverse comparison. Decrease the root radius and raise
+the coupling floor so the other two losses are each
+at most \(g_*/16\). With \(g=g_*/2\), the resulting
+short matrix has spectrum in \([g,256]\). This holds
+for every free mask by compression. Use identity
+padding on all held roots, as in
+\ymlean{WilsonMaskedReferenceCovariance}. The complete
+reference source \(Q\) is added below.
+
+\emph{Keeping the reads of the inverse.}
+Write \(W_k(S)=e^{k\eta(|S|+\tau_{\rm S}(S))}\), at
+the frozen \(\eta\). Matrix entries are sums with actual
+supports containing both endpoints and every field
+and mask read. Use the larger of the absolute weighted
+row and column sums with suprema over the data on
+each summand. Products join support sets at their
+common endpoint, so the norm is submultiplicative.
+Take \(N=10^8\) in the inverse polynomial of
+\hyperref[par:ym-sourced-supported-inverse]{the supported inverse construction},
+now with spectral endpoints \(g,256\). For any identity
+interpolation of the padded short precision, the
+residual polynomial \(R_N\) has spectral norm at most
+\(2e^{-2N\sqrt{g/256}}\) and the polynomial
+\(L_{N-1}=(1-R_N)/x\) has spectral norm at most \(2/g\).
+This follows by mapping \([g,256]\) to \([-1,1]\) in
+the Chebyshev polynomial and using its value at zero
+before the change of variable. This is the same
+finite propagation used for inverse estimates of
+sparse matrices in \cite[Propositions~2.2 and~5.1]{demko-moss-smith}.
+
+Group each block of these polynomials on the projected
+radius-\(4N+64\) box at its row. All reads lie in that
+box, including the mask bits at intermediate endpoints.
+There are \(13377=49(1+16+16^2)\) three-dimensional
+root blocks per projected base. Write
+\(J=(8N+129)^4\). At most \(13377J\) endpoints can occur
+per row or column. Label the lower levels on the
+finest lattice by the iterated first links, keeping
+the retained links as reads. The total number of
+links from all four scales over the box is at most
+\(4(1+16+16^2+16^3)J\). A spanning tree of the lifted
+box costs at most \(16^3 J\) in the finest metric,
+by walking nearest-neighbor edges in its rectangular
+coordinates. The image tree works even when the box
+wraps, by retaining its covering-box labels. A
+bound of \(50000J\) pays the cardinality and tree
+length of every required support. Source selections
+can be tagged at their plaquette anchors on these
+same reads. The root mask is a datum at its actual
+free-link label.
+
+\path{supported_polynomial_budget} of
+\ymlean{WilsonShortHistoryPrecision} checks the
+weight exponent \(8\eta\,50000J<25\), the endpoint
+bound \(2\cdot13377J<e^{93}\) and
+\(2N\sqrt{g/256}>138\). The supported residual row
+at \(W_8\) is therefore less than \(e^{-20}\). The
+geometric inverse
+\begin{equation}\label{eq:ym-three-kernel-supported-inverse}
+       L_{N-1}(P)\sum_{m\geq0} R_N(P)^m
+\end{equation}
+has supported row below \(10^{62}\). The same
+estimates hold throughout the identity interpolation.
+A mark inside a grouped block restricts its anchor
+to a finite halo. Marking a factor of \(R_N^m\)
+costs at most \(m(e^{-20})^{m-1}\) times a fixed
+incidence bound. Thus the expansion is summable
+also when rooted at an internal datum.
+
+For the exact complete source on the current field,
+a winding pair of cost \(b=2(|k|_1+|l|_1)+8\) uses
+at most \(b\) current links and at most one next
+retained link per letter. In the finest labels the
+current word network costs at most \(4b\). Each
+next label attaches within distance four, adding
+at most \(4b\). The cardinality plus length is at
+most \(10b\). At \(W_6\) this uses less than
+\(\delta(|k|_1+|l|_1)/8\), up to a factor three,
+where \(\delta=\texttt{factorDecayRate}\) and
+\(\eta\leq\delta/1024\). The original two-derivative
+slot and placement count of
+\eqref{eq:ym-winding-supported-hessian-row} applies,
+since only current roots vary in these words. The selected bare Wilson term has the original
+short row at the same source rate. Together these
+give complete-source \(W_6\) endpoint rows at most
+\(10^{-100}\).
+The Neumann series with \eqref{eq:ym-three-kernel-supported-inverse}
+retains every source term and converges at \(W_6\).
+The spare word-length rate pays the incidence count
+and any fixed powers of word length used below.
+
+For ordered derivatives through four, the short
+polynomials have fixed degree and fixed support.
+Every derivative of a short entry divided by \(\beta\)
+is uniformly bounded on the smaller stated chart,
+by the primitive word and radial estimates. The
+long source derivatives use the same absolute
+Fourier moment with its spare rate for the extra
+slots. In a product of \(m\) factors, four derivatives
+select at most four factors to differentiate. Their
+full ordered sums are bounded at a slightly weaker
+weight by a fixed constant times
+\((m+1)^4 q^{\max(m-4,0)}\), where \(q<1\) is the
+undifferentiated residual row. An internal anchor
+costs one additional factor of \(m+1\). This proves
+absolute summability of the differentiated inverse
+at \(W_5\), including the exact current-pin contacts.
+The same argument applies along identity
+interpolation of the full padded precision. The
+chosen constants, radii and floor precede volume,
+retained fields, root masks, and rotation frames.
+
+\emph{The two-region normalization.}
+At a common reference tuple \(B\), put
+\(P=\beta^{-1}H''(B)\) and \(f=\beta^{-1}H'(B)\).
+The tuple is a prescribed root datum with each read
+labelled at its root. Taking \(B=0\) uses only the
+actual held, mask and retained data. A center chosen
+as a function of those data would need its own
+supported representation.
+For a mask \(\Pi\), fix a displacement \(y\) on its
+held roots and zero elsewhere, and let \(P_\Pi\)
+be the identity-padded precision. In the convention
+including the selected Haar densities in \(H\), the
+whole-space Gaussian of the literal Taylor polynomial
+has log partition
+\begin{equation}\label{eq:ym-three-kernel-gaussian-mask}
+\begin{aligned}
+ \log Z_{\rm G,\Pi}
+ &= \tfrac{3|D|}{2}\log(2\pi/\beta)-H(B)
+   -\beta\langle f,y\rangle-\tfrac\beta2\langle y,Py\rangle\\
+ &\quad +\tfrac\beta2\langle v,P_\Pi^{-1}v\rangle
+   -\tfrac12\log\det P_\Pi,\qquad v=\Pi(f+Py).
+\end{aligned}
+\end{equation}
+Here \(D\) denotes the free set. If the held
+Haar densities are excluded in the chosen fiber,
+remove exactly those one-root factors evaluated at
+\(B+y\). These factors have single-root supports.
+The shifted quadratic minimum is explicit in this
+formula. The exact original group minimum in
+\eqref{eq:ym-reverse-guarded-source-entropy} remains
+its own term in the full-Haar comparison.
+
+Use the supported inverse in the quadratic
+pairing and in the trace formula
+\[
+ \log\det P_\Pi = \int_0^1 \operatorname{tr}\bigl(
+  [(1-s)I+s P_\Pi]^{-1}(P_\Pi-I)\bigr)\,ds .
+\]
+Each coefficient reads only the joined supports of
+its factors. The derivative and incidence bounds
+above give a \(W_4\) row, through order four, at most
+\(C(1+\beta)\) for the field-dependent expression
+in \eqref{eq:ym-three-kernel-gaussian-mask}. The
+log determinant alone has row at most \(C\).
+The force and direct cost terms use their short
+reads and the exact winding words. The term in
+\(|D|\) is a sum of one-root scalar factors and has
+row \(O(1+\log\beta)\). Its mixed change is zero
+except on shared mask coordinates, where the exact
+change is retained. These statements use the same
+coefficient labels for every mask and prescribed
+small displacement. In particular, taking the mixed
+rectangle of two edits supported in \(X,Y\) cancels
+any coefficient whose declared support misses either
+set. When the sets overlap, terms reading their
+shared links occur in the same accounting. For the
+remaining terms \(\tau_{\rm S}(S)\geq\operatorname{dist}(X,Y)\),
+so the rectangle has \(W_2\) row at most
+\(4C(1+\beta)e^{-2\eta\operatorname{dist}(X,Y)}\)
+with the same ordered responses. This obtains the
+connected support bound for the quadratic part of
+the normalization at the unchanged rates. The
+nonlinear fluctuation ratio including rough current
+regions and its contribution to the fixed-selected
+signed Hessian still require estimates.
+
+\paragraph{The supported joint minimum.}
+\label{par:ym-three-kernel-supported-minimum}
+Take the aligned root origin in the preceding expansion.
+Keep arbitrary original current holds with logs of
+norm at most \(a\), and take the next retained
+chords at most \(a\). The chosen \(a>0\) lies below
+a fixed sufficiently small threshold. Let \(H\) be
+either the exact group cost or the log-Haar cost,
+using the same convention at every comparison, and
+write \(H_2\) for its actual second Taylor polynomial
+at the aligned origin. Its free minimum includes
+the held displacements in
+\eqref{eq:ym-three-kernel-gaussian-mask}.
+The exact joint minimum \(m(H)\) and the quadratic
+minimum \(m(H_2)\) differ by a supported scalar row.
+With the \(W_4\) response cost of the preceding
+paragraph, their difference obeys
+\begin{equation}\label{eq:ym-three-kernel-supported-minimum}
+ \big\|m(H)-m(H_2)\big\|_{W_4,C^4_\beta}
+       \leq C \beta a^3 \sum_{k=0}^4 (\sqrt\beta\,a)^{-k} .
+\end{equation}
+Here the norm means the anchored absolute sum over
+the constructed coefficients, including the fixed
+ordered derivative slots and their factors
+\(\beta^{-k/2}\). At thermal \(a=C_0 p/\sqrt\beta\)
+with fixed \(C_0>0\), the right side is
+\(O(p^3/\sqrt\beta)\). The coefficients use the
+literal mask and retained and held field reads.
+This is an estimate of the joint minimum before
+any other levels are integrated separately.
+
+For the proof use the endpoint and incidence rows
+of the aligned inverse at \(W_6\). A field series
+has incidence norm given by summing its absolute
+coefficients over outputs and labels containing the
+marked datum, and then taking the supremum over
+marks. An output is included in its label. Held
+values are single-root inputs multiplied by their
+held-mask bits. Multiplying a matrix series by such
+a field or any supported field costs the product
+of their row and incidence bounds. Products of
+higher Taylor coefficients attach each input by
+its endpoint to the common physical word. Their
+incidence sum is bounded by marking the word or
+one of its finitely many incident inputs. This is
+the same attachment in
+\hyperref[par:ym-supported-curved-stationary]{the stationary cost construction}.
+
+The normalized angular cost \(H/\beta\) and its
+first two response series have bounded absolute
+Taylor rows at a fixed positive complex radius in
+the root logs. For short factors this follows from
+the fixed unit words and the literal regular kernel
+branch. In that branch the mean norm extends by the
+square root of its quadratic polynomial close to one.
+For the radial integral \(L(u)=\int e^{-u\psi(g)}dH(g)\)
+at real \(u=sr_0\), \(r_0\geq1/2\), the change under
+\(r_0\) to \(r\) is bounded by
+\[
+ s |r-r_0|\int \psi(g)e^{-sr_0\psi(g)/2}\,dH(g)
+       \leq C|r-r_0|L(sr_0) .
+\]
+The last inequality uses the one-root thermal
+integral bounds, by spending half of the exponent
+on \(s\psi\). Thus at a fixed small radius the
+positive radial logarithm continues through all
+required parameter disks with a uniform bound on
+its variation. It retains the true normalization
+for each mean. For a winding word, the absolute
+Taylor sum at radius \(r\) costs \(e^{C r b}\) and
+any fixed derivative order adds only a fixed power
+of its length \(b\). The spare rate after the
+\(W_6\) penalty, used after
+\eqref{eq:ym-three-kernel-supported-inverse}, pays
+these factors at small fixed \(r\). The Haar chart
+factors are one-root analytic terms around zero.
+These arguments also apply to complex rotations of
+the retained links in a smaller fixed disk and to
+complex held logarithms. At a fixed smaller radius
+both the short residual polynomial and the long
+source perturbation change by \(O(r)\) in their
+endpoint rows. The polynomial degree and each
+short label are fixed. Use the literal polynomial
+and Neumann series with the same labels at the
+complex data. The two residual rows remain within
+their convergence bounds after shrinking the disk.
+We use these series on disks of radius \(c_1 a\)
+about the admissible real data, with fixed small
+\(c_1>0\).
+
+Put \(P=(H/\beta)''(0)\), \(f=(H/\beta)'(0)\),
+and write the normalized gradient as \(f+P u+N(u)\).
+The incidence of \(f\) is \(O(a)\), including in
+these disks: the kernels are aligned at unit means,
+the Haar chart has zero first derivative at zero,
+and each remaining force contains a retained chord.
+In the winding row the same small chord is
+conjugated along the declared path. Complex path
+norms are paid in its length moment. For held log
+array \(y\), supported on the held roots, and free
+array \(x\), the stationarity equation is
+\[
+ x=x_2-P_\Pi^{-1}\Pi N(x+y),\qquad
+ x_2=-P_\Pi^{-1}\Pi(f+Py).
+\]
+The inverse and coefficient rows are bounded
+uniformly. In \(W_5\) field incidence the affine
+part has norm \(O(a)\). The nonlinear term is
+\(O((\|x\|+\|y\|)^2)\), with Lipschitz constant
+\(O(\|x\|+\|y\|)\), by the absolute Taylor sums
+and the endpoint attachments. Thus at a fixed
+small \(a\) the iteration is a contraction on a
+ball of radius \(C a\), also in the allowed complex
+disks. It gives an exact supported series for \(x_*\)
+with \(\|x_*-x_2\|\leq C a^2\). For real data the
+literal minimum from
+\eqref{eq:ym-reverse-guarded-root-budget} lies in
+the fixed regular chart. The local Hessian gap
+and convexity of the product of log balls give
+uniqueness there. Hence this stationary point is
+the actual joint minimum. The same construction
+works for the log-Haar minimum when those
+Jacobians are kept.
+
+At stationarity the change of quadratic value
+from \(x_2\) is exactly
+\(\frac{\beta}{2}\langle x_*-x_2,P_\Pi(x_*-x_2)\rangle\).
+Its supported scalar incidence is \(O(\beta a^4)\).
+The cubic Taylor remainder in \(H\) has incidence
+\(O(\beta a^3)\) at \(x_*+y\), keeping every
+original word and chart factor. These are absolute
+sums on the same labelled geometry. Cauchy's formula
+for at most four ordered left rotation parameters of
+radius \(c_1 a/8\) gives the displayed derivative
+costs, including repeated links. The sum over
+possible slots costs at most \(|S|^4\) on a label
+\(S\), absorbed by the spare weight from \(W_5\)
+to \(W_4\). This proves
+\eqref{eq:ym-three-kernel-supported-minimum}.
+The remainder in this formula has a small connected
+mixed row for any two mask or other data edits at
+thermal size, by the same support cancellation. The
+Gaussian determinant and the full integral's
+fluctuation entropy are separate contributions.
+
+\paragraph{Relative angular tails for the full reverse law.}
+\label{par:ym-three-kernel-centered-occupation}
+Use the exact sourced group cost \(G-Q-z\beta J_P\)
+of \eqref{eq:ym-reverse-guarded-source-entropy} and
+write it as \(H_{\rm A}\). All three radial normalizers
+remain in it. Take the retained curvature and the
+original held-root logs at most \(a\), a sufficiently
+small fixed positive radius. Let \(W\) be the joint
+group minimum with those holds, which has every
+relative noise log bounded by \(C a\) by
+\eqref{eq:ym-reverse-guarded-root-budget}. It is
+interior to the common chart. The pointwise estimate
+below uses its stationarity, in the group convention.
+For any other tuple \(U\) on that same whole-group
+fiber let \(w_i=U_i W_i^{-1}\) in the actual link
+variables on the free roots. Put \(M_S=\sum_{i\in S}
+\psi(w_i)\). There are constants \(c_s,C_s>0\) before
+volume, the fields and the free mask such that
+\begin{equation}\label{eq:ym-three-kernel-centered-barrier}
+     \tfrac{c_s}{2}\beta M_D \leq H_{\rm A}(U)-H_{\rm A}(W)
+                    \leq C_s\beta M_D .
+\end{equation}
+The same argument yields a local selected-set estimate
+under the full Haar law, with no extensive debit from
+the minimum. For all free sets \(S\) and any collection
+of one-root caps centered at \(W\) of angular radius
+\(p/\sqrt\beta\), retain exactly those caps in both
+partitions. With \(p=p_0(1+\log\beta)^2\), the resulting
+normalized law satisfies
+\begin{equation}\label{eq:ym-three-kernel-centered-root-moment}
+      \log\mathbb E e^{c_s\beta M_S/16}\leq C |S|.
+\end{equation}
+The empty cap collection gives the literal full Haar
+law. The caps here are on relative root angles.
+
+\emph{The centered comparison on the entire group.}
+At a base tuple \(B\) define the centered part of a
+factor \(h\) by
+\[
+ h(wB)-h(B)-Dh(B)[(\operatorname{Im}w_i)_i],
+\]
+with the derivative in left tangent directions and
+\(w_i=1\) at held and tree links. Center first at the
+aligned lift \(R\), with identity relative roots at
+all levels. Each kernel at \(R\) has a unit-length
+aligned mean. Its first response vanishes, since
+all path jets there are tangent to that unit point
+and the exact radial derivative is parallel to it.
+Its centered cost therefore retains the full positive
+classical mismatch by \path{relativeKernelCost_ge}.
+The centered finest plaquettes flat in the lift
+retain their nonnegative action. Together these
+terms cost at least \(c\beta M_D\), with
+\(c=\texttt{confinementFactor}(4,2)^{-1}\), by
+\path{noise_le_fluctuationAction}. Apply that theorem
+with held increments equal to identity in the aligned
+history. Each remaining finest plaquette has inherited
+chord at most \(a\). For its word \(P(U)\), subtracting
+the first response leaves the nonnegative square
+\(\|P(U)-P(R)\|^2/2\) and a term bounded in absolute
+value by \(C a\) times the sum of squared incident
+link chords. The latter uses the product difference
+minus its first derivative and the fixed four-letter
+word. Summing it spends at most \(C a\beta M_D\).
+
+To change the center from \(R\) to \(W\), compare
+centered short factors using the same increments \(w\).
+The base letters differ by at most \(C a\). If all
+incident increments are within a sufficiently small
+fixed angle of identity, one can use their log
+arcs. The second-order Taylor remainder along those
+arcs changes by at most \(C\beta a\sum_i\psi(w_i)\)
+for the factor. This follows by integrating its third
+response, with one base variation and two increment
+slots. The exact normalized radial kernel has this
+local bound on the unit-mean neighborhood, by the
+radial moment estimates above. The difference between
+the log tangent and \(\operatorname{Im}w_i\) is at most
+\(C\psi(w_i)\), and its coefficient changes by at most
+\(C\beta a\). If some increment is outside this fixed
+angle, the total incident \(\sum\psi(w_i)\) is bounded
+below by a positive constant. In that case the cost
+change at each pair of base tuples is at most
+\(C\beta a\) by the globally Lipschitz Haar log
+normalizer and the unit-word product bound. The
+centered first response changes by at most the same
+amount on the regular bases. This gives the same
+squared-increment estimate, even at a zero mean of
+the fluctuating field. The upper bound of the
+centered short cost uses \(C\beta\sum_i\psi(w_i)\)
+per factor by the same small and large increment
+split. All these bounds sum by the finite primitive
+incidence, and permit small held values in \(W\)
+while the trial \(R\) has identity relative holds.
+
+The physical tilt is a finite-range perturbation.
+On the full arcs, a four-letter squared chord has
+second derivative bounded by twice the square of
+the sum of its four speeds. The principal arc angle
+is at most \(\pi/2\) times its chord, and for
+\(0\leq\omega\leq\pi\),
+\(\omega-\sin\omega\leq\omega(1-\cos\omega)\).
+Replacing each log tangent by its imaginary part
+therefore bounds the centered physical source
+in absolute value by \(2^{20} z\beta M_D\), including
+its sixfold incidence. This is at most \(c\beta M_D/32\),
+since \(h=4c/\pi^2\leq c\) and \(z\leq z_*\).
+Choose \(a\) smaller to absorb the base-change and
+inherited curvature costs. The centered short cost,
+now including the physical tilt, lies between
+\(c_s\beta M_D\) and \(C\beta M_D\) with \(c_s=c/2\).
+
+The complete source \(Q\) uses its original winding
+words at \(W\). The arc second derivative and tangent
+replacement cost at most a constant times the
+squared sum of the paths' incident link speeds.
+The absolute placement and incidence counts use the
+fourth length moment in
+\eqref{eq:ym-winding-fourth-length}, at the same
+\(t\leq\sigma_E\). In particular its centered factors
+have bounds \(\beta A_f M_{S_f}\), with
+\(\sup_i\sum_{f:i\in S_f} A_f e^{u\operatorname{diam}_0(S_f)}
+\leq 10^{-98}\) for \(u=\eta\), where
+\(\operatorname{diam}_0\) uses projected bases.
+For a pair, expand the real product of two chords
+into the trace of their combined word, the two single
+trace terms and a constant. The second derivative
+of each trace costs at most \(b^2\) times the sum
+of squared log speeds, counting repeated letters.
+The tangent replacement costs at most \(3b\pi/2\)
+times the sum of squared chords for the three trace
+terms. Combining these with \(\pi\leq4\) gives a
+centered bound of at most \(24b^2 M_{S_f}\) times the
+pair coefficient. There are at most \(b\) anchor
+placements reading a given current root on each
+of six planes. The projected diameters are bounded
+by the word lengths. These counts and the weight
+fit within \(10^6\) times the scaled fourth moment.
+The short selected Wilson term is smaller. Thus the whole complete source uses at most
+\(10^{-98}\beta M_D\). At \(W\) the first responses of
+all actual factors cancel on the free coordinates.
+This proves \eqref{eq:ym-three-kernel-centered-barrier}
+with the claimed exact source and all group variables.
+
+\emph{The normalized local moment.}
+Subtract the first responses at \(W\) from the short
+and complete-source costs separately. Their sum is
+still the original cost relative to its minimum.
+For \(S\ne\varnothing\), take \(B_r=\{i\in D:
+ d_0(i,S)\leq l r\}\) for \(r\geq0\). Choose
+\(\lambda=1+\epsilon\) with \(\epsilon>0\) small
+compared to \(c_s/C\), and then an integer \(l\)
+exceeding the short range and satisfying
+\(e^{-u l}\leq 1/(4\lambda)\). At a maximizing
+\(r\) for \(\lambda^{-r}M_{B_r}\), put \(B=B_r\).
+Then \(M_B\geq\lambda^r M_S\) and
+\(M_{B_{r+j}}\leq\lambda^j M_B\). Erase \(B\) by
+resetting it to \(W\). In the short cost difference,
+discard roots outside \(B_{r+1}\) in both terms,
+since factors reading \(B\) do not see them.
+The centered lower and upper costs on this truncated
+pair bound the difference below by
+\(\beta(c_s M_B-C M_{B_{r+1}\setminus B})\) and above
+by \(C\beta(M_B+M_{B_{r+1}\setminus B})\).
+The complete-source change is bounded by twice its
+centered-word row and costs at most
+\[
+  2\cdot10^{-98}\beta
+       \left(M_B+\sum_{i\notin B}e^{-u d_0(i,B)}\psi(w_i)\right).
+\]
+To see the weight, every changed word contains a root
+in \(B\) as well as each charged endpoint. The sum
+over words at that endpoint uses the absolute
+weighted row. In the exterior part the maximizing
+shell makes the parenthesized exterior sum at most
+\(M_B\lambda\sum_{j\geq0}(\lambda e^{-u l})^j\).
+Thus it uses only a fixed small fraction of \(c_s M_B\).
+Here \(c\geq10^{-19}\) by the explicit confinement
+factor. For fixed exterior, keep the collar and the
+weighted exterior sum as constants in the upper and
+lower erasure bounds. The same erased cost cancels
+in the conditional ratio. In the denominator integrate
+the upper cost bound over all allowed values on \(B\).
+The two exterior factors in the ratio can both be
+absorbed in \(c_s\beta M_B/4\) on the maximizing-shell
+event in the numerator. The denominator values on
+\(B\) need no shell constraint.
+Each imposed cap contains \(W\) and costs at most a
+factor two in the denominator one-root thermal
+integral for sufficiently large \(\beta\), since
+\(p\) tends to infinity. The numerator may use the
+whole one-root Haar factors when applying its upper
+bound. Choose \(\epsilon\) to spend at most
+\(c_s/16\) for each appearance of the short collar
+term. The two-sided comparison then gives the bound
+\(\exp(K|B|-c_s\beta\lambda^r m/4)\) for the
+shell integral with its mark \(e^{c_s\beta M_S/16}\)
+and \(M_S\geq m\). The constant \(K\) is the uniform
+one-root log ratio of thermal integrals, including
+\(\log 2\) for a possibly capped root.
+
+The projected count gives \(|B_r|\leq C_l|S|(1+r)^4
+\leq C_\lambda|S|\lambda^r\). Choose
+\(m=C'|S|/\beta\), with \(C'\) large enough that the
+sum of the high-mass shell bounds is at most one.
+The mass below \(m\) costs at most
+\(e^{c_s\beta m/16}\). This proves
+\eqref{eq:ym-three-kernel-centered-root-moment},
+including with arbitrary simultaneous caps. It
+supplies thermal occupation around the actual joint
+minimum under the same reverse law and prescribed
+holds. For any uncapped set \(S\), simultaneous failure
+of its radius-\(p/\sqrt\beta\) caps costs at most
+\(b_\beta^{|S|}\), where
+\(b_\beta=\exp(-c_s p^2/(16\pi^2))\) at a larger floor.
+This follows from the corresponding lower threshold
+\(2p^2|S|/(\pi^2\beta)\) for \(M_S\). Under any preceding
+cap mask, inserting one more cap has normalized mass
+at least \(1-b_\beta\). Thus the ratio of the joint
+failure mass to the all-passing mass for those added
+caps is at most \((b_\beta/(1-b_\beta))^{|S|}\), with
+the same original Haar law and center in both terms.
+A physical plaquette can receive a curvature
+contribution from the minimum itself. Its separate
+charge persists as in
+\eqref{eq:ym-reverse-guarded-source-debit}.
+
+\emph{Temporary holds outside a free window.}
+Keep this same original center \(W\). Fix an additional
+set \(Y\) of original free roots, at arbitrary group
+values \(U_y\), and permit any preceding cap mask on
+the remaining free roots. Run the shell argument on
+those remaining roots only. The additional short
+collar mass is charged where a factor reading \(B\)
+meets \(Y\). The complete-source change at those held
+endpoints uses its same exponential incidence row.
+In the bounds for the numerator and conditional
+normalizer this adds at most
+\[
+ C\beta\sum_{i\in B,y\in Y} e^{-u d_0(i,y)}\psi(U_y W_y^{-1}) .
+\]
+Indeed a short factor meets only the fixed-radius
+collar and each long factor contains both the charged
+endpoint and a root of \(B\). Take
+\(u_1=\min(u/2,\log\lambda/l)>0\). If \(B=B_r\),
+each root of \(B\) is within \(lr\) of some root in
+\(S\). The triangle inequality and the uniform
+exponential counting row give
+\[
+ \lambda^{-r}\sum_{i\in B_r} e^{-u d_0(i,y)}
+ \leq C\sum_{o\in S} e^{-u_1 d_0(o,y)},
+\]
+using \(e^{u_1 l r}\leq\lambda^r\). The choice of the
+split between low and high \(M_S\) now increases by
+\(C\sum_{o\in S,y\in Y}e^{-u_1d_0(o,y)}\psi(U_yW_y^{-1})\).
+The two thermal partition bounds therefore give
+\begin{equation}\label{eq:ym-three-kernel-window-root-moment}
+ \log\mathbb E_{Y,\,\mathrm{caps}} e^{c_s\beta M_S/16}
+ \leq C\left(|S|+\beta\sum_{o\in S,y\in Y}
+             e^{-u_1d_0(o,y)}\psi(U_y W_y^{-1})\right).
+\end{equation}
+Here the conditional density is still the literal
+three-kernel density on the corresponding Haar
+fiber. If all additional holds are beyond distance
+\(R\) from \(S\), the sum is at most
+\(C|S|e^{-u_1R/2}\), since \(\psi\leq2\). With
+\(R\geq(4/u_1)(1+\log\beta)\) this gives a uniform
+selected cap failure price and its normalized
+passing comparison for a window, even with rough
+external current data. The center is unchanged
+across these conditional comparisons. Restoring
+all windows in a connected expansion with the
+literal physical cutoffs remains open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -49206,7 +49907,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{7ca7e1e83a}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5133b359d3}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -49759,6 +50460,16 @@ uses the full reverse law at the fixed next field and retains
 its exact minimum shifts. The axial slope in
 \ymlean{WilsonAxialBoundary} gives the nonzero shift at one
 regular output face.
+\ymlean{WilsonShortHistoryPrecision} verifies the full three-color
+classical gap at all flat backgrounds in
+\eqref{eq:ym-three-kernel-flat-gap} and the rational support budget.
+The curved comparison and supported quadratic normalization
+\eqref{eq:ym-three-kernel-supported-inverse}--\eqref{eq:ym-three-kernel-gaussian-mask}
+are analytic. They keep the exact Gaussian shift and determinant
+under overlapping mask edits. The analytic minimum estimate
+\eqref{eq:ym-three-kernel-supported-minimum} and full-Haar moment
+\eqref{eq:ym-three-kernel-centered-root-moment} use the same
+three-kernel cost and its original held-root class.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

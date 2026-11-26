@@ -5238,6 +5238,15 @@ three-kernel reverse law with the next field fixed and with arbitrary
 thermal current-root holds. It retains the exact joint minimum shift.
 The even-odd axial slope in `WilsonAxialBoundary` gives a one-face
 order-`p^2` shift at equal thermal radii.
+[WilsonShortHistoryPrecision](WilsonShortHistoryPrecision.lean) proves the
+joint classical precision bound `1/4000000000` for three width-four
+kernels, at every flat retained field and for all three colors. It checks
+the halo arithmetic at the unchanged spatial and support-size weights.
+The manuscript uses this result analytically for the supported inverse,
+determinant and true joint minimum at sufficiently small curved retention.
+It proves relative angular tails in the actual sourced Haar law with small
+current holds. The connected fluctuation and physical cutoff contributions
+to the fixed-selected Hessian remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
