@@ -259,6 +259,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRootedCenterComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatCurrentSources
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
 import Mettapedia.QuantumTheory.YangMills.WilsonSecondGeneratedSources
+import Mettapedia.QuantumTheory.YangMills.WilsonAdjacentSource
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedRegionalTail
 import Mettapedia.QuantumTheory.YangMills.WilsonCenteredHistoryMoment
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedCurrentKinetic
