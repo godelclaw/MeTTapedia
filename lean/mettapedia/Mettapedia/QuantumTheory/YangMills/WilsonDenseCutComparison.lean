@@ -15,6 +15,11 @@ A two-support covariance bound in L⁴ controls the third cumulant in
 L⁸ at the three-support tree rate. Additive cutoff interpolation keeps
 the eighth power of its score integrable in the interpolation parameter
 after taking the eighth root.
+
+For a fixed measurable cap the derivative of the uncut log partition
+minus the capped log partition is a covariance with cap failure. The
+denominator is the cap probability under the tilted law. The reference
+measure may already impose other caps.
 -/
 
 noncomputable section
@@ -51,6 +56,73 @@ theorem softened_score_eighth_le_mark {g t m : ℝ} (hg : g ∈ Set.Icc 0 1)
     _ ≤ m / w ^ 7 := div_le_div_of_nonneg_right hg8 (pow_nonneg hw.le _)
     _ ≤ m / (1 - t) ^ 7 :=
       div_le_div_of_nonneg_left hm (pow_pos hbase _) (pow_le_pow_left₀ hbase.le hwbase _)
+
+section CapComparison
+
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Appending one measurable cap keeps its conditional probability in the
+denominator of the exact change in a marked expectation. -/
+theorem integral_cond_sub_eq_cap_covariance {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] {G : Set X} (hG : MeasurableSet G)
+    (hpos : 0 < μ.real G) {F : X → ℝ} (hF : MemLp F 2 μ) :
+    (∫ x, F x ∂_root_.ProbabilityTheory.cond μ G) - (∫ x, F x ∂μ) =
+      -_root_.ProbabilityTheory.covariance F (Gᶜ.indicator fun _ => (1 : ℝ)) μ / μ.real G := by
+  classical
+  let bad : X → ℝ := Gᶜ.indicator fun _ => 1
+  have hb : MemLp bad 2 μ := (memLp_const (1 : ℝ)).indicator hG.compl
+  have hmean : (∫ x, bad x ∂μ) = μ.real Gᶜ := by
+    rw [show bad = Gᶜ.indicator (fun _ => (1 : ℝ)) from rfl, integral_indicator hG.compl]
+    simp
+  have hmarked : F * bad = Gᶜ.indicator F := by
+    funext x
+    by_cases hx : x ∈ Gᶜ <;> simp [bad, hx]
+  have hpart := integral_cond_partition hG (hF.integrable (by norm_num))
+  have hm : μ.real G + μ.real Gᶜ = 1 := by
+    simpa using measureReal_add_measureReal_compl (μ := μ) hG
+  change _ = -_root_.ProbabilityTheory.covariance F bad μ / μ.real G
+  rw [_root_.ProbabilityTheory.covariance_eq_sub hF hb, hmarked,
+    integral_indicator hG.compl, ← integral_cond_mul hG.compl, hmean, eq_div_iff hpos.ne']
+  nlinarith only [congrArg (fun z => z * (∫ x, F x ∂μ)) hm, hpart]
+
+/-- The uncut and capped partition functions use the same positive weight.
+The cap normalization is evaluated in the tilted law at the probe value. -/
+theorem hasDerivAt_logPartition_sub_cap {X : Type*} [TopologicalSpace X] [CompactSpace X]
+    [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+    {G : Set X} (hG : MeasurableSet G) {W A : ℝ → C(X, ℝ)}
+    (hW : Continuous (fun z : ℝ × X => W z.1 z.2))
+    (hA : Continuous (fun z : ℝ × X => A z.1 z.2))
+    (hd : ∀ r x, HasDerivAt (fun s => W s x) (-(1 : ℝ) * (W r x * A r x)) r)
+    (t : ℝ) (hpos : ∀ x, 0 < W t x) (hcap : 0 < (normalizedLaw μ (W t)).real G) :
+    HasDerivAt (fun s => WilsonBoundaryResponse.logPartition μ (W s) -
+      WilsonBoundaryResponse.logPartition (_root_.ProbabilityTheory.cond μ G) (W s))
+      (-_root_.ProbabilityTheory.covariance (A t) (Gᶜ.indicator fun _ => (1 : ℝ))
+        (normalizedLaw μ (W t)) / (normalizedLaw μ (W t)).real G) t := by
+  classical
+  have hμG : μ G ≠ 0 := by
+    intro hzero
+    have hz : normalizedLaw μ (W t) G = 0 := withDensity_absolutelyContinuous μ _ hzero
+    simp [Measure.real, hz] at hcap
+  let : IsProbabilityMeasure (_root_.ProbabilityTheory.cond μ G) :=
+    _root_.ProbabilityTheory.cond_isProbabilityMeasure hμG
+  let : IsProbabilityMeasure (normalizedLaw μ (W t)) := isProbabilityMeasure_normalizedLaw μ _ hpos
+  let : Nonempty X := nonempty_of_isProbabilityMeasure μ
+  have hfull := WilsonBoundaryResponse.hasDerivAt_logPartition μ 1 W A hW hA hd t hpos
+  have hcut := WilsonBoundaryResponse.hasDerivAt_logPartition
+    (_root_.ProbabilityTheory.cond μ G) 1 W A hW hA hd t hpos
+  have hmean := integral_cond_sub_eq_cap_covariance (normalizedLaw μ (W t)) hG hcap
+    ((A t).continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  rw [cond_normalizedLaw μ _ hpos hG, integral_normalizedLaw _ _ hpos,
+    integral_normalizedLaw _ _ hpos] at hmean
+  rw [← hmean]
+  have hsign : -(1 : ℝ) * expectation μ (W t) (A t) -
+      -(1 : ℝ) * expectation (_root_.ProbabilityTheory.cond μ G) (W t) (A t) =
+    expectation (_root_.ProbabilityTheory.cond μ G) (W t) (A t) -
+      expectation μ (W t) (A t) := by ring
+  rw [← hsign]
+  exact hfull.sub hcut
+
+end CapComparison
 
 section Geometry
 
