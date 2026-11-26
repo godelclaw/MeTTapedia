@@ -1,0 +1,165 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
+
+/-!
+# Relative comparison of marked partition functions across an annulus
+
+A uniform logarithmic rectangle bound on an annular partition gives
+a multiplicative comparison of its marked inner masses after integrating
+the exterior. The exterior normalizer is common to the two marks. The
+marks can be nonnegative cutoffs of arbitrarily small positive mass.
+-/
+
+noncomputable section
+set_option autoImplicit false
+open MeasureTheory
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonAnnularComparison
+
+open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
+
+private theorem abs_log_integral_sub_le {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) {F G : X → ℝ} (hF : Integrable F μ) (hG : Integrable G μ)
+    (hGpos : 0 < ∫ x, G x ∂μ) {ε : ℝ}
+    (hle : ∀ x, Real.exp (-ε) * G x ≤ F x)
+    (hge : ∀ x, F x ≤ Real.exp ε * G x) :
+    0 < (∫ x, F x ∂μ) ∧
+      |Real.log (∫ x, F x ∂μ) - Real.log (∫ x, G x ∂μ)| ≤ ε := by
+  have hlo := integral_mono (hG.const_mul (Real.exp (-ε))) hF hle
+  have hhi := integral_mono hF (hG.const_mul (Real.exp ε)) hge
+  rw [integral_const_mul] at hlo hhi
+  have hp := mul_pos (Real.exp_pos (-ε)) hGpos
+  have hFpos := hp.trans_le hlo
+  have hl := Real.log_le_log hp hlo
+  have hh := Real.log_le_log hFpos hhi
+  rw [Real.log_mul (Real.exp_ne_zero _) hGpos.ne', Real.log_exp] at hl hh
+  exact ⟨hFpos, abs_le.mpr ⟨by linarith only [hl], by linarith only [hh]⟩⟩
+
+section Annulus
+
+variable {X Y : Type*}
+    [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
+    [MeasurableSpace X] [BorelSpace X]
+    [TopologicalSpace Y] [CompactSpace Y] [SecondCountableTopology Y]
+    [MeasurableSpace Y] [BorelSpace Y]
+    (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+/-- The annular kernel and the outer weight are integrated with the same
+product measure for every inner mark. -/
+def markedMass (K : C(X × Y, ℝ)) (F : C(X, ℝ)) (B : C(Y, ℝ)) : ℝ :=
+  ∫ p, F p.1 * K p * B p.2 ∂(μ.prod ν)
+
+private theorem markedMass_log_comparison
+    (K : C(X × Y, ℝ)) (hK : ∀ p, 0 < K p) (x₀ : X) (y₀ : Y)
+    (F : C(X, ℝ)) (B : C(Y, ℝ)) (hF : ∀ x, 0 ≤ F x) (hB : ∀ y, 0 ≤ B y)
+    (hI : 0 < ∫ x, F x * K (x, y₀) ∂μ)
+    (hO : 0 < ∫ y, (K (x₀, y) / K (x₀, y₀)) * B y ∂ν) {ε : ℝ}
+    (hrect : ∀ x y, |Real.log (K (x, y)) - Real.log (K (x, y₀)) -
+        Real.log (K (x₀, y)) + Real.log (K (x₀, y₀))| ≤ ε) :
+    0 < markedMass μ ν K F B ∧
+      |Real.log (markedMass μ ν K F B) -
+        Real.log (∫ x, F x * K (x, y₀) ∂μ) -
+        Real.log (∫ y, (K (x₀, y) / K (x₀, y₀)) * B y ∂ν)| ≤ ε := by
+  let g (p : X × Y) := (F p.1 * K (p.1, y₀)) *
+    ((K (x₀, p.2) / K (x₀, y₀)) * B p.2)
+  have hG : (∫ p, g p ∂μ.prod ν) =
+      (∫ x, F x * K (x, y₀) ∂μ) *
+      (∫ y, (K (x₀, y) / K (x₀, y₀)) * B y ∂ν) :=
+    integral_prod_mul (μ := μ) (ν := ν) (fun x => F x * K (x, y₀))
+      (fun y => (K (x₀, y) / K (x₀, y₀)) * B y)
+  have hweights (p : X × Y) :
+      Real.exp (-ε) * g p ≤ F p.1 * K p * B p.2 ∧
+        F p.1 * K p * B p.2 ≤ Real.exp ε * g p := by
+    obtain ⟨x, y⟩ := p
+    have he : Real.log (K (x, y) / (K (x, y₀) * (K (x₀, y) / K (x₀, y₀)))) =
+        Real.log (K (x, y)) - Real.log (K (x, y₀)) -
+        Real.log (K (x₀, y)) + Real.log (K (x₀, y₀)) := by
+      rw [Real.log_div (hK _).ne' (mul_pos (hK _) (div_pos (hK _) (hK _))).ne',
+        Real.log_mul (hK _).ne' (div_pos (hK _) (hK _)).ne',
+        Real.log_div (hK _).ne' (hK _).ne']
+      ring
+    have h := abs_le.mp ((he ▸ hrect x y) :
+      |Real.log (K (x, y) / (K (x, y₀) * (K (x₀, y) / K (x₀, y₀))))| ≤ ε)
+    have hl := Real.exp_le_exp.mpr h.1
+    have hr := Real.exp_le_exp.mpr h.2
+    have ha := mul_pos (hK (x, y₀)) (div_pos (hK (x₀, y)) (hK (x₀, y₀)))
+    rw [Real.exp_log (div_pos (hK (x, y)) ha)] at hl hr
+    have hl' := (le_div_iff₀ ha).mp hl
+    have hr' := (div_le_iff₀ ha).mp hr
+    dsimp only [g]
+    constructor
+    · calc
+        _ = (F x * B y) * (Real.exp (-ε) * (K (x, y₀) * (K (x₀, y) / K (x₀, y₀)))) := by ring
+        _ ≤ (F x * B y) * K (x, y) := mul_le_mul_of_nonneg_left hl' (mul_nonneg (hF _) (hB _))
+        _ = _ := by ring
+    · calc
+        _ = (F x * B y) * K (x, y) := by ring
+        _ ≤ (F x * B y) * (Real.exp ε * (K (x, y₀) * (K (x₀, y) / K (x₀, y₀)))) :=
+          mul_le_mul_of_nonneg_left hr' (mul_nonneg (hF _) (hB _))
+        _ = _ := by ring
+  have hFc : Continuous (fun p : X × Y => F p.1 * K p * B p.2) := by fun_prop
+  have hGc : Continuous g := by dsimp [g]; fun_prop
+  have h := abs_log_integral_sub_le (μ.prod ν)
+    (integrable_continuous_fun _ hFc) (integrable_continuous_fun _ hGc)
+    (hG ▸ mul_pos hI hO) (fun p => (hweights p).1) (fun p => (hweights p).2)
+  change 0 < markedMass μ ν K F B ∧
+    |Real.log (markedMass μ ν K F B) - Real.log (∫ p, g p ∂μ.prod ν)| ≤ ε at h
+  rw [hG, Real.log_mul hI.ne' hO.ne'] at h
+  simpa only [sub_add_eq_sub_sub] using h
+
+/-- Relative screening applies to two marked masses with no lower bound
+on either mass beyond positivity. The common outer integral cancels in
+the ratio, even when either mark is a rare cutoff. -/
+theorem abs_log_marked_ratio_sub_le
+    (K : C(X × Y, ℝ)) (hK : ∀ p, 0 < K p) (x₀ : X) (y₀ : Y)
+    (F G : C(X, ℝ)) (B : C(Y, ℝ))
+    (hF : ∀ x, 0 ≤ F x) (hG : ∀ x, 0 ≤ G x) (hB : ∀ y, 0 ≤ B y)
+    (hI : 0 < ∫ x, F x * K (x, y₀) ∂μ) (hJ : 0 < ∫ x, G x * K (x, y₀) ∂μ)
+    (hO : 0 < ∫ y, (K (x₀, y) / K (x₀, y₀)) * B y ∂ν) {ε : ℝ}
+    (hrect : ∀ x y, |Real.log (K (x, y)) - Real.log (K (x, y₀)) -
+        Real.log (K (x₀, y)) + Real.log (K (x₀, y₀))| ≤ ε) :
+    |Real.log (markedMass μ ν K F B / markedMass μ ν K G B) -
+      Real.log ((∫ x, F x * K (x, y₀) ∂μ) / (∫ x, G x * K (x, y₀) ∂μ))| ≤ 2 * ε := by
+  obtain ⟨hFpos, hFlog⟩ := markedMass_log_comparison μ ν K hK x₀ y₀ F B hF hB hI hO hrect
+  obtain ⟨hGpos, hGlog⟩ := markedMass_log_comparison μ ν K hK x₀ y₀ G B hG hB hJ hO hrect
+  rw [Real.log_div hFpos.ne' hGpos.ne', Real.log_div hI.ne' hJ.ne']
+  obtain ⟨hFl, hFu⟩ := abs_le.mp hFlog
+  obtain ⟨hGl, hGu⟩ := abs_le.mp hGlog
+  exact abs_le.mpr ⟨by linarith only [hFl, hGu], by linarith only [hFu, hGl]⟩
+
+end Annulus
+
+/-- Restoring the common cap in two marked positive partitions costs
+only its relative missing mass under each marked law. -/
+theorem abs_log_ratio_restore_cap {A B Ac Bc ε : ℝ}
+    (hA : 0 < A) (hB : 0 < B) (hε : 0 ≤ ε) (hε' : ε ≤ 1/2)
+    (hAc : (1 - ε) * A ≤ Ac) (hAc' : Ac ≤ A)
+    (hBc : (1 - ε) * B ≤ Bc) (hBc' : Bc ≤ B) :
+    |Real.log (A / B) - Real.log (Ac / Bc)| ≤ 2 * ε := by
+  have h₀ : 0 < 1 - ε := by linarith
+  have hAp := (mul_pos h₀ hA).trans_le hAc
+  have hBp := (mul_pos h₀ hB).trans_le hBc
+  have hlog (x y : ℝ) (hx : 0 < x) (hy : 0 < y)
+      (hxy : (1 - ε) * x ≤ y) (hyx : y ≤ x) :
+      0 ≤ Real.log x - Real.log y ∧ Real.log x - Real.log y ≤ 2 * ε := by
+    have hu : x / y ≤ 1 / (1 - ε) := by
+      apply (div_le_div_iff₀ hy h₀).mpr
+      linarith only [hxy]
+    have hv := Real.log_le_log (div_pos hx hy) hu
+    have hw := Real.log_le_sub_one_of_pos (div_pos (by norm_num : (0:ℝ) < 1) h₀)
+    have hfinal : 1 / (1 - ε) - 1 ≤ 2 * ε := by
+      rw [sub_le_iff_le_add]
+      apply (div_le_iff₀ h₀).mpr
+      nlinarith only [mul_nonneg hε (show 0 ≤ 1 - 2 * ε by linarith)]
+    exact ⟨sub_nonneg.mpr (Real.log_le_log hy hyx),
+      by rw [← Real.log_div hx.ne' hy.ne']; exact hv.trans (hw.trans hfinal)⟩
+  obtain ⟨hAl, hAu⟩ := hlog A Ac hA hAp hAc hAc'
+  obtain ⟨hBl, hBu⟩ := hlog B Bc hB hBp hBc hBc'
+  rw [Real.log_div hA.ne' hB.ne', Real.log_div hAp.ne' hBp.ne']
+  exact abs_le.mpr ⟨by linarith only [hAl, hBu], by linarith only [hAu, hBl]⟩
+
+end Mettapedia.QuantumTheory.YangMills.WilsonAnnularComparison
