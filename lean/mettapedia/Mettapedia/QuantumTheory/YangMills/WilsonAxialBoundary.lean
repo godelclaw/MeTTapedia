@@ -141,6 +141,20 @@ theorem fineProfile_laplacian {n : ℕ} (h : ZMod (n + 3) → ℝ)
       fineProfile_zero, fineProfile_one, fineProfile_zero, add_sub_cancel_right]
     ring
 
+/-- The coarse Laplacian correction cancels within an even-odd fine pair.
+The reverse mean there reads the centered coarse first difference. -/
+theorem coarseProfile_fineProfile_even_step {n : ℕ} (h : ZMod (n + 3) → ℝ)
+    (c : ℝ) (x : ZMod (n + 3)) :
+    coarseProfile c (fineProfile h) (doubleCoordinate n x + 1) -
+        coarseProfile c (fineProfile h) (doubleCoordinate n x) =
+      (h (x + 1) - h (x - 1)) / 8 := by
+  have h₀ : fineSlot x 0 = doubleCoordinate n x := by simp [fineSlot]
+  have h₁ : fineSlot x 1 = doubleCoordinate n x + 1 := by simp [fineSlot]
+  rw [← h₁, ← h₀]
+  simp only [coarseProfile, fineProfile_laplacian, half_fineSlot,
+    fineProfile_one, fineProfile_zero]
+  ring
+
 def axisOne {n : ℕ} (h : ZMod (n + 3) → ℝ) (l : Link 4 n) : ℝ :=
   if l.2 = 1 then h (l.1 0) else 0
 
