@@ -1939,8 +1939,12 @@ shift retained. [Three-kernel precision](../../lean/mettapedia/Mettapedia/Quantu
 checks the joint flat gap and the fixed-weight halo arithmetic. Its
 analytic application supports the shifted Gaussian normalization and the
 nonlinear correction to the joint minimum under mask edits, with full-Haar
-angular tails around that minimum. The connected fluctuation and physical
-cutoff comparisons and growing-depth estimates remain open.
+angular tails around that minimum. [Physical cutoff compensation](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonPhysicalWindowCompensation.lean)
+checks the cellwise witness and overlap count. The accompanying analytic
+comparison restores touching windows with four ordered physical responses.
+At three kernels the full selected Hessian has a volume-uniform reserve
+at globally regular next retention. The raw physical charge and the
+completed-reference normalizers still enter the regional interface estimates.
 
 ## Status discipline
 

@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d097d289d50ed0321fb83862cdd5daf297dbcc57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d097d289d50ed0321fb83862cdd5daf297dbcc57/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d097d289d50ed0321fb83862cdd5daf297dbcc57/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d097d289d50ed0321fb83862cdd5daf297dbcc57/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -107,9 +107,10 @@ The second Wilson marginal pays center curvature and marked tails.
 Thermal completion gives a full-Haar signed reserve on one guarded
 patch with arbitrary distant retained and held data.
 Replica switching bounds discarded covariance at the first two averaged
-steps. The three-kernel reverse law has a supported minimum and Gaussian
-normalizer, with full-Haar angular tails about the minimum. Depth-uniform
-iteration, weak-to-strong entrance and continuum construction remain open.
+steps. At three kernels, touching angular windows have a connected Haar
+normalization with compensated physical cutoffs. The full selected
+Hessian has a positive reserve at regular next retention.
+Iteration, weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -391,6 +392,14 @@ through four current-pin responses \eqref{eq:ym-moving-cap-tagged-row}.
 In the actual two-layer law the same construction bounds the change
 in log partition on removing all caps, on the globally thermal
 retained and held class \eqref{eq:ym-moving-cap-joint-restoration}.
+At three kernels a finite-read center keeps the physical cutoff stencil
+explicit, while touching angular windows restore the full Haar integral.
+The resulting supported normalization controls four responses of the
+compensated physical marks, including shared links, and yields a signed
+reserve for arbitrary selected current roots at globally regular next
+retention \eqref{eq:ym-three-window-tagged-row}--\eqref{eq:ym-three-kernel-actual-selected-reserve}.
+Removing the physical compensation retains the exact minimum debit
+\eqref{eq:ym-three-window-exact-mean-debit}.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -42110,10 +42119,557 @@ fiber. If all additional holds are beyond distance
 \(R\geq(4/u_1)(1+\log\beta)\) this gives a uniform
 selected cap failure price and its normalized
 passing comparison for a window, even with rough
-external current data. The center is unchanged
-across these conditional comparisons. Restoring
-all windows in a connected expansion with the
-literal physical cutoffs remains open.
+external current data. The conditional comparisons
+all use the same center. The following expansion
+retains a curvature charge for the literal physical cutoffs.
+
+\paragraph{Connected normalization with touching angular windows.}
+\label{par:ym-three-kernel-physical-windows}
+Use the actual three-kernel cost of
+\eqref{eq:ym-three-kernel-centered-barrier}, including the complete
+current source \(Q\) and the physical tilt \(z\beta J_P\).
+The absolute source bounds also allow strengths
+\(z_q\in[0,z_*]\) independently on the physical faces.
+The next field is fixed. Take its plaquette chords and all original
+held current logs at most \(a=C_0\theta\), where \(C_0\geq1\) is fixed,
+\(\theta=p/\sqrt\beta\) and \(p=p_0(1+\log\beta)^2\).
+All older Haar roots and the complement of the held current roots
+are integrated. Write \(D\) for the full free set. Fix the parameters
+and the coupling floor before volume, all masks, source selections,
+allowed boundary data and unit frames.
+
+We construct angular caps of radius \(\theta/32\) in relative root
+coordinates, using a center with finite data reads. For any subset
+\(A\subseteq D\) keep exactly the caps at \(A\). Let \(Z^A(\mathbf u)\)
+be the actual Haar partition on this fiber with extra factors
+\[
+ \prod_x(1+u_x b_x),\qquad
+ b_x=\chi_{\mathrm{bad},x}(U)\exp(-v\beta J_x(U^{\rm c})),
+ \qquad J_x(U^{\rm c})=\sum_{q:\,q_0=x} c_q(U^{\rm c})^2 .
+\]
+Here \(0<v\leq z_*/4\) is fixed, \(u_x\in[-1,1]\), and
+\(\chi_{\mathrm{bad},x}\) is the complement of the product of the
+six frozen good face cutoffs based at \(x\).
+The field \(U^{\rm c}\) uses the finite-read centers on current
+free roots and the literal tree and held coordinates elsewhere.
+Use \(W_r(S)=\exp(r\eta(|S|+\tau_{\rm S}(S)))\) on the declared
+physical reads, including free-mask bits, cap eligibility, and
+source and mark selections. Write \(\|\cdot\|_{W_r,4}\) for the
+absolute anchored coefficient row with up to four ordered
+exterior rotations scaled by \(\beta^{-k/2}\), as in
+\eqref{eq:ym-three-kernel-supported-minimum}. At fixed depth
+there are boundedly many scale tags per projected coordinate.
+
+Let \(Z_{2,s}\) be the whole-space Gaussian partition of the
+literal second Taylor polynomial of the short log-Haar cost in
+these coordinates, including its linear force, scalar value and
+determinant. The short cost drops only the winding pairs longer
+than a specified logarithmic length. Both differences below
+have exact supported connected sums, with
+\begin{align}
+ \|\log Z^A(\mathbf u)-\log Z_{2,s}\|_{W_2,4}
+    &\leq C\beta^{-1/4},\label{eq:ym-three-window-warm-row}\\
+ \|\log Z^A(\mathbf u)-\log Z^D(\mathbf0)\|_{W_2,4}
+    &\leq C(1+\beta)^b e^{-c p^2}.\label{eq:ym-three-window-tagged-row}
+\end{align}
+The second difference carries a failed angular window or a selected
+physical mark in every contributing term. In particular the first
+line includes the full complementary Haar integral at \(A=\varnothing\)
+and \(\mathbf u=\mathbf0\). The cap and physical marks can adjoin
+or have common reads. For two edits of the admitted data in
+supports \(X,Y\) at fixed coupling and geometry, the
+mixed rectangle of either expansion has \(W_1\) row at most four
+times its displayed bound times \(e^{-\eta\operatorname{dist}(X,Y)}\).
+One coefficient reading a shared link can contribute to the
+rectangle. We retain that coefficient in the same bound.
+
+\emph{The center and the exact Haar chart.}
+Write \(H=H_s+T\) for the group cost, where \(T\) consists of
+the complete source pairs of length greater than
+\(L=\lceil C_L(1+\log\beta)\rceil\). Take the absolute pair moment
+from the proof of \eqref{eq:ym-three-kernel-supported-inverse}
+at every frequency truncation. Every restricted pair row is
+bounded by the same moment. The centered shell proof and
+the supported stationary equation therefore apply to \(H_s\),
+with the same fixed small curvature radius after decreasing it
+if needed. In particular its true group minimizer \(W_s\)
+has an aligned root logarithm series \(x_s\) of \(W_5\) incidence
+at most \(Ca\), also in the small complex slots used in
+\eqref{eq:ym-three-kernel-supported-minimum}.
+
+Truncate that series on each output at a fixed label cost
+\(|S|+\tau_{\rm S}(S)\leq K_0\). The truncated \(x^{\rm c}\)
+has the same \(W_5\) bound. Its \(W_4\) tail is at most
+\(C a e^{-\eta K_0}\), and its complete reads are in a fixed
+ball around each output. Put \(W_i^{\rm c}=\exp(x_i^{\rm c})R_i\)
+on a free root, with \(R_i\) the actual aligned link.
+Use \(U_i=r_i W_i^{\rm c}\) with exact right Haar translation
+on every free root. Evaluate each literal kernel and physical
+mark at this actual \(U\).
+For a retained gauge transformation, lift its frames through
+the parity cells. The aligned forces transform at their root
+frames and each Hessian block transforms at its two endpoints.
+The products in the supported inverse and the substitutions
+in the stationary equation have this same covariance. Use
+whole color blocks on each physical support when truncating
+the series. Since the support cutoff uses only the declared
+read geometry, \(W^{\rm c}\) transforms as an actual link field.
+The relative root rotations transform by conjugation, which
+preserves the angular caps and product Haar.
+The cap \(\angle r_i\leq\theta/32\) is independent of the
+exterior variables in this chart. Outside the cap failure set
+\(\|U_i-W_i^{\rm c}\|\leq\theta/32\), by the chord bound
+on unit quaternions. Choose \(K_0\) so the cap contains the
+radius-\(\theta/64\) ball about \(W_{s,i}\) and failure implies
+angle at least \(\theta/64\) from \(W_{s,i}\). This uses the
+bi-invariant angles and the fixed comparison of log differences.
+
+The actual normalized short precision at \(r_i=\exp(0)\)
+is a \(W_5\)-small perturbation of the aligned short classical
+one, together with the already priced short source. This follows
+by substituting the supported \(O(a)\) center series into the
+primitive third responses and the Haar and radial second
+responses. It uses the finite stencils and the absolute length
+moment for the shorter winding terms. Thus the padded
+precision and its inverse have the uniform spectral and
+\(W_5\) endpoint and internal-read bounds of the three-kernel
+construction, with fixed enlarged constants. In the Taylor
+Gaussian, use scaled variables \(y_i=\sqrt\beta\log r_i\).
+Its mean \(\mu\) is minus the padded inverse applied to the
+scaled free force. This force is zero at \(W_s\) in the group
+cost. At the relative origin the extra chart force is zero.
+In the translated chart, the relative log of \(W_s\) is
+\(\log(\exp x_s\exp(-x^{\rm c}))\). Its \(W_4\) incidence
+is at most \(C a e^{-\eta K_0}\), by the convergent local
+log and exponential series with one tail occurrence.
+The same segment estimate with the supported Hessian
+therefore gives \(\|\mu\|_{W_4}\leq C p e^{-\eta K_0}\)
+and \(\|\mu\|_{W_5}\leq C p\), including their internal-read
+bounds. These constants can be taken independent of \(K_0\)
+because the center truncation is a subseries. Increase \(K_0\)
+so the absolute unweighted row of the mean is at most \(p/256\).
+The determinant and the force pairing in \(Z_{2,s}\) retain
+the complete actual reads, by the supported trace and inverse
+construction. The phase-space and Haar chart constants are kept.
+
+\emph{The literal window masses.}
+Choose \(R=\lceil C_R(1+\log\beta)\rceil\) in the projected
+metric, larger than the distance in
+\eqref{eq:ym-three-kernel-window-root-moment} and a fixed
+primitive margin. Join failed seeds at distance at most
+\(2R+r_s\), with \(r_s=O(1+L)\) a bound on the diameter
+of the free reads of a short factor or a cell mark.
+For a connected seed set \(B\) use the union of their
+radius-\(R\) balls, intersected with \(D\), as its window
+\(I_B\). Distinct components have disjoint windows and
+no short cost factor or cell mark reads two. At a fixed
+exterior use exactly the short-window replacement density
+\eqref{eq:ym-capped-window-replacement}, with the cap and
+failure tests in \(r_i\). Its denominator is the short
+all-passing conditional integral on \(I_B\).
+
+For a tested subset of seeds, fix the window exterior
+at any allowed group values. All temporary exterior holds
+are at distance greater than \(R\) from those seeds.
+Apply the proof of \eqref{eq:ym-three-kernel-window-root-moment}
+at the short group minimum. Each imposed cap contains
+the radius-\(\theta/64\) ball around that minimum, so the
+one-root denominator comparison costs at most two. A failed
+cap forces an angle at least \(\theta/64\) there. The rest of
+the shell proof is unchanged: its pointwise erasure and its
+fixed-exterior denominator need only these two ball bounds.
+The resulting conditional joint failure estimate is
+\(b_\beta^{|Q|}\) on every tested set \(Q\), with
+\(b_\beta=e^{-c_A' p^2}\), also with other caps present.
+The successive cap ratios thus give, after raising the floor,
+\begin{equation}\label{eq:ym-three-window-mass}
+    \int d\sigma_B\leq e^{-c_A p^2|B|},\qquad c_A=c_A'/2>0.
+\end{equation}
+Both masses in this comparison are local conditional masses
+of \(H_s\) at the same fixed exterior.
+
+The short energy variation under at most four original
+complex probes of radius \(c_*/\beta\) is at most
+\(C\beta\) times their total radii in a window cost. Each
+direct link read has a uniform incidence row. The total
+center change over the roots read by that window is bounded
+by the same probe radii times a constant, by the marked
+incidence of the center series and Cauchy's bound at scale
+\(a\). At an arbitrary real mean the exact kernel integral
+has relative variation at most \(e^{s\|\Delta M\|}-1\)
+when its complexified mean is moved by \(\Delta M\).
+Use this for both the numerator and normalization, even
+when a mean vanishes. Thus the absolute continued replacement
+mass is bounded by three times \eqref{eq:ym-three-window-mass}
+for fixed small \(c_*>0\). Angular cuts remain fixed in these
+variables. The explicit read halo includes the short stencils,
+the cap-mask tests in the seed adjacency and the finite center
+reads of all its factors. Its cardinality plus tree length is
+bounded by \(C(1+R+L)^4 |B|\) with a larger fixed \(C\),
+since the balls can be joined along a spanning tree of the
+failed-seed component. This applies also if the halo wraps.
+
+\emph{Cutoff witnesses on intersecting cells.}
+At a configuration with failed current roots \(F\), a nonzero
+physical bad cell reads a face of chord at least \(\theta/2\).
+The same face-threshold event supports its nonzero ordered
+cutoff contacts up to order four. When every face is in the
+lower plateau, all first through fourth derivatives of its
+scalar polynomial vanish, including at the plateau endpoint.
+Each face not touching \(F\) changes chord between \(U\)
+and \(U^{\rm c}\) by at most \(4\theta/16\), by telescoping
+the actual ordered unit letters. Thus at a bad cell not incident
+to \(F\), \(J_x(U^{\rm c})\geq\theta^2/16\).
+There are at most \(64|F|\) incident cells. This includes
+duplicated use of one link by different marked cells.
+\ymlean{WilsonPhysicalWindowCompensation} checks both the
+geometric comparison and the product inequality
+\begin{equation}\label{eq:ym-three-window-physical-birth}
+ e^{-c_Ap^2|F|}\prod_{x\in M} b_x
+ \ \leq\ e^{-c_Ap^2|F|/2}e^{-d p^2|M|},
+ \qquad d=\min(c_A/128,v/16)>0.
+\end{equation}
+For the comparison with all failed roots, including older
+ones, use the additional factor \(e^{-c_Ap^2|F_{\mathrm{old}}|}\)
+from their own angular prices. This gives the same bound
+with half the price left at every angular seed.
+In differentiated products, derivatives of the positive damping
+factor keep it as a factor, and derivatives of the cutoff have
+the same witness consequence. The four-contact loss in any
+fixed ordered word is polynomial in \(1+\beta\), by the small
+center log chart and polynomial cutoff derivatives. We estimate
+these contacts by real differentiation, using the analytic probes
+only for the other factors. In particular the physical cutoff
+is evaluated on the real group arguments in its finite halo
+throughout the estimate.
+
+\emph{Exact connected sums and responses.}
+For a compatible family of seed components \(\Gamma\), replace
+their windows in an all-capped root configuration by the
+variables of \(d\sigma_B\). Evaluate the long factors and
+physical marks on that replaced configuration. In the actual
+all-capped short law integrate these replacements and multiply
+by the exact long product \(\prod_f(1+e^{-t_f}-1)\) and
+the physical product \(\prod_x(1+u_x b_x)\).
+The sum over \(\Gamma\) with seeds outside \(A\) equals
+\(Z^A(\mathbf u)/Z_s^D\). Indeed conditioning the all-capped
+reference on the common window exterior cancels every
+conditional all-passing denominator. The remaining integrals
+have exactly the failure mask in \(\Gamma\); summing these
+masks gives the original integral. This is the identity
+\eqref{eq:ym-capped-window-exact} with the added physical
+product and the present exact coordinate translation. Long
+factors can read several replacement windows. Keep each such
+factor once, with all its actual arguments.
+
+For completeness, use the following bounds in the Gaussian
+forest count of the restored numerator. Write the short
+all-capped reference using \(Z_{2,s}\) and the product of
+its angular indicators and its exact exponential Taylor
+remainders. The separate indicators permit clipping each
+Gaussian variable in the remainders and in the other marks.
+Split the supported covariance at a fixed label cost into a
+positive finite-radius core and an arbitrarily small tail
+at weight \(W_{9/2}\). Identity padding applies at masked
+roots. The core inverse on any active set, after forest
+weakening, has absolute row bounded by a polynomial of the
+chosen radius. Use its finite-propagation Neumann sum and
+the uniform spectrum from the three-kernel inverse.
+Thus the exponentially decaying tail fits the determinant
+and inverse coefficient bounds of
+\hyperref[par:ym-warm-varying-exterior]{the warm expansion}.
+For the nonzero Gaussian mean declare all near reads on each
+activated coordinate up to label cost \(K_\mu\log(2+p)\).
+The near mean has absolute size at most \(p/256\).
+The far mean with its labels has small \(W_{9/2}\) row by
+the \(W_5\) bound and choice of \(K_\mu\). At the real
+core law the product-density majorant is centered at the
+near mean. Expand the covariance tail by the trace log and
+inverse series, and the mean tail by the exact linear and
+quadratic density correction of
+\hyperref[par:ym-capped-window-recombination]{the window expansion}.
+The spare covariance and mean radii allow the same argument
+on the complex probes with the near data in their declared
+read sets. The coefficients of the forest derivatives have
+the endpoint factorial cost \(\prod_i d_i!\) and a fixed
+factor per edge besides its actual supported covariance
+entry. Internal marks on a covariance or mean tail are
+counted by its incidence row and rooted at an active endpoint.
+
+Each activated Gaussian variable costs at most
+\(D_\beta=\exp(C(1+\log(2+p))^4)\) for near reads
+and the product density majorant. This has
+\(D_\beta=\beta^{o(1)}\). The pure cap-failure factors
+of this Gaussian expansion cost \(Ce^{-c'p^2}\) per
+distinct failed root, since the fixed centered cap radius is
+\(p/32\). The smooth short remainder row is at most
+\(C\beta(D_\beta\theta)^3\). These factors use Taylor
+monomials of the clipped relative logs, so the near mean
+charge is paid only on activated slots. A coefficient of a
+winding pair with \(b_f\) ordered letters uses the original
+letter support and the terms of the substituted center
+series. Expanding its live variables in the short or long
+Taylor factors costs at most \(e^{C D_\beta\theta b_f}\)
+and fixed powers of \(b_f\). Replaced window letters remain
+inside their window integral. Their norms and the undeveloped
+letters are bounded by one on the real group. Only activated
+center terms append their supported labels. The word moment
+absorbs \(W_{9/2}\), the activation factor and these powers
+of length. Therefore the long insertion row is at most
+\(C(1+\beta)^{b_T}e^{-\delta_T L}\) with fixed \(\delta_T>0\).
+Keep all possible free reads of a long factor in the overlap
+test, so its replaced arguments can be recovered from the
+same overlap component. Its near Gaussian halos still occur
+only at the variables activated in its monomial.
+
+A physical factor whose cell misses failed seeds costs
+\(e^{-v p^2/16}\) on the real clipped fields if it is nonzero.
+It reads a finite stencil with the finite center halos.
+If it uses any replaced coordinate include it in that
+window's overlap component. The physical factors incident
+to failed seeds can all be attached to their unique window.
+There are at most \(64|B|\) such factors for seed component
+\(B\). Their possible selections cost at most \(2^{64|B|}\).
+Equivalently enlarge every physical mark envelope by
+\(e^{d p^2/2}\) and still keep a fixed positive fraction
+of each angular birth exponent, by
+\eqref{eq:ym-three-window-physical-birth}. These bounds
+include physical marks with only fixed reads, which are
+scalar factors with declared labels. All window marks are
+bounded on their active exterior roots by clipping. Their
+active near-mean halos and covariance core halos enlarge
+their support cost only to \(C(1+R+L)^4 |B|\) at a larger
+floor. The full fixed exponential density charge of these
+halos and the possible seed sets is paid by choosing \(p_0\)
+after the geometry and rates. In fact this cost is at most
+\(C_W(1+\log\beta)^4 |B|\) before the angular price.
+Choose \(p_0^2\geq16 C_W/c_A\) after increasing \(C_W\)
+to include the fixed weight and degree counts. The resulting
+window row remains small even with a factor
+\(e^{c_A p^2/8}\) per selected window.
+
+All these rows are evaluated before the volume and support
+choices. At finite truncation group the overlap components
+on the declared free reads and weaken Gaussian blocks
+between components by the forest formula
+\cite[Theorem~III.1]{abdesselam-rivasseau-forest}.
+The covariance stays between fixed positive bounds under
+path-minimum weakening. The finite-volume forest evaluations
+lie in a compact subset of the positive matrices. The bounded
+mark expectations are smooth in the edge parameters on a
+neighborhood there. Use a smooth extension for the formula
+on the whole parameter cube. At fixed exterior, different
+forest components factor. The compatibility tests retain uniqueness
+of each original factor and of each angular seed component.
+The declared sets include their incompatibility collars.
+The attached physical marks near seeds are assigned within
+their own components. Thus disjoint compatible unions recover
+exactly the original selection, even when the physical cells
+share links. The overlap-tree child count costs
+\(e^{\epsilon |S|}\) on a parent of support \(S\) with total
+input row \(\epsilon\). At each active Gaussian root the
+forest child-order factorial cancels \(d_i!\), with at most
+the extra incoming flag \(k_i+1\) for \(k_i\) children.
+The residual cost at a component is bounded by
+\((1-K_C\epsilon)^{-|S|-1}\) for fixed weighted edge row
+\(K_C\), as in the warm count. The counts close at a fixed
+small \(\epsilon\) using the spare size weight from
+\(W_{9/2}\) to \(W_3\). The hard-core cluster criterion
+\cite[Theorem~1]{ueltschi-cluster-expansions} with one
+further size penalty gives the supported log at \(W_3\),
+using an input weight strictly above \(W_3\) before that
+penalty. The incompatibility factor is \(-1\) for forbidden
+pairs and zero otherwise. The anchored row at this weight
+pays a penalty \(\eta|S|/4\) by summing through the declared
+reads of the first polymer. Thus the exponential absolute
+mass and the incompatibility criterion hold on each finite
+torus. Absolute rows justify the frequency and series
+limits. On the real interval of mark parameters the positive
+all-capped submass determines the real log. It is positive
+even for \(u_x=-1\), since on that domain every nonzero
+physical mark is strictly smaller than one.
+
+For terms with no window, long-factor or physical tag,
+the Gaussian expansion admits complex exterior slots of
+radius \(c_1 a\), including the actual center and force.
+Cauchy after thermal scaling costs \(C_k/p^k\). The termwise
+sum of slot positions is paid by the size margin from \(W_3\)
+to \(W_2\). Thus the pure warm row and its four responses
+cost \(C(\beta D_\beta^3\theta^3+e^{-c'p^2})\).
+For terms with a long tag use radius \(c_*/\beta\) on the
+analytic factors. Increase \(C_L\) before \(p_0\) to pay
+the fixed polynomial from four probes at this radius and
+leave a \(C\beta^{-1}\) row. The long cost can also use
+this bound in terms carrying a window or physical mark.
+For those tags the analytic factors have the same smaller
+probe radius, and the real cutoff contacts cost at most a
+fixed power of \(1+\beta\) in four slots. The marked
+enhancements above leave a factor \(e^{-c p^2}\) after
+these responses. This proves \eqref{eq:ym-three-window-warm-row}.
+Changing cap eligibility or introducing physical parameters
+leaves every diagram with neither tag unchanged. Thus the
+same count gives \eqref{eq:ym-three-window-tagged-row}.
+Use all labels on the common geometry, assigning coefficient
+zero when a free-mask or eligibility test fails. These tests
+are part of the declared reads.
+For two data edits take the common labels and subtract the
+four values. Terms missing either edit cancel, since all
+normalizers, covariance reads, held data and center reads
+were declared. The remaining terms spend one spare spatial
+weight to pay the distance between the edits.
+
+For two distinct cells the coefficient of \(u_x u_y\) in
+the log at \(\mathbf u=\mathbf0\) is the covariance of the
+two compensated marks under the actual normalized law on
+that fiber. It has the same four-response estimate, with
+an additional factor \(e^{-\eta d(x,y)}\) by the joined
+support. The coefficient count uses the marked enhancement
+at both cells and includes shared plaquette links. This is
+also a connected comparison for scalar changes of the
+physical cutoff selection in any two adjoining regions.
+
+There is an unweighted physical-cutoff version at a
+specified center margin. At every cell used as a physical
+mark, require all six chords of \(U^{\rm c}\) at most
+\(\theta/4\). In the absence of an incident failed root
+the corresponding chords of the variable field are at most
+\(3\theta/8\). The raw bad cutoff and its first four contacts
+then vanish. Use the raw \(\chi_{\mathrm{bad},x}\) as the
+physical mark, assigning every nonzero factor to an
+incident angular window. Its selected count is at most
+\(64|B|\) at that window. The proof with enhancement
+\(e^{c_Ap^2/256}\) per mark gives the same two connected
+bounds with changed constants. Taking \(u_x=-1\) gives
+the exact literal good cutoffs at any selected subset of
+these cells. Positivity holds by the all-capped submass,
+where these cutoffs equal one. The margin is imposed only
+where this raw version is used.
+
+\paragraph{A full three-kernel signed reserve and the physical charge.}
+\label{par:ym-three-kernel-fixed-selected-reserve}
+Let \(S\) be any selected current root set at the same
+globally regular next field and with the same thermal held
+logs, including those on \(S\). Let \(G_S\) be the negative
+log of its actual marginal chart density at fixed next
+retention, with the selected Haar Jacobian. Set
+\(\gamma=\texttt{uniformConditionalRate}(4)=1/(589896\pi^2)\).
+For a coupling floor before every volume, set, field and
+frame at this depth, one has
+\begin{equation}\label{eq:ym-three-kernel-actual-selected-reserve}
+       D^2 G_S[A,A]\geq \beta\gamma\sum_{i\in S}\|A_i\|^2 .
+\end{equation}
+To see this, at a flat retained field the Lean theorem
+\path{fixed_three_tangent_current_lower} averages
+\eqref{eq:ym-three-kernel-flat-gap} with the complete
+classical current Gram bound from
+\ymlean{WilsonCurvedCurrentKinetic}. It gives
+\(2\gamma\) times current mass plus \(g_*/2\) times
+joint mass. The localized box argument for curved retention
+preserves the current mass as well as total mass, since
+the squared partition sums to one at each such root.
+Choose the box and the regular radius so the box and
+curvature errors spend at most \(g_*/16\) each. At a
+sufficiently large floor the normalized radial, source and
+small root log changes each spend at most \(g_*/16\),
+using the bounds in the three-kernel precision construction.
+They apply also after restricting the source to its short
+terms. The resulting group Hessian in the original aligned
+logs at the true minimum of \(H_s\) is at least
+\(2\beta\gamma\) times current mass. For a variation of
+the selected logs, differentiate its free stationarity
+equation. Its minimum Hessian is the actual Schur form,
+obtained by inserting the free derivative of the center.
+That direction has the given selected coordinates, so
+its current mass is at least \(\sum_{i\in S}\|A_i\|^2\).
+
+In \(\log Z_{2,s}\) the quadratic minimum differs from
+the true group minimum by a supported \(C^4_\beta\) row
+\(C\beta a^3\sum_{k=0}^4(\sqrt\beta a)^{-k}+C a^2\).
+The first bound is the stationary Taylor comparison of
+\eqref{eq:ym-three-kernel-supported-minimum} in the
+translated chart. The free force is retained there.
+For the second term, add the log Haar factors along a
+scalar interpolation at the stationary point. Their value
+after the common Haar constant is removed is quadratic
+in its relative logs. Their supported row and derivatives
+cost \(Ca^2\) on the same probe disks. The inverse bound
+keeps the Hessian positive along this interpolation.
+The determinant has a bounded value row on the disks of
+radius \(c_1 a\), by the supported trace formula. Its
+first and second unscaled response rows are at most
+\(C/a\) and \(C/a^2\), using the spare size weight for
+the slot counts. Both are \(o(\beta)\). The phase-space
+count is constant for the given mask.
+Passing from ordered left responses to the selected log
+Hessian costs the bounded exponential chart factor and the
+first-response acceleration contact. The log Haar cost of
+selected coordinates has a separate bounded row. Finally
+apply \eqref{eq:ym-three-window-warm-row} with no cap or
+physical mark. Its second-response contribution is
+\(O(\beta^{3/4})\) after undoing thermal scaling. The
+combined error divided by \(\beta\) is bounded by
+\(C(\beta^{-1/4}+p^3/\sqrt\beta+p^{-2}+(1+p)^2/\beta)\)
+in the absolute row. This row bounds the quadratic form
+by the counting mass. Choose the floor so this error is
+smaller than \(\gamma\) to obtain
+\eqref{eq:ym-three-kernel-actual-selected-reserve}.
+
+The partition in this argument is the full sourced Haar
+partition. Inserting the sum of the original smooth cell
+sectors gives the same integral by
+\(\chi_{\mathrm{good},x}+\chi_{\mathrm{bad},x}=1\).
+For the signed Hessian of the whole reconstructed density,
+the cutoff derivatives cancel by differentiating the finite
+sum of the literal sector products.
+Differentiation of the remaining normalized partition gives
+the exact \(\mathbb E[g_S'']-\operatorname{Var}(g_S')\)
+identity, with the selected Haar contact retained. Bounds
+for individual regional terms are the marked comparison
+above and its explicit compensator.
+
+Indeed restoring an uncompensated bad cutoff multiplies
+\(b_x\) by \(\exp(v\beta J_x(U^{\rm c}))\). For a union
+of marked cells let \(P_M\) be its base faces. For zero
+or sufficiently small original physical tilt, testing the
+new sourced minimum at the old actual minimizer \(W\) gives
+\(m_0-m_{2v}\geq 2v\beta J_{P_M}(W)\), in the original
+conditional coordinates with the old source fixed.
+The relative field difference between \(U^{\rm c}\) and
+\(W\) is bounded by \(C a(e^{-\eta K_0}+e^{-\delta_T L})\).
+The second tail follows by subtracting the normalized
+stationarity equations, using their common supported
+contraction and the winding tail force, which is \(O(a)\)
+times its exponential length price. Telescoping the
+face chord and using \((r+s)^2\leq2r^2+2s^2\) bounds
+the exact compensator exponent by
+\begin{equation}\label{eq:ym-three-window-exact-mean-debit}
+ v\beta J_{P_M}(U^{\rm c})\leq
+ m_0-m_{2v}+C v p^2(e^{-\eta K_0}+e^{-\delta_T L})^2|M| .
+\end{equation}
+In a nonzero original tilt this uses the two corresponding
+minima separated by \(2v\). Both stay inside the source
+interval. This is the same true joint minimum shift as in
+\eqref{eq:ym-reverse-guarded-source-entropy}. One may make
+the last term a fixed small fraction of the marked birth
+price by increasing \(K_0\) before volume. The minimum
+shift itself remains in the ledger. For the outer pin
+average, exponentiate the bound and use
+\eqref{eq:ym-reverse-guarded-source-entropy} on the same
+conditional fiber. The factor \(e^{m_0-m_{2v}}\) is then
+bounded by \(e^{C v|P_M|}\) times the actual conditional
+expectation of \(e^{2v\beta J_{P_M}(U)}\). Disintegration
+under the same fixed-next law bounds the mean restored
+charge on the thermal pin event by that union source
+moment times \(\exp((C v+\varepsilon p^2)|M|)\), with
+\(\varepsilon>0\) as small as specified in the center tail
+and coupling choices. This retains the actual joint source
+and applies to overlapping windows with distinct marked
+cells.
+The exact raw completed-reference regional denominators,
+boundary estimates at rough retained interfaces and a
+uniformly iterating version of the reserve still require
+estimates. The sign result here holds at three kernels with
+the globally regular next field and thermal selected logs.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -49907,7 +50463,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5133b359d345e7e9d6c9b252ee67d242fd78ec28/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5133b359d3}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/d097d289d50ed0321fb83862cdd5daf297dbcc57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d097d289d5}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -50470,6 +51026,17 @@ under overlapping mask edits. The analytic minimum estimate
 \eqref{eq:ym-three-kernel-supported-minimum} and full-Haar moment
 \eqref{eq:ym-three-kernel-centered-root-moment} use the same
 three-kernel cost and its original held-root class.
+\path{fixed_three_tangent_current_lower} adds a simultaneous
+current-coordinate reserve in the classical form.
+\ymlean{WilsonPhysicalWindowCompensation} proves the actual ordered
+plaquette witness and incidence bound in
+\eqref{eq:ym-three-window-physical-birth}.
+The finite-read Haar translation, connected normalization with physical
+marks, and integrated three-kernel Hessian in
+\eqref{eq:ym-three-window-warm-row}--\eqref{eq:ym-three-window-exact-mean-debit}
+are manuscript arguments. They use globally regular next retention
+and thermal selected logs. The original physical sector sum keeps
+all cutoff contacts in the full marginal.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
