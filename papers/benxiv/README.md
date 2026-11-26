@@ -1840,10 +1840,13 @@ weighted covariance rows involving a cutoff score cost $o(\beta)$,
 including mixed rows with the sourced detour scores. All positive
 cutoff powers use the true dense support and its normalizer. The result
 allows one face-coordinate Haar reindexing in the full integral.
-The smooth signed reserve and the sparse-sector reconstruction remain
+At flat retention with small thermal pins, the summed smooth signed
+response differs from the actual uncut sourced one by
+$O(\beta^{49/50})$. The dense matched law inherits a positive selected
+logarithm Hessian in every volume. A separate local score comparison
+pays one detour in a regular guard with arbitrary distant curvature.
+Sparse-interface normalizers and the depth-uniform running step remain
 open.
-Current reference normalization across mixed sectors and the running
-signed reserve remain open.
 
 ## Status discipline
 

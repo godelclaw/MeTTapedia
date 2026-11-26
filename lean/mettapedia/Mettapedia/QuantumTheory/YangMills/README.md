@@ -5093,7 +5093,18 @@ An analytic two-copy comparison with the complete source
 sums the cutoff-score covariance over all separations on the
 dense cut, including its mixed rows with the sourced detour score.
 Long winding factors and the detour increments retain their exact
-positive pair expansions. The smooth signed response remains open.
+positive pair expansions.
+[WilsonDenseCutComparison.lean](WilsonDenseCutComparison.lean)
+proves a three-support tree bound from an $L^4$ covariance estimate,
+with $L^8$ input marks, including overlapping supports. Its scalar
+soft-cutoff score bound keeps the eighth-root singularity integrable
+along the additive interpolation. The analytic application compares
+the actual sourced dense-cut and uncut signed responses at the first
+generated scale, with weighted row error $O(\beta^{49/50})$ at flat
+retention and small thermal pins. It gives a positive dense-cut reserve
+for arbitrary selected current logarithms in that small class. The local
+guarded detour estimate allows rough distant fields. The normalizers
+of sparse interfaces and the depth-uniform step are open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

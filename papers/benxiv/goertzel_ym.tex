@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb8cc0959d2a655a0cf69b1d82cef525927c475/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb8cc0959d2a655a0cf69b1d82cef525927c475/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb8cc0959d2a655a0cf69b1d82cef525927c475/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fcb8cc0959d2a655a0cf69b1d82cef525927c475/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -34851,8 +34851,376 @@ give the quadratic bound by \(2xy\leq x^2+y^2\).
 Here \(C\) precedes volume and \(D_\beta=o(\beta)\).
 This conclusion holds uniformly in volume on the dense
 first-generated cut at flat retention and on the stated
-smaller thermal pin class. The smooth signed reserve
-and the sparse mixed-sector reconstruction remain open.
+smaller thermal pin class.
+
+\paragraph{Signed comparison on the dense sourced cut.}
+\label{par:ym-dense-cut-signed-comparison}
+In the same flat-retained two-layer setting let \(A^\#\)
+be the joint weight with the literal older Haar variables
+and current marginal \(A\). Write
+\(T=\sum_D\alpha_D\Gamma_D\), \(J_G=\prod_{f\in G}g_f\),
+\(Z_{\rm d}=\int A^\# e^T J_G\), and
+\(Z_{\rm u}=\int A^\#\), over the same complementary
+Haar coordinates at the chosen thermal pins.
+There are \(a_1>0\), \(C<\infty\) and a coupling floor
+before the torus, flat holonomy, source, pins and masks
+such that
+\begin{equation}\label{eq:ym-dense-cut-signed-comparison}
+ \begin{aligned}
+ \sup_\ell\sup_{\rm frames}|D_\ell\log(Z_{\rm d}/Z_{\rm u})|
+   &\leq C\beta^{49/50},\\
+ \sup_\ell\sum_k e^{a_1 d_0(\ell,k)}
+          \sup_{\rm frames}|D_{\ell k}\log(Z_{\rm d}/Z_{\rm u})|
+   &\leq C\beta^{49/50}.
+ \end{aligned}
+\end{equation}
+The probes are ordered left rotations of held current
+links, with the same freedom of repeated slots as
+\eqref{eq:ym-curved-older-hessian-row}. Here \(d_0\) is
+the projected root metric and one can take
+\(a_1=a/24\) from \eqref{eq:ym-dense-cut-bounded-cov}.
+The log ratio uses both exact partitions, including their
+scalar values. The estimate concerns its derivatives.
+
+\emph{A three-mark consequence of the exact pair bound.}
+For three marks of nonempty declared supports \(X_i\), let
+\(\tau\) be the minimum tree length on their three labels,
+with edge lengths \(d_0(X_i,X_j)\). Cutting the longest
+edge of a minimum tree gives a separation of at least
+\(\tau/2\) across its two parts. Any shorter edge crossing
+the cut could replace that edge. The third cumulant equals
+the covariance of the singleton mark with the product of
+the other two centered marks. By H\"older,
+the \(L^4\) norm of that product is at most four times
+the product of the two original \(L^8\) norms. Also
+\(|X_i\cup X_j|^3\leq8|X_i|^3|X_j|^3\).
+With the \(L^4\) form of \eqref{eq:ym-dense-cut-bounded-cov},
+\begin{equation}\label{eq:ym-dense-cut-three-tree}
+ |\operatorname{Cum}_3(F_1,F_2,F_3)|\leq
+ 32(C_\beta+2)e^{-a\tau/6}
+        \prod_{i=1}^3 |X_i|^3\|F_i\|_8 .
+\end{equation}
+Lean checks the result from the two-support premise in
+\ymlean{WilsonDenseCutComparison}. Empty-support marks
+are constant, and overlapping supports are allowed.
+
+If the marks have declared anchors and support radii
+\(r_i\), then \(\tau\geq\tau_{\rm anc}-2\sum_i r_i\),
+where \(\tau_{\rm anc}\) is the tree length of their
+anchors. This follows for each labelled tree by the
+triangle inequality for the point metric. At one fixed
+anchor the sum of \(e^{-a\tau_{\rm anc}/12}\) over the
+other two is at most three times the square of the
+uniform exponential root count at rate \(a/12\), by the
+three tree choices. Thus one can sum the cumulant at
+weight \(e^{a_1 d_0(\ell,k)}\) for the two probed anchors,
+charging a factor \(e^{a r_i/3}\) to each mark's support.
+The analogous two-mark bound charges \(e^{a r_i/3}\)
+and a single exponential root count. The radius and
+cardinality factors of supported winding marks fit in
+the established exponential word budgets.
+
+\emph{Additive interpolation of the physical cuts.}
+First set \(T=0\). For \(0\leq s\leq1\) replace each
+\(g_f\) by \(g_{f,s}=1-s+s g_f\) in the actual weight.
+The cap plateau remains one and \(1-g_{f,s}\leq1-g_f\).
+The same auxiliary deletion argument and replica proof
+therefore give \eqref{eq:ym-cut-detour-marked} for the
+single marked tests and \eqref{eq:ym-dense-cut-bounded-cov}
+uniformly along this interpolation. This application
+uses the un-erased sourced weight even at \(s=0\).
+The one-face parameter score for \(s<1\) is
+\(R_{f,s}=(g_f-1)/g_{f,s}\).
+The scalar inequality in \ymlean{WilsonDenseCutComparison}
+gives \(g_{f,s}|R_{f,s}|^8\leq(1-s)^{-7}m_f\).
+Omitting that face and the cuts that meet its test
+cavity, then restoring the exact partition, yields
+\[
+ \|R_{f,s}\|_8
+ \ \leq\ r_\beta^{-1/8}e^{-kp^2/192}(1-s)^{-7/8}.
+\]
+The final power integrates to eight. The argument
+keeps the literal \(s=1\) partition.
+
+In the joint law put \(S_\ell=D_\ell(-\log A^\#)\)
+and \(H_{\ell k}=D_{\ell k}(-\log A^\#)\).
+At fixed field and probes these are fixed marks while
+\(s\) moves. The derivative of their mean is a sum of
+covariances with the \(R_{f,s}\); the derivative of the
+score covariance is a sum of third cumulants with
+the same scores. These identities follow by
+differentiating the normalized expectation on \(s<1\).
+The primitive factors have absolute first and second
+rows \(C\beta\) and \(C\beta^2\), using the direct
+normalized-kernel scores and contacts. The complete
+source satisfies the same envelopes with the
+supported word moments, including the second probed
+link in the second row. For the contact term sum the
+two-mark bound over the cutoff anchor with one
+exponential root count, then over the second probe
+using the diameter of the differentiated support.
+For the covariance term use
+\eqref{eq:ym-dense-cut-three-tree}. Integrating the
+parameter gives a change of at most
+\[
+ C\beta^2(C_\beta+2)r_\beta^{-1/8}e^{-kp^2/192}
+\]
+in the weighted row of the smooth signed response,
+and the same envelope for the first score.
+Bounded convergence of the smooth marks at fixed
+volume supplies the endpoint \(s=1\). At \(s=1\) the
+direct and mixed cutoff contacts are separately
+covered by \eqref{eq:ym-dense-cut-signed-contact}.
+
+\emph{The actual detour scores and their contact terms.}
+With the hard cut now fixed, take the exact
+interpolation proportional to \(A^\# e^{sT}J_G\),
+\(0\leq s\leq1\). It is a convex interpolation
+of the detour log weights with the empty mask, so
+the occupation and covariance estimates of the
+preceding section hold throughout.
+For a supported expansion at a declared anchor,
+charge its coefficient norm with \(|X|^4 e^{a r}\)
+for support \(X\) and radius \(r\) about the anchor.
+Use the \(L^8\) norm for scores and the \(L^4\) norm
+for contacts, or a sup norm where available.
+Quantities attached to a probe are anchored there;
+density increments from the ordered telescope are
+anchored at the replaced link.
+
+The primitive score pieces have \(L^8\) row at most
+\(S_\beta=C\sqrt{\beta}(1+p)\), and the primitive
+second contacts have \(L^4\) row at most \(M_\beta=C\beta\).
+These apply along the interpolating law. To see the
+thermal gain, all roots in a factor's support are
+in the cap except on a set of probability at most
+\(|X|q_\beta\). In the cap, each normalized-kernel
+path endpoint is \(O(\rho)\) from its flat aligned
+unit target. Its tangent is perpendicular to the
+endpoint. Hence the derivative of the pairing with
+the target and the derivative of the mean's norm
+are \(O(\rho)\). This also holds for a target
+rotation, whose tangent is perpendicular to that
+target. The first log-kernel derivative is
+\(O(\beta\rho)\). The mean norm is at least \(1/2\)
+there, and \path{logZ_jet_annulus} in
+\ymlean{WilsonKernelCurvedComparison} bounds
+the normalizer Hessian by \(C(\beta+1)\) on this
+annulus. Off the cap use the global bounds
+\(C\beta\) and \(C\beta^2\). For a selected winding
+source term, a first derivative leaves one of its
+two transported plaquette chords undifferentiated.
+It is \(O(\rho)\) when the support is in the cap.
+A second derivative uses the global word bound.
+The factors of \(|X|\) from rare failures and
+the diameter charges from summing \(k\) fit the
+word moments. This proves the same \(S_\beta,M_\beta\)
+for the full smooth score and contact.
+The contact row includes the sum over the second
+probe at weight \(e^{a_1d_0(\ell,k)}\).
+
+Let \(Q_\ell=D_\ell T\) and \(L_{\ell k}=D_{\ell k}T\).
+The tangent map of \(T_D\) and its differentiated
+left frame read only the literal detour words
+and the unchanged one-link slots. These words have
+length at most five, with uniformly bounded row
+and column incidence. Therefore
+\eqref{eq:ym-curved-older-hessian-row} gives
+\[
+ \sup_\ell\sum_k e^{a_1 d_0(\ell,k)}
+       \|L_{\ell k}\|_{\infty,\mathcal K}
+          \leq C(\beta\theta^{1/4}+1+b).
+\]
+Indeed the two first tangent maps apply to the
+ordered Hessian of \(H\) at \(T_D U\).
+The differentiated tangent map adds a contact
+against \(D H(T_D U)\) over pairs of letters
+in the same word. Its row uses
+\eqref{eq:ym-curved-older-first-row}. The original
+\(H(U)\) contributes its own ordered row. The
+triangular distance change under either word is
+bounded by a fixed addition. All of the evaluation
+fields have chord at most \(13\theta\).
+
+The small first-response row is needed also for
+\(Q_\ell\). Group the short supported coefficients
+of \(D_\ell[H(U)-H(T_DU)]\) before extension,
+at the probing link. By
+\eqref{eq:ym-curved-older-first-row} the full derivative
+at \(\ell\) costs \(C(\beta\theta^{11/10}+1+b)\).
+The longer derivative coefficients have absolute
+tail \(C\sqrt\beta(1+p)^2e^{-5\eta R_*/2}\) from the
+\(W_{5/2}\) fourth-word bound. This estimates the
+sum of short coefficients on the common support
+before extending it from the radius-\(R_*\) ball.
+The original differentiated coefficient values
+are extended as in \eqref{eq:ym-cut-detour-extension}.
+For \(T\) itself use its ordered telescoped one-link
+increments. Its short term has the exponent
+\(\varepsilon_\beta\) of that comparison at
+\(R_d=R_*\). Summing the convex coefficients and
+charging the supports gives the two sup-norm
+coefficient rows bounded, respectively, by
+\[
+ \begin{aligned}
+ Q_\beta &=
+ C(1+R_*)^{16}e^{aR_*}
+   \left(\beta\theta^{11/10}+1+b
+       +\sqrt\beta(1+p)^2e^{-\eta R_*}\right),\\
+ T_\beta &=
+ C(1+R_*)^{16}e^{aR_*}
+   \left(\varepsilon_\beta+(1+p)^2e^{-\eta R_*}\right).
+ \end{aligned}
+\]
+These bounds use the absolute long-coefficient
+rows and the small full first response for the
+short groups. The auxiliary extensions serve as
+marks in the exact conditional law.
+
+\emph{The signed estimate and its reserve.}
+For the smooth part along the detour interpolation,
+compare the expectation of \(H_{\ell k}\) and the
+covariance of \(S_\ell,S_k\) at the two normalized
+laws. Their parameter derivatives are
+\(\operatorname{Cov}(H_{\ell k},T)\) and
+\(\operatorname{Cum}_3(S_\ell,S_k,T)\), respectively.
+The differentiated density introduces the direct
+term \(-\mathbb E L_{\ell k}\) and the two
+\(S,Q\) covariances and one \(Q,Q\) covariance
+from the scores \(S-Q\). This is the separated
+endpoint form of the signed interpolation identity
+in \ymlean{WilsonIncomingMixedResponse}.
+The two- and three-support bounds give the row
+debit
+\begin{equation}\label{eq:ym-dense-cut-smooth-detour}
+ C(\beta\theta^{1/4}+1+b)+
+ C(C_\beta+2)
+  \left[(M_\beta+S_\beta^2)T_\beta+
+               2S_\beta Q_\beta+Q_\beta^2\right].
+\end{equation}
+Absolute convergence of the supported coefficients
+justifies inserting them into the normalized
+integrals. The first response uses
+\(Q_\beta+C(C_\beta+2)S_\beta T_\beta\).
+With \(a C_*\leq1/1000\), the exponent from
+\(C_\beta\) and the support factor of either
+linear perturbation is at most \(21/1000\).
+The largest remaining power is \(\beta^{19/20}\),
+coming from \(\beta\varepsilon_\beta\) or
+\(\sqrt\beta\,\beta\theta^{11/10}\). The quadratic
+term in \(Q_\beta\) has strictly smaller power.
+Thus the polynomial logarithms fit in
+\(\beta^{49/50}\) at a further fixed floor.
+Combining this with the cut interpolation and
+\eqref{eq:ym-dense-cut-signed-contact} proves
+\eqref{eq:ym-dense-cut-signed-comparison}.
+
+In the chosen small thermal pin class, vary any
+selected current logarithms \(a_i\) along \(a_i+tA_i\).
+The first and second jets of the group exponential
+bound the induced left speed by \(\|A_i\|\) and the
+left acceleration by \(C\|A_i\|^2\). Thus the first
+row in \eqref{eq:ym-dense-cut-signed-comparison}
+pays the acceleration terms and the second row
+pays the quadratic form by the row and column bounds.
+Both marginals include
+the same selected Haar Jacobian. The actual uncut
+sourced reserve \eqref{eq:ym-sharp-sourced-current-reserve}
+is at least \(2\beta\gamma\) times the selected
+coordinate mass. The matched dense cut therefore
+has, at the preceding floors and
+\(\beta\geq (C/\gamma)^{50}\) with the contact constant
+included in \(C\),
+\begin{equation}\label{eq:ym-dense-cut-positive-reserve}
+ D^2 G_{\rm d}(a)[A,A]\ \geq\
+             \beta\gamma \sum_i\|A_i\|^2 .
+\end{equation}
+This analytic bound holds at the first generated
+scale with flat retention and the complete source.
+It pays all selected directions and the full
+complement in this dense law. Sparse mixed sectors
+need their own support and regional normalization
+estimates, and a running step needs a depth-uniform
+generated interaction budget.
+
+\paragraph{One detour in a regular guard with a rough exterior.}
+\label{par:ym-guarded-detour-increment}
+The first-response input to the dense comparison has
+a local version. Fix one detoured link \(\ell\) and
+the same ordered seed stencils. Keep the physical
+nonseed faces in a box of current-lattice radius
+\(c_{\rm box}(1+R)\) about \(\ell\), where
+\(R=\lceil C_R(1+\log(2+\beta))\rceil\).
+Choose the fixed \(c_{\rm box}\) large enough for the
+two lattice projections and the side-face and cube
+stencils. Take any prefix of the other detours and
+then move the value at \(\ell\) to its detour.
+The original kept chords in the box are at most
+\(\theta\). Cube completion gives \(5\theta\) on
+the original seed faces a stencil margin inside.
+Every previous detour there changes its link by
+at most \(2\theta\), since it uses its fixed exterior
+side faces. Including the arc at \(\ell\), all
+chords in the inner guard are at most \(13\theta\).
+All current values outside the guard are allowed.
+
+Use the path gauge from a corner of a box inside
+this margin but containing the score-screening
+cavity of radius \(R\). A coordinate path with a
+final step in direction \(\mu\) equals the canonical
+path to that endpoint after at most three box side
+lengths of plaquette interchanges. In the path gauge
+each link in the box is therefore within chord
+\(C(1+R)\theta\) of identity. Set the gauged field
+outside the score guard to identity to obtain
+an auxiliary target with global chords at most
+\(4C(1+R)\theta\). For the full older partition,
+if the outer guard fills the torus, the original
+global plaquette bound also supplies the comparison
+directly. For the conditional comparison on a small
+torus the prescribed old free guard then contains
+all the old roots. Otherwise the inner box embeds
+in a single lattice lift.
+
+The incoming physical score at \(\ell\) can be
+compared at the auxiliary target by
+\eqref{eq:ym-local-older-score-screen}. Use the
+physical probe with its frame carried by the gauge.
+For this value comparison the gauge is fixed at
+the test field, so the group covariance of the
+normalized incoming kernel and Haar preserves the
+score bound. The screen is uniform over the old
+field held outside its inner free guard. The
+reference-energy score changes only in winding
+terms reaching beyond the guard, paid by their
+exponential word row. At the logarithmic radius
+with a large enough \(C_R\), these two screening
+errors together cost at most \(\beta^{-3}\).
+Use \eqref{eq:ym-curved-older-first-row} on the
+auxiliary target and integrate the actual arc
+of length at most \(4\theta\). For each such
+increment this gives
+\begin{equation}\label{eq:ym-guarded-detour-first}
+ |\Delta_\ell H|
+ \ \leq\
+ 4\theta\left[C\beta((1+R)\theta)^{11/10}
+                  +C(1+b)+\beta^{-3}\right].
+\end{equation}
+Here the older cost can be the full marginal, or
+the normalized regional log partition with old
+pins beyond the outer guard, transported by the
+same fixed gauge. This uses the conditional form
+of the score screen with the same pins in both
+integrals. The constants and the logarithmic
+radius precede the fields, frames, prefixes and volume.
+In particular the right side tends to zero on
+the frozen thermal schedule. This pays one
+guarded detour even with arbitrary distant curvature.
+For the sparse signed comparison, one still needs
+an incident supported row for the conditional
+normalizers near all rough components. A bound
+per guarded increment gives no spatial sum for
+the dependence on the rest of the torus.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -42646,7 +43014,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/f802addfa6698d2890ca0428acf87ae9f5649192/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{f802addfa6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/fcb8cc0959d2a655a0cf69b1d82cef525927c475/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fcb8cc0959}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -43037,6 +43405,14 @@ covariance bound \eqref{eq:ym-dense-cut-bounded-cov} applies
 the pair switching identities to the exact dense cut and
 pays its signed cutoff contribution
 \eqref{eq:ym-dense-cut-signed-contact}.
+\ymlean{WilsonDenseCutComparison} checks the three-support
+tree consequence of an \(L^4\) covariance bound and the
+softened-cutoff score bound. The analytic comparison
+\eqref{eq:ym-dense-cut-signed-comparison} uses those inputs
+with the exact signed moments of the first generated law.
+It gives the matched dense reserve
+\eqref{eq:ym-dense-cut-positive-reserve} on the stated
+flat-retained class.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
