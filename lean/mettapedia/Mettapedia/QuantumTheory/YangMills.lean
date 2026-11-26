@@ -344,6 +344,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonMovingCapWindow
 import Mettapedia.QuantumTheory.YangMills.WilsonThermalCompletion
 import Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation
 import Mettapedia.QuantumTheory.YangMills.WilsonAxialBoundary
+import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedReflection
 import Mettapedia.QuantumTheory.YangMills.WilsonGuardedDetourComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
