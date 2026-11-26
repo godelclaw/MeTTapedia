@@ -1930,9 +1930,13 @@ cutoff with an available face-holonomy coordinate. The analytic value
 comparison extends to disjoint guarded cores with a cost linear in
 their number. In a common guard, a touching bad region has a supported
 compensated density with four ordered response bounds. Its explicit
-mean charge is integrable under the actual sourced pin law. A supported
-sum for the remaining separator multiplier and depth-uniform estimates
-remain open.
+mean charge is integrable under the actual sourced pin law.
+[Reverse source comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonReverseGuardedSource.lean)
+checks the compressed Hessian at the frozen weight. The analytic
+three-kernel entropy comparison pays the charge at fixed next
+retention, with small current-root holds and the exact minimum
+shift retained. A supported sum for the remaining separator multiplier
+and depth-uniform estimates remain open.
 
 ## Status discipline
 

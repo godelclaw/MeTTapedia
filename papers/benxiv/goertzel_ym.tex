@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -110,9 +110,10 @@ Replica switching gives spatial discarded covariance at the first two
 averaged steps and a signed Hessian bound under the actual pin average.
 Regular axial exteriors force long-range forward source responses.
 Regular annuli localize matched sources and bound compensated
-weights for touching bad cells, with the mean charge paid under the
-actual pin law. Depth-uniform iteration, weak-to-strong entrance and
-continuum construction remain open.
+weights for touching bad cells. At fixed next retention the actual
+three-kernel source entropy retains its exact minimum shift.
+Depth-uniform iteration, weak-to-strong entrance and continuum
+construction remain open.
 \end{abstract}
 
 \clearpage
@@ -41058,6 +41059,361 @@ sum for the remaining exact multiplier, a rule for regions
 without a common regular guard and the reference/interface
 budget in the fixed-boundary signed reserve.
 
+\paragraph{The same mean charge under a fixed next field.}
+\label{par:ym-reverse-guarded-mean-charge}
+Fix a next retained field \(V^+\) and use the literal
+last kernel \(K=K_{4\beta}(V^+\mid U)\). Here \(U\) is
+the current field with prior \(W_2\) from the two older
+averaged integrations. Define \(A_X^+\) from
+\eqref{eq:ym-guarded-mean-charge-density} by multiplying
+both the actual density and the reference integrand by
+\(K\). Keep \(\Lambda=W_2(U^0)e^{\beta'E(U^0)}\) and write
+\(Z_E^+\) for the new uncut reference partition. Use
+the same thermal guard and current pins \(b\), with the
+free cube made from whole side-two cells and \(D\) its
+incident links. Use an even translation of the auxiliary
+coordinates. Require the next links whose outgoing
+factors read \(D\) to have logs bounded by \(C_+R\theta\)
+in the common frame. All other next values may be held
+arbitrarily in the patch comparison. For the auxiliary
+put them at identity unless needed to match a factor.
+Every factor reading \(D\) has the same ordered arguments
+and kernel normalizer. Thus the ratio \(K(U)/K(U^0)\)
+is identical before and after transfer to the auxiliary.
+Factors missing \(D\) cancel against this very trial.
+
+Use the per-cell tree gauges rooted at the even anchors
+of the completely free cells. These are identity at
+all retained anchors and at the pinned vertices, so
+they preserve the fixed next field and the pins. Tree
+integration again leaves product Haar on the free
+co-tree. The auxiliary Gaussian is now the tangent
+of the complete reference, source and outgoing cost.
+If \(B\) is the first jet of the sixteen ordered paths,
+the next penalty in that tangent is
+\(2\beta\|B u-v^+\|_2^2\), with \(v^+\) the fixed
+next logarithms and the pinned current letters included
+in \(u\). The generated conditional lower form in
+\path{generated_conditional_lower} of
+\ymlean{SU2WilsonAveragedStiffness}, at identity roots,
+gives the counting gap \(\beta\gamma/4\) on these free
+directions, with \(\gamma=\texttt{uniformConditionalRate}(4)\).
+Indeed the reference minus its source retains at least
+half its quadratic form, \(\beta'\geq\beta/2\), and
+the whole outgoing quadratic stays. Compression to
+the free co-tree preserves the lower bound. The
+physical curl covariance bound \(K_* I\) for the
+\(\sqrt\beta\)-scaled test array holds with the same
+\(K_*=4/\lambda_W\) as before. Define \(C_X^+(b,V^+)\)
+from the mean of this Gaussian by the formula for
+\(C_X\), using \(K_*\) in place of \(K\) there.
+
+In the wide chart of \eqref{eq:ym-axial-haar-match}
+the negative log of the outgoing weight relative to
+its aligned value has
+its quadratic mismatch plus error
+\(C(1+R)^4[\beta r_1^3+(1+\log\beta)r_1^2]\),
+\(r_1=\beta^{-5/12}\). The path Taylor bound and the
+radial estimate for \(\log Z_s\) give these two terms.
+On the entire group \path{relativeKernelCost_ge}
+retains the positive soft mismatch. The two uncut
+tilts leave a fixed positive multiple of current
+curvature, as in \eqref{eq:ym-guarded-mean-source-match}.
+Together these control the one-step rooted noise mass
+relative to \(V^+\) by \path{noise_le_fluctuationAction}
+at history index zero. To apply this inequality, gauge
+the exterior cells as well for this comparison only.
+Their tree links are pinned with small logarithms,
+so each additional gauge factor differs from identity
+by \(O(R\theta)\). The reference lift has the same
+bound. Thus a free link outside the radius-\(r_1\)
+chart forces a rooted noise chord of order \(r_1\),
+and its cost is at least \(c\beta r_1^2\). The actual
+outgoing mismatch is needed for this bound on the
+anchor gauge directions.
+The uncut test box at free identity still has negative
+log mass at most \(C(1+\log\beta)^{10}\) in aligned
+units, since the added next logs and path differences
+are \(O(R\theta)\) there. This controls the relative
+chart exterior on the auxiliary.
+The Gaussian inverse and mean bound also hold there,
+using its positive co-tree precision. Applying the
+same comparison to the extra physical source gives
+\eqref{eq:ym-guarded-mean-source-match} with the
+actual reverse normalized \(\Gamma_A^+\), its matching
+Gaussian \(\Gamma_G^+\), and \(Z_E^+\) in the quotient.
+Consequently \eqref{eq:ym-guarded-paid-activity} and
+\eqref{eq:ym-guarded-paid-response} hold for \(A_X^+\)
+and \(a_X^+=e^{-C_X^+}(A_X^+)^{\rm aux}\). The
+additional ordered kernel derivatives in the density
+have polynomial relative bounds because there are
+only finitely many reads per tested link. The exact
+separator formula for \(\Delta^+\) uses
+\(Z_E^{\rm rel,+}=e^{\beta'E(U^0)}Z_E^+/K(U^0)\).
+Its value and four fixed-word bounds are the same.
+The auxiliary arguments at the next scale can be
+tagged on the incident current cells; their extra
+cardinality fits the same guard estimate by choosing
+\(p_0\) after the geometry and rates.
+
+\emph{Source entropy under the literal reverse law.}
+For the outer integral keep \(V^+\) fixed. In the
+following entropy comparison all older roots are free.
+Allow an arbitrary set of current roots held at \(\xi_i\)
+in the independent reference coordinates, with log
+norms at most \(a_*\). Let \(G\) be the exact joint
+group cost in the fixed-reference rooted coordinates
+for the three kernels, including all their radial
+normalizers and a common aligned baseline. Let
+\(Q=t\beta' E_T\) be the same complete source in the
+current field. For any current plaquette set \(P\), put
+\(J_P=\sum_{q\in P}c_q(U)^2\) and
+\[
+ Z_z=\int e^{-G+Q+z\beta J_P}\,dH,\qquad
+ m_z=\min_{\text{free roots}}(G-Q-z\beta J_P).
+\]
+These are the full Haar partitions and the group-cost
+minima with the same baseline. The ratio \(Z_z/Z_0\)
+is the actual normalized reverse expectation, with
+the current marginal \(W_2 e^Q K_{4\beta}(V^+\mid\cdot)\)
+on its rooted fiber. Held-coordinate Haar constants
+are common to the two partitions.
+There exist a fixed positive small curvature bound
+\(a_*\), a fixed \(z_*>0\), and a coupling floor, before
+volume, sources and next fields, for which
+\begin{equation}\label{eq:ym-reverse-guarded-source-entropy}
+ \left|\log(Z_z/Z_0)+m_z-m_0\right|\leq C z|P|
+ \qquad (0\leq z\leq z_*,\quad \sup_q c_q(V^+)\leq a_*).
+\end{equation}
+The theorem uses the group minima. The same entropy
+comparison holds with the log-Haar minima if their
+Jacobians are also included in both costs defining
+those minima.
+
+Here are the uniform estimates for this application
+of the full-domain entropy argument. Use history
+index \(j=2\) in the fixed-reference chart. The local
+erasure comparison at a maximizing shell of root
+mass continues to give the two-sided costs of
+\eqref{eq:ym-full-domain-local-root-moment}. The
+underlying relative cost bounds
+\path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} hold at this
+history index. Their curvature debit reads only
+inherited plaquettes touched by the shell. Let
+\(c=\texttt{confinementFactor}(4,2)^{-1}\),
+\(\sigma_g=c/16\), and use the shell ratio
+\(\lambda=1+c/(16\cdot58)\). Keep the complete source
+erasure comparison \eqref{eq:ym-sourced-curvature-growth};
+its slope budget \path{shell_source_debit_le} holds
+at this index. The extra physical source changes
+only faces reading an erased current link. Their
+\(J_P\) difference is bounded by eight times their
+inherited reference potential, plus 96 times the
+erased current-root mass and 192 times the incident
+exterior root mass. This is the four-link chord
+estimate with six faces per link, applied to both
+fields. The exterior free-root mass on the incident
+collar is at most \((\lambda-1)M_B\) at the maximizing
+shell. Held roots there contribute their potentials
+to the deterministic debit. Adding both uses of this source in the
+normalized shell integral consumes at most
+\(1024 z\beta M_B\) in the shell tail and adds
+\(96z\) to the denominator precision. Choose
+\(1024z_*\leq c/32\).
+
+For clarity, each inherited finest or current
+reference plaquette is either flat or has exactly
+the holonomy of its projected ancestor. At these
+fixed depths the number of labels over one ancestor
+is bounded by a fixed constant, including the held
+root labels. Per changed root
+the short reference-support reads lie at bounded
+projected distance. The reference contribution to
+the complete source debit is bounded by the same
+exponential convolution as in
+\eqref{eq:ym-full-domain-local-minimum}, using its
+absolute length moment. Thus the shell denominator
+and numerator proof gives, with constants chosen
+before the retained field,
+\begin{equation}\label{eq:ym-reverse-guarded-root-budget}
+ \begin{aligned}
+ b(S)&=\sum_{i\in S,y}e^{-a_0 d_0(i,y)}b_y,\\
+ \log\mathbb E_z e^{\sigma_g\beta M_S}&\leq C(|S|+\beta b(S)),\
+ \psi(w_{z,i})&\leq C b(\{i\}).
+ \end{aligned}
+\end{equation}
+Here \(b_y\) is \(\psi(V^+_y)\) on the next plaquettes
+and \(\psi(\xi_y)\) on held roots. The distance \(d_0\)
+uses projected bases on the next torus, with
+\(a_0=\min(\eta_g/2,\log\lambda/l)>0\), and \(w_z\)
+is any minimizing tuple. In the second line use the
+upper precision in the exact conditional denominator
+and the common erased source baseline. The
+\(e^{-a_0d_0}\) row follows by the shell convolution
+and rooted volume count used in
+\eqref{eq:ym-full-domain-local-root-moment}. In the
+last line use the erasure lower bound and the sign
+of the change at a minimum; the Haar log term
+decreases at the erased roots. All unmarked roots
+range over their compact groups.
+
+For the local regular cavity, the sharper
+denominator-disc estimate in
+\ymlean{WilsonReverseGuardedSource} keeps the mixed
+Hessian bound at \(32\eta\) for \(j\leq3\), so in
+particular for the three-kernel joint Hamiltonian.
+Set \(h=\texttt{curvedHessianRate}(4,2)\). The
+absolute complete-source Hessian row of
+\hyperref[par:ym-local-source-rough-exterior]{the rough exterior comparison}
+is unchanged: the source reads only the immediate
+current roots, with the same coefficient moments
+and the same projected column distances. It costs
+at most \(10^{-100}\beta\) in the mixed form. For
+\(J_P\) each root direction reads a single current
+link. There are at most six incident plaquettes,
+four column links per plaquette and a bound of
+288 per second contact on the unit log chart,
+from differentiating the four ordered factors.
+The weight distortion on a face is at most three.
+A row and column budget of \(2^{20}\) suffices.
+One may take
+\(z_*=\min\{c/(32\cdot1024),h/(32\cdot2^{20}),
+\lambda_W/64,\kappa(4)/64\}\). After the bounded
+Haar Hessian allowance at a fixed coupling floor,
+the chart still has a common mixed gap \(\beta h/8\)
+for the group and Haar-log costs. Choose \(a_*\)
+small enough that \eqref{eq:ym-reverse-guarded-root-budget}
+puts all minima in the inner half of the chart
+and each free-root chart exit has probability
+\(O(e^{-c_1\beta})\). The finite-range mixed and
+third rows are uniform at this fixed history length.
+The complete winding contacts use their exponential
+length moments as before.
+
+Apply the logarithmic cavity argument of
+\eqref{eq:ym-full-domain-second-moment} on the free
+roots. It gives full-law second log moments
+\(C/\beta\) about the minimum. The one-root integration by parts
+\eqref{eq:ym-full-domain-score-zero}, with the
+bounded one-root Jacobian score in the group-minimum
+convention, gives signed log mean error \(C/\beta\)
+using the weighted inverse. Its bad event is the
+failure of a particular factor's support, whose
+size is included in the third-contact sum. Applying
+Taylor's formula to each \(c_q^2\) then gives
+\(\beta|\mathbb E_z c_q^2-c_q^2(w_z)|\leq C\).
+The derivative of \(\log Z_z\) and the stationary
+derivative of \(m_z\) integrate this bound to
+\eqref{eq:ym-reverse-guarded-source-entropy}. This
+uses local cavities inside the proof of a full-Haar
+moment; the expectation retains the bad complement.
+
+The same estimate applies to the original complete
+source. Write \(Z_{t,z}=Z_z\) and \(m_{t,z}=m_z\) to show
+the base tilt. The first and second Taylor rows of a
+single complete source anchor have absolute summable
+coefficient bounds, including all winding words. The
+log moments and signed log mean error give
+\(\beta|\mathbb E_{t,z} E_{\{q\}}-E_{\{q\}}(w_{t,z})|\leq C\).
+Integrate in \(t\) at \(z=0\), using \(\beta'\leq\beta\),
+to obtain the normalized entropy comparison
+\begin{equation}\label{eq:ym-reverse-guarded-complete-entropy}
+ \left|\log(Z_{t,0}/Z_{0,0})+m_{t,0}-m_{0,0}\right|
+       \leq C t |T|\qquad(0\leq t\leq\sigma_E).
+\end{equation}
+Both terms refer to the same actual rooted fiber with
+all the stated holds and the same retained field. The
+minimum is that of the joint cost before integrating
+the older roots.
+
+The exact offset also obeys the following retained
+curvature bound, by evaluating the unsourced cost
+at the new minimizing tuple and applying
+\eqref{eq:ym-reverse-guarded-root-budget} to the at
+most four current roots of a test plaquette:
+\begin{equation}\label{eq:ym-reverse-guarded-source-debit}
+ 0\leq m_0-m_z\leq z\beta J_P(w_z)
+       \leq C z\beta\sum_{q\in P,y}
+          e^{-a_0 d_0(q,y)} b_y.
+\end{equation}
+The contribution of a held face letter is in the same
+\(b_y\) row. At flat retention with identity relative pins
+every such minimum shift is zero.
+The complete source offset has the same type of row
+bound at a possibly smaller positive rate. For each
+factor square, Cauchy--Schwarz bounds the square by
+its absolute coefficient sum times the coefficient-weighted
+curvature squares. Transport preserves these squares,
+and the exponential coefficient moment bounds their
+distance from the source anchor. Convolving with the
+preceding row at the minimizing field bounds
+\(m_{0,0}-m_{t,0}\) by \(C t\beta\sum_{q\in T,y}e^{-a_1d_0(q,y)}b_y\)
+for a fixed \(a_1>0\). Equation
+\eqref{eq:ym-reverse-guarded-complete-entropy} retains the
+exact offset.
+
+Choose the positive \(v\) for the reverse patch so
+that \(d_v=v/(1-2K_*v)\leq z_*\). For the true
+reverse pin marginal in the guard calculation,
+\(e^{C_X^+(b,V^+)}\leq e^{\epsilon_\beta}\Gamma_A^+(d_v;b)\).
+Disintegrate under the normalized sourced reverse
+law at the same \(V^+\), with any prescribed roots held
+outside the free cores. For a disjoint family of
+guards, retain a single common pin marginal and
+use the disjoint ratio estimate with outgoing
+trial factors, which are now exact products across
+these incident cores. With \(P=\bigcup_i P_{X_i}\),
+\(m\) guards and the complete source on their union,
+\begin{equation}\label{eq:ym-reverse-guarded-paid-mean}
+ \int_{\text{allowed pins}} \exp\!\left(\sum_i C_{X_i}^+(b,V^+)\right)
+                 d(\widehat\pi_{V^+})_{D^c}(b)
+ \leq \exp\bigl(m\epsilon_\beta+C d_v |P|+m_0-m_{d_v}\bigr).
+\end{equation}
+For a single guard the same formula allows any
+touching bad set contained in it. In both cases the
+minimum shift on the right uses the joint rooted cost
+of the literal sourced law at the fixed next field. The
+alternative bound \eqref{eq:ym-reverse-guarded-source-debit}
+shows an explicit local retained curvature charge.
+
+That shift cannot be replaced by a volume-uniform
+constant per selected face over even the equal-radius
+thermal next class. On a fixed sufficiently large next
+torus use the triangular axial \(h\) and the commuting
+next field \(\exp(\theta A[C_3[h]]H)\) from the
+axial calibration, with all current roots free.
+All next plaquette chords are
+below \(\theta\). With \(Q=0\), the joint quadratic
+minimum has current profile \(C_2[a_h]\). At an
+even--odd pair wholly in the affine strip its
+\(01\) curl equals \(1/8\), since
+\path{coarseProfile_fineProfile_even_step} of
+\ymlean{WilsonAxialBoundary} cancels the Laplacian
+correction inside this pair. For the actual group
+minimizers, \eqref{eq:ym-reverse-guarded-root-budget}
+bounds the logs by \(O(\theta)\). On the resulting
+bounded scaled domain the joint cost divided by
+\(p^2\), after its common alignment, converges to
+the complete quadratic history cost just used.
+The fixed-root gap gives convergence to the
+unique rooted minimum. Hence at that one current
+face the unsourced minimizing chord divided by
+\(\theta\) tends to \(1/8\). Testing the sourced
+minimum with the unsourced minimizer and using
+\eqref{eq:ym-reverse-guarded-source-entropy} gives
+\(\liminf_{\beta\to\infty}p^{-2}\log(Z_z/Z_0)\geq z/64\)
+for this singleton \(P\) at any fixed \(0<z\leq z_*\).
+The estimate with the exact minimum shift applies
+to these fields as well.
+
+The guard estimate controls a compensated factor
+and its charge under the fixed next field at this
+history length. The supported interaction sum for
+the exact separator across arbitrary adjoining
+regions, the fixed-selected-coordinate signed
+reserve and the growing-depth estimate remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -48850,7 +49206,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a83576c6b1}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/7ca7e1e83a90703c07bcfe31ca234b826f7592dc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{7ca7e1e83a}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -49395,6 +49751,14 @@ inequalities used in \eqref{eq:ym-guarded-paid-activity} and
 controls the supported compensated density through four ordered
 cutoff responses in a common guard, including touching bad cells.
 The charge is integrated against the actual sourced pin law.
+\ymlean{WilsonReverseGuardedSource} verifies the compressed
+regular Hessian at the frozen spatial rate for histories of up
+to four kernels of width \(4\beta\). The analytic three-kernel comparison in
+\eqref{eq:ym-reverse-guarded-source-entropy}--\eqref{eq:ym-reverse-guarded-paid-mean}
+uses the full reverse law at the fixed next field and retains
+its exact minimum shifts. The axial slope in
+\ymlean{WilsonAxialBoundary} gives the nonzero shift at one
+regular output face.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

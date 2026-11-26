@@ -5230,6 +5230,14 @@ second source moment. The manuscript applies these estimates to the
 actual two-step law for touching bad cells in a common guard. It
 controls four ordered responses of the supported compensated density
 and integrates the compensating charge under the actual sourced pin law.
+[WilsonReverseGuardedSource](WilsonReverseGuardedSource.lean) preserves
+the compressed logarithmic Hessian reserve at thirty-two times the
+frozen spatial rate for up to four actual normalized kernels. The
+manuscript uses the estimate for source entropy under the full
+three-kernel reverse law with the next field fixed and with arbitrary
+thermal current-root holds. It retains the exact joint minimum shift.
+The even-odd axial slope in `WilsonAxialBoundary` gives a one-face
+order-`p^2` shift at equal thermal radii.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
