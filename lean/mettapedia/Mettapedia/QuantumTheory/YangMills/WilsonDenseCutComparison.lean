@@ -1,0 +1,273 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.Combinatorics.PolymerGas.Lattice
+import Mettapedia.QuantumTheory.YangMills.WilsonCumulantVariance
+import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
+import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+
+/-!
+# Response bounds for smooth comparison across Wilson cuts
+
+A two-support covariance bound in L⁴ controls the third cumulant in
+L⁸ at the three-support tree rate. Additive cutoff interpolation keeps
+the eighth power of its score integrable in the interpolation parameter
+after taking the eighth root.
+-/
+
+noncomputable section
+set_option autoImplicit false
+open Finset MeasureTheory
+open scoped ENNReal NNReal
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonDenseCutComparison
+
+open Mettapedia.Combinatorics.PolymerGas (polymerDist)
+open WilsonLocalResponse (DependsOn)
+open WilsonBlockElimination
+open WilsonCumulantVariance (thirdCumulant_eq_centeredProducts)
+
+theorem softened_score_eighth_le_mark {g t m : ℝ} (hg : g ∈ Set.Icc 0 1)
+    (ht : t ∈ Set.Ico 0 1) (hm : 0 ≤ m) (hmark : g < 1 → 1 ≤ m) :
+    let w := 1 - t + t * g
+    w * |(g - 1) / w| ^ 8 ≤ m / (1 - t) ^ 7 := by
+  intro w
+  have hbase : 0 < 1 - t := sub_pos.mpr ht.2
+  have hwbase : 1 - t ≤ w := by
+    exact le_add_of_nonneg_right (mul_nonneg ht.1 hg.1)
+  have hw : 0 < w := hbase.trans_le hwbase
+  by_cases he : g = 1
+  · simp [he, div_nonneg hm (pow_nonneg hbase.le _)]
+  have hM : 1 ≤ m := hmark (lt_of_le_of_ne hg.2 he)
+  have hg8 : |g - 1| ^ 8 ≤ m := by
+    rw [abs_of_nonpos (sub_nonpos.mpr hg.2), neg_sub]
+    exact (pow_le_one₀ (sub_nonneg.mpr hg.2) (by linarith [hg.1])).trans hM
+  calc
+    w * |(g - 1) / w| ^ 8 = |g - 1| ^ 8 / w ^ 7 := by
+      rw [abs_div, abs_of_pos hw, div_pow]
+      field_simp [hw.ne']
+    _ ≤ m / w ^ 7 := div_le_div_of_nonneg_right hg8 (pow_nonneg hw.le _)
+    _ ≤ m / (1 - t) ^ 7 :=
+      div_le_div_of_nonneg_left hm (pow_pos hbase _) (pow_le_pow_left₀ hbase.le hwbase _)
+
+section Geometry
+
+variable {ι : Type*} [PseudoMetricSpace ι] [DecidableEq ι]
+
+private theorem le_polymerDist_iff {X Y : Finset ι} (hX : X.Nonempty) (hY : Y.Nonempty)
+    {r : ℝ} : r ≤ polymerDist X Y ↔ ∀ x ∈ X, ∀ y ∈ Y, r ≤ dist x y := by
+  simp only [polymerDist, hY, dite_true, Finset.le_inf'_iff]
+  have hX' : (X : Set ι).Nonempty := hX
+  simp only [Metric.le_infDist hX', Finset.mem_coe]
+  constructor
+  · intro h x hx y hy
+    simpa only [dist_comm] using h y hy hx
+  · intro h y hy x hx
+    simpa only [dist_comm] using h x hx y hy
+
+private theorem polymerDist_comm {X Y : Finset ι} (hX : X.Nonempty) (hY : Y.Nonempty) :
+    polymerDist X Y = polymerDist Y X := by
+  apply le_antisymm
+  · rw [le_polymerDist_iff hY hX]
+    intro y hy x hx
+    rw [dist_comm]
+    exact (le_polymerDist_iff hX hY).mp le_rfl x hx y hy
+  · rw [le_polymerDist_iff hX hY]
+    intro x hx y hy
+    rw [dist_comm]
+    exact (le_polymerDist_iff hY hX).mp le_rfl y hy x hx
+
+private theorem polymerDist_union {X Y Z : Finset ι}
+    (hX : X.Nonempty) (hY : Y.Nonempty) (hZ : Z.Nonempty) :
+    polymerDist X (Y ∪ Z) = min (polymerDist X Y) (polymerDist X Z) := by
+  have hYZ : (Y ∪ Z).Nonempty := hY.mono subset_union_left
+  apply le_antisymm
+  · apply le_min
+    · rw [le_polymerDist_iff hX hY]
+      intro x hx y hy
+      exact (le_polymerDist_iff hX hYZ).mp le_rfl x hx y (mem_union_left _ hy)
+    · rw [le_polymerDist_iff hX hZ]
+      intro x hx z hz
+      exact (le_polymerDist_iff hX hYZ).mp le_rfl x hx z (mem_union_right _ hz)
+  · rw [le_polymerDist_iff hX hYZ]
+    intro x hx y hy
+    rcases mem_union.mp hy with hy | hy
+    · exact (min_le_left _ _).trans ((le_polymerDist_iff hX hY).mp le_rfl x hx y hy)
+    · exact (min_le_right _ _).trans ((le_polymerDist_iff hX hZ).mp le_rfl x hx y hy)
+
+/-- The minimum tree length on three labelled supports, with edge
+weights given by their minimum set distances. -/
+def threeSupportTreeLength (X Y Z : Finset ι) : ℝ :=
+  min (polymerDist X Y + polymerDist Y Z)
+    (min (polymerDist Y Z + polymerDist Z X) (polymerDist Z X + polymerDist X Y))
+
+private theorem le_split_or (x y z : ℝ) :
+    let τ := min (x + y) (min (y + z) (z + x))
+    τ / 2 ≤ min x z ∨ τ / 2 ≤ min y x ∨ τ / 2 ≤ min z y := by
+  intro τ
+  have h₁ : τ ≤ x + y := min_le_left _ _
+  have h₂ : τ ≤ y + z := (min_le_right _ _).trans (min_le_left _ _)
+  have h₃ : τ ≤ z + x := (min_le_right _ _).trans (min_le_right _ _)
+  rcases le_total x y with hxy | hyx
+  · rcases le_total x z with hxz | hzx
+    · exact Or.inr (Or.inr (le_min (by linarith) (by linarith)))
+    · exact Or.inr (Or.inl (le_min (by linarith) (by linarith)))
+  · rcases le_total y z with hyz | hzy
+    · exact Or.inl (le_min (by linarith) (by linarith))
+    · exact Or.inr (Or.inl (le_min (by linarith) (by linarith)))
+
+theorem threeSupportTreeLength_half_le_split {X Y Z : Finset ι}
+    (hX : X.Nonempty) (hY : Y.Nonempty) (hZ : Z.Nonempty) :
+    let τ := threeSupportTreeLength X Y Z
+    τ / 2 ≤ polymerDist X (Y ∪ Z) ∨
+      τ / 2 ≤ polymerDist Y (Z ∪ X) ∨
+      τ / 2 ≤ polymerDist Z (X ∪ Y) := by
+  intro τ
+  rw [polymerDist_union hX hY hZ, polymerDist_union hY hZ hX, polymerDist_union hZ hX hY,
+    polymerDist_comm hX hZ, polymerDist_comm hY hX, polymerDist_comm hZ hY]
+  exact le_split_or _ _ _
+
+end Geometry
+
+section Moments
+
+variable {ι E : Type*} [TopologicalSpace E] [CompactSpace E]
+  [MeasurableSpace (ι → E)] [BorelSpace (ι → E)]
+  (μ : Measure (ι → E)) [IsProbabilityMeasure μ]
+
+private theorem memLp_mark (F : C((ι → E), ℝ)) (p : ℝ≥0∞) : MemLp F p μ :=
+  F.continuous.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
+private theorem lpNorm_le_eight (F : C((ι → E), ℝ)) {p : ℝ≥0∞} (hp : p ≤ 8) :
+    lpNorm F p μ ≤ lpNorm F 8 μ := by
+  have hF := (memLp_mark μ F 8)
+  rw [← toReal_eLpNorm hF.1, ← toReal_eLpNorm hF.1]
+  exact ENNReal.toReal_mono hF.eLpNorm_ne_top (eLpNorm_le_eLpNorm_of_exponent_le hp hF.1)
+
+private theorem lpNorm_centered_le (F : C((ι → E), ℝ)) :
+    lpNorm (centered μ 1 F) 8 μ ≤ 2 * lpNorm F 8 μ := by
+  let c := expectation μ 1 F
+  have hmean : |c| ≤ lpNorm F 8 μ := by
+    have hprob : c = ∫ x, F x ∂μ := by simp [c, expectation, integral_const]
+    rw [hprob, ← Real.norm_eq_abs]
+    exact (norm_integral_le_integral_norm F).trans
+      ((lpNorm_one_eq_integral_norm (memLp_mark μ F 8).1).ge.trans
+        (lpNorm_le_eight μ F (by norm_num)))
+  calc
+    lpNorm (centered μ 1 F) 8 μ ≤ lpNorm F 8 μ + |c| := by
+      have he : ⇑(centered μ 1 F) = (F : (ι → E) → ℝ) - fun _ => c := by
+        funext x
+        simp [centered, c]
+      rw [he]
+      simpa [lpNorm_const (by norm_num : (8 : ℝ≥0∞) ≠ 0) (IsProbabilityMeasure.ne_zero μ),
+        Measure.real, Real.norm_eq_abs]
+        using (lpNorm_sub_le (g := fun _ => c) (memLp_mark μ F 8) (by norm_num))
+    _ ≤ 2 * lpNorm F 8 μ := by linarith
+
+private theorem lpNorm_mul_centered_le (F G : C((ι → E), ℝ)) :
+    lpNorm (centered μ 1 F * centered μ 1 G : C((ι → E), ℝ)) 4 μ ≤
+      4 * lpNorm F 8 μ * lpNorm G 8 μ := by
+  let f := centered μ 1 F
+  let g := centered μ 1 G
+  have hf := memLp_mark μ f 8
+  have hg := memLp_mark μ g 8
+  let : ENNReal.HolderTriple (8 : ℝ≥0∞) 8 4 := ⟨by
+    have h : (8 : ℝ≥0)⁻¹ + (8 : ℝ≥0)⁻¹ = (4 : ℝ≥0)⁻¹ := by
+      apply Subtype.ext
+      norm_num
+    have h₈ : (8 : ℝ≥0) ≠ 0 := by norm_num
+    have h₄ : (4 : ℝ≥0) ≠ 0 := by norm_num
+    change ((8 : ℝ≥0) : ℝ≥0∞)⁻¹ + ((8 : ℝ≥0) : ℝ≥0∞)⁻¹ =
+      ((4 : ℝ≥0) : ℝ≥0∞)⁻¹
+    rw [← ENNReal.coe_inv h₈, ← ENNReal.coe_inv h₄, ← ENNReal.coe_add, h]⟩
+  have hmul : eLpNorm (f * g : C((ι → E), ℝ)) 4 μ ≤ eLpNorm f 8 μ * eLpNorm g 8 μ := by
+    simpa only [ContinuousMap.coe_mul, smul_eq_mul] using
+      (eLpNorm_smul_le_mul_eLpNorm (p := 8) (q := 8) (r := 4) hg.1 hf.1)
+  calc
+    lpNorm (f * g : C((ι → E), ℝ)) 4 μ ≤ lpNorm f 8 μ * lpNorm g 8 μ := by
+      rw [← toReal_eLpNorm (memLp_mark μ (f * g) 4).1, ← toReal_eLpNorm hf.1,
+        ← toReal_eLpNorm hg.1, ← ENNReal.toReal_mul]
+      exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top) hmul
+    _ ≤ (2 * lpNorm F 8 μ) * (2 * lpNorm G 8 μ) :=
+      mul_le_mul (lpNorm_centered_le μ F) (lpNorm_centered_le μ G)
+        lpNorm_nonneg (mul_nonneg (by norm_num) lpNorm_nonneg)
+    _ = _ := by ring
+
+private theorem thirdCumulant_eq_cov_centered_mul (F G H : C((ι → E), ℝ)) :
+    thirdCumulant μ 1 F G H = covariance μ 1 F (centered μ 1 G * centered μ 1 H) := by
+  let P := expectationLinear μ (1 : C((ι → E), ℝ))
+  let K := centered μ 1 G * centered μ 1 H
+  rw [thirdCumulant_eq_centeredProducts μ 1 F G H (by simp), covariance, mul_assoc]
+  change P ((F - (P F) • 1) * K) = P (F * K) - P F * P K
+  simp [sub_mul, smul_eq_mul]
+
+variable [PseudoMetricSpace ι] [DecidableEq ι]
+
+/-- Center two marks in the same law, then split across a longest edge
+of the minimum three-support tree. The supports may overlap. -/
+theorem thirdCumulant_le_of_support_covariance (C a : ℝ) (hC : 0 ≤ C) (ha : 0 ≤ a)
+    (hc : ∀ (X Y : Finset ι) (F G : C((ι → E), ℝ)),
+      X.Nonempty → Y.Nonempty → DependsOn X F → DependsOn Y G →
+      |covariance μ 1 F G| ≤
+        C * (X.card : ℝ)^3 * (Y.card : ℝ)^3 *
+          Real.exp (-a * polymerDist X Y) * lpNorm F 4 μ * lpNorm G 4 μ)
+    {X Y Z : Finset ι} (hX : X.Nonempty) (hY : Y.Nonempty) (hZ : Z.Nonempty)
+    {F G H : C((ι → E), ℝ)} (hF : DependsOn X F) (hG : DependsOn Y G) (hH : DependsOn Z H) :
+    |thirdCumulant μ 1 F G H| ≤
+      32 * C * (X.card : ℝ)^3 * (Y.card : ℝ)^3 * (Z.card : ℝ)^3 *
+        Real.exp (-a * (threeSupportTreeLength X Y Z / 2)) *
+          lpNorm F 8 μ * lpNorm G 8 μ * lpNorm H 8 μ := by
+  let τ := threeSupportTreeLength X Y Z
+  have bound (A B D : Finset ι) (F₁ F₂ F₃ : C((ι → E), ℝ))
+      (hA : A.Nonempty) (hB : B.Nonempty) (hD : D.Nonempty)
+      (h₁ : DependsOn A F₁) (h₂ : DependsOn B F₂) (h₃ : DependsOn D F₃)
+      (hsep : τ / 2 ≤ polymerDist A (B ∪ D)) :
+      |thirdCumulant μ 1 F₁ F₂ F₃| ≤
+        32 * C * (A.card : ℝ)^3 * (B.card : ℝ)^3 * (D.card : ℝ)^3 *
+          Real.exp (-a * (τ / 2)) * lpNorm F₁ 8 μ * lpNorm F₂ 8 μ * lpNorm F₃ 8 μ := by
+    let K := centered μ 1 F₂ * centered μ 1 F₃
+    have hK : DependsOn (B ∪ D) K := by
+      intro x y hagree
+      have hb := h₂ x y fun i hi => hagree i (mem_union_left _ hi)
+      have hd := h₃ x y fun i hi => hagree i (mem_union_right _ hi)
+      simp only [K, ContinuousMap.mul_apply, centered, ContinuousMap.sub_apply,
+        ContinuousMap.smul_apply, ContinuousMap.one_apply, hb, hd]
+    have hb : 1 ≤ (B.card : ℝ) := by exact_mod_cast hB.card_pos
+    have hd : 1 ≤ (D.card : ℝ) := by exact_mod_cast hD.card_pos
+    have hsize : ((B ∪ D).card : ℝ)^3 ≤ (2 * (B.card : ℝ) * (D.card : ℝ))^3 := by
+      apply pow_le_pow_left₀ (by positivity)
+      have h := Finset.card_union_le (s := B) (t := D)
+      have hu : ((B ∪ D).card : ℝ) ≤ (B.card : ℝ) + (D.card : ℝ) := by exact_mod_cast h
+      exact hu.trans (by nlinarith [mul_nonneg (sub_nonneg.mpr hb) (sub_nonneg.mpr hd)])
+    have hrate := Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hsep (neg_nonpos.mpr ha))
+    rw [thirdCumulant_eq_cov_centered_mul]
+    calc
+      |covariance μ 1 F₁ K| ≤ C * (A.card : ℝ)^3 * ((B ∪ D).card : ℝ)^3 *
+          Real.exp (-a * polymerDist A (B ∪ D)) * lpNorm F₁ 4 μ * lpNorm K 4 μ :=
+        hc A _ F₁ K hA (hB.mono subset_union_left) h₁ hK
+      _ ≤ C * (A.card : ℝ)^3 * (2 * (B.card : ℝ) * (D.card : ℝ))^3 *
+          Real.exp (-a * (τ / 2)) * lpNorm F₁ 8 μ * (4 * lpNorm F₂ 8 μ * lpNorm F₃ 8 μ) := by
+        have hprefix : C * (A.card : ℝ)^3 * ((B ∪ D).card : ℝ)^3 *
+            Real.exp (-a * polymerDist A (B ∪ D)) ≤
+            C * (A.card : ℝ)^3 * (2 * (B.card : ℝ) * (D.card : ℝ))^3 *
+              Real.exp (-a * (τ / 2)) := by
+          gcongr
+        have hfirst := lpNorm_le_eight μ F₁ (by norm_num : (4 : ℝ≥0∞) ≤ 8)
+        exact mul_le_mul (mul_le_mul hprefix hfirst lpNorm_nonneg (by positivity))
+          (lpNorm_mul_centered_le μ F₂ F₃) lpNorm_nonneg
+          (mul_nonneg (by positivity) lpNorm_nonneg)
+      _ = _ := by ring
+  rcases threeSupportTreeLength_half_le_split hX hY hZ with h | h | h
+  · exact bound X Y Z F G H hX hY hZ hF hG hH h
+  · rw [thirdCumulant_rotate μ 1 F G H]
+    convert bound Y Z X G H F hY hZ hX hG hH hF h using 1
+    ring
+  · rw [thirdCumulant_rotate μ 1 F G H, thirdCumulant_rotate μ 1 G H F]
+    convert bound Z X Y H F G hZ hX hY hH hF hG h using 1
+    ring
+
+end Moments
+
+end Mettapedia.QuantumTheory.YangMills.WilsonDenseCutComparison
