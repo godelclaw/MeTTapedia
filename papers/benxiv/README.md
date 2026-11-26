@@ -1901,7 +1901,12 @@ expansion through four pin responses. This covers globally regular
 curved retention. An application to the actual sourced two-layer
 law bounds the log partition change from removing all caps, with
 all older variables integrated and globally thermal original data.
-The signed reserve across rough retained interfaces remains open.
+[Thermal completion](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonThermalCompletion.lean)
+preserves plaquette curvature at thermal order. The manuscript uses it
+to compare exact normalized scores and contacts and obtain a full-Haar
+signed reserve on one logarithmically guarded patch with arbitrary
+distant retained fields and pins. Summable mixed responses and
+the absolute partition charge at rough interfaces remain open.
 
 ## Status discipline
 

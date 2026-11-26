@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e63113fdcdf964bda5b5e5f878080f2280743976/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e63113fdcdf964bda5b5e5f878080f2280743976/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e63113fdcdf964bda5b5e5f878080f2280743976/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e63113fdcdf964bda5b5e5f878080f2280743976/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -104,6 +104,8 @@ regular curved retention, moving caps have an exact connected
 normalization at the frozen spatial weight. It removes the caps
 in the actual two-layer integral on the global thermal class.
 The second Wilson marginal pays center curvature and marked tails.
+Thermal completion gives a full-Haar signed reserve on one guarded
+patch with arbitrary distant retained and held data.
 The repeatable step still needs depth-uniform signed reserves,
 connected interfaces and fresh sources. RG gain, original-observable
 decay, weak-to-strong entrance and continuum construction remain open.
@@ -388,6 +390,11 @@ through four current-pin responses \eqref{eq:ym-moving-cap-tagged-row}.
 In the actual two-layer law the same construction bounds the change
 in log partition on removing all caps, on the globally thermal
 retained and held class \eqref{eq:ym-moving-cap-joint-restoration}.
+A tapered local completion preserves the thermal order of the
+plaquette chords. Comparing the exact normalized score and contact
+expectations then gives a signed reserve on one thermal patch
+\eqref{eq:ym-thermal-patch-reserve}, allowing arbitrary retained
+and held values beyond its guard.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -39325,9 +39332,232 @@ count to bound their difference by \(O(e^{-c p^2})\)
 at \(W_4\), before the fixed polynomial for four
 contacts. This proves \eqref{eq:ym-moving-cap-joint-restoration}.
 The estimate compares angular sectors on the same
-actual joint law. A rough original exterior requires
-a local regular completion with its physical
-interface normalizers.
+actual joint law.
+
+\paragraph{A full-Haar signed reserve on a guarded thermal patch.}
+\label{par:ym-thermal-patch-reserve}
+Fix \(p_0\ge1\) and use \(p=p_0(1+\log\beta)^2\),
+\(\theta=p/\sqrt\beta\). Let \(B_r\) denote a projected
+ball of radius \(r\) about a retained site. Use the sup
+metric on the circular coordinates of the retained torus.
+At these two depths this metric and the other projected lattice
+metrics have fixed comparison constants. Choose a fixed stencil
+margin \(R_0\) and \(C_R>0\), and put
+\(R=R_0+\lceil C_R\log(2+\beta)\rceil\).
+Keep the original Wilson density, both normalized kernels
+of width \(4\beta\), and the current source \(t\beta'E_{k,Q}\)
+of \eqref{eq:ym-sharp-sourced-current-reserve}, with
+\(0\le t\le\sigma_E\) and \(0\le\beta'\le\beta\).
+Let all older roots be free and take any free mask in the
+current layer. Select a set \(S\) of held current roots
+projecting to \(B_R\) and use their rooted log coordinates \(a\).
+Require retained plaquette chords and held current angles,
+including those in \(S\), at most \(2\theta\) in \(B_{64R}\).
+Farther retained and held group values are arbitrary.
+Write \(Z(a)\) for the literal partition over the complementary
+Haar variables, and \(J_S(a)\) for the selected log Haar
+Jacobian. At sufficiently large \(\beta\),
+\begin{equation}\label{eq:ym-thermal-patch-reserve}
+ D^2[-\log Z-\log J_S](a)[A,A]
+ \ \geq\ \beta\gamma\sum_{i\in S}\|A_i\|^2,\qquad
+ \gamma=\text{\path{uniformConditionalRate}}(4).
+\end{equation}
+The constants and coupling floor precede volume, the patch center,
+the mask, retained and held values, the source selection and
+the unit frames for the logs. The source retains its complete
+winding terms. Every free variable in both layers is integrated.
+
+\emph{Completion with a thermal curvature bound.}
+If the side is at most \(128R\), the guard covers the torus
+and \eqref{eq:ym-sharp-sourced-current-reserve} applies.
+Otherwise embed the coordinate cube of radius \(48R\).
+Use the coordinate-path gauge there as in
+\eqref{eq:ym-local-incoming-score}. Sweeping a positive
+link to its coordinate tree costs at most \(C R\) plaquettes
+in the cube, with their exact endpoint conjugations.
+This is the path argument for axial links in Lemma 10.2
+of Chatterjee \cite{chatterjee-free-energy}, applied here
+to the maximum chord. The link logarithms in the gauge
+have norms at most \(C_0 R\theta\), since the principal
+angle is at most \(\pi/2\) times the chord. Extend the
+gauge to the torus and transform both layers with the
+corresponding root frames. Haar and the scalar Wilson and
+winding-pair costs are invariant, as are the kernel
+normalizers.
+
+Set \(w(x)=1\) on \(B_{16R}\), let it decrease linearly
+in the sup distance to zero at radius \(32R\), and set
+it to zero beyond. If \(a_\ell^{\rm ret}\) are the retained
+link logs in the gauge, set the new link to
+\(\exp(w(x_\ell)a_\ell^{\rm ret})\). Logs outside the
+embedded cube can be set to zero in this construction.
+If at least one weight on a plaquette is nonzero, all four
+letters of its old holonomy are in the gauged box. For a
+plaquette \(p\) and bound \(M\le 1\) on the four log norms,
+\ymlean{WilsonThermalCompletion} proves
+\begin{equation}\label{eq:ym-thermal-completion-chord}
+ c(\widetilde V_p)
+ \le w(x_p)c(V_p)+24M^2+2KM,
+ \qquad
+ |w(x+\hat\mu)-w(x)|\le K .
+\end{equation}
+Here \(c(g)=\|g-1\|\) in quaternion norm.
+The common scaling multiplies the first oriented
+plaquette sum by \(w(x_p)\), with a quadratic error from
+each of the two ordered products. The two off-base
+slots cost at most \(2KM\).
+At \(M=C_0 R\theta\), \(K\le 1/R\), both
+\(M\le1\) and \(24M^2\le\theta\) hold at a fixed
+coupling floor. Thus every completed plaquette has
+chord at most \((3+2C_0)\theta\). A plaquette with four
+zero weights is exactly flat. Keep the original held roots
+in \(B_{16R}\) in their relative coordinates and use the
+identity in those coordinates farther out. The mask and
+selected arguments are the same. The reference lifts
+have fixed stencils, so queries within \(B_{12R}\) use
+the same retained and held values in the two costs.
+The auxiliary partition \(\widetilde Z(a)\) uses the
+same actual action, kernel normalizations and source at
+these completed data. Inequality
+\eqref{eq:ym-sharp-sourced-current-reserve} applies with
+\(p_0\) enlarged by a fixed factor for the completion.
+
+\emph{Normalized comparison of bounded local marks.}
+Use common rooted Haar coordinates in the compared
+region. For a bounded mark \(F\) that reads only free
+roots in \(B_{2R}\) and is identical in these coordinates,
+write \(\nu\) and \(\widetilde\nu\) for the two actual
+normalized laws. Constant marks have equal means.
+For the others there are fixed \(a_*>0,c_*>0,C\) and \(b\)
+such that
+\begin{equation}\label{eq:ym-thermal-patch-mark-screen}
+ |\mathbb E_\nu F-\mathbb E_{\widetilde\nu}F|
+ \le C(1+R)^b(\beta e^{-a_*R}+e^{-c_*\beta})\|F\|_\infty .
+\end{equation}
+To see this, choose a fixed radius \(r>0\) inside the
+compressed regularity bound. Denote by \(\mathcal Q\)
+the event that every free root in \(B_{5R}\) has angle
+at most \(r\). At each such root the convolution
+\(b(\{i\})\) of \eqref{eq:ym-full-domain-local-root-moment}
+is bounded by \(C(\theta^2+e^{-a_0R})\), also for the
+completion. This uses the fixed projected multiplicity of
+the labels, the short lift stencils, and the exponential
+sum of the bounded potentials beyond the guard. Take
+\(C_R\) large enough that \(\beta e^{-a_0R}\le 1\).
+The moment bound and \(\psi(u)=1-\cos(\operatorname{angle}u)\)
+then give an exit probability bounded by
+\(\exp(C(1+p^2)-\sigma_g\beta(1-\cos r))\) per root.
+There are at most \(C(1+R)^4\) roots in \(B_{5R}\).
+Since \(p^2=o(\beta)\), restoring the excluded event
+costs at most \(C(1+R)^4e^{-c_*\beta}\|F\|_\infty\)
+in the normalized mean, with \(c_*=\sigma_g(1-\cos r)/2\).
+
+In each law restricted to \(\mathcal Q\), condition on the
+exterior of the free cavity \(I\) in \(B_{3R}\). Its
+law on \(I\) is the exact conditional cost with the Haar
+Jacobian on the product of radius-\(r\) balls.
+Compare any two such exposed exteriors, one from each
+law. Interpolate the outer root data on the short factor
+collar of \(I\) by affine relative logs in those same
+balls. Elsewhere use group paths of speed at most
+\(\pi\), keeping the inherited data in \(B_{12R}\)
+identical. In a group path through an antipode only the
+fixed exterior letter is varied. It has no live chart
+Jacobian. The short factors meeting \(I\) read the common
+regular inherited data and only regular root logs.
+The complete winding source has the compressed bound in
+\eqref{eq:ym-local-source-cross-row} even for arbitrary
+exterior letters. The conditional log cost \(H_u\)
+therefore has the mixed weighted gap \(g\beta\), also
+with the weights \(e^{a d_0(i,X)}\) for small fixed \(a>0\)
+and \(X=\operatorname{supp} F\) among the free roots.
+The distance to \(X\) is Lipschitz. The diagonal upper
+bound is \(C\beta\) by the same short and long rows.
+
+Differentiate the exact normalized conditional mean
+along the interpolation:
+\(\partial_u\mathbb E_u F=-\operatorname{Cov}_u(F,\partial_u H_u)\).
+Each term reading only the fixed exterior cancels in
+this covariance. A changed short factor meeting \(I\)
+reads live roots only in its fixed stencil from the
+boundary of \(I\). Its derivative is bounded by
+\(C\beta\), with the derivative of its log Haar kernel
+normalizer bounded by the same order even at zero mean.
+For a winding factor, its derivative is bounded by
+\(\beta\) times its absolute coefficient and a fixed
+polynomial of word cost. The exponential word moment
+pays that polynomial, support sizes and incidences.
+Factors of projected diameter less than \(R/4\) that
+change and meet \(I\) have live support at distance at
+least \(R/2\) from \(X\) after the fixed stencil margin
+is included. Applying \eqref{eq:ym-regular-weighted-neumann-cov}
+with distance-to-\(X\) weights pays \(e^{-a R/2}\) for
+these and for the short factors. The sum of derivative
+suprema of the longer factors meeting \(I\) is at most
+\(C\beta |I|e^{-a'R}\), for some fixed \(a'>0\), using
+the word tail through each live root. Pure exterior
+derivatives have already canceled. Thus the difference
+of any two exposed conditional means is bounded by
+\(C\beta(1+R)^b e^{-a_*R}\|F\|_\infty\) after integration
+in \(u\). Average this bound over the two exterior laws
+and add back \(\mathcal Q^c\). This proves
+\eqref{eq:ym-thermal-patch-mark-screen}, using only
+normalized positive cavity laws and the exact original
+probabilities of \(\mathcal Q^c\).
+
+\emph{The signed response.}
+Differentiate on the selected affine logs in a fixed
+rooted Haar parametrization of the complement, using
+the actual primitive cost \(g(a)\). In a unit frame
+write \(S_i=D_i g\), \(C_{ik}=D_iD_k g\).
+Short score and contact suprema are at most \(C\beta\)
+and \(C\beta^2\). Differentiating a normalized kernel
+log normalizer gives an expectation at first order and
+a covariance and a contact at second order, with bounded
+quaternion letters, also when the mean vanishes.
+The winding terms have the corresponding absolute
+derivative sums and tails. For \(i,k\) above \(B_R\)
+truncate only the marks at word cost small enough
+that their reads lie within \(B_{2R}\). The omitted score
+and contact suprema are bounded by \(C\beta e^{-a'R}\).
+The short marks and retained truncated winding marks
+are identical in the two rooted coordinate charts.
+Apply \eqref{eq:ym-thermal-patch-mark-screen} to each
+score, contact and product of two scores. The law in
+each expectation retains the full source. Increasing
+\(C_R\) and then the coupling floor makes the errors
+in the first and second log responses at most
+\(\beta^{-6}\) per scalar entry. In particular this
+uses the exact formula
+\[
+ D^2[-\log Z-\log J_S][A,A]
+   =\mathbb E_\nu D^2g[A,A]
+    -\operatorname{Var}_\nu(Dg[A])
+    -D^2\log J_S[A,A].
+\]
+The selected Haar term is identical for the two laws.
+The comparison includes coincident score slots.
+The Hessian difference costs at most
+\(3|S|\beta^{-6}\sum_{i\in S}\|A_i\|^2\)
+for the three real coordinate directions per root.
+Since \(|S|\le C(1+R)^4\), this loss fits the reserve of
+\eqref{eq:ym-sharp-sourced-current-reserve}. This proves
+\eqref{eq:ym-thermal-patch-reserve}.
+
+The same argument for the first response integrated
+from zero selected logs to \(a\) bounds
+\[
+ \left|\log\frac{Z(a)\widetilde Z(0)}
+                       {Z(0)\widetilde Z(a)}\right|
+       \le C\theta |S|\beta^{-6}.
+\]
+The absolute ratio \(Z(0)/\widetilde Z(0)\) remains in the
+rough exterior normalization. Also, a small per-entry
+comparison on one patch gives no summable error row
+between arbitrary numbers of patches. For the frozen
+interface comparison one still needs connected mixed
+response estimates and the physical reference partition
+charge at rough components.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -47121,7 +47351,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/e63113fdcdf964bda5b5e5f878080f2280743976/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e63113fdcd}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/778928484cae24c2d13c402698601af09296dcd4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{778928484c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -47612,6 +47842,12 @@ regular curved retention. The analytic joint application
 \eqref{eq:ym-moving-cap-joint-restoration} compares the actual
 uncut and capped two-layer masses, with all older variables
 integrated, in the globally thermal retained and held class.
+\ymlean{WilsonThermalCompletion} checks the tapered plaquette
+curvature estimate \eqref{eq:ym-thermal-completion-chord}.
+The normalized mark comparison \eqref{eq:ym-thermal-patch-mark-screen}
+and the local signed reserve \eqref{eq:ym-thermal-patch-reserve}
+are analytic consequences using a logarithmic thermal guard,
+with distant retained fields and pins unrestricted.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

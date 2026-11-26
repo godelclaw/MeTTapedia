@@ -5185,6 +5185,12 @@ cost difference `B` pays the failed-to-passed mass ratio by
 `exp(2*B)` and preserves positivity of its denominator. The manuscript uses
 these identities to normalize moving caps in the curved reference.
 [WilsonMovingCapWindow](WilsonMovingCapWindow.lean)
+[WilsonThermalCompletion](WilsonThermalCompletion.lean) bounds the
+plaquette chord of a tapered log field by the tapered original chord
+plus `24*M^2 + 2*K*M`, with log amplitude `M` and site slope `K`.
+The manuscript combines this completion with a normalized comparison of
+the full two-layer score and its variance on a logarithmically guarded
+thermal patch. Distant retained and held group values are arbitrary.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
