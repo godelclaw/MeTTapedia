@@ -5204,6 +5204,16 @@ the resulting axial fiber with the actual nonlinear Haar integral.
 The bad mass divided by the trial and same-boundary completed
 reference partition has zero exponential rate at thermal scale
 even with a free logarithmic cubical collar.
+[MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
+that the full-cell block intertwines a coarse coordinate reflection
+of parameter `a` with the fine one of parameter `2a+1`, with
+orientation reversal on that direction's links. Every complete
+quadratic history cost is invariant. The manuscript uses this
+symmetry and the axial minimum to bound the mixed response of an
+actual forward single-plaquette source to distant regular pins
+from below. Its Gaussian minimum shift is kept in the reference.
+The paired comparison has an analytic four-response bound at
+fixed history length on logarithmic volumes.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

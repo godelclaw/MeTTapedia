@@ -1915,7 +1915,14 @@ verify the one-step Maxwell minimum with a free coarse collar.
 The manuscript uses this minimum to show that regular boundary
 curvature can prevent an exponential bad-region price for the
 actual forward generated law with the same-boundary reference.
-Connected boundary costs and depth-uniform estimates remain open.
+[Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
+preserve the complete quadratic history. The analytic application
+bounds the response of the actual forward one-plaquette source to
+distant pinned links from below by an inverse power of the collar size.
+The Gaussian minimum shift accounts for that response. The analytic
+matched-source comparison controls the difference through four thermal
+pin derivatives on logarithmic volumes at fixed depth. Connected
+boundary costs and depth-uniform estimates remain open.
 
 ## Status discipline
 

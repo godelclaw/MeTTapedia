@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40233b537270cda4850376eb5ec843a2160e35f2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40233b537270cda4850376eb5ec843a2160e35f2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40233b537270cda4850376eb5ec843a2160e35f2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/40233b537270cda4850376eb5ec843a2160e35f2/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -109,7 +109,7 @@ patch with arbitrary distant retained and held data.
 Replica switching gives spatial discarded covariance at the first two
 averaged steps and a signed Hessian bound under the actual pin average.
 Regular axial exteriors defeat the direct same-boundary bad-mass
-comparison with a free logarithmic collar. Depth-uniform iteration,
+comparison and force long-range forward source responses. Depth-uniform iteration,
 weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
@@ -40121,7 +40121,8 @@ Indeed, diagonalization makes each factor of the square moment
 at most its value at variance \(1/(\beta\lambda_W)\).
 Under the actual normalized first and second retained laws a
 related mean bound follows directly from the source estimates.
-If \(Y_q\) is the quaternion plaquette minus one and
+Use \(Y_q\) equal to the quaternion of the plaquette based via a
+fixed path at an exterior site, minus one. With
 \(\widetilde m_T=\mathbb E(Y_T\mid\xi)\), conditional Jensen
 and \(\|Y_q\|^2=2 V(U_q)\) give
 \(\mathbb E e^{u_i\beta\|\widetilde m_T\|^2/2}\leq e^{H_i|T|}\),
@@ -40131,6 +40132,266 @@ Using this bound in a connected activity requires a conditional
 fluctuation bound for the same nonlinear mean and a supported
 estimate for the compensating separator factor, with its ordered
 responses and source insertions.
+
+\paragraph{The forward source minimum couples distant pins.}
+\label{par:ym-forward-source-separator}
+At fixed \(J\geq1\), the complete forward collar response is
+long range even for a source on just one physical plaquette.
+Fix \(0<t\leq\min(\lambda_W,\kappa(4))/8\), where \(\kappa(4)\)
+is the extensive classical history coercivity coefficient.
+For the free collar \(D\), pinned exterior \(b\) and central
+plaquette \(q\), let
+\[
+ F_\beta(b)=\log\frac{\int e^{t\beta\|\operatorname{hol}_q(V)-1\|^2}
+                                      W_J(V)\,dH_D(V)}
+                          {\int W_J(V)\,dH_D(V)}.
+\]
+Both integrals use the actual generated \(W_J\), all older
+variables, and the identical exterior. The norm is the quaternion
+norm, so the source is twice the Wilson potential times \(t\beta\).
+For large integer \(R\) take \(L=8R+20\) and \(q\) in the
+\((0,1)\) plane at base \(c=(2R+5,\ldots,2R+5)\).
+Take \(\Omega\) to have integer intervals \([c_i-R,c_i+R+1]\)
+in directions \(0,1\) and \([c_i-R,c_i+R]\) in directions \(2,3\).
+The free links \(D\) are all those touching \(\Omega\).
+There are exterior links \(e,k\) at distance at least \(2R\).
+Let \(b_{s,v}\), \(0\leq s,v\leq1\), rotate those links from
+identity by \(s/\sqrt{\beta}\) and \(v/\sqrt{\beta}\) in
+unit Cartan frames with suitable signs. All other pins are identity.
+For sufficiently large \(\beta\), depending on \(J,R,t\),
+all the paths of pins are below the good cutoff there, and
+\begin{equation}\label{eq:ym-forward-source-separator}
+ \bigl|F_\beta(b_{1,1})-F_\beta(b_{1,0})
+          -F_\beta(b_{0,1})+F_\beta(b_{0,0})\bigr|
+ \ \geq\ \frac{t}{256 L^{10}} .
+\end{equation}
+
+To find these links use the one-color Gaussian form
+\(\mathcal P_J\) from \eqref{eq:ym-axial-haar-match}.
+Modulo the interior tree gauges the conditional mean curl
+of \(q\) is a scalar linear function of the exterior logs,
+\(m_R(b)=\sum_{e\notin D} l_e b_e\).
+In free co-tree coordinates let \(P_D\) be the precision
+and \(P_{D,B}\) its block against the exterior.
+The conditional center on the free co-tree coordinates
+is \(-P_D^{-1}P_{D,B} b\); all links of \(q\) lie in \(D\).
+The polynomial Dirichlet bound above gives
+\(\|P_D^{-1}\|\leq C L^{20}/\lambda_W\).
+
+The full precision has absolute rows bounded with weight
+\(\exp(\zeta d)\) for \(\zeta=\texttt{factorDecayRate}/8\).
+In fact at identity \(\mathcal P_J\) is the Wilson reserve
+curl form plus the squares of the two integer convolution
+rows per plaquette. The based path derivative is just its curl.
+The coefficient bound
+\path{tsum_factorCoefficient_weighted_le} gives weighted row
+and column sums at most \(\texttt{coefficientBudget}\) for
+each convolution, after periodizing. The absolute curl matrix
+has at most four entries per row and six per column, within
+distance one of the plaquette base. By the triangle inequality
+for distances the resulting precision row bound is
+\(24e^{2\zeta}(\lambda_W+2\,\texttt{coefficientBudget}^2)\).
+Restriction to the free co-tree coordinates deletes entries.
+
+The axial test with exterior \(A[C_J[h]]\) has \(m_R=1/2\):
+the entire box is in its affine strip. Each pinned amplitude
+has modulus at most \(L\). Delete the pinned amplitudes at
+base points farther than \(2R+3\) from \(c\).
+The deleted pins are at distance at least \(R\) from \(D\),
+so their force on the co-tree has maximum norm at most
+\(C L e^{-\zeta R}\). By the polynomial Dirichlet bound their
+total effect on \(m_R\) is at most \(C' L^{23}e^{-\zeta R}\).
+At large \(R\) the remaining pins therefore have
+\(|m_R|\geq1/4\). There are at most \(4L^4\) of them,
+so one such exterior link \(e\) has \(|l_e|\geq1/(16L^5)\).
+
+Reflect in a coordinate in which that link's base is outside
+\(\Omega\), through the center of the interval in that coordinate.
+The reflection fixes \(q\) as an unoriented plaquette and takes
+\(e\) to a link \(k\) at distance at least \(2R\).
+For a reflected direction link the base shifts one site when
+its orientation reverses. The reflected coordinate difference
+is at most \(4R+7<L/2\), so the estimate also holds in the
+circle metric. The reflected Gaussian precision is identical.
+For a reflection \(x_i\mapsto a-x_i\), the corresponding fine
+reflection has parameter \(2a+1\). It reverses the order of the two
+links in that direction and permutes the sixteen translations
+inside the cell, preserving the signed block relation.
+\ymlean{MaxwellAveragedReflection} verifies this relation,
+curl and mass invariance, and preservation of the complete
+quadratic history cost. Since the collar is reflection invariant,
+uniqueness in the physical quotient gives \(|l_k|=|l_e|\).
+
+Now use actual pinned logs of order \(\beta^{-1/2}\).
+The relative Haar comparison \eqref{eq:ym-axial-haar-match}
+applies with \(J,R\) fixed. The source changes the precision by
+\(-2t C_q^*C_q\), where \(C_q\) is the three-color curl row.
+It leaves a positive multiple of the Dirichlet curl form.
+On the logarithmic chart its group-to-linear error in the
+exponent is \(O(t\beta r_1^3)=o(1)\). Outside the chart,
+the factor \(e^{2t\beta V(U_q)}\) leaves at least half of
+the original extensive curvature barrier by the choice of \(t\).
+Thus both full Haar integrals have the matching Gaussian limit
+in their ratio, including the moved center, and all vacuum
+and Haar factors cancel.
+The marked scaled curl has three independent Gaussians of
+variance \(\sigma_R^2\leq\lambda_W^{-1}\) and mean vector
+\(m_R(b)\) in the scaled pin coordinates. Its log source ratio is
+\[
+ -\tfrac32\log(1-2t\sigma_R^2)
+       +\frac{t}{1-2t\sigma_R^2}\|m_R(b)\|^2 .
+\]
+The determinant term is independent of the pins.
+Choose their signed frames so both linear responses are
+positive in the same Cartan direction. The mixed difference
+tends to \(2t|l_e l_k|/(1-2t\sigma_R^2)\), at least
+\(2t/(256L^{10})\). This proves
+\eqref{eq:ym-forward-source-separator}, taking \(R\) first and
+then \(\beta\). The pins all have chords \(O(\beta^{-1/2})\).
+
+In an exact supported expansion of \(F_\beta\) the mixed
+difference can only come from terms whose support contains
+both \(e\) and \(k\). A bound for their thermally scaled second
+ordered responses, summed with weight \(e^{\eta\,\mathrm{treeLength}}\)
+in each link row, would give \(C e^{-\eta d(e,k)}\). This follows
+by integrating the mixed derivative along the two rotations
+and using the tree length lower bound by the pair distance.
+No such \(C,\eta>0\) can precede \(R,\beta\) for this raw source
+ratio. The cardinality part of the frozen weight only strengthens
+that requirement. The same calculation applies to the squared
+Dirichlet mean. In the nonlinear law, base the marked holonomy
+by a fixed tree path at the exterior and take its conditional
+quaternion mean minus one. Its first variation at identity is
+the unchanged curl. Relative Haar comparison on the chart and
+the same outside estimates show that the mean times
+\(\sqrt{\beta}\) tends to the Gaussian curl mean. Thus a
+fixed positive multiple of its thermally scaled square also
+fails the supported second-response bound.
+In the Gaussian law its term is exactly the change in the
+classical minimum under the source. Retaining that minimum
+shift in the separator reference leaves the constant determinant
+entropy.
+
+The actual and reference ratios can be compared quantitatively
+on these slowly growing volumes. Fix \(J,C_R,C_{\rm pin},p_0,b_*\)
+and let \(R\leq C_R(1+\log\beta)\). Allow any exterior pins with
+logarithms bounded by \(C_{\rm pin} L\theta\). For any set \(T\)
+of retained plaquettes define both log source ratios with
+\(t\beta\sum_{q\in T}\|\operatorname{hol}_q-1\|^2\), using the
+actual \(W_J\) and the literal \(e^{-\beta'\mathcal E_J}\)
+on the same fiber. If they are \(F_{\beta,T}\) and
+\(F_{\beta,T}^{\rm ref}\), respectively, then
+\begin{equation}\label{eq:ym-forward-source-relative}
+ |F_{\beta,T}(b)-F_{\beta,T}^{\rm ref}(b)|
+       \leq C L^4\beta^{-1/8}
+\end{equation}
+for sufficiently large \(\beta\), uniformly in \(R,b,T\) and the
+stated range of \(\beta'\) and \(t\).
+In \eqref{eq:ym-axial-haar-match} the relative chart error is
+at most \(C L^4\beta^{-1/8}\), from the cubic older-root
+Taylor error and the smaller radial and reference errors.
+Multiplying both chart densities by the common source preserves
+their relative bound. In both laws the source uses at most
+a fixed fraction of the extensive curvature barrier by the
+chosen rate, also when all plaquettes are selected.
+With the given pin logs the tree and exterior winding bound
+is unchanged up to \(C_{\rm pin}\). Test boxes around the
+configuration with identity free links and the given pins,
+and around the aligned older roots, give the polylogarithmic
+lower bound on log mass for both unsourced integrals.
+It holds for the sourced integrals by positivity.
+The retained outside error is then negligible relative to
+all four integrals. Taking the difference of the two relative
+log comparisons proves \eqref{eq:ym-forward-source-relative}.
+On the two-pin paths the comparison with the tilted and
+untilted Gaussian integrals also has error \(C L^4\beta^{-1/8}\)
+at these volumes. Both free precisions have inverse norm
+at most \(C L^{20}\) by their curl lower bounds. The shifted
+free means have norm at most \(C L^{20}/\sqrt{\beta}\), by
+the uniform upper bound on the full precision and the
+two-pin amplitude. The Gaussian chart tails are therefore
+exponentially small in \(\beta r_1^2/L^{20}\).
+In particular one may take \(R\) proportional to \(\log\beta\)
+in the lower bound \eqref{eq:ym-forward-source-separator}.
+Even a fixed polynomial in \(p\) multiplying the proposed
+exponential spatial bound cannot pay that lower bound.
+The paired comparison \eqref{eq:ym-forward-source-relative}
+removes the leading mixed response in
+\eqref{eq:ym-forward-source-separator}.
+It also extends to four thermal boundary responses on the
+same volumes and pin class. For every ordered word \(w\) of
+\(k\leq4\) exterior unit rotations, including repeated links,
+\begin{equation}\label{eq:ym-forward-source-four}
+ \beta^{-k/2}\bigl|D_w(F_{\beta,T}-F_{\beta,T}^{\rm ref})(b)\bigr|
+ \leq C(1+\log\beta)^{180}\beta^{-1/40}.
+\end{equation}
+All four exact sourced and unsourced integrals are used here.
+To see this, parameterize the exterior by at most five ordered
+rotations of angles \(s_i/\sqrt{\beta}\) with \(|s_i|\leq1\).
+Their effect on the allowed pin-log bound is absorbed by
+increasing \(C_{\rm pin}\) by a constant.
+For either sourced or unsourced Gaussian collar, the inverse
+precision is \(O(L^{20})\). The scaled pins have Euclidean
+norm \(O(L^3 p)\), so the norm of the scaled free mean is
+\(O(L^{23}p)\). At fixed retained logs the conditional older
+Gaussian has uniformly bounded scaled coordinate variances,
+with scaled mean bounded by \(C_J\sqrt N\) times the largest
+scaled retained log. Consequently the normalized true
+integrals, with all older fields present for \(W_J\), have
+probability at most \(C L^4 e^{-c(1+\log\beta)^2}\) outside
+the common narrower log bound \(C(1+\log\beta)^{32}/\sqrt\beta\).
+For this probability use the relative comparison to the joint
+quadratic on the wide charts of
+\eqref{eq:ym-axial-haar-match} and the actual out-of-chart
+mass estimate. A Gaussian union bound first puts the retained
+variables within scaled radius \(C(1+\log\beta)^{29}\),
+then applies the older-root estimate there. The positive
+source lowers the retained precision by at most a fixed
+fraction of the curl form.
+
+In these exact Haar coordinates the log-weight derivatives
+of orders \(1,\ldots,5\) in the scaled parameters are bounded
+on the narrower domain by \(C(1+\log\beta)^{36}\).
+The classical terms have a vanishing first derivative at
+identity and bounded local higher derivatives, and counting
+their factors contributes \(O_J(L^4)\). The integer reference
+has the same estimates by summing the corresponding fixed
+length moments of its path coefficients.
+For a kernel normalizer on this domain \(\|M\|\geq1/2\).
+In the relative radial part, write \(r(u)=\int e^{-u V(g)}\,dH(g)\)
+with \(u=4\beta\|M\|\). Its logarithmic derivative at each
+order \(\ell\leq5\) is a signed cumulant of \(V(g)\).
+Each cumulant is \(O_\ell(u^{-\ell})\): use
+\(V(g)^m e^{-uV(g)}\leq C_m u^{-m}e^{-u V(g)/2}\)
+and the bounded \(r(u/2)/r(u)\) from the three-dimensional
+Haar radial estimate \(r(u)\asymp u^{-3/2}\) for \(u\geq1\).
+The chain factors from differentiating \(4\beta\|M\|\)
+then retain the same scaled bounds. On the whole group
+the true log-kernel derivatives have polynomial bounds in
+\(\beta\) by differentiating its Haar log normalizer as
+cumulants of bounded insertions. Thus the normalized
+out-of-domain mass pays these derivatives to every fixed
+order used here.
+
+Log-partition derivatives are finite sums of products of
+moments of log-weight derivatives. Up to order five
+the product has at most five factors, giving a bound
+\(C(1+\log\beta)^{180}\) for the scaled derivatives of each
+log partition, uniformly on the parameter box. If \(G\) is
+the paired log ratio, \(k\) successive forward differences
+of step \(h=\beta^{-1/40}\) divided by \(h^k\) are bounded by
+\(2^k C L^4\beta^{-1/8}/h^k\) by
+\eqref{eq:ym-forward-source-relative}. This difference quotient
+is the average of the desired mixed partial on \([0,h]^k\).
+Its error at zero is at most \(k h C(1+\log\beta)^{180}\)
+by the order-\(k+1\) bound. Choosing the order of rotations
+in \(b(s)\) realizes every ordered directional word, with
+the same argument if a link is repeated.
+This gives \eqref{eq:ym-forward-source-four}.
+The derivative estimates use the smooth sourced Wilson and
+reference weights at fixed history length. The activity
+cutoff contacts, support-cardinality expansion and
+volume-uniform connected construction are separate obligations.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -47924,7 +48185,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/40233b537270cda4850376eb5ec843a2160e35f2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{40233b5372}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{259bd52268}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -48437,6 +48698,17 @@ the analytic obstruction for the actual generated density at a
 fixed history length. The same-boundary uncut reference and
 the common trial are retained even when the free collar grows
 logarithmically.
+\ymlean{MaxwellAveragedReflection} proves the signed reflection
+intertwining for the full-cell block and invariance of every
+complete quadratic history cost. Equation
+\eqref{eq:ym-forward-source-separator} uses this symmetry to
+give an analytic lower bound on the mixed response of the
+actual forward sourced partition to two distant exterior pins.
+It identifies the exact minimum shift in the Gaussian limit.
+The analytic paired comparison
+\eqref{eq:ym-forward-source-relative}--\eqref{eq:ym-forward-source-four}
+retains the sourced reference and covers four thermal boundary
+responses on logarithmic volumes at fixed history length.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
