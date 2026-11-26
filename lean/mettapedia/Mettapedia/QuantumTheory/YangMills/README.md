@@ -5266,8 +5266,22 @@ retention. A flat-pin example has a raw bad-cell sector whose probability
 tends to one under that fixed-next law. The retained kernel deviation
 has a thermal price in the joint law. Averaging over the actual exterior
 pays the raw regional quotient and four ordered responses on the thermal
-event. The second Wilson source bounds the exact minimum charge. Rough
-interfaces, their differentiated activity norm and iteration remain open.
+event. The second Wilson source bounds the exact minimum charge.
+[WilsonAxialBoundarySmoothing](WilsonAxialBoundarySmoothing.lean)
+checks the global half-threshold slope budget while keeping the affine
+slope within `1 / (3 * R + 2)` of one half. The analytic pinned
+example removes boundary cutoff loss even on the turning slices and
+allows two adjoining raw marks in the same logarithmic collar.
+[WilsonRegionalReserveDebit](WilsonRegionalReserveDebit.lean)
+bounds the literal bad factors by the selected physical source and
+pays the two adjacent-scale face sums from the exact older cost
+and local outgoing kernel rows, uniformly in the older depth.
+The manuscript keeps the completed-reference source ratio, with its
+order-`p^2` lower bound and inverse-power mixed response. At three
+kernels a regular annulus pays larger excursions through four
+thermal responses on the same regional variables. The original
+birth threshold, the full connected activity norm and iteration
+remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

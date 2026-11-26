@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9a4fa107a3c66c33b15632c9dbbe770611951e27/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9a4fa107a3c66c33b15632c9dbbe770611951e27/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9a4fa107a3c66c33b15632c9dbbe770611951e27/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9a4fa107a3c66c33b15632c9dbbe770611951e27/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -98,11 +98,12 @@ score. At regular curved retention the two-layer connected normalization
 removes the angular caps. Replica switching gives spatial discarded
 covariance at the first two averaged steps. At three kernels the full Haar
 identity keeps all cutoff contacts and gives a positive selected Hessian
-at regular next retention. There the uncut regional denominator matches
-the completed reference after exact trial normalization. A flat pair
-can force raw bad cells by kernel mismatch. Their trial-relative mass
-and four thermal responses have a price in the actual exterior
-average on the thermal event. Rough interfaces, iteration, weak-to-strong entrance and
+at regular next retention. There the uncut denominator matches its
+completed reference and the raw regional quotient has four-response
+bounds in the actual exterior average. Uniform pointwise birth fails
+even with all held fields on the good cutoff plateau. A regular annulus
+pays larger excursions with the same Haar variables and exact reference.
+The near-threshold interface, iteration, weak-to-strong entrance and
 continuum construction remain open.
 \end{abstract}
 
@@ -404,6 +405,14 @@ The raw regional quotient, including four ordered responses,
 and the exact minimum debit have a price under the actual
 exterior average on the thermal event
 \eqref{eq:ym-averaged-raw-regular-quotient}--\eqref{eq:ym-averaged-raw-regular-jets}.
+In the forward collar, all held plaquettes can lie on the good plateau
+while the same completed-reference quotient has zero birth rate on
+the \(p^2\) scale, including two adjoining cells
+\eqref{eq:ym-global-plateau-no-price}. The reference source debit
+has order \(p^2\) on some plateau boundaries and long-range mixed
+response on others \eqref{eq:ym-regional-debit-lower}--\eqref{eq:ym-regional-debit-mixed}.
+A regular annulus gives a four-response bound for larger excursions
+in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -43412,6 +43421,438 @@ regular-boundary supremum of the connected activities with
 rough retained interiors and the growing-depth step still
 require estimates.
 
+\paragraph{Coherent birth with an exterior entirely on the good plateau.}
+\label{par:ym-global-plateau-boundary}
+Consider the forward, pinned collar of
+\eqref{eq:ym-axial-no-price} at a fixed number \(J\geq1\) of
+actual width-\(4\beta\) kernels. Use
+\(R=\lceil C_R(1+\log\beta)\rceil\), \(L=8R+20\),
+\(p=p_0(1+\log\beta)^2\) and \(\theta=p/\sqrt\beta\), with
+fixed positive \(p_0,C_R\). Keep every retained link touching
+the radius-\(R\) cube free, as well as every older link.
+The retained measure uses \(W_J\) and the reference is the
+same completed integer-path action on the same free links.
+Let \(M\) be the central cell, or the central cell and its
+neighbor in direction two. Use their two \((0,1)\) faces
+when testing a bad witness. Let \(B_M\) be the product of
+the original bad factors at \(M\), optionally multiplied by
+any selection of original good cell factors at other sites.
+Write \(Z_A[B_M]\) for its actual Haar mass, \(Z_R\) for the
+uncut completed-reference partition, and \(\Lambda\) for the
+actual trial factor with the held values and identity free
+links, as in \eqref{eq:ym-axial-no-price}.
+
+There is an explicit exterior on which every wholly held
+plaquette on the entire torus has chord strictly below
+\(\theta/2\). For that exterior,
+\begin{equation}\label{eq:ym-global-plateau-no-price}
+ \lim_{\beta\to\infty}\frac{1}{p^2}
+       \log\frac{Z_A[B_M]}{\Lambda Z_R}=0 .
+\end{equation}
+The claim holds uniformly in the optional good factors
+and for \(\beta-b_*\leq\beta'\leq\beta\) with \(b_*\) fixed.
+Thus a logarithmic integration collar and exact plateau
+conditions still allow a coherent birth in this elementary
+quotient.
+
+To construct the data, start from the periodic triangular
+profile \(h_0(x)=\min(x,L-x)/2\), using the integer
+representative between zero and \(L-1\). Average \(R\)
+successive translates and multiply by
+\(\lambda_R=3R/(3R+2)\), obtaining \(h_R\). In
+\ymlean{WilsonAxialBoundarySmoothing}, \path{shiftAverage_step_le}
+bounds the difference of two consecutive translated averages
+of slopes with modulus at most \(1/2\) by \(1/R\).
+The two differences in the axial Laplacian therefore cost
+at most \(2/R\). For the history coefficient
+\(c_J=(1-4^{-J})/6\), \path{coarseProfile_plateau_step_le}
+gives
+\[
+ |C_J[h_R](x+1)-C_J[h_R](x)|
+ \leq \lambda_R\bigl(1/2+(1/6)(2/R)\bigr)=1/2
+ \quad\text{on the entire circle}.
+\]
+Every translate used on the core and its incident stencils
+lies in the original affine segment. There the new profile
+is affine with slope
+\(\lambda_R/2=1/2-1/(3R+2)\), by
+\path{plateauProfile_step_of_affine} and
+\path{plateauSlope_deficit}. The exterior field is exactly
+\(\exp(\theta A[C_J[h_R]])\) in one unit Cartan direction.
+The only nontrivial plaquettes are in the \((0,1)\) plane.
+Because the letters commute in this particular exterior,
+each chord is at most \(2\sin(\theta/4)<\theta/2\) for
+small positive \(\theta\). This gives the asserted global
+plateau on all fully held plaquettes, including the turning
+slices outside the annulus.
+
+The older stationary history and zero retained force on
+the free collar follow from the same axial recurrence as
+in \eqref{eq:ym-axial-no-price}. The retained quadratic
+minimum has mean curl \(\lambda_R\theta/2\) at each selected
+face, and all other mean curl vectors have norm at most
+\(\theta/2\). The whole-Haar comparison
+\eqref{eq:ym-axial-haar-match} and its wide-chart estimates
+apply with these pins: the slopes and log magnitudes are
+bounded as before, the free co-tree geometry is identical,
+and the affine minimum has the same polynomial bound in
+\(L\). In particular, the uncut quotient tends to one.
+Inside the wide chart, comparison to the genuine shifted
+Gaussian is multiplicative for every nonnegative mask.
+This includes masks of small total mass.
+
+For the lower bound, use fluctuations scaled by
+\(\sqrt\beta\). The vector of all curl rows in these
+units has covariance bounded above by
+\(\lambda_W^{-1}\) times the identity, with
+\(\lambda_W=\texttt{wilsonReserve}\), by the quadratic
+curl reserve. The selected Cartan curl vector has covariance
+bounded below by \(I/4\). Indeed the two selected faces
+lie in link-disjoint planes at their distinct transverse
+sites, and each cycle has at least one free co-tree edge.
+The selected rows have disjoint supports and squared
+Euclidean norm at least one after restricting to those
+coordinates. Apply \(P_D\preceq4I\) to their Gram matrix.
+With one selected face this is the same one-row argument.
+
+Set \(d_R=p/(3R+2)\). The probability that all selected
+Cartan fluctuations belong to \([d_R+1,d_R+2]\) is at least
+\(c\exp(-C|M|(d_R+2)^2)\), by the two-sided covariance
+bounds and the Gaussian density on this box.
+Condition on the actual values in this box. Other curl
+rows have conditional means of norm at most \(C(d_R+2)\)
+and variances bounded by \(C\), by the covariance formula
+for a Gaussian conditioned on a vector of dimension at
+most two. Their centered residuals have no dependence on
+the conditioned values. Thus at conditional probability
+at least \(1/2\) one can require all scaled curl fluctuations
+to have norm at most \(T=C(d_R+2+\sqrt{\log(2+L)})\),
+and also keep every free link in the wide chart.
+For the last restriction the conditional link means and
+variances are polynomial in \(L,p\) in the scaled units
+by the Dirichlet inverse \(O(L^{20})\). The scaled wide
+radius is \(\beta^{1/12}\), so its Gaussian union bound
+can be included in the same probability estimate.
+
+The wide-chart chord error is \(O(\beta^{-5/6})\).
+Each selected face then has chord at least
+\(\theta/2+1/(2\sqrt\beta)\), giving a bad factor at least
+\(c p^{-5}\) at each mark. For every other face the
+scaled margin above its plateau is at most \(C T/p\).
+The polynomial cutoff changes from one by at most
+\(C(T/p)^5\), since its first four derivatives vanish
+at the plateau. The product of all allowed good factors
+is at least \(\exp(-C L^4(T/p)^5)\) at a large floor.
+Consequently the quotient has lower bound
+\[
+ c\,p^{-5|M|}
+  \exp\!\bigl(-C|M|(d_R+2)^2-C L^4(T/p)^5\bigr)
+\]
+up to the multiplicative Haar comparison.
+Here \(d_R=O(\log\beta)\), \(T/p=O(R^{-1})\) and
+\(L^4(T/p)^5=O(R^{-1})\). This yields
+\eqref{eq:ym-global-plateau-no-price}, because the uncut
+quotient supplies its upper bound. The two-cell case uses
+the same normalizer for the adjoining marks and for every
+optional good cut. The coherent conditional mean survives
+both the global boundary plateau and the joined calculation.
+
+\paragraph{The exact reference debit needed by a physical source.}
+\label{par:ym-regional-reference-debit}
+Let \(P_M\) be the positive faces based at the marked
+cells and put \(J_{P_M}=\sum_{q\in P_M}c_q^2\). Let
+\(Z_{A,v},Z_{R,v}\) be the actual and completed-reference
+uncut partitions on the same variables with an additional
+common weight \(\exp(v\beta J_{P_M})\), \(v>0\).
+All other weights and the trial factor \(\Lambda\) remain
+as in the corresponding unsourced comparison. The product
+bound and its Haar integral in
+\ymlean{WilsonRegionalReserveDebit} give
+\begin{equation}\label{eq:ym-regional-reference-debit}
+ \frac{Z_A[B_M]}{\Lambda Z_{R,0}}
+ \ \leq\
+ e^{-v p^2|M|/4}
+ \frac{Z_{A,v}}{\Lambda Z_{R,v}}
+ \frac{Z_{R,v}}{Z_{R,0}} .
+\end{equation}
+Indeed every nonzero bad factor requires a squared chord
+above \(\theta^2/4\) at its own base. This proof counts
+distinct base faces and permits shared links. The auxiliary
+source leaves the actual weight unchanged once the
+displayed debit is restored. On the regular three-kernel
+class of \eqref{eq:ym-joined-reference-denominator},
+with \(v\) within the proven physical tilt interval,
+its first ratio on the right is controlled with the
+same matched trial and four ordered responses.
+
+The last ratio in \eqref{eq:ym-regional-reference-debit}
+needs a budget of order \(p^2\) on some plateau exteriors.
+On the forward pinned collars of
+\eqref{eq:ym-global-plateau-no-price}, at any fixed positive
+\(v\) below the physical source reserve,
+\begin{equation}\label{eq:ym-regional-debit-lower}
+ \liminf_{\beta\to\infty}p^{-2}
+       \log\frac{Z_{R,v}}{Z_{R,0}}\geq v|M|/4 .
+\end{equation}
+The unsourced reference conditional curl at each selected
+face, divided by \(\theta\), tends in probability to
+\(1/2\) in chord norm. This follows from the mean
+\(\lambda_R/2\), bounded thermal variance and the same
+wide-chart comparison. Nonnegativity then gives a
+lower limit of \(|M|/4\) for
+\(\mathbb E_R J_{P_M}/\theta^2\). Apply Jensen to the
+exact sourced reference ratio. More generally, if the
+literal quotient in \eqref{eq:ym-global-plateau-no-price}
+is the product of a positive transfer factor and a
+mass at most \(C e^{-c p^2|M|}\), the transfer factor
+on these boundaries has logarithm at least
+\((c-o(1))p^2|M|\).
+This locates the required order of any allocation of
+the interface cost. Integrating the debit under the
+actual exterior law, as in
+\eqref{eq:ym-averaged-raw-regular-jets}, pays this debit by
+integration. A regular-boundary supremum needs a separate
+allocation in the regional representation.
+
+The single-face constituent of the debit also has a
+long-range mixed response. Use \(J\) fixed, the two
+normalized pin rotations of
+\eqref{eq:ym-forward-source-separator}, and
+\(F_R=\log(Z_{R,v}/Z_{R,0})\) with a source at its one
+central face \(q\). The exact relative comparison
+\eqref{eq:ym-forward-source-relative} transfers the
+four-corner lower bound to this completed reference:
+\begin{equation}\label{eq:ym-regional-debit-mixed}
+    |\Delta_e\Delta_k F_R| \geq \frac{v}{512 L^{10}},
+    \qquad d(e,k)\geq 2R .
+\end{equation}
+For each \(R\), take \(\beta\) large enough that
+\(4CL^4\beta^{-1/8}\leq v/(512L^{10})\). All four
+pin configurations lie on the good plateau, since their
+logs are of order \(\beta^{-1/2}\). A supported thermal
+second-response bound at any fixed positive spatial rate
+would instead give \(C'e^{-2\eta'R}\) by integrating the
+two pin rotations. Thus this constituent of the transfer
+factor itself has to remain in the exact regional
+reference or be compensated before taking the regular
+spatial row.
+
+\paragraph{A same-variable price for larger excursions behind a regular annulus.}
+\label{par:ym-annular-strong-birth}
+A larger excursion can pay the regional normalization directly.
+Use the two actual older width-\(4\beta\) kernels that give
+\(W_2(U)\), with the third normalized kernel
+\(K(V^+\mid U)\) at width \(4\beta\). Take a common coordinate
+box \(B_{16R}\) in current lattice units, with
+\(R=R_0+\lceil C_R\log(2+\beta)\rceil\) and original side
+exceeding \(32R+2\). Coarse locations use their even
+projections into the current lattice. The free masks
+\(D,D^+\) at the current and next levels have bases in
+\(B_R\) in these units. All remaining variables in those two
+levels are held. Require the annular condition in
+\eqref{eq:ym-annular-forward-density} on wholly held current
+plaquettes between \(B_R\) and \(B_{15R}\). In a common
+frame require original held current link logs in \(B_{16R}\)
+and held next link logs on the local kernel reads to have
+norm at most \(C_{\rm pin}R\theta\). Held values farther
+away are arbitrary. The common-frame log bound is part of
+this statement. Take \(R_0\) larger than the fixed kernel
+stencils and project a local next link by its even site.
+There are \(O(R^4)\) links at both levels in the common box.
+
+Select a nonempty set \(M\) of cells at either or both
+levels, counted with their scale label. Their base points
+and stencil halos are in the core \(B_R\), allowing
+adjoining cells and overlapping reads.
+Put \(E=\operatorname{integerEnergy}(1,\mathrm{univ})\),
+and \(Q=t\beta'\operatorname{integerEnergy}(1,T)\) for
+\(0\leq t\leq\sigma_E\), \(\beta-b_*\leq\beta'\leq\beta\),
+and an arbitrary plaquette source set \(T\) based in
+\(B_R\) on the current lattice. This is the full winding
+source. The reference denominator and trial are
+\[
+ Z_R=\int e^{-\beta' E(U)}K(V^+\mid U)e^{Q(U)}
+                          \,dH_D\,dH_{D^+},\qquad
+ \Lambda=W_2(U^0)e^{\beta' E(U^0)},
+\]
+with \(U^0\) the identity-free current trial at the
+same original pins. Set
+\(\vartheta=B R^3\theta\) for a constant \(B\) chosen below.
+At each mark insert the original polynomial bad factor
+with \(\vartheta\) as its radius. Denote their product
+by \(B_{M,\vartheta}\). Optional original physical cutoff
+factors at radius \(\theta\) with bases in the patch
+can be retained in a product \(L_0\), with each such
+cell used at most once per level. The density is exactly
+\[
+ f_M(U,V^+;b)=
+ \frac{B_{M,\vartheta}(U,V^+) L_0(U,V^+)
+              W_2(U)K(V^+\mid U)e^{Q(U)}}{\Lambda Z_R}.
+\]
+For all four orders of left link rotations in the
+declared patch, including repeated links and either
+free or held arguments, one has
+\begin{equation}\label{eq:ym-annular-strong-birth}
+ \sum_{k=0}^4\beta^{-k/2}
+  \sum_{\mathbf w\in\Sigma^k}
+   \sup_{\rm unit\ frames}
+    \int |D_{\mathbf w} f_M|\,dH_D\,dH_{D^+}
+ \leq \exp(-\gamma_* \beta\vartheta^2|M|/16).
+\end{equation}
+Here \(\Sigma\) consists of the link slots in the patch
+\(B_{16R}\) at both levels, and
+\[
+ \gamma_*=\min\!\left(\frac{\kappa(4)}{2(1+C_E)},\,\frac1{256}\right),
+\]
+with \(\kappa(4)=\texttt{localHistoryCoercivity}(4)\) and
+\(C_E=\texttt{energyWitnessCost}\).
+Constants and coupling floor precede volume, the masks,
+marks, sources, frames and all allowed boundary values.
+The exponent is of order \(R^6 p^2|M|\). The result
+controls these larger excursions with a regular annulus
+and the literal denominator, while the threshold in
+\eqref{eq:ym-global-plateau-no-price} is the original
+one.
+
+To prove the estimate, compare the current field to a
+side-\((64R+8)\) auxiliary torus. Copy all current
+data in \(B_{16R}\) and set its farther current pins to
+identity. At every point in the free group variables, also
+at an arbitrary rough core, the ratio
+\(W_2(U)/W_2(U^0)\) is within a factor \(e^{\pm1}\) of
+the analogous auxiliary ratio, by
+\eqref{eq:ym-annular-forward-density}. Increase \(C_R\)
+and the floor once for this claim.
+The increments of \(\beta' E\) and \(Q\) from \(U^0\)
+are within a fixed constant of their auxiliary
+increments, by the absolute winding-pair support row.
+In each difference of increments only terms reading a
+changed root survive. Pairs reading outside the common
+box, including distinct periodic windings, have length
+at least a fixed multiple of \(R\). Their anchored tail
+costs at most \(C\beta(|D|+|T|)e^{-cR}\), by the same
+termwise comparison as in
+\eqref{eq:ym-annular-paired-source}. This holds at
+arbitrary group letters because all factors use unit
+norm and the coefficient sums include complete reads.
+The constant \(Q(U^0)-\widetilde Q(\widetilde U^0)\)
+is common to both masses. This screens the order-zero
+ratio at arbitrary rough cores. Differentiation below
+uses the true weights directly.
+
+Keep the exact outgoing rows \(\mathcal L\) whose
+target or mean reads a free link, and include the four
+boundary rows of each next face selected by a marked
+cell, using all six positive faces at each such base.
+All these rows and their input stencils lie in the common
+box. The remaining rows are common positive factors
+depending only on the holds, and cancel from \(f_M\).
+Divide each row in \(\mathcal L\) by
+\(\rho_{4\beta}(1,1)\) in both masses. Its relative
+negative log is at least \(4\beta\,\mathrm{softGap}\),
+including at zero mean, by
+\path{relativeKernelCost_ge}. Write
+\(S(U)\) for the current Wilson action on the auxiliary
+torus and \(N=\sum_{\ell\in\mathcal L}\mathrm{softGap}\).
+After dividing the older density by its own aligned
+kernel value, the full-Haar integral is at most
+\(e^{-\beta\kappa(4) S(U)}\) by
+\path{historyAction_extensive_lower} and the normalized
+kernel lower bound. The source in that numerator
+costs at most \(\beta\kappa(4)S(U)/16\) by the
+complete winding source calibration. The sum of current
+and next selected physical potentials is at most
+\((1+C_E)S(U)+1024 N\). For the next part use
+\path{coarse_energy_selected_le} of
+\ymlean{WilsonAveragedSmallLarge}, identifying the
+recorded stencil values in the common box. The selected
+current and next face sets are distinct on each scale.
+The two energy terms thus pay \(\gamma_*\beta\) times
+the sum of selected potentials.
+\path{adjacent_selected_energy_le} of
+\ymlean{WilsonRegionalReserveDebit} checks the resulting
+pointwise inequality for the exact older cost, selected
+outgoing rows, and the complete selected source. Its
+constant precedes even the older history length. Here it
+is applied at two older kernels, which is also the depth
+of the annular normalization estimate. At least one
+selected face per active mark has potential at least
+\(\vartheta^2/8\), using the lower plateau, so this
+gives \(\gamma_*\beta\vartheta^2|M|/8\).
+
+The two lower partition bounds use product Haar balls
+of radius \(\beta^{-1}\) in the local coordinates.
+For \(W_2(\widetilde U^0)\), relative to its aligned
+kernel value, take all older gauge variables in such
+balls about identity on the auxiliary torus.
+For the reference denominator, relative to
+\(e^{-\beta'\widetilde E(\widetilde U^0)}\) and to the
+aligned values on \(\mathcal L\), take all free
+\(U,V^+\) links in the same balls about identity.
+The total count in each case is \(O(R^4)\), and every
+used word in the short costs is then \(O(R\theta)\)
+from identity. The relative kernel upper bound costs
+\(C\beta R^2\theta^2+C\log(2+\beta)\) per tested row,
+using its \(O(\log(2+\beta))\) radial term. This
+follows directly since each averaged path is a unit
+quaternion close to the unit target: \(\|M\|-\langle
+M,v\rangle\) is at most the average of half the
+squared path-to-target chords. The tested Wilson
+action and the complete reference energy are bounded
+by \(C R^6\theta^2\), using the reference upper bound
+by the total current action. The source on this
+test has nonnegative exponent. Each Haar ball
+has mass at least \(c\beta^{-3}\). The two tests,
+together with the screened multiplicative factors,
+therefore cost at most \(C_1 R^6p^2\) in the exponent,
+before the marked energy is used.
+
+For the thermal rotations, the \(k\)-th density
+derivatives of each literal smooth factor, divided
+by that factor, are bounded by \(C_k(1+\beta)^k\)
+per fixed word. For \(W_2\), differentiate its
+last outgoing weights in the actual retained target
+before integrating the old variables. For \(K\) and
+its log normalizers, use compact-group moments of
+the bounded ordered path derivatives and differentiate
+the actual normalizer as a cumulant. This works at
+zero mean. Each link reads only a bounded number of
+short factors. The all-group winding response rows
+give the same polynomial bound for \(e^Q\) and the
+reference action. It applies at \(U^0\) and under the
+positive integral defining \(Z_R\), hence to reciprocal
+derivatives of \(\Lambda Z_R\) as well. A free data
+slot derivative of this denominator during a density
+rotation is zero. The polynomial cutoff derivatives at
+\(\theta,\vartheta\), bounded by fixed powers of
+\(1+\beta\) at the stated radii, preserve a strong
+witness for every mark in each nonzero term, since
+jets through order four vanish on the good plateau.
+The product rule and the \(\Sigma\) sum cost a fixed
+polynomial in \(R,1+\beta\). These estimates bound
+the absolute derivatives of the actual density
+pointwise by the same energy argument as the value,
+times that polynomial. This avoids differentiating
+the annular comparison errors. Enlarge \(C_1\) to
+include the logarithm of the polynomial. Choose
+\(B^2\geq32(C_1+1)/\gamma_*\) before volume and increase
+the floor so that \(0<\vartheta<1\). Since
+\(\beta\vartheta^2=B^2R^6p^2\) and \(|M|\geq1\),
+the two partition costs and the derivative loss fit
+the reserved half of the strong witness exponent.
+This proves \eqref{eq:ym-annular-strong-birth}.
+
+The annular estimate and
+\eqref{eq:ym-global-plateau-no-price} leave a specific
+interval of excursions at the original birth radius.
+For those, paying the exact coherent response near
+the cutoff remains essential. A sector-wise kinetic
+debit may carry it, provided its changed reference
+normalizer and boundary interactions remain in the
+identity and satisfy their own spatial estimates.
+The full connected activity bound at the original
+radius and a uniform running-step estimate remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -51204,7 +51645,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/9a4fa107a3c66c33b15632c9dbbe770611951e27/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9a4fa107a3}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/858cca3b281abf9859ea7b4598500dcd7b75dae1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{858cca3b28}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -51791,6 +52232,16 @@ The exterior average in
 \eqref{eq:ym-averaged-raw-regular-quotient}--\eqref{eq:ym-averaged-raw-regular-jets}
 uses the Lean selected source under the full second Wilson marginal
 and the analytic compensated response rows.
+\ymlean{WilsonAxialBoundarySmoothing} checks the cyclic averaging
+estimates used for the globally plateau-regular exterior.
+\ymlean{WilsonRegionalReserveDebit} checks the actual cutoff source
+inequality and the adjacent-scale selected energy budget with its
+depth-independent rate. The full nonlinear pinned counterexample,
+reference debit response and annular full-Haar estimate in
+\eqref{eq:ym-global-plateau-no-price}--\eqref{eq:ym-annular-strong-birth}
+are analytic. The last comparison controls the larger-threshold
+excursions at two older kernels, on a common logarithmic patch with
+the stated exterior bounds.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -1952,8 +1952,17 @@ A flat pair of pin and retained fields can force an uncompensated bad-cell
 pattern through a relative kernel mismatch. In the actual exterior
 average on the thermal event the raw regional quotient is bounded
 through four ordered responses, with the exact minimum charge retained.
-Rough retained interfaces, their differentiated activity norm and
-growing-depth iteration remain open.
+[Smoothed axial profiles](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAxialBoundarySmoothing.lean)
+keep every held face on the good plateau. The full Haar calculation
+still rules out a uniform exponential price for the raw forward quotient,
+including two adjoining marks in a common free collar.
+[Regional source and energy estimates](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalReserveDebit.lean)
+retain the exact source multiplier and pay selected faces at adjacent
+levels through the older cost and the contributing kernel rows.
+The reference multiplier can have a thermal-size log and a long-range
+mixed response. A regular annulus controls larger excursions through
+four ordered responses in the same-variable Haar activity. The
+near-threshold rough interface and growing-depth iteration remain open.
 
 ## Status discipline
 
