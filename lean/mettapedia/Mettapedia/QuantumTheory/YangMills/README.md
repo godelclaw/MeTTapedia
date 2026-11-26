@@ -5214,6 +5214,16 @@ actual forward single-plaquette source to distant regular pins
 from below. Its Gaussian minimum shift is kept in the reference.
 The paired comparison has an analytic four-response bound at
 fixed history length on logarithmic volumes.
+[WilsonAnnularComparison](WilsonAnnularComparison.lean) bounds
+relative marked masses from an annular logarithmic rectangle
+and restores the common cap with its relative missing masses.
+The manuscript uses this bound for exact older Haar integration
+with arbitrary distant retained values and a locally regular
+annulus. It controls four paired thermal pin responses at the
+frozen source rate for one patch, including the stated one-face
+Haar substitution for a cutoff on pinned letters. The analytic
+ratio bound for disjoint guards includes the exact source and
+reference tails and is uniform in the number of guards.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

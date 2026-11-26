@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -108,9 +108,10 @@ Thermal completion gives a full-Haar signed reserve on one guarded
 patch with arbitrary distant retained and held data.
 Replica switching gives spatial discarded covariance at the first two
 averaged steps and a signed Hessian bound under the actual pin average.
-Regular axial exteriors defeat the direct same-boundary bad-mass
-comparison and force long-range forward source responses. Depth-uniform iteration,
-weak-to-strong entrance and continuum construction remain open.
+Regular axial exteriors force long-range forward source responses.
+Regular annuli bound matched source ratios on disjoint guarded patches
+with arbitrary farther pins. Depth-uniform iteration, weak-to-strong
+entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -40393,6 +40394,395 @@ reference weights at fixed history length. The activity
 cutoff contacts, support-cardinality expansion and
 volume-uniform connected construction are separate obligations.
 
+\paragraph{An annulus screens the older Haar integral multiplicatively.}
+\label{par:ym-annular-comparison}
+Use the two actual width-\(4\beta\) kernels and denote their
+generated density by \(W_2\). Let \(B_r\) be a projected
+sup-metric box and let \(D\) be a set of retained links based
+in \(B_R\). The side exceeds \(32R+2\), so \(B_{16R}\)
+has a common integer coordinate representation. Fix pins
+outside \(D\), with chords at most \(2\theta\) for the wholly
+pinned plaquettes of the annulus between \(B_R\) and \(B_{15R}\).
+Here \(p=p_0(1+\log\beta)^2\), \(\theta=p/\sqrt{\beta}\)
+and \(R=R_0+\lceil C_R\log(2+\beta)\rceil\), with fixed
+\(p_0\geq1\). For a comparison torus satisfying the same
+size condition use identical pins in \(B_{16R}\).
+The other pins on both tori are arbitrary.
+Write \(V(u)\) and \(\widetilde V(u)\) for the two retained
+configurations with the same values \(u\) on \(D\).
+For every pair \(u,v\), including arbitrary rough cores, the
+full old-history densities satisfy
+\begin{equation}\label{eq:ym-annular-forward-density}
+ \left|\log\frac{W_2(V(u))}{W_2(V(v))}
+       -\log\frac{\widetilde W_2(\widetilde V(u))}
+                    {\widetilde W_2(\widetilde V(v))}\right|
+ \leq C(1+R)^{12}\bigl(\beta^2 e^{-a_*R}+e^{-c_*\beta}\bigr).
+\end{equation}
+The constants and coupling floor precede the two volumes,
+the pins and all the values on \(D\).
+
+Use the independent-level rooted Haar coordinates for both
+older fields, with the actual two kernel normalizers. Each
+primitive factor reads a fixed projected stencil at these
+two depths. Choose \(R_0\) to exceed twice the stencil radius.
+Impose a cap event \(Q\): all old roots with projected radius
+between \(2R\) and \(12R\) have relative logarithms of norm at
+most \(r\), with \(r>0\) inside the fixed regular radius.
+At each such root, the conditional moment estimate
+\eqref{eq:ym-full-domain-local-root-moment} at fixed retained
+field gives a local debit at most \(C(\theta^2+e^{-a_0R/2})\).
+Indeed the inherited lift plaquettes within projected
+distance \(R/2\) read wholly pinned thermal data. The
+contribution of the arbitrary core and distant exterior is
+bounded by the exponential convolution of bounded potentials.
+Markov's inequality and the root count give
+\(\Pr(Q^c\mid V)\leq C(1+R)^4e^{-c_*\beta}\)
+after increasing \(C_R\) and the coupling floor. This holds
+pointwise in all \(u\). It therefore holds under every positive
+reweighting depending only on the retained field, including
+rare cutoff sectors and their retained sources.
+For any set of distinct roots satisfying this same local
+guard, their simultaneous cap failure is bounded by
+\(\exp(-c_*\beta|S|)\). Use \(|S|\psi(\exp(rH))\)
+as the threshold for the sum in the local root moment,
+where \(H\) is any unit direction. This estimate also
+survives the retained-only reweighting.
+
+In the capped integral, let \(I\) consist of all older roots
+between radii \(4R\) and \(8R\). Write \(x,y\) for the
+remaining inside and outside roots in this split.
+The factors with no read in \(I\) separate into an inside
+weight depending on \(u,x\) and an outside weight depending
+on \(y\). The inside weight is the same on the two tori.
+Let \(K(x,y)\) be the integral of the factors reading \(I\)
+over its capped Haar coordinates. Those factors are common
+and have no read in \(D\). They see only the regular inherited
+data and capped root collar. For two choices \(x,x_0\) and
+\(y,y_0\), no primitive factor reads both changed boundaries of
+\(I\). Thus the four annular costs \(H_{00},H_{10},H_{01},H_{11}\)
+obey \(H_{11}=H_{10}+H_{01}-H_{00}\) pointwise. The negative
+log Haar Jacobian on \(I\) is identical at all four corners.
+For the logarithmic rectangle use the costs
+\(H_{00}+s(H_{10}-H_{00})+t(H_{01}-H_{00})\).
+They are convex combinations of the four actual costs on
+\([0,1]^2\). The compressed mixed gap and diagonal upper
+bound of the regular log chart hold at each corner and
+therefore throughout this rectangle.
+The cap Haar masses are fixed constants. Normalizing each
+restricted base measure contributes the same factor to
+each marked integral of that fiber.
+
+The two cost differences depend on disjoint slices of \(I\)
+at projected distance at least \(2R\). Their suprema are
+at most \(C\beta(1+R)^4\), including the log kernel
+normalizers, since each width-\(4\beta\) log kernel is
+bounded in absolute value by \(8\beta\).
+Apply \eqref{eq:ym-regular-weighted-neumann-cov} with distance
+weights from the inner slice. The two square-root support
+counts together cost at most \(C(1+R)^4\).
+Integrating this covariance over the rectangle
+by \path{abs_affineLogPartition_mixed_le} gives
+\begin{equation}\label{eq:ym-annular-cross}
+ \bigl|\log K(x,y)-\log K(x,y_0)
+           -\log K(x_0,y)+\log K(x_0,y_0)\bigr|
+ \leq C\beta^2(1+R)^{12}e^{-a_*R}.
+\end{equation}
+Choose \(x_0,y_0\) to be the relative identities. In
+\ymlean{WilsonAnnularComparison}, a logarithmic rectangle
+bound \(\varepsilon\) compares the log ratio of any two
+nonnegative marked masses to its common inner-kernel ratio
+with error \(2\varepsilon\). The fixed outer factor is
+\(\int K(x_0,y)B(y)/K(x_0,y_0)\,dH(y)\) with the actual
+outer weight \(B\). It cancels between the two marks.
+Choose the two inner weights at \(u,v\). The common inner
+kernel is the same on both tori. Restoring \(Q\) in each
+ratio costs at most twice its relative missing mass, by the
+same module. This proves \eqref{eq:ym-annular-forward-density}.
+For a mark depending also on the inside older variables
+the multiplicative comparison applies to the capped laws.
+An upper bound for its event probability under the full
+law adds the probability of \(Q^c\).
+The same proof allows pinned roots of the intermediate
+field outside \(B_{15R}\), in the independent-level rooted
+coordinates, while integrating the finest roots. The local
+moment includes those additional pin potentials in its
+exponentially decaying debit. The fixed roots enter the
+outside weight and the two conditional integrals can use
+different choices of these distant pins.
+
+\emph{Paired source ratios on a pinned patch.}
+Let \(D\) now be all links touching the interior cube
+\(B_{R-2}\), so the free co-tree gauge and four exterior
+windings are as in the proof of
+\eqref{eq:ym-axial-haar-match}. Suppose in the common frame
+the fixed links of \(B_{16R}\) have log norms at most
+\(C_{\rm pin} R\theta\), in addition to the annular chord
+condition. Put these pins on an auxiliary side \(64R+8\),
+and use identity for more distant pins there.
+Use \(\mathcal E=\operatorname{integerEnergy}(1,\mathrm{univ})\)
+and choose \(\beta-b_*\leq\beta'\leq\beta\), with \(b_*\)
+fixed. Let \(E_T\) be the short-connector reference source
+or its full integer completion at index one, with selected
+anchors \(T\) in \(B_R\). Use the identical insertion
+\(e^{t\beta'E_T}\) in the actual and reference integrals,
+for \(0\leq t\leq\sigma_E=\texttt{sourceRate}\).
+For a nonnegative cutoff \(M\) in the free retained variables
+denote the log sourced-to-unsourced ratios, both with \(M\),
+by \(F_A\) for \(W_2\) and \(F_E\) for \(e^{-\beta'\mathcal E}\).
+
+Equation~\eqref{eq:ym-annular-forward-density} compares the
+two actual densities relative to the same inner trial \(v\).
+For each reference energy, subtract its value at that trial.
+Terms missing \(D\) then cancel exactly. Each coefficient
+word that reads \(D\) and also exits the common box has a
+length of order at least \(R\). The per-link absolute winding
+incidence row bounds its tail by \(C|D|e^{-a_*R}\).
+For a selected source all anchors are in \(B_R\); only long
+words can read beyond the common box, with the same bound
+using \(|T|\). This comparison keeps the full word values
+and actual pins in both laws. Multiplying by the same \(M\)
+and integrating preserves the multiplicative comparison of
+each marked partition. Consequently each of \(F_A,F_E\)
+is within \(C(1+R)^{12}(\beta^2e^{-a_*R}+e^{-c_*\beta})\)
+of its own auxiliary ratio, independently of the positive
+mass of \(M\).
+
+On the auxiliary torus, allow \(M=1\), any product of
+frozen good cell cutoffs wholly supported in \(D\), or such
+a product away from one cell with the bad cutoff at that
+cell, also wholly supported in \(D\).
+These masks depend only on free links. In the identity-free
+trial every imposed good cutoff is one. For one bad cell,
+rotate a single free co-tree link of one of its faces by
+\(3\theta/4\); such a link exists since the face is a cycle.
+On a box of coordinate radius \(\beta^{-1}\) about that
+trial, every other imposed chord is less than \(0.9\theta\)
+and the marked face chord exceeds \(0.6\theta\), at large
+\(\beta\). The product of cutoffs thus costs at most
+\(C(1+R)^4\) in negative log mass. With older root
+coordinates in a \(\beta^{-1}\) box at identity, this
+gives the polylogarithmic lower mass bound used in
+\eqref{eq:ym-forward-source-relative}.
+The chosen source retains the whole-group curvature barrier
+in each law by \path{integerEnergy_upper},
+\path{integerEnergyUpper_le} and
+\path{frozen_source_le_completed}. On the wide log chart
+the identical insertion and mask preserve the density
+comparison \eqref{eq:ym-axial-haar-match}. The chart
+exterior again has mass exponentially small in a power of
+\(\beta\), even after dividing by the masked mass. The
+actual and reference auxiliary ratios differ by at most
+\(C(1+R)^4\beta^{-1/8}\). Taking \(C_R\) large enough to
+make the transfer error at most \(\beta^{-8}\) gives
+\begin{equation}\label{eq:ym-annular-paired-source}
+ |F_A-F_E|\leq C(1+R)^4\beta^{-1/8}.
+\end{equation}
+
+This paired comparison has four thermal responses in unit
+rotations of pinned links based in \(B_{2R}\).
+Keep the free co-tree gauge rooted outside and use the
+independent old Haar coordinates. For the auxiliary
+Gaussian comparisons in \eqref{eq:ym-forward-source-four},
+the source quadratic is dominated by one half of the
+reference form at identity. Thus the retained Dirichlet
+inverse is \(O(R^{20})\) and the older conditional inverse
+is bounded at depth two. The Gaussian union bound at the
+scaled radii \((1+\log\beta)^{29}\) and
+\((1+\log\beta)^{32}\) in that argument has exponent larger
+than a constant times \((1+\log\beta)^{30}\).
+This dominates the polylogarithmic test-box cost
+\(O((1+\log\beta)^{10})\) for all of the stated masks.
+It yields the same \(C(1+\log\beta)^4e^{-c(1+\log\beta)^2}\)
+tail for the narrow chart under each auxiliary marked law.
+The annular comparison transfers this tail for the local
+coordinates to the actual marked law: use the comparison
+under \(Q\) for the event within the inside coordinates
+and add the exponentially small probability of \(Q^c\).
+The reference transfer is pointwise in the retained free
+coordinates. Thus all local letters read by the short
+score factors near the rotated pins have the same thermal
+polylog bound under all four actual marked laws.
+
+Along at most five unit thermal pin parameters the log
+partitions are differentiable to the required orders.
+The cutoffs are independent of those parameters.
+Only local primitive factors read the rotated links, and
+their scaled log derivatives obey the bounds in
+\eqref{eq:ym-forward-source-four} on the narrow chart,
+with the global polynomial bound on its complement.
+For the reference energy and source use short words
+about the rotated links, within the common guard.
+The omitted long-word derivative suprema are at most
+\(C\beta(1+R)^4e^{-a_*R}\) by the same absolute ordered
+support sums, through order five. The score moment argument
+there gives scaled log partition derivative bounds
+\(C(1+\log\beta)^{180}\), now before the original volume.
+For the difference quotients one may enlarge the guard chord
+bound from \(2\theta\) to \(3\theta\) and the pin log
+constant by one. The same proof gives the uniform bound
+on these slightly larger neighborhoods, including at pins
+on the original edge of the allowed set.
+Applying the same successive differences to
+\eqref{eq:ym-annular-paired-source} then gives
+\begin{equation}\label{eq:ym-annular-paired-four}
+ \beta^{-|w|/2}|D_w(F_A-F_E)|
+     \leq C(1+\log\beta)^{180}\beta^{-1/40},
+ \qquad |w|\leq4.
+\end{equation}
+Repeated pin rotations are included.
+
+\emph{One cutoff face with pinned letters.}
+The same estimates allow a distinguished cutoff face
+that has one free co-tree link occurring exactly once
+in its ordered boundary word. This link must be absent
+from every other imposed cutoff face. Those other
+factors must be independent of the varied pins, and
+every other imposed good face must be wholly free.
+The distinguished face is in the core and may read
+the varied pins. Use either its good cutoff or its
+contribution to the one occupied cell, with the other
+five face factors obeying the same independence conditions.
+At fixed pins use the face holonomy \(h\) as the Haar
+coordinate in place of that link. The word is \(a U_e b\)
+or \(a U_e^{-1}b\), and
+\path{integral_solvePivots} of \ymlean{WilsonCutoffHolonomy}
+keeps the complete conditional product Haar integral
+under the explicit inverse substitution.
+All cutoff factors in the new coordinates are independent
+of the pin parameters. The pin contacts of the original
+cutoff are accounted for by varying the solved link in
+the Wilson and source costs.
+
+For the lower test-box mass prescribe \(h=1\) for
+a good face or \(h=\exp(3\theta H/4)\) in a unit direction
+\(H\) for the occupied cell. All other free links can
+start at identity. The solved link has logarithm
+\(O(R\theta)\) by its three other letters, and the
+unchanged cutoff factors avoid it. The box of radius
+\(\beta^{-1}\) has the same mass lower bound.
+Under thermal pin rotations the solved link is a product
+of the same fixed number of letters with bounded scaled
+derivatives of each order up to five. Only a bounded
+neighborhood of these letters now contributes primitive
+score terms. On the narrow thermal domain the same
+first-derivative vanishing at identity pays the scaled
+scores. The whole-group derivative caps and the reference
+long-word tails still apply. The annular tail comparison
+is for the actual link configuration and is valid under
+the exact changed coordinates. This proves
+\eqref{eq:ym-annular-paired-four} for these pin contacts.
+
+The coherent minimum shift of the retained collar is in the reference ratio.
+
+\emph{Restoration with several disjoint guards.}
+The root-moment estimate also permits fixed-radius caps on
+an arbitrary other subset of free roots. Here a cap always
+contains the relative identity and uses the same root radius
+\(r>0\) as above. To see this, in the conditional shell proof
+of \eqref{eq:ym-full-domain-local-root-moment} use the actual
+product of the restricted root domains. The maximizing-shell
+inequalities and the pointwise erasure bounds hold on these
+domains; erasure to identity is allowed at a capped root.
+For the upper bound on the numerator enlarge the shell
+integration to the full Haar factors. In the denominator
+keep the caps and the same erased baseline. Write
+\(A=C_0+512k_0>0\) for the upper precision. If \(B(r)\)
+is the relative root ball, the fraction of the one-root
+precision integral outside it is at most
+\[
+ H(B(r/2))^{-1}
+ \exp[-A\beta(\psi(\exp(rH_1))-\psi(\exp((r/2)H_1)))],
+\]
+where \(H\) is probability Haar and \(H_1\) is any unit
+exponential direction. This follows by using \(B(r/2)\)
+in the precision integral and the lower potential bound
+outside \(B(r)\). At a fixed coupling floor, each restriction
+therefore loses at most a factor two in the denominator.
+This adds at most \(|B_j|\log 2\) to the shell entropy at index
+\(j\). The same shell count proves the root moment with a
+larger constant before the volume and the cap set. The
+same relative root coordinates are used for every cap set.
+
+For a root in any of the regular annuli, the same local debit
+now gives a probability of cap failure at most
+\(q_\beta=e^{-c_*\beta}\) conditional on any collection of
+other such caps. Order the \(N\) caps to be imposed. The
+conditional product rule gives probability at least
+\((1-q_\beta)^N\) for their joint event at each fixed
+retained configuration. This remains true in every positive
+retained marked law. In a log ratio of two marked masses,
+restoring all the caps thus costs at most
+\(-N\log(1-q_\beta)\leq 2N q_\beta\) at \(q_\beta\leq1/2\).
+No volume bound on \(Nq_\beta\) is needed.
+
+Take finitely many patches \(D_i\) inside translates of
+\(B_R\) with mutually disjoint \(B_{16R}\) guards and the
+stated annular regularity for each guard. Free fields on
+all the \(D_i\) can be rough. Use the union of caps. No
+primitive factor reads two of the middle annuli, and a
+factor missing the middle annuli lives either in one
+interior or in the common exterior. With interior fields
+\(x_i\) and exterior field \(y\), the exact annular kernel
+therefore factors as \(\prod_i K_i(x_i,y)\). Apply
+\eqref{eq:ym-annular-cross} to each factor with a common
+exterior identity trial \(y_0\). The summed rectangle error
+is at most \(m C\beta^2(1+R)^{12}e^{-a_*R}\) for \(m\)
+patches. The resulting outer integral still has its actual
+weight and the product of the normalized outer kernels.
+It is common to both marked partitions and cancels. The
+inner factors now depend separately on \(D_i\) and their
+locally shared pins.
+
+In particular let \(M_i,N_i\) be nonnegative continuous
+retained marks on \(D_i\) with positive inner masses.
+Write \(Z(\prod_i M_i)\) for the integral of \(W_2\)
+against the fixed pins and the product of these marks and
+the free Haar measures. Let \(Z_i(M_i)\) be the corresponding
+one-patch partition on an auxiliary torus sharing that
+patch's guard, using the same two actual kernels and
+mark. Apply the one-patch comparison there to the same
+inner factor, then restore the cap union in the original
+and each auxiliary integral. Since there are at most
+\(C m(1+R)^4\) capped roots in each collection, this proves
+\begin{equation}\label{eq:ym-annular-disjoint-ratios}
+ \left|\log\frac{Z(\prod_i M_i)}{Z(\prod_i N_i)}
+     -\sum_{i=1}^m\log\frac{Z_i(M_i)}{Z_i(N_i)}\right|
+ \leq C m(1+R)^{12}\bigl(\beta^2e^{-a_*R}+e^{-c_*\beta}\bigr).
+\end{equation}
+The constants precede the number of patches, volumes,
+pin values and positive marked masses.
+
+For the paired comparison take the additional small pin
+log bounds and any of the allowed masks \(M_i\) in each
+guard. Put \(T=\bigcup_i T_i\) with anchors \(T_i\) in the
+inner box of patch \(i\). In the actual comparison apply
+\eqref{eq:ym-annular-disjoint-ratios} to the product of
+\(M_i\) and the source insertions computed on the local
+auxiliaries. Replacing their sum of source energies by the
+literal full source on the original torus costs at most
+\(C\beta m(1+R)^4 e^{-a_*R}\) in the log ratio. All source
+words short enough to stay in the guard have the same
+value. The long-word tails are bounded by their absolute
+length moment at the source anchors. For the reference
+base density subtract its value at the common trial \(v\)
+in every partition. Words missing all free cores cancel.
+A word reading two cores, or reading one core and leaving
+its guard, has length of order at least \(R\) and is charged
+to an absolute incidence row of a link it reads in a core.
+This bounds the difference from the sum of the auxiliary
+trial-relative energies by the same exponential tail
+after multiplying by \(\beta'\). Using the identical
+product of masks on both sides preserves all the relative
+estimates. Summing \eqref{eq:ym-annular-paired-source}
+on the auxiliaries therefore gives
+\[
+ |F_A-F_E|\leq C m(1+R)^4\beta^{-1/8}
+\]
+for the exact paired sourced/unsourced log ratios on this
+union. A connected supported sum for intersecting guards,
+general overlapping pinned cutoffs and uniformity as
+history depth grows remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -48185,7 +48575,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/259bd522683aac90a122e0c82b8d041fd488d461/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{259bd52268}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{71b4272a98}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -48709,6 +49099,21 @@ The analytic paired comparison
 \eqref{eq:ym-forward-source-relative}--\eqref{eq:ym-forward-source-four}
 retains the sourced reference and covers four thermal boundary
 responses on logarithmic volumes at fixed history length.
+\ymlean{WilsonAnnularComparison} proves the relative
+normalizer comparison under an annular logarithmic rectangle
+bound, including nonnegative marks of arbitrarily small
+positive mass and restoration using the two relative cap
+probabilities. Equations \eqref{eq:ym-annular-forward-density}--\eqref{eq:ym-annular-paired-four}
+apply this estimate analytically to the true two-kernel
+Wilson law and its completed reference with a selected
+source at the frozen rate. The annular proof allows an
+arbitrary rough core for the older-density comparison.
+The paired responses cover one guarded patch and include
+the stated one-face Haar coordinates for pinned cutoffs.
+Equation \eqref{eq:ym-annular-disjoint-ratios} localizes positive
+marked ratios on disjoint guards, with cap restoration uniform
+in their number. The paired value estimate there keeps the
+long source and reference words by an absolute tail bound.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
