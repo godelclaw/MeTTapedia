@@ -338,6 +338,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonErasureCut
 import Mettapedia.QuantumTheory.YangMills.WilsonErasureCutRestoration
 import Mettapedia.QuantumTheory.YangMills.WilsonDenseCutComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonMaskedReferenceCovariance
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedReferenceMatching
 import Mettapedia.QuantumTheory.YangMills.WilsonGuardedDetourComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
