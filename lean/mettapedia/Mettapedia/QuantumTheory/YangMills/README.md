@@ -5163,6 +5163,15 @@ application declares the free-mask and flat retained reads of the
 connected reference ratio at the frozen spatial and cardinality
 rates through four current-pin responses.
 [WilsonMaskedReferenceCovariance](WilsonMaskedReferenceCovariance.lean)
+For the short reference at globally regular curved retention,
+Lean checks the common vacuum transport and the incidence
+bound for its supported Hessian defect. The affine solve keeps
+both held-source components and the nonzero aligned force.
+The manuscript proves a supported moving center and a
+whole-group cost bound about it, with the actual kernel.
+It uses this bound to control normalized local angular
+tails of the uncut reference about the same center.
+[WilsonCurvedReferenceMatching](WilsonCurvedReferenceMatching.lean)
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

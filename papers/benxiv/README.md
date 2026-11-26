@@ -1881,8 +1881,13 @@ Placing the windows at failed caps gives an exact restoration sum.
 The full reference ratio then has a connected expansion through
 four ordered current-pin responses at the frozen size and spatial
 rates. A padded joint inverse declares the free-mask and flat
-retained reads of the exact covariance and shifted mean. The
-comparison with the curved generated precision remains open.
+retained reads of the exact covariance and shifted mean.
+The curved short reference now has a small supported Hessian
+defect, a moving stationary center and a whole-group quadratic
+cost comparison at globally regular retained fields. Joint
+angular failures about that center have normalized thermal
+tails under the uncut reference and arbitrary centered cap
+masks. The physical marks and full generated interface remain open.
 
 ## Status discipline
 

@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb4e3a680bd2b737a8dac34c957d8f4aa0320200/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb4e3a680bd2b737a8dac34c957d8f4aa0320200/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb4e3a680bd2b737a8dac34c957d8f4aa0320200/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fb4e3a680bd2b737a8dac34c957d8f4aa0320200/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -92,28 +92,21 @@ flat Gaussian Schur limit at every flat holonomy.
 Thermal-quiet examples refute log-coordinate convexity of the full
 forward prior.
 
-At Wilson entry a two-seam estimate suppresses the flat holonomy
-factor exponentially. A periodic thermal exterior makes the uncut
-reference ratio grow with volume on a one-root fiber even after
-any bounded additive coupling decrease. With the same positive
-source in both full Haar laws, a matched boundary comparison
-cancels their common stationary quadratic score and pays the
-thermal boundary cost from the bad-field budget. A fixed collar
-at flat retention suppresses a single bad seed with four local
-responses. At flat retention, a connected expansion of the full
-reference ratio over arbitrary free regions retains the exact
-capped window normalizers and the exact shifted Gaussian.
-The fixed spatial and cardinality rates hold through four
-current-pin responses with the free-mask and flat retained
-reads declared. Extension to curved retention remains open.
-The older Wilson marginal, matched to its full flat kinetic tangent,
-has four thermally small response rows at the frozen spatial weight
-on a near-flat pin window.
-The repeatable weak-coupling step
-requires depth-uniform signed reserves, connected activities with their
-interface normalizers and fresh sources from each generated form.
-RG gain, original-observable decay through the certified chain,
-weak-to-strong entrance and continuum construction remain open.
+Two seams suppress the flat holonomy factor exponentially at
+Wilson entry. A periodic thermal exterior makes the uncut one-root
+reference ratio grow with volume under any bounded additive decrease
+of coupling. Matching the sources in two full Haar laws cancels
+their common quadratic boundary score. A fixed flat collar pays
+one bad seed and four local responses. Exact cap restoration at
+flat retention keeps the frozen rates through four pin responses
+with varying free masks and flat background reads. At globally
+regular curved retention, the supported short precision gives a
+moving center. Its whole-group cost bound pays normalized local
+tails of the uncut reference with centered caps. The matched older
+marginal has four thermally small rows on the near-flat pin window.
+The repeatable step still needs depth-uniform signed reserves,
+connected interfaces and fresh sources. RG gain, original-observable
+decay, weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -371,6 +364,14 @@ At flat retention the padded joint precision gives the actual covariance
 and its held-source mean with free-mask and retained-link supports at
 the frozen spatial rate
 \eqref{eq:ym-mask-joint-precision}--\eqref{eq:ym-mask-joint-mean}.
+For globally regular curved retention a common adjoint path
+gives a small supported defect of the actual short Hessian.
+The corrected inverse gives its affine shift, and its
+exact short group cost has a uniform quadratic bound about the
+actual center \eqref{eq:ym-curved-reference-group-barrier}.
+That bound pays joint angular failures about this center
+under the full curved reference with its literal normalizer
+\eqref{eq:ym-curved-reference-shell-pattern}.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -37984,9 +37985,553 @@ outside its declared reads, for admissible data
 in both evaluations. The constants and floors
 precede volume, fields, masks, source selection
 and frames. The derivatives are the four ordered
-current-pin derivatives. Retained directions
-leaving the flat locus require a comparison
-with the actual curved generated precision.
+current-pin derivatives. The next comparison
+controls the exact curved short precision and
+its moving mean.
+
+\paragraph{Matching the actual short precision at curved retention.}
+\label{par:ym-curved-reference-matching}
+Use the same first generated reference, widths, additive window,
+source and free mask. Let the retained field \(V\) have all
+plaquette chords at most \(\zeta\), and keep
+\(B=\operatorname{referenceLift}V\). The thermal cap radius is
+still denoted by \(\theta=p/\sqrt\beta\).
+Form the two-layer primitive classical Hessian
+\(J(V)=qJ_{\rm in}(V)+J_{\rm out}(V)\), \(q=\beta'/\beta\),
+at the actual aligned lifts in the fixed rooted coordinates.
+Write \(\operatorname{Schur}_{\rm old}\) for elimination of
+its full older block, and \(H^\natural(V)\) for the current
+log-coordinate Hessian of \(E^\natural\) at \(B\), before
+applying any free mask. Define the exact defect
+\begin{equation}\label{eq:ym-curved-reference-defect}
+ F(V)=qH^\natural(V)+J_{\rm out}(V)_{\rm cur,cur}
+                 -\operatorname{Schur}_{\rm old}J(V).
+\end{equation}
+The flat identity used in \eqref{eq:ym-mask-joint-precision}
+gives \(F(V)=0\) at every flat \(V\), with its full holonomy.
+For each \(\epsilon>0\), one can choose a curvature
+threshold \(\zeta_\epsilon>0\) and retained rotation radius
+\(r_\epsilon>0\), before volume and \(q\), such that
+\(F\) has an exact declared coefficient expansion at
+\(\|\cdot\|_{\#,9}\leq\epsilon\) on the fields with
+\(\zeta\leq\zeta_\epsilon\), also on complex retained
+increments of sup norm at most \(r_\epsilon\).
+The incidence at \(W_8\) is bounded by a fixed multiple of
+\(\epsilon\). The coefficient bounds use suprema on the
+whole stated domain before the row sums.
+
+\emph{Spare weight before the free mask.}
+Put \(h=\mathtt{curvedHessianRate}(4,1)\).
+The lower bound \path{fixedChartAction_curved_second_lower}
+gives \(J(V)\succeq g_1 I\) with
+\(g_1=(99/100)(7h/8)\) once \(\zeta\leq h/21600\).
+Indeed the lost Hessian coefficient is at most \(216\zeta\)
+in \(J_{\rm in}+J_{\rm out}\). The comparison
+\(J\succeq q(J_{\rm in}+J_{\rm out})\) follows from
+the positive outgoing form at the aligned mean.
+The upper endpoint \(40\) works throughout this domain.
+For each plaquette its full symmetric log Hessian in a ray
+has absolute value at most the square of the sum of its four
+link speeds, by the unit word formula, including the
+same-letter second derivatives. The sixfold plaquette
+incidence bounds this by \(24\) times the older mass
+after summation. At every aligned mean the two kernel
+Hessians are the squares of the first mean mismatch
+at the unit target. Their bounds \(5\) and \(1\) use
+the twice-per-link incidence of the rooted path slots.
+
+The older diagonal block of \(J(V)\) has the same spectral
+interval. Before adding mask bits, each grouped block of
+its degree-\(N\) Chebyshev polynomials uses just the
+retained reads and the two matrix endpoints. For
+\(N=400000000\) its support cost is at most \(8J_*+16\),
+\(J_*=(8N+33)^4\), and \(64\eta(8J_*+16)<8\).
+Also \(\sqrt{g_1/40}\geq163/10^9\).
+These are the same rational bounds as for the masked stencil
+with the new gap factor. They give the spectral residual
+bound \(2e^{-130.4}\) on the real domain.
+All primitive matrix entries extend holomorphically on
+a fixed sup-norm tube of retained rotations. This follows
+from the finitely many unit words, using inverse letters
+and the complexification of the real quadratic jet.
+Their finite stencils give operator perturbation at most
+\(C r\) for a tube of radius \(r\). For a fixed polynomial
+\(\sum_k a_k X^k\) on matrices of norm at most \(41\)
+the difference costs at most \(Cr\sum_{k\geq1}|a_k|k41^{k-1}\).
+Choose \(r>0\) small enough that the residual bound becomes
+\(3e^{-130.4}\), and the inverse polynomial is bounded by
+\(2/g_1\). The grouped \(W_{64}\) residual row and column are
+then less than \((3/2)e^{96+8-130.4}<10^{-10}\).
+The older inverse has a uniformly summable \(W_{64}\)
+coefficient series at this radius. Multiplication by the
+primitive mixed blocks gives the full Schur form with
+this same nonsmall row bound.
+
+\emph{Cancelling the common vacuum on a path.}
+For a block with endpoints \(i,k\), let \(\mathcal T_{ik}(V)\)
+be adjoint transport along a fixed shortest coordinate path
+between their retained ancestors, oriented from the input
+frame to the output frame. Let \(f_{ik,S}(V)\) run through
+the signed Schur and integer-energy coefficients of
+\eqref{eq:ym-curved-reference-defect}. At identity,
+each block \(f_{ik,S}(1)\) commutes with every constant
+adjoint rotation. The rooted gauge transformation of the
+primitive action ray is \path{joint_ray_gauge}, and each
+based winding pair is gauge invariant as a scalar.
+The grouped primitive polynomials and their products
+therefore intertwine the two endpoint frames term by term.
+Use the adjusted coefficients
+\begin{equation}\label{eq:ym-curved-reference-transport}
+ f_{ik,S}(V)-\mathcal T_{ik}(V) f_{ik,S}(1).
+\end{equation}
+By \path{sum_sub_common_transport} of
+\ymlean{WilsonCurvedReferenceMatching}, the second terms
+sum to zero at every \(V\), since the identity coefficients
+sum to zero in each block. The individual adjusted terms
+intertwine the endpoint frames as well. Declare the path
+reads in addition to \(S\).
+
+Let \(c(S)=|S|+\tau_{\rm S}(S)\). For the primitive
+coefficients, the coordinate path has length
+\(m\leq d(i,k)+6\leq c(S)+6\). Indeed each fine endpoint
+is of the form \(4x+\lambda\) with offsets at most three
+in each direction. In one coordinate the coarse circular
+distance times four is at most the fine circular distance
+plus three. Summing the four coarse distances gives the
+stated bound. A path of \(m\) retained links adds at most
+\(m\) new labels and a tree of length \(4m+3\) attached to
+the original endpoint. Thus \(c(S\cup\mathrm{path})\leq
+6c(S)+33\). Reduce the tube so complex path transport
+costs at most \(e^{\eta m}\). The augmented \(W_{10}\)
+terms use at most \(W_{61}\) of the primitive
+\(W_{64}\) bound, up to a fixed constant.
+
+For an integer winding pair of cost
+\(b_f=2(|k_1|_1+|k_2|_1)+8\), the original support costs
+at most \(6b_f\). Its two root endpoints are joined by
+a walk along the current words of at most \(b_f\) steps.
+Projecting a current step to the retained lattice
+moves by at most one step, also at seams. Thus the
+added coordinate path has \(m\leq b_f\), and the
+augmented cost is at most \(11b_f+3\).
+The pointwise bound \path{factorCoefficient_length_decay}
+gives decay \(e^{-\delta(|k_1|_1+|k_2|_1)/4}\).
+After both word continuation and the added transport,
+choose the tube so their growth per letter is at most
+\(e^{\eta b_f}\) in total. The exponent from this and
+\(W_{10}\) is at most
+\((222/1024)\delta(|k_1|_1+|k_2|_1)\) plus a
+constant. Its spare rate is greater than \(\delta/32\),
+pays the differentiation and placement polynomials,
+and gives uniform \(W_{10}\) endpoint bounds.
+
+\emph{Smallness with the suprema inside the sum.}
+On tori of retained side greater than \(8(R+1)\),
+use the coefficients \eqref{eq:ym-curved-reference-transport}
+with their augmented labels. Terms of cost greater
+than \(R\) have \(W_9\) row at most \(C e^{-\eta R}\).
+The retained reads of a term of cost at most \(R\)
+fit in an embedded box about its row endpoint.
+The axial comparison used for
+\eqref{eq:ym-curved-older-hessian-row} brings the
+link letters of this box to within \(C(R+1)\zeta\)
+of identity. It is the box path comparison of
+\cite[Lemma~10.2]{chatterjee-free-energy}, used here
+with the chord of each individual plaquette.
+After this gauge the coefficient can be evaluated
+with identity outside its reads. At identity the
+adjusted coefficient is zero. Apply Cauchy's bound
+along the simultaneous logarithmic increment of
+all these reads in the fixed sup-norm tube.
+The coefficient costs at most its holomorphic
+envelope times \(C((R+1)\zeta+r)\), where \(r\)
+is the smaller complex probe radius. This comparison
+uses the same envelope for every allowed field.
+The column estimate uses the box at its column end.
+
+For side at most \(8(R+1)\), group each entire defect
+block on the whole retained lattice and its endpoints.
+On this bounded lattice the commuting seam comparison
+in the proof of \eqref{eq:ym-curved-older-hessian-row}
+gives a flat comparator, after gauge, with link
+error at most \(C(R+1)^2\sqrt{\zeta}\).
+Use the identity \(F=0\) at that comparator,
+including its seam holonomies. Along the simultaneous
+increment from it, the unaugmented holomorphic endpoint
+rows give a bound \(C((R+1)^2\sqrt{\zeta}+r)\) before
+the label weight. The full-lattice label has cost
+at most \(8L_{\rm torus}^4+8\), by a coarse spanning
+tree and the endpoint attachments. Hence in both cases
+the \(W_9\) row and column are bounded by
+\begin{equation}\label{eq:ym-curved-reference-small}
+ C e^{-\eta R}
+  + C e^{C_\eta(R+1)^4}\bigl((R+1)^2\sqrt\zeta+r\bigr).
+\end{equation}
+All comparisons of coefficients stay in their fixed
+holomorphic tube by reducing \(\zeta\) and \(r\) after
+choosing \(R\). The gauge is chosen for the estimate
+at the real field. It is absent from the coefficient
+functions and need not be differentiated.
+Choose \(R\) first for the specified \(\epsilon\), then
+\(\zeta_\epsilon,r_\epsilon\) for the second term.
+For an internal read at \(\ell\) the spare factor
+\(W_8/W_9\) is at most \(e^{-\eta d(i,\ell)}\).
+\path{marked_sum_le_of_endpoint_rows} and uniform
+exponential lattice counting give the incidence claim.
+The holomorphic bound also gives ordered retained
+derivatives through four with a finite uniform \(W_8\)
+row, using part of the \(W_9/W_8\) margin for the
+number of choices of each slot. Equivalently one
+can use an intermediate weight between \(W_8\) and
+\(W_9\) before applying the incidence estimate.
+
+\emph{Curved covariance and the actual aligned force.}
+Place \(F\), the actual scaled selected source, and the
+negative deleted winding Hessians in the current block
+of the auxiliary joint precision. The Schur form is now
+exactly the actual short classical Hessian, since adding
+a current block commutes with old Schur elimination.
+On the real unit rooted chart the source and tail bounds
+of \eqref{eq:ym-mask-joint-precision} hold at this curvature.
+Their supported W8 rows remain small on a sufficiently
+small probe tube by the spare word decay and the same
+coefficientwise Cauchy bound. Choose, for example,
+\(\epsilon=10^{-100}\) and raise the coupling floor
+for the deleted tails. The total perturbation in \(W_8\)
+is less than \(10^{-99}\), including after padding.
+For the masked baseline the \(W_8\) residual is still
+less than \((3/2)e^{96+24-130.4}<10^{-4}\).
+The exact inverse with the curved correction therefore
+has \(W_8\) endpoint norm less than \(2\cdot10^{66}\)
+and finite incidence, with the original free-mask and
+retained reads. Restrict its current block to \(D\)
+for the actual short covariance. Cauchy on the fixed
+probe tube and the spare support weight give uniform
+ordered retained rows through four at \(W_6\).
+
+Let \(r_0\) be the aligned current force of the short
+classical reference divided by \(\beta\), before masking.
+The outgoing classical kernel is stationary at its aligned
+unit mean. In each current Wilson or winding derivative
+one undifferentiated curvature chord is bounded by \(\zeta\).
+The supported row of \(r_0\) is consequently \(O(\zeta)\).
+With the same clipped held logarithms \(z\) as in
+\eqref{eq:ym-mask-joint-mean}, the exact thermal Gaussian
+mean is the current part of
+\begin{equation}\label{eq:ym-curved-reference-affine}
+ -\sqrt\beta\,J_D^{-1}
+  \begin{pmatrix}B_{12}(I-P)z\\
+                  P r_0+P K(I-P)z\end{pmatrix}.
+\end{equation}
+Here the blocks are those of the fully corrected matrix.
+\path{current_solve_affine} verifies the three force
+contributions in the Schur solve. The support and
+short-guard argument for the held force is unchanged.
+In unscaled coordinates the incidence of the mean
+is \(O(a_0)\) for \(a_0=\zeta+\varepsilon\theta\), where
+\(\varepsilon\theta\) is the nearby pin bound.
+
+The actual short log-Haar cost also has a stationary
+point in the small free chart with these pins.
+The kernel radial and Haar Hessians cost \(O(1/\beta)\)
+in the scaled row and have zero aligned force.
+All remaining first-response terms after subtracting the
+classical affine force have supported incidence
+\(C[(\|x\|+\|z\|)^2+(\|x\|+\|z\|)/\beta]\)
+at \(W_6\), where the norms here are field incidence
+norms. This follows from the literal word Taylor
+and radial bounds of \eqref{eq:ym-sourced-curved-center},
+with the short retained factors selected before
+expanding. The \(W_6\) word weight fits the same
+pointwise exponential moment, and the capped pin
+logs contribute \(O(\varepsilon\theta)\).
+Apply the covariance to that remainder in the stationary
+equation and keep \eqref{eq:ym-curved-reference-affine}
+divided by \(\sqrt\beta\) as its affine part.
+The two matrix rows and incidence bound make its
+operator on field series bounded by a fixed \(M\).
+Choose a ball of radius twice a uniform bound for the
+affine part, proportional to \(a_0\). The Lipschitz
+norm of the nonlinear part is at most
+\(MC'(\|x\|+\|z\|+1/\beta)\) on this ball.
+Choose \(\zeta_\epsilon\) smaller and the coupling
+floor larger to make it at most \(1/4\).
+The remainder bound puts the map in the same ball.
+The fixed point is an exact supported center of the
+short chart cost, differing from the unscaled Gaussian
+mean by \(O(a_0^2+a_0/\beta)\) in \(W_6\) incidence.
+The positive aligned free Hessian and the
+\(O(a_0+\beta^{-1})\) Hessian change give the
+local positive Hessian at this center.
+For the padded Hessian \(S_{*,D}\) of the scaled
+short log-Haar cost at the center, put \(E_D=S_{*,D}-S_D\).
+The supported \(W_6\) endpoint and incidence norms
+of \(E_D\) are \(O(a_0+\beta^{-1})\).
+A further fixed decrease of the radius gives the
+supported determinant and classical mean terms
+\begin{align}
+ \log\det S_{*,D}-\log\det S_D
+ &=\int_0^1\operatorname{tr}((S_D+tE_D)^{-1}E_D)\,dt,
+ \label{eq:ym-curved-reference-determinant}\\
+ \mathcal H_0(x_*,z)-\mathcal H_0(0,z)
+ &=-\tfrac{\beta}{2}\langle f_D,S_D^{-1}f_D\rangle
+      +O(\beta a_0^3+a_0^2).
+ \label{eq:ym-curved-reference-center-cost}
+\end{align}
+Here \(\mathcal H_0\) is the exact short log-Haar cost in
+angular coordinates, and \(f_D\) is the free affine
+force at \(x=0\) from the short classical quadratic
+including its held terms. In the trace use the supported
+Neumann expansion along the segment, with the mark
+in a factor of the cyclic product. Its scalar incidence
+cost is \(O(a_0+\beta^{-1})\). In the value expansion
+complete the square with \(x_*+S_D^{-1}f_D\).
+Its squared error is bounded by the center comparison,
+and the degree-three classical and degree-two radial and
+Haar remainders give the displayed error in scalar \(W_6\)
+incidence. The original held and flat-holonomy vacuum
+value \(\mathcal H_0(0,z)\) remains explicit.
+
+\emph{The whole-group short cost about its actual center.}
+Omit the Haar chart Jacobian in the same stationary solve
+to obtain the stationary point \(W\) of the literal
+group cost \(H_0\) at the fixed exterior.
+It satisfies the same \(O(a_0)\) displacement bound.
+The group stationary point and the log-Haar stationary
+point differ by \(O(a_0/\beta)\) in the \(W_6\)
+incidence norm, by the contraction bound and the
+zero aligned Haar force. The exponential chart
+differential at \(W\) is invertible in the free
+variables, so the group first response vanishes
+on all free tangent directions. The shift can
+be of order the thermal width.
+
+Let \(U\) be any other group configuration with
+the same literal pinned links and tree constraints.
+Write \(D_W(U)=\sum_{i\in D}\|U_i-W_i\|^2\) in the
+unit quaternion norm. All statements below concern
+the exact normalized outgoing kernel in \(H_0\).
+For sufficiently small \(a_0\) and a uniform coupling
+floor the whole-group comparison is
+\begin{equation}\label{eq:ym-curved-reference-group-barrier}
+  (\lambda_W/2^{24})\beta D_W(U)
+         \leq H_0(U)-H_0(W)
+         \leq C\beta D_W(U),
+  \qquad \lambda_W=\mathtt{wilsonReserve}.
+\end{equation}
+These choices precede volume, the free set and
+the pinned values. No angular cap is imposed
+on \(U\).
+
+For the proof, fill original pins outside the short
+guard by their aligned values at both endpoints.
+Any affected short cost factor then has no free read.
+It cancels exactly from the difference and the free
+first response. The comparison field \(W\) on the
+filled torus is now within \(C a_0\) of the
+reference lift at every link. Use the same fine
+link score \(v_i=\operatorname{Im}(U_i W_i^{-1})\)
+for every energy term, zero on the pins and trees.
+For a word in unit letters, the tangent at \(W\)
+in this direction approximates its endpoint
+difference with error at most a constant times
+the squared sum of its incident link chords.
+For one relative letter the scalar error is
+\(\|U_i-W_i\|^2/2\), and for a product the
+remaining errors contain at least two changes.
+Telescoping through the unit words bounds the
+error by the stated quadratic sum.
+
+Split off \(\lambda_W q\) times the exact
+primitive cost \(\beta S_{\rm W}+K_{4\beta}^{\rm rel}\)
+from the uncut unsourced reference. The theorem
+\path{primitive_thermal_lower} of
+\ymlean{WilsonRelativeCoercivity} pays at least
+\(\lambda_W q\beta D_W(U)/2^{22}\) after subtracting
+its first response in the direction \(v\).
+The regularity parameter in that theorem can be
+taken to be \(\sqrt\beta\,a_0\), since \(V\) has
+plaquette bound \(\zeta\leq a_0\). Its smallness
+requirement is a fixed bound on \(a_0\) because the
+center is within \(C a_0\) of the lift.
+The actual kernel in this primitive part has
+width \(4\beta\).
+
+Each remaining uncut winding energy row has
+the form \(\|R_p\|^2/2\), where \(R_p\) is a
+sum of based curvature chords with the exact
+winding coefficients. Its centered difference is
+\[
+ \tfrac12\|R_p(U)-R_p(W)\|^2+
+ \langle R_p(W),R_p(U)-R_p(W)-D R_p(W)[v]\rangle .
+\]
+At \(W\) each individual curvature chord costs
+\(O(a_0)\). The absolute second word moment and
+the link incidence sum bound the possibly negative
+second term over all rows by \(C a_0 D_W(U)\).
+The deleted tails and the selected source have
+absolute centered differences bounded by their
+second word rows. The tail costs
+\(C\beta e^{-cL}D_W(U)\); the source costs at most
+\(10^{-98}\beta D_W(U)\) by the fourth moment and
+source calibration of \eqref{eq:ym-winding-fourth-length}
+and \eqref{eq:ym-winding-supported-hessian-row}.
+These chord estimates are on the whole unit group.
+
+For the remaining fraction of the kernel, its
+classical cost as a function of the mean \(M\)
+is \(4\beta(\|M\|-\langle V,M\rangle)\).
+This is convex in \(M\), and the gradient at the
+actual center mean costs \(C\beta a_0\).
+The second word bound for the mean converts its
+tangent in \(M\) to the genuine link tangent, with
+total lower error \(C\beta a_0 D_W(U)\).
+The exact radial correction has total centered
+lower error \(C D_W(U)\) by
+\path{radialRemainder_centered_lower} of
+\ymlean{WilsonReferenceCenteredCoercivity},
+using the same mean tangent and the regular
+center lengths. This estimate allows arbitrary
+lengths of the fluctuating means, including zero.
+All first responses cancel by the stationarity
+of the short group cost. Since \(q\geq7/8\), the
+small radius, cutoff and floor pay the stated
+reserve in \eqref{eq:ym-curved-reference-group-barrier}.
+
+For the upper bound, bounded first and second
+word rows give a centered cost of at most
+\(C\beta D_W(U)\) for the whole kinetic part.
+For a kernel row with small sum of incident chords,
+the means along the segment from \(W\) have
+length at least \(1/2\). The classical norm and
+the literal radial correction then have the
+uniform local quadratic bound, with coefficient
+at most \(C\beta\). For a larger chord sum the
+exact \(\log Z_s(M)\) and pairing have Lipschitz
+constant at most \(2s\) in total. The linear term
+at the center obeys the same bound, and the
+fixed lower threshold for the chord sum turns
+this into the required quadratic bound.
+Summation uses the finite kernel incidence.
+
+This whole-group pointwise estimate covers the
+actual short reference at globally regular retention
+and the original thermal pins in the logarithmic
+guard. The same center pays local normalization after
+additional pins are fixed.
+
+\emph{Normalized angular tests about the moving center.}
+Choose \(W\) once for the original free set \(D\) and its
+original exterior. Write \(w_i=U_iW_i^{-1}\) and
+\(M_I=\sum_{i\in I}\psi(w_i)\). For a subset \(I\) of
+the free set use \(U^I\) for the field with those variables
+reset to \(W\). The exact difference
+\(H_0(U)-H_0(U^I)\) is the difference from \(W\)
+of the field that moves only \(I\), plus the mixed
+rectangle on \(I,D\setminus I\).
+For a winding or plaquette term the rectangle is bounded
+by its absolute mixed second word row, along the two
+sets of unit group arcs from \(W\).
+The same type of bound holds for the literal normalized
+kernel even when a mean at one corner is zero.
+For one row let \(A_1,A_2\) be the sums of the relative
+root angles on the two sets of reads. If both are below
+a fixed small constant, all intermediate means
+have length at least \(1/2\), so the uniform second
+derivative bound for the actual kernel gives
+\(C\beta A_1 A_2\). If one sum is above that constant,
+the global Lipschitz bound of the exact \(\log Z_s\)
+and the pairing, applied twice on the other set,
+gives the same \(C\beta A_1 A_2\) bound.
+The finite kernel stencils and the winding moment
+therefore give a nonnegative rectangle array \(J_{ik}\)
+with a bounded absolute row and column at some fixed
+projected exponential rate \(a>0\), before \(\beta\).
+For a given pair, the rectangle coefficient is
+\(J_{ik}\) times \(\beta\) and the two root angles.
+
+Apply Young's inequality to these two angles and
+use \(\angle(w_i)^2\leq(\pi^2/2)\psi(w_i)\).
+By taking the coefficient on the \(I\)-angle square
+small enough, spend at most half the lower constant
+in \eqref{eq:ym-curved-reference-group-barrier}.
+There are \(c_e,C_e,B_e>0\) before volume and any
+further pins, with
+\begin{equation}\label{eq:ym-curved-reference-shell-cost}
+ c_e M_I-B_e L_I
+ \leq \beta^{-1}[H_0(U)-H_0(U^I)]
+ \leq C_e M_I+B_e L_I,\qquad
+ L_I=\sum_{i\in I,k\in D\setminus I}
+                         e^{-a d_0(i,k)}\psi(w_k).
+\end{equation}
+The pinned values of the original exterior have zero
+relative change. Every additional pin in \(D\) has
+its actual relative angle in \(L_I\).
+
+Consequently the maximizing-shell proof of
+\eqref{eq:ym-erased-interior-moment} applies at this
+same \(W\) to every new free subset \(P\subseteq D\)
+and fixed exterior in \(D\setminus P\). The bulk tilt
+parameter \(s\) in that proof is zero.
+Haar translation by \(W_i\) puts the radial factors
+and the one-root angular caps into the variables \(w_i\).
+For any subset of capped free roots keep the same
+caps in every shell numerator and denominator. The
+single-root precision ratio decreases under the cap
+by \path{energy_cap_partition_cross_le}. Thus at each
+finite nonempty test set \(Q\subseteq P\), the exact
+normalized short law has
+\[
+ \log {\mathbb E}\exp(\sigma\beta M_Q)
+ \leq C|Q|+
+   C\beta \sum_{i\in Q,k\in D\setminus P}
+                        e^{-a' d_0(i,k)}\psi(w_k)
+\]
+for a fixed \(\sigma,a'>0\). This comparison uses
+the actual positive conditional Haar partition in
+each shell. The center is shared by all these
+comparisons, even for rough new pins.
+
+Take the free test cavities of projected radius
+\(R=C_R(1+\log(2+\beta))\) about \(Q\).
+Every additional pin outside them contributes at most
+\(C\beta e^{-a'R/2}|Q|\). In their conditional law,
+inserting the literal \(\lambda T_R\) changes the
+logarithm of any positive normalized moment by at
+most its oscillation \(C\beta e^{-cL}(1+R)^4|Q|\).
+Only long words touching these cavities enter that
+oscillation. These are the same conditional partitions
+with the same caps and original trial subtraction.
+Choose \(C_R,C_L\) and the floor as in the flat
+test. For the full reference \(H_\lambda\) on \(D\)
+with any of the caps \(W_i^{\rm cap}=
+\{U_i:\angle(U_iW_i^{-1})\leq r_i\}\),
+\(r_i\in[\theta/32,\theta]\), Markov's inequality gives
+\begin{equation}\label{eq:ym-curved-reference-shell-pattern}
+\nu_{\lambda,W}^A\{U_i\notin W_i^{\rm cap},\ i\in Q\}
+ \leq e^{-c p^2|Q|},\qquad 0\leq\lambda\leq1 .
+\end{equation}
+The same proof pays a fixed nonzero angular threshold
+by \(e^{-c'\beta|Q|}\).
+The bound also holds in a test window containing these
+cavities with arbitrary new pins outside the window.
+An imposed cap on a tested root makes the corresponding
+failure event empty. The literal failed-window mass
+over the fully capped mass in
+\eqref{eq:ym-capped-window-replacement}, with the caps
+translated to \(W\), is then bounded by
+\((b_\beta/(1-b_\beta))^{|X|}\), \(b_\beta=e^{-cp^2}\).
+In the denominator append the caps at \(X\) one at a
+time and apply the same estimate to each missing cap.
+
+These estimates normalize the curved reference
+with its actual outgoing kernel, source and winding
+terms. They concern auxiliary angular caps about \(W\)
+at fixed data. The original physical face marks still
+require a comparison against the center curvature.
+Their supported recombination, the older generated
+factor and the signed reserve at rough retained
+interfaces remain to be estimated.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -45780,7 +46325,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/487c59926c8c904988d28772b23de73130267e30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{487c59926c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/fb4e3a680bd2b737a8dac34c957d8f4aa0320200/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fb4e3a680b}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -46238,6 +46783,17 @@ of the joint and Schur systems. The analytic expansion of that
 joint inverse restores the frozen spatial rate and declares the
 free mask and flat retained reads through four ordered pin
 responses \eqref{eq:ym-mask-joint-precision}--\eqref{eq:ym-mask-joint-mean}.
+\ymlean{WilsonCurvedReferenceMatching}
+checks the common transport cancellation, the internal incidence
+bound from spare endpoint weight, and the shifted solve with
+the aligned force. Equations
+\eqref{eq:ym-curved-reference-defect}--\eqref{eq:ym-curved-reference-shell-pattern}
+use them to bound the actual curved short precision, its
+stationary determinant and cost, and the normalized group
+cost on the whole short fiber. The literal conditional caps and
+the supported long-word oscillation then give normalized local
+angular tails in the uncut reference. The analytic estimates
+use globally regular retained fields and the thermal pin guard.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
