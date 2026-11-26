@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{26 November 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -109,9 +109,10 @@ patch with arbitrary distant retained and held data.
 Replica switching gives spatial discarded covariance at the first two
 averaged steps and a signed Hessian bound under the actual pin average.
 Regular axial exteriors force long-range forward source responses.
-Regular annuli bound matched source ratios on disjoint guarded patches
-with arbitrary farther pins. Depth-uniform iteration, weak-to-strong
-entrance and continuum construction remain open.
+Regular annuli localize matched sources and bound compensated
+weights for touching bad cells, with the mean charge paid under the
+actual pin law. Depth-uniform iteration, weak-to-strong entrance and
+continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -40783,6 +40784,280 @@ union. A connected supported sum for intersecting guards,
 general overlapping pinned cutoffs and uniformity as
 history depth grows remain open.
 
+\paragraph{The mean charge of a touching bad region.}
+\label{par:ym-guarded-mean-charge}
+Use the two width-\(4\beta\) averaged kernels and the guarded
+pin class of \eqref{eq:ym-annular-paired-source}. Keep
+\(D\) free, and write \(b\) for the fixed exterior and \(V^0\)
+for the trial with the same pins and free identity. For
+\(\beta-b_*\leq\beta'\leq\beta\) set
+\[
+ E=\operatorname{integerEnergy}(1,\mathrm{univ}),\qquad
+ Q=t\beta'\operatorname{integerEnergy}(1,T),\qquad
+ 0\leq t\leq\sigma_E,
+\]
+with \(T\) anchored in \(B_R\). For any set \(X\) of cells in
+\(B_{R-3}\), let \(P_X\) be the six positively oriented
+plaquettes based at each of its cells, and put
+\(J_X(V)=\sum_{q\in P_X}c_q(V)^2\), where \(c_q\) is the
+physical chord. The plaquettes are distinct, although their
+links can overlap. Let \(M_X\) be the product of the frozen
+bad cutoffs at all cells of \(X\) and any selection of good
+cell cutoffs carried by the guard. Define the original
+marked density, against free product Haar, by
+\begin{equation}\label{eq:ym-guarded-mean-charge-density}
+ A_X(u;b)=
+ \frac{M_X(V)W_2(V)e^{Q(V)}}{\Lambda(b)Z_E(b)},\qquad
+ Z_E(b)=\int e^{-\beta'E(V)+Q(V)}\,dH_D,
+ \qquad \Lambda(b)=W_2(V^0)e^{\beta'E(V^0)} .
+\end{equation}
+All partitions here and below are on the same free links.
+The completed reference partition is uncut. Define
+\(A_X^{\rm aux}\) by this same formula on the auxiliary torus
+of side \(64R+8\), with matched pins in \(B_{16R}\) and
+identity farther out. The cutoff functions use their actual
+ordered group words in both laws.
+
+\emph{The conditional source moment.}
+On the auxiliary free co-tree let \(\gamma_{t,b}\) be the
+normalized Gaussian with the quadratic tangent of
+\(\beta' E-Q\) and the stated pinned logs. Let \(Y_X\) be
+its \(\sqrt\beta\)-scaled curl array on \(P_X\) in the common
+frame, and \(m_X(b)=\mathbb E_{\gamma_{t,b}}Y_X\).
+The source part of the precision is a nonnegative form
+bounded above by \(t\) times the full form of \(E\).
+The auxiliary precision on the co-tree is at least
+\(\beta'\lambda_W/2\) times the curl square form, for
+\(\lambda_W=1/557568\). Thus it is positive definite by
+the Dirichlet bound following \eqref{eq:ym-axial-haar-match}.
+The covariance of \(Y_X\) is bounded by \(KI\), with
+\(K=4/\lambda_W\) for \(\beta'\geq\beta/2\).
+Indeed the full curl map divided by the square root of the
+precision has squared operator norm at most
+\(2/(\beta'\lambda_W)\). Restricting its rows does not
+increase this norm. No independence of the selected
+curvatures is used.
+
+Choose a fixed positive
+\[
+ v=\min\{(8K)^{-1},u_2/8,\lambda_W/64,\kappa(4)/64\},
+ \qquad d_v=\frac{v}{1-2Kv},\qquad C_X(b)=d_v\|m_X(b)\|^2 ,
+\]
+where \(u_2=\texttt{secondWilsonRate}\). In particular
+\(d_v\leq2v\) and \(4d_v\leq u_2\). For any
+\(0\leq z\leq d_v\), write \(\Gamma_A(z;b)\) for the
+normalized conditional expectation of \(e^{z\beta J_X}\)
+under \(W_2e^Q\) on \(D\), and \(\Gamma_G(z;b)\) for
+\(\mathbb E_{\gamma_{t,b}} e^{z\|Y_X\|^2}\). For the
+exact original conditional and the exact auxiliary one,
+\begin{equation}\label{eq:ym-guarded-mean-source-match}
+ |\log\Gamma_A(z;b)-\log\Gamma_G(z;b)|\leq\epsilon_\beta,
+ \quad
+ \left|\log\frac{\int W_2(V)e^{Q(V)}\,dH_D}
+                     {\Lambda(b) Z_E(b)}\right|
+             \leq\epsilon_\beta,
+ \qquad \epsilon_\beta=C(1+R)^4\beta^{-1/8}.
+\end{equation}
+To prove this, first transfer the actual density relative
+to \(V^0\) and the reference action relative to the same
+trial by \eqref{eq:ym-annular-forward-density} and the
+absolute reference rows. The localized \(J_X\) is identical.
+The tail of the complete source is bounded by its original
+length moment. Increase the fixed \(C_R\) to bound these
+transfer costs by \(\beta^{-8}\).
+On the auxiliary, apply the chart comparison of
+\eqref{eq:ym-axial-haar-match} to each uncut tilt, including
+its denominator. On the retained radius \(\beta^{-5/12}\)
+chart the additional group-to-quadratic energy error is
+at most \(C\beta(1+R)^4\beta^{-15/12}\). Outside this chart
+the two tilted group laws retain a fixed fraction of the
+whole-group curvature barrier: \(Q\) takes at most the
+previous \(\kappa(4)/16\) fraction in the actual law, and
+\(z\beta J_X\leq 2d_v\beta S\). For the reference,
+\((1-t)\beta'E\) still bounds below
+\(\beta\lambda_W S/4\). The same identity-centered test
+boxes, with the literal pins and all older normalizers,
+give uncut masses at least \(\exp[-C(1+\log\beta)^{10}]\)
+in the chart comparison units. The complementary mass
+is at most \(\exp(-c\beta^{1/12})\) in relative units.
+The Gaussian and its extra quadratic tilt both obey the
+same polynomial Dirichlet inverse estimate, since the
+tilt consumes at most \(2Kd_v\leq 1/2\) of their precision.
+Their free means are bounded by \(C(1+R)^{23}\theta\) in
+unscaled coordinates, by the fixed precision upper
+bound and \(\|b\|_2\leq C(1+R)^3\theta\). The Gaussian
+outside mass at radius \(\beta^{-5/12}\) is again at most
+\(\exp(-c\beta^{1/12})\). These bounds compare the normalized
+uncut moments and the trial-relative reference partition
+in \eqref{eq:ym-guarded-mean-source-match}. This argument
+uses only the regularity of the guard on the original torus.
+
+\emph{Cutoffs and their contacts.}
+The real Gaussian square completion behind the moment
+bound retains both the determinant and the imposed
+mean, as in Lemma~2.4 of \cite{hsu-kakade-zhang-quadratic}.
+By the completed Gaussian source formula in
+\path{compensated_real_source_le} of
+\ymlean{WilsonAnnularComparison},
+\[
+ e^{-C_X(b)}\Gamma_G(v;b)\leq (1-2Kv)^{-9|X|},
+ \qquad e^{C_X(b)}\leq\Gamma_G(d_v;b).
+\]
+Use the curl rows divided by \(\sqrt K\), their actual
+Gaussian precision, and tilt parameters \(2Kv\) and
+\(2Kd_v\) in the two Lean theorems. The full auxiliary
+covariance and the mean are retained, including on
+touching plaquettes. If \(M_X\) is nonzero then the six
+faces of each selected cell contain a witness at
+\(c_q\geq\theta/2\), so \(\beta J_X\geq p^2|X|/4\).
+This witness persists for every differentiated term
+through order four in \(M_X\). A term that differentiates
+a selected bad factor vanishes on its lower plateau,
+where all six good factors are one. The same holds at
+the plateau endpoints by the four vanishing endpoint
+derivatives. Thus the indicator of the witness event
+is a simultaneous upper support for all cutoff contacts.
+Markov's inequality on the literal compact group fiber,
+followed by \eqref{eq:ym-guarded-mean-source-match}, yields
+\begin{equation}\label{eq:ym-guarded-paid-activity}
+ e^{-C_X(b)}\int A_X(u;b)\,dH_D
+ \leq\exp\!\left(2\epsilon_\beta-
+       [v p^2/4+9\log(1-2Kv)]|X|\right).
+\end{equation}
+The same bound holds for the auxiliary density. The
+estimate comes from uncut positive source moments even
+if a selected cutoff product vanishes on the whole fiber.
+
+Set \(a_X=e^{-C_X(b)}A_X^{\rm aux}\) and take \(\Sigma\)
+to be the links of the common guard, including \(D\).
+These are actual arguments of the auxiliary density;
+every auxiliary letter outside them is fixed. The
+bound \eqref{eq:ym-guarded-paid-activity} extends to the
+integrated absolute fourth-response norm of \(a_X\) with
+a polynomial loss in \(1+\beta\) and \(1+R\). Here are
+the estimates for this loss. On the whole group an
+ordered terminal-link derivative of order \(k\leq4\)
+of \(W_2\) is bounded by \(C_k(1+\beta)^k W_2\).
+It differentiates the outgoing kernel in the exact
+older Haar integral. The mean has norm at most one,
+so the same polynomial bound applies even at vanishing
+means. The absolute ordered reference rows give
+uniform bounds for the derivatives of \(E\) and \(Q/\beta'\)
+in a fixed link word. Relative derivatives of
+\(Z_E^{-1}\) and \(\Lambda^{-1}\) are bounded by the
+resulting polynomials, by differentiation under the
+same Haar integrals and the quotient rule.
+The map from pinned logs to \(m_X\) is linear, with
+operator norm at most \(C\sqrt\beta (1+R)^{20}\), by
+the auxiliary Dirichlet inverse, the full form upper
+bound and the curl operator norm. The pin log chart
+has bounded ordered derivatives through order four on
+the stated pin class. Hence the derivatives of
+\(e^{-C_X(b)}\) are bounded relatively by a polynomial
+as well. Finally the cutoff derivatives cost powers of
+\(\theta^{-1}\) and the number of factors, and retain
+the witness event above. Applying the same uncut
+moment bound with this indicator proves, for \(X\ne\varnothing\),
+\begin{equation}\label{eq:ym-guarded-paid-response}
+ \sum_{k=0}^{4}\beta^{-k/2}\sum_{w\in\Sigma^k}
+ \sup_{b,\,\text{unit frames}}
+       \int |D_w a_X(u;b)|\,dH_D
+ \leq e^{-v p^2 |X|/8}.
+\end{equation}
+Indeed \(|\Sigma|\leq C(1+R)^4\), and the polynomial
+from the slots and derivatives and the rank entropy
+are absorbed by \(v p^2|X|/8\) at the fixed coupling
+floor. There is no separation condition within \(X\).
+All rotations are ordered on the original links and
+may repeat. The auxiliary tree was used in the proof
+of the moment estimate; no tree substitution is
+needed in the cutoff differentiation.
+
+The guard diameter and cardinality give
+\(|\Sigma|+\tau_{\rm S}(\Sigma)\leq C_\Sigma(1+R)^4\).
+Choose \(p_0\) large enough, after \(C_R\) and the rates,
+that the frozen support weight costs at most
+\(\exp(v p^2/32)\). This is possible since
+\(p^2=p_0^2(1+\log\beta)^4\). Then even after this
+weight the right side of \eqref{eq:ym-guarded-paid-response}
+is at most \(\exp(-v p^2|X|/16)\). For any fixed good
+selection and source prescription per guard and pattern,
+the anchored sum over centers and nonempty bad sets
+inside the guards costs at most \(\exp(-v p^2/64)\)
+at a larger floor. A link belongs to at most
+\(C(1+R)^4\) guard translates, and a guard has at most
+\((C(1+R)^4)^m\) subsets of size \(m\). Good connector
+links are included in \(\Sigma\), and only the actual
+bad cells enter \(|X|\).
+
+\emph{Putting the charge back.}
+Let \(R_A=W_2(V)/W_2(V^0)\) and
+\(Z_E^{\rm rel}=e^{\beta'E(V^0)}Z_E\). With the same
+definitions on the auxiliary, the density identity is
+\[
+ A_X=e^{C_X(b)+\Delta(u;b)}a_X,\qquad
+ \Delta=\log\frac{R_A}{R_A^{\rm aux}}+Q-Q^{\rm aux}
+            -\log\frac{Z_E^{\rm rel}}{Z_E^{{\rm rel},{\rm aux}}}.
+\]
+Each term is kept with its exact field values and
+normalizer. Choose \(C_R\), before \(p_0\), so the annulus
+and absolute reference tails give \(|\Delta|\leq\beta^{-64}\).
+This bound holds for arbitrary values on \(D\) and at
+pins on a slightly enlarged guard class, as in
+\eqref{eq:ym-annular-paired-four}. Up to five fixed
+ordered rotations, the unscaled derivative of order
+\(k\) of \(\Delta\) is bounded by \(C_k(1+\beta)^k\).
+Use the same whole-group kernel and reference row
+bounds as for the density, with one extra derivative,
+and the exact uncut reference normalization. In
+separate parameters of step \(h=\beta^{-12}\), the
+order-\(k\) difference quotient of \(\Delta\) is at most
+\(2^k\beta^{-64}h^{-k}\). Its discrepancy from the
+ordered derivative at the center is at most
+\(k h C_{k+1}(1+\beta)^{k+1}\). Thus every fixed ordered
+word through order four has \(|D_w\Delta|\leq\beta^{-6}\)
+at a larger floor. The bound is per word. The identity
+holds pointwise including at zero cutoff weights.
+
+For the charge use \(e^{C_X(b)}\leq\Gamma_G(d_v;b)\) and
+\eqref{eq:ym-guarded-mean-source-match}. Let \(\widehat\mu_t\)
+be the entire normalized second retained law tilted by
+the literal \(Q\). Integrate the charge over the allowed
+pin event under its exterior marginal. The law of
+total expectation puts the resulting conditional
+\(\Gamma_A(d_v;b)\) under this same \(\widehat\mu_t\).
+The tilt normalizer relative to the unsourced law is
+at least one. Since \(c_q^2=2\psi(U_q)\) and
+\(4d_v\leq u_2\), \path{integer_add_fractional_source} of
+\ymlean{WilsonSecondGeneratedSources} gives
+\begin{equation}\label{eq:ym-guarded-paid-mean}
+ \int_{\text{allowed pins}} e^{C_X(b)}\,d(\widehat\mu_t)_{D^c}(b)
+      \leq \exp\bigl(\epsilon_\beta+\tfrac12 H_2(|T|+6|X|)\bigr).
+\end{equation}
+Here no division by the probability of the pin event
+is involved. The same reasoning allows a product of
+these charges for disjoint guards with a single common
+exterior and source anchors in their union. At fixed
+common pins, apply \eqref{eq:ym-annular-disjoint-ratios}
+to the conditional ratio with and without the sum of
+the physical sources \(d_v\beta J_{X_i}\). Those insertions
+are product marks. The complete base source has the
+same absolute tail allowance as in that comparison.
+Thus the sum of auxiliary Gaussian log moments is
+bounded by the actual joint conditional log moment plus
+\(m\epsilon_\beta\) for \(m\) guards. The single global
+selected-source bound pays the union of the plaquette
+sets and the retained complete source. The constants
+precede \(m\), volume, pins, masks, anchors and frames.
+
+This allocation gives an explicit supported compensated
+factor under the actual auxiliary Wilson weight, and
+pays its matching mean in the common actual pin
+average. A global sector reconstruction needs a supported
+sum for the remaining exact multiplier, a rule for regions
+without a common regular guard and the reference/interface
+budget in the fixed-boundary signed reserve.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -48575,7 +48850,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/71b4272a98c9a6c79a37a38f9722598c7dc06154/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{71b4272a98}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/a83576c6b182e5cc8d952cb32f6be3f836a18724/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a83576c6b1}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -49114,6 +49389,12 @@ Equation \eqref{eq:ym-annular-disjoint-ratios} localizes positive
 marked ratios on disjoint guards, with cap restoration uniform
 in their number. The paired value estimate there keeps the
 long source and reference words by an absolute tail bound.
+The same module verifies the two Gaussian mean-charge moment
+inequalities used in \eqref{eq:ym-guarded-paid-activity} and
+\eqref{eq:ym-guarded-paid-mean}. Their analytic application
+controls the supported compensated density through four ordered
+cutoff responses in a common guard, including touching bad cells.
+The charge is integrated against the actual sourced pin law.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -52456,6 +52737,11 @@ Theorem~3.2 and Lemma~3.4.
 \emph{The Renormalization Group According to Balaban---II. Large fields},
 Theorem~3.1 and \S3.4--3.5.
 \url{https://arxiv.org/abs/1212.5562v2}.
+\bibitem{hsu-kakade-zhang-quadratic} D.~Hsu, S.~M.~Kakade and T.~Zhang,
+\emph{A tail inequality for quadratic forms of subgaussian random vectors},
+Electronic Communications in Probability \textbf{17} (2012), paper 52,
+1--6, Remark~2.3 and Lemma~2.4.
+\url{https://doi.org/10.1214/ECP.v17-2079}.
 \bibitem{alz} F.~Ascolani, H.~Lavenant and G.~Zanella,
 \emph{Entropy contraction of the Gibbs sampler under log-concavity},
 Assumption~B and Corollary~3.7.

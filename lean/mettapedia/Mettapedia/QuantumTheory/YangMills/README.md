@@ -5224,6 +5224,12 @@ frozen source rate for one patch, including the stated one-face
 Haar substitution for a cutoff on pinned letters. The analytic
 ratio bound for disjoint guards includes the exact source and
 reference tails and is uniform in the number of guards.
+The module also bounds the normalized Gaussian source moment after
+subtracting its prescribed mean charge, and bounds the charge by a
+second source moment. The manuscript applies these estimates to the
+actual two-step law for touching bad cells in a common guard. It
+controls four ordered responses of the supported compensated density
+and integrates the compensating charge under the actual sourced pin law.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

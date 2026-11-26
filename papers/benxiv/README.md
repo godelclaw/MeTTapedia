@@ -1928,7 +1928,10 @@ application extends the paired comparison to a guarded patch with
 arbitrary farther pins, including sources at the frozen rate and a
 cutoff with an available face-holonomy coordinate. The analytic value
 comparison extends to disjoint guarded cores with a cost linear in
-their number. Connected boundary costs and depth-uniform estimates
+their number. In a common guard, a touching bad region has a supported
+compensated density with four ordered response bounds. Its explicit
+mean charge is integrable under the actual sourced pin law. A supported
+sum for the remaining separator multiplier and depth-uniform estimates
 remain open.
 
 ## Status discipline
