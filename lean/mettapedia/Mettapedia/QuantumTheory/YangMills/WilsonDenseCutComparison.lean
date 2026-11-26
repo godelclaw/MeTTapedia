@@ -174,6 +174,36 @@ theorem abs_logPartition_mixed_sub_le_of_caps (Z p : ℕ → Bool → Bool → �
 
 end CapComparison
 
+/-- Normalize a jointly failed cap pattern by the fully capped
+partition. Each inserted cap keeps its actual conditional mass. -/
+theorem bad_mass_div_le_of_cap_ratios (Z p : ℕ → ℝ) (n : ℕ) {b : ℝ}
+    (hb : 0 ≤ b) (hr : b < 1) (hZ : 0 < Z 0)
+    (hstep : ∀ k < n, Z (k + 1) = Z k * p k)
+    (hp : ∀ k < n, 1 - b ≤ p k) (bad : ℝ) (hbad : bad ≤ b ^ n * Z 0) :
+    bad / Z n ≤ (b / (1 - b)) ^ n := by
+  have hr' : 0 < 1 - b := sub_pos.mpr hr
+  have hlower : ∀ k ≤ n, (1 - b) ^ k * Z 0 ≤ Z k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      intro hk
+      have hkn : k < n := by omega
+      have hprev := ih hkn.le
+      have hn : 0 ≤ Z k := (mul_nonneg (pow_nonneg hr'.le _) hZ.le).trans hprev
+      rw [hstep k hkn, pow_succ, mul_right_comm]
+      exact (mul_le_mul_of_nonneg_right hprev hr'.le).trans
+        (mul_le_mul_of_nonneg_left (hp k hkn) hn)
+  have hn : 0 < Z n :=
+    (mul_pos (pow_pos hr' _) hZ).trans_le (hlower n le_rfl)
+  apply (div_le_iff₀ hn).mpr
+  calc
+    bad ≤ b ^ n * Z 0 := hbad
+    _ = (b / (1 - b)) ^ n * ((1 - b) ^ n * Z 0) := by
+      rw [div_pow, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hr'.ne')]
+    _ ≤ (b / (1 - b)) ^ n * Z n :=
+      mul_le_mul_of_nonneg_left (hlower n le_rfl) (pow_nonneg (div_nonneg hb hr'.le) _)
+
 section Geometry
 
 variable {ι : Type*} [PseudoMetricSpace ι] [DecidableEq ι]
