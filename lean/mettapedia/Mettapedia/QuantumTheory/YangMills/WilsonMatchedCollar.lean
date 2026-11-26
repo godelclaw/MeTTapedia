@@ -552,7 +552,7 @@ open SU2WilsonAveragedLaplace (History historyMeasure historyCost historyAction 
   historyCost_zero
   linkCount relativeDensity relativeDensity_le_one relativeDensity_pos integral_exp_neg_historyCost)
 open Finset
-open scoped Quaternion
+open scoped Quaternion InnerProductSpace
 
 private theorem large_partition_of_negative_trial
     {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -613,6 +613,49 @@ rows. The rows keep their actual path means, including a zero mean. -/
 def incomingPatch {n : ℕ} (s : ℝ) (D : Finset (Link 4 n)) (U U₀ : Field n)
     (Y : Field (doubleIndex n)) : ℝ :=
   s * ∑ l ∈ D, (pairing (U₀ l) (mean Y l) - pairing (U l) (mean Y l))
+
+/-- The cost of varying an older configuration against held target changes
+is a sum of products of target chords and actual mean differences. -/
+theorem abs_incomingPatch_sub_le {n : ℕ} (s : ℝ) (D : Finset (Link 4 n))
+    (U U₀ : Field n) (Y Y' : Field (doubleIndex n)) :
+    |incomingPatch s D U U₀ Y - incomingPatch s D U U₀ Y'| ≤
+      |s| * ∑ l ∈ D, ‖SU2WilsonCoordinates.quaternion (U₀ l) -
+        SU2WilsonCoordinates.quaternion (U l)‖ * ‖mean Y l - mean Y' l‖ := by
+  unfold incomingPatch
+  rw [← mul_sub, abs_mul, ← Finset.sum_sub_distrib]
+  apply mul_le_mul_of_nonneg_left _ (abs_nonneg s)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun l _ => ?_)
+  have he : pairing (U₀ l) (mean Y l) - pairing (U l) (mean Y l) -
+      (pairing (U₀ l) (mean Y' l) - pairing (U l) (mean Y' l)) =
+        ⟪SU2WilsonCoordinates.quaternion (U₀ l) - SU2WilsonCoordinates.quaternion (U l),
+          mean Y l - mean Y' l⟫_ℝ := by
+    simp only [pairing, inner_sub_left, inner_sub_right]
+  rw [he]
+  exact abs_real_inner_le_norm _ _
+
+/-- At a unit trial target, the pairing has a squared target contact and
+a term bilinear in the chord and the deviation of the mean. -/
+theorem abs_pairing_target_sub_le (v w : SU2) (q : ℍ) :
+    |pairing w q - pairing v q| ≤
+      ‖SU2WilsonCoordinates.quaternion w - SU2WilsonCoordinates.quaternion v‖ ^ 2 / 2 +
+        ‖SU2WilsonCoordinates.quaternion w - SU2WilsonCoordinates.quaternion v‖ *
+          ‖q - SU2WilsonCoordinates.quaternion w‖ := by
+  let a := SU2WilsonCoordinates.quaternion w - SU2WilsonCoordinates.quaternion v
+  have hself : ⟪a, SU2WilsonCoordinates.quaternion w⟫_ℝ = ‖a‖ ^ 2 / 2 := by
+    dsimp [a]
+    rw [inner_sub_left, real_inner_self_eq_norm_sq, norm_sub_sq_real,
+      SU2WilsonCoordinates.norm_quaternion, SU2WilsonCoordinates.norm_quaternion,
+      real_inner_comm (SU2WilsonCoordinates.quaternion v) (SU2WilsonCoordinates.quaternion w)]
+    ring
+  have hpair : pairing w q - pairing v q =
+      ⟪a, SU2WilsonCoordinates.quaternion w⟫_ℝ +
+        ⟪a, q - SU2WilsonCoordinates.quaternion w⟫_ℝ := by
+    simp only [pairing, a, inner_sub_left, inner_sub_right]
+    ring
+  rw [hpair, hself]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_of_nonneg (div_nonneg (sq_nonneg ‖a‖) (by norm_num))]
+  exact add_le_add le_rfl (abs_real_inner_le_norm _ _)
 
 private theorem relativeKernelCost_sub_target (s : ℝ) (q : ℍ) (v w : SU2) :
     relativeKernelCost s q v - relativeKernelCost s q w =
@@ -693,6 +736,29 @@ theorem matchedIncoming_corners_factor {n : ℕ} (β α β' t₁ t₂ : ℝ)
   congr 2
   ring
 
+/-- The matched older integral at a held exterior keeps the precise trial
+partition over the same older variables. The older field map can insert
+arbitrary fixed exterior values before this integration. -/
+theorem integral_incomingPatch_weight_eq_on {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) {n : ℕ} (Y : X → History n 0)
+    (β α β' : ℝ) (D : Finset (Link 4 n)) (U U₀ : Field n)
+    (hD : ∀ l ∉ D, U₀ l = U l) (E : Field n → ℝ) (a : ℝ) :
+    (∫ x, (Real.exp (-historyCost n 0 β α (U,Y x)) * a) *
+      Real.exp (incomingPatch (α * β) D U U₀ (Y x) - β' * (E U - E U₀)) ∂μ) =
+      (∫ x, Real.exp (-historyCost n 0 β α (U₀,Y x)) ∂μ) *
+        (Real.exp (-β' * (E U - E U₀)) * a) := by
+  rw [← integral_mul_const]
+  apply integral_congr_ae
+  exact ae_of_all μ (fun x => by
+    change (Real.exp (-historyCost n 0 β α (U,Y x)) * a) *
+        Real.exp (incomingPatch (α * β) D U U₀ (Y x) - β' * (E U - E U₀)) =
+      Real.exp (-historyCost n 0 β α (U₀,Y x)) *
+        (Real.exp (-β' * (E U - E U₀)) * a)
+    rw [← historyCost_zero_sub_eq_incomingPatch β α D U U₀ (Y x) hD]
+    rw [mul_right_comm, ← Real.exp_add, ← mul_assoc, ← Real.exp_add]
+    congr 2
+    ring)
+
 /-- Restore the literal older Haar field in the matched comparison.
 The common factors can contain the whole outgoing kernel, source and
 cutoffs. Only the positive factor at the trial is used in cancellation. -/
@@ -704,17 +770,8 @@ theorem integral_incomingPatch_weight_eq {n : ℕ}
         ∂historyMeasure n 0) =
       (relativeDensity n 0 β α U₀ * a₀ / (Real.exp (-β' * E U₀) * a₀)) *
         (Real.exp (-β' * E U) * a) := by
-  have hsplit (Y : History n 0) :
-      (Real.exp (-historyCost n 0 β α (U,Y)) * a) *
-        Real.exp (incomingPatch (α * β) D U U₀ Y - β' * (E U - E U₀)) =
-      (Real.exp (-β' * (E U - E U₀)) * a) *
-        Real.exp (-historyCost n 0 β α (U₀,Y)) := by
-    rw [← historyCost_zero_sub_eq_incomingPatch β α D U U₀ Y hD]
-    rw [mul_right_comm, ← Real.exp_add, mul_right_comm _ a, ← Real.exp_add]
-    congr 2
-    ring
-  simp_rw [hsplit]
-  rw [integral_const_mul, integral_exp_neg_historyCost, mul_div_mul_right _ _ ha₀]
+  rw [integral_incomingPatch_weight_eq_on (historyMeasure n 0) (fun Y : History n 0 => Y)
+    β α β' D U U₀ hD E a, integral_exp_neg_historyCost, mul_div_mul_right _ _ ha₀]
   have hE : Real.exp (-β' * (E U - E U₀)) =
       Real.exp (-β' * E U) / Real.exp (-β' * E U₀) := by
     rw [← Real.exp_sub]
