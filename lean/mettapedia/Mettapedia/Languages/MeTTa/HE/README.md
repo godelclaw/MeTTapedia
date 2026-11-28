@@ -49,7 +49,7 @@ are kernel-checked.
 | `Space.lean` | `List Atom` space (computable, unlike `MeTTaCore.Atomspace`'s noncomputable `Multiset`) |
 | `Matching.lean` | Pattern matching and binding unification |
 | `TypeCheck.lean` | Type-checking pass |
-| `DependentTyping.lean` | Dependent types, one rule per gap: telescopes, conversion, typed variables; substitution and subject reduction |
+| `DependentTyping.lean` | Dependent typing as HE's specification states it: declared types, variables, tuples, telescopes, conversion, checked equations, let as an application; substitution, subject reduction, coherence |
 | `CoreFragment.lean` | Core expression fragment |
 | `HELanguageDef.lean` | Full OSLF `LanguageDef` with HE dispatch |
 | `HEPremises.lean` | Premise specifications |
