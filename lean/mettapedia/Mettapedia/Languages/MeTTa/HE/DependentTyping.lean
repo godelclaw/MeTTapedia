@@ -16,8 +16,9 @@ theory, each closing one gap of HE's type checker:
 2. **Conversion** (`Typed.conversion`). Types are equal up to the program's equations: `Conv` is
    the equivalence closure of rewriting by equation instances, at the root or below it.
 3. **Typed variables** (`Typed.var`). A variable has the one type its context gives it at every
-   occurrence. An equation is checked (`EquationChecked`) when, in some context, its pattern and
-   its body have one type; this is what `(: = (-> $t $t %Undefined%))` asks of HE.
+   occurrence. An equation is checked (`EquationChecked`) when its body has its pattern's type,
+   with the pattern's variables and its head's type variables fixed: the body must work for every
+   value of them, as the declaration promises.
 
 ## Results
 * `Typed.of_dependentTyped`: every typing of the dependent route is a typing here.
@@ -27,7 +28,14 @@ theory, each closing one gap of HE's type checker:
 * `subject_reduction`: a rewrite step preserves every type when root steps do.
 * `rootPreserving_of_checked`: a checked equation whose pattern typing is principal preserves
   types at the root. With `subject_reduction`, evaluation by such equations preserves types.
-* Golden derivations of the probe programs: `refl_fact`, `h_Z` by conversion, `drop_checked`.
+* `Conv.joinable_of_confluent`, `Conv.eq_of_normal`: coherence. For a confluent program,
+  convertible types share a reduct, so distinct normal types such as `(Equal 1 1)` and
+  `(Equal 1 2)` never convert; HE converts a type by its unique normal form.
+* Golden derivations of the probe programs: `refl_fact`, `h_Z` by conversion, `drop_checked`;
+  and the rigid refutations `dep_Z_not_checked` and `poly_Z_not_checked`.
+
+The soundness claims concern this strict fragment: HE's `%Undefined%` and `Atom` are gradual and
+match anything, and its nondeterministic types are outside `Confluent`.
 -/
 
 set_option autoImplicit false
@@ -476,12 +484,22 @@ theorem subject_reduction (preserving : RootPreserving declarations equations)
 /-! ## Checked equations -/
 
 variable (declarations equations) in
-/-- **Rule 3 on equations.** An equation is checked when, in some context, its pattern and its
-body have one type: the pattern types the variables by their positions, and the body agrees. -/
+/-- **Rule 3 on equations.** An equation `(= (f p₁ … pₙ) body)` is checked when, in some
+context, each pattern `pᵢ` has its binder's type and the body has the result type, with the
+head's telescope instantiated generically: the declaration's own variables stay variables, so the
+body must work for every instance of them, and the context's variables are fixed. -/
 def EquationChecked (equation : Equation) : Prop :=
-  ∃ (context : String → Option Atom) (type : Atom),
-    Typed declarations equations context equation.1 type ∧
-      Typed declarations equations context equation.2 type
+  ∃ (name : String) (arguments : List Atom) (binders : List (String × Atom)) (result : Atom)
+    (context : String → Option Atom),
+    equation.1 = .expression (.symbol name :: arguments) ∧
+    declarations name = some (.telescope binders result) ∧
+    binders.length = arguments.length ∧
+    (∀ (index : Nat) (inBinders : index < binders.length) (inArguments : index < arguments.length),
+      Typed declarations equations context arguments[index]
+        (applyTypeValuation (telescopeValuation (fun name => .var name) binders arguments)
+          binders[index].2)) ∧
+    Typed declarations equations context equation.2
+      (applyTypeValuation (telescopeValuation (fun name => .var name) binders arguments) result)
 
 variable (declarations equations) in
 /-- A pattern typing is principal when every typing of an instance of the pattern gives the
@@ -600,7 +618,16 @@ def dropContext : String → Option Atom
 variable `$tl` to `(Vec $t $n)`, the result type `drop` declares. -/
 theorem drop_checked :
     EquationChecked vectorDeclarations [] (app "drop" [app "Cons" [.var "h", .var "tl"]], .var "tl") := by
-  refine ⟨dropContext, app "Vec" [.var "t", .var "n"], ?_, .var rfl⟩
+  refine ⟨"drop", [app "Cons" [.var "h", .var "tl"]],
+    [("v", app "Vec" [.var "t", app "S" [.var "n"]])], app "Vec" [.var "t", .var "n"], dropContext,
+    rfl, rfl, rfl, ?_, ?_⟩
+  rotate_left
+  · simpa [app, applyTypeValuation, telescopeValuation] using
+      Typed.var (declarations := vectorDeclarations) (equations := []) (context := dropContext)
+        (name := "tl") (type := app "Vec" [.var "t", .var "n"]) rfl
+  intro index inBinders _
+  simp only [List.length_cons, List.length_nil] at inBinders
+  obtain rfl : index = 0 := by omega
   have cons := Typed.application (declarations := vectorDeclarations) (equations := [])
     (context := dropContext) (name := "Cons")
     (binders := [("h", .var "t"), ("tl", app "Vec" [.var "t", .var "n"])])
@@ -616,15 +643,143 @@ theorem drop_checked :
       · simpa [app, applyTypeValuation, telescopeValuation] using
           Typed.var (declarations := vectorDeclarations) (equations := []) (context := dropContext)
             (name := "tl") (type := app "Vec" [.var "t", .var "n"]) rfl)
-  have drop := Typed.application (declarations := vectorDeclarations) (equations := [])
-    (context := dropContext) (name := "drop")
-    (binders := [("v", app "Vec" [.var "t", app "S" [.var "n"]])])
-    (result := app "Vec" [.var "t", .var "n"]) (arguments := [app "Cons" [.var "h", .var "tl"]])
-    (fun name => .var name) rfl rfl (by
-      intro index inBinders _
-      simp only [List.length_cons, List.length_nil] at inBinders
-      obtain rfl : index = 0 := by omega
-      simpa [app, applyTypeValuation, telescopeValuation] using cons)
-  simpa [app, applyTypeValuation, telescopeValuation] using drop
+  simpa [app, applyTypeValuation, telescopeValuation] using cons
+
+/-! ## Coherence -/
+
+/-- Rewriting by no equations does nothing. -/
+theorem Step.not_nil {term result : Atom} : ¬ Step [] term result := by
+  intro step
+  induction step with
+  | root root => obtain ⟨_, member, _⟩ := root; simp at member
+  | inside _ _ ih => exact ih
+
+/-- Without equations, conversion is equality. -/
+theorem Conv.eq_of_nil {left right : Atom} (conv : Conv [] left right) : left = right := by
+  induction conv with
+  | step step => exact absurd step Step.not_nil
+  | refl atom => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
+/-- Rewriting in any number of steps. -/
+inductive Star (equations : List Equation) : Atom → Atom → Prop where
+  | refl (atom : Atom) : Star equations atom atom
+  | step {first second last : Atom} :
+      Step equations first second → Star equations second last → Star equations first last
+
+theorem Star.trans {first middle last : Atom} (head : Star equations first middle)
+    (tail : Star equations middle last) : Star equations first last := by
+  induction head with
+  | refl => exact tail
+  | step step _ ih => exact .step step (ih tail)
+
+theorem Star.conv {first last : Atom} (star : Star equations first last) :
+    Conv equations first last := by
+  induction star with
+  | refl atom => exact .refl atom
+  | step step _ ih => exact .trans (.step step) ih
+
+variable (equations) in
+/-- The program's rewriting is confluent: two ways of rewriting a term meet again. -/
+def Confluent : Prop :=
+  ∀ (atom left right : Atom), Star equations atom left → Star equations atom right →
+    ∃ meet, Star equations left meet ∧ Star equations right meet
+
+/-- **Coherence.** For a confluent program, convertible types rewrite to a common type. -/
+theorem Conv.joinable_of_confluent (confluent : Confluent equations) {left right : Atom}
+    (conv : Conv equations left right) :
+    ∃ meet, Star equations left meet ∧ Star equations right meet := by
+  induction conv with
+  | @step left right step => exact ⟨right, .step step (.refl _), .refl _⟩
+  | refl atom => exact ⟨atom, .refl _, .refl _⟩
+  | symm _ ih =>
+      obtain ⟨meet, left, right⟩ := ih
+      exact ⟨meet, right, left⟩
+  | trans _ _ ih₁ ih₂ =>
+      obtain ⟨first, leftFirst, middleFirst⟩ := ih₁
+      obtain ⟨second, middleSecond, rightSecond⟩ := ih₂
+      obtain ⟨meet, firstMeet, secondMeet⟩ := confluent _ _ _ middleFirst middleSecond
+      exact ⟨meet, leftFirst.trans firstMeet, rightSecond.trans secondMeet⟩
+
+variable (equations) in
+/-- A type is normal when no equation rewrites it. -/
+def Normal (atom : Atom) : Prop := ∀ result, ¬ Step equations atom result
+
+theorem Star.eq_of_normal {first last : Atom} (normal : Normal equations first)
+    (star : Star equations first last) : first = last := by
+  cases star with
+  | refl => rfl
+  | step step _ => exact absurd step (normal _)
+
+/-- For a confluent program, distinct normal types are not convertible: conversion never
+identifies `(Equal 1 1)` with `(Equal 1 2)`, or `Z` with `(S Z)`. HE converts a type by its unique
+normal form, which is this joinability. -/
+theorem Conv.eq_of_normal (confluent : Confluent equations) {left right : Atom}
+    (normalLeft : Normal equations left) (normalRight : Normal equations right)
+    (conv : Conv equations left right) : left = right := by
+  obtain ⟨meet, leftMeet, rightMeet⟩ := conv.joinable_of_confluent confluent
+  rw [leftMeet.eq_of_normal normalLeft, rightMeet.eq_of_normal normalRight]
+
+/-- A typed constant has an instance of its declared type, up to conversion. -/
+theorem Typed.symbol_inv {context : String → Option Atom} {name : String} {type : Atom}
+    (typed : Typed declarations equations context (.symbol name) type) :
+    ∃ (declared : Atom) (implicit : String → Atom),
+      declarations name = some (.plain declared) ∧
+        Conv equations (applyTypeValuation implicit declared) type := by
+  generalize hterm : Atom.symbol name = term at typed
+  induction typed with
+  | var _ => cases hterm
+  | constant implicit lookup =>
+      cases hterm
+      exact ⟨_, implicit, lookup, .refl _⟩
+  | application _ _ _ _ _ => cases hterm
+  | conversion _ conv ih =>
+      obtain ⟨declared, implicit, lookup, conv'⟩ := ih hterm
+      exact ⟨declared, implicit, lookup, .trans conv' conv⟩
+
+/-! ## Rigid equations -/
+
+/-- `(: Z Nat)`, `Refl : (-> (: $y $a) (Equal $y $y))`, `dep : (-> (: $x Nat) (Equal $x $x))`
+and `poly : (-> (: $x $t) $t)`. -/
+def rigidDeclarations : String → Option DependentDeclaration
+  | "Z" => some (.plain (sym "Nat"))
+  | "Refl" => some (.telescope [("y", .var "a")] (app "Equal" [.var "y", .var "y"]))
+  | "dep" => some (.telescope [("x", sym "Nat")] (app "Equal" [.var "x", .var "x"]))
+  | "poly" => some (.telescope [("x", .var "t")] (.var "t"))
+  | _ => none
+
+/-- **A dependent body must work for every index.** `(= (dep $n) (Refl Z))` is not checked:
+the body has the type `(Equal Z Z)`, the pattern `(Equal $n $n)`, and `$n` is not `Z`. -/
+theorem dep_Z_not_checked :
+    ¬ EquationChecked rigidDeclarations [] (app "dep" [.var "n"], app "Refl" [sym "Z"]) := by
+  rintro ⟨name, arguments, binders, result, context, shape, lookup, _, _, body⟩
+  simp only [app, Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at shape
+  obtain ⟨rfl, rfl⟩ := shape
+  simp only [rigidDeclarations, Option.some.injEq, DependentDeclaration.telescope.injEq] at lookup
+  obtain ⟨rfl, rfl⟩ := lookup
+  obtain ⟨name', arguments', binders', result', implicit, shape', lookup', _, _, conv⟩ :=
+    body.expression_inv
+  simp only [sym, List.cons.injEq, Atom.symbol.injEq] at shape'
+  obtain ⟨rfl, rfl⟩ := shape'
+  simp only [rigidDeclarations, Option.some.injEq, DependentDeclaration.telescope.injEq] at lookup'
+  obtain ⟨rfl, rfl⟩ := lookup'
+  have := conv.eq_of_nil
+  simp [app, applyTypeValuation, telescopeValuation] at this
+
+/-- **A polymorphic body must work for every type.** `(= (poly $x) Z)` is not checked: the
+declaration promises the type `$t` for every `$t`, and `Z` has the type `Nat`. -/
+theorem poly_Z_not_checked :
+    ¬ EquationChecked rigidDeclarations [] (app "poly" [.var "x"], sym "Z") := by
+  rintro ⟨name, arguments, binders, result, context, shape, lookup, _, _, body⟩
+  simp only [app, Atom.expression.injEq, List.cons.injEq, Atom.symbol.injEq] at shape
+  obtain ⟨rfl, rfl⟩ := shape
+  simp only [rigidDeclarations, Option.some.injEq, DependentDeclaration.telescope.injEq] at lookup
+  obtain ⟨rfl, rfl⟩ := lookup
+  obtain ⟨declared, implicit, lookup', conv⟩ := body.symbol_inv
+  simp only [sym, rigidDeclarations, Option.some.injEq, DependentDeclaration.plain.injEq] at lookup'
+  subst lookup'
+  have := conv.eq_of_nil
+  simp [applyTypeValuation, telescopeValuation] at this
 
 end Mettapedia.Languages.MeTTa.HE.DependentTyping
