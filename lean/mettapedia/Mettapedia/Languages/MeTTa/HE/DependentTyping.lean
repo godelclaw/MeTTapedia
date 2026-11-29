@@ -1465,6 +1465,75 @@ theorem holding_free_types_keeps_domain_rigid (binder : String) (index : Atom) :
       .expression [.symbol "->", rigidName "T", app "Equal" [index, index]] := by
   simp [hold_free_opens_at_every_binder, underTypeBinder, bindValue, app, applyTypeValuation]
 
+/-! ## Instantiating an arrow under its binder
+
+At run time a dependent position's binder is bound to the argument. Applying that binding to
+the whole function type puts the argument into the binder's place, and the result is no longer
+a dependent arrow (`binding_the_binder_breaks_the_arrow`): HE then failed to compare a head's
+type `(DepEndo Nat)`, which converts to `(-> (: $x Nat) (Equal $x $x))`, with itself. The repair
+applies a valuation to the free variables only (`instantiateArrow`). The result keeps its binder,
+applying it to an argument gives the result type at that argument, and it is plain substitution
+whenever the valuation leaves the binder alone. -/
+
+/-- A one-binder arrow `(-> (: $x domain) result)`. -/
+def binderArrow (x : String) (domain result : Atom) : Atom :=
+  .expression [.symbol "->", .expression [.symbol ":", .var x, domain], result]
+
+/-- A type is an arrow whose position names a variable, as HE reads a dependent position. -/
+def NamesBinder (type : Atom) : Prop := ∃ x domain result, type = binderArrow x domain result
+
+/-- The atom in a dependent position's binder place. -/
+def binderOf : Atom → Option Atom
+  | .expression [_, .expression [_, binder, _], _] => some binder
+  | _ => none
+
+/-- Binding the binder to the argument and substituting everywhere puts the argument into the
+binder's place: the result names no variable, so it is no longer a dependent arrow. -/
+theorem binding_the_binder_breaks_the_arrow (x : String) (domain result argument : Atom)
+    (notVariable : ∀ y, argument ≠ .var y) :
+    ¬ NamesBinder (applyTypeValuation (bindValue x argument) (binderArrow x domain result)) := by
+  rintro ⟨y, domain', result', same⟩
+  have binder := congrArg binderOf same
+  simp [binderOf, binderArrow, applyTypeValuation, bindValue] at binder
+  exact notVariable y binder
+
+/-- Instantiating an arrow under its binder: the domain takes the valuation, and the result
+takes it everywhere but at the binder. -/
+def instantiateArrow (valuation : String → Atom) (x : String) (domain result : Atom) : Atom :=
+  binderArrow x (applyTypeValuation valuation domain)
+    (applyTypeValuation (fun name => if name = x then .var x else valuation name) result)
+
+theorem instantiateArrow_names_binder (valuation : String → Atom) (x : String) (domain result : Atom) :
+    NamesBinder (instantiateArrow valuation x domain result) :=
+  ⟨x, _, _, rfl⟩
+
+/-- The instantiated arrow applied to an argument has the result type with the argument for the
+binder, when the valuation does not mention the binder. -/
+theorem instantiateArrow_applies (valuation : String → Atom) (x : String) (result argument : Atom)
+    (avoids : ∀ name, name ≠ x → applyTypeValuation (bindValue x argument) (valuation name) = valuation name) :
+    applyTypeValuation (bindValue x argument)
+        (applyTypeValuation (fun name => if name = x then .var x else valuation name) result) =
+      applyTypeValuation (fun name => if name = x then argument else valuation name) result := by
+  rw [applyTypeValuation_comp]
+  congr 1
+  funext name
+  by_cases same : name = x
+  · subst same; simp [applyTypeValuation, bindValue]
+  · simp only [same, if_false]; exact avoids name same
+
+/-- Where the valuation leaves the binder alone, instantiating under the binder is substitution. -/
+theorem instantiateArrow_eq_substitution (valuation : String → Atom) (x : String) (domain result : Atom)
+    (keeps : valuation x = .var x) :
+    instantiateArrow valuation x domain result = applyTypeValuation valuation (binderArrow x domain result) := by
+  have under : (fun name => if name = x then Atom.var x else valuation name) = valuation := by
+    funext name
+    by_cases same : name = x
+    · subst same; simp [keeps]
+    · simp [same]
+  unfold instantiateArrow
+  rw [under]
+  simp [binderArrow, applyTypeValuation, keeps]
+
 /-! ## Pure equality during type conversion -/
 
 inductive ConversionPrimitive where
