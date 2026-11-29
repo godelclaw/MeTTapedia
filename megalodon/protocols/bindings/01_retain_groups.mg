@@ -14,8 +14,7 @@
      - the rule applies to every removed variable whose group survives.
    The earlier rule left such a reference as it was. It named a variable no
    longer in the store, so the value lost the group, here the value Z.
-   (A removed variable whose whole group is removed is replaced by the group's
-   value, as before; this module concerns the surviving groups.)
+   (Module 2 treats a removed variable whose whole group is removed.)
 
    Target: Bindings::apply_and_retain in HE's hyperon-atom matcher.
    Checked natively by CeTTa's Megalodon kernel against the standard Egal
