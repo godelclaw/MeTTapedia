@@ -9,8 +9,8 @@ declared telescopes, on closed terms and without conversion. `Typed` is the typi
 HE's `get-type`, automatic type checking and the interpreter's checks share, as HE's
 specification states it under "Typing", for its strict fragment:
 
-* **Declared types** (`Typed.constant`): a constant has an instance of its declared type, as HE
-  makes a declaration's variables fresh at each use.
+* **Declared types** (`Typed.constant`, `Typed.declared`): a constant has an instance of its
+  declared type. An expression instance substitutes into the declaration's subject and type.
 * **Variables** (`Typed.var`): a variable has the one type its context gives it at every
   occurrence.
 * **Tuples** (`Typed.tuple`): a non-empty expression whose parts have types has the tuple of
@@ -19,24 +19,26 @@ specification states it under "Typing", for its strict fragment:
 * **Applications** (`Typed.application`): a telescope position `(: $x A)` names its argument, so
   the result type mentions the argument itself: `(: Refl (-> (: $x $a) (Equal $x $x)))` gives
   `(Refl fact)` the type `(Equal fact fact)`. Variables of a declaration that no binder names,
-  such as `$a` here, are implicit and are instantiated freely.
+  such as `$a` here, are implicit and are instantiated freely. Each domain uses the prefix
+  of the telescope before its binder.
 * **Conversion** (`Typed.conversion`): types are equal up to the program's equations. `Conv` is
   the equivalence closure of rewriting by equation instances, at the root or below it.
 * **Equations** (`EquationChecked`): an equation is checked when its body has its pattern's type,
   with the pattern's variables and its head's type variables held fixed: the body must work for
   every value of them, as the declaration promises.
-* **Let** (`let_as_application`): `(let $x value body)` is the application of a fresh function
-  `k : (-> (: $x A) T)` whose equation `(= (k $x) body)` is checked, so the let has the type `T`
-  with `value` for `$x`.
+* **Let** (`let_pattern_as_application`): a let is the application of a fresh function whose
+  equation has the let's pattern as its argument. A variable let exposes the value in its
+  result type. Destructuring lets report field-dependent result indices as unknown.
 
 ## Results
-* `Typed.of_dependentTyped`: every typing of the dependent route is a typing here.
+* `Typed.of_dependentTyped`: the dependent route embeds for well-scoped telescopes.
 * `Typed.subst`: a typing in a context survives substituting typed terms for its variables.
 * `Conv.subst_pointwise`: substituting convertible terms gives convertible types. This lets an
   argument step under a result type that mentions it.
 * `subject_reduction`: a rewrite step preserves every type when root steps do.
 * `rootPreserving_of_checked`: a checked equation whose pattern typing is principal preserves
-  types at the root. With `subject_reduction`, evaluation by such equations preserves types.
+  types at the root. `flat_pattern_principal` proves this property for flat patterns with
+  determined telescopes. Arbitrary expression rows require coherence under interior steps.
 * `Conv.joinable_of_confluent`, `Conv.eq_of_normal`: coherence. For a confluent program,
   convertible types share a reduct, so distinct normal types such as `(Equal 1 1)` and
   `(Equal 1 2)` never convert; HE converts a type by its unique normal form.
@@ -112,6 +114,24 @@ def telescopeValuation (implicit : String → Atom) :
       if other = bound then argument else telescopeValuation implicit binders arguments other
   | _, _, other => implicit other
 
+/-- The valuation in the domain at `index`, before introducing its binder. -/
+def domainValuation (implicit : String → Atom) (binders : List (String × Atom))
+    (arguments : List Atom) (index : Nat) : String → Atom :=
+  telescopeValuation implicit (binders.take index) (arguments.take index)
+
+/-- Later arguments cannot affect an earlier domain of a scoped telescope. -/
+def TelescopeScoped (binders : List (String × Atom)) : Prop :=
+  ∀ (implicit : String → Atom) (arguments : List Atom) (index : Nat)
+    (inBinders : index < binders.length),
+    applyTypeValuation (telescopeValuation implicit binders arguments) binders[index].2 =
+      applyTypeValuation (domainValuation implicit binders arguments index) binders[index].2
+
+theorem forward_reference_not_scoped :
+    ¬ TelescopeScoped [("x", .var "later"), ("later", .symbol "Nat")] := by
+  intro wellScoped
+  have disagrees := wellScoped (fun name => .var name) [.symbol "arg", .symbol "Z"] 0 (by decide)
+  simp [domainValuation, telescopeValuation, applyTypeValuation] at disagrees
+
 /-- With implicit variables left as they are, the telescope valuation is the dependent route's. -/
 theorem telescopeValuation_var :
     ∀ (binders : List (String × Atom)) (arguments : List Atom),
@@ -166,7 +186,41 @@ inductive Conv (equations : List Equation) : Atom → Atom → Prop where
 
 /-! ## Typing -/
 
-variable (declarations : String → Option DependentDeclaration) (equations : List Equation)
+/-- Symbol declarations and expression rows of the strict typing fragment. -/
+structure Declarations where
+  symbol : String → Option DependentDeclaration
+  rows : List (List Atom × Atom) := []
+
+instance : Coe (String → Option DependentDeclaration) Declarations where
+  coe symbol := ⟨symbol, []⟩
+
+instance : CoeFun Declarations (fun _ => String → Option DependentDeclaration) where
+  coe := Declarations.symbol
+
+@[simp] theorem Declarations.coe_lookup (lookup : String → Option DependentDeclaration) (name : String) :
+    (lookup : Declarations) name = lookup name := rfl
+
+/-- An expression's declared type comes from instantiating a row. Only the
+row's variables are instantiated. -/
+def ExpressionDeclared (declarations : Declarations) (items : List Atom) (type : Atom) : Prop :=
+  ∃ row ∈ declarations.rows, ∃ valuation : String → Atom,
+    items = row.1.map (applyTypeValuation valuation) ∧ type = applyTypeValuation valuation row.2
+
+theorem ExpressionDeclared.not_of_empty {declarations : Declarations} {items : List Atom} {type : Atom}
+    (emptyRows : declarations.rows = []) : ¬ ExpressionDeclared declarations items type := by
+  rintro ⟨_, member, _⟩
+  simp [emptyRows] at member
+
+theorem ExpressionDeclared.subst {declarations : Declarations} {items : List Atom} {type : Atom}
+    (isDeclared : ExpressionDeclared declarations items type) (valuation : String → Atom) :
+    ExpressionDeclared declarations (items.map (applyTypeValuation valuation))
+      (applyTypeValuation valuation type) := by
+  rcases isDeclared with ⟨row, member, instanceValuation, rfl, rfl⟩
+  refine ⟨row, member, fun name => applyTypeValuation valuation (instanceValuation name), ?_, ?_⟩
+  · simp [List.map_map, Function.comp_def, applyTypeValuation_comp]
+  · exact applyTypeValuation_comp valuation instanceValuation row.2
+
+variable (declarations : Declarations) (equations : List Equation)
 
 /-- **Dependent typing of HE MeTTa**, one constructor per rule. -/
 inductive Typed (context : String → Option Atom) : Atom → Atom → Prop where
@@ -177,6 +231,8 @@ inductive Typed (context : String → Option Atom) : Atom → Atom → Prop wher
   | constant {name : String} {type : Atom} (implicit : String → Atom) :
       declarations name = some (.plain type) →
         Typed context (.symbol name) (applyTypeValuation implicit type)
+  | declared {items : List Atom} {type : Atom} :
+      ExpressionDeclared declarations items type → Typed context (.expression items) type
   /-- Rule 1: an application has its telescope's result with the arguments substituted for the
   binders, when each argument has its binder's type under the same substitution. -/
   | application {name : String} {binders : List (String × Atom)} {result : Atom}
@@ -185,7 +241,7 @@ inductive Typed (context : String → Option Atom) : Atom → Atom → Prop wher
       binders.length = arguments.length →
       (∀ (index : Nat) (inBinders : index < binders.length) (inArguments : index < arguments.length),
         Typed context arguments[index]
-          (applyTypeValuation (telescopeValuation implicit binders arguments) binders[index].2)) →
+          (applyTypeValuation (domainValuation implicit binders arguments index) binders[index].2)) →
       Typed context (.expression (.symbol name :: arguments))
         (applyTypeValuation (telescopeValuation implicit binders arguments) result)
   /-- A non-empty expression whose parts have types has the tuple of their types. One context
@@ -208,18 +264,21 @@ def closed : String → Option Atom := fun _ => none
 /-- **Conservativity.** Every typing of the dependent route, λΠ's application rule without
 conversion or variables, is a typing of closed terms here. -/
 theorem Typed.of_dependentTyped {term type : Atom}
-    (typed : DependentTyped declarations term type) :
+    (wellScoped : ∀ name binders result, declarations name = some (.telescope binders result) →
+      TelescopeScoped binders)
+    (typed : DependentTyped declarations.symbol term type) :
     Typed declarations equations closed term type := by
   induction typed with
   | constant lookup =>
       have := Typed.constant (declarations := declarations) (equations := equations)
         (context := closed) (fun name => .var name) lookup
       simpa using this
-  | application lookup lengths _ ih =>
+  | @application name binders result arguments lookup lengths _ ih =>
       have := Typed.application (declarations := declarations) (equations := equations)
         (context := closed) (fun name => .var name) lookup lengths
         (by
           intro index inBinders inArguments
+          rw [← wellScoped name binders result lookup _ _ index inBinders]
           rw [telescopeValuation_var]
           exact ih index inBinders inArguments)
       rwa [telescopeValuation_var] at this
@@ -284,6 +343,9 @@ theorem Typed.subst {context context' : String → Option Atom} {term type : Ato
       rw [symbol, applyTypeValuation_comp]
       exact .constant (equations := equations) (context := context')
         (fun other => applyTypeValuation valuation (implicit other)) lookup
+  | declared row =>
+      simpa only [applyTypeValuation] using Typed.declared (equations := equations)
+        (context := context') (row.subst valuation)
   | @application name binders result arguments implicit lookup lengths _ ih =>
       rw [applyTypeValuation_telescope_instance]
       simp only [applyTypeValuation, List.map_cons]
@@ -291,8 +353,8 @@ theorem Typed.subst {context context' : String → Option Atom} {term type : Ato
         (by simpa using lengths) ?_
       intro index inBinders inArguments
       have inOriginal : index < arguments.length := by simpa using inArguments
-      rw [← applyTypeValuation_telescope_instance]
-      simpa using ih index inBinders inOriginal
+      simpa [domainValuation, ← List.map_take, ← applyTypeValuation_telescope_instance] using
+        ih index inBinders inOriginal
   | @tuple items types nonempty lengths _ ih =>
       simp only [applyTypeValuation]
       refine .tuple (by simpa using nonempty) (by simpa using lengths) ?_
@@ -417,29 +479,35 @@ theorem Typed.expression_inv {context : String → Option Atom} {items : List At
       binders.length = arguments.length ∧
       (∀ (index : Nat) (inBinders : index < binders.length) (inArguments : index < arguments.length),
         Typed declarations equations context arguments[index]
-          (applyTypeValuation (telescopeValuation implicit binders arguments) binders[index].2)) ∧
+          (applyTypeValuation (domainValuation implicit binders arguments index) binders[index].2)) ∧
       Conv equations (applyTypeValuation (telescopeValuation implicit binders arguments) result) type)
     ∨ (∃ types : List Atom, items.length = types.length ∧
       (∀ (index : Nat) (inItems : index < items.length) (inTypes : index < types.length),
         Typed declarations equations context items[index] types[index]) ∧
-      Conv equations (.expression types) type) := by
+      Conv equations (.expression types) type)
+    ∨ (∃ instanceType, ExpressionDeclared declarations items instanceType ∧
+      Conv equations instanceType type) := by
   generalize hterm : Atom.expression items = term at typed
   induction typed with
   | var _ => cases hterm
   | constant _ _ => cases hterm
+  | declared row =>
+      cases hterm
+      exact .inr (.inr ⟨_, row, .refl _⟩)
   | @application name binders result arguments implicit lookup lengths premises _ =>
       cases hterm
       exact .inl ⟨name, arguments, binders, result, implicit, rfl, lookup, lengths, premises, .refl _⟩
   | @tuple items' types _ lengths premises _ =>
       cases hterm
-      exact .inr ⟨types, lengths, premises, .refl _⟩
+      exact .inr (.inl ⟨types, lengths, premises, .refl _⟩)
   | conversion _ conv ih =>
       rcases ih hterm with
         ⟨name, arguments, binders, result, implicit, shape, lookup, lengths, premises, conv'⟩ |
-        ⟨types, lengths, premises, conv'⟩
+        ⟨types, lengths, premises, conv'⟩ | ⟨instanceType, row, conv'⟩
       · exact .inl ⟨name, arguments, binders, result, implicit, shape, lookup, lengths, premises,
           .trans conv' conv⟩
-      · exact .inr ⟨types, lengths, premises, .trans conv' conv⟩
+      · exact .inr (.inl ⟨types, lengths, premises, .trans conv' conv⟩)
+      · exact .inr (.inr ⟨instanceType, row, .trans conv' conv⟩)
 
 /-- Stepping one argument changes a telescope's valuation only up to conversion. -/
 theorem telescopeValuation_set_conv (implicit : String → Atom) :
@@ -463,6 +531,22 @@ theorem telescopeValuation_set_conv (implicit : String → Atom) :
       simp only [telescopeValuation]
       exact .refl _
 
+theorem domainValuation_set_conv (implicit : String → Atom) (binders : List (String × Atom))
+    (arguments : List Atom) (index : Nat) (inArguments : index < arguments.length)
+    (result : Atom) (conv : Conv equations arguments[index] result) (position : Nat) (name : String) :
+    Conv equations (domainValuation implicit binders arguments position name)
+      (domainValuation implicit binders (arguments.set index result) position name) := by
+  simp only [domainValuation, List.take_set]
+  by_cases before : index < position
+  · have within : index < (arguments.take position).length := by
+      simp [List.length_take, inArguments, before]
+    exact telescopeValuation_set_conv implicit _ _ index within result (by simpa using conv) name
+  · have outside : (arguments.take position).length ≤ index := by
+      simp only [List.length_take]
+      omega
+    rw [List.set_eq_of_length_le outside]
+    exact .refl _
+
 variable (declarations equations) in
 /-- Root steps preserve every type. -/
 def RootPreserving : Prop :=
@@ -478,11 +562,26 @@ def HeadsStay : Prop :=
     declarations name = some (.telescope binders type) → ¬ RootStep equations (.symbol name) result
 
 variable (declarations equations) in
+/-- A declared expression instance keeps a convertible declared type when one
+of its parts steps. Arbitrary expression annotations need not have this property. -/
+def ExpressionRowsStay : Prop :=
+  ∀ (items : List Atom) (type : Atom) (index : Nat) (inItems : index < items.length)
+    (result : Atom), ExpressionDeclared declarations items type → Step equations items[index] result →
+    ∃ type', ExpressionDeclared declarations (items.set index result) type' ∧ Conv equations type' type
+
+theorem expressionRowsStay_of_empty (emptyRows : declarations.rows = []) :
+    ExpressionRowsStay declarations equations := by
+  intro _ _ _ _ _ row _
+  obtain ⟨_, member, _⟩ := row
+  simp [emptyRows] at member
+
+variable (declarations equations) in
 /-- **Subject reduction.** When root steps preserve types, every rewrite step does. An argument
 that steps under a dependent function changes the instantiated result type, and the old and the
 new instance convert (`Conv.subst_pointwise`). -/
 theorem subject_reduction (preserving : RootPreserving declarations equations)
-    (heads : HeadsStay declarations equations) {context : String → Option Atom}
+    (heads : HeadsStay declarations equations) (rows : ExpressionRowsStay declarations equations)
+    {context : String → Option Atom}
     {term result : Atom} (step : Step equations term result) :
     ∀ {type : Atom}, Typed declarations equations context term type →
       Typed declarations equations context result type := by
@@ -492,7 +591,7 @@ theorem subject_reduction (preserving : RootPreserving declarations equations)
       intro type typed
       rcases typed.expression_inv with
         ⟨name, arguments, binders, resultType, implicit, rfl, lookup, lengths, premises, conv⟩ |
-        ⟨types, lengths, premises, conv⟩
+        ⟨types, lengths, premises, conv⟩ | ⟨instanceType, row, conv⟩
       rotate_left
       · -- A part of a tuple steps, and keeps its type.
         refine .conversion (.tuple (List.ne_nil_of_length_pos (by simp; omega))
@@ -505,6 +604,8 @@ theorem subject_reduction (preserving : RootPreserving declarations equations)
           exact ih (premises index inOld inTypes)
         · simp only [List.getElem_set_ne same]
           exact premises position inOld inTypes
+      · obtain ⟨type', row', converted⟩ := rows items instanceType index inItems stepped row inner
+        exact .conversion (.declared row') (.trans converted conv)
       cases index with
       | zero =>
           exfalso
@@ -520,15 +621,17 @@ theorem subject_reduction (preserving : RootPreserving declarations equations)
           refine .conversion (.application implicit lookup (by simpa using lengths) ?_)
             (.trans (.symm (Conv.subst_pointwise _ _ pointwise resultType)) conv)
           intro position inBinders inSet
+          have domainPointwise := domainValuation_set_conv implicit binders arguments index
+            inArguments stepped convArgument position
           have inOld : position < arguments.length := by simpa using inSet
           by_cases same : index = position
           · subst same
             have old := ih (by simpa using premises index inBinders inOld)
             simp only [List.getElem_set_self]
-            exact .conversion old (Conv.subst_pointwise _ _ pointwise _)
+            exact .conversion old (Conv.subst_pointwise _ _ domainPointwise _)
           · simp only [List.getElem_set_ne same]
             exact .conversion (premises position inBinders inOld)
-              (Conv.subst_pointwise _ _ pointwise _)
+              (Conv.subst_pointwise _ _ domainPointwise _)
 
 /-! ## Checked equations -/
 
@@ -545,16 +648,14 @@ def EquationChecked (equation : Equation) : Prop :=
     binders.length = arguments.length ∧
     (∀ (index : Nat) (inBinders : index < binders.length) (inArguments : index < arguments.length),
       Typed declarations equations context arguments[index]
-        (applyTypeValuation (telescopeValuation (fun name => .var name) binders arguments)
+        (applyTypeValuation (domainValuation (fun name => .var name) binders arguments index)
           binders[index].2)) ∧
     Typed declarations equations context equation.2
       (applyTypeValuation (telescopeValuation (fun name => .var name) binders arguments) result)
 
 variable (declarations equations) in
 /-- A pattern typing is principal when every typing of an instance of the pattern gives the
-substituted variables their substituted types and converts from the substituted type. A pattern of
-constructors and distinct variables has such a typing when its constructors' result types are
-injective up to conversion. -/
+substituted variables their substituted types and converts from the substituted type. -/
 def PrincipalPattern (equation : Equation) (context : String → Option Atom) (type : Atom) : Prop :=
   ∀ (valuation : String → Atom) (context' : String → Option Atom) (type' : Atom),
     Typed declarations equations context' (applyTypeValuation valuation equation.1) type' →
@@ -582,11 +683,12 @@ theorem step_preserves_types
     (checked : ∀ equation ∈ equations, ∃ (context : String → Option Atom) (type : Atom),
       Typed declarations equations context equation.2 type ∧
         PrincipalPattern declarations equations equation context type)
-    (heads : HeadsStay declarations equations) {context : String → Option Atom}
+    (heads : HeadsStay declarations equations) (rows : ExpressionRowsStay declarations equations)
+    {context : String → Option Atom}
     {term result type : Atom} (step : Step equations term result)
     (typed : Typed declarations equations context term type) :
     Typed declarations equations context result type :=
-  subject_reduction declarations equations (rootPreserving_of_checked checked) heads step typed
+  subject_reduction declarations equations (rootPreserving_of_checked checked) heads rows step typed
 
 /-! ## The probe programs -/
 
@@ -614,7 +716,7 @@ theorem refl_fact :
       obtain rfl : index = 0 := by omega
       have constant := Typed.constant (declarations := reflDeclarations) (equations := [])
         (context := closed) (name := "fact") (type := sym "Fact") (fun _ => sym "Fact") rfl
-      simpa [sym, applyTypeValuation, telescopeValuation] using constant)
+      simpa [sym, applyTypeValuation, domainValuation, telescopeValuation] using constant)
   simpa [app, sym, applyTypeValuation, telescopeValuation] using typed
 
 /-- `(: Nat Type) (: Z Nat) (: h (-> (F True) Nat))` with `(= (F True) Nat)`. -/
@@ -686,13 +788,13 @@ theorem drop_checked :
       simp only [List.length_cons, List.length_nil] at inBinders
       have : index = 0 ∨ index = 1 := by omega
       rcases this with rfl | rfl
-      · simpa [app, applyTypeValuation, telescopeValuation] using
+      · simpa [app, applyTypeValuation, domainValuation, telescopeValuation] using
           Typed.var (declarations := vectorDeclarations) (equations := []) (context := dropContext)
             (name := "h") (type := .var "t") rfl
-      · simpa [app, applyTypeValuation, telescopeValuation] using
+      · simpa [app, applyTypeValuation, domainValuation, telescopeValuation] using
           Typed.var (declarations := vectorDeclarations) (equations := []) (context := dropContext)
             (name := "tl") (type := app "Vec" [.var "t", .var "n"]) rfl)
-  simpa [app, applyTypeValuation, telescopeValuation] using cons
+  simpa [app, applyTypeValuation, domainValuation, telescopeValuation] using cons
 
 /-! ## Coherence -/
 
@@ -770,6 +872,18 @@ theorem Conv.eq_of_normal (confluent : Confluent equations) {left right : Atom}
   obtain ⟨meet, leftMeet, rightMeet⟩ := conv.joinable_of_confluent confluent
   rw [leftMeet.eq_of_normal normalLeft, rightMeet.eq_of_normal normalRight]
 
+/-- Comparing completed normalizations decides conversion on a confluent program. -/
+theorem Conv.iff_normal_forms_eq (confluent : Confluent equations) {left right leftNF rightNF : Atom}
+    (leftSteps : Star equations left leftNF) (rightSteps : Star equations right rightNF)
+    (leftNormal : Normal equations leftNF) (rightNormal : Normal equations rightNF) :
+    Conv equations left right ↔ leftNF = rightNF := by
+  constructor
+  · intro conversion
+    exact Conv.eq_of_normal confluent leftNormal rightNormal
+      (.trans (.symm leftSteps.conv) (.trans conversion rightSteps.conv))
+  · rintro rfl
+    exact .trans leftSteps.conv (.symm rightSteps.conv)
+
 /-- A typed constant has an instance of its declared type, up to conversion. -/
 theorem Typed.symbol_inv {context : String → Option Atom} {name : String} {type : Atom}
     (typed : Typed declarations equations context (.symbol name) type) :
@@ -782,6 +896,7 @@ theorem Typed.symbol_inv {context : String → Option Atom} {name : String} {typ
   | constant implicit lookup =>
       cases hterm
       exact ⟨_, implicit, lookup, .refl _⟩
+  | declared _ => cases hterm
   | application _ _ _ _ _ => cases hterm
   | tuple _ _ _ _ => cases hterm
   | conversion _ conv ih =>
@@ -798,6 +913,7 @@ theorem Typed.var_inv {context : String → Option Atom} {name : String} {type :
       cases hterm
       exact ⟨_, lookup, .refl _⟩
   | constant _ _ => cases hterm
+  | declared _ => cases hterm
   | application _ _ _ _ _ => cases hterm
   | tuple _ _ _ _ => cases hterm
   | conversion _ conv ih =>
@@ -826,12 +942,13 @@ theorem dep_Z_not_checked :
   obtain ⟨rfl, rfl⟩ := lookup
   rcases body.expression_inv with
     ⟨name', arguments', binders', result', implicit, shape', lookup', _, _, conv⟩ |
-    ⟨types, lengths, premises, _⟩
+    ⟨types, lengths, premises, _⟩ | ⟨_, declared, _⟩
   rotate_left
   · -- `Refl` has no type of its own, so `(Refl Z)` is not a tuple.
     have head := premises 0 (by simp) (by simp at lengths; omega)
     obtain ⟨declared, _, lookup', _⟩ := Typed.symbol_inv (by simpa using head)
     simp [rigidDeclarations] at lookup'
+  · exact (ExpressionDeclared.not_of_empty rfl declared).elim
   simp only [sym, List.cons.injEq, Atom.symbol.injEq] at shape'
   obtain ⟨rfl, rfl⟩ := shape'
   simp only [rigidDeclarations, Option.some.injEq, DependentDeclaration.telescope.injEq] at lookup'
@@ -911,10 +1028,12 @@ theorem Typed.var_pair {context : String → Option Atom} {first second : String
 
 /-- Without equations, a pair of variables has exactly the pair of their types. -/
 theorem Typed.var_pair_inv {context : String → Option Atom} {first second : String} {type : Atom}
+    (emptyRows : declarations.rows = [])
     (typed : Typed declarations [] context (.expression [.var first, .var second]) type) :
     ∃ firstType secondType, context first = some firstType ∧ context second = some secondType ∧
       type = .expression [firstType, secondType] := by
-  rcases typed.expression_inv with ⟨_, _, _, _, _, shape, _⟩ | ⟨types, lengths, premises, conv⟩
+  rcases typed.expression_inv with ⟨_, _, _, _, _, shape, _⟩ | ⟨types, lengths, premises, conv⟩ |
+    ⟨_, declared, _⟩
   · simp at shape
   · obtain ⟨firstType, secondType, rfl⟩ := List.length_eq_two.mp lengths.symm
     obtain ⟨first', lookupFirst, convFirst⟩ := (premises 0 (by simp) (by simp)).var_inv
@@ -922,6 +1041,7 @@ theorem Typed.var_pair_inv {context : String → Option Atom} {first second : St
     rw [convFirst.eq_of_nil] at lookupFirst
     rw [convSecond.eq_of_nil] at lookupSecond
     exact ⟨firstType, secondType, lookupFirst, lookupSecond, conv.eq_of_nil.symm⟩
+  · exact (ExpressionDeclared.not_of_empty emptyRows declared).elim
 
 /-- **Tuples in patterns.** `(= (swap ($x $y)) ($y $x))` is checked. -/
 theorem swap_checked :
@@ -932,7 +1052,7 @@ theorem swap_checked :
   · intro index inBinders _
     simp only [List.length_cons, List.length_nil] at inBinders
     obtain rfl : index = 0 := by omega
-    simpa [applyTypeValuation, telescopeValuation] using
+    simpa [applyTypeValuation, domainValuation, telescopeValuation] using
       Typed.var_pair (declarations := tupleDeclarations) (equations := [])
         (context := swapContext) (first := "x") (second := "y") rfl rfl
   · simpa [applyTypeValuation, telescopeValuation] using
@@ -950,10 +1070,9 @@ theorem swap_same_not_checked :
   simp only [tupleDeclarations, Option.some.injEq, DependentDeclaration.telescope.injEq] at lookup
   obtain ⟨rfl, rfl⟩ := lookup
   have pattern := patterns 0 (by simp) (by simp)
-  simp only [applyTypeValuation, telescopeValuation, List.map_cons, List.map_nil,
-    List.getElem_cons_zero] at pattern body
-  obtain ⟨x, y, lookupX, _, typeOfPattern⟩ := Typed.var_pair_inv pattern
-  obtain ⟨x', y', lookupX', _, typeOfBody⟩ := Typed.var_pair_inv body
+  simp [applyTypeValuation, domainValuation, telescopeValuation] at pattern body
+  obtain ⟨x, y, lookupX, _, typeOfPattern⟩ := Typed.var_pair_inv rfl pattern
+  obtain ⟨x', y', lookupX', _, typeOfBody⟩ := Typed.var_pair_inv rfl body
   simp only [Atom.expression.injEq, List.cons.injEq] at typeOfPattern typeOfBody
   obtain ⟨patternX, -⟩ := typeOfPattern
   obtain ⟨bodyX, -⟩ := typeOfBody
@@ -981,17 +1100,21 @@ theorem Conv.mono {equations' : List Equation} (subset : ∀ equation ∈ equati
   | trans _ _ ih₁ ih₂ => exact .trans ih₁ ih₂
 
 /-- **Weakening.** A typing survives adding declarations and equations to the program. -/
-theorem Typed.weaken {declarations' : String → Option DependentDeclaration}
+theorem Typed.weaken {declarations' : Declarations}
     {equations' : List Equation}
     (agree : ∀ name declaration, declarations name = some declaration →
       declarations' name = some declaration)
     (subset : ∀ equation ∈ equations, equation ∈ equations')
+    (rowSubset : ∀ row ∈ declarations.rows, row ∈ declarations'.rows)
     {context : String → Option Atom} {term type : Atom}
     (typed : Typed declarations equations context term type) :
     Typed declarations' equations' context term type := by
   induction typed with
   | var lookup => exact .var lookup
   | constant implicit lookup => exact .constant implicit (agree _ _ lookup)
+  | declared row =>
+      obtain ⟨row, member, valuation, rfl, rfl⟩ := row
+      exact .declared ⟨row, rowSubset row member, valuation, rfl, rfl⟩
   | application implicit lookup lengths _ ih =>
       exact .application implicit (agree _ _ lookup) lengths ih
   | tuple nonempty lengths _ ih => exact .tuple nonempty lengths ih
@@ -1007,23 +1130,72 @@ def extend (context : String → Option Atom) (bound : String) (type : Atom) (na
   if name = bound then some type else context name
 
 /-- The program's declarations with `lifted : (-> (: $bound type) result)` added. -/
-def liftLet (declarations : String → Option DependentDeclaration) (lifted bound : String)
-    (type result : Atom) (name : String) : Option DependentDeclaration :=
-  if name = lifted then some (.telescope [(bound, type)] result) else declarations name
+def liftLet (declarations : Declarations) (lifted bound : String) (type result : Atom) : Declarations :=
+  { declarations with symbol := fun name =>
+      if name = lifted then some (.telescope [(bound, type)] result) else declarations name }
+
+@[simp] theorem liftLet_lookup (declarations : Declarations) (lifted bound : String)
+    (type result : Atom) (name : String) :
+    liftLet declarations lifted bound type result name =
+      if name = lifted then some (.telescope [(bound, type)] result) else declarations name := rfl
 
 theorem telescopeValuation_single (bound : String) (type value : Atom) :
     telescopeValuation (fun name => .var name) [(bound, type)] [value] = bindValue bound value := by
   funext name
   simp only [telescopeValuation, bindValue]
 
-/-- **Let is an application.** HE types `(let $x value body)` with `value : A` and `body : T`
-under `$x : A` as the application of a fresh function `k : (-> (: $x A) T)` to `value`. In the
-program with `k` and its equation `(= (k $x) body)` added, the equation is checked, the
-application has the let's type, `T` with `value` for `$x`, and it steps to the let's result, the
-body with `value` for `$x`. -/
+/-- A variable or destructuring let is a call to a fresh function with one
+pattern equation. The input and pattern have the same type. The result scheme
+is instantiated at the input, and the body's typing uses the pattern context. -/
+theorem let_pattern_as_application {lifted bound : String}
+    {pattern value body valueType bodyType : Atom}
+    {context patternContext : String → Option Atom} (fresh : declarations lifted = none)
+    (typedValue : Typed declarations equations context value valueType)
+    (typedPattern : Typed declarations equations patternContext pattern valueType)
+    (typedBody : Typed declarations equations patternContext body
+      (applyTypeValuation (bindValue bound pattern) bodyType))
+    (valuation : String → Atom) (matchesPattern : applyTypeValuation valuation pattern = value) :
+    EquationChecked (liftLet declarations lifted bound valueType bodyType)
+        ((app lifted [pattern], body) :: equations) (app lifted [pattern], body) ∧
+      Typed (liftLet declarations lifted bound valueType bodyType)
+        ((app lifted [pattern], body) :: equations) context (app lifted [value])
+        (applyTypeValuation (bindValue bound value) bodyType) ∧
+      Step ((app lifted [pattern], body) :: equations) (app lifted [value])
+        (applyTypeValuation valuation body) := by
+  have agree : ∀ name declaration, declarations name = some declaration →
+      liftLet declarations lifted bound valueType bodyType name = some declaration := by
+    intro name declaration lookup
+    have : name ≠ lifted := by rintro rfl; simp [fresh] at lookup
+    simp [liftLet, this, lookup]
+  have subset : ∀ equation ∈ equations, equation ∈ (app lifted [pattern], body) :: equations :=
+    fun _ member => List.mem_cons_of_mem _ member
+  have lookup : liftLet declarations lifted bound valueType bodyType lifted =
+      some (.telescope [(bound, valueType)] bodyType) := by simp [liftLet]
+  refine ⟨⟨lifted, [pattern], [(bound, valueType)], bodyType, patternContext,
+    rfl, lookup, rfl, ?_, ?_⟩, ?_, ?_⟩
+  · intro index inBinders _
+    simp only [List.length_cons, List.length_nil] at inBinders
+    obtain rfl : index = 0 := by omega
+    simpa [domainValuation, telescopeValuation] using
+      typedPattern.weaken agree subset (fun _ member => member)
+  · rw [telescopeValuation_single]
+    simpa using typedBody.weaken agree subset (fun _ member => member)
+  · have typed := Typed.application (declarations := liftLet declarations lifted bound valueType bodyType)
+      (equations := (app lifted [pattern], body) :: equations) (context := context)
+      (fun name => .var name) lookup (by rfl : [(bound, valueType)].length = [value].length) (by
+        intro index inBinders _
+        simp only [List.length_cons, List.length_nil] at inBinders
+        obtain rfl : index = 0 := by omega
+        simpa [domainValuation, telescopeValuation] using
+          typedValue.weaken agree subset (fun _ member => member))
+    rw [telescopeValuation_single] at typed
+    simpa [app] using typed
+  · exact .root ⟨(app lifted [pattern], body), by simp, valuation,
+      by simp [app, applyTypeValuation, matchesPattern], rfl⟩
+
+/-- A variable let exposes the substituted argument in its result type. -/
 theorem let_as_application {lifted bound : String} {value body valueType bodyType : Atom}
     {context : String → Option Atom} (fresh : declarations lifted = none)
-    (avoids : applyTypeValuation (bindValue bound value) valueType = valueType)
     (typedValue : Typed declarations equations context value valueType)
     (typedBody : Typed declarations equations (extend context bound valueType) body bodyType) :
     EquationChecked (liftLet declarations lifted bound valueType bodyType)
@@ -1033,41 +1205,525 @@ theorem let_as_application {lifted bound : String} {value body valueType bodyTyp
         (applyTypeValuation (bindValue bound value) bodyType) ∧
       Step ((app lifted [.var bound], body) :: equations) (app lifted [value])
         (applyTypeValuation (bindValue bound value) body) := by
-  have agree : ∀ name declaration, declarations name = some declaration →
-      liftLet declarations lifted bound valueType bodyType name = some declaration := by
-    intro name declaration lookup
-    have : name ≠ lifted := by rintro rfl; simp [fresh] at lookup
-    simp [liftLet, this, lookup]
-  have subset : ∀ equation ∈ equations, equation ∈ (app lifted [.var bound], body) :: equations :=
-    fun _ member => List.mem_cons_of_mem _ member
-  have lookup : liftLet declarations lifted bound valueType bodyType lifted =
-      some (.telescope [(bound, valueType)] bodyType) := by simp [liftLet]
   have identity : bindValue bound (.var bound) = fun name => .var name := by
     funext name
     by_cases same : name = bound <;> simp [bindValue, same]
-  refine ⟨⟨lifted, [.var bound], [(bound, valueType)], bodyType, extend context bound valueType,
-    rfl, lookup, rfl, ?_, ?_⟩, ?_, ?_⟩
-  · intro index inBinders _
-    simp only [List.length_cons, List.length_nil] at inBinders
-    obtain rfl : index = 0 := by omega
-    rw [telescopeValuation_single, identity]
-    simpa using Typed.var (declarations := liftLet declarations lifted bound valueType bodyType)
-      (equations := (app lifted [.var bound], body) :: equations)
-      (context := extend context bound valueType) (name := bound) (type := valueType)
-      (by simp [extend])
-  · rw [telescopeValuation_single, identity]
-    simpa using typedBody.weaken agree subset
-  · have typed := Typed.application (declarations := liftLet declarations lifted bound valueType bodyType)
-      (equations := (app lifted [.var bound], body) :: equations) (context := context)
-      (fun name => .var name) lookup (by rfl : [(bound, valueType)].length = [value].length) (by
-        intro index inBinders _
-        simp only [List.length_cons, List.length_nil] at inBinders
-        obtain rfl : index = 0 := by omega
-        rw [telescopeValuation_single]
-        simpa [avoids] using typedValue.weaken agree subset)
-    rw [telescopeValuation_single] at typed
-    simpa [app] using typed
-  · exact .root ⟨(app lifted [.var bound], body), by simp, bindValue bound value,
-      by simp [app, applyTypeValuation, bindValue], rfl⟩
+  have pattern : Typed declarations equations (extend context bound valueType) (.var bound) valueType :=
+    .var (by simp [extend])
+  exact let_pattern_as_application fresh typedValue pattern (by simpa [identity] using typedBody)
+    (bindValue bound value) (by simp [applyTypeValuation, bindValue])
+
+/-- The result of a destructuring let hides the fields whose values are only
+known after matching. The typing relation treats the resulting unknowns
+through HE's gradual consistency rule. -/
+def hidePatternVariables (names : List String) (result : Atom) : Atom :=
+  applyTypeValuation (fun name => if name ∈ names then Atom.undefinedType else .var name) result
+
+theorem destructuring_let_hides_field_values :
+    hidePatternVariables ["u", "v"] (app "Equal" [.var "u", .var "u"]) =
+      app "Equal" [Atom.undefinedType, Atom.undefinedType] := by
+  simp [hidePatternVariables, app, applyTypeValuation]
+
+private def destructuringType : Atom := .expression [sym "A", sym "A"]
+private def destructuringPattern : Atom := .expression [.var "u", .var "v"]
+private def destructuringValue : Atom := .expression [sym "a", sym "a"]
+private def destructuringEquation : Equation := (app "local" [destructuringPattern], .var "u")
+
+/-- `(let ($u $v) (a a) $u)` has type `A` and its matched body is `a`. -/
+theorem destructuring_let_example :
+    Typed (liftLet tupleDeclarations "local" "pair" destructuringType (sym "A"))
+      [destructuringEquation] closed (app "local" [destructuringValue]) (sym "A") ∧
+    Step [destructuringEquation] (app "local" [destructuringValue]) (sym "a") := by
+  let patternContext := extend (extend closed "u" (sym "A")) "v" (sym "A")
+  have pattern : Typed tupleDeclarations [] patternContext destructuringPattern destructuringType :=
+    Typed.var_pair (by rfl) (by rfl)
+  have a : Typed tupleDeclarations [] closed (sym "a") (sym "A") := by
+    have a := Typed.constant (declarations := tupleDeclarations) (equations := [])
+      (context := closed) (name := "a") (type := sym "A") Atom.var rfl
+    simpa [sym, applyTypeValuation] using a
+  have value : Typed tupleDeclarations [] closed destructuringValue destructuringType := by
+    refine .tuple (by simp) rfl ?_
+    intro index within _
+    have : index = 0 ∨ index = 1 := by
+      simp at within
+      omega
+    rcases this with rfl | rfl <;> exact a
+  have body : Typed tupleDeclarations [] patternContext (.var "u")
+      (applyTypeValuation (bindValue "pair" destructuringPattern) (sym "A")) := by
+    exact .var (by simp [patternContext, extend, sym, applyTypeValuation])
+  have lifted := let_pattern_as_application (lifted := "local")
+    (bound := "pair") (bodyType := sym "A") (by rfl) value pattern body (fun _ => sym "a")
+    (by simp [destructuringPattern, destructuringValue, applyTypeValuation])
+  simpa [destructuringEquation, applyTypeValuation, sym] using lifted.2
+
+private def expressionRows : Declarations :=
+  ⟨fun _ => none,
+    [([sym "Box", .var "x"], app "Tagged" [.var "x"]),
+     ([sym "@kind", sym "function"], sym "DocKindFunction")]⟩
+
+/-- The row's variable is instantiated by the subject's variable. -/
+theorem declared_expression_instance :
+    Typed expressionRows [] closed (app "Box" [.var "user"]) (app "Tagged" [.var "user"]) := by
+  exact .declared ⟨([sym "Box", .var "x"], app "Tagged" [.var "x"]),
+    by simp [expressionRows], fun _ => .var "user", by simp [sym, applyTypeValuation],
+    by simp [app, applyTypeValuation]⟩
+
+theorem variables_do_not_match_documentation_row :
+    ¬ ExpressionDeclared expressionRows [.var "u", .var "v"] (sym "DocKindFunction") := by
+  rintro ⟨row, member, valuation, shape, _⟩
+  simp [expressionRows] at member
+  rcases member with rfl | rfl <;> simp [sym, applyTypeValuation] at shape
+
+/-! ## When the pattern determines its types -/
+
+/-- A telescope without implicit type parameters has domains and a result
+determined by its arguments. Explicit value indices can still occur. -/
+def TelescopeDetermined (binders : List (String × Atom)) (result : Atom) : Prop :=
+  ∀ (implicit other : String → Atom) (arguments : List Atom), binders.length = arguments.length →
+    (∀ (index : Nat) (within : index < binders.length),
+      applyTypeValuation (domainValuation implicit binders arguments index) binders[index].2 =
+        applyTypeValuation (domainValuation other binders arguments index) binders[index].2) ∧
+    applyTypeValuation (telescopeValuation implicit binders arguments) result =
+      applyTypeValuation (telescopeValuation other binders arguments) result
+
+/-- Flat variable patterns have a principal typing when their telescope
+determines the argument and result types. The context reads each variable's
+type from its position. Expression annotations can provide additional typings
+and are excluded from this corollary. -/
+theorem flat_pattern_principal {name : String} {vars : List String} {body result : Atom}
+    {binders : List (String × Atom)} {context : String → Option Atom}
+    (emptyRows : declarations.rows = [])
+    (lookup : declarations name = some (.telescope binders result))
+    (arity : binders.length = vars.length)
+    (determined : TelescopeDetermined binders result)
+    (contextFromDomains : ∀ var type, context var = some type →
+      ∃ (index : Nat) (inVars : index < vars.length),
+        vars[index] = var ∧
+        type = applyTypeValuation (domainValuation Atom.var binders (vars.map Atom.var) index)
+          (binders[index]'(by simpa [arity] using inVars)).2) :
+    PrincipalPattern declarations equations (app name (vars.map Atom.var), body) context
+      (applyTypeValuation (telescopeValuation Atom.var binders (vars.map Atom.var)) result) := by
+  intro valuation context' type' typed
+  let arguments := (vars.map Atom.var).map (applyTypeValuation valuation)
+  have applied : applyTypeValuation valuation (app name (vars.map Atom.var)) =
+      .expression (.symbol name :: arguments) := by simp [app, applyTypeValuation, arguments]
+  change Typed declarations equations context'
+    (applyTypeValuation valuation (app name (vars.map Atom.var))) type' at typed
+  rw [applied] at typed
+  rcases typed.expression_inv with
+    ⟨head, args, signature, range, implicit, shape, declared, lengths, premises, resultConv⟩ |
+    ⟨types, lengths, premises, _⟩ | ⟨_, row, _⟩
+  · simp only [List.cons.injEq, Atom.symbol.injEq] at shape
+    obtain ⟨rfl, rfl⟩ := shape
+    rw [lookup] at declared
+    simp only [Option.some.injEq, DependentDeclaration.telescope.injEq] at declared
+    obtain ⟨rfl, rfl⟩ := declared
+    obtain ⟨domainInstance, resultInstance⟩ := determined implicit valuation arguments lengths
+    constructor
+    · intro var type typeLookup
+      obtain ⟨index, inVars, atVar, rfl⟩ := contextFromDomains var type typeLookup
+      have inBinders : index < binders.length := by simpa [arity] using inVars
+      have inArgs : index < arguments.length := by simpa [arguments] using inVars
+      have argument := premises index inBinders inArgs
+      rw [domainInstance index inBinders] at argument
+      have instantiated := applyTypeValuation_telescope_instance valuation Atom.var
+        (binders.take index) ((vars.map Atom.var).take index) binders[index].2
+      simp only [applyTypeValuation, List.map_take] at instantiated
+      unfold domainValuation
+      rw [instantiated]
+      simpa [arguments, domainValuation, atVar, applyTypeValuation] using argument
+    · rw [resultInstance] at resultConv
+      rw [applyTypeValuation_telescope_instance]
+      simpa [arguments, applyTypeValuation] using resultConv
+  · have head := premises 0 (by simp) (by simp at lengths; omega)
+    obtain ⟨_, _, constant, _⟩ := Typed.symbol_inv (by simpa using head)
+    rw [lookup] at constant
+    cases constant
+  · exact (ExpressionDeclared.not_of_empty emptyRows row).elim
+
+/-- The dependent equation `(= (dep $n) (Refl $n))` has a principal pattern. -/
+theorem dep_pattern_principal :
+    PrincipalPattern rigidDeclarations [] (app "dep" [.var "n"], app "Refl" [.var "n"])
+      (extend closed "n" (sym "Nat")) (app "Equal" [.var "n", .var "n"]) := by
+  have principal := flat_pattern_principal (declarations := rigidDeclarations) (equations := [])
+    (name := "dep") (vars := ["n"]) (body := app "Refl" [.var "n"])
+    (result := app "Equal" [.var "x", .var "x"]) (binders := [("x", sym "Nat")])
+    (context := extend closed "n" (sym "Nat")) rfl rfl rfl (by
+      intro implicit other arguments arity
+      cases arguments with
+      | nil => simp at arity
+      | cons value suffix =>
+        have emptySuffix : suffix = [] := by simpa using arity.symm
+        subst suffix
+        constructor
+        · intro position within
+          have : position = 0 := by simp at within; omega
+          subst position
+          simp [domainValuation, telescopeValuation, sym, applyTypeValuation]
+        · simp [app, telescopeValuation, applyTypeValuation]) (by
+      intro var type lookup
+      by_cases same : var = "n"
+      · subst var
+        simp [extend] at lookup
+        subst type
+        exact ⟨0, by decide, rfl, by simp [domainValuation, telescopeValuation, sym]⟩
+      · simp [extend, closed, same] at lookup)
+  simpa [app, telescopeValuation, applyTypeValuation] using principal
+
+private def ambiguousResult : Declarations :=
+  ⟨fun name => if name = "f" then some (.telescope [] (.var "t")) else none, []⟩
+
+/-- A single fixed pattern type cannot cover an unconstrained polymorphic
+result. The same instance of `(f)` can have either of two distinct types. -/
+theorem polymorphic_result_has_no_fixed_principal_pattern (context : String → Option Atom)
+    (type body : Atom) : ¬ PrincipalPattern ambiguousResult [] (app "f" [], body) context type := by
+  intro principal
+  have typed (chosen : Atom) : Typed ambiguousResult [] closed (app "f" []) chosen := by
+    have application := Typed.application (declarations := ambiguousResult) (equations := [])
+      (context := closed) (name := "f") (binders := []) (result := .var "t") (arguments := [])
+      (fun _ => chosen) rfl rfl (by intro index impossible; simp at impossible)
+    simpa [app, sym, applyTypeValuation, telescopeValuation] using application
+  have first := (principal Atom.var closed (sym "A") (by
+    simpa [app, sym, applyTypeValuation] using typed (sym "A"))).2.eq_of_nil
+  have second := (principal Atom.var closed (sym "B") (by
+    simpa [app, sym, applyTypeValuation] using typed (sym "B"))).2.eq_of_nil
+  have contradiction := first.symm.trans second
+  simp [sym] at contradiction
+
+/-- Even a checked equation can have multiple result instances for the same
+matched term. Its check does not imply a fixed principal pattern. -/
+theorem checked_polymorphic_equation_has_no_fixed_principal_pattern :
+    EquationChecked ambiguousResult [] (app "f" [], app "f" []) ∧
+      (∀ context type, ¬ PrincipalPattern ambiguousResult [] (app "f" [], app "f" []) context type) := by
+  refine ⟨?_, fun context type =>
+    polymorphic_result_has_no_fixed_principal_pattern context type (app "f" [])⟩
+  refine ⟨"f", [], [], .var "t", closed, rfl, rfl, rfl, ?_, ?_⟩
+  · intro index impossible
+    simp at impossible
+  · simpa [app, telescopeValuation, applyTypeValuation] using
+      Typed.application (declarations := ambiguousResult) (equations := [])
+      (context := closed) (name := "f") (binders := []) (result := .var "t") (arguments := [])
+      Atom.var rfl rfl (by intro index impossible; simp at impossible)
+
+/-! ## Rigidity at an arrow binder -/
+
+/-- Entering a binder protects its name from a substitution for free variables. -/
+def underTypeBinder (hold : String → Atom) (binder name : String) : Atom :=
+  if name = binder then .var name else hold name
+
+/-- The binder step of rigidification. The domain is outside the binding and the
+result is inside it. Applying this step at successive domains gives the telescope scope. -/
+def holdFreeAtBinder (hold : String → Atom) (binder : String) (domain result : Atom) : Atom :=
+  telescope [(binder, applyTypeValuation hold domain)]
+    (applyTypeValuation (underTypeBinder hold binder) result)
+
+/-- Open a one-domain arrow at a common rigid index. An altered binder marker is
+ordinary syntax and cannot be opened. This is the arrow comparison used by the
+forwarding examples below. -/
+def openIndexedArrow (index : Atom) : Atom → Atom
+  | .expression [.symbol "->", .expression [.symbol ":", .var binder, domain], result] =>
+      .expression [.symbol "->", domain, applyTypeValuation (bindValue binder index) result]
+  | other => other
+
+theorem hold_free_opens_at_every_binder (hold : String → Atom) (binder : String)
+    (domain result index : Atom) :
+    openIndexedArrow index (holdFreeAtBinder hold binder domain result) =
+      .expression [.symbol "->", applyTypeValuation hold domain,
+        applyTypeValuation (fun name => applyTypeValuation (bindValue binder index)
+          (underTypeBinder hold binder name)) result] := by
+  simp [holdFreeAtBinder, telescope, openIndexedArrow, applyTypeValuation_comp]
+
+private def equalityArrow (binder : String) (domain : Atom) : Atom :=
+  telescope [(binder, domain)] (app "Equal" [.var binder, .var binder])
+
+private def rigidName (name : String) : Atom := .symbol ("held:" ++ name)
+
+/-- The old equation check froze the binder markers of both the argument and
+result types of `id-dep-fn`. Alpha-equivalent arrows then compared differently. -/
+theorem freezing_all_rejects_forwarding :
+    openIndexedArrow (sym "index") (applyTypeValuation rigidName (equalityArrow "y" (sym "Nat"))) ≠
+      openIndexedArrow (sym "index") (applyTypeValuation rigidName (equalityArrow "z" (sym "Nat"))) := by
+  simp [equalityArrow, rigidName, telescope, app, sym, applyTypeValuation, openIndexedArrow]
+
+/-- Freezing only the expected binder, as when returning `Refl`, also blocked opening. -/
+theorem freezing_expected_binder_rejects_return :
+    openIndexedArrow (sym "index") (applyTypeValuation rigidName (equalityArrow "y" (sym "Nat"))) ≠
+      openIndexedArrow (sym "index") (equalityArrow "z" (sym "Nat")) := by
+  simp [equalityArrow, rigidName, telescope, app, sym, applyTypeValuation, openIndexedArrow, bindValue]
+
+/-- After scoped rigidification the two index-dependent arrows open identically,
+for every choice of binder names and rigid index. -/
+theorem holding_free_types_accepts_forwarding (hold : String → Atom) (left right : String)
+    (domain index : Atom) :
+    openIndexedArrow index (holdFreeAtBinder hold left domain (app "Equal" [.var left, .var left])) =
+      openIndexedArrow index (holdFreeAtBinder hold right domain (app "Equal" [.var right, .var right])) := by
+  simp [hold_free_opens_at_every_binder, underTypeBinder, bindValue, app, applyTypeValuation]
+
+theorem holding_free_types_keeps_domain_rigid (binder : String) (index : Atom) :
+    openIndexedArrow index (holdFreeAtBinder rigidName binder (.var "T")
+      (app "Equal" [.var binder, .var binder])) =
+      .expression [.symbol "->", rigidName "T", app "Equal" [index, index]] := by
+  simp [hold_free_opens_at_every_binder, underTypeBinder, bindValue, app, applyTypeValuation]
+
+/-! ## Pure equality during type conversion -/
+
+inductive ConversionPrimitive where
+  | arithmetic | branch | equality | foreign
+  deriving DecidableEq
+
+/-- The old conversion whitelist already admitted arithmetic and the interpreter's
+branch helper. The fixed whitelist also admits HE's grounded `==`. -/
+def admitsConversion (allowEquality : Bool) : ConversionPrimitive → Bool
+  | .arithmetic | .branch => true
+  | .equality => allowEquality
+  | .foreign => false
+
+def convertIfEqual (allowEquality : Bool) (left right : Nat) (yes no : Atom) : Option Atom :=
+  if admitsConversion allowEquality .equality then some (if left = right then yes else no) else none
+
+/-- On the deterministic fragment, `case` compares its list of evaluated
+scrutinees with `()` before handing the scrutinee to its branch selector. -/
+def convertCase (allowEquality : Bool) (scrutinees : List Atom)
+    (select : Atom → Option Atom) : Option Atom :=
+  if admitsConversion allowEquality .equality then
+    match scrutinees with
+    | [] => select (.symbol "Empty")
+    | [value] => select value
+    | _ => none
+  else none
+
+theorem missing_equality_blocks_type_branches :
+    convertIfEqual false 0 0 (sym "Nat") (sym "Bool") = none ∧
+      convertCase false [sym "zero"] (fun _ => some (sym "Nat")) = none := by
+  exact ⟨rfl, rfl⟩
+
+theorem equality_enables_type_branches (left right : Nat) (yes no : Atom) :
+    convertIfEqual true left right yes no = some (if left = right then yes else no) ∧
+      (∀ scrutinee select, convertCase true [scrutinee] select = select scrutinee) ∧
+      (∀ select, convertCase true [] select = select (.symbol "Empty")) := by
+  exact ⟨rfl, fun _ _ => rfl, fun _ => rfl⟩
+
+theorem equality_leaves_other_conversion_permissions (op : ConversionPrimitive)
+    (other : op ≠ .equality) : admitsConversion true op = admitsConversion false op := by
+  cases op <;> simp_all [admitsConversion]
+
+theorem equality_keeps_foreign_execution_blocked : admitsConversion true .foreign = false := rfl
+
+/-! ## Reconciling variable types -/
+
+abbrev VariableContext := String → Option Atom
+
+/-- One branch's view of a variable remains valid in the combined context when
+the chosen type converts to the original type. -/
+def ContextSupports (equations : List Equation) (combined incoming : VariableContext) : Prop :=
+  ∀ name type, incoming name = some type →
+    ∃ chosen, combined name = some chosen ∧ Conv equations chosen type
+
+theorem Typed.in_supported_context {incoming combined : VariableContext} {term type : Atom}
+    (typed : Typed declarations equations incoming term type)
+    (supports : ContextSupports equations combined incoming) : Typed declarations equations combined term type := by
+  induction typed with
+  | var lookup =>
+      obtain ⟨chosen, lookup', conv⟩ := supports _ _ lookup
+      exact .conversion (.var lookup') conv
+  | constant implicit lookup => exact .constant implicit lookup
+  | declared row => exact .declared row
+  | application implicit lookup lengths _ ih => exact .application implicit lookup lengths ih
+  | tuple nonempty lengths _ ih => exact .tuple nonempty lengths ih
+  | conversion _ conv ih => exact .conversion ih conv
+
+def joinContexts (left right : VariableContext) (name : String) : Option Atom :=
+  (left name).or (right name)
+
+def ContextCompatible (equations : List Equation) (left right : VariableContext) : Prop :=
+  ∀ name a b, left name = some a → right name = some b → Conv equations a b
+
+/-- Comparing shared entries by conversion suffices for both independently typed
+sides. The choice to retain the left representative does not change either typing. -/
+theorem join_contexts_supports_both {left right : VariableContext}
+    (compatible : ContextCompatible equations left right) :
+    ContextSupports equations (joinContexts left right) left ∧
+      ContextSupports equations (joinContexts left right) right := by
+  constructor
+  · intro name type lookup
+    exact ⟨type, by simp [joinContexts, lookup], .refl _⟩
+  · intro name type lookup
+    cases before : left name with
+    | none => exact ⟨type, by simp [joinContexts, before, lookup], .refl _⟩
+    | some chosen => exact ⟨chosen, by simp [joinContexts, before], compatible _ _ _ before lookup⟩
+
+private def aliasType : Atom := app "AliasNat" []
+private def aliasEquations : List Equation := [(aliasType, sym "Nat")]
+
+private theorem alias_converts : Conv aliasEquations aliasType (sym "Nat") :=
+  .step (.root ⟨(aliasType, sym "Nat"), by simp [aliasEquations], Atom.var,
+    by simp [aliasType, app], by simp [sym]⟩)
+
+def SyntaxCompatible (left right : VariableContext) : Prop :=
+  ∀ name a b, left name = some a → right name = some b → a = b
+
+theorem alias_context_rejected_by_syntax :
+    ¬ SyntaxCompatible (extend closed "x" aliasType) (extend closed "x" (sym "Nat")) := by
+  intro old
+  have conflict := old "x" aliasType (sym "Nat") (by rfl) (by rfl)
+  simp [aliasType, app, sym] at conflict
+
+private theorem alias_context_compatible :
+    ContextCompatible aliasEquations (extend closed "x" aliasType) (extend closed "x" (sym "Nat")) := by
+  intro name a b left right
+  by_cases same : name = "x"
+  · subst name
+    simp [extend] at left right
+    subst a b
+    exact alias_converts
+  · simp [extend, same, closed] at left
+
+private def aliasDeclarations : Declarations :=
+  ⟨fun name =>
+      if name = "idNat" then some (.telescope [("n", sym "Nat")] (sym "Nat"))
+      else if name = "forward" then some (.telescope [("n", aliasType)] (sym "Nat"))
+      else if name = "pair2" then some (.telescope [("a", sym "Nat"), ("b", sym "Nat")] (sym "Bool"))
+      else if name = "a" then some (.plain aliasType) else none, []⟩
+
+private theorem alias_body_under_shared_context :
+    Typed aliasDeclarations aliasEquations (extend closed "x" aliasType)
+      (app "idNat" [.var "x"]) (sym "Nat") := by
+  have body := Typed.application (declarations := aliasDeclarations) (equations := aliasEquations)
+    (context := extend closed "x" (sym "Nat")) (name := "idNat")
+    (binders := [("n", sym "Nat")]) (result := sym "Nat") (arguments := [.var "x"])
+    Atom.var rfl rfl (by
+      intro index within _
+      have : index = 0 := by simp at within; omega
+      subst index
+      exact .var (by simp [extend, domainValuation, telescopeValuation, sym]))
+  have contextSupports := (join_contexts_supports_both alias_context_compatible).2
+  have joined := body.in_supported_context contextSupports
+  have contextEq : joinContexts (extend closed "x" aliasType) (extend closed "x" (sym "Nat")) =
+      extend closed "x" aliasType := by
+    funext name
+    by_cases same : name = "x" <;> simp [joinContexts, extend, same, closed]
+  rw [contextEq] at joined
+  simpa [app, sym, applyTypeValuation] using joined
+
+theorem alias_equation_checked_after_context_conversion :
+    EquationChecked aliasDeclarations aliasEquations (app "forward" [.var "x"], app "idNat" [.var "x"]) := by
+  refine ⟨"forward", [.var "x"], [("n", aliasType)], sym "Nat", extend closed "x" aliasType,
+    rfl, rfl, rfl, ?_, ?_⟩
+  · intro index within _
+    have : index = 0 := by simp at within; omega
+    subst index
+    apply Typed.var
+    simp [extend, domainValuation, telescopeValuation, aliasType, app]
+  · simpa [sym, applyTypeValuation] using alias_body_under_shared_context
+
+theorem alias_let_checked_after_context_conversion :
+    Typed (liftLet aliasDeclarations "local" "x" aliasType (sym "Nat"))
+      ((app "local" [.var "x"], app "idNat" [.var "x"]) :: aliasEquations)
+      closed (app "local" [sym "a"]) (sym "Nat") := by
+  have value : Typed aliasDeclarations aliasEquations closed (sym "a") aliasType := by
+    simpa [sym, aliasType, app, applyTypeValuation] using
+      Typed.constant (declarations := aliasDeclarations) (equations := aliasEquations)
+        (context := closed) (name := "a") (type := aliasType) Atom.var rfl
+  have lifted := let_as_application (lifted := "local") (bound := "x")
+    (by rfl : aliasDeclarations "local" = none) value alias_body_under_shared_context
+  simpa [sym, applyTypeValuation] using lifted.2.1
+
+/-! ## Context joins in applications and tuples -/
+
+/-- Two independently inferred contexts admit a common typing context exactly
+when their shared types convert. -/
+theorem context_compatible_iff_common {left right : VariableContext} :
+    ContextCompatible equations left right ↔
+      ∃ combined, ContextSupports equations combined left ∧ ContextSupports equations combined right := by
+  constructor
+  · intro compatible
+    exact ⟨joinContexts left right, join_contexts_supports_both compatible⟩
+  · rintro ⟨combined, supportsLeft, supportsRight⟩ name a b lookupA lookupB
+    obtain ⟨leftType, leftLookup, leftConv⟩ := supportsLeft name a lookupA
+    obtain ⟨rightType, rightLookup, rightConv⟩ := supportsRight name b lookupB
+    rw [leftLookup] at rightLookup
+    cases rightLookup
+    exact .trans (.symm leftConv) rightConv
+
+private theorem alias_argument_typing :
+    Typed aliasDeclarations aliasEquations (extend closed "x" aliasType)
+      (app "forward" [.var "x"]) (sym "Nat") := by
+  have argument := Typed.application (declarations := aliasDeclarations) (equations := aliasEquations)
+    (context := extend closed "x" aliasType) (name := "forward") (binders := [("n", aliasType)])
+    (result := sym "Nat") (arguments := [.var "x"]) Atom.var rfl rfl (by
+      intro index within _
+      have : index = 0 := by simp at within; omega
+      subst index
+      exact .var (by simp [extend, domainValuation, telescopeValuation, aliasType, app]))
+  simpa [app, sym, applyTypeValuation] using argument
+
+private def aliasArguments : List Atom := [app "forward" [.var "x"], app "idNat" [.var "x"]]
+
+/-- A syntactic meet rejects these sibling contexts. Their common context makes
+both arguments of `pair2` typeable at `Nat`. -/
+theorem alias_sibling_arguments_check_by_conversion :
+    (¬ SyntaxCompatible (extend closed "x" aliasType) (extend closed "x" (sym "Nat"))) ∧
+      Typed aliasDeclarations aliasEquations (extend closed "x" aliasType)
+        (app "pair2" aliasArguments) (sym "Bool") := by
+  refine ⟨alias_context_rejected_by_syntax, ?_⟩
+  have pair := Typed.application (declarations := aliasDeclarations) (equations := aliasEquations)
+    (context := extend closed "x" aliasType) (name := "pair2")
+    (binders := [("a", sym "Nat"), ("b", sym "Nat")]) (result := sym "Bool")
+    (arguments := aliasArguments) Atom.var rfl rfl (by
+      intro index within _
+      have : index = 0 ∨ index = 1 := by simp at within; omega
+      rcases this with rfl | rfl
+      · simpa [aliasArguments, domainValuation, telescopeValuation, sym, applyTypeValuation] using
+          alias_argument_typing
+      · simpa [aliasArguments, domainValuation, telescopeValuation, sym, applyTypeValuation] using
+          alias_body_under_shared_context)
+  simpa [app, sym, applyTypeValuation] using pair
+
+/-- The same pair of argument typings gives the tuple type `(Nat Nat)`. -/
+theorem alias_tuple_checks_by_conversion :
+    Typed aliasDeclarations aliasEquations (extend closed "x" aliasType)
+      (.expression aliasArguments) (.expression [sym "Nat", sym "Nat"]) := by
+  refine .tuple (by simp [aliasArguments]) rfl ?_
+  intro index within _
+  have : index = 0 ∨ index = 1 := by simp [aliasArguments] at within; omega
+  rcases this with rfl | rfl
+  · exact alias_argument_typing
+  · exact alias_body_under_shared_context
+
+/-- Without a conversion equation, distinct concrete types for the same
+variable cannot support a single tuple typing. -/
+theorem distinct_shared_types_have_no_common_context {name : String} {leftType rightType : Atom}
+    (different : leftType ≠ rightType) :
+    ¬ ∃ combined, ContextSupports [] combined (extend closed name leftType) ∧
+      ContextSupports [] combined (extend closed name rightType) := by
+  intro common
+  have compatible := context_compatible_iff_common.mpr common
+  exact different (compatible name leftType rightType (by simp [extend]) (by simp [extend])).eq_of_nil
+
+/-- The observation of completed type search. A conflict is evidence from a
+tuple candidate whose component typings cannot share a context. A search with
+no such evidence is allowed to return the gradual type. -/
+inductive TypeSearchObservation where
+  | typed (first : Atom) (rest : List Atom)
+  | undefined
+  | conflictingTypes
+
+def observeTupleSearch (retainConflict conflict : Bool) (valid : List Atom) : TypeSearchObservation :=
+  match valid with
+  | first :: rest => .typed first rest
+  | [] => if retainConflict && conflict then .conflictingTypes else .undefined
+
+theorem contradictory_tuple_was_reported_as_undefined :
+    (¬ ∃ combined, ContextSupports [] combined (extend closed "x" (sym "Nat")) ∧
+      ContextSupports [] combined (extend closed "x" (sym "Bool"))) ∧
+      observeTupleSearch false true [] = .undefined :=
+  ⟨distinct_shared_types_have_no_common_context (by simp [sym]), rfl⟩
+
+theorem contradictory_tuple_reports_error : observeTupleSearch true true [] = .conflictingTypes := rfl
+
+theorem tuple_conflict_leaves_valid_alternatives (first : Atom) (rest : List Atom) :
+    observeTupleSearch true true (first :: rest) = .typed first rest := rfl
+
+theorem tuple_with_no_typing_evidence_stays_undefined : observeTupleSearch true false [] = .undefined := rfl
 
 end Mettapedia.Languages.MeTTa.HE.DependentTyping
