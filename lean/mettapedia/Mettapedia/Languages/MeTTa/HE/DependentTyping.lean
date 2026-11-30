@@ -1080,6 +1080,33 @@ theorem swap_same_not_checked :
   rw [lookupX] at lookupX'
   simp at lookupX'
 
+/-- `(: identity (-> (: $input Nat) Nat))` and `(: Z Nat)`. -/
+def identityDeclarations : String → Option DependentDeclaration
+  | "identity" => some (.telescope [("input", sym "Nat")] (sym "Nat"))
+  | "Z" => some (.plain (sym "Nat"))
+  | _ => none
+
+/-- **An application is not a tuple.** `(identity Z)` does not have the tuple type
+`((-> Nat Nat) Nat)`: `identity` is declared with a telescope, so it has no type of its own for
+a tuple to pair with `Nat`, and the application has its result type `Nat`. -/
+theorem declared_function_call_has_no_tuple_type :
+    ¬ Typed identityDeclarations [] closed (app "identity" [sym "Z"])
+      (.expression [.expression [sym "->", sym "Nat", sym "Nat"], sym "Nat"]) := by
+  intro typed
+  rcases typed.expression_inv with
+    ⟨name, arguments, binders, result, implicit, shape, lookup, _, _, conv⟩ |
+    ⟨types, lengths, premises, _⟩ | ⟨_, row, _⟩
+  · simp only [List.cons.injEq, Atom.symbol.injEq] at shape
+    obtain ⟨rfl, rfl⟩ := shape
+    simp only [identityDeclarations, Option.some.injEq, DependentDeclaration.telescope.injEq] at lookup
+    obtain ⟨rfl, rfl⟩ := lookup
+    have impossible := conv.eq_of_nil
+    simp [sym, applyTypeValuation] at impossible
+  · have first := premises 0 (by decide) (by simp at lengths; omega)
+    obtain ⟨_, _, lookup, _⟩ := first.symbol_inv
+    simp [identityDeclarations] at lookup
+  · exact (ExpressionDeclared.not_of_empty rfl row).elim
+
 /-! ## Let -/
 
 /-- Rewriting by some equations is rewriting by more. -/
@@ -1464,6 +1491,14 @@ theorem holding_free_types_keeps_domain_rigid (binder : String) (index : Atom) :
       (app "Equal" [.var binder, .var binder])) =
       .expression [.symbol "->", rigidName "T", app "Equal" [index, index]] := by
   simp [hold_free_opens_at_every_binder, underTypeBinder, bindValue, app, applyTypeValuation]
+
+/-- The rigid index is no value: opening `(-> (: $n Nat) (Equal $n $n))` at it does not give
+the arrow `(-> Nat (Equal Z Z))`, so a result that depends on its binder stays apart from one
+that names `Z`. -/
+theorem rigid_index_does_not_become_zero :
+    openIndexedArrow (sym "rigid") (equalityArrow "n" (sym "Nat")) ≠
+      openIndexedArrow (sym "rigid") (telescope [("m", sym "Nat")] (app "Equal" [sym "Z", sym "Z"])) := by
+  simp [openIndexedArrow, equalityArrow, telescope, app, sym, bindValue, applyTypeValuation]
 
 /-! ## Instantiating an arrow under its binder
 
