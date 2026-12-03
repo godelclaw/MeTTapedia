@@ -41,3 +41,4 @@ import Mettapedia.Ethics.GewirthBridge
 import Mettapedia.Ethics.UtilitarianToValue
 import Mettapedia.Ethics.UtilitarianToVirtue
 import Mettapedia.Ethics.VirtueToValue
+import Mettapedia.Ethics.ConsentfulApproach
