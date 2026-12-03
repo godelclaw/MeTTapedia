@@ -124,4 +124,46 @@ theorem deletion_before_failure_loses_row (s : Store) (g i : Nat) (r : Record)
   rw [failed_prepare_preserves, present]
   simp
 
+/-- Physical occurrence edits of a revision-bound projection. Nonmatching
+rows retain their source positions without an embedding. -/
+inductive SlotEdit (α : Type) where
+  | append (row : Option α)
+  | erase (position : Nat)
+
+def SlotEdit.map (f : α → β) : SlotEdit α → SlotEdit β
+  | .append row => .append (row.map f)
+  | .erase i => .erase i
+
+/-- An ordered source closes the gap. An unordered source fills it with its
+last occurrence. The owner admits only existing positions. -/
+def editSlots (ordered : Bool) (slots : List (Option α)) : SlotEdit α → List (Option α)
+  | .append row => slots ++ [row]
+  | .erase i =>
+    if i < slots.length then
+      if ordered then slots.take i ++ slots.drop (i+1)
+      else match slots.getLast? with
+        | some last => (slots.set i last).dropLast
+        | none => slots
+    else slots
+
+theorem prepared_edit (f : α → β) (ordered : Bool) (slots : List (Option α)) (e : SlotEdit α) :
+    (editSlots ordered slots e).map (Option.map f) =
+      editSlots ordered (slots.map (Option.map f)) (e.map f) := by
+  cases e with
+  | append row => simp [editSlots, SlotEdit.map]
+  | erase i =>
+    by_cases valid : i < slots.length
+    · cases ordered <;> cases h : slots.getLast? <;> simp [editSlots, SlotEdit.map, valid, h]
+    · simp [editSlots, SlotEdit.map, valid]
+
+/-- Every consumer sees the same ordered occurrences as a fresh preparation
+after a contiguous series of committed edits. This includes duplicate rows. -/
+theorem prepared_edits (f : α → β) (ordered : Bool) (slots : List (Option α))
+    (edits : List (SlotEdit α)) :
+    (edits.foldl (editSlots ordered) slots).map (Option.map f) =
+      (edits.map (SlotEdit.map f)).foldl (editSlots ordered) (slots.map (Option.map f)) := by
+  induction edits generalizing slots with
+  | nil => rfl
+  | cons e rest ih => simpa only [List.foldl_cons, List.map_cons, prepared_edit] using ih (editSlots ordered slots e)
+
 end Mettapedia.Algebra.MemoryGroupPublication
