@@ -981,6 +981,7 @@ import Mettapedia.GSLT.Distinction
 import Mettapedia.Languages.MeTTa.HE.OrderedEffectObservation
 import Mettapedia.Languages.MeTTa.HE.DeclaredApplicationTypes
 import Mettapedia.Languages.MeTTa.HE.DependentTyping
+import Mettapedia.Languages.MeTTa.HE.ConversionObligations
 import Mettapedia.GSLT.Logic.ViewPluralism
 import Mettapedia.GSLT.Logic.PrivilegedView
 import Mettapedia.GSLT.ScopeAlgebra
