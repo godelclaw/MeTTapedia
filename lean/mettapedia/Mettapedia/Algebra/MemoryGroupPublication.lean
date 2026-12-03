@@ -156,8 +156,8 @@ theorem prepared_edit (f : α → β) (ordered : Bool) (slots : List (Option α)
     · cases ordered <;> cases h : slots.getLast? <;> simp [editSlots, SlotEdit.map, valid, h]
     · simp [editSlots, SlotEdit.map, valid]
 
-/-- Every consumer sees the same ordered occurrences as a fresh preparation
-after a contiguous series of committed edits. This includes duplicate rows. -/
+/-- Physical slots contain the same prepared occurrences after a contiguous
+series of edits. An observation separately uses the owner’s query order. -/
 theorem prepared_edits (f : α → β) (ordered : Bool) (slots : List (Option α))
     (edits : List (SlotEdit α)) :
     (edits.foldl (editSlots ordered) slots).map (Option.map f) =
@@ -165,5 +165,66 @@ theorem prepared_edits (f : α → β) (ordered : Bool) (slots : List (Option α
   induction edits generalizing slots with
   | nil => rfl
   | cons e rest ih => simpa only [List.foldl_cons, List.map_cons, prepared_edit] using ih (editSlots ordered slots e)
+
+/-- The order belongs to the access path used for this observation. A slot
+scan walks increasing positions. An unordered discrimination trie walks the
+selected leaves, then the occurrences within each leaf. Other frontiers may
+supply their positions as one run. Equal values still occupy distinct slots. -/
+inductive OccurrenceOrder where
+  | slots
+  | runs (leaves : List (List Nat))
+
+def OccurrenceOrder.positions (order : OccurrenceOrder) (eligible : List Nat) : List Nat :=
+  match order with
+  | .slots => eligible
+  | .runs leaves => leaves.flatten
+
+/-- All and only the matched physical occurrences are traversed exactly once. -/
+def OccurrenceOrder.Covers (order : OccurrenceOrder) (eligible : List Nat) : Prop :=
+  (order.positions eligible).Perm eligible
+
+def observePositions (slots : List (Option α)) (positions : List Nat) : List α :=
+  positions.filterMap (fun i => slots[i]?.join)
+
+theorem covered_observation_perm (slots : List (Option α)) (order : OccurrenceOrder)
+    (eligible : List Nat) (h : order.Covers eligible) :
+    (observePositions slots (order.positions eligible)).Perm (observePositions slots eligible) :=
+  h.filterMap _
+
+/-- Preparing a row never changes where an owner cursor placed it in the
+observation, even if the same value appears at several physical positions. -/
+theorem observePositions_map (f : α → β) (slots : List (Option α)) (positions : List Nat) :
+    observePositions (slots.map (Option.map f)) positions =
+      (observePositions slots positions).map f := by
+  unfold observePositions
+  rw [List.map_filterMap]
+  apply congrArg (fun g : Nat → Option β => positions.filterMap g)
+  funext i
+  simp only [List.getElem?_map]
+  cases slots[i]? with
+  | none => rfl
+  | some value => rfl
+
+/-- At the final revision a caller observing the owner's cursor sees the
+freshly prepared sequence, including the ordinal used as the last tie key.
+The owner supplies its access path for this read, even when warming an index
+changes the enumeration without a write. -/
+theorem prepared_owner_edits (f : α → β) (ordered : Bool) (slots : List (Option α))
+    (edits : List (SlotEdit α)) (eligible : List Nat) (order : OccurrenceOrder) :
+    observePositions
+        ((edits.map (SlotEdit.map f)).foldl (editSlots ordered) (slots.map (Option.map f)))
+        (order.positions eligible) =
+      (observePositions (edits.foldl (editSlots ordered) slots) (order.positions eligible)).map f := by
+  rw [← prepared_edits, observePositions_map]
+
+/-- At a tied cutoff the physical prefix can disagree with a complete owner
+traversal. The repeated value at positions zero and two shares a trie leaf. -/
+theorem grouped_tie_cutoff :
+    let slots : List (Option Nat) := [some 4, some 7, some 4]
+    let order := OccurrenceOrder.runs [[0, 2], [1]]
+    order.Covers [0, 1, 2] ∧
+      (observePositions slots (order.positions [0, 1, 2])).take 2 = [4, 4] ∧
+      (observePositions slots [0, 1, 2]).take 2 = [4, 7] := by
+  refine ⟨List.Perm.cons _ (List.Perm.swap _ _ []), rfl, rfl⟩
 
 end Mettapedia.Algebra.MemoryGroupPublication
