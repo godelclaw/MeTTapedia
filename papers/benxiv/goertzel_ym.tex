@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -47009,8 +47009,224 @@ exponent after the window cost, so this row tends to zero at a uniform
 floor. This controls the support of the sector geometry in the actual
 zero-source average at fixed history. The weights and the exact cap
 integral in each sector still have their full normalizers.
-The supported pressure coefficients and their boundary supremum in the
-full signed reserve remain to be established.
+The next comparison treats the pressure of each admissible cap.
+The boundary supremum in the signed reserve also requires control of
+the weights with which these caps occur.
+
+\paragraph{Pressure of fixed-radius caps with changing masks.}
+\label{par:ym-local-cap-pressure}
+Use the same three width-\(4\beta\) kernels at zero source, with thermal
+held logarithms and retained plaquette chords as above. Require the
+retained bound on a fixed projected halo of radius \(r_0\) of \(D\),
+large enough for the box comparison of
+\hyperref[par:ym-three-kernel-cap-interface]{the fixed-cap interface}.
+The physical inputs farther away may be arbitrary. The positive sectors
+above have this halo once \(4R+6\geq r_0\), after increasing the common
+floor. Fix a sufficiently small radius \(r>0\), and at each free root
+use a factor \(\chi_i\in[0,1]\), equal to one through radius \(r/2\) and
+zero outside radius \(r\) in the relative logs. The cap factors are fixed
+in these coordinates under exterior rotations. Denote the cap integral
+by \(Z_D^\chi\) and put \(f_D=\beta^{-1}H'_D(0)\),
+\(P_D=\beta^{-1}H''_D(0)\). The exact Gaussian integral of the quadratic
+Taylor polynomial is
+\begin{equation}\label{eq:ym-local-cap-gaussian}
+ Z_{G,D}=\frac{(2\pi/\beta)^{3|D|/2}}{\sqrt{\det P_D}}
+   \exp\left[-H_D(0)+\frac{\beta}{2}f_D^{\mathsf T}P_D^{-1}f_D\right].
+\end{equation}
+Here \(H_D\) includes the free Haar Jacobian in Lebesgue coordinates,
+including its constant. For the empty mask the determinant is one
+and the force pairing is zero. At fixed \(p_0\) there are constants
+\(C,c,C_1>0\), an integer \(s\geq1\) and a coupling floor before the
+volume, masks, boundary data, cap factors and unit rotation frames.
+Set \(D_p=\exp[C_1(1+\log(2+p))^4]\) and
+\(\epsilon_\beta=D_p^s(1+p)^3/\sqrt\beta+D_p e^{-c\beta}\).
+Then the correction to the Gaussian pressure has an exact expansion
+and bound
+\begin{equation}\label{eq:ym-local-cap-pressure}
+ \log(Z_D^\chi/Z_{G,D})=\sum_\Gamma\phi_\Gamma,\qquad
+ \left\|\sum_\Gamma\phi_\Gamma\right\|_{W_2,C^4_\beta}
+   \leq C\epsilon_\beta .
+\end{equation}
+The norm is the absolute physical incidence sum of the supported
+coefficients and their first four thermally scaled ordered rotation
+responses, with suprema taken coefficient by coefficient. Use the same
+\(W_2\) as in \eqref{eq:ym-three-kernel-cap-interface}.
+Each coefficient is determined by its declared retained, held, cap
+and mask reads. In particular these reads suffice when comparing
+two admissible masks.
+
+\emph{The literal quadratic and its data.}
+Localize only the free directions in the box proof of the curved
+precision comparison. A box intersecting their support reads only
+within the specified halo, and the same small-side argument applies
+when this halo covers the torus. Thermal held logs change the
+normalized Hessian by \(O(p/\sqrt\beta)\) in the finite stencil row.
+The analytic radial and Haar terms cost \(O(1/\beta)\) there. Thus
+the free form lies in \([g_*/2,256]\), with the same \(g_*\) as in
+\eqref{eq:ym-three-kernel-flat-gap}. The quadratic is evaluated at
+free zero and actual held data. Insert identity blocks only as
+independent normalized Gaussians for the padded coordinates. The
+free form bounds suffice by \path{pad_bounds_on_support} in
+\ymprob{MaskedPrecision}. The determinant can be expanded by the
+identity interpolation of that padded precision, with the same
+supported inverse at every point. It gives the free determinant
+by \path{log_det_principal_eq_sum_on_support} and the trace formula.
+The free-zero cost and the explicit size factor in
+\eqref{eq:ym-local-cap-gaussian} are kept separately.
+
+The exact inverse and its frozen polynomial budget are checked by
+\path{supported_short_polynomial_inverse} and
+\path{supported_short_residual_row_budget} in
+\ymlean{WilsonShortHistoryPrecision}. Use the grouped block halos of
+\eqref{eq:ym-three-kernel-supported-inverse}. Within each halo the
+matrix blocks come from their literal stencils. The polynomial row
+theorem in \ymprob{FiniteRangeChebyshev} compares both the matrix
+entries and the pad bits, so those halos also determine the
+grouped inverse words when the mask varies. The covariance has a
+bounded absolute endpoint row and an internal incidence row as in
+the supported quadratic normalization. The force is a sum of
+primitive rows of size \(O(p/\sqrt\beta)\). At vanishing held logs
+the force reads the incident fine plaquettes. Each normalized kernel
+has zero first derivative at its aligned unit mean, and the Haar
+force at zero vanishes. Thermal perturbations cost
+\(O(p/\sqrt\beta)\) by the same primitive rows. Hence the mean
+\(\mu=-\sqrt\beta P_D^{-1}f_D\) of the scaled free coordinates has
+both weighted rows \(O(p)\).
+
+Introduce the ordered complex rotation slots of
+\hyperref[par:ym-warm-varying-exterior]{the warm expansion} on discs
+of radius \(c_{\mathrm{pr}}/\sqrt\beta\). On twice those discs the
+literal precision perturbation has absolute Taylor row
+\(O(c_{\mathrm{pr}}/\sqrt\beta)\) and the perturbation of the scaled
+force has row \(O(c_{\mathrm{pr}})\). Evaluate the same finite
+inverse and residual polynomials on the probed precision. The
+perturbations of their grouped blocks have absolute Taylor rows
+\(O(c_{\mathrm{pr}}/\sqrt\beta)\) since their degree and radius are
+fixed. At the common floor the residual still has weighted row
+less than one, giving the same inverse series and labels for the
+perturbed data. The covariance and mean therefore have holomorphic
+supported coefficients with the stated perturbation rows. Split
+the labelled covariance at a fixed support cost and the labelled
+mean at \(L_p=\lceil(2/\eta)\log(2+p)\rceil\). At real probes zero,
+the tails at a lower weight are bounded by a fixed small constant
+and \(Cp e^{-\eta L_p}\), respectively. In the Gaussian density
+comparison take the near covariance and mean at zero as the real
+base and expand their probe changes along with the tails, keeping
+the near changes in the near halos. Choose \(c_{\mathrm{pr}}\)
+sufficiently small for the same density bound. The near data on the
+live roots have halo and anchoring cost at most \(D_p\) per root,
+by the projected box count. All these cuts are on the declared
+label costs, so the cuts themselves require no distant reads.
+
+\emph{Integrating the cubic remainders.}
+For each exact primitive cost \(h_f\) subtract its Taylor polynomial
+through degree two in the free logs and call the remainder \(R_f\).
+The Wilson, radial kernel and Haar factors have a common bound
+\(|R_f(x)|\leq K\beta\sum_{i\in S_f\cap D}|x_i|^3\) on their caps,
+also on the double probe discs. This follows from the uniform
+primitive Taylor rows of the normalized factors, including the
+complex radial germ at the aligned unit means. Here \(S_f\) is the
+root stencil of the factor, of size at most \(s\), and at most
+\(\Delta\) factors read any one root, for a fixed \(\Delta\). Use one
+atom \(u_f\) per primitive factor, equal to \(e^{-R_f}-1\) on its
+product of radius-\(r\) caps and zero off it. Factors missing the
+free mask have zero remainder. The product
+\(\prod_f(1+u_f)\prod_{i\in D}(1+(\chi_i-1))\) is exactly the
+integrand of \(Z_D^\chi/Z_{G,D}\) against the quadratic Gaussian.
+Cauchy's bound
+for the finitely many primitive slots gives an absolute probe
+coefficient majorant for a remainder atom of
+\[
+ C_2 K\beta\sum_{i\in S_f\cap D}|x_i|^3
+ \exp\left(K\beta\sum_{i\in S_f\cap D}|x_i|^3\right).
+\]
+
+For a selected set of distinct atoms use
+\(t_i=\sqrt\beta x_i-\mu_i^{\rm near}\), where
+\(|\mu_i^{\rm near}|\leq C_m p\). The Gaussian forest density bound
+from the warm proof gives a constant per live root times a product
+Gaussian of variance \(2M_0\), together with its covariance edge
+charges. On the active caps \(|t_i|\leq 2r\sqrt\beta\) at the common
+floor. By bounded overlap, the sum of the cubic exponents is at most
+\[
+ \frac{4K\Delta(C_mp)^3}{\sqrt\beta}|Y|
+    +8Kr\Delta\sum_{i\in Y}|t_i|^2,
+\]
+where \(Y\) is the set of live roots. Choose \(8Kr\Delta\leq1/(16M_0)\)
+and raise the floor so the first coefficient is at most one. A
+selected cap defect requires \(|t_i|>r\sqrt\beta/4\). Spending a further
+\(e^{-|t_i|^2/(16M_0)}\) per distinct cap defect pays
+\(e^{-\beta r^2/(256M_0)}\) for each one. The remaining density
+is bounded by a product Gaussian of variance \(8M_0\) with room for
+a polynomial incidence mark. Expand each cubic prefactor by choosing
+one of its at most \(s\) contributing roots. Each choice costs
+\(C(1+p)^3(1+|t_i|^3)/\sqrt\beta\). At most \(\Delta\) choices can use
+the same root, so a product Gaussian moment of order \(3\Delta\)
+pays a fixed constant per choice. This gives a price
+\(C(1+p)^3/\sqrt\beta\) per remainder and \(Ce^{-c\beta}\) per cap
+defect, including when both use the same free coordinates.
+
+\emph{Support and connected sum.}
+Group atoms by overlaps of live roots, then apply the finite
+Taylor forest interpolation to the covariances between the groups,
+as in the warm proof. The interpolated covariances stay in a compact
+positive spectral interval by the path-minimum weakening, so the
+bounded cap products have smooth Gaussian expectations in a
+neighborhood of the interpolation sets
+\cite[Theorems~III.1 and IV.5]{abdesselam-rivasseau-forest}.
+The additional cubic factors just paid use only the Gaussian
+moment estimate. The forest edge weights and endpoint factorials
+are those of the warm proof. Dividing by the child factorials when
+summing rooted trees gives the same convergent sum. After the near
+halo charges, the input atom incidence row is \(C\epsilon_\beta\), with
+at most \(s\) halos per remainder and one per cap defect. An internal
+mark in a covariance or mean term roots at a live endpoint and
+uses the corresponding labelled incidence row. The density estimate
+allows its polynomial factor in \(t_i\). The anchored polymer sum
+is therefore \(O(\epsilon_\beta)\) at \(W_3\). Incompatible polymers
+share a primitive choice or a live root, so their declared supports
+intersect. At a uniform floor the row supplies the exponential
+size penalty in the hard-core log expansion, with finite weighted
+absolute mass in finite volume
+\cite[Theorem~1 and (5)]{ueltschi-cluster-expansions}.
+There is a positive part of the \(W_3/W_2\) margin left for the
+rotation slots. Cauchy and \(\beta^{-k/2}\) cost a constant for
+each word of length \(k\leq4\), and the margin pays \(|\Sigma|^4\)
+for the possible positions in support \(\Sigma\). The log series
+gives the real logarithm of the positive integral.
+
+Let \(a_\ell\) be an exterior rotation vector at each link or held
+root. Along the simultaneous rotations, expand the second derivative
+in the two ordered slots, using unit frames in each nonzero direction.
+Since \(|a_\ell||a_{\ell'}|\leq (|a_\ell|^2+|a_{\ell'}|^2)/2\),
+the incidence bound gives
+\[
+ \left|D_a^2\log(Z_D^\chi/Z_{G,D})\right|
+    \leq C\beta\epsilon_\beta\sum_\ell |a_\ell|^2 .
+\]
+At any fixed \(\gamma>0\) a uniform coupling floor makes the
+coefficient at most \(\beta\gamma/8\).
+
+For common labels across masks, declare the whole primitive stencil
+of each activated factor, all bits tested there, and the polynomial
+halos and tail words used at its live roots. The grouping and
+weakening inside one polymer depend on those bits. The compatibility
+of a tuple in the log series depends on the same recorded choices
+and live roots. Thus every labelled term, including its presence
+in the sum, depends only on the stated reads. In particular, if
+two disjoint edits have fine-link supports \(A,B\) and all
+four combinations of the edits are admissible, their mixed
+difference of the correction in \eqref{eq:ym-local-cap-pressure}
+has absolute value at most
+\[
+ 4C\epsilon_\beta |A|\exp[-2\eta\,d(A,B)].
+\]
+Only supports meeting both edits survive and their tree length
+is at least \(d(A,B)\). This comparison concerns the nonlinear
+cap pressure at each admissible mask. The Gaussian term
+\eqref{eq:ym-local-cap-gaussian}, the exterior sector factors and
+the joint sector law must still be accounted for in the signed
+full-complement response. The proof uses fixed history length.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -55360,10 +55576,16 @@ regular output face.
 \ymlean{WilsonShortHistoryPrecision} verifies the full three-color
 classical gap at all flat backgrounds in
 \eqref{eq:ym-three-kernel-flat-gap} and the rational support budget.
+It checks the exact degree-\(10^8\) polynomial inverse series with
+residual at most \(2e^{-138}\) in operator norm for any free block
+with spectrum in \([g_*/2,256]\). \ymprob{FiniteRangeChebyshev}
+proves its finite range and exact dependence on matrix rows and
+mask bits. \ymprob{MaskedPrecision} needs the form bounds only on
+the free directions of the padded matrix.
 The curved comparison and supported quadratic normalization
 \eqref{eq:ym-three-kernel-supported-inverse}--\eqref{eq:ym-three-kernel-gaussian-mask}
-are analytic. They keep the exact Gaussian shift and determinant
-under overlapping mask edits. The analytic minimum estimate
+apply these lemmas analytically, keeping the exact Gaussian shift
+and determinant under overlapping mask edits. The analytic minimum estimate
 \eqref{eq:ym-three-kernel-supported-minimum} and full-Haar moment
 \eqref{eq:ym-three-kernel-centered-root-moment} use the same
 three-kernel cost and its original held-root class.
@@ -55464,6 +55686,11 @@ covariance bound \eqref{eq:ym-third-discarded-covariance} are analytic.
 \eqref{eq:ym-local-cap-center-margin} for the exact regional logarithmic
 cost. The thermal collar probability \eqref{eq:ym-local-thermal-collar-pattern}
 and its joint application to the auxiliary sector labels are analytic.
+The cap pressure estimate \eqref{eq:ym-local-cap-pressure} uses the
+supported polynomial inverse and a Gaussian moment bound for the
+fixed-radius Taylor remainders. The pressure and its four-response
+bound are analytic at zero source with three kernels. The signed
+reserve in the full sector average remains open.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -5343,7 +5343,17 @@ minimum for the exact cap with its Haar Jacobian. Its curvature and
 small pin premises apply only on the interacting collar, with the
 stated displacement margin. The paper prices the associated thermal
 angular labels jointly with rough retained face labels at three kernels.
-The supported regular-boundary activity norm remains open.
+[`WilsonShortHistoryPrecision`](WilsonShortHistoryPrecision.lean)
+proves the exact Chebyshev inverse series for each padded free block
+with spectrum in `[1/8000000000, 256]`. Its degree is `10^8` and its
+weighted residual row is below `exp (-20)` with the stated endpoint
+and halo counts.
+[`FiniteRangeChebyshev`](../../ProbabilityTheory/FiniteRangeChebyshev.lean)
+checks exact agreement of the polynomial rows when the local matrix
+and mask data agree. The paper uses these results to bound the nonlinear
+cap pressure at three kernels and zero source, uniformly over masks
+with thermal collars and through four ordered responses. The signed
+regular-boundary activity norm under the full law remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

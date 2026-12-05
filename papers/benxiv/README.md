@@ -2006,8 +2006,11 @@ the total discarded covariance through three kernels. Lean also gives
 an interior stationary minimum of the exact fixed-radius cap cost
 under thermal conditions on its interacting collar. A joint analytic
 birth bound pays the retained and angular labels that select those
-collars. The supported
-regular-boundary activity norm and growing-depth iteration remain open.
+collars. The free-block Chebyshev inverse and its exact mask reads
+are Lean-checked. An analytic Gaussian expansion bounds the nonlinear
+cap pressure through four ordered responses at zero source, uniformly
+over the admissible masks at three kernels. The signed regular-boundary
+activity norm and growing-depth iteration remain open.
 
 ## Status discipline
 
