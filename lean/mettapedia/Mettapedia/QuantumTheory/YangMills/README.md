@@ -5427,7 +5427,12 @@ original trial cap probability present. The same Lean module checks
 the relative failure-probability bound under an annular comparison.
 The analytic application screens the exact exterior cap and tilt
 responses through order four across a shared regular annulus.
-The general connected support expansion and signed sectors remain open.
+[Replica switching](../../ProbabilityTheory/ReplicaSwitchingMeasure.lean)
+keeps the mark envelope inside the connected probability. For prescribed
+rough footprints with thermal terminal collars, the analytic application
+bounds the connected cap response in the actual retained average using
+the occupied physical labels and the exact conditional normalizers.
+The isolated rough-core reference bound and signed sectors remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

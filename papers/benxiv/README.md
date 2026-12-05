@@ -2002,8 +2002,12 @@ matched regular bulk has a supported analytic four-response bound.
 The exterior remainder retains the original trial cap probability.
 Across a shared regular annulus the exact exterior terms have analytic
 spatial response bounds through order four. A relative kernel product
-comparison preserves the small cap-failure factor. General connected
-support and the signed physical sectors remain open.
+comparison preserves the small cap-failure factor.
+[Replica switching](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
+retains the mark in the connection bound. The analytic comparison
+charges rough bridges by their physical cell labels in the actual
+retained average. The isolated rough-core reference price and signed
+physical sectors remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
