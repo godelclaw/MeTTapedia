@@ -5405,6 +5405,14 @@ checks the exact short pressure split. On a thermally held free region
 the analytic restoration of the angular caps gives a connected,
 support-weighted pressure series through four ordered responses.
 Its signed Hessian correction is bounded by the stated angular debit.
+The completed reference has a positive plaquette coefficient after both
+sources and keeps its literal winding squares. Lean checks the split,
+the relative square bound and the discounted shell sum in
+[`WilsonRegionalReserveDebit`](WilsonRegionalReserveDebit.lean).
+The analytic full-Haar estimate bounds joint angular tails with arbitrary
+distant pins and the cap correction per free root. It gives a two-sided
+scalar normalization bound with the actual trial factor. Supported
+matching across rough interfaces remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

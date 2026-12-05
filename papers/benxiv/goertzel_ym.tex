@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -99,10 +99,10 @@ At three kernels a thermal collar gives a positive full-Haar Hessian
 and an exact supported cap restoration through four responses.
 Forward plateau and transverse-mode examples rule out surface-only
 debits and fixed exterior chord margins.
-At a fixed next target with thermal halos, the exact completed-reference
-quotient pays current marks through four ordered responses. A regular
-annulus screens these normalized activities exponentially in its radius
-under the uncut Haar law.
+At a fixed next target, thermal halos give a reference-normalized
+four-response price for current marks, and regular annuli screen those
+activities. Local erasure bounds angular tails under the exact reference
+with rough distant pins and gives a two-sided scalar normalization.
 Other examples exhibit a rough trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
@@ -48910,6 +48910,235 @@ quotient retains \(Z_H/(\Lambda Z_R)\). Its support expansion and the
 exterior good-cutoff contacts remain requirements for the signed
 physical interface.
 
+\paragraph{Local erasure under the completed reference.}
+\label{par:ym-completed-reference-root-moment}
+Use the fixed-next-target reference \(Z_R\) of
+\hyperref[par:ym-reverse-normalized-cutoff]{the physical cutoff comparison},
+with \(E=\operatorname{integerEnergy}(1,\mathrm{univ})\),
+\(Q=t\beta'\operatorname{integerEnergy}(1,T)\) and \(z\beta J_P\).
+In its current rooted chart let \(u\) be the relative coordinates,
+\(\bar U=\operatorname{referenceLift}V^+\), and \(U=U(u)\).
+For \(B\) a set of roots, \(u^{B=1}\) sets just those roots to the identity.
+Let \(d_0\) be the projected next-lattice distance as above. Write
+\[
+ M_B=\sum_{i\in B}\psi(u_i),\qquad
+ b_a^{\,V}(B)=\sum_{i\in B,y}e^{-a d_0(i,y)}\psi(V^+_y),\qquad
+ L_a(B;u)=\sum_{j\notin B}e^{-a d_0(j,B)}\psi(u_j),
+\]
+where \(y\) runs over next plaquettes. Let \(H_R\) be the group cost,
+using the kernel's relative group cost and both sources. Subtracting
+the aligned kernel vacuum changes all costs by the same constant.
+For some \(a,c,C>0\) before the torus, the retained and held fields,
+the free mask and both source selections, and for
+\(\beta\geq\max(1,2b_*)\), every nonempty \(B\) satisfies
+\begin{equation}\label{eq:ym-reference-local-erasure}
+ \begin{split}
+ c\beta M_B-C\beta[L_a(B;u)+b_a^{\,V}(B)]
+ &\leq H_R(u)-H_R(u^{B=1})\\
+ &\leq C\beta[M_B+L_a(B;u)+b_a^{\,V}(B)].
+ \end{split}
+\end{equation}
+These cost bounds hold at arbitrary values of the other roots and
+arbitrary retained fields.
+
+\emph{The cost of a sparse displacement.}
+Put \(\lambda_W=\texttt{wilsonReserve}\), \(w_p=1-t\,1_{p\in T}\),
+and \(a_p=\beta'w_p\lambda_W-2z\beta\,1_{p\in P}\).
+The energy part of the cost is exactly
+\[
+ \sum_p\left(a_p\psi(U_p)+\tfrac12\beta'w_p
+               \sum_{b\in\{\mathrm{false},\mathrm{true}\}}\|R_{p,b}(U)\|^2\right),
+\]
+where \(R_{p,b}\) are the original integer winding rows.
+\ymlean{WilsonRegionalReserveDebit} verifies this identity and the
+bounds \(\rho\beta\leq a_p\leq\lambda_W\beta\) with
+\(\rho=\lambda_W/8\), using \(\beta/2\leq\beta'\leq\beta\),
+\(0\leq t\leq1/2\) and \(0\leq z\leq\lambda_W/64\).
+The frozen source ranges lie in these intervals.
+
+Let \(v\) agree with \(u\) on \(B\) and be identity elsewhere.
+Each independent root changes just one non-tree physical link,
+with chord \(c_i=\sqrt{2\psi(v_i)}\) relative to its lift value.
+The lift potential sum \(D_B\) on the touched plaquettes is bounded by
+\(C b_a^{\,V}(B)\) by \path{referenceFamily_action_le_retainedPlaquette}.
+The outgoing kernel has zero relative cost at \(\bar U\) and
+nonnegative relative cost everywhere. Use \(\rho\) times
+\path{fixedCost_sub_reference_lower} at history index zero and
+width \(4\beta\). The excess Wilson coefficients on touched faces
+cost at most \((\lambda_W-\rho)\beta D_B\) relative to their value
+at \(\bar U\). The unused fraction of the outgoing cost is positive.
+This gives a primitive relative cost of at least
+\(\rho c_0\beta M_B-\lambda_W\beta D_B\) with
+\(c_0=\texttt{confinementFactor}(4,0)^{-1}=1/131088\).
+For the upper bound, the touched-face ordered chord estimate gives
+\(\sum_{\rm touched}\psi(U_p)\leq2D_B+48M_B\).
+The full relative outgoing kernel cost is at most \(10\beta M_B\)
+by the zero-history kernel estimate in the proof of
+\path{fixedCost_sub_reference_upper}.
+
+In the winding part, let \(A_{ri}\) for \(r=(p,b)\) be the sum of
+absolute coefficients of the words weighted by the number of reads
+of the physical link of root \(i\). Count repeated and wrapped reads.
+Telescoping unit quaternion factors gives
+\(L_r:=\|R_r(U(v))-R_r(\bar U)\|\leq\sum_{i\in B}A_{ri}c_i\).
+The row and column sums of \(A\), weighted by \(e^{a d_0(r,i)}\),
+are bounded by one constant \(B_0>0\). For a word of length
+\(2|k|_1+4\), the row counts its occurrences. In a column each
+occurrence can translate its plaquette base to the marked link at
+most once, for each plane and winding label. Projection to the
+next torus can only shorten the distance from the base. Choose
+the initial rate \(a=\texttt{factorDecayRate}/64\) from
+\path{factorCoefficient_length_decay}. The exponential length
+moment pays the occurrence factors. In the lift row envelope
+\path{integerRow_sq_envelope}, each fine plaquette potential is
+bounded by its next ancestor. The triangle inequality and the
+two exponential coefficient rows then give
+\(\sum_r\sum_{i\in B} A_{ri}\|R_r(\bar U)\|^2\leq C b_a^{\,V}(B)\).
+The half-square change is at least \(-\|R_r(\bar U)\|L_r\) by
+\path{half_windingSquare_sub_bounds}. Young's inequality costs at most
+\(\rho c_0 M_B/2+C b_a^{\,V}(B)\) in its sum, using
+\(\epsilon=\rho c_0/(4B_0)\) in
+\(\|R_r(\bar U)\|c_i\leq \epsilon c_i^2+\|R_r(\bar U)\|^2/(4\epsilon)\).
+For the upper square difference include \(L_r^2/2\), bounded by the
+weighted Cauchy inequality and the same row and column budgets.
+Use \(0\leq\beta'w_p\leq\beta\) throughout. The sparse cost has
+lower bound \((\rho c_0/2)\beta M_B-C\beta b_a^{\,V}(B)\) and upper
+bound \(C\beta(M_B+b_a^{\,V}(B))\).
+
+\emph{Two independent edits.}
+Take a fixed-width halo \(T_0\) of \(B\) containing all the primitive
+Wilson and outgoing kernel reads that touch \(B\). The erasure
+difference of those terms agrees exactly when the roots outside
+\(T_0\) are also set to identity. This uses the finite stencil of the
+normalized kernel. For the other terms, expand each winding square
+as a sum over two ordered words. For unit quaternions \(g,h\), the
+pairing of \(g-1\) and \(h-1\) is
+\(\operatorname{Re}(gh^{-1})-\operatorname{Re}g-\operatorname{Re}h+1\).
+Telescope the product twice for edits on \(B\) and on the
+complement of \(T_0\). A term must read both edits, and each pair of
+occurrences costs at most the product of the two relative chords.
+The combined length pays both occurrence counts and the number of
+possible translated bases through a root. The word graph contains
+both reads. Summing the exponential length row gives a rectangle
+bound of \(C\beta\sum_{i\in B,j\notin T_0} e^{-a d_0(i,j)}c_i c_j\)
+with \(c_i^2=2\psi(u_i)\) at the same initial rate.
+The bound holds on the whole group, including at a zero path mean.
+
+Apply the sparse bounds on the fields restricted to \(T_0\) and
+\(T_0\setminus B\) with all other roots set to identity.
+The retained debit of \(T_0\) costs at most a fixed multiple of
+\(b_a^{\,V}(B)\). Its extra mass costs a fixed multiple of \(L_a(B;u)\).
+In the rectangle use Young's inequality to spend at most half the
+sparse lower reserve on \(M_B\). For the exterior part, summing over
+\(i\in B\) leaves a \(C e^{-a d_0(j,B)/2}\) row by summability at
+half the rate. This proves \eqref{eq:ym-reference-local-erasure}
+with that smaller rate and \(c=\rho c_0/4\).
+
+\emph{The uncut shell moment and its cap consequence.}
+Allow any free mask \(D\) with all held roots fixed. Let
+\(\nu_{R,\chi}\) have the literal weight of \(Z_R\) times a product of
+preceding fixed angular caps. Each cap is measurable, has values in \([0,1]\) and
+equals one through angle \(H p/\sqrt\beta\) for some fixed \(H>0\).
+A root without a cap has factor one. There are \(a_R,\sigma_R,C_{\mathrm{mom}}>0\)
+and thresholds for \(p\) and \(\beta\), before volume, masks, data
+and sources, for which
+\begin{equation}\label{eq:ym-completed-reference-root-moment}
+ \log\mathbb E_{\nu_{R,\chi}}e^{\sigma_R\beta M_A}
+ \leq C_{\mathrm{mom}}\bigl(|A|+\beta b_{a_R}(A)\bigr),\qquad A\subseteq D .
+\end{equation}
+Here \(b_{a_R}\) adds to \(b_{a_R}^{\,V}\) the same exponential row
+against the held root potentials. The held terms in \(L_a\) can be
+included in this debit.
+
+For \(A\ne\varnothing\) let \(B_r=\{i\in D:d_0(i,A)\leq r\}\).
+For every tuple choose the first maximizing integer \(r\geq0\) for
+\(\lambda^{-r}M_{B_r}\) with \(\lambda>1\).
+Then \(M_{B_r}\geq\lambda^r M_A\) and \(m_k=M_{B_{r+k}}\leq
+\lambda^k M_{B_r}\). Put \(v=e^{-a}\). The free part of
+\(L_a(B_r;u)\) is at most
+\(\sum_{k\geq1} v^{k-1}(m_k-m_{k-1})\) by the distance to \(B_r\).
+Summation by parts gives
+\begin{equation}\label{eq:ym-reference-shell-abel}
+ \sum_{k\geq1}v^{k-1}(m_k-m_{k-1})=
+ (1-v)\sum_{k\geq1}v^{k-1}(m_k-m_0)
+ \leq \frac{\lambda-1}{1-v\lambda}M_{B_r}.
+\end{equation}
+The finite cumulative-mass bound is
+\path{discountedShellMass_le} in \ymlean{WilsonRegionalReserveDebit}.
+Take \(\lambda=1+\min\{(1-v)/(2v),\,c(1-v)/(8C),\,1/2\}\).
+Then \(v\lambda<1\) and this coefficient, multiplied by \(2C\) in
+\eqref{eq:ym-reference-local-erasure}, is at most \(c/2\).
+Counting the projected balls gives
+\(|B_r|\leq C_\lambda\lambda^r|A|\). Also
+\(b_a(B_r)\leq C_\lambda\lambda^r b_{a_R}(A)\) with
+\(a_R=\min(a/2,(\log\lambda)/2)\). The comparison of each point
+in a ball with its center spends \(e^{a_R r}\); its polynomial
+volume is absorbed by \(\lambda^{r/2}\).
+
+Condition on the exterior of \(B_r\) in the exact reference with
+the preceding caps. Divide the numerator and denominator by the
+same erased weight. The upper cost bound supplies a product of
+one-root Haar integrals at precision \(C\beta\) in the denominator,
+with the exterior and retained debit in its exponent. On the
+maximizing-shell event, that free exterior debit and the one in
+the lower cost bound together spend at most \(c\beta M_{B_r}/2\)
+by \eqref{eq:ym-reference-shell-abel}. On \(M_A\geq x/\beta\),
+split the remaining lower precision equally between the numerator
+integral and the tail. The numerator one-root terms may drop the
+preceding cap factors. At any fixed positive precision coefficient,
+the one-root Haar integral has upper and lower bounds proportional
+to \(\beta^{-3/2}\). In the spherical angle density
+\cite[Section II]{creutz1980}, the interval through \(\beta^{-1/2}\)
+gives the lower bound. For the upper bound use \(\sin^2 s\leq s^2\)
+and extend the resulting Gaussian integral to infinity.
+A preceding cap retains at least half the denominator integral
+at large fixed \(Hp\), using \(1-\cos s\geq2s^2/\pi^2\) for group
+angle \(s\). The ratio of one-root integrals costs a fixed
+constant per root. For each chosen \(r\) the conditional bound is
+\[
+ \exp\left[\lambda^r\big(C_1(|A|+\beta b_{a_R}(A))-cx/4\big)\right].
+\]
+The estimate holds for every exterior, so averaging preserves it.
+For \(x\geq8C_1(|A|+\beta b_{a_R}(A))/c\), the sum
+over \(r\) is at most \(C_2 e^{-cx/8}\), using
+\(\lambda^r\geq1+r(\lambda-1)\) and \(C_1\geq1\).
+Integrating this tail proves
+\eqref{eq:ym-completed-reference-root-moment} with \(\sigma_R=c/16\).
+The empty test has moment one.
+
+Under the thermal halo of
+\hyperref[par:ym-reverse-normalized-cutoff]{the physical cutoff comparison},
+increase its fixed logarithmic radius coefficient so that the distant
+debit satisfies \(\beta e^{-a_R R/2}\leq1\). Then
+\(\beta b_{a_R}(A)\leq C(1+p^2)|A|\).
+Choose a sufficiently large fixed \(K_R\) after that constant.
+Under every preceding cap law the probability that all \(i\in A\)
+have angle above \(K_R\theta\) is at most \(e^{-c_Hp^2|A|}\) with
+some \(c_H>0\). For high caps with this plateau, write \(Z_{R,H}\)
+for the product-cap partition of the same reference on \(D\). Applying
+the one-root bound successively gives
+\begin{equation}\label{eq:ym-completed-reference-cap-restoration}
+ 0\leq\log(Z_R/Z_{R,H})\leq 2 e^{-c_Hp^2}|D|
+\end{equation}
+at a larger common floor. This scalar estimate allows any size mask
+and arbitrary distant pins, with both sources in the exact reference.
+In conjunction with the warm pointwise comparison and the actual
+cap bound in the proof of \eqref{eq:ym-reverse-local-reference-cost},
+it gives the two-sided scalar bound
+\[
+ \left|\log\frac{Z_A}{\Lambda Z_R}\right|
+ \leq \left[C\theta(1+b_*+\beta\theta^2)+2q_A+2q_R\right]|D|.
+\]
+Here \(q_A,q_R\leq1/2\) are the actual and reference one-root failure
+bounds for the same cap, supported through \(2K_R\theta\).
+The trial factor uses \(U^0\)
+with the actual pins. The supported coefficient estimate for this
+comparison across rough interfaces still requires the reference
+cap pressure and its matching to the actual capped pressure.
+The group erasure and moment estimates above are analytic. Their
+two-source square decomposition, one-row estimate and finite shell
+sum are checked in \ymlean{WilsonRegionalReserveDebit}.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -57430,6 +57659,14 @@ short pressure split. The analytic expansion
 uses actual shell probabilities and the shared cap pressure coefficients
 for the supported signed correction at three kernels and the isolated
 region with forced physical marks.
+\path{sourcedReferenceEnergy_eq_plaquetteSquares},
+\path{referencePlaquetteWeight_bounds} and
+\path{half_windingSquare_sub_bounds} in \ymlean{WilsonRegionalReserveDebit}
+give the positive plaquette coefficients and the relative winding
+square estimates for the completed reference. The same module checks
+the discounted cumulative shell mass. The analytic comparison
+\eqref{eq:ym-reference-local-erasure}--\eqref{eq:ym-completed-reference-cap-restoration}
+uses them to bound the uncut reference on arbitrary free masks.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
