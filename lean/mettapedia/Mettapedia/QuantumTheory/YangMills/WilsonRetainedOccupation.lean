@@ -149,6 +149,32 @@ theorem third_selected_source (n : ℕ) {β s u v : ℝ} (hβ : 0 < β)
         WilsonSecondGeneratedSources.wilson_source (doubleIndex n) hβ hs hu S) T
   simpa only [thirdWilsonRate, thirdEntropy, plaquetteAction_apply] using h
 
+/-- A simultaneous retained bad-plaquette pattern is paid under the
+actual third marginal, with a threshold per plaquette. -/
+theorem thirdLaw_plaquette_pattern_le (n : ℕ) {β s u v : ℝ} (hβ : 0 < β)
+    (hs : 4 * β ≤ s) (hu : 4 * β ≤ u) (hv : 4 * β ≤ v)
+    (T : Finset (Plaquette 4 n)) (threshold : Plaquette 4 n → ℝ) :
+    (coarseLaw n v (secondPrior n β s u)).real
+      {V | ∀ p ∈ T, threshold p ≤ plaquetteAction p V} ≤
+      Real.exp (thirdEntropy * T.card - thirdWilsonRate * β * ∑ p ∈ T, threshold p) := by
+  let μ := coarseLaw n v (secondPrior n β s u)
+  let _ : IsProbabilityMeasure μ := isProbabilityMeasure_normalizedLaw volume _
+    (coarseDensity_pos _ _ _ (secondPrior_pos n β s u))
+  let X : Field n → ℝ := fun V => ∑ p ∈ T, plaquetteAction p V
+  have hi : Integrable (fun V => Real.exp ((thirdWilsonRate*β)*X V)) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by unfold X; fun_prop)
+  have hc := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf (μ := μ) (X := X)
+    (t := thirdWilsonRate * β) (∑ p ∈ T, threshold p) (mul_pos thirdWilsonRate_pos hβ).le hi
+  have hm : _root_.ProbabilityTheory.mgf X μ (thirdWilsonRate*β) ≤
+      Real.exp (thirdEntropy * T.card) := third_selected_source n hβ hs hu hv T
+  have hsub : {V : Field n | ∀ p ∈ T, threshold p ≤ plaquetteAction p V} ⊆
+      {V | (∑ p ∈ T, threshold p) ≤ X V} := fun V h => sum_le_sum h
+  apply (measureReal_mono (μ := μ) hsub).trans
+  apply (hc.trans (mul_le_mul_of_nonneg_left hm (Real.exp_pos _).le)).trans_eq
+  rw [← Real.exp_add]
+  congr 1
+  ring
+
 /-- The third retained source charges the mass of fractional plaquette
 weights. The three kernel widths can differ. -/
 theorem third_fractional_source (n : ℕ) {β s u v : ℝ} (hβ : 0 < β)

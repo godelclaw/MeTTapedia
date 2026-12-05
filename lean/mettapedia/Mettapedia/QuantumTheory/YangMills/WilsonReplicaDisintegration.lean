@@ -572,8 +572,9 @@ theorem abs_smallHaar_covariance_of_regular_collar {β α : ℝ} (V : Field n)
     · exact (norm_logChart_lt_of_mem_chartBall hrπ (hζ i hi.1 hi.2)).le.trans (by linarith)
     · exact norm_zero.trans_le bounds.radius_pos.le
   let R : Chart Unit :=
-    { n := n, j := j, α := α, width_pos := hα, β := β, retained := V, bounds := bounds,
-      region := D, r := r, radius_pos := hr, radius_le := hrbound,
+    { n := n, j := j, α := α, width_pos := hα, β := β, retained := V,
+      region := D, bounds := bounds.restrict (Finset.subset_univ D), r := r,
+      radius_pos := hr, radius_le := hrbound,
       exterior := fun _ => z, exterior_le := fun _ i _ => hz i,
       coefficient := fun _ => 1, coefficient_nonneg := fun _ => zero_le_one,
       coefficient_sum := by simp }

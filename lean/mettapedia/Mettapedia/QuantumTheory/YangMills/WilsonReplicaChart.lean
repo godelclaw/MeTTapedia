@@ -31,26 +31,31 @@ open SU2WilsonBlockPilot (SU2)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonCoordinates (Vector expChart logChart logChart_expChart logDomain logHaar smallHaar smallHaar_probability
   measurableSet_chartBall measurePreserving_smallHaar pi_cond_logHaar_ball_eq haarJacobian productJacobian productJacobian_pos
-  potential_expChart)
+  potential_expChart chartBall norm_logChart_lt_of_mem_chartBall quaternion norm_quaternion_sub_one_sq)
 open SU2WilsonBlockIntegration (potential potential_bounds)
+open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight referenceFamily)
+open WilsonDyadicGeometry (scaleIndex)
+open WilsonMaxwellBlock (lowerSite)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
 open SU2WilsonAveragedRegional (collar touching regionLaw regionLaw_collar regionLaw_probability
-  regionWeight regionWeight_pos)
-open SU2WilsonAveragedResolvent (origin)
-open WilsonCurrentSourceGeometry (factorSupport_distance)
-open StrongCouplingCrossing (Link)
-open WilsonHistoryLocalConfinement (upperCostFactor upperCostFactor_pos)
-open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight)
+  regionWeight regionWeight_pos fineSupport)
+open SU2WilsonAveragedResolvent (origin projectLink)
+open WilsonCurrentSourceGeometry (factorSupport_distance factorSupport_anchor_distance)
+open StrongCouplingCrossing (Link Plaquette holonomy linkAt)
+open WilsonHistoryLocalConfinement (upperCostFactor upperCostFactor_pos curvedHessianRate
+  curvedRegularRadius fluctuationPlaquettes retainedPlaquette referenceFamily_action_le_retainedPlaquette
+  referenceDebit referenceDebit_le_of_retained)
+open WilsonWeightedHistoryHessian (rowBudget curvedRegularRadius_le)
 open SU2WilsonAveragedFiniteEnergy (fixedWeight_pos)
 open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian exp_neg_fixedLogHamiltonian)
 open SU2WilsonAveragedSmallFieldVariance (exp_freeze)
 open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply closedBallPiInclusion)
 open Mettapedia.ProbabilityTheory.ConditionalMoments (measurePreserving_tilted_measurable tilted_add_const)
-open WilsonCollarSpatial (Chart affineWeight abs_affineExpectation_sub_le)
+open WilsonCollarSpatial (Chart HistoryBoundsOn affineWeight abs_affineExpectation_sub_le)
 open WilsonCollarNormalization (chartBall_eq_potential_lt)
 open WilsonCollarPartition (interactingCostMap exteriorCost fixedCost_eq_interacting_add_exterior
   exteriorCost_update_eq abs_interactingCost_sub_le interactingCostMap_sub_depends
-  interactingCost_rectangle regionalLogPartition)
+  interactingCost_rectangle regionalLogPartition interactingWeight_eq_of_collar)
 open WilsonReplicaPartition (abs_regionalLogPartition_mixed_le_of_covariance
   disjoint_touching_singletons_of_far patchedExterior patchedExterior_apply earlierBall earlierBall_mono
   exteriorIncrement shellIncrement abs_regional_shellIncrement_le shellActivation shellActivation_spec
@@ -62,6 +67,7 @@ open WilsonBlockElimination (normalizedLaw normalizedLaw_eq_tilted_log expectati
 open _root_.ProbabilityTheory (variance covariance covariance_map variance_le_sq_of_bounded)
 open SU2WilsonSmallField.Spatial (FiniteRangeGibbs)
 open SU2WilsonSmallField (log_productJacobian_freeze)
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
 
 variable {κ : Type*} [Fintype κ]
 
@@ -681,6 +687,154 @@ theorem thermal_shellActivation_le_flagBound (R : Chart κ) (b₀ b₁ b₂ : κ
   have hquad := mul_le_mul_of_nonneg_right hsq
     (mul_nonneg (Real.exp_nonneg (R.updateRate/2+η)) hM.le)
   nlinarith only [hlin,hquad]
+
+/-- Replacing exterior data off the interacting collar leaves every
+increment of a collar-supported partition unchanged. -/
+theorem shellIncrement_eq_of_collar {n j : ℕ} (D : Finset (NoiseIndex n j))
+    (L : NoiseConfig n j → ℝ)
+    (hL : ∀ x y, (∀ i ∈ collar n j D, i ∉ D → x i = y i) → L x = L y)
+    {m : ℕ} (e : Fin m ↪ NoiseIndex n j) (a : Fin m) (s : ℕ)
+    {ξ ζ x y : NoiseConfig n j}
+    (hξ : ∀ i ∈ collar n j D, i ∉ D → ξ i = ζ i)
+    (hx : ∀ i ∈ collar n j D, i ∉ D → x i = y i) :
+    shellIncrement L e ξ x a s = shellIncrement L e ζ y a s := by
+  have hpatch (S : Finset (NoiseIndex n j)) :
+      L (patchedExterior S ξ x) = L (patchedExterior S ζ y) := by
+    apply hL
+    intro i hi hD
+    rw [patchedExterior_apply, patchedExterior_apply]
+    split_ifs
+    · exact hx i hi hD
+    · exact hξ i hi hD
+  have hinc (S : Finset (NoiseIndex n j)) :
+      exteriorIncrement L ξ x (e a) S = exteriorIncrement L ζ y (e a) S := by
+    simp only [exteriorIncrement, hpatch]
+  cases s <;> simp only [shellIncrement, hinc]
+
+private theorem retainedPlaquette_projected_anchor (n : ℕ) :
+    ∀ j (p : Plaquette 4 (scaleIndex n j)),
+      ((retainedPlaquette n j p).1, (0 : Fin 4)) = projectLink n j (p.1, 0) := by
+  intro j
+  induction j with
+  | zero => intro p; rfl
+  | succ j ih => intro p; exact ih (lowerSite p.1, p.2)
+
+theorem retainedPlaquette_dist_le_of_fineSupport (n j : ℕ)
+    (p : Plaquette 4 (scaleIndex n (j+1))) (i : NoiseIndex n j) (hi : i ∈ fineSupport n j p) :
+    dist (origin n j i) ((retainedPlaquette n (j+1) p).1, (0 : Fin 4)) ≤ 2 := by
+  rw [retainedPlaquette_projected_anchor]
+  exact factorSupport_anchor_distance n j (.inl p) i hi
+
+/-- The regional erased cost only charges retained plaquettes within
+two projected steps of a changed root. -/
+theorem referenceDebit_le_in_retained_neighborhood (n j : ℕ) (V : Field n)
+    (D : Finset (NoiseIndex n j)) {ε : ℝ} (hε : 0 ≤ ε)
+    (hV : ∀ p : Plaquette 4 n, (∃ i ∈ D, dist (origin n j i) (p.1,0) ≤ 2) →
+      plaquetteAction p V ≤ ε) : referenceDebit n j V D ≤ 64*ε*D.card := by
+  apply referenceDebit_le_of_retained n j V D hε
+  rintro p ⟨i,hi,hip⟩
+  exact hV _ ⟨i,hi,retainedPlaquette_dist_le_of_fineSupport n j p i hip⟩
+
+/-- Positive shell splits of the actual regular-cap integral with local
+curvature, including the original exterior profiles. The smallness
+assumptions are confined to retained faces near `D` and to its
+interacting collar. Away from the collar all three profiles are arbitrary. -/
+theorem curved_shellActivation_on_collar {n j : ℕ} {β α r : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (V : Field n) (D : Finset (NoiseIndex n j))
+    (hV : ∀ p : Plaquette 4 n, (∃ i ∈ D, dist (origin n j i) (p.1,0) ≤ 2) →
+      ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ curvedHessianRate α j/1728)
+    (X : κ → NoiseConfig n j)
+    (hX : ∀ c i, i ∈ collar n j D → i ∉ D → X c i ∈ chartBall r)
+    (b₀ b₁ b₂ : κ) {m : ℕ} (e : Fin m ↪ NoiseIndex n j) (a : Fin m) (s : ℕ) :
+    let rate := 1/(4096*(3+2*rowBudget/(curvedHessianRate α j/2))^12)
+    let L := regionalLogPartition β α V D (Measure.pi (fun _ : D => smallHaar r))
+    let B := thermalShellBound α j rate (β*r^2/2) (2*β) s
+    let q := shellActivation L e (X b₀) a s B (X b₁, X b₂)
+    let J := shellIncrement L e (X b₀) (X b₁) a s + shellIncrement L e (X b₀) (X b₂) a s
+    q ∈ Set.Icc 0 1 ∧ Real.exp J * q + Real.exp (-(2*B)) = Real.exp J ∧
+      q ≤ flagBound (rate/32) β (pathFlagBudget α j rate (r^2/2) 2) j s := by
+  classical
+  intro rate L B q J
+  have hβ0 : 0 ≤ β := (by norm_num : (0 : ℝ) ≤ 1).trans hβ
+  have hrπ : r ≤ Real.pi := by
+    have h := hrbound.trans (curvedRegularRadius_le α j)
+    linarith only [h, hr, Real.two_le_pi]
+  have hInherited (p : Plaquette 4 (scaleIndex n (j+1))) (_ : p ∉ fluctuationPlaquettes n j)
+      (hp : ∃ i ∈ D, i ∈ fineSupport n j p) :
+      ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤
+        curvedHessianRate α j/1728 := by
+    obtain ⟨i,hi,hip⟩ := hp
+    have hc := hV (retainedPlaquette n (j+1) p)
+      ⟨i,hi,retainedPlaquette_dist_le_of_fineSupport n j p i hip⟩
+    apply le_trans _ hc
+    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [norm_quaternion_sub_one_sq, norm_quaternion_sub_one_sq]
+    have hh := referenceFamily_action_le_retainedPlaquette n V (j+1) p
+    simp only [plaquetteAction_apply] at hh
+    exact mul_le_mul_of_nonneg_left hh (by norm_num)
+  let bounds := HistoryBoundsOn.curved hα hα8 hβ hthermal V D hInherited
+    (budget := 2*β) (by positivity) (fun p => by
+      rw [plaquetteAction_apply]
+      exact (mul_le_mul_of_nonneg_left (potential_bounds _).2 hβ0).trans_eq (mul_comm β 2))
+  let extLog (c : κ) (i : NoiseIndex n j) : Vector :=
+    if i ∈ collar n j D \ D then logChart (X c i) else 0
+  have hlog (c : κ) (i : NoiseIndex n j) : ‖extLog c i‖ ≤ r := by
+    unfold extLog
+    split_ifs with hi
+    · exact (norm_logChart_lt_of_mem_chartBall hrπ (hX c i (mem_sdiff.mp hi).1
+        (mem_sdiff.mp hi).2)).le
+    · simpa only [norm_zero] using hr.le
+  let R : Chart κ :=
+    { n := n, j := j, α := α, width_pos := hα, β := β, retained := V,
+      region := D, bounds := bounds, r := r, radius_pos := hr, radius_le := hrbound,
+      exterior := extLog,
+      exterior_le := fun c i _ => (hlog c i).trans (by
+        change r ≤ curvedRegularRadius α j
+        linarith only [hr, hrbound]),
+      coefficient := fun c => if c = b₀ then 1 else 0,
+      coefficient_nonneg := fun c => by split_ifs <;> norm_num,
+      coefficient_sum := by simp }
+  have hX' (c : κ) (i : NoiseIndex n j) (hi : i ∈ collar n j D) (hD : i ∉ D) :
+      exteriorGroup R c i = X c i := by
+    have hx := hX c i hi hD
+    have he : expChart (logChart (X c i)) = X c i := by
+      obtain ⟨v,hv,hvX⟩ := hx
+      have hv' : ‖v‖ < r := by simpa only [Metric.mem_ball,dist_zero_right] using hv
+      rw [← hvX, logChart_expChart (hv'.trans_le hrπ)]
+    simpa only [exteriorGroup, R, extLog, ite_eq_left (mem_sdiff.mpr ⟨hi,hD⟩)] using he
+  have hterm (c : κ) (i : NoiseIndex n j) (_ : i ∉ R.region) :
+      R.β * potential (exteriorGroup R c i) ≤ β*r^2/2 := by
+    change β * potential (expChart (extLog c i)) ≤ β*r^2/2
+    have hp : potential (expChart (extLog c i)) ≤ r^2/2 := by
+      rw [potential_expChart]
+      have hcos := Real.one_sub_sq_div_two_le_cos (x := ‖extLog c i‖)
+      have hsq := pow_le_pow_left₀ (norm_nonneg _) (hlog c i) 2
+      linarith only [hcos, hsq]
+    exact (mul_le_mul_of_nonneg_left hp hβ0).trans_eq (by ring)
+  have hL (x y : NoiseConfig n j) (h : ∀ i ∈ collar n j D, i ∉ D → x i = y i) : L x = L y := by
+    simp only [L, regionalLogPartition, interactingWeight_eq_of_collar β α V D x y h]
+  have hinc (c : κ) : shellIncrement L e (X b₀) (X c) a s =
+      shellIncrement L e (exteriorGroup R b₀) (exteriorGroup R c) a s :=
+    shellIncrement_eq_of_collar D L hL e a s (fun i hi hD => (hX' b₀ i hi hD).symm)
+      (fun i hi hD => (hX' c i hi hD).symm)
+  have hq : q = shellActivation L e (exteriorGroup R b₀) a s B
+      (exteriorGroup R b₁, exteriorGroup R b₂) := by
+    dsimp only [q, shellActivation]
+    rw [hinc b₁, hinc b₂]
+  have hJ : J = shellIncrement L e (exteriorGroup R b₀) (exteriorGroup R b₁) a s +
+      shellIncrement L e (exteriorGroup R b₀) (exteriorGroup R b₂) a s := by
+    dsimp only [J]
+    rw [hinc b₁, hinc b₂]
+  have hs := thermal_shellActivation_spec R b₀ b₁ b₂ e a s
+    (P := β*r^2/2) le_rfl hterm
+  have hb := thermal_shellActivation_le_flagBound R b₀ b₁ b₂ e a s hβ
+    (P := β*r^2/2) (P₀ := r^2/2) (u₀ := 2) le_rfl (by positivity) (by norm_num)
+    (le_of_eq (by ring)) (le_of_eq (mul_comm 2 β)) hterm
+  rw [hq, hJ]
+  exact ⟨hs.1, hs.2.2, hb⟩
 
 private theorem groupField_closedEmbedding (R : Chart κ) :
     Topology.IsClosedEmbedding R.groupField := by

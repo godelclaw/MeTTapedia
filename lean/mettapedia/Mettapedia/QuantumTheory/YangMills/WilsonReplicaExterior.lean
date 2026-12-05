@@ -571,14 +571,16 @@ private def exteriorChart (bounds : HistoryBounds n j α β V) (hα : 0 < α)
   width_pos := hα
   β := β
   retained := V
-  bounds := bounds
   region := U
+  bounds := bounds.restrict (Finset.subset_univ U)
   r := r
   radius_pos := hr
   radius_le := hrbound
   exterior := fun c i => logChart (X c i)
   exterior_le := fun c i _ => (norm_logChart_lt_of_mem_chartBall (radius_le_pi bounds hrbound) (hX c i)).le.trans
-    (by linarith only [hrbound,hr])
+    (by
+      change r ≤ bounds.radius
+      linarith only [hrbound,hr])
   coefficient := fun c => if c = a then 1 else 0
   coefficient_nonneg := fun c => by split_ifs <;> norm_num
   coefficient_sum := by simp
@@ -634,19 +636,9 @@ private theorem shellIncrement_clip (b : E) (c : Bool × Bool) (a : Fin (boundar
     (L : NoiseConfig n j → ℝ) (hL : ∀ x y, (∀ i ∈ collar n j D, i ∉ D → x i = y i) → L x = L y) :
     shellIncrement L (boundaryOrder P B) (pinExterior P ξ) (exteriorData P B ξ b c) a s =
     shellIncrement L (boundaryOrder P B) (exteriorClip D (pinExterior P ξ))
-      (exteriorClip D (exteriorData P B ξ b c)) a s := by
-  have hpatch (S : Finset (NoiseIndex n j)) :
-      L (patchedExterior S (pinExterior P ξ) (exteriorData P B ξ b c)) =
-        L (patchedExterior S (exteriorClip D (pinExterior P ξ)) (exteriorClip D (exteriorData P B ξ b c))) := by
-    apply hL
-    intro i hi hd
-    simp only [patchedExterior_apply, exteriorClip_eq _ hi hd]
-  have hinc (t : ℕ) : exteriorIncrement L (pinExterior P ξ) (exteriorData P B ξ b c)
-        (boundaryOrder P B a) (earlierBall (boundaryOrder P B) a t) =
-      exteriorIncrement L (exteriorClip D (pinExterior P ξ)) (exteriorClip D (exteriorData P B ξ b c))
-        (boundaryOrder P B a) (earlierBall (boundaryOrder P B) a t) := by
-    simp only [exteriorIncrement, hpatch]
-  cases s <;> simp only [shellIncrement,hinc]
+      (exteriorClip D (exteriorData P B ξ b c)) a s :=
+  shellIncrement_eq_of_collar D L hL (boundaryOrder P B) a s
+    (fun _ hi hd => (exteriorClip_eq _ hi hd).symm) (fun _ hi hd => (exteriorClip_eq _ hi hd).symm)
 
 /-- On a realized regular exterior the flags are the exact baseline
 splits, and their probabilities obey the volume-independent row envelope. -/

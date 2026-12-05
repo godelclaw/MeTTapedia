@@ -295,29 +295,44 @@ private lemma card_touchedPlaquettes_le (n j : ℕ) (S : Finset (NoiseIndex n j)
     simpa only [Nat.mul_comm] using card_biUnion_le_card_mul S _ 64
       (fun i _ => fine_incidence_le n j i))
 
-private lemma referenceFamily_action_le (n : ℕ) (V : Field n) {ε : ℝ}
-    (hV : ∀ p, plaquetteAction p V ≤ ε) :
-    ∀ j (p : Plaquette 4 (scaleIndex n j)), plaquetteAction p (referenceFamily n V j) ≤ ε := by
+/-- The retained plaquette whose action bounds an inherited face. -/
+def retainedPlaquette (n : ℕ) : (j : ℕ) → Plaquette 4 (scaleIndex n j) → Plaquette 4 n
+  | 0, p => p
+  | j+1, p => retainedPlaquette n j (lowerSite p.1, p.2)
+
+theorem referenceFamily_action_le_retainedPlaquette (n : ℕ) (V : Field n) :
+    ∀ j (p : Plaquette 4 (scaleIndex n j)),
+      plaquetteAction p (referenceFamily n V j) ≤ plaquetteAction (retainedPlaquette n j p) V := by
   intro j
   induction j with
-  | zero => exact hV
+  | zero => intro p; exact le_rfl
   | succ j ih =>
     intro p
-    change plaquetteAction p (referenceLift (referenceFamily n V j)) ≤ ε
+    change plaquetteAction p (referenceLift (referenceFamily n V j)) ≤
+      plaquetteAction (retainedPlaquette n j (lowerSite p.1, p.2)) V
     exact (SU2WilsonAssembly.ScaleTwo.TreeGauge.plaquetteAction_referenceLift_le _ _ p).trans (ih _)
 
-/-- A pointwise retained curvature bound pays only the touched plaquettes,
-with a coefficient independent of volume, depth and the root set. -/
-theorem referenceDebit_le (n j : ℕ) (V : Field n) (S : Finset (NoiseIndex n j))
-    {ε : ℝ} (hε : 0 ≤ ε) (hV : ∀ p, plaquetteAction p V ≤ ε) :
+/-- Pay the reference debit using only retained ancestors of touched
+plaquettes. The coefficient is independent of volume and depth. -/
+theorem referenceDebit_le_of_retained (n j : ℕ) (V : Field n) (S : Finset (NoiseIndex n j))
+    {ε : ℝ} (hε : 0 ≤ ε)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j+1)), (∃ i ∈ S, i ∈ fineSupport n j p) →
+      plaquetteAction (retainedPlaquette n (j+1) p) V ≤ ε) :
     referenceDebit n j V S ≤ 64 * ε * S.card := by
   have h := sum_le_sum (s := touchedPlaquettes n j S)
-    (fun p _ => referenceFamily_action_le n V hV (j + 1) p)
+    (fun p hp => (referenceFamily_action_le_retainedPlaquette n V (j+1) p).trans
+      (hV p (mem_filter.mp hp).2))
   simp only [sum_const, nsmul_eq_mul] at h
   have hcard : ((touchedPlaquettes n j S).card : ℝ) ≤ 64 * S.card := by
     exact_mod_cast card_touchedPlaquettes_le n j S
   unfold referenceDebit
   nlinarith only [h, mul_le_mul_of_nonneg_right hcard hε]
+
+/-- A global retained curvature bound is sufficient for the reference debit. -/
+theorem referenceDebit_le (n j : ℕ) (V : Field n) (S : Finset (NoiseIndex n j))
+    {ε : ℝ} (hε : 0 ≤ ε) (hV : ∀ p, plaquetteAction p V ≤ ε) :
+    referenceDebit n j V S ≤ 64 * ε * S.card :=
+  referenceDebit_le_of_retained n j V S hε (fun _ _ => hV _)
 
 private lemma untouched_action_eq (n j : ℕ) (V : Field n) (S : Finset (NoiseIndex n j))
     (u : NoiseConfig n j) (hu : ∀ i ∉ S, u i = 1)
