@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3f5d514b927cec136a9d7032f41f4c5e68f0fd42/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3f5d514b927cec136a9d7032f41f4c5e68f0fd42/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3f5d514b927cec136a9d7032f41f4c5e68f0fd42/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3f5d514b927cec136a9d7032f41f4c5e68f0fd42/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -102,7 +102,9 @@ exterior can induce a connected birth of volume-order size. Transverse
 modes force connected cutoff failures with held chords below any fixed
 positive fraction of the cutoff.
 At a fixed next target with thermal halos, the exact completed-reference
-quotient pays current marks through four ordered responses.
+quotient pays current marks through four ordered responses. A regular
+annulus screens these normalized activities exponentially in its radius
+under the uncut Haar law.
 Other examples exhibit a rough trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
@@ -48473,6 +48475,187 @@ reference denominator. The literal dependence on exterior data
 still requires a connected physical support expansion and a bound
 for the signed sector sum.
 
+\paragraph{Uncut screening of the normalized activities.}
+\label{par:ym-uncut-annular-screening}
+Use the fixed-next-target ensemble of
+\eqref{eq:ym-reverse-normalized-cutoff-four}. Let \(r\geq R\) be an
+integer, with the current torus side greater than \(32r+2\). Take
+the physical reads of the free mask and marked faces in \(B_r\).
+Two held profiles \(\xi,\widetilde\xi\) induce the same current field
+in \(B_{16r}\) for each common free tuple. In the annulus between
+\(B_r\) and \(B_{15r}\), their wholly held current plaquette chords
+are at most \(C_{\rm ann}\theta\) for a fixed \(C_{\rm ann}\).
+Keep the two original local halos, the sources and the common next
+target. The two profiles can differ arbitrarily outside \(B_{16r}\).
+All statements below use the same free coordinates at both profiles.
+
+There are \(c,C>0\) and a coupling floor before the volume, \(r\), masks,
+profiles, source selections and rotation frames, such that the full
+older Haar ratios obey
+\begin{equation}\label{eq:ym-uncut-annular-incoming-ratio}
+ \left|\log\frac{W_2(U_\xi(u))}{W_2(U_\xi(v))}
+       -\log\frac{W_2(U_{\widetilde\xi}(u))}{W_2(U_{\widetilde\xi}(v))}\right|
+ \leq C(1+\beta)^4(1+r)^{12}e^{-cr}
+\end{equation}
+for arbitrary free tuples \(u,v\). The rate holds for every allowed
+annulus radius at the same coupling floor.
+
+\emph{The full older annular kernel.}
+Use the common old coordinates of \eqref{eq:ym-annular-forward-density}.
+Let \(J\) be the free older roots between radii \(4r\) and \(12r\).
+The factors reading \(J\) define its full Haar kernel \(K_J(x,y)\),
+where \(x,y\) are the inner and outer relative roots. The remaining
+primitive factors separate into inner and outer weights. For any
+four corner costs with \(x,x_0\) and \(y,y_0\), the interior cost
+is \(H_{00}+sL_-+t L_+\) on the affine rectangle \([0,1]^2\).
+Each primitive read meets at most one side. The two cost increments
+\(L_-,L_+\) read the respective short interior boundaries of \(J\).
+They have supremum at most \(C\beta(1+r)^4\). This counts the exact
+kernel normalizers among the primitive factors.
+
+Use the maximizing-shell comparison for
+\eqref{eq:ym-full-domain-local-root-moment} with the roots outside
+\(J\) pinned at a corner. For an erased free shell, each of the two
+cost bounds is an inequality on a difference of costs. Take the
+convex combination of the four inequalities with the weights of the
+affine rectangle, using the pointwise maximum of the four deterministic
+debits. This gives the same shell proof for \(H_{00}+sL_-+tL_+\).
+All exterior old angles have the compact-group bound. Any root set
+\(S\) between radii \(5r\) and \(11r\) has debit at most
+\(C|S|(\theta^2+e^{-a_0r/2})\), uniformly in the four pinned profiles.
+Use the fixed root moment rate and a fixed regular chart radius
+\(r_c>0\) with \(3r_c\leq\operatorname{curvedRegularRadius}(4,1)\).
+For two independent copies from the uncut affine law, let \(B\)
+be the union of their radius-\(r_c\) failures in that middle region.
+The every-set occupation bound is \(\Pr(S\subseteq B)\leq\rho_\beta^{|S|}\)
+with \(\rho_\beta=e^{-c_0\beta}\) at a uniform floor. Indeed
+\(\beta\theta^2=p^2=o(\beta)\) and \(\beta e^{-a_0r/2}\leq1\).
+The two choices of witnessing copy per root are absorbed in the floor.
+
+\emph{The crossing probability in the full pair law.}
+In both replicas disintegrate over the exterior of the free region
+between radii \(6r\) and \(10r\) with the fixed stencil collar of \(B\)
+removed. In the interior both groups lie in the same regular log balls.
+All short exterior reads touching the interior are regular. They
+are in the tested failure region, farther than a stencil from the
+two affine increments. Thus the local pressure split
+\path{curved_shellActivation_on_collar} of \ymlean{WilsonReplicaChart}
+applies to the literal cap integral. Its inherited curvature inputs
+meet the local smallness threshold at large \(\beta\). The affine
+increments remain in the exterior-only weight. The union event
+outside the interior belongs to the exterior pair, where it is
+invariant under swapping replicas at any root.
+
+Join the exterior root reads in the two deterministic bands into
+two separate vertices. Every other exterior root has a bad witness
+in \(B\) within one stencil collar. Use short edges for the
+exterior-only primitive factors. Use the exact pressure split into
+the constant vacuum and its positive remainder for each exterior
+shell, keeping the conditional activation envelope
+\(C_L(1+\beta)^2 e^{-s_0 m}\) at radius \(m\), for fixed \(s_0>0\).
+An active shell joins the exterior reads in its projected ball.
+This changes no normalization of the pair law. The covariance
+of \(L_-,L_+\) is half the mean product of their two copy differences.
+At fixed flags it cancels by swapping the inner component unless
+the two deterministic bands are connected. Both score supports
+are entirely exterior. The two original endpoint costs and all
+exterior-only weights stay in this switching identity.
+
+For a fixed step between two witness ports, use the weight
+\(e^{\nu d_0}\) with \(0<\nu<s_0/4\). Let \(N(u)\leq C_N(1+u)^4\)
+bound the projected root count in a ball of radius \(u\), and let \(h\)
+bound the fixed collar enlargements. The weighted step row is at
+most \(L_\beta=C_*(1+\beta)^2\). In addition to the fixed short row,
+the candidate flag center and exit contribute a finite row bounded by
+\[
+ C_L(1+\beta)^2\sum_{m\geq0}
+ N(m+h)^2e^{2\nu(m+h)-s_0m}.
+\]
+A shortest connecting path, in the incidence graph of witnesses,
+flags and the two bands, visits each internal bad root and each
+flag at most once. The conditional flag probabilities and the
+joint occupation bound pay the product of their prices. Count
+from an inner band port, of which there are at most \(C(1+r)^4\).
+Dropping simplicity after applying the pattern bound gives the row
+\(L_\beta/(1-L_\beta\rho_\beta)\), with \(L_\beta\rho_\beta\leq1/2\)
+at a larger floor. Each path spans projected length at least
+\(4r-O(h)\), counting steps between ports of the two bands and
+the intermediate witness roots. Thus the connection probability
+is at most \(C(1+r)^4(1+\beta)^2 e^{-cr}\).
+
+Integrate the covariance of the two cost increments over the
+affine rectangle. This yields the uniform logarithmic rectangle
+bound \(C(1+\beta)^4(1+r)^{12}e^{-cr}\) for \(K_J\). The kernel here
+integrates all of \(J\) with uncut Haar. Apply
+\path{abs_log_marked_ratio_sub_le} in \ymlean{WilsonAnnularComparison}
+to both outer weights with the same inner kernel and the two free
+tuples as inner marks. Their arbitrary exterior normalizing
+constants cancel. This proves \eqref{eq:ym-uncut-annular-incoming-ratio}.
+
+\emph{Screening the reference-normalized density.}
+Let \(B_\xi=e^{-\beta'E}K e^{Q+z\beta J_P}\) be the reference weight.
+Use evaluated weights in the common free coordinates, with trial
+tuple \(u^0\) giving \(U^0\). Put
+\[
+ a_\xi(u)=A_\xi(u)/A_\xi(u^0),\qquad
+ b_\xi(u)=B_\xi(u)/B_\xi(u^0),\qquad
+ f_\xi=\frac{\chi_M A_\xi}{\Lambda_\xi Z_{R,\xi}}
+      =\frac{\chi_M a_\xi}{\int b_\xi\,dH_D}.
+\]
+The common cutoff depends only on the free tuple and shared local
+reads. In the logarithms of the trial-relative weights, all factors
+missing the free mask cancel. The outgoing kernel and physical
+source then have identical increments at the two profiles. Each
+remaining reference or selected-source word that differs must both
+read the mask and exit the common box. The absolute winding row
+bounds its sum by \(C\beta |D| e^{-c r}\), with the original words
+and source coefficients. For the complete energy this is also
+\path{integerEnergy_rectangle} in \ymlean{WilsonReferenceBoundaryLocality}.
+By \eqref{eq:ym-uncut-annular-incoming-ratio}, the sums of the two
+absolute log-ratio bounds for \(a_\xi,b_\xi\) are at most
+\(\varepsilon_r=C(1+\beta)^4(1+r)^{12}e^{-cr}\), adjusting the rates.
+\path{integral_abs_marked_normalizations_sub_le} in
+\ymlean{WilsonAnnularComparison} compares the original densities
+in total variation at cost \((e^{\varepsilon_r}-1)\int f_{\widetilde\xi}\,dH_D\).
+
+For four ordered responses, test only current and next slots in
+\(B_{2r}\) with the footprint of \eqref{eq:ym-reverse-normalized-cutoff-four}.
+In a common thermal rotation neighborhood of these slots the
+logarithm of the ratio of the two smooth normalized weights has
+supremum \(\varepsilon_r\), with enlarged fixed thermal constants.
+Its whole-group ordered derivatives through degree five have
+polynomial bounds per word in \(1+\beta\). These follow by the
+normalized moment identities for the two reference partitions,
+the bounded local kernel scores and the absolute differentiated
+winding rows, as in \eqref{eq:ym-second-varying-trial-cutoff}.
+Use forward differences of step \(\varepsilon_r^{1/5}\), which
+lies inside the common thermal neighborhood at large fixed \(C_R\).
+The order-\(k\) difference quotients cost at most
+\(2^k\varepsilon_r^{1-k/5}\). The order-\(k+1\) bound controls
+their errors by a polynomial times \(\varepsilon_r^{1/5}\), for
+\(k\leq4\). Use independent parameters in the prescribed rotation
+order, also for repeated links. Applying the product rule to the
+exponential of this log ratio minus one, times
+\(f_{\widetilde\xi}\), preserves the original cutoff jets. Equation
+\eqref{eq:ym-reverse-normalized-cutoff-four} then pays the integrated
+derivatives of that factor. The remaining polynomial in
+\((1+\beta),(1+r),(1+m)\) is absorbed by enlarging \(C_R\) and the
+coupling floor. For some fixed \(c_1>0\) this gives
+\begin{equation}\label{eq:ym-uncut-annular-marked-four}
+ \sum_{k=0}^4\beta^{-k/2}\sum_{\mathbf w\in\Sigma^k}
+ \sup_{\text{unit frames}}\int |D_{\mathbf w}(f_\xi-f_{\widetilde\xi})|\,dH_D
+ \leq C e^{-c_1 r-vp^2m/16}.
+\end{equation}
+Use the bound twice for the mixed finite difference in two patches
+when the farther edit is beyond the common box and both choices
+of the other edit preserve the annular hypotheses. At most twice
+the right side is needed. The test is necessary for supported
+activities. \path{norm_mixed_support_sum_le} in
+\ymlean{WilsonDenseCutComparison} shows that in any such expansion
+the mixed difference uses only the summands that read both patches,
+with factor four in their integrated norm. This annular estimate
+does not provide an expansion summable by support cardinality.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -56975,6 +57158,15 @@ The fixed-next-target Haar comparison in
 uses these ingredients analytically, with both sources kept and all
 older roots integrated. Its thermal test-window estimate leaves the
 support expansion of the exterior dependence open.
+\path{integral_abs_marked_normalizations_sub_le} in
+\ymlean{WilsonAnnularComparison} compares two marked densities against
+their two exact reference partitions.
+\path{norm_mixed_support_sum_le} in \ymlean{WilsonDenseCutComparison}
+filters a mixed boundary difference by the supports that read both edits.
+The uncut annular switching estimate
+\eqref{eq:ym-uncut-annular-incoming-ratio}--\eqref{eq:ym-uncut-annular-marked-four}
+uses the positive pressure split and these comparisons analytically.
+Its coefficient is uniform in the annulus radius at the same coupling floor.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

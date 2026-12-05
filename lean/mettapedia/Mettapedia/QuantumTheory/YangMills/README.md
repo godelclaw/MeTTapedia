@@ -5392,6 +5392,13 @@ under a local thermal halo of the free mask and a smaller threshold near
 the marks. Both older Haar layers are integrated with the complete winding
 source and physical tilt retained. The test-window price leaves literal
 exterior support summation open.
+[`WilsonAnnularComparison`](WilsonAnnularComparison.lean) checks the marked
+density comparison with separate exact reference partitions. The analytic
+screening argument uses the full pair Haar law to bound crossings of an
+arbitrarily wide regular annulus, then transfers this rate to changes in the
+normalized marked density and four local responses. The mixed-difference
+lemma in `WilsonDenseCutComparison` shows that only terms reading both
+boundary edits contribute to the corresponding support test.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

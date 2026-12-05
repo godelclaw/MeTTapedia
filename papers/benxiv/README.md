@@ -1970,6 +1970,13 @@ the exact completed-reference denominator. It keeps both sources and
 integrates both older layers. The bound uses a local thermal halo of the
 free mask and a smaller thermal threshold around the marks. An expansion
 over the literal exterior supports remains open.
+[Annular comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAnnularComparison.lean)
+also checks total variation between marked densities under their separate
+literal reference partitions. In the analytic application, a regular
+annulus screens arbitrary distant profile changes, including in the four
+ordered responses of the uncut normalized density. The comparison uses
+the joint occupation and pressure-flag crossing bound at a coupling
+floor independent of the annulus radius.
 [Regional source and energy estimates](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalReserveDebit.lean)
 retain the exact source multiplier and pay selected faces at adjacent
 levels through the older cost and the contributing kernel rows.
