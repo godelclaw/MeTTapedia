@@ -54,6 +54,21 @@ theorem paddedJoint_eq_pad (D : Finset κ) (A : Matrix ι ι ℂ) (B : Matrix ι
   · by_cases hi : i ∈ D <;> by_cases hj : j ∈ D <;> by_cases hij : i = j <;>
       simp_all [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, one_apply]
 
+/-- The two principal masks act independently. Inactive coordinates on
+either side contribute identity, and a cross entry reads both mask bits. -/
+theorem paddedJoint_eq_pad_disjSum (O : Finset ι) (D : Finset κ) (A : Matrix ι ι ℂ)
+    (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (K : Matrix κ κ ℂ) :
+    paddedJoint (pad O A) (freeProjection O * B) (C * freeProjection O) K (freeProjection D) =
+      pad (O.disjSum D) (fromBlocks A B C K) := by
+  ext (i | i) (j | j)
+  · simp [pad, paddedJoint, one_apply]
+  · by_cases hi : i ∈ O <;> by_cases hj : j ∈ D <;>
+      simp [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, hi, hj]
+  · by_cases hi : i ∈ D <;> by_cases hj : j ∈ O <;>
+      simp [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, hi, hj]
+  · by_cases hi : i ∈ D <;> by_cases hj : j ∈ D <;> by_cases hij : i = j <;>
+      simp_all [pad, paddedJoint, freeProjection, diagonal_mul, mul_diagonal, one_apply]
+
 private theorem paddedSchur_eq (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
     (K P : Matrix κ κ ℂ) :
     P * K * P + (1 - P) - (P * C) * A⁻¹ * (B * P) = paddedSchur A B C K P := by
@@ -67,6 +82,14 @@ theorem det_paddedJoint (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matri
     (paddedJoint A B C K P).det = A.det * (paddedSchur A B C K P).det := by
   let _ := hA.invertible
   rw [paddedJoint, det_fromBlocks₁₁, Matrix.invOf_eq_nonsing_inv, paddedSchur_eq]
+
+/-- A separately masked older block contributes its exact determinant. -/
+theorem det_pad_disjSum (O : Finset ι) (D : Finset κ) (A : Matrix ι ι ℂ)
+    (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (K : Matrix κ κ ℂ) (hA : IsUnit (pad O A)) :
+    (pad (O.disjSum D) (fromBlocks A B C K)).det = (pad O A).det *
+      (paddedSchur (pad O A) (freeProjection O * B) (C * freeProjection O) K
+        (freeProjection D)).det := by
+  rw [← paddedJoint_eq_pad_disjSum, det_paddedJoint _ _ _ _ _ hA]
 
 /-- Solving with the joint covariance includes the older part of the source. -/
 theorem current_joint_solve (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
@@ -92,6 +115,50 @@ theorem current_covariance (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Ma
       (paddedSchur A B C K P)⁻¹ *ᵥ g := by
   simpa using current_joint_solve A B C K P hA hS 0 g
 
+/-- The current block of the inverse with both masks imposed is the
+inverse of the actual padded Schur precision. -/
+theorem current_covariance_pad_disjSum (O : Finset ι) (D : Finset κ) (A : Matrix ι ι ℂ)
+    (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (K : Matrix κ κ ℂ) (hA : IsUnit (pad O A))
+    (hS : IsUnit (paddedSchur (pad O A) (freeProjection O * B) (C * freeProjection O) K
+      (freeProjection D))) (g : κ → ℂ) :
+    ((pad (O.disjSum D) (fromBlocks A B C K))⁻¹ *ᵥ Sum.elim 0 g) ∘ Sum.inr =
+      (paddedSchur (pad O A) (freeProjection O * B) (C * freeProjection O) K
+        (freeProjection D))⁻¹ *ᵥ g := by
+  rw [← paddedJoint_eq_pad_disjSum, current_covariance _ _ _ _ _ hA hS]
+
+open Mettapedia.ProbabilityTheory.GaussianQuadraticElimination (quadratic)
+
+/-- The Schur precision inherits the joint lower bound by evaluating
+the form on the stationary older lift of a current direction. -/
+theorem paddedSchur_quadratic_lower (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
+    (K P : Matrix κ κ ℂ) (hA : IsUnit A) {g : ℝ} (hg : 0 ≤ g)
+    (h : ∀ v : ι ⊕ κ → ℂ, g * (∑ i, ‖v i‖ ^ 2) ≤ quadratic (paddedJoint A B C K P) v)
+    (y : κ → ℂ) :
+    g * (∑ i, ‖y i‖ ^ 2) ≤ quadratic (paddedSchur A B C K P) y := by
+  let w := A⁻¹ *ᵥ ((B * P) *ᵥ y)
+  let v := Sum.elim (-w) y
+  have hw : A *ᵥ w = (B * P) *ᵥ y := by
+    change A *ᵥ (A⁻¹ *ᵥ ((B * P) *ᵥ y)) = _
+    rw [mulVec_mulVec, Matrix.mul_nonsing_inv A ((Matrix.isUnit_iff_isUnit_det A).mp hA),
+      Matrix.one_mulVec]
+  have hv : paddedJoint A B C K P *ᵥ v =
+      Sum.elim (0 : ι → ℂ) (paddedSchur A B C K P *ᵥ y) := by
+    rw [paddedJoint, fromBlocks_mulVec, ← paddedSchur_eq]
+    change Sum.elim (A *ᵥ (-w) + (B * P) *ᵥ y)
+      ((P * C) *ᵥ (-w) + (P * K * P + (1 - P)) *ᵥ y) = _
+    rw [Matrix.mulVec_neg, hw, neg_add_cancel]
+    congr 1
+    simp only [w, Matrix.mulVec_neg, Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.mul_assoc]
+    abel
+  have hq : quadratic (paddedJoint A B C K P) v = quadratic (paddedSchur A B C K P) y := by
+    unfold quadratic
+    rw [hv]
+    simp [dotProduct, Fintype.sum_sum_type, v]
+  have hmass : (∑ i, ‖y i‖ ^ 2) ≤ ∑ i, ‖v i‖ ^ 2 := by
+    simp only [Fintype.sum_sum_type, v, Sum.elim_inr, Sum.elim_inl, Pi.neg_apply, norm_neg]
+    exact le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+  exact (mul_le_mul_of_nonneg_left hmass hg).trans ((h v).trans_eq hq)
+
 /-- Applying the joint inverse to the force of held current values gives
 the same shifted current vector as applying the Schur inverse. The factor
 from the common Gaussian scaling can be included in the held vector. -/
@@ -108,6 +175,45 @@ theorem current_solve_held (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Ma
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc]
     abel
   rw [Matrix.mulVec_mulVec, ← Matrix.sub_mulVec, hforce]
+
+open Finset
+
+omit [Fintype ι] [Fintype κ] in
+/-- Removing disjoint releases with disjoint enlarged reads changes the
+older mask by the union of the changes for the individual releases. -/
+theorem biUnion_sdiff_eq_of_disjoint_neighborhoods {ν : Type*}
+    (D : Finset κ) (I : Finset ν) (cut : ν → Finset κ) (near : κ → Finset ι)
+    (hdis : (I : Set ν).PairwiseDisjoint (fun i => (cut i).biUnion near)) :
+    (D \ I.biUnion cut).biUnion near =
+      D.biUnion near \ I.biUnion (fun i => D.biUnion near \ (D \ cut i).biUnion near) := by
+  classical
+  ext r
+  constructor
+  · intro hr
+    obtain ⟨j, hj, hjr⟩ := mem_biUnion.mp hr
+    obtain ⟨hjD, hjI⟩ := mem_sdiff.mp hj
+    refine mem_sdiff.mpr ⟨mem_biUnion.mpr ⟨j, hjD, hjr⟩, ?_⟩
+    intro h
+    obtain ⟨i, hi, hdiff⟩ := mem_biUnion.mp h
+    exact (mem_sdiff.mp hdiff).2 (mem_biUnion.mpr
+      ⟨j, mem_sdiff.mpr ⟨hjD, fun hjc => hjI (mem_biUnion.mpr ⟨i, hi, hjc⟩)⟩, hjr⟩)
+  · intro hr
+    obtain ⟨hO, hdiff⟩ := mem_sdiff.mp hr
+    obtain ⟨j, hjD, hjr⟩ := mem_biUnion.mp hO
+    by_cases hj : j ∈ I.biUnion cut
+    · obtain ⟨i, hi, hjc⟩ := mem_biUnion.mp hj
+      have hkeep : r ∈ (D \ cut i).biUnion near := by
+        by_contra h
+        exact hdiff (mem_biUnion.mpr ⟨i, hi, mem_sdiff.mpr ⟨hO, h⟩⟩)
+      obtain ⟨k, hk, hkr⟩ := mem_biUnion.mp hkeep
+      obtain ⟨hkD, hki⟩ := mem_sdiff.mp hk
+      refine mem_biUnion.mpr ⟨k, mem_sdiff.mpr ⟨hkD, ?_⟩, hkr⟩
+      intro h
+      obtain ⟨i', hi', hkc⟩ := mem_biUnion.mp h
+      have hne : i ≠ i' := fun he => hki (he ▸ hkc)
+      exact Finset.disjoint_left.mp (hdis hi hi' hne)
+        (mem_biUnion.mpr ⟨j, hjc, hjr⟩) (mem_biUnion.mpr ⟨k, hkc, hkr⟩)
+    · exact mem_biUnion.mpr ⟨j, mem_sdiff.mpr ⟨hjD, hj⟩, hjr⟩
 
 section HeldOlderRoots
 
