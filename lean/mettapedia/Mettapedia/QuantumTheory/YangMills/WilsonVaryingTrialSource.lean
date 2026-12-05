@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalReserveDebit
 import Mettapedia.QuantumTheory.YangMills.WilsonSecondGeneratedSources
+import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
 
 /-!
 # Varying-trial cutoff prices for the second generated Wilson law
@@ -19,7 +20,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 1400000
 
 open Finset MeasureTheory
-open scoped Classical Topology
+open scoped Classical Topology Quaternion
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonVaryingTrialSource
 
@@ -275,5 +276,88 @@ theorem averaged_thermal_cutoff_le (n j : ℕ) {β β' t p v δ : ℝ}
     ring
   rw [hscale]
   nlinarith only [mul_le_mul_of_nonneg_right hspend (show 0 ≤ (M.card : ℝ) by positivity)]
+
+open WilsonMatchedCollar (collarActual collarReference collarReference_pos collarClassicalTrial
+  outgoingCost exp_neg_outgoingCost_eq trialMatchedWeight reverse_collar_partition_ge_of_negative_cost
+  trialMatchedWeight_collar_apply)
+open SU2WilsonAveragedLaplace (History relativeDensity linkCount)
+open SU2WilsonAveragedKernel (rho rho_pos)
+
+private def completedReference (n : ℕ) : C(Field (doubleIndex n), ℝ) :=
+  ⟨integerEnergy 1 univ, by fun_prop⟩
+
+/-- The two incoming kernels read the marked trial and the outgoing
+kernel reads the original current field. -/
+def classicalResetCost (n : ℕ) (V : Field n) (M : Finset (Site 4 (doubleIndex n))) :
+    C(Field (doubleIndex n) × History (doubleIndex n) 1, ℝ) :=
+  collarClassicalTrial n 1 V (ContinuousMap.id _) (completedReference n)
+    ((resetMarkedLinks M).curry V)
+
+/-- A strict classical trial forces an exponential reverse denominator
+ratio for the literal uncut weights at the second Wilson marginal. The
+coupling threshold in this implication is for the given finite geometry. -/
+theorem reverse_denominator_ge_of_negative_reset_cost (n : ℕ) (V : Field n)
+    (M : Finset (Site 4 (doubleIndex n)))
+    (w : Field (doubleIndex n) × History (doubleIndex n) 1) {δ : ℝ}
+    (hδ : 0 < δ) (hw : classicalResetCost n V M w ≤ -δ) :
+    ∃ B > 0, ∀ β ≥ B,
+      Real.exp (β * δ / 2) ≤
+        marginal volume (matchedWeight n 1 β β 0 ∅ (resetMarkedLinks M)) V /
+          coarseDensity n (4 * β) (tiltedPrior n 1 β β 0 ∅) V := by
+  let U := ContinuousMap.id (Field (doubleIndex n))
+  let E := completedReference n
+  let trial := (resetMarkedLinks M).curry V
+  obtain ⟨B, hB, h⟩ := reverse_collar_partition_ge_of_negative_cost
+    volume n 1 V U E trial w hδ hw
+  refine ⟨B, hB, fun β hβ => ?_⟩
+  let A := collarActual n 1 β V U
+  let R := collarReference n β V U E
+  let P := trialMatchedWeight A R (collarReference_pos n β V U E) trial
+  let W := tiltedPrior n 1 β β 0 ∅
+  let Z := coarseDensity n (4 * β) W
+  let Zstar := marginal volume (matchedWeight n 1 β β 0 ∅ (resetMarkedLinks M))
+  let k := rho (4 * β) (1 : ℍ) 1
+  let b := k ^ linkCount (doubleIndex n) 1 * k ^ Fintype.card (Link 4 n)
+  have hb : 0 < b := mul_pos (pow_pos (rho_pos _ _ _) _) (pow_pos (rho_pos _ _ _) _)
+  have hW (u : Field (doubleIndex n)) : W u = secondPrior n β u := by
+    simp [W, tiltedPrior, windingWeight]
+  have hPrior (u : Field (doubleIndex n)) :
+      relativeDensity (doubleIndex n) 1 β 4 u =
+        secondPrior n β u / k ^ linkCount (doubleIndex n) 1 := rfl
+  have hA : (∫ u, A u) = Z V / b := by
+    calc
+      _ = ∫ u, (W u * SU2WilsonAveragedBlock.density n (4 * β) (V,u)) / b := by
+        apply integral_congr_ae (ae_of_all _ (fun u => ?_))
+        change relativeDensity (doubleIndex n) 1 β 4 u *
+          Real.exp (-outgoingCost n (4 * β) V u) = _
+        rw [hPrior, exp_neg_outgoingCost_eq, hW]
+        exact div_mul_div_comm _ _ _ _
+      _ = _ := integral_div _ _
+  have hP : (∫ u, P u) = Zstar V / b := by
+    calc
+      _ = ∫ u, matchedWeight n 1 β β 0 ∅ (resetMarkedLinks M) (V,u) / b := by
+        apply integral_congr_ae (ae_of_all _ (fun u => ?_))
+        dsimp only [P, A, R]
+        rw [trialMatchedWeight_collar_apply, sub_eq_add_neg, Real.exp_add,
+          exp_neg_outgoingCost_eq, hPrior]
+        change (secondPrior n β (trial u) / k ^ linkCount (doubleIndex n) 1) *
+            (SU2WilsonAveragedBlock.density n (4 * β) (V,u) /
+              k ^ Fintype.card (Link 4 n) * Real.exp (-(β * (E u - E (trial u))))) = _
+        simp only [matchedWeight, windingWeight, ContinuousMap.coe_mk, zero_mul, Real.exp_zero,
+          mul_one]
+        have he : -(β * (E u - E (trial u))) =
+            β * (integerEnergy 1 univ ((resetMarkedLinks M) (V,u)) - integerEnergy 1 univ u) := by
+          change -(β * (integerEnergy 1 univ u -
+            integerEnergy 1 univ ((resetMarkedLinks M) (V,u)))) = _
+          ring
+        have htrial : trial u = resetMarkedLinks M (V,u) := rfl
+        rw [he, htrial, ← mul_assoc, div_mul_div_comm, div_mul_eq_mul_div]
+        dsimp only [b]
+        ring
+      _ = _ := integral_div _ _
+  have hβ' := h β hβ
+  change Real.exp (β * δ / 2) ≤ (∫ u, P u) / ∫ u, A u at hβ'
+  rw [hA, hP, div_div_div_cancel_right₀ hb.ne'] at hβ'
+  exact hβ'
 
 end Mettapedia.QuantumTheory.YangMills.WilsonVaryingTrialSource

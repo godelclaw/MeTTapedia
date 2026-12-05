@@ -543,7 +543,7 @@ section ReverseComparison
 
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock
 open SU2WilsonBlockPilot (SU2)
-open SU2WilsonAveragedKernel (Z pairing rho weight weight_pos Z_pos)
+open SU2WilsonAveragedKernel (Z pairing rho rho_pos weight weight_pos Z_pos)
 open SU2WilsonAveragedPaths (mean norm_mean_le)
 open SU2WilsonAveragedClassical (softPenalty softPenalty_nonneg continuous_softPenalty
   relativeKernelCost relativeKernelCost_ge relativeKernelCost_le
@@ -586,11 +586,20 @@ private theorem large_partition_of_negative_trial
       exact Real.exp_le_exp.mpr (by linarith only [hl, neg_le_abs (Real.log c)])
     _ ≤ _ := hs.trans (setIntegral_le_integral hi (ae_of_all _ (fun y => (Real.exp_pos _).le)))
 
-private def outgoingCost (n : ℕ) (s : ℝ) (V : Field n) : C(Field (doubleIndex n), ℝ) :=
+/-- The outgoing log cost in units of its aligned kernel product. -/
+def outgoingCost (n : ℕ) (s : ℝ) (V : Field n) : C(Field (doubleIndex n), ℝ) :=
   ⟨fun U => -Real.log (density n s (V,U)) +
       (Fintype.card (Link 4 n) : ℝ) * Real.log (rho s (1 : ℍ) 1),
     ((((density n s).continuous.comp (continuous_const.prodMk continuous_id)).log
       (fun U => (density_pos n s (V,U)).ne')).neg.add continuous_const)⟩
+
+theorem exp_neg_outgoingCost_eq (n : ℕ) (s : ℝ) (V : Field n) (U : Field (doubleIndex n)) :
+    Real.exp (-outgoingCost n s V U) =
+      density n s (V,U) / (rho s (1 : ℍ) 1) ^ Fintype.card (Link 4 n) := by
+  change Real.exp (-(-Real.log (density n s (V,U)) +
+    (Fintype.card (Link 4 n) : ℝ) * Real.log (rho s (1 : ℍ) 1))) = _
+  rw [neg_add, neg_neg, ← sub_eq_add_neg, Real.exp_sub, Real.exp_log (density_pos n s (V,U)),
+    ← Real.log_pow, Real.exp_log (pow_pos (rho_pos s (1 : ℍ) 1) _)]
 
 private lemma outgoingCost_bounds (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (V : Field n)
     (U : Field (doubleIndex n)) :
@@ -800,66 +809,96 @@ theorem integral_translated_matchedFiber_eq {n : ℕ}
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- The actual first generated Wilson density times the next normalized
-kernel, with the two aligned vacuum constants divided out. -/
-def firstCollarActual (n : ℕ) (β : ℝ) (V : Field n)
+/-- The actual generated Wilson density times the next normalized kernel,
+with all aligned vacuum factors divided out. -/
+def collarActual (n j : ℕ) (β : ℝ) (V : Field n)
     (U : C(X, Field (doubleIndex n))) : C(X, ℝ) :=
-  (relativeDensity (doubleIndex n) 0 β 4).comp U *
+  (relativeDensity (doubleIndex n) j β 4).comp U *
     ⟨fun x => Real.exp (-outgoingCost n (4*β) V (U x)),
       ((outgoingCost n (4*β) V).continuous.comp U.continuous).neg.rexp⟩
 
-/-- The completed first reference times the same outgoing kernel. -/
-def firstCollarReference (n : ℕ) (β : ℝ) (V : Field n)
+abbrev firstCollarActual (n : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) : C(X, ℝ) :=
+  collarActual n 0 β V U
+
+/-- The completed reference times the same outgoing kernel. -/
+def collarReference (n : ℕ) (β : ℝ) (V : Field n)
     (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ)) : C(X, ℝ) :=
   ⟨fun x => Real.exp (-β * E (U x) - outgoingCost n (4*β) V (U x)),
     (((E.continuous.comp U.continuous).const_mul (-β)).sub
       ((outgoingCost n (4*β) V).continuous.comp U.continuous)).rexp⟩
 
+lemma collarReference_pos (n : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ)) (x : X) :
+    0 < collarReference n β V U E x := Real.exp_pos _
+
+abbrev firstCollarReference (n : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ)) : C(X, ℝ) :=
+  collarReference n β V U E
+
 lemma firstCollarReference_pos (n : ℕ) (β : ℝ) (V : Field n)
     (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ)) (x : X) :
-    0 < firstCollarReference n β V U E x := Real.exp_pos _
+    0 < firstCollarReference n β V U E x := collarReference_pos n β V U E x
 
-/-- The leading cost of the exact varying-trial comparison, including the
-reference difference between the physical field and the core trial. -/
-def firstCollarClassicalTrial (n : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
+theorem trialMatchedWeight_collar_apply (n j : ℕ) (β : ℝ) (V : Field n)
+    (U : C(X, Field (doubleIndex n))) (E : C(Field (doubleIndex n), ℝ))
+    (trial : C(X, X)) (x : X) :
+    trialMatchedWeight (collarActual n j β V U) (collarReference n β V U E)
+      (collarReference_pos n β V U E) trial x =
+      relativeDensity (doubleIndex n) j β 4 (U (trial x)) *
+        Real.exp (-outgoingCost n (4*β) V (U x) - β * (E (U x) - E (U (trial x)))) := by
+  simp only [trialMatchedWeight, collarActual, collarReference,
+    ContinuousMap.mul_apply, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  rw [mul_div_assoc, ← Real.exp_sub, mul_assoc, ← Real.exp_add]
+  congr 2
+  ring
+
+/-- The leading cost of the varying-trial comparison uses the older
+cost at the trial field and the outgoing cost at the physical field. -/
+def collarClassicalTrial (n j : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
     (E : C(Field (doubleIndex n), ℝ)) (trial : C(X, X)) :
-    C(X × History (doubleIndex n) 0, ℝ) :=
-  ⟨fun p => historyAction (doubleIndex n) 0 4 (U (trial p.1),p.2) +
+    C(X × History (doubleIndex n) j, ℝ) :=
+  ⟨fun p => historyAction (doubleIndex n) j 4 (U (trial p.1),p.2) +
       4 * softPenalty V (U p.1) + (E (U p.1) - E (U (trial p.1))), by
     have hu := U.continuous.comp (trial.continuous.comp
-      (continuous_fst : Continuous (Prod.fst : X × History (doubleIndex n) 0 → X)))
+      (continuous_fst : Continuous (Prod.fst : X × History (doubleIndex n) j → X)))
     have hv := U.continuous.comp
-      (continuous_fst : Continuous (Prod.fst : X × History (doubleIndex n) 0 → X))
-    exact (((historyAction (doubleIndex n) 0 4).continuous.comp
+      (continuous_fst : Continuous (Prod.fst : X × History (doubleIndex n) j → X))
+    exact (((historyAction (doubleIndex n) j 4).continuous.comp
       (hu.prodMk continuous_snd)).add
       ((continuous_softPenalty.comp (continuous_const.prodMk hv)).const_mul 4)).add
       ((E.continuous.comp hv).sub (E.continuous.comp hu))⟩
 
-/-- With a strictly negative trial, the reverse comparison for the
-first matched entry law grows exponentially at fixed geometry. -/
-theorem reverse_trial_partition_ge_of_negative_cost
+abbrev firstCollarClassicalTrial (n : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
+    (E : C(Field (doubleIndex n), ℝ)) (trial : C(X, X)) :
+    C(X × History (doubleIndex n) 0, ℝ) :=
+  collarClassicalTrial n 0 V U E trial
+
+/-- A negative classical trial forces exponential growth of the reverse
+ratio at each fixed geometry and finite incoming history. -/
+theorem reverse_collar_partition_ge_of_negative_cost
     [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
     (μ : Measure X) [IsProbabilityMeasure μ] [μ.IsOpenPosMeasure]
-    (n : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
+    (n j : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
     (E : C(Field (doubleIndex n), ℝ)) (trial : C(X, X))
-    (w : X × History (doubleIndex n) 0) {δ : ℝ} (hδ : 0 < δ)
-    (hw : firstCollarClassicalTrial n V U E trial w ≤ -δ) :
+    (w : X × History (doubleIndex n) j) {δ : ℝ} (hδ : 0 < δ)
+    (hw : collarClassicalTrial n j V U E trial w ≤ -δ) :
     ∃ B₀ > 0, ∀ β ≥ B₀,
-      let A := firstCollarActual n β V U
-      let R := firstCollarReference n β V U E
+      let A := collarActual n j β V U
+      let R := collarReference n β V U E
       Real.exp (β * δ / 2) ≤
-        (∫ x, trialMatchedWeight A R (firstCollarReference_pos n β V U E) trial x ∂μ) /
+        (∫ x, trialMatchedWeight A R (collarReference_pos n β V U E) trial x ∂μ) /
           (∫ x, A x ∂μ) := by
-  let Y := History (doubleIndex n) 0
-  let olderHaar := historyMeasure (doubleIndex n) 0
+  let Y := History (doubleIndex n) j
+  let olderHaar := historyMeasure (doubleIndex n) j
   let ν := μ.prod olderHaar
-  let L := firstCollarClassicalTrial n V U E trial
+  let L := collarClassicalTrial n j V U E trial
   let G (β : ℝ) : C(X × Y, ℝ) :=
-    (historyCost (doubleIndex n) 0 β 4).comp
+    (historyCost (doubleIndex n) j β 4).comp
       ((U.comp trial).comp ContinuousMap.fst |>.prodMk ContinuousMap.snd) +
       ((outgoingCost n (4*β) V).comp U).comp ContinuousMap.fst +
       (β • (E.comp U - (E.comp U).comp trial)).comp ContinuousMap.fst
-  let N : ℝ := (linkCount (doubleIndex n) 0 : ℝ) + Fintype.card (Link 4 n)
+  let N : ℝ := (linkCount (doubleIndex n) j : ℝ) + Fintype.card (Link 4 n)
   let ε := δ / (8 * (N + 1))
   have hN : 0 ≤ N := by dsimp only [N]; positivity
   have hε : 0 < ε := by dsimp only [ε]; positivity
@@ -868,24 +907,24 @@ theorem reverse_trial_partition_ge_of_negative_cost
   have hG : ∀ β ≥ B, ∀ p, G β p ≤ β * L p + β * δ / 8 := by
     intro β hβ p
     have hb := (hB.trans_le hβ).le
-    have hi := (historyCost_bounds (doubleIndex n) hb (by norm_num : 0 ≤ (4 : ℝ)) 0
+    have hi := (historyCost_bounds (doubleIndex n) hb (by norm_num : 0 ≤ (4 : ℝ)) j
       (U (trial p.1)) p.2).2
     have ho := (outgoingCost_bounds n (show 0 ≤ 4*β by positivity) V (U p.1)).2
     have he := (kernelCorrection_le_of_threshold (by norm_num : 0 ≤ (4 : ℝ)) hε hβ).2
     have hc := mul_le_mul_of_nonneg_left he hN
     have heq : 8 * (N + 1) * ε = δ := by dsimp only [ε]; field_simp
     have hδε := congrArg (fun v : ℝ => β * v / 8) heq
-    change historyCost (doubleIndex n) 0 β 4 (U (trial p.1), p.2) +
+    change historyCost (doubleIndex n) j β 4 (U (trial p.1), p.2) +
       outgoingCost n (4*β) V (U p.1) +
       β*(E (U p.1) - E (U (trial p.1))) ≤
-        β * (historyAction (doubleIndex n) 0 4 (U (trial p.1),p.2) +
+        β * (historyAction (doubleIndex n) j 4 (U (trial p.1), p.2) +
           4 * softPenalty V (U p.1) + (E (U p.1) - E (U (trial p.1)))) + β*δ/8
     dsimp only [N] at hc hδε
     nlinarith only [hi, ho, hc, hδε, mul_nonneg hb hε.le]
   obtain ⟨B₀, hB₀, hlarge⟩ := large_partition_of_negative_trial ν L G w hδ hw hG
-  refine ⟨B₀,hB₀,?_⟩
+  refine ⟨B₀, hB₀, ?_⟩
   intro β hβ A R
-  let P := trialMatchedWeight A R (firstCollarReference_pos n β V U E) trial
+  let P := trialMatchedWeight A R (collarReference_pos n β V U E) trial
   have hb := (hB₀.trans_le hβ).le
   have ho (x : X) : 0 ≤ outgoingCost n (4*β) V (U x) :=
     (mul_nonneg (by positivity) (softPenalty_nonneg V (U x))).trans
@@ -895,7 +934,7 @@ theorem reverse_trial_partition_ge_of_negative_cost
   have hZ := partition_pos μ A hA
   have hZa : (∫ x, A x ∂μ) ≤ 1 := by
     have hle (x : X) : A x ≤ 1 := by
-      change relativeDensity (doubleIndex n) 0 β 4 (U x) *
+      change relativeDensity (doubleIndex n) j β 4 (U x) *
           Real.exp (-outgoingCost n (4*β) V (U x)) ≤ 1
       exact (mul_le_mul (relativeDensity_le_one _ _ hb (by norm_num) _)
         (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (ho x))) (Real.exp_pos _).le zero_le_one).trans_eq
@@ -908,32 +947,38 @@ theorem reverse_trial_partition_ge_of_negative_cost
     change (∫ p : X × Y, Real.exp (-G β p) ∂(μ.prod olderHaar)) = _
     rw [integral_prod _ hi]
     apply integral_congr_ae (ae_of_all _ (fun x => ?_))
-    let a (z : X) := Real.exp (-outgoingCost n (4*β) V (U z))
-    have hD : ∀ l ∉ (univ : Finset (Link 4 (doubleIndex n))), U (trial x) l = U x l :=
-      fun l hl => (hl (mem_univ l)).elim
-    calc
-      _ = ∫ y : Y, (Real.exp (-historyCost (doubleIndex n) 0 β 4 (U x,y)) * a x) *
-          Real.exp (incomingPatch (4*β) univ (U x) (U (trial x)) y -
-            β * (E (U x) - E (U (trial x)))) ∂olderHaar := by
-        apply integral_congr_ae (ae_of_all _ (fun y => ?_))
-        rw [← historyCost_zero_sub_eq_incomingPatch β 4 univ (U x) (U (trial x)) y hD]
-        dsimp only [a]
-        rw [← Real.exp_add, ← Real.exp_add]
-        congr 1
-        change -(historyCost (doubleIndex n) 0 β 4 (U (trial x),y) +
-          outgoingCost n (4*β) V (U x) + β * (E (U x) - E (U (trial x)))) = _
-        ring
-      _ = P x := by
-        rw [integral_incomingPatch_weight_eq β 4 β univ (U x) (U (trial x)) hD E
-          (a x) (a (trial x)) (Real.exp_ne_zero _)]
-        dsimp only [a]
-        rw [← Real.exp_add, ← Real.exp_add]
-        rfl
+    have he (y : Y) : Real.exp (-G β (x,y)) =
+        Real.exp (-historyCost (doubleIndex n) j β 4 (U (trial x),y)) *
+          Real.exp (-outgoingCost n (4*β) V (U x) - β * (E (U x) - E (U (trial x)))) := by
+      rw [← Real.exp_add]
+      congr 1
+      change -(historyCost (doubleIndex n) j β 4 (U (trial x),y) +
+        outgoingCost n (4*β) V (U x) + β * (E (U x) - E (U (trial x)))) = _
+      ring
+    simp_rw [he]
+    rw [integral_mul_const, integral_exp_neg_historyCost]
+    exact (trialMatchedWeight_collar_apply n j β V U E trial x).symm
   change _ ≤ (∫ x, P x ∂μ) / ∫ x, A x ∂μ
   apply (le_div_iff₀ hZ).mpr
   rw [← hfold]
   exact (mul_le_mul_of_nonneg_left hZa (Real.exp_pos _).le).trans
     (by simpa only [mul_one] using hlarge β hβ)
+
+/-- First-entry specialization of the negative-trial comparison. -/
+theorem reverse_trial_partition_ge_of_negative_cost
+    [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] [μ.IsOpenPosMeasure]
+    (n : ℕ) (V : Field n) (U : C(X, Field (doubleIndex n)))
+    (E : C(Field (doubleIndex n), ℝ)) (trial : C(X, X))
+    (w : X × History (doubleIndex n) 0) {δ : ℝ} (hδ : 0 < δ)
+    (hw : firstCollarClassicalTrial n V U E trial w ≤ -δ) :
+    ∃ B₀ > 0, ∀ β ≥ B₀,
+      let A := firstCollarActual n β V U
+      let R := firstCollarReference n β V U E
+      Real.exp (β * δ / 2) ≤
+        (∫ x, trialMatchedWeight A R (firstCollarReference_pos n β V U E) trial x ∂μ) /
+          (∫ x, A x ∂μ) :=
+  reverse_collar_partition_ge_of_negative_cost μ n 0 V U E trial w hδ hw
 
 end ReverseComparison
 
