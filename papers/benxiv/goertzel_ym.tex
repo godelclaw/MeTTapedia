@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -104,6 +104,9 @@ bounds in the actual exterior average. Pointwise birth can fail on the
 good cutoff plateau. For current marks with overlapping regular guards,
 a varying trial pays the original cutoff in the actual outgoing average.
 Its uncut reference can favor a rough bulk at flat outgoing fields.
+At fixed regular retention, an analytic switching estimate bounds the
+mixed source pressure with arbitrary reset masks and through four
+ordered outgoing responses, weighted by the marked activity.
 Releasing the outgoing rows can leave a long-range joint source determinant.
 General interfaces, iteration, weak-to-strong entrance and continuum construction
 remain open.
@@ -435,6 +438,10 @@ The certified negative trial in \eqref{eq:ym-second-reverse-trial-cost}
 forces a volume-order reverse normalization at flat outgoing retention.
 The rough reference bulk localizes to a cube while its actual marked
 activity has the four-response bound \eqref{eq:ym-second-reverse-activity}.
+At regular fixed retention, the paired comparison keeps this pressure
+and its winding factors in the uncut denominator. The weighted mixed
+source response has spatial decay through four ordered outgoing slots
+\eqref{eq:ym-arbitrary-reset-connection}--\eqref{eq:ym-averaged-reset-source-jets}.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -45197,8 +45204,731 @@ The obstruction concerns the reference with the specified trial factor.
 Its rough bulk remains in the exact regional normalization. For the
 physical insertion this enhances the one-sided estimate, since the
 actual numerator is suppressed by the large reference denominator.
-Spatial control of its four-corner ratio still requires estimating
-how the rough bulk normalization changes under the two source edits.
+The next comparison tracks how the rough bulk normalization
+changes under two physical source edits at fixed retention.
+
+\paragraph{Separated rough windows at fixed outgoing retention.}
+\label{par:ym-separated-source-pressure}
+Fix \(0<\alpha\leq8\) and a history of \(j+1\) kernels
+of width \(\alpha\beta\). Use the actual rooted Haar density
+\(W=\texttt{fixedWeight}(n,j,\beta,\alpha,V)\).
+All free roots are integrated. The aligned scalar in this
+density is the same at every source setting.
+Let \(I_1,I_2\) be finite sets of these roots. For
+\(a,b\in\{0,1\}\) let \(F_a,G_b\) be nonnegative continuous
+weights reading only \(I_1,I_2\), respectively. Define
+\(Z_{ab}=\int W F_aG_b\,dH\) and assume all four partitions
+are positive. The fields and the values of the weights in
+the windows can be arbitrarily rough.
+
+\emph{The normalized tail outside a rough window.}
+Condition the exact probability \(WF_aG_b\,dH/Z_{ab}\)
+on \(P=I_1\cup I_2\). Its conditional law is the original
+pinned Wilson law on complementary Haar variables, because
+the reweighting is fixed there. At flat retention,
+\path{potential_pattern_mass_le_under_local_weight} in
+\ymlean{WilsonSeparatedSourcePressure} proves the unnormalized
+tail including a possibly vanishing local weight. It uses
+\path{pinned_flat_local_exponential_moment_boundary}
+before averaging the pins. In particular no ratio of the
+maximum local weight to its partition enters.
+
+The same buffer argument works with
+\(\beta\psi_p(V)\leq u\) for every retained face \(p\),
+where \(\psi_p\) is the Wilson plaquette potential.
+For clarity, take
+\[
+\begin{gathered}
+ c=\texttt{confinementFactor}(\alpha,j)^{-1},\qquad
+ C=\texttt{upperCostFactor}(\alpha),\qquad \sigma=c/4,\\
+ \epsilon=\sigma/C,\qquad s=\log(1+\epsilon)/4,\qquad
+ k=8\log(C/\sigma)+283136u,\\
+ B=1+k\,m_jB_4(s)+\epsilon^{-1},\qquad
+ \Delta_R=2m_jB_4(s/2)e^{-2sR}.
+\end{gathered}
+\]
+Here \(m_j\) is the rooted multiplicity and \(B_4\) the
+volume bound in \eqref{eq:fixed-depth-full-haar-decay} and
+the weighted connection estimate that follows it.
+If \(T\) misses the \(4R\)-neighborhood of \(P\), write
+\(M_D=\sum_{i\in D}\psi(w_i)\) and let \(D_h\) be the
+radius-\(4h\) neighborhood of \(T\). The shells through
+\(D_R\) have no pinned roots. Set
+\(m=2B/(\beta\sigma)+\Delta_R\).
+On \(M_T>m|T|\), some \(h<R\) has exterior collar potential
+at most \(\epsilon M_{D_h}\) and
+\(M_{D_h}\geq (1+\epsilon)^h m|T|\).
+Otherwise successive violations grow the potential beyond
+\((1+\epsilon)^R m|T|\). This exceeds \(2|D_R|\) by
+\(|D_R|\leq m_jB_4(s/2)e^{2sR}|T|\) and \(m>\Delta_R\).
+
+On the selected shell apply the exact regional comparison
+\path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} from
+\ymlean{WilsonHistoryLocalConfinement}.
+They give coefficients \(\beta c,\beta C\) of the interior
+potential, a shared baseline, and opposite curvature debits
+at most \(141568 u |D_h|\). The upper cost additionally
+contains \(\beta C\) times the exterior collar potential.
+Comparing the shell numerator with its full conditional
+partition spends \(\beta c M_{D_h}/4\) on this exterior
+term and another quarter on \(e^{\beta\sigma M_T}\).
+The remaining two quarters pay the lower-precision Haar
+integral and the event \(M_{D_h}\geq(1+\epsilon)^hm|T|\).
+The one-root Haar integral ratio costs at most
+\(e^{8\log(C/\sigma)}\). Thus the normalized integral
+over the shell event is bounded by
+\[
+ \exp\big(k|D_h|-\beta\sigma(1+\epsilon)^hm|T|\big)
+ \leq e^{-B(1+\epsilon)^h|T|}.
+\]
+Only the ratio on roots in \(D_h\) is used. Even the pins
+immediately outside the final search shell can be arbitrary.
+The sum of these bounds for \(T\ne\varnothing\) is at most
+one, by \(B\geq1\) and \(B\epsilon\geq1\). On the
+low-potential event the insertion is at most
+\(e^{\beta\sigma m|T|}\). Consequently the normalized
+moment is at most \(e^{(2B+1+\beta\sigma\Delta_R)|T|}\).
+These bounds hold after averaging the pinned values in
+each of the four normalized laws. The exchange of
+components is motivated by van den Berg's argument
+\cite[Theorem~1 and its proof]{van-den-berg-disagreement}.
+Here the spins are compact group elements and the
+components arise from chart failures and flags of
+integrated pressures.
+
+Choose \(0<r\leq\pi\) with
+\(3r\leq\texttt{curvedRegularRadius}(\alpha,j)\).
+Let \(R_0\) be any positive integer with
+\(\Delta_{R_0}\leq(1-\cos r)/2\), and put
+\[
+ P_i=N_{4R_0}(I_i),\qquad
+ \tau_*=\tfrac12\sigma(1-\cos r),\qquad
+ q=\exp(2B+1-\beta\tau_*),\qquad \rho=2q .
+\]
+The projected root metric is used in \(N\).
+For any specified \(T\) outside \(P_1\cup P_2\), the
+probability that every root fails the radius-\(r\) cap
+is at most \(q^{|T|}\). This follows by the chart
+potential identity and Markov's inequality. For two
+independently sampled corners the union of their failed
+roots costs \(\rho^{|T|}\). Assign each witness to one
+replica and sum the \(2^{|T|}\) assignments. The two
+corners can have different weights.
+
+\emph{Two-replica connection with forced endpoints.}
+Put \(d_*=\operatorname{dist}(P_1,P_2)>0\).
+Let \(\lambda=\texttt{curvedChartRate}(\alpha,j)\),
+\(\eta_*=\lambda/32\), \(\nu=\eta_*/4\),
+\(K=\texttt{pathFlagBudget}(\alpha,j,\lambda,r^2/2,1)\)
+and \(D=\texttt{stepBudget}(\eta_*,K,j)\).
+Take \(\beta\) at least one, at least \(u\), above
+the chart Hessian threshold
+\(4(4194304+64e^2)/\texttt{curvedHessianRate}(\alpha,j)\),
+and large enough that
+\(\sqrt{2u/\beta}\leq\texttt{curvedHessianRate}(\alpha,j)/1728\).
+For \(\rho\beta^2D\leq1/2\) it also suffices to take
+\(\beta\geq2(2B+1+\log(1+64D/\tau_*^2))/\tau_*\).
+The constants precede the volume and the windows.
+
+To disintegrate the pair, add \(P_1\cup P_2\) to the
+union of failed roots, even when some of its values
+are regular. Include the whole support of every factor
+that reads this enlarged set in the exterior.
+Integrate the remaining roots in their caps. No factor
+of that interior reads a failed or forced root.
+Use short components of enlarged roots at distance at most
+twelve and place all roots of each \(P_i\) in one component.
+Each exterior-only factor then stays in one component:
+its roots have enlarged-set witnesses within four and the
+factor diameter is at most four. The exterior-only
+paired weight and the Haar references are invariant under
+swapping a component's two values. The same holds for
+the exact sector event, since the union of cap failures
+is invariant outside \(P_1\cup P_2\).
+
+Apply the exact regular pressure decomposition and flag
+expansion of \ymlean{WilsonReplicaChart} and
+\ymlean{WilsonReplicaPartition} to the two interior
+integrals on this sector. The mixed singleton increments
+and their shell bounds apply to these exteriors because
+every boundary root read by the interior is in its cap.
+Only those read values enter the regional cost.
+Each active shell flag centered at \(i\) with radius
+label \(h\) sees enlarged roots within \(h+4\) of \(i\).
+The weighted row of short steps and root--flag--root
+steps is at most \(\beta^2D\) by \path{step_row_le} in
+\ymlean{WilsonReplicaPaths}, at spatial rate \(\nu\).
+The paired flag baseline is independent of the orientations.
+Conditional activation probabilities have the same bounds
+for every orientation and every corner pair.
+
+Write \(A_1=F_1(w)F_0(w')\), \(A_2=F_1(w')F_0(w)\),
+and \(B_1=G_1(w)G_0(w')\), \(B_2=G_1(w')G_0(w)\).
+The envelope \((A_1+A_2)(B_1+B_2)\) is invariant under
+all component swaps, since the roots of each window share
+a sign. The quotient of each difference by its sum is
+bounded by one, using zero at a zero sum. On a realization
+of flags for which the two windows are disconnected, the
+sum over orientations of the product of those two quotients
+vanishes by swapping the component of the first window
+in the active graph. This is the weighted switching
+identity in \path{abs_integral_mul_le_connected} of
+\ymprob{ReplicaSwitchingMeasure}, with the envelope in
+its invariant weight. By \path{replica_partition_products},
+the absolute signed mass divided by the positive envelope
+mass is
+\(\lvert X-Y\rvert/(X+Y)\) for
+\(X=Z_{11}Z_{00}\), \(Y=Z_{10}Z_{01}\).
+Thus this ratio is bounded by the connection probability
+under the normalized envelope and its actual flags.
+This probability is a mixture of the four opposite-corner
+pair laws with their exact product partition weights.
+
+Any connecting path can be trimmed to the last root
+in \(P_1\) before its first root in \(P_2\), then shortened
+to a simple incidence path. These operations remove the
+extra within-window edges. If the trimmed path has \(l\)
+root-to-root steps, it uses \(l-1\) distinct failed roots
+outside the forced windows. Both endpoints are free of a
+failure price. Charge each flag only once.
+The joint bound is \(\rho^{l-1}\) times the activated
+flag bounds, by the conditional product flag law and the
+pattern bound for the original mixture. The weighted row
+bound sums the paths once simplicity is dropped from this
+nonnegative estimate. Their total spatial length is at
+least \(d_*\). Counting from the smaller window gives
+\begin{equation}
+ \frac{|X-Y|}{X+Y}\leq
+ \delta=\min(|P_1|,|P_2|)
+       \frac{\beta^2D}{1-\rho\beta^2D}\,e^{-\nu d_*}.
+ \label{eq:ym-forced-window-connection}
+\end{equation}
+In particular, when \(\delta\leq1/2\),
+\(\lvert\log(X/Y)\rvert\leq4\delta\), by
+\path{abs_log_crossRatio_le_of_connection}.
+This argument sums all failures through the full
+Haar law. For separated windows it has polynomial
+coupling cost even when their individual pressure
+changes are of order \(\beta\) times their volume.
+It also bounds the log partition of any number of
+separated local weights relative to the product of
+their single-window ratios. Add the weights in order,
+use the union of all preceding windows as the second
+support, and sum the resulting \(4\delta\)'s.
+
+\emph{The literal second-marginal reset and its sources.}
+Use \(j=2,\alpha=4\), so the base is the Wilson law
+with its two incoming kernels and the outgoing kernel.
+Take zero common additional winding tilt and \(\beta'=\beta\).
+Split a reset mask into two windows with disjoint physical
+reset-link sets \(S_i\) and larger disjoint current-link
+sets \(A_i^{\rm cur}\). Each link outside \(A_i^{\rm cur}\)
+is at current-link distance at least \(R>2\) from \(S_i\).
+Let \(E=\texttt{integerEnergy}(1,\mathrm{univ})\).
+Keep a reference field \(C\) for the reset values and
+hold the complement of each \(A_i^{\rm cur}\) at a
+common localizing field. Here \(C\) is the aligned lift
+of the same fixed outgoing \(V\).
+
+Lift the matched density to all three actual Haar
+layers, using the fixed reference families for the
+older Haar charts. The rooted changes of variables are
+valid at every older target by
+\path{coarseDensity_eq_noise_reference}. They keep the
+same fine Wilson density and middle kernel. In the
+kernel whose target is the current field, the reset
+changes exactly the rows in \(S_1\cup S_2\).
+The outgoing kernel still reads the original current
+field. The two incoming changes add at the same older
+field by \path{incomingPatch_union} in
+\ymlean{WilsonMatchedCollar}. Each change reads its
+actual reset links and the path means of those older
+rows. The multiplicative correction is the exponential
+of these changes minus \(\beta(E(U)-E(U^\diamond))\).
+The full kernel normalizations are included. Gauge-fixing
+the current field before the reset preserves this
+integral by the anchored Haar change of variables.
+
+The Lean theorem \path{abs_reset_debit_sub_windows_le}
+replaces the full energy difference by the two
+\path{windowResetDebit} functions, with error in the
+log weight at most
+\[
+ b_R=24\beta\,\texttt{pairResponseBudget}(1)
+           (|S_1|+|S_2|)\,
+           e^{-(\texttt{factorDecayRate}/1024)R}.
+\]
+This bound uses the complete winding energy and is
+pointwise on the full group. Take \(I_i\) to include
+the actual rooted reads of this window debit, its
+incoming rows, its physical source and any local cutoff.
+Thus each of the two localized factors may be fully
+rough inside its window. Literal physical good factors
+may vanish and are allowed when they factor over these
+two supports and the partitions are positive.
+
+Let \(D_{12}\log Z=\log Z_{11}+\log Z_{00}-
+\log Z_{10}-\log Z_{01}\). For two physical face-source
+edits, use the same reset mask and retained field at
+all four corners. Denote the actual and matched
+partitions by \(Z_A,Z_*\). Their sources are the
+same insertions of \(\beta\sum_{p\in T_i}\|\operatorname{hol}_p(U)-1\|^2\)
+on each side. Each exact matched partition differs
+from the localized one by a factor in
+\([e^{-b_R},e^{b_R}]\), since all other factors are
+nonnegative. Apply \eqref{eq:ym-forced-window-connection}
+to the actual and the localized matched partitions.
+When the same window bound \(\delta\leq1/2\) applies
+to both, this yields
+\begin{equation}
+ \big|D_{12}\log(Z_A/Z_*)\big|\leq 8\delta+4b_R .
+ \label{eq:ym-two-window-matched-pressure}
+\end{equation}
+In particular it allows the individual reference
+normalizers to have the reverse growth displayed in
+\eqref{eq:ym-second-reverse-ratio}. It carries their
+full changes at the four corners.
+The support condition uses the actual factor reads.
+For example, growing each enclosing current-link set
+by at most a quarter of the distance between the cores
+leaves separated projected windows for large enough
+distance. Projection sends neighboring current-link
+origins to coarse cells and changes a distance by a
+factor of two up to one unit; the short rows add a
+fixed halo. The four-dimensional volume of each
+enlargement grows at most polynomially in its radius.
+Thus \eqref{eq:ym-two-window-matched-pressure}
+has an exponential cost in the gap between the cores,
+with polynomial coupling and support prefactors.
+
+There is a mixed source-parameter bound at every point
+of the interpolation rectangle as well. Include the
+two current source strengths in \(F_0,G_0\).
+For bounded signed marks \(A,B\) in the two windows,
+insert \(A+\|A\|_\infty\) and \(B+\|B\|_\infty\)
+and apply the relative partition comparison. Add positive
+constants and take their limit if a partition vanishes.
+It gives
+\(\lvert\operatorname{Cov}(A,B)\rvert
+ \leq16e^2\delta\|A\|_\infty\|B\|_\infty\),
+using \(e^{4\delta}-1\leq4e^2\delta\).
+For the exact matched law, the bounded log tilt
+adds \(12b_R\|A\|_\infty\|B\|_\infty\) to this
+bound, by applying the normalized tilt comparison to
+the two single moments and their product.
+For a mixed derivative with \(k_i\geq1\) uses of
+source \(i\) and \(k=k_1+k_2\leq4\), differentiate
+the literal positive partition. The derivative is
+the joint cumulant of the indicated source marks.
+Compare its moment products with the product of
+the two window marginals. The mixed cumulant vanishes
+there. Telescoping the products of block moments
+costs at most \(\sum_{\pi\in\operatorname{Part}(k)}|\pi|!\)
+times the covariance constant and the product of mark
+bounds. These sums are \(3,13,75\) at orders \(2,3,4\).
+Thus the corresponding mixed derivative of
+\(\log(Z_A/Z_*)\) is bounded by
+\[
+ \bigg(\sum_{\pi\in\operatorname{Part}(k)}|\pi|!\bigg)
+ (32e^2\delta+12b_R)
+           (4\beta |T_1|)^{k_1}(4\beta |T_2|)^{k_2}.
+\]
+All the sources here are the literal plaquette squares.
+Output-field and interface rotations have additional
+kernel, reference and cutoff contacts.
+
+\emph{The uncut denominator with arbitrary reset masks.}
+For physical sources on two single faces, the uncut
+comparison can include arbitrary common erasures in
+the gap. Keep \(j=2,\alpha=4\), \(E=\texttt{integerEnergy}(1,\mathrm{univ})\)
+and zero common winding tilt. Let \(S\) be the actual
+reset-link set of an arbitrary marked mask \(\mathcal M\).
+In particular \(|S|\leq24|\mathcal M|\).
+The following argument retains the long terms of
+\(\beta(E(U^\diamond)-E(U))\) as extra activation factors.
+
+Use the literal action term and winding pair terms of
+\(E\). Terms missing \(S\) cancel in the reset
+difference. For a winding label \(e\) let \(L_e\) be
+its pair cost, \(S_e\) its free current root reads and
+\(\Sigma_e\) its embedded physical support, including
+the retained inputs. Retention is fixed, so
+\(|S_e|\leq|\Sigma_e|\) and
+\(\operatorname{diam}(S_e)\leq\tau_{\rm S}(\Sigma_e)\).
+The free root reads embed injectively as current links.
+Projection to the outgoing lattice does not increase
+distances. Write \(\ell_e\) for the corresponding
+log-weight change including the factor \(\beta\).
+The Wilson reserve term is short. Use all pair terms of
+\(L_e\leq R\) as short factors and retain the other terms
+as \(L=\sum_{L_e>R}\ell_e\).
+By the incidence estimate
+\eqref{eq:ym-guarded-literal-word-tail} at order zero,
+with \(a_{\rm f}\) the frozen support rate, one can take
+\[
+ a_{\rm w}=\texttt{factorDecayRate}/128,\qquad
+ C_{\rm w}=64\bigl(1+(4a_{\rm f})^{-1}\bigr)
+  102 e^{\texttt{factorDecayRate}/8}\texttt{pairBudget}(1).
+\]
+Then, at \(0<\nu\leq a_{\rm f}\),
+\begin{equation}
+ \|L\|_\infty\leq b|S|,\qquad
+ \sup_i\sum_{\substack{L_e>R\\i\in S_e}}
+     4\|\ell_e\|_\infty |S_e|e^{\nu\operatorname{diam}(S_e)}
+     \leq b,\qquad b=C_{\rm w}\beta e^{-a_{\rm w}R}.
+ \label{eq:ym-forced-long-row}
+\end{equation}
+Indeed subtracting two evaluations costs a factor of
+two in the raw word suprema. Include the two pair
+components in the sum and count each changed label
+at a reset link it reads for the first bound.
+For the second, absorb the cardinality by
+\(|S_e|\leq e^{4a_{\rm f}|\Sigma_e|}/(4a_{\rm f})\)
+and the diameter by the other part of the fourth
+support weight. This argument also bounds every finite
+subseries with the same constants.
+
+Treat the incoming-row changes, short energy terms
+and physical source factors as local reweightings.
+Each short change lies in a radius-\((R+8)\) ball about
+some reset link it reads. Enlarge these balls and the
+two source supports by \(4R_0\) in the projected
+metric, and merge sets within distance twelve.
+Write \(P_1,\ldots,P_N\) for the resulting forced
+sets, including the two source sets. Every short
+weight is in one forced set. Use the same \(q\) and
+\(\rho=2q\) as above. The normalized joint tail
+outside the forced union under the short law follows
+by conditioning on the whole support of the
+reweightings. Each opposite-corner pair law after
+the long change has the same tail with a single
+multiplier \(e^{4b|S|}\), since each normalized
+one-replica density ratio lies in
+\([e^{-2b|S|},e^{2b|S|}]\).
+
+Initially take finitely many long labels. On the full
+Haar pair, split each positive factor
+\(\exp(\ell_e(w)+\ell_e(w'))\) into the constant
+\(\exp(-2\|\ell_e\|_\infty)\) and its nonnegative
+remainder. Given the fields the corresponding flags
+are independent and the probability of activation is
+at most \(4\|\ell_e\|_\infty\). In the exact
+disintegration force the entire support of each active
+long label, and use one common orientation on those
+roots. Inactive label weights are constants.
+The cap integral therefore contains only the original
+regular Wilson factors. Its conditional pressure flags
+obey the same row bound as before. Both stages of
+activation sum back to the original pair law with its
+actual long factors and partition products. No
+concentration of the rough reference inside the
+forced sets is used.
+
+To count the paths, let \(K_0(x,y)\) be the
+weighted row consisting of a short step or one
+pressure-flag step between roots \(x,y\), counting
+both arms of that flag at rate \(\nu\). Take
+\(\nu=\min(\eta_*/4,a_{\rm f})\) and
+\(L_0=\beta^2D\), so its row is at most \(L_0\).
+An internal random object is either a failed root
+or an active long label. A failed root contributes
+\(\rho\) at its port. A label reached at a root
+\(y\in S_e\) may leave at any root of \(S_e\),
+with weighted cost at most
+\(4\|\ell_e\|_\infty e^{\nu\operatorname{diam}(S_e)}\)
+per exit. Thus the internal random transition
+has row at most \(\rho+b\).
+Use paths simple in the graph of these objects,
+the forced sets and the pressure flags. Each
+specified failed root and each activated label is
+then charged once. Conditional activation for the
+two successive flag families gives the product of
+their prices times the original pair pattern bound.
+Dropping simplicity for the internal transitions
+after charging that bound gives row at most
+\[
+ \Lambda=\frac{L_0}{1-L_0(\rho+b)}
+\]
+for a segment from one forced set to the next,
+with no internal forced set. It sums
+\(K_0+K_0AK_0+\cdots\), where \(A\) is the
+internal random transition with row \(\rho+b\).
+Choose \(R\geq16\) with
+\[
+ R\geq a_{\rm w}^{-1}\log(1+4C_{\rm w}\beta(1+\beta^2D)).
+\]
+Taking the ceiling of the greater of these two lower
+bounds suffices. Then \(L_0b\leq1/4\) and \(b\leq1\).
+Use the earlier coupling threshold with \(128D\)
+in place of \(64D\) to obtain \(L_0\rho\leq1/4\).
+
+For forced sets \(P_i,P_k\), sum a segment's weight
+over ports in the two sets. The row out of \(P_i\)
+is at most \(|P_i|\Lambda\).
+Transiting within \(P_i\) costs at most
+\(d_i=e^{\nu\operatorname{diam}(P_i)}\) in
+the spatial weight. A path can visit each
+forced set only once after shortening the path
+in the graph with these sets as vertices.
+Recursing on the remaining forced sets, the
+sum starting at \(i\) is bounded by the current
+factor \(d_i\) times one plus the weighted sum
+of walks starting at unvisited sets. Apply
+\path{window_path_budget_le_prod} with departure row
+\(B_i=|P_i|\Lambda\).
+This counts destinations in the row without an
+extra permutation factor. For source supports
+\(I_1,I_2\) we obtain
+\begin{equation}
+ \frac{|X-Y|}{X+Y}\leq
+ e^{-\nu\operatorname{dist}(I_1,I_2)+4b|S|}
+     \prod_{i=1}^{N}e^{\nu\operatorname{diam}(P_i)}
+                     (1+\Lambda|P_i|).
+ \label{eq:ym-arbitrary-reset-connection}
+\end{equation}
+The spatial length along the ports and internal
+jumps is at least the source distance. If the
+source sets lie in the same forced set its paid
+diameter already bounds that distance.
+The original log series can now be restored.
+On the finite torus its tails converge uniformly
+by absolute summability, so all four positive
+partitions converge. The estimate used the
+complete incidence envelope at every truncation.
+
+For explicit constants use the least allowed integer
+\(R\) above. Each original ball has radius at most
+\(A_R(1+\log\beta)\), where
+\[
+ A_R=29+4R_0+
+       a_{\rm w}^{-1}\big[\log(1+4C_{\rm w}(1+D))+3\big].
+\]
+There are at most \(|S|+2\) balls. For a component
+of \(h\) such balls its diameter is at most
+\((2A_R+12)(1+\log\beta)h\) by following a chain of
+overlapping or neighboring balls. Its cardinality
+is at most \(C_{\rm vol}(1+\log\beta)^4h\) with
+\(C_{\rm vol}=4m_j(2A_R+3)^4\).
+Using \(1+c h\leq(1+c)^h\) and \(1+\log\beta\leq\beta\),
+the right side of \eqref{eq:ym-arbitrary-reset-connection}
+is bounded by
+\[
+ \delta_{\mathcal M}
+ =\exp\!\big(C_j(1+\log\beta)(|\mathcal M|+2)
+                  -\nu\operatorname{dist}(I_1,I_2)\big).
+\]
+One can take
+\(C_j=24[10+\nu(2A_R+12)+\log(1+2DC_{\rm vol})]\),
+using \(b\leq1\) and \(\Lambda\leq2\beta^2D\).
+It precedes volume, inverse coupling, masks and
+sources at fixed history. The same enlarged bound
+applies to the actual partition with \(S=\varnothing\).
+
+For \(\delta_{\mathcal M}\leq1/2\), positive
+local probes and the four-corner comparison
+give the same mixed cumulant estimates as above,
+now with zero truncation error and
+\(\delta_{\mathcal M}\) in place of \(\delta\).
+For \(\delta_{\mathcal M}>1/2\) the elementary
+bound by the sum of absolute moment products
+costs at most a fixed multiple of this same
+envelope. Thus the mixed source derivatives
+of the exact \(\log(Z_A/Z_*)\) through order
+four cost \(32e^2 (\sum_{\pi\in\operatorname{Part}(k)}|\pi|!)
+(4\beta)^k\delta_{\mathcal M}\) at any finite source
+strengths on the two faces.
+The full \(Z_*\) includes its rough-bulk normalization.
+There is a corresponding bound on the four-corner
+log ratio at bounded source strengths, either
+by integration of the mixed derivative or by
+the direct positive partition estimate at small
+\(\delta_{\mathcal M}\).
+
+\emph{Ordered outgoing responses of the mixed source pressure.}
+At the tested \(V\), fix the reference fields used
+to integrate \(U,Y,X\) in rooted Haar coordinates.
+Keep these integration coordinates also when varying
+the outgoing field in the integrand. Haar translation
+in \path{coarseDensity_eq_noise_reference} allows
+these same reference coordinates at the varied
+targets. In particular \(U\), its two physical
+source marks and the older fields are held fixed
+under these differentiations. The aligned values
+used by the trial reset still vary with \(V\).
+In the outgoing kernel its mean reads the fixed
+\(U\). In the changed incoming rows its mean reads
+the fixed \(Y\). The radial normalizers of both
+kernels are therefore independent of the tested
+outgoing rotations. The target-pairing logarithms
+give the actual first and higher contacts.
+
+The logarithmic contact for a nonempty ordered
+block of outgoing slots is a sum of the following
+supported terms. A primitive outgoing contact
+reads the row at that output. The primitive
+incoming contacts read the changed rows whose
+aligned lift contains that output. There are at most
+sixteen such rows per output and their projected
+reads have bounded radius. These contacts are
+bounded by a constant times \(\beta\) for each
+fixed order at unit frames. The remaining contacts
+are the derivatives of the Wilson reserve and
+winding pair terms at \(U^\diamond\).
+Differentiate each literal ordered word, keeping
+its retained lift labels and all current reads.
+Every term is anchored at the first rotated
+output in that block. The term's absolute
+bound is \(\beta\) times a fixed order-dependent
+constant times the word majorant with its
+length moment. A rotated occurrence or its
+inverse contributes a unit generator, and
+summing the positions of at most four such
+occurrences costs a polynomial of degree at
+most four in the word cost. The \(W_4\) row in
+\eqref{eq:ym-guarded-literal-word-tail}, with the
+corresponding moment, sums these terms before
+volume and unit frames. It also justifies
+differentiated integration of their series.
+
+For a fixed selection of contact terms and
+the two physical source marks, use their actual
+read sets as additional forced sets in
+\eqref{eq:ym-arbitrary-reset-connection}.
+Include each anchor and a fixed-radius buffer
+around every read. For a winding word this
+enlargement has at most a fixed multiple of
+\(1+|\Sigma_e|\) roots. Its diameter is at most
+\(\tau_{\rm S}(\Sigma_e)\) plus a fixed constant,
+including the anchor. Merging forced sets at
+distance twelve spends at most the sum of the
+original diameters plus twelve per set. The
+port factor for a union is bounded by the
+product of the port factors for its constituents,
+since \(1+\Lambda\sum a_i\leq\prod_i(1+\Lambda a_i)\).
+Thus each additional contact term costs a
+factor at most
+\(C\beta^2(1+|\Sigma_e|)e^{\nu\tau_{\rm S}(\Sigma_e)}\).
+The \(W_4\) word row pays this factor apart
+from its displayed power of \(\beta\).
+The same statement for the primitive contacts
+uses the finite stencil count. The \(\rho\) and
+long-object rows are unchanged by these additional
+forced sets.
+
+For \(m\geq2\) bounded marks on these sets, split
+their anchors into two classes at separation at
+least \(D_{\rm a}/(m-1)\), where \(D_{\rm a}\) is
+the diameter of all their anchors. Use the connected
+components of the graph of distances
+strictly below \(D_{\rm a}/(m-1)\).
+A path of at most \(m-1\) such steps cannot
+join the extremal pair. At \(D_{\rm a}=0\)
+use the absolute moment bound.
+To compare a product of marks on each side under
+one normalized law, take two independent replicas
+of that same law. On a disconnected flag realization
+flip all components that meet the first product's
+read sets. This reverses its paired difference
+and preserves the other. The base local weights
+and activated word factors are invariant as
+before. Thus the covariance is bounded by twice
+the product of the mark bounds times the connection
+estimate, summed over the pairs of forced sets
+met by the two products. There are at most \(m^2\)
+such pairs, and the paths can start and end at
+the corresponding anchors inside those sets.
+There is no need to identify the different mark
+supports on either side as a single forced set.
+Comparing a mixed cumulant to the product of
+the two marginal laws by its moment formula
+uses this same covariance estimate, with the
+factor \(\sum_{\pi\in\operatorname{Part}(m)}|\pi|!\).
+
+Now apply \(\partial_t\partial_s\) and up to four
+ordered outgoing rotations to the positive log
+partition. In the cumulant differentiation rule
+the two source slots remain singleton blocks,
+because their marks are fixed. The other slots
+are partitioned into the nonempty ordered contact
+blocks just estimated. This keeps all orders of
+the actual derivatives within each block, including
+repeated links. With \(h\) outgoing slots there
+are at most \(h+2\leq6\) mark anchors. Choose the
+anchor of each contact block at its first
+slot. For any further rotated link in that
+block its distance from the anchor is at most
+the physical tree length of the term's support
+plus a fixed constant. These distances can be
+included in the word weights using the remaining
+part of the fourth support weight. In the primitive
+contacts they are bounded by the fixed stencil.
+It follows that, for \(d(p_1,p_2)\) measured
+between the projected coarse face origins and all
+output slots \(\ell_1,\ldots,\ell_h\),
+\begin{align}
+ \big|D_{\ell_1}\cdots D_{\ell_h}\partial_t\partial_s
+              \log(Z_A/Z_*)\big|
+ &\leq C_h \beta^{2+3h}
+       e^{C(1+\log\beta)(|\mathcal M|+2)}
+       e^{-\nu d(p_1,p_2)/10}
+       \prod_{b=1}^{h} e^{-\nu d(p_1,\ell_b)/40}.
+ \label{eq:ym-arbitrary-reset-output-jets}
+\end{align}
+For the leftmost source anchor use the projected
+origin of its physical face; the offset of its
+reads is bounded by the plaquette stencil.
+The spatial exponents spend at most
+\(\nu D_{\rm a}/5\), after charging the distances
+within a contact block to its word.
+The constants precede the volume, inverse coupling,
+marked mask, admitted outgoing fields and frames
+at the fixed history. The kernel contacts and
+trial winding contacts have been summed with their
+actual reads before the estimate.
+
+At zero sources require the retained plaquette bound
+with \(u=C_0^2p^2/2\) in the thermal schedule and
+multiply the response bound by the physical
+activity \(\int\chi_{\mathcal M}A\,dH/Z_*\).
+The shell and chart thresholds hold eventually
+because \(p^2=O((1+\log\beta)^4)=o(\beta)\)
+at fixed \(p_0\).
+Intersect that retained class with the guard in
+\eqref{eq:ym-second-varying-trial-cutoff}, and use
+its \(k=0\) estimate under the actual outgoing law
+with empty \(T\). The guard integral is a
+subprobability integral. Sum
+\eqref{eq:ym-arbitrary-reset-output-jets} over the
+outgoing slots using the exponential volume bound
+at \(\nu/40\), and include the thermal scaling
+\(\beta^{-h/2}\). For \(\mathcal M\ne\varnothing\),
+the logarithm of every polynomial prefactor
+and the forced-set cost fit half the price
+\((v/8)p^2|\mathcal M|\) at a floor independent
+of volume and masks. Write \(\mathcal R_h(V)\) for
+the sum of the \(h\)-slot absolute mixed source
+responses at zero sources over all outgoing link
+words, with the supremum over unit frames in each
+summand. Then
+\begin{equation}
+ \int_{\mathcal G_{\rm reg}}\frac{\int\chi_{\mathcal M}A\,dH}{Z_*(V;0,0)}
+    \sum_{h=0}^4\beta^{-h/2}\mathcal R_h(V)\,d\zeta(V)
+ \leq \exp\big(-v p^2|\mathcal M|/16-\nu d(p_1,p_2)/10\big).
+ \label{eq:ym-averaged-reset-source-jets}
+\end{equation}
+Here \(\mathcal G_{\rm reg}\) is the stated intersection
+of retained guards and \(\zeta\) is the actual outgoing law
+at zero source.
+This estimate has the volume-uniform spatial gap
+factor even for overlapping guards of the marked
+mask. It uses full Haar on the three layers and
+restricts the outgoing field as stated.
+The derivation does not give a weighted sum over
+the literal supports of the cap pressure flags.
+Cutoffs in the denominator outside the forced
+regions, held-interface rotations and a
+depth-uniform signed reserve require further estimates.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -52992,7 +53722,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{dd95289da1}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ce1e51681a}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -53617,6 +54347,12 @@ Its specialization \path{reverse_denominator_ge_of_negative_reset_cost}
 checks the uncut ratio for the original marked reset at the second
 Wilson marginal. The exact Cartan arithmetic and analytic volume-uniform
 transfer are in \eqref{eq:ym-second-reverse-trial-cost}--\eqref{eq:ym-second-reverse-activity}.
+\ymlean{WilsonSeparatedSourcePressure} checks the remote flat-retained tail
+under arbitrary nonnegative local reweightings, the exact opposite-corner
+pair products, the forced-window path budget and the separated winding
+debit. Equations \eqref{eq:ym-forced-window-connection}--\eqref{eq:ym-arbitrary-reset-output-jets}
+use these ingredients analytically with the regular curved shell estimate,
+the actual pressure flags and all long winding terms.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

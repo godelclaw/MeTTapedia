@@ -1984,8 +1984,13 @@ marks with overlapping guards. A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut
 denominator, exact arithmetic checks the trial, and the analytic result
-localizes its volume-order price. The connected interface norm and
-growing-depth iteration remain open.
+localizes its volume-order price. At regular fixed retention, the analytic
+paired comparison retains the full pressure and winding factors of the
+uncut denominator. The mixed source response has spatial decay through
+four ordered outgoing rotations after the marked-activity weighting, even
+for overlapping reset masks. Lean verifies the tail, partition and
+path-counting ingredients in their stated scopes. The supported interface
+norm and growing-depth iteration remain open.
 
 ## Status discipline
 

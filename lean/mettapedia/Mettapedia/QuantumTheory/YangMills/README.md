@@ -5307,8 +5307,15 @@ the reverse uncut denominator ratio to grow exponentially at fixed
 geometry. The exact rational trial and analytic Haar transfer give this
 obstruction at flat outgoing fields, including volume-uniform repetition
 and localization to a cube. The actual marked activity of that family has
-a volume-order price through four responses. The connected interface norm
-and growing-depth iteration remain open.
+a volume-order price through four responses.
+[`WilsonSeparatedSourcePressure`](WilsonSeparatedSourcePressure.lean) checks
+the buffered flat-retained tail under any nonnegative local weighting, the
+exact pair masses for four corners, the forced-window path budget and the
+separated winding debit. Analytic replica switching with the complete
+winding labels gives a spatial estimate for the weighted mixed physical
+source pressure at fixed regular retention, with arbitrary reset masks
+and four ordered outgoing rotations. The supported interface norm and
+growing-depth iteration remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
