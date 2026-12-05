@@ -76,6 +76,47 @@ theorem badMass_le_tiltedMass {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
   rwa [Real.exp_add, mul_assoc] at hp
 
 open StrongCouplingCrossing (Plaquette Link support linkAt holonomy)
+open SU2WilsonCoordinates (quaternion)
+
+set_option maxHeartbeats 800000 in
+/-- Bound the physical insertion by its reference curvature and the
+squared chord displacements of the four ordered reads of each face. -/
+theorem markedCurvature_le_reference_add_chordDisplacement {n : ℕ}
+    (M : Finset (Site 4 (doubleIndex n))) (U W : Field (doubleIndex n)) :
+    markedCurvature M U ≤ 2 * markedCurvature M W +
+      8 * ∑ x ∈ M, ∑ p ∈ cellPlaquettes x, ∑ i : Fin 4,
+        ‖quaternion (U (linkAt p i)) - quaternion (W (linkAt p i))‖ ^ 2 := by
+  let d (p : Plaquette 4 (doubleIndex n)) (i : Fin 4) : ℝ :=
+    ‖quaternion (U (linkAt p i)) - quaternion (W (linkAt p i))‖
+  have hface (p : Plaquette 4 (doubleIndex n)) :
+      faceChord p U ^ 2 ≤ 2 * faceChord p W ^ 2 + 8 * ∑ i, d p i ^ 2 := by
+    let u := quaternion (holonomy (fun i => U (linkAt p i)))
+    let w := quaternion (holonomy (fun i => W (linkAt p i)))
+    have hd : ‖u - w‖ ≤ ∑ i, d p i := by
+      simpa only [u, w, d, WilsonRegionalMinimum.chordDistance] using
+        WilsonRegionalSourceErasure.holonomy_distance
+          (fun i => U (linkAt p i)) (fun i => W (linkAt p i))
+    have hchord : faceChord p U ≤ faceChord p W + ∑ i, d p i := by
+      change ‖u - 1‖ ≤ ‖w - 1‖ + ∑ i, d p i
+      calc
+        _ = ‖(w - 1) + (u - w)‖ := congrArg norm (by abel)
+        _ ≤ ‖w - 1‖ + ‖u - w‖ := norm_add_le _ _
+        _ ≤ _ := by linarith only [hd]
+    have hsum : (∑ i, d p i) ^ 2 ≤ 4 * ∑ i, d p i ^ 2 := by
+      simpa using (sq_sum_le_card_mul_sum_sq (s := (univ : Finset (Fin 4))) (f := d p))
+    have hsum_nonneg : 0 ≤ ∑ i, d p i := sum_nonneg (fun _ _ => norm_nonneg _)
+    calc
+      _ ≤ (faceChord p W + ∑ i, d p i) ^ 2 :=
+        (sq_le_sq₀ (norm_nonneg _) (add_nonneg (norm_nonneg _) hsum_nonneg)).mpr hchord
+      _ ≤ 2 * faceChord p W ^ 2 + 2 * (∑ i, d p i) ^ 2 := by
+        nlinarith only [sq_nonneg (faceChord p W - ∑ i, d p i)]
+      _ ≤ _ := by linarith only [hsum]
+  unfold markedCurvature centerCurvature
+  calc
+    _ ≤ ∑ x ∈ M, ∑ p ∈ cellPlaquettes x, (2 * faceChord p W ^ 2 + 8 * ∑ i, d p i ^ 2) :=
+      sum_le_sum (fun _ _ => sum_le_sum (fun p _ => hface p))
+    _ = _ := by simp only [d, sum_add_distrib, ← mul_sum]
+
 open SU2WilsonBlockIntegration (potential)
 open SU2WilsonAveragedCurvature (softGap softGap_nonneg)
 open SU2WilsonAveragedPaths (mean norm_mean_le)

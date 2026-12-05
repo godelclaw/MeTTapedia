@@ -26,7 +26,8 @@ the two score-mean changes.
 A sequence of cap insertions on four integration domains changes their
 mixed log partition by the sum of the mixed log cap probabilities. A
 uniform lower bound for these probabilities lets either domain direction
-pay each summand.
+pay each summand. A common cap comparison also transfers an uncut marked
+mass to a separate literal reference partition.
 
 On binary boundary fields the full parity coefficient gives a lower
 bound on the mass of terms declaring all the coordinates. This tests
@@ -272,6 +273,20 @@ theorem abs_logPartition_mixed_sub_le_of_caps (Z p : ℕ → Bool → Bool → �
 
 end CapComparison
 
+private theorem capPartition_lower (Z p : ℕ → ℝ) (n : ℕ) {r : ℝ}
+    (hr : 0 ≤ r) (hZ : 0 < Z 0) (hstep : ∀ k < n, Z (k + 1) = Z k * p k)
+    (hp : ∀ k < n, r ≤ p k) : ∀ k ≤ n, r ^ k * Z 0 ≤ Z k := by
+  intro k hk
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hkn : k < n := by omega
+    have hprev := ih hkn.le
+    have hn : 0 ≤ Z k := (mul_nonneg (pow_nonneg hr _) hZ.le).trans hprev
+    rw [hstep k hkn, pow_succ, mul_right_comm]
+    exact (mul_le_mul_of_nonneg_right hprev hr).trans
+      (mul_le_mul_of_nonneg_left (hp k hkn) hn)
+
 /-- Normalize a jointly failed cap pattern by the fully capped
 partition. Each inserted cap keeps its actual conditional mass. -/
 theorem bad_mass_div_le_of_cap_ratios (Z p : ℕ → ℝ) (n : ℕ) {b : ℝ}
@@ -280,27 +295,53 @@ theorem bad_mass_div_le_of_cap_ratios (Z p : ℕ → ℝ) (n : ℕ) {b : ℝ}
     (hp : ∀ k < n, 1 - b ≤ p k) (bad : ℝ) (hbad : bad ≤ b ^ n * Z 0) :
     bad / Z n ≤ (b / (1 - b)) ^ n := by
   have hr' : 0 < 1 - b := sub_pos.mpr hr
-  have hlower : ∀ k ≤ n, (1 - b) ^ k * Z 0 ≤ Z k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      intro hk
-      have hkn : k < n := by omega
-      have hprev := ih hkn.le
-      have hn : 0 ≤ Z k := (mul_nonneg (pow_nonneg hr'.le _) hZ.le).trans hprev
-      rw [hstep k hkn, pow_succ, mul_right_comm]
-      exact (mul_le_mul_of_nonneg_right hprev hr'.le).trans
-        (mul_le_mul_of_nonneg_left (hp k hkn) hn)
-  have hn : 0 < Z n :=
-    (mul_pos (pow_pos hr' _) hZ).trans_le (hlower n le_rfl)
+  have hlower := capPartition_lower Z p n hr'.le hZ hstep hp n le_rfl
+  have hn : 0 < Z n := (mul_pos (pow_pos hr' _) hZ).trans_le hlower
   apply (div_le_iff₀ hn).mpr
   calc
     bad ≤ b ^ n * Z 0 := hbad
     _ = (b / (1 - b)) ^ n * ((1 - b) ^ n * Z 0) := by
       rw [div_pow, ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hr'.ne')]
     _ ≤ (b / (1 - b)) ^ n * Z n :=
-      mul_le_mul_of_nonneg_left (hlower n le_rfl) (pow_nonneg (div_nonneg hb hr'.le) _)
+      mul_le_mul_of_nonneg_left hlower (pow_nonneg (div_nonneg hb hr'.le) _)
+
+/-- A bound for the marked mass in the uncut law transfers to the
+literal reference. Only the denominator comparison uses the caps.
+The number of caps and the exponent of the marked-mass bound are independent. -/
+theorem marked_mass_div_reference_le_of_caps (Z p : ℕ → ℝ) (n : ℕ)
+    {b debt price ref mark : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1 / 2) (hZ : 0 < Z 0)
+    (hstep : ∀ k < n, Z (k + 1) = Z k * p k) (hp : ∀ k < n, 1 - b ≤ p k)
+    (href : 0 < ref) (hcomp : Z n ≤ Real.exp debt * ref)
+    (hmark : mark ≤ Real.exp (-price) * Z 0) :
+    mark / ref ≤ Real.exp (debt + 2 * b * n - price) := by
+  have hr : 0 < 1 - b := by linarith only [hb']
+  have hdebit : 1 / (1 - b) - 1 ≤ 2 * b := by
+    rw [sub_le_iff_le_add]
+    apply (div_le_iff₀ hr).mpr
+    nlinarith only [mul_nonneg hb (show 0 ≤ 1 - 2 * b by linarith only [hb'])]
+  have hlog := (Real.log_le_sub_one_of_pos (one_div_pos.mpr hr)).trans hdebit
+  rw [Real.log_div one_ne_zero hr.ne', Real.log_one, zero_sub] at hlog
+  have he : Real.exp (-(2 * b)) ≤ 1 - b :=
+    (Real.exp_le_exp.mpr (by linarith only [hlog])).trans_eq (Real.exp_log hr)
+  have hkeep : Real.exp (-(2 * b * n)) * Z 0 ≤ Z n := by
+    calc
+      _ = Real.exp (-(2 * b)) ^ n * Z 0 := by
+        rw [← Real.exp_nat_mul]
+        congr 2
+        ring
+      _ ≤ (1 - b) ^ n * Z 0 :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Real.exp_nonneg _) he _) hZ.le
+      _ ≤ Z n := capPartition_lower Z p n hr.le hZ hstep hp n le_rfl
+  have hscale : Z 0 ≤ Real.exp (debt + 2 * b * n) * ref := by
+    have h := mul_le_mul_of_nonneg_left (hkeep.trans hcomp) (Real.exp_nonneg (2 * b * n))
+    rw [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul,
+      ← mul_assoc, ← Real.exp_add, add_comm (2 * b * n) debt] at h
+    exact h
+  apply (div_le_iff₀ href).mpr
+  refine hmark.trans ((mul_le_mul_of_nonneg_left hscale (Real.exp_nonneg _)).trans_eq ?_)
+  rw [← mul_assoc, ← Real.exp_add]
+  congr 2
+  ring
 
 section Geometry
 
