@@ -5284,7 +5284,12 @@ the precision energy of the shift in the log probability. Applied
 analytically with an alternating-slice cochain, this gives a connected
 volume-order raw birth and excludes a surface-only payment for its
 literal forward quotient. A fixed margin in the axial fixture restores
-a positive exponential price.
+a positive exponential price. The reflected slab mode and pinned
+alias-pair lemmas support a different analytic family in which
+transverse modes raise the interior normal curvature above the cutoff
+at any fixed exterior chord margin. For the actual one-kernel law
+and the specified wrapping free slab the marked Haar quotient of a
+connected core tends to one with the same regional reference normalization.
 [WilsonRegionalReserveDebit](WilsonRegionalReserveDebit.lean)
 bounds the literal bad factors by the selected physical source and
 pays the two adjacent-scale face sums from the exact older cost

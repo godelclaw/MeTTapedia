@@ -1959,7 +1959,11 @@ including a connected set of volume-order size. The required debit
 scales with the volume of those marks, so a surface-order multiplier
 cannot pay it. Lean checks the Gaussian translation lower bound used in
 this analytic comparison. A fixed margin restores a birth price in the
-same axial fixture.
+same axial fixture. The transverse slab comparison shows that no
+fixed reduction of the exterior chord cutoff alone restores the price
+uniformly. Both aliases of each mode enter the actual one-kernel
+quadratic, and the original Haar quotient for a connected cube of
+marked cells tends to one.
 [Regional source and energy estimates](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalReserveDebit.lean)
 retain the exact source multiplier and pay selected faces at adjacent
 levels through the older cost and the contributing kernel rows.

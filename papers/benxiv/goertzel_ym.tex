@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7deb4c18b97dc7cab40e08eda41896047777ecf3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7deb4c18b97dc7cab40e08eda41896047777ecf3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7deb4c18b97dc7cab40e08eda41896047777ecf3/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7deb4c18b97dc7cab40e08eda41896047777ecf3/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/da70a2598bebb6b49b67ea027b1a5346a66fda66/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/da70a2598bebb6b49b67ea027b1a5346a66fda66/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/da70a2598bebb6b49b67ea027b1a5346a66fda66/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/da70a2598bebb6b49b67ea027b1a5346a66fda66/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -98,9 +98,11 @@ switching bounds discarded covariance at the first two averaged steps.
 At three kernels a thermal collar of the integrated and selected region
 gives a positive full-Haar Hessian and spatial cap-restoration bounds
 through order four, uniformly over region size. A regular plateau
-exterior can induce a connected birth of volume-order size. Other
-examples exhibit a rough competing trial bulk and long-range joint
-source determinants. Fixed thermal caps give a supported relative pressure with
+exterior can induce a connected birth of volume-order size. Transverse
+modes force connected cutoff failures with held chords below any fixed
+positive fraction of the cutoff.
+Other examples exhibit a rough trial bulk and long-range joint source
+determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
 excursions and the spatial responses through order four of the uncut
 change of free mask, including rough retained fields outside a local guard.
@@ -43720,6 +43722,212 @@ uses the prescribed axial exterior with a fixed margin. For general
 regular exteriors a bound on the actual conditional mean with such a
 margin remains an analytic obligation.
 
+\paragraph{Transverse boundary modes defeat an exterior-only margin.}
+\label{par:ym-transverse-plateau}
+Use the first actual generated Wilson density \(W_1\), with kernel
+width \(4\beta\), and the completed reference \(\mathcal E_1\). Fix
+\(p_0,C_R>0\), \(b_*\geq0\) and any \(0<\delta<1/2\). As above use
+\(p=p_0(1+\log\beta)^2\), \(\theta=p/\sqrt\beta\), and
+\(R=\lceil C_R(1+\log\beta)\rceil\). Take an even retained side
+\(L=2(R+2)^2\). Integrate the direction-1 links based in the slab
+\(0\leq x_0<L/2\), with all other directions held at identity.
+There are explicit retained pins for which every wholly held
+plaquette chord is at most \(\delta\theta\). Put \(\mathcal M_R\)
+equal to the connected cube of \(R^4\) cell bases with
+\(R\leq x_0<2R\) and \(0\leq x_1,x_2,x_3<R\). Then
+\begin{equation}\label{eq:ym-transverse-plateau-birth}
+ \lim_{\beta\to\infty}
+   \frac{Z_A[B_{\mathcal M_R}]}{\Lambda Z_R}=1 .
+\end{equation}
+Here \(B_{\mathcal M_R}\) is the product of the original bad factors,
+\(Z_A\) is the actual forward Haar partition on the indicated free
+links, and \(Z_R=\int e^{-\beta'\mathcal E_1}dH\) uses exactly
+the same free links and pins. The trial factor is
+\(\Lambda=W_1(V^0)e^{\beta'\mathcal E_1(V^0)}\) with the free links
+set to identity in \(V^0\). The limit is uniform for
+\(\beta-b_*\leq\beta'\leq\beta\). There is no source tilt or
+additional good-cutoff product in this comparison.
+
+\emph{The two actual transverse aliases.}
+Work first in the exact identity-background tangent of the normalized
+kernel and Wilson action. The term from the connectors is a coarse
+gradient. As in the derivation of \eqref{eq:ym-axial-haar-match}, a fine
+gradient cancels it in the eliminated minimum while preserving the fine
+curl. Both the fine-site restriction and the cell average of a fine
+gauge parameter are onto, giving the comparison in both directions.
+Use the full cell average of two-link sums \(Q\) in the joint quadratic
+\(\|\operatorname{curl}A\|_2^2+4\|QA-V\|_2^2\).
+
+The pins use the same scalar Cartan function of \(x_2\) in every held
+first-coordinate plane. Average the quadratic minimizer under coarse
+translations in the two spectator coordinates \(x_1,x_3\), with the
+corresponding even fine translations. The remaining fine spectator
+aliases have momenta \(0\) or \(\pi\). A cell average kills each \(\pi\)
+alias and the fine curl energy decomposes orthogonally in these
+momenta. Thus one may minimize with no dependence on either spectator
+coordinate. In that sector the direction-1 Cartan field separates from
+the other components. Its fine and coarse scalar fields on the two
+remaining coordinates are \(f(x,y)\) and \(g(X,Y)\), with
+\[
+ Qf(X,Y)=\tfrac12\sum_{a,b=0}^1 f(2X+a,2Y+b).
+\]
+The spectator counts on the two tori have ratio four. After this
+factor is canceled against the multiplier four, the two-dimensional
+cost is the fine scalar gradient energy plus \(\|Qf-g\|_2^2\).
+Minimizing the free coarse variables sets \(g=Qf\) in the slab.
+
+For a unit cosine mode of index \(m\) on the held coarse planes put
+\(t=\pi m/L\), \(a=\cos(t/2)\), \(b=\sin(t/2)\). The two fine
+transverse momenta are \(t,t+\pi\). The phases of their coefficients
+\((1+e^{it})/2,(1-e^{it})/2\) in \(Q\) are removed by unit scalars.
+Put \(\omega=4b^2\), \(\Omega=4a^2\). For this real forcing the minimizing
+amplitudes \(u_x,v_x\) can be taken real. Dividing by the coarse norm
+of the cosine gives the exact remaining energy
+\begin{equation}\label{eq:ym-transverse-plateau-pair-energy}
+ \begin{split}
+ 2\sum_{x\bmod 2L}\big[&(u_{x+1}-u_x)^2+\omega u_x^2
+                          +(v_{x+1}-v_x)^2+\Omega v_x^2\big]\\
+ &+\sum_{L/2\leq X<L}
+    \big[a(u_{2X}+u_{2X+1})+b(v_{2X}+v_{2X+1})-1\big]^2 .
+ \end{split}
+\end{equation}
+The factor two on the fine sum is the remaining transverse Fourier
+norm ratio. At the free coarse site \(X\), the real amplitude is
+\(r_X=a(u_{2X}+u_{2X+1})+b(v_{2X}+v_{2X+1})\).
+
+\emph{A uniform normal derivative for each low mode.}
+For \(0<t\leq1/4\) let
+\[
+ D_t=1+a^2/\omega+b^2/\Omega,\qquad
+ u_*=a/(2\omega D_t),\qquad v_*=b/(2\Omega D_t).
+\]
+These are the two constant fields minimizing one pinned pair with its
+internal gradients. In particular \(1/6\leq u_*\leq1\) and
+\(0\leq v_*\leq t/12\). The latter inequalities use
+\(a\geq1/2,\ \Omega\geq3,\ \omega\leq t^2,\ b\leq t/2\).
+The exact excess of the pair cost, expanded about the minimum, is
+the homogeneous quadratic on the four deviations. It is at least
+one quarter of their squared mass. Indeed the pair observation and
+the difference of the two low amplitudes control their sum and
+difference after the high amplitudes are charged by \(\Omega\).
+This estimate is \path{pinnedAliasPair_mass_le} in
+\ymlean{WilsonAxialBoundarySmoothing}.
+
+Subtract the sum of these pair minima in \eqref{eq:ym-transverse-plateau-pair-energy}.
+Every remaining term is nonnegative. Let \(n=x+1\) enumerate
+the free fine slab between the pinned sites \(n=0,L+1\).
+As a trial use \(u_*,v_*\) on the pinned sites and
+\(u_* e^{-t\min(n,L+1-n)},0\) at the free sites. The excess is at
+most \(8t\). In fact the low mass sum in the interior is at most
+\(u_*^2/t\), and the sum over edges of the larger of the two squared
+endpoint amplitudes is at most \(2u_*^2/(1-e^{-2t})\). On an edge
+the difference costs at most \(t\) times its larger amplitude.
+The two high-alias boundary edges cost \(4v_*^2\). These estimates
+give at most \(2t\) from the low mass and \(3t\) from the low gradient.
+The exact minimizer therefore differs from \(u_*,v_*\) at either
+pinned endpoint by at most \(\sqrt{32t}\) in each amplitude.
+
+The two endpoint values agree by reflection of the unique mode
+minimizer. Write them as \(u_\partial,v_\partial\). In the free slab
+the two modes satisfy their unpinned difference equations, so the
+low amplitude at position \(n\) is
+\[
+ u_\partial\frac{\cosh(\sigma((L+1)/2-n))}{\cosh(\sigma(L+1)/2)},
+ \qquad \sigma=2\operatorname{arsinh}(b),
+\]
+and the high amplitude uses \(\sigma'=2\operatorname{arsinh}(a)\).
+The reflected profile has both specified endpoint values and satisfies
+the recurrence, which identifies the unique solution with positive
+mass. The recurrence and the exact two-step difference are
+Lean-checked in \ymlean{WilsonAxialBoundarySmoothing}.
+For \(t\leq10^{-4}\), \(u_\partial\geq1/12\) and
+\(|v_\partial|\leq1\). At \(m\geq1\), \(t/2\leq\sigma\leq t\)
+gives \(\sigma(L+1)/2\geq\pi/4\). If also
+\(t\leq(64(R+2))^{-1}\), the displacements \(\sigma(n+1)\)
+for \(2R+1\leq n\leq4R\) are at most \(1/4\). The two-step low difference
+is \(2u_\partial\sinh\sigma\) times
+\(\sinh(\sigma((L+1)/2-n-1))/\cosh(\sigma(L+1)/2)\).
+The latter ratio is at least \(1/8\) by
+\path{sinh_sub_ge_cosh_eighth}. Thus each low difference is at least
+\(t/96\). The high branch has \(\sigma'\geq1\), and its entire
+contribution to \(r_X-r_{X+1}\) has magnitude at most
+\(4t e^{-(2R+1)}\). For \(R\geq4\) this proves
+\begin{equation}\label{eq:ym-transverse-plateau-mode-lower}
+ r_X-r_{X+1}\geq t/256\qquad(R\leq X<2R).
+\end{equation}
+
+\emph{A uniformly small held chord and an unbounded mean response.}
+Set \(M=\lfloor (L/\pi)\min(10^{-4},(64(R+2))^{-1})\rfloor\)
+and let the pin scalar be
+\[
+ g_L(Y)=\frac{2L}{\pi^2}\sum_{\substack{1\leq m\leq M\\m\ {\rm odd}}}
+      \frac{1-m/(M+1)}{m^2}\cos(2\pi mY/L).
+\]
+This is the Fej\'er mean of the periodic triangular wave
+\(L(\pi/2-|s|)/(2\pi)\), with \(s=2\pi Y/L\) on the circle.
+The Fej\'er kernel is a nonnegative trigonometric square with integral
+one in the normalized angular measure \cite{fejer1904}. Convolution
+therefore preserves the Lipschitz bound in \(Y\), so
+\(|g_L(Y+1)-g_L(Y)|\leq1\) and \(\|g_L\|_\infty=O(L)\).
+Pin the actual group links to \(\exp(\delta\theta g_L(Y)I_0)\) on
+the held direction-1 planes for a fixed unit Cartan quaternion \(I_0\).
+The held chords are at most \(\delta\theta\), because all the
+letters commute and the only nonzero held curls are in the
+\((1,2)\) plane. By linear superposition and
+\eqref{eq:ym-transverse-plateau-mode-lower}, the \((0,1)\) curl of
+the Gaussian mean at every base in \(\mathcal M_R\) has magnitude at least
+\begin{equation}\label{eq:ym-transverse-plateau-mean-lower}
+ \frac{\delta\theta}{1024\pi}\log(1+\lfloor M/4\rfloor).
+\end{equation}
+Indeed the coefficients up to \(M/2\) are at least \(L/(\pi^2m^2)\)
+and each cosine at \(0\leq x_2<R\) is at least \(1/2\).
+The surviving positive odd harmonic sum bounds half the
+unrestricted sum through \(\lfloor M/4\rfloor\). The right-hand side
+divided by \(\theta\) diverges as \(R\to\infty\).
+
+\emph{Transfer to the original Haar integral.}
+For this family the pointwise wide-chart approximation
+\eqref{eq:ym-axial-haar-match} uses the same fixed-depth bounds.
+The count \(N\) is now \(O((1+\log\beta)^8)\). This change still makes
+\(\beta N r_0^3\), \(N(1+\log\beta)r_0^2\) and the top Haar correction
+tend to zero. A retained free link with angle above \(r_1\) forces
+a chord above \(r_2\) along the normal path to a held link. In fact
+the direction-0 links are identity, so the path is bounded by the
+sum of at most \(L\) such chords and the \(O(L\theta)\) held angle.
+Both \(Lr_2\) and \(L\theta\) are \(o(r_1)\). Thus the same
+whole-group action bounds give a negligible outside-chart mass after
+normalizing, since \(\beta r_2^2=\beta^{1/12}\) beats all the
+polylogarithmic trial costs. The retained Dirichlet precision controls
+\(\lambda_W\) times squared curl, which controls free link mass up to
+a factor \(L^2\) by summing to the held plane. Its Gaussian mean
+has log size at most \(O(L^5\theta)\) by the inverse mass bound and
+the \(4I\) upper form. The Gaussian tail outside the chart is
+negligible, and the zero-free-link trial gives
+\(\Lambda/W_1(1)=1+o(1)\) by the same matched pointwise estimate.
+In particular \(Z_A/(\Lambda Z_R)\to1\).
+
+Each scalar curl fluctuation under this Gaussian has variance at most
+\(\lambda_W^{-1}/\beta\). Equation \eqref{eq:ym-transverse-plateau-mean-lower}
+puts every marked mean eventually above \(2\theta\) in magnitude.
+The chord-to-curl error in the wide chart is \(O(r_1^2)\).
+The probability of a Cartan curl deviation above \(\theta/2\) on any
+of these faces is at most \(2R^4\exp(-\lambda_W p^2/8)\) in the Gaussian.
+The product of the original bad
+cutoffs consequently equals one with probability tending to one.
+The uniform relative Haar estimate on the chart transports this
+bounded product and gives
+\eqref{eq:ym-transverse-plateau-birth}.
+
+This rules out a fixed positive margin based only on the supremum of
+wholly held plaquette chords for the uncut forward conditional. The
+normal conditional mean can accumulate contributions from many
+transverse wavelengths. With the same multiplicative factorization as
+\eqref{eq:ym-dense-plateau-debit}, a price \(e^{-c p^2|\mathcal M_R|}\)
+requires a bulk debit of at least \(c p^2|\mathcal M_R|+o(1)\) on this family.
+Estimates which carry that mean, retain its bulk cost, or constrain the
+field by a next-target kernel must control their corresponding
+conditional law.
+
 \paragraph{The exact reference debit needed by a physical source.}
 \label{par:ym-regional-reference-debit}
 Let \(P_M\) be the positive faces based at the marked
@@ -56458,7 +56666,16 @@ The exterior average in
 uses the Lean selected source under the full second Wilson marginal
 and the analytic compensated response rows.
 \ymlean{WilsonAxialBoundarySmoothing} checks the cyclic averaging
-estimates used for the globally plateau-regular exterior.
+estimates used for the globally plateau-regular exterior, the uniform
+pinned alias-pair bound and the reflected slab mode identities.
+The transverse Fourier reduction and full-Haar transfer in
+\eqref{eq:ym-transverse-plateau-birth}--\eqref{eq:ym-transverse-plateau-mean-lower}
+are analytic. Sparse solves of the two-alias system on sides
+\(128,512,2048,8192,32768\) gave normal-to-tangential response ratios
+\(0.678,1.184,1.780,2.341,2.923\), respectively. The observed
+stationarity, reflection and profile residuals were all below
+\(3\cdot10^{-9}\). These numerical runs use a wider frequency band
+than the common lower bound in \eqref{eq:ym-transverse-plateau-mode-lower}.
 \ymprob{GaussianConditionalPeaks} checks the exact lower bound on
 the translated probability of a symmetric event. The analytic
 application \eqref{eq:ym-dense-plateau-birth} uses a connected
@@ -59666,6 +59883,10 @@ Yang--Mills Group, \emph{OpenAI Yang--Mills: November assessment},
 Temperature. Two Examples}, J.~Stat.~Phys.~85 (1996), 607--637,
 Theorem~1.1 and Proposition~2.1.
 \url{https://doi.org/10.1007/BF02199358}.
+\bibitem{fejer1904} L.~Fej\'er,
+\emph{Untersuchungen \"uber Fouriersche Reihen},
+Mathematische Annalen \textbf{58} (1904), 51--69, \S1, (3)--(4).
+\url{https://geodesic.mathdoc.fr/item/MAN_1904__58_158116/}.
 \bibitem{bco-block} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
 \emph{Renormalization Group Transformations under Strong Mixing Conditions:
 Gibbsianness and Convergence of Renormalized Interactions} (1999),
