@@ -195,6 +195,39 @@ theorem sum_bondWeight_mul_eq_zero [Fintype V] [Fintype E]
   change (∑ σ, f σ) = 0
   linarith only [hsum]
 
+/-- An orientation-dependent mark envelope stays inside the connected
+sum, so rare marks are integrated with the actual flagged weight. -/
+theorem abs_sum_mul_le_connected_of_bound [Fintype V] [Fintype E]
+    (support : E → Finset V) (w : E → (V → Bool) → ℝ) (b : E → ℝ)
+    (hb : ∀ e, 0 ≤ b e) (hwb : ∀ e σ, b e ≤ w e σ)
+    (hw : ∀ e, DependsOn (w e) (support e : Set V))
+    (heven : ∀ e σ, w e (fun i => !(σ i)) = w e σ)
+    (P Q : Finset V) (F G envelope : (V → Bool) → ℝ)
+    (hF : DependsOn F (P : Set V)) (hG : DependsOn G (Q : Set V))
+    (hodd : ∀ σ, F (fun i => !(σ i)) = -F σ)
+    (hmark : ∀ σ, |F σ * G σ| ≤ envelope σ) :
+    |∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)| ≤
+      ∑ t : E → Bool, if connects support t P Q then
+        ∑ σ, bondWeight w b σ t * envelope σ else 0 := by
+  have hex : (∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)) =
+      ∑ t : E → Bool, ∑ σ, bondWeight w b σ t * (F σ * G σ) := by
+    simp_rw [← sum_bondWeight w b, sum_mul]
+    exact sum_comm
+  rw [hex]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply sum_le_sum
+  intro t _
+  by_cases ht : connects support t P Q
+  · rw [ite_eq_left ht]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    apply sum_le_sum
+    intro σ _
+    have hweight := bondWeight_nonneg w b hb hwb σ t
+    rw [abs_mul, abs_of_nonneg hweight]
+    exact mul_le_mul_of_nonneg_left (hmark σ) hweight
+  · rw [ite_eq_right ht, sum_bondWeight_mul_eq_zero support w b hw heven P Q F G hF hG hodd t ht,
+      abs_zero]
+
 /-- The connected part alone bounds the exact paired expectation.
 The weights on the right retain both active and inactive factors. -/
 theorem abs_sum_mul_le_connected [Fintype V] [Fintype E]
@@ -208,24 +241,16 @@ theorem abs_sum_mul_le_connected [Fintype V] [Fintype E]
     {A B : ℝ} (hA : 0 ≤ A) (hFb : ∀ σ, |F σ| ≤ A) (hGb : ∀ σ, |G σ| ≤ B) :
     |∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)| ≤
       (A*B) * ∑ t : E → Bool, if connects support t P Q then ∑ σ, bondWeight w b σ t else 0 := by
-  have hex : (∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)) =
-      ∑ t : E → Bool, ∑ σ, bondWeight w b σ t * (F σ * G σ) := by
-    simp_rw [← sum_bondWeight w b, sum_mul]
-    exact sum_comm
-  rw [hex, mul_sum]
-  apply (Finset.abs_sum_le_sum_abs _ _).trans
-  apply sum_le_sum
+  apply (abs_sum_mul_le_connected_of_bound support w b hb hwb hw heven P Q F G
+      (fun _ => A*B) hF hG hodd (fun σ => by
+        rw [abs_mul]
+        exact mul_le_mul (hFb σ) (hGb σ) (abs_nonneg _) hA)).trans_eq
+  rw [mul_sum]
+  apply sum_congr rfl
   intro t _
-  by_cases ht : connects support t P Q
-  · simp only [ite_eq_left ht, mul_sum]
-    apply (Finset.abs_sum_le_sum_abs _ _).trans
-    apply sum_le_sum
-    intro σ _
-    have h : 0 ≤ bondWeight w b σ t := bondWeight_nonneg w b hb hwb σ t
-    rw [abs_mul, abs_of_nonneg h, abs_mul, mul_comm (A*B)]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul (hFb σ) (hGb σ) (abs_nonneg _) hA) h
-  · rw [ite_eq_right ht, mul_zero, sum_bondWeight_mul_eq_zero support w b hw heven P Q F G hF hG hodd t ht,
-      abs_zero]
+  split_ifs with ht
+  · rw [← sum_mul, mul_comm]
+  · rw [mul_zero]
 
 /-- A nonnegative localized weight on the second support stays in the
 connected sum. This applies to distinct local density factors in the two
@@ -242,27 +267,19 @@ theorem abs_sum_mul_le_connected_weighted [Fintype V] [Fintype E]
     |∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)| ≤
       A * ∑ t : E → Bool, if connects support t P Q then
         ∑ σ, bondWeight w b σ t * G σ else 0 := by
-  have hex : (∑ σ : V → Bool, (∏ e, w e σ) * (F σ * G σ)) =
-      ∑ t : E → Bool, ∑ σ, bondWeight w b σ t * (F σ * G σ) := by
-    simp_rw [← sum_bondWeight w b, sum_mul]
-    exact sum_comm
-  rw [hex, mul_sum]
-  apply (Finset.abs_sum_le_sum_abs _ _).trans
-  apply sum_le_sum
+  apply (abs_sum_mul_le_connected_of_bound support w b hb hwb hw heven P Q F G
+      (fun σ => A * G σ) hF hG hodd (fun σ => by
+        rw [abs_mul, abs_of_nonneg (hG₀ σ)]
+        exact mul_le_mul_of_nonneg_right (hFb σ) (hG₀ σ))).trans_eq
+  rw [mul_sum]
+  apply sum_congr rfl
   intro t _
-  by_cases ht : connects support t P Q
-  · simp only [ite_eq_left ht, mul_sum]
-    apply (Finset.abs_sum_le_sum_abs _ _).trans
-    apply sum_le_sum
+  split_ifs with ht
+  · rw [mul_sum]
+    apply sum_congr rfl
     intro σ _
-    have hweight := bondWeight_nonneg w b hb hwb σ t
-    rw [abs_mul, abs_mul, abs_of_nonneg hweight, abs_of_nonneg (hG₀ σ)]
-    calc
-      _ ≤ bondWeight w b σ t * (A * G σ) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (hFb σ) (hG₀ σ)) hweight
-      _ = _ := by ring
-  · rw [ite_eq_right ht, mul_zero,
-      sum_bondWeight_mul_eq_zero support w b hw heven P Q F G hF hG hodd t ht, abs_zero]
+    ring
+  · rw [mul_zero]
 
 section ProductReference
 

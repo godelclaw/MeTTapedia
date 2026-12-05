@@ -370,6 +370,93 @@ private theorem integral_orientationAverage (ν : Measure Ω) (o : (C → Bool) 
   rw [sum_const, card_univ, nsmul_eq_mul, mul_div_cancel_left₀]
   exact_mod_cast Fintype.card_ne_zero
 
+/-- Integrated switching with an actual mark envelope inside the
+connected mass. The pair reference need only be invariant under the
+prescribed component orientations. -/
+theorem abs_integral_mul_le_connected_of_bound [DecidableEq E] (ν : Measure Ω)
+    (o : (C → Bool) → Ω → Ω) (ho : ∀ σ, MeasurePreserving (o σ) ν ν)
+    (v F G envelope : Ω → ℝ) (w p : E → Ω → ℝ) (b : E → ℝ)
+    (support : E → Finset C) (P Q : Finset C) (hb : ∀ e, 0 ≤ b e)
+    (hv : ∀ᵐ x ∂ν, 0 ≤ v x ∧ ∀ σ, v (o σ x) = v x)
+    (hw : ∀ᵐ x ∂ν, ∀ e σ, b e ≤ w e (o σ x))
+    (hs : ∀ᵐ x ∂ν, ∀ e, w e x * p e x + b e = w e x)
+    (hdw : ∀ᵐ x ∂ν, ∀ e, DependsOn (fun σ => w e (o σ x)) (support e : Set C))
+    (hew : ∀ e x σ, w e (o (fun i => !(σ i)) x) = w e (o σ x))
+    (hdF : ∀ᵐ x ∂ν, DependsOn (fun σ => F (o σ x)) (P : Set C))
+    (hdG : ∀ᵐ x ∂ν, DependsOn (fun σ => G (o σ x)) (Q : Set C))
+    (hoF : ∀ x σ, F (o (fun i => !(σ i)) x) = -F (o σ x))
+    (hmarks : ∀ᵐ x ∂ν, ∀ σ, |F (o σ x) * G (o σ x)| ≤ envelope (o σ x))
+    (hf : Integrable (fun x => (v x * ∏ e, w e x) * (F x * G x)) ν)
+    (hg : Integrable (fun x => (v x * ∏ e, w e x) *
+      (envelope x * activationEventWeight p {z | connects support z.2 P Q} x)) ν) :
+    |∫ x, (v x * ∏ e, w e x) * (F x * G x) ∂ν| ≤
+      ∫ x, (v x * ∏ e, w e x) *
+        (envelope x * activationEventWeight p {z | connects support z.2 P Q} x) ∂ν := by
+  have he : activationEventWeight p {z | connects support z.2 P Q} =
+      @activationEventWeight Ω E _ (Classical.decEq E) p {z | connects support z.2 P Q} :=
+    congrArg (fun d => @activationEventWeight Ω E _ d p {z | connects support z.2 P Q}) (Subsingleton.elim _ _)
+  rw [he] at hg ⊢
+  let _ : DecidableEq E := Classical.decEq E
+  let f (x : Ω) := (v x * ∏ e, w e x) * (F x * G x)
+  let g (x : Ω) := (v x * ∏ e, w e x) *
+    (envelope x * activationEventWeight p {z | connects support z.2 P Q} x)
+  let N : ℝ := Fintype.card (C → Bool)
+  let avg (u : Ω → ℝ) (x : Ω) := (∑ σ, u (o σ x)) / N
+  have hN : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
+  have hsa : ∀ᵐ x ∂ν, ∀ σ e, w e (o σ x) * p e (o σ x) + b e = w e (o σ x) :=
+    ae_all_iff.mpr (fun σ => (ho σ).quasiMeasurePreserving.ae hs)
+  have hpt : ∀ᵐ x ∂ν, |avg f x| ≤ avg g x := by
+    filter_upwards [hv, hw, hsa, hdw, hdF, hdG, hmarks] with x hx hwb hsplit hdep hF hG hm
+    let W (e : E) (σ : C → Bool) := w e (o σ x)
+    have h := abs_sum_mul_le_connected_of_bound support W b hb hwb hdep (fun e σ => hew e x σ)
+      P Q (fun σ => F (o σ x)) (fun σ => G (o σ x)) (fun σ => envelope (o σ x))
+      hF hG (hoF x) hm
+    have hfe (σ : C → Bool) : f (o σ x) = v x * ((∏ e, W e σ) * (F (o σ x) * G (o σ x))) := by
+      dsimp only [f, W]
+      rw [hx.2 σ, mul_assoc]
+    have hweights (σ : C → Bool) :
+        (∏ e, W e σ) * activationEventWeight p {z | connects support z.2 P Q} (o σ x) =
+          ∑ t : E → Bool, if connects support t P Q then bondWeight W b σ t else 0 := by
+      unfold activationEventWeight
+      rw [mul_sum]
+      apply sum_congr rfl
+      intro t _
+      change (∏ e, W e σ) * (if connects support t P Q then activationWeight (fun e => p e (o σ x)) t else 0) = _
+      split_ifs
+      · exact (bondWeight_eq_mul_activationWeight σ t _ (hsplit σ)).symm
+      · rw [mul_zero]
+    have hge (σ : C → Bool) : g (o σ x) =
+        v x * ∑ t : E → Bool, if connects support t P Q then
+          bondWeight W b σ t * envelope (o σ x) else 0 := by
+      calc
+        _ = v x * (((∏ e, W e σ) *
+            activationEventWeight p {z | connects support z.2 P Q} (o σ x)) * envelope (o σ x)) := by
+          dsimp only [g, W]
+          rw [hx.2 σ]
+          ring
+        _ = _ := by
+          rw [hweights, sum_mul]
+          congr 1
+          apply sum_congr rfl
+          intro t _
+          split_ifs <;> simp
+    have hgsum : (∑ σ, g (o σ x)) = v x * ∑ t : E → Bool,
+        if connects support t P Q then ∑ σ, bondWeight W b σ t * envelope (o σ x) else 0 := by
+      simp_rw [hge, ← mul_sum]
+      congr 1
+      rw [sum_comm]
+      apply sum_congr rfl
+      intro t _
+      split_ifs <;> simp
+    simp only [avg, abs_div, abs_of_nonneg hN.le, hfe, ← mul_sum, abs_mul,
+      abs_of_nonneg hx.1, hgsum]
+    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h hx.1) hN.le
+  have hInt (u : Ω → ℝ) (hu : Integrable u ν) : Integrable (avg u) ν :=
+    (integrable_finsetSum _ (fun σ _ => (ho σ).integrable_comp_of_integrable hu)).div_const N
+  change |∫ x, f x ∂ν| ≤ ∫ x, g x ∂ν
+  rw [← integral_orientationAverage ν o ho f hf, ← integral_orientationAverage ν o ho g hg]
+  exact abs_integral_le_integral_abs.trans (integral_mono_ae (hInt f hf).abs (hInt g hg) hpt)
+
 /-- Integrated switching with the exact conditional flag probabilities.
 The unnormalized physical weight on both sides is `v * ∏ w`. All
 support and splitting hypotheses can hold on a full reference event. -/
@@ -391,58 +478,21 @@ theorem abs_integral_mul_le_connected [DecidableEq E] (ν : Measure Ω)
       activationEventWeight p {z | connects support z.2 P Q} x) ν) :
     |∫ x, (v x * ∏ e, w e x) * (F x * G x) ∂ν| ≤
       (A*B) * ∫ x, (v x * ∏ e, w e x) * activationEventWeight p {z | connects support z.2 P Q} x ∂ν := by
-  have he : activationEventWeight p {z | connects support z.2 P Q} =
-      @activationEventWeight Ω E _ (Classical.decEq E) p {z | connects support z.2 P Q} :=
-    congrArg (fun d => @activationEventWeight Ω E _ d p {z | connects support z.2 P Q}) (Subsingleton.elim _ _)
-  rw [he] at hg ⊢
-  let _ : DecidableEq E := Classical.decEq E
-  let f (x : Ω) := (v x * ∏ e, w e x) * (F x * G x)
-  let g (x : Ω) := (v x * ∏ e, w e x) * activationEventWeight p {z | connects support z.2 P Q} x
-  let N : ℝ := Fintype.card (C → Bool)
-  let avg (u : Ω → ℝ) (x : Ω) := (∑ σ, u (o σ x)) / N
-  have hN : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
-  have hsa : ∀ᵐ x ∂ν, ∀ σ e, w e (o σ x) * p e (o σ x) + b e = w e (o σ x) :=
-    ae_all_iff.mpr (fun σ => (ho σ).quasiMeasurePreserving.ae hs)
-  have hpt : ∀ᵐ x ∂ν, |avg f x| ≤ (A*B)*avg g x := by
-    filter_upwards [hv, hw, hsa, hdw, hdF, hdG, hmarks] with x hx hwb hsplit hdep hF hG hm
-    let W (e : E) (σ : C → Bool) := w e (o σ x)
-    have h := abs_sum_mul_le_connected support W b hb hwb hdep (fun e σ => hew e x σ)
-      P Q (fun σ => F (o σ x)) (fun σ => G (o σ x)) hF hG (hoF x)
-      hA (fun σ => (hm σ).1) (fun σ => (hm σ).2)
-    have hfe (σ : C → Bool) : f (o σ x) = v x * ((∏ e, W e σ) * (F (o σ x) * G (o σ x))) := by
-      dsimp only [f, W]
-      rw [hx.2 σ, mul_assoc]
-    have hge (σ : C → Bool) : g (o σ x) =
-        v x * ∑ t : E → Bool, if connects support t P Q then bondWeight W b σ t else 0 := by
-      dsimp only [g]
-      rw [hx.2 σ, mul_assoc]
-      congr 1
-      unfold activationEventWeight
-      rw [mul_sum]
-      apply sum_congr rfl
-      intro t _
-      change (∏ e, W e σ) * (if connects support t P Q then activationWeight (fun e => p e (o σ x)) t else 0) = _
-      split_ifs
-      · exact (bondWeight_eq_mul_activationWeight σ t _ (hsplit σ)).symm
-      · rw [mul_zero]
-    have hgsum : (∑ σ, g (o σ x)) = v x * ∑ t : E → Bool,
-        if connects support t P Q then ∑ σ, bondWeight W b σ t else 0 := by
-      simp_rw [hge, ← mul_sum]
-      congr 1
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro t _
-      split_ifs <;> simp
-    simp only [avg, abs_div, abs_of_pos hN, hfe, ← mul_sum, abs_mul, abs_of_nonneg hx.1, hgsum]
-    refine (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h hx.1) hN.le).trans_eq ?_
-    rw [← mul_div_assoc, mul_left_comm]
-  have hInt (u : Ω → ℝ) (hu : Integrable u ν) : Integrable (avg u) ν :=
-    (integrable_finsetSum _ (fun σ _ => (ho σ).integrable_comp_of_integrable hu)).div_const N
-  change |∫ x, f x ∂ν| ≤ (A*B)*∫ x, g x ∂ν
-  rw [← integral_orientationAverage ν o ho f hf, ← integral_orientationAverage ν o ho g hg]
-  change |∫ x, avg f x ∂ν| ≤ (A*B)*∫ x, avg g x ∂ν
-  rw [← integral_const_mul]
-  exact abs_integral_le_integral_abs.trans
-    (integral_mono_ae (hInt f hf).abs ((hInt g hg).const_mul _) hpt)
+  have he (x : Ω) :
+      (v x * ∏ e, w e x) * ((A*B) * activationEventWeight p {z | connects support z.2 P Q} x) =
+        (A*B) * ((v x * ∏ e, w e x) * activationEventWeight p {z | connects support z.2 P Q} x) := by
+    ring
+  have hg' : Integrable (fun x => (v x * ∏ e, w e x) *
+      ((A*B) * activationEventWeight p {z | connects support z.2 P Q} x)) ν := by
+    simp_rw [he]
+    exact hg.const_mul _
+  have hmarks' : ∀ᵐ x ∂ν, ∀ σ, |F (o σ x) * G (o σ x)| ≤ A*B := by
+    filter_upwards [hmarks] with x hx σ
+    rw [abs_mul]
+    exact mul_le_mul (hx σ).1 (hx σ).2 (abs_nonneg _) hA
+  have h := abs_integral_mul_le_connected_of_bound ν o ho v F G (fun _ => A*B)
+    w p b support P Q hb hv hw hs hdw hew hdF hdG hoF hmarks' hf hg'
+  simp_rw [he] at h
+  rwa [integral_const_mul] at h
 
 end Mettapedia.ProbabilityTheory.ReplicaSwitching
