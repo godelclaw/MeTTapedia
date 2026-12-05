@@ -5383,6 +5383,15 @@ summable through four thermal responses. A thermal collar of the
 whole free and selected region gives an uncut signed reserve of
 `beta*gamma/2` for arbitrary sizes of both regions. The connected
 activity norm with rough retained fields integrated remains open.
+The same module checks the normalized marked-mass comparison with a
+capped reference comparison. [`WilsonRegionalReserveDebit`](WilsonRegionalReserveDebit.lean)
+bounds the physical face source by its reference and squared ordered
+link displacements. The analytic application at a fixed next target
+gives an uncut completed-reference price through four ordered responses,
+under a local thermal halo of the free mask and a smaller threshold near
+the marks. Both older Haar layers are integrated with the complete winding
+source and physical tilt retained. The test-window price leaves literal
+exterior support summation open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

@@ -1964,6 +1964,12 @@ fixed reduction of the exterior chord cutoff alone restores the price
 uniformly. Both aliases of each mode enter the actual one-kernel
 quadratic, and the original Haar quotient for a connected cube of
 marked cells tends to one.
+At a fixed next target, the analytic full-Haar comparison bounds the
+original current bad-cell factors through four ordered responses with
+the exact completed-reference denominator. It keeps both sources and
+integrates both older layers. The bound uses a local thermal halo of the
+free mask and a smaller thermal threshold around the marks. An expansion
+over the literal exterior supports remains open.
 [Regional source and energy estimates](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalReserveDebit.lean)
 retain the exact source multiplier and pay selected faces at adjacent
 levels through the older cost and the contributing kernel rows.
