@@ -164,4 +164,35 @@ theorem three_color_log_cross_lower (v c q : ℝ)
   have hlog := Real.log_le_sub_one_of_pos (sub_pos.mpr hsmall)
   nlinarith only [hlarge, hlog]
 
+/-- The Gaussian determinant of a positive cross block is bounded by
+its trace with a constant depending on its spectral cap. -/
+theorem three_color_log_det_sum_le {ι : Type*} (s : Finset ι) (z : ι → ℝ)
+    {r : ℝ} (hr : r < 1) (hz : ∀ i ∈ s, 0 ≤ z i ∧ z i ≤ r) :
+    0 ≤ ∑ i ∈ s, -(3 / 2 : ℝ) * Real.log (1 - z i) ∧
+      (∑ i ∈ s, -(3 / 2 : ℝ) * Real.log (1 - z i)) ≤
+        ((3 / 2 : ℝ) / (1 - r)) * ∑ i ∈ s, z i := by
+  have hterm (i : ι) (hi : i ∈ s) :
+      0 ≤ -(3 / 2 : ℝ) * Real.log (1 - z i) ∧
+        -(3 / 2 : ℝ) * Real.log (1 - z i) ≤ ((3 / 2 : ℝ) / (1 - r)) * z i := by
+    obtain ⟨hi0, hir⟩ := hz i hi
+    have hpos : 0 < 1 - z i := sub_pos.mpr (hir.trans_lt hr)
+    have hlog : Real.log (1 - z i) ≤ 0 := Real.log_nonpos hpos.le (by linarith)
+    have hinv := Real.one_sub_inv_le_log_of_pos hpos
+    have heq : (1 - z i)⁻¹ - 1 = z i / (1 - z i) := by
+      field_simp [hpos.ne']
+      ring
+    have hx : z i / (1 - z i) ≤ z i / (1 - r) :=
+      div_le_div_of_nonneg_left hi0 (sub_pos.mpr hr) (by linarith)
+    have hbound : -Real.log (1 - z i) ≤ z i / (1 - r) := by
+      refine le_trans ?_ hx
+      linarith only [hinv, heq]
+    constructor
+    · linarith only [hlog]
+    · calc
+        _ ≤ (3 / 2 : ℝ) * (z i / (1 - r)) := by linarith only [hbound]
+        _ = _ := by ring
+  refine ⟨sum_nonneg (fun i hi => (hterm i hi).1), ?_⟩
+  rw [mul_sum]
+  exact sum_le_sum (fun i hi => (hterm i hi).2)
+
 end Mettapedia.QuantumTheory.YangMills.WilsonSourceSeparation
