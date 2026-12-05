@@ -1977,6 +1977,12 @@ annulus screens arbitrary distant profile changes, including in the four
 ordered responses of the uncut normalized density. The comparison uses
 the joint occupation and pressure-flag crossing bound at a coupling
 floor independent of the annulus radius.
+On a thermally held three-kernel region, the analytic angular cap
+restoration is an exact supported pressure expansion through four
+ordered responses. The isolated angular densities are priced under
+partially capped actual laws, and explicit long pressure factors
+join the supported regions. The signed angular correction fits the
+stated reserve budget. Physical-sector normalization remains open.
 [Regional source and energy estimates](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalReserveDebit.lean)
 retain the exact source multiplier and pay selected faces at adjacent
 levels through the older cost and the contributing kernel rows.

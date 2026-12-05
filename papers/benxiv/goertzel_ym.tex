@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1a7b73966007c5d828162647a570eda0e1acdbaa/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8f914057e413c6e2e5edfa020dc8f4fef94709b1/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -95,12 +95,10 @@ forward prior.
 Matching the sources cancels their common quadratic score. Regular
 curved retention admits a connected two-layer normalization, and replica
 switching bounds discarded covariance at the first two averaged steps.
-At three kernels a thermal collar of the integrated and selected region
-gives a positive full-Haar Hessian and spatial cap-restoration bounds
-through order four, uniformly over region size. A regular plateau
-exterior can induce a connected birth of volume-order size. Transverse
-modes force connected cutoff failures with held chords below any fixed
-positive fraction of the cutoff.
+At three kernels a thermal collar gives a positive full-Haar Hessian
+and an exact supported cap restoration through four responses.
+Forward plateau and transverse-mode examples rule out surface-only
+debits and fixed exterior chord margins.
 At a fixed next target with thermal halos, the exact completed-reference
 quotient pays current marks through four ordered responses. A regular
 annulus screens these normalized activities exponentially in its radius
@@ -48656,6 +48654,262 @@ the mixed difference uses only the summands that read both patches,
 with factor four in their integrated norm. This annular estimate
 does not provide an expansion summable by support cardinality.
 
+\paragraph{Supported restoration of the angular caps.}
+\label{par:ym-connected-angular-restoration}
+Use the sourced three-kernel cost and thermal held-data assumptions
+of \eqref{eq:ym-thermal-cap-signed} on the halo of the whole free and
+selected region. Let \(D\) denote all free roots across the three
+layers. Retain the selected Haar Jacobian and both sources. Write
+\(Z\) for the full group integral. Use a smooth high angular cutoff
+\(g_H\) supported through \(K\theta\) with plateau through \(K\theta/2\),
+and write \(Z_H\) for its product-cap integral on \(D\). The cutoffs
+are fixed in the relative rooted coordinates. There is an exact
+supported expansion of the angular restoration pressure with
+\begin{equation}\label{eq:ym-connected-angular-log}
+ \log(Z/Z_H)=\sum_\gamma \varphi_\gamma,\qquad
+ \sup_\ell\sum_{\gamma:\,\ell\in\Sigma_\gamma}
+   W_2(\Sigma_\gamma)\,\|\varphi_\gamma\|_{C^4_\beta}
+   \leq C\beta^{-2}.
+\end{equation}
+Here the supports include the literal root, mask and physical
+read stencils, and \(C^4_\beta\) sums the thermally scaled ordered
+responses through four, including the empty word. All coefficients
+use only their declared inputs. The rates, cutoff constants and
+floor precede volume, masks, boundary data, sources and frames.
+The angular restoration applies to an arbitrary-size regular free
+region at this history depth.
+
+\emph{Two cutoff sizes on the same Haar law.}
+First pick a lower cutoff \(g_L\) supported through \(A_L\theta\)
+and equal to one through \(A_L\theta/2\), with \(A_L\) fixed sufficiently
+large for the angular price below. Take \(K\) after \(A_L\) so that
+the high plateau contains the low support and the thermal cap mean
+bound for held angles at most \(\max(A_L,A_P)\theta\) fits inside
+the high plateau with a fixed margin. For each free root set
+\(a=1-g_L\) and \(s=1-g_H\). Then \(as=1-g_H\) pointwise.
+Use the exact three labels \(1-a,a(1-s),as\) and the seed closure of
+\ymcomb{PolymerGas/SeedClosure}. The graph joins roots within the
+projected halo radius \(R_\beta\) in the thermal pressure theorem,
+enlarged by the primitive stencil. Its universe is the given free
+mask \(D\). This uses the angular split of
+\hyperref[par:ym-smooth-angular-activities]{the first-entry expansion},
+with the lower cap selected from actual sourced shell probabilities.
+For a closure \(X\), each component has a severe seed.
+By \path{excursionSectorWeight_factor} its halo has the low caps
+and the rest of the free domain the high caps. The component factors
+are \((\prod_i a_i)(1-\prod_i(1-s_i))\).
+
+Choose a second distance \(\ell_\beta=C_\ell(1+\log(2+\beta))\)
+below and group the components into the connected components of
+\(X\) at the larger adjacency distance \(4(R_\beta+\ell_\beta)\).
+Denote the resulting compatible family of cores by \(\Gamma\).
+For \(C\in\Gamma\), let \(A_C\) be \(C\) and its first-graph halo
+in \(D\). Let \(b_C(u_{A_C})\) be the original component factors
+of \(C\) times the low halo product. These are functions with the
+physical stencils of \(A_C\). Distinct \(A_C\)'s are disjoint and
+their separation exceeds \(\ell_\beta\). Put \(A_\Gamma=\bigcup A_C\).
+Let \(F_I(u_{D\setminus I})\) be the logarithm of the high-cap integral
+over \(I\subseteq D\) at the displayed held values. It includes the
+literal factors missing \(I\) as constants of that integral. The
+sector identity and Fubini give
+\begin{equation}\label{eq:ym-connected-angular-sector-density}
+ \frac{Z}{Z_H}=
+ \sum_\Gamma\int \prod_{C\in\Gamma}b_C(u_{A_C})\,
+ \exp\big(F_{D\setminus A_\Gamma}(u_{A_\Gamma})-F_D\big)
+ \prod_{C\in\Gamma}dH_{A_C}.
+\end{equation}
+The empty family has weight one. The held roots in every high-cap
+stencil obey the lower thermal bound or the original held bound.
+The current roots inside the cores may range over their full groups.
+The entire normalization in each term is the same exact \(Z_H\).
+
+\emph{The local pressure differences.}
+Use the literal free-zero cost, the supported Gaussian determinant
+and force pairing, and the nonlinear pressure coefficients of
+\eqref{eq:ym-local-cap-pressure} and its sourced thermal extension
+in \eqref{eq:ym-thermal-cap-signed}. Use the same labels across masks,
+including the bits of the padded covariance and all actual exterior
+reads. The selected Haar factor is included in each cost. The
+pressure coefficients have polynomial row \(C(1+\beta)^B\) at
+\(W_{2+4s_0}\) through four thermally scaled ordered responses, with
+some fixed \(0<s_0<1/8\). For the nonlinear row take this smaller
+part of its \(W_3/W_2\) margin, which still pays the four choices of
+rotation positions. The Gaussian terms use the supported inverse,
+the identity interpolation for the determinant and the full retained
+force. The polynomial exponent can be fixed before \(p_0\), since
+\(p\) and \(D_p\) in the cap expansion have subpolynomial growth
+in \(\beta\) at each fixed \(p_0\). The explicit phase-space factor
+is a sum on the free roots.
+Coefficients absent at a given mask have value zero with the same
+declared reads. The short and complete winding factors of the
+free-zero cost themselves have the literal supported row. These
+estimates apply at the profiles of positive sector integrand and
+in a neighborhood using a larger fixed low-collar constant. The
+choice of \(K\) uses that larger constant.
+
+For a pressure label \(j\) write \(d_j(\Gamma,u)\) for the difference
+of its coefficients in the exponent in
+\eqref{eq:ym-connected-angular-sector-density}. It vanishes when its
+reads miss the change of mask. If a label reads several regions,
+its value uses only those regions and the original fixed data in
+its support. Divide the labels by projected support diameter at
+\(\ell_\beta\). Each short label reads at most one \(A_C\). Hence
+the sum of short labels is exactly \(\sum_{C\in\Gamma} L_C\), where
+\(L_C=\sum_{j\,\mathrm{short}}d_j(\{C\},u_{A_C})\).
+This finite sum identity is
+\path{sum_localized_changes_eq_sum_singletons} in
+\ymcomb{PolymerGas/SeedClosure}; absolute convergence gives the
+same equality for the full series. Put \(\zeta_C=b_C e^{L_C}\).
+It is a density on \(A_C\), with literal support enlarged by its
+short pressure and interaction stencils. For any one connected \(C\),
+all the long labels in its full pressure difference have total
+absolute log bound \(\delta_\beta |A_C|\). Their weighted incidence
+row at \(W_{2+3s_0}\) satisfies \(\delta_\beta\leq \beta^{-4}\) by
+taking \(C_\ell\) large enough, since tree length dominates diameter.
+Choose this constant before the final choice of \(p_0\) and floor.
+
+\emph{The isolated bulk weight.}
+Use the normalized actual Haar law with high caps applied only to
+\(D\setminus A_C\). Its group integration over \(A_C\) is full.
+The localized shell proof of \eqref{eq:ym-reverse-guarded-root-budget}
+applies with those preceding caps. Their one-root denominator
+integrals are at least half the uncut precision integrals, since
+the high cutoff is one throughout its inner plateau. For a test
+set \(T\) in \(A_C\), the original thermal held-data halo gives
+\(b(T)\leq C|T|(A_P^2\theta^2+A_V^2\theta^2+e^{-a_0R_\beta/2})\).
+Consequently, choosing \(A_L\) after the original held-data constants
+gives probability at most \(e^{-c_Lp^2|C|}\) that every root of
+\(C\) is outside the lower plateau. The higher plateau fails at each
+root with conditional probability at most \(q_H=e^{-c_Hp^2}\),
+uniformly under further preceding high caps. The ratio from the
+partly capped law to its fully capped normalization costs at most
+\((1-q_H)^{-|A_C|}\leq e^{2q_H|A_C|}\). This cost depends only on
+the restored footprint.
+
+Every nonzero ordered cutoff contact of \(b_C\) through degree
+four has the same moderate witness at each core root and the
+same low bound on its halo. For order zero this also follows from
+\path{excursionSectorWeight_forced_le} with empty forced set.
+For the differentiated products use the explicit factor \(a_i\)
+at each core root and \(g_L\) at every halo root, and their
+constant plateaus with vanishing jets. The factor requiring a
+severe label and all undifferentiated cutoffs have modulus at most
+one. At most four differentiated factors cost a polynomial in
+\(1+\beta\) and the size of the local reads. Derivatives of
+\(e^{L_C}\) use its polynomial pressure row. Pointwise on the
+resulting witness set, deleting the long factors of the isolated
+region costs at most \(e^{\delta_\beta |A_C|}\). Thus the four-response
+total variation of \(\zeta_C\) is at most
+\[
+ C(1+\beta)^B(1+|\Sigma_C|)^4
+    \exp[-c_L p^2|C|+(2q_H+\delta_\beta)|A_C|] .
+\]
+The local support \(\Sigma_C\) includes its root stencil, the short
+pressure reads and the enlarged neighborhoods for compatibility
+of distinct cores. Its size plus tree length is bounded by
+\(C_\Sigma(1+R_\beta+\ell_\beta)^4|C|\), by connecting the enlarged
+cubes along the large adjacency graph. Take \(p_0\) after that
+geometric constant. The logarithm of the polynomial, the halo cost
+and the \(W_{2+3s_0}\) factor together spend at most \(c_Lp^2|C|/2\)
+at a larger floor. The rooted connected-set count then gives a
+\(W_{2+3s_0}\) incidence row tending to zero as \(e^{-c'p^2}\)
+after absorbing the polynomial degree and anchor count.
+
+\emph{Connected long factors and the logarithm.}
+For every remaining pressure label expand its factor as
+\(1+(e^{d_j}-1)\). The remainder vanishes unless its mask reads
+meet a region. It keeps all literal reads of \(j\). On the
+admissible profiles its four-response envelope is bounded by
+twice the corresponding small log envelope at the common floor,
+using the exponential series with ordered products. For these
+products one may weight each order \(k\) by \(1/k!\). The resulting
+norm through four is submultiplicative by the ordered product
+rule. In a product of the core densities and long factors, use
+total variation for each core on its disjoint Haar variables and
+the pointwise bounds for the long factors.
+
+For a finite long catalogue, collect the core symbols and the
+chosen long symbols into components by their declared support
+overlaps. A selected product factors over these components,
+including its integrals. Indeed the long factors read only the
+mask changes and the values in their supports, and distinct
+components integrate disjoint core variables. The core supports
+include the incompatibility neighborhoods. Thus admissibility of
+the original cores is tested within components, and a collection
+of disjoint component supports contributes exactly their product.
+Each signed hard-core activity is the integrated product for one
+connected decoration. In
+particular the ratio in \eqref{eq:ym-connected-angular-sector-density}
+is exactly the partition of this gas. Its vacuum factor in \(Z\)
+is the full \(Z_H\).
+
+Use \(W_{2+s_0}\) for the component activities and a size penalty
+\(\lambda|\Sigma|\) with \(0<\lambda<s_0\eta/2\). The site row
+of core and long envelopes including \(e^{2\lambda|\Sigma|}\)
+is \(\delta'\leq C(e^{-c'p^2}+\beta^{-4})\) at the floor. Tree
+length and cardinality are subadditive on a connected union of
+supports. Apply \path{sum_connected_weight_meeting_labels_le}
+of \ymcomb{PolymerGas/PlaquetteSmallness} to the supported symbols,
+with one of the two size penalties included in their weights.
+The weighted incidence of component activities with the remaining
+penalty is at most \(\delta'\). Any incompatibility meets their
+support, so the hard-core criterion with size penalty
+\(\lambda|\Sigma|\) holds once \(\delta'\leq\lambda\).
+Use the absolute cluster bound of
+\cite[Theorem~1 and (4)]{ueltschi-cluster-expansions}, rooting the
+coefficient row at any symbol through the tested link. The ordered
+product norm pays the same weights on the responses. Absolute
+summability of the literal long rows extends the finite-catalogue
+identity to the complete sources. Removing the temporary factorial
+normalization costs at most \(4!\). This proves
+\eqref{eq:ym-connected-angular-log} with room in the exponent.
+
+For a simultaneous variation of the selected logarithms the
+support row bounds the Hessian of this exact log ratio by
+\(C\beta^{-1}\sum_\ell |h_\ell|^2\): apply
+\(|h_i h_j|\leq(|h_i|^2+|h_j|^2)/2\) in the second response sum.
+In particular this supported angular-restoration contribution
+fits \(\beta\gamma/8\) at a uniform floor in the regular free region.
+
+\emph{An isolated region with prescribed physical marks.}
+Let \(M\ne\varnothing\) be a set of current marked cells with the
+smaller thermal halo of \eqref{eq:ym-reverse-local-mark-moment}.
+Force the set \(F\subseteq D\) of all their non-tree current reads,
+so \(|F|\leq 24|M|\). In one isolated core \(C\supseteq F\), use
+\path{excursionSectorWeight_forced_factor} and put the original
+cutoff \(\chi_M\) in its bulk density. The component factors meeting
+\(F\) only charge moderate weights on unforced roots. The original
+low halo and high free caps are unchanged. The short pressure of
+this isolated core still has exactly the support \(\Sigma_C\).
+Denote its near density by \(\zeta_{C,M}=\chi_M b_C^F e^{L_C}\).
+
+In the actual law with high caps outside \(A_C\), the marked-face
+moment proof of \eqref{eq:ym-reverse-local-mark-moment} works under
+the preceding caps, by the same upper-precision fraction in the
+shell denominator. Choose the smaller halo with the capped shell
+constant. Thus the event \(J_M\geq |M|\theta^2/4\) costs at most
+\(e^{-7vp^2|M|/32}\). The joint angular witness at the unforced
+sites costs \(e^{-c_Lp^2|C\setminus F|}\) in the same probability.
+Cauchy--Schwarz keeps half of each exponent for their conjunction.
+Every nonzero ordered contact through degree four of the original
+cutoffs retains both witnesses. Restore the caps on \(A_C\) for
+the comparison to \(Z_H\) and charge the same long pressure tail
+as before. The isolated near density obeys, at the larger common
+floor,
+\begin{equation}\label{eq:ym-connected-angular-marked-core}
+ W_2(\Sigma_C)\,\|\zeta_{C,M}\|_{C^4_\beta(L^1(dH_{A_C}))}
+ \leq \exp[-c_b p^2(|C\setminus F|+|M|)]
+\end{equation}
+for fixed \(c_b>0\). Here \(|C|\leq |C\setminus F|+24|M|\) is used
+when spending the support and halo costs. The scalar comparison
+and the differentiated marked factors use the actual joint Haar
+law with both sources.
+
+This uses the regular cap partition \(Z_H\). The completed-reference
+quotient retains \(Z_H/(\Lambda Z_R)\). Its support expansion and the
+exterior good-cutoff contacts remain requirements for the signed
+physical interface.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -57167,6 +57421,15 @@ The uncut annular switching estimate
 \eqref{eq:ym-uncut-annular-incoming-ratio}--\eqref{eq:ym-uncut-annular-marked-four}
 uses the positive pressure split and these comparisons analytically.
 Its coefficient is uniform in the annulus radius at the same coupling floor.
+\path{excursionSectorWeight_forced_le} in
+\ymcomb{PolymerGas/SeedClosure} keeps the lower halo cap and higher
+free cap in a bound by the unforced moderate tags.
+\path{sum_localized_changes_eq_sum_singletons} there gives the exact
+short pressure split. The analytic expansion
+\eqref{eq:ym-connected-angular-log}--\eqref{eq:ym-connected-angular-marked-core}
+uses actual shell probabilities and the shared cap pressure coefficients
+for the supported signed correction at three kernels and the isolated
+region with forced physical marks.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

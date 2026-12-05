@@ -5399,6 +5399,12 @@ arbitrarily wide regular annulus, then transfers this rate to changes in the
 normalized marked density and four local responses. The mixed-difference
 lemma in `WilsonDenseCutComparison` shows that only terms reading both
 boundary edits contribute to the corresponding support test.
+[`SeedClosure`](../../Combinatorics/PolymerGas/SeedClosure.lean) bounds
+forced angular sectors with both collar and free caps retained. It also
+checks the exact short pressure split. On a thermally held free region
+the analytic restoration of the angular caps gives a connected,
+support-weighted pressure series through four ordered responses.
+Its signed Hessian correction is bounded by the stated angular debit.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
