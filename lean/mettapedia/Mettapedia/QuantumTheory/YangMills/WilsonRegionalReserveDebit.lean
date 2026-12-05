@@ -14,6 +14,8 @@ actual squared-chord source. Moving that source into the partition
 gives a price per marked cell, with the tilted partition kept explicit.
 For adjacent levels, one reserve controls both selected physical sums
 using just the contributing outgoing mismatch rows and the older cost.
+At fixed next retention, both sources can also be absorbed into the
+exact completed reference plaquette coefficients, keeping all winding squares.
 -/
 
 noncomputable section
@@ -215,5 +217,136 @@ theorem adjacent_selected_energy_le {n j : ℕ} {β β' t : ℝ}
   have hpos : 0 ≤ β * (localHistoryCoercivity 4 * S) :=
     mul_nonneg hb (mul_nonneg (localHistoryCoercivity_pos (by norm_num)).le hS)
   nlinarith only [hpaid, ho, hk, hs, hpos]
+
+section CompletedReference
+
+open scoped Quaternion
+open WilsonKineticReference (wilsonReserve wilsonReserve_pos)
+open WilsonKineticWinding (integerEnergyTerm integerRow)
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
+
+variable {n : ℕ}
+
+/-- The selected winding source rescales the complete energy at its
+anchors, including the transported winding squares. -/
+def windingSourceWeight (t : ℝ) (T : Finset (Plaquette 4 n)) (p : Plaquette 4 n) : ℝ :=
+  if p ∈ T then 1 - t else 1
+
+/-- The additional squared-chord source changes just the Wilson coefficient.
+The factor two is the relation between the squared unit-quaternion chord
+and the Wilson plaquette potential. -/
+def referencePlaquetteWeight (β β' t z : ℝ) (T P : Finset (Plaquette 4 n))
+    (p : Plaquette 4 n) : ℝ :=
+  β' * windingSourceWeight t T p * wilsonReserve - if p ∈ P then 2 * z * β else 0
+
+theorem referencePlaquetteWeight_bounds {β β' t z : ℝ} (hβ : 0 ≤ β)
+    (hβ'lo : β / 2 ≤ β') (hβ'hi : β' ≤ β)
+    (ht : 0 ≤ t) (htmax : t ≤ 1 / 2) (hz : 0 ≤ z) (hzmax : z ≤ wilsonReserve / 64)
+    (T P : Finset (Plaquette 4 n)) (p : Plaquette 4 n) :
+    wilsonReserve / 8 * β ≤ referencePlaquetteWeight β β' t z T P p ∧
+      referencePlaquetteWeight β β' t z T P p ≤ wilsonReserve * β := by
+  have hw : (1 / 2 : ℝ) ≤ windingSourceWeight t T p ∧ windingSourceWeight t T p ≤ 1 := by
+    unfold windingSourceWeight
+    split_ifs <;> constructor <;> linarith
+  have hb' : 0 ≤ β' := (by positivity : 0 ≤ β / 2).trans hβ'lo
+  have hlow : β / 4 ≤ β' * windingSourceWeight t T p := by
+    calc
+      β / 4 = β / 2 * (1 / 2) := by ring
+      _ ≤ _ := mul_le_mul hβ'lo hw.1 (by norm_num) hb'
+  have hhigh : β' * windingSourceWeight t T p ≤ β :=
+    (mul_le_mul_of_nonneg_left hw.2 hb').trans_eq (mul_one _) |>.trans hβ'hi
+  have hlo := mul_le_mul_of_nonneg_right hlow wilsonReserve_pos.le
+  have hhi := mul_le_mul_of_nonneg_right hhigh wilsonReserve_pos.le
+  have hp := mul_le_mul_of_nonneg_right hzmax hβ
+  have hbase := mul_nonneg wilsonReserve_pos.le hβ
+  have htilt := mul_nonneg hz hβ
+  unfold referencePlaquetteWeight
+  split_ifs <;> constructor <;> linarith only [hlo, hhi, hp, hbase, htilt]
+
+/-- The value of the two-source completed reference is exactly the sum
+of reweighted primitive plaquette terms and reweighted winding squares. -/
+theorem sourcedReferenceEnergy_eq_plaquetteSquares (j : ℕ) (β β' t z : ℝ)
+    (T P : Finset (Plaquette 4 n)) (U : Field n) :
+    β' * integerEnergy j univ U - t * β' * integerEnergy j T U -
+          z * β * (2 * ∑ p ∈ P, plaquetteAction p U) =
+      ∑ p : Plaquette 4 n, (referencePlaquetteWeight β β' t z T P p * plaquetteAction p U +
+        β' * windingSourceWeight t T p / 2 *
+          (‖integerRow j U p false‖ ^ 2 + ‖integerRow j U p true‖ ^ 2)) := by
+  classical
+  rw [show integerEnergy j T U =
+      ∑ p : Plaquette 4 n, if p ∈ T then integerEnergyTerm j U p else 0 from by
+    simp [integerEnergy]]
+  rw [show (∑ p ∈ P, plaquetteAction p U) =
+      ∑ p : Plaquette 4 n, if p ∈ P then plaquetteAction p U else 0 from by
+    simp]
+  simp only [integerEnergy, mul_sum, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro p _
+  simp only [referencePlaquetteWeight, windingSourceWeight, integerEnergyTerm,
+    plaquetteAction_apply]
+  split_ifs <;> ring
+
+/-- Erasing a winding row costs only a product of the original row norm
+and the change norm in the lower bound. The square of the change has
+the favorable sign. -/
+theorem half_windingSquare_sub_bounds (x y : ℍ) :
+    -‖y‖ * ‖x - y‖ ≤ (‖x‖ ^ 2 - ‖y‖ ^ 2) / 2 ∧
+      (‖x‖ ^ 2 - ‖y‖ ^ 2) / 2 ≤ ‖y‖ * ‖x - y‖ + ‖x - y‖ ^ 2 / 2 := by
+  have hx : ‖x‖ ≤ ‖y‖ + ‖x - y‖ := by
+    rw [add_comm]
+    simpa only [sub_add_cancel] using norm_add_le (x - y) y
+  have hy : ‖y‖ - ‖x‖ ≤ ‖x - y‖ := by
+    rw [norm_sub_rev]
+    exact norm_sub_norm_le y x
+  have hhigh := (sq_le_sq₀ (norm_nonneg x) (by positivity)).mpr hx
+  refine ⟨?_, by nlinarith only [hhigh]⟩
+  by_cases h : ‖y‖ ≤ ‖x‖
+  · have hlo := (sq_le_sq₀ (norm_nonneg y) (norm_nonneg x)).mpr h
+    nlinarith only [hlo, mul_nonneg (norm_nonneg y) (norm_nonneg (x - y))]
+  · have hm := mul_le_mul_of_nonneg_right hy (norm_nonneg y)
+    nlinarith only [hm, sq_nonneg (‖x‖ - ‖y‖)]
+
+private theorem discountedShellMass_eq (m : ℕ → ℝ) (v : ℝ) (N : ℕ) :
+    (∑ k ∈ range N, v ^ k * (m (k + 1) - m k)) =
+      (1 - v) * (∑ k ∈ range N, v ^ k * (m (k + 1) - m 0)) +
+        v ^ N * (m N - m 0) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [sum_range_succ, sum_range_succ, ih, pow_succ]
+    ring
+
+/-- Discounted exterior mass at a growing shell. The hypothesis bounds
+cumulative masses; each individual increment may be large. -/
+theorem discountedShellMass_le (m : ℕ → ℝ) (N : ℕ) {v growth : ℝ}
+    (hv0 : 0 ≤ v) (hv1 : v ≤ 1) (hgrowth : 1 ≤ growth) (hdiscount : v * growth < 1)
+    (h0 : 0 ≤ m 0) (hg : ∀ k, m k ≤ growth ^ k * m 0) :
+    (∑ k ∈ range N, v ^ k * (m (k + 1) - m k)) ≤
+      (growth - 1) / (1 - v * growth) * m 0 := by
+  let M (k : ℕ) := growth ^ k * m 0
+  have hM (k : ℕ) : m k - m 0 ≤ M k - M 0 := by
+    simpa [M] using sub_le_sub_right (hg k) (m 0)
+  have hgeom : (∑ k ∈ range N, (v * growth) ^ k) ≤ 1 / (1 - v * growth) := by
+    apply (le_div_iff₀ (sub_pos.mpr hdiscount)).2
+    rw [geom_sum_mul_neg]
+    exact sub_le_self _ (pow_nonneg (mul_nonneg hv0 (by linarith only [hgrowth])) _)
+  calc
+    _ = _ := discountedShellMass_eq m v N
+    _ ≤ (1 - v) * (∑ k ∈ range N, v ^ k * (M (k + 1) - M 0)) +
+        v ^ N * (M N - M 0) :=
+      add_le_add (mul_le_mul_of_nonneg_left (sum_le_sum
+        (fun k _ => mul_le_mul_of_nonneg_left (hM (k + 1)) (pow_nonneg hv0 _))) (sub_nonneg.mpr hv1))
+        (mul_le_mul_of_nonneg_left (hM N) (pow_nonneg hv0 _))
+    _ = ∑ k ∈ range N, v ^ k * (M (k + 1) - M k) := (discountedShellMass_eq M v N).symm
+    _ = ((growth - 1) * m 0) * (∑ k ∈ range N, (v * growth) ^ k) := by
+      rw [mul_sum]
+      apply sum_congr rfl
+      intro k _
+      simp only [M, pow_succ growth k, mul_pow]
+      ring
+    _ ≤ _ := (mul_le_mul_of_nonneg_left hgeom
+      (mul_nonneg (sub_nonneg.mpr hgrowth) h0)).trans_eq (by ring)
+
+end CompletedReference
 
 end Mettapedia.QuantumTheory.YangMills.WilsonRegionalReserveDebit
