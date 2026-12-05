@@ -528,6 +528,60 @@ theorem excursionSectorWeight_forced_factor (a s : V → ℝ) (F C : Finset V) :
         prod_eq_zero (mem_compl.mpr hiH) (by rw [ite_eq_left hiF, ite_eq_left hiF, one_mul, sub_self])
       rw [hzero, mul_zero]
 
+/-- A forced sector pays a moderate weight on each unforced core site.
+Its lower halo cap and higher free cap remain in the pointwise bound. -/
+theorem excursionSectorWeight_forced_le (a s : V → ℝ) (F C : Finset V)
+    (ha : ∀ i, 0 ≤ a i) (ha' : ∀ i, a i ≤ 1) (hs : ∀ i, 0 ≤ s i)
+    (hs' : ∀ i, s i ≤ 1) :
+    excursionSectorWeight G (fun i => if i ∈ F then 1 else a i)
+      (fun i => if i ∈ F then 1 else s i) C ≤
+      (∏ i ∈ C \ F, a i) * (∏ i ∈ componentHalo G C \ C, (1 - a i)) *
+        (∏ i ∈ (componentHalo G C)ᶜ, (1 - a i * s i)) := by
+  classical
+  have hhalo : 0 ≤ ∏ i ∈ componentHalo G C \ C, (1 - a i) :=
+    prod_nonneg fun i _ => sub_nonneg.mpr (ha' i)
+  have hfree : 0 ≤ ∏ i ∈ (componentHalo G C)ᶜ, (1 - a i * s i) := by
+    refine prod_nonneg fun i _ => sub_nonneg.mpr ?_
+    calc
+      a i * s i ≤ a i * 1 := mul_le_mul_of_nonneg_left (hs' i) (ha i)
+      _ ≤ 1 := by simpa using ha' i
+  rw [excursionSectorWeight_forced_factor]
+  by_cases hFC : F ⊆ C
+  · rw [ite_eq_left hFC]
+    apply mul_le_mul_of_nonneg_right _ hfree
+    apply mul_le_mul_of_nonneg_right _ hhalo
+    calc
+      _ ≤ ∏ K ∈ componentFamily G C, ∏ i ∈ K \ F, a i := by
+        apply prod_le_prod
+        · intro K _
+          refine mul_nonneg (prod_nonneg fun i _ => ha i) ?_
+          split_ifs
+          · exact sub_nonneg.mpr (prod_le_one (fun i _ => sub_nonneg.mpr (hs' i))
+              (fun i _ => sub_le_self _ (hs i)))
+          · exact zero_le_one
+        · intro K _
+          apply mul_le_of_le_one_right (prod_nonneg fun i _ => ha i)
+          split_ifs
+          · exact sub_le_self _ (prod_nonneg fun i _ => sub_nonneg.mpr (hs' i))
+          · exact le_rfl
+      _ = ∏ K ∈ componentFamily G C, ∏ i ∈ K, if i ∈ F then 1 else a i := by
+        apply prod_congr rfl
+        intro K _
+        rw [← filter_notMem_eq_sdiff, prod_filter]
+        apply prod_congr rfl
+        intro i _
+        by_cases hi : i ∈ F <;> simp [hi]
+      _ = ∏ i ∈ (componentFamily G C).biUnion id, if i ∈ F then 1 else a i := by
+        symm
+        exact prod_biUnion (isComponentFamily_componentFamily G C).2.1
+      _ = ∏ i ∈ C \ F, a i := by
+        rw [biUnion_componentFamily, ← filter_notMem_eq_sdiff, prod_filter]
+        apply prod_congr rfl
+        intro i _
+        by_cases hi : i ∈ F <;> simp [hi]
+  · rw [ite_eq_right hFC]
+    exact mul_nonneg (mul_nonneg (prod_nonneg fun i _ => ha i) hhalo) hfree
+
 section FamilyInsertion
 
 variable {ι : Type*} [DecidableEq ι]
@@ -569,6 +623,45 @@ theorem familyWeightSum_union_le (mass : Finset ι → ℝ)
       (fun F hF ↦ hcost p (Finset.mem_insert_self p S) F (fun h ↦ hpBS (hF h)))
     rw [Finset.union_insert, Finset.prod_insert hp, mul_assoc]
     exact hstep.trans (mul_le_mul_of_nonneg_left hS (by linarith [ha p (Finset.mem_insert_self p S)]))
+
+/-- A term that reads at most one edited region contributes exactly its
+single-region increment. The supports may contain held reads as well. -/
+theorem sum_localized_changes_eq_sum_singletons {J : Type*} (terms : Finset J)
+    (regions : Finset ι) (reads : J → Finset ι) (change : J → Finset ι → ℝ)
+    (hlocal : ∀ j ∈ terms, ∀ M, change j M = change j (M ∩ reads j))
+    (hzero : ∀ j ∈ terms, change j ∅ = 0)
+    (hsingle : ∀ j ∈ terms, (regions ∩ reads j).card ≤ 1) :
+    (∑ j ∈ terms, change j regions) = ∑ r ∈ regions, ∑ j ∈ terms, change j {r} := by
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro j hj
+  by_cases he : regions ∩ reads j = ∅
+  · rw [hlocal j hj regions, he, hzero j hj]
+    symm
+    apply sum_eq_zero
+    intro r hr
+    have hr' : r ∉ reads j := by
+      intro h
+      have hm := mem_inter.mpr ⟨hr, h⟩
+      rw [he] at hm
+      exact notMem_empty _ hm
+    rw [hlocal j hj {r}, singleton_inter_of_notMem hr', hzero j hj]
+  · have hc : (regions ∩ reads j).card = 1 := by
+      have hp := card_pos.mpr (nonempty_iff_ne_empty.mpr he)
+      have hh := hsingle j hj
+      omega
+    obtain ⟨r, hr⟩ := card_eq_one.mp hc
+    have hmem := mem_inter.mp (hr.symm ▸ mem_singleton_self r)
+    rw [hlocal j hj regions, hr]
+    symm
+    apply sum_eq_single_of_mem r hmem.1
+    intro b hb hbr
+    have hb' : b ∉ reads j := by
+      intro h
+      have hm := mem_inter.mpr ⟨hb, h⟩
+      rw [hr] at hm
+      exact hbr (mem_singleton.mp hm)
+    rw [hlocal j hj {b}, singleton_inter_of_notMem hb', hzero j hj]
 
 end FamilyInsertion
 
