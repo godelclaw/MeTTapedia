@@ -435,4 +435,115 @@ theorem real_center_charge_le_source {t : ℝ} (ht : 0 ≤ t) (ht1 : t < 1) (m :
 
 end GaussianCutoffs
 
+section AffineSource
+
+open Matrix
+open scoped Matrix ComplexOrder
+open Mettapedia.ProbabilityTheory.GaussianMatrixIntegral
+  Mettapedia.ProbabilityTheory.GaussianQuadraticElimination
+  Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
+  Mettapedia.ProbabilityTheory.GaussianQuadraticSources
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The value, force and Hessian of a source at the chart origin. -/
+def affineSourceTaylor (B : Matrix ι ι ℂ) (j : ι → ℂ) (c : ℝ) (y : ι → ℂ) : ℝ :=
+  c + source j y + quadratic B y / 2
+
+/-- The center displacement from the unperturbed stationary point `m`. -/
+def affineSourceDisplacement (H B : Matrix ι ι ℂ) (j m : ι → ℂ) (t : ℝ) : ι → ℂ :=
+  (t : ℂ) • ((H - (t : ℂ) • B)⁻¹ *ᵥ (j + B *ᵥ m))
+
+/-- The decrease of the stationary cost due to the whole quadratic source. -/
+def affineSourceDebit (H B : Matrix ι ι ℂ) (j m : ι → ℂ) (c t : ℝ) : ℝ :=
+  t * affineSourceTaylor B j c m +
+    t ^ 2 * quadratic (H - (t : ℂ) • B)⁻¹ (j + B *ᵥ m) / 2
+
+/-- Square completion for a source with a Hermitian Hessian and positive
+shifted precision. The Hessian can have either sign. -/
+theorem complete_affine_source (H B : Matrix ι ι ℂ) (hB : B.IsHermitian) (j m : ι → ℂ)
+    (c t : ℝ) (hP : (H - (t : ℂ) • B).PosDef) (x : ι → ℂ) :
+    quadratic H x / 2 - t * affineSourceTaylor B j c (m + x) =
+      quadratic (H - (t : ℂ) • B) (x - affineSourceDisplacement H B j m t) / 2 -
+        affineSourceDebit H B j m c t := by
+  have hcross : (star m ⬝ᵥ (B *ᵥ x)).re = source (B *ᵥ m) x := by
+    rw [hermitian_pair B hB, source, real_dot_symm]
+  have hj : source j (m + x) = source j m + source j x := by
+    simp only [source, dotProduct_add, Complex.add_re]
+  have hTaylor : affineSourceTaylor B j c (m + x) =
+      affineSourceTaylor B j c m + source (j + B *ᵥ m) x + quadratic B x / 2 := by
+    simp only [affineSourceTaylor, hj, quadratic_add B hB, hcross, source_add]
+    ring
+  have hquadratic : quadratic (H - (t : ℂ) • B) x = quadratic H x - t * quadratic B x := by
+    simp only [quadratic, Matrix.sub_mulVec, Matrix.smul_mulVec, dotProduct_sub, dotProduct_smul,
+      Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero]
+  calc
+    _ = quadratic (H - (t : ℂ) • B) x / 2 - t * source (j + B *ᵥ m) x -
+        t * affineSourceTaylor B j c m := by rw [hTaylor, hquadratic]; ring
+    _ = _ := by
+      unfold affineSourceDisplacement affineSourceDebit
+      linarith only [complete_square _ hP (j + B *ᵥ m) x t]
+
+/-- The affine minimum debit and a real Gaussian log determinant exhaust
+the change of the literal quadratic source partition. -/
+theorem log_real_affine_source_moment (H B : Matrix ι ι ℂ) (hB : B.IsHermitian)
+    (hH : H.PosDef) (hHr : ∀ i k, (H i k).im = 0) (hBr : ∀ i k, (B i k).im = 0)
+    (j m : ι → ℝ) (c t : ℝ) (hP : (H - (t : ℂ) • B).PosDef) :
+    Real.log (∫ x : ι → ℝ, Real.exp
+      (t * affineSourceTaylor B (realEmbed j) c (realEmbed m + realEmbed x)) ∂realLaw H) =
+      affineSourceDebit H B (realEmbed j) (realEmbed m) c t +
+        (Real.log H.det.re - Real.log (H - (t : ℂ) • B).det.re) / 2 := by
+  let P := H - (t : ℂ) • B
+  let L := realEmbed j + B *ᵥ realEmbed m
+  let u := affineSourceDisplacement H B (realEmbed j) (realEmbed m) t
+  let a := affineSourceDebit H B (realEmbed j) (realEmbed m) c t
+  have hPr : ∀ i k, (P i k).im = 0 := by
+    intro i k
+    simp only [P, Matrix.sub_apply, Matrix.smul_apply, Complex.sub_im, smul_eq_mul,
+      Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hHr, hBr, mul_zero, zero_mul,
+      zero_add, sub_zero]
+  have hL : ∀ i, (L i).im = 0 := by
+    intro i
+    simp only [L, Pi.add_apply, Complex.add_im, realEmbed, Complex.ofReal_im, zero_add]
+    exact mulVec_im_zero B hBr (realEmbed m) (fun _ => rfl) i
+  have hreal := mulVec_im_zero P⁻¹ (real_entries_inv P hPr) L hL
+  let ur : ι → ℝ := fun i => (u i).re
+  have hu : ∀ x : ι → ℝ, realEmbed x - u = realEmbed (x - ur) := by
+    intro x
+    funext i
+    apply Complex.ext
+    · simp [realEmbed, ur]
+    · have hzero : (u i).im = 0 := by
+        change ((t : ℂ) * (P⁻¹ *ᵥ L) i).im = 0
+        simp [Complex.mul_im, hreal i]
+      simp [realEmbed, hzero]
+  have hmass (x : ι → ℝ) :
+      realDensity H x * Real.exp (t * affineSourceTaylor B (realEmbed j) c
+        (realEmbed m + realEmbed x)) = Real.exp a * realDensity P (x - ur) := by
+    change Real.exp (-quadratic H (realEmbed x) / 2) * Real.exp _ =
+      Real.exp a * Real.exp (-quadratic P (realEmbed (x - ur)) / 2)
+    rw [← Real.exp_add, ← Real.exp_add, ← hu]
+    congr 1
+    linarith only [complete_affine_source H B hB (realEmbed j) (realEmbed m) c t hP (realEmbed x)]
+  rw [integral_realLaw H hH hHr]
+  simp_rw [hmass]
+  rw [integral_const_mul, integral_sub_right_eq_self, ← realPartition]
+  have h₀ := realPartition_pos H hH hHr
+  have h₁ := realPartition_pos P hP hPr
+  have hd := partition_ratio P H hP hH
+  rw [partition_real_split _ hPr, partition_real_split _ hHr] at hd
+  have hlog := congrArg Real.log hd
+  have hdet₀ := (Complex.pos_iff.mp hH.det_pos).1
+  have hdet₁ := (Complex.pos_iff.mp hP.det_pos).1
+  rw [Real.log_div (mul_pos h₁ h₁).ne' (mul_pos h₀ h₀).ne',
+    Real.log_mul h₁.ne' h₁.ne', Real.log_mul h₀.ne' h₀.ne', Real.log_div hdet₀.ne' hdet₁.ne'] at hlog
+  rw [Real.log_div (mul_pos (Real.exp_pos _) h₁).ne' h₀.ne',
+    Real.log_mul (Real.exp_ne_zero _) h₁.ne', Real.log_exp]
+  change a + Real.log (realPartition P) - Real.log (realPartition H) =
+    a + (Real.log H.det.re - Real.log P.det.re) / 2
+  linarith only [hlog]
+
+end AffineSource
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAnnularComparison

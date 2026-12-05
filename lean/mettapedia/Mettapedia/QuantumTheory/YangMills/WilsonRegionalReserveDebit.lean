@@ -77,6 +77,31 @@ theorem badMass_le_tiltedMass {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
   have hp := mul_le_mul_of_nonneg_right (prod_cellBad_le_tilt hθ hv M (U ω)) (hW ω)
   rwa [Real.exp_add, mul_assoc] at hp
 
+/-- A normalized physical birth bound keeps the minimum debit explicit.
+The scalar comparison spends `a` on the actual tilted partition and
+`r` on the reference ratio after its debit `d`. -/
+theorem badMass_div_reference_mul_exp_neg_le {Ω : Type*} [MeasurableSpace Ω] {n : ℕ}
+    {θ v Λ Z₀ Z₁ a r d : ℝ} (hθ : 0 < θ) (hv : 0 ≤ v) (hΛ : 0 < Λ) (hZ₀ : 0 < Z₀)
+    (μ : Measure Ω) (M : Finset (Site 4 (doubleIndex n)))
+    (U : Ω → Field (doubleIndex n)) (W : Ω → ℝ) (hW : ∀ ω, 0 ≤ W ω)
+    (hbad : Integrable (fun ω => (∏ x ∈ M, cellBad θ x (U ω)) * W ω) μ)
+    (htilt : Integrable (fun ω => Real.exp (v * markedCurvature M (U ω)) * W ω) μ)
+    (ha : (∫ ω, Real.exp (v * markedCurvature M (U ω)) * W ω ∂μ) ≤ Real.exp a * (Λ * Z₁))
+    (hr : Z₁ * Real.exp (-d) ≤ Real.exp r * Z₀) :
+    (∫ ω, (∏ x ∈ M, cellBad θ x (U ω)) * W ω ∂μ) / (Λ * Z₀) * Real.exp (-d) ≤
+      Real.exp (-(v * (θ / 2) ^ 2 * M.card) + a + r) := by
+  have hmass := (badMass_le_tiltedMass hθ hv μ M U W hW hbad htilt).trans
+    (mul_le_mul_of_nonneg_left ha (Real.exp_pos _).le)
+  calc
+    _ ≤ (Real.exp (-(v * (θ / 2) ^ 2 * M.card)) * (Real.exp a * (Λ * Z₁))) /
+        (Λ * Z₀) * Real.exp (-d) := by gcongr
+    _ = Real.exp (-(v * (θ / 2) ^ 2 * M.card) + a) * (Z₁ * Real.exp (-d) / Z₀) := by
+      rw [Real.exp_add]
+      field_simp
+    _ ≤ Real.exp (-(v * (θ / 2) ^ 2 * M.card) + a) * Real.exp r := by
+      exact mul_le_mul_of_nonneg_left ((div_le_iff₀ hZ₀).mpr hr) (Real.exp_pos _).le
+    _ = _ := (Real.exp_add _ _).symm
+
 open StrongCouplingCrossing (Plaquette Link support linkAt holonomy)
 open SU2WilsonCoordinates (quaternion)
 
