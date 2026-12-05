@@ -470,6 +470,64 @@ theorem excursionSectorWeight_factor (a s : V → ℝ) (C : Finset V) :
   rw [hf, ht]
   exact (mul_assoc _ _ _).symm
 
+/-- Prescribing severe labels retains the exact sector factorization. A
+component already containing a prescribed vertex needs no further severe
+vertex. The exterior halo and free products use only unprescribed vertices. -/
+theorem excursionSectorWeight_forced_factor (a s : V → ℝ) (F C : Finset V) :
+    excursionSectorWeight G (fun i => if i ∈ F then 1 else a i)
+      (fun i => if i ∈ F then 1 else s i) C =
+      if F ⊆ C then
+        (∏ K ∈ componentFamily G C,
+          (∏ i ∈ K \ F, a i) * (if Disjoint K F then 1 - ∏ i ∈ K, (1 - s i) else 1)) *
+        (∏ i ∈ componentHalo G C \ C, (1 - a i)) *
+        (∏ i ∈ (componentHalo G C)ᶜ, (1 - a i * s i))
+      else 0 := by
+  classical
+  rw [excursionSectorWeight_factor]
+  by_cases hFC : F ⊆ C
+  · rw [ite_eq_left hFC]
+    have hHalo (i : V) (hi : i ∈ componentHalo G C \ C) : i ∉ F :=
+      fun hiF => (mem_sdiff.mp hi).2 (hFC hiF)
+    have hFree (i : V) (hi : i ∈ (componentHalo G C)ᶜ) : i ∉ F :=
+      fun hiF => (mem_compl.mp hi) (subset_union_left (hFC hiF))
+    have hHaloProd : (∏ i ∈ componentHalo G C \ C, (1 - if i ∈ F then 1 else a i)) =
+        ∏ i ∈ componentHalo G C \ C, (1 - a i) :=
+      prod_congr rfl (fun i hi => by rw [ite_eq_right (hHalo i hi)])
+    have hFreeProd : (∏ i ∈ (componentHalo G C)ᶜ,
+          (1 - (if i ∈ F then 1 else a i) * (if i ∈ F then 1 else s i))) =
+        ∏ i ∈ (componentHalo G C)ᶜ, (1 - a i * s i) :=
+      prod_congr rfl (fun i hi => by rw [ite_eq_right (hFree i hi), ite_eq_right (hFree i hi)])
+    rw [hHaloProd, hFreeProd]
+    refine congrArg (fun x : ℝ => x * (∏ i ∈ componentHalo G C \ C, (1 - a i)) *
+      (∏ i ∈ (componentHalo G C)ᶜ, (1 - a i * s i))) (prod_congr rfl (fun K _ => ?_))
+    have hProd : (∏ i ∈ K, if i ∈ F then 1 else a i) = ∏ i ∈ K \ F, a i := by
+      rw [← filter_notMem_eq_sdiff, prod_filter]
+      apply prod_congr rfl
+      intro i _
+      by_cases hi : i ∈ F <;> simp [hi]
+    rw [hProd]
+    congr 1
+    by_cases hKF : Disjoint K F
+    · rw [ite_eq_left hKF]
+      congr 1
+      exact prod_congr rfl fun i hi => by
+        rw [ite_eq_right (fun hiF => disjoint_left.mp hKF hi hiF)]
+    · obtain ⟨i, hi⟩ := not_disjoint_iff_nonempty_inter.mp hKF
+      have hzero : (∏ t ∈ K, (1 - if t ∈ F then 1 else s t)) = 0 := by
+        apply prod_eq_zero (mem_inter.mp hi).1
+        rw [ite_eq_left (mem_inter.mp hi).2, sub_self]
+      rw [ite_eq_right hKF, hzero, sub_zero]
+  · rw [ite_eq_right hFC]
+    obtain ⟨i, hiF, hiC⟩ := not_subset.mp hFC
+    by_cases hiH : i ∈ componentHalo G C
+    · have hzero : (∏ t ∈ componentHalo G C \ C, (1 - if t ∈ F then 1 else a t)) = 0 :=
+        prod_eq_zero (mem_sdiff.mpr ⟨hiH, hiC⟩) (by rw [ite_eq_left hiF, sub_self])
+      rw [hzero, mul_zero, zero_mul]
+    · have hzero : (∏ t ∈ (componentHalo G C)ᶜ,
+          (1 - (if t ∈ F then 1 else a t) * (if t ∈ F then 1 else s t))) = 0 :=
+        prod_eq_zero (mem_compl.mpr hiH) (by rw [ite_eq_left hiF, ite_eq_left hiF, one_mul, sub_self])
+      rw [hzero, mul_zero]
+
 section FamilyInsertion
 
 variable {ι : Type*} [DecidableEq ι]
