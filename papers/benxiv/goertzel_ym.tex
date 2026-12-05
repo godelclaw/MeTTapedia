@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -92,25 +92,18 @@ flat Gaussian Schur limit at every flat holonomy.
 Thermal-quiet examples refute log-coordinate convexity of the full
 forward prior.
 
-Exact examples expose the dependence of regional denominators on
-boundary data. Matching the sources cancels their common quadratic
-score. At regular curved retention the two-layer connected normalization
-removes the angular caps. Replica switching gives spatial discarded
-covariance at the first two averaged steps. At three kernels the full Haar
-identity keeps all cutoff contacts and gives a positive selected Hessian
-at regular next retention. There the uncut denominator matches its
-completed reference and the raw regional quotient has four-response
-bounds in the actual exterior average. Pointwise birth can fail on the
-good cutoff plateau. For current marks with overlapping regular guards,
-a varying trial pays the original cutoff in the actual outgoing average.
-Its uncut reference can favor a rough bulk at flat outgoing fields.
-Switching bounds the activity-weighted mixed source pressure at regular
-retention. On fixed thermal caps, the relative pressure admits a
-literal support bound through four responses with distant rough holds.
-The actual outgoing law pays connected angular extensions of prescribed
-regions in the marked average. Releasing the outgoing rows can leave a
-long-range joint source determinant. Full interface control, iteration,
-weak-to-strong entrance and continuum construction remain open.
+Matching the sources cancels their common quadratic score. Regular
+curved retention admits a connected two-layer normalization, and replica
+switching bounds discarded covariance at the first two averaged steps.
+At three kernels the full Haar identity gives a positive selected Hessian
+under regular retention and thermal pins. Exact examples exhibit forced
+cutoff failures, a rough competing trial bulk and long-range joint source
+determinants. Fixed thermal caps give a supported relative pressure with
+distant rough holds. The actual outgoing law pays attached angular
+excursions. At globally thermal retention the change of free mask in the
+uncut normalization has paid spatial responses through order four.
+Full interface control, iteration, weak-to-strong entrance and continuum
+construction remain open.
 \end{abstract}
 
 \clearpage
@@ -46407,6 +46400,222 @@ A supported expansion of those remaining exterior reads and
 control on the frozen regular-boundary supremum are still needed
 for the full activity norm and the signed reserve.
 
+\paragraph{Exterior responses of a moving uncut normalizer.}
+\label{par:ym-moving-uncut-normalizer}
+Keep the three width-\(4\beta\) kernels and the same marked reset
+\(S\), with \(|S|\leq24|M|\), at zero sources. Keep the complete
+matched energy and \(\max(0,\beta-b_*)\leq\beta'\leq\beta\).
+Use the common independent levelwise rooted coordinates for the
+three Haar integrations. Fix the global thermal class in which
+all retained chords are at most \(C_0\theta\), with \(p,\theta,R\)
+and the shape windows \(\Sigma_C\) as above, increasing the fixed
+constants in \(R\) to meet the long-row test. Write \(d_0(\ell,\Sigma_C)\)
+for the distance from a retained test link to the projected window.
+Choose a field-independent set \(I\) of current roots contained in
+\(\Sigma_C\) and outside the required free guard of
+\eqref{eq:ym-second-varying-trial-denominator}. For a
+fixed value \(\xi\) in those coordinates, write \(Z_A^I,Z_*^I\)
+for the two same-mask partitions and \(Z_A,Z_*\) for the corresponding
+partitions with the entire history free. Put
+\[
+ r_I=Z_A^I/Z_*^I,\qquad r_\varnothing=Z_A/Z_*,\qquad
+ L_I=\log(r_I/r_\varnothing).
+\]
+The two ratios use the same reset and all original kernel
+normalizers. The marginal densities of \(\xi\) are \(q_A=Z_A^I/Z_A\)
+and \(q_*=Z_*^I/Z_*\). By Fubini, \(r_I/r_\varnothing=q_A/q_*\).
+The exact identity
+\[
+ \int F r_I q_A\,dH(\xi)
+   =r_\varnothing \int F (q_A/q_*)^2 q_*\,dH(\xi)
+\]
+is \path{integral_fiberRatio_mul_profileDensity} in
+\ymlean{WilsonSeparatedSourcePressure}. This time the spatial
+estimate uses the Wilson tilt between the exact trial and the actual
+weight, with its normalization still in the integral.
+
+\emph{The interpolation and conditioning.}
+On the joint Haar space of \(U,Y,X\), let \(A_\lambda\) be the
+actual weight times \(\exp(\lambda\Delta_S)\), \(0\leq\lambda\leq1\),
+where \(\Delta_S=\log(A_*/A)\) uses the joint lifted weights.
+Only the last incoming target changes in the incoming kernels.
+The energy difference is \(\beta'[E(U^\diamond)-E(U)]\).
+In both terms each surviving label reads a reset link. Let
+\(\pi_\lambda,\pi_{\lambda,\xi}\) be the exact full and pinned
+probabilities. The normalized identity is
+\begin{equation}\label{eq:ym-moving-mask-log}
+ L_I(V,\xi)=-\int_0^1
+  \big(\mathbb E_{\pi_{\lambda,\xi}}\Delta_S
+              -\mathbb E_{\pi_\lambda}\Delta_S\big)\,d\lambda .
+\end{equation}
+The corresponding identity for \(\log r_\varnothing\) uses just
+\(-\mathbb E_{\pi_\lambda}\Delta_S\). Haar rotation derivatives
+keep \(\xi\) fixed in the levelwise relative chart.
+
+The short reset terms are local reweightings on the reset windows
+of \eqref{eq:ym-arbitrary-reset-connection}. The long reset row
+\eqref{eq:ym-forced-long-row} holds uniformly after multiplying by
+\(\lambda\) and using \(\beta'\leq\beta\). Use a nonnegative
+continuous probe \(H\) on \(I\) to impose the pins. Its buffered
+support \(P_I\) is one extra forced set, which can include disconnected
+parts of \(I\) in the same orientation. The normalized potential
+tail outside the forced union holds with the same constants because
+the short weights and \(H\) stay fixed at those profiles. The long
+activation price and the pressure flag row are unchanged. In the
+thermal class the shell entropy grows as \(O(p^2)\) and the
+fixed-angle tail still satisfies the connection condition at a
+uniform coupling floor. The extra forced set costs exactly the
+path-bound factor \(e^{\nu\operatorname{diam}P_I}(1+\Lambda|P_I|)\),
+where \(\nu,\Lambda\) are as in
+\eqref{eq:ym-arbitrary-reset-connection}. The same argument applies
+to the finite unions of mark supports below. Its prefactors are
+uniform in the probe amplitude and its normalized mass.
+
+For a signed bounded continuous product \(B\) of marks, compare its
+expectation in the \(H\)-reweighted probability with its unweighted
+expectation at fixed \(\lambda\). On the two replicas the signed
+product is \((H-H')(B-B')\), divided by twice the product of the
+two literal partitions. On an event with no connection between
+\(P_I\) and any mark support, swapping the components that meet
+\(P_I\) reverses the first difference and preserves the second.
+The envelope \(2\|B\|_\infty(H+H')\) is invariant under that swap.
+Thus the normalized bound is \(2\|B\|_\infty\) times the connection
+probability under the average of the two one-sided reweighted pair
+laws. This treats products with several separate supports by keeping
+each support in its own forced set. A covariance between two products
+under the same probability uses the corresponding pair difference of
+the products and the same bound after dividing by both mark suprema.
+It also works with the probe on both copies as a common weight.
+
+The one-sided comparison passes to every fixed profile by
+\path{abs_weightedProject_sub_le_of_local_probes}. In that theorem
+the product reference has positive mass on every nonempty open set.
+A positive part of an offending continuous partial integral would
+itself be a nonnegative local probe and violate the assumed bound.
+For the covariance with both copies pinned, continuous nonnegative
+probes supported on shrinking neighborhoods of \(\xi\) give the exact
+pinned moments by continuity of the positive normalized fiber
+integrals. The normalized connection bounds are uniform along this
+limit.
+
+\emph{All retained rotation slots of the scalar ratio.}
+Differentiate \eqref{eq:ym-moving-mask-log} in an ordered word of
+at most four retained rotations. Use independent rotation parameters
+composed in word order to include repeated-link contacts. The moment formula for the log
+partition uses partitions of those slots and the interpolation slot.
+In each term the block containing the interpolation slot is an
+ordered derivative of \(\Delta_S\). It has a reset anchor. All
+other blocks are contacts of \(\log A_\lambda\) with their literal
+read sets. At three layers the reference lift reads bounded
+ordered link words. Its use in the relative chart adds only fixed
+stencils to the primitive contacts. In a radial kernel term,
+differentiate its Haar normalizer as the normalized moment products
+of the same row. Its contacts are bounded by a fixed polynomial in
+\(1+\beta\) independently of the center norm. The winding contacts
+retain the actual letters and their lifted reads. The incidence
+bound \eqref{eq:ym-guarded-literal-word-tail} pays the finite length
+moments for the differentiated supports, including repeated slots.
+
+For a fixed selection of contact labels, use at most five mark
+anchors with read sets \(K_1,\ldots,K_m\), and the additional vertex
+\(I\). If \(D\) is the largest projected distance of an anchor
+from \(I\), join vertices at distances strictly less than \(D/m\),
+using the distance to the set at vertex \(I\). A path starting at
+\(I\) with at most \(m\) steps of this type cannot reach the farthest
+anchor. There is a separation of at least \(D/m\) between the
+resulting groups of anchors. The cost of passing from anchors to
+actual read sets is at most the sum of their diameters and the fixed
+contact buffers. If the component of \(I\) contains at least one
+mark, bound the two mixed cumulants on the two sides of the pins by
+the covariance comparison in each probability. The cumulant of
+the product of the two group laws vanishes. Its moment product
+comparison costs at most \(\sum_\pi |\pi|!\), with \(\pi\) running
+over partitions of the mark labels. If only \(I\) lies in its
+component, compare each moment of the pinned cumulant directly to
+the unpinned moment by the one-sided probe estimate, with the same
+finite factor. The case \(D=0\) uses absolute moments. For the
+unpinned \(\log r_\varnothing\), use the reset anchor instead of
+\(I\). If there is only one contact block, it already reads the
+reset site and all its retained slots. Its literal support pays the
+distance in that case.
+
+For the shape windows, \(|P_I|\leq C(1+R)^4(|M|+|C|)\) and
+\(\operatorname{diam}P_I\leq C(1+R)(|M|+|C|)\) by chaining the
+guard centers and attached roots. These bounds pay the extra forced
+set at logarithmic cost \(C(1+\log\beta)(|M|+|C|)\). The reset
+windows have the same total cost as in
+\eqref{eq:ym-arbitrary-reset-connection}. Choose \(\nu\) smaller
+if necessary so that the winding row pays \(3\nu\) times the read
+diameters, including the forced-set factors. With
+\(\omega=\nu/64>0\), the farthest-anchor bound pays
+\(\exp[-\omega\sum_b d_0(\ell_b,\Sigma_C)]\) after charging the
+read diameters within the contact blocks. Each nonempty block is
+summed by an incidence row at its first rotated link, or at a
+reset link for the interpolation block. The number of reset anchors
+is at most \(24|M|\). All polynomial factors fit in
+\(J_{M,C}=K(1+\log\beta)(|M|+|C|)\) for a fixed \(K\). The
+result is
+\begin{equation}\label{eq:ym-moving-mask-jets}
+ \big|D_{\mathbf w}L_I\big|\leq
+   \exp\big[J_{M,C}-\omega\textstyle\sum_b d_0(\ell_b,\Sigma_C)\big],
+ \qquad 0\leq|\mathbf w|\leq4 .
+\end{equation}
+The same bound for \(D_{\mathbf w}\log r_\varnothing\) is obtained
+with the unpinned comparison. Only its nonempty words are needed.
+For \(I=\varnothing\) the left side in
+\eqref{eq:ym-moving-mask-jets} is zero. Finite truncations have
+the same bounds. Uniform convergence of the winding sums and of
+the differentiated integrals on each finite torus restores the
+literal partition functions.
+
+\emph{The paid difference of normalizers.}
+The two ratios are at most \(e^{\delta_\beta|M|}\) by
+\eqref{eq:ym-second-varying-trial-denominator}, as the required
+free guard is present in both masks. Use
+\[
+ r_I-r_\varnothing=\int_0^1
+    \exp(\log r_\varnothing+\lambda L_I)L_I\,d\lambda .
+\]
+The scalar multiplier is bounded by the same upper ratio throughout
+this interpolation. The ordered product rule and
+\eqref{eq:ym-moving-mask-jets} give every jet of the difference
+through order four with the same spatial factor, at cost
+\(\exp(\delta_\beta |M|+K'(1+\log\beta)(|M|+|C|))\).
+This estimate charges no exponential of the bare \(L_I\) bound.
+
+Let \(\Phi_C\) be the actual pinned expectation of
+\(\chi_M J_G\omega_C\). Multiply by \(\Phi_C\), and integrate
+over the actual outgoing and pinned marginal restricted to the
+global thermal class without renormalizing it. Denote by \(B_C\)
+this integral of the absolute thermal normalizer jets, summing all
+retained words with weight
+\(\exp[(\omega/2)\sum_b d_0(\ell_b,\Sigma_C)]\) and taking the
+supremum of their unit frames. Include the empty word.
+Uniform torus counts give an outgoing exponential sum at most
+\(C_\omega|\Sigma_C|\) per slot. The exact actual tower bounds the
+integral of \(\Phi_C\) by the zero-source case of
+\eqref{eq:ym-integrated-attached-event}. Choose the window constant
+\(p_0\) and the floor as in \eqref{eq:ym-integrated-attached-window-price},
+enlarged for the present constants. The attached-component bound of
+\ymcomb{PolymerGas/BoundaryExcursions} then gives
+\begin{equation}\label{eq:ym-moving-mask-paid}
+ \sum_C W_2(\Sigma_C)B_C\leq\exp[-(b_M/4)p^2|M|] .
+\end{equation}
+If the sum of jets is restricted to words with a slot at distance at
+least \(d\) from the shape window, its bound has the further factor
+\(e^{-\omega d/4}\). Use one half of the unused exponential slot
+weight for the distance and the other half for the same torus count.
+The constants precede volume, shapes, admissible masks, all pin
+values, all thermal retained fields and ordered unit frames. This
+pays the change of the scalar partition ratio, even for rotations
+outside the tested window. The actual history, absolute reference
+pressure and physical factors still appear in the sector measure.
+For the frozen activity row one must also localize the dependence
+of each coefficient on the fields it reads and bound the regional
+supremum on merely regular boundaries. The derivative estimate and
+the actual average in \eqref{eq:ym-moving-mask-paid} give a finite
+order response bound under the stated global thermal guard.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -54199,7 +54408,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b102a0181e}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3141275a63}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -54844,6 +55053,11 @@ marginal and their local-debit comparison. Equations
 \eqref{eq:ym-integrated-angular-pattern} and
 \eqref{eq:ym-integrated-attached-window-price} apply these inputs
 analytically in the normalized outgoing average.
+\ymlean{WilsonSeparatedSourcePressure} also transfers local-probe
+bounds to exact profiles and verifies the ratio of the two literal
+marginal densities under a change of mask. The spatial jet and
+marked-law estimate in \eqref{eq:ym-moving-mask-jets} and
+\eqref{eq:ym-moving-mask-paid} are analytic.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
