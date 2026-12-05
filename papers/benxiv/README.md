@@ -1993,7 +1993,11 @@ path-counting ingredients in their stated scopes. At three kernels the
 fixed-cap relative log partition has an analytic literal-support bound
 through four ordered responses with distant rough holds. Lean checks the
 winding cancellation and incidence estimate, a scalar log partition bound
-and the exact forced-seed factorization. The integrated region norm and
+and the exact forced-seed factorization. Lean also verifies the third
+outgoing source and attached component bounds. Analytically, the
+actual exterior average pays the weighted growth and penetration of
+attached angular excursions with the original physical cutoff. This
+retains the uncut denominator. The full exterior activity norm and
 growing-depth iteration remain open.
 
 ## Status discipline

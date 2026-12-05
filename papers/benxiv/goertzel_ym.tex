@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -106,11 +106,11 @@ a varying trial pays the original cutoff in the actual outgoing average.
 Its uncut reference can favor a rough bulk at flat outgoing fields.
 Switching bounds the activity-weighted mixed source pressure at regular
 retention. On fixed thermal caps, the relative pressure admits a
-literal support bound through four responses, with distant rough holds
-and explicit exterior cutoff factors.
-Releasing the outgoing rows can leave a long-range joint source determinant.
-Integration of interfacial sectors, iteration, weak-to-strong entrance and
-continuum construction remain open.
+literal support bound through four responses with distant rough holds.
+The actual outgoing law pays connected angular extensions of prescribed
+regions in the marked average. Releasing the outgoing rows can leave a
+long-range joint source determinant. Full interface control, iteration,
+weak-to-strong entrance and continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -46160,6 +46160,253 @@ conditional cap pressure. A volume-uniform norm after summing
 and integrating these regions and the corresponding full-complement
 signed Hessian reserve require further estimates.
 
+\paragraph{Integrated excursions attached to the marked regions.}
+\label{par:ym-integrated-boundary-excursions}
+Use the actual three-kernel history at width \(4\beta\), with current
+density \(W_2\). Its uncut outgoing law \(\zeta\) at zero source is
+the actual third Wilson marginal. In \ymlean{WilsonRetainedOccupation}
+write \(u_3=\texttt{thirdWilsonRate}\) and \(H_3=\texttt{thirdEntropy}\).
+Its selected and fractional plaquette sources satisfy
+\begin{equation}\label{eq:ym-third-outgoing-source}
+ \mathbb E_\zeta\exp\left(u_3\beta\sum_y w_y\psi(V_y)\right)
+ \leq \exp\left(H_3\sum_y w_y\right),\qquad 0\leq w_y\leq1.
+\end{equation}
+Here \(V_y\) means the retained plaquette holonomy, and \(u_2,H_2\)
+are the corresponding second-marginal constants. The rate is
+\(u_3=u_2/\texttt{energyWitnessCost}\) and \(H_3=1028H_2+32\).
+Lean derives this
+from one exact outgoing integration of the second density. Its
+three widths can differ as long as each is at least \(4\beta\).
+The theorem \path{thirdLaw_integral_le_of_local_debit} uses this
+same outgoing law to pay a distributed local curvature cost.
+The rate and entropy here are for three kernels.
+
+\emph{The actual averaged occupation estimate.}
+Let \(\mu\) be the joint law at zero source, including \(V\) and all
+relative rooted group variables \(u_i\) of the three layers.
+Use a new fixed \(\nu_0>0\) for a moderate angular threshold at
+chord \(\nu_0\theta\), where
+\(p=p_0(1+\log\beta)^2\) and \(\theta=p/\sqrt\beta\).
+For any finite set \(C\) of roots let \(O_C\) require
+\(2\psi(u_i)\geq\nu_0^2\theta^2\) on all \(i\in C\).
+There are constants \(H_0,K_0,a_0>0\), chosen before \(V\) and
+volume, for which the conditional bound at zero source is
+\begin{equation}\label{eq:ym-unconditioned-angular-debit}
+ \mathbb P_\mu(O_C\mid V)\leq\min\left(1,
+  \exp\left[(H_0-\sigma_g\nu_0^2p^2/2)|C|
+       +\beta K_0\sum_y L_C(y)\psi(V_y)\right]\right).
+\end{equation}
+Here \(L_C(y)=\sum_{i\in C}e^{-a_0d_0(i,y)}\).
+The zero-source, unpinned shell argument in
+\eqref{eq:ym-reverse-guarded-root-budget} applies at arbitrary retained
+curvature. Let \(c=\texttt{confinementFactor}(4,2)^{-1}\), let \(C_0\)
+be the upper local cost factor, and put \(\sigma_g=c/16\).
+Write \(M_I=\sum_{i\in I}\psi(u_i)\). For a nonempty tested set \(C\)
+use shells \(B_s\) of fixed stride \(l\) covering the primitive
+interaction range. At a maximizer of \(\lambda^{-s}M_{B_s}\), with
+\(\lambda=1+c/(16C_0)\), the mass in the exterior collar is at most
+\((\lambda-1)M_{B_s}\). Subtract the cost of erasing the roots of
+\(B_s\) at the common fixed exterior. All factors missing \(B_s\)
+cancel. The inequalities
+\path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} in
+\ymlean{WilsonHistoryLocalConfinement} apply after truncating at
+the primitive collar. They give lower and upper coefficients
+\(c\beta,C_0\beta\) on the shell mass, allowing
+\(C_0\beta M_{B_{s+1}\setminus B_s}+2\beta D_s\) on either side,
+where \(D_s=\texttt{referenceDebit}(V,\operatorname{collar}(B_s))\).
+The numerator and its full conditional Haar denominator use this
+same erasure. Both collar charges fit in \(c\beta M_{B_s}/8\)
+on the maximizing-shell event. The one-root integrals with
+coefficients \(c\beta/4,C_0\beta\) have ratio bounded by a fixed
+constant. Consequently the shell contribution to the tilted
+moment on \(M_C\geq m\) is bounded by
+\(\exp[K|B_s|+4\beta D_s-c\beta\lambda^s m/4]\).
+
+The ancestral reads in \(D_s\) have bounded multiplicity at three
+kernels. They are within \(l(s+1)+O(1)\) of some root of \(C\).
+On those reads \(\lambda^{-s}\leq C_1e^{-a_0d_0(i,y)}\) for
+\(a_0\leq\log\lambda/l\). Thus \(\lambda^{-s}D_s\) is bounded
+by a fixed multiple of \(\sum_y L_C(y)\psi(V_y)\), and
+\(\lambda^{-s}|B_s|\leq C_2|C|\) by the projected volume count.
+Choose \(m\) to be a sufficiently large fixed combination of
+\(|C|/\beta\) and this curvature sum. The high-mass shell bounds
+sum to at most one, and the low-mass part costs \(e^{\sigma_g\beta m}\).
+This proves \eqref{eq:ym-unconditioned-angular-debit} by Chernoff.
+For the empty set both occupation bounds are one.
+
+The projected counts give finite fixed constants \(K_{\mathrm r},K_{\mathrm c}\)
+with \(\sum_y L_C(y)\leq K_{\mathrm r}|C|\) and
+\(\sup_y L_C(y)\leq K_{\mathrm c}\). The second uses the fixed
+number of roots of all three levels per projected site.
+Take \(h=\min(1,u_3/(K_0K_{\mathrm c}))>0\). The bound by one in
+\eqref{eq:ym-unconditioned-angular-debit} allows its exponential
+bound to be raised to power \(h\) before integration. Use
+\eqref{eq:ym-third-outgoing-source} with
+\(w_y=h K_0 L_C(y)/u_3\). For a coupling floor before the root
+set and volume this proves
+\begin{equation}\label{eq:ym-integrated-angular-pattern}
+ \mathbb P_\mu(O_C)\leq e^{-b_0p^2|C|},\qquad
+ b_0=h\sigma_g\nu_0^2/4.
+\end{equation}
+Indeed the cost per root after integration is at most
+\(h H_0+H_3 h K_0 K_{\mathrm r}/u_3\), so the remaining half
+of the negative threshold exponent pays it. This estimate takes
+an expectation under the uncut law over all outgoing fields.
+
+\emph{The angular sectors and their literal measures.}
+Take a nonempty marked set \(M\) of current cells with the same
+regular retained guards as in
+\eqref{eq:ym-second-varying-trial-denominator}. Keep the exact
+joint actual and matched weights \(A,A_*\) of that comparison.
+For each shape \(C\), choose a free mask independent of the fields,
+with the older histories unrestricted and any held current roots
+beyond the stated guard. The actual and matched integrals use this
+same mask. Its outer probability \(\zeta_C^+\) is the marginal
+of \((V,\xi)\) in the actual tilted history, where \(\xi\) denotes
+these additional held values. Write \(\mathcal G\) for the regular
+retained guard event. The normalizer \(Z_{*,C}\) on that free
+fiber is the literal uncut trial integral at \((V,\xi)\).
+The shared source is \(Q+z\beta J_P\), with
+\(Q=t\beta'\operatorname{integerEnergy}(j,T)\),
+\(0\leq t\leq\sigma_E\), \(0\leq\beta-b_*\leq\beta'\leq\beta\) and
+\(0\leq z\leq\min(z_*,u_2/8)\). The source index \(j\) describes
+the reference and stays distinct from the fixed three-kernel history.
+The marked quotient is \(A\chi_M J_G/Z_{*,C}\), where \(J_G\) is any
+product of the physical good factors in a fixed cell set \(G\) in
+the numerator, each used once.
+
+Use a graph of projected root distances at most \(g=3R+8\), with
+\(R=R_0+\lceil C_R\log(2+\beta)\rceil\) chosen for the earlier
+regular-guard comparison. Let \(F\) be the prescribed root region,
+the roots in a fixed multiple of this logarithmic guard about
+\(M\), and let \(B=\operatorname{halo}(F)\setminus F\) in this graph.
+Choose smooth moderate weights \(a_i\) in \([0,1]\), identically
+zero at chords at most \(\nu_0\theta\) and one at chords at least
+\(2\nu_0\theta\), using the fixed fourth-order plateau function on
+squared chords. Set \(a_i=0\) on \(F\) for this selection. Declare
+a moderate label severe when it lies at \(B\). The sector
+\(\omega_C\) selects just the connected moderate enlargement of
+\(F\), in the complement of \(F\). The formula in
+\ymcomb{PolymerGas/BoundaryExcursions} gives it exactly as
+\begin{equation}\label{eq:ym-attached-angular-sector}
+ \omega_C=\mathbf1_{\{\text{each component of }C\text{ meets }B\}}
+      \prod_{i\in C}a_i\;
+      \prod_{i\in\operatorname{halo}(C)\setminus C}(1-a_i)\;
+      \prod_{i\in B\setminus\operatorname{halo}(C)}(1-a_i).
+\end{equation}
+It vanishes if \(C\) contains a root of \(F\), and the sector sum is
+one. The other angular components are integrated under the full
+measure. This is a different selection of labels in the same
+partition, with the actual physical good and bad factors intact.
+
+Write \(f_{M,C}=A\chi_M J_G\omega_C/Z_{*,C}\).
+Multiplying each quotient back by its own exact normalizer and summing
+the sector weights recovers \(A\chi_M J_G\).
+An ordered derivative of order at most four, if nonzero, still
+requires \(O_C\) and the event \(E_M\) that at each marked cell a
+face has chord at least \(\theta/2\). This follows by the plateau
+support of each \(a_i\) in the selected component and of each
+physical bad factor, including their first through fourth jets.
+Each tested slot meets boundedly many physical or angular cutoff
+factors. All their contacts and all log weight jets are bounded
+by a fixed polynomial in \(1+\beta\), using the actual finite
+kernel words and the complete winding moments. The derivative of
+\(Z_{*,C}^{-1}\) has the same type of bound relative to \(Z_{*,C}^{-1}\), by
+differentiating its exact Haar integral and bounding its normalized
+moment products, as in \eqref{eq:ym-second-varying-trial-cutoff}.
+This includes arbitrary rough values in the trial integral.
+
+Under \(\mu\), \(\mathbb P(E_M)\leq\exp[(6H_2-u_2p^2/8)|M|]\)
+by the second-marginal Wilson source. The face sets at distinct
+bases are disjoint. Raise the floor so this is at most
+\(e^{-u_2p^2|M|/16}\).
+The actual tilt by \(Q+z\beta J_P\) has positive normalizer at least
+one. With \(J_P=2\sum_{y\in P}\psi(U_y)\),
+\path{integer_add_fractional_source} bounds the second moment
+of its numerator by \(e^{(H_2/2)(|T|+|P|)}\) under \(\mu\).
+Cauchy--Schwarz and \(\mathbb P(E_M\cap O_C)\leq
+[\mathbb P(E_M)\mathbb P(O_C)]^{1/2}\) now give
+\begin{equation}\label{eq:ym-integrated-attached-event}
+ \mathbb P_{\mu^+}(E_M\cap O_C)
+ \leq \exp\big[(H_2/4)(|T|+|P|)-b_M p^2|M|-b_C p^2|C|\big],
+ \quad b_M=u_2/64,\quad b_C=b_0/4,
+\end{equation}
+where \(\mu^+\) is the actual full source-tilted history.
+For each marked density integrate at its fixed free mask. The
+pointwise comparison \eqref{eq:ym-second-varying-trial-denominator}
+costs \(e^{\delta_\beta|M|}\) on the stated guard. After this
+comparison the event on the fiber is under its actual normalized
+law. Integration over the actual \(\zeta_C^+\) on \(\mathcal G\) is
+bounded by the unrestricted joint probability in
+\eqref{eq:ym-integrated-attached-event}. The tower uses the unnormalized restriction of the outer probability
+to the guard event.
+
+\emph{The weighted sum and its spatial tail.}
+For a marked region \(M\) connected by projected steps of length
+at most \(g\),
+let \(\Sigma_C\) be the physical window containing \(F\cup B\), the
+added roots \(C\), their graph halos and the fixed halos
+of the cutoff and local kernel reads. Include a coordinate path
+for each edge in a spanning tree of the joined projected windows.
+Edges have projected length \(O(1+R)\), and their lifted paths have
+at most a fixed multiple of that length at three layers. The
+four-dimensional counts and these paths give
+\[
+ |B|\leq C_1(1+R)^4 |M|,\qquad \Delta\leq C_2(1+R)^4,\qquad
+ |\Sigma_C|+\tau_{\rm S}(\Sigma_C)
+     \leq C_3(1+R)^4(|M|+|C|).
+\]
+Here \(\Delta\) is the degree bound. Grid wraparound only reduces
+the volume count. The window contains every read of \(\omega_C\).
+Use \(N_C\) for the integral over \(\zeta_C^+|_{\mathcal G}\) of the
+thermal four-response total variation of \(f_{M,C}\) with tested
+words in \(\Sigma_C\), including the empty word. All derivatives
+hold the guard event and the law of that outer average fixed.
+The previous event estimate bounds \(N_C\) by
+\eqref{eq:ym-integrated-attached-event} times
+\(C_4(1+|\Sigma_C|)^4(1+\beta)^{C_4}e^{\delta_\beta|M|}\).
+Choose \(p_0\geq128\) after the stencil and guard constants so the
+\(W_2\) window cost spends at most a quarter of each of the two
+birth exponents. Raise the uniform floor so the word count,
+polynomial jet cost and \(\delta_\beta|M|\) spend at most another
+quarter. The resulting shape weight is bounded by
+\[
+ W_2(\Sigma_C)N_C
+ \leq \exp\big[(H_2/4)(|T|+|P|)-(b_M/2)p^2|M|\big]
+       \,\big(e^{-b_Cp^2/2}\big)^{|C|}
+\]
+for shapes all of whose components meet \(B\); it is zero for
+other shapes. The lemma \path{sum_boundary_excursion_mass_le}
+charges the sum of these remaining components by
+\(\exp(2|B|(\Delta+1)^2e^{-b_Cp^2/2})\).
+It expands over disjoint connected components of a shape and
+majorizes by all subfamilies of connected sets touching \(B\).
+It requires only the given bound on shape masses.
+Take \(\nu_\beta=b_Cp^2/(4g)\). In the marked version of the lemma
+use activity \(e^{-b_Cp^2/2}e^{g\nu_\beta}=e^{-b_Cp^2/4}\).
+Both weighted degree tests hold at a common floor. After absorbing
+the boundary factor, one obtains
+\begin{equation}\label{eq:ym-integrated-attached-window-price}
+ \begin{aligned}
+ \sum_C W_2(\Sigma_C)N_C
+ &\leq \exp\big[(H_2/4)(|T|+|P|)-(b_M/4)p^2|M|\big],\\
+ \sum_{C\ni v} W_2(\Sigma_C)N_C
+ &\leq \exp\big[(H_2/4)(|T|+|P|)-(b_M/4)p^2|M|-\nu_\beta d\big]
+ \qquad (d\leq d_0(v,B)).
+ \end{aligned}
+\end{equation}
+The marked bound records an actual connected angular penetration
+in the tilted joint Haar average. Its uniform spatial rate may
+also be taken to be the frozen \(\eta\), after increasing the
+floor. The constants precede volume, masks, boundary fields,
+ordered frames and selections. This pays the geometric enlargement
+and its tested response sum. In the exact quotient the winding
+words and the normalized denominator also read outside the window.
+A supported expansion of those remaining exterior reads and
+control on the frozen regular-boundary supremum are still needed
+for the full activity norm and the signed reserve.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -53952,7 +54199,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ec56c4570d}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b102a0181e915780854992c65025a807b5040c19/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b102a0181e}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -54589,6 +54836,14 @@ log partition comparison at a common free profile.
 \ymcomb{PolymerGas/SeedClosure} gives the exact forced-seed sector weights.
 The normalized three-kernel cap pressure and its four-response estimate
 \eqref{eq:ym-three-kernel-cap-interface} are analytic.
+\ymcomb{PolymerGas/BoundaryExcursions} checks the exact weights of
+components attached to a prescribed boundary and the shape sum with
+an exponential penetration factor. \ymlean{WilsonRetainedOccupation}
+checks the selected and fractional sources of the actual third
+marginal and their local-debit comparison. Equations
+\eqref{eq:ym-integrated-angular-pattern} and
+\eqref{eq:ym-integrated-attached-window-price} apply these inputs
+analytically in the normalized outgoing average.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -5321,8 +5321,15 @@ support-weighted winding row and a log partition bound under a
 common base measure. A forced-seed refinement of `SeedClosure`
 keeps exact sector weights. An analytic fixed-cap comparison uses
 these inputs at three kernels, allowing distant rough holds and
-retaining exterior cutoff contacts. The integrated region norm and
-growing-depth iteration remain open.
+retaining exterior cutoff contacts.
+[`WilsonRetainedOccupation`](WilsonRetainedOccupation.lean) pays a
+fractional source and local curvature debit under the exact third
+outgoing law. The exact attached sectors and finite weighted shape sum
+are in [BoundaryExcursions.lean](../../Combinatorics/PolymerGas/BoundaryExcursions.lean).
+An analytic application pays attached angular excursions and their
+window-tested four-response sum in the actual marked Haar average,
+keeping the uncut trial denominator. Complete exterior support and
+the uniform boundary activity norm remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
