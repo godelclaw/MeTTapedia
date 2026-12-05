@@ -33,6 +33,8 @@ On binary boundary fields the full parity coefficient gives a lower
 bound on the mass of terms declaring all the coordinates. This tests
 whether a scalar partition comparison can be upgraded to a supported
 expansion.
+For two exterior edits the mixed difference keeps only the terms that
+read both edits. The estimate applies in the integrated variation norm.
 -/
 
 noncomputable section
@@ -611,6 +613,44 @@ theorem thirdCumulant_le_of_support_covariance (C a : ℝ) (hC : 0 ≤ C) (ha : 
     ring
 
 end Moments
+
+/-- A mixed boundary difference of a supported sum only uses terms
+whose reads meet both edited sets. The summand norm can be an L¹ norm. -/
+theorem norm_mixed_support_sum_le {X E J V : Type*} [DecidableEq X]
+    [SeminormedAddCommGroup V] (s : Finset J) (S : J → Finset X) (P Q : Finset X)
+    (F : J → (X → E) → V) (u : Bool → Bool → X → E) (W : J → ℝ)
+    (hP : ∀ b x, x ∉ P → u true b x = u false b x)
+    (hQ : ∀ a x, x ∉ Q → u a true x = u a false x)
+    (hF : ∀ j ∈ s, ∀ v w, (∀ x ∈ S j, v x = w x) → F j v = F j w)
+    (hW : ∀ j ∈ s, ∀ a b, ‖F j (u a b)‖ ≤ W j) :
+    ‖((∑ j ∈ s, F j (u true true)) - ∑ j ∈ s, F j (u false true)) -
+       ((∑ j ∈ s, F j (u true false)) - ∑ j ∈ s, F j (u false false))‖ ≤
+      ∑ j ∈ s, if Disjoint (S j) P ∨ Disjoint (S j) Q then 0 else 4 * W j := by
+  classical
+  let Δ (G : Bool → Bool → V) : V := G true true - G false true - (G true false - G false false)
+  change ‖Δ (fun a b => ∑ j ∈ s, F j (u a b))‖ ≤ _
+  have hsum : Δ (fun a b => ∑ j ∈ s, F j (u a b)) = ∑ j ∈ s, Δ (fun a b => F j (u a b)) := by
+    simp only [Δ, ← sum_sub_distrib]
+  rw [hsum]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun j hj => ?_)
+  by_cases hdis : Disjoint (S j) P ∨ Disjoint (S j) Q
+  · have hzero : Δ (fun a b => F j (u a b)) = 0 := by
+      rcases hdis with hdis | hdis
+      · have he (b : Bool) : F j (u true b) = F j (u false b) :=
+          hF j hj _ _ (fun x hx => hP b x (fun hp => (disjoint_left.mp hdis) hx hp))
+        simp only [Δ, he, sub_self]
+      · have he (a : Bool) : F j (u a true) = F j (u a false) :=
+          hF j hj _ _ (fun x hx => hQ a x (fun hq => (disjoint_left.mp hdis) hx hq))
+        simp only [Δ, he, sub_self]
+    simp [hdis, hzero]
+  · simp only [hdis, ite_false]
+    dsimp only [Δ]
+    have h₁ := norm_sub_le (F j (u true true)) (F j (u false true))
+    have h₂ := norm_sub_le (F j (u true false)) (F j (u false false))
+    have h₃ := norm_sub_le (F j (u true true) - F j (u false true))
+      (F j (u true false) - F j (u false false))
+    linarith only [h₁, h₂, h₃, hW j hj true true, hW j hj false true,
+      hW j hj true false, hW j hj false false]
 
 section BinaryBoundary
 

@@ -13,6 +13,8 @@ A uniform logarithmic rectangle bound on an annular partition gives
 a multiplicative comparison of its marked inner masses after integrating
 the exterior. The exterior normalizer is common to the two marks. The
 marks can be nonnegative cutoffs of arbitrarily small positive mass.
+Pointwise comparisons of trial-relative weights also control the change
+of a marked density after division by the two reference partitions.
 -/
 
 noncomputable section
@@ -39,6 +41,65 @@ private theorem abs_log_integral_sub_le {X : Type*} [MeasurableSpace X]
   have hh := Real.log_le_log hFpos hhi
   rw [Real.log_mul (Real.exp_ne_zero _) hGpos.ne', Real.log_exp] at hl hh
   exact ⟨hFpos, abs_le.mpr ⟨by linarith only [hl], by linarith only [hh]⟩⟩
+
+/-- Compare two marked densities under their literal positive reference
+partitions. The mark keeps its full smallness in the difference bound. -/
+theorem integral_abs_marked_normalizations_sub_le {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) {A₀ A₁ B₀ B₁ χ : X → ℝ} {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hχ : ∀ x, 0 ≤ χ x) (hA₀ : ∀ x, 0 ≤ A₀ x)
+    (hB₀ : Integrable B₀ μ) (hB₁ : Integrable B₁ μ) (hZ₀ : 0 < ∫ x, B₀ x ∂μ)
+    (hmark₀ : Integrable (fun x => χ x * A₀ x) μ)
+    (hmark₁ : Integrable (fun x => χ x * A₁ x) μ)
+    (hA : ∀ x, A₁ x ≤ Real.exp a * A₀ x ∧ A₀ x ≤ Real.exp a * A₁ x)
+    (hB : ∀ x, B₁ x ≤ Real.exp b * B₀ x ∧ B₀ x ≤ Real.exp b * B₁ x) :
+    (∫ x, |χ x * A₁ x / (∫ y, B₁ y ∂μ) - χ x * A₀ x / (∫ y, B₀ y ∂μ)| ∂μ) ≤
+      (Real.exp (a + b) - 1) * (∫ x, χ x * A₀ x / (∫ y, B₀ y ∂μ) ∂μ) := by
+  let Z₀ := ∫ x, B₀ x ∂μ
+  let Z₁ := ∫ x, B₁ x ∂μ
+  have h01 : Z₀ ≤ Real.exp b * Z₁ := by
+    rw [← integral_const_mul]
+    exact integral_mono hB₀ (hB₁.const_mul _) fun x => (hB x).2
+  have h10 : Z₁ ≤ Real.exp b * Z₀ := by
+    rw [← integral_const_mul]
+    exact integral_mono hB₁ (hB₀.const_mul _) fun x => (hB x).1
+  have hZ₁ : 0 < Z₁ := pos_of_mul_pos_right (hZ₀.trans_le h01) (Real.exp_nonneg b)
+  have hA₁ (x : X) : 0 ≤ A₁ x :=
+    nonneg_of_mul_nonneg_right ((hA₀ x).trans (hA x).2) (Real.exp_pos a)
+  let f₀ (x : X) := χ x * A₀ x / Z₀
+  let f₁ (x : X) := χ x * A₁ x / Z₁
+  have htransfer {p q u v : ℝ} (hu : 0 < u) (hv : 0 < v) (hq : 0 ≤ q)
+      (hpq : p ≤ Real.exp a * q) (hvu : v ≤ Real.exp b * u) :
+      p / u ≤ Real.exp (a + b) * (q / v) := by
+    rw [← mul_div_assoc, div_le_div_iff₀ hu hv, Real.exp_add]
+    calc
+      _ ≤ (Real.exp a * q) * v := mul_le_mul_of_nonneg_right hpq hv.le
+      _ ≤ (Real.exp a * q) * (Real.exp b * u) :=
+        mul_le_mul_of_nonneg_left hvu (mul_nonneg (Real.exp_nonneg a) hq)
+      _ = _ := by ring
+  have hpoint (x : X) : |f₁ x - f₀ x| ≤ (Real.exp (a + b) - 1) * f₀ x := by
+    have h₁ : f₁ x ≤ Real.exp (a + b) * f₀ x := by
+      apply htransfer hZ₁ hZ₀ (mul_nonneg (hχ x) (hA₀ x)) _ h01
+      calc
+        _ ≤ χ x * (Real.exp a * A₀ x) := mul_le_mul_of_nonneg_left (hA x).1 (hχ x)
+        _ = _ := by ring
+    have h₀ : f₀ x ≤ Real.exp (a + b) * f₁ x := by
+      apply htransfer hZ₀ hZ₁ (mul_nonneg (hχ x) (hA₁ x)) _ h10
+      calc
+        _ ≤ χ x * (Real.exp a * A₁ x) := mul_le_mul_of_nonneg_left (hA x).2 (hχ x)
+        _ = _ := by ring
+    rcases le_total (f₀ x) (f₁ x) with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr h), sub_mul, one_mul]
+      linarith only [h₁]
+    · rw [abs_of_nonpos (sub_nonpos.mpr h)]
+      calc
+        _ ≤ (Real.exp (a + b) - 1) * f₁ x := by
+          rw [sub_mul, one_mul]
+          linarith only [h₀]
+        _ ≤ _ := mul_le_mul_of_nonneg_left h
+          (sub_nonneg.mpr (Real.one_le_exp (add_nonneg ha hb)))
+  rw [← integral_const_mul]
+  exact integral_mono (((hmark₁.div_const _).sub (hmark₀.div_const _)).abs)
+    ((hmark₀.div_const _).const_mul _) hpoint
 
 section Annulus
 
