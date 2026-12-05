@@ -1999,9 +1999,11 @@ with rough distant pins. Its affine force identity keeps the older
 shift in the current pairing. [Annular comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAnnularComparison.lean)
 verifies the exact uncut older trial average. With both sources the
 matched regular bulk has a supported analytic four-response bound.
-The exterior remainder has a scalar bound and retains the original
-trial cap probability. The supported exterior responses and signed
-physical sectors remain open.
+The exterior remainder retains the original trial cap probability.
+Across a shared regular annulus the exact exterior terms have analytic
+spatial response bounds through order four. A relative kernel product
+comparison preserves the small cap-failure factor. General connected
+support and the signed physical sectors remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

@@ -5423,8 +5423,11 @@ the shifted current force. [`WilsonAnnularComparison`](WilsonAnnularComparison.l
 checks averaging with the exact uncut older trial law. The analytic
 regular comparison gives a supported bulk row `C*beta^(-1/4)` through
 four responses and a scalar bound on the exterior remainder, with the
-original trial cap probability present. The supported exterior
-responses and signed physical sectors remain open.
+original trial cap probability present. The same Lean module checks
+the relative failure-probability bound under an annular comparison.
+The analytic application screens the exact exterior cap and tilt
+responses through order four across a shared regular annulus.
+The general connected support expansion and signed sectors remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

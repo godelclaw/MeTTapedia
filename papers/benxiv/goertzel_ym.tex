@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/64037a04013bb8e198a40d141049590215d5d966/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/64037a04013bb8e198a40d141049590215d5d966/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/64037a04013bb8e198a40d141049590215d5d966/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/64037a04013bb8e198a40d141049590215d5d966/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -100,9 +100,10 @@ and an exact supported cap restoration through four responses.
 Forward plateau and transverse-mode examples rule out surface-only
 debits and fixed exterior chord margins.
 At a fixed next target, thermal halos give a reference-normalized
-four-response price for current marks, and regular annuli screen those
-activities. A masked Schur comparison restores the reference caps
-and matches the regular bulk, with the older trial integral retained.
+four-response price for current marks. A masked Schur comparison
+restores the reference caps and matches the regular bulk with the
+older trial integral retained. Shared regular annuli screen the exact
+exterior cap and tilt responses.
 Other examples exhibit a rough trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
@@ -49763,6 +49764,223 @@ of these exact exterior remainder terms, including
 physical good-cutoff contacts. Their scalar price keeps
 the number of free and collar roots explicit.
 
+\paragraph{The exterior response across a shared regular annulus.}
+\label{par:ym-exterior-cap-annulus}
+Use the exact two older histories and the common third kernel in
+\eqref{eq:ym-cap-trial-bulk-and-exterior}. Fix a current free mask
+\(D\), its older mask \(O\), and the ordered geometry of their caps.
+Let \(r\geq R_\beta\), with the current torus side greater than
+\(32r+2\). The current free roots and their lift changes lie in
+\(B_r\) and outside \(B_{16r}\), up to the fixed stencil. Use an
+inner and an outer edit of the held data. Their stencils are contained
+in \(B_{2r}\) and outside \(B_{15r}\), respectively. Require that the
+annulus between these bands have common held current data, with
+plaquette chords at most \(C_{\rm ann}\theta\). Keep the trial and
+actual thermal halo assumptions at all four profiles. The old caps
+in \(O\), its exterior collar caps \(\chi_P\), and previous exterior
+caps \(b\) use only one side of the intermediate annulus. Their full
+read stencils miss the older free annular kernel between radii
+\(4r\) and \(12r\). The choices of an exterior cap and its profile
+within either band may change with the edit on that side. The
+identities allow any positive mass of the preceding cap product.
+
+Write \(Z_0[c]=W_2(U^0)\mathbb E_{\nu_0}c\) for the actual older
+partition with exterior factor \(c\). Write \(Z_H[c]=Z_{H,c}\)
+for the capped joint partition. Each has the same full Haar annular
+kernel \(K_J\) at the four profiles. In fact the primitive older
+factors meeting the annulus read the common held current data
+and the two older exterior bands. The normalized third kernel has
+only current and next reads. With the current annulus held, its
+factors also separate across the two bands. Older modes, including
+those in the common annulus, retain their original integration laws.
+
+The only nonseparating current factors are complete source words
+reading both sides. For \(Z_{R,H}\), include also the reference
+kinetic words. Sum their original absolute incidence envelopes over
+the read sites in \(B_{2r}\). Each such word has tree length at
+least \(13r\) up to the fixed stencils. Thus the sum of these log
+factors has absolute bound
+\[
+ \rho_r=C\beta(1+r)^4e^{-c r}
+\]
+in the whole-group integrals at all four profiles. Fixed annular
+reads can stay in either side's factors. In particular removing
+these crossing terms for an estimate leaves the exact short factor
+\(K_J\) and a product of an inner and an outer weight. The omitted
+terms are restored by the multiplicative comparison
+\(e^{-\rho_r}\leq e^{R}\leq e^{\rho_r}\) on their original
+integrand. The same word bound applies to mixed differences of
+\(\beta'E(U^0)\). For \(Z_{R,H}\) the separated kernel is one.
+
+The logarithmic rectangle estimate for \(K_J\) in
+\hyperref[par:ym-uncut-annular-screening]{uncut screening}
+holds at each choice of the two band values. Set
+\[
+ \varepsilon_r=C(1+\beta)^4(1+r)^{12}e^{-c r},
+ \qquad \delta_r=\varepsilon_r+4\rho_r .
+\]
+The comparison uses a coupling floor and rates before volume,
+\(r\), masks, allowed profiles, sources and frames. If \(w_{ab}\)
+is any of the weights at inner edit \(a\) and outer edit \(b\),
+its partition has log rectangle bounded by \(\delta_r\).
+Indeed the pointwise product inequality for \(K_J\) integrates to
+\[
+ Z_{00}Z_{11}\leq e^{\varepsilon_r}Z_{01}Z_{10},
+ \qquad Z_{01}Z_{10}\leq e^{\varepsilon_r}Z_{00}Z_{11}
+\]
+for the separated weights. Each exact log partition differs from
+its separated value by at most \(\rho_r\).
+The Lean lemma \path{markedMass_mul_cross_le} in
+\ymlean{WilsonAnnularComparison} gives the integrated kernel
+inequality for nonnegative weights, including vanishing caps.
+
+\emph{The small factor in a cap response.}
+Insert one more exterior cap \(g_i\) on either side of the annulus
+after its preceding caps. Let \(q_i\) be the expectation of
+\(1-g_i\) under the exact law before this insertion. Fix the data
+on that side and change the opposite side. The marked and
+unmarked partition rectangles imply
+\begin{equation}\label{eq:ym-exterior-failure-relative}
+ q_{i,1}\leq e^{\delta_r}q_{i,0},\qquad
+ q_{i,0}\leq e^{\delta_r}q_{i,1},\qquad
+ |q_{i,1}-q_{i,0}|\leq(e^{\delta_r}-1)q_{i,0}.
+\end{equation}
+For the separated weight use the failure factor on the unchanged
+side as one of the two marks in the kernel inequality. Comparing
+each marked and unmarked integral to its literal value adds
+\(4\rho_r\) in the exponent. The inequalities include zero failure
+mass. The two orientations of the comparison are the same
+product inequality with the outer weights exchanged. Lean checks
+the normalized failure and log survival comparisons in
+\path{abs_markedMass_ratio_sub_le} and
+\path{abs_log_capSurvival_sub_le}. In the literal law the log
+change uses the cap survival probability \(1-q_i\).
+
+The same normalized comparison applies to a whole failure mark
+\(\prod_{i\in T}(1-g_i)\) with all its reads on one side of the
+annulus. In \eqref{eq:ym-exterior-failure-relative}, replace the
+base probability by its joint price \(e^{-c_Pp^2|T|}\) from
+\eqref{eq:ym-older-trial-exterior-angular}. The preceding caps
+remain in the law, and no independence of the failures is used.
+
+For each tested collar root and every set of preceding caps,
+\eqref{eq:ym-older-trial-exterior-angular} gives
+\(q_i\leq q_P=e^{-c_Pp^2}\) in both laws. Thus the mixed difference
+of one log cap probability \(\log(1-q_i)\) is bounded by
+\(4(e^{\delta_r}-1)e^{-c_Pp^2}\) at a floor with \(q_P\leq 1/2\).
+This bounds, in particular, the mixed differences of
+\(\log[Z_0[b\chi_P]/Z_0[b]]\) and
+\(\log[Z_H[b]/Z_H[b\chi_P]]\) by the sum of the same price over the
+inserted collar caps. The single-insertion estimates are evaluated
+after each preceding insertion. The total cap probability can be
+arbitrarily small.
+
+\emph{Ordered cap contacts.}
+The same mixed estimates hold in a common thermal probe
+neighborhood for a fixed word of up to four rotations whose
+stencils stay in the two bands. Use independent probe parameters
+in the ordered rotations, including repeated links. Keep the
+reference and all caps in the exact integrands. For this response
+estimate, preceding caps outside the tested thermal collars are
+fixed in the chosen root coordinates during the probes. The
+moving cap factors in the collars use the fixed smooth profiles
+on scale \(\theta\), with the common plateau needed for the
+price \(q_P\) throughout the probe neighborhood. Each cap product
+has at most one such moving factor at a root. Each rotation
+reads a bounded number of these factors at this fixed history depth. The high caps in the current and interior older
+integration variables are fixed in the relative charts. Changing
+their centers uses the same triangular Haar translations as the
+original rooted coordinates.
+
+For the literal partitions, action and kernel log derivatives of
+each fixed probe word through order five have a bound
+\(C(1+\beta)^M\), uniformly in the integration variables.
+The bounds use the full kernel normalizer and the absolute
+winding length moments. A differentiated moving cap of order
+\(k\) has an absolute envelope \(C_k\theta^{-k}\). For a term
+with such contacts remove only the differentiated caps in its
+envelope. Their number is at most five, and the original
+normalization is restored at cost at most \((1-q_P)^{-5}\).
+This follows by inserting those caps into the exact law with all
+other caps already present. The absolute bound applies after each
+contact, also to repeated derivatives of a single factor. Dividing
+by the original partition and using the log differentiation
+formula bounds the first five derivatives of each log partition
+ratio by a polynomial independent of volume and the number of
+preceding caps. Compactness and the smooth finite-dimensional
+integrands justify the differentiation.
+
+Apply this estimate separately to the mixed difference of each
+log cap probability, with value bound
+\(4(e^{\delta_r}-1)e^{-c_Pp^2}\).
+For \(r\geq R_\beta\), enlarge the fixed logarithmic radius so
+that \(\delta_r\leq 1\). If a uniform value bound is \(v\),
+forward differences of step \(v^{1/5}\) bound a derivative of
+order \(k\leq4\) by
+\(2^k v^{1-k/5}+C(1+\beta)^M v^{1/5}\).
+The zero value case follows by constancy in the probe neighborhood.
+At the common floor the step is within the allowed thermal probes.
+Shrink the exponential rates to absorb the polynomial factors.
+With \(\Delta\) the mixed inner and outer difference, this gives
+\begin{equation}\label{eq:ym-exterior-cap-contact-screen}
+ \beta^{-k/2}|D_{\mathbf w}\Delta\log(1-q_i)|
+     \leq C e^{-c_1 r-c_2 p^2},\qquad 0\leq k\leq4 .
+\end{equation}
+Constants are chosen before the cap order and the probe word.
+The two cap restoration logs therefore have the sum of this
+bound over \(i\in\partial O\). The estimate includes the
+derivatives of the moving smooth cap profiles. For a joint
+failure mark on a nonempty \(T\) in one band, use its normalized
+expectation in place of the log cap probability, and take a
+difference in the opposite band. The first-five-derivative
+bound is the same: each term differentiates at most five of the
+preceding caps and failure factors, and all other failure
+factors have modulus at most one. Forward differences give
+\(C e^{-c_1 r-c_2p^2|T|}\) through four thermally scaled
+responses, decreasing the fixed rates if necessary.
+
+\emph{The tilt and the exact older normalization.}
+The remaining expectation in the scalar error of
+\eqref{eq:ym-cap-trial-bulk-and-exterior} also has an exact endpoint
+formula:
+\begin{equation}\label{eq:ym-exterior-tilt-endpoints}
+ \log\mathbb E_{\nu_0\mid b\chi_P}e^{J_D}
+ =\log Z_H[b\chi_P]-\log Z_0[b\chi_P]
+   -\beta'E(U^0)-\log Z_{R,H}-L_D .
+\end{equation}
+In particular the trial normalizer includes the same exterior caps
+as the actual numerator. Apply the log rectangle estimates to
+the literal partition terms, and the supported winding bound to
+\(\beta'E(U^0)\). For their responses use the same local probe
+argument with value bound \(C\delta_r\). The interpolation is
+applied to the exact endpoint partitions. It requires no control
+of a new law with fractional powers of a marginal. A coefficient
+of \(L_D\) must read both edits to contribute to the mixed
+difference, including after the common probe rotations. Its
+\(W_2,C^4_\beta\) bound gives at most
+\(C\beta^{-1/4}(1+r)^4e^{-c_3 r}\) by anchoring a read in the
+inner band and spending part of the tree exponent. Enlarge the
+fixed \(R_\beta\) coefficient to absorb the remaining powers of
+\(1+\beta\) into the spatial rate. The tilt term in
+\eqref{eq:ym-exterior-tilt-endpoints} then has mixed response
+at most \(C\beta^{-2} e^{-c_4 r}\) per thermally scaled word of
+order at most four. The same log rectangle comparison controls
+the spatial mixed response of
+\(\log\mathbb E_{\nu_0}b=\log Z_0[b]-\log Z_0[1]\);
+an additional birth factor for that original trial term requires
+a price for its own caps.
+
+The estimates test separated changes through the exact shared
+regular annulus, on the full exterior integral. Reconstructing the
+physical sectors still requires an interaction expansion with
+summable declared support, including geometries where a bad
+region interrupts the shared annulus. Bricmont and Kupiainen's
+boundary ratio criterion \cite[(5)--(6)]{bricmont-kupiainen}
+is uniform over all unions of reference cubes and their boundary
+conditions. Their exact boundary factorization and weighted
+coefficient bound \cite[(13)--(14)]{bricmont-kupiainen}
+are the structural comparison for this remaining obligation.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -58307,7 +58525,13 @@ exterior average. The supported conditional comparison and
 bulk subtraction in
 \eqref{eq:ym-older-fiber-matched-cap}--\eqref{eq:ym-cap-trial-bulk-and-exterior}
 use those identities analytically with both sources and the
-uncut older trial.
+uncut older trial. The integrated kernel product inequality
+\path{markedMass_mul_cross_le} and the relative failure and
+log cap estimates in \ymlean{WilsonAnnularComparison} preserve the
+failure probability in a two-side change. Equations
+\eqref{eq:ym-exterior-failure-relative}--\eqref{eq:ym-exterior-tilt-endpoints}
+apply these analytically to the actual and trial Haar laws
+across a shared regular annulus, including the moving cap contacts.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
