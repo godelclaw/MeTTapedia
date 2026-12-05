@@ -1,0 +1,204 @@
+{
+  "status": "two additional actual ear continuations checked, universal supply open",
+  "lean": {
+    "subcubic_degree_from_face_cover": "FourColor.FaceCentreRimSupply.subcubic",
+    "retained_three_colouring": "FourColor.SubcubicRimColouring.retained_colouring",
+    "subcubic_ear_reduction": "FourColor.NativeEarSubcubicContinuation.reduction",
+    "mixed_fan_ear_reduction": "FourColor.NativeEarFanContinuation.reduction",
+    "one_and_three_ear_controls": [
+      "FourColor.FewEarSubcubicExamples.reduces",
+      "FourColor.FewEarSubcubicExamples.colourable",
+      "FourColor.FewEarSubcubicExamples.no_midpoint"
+    ],
+    "two_ear_obstruction": "FourColor.FewEarMixedFanControl.retained_child_excludes_packing",
+    "two_ear_mixed_fan_repair": "FourColor.FewEarMixedFanControl.source_reduction",
+    "joint_induction": "FourColor.FiveSixJointInduction.jointly",
+    "audit": "MettapediaFourColor.FiveSixJointAudit",
+    "roots": 41,
+    "reachable_declarations": 38371,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_certificate_dependencies": 0
+  },
+  "validation": {
+    "fresh_modules": 9,
+    "fresh_module_order": [
+      "SubcubicRimColouring",
+      "FaceCentreRimSupply",
+      "NativeEarSubcubicContinuation",
+      "NativeEarFanContinuation",
+      "FiveSixJointInduction",
+      "FewEarSubcubicExamples",
+      "FewEarSubcubicObstruction",
+      "FewEarMixedFanControl",
+      "FiveSixJointAudit"
+    ],
+    "fresh_module_warnings": [],
+    "fresh_frontend_wall_seconds": 100.534,
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "native_code_generation": false,
+    "lane_regression_jobs": 11747,
+    "lane_regression_includes_cached_jobs": true,
+    "earlier_replay_reproduced": true
+  },
+  "classical": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "published_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "program_checked_examples": {
+    "one_ear": {
+      "vertices": 33,
+      "darts": 186,
+      "core": 0,
+      "ears": [
+        32
+      ],
+      "child_vertices": 32,
+      "child_darts": 180,
+      "rim_degrees": [
+        5,
+        6,
+        5,
+        5,
+        6,
+        5,
+        6
+      ],
+      "single_face_seeds": 3,
+      "recognised_corner_sets": 1,
+      "independent_corners": 11,
+      "coupled_vertices": [
+        12,
+        13,
+        14
+      ],
+      "induced_darts": 66,
+      "filled_corners": 11,
+      "eulerian_vertices": 21,
+      "eulerian_darts": 114,
+      "complete_readback": true
+    },
+    "three_ears": {
+      "vertices": 59,
+      "darts": 342,
+      "core": 0,
+      "ears": [
+        56,
+        57,
+        58
+      ],
+      "child_vertices": 56,
+      "child_darts": 324,
+      "rim_degrees": [
+        6,
+        5,
+        5,
+        6,
+        5,
+        5,
+        6,
+        5,
+        5
+      ],
+      "single_face_seeds": 3,
+      "recognised_corner_sets": 1,
+      "independent_corners": 19,
+      "coupled_vertices": [
+        20,
+        32,
+        33
+      ],
+      "induced_darts": 114,
+      "filled_corners": 16,
+      "eulerian_vertices": 40,
+      "eulerian_darts": 228,
+      "complete_readback": true,
+      "hexagonal_parity_cut": {
+        "odd_corners": 9,
+        "hexagonal_fan_parity_preserved": true
+      }
+    },
+    "longer_one_ear": {
+      "vertices": 78,
+      "darts": 456,
+      "core": 0,
+      "ears": [
+        77
+      ],
+      "child_vertices": 77,
+      "child_darts": 450,
+      "rim_degrees": [
+        6,
+        5,
+        5,
+        6,
+        5,
+        6,
+        5
+      ],
+      "single_face_seeds": 3,
+      "recognised_corner_sets": 1,
+      "independent_corners": 26,
+      "coupled_vertices": [
+        27,
+        37,
+        38
+      ],
+      "induced_darts": 156,
+      "filled_corners": 22,
+      "eulerian_vertices": 55,
+      "eulerian_darts": 318,
+      "complete_readback": true
+    },
+    "two_ear_obstruction": {
+      "vertices": 27,
+      "darts": 150,
+      "core": 0,
+      "ears": [
+        116,
+        117
+      ],
+      "child_vertices": 25,
+      "child_darts": 138,
+      "rim_degrees": [
+        5,
+        6,
+        6,
+        5,
+        5,
+        5,
+        6,
+        5
+      ],
+      "variables": 25,
+      "clauses": 240,
+      "binary_splits": 7,
+      "exact_subcubic_packing_obstruction": true,
+      "mixed_fans": 6,
+      "eulerian_vertices": 19,
+      "eulerian_darts": 102,
+      "complete_readback": true
+    }
+  },
+  "geometric_family": {
+    "description": "Face-centre refinements of capped cylinders of width five or six with alternating upper spokes restored.",
+    "ear_child_vertex_count": "3wh+2",
+    "ear_counts": {
+      "width_five": 1,
+      "width_six": 3
+    },
+    "midpoint_excluded_when": "width times height is indivisible by four",
+    "width_six_hexagonal_fan_obstruction": "Nine odd old non-hub corners; hexagonal fans preserve their total parity.",
+    "evidence": "Uniform geometric argument in the current overview. Lean checks the literal finite controls and the general colouring and reconstruction laws."
+  },
+  "open": {
+    "native": "Universal supply on saturated one-to-three-ear maps outside midpoint, subcubic rim and mixed fan continuations.",
+    "source_history": "Reachability of the literal auxiliary controls from an original wheel entry is open.",
+    "original": "Independent coverage for original 15–72 vertex terminals beyond the existing reductions."
+  }
+}

@@ -614,8 +614,8 @@ no all-six or matched six-rim, and no recognized midpoint subdivision.
 The native terminal has one to three isolated ears, twelve odd noncore
 vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
 chordless rim of length $m+6$ with paired pentagons and at least two
-six-valent neighbours. The native terminal excludes the midpoint
-restorations handled below. A proof of the two explicit residual clauses
+six-valent neighbours. The native terminal excludes the midpoint,
+subcubic rim and mixed fan continuations below. A proof of the two explicit residual clauses
 would finish the theorem \path{FiveSixJointInduction.colourable}.
 
 The small independent base uses exactly twelve pentagons. An untouched
@@ -661,6 +661,76 @@ coloured by six hexagonal fans. General supply of such fillings is the
 remaining geometric question. The
 \href{../../tools/fourcolor/classical/five-six-joint-measurements.json}{joint-induction receipt}
 records the formal scope and the physical replays.
+
+\subsection{Subcubic remainders and mixed fan fillings}
+
+In the ear child, keep the marked hub and delete an independent set of
+corners. If every triangular face meets a corner or the hub, the exterior has
+degree at most three. Around a retained non-hub vertex, every spoke to
+another retained non-hub vertex is followed by a spoke to a marked vertex.
+Rotation injectivity pays for all these spokes, and the original degree
+is at most six. For the physical controls, choosing a corner of one
+exterior triangle propagates the marking. On a shared edge, the status
+of its endpoints determines the status of the next opposite vertex.
+
+The retained hub neighbours use two colours. Choose an interior seed
+and a rim vertex with a common neighbour. The seed has no rim contacts,
+and deleting it leaves the interior connected. Give the seed the rim
+vertex's colour. Colour the rest of the interior in order of decreasing
+distance to their common neighbour. Each intermediate vertex still has
+an uncoloured neighbour. The last vertex sees the copied colour twice
+and can also be coloured. The hub takes the third colour and the
+independent corners take the fourth. The same complete field restores
+every deleted ear. The induced colouring subproblem uses strictly fewer
+actual darts, and the native ear child is itself a smaller sphere.
+
+The one-ear control has 33 vertices and the three-ear control has 59.
+Their 32- and 56-vertex ear children cannot restore a midpoint
+subdivision. The solver-free replay also fills compatible coloured
+polygons to reach Eulerian spheres of 21 and 40 vertices, respectively.
+
+The face-centre method has a direct geometric family of unbounded
+height. Take a capped cylinder of width five or six. Insert a centre
+in every triangular face and replace each old edge by the edge joining
+its two face centres. Restore two nonconsecutive spokes at the upper
+pentagonal cap, or three alternate spokes at the upper hexagonal cap.
+The cap's face-centre cycle breaks into paths on two and three vertices
+in width five, or three paths on two vertices in width six. Each two-face
+path supplies a pair of five-valent neighbours on the new hub rim.
+Insert one ear over each such pair.
+
+Remove the old corners other than the hub. On the face-centre side,
+each annular band is a cycle of twice the cylinder width, and consecutive
+bands are joined by a matching of the cylinder width. The other cap
+is a cycle joined by another such matching. Deleting any one exterior
+face centre leaves its own layer connected and leaves edges at every
+layer interface. A top face centre, its neighbour in the first band
+and that neighbour's next vertex on the band supply the boundary copy.
+The remaining hub rim is bipartite because the restored spokes cut its
+cycle. This argument applies to every height at least two. The ear
+child count is \(3wh+2\) for width \(w\) and height \(h\), so midpoint
+restoration is excluded whenever \(wh\) is indivisible by four. The
+Lean controls certify the finite instances above, and the geometric
+argument gives the family with arbitrary height.
+
+In width six, every hexagonal fan toggles an even number of old non-hub
+corners. A degree-six face centre has alternating corner and centre
+neighbours, and all six upper face centres have become degree five.
+A degree-six old corner sees centres and possibly the hub. There are
+nine odd old non-hub corners, since restoring three spokes increases
+three of the original twelve pentagonal degrees to six. Removing
+degree-six centres leaves the odd count unchanged modulo two. Hence
+hexagonal fans alone cannot give an even output in this family.
+
+The two-ear control has a 25-vertex child with no independent corner
+deletion yielding a subcubic exterior. Every adjacent pair forbids a
+joint deletion. Every four non-hub neighbours of a retained vertex
+require at least one deletion. The two necessities give a contradiction
+on the actual child. The separate mixed fan operation handles this same
+map by removing four pentagonal and two hexagonal sites. Their joint
+parity cancels, yielding a 19-vertex Eulerian sphere with 102 darts and
+one complete reconstruction. Universal geometric supply of at least
+one continuation remains open.
 
 \section{An actual annular chart supplies strict original-map shortening}
 \label{sec:native-band-current}

@@ -1,5 +1,28 @@
 # Classical Four Colour sources and compression baseline
 
+## Few-ear continuations beyond midpoint restoration
+
+The [subcubic rim law](../../../lean/fourcolor-classical/MettapediaFourColor/SubcubicRimColouring.lean)
+extends one two-coloured boundary through an actual exterior. A copied
+colour closes the last greedy step. The marked hub uses the third
+colour, and the independent corners use the fourth. The
+[face cover](../../../lean/fourcolor-classical/MettapediaFourColor/FaceCentreRimSupply.lean)
+supplies the degree bound by pairing consecutive spokes in the cyclic
+rotation.
+
+The [one-ear and three-ear controls](../../../lean/fourcolor-classical/MettapediaFourColor/FewEarSubcubicExamples.lean)
+have 33 and 59 vertices. Both exclude midpoint restoration. Their
+compatible polygon fillings yield Eulerian spheres with 21 and 40
+vertices in the independent replay. The 25-vertex two-ear child defeats
+subcubic packing. Six mixed fans give it an actual 19-vertex Eulerian
+reduction. The joint induction consumes both kinds of continuation.
+Universal supply for the remaining one-to-three-ear maps stays open.
+[Audit and replay receipt](few-ear-continuation-measurements.json).
+
+```sh
+python3 tools/fourcolor/classical/check_few_ear_face_centres.py
+```
+
 ## Joint five/six induction and its geometric remainder
 
 [One strong induction on actual darts](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixJointInduction.lean)

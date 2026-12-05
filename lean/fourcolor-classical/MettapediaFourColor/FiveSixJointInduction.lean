@@ -1,4 +1,6 @@
 import MettapediaFourColor.NativeEarMidpointContinuation
+import MettapediaFourColor.NativeEarSubcubicContinuation
+import MettapediaFourColor.NativeEarFanContinuation
 import MettapediaFourColor.MidpointRecognition
 import MettapediaFourColor.OriginalMatchedWheelColouring
 
@@ -27,7 +29,9 @@ def CloseFewEars : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
   Geometry R → (∀ v, v ≠ core → ¬ (rotationPrimalGraph R).Adj core v → 5 ≤ degree R v) →
   NativeFewEarFrontier.Residual R core →
   (∀ F : NativeEarBatch.Form R (NativeThreeFringeSupply.threes R core),
-    ¬ NativeEarMidpointContinuation.Restored R core F) →
+    ¬ (NativeEarMidpointContinuation.Restored R core F ∨
+      NativeEarSubcubicContinuation.Supplied R core F ∨
+      NativeEarFanContinuation.Supplied R core F)) →
   NativeTwoSeamContinuation.Smaller R →
   NativeSourceReturnFrontier.SourceSmaller R → (rotationPrimalGraph R).Colorable 4
 
@@ -75,11 +79,18 @@ theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
       rcases NativeFewEarFrontier.supplied R core geom minimum upper remote odd low
         (native R size) (sources R size) with solved | terminal
       · exact solved
-      · by_cases restored : ∃ F, NativeEarMidpointContinuation.Restored R core F
-        · obtain ⟨F,read⟩ := restored
-          exact NativeEarMidpointContinuation.colourable R core F read (sources R size)
-        · exact fewEars R core geom remote terminal
-            (fun F read => restored ⟨F,read⟩) (native R size) (sources R size)
+      · by_cases supplied : ∃ F, NativeEarMidpointContinuation.Restored R core F ∨
+            NativeEarSubcubicContinuation.Supplied R core F ∨
+            NativeEarFanContinuation.Supplied R core F
+        · obtain ⟨F,step⟩ := supplied
+          rcases step with read | subcubic | fans
+          · exact NativeEarMidpointContinuation.colourable R core F read (sources R size)
+          · exact NativeEarSubcubicContinuation.colourable R core F
+              (SourceJointEarAbsorption.simple R (NativeThreeFringeSupply.threes R core)
+                F terminal.front.simple) subcubic
+          · exact NativeEarFanContinuation.colourable R core F fans
+        · exact fewEars R core geom remote terminal (fun F step => supplied ⟨F,step⟩)
+            (native R size) (sources R size)
     · intro V _ _ G adjacent rotation sphere degrees size
       rcases OriginalMatchedWheelColouring.supplied rotation sphere degrees
         (native rotation.toRotationSystem size) (sources rotation.toRotationSystem size) with
