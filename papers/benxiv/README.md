@@ -2014,8 +2014,13 @@ quadratic correction for held older roots and the trial shift on each
 affine fiber. An analytic comparison gives a positive signed Hessian
 in the uncut three-kernel posterior at the stated sources, for
 polynomially bounded selected sets with logarithmic thermal guards.
-The arbitrary selected-set estimate, connected activity norm and
-growing-depth iteration remain open.
+When a thermal collar covers the union of the free and selected
+regions, a summable cap comparison gives a positive full-Haar
+reserve and four thermally scaled cap-restoration response bounds
+for arbitrary region sizes. Lean checks the signed cap-failure
+identity and the three-anchor spatial sum. The analytic comparison
+retains the mixed action contact and both sources. Bulk-normalized
+connected activities and growing-depth iteration remain open.
 
 ## Status discipline
 

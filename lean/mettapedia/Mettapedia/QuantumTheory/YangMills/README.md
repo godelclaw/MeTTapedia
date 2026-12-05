@@ -5363,8 +5363,15 @@ with thermal collars and through four ordered responses. The analytic
 thermal-cap comparison includes the complete current source. It gives
 a signed reserve in the uncut three-kernel posterior for
 polynomially bounded selected sets near regular retained fields,
-with arbitrary distant inputs. The general regular-boundary
-activity norm under the full law remains open.
+with arbitrary distant inputs.
+[`WilsonDenseCutComparison`](WilsonDenseCutComparison.lean) checks
+the change of contact minus covariance under a single cap and the
+sum of exponential tree weights on three anchors. Analytically,
+uniform covariance of the partially capped laws makes cap restoration
+summable through four thermal responses. A thermal collar of the
+whole free and selected region gives an uncut signed reserve of
+`beta*gamma/2` for arbitrary sizes of both regions. The connected
+activity norm with rough retained fields integrated remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

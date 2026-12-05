@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/880d86c58e7c55fb9ec90df7eea85fb846af8fdc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/880d86c58e7c55fb9ec90df7eea85fb846af8fdc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/880d86c58e7c55fb9ec90df7eea85fb846af8fdc/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/880d86c58e7c55fb9ec90df7eea85fb846af8fdc/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -95,8 +95,9 @@ forward prior.
 Matching the sources cancels their common quadratic score. Regular
 curved retention admits a connected two-layer normalization, and replica
 switching bounds discarded covariance at the first two averaged steps.
-At three kernels the full Haar identity gives a positive selected Hessian
-under regular retention and thermal pins. Exact examples exhibit forced
+At three kernels a thermal collar of the integrated and selected region
+gives a positive full-Haar Hessian and spatial cap-restoration bounds
+through order four, uniformly over region size. Exact examples exhibit forced
 cutoff failures, a rough competing trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
@@ -47585,9 +47586,354 @@ After increasing the common floor the sum of all losses is at most
 \eqref{eq:ym-full-posterior-selected-reserve}.
 The size bound on the selected set enters the variance estimate
 through the conversion of its incidence row to a squared
-counting-mass bound. A summable comparison for arbitrary selected
-sets and the connected activity norm at the frozen boundary
-remain to be established.
+counting-mass bound. Removing the size restriction under only
+the selected-set guard and paying the connected activity norm
+at the frozen boundary remain further estimates.
+
+\paragraph{A summable cap restoration on a regular retained region.}
+\label{par:ym-summable-cap-restoration}
+Use the sourced three-kernel cost and thermal collar assumptions of
+\hyperref[par:ym-thermal-cap-signed]{the thermal-cap comparison}.
+In particular the fixed data are thermal on the logarithmic halo
+of the \emph{whole} free and selected region \(D\cup S\).
+All complementary coordinates in \(D\) are to be integrated.
+There is no size condition on \(D\) or \(S\). Keep both sources and
+the selected Haar Jacobian. Put a fixed auxiliary cap
+\(\chi_i=\mathbf 1_{\{|x_i|\leq K\theta\}}\) at a root \(i\).
+This choice satisfies the plateau and support bounds in the thermal-cap
+proof. That proof uses the cap only as a fixed integration weight and
+bounds its defect by the Gaussian tail off the plateau.
+For \(A\subseteq D\), let \(Z^A\) and \(\nu^A\) be the actual
+partition and normalized Haar law with exactly the caps in \(A\).
+The caps are fixed in the selected log derivatives. There exist
+\(u,c_*,C>0\) and a coupling floor before the volume, free, capped
+and selected sets, boundary data, source selections and frames,
+such that
+\begin{equation}\label{eq:ym-cap-signed-restoration-row}
+ \sup_{\ell\in S}\sum_{k\in S} e^{u d_0(\ell,k)}
+ \sup_{\text{unit frames}}
+ \left|D_\ell D_k\log(Z^D/Z^\varnothing)\right|
+ \leq C\beta^2 e^{-c_*p^2}.
+\end{equation}
+In particular the literal uncut marginal retains
+\begin{equation}\label{eq:ym-thermal-region-full-reserve}
+ D_h^2(-\log Z^\varnothing)\geq
+ \frac{\beta\gamma}{2}\sum_{\ell\in S}|h_\ell|^2
+\end{equation}
+at this fixed history, for arbitrary selected-set size and
+arbitrary fixed inputs beyond its thermal halo.
+
+\emph{Uniform estimates when some caps are already present.}
+In the proof of \eqref{eq:ym-fixed-boundary-angular-price} intersect
+the numerator domain with the existing caps and keep those caps
+in the denominator. The positive free shell cost can still be
+integrated over the whole group in the numerator. The denominator
+uses the same erased baseline and one-root upper-precision
+Haar integrals. A cap of radius \(K\theta\) retains at least half
+of its one-root integral. Indeed, divide the upper tail bound
+at \(K\theta\) by the contribution through \(K\theta/2\).
+The Haar volume there is bounded below by \(c(K\theta)^3\)
+and the potential difference is at least \(c'(K\theta)^2\).
+At the coupling floor the loss is at most \(\log 2\) per
+root of the shell. This only changes the fixed entropy constant
+in the maximal-shell sum. Increase \(K\) before the final
+coupling floor. The original source strengths and all
+normalizers stay fixed. For \(\delta_i=1-\chi_i\) we get
+\begin{equation}\label{eq:ym-partial-cap-failure}
+ \nu^A(\delta_i=1)\leq q_\beta=e^{-k p^2}.
+\end{equation}
+The same conditional moment also prices chart failures at a
+fixed radius \(r>0\) below the regular radius. In two independent
+replicas, the union \(B\) of those failures satisfies
+\[
+  (\nu^A\otimes\nu^A)(T_0\subseteq B)
+   \leq b_\beta^{|T_0|},
+ \qquad
+ b_\beta=2\exp(C_0p^2-\sigma_g\beta(1-\cos r)).
+\]
+For each root in \(T_0\), sum over its witnessing replica and apply
+the joint angular moment in each copy. All constants here precede
+the set of preceding caps.
+
+\emph{Two-support covariance on that same law.}
+For bounded measurable marks \(F_X,G_Y\) on two nonempty root
+supports, possibly disconnected, write \(d_0(X,Y)\) for their
+minimum projected distance. At a uniform floor,
+\begin{equation}\label{eq:ym-partial-cap-covariance}
+ |\operatorname{Cov}_{\nu^A}(F_X,G_Y)|
+ \leq C |X|^3 |Y|^3 e^{-v d_0(X,Y)}
+             \|F_X\|_\infty\|G_Y\|_\infty
+\end{equation}
+for a fixed \(v>0\). Include fixed read arguments in either
+declared support if needed. Such arguments can only decrease the
+minimum distance and increase the cardinality on the right.
+
+Use the pair disintegration of
+\hyperref[par:ym-sourced-exterior-switch]{exterior switching},
+with regular interior \(I=D\setminus N_4(B)\).
+Conditional on \(B\) and the two exteriors, the interiors are
+independent. Their domains are products of log balls of radius
+\(r\), intersected with the smaller hard caps at \(A\cap I\).
+The imposed union constraints are exterior-only except for these
+product balls. Both replicas use the original conditional
+Hamiltonian. A short-factor read from outside \(I\) that
+can meet \(I\) is regular. Replacing other exterior roots by
+identity leaves the short mixed Hessian on \(I\) unchanged.
+The source Hessian retains its full word row, with the original
+exterior in every long term. This gives the regular lower
+form on \(I\), by the support-local primitive estimate and the
+source budget of the reverse guarded comparison.
+The same reasoning applies to each exterior obtained by patching
+coordinates to identity. A short read relevant to \(I\) stays in
+the regular chart on its radial interpolation.
+
+For the weighted Neumann bound
+\eqref{eq:ym-regular-weighted-neumann-cov}, one can take
+\(w_i=e^{s\varphi(i)}\) for any projected \(1\)-Lipschitz
+\(\varphi\), with \(s>0\) fixed sufficiently small.
+In the mixed Hessian subtract the quadratic form evaluated on
+\(w_i h_i\). The entrywise error divided by \(\beta\) is bounded
+by the Hessian majorant multiplied by
+\(e^{s d_0(i,j)}-1\). Its row and column tend uniformly to zero
+as \(s\) decreases, by the primitive incidence and the spare
+source length moment. Thus the mixed form retains a fixed
+positive multiple of the weighted counting mass, and each
+diagonal block has the uniform upper bound. The Neumann identity
+works on the product of balls of different radii, since each
+sphere's separate boundary term is nonnegative. Taking
+\(\varphi(i)=d_0(i,X)\) bounds the interior contribution to the
+pair covariance by
+\(C\sqrt{|X||Y|}e^{-s d_0(X,Y)}\|F_X\|_\infty\|G_Y\|_\infty\).
+As in \eqref{eq:ym-sourced-pair-covariance}, the full covariance
+is the average of these within-copy covariances plus half the
+expectation of the product of the two differences of conditional
+means.
+
+The remaining term uses the difference of the two conditional
+means. To see the required estimate for disconnected supports,
+telescope each mean by patching the exterior to identity beyond
+the union of the radius-\(m\) balls of \(X\).
+The mean change at an exterior root outside \(X\) is a covariance
+with its literal density score. The source and primitive
+score rows have finite exponential support moments, so the
+same weighted Neumann estimate gives the bound
+\(C\beta\sqrt{|X|}\|F_X\|_\infty e^{-s d_0(i,X)}\) for this change
+per unit rotation at \(i\), after reducing \(s\) if necessary.
+Integrate arcs of length at most \(\pi\) and sum over inserted
+roots. The difference shell at radius \(m\) in the two replicas
+has bound
+\(C\beta|X|^{3/2}\|F_X\|_\infty e^{-s m/2}\).
+The base shell uses only the bound on the mark. The shells
+are odd under switching all replica labels on their declared
+exterior supports. The same applies to \(G_Y\).
+
+For the weight of the exterior pair, the mixed derivative of
+the log interior partition consists of a Neumann covariance
+of two scores and the actual mixed action contact. The two
+score rows and the word-length bound of the contact give the
+envelope \(C\beta^2 e^{-s d_0(i,j)}\) for distinct exterior
+roots. This holds during the same patching interpolations.
+Insert the exterior roots in order and telescope each increment
+over its radius-\(m\) balls, as in the two-kernel comparison.
+The resulting pressure factors have log envelopes
+\(C\beta^2 e^{-s m/2}\). For each exterior-only winding word
+use its absolute length envelope. Exterior-only primitive
+factors and the product cap constraints stay in the literal
+pair weight.
+
+Use the positive activation with a constant vacuum below
+each paired pressure or winding factor. At fixed active labels,
+switching an entire connected component of the witnessed bad
+roots preserves the pair weight. A short edge joins bad roots
+within twelve projected steps. An active label joins the bad
+roots within four steps of its exterior reads.
+For sufficiently small \(v>0\) the weighted sum of candidate
+steps, with weight \(e^{v d_0}\) on a step, is at most
+\(C\beta^2\). For a pressure shell the possible centers and
+targets have polynomial ball counts and the step length is at
+most \(2(m+4)\). For a winding word the support size, anchor
+count and step length cost finite moments of its original
+exponential length envelope. These bounds use deterministic
+supersets of the available labels, so they are uniform in \(B\)
+and \(A\). A simple path uses distinct bad roots and distinct
+flag labels. The flag caps and joint occupation give the
+path price before summing. The resulting path sum converges
+when \(C\beta^2 b_\beta\leq1/2\).
+
+In the shell pair of radii \(m,l\) the sign supports are
+within \(m+4,l+4\) of \(X,Y\). If they are disconnected, the
+two-copy switch on components meeting the first sign support
+cancels the shell product. The witness probability is at most
+\[
+ Cb_\beta |X|(1+m)^4
+  \exp[-v(d_0(X,Y)-m-l-8)] .
+\]
+This includes a path consisting of one bad root and is a valid
+upper bound also for overlapping supports. After taking
+\(v<s/4\), the two mean shell bounds are summable against
+the witness probability. Thus the exterior contribution is
+at most \(C\beta^2 b_\beta |X|^{5/2}|Y|^{3/2}
+e^{-v d_0(X,Y)}\|F_X\|_\infty\|G_Y\|_\infty\).
+Together with the interior estimate this proves
+\eqref{eq:ym-partial-cap-covariance}. The shell bound gives a
+distance weight for the marks.
+
+\emph{A failure and two scores.}
+For three marked supports \(X_1,X_2,X_3\) let \(\tau\) be
+the minimum tree length of the three support labels with edge
+weights \(d_0(X_i,X_j)\).
+One cut separating a single mark from the other two has
+distance at least \(\tau/2\). Across that cut express the
+third cumulant as the covariance of the first mark with the
+product of the two centered marks. This gives the estimate
+from \eqref{eq:ym-partial-cap-covariance}, also when a product's
+support is disconnected. With one mark \(\delta_i\), its
+centered absolute mean is at most \(2q_\beta\). The trivial
+third-cumulant bound therefore costs \(8q_\beta\) times the
+two score norms. Taking the geometric mean with the spatial
+bound gives \(Cq_\beta^{1/2}e^{-v\tau/4}\) times the two
+score norms and polynomial support counts. The same argument
+for a covariance with one failure gives
+\(Cq_\beta^{1/2}e^{-v d_0/2}\) with the corresponding support
+counts.
+
+Write \(F_\ell=\beta^{-1}D_\ell H\) and
+\(J_{\ell k}=\beta^{-2}D_\ell D_k H\) in the original group
+integral with the selected Jacobian. These marks have the
+literal primitive and winding decompositions. For a first
+score use the physical support of its factor, including the
+selected root and free reads. For a contact \(J_{\ell k}\) the
+factor contains both selected roots. The global normalized
+kernel derivative bounds remain valid even at zero path mean.
+The compact source words pay all fixed powers of size and
+a positive exponential moment of the support radius.
+To move the tree bound to the centers \(i,\ell,k\), add at most
+twice the sum of the score support radii to the minimum
+three-support tree length. For a mixed contact factor of
+radius \(r\) about \(\ell\), the three-anchor length is at
+most \(d_0(i,\Sigma)+2r\). For a product of two failure-score
+covariances, charge the two edges through \(i\), adding the
+score radii. These radius charges use a fixed portion of the
+source length moment. A contact factor is counted for at
+most its support size many \(k\)'s. In particular there is a
+\(u>0\) for which the anchored sum
+\[
+ \sup_{\ell\in S}\sum_{i\in D,k\in S}
+  e^{u d_0(\ell,k)}
+  \left(
+  |\operatorname{Cum}_3(\delta_i,F_\ell,F_k)|
+ +|\operatorname{Cov}(\delta_i,J_{\ell k})|
+ +|\operatorname{Cov}(\delta_i,F_\ell)
+         \operatorname{Cov}(\delta_i,F_k)|
+  \right)
+ \leq C q_\beta^{1/2}
+\]
+holds with suprema over partial cap sets and unit frames
+inside the sum. Indeed the remaining three-anchor weight
+is summable through \(\ell\). Its minimum-of-three-trees
+exponential is bounded by the sum of the three products of
+edge exponentials. \path{threeAnchorTree_exp_row_le} in
+\ymlean{WilsonDenseCutComparison} checks this reduction
+with \(3B^2\) for an edge row bound \(B\).
+Coincident marks and the mixed direct contact are included.
+
+\emph{The signed sum.}
+Insert the caps in any fixed order. With \(A\) the preceding
+caps, the next exact partition factor is
+\(a_i=\mathbb E_{\nu^A}\chi_i\geq1-q_\beta\).
+The difference of the two signed Hessians divided by \(\beta^2\) is
+\[
+ \frac{\operatorname{Cum}_3(\delta_i,F_\ell,F_k)
+           -\operatorname{Cov}(\delta_i,J_{\ell k})}{a_i}
+   +\frac{\operatorname{Cov}(\delta_i,F_\ell)
+                \operatorname{Cov}(\delta_i,F_k)}{a_i^2}.
+\]
+\path{signedHessian_cond_sub_eq_cap_failure} in
+\ymlean{WilsonDenseCutComparison} verifies the event-conditioning
+identity with the two mean changes and the third failure moment.
+The signed Hessians in this application are the exact
+contact-minus-covariance derivatives in the two Haar laws.
+Summing the anchored bound gives
+\eqref{eq:ym-cap-signed-restoration-row}, with \(c_*=k/2\)
+after increasing the floor for \(a_i\geq1/2\).
+The matrix is symmetric in the selected log slots. Its absolute
+row controls its quadratic form by the squared counting mass.
+Use the capped reserve \eqref{eq:ym-thermal-cap-signed} and
+\(C\beta e^{-c_*p^2}\leq\gamma/2\) to obtain
+\eqref{eq:ym-thermal-region-full-reserve}.
+The thermal collar here surrounds the whole integrated region.
+A sum over regions with fluctuating rough retained interiors
+requires a corresponding bulk-integrated interface estimate.
+
+\emph{The first four ordered responses.}
+For a word \(\boldsymbol\ell=(\ell_1,\ldots,\ell_q)\)
+let \(\tau(\boldsymbol\ell)\) be the minimum tree length of its
+labelled projected roots. Repeated positions are allowed.
+With a possibly smaller \(u>0\), for each \(1\leq q\leq4\) the
+same conditions give
+\begin{equation}\label{eq:ym-cap-restoration-four-response}
+ \sup_{\ell_1\in S}\sum_{\ell_2,\ldots,\ell_q\in S}
+  e^{u\tau(\boldsymbol\ell)}\beta^{-q/2}
+  \sup_{\text{unit frames}}
+  |D_{\boldsymbol\ell}\log(Z^D/Z^\varnothing)|
+ \leq C_q e^{-k p^2/4}.
+\end{equation}
+Under the actual partially capped law, write \(m_i=\mathbb E\delta_i\).
+For a nonempty set \(J\) of probe slots, differentiating the
+normalized expectation gives
+\[
+ D_J m_i =
+  \sum_{\pi\in\operatorname{Part}(J)}
+  (-1)^{|\pi|}\operatorname{Cum}
+       \bigl(\delta_i,(D_B H)_{B\in\pi}\bigr).
+\]
+One obtains the formula by differentiating the log generating
+function. The next derivative either adds a density score or
+joins an existing derivative block. All mixed action contacts
+are therefore present. The derivative of \(\log(1-m_i)\)
+is a sum of products of these derivatives over partitions of
+\(J\), with coefficient
+\(-(|\pi|-1)!(1-m_i)^{-|\pi|}\).
+The cap probabilities remain bounded below on every partial mask.
+
+For at most five marks, choose a cut of their declared supports
+at separation at least their minimum tree length divided by
+four. A spanning tree can be chosen with edge weights at most
+the smallest threshold for connectivity. The graph of edges
+strictly below that threshold gives the cut. In each block
+moment defining the cumulant, replace it by the product of its
+restrictions to the two groups. Their mixed cumulant vanishes.
+The difference of each crossing block moment is a covariance
+of two products, covered by \eqref{eq:ym-partial-cap-covariance}.
+Telescoping the products of block moments gives the cut rate
+times a fixed polynomial of the support sizes and the product
+of mark bounds. In each original moment product the block
+containing \(\delta_i\) also costs \(q_\beta\). Taking the
+geometric mean again gives \(q_\beta^{1/2}\), a positive tree
+rate and the support-size factors. In a product of derivatives
+of \(m_i\), the component trees join at \(i\).
+
+A \(j\)-slot primitive action derivative divided by \(\beta^j\)
+has a uniform whole-group bound through \(j=4\).
+In a normalized kernel this follows by differentiating its
+positive log Haar integral. Each resulting cumulant has at
+most \(j\) bounded differentiated-mean entries, each with
+one factor of the kernel width. The winding factors have
+their spare length moments after the corresponding derivative
+count. Replace the support of each action contact by one
+representative slot and connect its other slots within that
+support. This spends only fixed multiples of its support radius.
+The remaining tree contains \(i\) and all the selected anchors.
+After fixing \(\ell_1\), sum \(i\) and the other selected anchors
+using the single-edge exponential rows on each candidate tree.
+The tail rate pays a common \(u>0\) for all \(q\leq4\).
+Undoing the contact scalings and applying thermal normalization
+costs at most \(\beta^{q/2}\), absorbed by the change from
+\(q_\beta^{1/2}\) to \(e^{-k p^2/4}\) at the common floor.
+This proves \eqref{eq:ym-cap-restoration-four-response}.
+Its weights concern the positions of the derivative slots.
+The exact regional density coefficients with all their data
+reads require the separate connected activity norm.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -56059,7 +56405,13 @@ The cap signed estimate \eqref{eq:ym-thermal-cap-signed} and its
 full-posterior application \eqref{eq:ym-full-posterior-selected-reserve}
 are analytic at three kernels. The latter keeps the selected source
 and variance, with polynomially bounded selected support and
-local thermal data. The general sector sum remains open.
+local thermal data. \ymlean{WilsonDenseCutComparison} verifies the
+cap-failure covariance identity, the signed contact-minus-covariance
+identity and the three-anchor exponential row.
+Equations \eqref{eq:ym-cap-signed-restoration-row}--\eqref{eq:ym-cap-restoration-four-response}
+use those identities and replica switching analytically at three kernels,
+uniformly over free and selected set sizes with a thermal collar of their
+union. The general sector sum remains open.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
