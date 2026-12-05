@@ -44,6 +44,122 @@ open WilsonKineticWinding (integerEnergy)
 open WilsonLocalResponse (DependsOn)
 open WilsonPinnedIntegral (average average_mul_of_local pin integral_pin)
 
+section FixedProfile
+
+variable {ι E : Type*} [Fintype ι] [DecidableEq ι] [TopologicalSpace E]
+  [CompactSpace E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+/-- Positive continuous probes of the held coordinates detect a one-sided
+bound on the partial integral at every profile. This uses full support of
+the reference law and does not divide by a pinning probability. -/
+theorem average_nonpos_of_local_probe (ν : Measure E) [IsProbabilityMeasure ν]
+    [Measure.IsOpenPosMeasure ν] (J : Finset ι) (G : C(ι → E, ℝ))
+    (hprobe : ∀ H : C(ι → E, ℝ), DependsOn J H → (∀ u, 0 ≤ H u) →
+      (∫ u, (G * H) u ∂Measure.pi (fun _ : ι => ν)) ≤ 0) (b : ι → E) :
+    average ν J G b ≤ 0 := by
+  by_contra! h
+  let F := average ν J G
+  let H : C(ι → E, ℝ) := ⟨fun u => max (F u) 0, F.continuous.max continuous_const⟩
+  have hH : DependsOn J H := by
+    intro u v huv
+    change max (F u) 0 = max (F v) 0
+    rw [WilsonPinnedIntegral.average_local ν J G u v huv]
+  have hi := hprobe H hH (fun u => le_max_right (F u) 0)
+  rw [← WilsonPinnedIntegral.integral_average ν J (G * H), average_mul_of_local ν J G H hH] at hi
+  have hp : 0 < ∫ u, (F * H) u ∂Measure.pi (fun _ : ι => ν) := by
+    apply integral_pos_of_integrable_nonneg_nonzero (x := b) (F * H).continuous
+      (integrable_continuous_fun _ (F * H).continuous)
+    · intro u
+      change 0 ≤ F u * max (F u) 0
+      rcases le_total (F u) 0 with hu | hu
+      · rw [max_eq_right hu, mul_zero]
+      · exact mul_nonneg hu (le_max_right _ _)
+    · change F b * max (F b) 0 ≠ 0
+      exact (mul_pos h (h.trans_le (le_max_left _ _))).ne'
+  exact hp.not_ge hi
+
+/-- Uniform bounds under nonnegative local reweightings pass to an exact
+fixed profile. The profile projection uses the same positive density as
+the reweighted integrals. -/
+theorem abs_weightedProject_sub_le_of_local_probes (ν : Measure E) [IsProbabilityMeasure ν]
+    [Measure.IsOpenPosMeasure ν] (J : Finset ι) (W F : C(ι → E, ℝ))
+    (hW : ∀ u, 0 < W u) (k ε : ℝ)
+    (hprobe : ∀ H : C(ι → E, ℝ), DependsOn J H → (∀ u, 0 ≤ H u) →
+      |∫ u, (W * H) u * (F u - k) ∂Measure.pi (fun _ : ι => ν)| ≤
+        ε * ∫ u, (W * H) u ∂Measure.pi (fun _ : ι => ν)) (b : ι → E) :
+    |WilsonPinnedIntegral.weightedProject ν W hW J F b - k| ≤ ε := by
+  let μ := Measure.pi (fun _ : ι => ν)
+  have hside (s : ℝ) (hs : s = 1 ∨ s = -1) :
+      s * (WilsonPinnedIntegral.weightedProject ν W hW J F b - k) ≤ ε := by
+    let G := W * (s • (F - ContinuousMap.const (ι → E) k) - ContinuousMap.const (ι → E) ε)
+    have hG := average_nonpos_of_local_probe ν J G (fun H hH hp => by
+      let a : C(ι → E, ℝ) := W * H * (F - ContinuousMap.const (ι → E) k)
+      have hEq : G * H = s • a - ε • (W * H) := by
+        ext u
+        simp only [G, a, ContinuousMap.mul_apply, ContinuousMap.sub_apply,
+          ContinuousMap.const_apply, ContinuousMap.smul_apply, smul_eq_mul]
+        ring
+      rw [hEq]
+      change (∫ u, s * a u - ε * (W * H) u ∂μ) ≤ 0
+      rw [integral_sub ((integrable_continuous_fun μ a.continuous).const_mul s)
+        ((integrable_continuous_fun μ (W * H).continuous).const_mul ε), integral_const_mul,
+        integral_const_mul, sub_nonpos]
+      have hbound := hprobe H hH hp
+      change |∫ u, a u ∂μ| ≤ ε * ∫ u, (W * H) u ∂μ at hbound
+      rcases hs with rfl | rfl
+      · simpa only [one_mul] using (le_abs_self _).trans hbound
+      · simpa only [neg_mul, one_mul] using (neg_le_abs _).trans hbound) b
+    let A := average ν J W b
+    have hA : 0 < A := WilsonPinnedIntegral.average_pos ν J W hW b
+    have hproj := congrArg (fun M : C(ι → E, ℝ) => M b)
+      (WilsonPinnedIntegral.average_mul_weightedProject ν W hW J F)
+    change A * WilsonPinnedIntegral.weightedProject ν W hW J F b = average ν J (W * F) b at hproj
+    have hEq : G = s • (W * F) - (s * k + ε) • W := by
+      ext u
+      simp only [G, ContinuousMap.mul_apply, ContinuousMap.sub_apply,
+        ContinuousMap.const_apply, ContinuousMap.smul_apply, smul_eq_mul]
+      ring
+    rw [hEq, WilsonPinnedIntegral.average_apply] at hG
+    change (∫ u, s * (W * F) (pin J b u) - (s * k + ε) * W (pin J b u) ∂μ) ≤ 0 at hG
+    have hpin : Continuous (pin J b : (ι → E) → ι → E) :=
+      (WilsonPinnedIntegral.pinMap J).continuous.comp (continuous_const.prodMk continuous_id)
+    have ha : Integrable (fun u => (W * F) (pin J b u)) μ :=
+      integrable_continuous_fun μ ((W * F).continuous.comp hpin)
+    have hb : Integrable (fun u => W (pin J b u)) μ :=
+      integrable_continuous_fun μ (W.continuous.comp hpin)
+    rw [integral_sub (ha.const_mul _) (hb.const_mul _), integral_const_mul, integral_const_mul] at hG
+    change s * average ν J (W * F) b - (s * k + ε) * A ≤ 0 at hG
+    rw [← hproj] at hG
+    apply le_of_mul_le_mul_left _ hA
+    nlinarith only [hG]
+  exact abs_le.mpr ⟨by linarith only [hside (-1) (Or.inr rfl)],
+    by simpa only [one_mul] using hside 1 (Or.inl rfl)⟩
+
+/-- Restoring the Haar integration of the held profile changes a ratio of
+fiber partitions by the ratio of the two exact marginal densities. Under
+the actual profile law, switching to the reference profile law therefore
+leaves the square of this density ratio. -/
+theorem integral_fiberRatio_mul_profileDensity (ν : Measure E) [IsProbabilityMeasure ν]
+    (J : Finset ι) (A B : C(ι → E, ℝ)) (hA : ∀ u, 0 < A u) (hB : ∀ u, 0 < B u)
+    (F : (ι → E) → ℝ) :
+    let μ := Measure.pi (fun _ : ι => ν)
+    let Z := ∫ u, A u ∂μ
+    let Zref := ∫ u, B u ∂μ
+    let q := fun b => average ν J A b / Z
+    let qref := fun b => average ν J B b / Zref
+    (∫ b, F b * (average ν J A b / average ν J B b) * q b ∂μ) =
+      (Z / Zref) * ∫ b, F b * (q b / qref b)^2 * qref b ∂μ := by
+  intro μ Z Zref q qref
+  have hZ : 0 < Z := WilsonBlockElimination.partition_pos μ A hA
+  have hZref : 0 < Zref := WilsonBlockElimination.partition_pos μ B hB
+  rw [← integral_const_mul]
+  apply integral_congr_ae
+  filter_upwards [] with b
+  dsimp only [q, qref]
+  field_simp [hZ.ne', hZref.ne', (WilsonPinnedIntegral.average_pos ν J B hB b).ne']
+
+end FixedProfile
+
 /-- In the actual normalized pinned Haar law, the remote moment bound
 is uniform over all group values of the pins beyond the buffer. -/
 theorem average_exp_potential_le (n j : ℕ) {α β : ℝ} (hα : 0 < α)
