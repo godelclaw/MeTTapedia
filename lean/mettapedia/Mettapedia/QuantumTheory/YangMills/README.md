@@ -5432,7 +5432,13 @@ keeps the mark envelope inside the connected probability. For prescribed
 rough footprints with thermal terminal collars, the analytic application
 bounds the connected cap response in the actual retained average using
 the occupied physical labels and the exact conditional normalizers.
-The isolated rough-core reference bound and signed sectors remain open.
+For isolated reverse cores, `complete_affine_source` keeps the full
+quadratic source Hessian and computes the change of minimum.
+`log_real_affine_source_moment` gives the remaining determinant.
+The analytic full-Haar bound prices a marked core through four
+responses with its affine debit explicit. The debit has a signed
+Hessian bound of order `v*beta` in the same thermal collar. The
+raw core price and joint signed sector sum remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

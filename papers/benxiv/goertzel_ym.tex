@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4fd5efa3ee4ecee1c2a8e151bb7e0a8dcd79db1f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4fd5efa3ee4ecee1c2a8e151bb7e0a8dcd79db1f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4fd5efa3ee4ecee1c2a8e151bb7e0a8dcd79db1f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4fd5efa3ee4ecee1c2a8e151bb7e0a8dcd79db1f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -56,64 +56,36 @@ Formal Estimates and the Weak-Coupling Bridge}
 \begin{abstract}
 Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
 renormalization, stopping-scale polymer expansions, observable transport
-and Osterwalder--Schrader reconstruction. For the four-dimensional
-SU(2) Wilson law, Lean verifies exact Haar blocking and transport and
-volume-uniform spatial contraction on an explicit strong-coupling
-interval. At large inverse coupling, covariance estimates for the
-ordered-product block cover the first two discarded plaquette
-contributions. The all-depth variance budget is spatially unweighted.
+and Osterwalder--Schrader reconstruction. Lean verifies exact Haar
+blocking and observable transport for the four-dimensional SU(2) Wilson
+law, and exponential clustering and a volume-uniform transfer gap on
+an explicit strong-coupling interval.
 
-Anchored paths and the four-rest-path pivot candidate admit cheap
-curved lifts. Full-cell averaging retains Maxwell stiffness with
-coefficient one, and its positive normalized SU(2) kernel gives the
-exact generated measures. A classical history comparison controls the
-retained Wilson action, including zero path means, with a
-depth-dependent finite-temperature threshold. Gaussian elimination
-at flat retention preserves stiffness and source entropy uniformly
-in depth and volume with winding holonomies retained.
+Anchored paths and the four-rest-path pivot block admit cheap curved
+lifts. Full-cell averaging retains Maxwell stiffness with coefficient
+one, and a normalized SU(2) kernel defines its exact generated laws.
+At flat retention, Gaussian stiffness and source entropy are uniform
+in depth and volume, with winding holonomies retained. The nonlinear
+estimates at large inverse coupling have fixed depth. Lean verifies
+local exponential moments and a positive selected Hessian under the
+full pinned Haar law at curved retention with thermal held logs,
+including the score variance and Haar contacts.
 
-For the averaged block, Lean bounds local root-potential sources
-under the actual full-Haar law at curved retained fields and thermal
-pins, and proves a positive logarithmic Hessian on the regular chart at
-fixed history depth. At the first generated scale a common stationary
-center gives thermal-order moments under the full tilted law and a joint
-centered tail at sufficiently large inverse coupling. Lean verifies
-two-replica covariance decay and a positive selected Hessian under the
-full pinned Haar law at fixed depth, including curved retention and
-thermal selected logs. The proof pays the full score variance and both
-Haar contacts. At identity retention and pins the leading curvature
-coefficient is independent of depth, with an additive loss independent
-of inverse coupling and volume at fixed depth. The sufficient coupling
-threshold still grows with history depth.
-At flat retention, the pinned minimum shift, two-layer source gradient,
-and spatial localization of identity-pin jets have depth-uniform bounds.
-At fixed volume and depth, the full-Haar signed response has the exact
-flat Gaussian Schur limit at every flat holonomy.
-Thermal-quiet examples refute log-coordinate convexity of the full
-forward prior.
+The analytic comparison at three kernels matches the regular bulk to
+the completed reference while retaining the uncut older trial.
+Replica switching gives spatial decay of discarded covariance at the
+first averaged steps and bounds connections through rough retained
+regions in the actual exterior average. Across a regular annulus, the
+literal cap and source normalizers have screened responses through
+order four. At a fixed next target, the same physical cutoff has an
+exponentially small isolated-core activity after carrying the full
+affine source debit. Lean checks the change of Gaussian minimum, the
+real determinant and the scalar transfer to the uncut divisor.
+Forward counterexamples exhibit volume-order costs in thermal
+collars where boundary-only prices would be insufficient.
 
-Matching the sources cancels their common quadratic score. Regular
-curved retention admits a connected two-layer normalization, and replica
-switching bounds discarded covariance at the first two averaged steps.
-At three kernels a thermal collar gives a positive full-Haar Hessian
-and an exact supported cap restoration through four responses.
-Forward plateau and transverse-mode examples rule out surface-only
-debits and fixed exterior chord margins.
-At a fixed next target, thermal halos give a reference-normalized
-four-response price for current marks. A masked Schur comparison
-restores the reference caps and matches the regular bulk with the
-older trial integral retained. Shared regular annuli screen the exact
-exterior cap and tilt responses, and a connected estimate pays rough
-retained bridges in the actual average.
-Other examples exhibit a rough trial bulk and long-range joint source
-determinants. Fixed thermal caps give a supported relative pressure with
-distant rough holds. The actual outgoing law pays attached angular
-excursions and the spatial responses through order four of the uncut
-change of free mask, including rough retained fields outside a local guard.
-The same connection bound gives spatial decay of the total covariance
-discarded through three kernels.
-Full interface control, iteration, weak-to-strong entrance and continuum
-construction remain open.
+The joint signed sum over physical sectors, repeatable weak-coupling
+step, weak-to-strong entrance and continuum mass gap remain open.
 \end{abstract}
 
 \clearpage
@@ -50277,6 +50249,223 @@ conditional partition. A comparison to this uncut regional
 reference and the mixed responses of the conditional weights
 are still required for the signed sector sum.
 
+\paragraph{Isolated reverse cores with their affine source debit.}
+\label{par:ym-isolated-core-source-debit}
+Keep the fixed-next-target core variables, Haar measure, aligned
+trial \(\Lambda\) and uncut partitions of
+\hyperref[par:ym-reverse-normalized-cutoff]{the physical cutoff comparison}.
+Use the larger \(A_0\theta\) thermal halo, including the marked face
+stencils, with arbitrary farther holds. Take the same nonempty \(M\),
+its current root reads in \(D\), and the same bounds on \(D,\Sigma\).
+Add \(u\beta J_M\) to both weights, \(0\leq u\leq v\), and write
+\(A_u,Z_{A,u},Z_{R,u}\) for the corresponding weights and partitions.
+The complete selected winding source stays in both weights. The
+baseline physical coefficients \(\zeta_q\) are nonnegative and
+\(\zeta_q+v1_{q\in P_M}\leq z_*\).
+The scalar comparison \eqref{eq:ym-reverse-local-reference-cost}
+and reference pressures \eqref{eq:ym-completed-reference-cap-pressure},
+\eqref{eq:ym-completed-reference-supported-restoration} apply to these
+coefficients. The erasure bound charges at most \(z_*\) per affected
+face and the precision and Taylor estimates use the same per-face
+bound. The caps, masks and halos are common to all \(u\). Fix the
+thermal halo constant and the geometric budgets, then choose \(v>0\)
+using \(z_*\) and the reserve below. Fix \(p_0\) and the floor on
+\(\beta\) before volume, masks, coefficients, boundary data and frames.
+
+Let \(H_{R,u}\) be the negative log reference integrand in the free
+Lebesgue logs, including their Haar factors. Its quadratic Taylor
+polynomial is \(H^G_{R,0}(x)-u\beta J_M^G(x)\), where
+\[
+ J_M^G(x)=c+j^{\mathsf T}x+\tfrac12x^{\mathsf T} B x,
+ \qquad
+ (c,j,B)=(J_M(0),D_xJ_M(0),D_x^2J_M(0)).
+\]
+All derivatives are at the common free zero. Set
+\(P_u=\beta^{-1}D_x^2 H_{R,u}(0)\) on the free variables, with
+identity padding, and extend vectors and source Hessian by zero.
+With \(m_0=-P_0^{-1}\beta^{-1}D_xH_{R,0}(0)\),
+\(L=j+B m_0\), the tilted center is \(m_0+uP_u^{-1}L\). The minimum
+cost decrease at \(v\) and the Gaussian pressure difference satisfy
+\begin{equation}\label{eq:ym-isolated-core-affine-debit}
+ \begin{split}
+ D_M^G &=
+   \beta v J_M^G(m_0)+\tfrac12\beta v^2 L^{\mathsf T}P_v^{-1}L,\\
+ \log(Z_{G,R,v}/Z_{G,R,0})-D_M^G
+   &=\tfrac12\int_0^v\operatorname{tr}(P_u^{-1}B)\,du.
+ \end{split}
+\end{equation}
+Indeed, after translating by \(m_0\) the perturbing linear term is
+\(-u\beta L^{\mathsf T}(x-m_0)\), and \(P_u=P_0-uB\) on the padded
+space. \path{complete_affine_source} and
+\path{log_real_affine_source_moment} in \ymlean{WilsonAnnularComparison}
+give the square completion and the real log determinant for this
+source. The hypotheses allow an indefinite \(B\), keeping the action
+contacts in the physical face Hessian. The integral of the trace
+follows by differentiation along the positive precision segment.
+
+\emph{The centered reference source pressure.}
+Denote
+\(F_{M,v}=\log(Z_{R,v}/Z_{R,0})-D_M^G\).
+Write it as the trace in \eqref{eq:ym-isolated-core-affine-debit}
+plus the difference at \(v,0\) of each of the two pressures
+\(\log(Z_{R,H}/Z_{G,R})\) and \(\log(Z_R/Z_{R,H})\).
+Root the trace at the source stencil of \(B\) and use the supported
+inverse rows at the common precision floor. For the other two
+differences use the same coefficient labels before subtraction.
+In the inverse series, force, Taylor terms and short pressure
+factors, record the face of every primitive physical coefficient.
+Keep that read also in labels whose value at \(u=0\) vanishes.
+In the angular restoration use the same release decorations and
+long-factor choices. An angular core reads the physical coefficients
+of its short factors and cavity action. A long label keeps its mask
+and field reads and its physical coefficient reads. These assignments
+do not depend on the value of \(u\). A coefficient with no read in
+\(P_M\) takes the same value at the two endpoints, since all its
+primitive arguments coincide. The fixed-size source stencils
+are within the original action supports. Root the surviving
+differences at one such face and use the two absolute pressure
+majorants, with the spare size and length weights in
+\eqref{eq:ym-completed-reference-cap-pressure} and its cap-restoration
+expansion. This gives
+\begin{equation}\label{eq:ym-isolated-core-source-pressure}
+ \|F_{M,v}\|_{W_2,C^4_\beta}\leq C(v+\beta^{-1/4}),
+ \qquad
+ \sum_{k\leq4}\beta^{-k/2}\sum_{\mathbf w}
+       \sup_{\mathrm{frames}}|D_{\mathbf w}F_{M,v}|
+ \leq C(v+\beta^{-1/4})|M|.
+\end{equation}
+In the first inequality the norm is the absolute supported row
+of the indicated difference coefficients. In the second the
+total sum uses the source-face roots of those coefficients.
+In particular there is no contribution proportional to the
+unmarked volume.
+
+\emph{The isolated marked density.}
+For an optional product \(g\) of the original physical good
+cutoffs on cells of the same footprint, including \(g=1\), put
+\(\widehat a_M=g\chi_M A_0 e^{-D_M^G}/(\Lambda Z_{R,0})\).
+The change of source is the exact equality of densities
+\begin{equation}\label{eq:ym-isolated-core-affine-density}
+ \widehat a_M
+ =g\chi_M e^{-v\beta J_M}\frac{A_v}{\Lambda Z_{R,v}}\exp(F_{M,v}).
+\end{equation}
+In every nonzero Leibniz term through order four, any
+undifferentiated bad factor has a witness and any differentiated
+bad factor has the same witness by the vanishing jets on its good
+plateau. A good-factor contact costs its ordinary cutoff derivative
+and leaves this witness test in force. Thus
+\(J_M\geq |M|\theta^2/4\) on each contributing term. Derivatives of
+\(J_M\), all explicit cutoffs, \(A_v,\Lambda,Z_{R,v}\) cost the
+whole-group polynomial per word of
+\hyperref[par:ym-reverse-normalized-cutoff]{the physical cutoff comparison}.
+Use \eqref{eq:ym-isolated-core-source-pressure} for the value and
+contacts of the last exponential. For the mass of the remaining
+positive weight use the scalar comparison
+\eqref{eq:ym-reverse-local-reference-cost} at \(v\), which requires
+only the larger halo. For the undifferentiated bound,
+\path{badMass_div_reference_mul_exp_neg_le} in
+\ymlean{WilsonRegionalReserveDebit} verifies this transfer.
+The sum over the prescribed slots is therefore bounded by
+\[
+ C(1+\beta)^C(1+|M|)^C(1+|\Sigma|)^C
+ \exp[-vp^2|M|/4+\xi_\beta|D|+C(v+\beta^{-1/4})|M|].
+\]
+Here the number of good factors is bounded by the same footprint
+count. Since \(\xi_\beta(1+R)^4=o(1)\), at the common floor this gives
+\begin{equation}\label{eq:ym-isolated-core-compensated-four}
+ \|\widehat a_M\|_{C^4_\beta(L^1(dH_D),\Sigma)}
+ \leq e^{-vp^2|M|/8}.
+\end{equation}
+For joined logarithmic test windows with size and tree length
+\(O((1+R)^4|M|)\), choose \(p_0\) after their geometry and \(v\).
+The test weight \(W_2(\Sigma)\) then spends at most
+\(e^{vp^2|M|/16}\). The test weight acts on the prescribed slots.
+Exterior reads enter the literal density and its two partitions.
+
+\emph{The signed size of the explicit debit.}
+At free zero each source-face summand in \(c,j,B\) has size
+\(O(\theta^2),O(\theta),O(1)\), respectively. A first derivative
+of \(c\) leaves one small chord and the second is bounded.
+The force and precision factors and their first two unscaled
+boundary derivatives have bounded supported rows. For the short
+kernel stencil the path mean has length \(r\geq1/2\) by the same
+thermal halo. To check the radial normalization uniformly, write
+\[
+ Z(s)=\tfrac{2}{\pi}e^s\int_0^2 e^{-sy}\sqrt{y(2-y)}\,dy .
+\]
+At \(s\geq1\) the integral is at least \(c s^{-3/2}\) by
+integrating from \(0\) to \(1/s\). Its \(k\)-th derivative has
+absolute value at most \(C_k s^{-k-3/2}\) by the gamma integral.
+Thus each fixed positive-order \(r\)-derivative of
+\(\beta^{-1}\log Z(4\beta r)\) is bounded on this range. The
+bounded short path and Haar derivatives give the short rows.
+The complete winding factors use their exponential length
+moment. Differentiate \(P_u^{-1}\) by
+\(DP_u^{-1}=-P_u^{-1}(DP_u)P_u^{-1}\), and once more for two
+slots. The labelled products have bounded absolute row by
+inserting each derivative at its read and spending the
+polynomial slot count in the inverse and stencil weight margins.
+In \(D_M^G\) all terms meet a marked face from \(c,j,B\). For the
+term quadratic in \(L\) the two marked stencils are joined by
+the inverse, so bounding the other stencil uses its incidence
+row, independently of \(|M|\). The first derivative leaves at
+least one thermal factor and the second has bounded coefficients
+with factor \(\beta v\). These rows include repeated-link contacts.
+For a simultaneous log direction \(h\) they give
+\begin{equation}\label{eq:ym-isolated-core-signed-debit}
+ |D_h^2 D_M^G|\leq C v\beta\sum_\ell |h_\ell|^2
+\end{equation}
+using the two-slot inequality
+\(|h_i h_j|\leq (|h_i|^2+|h_j|^2)/2\).
+Frame acceleration contributes the bounded one-link second
+chart jet times the first-response row \(C v\beta\theta\).
+The reference source pressure contributes at most
+\(C\beta(v+\beta^{-1/4})\sum_\ell |h_\ell|^2\) by its supported
+row. One can choose \(v\) and the common floor so that the sum
+of these two absolute form bounds is at most \(\beta\gamma/8\)
+for \(\gamma=1/(589896\pi^2)\).
+
+The original uncut core density is \(e^{D_M^G}\widehat a_M\).
+For a raw price it would suffice to bound the load at the untilted
+center by \(J_M^G(m_0)\leq(1/4-\delta)\theta^2|M|\) with a fixed
+\(0<\delta<1/4\). Indeed \(L\) is \(O(\theta)\) on at most
+\(72|M|\) scalar root slots and vanishes elsewhere.
+The fixed spectral lower bound for \(P_v\) then gives
+\(L^{\mathsf T}P_v^{-1}L\leq C\theta^2|M|\). Taking \(Cv\leq\delta\)
+leaves a margin at least \(v\delta p^2|M|/2\) in the raw exponent.
+The cutoff, density and \(D_M^G\) contacts through order four
+cost a polynomial by the same stencil and inverse differentiation.
+The denominator and window costs can be spent in this margin at
+the corresponding uniform floor and choice of \(p_0\).
+Taylor's formula at the common free zero gives
+\(|J_M^G(m_0)-J_M(m_0)|\leq C\theta^3|M|\), by the four-link
+stencils and \(\|m_0\|_\infty\leq C\theta\).
+
+The original cutoff also admits a narrower deterministic test.
+Order the six faces of each cell and expand
+\(1-\prod_i g_i=\sum_i(1-g_i)\prod_{a<i}g_a\), where \(g_i\)
+is the original face good factor. In the product over \(M\),
+each summand has a selection \(\varphi\) of one face per base.
+Use \(J_\varphi=\sum_{x\in M}c_{\varphi(x)}^2\) in the source
+and its minimum debit. Each contributing ordered term keeps the
+selected face witness since all four jets of \(1-g_i\)
+vanish on its lower plateau. The additional prefixes are good
+face factors and have the same polynomial contact estimate.
+The source rows use a subset of the previous face stencils,
+and \(\beta J_\varphi\geq p^2|M|/4\) on the support of each
+term. Thus the proof applies with the individual debit
+\(D_\varphi^G\) and recombines by the exact telescoping identity.
+The \(6^{|M|}\) choices cost \(|M|\log 6\) in the exponent.
+It is sufficient for the raw price to have a uniform slack
+in \(\sum_{x\in M}\max_{q\text{ at }x}c_q(U(m_0))^2
+\leq(1/4-\delta)\theta^2|M|\) for the actual untilted center.
+This tests the maximum face squared chord at each selected
+base. The larger halo only bounds the load by \(C\theta^2|M|\).
+The slack or an averaged substitute remains to be proved.
+The signed sector sum needs to pay the values at the original
+normalization jointly with varying core masks, the exterior
+and their conditional score covariance.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -58835,6 +59024,16 @@ connected mass. Equations
 \eqref{eq:ym-exact-marked-rough-connection}--\eqref{eq:ym-rough-bridge-averaged-cap}
 use these identities analytically with the exact two exterior laws
 and the actual retained physical label price.
+\path{complete_affine_source} and \path{log_real_affine_source_moment}
+in \ymlean{WilsonAnnularComparison} give the moving minimum and real
+determinant for the full quadratic source with Hermitian Hessian.
+\path{badMass_div_reference_mul_exp_neg_le} in
+\ymlean{WilsonRegionalReserveDebit} keeps the tilted actual and two
+literal reference partitions in the scalar cutoff transfer.
+The analytic argument
+\eqref{eq:ym-isolated-core-affine-debit}--\eqref{eq:ym-isolated-core-signed-debit}
+uses those identities for isolated reverse cores at a broad thermal
+halo, and keeps the full minimum debit in the exact density.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -2006,8 +2006,12 @@ comparison preserves the small cap-failure factor.
 [Replica switching](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 retains the mark in the connection bound. The analytic comparison
 charges rough bridges by their physical cell labels in the actual
-retained average. The isolated rough-core reference price and signed
-physical sectors remain open.
+retained average. At a fixed next target, the full affine source
+debit gives an analytic four-response price for an isolated
+reverse core in the larger thermal collar. Lean verifies the
+change of Gaussian minimum, the determinant and the scalar
+transfer with the actual reference divisor. The raw reference
+price and signed physical sector sum remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
