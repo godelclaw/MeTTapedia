@@ -362,6 +362,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingSupportBudget
 import Mettapedia.Combinatorics.PolymerGas.SeedClosure
+import Mettapedia.Combinatorics.PolymerGas.BoundaryExcursions
 import Mettapedia.Analysis.EvenSquareResponse
 import Mettapedia.Analysis.LocalizedQuadraticBound
 import Mettapedia.Analysis.QuadraticInterpolation
