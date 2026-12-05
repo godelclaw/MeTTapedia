@@ -28,16 +28,17 @@ open scoped Classical ContDiff Quaternion Topology
 namespace Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryCenter
 
 open StrongCouplingCrossing (Plaquette linkAt holonomy exponentialVolumeBound)
-open WilsonDyadicGeometry (doubleIndex scaleIndex)
+open WilsonDyadicGeometry (doubleIndex scaleIndex blockIndexEquiv)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonAveragedRooted (RootIndex Tangent contDiff_action_rootedChart rootedChart)
+open SU2WilsonAveragedRegional (fineSupport mem_rootSupport)
 open SU2WilsonAveragedRootedHistory (NoiseIndex historyRootMap)
 open SU2WilsonAveragedHaarHistory (HistoryTangent contDiff_action_components finest_action_one)
 open SU2WilsonAveragedLaplace (finestField historyCost historyCost_bounds
   historyPenalty historyPenalty_nonneg historyAction)
 open SU2WilsonCoordinates (Vector quaternion haarPotential haarPotential_minimum)
 open SU2WilsonAveragedFixedRoot (fixedChart fixedChart_zero referenceFamily contDiff_finest_fixedChart)
-open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedChartCost)
+open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedChartCost rootedAmplitude)
 open SU2WilsonAveragedSmallFieldVariance (contDiffAt_logHamiltonian)
 open SU2WilsonBlockIntegration (potential)
 open SU2WilsonAssembly.ScaleTwo (totalAction)
@@ -48,13 +49,16 @@ open WilsonHistoryLocalConfinement (curvedHessianRate curvedHessianRate_pos
   curvedRegularRadius curvedRegularRadius_pos)
 open WilsonWeightedHistoryHessian (rootWeight weightRate weightRate_pos rootWeight_pos rootWeight_self
   rootWeight_le_one sum_rootWeight_sq_le curvedRegularRadius_le rowBudget rowBudget_pos entryMajorant
-  entryMajorant_nonneg entryMajorant_column_le fixedLogHamiltonian_spike_force_difference_le)
-open WilsonWeightedHistoryCavity (frozenTiltedLogHamiltonian frozenTiltedLogHamiltonian_weighted_gap
+  entryMajorant_nonneg entryMajorant_column_le fixedLogHamiltonian_spike_force_difference_le
+  fixedLogHamiltonian_weighted_curved_gap_at_on_support)
+open WilsonWeightedHistoryCavity (frozenTiltedLogHamiltonian
   frozenTiltedLogHamiltonian_zero contDiffAt_frozenTiltedLogHamiltonian fderiv_comp_freezeCoordinates_apply
   insertCoordinates_single abs_apply_insertCoordinates_le sum_restricted_rootWeight_sq_le)
+open SU2WilsonAveragedResolvent (origin)
 open SU2WilsonAveragedPressure (noiseMultiplicity noiseMultiplicity_pos)
 open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply insertCoordinates
-  norm_freezeCoordinates_le)
+  insertCoordinates_apply norm_freezeCoordinates_le sum_norm_sq_insertCoordinates
+  hessian_comp_affine_apply_on_open)
 open Mettapedia.ProbabilityTheory.LocalConvexity (mass scale weighted_stationary_of_isMinOn_closedBall
   weighted_gradient_lower mass_le_of_weighted_stationary)
 
@@ -108,12 +112,26 @@ theorem fixedLogHamiltonian_zero_force_eq (n j : ℕ) {β α : ℝ} (hβ : 0 ≤
   simpa only [_root_.sub_apply, _root_.smul_apply, smul_eq_mul,
     _root_.zero_apply, sub_eq_zero] using he
 
-/-- The aligned force has a volume- and depth-independent local coefficient
-when measured against the maximum retained plaquette chord. -/
-theorem fixedLogHamiltonian_zero_force_le (n j : ℕ) {β α θ : ℝ}
-    (hβ : 0 ≤ β) (hα : 0 ≤ α) (hθ : 0 ≤ θ) (V : Field n)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
-    (A : HistoryTangent n j) :
+private theorem mem_rootSupport_of_active_amplitude (n : ℕ) (A : Tangent n)
+    (e : StrongCouplingCrossing.Link 4 (doubleIndex n))
+    (he : rootedAmplitude n (fun k => 3 * ‖A k‖) e ≠ 0) :
+    ∃ k, k ∈ SU2WilsonAveragedRegional.rootSupport n e ∧ A k ≠ 0 := by
+  obtain ⟨e, rfl⟩ := (blockIndexEquiv 4 n).surjective e
+  rw [rootedAmplitude, Equiv.symm_apply_apply] at he
+  rcases e with (l | l) | l
+  · exact (he rfl).elim
+  · exact ⟨.inl l, (mem_rootSupport _ _ _).mpr rfl, fun h => he (by simp [h])⟩
+  · by_cases h : WilsonBlockGauge.IsTree l.val
+    · exact (he (by simp [h])).elim
+    · exact ⟨.inr ⟨l,h⟩, (mem_rootSupport _ _ _).mpr rfl, fun hk => he (by simp [h,hk])⟩
+
+/-- The aligned force charges only fine reference plaquettes reading a
+root in `S`. Its per-root coefficient is independent of volume and depth. -/
+theorem fixedLogHamiltonian_zero_force_le_on_support (n j : ℕ) {β α θ : ℝ}
+    (hβ : 0 ≤ β) (hα : 0 ≤ α) (hθ : 0 ≤ θ) (V : Field n) (S : Finset (NoiseIndex n j))
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j+1)), (∃ i ∈ S, i ∈ fineSupport n j p) →
+      ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤ θ)
+    (A : HistoryTangent n j) (hA : ∀ i ∉ S, A i = 0) :
     |fderiv ℝ (fixedLogHamiltonian n j β α V) 0 A| ≤ 18*β*θ*∑ i, ‖A i‖ := by
   let U := referenceFamily n V j
   let F (u : Tangent (scaleIndex n j)) := totalAction (doubleIndex (scaleIndex n j))
@@ -129,8 +147,20 @@ theorem fixedLogHamiltonian_zero_force_le (n j : ℕ) {β α θ : ℝ}
   change |β * fderiv ℝ (F ∘ topL n j) 0 A| ≤ _
   rw [h.fderiv]
   simp only [abs_mul, abs_of_nonneg hβ, ContinuousLinearMap.comp_apply]
-  have hforce := WilsonConditionalCenter.action_force_bound (scaleIndex n j) U hθ
-    (referenceFamily_chord n V hθ hV j) (topL n j A)
+  have hforce := WilsonConditionalCenter.action_force_bound_of_active_chord (scaleIndex n j) U
+    (θ := θ) (topL n j A) (by
+      rintro p ⟨i,hi⟩
+      obtain ⟨k,hk,hkn⟩ := mem_rootSupport_of_active_amplitude _ _ _ hi
+      apply hV p
+      have hlink : linkAt p i ∈ StrongCouplingCrossing.support p :=
+        mem_image.mpr ⟨i,mem_univ _,rfl⟩
+      cases j with
+      | zero =>
+        have hkS : k ∈ S := by by_contra h; exact hkn (hA k h)
+        exact ⟨k,hkS,mem_biUnion.mpr ⟨_,hlink,hk⟩⟩
+      | succ j =>
+        have hkS : Sum.inr k ∈ S := by by_contra h; exact hkn (hA (.inr k) h)
+        exact ⟨.inr k,hkS,mem_biUnion.mpr ⟨_,hlink,Finset.inr_mem_disjSum.mpr hk⟩⟩)
   have hm : (∑ i, ‖topL n j A i‖) ≤ ∑ i, ‖A i‖ := by
     cases j with
     | zero => exact le_rfl
@@ -146,13 +176,24 @@ theorem fixedLogHamiltonian_zero_force_le (n j : ℕ) {β α θ : ℝ}
     _ ≤ _ := (mul_le_mul_of_nonneg_left
       (mul_le_mul_of_nonneg_left hm (by positivity)) hβ).trans_eq (by ring)
 
-/-- Pins in the regular chart add at most their maximum log size times
-the Hessian column bound to the aligned force per free root. -/
-theorem pinnedLogHamiltonian_zero_force_le (n j : ℕ) {β α θV θP : ℝ}
+/-- The aligned force under a common retained curvature threshold. -/
+theorem fixedLogHamiltonian_zero_force_le (n j : ℕ) {β α θ : ℝ}
+    (hβ : 0 ≤ β) (hα : 0 ≤ α) (hθ : 0 ≤ θ) (V : Field n)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
+    (A : HistoryTangent n j) :
+    |fderiv ℝ (fixedLogHamiltonian n j β α V) 0 A| ≤ 18*β*θ*∑ i, ‖A i‖ :=
+  fixedLogHamiltonian_zero_force_le_on_support n j hβ hα hθ V univ
+    (fun p _ => referenceFamily_chord n V hθ hV (j+1) p) A (by simp)
+
+/-- The exterior pins add their log size times the Hessian column bound
+to the aligned force on the free region. Only the interacting fine
+reference plaquettes are needed for the latter. -/
+theorem pinnedLogHamiltonian_zero_force_le_on_support (n j : ℕ) {β α θV θP : ℝ}
     (hβ : 1 ≤ β) (hα : 0 ≤ α) (hα8 : α ≤ 8) (hθV : 0 ≤ θV)
-    (hθP : 0 ≤ θP) (hθP' : θP ≤ (1/66:ℝ)) (V : Field n)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θV)
-    (S : Finset (NoiseIndex n j)) (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ θP)
+    (hθP : 0 ≤ θP) (hθP' : θP ≤ (1/66:ℝ)) (V : Field n) (S : Finset (NoiseIndex n j))
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j+1)), (∃ i ∈ S, i ∈ fineSupport n j p) →
+      ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤ θV)
+    (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ θP)
     (A : S → Vector) :
     |fderiv ℝ (fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z) 0 A| ≤
       β*(18*θV+rowBudget*θP)*(∑ i : S, ‖A i‖) := by
@@ -190,7 +231,10 @@ theorem pinnedLogHamiltonian_zero_force_le (n j : ℕ) {β α θV θP : ℝ}
     · simp
   have hZ : |fderiv ℝ H 0 I| ≤ (18*β*θV)*‖u‖ := by
     rw [← hI]
-    exact fixedLogHamiltonian_zero_force_le n j hβ0 hα hθV V hV I
+    apply fixedLogHamiltonian_zero_force_le_on_support n j hβ0 hα hθV V S hV I
+    intro k hk
+    have hki : k ≠ (i : NoiseIndex n j) := by rintro rfl; exact hk i.property
+    simp [I, Pi.single_eq_of_ne hki]
   calc
     |fderiv ℝ H P I| = |(fderiv ℝ H P I-fderiv ℝ H 0 I)+fderiv ℝ H 0 I| := by rw [sub_add_cancel]
     _ ≤ |fderiv ℝ H P I-fderiv ℝ H 0 I| + |fderiv ℝ H 0 I| := abs_add_le _ _
@@ -199,6 +243,18 @@ theorem pinnedLogHamiltonian_zero_force_le (n j : ℕ) {β α θV θP : ℝ}
         (mul_le_mul_of_nonneg_left hrow hβ0) (norm_nonneg _))) hZ
     _ = _ := by ring
 
+/-- The pinned force under a common retained curvature threshold. -/
+theorem pinnedLogHamiltonian_zero_force_le (n j : ℕ) {β α θV θP : ℝ}
+    (hβ : 1 ≤ β) (hα : 0 ≤ α) (hα8 : α ≤ 8) (hθV : 0 ≤ θV)
+    (hθP : 0 ≤ θP) (hθP' : θP ≤ (1/66:ℝ)) (V : Field n)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θV)
+    (S : Finset (NoiseIndex n j)) (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ θP)
+    (A : S → Vector) :
+    |fderiv ℝ (fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z) 0 A| ≤
+      β*(18*θV+rowBudget*θP)*(∑ i : S, ‖A i‖) :=
+  pinnedLogHamiltonian_zero_force_le_on_support n j hβ hα hα8 hθV hθP hθP' V S
+    (fun p _ => referenceFamily_chord n V hθV hV (j+1) p) z hz A
+
 /-- The uniform displacement budget for the free coordinates of the
 pinned chart minimum. The two chord and log scales are independent. -/
 def centerDisplacementBound (α : ℝ) (j : ℕ) (θV θP : ℝ) : ℝ :=
@@ -206,25 +262,74 @@ def centerDisplacementBound (α : ℝ) (j : ℕ) (θV θP : ℝ) : ℝ :=
     Real.sqrt ((noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 (2*weightRate α j))/
     curvedHessianRate α j
 
-/-- With the stated thermal margin, the same stationary comparison
-field can be chosen before the region, exterior and tilt. Its free
-coordinates are in the interior and the prescribed pins are unchanged. -/
-theorem exists_pinned_stationary_center (n j : ℕ) {α β θV θP r : ℝ}
+private theorem frozenLogHamiltonian_weighted_gap_on_support (n j : ℕ) {α β θV : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hθV' : θV ≤ curvedHessianRate α j/1728) (V : Field n) (S : Finset (NoiseIndex n j))
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j+1)), (∃ i ∈ S, i ∈ fineSupport n j p) →
+      ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤ θV)
+    (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ curvedRegularRadius α j)
+    (o : S) (B A : S → Vector) (hB : ‖B‖ ≤ curvedRegularRadius α j) :
+    let w (i : S) := rootWeight α n j o i
+    (β*curvedHessianRate α j/8)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z)) B A
+        (scale (fun i => (w i)^2) A) := by
+  intro w
+  let H := fixedLogHamiltonian n j β α V
+  let s := rootWeight α n j o
+  have hR : curvedRegularRadius α j < (1/66:ℝ) :=
+    (min_le_left (1/128:ℝ) _).trans_lt (by norm_num)
+  have hBfull := norm_freezeCoordinates_le S z B (curvedRegularRadius_pos hα j).le hB hz
+  have hH : ContDiffOn ℝ 2 H (Metric.ball 0 (1/66:ℝ)) := by
+    intro x hx
+    have hnorm : ‖x‖ ≤ (1/66:ℝ) := by
+      simpa only [Metric.mem_ball, dist_zero_right] using (Metric.mem_ball.mp hx).le
+    exact (contDiffAt_logHamiltonian n j β α V x (by norm_num : (0:ℝ) ≤ 1/66)
+      le_rfl (fun i => (norm_le_pi_norm x i).trans hnorm)).contDiffWithinAt
+  have hinsert (W : NoiseIndex n j → ℝ) :
+      insertCoordinates S (scale (fun i : S => W i) A) = scale W (insertCoordinates S A) := by
+    funext i
+    by_cases hi : i ∈ S <;> simp [scale, hi]
+  have hm : mass (scale w A) = mass (scale s (insertCoordinates S A)) := by
+    rw [← hinsert s]
+    exact (sum_norm_sq_insertCoordinates S (scale w A)).symm
+  change _ ≤ fderiv ℝ (fderiv ℝ (fun x => H (insertCoordinates S x +
+    (fun i => if i ∈ S then 0 else z i)))) B A (scale (fun i => (w i)^2) A)
+  rw [hessian_comp_affine_apply_on_open H (insertCoordinates S) _ Metric.isOpen_ball hH,
+    hinsert (fun i => (s i)^2), hm]
+  · have h := fixedLogHamiltonian_weighted_curved_gap_at_on_support hα hα8 n j hβ hthermal
+      V S (freezeCoordinates S z B) (insertCoordinates S A)
+      (fun i hi => by simp [hi]) (fun i => (norm_le_pi_norm _ i).trans hBfull)
+      (fun p _ hp => (hV p hp).trans hθV') (origin n j o)
+      (weightRate_pos hα j).le le_rfl
+    have hg : 0 ≤ β*curvedHessianRate α j := by
+      exact mul_nonneg (by linarith) (curvedHessianRate_pos hα j).le
+    exact le_trans (mul_le_mul_of_nonneg_right (by linarith only [hg])
+      (sum_nonneg fun _ _ => sq_nonneg _)) h
+  · simpa only [Metric.mem_ball, dist_zero_right, freezeCoordinates] using hBfull.trans_lt hR
+
+/-- The pinned log-history cost has a stationary point inside the regular
+cap when its interacting reference curvature and its held logs satisfy
+the stated margin. Retained plaquettes outside the free region's
+interaction supports do not enter the hypothesis. -/
+theorem exists_pinned_stationary_center_on_support (n j : ℕ) {α β θV θP r : ℝ}
     (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
     (hr : 0 < r) (hr' : r ≤ curvedRegularRadius α j)
     (hθV : 0 ≤ θV) (hθV' : θV ≤ curvedHessianRate α j/1728)
     (hθP : 0 ≤ θP) (hθP' : θP ≤ r)
     (hmargin : centerDisplacementBound α j θV θP ≤ r/2)
-    (V : Field n)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θV)
-    (S : Finset (NoiseIndex n j)) (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ θP) :
-    ∃ b : HistoryTangent n j,
-      (∀ i ∉ S, b i = z i) ∧
-      (∀ i ∈ S, ‖b i‖ ≤ centerDisplacementBound α j θV θP) ∧
-      (∀ i, ‖b i‖ ≤ r) ∧
-      (∀ i ∈ S, ∀ u, fderiv ℝ (fixedLogHamiltonian n j β α V) b (Pi.single i u) = 0) := by
+    (V : Field n) (S : Finset (NoiseIndex n j))
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j+1)), (∃ i ∈ S, i ∈ fineSupport n j p) →
+      ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤ θV)
+    (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ θP) :
+    let H := fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z
+    ∃ B : S → Vector, (∀ i, ‖B i‖ ≤ centerDisplacementBound α j θV θP) ∧
+      IsMinOn H (Metric.closedBall 0 r) B ∧ fderiv ℝ H B = 0 := by
+  intro H₀
   let H := frozenTiltedLogHamiltonian β α 0 V ∅ (0 : HistoryTangent n j) S z
+  have hH₀ : H = H₀ := frozenTiltedLogHamiltonian_zero β α V ∅ 0 S z
+  rw [← hH₀]
   let κ := β*curvedHessianRate α j/8
   let F := 18*θV+rowBudget*θP
   let M := (noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 (2*weightRate α j)
@@ -250,14 +355,15 @@ theorem exists_pinned_stationary_center (n j : ℕ) {α β θV θP r : ℝ}
     have hseg (t : ℝ) (ht : t ∈ Icc (0:ℝ) 1) : ‖t • B‖ ≤ r := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1]
       exact (mul_le_of_le_one_left (norm_nonneg _) ht.2).trans (ha B hB)
-    have hgrad := weighted_gradient_lower H w B (fun t ht => hreg _ (hseg t ht))
-      (fun t ht => frozenTiltedLogHamiltonian_weighted_gap hα hα8 hβ hthermal V
-        (fun p => (hV p).trans hθV') ∅ 0 S z (fun i hi => (hz i hi).trans (hθP'.trans hr'))
-        le_rfl (by positivity) o (t • B) B ((hseg t ht).trans hr'))
+    have hgrad := weighted_gradient_lower H w B (fun t ht => hreg _ (hseg t ht)) (fun t ht => by
+      rw [show H = fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z from
+        frozenTiltedLogHamiltonian_zero β α V ∅ 0 S z]
+      exact frozenLogHamiltonian_weighted_gap_on_support n j hα hα8 hβ hthermal hθV' V S hV z
+        (fun i hi => (hz i hi).trans (hθP'.trans hr')) o (t • B) B ((hseg t ht).trans hr'))
     have hs : |fderiv ℝ H 0 (scale (fun i => (w i)^2) B)| ≤
         (β*F)*∑ i, (w i)^2*‖B i‖ := by
-      have hb := pinnedLogHamiltonian_zero_force_le n j hβ hα.le hα8 hθV hθP
-        (hθP'.trans hrSmall) V hV S z hz (scale (fun i => (w i)^2) B)
+      have hb := pinnedLogHamiltonian_zero_force_le_on_support n j hβ hα.le hα8 hθV hθP
+        (hθP'.trans hrSmall) V S hV z hz (scale (fun i => (w i)^2) B)
       rw [show H = fixedLogHamiltonian n j β α V ∘ freezeCoordinates S z from
         frozenTiltedLogHamiltonian_zero β α V ∅ 0 S z]
       simpa only [F, scale, norm_smul, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (w _))] using hb
@@ -289,18 +395,41 @@ theorem exists_pinned_stationary_center (n j : ℕ) {α β θV θP r : ℝ}
     mem_of_superset (Metric.isOpen_ball.mem_nhds (by simpa only [Metric.mem_ball,dist_zero_right] using hBn))
       Metric.ball_subset_closedBall
   have hstat : fderiv ℝ H B = 0 := (hmin.isLocalMin hnhds).fderiv_eq_zero
+  exact ⟨B,hsize,hmin,hstat⟩
+
+/-- The stationary center under a common retained curvature threshold. -/
+theorem exists_pinned_stationary_center (n j : ℕ) {α β θV θP r : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hr : 0 < r) (hr' : r ≤ curvedRegularRadius α j)
+    (hθV : 0 ≤ θV) (hθV' : θV ≤ curvedHessianRate α j/1728)
+    (hθP : 0 ≤ θP) (hθP' : θP ≤ r)
+    (hmargin : centerDisplacementBound α j θV θP ≤ r/2)
+    (V : Field n)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θV)
+    (S : Finset (NoiseIndex n j)) (z : HistoryTangent n j) (hz : ∀ i ∉ S, ‖z i‖ ≤ θP) :
+    ∃ b : HistoryTangent n j,
+      (∀ i ∉ S, b i = z i) ∧
+      (∀ i ∈ S, ‖b i‖ ≤ centerDisplacementBound α j θV θP) ∧
+      (∀ i, ‖b i‖ ≤ r) ∧
+      (∀ i ∈ S, ∀ u, fderiv ℝ (fixedLogHamiltonian n j β α V) b (Pi.single i u) = 0) := by
+  obtain ⟨B,hB,_,hstat⟩ := exists_pinned_stationary_center_on_support n j hα hα8 hβ hthermal
+    hr hr' hθV hθV' hθP hθP' hmargin V S
+    (fun p _ => referenceFamily_chord n V hθV hV (j+1) p) z hz
   let b := freezeCoordinates S z B
-  have hb (i : NoiseIndex n j) : ‖b i‖ ≤ r :=
-    (norm_le_pi_norm b i).trans (norm_freezeCoordinates_le S z B hr.le hBn.le
-      (fun k hk => (hz k hk).trans hθP'))
+  have hb (i : NoiseIndex n j) : ‖b i‖ ≤ r := by
+    rw [show b i = freezeCoordinates S z B i from rfl, freezeCoordinates_apply]
+    split_ifs with hi
+    · exact (hB ⟨i,hi⟩).trans (hmargin.trans (by linarith))
+    · exact (hz i hi).trans hθP'
   refine ⟨b, fun i hi => by simp only [b, freezeCoordinates_apply, dite_eq_right hi],
-    fun i hi => by simpa only [b, freezeCoordinates_apply, dite_eq_left hi] using hsize ⟨i,hi⟩, hb, ?_⟩
+    fun i hi => by simpa only [b, freezeCoordinates_apply, dite_eq_left hi] using hB ⟨i,hi⟩, hb, ?_⟩
   intro i hi u
   have hH : DifferentiableAt ℝ (fixedLogHamiltonian n j β α V) b :=
-    (contDiffAt_logHamiltonian n j β α V b hr.le hrSmall hb).differentiableAt (by norm_num)
+    (contDiffAt_logHamiltonian n j β α V b hr.le (hr'.trans (curvedRegularRadius_le α j))
+      hb).differentiableAt (by norm_num)
   rw [← insertCoordinates_single S ⟨i,hi⟩ u,
-    ← fderiv_comp_freezeCoordinates_apply S z (fixedLogHamiltonian n j β α V) B _ hH,
-    ← frozenTiltedLogHamiltonian_zero β α V ∅ 0 S z]
+    ← fderiv_comp_freezeCoordinates_apply S z (fixedLogHamiltonian n j β α V) B _ hH]
   exact congrArg (fun L : (S → Vector) →L[ℝ] ℝ => L (Pi.single ⟨i,hi⟩ u)) hstat
 
 end Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryCenter

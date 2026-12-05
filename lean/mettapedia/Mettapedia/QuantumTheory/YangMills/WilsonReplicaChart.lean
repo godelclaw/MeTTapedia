@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonReplicaPaths
+import Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryCenter
 
 /-!
 # Exact regular Wilson shell estimates
@@ -46,16 +47,18 @@ open WilsonHistoryLocalConfinement (upperCostFactor upperCostFactor_pos curvedHe
   curvedRegularRadius fluctuationPlaquettes retainedPlaquette referenceFamily_action_le_retainedPlaquette
   referenceDebit referenceDebit_le_of_retained)
 open WilsonWeightedHistoryHessian (rowBudget curvedRegularRadius_le)
+open WilsonWeightedHistoryCenter (centerDisplacementBound exists_pinned_stationary_center_on_support)
 open SU2WilsonAveragedFiniteEnergy (fixedWeight_pos)
 open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian exp_neg_fixedLogHamiltonian)
-open SU2WilsonAveragedSmallFieldVariance (exp_freeze)
-open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply closedBallPiInclusion)
+open SU2WilsonAveragedSmallFieldVariance (exp_freeze contDiffAt_logHamiltonian)
+open Mettapedia.ProbabilityTheory.LogConcave (freezeCoordinates freezeCoordinates_apply closedBallPiInclusion
+  contDiff_freezeCoordinates norm_freezeCoordinates_le)
 open Mettapedia.ProbabilityTheory.ConditionalMoments (measurePreserving_tilted_measurable tilted_add_const)
 open WilsonCollarSpatial (Chart HistoryBoundsOn affineWeight abs_affineExpectation_sub_le)
 open WilsonCollarNormalization (chartBall_eq_potential_lt)
 open WilsonCollarPartition (interactingCostMap exteriorCost fixedCost_eq_interacting_add_exterior
   exteriorCost_update_eq abs_interactingCost_sub_le interactingCostMap_sub_depends
-  interactingCost_rectangle regionalLogPartition interactingWeight_eq_of_collar)
+  interactingCost_rectangle regionalLogPartition interactingWeight_eq_of_collar interactingWeight_apply)
 open WilsonReplicaPartition (abs_regionalLogPartition_mixed_le_of_covariance
   disjoint_touching_singletons_of_far patchedExterior patchedExterior_apply earlierBall earlierBall_mono
   exteriorIncrement shellIncrement abs_regional_shellIncrement_le shellActivation shellActivation_spec
@@ -735,6 +738,114 @@ theorem referenceDebit_le_in_retained_neighborhood (n j : ℕ) (V : Field n)
   rintro p ⟨i,hi,hip⟩
   exact hV _ ⟨i,hi,retainedPlaquette_dist_le_of_fineSupport n j p i hip⟩
 
+private theorem referenceFamily_chord_le_on_region (n j : ℕ) (V : Field n)
+    (D : Finset (NoiseIndex n j)) {θ : ℝ}
+    (hV : ∀ p : Plaquette 4 n, (∃ i ∈ D, dist (origin n j i) (p.1,0) ≤ 2) →
+      ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
+    (p : Plaquette 4 (scaleIndex n (j+1))) (hp : ∃ i ∈ D, i ∈ fineSupport n j p) :
+    ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤ θ := by
+  obtain ⟨i,hi,hip⟩ := hp
+  have hc := hV (retainedPlaquette n (j+1) p)
+    ⟨i,hi,retainedPlaquette_dist_le_of_fineSupport n j p i hip⟩
+  apply le_trans _ hc
+  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  rw [norm_quaternion_sub_one_sq, norm_quaternion_sub_one_sq]
+  have hh := referenceFamily_action_le_retainedPlaquette n V (j+1) p
+  simp only [plaquetteAction_apply] at hh
+  exact mul_le_mul_of_nonneg_left hh (by norm_num)
+
+/-- The exact zero-source cap cost has a stationary minimum inside half
+the cap. Only retained faces within two projected steps and pins on the
+interacting collar enter the smallness hypotheses. -/
+theorem exists_regionalCap_stationary_center {n j : ℕ} {β α r θV θP : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (hr : 0 < r) (hrbound : 3*r ≤ curvedRegularRadius α j)
+    (hθV : 0 ≤ θV) (hθV' : θV ≤ curvedHessianRate α j/1728)
+    (hθP : 0 ≤ θP) (hθP' : θP ≤ r)
+    (hmargin : centerDisplacementBound α j θV θP ≤ r/2)
+    (V : Field n) (D : Finset (NoiseIndex n j))
+    (hV : ∀ p : Plaquette 4 n, (∃ i ∈ D, dist (origin n j i) (p.1,0) ≤ 2) →
+      ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θV)
+    (X : NoiseConfig n j)
+    (hX : ∀ i ∈ collar n j D, i ∉ D → X i ∈ chartBall θP) :
+    let H := fun A : D → Vector =>
+      interactingCostMap β α V D X (fun i => expChart (A i)) - Real.log (productJacobian A)
+    ∃ B : D → Vector, (∀ i, ‖B i‖ ≤ centerDisplacementBound α j θV θP) ∧
+      IsMinOn H (Metric.closedBall 0 r) B ∧ HasFDerivAt H (0 : (D → Vector) →L[ℝ] ℝ) B := by
+  intro H
+  have hr' : r ≤ curvedRegularRadius α j := by linarith
+  have hrπ : r < Real.pi := by
+    have hb := hr'.trans (curvedRegularRadius_le α j)
+    linarith only [hb, Real.pi_gt_three]
+  let z (i : NoiseIndex n j) : Vector := if i ∈ collar n j D \ D then logChart (X i) else 0
+  have hz (i : NoiseIndex n j) : ‖z i‖ ≤ θP := by
+    unfold z
+    split_ifs with hi
+    · exact (norm_logChart_lt_of_mem_chartBall (hθP'.trans hrπ.le)
+        (hX i (mem_sdiff.mp hi).1 (mem_sdiff.mp hi).2)).le
+    · simpa only [norm_zero] using hθP
+  have hfaces := referenceFamily_chord_le_on_region n j V D hV
+  have hβ0 : 0 ≤ β := (by norm_num : (0 : ℝ) ≤ 1).trans hβ
+  let bounds := HistoryBoundsOn.curved hα hα8 hβ hthermal V D
+    (fun p _ hp => (hfaces p hp).trans hθV') (budget := 2*β) (by positivity) (fun p => by
+      rw [plaquetteAction_apply]
+      exact (mul_le_mul_of_nonneg_left (potential_bounds _).2 hβ0).trans_eq (mul_comm β 2))
+  let R : Chart Unit :=
+    { n := n, j := j, α := α, width_pos := hα, β := β, retained := V,
+      region := D, bounds := bounds, r := r, radius_pos := hr, radius_le := hrbound,
+      exterior := fun _ => z,
+      exterior_le := fun _ i _ => (hz i).trans (hθP'.trans hr'),
+      coefficient := fun _ => 1, coefficient_nonneg := fun _ => zero_le_one,
+      coefficient_sum := by simp }
+  have hcollar (i : NoiseIndex n j) (hi : i ∈ collar n j D) (hD : i ∉ D) :
+      exteriorGroup R () i = X i := by
+    obtain ⟨v,hv,hvX⟩ := hX i hi hD
+    have hv' : ‖v‖ < θP := by simpa only [Metric.mem_ball,dist_zero_right] using hv
+    have he : expChart (logChart (X i)) = X i := by
+      rw [← hvX, logChart_expChart (hv'.trans_le (hθP'.trans hrπ.le))]
+    simpa only [exteriorGroup, R, z, ite_eq_left (mem_sdiff.mpr ⟨hi,hD⟩)] using he
+  have hcompare (A : D → Vector) (hA : A ∈ Metric.closedBall 0 r) :
+      R.component () A = H A + exteriorOffset R () := by
+    have hnorm : ‖A‖ ≤ r := by simpa only [Metric.mem_closedBall, dist_zero_right] using hA
+    have hcost := component_eq_on_chart R () A
+      (fun i => (norm_le_pi_norm A i).trans_lt (hnorm.trans_lt hrπ))
+    have hw := congrArg (fun w : C(D → SU2,ℝ) => w (fun i => expChart (A i)))
+      (interactingWeight_eq_of_collar β α V D (exteriorGroup R ()) X hcollar)
+    simp only [interactingWeight_apply] at hw
+    have he : interactingCostMap β α V D (exteriorGroup R ()) (fun i => expChart (A i)) =
+        interactingCostMap β α V D X (fun i => expChart (A i)) :=
+      neg_injective (Real.exp_injective hw)
+    rw [he] at hcost
+    exact (by dsimp only [H]; linarith only [hcost])
+  obtain ⟨B,hB,hmin,hstat⟩ := exists_pinned_stationary_center_on_support n j hα hα8 hβ hthermal
+    hr hr' hθV hθV' hθP hθP' hmargin V D hfaces z (fun i _ => hz i)
+  have hBnorm : ‖B‖ < r :=
+    ((pi_norm_le_iff_of_nonneg (by positivity : 0 ≤ r/2)).mpr
+      (fun i => (hB i).trans hmargin)).trans_lt (by linarith)
+  have hBmem : B ∈ Metric.closedBall 0 r := by
+    simpa only [Metric.mem_closedBall, dist_zero_right] using hBnorm.le
+  refine ⟨B,hB,?_,?_⟩
+  · intro A hA
+    have hm : R.component () B ≤ R.component () A := hmin hA
+    rw [hcompare B hBmem, hcompare A hA] at hm
+    exact le_of_add_le_add_right hm
+  · have hfull := norm_freezeCoordinates_le D z B hr.le hBnorm.le
+      (fun i _ => (hz i).trans hθP')
+    have hdiff := ((contDiffAt_logHamiltonian n j β α V (freezeCoordinates D z B) hr.le
+      (hr'.trans (curvedRegularRadius_le α j)) (fun i => (norm_le_pi_norm _ i).trans hfull)).comp B
+      (contDiff_freezeCoordinates D z).contDiffAt).differentiableAt (by norm_num)
+    have hderiv : HasFDerivAt (R.component ()) (0 : (D → Vector) →L[ℝ] ℝ) B := by
+      rw [← hstat]
+      exact hdiff.hasFDerivAt
+    have heq : H =ᶠ[𝓝 B] fun A => R.component () A - exteriorOffset R () := by
+      have hball : Metric.closedBall (0 : D → Vector) r ∈ 𝓝 B :=
+        mem_of_superset (Metric.isOpen_ball.mem_nhds (by simpa only [Metric.mem_ball,dist_zero_right]
+          using hBnorm)) Metric.ball_subset_closedBall
+      filter_upwards [hball] with A hA
+      rw [hcompare A hA, add_sub_cancel_right]
+    exact (hderiv.sub_const (exteriorOffset R ())).congr_of_eventuallyEq heq
+
 /-- Positive shell splits of the actual regular-cap integral with local
 curvature, including the original exterior profiles. The smallness
 assumptions are confined to retained faces near `D` and to its
@@ -765,16 +876,7 @@ theorem curved_shellActivation_on_collar {n j : ℕ} {β α r : ℝ}
   have hInherited (p : Plaquette 4 (scaleIndex n (j+1))) (_ : p ∉ fluctuationPlaquettes n j)
       (hp : ∃ i ∈ D, i ∈ fineSupport n j p) :
       ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤
-        curvedHessianRate α j/1728 := by
-    obtain ⟨i,hi,hip⟩ := hp
-    have hc := hV (retainedPlaquette n (j+1) p)
-      ⟨i,hi,retainedPlaquette_dist_le_of_fineSupport n j p i hip⟩
-    apply le_trans _ hc
-    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-    rw [norm_quaternion_sub_one_sq, norm_quaternion_sub_one_sq]
-    have hh := referenceFamily_action_le_retainedPlaquette n V (j+1) p
-    simp only [plaquetteAction_apply] at hh
-    exact mul_le_mul_of_nonneg_left hh (by norm_num)
+        curvedHessianRate α j/1728 := referenceFamily_chord_le_on_region n j V D hV p hp
   let bounds := HistoryBoundsOn.curved hα hα8 hβ hthermal V D hInherited
     (budget := 2*β) (by positivity) (fun p => by
       rw [plaquetteAction_apply]

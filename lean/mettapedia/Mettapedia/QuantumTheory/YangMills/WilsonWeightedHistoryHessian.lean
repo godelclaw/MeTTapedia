@@ -30,10 +30,11 @@ namespace Mettapedia.QuantumTheory.YangMills.WilsonWeightedHistoryHessian
 
 open StrongCouplingCrossing (Plaquette linkAt holonomy)
 open SU2WilsonAveragedBlock (Field)
-open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight)
+open SU2WilsonAveragedFixedRoot (fixedCost fixedWeight referenceFamily)
+open WilsonDyadicGeometry (scaleIndex)
 open SU2WilsonAveragedRootedHistory (NoiseIndex)
 open SU2WilsonAveragedHaarHistory (HistoryTangent)
-open SU2WilsonAveragedRegional (FactorIndex factorSupport card_factorSupport_le
+open SU2WilsonAveragedRegional (FactorIndex factorSupport card_factorSupport_le fineSupport
   factor_incidence_le fixedCost_eq_sum_factorValue)
 open SU2WilsonAveragedResolvent (origin)
 open SU2WilsonAveragedPressure (noiseMultiplicity)
@@ -45,7 +46,8 @@ open SU2WilsonAveragedSmallFieldHessian (fixedLogHamiltonian fixedChartCost deri
   exp_neg_fixedLogHamiltonian)
 open SU2WilsonAveragedSmallFieldVariance (contDiffAt_logHamiltonian)
 open WilsonHistoryLocalConfinement (curvedHessianRate curvedHessianRate_pos
-  curvedRegularRadius curvedRegularRadius_pos fixedLogHamiltonian_curved_gap)
+  curvedRegularRadius curvedRegularRadius_pos fixedLogHamiltonian_curved_gap_on_support
+  fluctuationPlaquettes referenceFamily_chord_le)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
 open WilsonCurrentScoreForcing (chartFactor mask mask_apply)
 open WilsonCurrentScoreRemainder (analytic_chartFactor factorFourthBudget factorFourthBudget_pos)
@@ -325,15 +327,19 @@ theorem sum_rootWeight_sq_le {α : ℝ} (hα : 0 < α) (n j : ℕ) (o : NoiseInd
 theorem curvedRegularRadius_le (α : ℝ) (j : ℕ) : curvedRegularRadius α j ≤ 1/66 :=
   (min_le_left (1/128:ℝ) _).trans (by norm_num)
 
-/-- The mixed weighted form of the actual normalized log Hamiltonian
-retains a positive reserve at curved retained fields at every smaller nonnegative weight rate. -/
-theorem fixedLogHamiltonian_weighted_curved_gap_at {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+/-- The weighted Hessian retains its reserve on directions supported in
+`S` using the inherited curvature bound only on faces that read `S`. -/
+theorem fixedLogHamiltonian_weighted_curved_gap_at_on_support {α β : ℝ}
+    (hα : 0 < α) (hα8 : α ≤ 8)
     (n j : ℕ) (hβ : 1 ≤ β)
     (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
-    (V : Field n) (B A : HistoryTangent n j)
+    (V : Field n) (S : Finset (NoiseIndex n j)) (B A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0)
     (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
-    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
-      curvedHessianRate α j/1728) (o : StrongCouplingCrossing.Link 4 n)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j+1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+      ‖quaternion (holonomy (fun i => referenceFamily n V (j+1) (linkAt p i))) - 1‖ ≤
+        curvedHessianRate α j/1728) (o : StrongCouplingCrossing.Link 4 n)
     {η : ℝ} (hη : 0≤η) (hηrate : η≤weightRate α j) :
     let w (i : NoiseIndex n j) := localWeight η o (origin n j i)
     (β*curvedHessianRate α j/4)*mass (scale w A) ≤
@@ -349,7 +355,10 @@ theorem fixedLogHamiltonian_weighted_curved_gap_at {α β : ℝ} (hα : 0 < α) 
   have hH : ContDiffAt ℝ 2 H B := contDiffAt_logHamiltonian n j β α V B
     (curvedRegularRadius_pos hα j).le hR hB
   have hlow : (β*γ/2)*mass (scale w A) ≤ fderiv ℝ (fderiv ℝ H) B (scale w A) (scale w A) := by
-    have h := fixedLogHamiltonian_curved_gap hα j hthermal n V B (scale w A) hB hV
+    have hzero (i : NoiseIndex n j) (hi : i ∉ S) : scale w A i = 0 := by
+      simp [scale, hA i hi]
+    have h := fixedLogHamiltonian_curved_gap_on_support hα j hthermal n V S B (scale w A)
+      hzero hB hV
     rw [deriv2_ray_at hH] at h
     exact h
   have hosc (i k : NoiseIndex n j) (hk : a i k ≠ 0) : |w i-w k| ≤ (8*η)*w k := by
@@ -378,6 +387,22 @@ theorem fixedLogHamiltonian_weighted_curved_gap_at {α β : ℝ} (hα : 0 < α) 
   apply le_trans _ h
   apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
   nlinarith only [mul_le_mul_of_nonneg_left hbudget hβ0]
+
+/-- The weighted Hessian under a common retained curvature threshold. -/
+theorem fixedLogHamiltonian_weighted_curved_gap_at {α β : ℝ} (hα : 0 < α) (hα8 : α ≤ 8)
+    (n j : ℕ) (hβ : 1 ≤ β)
+    (hthermal : 4*(4194304+64*Real.exp 2)/curvedHessianRate α j ≤ β)
+    (V : Field n) (B A : HistoryTangent n j)
+    (hB : ∀ i, ‖B i‖ ≤ curvedRegularRadius α j)
+    (hV : ∀ p : Plaquette 4 n, ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤
+      curvedHessianRate α j/1728) (o : StrongCouplingCrossing.Link 4 n)
+    {η : ℝ} (hη : 0≤η) (hηrate : η≤weightRate α j) :
+    let w (i : NoiseIndex n j) := localWeight η o (origin n j i)
+    (β*curvedHessianRate α j/4)*mass (scale w A) ≤
+      fderiv ℝ (fderiv ℝ (fixedLogHamiltonian n j β α V)) B A (scale (fun i => (w i)^2) A) :=
+  fixedLogHamiltonian_weighted_curved_gap_at_on_support hα hα8 n j hβ hthermal V univ B A
+    (by simp) hB (fun p _ _ => referenceFamily_chord_le n V
+      (div_nonneg (curvedHessianRate_pos hα j).le (by norm_num)) hV (j+1) p) o hη hηrate
 
 /-- The mixed weighted form of the actual normalized log Hamiltonian
 retains a positive reserve at curved retained fields. -/

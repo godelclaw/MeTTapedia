@@ -97,12 +97,13 @@ lemma rootedAmplitude_sum (n : ℕ) (a : RootIndex n → ℝ) :
     rw [dite_eq_right j.property]
   simp only [ht, hc, sum_const_zero, zero_add]
 
-/-- The actual nonflat Wilson force is local in the retained curvature.
-The constant precedes volume, retained field and all rotation directions. -/
-theorem action_force_bound (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
-    (hV : ∀ p : Plaquette 4 n,
-      ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
-    (A : Tangent n) :
+/-- Only fine reference plaquettes incident to the varied links enter
+the bound on the actual Wilson force at alignment. -/
+theorem action_force_bound_of_active_chord (n : ℕ) (V : Field n) {θ : ℝ}
+    (A : Tangent n)
+    (hV : ∀ p : Plaquette 4 (doubleIndex n),
+      (∃ i : Fin 4, rootedAmplitude n (fun k => 3 * ‖A k‖) (linkAt p i) ≠ 0) →
+      ‖quaternion (holonomy (fun i => referenceLift V (linkAt p i))) - 1‖ ≤ θ) :
     |fderiv ℝ (fun B : Tangent n =>
       SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (rootedChart n V B)) 0 A| ≤
       18 * θ * ∑ i, ‖A i‖ := by
@@ -116,8 +117,14 @@ theorem action_force_bound (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
   have hb (p : Plaquette 4 (doubleIndex n)) :
       |deriv (fun t => potential (holonomy (fun i => U t (linkAt p i)))) 0| ≤
         θ * ∑ i : Fin 4, a (linkAt p i) := by
-    apply potential_first_bound (hj p).left
-    simpa only [U, zero_smul, rootedChart_zero] using fine_reference_chord V hθ hV p
+    by_cases h : ∃ i : Fin 4, a (linkAt p i) ≠ 0
+    · apply potential_first_bound (hj p).left
+      simpa only [U, zero_smul, rootedChart_zero] using hV p h
+    · have hsum : (∑ i : Fin 4, a (linkAt p i)) = 0 := by
+        exact sum_eq_zero fun i _ => not_not.mp (fun hi => h ⟨i, hi⟩)
+      have hd := potential_first_bound (hj p).left
+        (le_rfl : ‖quaternion (holonomy (fun i => U 0 (linkAt p i))) - 1‖ ≤ _)
+      simpa only [hsum, mul_zero] using hd
   have hd : deriv (fun t => SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (U t)) 0 =
       fderiv ℝ (fun B : Tangent n =>
         SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (rootedChart n V B)) 0 A := by
@@ -149,6 +156,16 @@ theorem action_force_bound (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
       rw [← mul_sum, sum_linkAt_total, rootedAmplitude_sum]
       simp only [← mul_sum]
       ring
+
+/-- The Wilson force bound under a common retained curvature threshold. -/
+theorem action_force_bound (n : ℕ) (V : Field n) {θ : ℝ} (hθ : 0 ≤ θ)
+    (hV : ∀ p : Plaquette 4 n,
+      ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ ≤ θ)
+    (A : Tangent n) :
+    |fderiv ℝ (fun B : Tangent n =>
+      SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) (rootedChart n V B)) 0 A| ≤
+      18 * θ * ∑ i, ‖A i‖ :=
+  action_force_bound_of_active_chord n V A (fun p _ => fine_reference_chord V hθ hV p)
 
 def hamiltonian (n : ℕ) (β α : ℝ) (V : Field n) (B : Tangent n) : ℝ :=
   fixedLogHamiltonian n 0 β α V B
