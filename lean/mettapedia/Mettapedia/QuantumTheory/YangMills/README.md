@@ -5418,8 +5418,13 @@ older and current masks, and proves the older mask change for disjoint
 enlarged releases. The analytic masked Schur comparison gives the
 capped reference pressure with rough distant pins. It yields supported
 reference cap restoration with a four-response row bounded by
-`C*beta^(-2)`. Matching the two regular capped pressures with the exact
-older trial and summing the physical sectors remain open.
+`C*beta^(-2)`. The affine Gaussian subtraction keeps the older force in
+the shifted current force. [`WilsonAnnularComparison`](WilsonAnnularComparison.lean)
+checks averaging with the exact uncut older trial law. The analytic
+regular comparison gives a supported bulk row `C*beta^(-1/4)` through
+four responses and a scalar bound on the exterior remainder, with the
+original trial cap probability present. The supported exterior
+responses and signed physical sectors remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

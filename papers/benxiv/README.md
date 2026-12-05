@@ -1995,8 +1995,13 @@ normalization bound.
 checks the exact older and current masks in the determinant and inverse,
 and their localized changes. The analytic application gives a supported
 capped pressure and angular cap restoration for the completed reference
-with rough distant pins. Matching the regular actual and reference
-pressures with the older trial remains part of the signed physical sum.
+with rough distant pins. Its affine force identity keeps the older
+shift in the current pairing. [Annular comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAnnularComparison.lean)
+verifies the exact uncut older trial average. With both sources the
+matched regular bulk has a supported analytic four-response bound.
+The exterior remainder has a scalar bound and retains the original
+trial cap probability. The supported exterior responses and signed
+physical sectors remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

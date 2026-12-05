@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7f7ad3a4e28b34e0dd10ef77c0e7fc51c51f8011/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -101,8 +101,8 @@ Forward plateau and transverse-mode examples rule out surface-only
 debits and fixed exterior chord margins.
 At a fixed next target, thermal halos give a reference-normalized
 four-response price for current marks, and regular annuli screen those
-activities. With rough distant pins, local erasure and a masked Schur
-comparison give supported cap restoration in the exact reference.
+activities. A masked Schur comparison restores the reference caps
+and matches the regular bulk, with the older trial integral retained.
 Other examples exhibit a rough trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
@@ -49422,9 +49422,346 @@ first-response row and the bounded second jet of the chart.
 This controls the reference cap removal
 in the normalization of a physical sector. The remaining
 regular factor is \(Z_H/(\Lambda Z_{R,H})\), with the original
-older trial \(W_2(U^0)\) in \(\Lambda\). Its matched supported
-estimate under rough distal holds and the signed physical
-sum still require comparison of the actual regular pressures.
+older trial \(W_2(U^0)\) in \(\Lambda\).
+
+\paragraph{Matching the regular cap at a fixed older exterior.}
+\label{par:ym-matched-cap-trial}
+Keep the fixed-next-target ensemble of
+\hyperref[par:ym-completed-reference-cap-pressure]{the completed reference},
+including \(\beta-b_*\leq\beta'\leq\beta\), the common outgoing
+kernel and both sources. Write \(x\) for the free current logs in
+\(D\), and set \(U^0=U(0)\). Use the older free mask
+\(O=O(D)\) of the half-halo construction, with relative logs \(y\)
+and older exterior \(\xi\). The free current changes affect the
+older reference lift only on a fixed stencil within \(O\). Thus
+the older exterior has the same Haar coordinates for all \(x\).
+In addition to the thermal halo of \(D\), require the older
+held angles in the collar of \(O\) of width
+\(\lfloor R_\beta/4\rfloor\) to be at most \(A_1\theta\).
+Here \(A_1\) is fixed. The rest of \(\xi\) is unrestricted.
+Increase \(R_\beta\) so this collar width meets the
+two-older-layer cap and moment estimates.
+
+Let \(Z_{A,H}^\xi\) be the actual joint integral with high caps in
+\(D\) and \(O\) at this exterior. Let \(B_O(\xi)\) be the older
+uncut Haar integral on \(O\) at \(U^0,\xi\), with no current
+factor. Write \(B_{O,H}(\xi)\) for its high-cap version, using
+the same older cap factors as the numerator. The term
+\(\beta'E(U^0)\) belongs to the trial, with the exact complete
+winding energy. At the frozen \(p=p_0(1+\log\beta)^2\) there is an
+exact supported comparison
+\begin{equation}\label{eq:ym-older-fiber-matched-cap}
+ \left\|
+ \log\frac{Z_{A,H}^\xi}{B_O(\xi)e^{\beta'E(U^0)}Z_{R,H}}
+ \right\|_{W_2,C^4_\beta}\leq C\beta^{-1/4}.
+\end{equation}
+The cap constants and coupling floor precede volume, masks,
+allowed fields, both source selections and unit frames.
+The older collar assumption concerns this conditional comparison.
+The full exterior integral is given below.
+
+\emph{The Gaussian subtraction at free zero.}
+In the common rooted charts write \(H_o(x,y)\) for the actual
+older negative log weight, including the free older Haar
+densities. Write \(C(x)\) for the exact outgoing cost minus both
+sources and minus the current log-Haar densities. The two
+costs are \(H_o(x,y)+C(x)\) and \(\beta'E(U(x))+C(x)\).
+The older trial cost is exactly \(H_o(0,y)\). In particular
+the constant parts of their Taylor polynomials at free zero
+subtract to zero after including \(\beta'E(U^0)\).
+Let \(J_A\) be the padded joint precision of the first polynomial,
+scaled by \(\beta^{-1}\), \(A_o\) its older principal precision
+and \(S_A\) its current Schur precision. Let \(f_o,f_c\) be
+the two scaled forces, extended by zero off their masks.
+With \(C_{co}\) the padded current-by-older block, the effective
+force is \(F_A=f_c-C_{co}A_o^{-1}f_o\). The trial polynomial
+has exactly \(A_o,f_o\) on the older space. The determinant
+identities and \path{paddedJoint_inverse_force_quadratic}
+in \ymlean{WilsonMaskedReferenceCovariance} give
+\begin{equation}\label{eq:ym-cap-affine-gaussian-ratio}
+ \log\frac{Z_{G,A}^\xi}{Z_{G,o}^\xi e^{\beta'E(U^0)}Z_{G,R}}
+ = -\frac12\log\frac{\det S_A}{\det P_R}
+   +\frac{\beta}{2}
+       \big(F_A^{\mathsf T}S_A^{-1}F_A-f_R^{\mathsf T}P_R^{-1}f_R\big).
+\end{equation}
+The Gaussian phase-space factors split by free dimensions.
+Every Haar constant remains in the free-zero costs. The
+older affine correction in \(F_A\) can be of thermal size
+even at the trial, so its subtraction is part of the identity.
+
+\emph{The precision and the first jet of the effective force.}
+For \(S_A\) use the short joint comparison of
+\eqref{eq:ym-completed-reference-cap-pressure} plus the actual
+older radial and Haar derivatives. They have normalized
+finite-stencil rows \(O(\beta^{-1})\) in the thermal stencils.
+The complete selected source belongs to the current block of
+both \(S_A\) and \(P_R\), where it cancels in their difference.
+It is a supported perturbation in each inverse. The argument
+of \eqref{eq:ym-completed-reference-cap-determinant} therefore
+gives an endpoint row
+\[
+ \|P_R-S_A\|_{\mathrm{end},W_6}
+    \leq C\big[\theta+(1-q)+\beta^{-1}+e^{-cR_\beta}\big],
+ \qquad q=\beta'/\beta.
+\]
+The row also holds for incidence at interior reads with a
+fixed weight margin. Integrate the exact trace derivative
+along the straight interpolation of these two positive
+precisions. The same supported inverse series converges
+on this interpolation at a common floor. It pays the
+determinant difference in \eqref{eq:ym-cap-affine-gaussian-ratio}.
+
+In the effective force difference the outgoing, current Haar
+and source forces cancel at free zero. Remove the older
+radial and Haar derivatives temporarily. Their force rows
+cost \(O(\beta^{-1})\), and the change to the inverse and cross
+block in the effective force costs \(O(\beta^{-1})\) on the
+bounded older force. For the remaining classical comparison
+use the lifted labels of \(f_c-C_{co}A_o^{-1}f_o\). A label
+anchored at a free current root and having all reads within
+projected distance \(R_\beta/4\) sees the full older mask
+and no held older value. Its classical factors are the
+ones with both older levels free, evaluated at older zero.
+Other labels have projected length at least a fixed
+multiple of \(R_\beta\), and cost \(O(e^{-cR_\beta})\)
+by the spare supported weight. The older data used in
+active short stencils obey the stated halo bounds.
+
+Here is the jet cancellation for the full older comparison.
+Regard its effective first response as a function of the
+ordinary current field \(U\), before restriction to the free
+current directions. At identity both classical forces are zero.
+The derivative of the effective first response there is
+the derivative of \(f_c-C_{co}A_o^{-1}f_o\) with the
+matrices frozen in the second term, since \(f_o=0\).
+This is the derivative of the stationary older response.
+Indeed the first displacement of the older stationary point
+in a current direction \(a\) solves
+\(A_o\,y'=-D_a f_o\). At identity its derivative in the
+current force contributes \(C_{co}y'\).
+The resulting current linear map equals the Hessian of
+\(E=\operatorname{integerEnergy}(1,\mathrm{univ})\)
+by \path{integerEnergy_hessian_eq_generated}.
+The force and first jet therefore cancel after summing the
+lifted labels at each output and input link, by
+\path{eq_zero_of_periodization}. The cancelled value and
+first jet have \(q=1\). Restoring \(q\) costs
+\(C(1-q)\theta\) by the full winding force row.
+
+Use the common endpoint gauges of
+\eqref{eq:ym-lifted-remainders} for this force comparison.
+The lifted classical labels are covariant at their output
+link. Their identity values vanish by constant gauge
+covariance. Their common linear terms cancel at each
+lifted input link as above. Subtract the linear term for
+each label in its local path gauge and add the two ordered
+endpoint corrections to the common path gauge. The
+pure-gauge linear increments vanish in each label.
+In a label of length cost \(b\), the path loops require
+at most \(C(1+b)^2\) plaquettes and are within
+\(C(1+b)^2\theta\) of identity in chord distance.
+The Taylor and endpoint corrections are quadratic in this
+bound. For a winding pair, the two extra axial paths to the
+endpoints of an input read have total coordinate length
+at most \(2b+1\) in the current lattice. The current-plus-next
+read network in the finest labels costs at most \(30b+10\),
+using the \(10\) per current letter attachment bound of the
+short precision argument. The \(W_4\) charge \(120\eta b\)
+leaves a strict margin below \(\delta b/8\).
+For short inverse labels the canonical paths are paid
+block by block in the same \(50000J\) support bound,
+since their additional length and read count is at most
+\(144(4N+64)\) per grouped box. Telescope a differentiated
+polynomial product on its changed blocks and use the
+original residual row on every unmarked block.
+The winding length margin and the short residual geometric
+sum pay the fixed polynomial marking factors. The estimates
+hold in the four ordered thermal slots by first using
+slightly larger local tubes in the fixed comparison gauges.
+
+Choose the logarithmic halo coefficient so that the tail
+\(e^{-cR_\beta}\leq\beta^{-2}\) at the common floor.
+The resulting \(W_4\) force row, including incidence at
+all reads at a slightly lower weight, satisfies
+\begin{equation}\label{eq:ym-cap-effective-force-match}
+ \|F_A-f_R\|\leq C[\theta^2+(1-q)\theta+\beta^{-1}],
+ \qquad
+ \|F_A\|+\|f_R\|\leq C\theta .
+\end{equation}
+The latter bounds use the free-zero force rows and the padded
+inverse. In the force pairing of
+\eqref{eq:ym-cap-affine-gaussian-ratio}, interpolate the two
+forces and use the exact resolvent identity for
+\(S_A^{-1}-P_R^{-1}\). At a spare weight this costs
+\(C[\beta\theta^3+(1-q)\beta\theta^2+\theta]\).
+All free-zero factors outside the current and older masks
+were included before the exact older trial subtraction.
+
+\emph{Removing the older cap in the trial.}
+The actual joint and older trial use the local thermal
+cap pressure \eqref{eq:ym-thermal-cap-signed}. In the
+trial there are no free current directions. The positive
+short precision is the older principal form of the same
+joint problem. Its exact outgoing and current source
+factors are fixed and cancel from the old-cap ratio.
+The reference cap uses \eqref{eq:ym-completed-reference-cap-pressure}.
+Their nonlinear pressure errors are bounded by
+\(C[D_p^3 p^3/\sqrt\beta+D_p e^{-c_Kp^2}]\) at \(W_{5/2}\)
+through four thermal slots, spending the \(W_3/W_{5/2}\)
+margin of their forest input row. With \(B_{O,H}\) in the
+denominator, the Gaussian subtraction and these errors
+give \eqref{eq:ym-older-fiber-matched-cap} at large \(\beta\).
+One can subtract each coefficient at the empty current
+mask with the same older mask, exterior and trial. The
+ratio there is exactly one, so the resulting coefficients
+of this capped-trial comparison read a free current bit.
+
+For \(B_{O,H}/B_O\) use the angular restoration of
+\eqref{eq:ym-connected-angular-log} on the older free roots
+with current field \(U^0\) fixed. The two-layer fixed-root
+moment uses history index one and the actual older law.
+The cap precision, determinant and nonlinear expansions
+are the principal older versions just used. There is no
+auxiliary change in the current mask during the older
+releases. The resulting supported cap correction is at
+most \(C\beta^{-2}\) at \(W_2\) through four responses.
+Adding it gives \eqref{eq:ym-older-fiber-matched-cap} with
+the uncut older interior trial. These coefficients may
+read \(O\) as well as \(D\). The whole comparison uses
+the original base geometry and the actual older pins.
+
+\paragraph{The exterior trial law in the remaining quotient.}
+\label{par:ym-matched-cap-trial-exterior}
+Keep all older roots outside \(O\) and integrate them with
+their original Haar variables. For an exterior factor \(b(\xi)\)
+let \(Z_{H,b}\) be the integral of \(b(\xi)Z_{A,H}^\xi\)
+against that exterior Haar measure. Put
+\[
+ d\nu_0(\xi)=\frac{B_O(\xi)}{W_2(U^0)}\,dH_{O^c}(\xi),
+ \qquad
+ \Xi(\xi)=\frac{Z_{A,H}^\xi}
+                 {B_O(\xi)e^{\beta'E(U^0)}Z_{R,H}}.
+\]
+The density of \(\nu_0\) is the exact older marginal at the
+trial. In particular there is no older angular restriction
+in its normalizer. The identity
+\begin{equation}\label{eq:ym-actual-older-trial-exterior}
+ \frac{Z_{H,b}}{\Lambda Z_{R,H}}=\mathbb E_{\nu_0}[b\,\Xi],
+ \qquad \Lambda=W_2(U^0)e^{\beta'E(U^0)}
+\end{equation}
+holds with all cutoff and boundary factors. This
+normalization identity for a continuous exterior factor
+is checked by \path{matched_ratio_eq_trialExterior} in
+\ymlean{WilsonAnnularComparison}. The Haar group integrals
+also give it for bounded measurable factors. In particular
+the exterior law of the actual joint cap is
+\(\nu_H=\Xi\nu_0/\mathbb E_{\nu_0}\Xi\).
+The pointwise definition of \(\Xi\) applies on the full
+groups, and \eqref{eq:ym-older-fiber-matched-cap} supplies
+its regular-collar coefficient expansion.
+
+Both \(\nu_0\) and \(\nu_H\) have a joint angular price
+on the older exterior collar of \(O\). It also holds with
+any previous product of fixed angular caps whose plateaus
+contain a common ball of radius \(a_P\theta\), with \(a_P>0\)
+chosen before the coupling floor.
+For \(\nu_0\) apply \eqref{eq:ym-full-domain-local-root-moment}
+at \(U^0\) and history index one, on the full older groups.
+For \(\nu_H\), first fix the integrated current \(x\)
+in its high cap. The exact older conditional is the older
+law at \(U(x)\) with the prescribed old caps, including
+those on \(O\). The shell denominator with preceding caps
+retains at least half the upper-precision one-root Haar
+integral at a uniform floor, as in the earlier cap proof.
+In the radius-\(\lfloor R_\beta/8\rfloor\) region around a
+tested collar root the current field equals \(U^0\).
+Indeed its projected distance from \(D\) is at least
+\(\lfloor R_\beta/2\rfloor\) up to the fixed lift stencil.
+Its inherited current plaquette chords are \(O(\theta)\) there
+with a constant independent of the interior cap size.
+Farther fields contribute \(O(\beta^{-1})\) per tested root
+to the exponential debit at the chosen logarithmic width.
+The old exterior angles are in the same coordinates for
+every \(x\). Thus for a sufficiently large fixed \(K_P\)
+and any finite set \(S\) of tested collar roots, both laws
+give the event that all angles exceed \(K_P\theta\) probability
+at most \(e^{-c_Pp^2|S|}\), with a fixed \(c_P>0\).
+For \(\nu_H\) average the conditional probability with its
+actual normalized current marginal. Equivalently, if
+\(b_i=1-g_i\) with \(0\leq g_i\leq1\) and that plateau,
+\begin{equation}\label{eq:ym-older-trial-exterior-angular}
+ \mathbb E_{\nu_0}\prod_{i\in S} b_i\leq e^{-c_Pp^2|S|},
+ \qquad
+ \frac{\mathbb E_{\nu_0}[\Xi\prod_{i\in S}b_i]}
+      {\mathbb E_{\nu_0}\Xi}\leq e^{-c_Pp^2|S|}.
+\end{equation}
+Adding preceding caps in either expression uses its exact
+changed partition. In particular the log normalizer change
+from adding a product of the \(g_i\)'s is at most
+\(2 e^{-c_Pp^2}|S|\) in absolute value under either law.
+This keeps the trial exterior and the actual exterior distinct.
+
+\emph{The part independent of the older exterior.}
+In the capped-trial comparison anchored at \(D\), keep the
+coefficients missing all older held values and denote their sum
+by \(L_D\). These coefficients depend on the prescribed geometry
+and only the current and next data on their declared reads.
+With the same masks every admissible older profile gives the
+same \(L_D\). Every other coefficient touches both a free
+current root and a held older read outside \(O\). Thus the
+\(W_{5/2}/W_2\) margin pays an exponential in \(R_\beta\) on
+these terms. Choose the fixed logarithmic radius coefficient
+also so this penalty is at most \(\beta^{-2}\).
+The older cap-restoration correction on \(O\) from
+\eqref{eq:ym-older-fiber-matched-cap} already has the
+\(C\beta^{-2}\) row. Therefore at a thermal older collar,
+\[
+ \log\Xi(\xi)=L_D+J_D(\xi),\qquad
+ \|L_D\|_{W_2,C^4_\beta}\leq C\beta^{-1/4},\qquad
+ \|J_D\|_{W_2,C^4_\beta}\leq C\beta^{-2}.
+\]
+The two parts of \(J_D\) anchor at current roots of \(D\) and
+older roots of \(O\), respectively.
+
+Let \(\chi_P\) be the product of the exterior collar caps up
+to a support radius \(2K_P\theta\), and take \(A_1=2K_P\)
+before choosing the high caps in the conditional comparison.
+The occupation bound above permits this order.
+The expansion for \(J_D\) holds throughout the support of
+\(\chi_P\), and
+\(|J_D|\leq C\beta^{-2}(|D|+|O|)\) there.
+Let \(b\) be any previous product of the stated angular caps on
+the exterior, including \(b=1\). Apply
+\eqref{eq:ym-older-trial-exterior-angular} successively to the
+product \(\chi_P\) in both exact exterior laws weighted by \(b\).
+In
+\eqref{eq:ym-actual-older-trial-exterior}, \(L_D\) factors
+out of the integral with \(b\chi_P\). Consequently the
+matched quotient satisfies
+\begin{equation}\label{eq:ym-cap-trial-bulk-and-exterior}
+ \begin{split}
+ \log\frac{Z_{H,b}}{\Lambda Z_{R,H}}
+   &=\log\mathbb E_{\nu_0}b+L_D+\mathcal R_{D,b},\\
+ |\mathcal R_{D,b}| &\leq C\beta^{-2}(|D|+|O|)
+                    +4e^{-c_Pp^2}|\partial O|.
+ \end{split}
+\end{equation}
+Here \(\partial O\) is the older collar just tested.
+The remainder is exactly the sum of the actual exterior cap
+restoration, the log probability of \(\chi_P\) under the trial
+weighted by \(b\), and \(\log\mathbb E_{\nu_0\mid b\chi_P}\exp J_D\).
+The notation \(\nu_0\mid b\chi_P\) uses the exact Haar
+normalization of the product of those caps.
+The factor \(\mathbb E_{\nu_0}b\) keeps the original exterior
+trial caps even where the retained inputs are rough.
+Both \(O\) and \(\partial O\) are
+bounded by \(C(1+R_\beta)^4|D|\), also on small tori.
+At the empty current mask the ratio is precisely
+\(\mathbb E_{\nu_0}b\).
+The remaining estimate is a supported response expansion
+of these exact exterior remainder terms, including
+physical good-cutoff contacts. Their scalar price keeps
+the number of free and collar roots explicit.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -57962,6 +58299,15 @@ The analytic argument
 \eqref{eq:ym-completed-reference-cap-pressure}--\eqref{eq:ym-completed-reference-supported-restoration}
 uses those identities to build the supported completed-reference
 cap pressure and restore the full Haar normalization.
+\path{paddedJoint_inverse_force_quadratic} in the same module
+separates the affine force pairing into the older trial and the
+shifted current pairing. \path{matched_ratio_eq_trialExterior}
+in \ymlean{WilsonAnnularComparison} gives the exact normalized
+exterior average. The supported conditional comparison and
+bulk subtraction in
+\eqref{eq:ym-older-fiber-matched-cap}--\eqref{eq:ym-cap-trial-bulk-and-exterior}
+use those identities analytically with both sources and the
+uncut older trial.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
