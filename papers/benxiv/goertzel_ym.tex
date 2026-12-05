@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4112782aa9317db1c6ed0aebf65868ac828be2d0/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/83e4f1cc77e93b8f4d4d666826dd4b697c53d87d/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -47228,6 +47228,367 @@ cap pressure at each admissible mask. The Gaussian term
 the joint sector law must still be accounted for in the signed
 full-complement response. The proof uses fixed history length.
 
+\paragraph{Affine matching when older roots are held.}
+\label{par:ym-affine-old-matching}
+Write \(L\) and \(R\) for the actual older noise and current row maps
+at the aligned field. A current tangent \(A\) gives the row forcing
+\(b=RA\). Choose \(m_A\) with \(Lm_A=-\operatorname{proj}_{\operatorname{ran} L}b\).
+For an older free mask \(D\), let \(J_D\) extend free variations by zero,
+and let \(z\) be the held tangent offset. Write \(\mathcal E_L(b)\)
+for the squared distance of \(b\) from \(\operatorname{ran} L\).
+The exact incoming half-Hessian cost after eliminating the older
+free fluctuations is
+\begin{equation}\label{eq:ym-pinned-incoming-quadratic}
+ \frac12\mathcal E_{LJ_D}(RA+Lz)=
+ \frac12\mathcal E_L(RA)+
+ \frac12\mathcal E_{LJ_D}\!\left(L(z-m_A)\right).
+\end{equation}
+This follows by completing the square before minimizing over the
+restricted fiber. The last quadratic is unchanged if a free
+displacement is added to \(z-m_A\). Its second derivative along a
+current tangent \(a\), at fixed \(z\), is
+\(\mathcal E_{LJ_D}(Lm_a)\geq0\). The derivative is independent of \(z\).
+The row-space equalities, including the symmetric second difference
+at every step size, are checked in \ymanalysis{AffineQuadraticElimination}
+and \ymlean{WilsonMaskedReferenceCovariance}. The latter also
+proves the conditional
+source reserve \(2\gamma\) with the next width-four block form and
+the selected curvature source in the range of
+\path{generated_conditional_coercivity_tilted}.
+Here \(\gamma=\texttt{uniformConditionalRate}(4)\).
+
+The complete flat winding jet is \(\mathcal E_L(RA)/2\). For a trial
+\(A_0\) the exact matching translation sends the held profile to
+\(z+m_{A_0}-m_A\). Lean checks the pointwise equality of the matched
+and actual quadratic costs on every translated affine fiber, with a
+single translation chosen before the free mask and profile. At equal
+held data the normalized integrals instead have the two literal
+residuals in \eqref{eq:ym-pinned-incoming-quadratic}, evaluated at
+\(z-m_A\) and \(z-m_{A_0}\). This identifies the order-\(\beta\) term
+to retain at an interface. The free tangent determinant is common
+to the affine translation. A field-dependent translation of an
+actual sector must also transport its exterior factors and cutoffs.
+
+\paragraph{Signed response of a thermal cap.}
+\label{par:ym-thermal-cap-signed}
+Keep the three actual width-\(4\beta\) kernels. Allow the same complete
+current source \(Q=t\beta' \operatorname{integerEnergy}(1,T)\) and
+physical tilt \(z\beta J_P\) as in
+\hyperref[par:ym-three-kernel-cap-interface]{the fixed-cap interface},
+with \(0\leq t\leq\sigma_E\), \(0\leq z\leq z_*\) and
+\(\beta'\in[\beta-b_*,\beta]\). Use the same short and long source
+row budgets.
+Let \(S\) be a set of selected current rooted logs and \(D\) a
+disjoint mask of free roots across the three levels. Denote by \(y\)
+the selected logarithms. Fix constants \(A_P,A_V<\infty\), and assume
+the selected and held angles within projected distance \(R_\beta\)
+of \(D\cup S\) are at most \(A_P\theta\). Require retained plaquette
+chords there at most \(A_V\theta\). Here \(\theta=p/\sqrt\beta\)
+as above and \(R_\beta=r_0+C_R(1+\log\beta)\) with \(C_R\) fixed
+sufficiently large. The other fields are unrestricted. Use the
+exact joint cost \(H(x,y)\) including the Gaussian-scale sources,
+all free and selected log-Haar densities and all factors touching
+\(D\cup S\). Factors depending only on the fixed exterior multiply
+the partitions by their original constant. Use free cap weights
+\(\chi_i(x_i)\), fixed in these coordinates, equal to one through
+\(K\theta\) and zero off \(2K\theta\).
+There are a fixed \(K>0\) and a coupling floor before the volume,
+masks, selected sources, exterior data and frames, such that
+\begin{equation}\label{eq:ym-thermal-cap-signed}
+ D_h^2(-\log Z^\chi_D)(y)\geq
+ \beta\gamma\sum_{\ell\in S}|h_\ell|^2,\qquad
+ Z^\chi_D(y)=\int e^{-H(x,y)}\prod_{i\in D}\chi_i(x_i)\,dx .
+\end{equation}
+Use the exact Haar chart for the compact integral in this display.
+The derivatives are in the selected log coordinates.
+
+\emph{The literal quadratic response.}
+Apply the square localization of
+\hyperref[par:ym-three-kernel-supported-precision]{the short precision}
+on directions supported in \(D\cup S\).
+In each contributing box
+\path{fixed_three_tangent_current_lower} pays \(2\gamma\) times
+current counting mass in addition to \(g_*/2\) times the joint mass.
+The squares of the localization multipliers sum to one on the
+current roots too. Charge the box localization error, the local
+curvature and thermal displacements, and the radial and Haar
+corrections against the joint mass. The source Hessians have
+operator bounds from the fixed interface, with the physical tilt
+at most \(g_*/16\) and the winding term at most \(10^{-100}\).
+Spend at most \(g_*/32\) on each of the four nonsource errors, by
+increasing the fixed box size and then the coupling floor. The
+remaining lower bound is \(2\gamma\) times selected mass and
+\(g_*/4\) times joint mass. On free-only vectors, the stronger
+flat total-mass bound \(g_*\) with the same losses gives the lower
+endpoint \(g_*/2\) used by the inverse polynomial. The upper
+endpoint is \(256\), from the same short upper comparison.
+All curvature reads of a box testing a nonzero direction are in
+the stated halo. The small-torus compactness comparison uses
+the flat estimate at every holonomy.
+
+At free zero define \(f=H_x(0,y)/\beta\), \(P=H_{xx}(0,y)/\beta\)
+and \(m=-P^{-1}f\). The literal force has supported row \(O(\theta)\).
+For a short source word touching \(D\), one curvature chord
+remains after differentiation, bounded by the thermal halo and
+the literal lift comparison. A word leaving that halo has length
+at least \(cR_\beta\). Its derivative is bounded by the available
+exponential length moment, giving \(O(\theta)\) at the chosen
+\(C_R\). This estimate uses the original long words even with
+nonthermal distant inputs. The padded inverse of the finite stencil
+at free zero and its supported source perturbation are those of
+\eqref{eq:ym-three-kernel-supported-inverse}. They give
+the absolute supported row \(\|m\|_{\#,4}\leq C_m\theta\),
+uniformly over masks. This bounds the near mean as well.
+Take \(K>2C_m\).
+
+Write primes for derivatives along \(h\) and \(C=P^{-1}\). The
+Gaussian minimum is \(M_G=H(0,y)-\beta f^{\mathsf T}C f/2\).
+Differentiating its exact minimizing lift gives
+\begin{equation}\label{eq:ym-thermal-gaussian-signed}
+ M_G''=H_{yy}(0,y)[h,h]+\beta(f'')^{\mathsf T}m+
+  \frac{\beta}{2}m^{\mathsf T}P''m
+   -\beta(f'+P'm)^{\mathsf T}C(f'+P'm).
+\end{equation}
+Indeed \(m'=-C(f'+P'm)\) and the first derivative of the
+quadratic at its minimizer has no \(m'\) term.
+The Schur form \(H_{yy}(0,y)[h,h]-\beta(f')^{\mathsf T}C f'\)
+is at least \(2\beta\gamma\|h\|_2^2\) by the joint lower bound.
+Each primitive or source factor has finite weighted incidence
+and the needed support-size moments for its derivative rows.
+Thus \(\|P'm\|_2\leq C_1\|m\|_\infty\|h\|_2\),
+\(\|f'\|_2\leq C_1\|h\|_2\), and
+\[
+ |(f'')^{\mathsf T}m|+|m^{\mathsf T}P''m|
+ \leq C_1(\|m\|_\infty+\|m\|_\infty^2)\|h\|_2^2 .
+\]
+For example, summing two selected derivative slots of a factor
+uses \((\sum_{\ell\in\Sigma}|h_\ell|)^2
+ \leq |\Sigma|\sum_{\ell\in\Sigma}|h_\ell|^2\).
+The same count for the two precision endpoints gives
+\(\sum_{i,j}|P''_{ij}|+\|P'\|_{\rm HS}^2\leq C_2\|h\|_2^2\).
+Hence the determinant Hessian
+\(\operatorname{tr}(C P''-C P'C P')\) is bounded by
+\(C_3\|h\|_2^2\). The error in the minimum Hessian is at most
+\(C_4\beta\theta\|h\|_2^2\). The Gaussian volume factor is
+constant in the selected logs.
+
+\emph{The nonlinear cap correction.}
+Use the same Gaussian comparison and probe coefficients as in
+\eqref{eq:ym-local-cap-pressure}, now with thermal cap radius
+\(2K\theta\). The source contributions have the literal winding
+reads, with the spare exponential length moment on a fixed complex
+primitive disc. Retained group letters, including those outside the
+thermal halo, are unitary at the base of their probes. In each
+remainder clip the individual free arguments radially at
+\(2K\theta\) and keep the separate product of \(\chi_i\)'s.
+This keeps the integrand exact. Expand the clipped remainders
+into monomials as in
+\hyperref[par:ym-warm-varying-exterior]{the warm expansion}.
+Only the activated free slots draw near Gaussian halos. Their
+inflated radius \(2K D_p\theta\) tends to zero, so the first
+three slots cost \(C D_p^3 p^3/\sqrt\beta\) and the remaining
+slots use the spare Taylor radius and word length. This avoids
+charging a Gaussian halo for every read of a winding word.
+The cap defects cost \(C D_p e^{-c_Kp^2}\) since the near scaled
+mean is within the inner plateau by at least \(Kp/2\). The absolute
+probing and connected sum then give the same four-response row
+as \eqref{eq:ym-local-cap-pressure} with
+\(\epsilon_\beta\) replaced by \(D_p^3p^3/\sqrt\beta+D_p e^{-c_Kp^2}\).
+Here log probes at the selected coordinates are obtained by
+expanding the same exponential group letters directly in those
+logs. The supported bounds include coincident slots.
+The nonlinear correction Hessian is \(o(\beta)\|h\|_2^2\).
+Together with \eqref{eq:ym-thermal-gaussian-signed} this proves
+\eqref{eq:ym-thermal-cap-signed}, including the score variance
+in the normalized cap law.
+
+\paragraph{Removing the cap on a bounded interface.}
+\label{par:ym-thermal-uncut-local}
+Keep the same masks, collar assumptions and both sources.
+The next estimate integrates all complementary group variables
+in \(D\) at the given exterior and selected logs, regardless of
+their angles. Use the literal uncut partition \(Z_D\).
+Put \(c=\texttt{confinementFactor}(4,2)^{-1}\) and
+\(\sigma_g=c/16\). Choose \(K\) sufficiently large also for the
+following angular estimate. With \(k=\sigma_g K^2/\pi^2\), for every
+\(T_0\subseteq D\) the actual Haar probability at the fixed
+boundary satisfies
+\begin{equation}\label{eq:ym-fixed-boundary-angular-price}
+ \mathbb P_D\{ \text{angle}(u_i)>K\theta\text{ for all }i\in T_0\}
+ \leq e^{-k p^2|T_0|}.
+\end{equation}
+The test for the empty set costs one. The threshold is for the
+auxiliary angular caps.
+
+Use the maximizing-shell proof of
+\eqref{eq:ym-full-domain-local-root-moment} with each shell intersected
+with \(D\). It applies here to older pins as follows. In that proof
+the maximizing shell bounds only the extra free mass, so the
+volume and shell-growth bounds persist after intersection.
+The short comparisons
+\path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} apply to every root subset.
+Their exterior terms contain the original fixed pins, including
+the selected coordinates in any incident collar. All these terms
+are bounded by the local exponential debit with each held-root
+potential included. For the winding erasure the changed current
+links are contained in the current labels of the free shell.
+Older fixed coordinates give no extra changed current links. The
+free mass in the winding debit has the same maximizing-shell
+growth bound, and fixed current pins and retained faces are
+charged by the original exponential convolution. Held older roots
+in the short factors cost at most the same local debit with their
+potentials added. The original source at the erased profile is
+shared by the numerator and denominator. Thus the
+\path{shell_source_debit_le} and \(1024z_*\) allowances from
+\eqref{eq:ym-reverse-guarded-root-budget} still pay the source
+slopes, with the original normalized Haar ratio.
+This proves
+\(\log\mathbb E_D e^{\sigma_g\beta M_{T_0}}
+ \leq C_M(|T_0|+\beta b(T_0))\) at these pins, with \(b\) the same
+exponential convolution of retained and held potentials. Within
+the halo its summands have potential \(O(\theta^2)\). Outside the
+halo the exponential tail is \(O(e^{-a_0 R_\beta/2})\) per marked
+root, which is \(O(\theta^2)\) for sufficiently large \(C_R\).
+The entropy is therefore at most \(C_7 p^2 |T_0|\) with a constant
+independent of \(K\). The angle event forces
+\(M_{T_0}\geq2K^2\theta^2|T_0|/\pi^2\). Choose
+\(\sigma_g K^2/\pi^2\geq C_7\) and apply Markov's inequality.
+This proves \eqref{eq:ym-fixed-boundary-angular-price} without
+averaging over any of the fixed boundary data.
+
+For the signed response after restoring \(D\), define \(\chi=\prod_i\chi_i\)
+and \(F=\mathbb E_D\chi=Z_D^\chi/Z_D\).
+In the whole-group integral use Haar on \(D\) and keep the selected
+log-Haar density on \(S\). The derivatives along \(h\) agree with
+those of \(H\) on the cap, since its free Haar density is fixed
+under those derivatives. In the whole-group integral they obey
+\(\|H'\|_\infty\leq C_5\beta\sqrt{|S|}\|h\|_2\) and
+\(\|H''\|_\infty\leq C_5\beta^2\|h\|_2^2\), for \(\beta\geq1\).
+For a normalized kernel the logarithmic denominator is the log
+integral of the exponential of its linear pairing. Its first
+derivative is a bounded mean and its second derivative is a mean
+plus a variance, so these bounds hold even at zero path mean.
+The primitive support count and the selected Haar factors give the
+stated two directional bounds. The winding factors use the
+absolute word-length moments of the differentiated source, which
+also hold on the entire real group. The exact normalized derivative
+identities at fixed \(\chi\) are
+\[
+ F'=-\operatorname{Cov}_D(\chi,H'),\qquad
+ F''=\operatorname{Cov}_D\bigl(\chi,(H'-\mathbb E_D H')^2-H''\bigr).
+\]
+By \eqref{eq:ym-fixed-boundary-angular-price},
+\(1-F\leq |D|e^{-kp^2}\). For \(F\geq1/2\) the two identities
+bound \(|(\log F)''|\) by
+\(C_6\beta^2(1+|S|)|D|e^{-kp^2}\|h\|_2^2\).
+Consequently when \((1+|D|)(1+|S|)\leq e^{kp^2/2}\), raising
+the floor gives the full-Haar bound
+\begin{equation}\label{eq:ym-thermal-uncut-local-reserve}
+ D_h^2(-\log Z_D)(y)
+    \geq \frac{\beta\gamma}{2}\sum_{\ell\in S}|h_\ell|^2 .
+\end{equation}
+This gives the signed reserve for one thermally pinned region of
+the stated size, uniformly in the surrounding torus. Connected
+integration of arbitrary adjoining regions and the score variance
+from their actual sector weights are further obligations.
+
+\paragraph{A signed estimate in the full posterior near a selected set.}
+\label{par:ym-uncut-selected-guard}
+The preceding size restriction can be placed on the selected set
+alone. Fix \(b\geq0\). Keep the same three kernels and the same two
+sources. Let \(D_{\rm all}\) be any complementary free mask,
+disjoint from the selected current roots \(S\), where
+\(|S|\leq\beta^b\). Outside \(D_{\rm all}\cup S\) keep the given
+fixed rooted profiles. Require selected and fixed held angles
+at most \(A_P^0\theta\) and retained chords at most \(A_V\theta\)
+within projected distance \(R_g+2R_\beta\) of \(S\), where
+\(R_g=C_g(1+\log\beta)\). The constants \(C_g\), \(C_R\) and the
+coupling floor precede the volume, \(S\), \(D_{\rm all}\), source
+selections and strengths, data and frames. At that floor the
+uncut partition in \emph{all} complementary coordinates satisfies
+\begin{equation}\label{eq:ym-full-posterior-selected-reserve}
+ D_h^2(-\log Z_{D_{\rm all}})(y)
+    \geq \frac{\beta\gamma}{4}\sum_{\ell\in S}|h_\ell|^2 .
+\end{equation}
+In particular \(D_{\rm all}\) can contain the entire complement
+of \(S\), with no angular caps at any root.
+
+Condition in the actual normalized law on the field \(\xi\) outside
+\(D_g=D_{\rm all}\cap N_{R_g}(S)\). The number of roots in this
+inner region is at most \(C(1+R_g)^4|S|\). Apply the local
+full-domain moment estimate of
+\hyperref[par:ym-thermal-uncut-local]{the fixed-boundary comparison}
+to each newly held root within \(R_\beta\) of \(D_g\cup S\),
+in the original law before this conditioning. Its fixed
+external debit is \(O(\theta^2)\) because the required thermal
+halo lies within \(R_g+2R_\beta\) of \(S\).
+With a fixed \(A_P\geq A_P^0\) chosen sufficiently large, the
+probability of an angle above \(A_P\theta\) at any one of
+these roots is \(\leq e^{-c_0p^2}\).
+The exceptional set \(E\) of exterior profiles therefore has
+probability at most \(C(1+R_g+R_\beta)^4|S|e^{-c_0p^2}\).
+Choose the constants for the inner cap and its restoration
+using this \(A_P\). On \(E^c\) the size condition for
+\eqref{eq:ym-thermal-uncut-local-reserve} holds at a uniform
+floor because \((1+|S|)(1+|D_g|)\) is polynomial in \(\beta\).
+Thus the full inner cost \(G_g=-\log Z_{D_g}\) has
+\(G_g''(y;\xi)\geq\beta\gamma\|h\|_2^2/2\) there. The whole-group
+derivative bounds also give
+\(|G_g'(y;\xi)|\leq C\beta\sqrt{|S|}\|h\|_2\) and
+\(|G_g''(y;\xi)|\leq C\beta^2(1+|S|)\|h\|_2^2\)
+at every exterior.
+
+For the variation of the inner score, compare on \(E^c\) with the
+exterior \(\xi^0\) obtained by setting the newly held roots to
+identity while keeping the original fixed inputs. In the capped
+integral, the first derivative has a supported incidence row
+at most \(C\beta\) through each selected input. For the nonlinear
+pressure this follows from the sourced cap proof of
+\eqref{eq:ym-thermal-cap-signed}. For the Gaussian term, use the
+same padded inverse labels in the force pairing and the
+identity-interpolation trace of the log determinant. The first
+derivatives of the primitive entries and long pairs have their
+uniform supported rows. The trace and force products are
+summable with the original \(W_2\) margin from \(W_6\), and the
+literal free-zero cost has first row \(O(\beta)\).
+The two profiles have the same mask and cap functions. Any
+noncanceling derivative support must join a selected root to a
+changed held root outside \(N_{R_g}(S)\). Its physical tree
+length is at least a fixed multiple of \(R_g\). The first derivative
+of the log restoration factor costs at most
+\(C\beta\sqrt{|S|}\|h\|_2\,|D_g|e^{-k p^2}\) for either profile.
+It follows that, on \(E^c\),
+\[
+ |G_g'(y;\xi)-G_g'(y;\xi^0)|
+  \leq C\beta\sqrt{|S|}\|h\|_2
+       (e^{-c_1 R_g}+|D_g|e^{-k p^2}) ,
+\]
+where \(c_1>0\) is fixed. The same difference on \(E\) is
+bounded by \(2C\beta\sqrt{|S|}\|h\|_2\).
+
+The exact signed identity and conditional variance decomposition
+under the actual outer law give
+\[
+ D_h^2(-\log Z_{D_{\rm all}})
+   =\mathbb E G_g''(y;\xi)-\operatorname{Var}(G_g'(y;\xi)).
+\]
+Factors involving the selected field have been included in the
+inner cost, also when they miss \(D_g\). The variance is at most
+the mean square difference from \(G_g'(y;\xi^0)\).
+The bad-set terms in the two bounds are \(o(\beta)\|h\|_2^2\)
+uniformly by the \(p^2\) exponent and the polynomial support bound.
+Choose \(C_g\) with \(2c_1 C_g>b+2\) to make the good-set
+variance contribution \(o(\beta)\|h\|_2^2\) as well.
+After increasing the common floor the sum of all losses is at most
+\(\beta\gamma\|h\|_2^2/4\). This proves
+\eqref{eq:ym-full-posterior-selected-reserve}.
+The size bound on the selected set enters the variance estimate
+through the conversion of its incidence row to a squared
+counting-mass bound. A summable comparison for arbitrary selected
+sets and the connected activity norm at the frozen boundary
+remain to be established.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -55689,8 +56050,16 @@ and its joint application to the auxiliary sector labels are analytic.
 The cap pressure estimate \eqref{eq:ym-local-cap-pressure} uses the
 supported polynomial inverse and a Gaussian moment bound for the
 fixed-radius Taylor remainders. The pressure and its four-response
-bound are analytic at zero source with three kernels. The signed
-reserve in the full sector average remains open.
+bound are analytic at zero source with three kernels.
+\ymanalysis{AffineQuadraticElimination} and
+\ymlean{WilsonMaskedReferenceCovariance} verify the pinned
+quadratic identity \eqref{eq:ym-pinned-incoming-quadratic}, the
+common affine trial shift and the flat sourced reserve.
+The cap signed estimate \eqref{eq:ym-thermal-cap-signed} and its
+full-posterior application \eqref{eq:ym-full-posterior-selected-reserve}
+are analytic at three kernels. The latter keeps the selected source
+and variance, with polynomially bounded selected support and
+local thermal data. The general sector sum remains open.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

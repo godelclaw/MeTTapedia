@@ -5163,6 +5163,13 @@ application declares the free-mask and flat retained reads of the
 connected reference ratio at the frozen spatial and cardinality
 rates through four current-pin responses.
 [WilsonMaskedReferenceCovariance](WilsonMaskedReferenceCovariance.lean)
+also keeps the correction when older roots are held.
+`pinnedIncomingQuadratic_eq` adds the squared projected displacement
+from the minimizing profile to the complete incoming Schur cost.
+`exists_pinnedIncoming_trial_shift` uses one shift before the mask
+and held tangent. `pinnedIncoming_source_reserve` retains the
+flat selected-source lower form with arbitrary older masks.
+
 For the short reference at globally regular curved retention,
 Lean checks the common vacuum transport and the incidence
 bound for its supported Hessian defect. The affine solve keeps
@@ -5352,8 +5359,12 @@ and halo counts.
 checks exact agreement of the polynomial rows when the local matrix
 and mask data agree. The paper uses these results to bound the nonlinear
 cap pressure at three kernels and zero source, uniformly over masks
-with thermal collars and through four ordered responses. The signed
-regular-boundary activity norm under the full law remains open.
+with thermal collars and through four ordered responses. The analytic
+thermal-cap comparison includes the complete current source. It gives
+a signed reserve in the uncut three-kernel posterior for
+polynomially bounded selected sets near regular retained fields,
+with arbitrary distant inputs. The general regular-boundary
+activity norm under the full law remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

@@ -2009,8 +2009,13 @@ birth bound pays the retained and angular labels that select those
 collars. The free-block Chebyshev inverse and its exact mask reads
 are Lean-checked. An analytic Gaussian expansion bounds the nonlinear
 cap pressure through four ordered responses at zero source, uniformly
-over the admissible masks at three kernels. The signed regular-boundary
-activity norm and growing-depth iteration remain open.
+over the admissible masks at three kernels. Lean proves the exact
+quadratic correction for held older roots and the trial shift on each
+affine fiber. An analytic comparison gives a positive signed Hessian
+in the uncut three-kernel posterior at the stated sources, for
+polynomially bounded selected sets with logarithmic thermal guards.
+The arbitrary selected-set estimate, connected activity norm and
+growing-depth iteration remain open.
 
 ## Status discipline
 
