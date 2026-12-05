@@ -13,7 +13,8 @@ average the attained gain from optimizing the varied block under the
 Gaussian law with that block pinned at zero. The result is a square-root
 determinant ratio in the varied coordinates. In particular a uniform Schur
 lower bound and a direct counting upper bound pay only the cardinality
-of the varied block.
+of the varied block. A symmetric set also gives a lower bound for its
+translate under the same Gaussian, with only the energy of the shift.
 -/
 
 set_option autoImplicit false
@@ -689,5 +690,84 @@ theorem log_average_marked_row_peak_le (N : (ι → ℝ) →ₗ[ℝ] F) (J : (κ
   exact h
 
 end RowMaps
+
+omit [DecidableEq ι] in
+private lemma realDensity_translate_average_ge (A : Matrix ι ι ℂ)
+    (hA : A.IsHermitian) (a x : ι → ℝ) :
+    2 * (realDensity A a * realDensity A x) ≤
+      realDensity A (x + a) + realDensity A (-x + a) := by
+  have hplus : realEmbed (x + a) = realEmbed a + realEmbed x := by
+    funext i
+    simp [realEmbed, add_comm]
+  have hminus : realEmbed (-x + a) = realEmbed a - realEmbed x := by
+    funext i
+    simp [realEmbed, sub_eq_neg_add]
+  let c := (star (realEmbed a) ⬝ᵥ (A *ᵥ realEmbed x)).re
+  change _ ≤ Real.exp (-quadratic A (realEmbed (x + a)) / 2) +
+    Real.exp (-quadratic A (realEmbed (-x + a)) / 2)
+  rw [hplus, hminus, quadratic_add A hA, quadratic_sub A hA]
+  change _ ≤ Real.exp (-(quadratic A (realEmbed a) + quadratic A (realEmbed x) + 2*c) / 2) +
+    Real.exp (-(quadratic A (realEmbed a) + quadratic A (realEmbed x) - 2*c) / 2)
+  have he (t : ℝ) :
+      Real.exp (-quadratic A (realEmbed a) / 2 - quadratic A (realEmbed x) / 2 + t) =
+        (realDensity A a * realDensity A x) * Real.exp t := by
+    rw [show -quadratic A (realEmbed a) / 2 - quadratic A (realEmbed x) / 2 + t =
+        (-quadratic A (realEmbed a) / 2 + -quadratic A (realEmbed x) / 2) + t by ring,
+      Real.exp_add, Real.exp_add]
+    rfl
+  rw [show -(quadratic A (realEmbed a) + quadratic A (realEmbed x) + 2*c) / 2 =
+      -quadratic A (realEmbed a) / 2 - quadratic A (realEmbed x) / 2 - c by ring,
+    show -(quadratic A (realEmbed a) + quadratic A (realEmbed x) - 2*c) / 2 =
+      -quadratic A (realEmbed a) / 2 - quadratic A (realEmbed x) / 2 + c by ring,
+    sub_eq_add_neg _ c, he (-c), he c, ← mul_add, mul_comm 2]
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
+  linarith only [Real.add_one_le_exp c, Real.add_one_le_exp (-c)]
+
+/-- Translating a reflection-symmetric event under a centered Gaussian
+costs at most the exponential of half the precision energy of the shift. -/
+theorem realLaw_real_add_image_ge (A : Matrix ι ι ℂ) (hA : A.PosDef)
+    (hAr : ∀ i j, (A i j).im = 0) (a : ι → ℝ) {S : Set (ι → ℝ)}
+    (hS : MeasurableSet S) (hneg : (fun x : ι → ℝ => -x) ⁻¹' S = S) :
+    realDensity A a * (realLaw A).real S ≤
+      (realLaw A).real ((fun x => x + a) '' S) := by
+  let μ : Measure (ι → ℝ) := volume
+  have hpos := realPartition_pos A hA hAr
+  have hI := integrable_realDensity A hA hAr
+  have hAdd := measurePreserving_add_right μ a
+  have hAddEmb : MeasurableEmbedding (fun x : ι → ℝ => x + a) :=
+    (Homeomorph.addRight a).isClosedEmbedding.measurableEmbedding
+  have hShift : Integrable (fun x => realDensity A (x + a)) μ :=
+    (hAdd.integrable_comp_emb hAddEmb).mpr hI
+  have hNeg := Measure.measurePreserving_neg μ
+  have hBoth : Integrable (fun x => realDensity A (-x + a)) μ :=
+    (hNeg.integrable_comp_emb measurableEmbedding_neg).mpr hShift
+  have hReflect : (∫ x in S, realDensity A (-x + a) ∂μ) =
+      ∫ x in S, realDensity A (x + a) ∂μ := by
+    simpa only [hneg] using hNeg.setIntegral_preimage_emb measurableEmbedding_neg
+      (fun x => realDensity A (x + a)) S
+  have hAvg : realDensity A a * (∫ x in S, realDensity A x ∂μ) ≤
+      ∫ x in S, realDensity A (x + a) ∂μ := by
+    have h := integral_mono (μ := μ.restrict S)
+      (hI.integrableOn.const_mul (2 * realDensity A a))
+      (hShift.integrableOn.add hBoth.integrableOn) (fun x => by
+        simpa only [Pi.add_apply, mul_assoc] using
+          realDensity_translate_average_ge A hA.isHermitian a x)
+    simp only [Pi.add_apply] at h
+    rw [integral_const_mul, integral_add (μ := μ.restrict S)
+      hShift.integrableOn hBoth.integrableOn, hReflect] at h
+    linarith only [h]
+  have hMeasure (T : Set (ι → ℝ)) (hT : MeasurableSet T) :
+      (realLaw A).real T = (∫ x in T, realDensity A x ∂μ) / realPartition A := by
+    have hnonneg : 0 ≤ ∫ x in T, realDensity A x ∂μ :=
+      integral_nonneg (fun x => show 0 ≤ realDensity A x from Real.exp_nonneg _)
+    rw [Measure.real, realLaw, Measure.smul_apply, smul_eq_mul, realRawMeasure,
+      withDensity_apply _ hT, ← ofReal_integral_eq_lintegral_ofReal hI.integrableOn
+        (Filter.Eventually.of_forall (fun _ => Real.exp_nonneg _)),
+      ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_ofReal hpos.le,
+      ENNReal.toReal_ofReal hnonneg]
+    ring
+  rw [hMeasure S hS, hMeasure _ (hAddEmb.measurableSet_image.mpr hS),
+    hAdd.setIntegral_image_emb hAddEmb, ← mul_div_assoc]
+  exact div_le_div_of_nonneg_right hAvg hpos.le
 
 end Mettapedia.ProbabilityTheory.GaussianConditionalPeaks
