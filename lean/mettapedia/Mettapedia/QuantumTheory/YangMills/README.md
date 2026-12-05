@@ -5331,11 +5331,14 @@ window-tested four-response sum in the actual marked Haar average,
 keeping the uncut trial denominator.
 [`WilsonSeparatedSourcePressure`](WilsonSeparatedSourcePressure.lean)
 transfers local-probe bounds to exact held profiles and proves the
-change-of-mask density identity. At globally thermal retention the
-analytic normalizer difference has paid spatial responses through
-four retained rotations, including slots outside the shape window.
-Complete exterior support and the uniform boundary activity norm
-remain open.
+change-of-mask density identity.
+[`WilsonReplicaChart`](WilsonReplicaChart.lean) proves local cap
+activation bounds with arbitrary distant retained fields and holds.
+The actual third marginal pays the bad retained faces encountered
+by a connection path. Analytically this retains four spatial
+responses of the uncut moving normalizer with only a local guard
+and bounds the total discarded covariance through three kernels.
+The supported regular-boundary activity norm remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

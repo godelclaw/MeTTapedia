@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -100,8 +100,10 @@ under regular retention and thermal pins. Exact examples exhibit forced
 cutoff failures, a rough competing trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
-excursions. At globally thermal retention the change of free mask in the
-uncut normalization has paid spatial responses through order four.
+excursions and the spatial responses through order four of the uncut
+change of free mask, including rough retained fields outside a local guard.
+The same connection bound gives spatial decay of the total covariance
+discarded through three kernels.
 Full interface control, iteration, weak-to-strong entrance and continuum
 construction remain open.
 \end{abstract}
@@ -46616,6 +46618,228 @@ supremum on merely regular boundaries. The derivative estimate and
 the actual average in \eqref{eq:ym-moving-mask-paid} give a finite
 order response bound under the stated global thermal guard.
 
+\paragraph{Moving normalizers with rough retained fields outside the guard.}
+\label{par:ym-rough-retained-normalizer}
+Keep the zero-source three-kernel ratios, attached shapes and masks
+of \hyperref[par:ym-moving-uncut-normalizer]{the moving-normalizer comparison}.
+Require the thermal retained bound only on the marked guard
+\(\mathcal G\) of \eqref{eq:ym-second-varying-trial-denominator}.
+Write \(\mathcal B(V)\) for all retained faces whose chord exceeds
+\(C_0\theta\), with \(p,\theta\) as above. The selected estimate
+\path{thirdLaw_plaquette_pattern_le} in
+\ymlean{WilsonRetainedOccupation} gives, for any specified face set
+\(J\),
+\begin{equation}\label{eq:ym-rough-retained-pattern}
+ \zeta\{J\subseteq\mathcal B(V)\}\leq t_{\rm b}^{|J|},\qquad
+ t_{\rm b}=\exp(H_3-u_3 C_0^2p^2/2).
+\end{equation}
+This estimate is under the uncut third retained marginal.
+
+\emph{The local angular bound in the full Haar law.}
+Fix \(r>0\) with \(3r\leq\texttt{curvedRegularRadius}(4,2)\).
+The angular failure tested here is outside the radius-\(r\) cap.
+This auxiliary cap is distinct from the thermal cutoff used for
+the physical marks. Put \(c=\texttt{confinementFactor}(4,2)^{-1}\),
+\(\sigma=c/4\), \(C_{\rm up}=\texttt{upperCostFactor}(4)\),
+\(\epsilon=\sigma/C_{\rm up}\), and \(m_r=(1-\cos r)/2\).
+Choose a fixed shell-search length \(R_s\) so that
+\((1+\epsilon)^{R_s}m_r>2 m_2(8R_s+3)^4\), where \(m_2\)
+is the root multiplicity at this history depth.
+For each retained-bad face make its projected radius-\((4R_s+6)\)
+root neighborhood a vertex in the connection graph. Include these
+vertices in the region separated from the free caps. Also buffer
+the deterministic supports of the short reset factors and pin probe
+by \(4R_s+6\). The mark supports can be buffered by the same number.
+
+Under any short reweighting on the deterministic supports, condition
+on the variables read by that weight. A set \(T\) of failed roots
+outside the buffered vertices can be tested using the shells
+\(S_h=N_{4h}(T)\), \(0\leq h\leq R_s\). Those shells miss the
+reweighting reads. Every inherited face touched by a shell root
+lies over a retained face within two projected steps of a shell root.
+This is \path{retainedPlaquette_dist_le_of_fineSupport} in
+\ymlean{WilsonReplicaChart}. In particular the shell curvature debit
+is at most \(64 C_0^2\theta^2|S_h|/2\) by
+\path{referenceDebit_le_in_retained_neighborhood}. The retained field
+and relative root values beyond the shells can be arbitrary.
+
+If all members of \(T\) fail, \(M_T=\sum_{i\in T}\psi(u_i)\) is
+at least \(2m_r|T|\). By the choice of \(R_s\), some \(h<R_s\)
+has exterior collar mass at most \(\epsilon M_{S_h}\) and
+\(M_{S_h}\geq(1+\epsilon)^h m_r|T|\). Apply the same erasure
+comparison as in \hyperref[par:ym-separated-source-pressure]{the
+normalized tail outside a rough window}, at the common actual
+exterior of \(S_h\). Its Haar entropy and curvature terms cost
+at most \((K_0+K_1p^2)|S_h|\) while the event costs
+\(\beta\sigma (1+\epsilon)^h m_r|T|\). The constants include the
+one-root Haar integral ratios. Since \(|S_h|\leq m_2(8R_s+3)^4|T|\),
+increase the coupling floor so the first cost is at most half the
+second. Summing the \(R_s\) possible shells gives
+\begin{equation}\label{eq:ym-local-cap-failure-pattern}
+  \mathbb P_{\rm short,V}\{T\text{ fails}\}\leq e^{-k_r\beta|T|},
+  \qquad k_r=\sigma(1-\cos r)/8 .
+\end{equation}
+This bound is uniform in the nonnegative local reweightings with
+positive mass. The empty set has probability one. In either replica
+the same estimate holds, so a specified union of angular failures
+costs \(\rho^{|T|}\), \(\rho=2e^{-k_r\beta}\), before the long tilt.
+
+\emph{Exact cap flags and the retained face labels.}
+At fixed \(V\) use the pair law at the interpolating weight
+\(A_\lambda\) of \eqref{eq:ym-moving-mask-log}, with any of the pin
+probes in its one- or two-sided comparisons. Keep the two true
+normalizers. The complete long reset term gives the same positive
+long-label splits and single pair factor \(e^{4b|S|}\) as in
+\eqref{eq:ym-forced-long-row}. Each prescribed long active label
+still has conditional price at most \(4\|\ell_e\|_\infty\).
+Use the deterministic vertices, the retained-bad vertices, the
+angular failures outside them, and all active long supports.
+Enlarge their union by the primitive factor range to define the
+exterior of the free cap region \(D\). The exterior roots read by
+\(D\) then have both replicas inside their caps. Every retained
+plaquette within two projected steps of a free root has chord at most
+\(C_0\theta\). At the coupling floor this is below
+\(\texttt{curvedHessianRate}(4,2)/1728\).
+
+The theorem \path{curved_shellActivation_on_collar} proves the
+original positive pressure split for this exact cap integral with
+rate \(\texttt{curvedChartRate}(4,2)\). It allows the retained field
+away from those faces and the exterior root values off the
+interacting collar to be arbitrary. The proof uses the localized
+Hessian on free directions and clips only held coordinates that
+the cap integral ignores. The actual exterior factors still occur
+in the paired law. The magnitude estimate for the cap increments
+uses the crude retained budget \(2\beta\), while their spatial
+estimate uses the localized gap. This budget gives the same
+\(\beta^2\)-scaled pressure row with a fixed coefficient, now with
+\(u_0=2\) in \texttt{pathFlagBudget}.
+
+The exterior-only primitive factors are invariant under exchanging
+the orientations of components. Two anchors of such a factor
+are connected by the primitive collar distance, at most twelve in
+the projected metric. Each short reweighting is in one deterministic
+vertex. Active long labels and active cap flags join the components
+that they read, using the same two positive splits as in
+\eqref{eq:ym-arbitrary-reset-connection}. When no path joins the
+two products of marks, the signed pair difference cancels by the
+component swap of the moving-normalizer comparison.
+
+The face set \(\mathcal B(V)\) determines the possible retained
+vertices. On a simple path of objects and ports, charge each visited retained-bad label
+once, and each other random object at its own activation price.
+A specified path with angular roots \(T\), long labels \(E\),
+pressure flags \(F\) and retained face labels \(J\) has an upper
+weight of the form
+\begin{equation}\label{eq:ym-rough-retained-path}
+ e^{4b|S|}\rho^{|T|}
+   \prod_{e\in E}4\|\ell_e\|_\infty\prod_{f\in F}q_f^{\rm cap}
+   \ \mathbf1_{\{J\subseteq\mathcal B(V)\}} .
+\end{equation}
+Here \(q_f^{\rm cap}\) is the uniform pressure flag envelope.
+To see this bound, first charge the angular failures under the
+short pair reweightings by \eqref{eq:ym-local-cap-failure-pattern}.
+Use the long pair tilt once, then its conditional positive splits.
+The angular and long labels are already fixed when disintegrating
+and integrating the free caps. The remaining flags are independent
+conditionally on the two exterior fields in that sector, so the
+uniform cap envelope pays them. Each angular root used by a path is
+outside the buffered retained-bad vertices, as required for the
+angular estimate. The outgoing source bounds the joint occurrence
+of the retained face labels.
+
+\emph{Integration and the four-response sum.}
+Use the moment and cumulant comparison in
+\eqref{eq:ym-moving-mask-log} at a fixed field and fixed profile.
+The positive-probe argument passes the bound to exact pins because
+all its path prices are independent of their values. Field-dependent
+bad labels are selected only to bound the resulting normalized
+moments. All differentiation acts on the original smooth partitions.
+The expansion of a jet of \(r_I-r_\varnothing\) uses at most five
+path factors, by the scalar interpolation and the ordered product
+rule through order four. A local term without a connection
+obligation can use the empty face set. If \(J_1,\ldots,J_h\) are
+the visited retained label sets, \(h\leq5\), H\"older under the
+actual outgoing and held profile marginal \(\zeta_C\) gives
+\begin{equation}\label{eq:ym-rough-retained-holder}
+ \int \Phi_C\prod_{a=1}^h \mathbf1_{\{J_a\subseteq\mathcal B(V)\}}\,d\zeta_C
+ \leq \left(\int\Phi_C\,d\zeta_C\right)^{1/(h+1)}
+        \prod_{a=1}^h t_{\rm b}^{|J_a|/(h+1)} .
+\end{equation}
+In this upper bound the local marked guard restriction may be
+omitted. On the left it is kept when bounding the scalar ratio by
+\(e^{\delta_\beta|M|}\). The joint law of retained faces and
+profiles is preserved, including when a face is visited by more than
+one path. The power \(1/6\) suffices for all terms at a larger floor
+with \(t_{\rm b}\leq 1\). The other path costs in
+\eqref{eq:ym-rough-retained-path} stay outside the H\"older bound.
+
+For the path sum, let \(L_0=\beta^2 D_0\) be the spatially weighted
+short and pressure step row with the new cap envelope, and use the
+same sufficiently small positive \(\nu\) as in
+\eqref{eq:ym-moving-mask-jets}, decreasing it if needed. The internal
+object row in the averaged bound is now at most
+\(\rho+b+K_s t_{\rm b}^{1/6}\). A retained-bad vertex can be
+entered from only a fixed-size projected ball and offers only its
+fixed-radius ports as exits. For \(R_b=4R_s+6\) take
+\(K_s=6m_2(2R_b+3)^8e^{2\nu R_b}\), using the face count, root
+multiplicity and distance weight, before \(\beta\) and volume.
+Choose \(R\) to make \(L_0 b\leq1/6\), and the coupling floor to
+make \(L_0\rho\) and \(L_0K_s t_{\rm b}^{1/6}\) each at most
+\(1/6\). The row then sums to at most \(2L_0\) between consecutive
+deterministic vertices. Dropping simplicity after charging the
+pattern prices and using the product of those deterministic window
+costs yields the old exponential distance factor. The mark-support volumes,
+long contact rows and anchor splitting are paid as in
+\eqref{eq:ym-moving-mask-jets}. They have the same polynomial and
+\(\exp(K(1+\log\beta)(|M|+|C|))\) bounds after the row change.
+
+Define \(\overline B_C\) as \(B_C\) of \eqref{eq:ym-moving-mask-paid}
+with just the local guard \(\mathcal G\) in its actual outgoing average. The sum includes
+the same all-retained-slot weights at the resulting \(\omega=\nu/64\).
+Use \eqref{eq:ym-integrated-attached-event} at zero sources for
+\(\int\Phi_C\), now paying at least one sixth of both birth
+exponents. Choose \(p_0\) before the coupling floor so the shape
+weight spends at most a quarter of those reduced exponents.
+Increase the floor for the remaining polynomial and logarithmic
+window costs. The connected shape sum then gives
+\begin{equation}\label{eq:ym-rough-retained-moving-mask}
+ \sum_C W_2(\Sigma_C)\overline B_C
+        \leq \exp[-(b_M/24)p^2|M|] .
+\end{equation}
+If there is a tested slot at distance at least \(d\) from its shape
+window, the bound gains another factor \(e^{-\omega d/4}\). The
+constants precede the volume, masks, boundary fields and frames at
+this history length. This pays arbitrarily rough retained fields
+outside the required local guard under the actual outgoing law.
+The literal support expansion of the normalized activities and the
+regular-boundary supremum are further requirements of the frozen
+signed-reserve estimate.
+
+\emph{Discarded covariance of bounded marks.}
+At zero reset take two actual bounded continuous marks \(F,G\) in the
+original three-layer history with fixed local root supports at each
+retained field. Let \(P_1,P_2\) be their supports enlarged by the
+fixed shell buffer and \(d\) their projected separation. The
+same pair-difference proof, with no reset or mask change, gives
+\begin{equation}\label{eq:ym-third-discarded-covariance}
+ \begin{split}
+ \int |\operatorname{Cov}_{\pi_0(V)}(F,G)|\,d\zeta(V)
+ &\leq 2\|F\|_\infty\|G\|_\infty e^{-\nu d}
+    \prod_{i=1}^2 e^{\nu\operatorname{diam} P_i}(1+2 L_0 |P_i|).
+ \end{split}
+\end{equation}
+Use the retained pattern price directly for a single path under
+\(\zeta\), which is at least as strong as its sixth-root price.
+All outgoing fields are included in this average. An original fine
+Wilson plaquette mark has just the bounded stencil of its four
+letters at each fixed \(V\) in these coordinates. For gauge-invariant
+original fine marks the integrated signed conditional covariance
+is exactly the original covariance minus the covariance
+of their conditional means at the third level. This is the total
+discarded covariance for these three kernels by the iterated tower.
+The prefactor in \eqref{eq:ym-third-discarded-covariance} retains
+its polynomial dependence on \(\beta\) and the history is fixed.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -54408,7 +54632,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3141275a63b0bff61e89ca94f6a3b36208813bbc/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3141275a63}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{69eb530a96}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -55058,6 +55282,12 @@ bounds to exact profiles and verifies the ratio of the two literal
 marginal densities under a change of mask. The spatial jet and
 marked-law estimate in \eqref{eq:ym-moving-mask-jets} and
 \eqref{eq:ym-moving-mask-paid} are analytic.
+\ymlean{WilsonReplicaChart} verifies the retained footprint of a regional
+curvature debit and the cap activation bound with local curvature and
+collar data. \ymlean{WilsonRetainedOccupation} checks the resulting face
+pattern price under the actual third outgoing law. The rough-exterior
+application \eqref{eq:ym-rough-retained-moving-mask} and the discarded
+covariance bound \eqref{eq:ym-third-discarded-covariance} are analytic.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

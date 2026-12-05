@@ -1999,9 +1999,11 @@ actual exterior average pays the weighted growth and penetration of
 attached angular excursions with the original physical cutoff. This
 retains the uncut denominator. The change of free mask in its
 partition ratio has analytic spatial bounds through four retained
-rotations at globally thermal retention. Lean verifies the associated
-fixed-profile probe bound and density identity. The full exterior
-activity norm and growing-depth iteration remain open.
+rotations with rough retained fields outside the local guard.
+Lean verifies the local cap activation, retained pattern bound and
+exact profile comparison. The same analytic path estimate bounds
+the total discarded covariance through three kernels. The supported
+regular-boundary activity norm and growing-depth iteration remain open.
 
 ## Status discipline
 
