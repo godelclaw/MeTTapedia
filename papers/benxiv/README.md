@@ -1955,7 +1955,11 @@ through four ordered responses, with the exact minimum charge retained.
 [Smoothed axial profiles](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAxialBoundarySmoothing.lean)
 keep every held face on the good plateau. The full Haar calculation
 still rules out a uniform exponential price for the raw forward quotient,
-including two adjoining marks in a common free collar.
+including a connected set of volume-order size. The required debit
+scales with the volume of those marks, so a surface-order multiplier
+cannot pay it. Lean checks the Gaussian translation lower bound used in
+this analytic comparison. A fixed margin restores a birth price in the
+same axial fixture.
 [Regional source and energy estimates](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalReserveDebit.lean)
 retain the exact source multiplier and pay selected faces at adjacent
 levels through the older cost and the contributing kernel rows.

@@ -5277,8 +5277,14 @@ event. The second Wilson source bounds the exact minimum charge.
 [WilsonAxialBoundarySmoothing](WilsonAxialBoundarySmoothing.lean)
 checks the global half-threshold slope budget while keeping the affine
 slope within `1 / (3 * R + 2)` of one half. The analytic pinned
-example removes boundary cutoff loss even on the turning slices and
-allows two adjoining raw marks in the same logarithmic collar.
+example removes boundary cutoff loss even on the turning slices.
+[`GaussianConditionalPeaks`](../../ProbabilityTheory/GaussianConditionalPeaks.lean)
+checks that translating a symmetric Gaussian event costs at most half
+the precision energy of the shift in the log probability. Applied
+analytically with an alternating-slice cochain, this gives a connected
+volume-order raw birth and excludes a surface-only payment for its
+literal forward quotient. A fixed margin in the axial fixture restores
+a positive exponential price.
 [WilsonRegionalReserveDebit](WilsonRegionalReserveDebit.lean)
 bounds the literal bad factors by the selected physical source and
 pays the two adjacent-scale face sums from the exact older cost
