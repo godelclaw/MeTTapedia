@@ -42,12 +42,12 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{26 November 2026}
+\date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -102,8 +102,9 @@ at regular next retention. There the uncut denominator matches its
 completed reference and the raw regional quotient has four-response
 bounds in the actual exterior average. Pointwise birth can fail on the
 good cutoff plateau. In a common regular annulus, a shared source pays
-the original cutoff after averaging its exact reference debit. Connected
-interfaces, iteration, weak-to-strong entrance and continuum construction
+the original cutoff after averaging its exact reference debit. Large
+connected regions can retain a joint source determinant even at flat pins.
+General interfaces, iteration, weak-to-strong entrance and continuum construction
 remain open.
 \end{abstract}
 
@@ -418,6 +419,12 @@ Its exact reference debit has a second moment under the actual exterior
 law. The reference match and the resulting price at the original cutoff
 keep four ordered responses
 \eqref{eq:ym-shared-source-denominators}--\eqref{eq:ym-shared-source-averaged-price}.
+On a winding mask and on a large contractible cube, the two-source
+log normalization has a power-law lower bound at flat pins
+\eqref{eq:ym-winding-source-entropy}, \eqref{eq:ym-cube-source-entropy}.
+Free outgoing rows leave the shared Gaussian determinant after separate
+costs and classical minima have been removed. The trace budget
+\eqref{eq:ym-source-cross-trace} pays its unweighted two-source row.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -44249,6 +44256,448 @@ uses the actual second marginal as the current law.
 Preservation of that source budget at growing depth
 requires a further estimate.
 
+\paragraph{A winding region retains a joint source determinant.}
+\label{par:ym-winding-source-entropy}
+The normalizations of two sources can interact even when each
+classical minimum is zero. Consider the side \(L\) current torus,
+\(L\geq6\) even, and hold the four coordinate cycles through the
+origin at identity. All other current links and all next links
+are integrated. The free current graph is connected away from
+the origin. A site on one axis can step in a transverse direction.
+Sites with at least two nonzero coordinates can be joined while
+keeping at least two such coordinates. The mask winds
+around the torus. Its held holonomies are flat.
+
+Keep the two actual older width-\(4\beta\) integrations, their
+density \(W_2\), and the next normalized kernel \(K\).
+For \(X=A,R\) use the current weights \(W_2\) and \(e^{-\beta E}\),
+respectively, with \(E=\operatorname{integerEnergy}(1,\mathrm{univ})\).
+For a set \(S\) of current faces let \(Z_X(S)\) be the full regional
+partition with the common source \(v\beta\sum_{q\in S}c_q^2\).
+Both integrals include \(K\). Since every next coordinate is
+integrated and the source is on the current lattice,
+the product of the normalized outgoing rows integrates to one
+pointwise. This holds at every mean, including zero.
+The four partitions below all use precisely the same pinned
+cycles and free Haar variables. Fix \(v\) as in
+\eqref{eq:ym-shared-source-denominators}, which satisfies
+\(4v\leq\min(\lambda_W,\kappa(4))/2\).
+There is no additional winding source, and \(\beta'=\beta\).
+
+Write \(q_x\) for the \(01\) plaquette at \(x\) and put
+\[
+ \Upsilon_X(x)=\log\frac{Z_X(\{q_0,q_x\})Z_X(\varnothing)}
+                         {Z_X(\{q_0\})Z_X(\{q_x\})}
+ \qquad(x\ne0).
+\]
+Let \(B=\texttt{integerEnergyUpper}\) and
+\(a_{\rm sep}=\min\{1/4,(\lambda_W/(72\pi^2B))^{1/4}\}\).
+For all sufficiently large even \(L\), at \(\beta=L^{256}\)
+there is a site \(x_L\) with \(d(0,x_L)>\lfloor a_{\rm sep}\sqrt L\rfloor\)
+in the periodic sup metric in lattice units, such that
+\begin{equation}\label{eq:ym-winding-source-entropy}
+   \min\{\Upsilon_A(x_L),\Upsilon_R(x_L)\}
+      \ \geq\ \frac{3v^2}{64 B^2 L^8}.
+\end{equation}
+The constants precede \(L\). The chosen scale
+\(R_0+\lceil C_R\log(2+\beta)\rceil\) grows as \(\log L\),
+whereas the mask winds and the two source positions
+separate at least as \(\sqrt L\).
+
+\emph{The pinned curvature law at quadratic order.}
+Use the complete leading quadratic form \(\mathcal P_2\) of
+\eqref{eq:ym-axial-haar-match}, with the counting normalization
+\(\mathcal P_2/2\) in the exponent. On one real color let
+\(\mathcal H_L=\operatorname{im}d\), where \(d\) is the periodic
+link-to-face curl. From the Hessian equality in
+\ymlean{WilsonKineticWindingFlat} and the two global
+Wilson-action bounds in \ymlean{WilsonKineticWindingEnergy},
+\[
+   \lambda_W\|dA\|_2^2\leq\mathcal P_2(A)\leq B\|dA\|_2^2.
+\]
+For the two inequalities take the quadratic part at identity
+with the Wilson coefficient \(1/2\). The positive form vanishes
+on \(\ker d\) and defines a form \(P_L\) on \(\mathcal H_L\) with
+\(\lambda_W I\preceq P_L\preceq B I\).
+The energy at identity is invariant under all translations
+and the three color components decouple, since every
+transport in the linearized real coefficient rows is identity.
+
+Every \(dA\) is represented with the coordinate cycles fixed
+at zero. Subtract from the component \(A_\mu(x)\) the
+value of that link on the axis at coordinate \(x_\mu\).
+The subtracted component depends only on \(x_\mu\) and
+its transverse differences vanish. The identity
+\path{exists_axis_pinned_with_curl} is checked in
+\ymlean{WilsonSourceSeparation}.
+Choose a spanning tree containing all but one edge of
+each pinned cycle. The remaining gauge changes set
+the free tree links to identity and preserve the pinned
+cycles. On the real tangent of this section, the kernel
+of \(d\) is zero because reordering a tree loop into coordinate
+windings uses plaquette curls and the already pinned
+winding integrals. The section therefore maps by a linear
+isomorphism to \(\mathcal H_L\). Its constant volume factor
+cancels in normalized Gaussian expectations. The pinned
+Gaussian curvature law is the periodic Gaussian on
+\(\mathcal H_L\) with precision \(P_L\), in three independent
+colors. In particular that curvature law has translation
+invariance even though the link mask has pins.
+
+For one color let \(C_L(x)\) be the covariance of \(F_{01}(0)\)
+and \(F_{01}(x)\) in thermally scaled units. The corresponding
+covariance operator on the plane has norm at most
+\(\lambda_W^{-1}\), by restriction of \(P_L^{-1}\)
+extended by zero on the orthogonal complement of
+\(\mathcal H_L\). Thus \(\sum_x C_L(x)^2\leq\lambda_W^{-2}\).
+Also \(\sum_x C_L(x)=0\), by the telescoping identity
+\path{sum_plane_curl}. Define \(g(x)=\cos(2\pi x_0/L)\)
+in the \(01\) plane and zero on all other planes.
+This face vector belongs to \(\mathcal H_L\).
+Take \(A_1\) to be a periodic primitive of the cosine
+in direction zero, which exists because the cosine
+has zero sum, and set the other components to zero.
+Consequently its covariance quadratic is at least
+\(B^{-1}\|g\|_2^2\). By translation invariance
+\(\sum_y g(y)g(y+x)=(L^4/2)g(x)\) on this plane.
+It follows that \(\sum_x g(x) C_L(x)\geq B^{-1}\).
+
+Take \(r=\lfloor a_{\rm sep}\sqrt L\rfloor\). For \(r\geq1\),
+the near part of the neutral-row test satisfies
+\[
+ \sum_{d(0,x)\leq r}|g(x)-1|\,|C_L(x)|
+ \leq \frac{2\pi^2 r^2(2r+1)^2}{\lambda_W L^2}
+ \leq \frac1{4B}.
+\]
+Use \(1-\cos t\leq t^2/2\), the periodic ball count
+and Cauchy--Schwarz as in \path{near_mode_le}.
+Apply \path{exists_covariance_outside} with
+\(\delta=B^{-1}\) on the \(L^4\) sites. This yields
+\(d(0,x_L)>r\) and \(|C_L(x_L)|\geq 1/(8 B L^4)\).
+The argument uses the actual generated quadratic form
+through its curvature comparison and translation invariance.
+
+\emph{The two-source determinant.}
+Let \(a=C_L(0)\), \(c=C_L(x)\) and \(q=1-2va\).
+The two observed curls in one Gaussian color have
+covariance matrix with diagonal \(a\) and off-diagonal \(c\).
+Its eigenvalues \(a+c,a-c\) give the two eigenfactors
+\(q-2vc,q+2vc\) for the Gaussian square tilt. They are
+positive since \(a\leq\lambda_W^{-1}\), \(|c|\leq a\) and
+\(4v<\lambda_W\). The normalized single-source factors
+are \(q^{-3/2}\) and the joint factor is
+\((q^2-(2vc)^2)^{-3/2}\), by multiplying the independent
+one-dimensional Gaussian integrals for all three colors.
+Both single-source factors cancel from the cross ratio.
+The result is
+\begin{equation}\label{eq:ym-winding-source-gaussian-cross}
+ \Upsilon_{\rm G}(x)=
+  -\frac32\log\!\left(1-\left(\frac{2v C_L(x)}
+                                     {1-2v C_L(0)}\right)^2\right)
+   \geq 6v^2 C_L(x)^2.
+\end{equation}
+The scalar lower bound is
+\path{three_color_log_cross_lower} of
+\ymlean{WilsonSourceSeparation}. All four quadratic
+minimum values are zero, because each tilted precision
+retains at least half the lower curvature bound and the
+flat field is allowed. Likewise the classical reference
+actions with the exact squared-chord insertions attain
+zero at identity by the global curvature lower bound.
+
+For two disjoint current face sets \(A_1,A_2\), let
+\(C_{ij}\) be their covariance blocks in one color and
+\(Q_i=I-2vC_{ii}\). The Gaussian four-corner log ratio is
+\[
+ -\frac32\log\det\!\left(I-4v^2 Q_2^{-1/2}
+                C_{21}Q_1^{-1}C_{12}Q_2^{-1/2}\right).
+\]
+Indeed the two single-source factors divide out the
+block diagonal determinants from the joint Gaussian
+integral. The Schur complement gives the displayed
+positive matrix by the same curvature reserve.
+If a source is shared, use its tilted Gaussian as the
+base and apply the block formula to the disjoint
+additional faces, each used once.
+
+\emph{Transfer to the two full Haar partitions.}
+The gauge transformation for a fixed free tree field is
+a product of left and right Haar translations of the
+co-tree variables with the pins unchanged. Integrating
+the tree variables contributes one to the normalized Haar
+base. A closed tree walk of length \(O(L^4)\) reduces
+to the pinned coordinate windings after \(O(L^8)\)
+plaquette interchanges. This gives a retained log bound
+\(C L^8 r_2\) when every chord is at most
+\(r_2=\beta^{-11/24}\), and its linear version gives
+\(\|A\|_2^2\leq C L^{20}\|dA\|_2^2\) in the tree section.
+At \(\beta=L^{256}\), \(CL^8 r_2=o(r_1)\) for
+\(r_1=\beta^{-5/12}\). All holds are exactly identity.
+
+The selected tilt costs at most \(2v\beta\) times the
+current Wilson action, since each face appears once.
+The relative actual history and reference curvature
+lower bounds thus leave positive reserves on the full
+group with both sources present. Divide the older density
+by the product of its aligned rows when taking bounds.
+For both integrals the probability of leaving the retained
+log chart of radius \(r_1\) is at most
+\(\exp(C L^4\log\beta-c_0\beta^{1/12})\).
+Every configuration outside the chart has a chord
+exceeding \(r_2\) by the tree-walk bound. A product Haar test box of radius
+\(\beta^{-1}\) at identity, including the older variables
+for \(W_2\), gives the stated lower-mass cost. All
+normalizing constants cancel in the four-corner ratio.
+For the tilted retained Gaussian the corresponding tail
+bound is \(C L^4\exp(-c_1\beta^{1/6}/L^{20})\), using the
+linear curl-to-link estimate and the fixed curvature
+reserve of the tilted precision.
+
+On the retained chart, the proof of
+\eqref{eq:ym-axial-haar-match} applies with \(N=O(L^4)\)
+terms and older radius \(r_0=\beta^{-3/8}\). The older
+Gaussian mean has norm \(O(L^2r_1)=o(r_0)\), its gap
+is fixed at two older levels, and the relative older
+tail loses at most \(O(L^4(\log\beta+\beta^{1/6}))\)
+in the mass denominator against a cost \(c_2\beta^{1/4}\).
+The cubic, radial and Haar errors together are bounded
+by \(C L^4\beta^{-1/8}\). For the reference and the squared
+chords, their cubic errors on the retained chart use the
+same absolute length moments and bounded face words.
+Their total cost \(C\beta L^4r_1^3\) is smaller. The
+retained Haar Jacobian contributes \(O(L^4 r_1^2)\).
+The Gaussian determinant from the two older integrations
+is independent of the retained variable and cancels
+in the four corners. These estimates for all four source
+sets prove
+\begin{equation}\label{eq:ym-winding-source-haar-match}
+ |\Upsilon_A(x)-\Upsilon_{\rm G}(x)|
+  +|\Upsilon_R(x)-\Upsilon_{\rm G}(x)|
+    \leq C L^4\beta^{-1/8}=C L^{-28}
+\end{equation}
+for all \(x\ne0\) at \(\beta=L^{256}\). The same error
+bound compares the log ratios for any disjoint pair of
+selected face sets with their Gaussian block formula.
+The proof only spends the source bound by the full Wilson
+action and counts at most \(6L^4\) selected faces.
+The chart caps in this proof estimate contributions to
+the uncut integrals.
+The Gaussian lower bound at \(x_L\) is
+\(3v^2/(32B^2 L^8)\). Increase the floor on \(L\) once
+to absorb the relative Haar error. This proves
+\eqref{eq:ym-winding-source-entropy}.
+
+The polynomial lower bound excludes a uniform exponentially
+weighted source-support row for the raw log normalization
+on this class.
+A two-source difference removes every term whose declared
+reads miss either tag. For a summable row with tree weight
+\(e^{\eta\,\mathrm{treeLength}}\) and positive rate \(\eta\),
+the remaining sum is at most \(C'e^{-\eta(d(0,x)-2)}\),
+since the supports must meet both faces. This contradicts
+\eqref{eq:ym-winding-source-entropy}, even with a fixed
+power of \(\beta\) multiplying \(C'\).
+The difference also removes any sum of separate
+single-source entropy charges. In this geometry the
+joint covariance determinant belongs in the reference
+even when all classical minimum shifts vanish.
+The estimate \eqref{eq:ym-winding-source-haar-match}
+matches that leading term in the actual and completed
+reference weights. A spatial bound for their remaining
+differentiated difference at general connected masks
+and a repeatable source budget are further requirements.
+
+\paragraph{The joint source determinant also occurs in a contractible cube.}
+\label{par:ym-cube-source-entropy}
+Let \(D\) be the current links with both endpoints in
+\(B_{\lfloor L/6\rfloor}\), inside the same side-\(L\) torus.
+Hold every other current link at identity. At the next
+level take the links based in the projected enlargement
+of this cube by a fixed number of sites as free, with
+identity pins elsewhere. The enlargement covers
+every row whose mean reads \(D\), since its paths have
+fixed length. Integrated rows give one pointwise.
+The held rows read identity
+current links and contribute a common scalar. Thus the
+effective current tilt again has both exact partitions
+over \(D\), now with contractible masks. All held fields
+are flat. The sources are confined to the current lattice.
+
+Use the same \(v,\beta=L^{256},B\) as above. Fix a smooth
+periodic real function \(\psi\) supported in the open cube
+of radius \(1/8\) on the unit torus, with \(\psi(x)=x_0\)
+in the cube of radius \(1/16\). Set \(A_1(x)=L\psi(x/L)\)
+and \(A_\mu=0\) for \(\mu\ne1\). This link field vanishes
+off \(D\) at all sufficiently large \(L\). Put
+\(f=dA\) and \(g(x)=f_{01}(x)\). There is a fixed
+\(M\geq1\), from the first and second derivatives of
+\(\psi\), such that \(|f_q|\leq M\) and
+\(|g(x)-g(y)|\leq M d(x,y)/L\).
+On \(B_{\lfloor L/32\rfloor}\) one has \(g=1\) for all
+sufficiently large \(L\), and hence
+\[
+   \|g\|_2^2\geq c_\psi L^4,\qquad
+   \|f\|_2^2\leq 6M^2L^4,\qquad c_\psi=32^{-4}.
+\]
+
+Write \(\mathcal H_{L,D}\) for the curl range of fields
+supported in \(D\). In the Gaussian reference the
+curvature has inverse precision on this range, between
+\(B^{-1}I\) and \(\lambda_W^{-1}I\). This follows from the
+same energy comparison on the constrained link space.
+The pinned tangent is reduced by a tree containing a
+spanning tree of the held exterior, with all tree
+loops of zero curl and zero winding removed as above.
+Let \(C_D(x,y)\) be the one-color \(01\) covariance
+matrix. Project the face vector \(g\), extended by zero
+on the other planes, to \(\mathcal H_{L,D}\).
+Its inner product with \(f\) is \(\|g\|_2^2\).
+The Cauchy--Schwarz bound on the projection therefore gives
+\[
+ \langle g,C_Dg\rangle\geq
+     \frac{\|g\|_2^4}{B\|f\|_2^2}
+       \geq \delta L^4,\qquad
+     \delta=\frac{c_\psi^2}{6BM^2}.
+\]
+The conditional covariance \(C_D\) is symmetric with zero row
+sums by \path{sum_plane_curl}. Thus the quadratic test is
+\[
+ \langle g,C_Dg\rangle
+       =-\frac12\sum_{x,y}C_D(x,y)(g(x)-g(y))^2 .
+\]
+Each row has \(\ell^2\) norm at most \(\lambda_W^{-1}\).
+For \(r\geq1\), the part with \(d(x,y)\leq r\)
+is bounded in absolute value by
+\(9M^2 L^4 r^4/(2\lambda_W L^2)\), by the ball count,
+the mode-change bound and Cauchy--Schwarz.
+Set \(b=\min\{1/4,(\delta\lambda_W/(9M^2))^{1/4}\}\),
+\(r=\lfloor b\sqrt L\rfloor\). The near part is at most
+\(\delta L^4/2\). The far part has absolute sum at most
+\(2M^2 L^8\max_{d(x,y)>r}|C_D(x,y)|\).
+Consequently some \(x,y\) with \(d(x,y)>r\) have
+\(|C_D(x,y)|\geq\delta/(4 M^2 L^4)\).
+
+For different \(x,y\), the two single-source diagonals
+are \(q_x=1-2v C_D(x,x)\) and \(q_y=1-2v C_D(y,y)\).
+The determinant formula
+\eqref{eq:ym-winding-source-gaussian-cross} now uses their
+geometric mean \(\sqrt{q_x q_y}\) in the denominator.
+It has the same lower bound \(6v^2 C_D(x,y)^2\).
+The Haar comparison carries over in this cube without
+altering its estimates. A spanning tree can contain the
+tree of the connected held exterior, the gauge keeps
+all its pins, and the four coordinate winding loops
+can be taken wholly in that held graph. The same global
+curvature cap controls every free logarithm through the
+tree walks. All full-group reserves, test-box sizes and
+Gaussian tails are bounded in terms of the ambient \(L\)
+as in \eqref{eq:ym-winding-source-haar-match}.
+For \(X=A,R\) let \(\Upsilon_{X,D}(x,y)\) denote the
+four-corner log ratio over \(D\) with sources \(q_x,q_y\).
+The error \(C L^{-28}\) against the Gaussian is uniform
+in the two face positions. It follows that, for all
+sufficiently large even \(L\), one such pair satisfies
+\begin{equation}\label{eq:ym-cube-source-entropy}
+ d(x,y)>\lfloor b\sqrt L\rfloor,\qquad
+ \min\{\Upsilon_{A,D}(x,y),\Upsilon_{R,D}(x,y)\}
+       \ \geq\ \frac{3v^2\delta^2}{16M^4 L^8}.
+\end{equation}
+The held exterior lies on the good plateau of the original
+cutoff. The joint determinant survives on a contractible
+connected mask after removing single-source factors
+and classical minima.
+
+\paragraph{A trace budget for the retained joint determinant.}
+\label{par:ym-source-cross-trace}
+In the Gaussian reductions above, write \(C\) for the
+one-color covariance on all current faces, using zero on
+the complement of the physical curvature range. Then
+\(\|C\|\leq\lambda_W^{-1}\) for either mask. Take any two
+disjoint selected face sets \(A_1,A_2\) and use the
+covariance blocks \(C_{ij}\) and \(Q_i=I-2v C_{ii}\) of
+the determinant formula. Put \(\tau=2v/\lambda_W\) and
+\[
+  T=2v Q_1^{-1/2} C_{12}Q_2^{-1/2}.
+\]
+The crossed term in that formula is \(T^*T\).
+The diagonal reserve gives \(Q_i\succeq(1-\tau)I\)
+and \(\|T\|\leq\tau/(1-\tau)\), with \(\tau\leq1/4\).
+The determinant is controlled by its trace.
+For \(0\leq z\leq r<1\), use
+\(0\leq-\log(1-z)\leq z/(1-r)\) on each eigenvalue.
+The finite sum is \path{three_color_log_det_sum_le}
+in \ymlean{WilsonSourceSeparation}.
+Since
+\(\|T\|_{\rm HS}^2\leq4v^2(1-\tau)^{-2}\|C_{12}\|_{\rm HS}^2\),
+this yields
+\begin{equation}\label{eq:ym-source-cross-trace}
+ 0\leq\Upsilon_{\rm G}(A_1,A_2)
+ \leq \frac{6v^2}{1-4v/\lambda_W}
+              \sum_{p\in A_1,\,q\in A_2}|C_{pq}|^2
+ \leq 12v^2\lambda_W^{-2}\min(|A_1|,|A_2|).
+\end{equation}
+For the last inequality, each row and column of \(C\)
+has squared sum at most \(\lambda_W^{-2}\).
+The same trace argument applies with \(C\) from a common
+tilted reference when the two selected sets share
+a source. The chosen overlap is placed in the base
+measure and the estimate uses its remaining curvature
+reserve. The Gram matrix \(T^*T\) then retains the
+interaction of the two disjoint additional sets.
+
+For \(X=A,R\) denote the log partition ratio on the
+same mask by
+\[
+ \Upsilon_X(A_1,A_2)=
+  \log\frac{Z_X(A_1\cup A_2) Z_X(\varnothing)}
+                {Z_X(A_1)Z_X(A_2)} .
+\]
+At \(\beta=L^{256}\), the actual and reference
+comparisons with error \(CL^{-28}\) hold for arbitrary
+selected pairs on either displayed mask. Hence for a
+fixed current face \(p\) and \(X=A,R\) there is a uniform
+unweighted bound
+\[
+ \begin{aligned}
+   \sum_{q\ne p}|\Upsilon_X(\{p\},\{q\})|
+      &\leq 12v^2\lambda_W^{-2}+C L^{-24},\\
+   \sum_{q\ne p}|\Upsilon_A(\{p\},\{q\})-\Upsilon_R(\{p\},\{q\})|
+      &\leq C L^{-24}.
+ \end{aligned}
+\]
+Use the trace estimate on each singleton pair and
+sum the errors over at most \(6L^4\) faces.
+This accounts for the shared entropy at order zero
+in this volume-coupling regime. Where a Gaussian
+conditional also has
+\(\sup_p\sum_q e^{\eta d(p,q)}|C_{pq}|\leq K\)
+with the stated curvature reserve, the same computation
+bounds the Gaussian two-source row with weight
+\(e^{2\eta d(p,q)}\) by \(12 v^2 K^2\).
+
+The determinant also depends on the retained kinetic
+coefficient. Compare the Gaussian precisions \(P_L\)
+and \((1-b_0/\beta)P_L\) in thermal units with the
+same source \(v\), where \(b_0>0\) is fixed and
+\(\beta\geq2b_0\). The second covariance is \(t C\),
+\(t=(1-b_0/\beta)^{-1}\). For two faces the second
+determinant has fraction
+\(4v^2t^2 C_{pq}^2/[(1-2vt C_{pp})(1-2vt C_{qq})]\)
+inside \(1-\cdot\). The fraction increases by at least
+\(4v^2 C_{pq}^2(t^2-1)\). Both denominators are
+positive and at most one by the source reserve.
+Since \(-\log(1-u)\) has derivative at least one,
+the difference of the Gaussian cross logs is at least
+\(12 b_0 v^2 C_{pq}^2/\beta\).
+On the distant pairs above even this scalar shift
+has a polynomial lower bound at \(\beta=L^{256}\).
+The matched normalization therefore needs the
+kinetic form actually used in the region.
+
+The joined full-Haar residual and its four responses
+still require the frozen spatial bound when these
+determinants are kept in the reference.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -52041,7 +52490,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/df077d369e068e3eed8d62c39c522b1487ea336d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{df077d369e}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c1158bc5b9}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -52645,6 +53094,15 @@ integer winding source. The matched denominators and exterior price at
 the original cutoff in
 \eqref{eq:ym-shared-source-denominators}--\eqref{eq:ym-shared-source-averaged-price}
 are analytic on the stated common guard and use the latter Lean moment.
+\ymlean{WilsonSourceSeparation} proves that zero axis pins preserve
+every linear curl, checks the distant-entry finite row estimate and
+bounds scalar Gaussian log determinants by their spectral values and
+by the trace of the positive cross block.
+The periodic mode test, the slow curvature test on a contractible cube,
+and the transfers in
+\eqref{eq:ym-winding-source-entropy}--\eqref{eq:ym-source-cross-trace}
+are analytic. They compare the actual second marginal and the completed
+reference with the same joint Gaussian determinant.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

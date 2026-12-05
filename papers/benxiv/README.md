@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-11-24. Four Colour entry updated: 2026-11-17.
+Yang–Mills entry updated: 2026-12-05. Four Colour entry updated: 2026-11-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -1968,8 +1968,15 @@ For two adjoining regions in one guard the analytic comparison pays
 the original threshold and four ordered responses under the actual
 exterior law, with the changed reference normalizer explicit. The
 same price holds for finitely many disjoint guards using one joint
-normalizer. The exact connected activity norm and growing-depth
-iteration remain open.
+normalizer.
+[Winding-mask sources](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonSourceSeparation.lean)
+separate the linear pinning and finite response estimates from the
+analytic Haar comparison. The source determinant is long range on
+winding and contractible masks at flat pins when the outgoing rows
+reading their free variables are integrated. The reference retains
+the joint covariance term. Its trace pays a uniform unweighted
+source row in the stated Gaussian and Haar regimes. The exact
+connected activity norm and growing-depth iteration remain open.
 
 ## Status discipline
 
