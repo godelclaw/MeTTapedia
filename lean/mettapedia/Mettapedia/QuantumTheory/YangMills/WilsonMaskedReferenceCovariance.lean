@@ -126,7 +126,56 @@ theorem current_covariance_pad_disjSum (O : Finset ι) (D : Finset κ) (A : Matr
         (freeProjection D))⁻¹ *ᵥ g := by
   rw [← paddedJoint_eq_pad_disjSum, current_covariance _ _ _ _ _ hA hS]
 
-open Mettapedia.ProbabilityTheory.GaussianQuadraticElimination (quadratic)
+open Mettapedia.ProbabilityTheory.GaussianQuadraticElimination (quadratic adjoint_dot)
+open scoped Matrix
+
+/-- Subtracting the older Gaussian force pairing leaves the current
+pairing with the force shifted by the older response. -/
+theorem paddedJoint_inverse_force_quadratic (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ)
+    (C : Matrix κ ι ℂ) (K P : Matrix κ κ ℂ)
+    (hA : IsUnit A) (hS : IsUnit (paddedSchur A B C K P))
+    (hAherm : A.IsHermitian) (hcross : P * C = (B * P)ᴴ)
+    (f : ι → ℂ) (g : κ → ℂ) :
+    quadratic (paddedJoint A B C K P)⁻¹ (Sum.elim f g) =
+      quadratic A⁻¹ f +
+        quadratic (paddedSchur A B C K P)⁻¹ (g - (P * C * A⁻¹) *ᵥ f) := by
+  let J := paddedJoint A B C K P
+  let r := g - (P * C * A⁻¹) *ᵥ f
+  let v := Sum.elim f g
+  let z := J⁻¹ *ᵥ v
+  let x := z ∘ Sum.inl
+  let y := z ∘ Sum.inr
+  have hdet : IsUnit J.det := by
+    change IsUnit (paddedJoint A B C K P).det
+    rw [det_paddedJoint _ _ _ _ _ hA]
+    exact ((Matrix.isUnit_iff_isUnit_det A).mp hA).mul
+      ((Matrix.isUnit_iff_isUnit_det _).mp hS)
+  have hz : J *ᵥ z = v := by
+    change J *ᵥ (J⁻¹ *ᵥ v) = v
+    rw [mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+  have hy : y = (paddedSchur A B C K P)⁻¹ *ᵥ r :=
+    current_joint_solve A B C K P hA hS f g
+  have hrow : A *ᵥ x + (B * P) *ᵥ y = f := by
+    change paddedJoint A B C K P *ᵥ z = v at hz
+    rw [paddedJoint, Matrix.fromBlocks_mulVec] at hz
+    exact congrArg (fun u : ι ⊕ κ → ℂ => u ∘ Sum.inl) hz
+  have hx : x = A⁻¹ *ᵥ f - A⁻¹ *ᵥ ((B * P) *ᵥ y) := by
+    have h := congrArg (fun u => A⁻¹ *ᵥ u) hrow
+    rw [Matrix.mulVec_add, mulVec_mulVec,
+      Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det A).mp hA), Matrix.one_mulVec] at h
+    exact eq_sub_of_add_eq h
+  have htransfer : star ((P * C * A⁻¹) *ᵥ f) ⬝ᵥ y =
+      star f ⬝ᵥ (A⁻¹ *ᵥ ((B * P) *ᵥ y)) := by
+    rw [← mulVec_mulVec, adjoint_dot, hcross, Matrix.conjTranspose_conjTranspose,
+      adjoint_dot, hAherm.inv.eq]
+  change (star v ⬝ᵥ z).re = (star f ⬝ᵥ (A⁻¹ *ᵥ f)).re +
+    (star r ⬝ᵥ ((paddedSchur A B C K P)⁻¹ *ᵥ r)).re
+  have hsplit : star v ⬝ᵥ z = star f ⬝ᵥ x + star g ⬝ᵥ y := by
+    simp [dotProduct, Fintype.sum_sum_type, v, x, y]
+  rw [hsplit, hx, ← hy]
+  simp only [r, star_sub, sub_dotProduct, dotProduct_sub, htransfer,
+    Complex.add_re, Complex.sub_re]
+  ring
 
 /-- The Schur precision inherits the joint lower bound by evaluating
 the form on the stationary older lift of a current direction. -/

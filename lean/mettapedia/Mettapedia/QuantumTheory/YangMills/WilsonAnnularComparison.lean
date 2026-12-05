@@ -193,6 +193,35 @@ theorem abs_log_marked_ratio_sub_le
   obtain ⟨hGl, hGu⟩ := abs_le.mp hGlog
   exact abs_le.mpr ⟨by linarith only [hFl, hGu], by linarith only [hFu, hGl]⟩
 
+open WilsonBlockElimination
+  (marginal lift integral_marginal normalizedLaw integral_normalizedLaw expectation)
+
+/-- Dividing by the exact uncut trial gives an expectation of the
+conditional quotient under the exterior trial law. Any exterior cap
+stays in the expectation, and the same reference partition is used
+on each fiber. -/
+theorem matched_ratio_eq_trialExterior (A : C(X × Y, ℝ)) (trial cap : C(X, ℝ))
+    (htrial : ∀ x, 0 < trial x) {r : ℝ} (hr : 0 < r) :
+    (∫ p, A p * cap p.1 ∂μ.prod ν) / ((∫ x, trial x ∂μ) * r) =
+      ∫ x, cap x * (marginal ν A x / (trial x * r)) ∂normalizedLaw μ trial := by
+  let F : C(X, ℝ) :=
+    ⟨fun x => cap x * (marginal ν A x / (trial x * r)),
+      cap.continuous.mul ((marginal ν A).continuous.div
+        (trial.continuous.mul continuous_const) (fun x => (mul_pos (htrial x) hr).ne'))⟩
+  change _ = ∫ x, F x ∂normalizedLaw μ trial
+  rw [integral_normalizedLaw μ trial htrial F, expectation]
+  have h : (fun x => trial x * F x) = fun x => marginal ν (A * lift cap) x / r := by
+    funext x
+    have hc : marginal ν (A * lift cap) x = marginal ν A x * cap x := by
+      change (∫ y, A (x, y) * cap x ∂ν) = (∫ y, A (x, y) ∂ν) * cap x
+      exact integral_mul_const _ _
+    rw [hc]
+    change trial x * (cap x * (marginal ν A x / (trial x * r))) = _
+    field_simp [(htrial x).ne', hr.ne']
+  rw [h, integral_div, integral_marginal μ ν]
+  change _ = ((∫ p, A p * cap p.1 ∂μ.prod ν) / r) / ∫ x, trial x ∂μ
+  rw [div_div, mul_comm r]
+
 end Annulus
 
 /-- Restoring the common cap in two marked positive partitions costs
