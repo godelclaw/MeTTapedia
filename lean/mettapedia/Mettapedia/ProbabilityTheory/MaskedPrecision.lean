@@ -132,31 +132,50 @@ private theorem normSum_project (s : Finset ι) (v : ι → ℂ) :
   intro i _
   by_cases hi : i ∈ s <;> simp [project, hi]
 
+/-- The spectral bounds need only hold on the free directions. -/
+theorem pad_bounds_on_support (s : Finset ι) (H : Matrix ι ι ℂ) {γ M : ℝ}
+    (hγ : γ ≤ 1) (hM : 1 ≤ M)
+    (hlo : ∀ v : ι → ℂ, (∀ i ∉ s, v i = 0) → γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic H v)
+    (hhi : ∀ v : ι → ℂ, (∀ i ∉ s, v i = 0) → quadratic H v ≤ M * (∑ i, ‖v i‖ ^ 2))
+    (v : ι → ℂ) :
+    γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic (pad s H) v ∧
+      quadratic (pad s H) v ≤ M * (∑ i, ‖v i‖ ^ 2) := by
+  have hmass : 0 ≤ ∑ i, ‖project sᶜ v i‖ ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
+  have hfree : ∀ i ∉ s, project s v i = 0 := fun i hi => by simp [project, hi]
+  rw [pad_quadratic, normSum_project s, mul_add, mul_add]
+  constructor
+  · exact add_le_add (hlo _ hfree) (by simpa using mul_le_mul_of_nonneg_right hγ hmass)
+  · exact add_le_add (hhi _ hfree) (by simpa using mul_le_mul_of_nonneg_right hM hmass)
+
 theorem pad_bounds (s : Finset ι) (H : Matrix ι ι ℂ) {γ M : ℝ}
     (hγ : γ ≤ 1) (hM : 1 ≤ M)
     (hlo : ∀ v : ι → ℂ, γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic H v)
     (hhi : ∀ v : ι → ℂ, quadratic H v ≤ M * (∑ i, ‖v i‖ ^ 2))
     (v : ι → ℂ) :
     γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic (pad s H) v ∧
-      quadratic (pad s H) v ≤ M * (∑ i, ‖v i‖ ^ 2) := by
-  have hmass : 0 ≤ ∑ i, ‖project sᶜ v i‖ ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
-  rw [pad_quadratic, normSum_project s, mul_add, mul_add]
-  constructor
-  · exact add_le_add (hlo _) (by simpa using mul_le_mul_of_nonneg_right hγ hmass)
-  · exact add_le_add (hhi _) (by simpa using mul_le_mul_of_nonneg_right hM hmass)
+      quadratic (pad s H) v ≤ M * (∑ i, ‖v i‖ ^ 2) :=
+  pad_bounds_on_support s H hγ hM (fun u _ => hlo u) (fun u _ => hhi u) v
 
-theorem log_det_principal_eq_sum (s : Finset ι) {H : Matrix ι ι ℂ}
+theorem log_det_principal_eq_sum_on_support (s : Finset ι) {H : Matrix ι ι ℂ}
     (hH : H.IsHermitian) {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
-    (hlo : ∀ v : ι → ℂ, γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic H v) :
+    (hlo : ∀ v : ι → ℂ, (∀ i ∉ s, v i = 0) → γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic H v) :
     Real.log (H.submatrix Subtype.val Subtype.val : Matrix s s ℂ).det.re =
       ∑ i, (cfc Real.log (pad s H) i i).re := by
   have hpad : ∀ v : ι → ℂ, γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic (pad s H) v := by
     intro v
     have hmass : 0 ≤ ∑ i, ‖project sᶜ v i‖ ^ 2 := sum_nonneg fun _ _ => sq_nonneg _
     rw [pad_quadratic, normSum_project s, mul_add]
-    exact add_le_add (hlo _) (by simpa using mul_le_mul_of_nonneg_right hγ₁ hmass)
+    exact add_le_add (hlo _ (fun i hi => by simp [project, hi]))
+      (by simpa using mul_le_mul_of_nonneg_right hγ₁ hmass)
   rw [← det_pad, ← trace_log_eq_logdet _ (posDef_of_lower _ (pad_isHermitian s hH) hγ hpad)]
   simp [Matrix.trace]
+
+theorem log_det_principal_eq_sum (s : Finset ι) {H : Matrix ι ι ℂ}
+    (hH : H.IsHermitian) {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
+    (hlo : ∀ v : ι → ℂ, γ * (∑ i, ‖v i‖ ^ 2) ≤ quadratic H v) :
+    Real.log (H.submatrix Subtype.val Subtype.val : Matrix s s ℂ).det.re =
+      ∑ i, (cfc Real.log (pad s H) i i).re :=
+  log_det_principal_eq_sum_on_support s hH hγ hγ₁ (fun v _ => hlo v)
 
 section Geometry
 

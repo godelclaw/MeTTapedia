@@ -8,6 +8,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2FlatGauge
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCoherence
 import Mettapedia.QuantumTheory.YangMills.WilsonReverseGuardedSource
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvedCurrentKinetic
+import Mettapedia.ProbabilityTheory.FiniteRangeChebyshev
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -467,5 +468,74 @@ theorem supported_polynomial_budget :
     calc
       _ ≤ (2*8000000000*13377*J * (3 : ℝ)^25) * (4/3) := by gcongr
       _ < _ := by norm_num [J]
+
+section SupportedInverse
+
+open scoped ComplexOrder Matrix Matrix.Norms.L2Operator
+open Mettapedia.ProbabilityTheory.FiniteRangeChebyshev
+  (residual inversePolynomial norm_residual_aeval_le norm_inversePolynomial_aeval_le
+    inv_eq_polynomial_mul_tsum)
+open Mettapedia.ProbabilityTheory.GaussianQuadraticElimination (quadratic posDef_of_lower)
+open Mettapedia.ProbabilityTheory.MaskedPrecision (pad pad_isHermitian pad_bounds_on_support)
+
+/-- The degree and rates used for the short precision give an exact
+geometric inverse of the padded free block. The form bounds concern
+only vectors supported on the free mask. -/
+theorem supported_short_polynomial_inverse {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (D : Finset ι) (H : Matrix ι ι ℂ) (hH : H.IsHermitian)
+    (hlo : ∀ v : ι → ℂ, (∀ i ∉ D, v i = 0) →
+      (1/8000000000 : ℝ) * (∑ i, ‖v i‖ ^ 2) ≤ quadratic H v)
+    (hhi : ∀ v : ι → ℂ, (∀ i ∉ D, v i = 0) → quadratic H v ≤ 256 * (∑ i, ‖v i‖ ^ 2)) :
+    let P := pad D H
+    let R := Polynomial.aeval P (residual (1/8000000000) 256 (10^8))
+    let L := Polynomial.aeval P (inversePolynomial (1/8000000000) 256 (10^8))
+    ‖R‖ ≤ 2*Real.exp (-138) ∧ ‖L‖ ≤ 16000000000 ∧
+      P⁻¹ = L * ∑' m : ℕ, R^m := by
+  intro P R L
+  let g : ℝ := 1/8000000000
+  have hg : 0 < g := by norm_num [g]
+  have hgM : g < 256 := by norm_num [g]
+  have hp := pad_isHermitian D hH
+  have hb (v : ι → ℂ) := pad_bounds_on_support D H (show g ≤ 1 by norm_num [g])
+    (by norm_num : (1:ℝ) ≤ 256) hlo hhi v
+  have hroot : 69 / (10:ℝ)^8 < Real.sqrt (g/256) := by
+    have h := Real.sqrt_lt_sqrt (sq_nonneg _) supported_polynomial_budget.2.2.1
+    rw [show g/256 = 1/(8000000000*256 : ℝ) by norm_num [g]]
+    simpa only [Real.sqrt_sq_eq_abs, abs_of_nonneg (by positivity : 0 ≤ (69:ℝ)/10^8)] using h
+  have hR : ‖R‖ ≤ 2*Real.exp (-138) := by
+    refine (norm_residual_aeval_le P hp hg hgM (fun v => (hb v).1) (fun v => (hb v).2)
+      (10^8)).trans ?_
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) (by norm_num)
+    norm_num at hroot ⊢
+    linarith only [hroot]
+  have hL : ‖L‖ ≤ 16000000000 := by
+    have h := norm_inversePolynomial_aeval_le P hp hg hgM (fun v => (hb v).1)
+      (fun v => (hb v).2) (10^8)
+    norm_num [g] at h
+    exact h
+  have hdet : IsUnit P.det := (Matrix.isUnit_iff_isUnit_det P).mp
+    (posDef_of_lower P hp hg (fun v => (hb v).1)).isUnit
+  have hsmall : 2*Real.exp (-138) < 1 := by
+    rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_one₀ (Real.exp_pos _)]
+    linarith only [Real.add_one_le_exp (138:ℝ)]
+  exact ⟨hR,hL,inv_eq_polynomial_mul_tsum P hdet hg hgM (10^8) (hR.trans_lt hsmall)⟩
+
+/-- The grouped endpoint count pays the entire support weight of the
+Chebyshev residual at the frozen rate. -/
+theorem supported_short_residual_row_budget :
+    let J : ℝ := (8*10^8+129)^4
+    (13377*J) * Real.exp (8*frozenSpatialRate*50000*J) * (2*Real.exp (-138)) < Real.exp (-20) := by
+  intro J
+  have hθ : 8*frozenSpatialRate*50000*J < 25 := supported_polynomial_budget.1
+  have hJ : 2*13377*J < Real.exp 93 := supported_polynomial_budget.2.1
+  calc
+    _ = (2*13377*J) * Real.exp (8*frozenSpatialRate*50000*J) * Real.exp (-138) := by ring
+    _ < Real.exp 93 * Real.exp 25 * Real.exp (-138) := by
+      apply mul_lt_mul_of_pos_right _ (Real.exp_pos _)
+      exact mul_lt_mul_of_lt_of_le_of_nonneg_of_pos hJ (Real.exp_le_exp.mpr hθ.le)
+        (by positivity : 0 ≤ 2*13377*J) (Real.exp_pos _)
+    _ = _ := by rw [← Real.exp_add, ← Real.exp_add]; norm_num
+
+end SupportedInverse
 
 end Mettapedia.QuantumTheory.YangMills.WilsonShortHistoryPrecision
