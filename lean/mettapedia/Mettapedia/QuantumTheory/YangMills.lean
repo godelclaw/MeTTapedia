@@ -354,6 +354,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalWindowCompensation
 import Mettapedia.QuantumTheory.YangMills.WilsonLiftedReferenceMatching
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalReserveDebit
 import Mettapedia.QuantumTheory.YangMills.WilsonSourceSeparation
+import Mettapedia.QuantumTheory.YangMills.WilsonVaryingTrialSource
 import Mettapedia.QuantumTheory.YangMills.WilsonGuardedDetourComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonCenterSupport
