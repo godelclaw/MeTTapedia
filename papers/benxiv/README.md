@@ -1975,8 +1975,13 @@ analytic Haar comparison. The source determinant is long range on
 winding and contractible masks at flat pins when the outgoing rows
 reading their free variables are integrated. The reference retains
 the joint covariance term. Its trace pays a uniform unweighted
-source row in the stated Gaussian and Haar regimes. The exact
-connected activity norm and growing-depth iteration remain open.
+source row in the stated Gaussian and Haar regimes.
+[Varying-trial cutoff prices](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonVaryingTrialSource.lean)
+checks the scalar price at the original cutoff under the actual tilted
+outgoing law, assuming the uncut denominator comparison. The analytic
+argument supplies that comparison and four ordered responses for current
+marks with overlapping guards. The connected interface norm and
+growing-depth iteration remain open.
 
 ## Status discipline
 

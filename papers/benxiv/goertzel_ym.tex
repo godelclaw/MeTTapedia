@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -101,9 +101,9 @@ identity keeps all cutoff contacts and gives a positive selected Hessian
 at regular next retention. There the uncut denominator matches its
 completed reference and the raw regional quotient has four-response
 bounds in the actual exterior average. Pointwise birth can fail on the
-good cutoff plateau. In a common regular annulus, a shared source pays
-the original cutoff after averaging its exact reference debit. Large
-connected regions can retain a joint source determinant even at flat pins.
+good cutoff plateau. For current marks with overlapping regular guards,
+a varying trial pays the original cutoff in the actual outgoing average.
+Large connected regions can retain a joint source determinant even at flat pins.
 General interfaces, iteration, weak-to-strong entrance and continuum construction
 remain open.
 \end{abstract}
@@ -425,6 +425,11 @@ log normalization has a power-law lower bound at flat pins
 Free outgoing rows leave the shared Gaussian determinant after separate
 costs and classical minima have been removed. The trace budget
 \eqref{eq:ym-source-cross-trace} pays its unweighted two-source row.
+With overlapping guards the varying-trial estimate
+\eqref{eq:ym-second-varying-trial-denominator}--\eqref{eq:ym-second-varying-trial-cutoff}
+pays the original current cutoff through four ordered responses in the
+actual outgoing average. The uncut reference retains the other current
+links at their integrated values when resetting the marked reads.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -44698,6 +44703,258 @@ The joined full-Haar residual and its four responses
 still require the frozen spatial bound when these
 determinants are kept in the reference.
 
+\paragraph{The original cutoff with a varying trial for the second Wilson marginal.}
+\label{par:ym-second-varying-trial}
+Use the two older width-\(4\beta\) kernels defining \(W_2\)
+and the third normalized kernel \(K(V\mid U)\) of the same width.
+Fix \(p_0\geq1\), \(b_*\geq0\) and a guard curvature multiplier
+\(C_0\geq1\). Use \(p=p_0(1+\log\beta)^2\),
+\(\theta=p/\sqrt\beta\) and \(R=R_0+\lceil C_R\log(2+\beta)\rceil\).
+Let \(M\ne\varnothing\) be any set of current marked cells.
+On the next lattice let \(\mathcal G\) require chords at most
+\(C_0\theta\) within sup distance \(128R\) of the projected
+marked bases. Guards can overlap. The farther retained field
+is arbitrary. Fix \(V\) in this guard set
+and integrate all current and older Haar variables. Use
+\(E=\operatorname{integerEnergy}(1,\mathrm{univ})\),
+\(\max(0,\beta-b_*)\leq\beta'\leq\beta\) and
+\(Q=t\beta'\operatorname{integerEnergy}(j,T)\) with
+\(0\leq t\leq\sigma_E\). The source index \(j\) counts
+reference scales. The actual history has two incoming kernels.
+
+Let \(D\) be the current rooted slots read by the six
+plaquettes of the marked cells, with \(|D|\leq24|M|\).
+Write \(U^\diamond\) for the trial which resets only these
+slots to the aligned lift, keeping the other rooted values.
+Equivalently apply the cell tree gauge to \(U\) and replace
+the physical links of the selected faces by their lift values.
+Tree links already agree with the lift. The exact
+\path{integral_rootedSection} change of variables applies to
+the cutoff, source and both comparison weights. For an
+optional physical tilt \(B=\beta\sum_q z_q c_q(U)^2\)
+with \(0\leq z_q\leq z_*\) from the three-kernel shell bound,
+define the two same-variable densities and their uncut partitions by
+\[
+ \begin{split}
+ A&=W_2(U)K(V\mid U)e^{Q+B},\qquad
+ A_* = W_2(U^\diamond)e^{\beta' E(U^\diamond)}
+                  e^{-\beta' E(U)} K(V\mid U)e^{Q+B},\\
+ Z_A(V)&=\int A\,dH(U),\qquad Z_*(V)=\int A_*\,dH(U).
+ \end{split}
+\]
+The matching factor varies with the collar. In the split
+\((u,y)\) of the rooted variables on \(D,D^c\), integrating
+it on each \(u\) fiber gives exactly the weighted trial
+partition in \eqref{eq:ym-varying-trial-normalizer}, with
+\(W_2\) in place of \(W_1\). Both cutoff sectors reconstruct
+\(A\) after multiplication by the same \(Z_*\).
+
+\emph{The local incoming response.}
+For a unit left rotation at \(\ell\),
+\begin{equation}\label{eq:ym-second-varying-trial-score}
+ \bigl|D_\ell(\log W_2+\beta'E)(U)\bigr|
+ \leq C(1+b_*+\beta\theta^2)
+\end{equation}
+if the current plaquette chords within distance \(128R\)
+of \(\ell\) are at most a fixed multiple of \(\theta\).
+This estimate has the following full-Haar proof. First
+take all current chords at most \(a=C_a\theta\). At fixed
+\(U\), use the two older rooted Haar layers. The derivative
+of \(\log W_2\) is \(4\beta\) times the conditional mean of
+\(\langle \dot U_\ell,M_\ell\rangle\) in the last older kernel.
+The radial normalizer has no explicit target derivative.
+The two-layer versions of
+\eqref{eq:ym-full-domain-local-minimum},
+\eqref{eq:ym-full-domain-second-moment} and
+\eqref{eq:ym-full-domain-signed-mean} apply with no source
+or old-root pins. Their comparisons at this history index
+use the index-one local costs and the uniform weighted
+older gap of \eqref{eq:ym-lifted-matched-force}. The full
+second and signed first log moments about the group minimum
+are \(O(\beta^{-1})\) at every root. The finite path support
+and the bounded first two jets of \(M_\ell\) replace the
+expectation by its stationary value with error \(O(\beta^{-1})\).
+
+All minimizing old logs for the group and classical costs
+have size \(O(a)\) by the erasure lower bound, with or
+without the radial terms. In their regular segment each
+mean has norm at least \(1/2\). The radial contribution
+\(\log r(4\beta\|M\|)\) has an unscaled root gradient of size
+\(O(1)\). Indeed \(|(\log r)'(u)|\leq C/u\) by the radial
+Laplace ratio and the first tilted moment. There are only
+boundedly many primitive rows per root. Subtract the group
+and classical stationary equations and apply the weighted
+classical inverse on this segment. The rootwise difference
+is \(O(\beta^{-1})\). This uses the exponentially summable
+weighted row test against the bounded radial gradient,
+so the number of integrated roots does not enter. At the
+classical minimum the explicit outer derivative is
+\(-\beta D_\ell m\), by stationarity in the older links.
+Thus \(D_\ell\log W_2=-\beta D_\ell m+O(1)\). The lifted
+force comparison \eqref{eq:ym-lifted-matched-force} pays
+\(\beta|D_\ell(m-E)|\leq C\beta a^2\), including flat
+holonomies. The coefficient difference costs at most
+\(Cb_*\) by the full absolute winding row. This proves
+the global thermal estimate.
+
+For the local statement, if the side is at most \(128R\),
+the guard covers the torus. Otherwise use the coordinate
+gauge and thermal taper of \eqref{eq:ym-thermal-completion-chord}
+on the same torus, copying the ball of radius \(16R\).
+The completed chords are \(O(\theta)\) since the logs
+are \(O(R\theta)\), the taper slope is \(O(R^{-1})\),
+and \(R^2\theta=o(1)\). Keep this gauge fixed during
+the tested rotation, conjugating its unit frame. Use
+\eqref{eq:ym-annular-forward-density} with a one-link
+core and the identical pinned thermal annulus. Its
+proof allows any fixed multiplier of \(\theta\) there,
+by its local debit bound. Choose \(C_R\) and the
+coupling floor so its difference of log ratios is at
+most \(\beta^{-8}\). Divide the forward difference
+of step \(\beta^{-4}\) by that step. The log-density
+second derivative everywhere has bound \(C\beta^2\)
+from the bounded target score and its covariance.
+Consequently the two incoming derivatives differ by
+\(O(\beta^{-2})\). A winding word in the reference
+derivative that sees the completion has length at least
+a constant times \(R\). The full incidence tail pays
+its contribution by \(C\beta e^{-cR}\). This gives
+\eqref{eq:ym-second-varying-trial-score} on the original
+field, irrespective of its exterior values.
+
+\emph{Pricing the uncut denominator.}
+Cap the free current rooted logs needed in the
+radius-\(128R\) balls about \(D\), including the
+short plaquette reads, by \(K_0\theta\) about the lift.
+The projected bases of these roots lie within
+\(64R+O(1)\) of the marks. There are at most
+\(C(1+R)^4|M|\) distinct caps. Each root has local
+curvature debit \(O(\theta^2+e^{-a_0R})\), using the
+fixed inherited stencil and the row count in
+\eqref{eq:ym-reverse-guarded-root-budget}. This root
+moment estimate uses the maximizing-shell comparison
+and remains valid with rough data beyond the guard.
+With preceding caps use the identical shell and erased
+source baseline. The denominator uses its upper-precision
+Haar integral on each prescribed cap. Its fraction of the
+uncut one-root integral is at least \(1/2\) at the
+coupling floor, by the radial tail at \(K_0\theta\).
+The numerator can use the whole one-root integrals.
+Thus consecutive caps increase the entropy constant by
+at most \(\log 2\) per root in the tested shell. This
+argument uses the two local cost comparisons and
+\path{shell_source_debit_le} at index two, and the same
+\(1024z_*\) allowance for the short physical source.
+It gives a log moment at most \(C_1(1+p^2)\) at the
+fixed root rate \(\sigma_g\), including under any
+preceding caps. Take \(2\sigma_g K_0^2/\pi^2\geq C_1+2\).
+On the full actual law \(A/Z_A\) the common cap event
+has probability at least \((1-e^{C_1-2p^2})^{C(1+R)^4|M|}\),
+by sequential conditioning.
+
+On this event rotate the \(D\) roots to their trial values.
+Their total arc length is at most \(K_0\theta|D|\).
+All current plaquettes in the tested balls stay at
+\(O_{K_0,C_0}(\theta)\), by the inherited lift and the
+cap bounds on their four letters. The exact log ratio
+of the two densities along this comparison is the increment
+of \(\log W_2+\beta'E\). The outgoing kernel, winding
+source and physical tilt agree at the integrated field.
+Use \eqref{eq:ym-second-varying-trial-score} in the
+increment and integrate over the common event to get
+\begin{equation}\label{eq:ym-second-varying-trial-denominator}
+  Z_A(V)/Z_*(V)\leq e^{\delta_\beta |M|},\qquad
+  \delta_\beta=C\bigl[\theta(1+b_*+\beta\theta^2)
+                       +(1+R)^4 e^{-2p^2}\bigr]=o(1).
+\end{equation}
+All constants and the coupling floor precede volume, marks,
+source index and selection, field data and rotation frames.
+The cap event is used only to compare the denominators.
+
+\emph{Physical cutoff and four ordered responses.}
+Set \(B=0\), use \(\chi_M=\prod_{x\in M}\chi_{\rm bad,x}\)
+at the original radius, and let \(f_M=\chi_M A/Z_*\).
+Use the actual outgoing law \(\zeta\) of \(W_2 e^Q\).
+Fix \(0<v\leq\min(z_*/4,\texttt{secondWilsonRate}/4)\)
+before the coupling floor. For any current and next link
+test set \(\Sigma\) in the declared guards of cardinal
+at most \(C(1+R)^4|M|\),
+\begin{equation}\label{eq:ym-second-varying-trial-cutoff}
+ \int_{\mathcal G}\sum_{k=0}^4\beta^{-k/2}
+   \sum_{\mathbf w\in\Sigma^k}\sup_{\rm unit\ frames}
+       \int |D_{\mathbf w} f_M|\,dH(U)\,d\zeta(V)
+ \leq \exp\bigl(-v p^2|M|/8+(H_2/2)|T|\bigr),
+\end{equation}
+where \(H_2=\texttt{secondEntropy}\). The derivatives act
+on the quotient at fixed masks and selections before the
+outer average. For every nonzero differentiated term each
+mark has a face with chord at least \(\theta/2\), since all
+cutoff jets through order four vanish inside its good
+plateau. The sets of six faces at distinct bases are
+disjoint. The witness bound is \(e^{-vp^2|M|/4}\)
+times the insertion \(\exp(v\beta\sum_{q\in P_M}c_q^2)\),
+with \(P_M\) their face union. Each cut factor and its
+four derivatives costs at most a fixed polynomial in
+\(\beta\) when differentiated. At most four factors are
+differentiated. For the smooth weights, the absolute
+per-link jets are polynomial in \(\beta\): differentiate
+the original last target factors of \(W_2\), the Haar
+kernel normalizer as log-integral cumulants of bounded
+path insertions, and the complete reference by its
+absolute winding moments. Each trial rotation reads a
+bounded cell stencil or a selected lift link. Thus the
+same bounds apply at the trial, uniformly even at rough
+fields. Differentiating \(Z_*^{-1}\) uses the normalized
+moments of these log jets under \(A_*/Z_*\) at fixed \(V\).
+Every field derivative holds \(\mathcal G\) and \(\zeta\) fixed.
+
+Multiplying the witness estimate by \(A/Z_*\) and
+using \eqref{eq:ym-second-varying-trial-denominator}
+leaves the selected source expectation in the true
+conditional \(A/Z_A\). Averaging it under \(\zeta\) uses
+exact disintegration. In the resulting second Wilson
+marginal the positive insertion \(e^Q\) has normalization
+at least one. Apply \path{integer_add_fractional_source}
+to \(T\) and the indicators of \(P_M\); here \(c_q^2=2\phi_q\)
+and \(2v\leq\texttt{secondWilsonRate}/2\). The entropy cost
+is \((H_2/2)(|T|+6|M|)\). The derivative counts, logarithmic
+guard volumes, and denominator error have total logarithm
+at most \(C_v(1+\log\beta+\log |M|)+\delta_\beta|M|\).
+Increasing the coupling floor makes this and \(3H_2|M|\)
+fit the remaining \(v p^2|M|/8\) allowance. This proves
+\eqref{eq:ym-second-varying-trial-cutoff}. The scalar
+consequence of the denominator hypothesis, including
+the actual tilted measure, trial reset and thermal price,
+is \path{averaged_thermal_cutoff_le} in
+\ymlean{WilsonVaryingTrialSource}.
+
+The analytic estimates also hold with an arbitrary mask of
+free current roots containing the projected radius-\(96R\)
+guard of the marks. Hold the complementary current roots
+at \(\xi\) in the same relative Haar coordinates and compute
+both partitions on the specified free fiber. Each capped
+root in the proof is at least \(30R\) from the added pins,
+after choosing \(R_0\) for the short reads. The pin label
+potentials are at most two, and their additional contribution
+to the local debit is \(O(e^{-cR})\) by the same uniform row
+count. Thus \eqref{eq:ym-second-varying-trial-denominator}
+holds at each such \((V,\xi)\). For the cutoff estimate the
+outer law is the joint \((V,\xi)\) marginal of the actual
+three-kernel law with \(e^Q\), and the inner integral uses
+the free-root Haar measure. This follows by the rooted Haar
+change of variables and disintegration over the held roots.
+The additional derivatives can be taken in the relative
+held or free slots. In these coordinates a tested retained
+rotation also differentiates its bounded stencil of lift
+links. The same polynomial estimates pay these contacts.
+
+This gives a bulk price at fixed history length for an
+arbitrary union of marks with overlapping local guards.
+The varying trial and the whole outgoing law remain in the
+quotient. A supported connected expansion of its mixed
+interface remainder, with the shared source normalization
+kept explicit, is still needed for the spatial activity row.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -52490,7 +52747,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/c1158bc5b9fee5d668fc9696455ff797e340843e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c1158bc5b9}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{302491fcf7}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -53103,6 +53360,13 @@ and the transfers in
 \eqref{eq:ym-winding-source-entropy}--\eqref{eq:ym-source-cross-trace}
 are analytic. They compare the actual second marginal and the completed
 reference with the same joint Gaussian determinant.
+\ymlean{WilsonVaryingTrialSource} checks the rooted trial map, selected-face
+price and scalar average with the matched uncut denominator inequality
+as a hypothesis. The incoming score, denominator comparison and four
+derivative estimate in
+\eqref{eq:ym-second-varying-trial-score}--\eqref{eq:ym-second-varying-trial-cutoff}
+are analytic. They use the actual outgoing law with locally regular
+retention on the union of guards.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -56086,6 +56350,15 @@ supported terms for a relative reciprocal around one free region. A
 corresponding expansion of the actual good-region integrated Wilson
 weight, with consistency across regions and the required cardinality
 and response weights, remains to be proved.
+Haller and Kennedy \cite{haller-kennedy}, Theorem~1.1, assume a
+finite-range translation-invariant Ising Hamiltonian, a positive local
+block-product kernel, and exponential hidden-spin covariance with one pair
+of constants over finite volumes, boundary conditions and block spins.
+They obtain infinite-volume interactions summable with an exponential
+connected-set weight. The Wilson estimate
+\eqref{eq:ym-second-varying-trial-cutoff} prices a specified guarded
+average. To use the corresponding expansion argument one still needs
+a spatial interface estimate on the actual source-bearing law.
 Bertini, Cirillo and Olivieri's block-averaging theorem \cite{bco-block}
 treats finite-range binary lattice gases. Theorem~2.2 requires GMUSM,
 mixing uniform over blockwise activities, volumes and boundary conditions,
@@ -56191,6 +56464,11 @@ Yang--Mills Group, \emph{OpenAI Yang--Mills: November assessment},
 25 November 2026, Sections~1--3.
 \href{https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf}
  {Assessment of the 4 November submission}.
+\bibitem{haller-kennedy} K.~Haller and T.~Kennedy,
+\emph{Absence of Renormalization Group Pathologies Near the Critical
+Temperature. Two Examples}, J.~Stat.~Phys.~85 (1996), 607--637,
+Theorem~1.1 and Proposition~2.1.
+\url{https://doi.org/10.1007/BF02199358}.
 \bibitem{bco-block} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
 \emph{Renormalization Group Transformations under Strong Mixing Conditions:
 Gibbsianness and Convergence of Renormalized Interactions} (1999),

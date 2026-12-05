@@ -5296,9 +5296,14 @@ the contributing next rows integrated gives a polynomial lower bound
 on the joint source normalization even at flat pins. The shared
 determinant survives subtraction of separate classical minima and
 single-source costs. A trace upper bound controls the unweighted
-crossed source row under the stated covariance reserve. The exact
-connected activity norm with its boundary supremum and growing-depth
-iteration remain open.
+crossed source row under the stated covariance reserve.
+[WilsonVaryingTrialSource](WilsonVaryingTrialSource.lean) checks the marked
+link reset and the original cutoff price in the actual outgoing average,
+given an upper bound on the uncut denominator ratio. The analytic
+comparison supplies that bound with overlapping local guards and
+arbitrary farther retention at the second Wilson marginal. The four
+ordered responses use the same reference. The connected interface norm
+and growing-depth iteration remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
