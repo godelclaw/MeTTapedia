@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -103,7 +103,8 @@ completed reference and the raw regional quotient has four-response
 bounds in the actual exterior average. Pointwise birth can fail on the
 good cutoff plateau. For current marks with overlapping regular guards,
 a varying trial pays the original cutoff in the actual outgoing average.
-Large connected regions can retain a joint source determinant even at flat pins.
+Its uncut reference can favor a rough bulk at flat outgoing fields.
+Releasing the outgoing rows can leave a long-range joint source determinant.
 General interfaces, iteration, weak-to-strong entrance and continuum construction
 remain open.
 \end{abstract}
@@ -430,6 +431,10 @@ With overlapping guards the varying-trial estimate
 pays the original current cutoff through four ordered responses in the
 actual outgoing average. The uncut reference retains the other current
 links at their integrated values when resetting the marked reads.
+The certified negative trial in \eqref{eq:ym-second-reverse-trial-cost}
+forces a volume-order reverse normalization at flat outgoing retention.
+The rough reference bulk localizes to a cube while its actual marked
+activity has the four-response bound \eqref{eq:ym-second-reverse-activity}.
 A tapered local completion preserves the thermal order of the
 plaquette chords. Comparing the exact normalized score and contact
 expectations then gives a signed reserve on one thermal patch
@@ -44955,6 +44960,246 @@ quotient. A supported connected expansion of its mixed
 interface remainder, with the shared source normalization
 kept explicit, is still needed for the spatial activity row.
 
+\paragraph{The second varying-trial reference can favor a rough bulk.}
+\label{par:ym-second-varying-trial-obstruction}
+Keep the reference and the three width-\(4\beta\) kernels of
+\eqref{eq:ym-second-varying-trial-denominator} and take
+\(\beta'=\beta\). Use the identity outgoing field \(V=1\) on
+side \(L\geq3\), with current, middle and finest fields \(U,Y,X\)
+on sides \(2L,4L,8L\). Mark all current sites of parity
+\((1,0,0,0)\) and use their literal marked-link reset \(U^\diamond\).
+Let \(J_G\) be the product of the original good cutoffs at parity
+\((0,0,1,1)\), and let \(\chi_M\) be the product of the bad cutoffs
+at the marked cells. Their radii are \(p/\sqrt\beta\) as above.
+In units of the common aligned kernel factors, the classical cost
+of the full matched density is
+\begin{equation}\label{eq:ym-second-reverse-trial-cost}
+ S_W(X)+4g(Y\mid X)+4g(U^\diamond\mid Y)+4g(1\mid U)
+                 +E(U)-E(U^\diamond),
+\end{equation}
+with \(g\) the soft mean mismatch of
+\eqref{eq:ym-collar-reverse-trial-cost} and
+\(E=\operatorname{integerEnergy}(1,\mathrm{univ})\).
+The actual density uses \(U\) as the target above \(Y\) and has
+no reference difference. Both costs use the outgoing kernel
+at the physical \(U\). These formulas follow by unfolding the
+two incoming integrals and canceling their common vacuum factors.
+
+\emph{Exact three-kernel certificate.}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/tools/yang-mills/second_matched_collar_reverse_trial.py}{certificate} verifies a
+Cartan trial of periods \(2,4,8\) for \(U,Y,X\), respectively,
+with tree links equal to one. The unit quaternions are given by
+the \href{https://github.com/godelclaw/MeTTapedia/blob/dd95289da13e0a49aee6b4749da624e3d270b777/tools/yang-mills/second_matched_collar_reverse_trial.json}{trial values}. Each integer
+encodes \(\pm(4096^2-k^2+2\mathrm i\,4096 k)/(4096^2+k^2)\).
+The flat good cell is imposed by exact group closure of its six
+faces, on disjoint pivots. Every marked cell has a face with
+squared chord greater than \(1/4\). The outgoing field stays fixed.
+All three sums of sixteen-path mean mismatches use exact rational
+products and rational bounds for their square-root norms.
+
+At a nonzero sign character \(f\in\{0,1\}^4\), put
+\(I_f=\{d:f_d=1\}\) and \(k=|I_f|\). In the depth-two full alias sum,
+an active direction has fine Laplacian values \(2\pm\sqrt2\),
+twice each, with multiplier \(w_\sigma=(4(2+\sigma\sqrt2))^{-1}\).
+An inactive direction uses only its zero alias with multiplier one.
+Thus the diagonal variances in the physical precision calculation are
+\[
+ v_\mu(f)=\frac{2^k}{16}
+   \sum_{\sigma\in\{\pm1\}^{I_f}}
+   \frac{\prod_{d\in I_f} w_{\sigma_d}\,\omega_\mu(\sigma)}
+        {2k+\sqrt2\sum_{d\in I_f}\sigma_d}
+   +\begin{cases}9/32&f_\mu=1,\\5/16&f_\mu=0,\end{cases}
+\]
+where \(\omega_\mu=w_{\sigma_\mu}\) for \(\mu\in I_f\) and is one
+otherwise. The additive terms are the two width-four soft noises.
+The coefficient multiplying the squared Fourier curvature in plane
+\(\mu\nu\) is \(v_\mu^{-1}v_\nu^{-1}/(4\sum_d f_d v_d^{-1})\),
+and the zero-character coefficient is one. This follows from the
+pole-cleared form and its zero-mode evaluation in
+\ymlean{WilsonKineticCurvature}. All irrational parts cancel between
+conjugate alias choices. Cartan conjugation fixes the chord, so
+the complete integer winding series is evaluated on these sign
+characters, including its zero mode. The square sum has factor
+\(1/32\) for the unnormalized transform on sixteen sites.
+With denominator \(2^{64}\), the exact dyadic enclosure for the
+sum in \eqref{eq:ym-second-reverse-trial-cost} is
+\[
+ 2^{-64}[-24580287260854622810,\,-24580287260854590479]
+\]
+per retained cell. Its upper endpoint is below \(-13/10\).
+Repetition gives the same cost per cell for every \(L\geq3\),
+including the full winding words under the Cartan evaluation.
+
+\emph{Full Haar weights and the selected sources.}
+Divide the actual and matched weights by their common aligned
+kernel factors. There are \(1092L^4\) such factors.
+Every exact normalized kernel cost is between its leading
+soft cost and that cost plus \(\operatorname{kernelCorrection}(4\beta)\).
+Keep \(Q=t\beta\operatorname{integerEnergy}(j,T)\) and
+\(B=\beta\sum_q z_q c_q(U)^2\) on both sides, with the previous
+source rate and \(0\leq z_q\leq\min(z_*,\kappa(4)/32)\).
+The exact actual density in aligned units is at most one.
+Indeed its leading three-kernel history cost controls
+\(\beta\kappa(4)S_W(U)\) by \path{historyAction_extensive_lower}.
+The complete source consumes at most \(\beta\kappa(4)S_W(U)/16\)
+and the physical tilt consumes at most another sixteenth.
+Both insertions are nonnegative in the log weight, so they
+preserve the strict matched trial bound.
+
+A product of probability Haar balls of angular radius
+\(\beta^{-1}\) about the three repeated fields has mass at least
+\((c_H\beta^{-3})^{17472L^4}\) in link coordinates. The marked reset
+uses the local cell tree gauge. In this tube its deviations
+from the trial are bounded by \(C/\beta\) at every link, since
+the cell tree paths are short. The complete reference has a
+summable first word-length moment and the leading kernels are
+Lipschitz in all their group letters, including zero path means.
+Hence the change in \eqref{eq:ym-second-reverse-trial-cost}
+throughout the tube is bounded by \(C L^4/\beta\). Both cutoff
+products equal one throughout the tube for large \(\beta\).
+The log Haar mass and radial charges, divided by \(\beta L^4\),
+tend to zero uniformly in \(L\). Thus at a coupling floor before
+the volume, reference source index, and the two source selections,
+\begin{equation}\label{eq:ym-second-reverse-ratio}
+ \frac{\int J_G\chi_M A_*\,dH(U)}{\int J_G A\,dH(U)}
+                  \ \geq\ \exp(\beta L^4/2).
+\end{equation}
+The two older variables in this calculation range over the
+whole product Haar measure. Taking \(J_G=1\) or dropping
+\(\chi_M\) in the numerator gives the corresponding uncut result.
+The Lean implication
+\path{reverse_denominator_ge_of_negative_reset_cost} in
+\ymlean{WilsonVaryingTrialSource} uses a strict classical trial
+as a hypothesis at fixed geometry and verifies the uncut ratio
+at zero source. The repeated-volume and cutoff conclusions here
+use the exact periodic calculation and the analytic product tube.
+
+\emph{Separation of the normalized laws.}
+Let \(N_h(U)\) count current rooted angles greater than \(h>0\).
+The absolute first per-link response of \(\log W_2\) is at most
+\(4\beta\), by its exact last target derivative. The first
+integer-reference response has a uniform absolute bound. After
+gauge fixing, rotation to the trial therefore gives
+\[
+ \left|\log(A_*/A)\right|
+    \leq C\beta(24h L^4+\pi N_h(U)).
+\]
+The trial reset changes at most \(24L^4\) links. Fix \(h\) and a
+density \(a_h>0\) so that \(C(24h+\pi a_h)\leq1/4\).
+It follows from \eqref{eq:ym-second-reverse-ratio} that the
+normalized \(A_*J_G\) law gives \(N_h\leq a_h L^4\) probability
+at most \(e^{-\beta L^4/4}\). For the actual law use
+\eqref{eq:ym-reverse-guarded-root-budget} at flat retention and
+zero original pins. Its selected current-root moment charges
+\(C\) per root at rate \(\sigma_g\). A population of size
+\(a_h L^4\) above angle \(h\) costs at least
+\(a_h(1-\cos h)L^4\) in that moment. The actual probability
+of \(J_G\) is at least \(e^{-C' L^4\log\beta}\) by the same
+product-tube estimate about the identity field and the upper
+bound one on its uncut aligned partition. Thus after multiplication
+by \(J_G\) the actual bad population probability is still
+at most \(e^{-c\beta L^4}\) for a fixed \(c>0\).
+The two normalized laws separate in total variation as \(\beta\) grows,
+including at the four corners of any two allowed positive physical
+source edits with the same marked reset.
+
+\emph{The bulk difference affects a source response.}
+Use the smooth local energy insertion
+\[
+ J(U)=S_W(U)+4\sum_\ell(1-\langle 1,M_\ell(U)\rangle).
+\]
+Fix \(h,a_h\) above and put \(c_r=a_h(1-\cos h)/65544\).
+By \path{rootedDistance_le_positiveAction} at width four,
+\(J\geq c_r L^4\) whenever \(N_h>a_hL^4\).
+Here \(J\) dominates the sum of the current Wilson and leading
+outgoing costs. Conversely \(1-\|M_\ell\|\) is bounded by the
+mean defect with its anchored path, by the unit-norm pairing
+bound. The summed defect costs at most \(262144S_W(U)\)
+by \path{meanDefect_set_curvature_le}. If \(G_{\rm act}\) is the
+exact joint actual cost in aligned units, then
+\(\beta J\leq C_JG_{\rm act}\) with
+\(C_J=1+1048577/\kappa(4)\), using the lower history cost and
+the outgoing kernel reserve.
+
+Put \(s_0=1/(4C_J)\), set the previous sources to zero, and
+use the common insertion \(\exp(s\beta J)\) with
+\(0\leq s\leq s_0\). Denote the two partitions with \(J_G\)
+by \(Z_A(s),Z_*(s)\). The actual weight at \(s+s_0\) is at
+most one, and its partition at \(s\) is at least
+\(e^{-C L^4(1+\log\beta)}\) by the identity tube. Jensen gives
+\(\mathbb E_{A,s} J\leq C L^4(1+\log\beta)/(s_0\beta)\).
+The positive insertion preserves the lower bound on the
+matched partition and the comparison of the two weights on
+the low-angle event. Hence \(\mathbb E_{*,s}J\geq c_rL^4/2\)
+at a larger coupling floor, uniformly in \(s\) and \(L\).
+Differentiating these literal partitions gives
+\begin{equation}\label{eq:ym-second-reverse-source-response}
+ \partial_s\log\frac{Z_A(s)}{Z_*(s)}
+  =\beta(\mathbb E_{A,s}J-\mathbb E_{*,s}J)
+  \leq -\tfrac14 c_r\beta L^4 .
+\end{equation}
+The leading normalization difference therefore depends on
+the source even after subtracting its exact source-free value.
+The two matched quadratic integrals at identity agree with the
+common quadratic source by \eqref{eq:ym-matched-older-quadratic-shift}.
+Their shared Gaussian normalization leaves this bulk response in
+the full Haar ratio.
+
+\emph{Localization of the negative trial.}
+At zero source the argument localizes to a retained cube of side
+\(b\) with a fixed-width padded free box for all three layers.
+Take all the periodic seeds in that cube, keep the good cuts whose
+supports are interior, and set the trial in the padding to identity.
+Hold arbitrary rooted fields beyond the padding at their actual values.
+For each factor template of projected radius \(r\), the discrepancy
+from the repeated-cell sum belongs to a strip of size at most
+\(256(1+r)^4 b^3\), as in the localization of the first reverse
+trial. Only the exact same-factor terms outside the edited region
+cancel. The complete reference difference keeps every winding term
+that reads an erased coordinate. Its fourth radius moment and the
+finite primitive reads yield a classical trial cost at most
+\(-13 b^4/10+C_\partial b^3\), with the same aligned regional
+comparison. Choose \(b\geq\max(3,4C_\partial)\) before the torus
+and all exterior pins. The product tube fits the free box and pays
+its radial and Haar charges with the same volume-order slack.
+Consequently \eqref{eq:ym-second-reverse-ratio} holds on this regional
+fiber with \(b^4\) in the exponent. The regional reference log cost
+cannot be assigned a uniformly surface-order correction at this
+normalization, even with flat outgoing retention.
+
+For this family the actual marked activity on the same fiber
+has a volume-order price with four responses. Use the uncut
+regional denominator \(Z_*^{\rm reg}\), and insert \(J_G\chi_M\)
+only in the numerator \(A^{\rm reg}J_G\chi_M\). For a test set
+\(\Sigma\) of at most \(C b^4\) link slots in the padded box
+and its projected output, one has
+\begin{equation}\label{eq:ym-second-reverse-activity}
+ \sum_{k=0}^4\beta^{-k/2}\!\sum_{\mathbf w\in\Sigma^k}
+   \sup_{\rm unit\ frames}\int
+      \left|D_{\mathbf w}\frac{A^{\rm reg}J_G\chi_M}{Z_*^{\rm reg}}\right|
+           dH_{\rm free}
+ \leq \exp(-\beta b^4/4).
+\end{equation}
+The actual regional weight is at most one in the common aligned
+units. Each ordered jet of that weight is bounded by the weight
+times a fixed polynomial in \(\beta\), by the primitive factor
+counts. The physical cutoff derivatives have fixed polynomial
+costs as above. The normalized derivatives of the reciprocal
+partition use the exact regional reference moments. The absolute
+per-link jets of its log integrand are polynomial by the bounded
+path reads and complete reference length moments, also at rough
+values. The test-slot sums cost a polynomial in \(b^4\), and the
+reverse lower bound absorbs these polynomials at a floor independent
+of \(b\). Differentiation under compact Haar followed by the triangle
+inequality yields the same bound after folding the older integrations.
+
+The obstruction concerns the reference with the specified trial factor.
+Its rough bulk remains in the exact regional normalization. For the
+physical insertion this enhances the one-sided estimate, since the
+actual numerator is suppressed by the large reference denominator.
+Spatial control of its four-corner ratio still requires estimating
+how the rough bulk normalization changes under the two source edits.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -52747,7 +52992,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/302491fcf7deefcf91b8965df6e4929f8817f460/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{302491fcf7}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/dd95289da13e0a49aee6b4749da624e3d270b777/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{dd95289da1}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -53366,7 +53611,12 @@ as a hypothesis. The incoming score, denominator comparison and four
 derivative estimate in
 \eqref{eq:ym-second-varying-trial-score}--\eqref{eq:ym-second-varying-trial-cutoff}
 are analytic. They use the actual outgoing law with locally regular
-retention on the union of guards.
+retention on the union of guards. The strict-cost implication in
+\ymlean{WilsonMatchedCollar} now applies to any fixed incoming history.
+Its specialization \path{reverse_denominator_ge_of_negative_reset_cost}
+checks the uncut ratio for the original marked reset at the second
+Wilson marginal. The exact Cartan arithmetic and analytic volume-uniform
+transfer are in \eqref{eq:ym-second-reverse-trial-cost}--\eqref{eq:ym-second-reverse-activity}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -55938,7 +56188,15 @@ the sequel. For the present normalized averaging kernel the outgoing
 radius comparison identifies an explicit local source cost. Closing the
 large-field reorganization would require the connected sector
 reconstruction with its regional normalizers and differentiated
-boundary costs.
+boundary costs. Part~II \cite{balaban-large-field-ii},
+\S1, (1.98)--(1.104), keeps regional normalization and assigns terms
+whose localization domains meet large-field regions to the boundary
+ledger. Its Theorem~1 assumes the effective couplings stay in a
+sufficiently small interval and concludes the specified inductive
+density representation. The second Wilson trial shows why a bulk
+term must be retained for our auxiliary reference even at flat
+outgoing retention. The large-field operation for this normalized
+factor-two kernel remains a distinct analytic task.
 Ruelle \cite{ruelle-superstable}, Proposition~2.7 and Corollary~2.8,
 bounds correlation functions and quadratic occupancy tails uniformly in volume
 for the continuum grand canonical particle law. Section~1 assumes
@@ -56623,6 +56881,10 @@ Annals of Probability \textbf{41} (2013), 2182--2224.
 I. The basic step of the $R$ operation}, Communications in Mathematical
 Physics \textbf{122} (1989), 175--202.
 \url{https://doi.org/10.1007/BF01257412}.
+\bibitem{balaban-large-field-ii} T.~Balaban, \emph{Large field renormalization.
+II. Localization, exponentiation, and bounds for the $R$ operation},
+Communications in Mathematical Physics \textbf{122} (1989), 355--392.
+\url{https://doi.org/10.1007/BF01238433}.
 \bibitem{ruelle-superstable} D.~Ruelle,
 \emph{Superstable Interactions in Classical Statistical Mechanics},
 Communications in Mathematical Physics \textbf{18} (1970), 127--159.

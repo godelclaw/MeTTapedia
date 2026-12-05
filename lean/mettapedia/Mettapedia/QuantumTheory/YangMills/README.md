@@ -5302,7 +5302,12 @@ link reset and the original cutoff price in the actual outgoing average,
 given an upper bound on the uncut denominator ratio. The analytic
 comparison supplies that bound with overlapping local guards and
 arbitrary farther retention at the second Wilson marginal. The four
-ordered responses use the same reference. The connected interface norm
+ordered responses use the same reference. A strict classical trial forces
+the reverse uncut denominator ratio to grow exponentially at fixed
+geometry. The exact rational trial and analytic Haar transfer give this
+obstruction at flat outgoing fields, including volume-uniform repetition
+and localization to a cube. The actual marked activity of that family has
+a volume-order price through four responses. The connected interface norm
 and growing-depth iteration remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
