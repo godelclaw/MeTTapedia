@@ -19,7 +19,9 @@ after taking the eighth root.
 For a fixed measurable cap the derivative of the uncut log partition
 minus the capped log partition is a covariance with cap failure. The
 denominator is the cap probability under the tilted law. The reference
-measure may already impose other caps.
+measure may already impose other caps. The signed second difference
+keeps the third failure moment, the mixed contact and the product of
+the two score-mean changes.
 
 A sequence of cap insertions on four integration domains changes their
 mixed log partition by the sum of the mixed log cap probabilities. A
@@ -94,6 +96,102 @@ theorem integral_cond_sub_eq_cap_covariance {X : Type*} [MeasurableSpace X]
   rw [_root_.ProbabilityTheory.covariance_eq_sub hF hb, hmarked,
     integral_indicator hG.compl, ← integral_cond_mul hG.compl, hmean, eq_div_iff hpos.ne']
   nlinarith only [congrArg (fun z => z * (∫ x, F x ∂μ)) hm, hpart]
+
+/-- The two-score covariance change from inserting a cap includes the
+connected failure moment and the product of the two mean changes. -/
+theorem covariance_cond_sub_eq_cap_failure {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] {G : Set X} (hG : MeasurableSet G)
+    (hpos : 0 < μ.real G) {F H : X → ℝ} (hF : MemLp F 2 μ) (hH : MemLp H 2 μ) :
+    let bad := Gᶜ.indicator fun _ => (1 : ℝ)
+    _root_.ProbabilityTheory.covariance F H (_root_.ProbabilityTheory.cond μ G) -
+        _root_.ProbabilityTheory.covariance F H μ =
+      -((∫ x in Gᶜ, (F x - (∫ y, F y ∂μ)) * (H x - (∫ y, H y ∂μ)) ∂μ) -
+        μ.real Gᶜ * _root_.ProbabilityTheory.covariance F H μ) / μ.real G -
+      _root_.ProbabilityTheory.covariance F bad μ *
+        _root_.ProbabilityTheory.covariance H bad μ / (μ.real G) ^ 2 := by
+  classical
+  intro bad
+  let ν := _root_.ProbabilityTheory.cond μ G
+  let f := fun x => F x - ∫ y, F y ∂μ
+  let h := fun x => H x - ∫ y, H y ∂μ
+  have hGne : μ G ≠ 0 := by
+    intro hzero
+    simp [Measure.real, hzero] at hpos
+  let : IsProbabilityMeasure ν := _root_.ProbabilityTheory.cond_isProbabilityMeasure hGne
+  have hf : MemLp f 2 μ := hF.sub (memLp_const _)
+  have hh : MemLp h 2 μ := hH.sub (memLp_const _)
+  have center_integral (P : Measure X) [IsProbabilityMeasure P] (V : X → ℝ)
+      (hV : Integrable V P) (c : ℝ) :
+      (∫ x, V x - c ∂P) = (∫ x, V x ∂P) - c := by
+    rw [integral_sub hV (integrable_const c), integral_const]
+    simp
+  have hfμ : (∫ x, f x ∂μ) = 0 := by
+    rw [show f = _ from rfl, center_integral μ F (hF.integrable (by norm_num)), sub_self]
+  have hhμ : (∫ x, h x ∂μ) = 0 := by
+    rw [show h = _ from rfl, center_integral μ H (hH.integrable (by norm_num)), sub_self]
+  have hfν : (∫ x, f x ∂ν) = -_root_.ProbabilityTheory.covariance F bad μ / μ.real G := by
+    change (∫ x, F x - (∫ y, F y ∂μ) ∂ν) = _
+    rw [center_integral ν F ((memLp_cond hF).integrable (by norm_num))]
+    exact integral_cond_sub_eq_cap_covariance μ hG hpos hF
+  have hhν : (∫ x, h x ∂ν) = -_root_.ProbabilityTheory.covariance H bad μ / μ.real G := by
+    change (∫ x, H x - (∫ y, H y ∂μ) ∂ν) = _
+    rw [center_integral ν H ((memLp_cond hH).integrable (by norm_num))]
+    exact integral_cond_sub_eq_cap_covariance μ hG hpos hH
+  have center_cov (P : Measure X) [IsProbabilityMeasure P]
+      (hFP : Integrable F P) (hHP : Integrable H P) :
+      _root_.ProbabilityTheory.covariance f h P = _root_.ProbabilityTheory.covariance F H P := by
+    change _root_.ProbabilityTheory.covariance (fun x => F x - ∫ y, F y ∂μ) h P = _
+    rw [_root_.ProbabilityTheory.covariance_sub_const_left hFP]
+    change _root_.ProbabilityTheory.covariance F (fun x => H x - ∫ y, H y ∂μ) P = _
+    exact _root_.ProbabilityTheory.covariance_sub_const_right hHP _
+  have hfull : (∫ x, (f * h) x ∂μ) = _root_.ProbabilityTheory.covariance F H μ := by
+    rw [← center_cov μ (hF.integrable (by norm_num)) (hH.integrable (by norm_num)),
+      _root_.ProbabilityTheory.covariance_eq_sub hf hh, hfμ, hhμ, mul_zero, sub_zero]
+  have hmoment : (∫ x, (f * h) x ∂ν) =
+      (_root_.ProbabilityTheory.covariance F H μ - (∫ x in Gᶜ, (f * h) x ∂μ)) / μ.real G := by
+    apply (eq_div_iff hpos.ne').mpr
+    have hpart := integral_cond_partition hG (hf.integrable_mul hh)
+    rw [hfull, integral_cond_mul hG.compl] at hpart
+    dsimp only [ν]
+    linarith only [hpart]
+  have hp : μ.real G + μ.real Gᶜ = 1 := by
+    simpa using measureReal_add_measureReal_compl (μ := μ) hG
+  change _root_.ProbabilityTheory.covariance F H ν - _ =
+    -((∫ x in Gᶜ, (f * h) x ∂μ) - μ.real Gᶜ * _) / μ.real G - _
+  rw [← center_cov ν ((memLp_cond hF).integrable (by norm_num))
+    ((memLp_cond hH).integrable (by norm_num)),
+    _root_.ProbabilityTheory.covariance_eq_sub (memLp_cond hf) (memLp_cond hh),
+    ← show ν = _root_.ProbabilityTheory.cond μ G from rfl, hmoment, hfν, hhν,
+    show μ.real Gᶜ = 1 - μ.real G by linarith only [hp]]
+  field_simp [hpos.ne']
+  ring
+
+/-- The change of a signed Hessian under a fixed cap. The contact is
+the mean of the action's mixed derivative in each of the two laws. -/
+theorem signedHessian_cond_sub_eq_cap_failure {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] {G : Set X} (hG : MeasurableSet G)
+    (hpos : 0 < μ.real G) {F H J : X → ℝ}
+    (hF : MemLp F 2 μ) (hH : MemLp H 2 μ) (hJ : MemLp J 2 μ) :
+    let ν := _root_.ProbabilityTheory.cond μ G
+    let bad := Gᶜ.indicator fun _ => (1 : ℝ)
+    ((∫ x, J x ∂ν) - _root_.ProbabilityTheory.covariance F H ν) -
+        ((∫ x, J x ∂μ) - _root_.ProbabilityTheory.covariance F H μ) =
+      ((∫ x in Gᶜ, (F x - (∫ y, F y ∂μ)) * (H x - (∫ y, H y ∂μ)) ∂μ) -
+        μ.real Gᶜ * _root_.ProbabilityTheory.covariance F H μ -
+        _root_.ProbabilityTheory.covariance J bad μ) / μ.real G +
+      _root_.ProbabilityTheory.covariance F bad μ *
+        _root_.ProbabilityTheory.covariance H bad μ / (μ.real G) ^ 2 := by
+  intro ν bad
+  have hj := integral_cond_sub_eq_cap_covariance μ hG hpos hJ
+  have hv := covariance_cond_sub_eq_cap_failure μ hG hpos hF hH
+  dsimp only at hv
+  change ((∫ x, J x ∂ν) - (∫ x, J x ∂μ)) = _ at hj
+  rw [show ((∫ x, J x ∂ν) - _root_.ProbabilityTheory.covariance F H ν) -
+        ((∫ x, J x ∂μ) - _root_.ProbabilityTheory.covariance F H μ) =
+      ((∫ x, J x ∂ν) - (∫ x, J x ∂μ)) -
+        (_root_.ProbabilityTheory.covariance F H ν -
+          _root_.ProbabilityTheory.covariance F H μ) by ring, hj, hv]
+  ring
 
 /-- The uncut and capped partition functions use the same positive weight.
 The cap normalization is evaluated in the tilted law at the probe value. -/
@@ -280,6 +378,57 @@ theorem threeSupportTreeLength_half_le_split {X Y Z : Finset ι}
   rw [polymerDist_union hX hY hZ, polymerDist_union hY hZ hX, polymerDist_union hZ hX hY,
     polymerDist_comm hX hZ, polymerDist_comm hY hX, polymerDist_comm hZ hY]
   exact le_split_or _ _ _
+
+omit [DecidableEq ι] in
+/-- The two free anchors of a three-point tree are summable through a
+fixed anchor whenever the single-edge exponential rows are bounded. -/
+theorem threeAnchorTree_exp_row_le [Fintype ι] (a B : ℝ) (hB : 0 ≤ B)
+    (hrow : ∀ i : ι, ∑ j : ι, Real.exp (-a * dist i j) ≤ B) (i : ι) :
+    (∑ j : ι, ∑ k : ι, Real.exp (-a * threeSupportTreeLength {i} {j} {k})) ≤ 3 * B ^ 2 := by
+  classical
+  let w (x y : ι) := Real.exp (-a * dist x y)
+  have hw (x y : ι) : 0 ≤ w x y := (Real.exp_pos _).le
+  have hsymm (x y : ι) : w x y = w y x := by simp only [w, dist_comm x y]
+  have hsingle (x y : ι) : polymerDist {x} {y} = dist x y := by
+    simp [polymerDist, dist_comm]
+  have hmin (x y z : ℝ) :
+      Real.exp (-a * min x (min y z)) ≤
+        Real.exp (-a * x) + Real.exp (-a * y) + Real.exp (-a * z) := by
+    simp only [min_def]
+    split_ifs <;> linarith only [Real.exp_nonneg (-a * x), Real.exp_nonneg (-a * y),
+      Real.exp_nonneg (-a * z)]
+  have hpoint (j k : ι) :
+      Real.exp (-a * threeSupportTreeLength {i} {j} {k}) ≤
+        w i j * w j k + w j k * w k i + w k i * w i j := by
+    unfold threeSupportTreeLength
+    simp only [hsingle]
+    exact (hmin _ _ _).trans_eq (by simp only [w, mul_add, Real.exp_add])
+  have htwo (v : ι → ι) : (∑ j : ι, ∑ k : ι, w i j * w (v j) k) ≤ B ^ 2 := by
+    calc
+      _ ≤ ∑ j : ι, w i j * B := by
+        apply sum_le_sum
+        intro j _
+        rw [← mul_sum]
+        exact mul_le_mul_of_nonneg_left (hrow (v j)) (hw i j)
+      _ = (∑ j : ι, w i j) * B := by rw [sum_mul]
+      _ ≤ B ^ 2 := by rw [pow_two]; exact mul_le_mul_of_nonneg_right (hrow i) hB
+  have hpath₂ : (∑ j : ι, ∑ k : ι, w j k * w k i) ≤ B ^ 2 := by
+    rw [sum_comm]
+    simpa only [id_eq, fun j k => hsymm j k, mul_comm] using htwo id
+  have hstar : (∑ j : ι, ∑ k : ι, w k i * w i j) ≤ B ^ 2 := by
+    convert htwo (fun _ => i) using 1
+    apply sum_congr rfl
+    intro j _
+    apply sum_congr rfl
+    intro k _
+    rw [hsymm k i, mul_comm]
+  calc
+    _ ≤ ∑ j : ι, ∑ k : ι, (w i j * w j k + w j k * w k i + w k i * w i j) :=
+      sum_le_sum fun j _ => sum_le_sum fun k _ => hpoint j k
+    _ ≤ 3 * B ^ 2 := by
+      simp only [sum_add_distrib]
+      have hpath₁ : (∑ j : ι, ∑ k : ι, w i j * w j k) ≤ B ^ 2 := htwo id
+      linarith only [hpath₁, hpath₂, hstar]
 
 end Geometry
 
