@@ -1989,8 +1989,12 @@ paired comparison retains the full pressure and winding factors of the
 uncut denominator. The mixed source response has spatial decay through
 four ordered outgoing rotations after the marked-activity weighting, even
 for overlapping reset masks. Lean verifies the tail, partition and
-path-counting ingredients in their stated scopes. The supported interface
-norm and growing-depth iteration remain open.
+path-counting ingredients in their stated scopes. At three kernels the
+fixed-cap relative log partition has an analytic literal-support bound
+through four ordered responses with distant rough holds. Lean checks the
+winding cancellation and incidence estimate, a scalar log partition bound
+and the exact forced-seed factorization. The integrated region norm and
+growing-depth iteration remain open.
 
 ## Status discipline
 

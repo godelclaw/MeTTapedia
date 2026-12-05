@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -104,12 +104,13 @@ bounds in the actual exterior average. Pointwise birth can fail on the
 good cutoff plateau. For current marks with overlapping regular guards,
 a varying trial pays the original cutoff in the actual outgoing average.
 Its uncut reference can favor a rough bulk at flat outgoing fields.
-At fixed regular retention, an analytic switching estimate bounds the
-mixed source pressure with arbitrary reset masks and through four
-ordered outgoing responses, weighted by the marked activity.
+Switching bounds the activity-weighted mixed source pressure at regular
+retention. On fixed thermal caps, the relative pressure admits a
+literal support bound through four responses, with distant rough holds
+and explicit exterior cutoff factors.
 Releasing the outgoing rows can leave a long-range joint source determinant.
-General interfaces, iteration, weak-to-strong entrance and continuum construction
-remain open.
+Integration of interfacial sectors, iteration, weak-to-strong entrance and
+continuum construction remain open.
 \end{abstract}
 
 \clearpage
@@ -45924,11 +45925,240 @@ This estimate has the volume-uniform spatial gap
 factor even for overlapping guards of the marked
 mask. It uses full Haar on the three layers and
 restricts the outgoing field as stated.
-The derivation does not give a weighted sum over
-the literal supports of the cap pressure flags.
-Cutoffs in the denominator outside the forced
-regions, held-interface rotations and a
-depth-uniform signed reserve require further estimates.
+This switching estimate gives a spatial envelope for
+the cap pressure flags. A support-weighted construction
+on fixed caps is given below. The sum over general held
+interfaces and a depth-uniform signed reserve remain open.
+
+\paragraph{A supported three-kernel interface on fixed thermal caps.}
+\label{par:ym-three-kernel-cap-interface}
+Use the joint lifts of \(A,A_*\) from the varying-trial comparison,
+with the two incoming normalized width-\(4\beta\) kernels and the
+third outgoing one. Their joint weights differ by the change of
+the last incoming target and by \(\beta'[E(U^\diamond)-E(U)]\).
+Keep \(\beta-b_*\leq\beta'\leq\beta\), the common complete winding
+source \(Q=t\beta'\operatorname{integerEnergy}(1,T)\) with
+\(0\leq t\leq\sigma_E\), and the same physical source
+\(z\beta J_P\) with \(0\leq z\leq z_*\) on both sides. Let \(D\) be any mask of free rooted
+variables across the three layers, let \(B\) be a set of held roots,
+and let the reset set \(S\) lie in the current layer of \(B\).
+Assume \(d_0(D,B)\geq R\) in the projected next-lattice metric.
+The roots of \(B\) can take arbitrary group values.
+
+Fix \(p_0\geq1\) and set \(p=p_0(1+\log\beta)^2\),
+\(\theta=p/\sqrt\beta\). Use product caps on \(D\) in the common
+aligned relative logarithms. A factor can be the indicator of
+\(\|x_i\|\leq\theta/16\), or any fixed one-root weight in \([0,1]\)
+that equals one on \(\|x_i\|\leq\theta/32\) and vanishes outside
+\(\|x_i\|\leq\theta/16\). The other held root angles must be at most
+\(\varepsilon\theta\). Require the retained plaquette chords to be
+at most \(\varepsilon\theta\) on a halo of projected radius
+\(16R+r_0\) of \(D\), where \(r_0\) is the fixed box halo below.
+The farther retained field can be arbitrary. The relative roots
+and the retained links are the variables of the ordered Lie
+responses. The free caps in these coordinates are fixed.
+
+There exist fixed \(\varepsilon>0\), \(R_0,r_0,C<\infty\) and a
+coupling floor before the volume, free and held masks, sources,
+fields and unit frames. Take \(\chi=\texttt{factorDecayRate}/4096\)
+and \(R\geq R_0+(2/\chi)\log\beta\). Denote the two cap partitions
+by \(Z_A^D,Z_*^D\). Let \(H_A,H_*\) be their exact costs in these
+coordinates, including the free log-Haar densities. The zero in
+\(H_A(0),H_*(0)\) sets only the free relative logs to zero, with
+all held and retained values fixed. Then
+\begin{equation}\label{eq:ym-three-kernel-cap-interface}
+ \left\|\log(Z_*^D/Z_A^D)+H_*(0)-H_A(0)\right\|_{W_2,C^4_\beta}
+     \leq C e^{-\chi R} .
+\end{equation}
+The norm takes the absolute incidence sum of connected coefficients
+with their literal physical reads. Each surviving coefficient has a
+reset pair reading \(D\) and \(S\). The response sum includes all
+ordered words through length four and their factors \(\beta^{-k/2}\).
+Here \(W_k(\Sigma)=e^{k\eta(|\Sigma|+\tau_{\rm S}(\Sigma))}\), with
+\(\eta=\texttt{frozenSpatialRate}\). The history is fixed at three kernels.
+
+\emph{The cost difference before integration.}
+Subtract each cost at its own free-zero profile. The change in the
+incoming target, with the older fields in the same coordinates, has
+bounded stencil radius. Its radial denominator is evaluated at the
+same mean. Hence this change lies entirely in the free-zero debit
+when \(R\) exceeds the primitive range. The same cancellation holds
+for the short Wilson reserve in \(E\). Each remaining pair in the
+reset debit reads an edited current root and a free current root.
+In particular its cost is at least \(R\), with the projected metric
+and the length bound used in \eqref{eq:ym-guarded-literal-word-tail}.
+\ymlean{WilsonCapInterface} proves the exact pair cancellation and
+the absolute \(W_4\) incidence bound for the complete series on four
+rooted corners. Its constant at order zero is
+\begin{equation}\label{eq:ym-cap-interface-winding-row}
+  408 e^{\delta/8}\texttt{pairBudget}(1) e^{-\delta R/128},
+  \qquad \delta=\texttt{factorDecayRate} .
+\end{equation}
+The pair bound is uniform over the held relative logarithms. The same module
+also checks the order-zero bound on the log partition difference after
+the exact profile value is subtracted. For a common nonzero base
+measure and energy coefficient \(c\), with separated varied and edited
+physical links and both exponential weights integrable, that bound is
+\(24|c|\,\texttt{pairResponseBudget}(1)|B|e^{-\delta R/1024}\),
+where \(B\) there counts the edited physical links.
+
+For the support estimate after integration use a common cost \(H_0\).
+Erase the roots in \(B\) to their relative identities, omit the reset,
+and keep the exact local factors and log-Haar terms. Keep the pairs
+of cost at most \(R\) in the common source in \(H_0\). Terms that miss
+\(D\) can be removed from every centered cost. In
+\(H_A(x)-H_A(0)-[H_0(x)-H_0(0)]\) only long common-source pairs
+survive. They include pairs crossing the guard to the actual held
+values and those beyond the length division. The further difference
+for the matched weight comprises the reset pairs above. Each pair is
+a centered function of the free arguments, with the four ordered
+probe slots left in its declared support. The current and retained
+read labels include the lift input used for a replaced letter.
+Expanding the unit words at a fixed primitive complex radius, then
+at a smaller absolute-coefficient radius, costs at most
+\(e^{\delta L/256}\) for a pair of cost \(L\), by the argument of
+\eqref{eq:ym-rough-fixed-cap-ratio}. The added exponent comes from
+Cauchy and the product of the original ordered letters. The
+complex expansion at rough arguments acts on long pairs. The short
+radial factors and their true normalization stay in the free-zero
+terms of these differences. The unused length rate
+in \eqref{eq:ym-guarded-literal-word-tail} gives each centered
+increment absolute \(W_4\) row \(C\beta e^{-4\chi R}\).
+
+\emph{A common Gaussian that retains the local reads.}
+Use the literal second Taylor polynomial of \(H_0\) at free zero.
+Its normalized short precision is the compression of the three-layer
+one in \eqref{eq:ym-three-kernel-flat-gap} and the ensuing curved
+comparison. This comparison needs regularity only on a fixed halo
+of \(D\). In the translated box argument take the integer box side
+\(l\) already chosen to spend \(g_*/16\) on localization. A box
+meeting the support of a free direction has its radius-sixteen
+read enlargement within the radius-\(r_0\) halo of a free root,
+by taking \(r_0\geq 4(l+32)\). All loops used for the local flattening
+of such a box lie in this halo. The same local frame comparison to
+identity and the \(C_l\varepsilon\theta\) error apply. If the side
+is at most \(2(l+32)\), this halo is the whole torus whenever
+\(D\neq\varnothing\), and the previous compactness argument over all
+flat holonomies applies. The zero extension and the squared window
+partition preserve the free mass. The bounds for the near radial
+and Haar terms use the same local reads. This gives the same short
+spectral interval \([g_*/2,256]\) and hence the same padded
+Chebyshev construction of \eqref{eq:ym-three-kernel-supported-inverse}.
+The source pairs kept in \(H_0\) have the same small \(W_6\)
+precision row as the complete source. A word of cost \(L\leq R\)
+touching \(D\) reads its actual shifted plaquettes and retained
+labels within projected distance \(16R\) of a free root, by its
+literal connector network. The chords in these source terms at
+alignment are \(O(\varepsilon\theta)\) by the lift comparison and
+the bounds on the unerased holds. Unit conjugation preserves
+those chords even along wrapping connectors.
+
+The free force of \(H_0/\beta\) at zero has supported row
+\(C\varepsilon\theta\). For a local action or kernel row this follows
+by comparing its actual aligned letters in a local flat gauge and
+including the small held displacements. In a source pair at least
+one such curvature chord remains after one differentiation. The
+pair length moments pay the differentiated reads. The free-log
+Haar force is zero at the origin. The mean in scaled coordinates
+\(y=\sqrt\beta x\) is that force multiplied by \(-\sqrt\beta\)
+and the padded inverse. It has \(W_4\) row \(C\varepsilon p\).
+Choose \(\varepsilon\) after these fixed constants so this real mean
+row is at most \(p/128\), leaving space inside the lower cap.
+The short radial terms, finite stencils and winding length moments
+give bounded absolute Taylor rows at a fixed radius throughout this
+construction. Each free Taylor remainder starts at degree three.
+Its slots use the clipped \(x_i\) directly because the expansion
+is about zero with the caps fixed. The determinant,
+force pairing and phase-space factor of this Gaussian are common to
+both partitions.
+
+Apply the fixed-cap forest expansion of
+\eqref{eq:ym-rough-fixed-cap-ratio} to this Gaussian. Its covariance
+and mean have the padded endpoint and internal-read rows just
+obtained. Splitting the covariance at a fixed support cost makes
+its tail as small as needed at one lower weight. Splitting the mean
+at \(L_p=\lceil(2/\eta)\log(2+p)\rceil\) gives tail row
+\(C p e^{-\eta L_p}\). Under the real near Gaussian each activated
+cap defect costs \(C e^{-c_0 p^2}\) in the absolute density bound.
+The same bound holds for soft caps because \(1-w_i\) is bounded by
+one and vanishes below the lower radius. As in the fixed-cap proof,
+the determinant and quadratic density factors at the forest points
+are bounded by a fixed Gaussian moment cost per live root. Small
+complex ordered probes of radius \(c_{\mathrm{pr}}/\sqrt\beta\)
+use the spare covariance and mean rows. Near covariance and mean
+halos are attached only at live roots. Their weight and anchor
+count cost \(D_p=\exp(C_1(1+L_p)^4)\) per activated slot.
+
+Put separate parameters of modulus at most one on the common and
+reset increments, first inflating each increment by \(e^{\chi R}\).
+The atom row after the near halo charges is bounded by
+\[
+ C_2 D_p^3 p^3/\sqrt\beta + C_2 D_p e^{-c_0p^2}
+               + C_2 D_p\beta e^{-\chi R} .
+\]
+All three terms tend to zero uniformly in the stated class.
+Grouping overlaps and weakening Gaussian covariances gives the
+absolute \(W_3\) polymer row, with the fixed endpoint factorial
+cost of the earlier forest proof. The forest interpolation of
+\cite[Theorems~III.1 and IV.5]{abdesselam-rivasseau-forest} applies
+to the smooth covariance dependence of the bounded cap integrals
+at positive spectral endpoints. The small per-link row supplies
+the hard-core condition of \cite[Theorem~1]{ueltschi-cluster-expansions}
+with a positive size penalty less than \(\eta|\Sigma|\).
+The sum of weighted absolute polymer masses is finite on each
+finite torus by the anchored row. This gives the logarithmic
+series with its mask and held read labels. Take the uninflated common parameter in both evaluations,
+and the uninflated reset parameter in just one. All terms without
+a reset insertion cancel. Each remaining term carries a factor
+\(e^{-\chi R}\) and has a free slot of the reset word. Absolute
+convergence allows the complete winding series. The \(W_3\) to
+\(W_2\) margin pays at most four choices of rotation positions in
+\(\Sigma\). Cauchy in the ordered probe slots after thermal scaling
+has a fixed cost. This proves \eqref{eq:ym-three-kernel-cap-interface}.
+
+\emph{Kept cutoffs and prescribed seeds.}
+On the caps, a physical good cutoff whose stencil touches \(D\)
+sees no root of \(B\). The aligned plaquette has chord at most
+\(\theta/8\) after including the small held root charges. The four
+unit letters of the variable plaquette spend at most \(4\theta/16\)
+more by telescoping. This gives a strict margin below \(\theta/2\),
+so that factor and its first four exterior rotation contacts are
+one and zero, respectively, in a real neighborhood of the tested
+field. The same plateau applies to every good factor that misses
+\(B\) and has only held regular reads in the stated retained halo.
+The rest of the prescribed good factors must miss \(D\) and occur
+as their literal exterior product \(C_{\rm ext}\). The exact
+cut masses are \(C_{\rm ext}Z_A^D,C_{\rm ext}Z_*^D\). On this
+product formula the differentiated exterior factors stay outside
+the positive cap logarithms, including at a zero of \(C_{\rm ext}\).
+At a nonzero derivative of one face cutoff its chord is in the
+transition window. There \(D(c^2)=O(\theta)\), while derivatives
+of orders two through four of \(c^2\) are bounded by the fixed
+unit-word counts. The chain rule for the fixed fourth-order
+plateau polynomial therefore gives an absolute \(C_k p^{-k}\)
+bound on its thermally scaled \(k\)-slot contact. Its support is
+the literal face stencil, and products use the ordered Leibniz
+rule with the indicated slots. These contacts require no logarithm
+of an exterior good factor.
+
+The exact angular sector sum can prescribe any set of roots
+as severe by setting both of its excursion weights to one.
+\texttt{excursionSectorWeight\_forced\_factor} in
+\ymcomb{PolymerGas/SeedClosure} proves that every nonzero sector contains
+those roots. An included component meeting one prescribed root
+uses just its product of unforced moderate weights. Components
+without one still carry the factor requiring a severe label.
+The halo and its free complement keep their original products.
+Taking adjacency at projected distance less than \(R\) makes the
+free complement separated from the prescribed component by its
+halo. The fixed-cap argument applies to the corresponding
+conditional free integration when the halo values are thermal
+and the retained halo condition holds. The cutoff products,
+free-zero bulk factors and integration of the prescribed region
+stay in the sector measure. The bound just proved concerns that
+conditional cap pressure. A volume-uniform norm after summing
+and integrating these regions and the corresponding full-complement
+signed Hessian reserve require further estimates.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -53722,7 +53952,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ce1e51681afc28b32b8a2abf0a6e95940b469c7c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ce1e51681a}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ec56c4570d78506c728811fe19828bb6fa16ddf9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ec56c4570d}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -54353,6 +54583,12 @@ pair products, the forced-window path budget and the separated winding
 debit. Equations \eqref{eq:ym-forced-window-connection}--\eqref{eq:ym-arbitrary-reset-output-jets}
 use these ingredients analytically with the regular curved shell estimate,
 the actual pressure flags and all long winding terms.
+\ymlean{WilsonCapInterface} verifies exact cancellation of pairs missing
+one edit, the support-weighted complete winding row and the scalar
+log partition comparison at a common free profile.
+\ymcomb{PolymerGas/SeedClosure} gives the exact forced-seed sector weights.
+The normalized three-kernel cap pressure and its four-response estimate
+\eqref{eq:ym-three-kernel-cap-interface} are analytic.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -5314,7 +5314,14 @@ exact pair masses for four corners, the forced-window path budget and the
 separated winding debit. Analytic replica switching with the complete
 winding labels gives a spatial estimate for the weighted mixed physical
 source pressure at fixed regular retention, with arbitrary reset masks
-and four ordered outgoing rotations. The supported interface norm and
+and four ordered outgoing rotations.
+[`WilsonCapInterface`](WilsonCapInterface.lean) checks the exact
+winding-pair cancellation at a shared free profile, the complete
+support-weighted winding row and a log partition bound under a
+common base measure. A forced-seed refinement of `SeedClosure`
+keeps exact sector weights. An analytic fixed-cap comparison uses
+these inputs at three kernels, allowing distant rough holds and
+retaining exterior cutoff contacts. The integrated region norm and
 growing-depth iteration remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
