@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/cc5ee8137acf71688a3b0bdefe4edd024d593193/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8625352e9079a5486da366871c2017eda1e0d9f0/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -101,8 +101,8 @@ Forward plateau and transverse-mode examples rule out surface-only
 debits and fixed exterior chord margins.
 At a fixed next target, thermal halos give a reference-normalized
 four-response price for current marks, and regular annuli screen those
-activities. Local erasure bounds angular tails under the exact reference
-with rough distant pins and gives a two-sided scalar normalization.
+activities. With rough distant pins, local erasure and a masked Schur
+comparison give supported cap restoration in the exact reference.
 Other examples exhibit a rough trial bulk and long-range joint source
 determinants. Fixed thermal caps give a supported relative pressure with
 distant rough holds. The actual outgoing law pays attached angular
@@ -49132,12 +49132,299 @@ it gives the two-sided scalar bound
 Here \(q_A,q_R\leq1/2\) are the actual and reference one-root failure
 bounds for the same cap, supported through \(2K_R\theta\).
 The trial factor uses \(U^0\)
-with the actual pins. The supported coefficient estimate for this
-comparison across rough interfaces still requires the reference
-cap pressure and its matching to the actual capped pressure.
+with the actual pins. A supported estimate across rough interfaces
+uses the reference cap pressure below and still requires its
+matching to the actual capped pressure.
 The group erasure and moment estimates above are analytic. Their
 two-source square decomposition, one-row estimate and finite shell
 sum are checked in \ymlean{WilsonRegionalReserveDebit}.
+
+\paragraph{Supported pressure of the capped completed reference.}
+\label{par:ym-completed-reference-cap-pressure}
+Use the literal reference of
+\hyperref[par:ym-completed-reference-root-moment]{the local erasure comparison}.
+Let \(D\) be any current free mask, with held angles and next curvature
+bounded by \(A_0\theta\) in its projected \(R_\beta\)-halo and arbitrary
+data farther away. Here \(\theta=p/\sqrt\beta\) and
+\(R_\beta=r_0+\lceil C_R(1+\log\beta)\rceil\).
+The cap factors on \(D\) are fixed in the relative logs, equal to one
+through \(K\theta\) and zero off \(2K\theta\). Let \(H_R\) now denote
+the negative log of the reference integrand in Lebesgue coordinates,
+including the free Haar densities and the absolute kernel constants.
+Write \(f_R=\beta^{-1}H'_R(0)\) on the free current directions and
+let \(P_R\) be their identity-padded \(\beta^{-1}H''_R(0)\).
+With \(f_R\) extended by zero, put
+\[
+ Z_{G,R}=(2\pi/\beta)^{3|D|/2}(\det P_R)^{-1/2}
+ \exp[-H_R(0)+\beta f_R^{\mathsf T}P_R^{-1}f_R/2].
+\]
+There are uniform, supported endpoint and internal-read rows for
+\(P_R^{-1}\), and its mean has row \(\|P_R^{-1}f_R\|\leq C\theta\)
+in the corresponding absolute field norm. For \(K\) sufficiently
+large and \(D_p=\exp(C_1(1+\log(2+p))^4)\), the capped reference has
+an exact supported pressure correction with
+\begin{equation}\label{eq:ym-completed-reference-cap-pressure}
+ \left\|\log\frac{Z_{R,H}}{Z_{G,R}}\right\|_{W_{5/2},C^4_\beta}
+ \leq C\left[D_p^3 p^3/\sqrt\beta+D_p e^{-c_Kp^2}\right].
+\end{equation}
+The literal Gaussian pressure, including its value at free zero,
+has a polynomial row \(C(1+\beta)^B\) at the same weight. The constants
+and floor precede volume, masks, data, source selections and frames.
+The coefficient descriptions take the auxiliary older mask below as
+an explicit geometric input. Its changes under connected angular
+releases are accounted for in the cap restoration.
+
+\emph{The older comparison mask.}
+Alongside \(D\) take the two older root levels in the lifted chart
+over the actual \(U^0\). Their comparison mask \(O(D)\) consists of
+the older roots within projected distance \(\lfloor R_\beta/2\rfloor\)
+of \(D\). This is only a mask for a quadratic comparison. In the
+finite-range joint precision take the two older classical kernel
+terms and the finest action at older free zero, with the normalized
+outgoing kernel, physical tilt and current log-Haar terms kept.
+Omit \(Q\) from this comparison matrix and retain it in \(P_R\).
+The short form on \(O(D)\sqcup D\) has spectrum in
+\([g_*/2,256]\) by the box comparison of
+\hyperref[par:ym-three-kernel-supported-precision]{the short precision}.
+For a box testing a nonzero direction, its entire curvature and
+held-data stencil lies in the prescribed halo. The omitted older
+radial and Haar terms would each cost \(O(\beta^{-1})\) in that
+comparison. Small tori use the same compact flat comparison.
+The untested rough exterior is never included among those
+nonzero directions.
+
+Let \(J_D\) be this padded joint matrix, let \(A_D\) be its padded
+older block, and let \(S_D\) be its padded current Schur precision.
+\path{paddedJoint_eq_pad_disjSum},
+\path{det_pad_disjSum} and \path{current_covariance_pad_disjSum}
+in \ymlean{WilsonMaskedReferenceCovariance} give the two-mask
+identities. The joint lower bound passes to the stationary older
+lift of a current direction by \path{paddedSchur_quadratic_lower}.
+The upper bound follows by testing zero in the older directions.
+The exact inverses of \(A_D,J_D\) have the short polynomial
+expansion \eqref{eq:ym-three-kernel-supported-inverse} with its
+\(W_8\) margins. Consequently \(S_D^{-1}\) is the corresponding
+current block, with the same absolute support bounds.
+
+\emph{Comparison to the literal winding precision.}
+The error \(E_D=P_R-S_D\) has zero entries on inactive current
+coordinates. The common outgoing, current Haar and physical-tilt
+entries cancel. In the remaining difference first take unit
+relative inverse coupling \(q=\beta'/\beta=1\) and omit the selected
+winding insertion. Use the complete lifted labels of the older
+Schur expression (with the polynomial series of \(A_D^{-1}\))
+and the integer winding Hessian. At identity with the older
+mask full, both expressions are the same Hessian by
+\path{integerEnergy_hessian_eq_generated} in
+\ymlean{WilsonKineticWindingFlat}. Periodize the lifted coefficient
+rows for fixed parity types. Their identity difference vanishes at
+each pair of lifted endpoints by \path{eq_zero_of_periodization}.
+This uses absolute convergence and holds also for coincident
+periodic endpoints. All labels can be evaluated on arbitrarily
+large repetitions of the same periodic inputs before summing
+their periods.
+
+For a current pair \(i,k\) in the free mask, each lifted identity
+coefficient is a scalar color block \(c_\sigma I\), by constant
+gauge covariance. Subtract from the corresponding signed label
+the same \(c_\sigma\) times the adjoint of the fixed axial path
+transport between their projected next bases. Use that same
+path for every label of the pair. The subtractions sum to zero.
+This keeps gauge covariance in the comparison without selecting a
+global flat gauge. The added path attaches at the two endpoints.
+For short inverse factors the total added length and read count
+is bounded by \(36(4N+64)\) per grouped box, within the
+\(50000J\) budget of \eqref{eq:ym-three-kernel-supported-inverse}.
+For a winding pair of length \(b=2(|k_1|_1+|k_2|_1)+8\) one may
+use \(18b+32\) for the enlarged support cost in finest labels.
+Indeed the projected endpoint displacement in the integer cover
+is at most \((b+4)/2\) in coordinate length, and the original pair
+and its lifted reads cost at most \(10b\). The extra \(W_7\)
+exponent \(126\eta b\) fits the winding rate \(\delta b/8\) since
+\(\eta\leq\delta/1024\), where \(\delta=\texttt{factorDecayRate}\).
+The strict margin pays fixed occurrence and rotation counts.
+
+For a label within projected distance \(R_\beta/4\) of its free
+anchor, the comparison older bits are all one through its read
+stencils, once the fixed buffer in \(R_\beta\) is included.
+In a gauge from its anchor on the cover, its near link reads and the
+added axial transport differ from identity by at most
+\(C\theta(1+L)^2\), where \(L\) is its lifted support-length budget.
+This is the ordered plaquette filling estimate of
+\hyperref[par:ym-lifted-kinetic-matching]{the lifted force comparison},
+with the held relative rotations contributing \(O(\theta)\).
+It also bounds the comparison in each complex exterior slot of
+radius \(c/\sqrt\beta\) in the fixed real gauge of the anchor.
+For the near labels, subtracting identity in the common gauge
+thus pays \(C\theta\) times the absolute coefficient row with
+fixed polynomial marking factors in \(L\). For a product of short
+polynomial blocks telescope one block at a time, keeping the
+undifferenced residual bounds on both sides. A difference at one
+block need only use its fixed-degree Lipschitz bound. Four ordered
+contacts mark at most four additional blocks. For winding terms
+use the ordered word difference and the spare exponential length
+moment. These estimates also cover long lifted words projecting
+to a smaller torus. When \(C\theta(1+L)^2\) exceeds a fixed constant
+the original absolute envelope pays this bound.
+
+Labels leaving the halo have lifted support length at least a
+fixed multiple of \(R_\beta\) and pay \(C e^{-cR_\beta}\) by
+lowering the weight. This also pays every label that reads an
+absent older bit near a free anchor. With the masks held fixed,
+the short blocks are analytic in the thermal probe slots in
+their stencils. The large real read values in the remaining
+winding words are unitary at the base of those probes.
+The perturbation of a short polynomial block at the thermal
+scale is \(O(\beta^{-1/2})\) at its fixed support, and at the
+common floor preserves the residual row. Treating long labels
+by their larger lifted cost leaves their true read sets in
+the expansion. These bounds give a \(W_6\) endpoint row
+\[
+ \|E_D\|_{\mathrm{end},W_6}
+ \leq C\bigl[\theta+(1-q)+e^{-cR_\beta}\bigr]+10^{-100}.
+\]
+The last term is the original selected-source Hessian budget
+of \eqref{eq:ym-three-kernel-supported-inverse}.
+Internal marks of the first three contributions have the same
+decay at a slightly lower weight, with fixed marking constants.
+The selected source has a finite marked row by its winding length
+moment. Choose \(C_R\) first, and increase the floor so that the
+endpoint norm times the \(10^{62}\) inverse bound is below \(1/2\).
+Thus \(P_R^{-1}\) is given by the supported perturbation series
+about \(S_D^{-1}\), with its matrix and mask reads kept.
+The real interpolation \(S_D+sE_D\) stays positive by the
+same inverse bound and continuity from \(s=0\).
+
+\emph{Mean, determinant and nonlinear correction.}
+The free-zero force has absolute row \(O(\theta)\). Each short
+nontrivial term leaves a regular chord or a regular relative
+kernel displacement. A winding term through a free root either
+has its chord in the halo or pays the exponential length tail.
+The chart Haar force at zero vanishes. This proves the claimed
+mean bound with the support rows of the inverse. Use larger
+fixed multiples of the thermal tube for the complex probes.
+For the determinant use the exact identity
+\begin{equation}\label{eq:ym-completed-reference-cap-determinant}
+ \log\det P_R
+   =\log\det J_D-\log\det A_D+
+        \int_0^1\operatorname{tr}\big((S_D+sE_D)^{-1}E_D\big)\,ds .
+\end{equation}
+The first two determinants use identity interpolation with the
+short supported inverses. The last integral uses the same
+perturbation series uniformly in \(s\). Every trace labels
+all the reads of its factors. The exact free-zero cost and
+the explicit free-volume Gaussian factor remain in the pressure.
+Free-zero factors missing \(D\) are kept at their actual values.
+Their whole-group log derivatives of fixed order have polynomial
+bounds, also for the exact kernel at a zero path mean.
+
+For \eqref{eq:ym-completed-reference-cap-pressure}, use the thermal
+cap Taylor and forest argument of \eqref{eq:ym-local-cap-pressure}
+and \eqref{eq:ym-thermal-cap-signed} with this covariance. The
+scaled Gaussian mean has absolute row \(O(p)\). Split its labels
+at a support cost \(C\log(2+p)\), and covariance labels at a fixed
+cost, as in that proof. The near halo charge at an activated
+Gaussian slot is at most \(D_p\), and its remote coefficient
+is paid by the corresponding inverse or mean row. The Wilson,
+outgoing normalized kernel and Haar remainders use the local
+Taylor bounds. In each winding factor clip the individual free
+arguments at \(2K\theta\), use the separate cap product and expand
+the exact remainder in the activated slots. On a fixed primitive
+complex disc its bound retains the spare length decay because
+the ordered word growth is exponential in the length times the
+disc radius. Cauchy's sum over multi-indices at the inflated
+radius \(2KD_p\theta\) spends \(e^{C D_p\theta b}\) on a word
+of length \(b\), within the remaining length rate at large
+\(\beta\). Its first three activated slots cost
+\(C\beta(D_p\theta)^3\). Other reads keep their original winding
+supports. A cap defect costs \(CD_p e^{-c_Kp^2}\), since \(K\)
+is chosen after the scaled mean bound. The Gaussian forest
+and hard-core logarithm estimates now have these two atom rows
+as inputs. They give an absolute \(W_3\) pressure row of
+the stated size before derivatives. Cauchy in the thermal
+slots and the \(W_3/W_{5/2}\) margin pay the four ordered
+slot counts, proving \eqref{eq:ym-completed-reference-cap-pressure}.
+One can first expand a finite collection of remainder words against
+the exact Gaussian. In finite volume the other clipped terms and
+their four derivatives converge uniformly on the caps by the
+winding length moments. The absolute pressure bounds are uniform
+in the collection, yielding the complete remainder.
+This analytic comparison uses the exact normalized outgoing
+kernel and both sources of \(Z_R\).
+
+\paragraph{Supported restoration in the completed reference.}
+\label{par:ym-completed-reference-cap-gluing}
+The density identity \eqref{eq:ym-connected-angular-sector-density}
+also holds for the completed reference, with its own all-cap
+pressure in every factor and only current roots in its cavities.
+Use the high and low angular cutoffs from that identity, taking
+their constants after the moment and cap-mean constants in
+\eqref{eq:ym-completed-reference-root-moment} and
+\eqref{eq:ym-completed-reference-cap-pressure}. Increase the
+first halo radius to include the latter comparison halo.
+Use the same enlarged grouping graph with separation increased
+to contain the additional older mask changes in each released
+footprint. The reference pressure comparison then applies to
+the residual high-cap domain at every sector profile. All held
+arguments in its thermal neighborhood are original thermal
+pins or belong to the low cap collar of the releases.
+
+For a released current footprint \(A_C\), its older mask changes
+are contained in \(O(A_C)\). Enlarge the footprint by this set.
+These enlarged footprints are disjoint between cores. By
+\path{biUnion_sdiff_eq_of_disjoint_neighborhoods} in
+\ymlean{WilsonMaskedReferenceCovariance}, the change of
+\(O(D)\) under a family of releases is exactly the union of
+its changes under the single releases. Thus a pressure label
+missing an enlarged footprint does not acquire any dependence
+on its older mask changes. The extra separation is needed
+when an older root can be reached from two different releases.
+Every added footprint is still
+within \(O(R_\beta)\) of the core. The cardinality and tree cost
+per core site is bounded by \(C(1+R_\beta+\ell_\beta)^4\), with
+\(\ell_\beta\) the logarithmic cutoff for pressure labels.
+The original free mask is fixed as geometry throughout the sector
+identity. The coefficients read the field and the release changes
+on their stated supports.
+
+Use the full capped reference pressure in the short/long split of
+\hyperref[par:ym-connected-angular-restoration]{the angular restoration}.
+Its polynomial row at \(W_{5/2}\) makes the long-label row at
+\(W_{2+3s_0}\) at most \(\beta^{-4}\), with
+\(0<s_0<1/8\) fixed and \(\ell_\beta=C_\ell(1+\log(2+\beta))\).
+Short labels read at most one enlarged footprint. The exact
+reference law with high caps applied only outside the isolated
+footprint prices its severe seed and all moderate roots using
+\eqref{eq:ym-completed-reference-root-moment}. The joint moderate
+probability is at most \(e^{-c_Lp^2|C|}\). Restoring the high caps
+within the footprint costs at most \(e^{2q_H|A_C|}\), with
+\(q_H=e^{-c_Hp^2}\), by the conditional estimate with preceding
+caps. Removing the long pressure labels costs
+\(e^{\beta^{-4}|\widehat A_C|}\) for its enlarged footprint
+\(\widehat A_C\). The ordered contacts of the remaining short
+factor cost a fixed polynomial and keep the angular witness.
+Taking \(p_0\) after the geometry and then increasing the common
+floor pays the enlarged support weights as in the actual-law
+comparison. Expand each long factor at one and collect the
+overlapping supported products. Their rooted incidence is
+\(C(e^{-c'p^2}+\beta^{-4})\) with the spare size penalty.
+The same absolute hard-core logarithm gives
+\begin{equation}\label{eq:ym-completed-reference-supported-restoration}
+ \left\|\log(Z_R/Z_{R,H})\right\|_{W_2,C^4_\beta}
+       \leq C\beta^{-2}
+\end{equation}
+for the thermally held fixed-next reference and its arbitrary
+free current mask. For a selected log direction \(h\) the
+corresponding Hessian debit is \(C\beta^{-1}\sum_\ell |h_\ell|^2\).
+The two ordered slots give this bound by the anchored row.
+The one-link frame acceleration in the log chart uses the
+first-response row and the bounded second jet of the chart.
+This controls the reference cap removal
+in the normalization of a physical sector. The remaining
+regular factor is \(Z_H/(\Lambda Z_{R,H})\), with the original
+older trial \(W_2(U^0)\) in \(\Lambda\). Its matched supported
+estimate under rough distal holds and the signed physical
+sum still require comparison of the actual regular pressures.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -57667,6 +57954,14 @@ square estimates for the completed reference. The same module checks
 the discounted cumulative shell mass. The analytic comparison
 \eqref{eq:ym-reference-local-erasure}--\eqref{eq:ym-completed-reference-cap-restoration}
 uses them to bound the uncut reference on arbitrary free masks.
+\ymlean{WilsonMaskedReferenceCovariance} verifies the two-mask
+determinant and covariance identities, the lower bound on the
+stationary Schur lift, and the exact older-mask update for
+disjoint released footprints with disjoint enlarged reads.
+The analytic argument
+\eqref{eq:ym-completed-reference-cap-pressure}--\eqref{eq:ym-completed-reference-supported-restoration}
+uses those identities to build the supported completed-reference
+cap pressure and restore the full Haar normalization.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

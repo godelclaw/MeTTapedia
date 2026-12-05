@@ -1990,7 +1990,13 @@ For the completed reference, Lean checks the two-source square split,
 the positive Wilson coefficient and the discounted shell bound. An
 analytic local erasure estimate controls angular tails in the exact
 reference with distant rough pins and gives a two-sided scalar
-normalization bound. The supported physical-sector comparison remains open.
+normalization bound.
+[Masked reference covariance](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMaskedReferenceCovariance.lean)
+checks the exact older and current masks in the determinant and inverse,
+and their localized changes. The analytic application gives a supported
+capped pressure and angular cap restoration for the completed reference
+with rough distant pins. Matching the regular actual and reference
+pressures with the older trial remains part of the signed physical sum.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

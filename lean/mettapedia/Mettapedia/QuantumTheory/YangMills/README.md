@@ -5411,8 +5411,15 @@ the relative square bound and the discounted shell sum in
 [`WilsonRegionalReserveDebit`](WilsonRegionalReserveDebit.lean).
 The analytic full-Haar estimate bounds joint angular tails with arbitrary
 distant pins and the cap correction per free root. It gives a two-sided
-scalar normalization bound with the actual trial factor. Supported
-matching across rough interfaces remains open.
+scalar normalization bound with the actual trial factor.
+[`WilsonMaskedReferenceCovariance`](WilsonMaskedReferenceCovariance.lean)
+checks determinant and covariance identities with independently chosen
+older and current masks, and proves the older mask change for disjoint
+enlarged releases. The analytic masked Schur comparison gives the
+capped reference pressure with rough distant pins. It yields supported
+reference cap restoration with a four-response row bounded by
+`C*beta^(-2)`. Matching the two regular capped pressures with the exact
+older trial and summing the physical sectors remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
