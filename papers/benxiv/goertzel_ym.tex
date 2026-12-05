@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{5 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4bb8ddfec65a0b3a1e70a043c6a29b085b924b37/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -46840,6 +46840,178 @@ discarded covariance for these three kernels by the iterated tower.
 The prefactor in \eqref{eq:ym-third-discarded-covariance} retains
 its polynomial dependence on \(\beta\) and the history is fixed.
 
+\paragraph{Thermal collars of fixed-radius Wilson caps.}
+\label{par:ym-local-cap-stationary-center}
+Keep the actual three kernels of width \(4\beta\) at zero source.
+Use the same relative Haar coordinates and choose a fixed \(r>0\)
+with \(3r\leq\texttt{curvedRegularRadius}(4,2)\).
+The equal-radius obstruction above permits a center outside the cap
+even with flat retention. The next comparison uses a fixed cap radius
+and a smaller, thermal radius on the interacting collar.
+
+Let \(D\) be the free root set, \(X\) its held group profile, and \(V\)
+the next retained link field. Suppose the held angles in the interacting
+collar are strictly below \(\theta_P\leq r\) and retained chords within
+two projected steps of \(D\) are at most
+\(\theta_V\leq g/1728\), where \(g=\texttt{curvedHessianRate}(4,2)\).
+Use the exact regional group cost \(H_D\) with the free log-Haar factor,
+\[
+ H_D(A)=\texttt{interactingCostMap}(\beta,4,V,D,X)(\exp A)
+        -\log\texttt{productJacobian}(A).
+\]
+The theorem \path{exists_regionalCap_stationary_center} in
+\ymlean{WilsonReplicaChart} gives a stationary minimum on the product
+ball of radius \(r\) whenever
+\begin{equation}\label{eq:ym-local-cap-center-margin}
+ d_*:=\frac{8(18\theta_V+\texttt{rowBudget}\,\theta_P)}{g}
+   \sqrt{m_2 B_4(2\,\texttt{weightRate}(4,2))}\ \leq r/2.
+\end{equation}
+Every free coordinate of its center has norm at most \(d_*\).
+Here \(B_4\) is the existing exponential volume bound and the coupling
+floor is \(\max(1,4(4194304+64e^2)/g)\).
+The aligned force uses only fine plaquettes incident to the free root
+directions. The weighted Hessian bound has the same support restriction.
+The comparison clips only exterior chart coordinates outside the
+interacting collar. Its frozen logarithmic cost differs from the exact
+regional cost by an exterior constant, including the exterior Haar terms.
+Away from the stated reads both \(X\) and \(V\) are arbitrary.
+
+\emph{The cost of thermal angular labels near rough retention.}
+Put \(\theta_P=\nu_0\theta\) and \(\theta_V=\lambda_0\theta\), where
+\(\theta=p/\sqrt\beta\) as above, and choose \(0<\nu_0\leq1\).
+Let \(c=\texttt{confinementFactor}(4,2)^{-1}\),
+\(C=\texttt{upperCostFactor}(4)\), \(\sigma=\min(c,C)/4\),
+\(\varepsilon=\sigma/C\), \(s=\log(1+\varepsilon)/4\), and
+\(\Gamma=m_2B_4(s/2)\).
+Fix \(\lambda_0>0\) sufficiently small that
+\(283136\Gamma\lambda_0^2\leq\sigma\nu_0^2/(8\pi^2)\).
+Define the angular mass threshold and shell count by
+\[
+ a_0=\frac{\nu_0^2\theta^2}{2\pi^2},\qquad
+ R=\left\lceil \frac{\log(1+4\Gamma/a_0)}{2s}\right\rceil .
+\]
+For specified roots \(T\) suppose every retained face within \(4R+6\)
+projected steps of \(T\) has chord at most \(\theta_V\).
+Allow any positive-mass nonnegative local reweighting supported outside
+the radius-\(4R+6\) neighborhood of \(T\).
+In this normalized Haar law, let \(E_T\) mean that each root of \(T\)
+has angle greater than \(\theta_P/2\). At a common coupling floor,
+\begin{equation}\label{eq:ym-local-thermal-collar-pattern}
+ \Pr(E_T\mid V)\leq \left(2e^{-k_0p^2}\right)^{|T|},
+ \qquad k_0=\frac{\sigma\nu_0^2}{4\pi^2}.
+\end{equation}
+The conditional law includes the indicated reweighting.
+
+For the proof, the angle bound gives potential at least \(a_0\) at
+each tested root. Write \(D_h=N_{4h}(T)\), \(M_D=\sum_{i\in D}\psi(u_i)\).
+For nonempty \(T\) consider the first shell \(h<R\) with
+\(M_{D_{h+1}\setminus D_h}\leq\varepsilon M_{D_h}\).
+If all earlier shells fail the test, then
+\(M_{D_h}\geq(1+\varepsilon)^h a_0|T|\).
+The choice of \(R\) ensures the search succeeds, since
+\(|D_h|\leq\Gamma e^{2s h}|T|\) and each potential is at most two.
+On the selected shell condition on its full exterior in the exact
+reweighted law. The local reweighting is fixed there. Erase \(D_h\)
+at that same exterior in the numerator and denominator. In this cost
+difference factors missing \(D_h\) cancel. Apply
+\path{fixedCost_sub_reference_lower} and \path{fixedCost_sub_reference_upper}
+with the outside of its primitive collar set to identity. Relative to
+the erased cost, the two bounds for the inside mass have coefficients
+\(\beta c\) and \(\beta C\). Each side can spend the exterior collar
+potential times \(\beta C\) and twice the collar reference debit.
+Taking the conditional ratio spends \(2\beta C\varepsilon M_{D_h}\)
+on the exterior mass. At least \(2\beta\sigma M_{D_h}\) remains.
+One half pays the event, and the other half gives a product of
+one-root Haar integrals whose ratio costs at most
+\(\exp(8|D_h|\log(C/\sigma))\).
+The retained footprint of the primitive collar lies within \(4R+6\)
+of \(T\). Its total debit in the ratio is at most
+\(4\beta\cdot32\theta_V^2\cdot2212|D_h|\) by
+\path{referenceDebit_le_in_retained_neighborhood} and the collar count.
+Thus the shell probability is bounded by
+\[
+ \exp\big[(8\log(C/\sigma)+283136\beta\theta_V^2)|D_h|
+             -\beta\sigma(1+\varepsilon)^h a_0 |T|\big].
+\]
+Using \(|D_h|\leq\Gamma(1+\varepsilon)^h|T|\), the choice of
+\(\lambda_0\) and then the coupling floor reduce this to
+\(\exp[-k_0p^2(1+\varepsilon)^h|T|]\).
+The sum over \(h\) costs at most twice its first term when
+\(k_0p^2\varepsilon\geq\log 2\). This proves the claimed bound at the
+actual exterior and after integration. The empty test set costs one.
+
+\emph{An exact sector split with these collars.}
+Given \(V\), choose independent face labels \(J\) with probabilities
+equal to a smooth cutoff of the retained squared chord. Take probability
+zero through chord \(\theta_V/2\) and one from \(\theta_V\) on. Force as
+severe all roots within \(4R+6\) of \(J\) and any deterministic reweighting
+supports. At each unforced root choose its moderate weight \(a\) zero
+through angle \(\theta_P/2\) and one from \(\theta_P\) on, and its severe
+factor \(b\) zero through \(r/2\) and one from \(r\) on. All weights are
+smooth functions of the squared chord and lie in \([0,1]\). Use the exact
+three labels with weights \(1-a,a(1-b),ab\). Take their seed closure in
+a graph containing all primitive interaction edges. On each sector of
+positive weight the added halo has the factor \(1-a\) and the remaining
+free roots the product of factors \(1-ab\), by
+\path{excursionSectorWeight_forced_factor} of \ymcomb{PolymerGas/SeedClosure}.
+Each free factor is supported in the radius-\(r\) cap and equals one
+through \(r/2\). The halo pins are smaller than \(\theta_P\) and the
+retained faces read by the cap have chord at most \(\theta_V\).
+Thus \eqref{eq:ym-local-cap-center-margin} applies separately on each
+such sector. A uniform floor gives \(d_*\leq r/4\) since \(d_*=O(\theta)\),
+leaving a margin to the inner plateau of every free factor.
+All actual exterior costs and the regional normalization remain in
+the sector. Summing the auxiliary labels has mass one at each field.
+
+Under the original zero-source three-kernel law, a prescribed face set
+\(J_0\) is included in \(J\) with probability at most
+\(t_0^{|J_0|}\), \(t_0=\exp(H_3-u_3\lambda_0^2p^2/8)\), by
+\eqref{eq:ym-third-outgoing-source}. If \(T\) is also prescribed and
+misses the forced roots, \eqref{eq:ym-local-thermal-collar-pattern}
+gives the joint price \(t_0^{|J_0|}(2e^{-k_0p^2})^{|T|}\) when all of
+\(T\) receive moderate labels. This bounds visited labels even when
+other retained faces are rough. Each forced face neighborhood costs
+\(O((1+R)^4)\) in cardinality and Steiner length. Its individual
+\(W_2\) weight is paid by a fraction of its birth exponent by taking
+\(p_0\) large before the common floor, since \(R=O(1+\log\beta)\)
+with a constant independent of \(p_0\geq1\).
+
+For the original law without deterministic reweighting supports, take
+the root graph to join positions within \(2(4R+6)+4\). It contains
+the primitive edges and each forced face neighborhood is connected.
+A selected component is the union of such neighborhoods and its
+unforced moderate roots. Regard each retained face and each unforced
+moderate root as a label. Join two labels if their neighborhoods meet
+or are adjacent in the root graph, using the singleton neighborhood
+for a moderate root. A component's labels then form a connected set.
+Enlarge each label's cube by a fixed multiple of \(1+R\) to contain
+the halo reads and the connecting paths. The declared window is the
+union of these enlarged cubes. The four-dimensional cube count gives
+the degree \(\Delta_\beta\), the number \(M_\beta\) of enlarged cubes
+through a physical link, and the per-label support-plus-tree cost, all
+bounded by fixed multiples of \((1+R)^4\). The constants are fixed
+before \(p_0\), the coupling floor and the volume. Shared halos count
+only once in the declared window.
+
+Let \(C_\Sigma(1+R)^4\) bound the per-label support-plus-tree cost and put
+\[
+ w_\beta=e^{2\eta C_\Sigma(1+R)^4}\max(t_0,2e^{-k_0p^2}),\qquad
+ z_\beta=(\Delta_\beta+1)^2 w_\beta .
+\]
+For each fixed label set the joint price bounds its occurrence as the
+labels of a selected component. Its \(W_2\)-weighted price is at most
+\(w_\beta\) to the power of the number of labels. By the connected-set
+count \path{card_rootedConnectedSets_le} of
+\ymcomb{PolymerGas/ConnectedCount}, the sum through a specified physical
+link is at most \(M_\beta z_\beta/(1-z_\beta)\) when \(z_\beta<1\).
+The choice of \(p_0\) leaves a positive multiple of \(p^2\) in the
+exponent after the window cost, so this row tends to zero at a uniform
+floor. This controls the support of the sector geometry in the actual
+zero-source average at fixed history. The weights and the exact cap
+integral in each sector still have their full normalizers.
+The supported pressure coefficients and their boundary supremum in the
+full signed reserve remain to be established.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -55288,6 +55460,10 @@ collar data. \ymlean{WilsonRetainedOccupation} checks the resulting face
 pattern price under the actual third outgoing law. The rough-exterior
 application \eqref{eq:ym-rough-retained-moving-mask} and the discarded
 covariance bound \eqref{eq:ym-third-discarded-covariance} are analytic.
+\ymlean{WilsonReplicaChart} also proves the cap center bound
+\eqref{eq:ym-local-cap-center-margin} for the exact regional logarithmic
+cost. The thermal collar probability \eqref{eq:ym-local-thermal-collar-pattern}
+and its joint application to the auxiliary sector labels are analytic.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

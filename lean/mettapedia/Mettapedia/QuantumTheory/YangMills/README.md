@@ -5338,6 +5338,11 @@ The actual third marginal pays the bad retained faces encountered
 by a connection path. Analytically this retains four spatial
 responses of the uncut moving normalizer with only a local guard
 and bounds the total discarded covariance through three kernels.
+`exists_regionalCap_stationary_center` gives an interior stationary
+minimum for the exact cap with its Haar Jacobian. Its curvature and
+small pin premises apply only on the interacting collar, with the
+stated displacement margin. The paper prices the associated thermal
+angular labels jointly with rough retained face labels at three kernels.
 The supported regular-boundary activity norm remains open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic

@@ -2002,7 +2002,11 @@ partition ratio has analytic spatial bounds through four retained
 rotations with rough retained fields outside the local guard.
 Lean verifies the local cap activation, retained pattern bound and
 exact profile comparison. The same analytic path estimate bounds
-the total discarded covariance through three kernels. The supported
+the total discarded covariance through three kernels. Lean also gives
+an interior stationary minimum of the exact fixed-radius cap cost
+under thermal conditions on its interacting collar. A joint analytic
+birth bound pays the retained and angular labels that select those
+collars. The supported
 regular-boundary activity norm and growing-depth iteration remain open.
 
 ## Status discipline
