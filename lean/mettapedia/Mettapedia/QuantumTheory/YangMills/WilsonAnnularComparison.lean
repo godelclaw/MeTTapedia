@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
+import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryResponse
 import Mettapedia.ProbabilityTheory.GaussianQuadraticSources
 
 /-!
@@ -15,6 +16,8 @@ the exterior. The exterior normalizer is common to the two marks. The
 marks can be nonnegative cutoffs of arbitrarily small positive mass.
 Pointwise comparisons of trial-relative weights also control the change
 of a marked density after division by the two reference partitions.
+Keeping the rectangle multiplicative also bounds the change of an
+inner failure probability relative to its original mass.
 -/
 
 noncomputable section
@@ -195,6 +198,128 @@ theorem abs_log_marked_ratio_sub_le
 
 open WilsonBlockElimination
   (marginal lift integral_marginal normalizedLaw integral_normalizedLaw expectation)
+
+/-- Integrating a kernel rectangle keeps its multiplicative bound on
+the four marked masses, including marks which vanish. -/
+theorem markedMass_mul_cross_le (K : C(X × Y, ℝ)) (F G : C(X, ℝ)) (B C : C(Y, ℝ))
+    (hF : ∀ x, 0 ≤ F x) (hG : ∀ x, 0 ≤ G x)
+    (hB : ∀ y, 0 ≤ B y) (hC : ∀ y, 0 ≤ C y) {ε : ℝ}
+    (hrect : ∀ x x' y y',
+      K (x, y) * K (x', y') ≤ Real.exp ε * (K (x, y') * K (x', y))) :
+    markedMass μ ν K F B * markedMass μ ν K G C ≤
+      Real.exp ε * (markedMass μ ν K F C * markedMass μ ν K G B) := by
+  let k (J : C(Y, ℝ)) (x : X) (y : Y) := K (x, y) * J y
+  let v (J : C(Y, ℝ)) := marginal ν (K * ⟨J ∘ Prod.snd, J.continuous.comp continuous_snd⟩)
+  have hv (J : C(Y, ℝ)) (x : X) : v J x = ∫ y, k J x y ∂ν := rfl
+  have hi (J : C(Y, ℝ)) (x : X) : Integrable (k J x) ν :=
+    integrable_continuous_fun _ (by dsimp only [k]; fun_prop)
+  have hm (I : C(X, ℝ)) (J : C(Y, ℝ)) :
+      (∫ x, I x * v J x ∂μ) = markedMass μ ν K I J := by
+    let M : C(X × Y, ℝ) := lift I * K * ⟨J ∘ Prod.snd, J.continuous.comp continuous_snd⟩
+    change _ = ∫ p, M p ∂(μ.prod ν)
+    rw [← integral_marginal μ ν]
+    congr 1
+    funext x
+    rw [hv, ← integral_const_mul]
+    congr 1
+    funext y
+    change I x * (K (x, y) * J y) = (I x * K (x, y)) * J y
+    exact (mul_assoc _ _ _).symm
+  have hk (x x' : X) : v B x * v C x' ≤ Real.exp ε * (v C x * v B x') := by
+    have hstep (y' : Y) :
+        v B x * k C x' y' ≤ (Real.exp ε * v B x') * k C x y' := by
+      calc
+        _ = ∫ y, k B x y * k C x' y' ∂ν := by rw [integral_mul_const, ← hv]
+        _ ≤ ∫ y, (Real.exp ε * k C x y') * k B x' y ∂ν := by
+          apply integral_mono ((hi B x).mul_const _) ((hi B x').const_mul _)
+          intro y
+          calc
+            k B x y * k C x' y' = (B y * C y') * (K (x, y) * K (x', y')) := by
+              dsimp only [k]
+              ring
+            _ ≤ (B y * C y') * (Real.exp ε * (K (x, y') * K (x', y))) :=
+              mul_le_mul_of_nonneg_left (hrect x x' y y') (mul_nonneg (hB _) (hC _))
+            _ = _ := by
+              dsimp only [k]
+              ring
+        _ = _ := by
+          rw [integral_const_mul, ← hv]
+          ring
+    calc
+      _ = ∫ y', v B x * k C x' y' ∂ν := by rw [integral_const_mul, ← hv]
+      _ ≤ ∫ y', (Real.exp ε * v B x') * k C x y' ∂ν :=
+        integral_mono ((hi C x').const_mul _) ((hi C x).const_mul _) hstep
+      _ = _ := by
+        rw [integral_const_mul, ← hv]
+        ring
+  have ht (x : X) :
+      (F x * v B x) * markedMass μ ν K G C ≤
+        (Real.exp ε * (F x * v C x)) * markedMass μ ν K G B := by
+    rw [← hm G C, ← hm G B, ← integral_const_mul, ← integral_const_mul]
+    apply integral_mono (integrable_continuous_fun _ (by fun_prop))
+      (integrable_continuous_fun _ (by fun_prop))
+    intro x'
+    calc
+      _ = (F x * G x') * (v B x * v C x') := by ring
+      _ ≤ (F x * G x') * (Real.exp ε * (v C x * v B x')) :=
+        mul_le_mul_of_nonneg_left (hk x x') (mul_nonneg (hF _) (hG _))
+      _ = _ := by ring
+  calc
+    _ = ∫ x, (F x * v B x) * markedMass μ ν K G C ∂μ := by rw [integral_mul_const, hm]
+    _ ≤ ∫ x, (Real.exp ε * (F x * v C x)) * markedMass μ ν K G B ∂μ :=
+      integral_mono (integrable_continuous_fun _ (by fun_prop))
+        (integrable_continuous_fun _ (by fun_prop)) ht
+    _ = _ := by rw [integral_mul_const, integral_const_mul, hm, mul_assoc]
+
+/-- Exterior screening preserves the small factor of an inner failure
+probability when bounding its change under a different outer weight. -/
+theorem abs_markedMass_ratio_sub_le (K : C(X × Y, ℝ)) (F bad : C(X, ℝ))
+    (B₀ B₁ : C(Y, ℝ)) (hF : ∀ x, 0 ≤ F x)
+    (hbad : ∀ x, 0 ≤ bad x) (hB₀ : ∀ y, 0 ≤ B₀ y) (hB₁ : ∀ y, 0 ≤ B₁ y)
+    (hZ₀ : 0 < markedMass μ ν K F B₀) (hZ₁ : 0 < markedMass μ ν K F B₁)
+    {ε : ℝ} (hε : 0 ≤ ε)
+    (hrect : ∀ x x' y y',
+      K (x, y) * K (x', y') ≤ Real.exp ε * (K (x, y') * K (x', y))) :
+    let q₀ := markedMass μ ν K (F * bad) B₀ / markedMass μ ν K F B₀
+    let q₁ := markedMass μ ν K (F * bad) B₁ / markedMass μ ν K F B₁
+    |q₁ - q₀| ≤ (Real.exp ε - 1) * q₀ := by
+  intro q₀ q₁
+  have hFb (x : X) : 0 ≤ (F * bad) x := mul_nonneg (hF x) (hbad x)
+  have h₀ : q₀ ≤ Real.exp ε * q₁ := by
+    dsimp only [q₀, q₁]
+    rw [← mul_div_assoc, div_le_div_iff₀ hZ₀ hZ₁, mul_assoc]
+    exact markedMass_mul_cross_le μ ν K (F * bad) F B₀ B₁ hFb hF hB₀ hB₁ hrect
+  have h₁ : q₁ ≤ Real.exp ε * q₀ := by
+    dsimp only [q₀, q₁]
+    rw [← mul_div_assoc, div_le_div_iff₀ hZ₁ hZ₀, mul_assoc]
+    exact markedMass_mul_cross_le μ ν K (F * bad) F B₁ B₀ hFb hF hB₁ hB₀ hrect
+  rcases le_total q₀ q₁ with h | h
+  · rw [abs_of_nonneg (sub_nonneg.mpr h)]
+    linarith only [h₁]
+  · rw [abs_of_nonpos (sub_nonpos.mpr h), neg_sub]
+    calc
+      q₀ - q₁ ≤ (Real.exp ε - 1) * q₁ := by linarith only [h₀]
+      _ ≤ (Real.exp ε - 1) * q₀ :=
+        mul_le_mul_of_nonneg_left h (sub_nonneg.mpr (Real.one_le_exp hε))
+
+/-- The change of one cap's log probability retains the product of its
+failure probability and the annular screening factor. -/
+theorem abs_log_capSurvival_sub_le (K : C(X × Y, ℝ)) (F bad : C(X, ℝ))
+    (B₀ B₁ : C(Y, ℝ)) (hF : ∀ x, 0 ≤ F x)
+    (hbad : ∀ x, 0 ≤ bad x) (hB₀ : ∀ y, 0 ≤ B₀ y) (hB₁ : ∀ y, 0 ≤ B₁ y)
+    (hZ₀ : 0 < markedMass μ ν K F B₀) (hZ₁ : 0 < markedMass μ ν K F B₁)
+    {ε r : ℝ} (hε : 0 ≤ ε) (hr : 0 < r)
+    (hrect : ∀ x x' y y',
+      K (x, y) * K (x', y') ≤ Real.exp ε * (K (x, y') * K (x', y))) :
+    let q₀ := markedMass μ ν K (F * bad) B₀ / markedMass μ ν K F B₀
+    let q₁ := markedMass μ ν K (F * bad) B₁ / markedMass μ ν K F B₁
+    r ≤ 1 - q₀ → r ≤ 1 - q₁ →
+      |Real.log (1 - q₁) - Real.log (1 - q₀)| ≤ (Real.exp ε - 1) * q₀ / r := by
+  intro q₀ q₁ h₀ h₁
+  have h := WilsonBoundaryResponse.abs_log_sub_le hr h₁ h₀
+  rw [show (1 - q₁) - (1 - q₀) = -(q₁ - q₀) by ring, abs_neg] at h
+  exact h.trans (div_le_div_of_nonneg_right
+    (abs_markedMass_ratio_sub_le μ ν K F bad B₀ B₁ hF hbad hB₀ hB₁ hZ₀ hZ₁ hε hrect) hr.le)
 
 /-- Dividing by the exact uncut trial gives an expectation of the
 conditional quotient under the exterior trial law. Any exterior cap
