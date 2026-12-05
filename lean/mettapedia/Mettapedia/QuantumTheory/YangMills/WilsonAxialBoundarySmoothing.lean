@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonAxialBoundary
+import Mathlib.Analysis.Complex.Trigonometric
 
 /-!
 # Axial profiles with a globally quiet boundary
@@ -12,6 +13,10 @@ A finite translate average reduces the second difference of the axial
 slope. One rescaling then places the full corrected coarse slope in
 the half-threshold plateau while preserving the slope on affine strips
 up to an explicit loss.
+
+For a transverse Fourier mode, the pinned even-odd pair has a
+uniform quadratic lower bound. On a free slab the reflected harmonic
+mode has an exact recurrence and an explicit normal response.
 -/
 
 noncomputable section
@@ -149,5 +154,92 @@ theorem plateauSlope_deficit (R : ℕ) :
   unfold plateauScale
   field_simp
   ring
+
+/-- The pinned pair controls its low and high transverse aliases.
+The pair observation and normal difference control the low alias,
+and the transverse potential controls the high alias. -/
+theorem pinnedAliasPair_mass_le (a b mass u₀ u₁ v₀ v₁ : ℝ)
+    (ha : 1 / 2 ≤ a) (hb : 0 ≤ b) (hb' : b ≤ 1) (hmass : 3 ≤ mass) :
+    (u₀ ^ 2 + u₁ ^ 2 + v₀ ^ 2 + v₁ ^ 2) / 4 ≤
+      2 * (u₀ - u₁) ^ 2 + 2 * mass * (v₀ ^ 2 + v₁ ^ 2) +
+        (a * (u₀ + u₁) + b * (v₀ + v₁)) ^ 2 := by
+  let low := u₀ + u₁
+  let high := v₀ + v₁
+  let obs := a * low + b * high
+  have ha₂ : (1 / 4 : ℝ) ≤ a ^ 2 := by
+    nlinarith only [ha, mul_nonneg (show 0 ≤ a - 1 / 2 by linarith)
+      (show 0 ≤ a + 1 / 2 by linarith)]
+  have hb₂ : b ^ 2 ≤ 1 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hb') (show 0 ≤ 1 + b by linarith)]
+  have hlow : low ^ 2 / 4 ≤ (a * low) ^ 2 := by
+    nlinarith only [mul_le_mul_of_nonneg_right ha₂ (sq_nonneg low)]
+  have hsplit : (a * low) ^ 2 ≤ 2 * (obs ^ 2 + (b * high) ^ 2) := by
+    dsimp only [obs]
+    nlinarith only [sq_nonneg (a * low + 2 * (b * high))]
+  have hhigh : (b * high) ^ 2 ≤ 2 * (v₀ ^ 2 + v₁ ^ 2) := by
+    have h := mul_le_mul_of_nonneg_right hb₂ (sq_nonneg high)
+    dsimp only [high] at h ⊢
+    nlinarith only [h, sq_nonneg (v₀ - v₁)]
+  have hcontrol : (u₀ + u₁) ^ 2 ≤ 8 * obs ^ 2 + 16 * (v₀ ^ 2 + v₁ ^ 2) := by
+    dsimp only [low] at hlow
+    linarith only [hlow, hsplit, hhigh]
+  change _ ≤ 2 * (u₀ - u₁) ^ 2 + 2 * mass * (v₀ ^ 2 + v₁ ^ 2) + obs ^ 2
+  nlinarith only [hcontrol, sq_nonneg (u₀ - u₁), sq_nonneg v₀, sq_nonneg v₁,
+    mul_le_mul_of_nonneg_right hmass (add_nonneg (sq_nonneg v₀) (sq_nonneg v₁))]
+
+/-- The even solution of the scalar free-slab difference equation,
+normalized to one at the two endpoints. -/
+def reflectedHarmonicMode (κ length x : ℝ) : ℝ :=
+  Real.cosh (κ * (length / 2 - x)) / Real.cosh (κ * (length / 2))
+
+theorem reflectedHarmonicMode_endpoints (κ length : ℝ) :
+    reflectedHarmonicMode κ length 0 = 1 ∧ reflectedHarmonicMode κ length length = 1 := by
+  have hn := (Real.cosh_pos (κ * (length / 2))).ne'
+  constructor
+  · simp [reflectedHarmonicMode, hn]
+  · rw [reflectedHarmonicMode, show κ * (length / 2 - length) = -(κ * (length / 2)) by ring,
+      Real.cosh_neg, div_self hn]
+
+theorem reflectedHarmonicMode_recurrence (κ length x : ℝ) :
+    reflectedHarmonicMode κ length (x - 1) + reflectedHarmonicMode κ length (x + 1) =
+      2 * Real.cosh κ * reflectedHarmonicMode κ length x := by
+  unfold reflectedHarmonicMode
+  rw [show κ * (length / 2 - (x - 1)) = κ * (length / 2 - x) + κ by ring,
+    show κ * (length / 2 - (x + 1)) = κ * (length / 2 - x) - κ by ring,
+    Real.cosh_add, Real.cosh_sub, ← add_div]
+  ring
+
+theorem reflectedHarmonicMode_sub_two (κ length x : ℝ) :
+    reflectedHarmonicMode κ length x - reflectedHarmonicMode κ length (x + 2) =
+      2 * Real.sinh κ * Real.sinh (κ * (length / 2 - (x + 1))) /
+        Real.cosh (κ * (length / 2)) := by
+  unfold reflectedHarmonicMode
+  rw [show κ * (length / 2 - x) = κ * (length / 2 - (x + 1)) + κ by ring,
+    show κ * (length / 2 - (x + 2)) = κ * (length / 2 - (x + 1)) - κ by ring,
+    Real.cosh_add, Real.cosh_sub, ← sub_div]
+  ring
+
+/-- A fixed fraction of the normal mode survives within a quarter decay
+length of the nearer end, when the other end is sufficiently far away. -/
+theorem sinh_sub_ge_cosh_eighth {height displacement : ℝ}
+    (hh : 3 / 4 ≤ height) (hd : displacement ≤ 1 / 4) :
+    Real.cosh height / 8 ≤ Real.sinh (height - displacement) := by
+  have htail : 1 / 2 ≤ height - displacement := by linarith only [hh, hd]
+  have hlead : 3 / 4 * Real.exp height ≤ Real.exp (height - displacement) := by
+    rw [sub_eq_add_neg, Real.exp_add, mul_comm (3 / 4 : ℝ)]
+    apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+    linarith only [Real.add_one_le_exp (-displacement), hd]
+  have hdecay : Real.exp (-(height - displacement)) ≤
+      Real.exp (height - displacement) / 2 := by
+    have h := Real.add_one_le_exp (2 * (height - displacement))
+    have htwo : 2 ≤ Real.exp (2 * (height - displacement)) := by linarith only [htail, h]
+    have hmul := mul_le_mul_of_nonneg_left htwo (Real.exp_pos (-(height - displacement))).le
+    rw [← Real.exp_add, show -(height - displacement) + 2 * (height - displacement) =
+      height - displacement by ring] at hmul
+    linarith only [hmul]
+  have hcosh : Real.exp (-height) ≤ Real.exp height :=
+    Real.exp_le_exp.mpr (by linarith only [hh])
+  rw [Real.cosh_eq, Real.sinh_eq]
+  linarith only [hlead, hdecay, hcosh, (Real.exp_pos height).le]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAxialBoundary
