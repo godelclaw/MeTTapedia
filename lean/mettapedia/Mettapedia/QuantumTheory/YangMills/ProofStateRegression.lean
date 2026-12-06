@@ -157,6 +157,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature
+import Mettapedia.QuantumTheory.YangMills.WilsonAxialMismatch
 
 
 /-!
@@ -1260,6 +1261,8 @@ theorem small_field_node_checked_regression :
 #check Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce.regional_force
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature.hasDerivAt_flat_outgoing_face
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature.hasDerivAt_flat_face_half_log_ratio
+#check Mettapedia.QuantumTheory.YangMills.WilsonAxialMismatch.exists_axial_mismatch
+#check Mettapedia.QuantumTheory.YangMills.WilsonAxialMismatch.twoKernel_axial_minimum
 #check WilsonFlatCollarForcing.changedField_mean_annulus
 #check WilsonFlatCollarForcing.exists_forcing_peak_partition_lower
 #check WilsonFlatCollarForcing.frameInput_flat

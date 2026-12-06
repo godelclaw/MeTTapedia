@@ -231,14 +231,12 @@ theorem block_profile_residual {n : ℕ} (h : ZMod (n + 3) → ℝ) (c : ℝ) (l
   unfold axisOne coarseProfile
   split_ifs <;> ring
 
-/-- The joint minimum keeps every fine mode and every selected coarse link.
-Only the scalar second difference has to vanish at the free coarse links. -/
-theorem joint_softCost_minimum {n : ℕ} (h : ZMod (n + 3) → ℝ)
-    (S : Finset (Link 4 n)) (C : Link 4 n → ℝ)
-    (A : Link 4 (doubleIndex n) → ℝ)
-    (hstationary : ∀ l ∈ S, l.2 = 1 → laplacian h (l.1 0) = 0)
-    (hboundary : ∀ l ∉ S, C l = axisOne (coarseProfile (1/8) h) l) :
-    softCost (axisOne (coarseProfile (1/8) h)) (axisOne (fineProfile h)) ≤ softCost C A := by
+/-- The coarse linear term of the joint quadratic form at its axial
+minimizer over the fine modes. -/
+theorem joint_softCost_tangent_le {n : ℕ} (h : ZMod (n + 3) → ℝ)
+    (C : Link 4 n → ℝ) (A : Link 4 (doubleIndex n) → ℝ) :
+    softCost (axisOne (coarseProfile (1/8) h)) (axisOne (fineProfile h)) +
+      2 * ∑ l, axisOne (laplacian h) l * (C l - axisOne (coarseProfile (1/8) h) l) ≤ softCost C A := by
   let a := axisOne (fineProfile h)
   let c := axisOne (coarseProfile (1/8) h)
   let f := MaxwellAveragedBlock.block a - c
@@ -269,30 +267,44 @@ theorem joint_softCost_minimum {n : ℕ} (h : ZMod (n + 3) → ℝ)
     have hs := hstat l hl
     change curlAdjoint a l + 1/4*(f (halfLink l)+f (halfLink (l.1-step l.2,l.2)))=0 at hs
     linear_combination d l * hs
-  have hcoarse : ∑ l, f l * v l = 0 := by
-    apply sum_eq_zero
+  have hcoarse : (∑ l, f l * v l) = -(1/4:ℝ) * ∑ l, axisOne (laplacian h) l * v l := by
+    rw [mul_sum]
+    apply sum_congr rfl
     intro l _
-    by_cases hl : l ∈ S
-    · have hzero : f l = 0 := by
-        rw [hres l]
-        by_cases hm : l.2 = 1
-        · simp [axisOne, hm, hstationary l hl hm]
-        · simp [axisOne, hm]
-      rw [hzero, zero_mul]
-    · simp [v, c, hboundary l hl]
+    rw [hres l]
+    by_cases hm : l.2 = 1 <;> simp [axisOne, hm]
+    ring
   have hA : A = a + d := by unfold d; abel
   have hf : MaxwellAveragedBlock.block A - C = f + (MaxwellAveragedBlock.block d - v) := by
     rw [hA, MaxwellAveragedAnchors.block_add]
     dsimp only [f, v]
     abel
-  change softCost c a ≤ softCost C A
+  change softCost c a + 2 * (∑ l, axisOne (laplacian h) l * v l) ≤ softCost C A
   unfold softCost
   rw [hf, mass_add, hA, energy_add]
   have hrow : (∑ l, f l * (MaxwellAveragedBlock.block d - v) l) =
-      ∑ l, f l * MaxwellAveragedBlock.block d l := by
-    simp only [Pi.sub_apply, mul_sub, sum_sub_distrib, hcoarse, sub_zero]
+      (∑ l, f l * MaxwellAveragedBlock.block d l) +
+        (1/4:ℝ) * ∑ l, axisOne (laplacian h) l * v l := by
+    simp only [Pi.sub_apply, mul_sub, sum_sub_distrib, hcoarse, neg_mul, sub_neg_eq_add]
   rw [hrow]
   linarith only [hfine, MaxwellAveragedBlock.energy_nonneg d,
     MaxwellAveragedGap.mass_nonneg (MaxwellAveragedBlock.block d - v)]
+
+/-- The joint minimum keeps every fine mode and every selected coarse link.
+Only the scalar second difference has to vanish at the free coarse links. -/
+theorem joint_softCost_minimum {n : ℕ} (h : ZMod (n + 3) → ℝ)
+    (S : Finset (Link 4 n)) (C : Link 4 n → ℝ)
+    (A : Link 4 (doubleIndex n) → ℝ)
+    (hstationary : ∀ l ∈ S, l.2 = 1 → laplacian h (l.1 0) = 0)
+    (hboundary : ∀ l ∉ S, C l = axisOne (coarseProfile (1/8) h) l) :
+    softCost (axisOne (coarseProfile (1/8) h)) (axisOne (fineProfile h)) ≤ softCost C A := by
+  have hle := joint_softCost_tangent_le h C A
+  have hzero : (∑ l, axisOne (laplacian h) l * (C l - axisOne (coarseProfile (1/8) h) l)) = 0 := by
+    apply sum_eq_zero
+    intro l _
+    by_cases hl : l ∈ S
+    · by_cases hm : l.2 = 1 <;> simp [axisOne, hm, hstationary l hl]
+    · simp [hboundary l hl]
+  simpa only [hzero, mul_zero, add_zero] using hle
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAxialBoundary
