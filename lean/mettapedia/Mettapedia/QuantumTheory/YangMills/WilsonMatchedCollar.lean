@@ -155,6 +155,124 @@ theorem integral_mask_div_trialMatchedWeight_le (A R : C(X, ℝ)) (hA : ∀ x, 0
       field_simp [(partition_pos μ A hA).ne', hZ.ne']
     _ ≤ _ := mul_le_mul_of_nonneg_right ((div_le_iff₀ hZ).mpr h) hBμ
 
+/-- A lower bound on the added cost and an upper bound on its mean under
+the common exterior law control the two sides of the actual integral. -/
+theorem partition_bounds_of_common_weight (W A G : C(X, ℝ))
+    (hW : ∀ x, 0 < W x) (hA : ∀ x, A x = W x * Real.exp (-G x))
+    {a b : ℝ} (ha : ∀ x, a ≤ G x) (hb : expectation μ W G ≤ b) :
+    Real.exp (-b) * (∫ x, W x ∂μ) ≤ (∫ x, A x ∂μ) ∧
+      (∫ x, A x ∂μ) ≤ Real.exp (-a) * (∫ x, W x ∂μ) := by
+  let ν := normalizedLaw μ W
+  let _ : IsProbabilityMeasure ν := isProbabilityMeasure_normalizedLaw μ W hW
+  let F : C(X, ℝ) := ⟨fun x => Real.exp (-G x), G.continuous.neg.rexp⟩
+  have hJ := convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
+    (Filter.Eventually.of_forall (fun _ => Set.mem_univ _))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun ν G.continuous.neg)
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun ν F.continuous)
+  change Real.exp (∫ x, -G x ∂ν) ≤ ∫ x, F x ∂ν at hJ
+  have hG : (∫ x, G x ∂ν) ≤ b := (integral_normalizedLaw μ W hW G).trans_le hb
+  have hWF : (∫ x, F x ∂ν) = (∫ x, A x ∂μ) / ∫ x, W x ∂μ := by
+    rw [integral_normalizedLaw μ W hW F, expectation]
+    congr 1
+    exact integral_congr_ae (Filter.Eventually.of_forall (fun x => (hA x).symm))
+  constructor
+  · rw [integral_neg, hWF] at hJ
+    exact (le_div_iff₀ (partition_pos μ W hW)).mp
+      ((Real.exp_le_exp.mpr (neg_le_neg hG)).trans hJ)
+  · rw [← integral_const_mul]
+    apply integral_mono
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ A.continuous)
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun μ
+        (W.continuous.const_mul _))
+    intro x
+    rw [hA, mul_comm (W x)]
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (neg_le_neg (ha x))) (hW x).le
+
+/-- Normalization cancels the shared exterior integral even when both
+added costs depend on the complete exterior configuration. -/
+theorem partition_ratio_bounds_of_common_weight (W A R G H : C(X, ℝ))
+    (hW : ∀ x, 0 < W x)
+    (hA : ∀ x, A x = W x * Real.exp (-G x))
+    (hR : ∀ x, R x = W x * Real.exp (-H x))
+    {a b c d : ℝ} (ha : ∀ x, a ≤ G x) (hb : expectation μ W G ≤ b)
+    (hc : ∀ x, c ≤ H x) (hd : expectation μ W H ≤ d) :
+    Real.exp (c - b) ≤ (∫ x, A x ∂μ) / (∫ x, R x ∂μ) ∧
+      (∫ x, A x ∂μ) / (∫ x, R x ∂μ) ≤ Real.exp (d - a) := by
+  obtain ⟨hAlo, hAhi⟩ := partition_bounds_of_common_weight μ W A G hW hA ha hb
+  obtain ⟨hRlo, hRhi⟩ := partition_bounds_of_common_weight μ W R H hW hR hc hd
+  have hZ := partition_pos μ W hW
+  have hRZ := partition_pos μ R (fun x => hR x ▸ mul_pos (hW x) (Real.exp_pos _))
+  constructor
+  · apply (le_div_iff₀ hRZ).mpr
+    calc
+      _ ≤ Real.exp (c - b) * (Real.exp (-c) * (∫ x, W x ∂μ)) := by gcongr
+      _ = Real.exp (-b) * (∫ x, W x ∂μ) := by
+        rw [← mul_assoc, ← Real.exp_add]
+        congr 2
+        ring
+      _ ≤ _ := hAlo
+  · apply (div_le_iff₀ hRZ).mpr
+    calc
+      _ ≤ Real.exp (-a) * (∫ x, W x ∂μ) := hAhi
+      _ = Real.exp (d - a) * (Real.exp (-d) * (∫ x, W x ∂μ)) := by
+        rw [← mul_assoc, ← Real.exp_add]
+        congr 2
+        ring
+      _ ≤ _ := by gcongr
+
+/-- A common scale in the two partitions and the power integral cancels
+in the normalized likelihood moment. The exponent can be any real
+number at least one. -/
+theorem normalized_likelihood_moment_le (A R : C(X, ℝ))
+    (hA : ∀ x, 0 < A x) (hR : ∀ x, 0 < R x) {p m M : ℝ} (hp : 1 ≤ p)
+    (hm : 0 < m) (hAlo : m ≤ ∫ x, A x ∂μ) (hRhi : (∫ x, R x ∂μ) ≤ M)
+    (hpow : (∫ x, A x ^ p / R x ^ (p - 1) ∂μ) ≤ M) :
+    (∫ x, ((A x / (∫ y, A y ∂μ)) / (R x / (∫ y, R y ∂μ))) ^ p
+      ∂normalizedLaw μ R) ≤ (M / m) ^ p := by
+  let ZA := ∫ x, A x ∂μ
+  let ZR := ∫ x, R x ∂μ
+  have ha : 0 < ZA := partition_pos μ A hA
+  have hr : 0 < ZR := partition_pos μ R hR
+  have hM : 0 < M := hr.trans_le hRhi
+  have hp0 : 0 ≤ p := zero_le_one.trans hp
+  have hp1 : 0 ≤ p - 1 := sub_nonneg.mpr hp
+  let F : C(X, ℝ) := ⟨fun x => ((A x / ZA) / (R x / ZR)) ^ p,
+    ((A.continuous.div_const ZA).div (R.continuous.div_const ZR)
+      (fun x => (div_pos (hR x) hr).ne')).rpow_const
+        (fun x => Or.inl (div_pos (div_pos (hA x) ha) (div_pos (hR x) hr)).ne')⟩
+  change (∫ x, F x ∂normalizedLaw μ R) ≤ _
+  rw [integral_normalizedLaw μ R hR F, expectation]
+  have he (x : X) : R x * F x = (ZR ^ p / ZA ^ p) * (A x ^ p / R x ^ (p - 1)) := by
+    change R x * ((A x / ZA) / (R x / ZR)) ^ p = _
+    rw [Real.div_rpow (div_nonneg (hA x).le ha.le) (div_nonneg (hR x).le hr.le),
+      Real.div_rpow (hA x).le ha.le, Real.div_rpow (hR x).le hr.le,
+      show R x ^ p = R x ^ (p - 1) * R x by
+        conv_lhs => rw [show p = (p - 1) + 1 by ring, Real.rpow_add (hR x), Real.rpow_one]]
+    field_simp [(Real.rpow_pos_of_pos ha p).ne', (Real.rpow_pos_of_pos hr p).ne',
+      (Real.rpow_pos_of_pos (hR x) (p - 1)).ne', (hR x).ne']
+  simp_rw [he]
+  rw [integral_const_mul, show ZR ^ p = ZR ^ (p - 1) * ZR by
+    conv_lhs => rw [show p = (p - 1) + 1 by ring, Real.rpow_add hr, Real.rpow_one]]
+  change (ZR ^ (p - 1) * ZR / ZA ^ p) * (∫ x, A x ^ p / R x ^ (p - 1) ∂μ) / ZR ≤ _
+  rw [show ∀ z : ℝ, (ZR ^ (p - 1) * ZR / ZA ^ p) * z / ZR =
+    (ZR ^ (p - 1) / ZA ^ p) * z by
+      intro z
+      field_simp [hr.ne', (Real.rpow_pos_of_pos ha p).ne']]
+  have hcoef : ZR ^ (p - 1) / ZA ^ p ≤ M ^ (p - 1) / m ^ p :=
+    (div_le_div_of_nonneg_left (Real.rpow_nonneg hr.le _) (Real.rpow_pos_of_pos hm _)
+      (Real.rpow_le_rpow hm.le hAlo hp0)).trans
+      (div_le_div_of_nonneg_right (Real.rpow_le_rpow hr.le hRhi hp1)
+        (Real.rpow_nonneg hm.le _))
+  have hmoment : 0 ≤ ∫ x, A x ^ p / R x ^ (p - 1) ∂μ :=
+    integral_nonneg (fun x => div_nonneg (Real.rpow_nonneg (hA x).le _)
+      (Real.rpow_nonneg (hR x).le _))
+  calc
+    _ ≤ (M ^ (p - 1) / m ^ p) * M := mul_le_mul hcoef hpow hmoment (by positivity)
+    _ = (M / m) ^ p := by
+      rw [Real.div_rpow hM.le hm.le, div_mul_eq_mul_div]
+      congr 1
+      conv_rhs => rw [show p = (p - 1) + 1 by ring, Real.rpow_add hM, Real.rpow_one]
+
 end Comparison
 
 section SeparatedInsertions
@@ -868,7 +986,32 @@ theorem integral_incomingPatch_weight_eq {n : ℕ}
   ring
 
 open SU2WilsonAveragedRootedHistory (NoiseConfig)
-open SU2WilsonAveragedFixedRoot (fixedRootMap)
+open SU2WilsonAveragedFixedRoot (fixedRootMap fixedCost fixedWeight relativeDensity_eq_fixedIntegral)
+
+/-- Compare two actual first Wilson marginals through a single older-field
+law. The synthetic common cost cancels from the ratio. Both original
+normalized kernels are kept in the added costs. -/
+theorem entry_relativeDensity_ratio_of_common_cost (n : ℕ) (β : ℝ) (U V : Field n)
+    (G : C(NoiseConfig n 0, ℝ)) {a b c d : ℝ} :
+    let W : C(NoiseConfig n 0, ℝ) := ⟨fun u => Real.exp (-G u), G.continuous.neg.rexp⟩
+    let J := fixedCost n 0 β 4 U - G
+    let K := fixedCost n 0 β 4 V - G
+    (∀ u, a ≤ J u) → expectation volume W J ≤ b →
+    (∀ u, c ≤ K u) → expectation volume W K ≤ d →
+    Real.exp (c - b) ≤ relativeDensity n 0 β 4 U / relativeDensity n 0 β 4 V ∧
+      relativeDensity n 0 β 4 U / relativeDensity n 0 β 4 V ≤ Real.exp (d - a) := by
+  intro W J K ha hb hc hd
+  have hW (u : NoiseConfig n 0) : 0 < W u := Real.exp_pos _
+  have hweight (B : Field n) (u : NoiseConfig n 0) :
+      fixedWeight n 0 β 4 B u = W u * Real.exp (-(fixedCost n 0 β 4 B - G) u) := by
+    change Real.exp (-fixedCost n 0 β 4 B u) =
+      Real.exp (-G u) * Real.exp (-(fixedCost n 0 β 4 B u - G u))
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  rw [relativeDensity_eq_fixedIntegral, relativeDensity_eq_fixedIntegral]
+  exact partition_ratio_bounds_of_common_weight volume W _ _ J K hW
+    (hweight U) (hweight V) ha hb hc hd
 
 /-- A translation of the older rooted Haar variables can be chosen
 separately for each current field and its trial. The exact matched fiber
