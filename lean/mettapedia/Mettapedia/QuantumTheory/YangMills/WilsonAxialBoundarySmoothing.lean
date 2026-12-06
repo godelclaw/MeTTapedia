@@ -277,4 +277,104 @@ theorem sinh_sub_ge_cosh_eighth {height displacement : ℝ}
   rw [Real.cosh_eq, Real.sinh_eq]
   linarith only [hlead, hdecay, hcosh, (Real.exp_pos height).le]
 
+section AxialDirichlet
+
+variable {n : ℕ}
+
+private theorem axialDirichlet_nonneg (D : Finset (ZMod (n + 3))) (h : ZMod (n + 3) → ℝ)
+    (hheld : ∃ x, x ∉ D) (hfree : ∀ x ∈ D, laplacian h x = 0)
+    (hdata : ∀ x ∉ D, 0 ≤ coarseProfile (1 / 8) h x) : ∀ x, 0 ≤ h x := by
+  obtain ⟨x, _, hmin⟩ := Finset.exists_min_image univ h (by exact univ_nonempty)
+  have hle (y : ZMod (n + 3)) := hmin y (mem_univ y)
+  by_contra! hnegative
+  obtain ⟨y, hy⟩ := hnegative
+  have hx : h x < 0 := (hle y).trans_lt hy
+  have hstep (i : ZMod (n + 3)) (hi : h i = h x) : h (i + 1) = h x := by
+    have hΔ : laplacian h i ≤ 0 := by
+      unfold laplacian
+      linarith only [hle (i - 1), hle (i + 1), hi]
+    have hiD : i ∈ D := by
+      by_contra hout
+      have hB := hdata i hout
+      unfold coarseProfile at hB
+      linarith only [hB, hi, hx, hΔ]
+    have hzero := hfree i hiD
+    unfold laplacian at hzero
+    linarith only [hzero, hi, hle (i - 1), hle (i + 1)]
+  have hind (k : ℕ) : h (x + (k : ZMod (n + 3))) = h x := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Nat.cast_succ, ← add_assoc]
+      exact hstep _ ih
+  obtain ⟨b, hb⟩ := hheld
+  have hh : h b = h x := by
+    have ht := hind (b - x).val
+    rwa [ZMod.natCast_zmod_val, show x + (b - x) = b by abel] at ht
+  have hbP := hdata b hb
+  unfold coarseProfile laplacian at hbP
+  linarith only [hbP, hh, hx, hle (b - 1), hle (b + 1)]
+
+/-- The axial field is harmonic on the free mask and has a positive
+zeroth-order term at each held site. The data therefore bound its range. -/
+theorem axialDirichlet_mem_Icc (D : Finset (ZMod (n + 3))) (h : ZMod (n + 3) → ℝ)
+    (hheld : ∃ x, x ∉ D) (hfree : ∀ x ∈ D, laplacian h x = 0)
+    (hdata : ∀ x ∉ D, coarseProfile (1 / 8) h x ∈ Set.Icc (0 : ℝ) 1) (x : ZMod (n + 3)) :
+    h x ∈ Set.Icc (0 : ℝ) 1 := by
+  refine ⟨axialDirichlet_nonneg D h hheld hfree (fun y hy => (hdata y hy).1) x, ?_⟩
+  have hu := axialDirichlet_nonneg D (fun y => 1 - h y) hheld
+    (fun y hy => by
+      have hh := hfree y hy
+      unfold laplacian at hh ⊢
+      linarith only [hh])
+    (fun y hy => by
+      have hh := (hdata y hy).2
+      unfold coarseProfile laplacian at hh ⊢
+      linarith only [hh]) x
+  linarith only [hu]
+
+/-- Two held sites with values one and zero differ by at least three
+fifths in the harmonic coordinate of the exact axial mode. -/
+theorem axialDirichlet_endpoint_drop (D : Finset (ZMod (n + 3))) (h : ZMod (n + 3) → ℝ)
+    (hfree : ∀ x ∈ D, laplacian h x = 0)
+    (hdata : ∀ x ∉ D, coarseProfile (1 / 8) h x ∈ Set.Icc (0 : ℝ) 1)
+    {a b : ZMod (n + 3)} (ha : a ∉ D)
+    (hleft : coarseProfile (1 / 8) h a = 1) (hright : coarseProfile (1 / 8) h b = 0) :
+    3 / 5 ≤ h a - h b := by
+  have hbox := axialDirichlet_mem_Icc D h ⟨a, ha⟩ hfree hdata
+  unfold coarseProfile laplacian at hleft hright
+  linarith only [hleft, hright, (hbox (a - 1)).1, (hbox (a + 1)).1,
+    (hbox (b - 1)).2, (hbox (b + 1)).2]
+
+/-- The drop between the two held endpoints is distributed evenly over
+the edges of a harmonic one-dimensional interval. -/
+theorem harmonicSlab_step_drop (N : ℕ) (h : ℕ → ℝ)
+    (hfree : ∀ k < N, 2 * h (k + 1) - h k - h (k + 2) = 0)
+    (hend : 3 / 5 ≤ h 0 - h (N + 1)) (j : ℕ) (hj : j ≤ N) :
+    3 / (5 * ((N : ℝ) + 1)) ≤ h j - h (j + 1) := by
+  have hstep (k : ℕ) (hk : k ≤ N) : h k - h (k + 1) = h 0 - h 1 := by
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      have ht := hfree k (by omega)
+      have hs := ih (by omega)
+      change h (k + 1) - h (k + 2) = _
+      linarith only [ht, hs]
+  have htotal (k : ℕ) (hk : k ≤ N + 1) :
+      h 0 - h k = (k : ℝ) * (h 0 - h 1) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hd := hstep k (by omega)
+      have hh := ih (by omega)
+      rw [Nat.cast_succ]
+      change h 0 - h (k + 1) = _
+      nlinarith only [hd, hh]
+  have he := htotal (N + 1) (by omega)
+  rw [Nat.cast_add, Nat.cast_one] at he
+  rw [hstep j hj, div_le_iff₀ (by positivity)]
+  nlinarith only [hend, he]
+
+end AxialDirichlet
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAxialBoundary
