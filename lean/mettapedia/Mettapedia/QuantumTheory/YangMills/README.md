@@ -5513,6 +5513,14 @@ both averaged kernels. It leaves the exponential moment under
 the finest marginal proportional to \(W_0 Z^{\mathrm{fine}}_{\lambda,0}\).
 The induced factor can break reflection invariance for a single
 physical source, even at the original Wilson scale.
+[WilsonErasureCutRestoration](WilsonErasureCutRestoration.lean)
+bounds the mean under the actual normalized finest cavity by
+its classical minimum shift and a Haar entropy charge
+\(|I|(5/2+16\log(1+54\beta))\) for the free links. The
+finest-law moment reduces to an average of this shift under
+the actual sourced exterior marginal. An explicit constant-flux
+exterior forces a shift of order \(\beta\) on any fixed-size
+cube, even with a nonzero allowed integrated source.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

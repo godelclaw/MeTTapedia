@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -52394,6 +52394,204 @@ The reflection-invariance hypothesis in the gauge-boson criterion
 of Jaffe and Janssens~\cite[Theorem IX.1]{jaffe-janssens-doubles}
 therefore requires a separate treatment of the sources here.
 
+\paragraph{A finest cavity with its induced density and boundary minimum.}
+\label{par:ym-finest-cavity-minimum}
+Write \(\ell=\log Z^{\mathrm{fine}}_{\lambda,0}\) on the finest
+field. The pointwise log likelihood of the normalized one-link
+kernel satisfies
+\[
+ |\log\rho_s(M,v)-\log\rho_s(M',v)|\leq 2s\|M-M'\|
+ \qquad(s\geq0)
+\]
+by \path{abs_log_rho_sub_le} in
+\ymlean{SU2WilsonAveragedKernelLikelihood}. This includes the
+change in the Haar normalizer. For two finest fields differing
+only at link \(f\), use the first product kernel and keep
+\(\exp(\Lambda(X))\) as the same positive weight. The column bound
+of six on the first path occurrence matrix gives a log ratio
+bounded by \(48\beta d\) at chord distance \(d\).
+There is a second bound from successively replacing the child
+link laws. At most \(16\cdot6\) change, each with a log cost at most
+\(\beta\Omega\) by the oscillation of \(\Lambda(X)\). Hence
+\begin{equation}\label{eq:ym-finest-induced-coordinate}
+ |\ell(Y')-\ell(Y)|\leq \beta\min(48d,10^{-90}).
+\end{equation}
+These constants precede the support of the two sources.
+
+Allow a further finest physical tilt \(h\) with
+\(0\leq h_z\leq1/4096\) on each plaquette, so the normalized law
+\(\nu_{\lambda,h}\) has density proportional to
+\(W_0(Y)e^{\ell(Y)+\beta\sum_z h_z\psi(Y_z)}\).
+Take a finite free link set \(I\) and pin its exterior \(\xi\).
+In the conditional Haar integral keep
+\[
+ A_{\xi,t}(Y)=
+  \beta\!\sum_{z:\partial z\cap I\ne\varnothing}(1-h_z)\psi(Y_z)
+       -\ell(Y)-t\beta\psi(Y_p),\qquad
+ m_\xi(t)=\min_{Y|_{I^c}=\xi} A_{\xi,t}(Y),
+\]
+where \(p\) reads a link of \(I\). Denote its partition by
+\(Z_\xi(t)=\int e^{-A_{\xi,t}}\,dH_I\).
+The external factor from faces disjoint from \(I\) cancels
+in the ratio. Equation \eqref{eq:ym-finest-induced-coordinate}
+and the six face reads at each finest link give a chord
+Lipschitz bound \(54\beta\) per link for \(A_{\xi,0}\).
+The preferred point of comparison is a minimizer of this
+complete cost.
+
+For any continuous cost \(A\) on \(\mathrm{SU}(2)^I\) with
+\(A(x)\leq A(q)+L\sum_i\|x_i-q_i\|\), \(L\geq0\),
+Young's inequality gives
+\(L d\leq(1+L)^2 d^2/2+1/2\). The radial Haar partition
+at coefficient \((1+L)^2\) is at least
+\(e^{-2}(1+L)^{-16}\), using the Ward coupling ratio from
+coefficient one. Translating each chord center and integrating
+gives a lower partition bound
+\(e^{-A(q)-|I|(5/2+16\log(1+L))}\).
+The upper partition bound for a cost \(B\) is \(e^{-\min B}\).
+\path{log_haar_partition_ratio_le_of_chord_bound} in
+\ymlean{WilsonErasureCutRestoration} checks this comparison.
+Chatterjee's small-ball argument gives logarithmic entropy
+per link for the absolute partition of free \(U(N)\)
+boxes~\cite[Theorem 7.1]{chatterjee-free-energy}.
+The two pinned costs here retain the same induced density.
+For \(v>0\), Jensen in the actual conditional law gives
+\begin{equation}\label{eq:ym-finest-cavity-minimum-ratio}
+ v\beta\,\mathbb E_{\nu_{\lambda,h}}\bigl[\psi(Y_p)\mid\xi\bigr]
+ \leq\log\frac{Z_\xi(v)}{Z_\xi(0)}
+ \leq m_\xi(0)-m_\xi(v)+|I|\bigl(5/2+16\log(1+54\beta)\bigr).
+\end{equation}
+The local entropy charge depends only on the free links.
+Both minima use the same fully induced density factor.
+\path{haar_cavity_expectation_le_of_chord_bound}
+checks the resulting normalized mean bound.
+
+Fix \(v>0\) and a bounded cavity shape around each \(p\).
+A sufficient estimate for the remaining finest-law moment
+is a bound on the averaged classical shift
+\begin{equation}\label{eq:ym-finest-averaged-minimum-shift}
+ \mathbb E_{\nu_{\lambda,h}|_{I^c}}
+       [m_\xi(0)-m_\xi(v)]\leq v C_{\mathrm{cl}}
+ \qquad (0\leq h_z\leq1/4096)
+\end{equation}
+with \(C_{\mathrm{cl}}\) before volume, \(p\) and both source
+patterns. The exterior marginal retains \(Z_\xi(0)\).
+The partitions and minima are continuous in the pins by continuity
+on the compact Haar cavity.
+The minimum is concave and \(2\beta\)-Lipschitz in \(t\).
+At any differentiability point its derivative is
+\(-\beta\psi(Y_p^*)\) for every minimizing \(Y^*\) at that
+parameter, by testing that minimizer at both signs of the
+parameter increment. Thus the classical shift is the
+integrated marked curvature of the cavity minimizers.
+With \eqref{eq:ym-finest-averaged-minimum-shift}, integrate the
+one-face mean bound along the fine tilt \(h=t w_0\),
+\(0\leq t\leq u\), \(u\|w_0\|_\infty\leq1/4096\).
+The remaining term of \eqref{eq:ym-induced-fine-debit} is then
+bounded by
+\[
+ u\|w_0\|_1\!\left[
+ C_{\mathrm{cl}}+|I|\bigl(5/2+16\log(1+54\beta)\bigr)/v\right].
+\]
+The logarithmic entropy fits the outgoing mass budget
+\(p(\beta)^2/16\) after enlarging the floor at fixed cavity size.
+The estimated classical shift must be averaged under the same
+fully tilted exterior. A conditional bound uniform over pinned
+exteriors cannot replace this averaging.
+
+\emph{An exterior that forces a classical cost at every fixed radius.}
+Take an \(N\)-interval cube \([0,N]^4\) strictly embedded in a
+finest torus, \(N\geq3\). Free just the links with an endpoint
+strictly in the interior, and mark an interior \((0,1)\)-face.
+On the cube set the direction-\(1\) link at \(x\) to
+\(\exp(\epsilon x_0\mathbf i)\) and all other links to \(1\).
+Pin the exterior of the free set to the restriction of this
+field, extended arbitrarily beyond the cube. All interacting
+faces at a free link lie in the cube. The \((0,1)\)-faces have
+holonomy \(\exp(\epsilon\mathbf i)\) and other planes have
+identity holonomy. In the Wilson force the two oriented
+contributions at each free link cancel. The nonflat reference
+is thus an exact stationary point of the pure cavity action
+\(S_\square\), the sum over cube faces. The cube faces with no
+free read contribute only an exterior constant.
+
+Gauge fix the vertical trees from each interior transverse
+coordinate down to the bottom face. They require only interior
+site gauges and leave the pinned links fixed. In the tangent
+chart at identity their edges have increment zero, and so do
+all pinned edges. For a spatial increment, summing the
+\((0,\mu)\)-curl up from the bottom gives the increment as a
+sum of at most \(N\) curl values. At the final vertical edge,
+sum the top \((0,1)\)-curls across coordinate \(1\) starting
+from the transverse boundary. Substituting the spatial
+increments expresses this last edge as a sum of at most \(N^2\)
+curl values. Cauchy--Schwarz and \(|I|\leq4N^4\) give the
+identity Hessian lower bound \(\gamma_N=(4N^6)^{-1}\)
+in squared link logarithm norm.
+
+With every logarithm, pinned or free, of norm at most
+\(r_N=\gamma_N/32768\), the cavity Hessian is at least
+\(\gamma_N/2\). Indeed, differentiate the four exponential
+factors of a face, including their inverse signs. The
+exponential power series bounds each derivative of order at
+most three by \(e^{\|A\|}\) in operator norm. Along the line
+from identity the directional Hessian change of one face is
+at most \(16e^4 r_N\) times the sum of squared direction norms
+on its links. Summing uses at most six face reads per free
+link, so the Hessian error is at most \(96e^4 r_N<\gamma_N/2\).
+
+The same vertical reconstruction works for chords of actual
+links. A spatial link is the ordered product of its vertical
+face holonomies from the bottom, where the pinned spatial
+links are \(1\). On a final vertical edge use the top face
+relation across coordinate \(1\), starting from the pinned
+transverse boundary. Each step reads its face, the spatial
+link just below the top and the pinned top link
+\(\exp(N\epsilon\mathbf i)\).
+After inserting the spatial products, the chord of every
+free link from \(1\) is at most
+\(N\sqrt{2S_\square}+N^2|\epsilon|\). This uses the
+norm-preserving ordered multiplication and the \(N^2\) read
+bound. The reference energy \(S_*\) is at most
+\(N^2(N+1)^2\epsilon^2/2\). Choose
+\(\epsilon=r_N/[32N^2(N+2)]>0\).
+Any field of energy \(S_\square\leq S_*+\epsilon^2\) then
+has logarithms of norm at most \(r_N/8\) in the rooted chart.
+The stationary reference lies there too. Its Hessian lower
+bound on the segment proves it is the global minimum.
+
+Write \(a=1-\cos\epsilon\) and
+\(\Delta=\min(\epsilon^2,\gamma_N a^2/64)>0\).
+Throughout the energy range of the chart, a marked potential
+at most \(a/2\) needs Euclidean log displacement at least
+\(a/4\) from the reference. The four-factor potential is
+Lipschitz with constant two in those logarithms because the
+derivative of the exponential of a pure quaternion is bounded
+by one. Thus \(S_\square\geq S_*+\Delta\) when the mark is
+at most \(a/2\), including the exterior of the energy range.
+
+This conclusion persists for a permitted nonzero integrated
+source. Take one current physical face weight
+\(0<\zeta\leq\min(z_*,\Delta/16)\), \(\lambda=1\), and no
+winding insertion. The exact \(\ell\) lies in
+\([0,4\beta\zeta]\) by normalization of both kernels and
+\(0\leq\psi\leq2\). In the finest pinned cavity with \(h=0\),
+every minimum of \(A_{\xi,0}\) has marked potential greater
+than \(a/2\). Evaluating \(A_{\xi,v}\) there gives
+\(m_\xi(0)-m_\xi(v)\geq v\beta a/2\).
+Also the conditional probability of \(\psi(Y_p)\leq a/2\)
+is at most
+\[
+  \exp\!\left[-3\beta\Delta/4+
+              |I|(5/2+16\log(1+6\beta))\right],
+\]
+by the cavity denominator bound at the reference field for
+the pure Wilson weight. Thus even a fixed arbitrarily small
+nonzero curvature exterior can force a linear log moment
+on any fixed-size cavity. The term in
+\eqref{eq:ym-finest-averaged-minimum-shift} needs a statistical
+estimate on the pinned exterior under the induced law.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -61047,6 +61245,15 @@ and the normalized transfer \eqref{eq:ym-induced-fine-fiber-increment}
 through both kernels are analytic applications. Exact path checks
 on retained sides \(3,4,5,6,8\) verify the occurrence counts and
 support radius used in that estimate.
+\path{abs_log_rho_sub_le} gives the normalized pointwise
+likelihood used in \eqref{eq:ym-finest-induced-coordinate}.
+\path{log_haar_partition_ratio_le_of_chord_bound} and
+\path{haar_cavity_expectation_le_of_chord_bound} check the Haar
+entropy and mean comparison underlying
+\eqref{eq:ym-finest-cavity-minimum-ratio}. The exterior reduction
+and constant-flux cavity are analytic arguments. Integer tests
+on cubes of sides \(3,4,5,6\) check the fixed-boundary axial curl
+reconstruction and the cancellation of the signed flux force.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

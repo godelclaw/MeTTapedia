@@ -2058,6 +2058,11 @@ estimate pays the same increment through the second kernel, at the
 original source caps. The remaining log moment is in the actual finest
 Wilson marginal multiplied by the fully integrated current source.
 A one-face mask can break reflection invariance of that modified law.
+The finest-cavity comparison retains the actual classical minimum
+shift and charges a logarithmic Haar entropy per free link. It
+reduces the outgoing mass estimate to an averaged shift under the
+exact sourced exterior law. A fixed nonflat flux exterior gives a
+linear-in-\(\beta\) shift at every fixed cavity size.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
