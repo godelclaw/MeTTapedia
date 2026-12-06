@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3c3065abfbb009eddb3c2a55176e994eff714b9e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4daf7a084aafd1bb8a3aca262ae0db11172b8420/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -406,6 +406,11 @@ responses, as in \eqref{eq:ym-regional-flux-cost} and
 At the first actual generated step, local tempering gives a
 same-variable boundary partition ratio with a sourced exterior
 second moment \eqref{eq:ym-regional-tempering-debit}.
+When the next retained field and the held current roots are regular,
+the exact reverse ratio has a small residual after its moving minimum
+and determinant are charged. Its four ordered held responses and
+mixed tempering edits have spatial bounds
+\eqref{eq:ym-rooted-tempering-jets}--\eqref{eq:ym-rooted-tempering-overlap}.
 A regular annulus gives a four-response bound for larger excursions
 in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
 In one common guard a shared source uses the union of the selected faces.
@@ -54185,6 +54190,429 @@ the stated exterior law. The moment \eqref{eq:ym-regional-tempering-debit}
 handles the actual tempering factor and leaves that reference match
 and connected support comparison explicit.
 
+\paragraph{The tempered boundary factor in the actual next conditional law.}
+\label{par:ym-rooted-tempering}
+Fix the next retained field \(W\) and use the independent rooted
+coordinates of its two-kernel history at widths \(4\beta\). Keep any
+set \(B\) of current roots at prescribed values \(b\) and integrate all
+remaining roots, including all older roots, against their product Haar
+measure. Here current means the first generated field. Include the same
+complete selected current source \(Q\) of
+\hyperref[par:ym-first-regional-tempering]{the first-step comparison},
+with its reference index arbitrary and \(0\leq\beta'\leq\beta\).
+Let \(F_f\) be the actual peak-relative primitive factor of the fixed-root
+history, either a finest Wilson plaquette or one complete kernel row.
+Write
+\[
+ H_{\mathbf t}=\sum_f(1-t_f)F_f-Q,\qquad
+ Z_{\mathbf t}=\int e^{-H_{\mathbf t}}\,dH_{B^c},\qquad
+ m_{\mathbf t}=\min H_{\mathbf t}.
+\]
+All strength coordinates belong to \([0,1/4]\).
+The minimum and integral use the same fixed retained field, held values
+and free coordinates. For the tempering in
+\eqref{eq:ym-regional-tempering-debit}, select the corresponding finest
+faces and incoming rows. The outgoing normalized kernel now occurs in
+both partitions. The Lean identification
+\path{exp_neg_temperedIncoming_eq} retains the common aligned constant.
+The \path{sourced_tempered_marginal_rooted} theorem gives the same older
+integration with an arbitrary rooting reference. Indeed each selected
+Wilson face is gauge invariant and each path mean is preserved by the
+older tree gauge fixing that fixes its anchors. For independent strength
+coordinates the same identification applies by linearity in the selected
+costs. The collar increment identity is exact before the long source
+terms are added, and each of those terms keeps its own support.
+
+Put \(p=p_0(1+\log\beta)^2\) and \(\epsilon=p/\sqrt\beta\), with
+\(p_0\geq1\). Require every retained plaquette chord and every originally
+held relative root angle to be at most \(\epsilon\). There is no bound on
+retained winding holonomies. Define \(K_{\mathbf t}\) as the exact
+\(\beta^{-1}\)-scaled free log Hessian of \(H_{\mathbf t}\) at the
+aligned field with all relative root logs zero. In this matrix only,
+the held logs are set to zero. The free projection is the same as in
+\(Z_{\mathbf t}\), and the complete quadratic source is present. Use
+\[
+ \mathcal R(\mathbf t,b)=\log Z_{\mathbf t}+m_{\mathbf t}
+                         +\tfrac12\log\det K_{\mathbf t},\qquad
+ r_f=\partial_{t_f}\mathcal R.
+\]
+A zero-dimensional determinant is one. The aligned matrix is positive
+at a common floor. For \(d_0\) the projected root distance, let
+\(\mathfrak t(f,w)\) be the minimum spanning-tree length of the projected base of
+factor \(f\) and the roots of a held-link word \(w\), with length zero
+for the empty word. There exist \(C,\nu>0\), chosen before \(p_0\), and
+then \(\beta_*(p_0)\), before the volume, masks, fields, sources and
+rotation frames, such that for \(\beta\geq\beta_*(p_0)\)
+\begin{align}
+ |r_f|&\leq C(1+p)\beta^{-1/2},\label{eq:ym-rooted-tempering-residual}\\
+ \sum_{k=0}^4\sum_{w\in B^k}e^{\nu\mathfrak t(f,w)}
+     \sup_{\rm frames}\beta^{-k/2}|D^{\rm ord}_w r_f|
+ &\leq C(1+p)\beta^{-1/4}.
+ \label{eq:ym-rooted-tempering-jets}
+\end{align}
+The rotations act on the original held root values in their stated
+order, including repeated roots. In particular the error in the log
+partition ratio after the moving minimum and aligned determinant are
+charged is at most \(C(1+p)\beta^{-1/2}\sum_f|t_f-t'_f|\). Its ordered
+boundary response follows by integrating the corresponding row of
+\eqref{eq:ym-rooted-tempering-jets} along the same strength segment.
+All statements here concern the full Haar integrals on this regular
+retained and pinned class.
+
+\emph{Uniform center and local Haar moments.}
+Here is how the estimates for the actual curve of measures are obtained.
+Write \(c=\texttt{confinementFactor}(4,1)^{-1}\) and
+\(u=\texttt{factorDecayRate}/1024\). Center each short group factor at a
+tuple \(A\) by subtracting its value and its first response applied to the
+imaginary parts of the relative increments. At alignment the confinement
+factors have zero first response. The Lean bound
+\path{temperedRootCost_fluctuation_bounds} leaves at least \(3c/4\) in
+counting potential, after retaining the exact inherited faces. For an
+inherited plaquette word \(P\), the centered cost is
+\(\|P(U)-P(A)\|^2/2\) plus the pairing of \(P(A)-1\) with the difference
+between the word increment and its linear term. Its latter contribution
+is bounded by a constant times \(\epsilon\) times the incident squared
+chords. The source gradients at alignment are \(O(\beta\epsilon)\) in
+absolute row, since each transported reference face chord is at most
+\(\epsilon\). The centered winding terms have the same weighted absolute
+row at most \(10^{-96}\beta\) by the estimate in
+\eqref{eq:ym-three-kernel-centered-barrier}, which uses the word and
+placement estimates on the immediate current field. The latter bound
+applies at either center, including complete ordered winding reads.
+For this rate, a pair with length cost \(2(|k|_1+|l|_1)+8\)
+uses at most \(\exp(\texttt{factorDecayRate}(|k|_1+|l|_1)/8+
+              \texttt{factorDecayRate}/32)\) of the fourth length moment.
+Here \(10^{-96}<c/4096\).
+
+One can take a common short-cost and regular-jet majorant
+\[
+ D=10^{250}\bigl(1+\sigma_E\texttt{wilsonReserve}
+                      +\sigma_E\textstyle\sum_{v=1}^{24}\texttt{pairBudget}(v)\bigr).
+\]
+Use it for scalar color rows through order eight, normalized by \(\beta\)
+on the regular chart, and by \(\beta^k\) for a global order-\(k\) short
+response with \(k\geq1\). This ample bound follows by counting the
+at most \(67\) short factors per root and \(33\) roots per factor.
+The ordered primitive words have at most ten letters and the rows use
+the normalized means. At a mean radius at least \(1/2\), use the
+cumulant bound from \(\mathbb E[(s\psi)^k]\leq k!e^8(2/r)^k\) for
+\(s=4\beta\), the chain rule for the radius, and unit-letter jets.
+Globally differentiate the normalized exponential integral in its
+quaternion argument and use bounded linear pairings. This costs
+\(\beta^k\) and needs no radius bound. Each source term has the ordered
+pair length bound and the weighted incidence estimate
+\path{integerPair_incidence_all}. Powers up to 24 cover the derivative,
+slot, support-size and placement counts here. These estimates also
+bound the variation of the regular Hessian row by \(D\) times the
+maximum logarithmic displacement. Constants such as \(8\) for a single
+peak-relative kernel cost divided by \(\beta\) follow from the exact
+radial comparison prior to differentiation.
+
+For clarity, the following choice of erasure parameters also works for
+arbitrary strengths in the whole cube, with no count of selected rows.
+Let \(\delta=c/(4096D)\), \(\lambda=1+\delta\), and choose an integer
+\(l>8\) with \(\lambda e^{-ul}\leq1/4\). Put
+\(\Gamma=N_1(\log\lambda/l)\) in the projected count notation of
+\eqref{eq:ym-sourced-full-root-moment}. For a free set \(S\), let
+\(B_j\) be its free radius-\(lj\) shell and maximize
+\(\lambda^{-j}M_{B_j}\), where \(M_I\) sums the relative root potentials.
+For the maximizing \(B'=B_j\), the exterior short collar costs at most
+\(D\delta M_{B'}\) in free mass. The held roots in that collar cost at
+most a constant times \(\epsilon^2|B'|\). The exterior source row adds
+\(2\cdot10^{-96}\sum_{i\notin B'} e^{-u d_0(i,B')}\psi_i\).
+On free roots the sum is at most
+\(\lambda M_{B'}/(1-\lambda e^{-ul})\); on held roots the same spatial
+row costs at most \(N_1(u)\epsilon^2|B'|\). The aligned linear force
+is bounded by \(\beta[(c/16)M_{B'}+16D^2\epsilon^2|B'|/c]\).
+This proves the erasure lower bound
+\(\beta[(c/4)M_{B'}-C_1\epsilon^2|B'|]\) with, for example,
+\(C_1=10D(1+N_1(u))+16D^2/c\), at \(\epsilon\leq c/(64D)\).
+At any global minimum erasure cannot lower the cost. Using singleton
+seeds and \(|B_j|\leq\Gamma|S|\lambda^j\) gives a maximum log bound
+\(C_m\epsilon\), where \(C_m=4\sqrt{1+4C_1\Gamma/c}\) also covers the
+held roots. This argument uses the aligned center only as a trial.
+A minimum exists by compactness, and the Hessian bound below proves
+uniqueness in its full product of small log balls. Hence it is the
+unique whole-fiber minimum \(A_{\mathbf t}\).
+
+To transfer the centered short-factor bounds to \(A_{\mathbf t}\),
+compare their Taylor integral remainders for small increments using the
+regular third jets. If one increment on the support is outside the
+fixed small-angle radius \(1/528\), bound the difference of the two centered
+factors by the global Lipschitz bound in the base and the regular first
+jet difference. Divide by the positive lower bound of the incident
+mass on that event. This is the same small/large increment split as in
+\eqref{eq:ym-three-kernel-centered-barrier}. It spends
+\(D C_m\epsilon\) in counting mass after enlargement of the displayed
+jet majorant, which also includes this fixed-radius conversion. Take
+\(C_m\epsilon\leq c/(128D)\) and keep the short centered cost between
+\((c/4)\beta M\) and \(D\beta M\). The exact linear terms now sum to
+zero on the free roots by stationarity. On the regular log chart before
+translation, the aligned Hessian and every compressed free Hessian
+in a sufficiently small fixed radius have gap at least \(\beta c/8\).
+Indeed the centered form bounds the aligned Hessian, and the regular
+third-row bound pays its variation, including the small held logs.
+The log Haar contact in these log coordinates is a diagonal bounded
+term on that chart. For example take a chart of radius
+\(r=\min(1/528,c/(128D))\) and enforce \(C_m\epsilon\leq r/4\), at a
+fixed Haar-contact floor. For the doubled thermal class the radius
+condition follows from \(\beta\geq(648 C_m p_0/r)^4\), since
+\(1+\log\beta\leq9\beta^{1/8}\) for \(\beta\geq1\).
+Weighted testing works at
+\(a_0=u\min(1/2,c/(64D))\), charging the symmetric weighted row using
+\(e^{a_0 d}-1\leq(a_0/u)(e^{u d}-1)\). In particular the inverses of
+both scaled free Hessians, aligned and at the translated minimum,
+have weighted absolute row and column budgets
+\((32/c)N_1(a_0/2)\) at rate \(a_0/2\). The same gap calculation
+works in a regular interior with short-factor exterior reads in the
+regular chart. The long source keeps its literal exterior because its
+weighted block is bounded on that interior by the full word row.
+
+In coordinates relative to \(A_{\mathbf t}\), the shell calculation
+now has no held-root mass. Slicing at a maximizing shell, compare both
+the marked integral and its literal conditional denominator to the
+trial erasing the free shell. The upper cost in that denominator is
+\(2D\beta M_{B'}\) plus the short collar and exterior-source constants.
+The lower erasure bound in the numerator retains enough of the
+\((c/4)\beta M_{B'}\) term to pay both copies of the collar,
+\(\sigma\beta M_S\) with \(\sigma=c/128\), and two terms of
+\((c/64)\beta M_{B'}\) for the Haar ratio and the tail. Thus the
+relative integral over a high-mass shell \(M_S\geq m\) is at most
+\(\exp(K_0 |B'|-(c/64)\beta\lambda^j m)\), with
+\(K_0=8\log(1+512D/c)\) from the one-root Haar ratio.
+For \(m=(64/(c\beta))(K_0\Gamma+1+\delta^{-1})|S|\) the sum of those
+relative integrals is at most one, by \(\lambda^j\geq1+j\delta\).
+The low-mass part gives the full-law moment
+\begin{equation}\label{eq:ym-rooted-tempering-moment}
+ \log\mathbb E_{\mathbf t}\exp\bigl(\sigma\beta\sum_{i\in S}
+             \psi(U_i A_{\mathbf t,i}^{-1})\bigr)
+       \leq (K_0\Gamma+\delta^{-1}+2)|S|.
+\end{equation}
+This argument applies to every free set and keeps the complete source.
+It is independent of which primitive factors are tempered. Empty sets
+have moment one. Product Haar appears in the conditional denominator,
+including the bad angular complement.
+
+\emph{The local Laplace comparison without a volume factor.}
+Let \(Y_i=\sqrt\beta\operatorname{Im}(U_i A_{\mathbf t,i}^{-1})\).
+Use scalar color slots and denote the scaled free Hessian at this
+minimum in translated exponential coordinates by \(K^*\). The score
+expansion in the proof of \eqref{eq:full-haar-wick-recursion} now gives
+\[
+ \beta^{-1/2}{\cal L}_i H_{\mathbf t}=(K^*Y)_i+E_i,\qquad
+ \|E_i\|_{L^2}\leq C\beta^{-1/2}.
+\]
+The constant score vanishes by actual stationarity. On each regular
+support this is Taylor's theorem with the corresponding third row, and
+replacing the log tangent by its imaginary part costs one more power
+of the chord. The left-coordinate frame term is bounded by the same
+quadratic error. At a failed short read, the exact first score has
+bound \(O(\beta)\) per factor and the local exceptional probability
+from \eqref{eq:ym-rooted-tempering-moment} is exponentially small in
+\(\beta\). For a long source use the unit-letter arc estimate on its
+whole support and sum its length moments. All terms retain their own
+supports in taking the per-slot \(L^2\) bound. Formula
+\eqref{eq:ym-rooted-tempering-moment} gives bounded scaled moments of
+every fixed order by one-root tails and H\"older. No truncation of the
+normalized law enters this comparison.
+
+Apply left Haar integration by parts with marks \(1,Y_j\). The identity
+\(\beta^{-1/2}{\cal L}_iY_j=\delta_{ij}+O_{L^1}(\beta^{-1/2})\)
+uses the exact real-part and cross-product terms in the quaternion
+frame. Inverting \(K^*\) with its absolute row budget gives, uniformly
+in the scalar slots,
+\[
+ |\mathbb E Y_i|\leq C\beta^{-1/2},\qquad
+ |\mathbb E Y_iY_j-(K^{*-1})_{ij}|\leq C\beta^{-1/2}.
+\]
+There is no need to estimate the full-dimensional partition by
+multiplying pointwise Taylor errors over the volume. A single factor
+has aligned first derivative at most \(C\beta\epsilon\), hence first
+derivative at its displaced center at most \(C\beta\epsilon\) as well.
+The linear term in its expectation costs \(C\epsilon\) by the signed
+mean bound. The quadratic term is half the trace of
+\(K^{*-1}\beta^{-1}D^2F_f(A_{\mathbf t})\), with error
+\(C\beta^{-1/2}\) from the support moments and the Taylor remainder.
+On the complement of its fixed regular support use its global value
+bound \(O(\beta)\) and the same exponential tail. Replacing the two
+matrices in that marked trace by their aligned values costs
+\(C\epsilon\), by the regular third row, the resolvent identity,
+and the at most \(99\) scalar slots of one factor. Both matrices
+include the physical coefficients of the complete kernel normalizers.
+
+By compact differentiation and the envelope derivative at the unique
+minimum,
+\[
+ r_f=\mathbb E_{\mathbf t}F_f-F_f(A_{\mathbf t})
+       -\tfrac12\operatorname{tr}(K_{\mathbf t}^{-1} C_f),\qquad
+ C_f=\beta^{-1}D^2_{
+m free}F_f(1).
+\]
+The matrix derivative is \(\partial_{t_f}K_{\mathbf t}=-C_f\).
+This proves \eqref{eq:ym-rooted-tempering-residual}, retaining its sign,
+minimum shift and determinant for the same retained and held variables.
+An edit at a factor with empty free support has zero residual.
+
+\emph{Overlapping edits and ordered held responses.}
+The full-law covariance comparison
+\eqref{eq:ym-sourced-pair-covariance}--\eqref{eq:ym-sourced-exterior-means}
+applies on the present tilted fibers. Here are the inputs for that
+application. For the union of bad angular roots of two replicas at the
+fixed radius \(r\), use \(C_m\epsilon\leq r/4\) and
+\eqref{eq:ym-rooted-tempering-moment}. The inclusion price is
+\(2\exp(K_0\Gamma+\delta^{-1}+2-\sigma\beta(1-\cos(r/2)))\) per root.
+The conditional interior and its patched exteriors have the common
+weighted log Hessian just proved. The primitives still have the same
+collar, with coefficients in \([3/4,1]\), so the short exterior
+component switches preserve their product weights. The long-source
+word placements, absolute flag caps and incidence sum are unchanged.
+The held-contact and score bounds use the global order-two row
+\(D\beta^2\) and order-one row \(D\beta\), so the weighted flag step
+cost is at most a fixed constant times \(1+\beta^2\). Enlarge the floor
+so that its product with the inclusion price is at most \(1/2\).
+Conditional Neumann covariance and the same geometric shell sums then
+give a uniform full-law bound for bounded marks of the form
+\(C(1+|X|)^3(1+|Y|)^3 e^{-v_0 d_0(X,Y)}\|F_X\|_\infty\|G_Y\|_\infty\)
+with \(v_0=3a_0/8\). The argument includes disconnected supports and
+arbitrary held masks on the stated regular class. In particular the
+mixed derivative of \(\log Z_{\mathbf t}\) in two tempering slots is
+the full covariance of \(F_f,F_g\).
+
+The mixed minimum term is
+\(-D F_f(A_{\mathbf t})\,(\beta K^*)^{-1}D F_g(A_{\mathbf t})^*\).
+The determinant contact is
+\(-\operatorname{tr}(K_{\mathbf t}^{-1}C_f K_{\mathbf t}^{-1}C_g)/2\).
+The inverse rows and bounded primitive supports give the same spatial
+bound with a larger constant, including \(f=g\). Thus
+\(|\partial_{t_g}r_f|\leq C\beta^2 e^{-v d_0(f,g)}\) with \(v=v_0/4\). Along a single coefficient change \(s\), combine
+its integrated bound with twice \eqref{eq:ym-rooted-tempering-residual}.
+Interpolation of their minimum with exponents \(63/64,1/64\) gives
+\begin{equation}\label{eq:ym-rooted-tempering-overlap}
+ |r_f(\mathbf t+\mathbf z)-r_f(\mathbf t)|
+    \leq C(1+p)\beta^{-1/4}\sum_g |z_g|^{1/64}
+                                  e^{-(v/64)d_0(f,g)} .
+\end{equation}
+Telescope along the individual coefficient changes. All intermediate
+strengths remain in the cube. Integrating a second simultaneous edit in
+\(r_f\) bounds the mixed log ratio after the same two subtractions.
+Both edits may use the same primitive factors when their combined
+strength is admitted. Every partition and mixed difference uses one
+common fiber.
+
+For the held derivatives, the stationary equation controls the response
+of \(A_{\mathbf t}\) to each nonempty fixed held word through order five
+in absolute \(\ell^1\), uniformly before volume. At order one apply
+\((\beta K^*)^{-1}\) to the supported mixed Hessian. At higher order
+differentiate the equation before applying the same inverse. Each
+result is a sum indexed by partitions of the word slots, of local
+higher contacts on lower responses and held directions. It has at
+least one \(\ell^1\) input and its remaining inputs are bounded in
+\(\ell^\infty\). The mixed derivative rows and the inverse row and
+column budgets give the induction. In the spatial version each
+contraction connects the factor reads by inverse edges or by the
+factor's own support, so their tree weights multiply using the triangle
+inequality. No factor reads a held root outside its declared support.
+
+Translate the free coordinates by that branch using Haar invariance.
+For a nonempty held word of order at most five, the derivative of the
+centered Hamiltonian is the sum of centered factor derivatives, with
+their constant and linear terms subtracted. These subtractions sum to
+the differentiated minimum and to zero free first response,
+respectively. On the short regular supports apply two increment
+responses after the held word, using the derivative rows up to order
+seven. Each resulting term has an \(L^q\) bound by \(C\beta\) times
+its coefficient and the local chord mass, for each fixed \(q\leq6\).
+The coefficient sums over perturbed factors are bounded by the
+stationary response induction. On a failed short support use the
+polynomial global jet bound with its local exponential occupation
+price. For the long factors the word expansion and its weighted
+moments give the quadratic chord estimate on the whole group.
+Thus these nonempty held-word derivatives of the translated,
+minimum-subtracted Hamiltonian have bounded \(L^q\) norms before
+volume. In the expectation defining \(r_f\), the mark
+\(F_f(U)-F_f(A_{\mathbf t})\) and its held derivatives through order
+five have \(L^q\) norm at most \(C\sqrt\beta\) by one increment
+response and the same local moment. The aligned determinant is
+independent of the actual held logs. Differentiating the normalized
+expectation gives a finite cumulant sum of these marks and centered
+Hamiltonian derivatives, so each nonempty held derivative through
+order five of \(r_f\) has an unscaled absolute bound \(C\sqrt\beta\).
+For the value use the sharper comparison already proved.
+
+For an ordered word of length \(k\leq4\), take its independent group
+rotation parameters in thermal units. On their fixed cube of side
+\(1/8\) all pins remain in the doubled regular class, with unchanged
+floors and constants enlarged for \(2\epsilon\). For \(k\geq1\),
+the rectangular difference quotient averages its mixed derivative
+over that cube. Its difference from the derivative at zero uses
+only derivatives of order \(k+1\), and is bounded by
+\(C\beta^{-k/2}\) since those unscaled derivatives are \(O(\sqrt\beta)\).
+The quotient itself costs \(C(1+p)\beta^{-1/2}\) by the bound on
+the values at the corners. The ordered product of rotations gives
+exactly the chosen ordered derivative at zero, even when slots repeat.
+Away from zero its parameter contacts are ordered derivatives in unit
+conjugated frames and their Lie brackets, with each parameter supplying
+the same thermal factor.
+This yields the small pointwise bound through four orders.
+
+To sum the row, first use a rough spatial bound on those same
+derivatives. In the untranslated compact law, expansion by the product
+rule expresses each derivative of the insertion mean as a sum of
+cumulants with at most five marks. Each mark is a local contact or a
+source word with its absolute weighted row. For the cumulant of
+multiple marks, split a minimum tree of their representatives at its
+longest edge. Moments that cross that cut differ from the products of
+the two within-side moments by the full-law covariance bound above.
+In the moment-partition formula the fully factorized cumulant is zero.
+Hence each term pays exponential distance across the cut, with support
+diameters charged to the contact rows. The largest edge is at least
+one fourth of the representative tree length, and joining the other
+held slots to their own contact supports costs at most four times the
+sum of contact diameters. Doubling a tree traversal and shortcutting
+its internal vertices bounds the endpoint spanning-tree length by twice
+that cost. Use a smaller rate than \(u\) and \(v_0\)
+to absorb these factors and the polynomial support counts. The
+stationary term uses the connected contractions of the preceding
+implicit-derivative calculation, and the aligned trace is constant in
+the held logs. For example use \(v_1=a_0/2^{16}\) before volume.
+The rough bound is \(C\beta^{10}e^{-v_1\mathfrak t(f,w)}\), for all the
+ordered words including coincident slots. The exponent ten dominates
+the at most five differentiations of the exact compact weights and
+their score factors. Interpolate this bound with the small pointwise
+bound using powers \(1/64\) and \(63/64\). Since
+\(-63/128+10/64<-1/4\), the residual is bounded pointwise by
+\(C(1+p)\beta^{-1/4}e^{-v_1\mathfrak t(f,w)/64}\).
+At \(\nu=v_1/128\) the remaining exponential sums by the uniform
+projected count, using \(\mathfrak t(f,w)\geq k^{-1}\sum_{i\in w}
+d_0(f,i)\) for \(k\geq1\). This proves
+\eqref{eq:ym-rooted-tempering-jets}.
+
+An exact rational diagnostic restricts the classical action to a
+single Cartan component in direction one, depending only on transverse
+coordinate zero. At retained side \(L\) the older, current and retained
+profiles have lengths \(4L,2L,L\). The curl precision has weight \(64\)
+and the incoming and outgoing mismatch precisions have weights
+\(32,4\), after dividing out the retained transverse volume. Both
+averages use the sum of neighboring fine coordinates. In four cases
+at \(L=3,4,6,9\), keeping the retained profile and some current entries
+fixed, exact Schur elimination agrees with direct integration for the
+minimum and determinant at all four corners of two tempering edits.
+The side-three edits share an older curvature row. The mixed log ratio
+of the determinants has the positive sign, whereas the mixed minimum
+shift can have either sign in these examples. These are quadratic
+checks in the stated scalar restriction, with \(Q=0\).
+
+These analytic inequalities price the increment of the tempered ratio
+after subtracting two explicitly specified terms in the actual next
+conditional law. The common untempered divisor still has to be matched
+to the frozen completed reference. The held-response row is a distance
+bound in the marked factor and tested slots. A decomposition into
+connected interactions with an exponential weight in the total support
+cardinality, and reconstruction with arbitrary rough complementary
+regions, require additional estimates. The constants above use the
+fixed two-kernel confinement. The comparison supplies no growing-depth
+smallness or signed reserve on the full retained class of the iteration.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -62975,6 +63403,13 @@ Its second-moment theorem proves
 The four responses and the Gaussian separator calculation in
 \eqref{eq:ym-regional-tempering-jets} and
 \eqref{eq:ym-regional-tempering-gaussian} are analytic.
+The same Lean module identifies the incoming temper in the exact
+rooted two-kernel weight and checks the confinement fraction and
+unchanged collar with independently tempered primitive factors.
+The centered full-Haar moments, matched determinant residual,
+ordered response row and overlapping edits in
+\eqref{eq:ym-rooted-tempering-residual}--\eqref{eq:ym-rooted-tempering-overlap}
+are analytic for regular next fields and held roots.
 \ymlean{WilsonWindingSupportBudget} proves the square
 row \eqref{eq:ym-winding-square-row}, its fourth length
 moment and the supported Hessian budget at the frozen

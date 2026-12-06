@@ -4265,8 +4265,12 @@ first generated Wilson law with arbitrary held output links. The actual
 selected kernel costs and their normalizers give an exact tempered
 partition ratio. The sector bound carries this ratio, whose second moment
 is paid by the union of fine witnesses under the actual sourced exterior.
-The paper retains the corresponding classical work and rank-sized Gaussian
-determinant. The comparison to the frozen completed divisor remains open.
+In the exact rooted two-kernel weight, the primitive collar is preserved
+and strengths in `[0,t]` retain `1-t` of whole-group confinement for
+`t ≤ 1`. The paper bounds the residual after the moving minimum and
+aligned determinant, with four spatial held responses on the regular
+class of next outputs and holds. The baseline reference match and
+supported connected activities remain open.
 
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the

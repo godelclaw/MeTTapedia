@@ -2112,8 +2112,12 @@ positive. The sourced entry calculation keeps four ordered responses.
 [Regional tempering](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalTempering.lean)
 pays the first generated sector with an exact tempered divisor. Its ratio
 has a second-moment budget under the actual sourced exterior at arbitrary
-held links. The analytic ordered responses and quadratic determinant
-retain the remaining comparison to the completed reference.
+held links. Rooting the tempered history preserves its primitive
+collar and confinement. Under the actual next conditional law with
+regular retention and holds, the analytic minimum and determinant
+comparison has a small spatial four-response residual, including
+mixed edits of overlapping factor sets. The untempered reference
+comparison and connected activity expansion remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
