@@ -2175,8 +2175,11 @@ instead has a thermal cost. The affine extension bounds the Gaussian
 moment by the mean energy and covariance trace of the affected rows.
 In fixed rooted coordinates the paper uses this to suppress auxiliary
 cold insertions under the same two-kernel regular fiber, including
-local complex variations of the Gaussian parameters. The prescribed
-rough-region comparison remains open.
+local complex variations of the Gaussian parameters. The checked
+Taylor sums also charge a marked tail read. With a thermal halo of
+the free set, the analytic cap-restoration pressure has a supported
+weighted row through four responses and uses the original uncut
+reference divisor. The physical rough-region comparison remains open.
 [Paired boundary normalizers](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 have a connected mass bound under their actual weights, including
 through rough components. The paper gives the sourced four-response

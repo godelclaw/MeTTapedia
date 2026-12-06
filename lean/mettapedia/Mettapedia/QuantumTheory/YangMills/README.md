@@ -5352,8 +5352,12 @@ the selected mean energy and the original row covariance trace. The
 paper keeps the Wilson and cutoff factors in their fixed rooted
 coordinates and bounds the cold insertions in the regular fiber's
 exact affine representation.
-The supported expansion of its full boundary dependence and the matched
-reference comparison are still required.
+The same module checks the geometric Taylor sums with a single
+distinguished read. The analytic first-generated cap-restoration
+expansion keeps every active mask, held and retained read, with a
+weighted row through four responses. Its regularity guard is a
+thermal halo of the free set. The exact completed-reference divisor
+is retained, and the remaining physical rough-sector comparison is open.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with
