@@ -2010,8 +2010,13 @@ retained average. At a fixed next target, the full affine source
 debit gives an analytic four-response price for an isolated
 reverse core in the larger thermal collar. Lean verifies the
 change of Gaussian minimum, the determinant and the scalar
-transfer with the actual reference divisor. The raw reference
-price and signed physical sector sum remain open.
+transfer with the actual reference divisor. In the broad halo an
+alternating next target makes the original raw normalized mass tend
+to one. A pinned toron gives the same limit with flat next retention
+and flat wholly held plaquettes. The exact exterior average gives a raw price through four
+responses for a fixed free mask and logarithmically bounded source
+load, with both sources in the actual tilted law. The signed sector
+sum and uniform comparison across unrestricted source sets are open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

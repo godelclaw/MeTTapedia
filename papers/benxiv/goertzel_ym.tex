@@ -42,12 +42,12 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{5 December 2026}
+\date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/54abaeb32cf67999a7e5f98d1d2176e369b9909e/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -81,6 +81,10 @@ order four. At a fixed next target, the same physical cutoff has an
 exponentially small isolated-core activity after carrying the full
 affine source debit. Lean checks the change of Gaussian minimum, the
 real determinant and the scalar transfer to the uncut divisor.
+In a broad thermal halo the raw marked ratio can tend to one,
+even with flat next retention and flat wholly held plaquettes.
+The actual exterior average gives a raw four-response price when
+the source load fits the region's logarithmic size budget.
 Forward counterexamples exhibit volume-order costs in thermal
 collars where boundary-only prices would be insufficient.
 
@@ -50460,11 +50464,262 @@ It is sufficient for the raw price to have a uniform slack
 in \(\sum_{x\in M}\max_{q\text{ at }x}c_q(U(m_0))^2
 \leq(1/4-\delta)\theta^2|M|\) for the actual untilted center.
 This tests the maximum face squared chord at each selected
-base. The larger halo only bounds the load by \(C\theta^2|M|\).
-The slack or an averaged substitute remains to be proved.
-The signed sector sum needs to pay the values at the original
+base. The larger halo bounds the load by \(C\theta^2|M|\).
+The following example tests the required slack, and the exterior
+comparison gives an averaged price. The signed sector sum needs
+to pay the values at the original
 normalization jointly with varying core masks, the exterior
 and their conditional score covariance.
+
+\paragraph{A broad-halo reverse obstruction and its exterior average.}
+\label{par:ym-broad-reverse-obstruction}
+Take an even next side, for example four, with the two older
+kernels and the outgoing kernel all at width \(4\beta\).
+In \hyperref[par:ym-reverse-normalized-cutoff]{the reverse comparison}
+set the sources to zero, \(\beta'=\beta\), and take the
+entire free current root mask \(D\). Fix the next field to
+\[
+ V^+_\beta(x,1)=\exp(3\theta(-1)^{x_0} e),\qquad
+ V^+_\beta(x,\mu)=1\quad(\mu\ne1),
+\]
+where \(e\) is a unit Cartan direction. The \(01\)-plaquettes
+have chord at most \(6\theta\), and the other orientations are flat. Thus the larger
+fixed-data halo with \(A_0\geq6\) is admissible. Take \(M\)
+to be one current base whose first coordinate is odd, with
+no additional good factors. There is no held current data.
+On the fixed torus the free-mask volume satisfies the
+logarithmic footprint bound at all sufficiently large \(\beta\).
+For this example the literal raw ratio satisfies
+\begin{equation}\label{eq:ym-broad-reverse-no-price}
+ \lim_{\beta\to\infty}
+ \frac{\int \chi_M A\,dH_D}{\Lambda Z_R}=1.
+\end{equation}
+
+In the quadratic problem the current profile amplitude is
+\(21/106\) times the next profile at its half-coordinate.
+To see this use the axial stationary recurrence of
+\hyperref[par:ym-axial-boundary-activity]{the axial comparison}, with
+\(c_2=5/32\) and \(c_3=21/128\).
+For \(h(x+1)=-h(x)\), the two values of \(a_h\) in the \(x\)-block
+are \(h(x)/4\), and \(\Delta a_h=h(x)/2\) at both.
+Thus \(C_2[a_h]=(1/4+c_2/2)h(x)\) and
+\(C_3[h]=(1+4c_3)h(x)\), giving the ratio checked by
+\path{alternating_threeKernel_ratio} in
+\ymlean{WilsonAxialBoundarySmoothing}. This stationary solution
+covers all modes. The axial residual is translation-invariant
+in the link direction, so the two connector terms in its
+adjoint pairing cancel by translation. The two straight-link
+reads contribute \(1/8\) of the residual per fine link. The
+recurrence cancels the full Euler--Lagrange equations, including
+the older-level mismatches. Tree gauging can fix the next
+anchors and preserves the current curvature and the kernel
+mismatch. The flat completed-reference Hessian identifies the
+two older Schur steps by \path{integerEnergy_hessian_eq_generated}.
+The marked \(01\)-face chord at the limiting scaled current
+center is therefore \(63\theta/53+o(\theta)\).
+
+For the passage to the compact integral, take a fixed large
+product cap at radius \(K\theta\) in the current root logs.
+It contains the rooted representative of this scaled center
+in its interior if \(K\) is sufficiently large. By
+\eqref{eq:ym-completed-reference-root-moment} and its cap
+consequence the cap probability tends to one. In \(x=\theta y\)
+on the cap, subtract the free-zero constant of the reference
+cost. The quadratic cost, including the fixed next tangent,
+has multiplier \(\beta\theta^2=p^2\) and error
+\(O(\beta\theta^3)=o(1)\) on that fixed torus and bounded
+\(y\)-domain. For the normalized kernel these statements
+follow by writing its negative log up to a constant as
+\[
+ 4\beta\bigl(|\operatorname{mean}|-
+          \operatorname{Re}(\overline{V^+}\operatorname{mean})\bigr)
+  +\log Z(4\beta|\operatorname{mean}|)-4\beta|\operatorname{mean}|.
+\]
+The first term has the complete soft mismatch as its
+quadratic part. The radial bound used in
+\eqref{eq:ym-isolated-core-signed-debit} makes the change in
+the last two terms \(O(\theta^2)\), since the mean of the
+aligned unit paths has norm \(1+O(\theta^2)\). The free
+log-Haar correction is also \(O(\theta^2)\).
+The positive rooted quadratic has a strict cost gap away from
+any fixed neighborhood of its stationary point. The capped
+reference probability of that complement tends to zero by
+comparing with a smaller ball about the stationary point.
+On a fixed sufficiently small scaled neighborhood, the
+literal marked chord exceeds \(\theta\) at large \(\beta\).
+Consequently \(\chi_M=1\) there. On the common cap the two-sided
+trial comparison in the proof of
+\eqref{eq:ym-reverse-local-reference-cost} bounds the log
+ratio of the two weights by
+\(C\theta(1+b_*+\beta\theta^2)|D|=o(1)\).
+The upper scalar comparison and the lower integral on this
+cap give \eqref{eq:ym-broad-reverse-no-price}. The example
+uses rough next plaquettes at the physical cutoff. It rules
+out the raw estimate with only the larger halo, in a class
+that includes these next fields. The smaller marked halo
+and the frozen regular retained class have separate hypotheses.
+
+\emph{A flat next target with held toron data.}
+There is a second example on next side four and current side
+eight with \(V^+=1\). Put \(S=\{0,1,\ldots,5\}\) in the current
+first coordinate. Free every non-tree link with at least one
+endpoint in a slice with \(x_0\in S\). Fix the other roots to
+the rooted representative of the constant field with
+direction-\(1\) angle \(b\theta\) and other angles zero, where
+\(b=4\). It is flat, so every plaquette with no free link has
+all four letters of the same flat field. In the increasing
+coordinate gauge this hold is \(2b\theta\) on direction-\(1\)
+links at odd parity in coordinate \(1\), and zero elsewhere.
+The broad halo with \(A_0\geq8\) contains these angles.
+
+Let \(a=C_2[h]\) be the current transverse profile, with
+\[
+ \begin{split}
+ h&=\frac{b}{4\cdot2977}
+       (4841,1449,777,777,1449,4841,10953,10953),\\
+ a&=\frac{b}{2977}(1104,256,168,168,256,1104,2977,2977).
+ \end{split}
+\]
+The two older stationary descents have current force
+\(A[\Delta h]\) in the half-gradient convention for the
+unhalved quadratic form. Its outgoing residual at the flat
+target is \(a_{2z}+a_{2z+1}\) in direction \(1\).
+The full current force on \(x_0\in S\) therefore equals
+\(\Delta h(x_0)+(a_{2z}+a_{2z+1})/2\) in direction \(1\),
+where \(z=\lfloor x_0/2\rfloor\), and zero in other directions.
+Substitution gives zero at all six prescribed free slices.
+The two remaining amplitudes of \(a\) are \(b\), as held.
+The gauge change with generator \(\epsilon_1(y)a(y_0)e\)
+vanishes at all next anchors. It sets direction-\(1\) tree
+links to zero. A direction-\(0\) tree link has
+\(\epsilon_1=0\) at both ends, and the change in the other
+tree directions is zero. Every link with both endpoints off
+the slab agrees after gauging with the fixed toron there.
+In the rooted chart, each noise coordinate controls its one
+non-tree link by \path{rootedSection_eq_extendNoise}. The only free
+direction-\(1\) links are based in \(S\), where the full force
+vanishes. Thus this representative is stationary on the
+precise free mask. The positive conditional precision makes
+it the unique center.
+
+Use the singleton marked base at \(x_0=0\), whose face reads
+lie in the slab. The \(01\)-face chord is
+\((3392/2977)\theta+o(\theta)\) at the scaled center, above
+the full bad plateau. The compact concentration and
+two-sided actual/reference comparison in the first example
+apply with these bounded thermal holds. They again give
+\eqref{eq:ym-broad-reverse-no-price}. This tests a raw regional
+price at a flat boundary when the permitted held logs include
+the toron and the neighborhood crossing terms are kept in the
+fixed-target reference. A sector estimate may carry the
+mismatch cost in its bulk and interface terms. For both
+examples \(U^0\) is globally \(O(\theta)\) in the identity
+chart. Integrating the same incoming score from identity to
+\(U^0\) at fixed volume gives \(\Lambda/W_2(1)\to1\), so the
+limit also holds with the identity vacuum factor.
+
+\emph{The literal exterior average.}
+Return to the general fixed-mask geometry of
+\hyperref[par:ym-isolated-core-source-debit]{the isolated estimate}
+with the larger thermal collar. Let \(\mu_A\) be the actual
+normalized second Wilson law tilted by \(e^{Q+\beta\sum_q\zeta_q c_q^2}\),
+and then coupled to the next field by the literal normalized
+outgoing kernel. The winding set is \(T\), its coefficient is
+\(0\leq t\leq\sigma_E\), and the physical coefficients are
+\(\zeta_q\geq0\). Denote by \(\zeta_D\) the marginal of this
+joint law on the next field and all held current roots, using
+the rooted Haar variables. At an exterior \(b\) its free law
+is \(A(b,\cdot)dH_D/Z_A(b)\) on the full product of groups.
+Let \(\mathcal G\) be the event of the larger thermal halo,
+and keep the exact local divisor \(\Lambda(b)Z_R(b)\) from
+the broad-halo comparison. We integrate on \(\mathcal G\)
+using \(\zeta_D\) itself.
+
+Write \(u_2=\texttt{secondWilsonRate}\), \(H_2=\texttt{secondEntropy}\),
+and choose \(v>0\) so that
+\(w_q=4(\zeta_q+v1_{q\in P_M})/u_2\leq1\) on every face.
+The continuous envelope
+\[
+ B_M(U)=\min\{1,\exp[-vp^2|M|/4+v\beta J_M(U)]\}
+\]
+equals one on every physical witness support
+\(J_M\geq |M|\theta^2/4\). It dominates the witness indicator
+for all ordered contacts through total degree four.
+\path{fine_source_envelope_le} in \ymlean{WilsonVaryingTrialSource}
+uses the original source entry at both widths \(4\beta\). It
+adds the envelope to the fractional physical source and keeps
+the complete winding insertion. The normalizer of the tilted
+current law is at least the unsourced current partition since
+both source potentials are nonnegative. Together with
+\path{integral_joint_fine} it gives
+\begin{equation}\label{eq:ym-reverse-averaged-source-envelope}
+ \mathbb E_{\mu_A} B_M
+ \leq
+ \exp\left[-vp^2|M|/4+\tfrac12 H_2(|T|+\textstyle\sum_q w_q)\right].
+\end{equation}
+
+Let \(N_M(b)\) be the four-response \(L^1(dH_D)\) test norm
+on the original raw density \(g\chi_M A/(\Lambda Z_R)\) at
+\(b\). By the same ordered product-rule estimates as in
+\hyperref[par:ym-reverse-normalized-cutoff]{the physical cutoff comparison},
+a term has absolute integrand bounded by
+\(\mathcal P\, B_M A/(\Lambda Z_R)\), with a fixed polynomial
+in \(1+\beta,1+|M|,1+|\Sigma|\) after summing all tested words.
+The normalizer derivatives here are those of the original
+uncut divisor. The pointwise comparison
+\eqref{eq:ym-reverse-local-reference-cost} applies to the
+scalar ratio \(Z_A/(\Lambda Z_R)\) on \(\mathcal G\).
+For each fixed mask the exact Haar disintegration gives
+\(\int_{\mathcal G}\mathbb E_{A/Z_A} B_M\,d\zeta_D
+\leq\mathbb E_{\mu_A}B_M\).
+In particular no differentiation of a restricted exterior
+probability is used. Combining the estimates yields
+\begin{equation}\label{eq:ym-reverse-averaged-raw-four}
+ \int_{\mathcal G} N_M(b)\,d\zeta_D(b)
+ \leq \mathcal P
+ \exp\left[-vp^2|M|/4+\xi_\beta|D|
+                   +\tfrac12H_2(|T|+\textstyle\sum_q w_q)\right].
+\end{equation}
+Any additional exterior multiplier in \([0,1]\) may be kept
+in this average. The bulk variables, both sources, and the
+normalization remain those of the same reverse fiber.
+
+In particular, suppose \(|T|+\sum_q w_q\leq C_T(1+R)^4|M|\)
+with \(C_T\) fixed. Choose \(p_0\) to absorb the entropy in
+\(vp^2|M|/16\) after fixing the geometry and positive \(v\).
+At a common floor the polynomial and \(\xi_\beta|D|\) fit a
+further \(vp^2|M|/16\). The right side of
+\eqref{eq:ym-reverse-averaged-raw-four} is then at most
+\(e^{-vp^2|M|/8}\), uniformly in volume. A joined log-window
+test weight as in \eqref{eq:ym-isolated-core-compensated-four}
+can spend a further \(vp^2|M|/16\). The estimate admits any
+fixed joined mask and any number of prescribed marks within
+these budgets.
+
+The same calculation gives a moment for the exterior norm.
+On \(\mathcal G\), \(N_M(b)\leq C_\beta\mathbb E_{A/Z_A}B_M\)
+with \(C_\beta=\mathcal P e^{\xi_\beta|D|}\), and the conditional
+mean of \(B_M\) lies in \([0,1]\). For \(q\geq1\),
+\begin{equation}\label{eq:ym-reverse-averaged-raw-moment}
+ \|1_{\mathcal G}N_M\|_{L^q(\zeta_D)}
+ \leq C_\beta\,
+ \exp\left[\frac1q\left(-vp^2|M|/4
+                     +\tfrac12H_2(|T|+\textstyle\sum_r w_r)\right)\right].
+\end{equation}
+At \(q=2\), spending at most \(vp^2|M|/32\) on
+\(\log C_\beta\) gives \(e^{-vp^2|M|/16}\).
+Thus for two prescribed masks under the same actual joint
+law one can multiply their tested norms, each with its own
+guard and its own uncut reference divisor. Lift the two
+guarded norms from their exterior marginals to that joint law
+and apply Cauchy--Schwarz. This pays
+\(e^{-vp^2(|M_1|+|M_2|)/16}\) when each load fits the budget,
+including overlapping masks.
+
+The required sector sum still has changing
+reference divisors, sources of arbitrary total support and
+mixed conditional scores. The exterior average and the
+prescribed-slot norm leave those obligations explicit.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -59034,6 +59289,16 @@ The analytic argument
 \eqref{eq:ym-isolated-core-affine-debit}--\eqref{eq:ym-isolated-core-signed-debit}
 uses those identities for isolated reverse cores at a broad thermal
 halo, and keeps the full minimum debit in the exact density.
+\path{alternating_threeKernel_ratio} in
+\ymlean{WilsonAxialBoundarySmoothing} gives the exact transfer on
+the alternating axial background. Its analytic compact
+consequence is \eqref{eq:ym-broad-reverse-no-price}.
+\path{fine_source_envelope_le} in \ymlean{WilsonVaryingTrialSource}
+uses the original normalized second Wilson law with both sources.
+Equations \eqref{eq:ym-reverse-averaged-source-envelope} and
+\eqref{eq:ym-reverse-averaged-raw-four} combine it with the fixed-mask
+disintegration and the scalar uncut comparison. The exterior
+moment is \eqref{eq:ym-reverse-averaged-raw-moment}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
