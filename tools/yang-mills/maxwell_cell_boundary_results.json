@@ -11,11 +11,26 @@
   "kernel_mismatch_cap": "15/32",
   "stationarity_residual": "0",
   "dual_value": "14277344365576635/36028797018963968",
+  "fixture_nonzero_root_count": 46,
+  "fixture_support_radius": 1,
   "dual_residual_l1": "135129019/18014398509481984",
   "field_sup_bound": "8467200",
   "collar_upper": "16565673224930235/36028797018963968",
   "collar_upper_decimal": 0.45978979581835044,
   "qualification": "Finite primitive Gaussian reference only. The collar certificate is external to Lean; no nonlinear or volume-uniform bound follows.",
-  "script_sha256": "8ebcc7f455ac16300b14230af673eb2168f556adc0f522a4ea75ea314c662ad4",
-  "certificate_sha256": "72c643760fe189f8727587d35c560e61ebf81d2f64e2c6dfc4b2c8aaa4646d7b"
+  "script_sha256": "465d6dd1d16b3654277f1d1065d9257b12f087500231d1eddc74bb4b411295f6",
+  "certificate_sha256": "72c643760fe189f8727587d35c560e61ebf81d2f64e2c6dfc4b2c8aaa4646d7b",
+  "first_generated": {
+    "status": "INTERVAL_PASS",
+    "precision_bits": 128,
+    "incoming_modes": 1296,
+    "central_curl_interval": "[1.0865738896808962871629132521784855 +/- 6.18e-35]",
+    "certified_central_bounds": [
+      "21/20",
+      "11/10"
+    ],
+    "certified_other_cell_cap": "12/25",
+    "certified_kernel_mismatch_cap": "7/25",
+    "qualification": "First generated Maxwell form, fixed exterior, six free links. The nonlinear transfer uses a separate finite-volume argument."
+  }
 }

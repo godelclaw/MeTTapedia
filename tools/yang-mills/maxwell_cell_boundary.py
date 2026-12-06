@@ -9,6 +9,9 @@ SU(2) generated law or proves a bound uniform in volume or depth.
 
 Requires numpy and scipy. Verification does not invoke an optimizer.
 Use --search to reproduce the floating-point collar LP as a diagnostic.
+Use --generated to verify the quiet-hold obstruction for the first generated
+Maxwell form with python-flint. It reuses the primitive rational exterior
+and verifies the exact soft Schur complement and six-link relaxation.
 """
 import argparse
 import hashlib
@@ -93,6 +96,10 @@ def verify(certificate):
     assert 8*cv[0] == 9*denominator
     assert all(32*abs(x) <= 15*denominator for x in cv[6:])
     assert all(2*abs(x) <= 15*denominator for x in qv)
+    fixture_links = {i for i, value in enumerate(field) if value}
+    assert set(roots) <= fixture_links
+    assert len(fixture_links) == 46
+    assert all(all(x in [5, 0, 1] for x in links[i][0]) for i in fixture_links)
 
     # The integrated collar consists of free links with origins in [-1,2]^4.
     selected = [i for i, (x, mu) in enumerate(links)
@@ -141,9 +148,81 @@ def verify(certificate):
                 collar_roots=len(selected), central_curl='9/8',
                 other_cell_curvature_cap='15/32', kernel_mismatch_cap='15/32',
                 stationarity_residual='0', dual_value=str(dual_value),
+                fixture_nonzero_root_count=len(fixture_links), fixture_support_radius=1,
                 dual_residual_l1=str(residual_l1), field_sup_bound=str(field_bound),
                 collar_upper=str(upper), collar_upper_decimal=float(upper),
                 qualification='Finite primitive Gaussian reference only. The collar certificate is external to Lean; no nonlinear or volume-uniform bound follows.')
+
+
+def verify_generated(certificate):
+    """Enclose the first generated stationary filling of the same exterior."""
+    from flint import acb, acb_mat, arb, ctx, fmpq
+    from averaged_gaussian_diagnostic import adj, cell_operators, eye, phase
+
+    links, curl, block16, roots = operators()
+    length = 6
+    grid = tuple(itertools.product(range(length), repeat=4))
+    bits = 128
+    with ctx.workprec(bits):
+        # All phases are exact roots of unity in the enclosure. The incoming
+        # symbol keeps all 49 rooted links and the literal soft Q penalty.
+        kernel = np.empty((length,)*4+(4, 4), dtype=object)
+        for k in grid:
+            m, q = cell_operators(tuple(F(2*i, length) for i in k), [F(0)]*4)
+            h = m+4*(adj(q)*q)
+            symbol = 4*eye(4)-16*(q*h.solve(adj(q), algorithm='precond'))
+            for mu, nu in itertools.product(range(4), repeat=2):
+                kernel[k+(mu, nu)] = symbol[mu, nu]
+
+        # Separable exact-phase inverse Fourier transform of the 4x4 symbol.
+        phases = [[phase(F(2*x*y, length))/length for y in range(length)]
+                  for x in range(length)]
+        for axis in range(4):
+            lanes = np.moveaxis(kernel, axis, 0)
+            rebuilt = np.empty_like(lanes)
+            for x in range(length):
+                rebuilt[x] = sum(lanes[y]*phases[x][y] for y in range(length))
+            kernel = np.moveaxis(rebuilt, 0, axis)
+        assert all(z.imag.contains(0) for z in kernel.flat)
+
+        softness = (block16.T @ block16).tocsr()
+        denominator = int(certificate['denominator'])
+        nonzero = {row['index']: arb(fmpq(int(row['numerator']), denominator))
+                   for row in certificate['field']}
+        field = [nonzero.get(i, arb(0)) for i in range(len(links))]
+
+        def incoming(i, j):
+            x, mu = links[i]
+            y, nu = links[j]
+            delta = tuple((a-b) % length for a, b in zip(x, y))
+            return kernel[delta+(mu, nu)].real
+
+        def row(matrix, i):
+            return sum(int(matrix.data[k])*field[matrix.indices[k]]
+                       for k in range(matrix.indptr[i], matrix.indptr[i+1]))
+
+        regional = acb_mat([[acb(incoming(i, j) + fmpq(int(softness[i, j]), 64))
+                             for j in roots] for i in roots])
+        for n in range(1, len(roots)+1):
+            det = acb_mat([[regional[i, j] for j in range(n)] for i in range(n)]).det()
+            assert det.real > 0 and det.imag.contains(0)
+        force = acb_mat([[acb(sum(incoming(i, j)*x for j, x in nonzero.items())
+                              + row(softness, i)/64)] for i in roots])
+        step = regional.solve(-force, algorithm='precond')
+        for k, i in enumerate(roots):
+            assert step[k, 0].imag.contains(0)
+            field[i] += step[k, 0].real
+        central = row(curl, 0)
+        assert arb(fmpq(21, 20)) < central < arb(fmpq(11, 10))
+        assert all(abs(row(curl, i)) < arb(fmpq(12, 25))
+                   for i in range(6, curl.shape[0]))
+        assert all(abs(row(block16, i)/16) < arb(fmpq(7, 25))
+                   for i in range(block16.shape[0]))
+        return dict(status='INTERVAL_PASS', precision_bits=bits, incoming_modes=len(grid),
+                    central_curl_interval=str(central),
+                    certified_central_bounds=['21/20', '11/10'],
+                    certified_other_cell_cap='12/25', certified_kernel_mismatch_cap='7/25',
+                    qualification='First generated Maxwell form, fixed exterior, six free links. The nonlinear transfer uses a separate finite-volume argument.')
 
 
 def search():
@@ -169,14 +248,18 @@ def search():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--search', action='store_true')
+    parser.add_argument('--generated', action='store_true')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     path = BASE/'maxwell_cell_boundary_certificate.json'
-    result = verify(json.loads(path.read_text()))
+    certificate = json.loads(path.read_text())
+    result = verify(certificate)
     result['script_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     result['certificate_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
     if args.search:
         result['numerical_search'] = search()
+    if args.generated:
+        result['first_generated'] = verify_generated(certificate)
     text = json.dumps(result, indent=2)+'\n'
     if args.output:
         args.output.write_text(text)

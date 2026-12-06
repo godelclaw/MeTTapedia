@@ -90,6 +90,56 @@ private lemma factor_le_support (ψ : X → ℝ) {o : X} (hψ : ψ o = 0)
   refine (single_le_sum (f := fun a => H a v) (fun a _ => hH a v) (mem_univ f)).trans ?_
   simpa only [v, massOn_eraseOutside ψ hψ, univ_inter] using hupper v
 
+omit [Fintype B] in
+/-- The factors reading a set retain its on-site lower bound after paying
+only the fixed values in their one-factor collar. The two erasures keep
+each factor in the sum unchanged on its actual support. -/
+theorem reading_sum_bounds (ψ : X → ℝ) {o : X} (hψ : ψ o = 0) (hψ' : ∀ x, 0 ≤ ψ x)
+    (S : F → Finset ι) (H : F → (ι → X) → ℝ) {c C : ℝ} (hc : 0 ≤ c)
+    (hH : ∀ f u, 0 ≤ H f u) (hdep : ∀ f, WilsonLocalResponse.DependsOn (S f) (H f))
+    (hlo : ∀ u, c * massOn ψ univ u ≤ ∑ f, H f u)
+    (hhi : ∀ u, (∑ f, H f u) ≤ C * massOn ψ univ u)
+    (D Q : Finset ι) (hDQ : D ⊆ Q) (hQ : ∀ f, (∃ i ∈ S f, i ∈ D) → S f ⊆ Q)
+    (u : ι → X) :
+    let A : Finset F := univ.filter (fun f => ∃ i ∈ S f, i ∈ D)
+    c * massOn ψ D u - C * massOn ψ (Q \ D) u ≤ (∑ f ∈ A, H f u) ∧
+      (∑ f ∈ A, H f u) ≤ C * massOn ψ Q u := by
+  intro A
+  let v := eraseOutside o Q u
+  let w := eraseOutside o (Q \ D) u
+  have hv : (∑ f ∈ A, H f v) = ∑ f ∈ A, H f u := by
+    apply sum_congr rfl
+    intro f hf
+    exact hdep f v u (fun i hi => by
+      have h := hQ f (mem_filter.mp hf).2 hi
+      simp [v, eraseOutside, h])
+  have hw : (∑ f ∈ univ \ A, H f v) = ∑ f ∈ univ \ A, H f w := by
+    apply sum_congr rfl
+    intro f hf
+    have hf' : f ∉ A := (mem_sdiff.mp hf).2
+    apply hdep f v w
+    intro i hi
+    have hiD : i ∉ D := fun h => hf' (mem_filter.mpr ⟨mem_univ f, i, hi, h⟩)
+    simp [v, w, eraseOutside, hiD]
+  have hC (t : Finset F) (z : ι → X) : (∑ f ∈ t, H f z) ≤ C * massOn ψ univ z :=
+    (sum_le_sum_of_subset_of_nonneg (subset_univ t) (fun f _ _ => hH f z)).trans (hhi z)
+  have hvMass : massOn ψ univ v = massOn ψ Q u := by
+    simp only [v, massOn_eraseOutside ψ hψ, univ_inter]
+  have hwMass : massOn ψ univ w = massOn ψ (Q \ D) u := by
+    simp only [w, massOn_eraseOutside ψ hψ, univ_inter]
+  have hD : c * massOn ψ D u ≤ c * massOn ψ univ v := by
+    rw [hvMass]
+    exact mul_le_mul_of_nonneg_left
+      (sum_le_sum_of_subset_of_nonneg hDQ (fun i _ _ => hψ' (u i))) hc
+  have hsplit := sum_sdiff (f := fun f => H f v) (subset_univ A)
+  have hcomp := hC (univ \ A) w
+  rw [hwMass, ← hw] at hcomp
+  refine ⟨?_, ?_⟩
+  · have hh := hD.trans (hlo v)
+    rw [← hsplit, hv] at hh
+    linarith only [hh, hcomp]
+  · simpa only [hv, hvMass] using hC A v
+
 omit [Fintype ι] in
 private lemma sum_inter_massOn_le (ψ : X → ℝ) (hψ : ∀ x, 0 ≤ ψ x)
     (S : F → Finset ι) (E : Finset ι) (u : ι → X) (D : ℝ)
@@ -254,6 +304,30 @@ open SU2WilsonAveragedLaplace (finestField)
 open SU2WilsonAveragedResolvent (origin)
 open WilsonCurrentSourceGeometry (factorSupport_distance)
 open WilsonLatticeWindows (interval card_interval)
+
+/-- Full-group lower and upper costs of the actual normalized factors
+reading a mask, with the collar values paid on the same rooted fiber. -/
+theorem fluctuation_reading_sum_bounds {β : ℝ} (hβ : 0 ≤ β)
+    (n j : ℕ) (V : Field n) (D Q : Finset (NoiseIndex n j)) (hDQ : D ⊆ Q)
+    (hQ : ∀ f, (∃ i ∈ factorSupport n j f, i ∈ D) → factorSupport n j f ⊆ Q)
+    (u : NoiseConfig n j) :
+    let A : Finset (FactorIndex n j) := univ.filter (fun f => ∃ i ∈ factorSupport n j f, i ∈ D)
+    β * (confinementFactor 4 j)⁻¹ * massOn potential D u - 58 * β * massOn potential (Q \ D) u ≤
+      (∑ f ∈ A, fluctuationFactor n j β 4 V f u) ∧
+    (∑ f ∈ A, fluctuationFactor n j β 4 V f u) ≤ 58 * β * massOn potential Q u := by
+  have hl (w : NoiseConfig n j) :=
+    (sum_fluctuationFactor_bounds hβ (by norm_num : (0 : ℝ) < 4) n j V w).1
+  have hh (w : NoiseConfig n j) :=
+    (sum_fluctuationFactor_bounds hβ (by norm_num : (0 : ℝ) < 4) n j V w).2
+  have hu : ∀ w, (∑ f, fluctuationFactor n j β 4 V f w) ≤ 58 * β * massOn potential univ w := by
+    intro w
+    simpa only [upperCostFactor, noisePotential, massOn, mul_comm β,
+      show (48 + (5 / 2 : ℝ) * 4) = 58 by norm_num] using hh w
+  exact reading_sum_bounds potential SU2WilsonAssembly.Periodic.potential_one
+    (fun x => (potential_bounds x).1) (factorSupport n j) (fluctuationFactor n j β 4 V)
+    (mul_nonneg hβ (inv_nonneg.mpr (confinementFactor_pos (by norm_num) j).le))
+    (fluctuationFactor_nonneg hβ (by norm_num) n j V) (fluctuationFactor_depends n j β 4 V)
+    hl hu D Q hDQ hQ u
 
 /-- The regional allocation for the actual history. The kernel terms in
 the split are the literal normalized costs. Curved inherited Wilson

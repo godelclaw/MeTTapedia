@@ -292,6 +292,147 @@ theorem marked_reference_ratio_cutoff (n j k : ℕ) {β t : ℝ} (hβ : 0≤β) 
 
 end ReferenceLaws
 
+section RegionalIncrement
+
+/-- The part of the complete based row whose ordered words read the link
+mask. An integer connector counts even when its end face misses the mask. -/
+def readingIntegerRow {n : ℕ} (j : ℕ) (D : Finset (Link 4 n)) (U : Field n)
+    (p : Plaquette 4 n) (b : Bool) : ℍ :=
+  ∑' k, if ∃ e ∈ D, e ∈ integerBasedEdges p k then term j U p b k else 0
+
+/-- Restricting the integer paths bounds the row square by the selected
+coefficient mass times the corresponding weighted endpoint curvature. -/
+theorem integerRow_select_sq_le {n : ℕ} (j : ℕ) (U : Field n) (p : Plaquette 4 n) (b : Bool)
+    (J : Set Frequency) :
+    let a := fun k => ‖factorCoefficient j p.2.1.1 p.2.1.2 k‖
+    let P := fun k => SU2WilsonAssembly.ScaleTwo.plaquetteAction (p.1 + residue n k, p.2) U
+    ‖∑' k, J.indicator (term j U p b) k‖ ^ 2 ≤
+      (∑' k, J.indicator a k) * (2 * (∑' k, J.indicator (fun k => a k * P k) k)) := by
+  intro a P
+  let w := J.indicator a
+  let c := J.indicator (realCoefficient j p.2.1.1 p.2.1.2 b)
+  let v := fun k => WilsonKineticCompletion.chord (integerBased U p k)
+  have hw (k : Frequency) : 0 ≤ w k := by
+    by_cases hk : k ∈ J <;> simp [w, a, hk]
+  have hc (k : Frequency) : |c k| ≤ w k := by
+    by_cases hk : k ∈ J
+    · simpa only [c, w, Set.indicator_of_mem hk] using
+        abs_realCoefficient_le j p.2.1.1 p.2.1.2 b k
+    · simp [c, w, hk]
+  have hv (k : Frequency) : ‖v k‖ ≤ 2 := norm_chord_le_two _
+  have hs : Summable w := ((summable_factorCoefficient j p.2.1.1 p.2.1.2).norm).indicator J
+  have hs₂ : Summable (fun k => w k * ‖v k‖ ^ 2) :=
+    Summable.of_nonneg_of_le (fun k => mul_nonneg (hw k) (sq_nonneg _))
+      (fun k => mul_le_mul_of_nonneg_left (show ‖v k‖ ^ 2 ≤ 4 by
+        nlinarith only [hv k, norm_nonneg (v k)]) (hw k)) (hs.mul_right 4)
+  have ht : Summable (fun k => c k • v k) := by
+    apply Summable.of_norm_bounded (hs.mul_right 2)
+    intro k
+    rw [norm_smul, Real.norm_eq_abs]
+    exact mul_le_mul (hc k) (hv k) (norm_nonneg _) (hw k)
+  have h := le_of_tendsto_of_tendsto' (ht.hasSum.norm.pow 2) (Filter.Tendsto.mul hs.hasSum hs₂.hasSum)
+    (fun K : Finset Frequency => by
+      have hn : ‖∑ k ∈ K, c k • v k‖ ≤ ∑ k ∈ K, w k * ‖v k‖ := by
+        apply (norm_sum_le _ _).trans
+        apply sum_le_sum
+        intro k _
+        rw [norm_smul, Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_right (hc k) (norm_nonneg _)
+      have hcs := sum_mul_sq_le_sq_mul_sq K (fun k => Real.sqrt (w k))
+        (fun k => Real.sqrt (w k) * ‖v k‖)
+      simp only [mul_pow, Real.sq_sqrt (hw _), ← mul_assoc, Real.mul_self_sqrt (hw _)] at hcs
+      exact ((sq_le_sq₀ (norm_nonneg _) (sum_nonneg (fun k _ =>
+        mul_nonneg (hw k) (norm_nonneg _)))).mpr hn).trans hcs)
+  have hterm (k : Frequency) : c k • v k = J.indicator (term j U p b) k := by
+    by_cases hk : k ∈ J <;> simp [c, v, hk, term]
+  have hmass (k : Frequency) : w k * ‖v k‖ ^ 2 = 2 * J.indicator (fun k => a k * P k) k := by
+    rw [show ‖v k‖ ^ 2 = 2 * P k by
+      simpa only [v, P, SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using
+        norm_chord_integerBased_sq U p k]
+    by_cases hk : k ∈ J <;> simp [w, hk, mul_left_comm]
+  simp_rw [hterm, hmass, tsum_mul_left] at h
+  exact h
+
+/-- Avoiding words have a common value when the two fields agree off the
+link mask. The formula includes all windings without a frequency cutoff. -/
+theorem integerRow_sub_eq_readingIntegerRow_sub {n : ℕ} (j : ℕ)
+    (D : Finset (Link 4 n)) (U W : Field n) (hUW : ∀ l ∉ D, U l = W l)
+    (p : Plaquette 4 n) (b : Bool) :
+    integerRow j U p b - integerRow j W p b =
+      readingIntegerRow j D U p b - readingIntegerRow j D W p b := by
+  have hr (V : Field n) : Summable (fun k : Frequency =>
+      if ∃ e ∈ D, e ∈ integerBasedEdges p k then term j V p b k else 0) := by
+    apply Summable.of_norm_bounded ((summable_factorCoefficient j p.2.1.1 p.2.1.2).norm.mul_left 2)
+    intro k
+    split_ifs
+    · exact norm_integerTerm_le j V p b k
+    · simp
+  have hf (V : Field n) : Summable (term j V p b) := summable_integerRow j V p b
+  change (∑' k, term j U p b k) - (∑' k, term j W p b k) = _
+  rw [← (hf U).tsum_sub (hf W)]
+  unfold readingIntegerRow
+  rw [← (hr U).tsum_sub (hr W)]
+  apply tsum_congr
+  intro k
+  by_cases hk : ∃ e ∈ D, e ∈ integerBasedEdges p k
+  · simp only [ite_eq_left hk]
+  · have he : integerBased U p k = integerBased W p k :=
+      integerBased_depends U W p k (fun e he => hUW e (fun h => hk ⟨e, h, he⟩))
+    simp only [ite_eq_right hk, term, he, sub_self]
+
+private lemma scaled_cross_le {X : Type*} [NormedAddCommGroup X] (z x : X)
+    {u ε : ℝ} (hu : 0 < u) (hε : 0 < ε) :
+    2 * (‖z‖ * ‖x‖) ≤ ε * (‖x‖ ^ 2 / u) + ε⁻¹ * (u * ‖z‖ ^ 2) := by
+  apply sub_nonneg.mp
+  calc
+    0 ≤ (ε * ‖x‖ - u * ‖z‖) ^ 2 / (ε * u) :=
+      div_nonneg (sq_nonneg _) (mul_pos hε hu).le
+    _ = ε * (‖x‖ ^ 2 / u) + ε⁻¹ * (u * ‖z‖ ^ 2) - 2 * (‖z‖ * ‖x‖) := by
+      field_simp [hu.ne', hε.ne']
+      ring
+
+/-- Split the square of a full winding row at two profiles with common
+holds. A small coefficient in the lower bound is charged to the changed
+row, with its reciprocal confined to the shared row. -/
+theorem integerRow_square_increment_bounds {n : ℕ} (j : ℕ)
+    (D : Finset (Link 4 n)) (U W : Field n) (hUW : ∀ l ∉ D, U l = W l)
+    (p : Plaquette 4 n) (b : Bool) {u ε : ℝ} (hu : 0 < u) (hu₁ : u ≤ 1) (hε : 0 < ε) :
+    let X := readingIntegerRow j D U p b
+    let Y := readingIntegerRow j D W p b
+    let Z := integerRow j W p b - Y;
+    -(ε * (‖X‖ ^ 2 / u) + 2 * (‖Y‖ ^ 2 / u) + (1 + ε⁻¹) * (u * ‖Z‖ ^ 2)) ≤
+      ‖integerRow j U p b‖ ^ 2 - ‖integerRow j W p b‖ ^ 2 ∧
+    ‖integerRow j U p b‖ ^ 2 - ‖integerRow j W p b‖ ^ 2 ≤
+      2 * (‖X‖ ^ 2 / u) + ‖Y‖ ^ 2 / u + 2 * (u * ‖Z‖ ^ 2) := by
+  intro X Y Z
+  have hU : integerRow j U p b = Z + X := by
+    dsimp only [Z, X, Y]
+    have h := integerRow_sub_eq_readingIntegerRow_sub j D U W hUW p b
+    calc
+      _ = (integerRow j U p b - integerRow j W p b) + integerRow j W p b := by abel
+      _ = _ := by rw [h]; abel
+  have hW : integerRow j W p b = Z + Y := (sub_add_cancel _ _).symm
+  have hXle : ‖X‖ ^ 2 ≤ ‖X‖ ^ 2 / u :=
+    (le_div_iff₀ hu).mpr (mul_le_of_le_one_right (sq_nonneg _) hu₁)
+  have hYle : ‖Y‖ ^ 2 ≤ ‖Y‖ ^ 2 / u :=
+    (le_div_iff₀ hu).mpr (mul_le_of_le_one_right (sq_nonneg _) hu₁)
+  have hx := abs_real_inner_le_norm Z X
+  have hy := abs_real_inner_le_norm Z Y
+  have hxl := (neg_abs_le (⟪Z, X⟫_ℝ)).trans' (neg_le_neg hx)
+  have hyl := (neg_abs_le (⟪Z, Y⟫_ℝ)).trans' (neg_le_neg hy)
+  have hxu := (le_abs_self (⟪Z, X⟫_ℝ)).trans hx
+  have hyu := (le_abs_self (⟪Z, Y⟫_ℝ)).trans hy
+  have hxe := scaled_cross_le Z X hu hε
+  have hx1 := scaled_cross_le Z X hu zero_lt_one
+  have hy1 := scaled_cross_le Z Y hu zero_lt_one
+  simp only [one_mul, inv_one] at hx1 hy1
+  rw [hU, hW, norm_add_sq_real, norm_add_sq_real]
+  constructor
+  · nlinarith only [sq_nonneg ‖X‖, hYle, hxl, hyu, hxe, hy1]
+  · nlinarith only [sq_nonneg ‖Y‖, hXle, hxu, hyl, hx1, hy1]
+
+end RegionalIncrement
+
 section Quadratic
 
 open Mettapedia.Analysis.HilbertQuadraticElimination (residual exists_shift)
