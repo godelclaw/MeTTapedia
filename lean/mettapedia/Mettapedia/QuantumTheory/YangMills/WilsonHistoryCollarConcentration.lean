@@ -200,10 +200,10 @@ lower bound. Any shared energy baseline cancels, and a local debit enters
 twice. -/
 private theorem quiet_shell_mark_le_of_cost_bounds (n j : ℕ) (β α : ℝ) (V : Field n)
     (c C baseline debit : ℝ) (hc : 0≤c) (hC : 0<C)
-    (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (K : ℝ)
+    (ν : NoiseIndex n j→Measure SU2) [∀i,IsProbabilityMeasure (ν i)] (K : NoiseIndex n j → ℝ)
     (D : Finset (NoiseIndex n j))
     (hK : ∀i∈D,(∫v,Real.exp (-(c/4)*potential v) ∂ν i)≤
-      Real.exp K*(∫v,Real.exp (-C*potential v) ∂ν i))
+      Real.exp (K i)*(∫v,Real.exp (-C*potential v) ∂ν i))
     (ξ : NoiseConfig n j) (m : ℝ) (L : C(D→SU2,ℝ))
     (hLower : ∀u,c*SU2HaarLaplace.coordinatePotential u+baseline-debit≤
       fixedCost n j β α V (Function.updateFinset (collarExterior n j D ξ) D u))
@@ -212,7 +212,7 @@ private theorem quiet_shell_mark_le_of_cost_bounds (n j : ℕ) (β α : ℝ) (V 
     (hL : ∀u,L u≤(fixedCost n j β α V
       (Function.updateFinset (collarExterior n j D ξ) D u)-baseline+debit)/4) :
     (∫u,quietShellMark n j (c/(4*C)) m D ξ L u ∂productRegionLaw n j β α V ν D ξ)≤
-      Real.exp (K*D.card+2*debit-c*m/4) := by
+      Real.exp ((∑ i ∈ D, K i)+2*debit-c*m/4) := by
   let ζ:=collarExterior n j D ξ
   let W:=regionWeight n j β α V D ζ
   let F:=quietShellMark n j (c/(4*C)) m D ξ L
@@ -284,17 +284,17 @@ private theorem quiet_shell_mark_le_of_cost_bounds (n j : ℕ) (β α : ℝ) (V 
   change (∫u,W u*F u ∂μ)≤
     ∫u,Real.exp (-baseline+debit-C*z-c*m/4)*Real.exp (-(c/4)*SU2HaarLaplace.coordinatePotential u) ∂μ at hi
   rw [integral_const_mul,hZprod] at hi
-  have hp : Z (c/4)≤Real.exp (D.card*K)*Z C := by
+  have hp : Z (c/4)≤Real.exp (∑ i ∈ D, K i)*Z C := by
     calc
-      _≤∏i : D,Real.exp K*(∫v,Real.exp (-C*potential v) ∂ν i) :=
+      _≤∏i : D,Real.exp (K i)*(∫v,Real.exp (-C*potential v) ∂ν i) :=
         prod_le_prod (fun i _=>integral_nonneg (fun _=>(Real.exp_pos _).le)) (fun i _=>hK i.val i.property)
-      _=_ := by rw [prod_mul_distrib,prod_const,card_univ,Fintype.card_coe,←Real.exp_nat_mul]
-  have hb : (∫u,W u*F u ∂μ)≤Real.exp (K*D.card+2*debit-c*m/4)*(∫u,W u ∂μ) := by
+      _=_ := by rw [prod_mul_distrib,←Real.exp_sum,sum_coe_sort]
+  have hb : (∫u,W u*F u ∂μ)≤Real.exp ((∑ i ∈ D, K i)+2*debit-c*m/4)*(∫u,W u ∂μ) := by
     calc
       _≤Real.exp (-baseline+debit-C*z-c*m/4)*Z (c/4) := hi
-      _≤Real.exp (-baseline+debit-C*z-c*m/4)*(Real.exp (D.card*K)*Z C) :=
+      _≤Real.exp (-baseline+debit-C*z-c*m/4)*(Real.exp (∑ i ∈ D, K i)*Z C) :=
         mul_le_mul_of_nonneg_left hp (Real.exp_pos _).le
-      _=Real.exp (K*D.card+2*debit-c*m/4)*(Real.exp (-baseline-debit-C*z)*Z C) := by
+      _=Real.exp ((∑ i ∈ D, K i)+2*debit-c*m/4)*(Real.exp (-baseline-debit-C*z)*Z C) := by
         rw [←mul_assoc,←mul_assoc,←Real.exp_add,←Real.exp_add]
         congr 2
         ring
@@ -326,8 +326,8 @@ private theorem quiet_shell_mark_le {α β : ℝ} (hα : 0<α) (j : ℕ)
     dsimp only [c,C,shellFraction]
     field_simp [hb.ne']
   rw [←he, show β*fixedNoiseRate α j*m/4=c*m/4 from rfl,
-    show K*D.card-c*m/4=K*D.card+2*0-c*m/4 by ring]
-  apply quiet_shell_mark_le_of_cost_bounds n j β α V c C 0 0 hc hC ν K D hK ξ m L
+    show K*D.card-c*m/4=(∑ _i ∈ D, K)+2*0-c*m/4 by simp [nsmul_eq_mul, mul_comm]]
+  apply quiet_shell_mark_le_of_cost_bounds n j β α V c C 0 0 hc hC ν (fun _ => K) D hK ξ m L
   · intro u
     simp only [add_zero,sub_zero]
     exact (mul_le_mul_of_nonneg_left (noisePotential_update_bounds n j D _ u).1 hc).trans
@@ -397,36 +397,43 @@ def shellVolume (α : ℝ) (j : ℕ) : ℝ :=
 lemma shellSpatialRate_pos {α : ℝ} (hα : 0<α) (j : ℕ) : 0<shellSpatialRate α j :=
   div_pos (Real.log_pos (by linarith only [shellFraction_pos hα j])) (by norm_num)
 
-private lemma shellSet_card_exp {η : ℝ} (hη : 0 < η) (n j : ℕ)
-    (S : Finset (NoiseIndex n j)) (r : ℕ) :
-    ((shellSet n j S r).card : ℝ) ≤
-      ((noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 η)*S.card*Real.exp (4*η*r) := by
+private lemma shellSet_sum_le_weighted {η : ℝ} (hη : 0 ≤ η) (n j : ℕ)
+    (S : Finset (NoiseIndex n j)) (r : ℕ) (K : NoiseIndex n j → ℝ) (hK : ∀ i, 0 ≤ K i) :
+    (∑ i ∈ shellSet n j S r, K i) ≤ Real.exp (4*η*r)*
+      (∑ k ∈ S, ∑ i, Real.exp (-η*dist (origin n j k) (origin n j i))*K i) := by
   let b:=Real.exp (4*η*r)
   let A (k i : NoiseIndex n j) := Real.exp (-η*dist (origin n j k) (origin n j i))
   have hb : 0<b := Real.exp_pos _
-  have hm (i : NoiseIndex n j) : (if i∈shellSet n j S r then (1:ℝ) else 0)≤
-      ∑k∈S,b*A k i := by
+  have hm (i : NoiseIndex n j) : (if i∈shellSet n j S r then K i else 0)≤
+      ∑k∈S,b*(A k i*K i) := by
     split_ifs with hi
     · obtain ⟨k,hk,hd⟩:=(mem_filter.mp hi).2
       have hz : 1≤b*A k i := by
         dsimp only [b,A]
         rw [←Real.exp_add,←Real.exp_zero]
         apply Real.exp_le_exp.mpr
-        have hh:=mul_le_mul_of_nonneg_left hd hη.le
+        have hh:=mul_le_mul_of_nonneg_left hd hη
         nlinarith only [hh]
-      exact hz.trans (single_le_sum (f:=fun k=>b*A k i)
-        (fun k _=>mul_nonneg hb.le (Real.exp_pos _).le) hk)
-    · exact sum_nonneg (fun k _=>mul_nonneg hb.le (Real.exp_pos _).le)
+      have hh := mul_le_mul_of_nonneg_right hz (hK i)
+      rw [one_mul,mul_assoc] at hh
+      exact hh.trans (single_le_sum (f:=fun k=>b*(A k i*K i))
+        (fun k _=>mul_nonneg hb.le (mul_nonneg (Real.exp_pos _).le (hK i))) hk)
+    · exact sum_nonneg (fun k _=>mul_nonneg hb.le (mul_nonneg (Real.exp_pos _).le (hK i)))
   have h:=sum_le_sum (s:=(univ : Finset (NoiseIndex n j))) (fun i _=>hm i)
-  simp only [Finset.sum_ite_mem,univ_inter,sum_const,nsmul_eq_mul,mul_one] at h
+  simp only [Finset.sum_ite_mem,univ_inter] at h
   rw [sum_comm] at h
-  apply h.trans
-  have h' (k : NoiseIndex n j) : (∑i,b*A k i)≤b*((noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 η) := by
-    rw [←mul_sum]
-    exact mul_le_mul_of_nonneg_left (sum_exp_origins hη n j (origin n j k)) hb.le
-  apply (sum_le_sum (fun k _=>h' k)).trans_eq
-  simp only [sum_const,nsmul_eq_mul]
-  dsimp only [b]
+  simpa only [← mul_sum, b, A] using h
+
+private lemma shellSet_card_exp {η : ℝ} (hη : 0 < η) (n j : ℕ)
+    (S : Finset (NoiseIndex n j)) (r : ℕ) :
+    ((shellSet n j S r).card : ℝ) ≤
+      ((noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 η)*S.card*Real.exp (4*η*r) := by
+  have h := shellSet_sum_le_weighted hη.le n j S r (fun _ => 1) (fun _ => zero_le_one)
+  simp only [sum_const, nsmul_eq_mul, mul_one] at h
+  refine h.trans ((mul_le_mul_of_nonneg_left
+    (sum_le_sum (s := S) (fun i _ => sum_exp_origins hη n j (origin n j i)))
+      (Real.exp_pos _).le).trans_eq ?_)
+  simp only [sum_const, nsmul_eq_mul]
   ring
 
 private lemma shellSet_card_le {α : ℝ} (hα : 0<α) (n j : ℕ)
@@ -1323,21 +1330,27 @@ private lemma curvedShellFraction_pos {α : ℝ} (hα : 0<α) (j : ℕ) :
     0<curvedShellFraction α j :=
   div_pos (curvedNoiseSourceRate_pos hα j) (upperCostFactor_pos hα.le)
 
+def curvedShellSpatialRate (α : ℝ) (j : ℕ) : ℝ := Real.log (1+curvedShellFraction α j)/4
+
+lemma curvedShellSpatialRate_pos {α : ℝ} (hα : 0 < α) (j : ℕ) :
+    0 < curvedShellSpatialRate α j :=
+  div_pos (Real.log_pos (by linarith only [curvedShellFraction_pos hα j])) (by norm_num)
+
 private def curvedShellVolume (α : ℝ) (j : ℕ) : ℝ :=
-  (noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 (Real.log (1+curvedShellFraction α j)/4)
+  (noiseMultiplicity j:ℝ)*exponentialVolumeBound 4 (curvedShellSpatialRate α j)
 
 private lemma curvedShellVolume_nonneg {α : ℝ} (hα : 0<α) (j : ℕ) :
     0≤curvedShellVolume α j :=
   mul_nonneg (Nat.cast_nonneg _) (volumeBound_pos
-    (div_pos (Real.log_pos (by linarith only [curvedShellFraction_pos hα j])) (by norm_num))).le
+    (curvedShellSpatialRate_pos hα j)).le
 
 private lemma shellSet_card_le_curved {α : ℝ} (hα : 0<α) (n j : ℕ)
     (S : Finset (NoiseIndex n j)) (r : ℕ) :
     ((shellSet n j S r).card : ℝ)≤curvedShellVolume α j*S.card*(1+curvedShellFraction α j)^r := by
-  let η := Real.log (1+curvedShellFraction α j)/4
-  have hη : 0<η := div_pos (Real.log_pos (by linarith only [curvedShellFraction_pos hα j])) (by norm_num)
+  let η := curvedShellSpatialRate α j
+  have hη : 0<η := curvedShellSpatialRate_pos hα j
   have he : Real.exp (4*η*r)=(1+curvedShellFraction α j)^r := by
-    rw [show 4*η*(r:ℝ)=(r:ℝ)*Real.log (1+curvedShellFraction α j) by dsimp only [η];ring,
+    rw [show 4*η*(r:ℝ)=(r:ℝ)*Real.log (1+curvedShellFraction α j) by dsimp only [η,curvedShellSpatialRate];ring,
       Real.exp_nat_mul, Real.exp_log (by positivity [curvedShellFraction_pos hα j])]
   simpa only [curvedShellVolume,he,η] using shellSet_card_exp hη n j S r
 
@@ -1356,21 +1369,21 @@ expressed in units of inverse temperature times Wilson potential. -/
 def curvedShellBudget (α : ℝ) (j : ℕ) (uV uP : ℝ) : ℝ :=
   1+curvedShellEntropy α j uV uP*curvedShellVolume α j+(curvedShellFraction α j)⁻¹
 
-private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
-    (hα : 0<α) (hβ : 0<β) (huV : 0≤uV)
-    (n j : ℕ) (V : Field n) (hV : ∀p,β*plaquetteAction p V≤uV)
+private lemma integrated_curved_quiet_shell_mark_le_factorwise {α β : ℝ}
+    (hα : 0<α) (hβ : 0<β) (n j : ℕ) (V : Field n)
     (ν : NoiseIndex n j → Measure SU2) [∀i, IsProbabilityMeasure (ν i)]
+    (K : NoiseIndex n j → ℝ)
     (hRatio : ∀i, (∫v,Real.exp (-(β*curvedNoiseSourceRate α j)*potential v) ∂ν i) ≤
-      Real.exp (8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP)*
+      Real.exp (K i)*
         (∫v,Real.exp (-(β*upperCostFactor α)*potential v) ∂ν i))
     (D : Finset (NoiseIndex n j)) (m : ℝ) (L : C(NoiseConfig n j,ℝ))
     (hL : ∀w,L w≤β*curvedNoiseSourceRate α j*selectedPotential D w) :
     (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w ∂productLaw n j β α V ν)≤
-      Real.exp (curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m) := by
+      Real.exp ((∑ i ∈ D, K i) + 2*β*referenceDebit n j V (collar n j D) -
+        β*curvedNoiseSourceRate α j*m) := by
   let c := β*(confinementFactor α j)⁻¹
   let C := β*upperCostFactor α
-  let K := 8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP
-  let debit := 141568*uV*(D.card:ℝ)
+  let debit := β*referenceDebit n j V (collar n j D)
   let base := fixedCost n j β α V 1
   have hc : 0<c := mul_pos hβ (inv_pos.mpr (confinementFactor_pos hα j))
   have hC : 0<C := mul_pos hβ (upperCostFactor_pos hα.le)
@@ -1378,14 +1391,6 @@ private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
   have hf : c/(4*C)=curvedShellFraction α j := by
     unfold c C curvedShellFraction curvedNoiseSourceRate
     field_simp [hβ.ne']
-  have hb : β*referenceDebit n j V (collar n j D)≤debit := by
-    have h := referenceDebit_le n j V (collar n j D) (show 0≤uV/β by positivity)
-      (fun p=>(le_div_iff₀ hβ).mpr (by simpa only [mul_comm] using hV p))
-    have h' : ((collar n j D).card:ℝ)≤2212*(D.card:ℝ) := by exact_mod_cast card_collar_le n j D
-    calc
-      _≤β*(64*(uV/β)*((collar n j D).card:ℝ)) := mul_le_mul_of_nonneg_left h hβ.le
-      _=64*uV*((collar n j D).card:ℝ) := by field_simp
-      _≤debit := by dsimp only [debit];nlinarith only [mul_le_mul_of_nonneg_left h' huV]
   apply fieldShellMark_le_of_region
   intro ξ
   let ζ := collarExterior n j D ξ
@@ -1398,23 +1403,22 @@ private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
     have h := fixedCost_sub_reference_lower hα hβ.le n j V (collar n j D) _ (hsupport u)
     have hm := mul_le_mul_of_nonneg_left (noisePotential_update_bounds n j D ζ u).1 hc.le
     change c*noisePotential n j (Function.updateFinset ζ D u)-
-      β*referenceDebit n j V (collar n j D)≤_ - base at h
-    linarith only [h,hm,hb]
+      debit≤_ - base at h
+    linarith only [h,hm]
   have hUpper (u : D→SU2) : fixedCost n j β α V (Function.updateFinset ζ D u)≤
       base+debit+C*(exteriorPotential n j D ξ+SU2HaarLaplace.coordinatePotential u) := by
     have h := fixedCost_sub_reference_upper hα.le hβ.le n j V (collar n j D) _ (hsupport u)
     have hm := (noisePotential_update_bounds n j D ζ u).2
     rw [show noisePotential n j ζ=exteriorPotential n j D ξ from noisePotential_collarExterior n j D ξ] at hm
-    change _ - base≤ C*noisePotential n j (Function.updateFinset ζ D u)+
-      β*referenceDebit n j V (collar n j D) at h
-    linarith only [h,hb,mul_le_mul_of_nonneg_left hm hC.le]
+    change _ - base≤ C*noisePotential n j (Function.updateFinset ζ D u)+debit at h
+    linarith only [h,mul_le_mul_of_nonneg_left hm hC.le]
   have hK (i : NoiseIndex n j) (_ : i∈D) :
       (∫v,Real.exp (-(c/4)*potential v) ∂ν i) ≤
-      Real.exp K*(∫v,Real.exp (-C*potential v) ∂ν i) := by
+      Real.exp (K i)*(∫v,Real.exp (-C*potential v) ∂ν i) := by
     rw [hc']
     exact hRatio i
-  rw [←hf, show curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m =
-    K*D.card+2*debit-c*m/4 by rw [←hc'];unfold curvedShellEntropy K debit;ring]
+  rw [←hf, ←hc', mul_assoc (2:ℝ) β,
+    show c/4*m = c*m/4 by ring]
   apply quiet_shell_mark_le_of_cost_bounds n j β α V c C base debit hc.le hC
     ν K D hK ξ m _ hLower hUpper
   intro u
@@ -1422,6 +1426,35 @@ private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
   rw [selectedPotential_update,←hc'] at h
   change L (Function.updateFinset ξ D u)≤_
   linarith only [h,hLower u]
+
+private lemma integrated_curved_quiet_shell_mark_le {α β uV uP : ℝ}
+    (hα : 0<α) (hβ : 0<β) (huV : 0≤uV)
+    (n j : ℕ) (V : Field n) (hV : ∀p,β*plaquetteAction p V≤uV)
+    (ν : NoiseIndex n j → Measure SU2) [∀i, IsProbabilityMeasure (ν i)]
+    (hRatio : ∀i, (∫v,Real.exp (-(β*curvedNoiseSourceRate α j)*potential v) ∂ν i) ≤
+      Real.exp (8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP)*
+        (∫v,Real.exp (-(β*upperCostFactor α)*potential v) ∂ν i))
+    (D : Finset (NoiseIndex n j)) (m : ℝ) (L : C(NoiseConfig n j,ℝ))
+    (hL : ∀w,L w≤β*curvedNoiseSourceRate α j*selectedPotential D w) :
+    (∫w,fieldShellMark n j (curvedShellFraction α j) m D L w ∂productLaw n j β α V ν)≤
+      Real.exp (curvedShellEntropy α j uV uP*D.card-β*curvedNoiseSourceRate α j*m) := by
+  let K := 8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j)+upperCostFactor α*uP
+  have hb : β*referenceDebit n j V (collar n j D)≤141568*uV*(D.card:ℝ) := by
+    have h := referenceDebit_le n j V (collar n j D) (show 0≤uV/β by positivity)
+      (fun p=>(le_div_iff₀ hβ).mpr (by simpa only [mul_comm] using hV p))
+    have h' : ((collar n j D).card:ℝ)≤2212*(D.card:ℝ) := by exact_mod_cast card_collar_le n j D
+    calc
+      _≤β*(64*(uV/β)*((collar n j D).card:ℝ)) := mul_le_mul_of_nonneg_left h hβ.le
+      _=64*uV*((collar n j D).card:ℝ) := by field_simp
+      _≤_ := by nlinarith only [mul_le_mul_of_nonneg_left h' huV]
+  apply (integrated_curved_quiet_shell_mark_le_factorwise hα hβ n j V ν
+    (fun _ => K) hRatio D m L hL).trans
+  refine Real.exp_le_exp.mpr ?_
+  have ht : (∑ _i ∈ D,K) = K*D.card := by simp [nsmul_eq_mul, mul_comm]
+  rw [ht, mul_assoc (2:ℝ) β]
+  change K*D.card+2*(β*referenceDebit n j V (collar n j D))-
+    β*curvedNoiseSourceRate α j*m≤(K+283136*uV)*D.card-β*curvedNoiseSourceRate α j*m
+  linarith only [hb]
 
 private theorem curved_product_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) (j : ℕ)
     (hβ : 0<β) (huV : 0≤uV) (huP : 0≤uP) (n : ℕ) (V : Field n)
@@ -1497,6 +1530,184 @@ theorem pinned_curved_local_exponential_moment {α β uV uP : ℝ} (hα : 0<α) 
   curved_product_local_exponential_moment hα j hβ huV huP n V hV (pinnedReference P b)
     (fun i => pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
       (curvedNoiseSourceRate_le_upper hα j) hβ n j P b huP i (hpin i)) S
+
+private lemma mem_collar_singleton_of_mem {n j : ℕ} {D : Finset (NoiseIndex n j)}
+    {i : NoiseIndex n j} (hi : i ∈ collar n j D) :
+    ∃ k ∈ D, i ∈ collar n j {k} := by
+  rcases mem_union.mp hi with hD | hF
+  · exact ⟨i,hD,subset_collar n j _ (mem_singleton_self _)⟩
+  · obtain ⟨f,hf,hif⟩ := mem_biUnion.mp hF
+    obtain ⟨k,hk⟩ := (mem_filter.mp hf).2
+    have htouch : f ∈ touching n j {k} := mem_filter.mpr
+      ⟨mem_univ _,⟨k,mem_inter.mpr ⟨(mem_inter.mp hk).1,mem_singleton_self _⟩⟩⟩
+    exact ⟨k,(mem_inter.mp hk).2,factor_subset_collar n j {k} f htouch hif⟩
+
+private lemma referenceDebit_collar_le_sum (n j : ℕ) (V : Field n)
+    (D : Finset (NoiseIndex n j)) :
+    referenceDebit n j V (collar n j D) ≤ ∑ k ∈ D, referenceDebit n j V (collar n j {k}) := by
+  let A (p : Plaquette 4 (scaleIndex n (j+1))) := plaquetteAction p (referenceFamily n V (j+1))
+  let reads (B : Finset (NoiseIndex n j)) (p : Plaquette 4 (scaleIndex n (j+1))) :=
+    ∃ i ∈ collar n j B, i ∈ fineSupport n j p
+  change (∑ p ∈ univ.filter (reads D),A p) ≤ ∑ k ∈ D, ∑ p ∈ univ.filter (reads {k}), A p
+  simp only [Finset.sum_filter]
+  rw [sum_comm (s := D)]
+  apply sum_le_sum
+  intro p _
+  have hA : 0 ≤ A p := by
+    dsimp only [A]
+    rw [plaquetteAction_apply]
+    exact (potential_bounds _).1
+  split_ifs with hp
+  · obtain ⟨i,hi,hip⟩ := hp
+    obtain ⟨k,hk,hik⟩ := mem_collar_singleton_of_mem hi
+    have hread : reads {k} p := ⟨i,hik,hip⟩
+    exact (by simp only [ite_eq_left hread] : A p = (if reads {k} p then A p else 0)).le.trans
+      (single_le_sum (f := fun k => if reads {k} p then A p else 0)
+        (fun k _ => by split_ifs <;> first | exact hA | exact le_rfl) hk)
+  · exact sum_nonneg (fun k _ => by split_ifs <;> first | exact hA | exact le_rfl)
+
+private def pinLaplaceEntropy (n j : ℕ) (β α : ℝ) (P : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) (i : NoiseIndex n j) : ℝ :=
+  8*Real.log (upperCostFactor α/curvedNoiseSourceRate α j) +
+    upperCostFactor α*(if i ∈ P then β*potential (b i) else 0)
+
+/-- Root load from the actual pinned coordinates and inherited retained
+plaquettes. Each curvature debit uses only the factors in a one-root collar. -/
+def boundaryNoiseLoad (n j : ℕ) (β α : ℝ) (V : Field n) (P : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) (i : NoiseIndex n j) : ℝ :=
+  pinLaplaceEntropy n j β α P b i + 2*β*referenceDebit n j V (collar n j {i})
+
+/-- Entropy per marked root, with the held values and retained plaquettes
+charged by an exponential convolution in the actual projected geometry. -/
+def localNoiseEntropy (n j : ℕ) (β α : ℝ) (V : Field n) (P : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) (k : NoiseIndex n j) : ℝ :=
+  3 + 2*(curvedShellFraction α j)⁻¹ + 2*∑ i,
+    Real.exp (-(curvedShellSpatialRate α j)*dist (origin n j k) (origin n j i)) *
+      boundaryNoiseLoad n j β α V P b i
+
+theorem localNoiseEntropy_eq_add_pins (n j : ℕ) (β α : ℝ) (V : Field n)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (k : NoiseIndex n j) :
+    localNoiseEntropy n j β α V P b k = localNoiseEntropy n j β α V ∅ 1 k +
+      (2*β*upperCostFactor α)*∑ i,
+        (if i ∈ P then Real.exp (-(curvedShellSpatialRate α j)*dist (origin n j k) (origin n j i))
+          else 0)*potential (b i) := by
+  let e (i : NoiseIndex n j) := Real.exp (-(curvedShellSpatialRate α j)*
+    dist (origin n j k) (origin n j i))
+  have h (i : NoiseIndex n j) : e i*boundaryNoiseLoad n j β α V P b i =
+      e i*boundaryNoiseLoad n j β α V ∅ 1 i +
+      (β*upperCostFactor α)*((if i ∈ P then e i else 0)*potential (b i)) := by
+    simp only [boundaryNoiseLoad,pinLaplaceEntropy,Finset.notMem_empty,ite_false,mul_zero,add_zero]
+    split_ifs <;> ring
+  change 3+2*(curvedShellFraction α j)⁻¹+2*∑ i,e i*boundaryNoiseLoad n j β α V P b i =
+    3+2*(curvedShellFraction α j)⁻¹+2*∑ i,e i*boundaryNoiseLoad n j β α V ∅ 1 i +
+      (2*β*upperCostFactor α)*(∑ i,(if i ∈ P then e i else 0)*potential (b i))
+  simp only [h,sum_add_distrib,←mul_sum]
+  ring
+
+private lemma boundaryNoiseLoad_nonneg {α β : ℝ} (hα : 0 < α) (hβ : 0 ≤ β)
+    (n j : ℕ) (V : Field n) (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (i : NoiseIndex n j) : 0 ≤ boundaryNoiseLoad n j β α V P b i := by
+  have hC := (upperCostFactor_pos hα.le).le
+  have hσ := curvedNoiseSourceRate_pos hα j
+  have hlog := Real.log_nonneg ((le_div_iff₀ hσ).mpr (by simpa using curvedNoiseSourceRate_le_upper hα j))
+  have hpin : 0 ≤ if i ∈ P then β*potential (b i) else 0 := by
+    split_ifs
+    · exact mul_nonneg hβ (potential_bounds (b i)).1
+    · exact le_rfl
+  have href : 0 ≤ referenceDebit n j V (collar n j {i}) := by
+    unfold referenceDebit
+    exact sum_nonneg (fun p _ => by rw [plaquetteAction_apply]; exact (potential_bounds _).1)
+  unfold boundaryNoiseLoad pinLaplaceEntropy
+  positivity
+
+/-- A local exponential moment in the whole, normalized pinned Haar law.
+Neither the retained field nor the pins need a pointwise small-field cap.
+The bound retains their actual spatial load. -/
+theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (n j : ℕ) (V : Field n) (P S : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) :
+    (∫ w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w)
+       ∂pinnedLaw n j β α V P b) ≤
+      Real.exp (∑ k ∈ S,localNoiseEntropy n j β α V P b k) := by
+  by_cases hS : S.Nonempty
+  · let μ := pinnedLaw n j β α V P b
+    let a := β*curvedNoiseSourceRate α j
+    let ε := curvedShellFraction α j
+    let η := curvedShellSpatialRate α j
+    let K := pinLaplaceEntropy n j β α P b
+    let B := boundaryNoiseLoad n j β α V P b
+    let c (k : NoiseIndex n j) := ∑ i,Real.exp (-η*dist (origin n j k) (origin n j i))*B i
+    let v := ∑ k ∈ S, (1+ε⁻¹+c k)
+    let m := 2*v/a
+    let L : C(NoiseConfig n j,ℝ) := ⟨fun w => a*selectedPotential S w,by fun_prop⟩
+    have ha : 0 < a := mul_pos hβ (curvedNoiseSourceRate_pos hα j)
+    have he : 0 < ε := curvedShellFraction_pos hα j
+    have hB := boundaryNoiseLoad_nonneg hα hβ.le n j V P b
+    have hc (k : NoiseIndex n j) : 0 ≤ c k :=
+      sum_nonneg (fun i _ => mul_nonneg (Real.exp_pos _).le (hB i))
+    have hcard : (1:ℝ) ≤ S.card := by exact_mod_cast hS.card_pos
+    have hv (r : ℝ) (hr : 0 ≤ r) (hr' : r ≤ 1+ε⁻¹) : r ≤ v := by
+      have h := sum_le_sum (s := S) (fun k _ => show r ≤ 1+ε⁻¹+c k by linarith only [hr',hc k])
+      simp only [sum_const,nsmul_eq_mul] at h
+      exact (le_mul_of_one_le_left hr hcard).trans h
+    have hv1 : 1 ≤ v := hv 1 (by norm_num) (le_add_of_nonneg_right (by positivity))
+    have hve : 1 ≤ v*ε := by
+      have h := mul_le_mul_of_nonneg_right (hv ε⁻¹ (by positivity) (by linarith)) he.le
+      simpa only [inv_mul_cancel₀ he.ne'] using h
+    have hm : 0 ≤ m := div_nonneg (by linarith only [hv1]) ha.le
+    have ham : a*m = 2*v := by dsimp only [m]; field_simp [ha.ne']
+    have hRatio (i : NoiseIndex n j) :
+        (∫ w,Real.exp (-a*potential w) ∂pinnedReference P b i) ≤ Real.exp (K i)*
+          (∫ w,Real.exp (-(β*upperCostFactor α)*potential w) ∂pinnedReference P b i) := by
+      let u := if i ∈ P then β*potential (b i) else 0
+      have hu : 0 ≤ u := by
+        dsimp only [u]
+        split_ifs
+        · exact mul_nonneg hβ.le (potential_bounds (b i)).1
+        · exact le_rfl
+      exact pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
+        (curvedNoiseSourceRate_le_upper hα j) hβ n j P b hu i (fun hi => by simp [u,hi])
+    obtain ⟨R,hR⟩ := shellSet_exhausts n j S hS
+    have hcover := fun w => find_quiet_shell n j S hR he.le w (m:=m)
+    have hShell (r : ℕ) (_ : r ∈ range (R+1)) :
+        (∫ w,fieldShellMark n j ε ((1+ε)^r*m) (shellSet n j S r) L w ∂μ) ≤
+          Real.exp (-v*(1+ε)^r) := by
+      let D := shellSet n j S r
+      have h := integrated_curved_quiet_shell_mark_le_factorwise hα hβ n j V
+        (pinnedReference P b) K hRatio D ((1+ε)^r*m) L
+        (fun w => mul_le_mul_of_nonneg_left (selectedPotential_le (subset_shellSet n j S r) w) ha.le)
+      apply h.trans (Real.exp_le_exp.mpr ?_)
+      have hd := referenceDebit_collar_le_sum n j V D
+      have hA : (∑ i ∈ D,K i)+2*β*referenceDebit n j V (collar n j D) ≤ ∑ i ∈ D,B i := by
+        unfold B boundaryNoiseLoad
+        rw [sum_add_distrib,←mul_sum]
+        linarith only [mul_le_mul_of_nonneg_left hd (show 0 ≤ 2*β by positivity)]
+      have hw := shellSet_sum_le_weighted (curvedShellSpatialRate_pos hα j).le n j S r B hB
+      have hx : Real.exp (4*η*(r:ℝ))=(1+ε)^r := by
+        rw [show 4*η*(r:ℝ)=(r:ℝ)*Real.log (1+ε) by dsimp only [η,curvedShellSpatialRate,ε];ring,
+          Real.exp_nat_mul,Real.exp_log (by positivity)]
+      change (∑ i ∈ D,B i) ≤ Real.exp (4*η*(r:ℝ))*(∑ k ∈ S,c k) at hw
+      rw [hx] at hw
+      have hcv : (∑ k ∈ S,c k) ≤ v :=
+        sum_le_sum (fun k _ => le_add_of_nonneg_left (by positivity))
+      have hfinal := (hA.trans hw).trans (mul_le_mul_of_nonneg_left hcv (by positivity))
+      change (∑ i ∈ D,K i)+2*β*referenceDebit n j V (collar n j D)-a*((1+ε)^r*m) ≤ _
+      rw [show a*((1+ε)^r*m)=(1+ε)^r*(a*m) by ring,ham]
+      linarith only [hfinal]
+    have h := exponential_source_of_shells n j μ S L ha.le hm he hv1 hve
+      (fun _=>le_rfl) R hcover hShell
+    refine h.trans (Real.exp_le_exp.mpr ?_)
+    rw [ham]
+    have heq : (∑ k ∈ S,localNoiseEntropy n j β α V P b k) = 2*v+(S.card:ℝ) := by
+      unfold v
+      rw [mul_sum,show (S.card:ℝ) = ∑ _k ∈ S, (1:ℝ) by simp,←sum_add_distrib]
+      apply sum_congr rfl
+      intro k _
+      change 3+2*ε⁻¹+2*c k=2*(1+ε⁻¹+c k)+1
+      ring
+    rw [heq]
+    linarith only [hcard]
+  · simp [Finset.not_nonempty_iff_eq_empty.mp hS,selectedPotential]
 
 /-- A distributed one-root source can be absorbed into the product
 reference. The shell bound spends a local entropy debit and keeps its
@@ -1839,13 +2050,13 @@ theorem mean_badProfile_zero_fiber_thermal {α β b p : ℝ} (hα : 0<α) (j : �
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht (by positivity))
     (sum_nonneg (fun _ _=>sq_nonneg _))
 
-private lemma coarsestIndex_injective (n : ℕ) : ∀j,Function.Injective (coarsestIndex n j) := by
+lemma coarsestIndex_injective (n : ℕ) : ∀j,Function.Injective (coarsestIndex n j) := by
   intro j
   induction j with
   | zero=>exact fun _ _ h=>h
   | succ j ih=>exact fun _ _ h=>ih (Sum.inl.inj h)
 
-private lemma coarsest_fixedRootMap (n : ℕ) : ∀j (V : Field n) (w : NoiseConfig n j),
+lemma coarsest_fixedRootMap (n : ℕ) : ∀j (V : Field n) (w : NoiseConfig n j),
     coarsestField n j (fixedRootMap n j V w)=rootedSection n V (fun i=>w (coarsestIndex n j i)) := by
   intro j
   induction j with
