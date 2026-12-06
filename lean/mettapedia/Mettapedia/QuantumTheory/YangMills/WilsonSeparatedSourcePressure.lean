@@ -161,6 +161,88 @@ theorem integral_fiberRatio_mul_profileDensity (ν : Measure E) [IsProbabilityMe
   dsimp only [q, qref]
   field_simp [hZ.ne', hZref.ne', (WilsonPinnedIntegral.average_pos ν J B hB b).ne']
 
+open WilsonBlockElimination (expectation expectation_add expectation_sub)
+open WilsonPinnedIntegral (average_mul_weightedProject expectation_weightedProject
+  weightedProject weightedProject_local)
+
+/-- A source with hidden reads acts on a held-coordinate test by its
+conditional likelihood. The original source partition still fixes the
+normalization. -/
+theorem expectation_mul_projected_source_likelihood (ν : Measure E) [IsProbabilityMeasure ν]
+    (J : Finset ι) (W F L : C(ι → E, ℝ)) (hW : ∀ u, 0 < W u)
+    (hF : ∀ u, 0 < F u) (hL : DependsOn J L) :
+    let μ := Measure.pi (fun _ : ι => ν)
+    let c := (∫ u, W u ∂μ) / ∫ u, (W * F) u ∂μ
+    expectation μ (average ν J W)
+      ((ContinuousMap.const (ι → E) c * weightedProject ν W hW J F) * L) =
+      expectation μ (W * F) L := by
+  intro μ c
+  have hZ := WilsonBlockElimination.partition_pos μ W hW
+  unfold expectation
+  rw [WilsonPinnedIntegral.integral_average]
+  have hnum :
+      (∫ u, average ν J W u *
+        ((ContinuousMap.const (ι → E) c * weightedProject ν W hW J F) * L) u ∂μ) =
+        c * ∫ u, (W * F) u * L u ∂μ := by
+    have hpoint (u : ι → E) :
+        average ν J W u *
+          ((ContinuousMap.const (ι → E) c * weightedProject ν W hW J F) * L) u =
+          c * (average ν J (W * F) * L) u := by
+      have hav := congrArg (fun H : C(ι → E, ℝ) => H u) (average_mul_weightedProject ν W hW J F)
+      simp only [ContinuousMap.mul_apply, ContinuousMap.const_apply] at hav ⊢
+      rw [← hav]
+      ring
+    simp_rw [hpoint]
+    rw [integral_const_mul, ← average_mul_of_local ν J (W * F) L hL,
+      WilsonPinnedIntegral.integral_average]
+    rfl
+  rw [hnum]
+  dsimp only [c]
+  have hZF := WilsonBlockElimination.partition_pos μ (W * F)
+    (fun u => mul_pos (hW u) (hF u))
+  change (((∫ u, W u ∂μ) / ∫ u, (W * F) u ∂μ) *
+    (∫ u, (W * F) u * L u ∂μ)) / (∫ u, W u ∂μ) =
+    (∫ u, (W * F) u * L u ∂μ) / ∫ u, (W * F) u ∂μ
+  field_simp [hZ.ne', hZF.ne']
+
+/-- The projected likelihood loses exactly the conditional squared
+fluctuation. The identity also applies to a general real mark. -/
+theorem expectation_sq_eq_projected_sq_add_residual (ν : Measure E) [IsProbabilityMeasure ν]
+    (J : Finset ι) (W F : C(ι → E, ℝ)) (hW : ∀ u, 0 < W u) :
+    let μ := Measure.pi (fun _ : ι => ν)
+    let P := weightedProject ν W hW J F
+    expectation μ W (F ^ 2) =
+      expectation μ (average ν J W) (P ^ 2) + expectation μ W ((F - P) ^ 2) := by
+  intro μ P
+  have hP : DependsOn J P := weightedProject_local ν W hW J F
+  have hP2 : DependsOn J (⇑(P ^ 2 : C(ι → E, ℝ))) := by
+    intro u v huv
+    simp only [ContinuousMap.pow_apply, hP u v huv]
+  have hproj (G : C(ι → E, ℝ)) (hG : DependsOn J G) :
+      weightedProject ν W hW J (F * G) = P * G := by
+    have hmul : average ν J W * weightedProject ν W hW J (F * G) =
+        average ν J W * (P * G) := by
+      calc
+        _ = average ν J (W * (F * G)) := average_mul_weightedProject ν W hW J (F * G)
+        _ = average ν J (W * F) * G := by
+          rw [← mul_assoc, average_mul_of_local ν J (W * F) G hG]
+        _ = _ := by rw [← average_mul_weightedProject ν W hW J F, mul_assoc]
+    ext u
+    exact mul_left_cancel₀ (WilsonPinnedIntegral.average_pos ν J W hW u).ne'
+      (congrArg (fun H : C(ι → E, ℝ) => H u) hmul)
+  have hFP : expectation μ W (F * P) = expectation μ (average ν J W) (P ^ 2) := by
+    have he := expectation_weightedProject ν W hW J (F * P)
+    rw [hproj P hP, ← pow_two] at he
+    exact he.symm
+  have hPP : expectation μ W (P ^ 2) = expectation μ (average ν J W) (P ^ 2) := by
+    change (∫ u, (W * P ^ 2) u ∂μ) / (∫ u, W u ∂μ) =
+      (∫ u, (average ν J W * P ^ 2) u ∂μ) / ∫ u, average ν J W u ∂μ
+    rw [← average_mul_of_local ν J W (P ^ 2) hP2, WilsonPinnedIntegral.integral_average,
+      WilsonPinnedIntegral.integral_average]
+  have hsquare : (F - P) ^ 2 = F ^ 2 - (F * P + F * P) + P ^ 2 := by ring
+  rw [hsquare, expectation_add, expectation_sub, expectation_add, hFP, hPP]
+  ring
+
 end FixedProfile
 
 /-- In the actual normalized pinned Haar law, the remote moment bound
