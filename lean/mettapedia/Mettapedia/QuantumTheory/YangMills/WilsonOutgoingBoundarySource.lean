@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration
+import Mettapedia.QuantumTheory.YangMills.WilsonRootNoiseBirth
+import Mettapedia.Analysis.PolynomialCutoff
+import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.ProbabilityTheory.FiniteExponentialSources
 
 /-!
@@ -13,21 +16,23 @@ The outgoing alignment cost dominates both the peak-relative kernel
 cost and the square of the mean-to-target chord, including zero path
 means. Its pinned moments use the literal normalized kernels in both
 partitions and the spatial boundary load of the full Haar law.
+The auxiliary alignment labels refine the density without changing it.
+Their score budget uses the squared velocities of the original path words.
 -/
 
 noncomputable section
 set_option autoImplicit false
 open Finset MeasureTheory
-open scoped Classical Quaternion
+open scoped Classical Quaternion InnerProductSpace ContDiff
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource
 
-open StrongCouplingCrossing (Link exponentialVolumeBound)
+open StrongCouplingCrossing (Link exponentialVolumeBound holonomy linkAt step)
 open SU2WilsonAveragedBlock (Field)
-open SU2WilsonAveragedPaths (mean norm_mean_le continuous_mean)
-open SU2WilsonAveragedKernel (pairing abs_pairing_le)
-open SU2WilsonAveragedClassical (relativeKernelCost)
-open SU2WilsonCoordinates (quaternion norm_quaternion)
+open SU2WilsonAveragedPaths (mean norm_mean_le continuous_mean path)
+open SU2WilsonAveragedKernel (pairing abs_pairing_le pairing_frame frame_apply)
+open SU2WilsonAveragedClassical (relativeKernelCost pairing_quaternion relativeLink)
+open SU2WilsonCoordinates (quaternion norm_quaternion Vector)
 open SU2WilsonAveragedRegional (meanSupport mean_rootedSection_depends card_meanSupport_le)
 open SU2WilsonAveragedRooted (rootedSection RootConfig rootedDistance_rootedSection)
 open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig)
@@ -45,6 +50,354 @@ open WilsonHistoryCollarConcentration
 open WilsonHistoryLocalConfinement (upperCostFactor upperCostFactor_pos)
 open WilsonPinnedIntegral (weightedProject)
 open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
+open MaxwellAveragedBlock (Cell)
+open WilsonDyadicGeometry (doubleIndex blockField doubleSite)
+open WilsonBlockGauge (gaugeFix referenceLift linkNeighborhood card_linkNeighborhood_le
+  length length_sq_potential seminorm_triangle)
+open WilsonRootNoiseBirth (noiseEnergy coarseLink)
+open Mettapedia.Analysis
+open Mettapedia.ProbabilityTheory.CutoffAvoidance
+
+/-- Alignment with the retained link, including the loss of mean length. -/
+def alignmentCost {n : ℕ} (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) : ℝ :=
+  1 - pairing (V l) (mean U l)
+
+@[fun_prop] theorem continuous_alignmentCost {n : ℕ} (l : Link 4 n) :
+    Continuous (fun p : Field n × Field (doubleIndex n) => alignmentCost p.1 p.2 l) := by
+  unfold alignmentCost
+  fun_prop
+
+theorem alignmentCost_eq_average {n : ℕ} (V : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) :
+    alignmentCost V U l = (1 / 16 : ℝ) * ∑ ε : Cell 4, potential (path U l ε * (V l)⁻¹) := by
+  simp only [alignmentCost, mean, pairing, inner_smul_right, inner_sum]
+  have hp (ε : Cell 4) :
+      ⟪quaternion (V l), quaternion (path U l ε)⟫_ℝ = 1 - potential (path U l ε * (V l)⁻¹) :=
+    pairing_quaternion _ _
+  simp_rw [hp]
+  simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fun, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
+  ring
+
+theorem alignmentCost_eq_chords {n : ℕ} (V : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) :
+    alignmentCost V U l =
+      (1 / 32 : ℝ) * ∑ ε : Cell 4, ‖quaternion (path U l ε) - quaternion (V l)‖^2 := by
+  rw [alignmentCost_eq_average]
+  have he (ε : Cell 4) :
+      ‖quaternion (path U l ε) - quaternion (V l)‖^2 =
+        2 * potential (path U l ε * (V l)⁻¹) := by
+    rw [norm_sub_sq_real, norm_quaternion, norm_quaternion, real_inner_comm]
+    have h := pairing_quaternion (V l) (path U l ε)
+    unfold pairing at h
+    linarith only [h]
+  simp_rw [he, ← mul_sum]
+  ring
+
+theorem alignmentCost_nonneg {n : ℕ} (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) :
+    0 ≤ alignmentCost V U l := by
+  rw [alignmentCost_eq_chords]
+  positivity
+
+theorem one_sub_norm_mean_le_alignmentCost {n : ℕ} (V : Field n)
+    (U : Field (doubleIndex n)) (l : Link 4 n) :
+    1 - ‖mean U l‖ ≤ alignmentCost V U l :=
+  sub_le_sub_left ((abs_le.mp (abs_pairing_le _ _)).2) 1
+
+theorem alignmentCost_gauge {n : ℕ} (V : Field n) (U : Field (doubleIndex n))
+    (g : StrongCouplingCrossing.Site 4 (doubleIndex n) → SU2) (l : Link 4 n) :
+    alignmentCost (WilsonDyadicGeometry.gaugeAct (g ∘ doubleSite) V)
+      (WilsonDyadicGeometry.gaugeAct g U) l = alignmentCost V U l := by
+  simp only [alignmentCost, SU2WilsonAveragedPaths.mean_gauge, WilsonDyadicGeometry.gaugeAct,
+    Function.comp_apply, ← frame_apply, pairing_frame]
+
+private theorem anchor_path {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n) :
+    path U l (fun _ => 0) = blockField U l := by
+  have hoffset : MaxwellAveragedBlock.cellOffset (n := n) (d := 4) (fun _ => 0) = 0 := by
+    ext i
+    simp [MaxwellAveragedBlock.cellOffset]
+  simp [path, SU2WilsonAveragedPaths.connector, SU2WilsonAveragedPaths.directions,
+    SU2WilsonAveragedPaths.walk, MaxwellAveragedBlock.cellPoint, hoffset, blockField]
+
+/-- The matched physical stencil and one outgoing row control the actual
+rooted displacement. The anchored path is one of the sixteen reads. -/
+theorem noiseEnergy_le_alignmentCost {n : ℕ} (V : Field n) (U : Field (doubleIndex n))
+    (e : Link 4 (doubleIndex n)) :
+    noiseEnergy V U e ≤
+      128 * (∑ p ∈ linkNeighborhood e, potential (holonomy (fun i => U (linkAt p i)))) +
+        32 * alignmentCost V U (coarseLink e) := by
+  let l := coarseLink e
+  have htotal := single_le_sum (s := (univ : Finset (Cell 4)))
+    (f := fun ε => potential (path U l ε * (V l)⁻¹))
+    (fun ε _ => (potential_bounds (path U l ε * (V l)⁻¹)).1) (mem_univ (fun _ => 0))
+  rw [anchor_path] at htotal
+  have hrow : potential (blockField U l * (V l)⁻¹) ≤ 16 * alignmentCost V U l := by
+    rw [alignmentCost_eq_average]
+    linarith only [htotal]
+  have hcompare : potential (referenceLift (blockField U) e * (referenceLift V e)⁻¹) ≤
+      potential (blockField U l * (V l)⁻¹) := by
+    unfold referenceLift
+    split_ifs
+    · rfl
+    · simpa only [inv_one, mul_one, potential_one] using (potential_bounds (blockField U l * (V l)⁻¹)).1
+  have htriangle := seminorm_triangle length (gaugeFix U e) (referenceLift (blockField U) e)
+    (referenceLift V e)
+  have hsquare := (sq_le_sq₀ (apply_nonneg length _)
+      (add_nonneg (apply_nonneg length _) (apply_nonneg length _))).mpr htriangle
+  have hcross := sq_nonneg (length (gaugeFix U e * (referenceLift (blockField U) e)⁻¹) -
+    length (referenceLift (blockField U) e * (referenceLift V e)⁻¹))
+  have hnoise : noiseEnergy V U e ≤ 2 * (relativeLink U e +
+      potential (referenceLift (blockField U) e * (referenceLift V e)⁻¹)) := by
+    have hfirst := length_sq_potential (gaugeFix U e * (referenceLift (blockField U) e)⁻¹)
+    have hsecond := length_sq_potential (referenceLift (blockField U) e * (referenceLift V e)⁻¹)
+    simp only [length_sq_potential] at hsquare
+    change potential (gaugeFix U e * (referenceLift V e)⁻¹) ≤ _
+    change _ ≤ 2 * (potential (gaugeFix U e * (referenceLift (blockField U) e)⁻¹) + _)
+    nlinarith only [hsquare, hcross, hfirst, hsecond]
+  have hfine := SU2WilsonAveragedFiniteEnergy.relativeLink_local_curvature_le U e
+  linarith only [hrow, hcompare, hnoise, hfine]
+
+/-- Auxiliary good label on the same polynomial plateau as the cell
+cutoff. Its argument never divides by the length of the path mean. -/
+def alignmentGood {n : ℕ} (δ : ℝ) (V : Field n) (U : Field (doubleIndex n)) (l : Link 4 n) : ℝ :=
+  PolynomialCutoff.cutoff ((alignmentCost V U l - δ) / δ)
+
+@[fun_prop] theorem continuous_alignmentGood {n : ℕ} (δ : ℝ) (l : Link 4 n) :
+    Continuous (fun p : Field n × Field (doubleIndex n) => alignmentGood δ p.1 p.2 l) :=
+  PolynomialCutoff.contDiff_cutoff.continuous.comp
+    (((continuous_alignmentCost l).sub continuous_const).div_const δ)
+
+theorem alignmentGood_bounds {n : ℕ} (δ : ℝ) (V : Field n) (U : Field (doubleIndex n))
+    (l : Link 4 n) : 0 ≤ alignmentGood δ V U l ∧ alignmentGood δ V U l ≤ 1 :=
+  PolynomialCutoff.cutoff_bounds _
+
+theorem alignmentGood_one {n : ℕ} {δ : ℝ} (hδ : 0 < δ) (V : Field n)
+    (U : Field (doubleIndex n)) (l : Link 4 n) (h : alignmentCost V U l ≤ δ) :
+    alignmentGood δ V U l = 1 :=
+  PolynomialCutoff.cutoff_of_nonpos (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h) hδ.le)
+
+theorem alignmentGood_zero {n : ℕ} {δ : ℝ} (hδ : 0 < δ) (V : Field n)
+    (U : Field (doubleIndex n)) (l : Link 4 n) (h : 2 * δ ≤ alignmentCost V U l) :
+    alignmentGood δ V U l = 0 :=
+  PolynomialCutoff.cutoff_of_one_le ((le_div_iff₀ hδ).mpr (by linarith only [h]))
+
+/-- A positive good label and a physical stencil at radius `θ` force a
+thermal relative root, with the smaller eight-face reconstruction stencil. -/
+theorem noiseEnergy_le_of_alignmentGood {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (V : Field n)
+    (U : Field (doubleIndex n)) (e : Link 4 (doubleIndex n))
+    (hface : ∀ p ∈ linkNeighborhood e, potential (holonomy (fun i => U (linkAt p i))) ≤ θ^2/2)
+    (hgood : 0 < alignmentGood (θ^2/8) V U (coarseLink e)) :
+    noiseEnergy V U e ≤ 520 * θ^2 := by
+  have hd : alignmentCost V U (coarseLink e) < 2 * (θ^2/8) := by
+    apply lt_of_not_ge
+    intro h
+    rw [alignmentGood_zero (by positivity) V U (coarseLink e) h] at hgood
+    exact (lt_irrefl _ hgood)
+  have hs : (∑ p ∈ linkNeighborhood e, potential (holonomy (fun i => U (linkAt p i)))) ≤
+      8 * (θ^2/2) := calc
+    _ ≤ ∑ _p ∈ linkNeighborhood e, θ^2/2 := sum_le_sum hface
+    _ = ((linkNeighborhood e).card : ℝ) * (θ^2/2) := by simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast card_linkNeighborhood_le e) (by positivity)
+  linarith only [noiseEnergy_le_alignmentCost V U e, hs, hd.le]
+
+/-- Summing the auxiliary labels keeps any original density, including an
+already selected physical sector, exactly unchanged. -/
+theorem sum_alignmentLabels_mul {n : ℕ} (δ w : ℝ) (V : Field n)
+    (U : Field (doubleIndex n)) (Y : Finset (Link 4 n)) :
+    (∑ B ∈ Y.powerset, cutoffLabelWeight Y B (alignmentGood δ V U) * w) = w := by
+  rw [← sum_mul, (cutoffLabelScore_moments Y (alignmentGood δ V U) (fun _ => 0)
+    (fun _ _ => rfl)).1, one_mul]
+
+section AlignmentScores
+
+open SU2WilsonAveragedNormalizerHessian (UnitCurveJet pathBudget unitCurveJet_path
+  unitCurveJet_linkGeodesic sum_pathBudget_sq_le linkGeodesic)
+
+private theorem alignmentCost_curve_deriv {n : ℕ} (V : ℝ → Field n)
+    (U : ℝ → Field (doubleIndex n)) (l : Link 4 n) (x : ℝ)
+    (a : Link 4 (doubleIndex n) → ℝ) (b : Link 4 n → ℝ)
+    (hU : ∀ e, UnitCurveJet (fun t => quaternion (U t e)) x (a e))
+    (hV : UnitCurveJet (fun t => quaternion (V t l)) x (b l)) :
+    DifferentiableAt ℝ (fun t => alignmentCost (V t) (U t) l) x ∧
+      deriv (fun t => alignmentCost (V t) (U t) l) x ^ 2 ≤
+        2 * alignmentCost (V x) (U x) l *
+          ((1 / 16 : ℝ) * ∑ ε : Cell 4, (pathBudget a l ε + b l)^2) := by
+  let Q (ε : Cell 4) (t : ℝ) := quaternion (path (U t) l ε) - quaternion (V t l)
+  let J (ε : Cell 4) := unitCurveJet_path U a x hU l ε
+  have hP (ε : Cell 4) := ((J ε).smooth.differentiable (by norm_num)).differentiableAt (x := x)
+  have hR := (hV.smooth.differentiable (by norm_num)).differentiableAt (x := x)
+  have hQ (ε : Cell 4) := hP ε |>.sub hR
+  let v (ε : Cell 4) := pathBudget a l ε + b l
+  have hv (ε : Cell 4) : ‖deriv (Q ε) x‖ ≤ v ε := by
+    change ‖deriv ((fun t => quaternion (path (U t) l ε)) - (fun t => quaternion (V t l))) x‖ ≤ _
+    rw [deriv_sub (hP ε) hR]
+    exact (norm_sub_le _ _).trans (add_le_add (J ε).speed hV.speed)
+  have hh (ε : Cell 4) : HasDerivAt (fun t => ‖Q ε t‖^2)
+      (2 * ⟪Q ε x, deriv (Q ε) x⟫_ℝ) x := (hQ ε).hasDerivAt.norm_sq
+  have hd : HasDerivAt (fun t => alignmentCost (V t) (U t) l)
+      ((1 / 16 : ℝ) * ∑ ε : Cell 4, ⟪Q ε x, deriv (Q ε) x⟫_ℝ) x := by
+    have hsum := (HasDerivAt.fun_sum (u := (univ : Finset (Cell 4))) (fun ε _ => hh ε)).const_mul
+      (1 / 32 : ℝ)
+    simp only [← mul_sum, ← mul_assoc, show (1 / 32 : ℝ) * 2 = 1 / 16 by norm_num] at hsum
+    simpa only [alignmentCost_eq_chords, Q] using hsum
+  refine ⟨hd.differentiableAt, ?_⟩
+  rw [hd.deriv]
+  have hdot : |∑ ε : Cell 4, ⟪Q ε x, deriv (Q ε) x⟫_ℝ| ≤ ∑ ε : Cell 4, ‖Q ε x‖ * v ε :=
+    (abs_sum_le_sum_abs _ _).trans (sum_le_sum (fun ε _ =>
+      (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hv ε) (norm_nonneg _))))
+  have hsq := pow_le_pow_left₀ (abs_nonneg _) hdot 2
+  rw [sq_abs] at hsq
+  have hc := sum_mul_sq_le_sq_mul_sq (univ : Finset (Cell 4)) (fun ε => ‖Q ε x‖) v
+  rw [alignmentCost_eq_chords, mul_pow]
+  change _ ≤ 2 * ((1/32 : ℝ) * ∑ ε : Cell 4, ‖Q ε x‖^2) * ((1/16 : ℝ) * ∑ ε, (v ε)^2)
+  linarith only [mul_le_mul_of_nonneg_left (hsq.trans hc) (sq_nonneg (1/16 : ℝ))]
+
+/-- Binary score of a single outgoing label, with its witness and its
+original ordered path velocity budget. -/
+theorem alignmentGood_fisher_le {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (V : ℝ → Field n) (U : ℝ → Field (doubleIndex n)) (l : Link 4 n) (x : ℝ)
+    (a : Link 4 (doubleIndex n) → ℝ) (b : Link 4 n → ℝ)
+    (hU : ∀ e, UnitCurveJet (fun t => quaternion (U t e)) x (a e))
+    (hV : UnitCurveJet (fun t => quaternion (V t l)) x (b l)) :
+    bernoulliFisher (alignmentGood δ (V x) (U x) l)
+      (deriv (fun t => alignmentGood δ (V t) (U t) l) x) ≤
+      (25000 / δ) * (if δ < alignmentCost (V x) (U x) l then
+        (1 / 16 : ℝ) * ∑ ε : Cell 4, (pathBudget a l ε + b l)^2 else 0) := by
+  let d (t : ℝ) := alignmentCost (V t) (U t) l
+  let K := (1 / 16 : ℝ) * ∑ ε : Cell 4, (pathBudget a l ε + b l)^2
+  change bernoulliFisher _ _ ≤ (25000 / δ) * (if δ < d x then K else 0)
+  have hK : 0 ≤ K := by dsimp [K]; positivity
+  by_cases hlo : δ < d x
+  · rw [ite_eq_left hlo]
+    by_cases hhi : 2 * δ ≤ d x
+    · rw [alignmentGood_zero hδ (V x) (U x) l hhi]
+      simp only [bernoulliFisher, zero_mul, div_zero]
+      positivity
+    obtain ⟨hd, hdsq⟩ := alignmentCost_curve_deriv V U l x a b hU hV
+    have hdsq' : deriv d x ^ 2 ≤ 2 * d x * K := hdsq
+    let f (t : ℝ) := (d t - δ) / δ
+    have hf : HasDerivAt f (deriv d x / δ) x := (hd.hasDerivAt.sub_const δ).div_const δ
+    have hcut := (PolynomialCutoff.contDiff_cutoff.differentiable
+      (by norm_num)).differentiableAt.hasDerivAt (x := f x)
+    have hder : deriv (fun t => alignmentGood δ (V t) (U t) l) x =
+        deriv PolynomialCutoff.cutoff (f x) * (deriv d x / δ) := (hcut.comp x hf).deriv
+    have hbound : (deriv d x / δ)^2 ≤ (4 / δ) * K := by
+      rw [div_pow, div_le_iff₀ (sq_pos_of_pos hδ)]
+      calc
+        _ ≤ 2 * d x * K := hdsq'
+        _ ≤ (2 * (2 * δ)) * K := mul_le_mul_of_nonneg_right (by linarith only [le_of_not_ge hhi]) hK
+        _ = _ := by field_simp; ring
+    rw [hder]
+    change bernoulliFisher (PolynomialCutoff.cutoff (f x)) _ ≤ _
+    calc
+      _ = (deriv PolynomialCutoff.cutoff (f x)^2 /
+          (PolynomialCutoff.cutoff (f x) * (1 - PolynomialCutoff.cutoff (f x)))) *
+            (deriv d x / δ)^2 := by unfold bernoulliFisher; ring
+      _ ≤ ((630 : ℝ)^2 / 64) * ((4 / δ) * K) :=
+        mul_le_mul (PolynomialCutoff.cutoff_fisher_bound (f x)) hbound (sq_nonneg _) (by norm_num)
+      _ ≤ (25000 / δ) * K := by
+        rw [← mul_assoc, ← mul_div_assoc]
+        exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by norm_num) hδ.le) hK
+  · rw [ite_eq_right hlo, alignmentGood_one hδ (V x) (U x) l (le_of_not_gt hlo)]
+    simp [bernoulliFisher]
+
+/-- Simultaneous Lie rotations of all fine and retained links. The score
+bound sums the actual path incidences before the volume is quantified. -/
+theorem sum_alignmentGood_fisher_le {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (V : Field n) (U : Field (doubleIndex n)) (A : Link 4 (doubleIndex n) → Vector)
+    (B : Link 4 n → Vector) :
+    (∑ l : Link 4 n, bernoulliFisher (alignmentGood δ V U l)
+      (deriv (fun t => alignmentGood δ (fun k => linkGeodesic (V k) (B k) t)
+        (fun e => linkGeodesic (U e) (A e) t) l) 0)) ≤
+      (25000 / δ) * (257 * (∑ e, ‖A e‖^2) + 2 * ∑ l, ‖B l‖^2) := by
+  let a (e : Link 4 (doubleIndex n)) := ‖A e‖
+  let b (l : Link 4 n) := ‖B l‖
+  have hsum := sum_pathBudget_sq_le a
+  have htwo (l : Link 4 n) (ε : Cell 4) :
+      (pathBudget a l ε + b l)^2 ≤ 2 * (pathBudget a l ε)^2 + 2 * (b l)^2 := by
+    nlinarith only [sq_nonneg (pathBudget a l ε - b l)]
+  have hK : (∑ l : Link 4 n, (1 / 16 : ℝ) * ∑ ε : Cell 4, (pathBudget a l ε + b l)^2) ≤
+      257 * (∑ e, ‖A e‖^2) + 2 * ∑ l, ‖B l‖^2 := calc
+    _ ≤ ∑ l : Link 4 n, (1/16 : ℝ) * ∑ ε : Cell 4,
+          (2 * (pathBudget a l ε)^2 + 2 * (b l)^2) :=
+      sum_le_sum (fun l _ => mul_le_mul_of_nonneg_left (sum_le_sum (fun ε _ => htwo l ε)) (by norm_num))
+    _ = (1/8 : ℝ) * (∑ l : Link 4 n, ∑ ε : Cell 4, (pathBudget a l ε)^2) + 2 * ∑ l, ‖B l‖^2 := by
+      simp only [sum_add_distrib, ← mul_sum, sum_const, card_univ, Fintype.card_fun,
+        Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, b]
+      ring
+    _ ≤ _ := by
+      change _ ≤ 2056 * (∑ e, ‖A e‖^2) at hsum
+      linarith only [hsum]
+  calc
+    _ ≤ ∑ l : Link 4 n, (25000 / δ) * ((1 / 16 : ℝ) * ∑ ε : Cell 4, (pathBudget a l ε + b l)^2) := by
+      apply sum_le_sum
+      intro l _
+      have h := alignmentGood_fisher_le hδ
+        (fun t k => linkGeodesic (V k) (B k) t) (fun t e => linkGeodesic (U e) (A e) t) l 0 a b
+        (fun e => unitCurveJet_linkGeodesic (U e) (A e) 0) (unitCurveJet_linkGeodesic (V l) (B l) 0)
+      simp only [linkGeodesic, zero_smul, SU2WilsonCoordinates.expChart_zero, one_mul] at h
+      apply h.trans
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      split_ifs
+      · rfl
+      · positivity
+    _ ≤ _ := by rw [← mul_sum]; exact mul_le_mul_of_nonneg_left hK (by positivity)
+
+/-- The complete auxiliary partition has zero mean log score. Its actual
+mass-weighted squared score is bounded also at vanishing label masses. -/
+theorem alignmentLabel_score_budget {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    (V : Field n) (U : Field (doubleIndex n)) (A : Link 4 (doubleIndex n) → Vector)
+    (B : Link 4 n → Vector) :
+    let L (l : Link 4 n) (t : ℝ) := alignmentGood δ
+      (fun k => linkGeodesic (V k) (B k) t) (fun e => linkGeodesic (U e) (A e) t) l
+    let w (Y : Finset (Link 4 n)) (t : ℝ) := cutoffLabelWeight univ Y (fun l => L l t)
+    (∑ Y ∈ (univ : Finset (Link 4 n)).powerset, deriv (w Y) 0) = 0 ∧
+      (∑ Y ∈ (univ : Finset (Link 4 n)).powerset, (deriv (w Y) 0)^2 / w Y 0) ≤
+        (25000 / δ) * (257 * (∑ e, ‖A e‖^2) + 2 * ∑ l, ‖B l‖^2) := by
+  intro L w
+  let g (l : Link 4 n) := L l 0
+  let d (l : Link 4 n) := deriv (L l) 0
+  have hg (l : Link 4 n) : g l = alignmentGood δ V U l := by
+    simp [g, L, linkGeodesic, SU2WilsonCoordinates.expChart_zero]
+  have hd (l : Link 4 n) (h : g l = 0 ∨ g l = 1) : d l = 0 := by
+    rcases h with h | h
+    · have hmin : IsMinOn (L l) Set.univ (0 : ℝ) := by
+        intro t _
+        change g l ≤ L l t
+        rw [h]
+        exact (alignmentGood_bounds _ _ _ l).1
+      exact (hmin.isLocalMin (by simp)).deriv_eq_zero
+    · have hmax : IsMaxOn (L l) Set.univ (0 : ℝ) := by
+        intro t _
+        change L l t ≤ g l
+        rw [h]
+        exact (alignmentGood_bounds _ _ _ l).2
+      exact (hmax.isLocalMax (by simp)).deriv_eq_zero
+  have hL (l : Link 4 n) : HasDerivAt (L l) (d l) 0 := by
+    have h := (alignmentCost_curve_deriv
+      (fun t k => linkGeodesic (V k) (B k) t) (fun t e => linkGeodesic (U e) (A e) t) l 0
+      (fun e => ‖A e‖) (fun k => ‖B k‖) (fun e => unitCurveJet_linkGeodesic (U e) (A e) 0)
+      (unitCurveJet_linkGeodesic (V l) (B l) 0)).1
+    exact ((PolynomialCutoff.contDiff_cutoff.differentiable (by norm_num)).differentiableAt.comp 0
+      ((h.sub_const δ).div_const δ)).hasDerivAt
+  obtain ⟨_, hm, hs⟩ := cutoffLabelScore_moments (univ : Finset (Link 4 n)) g d hd
+  have hD (Y : Finset (Link 4 n)) :
+      deriv (w Y) 0 = w Y 0 * cutoffLabelScore univ Y g d :=
+    (hasDerivAt_cutoffLabelWeight univ Y L d 0 hL hd).deriv
+  constructor
+  · simpa only [hD] using hm
+  · calc
+      _ = ∑ Y ∈ (univ : Finset (Link 4 n)).powerset, w Y 0 * cutoffLabelScore univ Y g d ^ 2 := by
+        apply sum_congr rfl
+        intro Y _
+        rw [hD]
+        by_cases h : w Y 0 = 0
+        · simp [h]
+        · field_simp
+      _ = ∑ l, bernoulliFisher (g l) (d l) := hs
+      _ ≤ _ := by simpa only [hg, d, L] using sum_alignmentGood_fisher_le hδ V U A B
+
+end AlignmentScores
 
 /-- Root coordinates read by a set of outgoing kernel rows. -/
 def outgoingSupport (n j : ℕ) (X : Finset (Link 4 n)) : Finset (NoiseIndex n j) :=
@@ -61,7 +414,7 @@ to the retained link and the kernel's peak-relative cost are both dominated
 by this source. -/
 def outgoingCost (n j : ℕ) (s : ℝ) (V : Field n) (X : Finset (Link 4 n)) :
     C(NoiseConfig n j, ℝ) :=
-  ⟨fun w => s*∑ l ∈ X, (1 - pairing (V l) (mean (coarsestField n j (fixedRootMap n j V w)) l)),
+  ⟨fun w => s*∑ l ∈ X, alignmentCost V (coarsestField n j (fixedRootMap n j V w)) l,
     by fun_prop⟩
 
 theorem relativeCost_sum_le_outgoingCost {s : ℝ} (hs : 0 ≤ s) (n j : ℕ) (V : Field n)
@@ -164,6 +517,25 @@ theorem pinnedOutgoingMoment_eq_integral (n j : ℕ) (β α t : ℝ) (V : Field 
       ∫ w,Real.exp (t*outgoingCost n j (α*β) V X w) ∂pinnedLaw n j β α V P b :=
   pinnedProjection_eq_integral n j β α V P b _
 
+private theorem pinnedMarkedCost_le {α β t A : ℝ} (ht : 0 ≤ t) (n j : ℕ)
+    (V : Field n) (P : Finset (NoiseIndex n j)) (X : Finset (Link 4 n))
+    (b : NoiseConfig n j) (M : C(NoiseConfig n j, ℝ)) (hM : ∀ w, M w ≤ 1)
+    (hbad : ∀ w, M w ≠ 0 → A ≤ outgoingCost n j (α*β) V X w) :
+    weightedProject volume (fixedWeight n j β α V) (fixedWeight_pos n j β α V) P M b ≤
+      Real.exp (-t*A)*pinnedOutgoingMoment n j β α t V P X b := by
+  let μ := pinnedLaw n j β α V P b
+  let E (w : NoiseConfig n j) := Real.exp (t*outgoingCost n j (α*β) V X w)
+  have h (w : NoiseConfig n j) : M w ≤ Real.exp (-t*A)*E w := by
+    by_cases hw : M w = 0
+    · rw [hw]; positivity
+    refine (hM w).trans ?_
+    dsimp only [E]
+    rw [← Real.exp_add]
+    exact Real.one_le_exp (by linarith only [mul_le_mul_of_nonneg_left (hbad w hw) ht])
+  rw [pinnedProjection_eq_integral, pinnedOutgoingMoment_eq_integral, ← integral_const_mul]
+  exact integral_mono (μ := μ) (integrable_continuous_fun μ M.continuous)
+    ((integrable_continuous_fun μ (show Continuous E by unfold E; fun_prop)).const_mul _) h
+
 /-- A cutoff requiring the squared mismatch on every marked row pays an
 explicit price against the same normalized outgoing source. -/
 theorem pinnedMarkedChords_le {α β t δ : ℝ} (hs : 0 ≤ α*β) (ht : 0 ≤ t) (hδ : 0 ≤ δ)
@@ -173,26 +545,42 @@ theorem pinnedMarkedChords_le {α β t δ : ℝ} (hs : 0 ≤ α*β) (ht : 0 ≤ 
       δ ≤ ‖quaternion (V l) - mean (coarsestField n j (fixedRootMap n j V w)) l‖) :
     weightedProject volume (fixedWeight n j β α V) (fixedWeight_pos n j β α V) P M b ≤
       Real.exp (-t*(α*β/2*δ^2*X.card))*pinnedOutgoingMoment n j β α t V P X b := by
-  let μ := pinnedLaw n j β α V P b
-  let A := α*β/2*δ^2*X.card
-  let E (w : NoiseConfig n j) := Real.exp (t*outgoingCost n j (α*β) V X w)
-  have h (w : NoiseConfig n j) : M w ≤ Real.exp (-t*A)*E w := by
-    by_cases hw : M w = 0
-    · rw [hw]; positivity
-    have hsum : δ^2*X.card ≤
-        ∑ l ∈ X,‖quaternion (V l)-mean (coarsestField n j (fixedRootMap n j V w)) l‖^2 := by
-      have h := sum_le_sum (s := X) (fun l hl => (sq_le_sq₀ hδ (norm_nonneg _)).mpr (hbad w hw l hl))
-      simpa only [sum_const,nsmul_eq_mul,mul_comm (X.card:ℝ)] using h
-    have hc : A ≤ outgoingCost n j (α*β) V X w := by
-      apply le_trans _ (chord_sq_le_outgoingCost hs n j V X w)
-      simpa only [A,mul_assoc] using mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ α*β/2)
-    refine (hM w).2.trans ?_
-    dsimp only [E]
-    rw [←Real.exp_add]
-    exact Real.one_le_exp (by linarith only [mul_le_mul_of_nonneg_left hc ht])
-  rw [pinnedProjection_eq_integral,pinnedOutgoingMoment_eq_integral,←integral_const_mul]
-  exact integral_mono (μ := μ) (integrable_continuous_fun μ M.continuous)
-    ((integrable_continuous_fun μ (show Continuous E by unfold E; fun_prop)).const_mul _) h
+  apply pinnedMarkedCost_le ht n j V P X b M (fun w => (hM w).2)
+  intro w hw
+  have hsum : δ^2*X.card ≤
+      ∑ l ∈ X,‖quaternion (V l)-mean (coarsestField n j (fixedRootMap n j V w)) l‖^2 := by
+    have h := sum_le_sum (s := X) (fun l hl => (sq_le_sq₀ hδ (norm_nonneg _)).mpr (hbad w hw l hl))
+    simpa only [sum_const,nsmul_eq_mul,mul_comm (X.card:ℝ)] using h
+  apply le_trans _ (chord_sq_le_outgoingCost hs n j V X w)
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ α*β/2)
+
+/-- The literal auxiliary bad product under the original pinned Haar law.
+The source cost is the same normalized cost used for the chord test. -/
+theorem pinnedAlignmentBad_le {α β t δ : ℝ} (hs : 0 ≤ α*β) (ht : 0 ≤ t) (hδ : 0 < δ)
+    (n j : ℕ) (V : Field n) (P : Finset (NoiseIndex n j)) (X : Finset (Link 4 n))
+    (b : NoiseConfig n j) :
+    (∫ w, ∏ l ∈ X, (1 - alignmentGood δ V (coarsestField n j (fixedRootMap n j V w)) l)
+      ∂pinnedLaw n j β α V P b) ≤
+      Real.exp (-t*(α*β*δ*X.card))*pinnedOutgoingMoment n j β α t V P X b := by
+  let F (w : NoiseConfig n j) := coarsestField n j (fixedRootMap n j V w)
+  let M : C(NoiseConfig n j, ℝ) := ⟨fun w => ∏ l ∈ X, (1 - alignmentGood δ V (F w) l), by
+    dsimp only [F]
+    fun_prop⟩
+  change (∫ w, M w ∂pinnedLaw n j β α V P b) ≤ _
+  rw [← pinnedProjection_eq_integral]
+  have hM (w : NoiseConfig n j) : M w ≤ 1 :=
+    prod_le_one (fun l _ => sub_nonneg.mpr (alignmentGood_bounds δ V (F w) l).2)
+      (fun l _ => sub_le_self _ (alignmentGood_bounds δ V (F w) l).1)
+  apply pinnedMarkedCost_le ht n j V P X b M hM
+  intro w hw
+  have hall (l : Link 4 n) (hl : l ∈ X) : δ ≤ alignmentCost V (F w) l := by
+    by_contra! h
+    apply hw
+    exact prod_eq_zero hl (sub_eq_zero.mpr (alignmentGood_one hδ V (F w) l h.le).symm)
+  have hsum := sum_le_sum (s := X) hall
+  change α*β*δ*X.card ≤ (α*β)*(∑ l ∈ X, alignmentCost V (F w) l)
+  simpa only [sum_const, nsmul_eq_mul, ← mul_assoc, mul_comm (X.card : ℝ) δ] using
+    mul_le_mul_of_nonneg_left hsum hs
 
 /-- The outgoing source is bounded under the literal pinned Haar law for
 arbitrary retained fields and held data. The mark strength is proportional
