@@ -5476,10 +5476,12 @@ sector sum remain open.
 [SU2WilsonOutgoingInfluence](SU2WilsonOutgoingInfluence.lean) gives the
 normalized law after the retained curvature tilt shifts a one-link
 quaternion center. Its inverse-length Lipschitz bound gives an analytic
-influence row at most `6/23` on links with path mean at least one half,
-with arbitrary outgoing pins. The outgoing thermal mark and the
+influence row at most `6/23` at `β ≥ 1024` on links with path mean at
+least one half, for plaquette weights in `[0, 1/72]` and arbitrary
+outgoing pins. For `β > 0`, the outgoing thermal mark and the
 normalized local source increment are bounded for every current
-field by a spatial load on its actual Wilson plaquettes. An explicit
+field by a spatial load on its actual Wilson plaquettes when the
+total outgoing weights stay in `[0, 1/72]`. An explicit
 central sign field makes every path mean zero and defeats a
 pointwise all-center influence contraction. Averaging the spatial load
 under the actual current marginal with its extensive current tilt

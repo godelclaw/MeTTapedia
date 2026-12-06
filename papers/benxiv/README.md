@@ -2039,8 +2039,8 @@ the compact stationary sourced law and the signed sector estimate
 remain open.
 In the compact outgoing conditional, Lean identifies the shifted
 one-link center and bounds its normalized Haar response. This gives
-an analytic local source increment at arbitrary allowed outgoing
-weights, with a volume-uniform spatial load on the current Wilson
+an analytic local source increment with total outgoing weights in
+`[0, 1/72]`, with a volume-uniform spatial load on the current Wilson
 plaquettes. A central sign family rules out a uniform influence
 contraction across all incoming means. The remaining comparison
 averages the new load under the actual sourced current marginal.
