@@ -9403,6 +9403,14 @@ depth, and `norm((beta*H_G)^-1) <= 1/(4*beta*gamma)` for `beta > 0`. These are
 counting bounds; the separate exact color-law dictionary below supplies its
 stated all-flat Gaussian spatial consequence at penalty four. A curved
 generated Haar Hessian is not identified with this row model.
+`flat_packed_regional_source_gain` reads disjoint sets of physical
+plaquettes from the common flat reference. The projection bounds in
+[AffineQuadraticElimination.lean](../../Analysis/AffineQuadraticElimination.lean)
+control the separately computed minimum shifts for orthogonal free
+masks by one reference energy. The manuscript uses the masked rows
+and the primitive rooted source estimate to control those shifts in
+the actual full-Haar flat posterior. The single-pin calculation shows
+why some of this boundary cost comes from mixed rows.
 
 [WilsonFlatGauge.lean](WilsonFlatGauge.lean) gives an exact based gauge normal
 form for flat fields of any group and dimension on these tori. The result

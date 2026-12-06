@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -324,6 +324,13 @@ Summing the original probabilities of the moving cutoff labels gives a
 volume-uniform squared-score bound under the actual third Wilson
 marginal \eqref{eq:ym-physical-label-fisher-third}. The same estimate
 in a fixed-retained core uses local occupation in its own law.
+For disjoint free masks and disjoint marked faces, their affine
+minimum shifts share one quadratic budget. At primitive flat
+retention the mixed shifts have a joint exponential moment under
+the actual full Haar complement
+\eqref{eq:ym-primitive-mixed-debit-actual-law}. A single held link
+can force a free plaquette into the transition with every outgoing
+row still mixed \eqref{eq:ym-single-pin-mixed-pressure}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -51398,6 +51405,144 @@ to pay the values at the original
 normalization jointly with varying core masks, the exterior
 and their conditional score covariance.
 
+\paragraph{One Gaussian source budget for compatible regional masks.}
+\label{par:ym-masked-affine-budget}
+Use the complete affine Gaussian reference, with squared row
+norm \(\|Lx+y\|^2\) and action one half of this norm. For each
+region \(i\), let \(M_i\) be its free coordinate subspace and
+\(\Pi_i\) the orthogonal projection onto \(L M_i\). The residual
+at the minimum on that fiber is \(y_i=(1-\Pi_i)y\).
+If \(C_i\) is the marked row read, with \(\|C_i\|\leq1\), denote
+by \(d_i(y,t)\) the decrease in the minimum when the term
+\(t\|C_i(Lx+y)\|^2/2\) is subtracted on that fiber. The positive
+shifted precision is bounded below by \((1-t)\) times the original
+one. Completing a scalar square gives
+\begin{equation}\label{eq:ym-masked-affine-fiber-debit}
+ 0\leq d_i(y,t)\leq \frac{t}{2(1-t)}\|C_i y_i\|^2,
+ \qquad 0\leq t<1.
+\end{equation}
+Indeed \(y_i\) is orthogonal to the free rows, and with displacement
+row norm \(u\) the selected norm is at most \(\|C_i y_i\|+u\).
+Minimizing this resulting quadratic in \(u\) gives the bound.
+
+Write \(\gamma_0\|x\|^2\leq\|Lx\|^2\leq\Lambda_0\|x\|^2\).
+For disjoint coordinate masks the coordinate projections \(P_{M_i}\)
+are orthogonal. If \(\Pi_i y=L w_i\) with \(w_i\in M_i\), then
+\(\|\Pi_i y\|^2=\langle w_i,P_{M_i}L^*y\rangle\). The lower gap
+therefore gives \(\gamma_0\sum_i\|\Pi_i y\|^2\leq\|L^*y\|^2\).
+If the marked reads satisfy \(\sum_i\|C_i y\|^2\leq\|y\|^2\),
+the recomputed regional centers obey the joint estimate
+\begin{equation}\label{eq:ym-masked-affine-packed-rows}
+ \sum_i\|C_i(1-\Pi_i)y\|^2\leq B\|y\|^2,
+ \qquad B=2(1+\Lambda_0/\gamma_0).
+\end{equation}
+This uses one common quadratic form even when held exteriors of
+the regions intersect. It allows each conditional minimum to be
+recomputed on its own mask.
+
+For the actual flat current Wilson row model on the frozen relative
+parameter window \([4,8]\), take \(\gamma_0=4\gamma\) and
+\(\Lambda_0=10\). The physical curl divided by three is a contraction
+of the prior row map. The domination gives a well-defined linear read
+on the prior row range. Orthogonal projection extends this read to
+the whole space, and the extension ignores the outgoing mismatch
+component. Restrict its array to disjoint sets of marked faces to
+obtain the \(C_i\)'s above. In particular the actual quadratic source
+\(v\beta J_M\) corresponds to \(t=18v\) with these rows.
+\path{flat_packed_regional_source_gain} in \ymlean{WilsonFlatKineticBounds}
+checks the normalized row choice, the constants and the joint
+bound for the source debits. Squared norms and rate constants
+are taken before volume, depth and masks.
+
+There is a corresponding normalized Gaussian moment with an entropy
+per marked row. In the common full reference fiber write
+\(y=y_*+LX\) with \(y_*\perp\operatorname{ran} L\) and let \(X\)
+have the centered Gaussian law with density proportional to
+\(\exp(-\beta\|LX\|^2/2)\). Put \(N=3\sum_i |T_i|\) for the
+number of selected real rows and \(r=2tB/(1-t)\). If \(r<1\),
+\begin{equation}\label{eq:ym-masked-affine-debit-moment}
+ \mathbb E\exp\!\left(\beta\sum_i d_i(y_*+LX,t)\right)
+ \leq (1-r)^{-N/2}
+      \exp\!\left(\frac{\beta t}{1-t}\sum_i\|C_i y_*\|^2\right).
+\end{equation}
+To see this, stack the rows \(C_i(1-\Pi_i)\) and divide the stack
+by \(\sqrt B\). Apply \eqref{eq:ym-masked-affine-fiber-debit},
+the square bound \(\|a+b\|^2\leq 2\|a\|^2+2\|b\|^2\),
+and the real Gaussian source determinant of
+\ymprob{GaussianRealRows}. Since \(\Pi_i y_*=0\), the deterministic
+term uses the original selected rows of the common minimum. One
+sufficient rate \(t\leq(1+8B)^{-1}\) gives \(r\leq1/4\).
+The moment inequality is analytic. Passing it to the full generated
+Haar law requires an actual pressure comparison for the stacked
+row source with each mask, all normalizers and the declared supports.
+
+\emph{The mixed Gaussian debit under an actual Wilson posterior.}
+At the primitive step use flat identity retention, width \(4\beta\),
+zero sources and any selected current roots held at identity. On
+the remaining roots write \(P=L^*L=d_1^*d_1+4Q^*Q\) for the
+classical precision, with the held coordinates suppressed. Here
+\(Q\) is the derivative of the actual ordered path average in the
+rooted gauge. Let \(X\) be the principal logarithms under the
+normalized \emph{full Haar} law of this complementary fiber. The
+real physical source read is \(d_1\), with tilt parameter \(t=2v\)
+for the source \(v\beta J\). For a free submask \(M_i\), use the
+coordinate inclusion \(E_i\) and principal precision \(P_i=E_i^*PE_i\).
+Then the physical selected rows at its conditional center are
+exactly \(F_i X\), where
+\begin{equation}\label{eq:ym-primitive-mixed-source-map}
+ F_i=(d_1)_{T_i}\bigl(1-E_iP_i^{-1}E_i^*P\bigr).
+\end{equation}
+In this comparison these are the affine quadratic centers computed
+from the actual held logs, as functions of the sampled field.
+
+One can take \(\gamma_p=10^{-6}\) and \(25\) as the lower and upper
+precision bounds. The lower bound is the primitive rooted gap in
+\ymlean{SU2WilsonAveragedRooted}. Each curl row reads four links,
+and each link enters at most six such faces. The rooted block has
+absolute row sum at most two and absolute column sum at most \(1/8\).
+These bounds give absolute row and column norm at most \(25\)
+for \(P\), and interaction range at most four in the fine torus
+sup metric. The principal restrictions preserve these bounds.
+With \(q_p=1-\gamma_p/25\), the inverse series gives
+\(|P_i^{-1}(e,f)|\leq \gamma_p^{-1}q_p^{\lceil d(e,f)/4\rceil}\).
+In all volumes the row and column sums are bounded by
+\(K=12\gamma_p^{-1}\sum_{h\geq0}(2h+1)^4 q_p^{h/4}\). The same
+argument gives a positive exponential rate by using any smaller
+rate than \(-\log(q_p)/4\) in the sum.
+
+Stack \(F_i\) for disjoint physical face sets and disjoint free masks.
+Its row sum is at most \(B_r=4(1+25K)\). The sum of the columns
+through the direct curl reads is at most six. For the other term,
+each coordinate of \(P_{fe}\) can occur in at most one free mask,
+and the column estimates for the masked inverse and the selected
+curl give a further \(6K\sum_f|P_{fe}|\). Thus the stacked column
+sum is at most \(B_c=6(1+25K)\). Let \(a_e\) be the maximum of
+the three column sums at the root \(e\). If \(N\) is the total
+number of selected real rows, then \(a_e\leq B_c\) and
+\(\sum_e a_e\leq B_r N\). Weighted Cauchy--Schwarz gives
+\(\sum_i\|F_i X\|^2\leq B_r\sum_e a_e\|X_e\|^2\).
+
+Take \(\sigma=\texttt{logSourceRate}(4,0)>0\) and
+\(H=\texttt{noiseSourceEntropy}(4,0)\) of
+\ymlean{WilsonHistoryCollarConcentration}. At
+\(\beta\geq\texttt{normalizerThreshold}(4,1,0)\), the selected-root
+bound of \path{zero_fiber_log_mass_source}
+extends to fractional weights \(a_e/B_c\in[0,1]\) by the finite
+H\"older argument in \ymprob{FiniteExponentialSources}. Combining
+this with \eqref{eq:ym-masked-affine-fiber-debit} proves, for
+\(0\leq t\leq \sigma/(\sigma+B_rB_c)\),
+\begin{equation}\label{eq:ym-primitive-mixed-debit-actual-law}
+ \mathbb E_{\rm Haar\ fiber}\exp\!\left(\beta\sum_i d_i(LX,t)\right)
+ \leq \exp(H B_r N/B_c).
+\end{equation}
+The expectation uses the original full normalized law, without an
+extra small-field restriction. The source in the exponent is the
+classical mixed Schur debit, with no finite-temperature Hessian
+substitution. The constants precede volume, masks, and the number
+of regions. For curved retained data and actual generated moving
+reference minima the pressure and signed-response comparisons
+remain to be established.
+
 \paragraph{A broad-halo reverse obstruction and its exterior average.}
 \label{par:ym-broad-reverse-obstruction}
 Take an even next side, for example four, with the two older
@@ -51544,6 +51689,141 @@ examples \(U^0\) is globally \(O(\theta)\) in the identity
 chart. Integrating the same incoming score from identity to
 \(U^0\) at fixed volume gives \(\Lambda/W_2(1)\to1\), so the
 limit also holds with the identity vacuum factor.
+
+\emph{An exact interface factor on the flat held slab.}
+The entire one-parameter family with \(|b|\leq4\) has an explicit
+payment at the original normalization. Use a thermal halo with room
+for held logs up to \(8\theta\) and keep the same reverse fiber.
+The outgoing row in direction one at \(z=(3,0,0,0)\) is wholly
+held. All sixteen ordered paths read only current slices six and
+seven. In the original constant field their product is \(e^{2b\theta e}\).
+The rooted change of gauge is the identity at both ends of each
+coarse row, so the path products are unchanged. The retained target
+is one. With \(q_*=\operatorname{quaternion}(e^{2b\theta e})\),
+the factor relative to the aligned row is therefore
+\begin{equation}\label{eq:ym-held-slab-row-factor}
+ B_*(b)=\frac{\rho_{4\beta}(q_*,1)}{\rho_{4\beta}(1,1)}
+       =\exp[-4\beta(1-\cos(2b\theta))].
+\end{equation}
+The ratio is checked by \path{held_cartan_row_ratio} in
+\ymlean{WilsonRegionalScoreCurvature}. The kernel row has a fixed
+finite stencil beside the marked current base across the periodic
+boundary. Its mean is independent of every free variable on the
+actual fiber. In the reference integral, replace just this factor
+by its aligned value to obtain \(Z_R^\circ=Z_R/B_*\).
+Assigning the factor to the marked density is the exact identity
+\[
+  \Lambda Z_R\,\frac{g\chi_M A_0}{\Lambda Z_R}
+   =\Lambda Z_R^\circ\,a_M^{\rm paid},\qquad
+  a_M^{\rm paid}=B_* e^{D_M^G}\widehat a_M .
+\]
+The same row is used once in this equality. The original uncut
+partition and all its factors can be recovered by multiplication.
+
+Choose \(v\) in \eqref{eq:ym-isolated-core-compensated-four}
+also at most \(1/72\). The only nonzero curvature at the
+untilted axial center on the selected cell has scaled amplitude
+\(r_b=(848/2977)b\). The complete flat Gaussian action has physical
+selected row \(c/3\), so with \(t=18v\) the limiting classical minimum
+debit divided by \(p^2\) is at most \(v r_b^2/(1-18v)\) by
+\eqref{eq:ym-masked-affine-fiber-debit}.
+For the finite \(\beta\) Gaussian in
+\eqref{eq:ym-isolated-core-affine-debit}, the scaled forces and
+precisions converge to these classical ones uniformly on the fixed
+bounded interval of \(b\). The Haar and radial terms have vanishing
+scaled effect on these derivatives, by the radial bounds there.
+The positive precision bound gives uniform convergence of the
+inverse. Thus \(D_M^G/p^2\) has the same upper bound plus \(o(1)\).
+On the other hand \(p^{-2}\log B_*=-8b^2+o(1)\), uniformly
+on this interval. In particular
+\[
+ p^{-2}(D_M^G+\log B_*)
+   \leq -\left(8-\frac{(848/2977)^2}{54}\right)b^2+o(1).
+\]
+The local held factor has polynomially bounded relative ordered
+contacts, and the debit \(D_M^G\) has polynomially bounded ordinary
+ordered derivatives, through degree four on this fixed geometry.
+For the kernel this follows by differentiating its positive normalized
+integral, including at variations that change the mean radius.
+For the debit use the inverse differentiation and Hessian terms of
+\eqref{eq:ym-isolated-core-source-pressure}. The tested footprint
+includes the held row. The polynomial and the \(o(p^2)\) errors
+consume less than \(vp^2/16\) at a larger fixed floor, yielding
+\begin{equation}\label{eq:ym-held-slab-paid-four}
+ \sup_{|b|\leq4}\|a_M^{\rm paid}\|_{C^4_\beta(L^1(dH_D),\Sigma)}
+ \leq e^{-vp^2/16}.
+\end{equation}
+The same estimate holds in a sufficiently small fixed neighborhood
+in the scaled held and retained logs, with the original regular
+boundary conditions. The limiting quadratic coefficients depend
+continuously on these logs, and the above estimate has a fixed spare
+margin in the exponential rate. The claimed neighborhood and floor
+are for this fiber geometry.
+
+For this allocation every signed response is unchanged upon
+recombining the two factors. Passing the held row through a conditional
+integral adds a constant to the score on that fiber, leaving its
+conditional variance unchanged. The second derivative of that row's
+logarithm stays in the full contact. If the held variables are
+subsequently integrated, the row can vary in their law and its score
+must also enter the covariance of conditional means. Arbitrary
+connected regions still require an assignment of interface costs to
+their declared supports and the corresponding full signed estimate.
+
+\emph{One pin forces a mixed interface.}
+Use the primitive Wilson prior on side eight with next side four,
+flat identity retention and width \(4\beta\). In the rooted gauge
+hold just the direction-one link out of \((1,1,1,1)\) at
+\(\exp((109/64)\theta e)\). All the other non-tree links are free.
+Every wholly held face is flat. A face touching the pin reads a
+second cross-cell link in its parallel direction. Each outgoing
+row reads eight distinct odd-base cross-cell links, since each
+transverse slot gives one such link and the two longitudinal
+slots read it in succession. The ordered connectors are tree
+links in this gauge. Thus every outgoing row still depends on
+free variables.
+
+In one Cartan color let \(P=d_1^*d_1+4Q^*Q\) be the complete
+real precision, with the actual tree links removed. Write \(e_l\)
+for the unit coordinate at the pin and \(u=P^{-1}e_l\).
+The constrained minimizer for scaled pin \(b=109/64\) is
+\(bu/u_l\). The exact residual test builds the integer matrix
+\(64P=64d_1^*d_1+(16Q)^*(16Q)\) and checks it against a rational
+vector in all \(12544\) root coordinates. The coercivity in
+\ymlean{SU2WilsonAveragedRooted} gives \(P\geq10^{-6}I\).
+The squared residual is smaller than \(10^{-22}\), giving a
+certified \(10^{-5}\) bound on the solution error in Euclidean
+norm. The selected face is based at \((1,1,1,0)\) in directions
+one and three. Its four-link row has norm at most two. This yields
+the rational enclosures, loosened here to the displayed decimals,
+\begin{equation}\label{eq:ym-single-pin-mixed-certificate}
+ 0.75299<|[d_1(bu/u_l)]_f|<0.75311,\qquad
+ 1.87276<\frac{b^2}{2u_l}<1.87282 .
+\end{equation}
+
+The normalized actual Haar fiber concentrates at this scaled
+center. At fixed volume the flat classical barrier bounds the
+mass outside radius \(\beta^{-3/8}\) by an exponentially small
+tail relative to a thermal box at the affine minimum. Inside
+that radius, the classical Taylor error multiplied by \(\beta\)
+is \(O(\beta^{-1/8})\). The radial normalization and log-Haar
+terms differ from their aligned values by \(o(1)\) there.
+Quadratic completion leaves a common determinant for both pin
+values. The actual primitive uncut weight is also its completed
+reference, so \(Z_A=Z_R\) with the same held pin, including the
+full outgoing kernel. The conditional probability of the physical
+transition on the selected face tends to one and the conditional
+marked mass stays positive. Yet the true boundary partition ratio
+satisfies
+\begin{equation}\label{eq:ym-single-pin-mixed-pressure}
+ \lim_{\beta\to\infty} -\frac{1}{p^2}\log\frac{Z_R(b)}{Z_R(0)}
+      =\frac{b^2}{2u_l}.
+\end{equation}
+Here both partitions have the same free coordinates. This cost
+comes from the mixed Schur minimum. A proposed interface payment
+restricted to wholly held kernel rows gives no contribution on
+this fiber. A general regional estimate needs to retain costs
+from mixed rows and their responses.
 
 \emph{The literal exterior average.}
 Return to the general fixed-mask geometry of
@@ -69441,10 +69721,24 @@ The analytic argument
 \eqref{eq:ym-isolated-core-affine-debit}--\eqref{eq:ym-isolated-core-signed-debit}
 uses those identities for isolated reverse cores at a broad thermal
 halo, and keeps the full minimum debit in the exact density.
+\path{sum_masked_source_gain_le} in
+\ymanalysis{AffineQuadraticElimination} compares separately minimized
+fibers using one complete row map. \ymlean{WilsonFlatKineticBounds}
+instantiates the packed source rows of the flat Wilson model.
+Their Gaussian moment and the primitive full-Haar bound are analytic
+in \eqref{eq:ym-masked-affine-debit-moment} and
+\eqref{eq:ym-primitive-mixed-debit-actual-law}.
 \path{alternating_threeKernel_ratio} in
 \ymlean{WilsonAxialBoundarySmoothing} gives the exact transfer on
 the alternating axial background. Its analytic compact
 consequence is \eqref{eq:ym-broad-reverse-no-price}.
+\ymlean{WilsonRegionalScoreCurvature} checks the exact normalized
+held-row ratio \eqref{eq:ym-held-slab-row-factor}. Its use in the
+four-response slab estimate \eqref{eq:ym-held-slab-paid-four} is
+analytic. The integer matrix, rational residual enclosure and compact
+integral transfer in \eqref{eq:ym-single-pin-mixed-certificate}--
+\eqref{eq:ym-single-pin-mixed-pressure} distinguish the mixed boundary
+minimum from a product of wholly held row factors.
 \path{fine_source_envelope_le} in \ymlean{WilsonVaryingTrialSource}
 uses the original normalized second Wilson law with both sources.
 Equations \eqref{eq:ym-reverse-averaged-source-envelope} and
@@ -72332,6 +72626,16 @@ density representation. The second Wilson trial shows why a bulk
 term must be retained for our auxiliary reference even at flat
 outgoing retention. The large-field operation for this normalized
 factor-two kernel remains a distinct analytic task.
+Balaban's convergent expansion \cite{balaban-convergent} preserves an
+inductive form of the complete effective densities, including the
+large-field domains, for the superrenormalizable case. For the
+four-dimensional soft kernel here, \eqref{eq:ym-single-pin-mixed-pressure}
+exhibits an input to that type of induction. The positive boundary
+cost can arise wholly from mixed rows after a conditional minimum.
+Equation~\eqref{eq:ym-primitive-mixed-debit-actual-law} controls a joint
+moment of these classical debits at primitive flat retention. The
+generated mixed normalizers and their ordered signed responses still
+enter the inductive estimate.
 Ruelle \cite{ruelle-superstable}, Proposition~2.7 and Corollary~2.8,
 bounds correlation functions and quadratic occupancy tails uniformly in volume
 for the continuum grand canonical particle law. Section~1 assumes
@@ -73037,6 +73341,10 @@ Physics \textbf{122} (1989), 175--202.
 II. Localization, exponentiation, and bounds for the $R$ operation},
 Communications in Mathematical Physics \textbf{122} (1989), 355--392.
 \url{https://doi.org/10.1007/BF01238433}.
+\bibitem{balaban-convergent} T.~Balaban,
+\emph{Convergent renormalization expansions for lattice gauge theories},
+Communications in Mathematical Physics \textbf{119} (1988), 243--285.
+\url{https://doi.org/10.1007/BF01217741}.
 \bibitem{ruelle-superstable} D.~Ruelle,
 \emph{Superstable Interactions in Classical Statistical Mechanics},
 Communications in Mathematical Physics \textbf{18} (1970), 127--159.

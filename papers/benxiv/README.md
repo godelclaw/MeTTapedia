@@ -1806,6 +1806,12 @@ Wilson marginal gives a volume-uniform thermal bound. At fixed
 retention the bound is pointwise and conditional occupation of the
 rotation's plaquettes improves it. The analytic estimate for the
 order-`k` raw response uses sharp `L^(5/k)` moments for `1 <= k <= 4`.
+Disjoint marked faces and free masks share a bound for the affine
+minimum shifts. At the primitive flat step the manuscript controls
+these shifts under the actual full-Haar conditional law. The exact
+held kernel factor pays the flat-slab example. A rational one-pin test
+has a positive boundary partition cost with every outgoing row still
+reading free coordinates, so a general payment requires mixed rows.
 On dense periodic
 tori with `L^8 * theta <= 2^(-72)`, the analytic whole-torus Haar
 move bounds the softened partition and inverse slack moments in the
