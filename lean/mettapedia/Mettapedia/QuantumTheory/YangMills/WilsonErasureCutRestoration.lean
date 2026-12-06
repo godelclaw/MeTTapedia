@@ -21,7 +21,8 @@ integrals.
 
 A chord bound around a reference field also gives a finite-cavity Haar
 entropy estimate with the reference cost retained. It applies to a
-ratio of the two literal cavity partitions.
+ratio of the two literal cavity partitions. A quadratic lower comparison
+of the perturbed cost absorbs a linear source force at the same reference.
 -/
 
 noncomputable section
@@ -324,6 +325,24 @@ theorem haar_cavity_expectation_le_of_chord_bound {ι : Type*} [Fintype ι]
   have h := Real.log_le_log (Real.exp_pos _) hj
   rw [Real.log_exp] at h
   exact h.trans (log_haar_partition_ratio_le_of_chord_bound A (A - v • F) q hL hA hB)
+
+/-- A lower comparison for the literal perturbed cavity cost pays a linear
+source force by completing the square. The displacement can be measured in
+a rooted chart while the upper comparison uses product Haar chords. -/
+theorem haar_cavity_expectation_le_of_quadratic_lower {ι : Type*} [Fintype ι]
+    (A F : C((ι → SU2), ℝ)) (q : ι → SU2) (d : (ι → SU2) → ℝ)
+    {L κ b B v : ℝ} (hL : 0 ≤ L) (hκ : 0 < κ)
+    (hA : ∀ x, A x ≤ A q + L * ∑ i, ‖quaternion (x i) - quaternion (q i)‖)
+    (hB : ∀ x, A q + κ * d x ^ 2 - b * d x - B ≤ A x - v * F x) :
+    v * WilsonBlockElimination.expectation volume ⟨fun x => Real.exp (-A x), by fun_prop⟩ F ≤
+      B + b ^ 2 / (4 * κ) + (Fintype.card ι : ℝ) * (5 / 2 + 16 * Real.log (1 + L)) := by
+  have hlower (x : ι → SU2) : A q - B - b ^ 2 / (4 * κ) ≤ A x - v * F x := by
+    have hsq : b * d x - κ * d x ^ 2 ≤ b ^ 2 / (4 * κ) := by
+      apply (le_div_iff₀ (by positivity : 0 < 4 * κ)).mpr
+      nlinarith only [sq_nonneg (2 * κ * d x - b)]
+    linarith only [hB x, hsq]
+  have h := haar_cavity_expectation_le_of_chord_bound A F q hL hA hlower
+  linarith only [h]
 
 end HaarEntropy
 
