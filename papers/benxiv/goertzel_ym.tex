@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a0807e322b3b176849d063cab0dc11e312e0b858/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -69,7 +69,10 @@ in depth and volume, with winding holonomies retained. The nonlinear
 estimates at large inverse coupling have fixed depth. Lean verifies
 local exponential moments and a positive selected Hessian under the
 full pinned Haar law at curved retention with thermal held logs,
-including the score variance and Haar contacts.
+including the score variance and Haar contacts. At flat retention
+and aligned pins, a full-Haar analytic comparison retains the
+complete winding source and matches the selected Hessian to its
+quadratic Schur form up to a volume-independent additive error.
 
 The analytic comparison at three kernels matches the regular bulk to
 the completed reference while retaining the uncut older trial.
@@ -53470,9 +53473,371 @@ contacts is bounded by the two current squared masses times
  \ >\ \frac{388}{1000}\ >\ \frac38 .
 \end{equation}
 This defeats a simultaneous use of the earlier separated allowance.
-The full-shift allowance in \eqref{eq:ym-odd-row-compensated-reserve}
-still requires the sourced exterior bound. Finite Fourier probes
-through depth five support that test.
+The full-Haar estimate below controls the signed comparison by
+optimizing the joint rotation. It uses the actual contact of that
+rotation.
+
+\paragraph{Full-Haar sourced reserve at flat retained fields.}
+\label{par:ym-sourced-flat-full-reserve}
+Fix a history index \(0\leq j\leq18\), so there are \(j+1\)
+normalized kernels of width \(4\beta\). Let \(V\) be any flat retained
+field, allowing nontrivial holonomy. Pin an arbitrary set \(P\) of
+current roots to identity and integrate all complementary roots
+with their product Haar measure. Keep the complete source
+\(t\beta' E_{k,T}\), with \(0\leq t\leq\sigma_E\) and
+\(0\leq\beta'\leq\beta\). Let \(G_P\) be minus the log marginal
+density in the selected log coordinates, including their Haar
+Jacobian. Let \(H\) denote the Hessian at all roots aligned of the
+joint cost relative to Haar, with the source and every exact kernel
+normalizer. For a history direction \(Y\) write
+\(M(Y)=\sum_i\|Y_i\|^2\), \(M_{\rm cur}(Y)\) for its current part,
+and \(\Gamma(Y)=\texttt{gram}(n,j,4,V,Y)\).
+With \(\gamma=\texttt{currentRate}=4/(589896\pi^2)\) and
+\(h_j=\texttt{curvedHessianRate}(4,j)\), the two aligned inequalities
+are \(\gamma M_{\rm cur}\leq\Gamma\) and \(h_j M\leq\Gamma\).
+In \ymlean{WilsonCurvedCurrentKinetic},
+\path{sourcedLogHamiltonian_hessian_difference_le_current} bounds
+the absolute source contact by \(\beta M_{\rm cur}/10^9\) on the
+current chart. The aligned theorem
+\path{sourcedLogHamiltonian_hessian_ge_flat_gram} gives
+\((99/100)\beta\Gamma+(2/3)M\) for the sourced log Hamiltonian.
+Subtracting the full log-Haar contact \(2M/3\) gives the lower
+bound for \(H\). The upper bound
+\(H[Y,Y]\leq257\beta M(Y)\) follows from
+\ymlean{WilsonHistoryHessianUpper} and the same source debit at the
+thermal floor below.
+
+The analytic estimates that follow give constants \(E_j<\infty\)
+and \(B_j<\infty\), chosen before volume, \(V,P,k,T,t,\beta'\)
+and directions, such that for every \(\beta\geq B_j\),
+\begin{align}
+\left|G_P''(0)[A,A]-\min_{Y|_P=A}H[Y,Y]-\frac23 M(A)\right|
+   &\leq E_j M(A),\notag\\
+G_P''(0)[A,A]&\geq
+     \left(\frac{\beta\gamma}{2}+\frac23\right)M(A).
+\label{eq:ym-sourced-flat-full-reserve}
+\end{align}
+Here \(M(A)=\sum_{i\in P}\|A_i\|^2\). The measure in this estimate
+is the full normalized pinned Haar law \(\nu\). The second
+inequality uses the depth-independent current rate. Its sufficient
+inverse-coupling threshold uses the history index.
+
+\emph{The regular interior of the actual pair law.}
+Use the projected root distance \(d_0\) and exponential count
+\(N_j(a)\) of \eqref{eq:ym-sourced-full-root-moment}.
+Let \(K_0=16777216(1+4)\), \(D_0=4194304+64e^2\), and use
+\[
+ r_j=\min\{1/528,\ h_j/(8K_0)\},\qquad
+ \beta\geq\max\{1,8D_0/h_j\}.
+\]
+If both replicas are good at radius \(r_j\) on the factor collar
+of an interior, that interior has the same primitive compressed
+Hessian as the configuration with all farther exterior roots set
+to identity. This is the collar equality of
+\ymlean{WilsonHistoryHessianUpper}. On the regular product the
+primitive Hessian differs from \(\beta\Gamma\) in absolute quadratic
+form by at most \((\beta K_0r_j+D_0)M\), by the classical variation
+and log-Hamiltonian error estimates in
+\ymlean{SU2WilsonAveragedSmallFieldHessian}.
+
+In the source Hessian keep the actual far exterior values.
+A physical current link is a unit-quaternion translate of at most
+one current root. The \(m\)-th derivative of the exponential in
+imaginary quaternion directions has norm at most the product of
+the \(m\) directional norms. Indeed the differentiated exponential
+is the sum over their \(m!\) orders of products of unit forward
+exponentials and the inserted directions, integrated on the
+ordered simplex of volume \(1/m!\). The inactive roots give
+constant unit letters. Conjugation of a quaternion is linear
+and isometric. The product derivative estimates for the source
+therefore hold for directions supported inside the regular
+interior with arbitrary fixed group elements outside. In
+particular the absolute counting-mass cost is bounded by the
+same \path{referenceHessianBudget} used in
+\path{integerEnergy_hessian_bound}. For each integer pair of
+path cost \(L\) the second derivative is bounded by
+\(9\,\texttt{pairMajorant}(2)\) times the squared directional mass
+on its support. Charging each root to the physical link it
+determines uses \path{integerPair_incidence} with order two, which
+includes the extra \(L\) from translated anchors. The selected
+Wilson term uses at most four reads per plaquette and six
+plaquettes per link. The frozen rate thus costs at most
+\(\beta M_{\rm cur}/10^9\leq\beta\Gamma/100\).
+The literal compressed form at the regular interior is consequently
+at least \(\beta h_j M/2\) and its diagonal blocks are bounded above
+by \(257\beta\). The same holds at each exterior obtained by patching
+roots to identity along arcs. Every exterior read of a primitive
+factor meeting the interior stays inside its original regular cap.
+
+For quantitative weighted estimates let \(\delta=\texttt{factorDecayRate}\)
+and \(a_0=\min\{1/16,\delta/1024\}\). For each factor \(f\) use its
+actual support \(S_f\), a size bound \(l_f\), and coefficient \(c_f\)
+as follows. A primitive factor uses \(l_f=33,\ c_f=1\).
+A selected source plaquette uses \(l_f=4,\ c_f=2\sigma_E\lambda_W\).
+A source pair uses \(l_f=L,\ c_f=\sigma_E\texttt{pairMajorant}(0)\),
+with the frequencies and plaquette of that pair. Empty supports
+can be omitted from rows. All the absolute incidence sums
+\(\sum_{f:i\in S_f}c_f(1+l_f)^m e^{a_0\operatorname{diam}S_f}\)
+are bounded by
+\[
+ I_m=67\cdot34^m e^{4a_0}
+      +12\sigma_E\lambda_W\,5^m e^{4a_0}
+      +6\sigma_E\,2^m\,\texttt{pairBudget}(m+1).
+\]
+The primitive incidence is at most \(67\) with range four.
+For the pair use \(\operatorname{diam} S_f\leq4L\), the bound
+\((1+L)^m\leq2^m L^m\) and
+\path{integerPair_incidence_all} in \ymlean{WilsonConditionalWinding}.
+The roots' distances are projected to the retained lattice.
+These coefficient rows also justify uniform convergence of the
+needed differentiated source series in every finite volume.
+
+The absolute mixed-entry row of the literal compressed Hessian,
+weighted by \(e^{a_0d_0}\), is at most \(\beta W\) with
+\(W=512\cdot2212\,e^{4a_0}+I_3\). The primitive row uses
+the regular quadratic upper form by polarization and the
+collar count. The source mixed entries, after the unit-letter
+differentiation, cost at most \(\beta c_f l_f^2\) each.
+The extra factor \(l_f\) counts the other root.
+Set \(a=a_0\min(1/2,h_j/(4W))\) and \(\eta=a/8\).
+For \(w_i=e^{a\phi(i)}\) with \(\phi\) projected \(1\)-Lipschitz,
+the difference of the mixed weighted form from the ordinary form
+on \(wY\) costs at most \(\beta (a/a_0) W M(wY)\).
+Use \(e^{a d}-1\leq(a/a_0)(e^{a_0d}-1)\) and the symmetric
+row bound. Thus the mixed form has lower coefficient
+\(\beta h_j/4\). The same weighting costs at most this debit
+on the aligned group Hessian \(H\). The log-Haar subtraction
+is diagonal, so it contributes zero to the weighting error.
+On the free principal block the weighted aligned group
+bound is at least \(\beta h_j/2\).
+
+\emph{Spatial covariance with the exterior integrated.}
+The regular Neumann argument
+\eqref{eq:ym-regular-weighted-neumann-cov} now has ratio
+\(K=1028/h_j\). With \(w=e^{a d_0(\cdot,X)}\) it gives decay
+at rate \(8\eta\) between any two nonempty finite supports
+\(X,Y\), including disconnected supports.
+The total first held-root score is bounded by \(\beta S_0\)
+with \(S_0=3000 I_3\). Global mixed contacts of a normalized
+primitive factor cost at most \(3000\beta^2\), by the
+numerator and normalizer differentiation in
+\eqref{eq:ym-sourced-exterior-log-derivs}. Source contacts use the
+unit word estimate. The score row also pays the square root
+of support cardinality and the exponential of its diameter.
+For the weighted second derivative of an exact patched interior
+log partition use \(J_0=S_0+K S_0^2\) in
+\eqref{eq:ym-sourced-exterior-log-derivs}. This follows by adding
+the direct contact row and the Neumann covariance of the two
+supported score sums. The distance between their supports differs
+from the distance between the held roots by at most the sum of
+their diameters.
+
+In \eqref{eq:ym-sourced-full-root-moment} use \(u_V=u_P=0\) and
+its constants \(H_g,\sigma_g\) at the fixed history index.
+The union of the two replicas' failures has inclusion
+probabilities bounded by \(b_\beta^{|B|}\) for each required
+finite set \(B\), where
+\(b_\beta=2e^{H_g-\tau\beta}\), \(\tau=\sigma_g(1-\cos r_j)>0\).
+Put
+\[
+ Q(R)=N_j(\eta/4)e^{\eta R/4},\quad
+ C_L=\pi S_0+\pi^2 J_0 N_j(\eta)e^{7\eta},\quad
+ D_M=2+2\pi K S_0 N_j(\eta)e^{7\eta}.
+\]
+Use the exact pair identity and flags from
+\eqref{eq:ym-sourced-pair-covariance}--\eqref{eq:ym-sourced-exterior-connection}.
+The short exterior factors belong to single short bad components.
+The log partition shells have envelopes \(C_L\beta^2e^{-7\eta m}\).
+The exterior-only source flags have caps \(4\beta c_f\).
+At step weight \(e^{3\eta d_0}\), the total candidate row is at most
+\[
+ \Lambda(\beta)=Q(12)e^{36\eta}
+ +\frac{4C_L\beta^2 e^{24\eta} Q(4)^2}{1-e^{-\eta/2}}
+ +4\beta Q(4)^2 e^{24\eta} I_2.
+\]
+Here a shell step buys two radius-\((m+4)\) ball counts and distance
+at most \(2(m+4)\). A source step buys one radius-four ball at
+each end, a choice in \(S_f\), and distance at most
+\(\operatorname{diam} S_f+8\). The charge \(I_2\) covers these
+incidences since \(3\eta\leq a_0\).
+The deterministic supersets of labels and the exact switching
+law are the same as in the two-kernel argument. A simple path
+uses distinct failed roots and flag labels. It therefore pays
+the product of flag caps and \(b_\beta\) per failed root.
+If \(\beta\) is at least
+\[
+ B_{\rm cov}=\max\{1,(4/\tau)^2,\
+                2(H_g+\log(4\Lambda(1)))/\tau\},
+\]
+then \(b_\beta\beta^2\Lambda(1)\leq1/2\), using
+\(2\log\beta\leq2\sqrt\beta\leq\tau\beta/2\).
+
+For a supported bounded mark \(F\), form the mean shells by patching
+outside the radius-\(m\) neighborhood of \(X\) to identity.
+The change at a root \(i\) outside \(X\) is the covariance with
+its held-root score. The rate \(8\eta\) and its score row give
+the cap \(K S_0\beta\sqrt{|X|}\|F\|_\infty e^{-8\eta d_0(i,X)}\)
+per unit arc. Summing arcs gives the two-copy shell cap
+\(D_M\beta |X|^{3/2}\|F\|_\infty e^{-7\eta m}\), including the
+base shell. For a pair of shells \(m,l\) about \(X,Y\), switching
+cancels their product unless a bad path joins their sign supports.
+The initial bad root then costs at most
+\(|X|Q(m+4)b_\beta\), the path sum costs at most two, and
+the distance weight supplies
+\(e^{-3\eta(d_0(X,Y)-m-l-8)}\).
+The remaining shell ratios are \(e^{-15\eta/4}\) and \(e^{-4\eta}\).
+Together with the interior covariance this gives
+\begin{equation}\label{eq:ym-sourced-flat-full-cov}
+\begin{aligned}
+ |\operatorname{Cov}_{\nu}(F,G)|
+ &\leq C_{\rm cov}(|X|\,|Y|)^3 e^{-3\eta d_0(X,Y)}
+     \|F\|_\infty\|G\|_\infty,\\
+ C_{\rm cov}&=K+
+ \frac{D_M^2 Q(4)e^{24\eta}}{(1-e^{-15\eta/4})(1-e^{-4\eta})}.
+\end{aligned}
+\end{equation}
+This includes overlap, with \(d_0(X,Y)=0\), and is zero for a
+constant mark. Both conditional means use the exact complete
+source and normalizers. Clipping two marks of \(L^4\) norm one
+at \(e^{3\eta d_0(X,Y)/4}\) gives the \(L^4\) version with
+constant \(C_{\rm cov}+2\) and rate \(v=3\eta/4\).
+Each clipping error in \(L^2\) is at most the reciprocal of the
+clipping threshold. Cauchy--Schwarz controls the two covariance
+errors with those \(L^2\) norms.
+
+\emph{Translation, the score variance, and the contact.}
+For any joint direction \(Y\), move selected roots along
+\(\exp(x A_i)\), \(A=Y|_P\), and free roots along
+\(\exp(xY_i/2)U_i\exp(xY_i/2)\). The latter changes preserve
+product Haar for every \(x\). Write \(S_f,C_f\) for the score
+and contact of a factor of the translated group cost, and
+\(w_f=\max_{i\in S_f}\|Y_i\|\). Write \(y_i=\operatorname{Im}U_i\)
+on the free roots, extended by zero on the pins. Its free first
+jet at identity is the log-coordinate first jet. Define the
+remainders \(R_f=S_f-S_f(1)-DS_f(1)[y]\) and take the linear
+contact term \(L_f=DC_f(1)[y]\). For the primitive factors use
+\path{factorGroupRay_full_remainder_bounds} and
+\path{shiftedContact_linear_le} in \ymlean{WilsonSelectedFactorResponse}.
+The mixed free-and-translation derivative of a symmetric
+rotation at identity is \((XY+YX)/2\) in quaternion coordinates.
+It agrees with the mixed derivative of \(\exp(X+Y)\).
+Thus the sum of the \(DS_f(1)\) acts by \(H[Y,\cdot]\)
+on free directions.
+
+For the source factors the same orders admit global bounds.
+On the segment from \(1\) to \(U_i\) use their quaternion
+polynomials, with inversion on the group extended by conjugation.
+Every interpolating quaternion has norm at most one. For a word
+of length \(l_f\), the absolute product-rule bound after \(b\)
+translation derivatives and \(c\) segment derivatives costs
+\(l_f^{b+c} w_f^b\max_i\|U_i-1\|^c\). The two half-rotations
+on each occurrence have total speed at most \(w_f\).
+Expand the product of two chords into four terms for a source
+pair. Its absolute coefficient sum is bounded by
+\(\texttt{pairMajorant}(0)\). The real part of
+\(U_i-1-y_i\) has magnitude \(\|U_i-1\|^2/2\).
+Taylor along the segment therefore costs
+\(\beta c_f(1+l_f)^3 w_f \sum_{i\in S_f}\|U_i-1\|^2\)
+for \(R_f\), and \(\beta c_f(1+l_f)^4 w_f^2\) times the same
+sum for \(C_f-C_f(1)-L_f\). The linear contact coefficient
+is bounded by \(\beta c_f(1+l_f)^3w_f^2\) in the sup norm.
+These bounds include arbitrarily long winding words, with their
+literal order.
+
+Let \(J_*\) be the maximum of one and the four module constants
+\path{jetCoefficient}, \path{scoreRemainderCoefficient},
+\path{contactQuadraticCoefficient} and \path{contactTailCoefficient}.
+For \(p=1,2,4\), let \(D_p=2(p!e^{H_g})^{1/p}/\sigma_g\).
+The singleton source moment gives
+\(\big\|\beta\,\|U_i-1\|^2\big\|_{L^p(\nu)}\leq D_p\).
+Minkowski on each support and the factor estimates give
+\begin{align*}
+ \|R_f\|_p &\leq J_* D_p c_f(1+l_f)^4 w_f
+                      &&(p=1,4),\\
+ \mathbb E_\nu |C_f-C_f(1)-L_f|
+     &\leq J_*(D_1+D_2^2)c_f(1+l_f)^5w_f^2,\\
+ |DC_f(1)[z]|&\leq J_*\beta c_f(1+l_f)^3 w_f^2\|z\|_\infty .
+\end{align*}
+Using singleton moments here keeps the cost polynomial in the
+cardinality of a winding support.
+
+The mean of \(y\) has a stronger bound on this law. The first
+group derivative at alignment vanishes at every flat retained
+field. The finest Wilson factors have identity holonomy, each
+kernel has all paths aligned with its output, and its radial
+normalizer has zero first derivative along unit input rotations
+there. The source's transported chords vanish even with winding
+holonomy, so its first derivative also vanishes. Translate one
+free root at unit speed in an arbitrary direction. Haar
+invariance gives zero expectation of its score. The score
+identity above then gives \(H_{\rm free}\mathbb E_\nu y=-b\),
+with \(\|b\|_\infty\leq J_*D_1 I_4\) from the sum of the
+score remainders for a single-root direction. The weighted
+coercivity of \(H_{\rm free}\) applied to a unit column of
+its inverse at root \(i\) with weight \(e^{a d_0(i,\cdot)}\)
+bounds its weighted counting \(L^2\) norm by \(2/(\beta h_j)\).
+Thus Cauchy--Schwarz and symmetry give
+\[
+ \beta\|\mathbb E_\nu y\|_\infty
+   \leq D_y=2J_*D_1 I_4\,\sqrt{N_j(2a)}/h_j .
+\]
+This step uses the full pinned law for the integration by parts.
+It controls the affine contact also at flat fields with winding.
+The mean contact consequently differs from \(H[Y,Y]\) by at most
+\(J_*[(D_1+D_2^2)I_5+D_y I_3] M(Y)\).
+
+Choose the unique minimizing extension \(Y|_P=A\) for \(H\).
+The bound by the extension zero off \(P\) gives
+\(M(Y)\leq (260/h_j)M(A)\). The free linear score now
+vanishes by stationarity. Its total variance is that of
+\(\sum_f R_f\), since the aligned score is constant.
+For the \(L^4\) form of \eqref{eq:ym-sourced-flat-full-cov},
+put \(u_f=c_f(1+l_f)^7\). The \(u_g\) row weighted by
+\(e^{-v d_0(S_f,S_g)}\) is at most
+\(|S_f|N_j(v)I_7\) by summing over a pair of roots in the supports
+and applying the incidence row at the second root. Using
+\(2w_fw_g\leq w_f^2+w_g^2\) and the incidence row \(I_8\) gives
+\[
+ \operatorname{Var}_{\nu}\Bigl(\sum_f R_f\Bigr)
+  \leq (C_{\rm cov}+2)(J_*D_4)^2 I_7 I_8 N_j(v) M(Y).
+\]
+The factor series and its derivative series converge absolutely
+on the compact finite-volume group space, so truncation gives
+the same bounds for the complete cost.
+
+Differentiating the unchanged full Haar partition and adding
+the selected Haar contact gives
+\(G_P''=\mathbb E_\nu\sum_f C_f-
+\operatorname{Var}_\nu(\sum_f S_f)+2M(A)/3\).
+The first line of \eqref{eq:ym-sourced-flat-full-reserve} holds
+with \(E_j\) equal to \(260/h_j\) times the sum of the displayed
+contact and variance coefficients. For the second line take
+\(B_j=\max\{B_{\rm cov},8D_0/h_j,4E_j/\gamma\}\), using
+\(\Gamma(Y)\geq\gamma M(A)\).
+The comparison also applies to the sourced classical precision
+\(H_{\rm cl}=\beta\Gamma-t\beta'E_{k,T}''(0)\). The kernel
+normalizer contact obeys
+\(0\leq H-H_{\rm cl}\leq4194304 M\) by
+\ymlean{WilsonCurvedHistoryHessian}. The minimizer of
+\(H_{\rm cl}\) has mass at most \(260 M(A)/h_j\) by the same
+upper and lower forms. Thus replacing \(\min H\) by
+\(\min H_{\rm cl}\) adds at most \(4194304\cdot260/h_j\)
+to the additive comparison coefficient.
+In particular, at identity retention the exterior score variance
+for the odd-row shift in \eqref{eq:ym-odd-row-compensated-reserve}
+is at most its actual mean translated contact less
+\(\beta\gamma M(A)/2\), by the exact covariance tower.
+The signed reserve here uses the full joint quadratic comparison.
+To see the depth cost, set \(F_j=\texttt{confinementFactor}(4,j)\).
+Since \(\sigma_g=(16F_j)^{-1}\) and \(1-\cos r_j\leq r_j^2/2\),
+the displayed sufficient threshold \(B_{\rm cov}\) is at least
+\((512\pi^4 K_0^2 F_j^3)^2\). The recurrence for \(F_j\) grows
+exponentially in \(j\), so this estimate has a logarithmic depth
+horizon even if the sourced moment extends to larger \(j\).
+The regular curved retained backgrounds, connected region
+activities with their required normalizers, and a depth range
+that grows linearly in the starting inverse coupling are
+further obligations.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -62237,10 +62602,15 @@ the half-radius obstruction are in
 comparison used in the analytic
 \hyperref[par:ym-localized-current-reserve]{selected current reserve}.
 \ymlean{WilsonCurvedCurrentKinetic} identifies the flat Gram
-reserve and transfers the curved Gram comparison to the actual
-sourced group Hessian at alignment. The geometric comparison
-and the full-Haar signed reserve \eqref{eq:ym-sharp-sourced-current-reserve}
-are analytic. The Gaussian forest calculation
+reserve, checks the current-supported debit of the full winding
+Hessian and keeps \(99/100\) of the aligned Gram with log-Haar
+contact. It transfers the curved Gram comparison to the aligned
+two-kernel sourced group Hessian. The geometric comparison and
+the full-Haar signed reserve \eqref{eq:ym-sharp-sourced-current-reserve}
+are analytic. The full-Haar covariance and additive Schur comparison
+in \eqref{eq:ym-sourced-flat-full-cov} and
+\eqref{eq:ym-sourced-flat-full-reserve} are analytic at flat retention
+and aligned pins for up to 19 kernels. The Gaussian forest calculation
 \eqref{eq:ym-warm-forest-normalization}--\eqref{eq:ym-warm-forest-connected-row}
 retains the stationary cost and determinant and uses fixed exterior
 data. It supplies the analytic live-support count for the warm

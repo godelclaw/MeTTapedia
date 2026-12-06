@@ -2097,7 +2097,13 @@ and pays the source contact pointwise. It applies to simultaneous
 last-direction leaves at identity retention. A
 [rational staggered trial](../../tools/yang-mills/conditional_reserve_certificate.py)
 with `--staggered` verifies that the earlier allowance fails for this
-sector. The full sourced exterior variance remains explicit.
+sector. A full-Haar comparison at flat retention and zero selected
+logs proves spatial covariance decay and a positive signed reserve
+for up to 19 normalized kernels, including every winding source factor.
+The optimal joint translation cancels the affine free score. The
+additive error and sufficient coupling floor are uniform in volume
+at each depth. The reserve for the running step still requires
+regular curved retention and normalized connected regional activities.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

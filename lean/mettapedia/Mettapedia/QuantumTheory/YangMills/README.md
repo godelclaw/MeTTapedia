@@ -4779,16 +4779,16 @@ The charge is integrable under the actual sourced two-step
 law using the selected-set sources at those two fixed levels.
 
 [WilsonCurvedCurrentKinetic.lean](WilsonCurvedCurrentKinetic.lean)
-checks the leading `4*gamma` current-mass reserve of the exact
-Gram at every flat retained background. Given the localized
-curved Gram bound, it gives `2*beta*gamma` current mass plus
-the complementary mass reserve for the actual aligned sourced
-group cost. The paper obtains the curved Gram bound in local
-gauges with a squared box cover and proves the selected reserve
-under the full Haar complement by symmetric translation and a
-spatial variance bound. A Gaussian forest expansion of the
-exact warm fluctuation normalizer pays connected live supports
-at fixed exterior.
+checks the current-mass and full-history lower bounds of the exact
+Gram at every flat retained background. The complete source Hessian
+costs at most \(\beta/10^9\) times current mass on the regular chart.
+At flat alignment, the sourced log Hamiltonian retains
+\((99/100)\beta\) times the Gram plus the exact \(2/3\) Haar contact.
+The source comparison is uniform in volume, history depth, flat
+holonomies and the source index and support. Given the localized
+curved Gram bound, the two-kernel group cost also has separate
+current and complementary mass reserves. The paper obtains that
+bound in local gauges with a squared box cover.
 
 [WilsonWindingSupportBudget.lean](WilsonWindingSupportBudget.lean)
 proves the exponentially weighted square row of the actual integer
@@ -8199,8 +8199,15 @@ The analytic sourced estimate has good coefficient \(17s/40\)
 before explicit exterior debits, and the source contact has a
 pointwise volume- and depth-uniform bound. An exact rational staggered
 trial defeats the smaller \(3s/8\) allowance under the actual sourced
-law at depth three. The new exterior variance and general retained
-backgrounds remain open.
+law at depth three. The full-Haar comparison in the paper uses the
+minimizing translation of all free roots. At any flat retention and
+zero selected logs, for histories of up to 19 kernels, it proves
+exponential covariance decay and an additive Schur comparison for the
+actual sourced selected Hessian. The resulting signed lower coefficient
+is \(\beta\,\texttt{currentRate}/2+2/3\) on selected current mass.
+The rate, error constant and sufficient coupling floor are fixed before
+volume and pins at each depth. General retained backgrounds and
+normalized connected regional activities for iteration remain open.
 
 [WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
 majorizes the mixed log-history Hessian entries divided by \(\beta\)
