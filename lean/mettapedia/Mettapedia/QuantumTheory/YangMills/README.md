@@ -5322,6 +5322,21 @@ fixed-angle bad regions with a buffer and four declared responses using
 the complete common source. In the nested slab calibration, positive
 residual pressure persists at zero incremental exterior energy, so
 retaining the outer-boundary charge is necessary for that comparison.
+`classical_pinned_weighted_potential_le` charges an arbitrary weighted
+selection at its largest weight times the action excess, keeping the
+individual boundary loads. In [WilsonMatchedCollar](WilsonMatchedCollar.lean),
+`matched_log_ratio_abs_le_of_conditioned_defect` uses guard probabilities
+and conditional mean defects under the two normalized weights to bound
+the log of the original uncapped ratio in absolute value. The analytic
+application pays the nested ratio with two regular collars in the
+original sourced posterior. At the original thermal angle, Haar
+stationarity gives a normalization price per root tending to zero
+for thermal holds in a logarithmic collar. This pays buffered physical
+bad cells at the first generated step for all flat next holonomies.
+The declared response bounds allow arbitrary distant holds. Exact
+pairing with the reference marginal pays touching rough roots in a
+single enlarged region. The cross-region and long-range supported
+reconstruction and the full signed reserve remain open.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

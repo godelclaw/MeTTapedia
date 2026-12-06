@@ -1944,7 +1944,17 @@ both normalized kernels and the complete common winding source. It also
 pays fixed-angle bad inclusions with a buffer and their four declared
 ordered responses. The [nested slab calibration](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedOverlap.lean)
 shows that the residual from changing masks requires an outer-boundary
-charge. The signed thermal comparison remains open.
+charge. The [matched partition comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedCollar.lean)
+uses a guarded mean under each of the two normalized weights. The
+manuscript pays the residual when both masks have regular collars by
+charging the added-root action excess and a spatially weighted outer
+load in the original sourced posterior. Haar stationarity then gives
+a normalization price per root tending to zero at the original thermal
+angle, and an exponential price for buffered physical bad cells at flat
+next retention. The reference marginal cancels the smaller divisor in
+the exact paired density. This pays touching rough roots inside a single
+thermally enlarged region. Connected supported coefficients across
+regions and the full signed reserve remain open.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to
