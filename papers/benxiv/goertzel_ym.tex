@@ -45,7 +45,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \date{6 December 2026}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2fd208eef74806fd5610a9fc9b44d52e7a454f30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2fd208eef74806fd5610a9fc9b44d52e7a454f30/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/64ee0aae896c56e0881a24de88733e314a4683f9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -55008,6 +55008,186 @@ and holds at fixed history length. The supported reference
 comparison for those physical sectors and the signed reserve
 across rough regions remain open.
 
+\paragraph{Cold insertions in fixed rooted coordinates.}
+\label{par:ym-fixed-chart-cold}
+Use the actual two-kernel regular fiber of
+\hyperref[par:ym-protected-cold-forest]{the full Haar expansion}, with
+both widths \(4\beta\), the complete selected source and the same
+thermal bounds on held logs and retained plaquette chords. Fix the
+retained field, free projection and values of the holds. Set the free
+logs to zero to define \(U^0\) in the original rooted coordinates.
+Write \(x_i=\sqrt\beta\log u_i\) for a free relative root \(u_i\) in
+those coordinates. All translations below are in the Gaussian
+calculation. The group words, cutoff arguments and principal domains
+use the original \(u_i\).
+
+Subtract the value and linear Taylor term of every group factor at
+\(U^0\) in the principal log coordinates. Separate the long source
+pairs at \(L_\beta\) as in the full Haar expansion. A long label keeps
+its entire Taylor difference \(h_f(x)-h_f(0)-Dh_f(0)x\) in its
+exponential. The constant and total force \(g\) include all pairs.
+The fourth length moment and the regular aligned chord bound in
+\eqref{eq:ym-rooted-tempering-jets} give \(\|g\|_\infty\leq C_g p\).
+Indeed at the all-zero aligned logs the mismatch rows have zero
+force and each differentiated squared curvature brings one regular
+chord. Bounded short third rows and the full source second row charge
+the change to the small held logs. Scaling the derivative to the
+\(x\) variables gives the stated factor \(p\).
+
+The regional allocation of
+\path{WilsonHistoryRegionalAllocation.fixedCost_regionalBoxes}
+supplies the nonnegative short factors at the aligned lift with the
+holds set to zero. At that lift the box and residual factors have zero
+value and derivative. At \(U^0\) their Taylor differences are bounded
+below by \(-\beta a_f\sum_{i\in S_f}\psi(u_i)\), where \(S_f\) lists
+the free roots read by the factor. For small incident increments,
+integrate the third group jets along the change of held base and the
+two increment slots as in
+\eqref{eq:ym-three-kernel-centered-barrier}. For an increment outside
+the fixed small-angle ball, divide the global Lipschitz comparison
+and the first-jet difference by the positive lower bound of the
+incident potential. This costs \(C\epsilon\) in bounded primitive
+incidence. The inherited faces use the positive squared word
+difference and an \(O(\epsilon)\) centered error. In switching from
+imaginary-part to log tangents use
+\(r-\sin r\leq r(1-\cos r)\) on \([0,\pi]\); the primitive and
+inherited first jets at \(U^0\), after normalization by \(\beta\),
+are \(O(\epsilon)\) in bounded incidence. For the short source labels
+one may directly use the full-arc second derivative. Its summable
+squared-speed bound uses the same fourth length moment and spends
+less than \(c/4096\) of the site coefficient, with
+\(c=\mathtt{confinementFactor}(4,1)^{-1}\).
+
+Add these compensating site terms to the corresponding Taylor
+differences and subtract them from the exact site reserve. At the
+thermal floor the remaining site coefficients exceed \(\beta c/4\).
+Extract \(\kappa\|x\|^2/2\), for \(\kappa=c/(16\pi^2)\), using
+\(1-\cos r\geq2r^2/\pi^2\). Keep the free logarithmic Haar factors
+among the short terms. This gives nonnegative \(V_f(x_{S_f})\) with
+zero constant and first jet. The sum of the compensated short factors
+has precision
+\[
+ P=\kappa 1+\sum_f Q_f,\qquad Q_f=D^2V_f(0)\succeq 0,\qquad
+ \kappa1\preceq P\preceq K1.
+\]
+The short Hessian row and its weighted reserve follow from the regular
+log-coordinate estimate preceding \eqref{eq:ym-rooted-tempering-moment}
+at free zero, with the Haar contact and the deletion of the long Hessian
+row included as in the full Haar expansion. In particular \(P^{-1}\) has
+a bounded absolute row. The same geometry and length estimates give
+\begin{equation}\label{eq:ym-fixed-chart-touched-row}
+ L_* =\sup_i\sum_{f:i\in S_f}\sum_{a,b}|(Q_f)_{ab}|<\infty
+\end{equation}
+uniformly, with \(a,b\) the scalar color coordinates. For the boxes
+and inherited faces this follows from bounded size and incidence.
+For a signed source pair of length budget \(b_f\) the sum of absolute
+matrix entries costs \(C(1+b_f)^2\) times its coefficient, since a
+derivative selects a letter. Compensation adds at most one power for
+the number of sites, and the number of placements touching one root
+adds at most one more. Thus the bound uses the fourth length moment,
+including wrapping words.
+
+Set \(C=P^{-1}\), \(\mu=-Cg\), and let \(M=1/\kappa\). The Gaussian
+obtained by completing the affine reference square is
+\(N(\mu,C)\), with \(\max_i\|\mu_i\|\leq C_\mu p\) for a uniform
+\(C_\mu\) in the root Euclidean norm. Its exact prefactor in the
+fiber partition is
+\[
+ e^{-H(U^0)+g^T Cg/2}
+    j_0^{|D|}(2\pi/\beta)^{3|D|/2}(\det P)^{-1/2}.
+\]
+Here \(D\) is the free set and \(j_0=(2\pi^2)^{-1}\). Inside its
+expectation keep every principal-domain indicator, the factors
+\(e^{-V_f+x^T Q_fx/2}\), and every long factor. This is the literal
+Haar integral on the fixed fiber. Any fixed physical cutoff is
+multiplied in as a function of its original word. Conditional
+normalizers or held Haar densities used outside this fiber are the
+same original ones.
+
+\emph{The cost depends on touched rows.}
+For a set \(B\) of cold roots put \(Q_B=\sum_{f:S_f\cap B\ne
+\varnothing}Q_f\). Take square-root rows componentwise over the
+overlap of the affected supports. As in
+\hyperref[par:ym-protected-cold-forest]{the full Haar expansion},
+\(Q_B\preceq P-\kappa1\) gives a covariance Gram cap
+\(q=1-\kappa/K\) on those rows. This cap holds after any convex
+weakening by compatible partitions. The Lean lemma
+\path{real_affine_moment_le_after_blockAverage} in
+\ymprob{GaussianBlockWeakening} also gives
+\begin{equation}\label{eq:ym-fixed-chart-affine-moment}
+  \log\mathbb E_{\mu,C_w} e^{X^TQ_BX/2}\leq
+    \frac{\mu^TQ_B\mu+\operatorname{tr}(Q_B C)}{2(1-q)}.
+\end{equation}
+The diagonal of the row covariance is unchanged in the weakening.
+By \eqref{eq:ym-fixed-chart-touched-row} the numerator is at most
+\(L_*(C_\mu^2p^2+M)|B|\). This charges a factor once even when it
+touches several cold roots. In particular a long halo from
+coordination of the rows does not multiply the shift or trace debit.
+
+Put \(\delta=1-q\), \(u=\delta/(8M)\), \(r=1+\delta/4\) and
+\(r'=r/(r-1)\). For a set \(T\) of distinct roots, join the rows of
+\(\sqrt{r}Q_B^{1/2}\) and \(\sqrt{2ru}\,\Pi_T\), where \(\Pi_T\)
+projects onto all three coordinates at each tested root. They obey
+the same block condition and have Gram cap
+\(r(q+2uM)\leq1-\delta/2\). For
+\(A_T=\{\|X_i\|\geq b_i p\text{ for all }i\in T\}\), \(b_i\geq0\),
+Markov's pointwise exponential bound and H\"older give, for any
+measurable multiplier \(m(X)\),
+\begin{align}
+ \mathbb E_{\mu,C_w}\big[e^{X^TQ_BX/2}\mathbf 1_{A_T}|m(X)|\big]
+ &\leq \|m\|_{L^{r'}(\mu,C_w)}
+  \exp\left(-up^2\sum_{i\in T}b_i^2\right.\notag\\
+ &\qquad\left.+\frac{L_*(C_\mu^2p^2+M)|B|
+              +2u(C_\mu^2p^2+3M)|T|}{\delta}\right).
+ \label{eq:ym-fixed-chart-cold-moment}
+\end{align}
+Here \(\operatorname{tr}(\Pi_T C\Pi_T^*)\leq3M|T|\).
+The cold factors retain \(e^{-V_f}\leq1\) and their principal
+indicators. Taking \(T=B\) and a common \(b_i=b_*\) so that
+\(u b_*^2\geq 1+[L_*(C_\mu^2+M)+2u(C_\mu^2+3M)]/\delta\)
+gives a price \(e^{-p^2|B|}\) in the Gaussian expectation, since
+\(p\geq1\). This is an auxiliary cold cutoff in the fixed chart.
+All constants precede the volume, free mask and regular data, and
+the halo cardinality remains a separate geometric support charge.
+
+\emph{Local changes of the Gaussian parameters.}
+The estimate tolerates complex variations during a Gaussian
+interpolation with all the compact group factors kept real. For
+\(K^{-1}1\preceq C_w\preceq M1\), let a complex symmetric matrix
+\(E\) be supported on \(J\times J\) in scalar coordinates, and
+let \(h\) be a complex vector supported on \(J\). Require
+\(K\|E\|\leq d=(8r')^{-1}\). Use the Gaussian density ratio
+\(m=dN(\mu+h,C_w+E)/dN(\mu,C_w)\) defined by the analytic square
+root at \(E=0\). Put \(Z=C_w^{-1/2}EC_w^{-1/2}\),
+\(a=C_w^{-1/2}h\), and \(\xi=C_w^{-1/2}(X-\mu)\).
+All perturbations act in the span of \(C_w^{-1/2}e_i\) for
+\(i\in J\), of real dimension \(|J|\). The determinant factor is
+bounded by \((1-d)^{-|J|/2}\). The exponent of the ratio is
+\[
+ -\tfrac12\xi^T((1+Z)^{-1}-1)\xi
+   +\xi^T(1+Z)^{-1}a-\tfrac12 a^T(1+Z)^{-1}a.
+\]
+Use \(\|(1+Z)^{-1}-1\|\leq2d\), \(\|(1+Z)^{-1}\|\leq2\), and
+\(2r'\|a\|s\leq s^2/8+8(r')^2\|a\|^2\), with \(s\) the norm
+of the projection of \(\xi\) to that real span. The Gaussian
+moment for \(e^{s^2/4}\) then proves
+\begin{equation}\label{eq:ym-fixed-chart-complex-affine}
+ \|m\|_{L^{r'}(\mu,C_w)}\leq
+ (1-d)^{-|J|/2}2^{|J|/(2r')}
+       e^{(1+8r')K\|h\|^2}.
+\end{equation}
+Equations \eqref{eq:ym-fixed-chart-cold-moment} and
+\eqref{eq:ym-fixed-chart-complex-affine} give a common majorant on
+smaller complex disks. Dominated integration there gives analyticity
+in the Gaussian parameters for each fixed product of the cold
+indicators and bounded real factors on its declared supports.
+This calculation keeps the primitive group factors and their
+normalizers exact, including at a fluctuating path mean of zero.
+It concerns the regular retained fiber with thermal holds. A
+supported series for the complete boundary dependence and comparison
+to the prescribed regional reference are still needed for the
+connected activity norm and the full signed reserve.
+
 \paragraph{The rough boundary rectangle in the actual paired law.}
 \label{par:ym-rough-paired-pressure}
 Use the two actual width-\(4\beta\) kernels in independent rooted
@@ -69962,6 +70142,14 @@ four-response bound for two marked regions in
 \hyperref[par:ym-two-paired-regions]{the paired comparison} are analytic.
 They use the actual first-generated posterior at flat next retention
 and retain the exact regional reference weights.
+
+\ymprob{GaussianBlockWeakening} proves trace preservation under block
+weakening and \path{real_affine_moment_le_after_blockAverage}. The
+application in \hyperref[par:ym-fixed-chart-cold]{fixed rooted coordinates}
+is analytic. It gives the exact affine reference representation of the
+regular retained two-kernel fiber and a per-cold-root price for the
+affected quadratic rows. Its complex Gaussian bound keeps the group
+factors at their original arguments.
 
 \ymlean{WilsonMatchedOverlap} proves the full quadratic minimum
 on the common slab fibers and verifies the exact inverse filter

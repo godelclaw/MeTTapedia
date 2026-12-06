@@ -2171,8 +2171,12 @@ possibly overlapping cap sets. The same holds for the actual
 good-cell cutoffs on cells whose center chords are at most a
 quarter of the cutoff threshold. When center chords exceed
 the threshold by a fixed fraction, the kept good restriction
-instead has a thermal cost. The prescribed rough-region
-comparison remains open.
+instead has a thermal cost. The affine extension bounds the Gaussian
+moment by the mean energy and covariance trace of the affected rows.
+In fixed rooted coordinates the paper uses this to suppress auxiliary
+cold insertions under the same two-kernel regular fiber, including
+local complex variations of the Gaussian parameters. The prescribed
+rough-region comparison remains open.
 [Paired boundary normalizers](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 have a connected mass bound under their actual weights, including
 through rough components. The paper gives the sourced four-response

@@ -5346,6 +5346,14 @@ four ordered responses and decays exponentially in their separation.
 The smooth ratio estimate also allows globally thermal retained plaquette
 chords and fixed thermal current pins. The connected supported
 reconstruction and full signed reserve remain open.
+[GaussianBlockWeakening](../../ProbabilityTheory/GaussianBlockWeakening.lean)
+bounds affine quadratic insertions after compatible block weakening by
+the selected mean energy and the original row covariance trace. The
+paper keeps the Wilson and cutoff factors in their fixed rooted
+coordinates and bounds the cold insertions in the regular fiber's
+exact affine representation.
+The supported expansion of its full boundary dependence and the matched
+reference comparison are still required.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with
