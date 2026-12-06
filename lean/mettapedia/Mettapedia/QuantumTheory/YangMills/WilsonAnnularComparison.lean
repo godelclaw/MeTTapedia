@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryResponse
+import Mettapedia.ProbabilityTheory.FiniteExponentialSources
 import Mettapedia.ProbabilityTheory.GaussianQuadraticSources
 
 /-!
@@ -196,6 +197,39 @@ theorem abs_log_marked_ratio_sub_le
   obtain ⟨hGl, hGu⟩ := abs_le.mp hGlog
   exact abs_le.mpr ⟨by linarith only [hFl, hGu], by linarith only [hFu, hGl]⟩
 
+/-- The two single-region integrals use the same trial as the joint integral.
+A bound on the pointwise logarithmic rectangle passes to these three
+literal trial-relative partition functions. -/
+theorem abs_log_trialPartition_sub_le
+    (K : C(X × Y, ℝ)) (hK : ∀ p, 0 < K p) (x₀ : X) (y₀ : Y) {ε : ℝ}
+    (hrect : ∀ x y, |Real.log (K (x, y)) - Real.log (K (x, y₀)) -
+        Real.log (K (x₀, y)) + Real.log (K (x₀, y₀))| ≤ ε) :
+    |Real.log ((∫ p, K p ∂(μ.prod ν)) / K (x₀, y₀)) -
+      Real.log ((∫ x, K (x, y₀) ∂μ) / K (x₀, y₀)) -
+      Real.log ((∫ y, K (x₀, y) ∂ν) / K (x₀, y₀))| ≤ ε := by
+  let L : C(X, ℝ) := ⟨fun x => K (x, y₀), K.continuous.comp (by fun_prop)⟩
+  let R : C(Y, ℝ) := ⟨fun y => K (x₀, y), K.continuous.comp (by fun_prop)⟩
+  have hL : 0 < ∫ x, K (x, y₀) ∂μ :=
+    WilsonBlockElimination.partition_pos μ L (fun x => hK (x, y₀))
+  have hR : 0 < ∫ y, K (x₀, y) ∂ν :=
+    WilsonBlockElimination.partition_pos ν R (fun y => hK (x₀, y))
+  have hscale : (∫ y, K (x₀, y) / K (x₀, y₀) ∂ν) =
+      (∫ y, K (x₀, y) ∂ν) / K (x₀, y₀) := by rw [integral_div]
+  have hR' : 0 < ∫ y, K (x₀, y) / K (x₀, y₀) ∂ν :=
+    hscale ▸ div_pos hR (hK (x₀, y₀))
+  have h := markedMass_log_comparison μ ν K hK x₀ y₀
+    (1 : C(X, ℝ)) (1 : C(Y, ℝ)) (fun _ => by simp) (fun _ => by simp)
+    (by simpa only [ContinuousMap.one_apply, one_mul] using hL)
+    (by simpa only [ContinuousMap.one_apply, mul_one] using hR') hrect
+  simp only [markedMass, ContinuousMap.one_apply, one_mul, mul_one] at h
+  rw [hscale] at h
+  rw [Real.log_div h.1.ne' (hK (x₀, y₀)).ne', Real.log_div hL.ne' (hK (x₀, y₀)).ne']
+  have hsub (joint left right trial : ℝ) :
+      (joint - trial) - (left - trial) - (right - trial) = joint - left - (right - trial) := by ring
+  rw [Real.log_div hR.ne' (hK (x₀, y₀)).ne'] at h ⊢
+  rw [hsub]
+  exact h.2
+
 open WilsonBlockElimination
   (marginal lift integral_marginal normalizedLaw integral_normalizedLaw expectation)
 
@@ -348,6 +382,62 @@ theorem matched_ratio_eq_trialExterior (A : C(X × Y, ℝ)) (trial cap : C(X, �
   rw [div_div, mul_comm r]
 
 end Annulus
+
+/-- A conditional probability bounded by an exponential source can spend a
+fraction of that exponent on averaging the exterior. The mark and every
+selected-set moment are evaluated under the same exterior law. -/
+theorem integral_mul_conditional_source_le {ι Ω : Type*} [DecidableEq ι]
+    [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
+    (s : Finset ι) (f : ι → Ω → ℝ) (h c : ι → ℝ) (P M : Ω → ℝ) {a t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) (hfm : ∀ i, Measurable (f i))
+    (hw : ∀ i, t * c i ∈ Set.Icc (0 : ℝ) (1 / 2))
+    (hPm : Measurable P) (hP : ∀ x, P x ∈ Set.Icc (0 : ℝ) 1)
+    (hbound : ∀ x, P x ≤ Real.exp (-a + ∑ i ∈ s, c i * f i x))
+    (hMm : Measurable M) (hM : ∀ x, M x ∈ Set.Icc (0 : ℝ) 1)
+    (hi : ∀ u ∈ s.powerset, Integrable (fun x => Real.exp (∑ i ∈ u, f i x)) μ)
+    (hb : ∀ u ∈ s.powerset, (∫ x, Real.exp (∑ i ∈ u, f i x) ∂μ) ≤
+      Real.exp (∑ i ∈ u, h i)) :
+    (∫ x, M x * P x ∂μ) ≤
+      Real.sqrt (∫ x, M x ∂μ) * Real.exp ((∑ i ∈ s, (t * c i) * h i) - t * a) := by
+  let w (i : ι) := t * c i
+  let G (x : Ω) := Real.exp (∑ i ∈ s, w i * f i x)
+  have hpoint (x : Ω) : P x ≤ Real.exp (-(t * a)) * G x := calc
+    _ = P x ^ (1 : ℝ) := (Real.rpow_one _).symm
+    _ ≤ P x ^ t := Real.rpow_le_rpow_of_exponent_ge' (hP x).1 (hP x).2 ht.1 ht.2
+    _ ≤ (Real.exp (-a + ∑ i ∈ s, c i * f i x)) ^ t :=
+      Real.rpow_le_rpow (hP x).1 (hbound x) ht.1
+    _ = _ := by
+      rw [← Real.exp_mul, ← Real.exp_add]
+      congr 1
+      simp only [w, add_mul, Finset.sum_mul]
+      have hsum : (∑ i ∈ s, c i * f i x * t) = ∑ i ∈ s, t * c i * f i x :=
+        Finset.sum_congr rfl (fun i _ => by ring)
+      rw [hsum]
+      ring
+  have hI : Integrable (fun x => M x * P x) μ := (integrable_const (1 : ℝ)).mono'
+    (hMm.mul hPm).aestronglyMeasurable (ae_of_all _ fun x => by
+      rw [Real.norm_of_nonneg (mul_nonneg (hM x).1 (hP x).1)]
+      exact mul_le_one₀ (hM x).2 (hP x).1 (hP x).2)
+  have hG := (ProbabilityTheory.FiniteExponentialSources.fractional_source μ s f h w hfm
+    (fun i => (hw i).1) (fun i => (hw i).2.trans (by norm_num)) hi hb).1
+  have hMG : Integrable (fun x => M x * G x) μ := hG.mono'
+    (hMm.mul (Finset.measurable_sum _ fun i _ => (hfm i).const_mul _).exp).aestronglyMeasurable
+    (ae_of_all _ fun x => by
+      rw [Real.norm_of_nonneg (mul_nonneg (hM x).1 (Real.exp_nonneg _))]
+      exact mul_le_of_le_one_left (Real.exp_nonneg _) (hM x).2)
+  have hmarked := ProbabilityTheory.FiniteExponentialSources.integral_mul_fractional_source_le
+    μ s f h w M hfm (fun i => (hw i).1) (fun i => (hw i).2) hMm hM hi hb
+  calc
+    _ ≤ ∫ x, Real.exp (-(t * a)) * (M x * G x) ∂μ := by
+      apply integral_mono hI (hMG.const_mul _)
+      intro x
+      simpa only [mul_left_comm (M x)] using
+        mul_le_mul_of_nonneg_left (hpoint x) (hM x).1
+    _ ≤ Real.exp (-(t * a)) *
+        (Real.sqrt (∫ x, M x ∂μ) * Real.exp (∑ i ∈ s, w i * h i)) := by
+      rw [integral_const_mul]
+      exact mul_le_mul_of_nonneg_left hmarked (Real.exp_nonneg _)
+    _ = _ := by rw [sub_eq_add_neg, Real.exp_add]; ring
 
 /-- Restoring the common cap in two marked positive partitions costs
 only its relative missing mass under each marked law. -/
