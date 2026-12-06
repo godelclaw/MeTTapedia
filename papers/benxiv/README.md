@@ -2291,6 +2291,13 @@ The exterior transfer sum permits arbitrarily many separated
 regions and removes the bound on the number of selected roots.
 The original joint average pays arbitrary rough-region geometry
 at zero source and for a quantified range of source sizes.
+On a fixed reverse fiber with a thermal guard around all free
+current roots, the analytic likelihood estimate for the complete
+winding source has a centered cost proportional to their number,
+uniformly over the source selection. A one-root example at flat
+retention shows that the exact change in the conditional minimum
+can grow like the square of the thermal parameter. Lean checks
+the projected likelihood identity and its scalar quadratic cost.
 A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut

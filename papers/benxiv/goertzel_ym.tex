@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9c2d567c96df8a7408912bc09f0297d15f81762d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bce8ceae9c8b3e0ae3a4c7c32bcb808a9f1bbd7f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -356,6 +356,12 @@ arbitrary number of separated exterior regions. Resolving their
 rough witnesses in the original average gives a signed reserve
 without geometric restrictions on the exterior
 \eqref{eq:ym-separated-exterior-signed}--\eqref{eq:ym-averaged-exterior-signed}.
+On a fixed reverse fiber whose free current roots all lie under a
+thermal guard, the full winding source has a centered likelihood
+cost proportional to the number of free current roots, independent
+of the source volume. The exact minimum shift is necessary even
+with one free current link at flat retention
+\eqref{eq:ym-source-fibre-likelihood}--\eqref{eq:ym-one-root-source-likelihood}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -53371,6 +53377,260 @@ The fixed-boundary, bulk-normalized sector estimate must
 still control the exterior costs at the full frozen source
 range.
 
+\paragraph{Source likelihood on a fixed reverse fiber.}
+\label{par:ym-source-fibre-likelihood}
+Use the actual joint group cost \(G\) of the two incoming kernels
+and the outgoing kernel in \eqref{eq:ym-reverse-guarded-source-entropy},
+with widths \(4\beta\) and a common aligned baseline. Fix the retained
+field \(V\) and any set of original current relative roots. Let \(D\)
+be all the remaining free current roots. All older roots remain free.
+For \(E_T=\texttt{integerEnergy}(1,T)\) with every winding term included,
+take \(0\leq s\leq\sigma_E\) and \(\max(0,\beta-b_*)\leq\beta'\leq\beta\).
+Keep the literal compact product Haar law and set
+\[
+ Z_s=\int e^{-G+s\beta'E_T}\,dH,\qquad
+ m_s=\min_{\text{free roots}}(G-s\beta'E_T).
+\]
+The current-root marginal \(\pi_s^D\) reads the entire varying source
+on this fiber. In particular for \(0\leq 2t\leq\sigma_E\),
+\[
+ r_t=\frac{d\pi_t^D}{d\pi_0^D}
+     =\frac{Z_0}{Z_t}e^{t\beta'E_T},\qquad
+ \|r_t\|_{L^2(\pi_0^D)}^2=\frac{Z_0Z_{2t}}{Z_t^2}.
+\]
+\path{observed_source_likelihood_sq} in \ymlean{WilsonSeparatedSourcePressure}
+checks the squared moment for a positive continuous weight on a compact
+probability space and a source that is a continuous function of the
+observation. This is the order-two exponential-family formula
+\cite[Section~2.1]{gil-alajaji-linder-renyi}. Its extrapolated parameter
+\(2t\) has finite partition here by compactness.
+
+Fix \(A,p_0>0\). Write \(p=p_0(1+\log\beta)^2\) and
+\(\theta=p/\sqrt\beta\). Choose \(R_0,L_0>0\) before the coupling,
+and set \(R=R_0+L_0(1+\log\beta)\). Impose
+\[
+ b_y\leq A\theta^2\qquad
+ \text{if }d_0(i,y)\leq8R\text{ for some }i\in D,
+\]
+where \(b_y\) lists the retained face potentials and the held current
+root potentials as in \eqref{eq:ym-local-exterior-load}. All other
+fixed data may be rough. There are \(C\) and a coupling floor before
+volume, the masks \(D,T\), fixed group data and \(\beta',s,t\) such that
+\begin{equation}\label{eq:ym-source-fibre-entropy}
+ \left|\log(Z_s/Z_0)+m_s-m_0\right|\leq Cs|D| .
+\end{equation}
+Consequently, increasing \(C\) if needed,
+\begin{equation}\label{eq:ym-source-fibre-likelihood}
+ \left|\log\|r_t\|_{L^2(\pi_0^D)}
+                  -\frac{2m_t-m_0-m_{2t}}2\right|\leq 2Ct|D|,
+ \qquad
+ 0\leq \frac{2m_t-m_0-m_{2t}}2\leq C(t^2p^2+t)|D| .
+\end{equation}
+Both estimates count \(|D|\) uniformly in \(T\).
+
+For the analytic proof, take any minimizing tuple \(w_s\).
+The shell estimate \eqref{eq:ym-reverse-guarded-root-budget}, in the
+local form used in \eqref{eq:ym-local-exterior-load}, applies over
+the whole free fiber. At any projected distance at most \(6R\)
+from a free current root, its deterministic debit is
+\(C_A(\theta^2+e^{-a_0R})\). Thus the minimum has root logs
+of size \(C_A\theta\) there. The probability of a fixed small
+angular cap failure at any such free root is at most
+\(q_*=\exp(C_A(1+p^2)-c\beta)\), with \(c>0\).
+Take \(R_0\) to include the three-kernel short stencil and the
+curvature comparison boxes of
+\hyperref[par:ym-three-kernel-supported-precision]{the supported precision}.
+For \(L_0\) use the positive exponential rates of the shell,
+mixed inverse and literal word row, taking their tails at scale
+\(R\) to be at most \(\beta^{-2}\).
+
+On the short cap the compressed Hessian of \(G-s\beta'E_T\)
+has the weighted gap of the three-kernel comparison, with the
+complete source costing at most \(10^{-100}\beta\) in the mixed
+form. The cross and third rows through the guard have the same
+finite-range short contribution and exponential word contribution
+as in \eqref{eq:ym-local-source-cross-row}. The first short
+group scores on the cap failure event are bounded by \(C\beta\).
+In a radius-\(R\) cavity centered within distance \(4R\) of a
+free current root, freeze the actual exterior. Inserting that
+exterior at the trial \(w_s\) changes the force in each cavity
+row by at most \(C\beta e^{-2\eta d_0(i,\mathrm{outside})}\).
+The weighted square of this force about the cavity center
+is at most \(C\beta^2 e^{-\eta R/2}\).
+The local divergence argument of
+\eqref{eq:ym-local-source-full-second} bounds the second moment
+of the log displacement by \(C/\beta\) on the radius-\(4R\)
+neighborhood, including the full-law error
+\(C(1+R)^4q_*\) from the cap complement.
+For the signed mean use the full-law one-root integration by parts
+on the radius-\(2R\) neighborhood as in
+\eqref{eq:ym-local-source-mean-block}. The short Taylor errors
+use these second moments, and the long-word errors extending
+beyond radius \(4R\) use the absolute tail of their first and
+second rows. The Haar score on the fixed cutoff is bounded.
+The resulting linear equation for the mean displacement has
+forcing bounded by \(C\) per row and the literal outer Hessian
+block. That block costs \(C\beta e^{-\eta R/4}\) in the
+exponentially weighted square-root sum about the center, using
+the global \(2\pi\) log displacement bound. By the compressed gap,
+for all \(i\in D\) in the original full law,
+\begin{equation}\label{eq:ym-source-fibre-local-moments}
+ \mathbb E_s\|\ell_i-\ell_i(w_s)\|^2\leq C/\beta,\qquad
+ \left\|\mathbb E_s[\ell_i-\ell_i(w_s)]\right\|\leq C/\beta .
+\end{equation}
+Here \(\ell_i\) is a principal logarithm with a bounded measurable
+choice at the antipode. Each cavity is only a comparison inside the
+proof of a moment under the original full law.
+
+Expand every complete source term in its free current roots with
+the actual held letters fixed. Terms missing \(D\) are the same in
+\(\mathbb E_s E_T\) and in \(E_T(w_s)\). On every other term,
+\eqref{eq:ym-source-fibre-local-moments} pays the linear and
+quadratic Taylor rows through \(D\). The derivatives along
+arbitrary principal-log segments have a bound with a fixed
+polynomial in the word cost, since undifferentiated letters
+are unit quaternions. Summing these bounds first over the
+incident terms at each free current root uses
+\eqref{eq:ym-guarded-literal-word-tail}, with the same bound
+when \(T\) contains every anchor. It gives
+\(\beta|\mathbb E_s E_T-E_T(w_s)|\leq C|D|\).
+The finite-volume identities \((\log Z_s)'=\beta'\mathbb E_s E_T\)
+and \(m_s'=-\beta'E_T(w_s)\) almost everywhere give
+\eqref{eq:ym-source-fibre-entropy}. For the minimum derivative,
+any minimizer at a differentiability point is a trial for both
+signs of the parameter increment. Concavity of \(m_s\) gives the
+sign of its centered finite difference.
+
+For its upper bound, the source first row through each free
+current root is \(O(\theta)\) at both minima and on their
+principal-log segment. For a word of length at most \(R\)
+through such a root, both curvature seeds lie in its local
+guard and have chords \(O(\theta)\), because all roots of
+the seeds are thermal there. A differentiated product of
+the two transported chords still has a factor \(O(\theta)\).
+For longer words use the absolute first row of
+\eqref{eq:ym-guarded-literal-word-tail}. The source has zero
+derivative at older roots. Subtract the two stationary equations
+at \(w_s,w_{s'}\) and average the full \(G-s\beta'E_T\) Hessian
+along the segment between them. On the radius-\(2R\) box
+about any \(i\in D\), its compressed mixed gap holds throughout
+the segment. The right hand side is
+\((s'-s)\beta'\nabla E_T(w_{s'})\) and the literal cross block
+against the exterior displacement. The same weighted inverse
+test gives a displacement at \(i\) of size at most
+\(C(|s'-s|\theta+e^{-\nu R})\) for a fixed \(\nu>0\).
+Comparing \(E_T\) along the segment and using
+\[
+ 2m_t-m_0-m_{2t}
+   =\beta'\int_0^t\bigl(E_T(w_{s+t})-E_T(w_s)\bigr)\,ds
+\]
+proves the upper bound in \eqref{eq:ym-source-fibre-likelihood}
+at the floor where \(\beta\theta e^{-\nu R}\leq1\).
+These arguments also cover \(D=\varnothing\), where the source
+is constant on the free fiber. For an event measurable on \(D\),
+Cauchy--Schwarz transfers its unsourced probability with the
+squared-root exponent and the cost in
+\eqref{eq:ym-source-fibre-likelihood}. If some unobserved current
+roots remain free, projection gives at most the cost for the
+whole free current set. A cost counting only the smaller
+observed set requires another estimate.
+
+\paragraph{A moving minimum on one free current link.}
+Keep \(V=1\) on a next torus of side \(3\), current side \(6\),
+and older sides \(12\) and \(24\). Work in the same fixed-reference
+rooted coordinates. Fix a unit Lie direction \(c\) and let \(A\)
+be the constant-direction toron taking value \(c\) on direction-zero
+links at odd zero coordinate, and zero elsewhere. These links are
+outside the rooted trees. The toron has zero curl. Hold every
+current root except \(e=((1,1,1,1),0)\) at \(\exp(a\theta A)\), with
+\(a=2^{-10}\). With \(u_e=\exp(\theta(ac+x))\), \(x\) in the
+three-dimensional Lie algebra, the current tangent is \(aA+E_e x\),
+where \(E_e\) inserts at the single link. All held data satisfy
+the thermal guard. Take \(\beta'=\beta\), \(T\) all current faces,
+and \(t>0\) fixed with \(2t\leq\min(\sigma_E,\texttt{sourceRate},1/8)\).
+
+For the actual sixteen paths each direction-zero middle segment
+reads the toron once and the connectors never read it. The free
+link is read twice in one outgoing row and in no others.
+Consequently the outgoing quadratic \(2\|Q(aA+E_e x)\|^2\)
+has, up to its constant, the terms
+\((a/2)\langle c,x\rangle+\|x\|^2/32\).
+The two incoming classical steps minimized over the older
+roots give \(\mathcal Q_2=\texttt{generatedQuadratic}(n,1,4,1)\).
+It kills \(A\) by the exact flat reference lifts and is
+nonnegative. On \(E_e x\) it equals \(k\|x\|^2/2\) by
+constant conjugation invariance. The six incident unit
+curl squares and \path{generatedQuadratic_lower_four} in
+\ymlean{WilsonFlatKineticElimination} give \(k\geq2/3\).
+The actual source has the same quadratic \(\mathcal Q_2\) by
+\path{integerEnergy_hessian_eq_generated} in
+\ymlean{WilsonKineticWindingFlat}, with the factor two on
+the Hessian. Thus after eliminating older tangent variables
+the classical quadratic at source \(s\) is
+\[
+ F_s(x)=C_0+f\langle c,x\rangle+\tfrac12 h_s\|x\|^2,\qquad
+ f=a/2,\qquad h_s=(1-s)k+1/16 .
+\]
+The constant \(C_0\) is independent of \(s\). The upper bound
+\path{fixedChartAction_aligned_upper} in
+\ymlean{WilsonHistoryHessianUpper}, using zero older tangent
+coordinates as a trial, gives \(h_0\leq234\). The minimum
+is \(\mathfrak m_s=C_0-f^2/(2h_s)\). The full free tangent
+Hessian \(H_s\) has determinant \((\det H_{\rm old})h_s^3\)
+by the Schur formula, with the older block independent of \(s\).
+
+To pass from this calculation to the actual Haar law, first
+use \path{historyCost_bounds} and
+\path{fixed_noise_le_historyAction} in
+\ymlean{SU2WilsonAveragedFixedRoot} and its imports.
+For the allowed \(s\), the source consumes at most \(1/16\)
+of the incoming classical cost by \path{sourceRate_mul_upper}
+and the actual complete energy bound used in
+\ymlean{WilsonMarkedConditionalPeaks}. Thus the exact group
+cost \(G-s\beta E_T\) bounds \(c_0\beta\) times the squared
+principal log mass of all free roots, for some \(c_0>0\).
+On a fixed bounded set of logs divided by \(\theta\), it equals
+\(p^2\) times the joint classical quadratic plus \(o(1)\),
+uniformly there. The Taylor error is \(O(\beta\theta^3)=o(1)\)
+at this fixed volume. The exact radial normalizer error is
+\(O(\theta^2)\), since the mean radius differs from one by
+\(O(\theta^2)\) and \path{radialRemainder_deriv_abs_le}
+bounds its relative remainder derivative uniformly near one.
+The Haar chart density divided by its value at zero is
+\(1+O(\theta^2)\). The squared log mass bound makes the
+contribution of the complement of a sufficiently large
+fixed scaled ball negligible relative to
+\(\beta^{-d/2}e^{-p^2\mathfrak m_s}\), with \(d\) the free
+Lie dimension and \(p^2/\log\beta\) diverging. Inside the
+ball the positive definite joint quadratic gives the
+Gaussian integral about its minimum. This proves at
+\(s=0,t,2t\)
+\[
+ \log Z_s=-p^2\mathfrak m_s-\tfrac d2\log\beta+
+ C_{\rm Haar,d}-\tfrac12\log\det H_s+o(1),\qquad
+ m_s=p^2\mathfrak m_s+o(1).
+\]
+Both formulas use the common aligned baseline.
+The scalar identity \path{quadratic_likelihood_mean_debit} in
+\ymlean{WilsonSeparatedSourcePressure} gives the positive leading
+coefficient of the exact one-link likelihood,
+\begin{equation}\label{eq:ym-one-root-source-likelihood}
+\begin{split}
+ \log\|r_t\|_{L^2(\pi_0^{\{e\}})}
+  &=p^2 c_t+\tfrac34\log\!\left(\frac{h_t^2}{h_0h_{2t}}\right)+o(1),\\
+ c_t&=\frac{f^2(tk)^2}{2h_0h_t h_{2t}}
+        \ \geq\ \frac{a^2t^2}{18\cdot234^3}>0 .
+\end{split}
+\end{equation}
+The incidence and scalar coefficients also admit a finite
+exact check. In particular a bound \(e^{C|D|}\) on the
+uncentered likelihood fails for constants before \(\beta\).
+The original minimum difference in
+\eqref{eq:ym-source-fibre-likelihood} accounts for the leading
+cost. The fixed-boundary connected activity still requires
+spatially summable responses of that difference and of
+the restored bulk-normalized divisors.
+
 \paragraph{Retained density change for a sourced reverse mark.}
 \label{par:ym-sourced-reverse-original-marginal}
 Let \(W_A=W_2\exp(Q+\beta\sum_q\zeta_q c_q^2)\), with the
@@ -74976,6 +75236,13 @@ Section~2. \url{https://arxiv.org/abs/chao-dyn/9504015}.
 \emph{R\'enyi Divergence and Kullback--Leibler Divergence},
 IEEE Transactions on Information Theory \textbf{60} (2014), 3797--3820.
 \href{https://doi.org/10.1109/TIT.2014.2320500}{doi:10.1109/TIT.2014.2320500}.
+\bibitem{gil-alajaji-linder-renyi} M.~Gil, F.~Alajaji and T.~Linder,
+\emph{R\'enyi Divergence Measures for Commonly Used Univariate
+Continuous Distributions}, Information Sciences \textbf{249} (2013),
+124--131. Section~2.1 gives the log-partition formula for two members
+of one natural exponential family when the extrapolated parameter
+lies in its finite partition domain.
+\url{https://doi.org/10.1016/j.ins.2013.06.018}.
 
 \bibitem{isserlis} L.~Isserlis,
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},

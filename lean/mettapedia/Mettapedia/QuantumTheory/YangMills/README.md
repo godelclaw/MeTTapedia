@@ -5540,7 +5540,13 @@ window-tested four-response sum in the actual marked Haar average,
 keeping the uncut trial denominator.
 [`WilsonSeparatedSourcePressure`](WilsonSeparatedSourcePressure.lean)
 transfers local-probe bounds to exact held profiles and proves the
-change-of-mask density identity.
+change-of-mask density identity. It checks the squared likelihood
+moment when the observation reads the entire tilt and the strictly
+positive quadratic cost of a moving minimum. The analytic application
+at three kernels bounds the centered log likelihood by the number of
+free current roots with thermal guards, uniformly over complete source
+selections. A one-root example with flat retention shows why the
+exact conditional minimum cost is needed.
 [`WilsonReplicaChart`](WilsonReplicaChart.lean) proves local cap
 activation bounds with arbitrary distant retained fields and holds.
 The actual third marginal pays the bad retained faces encountered
