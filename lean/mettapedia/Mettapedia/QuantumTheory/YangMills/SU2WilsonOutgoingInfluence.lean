@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedJets
+import Mathlib.Analysis.Convex.Integral
 
 /-!
 # Influence of the normalized outgoing SU(2) link kernel
@@ -9,6 +10,10 @@ constant times the center displacement divided by the smaller center
 length, above a fixed length floor. The radial estimate uses the
 thermal defect and variance of the actual normalized Haar law.
 Endpoint Haar covariance gives the angular estimate.
+
+A continuous tilt with a linear plus quadratic chord envelope also
+admits a normalized thermal comparison. This allows sources involving
+ordered products of several link variables.
 -/
 
 set_option autoImplicit false
@@ -272,6 +277,167 @@ theorem integral_chord_sq_le {h : ℍ} (hh : h ≠ 0) :
   rw [radialDensity_chord_second]
   apply (le_div_iff₀ (norm_pos_iff.mpr hh)).mpr
   nlinarith only [normalizer_coefficient_le (norm_nonneg h)]
+
+section TiltedThermal
+
+open WilsonBlockElimination
+
+/-- The actual one-link Haar weight with a continuous added source. -/
+def chordTiltWeight (a β : ℝ) (q : SU2) (P : C(SU2, ℝ)) : C(SU2, ℝ) :=
+  ⟨fun v => Real.exp (-(a * β) * ‖quaternion v - quaternion q‖ ^ 2 + P v), by fun_prop⟩
+
+lemma chordTiltWeight_pos (a β : ℝ) (q : SU2) (P : C(SU2, ℝ)) (v : SU2) :
+    0 < chordTiltWeight a β q P v := Real.exp_pos _
+
+private lemma continuous_tilted_rho (s : ℝ) (M : ℍ) (P : C(SU2, ℝ)) :
+    Continuous (fun v => Real.exp (P v) * rho s M v) := by
+  have h : Continuous (fun v : SU2 => ((s, M), v)) := continuous_const.prodMk continuous_id
+  exact (Real.continuous_exp.comp P.continuous).mul (continuous_rho.comp h)
+
+/-- Conditioning a width-four link kernel with an added source gives the
+chord weight, with both normalizations accounted for. -/
+theorem expectation_tilted_rho_eq_chordTilt (β : ℝ) (M : ℍ) (P F : C(SU2, ℝ)) :
+    expectation (volume : Measure SU2)
+      ⟨fun v => Real.exp (P v) * rho (4 * β) M v, continuous_tilted_rho _ _ _⟩ F =
+    expectation (volume : Measure SU2) (chordTiltWeight (2 * ‖M‖) β (polar M) P) F := by
+  let c := Real.exp (4 * β * ‖M‖) / Z (4 * β) M
+  have hW : (⟨fun v => Real.exp (P v) * rho (4 * β) M v,
+      continuous_tilted_rho _ _ _⟩ : C(SU2, ℝ)) =
+      c • chordTiltWeight (2 * ‖M‖) β (polar M) P := by
+    ext v
+    have he : 4 * β * pairing v M = 4 * β * ‖M‖ -
+        (2 * ‖M‖ * β) * ‖quaternion v - quaternion (polar M)‖ ^ 2 := by
+      rw [show pairing v M = ‖M‖ - (‖M‖ / 2) * ‖quaternion v - quaternion (polar M)‖ ^ 2 by
+        linarith only [SU2WilsonAveragedJets.soft_link_identity v M]]
+      ring
+    change Real.exp (P v) * (Real.exp (4 * β * pairing v M) / Z (4 * β) M) =
+      c * Real.exp (-(2 * ‖M‖ * β) * ‖quaternion v - quaternion (polar M)‖ ^ 2 + P v)
+    rw [he, ← mul_div_assoc, ← Real.exp_add]
+    dsimp [c]
+    rw [div_mul_eq_mul_div, ← Real.exp_add]
+    congr 2
+    ring
+  rw [hW, expectation_smul_density volume _ _ (div_pos (Real.exp_pos _) (Z_pos _ _)).ne']
+
+private lemma integral_chord_eq_laplace (a : ℝ) (q : SU2) :
+    (∫ v : SU2, Real.exp (-a * ‖quaternion v - quaternion q‖ ^ 2)) = laplace (2 * a) := by
+  rw [← integral_mul_left_eq_self (μ := (volume : Measure SU2))
+    (fun v => Real.exp (-a * ‖quaternion v - quaternion q‖ ^ 2)) q]
+  have h (v : SU2) : quaternion (q * v) - quaternion q = quaternion q * (quaternion v - 1) := by
+    rw [quaternion_mul, mul_sub, mul_one]
+  simp_rw [h, norm_mul, norm_quaternion, one_mul, norm_quaternion_sub_one_sq]
+  unfold laplace
+  congr 1
+  funext v
+  congr 1
+  ring
+
+/-- Normalized Haar exponential moment for a nonlinear source envelope.
+The numerator and denominator use the same source, including its value at
+the center. The constant in the bound is independent of the center and tilt. -/
+theorem chordTilt_exponential_moment_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β)
+    (q : SU2) (P : C(SU2, ℝ))
+    (hP : ∀ v, |P v - P q| ≤ β *
+      (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8)) :
+    expectation (volume : Measure SU2) (chordTiltWeight a β q P)
+      ⟨fun v => Real.exp (β * ‖quaternion v - quaternion q‖ ^ 2 / 4), by fun_prop⟩ ≤
+      Real.exp (8 * Real.log (5 / 2) + 4 * β * b ^ 2) := by
+  let d (v : SU2) := ‖quaternion v - quaternion q‖
+  have hd : Continuous d := by dsimp [d]; fun_prop
+  have hs (v : SU2) : |P v - P q| ≤ β * (d v ^ 2 / 4 + 2 * b ^ 2) := by
+    apply (hP v).trans
+    apply mul_le_mul_of_nonneg_left _ hβ.le
+    nlinarith only [sq_nonneg (d v - 4 * b)]
+  let x := (a - 1 / 2) * β
+  let y := (a + 1 / 4) * β
+  let c := P q + 2 * β * b ^ 2
+  let k := P q - 2 * β * b ^ 2
+  have hx : 0 < x := mul_pos (by linarith only [ha]) hβ
+  have hxy : x ≤ y := by
+    dsimp [x, y]
+    linarith only [hβ]
+  have hscale : 2 * y / (2 * x) ≤ 5 / 2 := by
+    apply (div_le_iff₀ (by positivity : 0 < 2 * x)).mpr
+    dsimp [x, y]
+    nlinarith only [mul_nonneg (sub_nonneg.mpr ha) hβ.le]
+  have hnum :
+      (∫ v : SU2, Real.exp (β * d v ^ 2 / 4) * chordTiltWeight a β q P v) ≤
+        Real.exp c * laplace (2 * x) := by
+    rw [← integral_chord_eq_laplace x q, ← integral_const_mul]
+    refine integral_mono (integrable_continuous (by fun_prop)) (integrable_continuous ?_) ?_
+    · change Continuous (fun v => Real.exp c * Real.exp (-x * d v ^ 2))
+      fun_prop
+    intro v
+    change Real.exp (β * d v ^ 2 / 4) * Real.exp (-(a * β) * d v ^ 2 + P v) ≤
+      Real.exp c * Real.exp (-x * d v ^ 2)
+    rw [← Real.exp_add, ← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    dsimp [x, c]
+    linarith only [(abs_le.mp (hs v)).2]
+  have hden : Real.exp k * laplace (2 * y) ≤ ∫ v : SU2, chordTiltWeight a β q P v := by
+    rw [← integral_chord_eq_laplace y q, ← integral_const_mul]
+    refine integral_mono (integrable_continuous ?_)
+      (integrable_continuous (chordTiltWeight a β q P).continuous) ?_
+    · change Continuous (fun v => Real.exp k * Real.exp (-y * d v ^ 2))
+      fun_prop
+    intro v
+    change Real.exp k * Real.exp (-y * d v ^ 2) ≤ Real.exp (-(a * β) * d v ^ 2 + P v)
+    rw [← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    dsimp [y, k]
+    linarith only [(abs_le.mp (hs v)).1]
+  have hratio : laplace (2 * x) ≤ (5 / 2 : ℝ) ^ 8 * laplace (2 * y) :=
+    (laplace_le_ratio_pow_mul (by positivity : 0 < 2 * x)
+      (mul_le_mul_of_nonneg_left hxy (by norm_num))).trans
+      (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hscale 8) (laplace_pos _).le)
+  have hp : (5 / 2 : ℝ) ^ 8 = Real.exp (8 * Real.log (5 / 2)) := by
+    rw [← Real.exp_log (by norm_num : (0 : ℝ) < 5 / 2), ← Real.exp_nat_mul]
+    norm_num
+  calc
+    _ ≤ (Real.exp c * laplace (2 * x)) / (Real.exp k * laplace (2 * y)) := by
+      unfold expectation
+      simp_rw [mul_comm (chordTiltWeight a β q P _)]
+      apply div_le_div₀
+        (mul_pos (Real.exp_pos _) (laplace_pos _)).le
+        hnum (mul_pos (Real.exp_pos _) (laplace_pos _)) hden
+    _ ≤ (Real.exp c * ((5 / 2 : ℝ) ^ 8 * laplace (2 * y))) /
+        (Real.exp k * laplace (2 * y)) := by
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hratio (Real.exp_pos _).le)
+        (mul_pos (Real.exp_pos _) (laplace_pos _)).le
+    _ = _ := by
+      rw [hp, ← mul_assoc, ← Real.exp_add, mul_div_mul_right _ _ (laplace_pos _).ne', ← Real.exp_sub]
+      congr 1
+      dsimp [c, k]
+      ring
+
+/-- The same normalized Haar law bounds the thermal second moment. -/
+theorem chordTilt_scaled_chord_sq_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β)
+    (q : SU2) (P : C(SU2, ℝ))
+    (hP : ∀ v, |P v - P q| ≤ β *
+      (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8)) :
+    β * expectation (volume : Measure SU2) (chordTiltWeight a β q P)
+      ⟨fun v => ‖quaternion v - quaternion q‖ ^ 2, by fun_prop⟩ ≤
+      32 * Real.log (5 / 2) + 16 * β * b ^ 2 := by
+  let W := chordTiltWeight a β q P
+  let μ := normalizedLaw (volume : Measure SU2) W
+  let _ : IsProbabilityMeasure μ := isProbabilityMeasure_normalizedLaw volume W
+    (chordTiltWeight_pos a β q P)
+  let F : C(SU2, ℝ) := ⟨fun v => ‖quaternion v - quaternion q‖ ^ 2, by fun_prop⟩
+  let G : C(SU2, ℝ) := ⟨fun v => Real.exp (β * F v / 4), by fun_prop⟩
+  have hi : Integrable (fun v => β * F v / 4) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have he : Integrable (fun v => Real.exp (β * F v / 4)) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have h := convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
+    (Filter.Eventually.of_forall (fun _ => Set.mem_univ _)) hi he
+  change Real.exp (∫ v, β * F v / 4 ∂μ) ≤ ∫ v, G v ∂μ at h
+  rw [integral_normalizedLaw volume W (chordTiltWeight_pos a β q P) G] at h
+  have hmean := Real.exp_le_exp.mp (h.trans (chordTilt_exponential_moment_le ha hβ q P hP))
+  rw [integral_div, integral_const_mul,
+    integral_normalizedLaw volume W (chordTiltWeight_pos a β q P) F] at hmean
+  linarith only [hmean]
+
+end TiltedThermal
 
 /-- A normalized Haar expectation is Lipschitz in the full exponent center at
 large radii, with inverse-length gain. The test uses the quaternion chord. -/
