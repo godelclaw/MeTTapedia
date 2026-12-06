@@ -279,6 +279,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalFlux
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalTempering
 import Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelConditionalCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCenterLocality
