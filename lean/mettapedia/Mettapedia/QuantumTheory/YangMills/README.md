@@ -5310,6 +5310,13 @@ coefficients for two overlapping current slabs, their union, and
 their intersection. The compact Haar comparison in the manuscript
 uses the original matched ratios and exposes a high-order moment
 obstruction in the actual common exterior law.
+[WilsonHistoryCollarConcentration](WilsonHistoryCollarConcentration.lean)
+proves `classical_pinned_potential_le` for arbitrary retained and held
+data, including selected pins. The bound uses the action excess above
+the pinned classical minimum and the exact boundary load from the
+full-Haar moment. The manuscript uses it analytically in the first
+generated law to control matched-ratio moments at finite coupling with
+small held logs, next identity, and the same complete winding source.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

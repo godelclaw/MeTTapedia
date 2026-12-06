@@ -1934,6 +1934,13 @@ have a strict fourth-order matched normalization pressure despite
 agreement of the full quadratic minima. The manuscript characterizes
 the fixed-geometry moment threshold under the common actual law
 and gives a witness that excludes all sufficiently high orders.
+The [pinned classical localization theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryCollarConcentration.lean)
+charges selected roots by the actual action excess and a spatially
+weighted boundary load. The manuscript also proves a volume-uniform
+finite-temperature matched-ratio moment above order one for the first
+generated law with small held logs and next identity. It uses both
+normalized kernels and the common complete winding source. The rough
+exterior and the ordered comparison contacts remain open.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to
