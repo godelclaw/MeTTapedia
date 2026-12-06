@@ -5546,7 +5546,13 @@ positive quadratic cost of a moving minimum. The analytic application
 at three kernels bounds the centered log likelihood by the number of
 free current roots with thermal guards, uniformly over complete source
 selections. A one-root example with flat retention shows why the
-exact conditional minimum cost is needed.
+exact conditional minimum cost is needed. The same module checks
+the normalized projected likelihood with hidden source reads and
+the exact second-moment residual of the projection. At three kernels,
+the analytic comparison across a thermal annulus screens the full projected
+likelihood through four ordered responses, including when the observed
+links are rough. For thermal profiles the exact minimum has a
+branch-independent finite-difference comparison.
 [`WilsonReplicaChart`](WilsonReplicaChart.lean) proves local cap
 activation bounds with arbitrary distant retained fields and holds.
 The actual third marginal pays the bad retained faces encountered

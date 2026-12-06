@@ -2298,6 +2298,14 @@ uniformly over the source selection. A one-root example at flat
 retention shows that the exact change in the conditional minimum
 can grow like the square of the thermal parameter. Lean checks
 the projected likelihood identity and its scalar quadratic cost.
+When some current roots are unobserved, Lean checks the likelihood
+with its pinned and global normalizers and the discarded squared fluctuation.
+A thermal annulus screens the actual normalized profile through
+four ordered responses, with all hidden Haar variables integrated.
+This applies to arbitrarily rough observed profiles and changes
+of distant source selections. On thermal profiles the exact
+minimum difference is screened by a separate finite-difference
+estimate that allows changes of minimizing branch.
 A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut

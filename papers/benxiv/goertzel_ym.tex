@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bce8ceae9c8b3e0ae3a4c7c32bcb808a9f1bbd7f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2bea625a16fe606eca13bf5d66ba6b91f4c1b8b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -362,6 +362,12 @@ cost proportional to the number of free current roots, independent
 of the source volume. The exact minimum shift is necessary even
 with one free current link at flat retention
 \eqref{eq:ym-source-fibre-likelihood}--\eqref{eq:ym-one-root-source-likelihood}.
+With additional unobserved current links the source likelihood is a
+ratio of pinned marginals. A thermal annulus screens this ratio
+through four ordered responses, uniformly over distant source
+selections. The exact minimum profile has a separate finite-difference
+bound that allows changes of minimizing branch
+\eqref{eq:ym-hidden-source-profile-likelihood}--\eqref{eq:ym-hidden-source-minimum-screen}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -53631,6 +53637,261 @@ cost. The fixed-boundary connected activity still requires
 spatially summable responses of that difference and of
 the restored bulk-normalized divisors.
 
+\paragraph{Screening the source likelihood with hidden current links.}
+\label{par:ym-hidden-source-annulus}
+In the same three-kernel law let \(B\) record a retained field,
+an original held profile on a fixed mask, and the complete source
+selection \(T\). Choose \(Y\) among the remaining current relative
+roots to observe. For each profile \(v\) on \(Y\), write \(Z_{s,B}(v)\)
+for the full Haar partition at \(v\), \(m_{s,B}(v)\) for its exact
+group-cost minimum, and \(\mathcal Z_{s,B}=\int Z_{s,B}(v)\,dH_Y(v)\).
+All older roots and all other unheld current roots are integrated.
+Use \(0\leq s\leq\sigma_E\) and \(\max(0,\beta-b_*)\leq\beta'\leq\beta\).
+The observed law has density
+\(q_{s,B}=Z_{s,B}/\mathcal Z_{s,B}\) under \(H_Y\), and its likelihood
+relative to the unsourced observed law is
+\begin{equation}\label{eq:ym-hidden-source-profile-likelihood}
+ r_{s,B}(v)=\frac{q_{s,B}(v)}{q_{0,B}(v)}
+  =\frac{\mathcal Z_{0,B}}{\mathcal Z_{s,B}}\,
+    \frac{Z_{s,B}(v)}{Z_{0,B}(v)} .
+\end{equation}
+The two pinned partitions contain every source read, including
+those on hidden current roots. \path{expectation_mul_projected_source_likelihood}
+in \ymlean{WilsonSeparatedSourcePressure} verifies this change
+of law against continuous tests of the observed roots. It uses
+the weighted projection of the full likelihood \(f\) under the
+unsourced law. With \(P_Y\) that projection,
+\path{expectation_sq_eq_projected_sq_add_residual} verifies the
+second moment identity
+\[
+ \mathbb E_0 f^2
+   =\mathbb E_{q_{0,B}}(P_Y f)^2+\mathbb E_0(f-P_Y f)^2 .
+\]
+For the source likelihood \(f=\mathcal Z_{0,B}e^{s\beta'E_T}/
+\mathcal Z_{s,B}\), the first term on the right is the squared
+moment of \eqref{eq:ym-hidden-source-profile-likelihood}.
+
+\emph{The centered pressure for a thermal observation.}
+Suppose the fixed data have the thermal guard of
+\eqref{eq:ym-source-fibre-entropy} about each root in \(Y\),
+with \(Y\) held. Take two thermal profiles \(v,v'\) on these roots,
+with principal logs \(a_i,a'_i\) of norm at most a fixed multiple
+of \(\theta\). The guard need only cover \(Y\).
+Then
+\begin{equation}\label{eq:ym-hidden-source-profile-entropy}
+ \left|\log\frac{Z_{s,B}(v')}{Z_{s,B}(v)}+
+               m_{s,B}(v')-m_{s,B}(v)\right|
+    \leq C\sum_{i\in Y}\|a'_i-a_i\|.
+\end{equation}
+The constant and floor precede volume, both masks, profiles,
+fixed data and sources. To prove this, interpolate the held
+logs on the straight segment. A directional score at a held root
+reads the actual short normalized factors and the complete source
+words through that root. Expand it about any exact group minimum.
+In its radius-\(R\) neighborhood the second log moments and signed
+means of \eqref{eq:ym-source-fibre-local-moments} follow by the
+same local cavity proof, now centered at a held root and applied to
+the surrounding free roots. On short words the score Taylor
+error thus costs \(C\) per unit held velocity, using the
+weighted second and third contact rows \(C\beta\).
+On longer words the uniform whole-group first row costs
+\(C\beta e^{-cR}\). Contributions independent of the free
+roots cancel. The score expectations and its values at the
+minimum therefore differ by \(C\sum_i\|a'_i-a_i\|\).
+The minimum along this path is Lipschitz at each finite volume.
+At its differentiability points, use any minimizer as a trial
+for both signs of the increment to obtain its derivative.
+Integration gives \eqref{eq:ym-hidden-source-profile-entropy},
+including at a change of minimizing branch. In particular
+the centered log likelihood between the two profiles has at
+most twice this error, with the exact two sourced and unsourced
+minimum differences retained.
+
+\emph{The full Haar law across a regular annulus.}
+Take \(R\geq R_0+L_0(1+\log\beta)\) and write \(B_{u}\) for the
+ball of projected radius \(u\) about a fixed site. Place \(Y\)
+in \(B_R\). Two data choices \(B,B'\) have the same fixed
+mask and agree on the retained links, original held roots and
+source selections in \(B_{16R}\). In the annulus from \(3R\)
+to \(14R\) the fixed face and held-root potentials are at most
+\(A\theta^2\). The common local parameters include \(\beta'\)
+and the widths \(4\beta\). The rest of the fixed data are
+arbitrary. There are \(c,C>0\) and a uniform floor, before volume,
+masks, radii, sources and profiles, such that for every \(v,v_0\)
+\begin{equation}\label{eq:ym-hidden-source-odds-screen}
+ \left|\log\frac{Z_{s,B}(v)}{Z_{s,B}(v_0)}
+       -\log\frac{Z_{s,B'}(v)}{Z_{s,B'}(v_0)}\right|
+ \leq \varepsilon_R=C(1+\beta)^4(1+R)^{12}e^{-cR}.
+\end{equation}
+Both observed profiles may be rough. If the common ball exhausts
+the torus, the two ratios agree. Otherwise the stated radii fit
+the nested projected annuli.
+
+Use the full joint rooted coordinates for all three layers. Divide
+the free roots into the inner region \(B_{4R}\), the annulus \(J\)
+from \(4R\) to \(12R\), and its outer complement. As a comparison,
+remove source words above a length proportional to \(R\) whose
+declared support meets \(B_{13R}\). Include the source anchor and
+the retained inputs of the lift among the read labels. Choose
+the length threshold so that all remaining factors reading
+the annulus have projected diameter at most \(R/4\). The total
+removed cost is bounded in absolute value by
+\(C\beta(1+R)^4 e^{-c_0R}\) by
+\eqref{eq:ym-guarded-literal-word-tail}, summing first at the
+read labels in that ball. This count includes words anchored
+farther out. All long factors wholly outside the ball are
+kept in the outer weight.
+
+Conditional on the inner and outer root tuples \(x,y\), integrate
+the annulus with full Haar to obtain the common kernel \(K_{s,J}(x,y)\).
+Its short reads fit in \(B_{13R}\) and miss the observed roots.
+At two inner and two outer profiles, the remaining cost has
+an affine rectangle with increments \(L_-,L_+\) supported
+in the two edge bands of \(J\), each with supremum at most
+\(C\beta(1+R)^4\). On the annulus roots from \(5R\) to \(11R\),
+the shell comparison of \eqref{eq:ym-reverse-guarded-root-budget}
+has the load \(C(\theta^2+e^{-a_0R/2})\) per tested root. In this
+use the tuples \(x,y\) are additional fixed rooted angles in all
+three layers. The shell lower and upper cost differences charge
+them by the same actual collar potentials as the already held
+roots. Their distance to the tested band supplies the exponential
+term, even when they are rough. The erasure bounds pass to the
+convex combination of the four corner costs with the largest
+fixed debit at each label. The uniformly bounded removal of
+long words changes the normalized shell test by at most
+\(\exp(C\beta(1+R)^4e^{-c_0R})\), which costs at most a fixed
+constant at the chosen floor and logarithmic radius.
+
+The two-copy proof of \eqref{eq:ym-uncut-annular-incoming-ratio}
+now uses all the free roots in the regular annulus, including the
+hidden current roots. At a fixed small angular cap the joint
+failure price for prescribed distinct roots in the tested band
+is \(b_\beta^{|D|}\), \(b_\beta\leq e^{-c_2\beta}\). Keep the
+two endpoint bands and the angular failures with their stencil
+collar in the exterior of the pair. The remaining cap precision
+has the three-kernel mixed gap, since the surviving complete-source
+contacts are bounded by the same absolute winding row. The
+cap partition contributes the pressure flags of
+\eqref{eq:ym-sourced-exterior-log-derivs}. Exterior-only winding
+words contribute their literal positive flags by subtracting
+the infimum of their positive weight. Together their weighted
+step row is at most \(C(1+\beta)^2\); the position and exit count
+for a length-\(l\) flag is polynomial in \(1+l\) and fits the
+unused exponential moment. The two exterior score differences
+cancel by exchanging the component of the inner band unless
+that band connects to the outer one. A shortest path through
+the stencil collars and fired flags spends distinct internal
+angular witnesses and spans at least \(c_3 R\) projected length.
+Thus, summing from the \(C(1+R)^4\) inner-band ports with
+\(C(1+\beta)^2 b_\beta\leq 1/2\), the connection probability
+is at most \(C(1+\beta)^2(1+R)^4e^{-cR}\).
+The factors and their cap normalizers here are those of the
+affine annular law at the given rectangle parameter.
+
+The mixed log derivative of the annular partition is the
+covariance of \(L_-,L_+\). The connection bound and their two
+suprema give \(\varepsilon_R\) after integrating the affine
+rectangle. This bounds the projective cross-ratio of the
+annular kernel. The connection to positive operators is the
+finite-projective-diameter criterion in
+Birkhoff~\cite[Sections~4--5]{birkhoff-projective}. The spatial
+rate here follows from the Wilson conditional integral above.
+Apply \path{markedMass_mul_cross_le} in \ymlean{WilsonAnnularComparison}
+and its reverse with the two inner weights at \(v,v_0\) and the
+two actual positive outer weights. Restore the removed source factors by their uniform
+cost bound at all four partitions. This proves
+\eqref{eq:ym-hidden-source-odds-screen} for the original full
+Haar law. Only the comparison kernel used the length cutoff.
+
+Since \eqref{eq:ym-hidden-source-odds-screen} holds for every
+pair of profiles, the log density ratio after integration over
+\(Y\) is bounded by the same \(\varepsilon_R\). Indeed its
+oscillation is at most \(\varepsilon_R\) and its exponential
+has mean one under \(q_{s,B'}\,dH_Y\). This gives a multiplicative
+comparison for every nonnegative observable on \(Y\), including
+the physical bad cutoffs. In particular the source outside
+\(B_{16R}\) can be removed in the comparison measure with this
+price. For the literal likelihood in
+\eqref{eq:ym-hidden-source-profile-likelihood}, apply the
+estimate at \(s\) and zero. The resulting difference of log
+likelihoods has supremum at most \(2\varepsilon_R\). All its
+ordered derivatives through degree five along held profile
+rotations are bounded per word by a fixed polynomial in
+\(1+\beta\), from the bounded full-group kernel cumulants and
+the differentiated absolute source rows. Use forward differences
+in \(k\) independent rotation variables with step
+\((2\varepsilon_R)^{1/5}\) for each ordered degree \(k\leq4\).
+The remainder uses the degree-\((k+1)\) bound. This applies
+also to repeated links in the prescribed order. After the
+\(C(1+R)^{16}\) slot count, and increasing \(L_0\) to absorb the
+remaining coupling polynomial, it yields
+\begin{equation}\label{eq:ym-hidden-source-four-screen}
+ \sum_{k=0}^4\beta^{-k/2}\sum_{\mathbf w\in Y^k}
+ \sup_{\text{unit frames},\,v}
+ \big|D_{\mathbf w}(\log r_{s,B}-\log r_{s,B'})(v)\big|
+ \leq C e^{-c_4 R}
+\end{equation}
+with a fixed \(c_4>0\).
+
+\emph{The exact minimum without branch derivatives.}
+If in addition all the fixed data in \(B_{16R}\) are thermal,
+take thermal \(v,v'\) as in
+\eqref{eq:ym-hidden-source-profile-entropy}. For any two
+global minima with the same observed profile, all free logs
+in \(B_{8R}\) have size \(O(\theta)\) by the full-group shell
+estimate. Subtract their free stationary equations. In \(B_{6R}\)
+the short factors agree and the force from changed long factors
+is at most \(C\beta e^{-cR}\) per row. The segment between the
+two minimizing profiles has the regular compressed Hessian
+gap there. The outer cross block sees at most \(2\pi\) log
+displacement anywhere. Testing with the exponential weight
+centered at any root of \(B_{2R}\), as in
+\eqref{eq:ym-local-source-mean-block}, bounds the log difference
+there by \(C e^{-c_5 R}\). Hence the original pin scores at
+the two minima differ by \(C\beta e^{-c_5R}\) per observed root,
+after using the absolute word tail for longer reads. Integrate
+the minimum-value derivative along the common log segment to get
+\begin{equation}\label{eq:ym-hidden-source-minimum-screen}
+ \left|m_{s,B}(v')-m_{s,B}(v)-m_{s,B'}(v')+m_{s,B'}(v)\right|
+ \leq C\beta e^{-c_5 R}\sum_{i\in Y}\|a'_i-a_i\|.
+\end{equation}
+This bounds the corresponding sourced-minus-unsourced minimum
+profile by twice the right hand side. It applies to any choice
+of global minimizing branches.
+
+For thermal profiles on a set \(Y\) of arbitrary shape, suppose
+the two data choices agree and are thermal on the union of
+radius-\(16R\) balls about \(Y\). Change the observed roots in
+order, holding the other observed roots at the common hybrid
+profile. Each step uses the single-root estimate
+\eqref{eq:ym-hidden-source-odds-screen}. Thus the log-odds
+screen on the union costs \(\varepsilon_R |Y|\) at each source
+strength, before the cardinality or shape of \(Y\).
+For any ordered word containing a specified root \(i\in Y\),
+subtract the term with \(i\) reset to a fixed thermal value.
+That term has zero derivative in the word. The difference
+has the single-root oscillation bound throughout a common
+thermal rotation neighborhood. The same forward differences,
+with \(L_0\) also chosen so their steps are smaller than \(\theta\),
+give \(C e^{-c_4R}\) per ordered word through degree four, with
+no \(|Y|\) factor for that word.
+
+The estimates screen the
+actual normalized marginal and its local minimum comparison.
+The bulk reference divisors and the support-cardinality sum
+over connected clusters in the activity still need their own
+comparison.
+For example, on a spin ball \(B_R\) the function
+\(e^{-c R}\prod_{i\in B_R}\sigma_i\), \(\sigma_i=\pm1\), has
+exponential annular screening. Testing with the product of all
+the spins annihilates any supported summand missing a site
+of \(B_R\). Its support-cardinality budget is therefore at least
+\(e^{2a|B_R|-cR}\). Taking the scalar part of a unit quaternion
+at each site extends the example across all group values. Four
+ordered responses cost at most a polynomial in \(|B_R|\), and
+testing at center signs gives the same lower bound. A bound in
+the frozen norm needs an expansion in the actual connected reads.
+
 \paragraph{Retained density change for a sourced reverse mark.}
 \label{par:ym-sourced-reverse-original-marginal}
 Let \(W_A=W_2\exp(Q+\beta\sum_q\zeta_q c_q^2)\), with the
@@ -75243,6 +75504,13 @@ Continuous Distributions}, Information Sciences \textbf{249} (2013),
 of one natural exponential family when the extrapolated parameter
 lies in its finite partition domain.
 \url{https://doi.org/10.1016/j.ins.2013.06.018}.
+\bibitem{birkhoff-projective} G.~Birkhoff, \emph{Extensions of Jentzsch's
+Theorem}, Transactions of the American Mathematical Society
+\textbf{85} (1957), 219--227. Sections~4--5 use finite projective
+diameter for a positive operator or one of its powers, and projective
+completeness for the iteration theorem. The integral-kernel example
+assumes a strictly positive lower bound and finite upper bound.
+\url{https://doi.org/10.1090/S0002-9947-1957-0087058-6}.
 
 \bibitem{isserlis} L.~Isserlis,
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
