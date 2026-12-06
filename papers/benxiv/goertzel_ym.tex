@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c9d4bb9fc0890133e9ac4bd9296e578536a66360/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c9d4bb9fc0890133e9ac4bd9296e578536a66360/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1eb5c9d224ca8f473355925bf56ea7a6ab7d168f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1eb5c9d224ca8f473355925bf56ea7a6ab7d168f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -56782,6 +56782,200 @@ is needed even on physically flat boundary data. The explicit
 slab comparison leaves the connected spatial estimate of
 that charge in the full generated law open.
 
+\paragraph{Outgoing sources with their spatial boundary costs.}
+\label{par:ym-outgoing-boundary-source}
+Use the full rooted Haar history at fixed retained \(V\) with
+\(j+1\) normalized kernels of width \(s=\alpha\beta\), where
+\(\alpha,\beta>0\). Denote its exact conditional law with roots
+\(P\) held at \(b\) by \(\pi_{V,P,b}\), and the all-free law by
+\(\pi_V\). Write \(d_0\) for distance between projected root bases,
+\(\psi\) for the single-root Wilson potential and \(R_i(V)\) for
+\texttt{referenceDebit} on the interacting collar of root \(i\).
+It is the sum of the inherited finest plaquette potentials in this
+collar at the reference lift. Set
+\[
+ C_\alpha=48+5\alpha/2,\qquad
+ \sigma=1/(4\,\texttt{confinementFactor}(\alpha,j)),\qquad
+ \varepsilon=\sigma/C_\alpha,\qquad \nu=\log(1+\varepsilon)/4.
+\]
+For any root \(k\), define
+\begin{align*}
+ K&=8\log(C_\alpha/\sigma),\qquad
+ h_V(k)=3+2/\varepsilon+2\sum_i e^{-\nu d_0(k,i)}(K+2\beta R_i(V)),\\
+ h_{V,P,b}(k)&=h_V(k)+2\beta C_\alpha\sum_{i\in P}
+                         e^{-\nu d_0(k,i)}\psi(b_i).
+\end{align*}
+These are actual boundary loads. In particular, a held field with
+zero physical curvature can still contribute through its relative
+root potentials, as in the slab above.
+
+For every set \(S\) of marked roots, including held roots, Lean gives
+\begin{equation}\label{eq:ym-outgoing-pinned-root-moment}
+ \log\mathbb E_{\pi_{V,P,b}}e^{\beta\sigma\sum_{k\in S}\psi(w_k)}
+ \leq\sum_{k\in S}h_{V,P,b}(k).
+\end{equation}
+The law integrates every unprescribed root on its full compact group.
+The shell proof uses the same fixed-cost comparison on both
+Haar partitions. On the shell of radius \(4r\) around \(S\), the
+one-coordinate integral ratio costs \(K\) at a free root and at most
+\(K+\beta C_\alpha\psi(b_i)\) at a held one. The inherited reference
+cost occurs twice. Subadditivity of the nonnegative reference sum
+bounds it by \(2\beta\sum_{i\,\text{in shell}}R_i(V)\).
+The spatial indicator of that shell is bounded by the sum of
+\((1+\varepsilon)^r e^{-\nu d_0(k,i)}\) over \(k\in S\).
+Thus the quiet-shell normalization pays the sum of these local
+loads, before applying the large-mass suppression in the shell.
+All constants precede the volume, the masks, and the retained and
+held fields. They depend on the history index \(j\).
+
+For a set \(X\) of next-lattice links, let \(S_X\) be the union of the
+coarsest-root supports of their path means, with its labels in the
+full history. It has at most \(32|X|\) roots. Use the source
+\[
+ A_X(w)=s\sum_{\ell\in X}(1-\langle V_\ell,M_\ell(U(w))\rangle).
+\]
+At every mean, including zero, the peak-relative kernel cost in
+these rows is bounded above by \(A_X\), and
+\begin{equation}\label{eq:ym-outgoing-alignment-source}
+ \frac{s}{2}\sum_{\ell\in X}\|V_\ell-M_\ell(U(w))\|^2
+  \leq A_X(w)\leq \frac{s}{4}\sum_{k\in S_X}\psi(w_k).
+\end{equation}
+The upper bound erases the unused roots in a comparison of the
+literal path defects. The actual density remains on the original
+variables and keeps every kernel normalizer. For \(0\leq a\leq1\)
+put \(t=4\sigma a/\alpha\). The fractional-root source estimate
+applied to \eqref{eq:ym-outgoing-pinned-root-moment} gives
+\[
+ \mathbb E_{\pi_{V,P,b}} e^{t A_X}
+       \leq\exp\left(a\sum_{k\in S_X}h_{V,P,b}(k)\right).
+\]
+This moment is the exact ratio of sourced and unsourced partitions
+on the same complementary Haar variables.
+
+\emph{Several regions in the same exterior law.}
+For a finite family \(r\in\mathcal F\), use arbitrary held sets
+\(P_r\) and pairwise disjoint sets \(X_r\) of selected outgoing rows.
+Write \(S_r=S_{X_r}\) and
+\(Y_r(b)=\mathbb E_{\pi_{V,P_r,b}}e^{t A_{X_r}}\).
+Let \(A_j(\nu)=\texttt{noiseMultiplicity}(j)\,
+\texttt{exponentialVolumeBound}(4,\nu)\), a row and column bound
+for the kernel \(e^{-\nu d_0}\). Define
+\[
+ \omega_i=\frac{2a C_\alpha}{\sigma}
+       \sum_{r:i\in P_r}\,\sum_{k\in S_r}e^{-\nu d_0(k,i)}.
+\]
+A coarsest root is in the mean support of at most two outgoing
+rows. Distinct selected rows therefore give
+\(0\leq\omega_i\leq 4a C_\alpha A_j(\nu)/\sigma\), even when the
+sets \(P_r\) overlap. Choose
+\(0<a\leq\min(1,\sigma/[8C_\alpha A_j(\nu)])\).
+For every measurable \(0\leq F\leq1\), Lean proves
+\begin{equation}\label{eq:ym-outgoing-shared-exterior}
+ \int F\prod_r Y_r\,d\pi_V
+ \leq \left(\int F\,d\pi_V\right)^{1/2}
+      \exp\left(a\sum_r\sum_{k\in S_r}h_V(k)+\sum_i\omega_i h_V(i)\right).
+\end{equation}
+Indeed the product of the exact ratios is bounded pointwise by
+\(\exp(a\sum_r\sum_{k\in S_r}h_V(k))\exp(\beta\sigma\sum_i\omega_i\psi(b_i))\).
+Spend the square in Cauchy--Schwarz by the fractional-source
+estimate in this same \(\pi_V\). The column bound pays all regions
+at one strength \(t\).
+
+Write \(\omega_{rki}\) for the nonnegative summands of \(\omega_i\).
+The positive envelope \(\exp(\beta\sigma\sum_i\omega_i\psi(b_i))\)
+is the product of \(1+(e^{\beta\sigma\omega_{rki}\psi(b_i)}-1)\)
+over incidence triples. An active triple attaches its pin to the
+marked root \(k\). For \(z\geq0\) and \(c\geq1\), convexity gives
+\(c(e^z-1)\leq e^{cz}-1\). Thus an absolute sum with a factor
+\(e^{\xi+\chi d_0(k,i)}\) for each such triple is bounded by the
+same product estimate with the source row multiplied by
+\(e^\xi\) and rate \(\nu-\chi\). For \(\xi\geq0\) and
+\(0\leq\chi<\nu\), choose \(a\) using
+\(e^\xi A_j(\nu-\chi)\) in the column budget. This is a weighted
+sum of the positive boundary envelope in the projected geometry.
+
+\emph{Failed outgoing caps and their ordered contacts.}
+If a regional cutoff \(B_r\in[0,1]\) requires
+\(\|V_\ell-M_\ell\|\geq\delta\) at every \(\ell\in X_r\) wherever it
+is nonzero, its exact conditional mass is at most
+\(e^{-t s\delta^2|X_r|/2}Y_r(b)\) by
+\eqref{eq:ym-outgoing-alignment-source}. This holds for arbitrary
+held data. Multiplying the prices and using
+\eqref{eq:ym-outgoing-shared-exterior} integrates the actual exterior.
+For flat \(V\), put \(H_j=3+2/\varepsilon+2K A_j(\nu)\).
+Then \(h_V\leq H_j\).
+More generally, at retained plaquette chords at most
+\(\theta=p/\sqrt\beta\), the bound on the reference debit gives
+\(h_V\leq H_j+283136 A_j(\nu)p^2\).
+Also \(\sum_i\omega_i\leq(2a C_\alpha/\sigma)A_j(\nu)\sum_r|S_r|\).
+Thus with \(m=\sum_r|X_r|\), the exponent in
+\eqref{eq:ym-outgoing-shared-exterior} is at most
+\(m D_j\sup h_V\), where
+\(D_j=32a(1+2 C_\alpha A_j(\nu)/\sigma)\).
+
+Take the products of the smooth squared-chord cutoff at
+\(\delta=H\theta\), with zero plateau up to \(\delta^2\)
+and one plateau from \(4\delta^2\). In the uncut regional
+normalized density, consider up to four ordered left rotations
+of any designated set \(\Sigma_r\) of held and free roots, with
+\(|\Sigma_r|\leq C_\Sigma |X_r|\). Hold the retained field fixed.
+An original link reads at most one relative root. Each nonempty
+log-density word differentiates at most the factors through its
+first root, of bounded incidence. For a kernel row, differentiating
+its compact normalizer yields finite sums of products of normalized
+moments of bounded pairing derivatives. This bounds the order-\(k\)
+log-density response by \(C_k(1+\beta)^k\) globally for \(k\leq4\),
+including zero means and repeated roots. The original plaquette has
+the fixed four-letter word bound. Integration gives the same relative
+bounds for the regional divisor, and the reciprocal product rule
+keeps those contacts in the derivative of the normalized density.
+For any nonzero differentiated cutoff term all selected chords are
+at least \(\delta\). Each cutoff derivative of order \(k\) costs at
+most \(C_k(1+\delta^{-2})^k\) at \(\delta\leq1\), including the
+four matching endpoint jets. The four ordered sums and integration
+of absolute values therefore cost at most
+\(C[1+|\Sigma_r|(1+|X_r|)(1+\beta+\delta^{-2})]^4\) times the
+conditional bad-chord mass bound. This includes the factors
+\(\beta^{-k/2}\) for \(\beta\geq1\). An empty \(X_r\) gives the
+constant moment one. The log of the product of the other
+polynomial prefactors is bounded by \(C'(1+\log\beta)m\), for fixed
+\(C_\Sigma,H>0\) and \(p=p_0(1+\log\beta)^2\) with \(p_0\geq1\).
+
+At flat \(V\) any fixed positive \(H\) gives exponential suppression
+in \(p^2m\) after the coupling floor. For the stated curved retained
+class, choose \(H^2\geq4D_j\,283136 A_j(\nu)/(t\alpha)\).
+At a floor before volume, masks, and frames, the product of the
+regional response sums through order four, integrated with
+exterior mark \(F\),
+is then bounded by \((\int F\,d\pi_V)^{1/2}e^{-t\alpha H^2p^2 m/8}\).
+This conclusion uses fixed history length and the actual normalized
+posterior.
+
+For the first generated law with both widths \(4\beta\), the same
+fractional-source argument applies analytically with the complete
+winding source on the current field in
+\eqref{eq:ym-full-domain-local-root-moment}. Use its
+\(\sigma_g,C_M,a_0\), and its explicit inherited debit to define
+\(h_V\). A marked held root contributes its deterministic exponent
+\(\sigma_g\beta\psi(b_i)\). Increasing \(C_M\) to at least
+\(\sigma_g\) pays this in the pin term at distance zero.
+The pin coefficient is \(C_M\beta\), so
+\(a\leq\min(1,\sigma_g/[4C_M A_1(a_0)])\) suffices for the
+unweighted exterior integral. Each pinned integral and the exterior
+law preserve the identical winding source. Its length and incidence
+moments bound its four ordered global log-density responses, by
+\path{integerPair_incidence_all}. This applies the two-kernel
+analytic estimate; \eqref{eq:ym-outgoing-shared-exterior} in Lean
+uses the Wilson history without that additional winding tilt.
+
+The matched connected-activity target additionally contains the
+ratios \(Z_{r,0}/(\Lambda_r Z_{r,\mathrm{ref}})\), with the completed
+reference and the actual interface factors at each mask. Their joint
+control with these charges and their ordered boundary contacts in
+the identical sourced exterior law remains open. The resulting
+regular-boundary supremum, weighted activity construction, and
+signed Hessian reserve require that joint comparison.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -67491,6 +67685,16 @@ calibration. The full fixed-retained Haar limits
 \eqref{eq:ym-axial-kernel-mgf}--\eqref{eq:ym-axial-kernel-entropy}
 use the analytic finite-geometry transfer and the actual
 matched normalizers.
+
+\ymlean{WilsonHistoryCollarConcentration} proves
+\path{pinned_local_exponential_moment_with_boundary} with the
+arbitrary retained and held charges in \eqref{eq:ym-outgoing-pinned-root-moment}.
+\ymlean{WilsonOutgoingBoundarySource} verifies the selected
+alignment bound \eqref{eq:ym-outgoing-alignment-source}, the
+normalized marked chord price and the fixed-law product estimate
+\eqref{eq:ym-outgoing-shared-exterior}. The exponential weighting
+of the positive envelope, cutoff contacts and first-generated
+winding-source specialization are analytic consequences.
 
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},

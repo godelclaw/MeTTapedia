@@ -1922,6 +1922,13 @@ shift in the selected outgoing source and bounds the leading
 pressure by an exponentially decaying fraction of the held
 kernel cost as the collar widens. The determinant controls the
 entropy after centering at fixed geometry.
+[The pinned Haar history estimate](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryCollarConcentration.lean)
+charges arbitrary retained and held values by spatial distance.
+[Outgoing boundary sources](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonOutgoingBoundarySource.lean)
+use this charge in the shared exterior law, which pays
+products of normalized regional outgoing moments without a source-rate
+loss in the number of regions. The manuscript also gives a four-response
+bound for normalized outgoing cutoff densities at fixed depth.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to

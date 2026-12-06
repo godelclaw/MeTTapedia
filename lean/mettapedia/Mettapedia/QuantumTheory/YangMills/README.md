@@ -5296,6 +5296,14 @@ plaquette curvatures vanish. The pressure is bounded by an
 exponentially decaying fraction of the held outgoing cost as
 the collar widens. The determinant term after the minimum
 shift has a rank bound at fixed geometry.
+[WilsonOutgoingBoundarySource](WilsonOutgoingBoundarySource.lean)
+uses a spatial charge of the actual held roots and inherited curvature
+in the full pinned Haar history. The alignment source controls both
+the peak-relative kernel cost and the outgoing squared chord, including
+zero means. `fixedLaw_marked_outgoingMoments_le` bounds products of the
+exact conditional source ratios in their common exterior law at a
+single source rate, with arbitrary overlaps among held sets and
+distinct outgoing rows. The entropy and rate depend on history depth.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with
