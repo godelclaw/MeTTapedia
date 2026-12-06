@@ -281,6 +281,48 @@ theorem disconnected_cut_coefficient_zero {p q : ℕ} (hp : 0<p) (hq : 0<q) :
   simp only [matchingWeight, he, Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul]
   ring
 
+/-- Average products of block marks over distinct assignments of replica labels. -/
+def replicaPermutationAverage {R I : Type*} [Fintype R] [Fintype I]
+    (F : I → R → ℝ) (a : I ↪ R) : ℝ :=
+  (∑ σ : Equiv.Perm R, ∏ i, F i (σ (a i))) / Fintype.card (Equiv.Perm R)
+
+theorem replicaPermutationAverage_eq {R I : Type*} [Fintype R] [Fintype I]
+    (F : I → R → ℝ) (a b : I ↪ R) :
+    replicaPermutationAverage F a = replicaPermutationAverage F b := by
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair a b a.injective b.injective
+  unfold replicaPermutationAverage
+  symm
+  congr 1
+  refine Fintype.sum_equiv (Equiv.mulRight σ) _ _ ?_
+  intro τ
+  change (∏ i, F i (τ (b i))) = ∏ i, F i ((τ * σ) (a i))
+  simp only [Equiv.Perm.mul_apply, hσ]
+
+/-- Independent uniform permutations on the two sides of a disconnected cut
+annihilate the cumulant sum. Each matching across the cut may use its own
+assignment of distinct labels on each side before the permutation averages. -/
+theorem disconnected_cut_permutation_sum_zero {R : Type*} [Fintype R] {p q : ℕ}
+    (hp : 0 < p) (hq : 0 < q) (F : Fin p → R → ℝ) (G : Fin q → R → ℝ)
+    (a₀ : Fin p ↪ R) (b₀ : Fin q ↪ R)
+    (a : (r : ℕ) → Fin (p.choose r * q.choose r * r.factorial) → Fin p ↪ R)
+    (b : (r : ℕ) → Fin (p.choose r * q.choose r * r.factorial) → Fin q ↪ R) :
+    (∑ r ∈ range (q + 1), ∑ j : Fin (p.choose r * q.choose r * r.factorial),
+      (-1 : ℝ) ^ (p + q - r - 1) * ((p + q - r - 1).factorial : ℝ) *
+        (replicaPermutationAverage F (a r j) * replicaPermutationAverage G (b r j))) = 0 := by
+  simp_rw [replicaPermutationAverage_eq F _ a₀, replicaPermutationAverage_eq G _ b₀]
+  have hcoeff := congrArg (fun z : ℤ => (z : ℝ)) (disconnected_cut_coefficient_zero hp hq)
+  push_cast at hcoeff
+  calc
+    _ = (∑ r ∈ range (q + 1), (-1 : ℝ) ^ (p + q - r - 1) * (p.choose r : ℝ) *
+          (q.choose r : ℝ) * (r.factorial : ℝ) * ((p + q - r - 1).factorial : ℝ)) *
+        (replicaPermutationAverage F a₀ * replicaPermutationAverage G b₀) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro r _
+      simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin, Nat.cast_mul]
+      ring
+    _ = 0 := by rw [hcoeff, zero_mul]
+
 end DisconnectedCuts
 
 end Mettapedia.ProbabilityTheory.ReplicaSwitching

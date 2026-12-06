@@ -2656,6 +2656,7 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.ReplicaSwitching.replicaThirdCumulant_decomposition
 #check Mettapedia.ProbabilityTheory.ReplicaSwitching.integral_sum_mul_replicaCenter_eq_zero
 #check Mettapedia.ProbabilityTheory.ReplicaSwitching.disconnected_cut_coefficient_zero
+#check Mettapedia.ProbabilityTheory.ReplicaSwitching.disconnected_cut_permutation_sum_zero
 
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatPriorResponse.tendsto_retainedScore_moment
 #check Mettapedia.QuantumTheory.YangMills.WilsonFlatPriorResponse.tendsto_retainedScore_variance
