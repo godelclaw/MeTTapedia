@@ -2031,8 +2031,12 @@ the compact kernel's radial and angular costs. The analytic application
 compares one actual sourced reverse and unmodified forward update from
 the original third marginal, with constants before source span and
 volume. A one-plaquette example with unit mean radii isolates the angular
-cost. Restoration at the stationary sourced law and the signed sector
-estimate remain open.
+cost. A weighted gradient projection estimate gives a spatial covariance
+row and a summable time tail for the full three-kernel identity Gaussian
+law with inhomogeneous current and outgoing tilts. Lean verifies the
+Gaussian pairing bounds and time-weighted spectral sum. Restoration at
+the compact stationary sourced law and the signed sector estimate
+remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

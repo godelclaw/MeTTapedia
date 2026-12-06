@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -51375,6 +51375,270 @@ compact estimate would have to control the evolution of
 these local curvature marks under the actual reverse and
 forward conditional laws.
 
+\paragraph{Spatial and temporal summability for inhomogeneous quadratic sources.}
+\label{par:ym-gaussian-inhomogeneous-time}
+For exactly three kernels, allow both tilts in
+\eqref{eq:ym-sourced-mixed-increment}, with the same source bounds as in
+\eqref{eq:ym-sourced-gaussian-mixed-row}. Both masks may vary
+arbitrarily in space within those bounds. The argument concerns the full
+identity-background Gaussian law of the normalized kernels at finite
+width. Write \(X^0,X^1,X^2=U,X^3=V\) for the four fields on the tori
+of sides \(8L,4L,2L,L\), \(L\geq3\). Use one real color at a time.
+Let \(Q_i\) be the actual linearized path mean from level \(i\) to \(i+1\)
+and put \(e_i=X^i-Q_{i-1}X^{i-1}\), \(1\leq i\leq3\). The joint
+precision in thermal units has quadratic form
+\[
+ P[X]=E_0(X^0)+4\sum_{i=1}^3\|e_i\|^2+
+ d_\beta\sum_{i=0}^2\operatorname{Var}_{\mathrm{path},i}(X^i),
+ \qquad 0\leq d_\beta=4(1-m(4\beta))\leq8/\beta.
+\]
+The path-variance sum includes every outgoing link at its level.
+All norms here use counting measure. The null space consists of a fine
+gradient plus a harmonic field on the finest level, transported by the
+\(Q_i\). Indeed the first two terms force zero curl and all \(e_i=0\).
+The ordered path derivatives send a gradient to an endpoint difference
+and a constant link field to twice that constant. All path differences,
+curvature reads and projected retained fields annihilate these null
+directions. Take \(X^0\) mean zero, and add its squared divergence to the
+precision. In the triangular \((X^0,e_1,e_2,e_3)\) coordinates only an
+independent fine gradient variable is added. Normalized laws of the
+listed projections are unchanged, since changing a quotient section
+has constant Jacobian and the added Gaussian factor cancels.
+
+Let \(\mathcal D X=(\nabla_+ X^0,2e_1,2e_2,2e_3)\), where the first
+entry contains the four coordinate differences of each fine link
+component. The periodic Hodge identity \(E_0+\|\operatorname{div}X^0\|^2
+=\|\nabla_+X^0\|^2\) follows on each Fourier mode. Write the tilted,
+gauge-fixed precision as
+\[
+ H=\mathcal D^*(I+R_{\rm var}-R_{\rm src})\mathcal D,
+ \qquad R_{\rm src}=\lambda S_B^*S_B+u S_J^*S_J.
+\]
+Here \(S_B\mathcal D,S_J\mathcal D\) are the exact Hessian source factors
+for \(B/\beta,J/\beta\). The coefficients of the nonnegative winding,
+current chord and retained plaquette terms enter these factors by their
+square roots. Put \(R=R_{\rm var}-R_{\rm src}\), and let \(\Pi\) be the
+unweighted orthogonal projection onto \(\operatorname{im}\mathcal D\).
+It acts as the fine gradient projection on each link component and as
+the identity on the three mismatch fields. The source form bound is
+\(\mathcal D^* R_{\rm src}\mathcal D\preceq3P/4\).
+
+Anchor every coordinate at its base in finest lattice units and use
+toroidal sup distance \(d\) between anchors. For a matrix \(S\) use the
+larger of its absolute row and column sums weighted by \((1+d)^2\),
+denoted \(b_2(S)\). The triangle inequality for \(d\) gives
+\(b_2(S_1S_2)\leq b_2(S_1)b_2(S_2)\) and \(b_2(S^*)=b_2(S)\).
+There are bounded \(b_2\) stencils in the \(\mathcal D\) variables for
+all local curl reads, path differences, and \(\nabla_+V\). In fact,
+reconstruct each level by \(X^i=Q_{i-1}X^{i-1}+e_i\). In any such row
+the coefficients of each component of \(X^0\) sum to zero. Subtract the
+component at the row anchor from each term and expand the ensuing
+differences along coordinate paths. The mismatch coefficients are kept.
+This gives a finite stencil even though recovering \(X^0\) itself from
+its gradients is nonlocal. The same construction in coarse coordinates
+applies to the trial lift that sets
+\(X^i(x,\mu)=2^{i-3} V(\lfloor x/2^{3-i}\rfloor,\mu)\). The rows of
+\((\nabla_+X^0,2e_1,2e_2,2e_3)\) and of the path differences kill coarse
+constants under this lift. The fine mean is zero if the coarse mean is.
+
+For use below take \(C_*=2^{128}\) as a common \(b_2\) bound for these
+local stencils, with the lift input gradient based on the retained
+torus. Each of the at most three successive mean maps has row sum
+at most ten, and each final read or path difference has sum at most
+twenty. The unwrapped support has radius at most \(128\) in the
+input grid. Converting zero-sum rows to differences uses coordinate
+paths of length at most \(512\) there. This includes the trial lift,
+whose input is the retained grid. Counting stacked outputs, there are
+at most \(1024\) labels at any anchor (six curl orientations, four
+link components, sixteen path differences per link, and the four
+levels). The finest radius is at most \(1024\), giving at most
+\(1024\cdot2049^4\) possible rows per column and spatial weight at
+most \(2049^2\). Charging an additional factor \(32\) for the sum over
+the four levels and the factors in \(\mathcal D\) still gives less
+than \(C_*\).
+
+The integer winding factor has a uniform \(b_2\) bound as well.
+At the identity the derivative of an ordered based face is the
+translated curl, since the two connector derivatives cancel. The
+exponential coefficient bound in
+\path{tsum_factorCoefficient_weighted_le} of \ymlean{WilsonKineticWinding}
+justifies differentiating the sum, since the first two derivative
+bounds before cancellation grow at most quadratically in the word
+length. Each shift \(k\) moves its anchor by at most \(4|k|_1\) in finest
+units. For \(a=\texttt{factorDecayRate}/8>0\),
+\((1+4|k|_1)^2\leq(1+8/a)^2e^{a|k|_1}\). For each shift there is one
+translated input at each anchor and orientation, even on a torus shorter
+than the winding. Both the row and column bounds of the sum follow
+by the triangle inequality before selecting source anchors. Thus one
+may take
+\[
+ B_S=C_*\left[
+   \sqrt{\sigma_E}\bigl(1+2(1+8/a)^2\,\texttt{coefficientBudget}\bigr)
+       +\sqrt{2z_*}\right],\qquad B_R=1+2C_*^2+B_S^2,
+\]
+as bounds for \(b_2(S_B),b_2(R)\), respectively. The factor two covers
+the real and imaginary winding rows. The outgoing factor with \(u\)
+included has \(b_2(\sqrt{u}S_J)\leq C_*\) because \(uL_M(y)\leq1/72\).
+The estimate holds for every \(\beta\geq32C_*^2\) above the preceding
+coupling floor. Indeed \(R_{\rm var}\succeq0\) and
+\(b_2(R_{\rm var})\leq (8/\beta)C_*^2\leq1/4\). It follows on the
+range of \(\Pi\) that \(-3I/4\preceq\Pi R\Pi\preceq I/4\), since
+\(R_{\rm src}\) costs at most three quarters of the original form there.
+Hence \(\|\Pi R\Pi\|_2\leq3/4\).
+
+\emph{The local inverse estimate.}
+Fix a tested retained anchor \(y\) and let \(W\) multiply coordinate
+\(x\) by \(r_x^\gamma=(1+d(x,y))^\gamma\), where \(0<\gamma\leq1\).
+There is a universal \(D_H\) such that
+\(\|W\Pi W^{-1}-\Pi\|_2\leq D_H\gamma\).
+For details, the nontrivial scalar entries of the gradient projection
+have multiplier \(d_i\overline{d_j}/\ell\), where
+\(d_i=e^{it_i}-1\), \(\ell=\sum_i|d_i|^2\), with value zero at \(t=0\).
+On the punctured frequency torus their derivatives through order six
+are bounded at order \(n\) by a constant times \(|t|_\infty^{-n}\),
+using the lower bound \(\ell\geq4|t|_\infty^2/\pi^2\).
+Use a smooth cutoff \(\chi\) supported in \([-1,1]^4\) and equal to one
+on \([-1/2,1/2]^4\). Split the multiplier using \(1-\chi\) and
+\(\chi(2^jt)-\chi(2^{j+1}t)\). On the side-\(8L\) lattice stop when
+the remaining cutoff is supported at the zero grid frequency, where
+the multiplier is zero. Each scale \(h=2^{-j}\) used has \(h(8L)\geq1\)
+if one stops at the first \(2^{j+1}\geq8L\). Let \(M\geq1\) bound the
+coordinate derivatives through order six of the rescaled pieces
+\((\chi(u)-\chi(2u))m_{ij}(2^{-j}u)\) and of \((1-\chi)m_{ij}\), where
+\(m_{ij}=d_i\overline{d_j}/\ell\). Such an \(M\) is finite by the
+punctured derivative estimate, since \(|u|_\infty\geq1/4\) on the
+rescaled supports. The zeroth-order bound and six integrations by
+parts give \(2^6 M h^4(1+h|x|_\infty)^{-6}\) for each continuous
+Fourier coefficient.
+To sample on the finite torus, sum the Fourier coefficients over
+aliases by \(8L\mathbb Z^4\). For each centered representative the
+alias sum gives at most \(2^{24}M h^4(1+hd(x,0))^{-6}\). Indeed
+the shifted alias with index \(z\ne0\) has norm at least \(4L|z|_\infty\).
+Use \(\sum_{z\ne0}|z|_\infty^{-6}\leq80\sum_{n\geq1}n^{-3}\leq120\)
+and \((1+hd(x,0))/(8Lh)\leq3/2\).
+Summing the scales on either side of \(h=1/(1+d(x,0))\) gives a kernel
+bound \(B_H(1+d(x,0))^{-4}\) with \(B_H=2^{30}M\), including the smooth
+high-frequency term at scale \(h=1\).
+
+For the weighted projection use annuli \(2^i\leq r_x<2^{i+1}\) and
+the matrix with kernel multiplied by \(r_x^\gamma/r_z^\gamma-1\).
+On neighboring annuli with smaller index \(m\), this factor is at
+most \(\gamma d(x,z)/2^m\) in absolute value, by the mean value theorem.
+There are at most \(80s^3\) sites at integer distance \(s\geq1\) and
+\(d(x,z)\leq8\cdot2^m\), giving row and column sums at most
+\(640 B_H\gamma\) on each block. For annulus indices separated by
+\(b\geq2\), the unweighted block has Hilbert--Schmidt norm at most
+\(10^4B_H2^{-2b}\), using cardinality at most \(625\cdot2^{4i}\) on
+annulus \(i\) and distance at least \(2^{\max(i,j)-1}\). Multiply by the
+weight difference, bounded by \(\gamma(b+1)(\log 2)2^{b+1}\).
+The annular block norms are summable by Schur's test on the annulus
+indices. Summing over the four gradient directions gives the claimed
+estimate with \(D_H=1+2^{20}B_H\). Mismatch coordinates commute with \(W\).
+
+The weight ratio in either direction is at most \((1+d(x,z))^\gamma\),
+so \(\|WRW^{-1}-R\|_2\leq\gamma B_R\) by the same mean-value estimate
+in the exponent. If \(D_H\gamma\leq1\), multiplying the three factors
+in \(W\Pi R\Pi W^{-1}\) bounds its difference from \(\Pi R\Pi\) by
+\(\gamma B_R(5D_H+2)\). Choose
+\[
+ 0<\gamma\leq \min\{1,D_H^{-1},[8B_R(5D_H+2)]^{-1}\}.
+\]
+Then the conjugated product has norm at most \(7/8\).
+For a real curvature row of \(V_y\), write its joint read as
+\(\mathcal D^* g_y\), with \(\|Wg_y\|_2\leq C_*\). Put
+\(z=H^{-1}\mathcal D^* g_y\). The exact equation in the energy image is
+\((I+\Pi R\Pi)\mathcal D z=\Pi g_y\). Its weighted Neumann bound gives
+\(\|W\mathcal D z\|_2\leq16C_*\). The source factor has weighted
+operator norm at most \(B_S\). Applying the Gaussian square pairing
+with the anchor weight at the source gives
+\begin{equation}\label{eq:ym-gaussian-weighted-energy-row}
+ \sum_p (1+d(p,y))^{2\gamma}
+   |\operatorname{Cov}_{\mathrm{G},\lambda,u}(B_p,J_y)|
+ \leq \tfrac32 (16C_* B_S)^2 .
+\end{equation}
+Here \(J_y\) denotes the quadratic term of \(\beta\psi(V_y)\), and
+the factor three adds the independent colors in the identity Hessian.
+
+\emph{Time summability without a counting-metric gap.}
+Set \(q=8/\gamma\), \(1/p=1/2+1/q\), and \(\epsilon=\gamma/4\).
+The \(\ell^q\) norm of \(W^{-1}\) is at most \(3\). There are at most
+32 energy coordinates at each site in one color, and the sum of
+\(r_x^{-8}\) over those coordinates is less than \(4096\) by the same
+shell count. Hölder gives \(\|\mathcal D z\|_p\leq48C_*\); hence
+\(\|\nabla_+V(z)\|_p\leq48C_*^2\) by the local stencil bound.
+Write \(C\) for the covariance projected to the retained transverse
+nonzero modes, \(d_y\) for the projected curvature row there, and
+\(\mathcal L\) for the positive discrete Laplacian there. Then
+\(Cd_y\) is the same projection of \(V(z)\). In spatial counting
+measure and normalized frequency measure, Hausdorff--Young sends
+\(\ell^p\) to \(L^{p'}\). The Fourier projection onto physical modes
+is a contraction on each frequency. Use Hölder on frequencies with
+\(1/2=1/p'+1/q\) and
+\(\|\ell^{-\epsilon/2}\|_{L^q}\leq2\), which follows from
+\(\epsilon q/2=1\) and the shell count for \(L^{-4}\sum_{k\ne0}\lambda_k^{-1}\).
+This gives \(\|\mathcal L^{(1-\epsilon)/2}Cd_y\|_2\leq1536C_*^2\),
+charging a factor \(16\) for the components of the gradient.
+The trial lift above gives \(C^{-1}\preceq C_*^2\mathcal L\) by
+minimizing the joint form with the projected \(V\) fixed. Positive
+tilts only lower the precision. Fractional powers of positive matrices
+preserve order for exponent \(0<\theta<1\), by the integral of
+\(t^{\theta-1}A(A+tI)^{-1}\) with factor \(\sin(\pi\theta)/\pi\)
+and the inverse order at each \(t>0\). Applying this comparison at
+\(\theta=1-\epsilon\) to \(Cd_y\) yields
+\[
+ \|C^{(1+\epsilon)/2}d_y\|_2\leq1536C_*^3,
+ \qquad \|C^{1/2}d_y\|_2\leq6.
+\]
+The second bound is the earlier leverage bound \(36\).
+
+The doubly tilted outgoing conditional has covariance
+\(M_u=(4I-u D_{\rm out})^{-1}\) on the same physical subspace. Here
+\(D_{\rm out}\) is the outgoing source Hessian divided by \(\beta\).
+In this projection the forward mean depends only on the physical
+current field, since \(Q_2\) sends gradients and constants to gradients
+and constants. The update uses the two conditionals of this projected
+joint Gaussian law.
+The bound \(0\preceq uD_{\rm out}\preceq I/2\) follows by restricting
+the outgoing source form bound to zero incoming fields.
+Thus \(C\succeq M_u\succeq I/4\).
+In whitened output coordinates the reversible Gaussian update has mean
+matrix \(A=I-C^{-1/2}M_uC^{-1/2}\), \(0\preceq A\prec I\).
+Indeed the covariance of the conditional mean of \(V\) is \(C-M_u\),
+which is also the covariance between two draws through the common
+current field. Set \(D=I-A\) and \(u_k=A^k C^{1/2}d_y\). Then
+\(D^{-1}\preceq4C\) implies
+\(\|D^{-\epsilon/2}u_0\|\leq2^\epsilon\cdot1536C_*^3\).
+Up to its centering constant the mark at time \(k\) is the square of
+the read \(C^{-1/2}u_k\). The difference-of-squares pairing as above
+now bounds the absolute increment over all source anchors in one
+color by \((5/2)\|u_k\|\|D u_k\|\), since
+\(\sum_p A_p\preceq(5/2)H\) and \(\|u_{k+1}\|\leq\|u_k\|\).
+
+For \(0\leq b<1\) the exact energy identity is
+\(\sum_{k\geq0}(k+1)(1-b)^2b^{2k}=(1+b)^{-2}\).
+Also \(\sum_{k\geq0}(k+1)^{-1+\epsilon}b^{2k}
+\leq (2/\epsilon+1)(1-b)^{-\epsilon}\). To see the latter, split at
+\(N=\lceil1/(1-b^2)\rceil\). The first \(N\) terms cost at most
+\(N^\epsilon/\epsilon\), the rest at most \(N^{-1+\epsilon}/(1-b^2)\).
+By Cauchy--Schwarz in time, the tail from \(k=n\) in the product of
+norms is at most
+\(\sqrt{2/\epsilon+1}(n+1)^{-\epsilon/2}\|u_0\|\|D^{-\epsilon/2}u_0\|\).
+Writing \(T\) for the actual update in this quadratic model gives
+\begin{equation}\label{eq:ym-gaussian-inhomogeneous-time-tail}
+ \sum_{k\geq n}\sum_p
+ \left|\operatorname{Cov}_{\mathrm{G},\lambda,u}
+    \bigl(B_p,(I-T)T^k J_y\bigr)\right|
+ \leq C_{\rm time}(n+1)^{-\epsilon/2},
+ \quad C_{\rm time}=45\cdot2^\epsilon\cdot1536C_*^3\sqrt{2/\epsilon+1}.
+\end{equation}
+All constants precede the volume, masks, thermal parameter above the
+floor, \(\lambda,u\), local test, and time. The reusable pairing,
+weighted row, increment estimate and exact spectral energy sum are
+checked in \ymprob{GaussianSourceTrace}. The projection, stencil
+and fractional inverse estimates above are analytic. The analogous
+time bound for the compact conditional law with the true regional
+weights remains required in \eqref{eq:ym-sourced-mixed-increment}.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -59985,6 +60249,19 @@ product step in \eqref{eq:ym-compact-mixture-likelihood}.
 The analytic application \eqref{eq:ym-one-gibbs-update-likelihood}
 compares one actual sourced reverse and unmodified forward
 update from the original third marginal.
+\path{weighted_mixed_covariance_row_le} and
+\path{mixed_covariance_increment_le} in \ymprob{GaussianSourceTrace}
+retain the spatial weight and the temporal difference, respectively.
+\path{spectral_increment_energy_hasSum} gives the exact
+time-weighted energy sum for finitely many reversible modes.
+The analytic argument for \eqref{eq:ym-gaussian-inhomogeneous-time-tail}
+uses these steps with both inhomogeneous tilts in the three-kernel
+identity Gaussian law. An exact rational check on the one-color
+transverse-constant axial restriction with path variance coefficient
+\(1/16\) gives zero linear-solve residual at retained sides \(3,4,6\).
+At side \(6\) the signed and absolute sums over sixteen updates
+are respectively about \(7.1243\cdot10^{-8}\) and
+\(7.1599\cdot10^{-8}\).
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -5464,8 +5464,15 @@ reverse conditionals at a shared retained field, it gives an analytic
 local likelihood bound for one sourced reverse and unmodified forward
 update from the original third marginal, uniformly in source span.
 Unit radii still allow a growing likelihood cost on an actual
-plaquette with differing center holonomies. The stationary sourced
-mass after restoration and the signed sector sum remain open.
+plaquette with differing center holonomies. The three-kernel
+identity Gaussian law has spatially weighted mixed covariance rows
+and an absolutely summable update tail with constants independent
+of volume and both source masks. Lean verifies the weighted covariance
+and increment estimates and the exact time-weighted spectral sum in
+[GaussianSourceTrace](../../ProbabilityTheory/GaussianSourceTrace.lean).
+The gradient projection and fractional inverse estimates are analytic.
+The stationary sourced mass after restoration and the signed compact
+sector sum remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
