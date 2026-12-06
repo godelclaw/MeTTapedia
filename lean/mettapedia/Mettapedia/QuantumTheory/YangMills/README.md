@@ -5483,9 +5483,24 @@ normalized local source increment are bounded for every current
 field by a spatial load on its actual Wilson plaquettes when the
 total outgoing weights stay in `[0, 1/72]`. An explicit
 central sign field makes every path mean zero and defeats a
-pointwise all-center influence contraction. Averaging the spatial load
-under the actual current marginal with its extensive current tilt
-remains the normalized mass obligation.
+pointwise all-center influence contraction.
+For a width-four link kernel with path mean at least one half,
+the same Lean module bounds the normalized thermal moment under a
+continuous source change of at most
+\(\beta(bd+d^2/8)\) from its polar center at chord distance \(d\).
+The paper uses this to bound the actual one-step log partition
+increment at fixed preceding field, with the full ordered winding
+source and physical source in the denominator. The added physical
+weights range over \([0,1/4096]\). The bound charges
+\(3840\log(5/2)\) per unit weight plus a spatial load on preceding
+curvatures. Integrating across the preceding field leaves the
+normalized moment under the marginal proportional to
+\(W_1(X)Z_{\lambda,0}(X)\). It retains the induced source
+\(Z_{\lambda,0}\) from both current tilts. An explicit preceding
+field with zero means on two edges of a sourced face gives a
+second derivative at most \(-4\beta^2\) along a bounded-support
+curve for sufficiently large \(\beta\), with all current links
+integrated. The example lies in the large-field region.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

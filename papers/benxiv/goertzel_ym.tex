@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -51877,6 +51877,263 @@ the normalized conditional. The actual finite-volume joint law has
 positive density everywhere, so this set has positive probability.
 A uniform estimate on its weight still requires the current law.
 
+\paragraph{The current source increment conditional on the preceding field.}
+\label{par:ym-mixed-current-increment}
+Write the actual current density as
+\(W_2(U)=\int W_1(X)K_{4\beta}(U\mid X)\,dH(X)\), where \(X\) is
+the preceding field and all Haar factors are normalized. Keep the
+complete \(B=t\beta' E_{j,T}+\beta\sum_q\zeta_q c_q^2\) of
+\eqref{eq:ym-sourced-mixed-increment}, with
+\(c_q^2=2\psi(U_q)\), \(0\leq t\leq\sigma_E\),
+\(0\leq\beta'\leq\beta\) and \(0\leq\zeta_q\leq z_*\).
+For \(\beta>0\), \(0\leq\lambda\leq1\) and
+\(0\leq s_q\leq1/4096\) define
+\[
+ Z_{\lambda,s}(X)=\int K_{4\beta}(U\mid X)
+   \exp\!\left[\lambda B(U)+\beta\sum_q s_q\psi(U_q)\right]\,dH(U).
+\]
+There is a nonnegative spatial matrix \(D'\) from current to
+preceding plaquettes and a constant \(C_0=3840\log(5/2)\) such that,
+for every \(X\),
+\begin{equation}\label{eq:ym-mixed-current-fiber-increment}
+ 0\leq\log\frac{Z_{\lambda,s}(X)}{Z_{\lambda,0}(X)}
+ \leq C_0\sum_qs_q+\beta\sum_z(D'^{\mathsf T}s)_z\psi(X_z).
+\end{equation}
+The weighted row and column bounds below precede the volume, the
+reference index \(j\), the two source masks and all fields. In
+particular the bound uses the original cap \(\sigma_E\) on the
+complete winding source.
+
+\emph{The chord envelope.}
+For \(q\in\mathrm{SU}(2)\) let \(d(v)=\|v-q\|\). For \(a\geq1\) and \(\beta>0\),
+suppose the continuous source \(P\) obeys
+\(\lvert P(v)-P(q)\rvert\leq\beta(bd(v)+d(v)^2/8)\).
+Under the normalized Haar weight \(\exp(-a\beta d(v)^2+P(v))\),
+\begin{equation}\label{eq:ym-chord-tilt-moment}
+ \mathbb E e^{\beta d(v)^2/4}\leq e^{C_{\rm ch}+4\beta b^2},
+ \qquad \beta\mathbb E d(v)^2\leq 4C_{\rm ch}+16\beta b^2,
+ \qquad C_{\rm ch}=8\log(5/2).
+\end{equation}
+Young's inequality gives \(bd\leq d^2/8+2b^2\).
+In the exponential moment ratio the numerator is bounded above at Haar
+coefficient \((a-1/2)\beta\) and the denominator is bounded below
+at \((a+1/4)\beta\).
+Their ratio costs at most \(((a+1/4)/(a-1/2))^8\leq (5/2)^8\)
+by the one-link Ward bound. The two constant shifts cost
+\(e^{4\beta b^2}\). Jensen's inequality gives the second moment.
+\ymlean{SU2WilsonOutgoingInfluence} proves these estimates and
+the exact conversion from a width-\(4\beta\) kernel tilted by \(P\).
+For \(M_e(X)\) the actual path mean, the chord center is
+\(Q_e=\widehat{M_e(X)}\), with the specified polar value at zero,
+and the quadratic coefficient is \(2\|M_e(X)\|\).
+
+\emph{The complete ordered source.}
+Write the added exponent as \(\tfrac{\beta}{2}\sum_\gamma
+\alpha_\gamma\|H_\gamma(U)\|^2\). The physical rows \(H_q=U_q-1\)
+have coefficient
+\(\alpha_q=(\lambda t\beta'/\beta)\,1_T(q)\,\texttt{wilsonReserve}
+         +2\lambda\zeta_q+s_q\).
+The two integer rows on each face are the actual
+\path{integerRow} with coefficient \((\lambda t\beta'/\beta)1_T(q)\).
+Define entrywise nonnegative matrices \(P_{\gamma q}\) and
+\(K_{\gamma e}\) by
+\[
+ \|H_\gamma(U)\|\leq\sum_q P_{\gamma q}c_q(U),\qquad
+ \|H_\gamma(U)-H_\gamma(U')\|\leq\sum_e K_{\gamma e}\|U_e-U'_e\|.
+\]
+For a physical row \(P\) is the identity and \(K\) counts the four
+oriented face reads. For an integer row, the coefficient of a
+displacement \(k\) contributes its absolute value to \(P\) at the
+translated face and to \(K\) at each letter of
+\path{integerBasedWord}. Counting every occurrence includes windings
+that wrap and read the same link again. Conjugation preserves the
+chord, so the first inequality follows by the triangle inequality.
+The second follows by telescoping the ordered product. Multiplication
+by unit quaternions and inversion preserve chord distance.
+
+Let \(\bar\alpha\) consist of the caps
+\(\sigma_E\,\texttt{wilsonReserve}+1/16384+1/4096\) and
+\(\sigma_E\) on the physical and integer rows, respectively.
+The physical cap uses \(1024z_*\leq c/32\) and \(c\leq1\).
+Set \(G=K^{\mathsf T}\operatorname{diag}(\bar\alpha)K\) and
+\(F=K^{\mathsf T}\operatorname{diag}(\bar\alpha)P\).
+At rate \(\eta=\delta/32\) with \(\delta=\texttt{factorDecayRate}\),
+write the spatial matrix bound as the maximum of the
+\(e^{\eta d}\)-weighted row and column sums. Anchors are base sites in
+the current torus sup metric. An integer word of length
+\(2|k|_1+4\) reads at distance at most \(|k|_1+2\) from its anchor.
+With \(A=\texttt{coefficientBudget}\), the integer part of \(K\)
+has weighted rows at most \(64A/\delta\) and columns at most
+\(12\cdot64A/\delta\). The length bound
+\((2x+4)e^{\eta(x+2)}\leq (64/\delta)e^{\delta x/8}\) follows from
+\(xe^{-3\delta x/32}\leq32/(3\delta)\) for \(x\geq0\).
+For each displacement and face plane a given letter reaches a
+fixed link for at most one base translation. The factor \(12\)
+covers the two rows for each of the six planes. The corresponding
+row and column bounds for \(P\) are \(A\) and \(12A\).
+These estimates use \path{tsum_factorCoefficient_weighted_le}.
+For the physical \(K\) the row and column costs are at most
+\(4e^\eta\) and \(6e^\eta\).
+
+Now \(A\leq\texttt{kernelBudget}/4\),
+\(\sigma_E\texttt{energyUpper}\leq\kappa/16\),
+\(\kappa=\texttt{localHistoryCoercivity}(4)\leq10^{-135}\), and
+\(10^{-38}\leq\delta\leq1\). The source bounds are in
+\mbox{\ymlean{WilsonKineticWindingSources}} and
+\mbox{\ymlean{WilsonKineticResponse}}. The calibrations are in
+\mbox{\ymlean{WilsonCollarWindingSource}} and
+\mbox{\ymlean{WilsonKineticCalibration}}.
+The weighted bound for the integer part of \(G\) is thus
+at most \(192\kappa/\delta^2\).
+For the physical part it is at most
+\(48(\kappa/16+1/16384+1/4096)\).
+Their sum is below \(1/8\).
+The weighted bound for \(F\) is at most
+\(12(\kappa/16+1/16384+1/4096)+3\kappa/\delta\leq1\).
+The matrix \(R=\sum_{m\geq0}(4G)^m\) therefore has weighted
+row and column bounds at most \(2\).
+
+\emph{Thermal charge at fixed \(X\).}
+Let \(d_e=\|U_e-Q_e\|\), \(I_e=1_{\{\|M_e(X)\|<1/2\}}\) and
+\(x_e=(\mathbb E_{\lambda,s;X}d_e^2)^{1/2}\), using the
+normalized density with partition \(Z_{\lambda,s}(X)\).
+With all other current links pinned, compare the exponent source
+at \(U_e=v\) with its value at \(Q_e\). The difference in absolute
+value is at most \(\beta(b_e\|v-Q_e\|+
+ G_{ee}\|v-Q_e\|^2/2)\), where
+\[
+ b_e=(F c(Q))_e+\sum_{f\ne e}G_{ef}d_f .
+\]
+In fact each row changes by at most \(K_{\gamma e}\|v-Q_e\|\),
+and its norm at \(U_e=Q_e\) is at most
+\((P c(Q))_\gamma+\sum_{f\ne e}K_{\gamma f}d_f\).
+Expanding the square proves the envelope. At \(I_e=0\) the chord
+weight has coefficient \(2\|M_e(X)\|\geq1\), so use
+\eqref{eq:ym-chord-tilt-moment} and Minkowski's inequality in
+the actual law of the other links. At \(I_e=1\) use \(d_e\leq2\).
+Together they give the componentwise estimate
+\[
+ x\leq R\bigl(\sqrt{4C_{\rm ch}/\beta}\,\mathbf1+4F c(Q)+2I\bigr).
+\]
+Squaring by weighted Cauchy--Schwarz,
+\(R\mathbf1\leq2\) and \(F\mathbf1\leq1\) give
+\(\beta x_e^2\leq24C_{\rm ch}(R\mathbf1)_e+
+96\beta(RF c(Q)^2)_e+24\beta(R I)_e\).
+
+Let \(H\) be the current face-link read matrix. Let \(L_D,L_N\)
+record the incidences into preceding faces of
+\mbox{\path{backwardPlaquettes}} and
+\mbox{\path{meanCurvatureNeighborhood}}.
+The curvature transfer at the polar field gives
+\(\psi(Q)\leq C_D L_D\psi(X)\) with \(C_D=4194400\).
+The exact polar chord vanishes there, including at a zero mean.
+The low-mean witness gives \(I\leq C_N L_N\psi(X)\)
+with \(C_N=524288\). Both facts are in
+\ymlean{WilsonAveragedSmallLarge}.
+Telescoping each current face and squaring its chord gives
+\(\beta\mathbb E_{\lambda,s;X}\psi(U)
+ \leq5\beta\psi(Q)+(5/2)H(\beta x^2)\).
+Consequently one can take
+\[
+ D'=5C_D L_D+480C_D H R F L_D+60C_N H R L_N .
+\]
+The constant term is at most \(480C_{\rm ch}=C_0\).
+For a preceding face use half the preceding torus sup distance from
+the doubled current anchor. The local incidences read within four
+units of that distance, and doubling preserves current distances
+in these units. The row and column estimates for these sets in
+\path{sum_backwardPlaquettes_le} and
+\path{sum_meanCurvatureNeighborhood_le} give weighted bounds
+\(65537e^{4\eta}\) and \(1024e^{4\eta}\), respectively.
+Both weighted bounds for \(D'\) are therefore at most
+\[
+ e^{4\eta}\bigl[(5+11520)C_D\cdot65537+1440C_N\cdot1024\bigr].
+\]
+Integrating the conditional mean along the interpolation \(0\) to \(s\)
+proves \eqref{eq:ym-mixed-current-fiber-increment}.
+
+\emph{The older marginal retains the induced source.}
+Let \(d\nu_\lambda^2\propto W_2 e^{\lambda B}\,dH\) and
+\(d\nu_\lambda^1\propto W_1 Z_{\lambda,0}\,dH\).
+For nonnegative current weights \(w\) and
+\(u\geq0\), \(u\|w\|_\infty\leq1/4096\), Fubini gives
+\begin{equation}\label{eq:ym-mixed-current-older-debit}
+ \log\mathbb E_{\nu_\lambda^2}e^{u\beta\sum_q w_q\psi(U_q)}
+ \leq C_0u\sum_qw_q+
+ \log\mathbb E_{\nu_\lambda^1}e^{u\beta\sum_z(D'^{\mathsf T}w)_z\psi(X_z)} .
+\end{equation}
+For \(w=D^{\mathsf T}L_M\), let \(A_D\) bound the row and
+column sums of \(D\) in \eqref{eq:ym-outgoing-tilted-local-moment}.
+Then \(\|w\|_\infty\leq A_D h_\infty\) and
+\(\|w\|_1\leq A_Dh_1|M|\). The choice
+\(u\leq(4096A_D h_\infty)^{-1}\) suffices for this step.
+The load \(D'^{\mathsf T}w\) retains a bounded maximum and
+total mass proportional to \(|M|\). The remaining log moment
+has to be paid in the marginal with the induced source
+\(\log Z_{\lambda,0}(X)\). Bhattacharjee et al.'s conditional
+box estimate~\cite[Theorem 35]{bhattacharjeeYMweakv2} concerns the
+original Wilson action and charges a box with side at least the
+inverse coupling. The estimate here requires a bound of order
+\(u|M|\) with the actual older normalization, including for a
+single marked face. The physically normalized signed reserve and
+the supported regional estimate require this comparison or another
+payment for the remaining term.
+
+\emph{Curvature of the induced tilt at low means.}
+On the even fine torus take \(X_\epsilon(x,\mu)=1\) for \(\mu\ne0\).
+In direction \(0\) take the central sign \((-1)^{x_0x_1}\)
+times \(e^{(-1)^{x_1}\epsilon\mathbf i}\) when \(x_0\) is even,
+and just the central sign when \(x_0\) is odd. The parity is
+well defined on the torus. Either connector for a corner
+\(\varepsilon\) is \(e^{\epsilon\mathbf i}\) when
+\(\varepsilon_0=1\), and is \(1\) otherwise. Indeed its
+direction-\(0\) step comes first and starts at an even site.
+The connectors cancel in the based product because all factors
+commute. The two straight links in direction \(0\) then give
+\((-1)^{\varepsilon_1}e^{(-1)^{\varepsilon_1}\epsilon\mathbf i}\),
+so the actual means in direction \(0\) are
+\(\mathbf i\sin\epsilon\) and the other means are \(1\).
+
+Select one current \((0,1)\)-face \(p\) and take only the
+physical source \(B=2\beta\zeta\psi(U_p)\) with \(0<\zeta\leq z_*\).
+The partition \(Z_{1,0}(X_\epsilon)\) depends only on the four
+means on that face, since all other normalized kernels integrate
+to one. One can thus vary \(X_\epsilon\) only on the fine links
+read by those paths. There are at most \(4\cdot16\cdot10=640\)
+such links and each varies at speed at most one.
+
+Write the ordered face variables \(v_0,v_1,v_2,v_3\) and let
+\(\ell(v)=\langle\mathbf i,v\rangle\). In the normalized sourced
+face law \(\pi_\beta\) at \(\epsilon=0\), the log partition at
+\(\epsilon\) differs from its value at zero by
+\[
+ \log\mathbb E_{\pi_\beta}
+ e^{4\beta\sin\epsilon\,(\ell(v_0)+\ell(v_2))}
+ -2\log\mathbb E_H e^{4\beta\sin\epsilon\,\ell(v)}.
+\]
+The two denominator terms are the exact field-dependent
+kernel normalizers. The second derivative at zero divided by
+\(16\beta^2\) is
+\(\operatorname{Var}_{\pi_\beta}(\ell(v_0)+\ell(v_2))-1/2\),
+since the Haar coordinate variance is \(1/4\).
+Use \(g=v_0 v_1 v_2^{-1}v_3^{-1}\) in place of \(v_0\).
+Right Haar invariance gives independent \(g,v_1,v_2,v_3\),
+with centers \(-2\beta\zeta\), \(4\beta\), \(0\) and \(4\beta\)
+in scalar quaternion units. Also
+\(\|v_0+v_2\|\leq\|g+1\|+\|v_1-1\|+\|v_3-1\|\).
+The normalized chord bound \path{integral_chord_sq_le}
+therefore gives
+\(\operatorname{Var}_{\pi_\beta}(\ell(v_0)+\ell(v_2))
+ \leq24(1+1/\zeta)/\beta\).
+For every \(\beta\geq96(1+1/\zeta)\) the second derivative of
+the actual log source is at most \(-4\beta^2\) along the
+localized curve. This rules out an \(O(\beta)\) Hessian bound
+for the induced log source on all preceding fields, even with
+all current links integrated. The example has order-one local
+curvature: the fine \((0,1)\)-faces with odd \(x_0\) at
+\(\epsilon=0\) have holonomy \(-1\). The necessary comparison
+has to pay those fields under their true earlier marginal.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -60509,6 +60766,17 @@ The spatial comparison and current-curvature debit are their analytic
 application. The actual ordered path cancellation at all centers
 was checked with integer arithmetic on retained sides \(3,4,5,6,8\).
 The influence obstruction uses the exact center and staple formulas.
+\path{expectation_tilted_rho_eq_chordTilt},
+\path{chordTilt_exponential_moment_le} and
+\path{chordTilt_scaled_chord_sq_le} in \ymlean{SU2WilsonOutgoingInfluence}
+verify the normalized one-link comparison in
+\eqref{eq:ym-chord-tilt-moment}. The ordered word envelopes and
+matrix comparison in \eqref{eq:ym-mixed-current-fiber-increment},
+and the reduction \eqref{eq:ym-mixed-current-older-debit}, are
+analytic arguments. Exact integer checks on retained sides \(3,4,5\)
+track translation multiplicity in winding words with repeated link
+reads. On the explicit low-mean curve, the face Hessian comparison
+uses the exact Haar change of variables and the one-link thermal bound.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -63979,6 +64247,13 @@ Physical Review Letters \textbf{83} (1999), 4682--4685.
 T.~Bhattacharya, S.~Lawrence and J.-S.~Yoo,
 \emph{Control variates for lattice field theory},
 \href{https://arxiv.org/abs/2307.14950v1}{arXiv:2307.14950v1} (2023).
+
+\bibitem{bhattacharjeeYMweakv2}
+D.~Bhattacharjee, U.~Bhattacharya, J.~M.~Lockwood, T.~Romanov,
+I.~J.~Sessford and S.~Singha Roy,
+\emph{Lattice Yang--Mills at Weak Coupling},
+version 2 (2026), Theorem 35.
+\url{https://doi.org/10.20944/preprints202611.1282.v2}.
 
 \bibitem{luscher-flow}
 M.~L\"uscher, \emph{Properties and uses of the Wilson flow in lattice QCD},

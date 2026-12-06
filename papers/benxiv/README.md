@@ -2042,8 +2042,17 @@ one-link center and bounds its normalized Haar response. This gives
 an analytic local source increment with total outgoing weights in
 `[0, 1/72]`, with a volume-uniform spatial load on the current Wilson
 plaquettes. A central sign family rules out a uniform influence
-contraction across all incoming means. The remaining comparison
-averages the new load under the actual sourced current marginal.
+contraction across all incoming means. A one-link normalized
+thermal comparison covers a continuous nonlinear chord tilt.
+The paper uses it to move the new load back one layer at the
+original winding-source cap, for all preceding fields and
+additional physical weights at most \(1/4096\). The earlier
+marginal contains the integrated current source in its partition.
+The log exponential moment under that reweighted marginal is
+the remaining obligation for this factor. An analytic example on
+the actual ordered block gives induced log-source curvature at most
+\(-4\beta^2\) at a preceding field with order-one local curvature,
+even after integrating all current links.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
