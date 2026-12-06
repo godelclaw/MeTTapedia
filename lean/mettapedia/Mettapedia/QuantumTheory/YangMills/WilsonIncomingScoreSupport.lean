@@ -625,6 +625,174 @@ theorem cell_gradient_tree_zero (n : ℕ) (φ : Site 4 n → ℝ)
   have hn : parity e.1 e.2 ≠ 1 := by rw [ht.1]; decide
   simp [gradient, lowerSite_add_step, hn]
 
+/-- Simultaneous leaf turns may have arbitrary real amplitudes. -/
+def leafTrialSum (n : ℕ) (a : Site 4 n → ℝ) : Link 4 (doubleIndex n) → ℝ :=
+  ∑ x, a x • leafTrial n x
+
+theorem block_leafTrialSum (n : ℕ) (a : Site 4 n → ℝ) (l : Link 4 n) :
+    block (leafTrialSum n a) l =
+      if l.2 = Fin.last 3 then (1/8:ℝ) * a l.1 else (-1/32:ℝ) * gradient a l := by
+  have hsum (S : Finset (Site 4 n)) :
+      block (∑ x ∈ S, a x • leafTrial n x) = ∑ x ∈ S, a x • block (leafTrial n x) := by
+    induction S using Finset.induction_on with
+    | empty =>
+      simp only [sum_empty]
+      funext e
+      simp [block]
+    | insert x S hx ih =>
+      rw [sum_insert hx, sum_insert hx, MaxwellAveragedAnchors.block_add, block_smul, ih]
+  have hp (y : Site 4 n) : (∑ x, a x * (Pi.single x 1 : Site 4 n → ℝ) y) = a y := by
+    rw [sum_eq_single y]
+    · simp
+    · intro x _ h
+      simp [Pi.single_eq_of_ne h.symm]
+    · simp
+  unfold leafTrialSum
+  rw [hsum univ, Finset.sum_apply]
+  simp_rw [Pi.smul_apply, smul_eq_mul, block_leafTrial]
+  by_cases hl : l.2 = Fin.last 3
+  · rcases l with ⟨y, μ⟩
+    change μ = Fin.last 3 at hl
+    subst μ
+    simp only [leafRow, ↓reduceIte]
+    simp_rw [show ∀ x : Site 4 n,
+      (Pi.single (x, Fin.last 3) 1 : Link 4 n → ℝ) (y, Fin.last 3) =
+        (Pi.single x 1 : Site 4 n → ℝ) y from fun x => by simp [Pi.single_apply],
+      mul_left_comm (a _) (1/8:ℝ), ← mul_sum, hp]
+  · simp only [hl, ↓reduceIte, gradient, mul_left_comm (a _) (-1/32:ℝ)]
+    simp_rw [← mul_sum, mul_sub, sum_sub_distrib, hp]
+    ring
+
 end LeafTrial
+
+section OddRowRotation
+
+open SU2WilsonBlockPilot (SU2)
+open SU2WilsonCoordinates (quaternion quaternion_mul quaternion_one)
+open SU2WilsonAveragedPaths (path mean)
+open SU2WilsonAveragedClassical (path_eq_gaugeFix_pair)
+open WilsonBlockGauge (gaugeFix coordinateGauge_eq_one)
+open SU2WilsonAveragedKernel (rho frame frame_apply rho_frame)
+
+private lemma path_of_treeFixed (n : ℕ) (U : Field (doubleIndex n))
+    (hU : ∀ e, IsTree e → U e = 1) (l : Link 4 n) (ε : Cell 4) :
+    path U l ε = U (cellPoint l.1 ε, l.2) * U (cellPoint l.1 ε + step l.2, l.2) := by
+  have hg : gaugeFix U = U := by
+    unfold gaugeFix
+    rw [coordinateGauge_eq_one U hU]
+    funext e
+    simp [WilsonDyadicGeometry.gaugeAct]
+  rw [path_eq_gaugeFix_pair, hg]
+
+/-- At the last axial direction the rooted mean is the linear average of
+the eight middle variables. The even links in these paths are tree links. -/
+theorem mean_last_odd (n : ℕ) (U : Field (doubleIndex n))
+    (hU : ∀ e, IsTree e → U e = 1) (x : Site 4 n) :
+    mean U (leafRow n x) =
+      (1/8:ℝ) • ∑ δ : Cell 3, quaternion (U (slotLink n (leafRow n x) (1, δ))) := by
+  have hp (a : Fin 2) (δ : Cell 3) :
+      path U (leafRow n x) (cellBits (Fin.last 3) (a, δ)) =
+        U (slotLink n (leafRow n x) (1, δ)) := by
+    change path U (leafRow n x) (cellBits (leafRow n x).2 (a, δ)) = _
+    rw [path_of_treeFixed n U hU, first_slot, second_slot]
+    fin_cases a
+    · have htree := (last_slot_tree_iff n x (0, δ)).mpr (by decide : (0 : Fin 3) ≠ 1)
+      change IsTree (slotLink n (leafRow n x) (0, δ)) at htree
+      change U (slotLink n (leafRow n x) (0, δ)) * _ = _
+      rw [hU _ htree, one_mul]
+      rfl
+    · have htree := (last_slot_tree_iff n x (2, δ)).mpr (by decide : (2 : Fin 3) ≠ 1)
+      change IsTree (slotLink n (leafRow n x) (2, δ)) at htree
+      change _ * U (slotLink n (leafRow n x) (2, δ)) = _
+      rw [hU _ htree, mul_one]
+      rfl
+  unfold mean
+  rw [← (cellBits (Fin.last 3)).sum_comp
+    (fun ε => quaternion (path U (leafRow n x) ε)), Fintype.sum_prod_type]
+  simp_rw [hp]
+  rw [Fin.sum_univ_two, ← two_smul ℝ, smul_smul]
+  norm_num
+
+/-- Rotate the middle links in each last-direction row together. Every
+selected row has its own rotation, and the rooted tree remains fixed. -/
+def lastOddRotate (n : ℕ) (a : Site 4 n → SU2) (U : Field (doubleIndex n)) :
+    Field (doubleIndex n) := fun e =>
+  if e.2 = Fin.last 3 ∧ parity e.1 e.2 = 1 then a (halfLink e).1 * U e else U e
+
+theorem lastOddRotate_tree (n : ℕ) (a : Site 4 n → SU2) (U : Field (doubleIndex n))
+    (e : Link 4 (doubleIndex n)) (ht : IsTree e) : lastOddRotate n a U e = U e := by
+  simp [lastOddRotate, ht.1]
+
+private lemma lastOddRotate_slot (n : ℕ) (a : Site 4 n → SU2) (U : Field (doubleIndex n))
+    (x : Site 4 n) (δ : Cell 3) :
+    lastOddRotate n a U (slotLink n (leafRow n x) (1, δ)) =
+      a x * U (slotLink n (leafRow n x) (1, δ)) := by
+  have hodd : parity (slotLink n (leafRow n x) (1, δ)).1 (Fin.last 3) = 1 :=
+    Fin.ext (slot_parity n (leafRow n x) (1, δ))
+  have hrow := halfLink_slot_one n (leafRow n x) δ
+  unfold lastOddRotate
+  rw [ite_eq_left ⟨rfl, hodd⟩, hrow]
+  rfl
+
+theorem mean_lastOddRotate (n : ℕ) (a : Site 4 n → SU2) (U : Field (doubleIndex n))
+    (hU : ∀ e, IsTree e → U e = 1) (x : Site 4 n) :
+    mean (lastOddRotate n a U) (leafRow n x) = quaternion (a x) * mean U (leafRow n x) := by
+  have hrot (e) (ht : IsTree e) : lastOddRotate n a U e = 1 := by
+    rw [lastOddRotate_tree n a U e ht, hU e ht]
+  rw [mean_last_odd n _ hrot, mean_last_odd n U hU]
+  simp_rw [lastOddRotate_slot, quaternion_mul]
+  rw [← mul_sum, mul_smul_comm]
+
+set_option maxHeartbeats 750000 in
+theorem mean_lastOddRotate_of_ne (n : ℕ) (a : Site 4 n → SU2) (U : Field (doubleIndex n))
+    (hU : ∀ e, IsTree e → U e = 1) (l : Link 4 n) (hl : l.2 ≠ Fin.last 3) :
+    mean (lastOddRotate n a U) l = mean U l := by
+  have hrot (e) (ht : IsTree e) : lastOddRotate n a U e = 1 := by
+    rw [lastOddRotate_tree n a U e ht, hU e ht]
+  have he (e : Link 4 (doubleIndex n)) (h : e.2 ≠ Fin.last 3) :
+      lastOddRotate n a U e = U e := by
+    unfold lastOddRotate
+    rw [ite_eq_right (fun k => h k.1)]
+  have hp (ε : Cell 4) : path (lastOddRotate n a U) l ε = path U l ε := by
+    rw [path_of_treeFixed n _ hrot, path_of_treeFixed n _ hU,
+      he (cellPoint l.1 ε, l.2) hl, he (cellPoint l.1 ε + step l.2, l.2) hl]
+  simp only [mean, hp]
+
+/-- Transfer the rotation of the middle links to the retained argument.
+The identity holds even when an averaged center is zero. -/
+theorem density_lastOddRotate (n : ℕ) (s : ℝ) (a : Site 4 n → SU2)
+    (V : Field n) (U : Field (doubleIndex n)) (hU : ∀ e, IsTree e → U e = 1) :
+    SU2WilsonAveragedBlock.density n s (V, lastOddRotate n a U) =
+      SU2WilsonAveragedBlock.density n s
+        ((fun l => if l.2 = Fin.last 3 then (a l.1)⁻¹ * V l else V l), U) := by
+  apply prod_congr rfl
+  rintro ⟨x, μ⟩ _
+  by_cases h : μ = Fin.last 3
+  · subst μ
+    change rho s (mean (lastOddRotate n a U) (leafRow n x)) (V (leafRow n x)) =
+      rho s (mean U (leafRow n x)) (if (Fin.last 3) = Fin.last 3 then
+        (a x)⁻¹ * V (leafRow n x) else V (leafRow n x))
+    rw [mean_lastOddRotate n a U hU]
+    simpa only [frame_apply, quaternion_one, inv_one, mul_one, ↓reduceIte,
+      ← mul_assoc, mul_inv_cancel, one_mul] using
+      rho_frame s (a x) 1 ((a x)⁻¹ * V (leafRow n x)) (mean U (leafRow n x))
+  · change rho s (mean (lastOddRotate n a U) (x, μ)) (V (x, μ)) =
+      rho s (mean U (x, μ)) (if μ = Fin.last 3 then (a x)⁻¹ * V (x, μ) else V (x, μ))
+    rw [mean_lastOddRotate_of_ne n a U hU (x, μ) h]
+    rw [ite_eq_right h]
+
+open scoped InnerProductSpace in
+/-- The two incoming linear responses at a shifted odd link combine into
+one score coefficient proportional to the older center's error. -/
+theorem oddRow_score_cancel (A v m : ℍ) (hA : A.re = 0) :
+    (4/9:ℝ) * ((1/8:ℝ) * ⟪A, v⟫_ℝ) + (1/18:ℝ) * ⟪A * v, m⟫_ℝ =
+      (1/18:ℝ) * ⟪A * v, m - 1⟫_ℝ := by
+  have hi : ⟪A * v, (1:ℍ)⟫_ℝ = -⟪A, v⟫_ℝ := by
+    simp [Quaternion.inner_def, Quaternion.re_mul, hA]
+    ring
+  rw [inner_sub_right, hi]
+  ring
+
+end OddRowRotation
 
 end Mettapedia.QuantumTheory.YangMills.WilsonIncomingScoreSupport
