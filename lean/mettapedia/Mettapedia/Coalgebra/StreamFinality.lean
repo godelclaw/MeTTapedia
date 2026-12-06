@@ -1,4 +1,6 @@
-import Mettapedia.Coalgebra.FiniteViewSystem
+module
+
+public import Mettapedia.Coalgebra.FiniteViewSystem
 
 /-!
 # Stream finality and finite observation
@@ -8,6 +10,8 @@ information when the label type has two values, while the complete family
 of finite observations separates streams. The unfolding map is defined
 independently of any programming language or evaluation strategy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -190,7 +194,7 @@ def restrictPrefix {earlier later : Nat}
     (bounded : earlier ≤ later) :
     Prefix Label later → Prefix Label earlier :=
   fun observation index =>
-    observation ⟨index.val, lt_of_lt_of_le index.isLt bounded⟩
+    observation ⟨index.val, Nat.lt_of_lt_of_le index.isLt bounded⟩
 
 @[simp]
 theorem restrictPrefix_finiteView

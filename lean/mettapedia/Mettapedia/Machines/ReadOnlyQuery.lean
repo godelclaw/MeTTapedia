@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Function.Basic
-import Mettapedia.Logic.ArrayInvariants.UpdateTrace
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mettapedia.Logic.ArrayInvariants.UpdateTrace
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Read certificates for pure adaptive queries
@@ -30,6 +32,8 @@ An absence read of the same key is not agreement. A suffix extension is called
 an append example only under the ordering assumption stated on
 `Controls.snapshot_advance_differs_from_validated_fresh`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -891,7 +895,7 @@ theorem unread_key_may_change
   apply run_eq_of_agrees store (Function.update store key value)
   intro read member
   have different : read.1 ≠ key := absent read member
-  rw [Function.update_apply, if_neg different]
+  rw [Function.update_apply, ite_eq_right different]
   exact run_agrees store (firstSuccessScan candidates) read member
 
 /-- A `Retained` state from the existing runner keeps the captured result when

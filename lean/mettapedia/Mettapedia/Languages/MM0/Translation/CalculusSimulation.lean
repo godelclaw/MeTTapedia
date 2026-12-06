@@ -601,7 +601,7 @@ theorem lookupArgumentAt?_zero :
       · subst same
         simp
       · have different : (first == name) = false := by simpa using same
-        rw [if_neg (by simpa using same), different]
+        rw [ite_eq_right (by simpa using same), different]
         exact lookupArgumentAt?_zero names arguments name
 
 /-- A name of the list is found in its zip with as many values. -/
@@ -807,9 +807,7 @@ theorem lookupRule?_encoded (definition : CalculusLanguageDef) (id : RuleId) :
   funext rule
   obtain ⟨⟨ruleValue⟩, _, _, _, _⟩ := rule
   obtain ⟨idValue⟩ := id
-  rcases decEq ruleValue idValue with different | same
-  · simp [encodeRule, different]
-  · simp [encodeRule, same]
+  by_cases same : ruleValue = idValue <;> simp [encodeRule, same]
 
 theorem lookupRule?_member {definition : CalculusLanguageDef} {id : RuleId} {rule : RuleSchema}
     (lookup : definition.lookupRule? id = some rule) : rule ∈ definition.rules :=
@@ -849,7 +847,7 @@ theorem instantiateRule?_of {definition : ValidatedCalculusLanguageDef}
     instantiateRule? definition ruleInstance = some (premises, conclusion) := by
   unfold instantiateRule?
   rw [lookup]
-  simp only [valid, sides, if_true, schemas, schema]
+  simp only [valid, sides, ite_true, schemas, schema]
   rfl
 
 /-! ## Proofs as trees, and back -/
@@ -1298,9 +1296,9 @@ theorem encodes_numP (n : ℕ) : Encodes universalNames (numP n) (numTerm n) := 
       | succ n =>
           rw [numP, numTerm]
           by_cases parity : n % 2 = 0
-          · rw [if_pos parity, if_pos parity]
+          · rw [ite_eq_left parity, ite_eq_left parity]
             exact Encodes.constructor (by decide) (.cons (ih _ (by omega)) .nil)
-          · rw [if_neg parity, if_neg parity]
+          · rw [ite_eq_right parity, ite_eq_right parity]
             exact Encodes.constructor (by decide) (.cons (ih _ (by omega)) .nil)
 
 theorem encodes_strP : ∀ cs : List Char, Encodes universalNames (strP cs) (strTerm cs)

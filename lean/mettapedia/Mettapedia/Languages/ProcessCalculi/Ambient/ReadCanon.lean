@@ -70,7 +70,7 @@ theorem reactList_perm {redex : LocRedex} {components rest : List Pattern}
     simpa using front.erase redex.capabilityPart
   unfold reactList
   have mapped := erased.map (fun component => if component = redex.markerPart then redex.movedPart else component)
-  rw [List.map_cons, if_pos rfl] at mapped
+  rw [List.map_cons, ite_eq_left rfl] at mapped
   have othersSame : (redex.keptParts ++ rest).map
       (fun component => if component = redex.markerPart then redex.movedPart else component) =
       redex.keptParts ++ rest := by
@@ -182,6 +182,33 @@ theorem reacted_equivalent {isLoc : Pattern → Prop} {place : Pattern} {bound :
 
 /-! ## The reacted block read back -/
 
+/-- **A reacted block's components are objects** when the block's are: the reacted marker and the continuation's
+group are objects of the redex's result. -/
+theorem reacted_objects {components : List Pattern}
+    (objects : ∀ component ∈ components, isObjectPattern component = true)
+    {redex : LocRedex} {rest : List Pattern} (split : components.Perm (redex.parts ++ rest))
+    {owned : Nat} {group : List Pattern} (decomposed : decompose locatedBlock redex.continuationOf = ⟨owned, group⟩) :
+    ∀ component ∈ (reactList redex.capabilityPart redex.markerPart redex.movedPart components).map
+      (liftBVars 0 owned) ++ group, isObjectPattern component = true := by
+  have partsObjects : ∀ part ∈ redex.parts, isObjectPattern part = true := fun part member =>
+    objects part (split.symm.subset (List.mem_append_left _ member))
+  have resultObjects := LocRedex.result_objects redex partsObjects
+  have movedObject := resultObjects _ ((LocRedex.result_perm redex).symm.subset
+    (List.mem_cons_of_mem _ List.mem_cons_self))
+  have continuationObject := resultObjects _ ((LocRedex.result_perm redex).symm.subset List.mem_cons_self)
+  have groupObjects : ∀ component ∈ group, isObjectPattern component = true := by
+    have inner := objects_of_decompose (block := locatedBlock) continuationObject
+    rw [decomposed] at inner
+    exact inner
+  intro component member
+  rcases List.mem_append.mp member with inLifted | inGroup
+  · obtain ⟨original, inReacted, rfl⟩ := List.mem_map.mp inLifted
+    rw [isObject_liftBVars]
+    rcases mem_reactList inReacted with inComponents | rfl
+    · exact objects _ inComponents
+    · exact movedObject
+  · exact groupObjects component inGroup
+
 /-- **The reacted block reads back as the step's contractum**, lifted past the root: it is equivalent in the located
 calculus to the located form of the contractum, so the two have one canonical block, and a well-located block reads
 back as its canonical block does. -/
@@ -204,28 +231,8 @@ theorem reacted_reads (names : NameContext free) {count : Nat} {components : Lis
   have signature : BlockSignature locatedCalc locatedBlock := locatedLanguage.toBlockSignature
   have reactedWell := reacted_well well split decomposed
   obtain ⟨members, equivalent⟩ := reacted_equivalent well typed split decomposed
+  have blockObjects := reacted_objects objects split decomposed
   set reacted := reactList redex.capabilityPart redex.markerPart redex.movedPart components with reactedIs
-  -- the reacted block's components are objects
-  have partsObjects : ∀ part ∈ redex.parts, isObjectPattern part = true := fun part member =>
-    objects part (split.symm.subset (List.mem_append_left _ member))
-  have resultObjects := LocRedex.result_objects redex partsObjects
-  have movedObject := resultObjects _ ((LocRedex.result_perm redex).symm.subset
-    (List.mem_cons_of_mem _ List.mem_cons_self))
-  have continuationObject := resultObjects _ ((LocRedex.result_perm redex).symm.subset List.mem_cons_self)
-  have groupObjects : ∀ component ∈ group, isObjectPattern component = true := by
-    have inner := objects_of_decompose (block := locatedBlock) continuationObject
-    rw [decomposed] at inner
-    exact inner
-  have blockObjects : ∀ component ∈ reacted.map (liftBVars 0 owned) ++ group,
-      isObjectPattern component = true := by
-    intro component member
-    rcases List.mem_append.mp member with inLifted | inGroup
-    · obtain ⟨original, inReacted, rfl⟩ := List.mem_map.mp inLifted
-      rw [isObject_liftBVars]
-      rcases mem_reactList inReacted with inComponents | rfl
-      · exact objects _ inComponents
-      · exact movedObject
-    · exact groupObjects component inGroup
   -- the reacted block and the contractum's located form have one canonical block
   set reactedBlock : Prenex := ⟨count + owned, reacted.map (liftBVars 0 owned) ++ group⟩ with reactedBlockIs
   have blockTyped : HasType locatedCalc free [nameType] (Prenex.toPattern locatedBlock reactedBlock) procType :=
@@ -329,7 +336,7 @@ theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨prunedTyped, prunedObject, prunedEquivalent⟩ := recurse bodyTyped object
-      rw [pruneTop, if_pos used]
+      rw [pruneTop, ite_eq_left used]
       exact ⟨restrict_typed (language := ambientCoreCalc) (block := ambientBlock) prunedTyped,
         by rw [isObject_restriction]; exact prunedObject,
         restrict_fill (language := ambientCoreCalc) (block := ambientBlock) prunedEquivalent⟩
@@ -338,7 +345,7 @@ theorem pruneTop_facts (pattern : Pattern) : ∀ {bound : List TypeExpr},
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨prunedTyped, prunedObject, prunedEquivalent⟩ := recurse bodyTyped object
-      rw [pruneTop, if_neg unused]
+      rw [pruneTop, ite_eq_right unused]
       have notFree : ¬ FreeIn 0 (pruneTop body) := fun free => unused ((mentions_iff _ 0).mpr free)
       obtain ⟨droppedTyped, dropped⟩ := garbage_dropped prunedTyped notFree
       exact ⟨droppedTyped, by rw [isObjectPattern_rename]; exact prunedObject,
@@ -377,7 +384,7 @@ theorem pruneTop_step (pattern : Pattern) : ∀ {bound : List TypeExpr} {target 
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEquivalent⟩ := recurse innerStep bodyTyped object
-      rw [pruneTop, if_pos used]
+      rw [pruneTop, ite_eq_left used]
       exact ⟨_, .res none innerStep', restrict_fill (language := ambientCoreCalc) (block := ambientBlock)
         innerEquivalent⟩
   | case2 binder body unused recurse =>
@@ -386,7 +393,7 @@ theorem pruneTop_step (pattern : Pattern) : ∀ {bound : List TypeExpr} {target 
       obtain ⟨bodyTyped, -, rfl⟩ := coreSignature.restriction_typed typed
       rw [isObject_restriction] at object
       obtain ⟨inner', innerStep', innerEquivalent⟩ := recurse innerStep bodyTyped object
-      rw [pruneTop, if_neg unused]
+      rw [pruneTop, ite_eq_right unused]
       have notFree : ¬ FreeIn 0 (pruneTop body) := fun free => unused ((mentions_iff _ 0).mpr free)
       have innerUnused : ¬ FreeIn 0 inner' := fun free => notFree (AmbNuRawStep.freeIn_source innerStep' free)
       obtain ⟨prunedTyped, prunedObject, -⟩ := pruneTop_facts body bodyTyped object

@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Escrow: a fungible budget spent without coordination
@@ -39,6 +41,8 @@ fresh identifier, and the receiver remembers the identifiers it has applied (`ap
 * **Replicated copies of the whole budget overspend** (`Controls.replicated_overspend`).
 * **Applying a transfer twice creates budget** (`Controls.without_dedup_overspend`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -138,7 +142,7 @@ theorem held_step {s : State L} (inv : Inv s) (e : Event L) : held (step s e) = 
           obtain ⟨t, inSent, same⟩ := inv.appliedSent target id member
           exact fresh t inSent same
         have shareSum := sum_update_add s.share source (s.share source - amount)
-        simp only [held, inflight, Finset.sum_insert notSent, notApplied, if_false]
+        simp only [held, inflight, Finset.sum_insert notSent, notApplied, ite_false]
         omega
       · rfl
   | deliver t =>

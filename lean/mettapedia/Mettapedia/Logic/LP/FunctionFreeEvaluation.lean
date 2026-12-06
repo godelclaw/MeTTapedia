@@ -1,8 +1,10 @@
-import Mettapedia.Logic.LP.Semantics
-import Mettapedia.Logic.LP.FunctionFree
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.Logic.LP.Semantics
+public import Mettapedia.Logic.LP.FunctionFree
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Function-Free LP Evaluation: Soundness and Finiteness
@@ -22,6 +24,8 @@ not just function-free ones.
 - Lloyd, *Foundations of Logic Programming*, Ch. 2
 - van Emden & Kowalski, 1976
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -85,7 +89,7 @@ theorem leastHerbrandModel_le_T_P_LP_iter_sup (kb : KnowledgeBase σ) :
     leastHerbrandModel kb ⊆ ⋃ n, T_P_LP_iter kb n := by
   apply leastHerbrandModel_least
   intro a ha
-  simp only [T_P_LP, Set.mem_union, Set.mem_setOf_eq] at ha
+  simp only [T_P_LP, Set.mem_union, Set.mem_ofPred_eq] at ha
   rcases ha with ha | ⟨c, g, hc, hhead, hbody⟩
   · exact Set.mem_iUnion.mpr ⟨0, ha⟩
   · have hbody' : ∀ b ∈ c.body, ∃ n, g.groundAtom b ∈ T_P_LP_iter kb n :=

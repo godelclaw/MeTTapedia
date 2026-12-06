@@ -471,7 +471,7 @@ theorem exists_witnessInstanceLimitUsing
     rw [hEnum]
     exact hExRaw
   rw [witnessInstanceChainUsing]
-  simp only [hExRawEnum, if_true, List.mem_cons]
+  simp only [hExRawEnum, ite_true, List.mem_cons]
   left
   rw [hEnum]
 
@@ -506,7 +506,7 @@ namespace ClosedTheorySet
 /-- The deductive closure of a closed theory set, represented as all formulas
 provable from it. -/
 def provableClosure (T : ClosedTheorySet Const) : ClosedTheorySet Const :=
-  fun φ => Provable (Const := Const) T φ
+  { φ | Provable (Const := Const) T φ }
 
 /-- Every formula in a theory belongs to its deductive closure. -/
 theorem subset_provableClosure (T : ClosedTheorySet Const) :

@@ -333,7 +333,7 @@ theorem hoist_names_sub (extrusion : Extrusion) :
           cases first with
           | lambda display body =>
             by_cases same : label = extrusion.binder
-            · simp only [hoist, same, if_true, names, namesList, List.mem_cons, List.mem_append,
+            · simp only [hoist, same, ite_true, names, namesList, List.mem_cons, List.mem_append,
                 List.append_nil] at member
               rw [namesList_append, List.mem_append]
               simp only [namesList, names, List.mem_append, List.mem_cons, List.append_nil]
@@ -352,7 +352,7 @@ theorem hoist_names_sub (extrusion : Extrusion) :
                   obtain ⟨changed, changedIn, named⟩ := mem_namesList.mp fromTodo
                   obtain ⟨original, originalIn, rfl⟩ := List.mem_map.mp changedIn
                   exact mem_namesList.mpr ⟨original, originalIn, by rwa [names_liftBVars] at named⟩
-            · simp only [hoist, same, if_false] at member
+            · simp only [hoist, same, ite_false] at member
               exact generic name member
           | _ => simp only [hoist] at member; exact generic name member
         | cons second more => simp only [hoist] at member; exact generic name member
@@ -440,7 +440,7 @@ theorem pattern_covered {bound : List TypeExpr} {pattern : Pattern} {type : Type
       rcases List.mem_cons.mp occurs with rfl | occurs
       · exact declarations _ declared
       · exact arguments_covered arguments metadata declarations
-          (by simpa only [Pattern.freeFvarNames] using freeNames) name occurs
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using freeNames) name occurs
   | @lambda bound binder bodyPattern domain codomain body =>
       cases binder with
       | some name => simp [Pattern.hasCanonicalBinderMetadata] at metadata
@@ -466,14 +466,14 @@ theorem pattern_covered {bound : List TypeExpr} {pattern : Pattern} {type : Type
       · exact pattern_covered replacement replacementMetadata declarations
           (fun name member => freeNames name (List.mem_append_right _ member)) name inReplacement
   | collection elements =>
-      simp only [Pattern.freeFvarNames] at freeNames
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at freeNames
       intro name occurs
       rcases List.mem_append.mp occurs with inElements | inRest
       · exact elements_covered elements metadata declarations
           (fun name member => freeNames name (List.mem_append_left _ member)) name inElements
       · exact freeNames name (List.mem_append_right _ inRest)
   | collectionConstructor _ _ elements =>
-      simp only [Pattern.freeFvarNames] at freeNames
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at freeNames
       intro name occurs
       rcases List.mem_append.mp occurs with inElements | inRest
       · exact elements_covered elements metadata declarations

@@ -30,7 +30,7 @@ variable {C D E : Type u} [Category.{u} C] [Category.{u} D] [Category.{u} E]
 including all arrows of the source theory. -/
 def comparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u) :
     restrictFamily F P (propositions P) ⟶ propositions (F.op ⋙ P) :=
-  Functor.whiskerLeft (CategoryOfElements.π (F.op ⋙ P))
+  Functor.whiskerLeft (Functor.Elements.π (F.op ⋙ P))
     (ClassifierRestriction.comparison F)
 
 theorem comparison_apply (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
@@ -83,9 +83,9 @@ theorem predicate_restriction (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
       (LogicalTransport.restrictPredicate F (predicateEquiv A predicate)).preimage
         (totalComparison F P A).hom := by
   ext world value
-  change (predicate.app ⟨F.op.obj world, value.1⟩ value.2).arrows
+  change (predicate.app (P.elementsMk (F.op.obj world) value.1) value.2).arrows
       (F.map (𝟙 world.unop)) ↔
-    (predicate.app ⟨F.op.obj world, value.1⟩ value.2).arrows (𝟙 (F.obj world.unop))
+    (predicate.app (P.elementsMk (F.op.obj world) value.1) value.2).arrows (𝟙 (F.obj world.unop))
   rw [F.map_id]
 
 /-- Program substitution leaves the same theory truth comparison at

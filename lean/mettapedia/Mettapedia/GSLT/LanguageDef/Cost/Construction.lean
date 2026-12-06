@@ -2,6 +2,8 @@ import Mettapedia.GSLT.LanguageDef.CostContinued
 import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
 import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
 import Mettapedia.GSLT.LanguageDef.OrderedContinued
+import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
 
 /-!
 # The declaration-derived Cost construction
@@ -116,7 +118,7 @@ theorem costClosureConstructorName_signed_ne_base (source : WrappableIGSLT) :
     exact (costBaseConstructorName_ne_apparatus
       source.cut.environment.constructor.1.label "signed").symm
   rw [costClosureConstructorName]
-  simp only [notProgram, notEnvironment, false_or, if_false]
+  simp only [notProgram, notEnvironment, false_or, ite_false]
   exact (costBaseConstructorName_ne_wrapped _ _).symm
 
 @[simp]
@@ -311,7 +313,7 @@ theorem costClosureConstructorName_of_nonprincipal (source : WrappableIGSLT)
     source.costClosureConstructorName constructor.label =
       costWrappedConstructorName constructor.label := by
   unfold costClosureConstructorName
-  rw [if_neg]
+  rw [ite_eq_right]
   exact fun equality => equality.elim notProgram notEnvironment
 
 @[simp]
@@ -558,7 +560,7 @@ theorem costClosureConstructorChoice
       exact
         ((source.costContinuationRetyping.mem_wrappedConstructors_iff
           authored).1 wrapped).1 program
-    rw [if_neg notWrapped, ruleEquality]
+    rw [ite_eq_right notWrapped, ruleEquality]
     exact source.costClosureConstructorName_program.symm
   · by_cases environment :
         authored = source.costInteractionCut.environment.constructor
@@ -576,7 +578,7 @@ theorem costClosureConstructorChoice
         exact
           ((source.costContinuationRetyping.mem_wrappedConstructors_iff
             authored).1 wrapped).2 environment
-      rw [if_neg notWrapped, ruleEquality]
+      rw [ite_eq_right notWrapped, ruleEquality]
       exact source.costClosureConstructorName_environment.symm
     · have wrapped :
           rule.label ∈ source.costContinuationRetyping.wrappedLabels := by
@@ -586,7 +588,7 @@ theorem costClosureConstructorChoice
         exact
           (source.costContinuationRetyping.mem_wrappedConstructors_iff
             authored).2 ⟨program, environment⟩
-      rw [if_pos wrapped]
+      rw [ite_eq_left wrapped]
       exact
         (source.costClosureConstructorName_of_nonprincipalAuthored
           authored program environment).symm
@@ -924,7 +926,7 @@ mutual
                 Function.comp_def, costBaseConstructor_def,
                 costBaseLanguageDefSymbolMap, mapTypeExpr,
                 costClosureSymbols, costClosureSortName,
-                costBaseSortName_ne_wrapped, if_false] using target
+                costBaseSortName_ne_wrapped, ite_false] using target
             · have generatedLabelEquality :=
                 congrArg GrammarRule.label ruleEquality
               exact False.elim
@@ -1193,7 +1195,7 @@ theorem costBaseMappedRedex_retyped (source : WrappableIGSLT) :
         exact lookup)
   simpa only [mapPattern_mapPatternSchemaNames, List.map_nil,
     mapTypeExpr, costClosureSymbols, costClosureSortName,
-    costBaseSortName_ne_wrapped, if_false] using renamed
+    costBaseSortName_ne_wrapped, ite_false] using renamed
 
 private theorem costApparatusConstructor_not_selected
     (source : WrappableIGSLT) (rule : GrammarRule) (suffix : String)
@@ -1852,7 +1854,11 @@ theorem costEquationsRetypable (source : WrappableIGSLT) :
             .base .base equation sourceMembership
         wrappedWellSorted :=
           source.costStaticEquationDecl_mapCostStaticGenerated_wellSorted
-            .base .wrapped equation sourceMembership }
+            .base .wrapped equation sourceMembership
+        keepsPlace := by
+          rw [costBaseEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+            costBaseEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+          exact sourceRetypable.keepsPlace }
     · simp [costBaseEquationDecl_premises, sourceRetypable.premiseFree]
     · simpa [costBaseEquationDecl, mapEquationSchemaNames,
         costBaseEquation, mapEquation] using
@@ -1882,7 +1888,11 @@ theorem costEquationsRetypable (source : WrappableIGSLT) :
             .wrapped .base equation sourceMembership
         wrappedWellSorted :=
           source.costStaticEquationDecl_mapCostStaticGenerated_wellSorted
-            .wrapped .wrapped equation sourceMembership }
+            .wrapped .wrapped equation sourceMembership
+        keepsPlace := by
+          rw [costWrappedEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+            costWrappedEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+          exact sourceRetypable.keepsPlace }
     · simp [costWrappedEquationDecl_premises,
         sourceRetypable.premiseFree]
     · simpa [costWrappedEquationDecl, mapEquationSchemaNames,

@@ -57,7 +57,7 @@ theorem mem_positionsFrom_iff
     {input : List Nat} {start position : Nat} :
     position ∈ positionsFrom input start ↔
       start ≤ position ∧ position ≤ input.length := by
-  simp [positionsFrom, and_comm]
+  simp [positionsFrom, Nat.lt_succ_iff, and_comm]
 
 /-- Ground a structural item vector without selecting proof trees.  A
 nonterminal contributes its exact result-sort/span node as a Horn premise. -/
@@ -209,7 +209,7 @@ theorem groundInstance_family_mem_chartForest
     grounding.family ∈ (chartForest profile plan input).families := by
   simp only [chartForest, List.mem_filterMap]
   refine ⟨grounding, groundingMember, ?_⟩
-  rw [if_pos familyPresent]
+  rw [ite_eq_left familyPresent]
 
 theorem TerminalMatchesAt.stop_le_length
     {profile : ParserProfileLayer} {input : List Nat}

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Guarded representations of indexed polynomial families
@@ -13,6 +15,8 @@ Direct positions and finite-to-natural slots instantiate the same construction.
 These are semantic representations; executable storage and native recursive-
 space comparison retain their separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial
@@ -79,7 +83,7 @@ def finite {count : Nat} (positions : Position ≃ Fin count) : SlotEncoding Pos
   decode := fun slot => if inside : slot < count then some (positions.symm ⟨slot, inside⟩) else none
   decode_encode := by
     intro position
-    simp only [dif_pos (positions position).isLt]
+    simp only [dite_eq_left (positions position).isLt]
     apply congrArg some
     exact (congrArg positions.symm (Fin.ext rfl)).trans (positions.symm_apply_apply position)
   encode_decode := by

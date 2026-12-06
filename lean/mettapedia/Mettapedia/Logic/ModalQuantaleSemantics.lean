@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.Quantale
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.Algebra.TemporalQuantale
-import Mettapedia.Order.FiniteSetFixedPoints
+module
+
+public import Mathlib.Algebra.Order.Quantale
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.Algebra.TemporalQuantale
+public import Mettapedia.Order.FiniteSetFixedPoints
 
 /-!
 # Quantale-Valued Modal μ-Calculus Semantics
@@ -40,6 +42,8 @@ modal μ-calculus with graded truth values.
 [2] Rosenthal, K. "Quantales and their Applications"
 [3] Goertzel, B. "Weakness and Its Quantale"
 -/
+
+@[expose] public section
 
 open Mettapedia.Logic.ModalMuCalculus
 open Mettapedia.Algebra.QuantaleWeakness
@@ -292,7 +296,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -323,7 +327,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -360,7 +364,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -392,7 +396,7 @@ lemma qSatisfies_mono_env (qlts : QLTS Q S Act) {n : ℕ}
               · simp [h0]
               · -- 4.31: bare `simp [h0]` no longer fires `dif_neg`; reduce the `dite`s explicitly,
                 -- then apply `h_eq` at the predecessor index (`≠ i`, else `j = i.succ`).
-                simp only [dif_neg h0]
+                simp only [dite_eq_right h0]
                 exact h_eq ⟨j.val - 1, by omega⟩ t' (by
                   intro heq
                   apply hj
@@ -526,11 +530,15 @@ transition system. -/
 def ofLTS (lts : LTS S Act) : QLTS Prop S Act where
   trans := lts.trans
 
+/-- Convert a set-valued environment to a proposition-valued quantale environment. -/
+def envToQEnv (ρ : Env S n) : QEnv Prop S n :=
+  fun i s => s ∈ ρ i
+
 /-- Proposition-valued quantale semantics is exactly the ordinary Boolean
 semantics, including least and greatest fixed points. -/
 theorem qSatisfies_iff_satisfies (lts : LTS S Act) (ρ : Env S n)
     (formula : Formula Act n) (state : S) :
-    qSatisfies (ofLTS lts) ρ formula state ↔
+    qSatisfies (ofLTS lts) (envToQEnv ρ) formula state ↔
       satisfies lts ρ formula state := by
   induction formula generalizing state with
   | tt => rfl
@@ -556,25 +564,29 @@ theorem qSatisfies_iff_satisfies (lts : LTS S Act) (ρ : Env S n)
         imp_congr Iff.rfl (inductionHypothesis ρ target)
   | mu body inductionHypothesis =>
       simp only [qSatisfies, satisfies, iInf_Prop_eq]
+      have hExt (c : Set S) : QEnv.extend (envToQEnv ρ) (· ∈ c) = envToQEnv (ρ.extend c) := by
+        funext i s; simp only [QEnv.extend, Env.extend, envToQEnv]; split_ifs <;> rfl
       constructor
       · intro least candidate preFixed
-        exact least candidate (fun target satisfied =>
+        exact least (· ∈ candidate) (fun target satisfied =>
           preFixed target
-            ((inductionHypothesis (ρ.extend candidate) target).mp satisfied))
+            ((inductionHypothesis (ρ.extend candidate) target).mp (hExt candidate ▸ satisfied)))
       · intro least candidate preFixed
-        exact least candidate (fun target satisfied =>
+        exact least {s | candidate s} (fun target satisfied =>
           preFixed target
-            ((inductionHypothesis (ρ.extend candidate) target).mpr satisfied))
+            (hExt {s | candidate s} ▸ (inductionHypothesis (ρ.extend {s | candidate s}) target).mpr satisfied))
   | nu body inductionHypothesis =>
       simp only [qSatisfies, satisfies, iSup_Prop_eq]
+      have hExt (c : Set S) : QEnv.extend (envToQEnv ρ) (· ∈ c) = envToQEnv (ρ.extend c) := by
+        funext i s; simp only [QEnv.extend, Env.extend, envToQEnv]; split_ifs <;> rfl
       constructor
       · rintro ⟨candidate, postFixed, member⟩
-        exact ⟨candidate, member, fun target targetMember =>
-          (inductionHypothesis (ρ.extend candidate) target).mp
-            (postFixed target targetMember)⟩
+        exact ⟨{s | candidate s}, member, fun target targetMember =>
+          (inductionHypothesis (ρ.extend {s | candidate s}) target).mp
+            (hExt {s | candidate s} ▸ postFixed target targetMember)⟩
       · rintro ⟨candidate, member, postFixed⟩
-        exact ⟨candidate, (fun target targetMember =>
-          (inductionHypothesis (ρ.extend candidate) target).mpr
+        exact ⟨(· ∈ candidate), (fun target targetMember =>
+          hExt candidate ▸ (inductionHypothesis (ρ.extend candidate) target).mpr
             (postFixed target targetMember)), member⟩
   | var index => rfl
 
@@ -586,14 +598,14 @@ theorem satisfies_mono_env (lts : LTS S Act) {n : Nat}
     (formula : Formula Act n) (index : Fin n) (polarity : Bool)
     (positive : formula.isPositiveIn index polarity = true) :
     ∀ (left right : Env S n),
-      (∀ other state, other ≠ index → left other state = right other state) →
-      (∀ state, left index state → right index state) →
+      (∀ other state, other ≠ index → (state ∈ left other) = (state ∈ right other)) →
+      (∀ state, state ∈ left index → state ∈ right index) →
       ∀ state, if polarity then satisfies lts left formula state →
         satisfies lts right formula state else
         satisfies lts right formula state → satisfies lts left formula state := by
   intro left right agree inclusion state
   have quantaleMonotonicity := qSatisfies_mono_env
-    (ofLTS lts) formula index polarity positive left right agree inclusion state
+    (ofLTS lts) formula index polarity positive (envToQEnv left) (envToQEnv right) agree inclusion state
   cases polarity with
   | false =>
       simp only [Bool.false_eq_true, ↓reduceIte] at quantaleMonotonicity ⊢

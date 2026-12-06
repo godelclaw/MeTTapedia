@@ -703,10 +703,10 @@ mutual
           simp only [resortLex, resortLexList, binderSafeAt] at safe ⊢
           split at safe
           · rename_i isQuote
-            rw [if_pos isQuote]
+            rw [ite_eq_left isQuote]
             exact resortLex_binderSafe quote 0 body safe
           · rename_i isQuote
-            rw [if_neg isQuote]
+            rw [ite_eq_right isQuote]
             simp only [binderSafeListAt, Bool.and_true] at safe ⊢
             exact resortLex_binderSafe quote depth body safe
         | [] => simpa [resortLex, resortLexList] using safe
@@ -1149,13 +1149,13 @@ mutual
   theorem rhoShaped_freeFvarNames : ∀ {pattern : Pattern}, RhoShaped pattern → pattern.freeFvarNames = []
     | _, .bvar _ => by simp [Pattern.freeFvarNames]
     | _, .apply _ argumentsShaped => by
-        simp only [Pattern.freeFvarNames]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
         exact rhoShapedList_freeFvarNames argumentsShaped
     | _, .lambda bodyShaped => by
         simp only [Pattern.freeFvarNames]
         exact rhoShaped_freeFvarNames bodyShaped
     | _, .bag elementsShaped => by
-        simp only [Pattern.freeFvarNames, Option.toList_none, List.append_nil]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none, List.append_nil]
         exact rhoShapedList_freeFvarNames elementsShaped
 
   theorem rhoShapedList_freeFvarNames : ∀ {patterns : List Pattern}, RhoShapedList patterns →
@@ -1411,11 +1411,11 @@ theorem step_meaning (decode : Decoder) (work : Work) :
                   simp [step, meaning, framesMeaning, frameMeaning, partsBytes, emitted,
                     List.append_assoc, Option.bind_map, Option.bind_assoc]
           | proc pattern =>
-              simp only [step, Bool.false_eq_true, if_false]
+              simp only [step, Bool.false_eq_true, ite_false]
               split <;> simp_all [meaning, framesMeaning, frameMeaning, procBytes,
                 emitted, List.append_assoc, Option.bind_assoc, Option.bind_map]
           | name pattern =>
-              simp only [step, Bool.false_eq_true, if_false]
+              simp only [step, Bool.false_eq_true, ite_false]
               split <;> simp_all [meaning, framesMeaning, frameMeaning, nameBytes,
                 emitted, List.append_assoc, Option.bind_assoc, Option.bind_map, Function.comp_def]
 
@@ -1529,7 +1529,7 @@ private theorem end_meaning (decode : Decoder) (work : Work) (ended : (step deco
       cases frames with
       | nil => rfl
       | cons frame rest =>
-          cases frame <;> simp only [step, Bool.false_eq_true, if_false] at ended
+          cases frame <;> simp only [step, Bool.false_eq_true, ite_false] at ended
           all_goals first | contradiction | (split at ended <;> simp_all)
 
 private theorem end_unchanged (decode : Decoder) (work : Work) (ended : (step decode work).1 = none) :
@@ -1541,7 +1541,7 @@ private theorem end_unchanged (decode : Decoder) (work : Work) (ended : (step de
       cases frames with
       | nil => rfl
       | cons frame rest =>
-          cases frame <;> simp only [step, Bool.false_eq_true, if_false] at ended
+          cases frame <;> simp only [step, Bool.false_eq_true, ite_false] at ended
           all_goals first | contradiction | (split at ended <;> simp_all)
 
 private theorem withPrefix_consume (reversed : Bytes) (byte : Option UInt8)

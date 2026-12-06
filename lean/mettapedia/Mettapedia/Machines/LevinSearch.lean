@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # Levin search over a weighted portfolio
@@ -21,6 +23,8 @@ So no member is ever more than a factor `4 · 2^ℓ_k` faster than the portfolio
 for the portfolio given. `Family.ofList` builds a finite portfolio from lengths whose Kraft sum is
 at most one (`kraft_of_total`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -132,7 +136,7 @@ theorem phase_finds {member : ι} {work : Nat} {answer : α}
 theorem pow_clog_le (work : Nat) : 2 ^ Nat.clog 2 work ≤ 2 * max work 1 := by
   rcases Nat.lt_or_ge work 2 with small | large
   · interval_cases work <;> simp [Nat.clog]
-  · have below := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) (show 1 < work by omega)
+  · have below := Nat.pow_pred_clog_lt_self (b := 2) (show 1 < work by omega)
     rw [Nat.pred_eq_sub_one] at below
     have positive : 0 < Nat.clog 2 work := Nat.clog_pos (by norm_num) large
     have split : 2 ^ Nat.clog 2 work = 2 * 2 ^ (Nat.clog 2 work - 1) := by

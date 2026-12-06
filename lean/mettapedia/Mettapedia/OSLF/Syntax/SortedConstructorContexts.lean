@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.GroundPathRelativePushout
-import Mathlib.Data.Finset.Sum
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.CategoryTheory.GroundPathRelativePushout
+public import Mathlib.Data.Finset.Sum
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Sorted closed constructors and linear frame contexts
@@ -11,6 +13,8 @@ by constructor filling. Closed terms remain constructor trees, including the
 distinguished cut when an interactive signature supplies one; they are not
 replaced by opaque class identifiers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -148,7 +152,7 @@ theorem holeCount_wrap {source target : signature.Srt} (frame : Frame signature 
       · subst other; rfl
       · rfl
     rw [counted]
-    simpa only [Finset.mem_univ, if_true] using
+    simpa only [Finset.mem_univ, ite_true] using
       Finset.sum_ite_eq' Finset.univ position (fun _ => holeCount inner)
 
 theorem fill_wrap {source target : signature.Srt} (frame : Frame signature source target)

@@ -142,7 +142,7 @@ theorem demand_valid (g : Graph Label) (combine : Label → List Summary → Sum
     (i : Nat) (cache : Cache Summary) (sound : Sound g combine cache) :
     Valid g combine cache (demand g combine i cache) (eager g combine i) (i + 1) := by
   induction i using Nat.strong_induction_on generalizing cache with
-  | h i ih =>
+  | ind i ih =>
       rw [demand]
       cases present : cache i with
       | some value =>
@@ -248,7 +248,7 @@ theorem demand_computed_reachable (g : Graph Label)
     (j : Nat) (computed : j ∈ (demand g combine i cache).computed) :
     j ∈ reachable g i := by
   induction i using Nat.strong_induction_on generalizing cache with
-  | h i ih =>
+  | ind i ih =>
       rw [demand] at computed
       cases present : cache i with
       | some value => simp [present] at computed
@@ -333,7 +333,7 @@ theorem demandRequests_eq (graph : Graph Label)
     demandRequests graph combine root cache =
       1 + edgeCount graph (demand graph combine root cache).computed := by
   induction root using Nat.strong_induction_on generalizing cache with
-  | h root ih =>
+  | ind root ih =>
       rw [demandRequests, demand]
       cases present : cache root with
       | some value => simp [edgeCount]
@@ -423,7 +423,7 @@ theorem unaffected_eager (before after : Graph Label)
     (unaffected : affected before changed i = false) :
     eager before combine i = eager after combine i := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
       rw [affected] at unaffected
       have unchanged : changed i = false := (Bool.or_eq_false_iff.mp unaffected).1
       have children : ∀ child ∈ before.children i,
@@ -803,7 +803,7 @@ theorem probe_found_cell (table : Table Key Value) (key : Key) (positions : List
       | some entry =>
           rcases entry with ⟨other, image⟩
           by_cases same : key = other
-          · simp only [probe, stored, same, if_true, Probe.found.injEq] at found
+          · simp only [probe, stored, same, ite_true, Probe.found.injEq] at found
             obtain ⟨rfl, rfl⟩ := found
             exact ⟨by simp, by simpa [same] using stored⟩
           · have tail := ih (by simpa [probe, stored, same] using found)
@@ -1400,7 +1400,7 @@ theorem growth_step_invariant (old : Table Key Value) (oldUnique : Unique old)
                 refine ⟨core, bounded, covered_finish_row old _ rest key value covered ?_⟩
                 simpa [equal] using present
               · dsimp only [growthStep]
-                simp only [stored, if_neg same]
+                simp only [stored, ite_eq_right same]
                 dsimp only [Invariant, destination]
                 refine ⟨core, bounded, covered, origin, ?_, ?_⟩
                 · obtain ⟨before, split⟩ := suffix
@@ -1602,10 +1602,10 @@ private theorem migration_advance_invariant (old : Table Key Value) (unique : Un
       | pulling value =>
           dsimp only [Cursor.advance, growthClient, Cursor.Fold.client]
           by_cases ended : terminal growth = true
-          · simp only [growthProvider, ended, if_true]
+          · simp only [growthProvider, ended, ite_true]
             exact ih (.finished value) growth invariant
           · have notEnded : terminal growth = false := by simpa using ended
-            simp only [growthProvider, notEnded, Bool.false_eq_true, if_false]
+            simp only [growthProvider, notEnded, Bool.false_eq_true, ite_false]
             exact ih (.pulling ()) (growthStep old capacity order growth)
               (growth_step_invariant old unique capacity order growth invariant)
 
@@ -1705,7 +1705,7 @@ theorem migration_eventually_terminal (old : Table Key Value) (capacity : Nat)
       terminal ((growthStep old capacity order)^[steps] growth) = true := by
   generalize measure : remainingWork old.capacity capacity growth = work
   induction work using Nat.strong_induction_on generalizing growth with
-  | h work ih =>
+  | ind work ih =>
       by_cases ended : terminal growth = true
       · exact ⟨0, by omega, ended⟩
       · have pending : terminal growth = false := by simpa using ended

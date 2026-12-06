@@ -33,14 +33,16 @@ theorem freeFvarNames_erase (pattern : Pattern) :
   | hbvar index => simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames]
   | hfvar name => simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames]
   | happly label arguments ih =>
-    simp only [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, List.flatMap_map]
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
     exact List.flatMap_congr ih
   | hlambda binder body ih => simpa [Pattern.eraseBinderMetadata, Pattern.freeFvarNames] using ih
   | hmultiLambda arity binders body ih => simpa [Pattern.eraseBinderMetadata, Pattern.freeFvarNames] using ih
   | hsubst body replacement bodyIH replacementIH =>
     simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, bodyIH, replacementIH]
   | hcollection kind elements rest ih =>
-    simp only [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, List.flatMap_map]
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
     rw [List.flatMap_congr ih]
 
 /-- An equation job as MeTTa data: `(EquationJob position rule spec site)`. -/
@@ -285,7 +287,7 @@ theorem lanes_returns (state : State) (table : List (String × TypeExpr)) (bound
       (fun job member => job_focus_within plan covers member)
     rw [show Complete.EquationJob.lanes plan bound expected source =
         (GeneralEquationJobs.jobs plan bound expected source).flatMap (jobLanes plan bound expected source) by
-      rw [Complete.EquationJob.lanes, if_pos typed]; rfl]
+      rw [Complete.EquationJob.lanes, ite_eq_left typed]; rfl]
     complete_eval [sorted, sites, jobs, lanes]
       unfolding [planValue, CompletePlanWire.planTerm, PremiseOperationsExecution.GeneralExecution.environmentTerm,
         PremiseOperationsExecution.DeclarationTyping.declarationsTerm,

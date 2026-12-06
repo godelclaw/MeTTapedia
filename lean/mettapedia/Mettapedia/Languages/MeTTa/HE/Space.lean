@@ -1,5 +1,6 @@
 import Mettapedia.Languages.MeTTa.HE.Matching
-import Provenance.Util.ValueTypeString
+import Mettapedia.Data.List.EraseDups
+import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
 # A list representation of HE spaces
@@ -264,11 +265,11 @@ theorem chooseFreshName_hasCounterSuffix
   unfold chooseFreshName
   exact chooseFreshNameLoop_hasCounterSuffix base avoid _ counter
 
-private def decodeFreshName (s : String) : String × Nat :=
+private def decodeFreshName (s : String) : String × String :=
   let rs := s.toList.reverse
   let revDigits := rs.takeWhile (fun c => c != '#')
   let rest := rs.dropWhile (fun c => c != '#')
-  (String.ofList (rest.drop 1).reverse, natStringValue (String.ofList revDigits.reverse))
+  (String.ofList (rest.drop 1).reverse, String.ofList revDigits.reverse)
 
 private theorem digit_not_hash_of_mem_toDigits (n : Nat) :
     ∀ a ∈ (Nat.toDigits 10 n).reverse, (a != '#') = true := by
@@ -282,7 +283,7 @@ private theorem digit_not_hash_of_mem_toDigits (n : Nat) :
   simp [hneq]
 
 private theorem decodeFreshName_eq (v : String) (n : Nat) :
-    decodeFreshName (v ++ "#" ++ toString n) = (v, n) := by
+    decodeFreshName (v ++ "#" ++ toString n) = (v, toString n) := by
   unfold decodeFreshName
   rw [String.toList_append, String.toList_append, List.reverse_append, List.reverse_append]
   simp
@@ -299,23 +300,18 @@ private theorem decodeFreshName_eq (v : String) (n : Nat) :
       (p := fun c => c != '#')
       (digit_not_hash_of_mem_toDigits n)
   rw [htake, hdrop]
-  have hnat : natStringValue (String.ofList (Nat.toDigits 10 n)) = n := by
-    simpa [natStringValue, Nat.toList_repr] using natStringValue_repr n
-  simp [hnat]
+  simp [Nat.repr]
 
 private theorem freshName_injective :
     Function.Injective (fun p : String × Nat => p.1 ++ "#" ++ toString p.2) := by
   intro p q h
   have hp : decodeFreshName (p.1 ++ "#" ++ toString p.2) =
       decodeFreshName (q.1 ++ "#" ++ toString q.2) := congrArg decodeFreshName h
-  have hp' : decodeFreshName (p.1 ++ "#" ++ toString p.2) = p := by
-    simpa using (decodeFreshName_eq p.1 p.2)
-  have hq' : decodeFreshName (q.1 ++ "#" ++ toString q.2) = q := by
-    simpa using (decodeFreshName_eq q.1 q.2)
-  calc
-    p = decodeFreshName (p.1 ++ "#" ++ toString p.2) := hp'.symm
-    _ = decodeFreshName (q.1 ++ "#" ++ toString q.2) := hp
-    _ = q := hq'
+  rw [decodeFreshName_eq, decodeFreshName_eq] at hp
+  have h1 : p.1 = q.1 := (Prod.mk.inj hp).1
+  have h2 : p.2 = q.2 :=
+    Mettapedia.OSLF.MeTTaIL.DecimalNames.repr_injective (Prod.mk.inj hp).2
+  exact Prod.ext h1 h2
 
 private def candidateWindow (base : String) : Nat → Nat → List String
   | 0, counter => [s!"{base}#{counter}"]
@@ -412,19 +408,6 @@ private theorem chooseFreshNameLoop_all_candidates_mem_of_mem_avoid
         have hmem' := hmem
         simp [chooseFreshNameLoop, cand, hcur] at hmem'
 
-private theorem nodup_eraseDups : (xs : List String) → xs.eraseDups.Nodup
-  | [] => by
-      simp
-  | x :: xs => by
-      rw [List.eraseDups_cons]
-      refine List.Nodup.cons ?_ (nodup_eraseDups _)
-      intro hx
-      have : x ∈ List.filter (fun b => !b == x) xs := List.mem_eraseDups.mp hx
-      simp at this
-termination_by xs => xs.length
-decreasing_by
-  simpa using Nat.lt_succ_of_le (List.length_filter_le (fun b => !b == x) xs)
-
 /-- The repaired visible-avoid chooser really avoids the caller-supplied visible
 names: the returned `base#k` spelling is never already present in `avoid`. -/
 theorem chooseFreshName_not_mem_avoid
@@ -453,7 +436,7 @@ theorem chooseFreshName_not_mem_avoid
         (candidateWindow_nodup base avoid.eraseDups.length counter)
   have hright :
       avoid.eraseDups.toFinset.card = avoid.eraseDups.length := by
-    exact List.toFinset_card_of_nodup (nodup_eraseDups avoid)
+    exact List.toFinset_card_of_nodup (List.nodup_eraseDups avoid)
   rw [hleft, hright, candidateWindow_length] at hcard
   omega
 
@@ -961,7 +944,7 @@ private theorem freeSuffix_spec (avoid : List String) (name : String) :
   | 0, index => Or.inr ⟨rfl, fun _ bound => absurd bound (Nat.not_lt_zero _)⟩
   | budget + 1, index => by
       by_cases taken : suffixName name index ∈ avoid
-      · simp only [freeSuffix, taken, if_true]
+      · simp only [freeSuffix, taken, ite_true]
         rcases freeSuffix_spec avoid name budget (index + 1) with fresh | ⟨result, earlier⟩
         · exact Or.inl fresh
         · refine Or.inr ⟨by omega, fun offset bound => ?_⟩
@@ -971,7 +954,7 @@ private theorem freeSuffix_spec (avoid : List String) (name : String) :
               have := earlier offset (by omega)
               rwa [show index + 1 + offset = index + (offset + 1) by omega] at this
       · left
-        simpa only [freeSuffix, taken, if_false] using taken
+        simpa only [freeSuffix, taken, ite_false] using taken
 
 /-- With a budget equal to the length of `avoid`, the search always succeeds:
 the candidates are pairwise distinct spellings, so they cannot all be avoided. -/
@@ -1455,7 +1438,7 @@ theorem capture_stable {before after : AtomicRead} (depth extra : Nat) (pattern 
   have closed : (run (read before depth) (program pattern)).reads.all
       (fun sampled => sampled.2.isSome) = true := by
     by_contra incomplete
-    simp only [capture, if_neg incomplete] at complete
+    simp only [capture, ite_eq_right incomplete] at complete
     cases complete
   have valid : Agrees (read after (depth + extra)) (run (read before depth) (program pattern)).reads := by
     rintro ⟨request,value⟩ found
@@ -1475,8 +1458,8 @@ theorem capture_stable {before after : AtomicRead} (depth extra : Nat) (pattern 
         have later := matchCovered_mono depth extra (.merge hit incoming) known
         have answer := matchCovered_stable depth extra (.merge hit incoming) known
         change mergeBindings hit incoming (depth + extra) = mergeBindings hit incoming depth at answer
-        rw [read, if_pos later, answer]
-        simpa only [read, if_pos known] using replied
+        rw [read, ite_eq_left later, answer]
+        simpa only [read, ite_eq_left known] using replied
   have equal := run_eq_of_agrees (read before depth) (read after (depth + extra)) (program pattern) valid
   simpa only [capture, equal] using complete
 

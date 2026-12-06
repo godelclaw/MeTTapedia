@@ -169,7 +169,7 @@ theorem history_unique_parent (labels : EventLabels S E) (names : labels.NamesSo
   obtain ⟨before, last⟩ := List.append_inj' words rfl
   have events : event = event' := List.singleton_inj.mp last
   subst events
-  exact ⟨names labelled labelled', FreeMonoid.toList.injective before⟩
+  exact ⟨names labelled labelled', FreeMonoid.toListEquiv.injective before⟩
 
 /-- Every theory has a history theory in which every configuration has at most
 one parent. -/
@@ -643,7 +643,7 @@ theorem stateRecoverable_iff {root : theory.Term} {X : Type*} [Nonempty X]
   · intro constant
     refine ⟨fun t => if h : Nonempty (OccurrencePath P root t) then read (Classical.choice h)
       else Classical.ofNonempty, fun p => ?_⟩
-    simp only [dif_pos (Nonempty.intro p)]
+    simp only [dite_eq_left (Nonempty.intro p)]
     exact constant p _
 
 /-- A reading is recoverable from the state exactly when the base erasure lies

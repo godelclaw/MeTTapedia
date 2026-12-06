@@ -4,6 +4,8 @@ import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
 import Mettapedia.GSLT.LanguageDef.CostInteractive
 import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
 import Mettapedia.GSLT.LanguageDef.CostStaticTyping
+import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
 import Mettapedia.GSLT.LanguageDef.EquationSubstitution
 import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 import Mettapedia.OSLF.MeTTaIL.MatchSpec
@@ -448,7 +450,7 @@ theorem mergeBindings_mapCostStaticBindings (source : CIGSLT)
           simp only [Option.map_some] at lookup
           by_cases equality : existingValue = value
           · subst existingValue
-            simp only [found, lookup, beq_self_eq_true, if_true]
+            simp only [found, lookup, beq_self_eq_true, ite_true]
             simpa [Mettapedia.OSLF.MeTTaIL.Match.mergeBindings] using
               inductionHypothesis left
           · have mappedInequality :
@@ -894,7 +896,7 @@ mutual
         exact matchArgsRel_coversPatterns arguments name
           (by simpa [Pattern.freeFvarNames] using membership)
     | vectorRest prefixMatch mergeEquality =>
-        simp only [Pattern.freeFvarNames, List.mem_append,
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
           Option.toList_some, List.mem_singleton] at membership
         rcases membership with prefixMembership | rfl
         · rcases matchArgsRel_coversPatterns prefixMatch name prefixMembership
@@ -1107,7 +1109,7 @@ theorem applyBindings_mapCostStatic (source : CIGSLT)
       · exact schemaInstantiationStable_of_mem argumentsStable membership
       · intro name nameMembership
         apply covered name
-        simp only [Pattern.freeFvarNames, List.mem_flatMap]
+        simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
         exact ⟨argument, membership, nameMembership⟩
   | hlambda binder body inductionHypothesis =>
       cases binder with
@@ -1176,7 +1178,7 @@ theorem applyBindings_mapCostStatic (source : CIGSLT)
           · exact schemaInstantiationStable_of_mem elementsStable membership
           · intro name nameMembership
             apply covered name
-            simp only [Pattern.freeFvarNames, Option.toList_none,
+            simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
               List.append_nil, List.mem_flatMap]
             exact ⟨element, membership, nameMembership⟩
       | some restName =>
@@ -1199,6 +1201,39 @@ theorem costWholeLanguage_readsRaw (source : WrappableIGSLT) :
     exact EquationSemantics.readsRaw_of_none (by
       simp [costWrappedEquationDecl, mapEquationSchemaNames, costWrappedEquation, mapEquation,
         (source.equationsRetypable equation sourceMembership).undeclared])
+
+/-- **A generated static Cost equation keeps its places**, as its source does: renaming symbols and schema names moves
+no metavariable and no binder. -/
+theorem keepsPlace_costStaticEquationDecl (source : CIGSLT) (color : CostStaticColor) {equation : Equation}
+    (membership : equation ∈ source.theory.presentation.presentation.language.equations) :
+    EquationSemantics.keepsPlace (costStaticEquationDecl source color equation) = true := by
+  have retypable := source.equationsRetypable equation membership
+  cases color
+  · rw [costStaticEquationDecl, costBaseEquationDecl,
+      SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective, costBaseEquation,
+      SymbolMapPlaces.keepsPlace_mapEquation]
+    exact retypable.keepsPlace
+  · rw [costStaticEquationDecl, costWrappedEquationDecl,
+      SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective, costWrappedEquation,
+      SymbolMapPlaces.keepsPlace_mapEquation]
+    exact retypable.keepsPlace
+
+/-- **Every generated Cost equation keeps its places**, as its source does. -/
+theorem costWholeLanguage_keepsPlace (source : WrappableIGSLT) :
+    ∀ equation ∈ source.costWholeLanguage.equations,
+      EquationSemantics.keepsPlace equation = true := by
+  intro generated membership
+  rw [WrappableIGSLT.costWholeLanguage_equations, WrappableIGSLT.costStaticEquations_def,
+    List.mem_append] at membership
+  rcases membership with base | wrapped
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp base
+    rw [costBaseEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+      costBaseEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+    exact (source.equationsRetypable equation sourceMembership).keepsPlace
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp wrapped
+    rw [costWrappedEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+      costWrappedEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+    exact (source.equationsRetypable equation sourceMembership).keepsPlace
 
 /-- One premise-free source equation instance transports to either generated
 static Cost fiber.  Matching, repeated-variable equality, schema coverage,
@@ -1244,6 +1279,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                 mapCostStaticBindings source color initialBindings)
               (finalBindings :=
                 mapCostStaticBindings source color initialBindings)
+              (plain := keepsPlace_costStaticEquationDecl source color equationMembership)
           · change costStaticEquationDecl source color equation ∈
               source.costStaticEquations
             exact costStaticEquationDecl_mem source color equation
@@ -1300,6 +1336,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                 mapCostStaticBindings source color initialBindings)
               (finalBindings :=
                 mapCostStaticBindings source color initialBindings)
+              (plain := keepsPlace_costStaticEquationDecl source color equationMembership)
           · change costStaticEquationDecl source color equation ∈
               source.costStaticEquations
             exact costStaticEquationDecl_mem source color equation
@@ -1329,6 +1366,9 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
       rw [EquationSemantics.readsRaw_of_none
         (source.equationsRetypable equation equationMembership).undeclared] at notRaw
       cases notRaw
+  | moving equationMembership notPlain _ _ _ _ =>
+      rw [(source.equationsRetypable _ equationMembership).keepsPlace] at notPlain
+      cases notPlain
 
 /-- Existential premise depth is preserved by either generated static
 embedding. -/
@@ -1584,7 +1624,7 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
                   declaration declaration.quoteConstructor normalizedArguments =
                 .apply declaration.quoteConstructor normalizedArguments := by
             unfold Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.finishNormalizeReflectiveApply
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             cases normalizedArguments with
             | nil => rfl
             | cons first remaining =>
@@ -1674,11 +1714,11 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
           · subst collectionType
             simp only [mapPattern, mapPatternList_eq_map,
               Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-              beq_self_eq_true, if_true]
+              beq_self_eq_true, ite_true]
             rw [listFactor]
             simp only [costStaticReflectivePresentationDecl_eq_map,
               mapReflectivePresentation]
-            simp only [beq_self_eq_true, if_true]
+            simp only [beq_self_eq_true, ite_true]
             let target :=
               mapReflectivePresentation (color.reflectiveSymbols source)
                 declaration
@@ -1697,7 +1737,7 @@ theorem canonicalize_costStatic_factor (source : CIGSLT)
                   unfold mapReflectivePresentation
                   simp only [
                     Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize,
-                    beq_self_eq_true, if_true]
+                    beq_self_eq_true, ite_true]
               _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalize target
                     (.collection target.parallelCollection
                       (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.normalizeParallelElements
@@ -3202,7 +3242,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_flatMap]
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
               exact ⟨argument, by simp, membership⟩
             rcases inductionHypothesis argument (by simp) argumentDecodes with
               ⟨sourceArgument, argumentResult⟩
@@ -3213,7 +3253,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_flatMap] at membership ⊢
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap] at membership ⊢
               rcases membership with ⟨other, otherMembership, nameMembership⟩
               exact ⟨other, by simp [otherMembership], nameMembership⟩
             rcases listInduction
@@ -3281,7 +3321,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_append,
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap]
               exact Or.inl ⟨element, by simp, membership⟩
             rcases inductionHypothesis element (by simp) elementDecodes with
@@ -3293,7 +3333,7 @@ theorem restoreCostRegionFreeVariables_exists_of_all_decodable
                       some sourceName := by
               intro name membership
               apply decodes name
-              simp only [Pattern.freeFvarNames, List.mem_append,
+              simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap] at membership ⊢
               rcases membership with tailMembership | restMembership
               · left

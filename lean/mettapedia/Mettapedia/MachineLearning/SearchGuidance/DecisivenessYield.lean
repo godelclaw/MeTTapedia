@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.CategoricalMixture
 
 /-!
 # Decisiveness and finite-search yield
@@ -12,6 +14,8 @@ The binary fixture then separates two objectives: priors symmetric around a
 half-half soft target have equal cross-entropy, while the prior assigning more
 mass to the actual target has strictly larger expected search yield.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -396,7 +400,7 @@ theorem iidNoTargetSuccess_eq_pow {k : ℕ}
             else (θ : Fin k → ℝ) a * iidNoTargetSuccess θ n targets := by
         by_cases ha : a ∈ targets
         · simp [wordHitsTargetSet_cons, ha]
-        · rw [if_neg ha]
+        · rw [ite_eq_right ha]
           simp only [wordHitsTargetSet_cons, ha, false_or,
             categoricalProductPMF_cons]
           calc

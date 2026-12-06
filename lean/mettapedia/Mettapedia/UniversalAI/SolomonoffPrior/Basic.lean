@@ -1,11 +1,13 @@
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Set.Pairwise.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Set.Pairwise.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Prefix codes and finite program complexity
@@ -17,6 +19,8 @@ with the value `0` for outputs outside a machine's range.
 
 The invariance and sequence-prediction interfaces use these definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SolomonoffPrior
 
@@ -158,26 +162,18 @@ theorem binToReal_plus_kraftTerm_le_one (s : BinString) :
             norm_num
         _ ≤ 1 := by norm_num
     · -- b = true: show (r / 2) + (1/2) + (2^(-n) * (1/2)) ≤ 1
-      have h2 : (List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s / 2 + 1 / 2 +
-                 (2 : ℝ)^(-(s.length : ℤ)) * (1 / 2)) =
-                (List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s +
-                 (2 : ℝ)^(-(s.length : ℤ))) / 2 + 1 / 2 := by ring
+      let r : ℝ := List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s
+      have h1 : ((2 : ℝ) ^ s.length)⁻¹ * (2 : ℝ)⁻¹ = (2 : ℝ) ^ (-(s.length : ℤ)) * (1 / 2) := by
+        rw [zpow_neg, zpow_natCast]
+        ring
+      have h2 : r / 2 + 1 / 2 + (2 : ℝ) ^ (-(s.length : ℤ)) * (1 / 2) =
+          (r + (2 : ℝ) ^ (-(s.length : ℤ))) / 2 + 1 / 2 := by ring
       simp only [ite_true]
-      calc List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s / 2 + 1 / 2 +
-           (2 ^ s.length)⁻¹ * 2⁻¹
-          = List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s / 2 + 1 / 2 +
-            (2 : ℝ)^(-(s.length : ℤ)) * (1 / 2) := by
-              rw [zpow_neg]
-              simp only [zpow_natCast]
-              ring
-        _ = (List.foldr (fun b acc => acc / 2 + if b then 1 / 2 else 0) 0 s +
-             (2 : ℝ)^(-(s.length : ℤ))) / 2 + 1 / 2 := h2
-        _ ≤ 1 / 2 + 1 / 2 := by
-            apply add_le_add_left  -- constant on right
-            apply div_le_div_of_nonneg_right
-            exact ih
-            norm_num
-        _ = 1 := by norm_num
+      change r / 2 + 1 / 2 + ((2 : ℝ) ^ s.length)⁻¹ * (2 : ℝ)⁻¹ ≤ 1
+      rw [h1, h2]
+      have h3 : (r + (2 : ℝ) ^ (-(s.length : ℤ))) / 2 ≤ 1 / 2 :=
+        div_le_div_of_nonneg_right ih (by norm_num)
+      linarith
 
 /-- Helper: binToReal is related to append via scaling -/
 theorem binToReal_append (s t : BinString) :
@@ -495,7 +491,7 @@ theorem exists_program_of_complexity (U : PrefixFreeMachine) (x : BinString)
     (h : ∃ p, U.compute p = some x) :
     ∃ p, U.compute p = some x ∧ p.length = kolmogorovComplexity U x := by
   unfold kolmogorovComplexity minProgramLength
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   have hfind := Nat.find_spec (p := hasShortProgram U x) ⟨(Classical.choose h).length,
     Classical.choose h, Classical.choose_spec h, le_refl _⟩
   unfold hasShortProgram at hfind
@@ -510,7 +506,7 @@ theorem complexity_le_program_length (U : PrefixFreeMachine) (x : BinString)
     (p : BinString) (hp : U.compute p = some x) :
     kolmogorovComplexity U x ≤ p.length := by
   unfold kolmogorovComplexity minProgramLength
-  rw [dif_pos ⟨p, hp⟩]
+  rw [dite_eq_left ⟨p, hp⟩]
   apply Nat.find_min'
   exact ⟨p, hp, le_refl _⟩
 

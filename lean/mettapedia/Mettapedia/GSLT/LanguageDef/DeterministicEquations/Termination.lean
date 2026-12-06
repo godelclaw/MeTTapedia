@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
-import Mathlib.Order.RelClasses
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Algebra.Order.Group.Nat
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
+public import Mathlib.Order.RelClasses
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.Order.Group.Nat
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # Descending programs end
@@ -18,6 +20,8 @@ potential.  Every call an equation's right side makes has a smaller measure
 than the call that selected the equation, lexicographically, and the
 lexicographic order on vectors of one length is well founded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -265,7 +269,7 @@ theorem headKind_atom {P : Program} {V : Vocabulary} {f : String} {n : Nat}
   · simp [h1] at h
   by_cases h2 : P.defines f = true
   · simp [h1, h2] at h
-  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, if_false] at h <;>
+  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, ite_false] at h <;>
     (try split_ifs at h) <;> simp_all
 
 theorem headKind_preserving {P : Program} {V : Vocabulary} {f : String} {n : Nat}
@@ -276,7 +280,7 @@ theorem headKind_preserving {P : Program} {V : Vocabulary} {f : String} {n : Nat
   · simp [h1] at h
   by_cases h2 : P.defines f = true
   · simp [h1, h2] at h
-  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, if_false] at h <;>
+  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, ite_false] at h <;>
     (try split_ifs at h) <;> simp_all
 
 theorem headKind_cell {P : Program} {V : Vocabulary} {f : String} {n : Nat}
@@ -288,7 +292,7 @@ theorem headKind_cell {P : Program} {V : Vocabulary} {f : String} {n : Nat}
   · simp [h1] at h
   by_cases h2 : P.defines f = true
   · simp [h1, h2] at h
-  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, if_false] at h <;>
+  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, ite_false] at h <;>
     (try split_ifs at h) <;> simp_all
 
 theorem headKind_view {P : Program} {V : Vocabulary} {f : String} {n : Nat}
@@ -300,7 +304,7 @@ theorem headKind_view {P : Program} {V : Vocabulary} {f : String} {n : Nat}
   · simp [h1] at h
   by_cases h2 : P.defines f = true
   · simp [h1, h2] at h
-  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, if_false] at h <;>
+  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, ite_false] at h <;>
     (try split_ifs at h) <;> simp_all
 
 theorem headKind_constructor {P : Program} {V : Vocabulary} {f : String} {n : Nat}
@@ -312,7 +316,7 @@ theorem headKind_constructor {P : Program} {V : Vocabulary} {f : String} {n : Na
   · simp [h1] at h
   by_cases h2 : P.defines f = true
   · simp [h1, h2] at h
-  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, if_false] at h <;>
+  cases h3 : V.classify f n <;> simp only [h1, h2, h3, Bool.false_eq_true, ite_false] at h <;>
     (try split_ifs at h) <;> simp_all
 
 theorem applyWith_primitive {P : Program} {H : Host} {ev : Env → Term → Outcome}
@@ -324,7 +328,7 @@ theorem applyWith_primitive {P : Program} {H : Host} {ev : Env → Term → Outc
       | .value v => .value v
       | .unhandled => .value (.expr (.sym f :: vs)) := by
   unfold applyWith
-  rw [if_neg (by simp [hd]), if_neg (by simp [hf])]
+  rw [ite_eq_right (by simp [hd]), ite_eq_right (by simp [hf])]
   cases H.primitive f vs <;> rfl
 
 /-! ## Claimed uses -/
@@ -401,7 +405,7 @@ theorem lookupBinder_cons (x : String) (cy : Option String) (env : List Binder) 
   · subst h
     have h : (fun b : Binder => b.var == x) ⟨x, cy⟩ = true := string_beq_self x
     unfold lookupBinder
-    rw [List.find?_cons_of_pos (p := fun b : Binder => b.var == x) (a := ⟨x, cy⟩) h, if_pos rfl]
+    rw [List.find?_cons_of_pos (p := fun b : Binder => b.var == x) (a := ⟨x, cy⟩) h, ite_eq_left rfl]
   · simp only [lookupBinder, beq_iff_eq, h, not_false_eq_true, List.find?_cons_of_neg, ↓reduceIte]
 
 /-- The dynamic environment of a right side agrees with its static binders:
@@ -507,7 +511,7 @@ theorem carried_bound {P : Program} {H : Host} {V : Vocabulary} (hK : Keeps V H)
           · obtain ⟨hd, hf, hcl, _, hview⟩ := headKind_view hk
             rw [applyWith_primitive hd hf, hK.unclassified f [w] hcl] at he
             cases he
-            rw [norm_expr, normItems_two, if_pos hview]
+            rw [norm_expr, normItems_two, ite_eq_left hview]
             exact ih
           · obtain ⟨hd, hf, hcl, _⟩ := headKind_preserving hk
             rw [applyWith_primitive hd hf] at he
@@ -818,7 +822,7 @@ theorem cost_bound {P : Program} {H : Host} {V : Vocabulary} (hK : Keeps V H)
               rw [applyWith_primitive (vs := [wa, wb]) hd hf,
                 hK.unclassified "LCons" [wa, wb] hcl] at he
               cases he
-              rw [norm_expr, normItems_three, if_pos rfl]
+              rw [norm_expr, normItems_three, ite_eq_left rfl]
               exact hb.mono (by omega) (by omega)
             · cases hc
           · cases hc
@@ -835,7 +839,7 @@ theorem cost_bound {P : Program} {H : Host} {V : Vocabulary} (hK : Keeps V H)
           have ih := cost_bound hK hI k x uses c uses' w hc hw
           rw [applyWith_primitive (vs := [w]) hd hf, hK.unclassified f [w] hcl] at he
           cases he
-          rw [norm_expr, normItems_two, if_pos hview]
+          rw [norm_expr, normItems_two, ite_eq_left hview]
           exact ih
         | constructor =>
           obtain ⟨hd, hf, hcl, _, _⟩ := headKind_constructor hk
@@ -1179,7 +1183,7 @@ theorem applyWith_ends_of_not_defines {P : Program} {H : Host} {ev : Env → Ter
     {f : String} {vs : List Term} (hd : P.definesAt f vs.length = false) :
     applyWith P H ev f vs ≠ .exhausted := by
   unfold applyWith
-  rw [if_neg (by simp [hd])]
+  rw [ite_eq_right (by simp [hd])]
   split
   · simp
   · split <;> simp
@@ -1353,7 +1357,7 @@ theorem ends_of_calls
             have hlen := (evalItemsWith_forall₂ hev).length_eq
             by_cases hdef : P.definesAt f args.length = true
             · obtain ⟨n₂, hn₂⟩ := hcall benv ρ f args ws n₁ hq hdef
-                (hs _ (List.mem_append_left _ (by rw [if_pos hdef]; exact List.mem_singleton_self _)))
+                (hs _ (List.mem_append_left _ (by rw [ite_eq_left hdef]; exact List.mem_singleton_self _)))
                 hev
               refine ⟨max n₁ n₂ + 1, ?_⟩
               have h1 := evalItems_le (le_max_left n₁ n₂) hn₁
@@ -1455,7 +1459,7 @@ theorem apply_terminates {P : Program} {H : Host} {V : Vocabulary} {c : Certific
           exact hlex)
         e.body [] σ (Inv.init σ) (hD.2.2 e he)
       refine ⟨n, ?_⟩
-      simp only [apply, applyWith, hdef, if_true, hsel]
+      simp only [apply, applyWith, hdef, ite_true, hsel]
       exact hn
   · exact ⟨0, applyWith_ends_of_not_defines (by simpa using hdef)⟩
 

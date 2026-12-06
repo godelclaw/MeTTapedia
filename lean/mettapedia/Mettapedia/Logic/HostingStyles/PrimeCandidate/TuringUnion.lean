@@ -273,7 +273,7 @@ theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [q
   obtain ⟨fuel, authored⟩ := authored
   cases authored with
   | forward member _ matched premises applied =>
-      rename_i equation initial final _
+      rename_i equation initial final _ _
       rw [equations] at member
       obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
       have same : final = initial := by
@@ -286,7 +286,7 @@ theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [q
       rw [← rebuilt, ← applied]
       simp [quoteDropEquation, applyBindings, quoted, dropped]
   | reverse member _ matched premises applied =>
-      rename_i equation initial final _
+      rename_i equation initial final _ _
       rw [equations] at member
       obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
       have same : final = initial := by
@@ -305,6 +305,10 @@ theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [q
       obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
       rw [readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving member notPlain =>
+      rw [equations] at member
+      rw [List.mem_singleton.mp member] at notPlain
+      exact absurd notPlain (by decide +kernel)
 
 /-- **The contraction of a pattern, with the members of its bags in one
 order.** -/
@@ -396,7 +400,7 @@ theorem QuoteDropWithBags.settle_eq {lang : LanguageDef} (laws : QuoteDropWithBa
     · rw [settle, settle, contract_quoted_dropped]
   · cases derived with
     | bagPerm _ _ permutation =>
-        rw [settle_collection, settle_collection, if_pos ⟨rfl, rfl⟩, if_pos ⟨rfl, rfl⟩]
+        rw [settle_collection, settle_collection, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left ⟨rfl, rfl⟩]
         exact normalizeBag_perm none (permutation.map _)
     | setPerm declaration typed _ =>
         have uses := usesCollection_eq_true_of_collectionTypedAt declaration typed
@@ -420,7 +424,7 @@ apart, so they are not equal. -/
 theorem settle_separates :
     settle (soup [unitAtom]) ≠ settle (soup [unitAtom, unitAtom]) := by
   intro same
-  rw [soup, soup, settle_collection, settle_collection, if_pos ⟨rfl, rfl⟩, if_pos ⟨rfl, rfl⟩]
+  rw [soup, soup, settle_collection, settle_collection, ite_eq_left ⟨rfl, rfl⟩, ite_eq_left ⟨rfl, rfl⟩]
     at same
   simp only [normalizeBag, Pattern.collection.injEq, true_and, and_true] at same
   have lengths := congrArg List.length same

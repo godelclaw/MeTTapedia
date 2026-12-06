@@ -1,6 +1,9 @@
-import Mettapedia.Machines.MachineRefinement
-import Mettapedia.GSLT.Contracts.RunAccounts
-import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+module
+
+public import Mathlib.Algebra.Order.Monoid.Defs
+public import Mettapedia.Machines.MachineRefinement
+public import Mettapedia.GSLT.Contracts.RunAccounts
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # Bounded execution retaining its residual machine state
@@ -14,6 +17,8 @@ This extends `MachineCore`, independently of eager or demand-driven control.
 Its unit transition count is not a claim about physical work, semantic fuel in
 another language, or the latency of an individual transition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -229,7 +234,7 @@ theorem runSlice_realizes_step_of_rank (source : MachineCore Term)
       decode (runSlice target ticks state).1 = next := by
   generalize rankState : rank state = remaining
   induction remaining using Nat.strong_induction_on generalizing state with
-  | h remaining ih =>
+  | ind remaining ih =>
       cases transition : target.step state with
       | none =>
           have stopped := reflectFinal state transition

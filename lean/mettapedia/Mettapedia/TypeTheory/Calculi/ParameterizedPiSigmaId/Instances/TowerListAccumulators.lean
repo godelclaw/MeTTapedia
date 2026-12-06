@@ -313,20 +313,8 @@ theorem shape : RootShape (rules lv) roles where
       computations_deterministic step step').symm
 
 /-- The tower's level model, for this rule package. -/
-def levels (valuation : Nat → Nat) : LevelModel (rules lv) ℕ where
-  level := (TowerModel.levels valuation).level
-  successor := (TowerModel.levels valuation).successor
-  universe_typing := (TowerModel.levels valuation).universe_typing
-  ground_typing := (TowerModel.levels valuation).ground_typing
-  cumulative_universe := (TowerModel.levels valuation).cumulative_universe
-  headEq_level := (TowerModel.levels valuation).headEq_level
-  join_level := (TowerModel.levels valuation).join_level
-  join_exists := (TowerModel.levels valuation).join_exists
-  join_upper := (TowerModel.levels valuation).join_upper
-  cumulative_refl := (TowerModel.levels valuation).cumulative_refl
-  headEq_symm := (TowerModel.levels valuation).headEq_symm
-  headEq_trans := (TowerModel.levels valuation).headEq_trans
-  universe_decided := (TowerModel.levels valuation).universe_decided
+def levels (valuation : Nat → Nat) : LevelModel (rules lv) ℕ :=
+  { TowerModel.levels (L := Nat) valuation with }
 
 /-- The normalization setting. -/
 def setting (valuation : Nat → Nat) : Setting Tower.Head ℕ where
@@ -347,7 +335,7 @@ theorem numbers_to_list₁ {name : DeclName} {type : Tm Tower.Head 0}
     (declared : TowerNumbersModel.rules₂.constantType name = some type) :
     listStage₁.constantType name = some type := by
   show (if name = list then some (.head u) else TowerNumbersModel.rules₂.constantType name) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   · exact declared
   · rintro rfl
     have none : TowerNumbersModel.rules₂.constantType list = none := rfl
@@ -370,14 +358,14 @@ theorem list₁_to_list₂ {name : DeclName} {type : Tm Tower.Head 0}
       have none : listStage₁.constantType cons = none := rfl
       rw [none] at declared
       cases declared
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact declared
 
 theorem list₂_to_body {name : DeclName} {type : Tm Tower.Head 0}
     (declared : listStage₂.constantType name = some type) :
     bodyStage.constantType name = some type := by
   show (if name = step then some stepType else listStage₂.constantType name) = _
-  rw [if_neg]
+  rw [ite_eq_right]
   · exact declared
   · rintro rfl
     have none : listStage₂.constantType step = none := rfl
@@ -400,7 +388,7 @@ theorem body_to_def {name : DeclName} {type : Tm Tower.Head 0}
       have none : bodyStage.constantType runFirst = none := rfl
       rw [none] at declared
       cases declared
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact declared
 
 theorem def_to_rules {name : DeclName} {type : Tm Tower.Head 0}
@@ -431,7 +419,7 @@ theorem def_to_rules {name : DeclName} {type : Tm Tower.Head 0}
           have none : defStage.constantType numRec = none := rfl
           rw [none] at declared
           cases declared
-        · rw [if_neg h₁, if_neg h₂, if_neg h₃, if_neg h₄]
+        · rw [ite_eq_right h₁, ite_eq_right h₂, ite_eq_right h₃, ite_eq_right h₄]
           exact declared
 
 theorem sub_numbers : RulesSub TowerNumbersModel.rules₂ (rules lv) :=
@@ -616,20 +604,8 @@ theorem stageShape : RootShape (stageRules lv) roles where
       step step').symm
 
 /-- The tower's level model, for the checking package. -/
-def stageLevels (valuation : Nat → Nat) : LevelModel (stageRules lv) ℕ where
-  level := (TowerModel.levels valuation).level
-  successor := (TowerModel.levels valuation).successor
-  universe_typing := (TowerModel.levels valuation).universe_typing
-  ground_typing := (TowerModel.levels valuation).ground_typing
-  cumulative_universe := (TowerModel.levels valuation).cumulative_universe
-  headEq_level := (TowerModel.levels valuation).headEq_level
-  join_level := (TowerModel.levels valuation).join_level
-  join_exists := (TowerModel.levels valuation).join_exists
-  join_upper := (TowerModel.levels valuation).join_upper
-  cumulative_refl := (TowerModel.levels valuation).cumulative_refl
-  headEq_symm := (TowerModel.levels valuation).headEq_symm
-  headEq_trans := (TowerModel.levels valuation).headEq_trans
-  universe_decided := (TowerModel.levels valuation).universe_decided
+def stageLevels (valuation : Nat → Nat) : LevelModel (stageRules lv) ℕ :=
+  { TowerModel.levels (L := Nat) valuation with }
 
 /-- The normalization setting of the checking package. -/
 def stageSetting (valuation : Nat → Nat) : Setting Tower.Head ℕ where
@@ -661,7 +637,7 @@ theorem body_to_stage {name : DeclName} {type : Tm Tower.Head 0}
       have none : bodyStage.constantType numRec = none := rfl
       rw [none] at declared
       cases declared
-    · rw [if_neg h₁, if_neg h₂]
+    · rw [ite_eq_right h₁, ite_eq_right h₂]
       exact declared
 
 theorem stage_to_rules {name : DeclName} {type : Tm Tower.Head 0}
@@ -684,7 +660,7 @@ theorem stage_to_rules {name : DeclName} {type : Tm Tower.Head 0}
     · change (if name = listRec then some (recType list (.sort lv) listCtors)
         else if name = numRec then some (recType num (.sort lv) ctors)
         else bodyStage.constantType name) = some type at declared
-      rw [if_neg h₁, if_neg h₂] at declared
+      rw [ite_eq_right h₁, ite_eq_right h₂] at declared
       exact def_to_rules lv (body_to_def declared)
 
 theorem stage_sub_numbers : RulesSub TowerNumbersModel.rules₂ (stageRules lv) :=
@@ -720,24 +696,8 @@ theorem list_typedS {n : Nat} {Γ : Ctx Tower.Head n} :
   const_type_typed LevelTower.HeadTyping.sort LevelTower.IsUniverse.sort rfl
 
 /-- Head equality steps preserve typing in the checking package. -/
-theorem stageHeads : HeadPreserving (stageRules lv) := by
-  intro n Γ h h' A same typing
-  obtain ⟨w, headTyping, le⟩ := Typed.generation typing
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : (stageRules lv).cumulative (.sort (.succ r)) (.sort (.succ l)) := by
-            intro ν
-            show LevelExpr.eval ν r + 1 ≤ LevelExpr.eval ν l + 1
-            have := same ν
-            omega
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem stageHeads : HeadPreserving (stageRules lv) :=
+  TowerModel.heads_of_level_policy rfl rfl rfl
 
 theorem stageAlgebra : CumulativeAlgebra (stageRules lv) where
   trans := TowerModel.algebra.trans
@@ -812,7 +772,7 @@ theorem checkStage_declared {c : DeclName} {type : Tm Tower.Head 0}
     (checkStage lv f fType).constantType c = some type := by
   have hcf : c ≠ f := by
     rcases hf with rfl | rfl <;> rcases hc with rfl | rfl | rfl | rfl <;> decide
-  simp only [checkStage, if_neg hcf]
+  simp only [checkStage, ite_eq_right hcf]
   exact declared
 
 /-- No type the checking package declares mentions `f`. -/
@@ -1522,30 +1482,11 @@ theorem roots : RootPreserving (rules lv) := by
         σ typing
 
 /-- Head equality steps preserve typing. -/
-theorem heads : HeadPreserving (rules lv) := by
-  intro n Γ h h' A same typing
-  obtain ⟨w, headTyping, le⟩ := Typed.generation typing
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : (rules lv).cumulative (.sort (.succ r)) (.sort (.succ l)) := by
-            intro ν
-            show LevelExpr.eval ν r + 1 ≤ LevelExpr.eval ν l + 1
-            have := same ν
-            omega
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem heads : HeadPreserving (rules lv) :=
+  TowerModel.heads_of_level_policy rfl rfl rfl
 
-theorem algebra : CumulativeAlgebra (rules lv) where
-  trans := TowerModel.algebra.trans
-  same_left := TowerModel.algebra.same_left
-  same_right := TowerModel.algebra.same_right
-  join_least := TowerModel.algebra.join_least
+theorem algebra : CumulativeAlgebra (rules lv) :=
+  { TowerModel.algebra (L := Nat) with }
 
 end Hypotheses
 

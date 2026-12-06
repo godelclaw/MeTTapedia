@@ -122,7 +122,7 @@ theorem multinomial_conditional (z : I → S) (w : I → ℝ) (hn : ∀ i, 0 ≤
     rw [product_coordinate (fun _ : I => parentLaw w hn) j
       (fun i => ((∑ i, w i) / Fintype.card I) * f (z i))]
     by_cases hp : 0 < ∑ i, w i
-    · simp only [parentLaw, dif_pos hp, expectation]
+    · simp only [parentLaw, dite_eq_left hp, expectation]
       conv_rhs => rw [Finset.sum_div]
       apply Finset.sum_congr rfl
       intro i _
@@ -196,7 +196,6 @@ theorem paired_joined_batch {T : Type} [Fintype T] [DecidableEq T]
   have h := (paired_batch (I := I) (J := J) p q (joinTarget join target) hn support).map join
   rw [joinTarget_pushforward join split roundtrip unique] at h
   convert h using 1
-  congr 2
 
 end Batches
 

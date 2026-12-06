@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Fusion of Premise Selectors via PLN Revision
@@ -10,6 +12,8 @@ operator that combines two selectors by PLN revision (hplus).
 It also records the exact strength formula (weighted average) for the fusion,
 reusing `BinaryEvidence.toStrength_hplus`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 
@@ -430,7 +434,7 @@ theorem fuseFamily_toStrength_normalized_totals
       BinaryEvidence.toStrength ((fuseFamily sn).score g f)
         = ((fuseFamily sn).score g f).pos / ((fuseFamily sn).score g f).total := by
     unfold BinaryEvidence.toStrength
-    exact if_neg htot_ne
+    exact ite_eq_right htot_ne
   calc
     BinaryEvidence.toStrength ((fuseFamily sn).score g f)
         = ((fuseFamily sn).score g f).pos / ((fuseFamily sn).score g f).total := houter

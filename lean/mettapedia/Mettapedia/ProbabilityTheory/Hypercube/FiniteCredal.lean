@@ -18,7 +18,7 @@ open scoped BigOperators
 variable {X Y I : Type*} [Fintype X] [Fintype Y] [Fintype I]
 
 /-- Distributions obtained by mixing the displayed generators. -/
-def generated (generators : I → Prob X) : Set (Prob X) :=
+noncomputable def generated (generators : I → Prob X) : Set (Prob X) :=
   Set.range fun weights : Prob I => Prob.bind weights generators
 
 theorem generated_contains [DecidableEq I] (generators : I → Prob X) (i : I) :
@@ -214,7 +214,7 @@ theorem condition_generated (p : I → Prob X) (event : Finset X) :
     refine ⟨posteriorWeights, Subtype.ext (funext fun x => ?_)⟩
     simp only [Prob.bind_apply, condition_apply]
     by_cases inside : x ∈ event
-    · simp only [inside, if_true]
+    · simp only [inside, ite_true]
       change (∑ i : Positive p event, (w.1 i.1 * eventProbability (p i.1) event / mass) *
         ((p i.1).1 x / eventProbability (p i.1) event)) = (∑ i, w.1 i * (p i).1 x) / mass
       rw [Finset.sum_div]
@@ -269,7 +269,7 @@ theorem condition_generated (p : I → Prob X) (event : Finset X) :
     refine ⟨prior, prior_generated, pos, Subtype.ext (funext fun x => ?_)⟩
     simp only [condition_apply, prior_mass, Prob.bind_apply]
     by_cases inside : x ∈ event
-    · simp only [inside, if_true]
+    · simp only [inside, ite_true]
       change (∑ i : Positive p event, (w.1 i / likelihood i / total) * (p i.1).1 x) /
           (1 / total) = ∑ i : Positive p event, w.1 i * ((p i.1).1 x / likelihood i)
       rw [Finset.sum_div]

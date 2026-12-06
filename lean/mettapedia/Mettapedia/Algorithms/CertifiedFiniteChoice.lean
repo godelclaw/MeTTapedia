@@ -1,6 +1,8 @@
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Exact finite choice and interval-certified comparisons
@@ -11,6 +13,8 @@ filter retains every undominated occurrence in input order, including ties.
 Interval comparisons have a separate checker: overlapping score intervals
 provide no rejection evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.CertifiedFiniteChoice
 
@@ -49,14 +53,14 @@ theorem chooseBest_correct (score : Candidate → ℚ) (candidates : List Candid
       | some best =>
           obtain ⟨member, maximal⟩ := ih best h
           by_cases prefer : score c ≤ score best
-          · simp only [chooseBest, h, prefer, if_true, Option.some.injEq] at chosen
+          · simp only [chooseBest, h, prefer, ite_true, Option.some.injEq] at chosen
             subst selected
             refine ⟨List.mem_cons_of_mem c member, ?_⟩
             intro other hother
             rcases List.mem_cons.mp hother with rfl | rest
             · exact prefer
             · exact maximal other rest
-          · simp only [chooseBest, h, prefer, if_false, Option.some.injEq] at chosen
+          · simp only [chooseBest, h, prefer, ite_false, Option.some.injEq] at chosen
             subst selected
             refine ⟨List.mem_cons_self, ?_⟩
             intro other hother

@@ -250,7 +250,7 @@ theorem decode_append_preserves (store suffix : List Alloc) (position : Nat)
     (allocated : position < store.length) :
     Soundness.decode (store ++ suffix) position = Soundness.decode store position := by
   induction position using Nat.strong_induction_on with
-  | h position ih =>
+  | ind position ih =>
       conv_lhs => rw [Soundness.decode]
       conv_rhs => rw [Soundness.decode]
       rw [List.getElem?_append_left allocated]
@@ -295,7 +295,7 @@ theorem decode_alloc_application (state : Formats.MMB.State) (term : Nat)
     simp
   rw [Soundness.decode, lookup]
   dsimp only
-  rw [dif_pos earlier]
+  rw [dite_eq_left earlier]
   rw [List.mapM_subtype (g := Soundness.decode state.store)]
   · simp
   · intro arg member
@@ -572,7 +572,7 @@ private theorem quotient_body_returns (state : Effects.State) (number divisor : 
     PureReturns program (quotientEnvironment number divisor) state quotientEquation.body state
       (natural (number / divisor)) := by
   induction number using Nat.strong_induction_on with
-  | h number ih =>
+  | ind number ih =>
       rw [quotient_shape]
       apply if_returns program (quotientEnvironment number divisor) state state state _
         (boolean (decide (number < divisor))) _ _ _

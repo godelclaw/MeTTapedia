@@ -256,6 +256,164 @@ mutual
   decreasing_by all_goals sizeOf_pattern_dec
 end
 
+/-! ## Matching through an occurrence reading
+
+A metavariable denotes one value, read at its binding occurrence. Another occurrence of it, at another child address
+and under other binders, meets a subterm that is that value only as seen from there. An **occurrence reading** says
+what value the subterm an occurrence meets is, at the metavariable's binding occurrence (`OccurrenceReading`); it
+gives none when the subterm is no instance of the metavariable at that occurrence. Matching through a reading
+(`matchPatternReading`) is the traversal of `matchPattern` that tracks the child address and binder depth of every
+occurrence, binds each metavariable to what its occurrence reads, and compares a repeated metavariable's readings with
+`equivalent`. The identity reading is the plain matcher (`matchPatternReading_identity`). Child addresses follow the
+occurrence addresses of rule binding declarations: constructor arguments and collection elements by position, zero
+for a binder's body, zero and one for an explicit substitution's body and replacement, and a collection's rest at the
+address after its elements. -/
+
+/-- **What an occurrence of a metavariable reads**: from the subterm met at a child address under a number of binders,
+the value of the metavariable at its binding occurrence, or none. -/
+abbrev OccurrenceReading := String → List Nat → Nat → Pattern → Option Pattern
+
+/-- Every occurrence reads the subterm it meets. -/
+def identityReading : OccurrenceReading := fun _ _ _ value => some value
+
+/-- A binding of a metavariable to what an occurrence reads, when it reads something. -/
+def readBinding (reading : OccurrenceReading) (name : String) (path : List Nat) (depth : Nat) (value : Pattern) :
+    List Bindings :=
+  ((reading name path depth value).map fun read => [(name, read)]).toList
+
+mutual
+/-- Ordered argument matching through a reading, the `index`-th argument at child address `index`. -/
+def matchArgsReading (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List Nat) (depth index : Nat) : List Pattern → List Pattern → List Bindings
+  | [], [] => [[]]
+  | pattern :: patterns, term :: terms =>
+      (matchPatternReading equivalent reading (path ++ [index]) depth pattern term).flatMap fun headBindings =>
+        (matchArgsReading equivalent reading path depth (index + 1) patterns terms).filterMap fun tailBindings =>
+          mergeBindingsWith equivalent headBindings tailBindings
+  | _, _ => []
+termination_by structural patterns => patterns
+
+/-- Multiset matching through a reading: the `index`-th pattern element at child address `index`, and the rest, read
+as a closed collection of the remaining elements, at the address after the elements. -/
+def matchBagReading (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List Nat) (depth index : Nat) :
+    List Pattern → Option String → CollType → List Pattern → List Bindings
+  | [], restVariable, collectionType, termElements =>
+      match restVariable with
+      | none => if termElements.isEmpty then [[]] else []
+      | some name => readBinding reading name (path ++ [index]) depth (.collection collectionType termElements none)
+  | pattern :: patterns, restVariable, collectionType, termElements =>
+      termElements.zipIdx.flatMap fun (termElement, selected) =>
+        (matchPatternReading equivalent reading (path ++ [index]) depth pattern termElement).flatMap
+          fun headBindings =>
+            (matchBagReading equivalent reading path depth (index + 1) patterns restVariable collectionType
+              (termElements.eraseIdx selected)).filterMap fun tailBindings =>
+                mergeBindingsWith equivalent headBindings tailBindings
+termination_by structural patterns => patterns
+
+/-- **Matching through an occurrence reading**, at child address `path` under `depth` binders. -/
+def matchPatternReading (equivalent : Pattern → Pattern → Bool) (reading : OccurrenceReading)
+    (path : List Nat) (depth : Nat) (pattern term : Pattern) : List Bindings :=
+  match pattern, term with
+  | .fvar name, value => readBinding reading name path depth value
+  | .bvar left, .bvar right => if left == right then [[]] else []
+  | .apply leftConstructor leftArguments, .apply rightConstructor rightArguments =>
+      if leftConstructor == rightConstructor && leftArguments.length == rightArguments.length then
+        matchArgsReading equivalent reading path depth 0 leftArguments rightArguments
+      else []
+  | .lambda _ leftBody, .lambda _ rightBody =>
+      matchPatternReading equivalent reading (path ++ [0]) (depth + 1) leftBody rightBody
+  | .multiLambda leftArity _ leftBody, .multiLambda rightArity _ rightBody =>
+      if leftArity == rightArity then
+        matchPatternReading equivalent reading (path ++ [0]) (depth + leftArity) leftBody rightBody
+      else []
+  | .collection leftType leftElements leftRest, .collection rightType rightElements _ =>
+      if leftType == rightType then
+        if leftType == .vec then
+          match leftRest with
+          | none => matchArgsReading equivalent reading path depth 0 leftElements rightElements
+          | some name =>
+              (matchArgsReading equivalent reading path depth 0 leftElements
+                (rightElements.take leftElements.length)).filterMap fun bindings =>
+                  (reading name (path ++ [leftElements.length]) depth
+                    (.collection .vec (rightElements.drop leftElements.length) none)).bind fun read =>
+                      mergeBindingsWith equivalent bindings [(name, read)]
+        else matchBagReading equivalent reading path depth 0 leftElements leftRest leftType rightElements
+      else []
+  | .subst leftBody leftReplacement, .subst rightBody rightReplacement =>
+      (matchPatternReading equivalent reading (path ++ [0]) (depth + 1) leftBody rightBody).flatMap
+        fun bodyBindings =>
+          (matchPatternReading equivalent reading (path ++ [1]) depth leftReplacement rightReplacement).filterMap
+            fun replacementBindings => mergeBindingsWith equivalent bodyBindings replacementBindings
+  | _, _ => []
+termination_by structural pattern
+end
+
+/-- Raw comparison of repeated readings is the plain merge. -/
+theorem mergeBindingsWith_beq (left right : Bindings) :
+    mergeBindingsWith (· == ·) left right = mergeBindings left right := rfl
+
+@[simp] theorem readBinding_identity (name : String) (path : List Nat) (depth : Nat) (value : Pattern) :
+    readBinding identityReading name path depth value = [[(name, value)]] := rfl
+
+mutual
+/-- **The identity reading is the plain matcher.** -/
+theorem matchPatternReading_identity :
+    ∀ (path : List Nat) (depth : Nat) (pattern term : Pattern),
+      matchPatternReading (· == ·) identityReading path depth pattern term = matchPattern pattern term
+  | _, _, .fvar _, _ => by simp [matchPatternReading, matchPattern]
+  | _, _, .bvar _, term => by cases term <;> simp [matchPatternReading, matchPattern]
+  | path, depth, .apply _ arguments, term => by
+      cases term <;> simp only [matchPatternReading, matchPattern]
+      split <;> simp_all [matchArgsReading_identity]
+  | path, depth, .lambda _ body, term => by
+      cases term <;> simp [matchPatternReading, matchPattern, matchPatternReading_identity _ _ body]
+  | path, depth, .multiLambda _ _ body, term => by
+      cases term <;> simp [matchPatternReading, matchPattern, matchPatternReading_identity _ _ body]
+  | path, depth, .subst body replacement, term => by
+      cases term <;> simp [matchPatternReading, matchPattern, matchPatternReading_identity _ _ body,
+        matchPatternReading_identity _ _ replacement, mergeBindingsWith_beq]
+  | path, depth, .collection kind elements rest, term => by
+      cases term with
+      | collection actualKind actualElements actualRest =>
+          unfold matchPatternReading matchPattern
+          by_cases sameKind : (kind == actualKind) = true
+          · rw [ite_eq_left sameKind, ite_eq_left sameKind]
+            by_cases ordered : (kind == CollType.vec) = true
+            · rw [ite_eq_left ordered, ite_eq_left ordered]
+              cases rest with
+              | none => exact matchArgsReading_identity path depth 0 elements actualElements
+              | some name =>
+                  simp only [matchArgsReading_identity, identityReading, Option.bind_some, mergeBindingsWith_beq]
+            · rw [ite_eq_right ordered, ite_eq_right ordered]
+              exact matchBagReading_identity path depth 0 elements rest kind actualElements
+          · rw [ite_eq_right sameKind, ite_eq_right sameKind]
+      | _ => simp [matchPatternReading, matchPattern]
+
+theorem matchArgsReading_identity :
+    ∀ (path : List Nat) (depth index : Nat) (patterns terms : List Pattern),
+      matchArgsReading (· == ·) identityReading path depth index patterns terms = matchArgs patterns terms
+  | _, _, _, [], [] => by simp [matchArgsReading, matchArgs]
+  | _, _, _, [], _ :: _ => by simp [matchArgsReading, matchArgs]
+  | _, _, _, _ :: _, [] => by simp [matchArgsReading, matchArgs]
+  | path, depth, index, pattern :: patterns, term :: terms => by
+      simp only [matchArgsReading, matchArgs, matchPatternReading_identity _ _ pattern term,
+        matchArgsReading_identity path depth (index + 1) patterns terms, mergeBindingsWith_beq]
+
+theorem matchBagReading_identity :
+    ∀ (path : List Nat) (depth index : Nat) (patterns : List Pattern) (rest : Option String) (kind : CollType)
+      (terms : List Pattern),
+      matchBagReading (· == ·) identityReading path depth index patterns rest kind terms =
+        matchBag patterns rest kind terms
+  | _, _, _, [], none, _, _ => by simp [matchBagReading, matchBag]
+  | _, _, _, [], some _, _, _ => by simp [matchBagReading, matchBag]
+  | path, depth, index, pattern :: patterns, rest, kind, terms => by
+      simp only [matchBagReading, matchBag]
+      congr 1
+      funext choice
+      simp only [matchPatternReading_identity, matchBagReading_identity, mergeBindingsWith_beq]
+end
+
 /-! ## Applying Bindings to RHS -/
 
 /-- Apply variable bindings to a pattern (the RHS of a rule).
@@ -582,7 +740,7 @@ private theorem applyBindingsCore?_success_eq_applyBindings
                             subst result
                             rcases Bindings.find?_eq_some_of_lookup_eq_some hlookup with
                               ⟨foundName, hfind⟩
-                            simp only [applyBindings, hfind, htype, if_pos]
+                            simp only [applyBindings, hfind, htype, ite_eq_left]
                             rw [helementResults]
                           · simp [applyBindingsCore?, helements, hlookup, htype] at hsuccess
 
@@ -1226,7 +1384,7 @@ theorem captureDepth_of_binderFree : ∀ (name : String) (d : Nat) (p : Pattern)
               · simp only [same, beq_self_eq_true] at h
                 injection h with h'
                 exact h'.symm
-              · simp only [beq_iff_eq, if_neg same] at h
+              · simp only [beq_iff_eq, ite_eq_right same] at h
                 exact absurd h (by simp)
 
 theorem captureDepthList_of_binderFree : ∀ (name : String) (d : Nat) (ps : List Pattern),
@@ -1408,7 +1566,7 @@ theorem applyRule_eq_old (rule : RewriteRule) (term : Pattern)
         else []) := by
   simp only [applyRule]
   by_cases premiseFree : rule.premises.isEmpty
-  · simp only [premiseFree, if_true]
+  · simp only [premiseFree, ite_true]
     exact List.map_congr_left fun b _ =>
       applyRuleBindings_eq_applyBindings rule b aligned
   · simp [premiseFree]

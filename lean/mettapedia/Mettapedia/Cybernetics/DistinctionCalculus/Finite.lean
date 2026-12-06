@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.ProofSystem
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.ProofSystem
 
 /-!
 # Finite input admission and proof-carrying metric completion
@@ -12,6 +14,8 @@ candidate is the least metric similarity extending the seed.
 This module verifies proposed completions. It does not produce a shortest
 path, and it does not prove completeness of the derivation system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +54,7 @@ theorem admit_similarity [Fintype V] {matrix : V → V → ℚ} {observer : Tole
     admit a.similarity = some a := by
   have valid : ValidSimilarity a.similarity :=
     ⟨a.nonnegative, a.bounded, a.reflexive, a.symmetric⟩
-  simp only [admit, dif_pos valid]
+  simp only [admit, dite_eq_left valid]
 
 instance [Fintype V] (a : Tolerance V) : Decidable a.Metric := by
   unfold Tolerance.Metric

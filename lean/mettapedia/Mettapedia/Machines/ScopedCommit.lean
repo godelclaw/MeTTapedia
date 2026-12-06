@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Delimited commitment in finite equation search
@@ -22,6 +24,8 @@ left the world loses and repeats nothing (`select_then_resume`). The token contr
 merely requiring a one-shot token at selected program points. No token scheme
 or public MeTTa syntax is identified with delimited commitment by definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -645,8 +649,8 @@ theorem resumeIfCurrent_determined [DecidableEq World] (body : Body Local World)
   rw [hTake, hWorld]
   by_cases hNow : now = world
   · subst hNow
-    simp only [if_true, resume, hDrop]
-  · simp only [hNow, if_false]
+    simp only [ite_true, resume, hDrop]
+  · simp only [hNow, ite_false]
 
 /-- **Contextual equality suffices under currency-checked resumption.**  Two
 read-only searches that have the same uninterrupted run in every world give the

@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.Basic
 
 /-!
 # Dependent writer extension in set families
@@ -22,6 +24,8 @@ The result is an effect-specific boundary.  It does not select a programming
 calculus or assert that the positive constructions satisfy the full laws of a
 dependent call-by-push-value model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -119,7 +123,7 @@ theorem growingLogFamily_not_constant :
   obtain ⟨atNeutral⟩ := familyEquiv 1
   obtain ⟨atOneEvent⟩ := familyEquiv (FreeMonoid.of ())
   have impossibleEquiv : Fin 1 ≃ Fin 2 := by
-    simpa [growingLogFamily] using atNeutral.trans atOneEvent.symm
+    simpa [growingLogFamily, FreeMonoid.length] using atNeutral.trans atOneEvent.symm
   have equalCardinality := Fintype.card_congr impossibleEquiv
   simp at equalCardinality
 
@@ -140,7 +144,7 @@ theorem identityOnlyFamily_has_no_rawExtension :
   rintro ⟨extension⟩
   have output := extension () identityOnlySeed (FreeMonoid.of ())
   have impossible : Empty := by
-    simpa [identityOnlyFamily] using output.1
+    simpa [identityOnlyFamily, FreeMonoid.length] using output.1
   exact impossible.elim
 
 /-- Consequently the list writer cannot provide one unrestricted dependent

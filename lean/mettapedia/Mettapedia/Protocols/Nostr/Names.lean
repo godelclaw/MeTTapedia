@@ -42,7 +42,7 @@ theorem spaced_name_reads_as_another {reg : Registry} {e : Event} {l : Letter}
   · rw [horig]; decide
   · rw [horig]; rfl
   · decide
-  · decide
+  · simp
 
 /-- Cleaning a name for display merges names: `lead` and a bell is shown `lead`. -/
 theorem printable_merges_names :
@@ -79,7 +79,7 @@ theorem roleOfKey_parent {reg : Registry} {team : Team} {k : PubKey}
     (h : roleOfKey reg team k = .parent) : team.parent.bind (keyOf reg) = some k := by
   unfold roleOfKey at h
   by_contra hp
-  rw [if_neg hp] at h
+  rw [ite_eq_right hp] at h
   split at h
   · cases h
   · split at h <;> cases h

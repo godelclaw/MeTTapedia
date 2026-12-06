@@ -33,7 +33,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagForms
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture leftByCapture)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags
   (canon canon_collection canon_apply canon_idempotent arrange_bag setFree setFreeList_iff)
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (sortLex)
@@ -108,7 +108,7 @@ theorem respectsCanon_table {table : Table} (first : ∀ row ∈ table.rows, ∀
         have checked : isFirstOrderList tuple = true := by
           simp only [Bool.and_eq_true] at condition
           exact condition.1
-        rw [map_canon_firstOrder (isFirstOrderList_iff_firstOrder.mp checked), if_pos condition]
+        rw [map_canon_firstOrder (isFirstOrderList_iff_firstOrder.mp checked), ite_eq_left condition]
         exact List.mem_singleton_self _
       · simp at offered
     · simp [isRelation, isComplement] at offered
@@ -162,7 +162,7 @@ collection algebra, and rules whose premises are queries over metavariables. -/
 def factStoreForms {language : LanguageDef} {stored : List (List Pattern)}
     (first : ∀ tuple ∈ stored, ∀ x ∈ tuple, FirstOrder x) (noEquations : language.equations = [])
     (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all query) = true) (fuel : ℕ) :
+    (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all query) = true) (fuel : ℕ) :
     CanonicalForms (factStore relation complement stored) language fuel :=
   formsQueries noEquations noAlgebra queried (respectsCanon_factStore first) fuel
 

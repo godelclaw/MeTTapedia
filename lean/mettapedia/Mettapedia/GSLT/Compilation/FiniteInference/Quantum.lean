@@ -160,7 +160,7 @@ theorem densityStep_complex {n m k : ℕ} (operators : Fin k → Fin m → Fin n
   rw [densityStep_value]
   simp only [Option.map_some, map_sum, map_mul, conjugate_agrees, Matrix.sum_apply,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, Finset.sum_mul]
-  congr 1
+  apply congrArg some
   apply Finset.sum_congr rfl
   intro a _
   exact Finset.sum_comm
@@ -243,7 +243,7 @@ theorem conditionalProjection_complex {n : ℕ}
   change (if mass = 0 then none else some (fromPair
       ((projectedValue projection input i j).re / mass,
        (projectedValue projection input i j).im / mass))).map intoComplex = _
-  rw [if_neg pos.ne', Option.map_some, Option.some.injEq]
+  rw [ite_eq_right pos.ne', Option.map_some, Option.some.injEq]
   have entry := projectedValue_complex projection input ρ represented i j
   apply Complex.ext
   · have re := congrArg Complex.re entry

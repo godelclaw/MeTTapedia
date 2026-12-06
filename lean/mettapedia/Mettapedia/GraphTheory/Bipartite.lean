@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
 # Bipartite graphs and odd cycles
@@ -19,6 +21,8 @@ closed walk contains an odd cycle.
 * `SimpleGraph.Walk.exists_odd_isCycle_of_odd_length`: an odd closed walk contains an odd cycle.
 * `SimpleGraph.isBipartite_iff_forall_isCycle_even`: bipartite iff every cycle has even length.
 -/
+
+@[expose] public section
 
 open SimpleGraph Walk
 
@@ -138,7 +142,6 @@ private theorem exists_odd_isCycle_aux :
       have houter_lt : w_outer.length < n := by omega
       have hodd_one : Odd w_inner.length ∨ Odd w_outer.length := by
         by_contra h; push Not at h
-        simp only [Nat.not_odd_iff_even] at h
         exact (Nat.not_even_iff_odd.mpr hodd) (hlen_sum ▸ h.1.add h.2)
       rcases hodd_one with hodd_i | hodd_o
       · exact ih w_inner.length hinner_lt w_inner rfl hodd_i
@@ -156,7 +159,7 @@ theorem isBipartite_iff_forall_isCycle_even :
   · rintro ⟨f⟩ v c -
     exact (coloring_walk_parity G f c).mp rfl
   · intro h
-    rw [show G.IsBipartite = G.Colorable 2 from rfl, two_colorable_iff_forall_loop_even]
+    rw [isBipartite_iff_forall_walk_even_length]
     intro u w
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd

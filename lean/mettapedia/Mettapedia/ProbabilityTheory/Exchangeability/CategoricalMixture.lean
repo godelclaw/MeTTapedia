@@ -6,12 +6,14 @@ LLM primer:
 - `categoricalProductPMF_eq_power` is the key: ∏ᵢ θ(xsᵢ) = ∏ₐ θ(a)^countVector(a)
 - Permutation invariance of countVector gives exchangeability for free
 -/
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Categorical Mixture Distributions (Generalized de Finetti)
@@ -51,6 +53,8 @@ k-ary categorical (`Fin k`) observations.
 * Diaconis & Freedman (1980). "Finite Exchangeable Sequences"
 * EvidenceDirichlet.lean (the k-ary Bayesian update side)
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -160,7 +164,7 @@ theorem categoricalProductPMF_nonneg {k n : ℕ} (θ : ProbSimplex k) (xs : Fin 
 theorem categoricalProductPMF_le_one {k n : ℕ} (θ : ProbSimplex k) (xs : Fin n → Fin k) :
     categoricalProductPMF (θ : Fin k → ℝ) xs ≤ 1 := by
   rw [categoricalProductPMF_eq_power]
-  refine Finset.prod_le_one (fun a _ => ?_) (fun a _ => ?_)
+  refine Finset.prod_le_one₀ (fun a _ => ?_) (fun a _ => ?_)
   · exact pow_nonneg (probSimplex_nonneg θ a) _
   · exact pow_le_one₀ (probSimplex_nonneg θ a) (by
       have hsum := probSimplex_sum_one θ

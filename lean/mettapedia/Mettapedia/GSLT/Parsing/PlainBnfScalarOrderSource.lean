@@ -303,14 +303,17 @@ theorem malformed_integer_guard_refused :
 
 theorem noncanonical_integer_guard_refused :
     providerAnswers? (.list [.atom "ground-integer-less", .atom "01", .atom "2"]) = none := by
-  have numeric : "01".isNat = true := String.isNat_iff.mpr (by decide)
+  have numeric : "01".isNat = true := by
+    rw [String.isNat_iff]
+    simp [Char.isDigit]
+    decide
   have parsed : "01".toNat? = some 1 := by
     rw [String.toNat?_eq_some_ofDigitChars numeric]
     rfl
   have integer : "01".toInt? = some (1 : Int) :=
     String.toInt?_eq_some_of_toNat?_eq_some parsed
   have spelling : toString (1 : Int) = "1" := by
-    rw [Int.toString_eq_repr, Int.repr_eq_if]
+    rw [Int.toString_eq_repr, Int.repr_eq_ite]
     decide
   have rejected : SourceIntegerProvider.integerValue? "01" = none := by
     unfold SourceIntegerProvider.integerValue?

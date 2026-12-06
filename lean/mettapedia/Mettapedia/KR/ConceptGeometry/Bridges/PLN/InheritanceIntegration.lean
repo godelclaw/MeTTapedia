@@ -56,7 +56,7 @@ theorem jointExtentCount_eq_ncard (I : Interpretation Carrier Obj Attr) (a b : C
   classical
   unfold jointExtentCount
   rw [← Nat.card_eq_fintype_card]
-  exact Nat.card_coe_set_eq _
+  exact Nat.card_coe_set_eq ((I.meaning a).extent ∩ (I.meaning b).extent)
 
 /-- **Bridge (#1):** the new pure extensional strength agrees exactly with the existing
 Chapter-12 extensional inheritance probability. The two frameworks compute the same
@@ -67,8 +67,8 @@ theorem pureExtensionalStrength_eq_finiteExtensionalProb
     pureExtensionalStrength I sub super = finiteExtensionalProb I sub super := by
   unfold pureExtensionalStrength finiteExtensionalProb
   by_cases h : (I.meaning sub).extent.ncard = 0
-  · rw [if_pos h, dif_pos (by rw [extentCount_eq_ncard]; exact h)]
-  · rw [if_neg h, dif_neg (by rw [extentCount_eq_ncard]; exact h),
+  · rw [ite_eq_left h, dite_eq_left (by rw [extentCount_eq_ncard]; exact h)]
+  · rw [ite_eq_right h, dite_eq_right (by rw [extentCount_eq_ncard]; exact h),
         extentCount_eq_ncard I sub, jointExtentCount_eq_ncard I sub super,
         Set.inter_comm (I.meaning super).extent (I.meaning sub).extent]
 

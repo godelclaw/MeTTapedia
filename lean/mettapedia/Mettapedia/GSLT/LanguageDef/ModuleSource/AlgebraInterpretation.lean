@@ -369,7 +369,7 @@ mutual
           congrArg some (consistent identifier (by simp [Pattern.freeFvarNames])).symm
     | constructor label arguments children =>
         have mapped := read_arguments base language assignment environment children
-          (by simpa only [Pattern.freeFvarNames] using consistent)
+          (by simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using consistent)
         simpa only [read?, mapped, Option.map_some, applyBindings, List.map_map, Function.comp_def] using
           congrArg some (operations_classOf base language label
             (arguments.map (applyBindings environment)))
@@ -452,7 +452,8 @@ theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef} {r
       (applyBindings environment row.left) (applyBindings environment row.right) := by
     have raw : readsRaw row = true := by
       simp [readsRaw, binderFree_of_firstOrder leftShape, binderFree_of_firstOrder rightShape]
-    refine ⟨0, .forward member raw (matchRel_complete matched) ?_ rightRead⟩
+    refine ⟨0, .forward member raw (matchRel_complete matched) ?_ rightRead
+      (keepsPlace_of_binderFree (binderFree_of_firstOrder leftShape) (binderFree_of_firstOrder rightShape))⟩
     simpa only [unconditional] using (PremisesAt.nil bindings : PremisesAt base language 0 bindings [] bindings)
   have equivalent : EquationEquiv base language
       (applyBindings environment row.left) (applyBindings environment row.right) :=

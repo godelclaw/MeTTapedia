@@ -1,4 +1,5 @@
 import Mettapedia.Logic.Prolog.ReaderTerm
+import Batteries.Tactic.OpenPrivate
 
 /-! The reader reads exactly one sentence. No term consumes a full stop, so a
 text that `readOneWith` accepts lexes to tokens without a full stop followed
@@ -61,10 +62,10 @@ theorem consumePunctuation_ok {punctuation : Punctuation} {state after : State}
       simp only at consumed
       by_cases same : actual = punctuation
       · subst same
-        rw [if_pos rfl] at consumed
+        rw [ite_eq_left rfl] at consumed
         cases consumed
         exact ⟨span, rest, rfl, rfl⟩
-      · rw [if_neg same] at consumed
+      · rw [ite_eq_right same] at consumed
         exact absurd consumed failAt_ne
     | atom _ => exact absurd consumed failAt_ne
     | quotedAtom _ => exact absurd consumed failAt_ne

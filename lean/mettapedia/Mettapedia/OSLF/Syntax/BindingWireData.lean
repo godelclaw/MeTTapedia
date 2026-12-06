@@ -1,4 +1,9 @@
-import Mathlib.Logic.Equiv.Defs
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Equiv.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -7,7 +12,8 @@ namespace Mettapedia.OSLF.Binding.WireCodec
 inductive Data where
   | atom (value : Nat)
   | pair (first second : Data)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Binding.WireCodec.Data
 
 structure Codec (α : Type) where
   put : α → Data
@@ -77,10 +83,10 @@ theorem put_of_canonicalGet (codec : Codec α) (wire : Data) (value : α)
   | none => simp only [canonicalGet, decoded, Bind.bind, Option.bind] at accepted; cases accepted
   | some result =>
       by_cases same : codec.put result = wire
-      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, if_pos same, Option.some.injEq] at accepted
+      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, ite_eq_left same, Option.some.injEq] at accepted
         cases accepted
         exact same
-      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, if_neg same] at accepted
+      · simp only [canonicalGet, decoded, Bind.bind, Option.bind, ite_eq_right same] at accepted
         cases accepted
 
 def putList (element : Codec α) : List α → Data

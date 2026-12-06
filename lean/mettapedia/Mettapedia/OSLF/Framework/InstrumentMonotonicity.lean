@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentObservations
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentObservations
 
 /-!
 # Enlarging a labelled instrument kit refines its observations
@@ -9,6 +11,8 @@ of unlabelled rewrite relations, earns bisimulation monotonicity. Transport
 of receipts retains the supplied origin, constructor, argument bundle and
 selected position. Erasure of the independently computed views composes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -161,13 +165,13 @@ theorem erase_view {smaller larger : Policy Symbols}
   induction tree with
   | node constructor arguments inductionHypothesis =>
     by_cases allowed : smaller constructor
-    · simp only [view, if_pos allowed, if_pos (inclusion _ allowed), eraseView]
+    · simp only [view, ite_eq_left allowed, ite_eq_left (inclusion _ allowed), eraseView]
       congr 1
       funext position
       exact inductionHypothesis position
     · by_cases wasAllowed : larger constructor
-      · simp only [view, if_pos wasAllowed, if_neg allowed, eraseView]
-      · simp only [view, if_neg wasAllowed, if_neg allowed, eraseView]
+      · simp only [view, ite_eq_left wasAllowed, ite_eq_right allowed, eraseView]
+      · simp only [view, ite_eq_right wasAllowed, ite_eq_right allowed, eraseView]
 
 theorem erase_composition {smaller larger : Policy Symbols}
     (inclusion : ∀ constructor, smaller constructor → larger constructor)
@@ -178,13 +182,13 @@ theorem erase_composition {smaller larger : Policy Symbols}
   | «opaque» => rfl
   | visible constructor arguments inductionHypothesis =>
     by_cases allowed : smaller constructor
-    · simp only [eraseView, if_pos allowed, if_pos (inclusion _ allowed)]
+    · simp only [eraseView, ite_eq_left allowed, ite_eq_left (inclusion _ allowed)]
       congr 1
       funext position
       exact inductionHypothesis position
     · by_cases wasAllowed : larger constructor
-      · simp only [eraseView, if_pos wasAllowed, if_neg allowed]
-      · simp only [eraseView, if_neg wasAllowed, if_neg allowed]
+      · simp only [eraseView, ite_eq_left wasAllowed, ite_eq_right allowed]
+      · simp only [eraseView, ite_eq_right wasAllowed, ite_eq_right allowed]
 
 theorem view_mono {smaller larger : Policy Symbols}
     (inclusion : ∀ constructor, smaller constructor → larger constructor)

@@ -228,25 +228,9 @@ theorem done_normal (history : List (Fin n)) :
     successors (donePattern history) = [] := by
   schedule_rewrite
 
-private theorem rewrites_validate :
-    ∀ rule ∈ language.rewrites,
-      LanguageDef.validateRewrite language rule = [] := by
-  intro rule membership
-  simp only [language, List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  all_goals
-    simp +decide [LanguageDef.validateRewrite, language, consumeRule, finishRule,
-      context, LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      LanguageDef.typeNames]
-
 set_option maxRecDepth 100000 in
 theorem language_validates : language.validate = [] := by
-  apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact rewrites_validate
+  decide +kernel
 
 theorem quoted_admitted : (admit? quoted).isSome = true := by
   apply (admit_isSome_iff _).mpr
@@ -621,7 +605,7 @@ theorem swapStep_middle_vertex_ne (σ : GridSimplex p (m + 1)) (j : Fin m) :
     rw [originalPosition, Equiv.swap_apply_left]
   rw [swappedPosition] at atCoordinate
   simp only [Fin.val_succ, Fin.val_castSucc] at atCoordinate
-  rw [if_neg (Nat.lt_irrefl _), if_pos (Nat.lt_succ_self _)] at atCoordinate
+  rw [ite_eq_right (Nat.lt_irrefl _), ite_eq_left (Nat.lt_succ_self _)] at atCoordinate
   omega
 
 open KuhnScheduleModule

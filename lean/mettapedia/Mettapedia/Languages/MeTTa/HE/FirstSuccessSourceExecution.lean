@@ -1,4 +1,6 @@
+import Mettapedia.Data.List.Forall2
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessContinuationPaths
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessLeafEvaluation
 import Mettapedia.Languages.MeTTa.HE.FirstSuccessSourceScan
 import Mettapedia.Languages.MeTTa.HE.NativeArgumentControlHistory
@@ -712,7 +714,7 @@ theorem produced_ordinary_realizes (space : Space) (value : Atom) (bindings : Bi
         (.returning [(value, bindings)], []) := by
     simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
       show (InvocationProvenance.emitted == InvocationProvenance.completed) = false from rfl,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
     split
     · exact (ordinary ⟨_, rfl⟩).elim
     · rfl
@@ -766,7 +768,7 @@ theorem producer_ordinary_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     returned] using production.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, returned] using finish))
 
@@ -787,7 +789,7 @@ theorem producer_refused_realizes (space : Space) (original expected : Atom)
   have finish := returns_realizes space original expected fuel live children stack emitted
   exact begin.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      List.isEmpty_nil, if_true, List.cons_append, List.nil_append, returned] using
+      List.isEmpty_nil, ite_true, List.cons_append, List.nil_append, returned] using
       resumed.trans (by simpa only [RecursiveMachine.resume, returned, List.nil_append,
         List.flatten_cons, List.flatten_nil, List.append_nil] using finish))
 
@@ -830,7 +832,7 @@ theorem call_query_realizes (space : Space) (name : String) (arguments : List At
   apply begin.trans
   apply invoked.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
     GroundedDispatch.none, ordinary, InvocationMode.expected, List.nil_append,
     List.cons_append, query] using prepared.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, after,
@@ -1021,12 +1023,12 @@ theorem argument_heads_branches_realizes (space : Space) (original : Atom)
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, argumentBranchPlan] at stopped
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, argumentBranchPlan] at running
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, argumentBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -1103,7 +1105,7 @@ theorem argument_heads_realizes (space : Space) (original : Atom) (remaining typ
         · simp [same]
         · simp [clean]
       refine .cons ?_ (ih (fun next member => safe next (List.mem_cons_of_mem _ member)))
-      simpa only [guard, Bool.false_eq_true, if_false] using branch
+      simpa only [guard, Bool.false_eq_true, ite_false] using branch
 
 /-- The actual argument instruction composes a full head computation with
 its branch-specific residual arguments, preserving the surrounding caller. -/
@@ -1411,6 +1413,50 @@ theorem application_function {space : Space} {name : String} {arguments : List A
         simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
           List.cons_append, List.nil_append] using cast.trans continuation)
 
+private abbrev TaskEntered (step : Configuration → Configuration → Prop)
+    (space : Space) (task : Task) : Prop :=
+  let entered := FirstSuccessRecursiveStrategy.enter space HE.GroundedDispatch.none task
+  FramedPath step space (.work task) [] entered.1 entered.2
+
+private abbrev FrameConsumed (step : Configuration → Configuration → Prop)
+    (space : Space) (frame : Frame) (rows : ResultSet) : Prop :=
+  let resumed := RecursiveMachine.resume space frame rows
+  FramedPath step space (.returning rows) [frame] resumed.1 resumed.2
+
+/-- Each selected binding runs the actual function and calls under the
+append frame for the remaining alternatives. The requests may carry changed bindings. -/
+private theorem run_binding_alternatives {step : Configuration → Configuration → Prop}
+    {space : Space} (frames : AppendFrames step space) (value functionType callType : Atom)
+    (fuel : Nat) (live : List Atom) (selected : List Bindings)
+    (requests results : Bindings → ResultSet)
+    (enter : ∀ alternatives,
+      TaskEntered step space (.bindingAlternatives value functionType callType fuel alternatives live))
+    (consume : ∀ rows, FrameConsumed step space (.calls callType fuel live) rows)
+    (functionRun : ∀ bindings ∈ selected,
+      FirstSuccessContinuationPaths.Realizes step space
+        (.func value functionType bindings fuel (callType :: live)) (requests bindings))
+    (callsRun : ∀ bindings ∈ selected,
+      FirstSuccessContinuationPaths.Realizes step space
+        (.calls callType fuel (requests bindings) live) (results bindings)) :
+    FirstSuccessContinuationPaths.Realizes step space
+      (.bindingAlternatives value functionType callType fuel selected live)
+      (selected.flatMap results) := by
+  let batch := fun alternatives => Task.bindingAlternatives value functionType callType fuel alternatives live
+  refine frames.traverseMap batch results ?_ selected ?_
+  · intro stack emitted
+    simpa [batch, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter] using enter [] stack emitted
+  · intro bindings member rest stack emitted
+    have begin := enter (bindings :: rest) stack emitted
+    have function := functionRun bindings member
+      (.calls callType fuel live :: .append (batch rest) :: stack) emitted
+    have transfer := consume (requests bindings) (.append (batch rest) :: stack) emitted
+    have calls := callsRun bindings member (.append (batch rest) :: stack) emitted
+    have collected := transfer.trans (by
+      simpa only [RecursiveMachine.resume, List.nil_append] using calls)
+    exact begin.trans (by
+      simpa [batch, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter] using
+        function.trans collected)
+
 /-- Typed argument alternatives enter the actual calls continuation. Its
 outputs may change binding frames; all call occurrences and saved alternatives
 are appended without replacing those outputs by their incoming bindings. -/
@@ -1433,37 +1479,19 @@ theorem binding_alternatives_with_calls {space : Space} {name : String} {argumen
         (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
         (fuel + 1) (List.replicate count bindings) live)
       (List.replicate count results).flatten := by
-  induction count with
-  | zero =>
-      intro stack emitted
-      simpa [replies, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter] using
-        enter_request space HE.GroundedDispatch.none
-          (.bindingAlternatives (.expression (.symbol name :: arguments))
-            (arrow typing.domains typing.returned)
-            (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
-            (fuel + 1) [] live) stack emitted
-  | succ count ih =>
-      intro stack emitted
-      let callType := if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned
-      let one := replies bindings (values.map fun packet => .expression (.symbol name :: packet))
-      let rest := Task.bindingAlternatives (.expression (.symbol name :: arguments))
-        (arrow typing.domains typing.returned) callType (fuel + 1) (List.replicate count bindings) live
-      have begin := enter_request space HE.GroundedDispatch.none
-        (.bindingAlternatives (.expression (.symbol name :: arguments))
-          (arrow typing.domains typing.returned) callType (fuel + 1)
-          (List.replicate (count + 1) bindings) live) stack emitted
-      have function := application_function typing bindings values (callType :: live) argumentsRun
-        (.calls callType (fuel + 1) live :: .append rest :: stack) emitted
-      have transfer := consume_continuation space HE.GroundedDispatch.none
-        (.calls callType (fuel + 1) live) one (.append rest :: stack) emitted
-      have calls := callsRun (.append rest :: stack) emitted
-      have remainder := append_results space rest results
-        (List.replicate count results).flatten ih stack emitted
-      have collected := transfer.trans (by
-        simpa only [RecursiveMachine.resume, List.nil_append, one] using calls.trans remainder)
-      exact begin.trans (by
-        simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, List.replicate_succ,
-          callType, one, rest, replies, List.map_append] using function.trans collected)
+  let callType := if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned
+  have run := run_binding_alternatives (appendFrames space) (.expression (.symbol name :: arguments))
+    (arrow typing.domains typing.returned) callType (fuel + 1) live (List.replicate count bindings)
+    (fun _ => replies bindings (values.map fun packet => .expression (.symbol name :: packet))) (fun _ => results)
+    (fun _ stack emitted => enter_request space HE.GroundedDispatch.none _ stack emitted)
+    (fun _ stack emitted => consume_continuation space HE.GroundedDispatch.none _ _ stack emitted)
+    (fun selected member => by
+      have same := List.eq_of_mem_replicate member
+      subst selected
+      exact application_function typing bindings values (callType :: live) argumentsRun)
+    (fun _ _ => callsRun)
+  simpa only [Realizes, FirstSuccessContinuationPaths.Realizes, FramedPath,
+    List.nil_append, List.flatMap_def, List.map_replicate, callType] using run
 
 
 theorem binding_alternatives {space : Space} {name : String} {arguments : List Atom}
@@ -1561,6 +1589,53 @@ theorem success_priority_clean (bindings : Bindings) (values : List Atom)
   | nil => simp [replies]
   | cons value values => simp [replies]
 
+/-- Execute the selected alternatives before applying the ordinary
+success-priority filter to their actual results. -/
+private theorem application_after_alternatives {step : Configuration → Configuration → Prop} {space : Space} {name : String} {arguments : List Atom}
+    {expected : Atom} {fuel : Nat} (typing : ApplicationTyping space name arguments expected fuel)
+    (bindings : Bindings) (results : ResultSet) (live : List Atom)
+    (enter : ∀ task ∈ ([
+        .atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live,
+        .expression (.expression (.symbol name :: arguments)) expected bindings (fuel + 2) live,
+        .functions (.expression (.symbol name :: arguments)) expected bindings (fuel + 1)
+          (getAtomTypes space (.symbol name)) live] : List Task),
+      TaskEntered step space task)
+    (consume : FrameConsumed step space .filter results)
+    (alternativesRun : FirstSuccessContinuationPaths.Realizes step space
+      (.bindingAlternatives (.expression (.symbol name :: arguments)) (arrow typing.domains typing.returned)
+        (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
+        (fuel + 1) (List.replicate 1 bindings) live)
+      (List.replicate 1 results).flatten) :
+    FirstSuccessContinuationPaths.Realizes step space (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live)
+      (successPriority results) := by
+  intro stack emitted
+  let resultValues := results
+  have atom := enter
+    (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live) (by simp) stack emitted
+  have expression := enter
+    (.expression (.expression (.symbol name :: arguments)) expected bindings (fuel + 2) live) (by simp)
+    (.filter :: stack) emitted
+  have selection := enter
+    (.functions (.expression (.symbol name :: arguments)) expected bindings (fuel + 1)
+      (getAtomTypes space (.symbol name)) live) (by simp) (.filter :: stack) emitted
+  have alternatives := alternativesRun (.filter :: stack) emitted
+  have filtered := consume stack emitted
+  have selected := (application_selected typing bindings).1
+  have done := alternatives.trans (by
+    simpa only [RecursiveMachine.resume, List.cons_append, List.nil_append, resultValues, List.replicate_one,
+      List.flatten_cons, List.flatten_nil, List.append_nil] using filtered)
+  have stepSelection := selection.trans (by
+    simpa [FirstSuccessRecursiveStrategy.enter, selected, selectedPolicy, List.nil_append] using done)
+  have stepExpression := expression.trans (by
+    simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, List.nil_append] using
+      stepSelection)
+  have notRaw : expected ≠ .symbol "Atom" := typing.demandNotRaw
+  have notExpression : expected ≠ .symbol "Expression" := typing.demandNotExpression
+  exact atom.trans (by
+    simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, isEmptyOrError,
+      isEmptyAtom, Atom.empty, Atom.unit, isErrorAtom, getMetaType, notRaw,
+      notExpression, typing.cleanOperator, Nat.add_assoc] using stepExpression)
+
 /-- The ordinary typed expression path delegates to the existing calls
 continuation and retains its complete changed output frames. The actual
 success-priority filter is applied, including its error-only behavior. -/
@@ -1579,36 +1654,11 @@ theorem application_with_calls_realizes {space : Space} {name : String} {argumen
       results) :
     Realizes space (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live)
       (successPriority results) := by
-  intro stack emitted
-  let resultValues := results
-  have atom := enter_request space HE.GroundedDispatch.none
-    (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live) stack emitted
-  have expression := enter_request space HE.GroundedDispatch.none
-    (.expression (.expression (.symbol name :: arguments)) expected bindings (fuel + 2) live)
-    (.filter :: stack) emitted
-  have selection := enter_request space HE.GroundedDispatch.none
-    (.functions (.expression (.symbol name :: arguments)) expected bindings (fuel + 1)
-      (getAtomTypes space (.symbol name)) live) (.filter :: stack) emitted
-  have alternatives := binding_alternatives_with_calls typing bindings values
-    1 results live argumentsRun callsRun
-    (.filter :: stack) emitted
-  have filtered := consume_continuation space HE.GroundedDispatch.none .filter resultValues
-    stack emitted
-  have selected := (application_selected typing bindings).1
-  have done := alternatives.trans (by
-    simpa only [RecursiveMachine.resume, List.nil_append, resultValues, List.replicate_one,
-      List.flatten_cons, List.flatten_nil, List.append_nil] using filtered)
-  have stepSelection := selection.trans (by
-    simpa [FirstSuccessRecursiveStrategy.enter, selected, selectedPolicy] using done)
-  have stepExpression := expression.trans (by
-    simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, List.nil_append] using
-      stepSelection)
-  have notRaw : expected ≠ .symbol "Atom" := typing.demandNotRaw
-  have notExpression : expected ≠ .symbol "Expression" := typing.demandNotExpression
-  exact atom.trans (by
-    simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, isEmptyOrError,
-      isEmptyAtom, Atom.empty, Atom.unit, isErrorAtom, getMetaType, notRaw,
-      notExpression, typing.cleanOperator, Nat.add_assoc] using stepExpression)
+  simpa only [Realizes, FirstSuccessContinuationPaths.Realizes, FramedPath, List.nil_append] using
+    application_after_alternatives typing bindings results live
+      (fun _ _ stack emitted => enter_request space HE.GroundedDispatch.none _ stack emitted)
+      (fun stack emitted => consume_continuation space HE.GroundedDispatch.none .filter results stack emitted)
+      (binding_alternatives_with_calls typing bindings values 1 results live argumentsRun callsRun)
 
 
 theorem application_realizes {space : Space} {name : String} {arguments : List Atom}
@@ -1735,37 +1785,19 @@ theorem binding_alternatives_retained {space : Space} {name : String} {arguments
         (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
         (fuel + 1) (List.replicate count bindings) live)
       (List.replicate count results).flatten := by
-  induction count with
-  | zero =>
-      intro stack emitted
-      simpa [replies, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter] using
-        enter_request space HE.GroundedDispatch.none
-          (.bindingAlternatives (.expression (.symbol name :: arguments))
-            (arrow typing.domains typing.returned)
-            (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
-            (fuel + 1) [] live) stack emitted
-  | succ count ih =>
-      intro stack emitted
-      let callType := if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned
-      let one := applications name rows
-      let rest := Task.bindingAlternatives (.expression (.symbol name :: arguments))
-        (arrow typing.domains typing.returned) callType (fuel + 1) (List.replicate count bindings) live
-      have begin := enter_request space HE.GroundedDispatch.none
-        (.bindingAlternatives (.expression (.symbol name :: arguments))
-          (arrow typing.domains typing.returned) callType (fuel + 1)
-          (List.replicate (count + 1) bindings) live) stack emitted
-      have function := application_function_retained typing bindings rows (callType :: live) argumentsRun
-        (.calls callType (fuel + 1) live :: .append rest :: stack) emitted
-      have transfer := consume_continuation space HE.GroundedDispatch.none
-        (.calls callType (fuel + 1) live) one (.append rest :: stack) emitted
-      have calls := callsRun (.append rest :: stack) emitted
-      have remainder := append_results space rest results
-        (List.replicate count results).flatten ih stack emitted
-      have collected := transfer.trans (by
-        simpa only [RecursiveMachine.resume, List.nil_append, one] using calls.trans remainder)
-      exact begin.trans (by
-        simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, List.replicate_succ,
-          callType, one, rest, replies, List.map_append] using function.trans collected)
+  let callType := if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned
+  have run := run_binding_alternatives (appendFrames space) (.expression (.symbol name :: arguments))
+    (arrow typing.domains typing.returned) callType (fuel + 1) live (List.replicate count bindings)
+    (fun _ => applications name rows) (fun _ => results)
+    (fun _ stack emitted => enter_request space HE.GroundedDispatch.none _ stack emitted)
+    (fun _ stack emitted => consume_continuation space HE.GroundedDispatch.none _ _ stack emitted)
+    (fun selected member => by
+      have same := List.eq_of_mem_replicate member
+      subst selected
+      exact application_function_retained typing bindings rows (callType :: live) argumentsRun)
+    (fun _ _ => callsRun)
+  simpa only [Realizes, FirstSuccessContinuationPaths.Realizes, FramedPath,
+    List.nil_append, List.flatMap_def, List.map_replicate, callType] using run
 
 theorem application_retained_realizes {space : Space} {name : String} {arguments : List Atom}
     {expected : Atom} {fuel : Nat} (typing : ApplicationTyping space name arguments expected fuel)
@@ -1782,36 +1814,11 @@ theorem application_retained_realizes {space : Space} {name : String} {arguments
       results) :
     Realizes space (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live)
       (successPriority results) := by
-  intro stack emitted
-  let resultValues := results
-  have atom := enter_request space HE.GroundedDispatch.none
-    (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live) stack emitted
-  have expression := enter_request space HE.GroundedDispatch.none
-    (.expression (.expression (.symbol name :: arguments)) expected bindings (fuel + 2) live)
-    (.filter :: stack) emitted
-  have selection := enter_request space HE.GroundedDispatch.none
-    (.functions (.expression (.symbol name :: arguments)) expected bindings (fuel + 1)
-      (getAtomTypes space (.symbol name)) live) (.filter :: stack) emitted
-  have alternatives := binding_alternatives_retained typing bindings rows
-    1 results live argumentsRun callsRun
-    (.filter :: stack) emitted
-  have filtered := consume_continuation space HE.GroundedDispatch.none .filter resultValues
-    stack emitted
-  have selected := (application_selected typing bindings).1
-  have done := alternatives.trans (by
-    simpa only [RecursiveMachine.resume, List.nil_append, resultValues, List.replicate_one,
-      List.flatten_cons, List.flatten_nil, List.append_nil] using filtered)
-  have stepSelection := selection.trans (by
-    simpa [FirstSuccessRecursiveStrategy.enter, selected, selectedPolicy] using done)
-  have stepExpression := expression.trans (by
-    simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, List.nil_append] using
-      stepSelection)
-  have notRaw : expected ≠ .symbol "Atom" := typing.demandNotRaw
-  have notExpression : expected ≠ .symbol "Expression" := typing.demandNotExpression
-  exact atom.trans (by
-    simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, isEmptyOrError,
-      isEmptyAtom, Atom.empty, Atom.unit, isErrorAtom, getMetaType, notRaw,
-      notExpression, typing.cleanOperator, Nat.add_assoc] using stepExpression)
+  simpa only [Realizes, FirstSuccessContinuationPaths.Realizes, FramedPath, List.nil_append] using
+    application_after_alternatives typing bindings results live
+      (fun _ _ stack emitted => enter_request space HE.GroundedDispatch.none _ stack emitted)
+      (fun stack emitted => consume_continuation space HE.GroundedDispatch.none .filter results stack emitted)
+      (binding_alternatives_retained typing bindings rows 1 results live argumentsRun callsRun)
 
 /-- Permuting relation lists preserves the complete visible-name inventory. -/
 theorem bindingRecordPerm_queryVisible_iff {incoming other : Bindings}
@@ -2027,7 +2034,7 @@ theorem addVarBinding_cases {bindings output : Bindings} (frame : ClosedBindingF
       · subst previous
         simp only [BEq.rfl, ite_true, List.mem_singleton] at member
         exact Or.inr ⟨rfl, member⟩
-      · rw [if_neg (by simpa using same), closed_match_failure previousClosed closed same fuel] at member
+      · rw [ite_eq_right (by simpa using same), closed_match_failure previousClosed closed same fuel] at member
         simp at member
 
 theorem addVarBinding_source {bindings output : Bindings} (frame : ClosedBindingFrame bindings)
@@ -3568,7 +3575,7 @@ theorem produced_ordinary_realizes (space : Space) (value : Atom) (bindings : Bi
         (.returning [(value, bindings)], []) := by
     simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
       show (InvocationProvenance.emitted == InvocationProvenance.completed) = false from rfl,
-      Bool.false_eq_true, if_false]
+      Bool.false_eq_true, ite_false]
     split
     · exact (ordinary ⟨_, rfl⟩).elim
     · rfl
@@ -3622,7 +3629,7 @@ theorem producer_ordinary_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     returned] using production.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, returned] using finish))
 
@@ -3643,7 +3650,7 @@ theorem producer_refused_realizes (space : Space) (original expected : Atom)
   have finish := returns_realizes space original expected fuel live children stack emitted
   exact begin.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      List.isEmpty_nil, if_true, List.cons_append, List.nil_append, returned] using
+      List.isEmpty_nil, ite_true, List.cons_append, List.nil_append, returned] using
       resumed.trans (by simpa only [RecursiveMachine.resume, returned, List.nil_append,
         List.flatten_cons, List.flatten_nil, List.append_nil] using finish))
 
@@ -3692,7 +3699,7 @@ theorem call_query_realizes (space : Space) (name : String) (arguments : List At
   apply begin.trans
   apply invoked.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, if_false,
+    InvocationMode.errorPassthrough, notError, Bool.false_eq_true, ite_false,
     GroundedDispatch.none, ordinary, InvocationMode.expected, List.nil_append,
     List.cons_append, query] using prepared.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, after,
@@ -3792,12 +3799,12 @@ theorem argument_heads_branches_realizes (space : Space) (original : Atom)
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, argumentBranchPlan] at stopped
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, argumentBranchPlan] at running
     simpa only [plan, argumentBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space (Task.argumentHeads original remaining types fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, argumentBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -3820,7 +3827,7 @@ theorem argument_heads_realizes (space : Space) (original : Atom) (remaining typ
         · simp [same]
         · simp [clean]
       refine .cons ?_ (ih (fun next member => safe next (List.mem_cons_of_mem _ member)))
-      simpa only [guard, Bool.false_eq_true, if_false] using branch
+      simpa only [guard, Bool.false_eq_true, ite_false] using branch
 
 
 theorem arguments_cons_with_branches_realizes (space : Space) (original expected : Atom)
@@ -3977,37 +3984,19 @@ theorem binding_alternatives_retained {space : Space} {name : String} {arguments
         (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
         (fuel + 1) (List.replicate count bindings) live)
       (List.replicate count results).flatten := by
-  induction count with
-  | zero =>
-      intro stack emitted
-      simpa [replies, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter] using
-        enter_request space
-          (.bindingAlternatives (.expression (.symbol name :: arguments))
-            (arrow typing.domains typing.returned)
-            (if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned)
-            (fuel + 1) [] live) stack emitted
-  | succ count ih =>
-      intro stack emitted
-      let callType := if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned
-      let one := applications name rows
-      let rest := Task.bindingAlternatives (.expression (.symbol name :: arguments))
-        (arrow typing.domains typing.returned) callType (fuel + 1) (List.replicate count bindings) live
-      have begin := enter_request space
-        (.bindingAlternatives (.expression (.symbol name :: arguments))
-          (arrow typing.domains typing.returned) callType (fuel + 1)
-          (List.replicate (count + 1) bindings) live) stack emitted
-      have function := application_function_retained typing bindings rows (callType :: live) headCovered argumentsRun
-        (.calls callType (fuel + 1) live :: .append rest :: stack) emitted
-      have transfer := consume_continuation space
-        (.calls callType (fuel + 1) live) one (.append rest :: stack) emitted
-      have calls := callsRun (.append rest :: stack) emitted
-      have remainder := append_results space rest results
-        (List.replicate count results).flatten ih stack emitted
-      have collected := transfer.trans (by
-        simpa only [RecursiveMachine.resume, List.nil_append, one] using calls.trans remainder)
-      exact begin.trans (by
-        simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, List.replicate_succ,
-          callType, one, rest, replies, List.map_append] using function.trans collected)
+  let callType := if typing.returned = Atom.expressionType then Atom.undefinedType else typing.returned
+  have run := run_binding_alternatives (appendFrames space) (.expression (.symbol name :: arguments))
+    (arrow typing.domains typing.returned) callType (fuel + 1) live (List.replicate count bindings)
+    (fun _ => applications name rows) (fun _ => results)
+    (fun _ stack emitted => enter_request space _ stack emitted)
+    (fun _ stack emitted => consume_continuation space _ _ stack emitted)
+    (fun selected member => by
+      have same := List.eq_of_mem_replicate member
+      subst selected
+      exact application_function_retained typing bindings rows (callType :: live) headCovered argumentsRun)
+    (fun _ _ => callsRun)
+  simpa only [Realizes, FirstSuccessContinuationPaths.Realizes, FramedPath,
+    List.nil_append, List.flatMap_def, List.map_replicate, callType] using run
 
 
 theorem application_retained_realizes {space : Space} {name : String} {arguments : List Atom}
@@ -4030,36 +4019,17 @@ theorem application_retained_realizes {space : Space} {name : String} {arguments
       results) :
     Realizes space (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live)
       (successPriority results) := by
-  intro stack emitted
-  let resultValues := results
-  have atom := enter_request space
-    (.atom (.expression (.symbol name :: arguments)) expected bindings (fuel + 3) live) stack emitted
-  have expression := enter_request space
-    (.expression (.expression (.symbol name :: arguments)) expected bindings (fuel + 2) live)
-    (.filter :: stack) emitted
-  have selection := enter_request space
-    (.functions (.expression (.symbol name :: arguments)) expected bindings (fuel + 1)
-      (getAtomTypes space (.symbol name)) live) (.filter :: stack) emitted
-  have alternatives := binding_alternatives_retained typing bindings rows
-    1 results live headCovered argumentsRun callsRun
-    (.filter :: stack) emitted
-  have filtered := consume_continuation space .filter resultValues
-    stack emitted
-  have selected := (application_selected typing bindings).1
-  have done := alternatives.trans (by
-    simpa only [RecursiveMachine.resume, List.nil_append, resultValues, List.replicate_one,
-      List.flatten_cons, List.flatten_nil, List.append_nil] using filtered)
-  have stepSelection := selection.trans (by
-    simpa [FirstSuccessRecursiveStrategy.enter, selected, selectedPolicy] using done)
-  have stepExpression := expression.trans (by
-    simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, List.nil_append] using
-      stepSelection)
-  have notRaw : expected ≠ .symbol "Atom" := typing.demandNotRaw
-  have notExpression : expected ≠ .symbol "Expression" := typing.demandNotExpression
-  exact atom.trans (by
-    simpa [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, isEmptyOrError,
-      isEmptyAtom, Atom.empty, Atom.unit, isErrorAtom, getMetaType, notRaw,
-      notExpression, typing.cleanOperator, Nat.add_assoc] using stepExpression)
+  simpa only [Realizes, FirstSuccessContinuationPaths.Realizes, FramedPath, List.nil_append] using
+    application_after_alternatives typing bindings results live
+      (by
+        intro task member stack emitted
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+        rcases member with rfl | rfl | rfl
+        · exact enter_request space _ stack emitted
+        · exact enter_request space _ stack emitted
+        · exact enter_request space _ stack emitted selectionCovered)
+      (fun stack emitted => consume_continuation space .filter results stack emitted)
+      (binding_alternatives_retained typing bindings rows 1 results live headCovered argumentsRun callsRun)
 
 
 theorem calls_realizes_map (space : Space) (expected : Atom) (fuel : Nat) (live : List Atom)
@@ -4083,18 +4053,11 @@ theorem equations_realizes_map (space : Space) (original expected : Atom) (incom
       (candidates.flatMap (equationInputs incoming fuel)) live)
       (candidates.flatMap fun candidate =>
         (equationInputs incoming fuel candidate).flatMap (outputs candidate)) := by
-  have aligned : List.Forall₂ (fun candidate output =>
-      List.Forall₂ (fun request results =>
-        Realizes space (.returned original request.1 expected request.2 fuel live) results)
-        (equationInputs incoming fuel candidate) output)
-      candidates (candidates.map fun candidate =>
-        (equationInputs incoming fuel candidate).map (outputs candidate)) := by
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_same.mpr
-    intro candidate member
-    exact List.forall₂_map_right_iff.mpr (List.forall₂_same.mpr (children candidate member))
-  simpa only [List.map_map, Function.comp_def, ← List.flatMap_def] using
-    equations_realizes space original expected incoming fuel live aligned
+  have aligned := List.forall₂_flatMap_map_of_mem
+    (rel := fun (request : ResultPair) output =>
+      Realizes space (.returned original request.1 expected request.2 fuel live) output) children
+  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using
+    returns_realizes space original expected fuel live aligned
 
 theorem retained_leaf (space : Space) (value expected : Atom) (incoming : Bindings)
     (fuel : Nat) (live : List Atom) (leaf : LeafRel value expected) :
@@ -4110,8 +4073,8 @@ theorem retained_leaf (space : Space) (value expected : Atom) (incoming : Bindin
   have expanded : FirstSuccessRecursiveStrategy.enter space HE.GroundedDispatch.none
       (.atom value expected incoming (fuel + 1) live) = (.returning [(value, incoming)], []) := by
     rcases (leaf_gate value expected).mp leaf with failed | passed
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, if_true]
-    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, passed, if_true, ite_self]
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, failed, ite_true]
+    · simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, passed, ite_true, ite_self]
   simpa only [expanded, List.nil_append] using
     enter_request space (.atom value expected incoming (fuel + 1) live) stack emitted ready
 
@@ -4144,15 +4107,15 @@ theorem body_results_realizes (space : Space) (fuel : Nat) (live : List Atom)
       (.bodyResults fuel (⟨value, bindings⟩ :: rest) live caller) stack emitted covered
     cases running : minimalInstruction (bindings.applyFull value fuel) with
     | false =>
-        simp only [running, Bool.false_eq_true, if_false] at continuation
+        simp only [running, Bool.false_eq_true, ite_false] at continuation
         subst output
         simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, running,
-          Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using begin
+          Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using begin
     | true =>
-        simp only [running, if_true] at continuation
+        simp only [running, ite_true] at continuation
         apply begin.trans
         simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, running,
-          if_true, List.cons_append, List.nil_append] using
+          ite_true, List.cons_append, List.nil_append] using
           continuation (.append (.bodyResults fuel rest live caller) :: stack) emitted
 
 /-- Entering a function body retains its receiver while the actual minimal
@@ -4201,7 +4164,7 @@ theorem produced_function_realizes (space : Space) (body : Atom) (bindings : Bin
   apply begin.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
     show (InvocationProvenance.emitted == InvocationProvenance.completed) = false from rfl,
-    Bool.false_eq_true, if_false, List.nil_append] using child stack emitted
+    Bool.false_eq_true, ite_false, List.nil_append] using child stack emitted
 
 /-- The already-completed lane keeps its explicit producer tag and exact
 reply, even when the reply happens to have function syntax. -/
@@ -4212,7 +4175,7 @@ theorem produced_completed_realizes (space : Space) (value : Atom) (bindings : B
   intro stack emitted
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
     show (InvocationProvenance.completed == InvocationProvenance.completed) = true from rfl,
-    if_true, List.nil_append] using
+    ite_true, List.nil_append] using
     enter_request space (.produced value bindings (fuel + 1) live caller .completed) stack emitted
 
 /-- Producers are traversed by physical list occurrence. Equal replies are
@@ -4409,7 +4372,7 @@ theorem minimal_data_realizes (space : Space) (value : Atom) (bindings : Binding
     Realizes space (.minimal value bindings (fuel + 1) live caller) [(value, bindings)] := by
   intro stack emitted
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, data,
-    Bool.false_eq_true, if_false, List.nil_append] using
+    Bool.false_eq_true, ite_false, List.nil_append] using
     enter_request space (.minimal value bindings (fuel + 1) live caller) stack emitted
 
 theorem minimal_instruction_realizes (space : Space) (value : Atom) (bindings : Bindings)
@@ -4421,7 +4384,7 @@ theorem minimal_instruction_realizes (space : Space) (value : Atom) (bindings : 
   have expanded : FirstSuccessRecursiveStrategy.enter space GroundedDispatch.none
       (.minimal value bindings (fuel + 1) live caller) =
         (.work (.primitive value bindings fuel live caller), []) := by
-    simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, instruction, if_true]
+    simp only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, instruction, ite_true]
     split
     · exact (notChain ⟨_, rfl⟩).elim
     · rfl
@@ -4494,17 +4457,11 @@ theorem equation_productions_realizes (space : Space) (incoming : Bindings) (fue
       Realizes space (.produced request.1 request.2 fuel live caller .emitted) (outputs candidate request)) :
     Realizes space (.productions fuel (candidates.flatMap (equationInputs incoming fuel)) live caller .emitted)
       (candidates.flatMap fun candidate => (equationInputs incoming fuel candidate).flatMap (outputs candidate)) := by
-  have grouped : List.Forall₂ (List.Forall₂ fun request output =>
-      Realizes space (.produced request.1 request.2 fuel live caller .emitted) output)
-      (candidates.map (equationInputs incoming fuel))
-      (candidates.map fun candidate => (equationInputs incoming fuel candidate).map (outputs candidate)) := by
-    apply List.forall₂_map_left_iff.mpr
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_same.mpr
-    intro candidate member
-    exact List.forall₂_map_right_iff.mpr (List.forall₂_same.mpr (children candidate member))
-  have joined := productions_realizes space fuel live caller .emitted (List.rel_flatten grouped)
-  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using joined
+  have aligned := List.forall₂_flatMap_map_of_mem
+    (rel := fun (request : ResultPair) output =>
+      Realizes space (.produced request.1 request.2 fuel live caller .emitted) output) children
+  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using
+    productions_realizes space fuel live caller .emitted aligned
 
 theorem raw_query_realizes (space : Space) (name : String) (arguments : List Atom)
     (incoming : Bindings) (fuel : Nat) (live : List Atom) (caller : Option Atom)
@@ -4540,7 +4497,7 @@ theorem raw_query_realizes (space : Space) (name : String) (arguments : List Ato
     (rawQueryResults space query Atom.undefinedType incoming fuel live) stack emitted
   apply invoked.trans
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-    InvocationMode.errorPassthrough, Bool.false_eq_true, if_false,
+    InvocationMode.errorPassthrough, Bool.false_eq_true, ite_false,
     GroundedDispatch.none, nonembedded, InvocationMode.expected, List.nil_append,
     List.cons_append, query] using prepared.trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, after,
@@ -4559,7 +4516,7 @@ theorem raw_producer_results_realizes (space : Space) (original : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     receiver, RecursiveMachine.resume] using (production (receiver :: stack) emitted).trans resumed
 
 theorem raw_producer_refused_realizes (space : Space) (original : Atom)
@@ -4573,7 +4530,7 @@ theorem raw_producer_refused_realizes (space : Space) (original : Atom)
   have resumed := consume_continuation space receiver [(Atom.notReducible, incoming)] stack emitted
   exact begin.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, List.isEmpty_nil,
-      if_true, List.cons_append, List.nil_append, receiver, RecursiveMachine.resume] using resumed)
+      ite_true, List.cons_append, List.nil_append, receiver, RecursiveMachine.resume] using resumed)
 
 theorem primitive_eval_realizes (space : Space) (atom : Atom) (incoming : Bindings)
     (fuel : Nat) (live : List Atom) (caller : Option Atom) (results : ResultSet)
@@ -4751,7 +4708,7 @@ theorem PrimitiveDerivation.sound {space : Space} {live : List Atom} {caller : O
       | true => simp [loop] at emitted
       | false =>
           have pair : (merged.applyFull yes (merged.resolutionFuel yes), merged) = result := by
-            simpa only [loop, Bool.false_eq_true, if_false, Option.some.injEq] using emitted
+            simpa only [loop, Bool.false_eq_true, ite_false, Option.some.injEq] using emitted
           cases pair
           obtain ⟨output, next, candidate, renewed, read⟩ :=
             unify_selected_frame_of_actual_merge matchedMember mergeMember loop input related
@@ -4879,10 +4836,10 @@ theorem PrimitiveDerivation.covered_realizes {space : Space} {live : List Atom} 
       exact Covered.primitive_chain_realizes space atom name template incoming fuel live caller raw
         child.covered_realizes covered
   | unifySuccess live caller target pattern yes no incoming fuel covered nonempty =>
-      simpa only [List.isEmpty_eq_false_iff.mpr nonempty, Bool.false_eq_true, if_false] using
+      simpa only [List.isEmpty_eq_false_iff.mpr nonempty, Bool.false_eq_true, ite_false] using
         Covered.primitive_unify_realizes space target pattern yes no incoming fuel live caller covered
   | unifyNoMatch live caller target pattern yes no incoming fuel covered empty =>
-      simpa only [empty, List.isEmpty_nil, if_true] using
+      simpa only [empty, List.isEmpty_nil, ite_true] using
         Covered.primitive_unify_realizes space target pattern yes no incoming fuel live caller covered
   | consAtom live caller head tail incoming fuel =>
       intro stack emitted
@@ -4919,8 +4876,8 @@ theorem FunctionBodyDerivation.covered_realizes {space : Space} {live : List Ato
         intro request present
         refine ⟨covered request present, ?_⟩
         cases instruction : minimalInstruction (request.2.applyFull request.1 fuel) with
-        | false => simpa only [instruction, Bool.false_eq_true, if_false] using terminal request present instruction
-        | true => simpa only [instruction, if_true] using (resumed request present instruction).covered_realizes
+        | false => simpa only [instruction, Bool.false_eq_true, ite_false] using terminal request present instruction
+        | true => simpa only [instruction, ite_true] using (resumed request present instruction).covered_realizes
       simpa only [← List.flatMap_def] using
         Covered.body_results_realizes space fuel live caller children
 termination_by fuel
@@ -5087,18 +5044,11 @@ theorem equations_realizes_map (space : Space) (original expected : Atom) (incom
       (candidates.flatMap (equationInputs incoming fuel)) live)
       (candidates.flatMap fun candidate =>
         (equationInputs incoming fuel candidate).flatMap (outputs candidate)) := by
-  have aligned : List.Forall₂ (fun candidate output =>
-      List.Forall₂ (fun request results =>
-        Realizes space (.returned original request.1 expected request.2 fuel live) results)
-        (equationInputs incoming fuel candidate) output)
-      candidates (candidates.map fun candidate =>
-        (equationInputs incoming fuel candidate).map (outputs candidate)) := by
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_same.mpr
-    intro candidate member
-    exact List.forall₂_map_right_iff.mpr (List.forall₂_same.mpr (children candidate member))
-  simpa only [List.map_map, Function.comp_def, ← List.flatMap_def] using
-    equations_realizes space original expected incoming fuel live aligned
+  have aligned := List.forall₂_flatMap_map_of_mem
+    (rel := fun (request : ResultPair) output =>
+      Realizes space (.returned original request.1 expected request.2 fuel live) output) children
+  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using
+    returns_realizes space original expected fuel live aligned
 
 namespace Covered
 
@@ -5119,7 +5069,7 @@ theorem producer_results_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     receiver] using (production (receiver :: stack) emitted).trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, receiver] using returned stack emitted))
 
@@ -5137,23 +5087,12 @@ theorem equation_produced_returns_realizes (space : Space) (original expected : 
       (candidates.flatMap fun candidate => (equationInputs incoming fuel candidate).flatMap (productions candidate)) live)
       (candidates.flatMap fun candidate => (equationInputs incoming fuel candidate).flatMap fun request =>
         (productions candidate request).flatMap (outputs candidate request)) := by
-  have grouped : List.Forall₂ (List.Forall₂ (List.Forall₂ fun completed output =>
-      Realizes space (.returned original completed.1 expected completed.2 fuel live) output))
-      (candidates.map fun candidate => (equationInputs incoming fuel candidate).map (productions candidate))
-      (candidates.map fun candidate => (equationInputs incoming fuel candidate).map fun request =>
-        (productions candidate request).map (outputs candidate request)) := by
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_map_left_iff.mpr
-    apply List.forall₂_same.mpr
-    intro candidate member
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_map_left_iff.mpr
-    apply List.forall₂_same.mpr
-    intro request present
-    exact List.forall₂_map_right_iff.mpr
-      (List.forall₂_same.mpr (children candidate member request present))
-  have joined := returns_realizes space original expected fuel live (List.rel_flatten (List.rel_flatten grouped))
-  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using joined
+  have aligned := List.forall₂_flatMap_of_mem
+    (rel := fun (completed : ResultPair) output =>
+      Realizes space (.returned original completed.1 expected completed.2 fuel live) output)
+    (fun candidate member => List.forall₂_flatMap_map_of_mem (children candidate member))
+  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using
+    returns_realizes space original expected fuel live aligned
 
 end Covered
 
@@ -5174,7 +5113,7 @@ theorem producer_results_realizes (space : Space) (original expected : Atom)
   apply begin.trans
   have nonempty := List.isEmpty_eq_false_iff.mpr present
   simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter, nonempty,
-    Bool.false_eq_true, if_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
+    Bool.false_eq_true, ite_false, InvocationMode.pendingScope, List.cons_append, List.nil_append,
     receiver] using (production (receiver :: stack) emitted).trans (resumed.trans (by
       simpa only [RecursiveMachine.resume, List.nil_append, receiver] using returned stack emitted))
 
@@ -5192,23 +5131,12 @@ theorem equation_produced_returns_realizes (space : Space) (original expected : 
       (candidates.flatMap fun candidate => (equationInputs incoming fuel candidate).flatMap (productions candidate)) live)
       (candidates.flatMap fun candidate => (equationInputs incoming fuel candidate).flatMap fun request =>
         (productions candidate request).flatMap (outputs candidate request)) := by
-  have grouped : List.Forall₂ (List.Forall₂ (List.Forall₂ fun completed output =>
-      Realizes space (.returned original completed.1 expected completed.2 fuel live) output))
-      (candidates.map fun candidate => (equationInputs incoming fuel candidate).map (productions candidate))
-      (candidates.map fun candidate => (equationInputs incoming fuel candidate).map fun request =>
-        (productions candidate request).map (outputs candidate request)) := by
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_map_left_iff.mpr
-    apply List.forall₂_same.mpr
-    intro candidate member
-    apply List.forall₂_map_right_iff.mpr
-    apply List.forall₂_map_left_iff.mpr
-    apply List.forall₂_same.mpr
-    intro request present
-    exact List.forall₂_map_right_iff.mpr
-      (List.forall₂_same.mpr (children candidate member request present))
-  have joined := returns_realizes space original expected fuel live (List.rel_flatten (List.rel_flatten grouped))
-  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using joined
+  have aligned := List.forall₂_flatMap_of_mem
+    (rel := fun (completed : ResultPair) output =>
+      Realizes space (.returned original completed.1 expected completed.2 fuel live) output)
+    (fun candidate member => List.forall₂_flatMap_map_of_mem (children candidate member))
+  simpa only [List.flatten_eq_flatMap, List.flatMap_assoc, List.flatMap_map, id_eq] using
+    returns_realizes space original expected fuel live aligned
 
 
 
@@ -5248,12 +5176,12 @@ theorem tuple_heads_realizes (space : Space) (tail : Atom) (fuel : Nat) (live : 
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, tupleBranchPlan] at stopped
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, tupleBranchPlan] at running
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space HE.GroundedDispatch.none (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, tupleBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -5320,7 +5248,7 @@ theorem untyped_tuple_realizes (space : Space) (operator : Atom) (arguments : Li
   have selection := selected.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, FirstSuccessRecursiveStrategy.select,
       FirstSuccessRecursiveStrategy.readPolicy, FirstSuccessRecursiveStrategy.noteNonFunction,
-      Atom.undefinedType, if_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
+      Atom.undefinedType, ite_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
   have interpreted := expression.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, types, value,
       List.nil_append] using selection)
@@ -5340,7 +5268,7 @@ theorem error_call_realizes (space : Space) (value expected : Atom) (incoming : 
     (.invocation (.ordinary expected) value incoming (fuel + 1) live none) stack emitted
   exact first.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      InvocationMode.errorPassthrough, nativeError, if_true, List.nil_append] using invoked)
+      InvocationMode.errorPassthrough, nativeError, ite_true, List.nil_append] using invoked)
 
 namespace Covered
 
@@ -5374,12 +5302,12 @@ theorem tuple_heads_realizes (space : Space) (tail : Atom) (fuel : Nat) (live : 
   · rintro ⟨value, bindings⟩ rest stopped stack emitted
     simp only [plan, tupleBranchPlan] at stopped
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      stopped, if_true, List.cons_append, List.nil_append] using
+      stopped, ite_true, List.cons_append, List.nil_append] using
       enter_request space (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · rintro ⟨value, bindings⟩ rest running stack emitted
     simp only [plan, tupleBranchPlan] at running
     simpa only [plan, tupleBranchPlan, FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      running, Bool.false_eq_true, if_false, List.cons_append, List.nil_append] using
+      running, Bool.false_eq_true, ite_false, List.cons_append, List.nil_append] using
       enter_request space (Task.tupleHeads tail fuel (⟨value, bindings⟩ :: rest) live) stack emitted
   · intro row replies stack emitted
     simpa only [plan, tupleBranchPlan, RecursiveMachine.resume, List.cons_append, List.nil_append] using
@@ -5451,7 +5379,7 @@ theorem untyped_tuple_realizes (space : Space) (operator : Atom) (arguments : Li
   have selection := selected.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, FirstSuccessRecursiveStrategy.select,
       FirstSuccessRecursiveStrategy.readPolicy, FirstSuccessRecursiveStrategy.noteNonFunction,
-      Atom.undefinedType, if_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
+      Atom.undefinedType, ite_true, List.map_nil, List.cons_append, List.nil_append, saved] using tupleEntered)
   have interpreted := expression.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, rawTypeLookup, types, value,
       List.nil_append] using selection)
@@ -5473,7 +5401,7 @@ theorem error_call_realizes (space : Space) (value expected : Atom) (incoming : 
         InvocationMode.errorPassthrough, nativeError])
   exact first.trans (by
     simpa only [FirstSuccessRecursiveStrategy.enter, RecursiveMachine.enter,
-      InvocationMode.errorPassthrough, nativeError, if_true, List.nil_append] using invoked)
+      InvocationMode.errorPassthrough, nativeError, ite_true, List.nil_append] using invoked)
 
 end Covered
 
@@ -6043,7 +5971,7 @@ private theorem scoped_type_alias_resolve {bindings : Bindings} {left right actu
     simp only [Bindings.resolveFull, scoped_type_class_fresh leftFresh,
       EqualityClosure.eqClassOrdered_addEquality_of_fresh leftFresh rightEdges different,
       lookups, List.findSome?_cons, assigned, Option.isNone_some, Bool.and_false,
-      Bool.false_eq_true, if_false, read]
+      Bool.false_eq_true, ite_false, read]
   · simp only [Bindings.resolveFull,
       EqualityClosure.eqClassOrdered_addEquality_of_outside_fresh
         leftFresh rightEdges different same outside, lookups, read]
@@ -6262,7 +6190,7 @@ theorem scoped_type_alias_frame {native source : Bindings} {table : TypeSubst}
             (native.boundVars.toFinset.card * (native.resolutionValueDepth + 1) + 2)
           simpa only [Bindings.resolutionFuel, Bindings.boundVars, Bindings.resolutionValueDepth,
             Bindings.addEquality, Bindings.atomScanFuel, TypeSubst.apply, TypeSubst.lookup_bind,
-            if_pos rfl, ite_true, Option.getD_some, Nat.add_assoc] using read
+            ite_eq_left rfl, ite_true, Option.getD_some, Nat.add_assoc] using read
         · have sameAt : ∀ fuel, (native.addEquality left right).applyFull (.var name) fuel =
               native.applyFull (.var name) fuel := by
             intro fuel
@@ -6947,13 +6875,13 @@ theorem TupleDerivation.sound {space : Space} {comparison : SourceBindingCompari
       obtain ⟨middle, source, middleRelated⟩ := first.sound selected present scope independentIncoming related
       cases stopped : isEmptyOrError selected.1 with
       | true =>
-          simp only [stopped, if_true, List.mem_singleton] at outputMember
+          simp only [stopped, ite_true, List.mem_singleton] at outputMember
           subst result
           exact ⟨middle, .headError head (second :: remaining) independentIncoming
             (selected.1, middle) (by simp) source
             ((Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr stopped), middleRelated⟩
       | false =>
-          simp only [stopped, Bool.false_eq_true, if_false, RecursiveTasks.tupleTail] at outputMember
+          simp only [stopped, Bool.false_eq_true, ite_false, RecursiveTasks.tupleTail] at outputMember
           obtain ⟨rest, restMember, rfl⟩ := List.mem_map.mp outputMember
           obtain ⟨output, tailSource, outputRelated⟩ :=
             (children selected present stopped).sound rest restMember middle middleRelated scope
@@ -6962,12 +6890,12 @@ theorem TupleDerivation.sound {space : Space} {comparison : SourceBindingCompari
               Bool.false_eq_true, not_false_eq_true]
           cases tailStopped : isEmptyOrError rest.1 with
           | true =>
-              simp only [if_true]
+              simp only [ite_true]
               exact ⟨output, .tailError head (second :: remaining) independentIncoming
                 (selected.1, middle) (rest.1, output) (by simp) source clean tailSource
                 ((Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr tailStopped), outputRelated⟩
           | false =>
-              simp only [Bool.false_eq_true, if_false]
+              simp only [Bool.false_eq_true, ite_false]
               have tailClean : ¬IsEmptyOrErrorRel rest.1 := by
                 simp only [Conformance.isEmptyOrErrorRel_iff_isEmptyOrError, tailStopped,
                   Bool.false_eq_true, not_false_eq_true]
@@ -8698,13 +8626,13 @@ theorem argument_tail_spec {space : Space} {dispatch : Spec.Eval.GroundedDispatc
         else (argumentPacket (head.1 :: argumentValues tail.1), tail.2)) := by
   cases packet : argumentsSucceeded tail.1 with
   | false =>
-      simp only [if_true]
+      simp only [ite_true]
       apply InterpretArgsRel.tailError _ _ _ _ _ _ _ evaluated safe continued
       intro values same
       rw [same, argumentsSucceeded_packet] at packet
       cases packet
   | true =>
-      simp only [Bool.true_eq_false, if_false]
+      simp only [Bool.true_eq_false, ite_false]
       exact InterpretArgsRel.success _ _ _ _ _ _ _ evaluated safe continued
         (argumentsSucceeded_iff.mp packet)
 
@@ -8736,7 +8664,7 @@ theorem argument_outputs_sound {space : Space} {dispatch : Spec.Eval.GroundedDis
   obtain ⟨independentHead, evaluated, headRelated⟩ := headSound head present independentIncoming related
   cases guard : head.1 != original && isEmptyOrError head.1 with
   | true =>
-      simp only [guard, if_true, List.mem_singleton] at produced
+      simp only [guard, ite_true, List.mem_singleton] at produced
       subst result
       have parts : head.1 ≠ original ∧ isEmptyOrError head.1 = true := by
         simpa only [Bool.and_eq_true, bne_iff_ne] using guard
@@ -8745,7 +8673,7 @@ theorem argument_outputs_sound {space : Space} {dispatch : Spec.Eval.GroundedDis
           ((Spec.Type.Conformance.isEmptyOrErrorRel_iff_isEmptyOrError _).mpr parts.2) parts.1,
         headRelated⟩
   | false =>
-      simp only [guard, Bool.false_eq_true, if_false, RecursiveTasks.argumentTail] at produced
+      simp only [guard, Bool.false_eq_true, ite_false, RecursiveTasks.argumentTail] at produced
       obtain ⟨tail, inTail, same⟩ := List.mem_map.mp produced
       obtain ⟨independentTail, continued, tailRelated⟩ :=
         tailSound head present guard tail inTail independentHead headRelated
@@ -8759,11 +8687,11 @@ theorem argument_outputs_sound {space : Space} {dispatch : Spec.Eval.GroundedDis
       have combined := argument_tail_spec evaluated safe continued
       cases packet : argumentsSucceeded tail.1 with
       | false =>
-          simp only [packet, if_true] at same combined
+          simp only [packet, ite_true] at same combined
           subst result
           exact ⟨independentTail, combined, tailRelated⟩
       | true =>
-          simp only [packet, Bool.true_eq_false, if_false] at same combined
+          simp only [packet, Bool.true_eq_false, ite_false] at same combined
           subst result
           exact ⟨independentTail, combined, tailRelated⟩
 
@@ -9362,7 +9290,7 @@ theorem mismatched_domain_refused (bindings : Bindings) :
   simp only [NativeArgumentControl.deliver,
     show (callerWaiting bindings).frames =
       .waiting (.evaluate (callerArgument bindings) callerPrepared) 0 :: [] from rfl]
-  rw [if_pos different]
+  rw [ite_eq_left different]
 
 /-- Refusal retains the entire controller and does not consume the forged
 charge, fresh serial or reply history. -/
@@ -9554,7 +9482,7 @@ theorem equation_argument_branches_retain_bindings :
     [.symbol "tail"] [Atom.atomType] equationCaller (controlFuel + 3) []
     (typed_equation_expression_retains_bindings_under _ rfl) safe branches
   simpa only [RecursiveTasks.argumentTail, List.map_cons, List.map_nil, argumentsSucceeded_packet,
-    Bool.true_eq_false, if_false, argumentValues_packet, ← List.flatMap_def,
+    Bool.true_eq_false, ite_false, argumentValues_packet, ← List.flatMap_def,
     List.flatMap_singleton', equationAnswers, List.flatMap_cons, List.flatMap_nil,
     List.append_nil, List.nil_append, List.cons_append, Nat.add_assoc, List.flatten_cons,
     List.flatten_nil] using realized
@@ -11170,7 +11098,7 @@ theorem rejected_argument_source (incoming : Bindings) (fuel : Nat)
   have exactReplies : argumentOutputs bad (failures incoming) (fun _ => []) = failures incoming := by
     have failed : (failure != bad && isEmptyOrError failure) = true := by decide
     simp only [argumentOutputs, failures, List.flatMap_cons, List.flatMap_nil, failed,
-      if_true, List.append_nil, List.singleton_append]
+      ite_true, List.append_nil, List.singleton_append]
   simpa only [exactReplies, Nat.add_assoc] using joined
 
 /-- A preceding selected argument remains in the independent history when a
@@ -15008,7 +14936,7 @@ private theorem tuple_cons (scope : List Atom) (head second : Atom) (tail : List
     scope head second tail state fuel [(value,next)] (fun _ => rows) first children
   have covered := TupleDerivation.Covered.cons firstCovered childrenCovered
   simpa only [tupleOutputs,List.flatMap_cons,List.flatMap_nil,List.append_nil,clean,
-    Bool.false_eq_true,if_false] using (⟨derived,covered⟩ : ∃ d, d.Covered)
+    Bool.false_eq_true,ite_false] using (⟨derived,covered⟩ : ∃ d, d.Covered)
 
 theorem queried : equationCandidates context innerLive query Atom.undefinedType incoming 4099 =
     [candidate 0,candidate 1] := by decide +kernel

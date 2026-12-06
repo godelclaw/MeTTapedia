@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Ring.Int.Defs
-import Mathlib.Algebra.Ring.BooleanRing
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Algebra.Ring.BooleanRing
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Tactic
 
 /-!
 # Graded rewriting: conservativity and support adequacy
@@ -38,6 +40,8 @@ their clause values and fixes normal forms (the fictitious jump).
   absorption equations (`harmonic_uniformised_iff`) and different one-step
   laws; the continuous-time law itself is not formalised here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -202,10 +206,10 @@ theorem denote_ne_zero_of_reachIn (noCancel : NoCancellation V) {β : ℕ} {s q 
   induction reached with
   | refl s =>
       show (if s = s then (1 : V) else 0) ≠ 0
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact noCancel.one_ne_zero
   | @stay β s normal =>
-      rw [denote_succ_of_normal step normal, if_pos rfl]
+      rw [denote_succ_of_normal step normal, ite_eq_left rfl]
       exact noCancel.one_ne_zero
   | @fire β s q p member enabled _ ih =>
       have active : ¬ IsNormal step s := fun normal => enabled (normal p member)

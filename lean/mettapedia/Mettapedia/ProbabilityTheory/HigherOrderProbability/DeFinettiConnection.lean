@@ -114,7 +114,7 @@ private lemma bernoulliProduct_bounds (θ : Theta) (xs : Fin n → Bool) :
     bernoulliProductPMF (θ : ℝ) xs ∈ Set.Icc 0 1 := by
   unfold bernoulliProductPMF
   refine ⟨Finset.prod_nonneg (fun i _ => bernoulliPMF_nonneg θ (xs i)),
-    Finset.prod_le_one (fun i _ => bernoulliPMF_nonneg θ (xs i)) ?_⟩
+    Finset.prod_le_one₀ (fun i _ => bernoulliPMF_nonneg θ (xs i)) ?_⟩
   intro i _
   cases xs i <;> simp only [bernoulliPMF, Bool.false_eq_true, ↓reduceIte] <;>
     linarith [θ.2.1, θ.2.2]
@@ -222,7 +222,7 @@ theorem pmf_map_takePrefix_eq (θ : Theta) {m n : ℕ} (hmn : m ≤ n) :
           if xs = p then pmf (n := m) θ p else 0 := by
     intro p
     by_cases hxp : xs = p
-    · rw [if_pos hxp]
+    · rw [ite_eq_left hxp]
       calc
         ∑ q : Fin d → Bool, g (Fin.append p q)
             = ∑ q : Fin d → Bool, pmf (n := m + d) θ (Fin.append p q) := by

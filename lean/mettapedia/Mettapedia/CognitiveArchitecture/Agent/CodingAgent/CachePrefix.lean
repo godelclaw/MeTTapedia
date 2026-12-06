@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Prompt-prefix caching
@@ -35,6 +37,8 @@ least as much, and a layout that is bad for the ideal cache is bad for every
 cache.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.Agent.CodingAgent.CachePrefix
@@ -58,7 +62,7 @@ theorem lcp_append_left (p x y : List α) : lcp (p ++ x) (p ++ y) = p.length + l
   induction p with
   | nil => simp
   | cons a p ih =>
-    simp only [List.cons_append, lcp, ih, List.length_cons, if_true]
+    simp only [List.cons_append, lcp, ih, List.length_cons, ite_true]
     omega
 
 theorem lcp_nil_left (y : List α) : lcp [] y = 0 := by

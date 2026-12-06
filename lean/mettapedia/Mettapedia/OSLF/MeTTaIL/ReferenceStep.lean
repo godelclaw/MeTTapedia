@@ -1,5 +1,5 @@
 import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-!
 # The reference step relation
@@ -11,7 +11,7 @@ checked by computation. The relation (`Step`) is the existence of a valid witnes
 
 A witness records:
 - for a rule step: the position of the rule in the language, the bindings from matching its left
-  side, and the evidence for its premises, in order;
+  side by the rule's reading (`matchRule`), and the evidence for its premises, in order;
 - for a freshness or relation premise: the bindings it produces, which the language's evaluator
   (`premiseStepWithEnv`) must offer;
 - for a step premise (a congruence, or a step under premise-local binders): the witness of the step
@@ -19,10 +19,14 @@ A witness records:
   and the merged bindings;
 - for a quantified premise: the evidence for its body at each element of the collection.
 
+**Matching.** A rule's left side is matched as the inverse of its instantiation (`matchRule`): each metavariable
+is bound to its value at its binding occurrence, and every other occurrence of it must meet that value's instance
+there, so repeated occurrences are compared as contextual values, not as raw subterms.
+
 **Scopes.** Every instantiation is scope-correct. A metavariable has a capture depth: the number of
 binders above its first binding site, in the rule's left side or in an earlier premise target
 (`captureSites`). A rule's reduct is its right side instantiated under the rule's binding declaration
-(`ruleReduct?`, `DeclaredInstantiation.instantiate?`): each occurrence receives the arguments the declaration
+(`ruleReduct?`, `DeclaredInstantiation.declaredReduct?`): each occurrence receives the arguments the declaration
 states, so a declaration that permutes or selects binders is read as it states. A rule without a declaration has
 the capture convention's: a value is shifted from its capture depth to the depth where it is used
 (`applyBindingsScoped`), which is instantiation under `CaptureBindingSpec.captureBindingSpec`
@@ -98,32 +102,6 @@ def captureSitesOf (matched : Pattern) (premises : List Premise) : Pattern :=
 /-- Where a rule binds its metavariables. -/
 def captureSites (rule : RewriteRule) : Pattern := captureSitesOf rule.left rule.premises
 
-/-- **The reduct of a rule** at its final bindings: its right side instantiated under its binding declaration, at
-its binding sites (`DeclaredInstantiation.instantiate?`). A rule without a declaration is read by the capture
-convention, every value shifted from its capture depth to the depth of its use (`applyBindingsScoped`). A
-declaration whose binding occurrence a bound value is no instance of gives no reduct. -/
-def ruleReduct? (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
-  match rule.bindings with
-  | none => some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
-  | some spec => DeclaredInstantiation.instantiate? rule spec (captureSites rule) bindings .right [] 0 rule.right
-
-theorem ruleReduct?_of_undeclared {rule : RewriteRule} (undeclared : rule.bindings = none) (bindings : Bindings) :
-    ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
-  simp [ruleReduct?, undeclared]
-
-/-- **A reduct reads a rule's sides, binding sites and declaration**, not its name, its variables' sorts or
-anything else of its premises. -/
-theorem ruleReduct?_congr {rule other : RewriteRule} (left : rule.left = other.left) (right : rule.right = other.right)
-    (sites : captureSites rule = captureSites other) (declared : rule.bindings = other.bindings) :
-    ruleReduct? rule = ruleReduct? other := by
-  funext bindings
-  simp only [ruleReduct?, declared, sites, right]
-  cases other.bindings with
-  | none => rfl
-  | some spec =>
-      exact DeclaredInstantiation.instantiate?_congr
-        (DeclaredInstantiation.occurrenceValue?_congr left right spec (captureSites other)) _ _ _
-
 /-- The binding sites of a schema begin with its matched side. -/
 theorem captureSitesOf_head (matched : Pattern) (premises : List Premise) :
     ∃ rest, captureSitesOf matched premises = .apply "" (matched :: rest) := by
@@ -169,39 +147,193 @@ def readsByCapture (rule : RewriteRule) : Bool :=
           (captureDepth entry.occurrence.name 0 (captureSites rule)).isSome &&
           decide (captureOf rule entry.occurrence.name ≤ entry.depth)
 
+/-- **The reduct of a rule** at its final bindings: its right side instantiated under its binding declaration, at
+its binding sites. A rule without a declaration, or with one that reads by the capture convention (`readsByCapture`),
+is read by the scope-correct applier, every value shifted from its capture depth to the depth of its use
+(`applyBindingsScoped`). A rule with any other declaration has its declared reduct at the support of its bindings
+(`DeclaredInstantiation.declaredReduct?`): the scoped instantiation at their contextual values, which gives no reduct
+when a bound value is no instance of its binding occurrence. Both are the second-order instantiation of the right
+side at the declaration, so on bindings that cover the right side the declared reduct of a declaration that reads by
+capture is the applier's (`declaredReduct?_of_readsByCapture`), and which of the two is read there is not visible. -/
+def ruleReduct? (rule : RewriteRule) (bindings : Bindings) : Option Pattern :=
+  match rule.bindings with
+  | some spec =>
+      if readsByCapture rule then some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
+      else DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
+        (DeclaredInstantiation.support (captureSites rule) bindings) bindings
+  | none => some (applyBindingsScoped (captureSites rule) bindings 0 rule.right)
+
+theorem ruleReduct?_of_undeclared {rule : RewriteRule} (undeclared : rule.bindings = none) (bindings : Bindings) :
+    ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
+  simp [ruleReduct?, undeclared]
+
 /-- **A rule read by the capture convention has the capture convention's reduct.** -/
 theorem ruleReduct?_of_readsByCapture {rule : RewriteRule} (reads : readsByCapture rule = true)
     (bindings : Bindings) :
     ruleReduct? rule bindings = some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
-  cases declared : rule.bindings with
-  | none => exact ruleReduct?_of_undeclared declared bindings
+  unfold ruleReduct?
+  split
+  · rw [ite_eq_left reads]
+  · rfl
+
+/-- **A rule whose declaration does not read by capture has its declared reduct.** -/
+theorem ruleReduct?_of_declared {rule : RewriteRule} {spec : RuleBindingSpec} (declared : rule.bindings = some spec)
+    (notByCapture : readsByCapture rule = false) (bindings : Bindings) :
+    ruleReduct? rule bindings = DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
+      (DeclaredInstantiation.support (captureSites rule) bindings) bindings := by
+  simp only [ruleReduct?, declared, notByCapture, Bool.false_eq_true, ite_false]
+
+/-- Whether a rule reads by capture reads its sides, binding sites and declaration. -/
+theorem readsByCapture_congr {rule other : RewriteRule} (left : rule.left = other.left)
+    (right : rule.right = other.right) (sites : captureSites rule = captureSites other)
+    (declared : rule.bindings = other.bindings) : readsByCapture rule = readsByCapture other := by
+  have captures : captureOf rule = captureOf other := by
+    funext name
+    simp only [captureOf, sites]
+  unfold readsByCapture
+  rw [declared]
+  cases other.bindings with
+  | none => rfl
   | some spec =>
-      simp only [readsByCapture, declared, List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
-        at reads
-      simp only [ruleReduct?, declared]
-      refine DeclaredInstantiation.instantiate?_eq_applyBindingsScoped (capture := captureOf rule) [] 0 rule.right
-        fun entry inside _ => ?_
-      obtain ⟨⟨⟨arguments, binding⟩, captured⟩, fits⟩ := reads entry inside
-      obtain ⟨depth, found⟩ := Option.isSome_iff_exists.mp captured
-      exact ⟨arguments, binding, by simp [captureOf, found], fits⟩
+      simp only [captures, sites, right, DeclaredInstantiation.bindingArguments?_congr left spec,
+        CaptureBindingSpec.arguments?_congr (first := rule) (second := other) (site := .right)
+          (by simp only [RuleBinding.sitePattern?, right]) spec]
+
+/-- **A reduct reads a rule's sides, binding sites and declaration**, not its name, its variables' sorts or
+anything else of its premises. -/
+theorem ruleReduct?_congr {rule other : RewriteRule} (left : rule.left = other.left) (right : rule.right = other.right)
+    (sites : captureSites rule = captureSites other) (declared : rule.bindings = other.bindings) :
+    ruleReduct? rule = ruleReduct? other := by
+  have reads := readsByCapture_congr left right sites declared
+  funext bindings
+  unfold ruleReduct?
+  rw [declared]
+  cases other.bindings with
+  | none => simp only [sites, right]
+  | some spec =>
+      simp only [reads, sites, right]
+      split
+      · rfl
+      · exact DeclaredInstantiation.declaredReduct?_congr left right spec _ _ _
+
+/-- **The capture declaration reads by capture.** For a rule with distinct metavariable names, each metavariable of
+whose right side is declared, captured under as many binders as its sorts give it and used under at least as many,
+the rule with `captureBindingSpec rule sorts` reads by the capture convention. -/
+theorem readsByCapture_captureBindingSpec {rule : RewriteRule} {sorts : String → List TypeExpr}
+    (distinct : (rule.typeContext.map Prod.fst).Nodup)
+    (reads : ∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right,
+      entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
+        captureDepth entry.occurrence.name 0 (captureSites rule) = some (sorts entry.occurrence.name).length ∧
+        (sorts entry.occurrence.name).length ≤ entry.depth) :
+    readsByCapture { rule with bindings := some (CaptureBindingSpec.captureBindingSpec rule sorts) } = true := by
+  have captures : ∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun name => (sorts name).length) .right [] 0
+      rule.right, captureOf rule entry.occurrence.name = (sorts entry.occurrence.name).length := by
+    intro entry inside
+    simp only [captureOf, (reads entry inside).2.1, Option.getD_some]
+  have sameOccurrences := CaptureBindingSpec.spineOccurrences_congr (first := captureOf rule)
+    (second := fun name => (sorts name).length) .right [] 0 rule.right captures
+  show (CaptureBindingSpec.spineOccurrences (captureOf rule) .right [] 0 rule.right).all (fun entry =>
+      RuleBinding.arguments? rule (CaptureBindingSpec.captureBindingSpec rule sorts) entry.occurrence.name .right
+          entry.occurrence.path ==
+        some (CaptureBindingSpec.captureSpine (captureOf rule entry.occurrence.name) entry.depth) &&
+      DeclaredInstantiation.bindingArguments? rule (CaptureBindingSpec.captureBindingSpec rule sorts)
+          (captureOf rule entry.occurrence.name) entry.occurrence.name ==
+        some (CaptureBindingSpec.captureSpine (captureOf rule entry.occurrence.name)
+          (captureOf rule entry.occurrence.name)) &&
+      (captureDepth entry.occurrence.name 0 (captureSites rule)).isSome &&
+      decide (captureOf rule entry.occurrence.name ≤ entry.depth)) = true
+  rw [sameOccurrences]
+  simp only [List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
+  intro entry inside
+  obtain ⟨declared, captured, fits⟩ := reads entry inside
+  have captureIs : captureOf rule entry.occurrence.name = (sorts entry.occurrence.name).length :=
+    captures entry inside
+  refine ⟨⟨⟨?_, ?_⟩, by simp [captured]⟩, by rw [captureIs]; exact fits⟩
+  · rw [captureIs]
+    exact CaptureBindingSpec.arguments?_captureBindingSpec distinct (.inr ⟨rfl, rfl⟩) inside declared
+  · rw [captureIs]
+    exact DeclaredInstantiation.bindingArguments?_captureBindingSpec distinct declared fun path found => by
+      rw [← captureDepth_captureSitesOf (premises := rule.premises) found]
+      exact captured
 
 /-- **Declaring the capture convention keeps a rule's meaning.** For a rule without a declaration, with distinct
-metavariable names, each bound metavariable of whose right side is declared, captured under as many binders as its
-sorts give it and used under at least as many, the reduct under `captureBindingSpec rule sorts` is the reduct the
-rule has without a declaration. -/
+metavariable names, each metavariable of whose right side is declared, captured under as many binders as its sorts
+give it and used under at least as many, the reduct under `captureBindingSpec rule sorts` is the reduct the rule has
+without a declaration. -/
 theorem ruleReduct?_captureBindingSpec {rule : RewriteRule} {sorts : String → List TypeExpr} {bindings : Bindings}
     (undeclared : rule.bindings = none) (distinct : (rule.typeContext.map Prod.fst).Nodup)
     (reads : ∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right,
-      (bindings.find? (·.1 == entry.occurrence.name)).isSome →
-        entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
+      entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
         captureDepth entry.occurrence.name 0 (captureSites rule) = some (sorts entry.occurrence.name).length ∧
         (sorts entry.occurrence.name).length ≤ entry.depth) :
     ruleReduct? { rule with bindings := some (CaptureBindingSpec.captureBindingSpec rule sorts) } bindings =
       ruleReduct? rule bindings := by
-  rw [ruleReduct?_of_undeclared undeclared]
-  exact DeclaredInstantiation.instantiate?_captureBindingSpec
-    (rule := { rule with bindings := some (CaptureBindingSpec.captureBindingSpec rule sorts) }) distinct
-    (fun _ _ found => captureDepth_captureSitesOf found) reads
+  rw [ruleReduct?_of_readsByCapture (readsByCapture_captureBindingSpec distinct reads),
+    ruleReduct?_of_undeclared undeclared]
+  rfl
+
+/-- **Bindings that cover a rule's right side**: each metavariable occurring there is bound, and a rest to a closed
+collection of its kind. -/
+def CoverRight (rule : RewriteRule) (bindings : Bindings) : Prop :=
+  ∀ entry ∈ CaptureBindingSpec.spineOccurrences (captureOf rule) .right [] 0 rule.right,
+    ∃ value, bindings.lookup entry.occurrence.name = some value ∧
+      ∀ kind, entry.restKind = some kind → ∃ elements, value = .collection kind elements none
+
+/-- **On bindings that cover the right side, the declared reduct of a declaration that reads by capture is the
+capture convention's**: both instantiate the right side at the capture spec. -/
+theorem declaredReduct?_of_readsByCapture {rule : RewriteRule} {spec : RuleBindingSpec} {bindings : Bindings}
+    (declared : rule.bindings = some spec) (reads : readsByCapture rule = true) (covers : CoverRight rule bindings) :
+    DeclaredInstantiation.declaredReduct? rule spec (captureSites rule)
+        (DeclaredInstantiation.support (captureSites rule) bindings) bindings =
+      some (applyBindingsScoped (captureSites rule) bindings 0 rule.right) := by
+  simp only [readsByCapture, declared, List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at reads
+  set support := DeclaredInstantiation.support (captureSites rule) bindings
+  set assigned := DeclaredInstantiation.assignment rule spec (captureSites rule) support bindings
+  have perEntry : ∀ entry ∈ CaptureBindingSpec.spineOccurrences (captureOf rule) .right [] 0 rule.right,
+      ∃ contextual, CaptureBindingSpec.ReadsAsApplier rule spec support assigned (captureSites rule) (captureOf rule)
+          entry contextual ∧
+        ((CaptureBindingSpec.assignedValues assigned).find? (·.1 == entry.occurrence.name)).map (·.2) =
+          (bindings.find? (·.1 == entry.occurrence.name)).map (·.2) := by
+    intro entry inside
+    obtain ⟨⟨⟨arguments, binding⟩, captured⟩, fits⟩ := reads entry inside
+    obtain ⟨value, bound, spliced⟩ := covers entry inside
+    obtain ⟨dependencies, declaredSorts, lengths⟩ := RuleBinding.arguments?_length arguments
+    have arity : dependencies.length = captureOf rule entry.occurrence.name := by
+      simpa using lengths.symm
+    obtain ⟨entryFound, foundIs, valueIs⟩ :
+        ∃ found, bindings.find? (·.1 == entry.occurrence.name) = some found ∧ found.2 = value := by
+      unfold Bindings.lookup at bound
+      cases found : bindings.find? (·.1 == entry.occurrence.name) with
+      | none => simp [found] at bound
+      | some pair => exact ⟨pair, rfl, by simpa [found] using bound⟩
+    have member := List.mem_of_find?_eq_some foundIs
+    have named : entryFound.1 = entry.occurrence.name := by simpa using List.find?_some foundIs
+    have reach := DeclaredInstantiation.reach_le_support (sites := captureSites rule) member
+    rw [named, valueIs] at reach
+    have read := DeclaredInstantiation.contextualValue?_captureSpine (rule := rule) (sites := captureSites rule)
+      (ambient := support) (value := value) declaredSorts binding arity reach
+    have assignedIs : ScopedRuleMatching.lookup assigned entry.occurrence.name =
+        some ⟨dependencies, support, value⟩ := by
+      rw [DeclaredInstantiation.lookup_assignment, foundIs]
+      simpa [← named, valueIs] using read
+    refine ⟨⟨dependencies, support, value⟩, ⟨arguments, assignedIs, arity, rfl, ?_, ?_, fits, ?_⟩, ?_⟩
+    · exact (Pattern.isWellScopedAt_iff_looseBVarRange_le _ _).mpr (by
+        have := reach
+        simp only [captureOf] at this ⊢
+        omega)
+    · obtain ⟨depth, found⟩ := Option.isSome_iff_exists.mp captured
+      simp [captureOf, found]
+    · exact spliced
+    · rw [CaptureBindingSpec.find?_assignedValues, foundIs]
+      simp only [ScopedRuleMatching.lookup, Option.map_eq_some_iff] at assignedIs
+      obtain ⟨pair, pairFound, pairValue⟩ := assignedIs
+      simp [pairFound, pairValue, valueIs]
+  unfold DeclaredInstantiation.declaredReduct? ScopedRuleMatching.reduct? ScopedRuleMatching.instantiateAt?
+  rw [CaptureBindingSpec.instantiateWith?_eq_applyBindingsScoped [] 0 rule.right
+    fun entry inside => (perEntry entry inside).imp fun _ held => held.1]
+  congr 1
+  exact CaptureBindingSpec.applyBindingsScoped_congr (captureOf rule) .right [] 0 rule.right
+    fun entry inside => (perEntry entry inside).elim fun _ held => held.2
 
 /-- **The binding sites of a quantified body**: those of the premise, with the parameter captured where
 its collection is, ahead of every other site, so it shadows an earlier binding site of its name as
@@ -396,21 +528,21 @@ inductive PremisesValid (relEnv : RelationEnv) (language : LanguageDef) :
       PremisesValid relEnv language sites initial (premise :: premises) (witness :: witnesses) final
         (.presented present)
 
-/-- **A valid step witness**: the rule at `index` matches the source, its premises hold, and the
+/-- **A valid step witness**: the rule at `index` matches the source (`matchRule`), its premises hold, and the
 target is its reduct at the final bindings (`ruleReduct?`). -/
 inductive StepValid (relEnv : RelationEnv) (language : LanguageDef) :
     Pattern → Witness → Pattern → optParam InternalBoundaryPolicy .presentation → Prop
   | rule {source target : Pattern} {index : ℕ} {rule : RewriteRule} {initial final : Bindings}
       {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchPatternForRule language rule source →
+      initial ∈ matchRule rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final →
       ruleReduct? rule final = some target →
       StepValid relEnv language source (.rule index initial witnesses) target
   | equationalRule {theory : Setoid Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchPatternForRule language rule source →
+      initial ∈ matchRule rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
         (.equational theory) →
       ruleReduct? rule final = some target →
@@ -418,7 +550,7 @@ inductive StepValid (relEnv : RelationEnv) (language : LanguageDef) :
   | presentedRule {present : Pattern → List Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchPatternForRule language rule source →
+      initial ∈ matchRule rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
         (.presented present) →
       ruleReduct? rule final = some target →
@@ -448,7 +580,7 @@ def checkStep (source : Pattern) : Witness → Option Pattern
       match language.rewrites[index]? with
       | none => none
       | some rule =>
-          if initial ∈ matchPatternForRule language rule source then
+          if initial ∈ matchRule rule source then
             (checkPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
           else none
   | _ => none
@@ -601,7 +733,7 @@ theorem checkPremise_eq_some_iff : ∀ (witness : Witness) {sites : Pattern} {bi
       | step endpoints stepped matchedMember merged =>
         rw [endpoints]
         simp only
-        rw [if_pos ⟨(checkStep_eq_some_iff step).mpr stepped, matchedMember, merged⟩]
+        rw [ite_eq_left ⟨(checkStep_eq_some_iff step).mpr stepped, matchedMember, merged⟩]
   | .rule _ _ _, sites, bindings, result, premise => by
     cases premise <;> simp only [checkPremise, reduceCtorEq, false_iff] <;> intro valid <;> cases valid
   | .forAll bodies, sites, bindings, result, premise => by

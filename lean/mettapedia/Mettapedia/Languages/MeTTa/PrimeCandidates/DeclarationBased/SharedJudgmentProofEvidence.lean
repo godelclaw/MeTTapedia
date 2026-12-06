@@ -116,11 +116,11 @@ theorem assembly_production_exact (qualified : HOLReplayQualified assembly)
         have present := (qualified.1 Γ request).mpr accepted
         rw [output] at present
         cases present
-      simp only [UniformListChartService.produce?, dif_neg rejected]
+      simp only [UniformListChartService.produce?, dite_eq_right rejected]
   | some proof =>
       have accepted := (qualified.1 Γ request).mp (by simp only [output, Option.isSome_some])
       have bound := (qualified.2 Γ request proof output).1
-      simp only [UniformListChartService.produce?, dif_pos accepted]
+      simp only [UniformListChartService.produce?, dite_eq_left accepted]
       exact congrArg some (Subtype.ext bound)
 
 theorem faithful_production (qualified : HOLReplayQualified assembly)
@@ -369,14 +369,14 @@ theorem same_application_view (Γ : HOL.Ctx BaseSort) :
   UniformListChartProofSyntax.same_intrinsic_admission Γ
 
 theorem actual_preferred : preferLeft (actual []) (detoured []) = true := by
-  change decide ((UniformListChartProofSyntax.actualProof []).nodeCount ≤
-    (UniformListChartProofSyntax.detouredProof []).nodeCount) = true
+  dsimp only [preferLeft, actual, detoured, actualRequest, UniformListChartProofSyntax.detouredRequest,
+    mapLengthClaim]
   rw [UniformListChartProofSyntax.actual_tree_nodes, UniformListChartProofSyntax.detoured_tree_nodes]
   rfl
 
 theorem detoured_not_preferred : preferLeft (detoured []) (actual []) = false := by
-  change decide ((UniformListChartProofSyntax.detouredProof []).nodeCount ≤
-    (UniformListChartProofSyntax.actualProof []).nodeCount) = false
+  dsimp only [preferLeft, actual, detoured, actualRequest, UniformListChartProofSyntax.detouredRequest,
+    mapLengthClaim]
   rw [UniformListChartProofSyntax.actual_tree_nodes, UniformListChartProofSyntax.detoured_tree_nodes]
   rfl
 

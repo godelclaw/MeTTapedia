@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ordered checked union of finite declarations
@@ -10,6 +12,8 @@ compatibility relation supplies the extensional admission contract; successful
 union retains the existing order and never invents an entry. The relation is
 explicit, allowing distinct module-origin contracts to share this operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -69,7 +73,7 @@ theorem insertCompatible?_toFinset (compatible : α → α → Bool) (entry : α
       simp
   | cons first rest ih =>
       by_cases same : entry = first
-      · simp only [insertCompatible?, if_pos same, Option.some.injEq] at inserted
+      · simp only [insertCompatible?, ite_eq_left same, Option.some.injEq] at inserted
         subst result
         simp [same]
       · cases allowed : compatible first entry with
@@ -78,7 +82,7 @@ theorem insertCompatible?_toFinset (compatible : α → α → Bool) (entry : α
             cases next : insertCompatible? compatible entry rest with
             | none => simp [insertCompatible?, same, allowed, next] at inserted
             | some tail =>
-                simp only [insertCompatible?, if_neg same, allowed, ↓reduceIte,
+                simp only [insertCompatible?, ite_eq_right same, allowed, ↓reduceIte,
                   next, Option.map_some, Option.some.injEq] at inserted
                 subst result
                 simp only [List.toFinset_cons, ih tail next, Finset.insert_comm]
@@ -90,7 +94,7 @@ theorem insertCompatible?_kept_sublist (compatible : α → α → Bool) (entry 
   | nil => exact nil_sublist _
   | cons first rest ih =>
       by_cases same : entry = first
-      · simp only [insertCompatible?, if_pos same, Option.some.injEq] at inserted
+      · simp only [insertCompatible?, ite_eq_left same, Option.some.injEq] at inserted
         subst result
         exact Sublist.refl _
       · cases allowed : compatible first entry with
@@ -99,7 +103,7 @@ theorem insertCompatible?_kept_sublist (compatible : α → α → Bool) (entry 
             cases next : insertCompatible? compatible entry rest with
             | none => simp [insertCompatible?, same, allowed, next] at inserted
             | some tail =>
-                simp only [insertCompatible?, if_neg same, allowed, ↓reduceIte,
+                simp only [insertCompatible?, ite_eq_right same, allowed, ↓reduceIte,
                   next, Option.map_some, Option.some.injEq] at inserted
                 subst result
                 exact (ih tail next).cons_cons first
@@ -116,7 +120,7 @@ theorem insertCompatible?_order (compatible : α → α → Bool) (entry : α)
       simp
   | cons first rest ih =>
       by_cases same : entry = first
-      · simp only [insertCompatible?, if_pos same, Option.some.injEq] at inserted
+      · simp only [insertCompatible?, ite_eq_left same, Option.some.injEq] at inserted
         subst result
         simp [same]
       · cases allowed : compatible first entry with
@@ -125,7 +129,7 @@ theorem insertCompatible?_order (compatible : α → α → Bool) (entry : α)
             cases next : insertCompatible? compatible entry rest with
             | none => simp [insertCompatible?, same, allowed, next] at inserted
             | some tail =>
-                simp only [insertCompatible?, if_neg same, allowed, ↓reduceIte,
+                simp only [insertCompatible?, ite_eq_right same, allowed, ↓reduceIte,
                   next, Option.map_some, Option.some.injEq] at inserted
                 subst result
                 rw [ih tail next]
@@ -229,7 +233,7 @@ theorem insertCompatible?_nodup (compatible : α → α → Bool) (entry : α)
       simp
   | cons first rest ih =>
       by_cases same : entry = first
-      · simp only [insertCompatible?, if_pos same, Option.some.injEq] at inserted
+      · simp only [insertCompatible?, ite_eq_left same, Option.some.injEq] at inserted
         subst result
         exact distinct
       · cases allowed : compatible first entry with
@@ -238,7 +242,7 @@ theorem insertCompatible?_nodup (compatible : α → α → Bool) (entry : α)
             cases next : insertCompatible? compatible entry rest with
             | none => simp [insertCompatible?, same, allowed, next] at inserted
             | some tail =>
-                simp only [insertCompatible?, if_neg same, allowed, ↓reduceIte,
+                simp only [insertCompatible?, ite_eq_right same, allowed, ↓reduceIte,
                   next, Option.map_some, Option.some.injEq] at inserted
                 subst result
                 refine nodup_cons.mpr ⟨?_, ih tail distinct.tail next⟩

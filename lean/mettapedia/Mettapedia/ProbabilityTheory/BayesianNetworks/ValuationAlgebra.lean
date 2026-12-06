@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Valuation Algebra (Scopes + Combination + Marginalization)
@@ -26,6 +28,8 @@ under the usual commutative-semiring assumptions.
 This is the algebraic core that underwrites variable elimination and
 factor-graph semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 
@@ -640,7 +644,7 @@ lemma perm_filter_partition (p : Valuation V β K → Bool) (fs : List (Valuatio
       by_cases h : p a = true
       · simp [List.filter, h, ih, List.cons_append]
       · have h' : p a = false := by
-          exact eq_false_of_ne_true h
+          exact Bool.eq_false_of_ne_true h
         have ih' : fs.Perm (fs.filter p ++ fs.filter (fun x => !p x)) := ih
         have hcons : (a :: fs).Perm (a :: (fs.filter p ++ fs.filter (fun x => !p x))) := by
           exact ih'.cons a

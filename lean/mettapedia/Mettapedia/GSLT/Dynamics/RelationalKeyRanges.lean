@@ -1,6 +1,8 @@
-import Mathlib.Data.Nat.Log
-import Lean.Elab.Tactic.Omega
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Nat.Log
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Sorted-key range partition
@@ -11,6 +13,8 @@ key ≤ target. The same midpoint recursion establishes both partitions, with
 one comparison per halving step. These are range-local laws: a column sorted
 inside one prefix need not be sorted across the entire relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +48,7 @@ theorem binaryPartition_correct (before : Nat → Bool) (lo hi : Nat)
       PartitionAt before lo hi (binaryPartition before lo hi).1 := by
     intro width
     induction width using Nat.strong_induction_on with
-    | h width ih =>
+    | ind width ih =>
       intro lo hi size bounds ordered
       rw [binaryPartition]
       split

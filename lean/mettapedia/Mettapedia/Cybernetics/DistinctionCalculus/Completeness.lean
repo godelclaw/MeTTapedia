@@ -1,8 +1,10 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Finite
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Finite
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Path lemmas and completeness for graded indistinguishability
@@ -14,6 +16,8 @@ derivable. The same simple-path infimum is the least metric extension of the
 seed. Least extensions are unique (`leastMetricExtension_unique`). HS11.05
 (the integral-quantale generalization) is not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -271,7 +275,7 @@ theorem exists_simple_le [DecidableEq V] (a : Tolerance V R) (p : List V) :
       rawPathCost a q ≤ rawPathCost a p ∧ (p ≠ [] → q ≠ []) := by
   generalize hlen : p.length = n
   induction n using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | ind n ih =>
       subst hlen
       by_cases hnd : p.Nodup
       · exact ⟨p, hnd, rfl, rfl, le_rfl, id⟩

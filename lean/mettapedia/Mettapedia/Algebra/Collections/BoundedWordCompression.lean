@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fin.Embedding
+module
+
+public import Mettapedia.Algebra.Collections.Unification
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fin.Embedding
 
 /-!
 # Finite-support compression of substitution words
@@ -11,6 +13,8 @@ The completeness witness decodes those names back to the original tokens.
 Neither the constant alphabet nor the variable type is assumed finite or
 inhabited. This auxiliary construction is not a word-unification algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,7 +53,7 @@ theorem exists_encoding (constants : Finset A) (support : Finset (A ⊕ Y)) (cap
     if found : ∃ token : support, index token = name then [(Classical.choose found).val] else []
   have lift_index (token : support) : lift (index token) = [token.val] := by
     have found : ∃ other : support, index other = index token := ⟨token, rfl⟩
-    simp only [lift, dif_pos found]
+    simp only [lift, dite_eq_left found]
     exact congrArg (fun value : support => [value.val]) (index.injective (Classical.choose_spec found))
   let foreign : A ⊕ Y → Option (constants ⊕ Fin capacity) := fun token =>
     if member : token ∈ support then some (.inr (index ⟨token, member⟩)) else none
@@ -67,15 +71,15 @@ theorem exists_encoding (constants : Finset A) (support : Finset (A ⊕ Y)) (cap
     next => cases selected
   refine ⟨{encode, lift, constant := ?_, supported := ?_, recovers := ?_}⟩
   · intro value member
-    simp only [encode, dif_pos member]
+    simp only [encode, dite_eq_left member]
   · intro token member
     cases token with
     | inl value =>
         by_cases named : value ∈ constants
-        · exact ⟨.inl ⟨value, named⟩, by simp only [encode, dif_pos named]⟩
-        · exact ⟨.inr (index ⟨.inl value, member⟩), by simp only [encode, dif_neg named, foreign, dif_pos member]⟩
+        · exact ⟨.inl ⟨value, named⟩, by simp only [encode, dite_eq_left named]⟩
+        · exact ⟨.inr (index ⟨.inl value, member⟩), by simp only [encode, dite_eq_right named, foreign, dite_eq_left member]⟩
     | inr slot =>
-        exact ⟨.inr (index ⟨.inr slot, member⟩), by simp only [encode, foreign, dif_pos member]⟩
+        exact ⟨.inr (index ⟨.inr slot, member⟩), by simp only [encode, foreign, dite_eq_left member]⟩
   · intro token code selected
     cases token with
     | inl value =>

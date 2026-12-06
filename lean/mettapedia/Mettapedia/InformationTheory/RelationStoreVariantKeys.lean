@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Keys that identify stored terms up to the names of their variables
@@ -27,6 +29,8 @@ renaming the variables injectively:
 Terms are binary trees over atoms and variables; an expression of several
 elements is the spine of its pairs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreVariantKeys
 
@@ -270,7 +274,7 @@ theorem idxOf_map_of_injOn (l : List V) (f : V → V)
         · exact h
       rw [List.map_cons, List.idxOf_cons, List.idxOf_cons, ih hxs v hv']
       simp only [beq_eq_false_iff_ne.mpr hfx, beq_eq_false_iff_ne.mpr hxv,
-        cond_false]
+        Bool.cond_false]
 
 theorem idxOf_renameInvariant : RenameInvariant (firstOccurrence (V := V)) :=
   fun l f hinj v hv => idxOf_map_of_injOn l f hinj v hv

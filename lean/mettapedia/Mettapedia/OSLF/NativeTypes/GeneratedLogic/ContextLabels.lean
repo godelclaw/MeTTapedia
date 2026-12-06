@@ -507,7 +507,7 @@ theorem listedOwn_complete (canonical : Canonical relEnv language canon domain r
     admits⟩
   rw [placed_iff own] at before
   unfold canonicalList.listedOwn at listed
-  rw [if_pos (isStateBool_of_isState termState)] at listed
+  rw [ite_eq_left (isStateBool_of_isState termState)] at listed
   split at listed
   · rename_i checks
     simp only [Bool.and_eq_true] at checks
@@ -568,8 +568,8 @@ theorem canonicalList_complete (canonical : Canonical relEnv language canon doma
     obtain ⟨sameState, sameTerm⟩ := congruent hole context presentationState termState
       (ObjectEquivalent.equivalence.symm presents)
     unfold canonicalList at listed
-    rw [if_pos (isStateBool_of_isState termState),
-      if_pos (isStateBool_of_isState (sameState.mp placedStep.1))] at listed
+    rw [ite_eq_left (isStateBool_of_isState termState),
+      ite_eq_left (isStateBool_of_isState (sameState.mp placedStep.1))] at listed
     split at listed
     · rename_i placedAdmitted
       have moved : (referenceStructure relEnv language reading).step (plug hole context term) label target :=
@@ -669,7 +669,7 @@ theorem BagForms.congruentOn (noEquations : language.equations = [])
 variable (fuel : ℕ) in
 /-- **The successors of a language with sorted bags**, context labels included. -/
 def bagSuccessors (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true) :
+    (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true) :
     Successors relEnv language .syntax :=
   canonicalSuccessors fuel List.singleton (BagForms.canonical noEquations noAlgebra)
     (BagForms.coherent noEquations noAlgebra guarded fuel) (BagForms.congruentOn noEquations noAlgebra)

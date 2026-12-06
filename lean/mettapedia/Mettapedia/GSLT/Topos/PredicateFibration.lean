@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Topos.SubobjectClassifier
-import Mettapedia.GSLT.Core.ChangeOfBase
-import Mathlib.CategoryTheory.Subfunctor.Image
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.BicartesianSq
+module
+
+public import Mettapedia.GSLT.Topos.SubobjectClassifier
+public import Mettapedia.GSLT.Core.ChangeOfBase
+public import Mathlib.CategoryTheory.Subfunctor.Image
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.BicartesianSq
 
 /-!
 # Predicate Fibration over Presheaf Categories
@@ -34,6 +36,8 @@ For a morphism f : P → Q in Psh(C):
 - Johnstone, "Sketches of an Elephant", §A.1.6
 - Our `ChangeOfBase.lean` for the general framework
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Topos
 
@@ -253,7 +257,7 @@ noncomputable def presheafChangeOfBase (C : Type u) [Category C] :
         le_iSup_of_le θ (by simp [hθ'])
       have hlower : (if θ.preimage f ≤ φ then θ else
           (⊥ : CategoryTheory.Subfunctor Y)) ≤ θ := by
-        simp only [if_pos hθ, le_refl]
+        simp only [ite_eq_left hθ, le_refl]
       exact le_trans hlower hθsup
     · simp [hθ]
   · intro X Y f φ ψ

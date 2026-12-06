@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PartialStructuralObservers
+module
+
+public import Mettapedia.OSLF.Framework.PartialStructuralObservers
 
 /-!
 # Executable structural tests at a finite-arity instrument interface
@@ -10,6 +12,8 @@ respect the already earned partial view and equation admission conditions.
 The recorded work counts the complete traversal of this procedure; it is
 not inferred from structural depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -63,7 +67,7 @@ theorem evaluate_iff (formula : Formula Symbols arity) (tree : Tree Symbols arit
           subst compared
           exact fun position => (inductionHypothesis position (arguments position)).2 (holds position)
       · change (if identical : second = constructor then _ else false) = true ↔ _
-        rw [dif_neg same]
+        rw [dite_eq_right same]
         constructor
         · intro falseTrue; cases falseTrue
         · rintro ⟨_, equalTree, _⟩

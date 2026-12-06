@@ -163,7 +163,7 @@ theorem setIdentity_mem_hsetFragment (X : ZFSet.{u}) : setIdentity X ∈ hsetFra
     exact setIdentity_sat_uip X
 
 /-- The identity structures of the set model. -/
-def setIdentities : Set IdStructure.{u + 1} := Set.range setIdentity
+noncomputable def setIdentities : Set IdStructure.{u + 1} := Set.range setIdentity
 
 theorem setIdentities_subset_thin : setIdentities.{u} ⊆ thin := by
   rintro _ ⟨X, rfl⟩
@@ -231,9 +231,9 @@ theorem not_mem_tracePiSet_const {U B b₀ b₁ : ZFSet.{u}} (transitive : U.IsT
   have χ_mem : ∀ S X, χ S X ∈ B := by
     intro S X
     by_cases hX : ∃ hX : X ∈ U, (⟨X, hX⟩ : {x // x ∈ U}) ∈ S
-    · simp only [χ, if_pos hX]
+    · simp only [χ, ite_eq_left hX]
       exact h₁
-    · simp only [χ, if_neg hX]
+    · simp only [χ, ite_eq_right hX]
       exact h₀
   let code : Set {x // x ∈ U} → {x // x ∈ U} := fun S =>
     ⟨traceLam (graph U (χ S)),
@@ -250,13 +250,13 @@ theorem not_mem_tracePiSet_const {U B b₀ b₁ : ZFSet.{u}} (transitive : U.IsT
   constructor
   · intro inS
     by_contra notInS'
-    have lhs : χ S X = b₁ := if_pos ⟨hX, inS⟩
-    have rhs : χ S' X = b₀ := if_neg fun ⟨_, h⟩ => notInS' h
+    have lhs : χ S X = b₁ := ite_eq_left ⟨hX, inS⟩
+    have rhs : χ S' X = b₀ := ite_eq_right fun ⟨_, h⟩ => notInS' h
     exact distinct (rhs.symm.trans (e.symm.trans lhs))
   · intro inS'
     by_contra notInS
-    have lhs : χ S X = b₀ := if_neg fun ⟨_, h⟩ => notInS h
-    have rhs : χ S' X = b₁ := if_pos ⟨hX, inS'⟩
+    have lhs : χ S X = b₀ := ite_eq_right fun ⟨_, h⟩ => notInS h
+    have rhs : χ S' X = b₁ := ite_eq_left ⟨hX, inS'⟩
     exact distinct (lhs.symm.trans (e.trans rhs))
 
 /-- **An impredicative universe with transitive value is proof-irrelevant.**

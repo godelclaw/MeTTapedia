@@ -63,15 +63,16 @@ noncomputable def evaluation (A : DisplayedFamily.{u, u, u, u} P)
   app world := TypeCat.ofHom fun receipt =>
     ((displayedProductAdjunction A).counit.app
       (parameterFamily (totalSpace A) Q)).app
-      ⟨world, ⟨receipt.1.1, receipt.2⟩⟩ receipt.1.2
+      ((totalSpace A).elementsMk world ⟨receipt.1.1, receipt.2⟩) receipt.1.2
   naturality := by
     intro source target arrow
     apply ConcreteCategory.hom_ext
     intro receipt
-    let sourcePoint : (totalSpace A).Elements := ⟨source, ⟨receipt.1.1, receipt.2⟩⟩
+    let sourcePoint : (totalSpace A).Elements :=
+      (totalSpace A).elementsMk source ⟨receipt.1.1, receipt.2⟩
     let targetPoint : (totalSpace A).Elements :=
-      ⟨target, (totalSpace A).map arrow ⟨receipt.1.1, receipt.2⟩⟩
-    let step : sourcePoint ⟶ targetPoint := CategoryOfElements.homMk _ _ arrow rfl
+      (totalSpace A).elementsMk target ((totalSpace A).map arrow ⟨receipt.1.1, receipt.2⟩)
+    let step : sourcePoint ⟶ targetPoint := Functor.Elements.homMk arrow rfl
     have natural := ((displayedProductAdjunction A).counit.app
       (parameterFamily (totalSpace A) Q)).naturality_apply step receipt.1.2
     exact natural
@@ -109,7 +110,9 @@ theorem displayedEvaluation_value (A : DisplayedFamily.{u, u, u, u} P)
       (generalPiEvaluation (context := Cat.of P.Elements) A
         (displayedToTotalElements A ⋙ B)).app
         (totalElementsObjectEquiv A point) function := by
-  rcases point with ⟨world, ⟨value, argument⟩⟩
+  cases point
+  rename_i world val
+  rcases val with ⟨value, argument⟩
   simp only [displayedProductAdjunction, Adjunction.ofNatIsoLeft_counit,
     NatTrans.comp_app, Functor.whiskerLeft_app, Adjunction.comp_counit_app]
   simp [Functor.whiskeringLeft, eqToIso, Equivalence.toAdjunction_counit,
@@ -147,23 +150,23 @@ theorem evaluation_baseChange (f : X ⟶ P)
   have base := presheafGeneralPi_evaluation_baseChange f A B0
   have baseValue := congrArg
     (fun k => k.app index
-      ((((CategoryOfElements.π A').ran).map regroup).app index.1 function)) base
+      ((((Functor.Elements.π A').ran).map regroup).app index.1 function)) base
   rw [displayedEvaluation_value, displayedEvaluation_value]
   rw [piSubstitutionIso_hom]
   change
     (generalPiEvaluation (context := Cat.of P.Elements) A B0).app
       ((mapPrecompElements f.mapElements A).obj index)
       (((presheafGeneralPi_formation_baseChangeIso f A B0).hom.app index.1)
-        ((((CategoryOfElements.π A').ran).map regroup).app index.1 function)) =
+        ((((Functor.Elements.π A').ran).map regroup).app index.1 function)) =
     (generalPiEvaluation (context := Cat.of X.Elements) A' B').app index function
   have regroupAt : regroup.app index = 𝟙 _ := codomainBaseChange_app f A B index
   have evaluated :
       (generalPiEvaluation (context := Cat.of X.Elements) A' B1).app index
-          ((((CategoryOfElements.π A').ran).map regroup).app index.1 function) =
+          ((((Functor.Elements.π A').ran).map regroup).app index.1 function) =
         (generalPiEvaluation (context := Cat.of X.Elements) A' B').app index function := by
     change
       (generalPiEvaluation (context := Cat.of X.Elements) A' B1).app index
-          ((((CategoryOfElements.π A').ran).map regroup).app index.1 function) =
+          ((((Functor.Elements.π A').ran).map regroup).app index.1 function) =
         regroup.app index
           ((generalPiEvaluation (context := Cat.of X.Elements) A' B').app index function)
         at naturalValue
@@ -198,14 +201,14 @@ theorem name_evaluation (f : X ⟶ P)
   let body : B'.sections := parameterSection g
   change
     ((displayedProductAdjunction A).counit.app B).app
-      ⟨world, ⟨f.app world receipt.1, receipt.2⟩⟩
-      ((piSubstitutionIso f A B).hom.app ⟨world, receipt.1⟩
-        ((lamDisplayed body).val ⟨world, receipt.1⟩)) = g.app world receipt
-  have comparison := evaluation_baseChange f A B ⟨world, receipt⟩
-    ((lamDisplayed body).val ⟨world, receipt.1⟩)
+      ((totalSpace A).elementsMk world ⟨f.app world receipt.1, receipt.2⟩)
+      ((piSubstitutionIso f A B).hom.app (X.elementsMk world receipt.1)
+        ((lamDisplayed body).val (X.elementsMk world receipt.1))) = g.app world receipt
+  have comparison := evaluation_baseChange f A B ((totalSpace A').elementsMk world receipt)
+    ((lamDisplayed body).val (X.elementsMk world receipt.1))
   have evaluated := piSectionEquiv_inverse_value A' B' (lamDisplayed body)
-    ⟨world, receipt⟩
-  have betaValue := congrArg (fun witness : B'.sections => witness.val ⟨world, receipt⟩)
+    ((totalSpace A').elementsMk world receipt)
+  have betaValue := congrArg (fun witness : B'.sections => witness.val ((totalSpace A').elementsMk world receipt))
     ((piSectionEquiv A' B').symm_apply_apply body)
   exact comparison.trans (evaluated.symm.trans betaValue)
 
@@ -250,11 +253,11 @@ theorem name_eta (A : DisplayedFamily.{u, u, u, u} P)
   ext world value
   apply Sigma.ext (by rfl)
   apply heq_of_eq
-  change (piSubstitutionIso f A B).hom.app ⟨world, value⟩
-      ((lamDisplayed (parameterSection (readParameters A Q h))).val ⟨world, value⟩) =
+  change (piSubstitutionIso f A B).hom.app (X.elementsMk world value)
+      ((lamDisplayed (parameterSection (readParameters A Q h))).val (X.elementsMk world value)) =
     (h.app world value).2
   rw [abstraction]
-  exact recovered ⟨world, value⟩
+  exact recovered (X.elementsMk world value)
 
 /-- The parameter space represents a base name together with a natural
 dependent name over that base, rather than an objectwise choice of values. -/

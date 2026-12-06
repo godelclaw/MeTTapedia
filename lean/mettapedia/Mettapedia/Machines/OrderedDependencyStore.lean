@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.OrderedDependencyIds
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.OrderedDependencyIds
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Finite ordered dependency stores
@@ -14,6 +16,8 @@ view. These operations are executable and maintain the reverse-index invariant.
 
 This is a generic store algorithm, independent of any concrete evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -227,7 +231,7 @@ theorem link_idempotent (s : Store Entry size) (reader source : Fin size) :
   · simp [link, present]
   · have included : source ∈ ((link s reader source).members reader).deps := by
       simp [link, present, setDependencies_deps]
-    rw [link, if_pos included]
+    rw [link, ite_eq_left included]
 
 def unlink (s : Store Entry size) (reader source : Fin size) : Store Entry size :=
   setDependencies s reader ((s.members reader).deps.filter fun member => member ≠ source)
@@ -857,7 +861,7 @@ theorem validated_prefix_occurrence (s : Store Entry size)
   obtain ⟨suffix, unchanged⟩ := execute_own_prefix_of_epoch_eq s actions source same
   unfold resolvePrefix
   rw [valid]
-  simp only [Bool.true_and, prefixStamp, bound, decide_true, if_true]
+  simp only [Bool.true_and, prefixStamp, bound, decide_true, ite_true]
   rw [← unchanged, List.getElem?_append_left bound]
 
 namespace Controls

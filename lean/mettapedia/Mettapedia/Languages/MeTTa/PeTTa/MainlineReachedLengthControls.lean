@@ -35,7 +35,7 @@ def freeMemory : Memory Sigma.scoped := ⟨#[.var identity none], #[]⟩
 def initialTail : FreeSpine Sigma :=
   FreeSpine.ofInspection collectionEncoding freeMemory 0 [] 0 identity rfl
 
-def openCall (name : String) : OpenCall Sigma := ⟨name, initialTail⟩
+def openCall (name : String) : OpenCall Sigma := ⟨name, initialTail, 0⟩
 
 def entry (registered : Bool) (arities : List Nat) : Callable :=
   ⟨registered, arities, false, fun _ => false, fun _ => false, false⟩
@@ -57,13 +57,13 @@ def started (name : String) (window : Nat) := run collectionEncoding fixture (op
 
 inductive Boundary where
   | pending (world : World) (next : Nat)
-  | excess (allowed : List Nat) (given : Nat)
+  | excess (allowed : List Nat) («given» : Nat)
   | other
   deriving DecidableEq
 
 def boundary : Option (Trace.Enumeration.Stop World (Stop World Fault)) → Boundary
   | some (.pending world next) => .pending world next
-  | some (.branch (.overapplication _ allowed given)) => .excess allowed given
+  | some (.branch (.overapplication _ allowed «given»)) => .excess allowed «given»
   | _ => .other
 
 theorem the_free_tail_is_selected_before_lengths :

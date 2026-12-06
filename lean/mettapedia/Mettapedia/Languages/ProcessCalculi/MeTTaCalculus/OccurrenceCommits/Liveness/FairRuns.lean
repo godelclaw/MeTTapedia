@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Prod.Lex
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Tactic
 
 /-!
 # Fair runs: weak and strong fairness, and why fairness never changes a safety result
@@ -70,6 +72,8 @@ step; it adds no reachable state (`withIdle_reachable_iff`) and is never part of
   never incremented") makes a false invariant hold on all admitted runs. Machine closure is the
   hypothesis that matters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -392,13 +396,13 @@ theorem agingChoice_some {nb : sys.NonBlocking} {s : S} {last : ι → ℕ} {i :
       ∀ j, sys.TaskEnabled (tasks j) s → waitKey last i ≤ waitKey last j := by
   unfold agingChoice at served ⊢
   by_cases some : ∃ i, sys.TaskEnabled (tasks i) s
-  · rw [dif_pos some] at served ⊢
+  · rw [dite_eq_left some] at served ⊢
     simp only [Option.some.injEq] at served
     subst served
     exact ⟨(Classical.choose_spec (Classical.choose_spec (exists_longest_waiting tasks last some)).1).1,
       (Classical.choose_spec (exists_longest_waiting tasks last some)).1,
       (Classical.choose_spec (exists_longest_waiting tasks last some)).2⟩
-  · rw [dif_neg some] at served
+  · rw [dite_eq_right some] at served
     cases served
 
 omit [DecidableEq ι] in
@@ -406,7 +410,7 @@ theorem agingChoice_none {nb : sys.NonBlocking} {s : S} {last : ι → ℕ}
     (none : (agingChoice tasks nb s last).1 = none) : ∀ i, ¬ sys.TaskEnabled (tasks i) s := by
   unfold agingChoice at none
   by_cases some : ∃ i, sys.TaskEnabled (tasks i) s
-  · rw [dif_pos some] at none
+  · rw [dite_eq_left some] at none
     cases none
   · push Not at some
     exact some

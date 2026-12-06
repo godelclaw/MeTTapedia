@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Topos.Yoneda
-import Mathlib.CategoryTheory.Sites.Sieves
-import Mathlib.CategoryTheory.Subfunctor.Sieves
-import Mathlib.CategoryTheory.Subfunctor.Subobject
-import Mathlib.CategoryTheory.Subobject.Basic
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+module
+
+public import Mettapedia.GSLT.Topos.Yoneda
+public import Mathlib.CategoryTheory.Sites.Sieves
+public import Mathlib.CategoryTheory.Subfunctor.Sieves
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Subobject Classifier for Presheaf Categories
@@ -29,6 +31,8 @@ In a presheaf topos Psh(C):
 - Mac Lane & Moerdijk, "Sheaves in Geometry and Logic", Chapter I.4
 - Johnstone, "Sketches of an Elephant", A.1.6
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Topos
 
@@ -216,7 +220,7 @@ noncomputable def natTransEquivSubfunctor (P : Cᵒᵖ ⥤ Type (max u v)) :
     ext X x
     apply Sieve.ext
     intro Z g
-    change ((subfunctorOfChi (C := C) P χ).obj (op Z) (P.map g.op x)) ↔
+    change (P.map g.op x ∈ (subfunctorOfChi (C := C) P χ).obj (op Z)) ↔
       (χ.app X x).arrows g
     change ((χ.app (op Z) (P.map g.op x)).arrows (𝟙 Z)) ↔ (χ.app X x).arrows g
     have hnat := NatTrans.naturality_apply χ g.op x

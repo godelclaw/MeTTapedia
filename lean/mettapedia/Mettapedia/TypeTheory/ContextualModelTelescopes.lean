@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Finite telescopes in a dependent model
@@ -9,6 +11,8 @@ Its variables are actual sections. A finite array of typed values can be
 checked against its dependent component types and assembled into a model
 substitution. No interpretation of a source judgment is a model field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,7 +75,7 @@ theorem atType?_eq_some_iff {Γ : K.Ctx} (value : Value K Γ) (A : K.Ty Γ)
       by_cases equal : actual = A
       · cases equal
         simp [atType?]
-      · rw [atType?, dif_neg equal]
+      · rw [atType?, dite_eq_right equal]
         constructor
         · intro impossible
           cases impossible

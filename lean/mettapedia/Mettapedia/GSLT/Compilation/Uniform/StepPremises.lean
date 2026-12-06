@@ -1,4 +1,7 @@
 import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
+import Mettapedia.GSLT.Compilation.Uniform.DirectLeftMatching
+import Mettapedia.GSLT.Compilation.Uniform.ReferenceRestMatching
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Compilation.Uniform.Instantiation
 import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 import Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
@@ -106,8 +109,8 @@ theorem lookupOrFvar_restrict (bindings : Bindings) (visible : List String) (nam
     lookupOrFvar (restrict bindings visible) name =
       if name ∈ visible then lookupOrFvar bindings name else .fvar name := by
   by_cases inside : name ∈ visible
-  · simp only [lookupOrFvar, applyBindings, find?_restrict, if_pos inside]
-  · simp only [lookupOrFvar, applyBindings, find?_restrict, if_neg inside]
+  · simp only [lookupOrFvar, applyBindings, find?_restrict, ite_eq_left inside]
+  · simp only [lookupOrFvar, applyBindings, find?_restrict, ite_eq_right inside]
 
 theorem dataOn_restrict {bindings : Bindings} (values : DataOn bindings) (visible : List String) :
     DataOn (restrict bindings visible) := by
@@ -120,14 +123,14 @@ theorem dataOn_restrict {bindings : Bindings} (values : DataOn bindings) (visibl
 theorem settled_restrict {bindings : Bindings} {rests : List String} (settled : Settled bindings rests)
     {visible : List String} (within : ∀ rest ∈ rests, rest ∈ visible) : Settled (restrict bindings visible) rests := by
   intro rest inside
-  rw [find?_restrict, if_pos (within rest inside)]
+  rw [find?_restrict, ite_eq_left (within rest inside)]
   exact settled rest inside
 
 theorem bagSettled_restrict {bindings : Bindings} {pairs : List (String × CollType)} (settled : BagSettled bindings pairs)
     {visible : List String} (within : ∀ pair ∈ pairs, pair.1 ∈ visible) :
     BagSettled (restrict bindings visible) pairs := by
   intro pair inside
-  rw [find?_restrict, if_pos (within pair inside)]
+  rw [find?_restrict, ite_eq_left (within pair inside)]
   exact settled pair inside
 
 /-- A name bindings do not bind reads as itself. -/
@@ -375,7 +378,7 @@ theorem OpenRows.here {relEnv : RelationEnv} {language : LanguageDef} {bound : L
         (∀ name ∈ bound, ∀ value, (name, value) ∈ found → value = lookupOrFvar bindings name) →
         isDataList row = true :=
   rows ⟨relation, arguments, bound⟩
-    (List.mem_append_left _ (by rw [premiseOpenQueries, if_neg opened]; exact List.mem_singleton_self _))
+    (List.mem_append_left _ (by rw [premiseOpenQueries, ite_eq_right opened]; exact List.mem_singleton_self _))
 
 /-- **The built-in equality, its left side a name bound before it, answers data wherever its arguments match**, in
 every relation environment whose own rows for it are data: the echo of the right side matches only when it is the
@@ -436,7 +439,7 @@ theorem fresh_mem {relEnv : RelationEnv} {language : LanguageDef} {bindings resu
   · rintro ⟨rfl, name, looked, checked⟩
     rw [(resolve_iff result condition.varName name).mpr looked]
     simp only
-    rw [if_pos checked]
+    rw [ite_eq_left checked]
     exact List.mem_singleton_self _
 
 /-- **The shape of a triple** (left side, right side, premises) whose instances are read off its bindings: the right
@@ -536,7 +539,7 @@ theorem find_bindParameter (bindings : Bindings) (parameter : String) (element :
   · subst same
     simp [bindParameter]
   · have notHere : (parameter == name) = false := by simpa [beq_iff_eq] using fun h => same h.symm
-    simp only [bindParameter, List.find?_cons, notHere, if_neg same, find?_filter_ne bindings same]
+    simp only [bindParameter, List.find?_cons, notHere, ite_eq_right same, find?_filter_ne bindings same]
 
 theorem lookupOrFvar_bindParameter (bindings : Bindings) (parameter : String) (element : Pattern) (name : String) :
     lookupOrFvar (bindParameter bindings parameter element) name =
@@ -544,7 +547,7 @@ theorem lookupOrFvar_bindParameter (bindings : Bindings) (parameter : String) (e
   by_cases same : name = parameter
   · subst same
     simp [lookupOrFvar, applyBindings, find_bindParameter]
-  · simp only [lookupOrFvar, applyBindings, find_bindParameter, if_neg same]
+  · simp only [lookupOrFvar, applyBindings, find_bindParameter, ite_eq_right same]
 
 theorem lookupOrFvar_of_lookup {bindings : Bindings} {name : String} {value : Pattern}
     (looked : bindings.lookup name = some value) : lookupOrFvar bindings name = value := by
@@ -583,7 +586,7 @@ theorem bindParameter_settled {bindings : Bindings} {rests : List String} (settl
     Settled (bindParameter bindings parameter element) (rests.filter (· ≠ parameter)) := by
   intro rest inside
   obtain ⟨inRests, differ⟩ := List.mem_filter.mp inside
-  rw [find_bindParameter, if_neg (by simpa using differ)]
+  rw [find_bindParameter, ite_eq_right (by simpa using differ)]
   exact settled rest inRests
 
 theorem bindParameter_bags {bindings : Bindings} {bags : List (String × CollType)} (settled : BagSettled bindings bags)
@@ -591,7 +594,7 @@ theorem bindParameter_bags {bindings : Bindings} {bags : List (String × CollTyp
     BagSettled (bindParameter bindings parameter element) (bags.filter (·.1 ≠ parameter)) := by
   intro pair inside
   obtain ⟨inBags, differ⟩ := List.mem_filter.mp inside
-  rw [find_bindParameter, if_neg (by simpa using differ)]
+  rw [find_bindParameter, ite_eq_right (by simpa using differ)]
   exact settled pair inBags
 
 theorem bindParameter_keys {bindings : Bindings} {bound : List String}
@@ -936,10 +939,12 @@ theorem splicesClose_of_within
       cases valid with
       | rule found matched passed _reduced =>
           rename_i index rule initial final witnesses
-          rw [matchPatternForRule_eq_syntactic] at matched
-          refine (closes_rule_iff found passed).mpr ⟨tripleCloses_of_within
-            (within rule (List.mem_iff_getElem?.mpr ⟨index, found⟩)) s initial final witnesses
-            (matchPattern_sound matched) passed, fun step inside => ?_⟩
+          obtain ⟨_, vectors, bags⟩ := ReferenceRestMatching.matchRule_binds matched
+          have leftSettled := bagSettled_kindedRests.mpr ⟨vectors, bags⟩
+          have finalSettled := leftSettled.extends_ (premisesValid_extends passed)
+          refine (closes_rule_iff found passed).mpr ⟨fun pair inside =>
+            finalSettled pair (within rule (List.mem_iff_getElem?.mpr ⟨index, found⟩) pair inside),
+            fun step inside => ?_⟩
           obtain ⟨u, v, stepped⟩ := stepWithin_valid passed inside
           exact ih (by have := nested_lt (index := index) (initial := initial) inside; omega) stepped
 
@@ -1396,15 +1401,15 @@ theorem premises_complete {good : Bindings → Prop} (witness : Bindings)
           have value : lookupOrFvar witness rest = .collection .vec tail none := by
             simp [lookupOrFvar, applyBindings, found]
           have atResult := agree rest (List.mem_cons_of_mem _ (restsBound rest inRests))
-          rw [lookupOrFvar_bindParameter, if_neg differ, value] at atResult
+          rw [lookupOrFvar_bindParameter, ite_eq_right differ, value] at atResult
           exact ⟨tail, CollectionMatching.find_of_lookup_collection atResult⟩
         have bodyValued : BindingsValued (bindParameter seed parameter element) (lookupOrFvar result) := by
           intro x v inside
           simp only [bindParameter, List.mem_cons, Prod.mk.injEq, List.mem_filter] at inside
           rcases inside with ⟨rfl, rfl⟩ | ⟨inSeed, notParameter⟩
-          · rw [agree x List.mem_cons_self, lookupOrFvar_bindParameter, if_pos rfl]
+          · rw [agree x List.mem_cons_self, lookupOrFvar_bindParameter, ite_eq_left rfl]
           · have differ : x ≠ parameter := by simpa using notParameter
-            rw [agree x (List.mem_cons_of_mem _ (keys x v inSeed)), lookupOrFvar_bindParameter, if_neg differ]
+            rw [agree x (List.mem_cons_of_mem _ (keys x v inSeed)), lookupOrFvar_bindParameter, ite_eq_right differ]
             exact valued x v inSeed
         obtain ⟨final, witnesses, found, -, -, -⟩ := ihBody result resultSettled
           (fun rest inside => mem_scopeOf.mpr (.inr (restsBound rest (List.mem_filter.mp inside).1)))
@@ -1429,9 +1434,23 @@ def TripleAt (left right : Pattern) (premises : List Premise) (s t : Pattern) : 
     PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
       applyBindingsScoped (captureSitesOf left premises) final 0 right = t
 
+/-- The plain triple compiler reads equal subterms for a repeated metavariable
+on the left, and constructs the right side at its capture sites. These are
+independent conditions on a binding declaration. -/
+def captureCompatible (rule : RewriteRule) : Bool :=
+  DirectLeftMatching.admits rule && readsByCapture rule
+
+theorem captureCompatible_match {rule : RewriteRule} (ok : captureCompatible rule = true)
+    (source : Pattern) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule rule source = matchPattern rule.left source :=
+  DirectLeftMatching.matchRule_eq_matchPattern (Bool.and_eq_true_iff.mp ok).1 source
+
+theorem captureCompatible_reduct {rule : RewriteRule} (ok : captureCompatible rule = true) :
+    readsByCapture rule = true := (Bool.and_eq_true_iff.mp ok).2
+
 /-- **A reference step of a language whose rules are read by the capture convention is an instance of one rule's
 triple.** -/
-theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true) {s t : Pattern} :
+theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true) {s t : Pattern} :
     Step relEnv language s t ↔
       ∃ rule ∈ language.rewrites, TripleAt relEnv language rule.left rule.right rule.premises s t := by
   constructor
@@ -1440,14 +1459,14 @@ theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rul
     | rule found matched passed reduced =>
       rename_i index rule initial final witnesses
       have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
-      rw [ruleReduct?_of_readsByCapture (byCapture rule member)] at reduced
+      rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule member))] at reduced
       cases reduced
-      rw [matchPatternForRule_eq_syntactic] at matched
+      rw [captureCompatible_match (byCapture rule member)] at matched
       exact ⟨rule, member, initial, final, witnesses, matchPattern_sound matched, passed, rfl⟩
   · rintro ⟨rule, member, initial, final, witnesses, matched, passed, rfl⟩
     obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
-    exact ⟨_, .rule found (by rw [matchPatternForRule_eq_syntactic]; exact matchPattern_iff_matchRel.mpr matched)
-      passed (ruleReduct?_of_readsByCapture (byCapture rule member) final)⟩
+    exact ⟨_, .rule found (by rw [captureCompatible_match (byCapture rule member)]; exact matchPattern_iff_matchRel.mpr matched)
+      passed (ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule member)) final)⟩
 
 /-- **A triple instance from data passes its premises at data bindings, and its target is data when it closes its
 splices**, when the steps its witnesses take keep data. -/
@@ -1493,7 +1512,7 @@ theorem triple_keys (dataRows : DataRows relEnv language)
 
 /-- **Steps of data that close their splices are data**, by the size of their witnesses. -/
 theorem stepValid_data (dataRows : DataRows relEnv language)
-    (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true)
+    (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true)
     (shapes : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises)
     (rows : ∀ rule ∈ language.rewrites, OpenRows relEnv language (names rule.left) rule.premises) :
     ∀ (n : ℕ) {witness : Witness} {s t : Pattern}, sizeOf witness < n → isData s = true →
@@ -1503,10 +1522,10 @@ theorem stepValid_data (dataRows : DataRows relEnv language)
       cases valid with
       | rule found matched passed reduced =>
         rename_i index rule initial final witnesses
-        rw [ruleReduct?_of_readsByCapture (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))] at reduced
+        rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩)))] at reduced
         cases reduced
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
-        rw [matchPatternForRule_eq_syntactic] at matched
+        rw [captureCompatible_match (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))] at matched
         exact (triple_data dataRows (shapes rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))
           (rows rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))
           (S := fun u v => ∃ w, sizeOf w < n ∧ StepValid relEnv language u w v ∧ closes language w = true)
@@ -1519,7 +1538,7 @@ theorem stepValid_data (dataRows : DataRows relEnv language)
 
 /-- **Steps of data from a source whose splices close are data.** -/
 theorem step_data (dataRows : DataRows relEnv language)
-    (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true)
+    (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true)
     (shapes : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises)
     (rows : ∀ rule ∈ language.rewrites, OpenRows relEnv language (names rule.left) rule.premises) {s t : Pattern}
     (closing : SplicesClose relEnv language s) (data : isData s = true) (stepped : Step relEnv language s t) :

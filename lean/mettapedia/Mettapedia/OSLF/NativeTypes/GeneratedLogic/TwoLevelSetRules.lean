@@ -116,7 +116,7 @@ theorem mergeBindings_alike {name : String} : ∀ (second second' acc acc' : Bin
         rw [found] at merged
         obtain ⟨hitName, hitValue⟩ := hit
         by_cases agree : hitValue = entry.2
-        · simp only [agree, beq_self_eq_true, if_true, Option.bind_some] at merged ⊢
+        · simp only [agree, beq_self_eq_true, ite_true, Option.bind_some] at merged ⊢
           exact mergeBindings_alike entries entries' acc acc' accAlike tail
             (fun hasName other member => fresh hasName other (List.mem_cons_of_mem _ member)) tailOnce merged
         · simp [agree] at merged
@@ -155,7 +155,7 @@ theorem mergeBindings_once {name : String} : ∀ (second acc : Bindings) {result
       rw [found] at merged
       obtain ⟨hitName, hitValue⟩ := hit
       by_cases agree : hitValue = entry.2
-      · simp only [agree, beq_self_eq_true, if_true, Option.bind_some] at merged
+      · simp only [agree, beq_self_eq_true, ite_true, Option.bind_some] at merged
         exact mergeBindings_once entries acc accOnce tailOnce
           (fun hasName other member => fresh hasName other (List.mem_cons_of_mem _ member)) merged
       · simp [agree] at merged
@@ -231,18 +231,18 @@ theorem copies_transfer {language : LanguageDef} {sort : String} {width : ℕ} {
       rw [arrange_mem, List.count_pos_iff]
     by_cases member : value ∈ values
     · have positive := inValues.mp member
-      simp only [member, if_true, extra]
+      simp only [member, ite_true, extra]
       constructor
       · intro small
-        simp only [small, if_true]
+        simp only [small, ite_true]
         omega
       · intro large
-        simp only [show ¬ (terms.map BagForms.sortBags).count value ≤ patterns.length by omega, if_false]
+        simp only [show ¬ (terms.map BagForms.sortBags).count value ≤ patterns.length by omega, ite_false]
         omega
     · have zero : (terms.map BagForms.sortBags).count value = 0 := by
         by_contra nonzero
         exact member (inValues.mpr (by omega))
-      simp only [member, if_false, zero]
+      simp only [member, ite_false, zero]
       exact ⟨fun _ => trivial, fun impossible => absurd impossible (Nat.not_lt_zero _)⟩
   obtain ⟨bindings', bag', sameBindings, captures⟩ := flat_transfer patterns rest terms (values ++ copies) bindings flat
     termsHold othersCanonical covers bag
@@ -335,7 +335,7 @@ theorem mem_of_mergeBindings : ∀ (second first : Bindings) {combined : Binding
     | some hit =>
       rw [found] at merged
       by_cases agree : hit.2 = head.2
-      · simp only [agree, beq_self_eq_true, if_true, Option.bind_some] at merged
+      · simp only [agree, beq_self_eq_true, ite_true, Option.bind_some] at merged
         rcases mem_of_mergeBindings tail first merged entry member with inFirst | inTail
         · exact Or.inl inFirst
         · exact Or.inr (List.mem_cons_of_mem _ inTail)
@@ -811,17 +811,17 @@ theorem exists_right_of_forall₂ {α β : Type} {relation : α → β → Prop}
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (matchPattern_iff_matchRel)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 
 /-- **A two-level set language**: a hereditary set language whose rules rewrite a set at the root, with fewer than
 `bound` element patterns, each a metavariable, a closed canonical term or a set pattern of at most `width` flat
-elements, with distinct names and no premises. -/
+elements, with distinct names and no premises, both sides read by the capture convention. -/
 structure TwoLevelSetLanguage (language : LanguageDef) (carrier : GrammarRule) (width bound : ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length + 1 ≤ bound ∧ (∀ pattern ∈ patterns, TwoLevelElement language carrier.category width pattern) ∧
     (rest.toList ++ patternNamesList patterns).Nodup ∧ rule.premises = []
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 variable {relEnv : RelationEnv} {carrier : GrammarRule} {bound : ℕ}
 
@@ -959,12 +959,13 @@ theorem twoLevel_coherent (lang : TwoLevelSetLanguage language carrier width bou
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     obtain ⟨patterns, rest, leftIs, short, elements, distinct, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
     rw [noPremises] at premises
     cases premises
-    rw [matchPatternForRule_eq_syntactic, leftIs] at matched
+    rw [matchRule_eq_matchPattern plain, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -990,8 +991,8 @@ theorem twoLevel_coherent (lang : TwoLevelSetLanguage language carrier width bou
       have shown : Pattern.collection .hashSet grouped none ∈ twoLevelPresentations width bound (set values) := by
         simp only [set, twoLevelPresentations, List.mem_map]
         exact ⟨grouped, groupedListed, rfl⟩
-      have matchedFinal : bindings'' ∈ matchPatternForRule language rule (.collection .hashSet grouped none) := by
-        rw [matchPatternForRule_eq_syntactic, leftIs]
+      have matchedFinal : bindings'' ∈ matchRule rule (.collection .hashSet grouped none) := by
+        rw [matchRule_eq_matchPattern plain, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) matched'')
       have fired := StepValid.rule (relEnv := relEnv) found matchedFinal (by rw [noPremises]; exact .nil _)
         (ruleReduct?_of_readsByCapture reads _)

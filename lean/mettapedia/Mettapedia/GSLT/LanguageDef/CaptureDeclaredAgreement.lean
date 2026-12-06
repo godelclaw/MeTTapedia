@@ -38,7 +38,7 @@ on it.
 
 A match binds only metavariables of its matched side (`matchRel_names`), and sorted bindings bind every metavariable
 of the instances (`bound_of_sortedBindings`), so every metavariable of an instance occurs on its matched side
-(`mem_schemaVariables_of_sorted`), as a typing against a declaration requires.
+(`mem_freeFvarNames_of_sorted`), as a typing against a declaration requires.
 -/
 
 set_option autoImplicit false
@@ -56,7 +56,8 @@ open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (captureSpine captureSpine_lengt
   spineOccurrences spineOccurrencesList dependencies?_captureBindingSpec arguments?_captureBindingSpec)
 open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (firstOccurrence? firstOccurrenceList? firstOccurrence?_entry
   bindingArguments? bindingArguments?_captureBindingSpec captureDepth_of_firstOccurrence?)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? captureSites)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct? captureSites captureOf readsByCapture
+  ruleReduct?_of_readsByCapture)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule orientedRule_typeContext exchangeSite
   exchangeOccurrence exchangeBindings)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule applyBindingsForRule_eq_syntactic)
@@ -112,25 +113,25 @@ theorem suffix_of_argumentsTyped_captureSpine {sorts bound : List TypeExpr}
 mutual
 /-- **A metavariable of a pattern has a first occurrence there.** -/
 theorem firstOccurrence?_of_mem (name : String) :
-    ∀ (pattern : Pattern), name ∈ pattern.schemaVariables → ∃ path, firstOccurrence? name pattern = some path
-  | .bvar _, member => by simp [Pattern.schemaVariables] at member
+    ∀ (pattern : Pattern), name ∈ pattern.freeFvarNames → ∃ path, firstOccurrence? name pattern = some path
+  | .bvar _, member => by simp [Pattern.freeFvarNames] at member
   | .fvar other, member => by
-      simp only [Pattern.schemaVariables, List.mem_singleton] at member
+      simp only [Pattern.freeFvarNames, List.mem_singleton] at member
       subst member
       exact ⟨[], by simp [firstOccurrence?]⟩
   | .apply _ arguments, member => by
       simpa only [firstOccurrence?] using
-        firstOccurrenceList?_of_mem name 0 arguments (by simpa only [Pattern.schemaVariables] using member)
+        firstOccurrenceList?_of_mem name 0 arguments (by simpa only [Pattern.freeFvarNames] using member)
   | .lambda _ body, member => by
       obtain ⟨path, found⟩ :=
-        firstOccurrence?_of_mem name body (by simpa only [Pattern.schemaVariables] using member)
+        firstOccurrence?_of_mem name body (by simpa only [Pattern.freeFvarNames] using member)
       exact ⟨0 :: path, by simp [firstOccurrence?, found]⟩
   | .multiLambda _ _ body, member => by
       obtain ⟨path, found⟩ :=
-        firstOccurrence?_of_mem name body (by simpa only [Pattern.schemaVariables] using member)
+        firstOccurrence?_of_mem name body (by simpa only [Pattern.freeFvarNames] using member)
       exact ⟨0 :: path, by simp [firstOccurrence?, found]⟩
   | .subst body replacement, member => by
-      simp only [Pattern.schemaVariables, List.mem_append] at member
+      simp only [Pattern.freeFvarNames, List.mem_append] at member
       simp only [firstOccurrence?]
       cases found : firstOccurrence? name body with
       | some path => exact ⟨0 :: path, rfl⟩
@@ -142,7 +143,7 @@ theorem firstOccurrence?_of_mem (name : String) :
           · obtain ⟨path, found'⟩ := firstOccurrence?_of_mem name replacement inReplacement
             exact ⟨1 :: path, by simp [found']⟩
   | .collection _ elements rest, member => by
-      simp only [Pattern.schemaVariables, List.mem_append] at member
+      simp only [Pattern.freeFvarNames, List.mem_append] at member
       simp only [firstOccurrence?]
       cases found : firstOccurrenceList? name 0 elements with
       | some path => exact ⟨path, rfl⟩
@@ -160,11 +161,11 @@ theorem firstOccurrence?_of_mem (name : String) :
 
 /-- The ordered companion. -/
 theorem firstOccurrenceList?_of_mem (name : String) :
-    ∀ (start : Nat) (patterns : List Pattern), name ∈ Pattern.schemaVariablesList patterns →
+    ∀ (start : Nat) (patterns : List Pattern), name ∈ Pattern.freeFvarNamesList patterns →
       ∃ path, firstOccurrenceList? name start patterns = some path
-  | _, [], member => by simp [Pattern.schemaVariablesList] at member
+  | _, [], member => by simp [Pattern.freeFvarNamesList] at member
   | start, pattern :: patterns, member => by
-      simp only [Pattern.schemaVariablesList, List.mem_append] at member
+      simp only [Pattern.freeFvarNamesList, List.mem_append] at member
       simp only [firstOccurrenceList?]
       cases found : firstOccurrence? name pattern with
       | some path => exact ⟨start :: path, rfl⟩
@@ -177,7 +178,7 @@ theorem firstOccurrenceList?_of_mem (name : String) :
 end
 
 /-- A metavariable of a pattern is captured there. -/
-theorem captureDepth_isSome_of_mem {name : String} {pattern : Pattern} (member : name ∈ pattern.schemaVariables)
+theorem captureDepth_isSome_of_mem {name : String} {pattern : Pattern} (member : name ∈ pattern.freeFvarNames)
     (depth : Nat) : (captureDepth name depth pattern).isSome := by
   obtain ⟨_, found⟩ := firstOccurrence?_of_mem name pattern member
   exact captureDepth_of_firstOccurrence? found
@@ -187,41 +188,41 @@ theorem captureDepth_isSome_of_mem {name : String} {pattern : Pattern} (member :
 mutual
 /-- **A match binds only metavariables of its schema.** -/
 theorem matchRel_names : ∀ {pattern term : Pattern} {bindings : Bindings}, MatchRel pattern term bindings →
-    ∀ entry ∈ bindings, entry.1 ∈ pattern.schemaVariables
+    ∀ entry ∈ bindings, entry.1 ∈ pattern.freeFvarNames
   | _, _, _, .fvar, entry, member => by
       simp only [List.mem_singleton] at member
       subst member
-      simp [Pattern.schemaVariables]
+      simp [Pattern.freeFvarNames]
   | _, _, _, .bvar, _, member => by cases member
   | _, _, _, .apply arguments _, entry, member => by
-      simpa only [Pattern.schemaVariables] using matchArgsRel_names arguments entry member
+      simpa only [Pattern.freeFvarNames] using matchArgsRel_names arguments entry member
   | _, _, _, .lambda body, entry, member => by
-      simpa only [Pattern.schemaVariables] using matchRel_names body entry member
+      simpa only [Pattern.freeFvarNames] using matchRel_names body entry member
   | _, _, _, .multiLambda body, entry, member => by
-      simpa only [Pattern.schemaVariables] using matchRel_names body entry member
+      simpa only [Pattern.freeFvarNames] using matchRel_names body entry member
   | _, _, _, .collection _ bag, entry, member => by
-      simpa only [Pattern.schemaVariables] using matchBagRel_names bag entry member
+      simpa only [Pattern.freeFvarNames] using matchBagRel_names bag entry member
   | _, _, _, .vector arguments, entry, member => by
-      simpa [Pattern.schemaVariables] using matchArgsRel_names arguments entry member
+      simpa [Pattern.freeFvarNames] using matchArgsRel_names arguments entry member
   | _, _, _, .vectorRest arguments merged, entry, member => by
-      simp only [Pattern.schemaVariables, List.mem_append]
+      simp only [Pattern.freeFvarNames, List.mem_append]
       rcases List.mem_append.mp (merge_members merged member) with fromPrefix | fromRest
       · exact .inl (matchArgsRel_names arguments entry fromPrefix)
       · simp only [List.mem_singleton] at fromRest
         subst fromRest
         simp
   | _, _, _, .subst body replacement merged, entry, member => by
-      simp only [Pattern.schemaVariables, List.mem_append]
+      simp only [Pattern.freeFvarNames, List.mem_append]
       rcases List.mem_append.mp (merge_members merged member) with inBody | inReplacement
       · exact .inl (matchRel_names body entry inBody)
       · exact .inr (matchRel_names replacement entry inReplacement)
 
 /-- The ordered companion: a match of argument lists binds only metavariables of the schemas. -/
 theorem matchArgsRel_names : ∀ {patterns terms : List Pattern} {bindings : Bindings},
-    MatchArgsRel patterns terms bindings → ∀ entry ∈ bindings, entry.1 ∈ Pattern.schemaVariablesList patterns
+    MatchArgsRel patterns terms bindings → ∀ entry ∈ bindings, entry.1 ∈ Pattern.freeFvarNamesList patterns
   | _, _, _, .nil, _, member => by cases member
   | _, _, _, .cons head tail merged, entry, member => by
-      simp only [Pattern.schemaVariablesList, List.mem_append]
+      simp only [Pattern.freeFvarNamesList, List.mem_append]
       rcases List.mem_append.mp (merge_members merged member) with inHead | inTail
       · exact .inl (matchRel_names head entry inHead)
       · exact .inr (matchArgsRel_names tail entry inTail)
@@ -229,14 +230,14 @@ theorem matchArgsRel_names : ∀ {patterns terms : List Pattern} {bindings : Bin
 /-- The multiset companion: a bag match binds only metavariables of the element schemas and the rest. -/
 theorem matchBagRel_names : ∀ {patterns : List Pattern} {rest : Option String} {kind : CollType}
     {terms : List Pattern} {bindings : Bindings}, MatchBagRel patterns rest kind terms bindings →
-      ∀ entry ∈ bindings, entry.1 ∈ Pattern.schemaVariablesList patterns ++ rest.toList
+      ∀ entry ∈ bindings, entry.1 ∈ Pattern.freeFvarNamesList patterns ++ rest.toList
   | _, _, _, _, _, .nilNoRest, _, member => by cases member
   | _, _, _, _, _, .nilRest, entry, member => by
       simp only [List.mem_singleton] at member
       subst member
-      simp [Pattern.schemaVariablesList]
+      simp [Pattern.freeFvarNamesList]
   | _, _, _, _, _, .cons _ _ head tail merged, entry, member => by
-      simp only [Pattern.schemaVariablesList, List.append_assoc, List.mem_append]
+      simp only [Pattern.freeFvarNamesList, List.append_assoc, List.mem_append]
       rcases List.mem_append.mp (merge_members merged member) with inHead | inTail
       · exact .inl (matchRel_names head entry inHead)
       · exact .inr (List.mem_append.mp (matchBagRel_names tail entry inTail))
@@ -262,11 +263,11 @@ theorem bound_of_sortedBindings {language : LanguageDef} {bound : List TypeExpr}
       exact ⟨value, List.mem_of_find?_eq_some found⟩
 
 /-- **The metavariables a match sorts are metavariables of the matched side.** -/
-theorem mem_schemaVariables_of_sorted {language : LanguageDef} {bound : List TypeExpr} {scope : BinderScope}
+theorem mem_freeFvarNames_of_sorted {language : LanguageDef} {bound : List TypeExpr} {scope : BinderScope}
     {typeContext : List (String × TypeExpr)} {pattern source : Pattern} {bindings : Bindings}
     (matched : bindings ∈ matchPattern pattern source)
     (sorted : SortedBindings language FreeTypeContext.empty bound scope typeContext bindings) :
-    ∀ entry ∈ typeContext, entry.1 ∈ pattern.schemaVariables := by
+    ∀ entry ∈ typeContext, entry.1 ∈ pattern.freeFvarNames := by
   intro entry member
   obtain ⟨value, bound⟩ := bound_of_sortedBindings sorted entry member
   exact matchRel_names (matchPattern_iff_matchRel.mp matched) (entry.1, value) bound
@@ -395,12 +396,12 @@ theorem weakeningRest_of_declared
         arguments? rule spec name .right path = some (captureSpine (sorts name).length bound.length)) →
       ScopedRestHasType (weakeningContext sorts (instanceContext rule)) bound kind elementType rest
   | none, _, _ => trivial
-  | some name, @DeclaredRestHasType.some _ _ _ _ _ _ _ deps args declaredSort found given typed, spines => by
+  | some name, @DeclaredRestHasType.some _ _ _ _ _ _ _ deps args declaredSort found «given» typed, spines => by
       have isDeclared := declared_of_instanceContext declaredSort
       rw [dependencies _ isDeclared] at found
       cases found
-      rw [spines name rfl isDeclared] at given
-      cases given
+      rw [spines name rfl isDeclared] at «given»
+      cases «given»
       exact weakeningContext_of_suffix (suffix_of_argumentsTyped_captureSpine typed) declaredSort
 
 mutual
@@ -504,13 +505,13 @@ theorem weakening_of_declaredHasType
             some (captureSpine (sorts entry.occurrence.name).length entry.depth)) →
       ScopedHasType language (weakeningContext sorts (instanceContext rule)) bound pattern type
   | _, _, _, _, .bvar lookup, _ => .bvar lookup
-  | path, bound, _, _, @DeclaredHasType.fvar _ _ _ _ _ name _ deps args declaredSort found given typed, spines => by
+  | path, bound, _, _, @DeclaredHasType.fvar _ _ _ _ _ name _ deps args declaredSort found «given» typed, spines => by
       have isDeclared := declared_of_instanceContext declaredSort
       rw [dependencies _ isDeclared] at found
       cases found
       rw [show arguments? rule spec name .right path = some (captureSpine (sorts name).length bound.length) from
-        spines _ (List.mem_singleton_self _) isDeclared] at given
-      cases given
+        spines _ (List.mem_singleton_self _) isDeclared] at «given»
+      cases «given»
       exact .fvar (weakeningContext_of_suffix (suffix_of_argumentsTyped_captureSpine typed) declaredSort)
   | _, _, _, _, .constructor member notBare arguments, spines =>
       .constructor member notBare (weakeningArguments_of_declared dependencies arguments
@@ -671,7 +672,7 @@ substitution. -/
 theorem declaredTyping_of_ruleTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} (typed : RuleTyping language rule scope type)
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
-    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.schemaVariables)
+    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames)
     (substitutionFree : noExplicitSubst rule.right = true)
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule scope))
     (sameArguments : arguments? rule spec = arguments? rule (captureBindingSpec rule scope)) :
@@ -781,11 +782,15 @@ theorem ruleReduct?_of_capture {language : LanguageDef} {rule : RewriteRule} {sp
   have bindingSame : bindingArguments? rule spec = bindingArguments? rule (captureBindingSpec rule sorts) := by
     funext capture name
     simp only [bindingArguments?, sameArguments]
-  simp only [ruleReduct?, declared]
-  rw [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.instantiate?_eq_applyBindingsScoped
-    (capture := fun name => (sorts name).length) [] 0 rule.right fun entry inside _ => ?_]
-  · exact congrArg some (applyBindingsScoped_congr sites bindings 0 rule.right)
-  · obtain ⟨binders, sort, length, lookup⟩ :=
+  have facts : ∀ entry ∈ spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right,
+      arguments? rule spec entry.occurrence.name .right entry.occurrence.path =
+          some (captureSpine (sorts entry.occurrence.name).length entry.depth) ∧
+        bindingArguments? rule spec (sorts entry.occurrence.name).length entry.occurrence.name =
+          some (captureSpine (sorts entry.occurrence.name).length (sorts entry.occurrence.name).length) ∧
+        captureDepth entry.occurrence.name 0 (captureSites rule) = some (sorts entry.occurrence.name).length ∧
+        (sorts entry.occurrence.name).length ≤ entry.depth := by
+    intro entry inside
+    obtain ⟨binders, sort, length, lookup⟩ :=
       ScopedHasType.occurrence_answered (fun name => (sorts name).length) .right typedRight [] entry inside
     obtain ⟨suffix, declaredSort⟩ := weakeningContext_eq_some lookup
     have isDeclared := declared_of_instanceContext declaredSort
@@ -797,6 +802,19 @@ theorem ruleReduct?_of_capture {language : LanguageDef} {rule : RewriteRule} {sp
       exact bindingArguments?_captureBindingSpec distinct isDeclared fun _ _ => capturedHere
     · rw [← length]
       exact suffix.length_le
+  have captures : ∀ entry ∈ spineOccurrences (fun name => (sorts name).length) .right [] 0 rule.right,
+      captureOf rule entry.occurrence.name = (sorts entry.occurrence.name).length := fun entry inside => by
+    simp only [captureOf, (facts entry inside).2.2.1, Option.getD_some]
+  have reads : readsByCapture rule = true := by
+    unfold readsByCapture
+    rw [declared, Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences_congr .right [] 0 rule.right captures]
+    simp only [List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
+    intro entry inside
+    obtain ⟨atUse, atBinding, capturedAt, fits⟩ := facts entry inside
+    rw [captures entry inside]
+    exact ⟨⟨⟨atUse, atBinding⟩, by simp [capturedAt]⟩, fits⟩
+  rw [ruleReduct?_of_readsByCapture reads]
+  exact congrArg some (applyBindingsScoped_congr sites bindings 0 rule.right)
 
 /-! ## The typing agreement -/
 
@@ -807,7 +825,7 @@ substitution. -/
 theorem declaredTyping_captureBindingSpec {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope}
     {type : TypeExpr} (typed : RuleTyping language rule scope type)
     (distinct : (rule.typeContext.map Prod.fst).Nodup)
-    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.schemaVariables)
+    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames)
     (substitutionFree : noExplicitSubst rule.right = true) :
     DeclaredTyping language { rule with bindings := some (captureBindingSpec rule scope) }
       (captureBindingSpec rule scope) scope type :=
@@ -882,7 +900,7 @@ theorem declared_of_oriented {language : LanguageDef} {rule : RewriteRule} {spec
     (sameDependencies : dependencies? spec = dependencies? (captureBindingSpec rule scope))
     (sameArguments : arguments? rule spec = arguments? rule (captureBindingSpec rule scope))
     (typed : RuleTyping language rule scope type)
-    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.schemaVariables) (bindings : Bindings) :
+    (bound : ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames) (bindings : Bindings) :
     DeclaredTyping language rule spec scope type ∧
       ruleReduct? rule bindings = some (applyRuleBindings rule bindings) :=
   ⟨declaredTyping_of_ruleTyping typed distinct bound substitutionFree sameDependencies sameArguments,
@@ -890,6 +908,64 @@ theorem declared_of_oriented {language : LanguageDef} {rule : RewriteRule} {spec
       (typed.right.mono weakeningContext_of_ruleUseContext)
       (fun entry member => RuleTyping.captureDepth_left_eq typed (captureDepth_isSome_of_mem (bound entry member) 0))
       bindings⟩
+
+/-- **A left side typed in a capture context reads by capture**, without a declaration or under one that reads as its
+capture declaration: every left occurrence sits under its scope, which is its capture depth, and receives its capture
+spine there, as its binding occurrence does. So the reference match of such a rule is the plain match
+(`ReferenceStep.matchRule_eq_matchPattern`). -/
+theorem leftByCapture_of_ruleTyping {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope}
+    {type : TypeExpr} (typed : RuleTyping language rule scope type) (distinct : (rule.typeContext.map Prod.fst).Nodup)
+    (reading : ∀ spec, rule.bindings = some spec → arguments? rule spec = arguments? rule (captureBindingSpec rule scope)) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture rule = true := by
+  -- Every left occurrence is answered by the capture context, under its scope.
+  have answered : ∀ entry ∈ spineOccurrences (fun name => (scope name).length) .left [] 0 rule.left,
+      entry.depth = (scope entry.occurrence.name).length ∧
+        entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
+        captureDepth entry.occurrence.name 0 rule.left = some (scope entry.occurrence.name).length := by
+    intro entry inside
+    obtain ⟨binders, sort, length, lookup⟩ := ScopedHasType.occurrence_answered _ .left typed.left [] entry inside
+    obtain ⟨atScope, declaredSort⟩ := captureContext_eq_some lookup
+    have member := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.mem_freeFvarNames_of_mem_spineOccurrences _ .left [] 0 rule.left entry inside
+    refine ⟨by rw [← length, atScope], ?_, RuleTyping.captureDepth_left_eq typed (captureDepth_isSome_of_mem member 0)⟩
+    exact List.mem_map.mpr ⟨_, mem_typeContext_of_instanceContext (mem_of_ofList_eq_some declaredSort), rfl⟩
+  have sameOccurrences : spineOccurrences (Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftCapture rule) .left [] 0 rule.left =
+      spineOccurrences (fun name => (scope name).length) .left [] 0 rule.left :=
+    Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences_congr .left [] 0 rule.left fun entry inside => by
+      simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftCapture, (answered entry inside).2.2, Option.getD_some]
+  simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture, sameOccurrences, List.all_eq_true,
+    Bool.and_eq_true, beq_iff_eq]
+  intro entry inside
+  obtain ⟨depthIs, declared, captured⟩ := answered entry inside
+  refine ⟨by rw [captured, depthIs], ?_⟩
+  cases bound : rule.bindings with
+  | none => rfl
+  | some spec =>
+      -- Every left occurrence receives its capture spine, the binding occurrence included.
+      have spineAt : ∀ other ∈ spineOccurrences (fun name => (scope name).length) .left [] 0 rule.left,
+          arguments? rule spec other.occurrence.name .left other.occurrence.path =
+            some (captureSpine other.depth other.depth) := by
+        intro other otherInside
+        obtain ⟨otherDepth, otherDeclared, -⟩ := answered other otherInside
+        rw [reading spec bound, arguments?_captureBindingSpec distinct (.inl ⟨rfl, rfl⟩) otherInside otherDeclared,
+          otherDepth]
+      have member := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.mem_freeFvarNames_of_mem_spineOccurrences _ .left
+        [] 0 rule.left entry inside
+      obtain ⟨path, first⟩ := firstOccurrence?_of_mem entry.occurrence.name rule.left member
+      obtain ⟨binding, bindingInside, named, pathIs, bindingCaptured⟩ :=
+        firstOccurrence?_entry (fun name => (scope name).length) .left entry.occurrence.name [] 0 rule.left first
+      have bindingDepth : binding.depth = entry.depth := by
+        rw [captured, ← depthIs] at bindingCaptured
+        exact (Option.some.inj bindingCaptured).symm
+      dsimp only
+      unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.receivesCaptureBinders
+      rw [spineAt entry inside]
+      simp only [Bool.and_eq_true, beq_iff_eq]
+      refine ⟨?_, ?_⟩
+      · have bindingArguments := spineAt binding bindingInside
+        rw [named, pathIs, List.nil_append, bindingDepth] at bindingArguments
+        simp only [bindingArguments?, first, bindingArguments]
+      · rw [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.variableSpine?_captureSpine]
+        exact decide_eq_true (List.Perm.refl _)
 
 /-- **An orientation typed against a declaration that reads as its capture declaration** is typed by the capture
 convention, and its reduct is the capture convention's. -/
@@ -980,7 +1056,7 @@ theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {
   rw [premiseFree] at premises
   cases premises
   rw [applyBindingsForRule_eq_syntactic] at applied
-  have occurs := mem_schemaVariables_of_sorted matched sorted
+  have occurs := mem_freeFvarNames_of_sorted matched sorted
   by_cases sidesBinderFree : (binderFree equation.left && binderFree equation.right) = true
   · have raw : readsRaw (captureDeclared equation sorts) = true := by
       simp [readsRaw, captureDeclared, sidesBinderFree]
@@ -1004,15 +1080,23 @@ theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {
         obtain ⟨declaredTyped, reduct⟩ := declared_of_oriented
           (rule := orientedRule (captureDeclared equation sorts) .forward) rfl premiseFree distinct substitutionFree
           rfl rfl ⟨typed.left, typed.right, typed.canonical⟩ occurs _
-        exact .declared (orientation := .forward) member notRaw premiseFree rfl object matched declaredTyped sorted
-          spliced (reduct.trans (congrArg some applied))
+        have reads := leftByCapture_of_ruleTyping (rule := orientedRule (captureDeclared equation sorts) .forward)
+          ⟨typed.left, typed.right, typed.canonical⟩ distinct fun _ declared => by cases declared; rfl
+        exact .declared (orientation := .forward) member notRaw premiseFree rfl object
+          (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads]; exact matched) declaredTyped
+          sorted spliced (reduct.trans (congrArg some applied))
     | reverse =>
         obtain ⟨declaredTyped, reduct⟩ := declared_of_oriented
           (rule := orientedRule (captureDeclared equation sorts) .reverse) rfl premiseFree distinct substitutionFree
           rfl (arguments?_captureDeclared_reverse equation sorts) ⟨typed.left, typed.right, typed.canonical⟩
           occurs _
-        exact .declared (orientation := .reverse) member notRaw premiseFree rfl object matched declaredTyped sorted
-          spliced (reduct.trans (congrArg some applied))
+        have reads := leftByCapture_of_ruleTyping (rule := orientedRule (captureDeclared equation sorts) .reverse)
+          ⟨typed.left, typed.right, typed.canonical⟩ distinct fun _ declared => by
+            cases declared
+            exact arguments?_captureDeclared_reverse equation sorts
+        exact .declared (orientation := .reverse) member notRaw premiseFree rfl object
+          (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads]; exact matched) declaredTyped
+          sorted spliced (reduct.trans (congrArg some applied))
 
 /-- **The instance agreement, from the capture declaration to the capture convention.** The data of an instance of
 the equation declaring its capture convention at any sorts, through one orientation read under the declaration, give
@@ -1025,7 +1109,8 @@ theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator
     (premiseFree : equation.premises = [])
     (declared : (orientedRule (captureDeclared equation sorts) orientation).bindings = some spec)
     (object : OpenPatternWellSorted language FreeTypeContext.empty bound type source)
-    (matched : bindings ∈ matchPattern (orientedRule (captureDeclared equation sorts) orientation).left source)
+    (matched : bindings ∈ Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule
+      (orientedRule (captureDeclared equation sorts) orientation) source)
     (typed : DeclaredTyping language (orientedRule (captureDeclared equation sorts) orientation) spec scope type)
     (sorted : SortedBindings language FreeTypeContext.empty bound scope
       (instanceContext (orientedRule (captureDeclared equation sorts) orientation)) bindings)
@@ -1041,6 +1126,11 @@ theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator
       obtain ⟨ruleTyped, applied⟩ := oriented_of_declared
         (rule := orientedRule (captureDeclared equation sorts) .forward) (sorts := sorts) rfl premiseFree rfl rfl
         typed reduct
+      have distinct := distinct_of_declaredTyping premiseFree typed rfl
+      have reads := leftByCapture_of_ruleTyping
+        (ruleTyping_of_agree ruleTyped fun entry inside => (scope_of_declaredTyping typed distinct rfl rfl entry inside).1)
+        distinct fun _ declared => by cases declared; rfl
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads] at matched
       exact .oriented (orientation := .forward) member raw object matched nilPremises
         ⟨ruleTyped.left, ruleTyped.right, ruleTyped.canonical⟩ sorted spliced
         (by rw [applyBindingsForRule_eq_syntactic]; exact applied)
@@ -1049,6 +1139,13 @@ theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator
       obtain ⟨ruleTyped, applied⟩ := oriented_of_declared
         (rule := orientedRule (captureDeclared equation sorts) .reverse) (sorts := sorts) rfl premiseFree rfl
         (arguments?_captureDeclared_reverse equation sorts) typed reduct
+      have distinct := distinct_of_declaredTyping premiseFree typed rfl
+      have reads := leftByCapture_of_ruleTyping
+        (ruleTyping_of_agree ruleTyped fun entry inside =>
+          (scope_of_declaredTyping typed distinct rfl (arguments?_captureDeclared_reverse equation sorts) entry
+            inside).1)
+        distinct fun _ declared => by cases declared; exact arguments?_captureDeclared_reverse equation sorts
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads] at matched
       exact .oriented (orientation := .reverse) member raw object matched nilPremises
         ⟨ruleTyped.left, ruleTyped.right, ruleTyped.canonical⟩ sorted spliced
         (by rw [applyBindingsForRule_eq_syntactic]; exact applied)

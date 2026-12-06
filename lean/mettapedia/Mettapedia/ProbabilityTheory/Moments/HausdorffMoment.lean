@@ -1,16 +1,18 @@
-import Mettapedia.ProbabilityTheory.Moments.MomentSequences
-import Mathlib.RingTheory.Polynomial.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Topology.ContinuousMap.Polynomial
-import Mathlib.Topology.ContinuousMap.CompactlySupported
-import Mathlib.Topology.ContinuousMap.Weierstrass
-import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
-import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
-import Mathlib.Combinatorics.Enumerative.Stirling
-import Mathlib.Data.Nat.Factorial.BigOperators
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Analysis.Normed.Operator.Completeness
-import Mathlib.Order.Interval.Set.Infinite
+module
+
+public import Mettapedia.ProbabilityTheory.Moments.MomentSequences
+public import Mathlib.RingTheory.Polynomial.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Topology.ContinuousMap.Polynomial
+public import Mathlib.Topology.ContinuousMap.CompactlySupported
+public import Mathlib.Topology.ContinuousMap.Weierstrass
+public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
+public import Mathlib.Combinatorics.Enumerative.Stirling
+public import Mathlib.Data.Nat.Factorial.BigOperators
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Analysis.Normed.Operator.Completeness
+public import Mathlib.Order.Interval.Set.Infinite
 
 /-!
 # Hausdorff Moment Problem
@@ -30,6 +32,8 @@ Riesz–Markov representation, followed by a real-line pushforward when requeste
 * Berg, Christensen & Ressel (1984). "Harmonic Analysis on Semigroups"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
 
@@ -917,7 +921,7 @@ theorem bernsteinMoment_tendsto (m : ℕ → ℝ)
       _ = _ := by rw [bernsteinWeight_descFactorial_moment]; ring
   have limit := tendsto_finsetSum (Finset.range (k + 1))
     (fun r hr => stirling_term_tendsto m k r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)))
-  simpa only [← formula, Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_self, if_true]
+  simpa only [← formula, Finset.sum_ite_eq', Finset.mem_range, Nat.lt_succ_self, ite_true]
     using limit
 
 /-- Compact-domain construction from Bernstein functionals and Riesz–Markov representation. -/

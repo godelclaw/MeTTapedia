@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Pseudo morphisms of contextual models
@@ -35,6 +37,8 @@ category account: terms can subsequently be recovered from sections of
 display maps.  It is deliberately distinct from
 `ContextualFamilyMorphism`, whose `Fam` map preserves substitution strictly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1580,7 +1584,6 @@ theorem compositeFamilyTransformation_naturality_hom_substitution
         Functor.whiskerLeft_app, Functor.whiskerRight_app,
         Functor.associator_hom_app, Functor.associator_inv_app,
         Cat.Hom.isoMk_hom, Iso.refl_hom]
-      erw [Category.id_comp, Category.comp_id]
     have innerComponent :
         ((Pseudofunctor.StrongTrans.vcomp first.family prewhiskered
           ).naturality sourceArrow).hom.toNatTrans.app A =
@@ -1602,7 +1605,6 @@ theorem compositeFamilyTransformation_naturality_hom_substitution
         NatTrans.comp_app, Functor.whiskerLeft_app,
         Functor.whiskerRight_app, Functor.associator_hom_app,
         Functor.associator_inv_app]
-      erw [Category.id_comp]
       rfl
     change
       (((Pseudofunctor.StrongTrans.vcomp nested comparison).naturality

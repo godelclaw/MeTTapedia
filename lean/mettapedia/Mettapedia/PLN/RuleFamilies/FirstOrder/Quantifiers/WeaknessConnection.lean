@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
 
 /-!
 # Explicit Connection to Goertzel's Weakness Theory
@@ -23,6 +25,8 @@ This is the bridge between:
 - Goertzel, "Weakness and Its Quantale"
 - Plan file (hashed-baking-bumblebee.md), Section "Critical Theorems"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 
@@ -69,7 +73,7 @@ theorem forAllEval_mono_weights
   -- This follows from μ₁ u * μ₁ v ≤ μ₂ u * μ₂ v for each pair
   apply sSup_le
   intro e he
-  simp only [Set.mem_setOf] at he
+  simp only [Set.mem_ofPred] at he
   obtain ⟨uv, huv, rfl⟩ := he
   -- Show μ₁ uv.1 * μ₁ uv.2 ≤ sSup {μ₂ u * μ₂ v | (u,v) ∈ D}
   -- by showing μ₁ uv.1 * μ₁ uv.2 ≤ μ₂ uv.1 * μ₂ uv.2 which is in the set
@@ -86,7 +90,7 @@ theorem forAllEval_mono_weights
   -- Now show the bound
   apply le_trans hmul
   apply le_sSup
-  simp only [Set.mem_setOf]
+  simp only [Set.mem_ofPred]
   exact ⟨uv, huv, rfl⟩
 
 /-! ## Respect for Diagonal Subset Relation -/
@@ -102,10 +106,10 @@ theorem weakness_mono_subset
   unfold weakness
   apply sSup_le
   intro e he
-  simp only [Set.mem_setOf] at he
+  simp only [Set.mem_ofPred] at he
   obtain ⟨uv, huv, rfl⟩ := he
   apply le_sSup
-  simp only [Set.mem_setOf]
+  simp only [Set.mem_ofPred]
   use uv, h huv
 
 /-! ## Constant Predicates (Sanity Checks) -/

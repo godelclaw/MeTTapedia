@@ -1,13 +1,17 @@
-import Mathlib.Tactic
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Data.NNReal.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.Algebra.QuantaleWeakness
+
+@[expose] public section
 
 open scoped NNReal
 
@@ -1137,7 +1141,7 @@ theorem toStrength_of_scaled (s t : ℝ≥0∞) (hs : s ≤ 1) (ht0 : t ≠ 0) (
   simp only
   have h_sum : s * t + (1 - s) * t = t := by
     rw [← add_mul, add_tsub_cancel_of_le hs, one_mul]
-  rw [h_sum, if_neg ht0]
+  rw [h_sum, ite_eq_right ht0]
   exact ENNReal.mul_div_cancel_right ht0 htT
 
 end BinaryEvidence

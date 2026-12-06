@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Finite event masses and branch bounds
@@ -9,6 +11,8 @@ The weights need not be normalized. These lemmas concern masses of events,
 not counts of derivations or confidence. In particular the branch Fréchet
 bounds remain available without a conditional-independence assumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FiniteEventMass
 
@@ -56,7 +60,7 @@ theorem partition (weight : Ω → R) (event branch : Ω → Bool) :
 /-- Complementary events partition the total weight without subtraction. -/
 theorem add_complement (weight : Ω → R) (event : Ω → Bool) :
     mass weight event + mass weight (fun w => !event w) = ∑ w, weight w := by
-  simpa only [mass, Bool.true_and, if_true] using
+  simpa only [mass, Bool.true_and, ite_true] using
     (partition weight (fun _ => true) event).symm
 
 theorem mass_subtype (weight : Ω → R) (event : Ω → Prop) [DecidablePred event]
@@ -82,7 +86,7 @@ theorem finset_union_le {Index : Type*} [DecidableEq Index] [Preorder R] [IsOrde
       (f := fun j => if events j world then weight world else 0)
       (fun j _ => by split_ifs <;> simp [positive]) inside
     simpa [member, show ∃ j ∈ indices, events j world = true from ⟨i, inside, member⟩] using contribution
-  · simp only [decide_eq_false hit, Bool.false_eq_true, if_false]
+  · simp only [decide_eq_false hit, Bool.false_eq_true, ite_false]
     exact Finset.sum_nonneg fun i _ => by split_ifs <;> simp [positive]
 
 theorem union_le {Index : Type*} [Fintype Index] [Preorder R] [IsOrderedAddMonoid R]

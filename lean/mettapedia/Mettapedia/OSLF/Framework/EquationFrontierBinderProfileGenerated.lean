@@ -102,7 +102,7 @@ private theorem query_row (value : Pattern) (key : Token) :
 private theorem allow_results (allowed : List Token) (value : Pattern) :
     relationQueryStep (provider allowed) language [("Q", value)] "allow" [.fvar "Q"] =
       (allowed.filter (fun key => guard key == value)).map (fun _ => [("Q", value)]) := by
-  simp only [relationQueryStep, provider, if_true, builtin_allow, List.nil_append, List.flatMap_map, query_row]
+  simp only [relationQueryStep, provider, ite_true, builtin_allow, List.nil_append, List.flatMap_map, query_row]
   induction allowed with
   | nil => rfl
   | cons key rest inductionHypothesis =>
@@ -140,8 +140,8 @@ theorem recoverValue?_root {ambient : Nat} {term : Pattern} {value : ContextualV
   unfold recoverValue? at recovered
   split at recovered
   · cases recovered
-  simp only [variableSpine?, List.mapM_nil, List.nodup_nil, if_true, Option.bind_eq_bind, Option.pure_def,
-    Option.bind_some, List.length_nil, bne_self_eq_false, Bool.false_eq_true, if_false, recovery_zero,
+  simp only [variableSpine?, List.mapM_nil, List.nodup_nil, ite_true, Option.bind_eq_bind, Option.pure_def,
+    Option.bind_some, List.length_nil, bne_self_eq_false, Bool.false_eq_true, ite_false, recovery_zero,
     ContextSubstitution.substitute_id] at recovered
   split at recovered
   · cases recovered
@@ -164,7 +164,7 @@ theorem instantiateValue?_root {ambient : Nat} {body inner : Pattern}
     · rename_i good
       simpa using good
   unfold instantiateValue?
-  simp only [List.length_nil, bne_self_eq_false, Bool.false_eq_true, if_false, List.all_nil, Bool.not_true,
+  simp only [List.length_nil, bne_self_eq_false, Bool.false_eq_true, ite_false, List.all_nil, Bool.not_true,
     occurrence_zero, ContextSubstitution.substitute_id]
   have atAmbient : body.isWellScopedAt ambient = true := by simpa using wellScoped
   simp [atAmbient]
@@ -195,7 +195,7 @@ theorem instantiateValue?_guard {scope : Nat} {body : Pattern} {key : Token}
     funext index
     simp [occurrenceAssignment]
   unfold instantiateValue? at shifted
-  simp only [List.length_nil, bne_self_eq_false, Bool.false_eq_true, if_false, List.all_nil, Bool.not_true,
+  simp only [List.length_nil, bne_self_eq_false, Bool.false_eq_true, ite_false, List.all_nil, Bool.not_true,
     occurrence] at shifted
   split at shifted
   · cases shifted
@@ -569,6 +569,10 @@ theorem instance_declared (allowed : List Token) {fuel : Nat} {source target : P
   | @declared equation orientation ambient _ _ authored _ declared =>
     rw [authored_equation_unique authored] at declared
     exact ⟨ambient, orientation, declared⟩
+  | moving authored _ read =>
+    have raw := Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read
+    rw [authored_equation_unique authored, extrusion_not_raw] at raw
+    cases raw
 
 theorem inert_no_instance (allowed : List Token) {source target : Pattern}
     (inert : EquationInert source) (equationInstance : EquationInstance (base allowed) language source target) :
@@ -693,7 +697,8 @@ theorem erasure_apply_shape (constructor : String) (arguments : List Pattern)
     (source : Pattern) (equal : source.eraseBinderMetadata = .apply constructor arguments) :
     ∃ rawArguments, source = .apply constructor rawArguments ∧
       rawArguments.map Pattern.eraseBinderMetadata = arguments := by
-  cases source <;> simp only [Pattern.eraseBinderMetadata, Pattern.apply.injEq] at equal
+  cases source <;> simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.apply.injEq]
+    at equal
   all_goals try contradiction
   obtain ⟨rfl, argumentsEqual⟩ := equal
   exact ⟨_, rfl, argumentsEqual⟩

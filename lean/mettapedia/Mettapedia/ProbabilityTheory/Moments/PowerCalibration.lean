@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.Tactic
+module
+
+public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+public import Mathlib.Tactic
 
 /-!
 # Calibration by a finite power moment
@@ -9,6 +11,8 @@ identifies its positive exponent among all moments of the same observable.
 This follows from comparison of probability-space `Lᵖ` norms; no special-function
 representation or strict convexity assumption on the observable is needed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Moments
 
@@ -30,7 +34,7 @@ theorem powerMoment_le_rpow [IsProbabilityMeasure μ]
     powerMoment μ f p ≤ powerMoment μ f q ^ (p / q) := by
   have h := eLpNorm'_le_eLpNorm'_of_exponent_le hp hpq μ hf
   have hpow := (ENNReal.rpow_le_rpow_iff hp).2 h
-  simpa only [eLpNorm'_eq_lintegral_enorm, ← ENNReal.rpow_mul,
+  simpa only [eLpNorm'_eq_lintegral_eNorm, ← ENNReal.rpow_mul,
     one_div_mul_cancel hp.ne', ENNReal.rpow_one, one_div_mul_eq_div,
     powerMoment] using hpow
 

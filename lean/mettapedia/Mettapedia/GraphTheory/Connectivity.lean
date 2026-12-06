@@ -2,11 +2,13 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 /-!
 # Vertex connectivity
@@ -20,6 +22,8 @@ import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 * `SimpleGraph.IsVertexConnected.isEdgeConnected`: `κ(G) ≤ λ(G)`.
 * `SimpleGraph.not_isEdgeConnected_minDegree_add_one`: `λ(G) ≤ δ(G)`.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 
@@ -128,7 +132,9 @@ theorem not_isEdgeConnected_minDegree_add_one [Nontrivial V] :
     ¬G.IsEdgeConnected (G.minDegree + 1) := by
   intro h
   obtain ⟨v, hv⟩ := G.exists_minimal_degree_vertex
-  have := h.le_degree (u := v)
+  have hle : G.minDegree + 1 ≤ G.degree v := by
+    have := h.le_degree (u := v)
+    exact_mod_cast this
   omega
 
 /-- Diestel, Proposition 1.4.2, first inequality (`κ(G) ≤ λ(G)`):
@@ -403,7 +409,7 @@ theorem IsVertexConnected.isEdgeConnected {k : ℕ}
         -- Define witness function using decidable membership
         let f : V → Sym2 V := fun w => if hw : w ∈ blocked then (hwitness w hw).choose else s(u, v)
         have hf_spec : ∀ w (hw : w ∈ blocked), f w = (hwitness w hw).choose := by
-          intro w hw; simp only [f, dif_pos hw]
+          intro w hw; simp only [f, dite_eq_left hw]
         have hf_maps : Set.MapsTo f blocked sf := by
           intro w hw
           rw [hf_spec w hw]; exact (hwitness w hw).choose_spec.1

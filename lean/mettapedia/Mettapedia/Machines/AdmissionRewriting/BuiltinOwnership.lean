@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Builtin heads a PeTTa space authors equations for
@@ -28,6 +30,8 @@ $a $b))` in a space other than `&self`, `(+ 2 1)` answers `(OwnedPlus 2 1)` ther
 which a machine without the refusal answers `3` (`Controls.unrefused_differs`); in
 `&self` the builtin answers (`Controls.self_protected`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,12 +155,12 @@ theorem unrefused_differs :
       builtin call ≠ owned call := by
   refine ⟨?_, by decide, by simp [builtin, owned]⟩
   unfold canon
-  rw [if_neg (by decide), if_pos ⟨ownedPlus, List.mem_singleton_self _, ownedPlus_matches⟩]
+  rw [ite_eq_right (by decide), ite_eq_left ⟨ownedPlus, List.mem_singleton_self _, ownedPlus_matches⟩]
 
 /-- **In `&self` the builtin is protected**: the same equation there leaves `3`. -/
 theorem self_protected : canon ⟨true, [ownedPlus]⟩ builtin owned call = [.num 3] := by
   unfold canon
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   rfl
 
 end Controls

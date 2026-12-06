@@ -1,9 +1,11 @@
-import Mettapedia.Logic.TheoryModel.IdentityProofs
-import Mathlib.Order.Closure
-import Mathlib.CategoryTheory.Groupoid
-import Mathlib.CategoryTheory.Groupoid.Discrete
-import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mettapedia.Logic.TheoryModel.IdentityProofs
+public import Mathlib.Order.Closure
+public import Mathlib.CategoryTheory.Groupoid
+public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Carving a universe, and the h-set carve of identity
@@ -60,6 +62,8 @@ elementwise; the closure-operator and Galois-insertion packaging inherits
 `Classical.choice` from Mathlib's order on `Set`, and the groupoid-valued
 presheaves inherit it from Mathlib's category of groupoids and constant functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -410,14 +414,14 @@ theorem dihedralGroupoidModel_not_loopComm : ¬ dihedralGroupoidModel.Sat .loopC
 
 theorem discreteBoolModel_not_connected : ¬ discreteBoolModel.Sat .connected := by
   intro connected
-  obtain ⟨⟨⟨⟨equal⟩⟩⟩⟩ := connected ⟨⟨true⟩⟩ ⟨⟨false⟩⟩
-  exact Bool.noConfusion equal
+  obtain ⟨h⟩ := connected ⟨⟨true⟩⟩ ⟨⟨false⟩⟩
+  exact Bool.noConfusion (Discrete.eq_of_hom h.down)
 
 theorem discreteBoolModel_sat_uip : discreteBoolModel.Sat .uip := by
   intro _ _ p q
-  obtain ⟨⟨⟨_⟩⟩⟩ := p
-  obtain ⟨⟨⟨_⟩⟩⟩ := q
-  rfl
+  cases p with | up p =>
+  cases q with | up q =>
+  exact congrArg ULift.up (Subsingleton.elim p q)
 
 /-- **The universe of small Mathlib groupoids.** -/
 def groupoidValued : Set IdStructure.{0} :=

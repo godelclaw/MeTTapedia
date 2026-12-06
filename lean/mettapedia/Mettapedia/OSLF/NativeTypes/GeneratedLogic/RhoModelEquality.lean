@@ -202,7 +202,7 @@ theorem liftBVars_zero_fun : Substitution.liftBVars 0 0 = id := funext fun patte
 theorem scoped_rest (lhs : Pattern) {bindings : Bindings} {name : String} {items : List Pattern}
     (found : bindings.find? (·.1 == name) = some (name, bag items)) :
     restSplice lhs bindings 0 .hashBag (some name) = (items, none) := by
-  simp only [restSplice, found, beq_self_eq_true, if_true]
+  simp only [restSplice, found, beq_self_eq_true, ite_true]
   split <;> simp [liftBVars_zero_fun]
 
 theorem scoped_collection (lhs : Pattern) (bindings : Bindings) (depth : ℕ) (kind : CollType) (elements : List Pattern)
@@ -400,6 +400,12 @@ theorem undeclared : ∀ equation ∈ language.equations, readsRaw equation = tr
   simp only [equations_eq, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl <;> rfl
 
+/-- The model's equations are read in both orientations: none has a binder. -/
+theorem readBothWays : ∀ equation ∈ language.equations, ∀ orientation, readsOriented equation orientation = true := by
+  intro equation member orientation
+  simp only [equations_eq, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl | rfl | rfl <;> cases orientation <;> rfl
+
 theorem authored_move {source target : Pattern} (object : isObjectPattern source = true)
     (instance_ : AuthoredEquation relEnv language source target) : Relation.EqvGen Move source target := by
   cases instance_ with
@@ -538,7 +544,8 @@ theorem authored_same {equation : Equation} (member : equation ∈ language.equa
     Same relEnv source target := by
   have valid : PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises []
       initial := by rw [noPremises]; exact .nil _
-  have authored := AuthoredEquation.forward member (undeclared equation member) (matchPattern_iff_matchRel.mpr matched) valid
+  have authored := AuthoredEquation.forward member (readBothWays equation member _)
+    (matchPattern_iff_matchRel.mpr matched) valid
   rw [instantiated] at authored
   exact .rel _ _ ⟨sourceObject, targetObject, EquationStep.inContext .hole (.inl authored)⟩
 
@@ -550,7 +557,8 @@ theorem authored_same_reverse {equation : Equation} (member : equation ∈ langu
     Same relEnv source target := by
   have valid : PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises []
       initial := by rw [noPremises]; exact .nil _
-  have authored := AuthoredEquation.reverse member (undeclared equation member) (matchPattern_iff_matchRel.mpr matched) valid
+  have authored := AuthoredEquation.reverse member (readBothWays equation member _)
+    (matchPattern_iff_matchRel.mpr matched) valid
   rw [instantiated] at authored
   exact .rel _ _ ⟨sourceObject, targetObject, EquationStep.inContext .hole (.inl authored)⟩
 

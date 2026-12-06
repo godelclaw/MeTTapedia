@@ -35,6 +35,7 @@ import Mettapedia.GSLT.Core.ObservationIndexedPruning
 import Mettapedia.GSLT.Core.Web
 import Mettapedia.GSLT.Core.ChangeOfBase
 import Mettapedia.GSLT.Core.Composition
+import Mettapedia.GSLT.Core.DefinitionalExtension
 import Mettapedia.GSLT.Core.GSLTConstructions
 import Mettapedia.GSLT.Core.CostedOperational
 import Mettapedia.GSLT.Core.SemanticInvariant
@@ -70,6 +71,7 @@ import Mettapedia.GSLT.Logic.HigherOrderBisimulation
 import Mettapedia.GSLT.Logic.HigherOrderHML
 import Mettapedia.GSLT.Logic.HigherOrderHMLControls
 import Mettapedia.GSLT.Logic.HennessyMilnerBehavioralCoverControls
+import Mettapedia.GSLT.Logic.WeightedAdequacyControls
 import Mettapedia.GSLT.Logic.HigherOrderContextClosure
 import Mettapedia.GSLT.Logic.HigherOrderContextClosureControls
 import Mettapedia.GSLT.Logic.SeparationAlgebra

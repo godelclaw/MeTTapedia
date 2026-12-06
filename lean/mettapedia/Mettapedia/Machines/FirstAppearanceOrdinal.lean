@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Equiv.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Ordinals of first appearance
@@ -9,6 +12,8 @@ Later occurrences reuse that coordinate; extending the run does not
 change any earlier coordinate. Authored names and private ordinals have
 disjoint constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,8 @@ variable {Name : Type u} [DecidableEq Name]
 inductive Coordinate (Name : Type u) where
   | authored (name : Name)
   | fresh (ordinal : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.FirstAppearanceOrdinal.Coordinate
 
 def remember (earlier : List Name) (name : Name) : List Name :=
   if name ∈ earlier then earlier else earlier ++ [name]
@@ -89,7 +95,7 @@ def encode (authored earlier : List Name) (name : Name) : Coordinate Name :=
 
 theorem authored_kept (authored earlier : List Name) {name : Name} (member : name ∈ authored) :
     encode authored earlier name = .authored name :=
-  if_pos member
+  ite_eq_left member
 
 theorem private_stable (authored : List Name) {short long : List Name} (extendsBook : short <+: long)
     {name : Name} (seen : name ∈ short) : encode authored long name = encode authored short name := by
@@ -164,7 +170,7 @@ theorem encode_map {authored : List Name} (fixed : ∀ name ∈ authored, rename
   by_cases kept : name ∈ authored
   · have alsoPublic := (authored_invariant rename fixed name).mpr kept
     unfold encode
-    rw [if_pos alsoPublic, if_pos kept, fixed name kept]
+    rw [ite_eq_left alsoPublic, ite_eq_left kept, fixed name kept]
   · have alsoPrivate : rename name ∉ authored := fun h => kept ((authored_invariant rename fixed name).mp h)
     simp [encode, kept, alsoPrivate, idxOf_map]
 

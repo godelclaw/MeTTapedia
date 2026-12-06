@@ -1,8 +1,11 @@
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.BitVec
-import Mathlib.Data.List.Perm.Subperm
-import Lean.Elab.Tactic.Omega
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.BitVec
+public import Mathlib.Data.List.Perm.Subperm
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Values do not determine occurrences
@@ -20,6 +23,8 @@ identities without wrapping, including across resumed batches. Refusal slots
 remain in the result list. Atomic implementation and caller-retention laws are
 separate from these completed-reservation laws.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 
@@ -97,14 +102,14 @@ theorem reserve_issued_iff (maximum current issued after : Nat) :
   · constructor
     · intro granted
       have impossible : (none : Option Nat) = some issued := by
-        simpa only [reserve, if_pos invalid] using congrArg Prod.fst granted
+        simpa only [reserve, ite_eq_left invalid] using congrArg Prod.fst granted
       cases impossible
     · rintro ⟨positive, below, _, _⟩
       exfalso
       rcases invalid with zero | exhausted <;> omega
   · have positive : 0 < current := by omega
     have below : current < maximum := by omega
-    simp only [reserve, if_neg invalid, Prod.mk.injEq, Option.some.injEq]
+    simp only [reserve, ite_eq_right invalid, Prod.mk.injEq, Option.some.injEq]
     constructor
     · rintro ⟨same, advanced⟩
       exact ⟨positive, below, same.symm, advanced.symm⟩
@@ -115,7 +120,7 @@ theorem reserve_refused_iff (maximum current after : Nat) :
     reserve maximum current = (none, after) ↔
       (current = 0 ∨ maximum ≤ current) ∧ after = current := by
   by_cases invalid : current = 0 ∨ maximum ≤ current
-  · rw [reserve, if_pos invalid]
+  · rw [reserve, ite_eq_left invalid]
     constructor
     · intro refused
       exact ⟨invalid, (congrArg Prod.snd refused).symm⟩
@@ -125,7 +130,7 @@ theorem reserve_refused_iff (maximum current after : Nat) :
   · constructor
     · intro refused
       have impossible : some current = (none : Option Nat) := by
-        simpa only [reserve, if_neg invalid] using congrArg Prod.fst refused
+        simpa only [reserve, ite_eq_right invalid] using congrArg Prod.fst refused
       cases impossible
     · rintro ⟨refused, _⟩
       exact False.elim (invalid refused)
@@ -137,8 +142,8 @@ theorem reserve_monotone (maximum current : Nat) : current ≤ (reserve maximum 
 theorem reserve_counter_bounded (maximum current : Nat) (fits : current ≤ maximum) :
     (reserve maximum current).2 ≤ maximum := by
   by_cases invalid : current = 0 ∨ maximum ≤ current
-  · simpa only [reserve, if_pos invalid] using fits
-  · simp only [reserve, if_neg invalid]
+  · simpa only [reserve, ite_eq_left invalid] using fits
+  · simp only [reserve, ite_eq_right invalid]
     omega
 
 /-- An issued identity is positive and strictly below both the new counter
@@ -174,12 +179,12 @@ theorem reserveWord_correspondence {width : Nat} (current : BitVec width) :
     rw [← BitVec.toNat_inj, BitVec.toNat_allOnes]
     omega
   by_cases refused : current = 0 ∨ current = BitVec.allOnes width
-  · simp only [reserveWord, if_pos refused]
+  · simp only [reserveWord, ite_eq_left refused]
     have mathematical : current.toNat = 0 ∨ 2 ^ width - 1 ≤ current.toNat := by
       rcases refused with empty | full
       · exact Or.inl (zero.mp empty)
       · exact Or.inr (exhausted.mp full)
-    simp only [ite_true, reserve, if_pos mathematical]
+    simp only [ite_true, reserve, ite_eq_left mathematical]
   · have mathematical : ¬(current.toNat = 0 ∨ 2 ^ width - 1 ≤ current.toNat) := by
       intro invalid
       apply refused
@@ -194,8 +199,8 @@ theorem reserveWord_correspondence {width : Nat} (current : BitVec width) :
     have fitsNext : current.toNat + (1 : BitVec width).toNat < 2 ^ width := by
       rw [oneNat]
       omega
-    simp only [reserveWord, if_neg refused, reserve, if_neg mathematical]
-    rw [if_neg (fun empty => refused (Or.inl empty)), BitVec.toNat_add_of_lt fitsNext,
+    simp only [reserveWord, ite_eq_right refused, reserve, ite_eq_right mathematical]
+    rw [ite_eq_right (fun empty => refused (Or.inl empty)), BitVec.toNat_add_of_lt fitsNext,
       oneNat]
 
 /-- Retain one result slot per completed request, including refusals.
@@ -303,7 +308,9 @@ inductive Control where
   | unloaded
   | checking (expected : Nat)
   | returned (identity : Option Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Algebra.OccurrenceIdentity.WeakReservation.Control
 
 structure State (Caller : Type*) where
   counter : Nat
@@ -312,7 +319,9 @@ structure State (Caller : Type*) where
 inductive Request (Caller : Type*) where
   | load (caller : Caller)
   | attempt (caller : Caller) (permitSuccess : Bool)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Algebra.OccurrenceIdentity.WeakReservation.Request
 
 def initial (counter : Nat) : State Caller := ⟨counter, fun _ => .unloaded⟩
 
@@ -321,11 +330,16 @@ spurious failure refreshes the expected value without issuing an identity.
 A finished invocation retains its result and cannot issue a second identity. -/
 def step (maximum : Nat) (state : State Caller) :
     Request Caller → State Caller × Option (Caller × Nat)
-  | .load caller => match state.invocation caller with
+  | .load a =>
+    let caller := a
+    match state.invocation caller with
       | .unloaded =>
           ({ state with invocation := Function.update state.invocation caller (.checking state.counter) }, none)
       | _ => (state, none)
-  | .attempt caller permitSuccess => match state.invocation caller with
+  | .attempt a a_1 =>
+    let caller := a
+    let permitSuccess := a_1
+    match state.invocation caller with
       | .checking expected =>
           if expected = 0 ∨ maximum ≤ expected then
             ({ state with invocation := Function.update state.invocation caller (.returned none) }, none)
@@ -410,7 +424,7 @@ theorem counter_bounded (maximum : Nat) (state : State Caller) (request : Reques
           by_cases invalid : expected = 0 ∨ maximum ≤ expected
           · simpa [step, prior, invalid] using bounded
           · by_cases accepted : permit = true ∧ state.counter = expected
-            · simp only [step, prior, if_neg invalid, if_pos accepted]
+            · simp only [step, prior, ite_eq_right invalid, ite_eq_left accepted]
               omega
             · simpa [step, prior, invalid, accepted] using bounded
 
@@ -551,14 +565,14 @@ theorem injective_on_prefix (bound current replacement : Nat) (fresh : bound ≤
   by_cases firstCurrent : first.val = current
   · by_cases secondCurrent : second.val = current
     · exact firstCurrent.trans secondCurrent.symm
-    · simp only [move, if_pos firstCurrent, if_neg secondCurrent] at equal
+    · simp only [move, ite_eq_left firstCurrent, ite_eq_right secondCurrent] at equal
       have below := second.isLt
       omega
   · by_cases secondCurrent : second.val = current
-    · simp only [move, if_neg firstCurrent, if_pos secondCurrent] at equal
+    · simp only [move, ite_eq_right firstCurrent, ite_eq_left secondCurrent] at equal
       have below := first.isLt
       omega
-    · simpa only [move, if_neg firstCurrent, if_neg secondCurrent] using equal
+    · simpa only [move, ite_eq_right firstCurrent, ite_eq_right secondCurrent] using equal
 
 /-- A historical token cannot become current merely because the owner was
 copied. This requires that the fresh destination was absent from the held
@@ -907,14 +921,14 @@ theorem reserveInclusive_issued_iff (maximum current issued after : Nat) :
   · constructor
     · intro granted
       have impossible : (none : Option Nat) = some issued := by
-        simpa only [reserveInclusive, if_pos invalid] using congrArg Prod.fst granted
+        simpa only [reserveInclusive, ite_eq_left invalid] using congrArg Prod.fst granted
       cases impossible
     · rintro ⟨positive, below, _, _⟩
       exfalso
       rcases invalid with zero | exhausted <;> omega
   · have positive : 0 < current := by omega
     have below : current ≤ maximum := by omega
-    simp only [reserveInclusive, if_neg invalid, Prod.mk.injEq, Option.some.injEq]
+    simp only [reserveInclusive, ite_eq_right invalid, Prod.mk.injEq, Option.some.injEq]
     constructor
     · rintro ⟨same, advanced⟩
       exact ⟨positive, below, same.symm, advanced.symm⟩
@@ -942,15 +956,15 @@ theorem reserveInclusiveWord_correspondence {width : Nat} (current : BitVec widt
     rw [← BitVec.toNat_inj, BitVec.toNat_allOnes]
   by_cases empty : current = 0
   · have mathematical : current.toNat = 0 ∨ 2 ^ width - 1 < current.toNat := Or.inl (zero.mp empty)
-    simp only [reserveInclusiveWord, if_pos empty, reserveInclusive, if_pos mathematical]
+    simp only [reserveInclusiveWord, ite_eq_left empty, reserveInclusive, ite_eq_left mathematical]
     rfl
   · have mathematical : ¬(current.toNat = 0 ∨ 2 ^ width - 1 < current.toNat) := by
       rintro (none | outside)
       · exact empty (zero.mpr none)
       · omega
-    simp only [reserveInclusiveWord, if_neg empty, reserveInclusive, if_neg mathematical]
+    simp only [reserveInclusiveWord, ite_eq_right empty, reserveInclusive, ite_eq_right mathematical]
     by_cases final : current = BitVec.allOnes width
-    · simp only [if_pos final, if_pos (last.mp final)]
+    · simp only [ite_eq_left final, ite_eq_left (last.mp final)]
       have zeroWord : (0 : BitVec width).toNat = 0 := by
         change (0#width).toNat = 0
         rw [BitVec.toNat_ofNat, Nat.zero_mod]
@@ -966,7 +980,7 @@ theorem reserveInclusiveWord_correspondence {width : Nat} (current : BitVec widt
       have nextFits : current.toNat + (1 : BitVec width).toNat < 2 ^ width := by
         rw [oneNat]
         omega
-      simp only [if_neg final, if_neg notFinal]
+      simp only [ite_eq_right final, ite_eq_right notFinal]
       rw [BitVec.toNat_add_of_lt nextFits, oneNat]
 
 namespace Controls

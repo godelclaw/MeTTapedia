@@ -51,7 +51,7 @@ theorem predicate_iff_representation_abstraction {A : Type w}
   classical
   by_cases member : predicate value
   · simp [abstraction, representation, member]
-  · simp only [abstraction, dif_neg member, representation]
+  · simp only [abstraction, dite_eq_right member, representation]
     constructor
     · exact fun impossible => False.elim (member impossible)
     · intro equal
@@ -335,18 +335,14 @@ theorem models_representationAbstractionPointwiseLaw
       (function value).down) weakened
   refine (Iff.of_eq ?_).trans (functional value admissible)
   convert observed using 1
-  · apply Iff.of_eq
-    exact congrArg (fun valuation : extension.Valuation [includeType represented] =>
-      (extension.denote (weaken (includePredicate represented body)) valuation value).down)
-      (by
-        funext type index
-        cases index with
-        | vz => rfl
-        | vs index => nomatch index)
-  · apply Iff.of_eq
-    exact congrArg (fun valuation : extension.Valuation [] =>
-      (extension.denote (includePredicate represented body) valuation value).down)
-      (by funext type index; nomatch index)
+  apply Iff.of_eq
+  exact congrArg (fun valuation : extension.Valuation [includeType represented] =>
+    (extension.denote (weaken (includePredicate represented body)) valuation value).down)
+    (by
+      funext type index
+      cases index with
+      | vz => rfl
+      | vs index => nomatch index)
 
 /-- A successful definition supplies the new base inhabitant. All other
 base inhabitants are retained from the old model. -/

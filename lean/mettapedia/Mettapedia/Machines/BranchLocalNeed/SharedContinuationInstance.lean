@@ -925,9 +925,9 @@ theorem expandFirst_cons
   change (if isHalted machine then _ else _) = _
   cases halted : isHalted machine with
   | false =>
-      simp only [Bool.false_eq_true, if_false,
+      simp only [Bool.false_eq_true, ite_false,
         NeedRepresentation.executionSystem_advance, advance_of_running spec halted]
-  | true => simp only [if_true]
+  | true => simp only [ite_true]
 
 theorem expandFirst_append_of_all_halted
     {left :
@@ -1256,7 +1256,7 @@ theorem prefix_of_program (steps : Nat)
       machines ((SharedContinuation.step (program spec))^[steps] state) =
         (expandFirst spec)^[count] (machines state) := by
   induction steps using Nat.strong_induction_on generalizing state with
-  | h steps ih =>
+  | ind steps ih =>
       rcases state with ⟨frontier, emitted⟩
       cases frontier with
       | nil =>

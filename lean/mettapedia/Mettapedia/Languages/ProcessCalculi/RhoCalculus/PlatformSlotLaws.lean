@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import Mettapedia.Data.List.EraseDups
 import Mettapedia.OSLF.MeTTaIL.DecimalNames
 import Mettapedia.OSLF.Framework.GeneratedHypercube
 
@@ -165,7 +166,7 @@ private theorem flatMap_zipIdx_of_lt (collect : Pattern → List String) (target
   | [], _, _ => rfl
   | element :: rest, start, below => by
       simp only [List.zipIdx_cons, List.flatMap_cons,
-        if_neg (by omega : ¬ start = target)]
+        ite_eq_right (by omega : ¬ start = target)]
       rw [flatMap_zipIdx_of_lt collect target rest (start + 1) (by omega)]
 
 private theorem flatMap_zipIdx_skip (collect : Pattern → List String) :
@@ -177,14 +178,14 @@ private theorem flatMap_zipIdx_skip (collect : Pattern → List String) :
   | [], focus, after, start, target, shape => by
       have same : start = target := by
         simp only [List.length_nil, Nat.add_zero] at shape; omega
-      simp only [List.nil_append, List.zipIdx_cons, List.flatMap_cons, if_pos same,
+      simp only [List.nil_append, List.zipIdx_cons, List.flatMap_cons, ite_eq_left same,
         List.flatMap_nil, List.nil_append]
       rw [flatMap_zipIdx_of_lt collect target after (start + 1) (by omega)]
   | element :: rest, focus, after, start, target, shape => by
       have notHere : ¬ start = target := by simp only [List.length_cons] at shape; omega
       have deeper : target = (start + 1) + rest.length := by
         simp only [List.length_cons] at shape; omega
-      simp only [List.cons_append, List.zipIdx_cons, List.flatMap_cons, if_neg notHere]
+      simp only [List.cons_append, List.zipIdx_cons, List.flatMap_cons, ite_eq_right notHere]
       rw [flatMap_zipIdx_skip collect rest focus after (start + 1) target deeper]
       simp
 
@@ -212,21 +213,21 @@ theorem channelPatterns_succ (arity : Nat) :
       = channelPatterns arity ++ [.fvar ("chan" ++ toString arity)] := by
   simp [channelPatterns, channelVars_succ]
 
-theorem fvarNames_outputs (arity : Nat) :
-    (outputs arity).flatMap fvarNames = participantVars arity := by
+theorem freeFvarNames_outputs (arity : Nat) :
+    (outputs arity).flatMap Pattern.freeFvarNames = participantVars arity := by
   induction arity with
   | zero => simp [outputs, participantVars]
   | succ previous inductionHypothesis =>
       rw [outputs_succ, List.flatMap_append, inductionHypothesis, participantVars_succ]
-      simp [fvarNames, fvarNamesList]
+      simp [Pattern.freeFvarNames, Pattern.freeFvarNamesList]
 
-theorem fvarNames_channelPatterns (arity : Nat) :
-    (channelPatterns arity).flatMap fvarNames = channelVars arity := by
+theorem freeFvarNames_channelPatterns (arity : Nat) :
+    (channelPatterns arity).flatMap Pattern.freeFvarNames = channelVars arity := by
   induction arity with
   | zero => simp [channelPatterns, channelVars]
   | succ previous inductionHypothesis =>
       rw [channelPatterns_succ, List.flatMap_append, inductionHypothesis, channelVars_succ]
-      simp [fvarNames]
+      simp [Pattern.freeFvarNames]
 
 /-! ## The context and focus of a generated join -/
 
@@ -238,11 +239,11 @@ theorem contextFreeVars_receiver (label : String) (arity : Nat) :
     rw [List.getElem?_append_right (by rw [channelPatterns_length])]
     simp [channelPatterns_length]
   simp only [receiver, contextFreeVars, localVars, children, childAt]
-  rw [flatMap_zipIdx_skip fvarNames (channelPatterns arity)
+  rw [flatMap_zipIdx_skip Pattern.freeFvarNames (channelPatterns arity)
       (Pattern.lambda none (Pattern.fvar continuationVar)) [] 0 arity
       (by simp [channelPatterns_length]),
     focusChild]
-  simp [fvarNames_channelPatterns]
+  simp [freeFvarNames_channelPatterns]
 
 theorem contextFreeVars_joinRule (arity : Nat) :
     contextFreeVars (joinRule arity).left (joinPos arity)
@@ -254,13 +255,13 @@ theorem contextFreeVars_joinRule (arity : Nat) :
   have unfolded : contextFreeVars (joinRule arity).left (joinPos arity)
       = localVars (joinRule arity).left
         ++ (((children (joinRule arity).left).zipIdx 0).flatMap
-            fun ci => if ci.2 = 0 then [] else fvarNames ci.1)
+            fun ci => if ci.2 = 0 then [] else ci.1.freeFvarNames)
         ++ (match childAt (joinRule arity).left 0 with
             | some child => contextFreeVars child [arity]
             | none => []) := rfl
   rw [unfolded, head, localEq, childrenEq,
-    flatMap_zipIdx_head fvarNames (receiver (joinLabel arity) arity) (outputs arity),
-    fvarNames_outputs]
+    flatMap_zipIdx_head Pattern.freeFvarNames (receiver (joinLabel arity) arity) (outputs arity),
+    freeFvarNames_outputs]
   show [restVar] ++ participantVars arity
       ++ contextFreeVars (receiver (joinLabel arity) arity) [arity]
     = restVar :: (participantVars arity ++ channelVars arity)
@@ -288,7 +289,7 @@ theorem focusFreeVars_joinRule (arity : Nat) :
     rw [innerStep, focusChild]
     rfl
   rw [focusFreeVars, inner]
-  simp [fvarNames]
+  simp [Pattern.freeFvarNames]
 
 /-! ## The rely parameters and the slot count
 
@@ -298,18 +299,7 @@ them: what is left is the parallel remainder together with each participant's
 channel and value. -/
 
 theorem eraseDups_of_nodup {α : Type} [DecidableEq α] :
-    ∀ {list : List α}, list.Nodup → list.eraseDups = list
-  | [], _ => rfl
-  | head :: tail, nodup => by
-      rw [List.eraseDups_cons]
-      have notMem : head ∉ tail := (List.nodup_cons.mp nodup).1
-      have filterEq : (tail.filter fun element => !element == head) = tail := by
-        refine List.filter_eq_self.mpr ?_
-        intro element member
-        simp only [Bool.not_eq_eq_eq_not, Bool.not_true, beq_eq_false_iff_ne, ne_eq]
-        rintro rfl
-        exact notMem member
-      rw [filterEq, eraseDups_of_nodup (List.nodup_cons.mp nodup).2]
+    ∀ {list : List α}, list.Nodup → list.eraseDups = list := List.eraseDups_eq_self_of_nodup
 
 /-- **The rely parameters of a generated join, at every arity.** -/
 theorem joinRule_relyVars (arity : Nat) :
@@ -446,7 +436,7 @@ theorem generatedLabels_nodup (arity : Nat) : (generatedLabels arity).Nodup := b
   simp only [generatedLabels, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
     List.nodup_nil, and_true]
   refine ⟨?_, ?_⟩
-  · push_neg
+  · push Not
     exact ⟨joinLabel_ne_persistentJoinLabel arity arity, joinLabel_ne_tupleLabel arity arity⟩
   · exact ⟨persistentJoinLabel_ne_tupleLabel arity arity, not_false⟩
 
@@ -494,8 +484,8 @@ theorem rhoPlatform_labels_nodup {arities : List Nat} (nodup : arities.Nodup) :
     ((rhoPlatform arities).terms.map GrammarRule.label).Nodup := by
   have shape : (rhoPlatform arities).terms.map GrammarRule.label
       = fixedLabels ++ arities.flatMap generatedLabels := by
-    simp only [rhoPlatform, List.map_cons, List.map_flatMap, fixedLabels, generatedLabels,
-      List.cons_append, List.nil_append]
+    simp only [rhoPlatform, List.map_cons, List.map_flatMap, fixedLabels, List.cons_append,
+      List.nil_append]
     rfl
   rw [shape]
   refine List.Nodup.append (by decide) (generatedLabels_flatMap_nodup nodup) ?_

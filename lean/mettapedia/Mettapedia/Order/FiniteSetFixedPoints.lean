@@ -1,7 +1,9 @@
-import Mettapedia.Order.PredicateFixedPointEncodings
-import Mathlib.Data.Set.Card
-import Mathlib.Order.Hom.Set
-import Mathlib.Order.Iterate
+module
+
+public import Mettapedia.Order.PredicateFixedPointEncodings
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Hom.Set
+public import Mathlib.Order.Iterate
 
 /-!
 # Finite fixed points, approximation stages, and De Morgan duality
@@ -16,6 +18,8 @@ Ranks count rounds of a monotone set operator, not the work of implementing a
 round. The quantified predicates and executable finite-set strategies remain
 separate interpretations of these fixed points.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Order.FiniteSetFixedPoints
 
@@ -130,7 +134,8 @@ theorem upperApproximation_antitone : Antitone (upperApproximation transformer) 
 /-- Every lower approximation lies below the least fixed point. -/
 theorem lowerApproximation_le_lfp (index : Nat) :
     lowerApproximation transformer index ≤ transformer.lfp :=
-  (transformer.monotone.iterate index bot_le).trans_eq (transformer.isFixedPt_lfp.iterate index)
+  (transformer.monotone.iterate index bot_le).trans_eq
+    (Function.iterate_fixed transformer.isFixedPt_lfp index)
 
 /-- The greatest fixed point lies below every upper approximation. -/
 theorem gfp_le_upperApproximation (index : Nat) :

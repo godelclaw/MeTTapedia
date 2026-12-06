@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.InformationTheory.BinomialEntropy
+module
+
+public import Mathlib
+public import Mettapedia.InformationTheory.BinomialEntropy
 
 /-!
 # Memory floors for stored relations
@@ -29,6 +31,8 @@ Two representations meet the floor:
   symbol of an alphabet of `M`, against a floor of at least
   `N · log (M / N) - log (M + 1)` (`pow_le_succ_mul_choose_mul_pow`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreFloors
 
@@ -85,7 +89,7 @@ theorem card_describedBelow_lt (D : List σ → Option β) (hσ : 2 ≤ Fintype.
     if h : DescribedBelow D L x then Classical.choose h else []
   have hcode : ∀ x, DescribedBelow D L x → D (code x) = some x ∧ (code x).length < L := by
     intro x hx
-    simp only [code, dif_pos hx]
+    simp only [code, dite_eq_left hx]
     exact Classical.choose_spec hx
   have hmaps : ∀ x ∈ F.filter (DescribedBelow D L), code x ∈ stringsBelow (σ := σ) L := by
     intro x hx
@@ -171,7 +175,7 @@ theorem bitmapDecode_encode (s : Finset (Fin M)) :
     bitmapDecode (bitmapEncode s) = some s := by
   have hlen := length_bitmapEncode s
   unfold bitmapDecode
-  rw [dif_pos hlen]
+  rw [dite_eq_left hlen]
   congr 1
   ext i
   simp only [mem_filter, mem_univ, true_and, bitmapEncode, List.get_ofFn,

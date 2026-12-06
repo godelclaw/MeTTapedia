@@ -633,7 +633,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
         (by
           intro name nameMembership slot selected
           apply supportNil name
-          · simp only [Pattern.freeFvarNames, List.mem_flatMap]
+          · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap]
             exact ⟨argument, membership, nameMembership⟩
           · exact selected)
         ((binderSafeListAt_eq_true_iff _ _ _).mp argumentsSafe argument
@@ -702,7 +702,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
           (by
             intro name nameMembership slot selected
             apply supportNil name
-            · simp only [Pattern.freeFvarNames, List.mem_append,
+            · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
                 List.mem_flatMap]
               exact Or.inl ⟨element, membership, nameMembership⟩
             · exact selected)
@@ -742,7 +742,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
           by_cases parallel :
               collectionType = rhoReflectivePresentation.parallelCollection
           · subst collectionType
-            simp only [canonicalizeByDepths, beq_self_eq_true, if_true]
+            simp only [canonicalizeByDepths, beq_self_eq_true, ite_true]
             rw [normalizedElementsEq]
             apply congrArg (collapseParallel rhoReflectivePresentation)
             unfold normalizeParallelElementsBy
@@ -768,7 +768,7 @@ theorem CostStaticRegionNode.canonicalizeByDepths_sourceSemanticPatternKeyAt_eq_
                   (environment.atomValue slot).key.targetSupport = [] := by
               intro name nameMembership slot selected
               apply supportNil name
-              · simp only [Pattern.freeFvarNames, Option.toList_none,
+              · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none,
                   List.append_nil, List.mem_flatMap]
                 have spliceMembership : name ∈
                     (parallelSplice rhoReflectivePresentation sourcePattern

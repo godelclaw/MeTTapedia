@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.SchemaSortInference
+import Mettapedia.Data.List.EraseDups
 
 /-!
 # The sorts of a language's relations, inferred with those of its variables
@@ -261,7 +262,7 @@ theorem argumentEvidence_sound {metaContext : MetaContext} {context reading : Li
     (answers : Answers metaContext context) {relation : String} {arity : Nat} :
     ∀ {index : Nat} {patterns : List Pattern} {types : List TypeExpr},
       List.Forall₂ (ScopedHasType language metaContext []) patterns types →
-      (∀ name ∈ Pattern.schemaVariablesList patterns, ∀ sort,
+      (∀ name ∈ Pattern.freeFvarNamesList patterns, ∀ sort,
         FreeTypeContext.ofList reading name = some sort → FreeTypeContext.ofList context name = some sort) →
       ∀ entry ∈ argumentEvidence language relationSorts reading relation arity index patterns,
         ∃ offset, entry.1 = ⟨relation, arity, index + offset⟩ ∧ types[offset]? = some entry.2
@@ -286,12 +287,12 @@ theorem argumentEvidence_sound {metaContext : MetaContext} {context reading : Li
                       cases computed
                     have member := mem_rootCandidates answers head (rootSorted_of_rootCandidates present)
                       fun name inside => agree name (by
-                        simp only [Pattern.schemaVariablesList, List.mem_append]
+                        simp only [Pattern.freeFvarNamesList, List.mem_append]
                         exact .inl inside)
                     rw [← List.mem_eraseDups, computed, List.mem_singleton] at member
                     exact ⟨0, rfl, by simp [member]⟩
       · obtain ⟨offset, named, typedAt⟩ := argumentEvidence_sound answers tail (fun name inside => agree name (by
-          simp only [Pattern.schemaVariablesList, List.mem_append]
+          simp only [Pattern.freeFvarNamesList, List.mem_append]
           exact .inr inside)) entry there
         exact ⟨offset + 1, by rw [named, Nat.add_assoc, Nat.add_comm 1 offset], by simpa using typedAt⟩
 
@@ -329,7 +330,7 @@ theorem premiseEvidence_sound {scope : BinderScope} :
           by_cases isParameter : parameter = name
           · subst isParameter
             simpa [FreeTypeContext.ofList] using found
-          · simp only [FreeTypeContext.ofList, isParameter, if_false] at found ⊢
+          · simp only [FreeTypeContext.ofList, isParameter, ite_false] at found ⊢
             exact agree name (List.mem_cons_of_mem _
               (List.mem_filter.mpr ⟨inside, by simpa using Ne.symm isParameter⟩)) sort found
 
@@ -582,14 +583,8 @@ theorem mem_queriedRelations {schemas : List (Schema × List TypeExpr)} {entry :
   List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨premise, List.mem_flatMap.mpr ⟨entry, inSchemas, inPremises⟩, called⟩)
 
 
-theorem nodup_eraseDups {α : Type} [BEq α] [LawfulBEq α] : ∀ (list : List α), list.eraseDups.Nodup
-  | [] => by simp [List.eraseDups, List.eraseDupsBy, List.eraseDupsBy.loop]
-  | head :: tail => by
-      rw [List.eraseDups_cons]
-      refine List.nodup_cons.mpr ⟨fun member => ?_, nodup_eraseDups _⟩
-      simpa using List.mem_eraseDups.mp member
-termination_by list => list.length
-decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le _ _)
+theorem nodup_eraseDups {α : Type} [BEq α] [LawfulBEq α] :
+    ∀ (list : List α), list.eraseDups.Nodup := List.nodup_eraseDups
 
 theorem forall₂_of_mapM {α β ε : Type} {function : α → Except ε β} :
     ∀ {inputs : List α} {outputs : List β}, inputs.mapM function = .ok outputs →

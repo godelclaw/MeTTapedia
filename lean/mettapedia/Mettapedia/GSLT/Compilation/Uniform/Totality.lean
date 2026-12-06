@@ -24,7 +24,7 @@ A presentation is **compilable** (`Compilable`) when the compiler reads the shap
 * **a rule** (`RuleCompilable`): its premises' patterns carry no binder display names, as those of every canonical
   presentation do (`premiseCanonical_eraseBinderMetadata`); its freshness tests read only rests that matching bound to
   collections of their kinds (`freshFlows`): a test is not matched again, and a rest bound otherwise is read by its
-  name, not by its value; and it is read by the capture convention (`ReferenceStep.readsByCapture`), the reading of its
+  name, not by its value; and both sides agree with the capture convention (`StepPremises.captureCompatible`), the reading of its
   compiled triple. A rule whose binding declaration is not the capture convention is refused
   (`DemandRules.ruleClause`);
 * **an equation** (`EquationCompilable`): an orientation of it has clauses (`EquationRules.orientationEmitted`): it
@@ -128,7 +128,7 @@ mutual
         obtain ⟨found, is⟩ := pickGoals_some (rests := rests) (avoid := avoid) (next + 1) .hashBag
           (.var (CollectionMatching.listUnknown avoid next)) elements rest
           (fun pair inside => apart pair (by simp [bagRests, inside]))
-        exact ⟨_, by simp only [matchRow, outside, if_true, is, Option.map_some]; rfl⟩
+        exact ⟨_, by simp only [matchRow, outside, ite_true, is, Option.map_some]; rfl⟩
     | .collection .hashSet elements rest, next, apart => by
         have outside : rest.all (fun name => !rests.contains name) = true := by
           cases rest with
@@ -139,7 +139,7 @@ mutual
         obtain ⟨found, is⟩ := pickGoals_some (rests := rests) (avoid := avoid) (next + 1) .hashSet
           (.var (CollectionMatching.listUnknown avoid next)) elements rest
           (fun pair inside => apart pair (by simp [bagRests, inside]))
-        exact ⟨_, by simp only [matchRow, outside, if_true, is, Option.map_some]; rfl⟩
+        exact ⟨_, by simp only [matchRow, outside, ite_true, is, Option.map_some]; rfl⟩
     | .lambda _ body, next, apart => by
         obtain ⟨found, is⟩ := matchRow_some (rests := rests) (avoid := avoid) body next
           (by simpa [bagRests] using apart)
@@ -585,7 +585,7 @@ theorem flows_some_of_flows {settled : List String} {bags : List (String × Coll
           · exact .inl (.inr inBags)
           · exact .inr vector
         · exact .inl (.inl (by simpa using inBound))
-      simp only [flows?, premiseFlows?, checked, if_true, Option.bind_some]
+      simp only [flows?, premiseFlows?, checked, ite_true, Option.bind_some]
       exact ih
   | forAll _ _ ihBody ih =>
       simp only [flows?, Option.bind_eq_some_iff] at ihBody
@@ -635,7 +635,7 @@ theorem tripleChecked_ok {lower : ℕ → Pattern → Pattern → List Premise �
     (lowered : lower relation left right premises = some c) :
     tripleChecked lower relation name left right premises = .ok c := by
   unfold tripleChecked
-  rw [if_pos canonical, if_pos (List.all_eq_true.mpr splices), flows_some_of_flows flows, lowered]
+  rw [ite_eq_left canonical, ite_eq_left (List.all_eq_true.mpr splices), flows_some_of_flows flows, lowered]
 
 /-! ## Triples under binding declarations -/
 
@@ -672,12 +672,16 @@ mutual
   theorem names_eq_freeFvarNames : ∀ p : Pattern, names p = p.freeFvarNames
     | .bvar _ => by simp [names, Pattern.freeFvarNames]
     | .fvar _ => by simp [names, Pattern.freeFvarNames]
-    | .apply _ arguments => by simp only [names, Pattern.freeFvarNames, namesList_eq_flatMap arguments]
+    | .apply _ arguments => by
+        simp only [names, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+          namesList_eq_flatMap arguments]
     | .lambda _ body => by simp only [names, Pattern.freeFvarNames, names_eq_freeFvarNames body]
     | .multiLambda _ _ body => by simp only [names, Pattern.freeFvarNames, names_eq_freeFvarNames body]
     | .subst body value => by
         simp only [names, Pattern.freeFvarNames, names_eq_freeFvarNames body, names_eq_freeFvarNames value]
-    | .collection _ elements _ => by simp only [names, Pattern.freeFvarNames, namesList_eq_flatMap elements]
+    | .collection _ elements _ => by
+        simp only [names, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+          namesList_eq_flatMap elements]
 
   theorem namesList_eq_flatMap : ∀ ps : List Pattern, namesList ps = ps.flatMap Pattern.freeFvarNames
     | [] => rfl
@@ -1238,14 +1242,12 @@ structure WellFormed (signatures : List LogicRelationDecl) (language : LanguageD
 /-! ## Compilable presentations -/
 
 /-- **A rule the compiler reads**: its premises' patterns carry no binder display names, its freshness tests read only
-rests matched before them, with their kinds, and it is read by the capture convention
-(`ReferenceStep.readsByCapture`): it declares no binding, or a declaration that is the capture convention. Its
-compiled triple reads it by the capture convention, so a rule whose declaration is not the capture convention is
-refused (`DemandRules.ruleClause`). -/
+rests matched before them, with their kinds. Its left occurrences must match directly, and its right side must use the capture
+reading (`StepPremises.captureCompatible`). -/
 structure RuleCompilable (rule : RewriteRule) : Prop where
   canonical : ∀ premise ∈ rule.premises, premiseCanonical premise = true
   freshTests : freshFlows rule.left.freeFvarNames (kindedRests rule.left) rule.premises = true
-  byCapture : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture rule = true
+  byCapture : StepPremises.captureCompatible rule = true
 
 /-- **An equation the compiler reads**: an orientation of it has clauses (`EquationRules.orientationEmitted`), binding
 the variables of its instances and typed at a sort its sides determine. Read by the ordinary matcher, its premises'
@@ -1288,7 +1290,7 @@ theorem orientationTriple_declared {equation : Equation} {orientation : Orientat
     ∃ c, EquationRules.orientationTriple equation orientation = some c := by
   obtain ⟨spec, declaredIs, declaredReads⟩ := EquationRules.orientationDeclaredReads_spec reads
   unfold EquationRules.orientationTriple
-  rw [if_neg (by simp [notRaw]), declaredIs]
+  rw [ite_eq_right (by simp [notRaw]), declaredIs]
   exact declaredTriple_some declaredReads
 
 /-- **The converse of an orientation read under its declaration is lowered** whenever the clauses under the
@@ -1298,7 +1300,7 @@ theorem orientationConverse_declared {equation : Equation} {orientation : Orient
     ∃ c, EquationRules.orientationConverse equation orientation = some c := by
   obtain ⟨spec, declaredIs, declaredReads⟩ := EquationRules.orientationDeclaredReads_spec reads
   unfold EquationRules.orientationConverse
-  rw [if_neg (by simp [notRaw]), declaredIs]
+  rw [ite_eq_right (by simp [notRaw]), declaredIs]
   exact declaredConverse_some declaredReads
 
 theorem orientationClauses_ok {equation : Equation} (wellFormed : EquationWellFormed signatures language equation)
@@ -1324,7 +1326,7 @@ theorem orientationClauses_ok {equation : Equation} (wellFormed : EquationWellFo
       have reads := compilable.declared (by simpa using notRaw) orientation emitted
       obtain ⟨triple, tripleIs⟩ := orientationTriple_declared (by simpa using notRaw) reads
       obtain ⟨converse, converseIs⟩ := orientationConverse_declared (by simpa using notRaw) reads
-      rw [if_pos reads, tripleIs, converseIs]
+      rw [ite_eq_left reads, tripleIs, converseIs]
       exact ⟨_, rfl⟩
   · exact ⟨[], rfl⟩
 
@@ -1360,7 +1362,7 @@ theorem equationClauses_ok {equation : Equation} (wellFormed : EquationWellForme
     · exact fun empty => here forwardIs (List.append_eq_nil_iff.mp empty).1
     · exact fun empty => here reverseIs (List.append_eq_nil_iff.mp empty).2
   unfold EquationRules.equationClauses
-  rw [if_neg (by simp [determined]), if_neg (by simp [typedSomewhere]), forwardIs, reverseIs]
+  rw [ite_eq_right (by simp [determined]), ite_eq_right (by simp [typedSomewhere]), forwardIs, reverseIs]
   rcases clausesCase : forward ++ reverse with _ | ⟨c, cs⟩
   · exact absurd clausesCase nonempty
   · exact ⟨c :: cs, by simp [clausesCase]⟩

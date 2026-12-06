@@ -529,7 +529,7 @@ def writtenLanguage (library : List (String × ModuleData)) (module : ModuleData
 theorem unwrapLanguage_flatten (name : String) (value : Value) :
     unwrapLanguage (flatten name value) = flatten name value := by
   let represented := declareAlgebras (keepDeclaredBare value.declaredBare
-    (retainSharedCollectionLabels (flattenRaw name value) (binaryCollectionLabels value)))
+    (retainSharedCollectionLabels (presentationGrammar name value) (binaryCollectionLabels value)))
     (binaryCollectionLabels value)
   exact unwrapLanguage_eq_self (unwrapLanguage_rewrites_fixed represented)
     (unwrapLanguage_equations_fixed represented)
@@ -620,7 +620,7 @@ theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : M
   | ok total =>
       simp only [logic, Except.map, Except.ok.injEq] at computed
       subst computed
-      unfold elaborateWithLogic at logic
+      unfold elaborateWithLogic withEntry at logic
       cases entry : module.entry with
       | none => simp [entry] at logic
       | some pair =>
@@ -629,7 +629,16 @@ theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : M
           | error failure => simp [entry, applied, bind, Except.bind] at logic
           | ok result =>
               simp only [entry, applied, bind, Except.bind] at logic
-              exact unwrapLanguage_inferSorts logic (unwrapLanguage_represent _ _)
+              obtain ⟨sortedTotal,sorted,installed,_⟩ := elaborateValue_ok logic
+              have fixed := unwrapLanguage_inferSorts sorted (unwrapLanguage_represent _ _)
+              have rules : sortedTotal.1.rewrites.map (unwrapRule (bareLabels sortedTotal.1)) =
+                  sortedTotal.1.rewrites := congrArg LanguageDef.rewrites fixed
+              have equations : sortedTotal.1.equations.map (unwrapEquation (bareLabels sortedTotal.1)) =
+                  sortedTotal.1.equations := congrArg LanguageDef.equations fixed
+              obtain ⟨rules,equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
+              have labels : bareLabels total.1 = bareLabels sortedTotal.1 := by
+                simp only [bareLabels, installed.terms]
+              apply unwrapLanguage_eq_self <;> rw [labels] <;> assumption
 
 /-! ## Unwrapped patterns are typed where the applied spelling is -/
 

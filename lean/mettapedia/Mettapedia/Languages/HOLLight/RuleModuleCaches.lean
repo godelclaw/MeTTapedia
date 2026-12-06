@@ -556,7 +556,7 @@ inductive ReadErr (Sym C S : Type) : Type
   /-- `... is not a constructor of sort ...`. -/
   | notOfSort (c : C) (sort : S)
   /-- `... takes ... arguments, given ...`. -/
-  | arity (c : C) (given : Nat)
+  | arity (c : C) (n : Nat)
   /-- `a constructor the representation cannot build`. -/
   | build
 
@@ -795,12 +795,12 @@ theorem readSeen_agrees (E : ReadEnv Sym C S V)
         dsimp only
         by_cases hk : kids = []
         · subst hk
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           simp only [Atom.dataList_nil, readKids]
           cases buildV E c [] with
           | error e => exact rfl
           | ok v => exact ⟨rfl, hok⟩
-        · rw [if_neg hk]
+        · rw [ite_eq_right hk]
           have hrec := readKidsSeen_agrees E hget c 0 kids seen hok
           cases hg : k.bind (fun h => get seen (.expr k (.sym sy :: kids)) h sort) with
           | some v =>

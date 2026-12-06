@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Option.Basic
-import Mathlib.Data.Finset.Option
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Option.Basic
+public import Mathlib.Data.Finset.Option
 
 /-!
 # Gap observations on trie cursors
@@ -39,6 +41,8 @@ absence decided at a frontier stays decided, and a concurrent commit must
 validate the gap, as predicate locks (Eswaran, Gray, Lorie and Traiger) and
 node-version validation of range scans (Silo) do for databases.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +112,7 @@ theorem byteAfter_eq_some_iff {q key : List β} {c : β} :
         exact ⟨tail, by simp⟩
   · intro h
     have isPrefix : q <+: key := List.IsPrefix.trans ⟨[c], rfl⟩ h
-    rw [if_pos isPrefix]
+    rw [ite_eq_left isPrefix]
     obtain ⟨tail, rfl⟩ := h
     simp
 

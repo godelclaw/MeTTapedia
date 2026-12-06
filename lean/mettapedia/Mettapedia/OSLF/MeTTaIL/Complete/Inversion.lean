@@ -89,10 +89,10 @@ theorem recovery_after_occurrence (depth dependencies ambient : Nat) (indices : 
       rw [List.getD_eq_getElem _ _ (by simpa using bounded), List.getElem_map]
       simp only [ContextSubstitution.substitute, recoveryAssignment]
       have selected := below indices[index] (List.getElem_mem bounded)
-      rw [if_pos selected, if_pos (List.getElem_mem bounded), nodup.idxOf_getElem index bounded]
+      rw [ite_eq_left selected, ite_eq_left (List.getElem_mem bounded), nodup.idxOf_getElem index bounded]
     · rename_i outside
       simp only [ContextSubstitution.substitute, recoveryAssignment]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       congr 1
       omega
   rw [identity, ContextSubstitution.substitute_id]
@@ -124,9 +124,9 @@ theorem recover_instantiate {value : ContextualValue} {ambient depth : Nat} {arg
     have indicesLength : indices.length = value.dependencies.length := by
       rw [← lengthEq, shape, List.length_map]
     unfold recoverValue?
-    rw [if_neg (by simpa using scopedResult)]
+    rw [ite_eq_right (by simpa using scopedResult)]
     simp only [Option.bind_eq_bind, spine, Option.bind_some]
-    rw [if_neg (by simpa using indicesLength)]
+    rw [ite_eq_right (by simpa using indicesLength)]
     have body : ContextSubstitution.substitute
         (recoveryAssignment depth value.dependencies.length ambient indices)
         (ContextSubstitution.substitute (occurrenceAssignment value.dependencies.length depth arguments) value.body) =
@@ -139,7 +139,7 @@ theorem recover_instantiate {value : ContextualValue} {ambient depth : Nat} {arg
       simp only at ambientEq
       subst ambientEq
       rfl
-    rw [same, if_pos (by simpa using forward)]
+    rw [same, ite_eq_left (by simpa using forward)]
   · cases instantiated
 
 /-- An instantiated value at a variable spine is canonical when its body is. -/
@@ -339,14 +339,15 @@ mutual
                 site path depth assignment initial 0 elements explicit supported interpreted elementFits below
               obtain ⟨final, captured, finalBelow, restAgree⟩ := restStep middle middleBelow
               refine ⟨trace, final, ?_, finalBelow, ?_⟩
-              · simp only [Pattern.eraseBinderMetadata, List.map_append, itemsErased]
+              · simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_append, itemsErased]
                 apply GeneralScopedMatchMachine.TracedMatches.vectorRest
                 · rw [List.take_left' (by simp [lengths])]
                   exact traced
                 · rw [List.drop_left' (by simp [lengths])]
                   exact captured
               · intro other member
-                simp only [Pattern.freeFvarNames, List.mem_append, Option.toList_some, List.mem_singleton] at member
+                simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append,
+                  Option.toList_some, List.mem_singleton] at member
                 rcases member with inElements | rfl
                 · have kept := GeneralScopedMatch.capture_extends captured
                   obtain ⟨stored, found'⟩ :=
@@ -357,7 +358,7 @@ mutual
                 site path depth assignment initial 0 actualKind elements explicit items name supported interpreted
                 elementFits below (by simpa using restStep)
               refine ⟨trace, final, ?_, finalBelow, by simpa [Pattern.freeFvarNames] using agree⟩
-              simp only [Pattern.eraseBinderMetadata, List.map_append, itemsErased]
+              simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.map_append, itemsErased]
               exact GeneralScopedMatchMachine.TracedMatches.bag vector traced
           · cases spliced
         · cases spliced
@@ -634,7 +635,7 @@ mutual
         · simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] at interpreted ⊢
           rw [interpreted]
           rfl
-        · simp only [variants, Pattern.eraseBinderMetadata, List.mem_map]
+        · simp only [variants, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.mem_map]
           exact ⟨_, inside, rfl⟩
     | lambda display body =>
       cases traced with
@@ -683,8 +684,8 @@ mutual
           · simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] at interpreted ⊢
             simp only [Nat.zero_add] at occurrence
             simp only [interpreted, restAgree, stored, occurrence, residual, Option.bind_some, beq_self_eq_true,
-              if_true]
-          · simp only [variants, notVector, if_false, Pattern.eraseBinderMetadata, List.mem_map, List.mem_flatMap]
+              ite_true]
+          · simp only [variants, notVector, ite_false, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.mem_map, List.mem_flatMap]
             rw [front, back]
             exact ⟨_, ⟨elements, inside, mem_perms permuted⟩, rfl⟩
         | vectorRest arguments captured =>
@@ -707,8 +708,8 @@ mutual
           refine ⟨.collection .vec (results ++ targets.drop patterns.length) none, ?_, ?_⟩
           · simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] at interpreted ⊢
             simp only [interpreted, restAgree, found, occurrence, residual, Option.bind_some, beq_self_eq_true,
-              if_true]
-          · simp only [variants, if_true, Pattern.eraseBinderMetadata, List.mem_map]
+              ite_true]
+          · simp only [variants, ite_true, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.mem_map]
             rw [front, back]
             refine ⟨_, inside, ?_⟩
             rw [← List.map_append, List.take_append_drop]
@@ -721,7 +722,7 @@ mutual
           · simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] at interpreted ⊢
             rw [interpreted]
             rfl
-          · simp only [variants, notVector, if_false, Pattern.eraseBinderMetadata, List.mem_map, List.mem_flatMap]
+          · simp only [variants, notVector, ite_false, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.mem_map, List.mem_flatMap]
             exact ⟨_, ⟨elements, inside, mem_perms permuted⟩, rfl⟩
         | vector arguments =>
           obtain ⟨results, interpreted, inside⟩ := instantiateArguments_of_traced arguments supported assignment
@@ -730,7 +731,7 @@ mutual
           · simp only [instantiateAt?, instantiateWith?, Option.bind_eq_bind] at interpreted ⊢
             rw [interpreted]
             rfl
-          · simp only [variants, if_true, Pattern.eraseBinderMetadata, List.mem_map]
+          · simp only [variants, ite_true, Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, List.mem_map]
             exact ⟨_, inside, rfl⟩
   termination_by structural pattern
 

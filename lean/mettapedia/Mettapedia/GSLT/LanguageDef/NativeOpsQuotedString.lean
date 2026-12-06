@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Quoted catalogue tokens
@@ -8,6 +10,8 @@ recognizes JSON string escapes, combines UTF-16 surrogate pairs and refuses
 isolated surrogate code points.  It supplies the decoded catalogue spelling;
 source lexing and exact catalogue authorization are separate checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -78,7 +82,7 @@ theorem body_plain (characters : List Char)
         fun character member => plain character (by simp [member])
       simp only [List.cons_append]
       rw [body?]
-      simp only [Nat.not_lt_of_ge first.2.2, if_false, ih tail, Option.map_some]
+      simp only [Nat.not_lt_of_ge first.2.2, ite_false, ih tail, Option.map_some]
       all_goals simp_all [PlainCharacter]
 
 theorem decode_plain (characters : List Char)

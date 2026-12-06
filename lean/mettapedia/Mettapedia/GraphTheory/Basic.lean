@@ -22,19 +22,23 @@ This file contains fundamental definitions from graph theory, following:
 -/
 
 -- Mathlib's SimpleGraph and related infrastructure
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Paths
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.Matching
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
-import Mathlib.Combinatorics.SimpleGraph.LineGraph
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
+
+@[expose] public section
 set_option checkBinderAnnotations false
 
 open Classical
@@ -287,7 +291,7 @@ form is stronger and more compositional than quantifying only over cycles,
 and is Mathlib's executable coloring characterization. -/
 theorem bipartite_iff_all_closed_walks_even (G : SimpleGraph V) :
     G.IsBipartite ↔ ∀ (v : V) (walk : G.Walk v v), Even walk.length :=
-  SimpleGraph.two_colorable_iff_forall_loop_even
+  SimpleGraph.isBipartite_iff_forall_walk_even_length
 
 /-!
 ## Additional placeholders for future development

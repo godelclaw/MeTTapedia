@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.LambdaTheoryStructuredTwoCategories
-import Mettapedia.CategoryTheory.PredicateDoctrineClosed
-import Mathlib.CategoryTheory.Limits.Lattice
-import Mathlib.Data.Bool.Basic
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryStructuredTwoCategories
+public import Mettapedia.CategoryTheory.PredicateDoctrineClosed
+public import Mathlib.CategoryTheory.Limits.Lattice
+public import Mathlib.Data.Bool.Basic
 
 /-!
 # Strict structured-theory controls
@@ -11,6 +13,8 @@ identity and constant-top maps preserve both structures. Their natural
 transformation is noninvertible, and fixes a top-provided structure.
 Changing just one endpoint map fails strict square commutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -94,16 +98,16 @@ def fixedGrow : fixedIdentity ⟶ fixedTop where
     apply heq_of_eq
     apply NatTrans.ext
     funext object
-    change (grow.app true : true ⟶ true) = 𝟙 true
-    apply Subsingleton.elim
+    change (grow.app true : (true : Bool) ⟶ true) = 𝟙 (true : Bool)
+    rfl
 
 theorem fixedGrow_component_false :
     fixedGrow.hom.app false = homOfLE (show false ≤ true from le_top) := rfl
 
 theorem structure_component_is_identity (object : boolTheory.Obj) :
     fixedGrow.hom.app (topStructure.leg.functor.obj object) = 𝟙 true := by
-  change (grow.app true : true ⟶ true) = 𝟙 true
-  apply Subsingleton.elim
+  change (grow.app true : (true : Bool) ⟶ true) = 𝟙 (true : Bool)
+  rfl
 
 theorem fixed_two_cell_still_noninvertible : ¬ IsIso fixedGrow := by
   intro invertible

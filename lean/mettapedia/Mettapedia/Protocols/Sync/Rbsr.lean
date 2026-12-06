@@ -1,9 +1,11 @@
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Nat.Log
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Range-based set reconciliation, with fingerprints that can collide
@@ -47,6 +49,8 @@ fingerprints agree breaks the split bound (`splitMutant_exceeds`).
 Not modelled here: the messages between the two parties, bucket counts other
 than two, and frame limits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -210,13 +214,13 @@ theorem diffGo_complete (key : α → Nat) (fp : Finset α → H) (S C : Finset 
     obtain ⟨h0, hrest⟩ := hnc
     have h0' := of_decide_eq_true h0
     by_cases hfp : fp (sliceRange key S lo hi) = fp (sliceRange key C lo hi)
-    · rw [if_pos hfp, h0' hfp, sdiff_self, bot_eq_empty]
-    · rw [if_neg hfp]
-      rw [if_neg hfp] at hrest
+    · rw [ite_eq_left hfp, h0' hfp, sdiff_self, bot_eq_empty]
+    · rw [ite_eq_right hfp]
+      rw [ite_eq_right hfp] at hrest
       by_cases hw : hi ≤ lo + 1
-      · rw [if_pos hw]
-      · rw [if_neg hw]
-        rw [if_neg hw, Bool.and_eq_true] at hrest
+      · rw [ite_eq_left hw]
+      · rw [ite_eq_right hw]
+        rw [ite_eq_right hw, Bool.and_eq_true] at hrest
         rw [diffGo_complete key fp S C fuel lo _ hrest.1,
           diffGo_complete key fp S C fuel _ hi hrest.2]
         exact sdiff_halves (by omega) (by omega)
@@ -249,14 +253,14 @@ theorem diffGo_missed (key : α → Nat) (fp : Finset α → H) (S C : Finset α
     unfold prunedGo
     have hx' := mem_sdiff.mp hx
     by_cases hfp : fp (sliceRange key S lo hi) = fp (sliceRange key C lo hi)
-    · rw [if_pos hfp]
+    · rw [ite_eq_left hfp]
       exact ⟨(lo, hi), List.mem_singleton_self _, (mem_sliceRange.mp hx'.1).2.1,
         (mem_sliceRange.mp hx'.1).2.2, hfp, fun heq => hx'.2 (heq ▸ hx'.1)⟩
-    · rw [if_neg hfp] at hmiss ⊢
+    · rw [ite_eq_right hfp] at hmiss ⊢
       by_cases hw : hi ≤ lo + 1
-      · rw [if_pos hw] at hmiss
+      · rw [ite_eq_left hw] at hmiss
         exact absurd hx hmiss
-      · rw [if_neg hw] at hmiss ⊢
+      · rw [ite_eq_right hw] at hmiss ⊢
         rw [← sdiff_halves (by omega : lo ≤ (lo + hi) / 2) (by omega : (lo + hi) / 2 ≤ hi)] at hx
         rcases mem_union.mp hx with hl | hr
         · obtain ⟨r, hr, hrest⟩ := diffGo_missed key fp S C fuel lo _ x hl

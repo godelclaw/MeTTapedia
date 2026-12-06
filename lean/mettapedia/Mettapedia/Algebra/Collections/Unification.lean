@@ -1,11 +1,13 @@
-import Mettapedia.Algebra.Collections.Rest
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Tactic.Abel
+module
+
+public import Mettapedia.Algebra.Collections.Rest
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Tactic.Abel
 
 /-!
 # Unifying collection patterns with a rest on each side
@@ -69,6 +71,8 @@ collection's free structure.
   distinct values, with disequalities that no substitution expresses
   (`flat_set_unify_iff`, `set_disjoint_unify_iff_bag`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -556,7 +560,7 @@ theorem plotkin_not_finitary (a : A) (x : X) :
     obtain ⟨θ, member, τ, covered⟩ := complete.covers _ (plotkinPower_solves a x n)
     obtain ⟨m, power⟩ := (plotkinSolves_iff a x θ).mp (complete.sound θ member)
     have same := congrArg List.length (covered x rfl)
-    simp only [plotkinPower, if_pos, power, substWord_replicate, List.length_replicate] at same
+    simp only [plotkinPower, ite_eq_left, power, substWord_replicate, List.length_replicate] at same
     exact ⟨θ, member, by simp [power, same]⟩
   obtain ⟨bound, isBound⟩ :=
     Set.Finite.bddAbove (Set.Finite.image (fun θ : X → Word A X => (θ x).length) finite)
@@ -580,7 +584,7 @@ theorem plotkin_minimal (a : A) (x : X) :
   minimal := by
     rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩ ⟨τ, covered⟩
     have same := congrArg List.length (covered x rfl)
-    simp only [plotkinPower, if_pos, substWord_replicate, List.length_replicate] at same
+    simp only [plotkinPower, ite_eq_left, substWord_replicate, List.length_replicate] at same
     rw [same]
 
 /-- **Associative unification is infinitary** (Plotkin): `x a = a x` has a

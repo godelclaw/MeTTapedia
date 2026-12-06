@@ -1,7 +1,11 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-! Geometric tail bounds for finite weighted sums in the extended nonnegative reals. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -44,7 +48,7 @@ theorem sum_discounted_geometric_tail_le (support : Finset Nat)
       apply Finset.sum_congr rfl
       intro m _
       by_cases active : cutoff ≤ m
-      · simp only [if_pos active, ENNReal.inv_pow, mul_pow, mul_assoc]
+      · simp only [ite_eq_left active, ENNReal.inv_pow, mul_pow, mul_assoc]
       · simp [active]
     _ ≤ ∑' m : ℕ, if cutoff ≤ m then scale * (growth * discount⁻¹) ^ m else 0 :=
       ENNReal.sum_le_tsum support

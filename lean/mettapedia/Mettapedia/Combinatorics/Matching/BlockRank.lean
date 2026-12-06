@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Amplitude
-import Mettapedia.Combinatorics.Matching.Sum
-import Mettapedia.Combinatorics.Matching.EdgeColoring
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Amplitude
+public import Mettapedia.Combinatorics.Matching.Sum
+public import Mettapedia.Combinatorics.Matching.EdgeColoring
 
 /-!
 # Low-rank structure in weighted matching blocks
@@ -9,6 +11,8 @@ import Mettapedia.Combinatorics.Matching.EdgeColoring
 Finite-dimensional annihilators, the two-free-vertex matching decomposition,
 and generic consequences for edge-coloured and weighted matching systems.
 -/
+
+@[expose] public section
 
 namespace MatchingBlockRank
 
@@ -391,8 +395,8 @@ theorem live_colour_unique (ec : V → V → Option C) (hsymm : ∀ u v, ec u v 
   · by_cases h' : (k' : C) = k' ∧ ec u v = some k'
     · have := h.2.symm.trans h'.2
       exact Option.some_injective _ this
-    · exact absurd (if_neg h') hk'
-  · exact absurd (if_neg h) hk
+    · exact absurd (ite_eq_right h') hk'
+  · exact absurd (ite_eq_right h) hk
 
 omit [Fintype V] [DecidableEq V] in
 /-- No partner is live for two distinct colours, so on such a solution a witness

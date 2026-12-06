@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Answer producers handed to equation search
@@ -26,6 +28,8 @@ occurrences their calls read (`validated_producer_exact`).  Without the
 comparison, a later call would miss equations added in between
 (`unvalidated_producer_misses_new_equation`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.AnswerProducerHandoff
 
@@ -180,11 +184,11 @@ theorem producerStep_simulates_unfinished (program : Program Head Value)
           simp [searchStep, outcome, handoff, Frame.choice]
       | call callee callArgument =>
           by_cases more : ordinal + 1 < (program head).length
-          · simp only [producerStep, lookup, outcome, more, if_true,
+          · simp only [producerStep, lookup, outcome, more, ite_true,
               Option.some.injEq, Prod.mk.injEq] at step
             obtain ⟨rfl, rfl⟩ := step
             simp [searchStep, outcome, handoff, Frame.choice]
-          · simp only [producerStep, lookup, outcome, more, if_false,
+          · simp only [producerStep, lookup, outcome, more, ite_false,
               Option.some.injEq, Prod.mk.injEq] at step
             obtain ⟨rfl, rfl⟩ := step
             have last : (program head).drop (ordinal + 1) = [] :=

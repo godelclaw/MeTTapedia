@@ -18,7 +18,9 @@ position it fills (`CollectionLiteralKinds.rekindLanguage`).
 * `etaLongLanguage_elaborate`, `bindNamesLanguage_elaborate`: an elaborated language is eta-long and has its binder
   names bound; each later normalization keeps both (`BinderReading`, `etaLong_rekind`, `bindNames_rekind`);
 * `canonicalGrammar_elaborate`: an elaborated language's grammar is the core's;
-* `coreRow_elaborate`: the core reads the sides of an elaborated rule as they stand, binder names erased.
+* `coreRow_elaborate`: the core reads the sides of an elaborated rule as they stand, binder names erased;
+* `elaborate_declarations`: an elaborated row carries the canonical declaration of its core row, so an elaborated
+  language with a core is its own presentation with its core's declarations (`withCoreDeclarations_elaborate`).
 
 **Nothing is lost** in reading the kinds of literals. A rule a side of which has a literal at another kind has no
 typing (`CollectionLiteralKinds.not_ruleTyping_of_kindMismatch`), so when every rule the reading changes has one
@@ -34,7 +36,8 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings)
-open Mettapedia.OSLF.MeTTaIL.CoreReduction (explicitSubstRule explicitSubstEquation explicitSubstLanguage)
+open Mettapedia.OSLF.MeTTaIL.CoreReduction (explicitSubstRule explicitSubstEquation explicitSubstLanguage
+  withReadDeclarations)
 open Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution (explicitSubstLanguage_eq_self
   explicitSubstLanguage_explicitSubstLanguage)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (BasePremiseEvaluator)
@@ -86,16 +89,18 @@ theorem inferSorts_rows {normalizeRule : RewriteRule → RewriteRule} {normalize
 
 /-! ## An elaborated language's rows -/
 
-/-- Elaboration infers the sorts of the language a module value denotes. -/
+/-- Elaboration infers the sorts of the language a module value denotes, and its rows carry the declarations their
+binder names give. -/
 theorem elaborate_spec {library : List (String × Module)} {module : Module} {language : LanguageDef}
     (computed : elaborate library module = .ok language) :
-    ∃ name value total, inferSorts (represent name value) = .ok total ∧ total.1 = language := by
+    ∃ name value total, inferSorts (represent name value) = .ok total ∧
+      CheckedBindingRead.Installed total.2.1.relationDeclarations total.1 language := by
   unfold elaborate at computed
   cases logic : elaborateWithLogic library module with
   | error failure => simp [logic, Except.map] at computed
   | ok total =>
       simp only [logic, Except.map, Except.ok.injEq] at computed
-      unfold elaborateWithLogic at logic
+      unfold elaborateWithLogic withEntry at logic
       cases entry : module.entry with
       | none => simp [entry] at logic
       | some pair =>
@@ -104,7 +109,8 @@ theorem elaborate_spec {library : List (String × Module)} {module : Module} {la
           | error failure => simp [entry, applied, bind, Except.bind] at logic
           | ok result =>
               simp only [entry, applied, bind, Except.bind] at logic
-              exact ⟨result.1, result.2, total, logic, computed⟩
+              obtain ⟨input,inferred,installed,_⟩ := elaborateValue_ok logic
+              exact ⟨result.1,result.2,input,inferred,computed ▸ installed⟩
 
 /-- **The language a module value denotes has explicit substitutions.** -/
 theorem explicitSubstLanguage_represent (name : String) (value : Value) :
@@ -121,24 +127,26 @@ rules and equations is the substitution it denotes. -/
 theorem explicitSubstLanguage_elaborate {library : List (String × Module)} {module : Module}
     {language : LanguageDef} (computed : elaborate library module = .ok language) :
     explicitSubstLanguage language = language := by
-  obtain ⟨name, value, total, inferred, rfl⟩ := elaborate_spec computed
+  obtain ⟨name, value, total, inferred, installed⟩ := elaborate_spec computed
   have fixed := explicitSubstLanguage_represent name value
   obtain ⟨_, rules, equations⟩ := inferSorts_rows (fun _ _ => rfl) (fun _ _ => rfl) inferred
     (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+  obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   exact explicitSubstLanguage_eq_self rules equations
 
 /-- **An elaborated module's collection literals are at the kinds of their positions.** -/
 theorem rekindLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
     (computed : elaborate library module = .ok language) : rekindLanguage language = language := by
-  obtain ⟨name, value, total, inferred, rfl⟩ := elaborate_spec computed
+  obtain ⟨name, value, total, inferred, installed⟩ := elaborate_spec computed
   have fixed := rekindLanguage_represent name value
   obtain ⟨same, rules, equations⟩ := inferSorts_rows (normalizeRule := rekindRule (represent name value))
     (normalizeEquation := rekindEquation (represent name value)) (fun _ _ => rfl) (fun _ _ => rfl) inferred
     (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+  obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   apply rekindLanguage_eq_self
-  · rw [rekindRule_congr same]
+  · rw [rekindRule_congr (first := language) (installed.terms.trans same)]
     exact rules
-  · rw [rekindEquation_congr same]
+  · rw [rekindEquation_congr (first := language) (installed.terms.trans same)]
     exact equations
 
 /-! ## Reading literal kinds keeps the binder reading -/
@@ -220,7 +228,7 @@ theorem etaLong_rekind (pattern : Pattern) :
       rw [rekind, etaLong_apply]
       split at fixed
       · rename_i evaluation
-        rw [if_pos evaluation, etaScope_nil, etaList_eq_map]
+        rw [ite_eq_left evaluation, etaScope_nil, etaList_eq_map]
         simp only [etaScope_nil, etaList_eq_map, Pattern.apply.injEq, true_and, map_eq_self_iff] at fixed
         simp only [Pattern.apply.injEq, true_and, map_eq_self_iff]
         intro read member
@@ -228,7 +236,7 @@ theorem etaLong_rekind (pattern : Pattern) :
           exists_of_forall₂_mem (rekindArguments_spec language (paramsOf language label) arguments) member
         exact ih written writtenMember expected' (fixed written writtenMember)
       · rename_i evaluation
-        rw [if_neg evaluation]
+        rw [ite_eq_right evaluation]
         simp only [Pattern.apply.injEq, true_and] at fixed ⊢
         clear evaluation
         generalize paramsOf language label = parameters at fixed ⊢
@@ -407,24 +415,26 @@ theorem etaLongLanguage_represent (name : String) (value : Value) :
 /-- **An elaborated module's binder names used in their bodies are the binders.** -/
 theorem bindNamesLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
     (computed : elaborate library module = .ok language) : bindNamesLanguage language = language := by
-  obtain ⟨name, value, total, inferred, rfl⟩ := elaborate_spec computed
+  obtain ⟨name, value, total, inferred, installed⟩ := elaborate_spec computed
   have fixed := bindNamesLanguage_represent name value
   obtain ⟨_, rules, equations⟩ := inferSorts_rows (fun _ _ => rfl) (fun _ _ => rfl) inferred
     (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+  obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   exact bindNamesLanguage_eq_self rules equations
 
 /-- **An elaborated module's abstraction slots are eta-long.** -/
 theorem etaLongLanguage_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
     (computed : elaborate library module = .ok language) : etaLongLanguage language = language := by
-  obtain ⟨name, value, total, inferred, rfl⟩ := elaborate_spec computed
+  obtain ⟨name, value, total, inferred, installed⟩ := elaborate_spec computed
   have fixed := etaLongLanguage_represent name value
   obtain ⟨same, rules, equations⟩ := inferSorts_rows (normalizeRule := etaLongRule (represent name value))
     (normalizeEquation := etaLongEquation (represent name value)) (fun _ _ => rfl) (fun _ _ => rfl) inferred
     (congrArg LanguageDef.rewrites fixed) (congrArg LanguageDef.equations fixed)
+  obtain ⟨rules, equations⟩ := installed.rows (fun _ _ => rfl) (fun _ _ => rfl) rules equations
   apply etaLongLanguage_eq_self
-  · rw [etaLongRule_congr same]
+  · rw [etaLongRule_congr (first := language) (installed.terms.trans same)]
     exact rules
-  · rw [etaLongEquation_congr same]
+  · rw [etaLongEquation_congr (first := language) (installed.terms.trans same)]
     exact equations
 
 
@@ -433,15 +443,15 @@ theorem etaLongLanguage_elaborate {library : List (String × Module)} {module : 
 theorem canonicalGrammar_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
     (computed : elaborate library module = .ok language) :
     Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar language = language := by
-  obtain ⟨name, value, total, inferred, rfl⟩ := elaborate_spec computed
+  obtain ⟨name, value, total, inferred, installed⟩ := elaborate_spec computed
   obtain ⟨same, -, -⟩ := inferSorts_rows (normalizeRule := id) (normalizeEquation := id) (fun _ _ => rfl)
     (fun _ _ => rfl) inferred (List.map_id _) (List.map_id _)
   have grammar : (represent name value).terms.map Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammarRule =
       (represent name value).terms := by
     have fixed := Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammar_canonicalGrammar (flatten name value)
     exact congrArg LanguageDef.terms fixed
-  show { total.1 with terms := total.1.terms.map Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammarRule } = total.1
-  rw [same, grammar, ← same]
+  show { language with terms := language.terms.map Mettapedia.OSLF.MeTTaIL.CoreReduction.canonicalGrammarRule } = language
+  rw [installed.terms.trans same, grammar, ← installed.terms.trans same]
 
 /-- **The core reads an elaborated rule's sides as they stand**, at the grammar it reads (`reduce` reads the core's
 grammar, which is the elaborated one: `canonicalGrammar_elaborate`), their binder names erased. An elaborated side is
@@ -552,6 +562,45 @@ theorem coreRow_elaborate_equation {library : List (String × Module)} {module :
   simp only [Mettapedia.OSLF.MeTTaIL.CoreReduction.coreSpelling, Mettapedia.OSLF.MeTTaIL.CoreReduction.resolve,
     etaLeft, etaRight, leftBeta, rightBeta, unwrappedLeft, unwrappedRight, boundLeft, boundRight, explicitLeft,
     explicitRight, and_self]
+
+/-! ## The declarations of an elaborated language -/
+
+/-- Literal agreement with the standalone core's storage convention uses
+a separate condition. Its reader has an empty relation signature table
+and canonicalizes explicit capture declarations. Source admission can
+also retain an explicitly supplied declaration on an already erased row. -/
+theorem elaborate_declarations {library : List (String × Module)} {module : Module} {language : LanguageDef}
+    (computed : elaborate library module = .ok language) {core : Mettapedia.OSLF.MeTTaIL.CoreLanguageDef}
+    (cored : language.toCore = .ok core) (canonical : withReadDeclarations language = language) :
+    List.Forall₂
+        (fun rule reduced => rule.bindings = Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.canonicalDeclaration reduced)
+        language.rewrites core.language.rewrites ∧
+      List.Forall₂ (fun equation reduced => equation.bindings =
+          Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.canonicalDeclaration
+            (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule reduced .forward))
+        language.equations core.language.equations := by
+  have original := Mettapedia.OSLF.MeTTaIL.CoreReduction.reduce_of_toCore cored
+  have reduced : Mettapedia.OSLF.MeTTaIL.CoreReduction.reduce (withReadDeclarations language) = .ok core.language := by
+    rwa [canonical]
+  have result := Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations_core language
+    (fun rule inside read hr => by
+      obtain ⟨hl,hh⟩ := coreRow_elaborate computed inside
+      obtain ⟨rl,rh⟩ := Mettapedia.OSLF.MeTTaIL.CoreReduction.readRewrite_sides _ hr
+      exact ⟨rl.trans hl,rh.trans hh⟩)
+    (fun equation inside read hr => by
+      obtain ⟨hl,hh⟩ := coreRow_elaborate_equation computed inside
+      obtain ⟨rl,rh⟩ := Mettapedia.OSLF.MeTTaIL.CoreReduction.readEquation_sides _ hr
+      exact ⟨rl.trans hl,rh.trans hh⟩) reduced
+  rwa [canonical] at result
+
+/-- For canonical storage a theorem about the presentation with its
+standalone core's declarations applies directly to the selected source. -/
+theorem withCoreDeclarations_elaborate {library : List (String × Module)} {module : Module} {language : LanguageDef}
+    (computed : elaborate library module = .ok language) {core : Mettapedia.OSLF.MeTTaIL.CoreLanguageDef}
+    (cored : language.toCore = .ok core) (canonical : withReadDeclarations language = language) :
+    Mettapedia.OSLF.MeTTaIL.CoreReduction.withCoreDeclarations language core.language = language :=
+  Mettapedia.OSLF.MeTTaIL.CoreReduction.withCoreDeclarations_self (elaborate_declarations computed cored canonical).1
+    (elaborate_declarations computed cored canonical).2
 
 /-! ## Nothing is lost -/
 

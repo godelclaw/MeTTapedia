@@ -852,8 +852,6 @@ theorem actual_run_builds_renamed_nested_dummy_store :
   · simp [run, proofCommands, step, stepTerm, State.popExprs, State.popExpr, State.pop,
       State.typeOf, State.alloc, State.push, tables, initial, regular, bound, appDeps, finalState,
       binaryEntry, definitionEntry, ExprType.fits]
-    ext rank
-    simp [or_comm]
 
 private theorem storeEvidence : TypedStore signature context finalState.store ∧ RankedStore context finalState.store := by
   have earned := MMBRunSoundness.run_initialized_fixed_store signature tables available publicArgs proofCommands initial finalState
@@ -869,7 +867,7 @@ private theorem inner_decode : Soundness.decode finalState.store 8 = some imageI
   have found : finalState.store[8]? = some ⟨.app 0 [6, 7], ⟨0, false, {6, 7}⟩⟩ := rfl
   rw [Soundness.decode, found]
   dsimp only
-  rw [dif_pos (show ∀ argument ∈ [6, 7], argument < 8 from by decide)]
+  rw [dite_eq_left (show ∀ argument ∈ [6, 7], argument < 8 from by decide)]
   rw [List.mapM_subtype (g := Soundness.decode finalState.store)]
   · simp [variable_decode, imageInner, Preterm.applyArgs]
   · intros; rfl
@@ -878,7 +876,7 @@ private theorem outer_decode : Soundness.decode finalState.store 9 = some imageO
   have found : finalState.store[9]? = some ⟨.app 1 [8, 6], ⟨0, false, {6, 7}⟩⟩ := rfl
   rw [Soundness.decode, found]
   dsimp only
-  rw [dif_pos (show ∀ argument ∈ [8, 6], argument < 9 from by decide)]
+  rw [dite_eq_left (show ∀ argument ∈ [8, 6], argument < 9 from by decide)]
   rw [List.mapM_subtype (g := Soundness.decode finalState.store)]
   · simp [inner_decode, variable_decode, imageOuter, Preterm.applyArgs]
   · intros; rfl
@@ -935,7 +933,7 @@ theorem decoded_definition_body_earns_kernel_unfolding :
     have found : finalState.store[10]? = some ⟨.app 2 [3], ⟨0, false, {3}⟩⟩ := rfl
     rw [Soundness.decode, found]
     dsimp only
-    rw [dif_pos (show ∀ argument ∈ [3], argument < 10 from by decide)]
+    rw [dite_eq_left (show ∀ argument ∈ [3], argument < 10 from by decide)]
     rw [List.mapM_subtype (g := Soundness.decode finalState.store)]
     · simp [variable_decode]
     · intros; rfl

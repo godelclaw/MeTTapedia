@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
 
 /-!
 # Algebraic characterization of recursive spaces
@@ -11,6 +13,8 @@ not determine that value.
 The statements are algebraic laws; interpreting the retained HOL Light proofs
 in a selected model remains a separate connection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.RecursiveSpace
@@ -294,7 +298,7 @@ theorem constructor_recursion_not_unique (M : Model A R) :
   · intro tag payload children
     rfl
   · intro tag payload children
-    exact if_neg (M.construct_ne_bottom tag payload children)
+    exact ite_eq_right (M.construct_ne_bottom tag payload children)
 
 namespace Controls
 
@@ -332,7 +336,7 @@ theorem hidden_child_distinguished : branching ≠ construct 3 true (fun _ => bo
   have children := ((construct_injective _ _ _ _ _ _).mp same).2.2
   have impossible := congrFun children 1
   change (if (1 : Nat) = 0 then bottom else construct 8 false (fun _ => bottom)) = bottom at impossible
-  simp only [Nat.one_ne_zero, if_false] at impossible
+  simp only [Nat.one_ne_zero, ite_false] at impossible
   exact construct_ne_bottom _ _ _ impossible
 
 theorem tree_recursion_has_two_bottom_choices :

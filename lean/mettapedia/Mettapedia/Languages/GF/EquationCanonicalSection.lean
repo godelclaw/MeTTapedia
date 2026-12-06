@@ -134,6 +134,10 @@ private theorem normalizeUseN_equationInstance
       subst equationEquality
       rw [readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving equationMembership notPlain _ _ _ _ =>
+      change _ ∈ [useNIdentityEquation] at equationMembership
+      rw [List.mem_singleton.mp equationMembership] at notPlain
+      exact absurd notPlain (by decide +kernel)
 
 /-- The GF presentation declares no bag, so no permutation law is generated. -/
 private theorem gfLegacySemanticLanguageDef_no_bags :
@@ -201,7 +205,7 @@ theorem normalizeUseN_equivalent (term : Pattern) :
       gfLegacySemanticLanguageDef (normalizeUseN term) term := by
   generalize measureEquality : sizeOf term = measure
   induction measure using Nat.strong_induction_on generalizing term with
-  | h measure inductionHypothesis =>
+  | ind measure inductionHypothesis =>
     cases term with
     | fvar name =>
       simp only [normalizeUseN]

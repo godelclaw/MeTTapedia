@@ -896,7 +896,7 @@ structure Equation where
   left : Pattern
   right : Pattern
   bindings : Option RuleBindingSpec := none
-deriving Repr
+deriving Repr, DecidableEq
 
 /-! ## Rewrite Rules -/
 
@@ -908,7 +908,7 @@ structure RewriteRule where
   left : Pattern
   right : Pattern
   bindings : Option RuleBindingSpec := none
-deriving Repr
+deriving Repr, DecidableEq
 
 
 /-! ## Proof-calculus declaration vocabulary
@@ -1048,7 +1048,7 @@ structure LanguageDef where
   terms : List GrammarRule
   equations : List Equation
   rewrites : List RewriteRule
-deriving Repr
+deriving Repr, DecidableEq
 
 namespace LanguageDef
 
@@ -1206,20 +1206,38 @@ mutual
         constructorRefs pattern ++ constructorRefsList patterns
 end
 
+mutual
+
 /-- Named metavariable positions in a pattern. Lambda binder names are only
 export/diagnostic metadata in the locally nameless representation; actual
 bound occurrences are `.bvar` and therefore do not appear here. Collection
-rest names are metavariable positions and do appear. -/
+rest names are metavariable positions and do appear.  The recursion is
+structural, through `freeFvarNamesList`, so the kernel evaluates it on a
+concrete pattern. -/
 def freeFvarNames : Pattern → List String
   | .bvar _ => []
   | .fvar name => [name]
-  | .apply _ args => args.flatMap freeFvarNames
+  | .apply _ args => freeFvarNamesList args
   | .lambda _ body => freeFvarNames body
   | .multiLambda _ _ body => freeFvarNames body
   | .subst body replacement => freeFvarNames body ++ freeFvarNames replacement
-  | .collection _ elems rest =>
-      elems.flatMap freeFvarNames ++ rest.toList
-decreasing_by all_goals sizeOf_pattern_dec
+  | .collection _ elems rest => freeFvarNamesList elems ++ rest.toList
+termination_by structural pattern => pattern
+
+/-- Named metavariable positions of a list of patterns, in order. -/
+def freeFvarNamesList : List Pattern → List String
+  | [] => []
+  | pattern :: patterns => freeFvarNames pattern ++ freeFvarNamesList patterns
+termination_by structural patterns => patterns
+
+end
+
+/-- The list form is the concatenation of the element forms. -/
+@[simp] theorem freeFvarNamesList_eq_flatMap :
+    ∀ patterns : List Pattern, freeFvarNamesList patterns = patterns.flatMap freeFvarNames
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (freeFvarNames pattern ++ ·) (freeFvarNamesList_eq_flatMap patterns)
 
 mutual
 
@@ -1275,6 +1293,86 @@ def isWellScoped (pattern : Pattern) : Bool := pattern.isWellScopedAt 0
 
 mutual
 
+/-- **The binders a pattern's loose bound variables reach**: one more than the largest index a bound variable has
+past the binders above it inside the pattern, zero when the pattern has no loose bound variable. A pattern is well
+scoped exactly at the depths that cover it (`isWellScopedAt_iff_looseBVarRange_le`). -/
+def looseBVarRange : Pattern → Nat
+  | .bvar index => index + 1
+  | .fvar _ => 0
+  | .apply _ args => looseBVarRangeList args
+  | .lambda _ body => looseBVarRange body - 1
+  | .multiLambda arity _ body => looseBVarRange body - arity
+  | .subst body replacement => max (looseBVarRange body - 1) (looseBVarRange replacement)
+  | .collection _ elems _ => looseBVarRangeList elems
+
+/-- The binders the loose bound variables of a list of patterns reach. -/
+def looseBVarRangeList : List Pattern → Nat
+  | [] => 0
+  | pattern :: rest => max (looseBVarRange pattern) (looseBVarRangeList rest)
+
+end
+
+mutual
+
+theorem isWellScopedAt_iff_looseBVarRange_le : ∀ (depth : Nat) (pattern : Pattern),
+    pattern.isWellScopedAt depth = true ↔ pattern.looseBVarRange ≤ depth
+  | depth, .bvar index => by simp only [isWellScopedAt, looseBVarRange, decide_eq_true_eq]; omega
+  | _, .fvar _ => by simp [isWellScopedAt, looseBVarRange]
+  | depth, .apply _ args => by
+      simp only [isWellScopedAt, looseBVarRange]; exact isWellScopedListAt_iff_looseBVarRangeList_le depth args
+  | depth, .lambda _ body => by
+      simp only [isWellScopedAt, looseBVarRange, isWellScopedAt_iff_looseBVarRange_le (depth + 1) body]; omega
+  | depth, .multiLambda arity _ body => by
+      simp only [isWellScopedAt, looseBVarRange, isWellScopedAt_iff_looseBVarRange_le (depth + arity) body]; omega
+  | depth, .subst body replacement => by
+      simp only [isWellScopedAt, looseBVarRange, Bool.and_eq_true,
+        isWellScopedAt_iff_looseBVarRange_le (depth + 1) body, isWellScopedAt_iff_looseBVarRange_le depth replacement]
+      omega
+  | depth, .collection _ elems _ => by
+      simp only [isWellScopedAt, looseBVarRange]; exact isWellScopedListAt_iff_looseBVarRangeList_le depth elems
+
+theorem isWellScopedListAt_iff_looseBVarRangeList_le : ∀ (depth : Nat) (patterns : List Pattern),
+    isWellScopedListAt depth patterns = true ↔ looseBVarRangeList patterns ≤ depth
+  | _, [] => by simp [isWellScopedListAt, looseBVarRangeList]
+  | depth, pattern :: rest => by
+      simp only [isWellScopedListAt, looseBVarRangeList, Bool.and_eq_true,
+        isWellScopedAt_iff_looseBVarRange_le depth pattern, isWellScopedListAt_iff_looseBVarRangeList_le depth rest]
+      omega
+
+end
+
+/-- A pattern is well scoped at the binders its loose bound variables reach. -/
+theorem isWellScopedAt_looseBVarRange (pattern : Pattern) : pattern.isWellScopedAt pattern.looseBVarRange = true :=
+  (isWellScopedAt_iff_looseBVarRange_le _ pattern).mpr (Nat.le_refl _)
+
+mutual
+/-- **A term whose collections carry no rest.** -/
+def restFree : Pattern → Bool
+  | .bvar _ => true
+  | .fvar _ => true
+  | .apply _ arguments => restFreeList arguments
+  | .lambda _ body => restFree body
+  | .multiLambda _ _ body => restFree body
+  | .subst body replacement => restFree body && restFree replacement
+  | .collection _ elements rest => rest.isNone && restFreeList elements
+termination_by structural pattern => pattern
+
+/-- Every term of a list carries no collection rest. -/
+def restFreeList : List Pattern → Bool
+  | [] => true
+  | pattern :: patterns => restFree pattern && restFreeList patterns
+termination_by structural patterns => patterns
+end
+
+/-- A list carries no collection rest exactly when none of its terms does. -/
+theorem restFreeList_iff : ∀ {patterns : List Pattern},
+    restFreeList patterns = true ↔ ∀ pattern ∈ patterns, pattern.restFree = true
+  | [] => by simp [restFreeList]
+  | pattern :: patterns => by simp [restFreeList, restFreeList_iff]
+
+
+mutual
+
 /-- Canonical locally nameless metadata profile.  Verified matching can require
 this form so structural equality and α-equivalence coincide; display names may
 be retained outside that boundary for diagnostics/export. -/
@@ -1304,21 +1402,39 @@ information.  Thus alpha-equivalence is equality after this erasure, and the
 canonical locally nameless carrier is a section of the resulting quotient.
 -/
 
+mutual
+
 /-- Erase source-only binder display names while preserving the complete term
-shape and every de Bruijn index. -/
+shape and every de Bruijn index. The recursion is structural, through
+`eraseBinderMetadataList`, so the kernel evaluates it on a concrete pattern. -/
 def eraseBinderMetadata : Pattern → Pattern
   | .bvar index => .bvar index
   | .fvar name => .fvar name
   | .apply constructor arguments =>
-      .apply constructor (arguments.map eraseBinderMetadata)
+      .apply constructor (eraseBinderMetadataList arguments)
   | .lambda _ body => .lambda none body.eraseBinderMetadata
   | .multiLambda arity _ body =>
       .multiLambda arity [] body.eraseBinderMetadata
   | .subst body replacement =>
       .subst body.eraseBinderMetadata replacement.eraseBinderMetadata
   | .collection kind elements rest =>
-      .collection kind (elements.map eraseBinderMetadata) rest
-decreasing_by all_goals sizeOf_pattern_dec
+      .collection kind (eraseBinderMetadataList elements) rest
+termination_by structural pattern => pattern
+
+/-- Binder-metadata erasure of each pattern of a list, in order. -/
+def eraseBinderMetadataList : List Pattern → List Pattern
+  | [] => []
+  | pattern :: patterns => pattern.eraseBinderMetadata :: eraseBinderMetadataList patterns
+termination_by structural patterns => patterns
+
+end
+
+/-- The list form is the pointwise erasure. -/
+@[simp] theorem eraseBinderMetadataList_eq_map :
+    ∀ patterns : List Pattern, eraseBinderMetadataList patterns = patterns.map eraseBinderMetadata
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (pattern.eraseBinderMetadata :: ·) (eraseBinderMetadataList_eq_map patterns)
 
 /-- The Boolean canonical-metadata predicate is pointwise on lists. -/
 theorem hasCanonicalBinderMetadataList_eq_true_iff (patterns : List Pattern) :
@@ -1337,7 +1453,7 @@ theorem eraseBinderMetadata_hasCanonicalBinderMetadata (pattern : Pattern) :
   | hbvar index => simp [eraseBinderMetadata, hasCanonicalBinderMetadata]
   | hfvar name => simp [eraseBinderMetadata, hasCanonicalBinderMetadata]
   | happly constructor arguments inductionHypothesis =>
-      simp only [eraseBinderMetadata, hasCanonicalBinderMetadata]
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map, hasCanonicalBinderMetadata]
       rw [hasCanonicalBinderMetadataList_eq_true_iff]
       intro normalized membership
       rw [List.mem_map] at membership
@@ -1353,7 +1469,7 @@ theorem eraseBinderMetadata_hasCanonicalBinderMetadata (pattern : Pattern) :
       simp [eraseBinderMetadata, hasCanonicalBinderMetadata,
         bodyHypothesis, replacementHypothesis]
   | hcollection kind elements rest inductionHypothesis =>
-      simp only [eraseBinderMetadata, hasCanonicalBinderMetadata]
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map, hasCanonicalBinderMetadata]
       rw [hasCanonicalBinderMetadataList_eq_true_iff]
       intro normalized membership
       rw [List.mem_map] at membership
@@ -1369,7 +1485,7 @@ theorem eraseBinderMetadata_eq_self_of_canonical {pattern : Pattern}
   | hfvar name => simp [eraseBinderMetadata]
   | happly constructor arguments inductionHypothesis =>
       simp only [hasCanonicalBinderMetadata] at canonical
-      simp only [eraseBinderMetadata]
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map]
       apply congrArg (Pattern.apply constructor)
       simpa only [List.map_id, id_eq] using
         (List.map_congr_left (l := arguments)
@@ -1393,7 +1509,7 @@ theorem eraseBinderMetadata_eq_self_of_canonical {pattern : Pattern}
         replacementHypothesis canonical.2]
   | hcollection kind elements rest inductionHypothesis =>
       simp only [hasCanonicalBinderMetadata] at canonical
-      simp only [eraseBinderMetadata]
+      simp only [eraseBinderMetadata, eraseBinderMetadataList_eq_map]
       apply congrArg (fun normalized => Pattern.collection kind normalized rest)
       simpa only [List.map_id, id_eq] using
         (List.map_congr_left (l := elements)
@@ -1651,7 +1767,7 @@ def duplicateErrorsAux
         mkValidationError context s!"duplicate {what} `{name}`" :: tailErrors
       else
         tailErrors
-termination_by remaining.length
+termination_by structural remaining
 
 private def duplicateErrorsFastAux
     (context what : String) (seen : Std.HashSet String) :
@@ -1856,11 +1972,7 @@ private def validateSyntaxPatternOp
       validateSyntaxPatternItems ctx (params ++ bound) body
   | .opt inner =>
       validateSyntaxPatternItems ctx bound inner
-termination_by sizeOf op
-decreasing_by
-  all_goals simp only [SyntaxPatternOp.sep.sizeOf_spec, SyntaxPatternOp.map.sizeOf_spec,
-    SyntaxPatternOp.opt.sizeOf_spec, Option.some.sizeOf_spec]
-  all_goals omega
+termination_by structural op
 
 private def validateSyntaxPatternItem
     (ctx : String)
@@ -1873,10 +1985,7 @@ private def validateSyntaxPatternItem
   | .separator _ => []
   | .delimiter _ _ => []
   | .op op => validateSyntaxPatternOp ctx bound op
-termination_by sizeOf item
-decreasing_by
-  all_goals simp only [SyntaxItem.op.sizeOf_spec]
-  all_goals omega
+termination_by structural item
 
 private def validateSyntaxPatternItems
     (ctx : String)
@@ -1887,10 +1996,7 @@ private def validateSyntaxPatternItems
   | item :: rest =>
       validateSyntaxPatternItem ctx bound item ++
         validateSyntaxPatternItems ctx bound rest
-termination_by sizeOf items
-decreasing_by
-  all_goals simp only [List.cons.sizeOf_spec]
-  all_goals omega
+termination_by structural items
 
 end
 
@@ -2054,18 +2160,36 @@ def validatePremises
 def patternFvarNames (bound : List String) (pattern : Pattern) : List String :=
   pattern.freeFvarNames.filter fun name => !(bound.contains name)
 
-/-- Binder names introduced anywhere in a pattern. -/
+mutual
+
+/-- Binder names introduced anywhere in a pattern. The recursion is structural,
+through `patternBinderNamesList`, so the kernel evaluates it on a concrete
+pattern. -/
 def patternBinderNames : Pattern → List String
   | .bvar _ => []
   | .fvar _ => []
-  | .apply _ args => args.attach.flatMap (fun ⟨q, _⟩ => patternBinderNames q)
+  | .apply _ args => patternBinderNamesList args
   | .lambda b body =>
       (match b with | some n => [n] | none => []) ++ patternBinderNames body
   | .multiLambda _ bs body => bs ++ patternBinderNames body
   | .subst a b => patternBinderNames a ++ patternBinderNames b
-  | .collection _ elems _ =>
-      elems.attach.flatMap (fun ⟨q, _⟩ => patternBinderNames q)
-decreasing_by all_goals sizeOf_pattern_dec
+  | .collection _ elems _ => patternBinderNamesList elems
+termination_by structural pattern => pattern
+
+/-- Binder names introduced anywhere in a list of patterns, in order. -/
+def patternBinderNamesList : List Pattern → List String
+  | [] => []
+  | pattern :: patterns => patternBinderNames pattern ++ patternBinderNamesList patterns
+termination_by structural patterns => patterns
+
+end
+
+/-- The list form is the concatenation of the element forms. -/
+@[simp] theorem patternBinderNamesList_eq_flatMap :
+    ∀ patterns : List Pattern, patternBinderNamesList patterns = patterns.flatMap patternBinderNames
+  | [] => rfl
+  | pattern :: patterns =>
+      congrArg (patternBinderNames pattern ++ ·) (patternBinderNamesList_eq_flatMap patterns)
 
 def premisePatterns : Premise → List Pattern
   | .freshness fc => [fc.term]
@@ -2437,7 +2561,7 @@ theorem filter_terms_by_label_eq_singleton
       rcases labelsNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => candidate.label == term.label) = [] := by
           apply List.filter_eq_nil_iff.mpr
@@ -2472,7 +2596,7 @@ theorem filter_equations_by_name_eq_singleton
       rcases namesNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => candidate.name == equation.name) =
               [] := by
@@ -2510,7 +2634,7 @@ theorem filter_by_string_key_eq_singleton
       rcases keysNodup with ⟨headFresh, tailNodup⟩
       rcases List.mem_cons.mp membership with equality | tailMembership
       · subst head
-        simp only [List.filter_cons, beq_self_eq_true, if_true]
+        simp only [List.filter_cons, beq_self_eq_true, ite_true]
         have tailFilter :
             tail.filter (fun candidate => key candidate == key declaration) =
               [] := by
@@ -3332,17 +3456,17 @@ second gate checks whether premise execution can obtain every binding before
 it is consumed. Relation argument modes are supplied by the execution
 profile; they are not guessed from relation names. -/
 
-private structure FlowState where
+structure FlowState where
   termAvail : List String
 
-private def FlowState.addBindings (state : FlowState) (names : List String) : FlowState :=
+def FlowState.addBindings (state : FlowState) (names : List String) : FlowState :=
   let names := names.eraseDups
   { termAvail := (names ++ state.termAvail).eraseDups }
 
-private def missingNames (available required : List String) : List String :=
+def missingNames (available required : List String) : List String :=
   required.eraseDups.filter fun name => !(available.contains name)
 
-private def availabilityErrors
+def availabilityErrors
     (ctx role : String) (available required : List String) : List ValidationError :=
   (missingNames available required).map fun name =>
     mkValidationError ctx s!"{role} uses `{name}` before it is bound"
@@ -3370,7 +3494,7 @@ private def relationModeErrors
           s!"relation mode `{mode.relation}/{mode.args.length}` has an ambiguous signature"]
   duplicateModeErrors ++ signatureErrors
 
-private def checkPremiseFlow
+def checkPremiseFlow
     (modes : RelationModeTable) (ruleCtx : String) :
     List Premise → Nat → FlowState → FlowState × List ValidationError
   | [], _, state => (state, [])
@@ -3417,7 +3541,7 @@ private def checkPremiseFlow
         checkPremiseFlow modes ruleCtx rest (index + 1) nextState
       (finalState, hereErrors ++ laterErrors)
 
-private def directedRuleFlowErrors
+def directedRuleFlowErrors
     (modes : RelationModeTable) (ctx : String)
     (premises : List Premise) (left right : Pattern) : List ValidationError :=
   let leftFvars := left.freeFvarNames.eraseDups
@@ -4049,8 +4173,8 @@ theorem Pattern.resolveNullary_idem (ls bound : List String) (p : Pattern) :
   | bvar k => rfl
   | fvar n =>
       by_cases h : ls.contains n && !(bound.contains n)
-      · simp only [Pattern.resolveNullary, if_pos h, Pattern.resolveNullaryList]
-      · simp only [Pattern.resolveNullary, if_neg h]
+      · simp only [Pattern.resolveNullary, ite_eq_left h, Pattern.resolveNullaryList]
+      · simp only [Pattern.resolveNullary, ite_eq_right h]
   | apply c args =>
       simp [Pattern.resolveNullary, Pattern.resolveNullaryList_idem ls bound args]
   | lambda b body =>

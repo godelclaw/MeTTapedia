@@ -107,7 +107,7 @@ theorem finishNormalizeReflectiveApply_quote_cases
           declaration.quoteConstructor arguments =
         .apply declaration.quoteConstructor arguments := by
   unfold finishNormalizeReflectiveApply
-  simp only [beq_self_eq_true, if_true]
+  simp only [beq_self_eq_true, ite_true]
   split
   · rename_i dropCandidate innerValue
     by_cases isDrop : dropCandidate = declaration.dropConstructor
@@ -409,7 +409,7 @@ theorem canonicalize_fill_eq_iterDrop_of_collapse
                       none] = elements := by
                   simp only [parallelContents, List.flatMap_cons,
                     List.flatMap_nil, List.append_nil, parallelSplice,
-                    beq_self_eq_true, if_true]
+                    beq_self_eq_true, ite_true]
                   exact List.filter_eq_self.mpr
                     (fun element membership => by
                       simpa using (properties.2.2 element membership).1)
@@ -688,7 +688,7 @@ private theorem fvarOccurrenceCount_finishNormalizeReflectiveApply
   unfold finishNormalizeReflectiveApply
   by_cases isQuote : constructor = declaration.quoteConstructor
   · subst isQuote
-    simp only [beq_self_eq_true, if_true]
+    simp only [beq_self_eq_true, ite_true]
     split
     · rename_i dropCandidate innerValue
       by_cases isDrop : dropCandidate = declaration.dropConstructor
@@ -767,7 +767,7 @@ theorem not_mem_freeFvarNames_of_count_zero (name : String) :
   | happly constructor arguments recurse =>
       intro zero nameIn
       simp only [fvarOccurrenceCount] at zero
-      simp only [Pattern.freeFvarNames] at nameIn
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] at nameIn
       obtain ⟨argument, argumentIn, nameInArgument⟩ :=
         List.mem_flatMap.mp nameIn
       exact recurse argument argumentIn
@@ -793,7 +793,7 @@ theorem not_mem_freeFvarNames_of_count_zero (name : String) :
   | hcollection collectionType elements rest recurse =>
       intro zero nameIn
       simp only [fvarOccurrenceCount, Nat.add_eq_zero_iff] at zero
-      simp only [Pattern.freeFvarNames, List.mem_append] at nameIn
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append] at nameIn
       rcases nameIn with inElements | inRest
       · obtain ⟨element, elementIn, nameInElement⟩ :=
           List.mem_flatMap.mp inElements
@@ -1122,7 +1122,7 @@ theorem exists_member_of_parallel_collapse
         .apply declaration.parallelUnitConstructor []
     · simp [isUnit] at memberEq
     · simp only [List.filter_cons, List.filter_nil] at memberEq
-      rw [if_pos (by simpa using isUnit)] at memberEq
+      rw [ite_eq_left (by simpa using isUnit)] at memberEq
       simpa using memberEq
 
 /-- Application-shaped specialization of

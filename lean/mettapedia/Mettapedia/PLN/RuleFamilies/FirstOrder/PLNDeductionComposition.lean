@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mathlib.Data.ENNReal.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mathlib.Data.ENNReal.Basic
 
 /-!
 # PLN Deduction as BinaryEvidence Composition
@@ -30,6 +32,8 @@ This is the "pragmatic" approach - prove it works first, abstract later!
 - BinaryEvidence.lean - BinaryEvidence type and tensor product
 - PLNDeduction.lean - Deduction formula
 -/
+
+@[expose] public section
 
 
 namespace Mettapedia.PLN.Evidence.BinaryEvidence
@@ -136,7 +140,7 @@ theorem complementStrength_toReal_eq_complementConditionalFromMarginal
     (complementStrength pB pC sBC).toReal =
       complementConditionalFromMarginal pB.toReal pC.toReal sBC.toReal := by
   unfold complementStrength complementConditionalFromMarginal
-  rw [if_neg hpB_ne_one]
+  rw [ite_eq_right hpB_ne_one]
   rw [ENNReal.toReal_div]
   rw [ENNReal.toReal_sub_of_le hprod_le hpC_ne_top]
   rw [ENNReal.toReal_sub_of_le hpB_le_one ENNReal.one_ne_top]

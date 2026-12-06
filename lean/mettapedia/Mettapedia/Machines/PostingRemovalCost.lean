@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Removing rows from a column index: shifting each time, or marking and settling
@@ -24,6 +26,8 @@ This file proves:
 * `lazy_reads_eager`: the posting read through its marks is the one eager
   removal leaves.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -141,10 +145,10 @@ theorem lazyAll_cost (xs : List Nat) :
     have hcard : (insert x s.marks).card = s.marks.card + 1 :=
       Finset.card_insert_of_notMem hrx.2
     by_cases hc : s.rows.length ≤ 2 * (insert x s.marks).card
-    · simp only [lazyRemove, if_pos hc, Finset.card_empty, mul_zero, zero_add] at this ⊢
+    · simp only [lazyRemove, ite_eq_left hc, Finset.card_empty, mul_zero, zero_add] at this ⊢
       rw [hcard] at hc
       omega
-    · simp only [lazyRemove, if_neg hc] at this ⊢
+    · simp only [lazyRemove, ite_eq_right hc] at this ⊢
       rw [hcard] at this
       omega
 
@@ -174,8 +178,7 @@ theorem eagerRemove_nodup (l : List Nat) (x : Nat) (h : l.Nodup) :
     (eagerRemove l x).1 = l.filter (· ≠ x) := by
   simp only [eagerRemove]
   rw [h.erase_eq_filter]
-  congr 1; funext y
-  by_cases hyx : y = x <;> simp [hyx]
+  exact List.filter_congr fun y _ => by by_cases hy : y = x <;> simp [hy]
 
 /-- The posting read through its marks is the one eager removal leaves. -/
 theorem lazy_reads_eager (xs : List Nat) :

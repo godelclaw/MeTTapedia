@@ -119,16 +119,16 @@ theorem Resolves.after_write_free {heap : Heap Term} {start root changed nextRoo
   | @free slot stored =>
     by_cases same : slot = changed
     · subst slot
-      rw [if_pos (rfl : changed = changed)]
+      rw [ite_eq_left (rfl : changed = changed)]
       exact resumes
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       exact .free ((heap.read_write_other cell same).trans stored)
   | @term slot term stored =>
     have different : slot ≠ changed := by
       intro same
       rw [same, vacant] at stored
       cases stored
-    rw [if_neg different]
+    rw [ite_eq_right different]
     exact .term ((heap.read_write_other cell different).trans stored)
   | @follow slot target root edge _ ih =>
     have different : slot ≠ changed := by
@@ -279,7 +279,7 @@ theorem deref_step (heap : Heap Term) (acyclic : Acyclic heap) (slot : Nat) :
       | some .free | some (.value _) => some slot := by
   conv_lhs => rw [deref, WellFounded.fix_eq]
   split <;> rename_i observed <;> (conv_rhs => rw [observed])
-  all_goals rfl
+  rfl
 
 theorem deref_of_resolves {heap : Heap Term} (acyclic : Acyclic heap) {slot root : Nat}
     (path : Resolves heap slot root) : deref heap acyclic slot = some root := by
@@ -347,7 +347,7 @@ theorem resolves_shortcut_iff {heap : Heap Term} {source prior target slot root 
   have reached := (Resolves.shortcut aliasBefore redirect before).unique after
   exact reached ▸ before
 
-/-- Under the WAM alias orientation, the address itself bounds the
+/-- With strictly decreasing aliases, the address itself bounds the
 number of reference hops. The heap frontier is therefore enough fuel. -/
 theorem deref_at_heap_top {heap : Heap Term} (decreases : Backwards heap) {slot : Nat}
     (used : slot < heap.top) : ∃ root, derefFuel heap heap.top slot = some root := by

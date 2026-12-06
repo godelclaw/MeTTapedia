@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceSystem
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceSystem
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # The structural-modal logic of an instrument kit, and its adequacy
@@ -36,6 +38,8 @@ conjunction or branching hypothesis is unavoidable there. On supported
 terms the structural connectives suffice without conjunction, negation or
 any branching hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -436,7 +440,7 @@ theorem separator_fails {sort : signature.Srt} {left right : Term signature sort
     ¬ Holds base (fragment.separator left right) right := by
   classical
   unfold separator
-  rw [dif_neg distinct]
+  rw [dite_eq_right distinct]
   exact (Classical.choose_spec (fragment.exists_separator distinct)).2.2
 
 /-- Equivalence in the fragment, read on states. Bundles are compared

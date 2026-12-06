@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Infix
-import Mathlib.Logic.Function.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Infix
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Sequence patterns: associative matching
@@ -30,6 +33,8 @@ equation in the free monoid whose right side is ground.
   variables has at most `(n + 1) ^ k` matchers against a list of length `n`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.Collections.SequencePatterns
@@ -46,7 +51,8 @@ inductive Item (A : Type u) (E : Type v) (X : Type w) where
   | elem (y : E)
   /-- A sequence variable: any finite sequence, possibly empty. -/
   | seq (x : X)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.Collections.SequencePatterns.Item
 
 /-- A total assignment of the variables. -/
 structure Assignment (A : Type u) (E : Type v) (X : Type w) where
@@ -226,7 +232,7 @@ theorem matchFrom_complete :
           have same : σ.elem y = c := agrees.1 y c bound
           obtain ⟨ρ', found, agrees'⟩ := matchFrom_complete pattern _ ρ σ agrees rfl
           refine ⟨ρ', ?_, agrees'⟩
-          simp only [instantiate, matchFrom, bound, same, if_true]
+          simp only [instantiate, matchFrom, bound, same, ite_true]
           exact found
       | none =>
           obtain ⟨ρ', found, agrees'⟩ :=
@@ -241,7 +247,7 @@ theorem matchFrom_complete :
           have same : σ.seq x = u := agrees.2 x u bound
           obtain ⟨ρ', found, agrees'⟩ := matchFrom_complete pattern _ ρ σ agrees rfl
           refine ⟨ρ', ?_, agrees'⟩
-          simp only [instantiate, matchFrom, bound, same, List.prefix_append, if_true,
+          simp only [instantiate, matchFrom, bound, same, List.prefix_append, ite_true,
             List.drop_left]
           exact found
       | none =>

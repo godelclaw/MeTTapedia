@@ -1,6 +1,8 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Set.Defs
-import Mettapedia.Computability.ReflectiveCode
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Set.Defs
+public import Mettapedia.Computability.ReflectiveCode
 
 /-!
 # Lawvere's diagonal argument, relative to a relation and a class of maps
@@ -44,6 +46,8 @@ that is not surjective coexists with a fixed-point-free endomap
 is represented but not closed under the diagonal composite gives no fixed
 point (`constantMaps_pointSurjective`, `not_diagonal_mem_constantMaps`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,8 +162,12 @@ theorem not_fixedPointFree (proposition : Prop) : (¬ proposition) ≠ propositi
 /-- **Cantor's theorem** from Lawvere's: no surjection onto the subsets.  This
 is Mathlib's `Function.cantor_surjective`, with `Set α = α → Prop` and `Not`
 as the fixed-point-free endomap. -/
-theorem cantor_surjective' {α : Type u} (e : α → Set α) : ¬ Function.Surjective e :=
-  not_surjective_of_fixedPointFree (f := Not) not_fixedPointFree e
+theorem cantor_surjective' {α : Type u} (e : α → Set α) : ¬ Function.Surjective e := by
+  intro h
+  refine not_surjective_of_fixedPointFree (f := Not) not_fixedPointFree (fun a b => b ∈ e a) ?_
+  intro P
+  obtain ⟨a, ha⟩ := h {x | P x}
+  exact ⟨a, funext fun x => propext (show x ∈ e a ↔ P x by rw [ha]; rfl)⟩
 
 /-- Boolean negation has no fixed point. -/
 theorem bool_not_fixedPointFree : ∀ value : Bool, (!value) ≠ value := by decide
@@ -179,9 +187,9 @@ theorem subsingleton_of_surjective [DecidableEq Value] {run : Code → Code → 
   have free : ∀ value : Value, (if value = first then second else first) ≠ value := by
     intro value
     by_cases isFirst : value = first
-    · rw [if_pos isFirst, isFirst]
+    · rw [ite_eq_left isFirst, isFirst]
       exact fun same => different same.symm
-    · rw [if_neg isFirst]
+    · rw [ite_eq_right isFirst]
       exact fun same => isFirst same.symm
   exact not_surjective_of_fixedPointFree free run surjective
 
@@ -209,11 +217,11 @@ theorem swap_fixedPointFree (R : Value → Value → Prop) {P : Value → Prop}
   have same := invariant related
   cases decided : decide value with
   | false =>
-      rw [swap, decided, cond_false] at same
+      rw [swap, decided, Bool.cond_false] at same
       exact (by simpa using decided : ¬ decide value = true)
         ((correct value).mpr (same.mpr yesHolds))
   | true =>
-      rw [swap, decided, cond_true] at same
+      rw [swap, decided, Bool.cond_true] at same
       exact noFails (same.mp ((correct value).mp decided))
 
 /-- **Abstract Rice theorem.**  If an `R`-invariant property holds at `yes` and

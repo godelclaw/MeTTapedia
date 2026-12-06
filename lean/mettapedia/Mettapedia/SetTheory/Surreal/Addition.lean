@@ -62,7 +62,7 @@ noncomputable def cutTotal (L R : Set Surreal) : Surreal :=
 theorem cutTotal_eq_cut {L R : Set Surreal} (hsep : Separated L R)
     (hbound : BddAbove (birthday '' (L ∪ R))) :
     cutTotal L R = cut L R hsep hbound := by
-  rw [cutTotal, dif_pos ⟨hsep, hbound⟩]
+  rw [cutTotal, dite_eq_left ⟨hsep, hbound⟩]
 
 /-- **A number is the total cut of its own canonical options.** -/
 theorem cutTotal_self (x : Surreal) :
@@ -200,10 +200,10 @@ theorem neg_cutTotal (L R : Set Surreal) :
       exact IsCut.unique (isCut_neg (isCut_cut L R hsep hb)) (isCut_cut _ _ hsep' hb')
     · have hb' : ¬ BddAbove (birthday '' (((fun z => -z) '' R) ∪ ((fun z => -z) '' L))) := by
         rw [birthday_image_neg]; exact hb
-      rw [cutTotal, cutTotal, dif_neg (fun h => hb h.2), dif_neg (fun h => hb' h.2), neg_zero']
+      rw [cutTotal, cutTotal, dite_eq_right (fun h => hb h.2), dite_eq_right (fun h => hb' h.2), neg_zero']
   · have hsep' : ¬ Separated ((fun z => -z) '' R) ((fun z => -z) '' L) :=
       fun h => hsep (separated_neg_iff.mp h)
-    rw [cutTotal, cutTotal, dif_neg (fun h => hsep h.1), dif_neg (fun h => hsep' h.1), neg_zero']
+    rw [cutTotal, cutTotal, dite_eq_right (fun h => hsep h.1), dite_eq_right (fun h => hsep' h.1), neg_zero']
 
 /-- **Negation distributes over the sum.**  Both sides are cuts of the same two
 families, so they are equal — with no appeal to separation or monotonicity. -/
@@ -213,14 +213,14 @@ theorem neg_add (x y : Surreal) : -(add x y) = add (-x) (-y) := by
     rw [rightSum_eq_image, leftSum_eq_image, leftOptions_neg, leftOptions_neg,
       Set.image_union, Set.image_image, Set.image_image, Set.image_image,
       Set.image_image]
-    refine congrArg₂ (· ∪ ·) ?_ ?_
+    refine congrArg₂ (· ∪ · : Set Surreal → Set Surreal → Set Surreal) ?_ ?_
     · exact Set.image_congr fun r hr => neg_add r y
     · exact Set.image_congr fun r hr => neg_add x r
   have hB : (fun z => -z) '' leftSum x y = rightSum (-x) (-y) := by
     rw [leftSum_eq_image, rightSum_eq_image, rightOptions_neg, rightOptions_neg,
       Set.image_union, Set.image_image, Set.image_image, Set.image_image,
       Set.image_image]
-    refine congrArg₂ (· ∪ ·) ?_ ?_
+    refine congrArg₂ (· ∪ · : Set Surreal → Set Surreal → Set Surreal) ?_ ?_
     · exact Set.image_congr fun l hl => neg_add l y
     · exact Set.image_congr fun l hl => neg_add x l
   rw [hA, hB]

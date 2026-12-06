@@ -44,9 +44,8 @@ variable of a collection type are closed under binders of no collection type (`b
 **The relation.** For a presentation whose equations the clauses read on object terms at the sorts `sorts`
 (`EquationsOnObjects`: the orientations the ordinary matcher reads are aligned rules, match-sorted at the scopes
 their sides give, an equation with a binding declaration declares distinct names, the step premises of the orientations
-step at sorts of `sorts`, and the sides are free of explicit substitutions; equations read plainly are, at every set
-of sorts, `onObjects_of_readPlainly`), and a supply holding the constructors' labels wherever a converse chooses a name
-(`SuppliesChoices`), every derivation of the equation relation at the place
+step at sorts of `sorts`, and the sides are free of explicit substitutions), and a supply holding the constructors'
+labels wherever a converse chooses a name (`SuppliesChoices`), every derivation of the equation relation at the place
 of an object term in a family closed under its binders is one typed-place sorted equation step either way, to an
 object term of the place, and every such step is a derivation (`derives_equation_typed`). No condition on the heads of
 the sides or on the laws is asked: the place decides where a generator fires, the guard what a converse chooses, and
@@ -74,7 +73,8 @@ open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst allNoExplicitSubst)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (PremisesAt engineBasePremises)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (PremisesValid StepValid Witness ReferenceProfile premiseAligned
   captureSitesOf captureSites ruleAligned ruleAligned_parts instantiate_right ruleReduct? readsByCapture
-  ruleReduct?_of_readsByCapture premisesAt_of_premisesValid premisesValid_of_premisesAt)
+  ruleReduct?_of_readsByCapture ruleReduct?_of_declared declaredReduct?_of_readsByCapture CoverRight
+  premisesAt_of_premisesValid premisesValid_of_premisesAt)
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping (DeclaredTyping)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule orientedRule_premises
   orientedRule_typeContext)
@@ -484,7 +484,7 @@ mutual
                       | none =>
                           by_cases sameKind : boundKind = kind
                           · subst sameKind
-                            simp only [applyBindings, found, beq_self_eq_true, if_true, isData, Option.isNone_none,
+                            simp only [applyBindings, found, beq_self_eq_true, ite_true, isData, Option.isNone_none,
                               Bool.true_and] at data
                             exact ⟨(OrderedMatching.isDataList_iff.mpr fun element member =>
                               OrderedMatching.isDataList_iff.mp data element (List.mem_append_left _ member)),
@@ -751,59 +751,6 @@ theorem suppliesChoices_of_labels {language : LanguageDef} {supply : List String
     (supplied : ∀ rule ∈ language.terms, rule.label ∈ supply) : SuppliesChoices language supply :=
   fun _ _ _ _ => supplied
 
-/-- **Equations whose sides have the same names choose nothing**, so every supply serves them. -/
-theorem suppliesChoices_of_noChoice {language : LanguageDef}
-    (noChoice : ∀ e ∈ language.equations, ∀ orientation,
-      freeNames (orientedRule e orientation).left (orientedRule e orientation).right = [])
-    (supply : List String) : SuppliesChoices language supply :=
-  fun e member orientation chooses => absurd (noChoice e member orientation) chooses
-
-/-- **An equation read plainly**: read by the ordinary matcher, both orientations are aligned rules; it is
-premise-free, its sides declare distinct names, have the same rests and the same names, and carry no explicit
-substitution. A decidable sufficient condition for the equation to be read on object terms, read by the capture
-convention or under its binding declaration. -/
-def EquationReadPlainly (equation : Equation) : Prop :=
-  (readsRaw equation = true →
-      ruleAligned (orientedRule equation .forward) = true ∧ ruleAligned (orientedRule equation .reverse) = true) ∧
-    equation.premises = [] ∧ (equation.typeContext.map Prod.fst).Nodup ∧
-    restNames equation.left = restNames equation.right ∧
-    noExplicitSubst equation.left = true ∧ noExplicitSubst equation.right = true ∧
-    freeNames (orientedRule equation .forward).left (orientedRule equation .forward).right = [] ∧
-    freeNames (orientedRule equation .reverse).left (orientedRule equation .reverse).right = []
-
-instance (equation : Equation) : Decidable (EquationReadPlainly equation) := by
-  unfold EquationReadPlainly
-  infer_instance
-
-/-- **Equations read plainly are read on object terms**, over every family of contexts and at every set of sorts. -/
-theorem onObjects_of_readPlainly {signatures : List LogicRelationDecl} {language : LanguageDef}
-    {contexts : Set (List TypeExpr)} {sorts : Set TypeExpr}
-    (readPlainly : ∀ e ∈ language.equations, EquationReadPlainly e) :
-    EquationsOnObjects signatures language contexts sorts where
-  aligned equation member raw orientation := by
-    obtain ⟨forward, reverse⟩ := (readPlainly equation member).1 raw
-    cases orientation
-    · exact forward
-    · exact reverse
-  matchSorted equation member raw := by
-    obtain ⟨-, premiseFree, distinct, rests, -⟩ := readPlainly equation member
-    exact orientationsMatchSorted_of_premiseFree raw premiseFree distinct rests
-  distinct equation member _ := (readPlainly equation member).2.2.1
-  steps equation member := orientationStepsIn_of_premiseFree (readPlainly equation member).2.1
-  plain equation member := by
-    obtain ⟨-, -, -, -, left, right, -⟩ := readPlainly equation member
-    exact ⟨left, right⟩
-
-/-- **Equations read plainly choose no name**, so every supply serves them. -/
-theorem suppliesChoices_of_readPlainly {language : LanguageDef}
-    (readPlainly : ∀ e ∈ language.equations, EquationReadPlainly e) (supply : List String) :
-    SuppliesChoices language supply :=
-  suppliesChoices_of_noChoice (fun equation member orientation => by
-    obtain ⟨-, -, -, -, -, -, forward, reverse⟩ := readPlainly equation member
-    cases orientation
-    · exact forward
-    · exact reverse) supply
-
 /-- The premises of an aligned orientation are aligned at its binding sites. -/
 theorem premisesAligned_of_ruleAligned {equation : Equation} {orientation : Orientation}
     (aligned : ruleAligned (orientedRule equation orientation) = true) :
@@ -828,15 +775,25 @@ theorem orientedReduct_of_readsByCapture {equation : Equation} {orientation : Or
   rw [ruleReduct?_of_readsByCapture reads]
   simp only [captureSites, orientedRule_premises]
 
-/-- **The reduct of an orientation under its declaration** is its produced side instantiated under the declaration. -/
+/-- **The reduct of an orientation under its declaration** is its declared reduct at the support of its bindings, on
+bindings that cover its produced side: a declaration that reads by capture has the capture convention's reduct, which
+is the declared reduct there. -/
 theorem orientedReduct_of_declared {equation : Equation} {orientation : Orientation} {spec : RuleBindingSpec}
     (declared : (orientedRule equation orientation).bindings = some spec)
-    (premiseFree : (orientedRule equation orientation).premises = []) (bindings : Bindings) :
+    (premiseFree : (orientedRule equation orientation).premises = []) {bindings : Bindings}
+    (covers : CoverRight (orientedRule equation orientation) bindings) :
     ruleReduct? (orientedRule equation orientation) bindings =
-      Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.instantiate? (orientedRule equation orientation) spec
-        (captureSitesOf (orientedRule equation orientation).left []) bindings .right [] 0
-        (orientedRule equation orientation).right := by
-  simp only [ruleReduct?, declared, captureSites, premiseFree]
+      Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.declaredReduct? (orientedRule equation orientation) spec
+        (captureSitesOf (orientedRule equation orientation).left [])
+        (Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.support
+          (captureSitesOf (orientedRule equation orientation).left []) bindings) bindings := by
+  have sites : captureSites (orientedRule equation orientation) =
+      captureSitesOf (orientedRule equation orientation).left [] := by
+    simp only [captureSites, premiseFree]
+  cases reads : readsByCapture (orientedRule equation orientation) with
+  | false => rw [ruleReduct?_of_declared declared reads, sites]
+  | true =>
+      rw [ruleReduct?_of_readsByCapture reads, ← sites, declaredReduct?_of_readsByCapture declared reads covers]
 
 /-! ## Orientations under binding declarations -/
 
@@ -846,8 +803,7 @@ theorem declaredOnLeft_of_typing {language : LanguageDef} {rule : RewriteRule} {
     ∀ entry ∈ instanceContext rule, entry.1 ∈ rule.left.freeFvarNames := by
   intro entry member
   obtain ⟨path, found⟩ := typed.bound entry member
-  rw [← Pattern.schemaVariables_eq_freeFvarNames]
-  exact Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.mem_schemaVariables_of_firstOccurrence? entry.1
+  exact Mettapedia.GSLT.LanguageDef.DeclaredSchemaTypingCheck.mem_freeFvarNames_of_firstOccurrence? entry.1
     rule.left found
 
 /-- An orientation typed against its declaration binds the variables of its instances. -/
@@ -912,7 +868,8 @@ theorem sortedInstance_of_reference (valid : language.validate = [])
     have distinct : ((instanceContext (orientedRule equation orientation)).map Prod.fst).Nodup := by
       rw [instanceContext_premiseFree premiseFree]
       exact onObjects.distinct equation member raw
-    exact ⟨⟨0, .declared member raw premiseFree declaredIs sourceObject (matchPattern_iff_matchRel.mpr matchedRel)
+    exact ⟨⟨0, .declared member raw premiseFree declaredIs sourceObject
+      (by rw [EquationRules.orientation_match_eq (declared raw)]; exact matchPattern_iff_matchRel.mpr matchedRel)
       typed (declaredBindings_sorted valid choice typed distinct matchedRel sourceObject)
       (fun name inside => by rw [rightRests] at inside; cases inside) reduct⟩,
       fun _ ⟨_, inside, _⟩ => absurd inside List.not_mem_nil⟩
@@ -991,8 +948,8 @@ theorem triple_sorted (valid : language.validate = []) (choice : CollectionChoic
         exact .nil initial
       obtain ⟨instance', -⟩ := sortedInstance_of_reference valid choice profile evaluator presentation onObjects member
         binds inSorts declared matchedRel passed
-        ((orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1 initial).trans
-          instantiated) inContext sourceObject
+        ((orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1
+          (DeclaredTripleInstances.coverRight_of_match reads matchedRel)).trans instantiated) inContext sourceObject
       exact ⟨_, outputIs, instance', sortedEquationInstance_produces instance'⟩
     · cases lowered
 
@@ -1100,7 +1057,8 @@ theorem sorted_triple (valid : language.validate = []) (choice : CollectionChoic
       subst declaredIs'
       rw [premiseFree_of_declaredReads reads] at passed
       cases passed
-      rw [orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1] at reduct
+      rw [orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1
+        (DeclaredTripleInstances.coverRight_of_match reads matchedRel)] at reduct
       exact DeclaredTripleInstances.declaredTriple_complete rules.collections rules.build
         (equations.renames (EquationRules.notFree_of_equation member)) reads lowered (isData_of_wellSorted sourceObject)
         matchedRel reduct
@@ -1166,8 +1124,8 @@ theorem converse_sorted (valid : language.validate = []) (choice : CollectionCho
         exact .nil initial
       exact (sortedInstance_of_reference valid choice profile evaluator presentation onObjects member binds inSorts
         declared matchedRel passed
-        ((orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1 initial).trans
-          instantiated) inContext targetObject).1
+        ((orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1
+          (DeclaredTripleInstances.coverRight_of_match reads matchedRel)).trans instantiated) inContext targetObject).1
     · cases lowered
 end Instances
 
@@ -1313,7 +1271,8 @@ theorem sorted_converse (valid : language.validate = []) (choice : CollectionCho
       subst declaredIs'
       rw [premiseFree_of_declaredReads reads] at passed
       cases passed
-      rw [orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1] at reduct
+      rw [orientedReduct_of_declared declaredIs (DeclaredTriples.declaredReads_parts reads).1
+        (DeclaredTripleInstances.coverRight_of_match reads matchedRel)] at reduct
       exact DeclaredTripleInstances.declaredConverse_complete rules.collections rules.build equations.converses
         (equations.renames (EquationRules.notFree_of_equation member)) reads lowered
         (isData_of_wellSorted sourceObject) matchedRel reduct
@@ -1451,13 +1410,16 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
           matchPattern_sound found, passed, by rw [instantiate_oriented language aligned, applied]⟩
     | @declared e orientation _ _ _ _ bindings member notRaw premiseFree declaredIs sourceObject found typed _ _
         reduct =>
+        have binds := bindsDeclared_of_declaredTyping typed
         have inSorts := EquationSorts.orientationSorts_declared_complete valid choice (onObjects.plain e member).1
           (onObjects.plain e member).2 (equations.sorted e member).1 notRaw declaredIs typed
+        have reads := equations.declared e member orientation notRaw (EquationRules.orientationEmitted_of binds inSorts)
+        rw [EquationRules.orientation_match_eq reads] at found
         have passed : PremisesValid relEnv language (captureSitesOf (orientedRule e orientation).left e.premises)
             bindings e.premises [] bindings := by
           rw [premiseFree]
           exact .nil bindings
-        exact ⟨e, orientation, bindings, bindings, [], member, bindsDeclared_of_declaredTyping typed, inSorts,
+        exact ⟨e, orientation, bindings, bindings, [], member, binds, inSorts,
           sourceObject, matchPattern_sound found, passed, reduct⟩
   -- a triple of a sorted instance from the redex
   have viaTriple : ∀ {e : Equation} {orientation : Orientation} {initial final : Bindings}

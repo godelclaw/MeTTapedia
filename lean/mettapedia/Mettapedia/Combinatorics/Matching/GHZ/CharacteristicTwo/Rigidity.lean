@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
 
 /-!
 # Four-site rigidity and its consequences
@@ -18,6 +20,8 @@ rigidity at every valid cap becomes a statement about the four-point matching su
 themselves (`rigid_pair`): the live pair colours the matchings of its complement
 bijectively, and pins every pair of them in every nonzero four-point sum.
 -/
+
+@[expose] public section
 
 namespace GHZ.CharacteristicTwo
 
@@ -127,10 +131,10 @@ theorem exists_torus_zero [Infinite F] (ℓ : Fin 3 → F) {j j' : Fin 3} (hjj :
         (if l = j then t else if l = j' then -(ℓ j * t + r) / ℓ j' else 1) - 1)) = 0 := by
       refine Finset.sum_eq_zero fun l _ => ?_
       by_cases h : l = j ∨ l = j'
-      · rw [if_pos h, mul_zero]
+      · rw [ite_eq_left h, mul_zero]
       · push Not at h
-        rw [if_neg (by tauto), if_neg h.1, if_neg h.2, sub_self, mul_zero]
-    rw [hz, add_zero, if_pos rfl, if_neg (Ne.symm hjj), if_pos rfl]
+        rw [ite_eq_right (by tauto), ite_eq_right h.1, ite_eq_right h.2, sub_self, mul_zero]
+    rw [hz, add_zero, ite_eq_left rfl, ite_eq_right (Ne.symm hjj), ite_eq_left rfl]
     field_simp
     ring
 
@@ -144,9 +148,9 @@ theorem exists_torus_ne_zero [Infinite F] (w w' : Fin 3 → F) (hw : w ≠ 0) (h
   have hL : ∀ v : Fin 3 → F, v ≠ 0 → L v ≠ 0 := by
     intro v hv h
     apply hv
-    have h0 := congrArg (fun f => Polynomial.coeff f 0) h
-    have h1 := congrArg (fun f => Polynomial.coeff f 1) h
-    have h2 := congrArg (fun f => Polynomial.coeff f 2) h
+    have h0 := congrArg (fun f => f.coeff 0) h
+    have h1 := congrArg (fun f => f.coeff 1) h
+    have h2 := congrArg (fun f => f.coeff 2) h
     simp [L, Polynomial.coeff_X_pow, Polynomial.coeff_X] at h0 h1 h2
     funext i
     fin_cases i

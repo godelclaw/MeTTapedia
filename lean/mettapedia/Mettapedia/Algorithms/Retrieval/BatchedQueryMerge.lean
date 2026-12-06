@@ -1,3 +1,5 @@
+module
+
 /-!
 # Fair merging of batched query results
 
@@ -12,6 +14,8 @@ URL, say) and drops later results with a key already kept.
   among the first `n * r` merged results. So truncating the merge to a budget
   of `n * r` results starves no query of its top `r`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -159,9 +163,9 @@ theorem dedupKeep_keys_nodup (key : α → K) :
   | _, [] => ⟨List.nodup_nil, fun _ h => by simp [dedupKeep] at h⟩
   | seen, x :: xs => by
     by_cases hx : key x ∈ seen
-    · simp only [dedupKeep, hx, if_true]
+    · simp only [dedupKeep, hx, ite_true]
       exact dedupKeep_keys_nodup key seen xs
-    · simp only [dedupKeep, hx, if_false]
+    · simp only [dedupKeep, hx, ite_false]
       obtain ⟨hn, hs⟩ := dedupKeep_keys_nodup key (key x :: seen) xs
       refine ⟨?_, ?_⟩
       · rw [List.map_cons, List.nodup_cons]
@@ -181,11 +185,11 @@ theorem dedupKeep_covers (key : α → K) :
   | _, [], _, h => absurd h List.not_mem_nil
   | seen, z :: zs, x, h => by
     by_cases hz : key z ∈ seen
-    · simp only [dedupKeep, hz, if_true]
+    · simp only [dedupKeep, hz, ite_true]
       rcases List.mem_cons.mp h with rfl | h
       · exact Or.inl hz
       · exact dedupKeep_covers key seen zs x h
-    · simp only [dedupKeep, hz, if_false]
+    · simp only [dedupKeep, hz, ite_false]
       rcases List.mem_cons.mp h with rfl | h
       · exact Or.inr ⟨x, List.mem_cons_self, rfl⟩
       · rcases dedupKeep_covers key (key z :: seen) zs x h with hs | ⟨y, hy, hyk⟩
@@ -201,9 +205,9 @@ theorem dedupKeep_append (key : α → K) :
   | seen, [], bs => ⟨dedupKeep key seen bs, by simp [dedupKeep]⟩
   | seen, a :: as, bs => by
     by_cases ha : key a ∈ seen
-    · simp only [List.cons_append, dedupKeep, ha, if_true]
+    · simp only [List.cons_append, dedupKeep, ha, ite_true]
       exact dedupKeep_append key seen as bs
-    · simp only [List.cons_append, dedupKeep, ha, if_false]
+    · simp only [List.cons_append, dedupKeep, ha, ite_false]
       obtain ⟨rest, h⟩ := dedupKeep_append key (key a :: seen) as bs
       exact ⟨rest, by simp [h]⟩
 
@@ -212,9 +216,9 @@ theorem dedupKeep_length_le (key : α → K) :
   | _, [] => Nat.le_refl 0
   | seen, x :: xs => by
     by_cases hx : key x ∈ seen
-    · simp only [dedupKeep, hx, if_true]
+    · simp only [dedupKeep, hx, ite_true]
       exact Nat.le_succ_of_le (dedupKeep_length_le key seen xs)
-    · simp only [dedupKeep, hx, if_false, List.length_cons]
+    · simp only [dedupKeep, hx, ite_false, List.length_cons]
       exact Nat.succ_le_succ (dedupKeep_length_le key _ xs)
 
 /-! ## The merge -/

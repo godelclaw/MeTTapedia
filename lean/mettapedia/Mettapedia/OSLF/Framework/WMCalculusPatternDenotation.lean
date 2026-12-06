@@ -224,7 +224,7 @@ theorem mergeBindings_find_cases : ∀ {first second merged : Bindings},
       | some entry =>
           obtain ⟨entryKey, existing⟩ := entry
           by_cases agree : (existing == value) = true
-          · simp only [found, agree, if_true] at merge
+          · simp only [found, agree, ite_true] at merge
             by_cases keyName : key = name
             · subst keyName
               left
@@ -282,7 +282,7 @@ theorem matchRel_binds (pattern : Pattern) :
   | happly label args ih =>
       intro term bindings correct matched name member
       simp only [Pattern.isMatchCorrect, isMatchCorrectAux] at correct
-      simp only [Pattern.freeFvarNames, List.mem_flatMap] at member
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap] at member
       obtain ⟨arg, argMember, nameMember⟩ := member
       cases matched with
       | apply argsMatched _ =>
@@ -427,7 +427,7 @@ theorem patternNames_eq_freeFvarNames (pattern : Pattern)
             simp only [patternNamesList, List.flatMap_cons]
             rw [ih head (within head List.mem_cons_self) correctList.1,
               tailIh (fun q member => within q (List.mem_cons_of_mem _ member)) correctList.2]
-      simp only [patternNames, Pattern.freeFvarNames]
+      simp only [patternNames, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       exact list args (fun _ member => member) correct
   | hlambda => simp [Pattern.isMatchCorrect, isMatchCorrectAux] at correct
   | hmultiLambda => simp [Pattern.isMatchCorrect, isMatchCorrectAux] at correct

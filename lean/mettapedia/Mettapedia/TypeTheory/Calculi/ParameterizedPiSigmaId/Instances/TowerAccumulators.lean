@@ -208,20 +208,8 @@ theorem shape : RootShape (rules lv) roles where
       computations_deterministic step step').symm
 
 /-- The tower's level model, for this rule package. -/
-def levels (valuation : Nat → Nat) : LevelModel (rules lv) ℕ where
-  level := (TowerModel.levels valuation).level
-  successor := (TowerModel.levels valuation).successor
-  universe_typing := (TowerModel.levels valuation).universe_typing
-  ground_typing := (TowerModel.levels valuation).ground_typing
-  cumulative_universe := (TowerModel.levels valuation).cumulative_universe
-  headEq_level := (TowerModel.levels valuation).headEq_level
-  join_level := (TowerModel.levels valuation).join_level
-  join_exists := (TowerModel.levels valuation).join_exists
-  join_upper := (TowerModel.levels valuation).join_upper
-  cumulative_refl := (TowerModel.levels valuation).cumulative_refl
-  headEq_symm := (TowerModel.levels valuation).headEq_symm
-  headEq_trans := (TowerModel.levels valuation).headEq_trans
-  universe_decided := (TowerModel.levels valuation).universe_decided
+def levels (valuation : Nat → Nat) : LevelModel (rules lv) ℕ :=
+  { TowerModel.levels (L := Nat) valuation with }
 
 /-- The normalization setting. -/
 def setting (valuation : Nat → Nat) : Setting Tower.Head ℕ where
@@ -289,7 +277,7 @@ theorem constantType_numbers {name : DeclName} (h₁ : name ≠ addOntoFirst) (h
   show (if name = addOntoFirst then some firstType
     else if name = addOnto then some authoredType
     else TowerNumbersModel.constantType lv name) = _
-  rw [if_neg h₁, if_neg h₂]
+  rw [ite_eq_right h₁, ite_eq_right h₂]
   rfl
 
 theorem declaredNum : (rules lv).constantType num = some (.head u) := by
@@ -351,7 +339,7 @@ theorem sub₂First : RulesSub TowerNumbersModel.rules₂ firstStage :=
   ⟨id, id, id, id, id, fun {name type} declared => (by
       show (if name = addOntoFirst then some firstType
         else TowerNumbersModel.rules₂.constantType name) = some type
-      rw [if_neg]
+      rw [ite_eq_right]
       · exact declared
       · rintro rfl
         simp [TowerNumbersModel.rules₂, num_ne_first.symm, zero_ne_first.symm,
@@ -407,12 +395,12 @@ theorem declaredFirstCheck : (firstCheckStage lv).constantType addOntoFirst = so
   simp [firstCheckStage]
 
 theorem declaredNumCheck : (firstCheckStage lv).constantType num = some (.head u) := by
-  simp only [firstCheckStage, if_neg num_ne_first]
+  simp only [firstCheckStage, ite_eq_right num_ne_first]
   exact TowerNumbersModel.declaredNum lv
 
 theorem declaredSuccCheck :
     (firstCheckStage lv).constantType succ = some (ctorType num [.recursive]) := by
-  simp only [firstCheckStage, if_neg succ_ne_first]
+  simp only [firstCheckStage, ite_eq_right succ_ne_first]
   exact TowerNumbersModel.declaredSucc lv
 
 /-- No type the natural numbers declare mentions the scrutinee-first form. -/
@@ -819,30 +807,11 @@ theorem roots : RootPreserving (rules lv) := by
         σ typing
 
 /-- Head equality steps preserve typing. -/
-theorem heads : HeadPreserving (rules lv) := by
-  intro n Γ h h' A same typing
-  obtain ⟨w, headTyping, le⟩ := Typed.generation typing
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : (rules lv).cumulative (.sort (.succ r)) (.sort (.succ l)) := by
-            intro ν
-            show LevelExpr.eval ν r + 1 ≤ LevelExpr.eval ν l + 1
-            have := same ν
-            omega
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem heads : HeadPreserving (rules lv) :=
+  TowerModel.heads_of_level_policy rfl rfl rfl
 
-theorem algebra : CumulativeAlgebra (rules lv) where
-  trans := TowerModel.algebra.trans
-  same_left := TowerModel.algebra.same_left
-  same_right := TowerModel.algebra.same_right
-  join_least := TowerModel.algebra.join_least
+theorem algebra : CumulativeAlgebra (rules lv) :=
+  { TowerModel.algebra (L := Nat) with }
 
 end Hypotheses
 

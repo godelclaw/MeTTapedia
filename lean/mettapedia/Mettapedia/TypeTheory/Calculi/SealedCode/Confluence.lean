@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
 
 /-!
 # Confluence: names do not depend on the route
@@ -12,6 +14,8 @@ Consequently a term has at most one normal form. In particular, every route by
 which a program becomes a name reaches the same name: sealing waits for code
 that is closed and normal, and a normal form is unique.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -220,7 +224,7 @@ theorem Par.to_dev {n : Nat} {M N : Term n} (h : Par M N) : Par N (dev M) := by
       have developed : dev M = ofClosed M₀ := (normal.ofClosed.par_eq ih)
       have named : ∃ M₁ : Term 0, dev M = ofClosed M₁ ∧ Normal M₁ :=
         ⟨M₀, developed, normal⟩
-      simp only [dev, dif_pos named]
+      simp only [dev, dite_eq_left named]
       have chosen : named.choose = M₀ :=
         ofClosed_injective (named.choose_spec.1.symm.trans developed)
       rw [chosen]

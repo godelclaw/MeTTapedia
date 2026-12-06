@@ -930,10 +930,10 @@ theorem finish_normalize_free_names (declaration : ReflectivePresentationDecl)
   unfold finishNormalizeReflectiveApply
   split
   · split
-    · split <;> simp only [Pattern.freeFvarNames, List.flatMap_cons,
+    · split <;> simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons,
         List.flatMap_nil, List.append_nil]
-    · simp only [Pattern.freeFvarNames]
-  · simp only [Pattern.freeFvarNames]
+    · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
+  · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
 
 theorem normalize_reflective_free_names (declaration : ReflectivePresentationDecl)
     (pattern : Pattern) : (normalizeReflective declaration pattern).freeFvarNames =
@@ -943,14 +943,15 @@ theorem normalize_reflective_free_names (declaration : ReflectivePresentationDec
   | hfvar name => rfl
   | happly constructor arguments ih =>
       simp only [normalizeReflective, finish_normalize_free_names, normalize_list_eq_map,
-        Pattern.freeFvarNames, List.flatMap_map]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact List.flatMap_congr (fun pattern member => ih pattern member)
   | hlambda binder body ih => simpa only [normalizeReflective, Pattern.freeFvarNames] using ih
   | hmultiLambda arity binders body ih => simpa only [normalizeReflective, Pattern.freeFvarNames] using ih
   | hsubst body replacement ihBody ihReplacement =>
       simp only [normalizeReflective, Pattern.freeFvarNames, ihBody, ihReplacement]
   | hcollection kind elements rest ih =>
-      simp only [normalizeReflective, normalize_list_eq_map, Pattern.freeFvarNames, List.flatMap_map]
+      simp only [normalizeReflective, normalize_list_eq_map, Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map]
       exact congrArg (· ++ rest.toList) (List.flatMap_congr (fun pattern member => ih pattern member))
 
 theorem normalize_replacement_free_names (declaration : ReflectivePresentationDecl)
@@ -960,7 +961,7 @@ theorem normalize_replacement_free_names (declaration : ReflectivePresentationDe
   unfold normalizeReflectiveReplacement
   split
   · split
-    · simp only [Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil,
+    · simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
         List.append_nil, normalize_reflective_free_names]
     · exact normalize_reflective_free_names declaration _
   · exact normalize_reflective_free_names declaration _
@@ -976,20 +977,20 @@ theorem parallel_leaves_free_names (declaration : ReflectivePresentationDecl)
           subst membership; exact fun _ => id
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             intro free occurs
-            simp only [Pattern.freeFvarNames, List.mem_append, List.mem_flatMap]
+            simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap]
             exact .inl ⟨element, elementMember, ih element elementMember membership free occurs⟩
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact fun _ => id
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact fun _ => id
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership
@@ -1019,8 +1020,8 @@ theorem resolve_quotes_free_names (declaration : ReflectivePresentationDecl) (pa
       exact occurs.imp (ihBody free) (ihReplacement free)
   | hcollection kind elements rest ih =>
       intro free occurs
-      simp only [resolveQuotes, resolveQuotesList_eq_map, Pattern.freeFvarNames, List.mem_append,
-        List.flatMap_map, List.mem_flatMap] at occurs ⊢
+      simp only [resolveQuotes, resolveQuotesList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_append, List.flatMap_map, List.mem_flatMap] at occurs ⊢
       rcases occurs with ⟨element, member, occurs⟩ | occurs
       · exact .inl ⟨element, member, ih element member free occurs⟩
       · exact .inr occurs
@@ -1033,7 +1034,7 @@ theorem resolve_quotes_free_names (declaration : ReflectivePresentationDecl) (pa
         exact ⟨argument, member, ih argument member free occurs⟩
       simp only [resolveQuotes, resolveQuotesList_eq_map]
       intro free occurs
-      simp only [Pattern.freeFvarNames]
+      simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap]
       apply mapped free
       revert occurs
       generalize arguments.map (resolveQuotes declaration) = resolved

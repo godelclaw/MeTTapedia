@@ -528,7 +528,9 @@ theorem lexLe_codeComputable : CodeComputable₂ Mettapedia.OSLF.MeTTaIL.Pattern
       ((Primrec.ofNat (List ℕ)).to_comp.comp (Primrec.fst.to_comp.comp Primrec.unpair.to_comp))
       ((Primrec.ofNat (List ℕ)).to_comp.comp (Primrec.snd.to_comp.comp Primrec.unpair.to_comp)))
       (Computable.const 1) (Computable.const 0),
-    fun pair => by simp [code_pair, ofNat_code_list]; rfl⟩
+    fun pair => by
+      simp [code_pair, ofNat_code_list]
+      cases Mettapedia.OSLF.MeTTaIL.PatternLexOrder.lexLe pair.1 pair.2 <;> rfl⟩
 
 theorem least_eq (candidates : List (List Pattern)) :
     least candidates = candidates.tail.foldl
@@ -785,7 +787,7 @@ theorem canonFamily_succ (block : Block) (fuel : ℕ) (input : ℕ × Pattern) :
   rcases input with ⟨tag, pattern⟩
   by_cases zero : tag = 0
   · subst zero
-    simp only [canonFamily, familyCombine, familyCalls, if_true, canonWith, blockLeast_values]
+    simp only [canonFamily, familyCombine, familyCalls, ite_true, canonWith, blockLeast_values]
   by_cases one : tag = 1
   · subst one
     cases pattern with
@@ -807,7 +809,7 @@ theorem canonFamily_succ (block : Block) (fuel : ℕ) (input : ℕ × Pattern) :
         · simp [canonFamily, familyCombine, familyCalls, isApply, applyLabel, applyArguments, multiset,
             canonComponentWith, Function.comp_def]
         · simp only [canonFamily, familyCombine, familyCalls, isApply, applyLabel, applyArguments,
-            canonComponentWith, if_true, if_neg multiset, if_false,
+            canonComponentWith, ite_true, ite_eq_right multiset, ite_false,
             show (2 : ℕ) ≠ 1 by decide, show (2 : ℕ) ≠ 0 by decide, List.contains_iff_mem,
             List.map_map, zipWith_map_self]
           congr 1

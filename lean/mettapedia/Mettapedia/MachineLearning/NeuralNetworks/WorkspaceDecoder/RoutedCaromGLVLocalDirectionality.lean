@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromTwoPopulationCompiler
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromTwoPopulationCompiler
 
 /-!
 # Routed CAROM: local GLV directionality and passage time
@@ -27,6 +29,8 @@ The results are local.  They do not claim existence or asymptotic stability
 of a global heteroclinic network, stochastic dwell-time laws, robustness
 under perturbations, or realization by a trained routed carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 
@@ -67,7 +71,7 @@ theorem glv_singleSpeciesState_is_equilibrium
   funext species
   by_cases hspecies : species = resident
   · subst species
-    simp only [glvVectorField, singleSpeciesState, if_pos, Pi.zero_apply]
+    simp only [glvVectorField, singleSpeciesState, ite_eq_left, Pi.zero_apply]
     have hsum :
         (∑ other ∈ Finset.univ.erase resident,
           predation resident other * (reproduction / death) *
@@ -123,7 +127,7 @@ theorem glvVectorField_residentInvaderState_invader
         (predation invader resident) abundance := by
   unfold glvVectorField residentInvaderState glvInvaderField
     glvInvasionRate
-  simp only [if_neg hne, if_pos]
+  simp only [ite_eq_right hne, ite_eq_left]
   have hsum :
       (∑ other ∈ Finset.univ.erase invader,
         predation invader other * abundance *

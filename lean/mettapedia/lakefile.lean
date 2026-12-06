@@ -5,7 +5,7 @@ open System Lake DSL
 package Mettapedia where
   version := v!"0.1.0"
 
-require "leanprover-community" / mathlib @ git "0df444a360eaa60ab8c11dca51a86af692955474"
+require "leanprover-community" / mathlib @ git "v4.36.0"
 
 -- Editable local repos live in ../externals.
 require TauCeti from "../externals/TauCeti"
@@ -14,6 +14,7 @@ require ordered_semigroups from "../externals/ordered_semigroups"
 require Foundation from "../externals/Foundation"
 
 -- Polynomial functors and lenses (Spivak–Niu Poly); its cslib dependency is ../externals/cslib.
+require cslib from "../externals/cslib"
 require PolyFun from "../externals/PolyFun"
 
 require exchangeability from "../externals/exchangeability"
@@ -50,6 +51,9 @@ require lean4lean from "../externals/lean4lean"
 -- Standalone Knuth–Skilling external (canonical home; namespace `KnuthSkilling.*`).
 -- Replaces the previously embedded copy at `Mettapedia/ProbabilityTheory/KnuthSkilling/`.
 require «ks-foundations-of-inference-lean» from "../standalone/ks-foundations-of-inference"
+
+-- OpenAI's flat law of the asymptotic spectrum of tensors: a selection of openai/math, ported to Lean 4.36.
+require spectral_books from "../externals/spectral-books"
 
 /-- Authored MeTTa sources consumed by compile-time program quotation.  Making
 the directory an explicit text input prevents stale quoted constructor data
@@ -790,6 +794,137 @@ lean_lib GSLTInductiveM1Qualification where
   needs := #[`@/gsltInductiveAppendSource, `@/gsltIndexedNatVecAppendModule,
     `@/gsltNativeSpatialSource, `@/gsltNativeNaturalCounterModule,
     `@/gsltNativeFixedPointsSource, `@/gsltInductiveObservationsSource]
+
+-- Quotation reads authored files during elaboration. Direct readers need their
+-- named sources; recursive readers need their import directories, including
+-- files reached by an import added after the initial build.
+private def gsltCorpusRoots (stems : Array String) : Array Lean.Name :=
+  stems.map (Lean.Name.str `Mettapedia.GSLT.Corpus ·)
+
+private def gsltModuleInputs (pkg : Package) (paths : Array FilePath) : FetchM (Job (Array FilePath)) := do
+  let dir := pkg.dir / "../../metta/gslt/module"
+  let files ← paths.mapM fun path => inputFile (dir / path) false
+  return Job.collectArray files
+
+private def gsltObjectCorpus := #["Aliased", "AmbientComm", "AmbientNu", "CCS", "CCSRec",
+  "CCSRep", "FullLambda", "Pi", "Rho"]
+
+input_dir gsltObjectCorpusSources where
+  path := "artifacts/oslf-languages"
+  filter := .fileName (.mem ((gsltObjectCorpus.push "Coins").map (· ++ ".module")))
+
+input_dir gsltObjectModuleSources where
+  path := "artifacts/oslf-languages"
+  filter := .extension "module"
+
+lean_lib GSLTObjectModuleQuotation where
+  roots := gsltCorpusRoots gsltObjectCorpus ++ #[`Mettapedia.GSLT.Compilation.CoinsObservation,
+    `Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls]
+  needs := #[`@/gsltObjectCorpusSources]
+
+input_dir gsltUpstreamModuleSources where
+  path := "artifacts/upstream-authoring-20261008"
+  filter := .extension "module"
+
+lean_lib GSLTUpstreamModuleQuotation where
+  roots := gsltCorpusRoots #["UnivAlg", "Rholang"]
+  needs := #[`@/gsltUpstreamModuleSources]
+
+input_dir gsltByteReaderModuleSources where
+  path := "../../metta/gslt/module/readers/bytes"
+  filter := .extension "module"
+
+lean_lib GSLTByteReaderQuotation where
+  roots := gsltCorpusRoots #["ByteScalars", "ByteValues", "ByteArithmetic", "ByteDecode", "ByteRecords"]
+  needs := #[`@/gsltByteReaderModuleSources]
+
+input_dir gsltHOLReaderModuleSources where
+  path := "../../metta/gslt/module/readers/hol"
+  filter := .all #[PathPat.extension "module", PathPat.fileName (.startsWith "HOLR")]
+
+lean_lib GSLTHOLReaderQuotation where
+  roots := gsltCorpusRoots #["HOLRData", "HOLRPrefix", "HOLRStreamImports"]
+  needs := #[`@/gsltHOLReaderModuleSources]
+
+private def gsltCollectionCorpus := #["CollectionNamedSets", "CollectionNestedGuardedPetri",
+  "CollectionPetri", "CollectionQuantifiedWorkflow", "MicromathKernel"]
+
+target gsltCollectionCorpusInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg ((gsltCollectionCorpus.push "CollectionReachability").map fun stem => FilePath.mk (stem ++ ".module"))
+
+lean_lib GSLTCollectionCorpusQuotation where
+  roots := gsltCorpusRoots gsltCollectionCorpus ++ #[`Mettapedia.GSLT.LanguageDef.CollectionConsumers,
+    `Mettapedia.GSLT.LanguageDef.CollectionNestedConsumerControls]
+  needs := #[`@/gsltCollectionCorpusInputs]
+
+lean_lib GSLTDatalogCorpusQuotation where
+  roots := gsltCorpusRoots #["CHRIR", "CHRGroundKernel", "DatalogIR", "DatalogIRLookup",
+    "DatalogIRJoin", "SouffleGroundKernel"]
+  needs := #[`@/gsltCHRIRSource, `@/gsltCHRKernelSource, `@/gsltDatalogIRSource,
+    `@/gsltDatalogIRLookupSource, `@/gsltDatalogIRJoinSource, `@/gsltSouffleDatalogKernelSource]
+
+target gsltMachineCorpusInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["ErlangChannel.module", "gold/Python/Semantics.module"]
+
+lean_lib GSLTMachineCorpusQuotation where
+  roots := gsltCorpusRoots #["Radix16", "OCamlIR", "OCamlMachine", "ErlangData",
+    "ErlangMailbox", "ErlangChannel", "PythonSemantics"]
+  needs := #[`@/gsltRadix16ModuleSource, `@/gsltOCamlIRSource, `@/gsltOCamlMachineSource,
+    `@/gsltErlangDataSource, `@/gsltErlangMailboxSource, `@/gsltMachineCorpusInputs]
+
+target gsltEntryControlInputs pkg : Array FilePath :=
+  gsltModuleInputs pkg #["IndexedNatVec.module", "MeTTaSExpressionPresentation.module", "controls/Spellings.module"]
+
+lean_lib GSLTEntryControlQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.ModuleAdmissionControls, `Mettapedia.GSLT.Compilation.ModuleTypingControls,
+    `Mettapedia.GSLT.Compilation.SpellingsControls]
+  needs := #[`@/gsltEntryControlInputs]
+
+input_dir gsltExampleModuleSources where
+  path := "../../metta/gslt/examples"
+  filter := .extension "module"
+
+input_dir gsltEvaluationModuleSources where
+  path := "../../metta/gslt/examples/evaluation"
+  filter := .extension "module"
+
+lean_lib GSLTEvaluationSourceQuotation where
+  roots := #[`Mettapedia.GSLT.Control.AuthoredEvaluationExamples, `Mettapedia.GSLT.Control.RecursiveEvaluationControls,
+    `Mettapedia.GSLT.Compilation.DerivedEvaluatorControls, `Mettapedia.GSLT.Compilation.DeclaredRewriteRuleControls,
+    `Mettapedia.GSLT.Compilation.DispatchRunControls, `Mettapedia.GSLT.Compilation.EvaluationSortedRunControls,
+    `Mettapedia.GSLT.Compilation.IndexedQueryWitnessControls, `Mettapedia.GSLT.Compilation.RecursiveGuestReading,
+    `Mettapedia.GSLT.Compilation.EvaluationWirePermission, `Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls,
+    `Mettapedia.GSLT.Compilation.EvaluationTextualScopedUse, `Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedSessionControls, `Mettapedia.GSLT.Compilation.EvaluationAuthoredScopedQueryControls]
+  needs := #[`@/gsltEvaluationModuleSources]
+
+lean_lib GSLTExampleModuleQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.ModuleProgramControls, `Mettapedia.GSLT.LanguageDef.IndexedOperationPrograms,
+    `Mettapedia.GSLT.LanguageDef.IndexedTabulation]
+  needs := #[`@/gsltExampleModuleSources]
+
+-- A tree can change its imports. Inventory its declared source domains at the
+-- recursive quotation boundary; downstream proofs depend on the resulting Lean module.
+input_dir gsltModuleTreeSources where
+  path := "../../metta/gslt/module"
+  filter := .extension "module"
+
+lean_lib GSLTPresentationTreeQuotation where
+  roots := #[`Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationModuleControls,
+    `Mettapedia.GSLT.LanguageDef.ModuleSource.StaticBridgeInputs]
+  needs := #[`@/gsltModuleTreeSources]
+
+lean_lib GSLTCompositionTreeQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.ComposedTranslationReplay]
+  needs := #[`@/gsltExampleModuleSources, `@/gsltModuleTreeSources]
+
+lean_lib GSLTLibraryTreeQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.LibraryEntryControls]
+  needs := #[`@/gsltObjectModuleSources, `@/gsltModuleTreeSources]
+
+lean_lib GSLTImportRootQuotation where
+  roots := #[`Mettapedia.GSLT.Compilation.ImportRootControls,
+    `Mettapedia.Languages.ProcessCalculi.OrientedRho.Module]
+  needs := #[`@/gsltModuleTreeSources, `@/gsltUpstreamModuleSources]
 
 -- Concrete MM2 execution examples are an explicit proof audit, not a
 -- dependency of the routine language umbrellas or the default library.

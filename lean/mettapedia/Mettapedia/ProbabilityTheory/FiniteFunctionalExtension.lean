@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.MassSemantics
-import Mettapedia.Logic.WorldModel.Observation
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mettapedia.ProbabilityTheory.MassSemantics
+public import Mettapedia.Logic.WorldModel.Observation
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Finite deterministic extensions preserve query mass
@@ -14,6 +16,8 @@ These are mixture-update world models. Mixture of weight tables is distinct
 from multiplying factors or unioning logic programs. Normalization remains an
 optional observation, with no answer when the total mass is zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -149,7 +153,7 @@ theorem nonconstant_extension_query :
     (observationMass (extend Bool.not asymmetric) Prod.snd).query id = some (1/4 : ℝ≥0∞) := by
   rw [extended_mass_eq]
   simp only [observationMass, Fintype.sum_bool, asymmetric, Bool.not_true, Bool.not_false,
-    Bool.false_eq_true, if_false, if_true]
+    Bool.false_eq_true, ite_false, ite_true]
   norm_num [MassSemantics.query, MassSemantics.queryProb]
 
 /-- An unconstrained Boolean auxiliary introduces an extra world and changes

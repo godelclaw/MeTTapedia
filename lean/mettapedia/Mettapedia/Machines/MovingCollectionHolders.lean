@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Logic.Relation
 
 /-!
 # Moving collection and the holders it does not move
@@ -46,6 +48,8 @@ This file proves:
 These are abstract contracts.  They do not verify a particular runtime's
 root enumeration or allocator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -146,7 +150,7 @@ theorem unfold_moved (closed : ∀ a b, moved a → Edge heap a b → moved b) :
     cases hheap : heap a with
     | none => simp [unfold, collect, ha, hheap]
     | some entry =>
-      simp only [unfold, collect, ha, hheap, if_true, Option.map_some]
+      simp only [unfold, collect, ha, hheap, ite_true, Option.map_some]
       congr 1
       rw [List.map_map]
       exact List.map_congr_left fun b hb => ih b (closed a b ha ⟨entry, hheap, hb⟩)
@@ -164,7 +168,7 @@ theorem unfold_kept :
     cases hheap : heap a with
     | none => simp [unfold, collect, hfree, hheap]
     | some entry =>
-      simp only [unfold, collect, hfree, hheap, if_false, Option.map_some]
+      simp only [unfold, collect, hfree, hheap, ite_false, Option.map_some]
       congr 1
       rw [List.map_map]
       exact List.map_congr_left fun b hb => ih b (ha.child ⟨entry, hheap, hb⟩)

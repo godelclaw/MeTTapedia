@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Dialect translation: the partiality guard, sealed
@@ -39,6 +41,8 @@ substitutions, bodies map substitutions to answers); recursion through the
 store, effects, and the reverse direction are NOT modeled here — these are
 the anchors for the generated passes, not a whole-language bisimulation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.DialectTranslation
 
@@ -141,7 +145,7 @@ theorem guard_translation_exact (embed : Goal → Ans)
     [Decidable (matchedAny (cs.map guardEquation) g)] :
     heAnswers embed (cs.map guardEquation) g = pettaAnswers cs g := by
   unfold heAnswers
-  rw [if_pos (guardImage_matchedAny cs g hne)]
+  rw [ite_eq_left (guardImage_matchedAny cs g hne)]
   exact guardImage_flatMap cs g
 
 /-- The public translation contract: partiality guarding preserves the answer
@@ -172,7 +176,7 @@ theorem partiality_divergence (embed : Goal → Ans)
     rw [hnomatch c hc]
     rfl
   · unfold heAnswers
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨c, hc, hm⟩
     exact hm (hnomatch c hc)
 

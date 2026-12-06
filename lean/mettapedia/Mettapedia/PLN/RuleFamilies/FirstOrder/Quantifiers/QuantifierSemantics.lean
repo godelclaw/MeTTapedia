@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
 
 /-!
 # Quantifier Semantics via Weakness
@@ -25,6 +27,8 @@ P(∀x : P(x)) = probability that a random pair (u,v) both satisfies P
 - Goertzel, "Weakness and Its Quantale"
 - Plan file (hashed-baking-bumblebee.md)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 
@@ -165,7 +169,7 @@ theorem forAllEval_constantTrue (μ : WeightFunction U BinaryEvidence) :
     sSup { e | ∃ (u : U) (v : U), e = μ.μ u * μ.μ v } := by
   unfold forAllEval weakness
   rw [SatisfyingSet.diagonal_constantTrue]
-  simp [Set.setOf_exists]
+  simp [Set.ofPred_exists]
 
 /-- ForAll evaluation for constantFalse predicate gives bottom -/
 theorem forAllEval_constantFalse (μ : WeightFunction U BinaryEvidence) :
@@ -173,7 +177,7 @@ theorem forAllEval_constantFalse (μ : WeightFunction U BinaryEvidence) :
   unfold forAllEval weakness
   rw [SatisfyingSet.diagonal_constantFalse]
   -- weakness μ ∅ = sSup { μ u * μ v | (u,v) ∈ ∅ } = sSup ∅ = ⊥
-  simp [Set.setOf_false, sSup_empty]
+  simp [Set.ofPred_false, sSup_empty]
 
 /-! ## Well-Definedness -/
 

@@ -308,7 +308,7 @@ theorem mergeBindings_same (pool : Bindings)
         have equal : existing = entry.2 := by
           by_contra different
           simp [different] at merged
-        simp only [equal, beq_self_eq_true, if_true, Option.bind_some] at merged
+        simp only [equal, beq_self_eq_true, ite_true, Option.bind_some] at merged
         have foundPool : (name', existing') ∈ pool := firstPool _ (List.mem_of_find?_eq_some hit')
         have foundName : name' = entry'.1 := by
           have := List.find?_some hit'
@@ -317,7 +317,7 @@ theorem mergeBindings_same (pool : Bindings)
         have equal' : existing' = entry'.2 :=
           injective _ foundPool _ entryPool foundName
             ((sameValue.symm.trans (show Same existing entry.2 from equal ▸ rfl)).trans heads.2)
-        simp only [equal', beq_self_eq_true, if_true, Option.bind_some]
+        simp only [equal', beq_self_eq_true, ite_true, Option.bind_some]
         exact mergeBindings_same pool injective entries merged sameFirst tail firstPool tailPool
 
 theorem member_canonical {values : List Pattern} (canonical : BagForms.sortBags (set values) = set values) :
@@ -366,7 +366,7 @@ theorem closed_bag_match : ∀ (patterns elements : List Pattern) (bindings : Bi
       by_cases hit : pattern = value
       · subst hit
         simp
-      · simp only [beq_iff_eq, hit, if_false, Nat.add_zero]
+      · simp only [beq_iff_eq, hit, ite_false, Nat.add_zero]
         constructor
         · exact Or.inr
         · rintro (rfl | positive)
@@ -436,7 +436,7 @@ theorem closed_bag_match_object : ∀ (patterns elements : List Pattern) (bindin
       by_cases hit : pattern = value
       · subst hit
         simp
-      · simp only [beq_iff_eq, hit, if_false, Nat.add_zero]
+      · simp only [beq_iff_eq, hit, ite_false, Nat.add_zero]
         constructor
         · exact Or.inr
         · rintro (rfl | positive)
@@ -495,7 +495,7 @@ theorem Covers.erase {width : ℕ} {terms others : List Pattern} (covers : Cover
   rw [same] at countedOthers
   obtain ⟨low, high⟩ := covers value
   by_cases hit : BagForms.sortBags terms[index] = value
-  · simp only [hit, beq_self_eq_true, if_true] at countedTerms countedOthers
+  · simp only [hit, beq_self_eq_true, ite_true] at countedTerms countedOthers
     constructor
     · intro small
       have := low (by omega)
@@ -506,7 +506,7 @@ theorem Covers.erase {width : ℕ} {terms others : List Pattern} (covers : Cover
         omega
       · have := high (by omega)
         omega
-  · simp only [beq_iff_eq, hit, if_false, Nat.add_zero] at countedTerms countedOthers
+  · simp only [beq_iff_eq, hit, ite_false, Nat.add_zero] at countedTerms countedOthers
     rw [← countedTerms, ← countedOthers]
     constructor
     · intro small
@@ -662,7 +662,6 @@ section Flat
 
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel MatchBagRel matchPattern_iff_matchRel)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon canon_idempotent)
 
 /-- Extra copies of a list's terms: each written between none and `width` more times. -/
@@ -698,13 +697,15 @@ def copiesPresentations (width : ℕ) : Pattern → List Pattern
   | other => [other]
 
 /-- **A flat set language**: a hereditary set language whose rules rewrite a set at the root, matching at most
-`width` members by metavariables or closed canonical terms, with no premises, read by the capture convention. -/
+`width` members by metavariables or closed canonical terms, with no premises, both sides read by the capture
+convention. -/
 structure FlatSetLanguage (language : LanguageDef) (carrier : GrammarRule) (width : ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length ≤ width ∧ (∀ pattern ∈ patterns, FlatElement language carrier.category rest pattern) ∧
     rule.premises = []
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 variable {width : ℕ}
 
@@ -722,11 +723,12 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨patterns, rest, leftIs, short, flat, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     rw [noPremises] at premises
     cases premises
-    rw [matchPatternForRule_eq_syntactic, leftIs] at matched
+    rw [matchRule_eq_matchPattern plain, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -764,23 +766,23 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
           rw [arrange_mem, List.count_pos_iff]
         by_cases member : value ∈ values
         · have positive := inValues.mp member
-          simp only [member, if_true, extra]
+          simp only [member, ite_true, extra]
           constructor
           · intro small
-            simp only [small, if_true]
+            simp only [small, ite_true]
             omega
           · intro large
-            simp only [show ¬ (terms.map BagForms.sortBags).count value ≤ patterns.length by omega, if_false]
+            simp only [show ¬ (terms.map BagForms.sortBags).count value ≤ patterns.length by omega, ite_false]
             omega
         · have zero : (terms.map BagForms.sortBags).count value = 0 := by
             by_contra nonzero
             exact member (inValues.mpr (by omega))
-          simp only [member, if_false, zero]
+          simp only [member, ite_false, zero]
           exact ⟨fun _ => trivial, fun impossible => absurd impossible (Nat.not_lt_zero _)⟩
       obtain ⟨bindings', bag', sameBindings, -⟩ := flat_transfer patterns rest terms (values ++ copies) initial flat
         termsHold othersCanonical covers bag
-      have matched' : bindings' ∈ matchPatternForRule language rule (.collection .hashSet (values ++ copies) none) := by
-        rw [matchPatternForRule_eq_syntactic, leftIs]
+      have matched' : bindings' ∈ matchRule rule (.collection .hashSet (values ++ copies) none) := by
+        rw [matchRule_eq_matchPattern plain, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag')
       have fired := StepValid.rule (relEnv := relEnv) found matched' (by rw [noPremises]; exact .nil _)
         (ruleReduct?_of_readsByCapture reads _)

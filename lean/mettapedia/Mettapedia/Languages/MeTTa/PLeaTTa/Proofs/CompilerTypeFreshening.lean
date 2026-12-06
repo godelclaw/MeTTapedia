@@ -71,8 +71,8 @@ theorem subst_lookup_mapIdx_generated :
           beq_eq_false_iff_ne.mpr firstNe
         have restMember : source ∈ rest := by simpa [equal] using member
         rw [List.mapIdx_cons]
-        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, equal, beq_iff_eq, if_false,
-          List.idxOf_cons, firstBeq, cond_false]
+        simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, equal, beq_iff_eq,
+          Bool.false_eq_true, ite_false, List.idxOf_cons, firstBeq]
         have induction := subst_lookup_mapIdx_generated rest (counter + 1)
           source restMember
         simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
@@ -121,7 +121,7 @@ theorem subst_lookup_eq_some_mem :
         simp [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup] at lookup
         subst target
         simp
-      · simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, equal, beq_iff_eq, if_false] at lookup
+      · simp only [Mettapedia.Languages.MeTTa.PLeaTTa.Source.Subst.lookup, equal, beq_iff_eq, ite_false] at lookup
         exact List.mem_cons_of_mem (key, value)
           (subst_lookup_eq_some_mem lookup)
 

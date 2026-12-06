@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
-import Mathlib.Order.Closure
-import Mathlib.Order.FixedPoints
-import Mathlib.CategoryTheory.Monad.Algebra
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Category.GaloisConnection
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Tactic.TFAE
+module
+
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+public import Mathlib.Order.Closure
+public import Mathlib.Order.FixedPoints
+public import Mathlib.CategoryTheory.Monad.Algebra
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Category.GaloisConnection
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Tactic.TFAE
 
 /-!
 # Closure systems: one structure, several presentations
@@ -61,6 +63,8 @@ For bubbles (sets of generators):
 The closure system is determined by any one of these presentations, and none
 of them mentions an order of evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -420,9 +424,9 @@ theorem tfae_bubbles (F : Set (Set G)) : List.TFAE
   have general := tfae_mooreFamily F
   tfae_have 1 ↔ 2 := by
     rw [← leastAbove_iff_intersectionClosed, leastAbove_iff_hornDefinable]
-  tfae_have 1 ↔ 3 := general.out 0 1
-  tfae_have 1 ↔ 4 := general.out 0 2
-  tfae_have 1 ↔ 5 := general.out 0 5
+  tfae_have 1 ↔ 3 := general.out 1 2
+  tfae_have 1 ↔ 4 := general.out 1 3
+  tfae_have 1 ↔ 5 := general.out 1 6
   tfae_have 1 ↔ 6 := (leastAbove_iff_intersectionClosed F).symm
   tfae_finish
 

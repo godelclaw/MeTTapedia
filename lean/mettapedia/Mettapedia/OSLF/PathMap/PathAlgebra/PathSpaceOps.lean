@@ -59,19 +59,20 @@ def dropPrefix (p x : FreeMonoid α) : FreeMonoid α :=
 omit [DecidableEq α] in
 @[simp]
 theorem dropPrefix_mul (p y : FreeMonoid α) : dropPrefix p (p * y) = y :=
-  List.drop_left
+  FreeMonoid.toListEquiv.injective (by simp [dropPrefix, List.drop_left])
 
 omit [DecidableEq α] in
 /-- On a genuine prefix, `dropPrefix` is a right inverse to wrapping. -/
 theorem mul_dropPrefix {p x : FreeMonoid α} (h : PathPrefix p x) : p * dropPrefix p x = x := by
   obtain ⟨r, hr⟩ := h
-  show (FreeMonoid.toList p) ++ ((FreeMonoid.toList x).drop (FreeMonoid.toList p).length)
-      = FreeMonoid.toList x
+  apply FreeMonoid.toListEquiv.injective
+  simp only [FreeMonoid.toListEquiv, Equiv.coe_fn_mk, FreeMonoid.toList_mul, dropPrefix,
+    FreeMonoid.toList_ofList]
   rw [← hr, List.drop_left]
 
 omit [DecidableEq α] in
 @[simp]
-theorem pathPrefix_mul (p y : FreeMonoid α) : PathPrefix p (p * y) := ⟨y, rfl⟩
+theorem pathPrefix_mul (p y : FreeMonoid α) : PathPrefix p (p * y) := ⟨y.toList, by simp⟩
 
 omit [DecidableEq α] in
 @[simp]
@@ -375,7 +376,7 @@ theorem tailsInter_one : tailsInter ({1} : Finset (FreeMonoid α)) = ∅ := by
 theorem tailsInter_of_head_singleton {s : FinLanguage α} {h : FreeMonoid α}
     (hs : head s = {h}) : tailsInter s = unwrap s h := by
   have hne : (head s).Nonempty := hs ▸ Finset.singleton_nonempty h
-  rw [tailsInter, dif_pos hne]
+  rw [tailsInter, dite_eq_left hne]
   simp [hs]
 
 theorem tailsInter_singleton_item (a : α) :
@@ -404,13 +405,13 @@ theorem iterC_one (b : FinLanguage α) : iterC ({1} : Finset (FreeMonoid α)) b 
 
 theorem iterC_singleton_item (a : α) (b : FinLanguage α) :
     iterC ({FreeMonoid.of a} : Finset (FreeMonoid α)) b = b := by
-  rw [iterC, if_pos]
+  rw [iterC, ite_eq_left]
   rw [head_singleton_item a]
   exact Finset.singleton_nonempty _
 
 theorem iterC_singleton_cons (a : α) (t : FreeMonoid α) (b : FinLanguage α) :
     iterC ({FreeMonoid.of a * t} : Finset (FreeMonoid α)) b = b := by
-  rw [iterC, if_pos]
+  rw [iterC, ite_eq_left]
   rw [head_singleton_cons a t]
   exact Finset.singleton_nonempty _
 
@@ -439,12 +440,12 @@ theorem unwrap_singleton (w p : FreeMonoid α) :
       = if PathPrefix p w then ({dropPrefix p w} : Finset (FreeMonoid α)) else ∅ := by
   ext y
   by_cases h : PathPrefix p w
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     simp only [mem_unwrap, Finset.mem_singleton]
     constructor
     · intro hy; rw [← hy, dropPrefix_mul]
     · rintro rfl; exact mul_dropPrefix h
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     simp only [mem_unwrap, Finset.mem_singleton, Finset.notMem_empty, iff_false]
     intro hy
     exact h (hy ▸ pathPrefix_mul p y)
@@ -453,7 +454,7 @@ theorem unwrap_singleton (w p : FreeMonoid α) :
 @[simp]
 theorem unwrap_singleton_self (w : FreeMonoid α) :
     unwrap ({w} : FinLanguage α) w = ({1} : Finset (FreeMonoid α)) := by
-  rw [unwrap_singleton, if_pos (pathPrefix_refl w)]
+  rw [unwrap_singleton, ite_eq_left (pathPrefix_refl w)]
   congr 1
   exact mul_left_cancel (by rw [mul_dropPrefix (pathPrefix_refl w), _root_.mul_one])
 
@@ -467,7 +468,7 @@ theorem unwrap_singleton_cons (a : α) (w p : FreeMonoid α) :
 @[simp]
 theorem unwrap_one_of (a : α) :
     unwrap ({1} : FinLanguage α) (FreeMonoid.of a) = ∅ := by
-  rw [unwrap_singleton, if_neg]
+  rw [unwrap_singleton, ite_eq_right]
   intro h
   simp [PathPrefix] at h
 
@@ -542,7 +543,7 @@ membership characterisation below is the fold-correctness statement. -/
 
 theorem mem_tailsInter {s : FinLanguage α} (hne : (head s).Nonempty) {y : FreeMonoid α} :
     y ∈ tailsInter s ↔ ∀ h ∈ head s, h * y ∈ s := by
-  rw [tailsInter, dif_pos hne]
+  rw [tailsInter, dite_eq_left hne]
   constructor
   · intro hy h hh
     exact mem_unwrap.mp (Finset.le_iff_subset.mp (Finset.inf'_le _ hh) hy)

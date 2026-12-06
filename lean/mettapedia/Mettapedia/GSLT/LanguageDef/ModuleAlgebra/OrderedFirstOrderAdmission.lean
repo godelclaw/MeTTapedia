@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
+import Batteries.Tactic.OpenPrivate
 import Mettapedia.OSLF.Framework.GeneralCanonicalQueryOccurrences
 import Mettapedia.GSLT.LanguageDef.MeTTaILFirstOrderRuleCompilation
 import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
@@ -30,8 +31,6 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax
 open Mettapedia.OSLF.Framework
 open GeneralCanonicalAgreement
-
-deriving instance DecidableEq for RewriteRule
 
 /-- The two strings in the physical `SyntaxOriginV1` value. -/
 abbrev PortableOrigin := String × String
@@ -870,8 +869,7 @@ def malformedProvider : GeneralPremise.ProviderSnapshot :=
 
 theorem malformed_provider_refused : admit? querySource malformedProvider = none := by
   rw [admit_none_iff_issues_nonempty]
-  cbv
-  decide
+  decide +kernel
 
 theorem provider_change_refused (admitted : Admitted querySource duplicateProvider) :
     admitted.sameProvider noProvider = false :=

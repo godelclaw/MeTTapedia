@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Iso
-import Mathlib.Data.Nat.Init
+module
+
+public import Mathlib.CategoryTheory.Iso
+public import Mathlib.Data.Nat.Init
 
 /-!
 # Reflexive valence as propagated separation and formation
@@ -38,6 +40,8 @@ The positive and negative examples distinguish:
 Reference: "On the Ontology of Joy and Pain, Happiness and Suffering",
 Garden of Minds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -228,7 +232,7 @@ theorem impossible_of_decreasing_rank {system : System.{u}}
       event ∈ cascade.carrier -> False := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n inductionHypothesis =>
+    | ind n inductionHypothesis =>
         intro event rankEqual member
         rcases cascade.advances event member with ⟨next, nextMember, ⟨path⟩⟩
         have lower : rank next < n := by
@@ -600,7 +604,7 @@ def separatingLoop : System where
 
 theorem separatingLoop_suffers : Suffering separatingLoop := by
   refine ⟨{
-    carrier := fun _ => True
+    carrier := Set.univ
     inhabited := ⟨(show separatingLoop.Event from ()), trivial⟩
     advances := ?_
     carries := ?_ }⟩
@@ -621,7 +625,7 @@ theorem formingLoop_happy_not_suffering :
     Happiness formingLoop /\ ¬ Suffering formingLoop := by
   constructor
   · refine ⟨{
-      carrier := fun _ => True
+      carrier := Set.univ
       inhabited := ⟨(show formingLoop.Event from ()), trivial⟩
       advances := ?_
       carries := ?_ }⟩

@@ -73,13 +73,13 @@ theorem argumentComparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
   refine Functor.hext (fun _ => rfl) ?_
   intro first second arrow
   apply heq_of_eq
-  apply CategoryOfElements.ext (totalSpace A)
+  apply Functor.Elements.hom_ext
   erw [displayedToTotalElements_underlying]
-  change F.op.map arrow.val.val = F.op.map
+  change F.op.map arrow.hom.hom = F.op.map
     (((totalComparison F P A).hom.mapElements.map
-      ((displayedToTotalElements (restrictFamily F P A)).map arrow)).val)
+      ((displayedToTotalElements (restrictFamily F P A)).map arrow)).hom)
   apply congrArg F.op.map
-  change arrow.val.val = ((displayedToTotalElements (restrictFamily F P A)).map arrow).val
+  change arrow.hom.hom = ((displayedToTotalElements (restrictFamily F P A)).map arrow).hom
   erw [displayedToTotalElements_underlying]
 
 def codomainComparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
@@ -117,16 +117,16 @@ def sumComparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
       Sigma.mk ((restrictFamily F P A).map arrow value.1) _
     apply Sigma.ext (by rfl)
     apply heq_of_eq
-    let first : (restrictFamily F P A).Elements := ⟨X, value.1⟩
+    let first : (restrictFamily F P A).Elements := (restrictFamily F P A).elementsMk X value.1
     let second : (restrictFamily F P A).Elements :=
-      ⟨Y, (restrictFamily F P A).map arrow value.1⟩
-    let lifted : first ⟶ second := ⟨arrow, rfl⟩
+      (restrictFamily F P A).elementsMk Y ((restrictFamily F P A).map arrow value.1)
+    let lifted : first ⟶ second := Functor.Elements.homMk arrow rfl
     have square := ConcreteCategory.congr_hom
       ((codomainComparison F P A B).hom.naturality lifted) value.2
     erw [codomainComparison_app, codomainComparison_app] at square
     simp only [Category.comp_id, Category.id_comp] at square
     dsimp [first, second, lifted, CategoryIndexedFamilyTypeFormers.elementLift,
-      CategoryOfElements.homMk, Functor.Elements.precomp] at square
+      Functor.Elements.homMk, Functor.Elements.precomp] at square
     convert square using 1 <;> rfl)
 
 /-- The comparison uses the native right-Kan product selected by the
@@ -138,7 +138,7 @@ noncomputable def productComparison (F : C ⥤ D) (P : Dᵒᵖ ⥤ Type u)
         (reindexDisplayed (totalComparison F P A).hom (restrictFamily F (totalSpace A) B)) :=
   DependentProductNativeComparison.nativeRestriction
     (Functor.Elements.precomp F.op P) A (displayedToTotalElements A ⋙ B) ≫
-      (CategoryOfElements.π (restrictFamily F P A)).ran.map
+      (Functor.Elements.π (restrictFamily F P A)).ran.map
         (codomainComparison F P A B).hom
 
 end Mettapedia.TypeTheory.DisplayedPresheafTheoryRestriction

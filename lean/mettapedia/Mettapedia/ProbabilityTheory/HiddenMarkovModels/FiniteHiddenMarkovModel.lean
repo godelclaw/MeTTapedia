@@ -108,8 +108,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
     Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSequenceKernel.markovSequenceMeasure_isProbability
       (k := Fintype.card (PairState latent obs))
       (θ := pairedMarkovParam (latent := latent) (obs := obs) θ)
-  exact Measure.isProbabilityMeasure_map
-    (measurable_observationSequenceOfPairedTrajectory (latent := latent) (obs := obs)).aemeasurable
+  infer_instance
 
 @[simp] theorem emissionPMF_apply_eq
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :
@@ -160,7 +159,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
       · intro hy0
         cases hy0
     rw [hpre]
-    simp [if_neg hxx']
+    simp [ite_eq_right hxx']
 
 @[simp] theorem pairedInitPMF_apply
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :
@@ -172,7 +171,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
     simp [Measure.toPMF_apply]
   · intro a ha
     rw [mappedEmissionPMF_apply (θ := θ) (x := x) (x' := a) (y := y)]
-    simp [if_neg (Ne.symm ha), Measure.toPMF_apply]
+    simp [ite_eq_right (Ne.symm ha), Measure.toPMF_apply]
 
 @[simp] theorem pairedStepPMF_apply
     (θ : FiniteHMMParam latent obs)
@@ -185,7 +184,7 @@ instance observedSequenceMeasure_isProbability (θ : FiniteHMMParam latent obs) 
     simp [Measure.toPMF_apply]
   · intro a ha
     rw [mappedEmissionPMF_apply (θ := θ) (x := x') (x' := a) (y := y')]
-    simp [if_neg (Ne.symm ha), Measure.toPMF_apply]
+    simp [ite_eq_right (Ne.symm ha), Measure.toPMF_apply]
 
 @[simp] theorem pairedInitProb_eq
     (θ : FiniteHMMParam latent obs) (x : Fin latent) (y : Fin obs) :

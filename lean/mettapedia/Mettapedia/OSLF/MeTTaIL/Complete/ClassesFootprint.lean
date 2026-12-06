@@ -40,8 +40,8 @@ theorem full_table (declared : Declared plan footprint) :
   funext name
   rw [FreeTypeContext.ofList_entriesOn]
   by_cases member : name ∈ footprint
-  · rw [if_pos member]
-  · rw [if_neg member]
+  · rw [ite_eq_left member]
+  · rw [ite_eq_right member]
     cases found : plan.snapshot.free name with
     | none => rfl
     | some type => exact absurd (declared name type found) member
@@ -97,7 +97,8 @@ theorem erase_within {pattern : Pattern} (covered : ∀ name ∈ pattern.freeFva
   | hbvar index => simp [Pattern.eraseBinderMetadata, Pattern.freeFvarNames]
   | hfvar name => simpa [Pattern.eraseBinderMetadata, Pattern.freeFvarNames] using covered
   | happly label arguments ih =>
-    simp only [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, List.mem_flatMap, List.mem_map] at covered ⊢
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap, List.mem_map] at covered ⊢
     rintro name ⟨_, ⟨argument, member, rfl⟩, inside⟩
     exact ih argument member (fun other occurs => covered other ⟨argument, member, occurs⟩) name inside
   | hlambda binder body ih =>
@@ -112,8 +113,8 @@ theorem erase_within {pattern : Pattern} (covered : ∀ name ∈ pattern.freeFva
     · exact bodyIH (fun other occurs => covered other (.inl occurs)) name inside
     · exact replacementIH (fun other occurs => covered other (.inr occurs)) name inside
   | hcollection kind elements rest ih =>
-    simp only [Pattern.eraseBinderMetadata, Pattern.freeFvarNames, List.mem_append, List.mem_flatMap,
-      List.mem_map] at covered ⊢
+    simp only [Pattern.eraseBinderMetadata, Pattern.eraseBinderMetadataList_eq_map, Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap, List.mem_append, List.mem_flatMap, List.mem_map] at covered ⊢
     rintro name (⟨_, ⟨element, member, rfl⟩, inside⟩ | inside)
     · exact ih element member (fun other occurs => covered other (.inl ⟨element, member, occurs⟩)) name inside
     · exact covered name (.inr inside)

@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.FieldTheory.IsRealClosed.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.FieldTheory.IsRealClosed.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Fourier–Motzkin elimination for linear real arithmetic
@@ -39,6 +41,8 @@ two axioms of `IsRealClosed` that this linear theory does not use are that
 every element or its negative is a square, and that every odd-degree polynomial
 has a root.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -603,13 +607,13 @@ theorem cross_of_bounds {n : Nat} (lo hi : Bound n) {x : R} {e : Fin n → R}
   · simp only [Bound.below, Bound.above, hlo, hhi, cross, Bool.or_false, Atom.sat, holds,
       eval_sub, sub_nonpos] at hl hu ⊢
     exact le_trans hl hu
-  · simp only [Bound.below, Bound.above, hlo, hhi, if_true, cross, Bool.false_or, Atom.sat,
+  · simp only [Bound.below, Bound.above, hlo, hhi, ite_true, cross, Bool.false_or, Atom.sat,
       holds, eval_sub, sub_lt_zero] at hl hu ⊢
     exact lt_of_le_of_lt hl hu
-  · simp only [Bound.below, Bound.above, hlo, hhi, if_true, cross, Atom.sat, holds, eval_sub,
+  · simp only [Bound.below, Bound.above, hlo, hhi, ite_true, cross, Atom.sat, holds, eval_sub,
       sub_lt_zero] at hl hu ⊢
     exact lt_of_lt_of_le hl hu
-  · simp only [Bound.below, Bound.above, hlo, hhi, if_true, cross, Bool.or_true, Atom.sat,
+  · simp only [Bound.below, Bound.above, hlo, hhi, ite_true, cross, Bool.or_true, Atom.sat,
       holds, eval_sub, sub_lt_zero] at hl hu ⊢
     exact lt_trans hl hu
 

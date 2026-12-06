@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.MixedResidueContexts
+module
+
+public import Mettapedia.CategoryTheory.MixedResidueContexts
 
 /-!
 # Constructed common outer factors of typed mixed contexts
@@ -9,6 +11,8 @@ The resulting factorization is independent of closed values or action
 commutativity. Its greatest-factor theorem accounts for every supplied common
 outer context, including an outer parallel context at a fresh vertex.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -128,11 +132,11 @@ theorem commonFactor_outerBag {first second target : Vertex}
           exact (inf_idem residue).symm
         · rw [commonFactor.eq_def]
           dsimp only
-          rw [dif_pos rfl, dif_neg sameEdge]
+          rw [dite_eq_left rfl, dite_eq_right sameEdge]
           rfl
       · rw [commonFactor.eq_def]
         dsimp only
-        rw [dif_neg sameBag]
+        rw [dite_eq_right sameBag]
         rfl
 
 /-- Every supplied common outer context divides the constructed one. -/

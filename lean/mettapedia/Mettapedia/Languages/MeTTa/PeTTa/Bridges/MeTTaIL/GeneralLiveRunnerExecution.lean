@@ -386,13 +386,13 @@ theorem exists_blocked_of_status {program : ProgramRun} (status : program.status
   | cons job rest ih =>
     simp only [ProgramRun.status] at status
     by_cases complete : job.complete = true
-    · rw [if_pos complete] at status
+    · rw [ite_eq_left complete] at status
       obtain ⟨later, member, idle, unfinished⟩ := ih status
       exact ⟨later, List.mem_cons_of_mem _ member, idle, unfinished⟩
-    · rw [if_neg complete] at status
+    · rw [ite_eq_right complete] at status
       by_cases idle : job.state.agenda.isEmpty = true
       · exact ⟨job, List.mem_cons_self, List.isEmpty_iff.mp idle, by simpa using complete⟩
-      · rw [if_neg idle] at status
+      · rw [ite_eq_right idle] at status
         cases status
 
 /-- A blocked machine stopped at a drained job that left obligations unresolved. -/
@@ -1051,7 +1051,7 @@ theorem free_names_returns (state : State) (pattern : Pattern) :
     · have listed := helper_capture .freeNamesList selected state [v "arguments"] [patternsValue arguments] _ rfl
         (by simp [selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
         (free_list_of state arguments ih)
-      simpa only [Pattern.freeFvarNames, Helper.head] using listed
+      simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Helper.head] using listed
   | hlambda binder body ih =>
     let caller := bindings .freeNames [patternValue (.lambda binder body)]
     let selected := [("body", patternValue body),
@@ -1132,9 +1132,10 @@ theorem free_names_returns (state : State) (pattern : Pattern) :
             [encoded (InferenceCettaWire.encodeRest rest)] _ rfl
             (by simp [withInner, selected, caller, bindings, Helper.names, applySubst, Subst.lookup])
             (rest_names_returns state rest)
-        · simpa only [Pattern.freeFvarNames] using append_names_captured final state
-            (elements.flatMap Pattern.freeFvarNames) rest.toList (v "inner") (v "tail")
-            (by simp [final, withInner, applySubst, Subst.lookup])
+        · simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
+            append_names_captured final state
+              (elements.flatMap Pattern.freeFvarNames) rest.toList (v "inner") (v "tail")
+              (by simp [final, withInner, applySubst, Subst.lookup])
 
 /-! ### The free context of a state -/
 

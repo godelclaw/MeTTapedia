@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Walking a shared term: once per subterm, not once per path
@@ -22,6 +24,8 @@ parent.  This file proves:
   `k`) the per-path walk reads `2 ^ (n + 1) - 1` nodes under node `n`, where
   the table reads the `n + 1` nodes once each (`doubling_gap`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,7 +59,7 @@ theorem table_stable (kids : ℕ → List ℕ) (own : ℕ → α) (j k : ℕ) (h
     rcases Nat.eq_or_lt_of_le hm with h | h
     · rw [h]
     · simp only [table]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       exact ih (by omega)
 
 theorem pathFound_eq_table (kids : ℕ → List ℕ) (hk : ∀ k c, c ∈ kids k → c < k)
@@ -73,7 +77,7 @@ theorem pathFound_eq_table (kids : ℕ → List ℕ) (hk : ∀ k c, c ∈ kids k
         · exact absurd (hk 0 c (by simp [h])) (by omega)
       simp [pathFound, table, hnil]
     | succ k =>
-      simp only [pathFound, table, if_true]
+      simp only [pathFound, table, ite_true]
       congr 2
       apply List.map_congr_left
       intro c hc

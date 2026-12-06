@@ -1,4 +1,6 @@
-import Mathlib.Computability.MyhillNerode
+module
+
+public import Mathlib.Computability.MyhillNerode
 
 /-!
 # Left derivatives of formal languages
@@ -10,6 +12,8 @@ semantics and its nonempty-factor description of Kleene star. Continuation
 languages also give a recognition-bisimulation principle for state machines.
 Neither construction presupposes a regex matcher or its derivative algorithm.
 -/
+
+@[expose] public section
 
 open scoped Computability
 
@@ -63,7 +67,7 @@ theorem leftDerivative_singleton [DecidableEq α] (a b : α) :
     leftDerivative a ({[b]} : Language α) = if a = b then 1 else 0 := by
   by_cases h : a = b
   · subst b
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact leftDerivative_singleton_cons a []
   · simpa [h] using leftDerivative_singleton_cons_of_ne h []
 

@@ -207,7 +207,7 @@ theorem stepValid_cases {redex contractum : Pattern} {witness : Witness}
         exact ⟨rfl, rfl, rfl, rfl⟩
       · simp at found
     obtain ⟨left, right, premiseFree, undeclared⟩ := shape
-    rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, left] at matched
+    rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree undeclared (by rw [left]; rfl)), left] at matched
     refine ⟨matchPattern_atom matched, ?_⟩
     rw [ruleReduct?_of_undeclared undeclared, right, Option.some.injEq] at reduced
     rw [← reduced]
@@ -265,12 +265,12 @@ theorem driver_step_iff (source target : Pattern) :
     constructor
     · by_cases same : source = one
       · exact .inl same
-      · simp only [normal, same, if_false] at before
+      · simp only [normal, same, ite_false] at before
         exact .inr (before.trans (by decide))
     · by_cases same : target = one
       · subst same
         simp [normal, one, two, done] at after
-      · simp only [normal, same, if_false] at after
+      · simp only [normal, same, ite_false] at after
         exact after.symm.trans (by decide)
   · rintro ⟨from', rfl⟩
     refine ⟨two, done, ?_, (raw_step_iff two done).mpr ⟨rfl, rfl⟩, rfl⟩

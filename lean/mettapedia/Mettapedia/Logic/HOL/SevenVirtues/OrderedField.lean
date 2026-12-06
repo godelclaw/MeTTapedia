@@ -128,7 +128,7 @@ noncomputable def toField : Field R where
   mul_inv_cancel := fun x hx => by
     change mul x (h.inv x) = one
     have hx' : ¬ x = zero := hx
-    rw [inv, dif_neg hx']
+    rw [inv, dite_eq_right hx']
     exact Classical.choose_spec (h.mul_inv x hx')
   inv_zero := by
     change h.inv zero = zero
@@ -197,7 +197,7 @@ noncomputable def toCCLO : ConditionallyCompleteLinearOrder R :=
     have hs : s.Nonempty ∧ ∃ b, ∀ x ∈ s, le x b :=
       ⟨hn, let ⟨b, hb⟩ := hb; ⟨b, fun x hx => hb hx⟩⟩
     change IsLUB s (h.sup s)
-    simp only [sup, dif_pos hs]
+    simp only [sup, dite_eq_left hs]
     obtain ⟨hup, hleast⟩ := Classical.choose_spec (h.exists_lub s hs)
     exact ⟨fun x hx => hup x hx, fun b hb => hleast b (fun x hx => hb hx)⟩
   have hNoMax : ¬ BddAbove (Set.univ : Set R) := by
@@ -213,13 +213,13 @@ noncomputable def toCCLO : ConditionallyCompleteLinearOrder R :=
     change h.sup Set.univ = zero
     have : ¬ ((Set.univ : Set R).Nonempty ∧ ∃ b, ∀ x ∈ (Set.univ : Set R), le x b) :=
       fun hs => hNoMax (let ⟨b, hb⟩ := hs.2; ⟨b, fun x hx => hb x hx⟩)
-    simp only [sup, dif_neg this]
+    simp only [sup, dite_eq_right this]
   { h.toLinearOrder, conditionallyCompleteLatticeOfLatticeOfsSup R hLUB with
     csSup_of_not_bddAbove := fun s hs => by
       change h.sup s = h.sup ∅
       have : ¬ (s.Nonempty ∧ ∃ b, ∀ x ∈ s, le x b) :=
         fun hns => hs (let ⟨b, hb⟩ := hns.2; ⟨b, fun x hx => hb x hx⟩)
-      simp only [sup, dif_neg this]
+      simp only [sup, dite_eq_right this]
       exact hSupEmpty.symm
     csInf_of_not_bddBelow := fun s hs => by
       change sSup (lowerBounds s) = sSup (lowerBounds ∅)
@@ -501,19 +501,19 @@ theorem real_isCOF :
     IsCOF (realModel.Carrier ()) (zeroOf realModel) (oneOf realModel) (addOf realModel)
       (mulOf realModel) (leOf realModel) := by
   refine
-    { add_assoc := fun x y z => ULift.ext _ _ (add_assoc x.down y.down z.down)
-      add_comm := fun x y => ULift.ext _ _ (add_comm x.down y.down)
-      add_zero := fun x => ULift.ext _ _ (add_zero x.down)
-      add_inv := fun x => ⟨⟨-x.down⟩, ULift.ext _ _ (add_neg_cancel x.down)⟩
-      mul_assoc := fun x y z => ULift.ext _ _ (mul_assoc x.down y.down z.down)
-      mul_comm := fun x y => ULift.ext _ _ (mul_comm x.down y.down)
-      mul_one := fun x => ULift.ext _ _ (mul_one x.down)
-      mul_inv := fun x hx => ⟨⟨x.down⁻¹⟩, ULift.ext _ _ (mul_inv_cancel₀ fun h0 =>
-        hx (ULift.ext _ _ h0))⟩
+    { add_assoc := fun x y z => ULift.ext (add_assoc x.down y.down z.down)
+      add_comm := fun x y => ULift.ext (add_comm x.down y.down)
+      add_zero := fun x => ULift.ext (add_zero x.down)
+      add_inv := fun x => ⟨⟨-x.down⟩, ULift.ext (add_neg_cancel x.down)⟩
+      mul_assoc := fun x y z => ULift.ext (mul_assoc x.down y.down z.down)
+      mul_comm := fun x y => ULift.ext (mul_comm x.down y.down)
+      mul_one := fun x => ULift.ext (mul_one x.down)
+      mul_inv := fun x hx => ⟨⟨x.down⁻¹⟩, ULift.ext (mul_inv_cancel₀ fun h0 =>
+        hx (ULift.ext h0))⟩
       zero_ne_one := fun h01 => zero_ne_one (congrArg ULift.down h01)
-      distrib := fun x y z => ULift.ext _ _ (mul_add x.down y.down z.down)
+      distrib := fun x y z => ULift.ext (mul_add x.down y.down z.down)
       le_refl := fun x => le_refl x.down
-      le_antisymm := fun x y hxy hyx => ULift.ext _ _ (le_antisymm hxy hyx)
+      le_antisymm := fun x y hxy hyx => ULift.ext (le_antisymm hxy hyx)
       le_trans := fun x y z hxy hyz => le_trans (a := x.down) hxy hyz
       le_total := fun x y => le_total x.down y.down
       add_mono := fun x y z hxy => by
@@ -552,7 +552,7 @@ theorem inverse_expansions_not_isomorphic :
   refine ⟨fun x hx => mul_inv_cancel₀ hx, fun x hx => by simp [hx], ?_⟩
   rintro ⟨e, hzero, hinv⟩
   have := hinv 0
-  rw [inv_zero, hzero, if_pos rfl] at this
+  rw [inv_zero, hzero, ite_eq_left rfl] at this
   exact zero_ne_one this
 
 #print axioms IsCOF.isomorphic

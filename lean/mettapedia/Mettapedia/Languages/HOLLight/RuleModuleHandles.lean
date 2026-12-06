@@ -1,3 +1,5 @@
+module
+
 /-!
 # Handles of a compiled rule module in CeTTa
 
@@ -47,6 +49,8 @@ What the model leaves out.
   `lookupSort` are the checks they make.  Statistics, captures and relation rows are left out.
 * Ids and epochs are naturals; the C's `size_t` and `uint64_t` never wrap in practice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -239,12 +243,12 @@ theorem dead_iff {st : State V S} {i : Nat} :
   · rintro ⟨hi, hl⟩
     rw [List.getElem?_eq_getElem hi] at hl ⊢
     refine ⟨_, rfl, fun hv => ?_⟩
-    simp only [if_pos hv] at hl
+    simp only [ite_eq_left hv] at hl
     exact absurd hl nofun
   · rintro ⟨h, e, hv⟩
     refine ⟨(List.getElem?_eq_some_iff.mp e).1, ?_⟩
     rw [e]
-    simp only [if_neg hv]
+    simp only [ite_eq_right hv]
 
 /-- The epoch of the store never goes back. -/
 theorem epoch_le_step (interned : Bool) (st : State V S) (op : Op V S) :
@@ -470,7 +474,7 @@ theorem free_none_valid {t : State V S} (ht : EpochsLe t) (ha : t.active = true)
     ¬ anyValid (free t) := by
   rintro ⟨h, hh, _, he⟩
   unfold free at hh he
-  rw [if_pos ha] at hh he
+  rw [ite_eq_left ha] at hh he
   have := ht h hh
   simp only at he
   omega
@@ -600,7 +604,7 @@ example : lookup (run true State.init [.hold 7 true]) 5 = none := lookup_out_of_
 
 /-- A handle is read with the sort expected. -/
 example : lookupSort (run true State.init [.hold 7 true]) 0 true = some 7 := by
-  simp only [run, lookupSort, hold_answers_init, if_pos]
+  simp only [run, lookupSort, hold_answers_init, ite_eq_left]
 example : lookupSort (run true State.init [.hold 7 true]) 0 false = none := by
   simp only [run, lookupSort, hold_answers_init]
   rfl

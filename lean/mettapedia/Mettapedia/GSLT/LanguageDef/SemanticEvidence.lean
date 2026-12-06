@@ -3449,8 +3449,8 @@ theorem eq_of_verticalHom (kind : Index)
     {source target : diagram.acceptedFunctor.obj kind}
     (arrow : VerticalHom diagram kind source target) :
     source = target := by
-  have mappedEvidence := arrow.val.property
-  have baseIdentity : arrow.val.val =
+  have mappedEvidence := arrow.val.map_val
+  have baseIdentity : arrow.val.hom =
       CategoryTheory.CategoryStruct.id kind := arrow.property
   rw [baseIdentity] at mappedEvidence
   exact
@@ -3483,7 +3483,7 @@ theorem verticalHom_subsingleton (kind : Index)
     Subsingleton (VerticalHom diagram kind source target) where
   allEq left right := by
     apply Subtype.ext
-    apply CategoryTheory.CategoryOfElements.ext diagram.acceptedFunctor
+    apply CategoryTheory.Functor.Elements.hom_ext
     exact left.property.trans right.property.symm
 
 /-- Total category of authority-indexed claims. -/
@@ -3496,7 +3496,7 @@ def evidenceRefinement :
     CategoryTheory.Functor
       (CheckerGSLT.Indexed.AuthorityDiagram.AcceptedTotal diagram)
       (ClaimTotal diagram) :=
-  CategoryTheory.CategoryOfElements.map diagram.evidenceToClaim
+  NatTrans.mapElements diagram.evidenceToClaim
 
 @[simp]
 theorem evidenceRefinement_obj_claim
@@ -3508,7 +3508,7 @@ theorem evidenceRefinement_obj_claim
 authority. -/
 theorem evidenceRefinement_comp_claimProjection :
     CategoryTheory.Functor.comp (evidenceRefinement diagram)
-        (CategoryTheory.CategoryOfElements.π diagram.claimFunctor) =
+        (Functor.Elements.π diagram.claimFunctor) =
       diagram.acceptedProjection :=
   rfl
 
@@ -3519,10 +3519,10 @@ instance evidenceRefinement_faithful :
     (evidenceRefinement diagram).Faithful where
   map_injective := by
     intro source target left right equalMaps
-    apply CategoryTheory.CategoryOfElements.ext diagram.acceptedFunctor
+    apply CategoryTheory.Functor.Elements.hom_ext
     have baseEq := congrArg
-      (fun morphism => morphism.val) equalMaps
-    simpa [evidenceRefinement, CategoryTheory.CategoryOfElements.map] using baseEq
+      (fun morphism => morphism.hom) equalMaps
+    simpa [evidenceRefinement, NatTrans.mapElements] using baseEq
 
 /-- Certificate erasure is not full whenever an authority route relates the
 retained claims but its evidence action misses the chosen target
@@ -3541,24 +3541,24 @@ theorem evidenceRefinement_not_full_of_missing_evidence
   intro fullness
   let sourceObject :
       CheckerGSLT.Indexed.AuthorityDiagram.AcceptedTotal diagram :=
-    ⟨source, sourceEvidence⟩
+    diagram.acceptedFunctor.elementsMk source sourceEvidence
   let targetObject :
       CheckerGSLT.Indexed.AuthorityDiagram.AcceptedTotal diagram :=
-    ⟨target, targetEvidence⟩
+    diagram.acceptedFunctor.elementsMk target targetEvidence
   let claimArrow :
       (evidenceRefinement diagram).obj sourceObject ⟶
         (evidenceRefinement diagram).obj targetObject :=
-    CategoryTheory.CategoryOfElements.homMk _ _ route sameClaim
+    CategoryTheory.Functor.Elements.homMk route sameClaim
   let : CategoryTheory.Functor.Full (evidenceRefinement diagram) := fullness
   obtain ⟨evidenceArrow, mappedArrow⟩ :=
     (evidenceRefinement diagram).map_surjective claimArrow
-  have baseEquality : evidenceArrow.val = route := by
+  have baseEquality : evidenceArrow.hom = route := by
     have underlyingEquality := congrArg
-      (fun arrow => arrow.val) mappedArrow
+      (fun arrow => arrow.hom) mappedArrow
     exact underlyingEquality
   apply missingEvidence
   rw [← baseEquality]
-  exact evidenceArrow.property
+  exact evidenceArrow.map_val
 
 end AuthorityDiagram
 

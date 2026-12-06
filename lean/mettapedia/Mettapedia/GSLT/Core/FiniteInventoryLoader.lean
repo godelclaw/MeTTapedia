@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Finite occurrence-preserving inventory loading
@@ -12,6 +14,8 @@ Lists are intentional.  Equal values at different positions are distinct
 occurrences in the loading path even when the eventual runtime carrier is a
 set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -187,16 +191,14 @@ def mapMultiStep (translation : Source → Target)
       .step (map_step translation step) (mapMultiStep translation rest)
 
 /-- Exact proof-relevant loading path from any prefix and remaining suffix. -/
-def loadPath (loaded remaining : List Value) :
+def loadPath (loaded : List Value) : (remaining : List Value) →
     (gslt Value).RewritePath ⟨loaded, remaining⟩
-      ⟨loaded ++ remaining, []⟩ := by
-  induction remaining generalizing loaded with
-  | nil =>
-      simpa using
-        (@GSLT.RewritePath.nil (gslt Value) ⟨loaded, []⟩)
-  | cons next tail induction =>
-      refine .cons (Step.load loaded next tail) ?_
-      simpa [List.append_assoc] using induction (loaded ++ [next])
+      ⟨loaded ++ remaining, []⟩
+  | [] =>
+      (List.append_nil loaded).symm ▸ (@GSLT.RewritePath.nil (gslt Value) ⟨loaded, []⟩)
+  | next :: tail =>
+      .cons (Step.load loaded next tail)
+        ((List.append_assoc loaded [next] tail) ▸ loadPath (loaded ++ [next]) tail)
 
 /-- Every finite inventory reaches its exact terminal state. -/
 def complete (inventory : List Value) :

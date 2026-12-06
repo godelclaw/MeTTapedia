@@ -83,11 +83,11 @@ theorem checkDeclaredRest_iff {rule : RewriteRule} {spec : RuleBindingSpec} {pat
   | some name =>
       simp only [checkDeclaredRest, Bool.and_eq_true, beq_iff_eq, occurrenceCheck_iff]
       constructor
-      · rintro ⟨declared, dependencies, arguments, found, given, typed⟩
-        exact .some declared found given typed
+      · rintro ⟨declared, dependencies, arguments, found, «given», typed⟩
+        exact .some declared found «given» typed
       · intro typed
         cases typed with
-        | some declared found given argumentsTyped => exact ⟨declared, _, _, found, given, argumentsTyped⟩
+        | some declared found «given» argumentsTyped => exact ⟨declared, _, _, found, «given», argumentsTyped⟩
 
 mutual
   /-- **Check a produced side against a binding declaration** at one expected type, following child addresses. -/
@@ -204,8 +204,8 @@ theorem checkDeclaredHasType_sound {pattern : Pattern} :
   | hfvar name =>
       intro path bound expected checked
       simp only [checkDeclaredHasType, Bool.and_eq_true, beq_iff_eq, occurrenceCheck_iff] at checked
-      obtain ⟨declared, dependencies, arguments, found, given, typed⟩ := checked
-      exact .fvar declared found given typed
+      obtain ⟨declared, dependencies, arguments, found, «given», typed⟩ := checked
+      exact .fvar declared found «given» typed
   | happly constructor arguments inductionHypothesis =>
       intro path bound expected checked
       simp only [checkDeclaredHasType, List.any_eq_true, Bool.and_eq_true, beq_iff_eq,
@@ -287,9 +287,9 @@ mutual
         DeclaredHasType language rule spec path bound pattern type →
         checkDeclaredHasType language rule spec path bound pattern type = true
     | _, _, _, _, .bvar lookup => by simp [checkDeclaredHasType, lookup]
-    | _, _, _, _, .fvar declared found given typed => by
+    | _, _, _, _, .fvar declared found «given» typed => by
         simp only [checkDeclaredHasType, Bool.and_eq_true, beq_iff_eq, occurrenceCheck_iff]
-        exact ⟨declared, _, _, found, given, typed⟩
+        exact ⟨declared, _, _, found, «given», typed⟩
     | _, _, _, _, @DeclaredHasType.constructor _ _ _ _ _ grammarRule _ member notBare arguments => by
         have bare : usesBareCollection? grammarRule = false := by
           cases checked : usesBareCollection? grammarRule with
@@ -308,9 +308,9 @@ mutual
         elements rest => by
         simp only [checkDeclaredHasType, Bool.or_eq_true, List.any_eq_true]
         refine .inr ⟨grammarRule, member, ?_⟩
-        have given : bareCollectionElementType? grammarRule kind (.base grammarRule.category) = some element :=
+        have «given» : bareCollectionElementType? grammarRule kind (.base grammarRule.category) = some element :=
           (bareCollectionElementType?_eq_some_iff _ _ _ _).mpr ⟨rfl, _, shape⟩
-        rw [given]
+        rw [«given»]
         simp only [Bool.and_eq_true]
         exact ⟨checkDeclaredElements_complete elements, checkDeclaredRest_iff.mpr rest⟩
 
@@ -449,10 +449,10 @@ theorem bindingTyped_of_check {rule : RewriteRule} {spec : RuleBindingSpec} {sco
   cases found : dependencies? spec name with
   | none => simp [found] at spined
   | some dependencies =>
-      cases given : arguments? rule spec name .left path with
-      | none => simp [found, given] at spined
+      cases «given» : arguments? rule spec name .left path with
+      | none => simp [found, «given»] at spined
       | some arguments =>
-          simp only [found, given] at spined
+          simp only [found, «given»] at spined
           cases spineIs : boundSpine? arguments with
           | none => simp [spineIs] at spined
           | some spine =>
@@ -464,8 +464,8 @@ theorem bindingTyped_of_check {rule : RewriteRule} {spec : RuleBindingSpec} {sco
 theorem bindingCheck_of_typed {rule : RewriteRule} {spec : RuleBindingSpec} {scope : BinderScope}
     {name : String} {path : List Nat} (typed : BindingTyped rule spec scope name path) :
     bindingCheck rule spec scope name path = true := by
-  obtain ⟨captured, dependencies, spine, found, given, permutation, argumentsTyped⟩ := typed
-  simp [bindingCheck, captured, found, given, boundSpine?_map_bvar, permutation,
+  obtain ⟨captured, dependencies, spine, found, «given», permutation, argumentsTyped⟩ := typed
+  simp [bindingCheck, captured, found, «given», boundSpine?_map_bvar, permutation,
     argumentsTyped_iff_check.mp argumentsTyped]
 
 /-! ## Typings of rules -/
@@ -477,50 +477,50 @@ def checkDeclaredTyping (language : LanguageDef) (rule : RewriteRule) (spec : Ru
     checkDeclaredHasType language rule spec [] [] rule.right type &&
     rule.right.hasCanonicalBinderMetadata &&
     (instanceContext rule).all (fun entry => (firstOccurrence? entry.1 rule.left).isSome) &&
-    rule.left.schemaVariables.all fun name =>
+    rule.left.freeFvarNames.all fun name =>
       match firstOccurrence? name rule.left with
       | some path => bindingCheck rule spec scope name path
       | none => true
 
 mutual
   /-- A metavariable with a first occurrence is a metavariable of the pattern. -/
-  theorem mem_schemaVariables_of_firstOccurrence? (name : String) :
+  theorem mem_freeFvarNames_of_firstOccurrence? (name : String) :
       ∀ (pattern : Pattern) {path : List Nat}, firstOccurrence? name pattern = some path →
-        name ∈ pattern.schemaVariables
+        name ∈ pattern.freeFvarNames
     | .bvar _, _, found => by simp [firstOccurrence?] at found
     | .fvar other, _, found => by
         simp only [firstOccurrence?] at found
         split at found
         · rename_i same
-          simp [Pattern.schemaVariables, beq_iff_eq.mp same]
+          simp [Pattern.freeFvarNames, beq_iff_eq.mp same]
         · cases found
     | .apply _ arguments, _, found => by
         simp only [firstOccurrence?] at found
-        simpa only [Pattern.schemaVariables] using
-          mem_schemaVariablesList_of_firstOccurrenceList? name 0 arguments found
+        simpa only [Pattern.freeFvarNames] using
+          mem_freeFvarNamesList_of_firstOccurrenceList? name 0 arguments found
     | .lambda _ body, _, found => by
         simp only [firstOccurrence?, Option.map_eq_some_iff] at found
         obtain ⟨inner, innerFound, -⟩ := found
-        simpa only [Pattern.schemaVariables] using mem_schemaVariables_of_firstOccurrence? name body innerFound
+        simpa only [Pattern.freeFvarNames] using mem_freeFvarNames_of_firstOccurrence? name body innerFound
     | .multiLambda _ _ body, _, found => by
         simp only [firstOccurrence?, Option.map_eq_some_iff] at found
         obtain ⟨inner, innerFound, -⟩ := found
-        simpa only [Pattern.schemaVariables] using mem_schemaVariables_of_firstOccurrence? name body innerFound
+        simpa only [Pattern.freeFvarNames] using mem_freeFvarNames_of_firstOccurrence? name body innerFound
     | .subst body replacement, _, found => by
         simp only [firstOccurrence?] at found
-        simp only [Pattern.schemaVariables, List.mem_append]
+        simp only [Pattern.freeFvarNames, List.mem_append]
         split at found
         · rename_i inner innerFound
-          exact .inl (mem_schemaVariables_of_firstOccurrence? name body innerFound)
+          exact .inl (mem_freeFvarNames_of_firstOccurrence? name body innerFound)
         · simp only [Option.map_eq_some_iff] at found
           obtain ⟨inner, innerFound, -⟩ := found
-          exact .inr (mem_schemaVariables_of_firstOccurrence? name replacement innerFound)
+          exact .inr (mem_freeFvarNames_of_firstOccurrence? name replacement innerFound)
     | .collection _ elements rest, _, found => by
         simp only [firstOccurrence?] at found
-        simp only [Pattern.schemaVariables, List.mem_append]
+        simp only [Pattern.freeFvarNames, List.mem_append]
         split at found
         · rename_i inner innerFound
-          exact .inl (mem_schemaVariablesList_of_firstOccurrenceList? name 0 elements innerFound)
+          exact .inl (mem_freeFvarNamesList_of_firstOccurrenceList? name 0 elements innerFound)
         · cases rest with
           | none => cases found
           | some other =>
@@ -530,18 +530,18 @@ mutual
                 exact .inr (by simp [beq_iff_eq.mp same])
               · cases found
 
-  theorem mem_schemaVariablesList_of_firstOccurrenceList? (name : String) :
+  theorem mem_freeFvarNamesList_of_firstOccurrenceList? (name : String) :
       ∀ (start : Nat) (patterns : List Pattern) {path : List Nat},
         Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrenceList? name start patterns = some path →
-          name ∈ Pattern.schemaVariablesList patterns
+          name ∈ Pattern.freeFvarNamesList patterns
     | _, [], _, found => by simp [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrenceList?] at found
     | start, pattern :: patterns, _, found => by
         simp only [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.firstOccurrenceList?] at found
-        simp only [Pattern.schemaVariablesList, List.mem_append]
+        simp only [Pattern.freeFvarNamesList, List.mem_append]
         split at found
         · rename_i inner innerFound
-          exact .inl (mem_schemaVariables_of_firstOccurrence? name pattern innerFound)
-        · exact .inr (mem_schemaVariablesList_of_firstOccurrenceList? name (start + 1) patterns found)
+          exact .inl (mem_freeFvarNames_of_firstOccurrence? name pattern innerFound)
+        · exact .inr (mem_freeFvarNamesList_of_firstOccurrenceList? name (start + 1) patterns found)
 end
 
 /-- **A successful check is a typing against the declaration.** -/
@@ -552,7 +552,7 @@ theorem declaredTyping_of_check {language : LanguageDef} {rule : RewriteRule} {s
   obtain ⟨⟨⟨⟨leftChecked, rightChecked⟩, canonical⟩, bound⟩, binding⟩ := checked
   refine ⟨checkScopedHasType_sound leftChecked, checkDeclaredHasType_sound rightChecked, canonical,
     fun entry member => bound entry member, fun name path found => ?_⟩
-  have checkedHere := binding name (mem_schemaVariables_of_firstOccurrence? name rule.left found)
+  have checkedHere := binding name (mem_freeFvarNames_of_firstOccurrence? name rule.left found)
   rw [found] at checkedHere
   exact bindingTyped_of_check checkedHere
 

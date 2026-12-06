@@ -64,7 +64,7 @@ theorem spectralRadius_lt_one_iff_pow_tendsto_zero
     have hradius_power :
         (spectralRadius ℂ a) ^ n ≤ (‖a ^ n‖₊ : ℝ≥0∞) :=
       (spectrum.spectralRadius_pow_le' a n).trans
-        (spectrum.spectralRadius_le_nnnorm (𝕜 := ℂ) (a ^ n))
+        (spectralRadius_le_nnNorm (𝕜 := ℂ) (a ^ n))
     have hnorm_ennreal : (‖a ^ n‖₊ : ℝ≥0∞) < 1 := by
       exact_mod_cast hnpower
     by_contra hnot
@@ -297,8 +297,8 @@ theorem jordanTransientMatrix_spectrum (eigenvalue coupling : ℂ) :
 theorem jordanTransientMatrix_spectralRadius (eigenvalue coupling : ℂ) :
     spectralRadius ℂ (jordanTransientMatrix eigenvalue coupling) =
       ‖eigenvalue‖₊ := by
-  rw [spectralRadius, jordanTransientMatrix_spectrum]
-  simp
+  rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, jordanTransientMatrix_spectrum]
+  simp [iSup_or, iSup_sup_eq]
 
 /-- Every nonzero coupling makes the Jordan family genuinely nonnormal. -/
 theorem jordanTransientMatrix_not_normal

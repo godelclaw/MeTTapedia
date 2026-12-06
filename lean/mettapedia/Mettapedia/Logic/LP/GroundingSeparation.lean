@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Semantics
+module
+
+public import Mettapedia.Logic.LP.Semantics
 
 /-!
 # Groundings separate distinct terms
@@ -12,6 +14,8 @@ free.
 The hypothesis is needed.  With a single ground term every two terms have the
 same ground instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,7 +99,7 @@ theorem eq_of_groundTerm_eq {first second : GroundTerm σ} (different : first �
           have names : name ≠ other := fun equal => distinct (congrArg Term.var equal)
           classical
           have image := same fun queried => if queried = name then first else second
-          simp only [groundTerm, if_true, if_neg (Ne.symm names)] at image
+          simp only [groundTerm, ite_true, ite_eq_right (Ne.symm names)] at image
           exact different image
       | const symbol =>
           exact (variable_separated different name (fun _ shape => by cases shape) same).elim

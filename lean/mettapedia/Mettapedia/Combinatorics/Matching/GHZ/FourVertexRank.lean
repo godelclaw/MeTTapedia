@@ -1,8 +1,10 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
-import Mettapedia.Combinatorics.Matching.BlockRank
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
+public import Mettapedia.Combinatorics.Matching.BlockRank
 
 /-!
 # What the equations force on the weight blocks
@@ -24,6 +26,8 @@ This is a constraint derived from the equations rather than observed on examples
 it is the first step toward asking whether the solution variety meets the locus where
 a block degenerates.
 -/
+
+@[expose] public section
 
 namespace GHZ.FourVertexRank
 
@@ -205,7 +209,7 @@ theorem exists_partner_live [Nonempty V] (W : Sym2 (V × Fin 3) → ℂ)
   by_contra hcon
   push Not at hcon
   have hsum := vertex_equations W hone hzero u k k hV
-  rw [if_pos rfl] at hsum
+  rw [ite_eq_left rfl] at hsum
   have hz : (∑ v ∈ Finset.univ.erase u,
       W s((u, k), (v, k)) *
         pmSum W (Amplitude.const k) ((Finset.univ.erase u).erase v)) = 0 := by
@@ -1064,7 +1068,7 @@ theorem isGHZ_restrict (W : Sym2 (V × Fin 3) → ℂ) (S : Finset V) [Nonempty 
     set c : V → Fin 3 := fun v => if h : v ∈ S then c' ⟨v, h⟩ else c' u₀ with hcdef
     have hc : ∀ v : ↥S, c (v : V) = c' v := by
       intro v
-      simp only [hcdef, dif_pos v.2]
+      simp only [hcdef, dite_eq_left v.2]
     have hcc : c' = fun v : ↥S => c (v : V) := funext fun v => (hc v).symm
     rw [hcc, amplitude_restrictSites]
     refine hvan c ⟨(u : V), u.2, (w : V), w.2, ?_⟩
@@ -1159,7 +1163,7 @@ theorem lone_live_offdiag [Nonempty V] (W : Sym2 (V × Fin 3) → ℂ)
     {j : Fin 3} (hjk : j ≠ k) :
     W s((u, j), (v₀, k)) = 0 := by
   have h := lone_live_column W hone hzero u hV k hv₀ hlone j
-  rw [if_neg hjk] at h
+  rw [ite_eq_right hjk] at h
   exact (mul_eq_zero.mp h).resolve_right hlive
 
 /-- **On the diagonal, a pinned column does not vanish.**  The same collapse makes the
@@ -1173,7 +1177,7 @@ theorem lone_live_diag_ne [Nonempty V] (W : Sym2 (V × Fin 3) → ℂ)
     W s((u, k), (v₀, k)) ≠ 0 := by
   intro hW
   have h := lone_live_column W hone hzero u hV k hv₀ hlone k
-  rw [if_pos rfl, hW, zero_mul] at h
+  rw [ite_eq_left rfl, hW, zero_mul] at h
   exact zero_ne_one h
 
 end Subsystem

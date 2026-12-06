@@ -43,7 +43,7 @@ theorem source_frame_fill_lift {source : Srt Symbols arity}
     simpa [embedSource] using congrFun allArguments position
   have siblingRead : siblings = fun other (_ : other ≠ position) => embedSource arity (arguments other) := by
     funext other absent
-    simpa only [dif_neg absent, embedSource] using congrFun allArguments other
+    simpa only [dite_eq_right absent, embedSource] using congrFun allArguments other
   cases siblingRead
   exact ⟨position, rfl, HEq.rfl, heq_of_eq selected⟩
 
@@ -54,7 +54,7 @@ theorem source_context_fill_lift (suppliedContext : Context (signature arity) .b
       SourceContext.fill arity original first = second := by
   generalize counted : suppliedContext.length = count
   induction count using Nat.strong_induction_on generalizing suppliedContext first second with
-  | h count inductionHypothesis =>
+  | ind count inductionHypothesis =>
     cases suppliedContext with
     | nil => exact ⟨[], rfl, embedSource_injective arity readout⟩
     | @cons middle _ previous frame =>

@@ -63,7 +63,7 @@ goal-and-ledger observation as its base projection. -/
 theorem exactProofIndexedComprehension_over_base
     (definition : ValidatedCalculusLanguageDef) :
     (exactProofIndexedComprehensionEquiv definition).functor ⋙
-        CategoryOfElements.π (exactDerivationDisplayedFamily definition) =
+        Functor.Elements.π (exactDerivationDisplayedFamily definition) =
       (derivationToGoalLedger definition).mapElements := by
   let family := exactDerivationDisplayedFamily definition
   let totalIso := exactDerivationTotalIso definition
@@ -77,9 +77,9 @@ theorem exactProofIndexedComprehension_over_base
       _ = derivationToGoalLedger definition := by simp
   calc
     (exactProofIndexedComprehensionEquiv definition).functor ⋙
-        CategoryOfElements.π family =
+        Functor.Elements.π family =
       (elementCategoryEquivalence totalIso).symm.functor ⋙
-        (totalElementsToDisplayed family ⋙ CategoryOfElements.π family) := by
+        (totalElementsToDisplayed family ⋙ Functor.Elements.π family) := by
           rfl
     _ = (elementCategoryEquivalence totalIso).symm.functor ⋙
           (totalProjection family).mapElements := by
@@ -106,10 +106,10 @@ def exactProofSemanticVariable
       (source := Cat.of (derivationTotalFace definition).Elements)
       (exactProofIndexedType definition)
       (derivationToGoalLedger definition).mapElements) :=
-  ⟨fun point => ⟨point.2, rfl⟩, by
+  ⟨fun point => ⟨point.val, rfl⟩, by
     intro first second arrow
     apply Subtype.ext
-    exact arrow.property⟩
+    exact arrow.map_val⟩
 
 /-- Reading that semantic variable gives the original checked derivation,
 not an arbitrary proof of the same goal and ledger. -/

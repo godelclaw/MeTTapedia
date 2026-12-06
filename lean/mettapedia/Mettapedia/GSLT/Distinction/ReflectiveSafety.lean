@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Safety of replacement checkers
@@ -17,6 +19,8 @@ in which the already installed checkers preserve that equivalence. The
 resulting admission is the largest one certified by a common observable
 equivalence preserved by ordinary actions and attempted replacements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -196,7 +200,7 @@ theorem safe_attempt {s : State} (safe : s ∈ M.Safe) (p : Proposal) :
           simpa [attempt, here, admitted] using ⟨valid p here admitted, kernel_closed safe moved⟩
   | true =>
       by_cases admitted : M.exactGate p s
-      · rw [attempt, if_pos here, if_pos admitted]
+      · rw [attempt, ite_eq_left here, ite_eq_left admitted]
         exact admitted
       · simpa [attempt, here, admitted] using ⟨M.dynamic_equivalence.refl s, safe⟩
 

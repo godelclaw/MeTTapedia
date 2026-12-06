@@ -27,6 +27,10 @@ Paths are characters after percent-encoding normalisation (RFC 3986 §6.2.2),
 where one character is one octet; product tokens are compared lowercased.
 Core Lean only.
 -/
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+@[expose] public section
 
 namespace Mettapedia.Protocols.Web.RobotsExclusion
 
@@ -34,7 +38,8 @@ namespace Mettapedia.Protocols.Web.RobotsExclusion
 inductive Tok where
   | lit (c : Char)
   | star
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Web.RobotsExclusion.Tok
 
 /-- Whether `f` holds of some suffix of the path, the path itself included. -/
 def anySuffix (f : List Char → Bool) : List Char → Bool
@@ -60,7 +65,8 @@ structure Rule where
   allow : Bool
   toks : List Tok
   anchored : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Web.RobotsExclusion.Rule
 
 /-- The rule's path length, `*` and `$` included: the RFC's measure of how
 specific a match is. -/
@@ -145,7 +151,7 @@ theorem best_some (p : List Char) :
       have hall := (best_none_iff p rs).mp hb
       simp only [best, hb, step] at h
       by_cases hr : r.hits p = true
-      · simp only [hr, if_true, Option.some.injEq, Prod.mk.injEq] at h
+      · simp only [hr, ite_true, Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨rfl, rfl⟩ := h
         refine ⟨⟨r, List.mem_cons_self .., hr, rfl⟩, ?_, ?_⟩
         · intro x hx hxh
@@ -165,9 +171,9 @@ theorem best_some (p : List Char) :
       obtain ⟨⟨w, hw, hwh, hwl⟩, hmax, hiff⟩ := best_some p rs l' a' hb
       simp only [best, hb, step] at h
       by_cases hr : r.hits p = true
-      · simp only [hr, if_true] at h
+      · simp only [hr, ite_true] at h
         by_cases hlt : l' < r.len
-        · simp only [hlt, if_true, Option.some.injEq, Prod.mk.injEq] at h
+        · simp only [hlt, ite_true, Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
           refine ⟨⟨r, List.mem_cons_self .., hr, rfl⟩, ?_, ?_⟩
           · intro x hx hxh
@@ -180,9 +186,9 @@ theorem best_some (p : List Char) :
               rcases List.mem_cons.mp hx with rfl | hx
               · exact hxa
               · have := hmax x hx hxh; omega
-        · simp only [hlt, if_false] at h
+        · simp only [hlt, ite_false] at h
           by_cases heq : r.len = l'
-          · simp only [heq, if_true, Option.some.injEq, Prod.mk.injEq] at h
+          · simp only [heq, ite_true, Option.some.injEq, Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h
             refine ⟨⟨w, List.mem_cons_of_mem r hw, hwh, hwl⟩, ?_, ?_⟩
             · intro x hx hxh
@@ -199,7 +205,7 @@ theorem best_some (p : List Char) :
                 rcases List.mem_cons.mp hx with rfl | hx
                 · simp [hxa]
                 · simp [hiff.mpr ⟨x, hx, hxh, hxl, hxa⟩]
-          · simp only [heq, if_false, Option.some.injEq, Prod.mk.injEq] at h
+          · simp only [heq, ite_false, Option.some.injEq, Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h
             refine ⟨⟨w, List.mem_cons_of_mem r hw, hwh, hwl⟩, ?_, ?_⟩
             · intro x hx hxh
@@ -321,7 +327,7 @@ theorem own_group_hides_star (gs : List Group) (ua : List Char)
     | nil => rw [hf] at hmem; simp at hmem
     | cons _ _ => rfl
   simp only [rulesFor]
-  rw [if_neg (by rw [hne]; exact Bool.false_ne_true)]
+  rw [ite_eq_right (by rw [hne]; exact Bool.false_ne_true)]
 
 /-! ## Access purpose -/
 
@@ -330,7 +336,8 @@ fetch, one page at a time), or as an automated traversal of a site. -/
 inductive Purpose where
   | task
   | crawl
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Web.RobotsExclusion.Purpose
 
 /-- robots.txt governs crawling; a read for the task is not crawling. -/
 def mayFetch : Purpose → List Rule → List Char → Bool

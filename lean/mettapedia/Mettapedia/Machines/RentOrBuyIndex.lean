@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Reverse probes of a relation kept by its first column: rent, then buy
@@ -25,6 +27,8 @@ whether the index was bought, and proves:
 * `best_le` and `scanAlways_gap`: no choice costs less than that minimum, and
   always scanning costs `k * (rent - use) - buy` more than buying first.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -95,14 +99,14 @@ theorem run_state (p : Prices) (k : Nat) :
         have := Nat.find_min'
           (⟨p.buy, by nlinarith [p.rent_pos]⟩ : ∃ m, p.buy ≤ m * p.rent) hle
         unfold rentals at hk; omega
-      simp only [run, hs, hc, step, Bool.false_eq_true, if_false, if_neg hbelow]
+      simp only [run, hs, hc, step, Bool.false_eq_true, ite_false, ite_eq_right hbelow]
       constructor
       · simp [Nat.succ_mul]
       · simp [Nat.succ_mul]
     · rcases Nat.lt_or_ge (rentals p) k with hlt | hge
       · -- Bought already.
         obtain ⟨hb, hc⟩ := ih2 hlt
-        simp only [run, step, hb, if_true]
+        simp only [run, step, hb, ite_true]
         refine ⟨trivial, ?_⟩
         rw [hc]
         have : k + 1 - rentals p = (k - rentals p) + 1 := by omega
@@ -111,7 +115,7 @@ theorem run_state (p : Prices) (k : Nat) :
         have hk' : k = rentals p := by omega
         obtain ⟨hs, hc⟩ := ih1 (by omega)
         have hreach : p.buy ≤ k * p.rent := hk' ▸ rentals_spec p
-        simp only [run, hs, hc, step, Bool.false_eq_true, if_false, if_pos hreach]
+        simp only [run, hs, hc, step, Bool.false_eq_true, ite_false, ite_eq_left hreach]
         refine ⟨trivial, ?_⟩
         rw [hk']
         have : rentals p + 1 - rentals p = 1 := by omega

@@ -332,7 +332,7 @@ theorem View.Consistent.at_inj {v : View Sp O} (cons : v.Consistent label L) {k 
   have hs : s = s' := (cons.at_mem h).2.symm.trans (cons.at_mem h').2
   subst hs
   have lt : p < (v.rows s).length := (List.getElem?_eq_some_iff.mp h).1
-  have hp : p = p' := (List.getElem?_inj lt (cons.nodup s)).mp (h.trans h'.symm)
+  have hp : p = p' := (List.Nodup.getElem?_inj lt (cons.nodup s)).mp (h.trans h'.symm)
   rw [hp]
 
 omit [DecidableEq Sp] [DecidableEq O] [DecidableEq A] in
@@ -1259,8 +1259,8 @@ theorem apart_controls :
       EntriesIdentified resolve [(.pick .take .chanHolder 1 0 7 : Entry Loc ℕ (Option ℕ))] ∧
       ¬ EntriesIdentified resolve
         [(.pick .take .chanHolder 1 0 7 : Entry Loc ℕ (Option ℕ)), .pick .keep .chanHolder 1 0 7] := by
-  unfold EntriesApart EntriesIdentified Apart
-  decide
+  simp [EntriesApart, EntriesIdentified, Apart, Identified, takeKeys, keepKeys, Entry.takeKey,
+    Entry.keepKey, resolve]
 
 end Controls
 
@@ -1366,7 +1366,7 @@ theorem traceView_consistent : traceView.Consistent (labelOf msgTable) traceLabe
       · simp [zero]
     · by_cases zero : o = 0
       · subst zero
-        simp only [atChan, if_false, List.not_mem_nil, Finset.mem_singleton, true_and, false_iff]
+        simp only [atChan, ite_false, List.not_mem_nil, Finset.mem_singleton, true_and, false_iff]
         intro same
         exact atChan (by rw [← same]; rfl)
       · simp [atChan, zero]

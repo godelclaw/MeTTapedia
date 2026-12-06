@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Goal-weighted averages: exactly what they certify
@@ -33,6 +35,8 @@ certifies, for any error function on a finitely supported weighting.
   transfers: the expected error can be zero today and arbitrary tomorrow
   (`FiniteWeighting.exists_no_transfer`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -154,14 +158,14 @@ theorem exists_no_transfer [DecidableEq ι] (w' : FiniteWeighting 𝕜 ι) {i : 
   constructor
   · refine Finset.sum_eq_zero fun j member => ?_
     have different : j ≠ i := fun same => outside (same ▸ member)
-    simp only [if_neg different, mul_zero]
+    simp only [ite_eq_right different, mul_zero]
   · unfold expectation
     have single : ∀ j ∈ w'.support, w'.weight j * (if j = i then M else 0) =
         if j = i then w'.weight i * M else 0 := fun j _ => by
       split_ifs with same
       · rw [same]
       · rw [mul_zero]
-    rw [Finset.sum_congr rfl single, Finset.sum_ite_eq' w'.support i, if_pos charged]
+    rw [Finset.sum_congr rfl single, Finset.sum_ite_eq' w'.support i, ite_eq_left charged]
 
 end FiniteWeighting
 

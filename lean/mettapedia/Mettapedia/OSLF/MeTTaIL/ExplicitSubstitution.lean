@@ -113,7 +113,7 @@ theorem liftBVars_bvar_of_le {cutoff index : Nat} (above : cutoff ≤ index) (sh
 
 theorem liftBVars_bvar_of_lt {cutoff index : Nat} (below : index < cutoff) (shift : Nat) :
     liftBVars cutoff shift (.bvar index) = .bvar index := by
-  simp only [liftBVars, ge_iff_le, Nat.not_le.mpr below, if_false]
+  simp only [liftBVars, ge_iff_le, Nat.not_le.mpr below, ite_false]
 
 /-- A lift is a collection exactly when it lifts one, of its kind and rest. -/
 theorem liftBVars_eq_collection {cutoff shift : Nat} {pattern : Pattern} {kind : CollType}
@@ -781,7 +781,7 @@ theorem betaNormal_of_noAbstractionApplied (pattern : Pattern) :
       obtain ⟨node, each⟩ := applied
       have fixed : arguments.map betaNormal = arguments :=
         (List.map_congr_left fun argument member => ih argument member (each argument member)).trans (List.map_id _)
-      rw [betaNormal, fixed]
+      rw [betaNormal, betaNormalList_eq_map, fixed]
       split
       · rename_i evaluation
         have same := eq_of_beq evaluation
@@ -809,7 +809,7 @@ theorem betaNormal_of_noAbstractionApplied (pattern : Pattern) :
   | hcollection kind elements rest ih =>
       intro applied
       simp only [noAbstractionApplied, noAbstractionAppliedList_eq_all, List.all_eq_true] at applied
-      rw [betaNormal]
+      rw [betaNormal, betaNormalList_eq_map]
       congr 1
       exact (List.map_congr_left fun element member => ih element member (applied element member)).trans
         (List.map_id _)

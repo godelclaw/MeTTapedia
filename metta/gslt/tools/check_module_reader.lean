@@ -7,6 +7,7 @@ does not certify completeness of a packed parse forest.
 -/
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
+import Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../lean/mettapedia/artifacts/upstream-authoring-20261008/UnivAlg.module"
 #module_file "../../../lean/mettapedia/artifacts/upstream-authoring-20261008/Rholang.module"
@@ -40,8 +41,23 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../../../lean/mettapedia/artifacts/oslf-languages/Wrapped.module"
 #module_file "../module/controls/Spellings.module"
 #module_file "../module/controls/QuotedVariables.module"
+#module_file "../module/controls/DelimitedLabels.module"
+#module_file "../module/KernelPrim.module"
+#module_file "../module/LeanModuleScope.module"
+#module_file "../module/LeanModulePhase.module"
+#module_file "../module/LeanImportPath.module"
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+
+open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Engine in
+#guard (DelimitedLabels.language.toOption.map fun language =>
+  let z : Pattern := .apply "Zero" []
+  (rewriteStepWithPremises language (.apply "a:b" [z])).contains z &&
+    (rewriteStepWithPremises language (.apply "a" [z])).isEmpty) == some true
+
+#guard stripBlockComments "left{- outer {- inner -} -}right" == "left right"
+#guard stripBlockComments "«a{-b»" == "«a{-b»"
+#guard stripBlockComments "--{-line\nnext" == "--{-line\nnext"
 
 def readings : List (String × ModuleData) := [("UnivAlg", UnivAlg.module), ("Rholang", Rholang.module),
     ("RegexCore", RegexCore.module), ("RetryWake", GodelClawRetryWake.module),
@@ -70,7 +86,12 @@ def readings : List (String × ModuleData) := [("UnivAlg", UnivAlg.module), ("Rh
     ("TinyML", TinyML.module),
     ("Wrapped", WrappedAsWritten.module),
     ("Spellings", Spellings.module),
-    ("QuotedVariables", QuotedVariables.module)]
+    ("QuotedVariables", QuotedVariables.module),
+    ("DelimitedLabels", DelimitedLabels.module),
+    ("KernelPrim", KernelPrim.module),
+    ("LeanModuleScope", LeanModuleScope.module),
+    ("LeanModulePhase", LeanModulePhase.module),
+    ("LeanImportPath", LeanImportPath.module)]
 
 def check (input : System.FilePath) : IO Unit := do
   let source ← IO.FS.readFile input
@@ -86,7 +107,7 @@ def check (input : System.FilePath) : IO Unit := do
             | _ => .error "expected one tree" with
         | .error e => throw (IO.userError s!"(ModuleReaderControl {label} false) decode error {e}")
         | .ok decoded =>
-            if reprStr decoded == reprStr lean then IO.println s!"(ModuleReaderControl {label} true)"
+            if decoded = lean then IO.println s!"(ModuleReaderControl {label} true)"
             else
               let a := (reprStr decoded).toList
               let b := (reprStr lean).toList

@@ -201,14 +201,14 @@ theorem LawShape.substituted (assignment : Assignment) (plain : NoAbstractions a
   | par first second rest swapped =>
       cases swapped <;>
         simp only [substitute_replicate, substitute_bag, List.map_cons, List.map_nil,
-          Bool.false_eq_true, if_false, if_true] <;>
+          Bool.false_eq_true, ite_false, ite_true] <;>
         first
           | exact .par (substitute assignment first) (substitute assignment second) rest false
           | exact .par (substitute assignment first) (substitute assignment second) rest true
   | parReverse first second rest swapped =>
       cases swapped <;>
         simp only [substitute_replicate, substitute_bag, List.map_cons, List.map_nil,
-          Bool.false_eq_true, if_false, if_true] <;>
+          Bool.false_eq_true, ite_false, ite_true] <;>
         first
           | exact .parReverse (substitute assignment first) (substitute assignment second) rest false
           | exact .parReverse (substitute assignment first) (substitute assignment second) rest true
@@ -401,6 +401,12 @@ theorem instance_lawShape {base : BasePremiseEvaluator} {fuel : Nat} {source tar
       all_goals exact absurd notRaw (by
         rw [Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw_of_none rfl]
         decide)
+  | moving member notPlain read _ _ _ =>
+      have raw := Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read
+      have inLaws : _ ∈ replicationBlockLaws block := laws.equations ▸ member
+      rcases mem_replicationBlockLaws.mp inLaws with inBlock | inReplication
+      · exact absurd (keepsPlace_of_blockLaw inBlock raw) (by simp [notPlain])
+      · exact absurd (replicationLaws_keepPlace block _ inReplication) (by simp [notPlain])
 
 include laws in
 /-- **Every law of the bag has a shape.** -/

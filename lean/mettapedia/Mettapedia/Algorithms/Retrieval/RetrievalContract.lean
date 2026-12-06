@@ -1,10 +1,12 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
 
 /-!
 # One retrieval contract: sound candidates, exact refinement and fusion
@@ -43,6 +45,8 @@ Main results:
   preferences. It gives positive score exactly to items that some ranking
   returned, and its scores are bounded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -376,7 +380,7 @@ theorem rrfTerm_le (hc : 0 ≤ c) (r : List X) (x : X) : rrfTerm c r x ≤ 1 / (
 theorem rrfTerm_anti (hc : 0 ≤ c) {r : List X} {x y : X} (hx : x ∈ r)
     (hxy : y ∈ r → r.idxOf x ≤ r.idxOf y) : rrfTerm c r y ≤ rrfTerm c r x := by
   unfold rrfTerm
-  rw [if_pos hx]
+  rw [ite_eq_left hx]
   split_ifs with hy
   · apply one_div_le_one_div_of_le (rank_pos r x hc)
     have : ((r.idxOf x + 1 : ℕ) : ℚ) ≤ ((r.idxOf y + 1 : ℕ) : ℚ) := by
@@ -442,7 +446,7 @@ theorem rrf_ge_of_rank (hc : 0 ≤ c) {rs : List (List X)} {r : List X} (hr : r 
     rcases List.mem_cons.mp hr with rfl | hr
     · have hterm : 1 / (c + m) ≤ rrfTerm c r x := by
         unfold rrfTerm
-        rw [if_pos hx]
+        rw [ite_eq_left hx]
         apply one_div_le_one_div_of_le (rank_pos r x hc)
         have : ((r.idxOf x + 1 : ℕ) : ℚ) ≤ (m : ℚ) := by exact_mod_cast hm
         linarith

@@ -1,5 +1,7 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Coherent finite observations
@@ -8,6 +10,8 @@ An inverse sequence has one view type at each natural-number depth. Its
 coherent towers form the semantic limit. Faithfulness, completeness and
 exactness concern the supplied observation map; view types need not be finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -26,7 +30,7 @@ structure FiniteViewSystem where
     (earlierMiddle : earlier ≤ middle) (middleLater : middle ≤ later)
     (view : View later),
     restrict earlierMiddle (restrict middleLater view) =
-      restrict (earlierMiddle.trans middleLater) view
+      restrict (Nat.le_trans earlierMiddle middleLater) view
 
 namespace FiniteViewSystem
 
@@ -134,7 +138,7 @@ end BehaviorObservation
 /-- The inverse system of finite label sequences. -/
 def streamPrefixSystem (Label : Type uLabel) : FiniteViewSystem.{uLabel} where
   View depth := Fin depth → Label
-  restrict bounded view index := view ⟨index.val, lt_of_lt_of_le index.isLt bounded⟩
+  restrict bounded view index := view ⟨index.val, Nat.lt_of_lt_of_le index.isLt bounded⟩
   restrict_refl _ _ := rfl
   restrict_trans _ _ _ := rfl
 

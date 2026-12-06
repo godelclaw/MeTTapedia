@@ -571,7 +571,6 @@ theorem observed_trace_history {Event : Type}
               (event.toPath ≫ history)) = _
         erw [Mettapedia.Effects.RunAccount.of_comp, FreeMonoid.toList_mul, events]
         rw [eventAccount_generator]
-        rfl
 
 /-- The ordered trace is an instance of the shared compositional run account.
 Its multiplication is concatenation, with no exchange law. -/
@@ -580,7 +579,7 @@ def traceAccount (machine : OccurrenceMachineCore Term State Answer) :
       (RewriteEventHistory.HistoryCategory (system machine)) (FreeMonoid Nat) where
   of history := FreeMonoid.ofList (indices machine history)
   of_id _ := rfl
-  of_comp first second := indices_comp machine first second
+  of_comp first second := congrArg FreeMonoid.ofList (indices_comp machine first second)
 
 /-- Recording successor indices is the free-monoid instance of event accounting. -/
 theorem eventAccount_trace (machine : OccurrenceMachineCore Term State Answer) :
@@ -927,13 +926,13 @@ theorem checkStoppedTrace_agrees
   | some stored =>
       rw [Option.bind_some]
       by_cases same : stored = supplied
-      · rw [if_pos same]
+      · rw [ite_eq_left same]
         constructor
         · intro followed
           exact ⟨congrArg some same, followed⟩
         · intro accepted
           exact accepted.2
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         constructor
         · intro rejected
           cases rejected
@@ -947,7 +946,7 @@ theorem checkStoppedTrace_omitted
     (lost : diary.2.record.omitted ≠ 0) :
     checkStoppedTrace machine diary supplied = none := by
   unfold checkStoppedTrace
-  rw [Recording.Prefix.complete?, if_neg lost]
+  rw [Recording.Prefix.complete?, ite_eq_right lost]
   exact Option.bind_none _
 
 /-- Endpoint readout. The trace must replay to the stored endpoint by the
@@ -981,19 +980,19 @@ theorem checkStopped_agrees [DecidableEq State]
     | some reached =>
         rw [traced, Option.bind_some] at accepted
         by_cases same : reached = diary.2.base
-        · rw [if_pos same] at accepted
+        · rw [ite_eq_left same] at accepted
           have reachedTarget : reached = target := Option.some.inj accepted
           obtain ⟨stored, followed⟩ :=
             (checkStoppedTrace_agrees machine diary supplied reached).mp traced
           rw [reachedTarget] at followed same
           exact ⟨stored, followed, same⟩
-        · rw [if_neg same] at accepted
+        · rw [ite_eq_right same] at accepted
           cases accepted
   · intro accepted
     obtain ⟨stored, followed, same⟩ := accepted
     have traced :=
       (checkStoppedTrace_agrees machine diary supplied target).mpr ⟨stored, followed⟩
-    rw [traced, Option.bind_some, if_pos same]
+    rw [traced, Option.bind_some, ite_eq_left same]
 
 /-- A replayed trace with a different stored endpoint is refused. -/
 theorem checkStopped_rejects_endpoint [DecidableEq State]
@@ -1004,7 +1003,7 @@ theorem checkStopped_rejects_endpoint [DecidableEq State]
     (changed : reached ≠ diary.2.base) :
     checkStopped machine diary supplied = none := by
   unfold checkStopped
-  rw [traced, Option.bind_some, if_neg changed]
+  rw [traced, Option.bind_some, ite_eq_right changed]
 
 /-- Any omission refuses both readouts. The retained items and the omission
 count stay in the prefix. -/
@@ -1275,8 +1274,9 @@ theorem reversing_event_account_changes_observation :
     (eventAccount alternating (fun before _ _ => FreeMonoid.of before)).of twoEvents ≠
       FreeMonoid.ofList [true, false] := by
   rw [history_account_is_ordered]
-  change ([false, true] : List Bool) ≠ [true, false]
-  decide
+  intro h
+  have := congrArg FreeMonoid.toList h
+  simp at this
 
 /-- A vanishing coefficient does not erase the two physical events. -/
 theorem zero_account_keeps_both_events :

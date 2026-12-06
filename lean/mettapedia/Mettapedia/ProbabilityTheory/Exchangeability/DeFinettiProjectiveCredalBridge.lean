@@ -338,8 +338,7 @@ noncomputable def externalIIDProductPrefixPrevision
     (Exchangeability.Probability.iidProduct ν).map
       (Exchangeability.prefixProj (α := Bool) n)
   haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision μprefix
 
 theorem externalIIDProductPrefixPrevision_precise
@@ -349,8 +348,7 @@ theorem externalIIDProductPrefixPrevision_precise
     (Exchangeability.Probability.iidProduct ν).map
       (Exchangeability.prefixProj (α := Bool) n)
   have : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   change
     (PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision
       μprefix).toLowerPrevision.isPrecise
@@ -431,7 +429,7 @@ noncomputable def externalProcessPrefixBoundedMeasurableGamble
     BoundedMeasurableGamble Ω :=
   BoundedMeasurableGamble.pullback
     (fun ω => fun i : Fin n => X i ω)
-    (measurable_pi_lambda _ fun i => hX i)
+    (Measurable.of_eval fun i => hX i)
     (externalPrefixBoundedMeasurableGamble n Y)
 
 @[simp] theorem externalProcessPrefixBoundedMeasurableGamble_apply
@@ -452,13 +450,11 @@ noncomputable def externalPathLawPrefixPrevision
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
   haveI : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
   haveI : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision μprefix
 
 theorem externalPathLawPrefixPrevision_precise
@@ -469,13 +465,11 @@ theorem externalPathLawPrefixPrevision_precise
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
   have : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
   have : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   change
     (PrecisePrevision.FiniteWeights.ofFiniteProbabilityMeasurePrevision
       μprefix).toLowerPrevision.isPrecise
@@ -494,8 +488,7 @@ theorem externalPathLawPrefixBoundedMeasurablePrevision_eq_prefixPrevision
     let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
     haveI : IsProbabilityMeasure path := by
       dsimp [path, Exchangeability.pathLaw]
-      exact Measure.isProbabilityMeasure_map
-        ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+      infer_instance
     BoundedMeasurablePrecisePrevision.ofProbabilityMeasure path
         (externalPathLawPrefixBoundedMeasurableGamble n Y) =
       externalPathLawPrefixPrevision μ X hX n Y := by
@@ -503,13 +496,11 @@ theorem externalPathLawPrefixBoundedMeasurablePrevision_eq_prefixPrevision
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
   have : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
   have : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   unfold externalPathLawPrefixPrevision
     externalPathLawPrefixBoundedMeasurableGamble
     externalPrefixBoundedMeasurableGamble
@@ -588,8 +579,7 @@ noncomputable def pathBoundedMeasurablePrevision
     Exchangeability.pathLaw (α := Bool) A.μ A.X
   haveI : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => A.measurable i).aemeasurable)
+    infer_instance
   exact BoundedMeasurablePrecisePrevision.ofProbabilityMeasure path
 
 /-- On finite-prefix cylinders, the infinite-path bounded-observable prevision
@@ -4044,7 +4034,7 @@ theorem firstTrueCylinderGamble_eq_cylinderGamble
       | cast j =>
           have hfalse : ω j = false := h.2 j j.2
           simpa [firstTruePrefix, allFalsePrefix] using hfalse
-    rw [if_pos h, if_pos hEq]
+    rw [ite_eq_left h, ite_eq_left hEq]
   · have hNe : (fun i : Fin (n + 1) => ω i) ≠ firstTruePrefix n := by
       intro hEq
       have htrue : ω n = true := by
@@ -4061,7 +4051,7 @@ theorem firstTrueCylinderGamble_eq_cylinderGamble
           simp [allFalsePrefix]
         exact hcast.trans hprefix
       exact h ⟨htrue, hfalse⟩
-    rw [if_neg h, if_neg hNe]
+    rw [ite_eq_right h, ite_eq_right hNe]
 
 @[simp] theorem firstTrueCylinderGamble_apply
     (n : ℕ) (ω : ℕ → Bool) :
@@ -4086,7 +4076,7 @@ theorem firstTrueCylinderGamble_find
       ω (Nat.find hω) = true ∧ ∀ m < Nat.find hω, ω m = false :=
     ⟨htrue, hbefore⟩
   unfold firstTrueCylinderGamble
-  rw [if_pos hcond]
+  rw [ite_eq_left hcond]
 
 theorem firstTrueCylinderGamble_eq_zero_of_ne_find
     {ω : ℕ → Bool}
@@ -4175,7 +4165,7 @@ theorem firstTruePartialGamble_le_exploding
       by_cases hfirst : ω n = true ∧ ∀ m < n, ω m = false
       · exact (hω ⟨n, hfirst.1⟩).elim
       · show (w n)⁻¹ * firstTrueCylinderGamble n ω = 0
-        simp only [firstTrueCylinderGamble, if_neg hfirst, mul_zero]
+        simp only [firstTrueCylinderGamble, ite_eq_right hfirst, mul_zero]
     rw [hsum]
     simp [firstTrueExplodingGamble, hω]
 
@@ -5125,7 +5115,7 @@ theorem prefixTailFalseExtensionPrevision_marginal_eq
 /-- Explicit raw carrier generated by finite prefix laws extended with `false`
 tails.  This is the honest family of per-window realizers for the canonical
 largest-prefix joint system. -/
-def prefixTailFalseExtensionCarrier : CredalPrevisionSet (ℕ → Bool) :=
+noncomputable def prefixTailFalseExtensionCarrier : CredalPrevisionSet (ℕ → Bool) :=
   Set.range (fun s : Σ n : ℕ, PrecisePrevision (Fin n → Bool) =>
     prefixTailFalseExtensionPrevision s.2)
 
@@ -6296,13 +6286,11 @@ theorem externalPathLawPrefixPrevision_eq_bernoulliMixturePrefixPrevision_of_rep
   let path : Measure (ℕ → Bool) := Exchangeability.pathLaw (α := Bool) μ X
   have : IsProbabilityMeasure path := by
     dsimp [path, Exchangeability.pathLaw]
-    exact Measure.isProbabilityMeasure_map
-      ((measurable_pi_lambda _ fun i => hX i).aemeasurable)
+    infer_instance
   let μprefix : Measure (Fin n → Bool) :=
     Measure.map (Exchangeability.prefixProj (α := Bool) n) path
   have : IsProbabilityMeasure μprefix :=
-    Measure.isProbabilityMeasure_map
-      ((Exchangeability.measurable_prefixProj (α := Bool) (n := n)).aemeasurable)
+    inferInstance
   have hprefix :
       μprefix = Measure.map (fun ω => fun i : Fin n => X i.val ω) μ := by
     dsimp [μprefix, path]
@@ -6316,7 +6304,7 @@ theorem externalPathLawPrefixPrevision_eq_bernoulliMixturePrefixPrevision_of_rep
         μ {ω | ∀ i : Fin n, X i.val ω = xs i} := by
     rw [hprefix]
     rw [Measure.map_apply
-      (measurable_pi_lambda _ fun i : Fin n => hX i.val)
+      (Measurable.of_eval fun i : Fin n => hX i.val)
       (measurableSet_singleton xs)]
     congr 1
     ext ω

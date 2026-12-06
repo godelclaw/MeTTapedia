@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
+module
+
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # Entropy turnover in arbitrary-depth linear predictive-coding readouts
@@ -17,6 +19,8 @@ The original two-node `3/4` fixture is retained as a concrete specialization.
 These linear results do not assert that the mechanism or entropy ordering
 persists for arbitrary nonlinear architectures or training objectives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 
@@ -130,14 +134,14 @@ theorem arbitraryDepthTurnoverProbability_at_target
     (depth : ℕ) (target : ℝ) (htarget : target ∈ Ioo (0 : ℝ) 1) :
     arbitraryDepthTurnoverProbability depth target depth = target := by
   rw [arbitraryDepthTurnoverProbability,
-    arbitraryDepthTurnoverReadoutLogit_eq, if_pos rfl]
+    arbitraryDepthTurnoverReadoutLogit_eq, ite_eq_left rfl]
   exact twoOutcomeSoftmax_softTargetLogit target htarget
 
 theorem arbitraryDepthTurnoverProbability_away_from_target
     (depth : ℕ) (target : ℝ) (steps : ℕ) (hne : steps ≠ depth) :
     arbitraryDepthTurnoverProbability depth target steps = 1 / 2 := by
   rw [arbitraryDepthTurnoverProbability,
-    arbitraryDepthTurnoverReadoutLogit_eq, if_neg hne]
+    arbitraryDepthTurnoverReadoutLogit_eq, ite_eq_right hne]
   norm_num [twoOutcomeSoftmax]
 
 /-- Output entropy along the arbitrary-depth linear chain. -/
@@ -613,7 +617,7 @@ theorem nonlinearTurnoverProbability_at_reachable_target
     (hreach : (settling.activation^[depth]) seed = softTargetLogit target) :
     nonlinearTurnoverProbability settling depth seed depth = target := by
   rw [nonlinearTurnoverProbability, nonlinearTurnoverReadoutLogit_eq,
-    if_pos rfl, hreach]
+    ite_eq_left rfl, hreach]
   exact twoOutcomeSoftmax_softTargetLogit target htarget
 
 theorem nonlinearTurnoverProbability_away_from_seed
@@ -621,7 +625,7 @@ theorem nonlinearTurnoverProbability_away_from_seed
     (depth : ℕ) (seed : ℝ) (steps : ℕ) (hne : steps ≠ depth) :
     nonlinearTurnoverProbability settling depth seed steps = 1 / 2 := by
   rw [nonlinearTurnoverProbability, nonlinearTurnoverReadoutLogit_eq,
-    if_neg hne]
+    ite_eq_right hne]
   norm_num [twoOutcomeSoftmax]
 
 /-- Sufficient conditions for nonlinear entropy turnover: a monotone global

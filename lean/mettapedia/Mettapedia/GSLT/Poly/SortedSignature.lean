@@ -1,5 +1,7 @@
-import PolyFun.IPFunctor.Free.Family
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+module
+
+public import PolyFun.IPFunctor.Free.Family
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
 
 /-!
 # Sorted constructor signatures as indexed polynomials
@@ -26,6 +28,8 @@ Their diagonal is equivalent to the derivative. An argument cursor advances
 the cut by accepting one reply, preserving all other slots; its focused frame
 and independent pointwise readback agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -130,7 +134,7 @@ theorem fillDerivative_map {Value Other : signature.Srt → Type*}
       (polynomial signature).map transform (fillDerivative context value) := by
   dsimp only [derivative, IPFunctor.Obj] at context
   rcases context with ⟨⟨constructor, position, rfl, rfl⟩, siblings⟩
-  simp only [fillDerivative, IPFunctor.map, polynomial]
+  simp only [fillDerivative, IPFunctor.map, polynomial, IPFunctor.Obj.mk, IPFunctor.Obj.fst, IPFunctor.Obj.snd]
   congr 1
   funext other
   by_cases same : other = position
@@ -196,7 +200,8 @@ theorem toFree_fill {source target : signature.Srt}
       IPFunctor.IFreeM.liftBind node.1 node.2 := by
   cases frame with
   | slot constructor position siblings =>
-    simp only [Frame.fill, toFree, fillDerivative, frameToDerivative, IPFunctor.map, polynomial]
+    simp only [Frame.fill, toFree, fillDerivative, frameToDerivative, IPFunctor.map, polynomial,
+      IPFunctor.Obj.mk, IPFunctor.Obj.fst, IPFunctor.Obj.snd]
     congr 1
     funext other
     by_cases same : other = position

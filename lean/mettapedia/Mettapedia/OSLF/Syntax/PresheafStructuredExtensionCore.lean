@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Limits.Presheaf
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Cocomplete extensions along the lifted Yoneda embedding
@@ -10,6 +12,8 @@ and functors on its presheaves preserving the colimits used by density.
 The morphisms are all natural transformations, including noninvertible ones.
 The universe bounds expose the size of the category-of-elements colimits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section
@@ -72,7 +76,7 @@ theorem isIso_counit (L : CocontinuousFunctors.{w, vC, uC, vD, uD} (C := C) (D :
     IsIso (((embedding.{w, vC, uC, vD} (C := C)).lanAdjunction D).counit.app L.obj) := by
   let : PreservesColimitsOfSize.{vC, max w uC vC vD} L.obj := L.property
   apply ((embedding.{w, vC, uC, vD} (C := C)).isIso_lanAdjunction_counit_app_iff L.obj).mpr
-  exact Presheaf.isLeftKanExtension_of_preservesColimits L.obj (Iso.refl _)
+  exact Presheaf.isLeftKanExtension_along_uliftYoneda_of_preservesColimits (L := L.obj) (Iso.refl _)
 
 /-- Restricting and extending a cocontinuous functor gives it back,
 naturally on every natural transformation. -/

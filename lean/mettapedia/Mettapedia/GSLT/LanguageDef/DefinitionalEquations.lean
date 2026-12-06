@@ -79,6 +79,12 @@ theorem readsRaw_of_defines {equation : Equation} {row : Row}
   simp only [readsRaw, defines.left, defines.right, Row.left, binderFree,
     formals_binderFree, formed.schema.binderFree, Bool.and_self, Bool.or_true]
 
+/-- A well-formed first-order definition keeps its places: neither side has a binder. -/
+theorem keepsPlace_of_defines {equation : Equation} {row : Row}
+    (defines : Defines equation row) (formed : row.WellFormed) : keepsPlace equation = true :=
+  keepsPlace_of_binderFree (by simp only [defines.left, Row.left, binderFree, formals_binderFree])
+    (by rw [defines.right]; exact formed.schema.binderFree)
+
 /-! ## Binding application on first-order schemas -/
 
 theorem applyBindings_fvar_of_find {bindings : Bindings} {name : String}
@@ -228,7 +234,7 @@ theorem instance_equivalent {base : BasePremiseEvaluator} {language : LanguageDe
   have witness : EquationInstance base language (.apply row.head values)
       (applyBindings bindings row.body) :=
     ⟨0, EquationInstanceAt.forward authored (readsRaw_of_defines defines formed) matchedLeft
-      (by rw [defines.noPremises]; exact PremisesAt.nil matched) target⟩
+      (by rw [defines.noPremises]; exact PremisesAt.nil matched) target (keepsPlace_of_defines defines formed)⟩
   rw [applyBindings_left]
   exact equationInstance_equivalent witness
 
@@ -273,6 +279,10 @@ theorem instance_shape {base : BasePremiseEvaluator} {language : LanguageDef}
     obtain ⟨row, defines, formed⟩ := definitional _ authored
     rw [readsRaw_of_defines defines formed] at notRaw
     cases notRaw
+  | moving authored notPlain _ _ _ _ =>
+    obtain ⟨row, defines, formed⟩ := definitional _ authored
+    rw [keepsPlace_of_defines defines formed] at notPlain
+    cases notPlain
 
 /-! ## Unfolding one definition -/
 
@@ -371,7 +381,7 @@ theorem unfoldOne_applyBindings (row : Row) {names : List String} (bindings : Bi
       | constructor schemas =>
         obtain ⟨differs, inside⟩ := (constructorsWithin_apply _ _ _).mp absent
         rw [applyBindings_apply, applyBindings_apply, unfoldOne_apply,
-          if_neg (fun both => differs both.1), List.map_map]
+          ite_eq_right (fun both => differs both.1), List.map_map]
         congr 1
         apply List.map_congr_left
         intro argument member
@@ -434,7 +444,7 @@ theorem unfoldOne_instance_self {row : Row} (formed : row.WellFormed)
     (absent : Avoids row.head row.body) (bindings : Bindings) :
     unfoldOne row (applyBindings bindings row.left) =
       unfoldOne row (applyBindings bindings row.body) := by
-  rw [applyBindings_left, unfoldOne_apply, if_pos ⟨rfl, by simp⟩, List.map_map,
+  rw [applyBindings_left, unfoldOne_apply, ite_eq_left ⟨rfl, by simp⟩, List.map_map,
     unfoldOne_applyBindings row bindings row.body formed.schema absent]
   apply applyBindings_schema_congr (names := row.formals) _ row.body formed.schema
   intro name member

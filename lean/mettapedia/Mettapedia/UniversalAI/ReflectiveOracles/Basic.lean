@@ -1,8 +1,10 @@
-import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.Semicontinuity.Basic
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Separation.Hausdorff
-import Mathlib.Order.WellFounded
+module
+
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Topology.Semicontinuity.Basic
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.Order.WellFounded
 
 /-!
 # Reflective oracles
@@ -67,6 +69,8 @@ cubes.
 * Leike, Taylor & Fallenstein (2016). "A Formal Solution to the Grain of Truth Problem"
 * Leike (2016). PhD Thesis "Nonparametric General Reinforcement Learning", Chapter 7
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -236,11 +240,11 @@ theorem thresholdOracle_reflective (wf : WellFounded r) (stratified : S.Stratifi
   classical
   intro q
   have value := S.thresholdOracle_apply wf stratified q
-  refine ⟨fun above => by rw [value, if_pos above], fun below => ?_⟩
+  refine ⟨fun above => by rw [value, ite_eq_left above], fun below => ?_⟩
   have notAbove : ¬S.threshold q < S.outputOne q (S.thresholdOracle wf) := by
     intro above
     exact S.not_forced_both _ q ⟨above, below⟩
-  rw [value, if_neg notAbove]
+  rw [value, ite_eq_right notAbove]
 
 open Classical in
 /-- It is the only oracle that answers `1` exactly when the probability of

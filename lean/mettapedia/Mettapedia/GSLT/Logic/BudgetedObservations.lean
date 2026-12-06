@@ -1,7 +1,9 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Weighted contextual observations
@@ -13,6 +15,8 @@ weights. Exact test transport preserves distance when it preserves weights
 and covers every target test. This does not identify contextual budgets with
 communication costs or with a modal bisimulation metric.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -112,7 +116,7 @@ theorem distance_eq_zero_iff (left right : State) :
   · intro zero test
     by_contra different
     have bounded := tests.score_le_distance test left right
-    simp only [score, if_neg different, zero] at bounded
+    simp only [score, ite_eq_right different, zero] at bounded
     exact (not_le_of_gt (tests.positive test)) bounded
   · intro same
     apply le_antisymm

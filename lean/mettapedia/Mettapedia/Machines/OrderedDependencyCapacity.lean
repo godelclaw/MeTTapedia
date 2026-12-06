@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic.NormNum
-import Init.Data.UInt.Lemmas
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic.NormNum
+public import Init.Data.UInt.Lemmas
 
 /-!
 # Finite-width capacity growth for dependency publication
@@ -12,6 +14,8 @@ algorithm, proves termination and allocation-size bounds, and exposes the
 overflow in unconditional doubling. Heap allocation and pointer publication
 are separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -71,7 +75,7 @@ decreasing_by omega
 
 theorem sufficient_capacity_is_unchanged (required next : Nat) (fits : required ≤ next) :
     grow required next = next := by
-  rw [grow, dif_neg (by omega)]
+  rw [grow, dite_eq_right (by omega)]
 
 def unsignedStep (required next : UInt32) : UInt32 :=
   if next > 2147483647 then required else next * 2

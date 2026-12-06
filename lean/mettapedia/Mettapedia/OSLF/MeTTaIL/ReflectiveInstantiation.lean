@@ -111,7 +111,7 @@ theorem substituteNameMark_closed (declaration : ReflectivePresentationDecl)
     intro equality
     have safe := canonicalize_scoped declaration resolvedClosed
     simp [equality, Pattern.isWellScopedAt] at safe
-  simp only [substituteNameMark, miss, Bool.false_eq_true, if_false, substituteReflective]
+  simp only [substituteNameMark, miss, Bool.false_eq_true, ite_false, substituteReflective]
   rw [substituteResolved_of_isWellScopedAt _ (fun level index below => by simp [Nat.ne_of_lt below])
     (isWellScopedAt_mono resolvedClosed (Nat.zero_le _))]
 
@@ -239,19 +239,19 @@ theorem binderSafeAt_of_mem_parallelLeaves (declaration : ReflectivePresentation
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact safe
       | none =>
           by_cases parallel : kind = declaration.parallelCollection
-          · simp only [parallelLeaves, parallel, if_true, parallelLeavesList_eq_flatMap,
+          · simp only [parallelLeaves, parallel, ite_true, parallelLeavesList_eq_flatMap,
               List.mem_flatMap] at membership
             obtain ⟨element, elementMember, membership⟩ := membership
             exact ih element elementMember
               ((binderSafeListAt_eq_true_iff _ _ _).mp safe element elementMember) membership
-          · simp only [parallelLeaves, parallel, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, parallel, ite_false, List.mem_singleton] at membership
             subst membership; exact safe
   | happly constructor arguments ih =>
       cases arguments with
       | nil =>
           by_cases unit : constructor = declaration.parallelUnitConstructor
           · simp [parallelLeaves, unit] at membership
-          · simp only [parallelLeaves, unit, if_false, List.mem_singleton] at membership
+          · simp only [parallelLeaves, unit, ite_false, List.mem_singleton] at membership
             subst membership; exact safe
       | cons argument arguments =>
           simp only [parallelLeaves, List.mem_singleton] at membership; subst membership; exact safe
@@ -310,7 +310,7 @@ theorem resolveQuotes_binderSafeAt (declaration : ReflectivePresentationDecl)
           rw [binderSafeAt_unary] at safe
           simp only [List.map_cons, List.map_nil, finishResolveApply]
           by_cases quoted : constructor = declaration.quoteConstructor
-          · simp only [quoted, if_true] at safe ⊢
+          · simp only [quoted, ite_true] at safe ⊢
             have payloadSafe := ih payload (by simp) safe
             split
             · rename_i name exposed
@@ -322,9 +322,9 @@ theorem resolveQuotes_binderSafeAt (declaration : ReflectivePresentationDecl)
                 · exact dropSafe
                 · exact dropSafe
               exact binderSafeAt_mono _ nameSafe (Nat.zero_le _)
-            · rw [binderSafeAt_unary, if_pos rfl]; exact payloadSafe
-          · simp only [quoted, if_false] at safe ⊢
-            rw [binderSafeAt_unary, if_neg quoted]
+            · rw [binderSafeAt_unary, ite_eq_left rfl]; exact payloadSafe
+          · simp only [quoted, ite_false] at safe ⊢
+            rw [binderSafeAt_unary, ite_eq_right quoted]
             exact ih payload (by simp) safe
 
 /-- Open instantiation preserves ordinary scope when literal source quotes are
@@ -381,12 +381,12 @@ theorem instantiate_scoped (declaration : ReflectivePresentationDecl)
       | [payload], resolvedSafe, ih =>
           rw [binderSafeAt_unary] at resolvedSafe
           by_cases quoted : constructor = declaration.quoteConstructor
-          · simp only [quoted, if_true] at resolvedSafe
-            simp only [substituteResolved, quoted, if_true]
+          · simp only [quoted, ite_true] at resolvedSafe
+            simp only [substituteResolved, quoted, ite_true]
             have closed := isWellScopedAt_of_binderSafeAt _ resolvedSafe
             simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using
               isWellScopedAt_mono closed (Nat.zero_le (ambient + depth))
-          · simp only [quoted, if_false] at resolvedSafe
+          · simp only [quoted, ite_false] at resolvedSafe
             have received : (instantiateBVarAt depth replacement (.bvar depth)).isWellScopedAt
                 (ambient + depth) = true :=
               instantiateBVarAt_isWellScopedAt (by simp [Pattern.isWellScopedAt]; omega) replacementSafe
@@ -395,7 +395,7 @@ theorem instantiate_scoped (declaration : ReflectivePresentationDecl)
                 payload]).isWellScopedAt (ambient + depth) = true := by
               simpa [Pattern.isWellScopedAt, Pattern.isWellScopedListAt] using
                 ih payload (by simp) resolvedSafe
-            simp only [substituteResolved, quoted, if_false]
+            simp only [substituteResolved, quoted, ite_false]
             split
             · split
               · rcases receive_cases (declaration := declaration) constructor
@@ -447,7 +447,7 @@ private theorem substituteResolved_free_within (footprint : List String)
       · exact ihValue _ (fun name member => original name (List.mem_append_right _ member)) free occurs
   | hcollection kind elements rest ih =>
       simp only [substituteResolved, substituteResolvedList_eq_map, Pattern.freeFvarNames,
-        List.flatMap_map] at original ⊢
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map] at original ⊢
       intro free occurs
       rcases List.mem_append.mp occurs with occurs | occurs
       · rcases List.mem_flatMap.mp occurs with ⟨element, member, occurs⟩
@@ -459,13 +459,14 @@ private theorem substituteResolved_free_within (footprint : List String)
       have each : ∀ argument ∈ arguments, ∀ free ∈ argument.freeFvarNames, free ∈ footprint := by
         intro argument member free occurs
         apply original free
-        simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
+        simpa only [Pattern.freeFvarNames,
+          Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
       match arguments, each, ih with
       | [], _, _ => intro free occurs; simp [substituteResolved, Pattern.freeFvarNames] at occurs
       | first :: second :: rest, each, ih =>
           intro free occurs
           simp only [substituteResolved, substituteResolvedList_eq_map, Pattern.freeFvarNames,
-            List.flatMap_map, List.mem_flatMap] at occurs
+            Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map, List.mem_flatMap] at occurs
           obtain ⟨argument, member, occurs⟩ := occurs
           exact ih argument member depth (each argument member) free occurs
       | [payload], each, ih =>
@@ -540,7 +541,7 @@ private theorem substituteViewed_free_within (footprint : List String)
   | hcollection kind elements rest ih =>
       intro outside outsideWithin depth
       simp only [substituteViewed, substituteViewedList_eq_map, Pattern.freeFvarNames,
-        List.flatMap_map] at original ⊢
+        Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map] at original ⊢
       intro free occurs
       rcases List.mem_append.mp occurs with occurs | occurs
       · rcases List.mem_flatMap.mp occurs with ⟨element, member, occurs⟩
@@ -552,13 +553,14 @@ private theorem substituteViewed_free_within (footprint : List String)
       have each : ∀ argument ∈ arguments, ∀ free ∈ argument.freeFvarNames, free ∈ footprint := by
         intro argument member free occurs
         apply original free
-        simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
+        simpa only [Pattern.freeFvarNames,
+          Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr ⟨argument, member, occurs⟩
       match arguments, each, ih with
       | [], _, _ => intro free occurs; simp [substituteViewed, Pattern.freeFvarNames] at occurs
       | first :: second :: rest, each, ih =>
           intro free occurs
           simp only [substituteViewed, substituteViewedList_eq_map, Pattern.freeFvarNames,
-            List.flatMap_map, List.mem_flatMap] at occurs
+            Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_map, List.mem_flatMap] at occurs
           obtain ⟨argument, member, occurs⟩ := occurs
           exact ih argument member (each argument member) outside outsideWithin depth free occurs
       | [payload], each, ih =>
@@ -607,7 +609,8 @@ theorem reflective_instantiateDeclared_free_within (footprint : List String)
           simp only [QuoteView.inside]
           split
           · intro free occurs
-            simp only [Pattern.freeFvarNames, List.flatMap_cons, List.flatMap_nil, List.append_nil] at occurs
+            simp only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
+              List.append_nil] at occurs
             exact lowered level level free occurs
           · exact lowered level index
 

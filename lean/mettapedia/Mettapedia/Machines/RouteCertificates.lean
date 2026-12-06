@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Certificates that record their dependencies
@@ -39,6 +41,8 @@ them (`distinct_decl_changes_answers`); a catch-all equation adds one
 (`catchall_changes_answers`); so the certificate's view is no coarser than the meaning
 allows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -110,7 +114,7 @@ theorem viewOf_append_duplicate_decl (Γ : List (Row H)) (g : H) (t : ℕ)
       simp only [List.mem_toFinset, List.mem_filterMap]
       exact ⟨_, hmem, by simp [Row.typeOf]⟩
     simp only [viewOf, List.filterMap_append, List.filterMap_cons, List.filterMap_nil,
-      Row.typeOf, Row.bodyOf, if_true, List.append_nil, View.mk.injEq, and_true]
+      Row.typeOf, Row.bodyOf, ite_true, List.append_nil, View.mk.injEq, and_true]
     rw [List.toFinset_append]
     simp [Finset.insert_eq_of_mem ht]
   · exact viewOf_append_not_bears Γ _ f (by simp [Row.bears, hgf])

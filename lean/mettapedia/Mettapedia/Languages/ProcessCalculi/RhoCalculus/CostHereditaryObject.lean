@@ -48,8 +48,8 @@ private theorem mem_freeFvarNames_liftBVars_iff
         simp [liftBVars, Pattern.freeFvarNames, shifted]
   | hfvar variableName => simp [liftBVars, Pattern.freeFvarNames]
   | happly constructor arguments inductionHypothesis =>
-      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.mem_flatMap,
-        List.mem_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_flatMap, List.mem_map]
       constructor
       · rintro ⟨normalized, ⟨argument, membership, rfl⟩, support⟩
         exact ⟨argument, membership,
@@ -68,8 +68,8 @@ private theorem mem_freeFvarNames_liftBVars_iff
       simp [liftBVars, Pattern.freeFvarNames,
         bodyInduction (cutoff + 1), replacementInduction cutoff]
   | hcollection collectionType elements rest inductionHypothesis =>
-      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, List.mem_append,
-        List.mem_flatMap, List.mem_map]
+      simp only [liftBVars, liftBVarsList_eq_map, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
+        List.mem_append, List.mem_flatMap, List.mem_map]
       constructor
       · rintro (⟨normalized, ⟨element, membership, rfl⟩, support⟩ | support)
         · exact Or.inl ⟨element, membership,
@@ -90,7 +90,7 @@ private theorem mem_freeFvarNames_fill_iff_of_iff
   induction context with
   | hole => exact sameSupport
   | apply constructor before inner after inductionHypothesis =>
-      simp only [OneHoleContext.fill, Pattern.freeFvarNames,
+      simp only [OneHoleContext.fill, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.mem_flatMap, List.mem_append, List.mem_cons]
       constructor
       · rintro ⟨argument, membership, support⟩
@@ -124,7 +124,7 @@ private theorem mem_freeFvarNames_fill_iff_of_iff
       simp [OneHoleContext.fill, Pattern.freeFvarNames,
         inductionHypothesis]
   | collection collectionType before inner after rest inductionHypothesis =>
-      simp only [OneHoleContext.fill, Pattern.freeFvarNames,
+      simp only [OneHoleContext.fill, Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap,
         List.mem_append, List.mem_flatMap, List.mem_cons]
       constructor
       · rintro (⟨element, membership, support⟩ | restSupport)
@@ -344,7 +344,7 @@ private theorem rhoUnusedAmbientSensitiveNormalizer_changes_of_alternative
     (rhoUnusedAmbientSensitiveNormalizer term).1 ≠ term.1 := by
   classical
   unfold rhoUnusedAmbientSensitiveNormalizer
-  rw [if_neg present, dif_pos alternatives]
+  rw [ite_eq_right present, dite_eq_left alternatives]
   exact Classical.choose_spec alternatives
 
 /-- Negative control: a polymorphic, well-typed normalizer need not factor
@@ -370,7 +370,7 @@ theorem rhoUnusedAmbientSensitiveNormalizer_not_factorsThroughFreeSupport :
       (rhoCutOrderFreeWithUnusedAmbientProbe.restrictTo
         left.1.freeFvarNames) rhoUnusedAmbientProbeName = none := by
     unfold WellSorted.FreeTypeContext.restrictTo
-    rw [if_neg]
+    rw [ite_eq_right]
     simpa [left] using rhoUnusedAmbientProbe_not_mem_cutOrderLeft
   have restrictedIsInput :
       (@rhoUnusedAmbientSensitiveNormalizer
@@ -378,7 +378,7 @@ theorem rhoUnusedAmbientSensitiveNormalizer_not_factorsThroughFreeSupport :
           left.1.freeFvarNames) []
         CostGeneratorInvariantCounterexample.rhoCutOrderWrappedProcSort
         left.restrictFreeContext).1 = left.1 := by
-    simp only [rhoUnusedAmbientSensitiveNormalizer, probeAbsent, if_pos,
+    simp only [rhoUnusedAmbientSensitiveNormalizer, probeAbsent, ite_eq_left,
       ReflectiveWellSorted.OpenTerm.restrictFreeContext_pattern]
   have factored := factors left
   apply changes
@@ -613,7 +613,7 @@ private theorem mem_freeFvarNames_reflectiveSubstituteAt_iff
       have objects : WellSorted.isObjectPatternList arguments = true := by
         simpa [WellSorted.isObjectPattern] using object
       simp only [ReflectiveContextSupport.substituteAt,
-        Pattern.freeFvarNames, List.mem_flatMap, List.mem_map]
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, List.mem_flatMap, List.mem_map]
       constructor
       · rintro ⟨normalized, ⟨argument, argumentMembership, rfl⟩,
           outputMembership⟩
@@ -653,7 +653,7 @@ private theorem mem_freeFvarNames_reflectiveSubstituteAt_iff
       have restNone : rest = none := Option.isNone_iff_eq_none.mp parts.1
       subst rest
       simp only [ReflectiveContextSupport.substituteAt,
-        Pattern.freeFvarNames, Option.toList_none, List.append_nil,
+        Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap, Option.toList_none, List.append_nil,
         List.mem_flatMap, List.mem_map]
       constructor
       · rintro ⟨normalized, ⟨element, elementMembership, rfl⟩,

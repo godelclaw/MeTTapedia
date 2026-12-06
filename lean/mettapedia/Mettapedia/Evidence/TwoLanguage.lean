@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Belief and evidence languages
@@ -18,6 +20,8 @@ finiteness, or single-language premise is installed in the foundation.
 Reference: P. Wang, *Formalization of Evidence: A Comparative Study*, Journal
 of Artificial General Intelligence 1 (2009), 25--53.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -189,7 +193,7 @@ theorem degree_eq_parent (view : FiniteView layer) (belief : Belief)
   unfold TwoLanguageLayer.degree
   apply congrArg (layer.aggregate belief)
   ext evidence
-  simp only [evidenceScope, Set.mem_inter_iff, Set.mem_setOf_eq]
+  simp only [evidenceScope, Set.mem_inter_iff, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨available_evidence, view_member, relevant⟩
     exact ⟨available_evidence, view.evidence_subset view_member, relevant⟩

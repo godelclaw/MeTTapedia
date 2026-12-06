@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Finite distributions and couplings
@@ -32,6 +34,8 @@ specialises to `ℝ`.
   the cost functions satisfy a triangle inequality
   (`Coupling.cost_glue_le`): the source of the sequential composition law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -266,14 +270,14 @@ theorem Coupling.weight_dirac {x₀ : S} {y₀ : T} (ω : Coupling (dirac (𝕜 
   by_cases hx : x = x₀
   · by_cases hy : y = y₀
     · subst hx hy
-      rw [if_pos ⟨rfl, rfl⟩]
+      rw [ite_eq_left ⟨rfl, rfl⟩]
       have row := ω.sum_right x
       rw [Finset.sum_eq_single y (fun y' _ other => ω.weight_eq_zero_of_right
           (by simp [dirac, other]) x) (fun absent => absurd (Finset.mem_univ y) absent)] at row
       simpa [dirac] using row
-    · rw [if_neg fun both => hy both.2]
+    · rw [ite_eq_right fun both => hy both.2]
       exact ω.weight_eq_zero_of_right (by simp [dirac, hy]) x
-  · rw [if_neg fun both => hx both.1]
+  · rw [ite_eq_right fun both => hx both.1]
     exact ω.weight_eq_zero_of_left (by simp [dirac, hx]) y
 
 /-- The cost of the coupling of two point masses is the cost at the pair. -/
@@ -298,12 +302,12 @@ theorem Coupling.weight_of_eq_dirac_right {μ : S → 𝕜} {ν : T → 𝕜} {y
   subst second
   by_cases hy : y = y₀
   · subst hy
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have row := ω.sum_right x
     rw [Finset.sum_eq_single y (fun y' _ other => ω.weight_eq_zero_of_right
         (by simp [dirac, other]) x) (fun absent => absurd (Finset.mem_univ y) absent)] at row
     exact row
-  · rw [if_neg hy]
+  · rw [ite_eq_right hy]
     exact ω.weight_eq_zero_of_right (by simp [dirac, hy]) x
 
 omit [DecidableEq S] in

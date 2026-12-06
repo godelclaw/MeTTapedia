@@ -46,7 +46,7 @@ theorem lookup_none_iff_not_mem_names (bindings : Bindings) (name : String) :
     · subst key
       simp [Bindings.lookup]
     · have test : (key == name) = false := by simp [same]
-      simpa only [Bindings.lookup, List.find?_cons, test, Bool.false_eq_true, if_false,
+      simpa only [Bindings.lookup, List.find?_cons, test, Bool.false_eq_true, ite_false,
         List.map_cons, List.mem_cons, not_or, ne_eq, Ne.symm same, false_or,
         true_and] using ih
 
@@ -142,11 +142,11 @@ mutual
     | constructor label arguments shapes =>
       obtain ⟨bindings, matched, compatible, unique, names⟩ :=
         match_arguments_instance environment shapes (by
-          simpa only [Pattern.freeFvarNames] using defined)
+          simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using defined)
       refine ⟨bindings, ?_, compatible, unique, ?_⟩
       · simpa only [applyBindings] using (MatchRel.apply matched (by simp) :
           MatchRel (.apply label arguments) (.apply label (arguments.map (applyBindings environment))) bindings)
-      · simpa only [Pattern.freeFvarNames] using names
+      · simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using names
   termination_by sizeOf schema
 
   theorem match_arguments_instance (environment : Bindings) {schemas : List Pattern}
@@ -220,7 +220,7 @@ theorem apply_eq_of_same_lookups {first second : Bindings} {schema : Pattern}
       apply congrArg (Pattern.apply label)
       exact List.map_congr_left (fun argument member => ih argument member (shapes argument member)
         (fun name occurs => same name (by
-          simpa only [Pattern.freeFvarNames] using
+          simpa only [Pattern.freeFvarNames, Pattern.freeFvarNamesList_eq_flatMap] using
             (List.mem_flatMap.mpr ⟨argument, member, occurs⟩ : name ∈ arguments.flatMap Pattern.freeFvarNames))))
   | hbvar | hlambda | hmultiLambda | hsubst | hcollection => cases shape
 

@@ -1,7 +1,9 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
 
 /-!
 # Canonical Sequence Law of a Markov Parameter
@@ -10,6 +12,8 @@ For a fixed `θ : MarkovParam k`, this file builds the canonical sequence law on
 `ℕ → Fin k` using `ProbabilityTheory.Kernel.trajMeasure`, and proves that its
 finite-prefix cylinder probabilities are exactly `wordProb θ`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -456,9 +460,9 @@ theorem markovSequenceMeasure_prefix_apply_succAssemble
             if z = x then (stepProb (k := k) θ (lastCoord (k := k) n x) b : ℝ≥0∞) else 0 := by
       intro z
       by_cases hz : z = x
-      · rw [hpre z, if_pos hz]
+      · rw [hpre z, ite_eq_left hz]
         subst hz
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         change ((nextKernel (k := k) θ n z) (Set.singleton b) : ℝ≥0∞) =
           ↑(stepProb (k := k) θ (lastCoord (k := k) n z) b)
         rw [show nextKernel (k := k) θ n z =

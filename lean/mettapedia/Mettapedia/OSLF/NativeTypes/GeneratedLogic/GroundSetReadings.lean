@@ -30,7 +30,6 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel MatchBagRel matchPattern_iff_matchRel)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 
 /-! ## Ground set rules -/
 
@@ -43,6 +42,8 @@ structure GroundSetRule (rule : RewriteRule) (takes gives : List String) (rest :
   distinct : takes.Nodup
   /-- The rule is read by the capture convention. -/
   byCapture : readsByCapture rule = true
+  /-- The rule's left side is read by the capture convention. -/
+  leftByCapture : leftByCapture rule = true
 
 /-- Every rule of the language is a ground set rule. -/
 def GroundRules (language : LanguageDef) : Prop :=
@@ -138,9 +139,9 @@ theorem ground_fires {index : ℕ} {rule : RewriteRule} {takes gives : List Stri
         (.collection .hashSet (gives.map token ++ residual) none) := by
   obtain ⟨residual, bag, counted⟩ := matchAtoms_exists (rest := rest) (kind := .hashSet) ground.distinct present
   refine ⟨residual, counted, ?_⟩
-  have matched : [(rest, .collection .hashSet residual none)] ∈ matchPatternForRule language rule
-      (.collection .hashSet values none) := by
-    rw [matchPatternForRule_eq_syntactic, ground.left]
+  have matched :
+      [(rest, .collection .hashSet residual none)] ∈ matchRule rule (.collection .hashSet values none) := by
+    rw [matchRule_eq_matchPattern ground.leftByCapture, ground.left]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag)
   have fired := StepValid.rule (relEnv := relEnv) found matched (by rw [ground.noPremises]; exact .nil _)
     (ruleReduct?_of_readsByCapture ground.byCapture _)
@@ -164,7 +165,7 @@ theorem ground_step {witness : Witness} {values : List Pattern} {target : Patter
     cases premises
     rw [ruleReduct?_of_readsByCapture ground.byCapture, Option.some.injEq] at reduced
     subst reduced
-    rw [matchPatternForRule_eq_syntactic, ground.left] at matched
+    rw [matchRule_eq_matchPattern ground.leftByCapture, ground.left] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -530,13 +531,13 @@ theorem keep_residual_mem {values residual taken : List Pattern} {copies : ℕ}
   by_cases inValues : value ∈ values
   · by_cases inTaken : value ∈ taken
     · have := enough value inTaken
-      simp only [inValues, inTaken, if_true, Nat.mul_one] at equation
+      simp only [inValues, inTaken, ite_true, Nat.mul_one] at equation
       simp only [inValues, iff_true]
       omega
-    · simp only [inValues, inTaken, if_true, if_false, Nat.mul_one] at equation
+    · simp only [inValues, inTaken, ite_true, ite_false, Nat.mul_one] at equation
       simp only [inValues, iff_true]
       omega
-  · simp only [inValues, if_false, Nat.mul_zero] at equation
+  · simp only [inValues, ite_false, Nat.mul_zero] at equation
     simp only [inValues, iff_false]
     omega
 
@@ -545,7 +546,7 @@ theorem width_takes {language : LanguageDef} {rule : RewriteRule} {takes gives :
     takes.length ≤ setWidth language := by
   have := width_le member
   rw [ground.left] at this
-  simp only [setPatternWidth, if_true, List.length_map] at this
+  simp only [setPatternWidth, ite_true, List.length_map] at this
   omega
 
 /-- **Keep, characterized**: from a canonical set of atoms, a step finds a rule's atoms in it and adds the rule's
@@ -688,7 +689,7 @@ theorem either_residual_mem {presented residual : List Pattern} {takes : List St
   rw [← List.count_pos_iff, ← List.count_pos_iff]
   by_cases inTaken : value ∈ takes.map token
   · obtain ⟨label, member, rfl⟩ := List.mem_map.mp inTaken
-    simp only [inTaken, if_true] at equation
+    simp only [inTaken, ite_true] at equation
     have keptIff : token label ∈ (takes.filter fun other => 2 ≤ presented.count (token other)).map token ↔
         2 ≤ presented.count (token label) := by
       rw [List.mem_map]
@@ -705,7 +706,7 @@ theorem either_residual_mem {presented residual : List Pattern} {takes : List St
     · rintro ⟨-, notTaken | twice⟩
       · exact absurd inTaken notTaken
       · omega
-  · simp only [inTaken, if_false, Nat.add_zero] at equation
+  · simp only [inTaken, ite_false, Nat.add_zero] at equation
     simp only [inTaken, not_false_eq_true, true_or, and_true]
     omega
 
@@ -768,21 +769,21 @@ theorem fires_at_copies {values : List Pattern} (atoms : Atoms language sort val
   by_cases inValues : value ∈ values
   · by_cases inTaken : value ∈ takes.map token
     · by_cases inCopies : value ∈ copies
-      · simp only [inValues, inCopies, inTaken, if_true] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true] at equation
         simp only [inValues, inCopies, true_and, or_true, iff_true]
         omega
-      · simp only [inValues, inCopies, inTaken, if_true, if_false] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true, ite_false] at equation
         simp only [inValues, inTaken, inCopies, true_and, not_true_eq_false, or_self, iff_false]
         omega
     · by_cases inCopies : value ∈ copies
-      · simp only [inValues, inCopies, inTaken, if_true, if_false] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true, ite_false] at equation
         simp only [inValues, inTaken, not_false_eq_true, true_or, and_self, iff_true]
         omega
-      · simp only [inValues, inCopies, inTaken, if_true, if_false] at equation
+      · simp only [inValues, inCopies, inTaken, ite_true, ite_false] at equation
         simp only [inValues, inTaken, not_false_eq_true, true_or, and_self, iff_true]
         omega
   · have notCopied : value ∉ copies := fun member => inValues (copiesInValues value member)
-    simp only [inValues, notCopied, if_false] at equation
+    simp only [inValues, notCopied, ite_false] at equation
     simp only [inValues, false_and, iff_false]
     omega
 
@@ -938,10 +939,23 @@ theorem giveBack_eq {rule : RewriteRule} {takes gives : List String} {rest : Str
       { rule with right := .collection .hashSet ((gives ++ takes).map token) (some rest), bindings := none } := by
   simp only [giveBack, ground.left, ground.right, List.map_append]
 
+/-- A set pattern of atoms has no binder. -/
+theorem binderFree_atoms (rest : String) : ∀ takes : List String,
+    binderFree (.collection .hashSet (takes.map token) (some rest)) = true
+  | [] => rfl
+  | _ :: takes => by simpa [binderFree, binderFreeList, token] using binderFree_atoms rest takes
+
+/-- A ground set rule's left side has no binder. -/
+theorem GroundSetRule.binderFree_left {rule : RewriteRule} {takes gives : List String} {rest : String}
+    (ground : GroundSetRule rule takes gives rest) : binderFree rule.left = true := by
+  rw [ground.left]
+  exact binderFree_atoms rest takes
+
 theorem giveBack_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) : GroundSetRule (giveBack rule) takes (gives ++ takes) rest := by
   rw [giveBack_eq ground]
-  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl⟩
+  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl,
+    leftByCapture_of_binderFree rfl ground.binderFree_left⟩
 
 theorem keepParts_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) :
@@ -955,7 +969,8 @@ theorem keepPart_ground {rule : RewriteRule} {takes gives part : List String} {r
     (ground : GroundSetRule rule takes gives rest) :
     GroundSetRule { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest), bindings := none }
       takes (gives ++ part) rest :=
-  ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl⟩
+  ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl,
+    leftByCapture_of_binderFree rfl ground.binderFree_left⟩
 
 theorem giveBack_language (lang : GroundSetLanguage language carrier sort) :
     GroundSetLanguage (giveBackLanguage language) carrier sort where
@@ -1159,7 +1174,7 @@ theorem either_is_consume_keeping_parts (lang : GroundSetLanguage language carri
 
 theorem keepsRest_of_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) : keepsRest rule = true := by
-  simp [keepsRest, ground.byCapture, ground.left, ground.right, ground.noPremises]
+  simp [keepsRest, ground.byCapture, ground.leftByCapture, ground.left, ground.right, ground.noPremises]
 
 theorem groundRules_keepsRest (rules : GroundRules language) : language.rewrites.all keepsRest = true :=
   List.all_eq_true.mpr fun rule member => by
@@ -1167,7 +1182,7 @@ theorem groundRules_keepsRest (rules : GroundRules language) : language.rewrites
     exact keepsRest_of_ground ground
 
 theorem useA_ground : GroundSetRule useA ["A"] ["B"] "rest" :=
-  ⟨rfl, rfl, rfl, List.nodup_singleton _, by decide +kernel⟩
+  ⟨rfl, rfl, rfl, List.nodup_singleton _, by decide +kernel, by decide +kernel⟩
 
 /-- **The pool is a ground set language.** -/
 theorem pool_ground : GroundSetLanguage pool poolRule "Atom" where
@@ -1221,7 +1236,8 @@ def pairPool : LanguageDef :=
   { name := "SetReadings.PairPool", types := [⟨"Atom", .ast⟩, ⟨"Pool", .ast⟩],
     terms := [atomRule "A", atomRule "B", atomRule "C", poolRule], equations := [], rewrites := [useAB] }
 
-theorem useAB_ground : GroundSetRule useAB ["A", "B"] ["C"] "rest" := ⟨rfl, rfl, rfl, by decide, by decide +kernel⟩
+theorem useAB_ground : GroundSetRule useAB ["A", "B"] ["C"] "rest" :=
+  ⟨rfl, rfl, rfl, by decide, by decide +kernel, by decide +kernel⟩
 
 theorem pairPool_ground : GroundSetLanguage pairPool poolRule "Atom" where
   noEquations := rfl

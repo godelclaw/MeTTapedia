@@ -153,7 +153,7 @@ theorem source_recursion_with_choice {A : Type v} (start : A)
   have selects : ∀ predicate : A → Prop,
       (∃ value, predicate value) → predicate (choose predicate) := by
     intro predicate inhabited
-    simpa only [choose, dif_pos inhabited] using Classical.choose_spec inhabited
+    simpa only [choose, dite_eq_left inhabited] using Classical.choose_spec inhabited
   exact ⟨choose, selects, source_selector_agrees start step choose selects⟩
 
 theorem source_recursion_statement (target : Ty Unit) :
@@ -170,7 +170,7 @@ theorem source_successor_formulas :
     exact Natural.succ_ne_zero number.down (congrArg ULift.down same)
   · apply (NaturalRecursion.denote_successorInjective model fullDomains _ _).mpr
     intro left right same
-    exact ULift.ext _ _ (Natural.succ_injective (congrArg ULift.down same))
+    exact ULift.ext (Natural.succ_injective (congrArg ULift.down same))
 
 /-- The chosen source carrier discharges the native successor interface. -/
 theorem source_successor_interface :

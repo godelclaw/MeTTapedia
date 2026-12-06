@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # A sealing kernel must resolve its helpers in a closed environment
@@ -31,6 +33,8 @@ which heads a module may extend.  The repair is that reflection be gated by
 namespace authority, or that the kernel not reflect on the live space.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.Seal.ClosedResolver
@@ -57,7 +61,7 @@ theorem resolve_add (first second : Multiset (Equation Head Arg Result)) (head :
 
 theorem resolve_singleton_self (head : Head) (arg : Arg) (result : Result) :
     resolve {⟨head, arg, result⟩} head arg = {result} := by
-  rw [resolve, Multiset.filter_singleton, if_pos ⟨rfl, rfl⟩, Multiset.map_singleton]
+  rw [resolve, Multiset.filter_singleton, ite_eq_left ⟨rfl, rfl⟩, Multiset.map_singleton]
 
 /-- The kernel's step seals every claim its helper returns. -/
 def step (space : Multiset (Equation Head Arg Result)) (helper : Head) (input : Arg) :

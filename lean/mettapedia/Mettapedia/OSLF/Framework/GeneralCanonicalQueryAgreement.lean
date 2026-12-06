@@ -51,7 +51,8 @@ mutual
   | constructor label arguments shapes =>
     simp only [instantiateWith?, Option.bind_eq_bind, Option.bind_eq_some_iff] at read
     obtain ⟨results, read, _⟩ := read
-    simpa only [Pattern.freeFvarNames] using instantiation_arguments_bound shapes read
+    simpa only [Pattern.freeFvarNames,
+      Pattern.freeFvarNamesList_eq_flatMap] using instantiation_arguments_bound shapes read
  termination_by sizeOf schema
 
  theorem instantiation_arguments_bound {operation : Pattern → Pattern → Pattern}
@@ -208,7 +209,8 @@ mutual
   | constructor label arguments shapes =>
     cases matched with
     | apply argumentsMatched _ =>
-      simpa only [Pattern.freeFvarNames] using matchArgsRel_names shapes argumentsMatched
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using matchArgsRel_names shapes argumentsMatched
  termination_by sizeOf schema
 
  theorem matchArgsRel_names {schemas targets : List Pattern} {bindings : Bindings}
@@ -534,12 +536,12 @@ theorem providerRelEnv_reads (provider : GeneralPremise.ProviderSnapshot) :
   constructor
   · rintro ⟨row, member, selected⟩
     by_cases same : row.relation = signature.relation
-    · rw [if_pos same] at selected
+    · rw [ite_eq_left same] at selected
       exact ⟨row, member, same, Option.some.inj selected⟩
-    · rw [if_neg same] at selected
+    · rw [ite_eq_right same] at selected
       cases selected
   · rintro ⟨row, member, same, rfl⟩
-    exact ⟨row, member, by rw [if_pos same]⟩
+    exact ⟨row, member, by rw [ite_eq_left same]⟩
 
 /-! ## Moded arguments in the general semantics -/
 
@@ -886,7 +888,8 @@ theorem applyBindings_eq_of_lookup_agreement {first second : Bindings} (schema :
     apply List.map_congr_left
     intro child member
     exact ih child member (fun name occurs => same name (by
-      simpa only [Pattern.freeFvarNames] using List.mem_flatMap.mpr ⟨child,member,occurs⟩))
+      simpa only [Pattern.freeFvarNames,
+        Pattern.freeFvarNamesList_eq_flatMap] using List.mem_flatMap.mpr ⟨child,member,occurs⟩))
   | hlambda name body ih =>
     simp only [Pattern.freeFvarNames] at same
     simpa only [applyBindings] using congrArg (Pattern.lambda name) (ih same)
@@ -903,7 +906,7 @@ theorem applyBindings_eq_of_lookup_agreement {first second : Bindings} (schema :
       apply List.map_congr_left
       intro child member
       exact ih child member (fun name occurs => same name (by
-        simp only [Pattern.freeFvarNames,List.mem_append]
+        simp only [Pattern.freeFvarNames,Pattern.freeFvarNamesList_eq_flatMap,List.mem_append]
         exact Or.inl (List.mem_flatMap.mpr ⟨child,member,occurs⟩)))
     cases rest with
     | none => simp only [applyBindings,children]
@@ -1082,7 +1085,7 @@ theorem matchRelationArgument_cases_recursive {seed extension : Bindings} {schem
       · subst existing
         simp only [matchRelationArgument,found,↓reduceIte,List.mem_singleton] at member
         exact Or.inr ⟨name,rfl,found,member⟩
-      · simp only [matchRelationArgument,found,if_neg same,List.not_mem_nil] at member
+      · simp only [matchRelationArgument,found,ite_eq_right same,List.not_mem_nil] at member
   | bvar | apply | lambda | multiLambda | subst | collection =>
     exact Or.inl (matchPattern_sound (by simpa only [matchRelationArgument] using member))
 
