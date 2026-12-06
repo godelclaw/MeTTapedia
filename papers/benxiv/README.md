@@ -2026,8 +2026,13 @@ price on the broad guard with the uncut divisor. Lean verifies the
 normalized cutoff transfer and that undoing the factor leaves
 `7/8` of the classical history action. The mixed Gaussian covariance
 row is bounded by `135` per retained face in the quadratic history
-about the identity. The compact normalized restoration and signed
-sector estimate remain open.
+about the identity. Lean checks the fractional likelihood formula and
+the compact kernel's radial and angular costs. The analytic application
+compares one actual sourced reverse and unmodified forward update from
+the original third marginal, with constants before source span and
+volume. A one-plaquette example with unit mean radii isolates the angular
+cost. Restoration at the stationary sourced law and the signed sector
+estimate remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

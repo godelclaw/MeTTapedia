@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d3a26727f17f877da48530a12a807c475d33be53/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -51140,6 +51140,241 @@ link coordinates of \(\Sigma\) is at most \(3|\Sigma|\).
 The actual Haar law still requires control of the restored
 mass and the mixed response identified there.
 
+\paragraph{Local likelihood of the compact outgoing kernel.}
+\label{par:ym-compact-kernel-likelihood}
+For two quaternion means \(M,N\), let
+\(\mathcal L_b(M,N)=\int(\rho_s(M,z)/\rho_s(N,z))^b
+\rho_s(N,z)\,dH(z)\), with \(b=1+\delta\). Exact normalization gives
+\[
+ \mathcal L_b(M,N)=
+ \frac{Z(s,bM-\delta N)Z(s,N)^\delta}{Z(s,M)^b}.
+\]
+This is \path{likelihoodMoment_eq} in
+\ymlean{SU2WilsonAveragedKernelLikelihood}.
+There is a bound \(2\delta s\|M-N\|\) on its logarithm for
+all centers at \(s,\delta\geq0\), from the Lipschitz bound on
+\(\log Z(s,\cdot)\).
+For \(M=r u,N=t v\) with unit directions, \(r,t\geq1/2\),
+\(t\leq1\), and \(0\leq\delta\leq1/2\), the improved bound is
+\[
+ \log\mathcal L_b(M,N)
+ \leq b\delta\bigl(832(r-t)^2+s\|u-v\|^2\bigr).
+\]
+Indeed, for \(a=br-\delta t\geq r/2\geq1/4\),
+\(\|bM-\delta N\|^2=a^2+b\delta rt\|u-v\|^2\).
+The log radial partition at this norm exceeds its value at
+\(a\) by at most \(s b\delta\|u-v\|^2\).
+The radial second derivative is at most \(104/x^2\) by
+\path{scaled_radialVariance_le} in
+\ymlean{SU2WilsonAveragedNormalizerHessian}. Subtracting
+\(832x^2\) makes the log radial partition concave on
+\([1/4,\infty)\), so the affine relation \(a+\delta t=br\)
+pays the radial remainder. For any shared unit reference \(w\)
+and \(\|M\|,\|N\|\leq1\), \(s\geq1\), this gives
+\begin{equation}\label{eq:ym-compact-kernel-likelihood}
+ \log\mathcal L_b(M,N)\leq
+ 2508\delta s\bigl(\|M-w\|^2+\|N-w\|^2\bigr).
+\end{equation}
+With both radii at least \(1/2\) use the polar decomposition of
+\(\|M-N\|^2\) to pay the positive radial and angular terms.
+If a radius is smaller than \(1/2\), its squared displacement
+from \(w\) is at least \(1/4\), and the all-center bound applies.
+Both estimates and multiplication of the moments over the
+finite observed link set are checked in Lean.
+
+Write \(\nu_A,\nu_0\) for the sourced and original normalized
+current laws, and \(\zeta_A,\zeta_0\) for their third output
+laws. Let \(\Pi\) be any coupling of \(\nu_A,\nu_0\) and
+\(\Sigma\) a set of retained links. Conditional on the pair of
+current fields, the two full output laws carry independent
+kernels on those links. Let \(M_e,N_e\) be the actual two path
+means. The common mixing law and conditional Jensen
+inequality~\cite[Theorem~1]{vanerven-harremoes-renyi} give
+\begin{equation}\label{eq:ym-compact-mixture-likelihood}
+ \left\|\frac{d\zeta_A^\Sigma}{d\zeta_0^\Sigma}\right\|_{L^b(\zeta_0^\Sigma)}^b
+ \leq \mathbb E_\Pi\prod_{e\in\Sigma}\mathcal L_b(M_e,N_e).
+\end{equation}
+In the extended coupling under the denominator kernels the
+projected ratio is the conditional expectation of the product
+of the conditional ratios. This proves the inequality before
+any estimate of the generated marginals. The coupling can
+include gauge alignment when the upper and lower local outputs
+are each averaged over site gauges. A forest of observed links
+then has exactly product Haar under either law. This follows
+by integrating leaf gauges successively, even at zero means.
+On a cycle with nonzero means, matching a spanning tree leaves
+the relative cycle holonomy on the remaining edge.
+
+\emph{The angular cost is needed on an actual plaquette.}
+Take aligned fine lifts of two retained fields whose means
+are all unit quaternions. In one retained plaquette their
+center holonomies are \(1\) and \(-1\), respectively.
+\path{mean_referenceLift} in \ymlean{SU2WilsonAveragedRooted}
+realizes these exact means. One field is the identity and the
+other has one link \(-1\). Averaging their gauges leaves the
+observed plaquette scalar unchanged. Given either input, the
+four kernel link deviations have the same unit-center law.
+For each link the probability of chord at least \(\sqrt{2}/4\)
+is bounded by \(1536e^{-s/32}\): use \(\psi\geq1/16\) in
+the numerator and the cap \(\psi\leq1/32\) in the denominator.
+The cap has normalized Haar mass at least \(1/1536\), by
+integrating the angular density \(2\sin^2\vartheta/\pi\) up
+to \(1/4\) and using \(\sin\vartheta\geq\vartheta/2\).
+Let \(E\) test nonpositive plaquette scalar. The four-letter
+chord bound gives \(P_0(E)\leq\varepsilon_s\) and
+\(P_1(E)\geq1-\varepsilon_s\) with \(\varepsilon_s=6144e^{-s/32}\).
+Thus for \(\varepsilon_s<1\), the log \(L^b\) likelihood ratio
+is at least \(\log(1-\varepsilon_s)-(\delta/b)\log\varepsilon_s\).
+The lower bound grows linearly in \(s\) at fixed \(\delta>0\),
+although every mean has the same radius. These inputs are two
+explicit lifts used to test the kernel comparison.
+
+\emph{One reverse and forward update under the actual conditional laws.}
+Define the Markov operator \(T_A\) on the outgoing field by
+sampling \(U\) from \(\pi_{A,V_*}\) at \(V_*\) and then
+sampling \(V'\) from the same unmodified outgoing kernel.
+The actual \(\zeta_A\) is stationary for \(T_A\).
+There is a normalized, uniform comparison between
+\(\zeta_0 T_A\) and \(\zeta_0 T_0=\zeta_0\).
+In \eqref{eq:ym-compact-mixture-likelihood} use a common
+\(V_*\sim\zeta_0\) and draw the original and modified reverse
+conditionals independently at that value. Take \(w_e\) to be
+the quaternion of \(V_{*,e}\). The aligned lift has these
+means exactly. In the relative current chart the mean
+displacement on \(e\) is bounded by the average of the
+ordered path displacements. Each path has at most ten group
+letters, and each letter uses one current relative link or
+an unchanged tree link. Squaring the telescoping bound
+before taking the path average gives
+\[
+ \sum_{e\in\Sigma}\|M_e-w_e\|^2\leq C_P M_{S_\Sigma}.
+\]
+Here \(S_\Sigma\) is the union of the current free path
+reads, \(|S_\Sigma|\leq160|\Sigma|\), and
+\(C_P=500000\) suffices. Each root is read by at most \(2500\)
+outgoing links within projected distance two, each with at
+most \(160\) path letters, each with squared-mass coefficient
+at most \(20/16\). The same comparison holds for \(N_e\).
+
+Use the full-group root moment from
+\eqref{eq:ym-sourced-projected-increment}, for each of the
+two exact conditional laws. With \(s=4\beta\geq1\), take
+\(\omega=4\cdot2508\, C_P\delta/\sigma_g\leq1\) and
+\(2\omega C\cdot64\mathcal V(a_0)\leq u_3\) by decreasing
+the fixed positive \(\delta\). Applying
+\eqref{eq:ym-compact-kernel-likelihood} in the conditional
+coupling and then the original retained source bound gives
+\begin{equation}\label{eq:ym-one-gibbs-update-likelihood}
+ \log\left\|\frac{d(\zeta_0 T_A)^\Sigma}{d\zeta_0^\Sigma}
+     \right\|_{L^b(\zeta_0^\Sigma)}
+ \leq \frac{2\omega C}{b}
+      \left(1+\frac{6H_3\mathcal V(a_0)}{u_3}\right)
+      |S_\Sigma|.
+\end{equation}
+The two conditional moment costs sum to \(2\omega C\)
+times \(|S_\Sigma|+\beta b_{S_\Sigma}(V_*)\).
+Its retained load has column bound \(64\mathcal V(a_0)\)
+and sum at most \(6\mathcal V(a_0)|S_\Sigma|\). The original
+law pays it at rate \(u_3\). All constants precede volume,
+the observed links, and the two source selections, including
+extensive selections. At a fixed halo this estimate pays
+the local restoration increment in \(\zeta_0 T_A\) by
+Hölder after also choosing \((b/\delta) v\ell_\infty\leq u_3\).
+The stationary sourced law still carries the full changed
+exterior mass. One can keep the original law in the iteration
+by telescoping the exact difference. For each fixed finite
+torus and bounded \(F\),
+\[
+ \zeta_A(F)-\zeta_0(F)=
+ \sum_{k\geq0}\zeta_0\big[(T_A-T_0)T_A^k F\big].
+\]
+The partial sum is \(\zeta_0(T_A^{k+1}F)-\zeta_0(F)\).
+The limit follows from the positive finite-volume Haar lower
+bound of the forward kernel. To use the one-update comparison
+in this sum requires control of the spatial reads and size of
+the evolved observables \(T_A^kF\), through all \(k\).
+
+There is an exact stationary variation test. For a current
+tilt \(\lambda B\), write \(P F(U)=\int F(V)K_s(dV\mid U)\),
+\(P_\lambda^*\) for the actual reverse expectation, and
+\(T_\lambda=P_\lambda^*P\). If \(B_c=P_\lambda^*B\), then
+\[
+ \mathbb E_{\zeta_\lambda}[(\partial_\lambda T_\lambda)F]
+ =\mathbb E_{\zeta_\lambda}[B_c(F-T_\lambda F)] .
+\]
+This follows by differentiating the reverse partition and
+using \(P\) in the exact joint law. For every fixed finite
+torus the kernel has a positive product Haar lower bound,
+and summing this identity with \(F\) replaced by \(T_\lambda^k F\)
+gives \(\operatorname{Cov}_{\zeta_\lambda}(B_c,F)\) by
+telescoping. The lower bound from the product kernel itself
+decreases exponentially with volume. A usable iteration of
+the comparison requires summable local response for these
+updates, with constants before volume and the current source
+span.
+For the two-parameter law of \eqref{eq:ym-sourced-mixed-increment},
+the forward conditional is \(K_s(dV\mid U)e^{uJ(V)}/
+\int K_s(dW\mid U)e^{uJ(W)}\). The reverse conditional is
+the same at each \(V\). The variation formula holds at
+fixed \(u\) with this forward conditional. A bound on the
+absolute time sum by \(C\) for \(F(V)=\beta\psi(V_y)\)
+uniformly in \(y,\lambda,u\) would pay the mixed integral
+by \(v C h_1 |M|\). The outgoing source weights remain
+inside every normalization in this version.
+
+\emph{Temporal summability for the translation-invariant quadratic law.}
+For the complete Gaussian history about the identity, allow
+the current source tilt \(\lambda B\) with
+\(\sum_p A_p\preceq 5P/8\) as above, and assume the sum used
+in the tilt is translation invariant. Per-anchor source
+rows \(A_p\) may still be tested separately. Remove the null
+directions and project the outgoing field onto the transverse
+nonzero modes. In thermal units let \(C\) be its covariance.
+The conditional forward Gaussian on this subspace has
+covariance \(I/4\). The path variance is included in the
+incoming quadratic precision for this representation. Gaussian
+conditioning gives the mean of one reverse--forward update as
+\(A V\), where \(A=I-C^{-1}/4\) and \(0\preceq A\prec I\).
+
+For one real curvature read \(d\) at a retained plaquette put
+\(u_k=A^k C^{1/2}d\). The square of the evolved read, up to a
+constant, is the conditional expectation of the original
+square after \(k\) updates. The pairing identity for thermal
+squares and \(\sum_p A_p\preceq(5/3)P_\lambda\)
+therefore bound the sum over source anchors of the absolute
+covariance increments between times \(k\) and \(k+1\) by
+\[
+ \frac{5}{3}\|u_k\|\|(I-A)u_k\|.
+\]
+To see this, write each covariance as half the squared
+source read on the precision inverse applied to the evolved
+curvature row. Factor the difference of two squares and use
+Cauchy--Schwarz over the source reads. The two norms of the
+evolved rows in the precision pairing are \(\|u_k\|\)
+and \(\|u_{k+1}\|\leq\|u_k\|\).
+The scalar spectral sums of
+\(\|(I-A)u_k\|^2\) and \(\|u_k\|^2\) are bounded by
+\(\|C^{1/2}d\|^2\) and \(4\|C d\|^2\), respectively.
+
+On each nonzero transverse Fourier mode \(k\),
+\(C(k)\preceq24 I/\lambda_k\), where
+\(\lambda_k=4\sum_i\sin^2(\pi k_i/L)\). This follows from
+\(P_\lambda\succeq3P/8\) and the prefix Maxwell comparison.
+For a plaquette row \(\|d(k)\|^2\leq \lambda_k/L^4\).
+In centered integer representatives, the shell of
+maximum coordinate \(m\) has at most \(80m^3\) sites and
+\(\lambda_k\geq16 m^2/L^2\) there. Consequently
+\(L^{-4}\sum_{k\ne0}\lambda_k^{-1}\leq2\),
+\(\|C^{1/2}d\|^2\leq24\), and \(\|C d\|^2\leq 2\cdot24^2\).
+Cauchy--Schwarz over time and the three curvature colors give
+the bound \(1800\) on the sum of the absolute covariance
+increments over all times and anchors, per retained plaquette.
+The constants precede volume. This calculation tests the
+stationary variation mechanism in the quadratic law. A
+compact estimate would have to control the evolution of
+these local curvature marks under the actual reverse and
+forward conditional laws.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -59741,6 +59976,15 @@ verifies the Gaussian matrix estimate used in
 The mixed covariance integral in
 \eqref{eq:ym-sourced-mixed-increment} records the remaining
 normalized mass cost in the compact tilted law.
+\path{log_likelihoodMoment_le_common_reference} in
+\ymlean{SU2WilsonAveragedKernelLikelihood} checks
+\eqref{eq:ym-compact-kernel-likelihood}, with its exact Haar
+normalizers and arbitrary centers in the unit ball.
+\path{integral_prod_likelihoodMoment} checks the finite
+product step in \eqref{eq:ym-compact-mixture-likelihood}.
+The analytic application \eqref{eq:ym-one-gibbs-update-likelihood}
+compares one actual sourced reverse and unmodified forward
+update from the original third marginal.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -63137,6 +63381,11 @@ Theorem~2.4 and Corollaries~2.6 and 2.8.
 \emph{High Temperature Expansions and Dynamical Systems},
 Communications in Mathematical Physics \textbf{178} (1996), 703--732,
 Section~2. \url{https://arxiv.org/abs/chao-dyn/9504015}.
+\bibitem{vanerven-harremoes-renyi} T.~van Erven and P.~Harremo\"es,
+\emph{R\'enyi Divergence and Kullback--Leibler Divergence},
+IEEE Transactions on Information Theory \textbf{60} (2014), 3797--3820.
+\href{https://doi.org/10.1109/TIT.2014.2320500}{doi:10.1109/TIT.2014.2320500}.
+
 \bibitem{isserlis} L.~Isserlis,
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
 Biometrika \textbf{12} (1918), 134--139.

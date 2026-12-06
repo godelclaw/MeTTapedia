@@ -5457,8 +5457,15 @@ leaves at least `7/8` of the classical history action after restoring
 these factors and including both current sources. The Gaussian
 matrix bound `mixed_covariance_row_le` gives a total mixed source row
 of at most `135` for one retained plaquette in the identity-background
-tangent law. The normalized compact mass after restoration and the
-signed sector sum remain open.
+tangent law. [SU2WilsonAveragedKernelLikelihood](SU2WilsonAveragedKernelLikelihood.lean)
+computes the exact fractional likelihood moment of two compact kernels
+and gives its radial and angular budgets. Applied to the two actual
+reverse conditionals at a shared retained field, it gives an analytic
+local likelihood bound for one sourced reverse and unmodified forward
+update from the original third marginal, uniformly in source span.
+Unit radii still allow a growing likelihood cost on an actual
+plaquette with differing center holonomies. The stationary sourced
+mass after restoration and the signed sector sum remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
