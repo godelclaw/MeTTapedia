@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/34239e96141ce52aafc497bd63e8a2683fdbc2c8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3db65fab4fd64e48c84f264d57f5e3be76bc6407/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a9879df53c23b8f822151b5b26d06329c278d63d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a9879df53c23b8f822151b5b26d06329c278d63d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -89,8 +89,11 @@ even with flat next retention and flat wholly held plaquettes.
 The actual exterior average gives a raw four-response price when
 the source load fits the region's logarithmic size budget.
 Quiet holds force a bad plaquette in the matched six-link region
-after one exact integration. Releasing the forcing fixture's
-additional held links restores thermal suppression.
+after one exact integration. A wider collar gives a volume-uniform
+birth price at the first generated step for a sector with quiet
+surrounding cells and outgoing means. This analytic estimate uses a
+Lean-checked Haar translation bound, keeps the matched denominator
+and includes four current responses at flat next retention.
 
 The joint signed sum over physical sectors, repeatable weak-coupling
 step, weak-to-strong entrance and continuum mass gap remain open.
@@ -55421,9 +55424,9 @@ For the upper bound, any collection of fluctuation factors whose
 supports are in a set $Q$ has sum at most $58\beta M_Q$.
 To see this, erase all coordinates outside $Q$ in the sum bound
 for the nonnegative fluctuation factors. Consequently, an
-allocated box of root set $Q$ and shape cardinality $q_{m box}$
-costs at most $(58+3886)\beta M_Q/q_{m box}$. Each root belongs
-to exactly $q_{m box}$ translated boxes, including on tori
+allocated box of root set $Q$ and shape cardinality $q_{\mathrm{box}}$
+costs at most $(58+3886)\beta M_Q/q_{\mathrm{box}}$. Each root belongs
+to exactly $q_{\mathrm{box}}$ translated boxes, including on tori
 smaller than the prescribed allocation side. The residual factors
 cost at most $58\beta M_{B^+}$ in total. For the omitted inherited
 faces, the same quaternion inequality in the other direction gives
@@ -55958,6 +55961,385 @@ The distinction between localized boundary contributions and
 small large-field activities is also present in
 \cite[(1.60), (1.104)]{balaban-large-field-ii}, for its own
 constrained blocking and inherited effective-density hypotheses.
+
+\paragraph{A Haar translation bound on the actual regional law.}
+\label{par:ym-regional-score-tail}
+Let \(F\) be the sourced current weight of
+\ymlean{WilsonRegionalMinimum}. It integrates the actual older
+Wilson prefix, includes both adjacent normalized kernels, and
+keeps the complete selected source \(t\beta' E_{i,T}\).
+Integrate a free rooted set \(S\) over its product Haar measure
+and hold any exterior. For \(D\subset S\) and a fixed product turn
+\(g\) on \(D\), write \(gu\) and \(g^{-1}u\) for its two translations
+and \(d(g)=\sum_{i\in D}\psi(g_i)\).
+On a measurable event \(B\), require an annulus
+\(\|M_\ell(u)\|\geq3/4\) only for outgoing rows reading \(D\).
+If \(F(gu)\geq e^{2\Delta} F(g^{-1}u)\) on \(B\), then
+\begin{equation}\label{eq:ym-regional-score-tail}
+ \frac{\int_B F\,dH_S}{\int F\,dH_S}
+ \leq \exp\bigl(2^{97}\beta d(g)-\Delta\bigr)
+ \qquad
+ \left(\beta\geq1,\quad 0\leq\beta'\leq\beta,\quad
+       0\leq t\leq\sigma_E\right).
+\end{equation}
+This holds at width \(4\beta\) for every finite prefix,
+any retained field, arbitrary held roots and every free set \(S\).
+No annulus is needed in the denominator. The positive weight
+and its two translations use the same held data.
+
+The reflection inequality at the midpoint \(u\) compares
+\(F(u)^2\) with \(F(gu)F(g^{-1}u)\), since the reflection
+of \(gu\) about \(u\) is \(g^{-1}u\).
+The exact source adds at most
+\(40|t\beta'|\,\text{\path{referenceHessianBudget}}\,d(g)\)
+to its logarithmic quadratic cost. The frozen source budget
+\( \sigma_E\,\text{\path{referenceHessianBudget}}\leq10^{-9}\)
+and \(2^{94}(4\beta+1)\) for the adjacent kernels give the
+coefficient in \eqref{eq:ym-regional-score-tail} after taking
+a square root. On \(B\) this gives
+\(F(u)\leq e^{2^{97}\beta d(g)-\Delta}F(gu)\).
+Integrate against the full Haar denominator, using positivity
+and invariance under the same product turn. The probability
+inequality is \path{setIntegral_div_le} of
+\ymprob{DensityTranslationTail}. Its sourced Wilson specialization
+is \path{wilson_annular_shift_ratio_tail} of
+\ymlean{WilsonRegionalScoreTail}. A shift ratio of this kind
+estimates a directional fluctuation without first locating
+a conditional minimum or assuming convexity on the full fiber.
+
+\paragraph{Physical curvature tests in an enlarged collar.}
+\label{par:ym-physical-collar-test}
+Fix a flat next field \(V\), including arbitrary torus holonomies,
+and use the rooted chart at its actual lift \(B\).
+Use the covariant curl \(C\) and the differential \(Q\) of the
+literal sixteen-path mean in target-relative frames.
+The coordinate trees are fixed. Set
+\(\lambda=\text{\path{wilsonReserve}}\).
+At every generated level the complete flat kinetic precision has
+the factorization \(C^* A C\) of
+\path{integerQuadratic_eq_generated} in \ymlean{WilsonKineticWindingFlat}.
+Here \(A\) is \(\lambda I\) plus the two squared row operators of the
+complete integer reference. When differentiating the transported curl
+row the variation of its transport multiplies a zero plaquette chord
+at \(B\). The derivative therefore keeps the flat transports of
+the covariant curl with their exact winding phases.
+The selected positive energy has precision \(C^*A_T C\) from
+the same rows restricted to its selected anchors.
+In particular \(0\leq A_T\leq A\).
+With \(0\leq u=t\beta'/\beta\leq\sigma_E\), the sourced reference is
+\[
+ P=C^*(A-u A_T) C+4Q^*Q .
+\]
+This reference includes the winding completion and all rooted
+and harmonic directions. The positive comparison is on the
+current conditional matrix. Its form bounds are
+\((\gamma/2)I\leq P\leq 6I\), where
+\(\gamma=\text{\path{uniformConditionalRate}}(4)\), by the
+generated conditional gap and \(u\leq1/2\).
+The compatible Cartan frames in \ymlean{SU2FlatGaugeTransport}
+conjugate the current Gaussian form to the neutral and charged
+conditional matrices by sitewise isometries. These bounds thus apply
+in the actual rooted chart.
+
+Use the projected sup torus metric for roots and plaquette bases,
+with next vertices located at their own bases. Let
+\(\|B\|_a\) be the maximum of the weighted absolute row and column
+sums of block operator norms, with weight \(e^{a d}\),
+also for rectangular matrices. The norm is submultiplicative
+by the triangle inequality. Put \(\omega=\eta_g/8\) and
+\(B_0=\text{\path{coefficientBudget}}\).
+The integer row coefficient bound gives
+\(\|A\|_\omega,\|A_T\|_\omega\leq\lambda+2B_0^2\).
+A curl reads four links, with at most six incidences per link.
+A block row has sum at most two and any link is read with
+total coefficient at most \(1/8\). Both stencils have projected
+range one. Thus \(b_C=6e^\omega,b_Q=2e^\omega\) bound the
+corresponding norms. In particular
+\[
+ B_P=b_C^2(2\lambda+4B_0^2)+4b_Q^2,\qquad
+ a=\tfrac12\text{\path{inverseDecayRate}}(\gamma/2,6,\omega,B_P),
+ \qquad N=\frac{196}{\gamma}\mathcal V_4(a)
+\]
+give \(\|P\|_\omega\leq B_P\), \(0<a\leq\omega\) and
+\(\|P^{-1}\|_a\leq N\) by \path{inverse_weighted_row} of
+\ymprob{LocalizedResolvent}. The root multiplicity is 49
+per coarse vertex. The inverse-entry bound applies separately
+to the neutral real direction and the charged complex pair.
+The same bound controls the norm of the resulting three-color
+block and persists under the sitewise isometries.
+Jaffard's exponential inverse theorem uses a discrete
+metric with uniform exponential counting sums and bounded
+\(\ell^2\) invertibility \cite[Proposition 2]{jaffard1990}.
+The finite quantitative inverse used here is the
+independently proved weighted-row estimate.
+
+For a nonempty seed set \(X\), write \(C_X\) for all six curl
+rows at each of its bases, in all three colors. Choose the free
+set \(S\) of roots within projected distance \(R\) of the seeds, with
+\[
+ M=3b_CN,\quad
+ B_{\rm tail}=M\bigl[b_C(2\lambda+4B_0^2)+4b_Q\bigr],\qquad
+ R=\left\lceil a^{-1}\log\bigl(128\max(1,B_{\rm tail})\bigr)\right\rceil .
+\]
+Let \(I_S\) denote the diagonal projection to those free roots.
+For any coordinate sign vector \(w\in\{-1,1\}^{18|X|}\) use the
+supported test \(v=I_S P^{-1}C_X^*w\).
+Its component sup norm is at most \(M\), its counting \(1\)-norm
+is at most \(18 M |X|\), and its squared \(2\)-norm is at most
+\(18M^2 |X|\). The exact residual identity for a real root field \(z\) is
+\begin{equation}\label{eq:ym-physical-collar-residual}
+  C_X z = C_X P^{-1}I_S Pz + T_C C z + T_Q Q z,\qquad
+  (T_C,T_Q)=C_X P^{-1}(I-I_S)
+                  \bigl(C^*(A-u A_T),4Q^*\bigr).
+\end{equation}
+For each row of \(C_X P^{-1}(I-I_S)\), every surviving column
+is at distance at least \(R\). The same separation holds for
+each such column against all the rows in \(X\).
+Passing from the three-dimensional block norms to scalar
+component sums costs at most three. This factor is already
+in \(M\), so the absolute row and column sums of
+\((T_C,T_Q)\) are at most \(B_{\rm tail}e^{-aR}\leq1/128\).
+If the off-seed curls and the block mismatch have component
+norm at most \(5/4\), take \(w\) to be the component signs of \(C_X z\).
+Separate the seed columns in the second term and use their
+column sums. When \(\|C_X z\|_1\geq (15/32)|X|\), this gives
+\begin{equation}\label{eq:ym-physical-collar-force}
+ \langle v,Pz\rangle
+ \geq (127/128)\|C_X z\|_1-(18/128)(5/4)|X|
+ > |X|/4 .
+\end{equation}
+All constants precede the volume, Gaussian depth, masks, holds
+and source. A held field can still have a large root link
+potential if its outgoing mismatch is unrestricted. Here the
+error is bounded by the physical curl and mismatch in the literal
+form on the right of \eqref{eq:ym-physical-collar-residual}.
+
+\paragraph{The first generated Wilson collar with quiet surrounding cells.}
+\label{par:ym-physical-collar-birth}
+Use \(W_1\) from one actual older Wilson integration, next
+retention \(V\) flat, and the free current \(R\)-collar \(S\) of
+the preceding test. At both steps the width is \(4\beta\).
+For \(p=p_0(1+\log\beta)^2\), \(\theta=p/\sqrt\beta\),
+fix \(p_0\geq1\) and \(b\geq0\). Take
+\(\beta-b\leq\beta'\leq\beta\), \(0\leq t\leq\sigma_E\), and use
+\[
+ F_A=W_1(U)K_{4\beta}(V\mid U)e^{t\beta'E_{1,T}(U)},\qquad
+ F_R=e^{-\beta'E_1(U)}K_{4\beta}(V\mid U)e^{t\beta'E_{1,T}(U)} ,
+\]
+where \(E_1=E^\natural\) is the complete first reference.
+Write \(Z_A,Z_R\) for their full integrals on the same \(S\),
+and \(\Lambda=W_1(U^0)e^{\beta'E_1(U^0)}\) at the erased-free
+trial \(U^0\) with the actual holds.
+
+Let \(B_X\) be the event of a plaquette chord at least
+\(\theta/2\) at each seed, all other cells' chords at most
+\(\theta\), and \(\|M_\ell(U)-V_\ell\|\leq\theta/2\) for all outgoing rows.
+Require also that the chords at the seed cells are at most
+\(5\theta\). This last condition follows from the cube
+identity when the seed bases have pairwise fine sup distance
+greater than one. For each marked face use a transverse cube
+based at the seed minus the transverse unit vector.
+The remaining five faces are based within radius one of the
+seed and at different bases from the seed. The ordered Bianchi
+product and the triangle inequality for quaternion chords
+give the \(5\theta\) bound.
+For these separated seeds the product \(b_X\) of the physical
+bad cutoffs at \(X\), good cutoffs off \(X\), and the smooth
+outgoing good cutoffs at radius \(\theta/2\) is supported on \(B_X\).
+The latter cutoffs are applied to the squared mean-to-target chord.
+
+Here one can choose \(\varepsilon=2^{-108}/\max(1,M)^2\).
+At a coupling floor before volumes, seed choices, arbitrary
+held fields, sources and frames, the full Haar activity satisfies
+\begin{equation}\label{eq:ym-physical-collar-activity}
+ \frac{\int_{B_X} F_A\,dH_S}{Z_A}
+       \leq e^{-\varepsilon p^2|X|/32},\qquad
+ \frac{\int b_X F_A\,dH_S}{\Lambda Z_R}
+       \leq e^{-\varepsilon p^2|X|/128}.
+\end{equation}
+For separated seeds the second bound holds for the sum of
+thermally scaled \(L^1\) norms of the density responses through
+order four at any prescribed collection of current rooted slots
+of size at most \(C_R|X|\), with its floor also allowed to depend
+on the fixed \(C_R\). The holds themselves need no logarithmic
+premise.
+
+\emph{Force on the event.}
+The pointwise theorem
+\path{rooted_link_chord_le_of_curvature_mean} in
+\ymlean{WilsonRegionalScoreTail} gives the link chord bound
+\(69r+s\) from a physical plaquette cap \(r\) and a
+mean-to-target chord cap \(s\). It uses the tree-gauge
+comparison to the anchored lift followed by the path-mean
+comparison to the actual retained lift. Here it gives
+link chords from \(B\) at most \(350\theta\). In the actual
+root coordinates write \(U_e=\exp(\theta z_e)B_e\) with
+\(\sup_e\|z_e\|\leq550\), using the principal quaternion
+angle. This follows on \(B_X\), even when the pinned fiber
+is initially specified by arbitrary group elements.
+Products of at most the fixed number of link letters give,
+uniformly there, \(c_p(U)/\theta=\|(Cz)_p\|+O(\theta)\)
+and \(\|M_\ell(U)-V_\ell\|/\theta=\|(Qz)_\ell\|+O(\theta)\).
+At large enough \(\beta\) the off-seed and mismatch components
+fit \(5/4\), and \(\|C_X z\|_1\geq(15/32)|X|\).
+Apply \eqref{eq:ym-physical-collar-force} with the source
+included in \(P\).
+
+The actual first directional score of \(G=-\log F_A\) obeys
+\[
+  D_v G(U)=\beta\theta\langle v,Pz\rangle+
+                   o(\beta\theta)\sum_e\|v_e\|,
+\]
+uniformly on these bounded normalized link logs. For the
+incoming term use \eqref{eq:ym-curved-older-first-row},
+with plaquette cap \(O(\theta)\). For \(E_1,E_{1,T}\), Taylor
+expand the ordered first derivative along the rooted log ray.
+The zero and first energy jets at \(B\) vanish. The
+Hessians are their complete flat form and its selected
+rows. In the remainder the sum over two further derivative
+slots on a word costs at most the square of its number of
+link occurrences, which fits the summable integer
+coefficient length moments. Together with the ordered-word
+estimates underlying \eqref{eq:ym-sourced-wide-contact-row}
+this gives \(O(\theta^2)\) per link for each energy derivative
+error. The difference \(\beta'-\beta\) in the main incoming
+precision costs \(O(b\theta)\) per link. The short outgoing
+classical kernel has the same Taylor estimate on its annulus,
+with quadratic form \(4Q^*Q\). Its exact remaining radial
+derivative is uniformly bounded there by the radial mean
+estimate and the fixed path length. These errors are
+\(o(\beta\theta)\) because
+\(\theta\to0\) and \(\beta\theta\to\infty\).
+
+Take the fixed turn on \(S\) with generators
+\(-\varepsilon\theta v\). Along the pair of arcs
+\(U_d=\exp(d\theta v)U\), \(|d|\leq\varepsilon\), the
+normalized logs are \(z+dv+O(\theta)\) componentwise.
+The constant is uniform since the normalized starting logs
+and the component sup norm of \(v\) are bounded before volume.
+All the involved kernels are evaluated at these actual
+translated fields. The term linear in \(d\) averages to
+zero in the symmetric score, and the bounded absolute rows
+of \(P\) and the counting \(1\)-norm of \(v\) pay the
+log-coordinate error. Hence at a uniform floor,
+\[
+ \tfrac12\log\frac{F_A(\exp(-\varepsilon\theta v)U)}
+                       {F_A(\exp(\varepsilon\theta v)U)}
+ \geq \varepsilon p^2 |X|/8 .
+\]
+The annulus for the translation holds at the initial event by
+\(\|M_\ell(U)-V_\ell\|\leq\theta/2\).
+Its quadratic cost in \eqref{eq:ym-regional-score-tail} is at most
+\(18\cdot 2^{96}\varepsilon^2 M^2 p^2|X|\),
+using \(\psi(e^a)\leq\|a\|^2/2\).
+Thus the price per sign vector is at most
+\(e^{-\varepsilon p^2|X|/16}\).
+The \(2^{18|X|}\) sign choices give the first part of
+\eqref{eq:ym-physical-collar-activity} at a larger floor.
+
+\emph{Matched denominator and ordered contacts.}
+If the event is nonempty, its pointwise link bound gives
+a fixed multiple of \(\theta\) for every held root's log.
+The actual law in the numerator on this fiber has the
+full-root bound \eqref{eq:ym-sourced-full-root-moment}
+with \(u_V=0\) and a fixed multiple of \(p^2\) for \(u_P\).
+The bound also applies under successive fixed root caps,
+with the same budgets for the original pins. Choose a cap
+\(K\theta\) using that multiple and then apply the argument of
+\eqref{eq:ym-curved-full-collar-normalization}.
+The actual cap losses cost at most \(-\log(1-q_\beta)\) per
+root with \(q_\beta\leq C e^{-p^2}\). On the cap the straight
+root arcs to the erased-free trial have plaquette cap
+\(O(K\theta)\). The first-response comparison gives a cost
+\(O_K(\beta\theta^{21/10}+(1+b)\theta)\) per free root.
+The source and outgoing kernel cancel in that pointwise
+comparison and remain in both partitions. Positivity gives
+\(Z_R^{\mathrm{cap}}\leq Z_R\).
+Thus \(Z_A/(\Lambda Z_R)\leq
+e^{o(1)|S|}\), with \(|S|\leq49(2R+1)^4|X|\).
+
+Through order four every nonzero Leibniz term for \(b_X\)
+still has all the witness and quiet tests in \(B_X\).
+The plateau makes the contacts vanish on the complementary
+strict ranges. Per derivative slot the short physical
+cutoffs have bounded incidence and polynomial cost in
+\(\theta^{-1}\). The kernels, older integral, matched
+multiplier and reference partition have polynomial relative
+derivatives in \(\beta\) from their complete global ordered
+rows, retaining the zero-mean kernel normalizers.
+The number of tested words adds only a fixed polynomial
+in \(1+|X|\). Since \(p^2\) grows faster than \(\log\beta\),
+these factors and the cap normalization fit the slack in
+\eqref{eq:ym-physical-collar-activity}. If the event is
+empty the cutoff density and these contacts vanish.
+These are bounds for a declared sector with an outgoing
+quiet cutoff and flat next retention. A connected
+expansion must localize the surrounding good factors, pay
+regions with failed outgoing tests, and account for coherent
+forcing at curved next retention and all later generated
+scores. The signed reserve asks for those additional bounds.
+
+\paragraph{Finite small collars and the integrated Wilson law.}
+\label{par:ym-physical-collar-interval}
+The wider-collar mode of the \href{https://github.com/godelclaw/MeTTapedia/blob/a9879df53c23b8f822151b5b26d06329c278d63d/tools/yang-mills/maxwell_cell_boundary.py}{cell checker}
+verifies the residual test for every central face on the original
+side-six current torus. It uses all 1296 momentum matrices
+in the first generated form \(H=P_1+4Q^*Q\).
+Take the 784 free roots with origins in \([-1,2]^4\), or
+the 1684 free roots in \([-2,2]^4\), modulo six.
+For each face \(q\) it produces a real rational test \(v_q\)
+supported in the collar, with \(\|v_q\|_2^2<16\).
+It bounds \(\|(Cz)_q-v_q^*H z\|\) by \(2/5\)
+for other-face and block caps \(15/32,15/32\) on the first
+collar. On the second collar the bound is \(12/25\)
+for caps \(1,1/2\). The statements hold for all rooted
+fields meeting the physical caps. Each real multiplier
+acts in all three colors with the same bound on vector norms.
+
+The checker proposes multipliers from the floating-point
+Dirichlet adjoint solve and a sparse linear programme.
+It rounds them to multiples of \(2^{-40}\). For every face
+it checks, using outward Fourier evaluation,
+the residual after subtracting the quiet curls, mismatch
+and supported precision row. The cube chains are checked
+by integer stencil arithmetic. They bound the untested
+central curls by five times the quiet cap.
+The primitive rooted mass estimate then gives
+\(\|z\|_\infty\leq203\cdot96\) for both cap pairs.
+This pays the entire absolute residual. The largest
+residual row sum is below \(2\cdot10^{-9}\).
+All interval inequalities here are checked outside Lean.
+
+At identity next retention the same translation proof gives a
+finite-collar version of \eqref{eq:ym-physical-collar-activity}
+for one seed.
+Use the corresponding two cap pairs for the group chords and
+the outgoing mean-to-target chords, multiplied by \(\theta\).
+For the sourced precision \(P=H-uP_T\) the finite test's
+additional error is at most \(4\cdot10^{-9}\|z\|_2\).
+Indeed the selected physical reference Hessian fits the
+frozen source Hessian budget. The group rooted-cost
+bound, the cube bound and
+\(\|M-1\|^2=(1-\|M\|)^2+2(\|M\|-\operatorname{Re}M)\)
+give \(\|z\|_2\leq40000\). For this estimate the two caps
+are at most one, the normalized classical action is at most
+\(96^2/2\), the inverse mass coefficient is \(65544\), and
+\(\|\log U\|^2\leq\pi^2\psi(U)/2\).
+The resulting debit is below \(1/6000\).
+At large \(\beta\) one of the six tested faces and six signed
+color axes gives scalar sourced score at least \(1/200\)
+in the normalized quadratic comparison.
+With turn amplitude \(2^{-112}\theta\), the half log-density
+gain is at least \(2^{-112}p^2/400\) and the Haar translation
+cost is at most \(2^{-112}p^2/4096\).
+The 36 tests give conditional mass at most
+\(36 e^{-2^{-121}p^2}\). The matched normalization and
+the same four-contact argument at this fixed geometry
+give a matched bound \(e^{-2^{-123}p^2}\) at a
+floor before the held data, source selection and frames.
+The first collar handles the quiet cap of the six-link
+forcing example for all such holds. The second permits
+the full good-cell support on the other plaquettes.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -66630,14 +67012,26 @@ and \path{scaled_regional_minimum} give
 \eqref{eq:complete-cell-forced-minimum}, using the integer stencil data in
 \ymlean{MaxwellCellBoundaryData}. The collar dual bound
 \eqref{eq:finite-good-collar-certificate} is an external rational
-calculation, not one of these Lean statements. The volume-uniform,
-generated-law good-collar comparison remains open.
+calculation outside Lean. The enlarged residual bounds in
+\hyperref[par:ym-physical-collar-interval]{the first-generated collar tests}
+use verified intervals on all six faces.
 The first-generated Schur and six-link calculation uses the
 interval mode of the same checker. The nonlinear transfers
 in \hyperref[par:ym-primitive-nonlinear-forced-cell]{the forcing tests}
 use the exact Wilson tangent and the full compact Haar integrals.
 The limit \eqref{eq:ym-first-marginal-no-collar-birth} uses the
 matched reference Hessian and both original normalizers.
+
+\ymlean{WilsonRegionalScoreTail} proves
+\path{rooted_link_chord_le_of_curvature_mean} and
+\path{wilson_annular_shift_ratio_tail}. The first compares the
+actual gauge-fixed field with the actual retained lift. The
+second uses the full regional normalization for every finite
+Wilson prefix and assumes a lower bound on the translated
+density ratio on the event. The sourced residual and the
+nonlinear gain in \eqref{eq:ym-physical-collar-activity}
+are analytic applications, with the displayed quiet-sector
+hypotheses and exactly one older integration.
 
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},

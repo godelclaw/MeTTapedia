@@ -4308,8 +4308,16 @@ The fixed six-link region can be forced after one actual Wilson
 integration, even with quiet holds and the correct reference Hessian.
 The interval certificate verifies the generated quadratic minimum,
 and the manuscript transfers it to the full group law at fixed
-geometry. The connected support reconstruction at curved holds and
-the signed reserve remain open.
+geometry. [WilsonRegionalScoreTail.lean](WilsonRegionalScoreTail.lean)
+bounds the gauge-fixed link chord from physical curl and path-mean
+chords. Its finite Haar translation tail uses the exact sourced
+regional density, with an annulus only on the turned support.
+The paper uses the complete kinetic inverse to give a first-generated
+birth price before volume and flat retained holonomy in the sector
+with quiet surrounding cells and outgoing means. Interval replay
+covers all six central faces for the wider finite collars. The
+connected-sector reconstruction, curved-retention forcing and signed
+reserve remain open.
 
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the
