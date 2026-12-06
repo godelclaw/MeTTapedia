@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fdcd5d515b070ec557fc2bbfadb0665963a18c81/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/99b34310760c19297bbaea1fdac8e2d7a8c50bfe/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -337,6 +337,12 @@ face marks. The full actual and reference divisors and the original
 mass-weighted signed terms enter
 \eqref{eq:ym-joint-mixed-pressure-product} and
 \eqref{eq:ym-joint-mixed-raw-signed}.
+A smooth outgoing alignment test certifies thermal relative roots.
+A localized exterior factor pays the mixed pressure pointwise on the broad
+guard and has a summable restoration Hessian
+\eqref{eq:ym-alignment-root-guard}--\eqref{eq:ym-alignment-restoration-row}.
+The remaining between-sector variance can be tested by one new cutoff
+given the preceding labels \eqref{eq:ym-sector-score-innovations}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -52192,6 +52198,216 @@ The fixed-boundary connected activity norm and the signed
 conditional-mean covariance of the reconstructed sectors remain
 requirements for the full selected-current reserve.
 
+\paragraph{Outgoing alignment and the fixed-boundary pressure.}
+\label{par:ym-alignment-boundary-pressure}
+For an outgoing row \(\ell\), let \(P_\epsilon(U)\) be its
+sixteen ordered paths with endpoint connectors and let \(M_\ell(U)\)
+be their quaternion mean. Use the actual positive alignment cost
+\[
+ d_\ell(V,U)=1-\langle V_\ell,M_\ell(U)\rangle
+     =\tfrac1{32}\sum_\epsilon\|P_\epsilon(U)-V_\ell\|^2 .
+\]
+It is a polynomial in the group coordinates and gauge invariant,
+including at \(M_\ell=0\). The anchored path is one of its sixteen
+terms, so the potential of its difference from \(V_\ell\) is at most
+\(16d_\ell\). The relative fine-link triangle inequality and the
+eight-face local reconstruction give
+\begin{equation}\label{eq:ym-alignment-root-guard}
+  N_e(V,U)\leq128\sum_{f\in{\cal N}(e)}\psi_f(U)+32 d_{\bar e}(V,U).
+\end{equation}
+Here \(\bar e\) is the containing coarse cell and direction of \(e\).
+In \ymlean{WilsonOutgoingBoundarySource}, set \(G_\ell=P((d_\ell-\delta)/\delta)\)
+with the polynomial \(P\) of the physical cutoff and
+\(\delta=\theta^2/8\). The conditions \(G_{\bar e}>0\) and
+\(\psi_f\leq\theta^2/2\) on \({\cal N}(e)\) imply
+\(N_e\leq520\theta^2\) and relative angle at most
+\(\pi\sqrt{260}\,\theta\). They can be tested on the aligned-free
+trial to certify the held-angle part of the broad halo using boundary
+reads alone. The raw physical cutoff remains a function of \(U\).
+For the flat held example of \eqref{eq:ym-flat-held-negative-reserve},
+the row \(M=(7b+1)/8\) at the evaluation point has real part
+\(-5/16\), hence \(d=21/16\). This row fails the alignment test for
+\(\theta\leq1\).
+
+Summing the auxiliary labels \(G_\ell,1-G_\ell\) gives one
+for every \(U,V\), with the original physical sector left in the
+integrand. If \(k_{\ell,\epsilon}\) is the path velocity budget
+including the retained-link velocity, differentiation of the squared
+chords gives \((D d_\ell)^2\leq 2d_\ell\sum_\epsilon k_{\ell,\epsilon}^2/16\).
+On the cutoff transition \(d_\ell<2\delta\). With \(A,B\) the
+fine and retained Lie velocities, the original path incidence gives
+\begin{equation}\label{eq:ym-alignment-label-score}
+    \sum_Y\frac{(D w_Y)^2}{w_Y}
+       \leq \frac{25000}{\delta}\bigl(257\|A\|_2^2+2\|B\|_2^2\bigr),
+       \qquad \sum_Y D w_Y=0 .
+\end{equation}
+Here \(w_Y\) is the product weight of exactly the bad alignment
+labels \(Y\), and zero masses contribute zero. Lean gives this
+bound for simultaneous Lie rotations. It also bounds the
+pinned expectation of \(\prod_{\ell\in Y}(1-G_\ell)\) by the
+original normalized outgoing moment times
+\(\exp(-t s\delta |Y|)\) when the exponential source is \(t s\sum_Y d_\ell\).
+In the signed derivative the auxiliary label score has mean zero
+conditional on \(U,V\). Its conditional second moment is the left
+side of \eqref{eq:ym-alignment-label-score}. For the complete label law
+this same term occurs in the mean log contact and cancels in the signed
+identity. After division by \(\beta\) its separate bound is of order
+\(p^{-2}\) in counting mass. The covariance of the original
+conditional-mean score involves the conditional laws.
+
+\emph{The local debit and its exact restoration.}
+Use the actual and completed divisors in
+\eqref{eq:ym-joint-mixed-local-pressure}, at the same fixed mask
+and source \(Q\). In region \(i\) let \(P_i\) be the marked faces
+and \(Y_i\) the marked outgoing rows. Write \(A_i^{\rm m}=P_i\sqcup Y_i\)
+for the typed mark labels. In the definition of \(B_i\) and the
+partitions \(Z_{X,i}(v)\), use these anchors and
+the insertion \(\beta v H_i\),
+\[
+    H_i=\sum_{f\in P_i}c_f^2+\sum_{\ell\in Y_i}d_\ell .
+\]
+The sets of face anchors are pairwise disjoint, as are the sets of
+row anchors. The masks may overlap. The outgoing support
+inequality in \ymlean{WilsonOutgoingBoundarySource} bounds the
+second sum by one fourth of the total relative potential on its
+actual root reads. Each outgoing row has at most 32 reads within
+a fixed projected stencil. The free-root coefficient \(96\) in
+the physical source bound can thus be increased to \(97\) on the
+union of the reads. There are at most \(32|A_i^{\rm m}|\) free
+reads, and the deterministic term is at most \(20e^{a d_*}B_i\),
+with \(d_*\) covering both stencils. For \(a,\sigma,C_g\) the
+common shell rate, free source rate and shell moment constant,
+one can take \(C=e^{a d_*}(20+3104 C_g/\sigma)\) for
+\[
+    0\leq\log R_i^X\leq Cv(|A_i^{\rm m}|+\beta B_i),\qquad 97v\leq\sigma .
+\]
+Only the uncut zero-additional-mark partition needs the shell
+moment. Choose \(v>0\) before volume and all masks.
+
+Let \(B_i^{\,r}\) truncate each exponential row to distance \(r\)
+of its typed anchor and put \(d_i^{\,r}=Cv\beta B_i^{\,r}\).
+The compact bound on both potentials is two. Per projected site
+there are at most six retained faces and 64 held current roots.
+For \(r\geq (2/a)\log(1+256\beta V_4(a/2))\), the tail satisfies
+\(\beta(B_i-B_i^{\,r})\leq |A_i^{\rm m}|\).
+Consequently, pointwise in the exterior,
+\begin{equation}\label{eq:ym-alignment-compensated-pressure}
+     1\leq R_i^X,\qquad
+     e^{-d_i^{\,r}}R_i^X\leq e^{2Cv|A_i^{\rm m}|},\quad X=A,R .
+\end{equation}
+The compensator reads only retained references and held relative
+coordinates in these finite halos. At a fixed exterior the equality
+\(a_i=e^{d_i^{\,r}}\widetilde a_i\), with
+\(\widetilde a_i=e^{-d_i^{\,r}}a_i\), preserves the original
+regional denominator and the original marked law. The negative log
+Hessian of the original mass is that of the compensated mass minus
+\(D^2 d_i^{\,r}\). Its conditional variance is unchanged because the
+first derivative of \(d_i^{\,r}\) is fixed on the interior.
+The source-modified group minima are retained where they occur.
+
+In the raw density \(a_i\) include the original bad-cell factors on
+\(M_i\), the bad alignment factors on \(Y_i\), and
+\(A_{i,0}/(\Lambda_i Z_{R,i}(0))\). Take all six faces at each
+cell in \(M_i\) as \(P_i\). Put \(m_i=|M_i|+|Y_i|\geq1\).
+Keep the broad halo and the size bound of
+\eqref{eq:ym-reverse-local-reference-cost}, with \(m_i\) used in
+the size bound and the additional read slots declared. Nonzero
+contacts through order four require
+\(\beta H_i\geq p^2(|M_i|/4+|Y_i|/8)\) by the constant plateaus
+and their vanishing jets. The squared relative score of the joint
+cutoff is bounded by the sum of its binary Fisher terms via
+\path{bernoulliFisher_finsetProd_le}. At a positive cutoff all
+the witnesses hold. The ratio uses zero at its zero mass.
+For the compensated density each derivative of \(d_i^{\,r}\)
+costs a fixed polynomial of \(\beta,m_i,1+r\) through four
+orders. The literal normalizer derivatives have the polynomial
+bound of \eqref{eq:ym-reverse-normalized-cutoff-four}.
+The absolute thermal jets and the mass-weighted absolute
+contact and variance, with the original definition of
+\(N^\sharp\) applied to \(\widetilde a_i\), cost a fixed
+polynomial times
+\[
+  \exp(-vp^2m_i/8+\xi_\beta |D_i|)\, e^{-d_i^{\,r}}R_i^A .
+\]
+At the common floor the polynomial and \(\xi_\beta|D_i|\)
+can spend \(v p^2 m_i/16\), since the halo is logarithmic
+and \(p=p_0(1+\log\beta)^2\). Now \(|A_i^{\rm m}|\leq6m_i\),
+so \(p^2\geq384C\) and \eqref{eq:ym-alignment-compensated-pressure}
+give \(\widetilde N_i^\sharp\leq e^{-vp^2m_i/32}\)
+pointwise under the broad guard. The smaller thermal halo
+at the marked anchors is unnecessary for this compensated
+bound. The auxiliary rows have their own price, with physical
+seed count \(|M_i|\).
+
+In a restored product with disjoint typed anchors the coefficient
+on each retained or held potential is at most \(CvB_0\beta\),
+with \(B_0=128V_4(a)\) by the same column summation.
+For variations in the independent held roots and the retained
+links the absolute second response of the restoration exponent is
+at most
+\begin{equation}\label{eq:ym-alignment-restoration-row}
+    CvB_0\beta\bigl(\|A_{\rm held}\|_2^2+24\|B\|_2^2\bigr).
+\end{equation}
+Each held root is a single group potential. A retained plaquette
+has four link velocities, with squared sum bounded by four times
+the sum of squares, and each link is incident to at most six
+faces. This includes the ordered contacts on the same variable.
+Reducing \(v\) to \(24CvB_0\leq\gamma/64\) spends at most
+\(\gamma\beta/64\) on this restoration Hessian in counting
+mass. The exact restoration also enters the conditional mean
+scores of the complete sectors. Products of compensated regional
+tests have pointwise prices, while the induced interactions in
+the divisors and the connected covariance across sectors require
+their own spatial estimates.
+
+\emph{A test of the remaining implication.}
+In a finite set of sites let a common Bernoulli variable of
+parameter \(1/2\) select between all labels zero and independent
+bad labels of parameter \(q\in(0,1)\). Every nonempty prescribed
+bad pattern \(S\) has probability \(q^{|S|}/2\), yet for distinct
+sites the covariance of the two bad indicators is \(q^2/4\),
+independent of distance. The absolute covariance row grows
+with volume. This probability example identifies the need for
+a connected comparison of the actual sector-conditioned score
+means in addition to the pattern estimates.
+
+\emph{The one-label covariance test for the signed reserve.}
+Fix the actual full conditional law \(\pi\) and a directional
+action score \(S_h=D_h g\), including the exact normalizers.
+At the evaluation field, sample the physical and auxiliary labels
+independently given the group variables, with their literal
+probabilities. Write \(G_i\) for the next good probability,
+\(\Gamma_{<i}\) for the preceding labels and \(\pi_{<i}\) for their
+conditional group law. Its density is the original conditional density
+times exactly the preceding cutoff product divided by its mass.
+Put \(\bar g_i=\mathbb E_{\pi_{<i}}G_i\).
+Revealing the next label changes the conditional action-score mean
+by \(\operatorname{Cov}_{\pi_{<i}}(G_i,S_h)/\bar g_i\) on the good
+branch and by its negative divided by \(1-\bar g_i\) on the bad
+branch. The changes have conditional mean zero, and their cross
+products at different steps average to zero. Consequently
+\begin{equation}\label{eq:ym-sector-score-innovations}
+  \operatorname{Var}_{\Gamma}\!\left(\mathbb E[S_h\mid\Gamma]\right)
+     = \sum_i \mathbb E_{\Gamma_{<i}}
+          \frac{\operatorname{Cov}_{\pi_{<i}}(G_i,S_h)^2}
+               {\bar g_i(1-\bar g_i)} .
+\end{equation}
+Deterministic labels contribute zero. This uses the action score at
+the evaluation field with the cutoffs fixed for this score alone.
+The derivative of the actual label weight contributes the additional
+conditional mean of its label score. Its variance is at most the
+unconditional squared label score by Jensen, and the latter is paid
+by the physical and auxiliary Fisher rows. With retention fixed,
+the independent current-root direction extends by zero to the fine
+links. The sixfold face incidence and
+\eqref{eq:ym-alignment-label-score} give combined information at most
+\(52458400\,\beta\|h\|_2^2/p^2\). Choose \(p^2\geq32\cdot52458400/\gamma\).
+If the right side of \eqref{eq:ym-sector-score-innovations} is also
+at most \(\gamma\beta\|h\|_2^2/32\), the two scores together cost at most
+\(\gamma\beta\|h\|_2^2/8\) in the between-sector variance.
+The criterion asks for an average over the actual preceding label
+law, retaining the original preceding sector masses.
+
 \paragraph{Retained density change for a sourced reverse mark.}
 \label{par:ym-sourced-reverse-original-marginal}
 Let \(W_A=W_2\exp(Q+\beta\sum_q\zeta_q c_q^2)\), with the
@@ -73124,6 +73340,17 @@ comparison the root test uses the supported connected activities
 of the detached groups at fixed protected profiles. The two
 large profile measures enter the later exact average
 \eqref{eq:ym-protected-window-partition}.
+Theorems~2--3 express the truncated two-root quantity through a
+connected cluster and bound it with vertex weights \(e^b\) and
+bond weights \(e^c\). The decay statement requires
+\(|1+\zeta e^c|\leq1\) and the analogue of the integral criterion
+with \(e^b\,d|\mu|\) and \(|\zeta|e^c\).
+In a hard-core application a bond weight can be zero in the exponent
+on incompatible pairs and spatial length carried in the supported
+activities. The pressure in \eqref{eq:ym-alignment-compensated-pressure}
+controls separate marginal tests. Applying the correlation theorem
+would require an exact compatible-family representation of the
+restored densities and a joined activity budget for the score marks.
 Borgs and Koteck\'y \cite[Sections~2--3 and Theorem~3.2]{borgs-kotecky-finite-scaling}
 derive finite-size coexistence estimates from a periodic contour
 representation with two ground state labels, exponential decay of the

@@ -1943,8 +1943,10 @@ charges arbitrary retained and held values by spatial distance.
 [Outgoing boundary sources](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonOutgoingBoundarySource.lean)
 use this charge in the shared exterior law, which pays
 products of normalized regional outgoing moments without a source-rate
-loss in the number of regions. The manuscript also gives a four-response
-bound for normalized outgoing cutoff densities at fixed depth.
+loss in the number of regions. The smooth alignment labels give a
+thermal root guard and an exact score bound. The manuscript pays
+the four responses of compensated mixed marks at fixed boundary
+on the broad guard and keeps the original restoration terms.
 [Overlapping Wilson slabs](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedOverlap.lean)
 have a strict fourth-order matched normalization pressure despite
 agreement of the full quadratic minima. The manuscript characterizes

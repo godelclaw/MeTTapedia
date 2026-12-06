@@ -5322,6 +5322,12 @@ zero means. `fixedLaw_marked_outgoingMoments_le` bounds products of the
 exact conditional source ratios in their common exterior law at a
 single source rate, with arbitrary overlaps among held sets and
 distinct outgoing rows. The entropy and rate depend on history depth.
+`noiseEnergy_le_of_alignmentGood` controls the relative root by up to
+eight nearby face checks and one smooth outgoing check. The auxiliary
+labels sum to the original density, have a volume-uniform information
+bound and have an explicit price under the pinned normalized law. The
+manuscript charges mixed face and outgoing marks at fixed boundary by a
+finite exterior factor, with the original factor restored and differentiated.
 [WilsonMatchedOverlap](WilsonMatchedOverlap.lean) checks the full
 quadratic minimizers and strict positive fourth-order pressure
 coefficients for two overlapping current slabs, their union, and
