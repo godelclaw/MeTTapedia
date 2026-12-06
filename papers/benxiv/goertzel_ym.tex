@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d7908d41d1092910e94d36cefc81409b3777321a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6b344940a90905924677a2fa18c6f5da4780070b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d7908d41d1092910e94d36cefc81409b3777321a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -320,6 +320,10 @@ even at regular held plaquettes with the exact outgoing kernel
 \eqref{eq:ym-cutoff-transverse-cusp}. The original sector mass
 pays the singular response in the one-link fiber
 \eqref{eq:ym-cutoff-transverse-weighted-signed}.
+Summing the original probabilities of the moving cutoff labels gives a
+volume-uniform squared-score bound under the actual third Wilson
+marginal \eqref{eq:ym-physical-label-fisher-third}. The same estimate
+in a fixed-retained core uses local occupation in its own law.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -50989,6 +50993,193 @@ partition. The averaged witness estimate and the uncut
 isolated-core comparison address different factors of the
 frozen activity.
 
+\paragraph{Squared scores of the original physical label law.}
+\label{par:ym-physical-label-information}
+At a current field \(V\) let \(g_x\) be the original good-cell
+probability, the product of the six good plaquette cutoffs based
+at \(x\). Write \(C_B\) for the conditional probability of exactly
+the bad-cell set \(B\). The labels have their original product law
+given \(V\). A prime denotes the simultaneous physical rotation
+\(V\mapsto\operatorname{rotate}(V,th)\), differentiated at zero.
+On each positive-weight sector set \(\xi_B=C_B'/C_B\), with zero
+on the other sectors. The endpoint derivatives of the cutoff
+vanish. The finite product rule and independence give
+\begin{equation}\label{eq:ym-physical-label-fisher}
+ \sum_B C_B\xi_B=0,\qquad
+ \mathcal I_h(V)=\sum_B C_B\xi_B^2
+      =\sum_x\frac{(g_x')^2}{g_x(1-g_x)}.
+\end{equation}
+A deterministic cell contributes zero. The squared-score calculation
+and the contraction of this information when taking conjunctions of
+face labels are checked by \path{cutoffLabelScore_moments} and
+\path{bernoulliFisher_finsetProd_le} in \ymprob{CutoffAvoidance}.
+
+For the face cutoff \(P(z)\) and \(0\leq z\leq1\),
+\(P\geq(1-z)^5\), \(1-P\geq z^5\), and
+\(P'=-630z^4(1-z)^4\). Consequently
+\((P')^2/[P(1-P)]\leq630^2/64\) through the transition, with zero
+contribution on the plateaus. The ordered plaquette word has chord
+speed at most \(\sum_{\ell\in\partial f}|h_\ell|\).
+On the transition the square-chord argument has speed at most
+\(8/(3\theta)\) times this sum. Thus the original information satisfies
+\begin{equation}\label{eq:ym-physical-label-fisher-local}
+ \mathcal I_h(V)\leq\frac{176400}{\theta^2}
+   \sum_f \mathbf1_{c_f(V)>\theta/2}\sum_{\ell\in\partial f}|h_\ell|^2.
+\end{equation}
+Here \(c_f\) is the chord of the full group holonomy. For any finite
+law \(\nu\) the integral is bounded by the same sum with each
+indicator replaced by its \(\nu\)-mass.
+Taking each indicator at most one yields a pointwise bound by
+\(1058400\theta^{-2}\sum_\ell |h_\ell|^2\), using the six plaquette
+incidences of each link. At the thermal radius this costs
+\(1058400\,\beta/p^2\) times the squared link norm, including under
+any normalized fixed-retained law.
+The associated bilinear form, in fixed unit rotation frames, couples
+only links read by a common cell, as seen by polarizing
+\eqref{eq:ym-physical-label-fisher}. A row uses at most \(6\cdot24\)
+links at torus sup distance at most one. For spatial rate \(a\geq0\),
+its weighted absolute row sum is at most
+\(12e^a\cdot1058400/\theta^2\) by Cauchy--Schwarz and the operator
+norm bound. This support statement holds after integration with any
+probability law on the field.
+
+Take the original third normalized Wilson marginal \(\mu_3\), with
+all three kernel widths at least \(4\beta\). The singleton
+occupation bound uses the plaquette action \(c_f^2/2\) and gives,
+for every volume,
+\begin{equation}\label{eq:ym-physical-label-fisher-third}
+ \mathbb E_{\mu_3}\mathcal I_h\leq\frac{1058400}{\theta^2}
+ e^{H_3-u_3\beta\theta^2/8}\sum_\ell |h_\ell|^2.
+\end{equation}
+For any \(\epsilon>0\), choose \(p_0\geq1\) with
+\(u_3p_0^2/8\geq\log(1058400 e^{H_3}/\epsilon)\). At
+\(\theta=p/\sqrt\beta\) and \(p\geq p_0\), this pays the full
+label variance by \(\epsilon\beta\sum_\ell |h_\ell|^2\).
+The ordered word bound and the weighted integration are checked in
+\ymlean{WilsonFieldPartition} and \ymlean{WilsonRetainedOccupation}.
+
+The same information is the mass-weighted cutoff contact. The cutoff
+has flat jets through order two at both endpoints, so \(C'_B=C''_B=0\)
+where \(C_B=0\). Since \(\sum_B C_B''=0\),
+\(\sum_{B:C_B>0} C_B[-(\log C_B)'']=\mathcal I_h\).
+For a smooth unlabelled action \(g\), the joint score of the
+negative log weight is \(S-\xi_B\), where \(S=g'\). Its cross
+term vanishes by conditioning on the field. Thus the two additions
+to the signed marginal Hessian are identical and cancel, with all
+normalizations retained. Conditioning on the sector gives a useful
+absolute estimate as well. If \(q_B=\int C_B\,d\nu\) under an
+arbitrary unlabelled probability law and \(\nu_B=C_B\nu/q_B\) on
+the positive-mass sectors, then
+\begin{equation}\label{eq:ym-physical-label-mixed-score}
+ \sum_{B:q_B>0}q_B\,\big|\operatorname{Cov}_{\nu_B}(S,\xi_B)\big|
+    \leq \sqrt{\operatorname{Var}_{\nu} S\;\mathbb E_{\nu}\mathcal I_h}.
+\end{equation}
+This follows from Cauchy--Schwarz first within sectors and then
+across sectors, followed by total variance. For example, on a
+fixed-retained uncut core with the smaller halo of
+\eqref{eq:ym-reverse-local-mark-moment} on every plaquette meeting
+the rotation support, the singleton witness probabilities are at
+most \(e^{-7vp^2/32}\) there. Applying
+\eqref{eq:ym-physical-label-fisher-local} gives the corresponding
+weighted score payment in that core. Controlling the connected
+fixed-retained activity throughout the full boundary class requires
+an estimate with the supports and normalizations of its actual law.
+
+\emph{Higher raw label responses with the original masses.}
+Use a word \(I\) of \(k\) ordered unit link rotations, \(1\leq k\leq4\),
+with independent scalar parameters for the slots. Write \(D_I\) for
+the corresponding mixed derivative at zero. Retain the slot order
+on every link, including repeated links. Refine the cell labels to
+independent face labels given the current field, then recover each
+cell's good event as the conjunction of its six face-good events.
+For a face label probability \(w\), put \(r_J(w)=D_Jw/w\) on its
+positive support and zero at \(w=0\), for a nonempty subword \(J\).
+The ordered word derivative vanishes if a requested link is absent.
+For the face chord every nonempty mixed derivative of a word in
+its reads has norm at most one. Each scalar parameter occurs once
+in the ordered holonomy, with the reversed product and signed
+generators when that link slot is inverted.
+In the transition region \(\theta/2<c_f<\theta\), the differentiated
+square chord is a sum of inner products over subsets of the slots.
+With \(0<\theta\leq1\) this bounds the argument derivative of order
+\(j\) by \(4^j\theta^{-j}\). At order one use the factor of
+\(c_f\leq\theta\) from the undifferentiated chord. At \(j\geq2\)
+the sum of inner products is at most \(2^j\), and
+\(\theta^{-2}\leq\theta^{-j}\).
+
+For \(m=|J|\) let \(M_m=2000000\cdot4^m|\mathcal P([m])|\).
+The cutoff power bound in \ymanalysis{PolynomialCutoff}, the
+reflection of the polynomial for the bad face label, and the
+finite partition chain rule give
+\( |D_J w|\leq M_m\theta^{-m}w^{1-m/5} \)
+on the transition whenever all the links of \(J\) are face reads.
+Outside it the derivative vanishes. For \(1\leq q\leq5/k\) the
+face-label \(q\)-moment is bounded by
+\(2(M_m\theta^{-m})^q\) on that support, since each summand carries
+the nonnegative power \(w^{1-qm/5}\).
+The product rule assigns each slot \(i\in I\) to a face \(a(i)\)
+reading its link. Write \(R_a=\operatorname{im}a\),
+\(m_f=|a^{-1}(f)|\), and let \(E_a\) be the field event that every
+face in \(R_a\) lies in its transition. The raw sector derivative
+divided by its weight is the conditional mean of the corresponding
+face-label response given the cell labels. This follows by
+differentiating the finite sum defining the coarsened label weights.
+The zero-weight terms have flat jets through degree four.
+Conditional Jensen, independence of face labels given the field
+and Minkowski therefore give, for every probability law \(\nu\),
+\begin{equation}\label{eq:ym-ordered-label-raw-moment}
+ \left\|\frac{D_I C_B}{C_B}\right\|_{L^q(\nu(dV)C_B(V))}
+ \leq \theta^{-k}\sum_a
+    2^{|R_a|/q}\,\nu(E_a)^{1/q}\prod_{f\in R_a} M_{m_f}.
+\end{equation}
+There are at most \(6^k\) assignments. Under \(\mu_3\) each
+\(\nu(E_a)\) is bounded by
+\(\exp[(H_3-u_3\beta\theta^2/8)|R_a|]\) by the actual simultaneous
+plaquette occupation theorem. Under any conditional law each
+\(\nu(E_a)\leq1\); localized occupation bounds in that law improve the
+corresponding terms. A bounded insertion supported on an event of
+small joint mass also gains that mass to the power \(1-1/q\) by
+H\"older when \(q>1\). These estimates are analytic and retain the
+literal uncut reference and original moving-label probabilities.
+
+For an elementary regional insertion with actual integrand \(A\)
+and the prescribed uncut reference divisor \(Z_R\), use
+\(\nu_A=A\,dH/Z_A\). On an event of sectors of joint mass \(b\)
+under \(\nu_A(dV)C_B(V)\), a term with \(j\leq k\) derivatives
+on a label factor retains \(b^{1-j/5}\) if the remaining smooth
+response of \(A/Z_R\) relative to \(A/Z_R\) is bounded pointwise.
+For \(j=0\) the factor is \(b\). The full Leibniz term also retains
+the factor \(Z_A/Z_R\) and the smooth response bound. This is obtained
+by writing the integral in the original joint law and applying
+\eqref{eq:ym-ordered-label-raw-moment}. The needed connected estimate
+must pay that reference ratio, the probability of the specified
+witnesses at the fixed regular boundary, and all interface factors
+in the declared support norm.
+
+The exponent \(5/k\) is sharp for a uniform fieldwise bound.
+At the zero of the good cutoff the leading term is
+\(126(1-z)^5\). In one cell a link based at \(x+e_\nu\) in direction
+\(\mu\ne\nu\) can cross the cutoff chord with nonzero speed, with
+all other links at identity. Only its \((\mu,\nu)\) face based at
+\(x\) changes among the six face probabilities of that cell.
+The good cell probability then vanishes to order five, so its
+contribution to the \(q\)-moment of the order-\(k\) score grows
+as a positive constant times \((1-z)^{5-qk}\). Jensen applied to
+this one-cell projection transfers the divergence to the full
+label moment when \(q>5/k\). Thus a second-moment requirement
+for the third and fourth raw label responses would fail even
+on this ordered Wilson stencil.
+The same stencil can hold the four face links fixed in a regular
+boundary with \(c_f^2=7\theta^2/16\). Then \(z=1/4\), and the
+single-cell information along the held link rotation is at least
+\(4(P'(1/4))^2(399/144)\theta^{-2}\) for \(0<\theta\leq1\).
+Indeed \((z')^2=64c_f^2(1-c_f^2/4)/(9\theta^4)\) and the
+binary denominator is at most \(1/4\). Any free variables outside
+the reads of this cell leave the lower bound unchanged. An
+exponential occupation price for every face in a moving regular
+boundary therefore requires further restrictions or a compatible
+source debit. The pointwise thermal score bound remains available.
+
 \paragraph{Isolated reverse cores with their affine source debit.}
 \label{par:ym-isolated-core-source-debit}
 Keep the fixed-next-target core variables, Haar measure, aligned
@@ -68783,6 +68974,14 @@ and signed estimates at two and three cutoffs are analytic.
 The uncut mass and signed response bounds are
 \eqref{eq:ym-cutoff-transverse-uncut} and
 \eqref{eq:ym-cutoff-transverse-weighted-signed}.
+\ymanalysis{PolynomialCutoff}, \ymprob{CutoffAvoidance} and
+\ymlean{WilsonFieldPartition} check the scalar, product-label and
+physical plaquette bounds in \eqref{eq:ym-physical-label-fisher-local}.
+\path{thirdLaw_thermal_sectorFisher_le} in
+\ymlean{WilsonRetainedOccupation} checks the uniform thermal estimate
+in the third normalized Wilson marginal. The signed cancellation and
+mixed-score bound \eqref{eq:ym-physical-label-mixed-score} follow
+analytically with the original sector probabilities.
 \ymanalysis{QuadraticInterpolation} verifies the quadratic
 endpoint estimate when the initial face velocity vanishes.
 \mbox{\path{prod_softened_le_of_inward}} in \ymprob{CutoffAvoidance}
@@ -72214,6 +72413,11 @@ joint chart costs and a compact product Haar support to justify that
 differentiation. The vanishing older-coordinate contacts additionally
 use the Haar integration-by-parts identity. The conditional covariance
 in that signed identity is evaluated at the specified observation.
+In \eqref{eq:ym-physical-label-fisher}, the physical field is held
+fixed for the finite sum over the auxiliary cutoff labels. Their total
+mass is one. Zero-weight label contacts are handled using the flat
+endpoint jets of the actual cutoff. The signed cancellation is the
+same differentiation identity on this finite label sum.
 The adjacent conditional mean in \eqref{eq:crossing-older-score}
 uses the same first-score identity of Louis's equation (3.1).
 The derivative is along a physical Wilson output curve, with a

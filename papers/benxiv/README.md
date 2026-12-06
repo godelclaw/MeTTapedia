@@ -1799,7 +1799,14 @@ twelfth-power factor in both original partitions. Its cancellation
 bounds the signed physical response near tangency. A third transverse
 cutoff gives an unbounded relative first response with the actual
 normalized outgoing SU(2) kernel and regular held plaquettes. The
-same uncut reference retains the small four-response cutoff mass. On dense periodic
+same uncut reference retains the small four-response cutoff mass.
+Summing the exact moving label probabilities controls the squared
+cutoff score by physical plaquette occupation. The third normalized
+Wilson marginal gives a volume-uniform thermal bound. At fixed
+retention the bound is pointwise and conditional occupation of the
+rotation's plaquettes improves it. The analytic estimate for the
+order-`k` raw response uses sharp `L^(5/k)` moments for `1 <= k <= 4`.
+On dense periodic
 tori with `L^8 * theta <= 2^(-72)`, the analytic whole-torus Haar
 move bounds the softened partition and inverse slack moments in the
 actual matched law. Scaling the winding logs and local deviations at

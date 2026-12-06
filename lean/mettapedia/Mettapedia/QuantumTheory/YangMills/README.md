@@ -5087,6 +5087,18 @@ checks the unbounded derivative criterion. The analytic application
 finds a nonzero square-root coefficient for the actual outgoing kernel
 with regular held plaquettes. The uncut divisor preserves the cutoff
 mass that pays for the normalized curvature and squared score.
+[WilsonFieldPartition.lean](WilsonFieldPartition.lean) sums the exact
+moving good and bad cell probabilities. The conditional score has mean
+zero and second moment bounded by the local half-cutoff witnesses.
+[WilsonRetainedOccupation.lean](WilsonRetainedOccupation.lean) integrates
+this bound under the actual third Wilson marginal. At radius
+`p / sqrt beta` any prescribed fraction of `beta` times the squared
+link norm pays the score for an explicit floor on `p` independent of
+volume. The pointwise bound applies at fixed retention and the
+occupation probabilities under that conditional law improve it.
+The manuscript derives sharp analytic `L^(5/k)` moments for the raw
+ordered label responses through degree four by keeping each original
+label probability in the moment.
 [QuadraticInterpolation.lean](../../Analysis/QuadraticInterpolation.lean)
 checks the stationary-endpoint estimate used to restore all imposed
 faces at once on periodic tori with dense cuts and small
