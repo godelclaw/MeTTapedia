@@ -5357,7 +5357,14 @@ distinguished read. The analytic first-generated cap-restoration
 expansion keeps every active mask, held and retained read, with a
 weighted row through four responses. Its regularity guard is a
 thermal halo of the free set. The exact completed-reference divisor
-is retained, and the remaining physical rough-sector comparison is open.
+is retained. For the smaller common thermal tube about flat retention,
+[`log_matched_affine_gaussian_ratio`](WilsonMaskedReferenceCovariance.lean)
+keeps the determinant and affine shift relative to that divisor.
+The paper proves a supported regular scalar comparison and attaches
+it to the smooth physical angular gas. The connected densities keep
+the original rough Haar variables. Their four-response row gains an
+exponential factor for components carrying a physical mark. The
+fluctuating rough guard and full signed reserve remain open.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

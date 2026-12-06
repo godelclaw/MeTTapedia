@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2fd208eef74806fd5610a9fc9b44d52e7a454f30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/af6ab0a002d29377df400821782158942b80f116/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e81cc97de679d5612b8f9f8a870f619f9c03c2d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -99,8 +99,10 @@ A curvature-based test confines the outgoing cap to a fixed
 collar for the first-marginal conditional tail. A flat-pair
 calculation identifies a nonlinear kernel force at zero curvature.
 
-The joint signed sum over physical sectors, repeatable weak-coupling
-step, weak-to-strong entrance and continuum mass gap remain open.
+In a common thermal tube about flat retention, the physical marked
+activities have a supported four-response bound at the uncut matched
+divisor. The full signed reserve, repeatable weak-coupling step,
+weak-to-strong entrance and continuum mass gap remain open.
 \end{abstract}
 
 \clearpage
@@ -55511,6 +55513,261 @@ constants before the number and placement of the regions. The
 physical cutoff and the remaining capped-numerator/reference
 comparison on rough components still enter the signed reserve.
 
+\paragraph{Physical marked activities at the uncut matched divisor.}
+\label{par:ym-physical-matched-support}
+Use the first-generated law with both kernel widths \(4\beta\).
+Fix \(b_*\geq0\), \(\beta'\in[\beta-b_*,\beta]\) and the
+complete selected source \(t\beta' E_{0,T}\),
+\(0\leq t\leq\sigma_E\). Write
+\(E=\operatorname{integerEnergy}(0,\mathrm{univ})\).
+Use the smaller thermal class of
+\hyperref[par:ym-smooth-angular-activities]{the smooth angular expansion}.
+More precisely, take a fixed flat retained field \(V_\circ\),
+including any flat torus holonomies, and put the retained and
+original held data in the common thermal tube of log radius
+\(\varepsilon\theta\), \(\theta=p/\sqrt\beta\), about its aligned
+lifts. All older roots are integrated. The free current mask
+\(D\) is arbitrary. Erase those roots to the aligned lift at the
+actual retained field \(V\) to define \(U^0\), keeping the original
+held roots at their given values. The physical marked partition
+\(Z_A(G;\mathbf t)\) uses the disjoint good and marker sets \(G,Y\)
+of \eqref{eq:ym-angular-connected-gas}. Let \(Z_R\) be the uncut
+integral on \(D\) with weight
+\[
+ R(U)=e^{-\beta'E(U)}K_{4\beta}(V\mid U)e^{t\beta' E_{0,T}(U)},\qquad
+ \Lambda_D=W_1(U^0)e^{\beta' E(U^0)}.
+\]
+Here \(W_1\) is the original uncut incoming Haar integral, and the
+selected source is included in both current weights. Let
+\(Z_{\rm reg}\) be the actual joint integral with the auxiliary
+smooth cap on every initially free root and with the physical
+cutoff factors omitted. The physical good factors are one and all
+bad factors vanish throughout this regular sector.
+
+There are constants \(a_s,\varepsilon,p_0>0\) and a floor for
+\(\beta\), before the volumes, masks, source selection, rotation
+frames and data, for which the exact scalar comparison has common
+support labels \(\lambda\) satisfying
+\begin{equation}\label{eq:ym-matched-regular-scalar}
+ L_D=\log\frac{Z_{\rm reg}}{\Lambda_D Z_R}=\sum_\lambda k_\lambda,
+ \qquad \sup_\ell\sum_{\lambda:\ell\in\Sigma_\lambda}
+ W_2(\Sigma_\lambda)e^{2a_s|\Sigma_\lambda|}
+ \|k_\lambda\|_{C^4_\beta}\leq C\beta^{-1/4}.
+\end{equation}
+The suprema in the coefficient norms precede the sums. Each support
+retains the physical reads, held and retained inputs, and mask bits
+of its coefficient. Take \(p=p_0(1+\log\beta)^2\).
+
+\emph{The two Gaussian forces and the reference cap.}
+Use the exact affine Taylor Gaussian factors \(Z_{G,A},Z_{G,o},Z_{G,R}\)
+at free zero for the joint law, the older integral at \(U^0\), and the
+completed reference. Include in each its own free-zero cost and
+Haar densities. The older Gaussian block is exactly the principal
+older block \(A_o\) of \(J_A\). On the padded current space put
+\(S_A\) for the corresponding Schur precision and
+\(F_A=f_c-C_{co}A_o^{-1}f_o\) for the effective force, using the
+positive precisions and scaled forces of
+\eqref{eq:ym-cap-affine-gaussian-ratio}. On the same space the
+reference has precision \(P_R\) and force \(f_R\). Thus
+\begin{equation}\label{eq:ym-physical-affine-reference-ratio}
+ \log\frac{Z_{G,A}}{Z_{G,o}e^{\beta'E(U^0)}Z_{G,R}}
+ = -\tfrac12\log\frac{\det S_A}{\det P_R}
+   +\tfrac\beta2\left(F_A^{\mathsf T}S_A^{-1}F_A
+                       -f_R^{\mathsf T}P_R^{-1}f_R\right).
+\end{equation}
+The phase-space factors split by free coordinates. The constant
+costs cancel with the displayed trial factor. The precision and
+force identity is \path{log_matched_affine_gaussian_ratio} in
+\ymlean{WilsonMaskedReferenceCovariance}.
+
+For the supported comparison, use the inverse labels of
+\eqref{eq:ym-aligned-sourced-inverse}, inserting the mask before the
+inverse expansion. Compare their classical coefficients at the
+same flat lift of \(V_\circ\). The common outgoing, current Haar
+and selected-source blocks cancel in the precision difference.
+The incoming Schur block equals the Hessian of \(E\) there by
+\eqref{eq:ym-matched-older-quadratic-shift}. Subtract each
+label's flat value before taking absolute rows. The subtracted
+terms cancel at each matrix entry after summing, including the
+winding contributions. The normalized older radial and Haar
+terms cost \(C/\beta\), and the change of Wilson coefficient
+costs \(Cb_*/\beta\). The remaining row for \(S_A-P_R\) is
+\(C[\theta+(1+b_*)/\beta]\). The supported inverse of \(S_A\)
+and the resolvent expansion give the same bounded inverse row
+along the segment to \(P_R\), which pays the integrated log
+determinant derivative. This uses the spare endpoint and incidence
+weights of \eqref{eq:ym-completed-reference-cap-determinant}.
+
+The common outgoing, current Haar and source forces cancel in
+\(F_A-f_R\). The classical incoming first forces vanish at the
+flat lift. The derivative of the effective force there keeps
+the frozen cross block times \(-A_o^{-1}D f_o\). It is the same
+Schur Hessian on the free outputs and all input directions,
+including the held ones. Thus both the value and first jet cancel
+after summing by output and input link, before the free projection.
+Subtract these jets coefficient by coefficient. Their supported
+remainders give force-difference row
+\(C[\theta^2+(1+b_*)/\beta]\), while the two force rows are bounded
+by \(C\theta\). The resolvent identity and the force difference
+therefore bound the affine pairing in
+\eqref{eq:ym-physical-affine-reference-ratio} by
+\(C[\beta\theta^3+(1+b_*)\theta]\) in the supported row.
+The arguments apply on the same small complex thermal probe
+discs of the regular comparison. The erasure and lift read only
+their declared local inputs in those discs. Use the independent
+ordered rotation slots of radius \(c/\sqrt\beta\) and the spare
+weight for the choices of contact locations. This gives the
+rows through four, including coincident input links.
+
+For \(Z_{\rm reg}/Z_{G,A}\), use the thermal cap pressure in
+\eqref{eq:ym-mask-pressure-row} with the smooth cap deficit
+from \eqref{eq:ym-smooth-angular-partition}. Choose \(\varepsilon\)
+after the uniform affine mean bound so the deficit starts above
+the mean by a fixed multiple of \(\theta\). The warm Taylor row
+is \(C D_p^3p^3/\sqrt\beta\), with \(D_p=\beta^{o(1)}\),
+and the deficit row is \(C D_pe^{-cp^2}\). For \(W_1(U^0)/Z_{G,o}\)
+use the one-kernel cap and uncut older restoration in the proof of
+\eqref{eq:ym-matched-older-supported}. The outgoing and selected
+source factors are fixed during that older integral. These rows
+hold also when the current free mask is empty.
+
+For \(Z_R/Z_{G,R}\) use a smooth reference cap of radius
+\(K_R\theta\), with \(K_R\) chosen after the inverse and the held
+data bounds. The cap and uncut restoration proofs of
+\eqref{eq:ym-completed-reference-cap-pressure} and
+\eqref{eq:ym-completed-reference-supported-restoration} apply
+with the history index of the reference set to zero and the
+additional plaquette debit set to zero. In the local erasure
+argument the positive plaquette reserve and the two weighted
+length rows of the winding words are the same inputs at index
+zero, by \path{sourcedReferenceEnergy_eq_plaquetteSquares} and
+\path{factorCoefficient_length_decay}. The short outgoing kernel
+and the bound \(c_0=1/131088\) used there are already the
+zero-history ones. Hence the same shell estimate pays the reference
+cap deficit from the actual selected reference weight. Its classical
+precision here is the matched \(P_R\), with the supported inverse
+just proved. In the restoration, the intermediate free masks may
+see newly held rough roots. Use the localized comparison mask of
+\eqref{eq:ym-completed-reference-cap-pressure} with one older
+layer. A nonzero free direction only tests short stencils in its
+thermal halo. The omitted older reads have length at least a
+fixed fraction of \(R_\beta\), with the spare supported weight
+paying \(Ce^{-cR_\beta}\). For intermediate masks index these
+older bits on their enlarged release footprints, as in
+\hyperref[par:ym-completed-reference-cap-gluing]{the reference
+restoration}. Take the cap pressure at \(W_{5/2}\) and split the
+long labels at \(W_{2+3s_0}\) with \(0<s_0<1/8\). Leave the
+output margin \(W_2e^{2a_s|\Sigma|}\) inside \(W_{2+s_0}\).
+The long-label threshold and cap constants can be increased before
+\(p_0\) and the final floor to pay this margin. The uncut correction
+is \(O(\beta^{-2})\) there. Adding
+the three nonlinear pressures with signs \(+,-,-\) to
+\eqref{eq:ym-physical-affine-reference-ratio} proves
+\eqref{eq:ym-matched-regular-scalar}, with \(2a_s\) within these
+size margins. This keeps the actual uncut divisor in the result.
+
+For a common erased field \(U^0\), mask changes may be indexed by
+one label catalogue, using zero placeholders for the current
+roots erased in the largest mask. At empty current mask the
+regular ratio is \(W_1^{\rm cap}(U^0)/W_1(U^0)\). Its logarithm
+is the older cap correction and has the exponentially small
+supported row from the older restoration. Subtracting these
+empty-mask coefficients anchors \(L_D-L_\varnothing\) to labels
+meeting \(D\). The complete \(L_D\) includes
+\(L_\varnothing\) in the comparison.
+
+\emph{Connected regrouping with the physical marks.}
+Use \eqref{eq:ym-angular-connected-gas} with its original
+activities \(z_\mathcal P\), supports \(\Sigma_\mathcal P\),
+compatibility and rough Haar integration variables. For each
+scalar label set \(d_\lambda=\exp(k_\lambda)-1\). By the
+factorial jet product bound its norm is at most
+\(2\|k_\lambda\|_{C^4_\beta}\) at a larger uniform floor.
+The exact partition identity is
+\begin{equation}\label{eq:ym-physical-matched-gas}
+ \frac{Z_A(G;\mathbf t)}{\Lambda_D Z_R}
+  =\prod_\lambda(1+d_\lambda)\,\Xi_G(\mathbf t)
+  =\sum_{\mathcal F\text{ with disjoint supports}}
+     \prod_{\mathcal Q\in\mathcal F}\int z^*_\mathcal Q(\mathbf t)\,dH_\mathcal Q .
+\end{equation}
+Indeed, select each scalar label at most once and an originally
+compatible family of angular activities. Join two selected vertices
+when their declared supports intersect. A component \(\mathcal Q\)
+has support the union of its vertices' supports and density the
+product of its angular densities and its scalar factors. Inside
+each component keep the original angular compatibility. Between
+components disjoint support implies that compatibility, by the
+incompatibility test in \eqref{eq:ym-angular-connected-gas}.
+This gives a bijection of selections, with the original Haar
+variables and their product measures kept in each component.
+Components of scalar labels alone are included. They carry no
+physical marker. Finite label cutoffs give the identity first,
+and the absolute rows below pass it to the full catalogue.
+
+Shrink \(a_s\) so that \(2a_s\leq b_0\) in
+\eqref{eq:ym-angular-connected-row}. Give each vertex its ordered
+jet and marker norm times \(W_2(\Sigma)e^{a_s|\Sigma|}\).
+Inflate the angular vertex majorants by
+\(u_\beta=e^{k_0p^2/16}\). Their weighted input row with the
+additional penalty \(e^{a_s|\Sigma|}\) still fits
+\eqref{eq:ym-angular-connected-row}, since at least one core
+root belongs to each angular vertex. The combined scalar and
+angular row is at most \(C\beta^{-1/4}\leq a_s\). An overlap
+neighbor sum with this penalty is at most that row times the
+size of the vertex support. Apply
+\path{connectedWeight_le_of_neighbor_sum} in
+\ymcomb{PolymerGas/ConnectedWeight} with penalty \(a_s|\Sigma|\).
+On a connected union \(W_2\) is submultiplicative because the
+support networks can be joined at the common labels. The
+integrated product inequality uses independent angular Haar
+variables and suprema in the fixed data. This proves
+\begin{align}
+ &\sup_\ell\sum_{\mathcal Q:\,\ell\in\Sigma_\mathcal Q}
+  W_2(\Sigma_\mathcal Q)e^{a_s|\Sigma_\mathcal Q|}
+          \|z^*_\mathcal Q\|_{1,4,T_\beta}\leq C\beta^{-1/4},
+             \label{eq:ym-physical-matched-row}\\
+ &\sup_\ell\sum_{\mathcal Q:\,\ell\in\Sigma_\mathcal Q}
+  W_2(\Sigma_\mathcal Q)e^{a_s|\Sigma_\mathcal Q|}
+  \sum_{\varnothing\ne X\subseteq Y}
+          T_\beta^{|X|}\|[\mathbf t^X]z^*_\mathcal Q\|_{1,4}
+  \leq C\beta^{-1/4}u_\beta^{-1}.
+             \label{eq:ym-physical-matched-marked-row}
+\end{align}
+Here \(T_\beta=e^{k_0p^2/512}\) as in the original angular gas.
+The second bound releases one angular inflation and takes the
+nonempty part of the absolute polynomial norm. The angular
+majorants use the bound for each cutoff factor on its assigned
+halo, so their \((1+T_\beta)^{64|C_\alpha|}\) estimate also pays
+the sum of the separate coefficient envelopes. Fixing any one
+nonempty \(X\) gives the extra factor \(T_\beta^{-|X|}\) in its
+unweighted row. The four
+responses include rotations of the rough Haar variables in the
+angular factors. For a finite catalogue, the neighbor criterion
+also gives the logarithm by the hard-core cluster series
+\cite[Theorem~1]{ueltschi-cluster-expansions}: the sum of absolute
+activities meeting a support, with penalty \(a_s|\Sigma|\), is
+at most \(a_s\) times its size. The same absolute criterion
+allows passage to the full catalogue and to the marker coefficient
+norm. In particular, at zero markers the ordered second response
+of \(L_D+\log\Xi_G(\mathbf0)\) has an absolute endpoint row
+\(C\beta^{3/4}\), by \eqref{eq:ym-matched-regular-scalar} and
+the complement Hessian bound of the angular gas. The first
+response pays the bounded one-link frame acceleration in the
+original held log coordinates. Thus for any such held direction
+\(h\) on this thermal fiber,
+\begin{equation}\label{eq:ym-physical-matched-hessian-debit}
+ \left|D_h^2\log\frac{Z_A(G;\mathbf0)}{\Lambda_D Z_R}\right|
+      \leq C\beta^{3/4}\sum_i\|h_i\|^2.
+\end{equation}
+Use the two endpoint rows and
+\(2\|h_i\|\|h_j\|\leq\|h_i\|^2+\|h_j\|^2\). For a fixed
+reserve coefficient \(\gamma>0\), the right side is at most
+\((\beta\gamma/8)\sum_i\|h_i\|^2\) above the additional floor
+\((8C/\gamma)^4\). This is the normalization debit on the
+first-generated thermal fiber. The fluctuating guard at rough
+retained data, the full signed variance reserve and their
+preservation at the next generated scale remain open.
+
 \paragraph{The rough boundary rectangle in the actual paired law.}
 \label{par:ym-rough-paired-pressure}
 Use the two actual width-\(4\beta\) kernels in independent rooted
@@ -68241,9 +68498,15 @@ The analytic argument
 \eqref{eq:ym-completed-reference-cap-pressure}--\eqref{eq:ym-completed-reference-supported-restoration}
 uses those identities to build the supported completed-reference
 cap pressure and restore the full Haar normalization.
-\path{paddedJoint_inverse_force_quadratic} in the same module
-separates the affine force pairing into the older trial and the
-shifted current pairing. \path{matched_ratio_eq_trialExterior}
+\path{log_matched_affine_gaussian_ratio} in the same module
+combines the real Gaussian determinant ratio with the affine
+shift of the current force after the older trial is removed.
+The first-generated analytic comparison
+\eqref{eq:ym-matched-regular-scalar}--\eqref{eq:ym-physical-matched-hessian-debit}
+uses this identity and the connected-set majorant in
+\ymcomb{PolymerGas/ConnectedWeight} to keep the smooth physical
+Haar activities at the uncut matched divisor on the smaller
+thermal class. \path{matched_ratio_eq_trialExterior}
 in \ymlean{WilsonAnnularComparison} gives the exact normalized
 exterior average. The supported conditional comparison and
 bulk subtraction in

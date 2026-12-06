@@ -2179,7 +2179,14 @@ local complex variations of the Gaussian parameters. The checked
 Taylor sums also charge a marked tail read. With a thermal halo of
 the free set, the analytic cap-restoration pressure has a supported
 weighted row through four responses and uses the original uncut
-reference divisor. The physical rough-region comparison remains open.
+reference divisor. In the smaller common thermal tube about flat
+retention, [the matched affine Gaussian identity](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMaskedReferenceCovariance.lean)
+keeps both the real determinant ratio and the older force shift.
+The analytic comparison attaches the resulting scalar supports to
+the physical marked activities with their original rough Haar variables
+and the uncut matched divisor. Its four-response row has an
+exponential price for every component carrying a physical mark.
+The fluctuating rough guard and full signed reserve remain open.
 [Paired boundary normalizers](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 have a connected mass bound under their actual weights, including
 through rough components. The paper gives the sourced four-response
