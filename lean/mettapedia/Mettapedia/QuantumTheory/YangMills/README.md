@@ -4293,10 +4293,16 @@ masses, including when the disconnected part vanishes. The analytic
 application bounds four ordered current-pin responses under the actual
 sourced pair with both kernels and all rough variables integrated.
 [WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) checks both
-squared likelihood exponents at a reference lift. The paper uses a
-nonwrapping sheet to rule out a thermal second-moment bound for the
-joint lifted reference with the older targets frozen at the trial.
-The older-integrated reference needs a separate bound.
+squared likelihood exponents at a reference lift, the comparison
+of actual first marginals through a common older law, and the
+normalization algebra for any likelihood power at least one.
+The paper proves a local two-sided curvature comparison for the
+actual older-integrated density with an explicit exterior charge.
+At flat aligned holds it gives matched fractional likelihood
+moments for the completed reference and a thermal price for
+physical bulk cutoffs through four ordered responses. The
+connected support reconstruction and the signed reserve at
+curved boundaries remain open.
 
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the

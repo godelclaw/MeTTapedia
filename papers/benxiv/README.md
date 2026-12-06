@@ -2135,9 +2135,14 @@ through rough components. The paper gives the sourced four-response
 comparison for the uncut current-pin rectangle.
 [Matched collars](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedCollar.lean)
 check the two joint squared likelihood exponents used in the
-nonwrapping sheet example. Integrating out the older variables
-removes the sheet-volume contribution in that example. The uniform
-rough-region bound for the older-integrated reference remains open.
+nonwrapping sheet example and the normalized fractional likelihood
+comparison. The paper integrates the older variables first and
+bounds the actual first marginal with an exponentially weighted
+exterior curvature charge. Flat aligned holds give a volume- and
+coupling-uniform fractional moment in each direction and the
+matched bulk cutoff price through four ordered responses, with
+the physical normalizers retained. The curved-boundary charge and
+connected support sum remain open at the required spatial rate.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3db65fab4fd64e48c84f264d57f5e3be76bc6407/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22b2f6f2d77ac99958c5f004e58f2f71f90c8c79/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3db65fab4fd64e48c84f264d57f5e3be76bc6407/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -55352,6 +55352,278 @@ reference partition. A moment proof can use this weight and
 must then pay the actual marginal comparison through the
 physical regional integral and its boundary.
 
+\paragraph{Local comparison of the first Wilson marginal.}
+\label{par:ym-marginal-common-exterior}
+Let $W_1$ be the original four-dimensional Wilson weight at $\beta>0$
+followed by one normalized kernel of width $4\beta$. Take a finite
+current link mask $D$ and two fields $U,U^0$ that agree off $D$.
+Let $P_D$ be the plaquettes reading a link of $D$ and put
+$S_D(U)=\sum_{p\in P_D}\psi(U_p)$. Write $x_p$ for the base
+of $p$ and use the projected sup distance, with link direction
+ignored. For constants $\nu,c,H,H_b>0$ specified below put
+\[
+ b(D)=\sum_p e^{-\nu d(x_p,D)}\psi(U^0_p),\qquad
+ h_D=H|D|+H_b\beta b(D).
+\]
+Empty masks give a ratio of one and zero cost. For every other mask,
+\begin{equation}\label{eq:ym-first-marginal-curvature-comparison}
+ e^{-8\beta S_D(U)-h_D}\ \leq\ \frac{W_1(U)}{W_1(U^0)}\ \leq\
+ e^{-c\beta S_D(U)+h_D} .
+\end{equation}
+The constants precede the volume, the coupling, the two entire
+fields and the mask. No bound on the angle inside $D$ is required.
+The estimate includes a flat $U^0$ with arbitrary holonomy, in
+which case $b(D)=0$. The reference value is the actual $W_1(U^0)$.
+
+Use the older rooted Haar configuration $w$ in
+\path{relativeDensity_eq_fixedIntegral}. Write $H_U$ for the exact
+older cost relative to the aligned kernel product at width $4\beta$.
+The kernel product cancels in $W_1(U)/W_1(U^0)$. Take
+$C_0=\texttt{confinementFactor}(4,0)=131088$,
+$a=1/(4C_0)$ and $c=a/48$. The exact positive allocation of
+\ymlean{WilsonHistoryRegionalAllocation} writes $H_U$ as
+the on-site term $r_n\beta\sum_i\psi(w_i)$, nonnegative box and
+residual terms, and the original inherited fine plaquettes. Here
+$1/(2C_0)\leq r_n\leq1/C_0$. Every non-on-site term has an anchor,
+with all older reads and all retained-field reads within projected
+radius $R=\texttt{allocationSide}(0)+8$ of it. For the primitive
+factors the radius is at most two on either set of reads, by
+\path{factorSupport_anchor_distance} and
+\path{entry_factor_retained_local}. A box then extends the read
+radius by at most its side and the two primitive radii. A
+fluctuation factor with empty older support vanishes, by erasing
+all old roots in its quadratic bound. Inherited fine faces are
+original Wilson factors with the same primitive read radius.
+
+For a set $B$ of older roots put $M_B(w)=\sum_{i\in B}\psi(w_i)$.
+Let $B$ and $B^+$ be the older roots projected within $2R$ and $4R$
+of $D$, respectively. Form a common auxiliary cost $H_{\rm ext}$
+by removing all non-on-site terms with anchors within $3R$ of $D$
+and half the on-site term on $B$. The cost remaining is the same
+for $U$ and $U^0$, and its on-site coefficient is at least $a\beta$
+at every old root. Denote by $\pi_{\rm ext}$ its normalized full
+Haar law. For each $p\in P_D$ select one fine face $\widehat p$
+with odd corners in both its directions and zero transverse corner.
+It is inherited and has the holonomy of $U_p$ on the aligned lift.
+The faces are distinct and were removed from the common cost.
+The unit-quaternion product inequality, using the four ordered
+link factors and their relative older values, gives
+\[
+ S_D(U)\leq 2\sum_{p\in P_D}\psi(Y_{\widehat p})+48 M_B(w),
+ \qquad Y=\operatorname{rootedSection}(U,w).
+\]
+Indeed the error at one face is at most eight times the sum of
+its four link potentials, and a fine link occurs in six faces.
+All those roots lie in $B$. Thus $H_U-H_{\rm ext}\geq c\beta S_D(U)$.
+
+For the upper bound, any collection of fluctuation factors whose
+supports are in a set $Q$ has sum at most $58\beta M_Q$.
+To see this, erase all coordinates outside $Q$ in the sum bound
+for the nonnegative fluctuation factors. Consequently, an
+allocated box of root set $Q$ and shape cardinality $q_{m box}$
+costs at most $(58+3886)\beta M_Q/q_{m box}$. Each root belongs
+to exactly $q_{m box}$ translated boxes, including on tori
+smaller than the prescribed allocation side. The residual factors
+cost at most $58\beta M_{B^+}$ in total. For the omitted inherited
+faces, the same quaternion inequality in the other direction gives
+at most $48\beta M_{B^+}$ plus twice their aligned Wilson action.
+Each coarse face is inherited four times, and the omitted inherited
+faces have projected bases within $3R$ of $D$. With $A_*=4051$ this gives
+\begin{equation}\label{eq:ym-first-common-exterior-increment}
+ 0\leq H_U-H_{\rm ext}\leq
+    A_*\beta M_{B^+}+8\beta S_D(U)+8e^{3R\nu}\beta b(D).
+\end{equation}
+The same bounds apply with $U=U^0$. The support and read statements
+carry through periodic seams by the rooted reference identities.
+
+Here is the normalized bound on the old mass in the common cost.
+For a nonempty marked set $F$ of older roots set
+$b(F)=\sum_p e^{-\nu d(x_p,F)}\psi(U^0_p)$, using their projected
+origins. Take $\epsilon=a/(16A_*)$, $q=1+\epsilon$,
+$\nu=\log(q)/(2R)$, and $\sigma=a/8$. Let $F_j$ be the roots
+within projected distance $2Rj$ of $F$. Erase $w$ on $F_j$ to
+obtain $w^0$. All non-on-site terms meeting the erased set are
+supported in $F_{j+1}$. Their upper bound on the erased field
+uses the same factor estimates as above, with an additional
+inherited debit $d_j=8\sum_{p:\,d(x_p,F_j)\leq R}\psi(U^0_p)$.
+Put $m=M_{F_j}(w)$ and $m_\partial=M_{F_{j+1}\setminus F_j}(w)$.
+Keeping the on-site cost and nonnegativity in the lower bound
+then gives
+\begin{align*}
+ a\beta m-A_*\beta m_\partial-\beta d_j
+ &\leq H_{\rm ext}(w)-H_{\rm ext}(w^0)\\
+ &\leq A_*\beta(m+m_\partial)+\beta d_j.
+\end{align*}
+At fixed outside values, use the upper bound for the full
+conditional denominator on $F_j$. In the numerator restrict to
+$m\geq q^j m_0$ and $m_\partial\leq\epsilon m$. The two collar
+debits and the factor $e^{\sigma\beta M_F}$ use at most $a\beta m/4$.
+The selected integral against the normalized conditional law is
+at most
+\[
+ \exp\!\left(K|F_j|+2\beta d_j-\tfrac a2\beta q^j m_0\right),
+ \qquad K=8\log(4A_*/a).
+\]
+This uses the one-link thermal integral ratio
+$\ell(a\beta/4)/\ell(A_*\beta)\leq e^K$, with
+$\ell(z)=\int e^{-z\psi}\,dH$. Fubini gives the same bound after
+averaging over the exterior with its common-cost law. Each
+configuration with $M_F\geq m_0>0$ belongs to at least one such shell.
+Choose a maximum of $q^{-j}M_{F_j}$. The torus is finite, and
+maximality gives the two displayed mass conditions. Since
+$d_j\leq 8q^{j+1}b(F)$ and $|F_j|\leq\Gamma q^j|F|$ for
+$\Gamma=49\sum_{j\geq0}(4Rj+1)^4 q^{-j}$, take
+\[
+ m_0=\frac{2}{a\beta}
+ \big[(K\Gamma+1+\epsilon^{-1})|F|+16q\beta b(F)\big].
+\]
+The high-mass shell sum is at most one by $q^j\geq1+j\epsilon$.
+The low-mass contribution is bounded by $e^{\sigma\beta m_0}$.
+Jensen therefore yields
+$\beta\mathbb E_{\pi_{\rm ext}}M_F\leq L|F|+L_b\beta b(F)$, where
+\[
+ L=\tfrac2a(K\Gamma+1+\epsilon^{-1})+\sigma^{-1}\log 2,
+ \qquad L_b=32q/a.
+\]
+For $F=B^+$, use $|B^+|\leq 49(8R+1)^4|D|$ and
+$b(B^+)\leq e^{4R\nu}b(D)$. Also $S_D(U^0)\leq e^\nu b(D)$.
+One may take $H=A_*L\,49(8R+1)^4$ and
+$H_b=A_*L_b e^{4R\nu}+8e^{3R\nu}+8e^\nu$. The lower partition
+bound follows by Jensen applied to $e^{-(H_U-H_{\rm ext})}$
+under $\pi_{\rm ext}$, and the upper by its pointwise bound.
+Divide by the analogous bounds for $U^0$. This proves
+\eqref{eq:ym-first-marginal-curvature-comparison}. Lean checks
+this normalization step for the literal first marginal in
+\path{entry_relativeDensity_ratio_of_common_cost} of
+\ymlean{WilsonMatchedCollar}. The allocation, geometry and
+shell argument specify the cost and its mean used analytically.
+
+\paragraph{Matched fractional moments and flat aligned activities.}
+\label{par:ym-marginal-fractional-moments}
+Now take the next retained field $V$ flat and $U^0$ its current
+reference lift. Integrate the current free mask $D$ in rooted
+Haar coordinates about $U^0$, holding all other roots aligned.
+The two matched weights, after dividing by their same trial
+normalization, are
+\[
+ A(U)=\frac{W_1(U)}{W_1(U^0)}e^{-K(U)+Q(U)},\qquad
+ R(U)=e^{-\beta' E(U)}e^{-K(U)+Q(U)}.
+\]
+Here $K$ is the actual outgoing cost, including the radial
+normalizers, at width $4\beta$. Its aligned kernel product is
+common. $E=\operatorname{integerEnergy}(0,\mathrm{univ})$ is
+the completed physical reference, and $Q=t\beta'\operatorname{integerEnergy}(k,T)$
+is the full prescribed source, with $\beta/2\leq\beta'\leq\beta$ and
+$0\leq t\leq\sigma_E$. The reference and the source vanish at
+every flat field. Put $s_* = \min(1,c,\lambda/2)$ with
+$\lambda=1/557568$ and let $C_E$ be the frozen upper reference
+constant. Thus $\lambda S\leq E\leq C_E S$ and
+$0\leq Q\leq s_*\beta S/16$, since
+$\sigma_E C_E\leq2^{-200}/16$. Here $S=S_D$ by flat alignment
+off the mask. The same choice of uniform constants works for
+the union of overlapping masks and for every source set $T$.
+
+Choose the order $r=1+\delta$, where
+$\delta=\min(1/2,\lambda/64,c/(4C_E))>0$, and
+$C_* = \max(8,C_E)$. Both powers $A^r/R^{r-1}$ and $R^r/A^{r-1}$
+retain at least $s_*\beta S/2$ of the curvature cost and the
+entire outgoing cost. For example their incoming coefficients
+are bounded below by $rc-\delta C_E$ and $r\lambda/2-8\delta$,
+respectively, before the common source. Thus both powers and
+both weights are bounded above by
+$e^{rH|D|}e^{-(s_*/2)(\beta S+K)}$. The two weights are bounded
+below by $e^{-H|D|}e^{-C_*(\beta S+K)}$. The full normalized
+outgoing cost satisfies
+\[
+ \frac{\beta}{C_0}M_D\leq\beta S+K\leq58\beta M_D .
+\]
+This is the one-step fluctuation bound with zero reference
+curvature, in the coarse rooted patch, with $M_D$ the current
+root mass. In particular both actual normalizers and both
+unnormalized power integrals are at most
+$e^{rH|D|}\ell(\beta s_* /(2C_0))^{|D|}$, and both
+normalizers are at least $e^{-H|D|}\ell(58 C_*\beta)^{|D|}$.
+Cancellation of the one-link thermal scales gives
+\begin{equation}\label{eq:ym-flat-marginal-fractional-likelihood}
+ \max\left\{\mathbb E_{\pi_A}(d\pi_R/d\pi_A)^r,
+             \mathbb E_{\pi_R}(d\pi_A/d\pi_R)^r\right\}
+ \leq e^{H_r|D|},\qquad
+ H_r=r\big[(r+1)H+8\log(116 C_* C_0/s_*)\big].
+\end{equation}
+Here $\pi_A$ and $\pi_R$ include their full marginal integrals.
+For example the first moment equals
+$Z_A^{r-1}Z_R^{-r}\int R^r/A^{r-1}$.
+This algebra is checked in \path{normalized_likelihood_moment_le}
+of \ymlean{WilsonMatchedCollar}. Using the same actual older
+conditional law to lift either current marginal preserves the
+likelihood integral, as for a common Markov kernel in
+\cite[Example~2 and Theorem~9]{vanerven-harremoes-renyi}. Its value
+here uses the Wilson curvature and thermal bounds above.
+
+For distinct bad seed cells $X$ and the specified cutoff
+$B_X=\prod_{x\in X}\chi_{\rm bad,x}$, nonzero $B_X$ forces distinct
+physical witnesses contributing $S(U)\geq\theta^2|X|/8$.
+With $\theta=p/\sqrt\beta$, keep $s_*\beta S/4$ for this price
+and integrate the remaining confinement. The original matched
+reference denominator is exactly $Z_R$ in these units. It gives
+\begin{equation}\label{eq:ym-flat-marginal-normalized-bad}
+ \frac{\int A B_X\,dH}{Z_R}\leq
+ \exp\!\left[-\tfrac{s_*}{32}p^2|X|+H_{\rm act}|D|\right],
+ \qquad H_{\rm act}=2H+8\log(232 C_* C_0/s_*).
+\end{equation}
+This price is uniform in volume and flat holonomy, and yields a positive birth exponent
+when $|D|\leq J_*|X|$ and $p^2\geq64H_{\rm act}J_*/s_*$.
+The same estimate holds for the integrated absolute ordered
+responses through order four, at the flat aligned holds, with a
+polynomial prefactor. To keep the denominator derivatives, write
+the density before setting the held data $b$ to their aligned
+values as
+\[
+ a_X(U;b)=\frac{W_1(U)e^{-K(U)+Q(U)}B_X(U)}{\Lambda(b)Z_R(b)},\quad
+ \Lambda(b)=W_1(U^0(b))e^{\beta' E(U^0(b))}.
+\]
+Here $U^0(b)$ erases the mask to the aligned link values and
+keeps $b$; $Z_R(b)$ integrates the reference on those same free
+links. The held-link rotations act on both factors of this
+denominator. All rotations are taken in physical current link
+variables, with $V$ fixed. The log derivatives of the uncut
+factor through order $m\leq4$ are bounded by $C_m(1+\beta)^m$:
+use the bounded primitive score rows and full winding word row
+from the ordered responses in
+\hyperref[par:ym-rough-paired-pressure]{the paired comparison}.
+For $\log Z_R(b)$ the same bound follows by differentiating
+under the compact integral and taking normalized score
+cumulants. The derivative of a kept cutoff factor can only
+survive when that seed has a physical witness, by
+\path{badMask_jet_witness}. All differentiated products have
+that same witness for each seed. The cutoff calculus gives
+a bound $C_m(1+|X|)^m(1+\theta^{-2})^m$, with only the order
+of differentiation on that product in the exponent. The
+Leibniz bound for the complete density, with $\beta,p\geq1$,
+therefore gives
+\begin{equation}\label{eq:ym-flat-marginal-activity-jets}
+ \begin{split}
+ \beta^{-m/2}\int |D_w a_X(U;b_{\rm aligned})|\,dH
+ &\leq C_m(1+|X|)^m(1+\beta)^{m/2}\\
+ &\quad\cdot \exp\!\left[-\tfrac{s_*}{32}p^2|X|+H_{\rm act}|D|\right],
+ \qquad 0\leq m\leq4.
+ \end{split}
+\end{equation}
+Sum over a fixed tested list of link words to obtain its joint
+price. The contacts and the actual matched denominator are
+included. Localization of its exterior read set remains open.
+
+These are elementary bulk insertions at first generated depth.
+General exterior data in
+\eqref{eq:ym-first-marginal-curvature-comparison} carry the
+explicit debit $\beta b(D)$. The sign of the curvature reserve
+after that debit, a two-sided squared likelihood test over a
+whole marginal mask, the connected support reconstruction at
+regular curved boundaries and running control of the allocation
+remain open. A H\"older step with this fractional order retains
+a fraction $(r-1)/r$ of a transferred spatial exponent. The
+mixed rectangle at the frozen rate needs a sharper comparison.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -64161,6 +64433,14 @@ the intermediate moment bound for the source tilt.
 exponents on reference lifts. The analytic integrations and
 the checked scope of the second-moment test are
 \eqref{eq:ym-paired-rough-relative-charge}--\eqref{eq:ym-rough-two-sided-square-no-go}.
+The same module compares the actual first marginals by two
+increments under a common older law and checks the normalized
+fractional likelihood bound from the two partitions and a power
+integral. The common-cost construction, its normalized mass
+bound, and the applications to both fractional moments and
+flat aligned bulk insertions through four ordered responses
+are analytic in
+\eqref{eq:ym-first-marginal-curvature-comparison}--\eqref{eq:ym-flat-marginal-activity-jets}.
 \ymlean{WilsonWindingSupportBudget} proves the square
 row \eqref{eq:ym-winding-square-row}, its fourth length
 moment and the supported Hessian budget at the frozen
