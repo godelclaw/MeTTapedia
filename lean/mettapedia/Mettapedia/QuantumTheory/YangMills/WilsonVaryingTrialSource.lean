@@ -58,6 +58,21 @@ theorem tiltedPrior_pos (n j : ℕ) (β β' t : ℝ) (T : Finset (Plaquette 4 (d
     (U : Field (doubleIndex n)) : 0 < tiltedPrior n j β β' t T U :=
   mul_pos (secondPrior_pos n β U) (Real.exp_pos _)
 
+private def physicalSourceWeight (n : ℕ) (β : ℝ)
+    (z : Plaquette 4 (doubleIndex n) → ℝ) : C(Field (doubleIndex n), ℝ) :=
+  ⟨fun U => Real.exp ((secondWilsonRate / 2) * β * ∑ p, z p * plaquetteAction p U),
+    by fun_prop⟩
+
+/-- The literal second Wilson prior with its winding and fractional physical sources. -/
+def sourcedPrior (n j : ℕ) (β β' t : ℝ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (z : Plaquette 4 (doubleIndex n) → ℝ) : C(Field (doubleIndex n), ℝ) :=
+  tiltedPrior n j β β' t T * physicalSourceWeight n β z
+
+theorem sourcedPrior_pos (n j : ℕ) (β β' t : ℝ) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (z : Plaquette 4 (doubleIndex n) → ℝ) (U : Field (doubleIndex n)) :
+    0 < sourcedPrior n j β β' t T z U :=
+  mul_pos (tiltedPrior_pos n j β β' t T U) (Real.exp_pos _)
+
 /-- Links on the six plaquettes of the marked cells, with shared links counted once. -/
 def markedLinks {n : ℕ} (M : Finset (Site 4 (doubleIndex n))) : Finset (Link 4 (doubleIndex n)) :=
   (M ×ˢ (univ : Finset (Plane 4))).biUnion support
@@ -127,6 +142,81 @@ private theorem markedCurvature_eq {n : ℕ} (M : Finset (Site 4 (doubleIndex n)
   intro q _
   rw [faceChord, SU2WilsonCoordinates.norm_quaternion_sub_one_sq, plaquetteAction_apply]
 
+/-- The fractional source budget pays both the prior physical source and
+the exponential envelope of a mark in the normalized second law. -/
+theorem fine_source_envelope_le (n j : ℕ) {β β' t a : ℝ}
+    (hβ : 0 < β) (hβ' : 0 ≤ β') (hβle : β' ≤ β) (ht : 0 ≤ t) (htmax : t ≤ sourceRate)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (z w : Plaquette 4 (doubleIndex n) → ℝ)
+    (hz : ∀ p, 0 ≤ z p) (hw0 : ∀ p, 0 ≤ w p) (hw1 : ∀ p, w p ≤ 1)
+    (B : C(Field (doubleIndex n), ℝ)) (hB0 : ∀ U, 0 ≤ B U)
+    (hB : ∀ U, B U ≤ Real.exp
+      (a + (secondWilsonRate / 2) * β * ∑ p, (w p - z p) * plaquetteAction p U)) :
+    (∫ U, B U ∂fineLaw n (sourcedPrior n j β β' t T z)) ≤
+      Real.exp (a + (secondEntropy / 2) * ((T.card : ℝ) + ∑ p, w p)) := by
+  let W := secondPrior n β
+  let G := windingWeight j β' t T * physicalSourceWeight n β z
+  have hWG : W * G = sourcedPrior n j β β' t T z := by
+    rw [sourcedPrior, tiltedPrior, mul_assoc]
+  have hG (U : Field (doubleIndex n)) : 1 ≤ G U := by
+    change 1 ≤ windingWeight j β' t T U * physicalSourceWeight n β z U
+    apply one_le_mul_of_one_le_of_one_le
+    · exact Real.one_le_exp (mul_nonneg (mul_nonneg ht hβ') (integerEnergy_nonneg j T U))
+    · apply Real.one_le_exp
+      apply mul_nonneg (mul_nonneg (div_nonneg WilsonSecondGeneratedSources.secondWilsonRate_pos.le
+        (by norm_num)) hβ.le)
+      exact sum_nonneg (fun p _ => mul_nonneg (hz p) (by
+        rw [plaquetteAction_apply]
+        exact (SU2WilsonBlockIntegration.potential_bounds _).1))
+  let F : C(Field (doubleIndex n), ℝ) := ⟨fun U => Real.exp ((2 * sourceRate) * β *
+    integerEnergy j T U + (secondWilsonRate / 2) * β * ∑ p, w p * plaquetteAction p U),
+      by fun_prop⟩
+  let μ := fineLaw n W
+  let _ : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
+    volume W (secondPrior_pos n β)
+  have hmoment : (∫ U, F U ∂μ) ≤ _ :=
+    integer_add_fractional_source (doubleIndex n) j hβ
+      (s := 4 * β) (u := 4 * β) le_rfl le_rfl T w hw0 hw1
+  have hpoint (U : Field (doubleIndex n)) : G U * B U ≤ Real.exp a * F U := by
+    have htβ : t * β' ≤ (2 * sourceRate) * β := by
+      have h := mul_le_mul htmax hβle hβ' (ht.trans htmax)
+      linarith only [h, mul_nonneg (ht.trans htmax) hβ.le]
+    have hsum : (∑ p, z p * plaquetteAction p U) +
+        (∑ p, (w p - z p) * plaquetteAction p U) = ∑ p, w p * plaquetteAction p U := by
+      rw [← sum_add_distrib]
+      apply sum_congr rfl
+      intro p _
+      ring
+    refine (mul_le_mul_of_nonneg_left (hB U) (zero_le_one.trans (hG U))).trans ?_
+    simp only [G, windingWeight, physicalSourceWeight, F,
+      ContinuousMap.mul_apply, ContinuousMap.coe_mk, ← Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have he := mul_le_mul_of_nonneg_right htβ (integerEnergy_nonneg j T U)
+    have hscaled := congrArg (fun x : ℝ => (secondWilsonRate / 2) * β * x) hsum
+    nlinarith only [he, hscaled]
+  have hZ : (∫ U, W U) ≤ ∫ U, W U * G U := by
+    refine integral_mono (integrable_continuous_fun volume W.continuous)
+      (integrable_continuous_fun volume (W.continuous.mul G.continuous)) (fun U => ?_)
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left (hG U) (secondPrior_pos n β U).le
+  have htransfer : (∫ U, B U ∂fineLaw n (sourcedPrior n j β β' t T z)) ≤
+      ∫ U, (G * B) U ∂μ := by
+    rw [← hWG]
+    change (∫ U, B U ∂WilsonBlockElimination.normalizedLaw volume (W * G)) ≤
+      ∫ U, (G * B) U ∂WilsonBlockElimination.normalizedLaw volume W
+    have hpos : ∀ U, 0 < (W * G) U := by
+      rw [hWG]
+      exact sourcedPrior_pos n j β β' t T z
+    have hW : ∀ U, 0 < W U := secondPrior_pos n β
+    rw [integral_normalizedLaw volume (W * G) hpos B,
+      integral_normalizedLaw volume W hW (G * B)]
+    simp only [expectation, ContinuousMap.mul_apply, mul_assoc]
+    apply div_le_div_of_nonneg_left _ (partition_pos volume W (secondPrior_pos n β)) hZ
+    exact integral_nonneg (fun U => mul_nonneg (secondPrior_pos n β U).le
+      (mul_nonneg (zero_le_one.trans (hG U)) (hB0 U)))
+  refine htransfer.trans ((integral_mono (integrable_continuous_fun μ (G * B).continuous)
+    (integrable_continuous_fun μ (F.continuous.const_mul _)) hpoint).trans ?_)
+  rw [integral_const_mul, Real.exp_add]
+  exact mul_le_mul_of_nonneg_left hmoment (Real.exp_nonneg _)
+
 private theorem fine_cutoff_le (n j : ℕ) {β β' t θ v : ℝ}
     (hβ : 0 < β) (hβ' : 0 ≤ β') (hβle : β' ≤ β) (ht : 0 ≤ t) (htmax : t ≤ sourceRate)
     (hθ : 0 < θ) (hv : 0 ≤ v) (hvmax : 2 * v ≤ secondWilsonRate / 2)
@@ -136,11 +226,6 @@ private theorem fine_cutoff_le (n j : ℕ) {β β' t θ v : ℝ}
         (secondEntropy / 2) * ((T.card : ℝ) + 6 * M.card)) := by
   let P := M ×ˢ (univ : Finset (Plane 4))
   let w : Plaquette 4 (doubleIndex n) → ℝ := fun p => if p ∈ P then 1 else 0
-  let G := windingWeight j β' t T
-  let B := physicalCutoff θ M
-  let W := secondPrior n β
-  have hG (U : Field (doubleIndex n)) : 1 ≤ G U :=
-    Real.one_le_exp (mul_nonneg (mul_nonneg ht hβ') (integerEnergy_nonneg j T U))
   have hw0 (p : Plaquette 4 (doubleIndex n)) : 0 ≤ w p := by unfold w; split_ifs <;> norm_num
   have hw1 (p : Plaquette 4 (doubleIndex n)) : w p ≤ 1 := by unfold w; split_ifs <;> norm_num
   have hsum (U : Field (doubleIndex n)) :
@@ -150,55 +235,28 @@ private theorem fine_cutoff_le (n j : ℕ) {β β' t θ v : ℝ}
     simp only [w, sum_ite_mem_eq, sum_const, nsmul_eq_mul, mul_one, P, card_product,
       card_univ, show Fintype.card (Plane 4) = 6 by decide, Nat.cast_mul, Nat.cast_ofNat]
     ring
-  have hmoment := integer_add_fractional_source (doubleIndex n) j hβ
-    (s := 4 * β) (u := 4 * β) le_rfl le_rfl T w hw0 hw1
-  simp_rw [hsum] at hmoment
-  rw [hw] at hmoment
-  let F : C(Field (doubleIndex n), ℝ) := ⟨fun U => Real.exp ((2 * sourceRate) * β *
-    integerEnergy j T U + (secondWilsonRate / 2) * β * ∑ p ∈ P, plaquetteAction p U), by fun_prop⟩
-  let μ := fineLaw n W
-  let _ : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
-    volume W (secondPrior_pos n β)
-  have hmoment' : (∫ U, F U ∂μ) ≤ _ := hmoment
-  let k := -(v * β * (θ / 2) ^ 2 * (M.card : ℝ))
-  have hpoint (U : Field (doubleIndex n)) : G U * B U ≤ Real.exp k * F U := by
+  have hZ : sourcedPrior n j β β' t T (fun _ => 0) = tiltedPrior n j β β' t T := by
+    ext U
+    simp [sourcedPrior, physicalSourceWeight]
+  have hmark (U : Field (doubleIndex n)) : physicalCutoff θ M U ≤ Real.exp
+      (-(v * β * (θ / 2) ^ 2 * M.card) +
+        (secondWilsonRate / 2) * β * ∑ p, w p * plaquetteAction p U) := by
     have hcut := prod_cellBad_le_tilt hθ (mul_nonneg hv hβ.le) M U
     rw [markedCurvature_eq] at hcut
+    refine hcut.trans (Real.exp_le_exp.mpr ?_)
+    rw [hsum]
     have hkin : 0 ≤ ∑ p ∈ P, plaquetteAction p U := sum_nonneg (fun p _ => by
       rw [plaquetteAction_apply]
       exact (SU2WilsonBlockIntegration.potential_bounds _).1)
-    have htβ : t * β' ≤ (2 * sourceRate) * β := by
-      have h := mul_le_mul htmax hβle hβ' (ht.trans htmax)
-      linarith only [h, mul_nonneg (ht.trans htmax) hβ.le]
-    change G U * (∏ x ∈ M, cellBad θ x U) ≤ _
-    refine (mul_le_mul_of_nonneg_left hcut ((hG U).trans' zero_le_one)).trans ?_
-    simp only [G, windingWeight, F, ContinuousMap.coe_mk, ← Real.exp_add]
-    apply Real.exp_le_exp.mpr
-    dsimp only [k, P] at *
     have hvβ := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hvmax hβ.le) hkin
-    have he := mul_le_mul_of_nonneg_right htβ (integerEnergy_nonneg j T U)
-    nlinarith only [hvβ, he]
-  have hZ : (∫ U, W U) ≤ ∫ U, W U * G U := by
-    refine integral_mono (integrable_continuous_fun volume W.continuous)
-      (integrable_continuous_fun volume (W.continuous.mul G.continuous)) (fun U => ?_)
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left (hG U) (secondPrior_pos n β U).le
-  have htransfer : (∫ U, B U ∂fineLaw n (tiltedPrior n j β β' t T)) ≤
-      ∫ U, (G * B) U ∂μ := by
-    change (∫ U, B U ∂WilsonBlockElimination.normalizedLaw volume (W * G)) ≤
-      ∫ U, (G * B) U ∂WilsonBlockElimination.normalizedLaw volume W
-    have hWG : ∀ U, 0 < (W * G) U := tiltedPrior_pos n j β β' t T
-    have hW : ∀ U, 0 < W U := secondPrior_pos n β
-    rw [integral_normalizedLaw volume (W * G) hWG B,
-      integral_normalizedLaw volume W hW (G * B)]
-    simp only [expectation, ContinuousMap.mul_apply, mul_assoc]
-    apply div_le_div_of_nonneg_left _ (partition_pos volume W (secondPrior_pos n β)) hZ
-    exact integral_nonneg (fun U => mul_nonneg (secondPrior_pos n β U).le
-      (mul_nonneg ((hG U).trans' zero_le_one) (physicalCutoff_nonneg θ M U)))
-  refine htransfer.trans ((integral_mono (integrable_continuous_fun μ (G * B).continuous)
-    (integrable_continuous_fun μ (F.continuous.const_mul _)) hpoint).trans ?_)
-  rw [integral_const_mul, Real.exp_add]
-  exact mul_le_mul_of_nonneg_left hmoment' (Real.exp_nonneg _)
+    change -(v * β * (θ / 2) ^ 2 * M.card) + v * β *
+      (2 * ∑ p ∈ P, plaquetteAction p U) ≤ _
+    linarith only [hvβ]
+  have h := fine_source_envelope_le n j hβ hβ' hβle ht htmax T (fun _ => 0) w
+    (fun _ => le_rfl) hw0 hw1 (physicalCutoff θ M) (physicalCutoff_nonneg θ M)
+    (a := -(v * β * (θ / 2) ^ 2 * M.card)) (by simpa only [sub_zero] using hmark)
+  rwa [hZ, hw] at h
 
 /-- The original physical cutoff under the actual outgoing Wilson law,
 with the varying-trial normalization kept in the averaged observable.

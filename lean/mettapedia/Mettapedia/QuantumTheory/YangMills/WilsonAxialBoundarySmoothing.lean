@@ -14,6 +14,9 @@ slope. One rescaling then places the full corrected coarse slope in
 the half-threshold plateau while preserving the slope on affine strips
 up to an explicit loss.
 
+For an alternating retained profile the same axial recurrence gives
+an exact reverse transfer coefficient, including the older variance shifts.
+
 For a transverse Fourier mode, the pinned even-odd pair has a
 uniform quadratic lower bound. On a free slab the reflected harmonic
 mode has an exact recurrence and an explicit normal response.
@@ -25,6 +28,38 @@ set_option autoImplicit false
 open Finset
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonAxialBoundary
+
+open WilsonDyadicGeometry
+
+/-- Quantify the transferred amplitude for an alternating retained profile
+using the same variance shift as the general axial recurrence. -/
+theorem alternating_fineProfile_ratio {n : ℕ} (h : ZMod (n + 3) → ℝ)
+    (halt : ∀ x, h (x + 1) = -h x) (c : ℝ) (z : ZMod (doubleIndex n + 3)) :
+    2 * (3 + 2 * c) * coarseProfile c (fineProfile h) z =
+      (1 + 2 * c) * coarseProfile (1 / 8 + c / 4) h (halfCoordinate n z) := by
+  have hleft (x : ZMod (n + 3)) : h (x - 1) = -h x := by
+    have hr := halt (x - 1)
+    rw [sub_add_cancel] at hr
+    linarith only [hr]
+  have hΔ (x : ZMod (n + 3)) : laplacian h x = 4 * h x := by
+    unfold laplacian
+    rw [hleft, halt]
+    ring
+  unfold coarseProfile
+  rw [fineProfile_laplacian, hΔ]
+  dsimp only [fineProfile]
+  rw [hleft, halt]
+  split_ifs <;> ring
+
+/-- Two older eliminations and the next kernel give a current amplitude
+of exactly twenty-one over one hundred and six times the retained one. -/
+theorem alternating_threeKernel_ratio {n : ℕ} (h : ZMod (n + 3) → ℝ)
+    (halt : ∀ x, h (x + 1) = -h x) (z : ZMod (doubleIndex n + 3)) :
+    coarseProfile (5 / 32) (fineProfile h) z =
+      (21 / 106) * coarseProfile (21 / 128) h (halfCoordinate n z) := by
+  have hr := alternating_fineProfile_ratio h halt (5 / 32) z
+  norm_num at hr ⊢
+  linarith only [hr]
 
 variable {ι : Type*} [AddCommGroup ι] [One ι]
 
