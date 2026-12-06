@@ -8,6 +8,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedSourceEntry
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelGlobalBudget
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalNormalization
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryLocalConfinement
 
 /-!
 # Regional tempering of the actual first Wilson step
@@ -21,6 +22,12 @@ Integrating at any set of held output links gives a literal tempered
 partition ratio. The marked sector is small against the tempered divisor,
 and the ratio has a bounded second moment under the original separator law,
 also with a complete selected integer-path source on the first marginal.
+
+In the fixed-root history the same selected costs are the actual primitive
+factors. Fractional tempering retains their finite collars and a fixed
+fraction of the aligned confinement, with the inherited plaquettes carried
+separately. The older Haar integration can be rooted after inserting the
+temper, with an arbitrary rooting reference.
 -/
 
 noncomputable section
@@ -447,5 +454,169 @@ theorem wilson_retainedSource_boundaryDebit_sq_le (n j : ℕ) (D : Finset (Link 
   wilsonSourced_boundaryDebit_sq_le n D hβ ht htmax
     (by positivity [entropy_pos]) P L (retainedSource j β' T) (retainedSource_nonneg j hβ' T)
     (retainedSource_second_moment n j hβ hβ'β T)
+
+section RootedHistory
+
+open WilsonBlockGauge (gaugeFix)
+open SU2WilsonAveragedGauge (mean_gaugeFix)
+open SU2WilsonAveragedRooted (RootConfig rootedSection integral_rootedSection)
+open SU2WilsonAveragedRootedHistory (NoiseIndex NoiseConfig noisePotential)
+open SU2WilsonAveragedFixedRoot (fixedRootMap fixedCost)
+open SU2WilsonAveragedLaplace (finestField exp_neg_historyCost linkCount)
+open SU2WilsonAveragedRegional (FactorIndex factorValue factorSupport factorValue_depends
+  fixedCost_eq_sum_factorValue collar collar_matches_factor kernelFactor)
+open WilsonHistoryLocalConfinement (fluctuationFactor fluctuationPlaquettes
+  fluctuationFactor_nonneg sum_fluctuationFactor_bounds confinementFactor upperCostFactor)
+
+theorem selectedCost_gaugeFix {n : ℕ} (β : ℝ) (P : Finset (Plaquette 4 (doubleIndex n)))
+    (L : Finset (Link 4 n)) (V : Field n) (U : Field (doubleIndex n)) :
+    selectedCost β P L (V, gaugeFix U) = selectedCost β P L (V, U) := by
+  have hg (p : Plaquette 4 (doubleIndex n)) : plaquetteAction p (gaugeFix U) = plaquetteAction p U :=
+    SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge p _ U
+  simp only [selectedCost, ContinuousMap.coe_mk, mean_gaugeFix, hg]
+
+/-- Root the still-free older variables after tempering, at any fixed current
+field and with a freely chosen reference for the root coordinates. -/
+theorem sourced_tempered_marginal_rooted (n : ℕ) (β t : ℝ)
+    (P : Finset (Plaquette 4 (doubleIndex n))) (L : Finset (Link 4 n))
+    (Q : C(Field n, ℝ)) (V R : Field n) :
+    let W := wilsonSourcedJoint n β Q * tilt t (selectedCost β P L)
+    marginal volume W V = ∫ u : RootConfig n, W (V, rootedSection n R u) := by
+  intro W
+  let F : C(Field (doubleIndex n), ℝ) :=
+    W.comp ⟨fun U => (V, U), continuous_const.prodMk continuous_id⟩
+  change (∫ U : Field (doubleIndex n), F U) = ∫ u, F (rootedSection n R u)
+  apply integral_rootedSection n R F
+  intro U
+  have hw : wilsonJoint n β (V, gaugeFix U) = wilsonJoint n β (V, U) := by
+    change (SU2WilsonAveragedBlock.wilsonDensity n β) (gaugeFix U) * density n (4*β) (V, gaugeFix U) =
+      (SU2WilsonAveragedBlock.wilsonDensity n β) U * density n (4*β) (V, U)
+    rw [SU2WilsonAveragedGauge.density_gaugeFix]
+    rw [show (SU2WilsonAveragedBlock.wilsonDensity n β) (gaugeFix U) =
+      (SU2WilsonAveragedBlock.wilsonDensity n β) U from
+      SU2WilsonAssembly.ScaleTwo.fineDensity_gauge n β _ _]
+  change W (V, gaugeFix U) = W (V, U)
+  simp only [W, wilsonSourcedJoint, ContinuousMap.mul_apply, tilt, lift, ContinuousMap.coe_mk,
+    hw, selectedCost_gaugeFix]
+
+/-- Fractional removal of primitive factors of the exact fixed-root cost.
+Each strength belongs to a physical factor, including a complete kernel row. -/
+def temperedRootCost (n j : ℕ) (β : ℝ) (V : Field n) (a : FactorIndex n j → ℝ)
+    (u : NoiseConfig n j) : ℝ :=
+  ∑ f, (1 - a f) * factorValue n j β 4 V f u
+
+/-- A common tempering strength on a selected set of history factors. -/
+def selectedStrength {n j : ℕ} (S : Finset (FactorIndex n j)) (t : ℝ) : FactorIndex n j → ℝ :=
+  fun f => if f ∈ S then t else 0
+
+theorem temperedRootCost_eq (n j : ℕ) (β t : ℝ) (V : Field n)
+    (S : Finset (FactorIndex n j)) (u : NoiseConfig n j) :
+    temperedRootCost n j β V (selectedStrength S t) u =
+      fixedCost n j β 4 V u - t * ∑ f ∈ S, factorValue n j β 4 V f u := by
+  rw [fixedCost_eq_sum_factorValue, temperedRootCost]
+  simp only [sub_mul, one_mul, sum_sub_distrib, ite_mul, zero_mul, ← sum_filter,
+    filter_mem_eq_inter, univ_inter, mul_sum, selectedStrength]
+
+/-- Tempering changes coefficients on the same supports, so the exact
+conditional cost increment still reads only the primitive collar. -/
+theorem temperedRootCost_update_difference (n j : ℕ) (β : ℝ) (V : Field n)
+    (a : FactorIndex n j → ℝ) (S : Finset (NoiseIndex n j)) (b c : NoiseConfig n j)
+    (hbc : ∀ i ∈ collar n j S, i ∉ S → b i = c i) (x y : S → SU2) :
+    temperedRootCost n j β V a (Function.updateFinset b S x) -
+        temperedRootCost n j β V a (Function.updateFinset b S y) =
+      temperedRootCost n j β V a (Function.updateFinset c S x) -
+        temperedRootCost n j β V a (Function.updateFinset c S y) :=
+  WilsonPinnedIntegral.sum_increment_updateFinset_of_collar
+    (fun f u => (1 - a f) * factorValue n j β 4 V f u) (factorSupport n j)
+    (fun f u v h => congrArg (fun r : ℝ => (1 - a f) * r) (factorValue_depends n j β 4 V f u v h))
+    S b c (collar_matches_factor n j S b c hbc) x y
+
+/-- The exact inherited face term may be carried separately. The remaining
+primitive cost on the whole group retains a fixed fraction of confinement. -/
+theorem temperedRootCost_fluctuation_bounds (n j : ℕ) {β t : ℝ} (hβ : 0 ≤ β) (ht : t ≤ 1)
+    (V : Field n) (a : FactorIndex n j → ℝ) (ha : ∀ f, 0 ≤ a f ∧ a f ≤ t)
+    (u : NoiseConfig n j) :
+    let inherited := ∑ p ∈ univ \ fluctuationPlaquettes n j,
+      (1 - a (.inl p)) * factorValue n j β 4 V (.inl p) u
+    (1 - t) * (β * (confinementFactor 4 j)⁻¹ * noisePotential n j u) ≤
+        temperedRootCost n j β V a u - inherited ∧
+      temperedRootCost n j β V a u - inherited ≤ β * upperCostFactor 4 * noisePotential n j u := by
+  intro inherited
+  have he : temperedRootCost n j β V a u - inherited =
+      ∑ f, (1 - a f) * fluctuationFactor n j β 4 V f u := by
+    let T := fluctuationPlaquettes n j
+    let g (p : Plaquette 4 (scaleIndex n (j+1))) :=
+      (1 - a (.inl p)) * factorValue n j β 4 V (.inl p) u
+    have hs := sum_sdiff (f := g) (subset_univ T)
+    unfold temperedRootCost
+    rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
+    change (∑ p, g p) + _ - (∑ p ∈ univ \ T, g p) = _
+    rw [← hs]
+    have hfilter : (∑ p : Plaquette 4 (scaleIndex n (j+1)),
+        (1 - a (.inl p)) * fluctuationFactor n j β 4 V (.inl p) u) = ∑ p ∈ T, g p := by
+      simp only [fluctuationFactor, mul_ite, mul_zero, g, T, ← sum_filter,
+        filter_mem_eq_inter, univ_inter]
+    rw [hfilter]
+    simp only [fluctuationFactor, factorValue]
+    abel
+  rw [he]
+  obtain ⟨hl, hu⟩ := sum_fluctuationFactor_bounds hβ (by norm_num : (0 : ℝ) < 4) n j V u
+  refine ⟨(mul_le_mul_of_nonneg_left hl (sub_nonneg.mpr ht)).trans ?_, ?_⟩
+  · rw [mul_sum]
+    exact sum_le_sum (fun f _ => mul_le_mul_of_nonneg_right
+      (sub_le_sub_left (ha f).2 1) (fluctuationFactor_nonneg hβ (by norm_num) n j V f u))
+  · refine (sum_le_sum (fun f _ => ?_)).trans hu
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right
+      (sub_le_self 1 (ha f).1) (fluctuationFactor_nonneg hβ (by norm_num) n j V f u)
+
+/-- The exact finer faces and incoming rows of the two-kernel history. -/
+def incomingFactors (n : ℕ) (P : Finset (Plaquette 4 (scaleIndex n 2)))
+    (L : Finset (Link 4 (scaleIndex n 1))) : Finset (FactorIndex n 1) :=
+  P.disjSum (L.map ⟨Sum.inr, Sum.inr_injective⟩)
+
+theorem sum_incomingFactors_eq_selectedCost (n : ℕ) (β : ℝ) (V : Field n)
+    (P : Finset (Plaquette 4 (scaleIndex n 2))) (L : Finset (Link 4 (scaleIndex n 1)))
+    (u : NoiseConfig n 1) :
+    (∑ f ∈ incomingFactors n P L, factorValue n 1 β 4 V f u) =
+      selectedCost β P L
+        (finestField n 0 (fixedRootMap n 0 V (u ∘ Sum.inl)), finestField n 1 (fixedRootMap n 1 V u)) := by
+  rw [incomingFactors, Finset.sum_disjSum, Finset.sum_map]
+  simp only [selectedCost, ContinuousMap.coe_mk, Function.Embedding.coeFn_mk, factorValue,
+    SU2WilsonAveragedSmallFieldVariance.groupFinePlaquetteMark, ContinuousMap.comp_apply,
+    plaquetteAction_apply, mul_sum]
+  rfl
+
+/-- The two normalized kernels and the original Wilson factor agree with the
+tempered rooted cost up to the common aligned constant. In particular it
+cancels in ratios on any pinned current fiber. -/
+theorem exp_neg_temperedIncoming_eq (n : ℕ) (β t : ℝ) (V : Field n)
+    (P : Finset (Plaquette 4 (scaleIndex n 2))) (L : Finset (Link 4 (scaleIndex n 1)))
+    (u : NoiseConfig n 1) :
+    let x : Joint (scaleIndex n 1) :=
+      (finestField n 0 (fixedRootMap n 0 V (u ∘ Sum.inl)), finestField n 1 (fixedRootMap n 1 V u))
+    Real.exp (-temperedRootCost n 1 β V (selectedStrength (incomingFactors n P L) t) u) =
+      (wilsonJoint (scaleIndex n 1) β x * density n (4*β) (V, x.1) /
+        (rho (4*β) (1 : ℍ) 1)^linkCount n 1) * Real.exp (t * selectedCost β P L x) := by
+  intro x
+  have h : temperedRootCost n 1 β V (selectedStrength (incomingFactors n P L) t) u =
+      fixedCost n 1 β 4 V u - t * selectedCost β P L x :=
+    (temperedRootCost_eq n 1 β t V (incomingFactors n P L) u).trans
+      (congrArg (fun c : ℝ => fixedCost n 1 β 4 V u - t * c)
+        (sum_incomingFactors_eq_selectedCost n β V P L u))
+  rw [h, show -(fixedCost n 1 β 4 V u - t * selectedCost β P L x) =
+    -fixedCost n 1 β 4 V u + t * selectedCost β P L x by ring, Real.exp_add]
+  apply congrArg (fun r : ℝ => r * Real.exp (t * selectedCost β P L x))
+  have he := exp_neg_historyCost n 1 β 4 V (fixedRootMap n 1 V u)
+  change Real.exp (-(fixedCost n 1 β 4 V) u) =
+    ((SU2WilsonAveragedBlock.wilsonDensity (scaleIndex n 1) β) x.2 *
+      (density (scaleIndex n 1) (4*β) x * density n (4*β) (V, x.1))) /
+        (rho (4*β) (1 : ℍ) 1)^linkCount n 1 at he
+  rw [he]
+  change _ = ((SU2WilsonAveragedBlock.wilsonDensity (scaleIndex n 1) β) x.2 *
+    density (scaleIndex n 1) (4*β) x) * density n (4*β) (V, x.1) /
+      (rho (4*β) (1 : ℍ) 1)^linkCount n 1
+  rw [mul_assoc]
+
+end RootedHistory
 
 end Mettapedia.QuantumTheory.YangMills.WilsonRegionalTempering
