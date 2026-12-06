@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.GaussianQuadraticSources
+import Mettapedia.ProbabilityTheory.GaussianSourceTrace
 
 /-!
 # Protected quadratic subtractions under Gaussian block weakening
@@ -19,7 +20,7 @@ selected quadratic forms to be subtracted after the interpolation.
 set_option autoImplicit false
 noncomputable section
 
-open Finset Matrix
+open Finset Matrix MeasureTheory
 open scoped Classical ComplexOrder Matrix
 
 namespace Mettapedia.ProbabilityTheory.GaussianBlockWeakening
@@ -147,6 +148,14 @@ theorem gram_blockAverage (b : T → ι → L) (c : T → κ → L) (w : T → �
   simp only [blockAverage, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     fun t => gram_blockPart (b t) (c t) A R (hs t)]
 
+theorem trace_blockAverage (b : T → ι → L) (w : T → ℝ) (A : Matrix ι ι ℂ)
+    (hunit : ∑ t, w t = 1) : (blockAverage b w A).trace = A.trace := by
+  have hdiag (i : ι) : blockAverage b w A i i = A i i := by
+    simp only [blockAverage, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      blockPart, eq_self, ite_true]
+    rw [← sum_mul, ← Complex.ofReal_sum, hunit, Complex.ofReal_one, one_mul]
+  simp only [Matrix.trace, Matrix.diag, hdiag]
+
 /-- An upper bound for the covariance Gram on supported rows passes
 through the same weakening, even if the rows overlap within a block. -/
 theorem gram_upper_blockAverage [Fintype κ] [Fintype L]
@@ -245,5 +254,77 @@ theorem protected_after_blockAverage [Fintype L]
     _ ≤ (1 - q) * quadratic C⁻¹ x := mul_le_mul_of_nonneg_left
       (inverse_quadratic_lower C hC hM (fun v => (hb v).2) x) (sub_nonneg.mpr hq')
     _ ≤ _ := tiltedPrecision_lower_of_gram C⁻¹ R hC.inv hq hg x
+
+/-- Trace and mean energy of the supported rows bound the affine moment
+under every weakening. The trace is taken before weakening. -/
+theorem real_affine_moment_le_after_blockAverage [Fintype L]
+    (b : T → ι → L) (c : T → κ → L) (w : T → ℝ)
+    (A : Matrix ι ι ℂ) (R : Matrix κ ι ℂ) (hs : ∀ t r i, c t r ≠ b t i → R r i = 0)
+    (hw : ∀ t, 0 ≤ w t) (hunit : ∑ t, w t = 1) (hA : A.IsHermitian)
+    (hAre : ∀ i j, (A i j).im = 0) (hRre : ∀ r i, (R r i).im = 0) {m M q : ℝ}
+    (hm : 0 < m) (hq : 0 < q) (hq' : q < 1)
+    (hbound : ∀ v, m * (∑ i, ‖v i‖ ^ 2) ≤ quadratic A v ∧ quadratic A v ≤ M * (∑ i, ‖v i‖ ^ 2))
+    (hgram : ∀ v, quadratic (R * A * Rᴴ) v ≤ q * (∑ r, ‖v r‖ ^ 2)) (μ : ι → ℝ) :
+    (∫ z : ι → ℝ, Real.exp (sourceEnergy R (realEmbed μ) (realEmbed z))
+      ∂realLaw (blockAverage b w A)⁻¹) ≤
+        Real.exp (((∑ r, ‖(R *ᵥ realEmbed μ) r‖ ^ 2) + (R * A * Rᴴ).trace.re) /
+          (2 * (1 - q))) := by
+  let C := blockAverage b w A
+  have hC := posDef_of_lower C (blockAverage_isHermitian b w hA) hm
+    (fun v => (bounds_blockAverage b w A hw hunit hbound v).1)
+  have hi : C⁻¹⁻¹ = C :=
+    Matrix.nonsing_inv_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hC.isUnit)
+  have hpart (t : T) (i j : ι) : (blockPart (b t) A i j).im = 0 := by
+    by_cases h : b t i = b t j <;> simp [blockPart, h, hAre]
+  have hCre (i j : ι) : (C i j).im = 0 := by
+    simp only [C, blockAverage, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+      Complex.im_sum, Complex.mul_im, hpart, Complex.ofReal_im, mul_zero, zero_mul,
+      add_zero, sum_const_zero]
+  have hHre := real_entries_inv C hCre
+  have hg (v : κ → ℂ) : quadratic (sourceCovariance C⁻¹ R) v ≤ q * (∑ r, ‖v r‖ ^ 2) := by
+    rw [sourceCovariance, hi]
+    exact gram_upper_blockAverage b c w A R hs hw hunit hgram v
+  let D := Real.sqrt q⁻¹ • R
+  have hq_inv : 0 ≤ q⁻¹ := inv_nonneg.mpr hq.le
+  have hDre := real_entries_real_smul R hRre (Real.sqrt q⁻¹)
+  have hmass (v : ι → ℂ) : (∑ r, ‖(D *ᵥ v) r‖ ^ 2) = q⁻¹ * (∑ r, ‖(R *ᵥ v) r‖ ^ 2) :=
+    normSquare_scaled R hq_inv v
+  have hD (v : ι → ℂ) : (∑ r, ‖(D *ᵥ v) r‖ ^ 2) ≤ quadratic C⁻¹ v := by
+    rw [hmass]
+    calc
+      _ ≤ q⁻¹ * (q * quadratic C⁻¹ v) :=
+        mul_le_mul_of_nonneg_left (source_quadratic_le_of_gram C⁻¹ R hC.inv hq hg v) hq_inv
+      _ = _ := by rw [← mul_assoc, inv_mul_cancel₀ hq.ne', one_mul]
+  have hsource (z : ι → ℝ) : q * sourceEnergy D (realEmbed μ) (realEmbed z) =
+      sourceEnergy R (realEmbed μ) (realEmbed z) := by
+    change q * sourceEnergy (Real.sqrt q⁻¹ • R) _ _ = _
+    rw [sourceEnergy_scaled R hq_inv, ← mul_assoc, mul_inv_cancel₀ hq.ne', one_mul]
+  have htrace : GaussianSourceTrace.leverage C⁻¹ D = q⁻¹ * (R * A * Rᴴ).trace.re := by
+    unfold GaussianSourceTrace.leverage sourceCovariance
+    rw [hi]
+    change ((Real.sqrt q⁻¹ • R) * C * (Real.sqrt q⁻¹ • R)ᴴ).trace.re = _
+    simp only [Matrix.conjTranspose_smul, star_trivial, Matrix.smul_mul, Matrix.mul_smul,
+      smul_smul, Real.mul_self_sqrt hq_inv]
+    rw [gram_blockAverage b c w A R hs, Matrix.trace_smul, trace_blockAverage c w _ hunit]
+    simp only [Complex.real_smul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      zero_mul, sub_zero]
+  have hlog := (GaussianSourceTrace.real_source_entropy C⁻¹ D hC.inv hHre hDre
+    hD hq.le hq' μ).2
+  have hshift := (minimumShift_bounds C⁻¹ D hC.inv hD hq.le hq' (realEmbed μ)).2
+  have hpos := sourceEnergy_real_moment_pos C⁻¹ D hC.inv hHre hDre q μ
+    (tiltedPrecision_posDef C⁻¹ D hC.inv hD hq.le hq')
+  simp_rw [hsource] at hlog hpos
+  rw [htrace, ← mul_assoc, show q / (2 * (1 - q)) * q⁻¹ = 1 / (2 * (1 - q)) by
+    field_simp] at hlog
+  rw [hmass, show ∀ u : ℝ, q / (1 - q) * (q⁻¹ * u) / 2 = u / (2 * (1 - q)) by
+    intro u
+    field_simp] at hshift
+  rw [← Real.exp_log hpos]
+  change Real.exp _ ≤ Real.exp _
+  apply Real.exp_le_exp.mpr
+  rw [add_div]
+  rw [show 1 / (2 * (1 - q)) * (R * A * Rᴴ).trace.re =
+    (R * A * Rᴴ).trace.re / (2 * (1 - q)) by ring] at hlog
+  linarith only [hlog, hshift]
 
 end Mettapedia.ProbabilityTheory.GaussianBlockWeakening
