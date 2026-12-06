@@ -452,6 +452,66 @@ theorem sharedLabelPair_integral_fst {ι : Type*} (μ : Measure Ω) [IsProbabili
 
 end CutoffCovariance
 
+section ObservedSource
+
+open WilsonBlockElimination (normalizedLaw integral_normalizedLaw expectation partition_pos)
+
+variable {Ω Y : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
+  [MeasurableSpace Ω] [BorelSpace Ω] [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+
+/-- When the full energy tilt is visible in the observation, its squared
+likelihood moment uses the original normalizers at zero, once, and twice
+the source strength. Hidden variables can be integrated first. -/
+theorem observed_source_likelihood_sq (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (W : C(Ω, ℝ)) (hW : ∀ u, 0 < W u) (observe : C(Ω, Y)) (energy : C(Y, ℝ)) (t : ℝ) :
+    let Z (s : ℝ) := ∫ u, W u * Real.exp (s * energy (observe u)) ∂μ
+    (∫ y, (Z 0 * Real.exp (t * energy y) / Z t)^2 ∂(normalizedLaw μ W).map observe) =
+      Z 0 * Z (2 * t) / (Z t)^2 := by
+  intro Z
+  let F : C(Y, ℝ) := ⟨fun y => (Z 0 * Real.exp (t * energy y) / Z t)^2, by fun_prop⟩
+  let Wt : C(Ω, ℝ) := ⟨fun u => W u * Real.exp (t * energy (observe u)), by fun_prop⟩
+  have h0 : Z 0 = ∫ u, W u ∂μ := by simp [Z]
+  have h0pos : 0 < Z 0 := h0.symm ▸ partition_pos μ W hW
+  have htpos : 0 < Z t := partition_pos μ Wt (fun u => mul_pos (hW u) (Real.exp_pos _))
+  have hexp (y : Y) : Real.exp (t * energy y)^2 = Real.exp ((2 * t) * energy y) := by
+    rw [pow_two, ← Real.exp_add]
+    congr 1
+    ring
+  change (∫ y, F y ∂(normalizedLaw μ W).map observe) = _
+  rw [integral_map observe.continuous.measurable.aemeasurable F.continuous.aestronglyMeasurable]
+  change (∫ u, (F.comp observe) u ∂normalizedLaw μ W) = _
+  rw [integral_normalizedLaw μ W hW]
+  unfold expectation
+  rw [← h0]
+  have hpoint (u : Ω) : W u * (F.comp observe) u =
+      ((Z 0)^2 / (Z t)^2) * (W u * Real.exp ((2*t) * energy (observe u))) := by
+    change W u * ((Z 0 * Real.exp (t * energy (observe u))) / Z t)^2 = _
+    rw [div_pow, mul_pow, hexp]
+    ring
+  simp_rw [hpoint]
+  rw [integral_const_mul]
+  change ((Z 0)^2 / (Z t)^2 * Z (2*t)) / Z 0 = _
+  field_simp [h0pos.ne', htpos.ne']
+
+end ObservedSource
+
+/-- The moving minimum of a quadratic whose curvature changes by a positive
+amount has a strictly positive cost in the squared likelihood moment. -/
+theorem quadratic_likelihood_mean_debit {h v f : ℝ} (hh : 2*v < h)
+    (hv : 0 < v) (hf : f ≠ 0) :
+    let debit := f^2/4 * ((h-2*v)⁻¹ + h⁻¹ - 2*(h-v)⁻¹)
+    debit = f^2*v^2 / (2*h*(h-v)*(h-2*v)) ∧ 0 < debit := by
+  intro debit
+  have h0 : 0 < h := by linarith
+  have h1 : 0 < h-v := by linarith
+  have h2 : 0 < h-2*v := by linarith
+  have he : debit = f^2*v^2 / (2*h*(h-v)*(h-2*v)) := by
+    dsimp only [debit]
+    field_simp [h0.ne', h1.ne', h2.ne']
+    ring
+  have hf2 : 0 < f^2 := by simpa only [sq_abs] using sq_pos_of_pos (abs_pos.mpr hf)
+  exact ⟨he, he.symm ▸ div_pos (mul_pos hf2 (sq_pos_of_pos hv)) (by positivity)⟩
+
 /-- A path that visits each forced window at most once spends the product
 of its window bounds. The row sum counts the next window, so the estimate
 does not require a separate ordering count. -/
