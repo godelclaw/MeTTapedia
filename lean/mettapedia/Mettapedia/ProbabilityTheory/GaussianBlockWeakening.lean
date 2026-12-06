@@ -327,4 +327,130 @@ theorem real_affine_moment_le_after_blockAverage [Fintype L]
     (R * A * Rᴴ).trace.re / (2 * (1 - q)) by ring] at hlog
   linarith only [hlog, hshift]
 
+section Coefficients
+
+variable {J : Type*} [Fintype J]
+
+private theorem sum_product_le_product_tsum (f : J → ℕ → ℝ)
+    (hn : ∀ j n, 0 ≤ f j n) (hs : ∀ j, Summable (f j)) (F : Finset (J → ℕ)) :
+    (∑ a ∈ F, ∏ j, f j (a j)) ≤ ∏ j, ∑' n, f j n := by
+  let bound := F.sup (fun a => (univ : Finset J).sup a) + 1
+  let rectangle := Fintype.piFinset (fun _ : J => range bound)
+  have hsub : F ⊆ rectangle := by
+    intro a ha
+    apply Fintype.mem_piFinset.mpr
+    intro j
+    apply mem_range.mpr
+    exact Nat.lt_succ_of_le ((le_sup (s := (univ : Finset J)) (f := a) (mem_univ j)).trans
+      (le_sup (s := F) (f := fun b => (univ : Finset J).sup b) ha))
+  calc
+    _ ≤ ∑ a ∈ rectangle, ∏ j, f j (a j) :=
+      sum_le_sum_of_subset_of_nonneg hsub (fun a _ _ => prod_nonneg (fun j _ => hn j (a j)))
+    _ = ∏ j, ∑ n ∈ range bound, f j n := by
+      rw [prod_univ_sum]
+    _ ≤ _ := prod_le_prod (fun j _ => sum_nonneg (fun n _ => hn j n))
+      (fun j _ => (hs j).sum_le_tsum _ (fun n _ => hn j n))
+
+private theorem inverse_one_sub_le_exp {x : ℝ} (hx : 0 ≤ x) (hhalf : x ≤ 1 / 2) :
+    (1 - x)⁻¹ ≤ Real.exp (2 * x) := by
+  have hp : 0 < 1 - x := by linarith
+  have hxinv := Real.log_le_sub_one_of_pos (inv_pos.mpr hp)
+  have hr : (1 - x)⁻¹ - 1 ≤ 2 * x := by
+    have he : (1 - x)⁻¹ - 1 = x / (1 - x) := by
+      field_simp
+      ring
+    rw [he]
+    exact (div_le_iff₀ hp).mpr (by nlinarith only [mul_nonneg hx (sub_nonneg.mpr hhalf)])
+  calc
+    _ = Real.exp (Real.log (1 - x)⁻¹) := (Real.exp_log (inv_pos.mpr hp)).symm
+    _ ≤ _ := Real.exp_le_exp.mpr (hxinv.trans hr)
+
+private theorem geom_prod_le_exp (r : J → ℝ) (hr : ∀ j, 0 ≤ r j)
+    (hhalf : ∀ j, r j ≤ 1 / 2) :
+    (∏ j, (1 - r j)⁻¹) ≤ Real.exp (2 * ∑ j, r j) := by
+  rw [mul_sum, Real.exp_sum]
+  exact prod_le_prod (fun j _ => inv_nonneg.mpr (by linarith [hhalf j]))
+    (fun j _ => inverse_one_sub_le_exp (hr j) (hhalf j))
+
+/-- Entrywise Cauchy ratios cost the sum of those ratios across the
+polydisc. The number of available coordinates need not enter the bound. -/
+theorem tsum_geometric_coefficients_le (r : J → ℝ) (hr : ∀ j, 0 ≤ r j)
+    (hhalf : ∀ j, r j ≤ 1 / 2) (u : (J → ℕ) → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    (h0 : ∀ a, 0 ≤ u a) (hu : ∀ a, u a ≤ M * ∏ j, r j ^ a j) :
+    Summable u ∧ (∑' a, u a) ≤ M * Real.exp (2 * ∑ j, r j) := by
+  have hgeom (j : J) : Summable (fun n : ℕ => r j ^ n) :=
+    summable_geometric_of_lt_one (hr j) (by linarith [hhalf j])
+  have hsum (F : Finset (J → ℕ)) : ∑ a ∈ F, u a ≤ M * Real.exp (2 * ∑ j, r j) := by
+    calc
+      _ ≤ ∑ a ∈ F, M * ∏ j, r j ^ a j := sum_le_sum (fun a _ => hu a)
+      _ = M * ∑ a ∈ F, ∏ j, r j ^ a j := (mul_sum ..).symm
+      _ ≤ M * ∏ j, ∑' n : ℕ, r j ^ n :=
+        mul_le_mul_of_nonneg_left (sum_product_le_product_tsum _
+          (fun j n => pow_nonneg (hr j) n) hgeom F) hM
+      _ ≤ _ := by
+        have he (j : J) : (∑' n : ℕ, r j ^ n) = (1 - r j)⁻¹ :=
+          tsum_geometric_of_lt_one (hr j) (by linarith [hhalf j])
+        simp_rw [he]
+        exact mul_le_mul_of_nonneg_left (geom_prod_le_exp r hr hhalf) hM
+  exact ⟨summable_of_sum_le h0 hsum, Real.tsum_le_of_sum_le h0 hsum⟩
+
+private theorem hasSum_marked_geometric {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1) :
+    HasSum (fun n : ℕ => (n + 1 : ℝ) * x ^ n) ((1 - x)⁻¹ * (1 - x)⁻¹) := by
+  have hnorm : ‖x‖ < 1 := by simpa [Real.norm_eq_abs, abs_of_nonneg hx] using hx1
+  have hh := (hasSum_coe_mul_geometric_of_norm_lt_one hnorm).add
+    (hasSum_geometric_of_norm_lt_one hnorm)
+  have he : x / (1 - x) ^ 2 + (1 - x)⁻¹ = (1 - x)⁻¹ * (1 - x)⁻¹ := by
+    field_simp [(sub_pos.mpr hx1).ne']
+    ring
+  rw [he] at hh
+  simpa only [add_mul, one_mul] using hh
+
+/-- One distinguished occurrence of a coordinate has one additional
+geometric factor. This counts a marked label even when its unmarked
+coordinate radius has ratio zero. -/
+theorem tsum_marked_geometric_coefficients_le (r : J → ℝ) (hr : ∀ j, 0 ≤ r j)
+    (hhalf : ∀ j, r j ≤ 1 / 2) (j : J) (u : (J → ℕ) → ℝ) {M : ℝ} (hM : 0 ≤ M)
+    (h0 : ∀ a, 0 ≤ u a) (hu : ∀ a, u a ≤ M * (a j + 1 : ℝ) * ∏ i, r i ^ a i) :
+    Summable u ∧ (∑' a, u a) ≤ 2 * M * Real.exp (2 * ∑ i, r i) := by
+  let f (i : J) (n : ℕ) := (if i = j then n + 1 else 1 : ℝ) * r i ^ n
+  have hnonneg (i : J) (n : ℕ) : 0 ≤ f i n := by
+    unfold f
+    exact mul_nonneg (by split <;> positivity) (pow_nonneg (hr i) n)
+  have hsumF (i : J) : HasSum (f i)
+      ((if i = j then (1 - r j)⁻¹ else 1) * (1 - r i)⁻¹) := by
+    by_cases h : i = j
+    · subst i
+      simpa only [f, eq_self, ite_true] using hasSum_marked_geometric (hr j) (by linarith [hhalf j])
+    · simpa only [f, ite_eq_right h, one_mul] using hasSum_geometric_of_lt_one (hr i)
+        (by linarith [hhalf i])
+  have hpick (v : J → ℝ) : (∏ i, if i = j then v i else 1) = v j := by
+    rw [prod_eq_single j]
+    · simp
+    · intro i _ hi
+      simp [hi]
+    · simp
+  have hprod (a : J → ℕ) : (∏ i, f i (a i)) = (a j + 1 : ℝ) * ∏ i, r i ^ a i := by
+    simp only [f, prod_mul_distrib, hpick]
+  have hfac : (1 - r j)⁻¹ ≤ 2 := by
+    rw [inv_eq_one_div, div_le_iff₀ (by linarith [hhalf j] : 0 < 1 - r j)]
+    linarith [hhalf j]
+  have hsum (F : Finset (J → ℕ)) : ∑ a ∈ F, u a ≤ 2 * M * Real.exp (2 * ∑ i, r i) := by
+    calc
+      _ ≤ ∑ a ∈ F, M * ∏ i, f i (a i) := sum_le_sum (fun a _ => by
+        simpa only [hprod, mul_assoc] using hu a)
+      _ = M * ∑ a ∈ F, ∏ i, f i (a i) := (mul_sum ..).symm
+      _ ≤ M * ∏ i, ∑' n, f i n := mul_le_mul_of_nonneg_left
+        (sum_product_le_product_tsum f hnonneg (fun i => (hsumF i).summable) F) hM
+      _ = M * ((1 - r j)⁻¹ * ∏ i, (1 - r i)⁻¹) := by
+        simp only [fun i => (hsumF i).tsum_eq, prod_mul_distrib, hpick]
+      _ ≤ _ := by
+        rw [← mul_assoc, mul_comm M]
+        have hn : 0 ≤ ∏ i, (1 - r i)⁻¹ :=
+          prod_nonneg (s := (univ : Finset J)) (fun i _ => inv_nonneg.mpr (by linarith [hhalf i]))
+        exact mul_le_mul (mul_le_mul_of_nonneg_right hfac hM) (geom_prod_le_exp r hr hhalf)
+          hn (by positivity)
+  exact ⟨summable_of_sum_le h0 hsum, Real.tsum_le_of_sum_le h0 hsum⟩
+
+end Coefficients
+
 end Mettapedia.ProbabilityTheory.GaussianBlockWeakening
