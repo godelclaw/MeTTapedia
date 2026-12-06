@@ -92,7 +92,7 @@ theorem populationOK_exact
     (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) :
     populationOK slots keying before region batch = true ↔
       (∀ key ∈ batch.keysBy keying.identity, region key = true) ∧ batch.DistinctBy keying.identity ∧
-      batch.CompleteBy (act signature) before.state keying.identity {k | region k = true} := by
+      batch.CompleteBy (act signature) before.state keying.identity (fun k => region k = true) := by
   simp only [populationOK, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, List.all_eq_true,
     Bool.not_eq_true', Bag.DistinctBy, Bag.CompleteBy]
   constructor
@@ -115,8 +115,8 @@ inductive Policy where
 def Admits (policy : Policy)
     (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) : Prop :=
   match policy with
-  | .every => batch.AdmitsEveryBy (act signature) before.state keying.identity {k | region k = true}
-  | .unique => batch.AdmitsUniqueBy (act signature) before.state keying.identity {k | region k = true}
+  | .every => batch.AdmitsEveryBy (act signature) before.state keying.identity (fun k => region k = true)
+  | .unique => batch.AdmitsUniqueBy (act signature) before.state keying.identity (fun k => region k = true)
 
 private def widthOK (policy : Policy) (size : ℕ) : Bool :=
   match policy with
@@ -128,10 +128,8 @@ theorem admits_iff (policy : Policy) (selection : SymbolicBatch.Prepared (progra
       populationOK slots keying before region selection.batch = true ∧
       widthOK policy selection.batch.members.length = true := by
   rw [populationOK_exact]
-  have region_eq (k : keying.identity.Key) :
-      ({k | region k = true} : Set keying.identity.Key) k ↔ region k = true := Iff.rfl
   cases policy <;>
-    simp [Admits, Bag.AdmitsEveryBy, Bag.AdmitsUniqueBy, widthOK, SymbolicBatch.Admits, and_assoc, region_eq]
+    simp [Admits, Bag.AdmitsEveryBy, Bag.AdmitsUniqueBy, widthOK, SymbolicBatch.Admits, and_assoc]
 
 def demandOK (policy : Policy)
     (batch : Bag ℕ (ext (FirstOrder.action signature)) rules.program before.state.frame) : Bool :=
