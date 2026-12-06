@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.GaussianGaugeElimination
+import Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.Analysis.AffineQuadraticElimination
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
@@ -175,6 +176,61 @@ theorem paddedJoint_inverse_force_quadratic (A : Matrix ι ι ℂ) (B : Matrix �
   rw [hsplit, hx, ← hy]
   simp only [r, star_sub, sub_dotProduct, dotProduct_sub, htransfer,
     Complex.add_re, Complex.sub_re]
+  ring
+
+open Mettapedia.ProbabilityTheory.GaussianMatrixIntegral
+open Mettapedia.ProbabilityTheory.GaussianQuadraticMoments
+
+open scoped ComplexOrder in
+/-- The real joint Gaussian divided by its older trial and the matching
+current reference retains the Schur log determinant and both affine
+minimum shifts. All precisions have the original padded dimensions. -/
+theorem log_matched_affine_gaussian_ratio (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ)
+    (C : Matrix κ ι ℂ) (K P R : Matrix κ κ ℂ)
+    (hA : A.PosDef) (hJ : (paddedJoint A B C K P).PosDef)
+    (hS : (paddedSchur A B C K P).PosDef) (hR : R.PosDef)
+    (hAre : ∀ i j, (A i j).im = 0)
+    (hJre : ∀ i j, (paddedJoint A B C K P i j).im = 0)
+    (hRre : ∀ i j, (R i j).im = 0) (hcross : P * C = (B * P)ᴴ)
+    (f : ι → ℂ) (g v : κ → ℂ) (s : ℝ) :
+    let J := paddedJoint A B C K P
+    let S := paddedSchur A B C K P
+    Real.log (realPartition J / (realPartition A * realPartition R)) +
+        s * (quadratic J⁻¹ (Sum.elim f g) - quadratic A⁻¹ f - quadratic R⁻¹ v) =
+      -Real.log (S.det.re / R.det.re) / 2 +
+        s * (quadratic S⁻¹ (g - (P * C * A⁻¹) *ᵥ f) - quadratic R⁻¹ v) := by
+  dsimp only
+  let J := paddedJoint A B C K P
+  let S := paddedSchur A B C K P
+  have hdetA := (Complex.pos_iff.mp hA.det_pos).1
+  have hdetS := (Complex.pos_iff.mp hS.det_pos).1
+  have hdetR := (Complex.pos_iff.mp hR.det_pos).1
+  have hdet : J.det.re = A.det.re * S.det.re := by
+    change (paddedJoint A B C K P).det.re = _
+    rw [det_paddedJoint _ _ _ _ _ hA.isUnit, Complex.mul_re,
+      (Complex.pos_iff.mp hA.det_pos).2.symm, zero_mul, sub_zero]
+  have hpart : partition J / (partition A * partition R) = R.det.re / S.det.re := by
+    rw [partition_eq_standard_div_det J hJ, partition_eq_standard_div_det A hA,
+      partition_eq_standard_div_det R hR,
+      Mettapedia.ProbabilityTheory.GaussianSchurComplement.standard_integral_sum, hdet]
+    field_simp [(standard_integral_pos (ι := ι)).ne', (standard_integral_pos (ι := κ)).ne',
+      hdetA.ne', hdetS.ne', hdetR.ne']
+  have hsq : (realPartition J / (realPartition A * realPartition R)) ^ 2 =
+      R.det.re / S.det.re := by
+    rw [← hpart, partition_real_split J hJre, partition_real_split A hAre,
+      partition_real_split R hRre]
+    ring
+  have hlog := congrArg Real.log hsq
+  rw [Real.log_pow, Real.log_div hdetR.ne' hdetS.ne'] at hlog
+  have hprec : Real.log (realPartition J / (realPartition A * realPartition R)) =
+      -Real.log (S.det.re / R.det.re) / 2 := by
+    rw [Real.log_div hdetS.ne' hdetR.ne']
+    linarith only [hlog]
+  change Real.log (realPartition J / (realPartition A * realPartition R)) +
+      s * (quadratic J⁻¹ (Sum.elim f g) - quadratic A⁻¹ f - quadratic R⁻¹ v) = _
+  rw [hprec, show quadratic J⁻¹ (Sum.elim f g) =
+    quadratic A⁻¹ f + quadratic S⁻¹ (g - (P * C * A⁻¹) *ᵥ f) from
+      paddedJoint_inverse_force_quadratic _ _ _ _ _ hA.isUnit hS.isUnit hA.isHermitian hcross f g]
   ring
 
 /-- The Schur precision inherits the joint lower bound by evaluating
