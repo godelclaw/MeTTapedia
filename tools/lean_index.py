@@ -659,6 +659,75 @@ def load_axiom_audit(path: Path | None) -> dict[str, list[str]]:
     return out
 
 
+_MODULE_NAME_RE = re.compile(r"^[A-Za-z0-9_.']+$")
+_ENOENT_RE = re.compile(r"(?:No such file or directory|\bENOENT\b)", re.IGNORECASE)
+_MAX_CATALOGUE_BYTES = 32 * 1024 * 1024
+
+
+def _validate_module_name(name: str) -> str:
+    cleaned = name.strip()
+    if (
+        not cleaned
+        or not _MODULE_NAME_RE.fullmatch(cleaned)
+        or ".." in cleaned
+        or cleaned.startswith(".")
+        or cleaned.endswith(".")
+    ):
+        raise ValueError(f"invalid Lean module name: {name!r}")
+    return cleaned
+
+
+def _load_target_modules(
+    modules_args: list[str] | None,
+    catalogue_path: str | None,
+) -> tuple[list[str] | None, str | None]:
+    if not modules_args and not catalogue_path:
+        return None, None
+    collected: list[str] = []
+    for raw in modules_args or []:
+        parts = [p.strip() for p in str(raw).split(",")]
+        if not parts or any(not p for p in parts):
+            raise ValueError(f"empty module entry in --modules: {raw!r}")
+        for part in parts:
+            collected.append(_validate_module_name(part))
+    catalogue_sha: str | None = None
+    if catalogue_path:
+        cpath = Path(catalogue_path).resolve()
+        st = cpath.stat()
+        if st.st_size > _MAX_CATALOGUE_BYTES:
+            raise ValueError(f"catalogue exceeds {_MAX_CATALOGUE_BYTES} byte limit: {cpath}")
+        raw_bytes = cpath.read_bytes()
+        catalogue_sha = sha256_bytes(raw_bytes)
+        payload = json.loads(raw_bytes.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError(f"catalogue must be a JSON object: {cpath}")
+        raw_entries = payload.get("providers")
+        if raw_entries is None:
+            raw_entries = payload.get("modules")
+        if not isinstance(raw_entries, list) or not raw_entries:
+            raise ValueError(f"catalogue must contain a non-empty 'providers' or 'modules' list: {cpath}")
+        for item in raw_entries:
+            if isinstance(item, str):
+                collected.append(_validate_module_name(item))
+            elif isinstance(item, dict) and isinstance(item.get("name"), str):
+                collected.append(_validate_module_name(item["name"]))
+            else:
+                raise ValueError(f"invalid module entry in catalogue {cpath}: {item!r}")
+    unique = sorted(set(collected))
+    if not unique:
+        raise ValueError("targeted refresh requires at least one valid module name")
+    return unique, catalogue_sha
+
+
+def _spec_missing_paths(spec: dict[str, Any]) -> list[str]:
+    missing: list[str] = []
+    for key in ("olean", "oleanServer", "oleanPrivate"):
+        p = spec.get(key)
+        if p and not os.path.exists(p):
+            missing.append(str(p))
+    return missing
+
+
 def iter_extractor_batches(
     lean_bin: str,
     lean_env: dict[str, str],
@@ -669,8 +738,15 @@ def iter_extractor_batches(
     check_axioms: bool,
     lean_path_roots: list[Path],
     jobs: int = 1,
+    allow_displaced: bool = False,
+    deferred_enoent: list[str] | None = None,
 ):
-    """Run extract_lean_index.lean in bounded batches (optionally in parallel), yielding (batch_specs, parsed_map)."""
+    """Run extract_lean_index.lean in bounded batches (optionally in parallel), yielding (batch_specs, parsed_map).
+
+    When ``allow_displaced`` is true, modules whose compiled artifact parts vanish
+    with ENOENT during concurrent builds are deferred (never masking non-ENOENT
+    extractor errors or corrupt artifacts) and appended to ``deferred_enoent``.
+    """
     if not specs:
         return
 
@@ -685,39 +761,11 @@ def iter_extractor_batches(
     step = max(1, batch_size)
     batches = [(start, specs[start : start + step]) for start in range(0, len(specs), step)]
     max_workers = max(1, min(int(jobs), len(batches)))
+    import itertools
+    tag_seq = itertools.count(1)
 
-    def _run_one(start: int, batch: list[dict[str, Any]], tmp_dir: Path) -> tuple[list[dict[str, Any]], Path]:
-        req_path = tmp_dir / f"req-{start}.json"
-        out_path = tmp_dir / f"out-{start}.jsonl"
-        req_payload = {
-            "modules": [
-                {
-                    "name": s["name"],
-                    "olean": s["olean"],
-                    "oleanServer": s.get("oleanServer"),
-                    "oleanPrivate": s.get("oleanPrivate"),
-                }
-                for s in batch
-            ],
-            "checkAxioms": bool(check_axioms),
-            "importMap": None,
-        }
-        req_path.write_text(json.dumps(req_payload, ensure_ascii=False), encoding="utf-8")
-        proc = subprocess.run(
-            [*extract_command, "--request", str(req_path), "--output", str(out_path)],
-            env=run_env,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
-        req_path.unlink(missing_ok=True)
-        if proc.returncode != 0:
-            out_path.unlink(missing_ok=True)
-            raise RuntimeError(
-                f"extractor failed on batch starting at {start} (rc={proc.returncode}): "
-                f"{(proc.stderr or proc.stdout).strip()}"
-            )
-        return batch, out_path
+    def _next_tag(start: int) -> str:
+        return f"{start}-{next(tag_seq)}"
 
     def _parse_and_clean(out_path: Path) -> dict[str, dict[str, Any]]:
         parsed: dict[str, dict[str, Any]] = {}
@@ -733,6 +781,102 @@ def iter_extractor_batches(
             out_path.unlink(missing_ok=True)
         return parsed
 
+    def _invoke(tag: str, batch: list[dict[str, Any]], tmp_dir: Path) -> tuple[int, str, Path]:
+        req_path = tmp_dir / f"req-{tag}.json"
+        out_path = tmp_dir / f"out-{tag}.jsonl"
+        req_payload = {
+            "modules": [
+                {
+                    "name": s["name"],
+                    "olean": s["olean"],
+                    "oleanServer": s.get("oleanServer"),
+                    "oleanPrivate": s.get("oleanPrivate"),
+                }
+                for s in batch
+            ],
+            "checkAxioms": bool(check_axioms),
+            "importMap": None,
+        }
+        req_path.write_text(json.dumps(req_payload, ensure_ascii=False), encoding="utf-8")
+        try:
+            proc = subprocess.run(
+                [*extract_command, "--request", str(req_path), "--output", str(out_path)],
+                env=run_env,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        finally:
+            req_path.unlink(missing_ok=True)
+        err_text = (proc.stderr or proc.stdout).strip()
+        if proc.returncode != 0:
+            out_path.unlink(missing_ok=True)
+        return proc.returncode, err_text, out_path
+
+    def _run_one(
+        start: int,
+        batch: list[dict[str, Any]],
+        tmp_dir: Path,
+        *,
+        retried_present: bool = False,
+    ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], list[str]]:
+        if not allow_displaced:
+            rc, err_text, out_path = _invoke(_next_tag(start), batch, tmp_dir)
+            if rc != 0:
+                raise RuntimeError(
+                    f"extractor failed on batch starting at {start} (rc={rc}): {err_text}"
+                )
+            return batch, _parse_and_clean(out_path), []
+
+        local_deferred: list[str] = []
+        current: list[dict[str, Any]] = []
+        for s in batch:
+            if _spec_missing_paths(s):
+                local_deferred.append(str(s["name"]))
+            else:
+                current.append(s)
+        if not current:
+            return [], {}, local_deferred
+
+        while current:
+            rc, err_text, out_path = _invoke(_next_tag(start), current, tmp_dir)
+            if rc == 0:
+                return current, _parse_and_clean(out_path), local_deferred
+            if not _ENOENT_RE.search(err_text):
+                raise RuntimeError(
+                    f"extractor failed on batch starting at {start} (rc={rc}): {err_text}"
+                )
+            still_present: list[dict[str, Any]] = []
+            vanished: list[str] = []
+            for s in current:
+                if _spec_missing_paths(s):
+                    vanished.append(str(s["name"]))
+                else:
+                    still_present.append(s)
+            if vanished:
+                local_deferred.extend(vanished)
+                current = still_present
+                retried_present = False
+                continue
+            # All artifact paths exist again (possible unlink-and-replace race).
+            # Retry once intact; if ENOENT persists, bisect to isolate any actively
+            # vanishing module without swallowing persistent non-artifact ENOENTs.
+            if not retried_present:
+                retried_present = True
+                continue
+            if len(current) > 1:
+                mid = len(current) // 2
+                left_s, left_p, left_d = _run_one(start, current[:mid], tmp_dir, retried_present=False)
+                right_s, right_p, right_d = _run_one(start + mid, current[mid:], tmp_dir, retried_present=False)
+                merged = dict(left_p)
+                merged.update(right_p)
+                return left_s + right_s, merged, local_deferred + left_d + right_d
+            # Singleton failed twice with ENOENT while all its artifact paths exist.
+            raise RuntimeError(
+                f"extractor failed on module {current[0]['name']} (rc={rc}, artifact still present): {err_text}"
+            )
+        return [], {}, local_deferred
+
     with TemporaryDirectory(prefix="lean-index-batch-") as tmp:
         tmp_dir = Path(tmp)
         default = Path(__file__).with_name("extract_lean_index.lean").resolve()
@@ -740,16 +884,22 @@ def iter_extractor_batches(
         extract_command = script_command(lean_bin, extractor_path, tmp_dir if compile_once else None, env=run_env)
         if max_workers == 1:
             for start, batch in batches:
-                b_specs, out_path = _run_one(start, batch, tmp_dir)
-                yield b_specs, _parse_and_clean(out_path)
+                b_specs, parsed, b_def = _run_one(start, batch, tmp_dir)
+                if deferred_enoent is not None and b_def:
+                    deferred_enoent.extend(b_def)
+                if b_specs:
+                    yield b_specs, parsed
         else:
             with ThreadPoolExecutor(max_workers=max_workers) as pool:
                 remaining = iter(batches)
                 pending = deque(pool.submit(_run_one, *next(remaining), tmp_dir) for _ in range(max_workers))
                 try:
                     while pending:
-                        b_specs, out_path = pending.popleft().result()
-                        yield b_specs, _parse_and_clean(out_path)
+                        b_specs, parsed, b_def = pending.popleft().result()
+                        if deferred_enoent is not None and b_def:
+                            deferred_enoent.extend(b_def)
+                        if b_specs:
+                            yield b_specs, parsed
                         batch = next(remaining, None)
                         if batch is not None:
                             pending.append(pool.submit(_run_one, *batch, tmp_dir))
@@ -911,6 +1061,19 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
 
     olean_roots = parse_named_roots(args.olean_root or [])
     source_roots = parse_named_roots(args.source_root or [])
+    target_modules, catalogue_sha = _load_target_modules(
+        getattr(args, "modules", None),
+        getattr(args, "catalogue", None),
+    )
+    target_set: set[str] | None = set(target_modules) if target_modules is not None else None
+    if target_set is not None:
+        if args.full:
+            raise ValueError("--modules/--catalogue cannot be combined with --full")
+        if args.snapshot or args.graph:
+            raise ValueError("--modules/--catalogue cannot be combined with --snapshot or --graph")
+        if not db_path.exists():
+            raise ValueError(f"--modules/--catalogue requires an existing index database: {db_path}")
+
     verified_filter: set[str] | None = None
     if args.verified_modules:
         verified_filter = {
@@ -1087,64 +1250,114 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
             "origin": "graph_or_snapshot",
         })
 
-    # 2) Direct `--olean-root` scans
-    for pkg, root in olean_roots:
-        if not root.exists():
-            continue
-        relatives = sorted(file.relative_to(root) for file in root.rglob("*.olean"))
-        for rel, mname in zip(relatives, names_for_files(relatives, lean_bin, lean_env), strict=True):
-            olean = root / rel
+    # 2) Direct `--olean-root` scans (O(|target_modules|) direct probes in targeted mode)
+    if target_modules is not None:
+        for mname in target_modules:
             if verified_filter is not None and mname not in verified_filter:
                 continue
-            rp = olean.resolve()
-            # Avoid duplicating the exact same resolved file already in graph_entries
-            if any(c["object"] == rp for c in compiled_candidates[mname]):
+            rel_ol = module_file(mname, ".olean")
+            for pkg, root in olean_roots:
+                olean = root / rel_ol
+                if not olean.is_file():
+                    continue
+                rp = olean.resolve()
+                if any(c["object"] == rp for c in compiled_candidates[mname]):
+                    continue
+                compiled_candidates[mname].append({
+                    "name": mname,
+                    "package": pkg,
+                    "object": rp,
+                    "relative": rel_ol.as_posix(),
+                    "source": None,
+                    "entry": None,
+                    "origin": f"olean_root:{pkg}",
+                })
+            rel_src = module_file(mname, ".lean")
+            for pkg, root in source_roots:
+                src = root / rel_src
+                if not src.is_file():
+                    continue
+                rp = src.resolve()
+                if any(c["source"] == rp for c in source_candidates[mname]):
+                    continue
+                source_candidates[mname].append({
+                    "name": mname,
+                    "package": pkg,
+                    "source": rp,
+                    "relative": rel_src.as_posix(),
+                    "origin": f"source_root:{pkg}",
+                })
+    else:
+        for pkg, root in olean_roots:
+            if not root.exists():
                 continue
-            compiled_candidates[mname].append({
-                "name": mname,
-                "package": pkg,
-                "object": rp,
-                "relative": rel.as_posix(),
-                "source": None,
-                "entry": None,
-                "origin": f"olean_root:{pkg}",
-            })
+            relatives = sorted(file.relative_to(root) for file in root.rglob("*.olean"))
+            for rel, mname in zip(relatives, names_for_files(relatives, lean_bin, lean_env), strict=True):
+                olean = root / rel
+                if verified_filter is not None and mname not in verified_filter:
+                    continue
+                rp = olean.resolve()
+                # Avoid duplicating the exact same resolved file already in graph_entries
+                if any(c["object"] == rp for c in compiled_candidates[mname]):
+                    continue
+                compiled_candidates[mname].append({
+                    "name": mname,
+                    "package": pkg,
+                    "object": rp,
+                    "relative": rel.as_posix(),
+                    "source": None,
+                    "entry": None,
+                    "origin": f"olean_root:{pkg}",
+                })
 
-    # 3) `--source-root` scans
-    for pkg, root in source_roots:
-        if not root.exists():
-            continue
-        relatives = sorted(file.relative_to(root) for file in saved_lean_sources(root))
-        for rel, mname in zip(relatives, names_for_files(relatives, lean_bin, lean_env), strict=True):
-            src = root / rel
-            if verified_filter is not None and mname not in verified_filter:
+        # 3) `--source-root` scans
+        for pkg, root in source_roots:
+            if not root.exists():
                 continue
-            rp = src.resolve()
-            if any(c["source"] == rp for c in source_candidates[mname]):
-                continue
-            source_candidates[mname].append({
-                "name": mname,
-                "package": pkg,
-                "source": rp,
-                "relative": rel.as_posix(),
-                "origin": f"source_root:{pkg}",
-            })
+            relatives = sorted(file.relative_to(root) for file in saved_lean_sources(root))
+            for rel, mname in zip(relatives, names_for_files(relatives, lean_bin, lean_env), strict=True):
+                src = root / rel
+                if verified_filter is not None and mname not in verified_filter:
+                    continue
+                rp = src.resolve()
+                if any(c["source"] == rp for c in source_candidates[mname]):
+                    continue
+                source_candidates[mname].append({
+                    "name": mname,
+                    "package": pkg,
+                    "source": rp,
+                    "relative": rel.as_posix(),
+                    "origin": f"source_root:{pkg}",
+                })
 
     all_module_names = sorted(set(compiled_candidates) | set(source_candidates) | set(recorded_sources_by_mod))
 
     # Decide whether to use atomic staging rebuild (fresh DB, --full, or schema upgrade) vs incremental delta refresh.
     use_staging = bool(args.full) or not db_path.exists()
     prev_modules: dict[str, sqlite3.Row] = {}
+    prev_snapshot_id: str | None = None
     if not use_staging:
         probe_conn = connect_db(db_path, readonly=True)
         try:
             sv = probe_conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
             if sv is None or str(sv["value"]) != str(SCHEMA_VERSION):
+                if target_set is not None:
+                    raise ValueError(f"--modules/--catalogue requires schema v{SCHEMA_VERSION} database: {db_path}")
                 use_staging = True
             else:
-                for row in probe_conn.execute("SELECT * FROM modules"):
-                    prev_modules[row["module_name"]] = row
+                snap_row = probe_conn.execute("SELECT value FROM meta WHERE key = 'active_snapshot_id'").fetchone()
+                prev_snapshot_id = str(snap_row["value"]) if snap_row is not None else None
+                if target_modules is not None:
+                    for mname in target_modules:
+                        row = probe_conn.execute("SELECT * FROM modules WHERE module_name = ?", (mname,)).fetchone()
+                        if row is not None:
+                            prev_modules[row["module_name"]] = row
+                else:
+                    for row in probe_conn.execute("SELECT * FROM modules"):
+                        prev_modules[row["module_name"]] = row
         except sqlite3.OperationalError:
+            if target_set is not None:
+                raise ValueError(f"--modules/--catalogue could not read existing database schema: {db_path}")
             use_staging = True
         finally:
             probe_conn.close()
@@ -1385,6 +1598,9 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
     else:
         generated_snapshot_id = True
         fp_hasher = sha256()
+        if target_modules is not None:
+            fp_hasher.update(b"partial-v1:")
+            fp_hasher.update((prev_snapshot_id or "").encode("utf-8"))
         fp_hasher.update(lean_version.encode("utf-8"))
         if manifest_sha:
             fp_hasher.update(manifest_sha.encode("utf-8"))
@@ -1398,10 +1614,14 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                     sort_keys=True,
                 ).encode("utf-8")
             )
+        if target_modules is not None:
+            for mname in sorted(set(prev_modules) - set(all_module_names)):
+                fp_hasher.update(json.dumps(["deleted", mname], separators=(",", ":")).encode("utf-8"))
         snapshot_id = fp_hasher.hexdigest()
 
     lake_freshness = snapshot_data.get("lake_freshness") if snapshot_data else None
     jobs = max(1, int(getattr(args, "jobs", 4) or 1))
+    deferred_enoent: list[str] = []
 
     def _insert_compiled_module(
         conn: sqlite3.Connection,
@@ -1409,6 +1629,9 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
         plan: dict[str, Any],
         ext: dict[str, Any],
         intern_sym,
+        *,
+        clear_existing_refs: bool = False,
+        fts_deleted_ids: set[int] | None = None,
     ) -> None:
         mod_system = bool(ext["moduleSystem"])
         graph_entry = plan["graph_entry"]
@@ -1596,6 +1819,26 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 imp_rows,
             )
         if decl_rows:
+            if clear_existing_refs:
+                if fts_deleted_ids is not None:
+                    # If a declaration moves across modules (including in targeted --modules
+                    # mode) or duplicates a symbol and flips is_generated 0 -> 1, capture its
+                    # existing non-generated rowid before INSERT OR REPLACE overwrites it.
+                    incoming_gen_ids = [row[0] for row in decl_rows if row[13] == 1]
+                    for i in range(0, len(incoming_gen_ids), 900):
+                        chunk = incoming_gen_ids[i : i + 900]
+                        placeholders = ",".join("?" for _ in chunk)
+                        fts_deleted_ids.update(
+                            int(r[0])
+                            for r in conn.execute(
+                                f"SELECT id FROM decls WHERE id IN ({placeholders}) AND is_generated = 0",
+                                chunk,
+                            )
+                        )
+                conn.executemany(
+                    "DELETE FROM decl_refs WHERE src_id = ?",
+                    [(row[0],) for row in decl_rows],
+                )
             conn.executemany(
                 """
                 INSERT OR REPLACE INTO decls (
@@ -1766,12 +2009,19 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 decl_rows,
             )
 
-    def validate_publication(conn: sqlite3.Connection) -> None:
+    def validate_publication(
+        conn: sqlite3.Connection,
+        *,
+        deferred_set: set[str] | None = None,
+        fts_deleted_ids: set[int] | None = None,
+        fts_upsert_modules: set[str] | None = None,
+    ) -> None:
         # All reads, including reused declarations and source-only scans, have
         # finished. Agreement with the identities from before extraction gives
         # the selected inputs a common snapshot across streaming batches.
         nonlocal snapshot_id
         displaced = []
+        def_set = deferred_set or set()
         for name, inputs in observed_inputs.items():
             changes = []
             for path, identity in inputs.items():
@@ -1782,13 +2032,33 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                     changes.append((str(path), current))
             if name in unavailable_sources:
                 changes.append((str(module_plan[name]["source_path"]), None))
+            if name in def_set:
+                changes.append(("deferred_enoent", None))
             if not changes:
                 continue
             displaced.append((name, changes))
             if module_plan[name]["mode"] == "compiled":
-                conn.execute("UPDATE modules SET coverage_state = 'stale_compiled', trace_status = 'displaced' "
-                             "WHERE module_name = ?", (name,))
+                prev_row = prev_modules.get(name)
+                if name in def_set and prev_row is not None and prev_row["object_path"] is None:
+                    conn.execute(
+                        "UPDATE modules SET coverage_state = 'source_only', trace_status = 'displaced' "
+                        "WHERE module_name = ?",
+                        (name,),
+                    )
+                else:
+                    conn.execute("UPDATE modules SET coverage_state = 'stale_compiled', trace_status = 'displaced' "
+                                 "WHERE module_name = ?", (name,))
             else:
+                if fts_deleted_ids is not None:
+                    fts_deleted_ids.update(
+                        int(row[0])
+                        for row in conn.execute(
+                            "SELECT id FROM decls WHERE module_name = ? AND provenance = 'source_only' AND is_generated = 0",
+                            (name,),
+                        )
+                    )
+                if fts_upsert_modules is not None:
+                    fts_upsert_modules.discard(name)
                 # Withhold provisional text and headers until the next stable read.
                 conn.execute("DELETE FROM decls WHERE module_name = ? AND provenance = 'source_only'", (name,))
                 conn.execute("DELETE FROM module_imports WHERE importer = ?", (name,))
@@ -1837,6 +2107,7 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
 
             sconn.execute("BEGIN")
             # 1) Stream compiled batches straight into staging DB (O(batch) RAM).
+            extracted_ok_staging: list[str] = []
             for batch_specs, batch_ext in iter_extractor_batches(
                 lean_bin,
                 lean_env,
@@ -1846,6 +2117,8 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 check_axioms=bool(args.check_axioms),
                 lean_path_roots=lean_path_roots,
                 jobs=jobs,
+                allow_displaced=bool(args.allow_displaced),
+                deferred_enoent=deferred_enoent,
             ):
                 for spec in batch_specs:
                     mname = spec["name"]
@@ -1853,9 +2126,21 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                     if ext is None:
                         raise RuntimeError(f"missing extractor output for compiled module {mname}")
                     _insert_compiled_module(sconn, mname, module_plan[mname], ext, intern_sym)
+                    extracted_ok_staging.append(mname)
                 flush_syms()
 
-            # 2) Non-compiled modules (source_only / missing)
+            deferred_set_staging = set(deferred_enoent)
+            for mname in sorted(deferred_set_staging):
+                plan = module_plan[mname]
+                plan["mode"] = "missing"
+                plan["object_path"] = None
+                plan["olean_stamp"] = None
+                plan["server_stamp"] = None
+                plan["private_stamp"] = None
+                plan["coverage_state"] = "stale_compiled"
+                plan["trace_status"] = "displaced"
+
+            # 2) Non-compiled modules (source_only / missing / deferred ENOENT)
             for mname in all_module_names:
                 if module_plan[mname]["mode"] != "compiled":
                     _insert_noncompiled_module(sconn, mname, module_plan[mname], intern_sym)
@@ -1882,7 +2167,7 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
             sconn.execute("BEGIN")
             compute_graph_axiom_estimates_sql(sconn)
 
-            validate_publication(sconn)
+            validate_publication(sconn, deferred_set=deferred_set_staging)
             total_mods = int(sconn.execute("SELECT COUNT(*) FROM modules").fetchone()[0])
             total_decls = int(sconn.execute("SELECT COUNT(*) FROM decls").fetchone()[0])
             total_refs = int(sconn.execute("SELECT COUNT(*) FROM decl_refs").fetchone()[0])
@@ -1952,7 +2237,8 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 "snapshot": snap_info,
                 "refresh_stats": {
                     "total_modules": total_mods,
-                    "extracted_modules": len(to_extract),
+                    "extracted_modules": len(extracted_ok_staging),
+                    "deferred_enoent_modules": len(deferred_set_staging),
                     "reused_modules": 0,
                     "source_only_modules": source_only_count,
                     "stale_or_deleted_modules": stale_count,
@@ -1960,6 +2246,7 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                     "total_decls": total_decls,
                     "total_refs": total_refs,
                 },
+                "deferred_enoent": sorted(deferred_set_staging),
                 "coverage_summary": cov_info,
                 "live_buffers_note": LIVE_BUFFERS_NOTE,
             }
@@ -1988,11 +2275,36 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 and prev["coverage_state"] == plan["coverage_state"]
                 and prev["has_duplicate_provider"] == plan["has_duplicate_provider"])
 
+    def unchanged_reused_meta(mname: str) -> bool:
+        prev, plan = prev_modules.get(mname), module_plan[mname]
+        if prev is None:
+            return False
+        src_path = str(plan["source_path"]) if plan["source_path"] else None
+        return (
+            prev["package"] == plan["package"]
+            and prev["source_path"] == src_path
+            and prev["relative_path"] == plan["relative_path"]
+            and prev["coverage_state"] == plan["coverage_state"]
+            and prev["has_duplicate_provider"] == plan["has_duplicate_provider"]
+            and prev["source_newer_than_olean"] == plan["source_newer_than_olean"]
+            and prev["source_stamp_json"] == json.dumps(plan["source_stamp"])
+            and prev["olean_hash"] == plan["olean_hash"]
+            and prev["trace_status"] == plan["trace_status"]
+        )
+
     reuse_sources = not (deleted_mods or dirty_compiled) and all(map(unchanged_source, dirty_noncompiled))
     if reuse_sources:
         dirty_noncompiled = []
     dirty_mods = set(dirty_compiled) | set(dirty_noncompiled)
     content_changed = bool(deleted_mods or dirty_mods)
+    partial_noop = (
+        target_modules is not None
+        and prev_snapshot_id is not None
+        and not content_changed
+        and all(unchanged_reused_meta(m) for m in reused_modules)
+    )
+    if partial_noop and generated_snapshot_id:
+        snapshot_id = prev_snapshot_id
 
     conn = connect_db(db_path, readonly=False)
     try:
@@ -2016,6 +2328,8 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 return sid
 
             changed_declarations: set[int] = set()
+            fts_deleted_ids: set[int] = set()
+            fts_upsert_modules: set[str] = set()
 
             def record_declarations(module: str) -> None:
                 changed_declarations.update(int(row[0]) for row in conn.execute(
@@ -2025,20 +2339,39 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                     "WHERE module_name = ? AND provenance = 'compiled_snapshot'", (module,),
                 ))
 
-            # 1) Delete removed or dirty modules' rows.
-            for mname in sorted(set(deleted_mods) | dirty_mods):
-                record_declarations(mname)
+            def delete_module_rows(module: str) -> None:
+                record_declarations(module)
+                fts_deleted_ids.update(
+                    int(row[0])
+                    for row in conn.execute(
+                        "SELECT id FROM decls INDEXED BY idx_decls_mod "
+                        "WHERE module_name = ? AND is_generated = 0",
+                        (module,),
+                    )
+                )
                 conn.execute(
                     "DELETE FROM decl_refs WHERE src_id IN (SELECT id FROM decls WHERE module_name = ?)",
-                    (mname,),
+                    (module,),
                 )
-                conn.execute("DELETE FROM decls WHERE module_name = ?", (mname,))
-                conn.execute("DELETE FROM module_imports WHERE importer = ?", (mname,))
-                conn.execute("DELETE FROM module_lake_inputs WHERE module_name = ?", (mname,))
-                conn.execute("DELETE FROM modules WHERE module_name = ?", (mname,))
+                conn.execute("DELETE FROM decls WHERE module_name = ?", (module,))
+                conn.execute("DELETE FROM module_imports WHERE importer = ?", (module,))
+                conn.execute("DELETE FROM module_lake_inputs WHERE module_name = ?", (module,))
+                conn.execute("DELETE FROM modules WHERE module_name = ?", (module,))
 
-            # 2) Refresh providers table cleanly.
-            conn.execute("DELETE FROM module_providers")
+            # 1) Delete removed and dirty non-compiled modules up front; dirty compiled
+            # modules are deleted only once their replacement batch succeeds so any
+            # ENOENT-deferred module keeps its last known declarations intact.
+            for mname in sorted(set(deleted_mods) | set(dirty_noncompiled)):
+                delete_module_rows(mname)
+
+            # 2) Refresh providers table cleanly (scoped in targeted mode).
+            if target_modules is not None:
+                conn.executemany(
+                    "DELETE FROM module_providers WHERE module_name = ?",
+                    [(m,) for m in target_modules],
+                )
+            else:
+                conn.execute("DELETE FROM module_providers")
             if provider_rows:
                 conn.executemany(
                     """
@@ -2055,21 +2388,63 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
 
             # 3) Insert newly extracted compiled modules, then non-compiled modules.
             # WAL readers keep their previous snapshot while each checked batch
-            # enters this transaction. A later extraction failure rolls it all back.
+            # enters this transaction. A non-ENOENT failure rolls it all back.
+            extracted_ok_inc: list[str] = []
             for specs, batch in iter_extractor_batches(
                 lean_bin, lean_env, extractor_path, to_extract, batch_size=args.batch_size,
                 check_axioms=bool(args.check_axioms), lean_path_roots=lean_path_roots, jobs=jobs,
+                allow_displaced=bool(args.allow_displaced), deferred_enoent=deferred_enoent,
             ):
                 for spec in specs:
                     mname = spec["name"]
-                    _insert_compiled_module(conn, mname, module_plan[mname], batch.pop(mname), intern_sym_inc)
+                    ext = batch.pop(mname, None)
+                    if ext is None:
+                        raise RuntimeError(f"missing extractor output for compiled module {mname}")
+                    delete_module_rows(mname)
+                    _insert_compiled_module(
+                        conn, mname, module_plan[mname], ext, intern_sym_inc,
+                        clear_existing_refs=True, fts_deleted_ids=fts_deleted_ids,
+                    )
                     record_declarations(mname)
+                    extracted_ok_inc.append(mname)
+                    fts_upsert_modules.add(mname)
+
+            deferred_set_inc = set(deferred_enoent)
+            for mname in sorted(deferred_set_inc):
+                if mname in prev_modules:
+                    # Keep prior declarations and artifact stamps so the next refresh
+                    # still sees this module as dirty once the rebuild settles. Preserve
+                    # source_only when the module previously had no compiled artifact.
+                    prev_cov = "stale_compiled" if prev_modules[mname]["object_path"] is not None else "source_only"
+                    conn.execute(
+                        "UPDATE modules SET coverage_state = ?, trace_status = 'displaced', "
+                        "snapshot_id = ? WHERE module_name = ?",
+                        (prev_cov, snapshot_id, mname),
+                    )
+                else:
+                    plan = module_plan[mname]
+                    plan["mode"] = "missing"
+                    plan["object_path"] = None
+                    plan["olean_stamp"] = None
+                    plan["server_stamp"] = None
+                    plan["private_stamp"] = None
+                    plan["coverage_state"] = "stale_compiled"
+                    plan["trace_status"] = "displaced"
+                    _insert_noncompiled_module(conn, mname, plan, intern_sym_inc)
 
             for mname in dirty_noncompiled:
                 _insert_noncompiled_module(conn, mname, module_plan[mname], intern_sym_inc)
-            if reuse_sources:
+                fts_upsert_modules.add(mname)
+            if reuse_sources and target_modules is None:
                 conn.execute("UPDATE modules SET snapshot_id = ? WHERE object_path IS NULL AND snapshot_id <> ?",
                              (snapshot_id, snapshot_id))
+            elif reuse_sources and target_modules is not None:
+                for mname in all_module_names:
+                    if module_plan[mname]["mode"] != "compiled":
+                        conn.execute(
+                            "UPDATE modules SET snapshot_id = ? WHERE module_name = ? AND object_path IS NULL AND snapshot_id <> ?",
+                            (snapshot_id, mname, snapshot_id),
+                        )
 
             # 4) Update metadata/traces for reused compiled modules (e.g. source edited without recompile).
             for mname in sorted(reused_modules):
@@ -2158,10 +2533,15 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                         [(tf, td, mname, prov) for prov, (tf, td) in trace_by_provider.items()],
                     )
 
-            if content_changed:
+            if changed_declarations:
                 compute_graph_axiom_estimates_sql(conn, changed_declarations=changed_declarations)
 
-            validate_publication(conn)
+            validate_publication(
+                conn,
+                deferred_set=deferred_set_inc,
+                fts_deleted_ids=fts_deleted_ids,
+                fts_upsert_modules=fts_upsert_modules,
+            )
             total_mods = int(conn.execute("SELECT COUNT(*) FROM modules").fetchone()[0])
             total_decls = int(conn.execute("SELECT COUNT(*) FROM decls").fetchone()[0])
             total_refs = int(conn.execute("SELECT COUNT(*) FROM decl_refs").fetchone()[0])
@@ -2209,14 +2589,15 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
             conn.execute("ROLLBACK")
             raise
 
-        return {
+        result: dict[str, Any] = {
             "schema_version": SCHEMA_VERSION,
             "command": args.command,
             "db": str(db_path),
             "snapshot": load_active_snapshot(conn),
             "refresh_stats": {
                 "total_modules": total_mods,
-                "extracted_modules": len(to_extract),
+                "extracted_modules": len(extracted_ok_inc),
+                "deferred_enoent_modules": len(deferred_set_inc),
                 "reused_modules": len(reused_modules),
                 "source_only_modules": source_only_count,
                 "stale_or_deleted_modules": stale_count,
@@ -2224,9 +2605,21 @@ def _publish_index(args: argparse.Namespace, db_path: Path) -> dict[str, Any]:
                 "total_decls": total_decls,
                 "total_refs": total_refs,
             },
+            "deferred_enoent": sorted(deferred_set_inc),
+            "delta": {
+                "prev_snapshot_id": prev_snapshot_id,
+                "new_snapshot_id": snapshot_id,
+                "deleted_decl_ids": sorted(fts_deleted_ids),
+                "upsert_modules": sorted(fts_upsert_modules),
+            },
             "coverage_summary": compute_coverage_summary(conn),
             "live_buffers_note": LIVE_BUFFERS_NOTE,
         }
+        if target_modules is not None:
+            result["targeted_modules"] = target_modules
+        if catalogue_sha is not None:
+            result["catalogue_sha256"] = catalogue_sha
+        return result
     finally:
         conn.close()
 
@@ -3576,7 +3969,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Parallel Lean extractor batch workers (default: 4)")
         p.add_argument("--full", action="store_true", help="Force full re-extraction without reusing unchanged stamps")
         p.add_argument("--allow-displaced", action="store_true",
-                       help="Mark changed artifacts stale and withhold source-only entries that change during refresh")
+                       help="Mark changed artifacts stale, defer vanished ENOENT artifacts, and withhold source-only entries that change during refresh")
+        p.add_argument("--modules", action="append", default=[], metavar="MOD[,MOD...]",
+                       help="Incrementally refresh only the named module(s) in an existing DB (repeatable)")
+        p.add_argument("--catalogue", help="Incrementally refresh only modules listed in a JSON catalogue ('providers' or 'modules')")
 
     p_find = sub.add_parser("find", help="Search indexed declarations (defaults to public compiled candidates)")
     p_find.add_argument("--db", required=True)
