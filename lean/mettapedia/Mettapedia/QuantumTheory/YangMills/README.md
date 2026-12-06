@@ -5468,6 +5468,11 @@ transverse modes raise the interior normal curvature above the cutoff
 at any fixed exterior chord margin. For the actual one-kernel law
 and the specified wrapping free slab the marked Haar quotient of a
 connected core tends to one with the same regional reference normalization.
+The axial Dirichlet maximum principle and slab slope estimate bound
+the separate responses of two distant pin planes from below. The
+analytic application has an algebraic mixed response of a single
+original physical cutoff at strictly regular held data. The quotient
+and its matched reference both carry that response.
 [WilsonRegionalReserveDebit](WilsonRegionalReserveDebit.lean)
 bounds the literal bad factors by the selected physical source and
 pays the two adjacent-scale face sums from the exact older cost

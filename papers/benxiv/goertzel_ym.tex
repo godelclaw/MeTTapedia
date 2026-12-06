@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2bea625a16fe606eca13bf5d66ba6b91f4c1b8b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/932ed28430fce1854bcdd2f90de454525380e295/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -464,6 +464,12 @@ the \(p^2\) scale, including two adjoining cells
 \eqref{eq:ym-global-plateau-no-price}. The reference source debit
 has order \(p^2\) on some plateau boundaries and long-range mixed
 response on others \eqref{eq:ym-regional-debit-lower}--\eqref{eq:ym-regional-debit-mixed}.
+At the first generated step, a single original bad-cell insertion
+has an algebraic mixed response to opposite pin planes of a free
+slab, with all held plaquettes strictly in the good plateau.
+The exact marked reference carries the same response, with a small
+signed difference through four thermal pin rotations
+\eqref{eq:ym-forward-marked-physical-rectangle}--\eqref{eq:ym-forward-marked-reference-four}.
 At Wilson entry, the coherent fixed-cavity limit measures the exact
 boundary partition cost. Carrying that ratio pays four ordered sector
 responses, as in \eqref{eq:ym-regional-flux-cost} and
@@ -44399,6 +44405,268 @@ requires a bulk debit of at least \(c p^2|\mathcal M_R|+o(1)\) on this family.
 Estimates which carry that mean, retain its bulk cost, or constrain the
 field by a next-target kernel must control their corresponding
 conditional law.
+
+\paragraph{A distant-pin test on the original forward marked activity.}
+\label{par:ym-forward-marked-physical-rectangle}
+Use the first generated density \(W_1\) and its complete kinetic
+reference \(\mathcal E_1\), on the free slab of
+\eqref{eq:ym-transverse-plateau-birth}. Fix \(p_0>0\) and
+\(0<\delta<1/2\). For integers \(R\) tending to infinity take
+\(\beta=\exp(R-1)\), \(p=p_0R^2\), \(\theta=p/\sqrt\beta\), and
+retained side \(L=2(R+2)^2\). Write \(N=L/2\).
+In \(0\leq x_0<N\) all direction-one links are free. All other
+directions are held at identity. Integrate every older link of
+the actual width-\(4\beta\) kernel at zero source.
+At \(q=(R,0,0,0)\), let
+\(B_q\) be the original smooth bad-cell factor, reading all
+six faces based at \(q\). Use \(\beta'=\beta\). For each held
+profile \(b\), keep the actual trial \(V^0(b)\) with identity
+free links, and set
+\[
+ A_\beta(b)=\frac{\int B_q(V)W_1(V)\,dH_D}
+                    {\Lambda(b) Z_R(b)},\qquad
+ Z_R(b)=\int e^{-\beta\mathcal E_1(V)}\,dH_D,\qquad
+ \Lambda(b)=W_1(V^0(b))e^{\beta\mathcal E_1(V^0(b))}.
+\]
+There are explicit Cartan profiles \(b_{s,t}\), \(0\leq s,t\leq1\),
+such that their wholly held face chords are at most \(\delta\theta\).
+Changing \(s\) rotates one direction-one pin plane by \(s/\sqrt\beta\)
+and changing \(t\) rotates the opposite plane by \(-t/\sqrt\beta\).
+The planes are at projected distance \(N-1\). With
+\(\Delta A_\beta=A_\beta(b_{1,1})-A_\beta(b_{1,0})
+                  -A_\beta(b_{0,1})+A_\beta(b_{0,0})\), for all
+sufficiently large \(R\) we have
+\begin{equation}\label{eq:ym-forward-marked-physical-rectangle}
+    \Delta A_\beta\geq \frac{9}{100p^2(N+1)^2}.
+\end{equation}
+The marked mass at \(b_{0,0}\) has a positive limit.
+
+\emph{The stationary curl and two pin responses.}
+Start with \(g_L\), the Fej\'er-summed transverse
+boundary profile in \eqref{eq:ym-transverse-plateau-mean-lower}.
+Its signed normal curl at \(q\) for unit strength is
+\(d_R\geq c\log R\) for some fixed \(c>0\) at a large floor.
+Use pinned direction-one logs \(\theta\delta_R g_L(x_2)I\)
+on every held plane, with \(I\) a unit Cartan quaternion
+and \(\delta_R=3/(4d_R)\). Here the orientation for the normal
+curl is the drop in the direction-one coefficient along
+the first coordinate. This gives exactly \(3\theta/4\)
+for the stationary normal curl. The only other potentially
+nonzero curl at the marked base is in the transverse
+\((1,2)\) plane. It is \(O(\delta_R\theta M/L)\) with
+\(M\) the Fourier cutoff in the same profile. Indeed the
+free-slab amplitudes \(r_X\) of each contributing mode
+are bounded in absolute value by a fixed constant from
+their two reflected harmonic profiles. At \(x_2=0\) the
+first difference of its cosine is bounded by
+\(C(m/L)^2\). Multiplying by the Fej\'er coefficient
+bound \(C L/m^2\) and summing proves the claim. In particular
+this other mean is below \(\theta/4\) at a large floor.
+
+The plane rotations are constant in all transverse
+coordinates. Their response is the exact axial mode of
+\ymlean{WilsonAxialBoundary}. At the left plane \(x_0=-1\)
+give unit pinned data, with zero data on the other held
+planes. In the harmonic coordinate \(h\) the equations
+are \(\Delta h=0\) on free planes and
+\(h+\Delta h/8=w\) on held planes, with \(w\) the pinned
+data. They have a unique solution, since the finite
+operator given by \(\Delta\) plus the positive diagonal
+on held planes has trivial kernel. This follows by
+testing with \(h\) and summing the gradient squares
+and held squares. The axial joint minimum theorem
+identifies this solution with the response of the
+Gaussian minimum over all eliminated fine directions.
+
+\path{axialDirichlet_mem_Icc} in
+\ymlean{WilsonAxialBoundarySmoothing} gives \(0\leq h\leq1\).
+The left equation \(10h(-1)=8+h(-2)+h(0)\) forces
+\(h(-1)\geq4/5\). The right equation
+\(10h(N)=h(N-1)+h(N+1)\) gives \(h(N)\leq1/5\).
+\path{axialDirichlet_endpoint_drop} and
+\path{harmonicSlab_step_drop} check the endpoint gap and
+its affine distribution between the held planes. The
+free output equals \(h\). Thus its normal drop \(a_L\)
+at \(q\) lies in
+\([3/(5(N+1)),1/(N+1)]\). Reflection and the chosen
+negative pin rotation on the right give a positive
+response \(a_R=a_L\) there. These perturbations leave the
+other mean curls at \(q\) unchanged.
+The Fej\'er Lipschitz bound gives \(\delta_R\theta\) for
+the background held chords. The two additional pin
+planes cost at most \(2/\sqrt\beta\) on any held face.
+Since \(\delta_R\to0\) and \(1/p\to0\), the entire
+rectangle has the strict margin \(\delta\theta\).
+
+\emph{The cutoff response in the full Gaussian comparison.}
+The stationary signed normal curl divided by \(\theta\) is
+\(u(s,t)=3/4+(s a_L+t a_R)/p\). The scaled curl noises
+\(\sqrt\beta\) times each centered three-color curl have
+covariance at most \(\lambda_W^{-1}I\) by the complete
+kinetic lower bound. Let \(\Gamma\) be this noise on the
+normal face and let
+\[
+ b(z)=1-P((4\|z\|^2-1)/3),\qquad
+ f_{p,L}(u)=\mathbb E\,b(uI+\Gamma/p).
+\]
+The original polynomial \(P\) uses the constant extensions.
+The Gaussian expectation of the cell factor differs from
+\(f_{p,L}(u(s,t))\) by at most \(C e^{-c_1p^2}\).
+Every other face has stationary chord in the lower
+plateau with a fixed margin, so its bad factor requires
+a Gaussian fluctuation of size \(c_2 p\) in the scaled
+units. The union bound suffices even for correlated faces.
+
+Along the axis \(I\),
+\(v=(4u^2-1)/3\) lies in \([1/3,1/2]\) for
+\(3/4\leq u\leq25/32\). There \(b\) has scalar second
+derivative at least
+\(630(1/3)^4(1/2)^4\,(8/3)=35/27\).
+Indeed \(v^4(1-v)^4\) is increasing there and \(v''=8/3\).
+The globally bounded third derivative of \(b\) gives
+\(|f_{p,L}''-(b(\,\cdot\, I))''|\leq C/p\) uniformly,
+using the Gaussian first absolute moment. Hence
+\[
+ \Delta f_{p,L}(u(s,t))
+    \ \geq\ \frac{a_La_R}{2p^2}
+    \ \geq\ \frac{9}{50p^2(N+1)^2}
+\]
+at a large floor, by integrating the mixed derivative
+over the unit square. This uses the genuine smooth
+physical cutoff in its transition, including its
+original constant plateaus.
+
+\emph{The literal Haar divisor and the coherent reference.}
+The polylogarithmic-volume comparison of
+\eqref{eq:ym-axial-haar-match} applies to these four
+profiles and their common log chart. Their pinned logs
+are \(O(L\theta)\). If a retained free link escapes the
+wide chart, a \((0,1)\)-face on its normal path to a
+held plane has chord greater than \(\beta^{-11/24}\),
+since \(L\beta^{-11/24}+L\theta=o(\beta^{-5/12})\).
+The exact full-history barrier and the reference
+Wilson lower bound then make the outside contribution
+exponentially small in \(\beta^{1/12}\), up to a
+polynomial-in-\(L,p,\log\beta\) exponent from the test
+boxes for the partitions. The Gaussian tail comparison
+uses the slab Dirichlet curl bound with inverse size
+at most \(CL^2\) and the stationary log bound \(CL^5\theta\),
+as in \eqref{eq:ym-transverse-plateau-birth}.
+On the chart the relative density error from
+\eqref{eq:ym-axial-haar-match} is \(CL^4\beta^{-1/8}\),
+including the common aligned trial. Replacing chords
+by their tangent curl in \(B_q\) costs at most
+\(C\beta^{-5/6}/\theta\), by the Lipschitz bound of the
+fixed cutoff at scale \(\theta\). Thus the physical
+four-corner error relative to the Gaussian comparison
+is \(O(L^4\beta^{-1/8}+e^{-c_1p^2})\), which is
+\(o(p^{-2}(N+1)^{-2})\) on the stated sequence.
+This proves \eqref{eq:ym-forward-marked-physical-rectangle}
+and the positive limit \(b(3I/4)>0\) at its background.
+
+In fact, on the full free Haar law at these profiles,
+\begin{equation}\label{eq:ym-forward-marked-reference-split}
+ \int\left|\frac{W_1(V)}{\Lambda(b)Z_R(b)}
+                 -\frac{e^{-\beta\mathcal E_1(V)}}{Z_R(b)}\right|\,dH_D
+ \leq C L^4\beta^{-1/8} .
+\end{equation}
+The pointwise relative error on the chart and the two
+outside comparisons give this bound for the displayed
+divisors. Multiplying by the original \(B_q\) gives the
+exact split into the marked completed reference and a
+signed difference. In particular the reference expectation
+of \(B_q\) carries the same algebraic mixed response.
+Taking the constant mark one also gives
+\(Z_A(b)/(\Lambda(b)Z_R(b))=1+O(L^4\beta^{-1/8})\) for the actual
+uncut partition \(Z_A(b)\). The original conditional probability
+with divisor \(Z_A(b)\) therefore has the same lower bound
+with a smaller fixed coefficient.
+
+\emph{Four ordered responses of the signed difference.}
+Denote the two densities inside \eqref{eq:ym-forward-marked-reference-split}
+by \(w_A,w_R\), and let \(\Sigma\) be the held-link slots.
+At the same profiles, the coherent-reference subtraction gives
+\begin{equation}\label{eq:ym-forward-marked-reference-four}
+ \sum_{k=0}^4\beta^{-k/2}\sum_{\mathbf w\in\Sigma^k}
+ \sup_{\text{unit frames}}\int
+     |D_{\mathbf w}[B_q(w_A-w_R)]|\,dH_D
+ \leq C(1+L)^{36}(1+p)^5\beta^{-1/40}.
+\end{equation}
+To see this, enlarge the pin class by up to five unit
+rotations of angles at most \(\beta^{-1/2}\). The normal
+paths in the group tail proof can now insert the changed
+normal links and their inverses. Their extra chord cost
+is \(O(L/\sqrt\beta)\), so the relative estimate
+\eqref{eq:ym-forward-marked-reference-split} still holds.
+Set \(H_\beta=(1+L)^8p^2\). The two original uncut
+partition bounds give a tail \(C e^{-cH_\beta}\)
+for the event \(\beta S(V)>H_\beta\) under their
+normalized laws. The same energy upper bound holds at
+\(V^0(b)\). The tail uses \(CL^6p^2+CL^4\log\beta\)
+for the test boxes and \(\exp(-c\beta S)\) from the
+two exact curvature barriers.
+
+On the complementary event, each first thermally scaled
+reference score costs \(C\sqrt{1+H_\beta}\), since a
+differentiated square leaves one curvature chord. Each
+higher contact through order five uses the absolute
+winding length row and the factor \(\beta^{1-k/2}\).
+For the actual \(W_1\), differentiate its last kernel
+in its held target before integrating the old variables.
+At fixed \(V\) with this curvature bound the older
+root moment has debit \(C(1+H_\beta)\) at each read.
+For the bounded number of reads in a given word, the
+actual mean therefore has chord \(O(\sqrt{(1+H_\beta)/\beta})\)
+from its aligned target outside an exceptional event
+of conditional probability at most \(C e^{-c'H_\beta}\).
+This bounds the first scaled target score by
+\(C\sqrt{1+H_\beta}\). The target contacts of order \(k\geq2\)
+are bounded before scaling by \(C_k\beta\).
+Evaluating these moments in the rooted chart is a Haar
+change of variables at the given target. The target
+derivatives themselves act at fixed old variables.
+
+The whole-group derivative caps are polynomial in \(\beta\),
+so the two exceptional probabilities pay their moments.
+The same bounds at the aligned-free trial pay its derivatives.
+The product and reciprocal formulas, with \(Z_R(b)\) kept
+in both densities, thus bound the scaled order-\(k\)
+derivative of each smooth density by \(C_k(1+H_\beta)^{k/2}\)
+in \(L^1(dH_D)\), through degree five per ordered word.
+Apply forward differences of step \(\beta^{-1/40}\) in the
+individual scaled rotation parameters to the smooth difference
+\(w_A-w_R\). The uniform \(L^1\) value bound and the next
+derivative give a bound \(C[(1+L)^4+(1+H_\beta)^{5/2}]
+\beta^{-1/40}\) through degree four. Multiplication by
+\(B_q\) uses only its first four derivatives. Its scaled
+order-\(k\) bounds are \(C_k p^{-k}\) since each
+differentiated cutoff is in its fixed transition.
+The number of tested words is \(O((1+L)^{16})\).
+This proves \eqref{eq:ym-forward-marked-reference-four},
+at a floor before the words and frames.
+
+Any literal support expansion of the raw \(A_\beta\)
+with a per-link \(W_2,C^2_\beta\) row \(C(1+\beta)^M\),
+with \(M\) fixed before the volumes, would give
+\[
+ |\Delta A_\beta|\leq C L^3(1+\beta)^M e^{-2\eta(N-1)} .
+\]
+Each contributing coefficient must read both plane edits.
+Integrating the two rotations sums its thermally scaled
+second-response slots on those planes. Anchor the row on
+the first plane, with \(L^3\) choices, and use the minimum
+length \(N-1\) of its connecting tree. The bound contradicts
+\eqref{eq:ym-forward-marked-physical-rectangle} even with
+the allowed polynomial in \(\beta\), since \(N\) has order
+\(R^2\) and \(\log\beta=R-1\). This is a fixed-boundary
+obstruction for the raw marked forward quotient, at the
+original cutoff and with the original same-variable divisor.
+The matched split identifies a coherent marked reference
+term to retain. The signed difference in
+\eqref{eq:ym-forward-marked-reference-split} still needs a
+connected support estimate at the birth scale. The test
+freely integrates the forward slab. A fixed next-target
+kernel supplies a different conditional law.
 
 \paragraph{The exact reference debit needed by a physical source.}
 \label{par:ym-regional-reference-debit}

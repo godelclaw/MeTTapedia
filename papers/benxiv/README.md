@@ -2026,6 +2026,11 @@ fixed reduction of the exterior chord cutoff alone restores the price
 uniformly. Both aliases of each mode enter the actual one-kernel
 quadratic, and the original Haar quotient for a connected cube of
 marked cells tends to one.
+With the same forward slab and strict held-face margin, two distant
+pin planes give an algebraic mixed response of one original bad-cell
+factor. The exact marked reference carries the same response, while
+the signed difference has a small total variation bound through
+four ordered thermal pin rotations on this sequence.
 At a fixed next target, the analytic full-Haar comparison bounds the
 original current bad-cell factors through four ordered responses with
 the exact completed-reference denominator. It keeps both sources and
