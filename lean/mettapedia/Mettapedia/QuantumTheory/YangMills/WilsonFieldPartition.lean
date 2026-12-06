@@ -1,5 +1,7 @@
 import Mettapedia.Analysis.PolynomialCutoff
+import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mettapedia.QuantumTheory.YangMills.WilsonKineticResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonCurvedKinetic
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
 
 /-!
@@ -398,6 +400,201 @@ theorem sum_sector {n : ℕ} (θ : ℝ) (U : Field n) :
   have h:=Finset.prod_add (fun x : Site 4 n=>1-cellGood θ x U) (fun x=>cellGood θ x U)
     (univ : Finset (Site 4 n))
   simpa only [sector,sub_add_cancel,prod_const_one] using h.symm
+
+section LabelScores
+
+open Mettapedia.ProbabilityTheory.CutoffAvoidance
+open WilsonFlatKineticComparison WilsonCurvedKinetic
+
+/-- The conditional second moment of the score of the original cutoff
+sector law under a simultaneous current-link variation. -/
+def sectorFisher {n : ℕ} (θ : ℝ) (U : Field n) (H : Tangent n) : ℝ :=
+  ∑ B ∈ (univ : Finset (Site 4 n)).powerset,
+    (deriv (fun t : ℝ => sector θ B (rotate U (t • H))) 0) ^ 2 / sector θ B U
+
+private theorem sector_eq_labelWeight {n : ℕ} (θ : ℝ) (B : Finset (Site 4 n)) (U : Field n) :
+    sector θ B U = cutoffLabelWeight univ B (fun x => cellGood θ x U) := by
+  have h₀ : (univ : Finset (Site 4 n)).filter (· ∈ B) = B := by ext x; simp
+  have h₁ : (univ : Finset (Site 4 n)).filter (· ∉ B) = univ \ B := by ext x; simp
+  have h := Finset.prod_ite (s := (univ : Finset (Site 4 n))) (p := (· ∈ B))
+    (fun x => 1 - cellGood θ x U) (fun x => cellGood θ x U)
+  rw [h₀, h₁] at h
+  unfold sector cutoffLabelWeight
+  refine h.symm.trans (Finset.prod_congr rfl ?_)
+  intro x _
+  by_cases hx : x ∈ B <;> simp [hx]
+
+private theorem hasDerivAt_cellGood_ray {n : ℕ} (θ : ℝ) (U : Field n) (H : Tangent n)
+    (x : Site 4 n) : HasDerivAt (fun t : ℝ => cellGood θ x (rotate U (t • H)))
+      (deriv (fun t : ℝ => cellGood θ x (rotate U (t • H))) 0) 0 :=
+  (((contDiff_cellGood_rotation θ x U).comp (contDiff_id.smul contDiff_const)).differentiable
+    (by norm_num)).differentiableAt.hasDerivAt
+
+/-- The actual sector derivatives give zero conditional mean score and
+exactly the sum of the cell Fisher terms. -/
+theorem sectorFisher_eq_sum {n : ℕ} (θ : ℝ) (U : Field n) (H : Tangent n) :
+    (∑ B ∈ (univ : Finset (Site 4 n)).powerset,
+      deriv (fun t : ℝ => sector θ B (rotate U (t • H))) 0) = 0 ∧
+    sectorFisher θ U H = ∑ x : Site 4 n,
+      bernoulliFisher (cellGood θ x U)
+        (deriv (fun t : ℝ => cellGood θ x (rotate U (t • H))) 0) := by
+  let g (x : Site 4 n) (t : ℝ) := cellGood θ x (rotate U (t • H))
+  let d (x : Site 4 n) := deriv (g x) 0
+  have hg (x : Site 4 n) : g x 0 = cellGood θ x U := by simp [g]
+  have hd (x : Site 4 n) (hx : g x 0 = 0 ∨ g x 0 = 1) : d x = 0 := by
+    rcases hx with hx | hx
+    · have hmin : IsMinOn (g x) Set.univ (0 : ℝ) := by
+        intro t _
+        change g x 0 ≤ g x t
+        rw [hx]
+        exact (cellGood_bounds θ x (rotate U (t • H))).1
+      exact (hmin.isLocalMin (by simp)).deriv_eq_zero
+    · have hmax : IsMaxOn (g x) Set.univ (0 : ℝ) := by
+        intro t _
+        change g x t ≤ g x 0
+        rw [hx]
+        exact (cellGood_bounds θ x (rotate U (t • H))).2
+      exact (hmax.isLocalMax (by simp)).deriv_eq_zero
+  have hderiv (x : Site 4 n) : HasDerivAt (g x) (d x) (0 : ℝ) :=
+    hasDerivAt_cellGood_ray θ U H x
+  have hD (B : Finset (Site 4 n)) : deriv (fun t : ℝ => sector θ B (rotate U (t • H))) 0 =
+      cutoffLabelWeight univ B (fun x => g x 0) * cutoffLabelScore univ B (fun x => g x 0) d := by
+    have heq : (fun t : ℝ => sector θ B (rotate U (t • H))) =
+        fun t => cutoffLabelWeight univ B (fun x => g x t) :=
+      funext fun t => sector_eq_labelWeight θ B (rotate U (t • H))
+    rw [heq]
+    exact (hasDerivAt_cutoffLabelWeight univ B g d 0 hderiv hd).deriv
+  obtain ⟨_, hm, hs⟩ := cutoffLabelScore_moments (univ : Finset (Site 4 n)) (fun x => g x 0) d hd
+  constructor
+  · simpa only [hD] using hm
+  · change sectorFisher θ U H = ∑ x, bernoulliFisher (cellGood θ x U) (d x)
+    simp only [← hg]
+    rw [← hs]
+    unfold sectorFisher
+    apply Finset.sum_congr rfl
+    intro B _
+    rw [hD, sector_eq_labelWeight]
+    simp only [hg]
+    set w := cutoffLabelWeight univ B (fun x => cellGood θ x U)
+    by_cases hw : w = 0
+    · simp [hw]
+    · field_simp
+
+private theorem holonomy_chord_deriv_norm_le {n : ℕ} (U : Field n) (H : Tangent n)
+    (p : Plaquette 4 n) :
+    ‖deriv (fun t : ℝ => chord (holonomy (fun i => rotate U (t • H) (linkAt p i)))) 0‖ ≤
+      ∑ i : Fin 4, ‖H (linkAt p i)‖ := by
+  let A (l : Link 4 n) := imaginary (H l)
+  have he (t : ℝ) : leftVariation U A t = rotate U (t • H) := by
+    funext l
+    simp [leftVariation, A, rotate]
+  have heq : (fun t : ℝ => chord (holonomy (fun i => rotate U (t • H) (linkAt p i)))) =
+      fun t => chord (holonomy (fun i => leftVariation U A t (linkAt p i))) := by
+    funext t
+    rw [he]
+  rw [heq]
+  have h := leftJet_holonomy_norm_le (leftVariation U A) (contDiffAt_leftVariation U A) p
+  simp only [leftJet_leftVariation U A (fun l => imaginary_re (H l)), A, norm_imaginary] at h
+  unfold leftJet at h
+  simp only [norm_mul, norm_star, norm_quaternion, mul_one] at h
+  simpa only [chord, deriv_sub_const] using h
+
+/-- On each actual face the information term keeps its physical
+half-cutoff witness and costs a local sum of squared link velocities. -/
+theorem plaquetteGood_fisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n)
+    (H : Tangent n) (p : Plaquette 4 n) :
+    bernoulliFisher (plaquetteGood θ p U)
+      (deriv (fun t : ℝ => plaquetteGood θ p (rotate U (t • H))) 0) ≤
+      (176400 / θ^2) * (if θ/2 < ‖chord (basedPlaquette U p.1 p)‖ then
+        ∑ i : Fin 4, ‖H (linkAt p i)‖^2 else 0) := by
+  by_cases hlow : θ/2 < ‖chord (basedPlaquette U p.1 p)‖
+  · rw [ite_eq_left hlow]
+    by_cases hhigh : θ ≤ ‖chord (basedPlaquette U p.1 p)‖
+    · rw [plaquetteGood_zero hθ p U hhigh, bernoulliFisher]
+      simp only [zero_mul, div_zero]
+      positivity
+    let Q (t : ℝ) := chord (holonomy (fun i => rotate U (t • H) (linkAt p i)))
+    let f (t : ℝ) := (4 * ‖Q t‖^2 - θ^2) / (3*θ^2)
+    have hQ : ContDiff ℝ 2 Q := by
+      let A (l : Link 4 n) := imaginary (H l)
+      have he (t : ℝ) : leftVariation U A t = rotate U (t • H) := by
+        funext l
+        simp [leftVariation, A, rotate]
+      simpa only [Q, chord, he] using
+        (SU2WilsonAveragedHaarQuadratic.contDiff_holonomy_curve (leftVariation U A)
+          (contDiff_leftVariation U A) p).sub (contDiff_const (c := (1 : ℍ)))
+    have hQ0 : Q 0 = chord (basedPlaquette U p.1 p) := by
+      rw [basedPlaquette_at_base]
+      simp [Q]
+    have hnorm : ‖Q 0‖ ≤ θ := by rw [hQ0]; exact le_of_not_ge hhigh
+    let v : ℝ := (4 * (2 * ⟪Q 0, deriv Q 0⟫_ℝ)) / (3*θ^2)
+    have hf : HasDerivAt f v 0 :=
+      ((((hQ.differentiable (by norm_num)).differentiableAt.hasDerivAt).norm_sq.const_mul 4
+        ).sub_const (θ^2)).div_const (3*θ^2)
+    have he (t : ℝ) : plaquetteGood θ p (rotate U (t • H)) = PolynomialCutoff.cutoff (f t) := by
+      rw [plaquetteGood_eq θ hθ]
+      rfl
+    have hcut : HasDerivAt PolynomialCutoff.cutoff (deriv PolynomialCutoff.cutoff (f 0)) (f 0) :=
+      ((PolynomialCutoff.contDiff_cutoff.differentiable (by norm_num)).differentiableAt).hasDerivAt
+    have hd : deriv (fun t => PolynomialCutoff.cutoff (f t)) 0 =
+        deriv PolynomialCutoff.cutoff (f 0) * v := (hcut.comp 0 hf).deriv
+    have hv : |v| ≤ (8/(3*θ)) * ∑ i : Fin 4, ‖H (linkAt p i)‖ := calc
+      |v| = (8/(3*θ^2)) * |⟪Q 0, deriv Q 0⟫_ℝ| := by
+        simp only [v, abs_div, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (3:ℝ)*θ^2)]
+        norm_num
+        ring
+      _ ≤ (8/(3*θ^2)) * (θ * ∑ i : Fin 4, ‖H (linkAt p i)‖) := by
+        exact mul_le_mul_of_nonneg_left ((abs_real_inner_le_norm _ _).trans
+          (mul_le_mul hnorm (holonomy_chord_deriv_norm_le U H p) (norm_nonneg _) hθ.le))
+          (by positivity)
+      _ = _ := by field_simp
+    have hsum : (∑ i : Fin 4, ‖H (linkAt p i)‖)^2 ≤ 4 * ∑ i : Fin 4, ‖H (linkAt p i)‖^2 := by
+      simpa using sum_mul_sq_le_sq_mul_sq (univ : Finset (Fin 4)) (fun _ => (1:ℝ))
+        (fun i => ‖H (linkAt p i)‖)
+    have hv₂ : v^2 ≤ (8/(3*θ))^2 * (4 * ∑ i : Fin 4, ‖H (linkAt p i)‖^2) := calc
+      v^2 = |v|^2 := (sq_abs v).symm
+      _ ≤ ((8/(3*θ)) * ∑ i : Fin 4, ‖H (linkAt p i)‖)^2 :=
+        pow_le_pow_left₀ (abs_nonneg _) hv 2
+      _ = (8/(3*θ))^2 * (∑ i : Fin 4, ‖H (linkAt p i)‖)^2 := mul_pow _ _ 2
+      _ ≤ _ := mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
+    have hg : plaquetteGood θ p U = PolynomialCutoff.cutoff (f 0) := by simpa using he 0
+    rw [hg, funext he, hd]
+    calc
+      _ = (deriv PolynomialCutoff.cutoff (f 0)^2 /
+          (PolynomialCutoff.cutoff (f 0) * (1-PolynomialCutoff.cutoff (f 0)))) * v^2 := by
+        simp only [bernoulliFisher, div_eq_mul_inv]
+        ring
+      _ ≤ (630:ℝ)^2/64 * ((8/(3*θ))^2 * (4 * ∑ i : Fin 4, ‖H (linkAt p i)‖^2)) :=
+        mul_le_mul (PolynomialCutoff.cutoff_fisher_bound (f 0)) hv₂ (sq_nonneg _) (by positivity)
+      _ = _ := by
+        field_simp
+        ring
+  · rw [ite_eq_right hlow, plaquetteGood_one hθ p U (le_of_not_gt hlow), bernoulliFisher]
+    simp
+
+/-- The complete original cell-label score is controlled by the local
+physical transition witnesses, with exact four-dimensional stencils. -/
+theorem sectorFisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n) (H : Tangent n) :
+    sectorFisher θ U H ≤ (176400 / θ^2) * ∑ p : Plaquette 4 n,
+      if θ/2 < ‖chord (basedPlaquette U p.1 p)‖ then
+        ∑ i : Fin 4, ‖H (linkAt p i)‖^2 else 0 := by
+  rw [(sectorFisher_eq_sum θ U H).2, mul_sum, Fintype.sum_prod_type]
+  apply sum_le_sum
+  intro x _
+  let f (a : Plane 4) (t : ℝ) := plaquetteGood θ (x,a) (rotate U (t • H))
+  have hf (a : Plane 4) : DifferentiableAt ℝ (f a) 0 :=
+    (((contDiff_plaquetteGood_rotation θ (x,a) U).comp (contDiff_id.smul contDiff_const)).differentiable
+      (by norm_num)).differentiableAt
+  have hc := bernoulliFisher_finsetProd_le (univ : Finset (Plane 4)) f
+    (fun a t => (plaquetteGood_bounds θ (x,a) _).1) (fun a t => (plaquetteGood_bounds θ (x,a) _).2) 0 hf
+  have hg : (∏ a : Plane 4, f a 0) = cellGood θ x U := by simp [f, cellGood]
+  rw [hg] at hc
+  apply hc.trans
+  apply sum_le_sum
+  intro a _
+  simpa only [f, zero_smul, rotate_zero] using plaquetteGood_fisher_le hθ U H (x,a)
+
+end LabelScores
 
 lemma sector_witness {n : ℕ} {θ : ℝ} (hθ : 0<θ) (B : Finset (Site 4 n))
     (U : Field n) (hpos : 0<sector θ B U) (x : Site 4 n) (hx : x∈B) :

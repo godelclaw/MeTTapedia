@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonSecondGeneratedSources
+import Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
 
 /-!
 # Occupation bounds with retained curvature
@@ -174,6 +176,147 @@ theorem thirdLaw_plaquette_pattern_le (n : ℕ) {β s u v : ℝ} (hβ : 0 < β)
   rw [← Real.exp_add]
   congr 1
   ring
+
+section LabelScores
+
+open WilsonFieldPartition WilsonKineticResponse
+open SU2WilsonCoordinates
+open WilsonKineticReference (basedPlaquette continuous_basedPlaquette)
+open Mettapedia.ProbabilityTheory.CutoffAvoidance
+
+private theorem measurable_sectorFisher {n : ℕ} (θ : ℝ) (H : Tangent n) :
+    Measurable (fun V : Field n => sectorFisher θ V H) := by
+  have hg (x : Site 4 n) : Measurable (cellGood θ x) := (continuous_cellGood θ x).measurable
+  have hD (x : Site 4 n) : Measurable (fun V : Field n =>
+      deriv (fun t : ℝ => cellGood θ x (rotate V (t • H))) 0) := by
+    let g (V : Field n) (t : ℝ) := cellGood θ x (rotate V (t • H))
+    have hc : Continuous g.uncurry := by
+      apply (continuous_cellGood θ x).comp
+      apply continuous_pi
+      intro l
+      change Continuous (fun q : Field n × ℝ => expChart (q.2 • H l) * q.1 l)
+      exact (continuous_expChart.comp (continuous_snd.smul continuous_const)).mul
+        ((continuous_apply l).comp continuous_fst)
+    have hm : Measurable (fun q : Field n × ℝ => deriv (g q.1) q.2) :=
+      measurable_deriv_with_param (f := g) hc
+    have hzero : Measurable (fun V : Field n => (V, (0 : ℝ))) :=
+      measurable_id.prodMk measurable_const
+    change Measurable ((fun q : Field n × ℝ => deriv (g q.1) q.2) ∘
+      fun V : Field n => (V, (0 : ℝ)))
+    exact hm.comp hzero
+  have he : (fun V : Field n => sectorFisher θ V H) = fun V => ∑ x : Site 4 n,
+      bernoulliFisher (cellGood θ x V) (deriv (fun t : ℝ => cellGood θ x (rotate V (t • H))) 0) :=
+    funext fun V => (sectorFisher_eq_sum θ V H).2
+  rw [he]
+  exact Finset.measurable_sum _ fun x _ =>
+    ((hD x).pow_const 2).div ((hg x).mul (measurable_const.sub (hg x)))
+
+/-- A local occupation bound under a given measure pays the conditional
+label score there, with the original sector masses kept in the average. -/
+theorem integral_sectorFisher_le {n : ℕ} (μ : Measure (Field n)) [IsFiniteMeasure μ]
+    {θ : ℝ} (hθ : 0 < θ) (H : Tangent n) (b : Plaquette 4 n → ℝ)
+    (hb : ∀ p, μ.real {V | θ/2 < ‖WilsonKineticCompletion.chord (basedPlaquette V p.1 p)‖} ≤ b p) :
+    Integrable (fun V => sectorFisher θ V H) μ ∧
+    (∫ V, sectorFisher θ V H ∂μ) ≤
+      (176400 / θ^2) * ∑ p : Plaquette 4 n, b p * ∑ i : Fin 4, ‖H (linkAt p i)‖^2 := by
+  let B (p : Plaquette 4 n) : Set (Field n) :=
+    {V | θ/2 < ‖WilsonKineticCompletion.chord (basedPlaquette V p.1 p)‖}
+  let w (p : Plaquette 4 n) := ∑ i : Fin 4, ‖H (linkAt p i)‖^2
+  let F (p : Plaquette 4 n) := (B p).indicator (fun _ => w p)
+  have hm (p : Plaquette 4 n) : MeasurableSet (B p) :=
+    measurableSet_lt measurable_const
+      ((WilsonKineticCompletion.continuous_chord.comp (continuous_basedPlaquette p.1 p)).norm.measurable)
+  have hi (p : Plaquette 4 n) : Integrable (F p) μ := (integrable_const _).indicator (hm p)
+  have hG : Integrable (fun V => (176400/θ^2) * ∑ p : Plaquette 4 n, F p V) μ :=
+    (integrable_finsetSum _ fun p _ => hi p).const_mul _
+  have hnon (V : Field n) : 0 ≤ sectorFisher θ V H := by
+    unfold sectorFisher
+    exact sum_nonneg fun B _ => div_nonneg (sq_nonneg _) (sector_bounds θ B V).1
+  have hdom (V : Field n) : sectorFisher θ V H ≤ (176400/θ^2) * ∑ p : Plaquette 4 n, F p V := by
+    simpa only [F, B, Set.indicator, Set.mem_ofPred_eq, w] using sectorFisher_le hθ V H
+  have hI : Integrable (fun V => sectorFisher θ V H) μ :=
+    hG.mono' (measurable_sectorFisher θ H).aestronglyMeasurable
+      (ae_of_all _ fun V => by simpa only [Real.norm_eq_abs, abs_of_nonneg (hnon V)] using hdom V)
+  refine ⟨hI, (integral_mono hI hG hdom).trans ?_⟩
+  rw [integral_const_mul, integral_finsetSum _ (fun p _ => hi p)]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply sum_le_sum
+  intro p _
+  change (∫ V, (B p).indicator (fun _ => w p) V ∂μ) ≤ _
+  rw [integral_indicator_const _ (hm p), smul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (hb p) (by unfold w; positivity)
+
+/-- Uniform score bound for the original third normalized Wilson marginal.
+Only the selected half-cutoff face event is used to pay each local term. -/
+theorem thirdLaw_sectorFisher_le (n : ℕ) {β s u v θ : ℝ} (hβ : 0 < β)
+    (hs : 4 * β ≤ s) (hu : 4 * β ≤ u) (hv : 4 * β ≤ v) (hθ : 0 < θ) (H : Tangent n) :
+    let μ := coarseLaw n v (secondPrior n β s u)
+    Integrable (fun V => sectorFisher θ V H) μ ∧
+    (∫ V, sectorFisher θ V H ∂μ) ≤
+      (1058400 / θ^2) * Real.exp (thirdEntropy - thirdWilsonRate * β * θ^2 / 8) *
+        ∑ l : Link 4 n, ‖H l‖^2 := by
+  let μ := coarseLaw n v (secondPrior n β s u)
+  let _ : IsProbabilityMeasure μ := isProbabilityMeasure_normalizedLaw volume _
+    (coarseDensity_pos _ _ _ (secondPrior_pos n β s u))
+  let C := Real.exp (thirdEntropy - thirdWilsonRate * β * θ^2 / 8)
+  have he (p : Plaquette 4 n) :
+      μ.real {V | θ/2 < ‖WilsonKineticCompletion.chord (basedPlaquette V p.1 p)‖} ≤ C := by
+    have hsub : {V : Field n | θ/2 < ‖WilsonKineticCompletion.chord (basedPlaquette V p.1 p)‖} ⊆
+        {V | ∀ q ∈ ({p} : Finset _), θ^2/8 ≤ plaquetteAction q V} := by
+      intro V hV q hq
+      rw [mem_singleton] at hq
+      subst q
+      change θ/2 < ‖WilsonKineticCompletion.chord (basedPlaquette V p.1 p)‖ at hV
+      rw [basedPlaquette_at_base] at hV
+      have h : ‖WilsonKineticCompletion.chord (holonomy
+          (fun i => V (linkAt p i)))‖^2 = 2 * plaquetteAction p V := by
+        rw [plaquetteAction_apply]
+        exact WilsonAveragedSmallLarge.plaquetteChord_sq V p
+      have hsq := pow_le_pow_left₀ (by positivity : 0 ≤ θ/2) hV.le 2
+      nlinarith only [h, hsq]
+    refine (measureReal_mono (μ := μ) hsub).trans ?_
+    simpa only [C, μ, Finset.card_singleton, Nat.cast_one, mul_one, Finset.sum_singleton, mul_div_assoc]
+      using thirdLaw_plaquette_pattern_le n hβ hs hu hv {p} (fun _ => θ^2/8)
+  obtain ⟨hI, hbound⟩ := integral_sectorFisher_le μ hθ H (fun _ => C) he
+  refine ⟨hI, hbound.trans_eq ?_⟩
+  rw [← mul_sum, SU2WilsonAveragedCurvature.sum_linkAt_total (fun l : Link 4 n => ‖H l‖^2)]
+  dsimp only [C]
+  ring
+
+/-- An arbitrary positive fraction of the link mass can pay the label
+score at the thermal radius with the stated volume-independent floor. -/
+theorem thirdLaw_thermal_sectorFisher_le (n : ℕ) {β s u v p ε : ℝ} (hβ : 0 < β)
+    (hs : 4 * β ≤ s) (hu : 4 * β ≤ u) (hv : 4 * β ≤ v) (hp : 1 ≤ p)
+    (hε : 0 < ε) (hfloor : Real.log (1058400 * Real.exp thirdEntropy / ε) ≤
+      thirdWilsonRate * p^2 / 8) (H : Tangent n) :
+    (∫ V, sectorFisher (p / Real.sqrt β) V H ∂coarseLaw n v (secondPrior n β s u)) ≤
+      ε * β * ∑ l : Link 4 n, ‖H l‖^2 := by
+  have hr : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  obtain ⟨_, hb⟩ := thirdLaw_sectorFisher_le n (θ := p / Real.sqrt β) hβ hs hu hv
+    (div_pos (zero_lt_one.trans_le hp) hr) H
+  rw [div_pow, Real.sq_sqrt hβ.le] at hb
+  have hp₂ : 1 ≤ p^2 := by nlinarith only [hp, sq_nonneg (p - 1)]
+  have he : Real.exp (thirdEntropy - thirdWilsonRate * p^2 / 8) ≤ ε / 1058400 := by
+    rw [Real.exp_sub, div_le_iff₀ (Real.exp_pos _)]
+    have h := Real.exp_le_exp.mpr hfloor
+    rw [Real.exp_log (by positivity), div_le_iff₀ hε] at h
+    linarith only [h, show (1058400:ℝ) * (ε / 1058400 *
+      Real.exp (thirdWilsonRate * p^2 / 8)) = Real.exp (thirdWilsonRate * p^2 / 8) * ε by ring]
+  have hscale : thirdWilsonRate * β * (p^2 / β) / 8 = thirdWilsonRate * p^2 / 8 := by
+    field_simp
+  rw [hscale, div_div_eq_mul_div] at hb
+  apply hb.trans
+  have hcoeff : (1058400 : ℝ) * β / p^2 ≤ 1058400 * β := by
+    rw [div_le_iff₀ (lt_of_lt_of_le zero_lt_one hp₂)]
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left hp₂
+      (show 0 ≤ (1058400 : ℝ) * β by positivity)
+  calc
+    _ ≤ (1058400 * β) * (ε / 1058400) * ∑ l : Link 4 n, ‖H l‖^2 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul hcoeff he (Real.exp_pos _).le (by positivity))
+        (by positivity)
+    _ = _ := by ring
+
+end LabelScores
 
 /-- The third retained source charges the mass of fractional plaquette
 weights. The three kernel widths can differ. -/

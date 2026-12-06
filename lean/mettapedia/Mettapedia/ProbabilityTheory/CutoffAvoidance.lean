@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -28,6 +30,211 @@ open scoped BigOperators
 set_option autoImplicit false
 
 namespace Mettapedia.ProbabilityTheory.CutoffAvoidance
+
+section LabelScores
+
+open Finset
+open scoped Classical
+noncomputable section
+
+/-- Fisher information of a binary label of probability `p` and velocity `d`.
+At a deterministic label the continuous cutoff velocity is zero. -/
+def bernoulliFisher (p d : ℝ) : ℝ := d ^ 2 / (p * (1 - p))
+
+theorem bernoulliFisher_nonneg {p d : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) :
+    0 ≤ bernoulliFisher p d :=
+  div_nonneg (sq_nonneg _) (mul_nonneg hp (sub_nonneg.mpr hp'))
+
+/-- Coarsening two independent labels to their conjunction can only reduce
+the information in the direction in which their probabilities move. -/
+theorem bernoulliFisher_mul_le {a b x y : ℝ}
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (hb : 0 ≤ b) (hb' : b ≤ 1)
+    (hx : a = 1 → x = 0) (hy : b = 1 → y = 0) :
+    bernoulliFisher (a * b) (x * b + a * y) ≤
+      bernoulliFisher a x + bernoulliFisher b y := by
+  by_cases ha0 : a = 0
+  · simpa [ha0, bernoulliFisher] using bernoulliFisher_nonneg (d := y) hb hb'
+  by_cases hb0 : b = 0
+  · simpa [hb0, bernoulliFisher] using bernoulliFisher_nonneg (d := x) ha ha'
+  by_cases ha1 : a = 1
+  · simp [ha1, hx ha1, bernoulliFisher]
+  by_cases hb1 : b = 1
+  · simp [hb1, hy hb1, bernoulliFisher]
+  have ha0' : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
+  have hb0' : 0 < b := lt_of_le_of_ne hb (Ne.symm hb0)
+  have ha1' := lt_of_le_of_ne ha' ha1
+  have hb1' := lt_of_le_of_ne hb' hb1
+  have hpa : 0 < 1-a := sub_pos.mpr ha1'
+  have hpb : 0 < 1-b := sub_pos.mpr hb1'
+  have hpab : 0 < 1-a*b := sub_pos.mpr (mul_lt_one_of_nonneg_of_lt_one_right ha' hb hb1')
+  have hsq : 0 ≤ a*b*((1-b)*x-(1-a)*y)^2 := by positivity
+  have hr : 0 ≤ (1-a)*(1-b)*(b*x^2*(1-b)+a*y^2*(1-a)) := by positivity
+  have h : (x*b+a*y)^2*((1-a)*(1-b)) ≤ (1-a*b)*(b*x^2*(1-b)+a*y^2*(1-a)) := by
+    linear_combination hsq + hr
+  calc
+    bernoulliFisher (a*b) (x*b+a*y) =
+        ((x*b+a*y)^2*((1-a)*(1-b))) / (a*b*(1-a*b)*((1-a)*(1-b))) := by
+      unfold bernoulliFisher
+      field_simp
+    _ ≤ ((1-a*b)*(b*x^2*(1-b)+a*y^2*(1-a))) / (a*b*(1-a*b)*((1-a)*(1-b))) :=
+      div_le_div_of_nonneg_right h (by positivity)
+    _ = bernoulliFisher a x + bernoulliFisher b y := by
+      unfold bernoulliFisher
+      field_simp
+
+private theorem deriv_eq_zero_of_probability_one {f : ℝ → ℝ} {t : ℝ}
+    (h : ∀ u, f u ≤ 1) (ht : f t = 1) : deriv f t = 0 := by
+  have hm : IsMaxOn f Set.univ t := fun u _ => ht ▸ h u
+  have hl : IsLocalMax f t := hm.isLocalMax (by simp)
+  exact hl.deriv_eq_zero
+
+/-- The good-cell score is the score of the conjunction of independent
+face labels, with the original product of good probabilities. -/
+theorem bernoulliFisher_finsetProd_le {I : Type*} (s : Finset I) (f : I → ℝ → ℝ)
+    (h₀ : ∀ i t, 0 ≤ f i t) (h₁ : ∀ i t, f i t ≤ 1) (t : ℝ)
+    (hf : ∀ i, DifferentiableAt ℝ (f i) t) :
+    bernoulliFisher (∏ i ∈ s, f i t) (deriv (fun u => ∏ i ∈ s, f i u) t) ≤
+      ∑ i ∈ s, bernoulliFisher (f i t) (deriv (f i) t) := by
+  induction s using Finset.induction_on with
+  | empty => simp [bernoulliFisher]
+  | insert i s hi ih =>
+    let p : ℝ → ℝ := fun u => ∏ j ∈ s, f j u
+    have hp (u : ℝ) : 0 ≤ p u := Finset.prod_nonneg (fun j _ => h₀ j u)
+    have hp' (u : ℝ) : p u ≤ 1 := Finset.prod_le_one (fun j _ => h₀ j u) (fun j _ => h₁ j u)
+    have hd : DifferentiableAt ℝ p t := DifferentiableAt.fun_finsetProd (fun j _ => hf j)
+    simp only [Finset.prod_insert hi, Finset.sum_insert hi]
+    change bernoulliFisher (f i t * p t) (deriv (f i * p) t) ≤ _
+    rw [deriv_mul (hf i) hd]
+    exact (bernoulliFisher_mul_le (h₀ i t) (h₁ i t) (hp t) (hp' t)
+      (deriv_eq_zero_of_probability_one (h₁ i)) (deriv_eq_zero_of_probability_one hp')).trans
+      (add_le_add_right ih _)
+
+/-- The probability of exactly the bad labels in `B` on the finite set `s`. -/
+def cutoffLabelWeight {I : Type*} (s B : Finset I) (g : I → ℝ) : ℝ :=
+  ∏ i ∈ s, if i ∈ B then 1 - g i else g i
+
+/-- The sum of the individual binary scores on a fixed label set.
+Only its values on the positive support contribute to moments. -/
+def cutoffLabelScore {I : Type*} (s B : Finset I) (g d : I → ℝ) : ℝ :=
+  ∑ i ∈ s, if i ∈ B then -(d i) / (1 - g i) else d i / g i
+
+private theorem bernoulliFisher_moments (g d : ℝ) (hd : g = 0 ∨ g = 1 → d = 0) :
+    (1-g)*(-d/(1-g)) + g*(d/g) = 0 ∧
+      (1-g)*(-d/(1-g))^2 + g*(d/g)^2 = bernoulliFisher g d := by
+  by_cases h₀ : g = 0
+  · simp [bernoulliFisher, h₀, hd (.inl h₀)]
+  by_cases h₁ : g = 1
+  · simp [bernoulliFisher, h₁, hd (.inr h₁)]
+  have hg : 1 - g ≠ 0 := sub_ne_zero.mpr (Ne.symm h₁)
+  constructor
+  · field_simp
+    ring
+  · unfold bernoulliFisher
+    field_simp
+    ring
+
+/-- Summing the original independent cutoff labels gives total mass one,
+mean score zero and the sum of the single-label information terms. -/
+theorem cutoffLabelScore_moments {I : Type*} (s : Finset I) (g d : I → ℝ)
+    (hd : ∀ i, g i = 0 ∨ g i = 1 → d i = 0) :
+    (∑ B ∈ s.powerset, cutoffLabelWeight s B g) = 1 ∧
+    (∑ B ∈ s.powerset, cutoffLabelWeight s B g * cutoffLabelScore s B g d) = 0 ∧
+    (∑ B ∈ s.powerset, cutoffLabelWeight s B g * cutoffLabelScore s B g d ^ 2) =
+      ∑ i ∈ s, bernoulliFisher (g i) (d i) := by
+  induction s using Finset.induction_on with
+  | empty => simp [cutoffLabelWeight, cutoffLabelScore]
+  | insert i s hi ih =>
+    obtain ⟨hm, hmean, hsq⟩ := ih
+    let a := 1 - g i
+    let b := g i
+    let x := -(d i) / a
+    let y := d i / b
+    have hsum : a + b = 1 := by dsimp [a, b]; ring
+    obtain ⟨hcent, hvar⟩ := bernoulliFisher_moments (g i) (d i) (hd i)
+    change a * x + b * y = 0 at hcent
+    change a * x ^ 2 + b * y ^ 2 = bernoulliFisher (g i) (d i) at hvar
+    have hw (B : Finset I) (hB : B ∈ s.powerset) :
+        cutoffLabelWeight (insert i s) (insert i B) g = a * cutoffLabelWeight s B g ∧
+        cutoffLabelWeight (insert i s) B g = b * cutoffLabelWeight s B g := by
+      have hiB : i ∉ B := fun h => hi (mem_powerset.mp hB h)
+      constructor
+      · simp only [cutoffLabelWeight, prod_insert hi, mem_insert_self, ite_true]
+        congr 1
+        apply prod_congr rfl
+        intro j hj
+        simp only [mem_insert, show j ≠ i by aesop, false_or]
+      · simp [cutoffLabelWeight, prod_insert hi, hiB, b]
+    have hscore (B : Finset I) (hB : B ∈ s.powerset) :
+        cutoffLabelScore (insert i s) (insert i B) g d = x + cutoffLabelScore s B g d ∧
+        cutoffLabelScore (insert i s) B g d = y + cutoffLabelScore s B g d := by
+      have hiB : i ∉ B := fun h => hi (mem_powerset.mp hB h)
+      constructor
+      · simp only [cutoffLabelScore, sum_insert hi, mem_insert_self, ite_true]
+        congr 1
+        apply sum_congr rfl
+        intro j hj
+        simp only [mem_insert, show j ≠ i by aesop, false_or]
+      · simp [cutoffLabelScore, sum_insert hi, hiB, y, b]
+    simp only [Finset.sum_powerset_insert hi, Finset.sum_insert hi]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [← hm, ← Finset.sum_add_distrib]
+      apply sum_congr rfl
+      intro B hB
+      rw [(hw B hB).1, (hw B hB).2]
+      linear_combination cutoffLabelWeight s B g * hsum
+    · rw [← hmean, ← Finset.sum_add_distrib]
+      apply sum_congr rfl
+      intro B hB
+      rw [(hw B hB).1, (hw B hB).2, (hscore B hB).1, (hscore B hB).2]
+      linear_combination cutoffLabelWeight s B g * hcent +
+        cutoffLabelWeight s B g * cutoffLabelScore s B g d * hsum
+    · have h₀ : (∑ B ∈ s.powerset, cutoffLabelWeight s B g *
+          (bernoulliFisher (g i) (d i) + cutoffLabelScore s B g d ^ 2)) =
+            bernoulliFisher (g i) (d i) + ∑ j ∈ s, bernoulliFisher (g j) (d j) := by
+        simp only [mul_add, sum_add_distrib, ← sum_mul, hm, one_mul, hsq]
+      rw [← h₀, ← Finset.sum_add_distrib]
+      apply sum_congr rfl
+      intro B hB
+      rw [(hw B hB).1, (hw B hB).2, (hscore B hB).1, (hscore B hB).2]
+      linear_combination cutoffLabelWeight s B g * hvar +
+        2 * cutoffLabelWeight s B g * cutoffLabelScore s B g d * hcent +
+        cutoffLabelWeight s B g * cutoffLabelScore s B g d ^ 2 * hsum
+
+/-- The product rule identifies the actual cutoff response with the mass
+times the label score, including at a zero of the sector mass. -/
+theorem hasDerivAt_cutoffLabelWeight {I : Type*} (s B : Finset I)
+    (f : I → ℝ → ℝ) (d : I → ℝ) (t : ℝ)
+    (hf : ∀ i, HasDerivAt (f i) (d i) t)
+    (hd : ∀ i, f i t = 0 ∨ f i t = 1 → d i = 0) :
+    HasDerivAt (fun u => cutoffLabelWeight s B (fun i => f i u))
+      (cutoffLabelWeight s B (fun i => f i t) * cutoffLabelScore s B (fun i => f i t) d) t := by
+  let w (i : I) (u : ℝ) := if i ∈ B then 1 - f i u else f i u
+  let v (i : I) := if i ∈ B then -(d i) / (1 - f i t) else d i / f i t
+  have hw (i : I) : HasDerivAt (w i) (w i t * v i) t := by
+    by_cases hB : i ∈ B
+    · have h : (1-f i t) * (-(d i)/(1-f i t)) = -(d i) := by
+        by_cases hi : f i t = 1
+        · simp [hd i (.inr hi)]
+        · field_simp [sub_ne_zero.mpr (Ne.symm hi)]
+      simpa only [w, v, ite_eq_left hB, h] using (hf i).const_sub (1 : ℝ)
+    · have h : f i t * (d i/f i t) = d i := by
+        by_cases hi : f i t = 0
+        · simp [hi, hd i (.inl hi)]
+        · field_simp
+      simpa only [w, v, ite_eq_right hB, h] using hf i
+  have h := HasDerivAt.fun_finsetProd (u := s) (fun i _ => hw i)
+  change HasDerivAt (fun u => ∏ i ∈ s, w i u) ((∏ i ∈ s, w i t) * ∑ i ∈ s, v i) t
+  have heq : (∑ i ∈ s, (∏ j ∈ s.erase i, w j t) • (w i t * v i)) =
+      (∏ i ∈ s, w i t) * ∑ i ∈ s, v i := by
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro i hi
+    rw [smul_eq_mul, ← mul_assoc, Finset.prod_erase_mul s (fun j => w j t) hi]
+  rwa [← heq]
+
+end
+
+end LabelScores
 
 /-- A change no larger than the margin to the threshold preserves the
 strict lower label. -/

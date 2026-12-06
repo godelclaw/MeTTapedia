@@ -171,25 +171,65 @@ lemma cutoff_bounds (x : ℝ) : 0≤cutoff x ∧ cutoff x≤1 := by
   rw [transition_reflect] at h
   exact ⟨transition_nonneg hx,by linarith only [h]⟩
 
-lemma deriv_cutoff_nonpos (x : ℝ) : deriv cutoff x≤0 := by
+lemma deriv_cutoff_eq (x : ℝ) : deriv cutoff x =
+    if x ≤ 0 then 0 else if x ≤ 1 then -630 * x ^ 4 * (1 - x) ^ 4 else 0 := by
   have he : deriv cutoff x=jet 1 x := by
     simpa only [iteratedDeriv_one] using congrFun (iteratedDeriv_cutoff 1 (by omega)) x
   rw [he]
-  change (if x≤0 then (0:ℝ) else if x≤1 then (jetPolynomial 1).eval x else 0)≤0
+  have hp : (jetPolynomial 1).eval x = -630 * x ^ 4 * (1-x) ^ 4 := by
+    norm_num [jetPolynomial, transition, Function.iterate_succ_apply', Polynomial.derivative_pow]
+    ring
+  simp [jet, paste, hp]
+
+lemma deriv_cutoff_nonpos (x : ℝ) : deriv cutoff x≤0 := by
+  rw [deriv_cutoff_eq]
   split_ifs
   · rfl
-  · have hp : (jetPolynomial 1).eval x= -630*x^4*(1-x)^4 := by
-      norm_num [jetPolynomial,transition,Function.iterate_succ_apply',Polynomial.derivative_pow]
-      ring
-    rw [hp]
-    nlinarith only [mul_nonneg (pow_nonneg (show 0≤x^2 by positivity) 2)
-      (pow_nonneg (show 0≤(1-x)^2 by positivity) 2)]
+  · exact mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonpos_of_nonneg (by norm_num : (-630 : ℝ) ≤ 0) (by positivity))
+      (by positivity)
   · rfl
 lemma antitone_cutoff : Antitone cutoff :=
   antitone_of_deriv_nonpos (contDiff_cutoff.differentiable (by norm_num)) deriv_cutoff_nonpos
 lemma cutoff_half : cutoff (1/2:ℝ)=1/2 := by
   rw [cutoff_of_mem_Icc (by constructor <;> norm_num)]
   norm_num [transition]
+
+/-- Squaring the cutoff response and dividing by the original binary
+label variance retains three powers at each endpoint. -/
+theorem cutoff_fisher_bound (x : ℝ) :
+    deriv cutoff x ^ 2 / (cutoff x * (1 - cutoff x)) ≤ (630 : ℝ) ^ 2 / 64 := by
+  by_cases hx₀ : x ≤ 0
+  · rw [cutoff_of_nonpos hx₀]
+    norm_num
+  by_cases hx₁ : 1 ≤ x
+  · rw [cutoff_of_one_le hx₁]
+    norm_num
+  have hx : 0 < x := lt_of_not_ge hx₀
+  have hy : 0 < 1-x := sub_pos.mpr (lt_of_not_ge hx₁)
+  have hmid : x ∈ Icc (0 : ℝ) 1 := ⟨hx.le, (lt_of_not_ge hx₁).le⟩
+  have hlow : ∀ y ∈ Icc (0 : ℝ) 1, (1-y)^5 ≤ transition.eval y := by
+    intro y hy
+    rw [transition_factor]
+    exact le_mul_of_one_le_right (pow_nonneg (sub_nonneg.mpr hy.2) _) (by
+      have hnon : 0 ≤ 5*y+15*y^2+35*y^3+70*y^4 := by have := hy.1; positivity
+      linarith)
+  have h₀ : (1-x) ^ 5 ≤ cutoff x := by rw [cutoff_of_mem_Icc hmid]; exact hlow x hmid
+  have h₁ : x ^ 5 ≤ 1 - cutoff x := by
+    rw [cutoff_of_mem_Icc hmid, ← transition_reflect]
+    have h := hlow (1-x) (by constructor <;> linarith only [hmid.1, hmid.2])
+    rwa [sub_sub_cancel] at h
+  calc
+    _ ≤ deriv cutoff x ^ 2 / ((1-x)^5 * x^5) :=
+      div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos (pow_pos hy _) (pow_pos hx _))
+        (mul_le_mul h₀ h₁ (pow_nonneg hx.le _) (cutoff_bounds x).1)
+    _ = (630 : ℝ)^2 * (x*(1-x))^3 := by
+      rw [deriv_cutoff_eq, ite_eq_right hx₀, ite_eq_left hmid.2]
+      field_simp
+    _ ≤ _ := by
+      have h : x*(1-x) ≤ 1/4 := by nlinarith only [sq_nonneg (x-1/2)]
+      have hpow := pow_le_pow_left₀ (mul_nonneg hx.le hy.le) h 3
+      nlinarith only [hpow]
 
 lemma jetPolynomial_degree_le (k : ℕ) : (jetPolynomial k).natDegree≤9 := by
   induction k with

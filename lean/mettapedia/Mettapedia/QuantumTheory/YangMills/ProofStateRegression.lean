@@ -85,6 +85,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWordTaylor
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens
+import Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
@@ -2594,6 +2595,11 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.setIntegral_le_sqrt_pow_mul_softened
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.prod_softened_le_of_inward
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.softened_le_of_cutoffIntegral_ge
+#check Mettapedia.ProbabilityTheory.CutoffAvoidance.cutoffLabelScore_moments
+#check Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition.sectorFisher_eq_sum
+#check Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition.sectorFisher_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation.integral_sectorFisher_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation.thirdLaw_thermal_sectorFisher_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.real_bianchi
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_eq_integer
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.planeFlux_next_transverse
@@ -2622,6 +2628,7 @@ end Mettapedia
 #check Mettapedia.Analysis.PolynomialCutoff.abs_iteratedDeriv_le_cutoff_rpow
 #check Mettapedia.Analysis.PolynomialCutoff.cutoff_comp_jet_le_slack
 #check Mettapedia.Analysis.PolynomialCutoff.cutoff_rpow_le_of_restore
+#check Mettapedia.Analysis.PolynomialCutoff.cutoff_fisher_bound
 #check Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic.hasSum_shiftedAlias
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_lower
 #check Mettapedia.QuantumTheory.YangMills.WilsonReferenceCenteredCoercivity.radialRemainder_centered_ray_lower
