@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -52975,6 +52975,188 @@ exterior marginal, and its mean contact uses the same law.
 The regional activity denominator in the completed reference
 also remains to be compared.
 
+\paragraph{Integrating all finer roots read by a current score.}
+Keep the exterior \(\xi\) of the finer roots in one incoming mean
+fixed, and let \(D\) be the free rooted links in that mean. The
+current link direction is \(A\). The ordered pairs read 24 physical
+links, eight twice and sixteen once, even across a periodic seam.
+If \(w_i\) is the fraction of paths reading \(i\), then
+\(\sum_{i\in D}w_i^2\le3/16\). The full pair derivative also has
+\(\ell^2\) norm at most \(1/2\), from total path weight two per
+output and \(1/8\) per input. The conditional score \(S=g'(0,\cdot)\)
+varies on \(D\) only through
+\(-s\langle A X_{\ell_0},M_{\ell_0}\rangle\), where \(X\) is the
+current field and \(\ell_0\) the varied current link. Thus its
+coordinate Lipschitz bounds for the quaternion chord are
+\(\ell_i=s w_i\|A\|\).
+
+Take at least three primitive integrations, so each \(i\in D\)
+has an earlier incoming kernel. Up to constants independent of
+\(v\in{\rm SU}(2)^D\) the exact conditional cost is
+\[
+  g_D(v)=-s\sum_{i\in D}\langle m_i,v_i\rangle
+         +\sum_\ell [\log Z_s(M_\ell(v))-s\langle X_\ell,M_\ell(v)\rangle].
+\]
+The right-framed \(m_i\) come from the earlier field. A source
+depending on \(X\) is constant in \(v\). Denote the outgoing sum
+by \(f\). The gradient of each quaternion kernel cost has norm at
+most \(2s\). Each fine link occurs twice in the full outgoing
+path collection, giving \(\|\nabla_i f\|\le s/4\). Convexity
+of \(\log Z_s\) makes the density cost convex in one ambient
+quaternion at a time. In all variables the ordered-pair expansion
+loses at most \((s/8)\sum_i\|v_i-w_i\|^2\) in its supporting
+inequality at \(w\).
+
+Suppose every \(m_i\) on \(D\) has norm at least \(15/16\).
+Comparing a joint minimum \(w\) with the single-coordinate update
+to \(m_i/\|m_i\|\) bounds their chord by \(1/(2\|m_i\|)\). Their
+dot product is positive. Tangential
+stationarity gives
+\(\|\operatorname{proj}_{w_i^\perp}m_i\|\le1/4\) and hence
+\(\langle w_i,m_i\rangle\ge\sqrt{209}/16\ge9/10\).
+The ambient radial multiplier of \(g_D\) at \(i\) is at least
+\(s(\|m_i\|-1/4)\ge11s/16\). The supporting inequality then gives
+\(g_D(v)-g_D(w)\ge(7s/16)\sum_i(1-\langle w_i,v_i\rangle)\).
+
+In the positive hemisphere at \(w_i\), write
+\(v_i(x_i)=x_i+\sqrt{1-\|x_i\|^2}\,w_i\) for \(x_i\perp w_i\).
+Use the product cap \(\|x_i\|\le1/16\) with the curvature
+comparison on its double. The differential squares inflate by
+at most \(64/63\). The radial contact from the incoming terms and
+the outgoing gradient contributes at least \(s(9/10-1/4)\).
+The ambient ordered-pair debit is at most \((16/63)s\), using
+the same two read occurrences per link. The exact negative
+log Haar Jacobian contributes a debit at most \(4160/3969\).
+The resulting precision is at least \(25s/64\) for \(s\ge256\).
+If every touched mean satisfies
+\(\|M_\ell(w)-X_\ell\|\le1/8\), then on the doubled cap its distance
+to \(X_\ell\) is at most \(1/8+2/7\). The gradient of its
+kernel cost is then bounded by \(s\), since for unit \(X_\ell\)
+the normalized Haar mean at \(M\) differs from \(X_\ell\) by at
+most \(2\|M-X_\ell\|+3/s\). This last inequality follows from
+the radial moment bound and the unit-ball projection comparison,
+also when \(M=0\). The outgoing and pair debits halve, giving
+precision at least \(5s/8\).
+
+The product-ball Brascamp--Lieb inequality applies to the actual
+normalized cap law with this Jacobian, using the local enlargement
+in \ymprob{LogConcave}. For a smooth coordinatewise chord-Lipschitz
+mark \(F\) with constants \(\ell_i\), its squared chart gradient is
+bounded by \((64/63)\sum_i\ell_i^2\).
+Outside the product cap the cost exceeds its minimum by
+\(7s/8192\). The product ball of angular radii
+\((1+5s/4)^{-1}\) gives a lower normalization by the gradient
+bound, yielding tail at most
+\([243s^3]^{|D|}\exp(-7s/8192)\) for \(s\ge4\).
+For \(s\ge2^{22}\) this probability times \(s\) is at most
+\(2^{-100}\), because \(|D|\le24\).
+Comparing the full second moment about the cap mean costs at most
+\(4|D|\sum_i\ell_i^2\) times the tail. Therefore the exact
+conditional variance on the whole group satisfies
+\begin{equation}\label{eq:ym-incoming-score-block-var}
+ \operatorname{Var}_{D\mid\xi} F
+ \le \frac{8}{3s}\sum_{i\in D}\ell_i^2,
+ \qquad
+ \operatorname{Var}_{D\mid\xi} F
+ \le \frac{5}{3s}\sum_{i\in D}\ell_i^2
+ \quad\text{under the additional mean alignment.}
+\end{equation}
+For \(S\) this gives \(s/2\) and \(5s/16\), respectively,
+times \(\|A\|^2\). The constants precede volume, history depth,
+exterior pins and the source on \(X\).
+
+The same estimate applies to the conditional score mean.
+Differentiating its exact partition quotient in direction \(\dot m\)
+gives \(s\operatorname{Cov}_{D\mid\xi}(S,\sum_i\langle\dot m_i,v_i\rangle)\),
+as in the normalized conditional derivative of
+\cite[Sec.~5]{ccel}. Outgoing factors keep their
+full normalizers. By the second bound of
+\eqref{eq:ym-incoming-score-block-var}, Cauchy--Schwarz and the
+incoming pair derivative bound, the variation due to an earlier
+field direction \(H\) is at most
+\begin{equation}\label{eq:ym-incoming-score-older-gain}
+ \frac56\,s\|A\|\left(\sum_{i\in D}w_i^2\right)^{1/2}\|H\|_2.
+\end{equation}
+Current and same-layer exterior pins are held fixed in this
+derivative. One sufficient local condition for the alignment is
+that the incoming centers in their reference frames, all fixed
+finer links read by the touched means, and the touched current links
+differ from their aligned values by at most \(\delta=1/256\).
+In a single-coordinate geodesic from the reference to its mode,
+the Hessian is at least \(13s/20\) by convexity in that coordinate
+and the positive endpoint pairings with \(m_i\). If \(d\) is the
+maximum chord to the reference among the mode and the fixed finer
+reads, the tangent score at the reference is at most
+\(s(d/2+5\delta/4)+3/8\). It follows that
+\(d\le25\delta/3+5/(2s)\). Thus every touched mean is within
+\(2d+\delta\le1/8\) of its current link.
+
+\paragraph{Unit incoming lengths with a negative signed reserve.}
+There is a literal pinned-history example where all incoming
+centers have unit norm. Take \(V=1\), keep the other current roots
+aligned and choose the varied link in the last coordinate
+direction. Its incoming row has exactly eight free middle links,
+so \(M=\frac18\sum_i v_i\). Pin the earlier field to the aligned
+lift of the field with value \(-1\) on those eight free links
+and value \(1\) elsewhere. It is a rooted field in the same
+integration chart. The eight incoming centers are \(-1\).
+Set \(x_i=1-\operatorname{Re}(-v_i)\). The cost difference from
+the all-negative mode is bounded below by
+\((3s/4)\sum_i x_i\) and above by \((7s/8)\sum_i x_i\).
+Indeed the outgoing cost adds the exact difference in radial
+log partitions, which lies between \(-(s/8)\sum_i x_i\)
+and zero. The radial Haar bound gives
+\(\mathbb E x_i\le 2(7/6)^{12}/s\) for the normalized eight-link
+law. The incoming contact is therefore at most
+\((-s+2(7/6)^{12})\|A\|^2\). The aligned outgoing contact is at
+most \((s/8)\|A\|^2\) by the two path reads of the varied
+current link. Adding \(2\|A\|^2/3\) for the selected Haar
+density and subtracting the score variance gives
+\begin{equation}\label{eq:ym-incoming-score-negative}
+  G_{\xi}''(0)\le -\frac{s}{2}\,\|A\|^2\qquad(s\ge64).
+\end{equation}
+The source is zero in this example. The signed loss persists
+on an open set of exterior pins. Unit incoming lengths by
+themselves therefore cannot justify a positive bound pointwise
+in the exterior.
+
+For the unpinned test at selected logarithm zero and \(s\ge2^{22}\),
+let \(\Xi\) be the exact sourced exterior marginal, and \(B\) the failure
+of the norm and alignment conditions. On the good set, the incoming
+contact is at least \(s(89/120-2\mathbb P(\text{outside cap}))\|A\|^2\),
+by the chord bound \(1/15\) for each cap coordinate.
+The outgoing contact is at least \(-s\|A\|^2/4\). Subtracting
+the inner variance and retaining the source and selected Haar
+contact yields the lower bound
+\begin{align}
+ G''(0)\ \ge{}&
+  \left[\frac{s}{6}-\left(s^2+\frac{17s}{12}\right)\Xi(B)
+                  +\frac23\right]\|A\|^2
+      -\mathbb E_\Xi D_{\rm src}
+      -\operatorname{Var}_\Xi(\mathbb E[S\mid\xi]).
+ \label{eq:ym-incoming-score-exterior-test}
+\end{align}
+Here \(D_{\rm src}\) is the contact debit from the actual
+source. On \(B\) the direct contact is at least
+\(-5s\|A\|^2/4\) and the score variance at most \(s^2\|A\|^2\).
+The quantitative obligations are the local failure probability,
+the mean source contact and the outer variance under this same
+normalized law. At fixed depth the unsourced aligned-pin law at
+flat retention pays the failure probability. There are at most 48
+touched rows, at most 24 fixed finer roots per row, at most one
+current root per row, and at most 24 earlier roots per member of
+\(D\). Chords at most \(\delta/2\) on their union suffice, including
+for the older means. The singleton rooted tails in
+\ymlean{WilsonHistoryCollarConcentration} therefore give
+\[
+ \Xi(B)\le
+ 1776\exp(2B_{j,0}+1-\beta\,\texttt{noiseSourceRate}(4,j)\delta^2/16)
+\]
+for \(\beta\ge\texttt{normalizerThreshold}(4,1,j)\).
+Here \(B_{j,0}\) is the aligned-pin shell budget at \(\alpha=4\).
+The depth-uniform sourced bound and the bulk activity comparison
+with the completed-reference sector denominator remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -61658,6 +61840,15 @@ the aligned Hessian estimate for arbitrary retained subsets of
 its regional terms. The two-root calculation
 \eqref{eq:ym-current-two-root-reserve} is analytic. Exact periodic
 path counts and radial quadrature check the two-root calibration.
+\ymlean{WilsonIncomingScoreSupport} gives the exact 24-link
+read set, the eight free last-direction links, the \(3/16\) squared
+row budget and the \(1/4\) total squared derivative bound.
+The full-Haar conditional variance, older score-mean derivative,
+negative pinned example and exterior bound in
+\eqref{eq:ym-incoming-score-block-var}--\eqref{eq:ym-incoming-score-exterior-test}
+are analytic applications. Conditional rejection sampling checks
+the sign and derivative scales in the two aligned cases and the
+last-direction negative case.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

@@ -8175,6 +8175,16 @@ all-root mass and the depth-independent current coefficient.
 The manuscript separately integrates one finer root with the other
 roots pinned at alignment and bounds the sourced signed Hessian.
 
+[WilsonIncomingScoreSupport.lean](WilsonIncomingScoreSupport.lean)
+counts 24 distinct link reads and exactly eight free middle links in
+the last direction. The squared row weight is \(3/16\) and the total
+squared derivative has coefficient \(1/4\). The manuscript uses
+these bounds for a normalized nonlinear variance estimate on all
+finer roots of one score row and a \(5/6\) gain in its earlier-field
+derivative bound under local mean alignment. An analytic pinned
+example has unit incoming lengths and strictly negative signed
+curvature, so the exterior comparison must retain orientation.
+
 [WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
 majorizes the mixed log-history Hessian entries divided by \(\beta\)
 with a range-four matrix in the projected root metric. Its row sum is

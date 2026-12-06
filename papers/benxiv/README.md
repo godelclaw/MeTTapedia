@@ -2081,6 +2081,13 @@ analytic two-root test integrates one finer Haar root and pays the
 source contact and score variance with all other pins aligned.
 The outer variance under the exact law of the remaining pins
 and the completed-reference sector ratios remain open.
+[Incoming score support](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonIncomingScoreSupport.lean)
+checks the exact support and squared derivative budgets of an averaged
+row. The analytic full-Haar comparison integrates every finer root
+read by that row and bounds the older score-mean derivative when
+the means align. A negative signed Hessian at unit-length but
+oppositely oriented incoming means rules out a length-only bound
+over all pins.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
