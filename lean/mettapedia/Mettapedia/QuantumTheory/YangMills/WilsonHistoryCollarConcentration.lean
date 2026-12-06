@@ -1709,6 +1709,172 @@ theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < �
     linarith only [hcard]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hS,selectedPotential]
 
+/-- The retained and held charge in the rooted moment, in classical units. -/
+def classicalBoundaryLoad (n j : ℕ) (α : ℝ) (V : Field n) (P : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) (k : NoiseIndex n j) : ℝ :=
+  ∑ i, Real.exp (-(curvedShellSpatialRate α j)*dist (origin n j k) (origin n j i)) *
+    (4*referenceDebit n j V (collar n j {i}) +
+      2*upperCostFactor α*(if i ∈ P then potential (b i) else 0))
+
+theorem localNoiseEntropy_eq_add_classicalBoundaryLoad (n j : ℕ) (β α : ℝ) (V : Field n)
+    (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j) (k : NoiseIndex n j) :
+    localNoiseEntropy n j β α V P b k =
+      localNoiseEntropy n j 0 α V P b k + β*classicalBoundaryLoad n j α V P b k := by
+  let e (i : NoiseIndex n j) :=
+    Real.exp (-(curvedShellSpatialRate α j)*dist (origin n j k) (origin n j i))
+  let d (i : NoiseIndex n j) :=
+    2*referenceDebit n j V (collar n j {i}) +
+      upperCostFactor α*(if i ∈ P then potential (b i) else 0)
+  have h (i : NoiseIndex n j) :
+      boundaryNoiseLoad n j β α V P b i =
+        boundaryNoiseLoad n j 0 α V P b i + β*d i := by
+    unfold boundaryNoiseLoad pinLaplaceEntropy d
+    split_ifs <;> ring
+  have hsum : (∑ i,e i*boundaryNoiseLoad n j β α V P b i) =
+      (∑ i,e i*boundaryNoiseLoad n j 0 α V P b i)+β*(∑ i,e i*d i) := by
+    simp only [h, mul_add, sum_add_distrib]
+    rw [mul_sum]
+    congr 1
+    apply sum_congr rfl
+    intro i _
+    ring
+  have hload : classicalBoundaryLoad n j α V P b k = 2*(∑ i,e i*d i) := by
+    unfold classicalBoundaryLoad
+    rw [mul_sum]
+    apply sum_congr rfl
+    intro i _
+    dsimp only [e,d]
+    ring
+  change 3+2*(curvedShellFraction α j)⁻¹+2*(∑ i,e i*boundaryNoiseLoad n j β α V P b i) =
+    3+2*(curvedShellFraction α j)⁻¹+2*(∑ i,e i*boundaryNoiseLoad n j 0 α V P b i) +
+      β*classicalBoundaryLoad n j α V P b k
+  rw [hsum,hload]
+  ring
+
+private theorem classical_charge_of_integral_bound {X : Type*}
+    [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] [Measure.IsOpenPosMeasure μ]
+    (E G : C(X, ℝ)) (H : ℝ → C(X, ℝ)) (w z : X) (hz : ∀ x, E z ≤ E x)
+    (K B : ℝ) (hlo : ∀ β > 0, ∀ x, β*E x ≤ H β x)
+    (hhi : ∀ δ > 0, ∃ β₀ : ℝ, ∀ β ≥ β₀, ∀ x, H β x ≤ β*(E x+δ))
+    (hbound : ∀ β > 0, (∫ x, Real.exp (β*G x - H β x) ∂μ) ≤
+      Real.exp (K+β*B)*(∫ x, Real.exp (-(H β x)) ∂μ)) :
+    G w ≤ E w-E z+B := by
+  by_contra! h
+  let δ := (G w-(E w-E z+B))/4
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  obtain ⟨β₁,hβ₁⟩ := exists_threshold_neg_log_integral_exp_le μ (E-G) w hδ
+  obtain ⟨β₂,hβ₂⟩ := hhi δ hδ
+  let β := max β₁ (max β₂ (K/δ))
+  obtain ⟨hb,hE⟩ := hβ₁ β (le_max_left _ _)
+  have hβ₂' : β₂ ≤ β := (le_max_left _ _).trans (le_max_right _ _)
+  have hK : K ≤ β*δ := (div_le_iff₀ hδ).mp ((le_max_right _ _).trans (le_max_right _ _))
+  let I := ∫ x, Real.exp (-β*(E-G) x) ∂μ
+  have hI : 0 < I := partition_pos μ
+    ⟨fun x => Real.exp (-β*(E-G) x), by fun_prop⟩ (fun _ => Real.exp_pos _)
+  have hupper : (∫ x, Real.exp (-(H β x)) ∂μ) ≤ Real.exp (-β*E z) := by
+    have h := integral_mono (ci μ (by fun_prop : Continuous (fun x => Real.exp (-(H β x)))))
+      (integrable_const (Real.exp (-β*E z))) (fun x =>
+        Real.exp_le_exp.mpr (by linarith only [hlo β hb x, mul_le_mul_of_nonneg_left (hz x) hb.le]))
+    simpa only [integral_const,probReal_univ,one_smul] using h
+  have hlower : Real.exp (-β*δ)*I ≤ ∫ x, Real.exp (β*G x-H β x) ∂μ := by
+    dsimp only [I]
+    rw [← integral_const_mul]
+    apply integral_mono (ci μ (by fun_prop)) (ci μ (by fun_prop))
+    intro x
+    change Real.exp (-β*δ)*Real.exp (-β*(E-G) x) ≤ Real.exp (β*G x - H β x)
+    rw [← Real.exp_add]
+    simp only [ContinuousMap.sub_apply]
+    exact Real.exp_le_exp.mpr (by linarith only [hβ₂ β hβ₂' x])
+  have hd := hlower.trans ((hbound β hb).trans
+    (mul_le_mul_of_nonneg_left hupper (Real.exp_pos _).le))
+  rw [← Real.exp_add] at hd
+  have hh := Real.log_le_log (mul_pos (Real.exp_pos _) hI) hd
+  rw [Real.log_mul (Real.exp_ne_zero _) hI.ne', Real.log_exp, Real.log_exp] at hh
+  have hhE := (div_le_iff₀ hb).mp hE
+  change -Real.log I ≤ (E w-G w+δ)*β at hhE
+  have hδ' : 4*δ = G w-(E w-E z+B) := by dsimp [δ]; ring
+  have hpos : 0 < β*δ := mul_pos hb hδ
+  nlinarith only [hh, hhE, hK, congrArg (β * ·) hδ', hpos]
+
+/-- Local potential of any pinned classical history is controlled by its
+actual action excess above the pinned minimum plus the spatial boundary
+charge. The deduction uses the full pinned Haar moments and the uniform
+radial error at fixed volume. -/
+theorem classical_pinned_potential_le {α : ℝ} (hα : 0 < α) (n j : ℕ) (V : Field n)
+    (P S : Finset (NoiseIndex n j)) (b u w : NoiseConfig n j)
+    (hu : ∀ i ∈ P, u i = b i) (hw : ∀ i ∈ P, w i = b i)
+    (hmin : ∀ v : NoiseConfig n j, (∀ i ∈ P, v i = b i) →
+      historyAction n j α (V,fixedRootMap n j V u) ≤
+        historyAction n j α (V,fixedRootMap n j V v)) :
+    curvedNoiseSourceRate α j*selectedPotential S w ≤
+      historyAction n j α (V,fixedRootMap n j V w) -
+        historyAction n j α (V,fixedRootMap n j V u) +
+        ∑ k ∈ S, classicalBoundaryLoad n j α V P b k := by
+  let X := {i : NoiseIndex n j // i ∉ P} → SU2
+  let f : X → NoiseConfig n j := WilsonPinnedIntegral.fill P b
+  have hf : Continuous f := by
+    apply continuous_pi
+    intro i
+    by_cases hi : i ∈ P
+    · simpa only [f, WilsonPinnedIntegral.fill, dite_eq_left hi] using
+        (show Continuous (fun _ : X => b i) from continuous_const)
+    · simpa only [f, WilsonPinnedIntegral.fill, dite_eq_right hi] using
+        (continuous_apply (⟨i,hi⟩ : {k : NoiseIndex n j // k ∉ P}))
+  have hfill (v : NoiseConfig n j) (hv : ∀ i ∈ P, v i = b i) :
+      f (fun i : {i : NoiseIndex n j // i ∉ P} => v i) = v := by
+    funext i
+    by_cases hi : i ∈ P <;> simp [f, WilsonPinnedIntegral.fill, hi, hv]
+  let E : C(X, ℝ) := ⟨fun x => historyAction n j α (V,fixedRootMap n j V (f x)),
+    (historyAction n j α).continuous.comp
+      (continuous_const.prodMk ((continuous_fixedRootMap n V j).comp hf))⟩
+  let G : C(X, ℝ) := ⟨fun x => curvedNoiseSourceRate α j*selectedPotential S (f x),
+    continuous_const.mul ((continuous_selectedPotential S).comp hf)⟩
+  let H (β : ℝ) : C(X, ℝ) := ⟨fun x => fixedCost n j β α V (f x),
+    (fixedCost n j β α V).continuous.comp hf⟩
+  let μ : Measure X := volume
+  have hmin' (x : X) : E (fun i => u i) ≤ E x := by
+    change historyAction n j α (V,fixedRootMap n j V (f (fun i => u i))) ≤ E x
+    rw [hfill u hu]
+    exact hmin (f x) (fun i hi => by simp [f, WilsonPinnedIntegral.fill,hi])
+  have hc := classical_charge_of_integral_bound μ E G H
+    (fun i => w i) (fun i => u i) hmin'
+    (∑ k ∈ S, localNoiseEntropy n j 0 α V P b k)
+    (∑ k ∈ S, classicalBoundaryLoad n j α V P b k) ?_ ?_ ?_
+  · change curvedNoiseSourceRate α j*selectedPotential S (f (fun i => w i)) ≤
+      historyAction n j α (V,fixedRootMap n j V (f (fun i => w i))) -
+        historyAction n j α (V,fixedRootMap n j V (f (fun i => u i))) +
+          ∑ k ∈ S, classicalBoundaryLoad n j α V P b k at hc
+    rwa [hfill u hu, hfill w hw] at hc
+  · intro β hβ x
+    exact (historyCost_bounds n hβ.le hα.le j V (fixedRootMap n j V (f x))).1
+  · intro δ hδ
+    let N : ℝ := linkCount n j
+    have hd : 0 < δ/(N+1) := div_pos hδ (by unfold N; positivity)
+    refine ⟨correctionThreshold α (δ/(N+1)), fun β hβ x => ?_⟩
+    obtain ⟨hb,hc⟩ := kernelCorrection_le_of_threshold hα.le hd hβ
+    have hN : 0 ≤ N := by unfold N; positivity
+    have hδ' : (δ/(N+1))*(N+1)=δ := div_mul_cancel₀ _ (by positivity)
+    have hh := (historyCost_bounds n hb.le hα.le j V (fixedRootMap n j V (f x))).2
+    change H β x ≤ β*E x+N*kernelCorrection (α*β) at hh
+    have hC := mul_le_mul_of_nonneg_left hc hN
+    nlinarith only [hh, hC, congrArg (β * ·) hδ', mul_nonneg hb.le hd.le]
+  · intro β hβ
+    have h := pinned_local_exponential_moment_with_boundary hα hβ n j V P S b
+    rw [integral_pinnedLaw n j β α V P b _ (by fun_prop), ← MeasureTheory.volume_pi] at h
+    have hp : 0 < ∫ x, Real.exp (-(H β x)) ∂μ :=
+      partition_pos μ ⟨fun x => Real.exp (-(H β x)), by fun_prop⟩ (fun _ => Real.exp_pos _)
+    have he : (∑ k ∈ S,localNoiseEntropy n j β α V P b k) =
+        (∑ k ∈ S,localNoiseEntropy n j 0 α V P b k)+
+          β*(∑ k ∈ S,classicalBoundaryLoad n j α V P b k) := by
+      simp only [localNoiseEntropy_eq_add_classicalBoundaryLoad n j β α V,
+        sum_add_distrib, mul_sum]
+    rw [he] at h
+    have hh := (div_le_iff₀ hp).mp h
+    simpa only [fixedWeight, ContinuousMap.coe_mk, ← Real.exp_add,
+      f, G, H, mul_assoc, sub_eq_add_neg, add_comm]
+      using hh
+
 /-- A distributed one-root source can be absorbed into the product
 reference. The shell bound spends a local entropy debit and keeps its
 original exponential rate, even if every root carries a source. -/
