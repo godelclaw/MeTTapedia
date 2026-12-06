@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -52771,6 +52771,112 @@ integrate the mean bound along the physical tilt \(h=t w_0\).
 This preserves the support weight and leaves the boundary
 moments under the same interpolated sourced law.
 
+\paragraph{A regional mass term for the normalized Wilson history.}
+Fix the history index \(j\), with \(j+1\) successive kernels of
+width \(4\beta\), and set \(C_j=\texttt{confinementFactor}(4,j)\).
+The literal fixed-root cost \(G\) at retained field \(V\) contains
+the normalized kernel costs and all the finest Wilson faces.
+Let \(F_a\) comprise the kernel costs and the costs of the finest
+faces in the reference-flat family. These factors are nonnegative,
+vanish at the aligned reference \(u=1\), and sum to a cost between
+\(\beta C_j^{-1}\sum_i\psi(u_i)\) and \(58\beta\sum_i\psi(u_i)\).
+Each rooted variable occurs in at most \(67\) factor supports, and
+the projected diameter of each support is at most four coarse units.
+
+Use projected cubes \(Q_x\) of side \(k_j=\lceil248704 C_j\rceil+8\)
+and their inner four-layer collars \(E_x\). On smaller tori use
+the whole torus and an empty collar. Put
+\(m_A(u)=\sum_{i\in A}\psi(u_i)\). Erasing the exterior of \(Q_x\)
+to the aligned value bounds the contribution of the crossing
+factors by \(3886\beta\,m_{E_x}(u)\), with each factor at most
+\(58\beta\,m_{\operatorname{supp} F_a}(u)\) on its own support.
+Consequently the box cost
+\[
+ B_x=\sum_{\operatorname{supp} F_a\subseteq Q_x}F_a
+        -\beta C_j^{-1}m_{Q_x}+3886\beta m_{E_x}
+\]
+is nonnegative. Let \(q,b\) be the respective translation
+multiplicities for each root, and \(N_a\) the number of boxes
+containing the support of \(F_a\). The exact average gives
+\begin{equation}\label{eq:ym-history-regional-allocation}
+ \begin{split}
+ G(u)&=\lambda\,m_{\rm all}(u)+q^{-1}\sum_x B_x(u)
+      +\sum_a(1-N_a/q)F_a(u)+G_{\rm inherited}(u),\\
+ \lambda&=\beta C_j^{-1}-3886\beta\,b/q
+                  \ \geq\ \beta/(2C_j).
+ \end{split}
+\end{equation}
+Here \(b/q\le 32/k_j\). The fraction \(1-N_a/q\) is nonnegative
+for nonempty supports. Empty-support factors vanish. The inherited
+term is the sum of the original Wilson costs outside the
+reference-flat family. This identity holds for every \(\beta>0\),
+volume, retained field and rooted configuration at the chosen depth.
+
+The box and residual terms have nonnegative Hessians at alignment,
+since they are smooth there and attain their minima there. After
+removing any of their Hessians, the on-site term supplies
+\(\lambda\sum_i\|A_i\|^2\) in direction \(A\). Adding any subset of
+inherited Wilson terms gives the lower bound
+\begin{equation}\label{eq:ym-history-regional-hessian}
+ \bigl(\lambda-216\beta\theta\bigr)\sum_i\|A_i\|^2
+ \ \geq\ \frac{\beta}{4C_j}\sum_i\|A_i\|^2
+ \qquad\bigl(0\le\theta\le (864 C_j)^{-1}\bigr).
+\end{equation}
+The chord bound \(\theta\) is required only on selected inherited
+plaquettes read by the direction at the lifted reference.
+In principal log coordinates \(Z_i\), the same on-site cost splits
+into \((2\lambda/\pi^2)\|Z_i\|^2\) and a nonnegative singleton
+remainder, including throughout the group chart. This allows a
+strictly positive quadratic term to remain when selected Taylor
+costs are replaced by exact compact factors. Misumi uses such a
+margin for the fixed-width magnetically twisted lattice in
+Eqs.~(43) and (45) and Appendix~D.3 of~\cite{misumi-twisted}.
+The bound here concerns the actual joint history on the periodic
+four-torus. Both the box size and the reserve in
+\eqref{eq:ym-history-regional-allocation} depend on history depth.
+
+At flat \(V\), all the inherited terms are also nonnegative and
+vanish at alignment. For \(x_i=\sqrt\beta\,Z_i\), the Gaussian
+precision \(K\) of the full cost then obeys
+\(m I\le K\le 106 I\), where \(m=2/(\pi^2 C_j)\).
+The upper bound follows from the \(58\beta\) fluctuation bound and
+the bound \(48\beta\,m_{\rm all}\) for the remaining Wilson faces
+by their ordered link chords. The constant \(m\) remains after
+removing the quadratic parts of the nonnegative interactions,
+with the protected singleton quadratic terms intact.
+
+For a set \(B\) of large roots let \(D(B)\) select the exact
+interactions \(H_a(x)\) whose supports meet \(B\), with the
+protected quadratic terms kept in the reference. Write \(Q_B\)
+for the sum of the removed precision terms and \(r_B\) for the
+number of roots in the selected supports. The restoring factor is
+\[
+ L_B(x)=\prod_{i\in B}\bigl[\mathbf 1_{\{\|x_i\|>p\}}J_i(x_i)\bigr]\,
+           \exp\left(\tfrac12 x^{\mathsf T}Q_Bx-\sum_{a\in D(B)}H_a(x)\right).
+\]
+The normalized chart Haar densities \(J_i\) are at most one and
+vanish outside the principal charts. The restored singleton
+remainders are therefore nonnegative wherever the factor is nonzero.
+The change from \(K\) to \(K-Q_B\) has partition ratio at most
+\((106/m)^{3r_B/2}\): the perturbation has rank at most \(3r_B\),
+and \(I-K^{-1/2} Q_B K^{-1/2}\succeq (m/106)I\).
+In the new Gaussian, the covariance restricted to \(B\) is at most
+\(m^{-1}I\). Its exponential moment at \(m/4\) for the squared mass
+on \(B\) is at most \(2^{3|B|/2}\), giving the analytic estimate
+\begin{equation}\label{eq:ym-history-regional-gaussian-restoration}
+ \mathbb E_{\gamma_K} L_B
+ \ \leq\ (106/m)^{3r_B/2}\,2^{3|B|/2}
+         \exp(-m p^2 |B|/4).
+\end{equation}
+If \(m_j\) is the existing root multiplicity per coarse site, then
+\(r_B\le (1+m_j k_j^8+67\cdot33)|B|\): each root belongs to at most
+\(k_j^4\) boxes of at most \(m_j k_j^4\) roots, and at most \(67\)
+original supports of at most \(33\) roots. Thus \(p\) can be chosen
+before the volume for a prescribed exponential price per root in
+this Gaussian comparison. The signed integrated comparison also
+needs the interacting partition ratios with sources and the
+posterior score variance.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -61440,6 +61546,14 @@ cost at a fixed comparison field. Equations
 are analytic applications with the two induced source terms
 present. Exact ordered path swaps check the fixed boundary
 gauges on cubes of sides \(3,4,5,6\).
+\ymlean{WilsonHistoryRegionalAllocation} checks the supported
+box split \eqref{eq:ym-history-regional-allocation} and the aligned
+Hessian bound for arbitrary selected terms, including the inherited
+contacts in \eqref{eq:ym-history-regional-hessian}. The analytic
+comparison \eqref{eq:ym-history-regional-gaussian-restoration} uses
+the scalar cosine lower bound and a finite-rank Gaussian determinant
+bound. The regional integrated comparison retains its own
+normalization and variance obligations.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -64922,6 +65036,12 @@ I.~J.~Sessford and S.~Singha Roy,
 \emph{Lattice Yang--Mills at Weak Coupling},
 version 2 (2026), Theorem 35.
 \url{https://doi.org/10.20944/preprints202611.1282.v2}.
+
+\bibitem{misumi-twisted}
+T.~Misumi, \emph{Glueball bound state and mass gap at weak coupling
+in SU(2) lattice gauge theory on \(\mathbb R^2\times T^2\)
+with 't Hooft flux},
+\href{https://arxiv.org/abs/2612.00849v1}{arXiv:2612.00849v1} (2026).
 
 \bibitem{luscher-flow}
 M.~L\"uscher, \emph{Properties and uses of the Wilson flow in lattice QCD},

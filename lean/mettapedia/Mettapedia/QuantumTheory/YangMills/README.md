@@ -8147,6 +8147,21 @@ least \(\beta\gamma_j/2\) times coordinate mass, with
 \(\gamma_j=4/(\pi^2 L_j)\) and the stated curvature, radius and
 inverse-coupling thresholds.
 
+[WilsonHistoryRegionalAllocation.lean](WilsonHistoryRegionalAllocation.lean)
+splits the full fixed-root cost at kernel width \(\alpha\beta=4\beta\)
+into an on-site term, nonnegative box and residual terms, and the
+exact inherited Wilson plaquettes. Each normalized kernel remains in
+the split. The on-site coefficient is at least \(\beta/(2L_j)\) at
+fixed depth, before volume and retained field. Any selected subset of
+box and residual Hessians can be removed at alignment. For a selected
+sum of inherited plaquettes, the remaining Hessian is bounded below
+by \((\lambda-216\beta\theta)\) times coordinate mass, where \(\lambda\)
+is the on-site coefficient and \(\theta\) bounds chords only on the
+inherited faces read by the direction. The box side is
+\(\lceil248704L_j\rceil+8\).
+The integrated signed reserve still requires the source-weighted
+regional partition bounds and posterior variance.
+
 [WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
 majorizes the mixed log-history Hessian entries divided by \(\beta\)
 with a range-four matrix in the projected root metric. Its row sum is

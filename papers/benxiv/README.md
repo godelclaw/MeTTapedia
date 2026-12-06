@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-12-05. Four Colour entry updated: 2026-11-17.
+Yang–Mills entry updated: 2026-12-06. Four Colour entry updated: 2026-11-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -2067,6 +2067,13 @@ The two-kernel source force gives a quadratic comparison in the
 three-interval cavity. The distant curvature contribution is
 absorbed into the actual finest-law moment, leaving a statistical
 estimate for the explicit boundary holonomies under that law.
+[Regional history allocation](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryRegionalAllocation.lean)
+splits the exact normalized Wilson history into a positive on-site
+cost, nonnegative supported terms and exact inherited plaquettes.
+The aligned Hessian retains a volume-independent margin at fixed
+depth after removing any selected box and residual Hessians. The
+inherited contacts carry a local curvature debit. The source-weighted
+regional ratios and signed integrated reserve remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
