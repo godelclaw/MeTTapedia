@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bf2e2b343d69a096efbeb4bc678650e9b467fd3f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -50897,6 +50897,249 @@ This example tests the implication from the original source
 moments to a normalized local increment. The Wilson estimate
 requires additional information on the actual retained law.
 
+\paragraph{A retained curvature factor in the fully tilted joint law.}
+\label{par:ym-fully-sourced-retained-debit}
+Use the exact three-kernel law \(\mu_A\) with both sources from
+\eqref{eq:ym-sourced-retained-density-change}.
+Write \(\bar x\) for the projected base of a current marked cell.
+In the preceding moment proof enlarge the root read sum by
+counting every face letter, indexed by its marked cell. This
+gives an additive load \(\widetilde L_M=\sum_{x\in M} L_x\)
+dominating \(L_M\), with at most \(24\) root reads per cell
+and at most six occurrences of a current link over all cells.
+An inherited face contributes at the projected base itself.
+All root reads project within distance one of \(\bar x\).
+Thus for fixed \(C_L,\ell_\infty>0\),
+\[
+ \sum_{d_0(\bar x,y)>r}L_x(y)\leq C_L e^{-a_0 r/2},
+ \qquad
+ \sup_y\sum_x L_x(y)\leq \ell_\infty .
+\]
+The first bound sums the exponential row over the six retained
+planes. The second uses at most \(64\) current links per retained
+site, the sixfold multiplicity and the bound of sixteen on the
+ancestral face reads. With \(K=96C/\sigma_g\) and
+\(\mathcal V(a)\) a uniform site row at rate \(a>0\), take
+\(C_L=6(4+24K e^{a_0})\mathcal V(a_0/2)\) and
+\(\ell_\infty=64+384K\mathcal V(a_0)\).
+The additive load still obeys \(\sum_y\widetilde L_M(y)\leq h_1|M|\).
+These constants precede the torus and every marked set.
+Choose \(v>0\) within the previous rate and small enough that
+\(v\ell_\infty\leq\min\{\kappa/32,u_3/3,1/72\}\), where
+\(\kappa=\texttt{localHistoryCoercivity}(4)>0\).
+Put
+\[
+ d_x^r(V)=v\beta\sum_{d_0(\bar x,y)\leq r} L_x(y)\psi(V_y),
+ \qquad d_M^r=\sum_{x\in M}d_x^r .
+\]
+The full conditional moment in
+\eqref{eq:ym-sourced-projected-increment} is at most
+\(\exp(vh_0|M|+d_M^\infty(V))\).
+With \(r_\beta\geq2\log(1+2C_L\beta)/a_0\), the compact bound
+\(\psi\leq2\) gives \(d_M^\infty-d_M^{r_\beta}\leq v|M|\).
+The physical threshold \(\theta/2\) and the literal bad factors
+\(\chi_x\) now yield
+\begin{equation}\label{eq:ym-sourced-compensated-joint-cutoff}
+ \mathbb E_{\mu_A}\prod_{x\in M}
+       \bigl(\chi_x(U)e^{-d_x^{r_\beta}(V)}\bigr)
+ \leq \exp\bigl[-vp^2|M|/4+v(h_0+1)|M|\bigr].
+\end{equation}
+This uses the original third conditional and its actual tilted
+outgoing marginal. \path{compensated_joint_cutoff_le} in
+\ymlean{WilsonVaryingTrialSource} gives the exact normalized
+integration step from the conditional curvature moment.
+
+Each label in \eqref{eq:ym-sourced-compensated-joint-cutoff}
+has literal current plaquette reads and retained reads within
+\(r_\beta+1\) of its projected base. Use adjacency at a fixed
+multiple of \(r_\beta+1\) on the projected bases. For connected
+marked sets, the union of reads \(\Sigma_M\) has cardinality
+and Steiner length at most \(C(1+r_\beta)^4|M|\).
+Indeed a box of radius \(r_\beta+1\) connects each retained read
+to its projected center, and adjacent centers are joined along
+the connected mark graph. Each projected site has at most
+sixteen current bases. The maximum degree \(\Delta_\beta\)
+is bounded by \(C(1+r_\beta)^4\).
+The rooted connected-set count
+\path{card_rootedConnectedSets_le} in \ymcomb{PolymerGas/ConnectedCount}
+pays at most \((1+\Delta_\beta)^{2k}\) sets of \(k\)
+marks through a fixed cell. Take \(r_\beta\) of logarithmic size
+and choose \(p_0\) after its coefficient. On a common coupling
+floor the support weight \(e^{2a|\Sigma_M|+2\eta\tau_{\rm S}(\Sigma_M)}\)
+and this count each cost at most \(e^{vp^2|M|/32}\).
+Take \(p^2\geq8(h_0+1)\) and \(vp^2\geq16\log 2\).
+The resulting rooted sum of compensated label moments is at most
+\(2e^{-vp^2/16}\).
+The regional normalizers still belong to the supported sector
+reconstruction.
+
+\emph{The four responses with the literal core divisor.}
+For the broad-halo exterior test keep the guard and core
+normalization of \eqref{eq:ym-reverse-averaged-raw-four}.
+Keep \(\beta-\beta'\leq b_*\) and the joined mask geometry
+\(|D|\leq C_D(1+R_b)^4|M|\) with a fixed \(C_D\).
+The projection of the guard bounds the outgoing chords by
+\(C_0\theta\) through radius \(R_b\) about each marked center.
+Enlarge the logarithmic halo coefficient so that \(R_b\geq r_\beta\).
+Here the compensation needs only a fixed radius \(r_*\).
+The tail on the guard satisfies
+\[
+ 0\leq d_M^\infty-d_M^{r_*}
+ \leq v C_L|M|\bigl((C_0^2p^2/2)e^{-a_0r_*/2}
+                           +2\beta e^{-a_0 R_b/2}\bigr).
+\]
+Choose \(r_*\) before \(\beta\) and the fields to make the first
+coefficient at most \(p^2/64\). The second can spend a further
+\(p^2/64\) at the common floor. Define \(\widetilde N_M\)
+by taking the four responses of the original activity multiplied
+by \(e^{-d_M^{r_*}(V)}\). Its divisor remains \(\Lambda Z_R\).
+For an ordered word of \(k\geq1\) unit rotations, a derivative
+of a retained plaquette potential vanishes outside its four
+reads and has absolute bound \(4^k\) by the ordered product
+rule. Every differentiated compensation term therefore keeps
+its factor \(e^{-d_M^{r_*}}\) and contributes a polynomial
+in \(\beta, |M|\) and the added retained support for \(k\leq4\).
+The word order includes repeated-link contacts. With a
+polynomial \(\widetilde{\mathcal P}\), the original comparison
+\eqref{eq:ym-reverse-local-reference-cost} gives on the guard
+\[
+ \widetilde N_M\leq
+ \widetilde{\mathcal P}e^{\xi_\beta|D|}
+ e^{-d_M^{r_*}(V)}\mathbb E_{A/Z_A} B_M .
+\]
+Integrate first over the actual held-root marginal at fixed \(V\).
+The conditional expectation of \(B_M\) uses the full root moment
+and spends \(d_M^\infty(V)\). The guard and the compensation
+leave at most \(vp^2|M|/32\) of that debit. Integrating \(V\)
+under the fully tilted outgoing marginal then gives, on the
+common floor with \(vh_0|M|,\log(\widetilde{\mathcal P}
+e^{\xi_\beta|D|})\leq vp^2|M|/32\),
+\begin{equation}\label{eq:ym-sourced-compensated-four-jet}
+ \|1_{\mathcal G}\widetilde N_M\|_{L^1(\zeta_D^A)}
+       \leq e^{-vp^2|M|/8},\qquad
+ \|1_{\mathcal G}\widetilde N_M\|_{L^2(\zeta_D^A)}
+       \leq e^{-vp^2|M|/16}.
+\end{equation}
+For the second bound use \(0\leq e^{-d_M^{r_*}}\mathbb E B_M\leq1\)
+to bound its square by itself. Here \(\zeta_D^A\) is the
+exterior marginal of \(\mu_A\). The fixed radius and estimates
+precede volume, both source selections, masks and frames.
+
+\emph{Restoring the original weights.}
+In a compatible collection of regions with disjoint marked cells
+the restoration is \(\exp(d_\Gamma(V))\), where \(d_\Gamma\) is
+the sum of their retained factors. Every restored coefficient
+is at most \(v\ell_\infty\). Write
+\(\kappa=\texttt{localHistoryCoercivity}(4)\) and choose
+\(v\ell_\infty\leq\kappa/32\).
+The classical history action \(H\) controls \(\kappa S(U)\)
+through the two incoming kernels and \(\kappa S(V)\) through
+all three. The complete winding source consumes at most
+\(\beta H/16\). The current physical coefficients
+\(\zeta_q\leq\kappa/64\) consume at most \(\beta H/32\).
+The restored retained factor consumes at most \(\beta H/32\).
+Thus the exact joint cost with all its radial normalizers,
+relative to the constant aligned unit weight, satisfies
+\begin{equation}\label{eq:ym-restored-classical-reserve}
+ \mathrm{cost}-Q-\beta\textstyle\sum_q\zeta_q c_q(U)^2-d_\Gamma(V)
+       \ \geq\ 7\beta H/8 .
+\end{equation}
+This is \path{three_kernel_restoration_reserve} in
+\ymlean{WilsonRegionalReserveDebit}. Under retained link
+velocities \(A\), the absolute second derivative of \(d_\Gamma\)
+is at most \(24v\ell_\infty\beta\sum_e\|A_e\|^2\): each
+plaquette pays the square of the sum of its four speeds, and
+each link has six incidences. At fixed \(V\) the factor is
+constant in the current selected-root directions. It still
+changes the normalized weights of the sectors in the total
+variance. The classical comparison leaves the normalized local
+partition increment and the signed sector sum open.
+
+\emph{The local marginal that enters restoration.}
+Let \(\Sigma\) contain the retained link reads of \(d_M^{r_*}\).
+It has \(|\Sigma|\leq C_{r_*}|M|\). Let
+\(R_A^\Sigma=\mathbb E_{\zeta_0}[R_A\mid V_\Sigma]\), which
+is the ratio of the two normalized \(\Sigma\)-marginals.
+The expectation of \(R_A e^{d_M^{r_*}}\) equals that of
+\(R_A^\Sigma e^{d_M^{r_*}}\). With \(3v\ell_\infty\leq u_3\),
+Hölder's inequality and the original source estimate give
+\[
+ \log \mathbb E_{\zeta_0}[R_A e^{d_M^{r_*}}]
+ \leq \log\|R_A^\Sigma\|_{L^{3/2}(\zeta_0)}
+       +vH_3 h_1 |M|/u_3 .
+\]
+A bound \(\log\|R_A^\Sigma\|_{3/2}\leq C|\Sigma|\) with \(C\)
+independent of the two source selections would thus suffice
+to restore the fixed-halo exterior estimate at a common floor.
+Each local marginal still uses its own full partition.
+
+\paragraph{The mixed covariance row of the complete quadratic history.}
+\label{par:ym-sourced-gaussian-cross-row}
+At the identity let \(P\) be the Hessian of the negative log
+of the joint group density relative to Haar, divided by
+\(\beta>0\). Its Gaussian law uses Lebesgue measure on the orthogonal
+complement of its null space. The finite-width Hessian in
+\path{mean_kernel_hessian} of \ymlean{SU2WilsonAveragedHessian}
+contains the width-four Maxwell mismatch and the additional
+nonnegative term \(4(1-m(4\beta))\) times the path variance.
+The Wilson curvature and every intermediate mismatch are kept.
+At each prefix, \path{actual_color_history_coercivity} gives
+\(E_i\leq9P\) for the Maxwell curvature form at that level.
+Consequently all the curvature marks and complete source
+rows vanish on the null space.
+
+Let the Hessian of the full current source, divided by \(\beta\),
+be \(\sum_p A_p\). Each \(A_p\) is positive semidefinite,
+with the winding rows differentiated at the flat field.
+The complete source comparison and
+\(1024z_*\leq c/32\), \(c\leq1\), give
+\(\sum_p A_p\preceq9(\sigma_E C_E+2z_*)P\preceq5P/8\),
+using \(\sigma_E C_E\leq\kappa/16\leq1/16\).
+The retained test at a single face has a rank-three form
+\(D_y\preceq9P\).
+For the double interpolation in
+\eqref{eq:ym-sourced-mixed-increment}, take \(v\) also so that
+\(9v\ell_\infty\leq1/8\).
+The tilted quadratic precision \(P_{\lambda,u}\) then satisfies
+\(P_{\lambda,u}\succeq P/4\).
+For each retained scalar color row \(d\), use
+\(x=P_{\lambda,u}^{-1}d\) in the two form bounds.
+Its leverage is at most \(36\), and all current source rows
+have total squared read bounded by \((5/2)x^\mathsf{T} P_{\lambda,u}x\).
+The fourth-order Gaussian pairing~\cite{isserlis} turns the
+covariance of two thermal squares into half the squared mixed
+linear pairing. Summing the three
+colors gives
+\begin{equation}\label{eq:ym-sourced-gaussian-mixed-row}
+ \sum_p|\operatorname{Cov}_{\mathrm{G},\lambda,u}(B_p,J_y)|
+       \leq 135 .
+\end{equation}
+The reusable real-matrix step is \path{mixed_covariance_row_le}
+in \ymprob{GaussianSourceTrace}. The constant precedes volume,
+history length and source span in this tangent model. The
+corresponding mixed term in the quadratic pressure is at most
+\(135 v h_1 |M|\) for the load in
+\eqref{eq:ym-sourced-projected-increment}.
+
+The local marginal comparison also holds in the quadratic model.
+For the current source alone the tilted precision lies between
+\(3P/8\) and \(P\). Thus any common linear projection, restricted
+to its image of rank \(r\), has projected covariances \(S_0,S_1\)
+with \(S_0\preceq S_1\preceq 8S_0/3\).
+In coordinates in which \(S_0=I\) and \(S_1\) is diagonal,
+write \(a_i\) for its eigenvalues. The relative Gaussian density
+has \(L^{3/2}\) norm at most \(16^{r/3}\) for equal means:
+each coordinate contributes \(a_i^{-1/2}
+[1-\tfrac32(1-1/a_i)]^{-1/3}\), and the bracket is at least \(1/16\).
+With a projected mean shift \(\delta\) in these same coordinates,
+completing the square adds
+\(\sum_i\delta_i^2/[4(3/2-a_i/2)]\leq3\|\delta\|^2/2\)
+to the log norm. The identity-background Gaussian comparison
+has zero shift. The rank for a projection to the retained
+link coordinates of \(\Sigma\) is at most \(3|\Sigma|\).
+The actual Haar law still requires control of the restored
+mass and the mixed response identified there.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -59484,9 +59727,20 @@ debit at the original third Wilson source rate. The
 full-group shell argument yields
 \eqref{eq:ym-sourced-projected-increment} for arbitrary
 source span under the original outgoing marginal with sourced
-reverse conditionals. The mixed covariance integral in
+reverse conditionals. \path{compensated_joint_cutoff_le} keeps
+the fully tilted joint law in the exact cutoff estimate with a
+retained curvature factor. The analytic support and four-response
+estimates are
+\eqref{eq:ym-sourced-compensated-joint-cutoff}--\eqref{eq:ym-sourced-compensated-four-jet}.
+\path{three_kernel_restoration_reserve} in
+\ymlean{WilsonRegionalReserveDebit} verifies
+\eqref{eq:ym-restored-classical-reserve} when the factors are restored.
+\path{mixed_covariance_row_le} in \ymprob{GaussianSourceTrace}
+verifies the Gaussian matrix estimate used in
+\eqref{eq:ym-sourced-gaussian-mixed-row}.
+The mixed covariance integral in
 \eqref{eq:ym-sourced-mixed-increment} records the remaining
-cost for the fully tilted outgoing marginal.
+normalized mass cost in the compact tilted law.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

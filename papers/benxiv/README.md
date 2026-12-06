@@ -2019,8 +2019,15 @@ load, with both sources in the actual tilted law. The signed sector
 sum and uniform comparison across unrestricted source sets are open.
 The original third Wilson marginal pays the local cutoff debit when
 the reverse conditionals carry an arbitrary source span. The exact
-outgoing density change reduces the remaining fully tilted estimate
-to a mixed source covariance integral.
+outgoing density change keeps both partitions in the mixed source
+covariance integral. In the fully tilted joint law a local retained
+curvature factor gives a connected-label sum and a four-response
+price on the broad guard with the uncut divisor. Lean verifies the
+normalized cutoff transfer and that undoing the factor leaves
+`7/8` of the classical history action. The mixed Gaussian covariance
+row is bounded by `135` per retained face in the quadratic history
+about the identity. The compact normalized restoration and signed
+sector estimate remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

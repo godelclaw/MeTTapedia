@@ -5448,8 +5448,17 @@ price for logarithmically bounded total source load, using
 The original third Wilson marginal pays the localized cutoff debit
 with arbitrary source spans in the reverse conditionals.
 `outgoingLaw_eq_withDensity` keeps the exact normalized outgoing
-density ratio. Its mixed source cost under the fully tilted law
-and the signed sector sum remain open.
+density ratio. `compensated_joint_cutoff_le` keeps the fully tilted
+joint law and inserts a compensating retained curvature factor into
+each physical label. The analytic bound is summable over rooted
+connected labels and pays four ordered responses on a broad thermal
+guard with the literal core divisor. `three_kernel_restoration_reserve`
+leaves at least `7/8` of the classical history action after restoring
+these factors and including both current sources. The Gaussian
+matrix bound `mixed_covariance_row_le` gives a total mixed source row
+of at most `135` for one retained plaquette in the identity-background
+tangent law. The normalized compact mass after restoration and the
+signed sector sum remain open.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
