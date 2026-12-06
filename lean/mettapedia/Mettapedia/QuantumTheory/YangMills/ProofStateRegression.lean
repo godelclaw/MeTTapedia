@@ -99,6 +99,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonWindingHaarIncrement
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingRegionalPayment
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingLocality
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalFlux
 import Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelConditionalCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCenterLocality
@@ -2209,6 +2210,10 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.window_entropy_budget
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilsonPrefix_pos
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalMinimum.wilson_regional_source_entropy
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalFlux.rectangle_action_gap_of_boundary_pow
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalFlux.axialField_power_regular
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalFlux.normalized_mark_lower_of_cost_gap
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalFlux.sector_mass_mul_boundary_ratio_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.marked_integral_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.log_partition_comparison
 #check Mettapedia.QuantumTheory.YangMills.WilsonSourceCoreEntropy.regional_source_core_entropy
