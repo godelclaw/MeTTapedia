@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatGaussianSources
 import Mettapedia.ProbabilityTheory.FiniteRangeResolvent
+import Mettapedia.Analysis.AffineQuadraticElimination
 
 /-!
 # Uniform counting bounds for the complete Wilson Gaussian conditional
@@ -203,6 +204,178 @@ lemma rawRows_upper {α δ : ℝ} (hα : 0≤α) (hδ : 0≤δ) (n j : ℕ)
     ‖rawRows n j α δ V x‖^2≤(α+δ/4)*(∑ i,x i^2) := by
   have h := currentRows_upper hα hδ n j V (coordinates n x)
   rwa [coordinate_mass] at h
+
+section RegionalSourceRows
+
+open Mettapedia.Analysis.HilbertQuadraticElimination
+
+/-- Euclidean coordinates of the complete current noise row map, so
+disjoint link masks act on orthogonal coordinate subspaces. -/
+def euclideanRows (n j : ℕ) (α δ : ℝ) (V : Field n) :
+    EuclideanSpace ℝ (CoordinateIndex n) →L[ℝ] CurrentRows n j :=
+  ((rawRows n j α δ V).comp
+    (WithLp.linearEquiv 2 ℝ (CoordinateIndex n → ℝ)).toLinearMap).toContinuousLinearMap
+
+theorem euclideanRows_frozen_bounds {α δ : ℝ} (hα : 4 ≤ α) (hαu : α ≤ 8)
+    (hδ : 4 ≤ δ) (hδu : δ ≤ 8) (n j : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0) :
+    (∀ x, (4 * SU2WilsonAveragedStiffness.uniformConditionalRate 4) * ‖x‖ ^ 2 ≤
+      ‖euclideanRows n j α δ V x‖ ^ 2) ∧ ‖euclideanRows n j α δ V‖ ^ 2 ≤ 10 := by
+  have hlo (x : EuclideanSpace ℝ (CoordinateIndex n)) := rawRows_gap hα hδ n j V hV x.ofLp
+  refine ⟨fun x => ?_, ?_⟩
+  · rw [EuclideanSpace.real_norm_sq_eq]
+    exact hlo x
+  have hh (x : EuclideanSpace ℝ (CoordinateIndex n)) :
+      ‖euclideanRows n j α δ V x‖ ≤ Real.sqrt 10 * ‖x‖ := by
+    have h := rawRows_upper (by linarith : 0 ≤ α) (by linarith : 0 ≤ δ) n j V x.ofLp
+    have hnorm : ‖euclideanRows n j α δ V x‖ ^ 2 ≤ 10 * ‖x‖ ^ 2 := by
+      rw [EuclideanSpace.real_norm_sq_eq]
+      exact h.trans (mul_le_mul_of_nonneg_right (by linarith) (sum_nonneg fun i _ => sq_nonneg _))
+    apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
+    simpa only [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10)] using hnorm
+  simpa only [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10)] using
+    pow_le_pow_left₀ (norm_nonneg _) ((euclideanRows n j α δ V).opNorm_le_bound (by positivity) hh) 2
+
+/-- The marked physical curl rows divided by three are a contraction of
+the complete reference rows. The outgoing mismatch enters the affine
+conditional cost and contributes no direct physical curl. -/
+theorem exists_physical_row_read {α δ : ℝ} (hα : 4 ≤ α) (n j : ℕ)
+    (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0)
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    ∃ C : CurrentRows n j →L[ℝ] EuclideanSpace ℝ (↥T × Fin 3), ‖C‖ ≤ 1 ∧
+      ∀ (x : EuclideanSpace ℝ (CoordinateIndex n)) (a : BoundaryTangent n),
+        C (euclideanRows n j α δ V x + parentRows n j δ a) =
+          WithLp.toLp 2 (scaledSourceRows n V T x.ofLp) := by
+  let P := (priorRows n j α V).comp (coordinates n)
+  let A := (WithLp.linearEquiv 2 ℝ ((↥T × Fin 3) → ℝ)).symm.toLinearMap.comp (scaledSourceRows n V T)
+  have hdom (x : CoordinateIndex n → ℝ) : ‖A x‖ ≤ ‖P x‖ := by
+    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    change ‖WithLp.toLp 2 (scaledSourceRows n V T x)‖ ^ 2 ≤ ‖P x‖ ^ 2
+    have hg := generatedQuadratic_lower_four hα (doubleIndex n) j (referenceLift V)
+      (referenceFamily_flat n V hV 1) (rootVectorL n (coordinates n x))
+    have hs := selectedEnergy_le (referenceLift V) T
+      (rootJet n (coordinates n x))
+    change (1 / 18 : ℝ) * fieldEnergy (referenceLift V)
+      (fun e => imaginary (vectorL (rootJet n (coordinates n x) e))) ≤ _ at hg
+    rw [imaginary_rootJet] at hg
+    have hr : ‖P x‖ ^ 2 =
+        2 * generatedQuadratic (doubleIndex n) j α (referenceLift V)
+          (rootVectorL n (coordinates n x)) := by
+      unfold P priorRows residualL generatedQuadratic eliminated Mettapedia.Analysis.HilbertQuadraticElimination.residual
+      simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply,
+        ContinuousLinearMap.coe_coe]
+      ring
+    rw [EuclideanSpace.real_norm_sq_eq]
+    change (∑ i, (scaledSourceRows n V T x i) ^ 2) ≤ ‖P x‖ ^ 2
+    rw [scaledSourceRows_mass, hr]
+    linarith only [hg, hs]
+  obtain ⟨R, hR, hRP⟩ := exists_contractive_row_factor P A hdom
+  let fst : CurrentRows n j →L[ℝ] Rows (doubleIndex n) j :=
+    ((LinearMap.fst ℝ (Rows (doubleIndex n) j) (MeanRows n)).comp
+      (WithLp.linearEquiv 2 ℝ (Rows (doubleIndex n) j × MeanRows n)).toLinearMap).toContinuousLinearMap
+  have hf (z : CurrentRows n j) : ‖fst z‖ ≤ ‖z‖ := by
+    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [WithLp.prod_norm_sq_eq_of_L2]
+    exact le_add_of_nonneg_right (sq_nonneg _)
+  refine ⟨R.comp fst, ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_, ?_⟩
+  · intro z
+    rw [one_mul]
+    exact ((R.le_opNorm (fst z)).trans (by simpa using mul_le_mul_of_nonneg_right hR (norm_nonneg _))).trans
+      (hf z)
+  · intro x a
+    change R (P x.ofLp + 0) = A x.ofLp
+    rw [add_zero, hRP]
+
+private def restrictRows {n : ℕ} (T : Finset (Plaquette 4 (doubleIndex n))) :
+    EuclideanSpace ℝ ((↥(univ : Finset (Plaquette 4 (doubleIndex n)))) × Fin 3) →L[ℝ]
+      EuclideanSpace ℝ (↥T × Fin 3) :=
+  ((WithLp.linearEquiv 2 ℝ ((↥T × Fin 3) → ℝ)).symm.toLinearMap.comp
+    ((LinearMap.pi fun p : ↥T × Fin 3 => LinearMap.proj (⟨p.1.val, mem_univ _⟩, p.2)).comp
+      (WithLp.linearEquiv 2 ℝ _).toLinearMap)).toContinuousLinearMap
+
+private theorem restrictRows_mass {n : ℕ} (T : Finset (Plaquette 4 (doubleIndex n)))
+    (z : EuclideanSpace ℝ ((↥(univ : Finset (Plaquette 4 (doubleIndex n)))) × Fin 3)) :
+    ‖restrictRows T z‖ ^ 2 = ∑ p ∈ T, ∑ k : Fin 3, (z (⟨p, mem_univ _⟩, k)) ^ 2 := by
+  rw [EuclideanSpace.real_norm_sq_eq, Fintype.sum_prod_type]
+  exact Finset.sum_coe_sort T (fun p => ∑ k : Fin 3, (z (⟨p, mem_univ _⟩, k)) ^ 2)
+
+/-- Disjoint marked face sets read one common physical array. Their
+contractions can be used simultaneously on different free masks without
+counting a face more than once. -/
+theorem exists_packed_physical_rows {ι : Type*} (s : Finset ι) {α δ : ℝ} (hα : 4 ≤ α)
+    (n j : ℕ) (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0)
+    (T : ι → Finset (Plaquette 4 (doubleIndex n))) (hT : Set.PairwiseDisjoint (↑s : Set ι) T) :
+    ∃ C : ∀ i, CurrentRows n j →L[ℝ] EuclideanSpace ℝ (↥(T i) × Fin 3),
+      (∀ i, ‖C i‖ ≤ 1) ∧ (∀ z, (∑ i ∈ s, ‖C i z‖ ^ 2) ≤ ‖z‖ ^ 2) ∧
+      ∀ i (x : EuclideanSpace ℝ (CoordinateIndex n)) (a : BoundaryTangent n),
+        C i (euclideanRows n j α δ V x + parentRows n j δ a) =
+          WithLp.toLp 2 (scaledSourceRows n V (T i) x.ofLp) := by
+  classical
+  obtain ⟨C, hC, hread⟩ := exists_physical_row_read (δ := δ) hα n j V hV univ
+  have hmass (z : CurrentRows n j) :
+      (∑ p : Plaquette 4 (doubleIndex n), ∑ k : Fin 3, ((C z) (⟨p, mem_univ _⟩, k)) ^ 2) ≤
+        ‖z‖ ^ 2 := by
+    have hn : ‖C z‖ ≤ ‖z‖ := (C.le_opNorm z).trans
+      (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hC (norm_nonneg z))
+    calc
+      _ = ∑ p : ↥(univ : Finset (Plaquette 4 (doubleIndex n))), ∑ k : Fin 3, ((C z) (p, k)) ^ 2 :=
+        (Finset.sum_coe_sort (univ : Finset (Plaquette 4 (doubleIndex n)))
+          (fun p => ∑ k : Fin 3, ((C z) (⟨p, mem_univ _⟩, k)) ^ 2)).symm
+      _ = ‖C z‖ ^ 2 := by rw [EuclideanSpace.real_norm_sq_eq, Fintype.sum_prod_type]
+      _ ≤ _ := pow_le_pow_left₀ (norm_nonneg _) hn 2
+  refine ⟨fun i => (restrictRows (T i)).comp C, ?_, ?_, ?_⟩
+  · intro i
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro z
+    rw [one_mul]
+    apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    change ‖restrictRows (T i) (C z)‖ ^ 2 ≤ _
+    rw [restrictRows_mass]
+    exact (sum_le_sum_of_subset_of_nonneg (subset_univ (T i))
+      (fun p _ _ => sum_nonneg fun k _ => sq_nonneg _)).trans (hmass z)
+  · intro z
+    simp only [ContinuousLinearMap.comp_apply, restrictRows_mass]
+    rw [← Finset.sum_biUnion hT]
+    exact (sum_le_sum_of_subset_of_nonneg (subset_univ (s.biUnion T))
+      (fun p _ _ => sum_nonneg fun k _ => sq_nonneg _)).trans (hmass z)
+  · intro i x a
+    rw [ContinuousLinearMap.comp_apply, hread]
+    ext p
+    rfl
+
+/-- Source debits for disjoint physical marks and orthogonal free masks
+fit one flat Wilson reference budget, even with separate regional
+minimizers. The bound is uniform through the Gaussian depth range. -/
+theorem flat_packed_regional_source_gain {ι : Type*} (s : Finset ι) {α δ : ℝ}
+    (hα : 4 ≤ α) (hαu : α ≤ 8) (hδ : 4 ≤ δ) (hδu : δ ≤ 8) (n j : ℕ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V = 0)
+    (T : ι → Finset (Plaquette 4 (doubleIndex n))) (hT : Set.PairwiseDisjoint (↑s : Set ι) T)
+    (M : ι → Submodule ℝ (EuclideanSpace ℝ (CoordinateIndex n)))
+    (hM : ∀ i ∈ s, ∀ k ∈ s, i ≠ k → ∀ u ∈ M i, ∀ w ∈ M k, ⟪u, w⟫_ℝ = 0) :
+    let L := euclideanRows n j α δ V
+    ∃ C : ∀ i, CurrentRows n j →L[ℝ] EuclideanSpace ℝ (↥(T i) × Fin 3),
+      (∀ i (x : EuclideanSpace ℝ (CoordinateIndex n)) (a : BoundaryTangent n),
+        C i (L x + parentRows n j δ a) = WithLp.toLp 2 (scaledSourceRows n V (T i) x.ofLp)) ∧
+      ∀ {t : ℝ}, 0 ≤ t → t < 1 → ∀ (z : CurrentRows n j) (x : ∀ i, M i),
+        (∑ i ∈ s, (eliminated (L.toLinearMap.comp (M i).subtype) z -
+          (‖L (x i) + z‖ ^ 2 - t * ‖C i (L (x i) + z)‖ ^ 2))) ≤
+          (t / (1 - t)) * (2 * (1 + 10 / (4 * SU2WilsonAveragedStiffness.uniformConditionalRate 4)) * ‖z‖ ^ 2) := by
+  intro L
+  obtain ⟨C, hC, hsum, hread⟩ := exists_packed_physical_rows (δ := δ) s hα n j V hV T hT
+  have hg : 0 < 4 * SU2WilsonAveragedStiffness.uniformConditionalRate 4 :=
+    mul_pos (by norm_num) (SU2WilsonAveragedStiffness.uniformConditionalRate_pos (by norm_num))
+  have ⟨hlo, hhi⟩ := euclideanRows_frozen_bounds hα hαu hδ hδu n j V hV
+  refine ⟨C, hread, fun ht ht₁ z x => ?_⟩
+  have hb (w : EuclideanSpace ℝ (CoordinateIndex n)) := sum_projection_sq_le_of_orthogonal s M hM w
+  have h := sum_masked_source_gain_le s M L C (m := 1) (q := 1) hg zero_le_one ht ht₁ hlo
+    (fun w => by simpa only [one_mul] using hb w) (fun i _ => hC i)
+    (fun y => by simpa only [one_mul] using hsum y) z x
+  change ‖L‖ ^ 2 ≤ 10 at hhi
+  exact h.trans (by
+    simp only [one_mul]
+    gcongr)
+
+end RegionalSourceRows
 
 open Mettapedia.ProbabilityTheory.GaussianRealRows
 open Mettapedia.ProbabilityTheory.GaussianQuadraticElimination

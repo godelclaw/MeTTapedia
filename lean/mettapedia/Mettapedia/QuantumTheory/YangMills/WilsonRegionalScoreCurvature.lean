@@ -79,6 +79,20 @@ private lemma log_rho_angle (s a : ℝ) :
   rw [Real.log_exp]
   simp [pairing_eq_re, quaternion_cartanHom, Circle.coe_exp, Complex.exp_ofReal_mul_I_re]
 
+/-- The retained factor of a wholly held Cartan path row relative to its
+aligned row. Both densities carry their original Haar normalizers. -/
+theorem held_cartan_row_ratio (s a : ℝ) :
+    rho s (quaternion (cartanHom (Circle.exp a))) 1 / rho s 1 1 =
+      Real.exp (s * (Real.cos a - 1)) := by
+  have hzero : quaternion (angle 0) = (1 : ℍ) := by simp [angle]
+  have hbase := log_rho_angle s 0
+  rw [hzero, Real.cos_zero, mul_one] at hbase
+  have h := Real.log_div (rho_pos s (quaternion (angle a)) 1).ne' (rho_pos s 1 1).ne'
+  rw [log_rho_angle, hbase] at h
+  rw [← Real.exp_log (div_pos (rho_pos s _ 1) (rho_pos s 1 1)), h]
+  congr 1
+  ring
+
 private lemma log_density_liftedTurn {n : ℕ} (s : ℝ) (f : Site 4 n → ℝ)
     (v : Link 4 n → ℝ) (t : ℝ) :
     Real.log (density n s (1, liftedTurn f v t)) =
