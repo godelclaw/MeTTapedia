@@ -5314,9 +5314,14 @@ obstruction in the actual common exterior law.
 proves `classical_pinned_potential_le` for arbitrary retained and held
 data, including selected pins. The bound uses the action excess above
 the pinned classical minimum and the exact boundary load from the
-full-Haar moment. The manuscript uses it analytically in the first
-generated law to control matched-ratio moments at finite coupling with
-small held logs, next identity, and the same complete winding source.
+full-Haar moment. `capped_pinned_local_exponential_moment_with_boundary`
+keeps this moment budget after exact conditioning on free-root angular
+caps. The first-generated analytic argument allows arbitrary holds
+outside a fixed regular collar and every flat next holonomy. It pays
+fixed-angle bad regions with a buffer and four declared responses using
+the complete common source. In the nested slab calibration, positive
+residual pressure persists at zero incremental exterior energy, so
+retaining the outer-boundary charge is necessary for that comparison.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

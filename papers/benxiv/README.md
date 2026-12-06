@@ -1936,11 +1936,15 @@ the fixed-geometry moment threshold under the common actual law
 and gives a witness that excludes all sufficiently high orders.
 The [pinned classical localization theorem](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonHistoryCollarConcentration.lean)
 charges selected roots by the actual action excess and a spatially
-weighted boundary load. The manuscript also proves a volume-uniform
-finite-temperature matched-ratio moment above order one for the first
-generated law with small held logs and next identity. It uses both
-normalized kernels and the common complete winding source. The rough
-exterior and the ordered comparison contacts remain open.
+weighted boundary load. Conditioning on any subset of free angular
+caps preserves the same local moment budget. The manuscript obtains a
+volume-uniform matched-ratio moment above order one with a fixed regular
+collar, arbitrary distant holds, and all flat next holonomies. It retains
+both normalized kernels and the complete common winding source. It also
+pays fixed-angle bad inclusions with a buffer and their four declared
+ordered responses. The [nested slab calibration](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedOverlap.lean)
+shows that the residual from changing masks requires an outer-boundary
+charge. The signed thermal comparison remains open.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to

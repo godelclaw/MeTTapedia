@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2f010e2d61f50877eaa6ebf01c5fd71c4dbc9565/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2f010e2d61f50877eaa6ebf01c5fd71c4dbc9565/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/92a1583c9c4e88dcdc5e725fa85496329f7eca02/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/92a1583c9c4e88dcdc5e725fa85496329f7eca02/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -57213,9 +57213,9 @@ exterior integral. All original radial corrections have the
 same logarithmic error at this fixed geometry.
 Thus \(q_{\mathrm{crit}}>1\) is the threshold for a
 subexponential moment bound at some H\"older order on this
-geometry. The useful order bound uniform in geometry, with
-the connected weights and boundary contacts, remains open,
-as does the signed reserve.
+geometry. The local-collar estimate below gives orders above one uniformly
+in geometry under its held-angle condition. A full connected
+comparison and the signed reserve remain open.
 
 \paragraph{Classical boundary localization and a low-order comparison.}
 \label{par:ym-classical-boundary}
@@ -57668,14 +57668,547 @@ is the full normalized actual posterior.
 
 This controls the undifferentiated ratios at finite coupling
 in the sector with small held logs and flat next identity.
-The complementary rough exterior, the ordered ratio derivatives
-and their attachment to local guards remain obligations for the
-signed connected reserve. A restricted numerical search on the
+The following comparison permits arbitrary held fields away
+from a fixed regular collar. A restricted numerical search on the
 same padded axial geometry tested 38 fixed held patterns with
 nonlinear Cartan lifts and two overlapping masks. Its largest
 observed ratio of summed classical pressure to exterior cost
 was about \(0.03655\). The search compares restricted minima
 and supplies no bound on the complementary exterior.
+
+\paragraph{A fixed regular collar suffices for the matched moment.}
+\label{par:ym-local-held-moment}
+Use the first generated law and both widths \(4\beta\), with the
+complete common source of \eqref{eq:ym-matched-thermal-low-order}.
+Allow any flat next retained field \(V^+\). Set \(B\) to its flat
+reference lift on the current lattice and use the exact rooted
+coordinates about \(B\). Thus an erased free coordinate means its
+relative value is one. The trial multiplier is still
+\(W_1(U^0)e^{\beta E(U^0)}\) with the full integer reference \(E\).
+Measure distances in this paragraph on the current torus, using
+current-link bases and the older roots' origins projected to it.
+The current projected distance to the next torus used earlier
+changes by at most a factor two and an additive one. The same
+exponential counts hold after reducing a rate by a factor two and
+multiplying its constant. Write \(W_s(D,j)=\sum_{i\in D}e^{-s d(i,j)}\)
+with this metric.
+
+For every \(q_*>1\) and free mask multiplicity bound \(J\), there
+are a fixed radius \(L\), held angle \(a_{\rm h}>0\), and finite
+coupling floor and constant \(C_q\), chosen before the tori, flat
+holonomies, mask family, pins, source and mark, such that
+\begin{equation}\label{eq:ym-local-held-matched-moment}
+ \int 1_{\mathcal H_{a_{\rm h},L}}\,\chi
+       \prod_D L_{D,\beta}^q\,d\pi_{\beta,Q}
+   \leq \bigl(\mathbb E_{\pi_{\beta,Q}}\chi\bigr)^{1/2}
+                        \exp\bigl(C_q\textstyle\sum_D |D|\bigr).
+\end{equation}
+Here \(0<q\leq q_*\), \(0\leq\chi\leq1\) is measurable, and for
+each mask \(D\) the event requires held angles at most \(a_{\rm h}\)
+only for held roots within distance \(L\) of \(D\). The other held
+roots are arbitrary. Both partitions and the exterior law use
+their original Haar measures and literal normalizers.
+
+The small-global-log estimate used below extends to this flat
+\(B\) with constants uniform in its holonomy. In the proof of
+\eqref{eq:ym-classical-matched-hessian-small}, the aligned older
+precision still dominates \(c_y I\) by the full rooted penalty
+bound at flat retention. The reference and older minimum share
+their Hessian by \path{integerEnergy_hessian_eq_generated} at
+this very \(B\). Their first jets vanish because all aligned
+plaquette and kernel costs are minimal. The proof of the centered
+older full-Haar bound compares each translated factor with the
+one at the flat lift of \(B\). All aligned means have norm one,
+all aligned plaquettes are one, and their centered factors have
+zero first derivatives there. The chord estimates and derivative
+maxima are uniform over the possible unit reference letters. In
+particular the radial derivative bounds are unchanged. This
+proves \eqref{eq:ym-matched-force-error} in the same fixed small
+cube about any such \(B\), with constants before \(B\) and the
+volume. The flat holonomy stays in all reference factors.
+
+\emph{The older force screens the distant held roots.}
+Write \(\psi_j=\psi(U_j B_j^{-1})\) for current relative root
+potentials, and \(w_k\) for older group coordinates about the
+canonical lift of the current \(U\). For this paragraph the
+older law \(\mu^U\) is conditional on the entire current \(U\).
+The complete source is current-only. The arbitrary-boundary
+pinned moment at one older step and no older pins gives
+\begin{equation}\label{eq:ym-local-held-older-moment}
+ \log\mathbb E_{\mu^U} e^{\sigma_o\beta\psi(w_k)}
+  \leq H_o+\sigma_o\beta B_o\sum_j e^{-\nu_o d(k,j)}\psi_j .
+\end{equation}
+One can take \(\sigma_o=\texttt{curvedNoiseSourceRate}(4,0)\).
+To see the last charge, each inherited retained plaquette in the
+one-root debit projects to a bounded neighborhood. Its chord
+relative to the flat lift is at most the sum of the four current
+relative chords, by telescoping the ordered product and using
+unit quaternion norms. Its potential is at most four times the
+sum of the four potentials. Each projected read has bounded
+incidence. The exponential kernel shifts by only a fixed factor
+under these bounded moves. This gives \(H_o,B_o<\infty\) and
+\(\nu_o>0\) before the tori and the reference letters.
+
+Let \(R_0\) cover all projected primitive stencils and all older
+reads in a single current-log derivative. Suppose the free
+current logs in \(D\) have norms at most \(r\), and the held
+logs within \(L=3R+10R_0\) of \(D\) have norms at most
+\(a_{\rm h}\leq r\). Patch the other held coordinates to alignment
+and denote the resulting fields by \(\widetilde U,\widetilde x\).
+Fix \(i\in D\). In the older roots based within radius \(R\) of
+\(i\), plus their exterior primitive collar, impose angular caps
+of radius \(r_o\) in the relative coordinates. Write \(I\) for
+those inside the radius \(R\), \(C\) for the exterior collar,
+and \(\mathcal Q\) for the joint cap event. Choose \(r_o\) inside
+the regular older chart. At any root of \(I\cup C\) the sum in
+\eqref{eq:ym-local-held-older-moment} is bounded by
+\(C_1 r^2+C_2e^{-\nu_o R/2}\), for both current fields. The
+first term uses the small logs on the common neighborhood,
+and the second uses \(\psi_j\leq2\) and the exponential volume
+bound. Choose \(r\) small and \(R\) large enough for this debit
+to spend at most half the cap threshold, with \(B_o\) included.
+Markov's inequality and the root count give
+\[
+ \mu^U(\mathcal Q^c),\ \mu^{\widetilde U}(\mathcal Q^c)
+     \leq C(1+R)^4 e^{-c_o\beta},\qquad c_o>0 .
+\]
+All older variables are integrated in this estimate, regardless
+of the values beyond the local caps. For \(k\in C\), once
+both cap events have probability at least one half, the older
+conditional first moment obeys
+\[
+ \mathbb E_{\mu^U\mid\mathcal Q}\|\log w_k\|
+  \leq C\left(\beta^{-1/2}
+       +\bigl[\textstyle\sum_j e^{-\nu_o d(k,j)}\psi_j\bigr]^{1/2}\right),
+\]
+using the unrestricted moment and \(\|\log w\|^2\leq\pi^2\psi(w)/2\).
+The same bound with this right side holds for \(\widetilde U\)
+since the far relative potentials were erased.
+
+At fixed capped collar values, the two conditional laws on
+\(I\) are identical, including their log-Haar cost and all
+radial normalizers. Indeed all primitive factors reading \(I\)
+use the same current inputs and the same older reads on
+\(I\cup C\). The other factors cancel from this conditional
+normalizer. Interpolate the collar logs to zero one at a time.
+At each interpolation the compressed Hessian has a positive
+lower bound \(g\beta\) and diagonal upper bound \(K\beta\),
+also with weights \(e^{8\eta d(i,\cdot)}\). Apply
+\path{fixedLogHamiltonian_at_eight_frozen_rates} at depth zero
+with the omitted roots set to alignment. For comparison with
+that theorem, set distant current roots to their aligned
+values as well. This keeps every factor reading \(I\) unchanged.
+The continued current field has a uniform small chord bound
+since it is a small relative perturbation of a flat field.
+The Hessian bounds are on the product log balls with the
+interpolating collar held. The Hessian estimate is confined to the regular cavity.
+
+Let \(f_i=\partial_{x_i}H_\beta(U,w)\) be a unit-direction
+component of the older score at fixed integration coordinates.
+It is supported in the inner primitive stencil. Its full-group
+absolute bound is \(C\beta\), from differentiating the compact
+normalizer as an expectation of a bounded insertion. On the
+regular product balls, its gradient and the gradient of one
+unit-direction collar score are bounded by \(C\beta\), each on a
+fixed number of roots. This follows from the second word bounds
+and the uniform radial second derivative at mean norm at least
+one half. The Neumann energy identity used for
+\eqref{eq:ym-regular-weighted-neumann-cov} gives the variance
+bound on these same product balls. For \(Lu=f-\mathbb E f\)
+it gives \(\|Lu\|_2^2\geq g\beta\|\nabla u\|_2^2\), including the
+nonnegative face terms. Integrate \(\langle Lu,f\rangle\) by
+parts and apply Cauchy--Schwarz to obtain
+\(\operatorname{Var} f\leq\|\nabla f\|_2^2/(g\beta)\).
+Thus both scores have variance at most \(C\beta\). Equation~\eqref{eq:ym-regular-weighted-neumann-cov}
+then bounds their covariance by \(C\beta e^{-8\eta R}\), absorbing
+the fixed stencil radii into \(C\). The derivative of the inner
+mean under the collar change is minus this covariance. The
+inner score has no direct collar contact for \(R>2R_0\).
+Integrating the collar values along their radial segments shows
+that the conditional inner mean differs from its common
+aligned-collar value by at most
+\(C\beta e^{-8\eta R}\sum_{k\in C}\|\log w_k\|\).
+
+Average these bounds under the two actual cap-conditioned
+exteriors. Restoring each local cap event costs at most
+\(2C\beta\mu(\mathcal Q^c)\) in the expectation of the bounded
+score. Let \(v\leq\min(\nu_o,8\eta)\) be positive. By the
+triangle inequality and \(d(i,k)\leq R+R_0\),
+\[
+ e^{-8\eta R}\left(\sum_j e^{-\nu_o d(k,j)}\psi_j\right)^{1/2}
+ \leq e^{vR_0/2} e^{-4\eta R}
+               \left(\sum_j e^{-v d(i,j)}\psi_j\right)^{1/2}.
+\]
+Thus the difference of the two full older scores is at most
+\(C_R\sqrt\beta+\beta\epsilon_R(\sum_j e^{-v d(i,j)}\psi_j)^{1/2}\),
+where \(\epsilon_R\leq C(1+R)^4 e^{-4\eta R}\). The constants
+precede the volume. A ball that covers the periodic torus has
+empty exterior collar and requires no distant comparison.
+
+For the complete reference force, telescope the changed far
+current links along group arcs towards alignment. Each mixed
+force contact comes from an ordered word reading both \(i\)
+and the changed link. The weighted second length/position
+moment bounds their absolute coefficients by a summed row
+with a fixed exponential rate. Every changed root has
+\(d(i,j)>L\). Cauchy--Schwarz and the exponential volume bound
+therefore give a reference force difference at most
+\(C e^{-v' L}(\sum_j e^{-v'd(i,j)}\psi_j)^{1/2}\) at some
+\(v'>0\), decreasing the word rate if needed. This retains
+all winding terms. Combine both comparisons with the
+small-global-log force bound at \(\widetilde x\). Integrate its
+weighted classical Hessian from the aligned field and use
+Cauchy--Schwarz in the spatial row. At a fixed rate \(s>0\),
+possibly smaller than both rates above, the resulting bound is
+\begin{equation}\label{eq:ym-local-held-force}
+ \|\partial_i F_\beta(x)\|
+ \leq C_R\sqrt\beta+
+       \beta(C_2' r+\epsilon'_R)
+               \left(\sum_j e^{-s d(i,j)}\psi_j\right)^{1/2},
+ \qquad \epsilon'_R\longrightarrow0 .
+\end{equation}
+Here \(\epsilon'_R\) is bounded by the sum of the two exponential
+remainders just obtained, and \(F_\beta=-\log W_1-\beta E\).
+Every statement concerns the full older conditional on \(U\).
+
+\emph{Capping the current variables inside the reciprocal expectation.}
+The cap used in the proof of \eqref{eq:ym-matched-capped-root-moment}
+can retain the entire precision ratio. Conditioning a positive
+normalized weight on a product of one-root caps conditions its
+Haar or Dirac factors exactly, and keeps the original weight
+and its conditioned normalizer. For precisions \(a_1\leq a_2\),
+the ratio of Laplace integrals at \(a_1,a_2\) decreases on a
+sublevel of \(\psi\): it is the mean of \(e^{(a_2-a_1)\psi}\)
+under the second precision law, and the removed values are at
+least the ones retained. Lean proves the arbitrary-boundary
+moment with this exact conditioning and the same load in
+\path{capped_pinned_local_exponential_moment_with_boundary}.
+The analytic sourced shell comparison uses the identical
+one-root argument with its retained complete source and its
+actual factorwise cost bounds. In particular use
+\eqref{eq:ym-matched-capped-root-moment} through any intermediate
+configuration of current caps, with the rate and constants
+independent of the choice of free capped roots.
+
+On the local held event, the right side pin convolution at
+each \(i\in D\) is bounded by
+\(A(\nu)(1-\cos a_{\rm h})+2 A(\nu/2)e^{-\nu L/2}\), with
+\(A(v)\) a common exponential row and column bound. Choose
+\(R\) and \(a_{\rm h}\) so that \(B_T\) times this expression
+is at most \((1-\cos r)/4\). Above a coupling floor
+\(H_T\leq\beta(1-\cos r)/4\). Thus a new cap fails with
+conditional probability at most
+\(e^{-\sigma_T\beta(1-\cos r)/2}\), also after imposing any other
+free caps. Multiplying the conditional survival probabilities
+charges the log reciprocal of the joint cap by at most \(2|D|\).
+The true matched ratio is unchanged. Use the cap only in the
+lower bound for its reciprocal expectation, as in the Jensen
+comparison following \eqref{eq:ym-matched-force-error}.
+
+Integrate \eqref{eq:ym-local-held-force} along the path from
+the erased trial to the capped current field, varying only \(D\).
+Each root potential on this path is bounded by its final one.
+Use \(2\sqrt{x y}\leq x+y\) for the spatial force term and
+Young's inequality with any \(\epsilon>0\) for the \(C_R\sqrt\beta\)
+term. Writing \(a_R=C_2'r+\epsilon'_R\) and \(c_a=\pi/(2\sqrt2)\),
+the upper price inside this conditional expectation is
+\[
+ \frac{\pi^2 C_R^2}{8\epsilon}|D|+
+ \beta\left[(\epsilon+c_a(1+A(s))a_R)M_D
+       +c_a a_R\sum_{j\notin D} W_s(D,j)\psi_j\right].
+\]
+The capped root moment bounds the expectation of \(\beta M_D\)
+by \(H_T|D|+B_T\beta\sum_{j\notin D} W_\nu(D,j)\psi_j\).
+Given any \(\delta>0\), first choose \(\epsilon,r>0\) small and
+then \(R\) large so that \(c_a a_R\leq\delta\) and
+\(B_T(\epsilon+c_a(1+A(s))a_R)\leq\delta\), as well as the
+old and current local debit conditions. Then choose the held
+angle and the coupling floor. This gives the pointwise price
+\begin{equation}\label{eq:ym-local-held-price}
+ \log L_{D,\beta}\leq H_*'|D|+
+       \delta\beta\sum_{j\notin D}[W_\nu(D,j)+W_s(D,j)]\psi_j,
+\end{equation}
+with \(H_*'=2+\pi^2 C_R^2/(8\epsilon)+
+ (\epsilon+c_a(1+A(s))a_R)H_T\). The price applies to arbitrary
+held data beyond the fixed regular collar. For
+\(\delta=\sigma_{\rm e}/[2q_*J(A(\nu)+A(s))]\), its fractional
+coefficient at any root is at most one half, with summed
+coefficient at most \(\sum_D |D|/(2J)\).
+Apply the same exterior fractional moment as in
+\eqref{eq:ym-matched-thermal-low-order}. The flat retained
+curvature debit vanishes also at nontrivial holonomy. This
+proves \eqref{eq:ym-local-held-matched-moment} with
+\(C_q=q_*H_*'+H_{\rm e}/(2J)\).
+
+\emph{Ordered responses of the literal ratio.}
+For any fixed mask \(D\), an ordered word of order \(k\leq4\)
+in \(\log L_{D,\beta}\) is bounded by \(C_k(1+\beta)^k\). At
+fixed older fields a nonempty primitive log-density word uses
+only factors through its first root, with bounded incidence.
+The compact log normalizer differentiates to finite products
+of normalized moments of bounded pairing derivatives. This
+supplies the bound even at zero means. For the completed
+reference the absolute ordered word incidence moments give
+the same bound. Every derivative of an exact logarithmic
+partition is a finite sum of products of expectations of such
+words, with combined order \(k\). This applies to the actual
+older integration within \(W_1\), both regional partitions,
+and the trial multiplier with its relative-coordinate erasure.
+Holds keep their rotations and erased roots have zero trial
+response. The corresponding bounds for the marked density
+follow by the product rule, taking logarithms only of its
+strictly positive weight factors.
+
+\emph{The matched density for a fixed-angle bad region.}
+The same bound pays a literal marked density, with a supremum
+over its permitted boundary values, when the large roots have a
+buffer inside the free mask. Fix a positive potential threshold
+\(p_h<2\) before the volume and let \(X\ne\varnothing\) be a set
+of current roots. Take \(D\) to be its radius-\(h\) neighborhood,
+with \(h\) chosen below. Then \(|D|\leq A_h |X|\) with a fixed
+volume count \(A_h\). Use fixed smooth one-root factors in \([0,1]\) on \(X\)
+supported at \(\psi_i\geq p_h\), with bounded ordered derivatives
+through order four. Denote their product by \(\chi_X\). The exact
+integrand divided by the matched partition is
+\begin{equation}\label{eq:ym-local-hard-matched-density}
+ A_X(u;b)=\chi_X(u)\,
+     \frac{W_1(U)K_{4\beta}(V^+\mid U)e^{\beta Q(U)}}
+          {\Lambda_D(b) Z_{{\rm ref},D}(b)},
+ \qquad \Lambda_D(b)=W_1(U^0)e^{\beta E(U^0)}.
+\end{equation}
+Its free integral is \(L_{D,\beta}(b)\,\mathbb E_{\pi_A^b}\chi_X\).
+The holds satisfy the local guard of
+\eqref{eq:ym-local-held-price}, with arbitrary data farther away.
+
+Each root in \(X\) is farther than \(h\) from the holds. The
+full sourced root moment with these pins gives
+\[
+ \log\mathbb E_{\pi_A^b} e^{\sigma_T\beta M_X}
+ \leq \sigma_T\bigl[H_T+2B_T\beta A(\nu/2)e^{-\nu h/2}\bigr]|X|.
+\]
+Take \(h\) so that \(2B_T A(\nu/2)e^{-\nu h/2}\leq p_h/4\).
+Then take a coupling floor with \(H_T\leq\beta p_h/4\).
+The fixed-angle event on all of \(X\) has actual conditional
+mass at most \(e^{-\sigma_T\beta p_h|X|/2}\), uniformly in the
+held values. Apply \eqref{eq:ym-local-held-price} with
+\(\delta\leq \sigma_T p_h/[16 A_h(A(\nu)+A(s))]\). Its entire
+boundary exponent is at most \(\sigma_T\beta p_h|X|/8\), using
+\(\psi_j\leq2\). The resulting pure normalization cost is
+\(H_*' A_h|X|\). In this order, \(h\) is fixed before \(\delta\)
+and the guard radius and angle are chosen after \(\delta\).
+
+The ordered log-response estimate applies to the full numerator,
+\(\Lambda_D\), and the literal reference partition in
+\eqref{eq:ym-local-hard-matched-density}. Every differentiated product remains supported on
+all the fixed-angle events on \(X\). Thus a word of order
+\(k\leq4\), integrated in absolute value against the free Haar
+variables, costs at most \(C_k(1+\beta)^k\) times the bound with
+this event and the unmarked density. For words in the declared
+radius-\((h+L)\) guard of \(X\), their number is at most a fixed
+polynomial of degree four in \(|X|\). That guard contains at
+most a fixed multiple of \(|X|\) roots, each attachable to \(X\)
+by an edge of length at most \(h+L\). Thus one can include any
+fixed exponential weight of its size and its excess Steiner
+length over \(X\). Absorb these counting costs, thermal scaling
+and the polynomial in \(\beta\) at a floor before volume. For
+nonempty \(X\) the resulting sum through order four is at most
+\(e^{-\sigma_T\beta p_h |X|/8}\). This statement concerns fixed
+positive thresholds and the declared guard words. The frozen
+thermal threshold, the long reference and trial responses
+outside the guard, and exact sector reconstruction require
+further estimates.
+
+\emph{Summing the extra rough roots of an enlarged mask.}
+Use \eqref{eq:ym-local-held-matched-moment} on an enlarged
+integration mask, summing over the resulting masks in the full
+actual exterior law. The exact relation to the original ratio
+retains the change of regional normalization.
+
+Join distinct current roots at distance at most \(L\); the degree
+is at most a fixed \(d_L\) by the projected volume count. Put
+\(p_+=1-\cos a_{\rm h}\) and \(p_-=p_+/2\). Take a smooth factor
+\(g(\psi)\in[0,1]\) equal to one for \(\psi\leq p_-\) and zero
+for \(\psi\geq p_+\). At a given current field independently
+select each root with probability \(1-g(\psi_i)\). Start at a
+fixed nonempty mask \(D\) and include every selected root joined
+to \(D\) by a path of selected roots. Denote the resulting mask
+by \(A\). For a candidate \(A\supseteq D\) every connected component
+of which meets \(D\), and its exterior neighbor set \(\partial A\)
+in this graph, the selection probability is
+\begin{equation}\label{eq:ym-local-rough-closure}
+ \Theta_A(U)=\prod_{i\in A\setminus D}(1-g(\psi_i))
+                    \prod_{j\in\partial A}g(\psi_j).
+\end{equation}
+Indeed all added roots must be selected and all neighbors
+outside \(A\) must be unselected. The other selections are
+irrelevant. Thus \(\sum_A\Theta_A=1\) pointwise. Wherever
+\(\Theta_A\) or an ordered derivative through order four is
+nonzero, every added root has \(\psi_i\geq p_-\), and the held
+neighbors of \(A\) have angles at most \(a_{\rm h}\). Derivatives
+are actual left rotations in the rooted group coordinates.
+The selection is auxiliary, so the exterior Wilson law is
+unchanged.
+
+In the same full actual sourced law, the event of the added
+roots' lower thresholds has probability at most
+\(\exp[(H_{\rm e}-\sigma_{\rm e}\beta p_-)m]\), with
+\(m=|A\setminus D|\). Apply the local matched moment to \(A\)
+with \(J=1\). With any exterior mark \(0\leq\chi\leq1\), its
+square-root mark factor, with the added-root event inserted,
+is at most
+\((\mathbb E\chi)^{1/4}\exp[(H_{\rm e}-\sigma_{\rm e}\beta p_-)m/4]\).
+This follows from \(\mathbb E[\chi 1_E]\leq\min(\mathbb E\chi,\Pr(E))\).
+It holds on the support of every cutoff contact as well.
+
+For words on the declared root set \(A\cup\partial A\), the
+normalized response bound above gives
+\(C_k'(1+\beta)^k L_{A,\beta}^q\) per word, uniformly on
+\(0<q\leq q_*\). The product rule with \eqref{eq:ym-local-rough-closure}
+retains the same guard and added-root event. The number of words
+through order four is at most \(5(1+|A\cup\partial A|)^4\).
+Consequently, including thermal scaling by \(\beta^{-k/2}\),
+the summed response of \(\Theta_A L_{A,\beta}^q\) over these words
+has a bound of the form
+\[
+ C(1+\beta)^4 (\mathbb E\chi)^{1/4}
+    \exp\big(C'|A|+(H_{\rm e}-\sigma_{\rm e}\beta p_-)m/4\big)
+\]
+after integrating absolute values against \(\chi\,d\pi_{\beta,Q}\).
+All constants precede the volume and the mask.
+
+The number of possible \(A\) with \(m\) extra roots is at most
+\(2^{d_L(|D|+m)}\). To see this, start a fixed-order search
+from the vertices of \(D\). Query each new neighbor only once
+and record one bit for whether it is in \(A\). Every vertex
+of \(A\) is discovered, and at most \(d_L(|D|+m)\) bits
+are needed. Pad the record with zeros to that length. The
+record determines \(A\). Also \(|A\cup\partial A|\leq(1+d_L)|A|\).
+Attach each added root and then each outer neighbor along a
+search edge. The finite Steiner tree length of the declared
+support increases over that of \(D\) by at most
+\(L[m+|\partial A|]\). This uses extensions of arbitrary
+admissible networks for \(D\) and then their infimum.
+For any fixed support and tree weight this gives a factor
+\(e^{C''(|D|+m)}\) relative to the weight on \(D\).
+Thus the weighted sum over \(m\geq m_0\) of the marked
+absolute responses is at most
+\[
+ 2C(1+\beta)^4(\mathbb E\chi)^{1/4}
+           \exp(C'''|D|-\sigma_{\rm e}\,p_-\beta m_0/8)
+\]
+above a floor before volume. This bounds the enlarged-mask sum and its declared
+contact words. It leaves all source factors present.
+
+For the original fixed mask, let \(f_A^{\rm act},f_A^{\rm ref}\)
+be the densities of the added coordinates \(A\setminus D\) under
+the two actual and reference normalized regional laws on \(A\),
+with the holds outside \(A\) fixed. Both densities are relative
+to the same added-root Haar. Disintegration gives the exact
+identity
+\begin{equation}\label{eq:ym-local-rough-residual-ratio}
+ L_{D,\beta}=L_{A,\beta}\frac{\Lambda_A}{\Lambda_D}
+                         \frac{f_A^{\rm act}}{f_A^{\rm ref}}.
+\end{equation}
+Indeed \(f_A^{\rm act}=Z_{\rm act,D}/Z_{\rm act,A}\) and
+\(f_A^{\rm ref}=Z_{\rm ref,D}/Z_{\rm ref,A}\), evaluated at
+the added-root values. The trial ratio evaluates the two
+literal trials on their own fibers. Inserting the partition
+\eqref{eq:ym-local-rough-closure} retains this multiplier in
+every term. The preceding estimate pays the enlargement factor
+and its contacts. The residual ratio in
+\eqref{eq:ym-local-rough-residual-ratio}, its ordered responses,
+and a complete supported sector reconstruction are still needed
+for the frozen signed reserve. The original regional reference normalization remains in this
+identity.
+
+\emph{The added-root cost alone cannot pay the residual.}
+There is a calibration with a nonempty proper submask where the
+residual in \eqref{eq:ym-local-rough-residual-ratio} has positive
+classical pressure at zero incremental exterior cost. Keep the
+6/12/24 tori, next field one, \(Q=0\), and both widths \(4\beta\).
+Let \(A\) be the free rooted mask of the left slab with cells
+\(\{1,2\}\) in the first coordinate, as in
+\hyperref[par:ym-matched-overlap-quartic]{the overlapping slab calculation}.
+Take the axial held profile \(b_{10}=-1\), \(b_{11}=2/3\), all
+other entries zero, with amplitude \(a>0\). Denote its erased
+trial in the connector gauge by \(U_A^0(a)\). The two cell
+layers exterior and adjacent to the slab still have zero
+profile, so erasure gives exactly this trial.
+
+The quadratic stationary equations for the earlier axial
+profiles hold with this new remote pair as boundary input.
+\ymlean{WilsonMatchedOverlap} proves \path{signed_trial_profile}
+and \mbox{\path{signed_left_calibrated}}. By \path{quadratic_minimum_on},
+the latter gives the minimum over the entire quadratic fiber.
+For the ordered block the connector gradients still pair to
+zero with the axial direction-one residual. The remaining
+linear outgoing residuals vanish in the connector gauge. Thus
+\(h_*=\texttt{signedLeftAux}\) gives the tangent of the actual
+classical minimizer and \(h_0=\texttt{signedTrialAux}\) gives
+that of the erased trial, with \(u=h+\Delta h/8\) in each case.
+The checked rational difference is
+\begin{equation}\label{eq:ym-nested-residual-quartic}
+ [F_A(h_*)-F_R(h_*)]-[F_A(h_0)-F_R(h_0)]
+                      > 4/10^7,
+\end{equation}
+where \(F_A,F_R\) are the exact quartic coefficients from
+\eqref{eq:ym-overlap-actual-quartic} and
+\eqref{eq:ym-overlap-reference-quartic}. The older minimizing
+profile and the periodized reference chord formula depend on
+\(h\) as in those equations. The same derivation works with
+unequal entries in the remote pair.
+
+For fixed small \(a\) let \(U_*(a)\) be the current field at the
+true actual classical minimum with free mask \(A\). At zero
+amplitude the whole-group barrier gives the unique rooted
+identity minimum. Its full joint Hessian is positive in the
+free directions. Compactness and the implicit function theorem
+therefore give the unique analytic branch for small \(a\), as
+in the overlap calculation. Conjugation by the Cartan circle
+fixes the branch. Conjugation sending its imaginary unit to
+its negative takes amplitude \(a\) to \(-a\), so all relative
+Cartan logs of the branch are odd. Its tangent is the one just
+checked. On the Cartan log chart the smooth incoming defect
+\(F=m-E\) is even under simultaneous sign reversal. Its value,
+first derivative and second derivative at identity vanish.
+Consequently its quartic coefficient depends only on the
+common first tangent of these odd curves. In particular
+\(F(U_*(a))-F(U_A^0(a))\) has the strictly positive coefficient
+\eqref{eq:ym-nested-residual-quartic} times the transverse volume.
+
+Choose \(D\) to consist of one free co-tree link in direction two
+within the slab, for example a link based at an odd third coordinate
+that crosses its side-two cell in direction two.
+This direction has tangent zero both in the axial profile and
+in its connector gauge, which depends only on the first two
+coordinates. Hold every root outside \(D\) at the values read
+from \(U_*(a)\); this keeps the original holds outside \(A\).
+The erased trial \(U_D^0(a)\) then differs from \(U_*(a)\) on
+one root by \(O(a^3)\) in the odd log branch. Since the Cartan
+first derivative of \(F\) is \(O(a^3)\) there, this erasure costs
+\(O(a^6)\) in \(F\).
+
+Write \(M_{\rm act,D}\) and \(M_{\rm ref,D}\) for the corresponding
+classical minima with these holds. The actual minimum stays
+\(M_{\rm act,A}\), because \(U_*(a)\) remains admissible. The
+reference minimum can only increase. With the classical
+pressures of the corresponding matched ratios this gives
+\[
+ \Gamma_D-\Gamma_A
+   \geq F(U_D^0(a))-F(U_A^0(a))>0,
+ \qquad M_{\rm act,D}-M_{\rm act,A}=0
+\]
+for every sufficiently small positive \(a\). At fixed such
+outer pins the Laplace exponent of the conditional \(q\)-moment
+of the residual is the maximum over the added variables of
+\(q(\Gamma_D-\Gamma_A)-(M_{\rm act,D}-M_{\rm act,A})\). This
+is the compact full-Haar comparison of
+\eqref{eq:ym-overlap-common-law-pressure} on the pinned outer
+fiber. The displayed configuration makes it positive for every
+fixed \(q>0\). Hence a residual estimate that spends only the
+incremental actual minimum on the added variables fails even
+with arbitrarily small held angles. The full exterior moment
+still samples the outer pins and can charge their energy.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -68405,12 +68938,25 @@ retained and held data. The localized Schur estimate and the
 finite-temperature comparison \eqref{eq:ym-matched-thermal-low-order}
 are analytic for the first generated law at next identity.
 
+The same module proves
+\path{capped_pinned_local_exponential_moment_with_boundary}
+and \path{pinned_potential_tail_with_boundary}. Conditioning on
+any free-root potential sublevels leaves the same local moment
+budget in the exactly normalized pinned law. The local collar,
+fixed-angle density and enlarged-mask estimates in
+\hyperref[par:ym-local-held-moment]{the matched moment comparison}
+are analytic and retain the complete common source.
+
 \ymlean{WilsonMatchedOverlap} proves the full quadratic minimum
 on the common slab fibers and verifies the exact inverse filter
 and rational fourth-order coefficients in
 \eqref{eq:ym-overlap-quartic-pressure}. The expansion of the
 classical Wilson minima and the fixed-geometry moment criterion
-\eqref{eq:ym-overlap-common-law-pressure} are analytic.
+\eqref{eq:ym-overlap-common-law-pressure} are analytic. The new opposite-angle held
+profile has its stationary tangent and strict defect increase
+\eqref{eq:ym-nested-residual-quartic} checked in the same module.
+The analytic comparison shows positive residual pressure at zero
+incremental classical cost in the nested pinned fibers.
 
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},
