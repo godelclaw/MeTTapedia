@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalReserveDebit
-import Mettapedia.QuantumTheory.YangMills.WilsonSecondGeneratedSources
+import Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
 
 /-!
@@ -37,13 +37,12 @@ open WilsonKineticResponse (sourceRate)
 open WilsonSecondGeneratedSources (secondEntropy secondWilsonRate integer_add_fractional_source)
 open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
 
-private def secondPrior (n : ℕ) (β : ℝ) : C(Field (doubleIndex n), ℝ) :=
-  coarseDensity (doubleIndex n) (4 * β)
-    (WilsonGeneratedSourceEntry.density (doubleIndex n) β (4 * β))
+private abbrev secondPrior (n : ℕ) (β : ℝ) : C(Field (doubleIndex n), ℝ) :=
+  WilsonRetainedOccupation.secondPrior n β (4 * β) (4 * β)
 
 private theorem secondPrior_pos (n : ℕ) (β : ℝ) (U : Field (doubleIndex n)) :
     0 < secondPrior n β U :=
-  coarseDensity_pos _ _ _ (WilsonGeneratedSourceEntry.density_pos _ _ _) U
+  WilsonRetainedOccupation.secondPrior_pos n β (4 * β) (4 * β) U
 
 private def windingWeight {n : ℕ} (j : ℕ) (β' t : ℝ) (T : Finset (Plaquette 4 n)) :
     C(Field n, ℝ) :=
@@ -72,6 +71,164 @@ theorem sourcedPrior_pos (n j : ℕ) (β β' t : ℝ) (T : Finset (Plaquette 4 (
     (z : Plaquette 4 (doubleIndex n) → ℝ) (U : Field (doubleIndex n)) :
     0 < sourcedPrior n j β β' t T z U :=
   mul_pos (tiltedPrior_pos n j β β' t T U) (Real.exp_pos _)
+
+/-- The normalized outgoing density of a modified prior relative to the
+original third Wilson marginal. Both normalizers are fine partition functions. -/
+def outgoingRelativeDensity (n : ℕ) (β : ℝ) (W : C(Field (doubleIndex n), ℝ)) :
+    C(Field n, ℝ) :=
+  ⟨fun V => (coarseDensity n (4 * β) W V / ∫ U, W U) /
+      (coarseDensity n (4 * β) (secondPrior n β) V / ∫ U, secondPrior n β U),
+    (by fun_prop : Continuous (fun V => coarseDensity n (4 * β) W V / ∫ U, W U)).div
+      (by fun_prop) (fun V => div_ne_zero
+        (coarseDensity_pos n (4 * β) _ (secondPrior_pos n β) V).ne'
+        (partition_pos volume _ (secondPrior_pos n β)).ne')⟩
+
+theorem outgoingRelativeDensity_pos (n : ℕ) (β : ℝ) (W : C(Field (doubleIndex n), ℝ))
+    (hW : ∀ U, 0 < W U) (V : Field n) : 0 < outgoingRelativeDensity n β W V :=
+  div_pos (div_pos (coarseDensity_pos _ _ _ hW V) (partition_pos volume W hW))
+    (div_pos (coarseDensity_pos _ _ _ (secondPrior_pos n β) V)
+      (partition_pos volume _ (secondPrior_pos n β)))
+
+theorem outgoingLaw_eq_withDensity (n : ℕ) (β : ℝ) (W : C(Field (doubleIndex n), ℝ))
+    (hW : ∀ U, 0 < W U) :
+    coarseLaw n (4 * β) W =
+      (coarseLaw n (4 * β) (secondPrior n β)).withDensity
+        (fun V => ENNReal.ofReal (outgoingRelativeDensity n β W V)) := by
+  unfold coarseLaw WilsonBlockElimination.normalizedLaw
+  rw [SU2WilsonAveragedBlock.partition_coarse n (4 * β) W,
+    SU2WilsonAveragedBlock.partition_coarse n (4 * β) (secondPrior n β)]
+  rw [← withDensity_mul volume (by fun_prop) (by fun_prop)]
+  congr 1
+  funext V
+  rw [Pi.mul_apply, ← ENNReal.ofReal_mul
+    (div_nonneg (coarseDensity_pos _ _ _ (secondPrior_pos n β) V).le
+      (partition_pos volume _ (secondPrior_pos n β)).le)]
+  dsimp only [outgoingRelativeDensity, ContinuousMap.coe_mk]
+  congr 1
+  field_simp [(partition_pos volume W hW).ne',
+    (partition_pos volume _ (secondPrior_pos n β)).ne',
+    (coarseDensity_pos _ _ _ (secondPrior_pos n β) V).ne']
+
+/-- Under the fully modified law, dividing a mark by the exact outgoing
+density ratio recovers its integral under the original outgoing law. -/
+theorem integral_div_outgoingRelativeDensity (n : ℕ) (β : ℝ)
+    (W : C(Field (doubleIndex n), ℝ)) (hW : ∀ U, 0 < W U) (F : Field n → ℝ) :
+    (∫ V, F V / outgoingRelativeDensity n β W V ∂coarseLaw n (4 * β) W) =
+      ∫ V, F V ∂coarseLaw n (4 * β) (secondPrior n β) := by
+  rw [outgoingLaw_eq_withDensity n β W hW,
+    integral_withDensity_eq_integral_toReal_smul (by fun_prop)
+      (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall fun V => by
+    change (ENNReal.ofReal (outgoingRelativeDensity n β W V)).toReal •
+      (F V / outgoingRelativeDensity n β W V) = F V
+    rw [ENNReal.toReal_ofReal (outgoingRelativeDensity_pos n β W hW V).le, smul_eq_mul]
+    field_simp [(outgoingRelativeDensity_pos n β W hW V).ne']
+
+/-- The marked expectation in the modified fine law includes the exact
+relative density when averaged against the original outgoing law. -/
+theorem integral_fineLaw_eq_outgoing_weighted (n : ℕ) (β : ℝ)
+    (W : C(Field (doubleIndex n), ℝ)) (hW : ∀ U, 0 < W U) (B : C(Field (doubleIndex n), ℝ)) :
+    (∫ U, B U ∂fineLaw n W) =
+      ∫ V, outgoingRelativeDensity n β W V * project n (4 * β) W hW B V
+        ∂coarseLaw n (4 * β) (secondPrior n β) := by
+  have h := integral_div_outgoingRelativeDensity n β W hW
+    (fun V => outgoingRelativeDensity n β W V * project n (4 * β) W hW B V)
+  have hcancel (V : Field n) :
+      (outgoingRelativeDensity n β W V * project n (4 * β) W hW B V) /
+        outgoingRelativeDensity n β W V = project n (4 * β) W hW B V := by
+    field_simp [(outgoingRelativeDensity_pos n β W hW V).ne']
+  simp_rw [hcancel] at h
+  rw [← h]
+  unfold fineLaw coarseLaw
+  rw [integral_normalizedLaw volume _ hW,
+    integral_normalizedLaw volume _ (coarseDensity_pos n (4 * β) W hW)]
+  exact (expectation_project n (4 * β) W hW B).symm
+
+/-- A localized exponential bound on the actual sourced reverse mark
+integrates against the original outgoing law with the same per-face rate cap. -/
+theorem averaged_sourced_projection_le (n j : ℕ) {β β' t k : ℝ}
+    (hβ : 0 < β) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (z : Plaquette 4 (doubleIndex n) → ℝ) (B : C(Field (doubleIndex n), ℝ))
+    (w : Plaquette 4 n → ℝ) (hw : ∀ q, 0 ≤ w q)
+    (hcap : ∀ q, w q ≤ WilsonRetainedOccupation.thirdWilsonRate) :
+    let W := sourcedPrior n j β β' t T z
+    let P := project n (4 * β) W (sourcedPrior_pos n j β β' t T z) B
+    (∀ V, P V ≤ Real.exp (k + β * ∑ q, w q * plaquetteAction q V)) →
+      (∫ V, P V ∂coarseLaw n (4 * β) (secondPrior n β)) ≤ Real.exp
+        (k + WilsonRetainedOccupation.thirdEntropy *
+          ∑ q, w q / WilsonRetainedOccupation.thirdWilsonRate) := by
+  intro W P hP
+  let u := WilsonRetainedOccupation.thirdWilsonRate
+  have hu : 0 < u := WilsonRetainedOccupation.thirdWilsonRate_pos
+  let ν := coarseLaw n (4 * β) (secondPrior n β)
+  let _ : IsProbabilityMeasure ν := coarseLaw_probability n (4 * β) _ (secondPrior_pos n β)
+  let a : Plaquette 4 n → ℝ := fun q => w q / u
+  let E (V : Field n) := u * β * ∑ q, a q * plaquetteAction q V
+  have hE (V : Field n) : β * ∑ q, w q * plaquetteAction q V = E V := by
+    have hsum : u * ∑ q, a q * plaquetteAction q V = ∑ q, w q * plaquetteAction q V := by
+      rw [mul_sum]
+      apply Finset.sum_congr rfl
+      intro q _
+      change u * ((w q / u) * plaquetteAction q V) = w q * plaquetteAction q V
+      rw [← mul_assoc, mul_comm u (w q / u), div_mul_cancel₀ _ hu.ne']
+    rw [← hsum]
+    dsimp only [E]
+    ring
+  have hmoment := WilsonRetainedOccupation.third_fractional_source n hβ le_rfl le_rfl le_rfl a
+    (fun q => div_nonneg (hw q) hu.le) (fun q => (div_le_one hu).mpr (hcap q))
+  calc
+    (∫ V, P V ∂ν) ≤ ∫ V, Real.exp k * Real.exp (E V) ∂ν := by
+      apply integral_mono (integrable_continuous_fun ν P.continuous)
+        (integrable_continuous_fun ν (by dsimp [E]; fun_prop))
+      intro V
+      change P V ≤ Real.exp k * Real.exp (E V)
+      rw [← Real.exp_add, ← hE V]
+      exact hP V
+    _ ≤ _ := by
+      rw [integral_const_mul, Real.exp_add]
+      exact mul_le_mul_of_nonneg_left hmoment (Real.exp_nonneg _)
+
+/-- A guard can be inserted without renormalizing it. The source remains in
+the reverse conditional law while the original third marginal pays the
+local retained-curvature debit. -/
+theorem guarded_sourced_projection_le (n j : ℕ) {β β' t k a : ℝ}
+    (hβ : 0 < β) (T : Finset (Plaquette 4 (doubleIndex n)))
+    (z : Plaquette 4 (doubleIndex n) → ℝ) (B : C(Field (doubleIndex n), ℝ))
+    (hB : ∀ U, |B U| ≤ 1) (guard : Set (Field n)) (hguard : MeasurableSet guard)
+    (w : Plaquette 4 n → ℝ) (ha : a ∈ Set.Icc (0 : ℝ) 1)
+    (hw : ∀ q, 0 ≤ w q) (hcap : ∀ q, a * w q ≤ WilsonRetainedOccupation.thirdWilsonRate) :
+    let W := sourcedPrior n j β β' t T z
+    let P := project n (4 * β) W (sourcedPrior_pos n j β β' t T z) B
+    (∀ V ∈ guard, P V ≤ Real.exp (k + β * ∑ q, w q * plaquetteAction q V)) →
+      (∫ V in guard, P V ∂coarseLaw n (4 * β) (secondPrior n β)) ≤ Real.exp
+        (a * k + WilsonRetainedOccupation.thirdEntropy *
+          ∑ q, a * w q / WilsonRetainedOccupation.thirdWilsonRate) := by
+  intro W P hP
+  let ν := coarseLaw n (4 * β) (secondPrior n β)
+  let _ : IsProbabilityMeasure ν := coarseLaw_probability n (4 * β) _ (secondPrior_pos n β)
+  let F : Field n → ℝ := guard.indicator P
+  have hF : Integrable F ν :=
+    (integrable_continuous_fun ν P.continuous).indicator hguard
+  have hF1 (V : Field n) : F V ≤ 1 := by
+    change guard.indicator P V ≤ 1
+    by_cases hV : V ∈ guard
+    · rw [Set.indicator_of_mem hV]
+      exact (le_abs_self _).trans (WilsonKernelTransport.abs_project_le volume volume
+        (SU2WilsonAveragedBlock.kernel n (4 * β)) W
+        (sourcedPrior_pos n j β β' t T z) B hB V)
+    · rw [Set.indicator_of_notMem hV]
+      exact zero_le_one
+  have hFexp (V : Field n) : F V ≤ Real.exp (k + β * ∑ q, w q * plaquetteAction q V) := by
+    change guard.indicator P V ≤ _
+    by_cases hV : V ∈ guard
+    · rw [Set.indicator_of_mem hV]
+      exact hP V hV
+    · rw [Set.indicator_of_notMem hV]
+      exact Real.exp_nonneg _
+  rw [← integral_indicator hguard]
+  exact WilsonRetainedOccupation.thirdLaw_integral_le_of_local_debit n hβ le_rfl le_rfl le_rfl
+    F w ha hw hcap hF hF1 hFexp
 
 /-- Links on the six plaquettes of the marked cells, with shared links counted once. -/
 def markedLinks {n : ℕ} (M : Finset (Site 4 (doubleIndex n))) : Finset (Link 4 (doubleIndex n)) :=
