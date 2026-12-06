@@ -45,7 +45,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \date{6 December 2026}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4daf7a084aafd1bb8a3aca262ae0db11172b8420/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b7892819fae7ae74369ba48de03a4d5af031ab05/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -411,6 +411,13 @@ the exact reverse ratio has a small residual after its moving minimum
 and determinant are charged. Its four ordered held responses and
 mixed tempering edits have spatial bounds
 \eqref{eq:ym-rooted-tempering-jets}--\eqref{eq:ym-rooted-tempering-overlap}.
+The full Haar fluctuation pressure on that regular fiber has a
+connected expansion at the true group minimum. Its exact cap
+comparison includes overlapping sets of angular restrictions
+\eqref{eq:ym-protected-cold-cap-debit}--\eqref{eq:ym-protected-cold-cap-overlap}.
+The same method controls literal physical good-cell restrictions
+where the frozen cutoff is safely above the center chord
+\eqref{eq:ym-protected-physical-debit}--\eqref{eq:ym-protected-physical-overlap}.
 A regular annulus gives a four-response bound for larger excursions
 in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
 In one common guard a shared source uses the union of the selected faces.
@@ -54613,6 +54620,379 @@ regions, require additional estimates. The constants above use the
 fixed two-kernel confinement. The comparison supplies no growing-depth
 smallness or signed reserve on the full retained class of the iteration.
 
+\paragraph{Full Haar fluctuation pressure on a regular retained fiber.}
+\label{par:ym-protected-cold-forest}
+Take the actual sourced two-kernel rooted law of
+\eqref{eq:ym-rooted-tempering-jets} at zero primitive tempering, with
+both widths equal to \(4\beta\). Fix the retained links, a free set
+\(D\), and the held current roots. The retained plaquette chords and
+held-root log norms are at most \(\epsilon=p/\sqrt\beta\), with
+\(p=p_0(1+\log\beta)^2\). Keep the entire source
+\(Q=t\beta' E_{k,T}\) at \(0\leq t\leq\sigma_E\) and
+\(0\leq\beta'\leq\beta\). Let \(H\) be the actual group cost in
+this fiber and \(A\) its whole-fiber minimum from the centered
+erasure argument. In the full partition \(Z\) the free roots have
+their uncut Haar measures. For \(I\subseteq D\) let \(Z[I]\) be the
+same partition with caps of radius \(p/\sqrt\beta\) relative to \(A\)
+only at roots in \(I\). Cap comparisons below keep \(H\), \(A\),
+and the free projection fixed.
+
+There are constants \(c_0,C_0>0\), a choice of \(p_0\) and a coupling
+floor before torus size, the choice of held and free roots, all the
+retained and held values, and the selected source. At the frozen
+rate, put \(W(S)=\exp(2\eta(|S|+\tau_{\rm S}(S)))\) on fine-root
+supports. With \(j_0=(2\pi^2)^{-1}\), the normalized Haar density
+at the origin in one exponential chart, one has
+\begin{align}
+ Z[I]&=e^{-H(A)}j_0^{|D|}(2\pi/\beta)^{3|D|/2}
+           (\det P)^{-1/2}\,\Xi[I], \label{eq:ym-protected-cold-normalization}\\
+ \log\Xi[I]&=\sum_{\Gamma:\,B_\Gamma\cap I=\varnothing} b_\Gamma,
+ \qquad
+ \sup_{i\in D}\sum_{\Gamma:i\in\Sigma_\Gamma}
+      W(\Sigma_\Gamma)e^{c_0p^2|B_\Gamma|}
+          \sup_{\rm reg}|b_\Gamma|
+     \le C_0(p^3/\sqrt\beta+e^{-c_0p^2}+\beta e^{-\rho L_\beta}).
+ \label{eq:ym-protected-cold-row}
+\end{align}
+Here \(P\) is the precision specified below. \(B_\Gamma\) contains
+the labelled failed cap roots, and \(\Sigma_\Gamma\) is the union
+of live supports. The supremum varies regular data at fixed
+geometry, free projection and source labels. The constants are
+uniform over those choices. With \(d(I,J)=\min_{i\in I,j\in J}d(i,j)\),
+for nonempty \(I,J\subseteq D\) this gives
+\begin{align}
+ 0\leq\log Z-\log Z[I]&\leq C_0 |I|e^{-c_0p^2},
+ \label{eq:ym-protected-cold-cap-debit}\\
+ \big|\log Z[I\cup J]-\log Z[I]-\log Z[J]+\log Z\big|
+ &\leq C_0\min(|I|,|J|)e^{-c_0p^2-2\eta d(I,J)}.
+ \label{eq:ym-protected-cold-cap-overlap}
+\end{align}
+Overlap is allowed. All four partitions have the same source
+and their common classical and Gaussian terms cancel exactly.
+
+\emph{Positive supported factors and the reference.}
+Work in left relative logs \(x_i=\sqrt\beta\log(U_iA_i^{-1})\).
+Center every factor in \(H\) by subtracting its value and its first
+jet on \((\operatorname{Im}(U_iA_i^{-1}))_i\). The first jets sum to
+zero, since \(A\) minimizes the full sourced group cost on the free
+roots. A dependence through held or retained links keeps its actual
+value in each factor.
+Write \(\delta=\mathtt{factorDecayRate}\), \(\rho=\delta/64\)
+and \(L_\beta=L_0+\lceil4\rho^{-1}\log(2+\beta)\rceil\), where
+\(L_0\) covers the short primitive range. Split the centered source
+pairs according to whether their word length budget \(b\) is at
+most \(L_\beta\). For a longer pair put \(u_f=e^{-h_f^\circ}-1\),
+with \(h_f^\circ\) its entire centered cost. The global word and
+first-jet bounds give \(\|h_f^\circ\|_\infty\leq C\beta
+|c_kc_l|(1+b)\) with the actual tilt coefficient included.
+The placement count is at most \(b\), and the support has
+\(|S_f|+\tau_{\rm S}(S_f)\leq6b\). The weight
+\(W(S_f)e^{3\eta|S_f|} e^{\rho b}\) uses at most
+\(e^{(30\eta+\rho)b}\), with \(30\eta+\rho<\delta/16\).
+Thus \eqref{eq:ym-winding-fourth-length} bounds the resulting
+long row by \(C\beta e^{-\rho L_\beta}\), including the use of
+\(|e^{-y}-1|\leq 2|y|\) once the individual bounds are small.
+Keep \(H(A)\) with all pairs and constants.
+
+Allocate the primitive cost by
+\path{WilsonHistoryRegionalAllocation.fixedCost_regionalBoxes}.
+At the aligned lift each box and residual factor is nonnegative,
+vanishes and has zero first jet when the relative roots are one.
+The site reserve is at least \(\beta c/2\), where
+\(c=\mathtt{confinementFactor}(4,1)^{-1}\). Centered at \(A\),
+a box, a residual or an inherited plaquette is bounded below by
+\(-\beta a_f\sum_{i\in S_f}\psi(U_iA_i^{-1})\).
+For these factors \(a_f\) is at most a fixed local constant times
+\(C_m\epsilon\): use the small- and large-increment comparison of
+\eqref{eq:ym-three-kernel-centered-barrier}, summing the primitive
+jets within each allocated box and retaining the inherited face.
+The box support size and incidence are bounded by the fixed
+allocation side even on a short torus. Thus the sum of these debits
+through a root is at most \(c/32\) at the thermal floor.
+For the short source pairs and the selected Wilson source, use
+their own centered whole-group bounds from the same comparison,
+whose sum through a root is less than \(c/4096\). Add
+\(\beta a_f\sum_{i\in S_f}\psi(U_iA_i^{-1})\) to each such
+centered factor and debit it from the site reserve. The centered
+site potential has coefficient equal to its aligned coefficient
+times \(\operatorname{Re}A_i\) in relative noise variables.
+At \(\operatorname{Re}A_i\geq 3/4\) more than \(\beta c/4\)
+per root remains. The free Haar terms
+\(-2\log(\sin(|x_i|/\sqrt\beta)/(|x_i|/\sqrt\beta))\)
+are nonnegative on the principal domain.
+
+With \(\kappa=c/(16\pi^2)\), extract the positive
+\(\kappa\|x\|^2/2\) using \(1-\cos r\geq2r^2/\pi^2\) for
+\(0\leq r\leq\pi\). The remaining short cost, including the free
+Haar contacts, is exactly \(\sum_f V_f(x_{S_f})\) with
+\(V_f\geq0\) and \(V_f(0)=DV_f(0)=0\).
+Extend those nonnegative functions by zero off their principal
+domains when forming Gaussian integrals. The group partition
+retains the principal indicators. Put \(Q_f=D^2V_f(0)\succeq 0\)
+and \(P=\kappa 1+\sum_f Q_f\). This is the precision of the
+short part in the centered chart. It keeps the full local Haar
+Hessian and lists the longer source Hessians inside the exact
+long factors instead. For \(K>\kappa\) a uniform upper row
+majorant enlarged by one, \(\kappa1\preceq P\preceq K1\) and
+\(C=P^{-1}\) has an absolute covariance row at \(2\eta\) in
+the fine metric. Indeed the sourced mixed Hessian test at
+\(32\eta\) in the projected metric applies at \(A\).
+The coordinate Jacobian at the translated origin differs from
+identity by a block diagonal \(O(C_m\epsilon)\); the coordinate
+second-derivative correction uses the vanishing group gradient.
+The Haar Hessian difference is diagonal of order \(1/\beta\)
+after scaling. Removing the long centered Hessians costs
+\(O(e^{-\rho L_\beta})\) in the same weighted row by the word
+bound. These perturbations can use half of the weighted
+coercivity reserve after increasing the floor. Testing on a
+column of the inverse gives the pointwise exponential majorant
+as in \eqref{eq:ym-warm-forest-normalization}, and
+\(d\leq4d_0+3\) leaves a summable spatial margin.
+
+\emph{Cold regions in the covariance interpolation.}
+On each principal domain first choose the set \(B\subseteq D\)
+where \(|x_i|>p\); require \(B\cap I=\varnothing\).
+For \(f\) meeting \(B\), insert \(e^{-V_f+x^T Q_fx/2}\) whole.
+For every other short factor expand \(1+u_f\) with
+\(u_f=e^{-V_f+x^T Q_fx/2}-1\) on its good support and zero
+elsewhere. Expand the good cap factors at \(D\setminus B\)
+as \(1-\mathbf 1_{|x_i|>p}\) and expand the long factors.
+A failed root \(i\in B\) carries its principal-domain indicator
+and the support
+\(H_i=\{i\}\cup\bigcup_{f:S_f\ni i}S_f\) over short factors.
+Group the selected labels into components by support overlap.
+All labels affecting a given removed quadratic are in its
+component, and the quadratic appears once even when several
+failed caps meet it. Any restriction between two selected labels,
+such as excluding a good-cap subtraction at a failed root,
+occurs within a component. The component sum is therefore exact
+prior to weakening the covariance between components.
+
+Set \(Q_B=\sum_{f:S_f\cap B\ne\varnothing} Q_f\) and
+\(U_B=\bigcup_{i\in B}H_i\). Use one square root on each block
+of \(Q_B\) within an overlap component and denote the resulting
+rows by \(R\). There are at most \(3|U_B|\) independent rows.
+On the initial covariance \(R C R^*\preceq q1\) with
+\(q=1-\kappa/K\): \(Q_B\preceq P-\kappa1\) gives the bound
+for the Gram with reversed product order, which has the same
+nonzero eigenvalues. The relevant covariance of all selected
+supports is the corresponding principal marginal of \(C\).
+At a forest evaluation let \(C_w\) be its weakened covariance.
+For a threshold \(s\in[0,1]\), cut all forest edges with
+weight below \(s\). Averaging the covariance restrictions to
+the resulting blocks over \(s\) gives exactly the path-minimum
+rule of \cite[Theorem~III.1]{abdesselam-rivasseau-forest}.
+The partition changes at finitely many thresholds. Each row of
+\(R\) remains supported within one block at every threshold.
+The Lean lemmas \path{gram_upper_blockAverage} and
+\path{protected_after_blockAverage} in
+\ymprob{GaussianBlockWeakening} prove preservation of the Gram
+bound and of the inverse covariance after subtraction:
+\[
+   R C_w R^*\preceq q1,qquad
+   C_w^{-1}-Q_B\succeq \kappa'1,qquad \kappa'=\kappa^2/K .
+\]
+For example a row \((1,1)\) across distinct blocks would fail
+this comparison for the covariance with diagonal \(1\) and
+off-diagonal \(-3/4\). Its Gram rises from \(1/2\) to \(2\)
+at the disconnected partition. The grouping of the subtracted
+terms within the components is therefore essential.
+
+Completing the Gaussian change of precision gives the exact
+determinant factor \(\det(1-R C_w R^*)^{-1/2}\), bounded by
+\((1-q)^{-3|U_B|/2}\). After the change of precision all remaining
+\(e^{-V_f}\) for the removed quadratics are bounded by one.
+For \(N\) marked failed roots and selected complementary cap
+subtractions, all distinct, the product of their indicators
+has tilted Gaussian \(L^2\) norm at most
+\(2^{3N/4} e^{-\kappa'p^2 N/8}\). Apply the quadratic Gaussian
+moment at \(\kappa'/4\) to their marginal, whose covariance
+is at most \(1/\kappa'\).
+In a complex covariance direction \(E\) at a forest point use
+\(\delta_C=\min(1/(4K),\kappa'/(16K^2))\) as the operator norm
+radius. The inverse covariance perturbation then has norm at
+most \(2K^2\delta_C\); after whitening by the real tilted
+covariance its norm is at most \(1/8\). The determinant
+perturbation of \(C_w\) before the tilt has whitened norm
+at most \(1/4\). If \(E\) has rank \(r\), the complex Gaussian
+density relative to the real one has \(L^2\) norm at most
+\(2^r\) in the tilted law. This follows by the same two
+determinants as in the warm calculation, using rank at most
+\(2r\) for the real part of the whitened inverse
+perturbation. The tilt factor is therefore charged only once.
+The indicators and the nonnegative physical costs need no
+derivatives in this argument.
+The positive precision bound gives a smooth neighborhood of
+all the finite-volume forest evaluations, including the
+unweakened covariance. Use a smooth extension off that set
+for the finite forest identity. Its derivatives at the
+evaluation points are those of the displayed Gaussian integral.
+
+\emph{Summation and cap ratios.}
+Use the Cauchy radii and tree counting of
+\eqref{eq:ym-warm-forest-connected-row} with this smaller
+\(\delta_C\). The covariance edge bound and the degree
+factorials are unchanged in form. Now the real majorant also
+charges a failed root for its whole halo using
+\((1-q)^{-3|H_i|/2}\) times its cap tail. The short boxes
+have fixed diameter. A short source meeting \(i\) lies in a
+fine ball of radius \(O(L_\beta)\) about \(i\). A spanning
+tree of the enclosing lattice cube gives
+\(|H_i|+\tau_{\rm S}(H_i)\leq D_H(1+\log\beta)^4\).
+The count of halos containing any fixed live root has the
+same polynomial bound. Choose \(p_0\) to absorb these costs
+and \(W(H_i)e^{3\eta|H_i|}\) in half of the cap exponent.
+The remaining exponent also allows the extra weight
+\(e^{c_0p^2}\) at every failed cap, for instance with
+\(c_0\leq\kappa'/64\) after enlarging the floor.
+Warm suprema contribute \(O(p^3/\sqrt\beta)\) in the
+weighted row, since third jets of the short primitive
+factors have fixed local bounds. The source pair jet uses
+three powers of its length and its placements use one,
+so its weighted row uses \eqref{eq:ym-winding-fourth-length}
+before any summation of its paths into halos. Long labels
+use their suprema. All these estimates give a token incidence
+row \(\varepsilon_*\leq C(p^3/\sqrt\beta+e^{-c_0p^2}
++\beta e^{-\rho L_\beta})\) with the three size margins in
+the warm proof.
+
+For any connected overlap component, summing its labelled
+spanning trees uses one size margin and leaves two.
+For the covariance tree of components the absolute edge
+row is \(K_C<\infty\). The factorials at each attach point
+sum over its children to at most
+\((1-K_C\varepsilon_*)^{-|U|-1}\) on a component of support
+\(U\); take \(K_C\varepsilon_*\leq\min(1/2,\eta/4)\).
+This uses one more size margin. The resulting polymer has
+an incidence row with \(W\) and the remaining exponential
+size margin. Overlap incompatibility permits
+\cite[Theorem~1 and inequality~(4)]{ueltschi-cluster-expansions}
+to sum its connected logarithm. Its coefficients factor at
+each forest split because all the removed terms are within
+components. Each absolute majorant can be chosen before the
+regular data, using the pointwise inverse majorant on
+covariance edges. Work first with a finite set of long labels
+and pass to the limit by their weighted absolute bound.
+This proves \eqref{eq:ym-protected-cold-row}.
+
+Terms in \(\log Z-\log Z[I]\) must contain a failed cap
+label in \(I\). In the mixed ratio the indicator of surviving
+that subtraction is
+\(\mathbf 1_{B_\Gamma\cap I\ne\varnothing}
+  \mathbf 1_{B_\Gamma\cap J\ne\varnothing}\).
+The live support of every such term joins \(I\) to \(J\).
+Thus \(W(\Sigma_\Gamma)\) pays the distance and the extra
+failed-cap weight pays the exponential size of the cap debit.
+This proves \eqref{eq:ym-protected-cold-cap-debit} and
+\eqref{eq:ym-protected-cold-cap-overlap}.
+
+\emph{The literal good-cell comparison at a safe center.}
+The same expansion compares the actual smooth plaquette cuts on
+cells whose six current plaquette chords at \(A\) are all at most
+\(\theta/4\), where \(\theta\geq p/\sqrt\beta\).
+Use the frozen good factor
+\[
+   g_e(U)=\prod_{\pi\in e}
+     \mathcal P\bigl((4c_\pi(U)^2-\theta^2)/(3\theta^2)\bigr),
+\]
+where \(\mathcal P\) is the good cutoff with its constant
+extensions, and \(c_\pi\) is the literal Wilson plaquette chord.
+For a finite set \(F\) of these cells let \(Z_{\mathrm{cell}}[F]\)
+be the full same-fiber partition with \(\prod_{e\in F}g_e\)
+inserted. Put \(U_F=\bigcup_{e\in F}S_e\), for \(S_e\)
+the free rooted reads of the six plaquettes. Omitting empty
+live supports, for two such sets \(F,G\) one obtains
+\begin{align}
+ 0\leq \log Z-\log Z_{\mathrm{cell}}[F]
+   &\leq C |F|e^{-c_1p^2},\label{eq:ym-protected-physical-debit}\\
+ \left|\log\frac{Z_{\mathrm{cell}}[F\cup G]\,Z}
+                    {Z_{\mathrm{cell}}[F]\,Z_{\mathrm{cell}}[G]}\right|
+   &\leq C\min(|F|,|G|)e^{-c_1p^2-2\eta d(U_F,U_G)} .
+ \label{eq:ym-protected-physical-overlap}
+\end{align}
+The constants precede the cells and other data. When either
+support is empty the mixed difference is zero.
+
+Indeed \(b_e=1-g_e\) is bounded by one and is supported
+in the fluctuation event that some chord exceeds \(\theta/2\).
+For fixed physical words rooted at \(A\), telescoping ordered
+unit factors gives
+\[
+ |c_\pi(U)-c_\pi(A)|
+     \leq L\beta^{-1/2}
+           \Big(\sum_{i\in S_e}|x_i|^2\Big)^{1/2},
+\]
+with \(L\) the upper bound for the number of free letters
+counted with repetitions. This also covers inverses.
+Use \(g_e=1-b_e\) in the exact product on the principal domain.
+Each selected physical label demands
+\(\sum_{i\in S_e}|x_i|^2>p^2/(16 L^2)\). If \(D_p\) is the
+bounded number of these cell supports through a free root,
+simultaneous selections \(M\) of physical labels and \(N\)
+distinct angle-tail labels demand mass at least
+\((p^2/2)(N+|M|/(16L^2 D_p))\) on their union. The marginal
+dimension is at most \(3(N+s_p|M|)\), where
+\(s_p=\sup_e|S_e|\), so the tilted Gaussian moment gives
+an \(L^2\) bound
+\[
+ 2^{3(N+s_p|M|)/4}
+    \exp\bigl[-(\kappa'p^2/16)
+          (N+|M|/(16L^2D_p))\bigr].
+\]
+The physical cutoff uses exactly the group field in the
+weight. Its extension for the intermediate Gaussian integrals
+may use the same group exponential on all real coordinates.
+All supports have bounded size, and the same forest estimates
+admit an extra exponential tag per selected physical label.
+For instance take \(c_1\leq
+\kappa'\min(1,(16L^2D_p)^{-1})/128\) and enlarge \(p_0\) and
+the floor. The modified anchored row is uniform for all
+choices of admissible cells. Only clusters with a tag in
+\(F\) contribute to the first difference; the mixed difference
+needs a tag in each mask and so a connection between their
+supports. A tag in the overlap counts for both. This proves
+\eqref{eq:ym-protected-physical-debit}--\eqref{eq:ym-protected-physical-overlap}.
+The safe-center condition is substantive. A large raw chord at
+the true center may force a bad physical cell with conditional
+probability close to one, as in \eqref{eq:ym-raw-kernel-mismatch}.
+More quantitatively, suppose instead each cell in \(F\) has an
+actual center chord at least \((1+\Delta)\theta\) for \(\Delta>0\).
+Every configuration with all its good factors positive must
+then have \(\sum_{i\in U_F}|x_i|^2\geq
+ \Delta^2 p^2 |F|/(L^2 D_p)\). Use the same ordered-word
+bound at a witnessing face per cell and sum over its free
+reads. The normalized whole-Haar root moment
+\eqref{eq:ym-rooted-tempering-moment} at strength
+\(\sigma=c/128\), with
+\(\beta\psi(U_iA_i^{-1})\geq 2|x_i|^2/\pi^2\), gives
+\begin{equation}\label{eq:ym-protected-unsafe-physical}
+ \frac{Z_{\mathrm{cell}}[F]}{Z}
+ \leq \exp\!\left[
+   \left(C_Hs_p-\frac{2\sigma\Delta^2 p^2}{\pi^2 L^2D_p}\right)|F|
+             \right],
+\end{equation}
+where \(C_H\) is the uniform entropy of that root moment.
+This estimate allows a zero restricted partition. It shows
+the thermal cost of imposing the raw good restrictions
+when the center is sufficiently far above the cutoff.
+
+The source Gram and precision bounds under weakening are Lean-checked.
+The fluctuation expansion and both cutoff comparisons are analytic. An exact
+rational check in the scalar two-kernel restriction of the
+preceding paragraph verifies the Gram and determinant comparisons
+at retained sides \(3,4,6,9\), with overlapping rows inside each
+of two marked components and a finite mixture of four threshold
+partitions. This check is for the restricted quadratic form.
+The cap estimates and the safe-center physical cutoffs compare
+partitions on one common fiber. The frozen physical bad sectors
+also require bulk measure and the prescribed completed regional
+reference integrals, including for unsafe centers. The
+live-support row here leaves dependencies on the exterior in
+the center and covariance, and treats regular retained fields
+and holds at fixed history length. The supported reference
+comparison for those physical sectors and the signed reserve
+across rough regions remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -63410,6 +63790,11 @@ The centered full-Haar moments, matched determinant residual,
 ordered response row and overlapping edits in
 \eqref{eq:ym-rooted-tempering-residual}--\eqref{eq:ym-rooted-tempering-overlap}
 are analytic for regular next fields and held roots.
+\ymprob{GaussianBlockWeakening} proves preservation of the Gram
+and inverse-precision bounds when the subtracted rows stay inside
+the partition blocks. The connected pressure and cap ratios in
+\eqref{eq:ym-protected-cold-normalization}--\eqref{eq:ym-protected-unsafe-physical}
+apply this result to the full Haar fluctuation at regular retention.
 \ymlean{WilsonWindingSupportBudget} proves the square
 row \eqref{eq:ym-winding-square-row}, its fourth length
 moment and the supported Hessian budget at the frozen
@@ -66677,6 +67062,9 @@ Propositions~6.1 and 6.2. \url{https://doi.org/10.1007/s00220-019-03474-9}.
 \bibitem{ueltschi-cluster-expansions} D.~Ueltschi,
 \emph{Cluster expansions and correlation functions},
 Moscow Mathematical Journal \textbf{4} (2004), 511--522.
+Theorem~1 assumes integrability against the absolute activity measure
+and the exponential incompatibility bound (3). The connected rows
+above apply it after verifying that bound on the supported polymers.
 \url{https://arxiv.org/abs/math-ph/0304003v3}.
 \bibitem{borgs-kotecky-finite-scaling} C.~Borgs and R.~Koteck\'y,
 \emph{A rigorous theory of finite-size scaling at first-order phase transitions},
@@ -66692,7 +67080,11 @@ Nonlinear Analysis \textbf{24} (1995), 1163--1181.
 \url{https://doi.org/10.1016/0362-546X(94)00186-L}.
 \bibitem{abdesselam-rivasseau-forest} A.~Abdesselam and V.~Rivasseau,
 \emph{Trees, forests and jungles: a botanical garden for cluster expansions},
-Theorems~III.1 and IV.5 and Section~V.A.
+Theorems~III.1 and IV.5 and Section~V.A. Theorem~III.1 differentiates
+a smooth function of finitely many edge parameters and evaluates it
+at path-minimum forest matrices. The covered covariance domain in
+\hyperref[par:ym-protected-cold-forest]{the full Haar expansion} also
+requires the supported quadratic subtraction estimate.
 \url{https://arxiv.org/abs/hep-th/9409094v1}.
 \bibitem{bauerschmidt-finite-range} R.~Bauerschmidt,
 \emph{A simple method for finite range decomposition of quadratic forms

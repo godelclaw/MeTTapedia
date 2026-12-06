@@ -4272,6 +4272,21 @@ aligned determinant, with four spatial held responses on the regular
 class of next outputs and holds. The baseline reference match and
 supported connected activities remain open.
 
+[GaussianBlockWeakening.lean](../../ProbabilityTheory/GaussianBlockWeakening.lean)
+proves that a convex mixture of partition restrictions preserves the
+covariance bounds on rows inside the blocks. Subtracting these rows'
+quadratic form leaves a precision floor `(1-q)/M` when their
+covariance Gram is bounded by `0 < q < 1` and the covariance by `M`.
+The paper uses this at the true group minimum of the uncut sourced
+two-kernel law with regular retention and holds. The analytic angular
+cap comparison costs `C * |I| * exp(-c * p²)` on the same fiber.
+The mixed comparison for two cap sets includes overlap and spatial
+decay. Both comparisons extend to the literal good-cell cutoffs
+when the center chords are already below one quarter of the
+physical threshold. Above the cutoff the same law can suppress
+the kept physical restriction at thermal rate. The frozen
+regional reference for rough and unsafe-center sectors remains open.
+
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the
 actual unsourced marginal. If `R_D` is the ratio of the sourced and

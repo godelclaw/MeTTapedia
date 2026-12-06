@@ -2118,6 +2118,17 @@ regular retention and holds, the analytic minimum and determinant
 comparison has a small spatial four-response residual, including
 mixed edits of overlapping factor sets. The untempered reference
 comparison and connected activity expansion remain open.
+[Gaussian block weakening](../../lean/mettapedia/Mettapedia/ProbabilityTheory/GaussianBlockWeakening.lean)
+keeps a precision reserve when subtracted rows stay inside the
+interpolation blocks. The paper applies it to the full Haar
+fluctuation pressure on the same regular retained fiber with the
+complete source. Angular cap ratios have a spatial bound for two
+possibly overlapping cap sets. The same holds for the actual
+good-cell cutoffs on cells whose center chords are at most a
+quarter of the cutoff threshold. When center chords exceed
+the threshold by a fixed fraction, the kept good restriction
+instead has a thermal cost. The prescribed rough-region
+comparison remains open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
