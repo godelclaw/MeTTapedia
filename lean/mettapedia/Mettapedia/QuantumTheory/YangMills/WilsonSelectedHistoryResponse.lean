@@ -140,17 +140,21 @@ def rayCost (β α : ℝ) (V : Field n) (a A : S → Vector)
     (p : ℝ × (Complement n j S → Vector)) : ℝ :=
   fixedCost n j β α V (pinnedRay a A c m p.1 (centeredFreeField c p.2))
 
-theorem rayCost_aligned (β α : ℝ) (V : Field n) (a A : S → Vector)
+/-- The exact two-sided translated ray for a group cost. -/
+def rayCostOfCost (F : C(NoiseConfig n j, ℝ)) (a A : S → Vector)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (p : ℝ × (Complement n j S → Vector)) : ℝ :=
+  F (pinnedRay a A c m p.1 (centeredFreeField c p.2))
+
+theorem rayCostOfCost_aligned (F : C(NoiseConfig n j, ℝ)) (a A : S → Vector)
     (m : Complement n j S → Vector) (t : ℝ) :
-    rayCost β α V a A 1 m (t,0) =
-      fixedChartCost n j β α V (joinSelectedLinear S (a,0)+t • joinSelectedLinear S (A,m)) := by
+    rayCostOfCost F a A 1 m (t,0) =
+      F (fun i => expChart ((joinSelectedLinear S (a,0)+t • joinSelectedLinear S (A,m)) i)) := by
   have hc : centeredFreeField (1 : Complement n j S → SU2) 0 = 1 := by
     funext i
     simp [centeredFreeField]
-  unfold rayCost pinnedRay
+  unfold rayCostOfCost pinnedRay
   rw [hc, translate_center]
-  change fixedCost n j β α V _ = fixedCost n j β α V
-    (fun i => expChart ((joinSelectedLinear S (a,0)+t • joinSelectedLinear S (A,m)) i))
   congr 1
   funext i
   by_cases hi : i ∈ S
@@ -161,6 +165,12 @@ theorem rayCost_aligned (β α : ℝ) (V : Field n) (a A : S → Vector)
     have hA : joinSelectedLinear S (A,m) i = m ⟨i,hi⟩ := dite_eq_right hi
     simp only [fill, dite_eq_right hi, Pi.add_apply, Pi.smul_apply, ha, hA, Pi.one_apply,
       mul_one, zero_add]
+
+theorem rayCost_aligned (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (m : Complement n j S → Vector) (t : ℝ) :
+    rayCost β α V a A 1 m (t,0) =
+      fixedChartCost n j β α V (joinSelectedLinear S (a,0)+t • joinSelectedLinear S (A,m)) :=
+  rayCostOfCost_aligned (fixedCost n j β α V) a A m t
 
 /-- The aligned contact of the exact translated ray retains the raw
 history's lower curvature bound. -/
@@ -299,35 +309,28 @@ private theorem coordinateMass_pos {ι : Type*} [Fintype ι] {x : ι → Vector}
   obtain ⟨i,hi⟩ := h
   exact (sq_pos_of_pos (norm_pos_iff.mpr hi)).trans_le (single_le_sum (fun i _ => sq_nonneg ‖x i‖) (mem_univ i))
 
-/-- The free block of the actual raw curved Wilson Hessian has an
-orthogonal lift. The joint squared mass is controlled by the ratio of
-its certified upper and lower diagonal bounds. -/
-theorem exists_curved_stationary_shift (R : HistoryBounds n j α β V)
-    (S : Finset (NoiseIndex n j)) (b : HistoryTangent n j) (hb : ∀ i, ‖b i‖ ≤ R.radius)
-    (hκ : 0 < β*R.lowerRate-64*Real.exp 2) (A : S → Vector) :
-    let H := fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b
+/-- The stationary free lift of a symmetric positive form obeys the
+mass bound from the diagonal gap and the selected zero extension. -/
+theorem exists_stationary_shift_of_bounds (S : Finset (NoiseIndex n j))
+    (H : HistoryTangent n j →L[ℝ] HistoryTangent n j →L[ℝ] ℝ)
+    (hsym : ∀ X Y, H X Y = H Y X) {κ K : ℝ} (hκ : 0 < κ)
+    (hLower : ∀ W, κ * coordinateMass W ≤ H W W) (A : S → Vector)
+    (hUpper : H (joinSelectedLinear S (A,0)) (joinSelectedLinear S (A,0)) ≤
+      K * coordinateMass A) :
     ∃ m : Complement n j S → Vector,
       (∀ Z : Complement n j S → Vector, H (joinSelectedLinear S (A,m)) (joinSelectedLinear S (0,Z)) = 0) ∧
-      (β*R.lowerRate-64*Real.exp 2)*(coordinateMass A+coordinateMass m) ≤
-        (β*R.upperRate+64*Real.exp 2)*coordinateMass A := by
-  intro H
-  let κ := β*R.lowerRate-64*Real.exp 2
+      κ * (coordinateMass A + coordinateMass m) ≤ K * coordinateMass A := by
   let J := joinSelectedLinear S
   let E := Complement n j S → Vector
   let L : E →L[ℝ] HistoryTangent n j := J.comp (ContinuousLinearMap.inr ℝ (S → Vector) E)
-  let K := H.bilinearComp L L
-  have hF := (contDiff_fixedChartCost n j β α V).of_le (by simp : (2:ℕ∞ω) ≤ ω)
-  have hLower (W : HistoryTangent n j) : κ*coordinateMass W ≤ H W W := by
-    change _ ≤ fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b W W
-    rw [← deriv2_ray_at hF.contDiffAt]
-    exact R.raw_second_lower b W hb
+  let freeForm := H.bilinearComp L L
   have hm₀ : coordinateMass (0 : S → Vector) = 0 := by simp [coordinateMass]
-  have hpos (x : E) (hx : x ≠ 0) : 0 < K x x := by
+  have hpos (x : E) (hx : x ≠ 0) : 0 < freeForm x x := by
     have h := hLower (L x)
-    change κ*coordinateMass (J (0,x)) ≤ K x x at h
+    change κ*coordinateMass (J (0,x)) ≤ freeForm x x at h
     rw [coordinateMass_joinSelected S,hm₀,zero_add] at h
     exact (mul_pos hκ (coordinateMass_pos hx)).trans_le h
-  obtain ⟨m,hm⟩ := exists_bilinear_solve K hpos (-((H (J (A,0))).comp L))
+  obtain ⟨m,hm⟩ := exists_bilinear_solve freeForm hpos (-((H (J (A,0))).comp L))
   have hj : J (A,0) + L m = J (A,m) := by
     change J (A,0) + J (0,m) = _
     rw [← map_add]
@@ -341,22 +344,44 @@ theorem exists_curved_stationary_shift (R : HistoryBounds n j α β V)
   let x := J (A,m)
   let y := L m
   have hstat' : H x y = 0 := hstat m
-  have hsym : H y x = H x y := (hF.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq _ _
   have he : H (J (A,0)) (J (A,0)) = H x x + H y y := by
     have hd : J (A,0) = x-y := eq_sub_of_add_eq hj
     rw [hd]
-    simp only [map_sub, sub_apply, hsym, hstat', sub_zero, zero_sub, sub_neg_eq_add]
+    simp only [map_sub, sub_apply, hsym y x, hstat', sub_zero, zero_sub, sub_neg_eq_add]
   have hy : 0 ≤ H y y := (mul_nonneg hκ.le (sum_nonneg (fun i _ => sq_nonneg ‖y i‖))).trans (hLower y)
-  have hU : H (J (A,0)) (J (A,0)) ≤ (β*R.upperRate+64*Real.exp 2)*coordinateMass (J (A,0)) :=
-    by
-      change fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b (J (A,0)) (J (A,0)) ≤ _
-      rw [← deriv2_ray_at hF.contDiffAt]
-      exact (R.raw_second_bounds b (J (A,0)) hb).2
-  rw [coordinateMass_joinSelected S,show coordinateMass (0 : E)=0 by simp [coordinateMass,E],add_zero] at hU
+  have hU := hUpper
   have hx := hLower x
   change κ*coordinateMass (J (A,m)) ≤ H x x at hx
   rw [coordinateMass_joinSelected S] at hx
   exact hx.trans ((le_add_of_nonneg_right hy).trans (he.symm.le.trans hU))
+
+/-- The stationary lift for the raw curved Wilson Hessian. -/
+theorem exists_curved_stationary_shift (R : HistoryBounds n j α β V)
+    (S : Finset (NoiseIndex n j)) (b : HistoryTangent n j) (hb : ∀ i, ‖b i‖ ≤ R.radius)
+    (hκ : 0 < β*R.lowerRate-64*Real.exp 2) (A : S → Vector) :
+    let H := fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b
+    ∃ m : Complement n j S → Vector,
+      (∀ Z : Complement n j S → Vector, H (joinSelectedLinear S (A,m)) (joinSelectedLinear S (0,Z)) = 0) ∧
+      (β*R.lowerRate-64*Real.exp 2)*(coordinateMass A+coordinateMass m) ≤
+        (β*R.upperRate+64*Real.exp 2)*coordinateMass A := by
+  intro H
+  have hF := (contDiff_fixedChartCost n j β α V).of_le (by simp : (2:ℕ∞ω) ≤ ω)
+  have hsym : ∀ X Y, H X Y = H Y X := fun X Y =>
+    (hF.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq X Y
+  refine exists_stationary_shift_of_bounds S H hsym hκ (fun W => ?_) A ?_
+  · change _ ≤ fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) b W W
+    rw [← deriv2_ray_at hF.contDiffAt]
+    exact R.raw_second_lower b W hb
+  · let W := joinSelectedLinear S (A,(0 : Complement n j S → Vector))
+    have h := (R.raw_second_bounds b W hb).2
+    rw [deriv2_ray_at hF.contDiffAt] at h
+    change H W W ≤ (β*R.upperRate + 64*Real.exp 2) * coordinateMass W at h
+    have hmass : coordinateMass W = coordinateMass A := by
+      dsimp only [W]
+      rw [coordinateMass_joinSelected]
+      simp [coordinateMass]
+    rw [hmass] at h
+    exact h
 
 end CurvedSchur
 
@@ -379,13 +404,13 @@ private theorem norm_hemisphereQuaternion (b : Vector) : ‖hemisphereQuaternion
   exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr (hemisphereNumerator_ne_zero b))
 
 /-- The normalized affine quaternion chart of the hemisphere with positive scalar part. -/
-private def hemisphereChart (b : Vector) : SU2 :=
+def hemisphereChart (b : Vector) : SU2 :=
   ⟨matrix (hemisphereQuaternion b),matrix_mem _ (norm_hemisphereQuaternion b)⟩
 
 private theorem quaternion_hemisphereChart (b : Vector) : quaternion (hemisphereChart b) = hemisphereQuaternion b :=
   matrix_injective (matrix_quaternion (hemisphereChart b))
 
-private theorem contDiff_hemisphereChart : ContDiff ℝ ω (fun b => quaternion (hemisphereChart b)) := by
+theorem contDiff_hemisphereChart : ContDiff ℝ ω (fun b => quaternion (hemisphereChart b)) := by
   simp only [quaternion_hemisphereChart,hemisphereQuaternion]
   have hc : ContDiff ℝ ω hemisphereNumerator := contDiff_const.add imaginaryL.contDiff
   have hn : ContDiff ℝ ω (fun b => ‖hemisphereNumerator b‖) := contDiff_iff_contDiffAt.mpr
@@ -508,35 +533,29 @@ private theorem differentiable_symmetric_velocity (m : SU2WilsonCoordinates.Vect
   simp_rw [← vertical_ray _ ((symmetric_quaternion_control m).differentiable (by norm_num))]
   exact vertical_differentiable _ (symmetric_quaternion_control m)
 
-private def ambientFixedCost (β α : ℝ) (V : Field n) (x : NoiseIndex n j → ℍ) : ℝ :=
-  fixedCost n j β α V (fun i => hemisphereChart (hemisphereCoordinate (x i)))
+private def ambientCost (F : C(NoiseConfig n j, ℝ)) (x : NoiseIndex n j → ℍ) : ℝ :=
+  F (fun i => hemisphereChart (hemisphereCoordinate (x i)))
 
-private theorem fixedCost_eq_ambient_eventually {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (β α : ℝ) (V : Field n) (U : E → NoiseConfig n j) (z : E)
+private theorem cost_eq_ambient_eventually {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : C(NoiseConfig n j, ℝ)) (U : E → NoiseConfig n j) (z : E)
     (hU : ∀ i, ContinuousAt (fun p => quaternion (U p i)) z)
     (hreg : ∀ i, 0 < (quaternion (U z i)).re) :
-    (fun p => fixedCost n j β α V (U p)) =ᶠ[𝓝 z]
-      ambientFixedCost β α V ∘ (fun p i => quaternion (U p i)) := by
+    (fun p => F (U p)) =ᶠ[𝓝 z] ambientCost F ∘ (fun p i => quaternion (U p i)) := by
   have h : ∀ᶠ p in 𝓝 z, ∀ i, 0 < (quaternion (U p i)).re := by
     apply Filter.eventually_all.mpr
     intro i
     have hc : ContinuousAt (fun p => (quaternion (U p i)).re) z := realCLM.continuous.continuousAt.comp (hU i)
     exact hc.eventually (Ioi_mem_nhds (hreg i))
   filter_upwards [h] with p hp
-  change fixedCost n j β α V (U p) = fixedCost n j β α V _
+  change F (U p) = F _
   congr 1
   funext i
   exact (hemisphereChart_coordinate (U p i) (hp i)).symm
 
-private theorem contDiffAt_ambientFixedCost (β α : ℝ) (V : Field n) (x : NoiseIndex n j → ℍ)
-    (hreg : ∀ i, 0 < (x i).re) :
-    ContDiffAt ℝ 2 (ambientFixedCost β α V) x := by
-  let F (v : HistoryTangent n j) := fixedCost n j β α V (fun i => hemisphereChart (v i))
-  have hF : ContDiff ℝ ω F := by
-    have hv (i : NoiseIndex n j) : ContDiff ℝ ω (fun v : HistoryTangent n j => quaternion (hemisphereChart (v i))) :=
-      contDiff_hemisphereChart.comp (contDiff_apply ℝ SU2WilsonCoordinates.Vector i)
-    exact contDiff_fixedReferenceCost_all (X := HistoryTangent n j) n β α V j
-      (fun _ => V) (fun v i => hemisphereChart (v i)) (fun _ => contDiff_const) hv
+private theorem contDiffAt_ambientCost (F : C(NoiseConfig n j, ℝ)) (x : NoiseIndex n j → ℍ)
+    (hreg : ∀ i, 0 < (x i).re)
+    (hF : ContDiff ℝ 2 (fun v : HistoryTangent n j => F (fun i => hemisphereChart (v i)))) :
+    ContDiffAt ℝ 2 (ambientCost F) x := by
   let Q (q : NoiseIndex n j → ℍ) (i : NoiseIndex n j) := hemisphereCoordinate (q i)
   have hcoord : ContDiffAt ℝ 2 Q x := by
     apply contDiffAt_pi.mpr
@@ -546,9 +565,7 @@ private theorem contDiffAt_ambientFixedCost (β α : ℝ) (V : Field n) (x : Noi
     have he : ContDiff ℝ 2 (fun q : NoiseIndex n j → ℍ => q i) := contDiff_apply ℝ ℍ i
     change ContDiffAt ℝ 2 (hemisphereCoordinate ∘ (fun q : NoiseIndex n j → ℍ => q i)) x
     exact hi.comp x he.contDiffAt
-  have hF2 : ContDiff ℝ 2 F := hF.of_le (by simp)
-  change ContDiffAt ℝ 2 (F ∘ Q) x
-  exact hF2.contDiffAt.comp x hcoord
+  exact hF.contDiffAt.comp x hcoord
 
 private theorem mixedFDerivEventuallyEq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : ℝ × E → ℝ} (he : f =ᶠ[𝓝 (0,0)] g) :
@@ -559,12 +576,15 @@ private theorem mixedFDerivEventuallyEq {E : Type*} [NormedAddCommGroup E] [Norm
     ((he.fderiv (𝕜 := ℝ)).comp_tendsto ht).mono (fun _ h => congrArg (fun L : (ℝ × E) →L[ℝ] ℝ => L (1,0)) h)
   exact hw.fderiv_eq
 
-/-- At the aligned free origin the actual translated score has the
-mixed free response of the raw Wilson history Hessian. -/
-theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → SU2WilsonCoordinates.Vector)
-    (ha : ∀ i, ‖a i‖ < Real.pi/2) (m b : Complement n j S → Vector) :
-    fderiv ℝ (fun B => fderiv ℝ (rayCost β α V a A 1 m) (0,B) (1,0)) 0 b =
-      fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) (joinSelectedLinear S (a,0))
+/-- At the aligned free origin the symmetric Haar translation gives
+the mixed free derivative of the complete chart Hessian. -/
+theorem translatedScoreOfCost_free_first (F : C(NoiseConfig n j, ℝ)) (a A : S → Vector)
+    (ha : ∀ i, ‖a i‖ < Real.pi/2) (m b : Complement n j S → Vector)
+    (hF : ContDiff ℝ 2 (fun v : HistoryTangent n j => F (fun i => hemisphereChart (v i))))
+    (hchart : ContDiff ℝ 2 (fun v : HistoryTangent n j => F (fun i => expChart (v i)))) :
+    fderiv ℝ (fun B => fderiv ℝ (rayCostOfCost F a A 1 m) (0,B) (1,0)) 0 b =
+      fderiv ℝ (fderiv ℝ (fun v : HistoryTangent n j => F (fun i => expChart (v i))))
+        (joinSelectedLinear S (a,0))
         (joinSelectedLinear S (0,b)) (joinSelectedLinear S (A,m)) := by
   let E := Complement n j S → SU2WilsonCoordinates.Vector
   let U (p : ℝ × E) : NoiseConfig n j := fill S (selectedPins S (a+p.1 • A))
@@ -574,8 +594,8 @@ theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → SU2W
   let q (x : NoiseConfig n j) (i : NoiseIndex n j) := quaternion (x i)
   let X := q ∘ U
   let Y := q ∘ W
-  let C := ambientFixedCost (j := j) β α V
-  let G (p : ℝ × E) := fixedCost n j β α V (W p)
+  let C := ambientCost F
+  let G (p : ℝ × E) := F (W p)
   have hQ := contDiff_quaternion_expChart.of_le (by simp : (2:ℕ∞ω) ≤ ω)
   have hu_pin (p : ℝ × E) (i : NoiseIndex n j) (hi : i ∈ S) :
       X p i = quaternion (expChart (a ⟨i,hi⟩ + p.1 • A ⟨i,hi⟩)) := by
@@ -622,15 +642,15 @@ theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → SU2W
         expChart (((0:ℝ)/2) • m ⟨i,hi⟩))).re
       rw [show (0:E) ⟨i,hi⟩ = 0 from rfl]
       simp
-  have hC := contDiffAt_ambientFixedCost β α V (X (0,0)) hXreg
+  have hC := contDiffAt_ambientCost F (X (0,0)) hXreg hF
   have hYreg (i : NoiseIndex n j) : 0 < (Y (0,0) i).re := by
     rw [← hbase 0]
     exact hXreg i
   have hGev : G =ᶠ[𝓝 (0,0)] C ∘ Y :=
-    fixedCost_eq_ambient_eventually β α V W (0,0)
+    cost_eq_ambient_eventually F W (0,0)
       (fun i => ((contDiff_pi.mp hY) i).continuous.continuousAt) hYreg
-  have hUev : rayCost β α V a A 1 m =ᶠ[𝓝 (0,0)] C ∘ X :=
-    fixedCost_eq_ambient_eventually β α V U (0,0)
+  have hUev : rayCostOfCost F a A 1 m =ᶠ[𝓝 (0,0)] C ∘ X :=
+    cost_eq_ambient_eventually F U (0,0)
       (fun i => ((contDiff_pi.mp hX) i).continuous.continuousAt) hXreg
   let R (B : E) := fderiv ℝ X (0,B) (1,0)
   let T (B : E) := fderiv ℝ Y (0,B) (1,0)
@@ -702,10 +722,10 @@ theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → SU2W
   let b₀ := J (a,0)
   let h : E →L[ℝ] HistoryTangent n j := J.comp (ContinuousLinearMap.inr ℝ (S → SU2WilsonCoordinates.Vector) E)
   let d := J (A,m)
-  let H := fixedChartCost n j β α V
-  have hf := (contDiff_fixedChartCost n j β α V).of_le (by simp : (2:ℕ∞ω) ≤ ω)
+  let H (v : HistoryTangent n j) := F (fun i => expChart (v i))
+  have hf : ContDiff ℝ 2 H := hchart
   have hG (t : ℝ) (B : E) : G (t,B) = H (b₀+h B+t • d) := by
-    change fixedCost n j β α V _ = fixedCost n j β α V _
+    change F _ = F _
     congr 1
     funext i
     by_cases hi : i ∈ S
@@ -736,6 +756,48 @@ theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → SU2W
   rw [he]
   simp only [ContinuousLinearMap.comp_zero,zero_add,ContinuousLinearMap.flip_apply,ContinuousLinearMap.comp_apply, map_zero, add_zero]
   rfl
+
+/-- The mixed jet for the Wilson history cost specializes the
+group-cost identity, including at nonzero selected pins. -/
+theorem translatedScore_free_first (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (ha : ∀ i, ‖a i‖ < Real.pi/2) (m b : Complement n j S → Vector) :
+    fderiv ℝ (fun B => fderiv ℝ (rayCost β α V a A 1 m) (0,B) (1,0)) 0 b =
+      fderiv ℝ (fderiv ℝ (fixedChartCost n j β α V)) (joinSelectedLinear S (a,0))
+        (joinSelectedLinear S (0,b)) (joinSelectedLinear S (A,m)) := by
+  apply translatedScoreOfCost_free_first (fixedCost n j β α V) a A ha m b
+  · have hv (i : NoiseIndex n j) : ContDiff ℝ ω
+        (fun v : HistoryTangent n j => quaternion (hemisphereChart (v i))) :=
+      contDiff_hemisphereChart.comp (contDiff_apply ℝ Vector i)
+    exact (contDiff_fixedReferenceCost_all (X := HistoryTangent n j) n β α V j
+      (fun _ => V) (fun v i => hemisphereChart (v i)) (fun _ => contDiff_const) hv).of_le (by simp)
+  · exact (contDiff_fixedChartCost n j β α V).of_le (by simp)
+
+/-- Positive bounds for the complete chart Hessian give a translated
+score with zero linear free term and a controlled shift mass. -/
+theorem exists_cancelled_scoreOfCost (F : C(NoiseConfig n j, ℝ)) (a A : S → Vector)
+    (ha : ∀ i, ‖a i‖ < Real.pi/2)
+    (hF : ContDiff ℝ 2 (fun v : HistoryTangent n j => F (fun i => hemisphereChart (v i))))
+    (hchart : ContDiff ℝ 2 (fun v : HistoryTangent n j => F (fun i => expChart (v i))))
+    {κ K : ℝ} (hκ : 0 < κ)
+    (hLower : let H := fderiv ℝ (fderiv ℝ (fun v : HistoryTangent n j =>
+        F (fun i => expChart (v i)))) (joinSelectedLinear S (a,0))
+      ∀ W, κ * coordinateMass W ≤ H W W)
+    (hUpper : let H := fderiv ℝ (fderiv ℝ (fun v : HistoryTangent n j =>
+        F (fun i => expChart (v i)))) (joinSelectedLinear S (a,0))
+      H (joinSelectedLinear S (A,0)) (joinSelectedLinear S (A,0)) ≤ K * coordinateMass A) :
+    ∃ m : Complement n j S → Vector,
+      fderiv ℝ (fun B => fderiv ℝ (rayCostOfCost F a A 1 m) (0,B) (1,0)) 0 = 0 ∧
+      κ * (coordinateMass A + coordinateMass m) ≤ K * coordinateMass A := by
+  let H := fderiv ℝ (fderiv ℝ (fun v : HistoryTangent n j =>
+    F (fun i => expChart (v i)))) (joinSelectedLinear S (a,0))
+  have hsym : ∀ X Y, H X Y = H Y X := fun X Y =>
+    (hchart.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq X Y
+  obtain ⟨m, hm, hmass⟩ := exists_stationary_shift_of_bounds S H hsym hκ hLower A hUpper
+  refine ⟨m, ?_, hmass⟩
+  apply ContinuousLinearMap.ext
+  intro Z
+  rw [translatedScoreOfCost_free_first F a A ha m Z hF hchart, zero_apply]
+  exact (hsym _ _).trans (hm Z)
 
 /-- A single complementary shift cancels the linear free response of
 the actual score and preserves the aligned contact bound. -/
@@ -992,14 +1054,29 @@ theorem integral_law_rayCost_zero (β α : ℝ) (V : Field n) (a A : S → Vecto
     (hi (fun v => W (u v)*F (u v)) ((W.continuous.measurable.comp hu).mul (hF.comp hu)))
     (hi (fun v => W (u v)) (W.continuous.measurable.comp hu))
 
-/-- Signed second derivative of the actual selected log density. It
-keeps the full translated score variance and the selected Haar contact. -/
-theorem selectedLogCost_signed_second (β α : ℝ) (V : Field n) (a A : S → Vector)
+variable (S)
+
+/-- The literal selected Haar partition for a group cost, including an
+interaction or source carried by that cost. -/
+def selectedPartitionOfCost (F : C(NoiseConfig n j, ℝ)) (a : S → Vector) : ℝ :=
+  ∫ u, Real.exp (-F (fill S (selectedPins S a) u))
+
+/-- The selected log density for a group cost, up to its constant
+normalizer. -/
+def selectedLogCostOfCost (F : C(NoiseConfig n j, ℝ)) (a : S → Vector) : ℝ :=
+  -Real.log (selectedPartitionOfCost S F a) + ∑ i, haarPotential (a i)
+
+variable {S}
+
+/-- Signed second derivative with an arbitrary smooth translated group
+cost. Both the score law and the partition use the entire same cost. -/
+theorem selectedLogCostOfCost_signed_second (F : C(NoiseConfig n j, ℝ)) (a A : S → Vector)
     (ha : ∀ i, ‖a i‖ < Real.pi)
-    (c : Complement n j S → SU2) (m : Complement n j S → Vector) :
-    let H := rayCost β α V a A c m
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector)
+    (hH : ContDiff ℝ 2 (rayCostOfCost F a A c m)) :
+    let H := rayCostOfCost F a A c m
     let μ := law (fun B => H (0,B))
-    deriv (deriv (fun t : ℝ => selectedLogCost S β α V (a+t • A))) 0 =
+    deriv (deriv (fun t : ℝ => selectedLogCostOfCost S F (a+t • A))) 0 =
       (∫ B, fderiv ℝ (fderiv ℝ H) (0,B) (1,0) (1,0) ∂μ) -
         variance (fun B => fderiv ℝ H (0,B) (1,0)) μ +
         deriv (deriv (fun t : ℝ => ∑ i, haarPotential (a i+t • A i))) 0 := by
@@ -1011,17 +1088,25 @@ theorem selectedLogCost_signed_second (β α : ℝ) (V : Field n) (a A : S → V
   let : IsFiniteMeasure (volume : Measure (Complement n j S → Vector)) := by
     change IsFiniteMeasure ν
     infer_instance
-  have hHω : ContDiff ℝ ω H := contDiff_rayCost β α V a A c m
-  have hH : ContDiff ℝ 2 H := hHω.of_le (by simp)
+  change ContDiff ℝ 2 H at hH
   have hK : IsCompact K := isCompact_closedBall _ _
   have hν : ν.restrict K = ν := Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall
+  let W (b : S → Vector) : C(Complement n j S → SU2, ℝ) :=
+    ⟨fun u => Real.exp (-F (fill S (selectedPins S b) u)),
+      (F.continuous.comp (continuous_fill S b)).neg.rexp⟩
+  have hW (b : S → Vector) : 0 < selectedPartitionOfCost S F b :=
+    partition_pos MeasureTheory.MeasureSpace.volume (W b) (fun _ => Real.exp_pos _)
   have he (t : ℝ) : (∫ B in K, Real.exp (-H (t,B))) =
-      selectedPartition S β α V (a+t • A) := by
+      selectedPartitionOfCost S F (a+t • A) := by
     change (∫ B, Real.exp (-H (t,B)) ∂ν.restrict K) = _
+    let v := translate c m t ∘ centeredFreeField c
+    have hm : MeasurePreserving v ν (volume : Measure (Complement n j S → SU2)) :=
+      (measurePreserving_translate c m t).comp (measurePreserving_centeredFreeField c)
+    change (∫ B, W (a+t • A) (v B) ∂ν.restrict K) = ∫ u, W (a+t • A) u
     rw [hν]
-    exact integral_exp_neg_rayCost β α V a A c m t
+    rw [← hm.map_eq, integral_map hm.measurable.aemeasurable (W (a+t • A)).continuous.aestronglyMeasurable]
   have hp (t : ℝ) : 0 < ∫ B in K, Real.exp (-H (t,B)) :=
-    (he t).symm ▸ selectedPartition_pos S β α V (a+t • A)
+    (he t).symm ▸ hW (a+t • A)
   let Z := fun t : ℝ => -Real.log (∫ B in K, Real.exp (-H (t,B)))
   let J := fun t : ℝ => ∑ i, haarPotential (a i+t • A i)
   have hZ : ContDiff ℝ 2 Z := by
@@ -1041,21 +1126,67 @@ theorem selectedLogCost_signed_second (β α : ℝ) (V : Field n) (a A : S → V
   have hh := covariance_score_eq_hessian_sub_marginal H hH hK hp 0 1 1
   rw [hμ] at hh
   change covariance _ _ μ = _ - fderiv ℝ (fderiv ℝ Z) 0 1 1 at hh
-  have hF : Continuous (fun B => fderiv ℝ H (0,B) (1,0)) :=
+  have hscore : Continuous (fun B => fderiv ℝ H (0,B) (1,0)) :=
     ((hH.continuous_fderiv (by norm_num)).comp (continuous_const.prodMk continuous_id)).clm_apply
       continuous_const
-  rw [covariance_self hF.aemeasurable] at hh
-  change deriv (deriv (fun t => selectedLogCost S β α V (a+t • A))) 0 = _ - _ + deriv (deriv J) 0
+  rw [covariance_self hscore.aemeasurable] at hh
+  change deriv (deriv (fun t => selectedLogCostOfCost S F (a+t • A))) 0 = _ - _ + deriv (deriv J) 0
   have hsum := Mettapedia.Analysis.deriv_deriv_linearCombination hZ.contDiffAt hJ 1 1
   simp only [one_mul] at hsum
-  have hcost : (fun t => selectedLogCost S β α V (a+t • A)) = fun t => Z t+J t := by
+  have hcost : (fun t => selectedLogCostOfCost S F (a+t • A)) = fun t => Z t+J t := by
     funext t
-    simp only [selectedLogCost, Z, J, he, Pi.add_apply, Pi.smul_apply]
+    simp only [selectedLogCostOfCost, Z, J, he, Pi.add_apply, Pi.smul_apply]
   rw [hcost, hsum]
   have hZ2 : deriv (deriv Z) 0 = fderiv ℝ (fderiv ℝ Z) 0 1 1 := by
     simpa only [smul_eq_mul, mul_one, zero_add] using deriv2_ray_at (B := (0:ℝ)) hZ.contDiffAt (1:ℝ)
   rw [hZ2]
   have hswap (x y z : ℝ) (h : x = y-z) : z = y-x := by linarith
   exact congrArg (· + deriv (deriv J) 0) (hswap _ _ _ hh)
+
+/-- Signed second derivative of the actual selected log density. It
+keeps the full translated score variance and the selected Haar contact. -/
+theorem selectedLogCost_signed_second (β α : ℝ) (V : Field n) (a A : S → Vector)
+    (ha : ∀ i, ‖a i‖ < Real.pi)
+    (c : Complement n j S → SU2) (m : Complement n j S → Vector) :
+    let H := rayCost β α V a A c m
+    let μ := law (fun B => H (0,B))
+    deriv (deriv (fun t : ℝ => selectedLogCost S β α V (a+t • A))) 0 =
+      (∫ B, fderiv ℝ (fderiv ℝ H) (0,B) (1,0) (1,0) ∂μ) -
+        variance (fun B => fderiv ℝ H (0,B) (1,0)) μ +
+        deriv (deriv (fun t : ℝ => ∑ i, haarPotential (a i+t • A i))) 0 :=
+  selectedLogCostOfCost_signed_second (fixedCost n j β α V) a A ha c m
+    ((contDiff_rayCost β α V a A c m).of_le (by simp))
+
+section WindingSource
+
+open WilsonDyadicGeometry (doubleIndex)
+open SU2WilsonAveragedFixedRoot (fixedRootMap continuous_fixedRootMap)
+open SU2WilsonAveragedRelativeEntropy (coarsestField continuous_coarsestField)
+open WilsonKineticWinding (integerEnergy continuous_integerEnergy)
+
+/-- Whole-group history cost with the complete selected current
+energy inserted at the stated source strength. -/
+def sourcedHistoryCost (β α β' t : ℝ) (V : Field n) (k : ℕ)
+    (T : Finset (StrongCouplingCrossing.Plaquette 4 (doubleIndex n))) : C(NoiseConfig n j, ℝ) :=
+  ⟨fun u => fixedCost n j β α V u - (t * β') *
+      integerEnergy k T (coarsestField n j (fixedRootMap n j V u)),
+    (fixedCost n j β α V).continuous.sub (continuous_const.mul
+      ((continuous_integerEnergy k T).comp ((continuous_coarsestField n j).comp
+        (continuous_fixedRootMap n V j))))⟩
+
+/-- The selected partition of the sourced cost is the literal Wilson
+weight times the complete source on the same complementary variables. -/
+theorem selectedPartition_sourcedHistoryCost (β α β' t : ℝ) (V : Field n) (k : ℕ)
+    (T : Finset (StrongCouplingCrossing.Plaquette 4 (doubleIndex n))) (a : S → Vector) :
+    selectedPartitionOfCost S (sourcedHistoryCost β α β' t V k T) a =
+      ∫ u, selectedWeight S β α V a u * Real.exp ((t * β') *
+        integerEnergy k T (coarsestField n j (fixedRootMap n j V (fill S (selectedPins S a) u)))) := by
+  apply integral_congr_ae
+  exact ae_of_all _ fun u => by
+    change Real.exp (-(fixedCost n j β α V _ - _)) = Real.exp (-fixedCost n j β α V _) * _
+    rw [neg_sub, sub_eq_add_neg, add_comm, Real.exp_add]
+    rfl
+
+end WindingSource
 
 end Mettapedia.QuantumTheory.YangMills.WilsonSelectedHistoryResponse
