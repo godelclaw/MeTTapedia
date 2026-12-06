@@ -45,7 +45,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \date{6 December 2026}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b699285010f7ff5dceeaa1c0da7b6419e387bfb1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e81cc97de679d5612b8f9f8a870f619f9c03c2d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6b344940a90905924677a2fa18c6f5da4780070b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -78,8 +78,9 @@ pins, with the selected score variance estimated on the whole group.
 The analytic comparison at three kernels matches the regular bulk to
 the completed reference while retaining the uncut older trial.
 Replica switching gives spatial decay of discarded covariance at the
-first averaged steps and bounds connections through rough retained
-regions in the actual exterior average. Across a regular annulus, the
+first averaged steps. At prescribed rough retained interfaces it
+bounds four ordered cap responses in the actual exterior average
+with the inner cutoff factors fixed. Across a regular annulus, the
 literal cap and source normalizers have screened responses through
 order four. At flat next retention two separated marked regions
 have an exponentially small paired difference after averaging the
@@ -50407,9 +50408,300 @@ aligned-free trial. \(Z_{R,C}\) uses the same variables and
 boundary, with its complete reference interactions and the
 source. The probability in
 \eqref{eq:ym-rough-bridge-averaged-cap} keeps the actual
-conditional partition. A comparison to this uncut regional
-reference and the mixed responses of the conditional weights
-are still required for the signed sector sum.
+conditional partition. The signed sector sum also needs comparison with this uncut
+regional reference and control of the moving inner cutoff contacts.
+The next estimate treats smooth contacts at the prescribed geometry.
+
+\paragraph{Normalized responses at prescribed rough interfaces.}
+\label{par:ym-differentiated-rough-bridge}
+Use the same three-kernel geometry and actual outer law \(\omega\)
+as in \eqref{eq:ym-rough-bridge-averaged-cap}. Fix the mark and edit
+supports \(P,Q\) before the exterior average. Use the paired allowed
+profiles with the same retained field, label set and masks. Rotate
+held variables at both profiles in the same ordered Lie slots, in
+admissible neighborhoods of the profiles. In this comparison every
+nonnegative cutoff factor of the inner weight is fixed in the
+differentiated coordinates. It may read the rough Haar variables
+and may vanish. This includes fixed caps in the relative log chart
+and the prescribed retained labels when rotating held roots.
+All smooth action and kernel factors are differentiated.
+Use a common fixed \(0\leq\psi\leq1\) of the remaining group
+variables with reads in \(P\). Enlarge \(P\) by the short reads
+of its isolated test patch, if present. All other integrated groups
+are the prescribed rough footprints built from the occupied retained
+windows as above.
+
+Write \(r_a=\mathbb E_{\pi_a}\psi\), and let \(m\) bound these
+expectations uniformly on the admitted profiles. For a log survival
+comparison assume \(1-r_a\geq s_*>0\) at both endpoints. This holds,
+for example, with \(s_*=1/2\) for a test with \(m\leq1/2\).
+The actual, older-trial and completed-reference parent integrals
+can each be used with their corresponding positive \(Z_a\).
+Their conditional probabilities always use the partition of the
+parent with the prescribed masks and caps.
+
+For the positive factors use the common labelled pressure and direct
+primitive rows of \hyperref[par:ym-exterior-rough-connections]{the value comparison}.
+Separate smooth short terms even when they are multiplied into one
+group's weight. Let \(b_{B,e}\) be the sum of the suprema of the
+thermally scaled derivatives of \(h_{a,e}\) over all slot words
+for a nonempty slot set \(B\) of size at most four. The derivative
+vanishes unless every slot reads \(\Sigma_e\). Take these envelopes
+on the common catalogue, including the coefficientwise supremum
+over masks and profiles, with absent coefficients set to zero.
+The actual and trial cap expansion uses the \(W_3\) connected
+pressure bound and spends the size margin on the four slots
+as in \hyperref[par:ym-local-cap-pressure]{the fixed-radius cap proof}.
+The same count applies to the thermal caps and the skewed trial
+with the literal pressure hypotheses of the value comparison.
+The completed reference has the \(W_{5/2},C^4_\beta\) bound of
+\eqref{eq:ym-completed-reference-cap-pressure}. Use the
+primitive and quadratic rows at the same weight. Thus take
+\begin{equation}\label{eq:ym-rough-bridge-contact-row}
+ \sup_i\sum_{e:\,i\in\Sigma_e}W_{5/2}(\Sigma_e)b_{B,e}
+       \leq B_\beta=C(1+\beta)^b .
+\end{equation}
+The catalogue can be padded using all the same pressure words on
+the fixed torus. The envelopes in the absolute pressure majorants
+use the primitive supports and the padded inverse words, with
+mask restrictions on their coefficients. This supplies one majorant
+when the outer geometry is summed. Here the exact coefficient reads,
+including the mask reads and complete winding words, are used.
+The cutoff length in \eqref{eq:ym-rough-bridge-long-row} is chosen
+after these polynomial budgets.
+
+Set \(\lambda=s_0\eta/4\),
+\(\mathcal D_\beta=(32/\lambda)\max(1,B_\beta)\) and
+\(K(P)=W_{2+s_0/2}(P)e^{\lambda|P|}\).
+For each \(0\leq k\leq4\), the conditional expectation difference
+satisfies
+\begin{equation}\label{eq:ym-rough-bridge-value-four}
+ \int_{\mathcal G}\!
+    \sum_{\mathbf w}\beta^{-k/2}
+       \sup_{\text{unit frames}}|D_{\mathbf w}(r_1-r_0)|\,d\omega
+ \leq C_k m K(P)\mathcal D_\beta^k e^{-s_0\eta d_0(P,Q)/2}.
+\end{equation}
+Here the sum takes all ordered held-root words of length \(k\),
+including repeats. The analogous estimate for
+\(\log(1-r_1)-\log(1-r_0)\) has an extra factor
+\(s_*^{-(k+1)}\). Both bounds also hold with the \(W_2\) weight
+of the union of the reads in each connected witness inserted in
+the absolute majorant. Constants and the choices of radius
+coefficients, \(p_0\) and coupling floor precede volume, masks,
+admissible exterior fields, ports and frames. The outer law is
+the original zero-source third retained law even when the admitted
+inner partitions carry common sources.
+
+\emph{The normalized score terms.}
+For a slot set \(I\), differentiating \(r_a\) gives
+\[
+ D_I r_a=\sum_{\pi\in\mathcal P(I)}
+        \kappa_{\pi_a}(\psi,H_{a,B}:B\in\pi),
+ \qquad H_{a,B}=\sum_e D_B h_{a,e}.
+\]
+This is the coefficient of one mark parameter and all the ordered
+rotation parameters in the log partition. Nonnegative fixed
+factors stay in its base measure. The formula includes the
+empty word with a single column and all repeated-link contacts.
+One can first truncate to finitely many factors, then pass to
+the literal partition by the absolute four-response rows.
+The cumulant is given by the partition formula of
+\cite[Eq.~(4)]{brillinger-conditioning}. For \(n\) columns use
+\(n\) independent samples from a normalized endpoint. Give the
+blocks of a moment partition distinct sample labels and average
+over all permutations of the labels. The resulting polynomial
+\(U_n\) has expectation equal to the cumulant.
+
+For a fixed choice of score factors, use the literal column
+values at their respective profiles. Take \(n\) copies of each
+endpoint and the fair
+assignment bit of \eqref{eq:ym-exact-marked-rough-connection},
+with normalizer \((Z_0 Z_1)^n\). Each long factor in this
+joint weight has constant part \(e^{-2n A_e}\). Its
+nonnegative residual gives a conditional flag of probability
+at most \(4n A_e\), with the original conditional product of
+flag probabilities. One-group weights remain literal, including
+their zeros. At a fixed flag set join the integrated group
+reads of active factors and add the support of each column as
+a joint read. To test a cut between columns, hold the exterior
+assignment fixed. Long factors with disjoint integrated
+reads in the two parts cannot connect them through the fixed
+exterior. Any independent permutations of the replica labels
+on the separate components, within each endpoint's half, preserve
+the flagged weight. All factors use the same permutation on
+all their integrated group reads.
+
+If the columns are disconnected, average independent uniform
+permutations over the components of each side of a nontrivial
+cut within each half. The restriction of each moment partition to a side then
+has a uniform injection of its blocks into the replica labels,
+independent of the injection on the other side. The product
+of the two averages only depends on the restrictions. The sum
+over their cross-cut matchings is zero by
+\path{disconnected_cut_permutation_sum_zero} in
+\ymprob{ReplicaSwitchingMeasure}. This includes two pairs of
+columns as well as a cut isolating one column. The difference of
+the two polynomials uses the indicator of assignment zero,
+compensated by its probability \(1/2\). If the connected columns
+miss the assignment and all their coefficient reads miss \(Q\),
+their values agree at the two profiles as functions of their
+integrated variables. Then exchanging the two endpoint halves
+on the component reverses the polynomial difference. The flagged
+weight and the assignment indicator are preserved. A contact
+whose score reads \(Q\) itself gives a route to the edit.
+Thus only connected columns touching the edit by a score,
+an active factor or a one-group weight can contribute. A score
+with no integrated reads is a constant column and gives zero
+when there is more than one column. For a single endpoint
+the same cut cancellation uses flags with bound \(2n A_e\).
+
+For the uncancelled terms keep
+\(\sum_{j=1}^n[\psi(v^j)+\psi(v'^j)]\) in the paired expectation.
+The other columns have their absolute bounds. Conditional on the
+group values, the probability of any specified distinct flags
+is bounded by the product of their flag envelopes. Taking the
+expectation pays \(2nm\). With
+\(M_n=\sum_{\pi\in\mathcal P([n])}(|\pi|-1)!\), a constant
+\(C_0'=10\max_{1\leq n\leq5}M_n\max_{0\leq k\leq4}|\mathcal P([k])|\)
+covers the cumulant coefficients and the slot partitions.
+This comparison uses the exact normalized parents throughout.
+
+\emph{Counting the supported witnesses.}
+A connected flagged contribution has a connected witness
+containing \(P\), the actual score supports, a subset of active
+long labels and a subset of occupied retained windows.
+Within a traversed rough footprint, choose a connected subset
+of its overlapping windows joining the used reads. At a short
+edit-sensitive factor include the occupied windows reaching
+its short stencil. An edit directly in the marked test patch
+already meets the enlarged \(P\). An active edited long factor
+or a score reading the edit carries its own reads of \(Q\).
+This gives a witness meeting \(Q\) for a comparison.
+For a one-endpoint cumulant the same argument gives the
+witness rooted at \(P\), with no requirement to meet \(Q\).
+The argument uses the read supports of score terms as well as
+their derivative slots. Labels used several times in one
+connection are listed once, except for separate score factors
+whose multiplicity comes from the slot partition.
+
+The log-survival jet is the sum over partitions with coefficients
+\(-(|\pi|-1)!(1-r_a)^{-|\pi|}\) times products of the jets
+\(D_B r_a\). Subtract these expressions by telescoping the products
+and the scalar negative powers. Each term has at most five
+conditional responses, at most four nonempty score blocks and a
+comparison meeting \(Q\). The negative powers cost at most
+\(s_*^{-(k+1)}\), with their finite factorial coefficients.
+For the empty word use the mean-value bound \(s_*^{-1}\).
+All factors have the same marked support \(P\). For a product of
+\(h\leq5\) witness envelopes at the same original exterior,
+keep independent label colors for the \(h\) systems and
+use the actual occurrence inequality
+\[
+ \omega\{\textstyle\bigcup_{j=1}^h J_j\subseteq J\}
+   \leq t_\beta^{|\cup_jJ_j|}
+   \leq\prod_{j=1}^h t_\beta^{|J_j|/5}
+ \quad (t_\beta\leq1).
+\]
+This accounts for overlap of required bad cells across different
+responses. Mark expectations cost \(m^h\leq m\).
+
+For the resulting common, deterministic witness catalogue give
+one weight \(4nA_e\) to a long activation, \(t_\beta^{1/5}\)
+to a retained window, and \(b_{B,e}/\mathcal D_\beta\)
+to a score, with a separate tag for each score block. Multiply
+each label by \(W_{2+s_0/2}\) of its own support. Include a
+single mandatory label with support \(P\) and weight
+\(\lambda/(8e^{\lambda|P|})\) after multiplication by the support
+weight. With the auxiliary size factor \(e^{\lambda|\Sigma|}\),
+the activation rows are bounded by \(25\beta^{-4}\)
+from \eqref{eq:ym-rough-bridge-long-row}. The five colored
+retained-window rows are at most \(\lambda/8\) for sufficiently
+large fixed \(p_0\) and coupling floor, since their support
+and multiplicity cost is \(O((1+\log\beta)^4)\) per window.
+The four score rows total at most \(\lambda/8\) by
+\eqref{eq:ym-rough-bridge-contact-row}. Choose the floor so that
+the total row, including \(P\), is at most \(\lambda\).
+The connected-label sum rooted at the mandatory label is then
+bounded by its weight times \(e^{\lambda|P|}\), by
+\path{sum_connected_weight_meeting_labels_le} in
+\ymcomb{PolymerGas/PlaquetteSmallness}. Undo the root scaling
+and the score scalings. For a fixed slot partition, the tagged
+labels record which score factor supplies each block, so the
+sum of derivative-word envelopes has already been paid by
+the \(b_{B,e}\)'s. The union of the witnesses is connected via
+\(P\). Its size and Steiner length are subadditive under this
+union, and its length is at least \(d_0(P,Q)\). Thus the label
+weights pay \(W_2\) of the union and the displayed distance
+factor. This proves \eqref{eq:ym-rough-bridge-value-four} and
+the log version. For example, take
+\[
+ C_k=C_0'+2\sum_{\pi\in\mathcal P([k])}
+        |\pi|!\,(C_0')^{|\pi|+1}.
+\]
+The analytic bound counts the supports in a majorant. A
+conditional normalized coefficient can read other exterior
+data through its actual partition.
+
+\emph{Moving marked cutoffs in the fixed parent.}
+Allow the mark \(\psi_a\) to depend on the held probes with the
+same declared reads \(P\) at the two profiles. The mark insertion
+inside the log partition now gives
+\[
+ D_I r_a=\sum_{J\subseteq I}\sum_{\pi\in\mathcal P(I\setminus J)}
+       \kappa_{\pi_a}(D_J\psi_a,H_{a,B}:B\in\pi).
+\]
+For each order through four, sum the uniform envelopes
+\(\beta^{-|J|/2}\mathbb E_{\pi_a}|D_{\mathbf w_J}\psi_a|\)
+over its held words in \(P\). Let \(m_*\) bound these sums.
+The fixed-support proof applies with the raw derivative as the
+marked column. Its two endpoint values can differ only if the
+mark reads \(Q\), in which case the mandatory label already
+meets \(Q\). The extra slot subsets cost at most \(16\) per
+conditional response. The value bound therefore has \(16C_k m_*\)
+in place of \(C_k m\); for log survival, replace \(C_0'\) by
+\(16C_0'\) in the constant and \(m\) by \(m_*\max(1,m_*)^4\).
+For a localized product of the original bad cell cutoffs, every
+nonzero term of the raw jet still requires the physical witness
+in each marked cell. The same cutoff derivative and bounded
+stencil count as for retained labels gives
+\(m_*\leq C(1+|P|/p)^4\sup_{a,\mathcal G}\pi_a(\text{all marked witnesses})\).
+This estimate retains the literal parent in the witness probability.
+
+\emph{Scope of the cutoff contacts.}
+The original outer label weights still have the explicit
+Leibniz bounds immediately above. For an inner factor
+\(C_f\) moving under a held rotation, insert its raw derivative
+\(D_B C_f\) in the numerator or in the differentiated partition.
+For example, the reciprocal derivatives have the exact form
+\[
+ D_I Z_a^{-1}=\sum_{\pi\in\mathcal P(I)}
+      (-1)^{|\pi|}|\pi|!Z_a^{-1-|\pi|}
+         \prod_{B\in\pi}D_B Z_a .
+\]
+Write \(\pi_{a,\setminus L}\) for the normalized same parent
+with the touched factors \(L\) omitted. In each raw insertion
+the corresponding relative mass is exactly
+\begin{equation}\label{eq:ym-rough-bridge-moving-cut-charge}
+ \frac{\mathbb E_{\pi_{a,\setminus L}}\prod_{f\in L}|D_{B_f}C_f|}
+      {\mathbb E_{\pi_{a,\setminus L}}\prod_{f\in L}C_f} .
+\end{equation}
+The denominator restores the original \(Z_a\). A local bound
+for this ratio, with the read supports and occupied witnesses of
+the touched factors, would allow those contacts to enter the
+witness sum. Fixed angular-cap restoration
+ratios for eligible parents can be compared by subtracting
+the two log-survival differences, with every partition
+retained. A uniform relative price for moving inner cutoff
+contacts needs an additional estimate. For example the two
+scalar weights \(\varepsilon^5\) and \((s_+)^5\), on
+\(|s|\leq1\), have bounded raw derivatives through order four
+and a positive sum for \(\varepsilon>0\). At \(s=\varepsilon\)
+the normalized mass of the second state is \(1/2\) and its
+derivative is \(5/(4\varepsilon)\). The needed Wilson bound
+must control the derivative insertion relative to the actual
+partition. The averaged witness estimate and the uncut
+isolated-core comparison address different factors of the
+frozen activity.
 
 \paragraph{Isolated reverse cores with their affine source debit.}
 \label{par:ym-isolated-core-source-debit}
@@ -68645,6 +68937,12 @@ connected mass. Equations
 \eqref{eq:ym-exact-marked-rough-connection}--\eqref{eq:ym-rough-bridge-averaged-cap}
 use these identities analytically with the exact two exterior laws
 and the actual retained physical label price.
+\path{disconnected_cut_permutation_sum_zero} in
+\ymprob{ReplicaSwitchingMeasure} checks the cumulant cancellation
+with independent permutations on the two sides. The analytic
+application \eqref{eq:ym-rough-bridge-value-four} treats the first
+four ordered conditional responses with fixed inner cutoff factors
+and the same retained average.
 \path{complete_affine_source} and \path{log_real_affine_source_moment}
 in \ymlean{WilsonAnnularComparison} give the moving minimum and real
 determinant for the full quadratic source with Hermitian Hessian.
@@ -71894,6 +72192,13 @@ components from the exact product-ball interior, a chart-failure
 mask and conditional winding activations. The two densities may differ by
 arbitrary nonnegative local factors. Both factors stay in the
 paired weight and are fixed by switches away from their support.
+Equation~\eqref{eq:ym-rough-bridge-value-four} uses finite replica
+permutations with the cumulant partition formula of
+Brillinger~\cite[Eq.~(4)]{brillinger-conditioning}. The latter
+uses the joint moments through the order of the cumulant.
+Here the columns are bounded at each finite volume. The compact
+group application uses the supported pressure rows and the actual
+retained pattern price to bound the surviving terms.
 Van den Berg and Maes \cite{vandenberg-maes}, Theorem~1 and
 Corollary~1, treat a Markov field with a finite state set on a finite
 or countably infinite locally finite graph. For a finite region and

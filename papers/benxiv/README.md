@@ -2048,9 +2048,11 @@ Across a shared regular annulus the exact exterior terms have analytic
 spatial response bounds through order four. A relative kernel product
 comparison preserves the small cap-failure factor.
 [Replica switching](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
-retains the mark in the connection bound. The analytic comparison
-charges rough bridges by their physical cell labels in the actual
-retained average. At a fixed next target, the full affine source
+retains the mark in the connection bound and checks cancellation of
+disconnected cumulant cuts after independent replica permutations.
+The analytic comparison gives four ordered responses of the exact
+conditional cap law at prescribed rough footprints with fixed inner
+cutoffs, using the physical label price in the actual retained average. At a fixed next target, the full affine source
 debit gives an analytic four-response price for an isolated
 reverse core in the larger thermal collar. Lean verifies the
 change of Gaussian minimum, the determinant and the scalar

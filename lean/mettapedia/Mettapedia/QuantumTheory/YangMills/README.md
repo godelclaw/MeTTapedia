@@ -5582,10 +5582,13 @@ the relative failure-probability bound under an annular comparison.
 The analytic application screens the exact exterior cap and tilt
 responses through order four across a shared regular annulus.
 [Replica switching](../../ProbabilityTheory/ReplicaSwitchingMeasure.lean)
-keeps the mark envelope inside the connected probability. For prescribed
-rough footprints with thermal terminal collars, the analytic application
-bounds the connected cap response in the actual retained average using
-the occupied physical labels and the exact conditional normalizers.
+keeps the mark envelope inside the connected probability.
+`disconnected_cut_permutation_sum_zero` checks cancellation under
+independent uniform replica permutations. At prescribed rough footprints
+with thermal terminal collars and fixed inner cutoffs, the analytic
+application bounds all four ordered cap responses using the occupied
+physical labels in the actual retained average and the exact conditional
+normalizers.
 For isolated reverse cores, `complete_affine_source` keeps the full
 quadratic source Hessian and computes the change of minimum.
 `log_real_affine_source_moment` gives the remaining determinant.
