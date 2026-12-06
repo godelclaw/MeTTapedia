@@ -3,6 +3,7 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mettapedia.ProbabilityTheory.BoundedTiltComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentSourceGeometry
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropyLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalHistory
@@ -1620,17 +1621,19 @@ private lemma boundaryNoiseLoad_nonneg {α β : ℝ} (hα : 0 < α) (hβ : 0 ≤
   unfold boundaryNoiseLoad pinLaplaceEntropy
   positivity
 
-/-- A local exponential moment in the whole, normalized pinned Haar law.
-Neither the retained field nor the pins need a pointwise small-field cap.
-The bound retains their actual spatial load. -/
-theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < α)
+private theorem product_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < α)
     (hβ : 0 < β) (n j : ℕ) (V : Field n) (P S : Finset (NoiseIndex n j))
-    (b : NoiseConfig n j) :
-    (∫ w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w)
-       ∂pinnedLaw n j β α V P b) ≤
+    (b : NoiseConfig n j) (ν : NoiseIndex n j → Measure SU2)
+    [∀ i, IsProbabilityMeasure (ν i)]
+    (hRatio : ∀ i,
+      (∫ w, Real.exp (-(β*curvedNoiseSourceRate α j)*potential w) ∂ν i) ≤
+        Real.exp (pinLaplaceEntropy n j β α P b i)*
+          (∫ w, Real.exp (-(β*upperCostFactor α)*potential w) ∂ν i)) :
+    (∫ w, Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w)
+       ∂productLaw n j β α V ν) ≤
       Real.exp (∑ k ∈ S,localNoiseEntropy n j β α V P b k) := by
   by_cases hS : S.Nonempty
-  · let μ := pinnedLaw n j β α V P b
+  · let μ := productLaw n j β α V ν
     let a := β*curvedNoiseSourceRate α j
     let ε := curvedShellFraction α j
     let η := curvedShellSpatialRate α j
@@ -1656,17 +1659,6 @@ theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < �
       simpa only [inv_mul_cancel₀ he.ne'] using h
     have hm : 0 ≤ m := div_nonneg (by linarith only [hv1]) ha.le
     have ham : a*m = 2*v := by dsimp only [m]; field_simp [ha.ne']
-    have hRatio (i : NoiseIndex n j) :
-        (∫ w,Real.exp (-a*potential w) ∂pinnedReference P b i) ≤ Real.exp (K i)*
-          (∫ w,Real.exp (-(β*upperCostFactor α)*potential w) ∂pinnedReference P b i) := by
-      let u := if i ∈ P then β*potential (b i) else 0
-      have hu : 0 ≤ u := by
-        dsimp only [u]
-        split_ifs
-        · exact mul_nonneg hβ.le (potential_bounds (b i)).1
-        · exact le_rfl
-      exact pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
-        (curvedNoiseSourceRate_le_upper hα j) hβ n j P b hu i (fun hi => by simp [u,hi])
     obtain ⟨R,hR⟩ := shellSet_exhausts n j S hS
     have hcover := fun w => find_quiet_shell n j S hR he.le w (m:=m)
     have hShell (r : ℕ) (_ : r ∈ range (R+1)) :
@@ -1674,7 +1666,7 @@ theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < �
           Real.exp (-v*(1+ε)^r) := by
       let D := shellSet n j S r
       have h := integrated_curved_quiet_shell_mark_le_factorwise hα hβ n j V
-        (pinnedReference P b) K hRatio D ((1+ε)^r*m) L
+        ν K hRatio D ((1+ε)^r*m) L
         (fun w => mul_le_mul_of_nonneg_left (selectedPotential_le (subset_shellSet n j S r) w) ha.le)
       apply h.trans (Real.exp_le_exp.mpr ?_)
       have hd := referenceDebit_collar_le_sum n j V D
@@ -1708,6 +1700,122 @@ theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < �
     rw [heq]
     linarith only [hcard]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hS,selectedPotential]
+
+private theorem pinned_laplace_ratio_with_boundary {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (n j : ℕ) (P : Finset (NoiseIndex n j)) (b : NoiseConfig n j)
+    (i : NoiseIndex n j) :
+    (∫ w, Real.exp (-(β*curvedNoiseSourceRate α j)*potential w) ∂pinnedReference P b i) ≤
+      Real.exp (pinLaplaceEntropy n j β α P b i)*
+        (∫ w, Real.exp (-(β*upperCostFactor α)*potential w) ∂pinnedReference P b i) := by
+  let u := if i ∈ P then β*potential (b i) else 0
+  have hu : 0 ≤ u := by
+    dsimp only [u]
+    split_ifs
+    · exact mul_nonneg hβ.le (potential_bounds (b i)).1
+    · exact le_rfl
+  exact pinned_root_laplace_ratio (curvedNoiseSourceRate_pos hα j)
+    (curvedNoiseSourceRate_le_upper hα j) hβ n j P b hu i (fun hi => by simp [u,hi])
+
+/-- A local exponential moment in the full normalized pinned Haar law,
+with the actual spatial load of the retained and held values. -/
+theorem pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (n j : ℕ) (V : Field n) (P S : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) :
+    (∫ w,Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w)
+       ∂pinnedLaw n j β α V P b) ≤
+      Real.exp (∑ k ∈ S,localNoiseEntropy n j β α V P b k) :=
+  product_local_exponential_moment_with_boundary hα hβ n j V P S b
+    (pinnedReference P b) (pinned_laplace_ratio_with_boundary hα hβ n j P b)
+
+/-- Conditioning the exact pinned law on angular caps on any subset of its
+free roots preserves the same local moment and spatial boundary load. The
+caps are potential sublevels, so they decrease the single-root precision
+ratio used in the shell comparison. -/
+theorem capped_pinned_local_exponential_moment_with_boundary {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (n j : ℕ) (V : Field n) (P S C : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) (r : NoiseIndex n j → ℝ) (hCP : Disjoint C P)
+    (hr : ∀ i ∈ C, 0 < r i) :
+    let s (i : NoiseIndex n j) : Set SU2 :=
+      if i ∈ C then { v | potential v < r i } else Set.univ
+    (∫ w, Real.exp (β*curvedNoiseSourceRate α j*selectedPotential S w)
+        ∂_root_.ProbabilityTheory.cond (pinnedLaw n j β α V P b) (Set.univ.pi s)) ≤
+      Real.exp (∑ k ∈ S,localNoiseEntropy n j β α V P b k) := by
+  intro s
+  let μ := pinnedReference P b
+  let ν (i : NoiseIndex n j) := _root_.ProbabilityTheory.cond (μ i) (s i)
+  have hpotential : Continuous (SU2WilsonBlockIntegration.potential : SU2 → ℝ) := by fun_prop
+  have hs (i : NoiseIndex n j) : MeasurableSet (s i) := by
+    dsimp only [s]
+    split_ifs
+    · exact measurableSet_lt hpotential.measurable measurable_const
+    · exact MeasurableSet.univ
+  have hpos (i : NoiseIndex n j) : 0 < μ i (s i) := by
+    by_cases hi : i ∈ C
+    · have hnot : i ∉ P := fun hp => (Finset.disjoint_left.mp hCP) hi hp
+      simp only [s,hi,ite_true,μ,pinnedReference,hnot,ite_false]
+      exact (isOpen_lt hpotential continuous_const).measure_pos volume
+        ⟨1,by simpa only [Set.mem_ofPred_eq,potential_one] using hr i hi⟩
+    · simp [s,hi]
+  let (i : NoiseIndex n j) : IsProbabilityMeasure (ν i) :=
+    _root_.ProbabilityTheory.cond_isProbabilityMeasure (hpos i).ne'
+  have hcond : _root_.ProbabilityTheory.cond (pinnedLaw n j β α V P b) (Set.univ.pi s) =
+      productLaw n j β α V ν := by
+    unfold pinnedLaw productLaw
+    rw [cond_normalizedLaw _ _ (fixedWeight_pos n j β α V) (MeasurableSet.univ_pi hs),
+      cond_pi_rectangle (pinnedReference P b) s hs]
+  rw [hcond]
+  apply product_local_exponential_moment_with_boundary hα hβ n j V P S b ν
+  intro i
+  by_cases hi : i ∈ C
+  · let a := β*curvedNoiseSourceRate α j
+    let d := β*upperCostFactor α
+    let f (v : SU2) := Real.exp (-a*potential v)
+    let g (v : SU2) := Real.exp (-d*potential v)
+    have had : a ≤ d := mul_le_mul_of_nonneg_left (curvedNoiseSourceRate_le_upper hα j) hβ.le
+    have hc : (∫ v in s i, f v ∂μ i)*(∫ v, g v ∂μ i) ≤
+        (∫ v in s i, g v ∂μ i)*(∫ v, f v ∂μ i) := by
+      rw [show s i = {v : SU2 | SU2WilsonBlockIntegration.potential v < r i} by simp [s,hi]]
+      exact Mettapedia.ProbabilityTheory.BoundedTiltComparison.energy_cap_partition_cross_le
+        (μ i) _ hpotential.measurable had (ci _ (by fun_prop : Continuous f))
+        (ci _ (by fun_prop : Continuous g))
+    have hp : 0 < (μ i).real (s i) := ENNReal.toReal_pos (hpos i).ne' (measure_ne_top _ _)
+    rw [← integral_cond_mul (hs i) f, ← integral_cond_mul (hs i) g] at hc
+    have hcross : (∫ v, f v ∂ν i)*(∫ v, g v ∂μ i) ≤
+        (∫ v, g v ∂ν i)*(∫ v, f v ∂μ i) :=
+      (mul_le_mul_iff_right₀ hp).mp (by simpa only [mul_assoc, ν] using hc)
+    have hg : 0 < ∫ v, g v ∂μ i :=
+      partition_pos (μ i) ⟨g,by fun_prop⟩ (fun _ => Real.exp_pos _)
+    have hgcap : 0 ≤ ∫ v, g v ∂ν i := integral_nonneg (fun _ => Real.exp_nonneg _)
+    apply (mul_le_mul_iff_left₀ hg).mp
+    change (∫ v, f v ∂ν i)*(∫ v, g v ∂μ i) ≤
+      (Real.exp (pinLaplaceEntropy n j β α P b i)*(∫ v, g v ∂ν i))*(∫ v, g v ∂μ i)
+    refine hcross.trans ((mul_le_mul_of_nonneg_left
+      (pinned_laplace_ratio_with_boundary hα hβ n j P b i) hgcap).trans_eq ?_)
+    ring
+  · simpa only [ν,s,hi,ite_false,_root_.ProbabilityTheory.cond_univ] using
+      pinned_laplace_ratio_with_boundary hα hβ n j P b i
+
+/-- The arbitrary-boundary moment pays a prescribed large mass on any
+selected set, using the same normalized pinned Haar measure. -/
+theorem pinned_potential_tail_with_boundary {α β : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (n j : ℕ) (V : Field n) (P S : Finset (NoiseIndex n j))
+    (b : NoiseConfig n j) (m : ℝ) :
+    (pinnedLaw n j β α V P b).real {w | m ≤ selectedPotential S w} ≤
+      Real.exp ((∑ k ∈ S,localNoiseEntropy n j β α V P b k) -
+        β*curvedNoiseSourceRate α j*m) := by
+  let μ := pinnedLaw n j β α V P b
+  let a := β*curvedNoiseSourceRate α j
+  have ha : 0 ≤ a := mul_nonneg hβ.le (curvedNoiseSourceRate_pos hα j).le
+  have hI : Integrable (fun w => Real.exp (a*selectedPotential S w)) μ :=
+    ci μ (by fun_prop)
+  have h := _root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf m ha hI
+  unfold _root_.ProbabilityTheory.mgf at h
+  refine h.trans ((mul_le_mul_of_nonneg_left
+    (pinned_local_exponential_moment_with_boundary hα hβ n j V P S b) (Real.exp_nonneg _)).trans_eq ?_)
+  rw [← Real.exp_add]
+  congr 1
+  dsimp only [a]
+  ring
 
 /-- The retained and held charge in the rooted moment, in classical units. -/
 def classicalBoundaryLoad (n j : ℕ) (α : ℝ) (V : Field n) (P : Finset (NoiseIndex n j))

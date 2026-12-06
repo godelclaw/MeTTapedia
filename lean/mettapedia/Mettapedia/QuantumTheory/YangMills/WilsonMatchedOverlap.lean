@@ -60,35 +60,38 @@ def axialLaplacian (h : Current → ℚ) (x : Current) : ℚ := 2*h x - h (x-1) 
 /-- Inverse of the one-step kinetic filter, applied to the auxiliary profile. -/
 def currentProfile (h : Current → ℚ) (x : Current) : ℚ := h x + axialLaplacian h x / 8
 
-def IsCalibrated (B : Layers) (h : Current → ℚ) : Prop :=
+def IsCalibratedOn (b : Current → ℚ) (B : Layers) (h : Current → ℚ) : Prop :=
   (∀ x, halfCoordinate 3 x ∈ B →
     axialLaplacian h x + (currentProfile h x + currentProfile h (mate (n := 3) x))/2 = 0) ∧
-  (∀ x, halfCoordinate 3 x ∉ B → currentProfile h x = held x)
+  (∀ x, halfCoordinate 3 x ∉ B → currentProfile h x = b x)
+
+abbrev IsCalibrated (B : Layers) (h : Current → ℚ) : Prop := IsCalibratedOn held B h
 
 theorem trial_profile : ∀ x, currentProfile trialAux x = held x := by decide +kernel
 
 theorem left_calibrated : IsCalibrated leftSlab leftAux := by
-  unfold IsCalibrated
+  unfold IsCalibrated IsCalibratedOn
   decide +kernel
 
 theorem right_calibrated : IsCalibrated rightSlab rightAux := by
-  unfold IsCalibrated
+  unfold IsCalibrated IsCalibratedOn
   decide +kernel
 
 theorem overlap_calibrated : IsCalibrated (leftSlab ∩ rightSlab) overlapAux := by
-  unfold IsCalibrated
+  unfold IsCalibrated IsCalibratedOn
   decide +kernel
 
 theorem union_calibrated : IsCalibrated (leftSlab ∪ rightSlab) unionAux := by
-  unfold IsCalibrated
+  unfold IsCalibrated IsCalibratedOn
   decide +kernel
 
 /-- The stationary certificate concerns the full quadratic fiber. -/
-theorem quadratic_minimum {B : Layers} {h : Current → ℚ} (hB : IsCalibrated B h)
+theorem quadratic_minimum_on {b : Current → ℚ} {B : Layers} {h : Current → ℚ}
+    (hB : IsCalibratedOn b B h)
     (A : Link 4 (doubleIndex (doubleIndex 3)) → ℝ)
     (U : Link 4 (doubleIndex 3) → ℝ)
     (hpin : ∀ l : Link 4 (doubleIndex 3), l.2 = 1 → halfCoordinate 3 (l.1 0) ∉ B →
-      U l = (held (l.1 0) : ℝ)) :
+      U l = (b (l.1 0) : ℝ)) :
     let a : Current → ℝ := fun x => (h x : ℝ)
     let c := axisOne (coarseProfile (1/8) a)
     softCost c (axisOne (fineProfile a)) +
@@ -106,6 +109,18 @@ theorem quadratic_minimum {B : Layers} {h : Current → ℚ} (hB : IsCalibrated 
   · intro l hl' hB'
     rw [← hc, hB.2 _ hB']
     exact hpin l hl' hB'
+
+theorem quadratic_minimum {B : Layers} {h : Current → ℚ} (hB : IsCalibrated B h)
+    (A : Link 4 (doubleIndex (doubleIndex 3)) → ℝ)
+    (U : Link 4 (doubleIndex 3) → ℝ)
+    (hpin : ∀ l : Link 4 (doubleIndex 3), l.2 = 1 → halfCoordinate 3 (l.1 0) ∉ B →
+      U l = (held (l.1 0) : ℝ)) :
+    let a : Current → ℝ := fun x => (h x : ℝ)
+    let c := axisOne (coarseProfile (1/8) a)
+    softCost c (axisOne (fineProfile a)) +
+        4*MaxwellAveragedGap.mass (MaxwellAveragedBlock.block (n := 3) c) ≤
+      softCost U A + 4*MaxwellAveragedGap.mass (MaxwellAveragedBlock.block (n := 3) U) :=
+  quadratic_minimum_on hB A U hpin
 
 private def filterColumn : Current → ℚ :=
   profile 576180 ![470449, 47525, 4801, 485, 49, 5, 1, 5, 49, 485, 4801, 47525]
@@ -160,6 +175,31 @@ theorem union_pressure : (986/100000000 : ℚ) < pressure unionAux := by decide 
 theorem mixed_pressure :
     (37/1000000000 : ℚ) <
       pressure unionAux + pressure overlapAux - pressure leftAux - pressure rightAux := by
+  decide +kernel
+
+/-- A remote held pair with opposite, unequal Cartan angles. -/
+def signedHeld (x : Current) : ℚ := if x = 10 then -1 else if x = 11 then 2/3 else 0
+
+def signedTrialAux : Current → ℚ :=
+  profile 1728540 ![80647, 8147, 823, 83, 7, -13, -137, -1357, -13433,
+    -132973, -1316297, 798323]
+
+def signedLeftAux : Current → ℚ :=
+  profile 16892805036 ![788438007, 82440539, 35967383, 9863515, 4128935,
+    412987, -1284329, -13256277, -131278441, -1299528133, -12864002889, 7801939531]
+
+theorem signed_trial_profile : ∀ x, currentProfile signedTrialAux x = signedHeld x := by
+  decide +kernel
+
+theorem signed_left_calibrated : IsCalibratedOn signedHeld leftSlab signedLeftAux := by
+  unfold IsCalibratedOn
+  decide +kernel
+
+/-- Changing the remote held pair can reverse the sign of the slab
+normalization pressure. The defect increases from the erased trial to the
+classical stationary tangent in this calibration. -/
+theorem signed_left_defect_increase :
+    (4/10000000 : ℚ) < defectQuartic signedLeftAux - defectQuartic signedTrialAux := by
   decide +kernel
 
 private def pairSum (h : Current → ℚ) (x : ZMod 6) : ℚ :=
