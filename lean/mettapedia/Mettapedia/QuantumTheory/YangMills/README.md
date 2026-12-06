@@ -5473,6 +5473,17 @@ and increment estimates and the exact time-weighted spectral sum in
 The gradient projection and fractional inverse estimates are analytic.
 The stationary sourced mass after restoration and the signed compact
 sector sum remain open.
+[SU2WilsonOutgoingInfluence](SU2WilsonOutgoingInfluence.lean) gives the
+normalized law after the retained curvature tilt shifts a one-link
+quaternion center. Its inverse-length Lipschitz bound gives an analytic
+influence row at most `6/23` on links with path mean at least one half,
+with arbitrary outgoing pins. The outgoing thermal mark and the
+normalized local source increment are bounded for every current
+field by a spatial load on its actual Wilson plaquettes. An explicit
+central sign field makes every path mean zero and defeats a
+pointwise all-center influence contraction. Averaging the spatial load
+under the actual current marginal with its extensive current tilt
+remains the normalized mass obligation.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

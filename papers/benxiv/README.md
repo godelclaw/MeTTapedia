@@ -2037,6 +2037,13 @@ law with inhomogeneous current and outgoing tilts. Lean verifies the
 Gaussian pairing bounds and time-weighted spectral sum. Restoration at
 the compact stationary sourced law and the signed sector estimate
 remain open.
+In the compact outgoing conditional, Lean identifies the shifted
+one-link center and bounds its normalized Haar response. This gives
+an analytic local source increment at arbitrary allowed outgoing
+weights, with a volume-uniform spatial load on the current Wilson
+plaquettes. A central sign family rules out a uniform influence
+contraction across all incoming means. The remaining comparison
+averages the new load under the actual sourced current marginal.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

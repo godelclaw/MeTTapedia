@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1881e3a59928b24bcd45554ab0ca395014aabf2/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d505c46631e095260c8c912169d9c62b786cac35/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -51639,6 +51639,244 @@ and fractional inverse estimates above are analytic. The analogous
 time bound for the compact conditional law with the true regional
 weights remains required in \eqref{eq:ym-sourced-mixed-increment}.
 
+\paragraph{Local response under the compact outgoing conditional.}
+\label{par:ym-compact-outgoing-influence}
+Fix a current field \(U\), width \(4\beta\), and nonnegative
+outgoing plaquette weights \(\vartheta_y\leq1/72\). Write \(K_{\vartheta,U}\)
+for the outgoing conditional density
+\[
+ Z_\vartheta(U)^{-1}
+ \prod_e \rho_{4\beta}(M_e,V_e)\,
+ \exp\!\left(\beta\sum_y\vartheta_y\psi(V_y)\right),
+ \qquad M_e=\operatorname{mean}(U)_e,
+\]
+where \(Z_\vartheta(U)\) integrates this numerator against product
+Haar and \(V_y\) denotes the ordered holonomy. At a single link \(e\),
+given the other links, its exact conditional is \(\rho_1(h_e,\cdot)\)
+with
+\[
+ h_e=4\beta M_e-\beta\sum_{y\ni e}\vartheta_y q_{ye}(V).
+\]
+The unit quaternion \(q_{ye}\) is the oriented staple defined by
+\(\psi(V_y)=1-\langle V_e,q_{ye}(V)\rangle\). It depends on the
+other three links of \(y\). This follows by cyclicity of the scalar
+part and the inversion invariance of \(\psi\), keeping the product
+order. The constant term in the exponent cancels with the actual
+one-link partition. \path{outgoing_star_expectation_eq} in
+\ymlean{SU2WilsonOutgoingInfluence} proves the normalized identity.
+Six incident plaquettes give an exponent perturbation of norm at most
+\(\beta/12\).
+
+\emph{Influence on full-Haar good links.}
+For any real chord-Lipschitz \(f\) with constant \(L_f\) and
+\(\|h\|,\|h'\|\geq m\geq1664\), the difference of its two
+\(\rho_1\) expectations is at most \(2 L_f\|h-h'\|/m\).
+In polar coordinates the angular contribution costs
+\(L_f\|\widehat h-\widehat h'\|\leq L_f\|h-h'\|/m\) by Haar
+translation and the polar chord inequality. The radial derivative
+is the covariance with the scalar quaternion coordinate. At radius
+\(r\) it can be written using \(f(z)-f(1)\) and the centered scalar
+coordinate. If \(D=\|z-1\|\) and \(d\) is the centered scalar, then
+\(D|d|\leq D^2/32+8 d^2\). The exact radial bounds
+\(\mathbb E D^2\leq16/r\) and \(\mathbb E d^2\leq104/r^2\)
+give \(L_f/r\) for the radial derivative at \(r\geq1664\).
+These estimates are proved in \path{linkExpectation_sub_le}.
+
+Use the retained link graph with adjacency when two distinct links
+belong to one plaquette. Define the symmetric matrix \(A\) by
+\(A_{ef}=(12/23)\sum_{y\supset\{e,f\}}\vartheta_y\) for \(e\ne f\)
+and zero diagonal. Its row sum is at most \(r_0=3/23\). At
+\(\|M_e\|\geq1/2\), the exponent radius is at least \(23\beta/12\)
+on the full outgoing fiber. For \(\beta\geq1024\), a change of
+neighbor \(f\) costs at most \(2A_{ef}\) times its chord times the
+test's \(e\)-coordinate Lipschitz constant, by
+\path{regular_outgoing_site_sub_le}. In this step the change of
+one neighbor in a staple is a quaternion isometry.
+
+Let \(G\) be any set of good links and pin its complement to arbitrary
+outgoing values. Let \(\delta_e F\) denote the chord Lipschitz
+constant of a real test \(F\) in coordinate \(e\).
+A random-scan resampling of the good links sends these budgets on
+\(G\) to at most
+\(\bigl((1-|G|^{-1})I+|G|^{-1}(2A_{GG})^*\bigr)\delta_G F\).
+This follows by changing the exterior coordinate in the integrand
+and in the one-link conditional separately. The sum of the budgets
+contracts, so oscillation on \(G\) tends to zero under iteration.
+The pinned Gibbs law is invariant, since each step resamples one
+exact conditional. For two laws with the same good centers and
+incident weights and with exterior values differing by chords
+\(b_j\), telescope their expectation difference along this
+random scan. The one-step error is bounded by the current
+test budgets paired with \(2A_{G,G^c} b/|G|\). Hence the full
+interior comparison matrix is
+\((I-2A_{GG})^{-1}2A_{G,G^c}\). For tests reading pins, also add
+their direct coordinate variation on \(G^c\). If \(G\) is empty
+this direct variation is the entire comparison.
+This is the finite single-site comparison resolvent of
+Rebeschini and van Handel~\cite[Corollary~2.6]{rebeschini-vanhandel},
+applied here through the explicit normalized kernel estimates.
+
+In particular one can truncate the outgoing integral to a graph
+ball of radius \(R\) about the reads of \(F\) by using prescribed
+exterior pins and keeping every plaquette that meets the ball.
+Use as \(G\) the good links in the ball, disintegrating both laws
+over all other links. The error is at most
+\[
+ \frac{2\sum_e\delta_e F}{1-r}
+ \left(r^{R+1}
+      +\sum_{j\in \mathcal B_0(U)\ {\rm in\ ball}}r^{d(\operatorname{supp}F,j)}\right),
+ \qquad
+ r=6/23,\quad \mathcal B_0(U)=\{j:\|M_j\|<1/2\}.
+\]
+Indeed only walks of length at least the distance to the changed
+pin contribute, successive total weights cost \(r^k\),
+and each pin chord is at most two. This estimate compares two
+actual normalized outgoing integrals for every input \(U\).
+
+The same calculation bounds the good-link contribution to a
+covariance. At fixed pins, the one-link covariance of two tests is
+at most \((192/(23\beta))\delta_e F\delta_e G'\) in absolute value.
+Use the two-draw covariance identity and the second moment of
+the chord to the full conditional center, at most
+\(16/(23\beta/12)\) by \path{integral_chord_sq_le}.
+The covariance decrement for a random scan is the average of these
+one-link conditional covariances. Summing its telescoping series
+gives the pinned bound
+\((192/(23\beta))\,\delta_G F^{\mathsf T}
+(I-2A_{GG})^{-1}\delta_G G'\).
+For \(G=\mathcal B_0(U)^c\), the unconditional outgoing covariance still
+contains the covariance of the two pinned means under the actual
+bad-link marginal. In the compact stationary variation this
+applies with \(G'(V)=\mathbb E[B_p(U)\mid V]\) and with
+\(F=T^kJ_y\), since the pairing with \((I-T)F\) is the outgoing
+conditional covariance averaged over the actual current marginal.
+The evolved test budgets and the remaining marginal pairing still
+need control in that average.
+
+\emph{An unrestricted conditional source increment.}
+There is a direct thermal bound even at small path means.
+Let \(a_e=(\mathbb E_{K_{\vartheta,U}}\|V_e-\widehat M_e\|^2)^{1/2}\).
+The chosen unit polar fallback applies at zero. Write \(k_e\)
+for the incident weight sum and \(\chi_y\) for the plaquette chord
+of the polar field. At a good link compare \(h_e\) with
+\(H_e=(4\beta\|M_e\|-\beta k_e)\widehat M_e\).
+Both norms are at least \(23\beta/12\).
+Changing the other three links in a staple to their polar values
+costs the sum of those chords, and the remaining staple chord
+to \(\widehat M_e\) is \(\chi_y\). Thus the polar chord estimate,
+the one-link thermal moment and the \(L^2\) triangle inequality give,
+for every \(\beta>0\),
+\[
+ a_e \leq
+ \sqrt{\frac{192}{23\beta}}+
+ \frac{12}{23}\sum_{y\ni e}\vartheta_y\chi_y+
+ 2\mathbf 1_{\mathcal B_0(U)}(e)+\sum_f A_{ef}a_f .
+\]
+At a bad link this follows from \(a_e\leq2\). In particular all bad
+links are integrated under the same \(K_{\vartheta,U}\).
+Let \(\bar A\) use the weights \(1/72\) on every plaquette and set
+\(R_0=(I-\bar A)^{-1}\). It dominates the Neumann inverse for \(A\)
+entrywise and has row and column sums at most \(1/(1-r_0)\).
+Solve the inequality with this inverse and square by
+Cauchy--Schwarz in each row. Split the three source terms in
+the square, and use \(k_e\leq1/12\).
+
+For the resulting fine-field bound write \(\mathcal N_e\) for
+\path{meanCurvatureNeighborhood} and \(\mathcal D_y\) for
+\path{backwardPlaquettes}. Set \(C_D=4194400\) and \(C_N=524288\).
+The polar field has zero soft gap, so
+\(\chi_y^2=2\psi(\widehat M_y)\leq2C_D\sum_{z\in\mathcal D_y}\psi(U_z)\)
+by the local potential bound in \ymlean{WilsonAveragedSmallLarge}.
+\path{low_mean_has_local_curvature} gives
+\(\mathbf 1_{\mathcal B_0(U)}(e)\leq C_N\sum_{z\in\mathcal N_e}\psi(U_z)\), using
+the chord threshold \(1/512\). Since the outgoing plaquette
+chord costs at most the polar chord plus its four link deviations,
+its square pays five times their squared sum. This proves
+\begin{equation}\label{eq:ym-outgoing-tilted-local-moment}
+ \beta\mathbb E_{K_{\vartheta,U}}\psi(V_y)
+ \leq 332+\beta\sum_z D_{yz}\,\psi(U_z),
+\end{equation}
+where the nonnegative matrix \(D\) is
+\[
+ D_{yz}=5C_D\mathbf 1_{z\in\mathcal D_y}
+ +\frac{15}{2(1-r_0)}
+   \sum_{e\in y}\sum_f (R_0)_{ef}
+      \left(\frac{C_D}{3\cdot23^2}\sum_{p\ni f}\mathbf 1_{z\in\mathcal D_p}
+          +4C_N\mathbf 1_{z\in\mathcal N_f}\right).
+\]
+The thermal constant before rounding is
+\((5/2)\cdot4\cdot(3/(1-r_0))\cdot(192/23)/(1-r_0)=331.2\).
+The support bounds for \(\mathcal D_y\) and \(\mathcal N_e\) are \(1028\) and \(256\),
+and their incidences on a fine plaquette are at most \(65537\)
+and \(1024\). Together with the row and column bounds of \(R_0\)
+and the four and six face-link incidences, these bound both
+matrix sums of \(D\) before volume. The bound is spatial as well.
+Each step of \(\bar A\) moves at most one unit in retained torus
+sup distance, and the local neighborhoods lie within four units of their anchors.
+Indeed a retained face shifts its link bases at most one unit,
+the two translated fine links move at most two fine units from the
+doubled base, and the link neighborhood has fine radius two. Exponentially weighted row and column
+sums of \(R_0\) at rate \(\log 2\) cost at most \(1/(1-2r_0)\).
+
+For any additional nonnegative weights \(t_y\) such that
+\(\vartheta_y+t_y\leq1/72\), integrate the derivative of the
+actual outgoing log partition along the line from \(\vartheta\)
+to \(\vartheta+t\). The derivative is the expectation of the added
+plaquette marks under that same outgoing conditional. Consequently
+\begin{equation}\label{eq:ym-outgoing-tilted-source-increment}
+ 0\leq \log\frac{Z_{\vartheta+t}(U)}{Z_\vartheta(U)}
+ \leq 332\sum_y t_y+\beta\sum_z (D^{\mathsf T}t)_z\psi(U_z).
+\end{equation}
+This gives a bound for a local increment at arbitrary allowed
+outgoing baseline weights, with both partitions retained.
+In particular, at zero baseline and \(t=uL_M\), restoring the
+outgoing factor in \eqref{eq:ym-sourced-mixed-increment} can be
+paid by the source moment of \(D^{\mathsf T}L_M\) under the true
+current law proportional to \(e^{\lambda B}\). The constant
+term costs \(332u h_1|M|\). The remaining required bound is
+\[
+ \log \mathbb E_{\nu_\lambda}
+   \exp\!\left(u\beta\sum_z(D^{\mathsf T}L_M)_z\psi(U_z)\right)
+ \leq C u |M|
+\]
+with \(C\) before volume and the sources. The original unsourced
+law pays such loads by its fractional source estimate. The current
+sourced law has its own normalization, and that normalized
+comparison remains open.
+
+\emph{Why the small-center term matters.}
+For every retained side \(L\geq3\), on the even fine torus use the
+central sign \(U(x,\mu)=(-1)^{x_\mu x_{\mu+1}}\), with the successor
+direction taken modulo four and parities taken modulo two.
+At the two endpoints of any coarse link the connector signs agree
+by two-periodicity. The middle two signs at corner \(\varepsilon\)
+multiply to \((-1)^{\varepsilon_{\mu+1}}\), giving exactly eight of
+each sign in every true ordered path mean. Hence all \(M_e=0\).
+At a retained link \(e\) incident to a strictly positive weight,
+choose a face \(y\) of maximal incident weight \(a>0\).
+The six staple directions can be prescribed by setting their
+distinct opposite links. Choose the staple of \(y\) along a unit
+imaginary quaternion, the other staples with signs along an
+orthogonal unit imaginary direction and total signed weight
+of magnitude at most \(a\). The signs can be chosen successively
+to minimize the absolute sum. Each of the other three links of
+\(y\) occurs only in that staple among the six. Flipping its central
+sign reverses the selected staple, so the two exponent centers
+have equal radius \(s\geq\beta a\) and normalized directions
+at chord distance at least \(\sqrt 2\).
+The means of \(\rho_1\) are \(\operatorname{radialMean}(s,1)\)
+times those directions by \path{meanQ_eq_polar}.
+A unit linear chord-Lipschitz test detects their difference.
+For \(\beta a\geq16\) the mean radius is at least \(1/2\).
+Dividing by the changing neighbor's chord of two, each of the
+three influences is at least \(1/(2\sqrt 2)\).
+Their sum exceeds one. This is a failure of a pointwise
+all-center one-link contraction for the compact conditional.
+The strict lower bound persists on an open set by continuity of
+the normalized conditional. The actual finite-volume joint law has
+positive density everywhere, so this set has positive probability.
+A uniform estimate on its weight still requires the current law.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -60262,6 +60500,15 @@ transverse-constant axial restriction with path variance coefficient
 At side \(6\) the signed and absolute sums over sixteen updates
 are respectively about \(7.1243\cdot10^{-8}\) and
 \(7.1599\cdot10^{-8}\).
+\path{outgoing_star_expectation_eq}, \path{regular_outgoing_site_sub_le}
+and \path{integral_chord_sq_le} in \ymlean{SU2WilsonOutgoingInfluence}
+formalize the compact one-link ingredients of
+\eqref{eq:ym-outgoing-tilted-local-moment} and
+\eqref{eq:ym-outgoing-tilted-source-increment}.
+The spatial comparison and current-curvature debit are their analytic
+application. The actual ordered path cancellation at all centers
+was checked with integer arithmetic on retained sides \(3,4,5,6,8\).
+The influence obstruction uses the exact center and staple formulas.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
