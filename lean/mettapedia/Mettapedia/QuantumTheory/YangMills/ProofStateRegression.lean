@@ -159,6 +159,7 @@ import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonAxialMismatch
 import Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource
+import Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap
 
 
 /-!
@@ -2339,6 +2340,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource.pinnedOutgoingMoment_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource.pinnedMarkedChords_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource.fixedLaw_marked_outgoingMoments_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.quadratic_minimum
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.currentProfile_inverseFilter
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.left_pressure
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.right_pressure
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.mixed_pressure
+#check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.trial_quadratic_cost
 #check Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration.pinned_curved_local_exponential_moment_under_site_tilt
 #check Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration.pinned_curved_potential_per_root_tail
 #check Mettapedia.QuantumTheory.YangMills.WilsonCanonicalHistoryInstability.crossedPlaquette_second
