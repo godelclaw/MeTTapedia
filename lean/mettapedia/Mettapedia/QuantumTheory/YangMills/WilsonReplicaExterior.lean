@@ -1571,9 +1571,73 @@ open _root_.ProbabilityTheory
 open Mettapedia.ProbabilityTheory.ConditionalMoments (covariance_sq_le_variance_mul)
 open Mettapedia.ProbabilityTheory.LocalConvexity (row_column_bound)
 
-/-- A summable bulk covariance row and exterior contributions that factor
-through pairs of boundary arms act differently on a weighted score sum.
-Each exterior component retains the square of its full boundary sum. -/
+/-- The bulk covariance row pays the original score index. The exterior
+row acts on the sums over ports of the exterior components. -/
+theorem variance_weighted_sum_le_of_coupled_covariance_rows
+    {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (F : ι → Ω → ℝ)
+    (w : ι → ℝ) (A : ι → ι → ℝ) (b : κ → ι → ℝ) (T : κ → κ → ℝ) {R L : ℝ}
+    (hF : ∀ i, MemLp (F i) 2 μ) (hA : ∀ i j, 0 ≤ A i j)
+    (hrow : ∀ i, ∑ j, A i j ≤ R) (hcol : ∀ j, ∑ i, A i j ≤ R)
+    (hT : ∀ k l, 0 ≤ T k l) (hTrow : ∀ k, ∑ l, T k l ≤ L)
+    (hTcol : ∀ l, ∑ k, T k l ≤ L)
+    (hcov : ∀ i j, |covariance (F i) (F j) μ| ≤
+      A i j + ∑ k, ∑ l, b k i * T k l * b l j) :
+    variance (fun u => ∑ i, w i * F i u) μ ≤
+      R * (∑ i, (w i)^2) + L * ∑ k, (∑ i, b k i * |w i|)^2 := by
+  let e (k : κ) := ∑ i, b k i * |w i|
+  change _ ≤ R * (∑ i, (w i)^2) + L * ∑ k, (e k)^2
+  rw [variance_fun_sum (fun i => (hF i).const_mul (w i))]
+  calc
+    _ ≤ ∑ i, ∑ j, (A i j + ∑ k, ∑ l, b k i * T k l * b l j) * |w i| * |w j| := by
+      apply sum_le_sum
+      intro i _
+      apply sum_le_sum
+      intro j _
+      rw [covariance_const_mul_left, covariance_const_mul_right]
+      apply (le_abs_self _).trans
+      rw [abs_mul, abs_mul]
+      calc
+        _ ≤ |w i| * (|w j| * (A i j + ∑ k, ∑ l, b k i * T k l * b l j)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hcov i j) (abs_nonneg _))
+            (abs_nonneg _)
+        _ = _ := by ring
+    _ = (∑ i, ∑ j, A i j * |w i| * |w j|) + ∑ k, ∑ l, T k l * e k * e l := by
+      simp_rw [add_mul, sum_add_distrib]
+      congr 1
+      simp_rw [sum_mul]
+      calc
+        _ = ∑ i : ι, ∑ k : κ, ∑ l : κ, ∑ j : ι,
+            b k i * T k l * b l j * |w i| * |w j| := by
+          apply sum_congr rfl
+          intro i _
+          rw [sum_comm]
+          exact sum_congr rfl (fun _ _ => sum_comm)
+        _ = ∑ k : κ, ∑ l : κ, ∑ i : ι, ∑ j : ι,
+            b k i * T k l * b l j * |w i| * |w j| := by
+          rw [sum_comm]
+          exact sum_congr rfl (fun _ _ => sum_comm)
+        _ = _ := by
+          apply sum_congr rfl
+          intro k _
+          apply sum_congr rfl
+          intro l _
+          dsimp only [e]
+          rw [mul_assoc (T k l), Finset.sum_mul_sum, Finset.mul_sum]
+          simp_rw [Finset.mul_sum]
+          apply sum_congr rfl
+          intro i _
+          apply sum_congr rfl
+          intro j _
+          ring
+    _ ≤ _ := by
+      apply add_le_add (row_column_bound A w hA hrow hcol)
+      refine le_trans (sum_le_sum fun k _ => sum_le_sum fun l _ => ?_)
+        (row_column_bound T e hT hTrow hTcol)
+      exact (le_abs_self _).trans_eq (by rw [abs_mul, abs_mul, abs_of_nonneg (hT k l)])
+
+/-- A summable bulk covariance row and diagonal exterior products
+retain the square of the boundary sum for each exterior component. -/
 theorem variance_weighted_sum_le_of_covariance_rows
     {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (F : ι → Ω → ℝ)
@@ -1583,38 +1647,60 @@ theorem variance_weighted_sum_le_of_covariance_rows
     (hcov : ∀ i j, |covariance (F i) (F j) μ| ≤ A i j + ∑ k, b k i * b k j) :
     variance (fun u => ∑ i, w i * F i u) μ ≤
       R * (∑ i, (w i)^2) + ∑ k, (∑ i, b k i * |w i|)^2 := by
-  rw [variance_fun_sum (fun i => (hF i).const_mul (w i))]
-  calc
-    _ ≤ ∑ i, ∑ j, (A i j + ∑ k, b k i * b k j) * |w i| * |w j| := by
-      apply sum_le_sum
-      intro i _
-      apply sum_le_sum
-      intro j _
-      rw [covariance_const_mul_left, covariance_const_mul_right]
-      apply (le_abs_self _).trans
-      rw [abs_mul, abs_mul]
+  classical
+  let T (k l : κ) : ℝ := if k = l then 1 else 0
+  have hT (k l : κ) : 0 ≤ T k l := by
+    dsimp [T]
+    split_ifs <;> norm_num
+  have hr (k : κ) : ∑ l, T k l ≤ 1 := by simp [T]
+  have hc (l : κ) : ∑ k, T k l ≤ 1 := by simp [T]
+  have hterm (k : κ) (i j : ι) :
+      (∑ l, b k i * T k l * b l j) = b k i * b k j := by
+    simp [T, mul_ite, ite_mul]
+  have h := variance_weighted_sum_le_of_coupled_covariance_rows μ F w A b T hF hA
+    hrow hcol hT hr hc (fun i j => by simpa only [hterm] using hcov i j)
+  simpa only [one_mul] using h
+
+/-- The row of a nonnegative transfer matrix after a fixed number of
+steps is bounded by the matching power of its one-step row budget. -/
+theorem sum_matrix_pow_row_le
+    {κ : Type*} [Fintype κ] [DecidableEq κ] (T : Matrix κ κ ℝ) {q : ℝ}
+    (hq : 0 ≤ q) (hT : ∀ k l, 0 ≤ T k l) (hrow : ∀ k, ∑ l, T k l ≤ q)
+    (n : ℕ) :
+    (∀ k l, 0 ≤ (T^n) k l) ∧ (∀ k, ∑ l, (T^n) k l ≤ q^n) := by
+  induction n with
+  | zero =>
+    simp only [pow_zero]
+    exact ⟨fun k l => by rw [Matrix.one_apply]; split_ifs <;> norm_num,
+      fun k => by simp [Matrix.one_apply]⟩
+  | succ n ih =>
+    rw [pow_succ', pow_succ']
+    constructor
+    · intro k l
+      rw [Matrix.mul_apply]
+      exact sum_nonneg (fun i _ => mul_nonneg (hT k i) (ih.1 i l))
+    · intro k
       calc
-        _ ≤ |w i| * (|w j| * (A i j + ∑ k, b k i * b k j)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hcov i j) (abs_nonneg _))
-            (abs_nonneg _)
-        _ = _ := by ring
-    _ = (∑ i, ∑ j, A i j * |w i| * |w j|) + ∑ k, (∑ i, b k i * |w i|)^2 := by
-      simp_rw [add_mul, sum_add_distrib]
-      congr 1
-      simp_rw [sum_mul, pow_two, Finset.sum_mul_sum]
-      calc
-        _ = ∑ i : ι, ∑ k : κ, ∑ j : ι, b k i * b k j * |w i| * |w j| :=
-          sum_congr rfl (fun _ _ => sum_comm)
-        _ = ∑ k : κ, ∑ i : ι, ∑ j : ι, b k i * b k j * |w i| * |w j| := sum_comm
-        _ = _ := by
-          apply sum_congr rfl
-          intro k _
-          apply sum_congr rfl
-          intro i _
-          apply sum_congr rfl
-          intro j _
-          ring
-    _ ≤ _ := add_le_add (row_column_bound A w hA hrow hcol) le_rfl
+        (∑ l, (T * T^n) k l) = ∑ i, T k i * (∑ l, (T^n) i l) := by
+          simp_rw [Matrix.mul_apply, Finset.mul_sum]
+          exact sum_comm
+        _ ≤ ∑ i, T k i * q^n :=
+          sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (ih.2 i) (hT k i))
+        _ = (∑ i, T k i) * q^n := (sum_mul _ _ _).symm
+        _ ≤ _ := mul_le_mul_of_nonneg_right (hrow k) (pow_nonneg hq _)
+
+/-- A finite sum over allowed exterior transfer lengths has a row
+bound independent of the number of lengths and exterior components. -/
+theorem sum_matrix_geom_row_le
+    {κ : Type*} [Fintype κ] [DecidableEq κ] (T : Matrix κ κ ℝ) {q : ℝ}
+    (hq : 0 ≤ q) (hq1 : q < 1) (hT : ∀ k l, 0 ≤ T k l) (hrow : ∀ k, ∑ l, T k l ≤ q)
+    (N : ℕ) (k : κ) :
+    (∑ l, ∑ n ∈ range N, (T^n) k l) ≤ 1 / (1 - q) := by
+  have hsum : (∑ n ∈ range N, q^n) ≤ 1 / (1 - q) := by
+    apply (le_div_iff₀ (sub_pos.mpr hq1)).mpr
+    nlinarith only [geom_sum_mul q N, pow_nonneg hq N]
+  rw [sum_comm]
+  exact (sum_le_sum (fun n _ => (sum_matrix_pow_row_le T hq hT hrow n).2 k)).trans hsum
 
 /-- The exterior coefficient has a quadratic envelope in the coupling.
 The base of the envelope precedes the coupling and volume. -/
