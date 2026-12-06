@@ -23,7 +23,7 @@ Vanishing odd derivatives at the origin bound this difference to third
 order. This is the cancellation used for symmetric shrinking domains.
 -/
 
-open Set
+open Set Filter
 open scoped Topology ContDiff
 set_option autoImplicit false
 
@@ -173,5 +173,50 @@ theorem relative_response {f f₁ f₂ f₃ f₄ : ℝ → ℝ} {z Q : ℝ}
       have hnonneg : 0 ≤ Q ^ 2 * f z * z := by positivity
       nlinarith only [h, hlin, hnonneg]
     · nlinarith only [hsecond, hlin, hquad]
+
+/-- A nonzero secant coefficient in the square-root parameter excludes a
+one-sided Lipschitz bound in the squared parameter. -/
+theorem not_eventually_abs_sub_le_of_sqrt_secant {f : ℝ → ℝ} {a L C : ℝ}
+    (hL : L ≠ 0)
+    (h : Tendsto (fun z : ℝ ↦ (f (z ^ 2) - a) / z) (𝓝[>] 0) (𝓝 L)) :
+    ¬ (∀ᶠ u in 𝓝[>] (0 : ℝ), |f u - a| ≤ C * u) := by
+  intro hb
+  have hsq : Tendsto (fun z : ℝ ↦ z ^ 2) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0)] using
+        ((continuous_pow 2).continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with z hz
+      exact pow_pos (show 0 < z from hz) 2
+  have hc : Tendsto (fun z : ℝ ↦ C * z) (𝓝[>] 0) (𝓝 0) := by
+    have hcont : Continuous (fun z : ℝ ↦ C * z) := continuous_const.mul continuous_id
+    simpa only [mul_zero] using
+      (hcont.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+  have hbound : ∀ᶠ z in 𝓝[>] (0 : ℝ), |(f (z ^ 2) - a) / z| ≤ C * z := by
+    filter_upwards [hsq.eventually hb, self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with z hz hp
+    change 0 < z at hp
+    rw [abs_div, abs_of_pos hp, div_le_iff₀ hp, mul_assoc, ← pow_two]
+    exact hz
+  have habs : Tendsto (fun z : ℝ ↦ |(f (z ^ 2) - a) / z|) (𝓝[>] 0) (𝓝 |L|) :=
+    continuous_abs.continuousAt.tendsto.comp h
+  exact (not_le_of_gt (abs_pos.mpr hL)) (le_of_tendsto_of_tendsto habs hc hbound)
+
+/-- A differentiable interior response with a nonzero square-root coefficient
+has derivatives of arbitrarily large magnitude in every right neighborhood. -/
+theorem exists_abs_deriv_gt_of_sqrt_secant {f : ℝ → ℝ} {r L : ℝ}
+    (hr : 0 < r) (hL : L ≠ 0) (hf : ContinuousOn f (Icc 0 r))
+    (hd : DifferentiableOn ℝ f (Ioo 0 r))
+    (h : Tendsto (fun z : ℝ ↦ (f (z ^ 2) - f 0) / z) (𝓝[>] 0) (𝓝 L))
+    (C : ℝ) : ∃ u ∈ Ioo 0 r, C < |deriv f u| := by
+  by_contra hno
+  apply not_eventually_abs_sub_le_of_sqrt_secant (C := C) hL h
+  filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0),
+    nhdsWithin_le_nhds (Iio_mem_nhds hr)] with u hpos hu
+  change 0 < u at hpos
+  change u < r at hu
+  have hcont : ContinuousOn f (Icc 0 u) := hf.mono fun _ hy ↦ ⟨hy.1, hy.2.trans hu.le⟩
+  have hdiff : DifferentiableOn ℝ f (Ioo 0 u) := hd.mono fun _ hy ↦ ⟨hy.1, hy.2.trans hu⟩
+  obtain ⟨x, hx, hs⟩ := exists_deriv_eq_slope f hpos hcont hdiff
+  have hbound : |deriv f x| ≤ C := le_of_not_gt fun hgt ↦ hno ⟨x, ⟨hx.1, hx.2.trans hu⟩, hgt⟩
+  rwa [hs, sub_zero, abs_div, abs_of_pos hpos, div_le_iff₀ hpos] at hbound
 
 end Mettapedia.Analysis.EvenSquareResponse

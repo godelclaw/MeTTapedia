@@ -2600,9 +2600,12 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.cap_width_mul
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.slice_excesses
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.transverse_radius_sq
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.transverse_cap_excess
+#check Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens.three_cap_limit_density_lower
 #check Mettapedia.Analysis.EvenSquareResponse.deriv_deriv_comp_sqrt
 #check Mettapedia.Analysis.EvenSquareResponse.abs_mul_second_sub_first_le
 #check Mettapedia.Analysis.EvenSquareResponse.relative_response
+#check Mettapedia.Analysis.EvenSquareResponse.exists_abs_deriv_gt_of_sqrt_secant
 #check Mettapedia.Analysis.LocalizedQuadraticBound.sum_mul_le_mass_add_exterior
 #check Mettapedia.Analysis.QuadraticInterpolation.norm_sub_quadratic_interpolant_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy.abs_loop_chord_sub_le

@@ -47,4 +47,51 @@ theorem transverse_radius_sq (x u a ρ Δ : ℝ)
   rw [← hx]
   nlinarith only [ha]
 
+/-- In the hemisphere chart the real-coordinate deficit has order two
+in the transverse scale, even when the axial scale has order two. -/
+theorem scaled_real_deficit (x u y z ε : ℝ) (hx : 0 ≤ x)
+    (hunit : x ^ 2 + (ε ^ 2 * u) ^ 2 + (ε * y) ^ 2 + (ε * z) ^ 2 = 1) :
+    1 - x = ε ^ 2 * ((ε ^ 2 * u ^ 2 + y ^ 2 + z ^ 2) / (1 + x)) := by
+  field_simp [show 1 + x ≠ 0 by linarith]
+  linear_combination -hunit
+
+/-- A cutoff in a transverse direction contains a first-order term
+in the square-root scale of the shrinking two-face region. -/
+theorem transverse_cap_excess (x u y z ε c s : ℝ) (hx : 0 ≤ x)
+    (hunit : x ^ 2 + (ε ^ 2 * u) ^ 2 + (ε * y) ^ 2 + (ε * z) ^ 2 = 1) :
+    c * x + s * (ε * y) - c =
+      ε * (s * y - ε * c * ((ε ^ 2 * u ^ 2 + y ^ 2 + z ^ 2) / (1 + x))) := by
+  have h := scaled_real_deficit x u y z ε hx hunit
+  linear_combination -c * h
+
+/-- The limiting three-cut density has a positive cell on the favored
+side of the transverse cutoff. Here `a` is the scaled axial sine and
+`b` is the cosine of the cutoff radius. -/
+theorem three_cap_limit_density_lower {a b u y z : ℝ} (ha : 5 / 6 ≤ a) (hb : b ≤ 1)
+    (hu : |u| ≤ 1 / 4) (hy₁ : 1 / 8 ≤ y) (hy₂ : y ≤ 1 / 4) (hz : |z| ≤ 1 / 4) :
+    (1 / 2 : ℝ) ^ 10 * (1 / 8 : ℝ) ^ 5 ≤
+      (max 0 (a * (1 + u) - (b / 2) * (y ^ 2 + z ^ 2))) ^ 5 *
+      (max 0 (a * (1 - u) - (b / 2) * (y ^ 2 + z ^ 2))) ^ 5 * (max 0 y) ^ 5 := by
+  have hradius : y ^ 2 + z ^ 2 ≤ 1 / 8 := by
+    obtain ⟨hl, hh⟩ := abs_le.mp hz
+    nlinarith only [mul_nonneg (by linarith : 0 ≤ (1 : ℝ) / 4 - y)
+        (by linarith : 0 ≤ (1 : ℝ) / 4 + y),
+      mul_nonneg (by linarith : 0 ≤ (1 : ℝ) / 4 - z)
+        (by linarith : 0 ≤ (1 : ℝ) / 4 + z)]
+  have hpenalty : (b / 2) * (y ^ 2 + z ^ 2) ≤ 1 / 16 := calc
+    _ ≤ (1 / 2) * (y ^ 2 + z ^ 2) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    _ ≤ _ := by linarith
+  obtain ⟨hu₁, hu₂⟩ := abs_le.mp hu
+  have hl : 1 / 2 ≤ a * (1 + u) - (b / 2) * (y ^ 2 + z ^ 2) := by
+    have h := mul_le_mul ha (show 3 / 4 ≤ 1 + u by linarith) (by norm_num) (by linarith : 0 ≤ a)
+    linarith
+  have hh : 1 / 2 ≤ a * (1 - u) - (b / 2) * (y ^ 2 + z ^ 2) := by
+    have h := mul_le_mul ha (show 3 / 4 ≤ 1 - u by linarith) (by norm_num) (by linarith : 0 ≤ a)
+    linarith
+  rw [show (1 / 2 : ℝ) ^ 10 = (1 / 2 : ℝ) ^ 5 * (1 / 2 : ℝ) ^ 5 by norm_num]
+  gcongr
+  · exact hl.trans (le_max_right _ _)
+  · exact hh.trans (le_max_right _ _)
+  · exact hy₁.trans (le_max_right _ _)
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens
