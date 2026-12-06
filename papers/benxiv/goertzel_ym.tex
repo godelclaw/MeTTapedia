@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a9879df53c23b8f822151b5b26d06329c278d63d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a9879df53c23b8f822151b5b26d06329c278d63d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/856af5621aecdf08ed2b29f20aeb2f689d5ee10b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/856af5621aecdf08ed2b29f20aeb2f689d5ee10b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -89,11 +89,12 @@ even with flat next retention and flat wholly held plaquettes.
 The actual exterior average gives a raw four-response price when
 the source load fits the region's logarithmic size budget.
 Quiet holds force a bad plaquette in the matched six-link region
-after one exact integration. A wider collar gives a volume-uniform
-birth price at the first generated step for a sector with quiet
-surrounding cells and outgoing means. This analytic estimate uses a
-Lean-checked Haar translation bound, keeps the matched denominator
-and includes four current responses at flat next retention.
+after one exact integration. With quiet surrounding cells and outgoing
+means, a wider collar gives a volume-uniform matched birth price
+through four current responses at flat next retention.
+A curvature-based test confines the outgoing cap to a fixed
+collar for the first-marginal conditional tail. A flat-pair
+calculation identifies a nonlinear kernel force at zero curvature.
 
 The joint signed sum over physical sectors, repeatable weak-coupling
 step, weak-to-strong entrance and continuum mass gap remain open.
@@ -56341,6 +56342,229 @@ The first collar handles the quiet cap of the six-link
 forcing example for all such holds. The second permits
 the full good-cell support on the other plaquettes.
 
+\paragraph{Curvature-preserving localization of the Gaussian test.}
+\label{par:ym-balanced-curvature-force}
+In the flat reference of \hyperref[par:ym-physical-collar-test]{the collar test},
+write \(A'=A-uA_T\) and \(P=C^*A'C+4Q^*Q\).
+In a neutral or charged Cartan frame let \(D\) denote the next
+covariant curl, and let \(L\) be the lift from coarse links to
+the current rooted links. In constant fine phases \(\zeta_\mu\)
+the lift of \(b\) has value \(\chi(x)^{-1}b(\lfloor x/2\rfloor,\mu)\)
+on a link crossing its cell boundary, where
+\(\chi(x)=\prod_\mu\zeta_\mu^{x_\mu\bmod 2}\). The other links
+have zero amplitude. The coarse phases are \(\zeta_\mu^2\).
+Let \(E\) copy a coarse face onto the four fine faces at the
+odd--odd corners, with the same phase factor. Let \(F\) be the
+average of the sixteen translated four-plaquette Stokes sums.
+The three exact identities
+\[
+ QL=I,\qquad CL=ED,\qquad DQ=FC
+\]
+hold on the periodic seam as well. In the first identity each
+translated path crosses a cell boundary once. In the second the
+fine faces crossing only one boundary have cancelling terms.
+These are Lean theorems for the actual rooted matrices.
+The cell lift gives an explicit adjoint curl directly from the
+precision equation. The finite-torus Poincar\'e construction of
+\cite[Lemmas 4a--4b]{kadoh-periodic-cohomology} instead starts
+from a divergence-free form on an even periodic lattice and
+uses the zero total sum to eliminate the boundary correction.
+
+Let \(Y\) insert the scalar components of the seed face marks and
+\(Z=P^{-1}C^*Y\). Multiplying \(PZ=C^*Y\) by \(L^*\) gives
+\(QZ=D^*\Omega\), with
+\(\Omega=E^*(Y-A'CZ)/4\).
+For each seed column cut \(Z\) and \(\Omega\) at projected
+radius \(R\), giving \(Z_R,\Omega_R\). Set
+\(W_R=(I-LQ)Z_R+L D^*\Omega_R\).
+Then \(QW_R=D^*\Omega_R\), and \(W_R\) is supported on the
+radius-\((R+1)\) root collar of the seeds. For any current
+rooted field \(z\) and retained tangent \(b\), the exact force is
+\begin{equation}\label{eq:ym-balanced-curvature-force}
+ \begin{split}
+ Y^*Cz-W_R^*(Pz-4Q^*b)
+ &=J_R^*Cz+4\Omega_R^*Db,\\
+ J_R&=A'C(Z-W_R)+4F^*(\Omega-\Omega_R).
+ \end{split}
+\end{equation}
+This follows from the Lean matrix identity for \(C^*Y-PW_R=C^*J_R\).
+The formula applies with the full selected sourced tensor \(A'\).
+The terminal affine force is a charge on retained curvature.
+Pure gauge and harmonic directions in the kernel of \(D\)
+give zero affine charge, including at a charged phase resonance.
+
+For unit phases, take the following numerical choices in the same projected
+weighted row and column norm as the earlier collar test.
+At its rate \(a>0\), use \(b_C,b_Q,N\) from that test,
+\(b_D=b_C\), \(b_E=4\), \(b_F=4e^\omega\), \(b_L=16\) and
+\(b_A=2\lambda+4B_0^2\). The bounds for \(L,E\) count their
+copies in one cell and have zero projected range. For \(F\)
+the absolute row sum is at most four, the column sum at most
+one quarter, and the projected range is one. Each patch offset
+contributes at most one pair of base cell and parity corner per
+fine face. Define
+\[
+ B_Z=Nb_C,\quad B_\Omega=\tfrac{b_E}{4}(1+b_A b_C B_Z),
+ \qquad B_W=(1+b_L b_Q)B_Z+b_L b_D B_\Omega.
+\]
+They bound the weighted norms of \(Z,\Omega,W_R\).
+The two discarded tails have unweighted norms
+\(\le e^{-aR}B_Z\) and \(\le e^{-aR}B_\Omega\).
+Using \(QZ=D^*\Omega\) in \(Z-W_R\) gives
+\begin{equation}\label{eq:ym-balanced-curvature-remainder}
+  \|J_R\|_0\le e^{-aR}\bigl(b_A b_C B_W+4b_F B_\Omega\bigr).
+\end{equation}
+An \(a/2\) weighted norm gives the same bound with \(aR/2\) in
+the exponent. Both constants precede the volume, Gaussian depth,
+source and rotation frames. The retained charge keeps its
+exponentially weighted local coefficients.
+
+\paragraph{An outgoing cutoff confined to the collar at the first marginal.}
+\label{par:ym-local-outgoing-collar}
+Use the actual first marginal \(W_1\) and the parameters and
+full regional denominator of \eqref{eq:ym-physical-collar-activity}.
+Choose \(H>0\) and \(H_b\ge0\). Fix a flat comparison field \(\bar V\)
+and allow \(V_\ell=\exp(\theta b_\ell)\bar V_\ell\) with
+\(\sup_\ell\|b_\ell\|\le H_b\). For the coefficients in
+\eqref{eq:ym-balanced-curvature-force}, impose
+\(4\|\Omega_R^*Db\|_1\le |X|/16\) in scalar component norm.
+This hypothesis is automatic at \(V=\bar V\).
+It also follows at a uniform floor if the corresponding absolute
+coefficient sum against \(c_q(V)/\theta\) is at most \(|X|/32\).
+Indeed, on this relative chart
+\(\|(Db)_q\|\le c_q(V)/\theta+O_{H_b}(\theta)\), where
+\(c_q(V)=\|\operatorname{hol}_q(V)-1\|\).
+The column bound for \(\Omega_R\) pays the error per seed.
+Keep the physical witness and the \(5\theta,\theta\) caps
+on the seed and other faces, respectively. Require
+\(\|M_\ell(U)-V_\ell\|\le H\theta\) only for next links with
+base in the projected radius-\((R+1+L_0)\) collar of \(X\).
+The integration set \(S\) is the radius-\((R+1)\) root collar,
+with arbitrary specified exterior roots. For fixed \(H,H_b\),
+the integer radii, \(\varepsilon>0\) and coupling floor are chosen
+before the volume, comparison and retained fields, holds, seeds,
+frames and source selection. They give
+\begin{equation}\label{eq:ym-local-outgoing-collar-tail}
+  Z_A^{-1}\int_{\text{stated sector}}F_A\,dH_S
+                  \le \exp(-\varepsilon p^2|X|/32).
+\end{equation}
+The proof is an analytic application of the Lean force and
+Haar translation identities.
+
+In the comparison only, reset the roots outside the larger collar
+to the flat lift of \(\bar V\). The one-cell estimate
+\path{rooted_link_chord_le_of_curvature} bounds each link chord
+by \(69r\) plus the mean discrepancy for its projected link.
+Thus the reset field \(\widetilde U\) has normalized logs bounded
+by \(M_{\log}=2(345+H+H_b)+1\). On the two arcs turning the
+roots of \(S\), the same bound with an additional \(1\) suffices.
+At \(d=0\) the field \(\widetilde U\) agrees with \(U\) on the
+marked faces. Its normalized curvature there has scalar
+\(1\)-mass at least \((15/32)|X|\) at a uniform floor.
+Use \(R\) so that three times the right side of
+\eqref{eq:ym-balanced-curvature-remainder} is at most
+\(1/(128\max(1,4M_{\log}))\). The factor three converts the
+block-norm bound to scalar sums. Since every component of
+\(C\widetilde z\) is at most \(4M_{\log}\), the scalar pairing
+with its \(18|X|\) signs loses at most \(18|X|/128\).
+After the retained charge, the force at \(\widetilde z\)
+is greater than \(|X|/4\).
+
+The full score on the actual arcs can be compared with the
+one at the reset fields. The short outgoing rows that read a
+turned root agree on both arcs if \(L_0\ge2\).
+The first-row estimate \eqref{eq:ym-curved-older-first-row}
+applies to the actual and reset fields since both have globally
+bounded physical chords \(O_{H,H_b}(\theta)\).
+To compare the reference-energy rows, retain only the difference
+of factors that read a turned link and also reach outside the
+larger collar. An affected winding factor has support radius
+at least \(L_0\) around that link. In every ordered first derivative
+of its square, one undifferentiated curvature vector contributes
+at most the global chord cap. The sum of the remaining terms is
+bounded by the exponential first-derivative word row of
+\eqref{eq:ym-sourced-wide-contact-row}, with the same selected
+source and the complete unselected square. For example, with
+\(S_{\rm row}\) its unit-strength bound and \(\nu\)
+the exponent on \(R_f\) in that row, the per-link clipping cost is at most
+\(\beta\theta B_{\rm clip}e^{-\nu L_0}\), where
+\(B_{\rm clip}=4S_{\rm row}(1+\sigma_E)(5+4(M_{\log}+1))\).
+The short Wilson factors agree. This bound uses curvature of
+both fields and permits arbitrary outgoing mismatches beyond
+the larger collar.
+
+With \(M=3 B_W\) the supported sign turn has counting mass at
+most \(18M|X|\) and squared mass at most \(18M^2|X|\).
+Choose \(L_0\ge2\) with
+\(18 M B_{\rm clip}e^{-\nu L_0}\le1/64\).
+The comparison at the reset field now has the usual thermal
+Taylor error \(o(\beta\theta)\) per link, and its outgoing force
+is \(4Q^*(Q\widetilde z-b)\). The annulus follows from the
+local outgoing cap on rows reading the turn.
+With \(\varepsilon=2^{-108}/\max(1,M)^2\), the symmetric
+half log-density improvement is at least
+\(\varepsilon p^2|X|/8\) at a larger uniform floor, as in the
+earlier arc estimate. Its quadratic cost and the signs give
+\eqref{eq:ym-local-outgoing-collar-tail}.
+The reset field enters only the score comparison. The full
+Haar integral and its denominator still use the original holds.
+The full-complement matched normalization and four-contact
+activity for this enlarged sector require an additional
+estimate when the remote pins are outside the comparison chart.
+
+\paragraph{A flat nonlinear obstruction to eliminating the mismatch charge.}
+\label{par:ym-cubic-outgoing-force}
+The curvature expression \eqref{eq:ym-balanced-curvature-force}
+is quadratic. For the actual normalized kernel there is a
+curvature-free test pair on the same side-six and side-three tori.
+Use next retention \(1\) and take a Cartan pure gauge whose four
+corner potentials at a face are \(0,-h,-2h,-3h\) in boundary
+order. The stored link angles on the four links are
+\(h,h,-h,3h\). Lift this field to the current torus by the
+actual group cell-boundary lift. All its plaquette holonomies
+are trivial. Turn the four angles with signs \(+,+,-,-\),
+and use the lifted turn on the current group variables.
+At every turn the means are the exact lifted coarse links,
+of norm one, so the Haar \(Z\) factors are constant.
+Lean gives the actual derivative of the outgoing log density
+\[
+   -s(3\sin h-\sin(3h))=-4s\sin^3 h.
+\]
+The two opposite turns are related by a fine gauge
+transformation, using the Cartan inversion in \(SU(2)\)
+after removing the original pure gauge. The positive
+generated prior and any gauge-invariant source thus cancel in
+the symmetric log-density ratio. Its half log-ratio has
+derivative \(4s\sin^3 h\) at turn zero, even with those
+factors present. Both derivatives are Lean theorems for the
+exact normalized kernel.
+At \(h=\pi/2\) the outgoing derivative equals \(-4s\).
+At \(h=\arcsin(\theta^{1/3})\) it equals \(-4s\theta\)
+despite zero curvature and vanishing link discrepancies as
+\(\theta\to0\). This is already at the thermal score scale
+when \(s=4\beta\).
+In a noncommuting pure gauge the error can already be quadratic.
+For quaternion units \(\mathbf i,\mathbf j,\mathbf k\), take
+corner gauges \(1,a^{-1},b^{-1},1\), in boundary order, where
+\(a=\exp(h\mathbf i)\), \(b=\exp(h\mathbf j)\).
+The positively stored links are \(a,a^{-1}b,b,1\).
+Turn by the same four signs in the \(\mathbf k\) direction.
+Only \(a^{-1}b\) has a \(\mathbf k\)-component, equal to
+\(-\sin^2 h\). By the unit-mean formula the outgoing
+log-density derivative is \(s\sin^2 h\).
+After removing the corner gauges, every turned axis is in
+the \(\mathbf j,\mathbf k\) plane. Conjugation by \(\mathbf i\)
+reverses all turns, so the prior and the source again cancel
+from the symmetric ratio.
+These quaternion identities give an analytic test at mismatch
+of order \(\theta^{1/2}\) with \(h=\arcsin(\theta^{1/2})\).
+The derivative is \(s\theta\) at zero physical curvature.
+Consequently the adjoint-curl property of the turn cannot by
+itself bound the nonlinear score error using only current and
+retained curvature. A suitable remaining estimate
+must integrate the actual kernel discrepancy on that collar,
+with its exact sourced conditional normalizers.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -67032,6 +67256,17 @@ density ratio on the event. The sourced residual and the
 nonlinear gain in \eqref{eq:ym-physical-collar-activity}
 are analytic applications, with the displayed quiet-sector
 hypotheses and exactly one older integration.
+\ymlean{MaxwellAveragedCurvatureForce} proves the lift and
+Stokes identities and the outgoing adjoint-curl formula.
+Its \path{regional_force} and \path{block_balancedTest} give
+the exact algebra in \eqref{eq:ym-balanced-curvature-force}.
+The weighted tails and the actual first-marginal estimate
+\eqref{eq:ym-local-outgoing-collar-tail} are analytic consequences
+with their stated curvature and collar hypotheses.
+\ymlean{WilsonRegionalScoreCurvature} checks the flat group
+configuration, its lifted turn, and the cubic outgoing score.
+Its \path{hasDerivAt_flat_face_half_log_ratio} retains any
+positive gauge-invariant prior in the symmetric ratio.
 
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},

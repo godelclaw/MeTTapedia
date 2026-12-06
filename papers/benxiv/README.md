@@ -2157,8 +2157,16 @@ gives volume-uniform suppression through four ordered current
 responses for separated seeds with quiet surrounding cells and
 outgoing means, at arbitrary flat next holonomy. On the finite
 side-six torus, checked collars of 784 and 1684 roots control all
-six central faces. The connected curved-boundary support sum and
-the treatment of failed outgoing tests remain open.
+six central faces.
+[Curvature forces](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedCurvatureForce.lean)
+preserve the outgoing adjoint curl under Gaussian test localization.
+The first-marginal tail only caps the outgoing mismatch in a fixed
+collar, with a global physical curvature cap and a small weighted
+retained curvature charge in a relative flat chart.
+[The flat Cartan example](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalScoreCurvature.lean)
+verifies an exact cubic outgoing force through the normalized kernel.
+The connected matched normalization and payment for failed outgoing
+tests within the collar remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

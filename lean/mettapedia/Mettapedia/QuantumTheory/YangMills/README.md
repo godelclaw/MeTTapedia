@@ -4316,8 +4316,16 @@ The paper uses the complete kinetic inverse to give a first-generated
 birth price before volume and flat retained holonomy in the sector
 with quiet surrounding cells and outgoing means. Interval replay
 covers all six central faces for the wider finite collars. The
-connected-sector reconstruction, curved-retention forcing and signed
-reserve remain open.
+[phased test](MaxwellAveragedCurvatureForce.lean) localizes the
+Gaussian precision equation with an outgoing adjoint curl, so the
+affine retained term reads retained curvature. The first-marginal
+conditional tail now permits arbitrary outgoing mismatches beyond a
+fixed collar and a small weighted retained curvature charge in a
+relative flat chart. It uses a global physical curvature cap.
+[The exact nonlinear kernel](WilsonRegionalScoreCurvature.lean) has
+a cubic outgoing score along a lifted plaquette turn even when both
+fields are flat. The connected matched normalization, local kernel
+discrepancy payment and signed reserve remain open.
 
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the
