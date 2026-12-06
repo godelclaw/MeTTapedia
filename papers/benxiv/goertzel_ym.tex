@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fdcd5d515b070ec557fc2bbfadb0665963a18c81/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -331,6 +331,12 @@ the actual full Haar complement
 \eqref{eq:ym-primitive-mixed-debit-actual-law}. A single held link
 can force a free plaquette into the transition with every outgoing
 row still mixed \eqref{eq:ym-single-pin-mixed-pressure}.
+In the actual three-kernel law, uniform exterior moments pay the
+mixed pressure of arbitrarily many prescribed masks with disjoint
+face marks. The full actual and reference divisors and the original
+mass-weighted signed terms enter
+\eqref{eq:ym-joint-mixed-pressure-product} and
+\eqref{eq:ym-joint-mixed-raw-signed}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -51825,6 +51831,46 @@ restricted to wholly held kernel rows gives no contribution on
 this fiber. A general regional estimate needs to retain costs
 from mixed rows and their responses.
 
+\emph{Curvature alone does not give a reverse reserve on held data.}
+At the same primitive sides eight and four, take retained field one.
+In the rooted gauge pin each direction-one link whose base has odd
+\(x_1\) to \(b=\exp((2\pi/3)e)\), with all other
+pins one and \(e\) a unit Cartan quaternion. The tree links are one.
+Select the direction-one root at \((1,1,1,1)\), with variable
+\(u=\exp(se)\), and leave the direction-zero root at \((5,5,5,5)\)
+free. Both are cross-cell links. Every wholly held plaquette is flat
+because the two parallel direction-one letters have the same phase.
+The six faces through the selected root have cost \(1-\cos(s-2\pi/3)\),
+so their contribution to the group Hessian at \(s=0\) is \(-3\beta\).
+
+Exactly one outgoing row reads the selected root. The connectors are
+inside their parity cells. Of the sixteen paths in the row, the two
+longitudinal offsets with the matching transverse slots read \(u\) and
+the other fourteen read \(b\). Thus its mean is
+\(q(s)=(7b+u)/8\). No factor reading the remote free root also reads
+the selected root. Integration of that free link yields a constant
+factor, and the conditional variance in the selected score is zero.
+Let \(r(s)=\|q(s)\|\). Then \(r(0)^2=43/64\),
+\(r'(0)^2=147/11008\), and \(r''(0)\leq7/96\), using \(r\geq3/4\).
+The negative log outgoing factor is
+\(-4\beta\operatorname{Re}q+\log Z(4\beta r,1)\).
+The first radial derivative of its normalizer lies in \([0,4\beta]\)
+by symmetry and boundedness of the Haar scalar. Its second radial
+derivative is at most \(104/r^2\) by \path{scaled_radialVariance_le}
+in \ymlean{SU2WilsonAveragedNormalizerHessian}. The selected
+log-Haar Hessian adds \(2/3\). Hence the actual selected marginal
+has negative log Hessian satisfying
+\begin{equation}\label{eq:ym-flat-held-negative-reserve}
+ G''(0)\leq -\tfrac{53}{24}\beta+\tfrac{3822}{1849}+\tfrac23<0
+ \qquad(\beta\geq2).
+\end{equation}
+The incidence and rational coefficients can be checked in the ordered
+stencils directly. The held roots are in the principal chart with an
+order-one mismatch to the retained lift. This excludes a positive
+conditional reserve assuming only regular wholly held plaquettes and
+regular next curvature. The thermal relative-root guards in the
+positive reserve estimates exclude this boundary.
+
 \emph{The literal exterior average.}
 Return to the general fixed-mask geometry of
 \hyperref[par:ym-isolated-core-source-debit]{the isolated estimate}
@@ -51927,6 +51973,224 @@ The required sector sum still has changing
 reference divisors, sources of arbitrary total support and
 mixed conditional scores. The exterior average and the
 prescribed-slot norm leave those obligations explicit.
+
+\paragraph{Joint mixed pressure at the actual and completed divisors.}
+\label{par:ym-joint-mixed-pressure}
+Use the two incoming Wilson kernels and the outgoing kernel, all of
+width \(4\beta\), with the original selected winding source
+\(Q=t\beta'\operatorname{integerEnergy}(1,T)\), \(0\leq t\leq\sigma_E\).
+Take \(0\leq\beta'\leq\beta\) and \(\beta-b_*\leq\beta'\) for fixed
+\(b_*\). Let \(\mu_Q\) be the actual normalized joint law of
+\((V,U)\) with current prior \(W_2 e^Q\) and that outgoing kernel.
+The normalization is over the whole group space.
+Write \(r_N=\texttt{boundaryNoiseRate}\),
+\(H_N=264H_2+256r_N\), \(u_3=\texttt{thirdWilsonRate}\) and
+\(H_3=\texttt{thirdEntropy}\). Here \(\psi_q(V)=c_q(V)^2/2\) and
+\(N_\ell(V,U)\) is the potential of the actual rooted displacement
+from the retained lift, as in \ymlean{WilsonRootNoiseBirth}.
+For fractional weights \(a_\ell,b_q\in[0,1]\),
+\path{joint_fractional_boundary_source} in \ymlean{WilsonVaryingTrialSource}
+gives
+\begin{equation}\label{eq:ym-joint-mixed-fractional-source}
+ \mathbb E_{\mu_Q} \exp\left(\frac{\beta r_N}{3}\sum_\ell a_\ell N_\ell
+                         +\frac{\beta u_3}{3}\sum_q b_q\psi_q\right)
+ \leq \exp\left(\frac{H_N\sum_\ell a_\ell+H_3\sum_q b_q+H_2|T|}{3}\right).
+\end{equation}
+The unmodified joint law pays the full fractional rooted and retained
+sources. Its current marginal pays \(3Q\leq4\sigma_E\beta E_{1,T}\).
+Use these three normalized exponential bounds with equal convex weights
+in the numerator of the tilt and keep the exact divisor \(\mathbb E e^Q\).
+This divisor is at least one. The bound also holds with every reference
+index in \(Q\), by the same Lean statement.
+
+Fix a finite family of masks \(D_i\) with disjoint physical face
+sets \(P_i\). Masks and their held sets may overlap. At each realization
+of \((V,U)\), mask \(i\) holds the current roots outside \(D_i\) at the
+sampled values and integrates \(D_i\) against the original Haar factors.
+Set \(J_i=\sum_{f\in P_i}c_f^2\). For \(X=A,R\), write \(Z_{X,i}(v)\)
+for the literal partition with extra source \(v\beta J_i\), as in
+\hyperref[par:ym-reverse-normalized-cutoff]{the fixed-target comparison}.
+Keep the same \(Q\), hold, and domain at \(v\) and zero. Write
+\(m_{X,i}(v)\) for the corresponding group-cost minimum. For \(A\) use
+the joint group cost with the older independent Haar roots kept in the
+minimum and integrated in the partition. Put
+\[
+ R_i^X=Z_{X,i}(v)/Z_{X,i}(0),\qquad
+ L_i=\max_{X=A,R}\{R_i^X,\exp(m_{X,i}(0)-m_{X,i}(v))\} .
+\]
+
+The same local potential load pays all four terms in this maximum.
+Use a common positive rate \(a\) at most both rooted shell rates in
+\eqref{eq:ym-reverse-guarded-root-budget} and
+\eqref{eq:ym-completed-reference-root-moment}. Put
+\[
+ B_i=\sum_{f\in P_i}\left(\sum_q e^{-a d_0(f,q)}\psi_q(V)
+            +\sum_{\ell\ {\rm held\ in}\ i}e^{-a d_0(f,\ell)}N_\ell(V,U)\right).
+\]
+The shell estimate for \(A\) here uses only the whole-group erasure
+bounds in the proof of \eqref{eq:ym-reverse-guarded-root-budget}.
+Those use the relative short costs and the complete source erasure
+with the actual exterior potential load, as in
+\eqref{eq:ym-full-domain-local-minimum} and
+\eqref{eq:ym-full-domain-local-root-moment}. The retained curvature
+and held values need not be small in that argument. Use no caps.
+The reference has its whole-group shell estimate directly.
+For either law the chord inequality gives \(J_i\) bounded by 96 times
+the free rooted potential mass on the face reads, plus twice the sum
+of the lift chords squared and 16 times the incident held potentials
+counted with their reads. Each lift face is flat or reads a retained
+face within a fixed projected stencil of that face. Each mark has at
+most four free-root reads. The free-root source estimate and the
+triangle inequality therefore give
+\begin{equation}\label{eq:ym-joint-mixed-local-pressure}
+ 0\leq \log R_i^X\leq C v(|P_i|+\beta B_i),
+ \qquad 0\leq m_{X,i}(0)-m_{X,i}(v)\leq C v\beta B_i .
+\end{equation}
+For the first bound choose \(96v\) at most both free-root source rates
+and apply the fractional power inequality to that moment. For the
+minimum use the maximized-shell construction on each individual free
+root at a minimizing configuration. Erasing a maximizing shell cannot
+decrease the cost. The free exterior load is absorbed by the same
+shell ratio, so each minimizing free-root potential is bounded by the
+exponential convolution of the retained and held potentials. This is
+the last line of \eqref{eq:ym-reverse-guarded-root-budget} for \(A\).
+For \(R\) it follows from
+\eqref{eq:ym-reference-local-erasure} and \eqref{eq:ym-reference-shell-abel}.
+Apply the face inequality at a minimizer of the tilted cost, using
+\(m_{X,i}(0)-m_{X,i}(v)\leq v\beta J_i(U_{X,i,v})\).
+For instance let \(C_g,C_m\) be common shell moment and local
+minimum constants, \(\sigma\) the smaller root-source rate, and
+\(d_*\) a bound on the projected face-to-link and face-to-ancestor
+stencil distances. One can use
+\(C=e^{a d_*}[20+384(C_g/\sigma+C_m)]\), with at most four free-root
+reads per face contributing to the convolution. The constants precede
+the volume, masks and original source. Both estimates keep the exact
+finite-temperature kernels.
+
+Let \(N=\sum_i|P_i|\) and let \(B_0=128 V_4(a)\), where \(V_4(a)\)
+is the exponential volume bound on retained sites. Each projected
+site has at most \(16\cdot6\) fine face labels and \(16\cdot4\) fine
+link labels. Thus in \(\sum_i B_i\) the coefficient on each retained
+face and held root is at most \(B_0\). The total coefficient mass in
+each of the two arrays is at most \(B_0 N\). For the column estimate
+drop membership in the held sets and sum the distinct marked faces.
+For the mass estimate sum the two exponential rows per face.
+Choose in addition \(6 C v B_0\leq\min(r_N,u_3)\). After dividing
+the two loads by the respective rates of
+\eqref{eq:ym-joint-mixed-fractional-source}, their fractional weights
+are at most one with total mass at most \(N\) each. Consequently
+\begin{equation}\label{eq:ym-joint-mixed-pressure-product}
+ \left\|\prod_i L_i\right\|_{L^2(\mu_Q)}
+ \leq \exp\left[\left(Cv+\tfrac16(H_N+H_3)\right)N+\tfrac16 H_2|T|\right].
+\end{equation}
+The full exterior estimate is uniform over the number of masks and
+the size of their union. In particular it pays
+\(\prod_i\exp(|\log(R_i^A/R_i^R)|)\), since both sourced ratios are at
+least one. This is the change in the original actual-to-completed
+divisor ratio under the physical sources. Each interface still has
+its own uncut normalization. The distinct face anchors share a
+single fractional load whose rate is independent of the family size.
+
+The comparison also works at fixed retention with an explicit load
+from the originally held data. Fix \(V\) and any original pin set
+\(P_0\) of current roots. Let \(\pi_0\) be the actual normalized
+\(W_2 e^Q K(V\mid\cdot)\) law on this whole complementary Haar domain.
+Take each \(D_i\) within the complement of \(P_0\). Put \(b_y=\psi_q(V)\)
+for a retained face label and \(b_y=N_\ell(V,U)\) for a root in \(P_0\),
+so all \(b_y\) are fixed in \(\pi_0\). Write
+\(C_*=C(1+128 C_g V_4(a/2)/\sigma)\), with \(C_g,\sigma\) as in
+\eqref{eq:ym-joint-mixed-local-pressure}. If also \(2 C v B_0\leq\sigma\),
+then
+\begin{equation}\label{eq:ym-joint-mixed-fixed-pressure}
+ \left\|\prod_i L_i\right\|_{L^2(\pi_0)}
+ \leq \exp\left[v C_*\left(N+\beta\sum_{f\in\bigcup_i P_i,y}
+                       e^{-(a/2)d_0(f,y)}b_y\right)\right].
+\end{equation}
+For the proof split \(\sum_i B_i\) into its fixed terms and the
+weights \(w_\ell\) on random roots. In the squared product, the
+remaining exponential costs the fractional root source with weights
+\(2Cv w_\ell/\sigma\leq1\). Its entropy at each root in \(\pi_0\) is
+at most \(C_g(1+\beta\sum_y e^{-a d_0(\ell,y)}b_y)\) by the full
+shell moment. The convolution with \(w_\ell\) costs at most
+\(128 V_4(a/2)\sum_{f\in\bigcup_i P_i}e^{-(a/2)d_0(f,y)}\)
+for each \(y\), by the triangle inequality and one exponential sum.
+This gives the stated bound after taking the square root. At any flat
+\(V\) and aligned original pins all the \(b_y\) vanish. At other data
+their deterministic contribution remains in the estimate.
+
+\emph{The signed responses of the original bad branches.}
+Now take \(P_i\) to be the six faces at each cell in pairwise disjoint
+nonempty \(M_i\). Use the broad logarithmic halo of
+\eqref{eq:ym-reverse-local-reference-cost} for each mask, with
+\(|D_i|+|\Sigma_i|\leq C_D(1+R)^4|M_i|\).
+Denote the simultaneous halo event by \(\mathcal G\). Define the
+original raw density and its mass by
+\[
+ \bar A_i=A_{i,0}/(\Lambda_i Z_{R,i}(0)),\qquad
+ a_i=\chi_{M_i}\bar A_i,\qquad m_i=\int a_i\,dH_{D_i}.
+\]
+Let \(N_i^{(4)}\) be its ordered thermal \(L^1\) response through four
+on the prescribed slots \(\Sigma_i\), including the order-zero mass.
+For a fixed direction \(h\) on the held current links of \(\Sigma_i\),
+set \(g_i=-\log\bar A_i\), \(g_{i,\chi}=g_i-\log\chi_{M_i}\) on its
+positive support and \(\pi_{i,\chi}=a_i\,dH_{D_i}/m_i\) when \(m_i>0\).
+Use the zero value for each mass-weighted term when \(m_i=0\).
+The exact signed identity is
+\[
+ -m_iD_h^2\log m_i
+   =m_i\mathbb E_{\pi_{i,\chi}}D_h^2g_{i,\chi}
+      -m_i\operatorname{Var}_{\pi_{i,\chi}}(D_hg_{i,\chi}).
+\]
+All three factors in \(\bar A_i\) are differentiated. The original
+cutoff and its first two jets vanish at its zero endpoint, so taking
+the derivatives on its positive support yields this identity by
+differentiating its smooth unnormalized integral. This is the
+conditional information identity \cite[Section~3.1]{louis-information}
+with a vanishing auxiliary branch and genuine ordered Wilson scores.
+
+By \path{badMask_relativeScore_le} in \ymlean{WilsonFieldPartition},
+\((D_h\chi_{M_i})^2/\chi_{M_i}\) is bounded by
+\(1058400\theta^{-2}\|h\|_2^2\) times the indicator of a witness in
+every marked cell. Each link has six incident faces, and conjunction
+of the bad-cell labels contracts the Fisher sum. At a
+zero-mass field the ratio uses zero. This bound supplies integrability
+of the score square and of the second log derivative in the identity.
+Indeed \(\chi|D_h^2\log\chi|\leq |D_h^2\chi|+(D_h\chi)^2/\chi\),
+and the square of the sum of the smooth score and cutoff score costs
+at most twice the sum of their squares. The normalized variance is
+bounded by the second moment in the same marked law, with weight
+\(m_i\). Each integrand then has absolute bound by a fixed polynomial
+times \(\bar A_i\|h\|_2^2\) on the simultaneous physical witness event.
+The bounds for \(D_h^2\chi\) and the smooth action scores use the same
+fixed slots and the ordinary product rule. This includes the Hessian
+of the regional normalizer and the covariance of the conditional score.
+
+Let \(N_i^\sharp\) be \(N_i^{(4)}\) plus the supremum for \(\|h\|_2=1\)
+of the sum of these absolute mean-contact and variance bounds, scaled
+by \(\beta^{-1}\). Every term of \(N_i^\sharp\) is bounded before
+Haar integration by its test polynomial times
+\(\bar A_i\exp(-v p^2|M_i|/4+v\beta J_i)\), since the witness event
+requires \(J_i\geq\theta^2|M_i|/4\). On \(\mathcal G\) the uncut
+ratio \(Z_{A,i}(0)/(\Lambda_i Z_{R,i}(0))\) costs at most
+\(\exp(\xi_\beta |D_i|)\). For the logarithmic window, this cost
+and the test polynomial can be paid by \(v p^2|M_i|/8\) at a
+uniform floor. Thus \(N_i^\sharp\leq e^{-vp^2|M_i|/8}R_i^A\)
+there. The pressure product bound with \(N=6\sum_i|M_i|\) gives
+\begin{equation}\label{eq:ym-joint-mixed-raw-signed}
+ \left\|1_{\mathcal G}\prod_i N_i^\sharp\right\|_{L^2(\mu_Q)}
+ \leq \exp\left(-\tfrac{v p^2}{16}\sum_i|M_i|+\tfrac16 H_2|T|\right)
+\end{equation}
+as soon as also \(vp^2/16\geq 6 Cv+H_N+H_3\).
+An exterior test with finite \(L^2(\mu_Q)\) norm can be inserted
+with that norm by Cauchy--Schwarz. The family of masks is prescribed.
+Under \(\pi_0\) the same argument gives the exponent
+\(-v p^2\sum_i|M_i|/16+vC_*\beta\sum_{f,y}e^{-(a/2)d_0(f,y)}b_y\),
+using \eqref{eq:ym-joint-mixed-fixed-pressure} and \(p^2\geq96C_*\).
+At flat retention with aligned original pins this has an exponential
+marked price with no retained source term.
+The fixed-boundary connected activity norm and the signed
+conditional-mean covariance of the reconstructed sectors remain
+requirements for the full selected-current reserve.
 
 \paragraph{Retained density change for a sourced reverse mark.}
 \label{par:ym-sourced-reverse-original-marginal}
@@ -69745,6 +70009,13 @@ Equations \eqref{eq:ym-reverse-averaged-source-envelope} and
 \eqref{eq:ym-reverse-averaged-raw-four} combine it with the fixed-mask
 disintegration and the scalar uncut comparison. The exterior
 moment is \eqref{eq:ym-reverse-averaged-raw-moment}.
+\path{joint_fractional_boundary_source} checks the two fractional
+sources under the actual winding-tilted joint law at the original rate.
+\path{badMask_relativeScore_le} in \ymlean{WilsonFieldPartition}
+checks the mass-weighted bad-branch score bound. The packed actual
+and reference pressure estimate and the signed marked applications in
+\eqref{eq:ym-joint-mixed-local-pressure}--\eqref{eq:ym-joint-mixed-raw-signed}
+are analytic.
 \path{outgoingLaw_eq_withDensity} and
 \path{integral_fineLaw_eq_outgoing_weighted} keep the exact
 relative density and both partitions in the outgoing average.
@@ -72722,6 +72993,12 @@ fixed for the finite sum over the auxiliary cutoff labels. Their total
 mass is one. Zero-weight label contacts are handled using the flat
 endpoint jets of the actual cutoff. The signed cancellation is the
 same differentiation identity on this finite label sum.
+The bad branch in \eqref{eq:ym-joint-mixed-raw-signed} has an integral
+over its original Haar fiber. The cutoff jets at zero and the
+mass-weighted Fisher bound justify the two differentiated terms
+separately before exterior averaging. Louis's identity supplies the
+sign of the information correction. The Wilson shell and source
+bounds supply its spatially packed magnitude on the stated masks.
 The adjacent conditional mean in \eqref{eq:crossing-older-score}
 uses the same first-score identity of Louis's equation (3.1).
 The derivative is along a physical Wilson output curve, with a

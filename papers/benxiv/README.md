@@ -2272,7 +2272,11 @@ source row in the stated Gaussian and Haar regimes.
 checks the scalar price at the original cutoff under the actual tilted
 outgoing law, assuming the uncut denominator comparison. The analytic
 argument supplies that comparison and four ordered responses for current
-marks with overlapping guards. A strict period-two current and period-four
+marks with overlapping guards. A joint fractional source pays the
+mixed pressures of arbitrarily many prescribed masks with disjoint face
+marks, retaining both full regional divisors. The original bad-branch
+mass pays its signed score variance in the same exterior average.
+A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut
 denominator, exact arithmetic checks the trial, and the analytic result

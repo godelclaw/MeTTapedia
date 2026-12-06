@@ -5498,6 +5498,13 @@ geometry. The exact rational trial and analytic Haar transfer give this
 obstruction at flat outgoing fields, including volume-uniform repetition
 and localization to a cube. The actual marked activity of that family has
 a volume-order price through four responses.
+`joint_fractional_boundary_source` controls rooted displacements and
+retained face potentials under the joint two-incoming, one-outgoing law
+with the exact winding-tilted prior. The analytic pressure bound charges
+distinct face marks across arbitrary overlapping masks and retains each
+actual and completed-reference divisor. The bad-branch score bound in
+[WilsonFieldPartition.lean](WilsonFieldPartition.lean) pays the original
+mass-weighted mean contact and variance in the guarded exterior average.
 [`WilsonSeparatedSourcePressure`](WilsonSeparatedSourcePressure.lean) checks
 the buffered flat-retained tail under any nonnegative local weighting, the
 exact pair masses for four corners, the forced-window path budget and the
