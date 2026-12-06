@@ -2129,6 +2129,15 @@ quarter of the cutoff threshold. When center chords exceed
 the threshold by a fixed fraction, the kept good restriction
 instead has a thermal cost. The prescribed rough-region
 comparison remains open.
+[Paired boundary normalizers](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
+have a connected mass bound under their actual weights, including
+through rough components. The paper gives the sourced four-response
+comparison for the uncut current-pin rectangle.
+[Matched collars](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedCollar.lean)
+check the two joint squared likelihood exponents used in the
+nonwrapping sheet example. Integrating out the older variables
+removes the sheet-volume contribution in that example. The uniform
+rough-region bound for the older-integrated reference remains open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4daf7a084aafd1bb8a3aca262ae0db11172b8420/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b7892819fae7ae74369ba48de03a4d5af031ab05/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3db65fab4fd64e48c84f264d57f5e3be76bc6407/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3db65fab4fd64e48c84f264d57f5e3be76bc6407/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -418,6 +418,13 @@ comparison includes overlapping sets of angular restrictions
 The same method controls literal physical good-cell restrictions
 where the frozen cutoff is safely above the center chord
 \eqref{eq:ym-protected-physical-debit}--\eqref{eq:ym-protected-physical-overlap}.
+Under the actual sourced pair average the relative boundary
+normalization and its four current-pin responses have spatial
+bounds even across rough components
+\eqref{eq:ym-paired-rough-relative-charge}--\eqref{eq:ym-paired-rough-four-jets}.
+The lifted matched reference on the joint older and current
+variables can have exponentially large second moments in both
+directions \eqref{eq:ym-rough-two-sided-square-no-go}.
 A regular annulus gives a four-response bound for larger excursions
 in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
 In one common guard a shared source uses the union of the selected faces.
@@ -54993,6 +55000,358 @@ and holds at fixed history length. The supported reference
 comparison for those physical sectors and the signed reserve
 across rough regions remain open.
 
+\paragraph{The rough boundary rectangle in the actual paired law.}
+\label{par:ym-rough-paired-pressure}
+Use the two actual width-\(4\beta\) kernels in independent rooted
+Haar coordinates about the fixed final-field lift. Insert the complete
+first-generated source \(Q=t\beta'\operatorname{integerEnergy}(k,T)\)
+on the current field, with \(0\leq t\leq\sigma_E\) and
+\(0\leq\beta'\leq\beta\). The outer law in this comparison is the
+actual \(Q\)-sourced marginal, including the change of density at
+the next field. Fix disjoint sets \(I,J\) of current roots and
+an arbitrary additional shared hold mask. For overlapping choices,
+put their common roots in that shared mask and use the two
+disjoint remainders for \(I,J\). This holds the common values fixed
+through the rectangle and then integrates them under their actual
+law. Empty remainders give a zero rectangle.
+
+Write \(H\) for the next field and all shared held values.
+Write \(Z_H(a,b)\) for the literal conditional partition when
+\(I,J\) have values \(a,b\), integrating every other free root
+against Haar. Its integral over \(a,b\) is \(Z_H\).
+Take the actual sourced marginal of \(H\), then two independent
+copies conditional on \(H\). On the four pin profiles
+\((a,b,a',b')\), the diagonal and crossed weights are
+\[
+   A=Z_H(a,b)Z_H(a',b'),\qquad
+   B=Z_H(a',b)Z_H(a,b'),\qquad L=\log(A/B).
+\]
+Their conditional normalizer is the same \(Z_H^2\).
+Let \(\lambda_{\rm d}\) be this actual projected diagonal law.
+For constants and a floor before volume, both masks, shared
+holds, source selection and frame, there is a fixed \(C\) such
+that with \(H_1\) from \eqref{eq:ym-regional-tempering-debit},
+\[
+  \epsilon_{I,J}
+    =C(1+\beta^2)|I|\,|J|\,
+       e^{H_1|T|/2-3\eta d_0(I,J)},\qquad
+  K_{I,J}=24\beta\min(|I|,|J|),
+\]
+one has
+\begin{align}
+ \mathbb E_{\lambda_{\rm d}}|B/A-1|&\leq 2\epsilon_{I,J},
+      \label{eq:ym-paired-rough-relative-charge}\\
+ \mathbb E_{\lambda_{\rm d}}|L|&\leq 2(1+K_{I,J})\epsilon_{I,J}.
+      \label{eq:ym-paired-rough-log-charge}
+\end{align}
+No cap is imposed on the averaged exterior. In particular a rough
+component connecting the two masks enters with its actual probability.
+
+\emph{The pair source uses the second moment.}
+Let \(\lambda_0\) denote the whole unsourced joint pair, including
+the common exterior, and \(\lambda_Q\) the pair constructed
+in the same way after the true joint tilt by \(e^Q\).
+Put \(m_t(H)=\mathbb E_0[e^{tQ}\mid H]\) and \(M=\mathbb E_0 e^Q\).
+If \(Q_1,Q_2\) are the two copies of the source,
+\[
+ \frac{d\lambda_Q}{d\lambda_0}
+    =\frac{e^{Q_1+Q_2}}{M m_1(H)}.
+\]
+This follows from the actual exterior factor \(m_1(H)/M\)
+and the two conditional denominators \(m_1(H)\).
+The conditional H\"older inequality
+\(m_{4/3}^2\leq m_1^{4/3}m_2^{2/3}\) is
+\path{squared_intermediate_moment_le} in
+\ymprob{ReplicaSwitchingMeasure}.
+Thus Jensen on the exterior probability gives
+\[
+ \mathbb E_{\lambda_0}
+       \left(\frac{d\lambda_Q}{d\lambda_0}\right)^{4/3}
+    =M^{-4/3}\mathbb E_0[m_{4/3}^2/m_1^{4/3}]
+    \leq M^{-4/3}(\mathbb E_0 e^{2Q})^{2/3}.
+\]
+Use \(M\geq1\) and the original first-generated source bound
+\(\mathbb E_0 e^{2Q}\leq e^{H_1|T|}\). For any pair event \(D\)
+this yields \(\lambda_Q(D)\leq e^{H_1|T|/2}\lambda_0(D)^{1/4}\).
+The bound works at the stated source rate with its exact normalization.
+
+\emph{Disconnected weights and the two pin assignments.}
+Use the union mask of
+\hyperref[par:ym-rough-averaged-covariance]{the actual rough pair},
+with its fixed angular and retained-curvature thresholds.
+In addition keep the finitely many projected sites of both pin
+masks out of the common good interior, enlarging them by the
+same fixed short stencil. The actual bad sites, including both
+sets of pin values if they are rough, are unchanged as a union
+under reassigning the pins between copies. Artificial endpoint
+sites do not pay an occupation price. Conditional on the union
+mask, the good interior in both copies has the same product of
+log balls and every short, touching stencil is regular.
+Its compressed mixed gap is that of the actual rough pair. The
+scaled Hessian of the full selected source on the good directions
+uses the small global word row of
+\eqref{eq:ym-winding-supported-hessian-row}. It does not require
+regularity at every exterior read of a winding word.
+
+Keep the original core factors and the two exact good partition
+factors. For the latter use the exterior log shells of
+\eqref{eq:ym-sourced-exterior-log-derivs}, whose proof only
+uses that compressed interior gap and the uniform global contact
+rows. The original source word factors wholly outside the good
+interior have their own flags. A short factor meeting a pin
+mask is joined to its assignment vertex, without a probability
+discount. At fixed data the two assignment bits act by swapping
+the copies' pin values. These operations preserve the union
+mask. Off an active connection between the bits, flip the
+component of the first bit and exchange every exterior root
+attached to it. Active factors are unchanged since their supports
+are contained in a component. Inactive factors are constant in
+these exchange variables. This bijection preserves the product
+Haar of the exterior and interchanges diagonal and crossed
+assignments. Integrating gives
+\(A(1-p_{\rm d})=B(1-p_{\rm c})\), with the original normalized
+flag probabilities at each pin profile. A component containing
+both bits may contribute probability one. None of its weight
+is discarded or divided by a disconnected probability.
+
+\emph{The averaged path sum.}
+After integrating the pins under their conditional diagonal
+law, the pair law is \(\lambda_Q\). The crossed integration has
+the same single-copy and pair laws by the Haar permutation of
+the first pin mask. In the unsourced pair the actual bad sites
+have prescribed-pattern price \(b_\beta^{|D|}\),
+\(b_\beta\leq C e^{-c\beta}\), as in
+\eqref{eq:ym-rough-averaged-covariance}.
+Under the source, the preceding pair inequality gives
+\(e^{H_1|T|/2} (b_\beta^{1/4})^{|D|}\).
+Count a shortest incidence path starting at a site of the
+first mask and ending at a site of the second, keeping only
+actual bad sites in the interior of the path. Artificial sites
+inside either endpoint neighborhood can be absorbed into the
+choice of first or last site, with a fixed stencil factor.
+The step sum of \eqref{eq:ym-sourced-exterior-connection}
+uses \(\Lambda(\beta)\leq C(1+\beta^2)\) at weight
+\(e^{3\eta d_0}\), including the exterior-only source paths.
+Conditional flags jointly pay their individual caps. The
+specified intermediate bad sites are distinct, so the common
+source entropy factor is used once, not once per step.
+For \(b_\beta^{1/4}\Lambda(\beta)\leq1/2\), the resulting
+geometric sum, with at most \(C |I||J|\) endpoint choices,
+is bounded by \(\epsilon_{I,J}\). When the endpoint
+neighborhoods already overlap, enlarge the constant for
+distances at most the fixed stencil diameter. This proves
+\(\mathbb E_{\lambda_{\rm d}}p_{\rm d}\leq\epsilon_{I,J}\)
+and the same bound on the crossed-law average of \(p_{\rm c}\).
+
+The global current-root log modulus from
+\path{currentWeight_log_modulus} of \ymlean{WilsonRegionalMinimum}
+is \(5\beta\) times the sum of chords. The source adds at most
+\(\beta\) times the same sum by \path{source_chord_modulus}.
+Holding either pin mask while changing the other gives
+\(|L|\leq K_{I,J}\), since each chord is at most two and the
+rectangle uses two changes. Apply
+\path{integral_relative_error_le_connected_parts} and
+\path{integral_log_charge_le_connected_parts}.
+The latter uses \(\max(A,B)|\log(A/B)|\leq
+(1+K_{I,J})|A-B|\). Both carry the crossed part under its own
+measure and give \eqref{eq:ym-paired-rough-relative-charge}
+and \eqref{eq:ym-paired-rough-log-charge}. Alexander's ratio
+weak mixing \cite[(1.2)]{alexander-ratio-weak-mixing}
+asks for uniform relative event probabilities. The estimate
+here is for the literal paired densities in their actual
+average, with no uniform bound at arbitrary fixed boundary.
+
+\emph{Ordered current-pin responses.}
+The literal uncut log rectangle is smooth in all tested current
+pins, including the shared ones. Use the fixed order of left
+rotations, with independent slots for repeated links. For orders
+\(0<j\leq24\) a unit word has a global bound
+\(C_j(1+\beta)^j\) for a derivative of \(L\).
+Indeed a primitive factor uses a fixed local stencil, and its
+log Haar normalizer has cumulant contacts of bounded path scores
+with at most one width factor per slot. The complete source
+uses a finite moment of its path lengths at each such order,
+by spending a fixed fraction of the exponential spare weight
+of \eqref{eq:ym-winding-fourth-length}. For a partition log,
+partition the differentiated slots into score blocks and take
+their normalized cumulant, using the pointwise contact bounds.
+This keeps the derivatives on the literal kernels before
+integration. These higher smooth responses concern the uncut
+weights and do not differentiate a physical cutoff of class
+\(C^4\).
+
+The density of \(\lambda_{\rm d}\) with respect to the Haar
+variables of \(H,a,b,a',b'\) is \(A/(Z_H Z_{\rm full})\),
+with \(Z_{\rm full}\) the full sourced partition.
+A left shift along any unit current-pin direction by \(h\)
+changes this density by a factor at most \(e^{18\beta |h|}\)
+in either direction. A shared pin can change both factors
+of \(A\) and \(Z_H\), and an endpoint pin changes just
+one factor of \(A\). For a word of length \(r\leq4\), use
+a tensor product of one-slot differences on the nodes
+\(0,h,\ldots,23h\), whose weights are exact on polynomials of
+degree at most \(23\). The ordered rotations give the ordinary
+mixed coefficient at zero in these slots. The multivariate
+Taylor remainder is at most \(C_r(1+\beta)^{24}h^{24-r}\),
+including the coordinate acceleration and repeated-link
+contacts. The integral of the difference expression is at
+most \(C_r h^{-r}e^{1656\beta h}\mathbb E_{\lambda_{\rm d}}|L|\)
+by Haar translation. With \(\epsilon=2(1+K_{I,J})\epsilon_{I,J}\),
+choose \(h=(1+\beta)^{-1}\min(1,\epsilon^{1/24})\).
+The functional is zero almost everywhere if \(\epsilon=0\);
+otherwise the preceding choice and the crude derivative bound
+for \(\epsilon\geq1\) give
+\begin{equation}\label{eq:ym-paired-rough-four-jets}
+ \mathbb E_{\lambda_{\rm d}}\beta^{-r/2}|D_w L|
+   \leq C_r(1+\beta)^{r/2}
+           \bigl(2(1+K_{I,J})\epsilon_{I,J}\bigr)^{1-r/24},
+       \qquad 0\leq r\leq4 .
+\end{equation}
+The projected distance still has rate at least \(5\eta/2\).
+In current lattice distance, which is at most \(2d_0+1\),
+this gives a rate of at least \(5\eta/4\).
+
+\emph{The matched generated density on the four current profiles.}
+Include the entire complement of \(I\cup J\) in the shared
+current hold mask. The four live partitions are then the exact
+incoming marginal \(W_1(U)\) with the common outgoing factor
+\(K_{4\beta}(V\mid U)e^{Q(U)}\). For the completed reference
+use \(e^{-\beta'E(U)}\) with the same outgoing factor and
+the common trial multiplier formed by erasing \(I\cup J\).
+The trial field reads only the shared data, so its multiplier
+cancels in this rectangle. Consequently the difference of the
+two log rectangles is exactly \(\Delta_I\Delta_J\) applied to
+\(\log W_1(U)+\beta' E(U)\). In the reference rectangle every
+factor that reads at most one pin mask cancels, including after
+ordered differentiation. The remaining factors have supports
+meeting both masks. The short outgoing rows have fixed range.
+The kinetic and source winding rows have the absolute word
+moment \eqref{eq:ym-winding-fourth-length}, with spare weight
+for up to four contacts. Summing these through \(I\) therefore
+adds at most \(C_r(1+\beta)^{1+r/2}|I|e^{-\eta d(I,J)}\)
+to the right side of \eqref{eq:ym-paired-rough-four-jets},
+where \(d\) is the current distance. This controls the
+actual/completed-reference mixed log comparison after all
+older variables have been integrated, under the same actual
+sampled current profiles, including a common held overlap.
+Integrating additional current variables with the physical
+sector cutoffs still requires comparison of the sector
+normalizers with their actual weights. The full support sums
+and derivatives of the physical-sector weights remain open.
+
+\paragraph{A second-moment test for the matched older trial.}
+\label{par:ym-rough-reference-square}
+Consider the same two-kernel region at next field one and zero
+source. Fix a current free mask \(D\) with identity outside
+it, and denote the current field by \(U\). Keep all older
+variables \(Y\) in the same Haar fiber. The actual weight
+\(A_\beta\) uses incoming targets \(U\); the lifted reference
+weight \(R_\beta\) uses incoming targets one and the term
+\(\beta E(U)\), where \(E\) is the literal completed first
+kinetic reference. Both weights use the actual outgoing
+kernel at \(U\). Both include all normalizers, up to their
+common unit-kernel vacuum. In particular
+\(\int R_\beta=\Lambda Z_{\rm ref}\) on the same variables.
+Write \(h_{A,\beta}=-\log A_\beta\) and
+\(h_{R,\beta}=-\log R_\beta\).
+
+Choose a nonwrapping box with three transverse sides \(N\)
+on the next torus of side \(L\geq N+3\). Take an auxiliary
+field \(C\) that is \(-1\) on direction-zero links at one
+slice above that box and one elsewhere. Then
+\(\sum_\ell\psi(C_\ell)=2N^3\), and the ordered plaquettes
+on the two transverse faces per direction give \(S(C)=12N^2\).
+Put \(U=\operatorname{referenceLift}C\).
+Its nonidentity links have odd base in their own direction
+and hence are free links in the rooted chart at one. Use
+their set for \(D\). The current action is \(S(U)=4S(C)\);
+there are \(8N^3\) negative current links. Two transverse
+subboxes with overlap and union the full box also give
+two physical masks with precisely this union. Nothing wraps
+around the torus. The outgoing means are exactly \(C\) on
+every row, by \path{mean_referenceLift}, including at the
+boundary of the sheet.
+
+At the older identity trial, all incoming means are one.
+At the trial \(Y=\operatorname{referenceLift}U\), they are
+exactly \(U\). In both trials the outgoing mean radii are
+one and the incoming radii are one, so the radial corrections
+cancel in the exact relative costs. With \(E(1)=0\), the
+identities \path{squared_reference_exponent_at_lift} and
+\path{squared_actual_exponent_at_lift} in
+\ymlean{WilsonMatchedCollar} give
+\begin{align}
+ (h_{A,\beta}-2h_{R,\beta})(1,U)
+     &=\beta[56N^3-2E(U)],\label{eq:ym-rough-reference-square-exp}\\
+ (h_{R,\beta}-2h_{A,\beta})(\operatorname{referenceLift}U,U)
+     &=\beta[56N^3-192N^2+E(U)] .
+       \label{eq:ym-rough-actual-square-exp}
+\end{align}
+The link-count terms reflect the differing conditional older
+weights. The bare older Wilson action at the second trial is
+\(4S(U)=192N^2\). The reference uses the full winding energy,
+with \(0\leq E(U)\leq C_E S(U)\).
+Choose \(N\geq\max(7,\lceil24C_E/7\rceil)\) before the
+torus and coupling. Both exponents are then at least \(28\beta N^3\).
+
+Let \(\pi_A\) and \(\pi_R\) be the actual and lifted reference
+normalized laws on this one joint Haar fiber. Both costs
+divided by \(\beta\) converge uniformly at fixed geometry
+to the corresponding classical costs. The bound
+\path{kernelCorrection_le_log} pays this step at every mean
+radius, including zero. The classical costs are nonnegative
+and vanish at the joint identity. Their log partitions divided
+by \(\beta\) therefore tend to zero by the compact Laplace
+comparison. Around each displayed trial the Haar reference
+gives positive mass to every open neighborhood. Applying this
+same comparison to the squared exponents, with the original
+normalized denominators, gives
+\begin{equation}\label{eq:ym-rough-two-sided-square-no-go}
+ \min\left(
+ \liminf_{\beta\to\infty}\frac1\beta
+   \log\mathbb E_{\pi_A}\!\left[(d\pi_R/d\pi_A)^2\right],+ \liminf_{\beta\to\infty}\frac1\beta
+   \log\mathbb E_{\pi_R}\!\left[(d\pi_A/d\pi_R)^2\right]
+     \right)\ \geq 28N^3 .
+\end{equation}
+A source-like second-moment budget of order \(p^2|D|\) for this
+lifted reference comparison is therefore unavailable even
+at identity boundary data. The domain and the matched trial
+are fixed before \(\beta\). Exact signs in both overlapping
+submasks and the sixteen path means were checked at four finite
+sides. The amplitude bound and exponential growth use the
+analytic argument rather than a finite size extrapolation.
+
+Integrating the older variables removes the displayed
+volume-order discrepancy at this trial. For the actual
+incoming marginal its classical cost at \(U\) is between
+zero and \(4S(U)\), the upper bound obtained by the full
+older reference lift. For the lifted reference marginal
+it is \(E(U)\). After cancelling the outgoing kernel and
+matching the vacuum at one, the fixed-geometry limit of the
+log marginal likelihood divided by \(\beta\) is therefore
+between \(-48 C_E N^2\) and \(192N^2\), with likelihood
+taken in the reference-to-actual direction. More directly,
+if \(N\geq\max(48,\lceil12 C_E\rceil)\), the two squared
+exponents on this same current trial after marginalizing
+the older fields are at most \(-4N^3\), in units of \(\beta\).
+The bounds are \(4S(U)-8N^3\) and \(C_ES(U)-8N^3\),
+respectively, from the common outgoing cost and the
+nonnegativity of both incoming minima. For general
+positive weights on the same joint domain the exact squared
+likelihood factors as the squared current marginal likelihood
+times the conditional second moment of the older likelihood,
+integrated under the actual current marginal. The extra
+conditional moment is an artefact of retaining that pair of
+older laws in the comparison. One lift of the same reference
+marginal uses the actual older conditional law at each current
+field. Its joint weight is
+\(A_\beta(Y,U) R_{\beta,U}(U)/A_{\beta,U}(U)\), with subscripts
+\(U\) denoting the older Haar integrals. Its relative likelihood
+is exactly the marginal likelihood, retaining the completed
+reference partition. A moment proof can use this weight and
+must then pay the actual marginal comparison through the
+physical regional integral and its boundary.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -63795,6 +64154,13 @@ and inverse-precision bounds when the subtracted rows stay inside
 the partition blocks. The connected pressure and cap ratios in
 \eqref{eq:ym-protected-cold-normalization}--\eqref{eq:ym-protected-unsafe-physical}
 apply this result to the full Haar fluctuation at regular retention.
+\ymprob{ReplicaSwitchingMeasure} bounds the relative density error
+and log charge by the connected mass in both paired laws and proves
+the intermediate moment bound for the source tilt.
+\ymlean{WilsonMatchedCollar} gives both exact squared likelihood
+exponents on reference lifts. The analytic integrations and
+the checked scope of the second-moment test are
+\eqref{eq:ym-paired-rough-relative-charge}--\eqref{eq:ym-rough-two-sided-square-no-go}.
 \ymlean{WilsonWindingSupportBudget} proves the square
 row \eqref{eq:ym-winding-square-row}, its fourth length
 moment and the supported Hessian budget at the frozen
@@ -67136,6 +67502,13 @@ Theorem~2.4 and Corollaries~2.6 and 2.8.
 Journal of Functional Analysis \textbf{272} (2017), 3506--3557.
 Theorem IX.1 and Corollary IX.2 in
 \url{https://arxiv.org/abs/1607.07126}.
+\bibitem{alexander-ratio-weak-mixing} K.~S.~Alexander,
+\emph{On weak mixing in lattice models},
+Probability Theory and Related Fields \textbf{110} (1998), 441--471.
+Equation~(1.2) defines ratio weak mixing for separated events of positive
+probability. Theorem~3.3 assumes weak mixing and exponentially bounded
+controlling regions for countable spin sets or binary bonds.
+\url{https://doi.org/10.1007/s004400050155}.
 \bibitem{bricmont-kupiainen} J.~Bricmont and A.~Kupiainen,
 \emph{High Temperature Expansions and Dynamical Systems},
 Communications in Mathematical Physics \textbf{178} (1996), 703--732,

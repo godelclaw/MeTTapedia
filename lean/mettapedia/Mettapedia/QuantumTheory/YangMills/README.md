@@ -4287,6 +4287,17 @@ physical threshold. Above the cutoff the same law can suppress
 the kept physical restriction at thermal rate. The frozen
 regional reference for rough and unsafe-center sectors remains open.
 
+[ReplicaSwitchingMeasure.lean](../../ProbabilityTheory/ReplicaSwitchingMeasure.lean)
+controls relative density and log charges from the two connected
+masses, including when the disconnected part vanishes. The analytic
+application bounds four ordered current-pin responses under the actual
+sourced pair with both kernels and all rough variables integrated.
+[WilsonMatchedCollar.lean](WilsonMatchedCollar.lean) checks both
+squared likelihood exponents at a reference lift. The paper uses a
+nonwrapping sheet to rule out a thermal second-moment bound for the
+joint lifted reference with the older targets frozen at the trial.
+The older-integrated reference needs a separate bound.
+
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the
 actual unsourced marginal. If `R_D` is the ratio of the sourced and
