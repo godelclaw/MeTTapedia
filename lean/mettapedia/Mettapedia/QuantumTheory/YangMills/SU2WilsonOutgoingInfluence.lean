@@ -13,7 +13,8 @@ Endpoint Haar covariance gives the angular estimate.
 
 A continuous tilt with a linear plus quadratic chord envelope also
 admits a normalized thermal comparison. This allows sources involving
-ordered products of several link variables.
+ordered products of several link variables. An additive allowance can
+pay a bounded source change at a small path mean.
 -/
 
 set_option autoImplicit false
@@ -335,23 +336,24 @@ private lemma integral_chord_eq_laplace (a : ℝ) (q : SU2) :
 /-- Normalized Haar exponential moment for a nonlinear source envelope.
 The numerator and denominator use the same source, including its value at
 the center. The constant in the bound is independent of the center and tilt. -/
-theorem chordTilt_exponential_moment_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β)
+theorem chordTilt_exponential_moment_le_of_additive_bound {a β b c : ℝ}
+    (ha : 1 ≤ a) (hβ : 0 < β)
     (q : SU2) (P : C(SU2, ℝ))
     (hP : ∀ v, |P v - P q| ≤ β *
-      (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8)) :
+      (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8 + c)) :
     expectation (volume : Measure SU2) (chordTiltWeight a β q P)
       ⟨fun v => Real.exp (β * ‖quaternion v - quaternion q‖ ^ 2 / 4), by fun_prop⟩ ≤
-      Real.exp (8 * Real.log (5 / 2) + 4 * β * b ^ 2) := by
+      Real.exp (8 * Real.log (5 / 2) + 4 * β * b ^ 2 + 2 * β * c) := by
   let d (v : SU2) := ‖quaternion v - quaternion q‖
   have hd : Continuous d := by dsimp [d]; fun_prop
-  have hs (v : SU2) : |P v - P q| ≤ β * (d v ^ 2 / 4 + 2 * b ^ 2) := by
+  have hs (v : SU2) : |P v - P q| ≤ β * (d v ^ 2 / 4 + 2 * b ^ 2 + c) := by
     apply (hP v).trans
     apply mul_le_mul_of_nonneg_left _ hβ.le
     nlinarith only [sq_nonneg (d v - 4 * b)]
   let x := (a - 1 / 2) * β
   let y := (a + 1 / 4) * β
-  let c := P q + 2 * β * b ^ 2
-  let k := P q - 2 * β * b ^ 2
+  let upper := P q + β * (2 * b ^ 2 + c)
+  let lower := P q - β * (2 * b ^ 2 + c)
   have hx : 0 < x := mul_pos (by linarith only [ha]) hβ
   have hxy : x ≤ y := by
     dsimp [x, y]
@@ -362,29 +364,29 @@ theorem chordTilt_exponential_moment_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 <
     nlinarith only [mul_nonneg (sub_nonneg.mpr ha) hβ.le]
   have hnum :
       (∫ v : SU2, Real.exp (β * d v ^ 2 / 4) * chordTiltWeight a β q P v) ≤
-        Real.exp c * laplace (2 * x) := by
+        Real.exp upper * laplace (2 * x) := by
     rw [← integral_chord_eq_laplace x q, ← integral_const_mul]
     refine integral_mono (integrable_continuous (by fun_prop)) (integrable_continuous ?_) ?_
-    · change Continuous (fun v => Real.exp c * Real.exp (-x * d v ^ 2))
+    · change Continuous (fun v => Real.exp upper * Real.exp (-x * d v ^ 2))
       fun_prop
     intro v
     change Real.exp (β * d v ^ 2 / 4) * Real.exp (-(a * β) * d v ^ 2 + P v) ≤
-      Real.exp c * Real.exp (-x * d v ^ 2)
+      Real.exp upper * Real.exp (-x * d v ^ 2)
     rw [← Real.exp_add, ← Real.exp_add]
     apply Real.exp_le_exp.mpr
-    dsimp [x, c]
+    dsimp [x, upper]
     linarith only [(abs_le.mp (hs v)).2]
-  have hden : Real.exp k * laplace (2 * y) ≤ ∫ v : SU2, chordTiltWeight a β q P v := by
+  have hden : Real.exp lower * laplace (2 * y) ≤ ∫ v : SU2, chordTiltWeight a β q P v := by
     rw [← integral_chord_eq_laplace y q, ← integral_const_mul]
     refine integral_mono (integrable_continuous ?_)
       (integrable_continuous (chordTiltWeight a β q P).continuous) ?_
-    · change Continuous (fun v => Real.exp k * Real.exp (-y * d v ^ 2))
+    · change Continuous (fun v => Real.exp lower * Real.exp (-y * d v ^ 2))
       fun_prop
     intro v
-    change Real.exp k * Real.exp (-y * d v ^ 2) ≤ Real.exp (-(a * β) * d v ^ 2 + P v)
+    change Real.exp lower * Real.exp (-y * d v ^ 2) ≤ Real.exp (-(a * β) * d v ^ 2 + P v)
     rw [← Real.exp_add]
     apply Real.exp_le_exp.mpr
-    dsimp [y, k]
+    dsimp [y, lower]
     linarith only [(abs_le.mp (hs v)).1]
   have hratio : laplace (2 * x) ≤ (5 / 2 : ℝ) ^ 8 * laplace (2 * y) :=
     (laplace_le_ratio_pow_mul (by positivity : 0 < 2 * x)
@@ -394,30 +396,43 @@ theorem chordTilt_exponential_moment_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 <
     rw [← Real.exp_log (by norm_num : (0 : ℝ) < 5 / 2), ← Real.exp_nat_mul]
     norm_num
   calc
-    _ ≤ (Real.exp c * laplace (2 * x)) / (Real.exp k * laplace (2 * y)) := by
+    _ ≤ (Real.exp upper * laplace (2 * x)) / (Real.exp lower * laplace (2 * y)) := by
       unfold expectation
       simp_rw [mul_comm (chordTiltWeight a β q P _)]
       apply div_le_div₀
         (mul_pos (Real.exp_pos _) (laplace_pos _)).le
         hnum (mul_pos (Real.exp_pos _) (laplace_pos _)) hden
-    _ ≤ (Real.exp c * ((5 / 2 : ℝ) ^ 8 * laplace (2 * y))) /
-        (Real.exp k * laplace (2 * y)) := by
+    _ ≤ (Real.exp upper * ((5 / 2 : ℝ) ^ 8 * laplace (2 * y))) /
+        (Real.exp lower * laplace (2 * y)) := by
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hratio (Real.exp_pos _).le)
         (mul_pos (Real.exp_pos _) (laplace_pos _)).le
     _ = _ := by
       rw [hp, ← mul_assoc, ← Real.exp_add, mul_div_mul_right _ _ (laplace_pos _).ne', ← Real.exp_sub]
       congr 1
-      dsimp [c, k]
+      dsimp [upper, lower]
       ring
 
-/-- The same normalized Haar law bounds the thermal second moment. -/
-theorem chordTilt_scaled_chord_sq_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β)
+/-- Normalized exponential moment with a linear and quadratic source bound. -/
+theorem chordTilt_exponential_moment_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β)
     (q : SU2) (P : C(SU2, ℝ))
     (hP : ∀ v, |P v - P q| ≤ β *
       (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8)) :
+    expectation (volume : Measure SU2) (chordTiltWeight a β q P)
+      ⟨fun v => Real.exp (β * ‖quaternion v - quaternion q‖ ^ 2 / 4), by fun_prop⟩ ≤
+      Real.exp (8 * Real.log (5 / 2) + 4 * β * b ^ 2) := by
+  simpa only [add_zero, mul_zero] using
+    chordTilt_exponential_moment_le_of_additive_bound (c := 0) ha hβ q P
+      (fun v => by simpa only [add_zero] using hP v)
+
+/-- The thermal second moment retains the additive source allowance. -/
+theorem chordTilt_scaled_chord_sq_le_of_additive_bound {a β b c : ℝ}
+    (ha : 1 ≤ a) (hβ : 0 < β)
+    (q : SU2) (P : C(SU2, ℝ))
+    (hP : ∀ v, |P v - P q| ≤ β *
+      (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8 + c)) :
     β * expectation (volume : Measure SU2) (chordTiltWeight a β q P)
       ⟨fun v => ‖quaternion v - quaternion q‖ ^ 2, by fun_prop⟩ ≤
-      32 * Real.log (5 / 2) + 16 * β * b ^ 2 := by
+      32 * Real.log (5 / 2) + 16 * β * b ^ 2 + 8 * β * c := by
   let W := chordTiltWeight a β q P
   let μ := normalizedLaw (volume : Measure SU2) W
   let _ : IsProbabilityMeasure μ := isProbabilityMeasure_normalizedLaw volume W
@@ -432,10 +447,104 @@ theorem chordTilt_scaled_chord_sq_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β
     (Filter.Eventually.of_forall (fun _ => Set.mem_univ _)) hi he
   change Real.exp (∫ v, β * F v / 4 ∂μ) ≤ ∫ v, G v ∂μ at h
   rw [integral_normalizedLaw volume W (chordTiltWeight_pos a β q P) G] at h
-  have hmean := Real.exp_le_exp.mp (h.trans (chordTilt_exponential_moment_le ha hβ q P hP))
+  have hmean := Real.exp_le_exp.mp
+    (h.trans (chordTilt_exponential_moment_le_of_additive_bound ha hβ q P hP))
   rw [integral_div, integral_const_mul,
     integral_normalizedLaw volume W (chordTiltWeight_pos a β q P) F] at hmean
   linarith only [hmean]
+
+/-- The same normalized Haar law bounds the thermal second moment. -/
+theorem chordTilt_scaled_chord_sq_le {a β b : ℝ} (ha : 1 ≤ a) (hβ : 0 < β)
+    (q : SU2) (P : C(SU2, ℝ))
+    (hP : ∀ v, |P v - P q| ≤ β *
+      (b * ‖quaternion v - quaternion q‖ + ‖quaternion v - quaternion q‖ ^ 2 / 8)) :
+    β * expectation (volume : Measure SU2) (chordTiltWeight a β q P)
+      ⟨fun v => ‖quaternion v - quaternion q‖ ^ 2, by fun_prop⟩ ≤
+      32 * Real.log (5 / 2) + 16 * β * b ^ 2 := by
+  simpa only [add_zero, mul_zero] using
+    chordTilt_scaled_chord_sq_le_of_additive_bound (c := 0) ha hβ q P
+      (fun v => by simpa only [add_zero] using hP v)
+
+/-- Changing the one-link sampling law costs at most the source oscillation. -/
+theorem integral_exp_le_of_oscillation (μ ν : Measure SU2)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (P : C(SU2, ℝ)) {c : ℝ}
+    (hP : ∀ v w, P v - P w ≤ c) :
+    (∫ v, Real.exp (P v) ∂μ) ≤ Real.exp c * ∫ w, Real.exp (P w) ∂ν := by
+  have h (w : SU2) : (∫ v, Real.exp (P v) ∂μ) ≤ Real.exp c * Real.exp (P w) := by
+    calc
+      _ ≤ ∫ _ : SU2, Real.exp c * Real.exp (P w) ∂μ := by
+        apply integral_mono
+          (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+          (integrable_const _)
+        intro v
+        rw [← Real.exp_add]
+        exact Real.exp_le_exp.mpr (by linarith only [hP v w])
+      _ = _ := by simp
+  calc
+    _ = ∫ _ : SU2, (∫ v, Real.exp (P v) ∂μ) ∂ν := by simp
+    _ ≤ ∫ w, Real.exp c * Real.exp (P w) ∂ν :=
+      integral_mono (integrable_const _)
+        (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)) h
+    _ = _ := integral_const_mul _ _
+
+private lemma hasDerivAt_log_center_partition (s : ℝ) (M A : ℍ)
+    (W : C(SU2, ℝ)) (hW : ∀ v, 0 < W v) (r : ℝ) :
+    HasDerivAt (fun t => Real.log (∫ v : SU2, W v * weight s (M + t • A) v))
+      (s * expectation volume (W * weight s (M + r • A))
+        ⟨fun v => pairing v A, by unfold pairing; fun_prop⟩) r := by
+  have hpair (t : ℝ) (v : SU2) : s * pairing v (M + t • A) =
+      s * pairing v M + t * (s * pairing v A) := by
+    rw [pairing, inner_add_right, real_inner_smul_right]
+    unfold pairing
+    ring
+  have h (t : ℝ) (v : SU2) :
+      HasDerivAt (fun x : ℝ => W v * weight s (M + x • A) v)
+        (s * (W v * weight s (M + t • A) v * pairing v A)) t := by
+    have hd := ((((hasDerivAt_id t).mul_const (s * pairing v A)).const_add
+      (s * pairing v M)).exp).const_mul (W v)
+    simpa only [weight, ContinuousMap.coe_mk, hpair, id_eq, one_mul, add_comm,
+      mul_assoc, mul_left_comm, mul_comm] using hd
+  have hi := Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous
+    (volume : Measure SU2)
+    (fun t v => W v * weight s (M + t • A) v)
+    (fun t v => s * (W v * weight s (M + t • A) v * pairing v A))
+    (by
+      change Continuous (fun p : ℝ × SU2 => W p.2 * Real.exp (s * pairing p.2 (M + p.1 • A)))
+      fun_prop)
+    (by
+      change Continuous (fun p : ℝ × SU2 =>
+        s * (W p.2 * Real.exp (s * pairing p.2 (M + p.1 • A)) * pairing p.2 A))
+      fun_prop) h r
+  have hpos : 0 < ∫ v : SU2, W v * weight s (M + r • A) v :=
+    partition_pos volume (W * weight s (M + r • A))
+      (fun v => mul_pos (hW v) (weight_pos _ _ _))
+  simpa only [integral_const_mul, expectation, ContinuousMap.mul_apply, ContinuousMap.coe_mk,
+    mul_div_assoc] using hi.log hpos.ne'
+
+/-- Differentiating a normalized tilted kernel gives the difference of the
+tilted and original scores, with the original Haar normalizer retained. -/
+theorem hasDerivAt_log_rho_partition (s : ℝ) (M A : ℍ)
+    (W : C(SU2, ℝ)) (hW : ∀ v, 0 < W v) (r : ℝ) :
+    HasDerivAt (fun t => Real.log (∫ v : SU2, W v * rho s (M + t • A) v))
+      (s * (expectation volume (W * weight s (M + r • A))
+          ⟨fun v => pairing v A, by unfold pairing; fun_prop⟩ -
+        expectation volume (weight s (M + r • A))
+          ⟨fun v => pairing v A, by unfold pairing; fun_prop⟩)) r := by
+  have hd := (hasDerivAt_log_center_partition s M A W hW r).sub
+    (hasDerivAt_log_center_partition s M A 1 (fun _ => by simp) r)
+  have he (t : ℝ) : Real.log (∫ v : SU2, W v * rho s (M + t • A) v) =
+      Real.log (∫ v : SU2, W v * weight s (M + t • A) v) -
+        Real.log (∫ v : SU2, (1 : C(SU2, ℝ)) v * weight s (M + t • A) v) := by
+    simp_rw [rho, ← mul_div_assoc, integral_div, ContinuousMap.one_apply, one_mul]
+    have hpos : 0 < ∫ v : SU2, W v * weight s (M + t • A) v :=
+      partition_pos volume (W * weight s (M + t • A))
+        (fun v => mul_pos (hW v) (weight_pos _ _ _))
+    rw [Real.log_div hpos.ne' (Z_pos _ _).ne', Z]
+  rw [show (fun t => Real.log (∫ v : SU2, W v * rho s (M + t • A) v)) =
+      (fun t => Real.log (∫ v : SU2, W v * weight s (M + t • A) v)) -
+        fun t => Real.log (∫ v : SU2, (1 : C(SU2, ℝ)) v * weight s (M + t • A) v) from
+      funext he, mul_sub]
+  simpa only [one_mul] using hd
 
 end TiltedThermal
 
