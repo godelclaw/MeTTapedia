@@ -2282,6 +2282,11 @@ Pairs sharing the preceding cutoff labels retain the original one-copy
 marginals. The connected cutoff difference pays the next label's
 variance divisor at three kernels. A Haar translation bounds the
 summed score variance for globally thermal fixed data.
+The local translation also gives a bulk score bound on a thermal
+collar with arbitrary exterior data. Paths through the exterior
+enter the bound through the two distances to that exterior. The
+signed Hessian retains a positive reserve on logarithmically
+buffered patches of polynomial size in the inverse coupling.
 A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut

@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51b0c1be8f95bf25820bf70f45501017d222e1e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/efa81c001aa9c6de2c00186b667b746273a7ee56/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -346,6 +346,11 @@ given the preceding labels \eqref{eq:ym-sector-score-innovations}.
 The full pair law with shared labels gives a spatial estimate for that
 test at three kernels, with the original masses in the average
 \eqref{eq:ym-shared-label-covariance-row}.
+At fixed retained data the local Haar translation gives a summable
+score bound inside a thermal collar and a separate term for paths
+through its arbitrary exterior. On logarithmically buffered patches
+this pays the full-Haar signed reserve
+\eqref{eq:ym-local-exterior-score}--\eqref{eq:ym-local-exterior-signed}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -52749,11 +52754,263 @@ The constant and floor precede volume, pins, sources and frames
 at this fixed depth. This pays the summed allocation of
 \eqref{eq:ym-sector-score-innovations} on the globally thermal
 fixed-data class for arbitrary source selections, even with
-active cutoff transitions at the aligned trial. The local
-regular-component target with arbitrary outer data still
-requires a spatially localized replacement for the global
-minimizing extension and control of the residual score row
-through those exteriors.
+active cutoff transitions at the aligned trial.
+
+\paragraph{Local score translation with an arbitrary exterior.}
+\label{par:ym-local-exterior-score}
+Keep the same three kernels, fixed data \(B\), and complete source
+\(Q\), with every allowed \(T\). Let \(I\) be a set of projected
+sites and \(O\) its complement. At the sites in a fixed stencil collar
+of \(I\), impose the deterministic load bound
+\begin{equation}\label{eq:ym-local-exterior-load}
+ \beta\sum_y e^{-a d_0(x,y)}b_y\leq A(1+p^2).
+\end{equation}
+Here \(b_y\) lists the original held-root potentials and retained face
+potentials in \eqref{eq:ym-reverse-guarded-root-budget}, and the positive
+rate \(a\) is its common shell rate. Prescribe \(A\) before the floor.
+For instance this load follows from the thermal guard in a logarithmic
+halo, by \(\sum_{d_0(x,y)>R}e^{-a d_0(x,y)}b_y\leq C e^{-aR/2}\)
+and the full-group bound \(b_y\leq2\). The data elsewhere are arbitrary.
+The law \(\pi=\pi_B\) is the original full complementary Haar law.
+For a site set \(X\), put \(r(X)=d_0(X,O)\), with \(e^{-s r(X)}=0\)
+for \(s>0\) when \(O\) is empty.
+
+For bounded real marks \(F,G\) with nonempty projected read sets
+\(X,Y\subseteq I\), the original covariance satisfies
+\begin{equation}\label{eq:ym-local-exterior-pair}
+\begin{split}
+ |\operatorname{Cov}_{\pi}(F,G)|\leq C\|F\|_\infty\|G\|_\infty
+ \big[&|X|(1+\beta)^2 e^{-a_1 d_0(X,Y)}\\
+ &+|X||Y|(1+\beta)^4 e^{-a_1(r(X)+r(Y))}\big]
+\end{split}
+\end{equation}
+for some \(a_1>0\). If the two copies share the actual outside roots
+\(E=u_O\), the first term alone bounds
+\(\mathbb E_E |\operatorname{Cov}_{\pi_{B,E}}(F,G)|\). The exact
+conditional partitions at \(B,E\) are used in this latter average.
+This estimate bounds the expected conditional term in the covariance
+tower, which also retains
+\(\operatorname{Cov}_E(\mathbb E[F\mid E],\mathbb E[G\mid E])\).
+
+Choose a fixed small cap of positive angle with potential threshold
+\(v_*>0\). The compressed three-kernel box bound has positive
+precision on this cap. In its short read stencils the retained
+and originally held potential bounds follow from
+\eqref{eq:ym-local-exterior-load}. Apply the full shell source to
+tested roots in \(I\) and its stencil collar. On one copy their
+joint failure probability for a root set \(D\) is bounded by
+\(\exp([C_A(1+p^2)-\sigma_g\beta v_*]|D|)\). In the union mask
+each site has at most \(2\operatorname{noiseMultiplicity}(2)\) root
+witnesses. At least half the witnesses can be tested in one copy.
+At the floor \(2 C_A(1+p^2)\leq\sigma_g\beta v_*\) the joint site
+occupation base is
+\(b=2\operatorname{noiseMultiplicity}(2)e^{-\sigma_g\beta v_*/4}\).
+For both pair laws the original one-copy law supplies this bound.
+
+For independent copies force the marks, all outside sites and the
+random failed sites into the exterior, with the same fixed short
+collar as in \eqref{eq:ym-shared-label-fisher}. Use one common
+orientation for all exterior components attached to \(O\).
+The union mask, compact Haar factors, and all short costs are
+invariant under the corresponding component exchanges.
+Every short read through the integrated cap interior is regular.
+The proof of \eqref{eq:ym-sourced-exterior-log-derivs} applies to
+its two literal log partitions. The complete long source factors
+and the positive pressure flags give a deterministic weighted step
+row \(\Lambda_\beta\leq C(1+\beta)^2\) at some rate \(a_1>0\).
+All steps incident on the common exterior have their original
+geometric ports. In the row from a site one sums the cap over all
+possible next ports, including those in \(O\), before collapsing
+the exterior. The shell budget in
+\eqref{eq:ym-sourced-exterior-connection} bounds that same sum.
+
+Expand each short component into paths between its seed sites,
+so only the vertices in \(O\) are identified in the counting graph.
+At a fixed active set, a shortest incidence path between the
+two forced marks either stays away from the common exterior or
+meets it once. In the first case \(l\) steps use \(l-1\) distinct
+random internal sites. Reversing the part after the exterior in
+the second case gives two arms of positive lengths \(l,m\), ending
+at their actual exterior ports. Their internal sites and flag
+labels are disjoint. A flag joining the arms before those ports
+would already provide a path without the exterior. The joint
+occupation base and conditional flag caps pay the entire pair of
+arms before dropping distinctness in the ensuing deterministic
+sums. The path counts, including the departure ports, give
+\[
+ \frac{|X|\Lambda_\beta e^{-a_1d_0(X,Y)}}{1-b\Lambda_\beta},\qquad
+ \frac{|X||Y|\Lambda_\beta^2 e^{-a_1(r(X)+r(Y))}}
+      {(1-b\Lambda_\beta)^2}.
+\]
+The second bound uses the joint tail for the union of the witnesses.
+Increase the floor so \(b\Lambda_\beta\leq1/2\).
+Overlapping supports use the bound one. Switching the bounded
+replica differences gives \eqref{eq:ym-local-exterior-pair}.
+For the same-exterior pair, the common exterior has no signs.
+Test its roots in the fixed collar through which a short read
+can enter \(I\); their failures are among the random sites paid
+by the original one-copy law. Remote exterior reads are common
+parameters in the complete source factors. The weighted cap
+calculation stays valid, and the direct path bound applies.
+Multiplication by the sign of the fixed-\(E\) covariance preserves
+the switching and gives the claimed absolute mean.
+
+For a direction \(h\) on selected held current roots \(S\) over
+\(I\), write \(D\) for all complementary free roots over \(I\).
+Use the group Hessian \(H\) of the actual cost at the held values
+and aligned free origin. Its compressed block \(H_{DD}\) has the
+gap \(g\beta\) by the local box comparison in
+\eqref{eq:ym-three-kernel-actual-selected-reserve}, with the complete
+source row. Use \(v_D=-H_{DD}^{-1}H_{DS}h\) and zero shift outside
+\(D\). The exponential absolute Hessian row is \(C\beta\), with
+all normalized kernel and winding contacts. Conjugate \(H_{DD}\)
+by the diagonal weights \(e^{s d_0(\cdot,e)}\). For a sufficiently
+small fixed \(s>0\), the change of operator norm is at most
+\(g\beta/2\) by the weighted row and column estimates. The inverse
+of the conjugated block has norm at most \(2/(g\beta)\).
+The resulting decay of its entries, the exponential volume row
+and the contact row give an exponential row and column for the
+extension \(h\mapsto(h,v_D)=Y_h\). In particular
+\(\|Y_h\|_2\leq C\|h\|_2\). For a smaller fixed rate \(s>0\),
+the Lipschitz property of distance to \(O\) gives
+\begin{equation}\label{eq:ym-local-exterior-weight}
+ \sum_e e^{-s d_0(e,O)}\|(Y_h)_e\|
+    \leq C\sum_{e\in S}e^{-s d_0(e,O)}\|h_e\|=: C B_O(h).
+\end{equation}
+Root distances use their projected sites. The translation preserves
+Haar volume. The derivative identity
+\path{translatedScoreOfCost_free_first} in
+\ymlean{WilsonSelectedHistoryResponse} cancels the affine free score
+on \(D\). The affine coefficient outside \(I\) is
+\((H_{OS}-H_{OD}H_{DD}^{-1}H_{DS})h\), with \(O\) now indexing
+the free roots there. Its absolute column sum is at most
+\(C\beta B_O(h)\), by the exponential contact row and
+\eqref{eq:ym-local-exterior-weight}. Principal logs have norm at
+most \(\pi\), so this affine part has the same supremum bound.
+
+Subtracting the affine terms of the translated score leaves the
+actual factor remainders \(R_f\). Use \(a_f\) for their coefficient
+and fixed length allowance, \(w_f=\max_{e\in I_f}\|(Y_h)_e\|\)
+for their directional weight, and \(X_f\) for the projected sites
+of their declared read set \(I_f\), including differentiated roots.
+The weighted incidence row comes from
+\eqref{eq:ym-guarded-literal-word-tail} and the short stencils.
+The full-group Taylor bound is \(\|R_f\|_\infty\leq C\beta a_fw_f\).
+For \(X_f\subseteq I\), the full root moment under
+\eqref{eq:ym-local-exterior-load} also gives
+\(\|R_f\|_2\leq C(1+p^2)a_f w_f\), by the quadratic score
+estimate used in \eqref{eq:ym-broad-thermal-label-variance}.
+If an exterior factor reads a nonzero entry \((Y_h)_e\), its
+diameter is at least \(d_0(e,O)\). Summing those remainders in
+supremum costs \(C\beta B_O(h)\) by the weighted incidence row.
+
+Interpolate the interior-factor \(L^2\) product with
+\eqref{eq:ym-local-exterior-pair}, with powers \(7/8\) and \(1/8\).
+Use \((x+y)^{1/8}\leq x^{1/8}+y^{1/8}\) for nonnegative terms.
+The direct covariance term gives an exponentially summable row
+with prefactor \(C\beta^{1/2}(1+p^2)^{7/4}\). The exterior term
+gives a product in \(e^{-a_1 r(X_f)/8}\) and
+\(e^{-a_1 r(X_k)/8}\) with prefactor
+\(C\beta^{3/4}(1+p^2)^{7/4}\). The port counts, support diameters
+and their incidence multiplicities fit the exponential length
+margin. For the direct row use
+\(\sum_k a_k e^{-\eta d_0(X_f,X_k)}\leq C|X_f|\), followed by
+\(2w_fw_k\leq w_f^2+w_k^2\). For the exterior row use
+\(r(X_f)\geq d_0(e,O)-\operatorname{diam}(X_f)\) for \(e\in I_f\)
+and sum the weighted incidence before applying
+\eqref{eq:ym-local-exterior-weight}. The algebraic estimate
+\path{variance_weighted_sum_le_of_covariance_rows} in
+\ymlean{WilsonReplicaExterior} keeps the square of the weighted
+sum for each exterior component. Here the counting graph has a
+single exterior component. The infinite word series passes to
+the limit by its absolute coefficient and derivative bounds on
+each finite torus. Thus the original translated-score variance
+has direct bound \(C\beta^{1/2}(1+p^2)^{7/4}\|h\|_2^2\) and
+exterior bound \(C\beta^2B_O(h)^2\), including the exterior
+remainders and the affine residual. The latter bound absorbs
+\(\beta^{3/4}(1+p^2)^{7/4}\) at the floor.
+
+The same information computation as in
+\eqref{eq:ym-translated-label-variance} applies to the local
+translation. With all original cutoff labels and masses,
+\begin{equation}\label{eq:ym-local-exterior-score}
+ \operatorname{Var}_{\Gamma}(\mathbb E[S_h\mid\Gamma])
+ \leq C\big[\beta^{1/2}(1+p^2)^{7/4}+\beta/p^2\big]\|h\|_2^2
+           + C\beta^2 B_O(h)^2 .
+\end{equation}
+The constants precede volume, \(I\), fixed data, source selection,
+pins and frames. For prescribed \(\zeta\geq0\), this pays the signed
+score allocation on any patch with \(|S|\leq\beta^\zeta\) and
+\(d_0(S,O)\geq c\log\beta\) if \(2sc>1+\zeta\). It allows unbounded
+exterior volume. For arbitrary shapes and directions the boundary
+term remains. A bound on the actual exterior response across many
+ports is needed to replace this absolute square by a uniform row
+on arbitrary components.
+
+\emph{Signed reserve on a buffered patch.}
+The same restricted translation gives the full second response on
+the stated buffered patches. Let \(G_S\) be the negative log marginal
+with its selected Haar density, varying the log coordinates on \(S\)
+and holding the other original pins fixed. Write \(\widetilde g\)
+for the group cost on the translated ray. Its first derivative is
+\(S_h^{\rm tr}\). With all complementary roots integrated over
+their compact groups, the signed identity is
+\[
+ D_h^2G_S=\mathbb E_\pi[\widetilde g''(0,U)]
+              -\operatorname{Var}_\pi(S_h^{\rm tr})
+              +D_h^2(-\log J_S).
+\]
+The two-sided Haar change leaves the marginal integral exact for
+each ray parameter. At the aligned free origin the ray is affine
+in the log chart, and its second derivative is \(H[Y_h,Y_h]\).
+The local comparison in \eqref{eq:ym-thermal-cap-signed} retains
+\(2\beta\gamma\) times the current mass, after paying the
+localization, curved retention, radial, and complete source
+errors from the joint mass. This comparison of the group
+Hessian at the aligned origin uses only the reads of the
+localized trial direction. In particular
+\(H[Y_h,Y_h]\geq2\beta\gamma\|h\|_2^2\).
+
+For each short factor with \(X_f\subseteq I\), apply
+\path{factorGroupRay_full_remainder_bounds} in
+\ymlean{WilsonSelectedFactorResponse}. All varied pins in this
+factor are in the small chart. Held data outside the factor
+support can be replaced when using the bound, by its actual
+read locality. For its summed squared free chords \(s_f\),
+the local shell moment gives
+\(\mathbb E_\pi[\sqrt{s_f}]\leq C\sqrt{(1+p^2)/\beta}\) and
+\(\mathbb E_\pi[s_f^2]\leq C(1+p^2)^2/\beta^2\).
+The contact change is bounded by the expectation of
+\(C(\beta\sqrt{s_f}+\beta^2s_f^2) w_f^2\).
+The complete source words within \(I\) have the same bound
+with their weighted length moments, by inserting the first
+free-log variation in the second rotation jet. For factors
+reading \(O\), the global bound on the normalized group
+contacts is \(C\beta^2 a_f w_f^2\). For the kernel this follows
+by differentiating the finite Haar normalizer twice, using
+bounded first scores and the contact, including at a zero
+path mean. The incidence sum of these exterior contacts is
+at most \(C\beta^2 B_O(h)^2\) by using \(2s\) in the length
+margin and squaring \eqref{eq:ym-local-exterior-weight}.
+The selected Haar Hessian is bounded in absolute value by
+\(C\|h\|_2^2\) on the selected thermal chart. Together,
+\begin{equation}\label{eq:ym-local-exterior-signed}
+\begin{split}
+ D_h^2G_S\geq {}&
+ \big[2\beta\gamma-C\big(\beta^{1/2}(1+p^2)^{7/4}
+                           +(1+p^2)^2+1\big)\big]\|h\|_2^2\\
+ &-C\beta^2 B_O(h)^2 .
+\end{split}
+\end{equation}
+Here \(\gamma=1/(589896\pi^2)\). The direct variance and contact
+errors are \(o(\beta)\|h\|_2^2\). For the same polynomial size and
+logarithmic buffer condition \(2sc>1+\zeta\), the exterior term
+is also \(o(\beta)\|h\|_2^2\). The floor can therefore be chosen
+before volume and all fields so that \(D_h^2G_S\geq
+\beta\gamma\|h\|_2^2\) on these patches. This is a fixed-depth
+full-Haar reserve in the presence of arbitrary distant data.
+The general connected activity and boundary port estimate are
+still required for the running step.
 
 \paragraph{Retained density change for a sourced reverse mark.}
 \label{par:ym-sourced-reverse-original-marginal}
@@ -73861,9 +74118,12 @@ dominated by independent site percolation with probabilities given by
 the single-site total variation diameters over admissible boundary
 values. Their construction bounds each disagreement probability even
 after the earlier coupling exposures. The full-Haar Wilson pattern
-tail bounds simultaneous chart failures under one law. The construction
-above uses a joint exterior integral at fixed depth. A depth-uniform
-estimate for the actual running kernels remains a further input.
+tail bounds simultaneous chart failures under one law. The initial
+and return paths in \eqref{eq:ym-local-exterior-pair} spend the joint
+failure bound and the conditional pressure flags under the original
+pair. This gives an absolute exterior term at fixed depth. A summable
+bound across ports of general rough regions and a depth-uniform
+estimate for the actual running kernels remain further inputs.
 Chayes, Machta and Redner \cite{chayes-machta-redner}, equations (13)--(14),
 start from two copies of a short-range ferromagnetic Ising model with
 finite external fields on a graph of bounded degree. They encode

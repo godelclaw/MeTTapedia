@@ -8481,6 +8481,11 @@ The constants depend on history depth.
 `abs_covariance_curved_pinnedLaw_of_fourthMoment` clips marks under
 that same law to obtain exponential decay with a coupling-independent
 amplitude from local fourth moments.
+`variance_weighted_sum_le_of_covariance_rows` combines a summable bulk
+covariance row and exterior contributions given by products of boundary
+weights. The manuscript applies it to the actual local Haar translation
+with arbitrary data outside the guarded region. It keeps the square of
+the sum of the boundary weights.
 
 [WilsonSelectedHistoryResponse.lean](WilsonSelectedHistoryResponse.lean)
 uses two-sided Haar translations of the free roots to compute the
