@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -53306,8 +53306,173 @@ variance about \(0.33634s\|A\|^2\), below the new allowance
 \(3s\|A\|^2/8\). The corresponding raw variance of conditional
 means is about \(0.77493s\|A\|^2\).
 This calculation is a diagnostic of the compensated sufficient
-test. Its sourced nonlinear outer variance, multi-root
-extension and normalized regional activity remain open.
+test. The sourced exterior variance and normalized regional
+activity remain open.
+
+\paragraph{Canceling the inner score in the last-direction rows.}
+Fix \(V=1\) and \(J\ge3\) kernels of width \(s=4\beta\).
+Select any set of all-odd corners, with selected outgoing links
+\(q_x\) in direction three and logarithms zero. Write \(e_x\) for
+the corresponding tree stems, \(A_x\) for the rotation generators and
+\(M_A=\sum_x\|A_x\|^2\). The current gauge changes from the preceding
+comparison act simultaneously. The affected links of distinct corners
+are disjoint because two all-odd sites share no link. After transferring
+this gauge across the incoming kernel, each of \(q_x,e_x\) turns at speed
+\(A_x/2\) in its retained argument.
+
+Each of these two rows averages precisely eight free middle
+links, all in direction three. Its even links and connectors are fixed
+tree links. An odd link belongs to just one row. Apply the same left
+translation \(\exp(tA_x/18)\) to all eight variables of each row.
+This changes their mean by the same quaternion multiplication.
+The middle kernel therefore sees a relative speed \(4A_x/9\).
+The preceding kernel sees speed \(A_x/18\) at each of its eight
+retained links. This is a product Haar change for the same conditional
+partition, including every row normalizer. These row and density
+identities are checked in \ymlean{WilsonIncomingScoreSupport}.
+
+Let \(Y_i\) be one of the translated links and \(m_i\) its older mean.
+Conditional on the exterior, the part of the new negative-log score
+depending on these eight variables is
+\[
+ -\frac{s}{18}\sum_i\langle A_xY_i,m_i-1\rangle .
+\]
+Indeed \( (4/9)(1/8)=1/18\) and
+\(\langle A_xY_i,1\rangle=-\langle A_x,Y_i\rangle\).
+The source on the current field is constant in these conditional
+variables. Integrating their translations leaves the conditional
+score mean equal to the one before the inner shift, in the same
+exterior marginal \(\Xi\). Different selected rows are conditionally
+independent. Consequently the inner variances add even when every
+cell contributes a selected corner.
+
+If the older means have chords at most \(\delta=1/256\) from one,
+the mode of one eight-root conditional has summed squared chords
+at most \(32\delta^2\). In fact the outgoing cost is minimized at
+the all-identity row, so comparing the mode \(w\) with that row yields
+\(\frac12\sum_i\|w_i-1\|^2\le\delta\sum_i\|w_i-1\|\).
+The mode lies within \(1/40\) of identity in every coordinate.
+Apply the matched estimate \eqref{eq:ym-incoming-score-block-var}
+with its cap and Haar tail. The two rows together have
+conditional score variance at most
+\((20/243)s\delta^2\|A_x\|^2\). On the cap the middle and older pairings
+are at least \(49/50\), using \(1/40+1/15<1/10\) for the chords of
+the integrated links. Since \((4/9)^2+8(1/18)^2=2/9\), both rows give
+mean contact at least \(s(98/225-\tau)\|A_x\|^2\), with
+\(\tau\le2^{-100}/s\). The upper-kernel debit is
+\((5s/512+15/8)\|A_x\|^2\) on the good exterior from the same
+path acceleration estimate. It sums over simultaneous turns by
+charging the squared speeds of the two links in each path. The good
+contact less inner variance is at least \((17/40)s\|A_x\|^2\) for
+\(s\ge2^{22}\).
+
+\paragraph{The pointwise source contact.}
+For a complete kinetic energy \(E_{k,T}\) and a left rotation of
+arbitrary group links with speeds \(P_e\), let \(B_{\rm ref}\) denote
+\path{referenceHessianBudget}. Uniformly in the actual field,
+\[
+ \sigma_E\left|\frac{d^2}{dt^2}E_{k,T}(e^{tP}U)\Big|_{t=0}\right|
+ \le \sigma_E B_{\rm ref}\sum_e\|P_e\|^2
+ \le 10^{-9}\sum_e\|P_e\|^2 .
+\]
+For each exact pair interaction, differentiate its two ordered
+transported plaquette chords. A word of length \(L\) has second
+derivative norm at most \(L^2\max_{e\text{ read}}\|P_e\|^2\).
+The corresponding pair bound is the degree-two majorant times
+the squared speed sum on its support. The finite-connector incidence
+\path{pair_incidence_le} and the integer-connector incidence
+\path{integerPair_incidence} at exponent zero sum these bounds
+over the six planes, with price \(6\,\texttt{pairResponseBudget}(3)\).
+The integer estimate applies first to truncated offset sums and then
+to the actual complete energy by the summable third connector moment.
+The plaquette term contributes at most \(96\lambda\) by the six
+plaquette reads per link. Both terms fit \(B_{\rm ref}\).
+The last inequality is the proved \path{frozen_rate_hessian_nanobudget}.
+This argument uses group rotations of the full fields and places no
+restriction on the logarithms of exterior links.
+\ymlean{WilsonKineticLocality}, \ymlean{WilsonConditionalWinding},
+\ymlean{WilsonWindingRegionalPayment}
+
+For the leaf transform, gauge invariance reduces the source ray to
+the two half-turns at each selected corner. Thus for the actual source
+\(u\beta' E_{k,T}\), \(0\le u\le\sigma_E\), \(0\le\beta'\le\beta\), the
+contact debit is at most \(sM_A/(8\cdot10^9)\), pointwise in the
+full Haar law. Its score remains part of the exterior mark.
+
+\paragraph{The simultaneous sourced comparison.}
+Let \(B_x\) be failure of the older-mean test in the two rows at
+\(x\), or failure of the chord radius \(\delta\) on the current reads
+of upper rows that touch the translated links. Off the good exterior
+the two incoming contacts are at least \(-4s\|A_x\|^2/9\).
+The upper contact is at least \(-5s\|A_x\|^2/4\), allocating each
+path acceleration by squared input speeds. The crude inner variance
+is at most \((128/81)s^2\|A_x\|^2\), using the two independent rows
+whose respective score magnitudes are bounded by \(8s\|A_x\|/9\).
+After the selected Haar contact and full covariance tower this gives
+\begin{align}
+G''(0)\ge{}&\left[\left(\frac{17}{40}-\frac{1}{8\cdot10^9}\right)s
+                 +\frac23\right]M_A\notag\\
+ &-\left(\frac{128s^2}{81}+\frac{763s}{360}\right)
+       \sum_x\|A_x\|^2\Xi(B_x)
+   -\operatorname{Var}_{\Xi}\bigl(\mathbb E[S\mid\xi]\bigr).
+\label{eq:ym-odd-row-compensated-reserve}
+\end{align}
+Here \(S\) is the fully shifted score, including the source, and
+\(\Xi\) integrates all remaining unpinned current and older variables
+outside the indicated odd roots. Each failure probability is weighted
+by the squared speed of its affected corner. When \(J-1\) is in the
+range of \eqref{eq:ym-sourced-full-root-moment}, the budgets \(u_V,u_P\)
+are both zero. At most \(16\cdot24+14\cdot24=720\) reads suffice for
+each \(B_x\). Their chords at most \(\delta/2\) ensure the two tests.
+The sourced singleton tail thus gives
+\(\Xi(B_x)\le720\exp(H_g-\sigma_g\beta\delta^2/8)\), uniformly
+in volume and all allowed sources at the fixed depth. The actual
+exterior variance is the remaining term of order \(s\) in this test.
+
+\paragraph{A staggered test of the smaller allowance.}
+Take all the last-direction leaf pins on an even outer side and
+let \(A_x=(-1)^{\sum_\mu x_\mu}A\) in one fixed axis. The sum of the
+linear leaf trials has block \(A_x/8\) in direction three and
+\(-\nabla_\mu A_x/32\) in the transverse directions by
+\path{block_leafTrialSum}. Its outgoing contact is \(7sM_A/256\).
+The shifted incoming contact at alignment is \(4sM_A/9\).
+
+At depth three a finite quadratic trial is specified by one outer
+cell with sign reversal across each seam. The three rooted layers
+have sides 2, 4 and 8 in this cell. The selected rate is one.
+Rational values with denominator \(2^{16}\) use the actual pair
+average and finest curl, with \(\beta/s=1/4\). Summing the integer
+row squares gives quadratic contact divided by \(sM_A\) equal to
+\(r_Q=22844664911/274877906944\). The current trial has squared mass
+\(r_C M_A\) with \(r_C=22412499523/4294967296\). Fourier inversion at the staggered
+mode separately gives the minimum about \(0.0831080\) in these units.
+The rational trial supplies the upper bound on the minimum.
+
+Use the trial as simultaneous Haar translations with the same
+selected rays. The exact signed identities imply that the variance
+of the shifted score is at least its mean contact minus the trial's
+mean contact. The compact expectations of the kernel and Wilson
+contacts divided by \(sM_A\) approach their aligned values uniformly
+over even sides and the allowed source choices. Each contact read has
+a fixed support per outer cell. The sourced local tails and the
+annular normalizer estimates used for
+\eqref{eq:ym-leaf-raw-outer-obstruction} justify the limit.
+The inner variance divided by \(sM_A\) tends to zero by the centered
+score formula, using any fixed tolerance for the older means before
+the limit, then decreasing the tolerance. The difference of source
+contacts is bounded by the two current squared masses times
+\(s/(4\cdot10^9)\). At depth three this gives
+\begin{equation}\label{eq:ym-odd-row-staggered-obstruction}
+ \liminf_{\beta\to\infty}\ \inf_{\substack{L\ge4\text{ even},\\
+                                      \text{allowed sources}}}
+ \frac{\operatorname{Var}_{\Xi}(\mathbb E[S\mid\xi])}{s M_A}
+ \ \ge\ \frac49+\frac7{256}-r_Q-\frac{r_C+1/2}{4\cdot10^9}
+ \ >\ \frac{388}{1000}\ >\ \frac38 .
+\end{equation}
+This defeats a simultaneous use of the earlier separated allowance.
+The full-shift allowance in \eqref{eq:ym-odd-row-compensated-reserve}
+still requires the sourced exterior bound. Finite Fourier probes
+through depth five support that test.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -62010,6 +62175,13 @@ The compact exterior variance lower bound
 Exact rational path counts check the finite support of the trial
 across periodic seams. The two full-complement Fourier evaluations
 test the compensated variance at depth three.
+The same Lean module checks the normalized odd-row rotation,
+the centered score algebra and the block of simultaneous leaf
+turns. The pointwise source contact and the full comparison
+\eqref{eq:ym-odd-row-compensated-reserve} are analytic.
+\path{conditional_reserve_certificate.py} with
+\path{--staggered} verifies the rational trial in
+\eqref{eq:ym-odd-row-staggered-obstruction}.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

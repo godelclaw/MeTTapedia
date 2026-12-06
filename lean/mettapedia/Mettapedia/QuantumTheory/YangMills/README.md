@@ -8191,8 +8191,16 @@ outer variance of the raw score is asymptotically at least
 \(439/1536\) times \(s\|A\|^2\), uniformly in volume. This exceeds
 the previous separated allowance \(s\|A\|^2/6\). The exact
 compensated comparison retains the source and exterior variance
-under the same normalized law. Its depth-uniform payment remains
-open.
+under the same normalized law. Rotating the eight odd roots of each
+active row together cancels its score at aligned older means and
+preserves every normalizer. The block identity applies to simultaneous
+leaf turns.
+The analytic sourced estimate has good coefficient \(17s/40\)
+before explicit exterior debits, and the source contact has a
+pointwise volume- and depth-uniform bound. An exact rational staggered
+trial defeats the smaller \(3s/8\) allowance under the actual sourced
+law at depth three. The new exterior variance and general retained
+backgrounds remain open.
 
 [WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
 majorizes the mixed log-history Hessian entries divided by \(\beta\)

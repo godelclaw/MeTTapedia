@@ -2092,8 +2092,12 @@ and gives two half-speed incoming rotations. Its contact geometry
 is verified in Lean. In the actual unsourced law at flat retention
 and fixed depth, the raw exterior variance exceeds the separated
 allowance at large inverse coupling, uniformly in volume. The
-shifted signed comparison keeps an explicit sourced variance
-and local failure term.
+shifted signed comparison cancels the leading score of each eight-root row
+and pays the source contact pointwise. It applies to simultaneous
+last-direction leaves at identity retention. A
+[rational staggered trial](../../tools/yang-mills/conditional_reserve_certificate.py)
+with `--staggered` verifies that the earlier allowance fails for this
+sector. The full sourced exterior variance remains explicit.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
