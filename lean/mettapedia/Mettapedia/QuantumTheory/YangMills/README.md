@@ -5518,6 +5518,12 @@ separated winding debit. Analytic replica switching with the complete
 winding labels gives a spatial estimate for the weighted mixed physical
 source pressure at fixed regular retention, with arbitrary reset masks
 and four ordered outgoing rotations.
+The same module verifies the one-copy marginals of replicas that
+share cutoff labels and the normalized score bound with the cutoff
+difference inside the connected term. The manuscript obtains a
+spatial score estimate after averaging the original label histories
+at three kernels and bounds their summed variance at globally
+thermal fixed data by a Haar translation.
 [`WilsonCapInterface`](WilsonCapInterface.lean) checks the exact
 winding-pair cancellation at a shared free profile, the complete
 support-weighted winding row and a log partition bound under a

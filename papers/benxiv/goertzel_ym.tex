@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/99b34310760c19297bbaea1fdac8e2d7a8c50bfe/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d51b0c1be8f95bf25820bf70f45501017d222e1e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -343,6 +343,9 @@ guard and has a summable restoration Hessian
 \eqref{eq:ym-alignment-root-guard}--\eqref{eq:ym-alignment-restoration-row}.
 The remaining between-sector variance can be tested by one new cutoff
 given the preceding labels \eqref{eq:ym-sector-score-innovations}.
+The full pair law with shared labels gives a spatial estimate for that
+test at three kernels, with the original masses in the average
+\eqref{eq:ym-shared-label-covariance-row}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -52408,6 +52411,350 @@ at most \(\gamma\beta\|h\|_2^2/32\), the two scores together cost at most
 The criterion asks for an average over the actual preceding label
 law, retaining the original preceding sector masses.
 
+\paragraph{Spatial covariance with previously revealed cutoff labels.}
+\label{par:ym-shared-cutoff-covariance}
+Keep the three width-\(4\beta\) kernels and the source
+\(Q=t\beta'\operatorname{integerEnergy}(1,T)\) of
+\eqref{eq:ym-joint-mixed-fractional-source}. Lift that joint law to
+the independent rooted Haar variables of the three layers at the
+next field \(V\). Choose any deterministic set of held current
+roots and let \(B\) denote \(V\) and those root values in their actual
+joint marginal. At fixed \(B\) sample the physical and auxiliary
+cutoff labels in any prescribed order. Before revealing label \(i\),
+draw two independent free histories with their common conditional law
+\(\pi_{B,\Gamma_{<i}}\). The joint law of \((B,\Gamma_{<i})\) is
+the original marginal of that observation. Write \(\mathbb P_i\)
+for the resulting pair law, also allowing exact conditional
+activation flags on the pair. Each one-copy marginal, including the
+held data, is the original lifted joint law. In fact the contribution
+of a label product \(w\) at fixed \(B\) has density
+\(w(u)w(u')/\mathbb E_{\pi_B}w\) against \(\pi_B\otimes\pi_B\).
+Integrating either copy cancels its divisor and summing the products
+recovers one. \path{sharedLabelPair_integral_fst} in
+\ymlean{WilsonSeparatedSourcePressure} verifies this identity,
+including zero label masses. The copies can be dependent in the
+averaged law.
+
+Let \(G_i\) be the next good probability and \(\bar g_i\) its
+conditional mean. For a score term \(S_f\) with bounded declared
+support, set
+\(q_i=|G_i(u)-G_i(u')|\). This difference vanishes when both copies
+pass the inner plateau test. For independent copies at fixed
+\(B,\Gamma_{<i}\), the scalar inequality
+\(|x-y|\leq x(1-y)+y(1-x)\) on \([0,1]^2\) gives
+\(\mathbb E q_i\leq 2\bar g_i(1-\bar g_i)\).
+In a component switching estimate use the envelope
+\(2\|S_f\|_\infty q_i\) inside the connected term of
+\path{abs_integral_mul_le_connected_of_bound}. If \(J_{i,f}\) is the
+connection event for the two mark supports, the half-replica
+covariance formula gives
+\[
+ \left|\operatorname{Cov}_{\pi_{B,\Gamma_{<i}}}(G_i,S_f)\right|
+    \leq \|S_f\|_\infty\,\mathbb E[q_i 1_{J_{i,f}}\mid B,\Gamma_{<i}].
+\]
+One power of this last expectation pays the label divisor, by
+\path{cutoffCovariance_fisher_le_connected}. Thus
+\begin{equation}\label{eq:ym-shared-label-fisher}
+ \mathbb E_{B,\Gamma_{<i}}
+ \frac{|\operatorname{Cov}_{\pi_{B,\Gamma_{<i}}}(G_i,S_f)|^2}
+      {\bar g_i(1-\bar g_i)}
+ \leq 2\|S_f\|_\infty^2\,\mathbb E_i[q_i 1_{J_{i,f}}].
+\end{equation}
+This includes deterministic next labels with the zero convention.
+
+\emph{The regular interior for these labels.}
+Use the chord thresholds \(\theta/128\) on every relative root and
+\(\theta/4\) on each retained face. Declare a projected site bad
+when it carries a failed test in either copy, including all shared
+retained and held reads. The thresholds are imposed only in the
+replica disintegration. A current plaquette of the aligned retained
+lift has chord bounded by its ancestor retained face chord.
+Its change from the lift through four links costs at most
+\(4\theta/128\) when the roots pass. The physical good label at any
+cell with these passing reads is one. A path into a retained link
+agrees with that link at the lift. The passing reads change the
+path by at most \(10\theta/128\), by ordered multiplication of
+unit factors. The outgoing alignment cost of such a row is at
+most \(50(\theta/128)^2<\theta^2/8\), so its auxiliary label is
+also one. These checks refer to the current field in the rooted
+chart. The earlier group variables affect only its probability.
+
+Force the two marked supports into the exterior, and take a
+fixed-width collar around the forced and bad sites. This collar
+contains the full root support of each prefix cutoff whose stencil
+can meet a bad site. Each such cutoff is an exterior-only factor,
+with all its reads in one short component after increasing the
+short adjacency range. Every other prefix cutoff takes its plateau
+value on the regular product domain. A bad label with plateau
+value zero has no mass in that sector. At each positive sector the
+pair product of the exterior cutoff factors is invariant under
+exchanging components. This uses the shared prefix, whether the
+observed label at a given factor was good or bad. The two
+conditional normalizers are kept constant under the exchange.
+
+The remaining interior has the original action and source in
+product logarithmic balls, with all short factors through it
+reading regular data. The local box comparison preceding
+\eqref{eq:ym-three-kernel-actual-selected-reserve} applies to its
+compressed free form. Include the fixed box and its reference-lift
+stencil in the chosen collar. Each retained plaquette in such a
+box passes the stated threshold, so the box gauge and stiffness
+estimate use only these regular reads. The square partition sums
+to one on the free roots. On the finitely many sides too small
+for this collar to embed, the nearby-mark estimate below absorbs
+the bounded diameter. On the regular part the classical joint
+mass and current-mass lower bounds, the log-Haar bound and the
+complete \(Q\) Hessian debit give the lower gap \(g\beta\) for
+some \(g>0\) at this depth. Replace free exterior roots by identity
+along radial arcs when forming the boundary comparisons. Short
+factor reads that touch the interior stay regular along these
+arcs. The long source rows use the full group bounds from
+\eqref{eq:ym-sourced-exterior-log-derivs}. At a fixed sufficiently
+small positive spatial weight the weighted Hessian has the same
+coercivity up to a fixed loss, as in
+\eqref{eq:ym-sourced-interior-cov-weighted}.
+
+In the conditional log partition, a mixed exterior derivative is
+the direct contact plus the covariance of the two first scores.
+The weighted interior bound and the primitive and complete source
+score rows give \(C\beta^2 e^{-8a_1 d_0}\) on these mixed exterior
+derivatives for some \(a_1>0\). Insert the exterior roots in order
+relative to the identity exterior and take successive radius
+differences, as in \eqref{eq:ym-sourced-exterior-log-derivs}.
+The resulting pressure factors have shell log bounds
+\(C\beta^2 e^{-7a_1 m}\) at radius \(m\). Keep each exterior-only
+winding term as its own factor with its exact coefficient. Their
+full positive activation and the pressure flags have an
+exponentially weighted step row \(\Lambda_\beta\leq C(1+\beta)^2\),
+by the two-arm shell count and the winding length moments in
+\eqref{eq:ym-sourced-exterior-connection}. The larger fixed
+collar changes the constants and short edges. Preceding cutoffs
+contribute only to these short edges. At a fixed active set the
+expanded pair weight is invariant under the corresponding
+component exchange.
+The signs of the two mark differences then give the connected
+inequality used in \eqref{eq:ym-shared-label-fisher}.
+
+\emph{Paying the random sites under the original joint law.}
+Use the full-group shell estimate
+\eqref{eq:ym-reverse-guarded-root-budget} with no initial holds
+to test occupation under the original lifted marginal. Write
+\(m_2=\operatorname{noiseMultiplicity}(2)\) for the per-site
+root bound. With shell constants \(C_g,a,\sigma_g>0\), the
+retained coefficient on one face is at most
+\(C_g m_2 V_4(a)\), and its total mass for a test root set \(D\)
+is at most \(6C_g V_4(a)|D|\). Let \(u_*=u_3/3\) and
+\(H_T=H_2|T|/3\). Use
+\(\lambda=\min\{1,u_*/(1+C_g m_2 V_4(a))\}\) to interpolate the
+conditional probability bound with one. The actual retained
+source in \eqref{eq:ym-joint-mixed-fractional-source} with no
+root insertion then gives
+\[
+ \Pr\bigl(\psi(w_e)\geq v\text{ for every }e\in D\bigr)
+  \leq \exp\bigl(H_T+(H_{\rm r}-\lambda\sigma_g\beta v)|D|\bigr),
+\]
+with \(H_{\rm r}=\lambda C_g+
+ (H_3/3)\,6\lambda C_g V_4(a)/u_*\).
+The retained occupation uses the same source with cost per face
+\(H_3/3-u_*\beta v\) and the one multiplier \(e^{H_T}\).
+
+At the two thresholds, the potential of any witness is at least
+\(\theta^2/32768\). Put \(c_\star=\min(u_*,\lambda\sigma_g)/65536\)
+and take \(p^2\) large enough to absorb both entropy constants at
+that rate. At any projected site there are at most \(M=2m_2+6\)
+witnesses for its failure. For any specified finite set \(X\) of
+distinct bad sites, assign one witness per site among the two
+root families and the retained face family. One family uses at
+least \(|X|/3\) labels, all distinct because their projected bases
+differ. Apply its one-copy bound before summing the witness
+choices. Hence
+\[
+ \mathbb P_i(X\text{ consists of bad sites})
+    \leq e^{H_T} b_\beta^{|X|},\qquad
+ b_\beta=M e^{-c_\star p^2/3}.
+\]
+This bound uses the marginal identity for the shared prefix and
+holds for all preceding-label sets at the same floor. No
+independence between the averaged replicas is used.
+
+The same occupation estimate holds at a fixed \(B\) with
+\(H_T=0\) and possibly smaller \(c_\star>0\) if every fixed retained
+potential and every original held potential is at most
+\(\varepsilon^2\theta^2\). Choose \(\varepsilon^2<1/32768\) and
+\(C_g(m_2+6)V_4(a)\varepsilon^2\leq\sigma_g/65536\).
+Indeed each fixed debit in the root moment is then at most half
+the witness exponent. This fixed-data version permits all
+selected \(T\) in the source range.
+
+\emph{The score row.}
+Trim a joining path between the two forced sets to have distinct
+internal bad sites and distinct pressure or winding flags.
+For paths with \(l\) steps there are \(l-1\) such bad sites.
+Using the conditional flag caps before the averaged pattern
+bound gives the geometric denominator \(1-b_\beta\Lambda_\beta\).
+Take \(b_\beta\Lambda_\beta\leq1/2\), possible at a floor because
+\(p=p_0(1+\log\beta)^2\). Thus the connection probability is at
+most \(C e^{H_T}(1+\beta)^2 e^{-\nu d_0(I_i,I_f)}\)
+with \(\nu>0\), where \(I_i,I_f\) are the forced read sets.
+The departure port count is bounded by the fixed size of the
+cutoff stencil. If the forced sets intersect, use the bound one
+there. The same marginal occupancy bounds
+\(\Pr_i(q_i\ne0)\leq C e^{H_T}b_\beta\) by the fixed plateau
+stencil. Taking the geometric mean of these two estimates
+inside \eqref{eq:ym-shared-label-fisher} gives
+\[
+ \left(\mathbb E_{B,\Gamma_{<i}}
+  \frac{|\operatorname{Cov}(G_i,S_f)|^2}{\bar g_i(1-\bar g_i)}\right)^{1/2}
+ \leq C\|S_f\|_\infty e^{H_T/2}(1+\beta)^{1/2}
+               b_\beta^{1/4} e^{-\nu d_0(I_i,I_f)/4}.
+\]
+Use every actual primitive score factor of one held rotation and
+the absolute winding score series. Each primitive supremum is
+\(O(\beta)\) and its support has fixed radius. Each winding score
+has supremum bounded by \(\beta\) times its coefficient and the
+number of differentiated letters. Its read diameter, including
+the held slot, is paid by the exponential length row of
+\eqref{eq:ym-guarded-literal-word-tail}, after decreasing \(\nu\).
+Minkowski in the average over \(B,\Gamma_{<i}\) therefore bounds
+the row for the unit score \(S_e\) at held root \(e\) by
+\(C\beta(1+\beta)^{1/2}e^{H_T/2}b_\beta^{1/4}
+e^{-\nu d_0(i,e)/4}\). Conditional expectation over the older
+layers gives the same covariance with the current marginal score,
+since the cutoffs depend on the current and retained fields.
+The selected Haar score is constant on the free fiber.
+The score bound holds for left velocities of norm at most one
+depending measurably on the shared pins. This includes the actual
+left velocity of an affine pin log ray with unit generator.
+
+For deterministic current directions \(h\) in the relative root
+chart, apply Minkowski again to \(S_h=\sum_e\|h_e\| S_{e,h_e/\|h_e\|}\)
+and sum by the two exponential volume rows. There are at most
+20 label anchors and 49 current root directions per projected
+site before taking color directions. With a fixed constant
+\(C\), independent of the order of the labels, the resulting bound is
+\begin{equation}\label{eq:ym-shared-label-covariance-row}
+ \mathbb E_B
+    \operatorname{Var}_{\Gamma\mid B}\bigl(\mathbb E[S_h\mid B,\Gamma]\bigr)
+ \leq C\beta^2(1+\beta)e^{H_T}b_\beta^{1/2}\|h\|_2^2 .
+\end{equation}
+The fixed-data version with the stated smaller \(\varepsilon\) guard
+uses the same bound without \(\mathbb E_B\) and with \(H_T=0\).
+In the original joint average it is \(o(\beta)\) at zero source,
+and for \(H_T\leq c_\star p^2/12\) with the displayed rate.
+Thus these classes meet the action-score allocation of
+\eqref{eq:ym-sector-score-innovations} at a uniform floor,
+with arbitrarily many previously observed labels.
+At fixed broader thermal data, cutoff transitions can already be
+active at the local center. The spatial bound above uses the
+plateau test, while the summed score can also be estimated by a
+Haar translation.
+
+\emph{The summed score at broadly thermal fixed data.}
+Fix \(B=(V,u_P)\) with retained plaquette chords at most
+\(A_V\theta\) and held relative angles at most \(A_P\theta\)
+everywhere, with \(A_V,A_P\) fixed. Keep all source anchors in
+the stated range. Write \(\pi=\pi_B\) for the full fiber and
+\(g\) for its raw negative log group cost. Let \(v\) be a
+complementary two-sided Haar rotation with fixed generators and
+put \(S_h^{\rm tr}=S_h+D_v g\). For any complete label weight
+\(w_\Gamma\), differentiate the Haar change of variables in
+\(\int w_\Gamma e^{-g}\). This gives
+\(\mathbb E_\pi[w_\Gamma D_v g]=\mathbb E_\pi D_v w_\Gamma\)
+with the same normalized full fiber. If \(m_\Gamma=\mathbb E_\pi
+w_\Gamma>0\), the action-score conditional mean is therefore
+\[
+   \mathbb E[S_h\mid\Gamma]
+     = \mathbb E[S_h^{\rm tr}\mid\Gamma]
+       -\mathbb E_\pi[D_v w_\Gamma]/m_\Gamma .
+\]
+Conditional Jensen for the first term and weighted
+Cauchy--Schwarz for the second give
+\begin{equation}\label{eq:ym-translated-label-variance}
+   \operatorname{Var}_{\Gamma}(\mathbb E[S_h\mid\Gamma])
+    \leq 2\operatorname{Var}_{\pi}(S_h^{\rm tr})
+          +2\mathbb E_\pi\sum_\Gamma
+             \frac{(D_v w_\Gamma)^2}{w_\Gamma}.
+\end{equation}
+The first derivative vanishes at a zero of a nonnegative smooth
+label weight. The label-information term uses
+\eqref{eq:ym-alignment-label-score} and the physical row.
+The instantaneous left velocity of the symmetric two-sided
+translation at a current relative root \(u\) is
+\((v+\operatorname{Ad}_u v)/2\), with norm at most \(\|v\|\).
+At fixed \(V\) the current free generators extend by zero on the
+fixed and tree links, with the lift factor a fixed unit element.
+The counting-mass bound is therefore
+\(52458400\,\beta\|v_{\rm cur}\|_2^2/p^2\) for the information.
+
+Choose \(Y=(h,v)\) as the minimizing extension for the complete
+group Hessian at the actual held logs and aligned free origin.
+The box comparison of
+\eqref{eq:ym-three-kernel-actual-selected-reserve} and the absolute
+source row give a gap \(g\beta>0\) on this whole joint form and an
+upper bound \(U\beta\) on the zero-free trial. Thus
+\(\|Y\|_2^2\leq(U/g)\|h\|_2^2\), independently of the pin set.
+\path{exists_cancelled_scoreOfCost} in
+\ymlean{WilsonSelectedHistoryResponse} cancels the affine free
+score with this choice of translation. It uses the Hessian at
+the original held values. It requires no free stationarity of
+the aligned trial. Taylor expansion through the same actual
+primitive and winding factors writes \(S_h^{\rm tr}\), up to a
+constant, as a sum of the quadratic score remainders \(R_f\).
+In the full conditional root moment the retained and held debit
+is \(O((1+p^2)|D|)\) on any tested root set \(D\).
+The whole-group score remainder estimate used in
+\eqref{eq:ym-thermal-sourced-schur-error}, with the three-kernel
+factor and word rows, gives
+\[
+ \|R_f\|_2\leq C(1+p^2)a_f\max_{e\in S_f}\|Y_e\|,\qquad
+ \|R_f\|_\infty\leq C\beta a_f\max_{e\in S_f}\|Y_e\|.
+\]
+Here \(S_f\) is the original factor support and \(a_f\) includes
+its coefficient and a fixed polynomial in its word length.
+The first estimate uses the full root moment for the local
+squared chords, including the bad complement. The second keeps
+the compact full-group bound for each normalized first score
+and the regular affine jet at the expansion point.
+
+To bound the covariance of the remainders use the original
+conditional pair law with a small fixed angular cap, instead
+of the thermal cap for observing all the physical labels.
+No labels are conditioned on in
+\(\operatorname{Var}_{\pi}(S_h^{\rm tr})\).
+The full root source pays its fixed-angle failures with rate
+at most \(\exp(C(1+p^2)-c\beta)\) per site. The same
+interior and forced-endpoint switching gives the bounded
+score covariance estimate with prefactor
+\(C(1+\beta)^2\) and positive spatial rate \(\nu\).
+Take also the \(L^2\) product bound. Interpolating the two
+bounds with exponents \(1/8\) on the spatial estimate and
+\(7/8\) on the \(L^2\) estimate leaves
+\[
+ C\beta^{1/2}(1+p^2)^{7/4}
+    a_f a_k\max_{e\in S_f}\|Y_e\|\max_{e\in S_k}\|Y_e\|\,
+        e^{-\nu d_0(S_f,S_k)/8}.
+\]
+The forced port count and support diameters are absorbed in the
+same polynomial and exponential length budgets as above.
+The row of coefficients, summed through a root in \(S_f\), is
+at most \(C|S_f|\). Using \(2xy\leq x^2+y^2\) on the two
+velocity maxima and the incidence row bounds the variance
+by \(C\beta^{1/2}(1+p^2)^{7/4}\|Y\|_2^2\).
+Inserting it in \eqref{eq:ym-translated-label-variance} yields
+\begin{equation}\label{eq:ym-broad-thermal-label-variance}
+ \operatorname{Var}_\Gamma(\mathbb E[S_h\mid\Gamma])
+ \leq C\bigl[\beta^{1/2}(1+p^2)^{7/4}+\beta/p^2\bigr]\|h\|_2^2 .
+\end{equation}
+The constant and floor precede volume, pins, sources and frames
+at this fixed depth. This pays the summed allocation of
+\eqref{eq:ym-sector-score-innovations} on the globally thermal
+fixed-data class for arbitrary source selections, even with
+active cutoff transitions at the aligned trial. The local
+regular-component target with arbitrary outer data still
+requires a spatially localized replacement for the global
+minimizing extension and control of the residual score row
+through those exteriors.
+
 \paragraph{Retained density change for a sourced reverse mark.}
 \label{par:ym-sourced-reverse-original-marginal}
 Let \(W_A=W_2\exp(Q+\beta\sum_q\zeta_q c_q^2)\), with the
@@ -73390,7 +73737,11 @@ the typical spins already differ. The relevant components come
 from the union of bad roots and the positive expansion of the
 regular interface interactions. The exchange and the quantitative
 connection bounds above apply directly to the finite normalized
-Wilson law. Bricmont, Lebowitz and Pfister
+Wilson law. In \eqref{eq:ym-shared-label-covariance-row} the copies
+are independent at fixed shared label history. Their averaged pair
+uses the original one-copy marginals for the witness bound and
+the cutoff difference for the binary variance divisor.
+Bricmont, Lebowitz and Pfister
 \cite[Theorem~1 and Section~V]{blp-bounded-spins} prove low-temperature
 clustering for the square-lattice nearest-neighbor ferromagnet with
 Lebesgue single-spin measure on $[-1,1]$ and plus boundary conditions.

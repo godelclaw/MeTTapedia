@@ -2278,6 +2278,10 @@ marks with overlapping guards. A joint fractional source pays the
 mixed pressures of arbitrarily many prescribed masks with disjoint face
 marks, retaining both full regional divisors. The original bad-branch
 mass pays its signed score variance in the same exterior average.
+Pairs sharing the preceding cutoff labels retain the original one-copy
+marginals. The connected cutoff difference pays the next label's
+variance divisor at three kernels. A Haar translation bounds the
+summed score variance for globally thermal fixed data.
 A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut
