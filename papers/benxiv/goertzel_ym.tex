@@ -44,9 +44,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b699285010f7ff5dceeaa1c0da7b6419e387bfb1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d7908d41d1092910e94d36cefc81409b3777321a/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6b344940a90905924677a2fa18c6f5da4780070b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d7908d41d1092910e94d36cefc81409b3777321a/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -315,6 +315,11 @@ For a physical cycle in the two-face tangency example, both matched
 partitions contain the same twelfth power of the collapsing width.
 Removing it before differentiation bounds the signed ratio through
 second order \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-signed}.
+A transverse third cutoff gives an unbounded relative derivative
+even at regular held plaquettes with the exact outgoing kernel
+\eqref{eq:ym-cutoff-transverse-cusp}. The original sector mass
+pays the singular response in the one-link fiber
+\eqref{eq:ym-cutoff-transverse-weighted-signed}.
 On fully integrated periodic tori with \(L^8\theta\) sufficiently
 small, a single inward move on each holonomy branch restores
 all the original cutoffs at once. This bounds the softened path
@@ -33193,6 +33198,286 @@ The estimate uses the original normalized partition. With
 \(10Q_\beta^4/r^2\leq 10Q_\beta^4\beta/p^2\). The probability
 of \(B\) and the same-support cutoff-power ratios for an integrated
 path of many faces require additional estimates.
+
+\paragraph{A transverse third cutoff gives an unbounded relative response.}
+\label{par:ym-cutoff-transverse-cusp}
+Both endpoints of a comparison can have regular held plaquettes
+while the common kept-cut partition collapses with a transverse
+asymmetry. The following fixture uses the actual outgoing averaged
+kernel, with its normalizer. Take any even current side at least six,
+\(0<r=2\arcsin(\theta/2)\leq1\), and the original face cutoff
+\(g\) with outer chord \(\theta\). Put \(s=4\beta\).
+Use a quaternion frame \((1,I,J,IJ)\) with orthogonal unit
+imaginary \(I,J\). Only the direction-zero link \(v\) at
+\(y=(1,1,1,0)\) is integrated among the current links.
+Any finite number of older exact Wilson steps at width \(4\beta\)
+may first be integrated into their positive current density.
+
+Keep all directions other than zero at identity, and set all
+direction-zero links off the \(x_0=1\) slice to identity.
+At the three sites \(y-e_1,y+e_1,y+e_2\) in that slice use
+\[
+ a_+(t)=e^{tI},\qquad a_-(t)=e^{-tI},\qquad b=e^{rJ},
+ \qquad 0<t<r .
+\]
+At every other neighbor in the slice of one or more of these
+three sites, except \(y\), use the exponential of half the sum
+of their assigned logarithms. Put the remaining links at
+identity. A site other than \(y\) neighbors at most two of the
+three sites, and the only possible neighbor pairs there have
+orthogonal logarithms. The sites assigned half sums are all
+on the same parity class as \(y\) in the slice, hence are not
+adjacent to each other. Every wholly held plaquette has angle
+at most \(r/\sqrt2\). For a face in direction zero this follows
+from the distances between the occupied logarithms. The
+derivative of their interpolated exponential is an average
+of left and right unitary translates of the logarithmic
+velocity, so its angular path length is bounded by the
+distance between the logarithms. All other orientations are flat. The
+nonidentity links are off the within-cell tree, so this is also
+a rooted Haar fiber. The six face cutoffs reading \(v\) are
+centered at \(a_+,a_-,b\) and at identity for the other three.
+For \(t\) close to \(r\) all three identity-centered cutoffs
+equal one on the intersection of the first two caps. The
+wholly held cutoffs give a common positive factor depending
+smoothly on \(t\).
+
+Use retained fields \(V_+,V_-\) both equal to identity except for
+\(e^{\pm\delta J}\) on the coarse direction-zero link at zero,
+with \(\delta=r/4\). Their plaquette chords are less than
+\(\theta/2\). Let \(w_\pm(t,v)\) be the current density including
+the outgoing factor to the corresponding target. The path mean
+on the changed target is \(M_*(t)+v/8\). Indeed the two straight
+paths with transverse bits \((1,1,0)\) each read \(v\) once
+with positive orientation and all their other letters equal to
+identity. No connector reads this odd-slice link. Each of the
+sixteen paths has coefficient \(1/16\). The rooted pair
+decomposition is \path{rooted_mean_eq_crossing_sum} in
+\ymlean{SU2WilsonAveragedOddRows}. The common older weight
+and every radial kernel normalizer stay in both integrals.
+Their exact ratio at the same \(v\) is
+\begin{equation}\label{eq:ym-cutoff-transverse-tilt}
+ \frac{w_+(t,v)}{w_-(t,v)}
+     =\exp\{A(t)+\lambda v_J\},\qquad
+ A(t)=2s\sin\delta\,(M_*(t))_J,\qquad
+ \lambda=s\sin\delta/4>0 .
+\end{equation}
+This is the single-link instance of
+\path{log_rho_difference} in
+\ymlean{SU2WilsonAveragedRelativeEntropy}.
+The function \(A\) is smooth up to \(t=r\).
+Write \(Z_\pm^{\rm cut}(t)\) for the integral against Haar with
+the actual common good cutoffs. The identity-containing
+two-cut lens also contains points displaced toward \(J\)
+with both opposing cutoffs positive and with the third
+cutoff positive, so each cut partition is positive for
+\(0<r-t\) sufficiently small.
+
+\emph{The scaled shape and its mean.}
+Set \(u=(r-t)/r\), \(\epsilon=\sqrt u\), and write
+\[
+ v=(x,r\epsilon^2 h,r\epsilon y_1,r\epsilon y_2),
+ \qquad
+ x=\sqrt{1-r^2(\epsilon^4h^2+\epsilon^2y_1^2+\epsilon^2y_2^2)} .
+\]
+The opposing constraints yield \(x\geq\cos r/\cos t>1/2\),
+\(|v_I|\leq2ru\), and \(2(1-x)\leq4r^2u\). For the axial
+bound use \(\cos t\,x\pm\sin t\,v_I>\cos r\) and
+\(\cos t-\cos r\leq (r-t)\sin r\), with \(t\geq r/2\).
+The transverse coordinates therefore lie in a fixed scaled
+box \([-2,2]^3\) with \(|h|\leq2\).
+Haar in the positive hemisphere has density
+\(dv_I\,dv_J\,dv_{IJ}/(2\pi^2 x)\). The scaled volume factor
+is \(r^3\epsilon^4\).
+
+Put \(a=\sin r/r\), \(c=\cos r\).
+Divide the opposing cap excesses by \(r^2\epsilon^2\)
+and the transverse excess by \(r^2\epsilon\). Their
+uniform limits on the box are
+\[
+ L_\pm=a(1\pm h)-\tfrac c2(y_1^2+y_2^2),
+ \qquad L_3=a y_1 .
+\]
+The exact real-coordinate deficit is obtained by dividing
+\(1-x^2\) by \(1+x\).
+The identity for the first-order transverse excess is
+\path{transverse_cap_excess} in \ymlean{WilsonCutoffLens}.
+The cutoff is the fifth power of the positive slack
+times a bounded polynomial with value \(126\) at the upper
+chord threshold. Its slack here is \(8/(3\theta^2)\)
+times the corresponding cap excess.
+Thus, after removing constants and the common
+volume and cutoff factor \(r^3\epsilon^{29}\), the limiting
+density in the box is
+\begin{equation}\label{eq:ym-cutoff-transverse-limit}
+    (L_+)_+^5(L_-)_+^5(y_1)_+^5 .
+\end{equation}
+Dominated convergence applies to the bounded rescaled factors
+on the box. In each endpoint the smooth weight tends uniformly
+to its positive value at \((r,1)\). A positive lower bound for
+this limiting density on
+\(|h|,|y_2|\leq1/4\), \(1/8\leq y_1\leq1/4\)
+is checked in \path{three_cap_limit_density_lower}. It follows
+that both cut partitions divided by \(r^3 u^{29/2}\)
+have positive finite limits. The normalized transverse
+mean satisfies \(\mathbb E_-v_J/(r\sqrt u)\to m_r>0\),
+where \(\mathbb E_-\) uses \(Z_-^{\rm cut}(t)\).
+For an explicit value, integrate first in \(h\) and then
+in polar coordinates in the transverse plane:
+\[
+ m_r=\sqrt{2\tan r/r}\,
+       \frac{75\pi}{256}\frac{\mathrm B(4,12)}{\mathrm B(7/2,12)} .
+\]
+The axial integral with \(T=1-c(y_1^2+y_2^2)/(2a)\)
+is proportional to \(T^{11}\) on \(T>0\), and the
+angular ratio is \(\int_{-\pi/2}^{\pi/2}\cos^6\gamma\,d\gamma/
+\int_{-\pi/2}^{\pi/2}\cos^5\gamma\,d\gamma=75\pi/256\).
+
+By \eqref{eq:ym-cutoff-transverse-tilt} the response is
+\(A(t)+\log\mathbb E_- e^{\lambda v_J}\). The bound
+\(|v_J|\leq 2r\sqrt u\) makes the exponential and logarithm
+remainders \(O(u)\) at the fixed coupling. The paired response
+therefore has leading behavior
+leading behavior
+\begin{equation}\label{eq:ym-cutoff-transverse-cusp}
+ \log\frac{Z_+^{\rm cut}(r(1-u))}{Z_-^{\rm cut}(r(1-u))}
+     = A(r)+\lambda r m_r\sqrt u+o(\sqrt u).
+\end{equation}
+Here the common leading power of the cap masses cancels.
+The relative response in \(u\) nevertheless has unbounded
+first derivative in every right neighborhood of zero.
+The inference from the nonzero square-root coefficient
+and the actual interior differentiability is checked in
+\mbox{\path{exists_abs_deriv_gt_of_sqrt_secant}} of
+\ymanalysis{EvenSquareResponse}.
+Whitney's square-parameter regularity result
+\cite[Theorem~1]{whitney-even} requires an even profile with
+the stated differentiability. The third cutoff biases
+the signed transverse displacement, and its limiting first
+moment is strictly positive in this comparison.
+The cutoff-only Haar mass itself has the same positive
+\(u^{29/2}\) asymptotic, by taking the smooth weight to be one.
+A Haar-preserving substitution fixing all the cutoff factors
+throughout this family would preserve that mass.
+
+\emph{The mass at the uncut divisor.}
+Write \(Z_\pm^0(t)=\int w_\pm(t,v)\,dH(v)\) with the same held
+fields and kernel, and let \(G(t,v)\) be the full product of
+the original good cutoffs. In the compact same-parent
+comparison, the corresponding cutoff insertion is the
+density \(a_\pm=G w_\pm/Z_\pm^0\) relative to Haar.
+For \(0<u\leq1/512\) it has, for \(0\leq k\leq4\), the bound
+\begin{equation}\label{eq:ym-cutoff-transverse-uncut}
+ \int |\partial_t^k a_\pm(t,v)|\,dH(v)
+       \leq C_k(1+\beta)^{k+3} r^{3-k} u^{29/2-k}.
+\end{equation}
+The same estimate holds for an ordered word of \(k\) unit
+rotation slots at held current links, evaluated at this held
+field, with the corresponding derivative in the integral.
+The bound holds at \(\beta\geq1\) and \(0<r\leq1\), with
+constants preceding the side, \(t\), slots and frames. To see it, the two
+axial slacks are at most \(6u\), and the third is at most
+\(6\sqrt u\), since \(\theta\geq(23/24)r\).
+An order-\(j\) axial derivative costs at most
+\(C_j r^{-j}u^{5-j}\) by the polynomial cutoff. The order-one
+argument derivative costs \(C/r\), and for orders two through
+four the crude \(C/r^2\) bound suffices.
+All nonzero terms keep the common opposing cap support.
+The transverse cutoff contributes \(C u^{5/2}\) and is fixed
+in the held \(t\) direction. When an ordered slot hits it,
+an order-\(j\) derivative costs at most \(C_j r^{-j}u^{(5-j)/2}\).
+The other cutoffs depending on \(v\) are on their plateaus.
+Derivatives of the wholly held
+factors cost at most \(C_j r^{-j}\) by the same chord estimate
+and the bounded number of stencils in the path.
+
+Each moving link has bounded ordered group derivatives
+along the stated held path. The current Wilson factor,
+the complete outgoing kernels and any older integrated
+Wilson density give log derivatives of order \(j\) bounded
+by \(C_j(1+\beta)^j\) there. For older integration
+differentiate the last incoming target factors under
+their own normalized law. The cumulant coefficients are
+finite at each \(j\leq4\) and each score reads only the
+bounded set of changed targets. For the outgoing
+normalizers use the same coefficient formula in the
+one-link Haar integral. This also bounds the log derivatives
+of \(Z_\pm^0\) in the same polynomial.
+For fixed \(t\), the one-link angular log slope in \(v\)
+is at most \(C\beta\). A Haar ball of radius \(c_0/(1+\beta)\)
+about any \(v\) has mass at least \(c_1(1+\beta)^{-3}\)
+and sees weight at least \(e^{-1}w_\pm(t,v)\), with
+\(c_0,c_1>0\) fixed by that slope and the Haar chart.
+Hence \(w_\pm/Z_\pm^0\leq C(1+\beta)^3\).
+Finally the opposing cap support has Haar volume at
+most \(64r^3u^2/\pi^2\). Multiplying these bounds with
+the two axial cutoff powers proves
+\eqref{eq:ym-cutoff-transverse-uncut}.
+
+The collapsing sector also pays its signed second response
+and its squared first response under the uncut law. With
+\(q_\pm=Z_\pm^{\rm cut}/Z_\pm^0\) and
+\(L_\pm^{\rm cut}=-\log Z_\pm^{\rm cut}\), the bound is
+\begin{equation}\label{eq:ym-cutoff-transverse-weighted-signed}
+ q_\pm\bigl(|\partial_t^2 L_\pm^{\rm cut}|
+                  +|\partial_t L_\pm^{\rm cut}|^2\bigr)
+       \leq C(1+\beta)^5 r u^{25/2} .
+\end{equation}
+Write \(W=Gw_\pm\). Cauchy--Schwarz bounds
+\(|\int \partial_t W\,dH|^2/Z_\pm^{\rm cut}\) by
+\(\int |\partial_t W|^2/W\,dH\), with zero contribution at
+zeros of \(W\). For a differentiated cutoff the inequality
+\(|g'|^2/g\leq C r^{-2}\operatorname{slack}^3\) follows from
+the fifth-order vanishing and the first-order argument
+bound. The square of the finite product-rule sum costs
+only a constant times the sum of its squares. Thus this
+integral divided by \(Z_\pm^0\) has the same upper bound
+as the raw second response \(\int|\partial_t^2 W|/Z_\pm^0\).
+The signed identity for \(-\log\int W\,dH\) gives
+\eqref{eq:ym-cutoff-transverse-weighted-signed}. In this
+estimate the full cutoff probability multiplies the
+singular normalized coefficients.
+
+At two older steps and zero source, the same one-link
+integral fits the thermal halo of
+\eqref{eq:ym-reverse-local-reference-cost} at sufficiently
+large coupling. The actual held logs and the lift chord are
+\(O(\theta)\) throughout the halo. With its exact
+\(\Lambda_\pm Z_{R,\pm}\) in place of \(Z_\pm^0\) the ratio
+of the two normalizers is at most \(e^{\xi_\beta}\), since
+the current free mask has size one. Derivatives of their log
+ratio have polynomial bounds through four by the same
+normalized weight formula and the complete reference's
+primitive and winding rows. Thus the bound at that divisor
+still has \(r^{3-k} u^{29/2-k}\) and a polynomial in
+\(1+\beta\). Both actual reference and older trial factors
+remain in this comparison.
+
+The fixture rules out an unweighted, boundary-uniform
+derivative bound for ratios of kept-cut partitions in this
+regular held-field class. The path moves a bounded set of
+held links with bounded velocities, so a uniform bound
+on the ordered first responses would also bound its first
+derivative. The full-complement Wilson
+problem uses its uncut matched reference and region
+weights. Equation~\eqref{eq:ym-cutoff-transverse-uncut}
+exhibits the compensation in the one-link fiber.
+Bounds for arbitrary overlapping regions have to account
+for the original volume and weight of the collapsing
+cut sector in the same way.
+
+A finite-cell calibration uses the original Wilson prior and
+the outgoing normalized kernel. For \(r=3/4\) and \(p_0=1\) the
+cutoff schedule gives \(\beta\simeq 30746.13\). The radial kernel
+integral is evaluated as \(2 I_1(s|M|)/(s|M|)\), using
+\cite[Eq.~10.32.2]{dlmf-bessel}. Gauss--Legendre orders 26 and 44
+on the rescaled lens give a difference of at most \(6.3\cdot10^{-5}\)
+in the scaled log ratio at \(\epsilon=2^{-24}\). Its order-44
+value \(2882.7343\) approaches the predicted \(2882.6092\) in
+\eqref{eq:ym-cutoff-transverse-cusp}. The geometry and the
+two path occurrences also have direct finite counts on
+current sides six, eight and twelve. The limiting argument
+uses the original Haar integral.
 
 \paragraph{Simultaneous cutoff restoration on a short periodic torus.}
 \label{par:ym-periodic-cutoff}
@@ -68490,11 +68775,14 @@ The signed response bound follows analytically from the two
 sector moment estimates in the actual matched law.
 \ymlean{WilsonCutoffLens} checks the rationalized width, both
 face excesses and the transverse square at two-face tangency.
-\ymanalysis{EvenSquareResponse} checks the square-root second
-derivative, the cubic cancellation and the relative derivative
-estimate. The Haar slicing and matched-weight differentiation
-in \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-restriction}
-are analytic and use these ingredients.
+It checks the excess and the positive limiting density box for
+a third transverse cutoff. \ymanalysis{EvenSquareResponse}
+checks the square-parameter response and the unbounded derivative
+criterion for a nonzero square-root coefficient. The Haar slicing
+and signed estimates at two and three cutoffs are analytic.
+The uncut mass and signed response bounds are
+\eqref{eq:ym-cutoff-transverse-uncut} and
+\eqref{eq:ym-cutoff-transverse-weighted-signed}.
 \ymanalysis{QuadraticInterpolation} verifies the quadratic
 endpoint estimate when the initial face velocity vanishes.
 \mbox{\path{prod_softened_le_of_inward}} in \ymprob{CutoffAvoidance}

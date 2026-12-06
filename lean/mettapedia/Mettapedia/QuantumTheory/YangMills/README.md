@@ -5081,6 +5081,12 @@ checks the corresponding scalar derivative cancellation and relative
 response estimate. In the analytic Haar integral both original
 two-face partitions have the same twelfth-power factor. The resulting
 ratio has a bounded second response along a physical cycle variation.
+`transverse_cap_excess` and `three_cap_limit_density_lower` check the
+third-cut scaling and positivity. `exists_abs_deriv_gt_of_sqrt_secant`
+checks the unbounded derivative criterion. The analytic application
+finds a nonzero square-root coefficient for the actual outgoing kernel
+with regular held plaquettes. The uncut divisor preserves the cutoff
+mass that pays for the normalized curvature and squared score.
 [QuadraticInterpolation.lean](../../Analysis/QuadraticInterpolation.lean)
 checks the stationary-endpoint estimate used to restore all imposed
 faces at once on periodic tori with dense cuts and small

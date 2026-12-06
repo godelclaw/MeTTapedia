@@ -1796,7 +1796,10 @@ gauge translation puts derivatives on the smooth weight for
 compatible pin rotations and gauge-invariant restrictions.
 For a two-face cycle probe, the exact Haar slice gives the same
 twelfth-power factor in both original partitions. Its cancellation
-bounds the signed physical response near tangency. On dense periodic
+bounds the signed physical response near tangency. A third transverse
+cutoff gives an unbounded relative first response with the actual
+normalized outgoing SU(2) kernel and regular held plaquettes. The
+same uncut reference retains the small four-response cutoff mass. On dense periodic
 tori with `L^8 * theta <= 2^(-72)`, the analytic whole-torus Haar
 move bounds the softened partition and inverse slack moments in the
 actual matched law. Scaling the winding logs and local deviations at
