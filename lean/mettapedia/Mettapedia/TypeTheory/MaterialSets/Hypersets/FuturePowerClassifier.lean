@@ -93,15 +93,17 @@ def classifiedPredicate (operation : NaturalHom B (family A)) : StablePredicate 
   closed {first second} step available := by
     have parameterEq : B.map step.1 first.2.1 = second.2.1 := congrArg Prod.fst step.2
     have argumentEq : A.map step.1 first.2.2 = second.2.2 := congrArg Prod.snd step.2
-    let future : Arguments A first.1 := ⟨⟨second.1, step.1⟩, second.2.2⟩
+    let future : Arguments A first.1 :=
+      (PowerClassPresheafBaseChange.Future.domain A first.1).elementsMk ⟨second.1, step.1⟩ second.2.2
     have movement : current A first.1 first.2.2 ⟶ future :=
-      ⟨⟨step.1, Category.id_comp _⟩, argumentEq⟩
+      Functor.Elements.homMk ⟨step.1, Category.id_comp _⟩ argumentEq
     have later := (operation.app first.1 first.2.1).closed movement available
     have same := operation.naturality step.1 first.2.1
     have truth := congrArg (fun predicate : Predicate A second.1 =>
       predicate.holds (current A second.1 second.2.2)) same
     change (operation.app first.1 first.2.1).holds
-      ⟨⟨second.1, step.1 ≫ 𝟙 second.1⟩, second.2.2⟩ =
+      ((PowerClassPresheafBaseChange.Future.domain A first.1).elementsMk
+        ⟨second.1, step.1 ≫ 𝟙 second.1⟩ second.2.2) =
         (operation.app second.1 (B.map step.1 first.2.1)).holds (current A second.1 second.2.2) at truth
     rw [Category.comp_id, parameterEq] at truth
     exact truth ▸ later
@@ -110,7 +112,8 @@ def classifiedPredicate (operation : NaturalHom B (family A)) : StablePredicate 
 transporting its parameter along the actual future arrow. -/
 def classifier (predicate : StablePredicate (product B A)) : NaturalHom B (family A) where
   app point parameter := {
-    holds argument := predicate.holds ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩
+    holds argument := predicate.holds ((product B A).elementsMk argument.1.1
+        (B.map argument.1.2 parameter, argument.2))
     closed {first second} step available := by
       have parameterEq : B.map step.1.1 (B.map first.1.2 parameter) = B.map second.1.2 parameter := by
         have triangle := congrArg (fun arrow => B.map arrow parameter) step.1.2
@@ -123,17 +126,25 @@ def classifier (predicate : StablePredicate (product B A)) : NaturalHom B (famil
   naturality {first second} step parameter := by
     apply Predicate.ext
     intro argument
-    change predicate.holds ⟨argument.1.1, (B.map (step ≫ argument.1.2) parameter, argument.2)⟩ ↔
-      predicate.holds ⟨argument.1.1, (B.map argument.1.2 (B.map step parameter), argument.2)⟩
+    change predicate.holds ((product B A).elementsMk argument.1.1
+        (B.map (step ≫ argument.1.2) parameter, argument.2)) ↔
+      predicate.holds ((product B A).elementsMk argument.1.1
+        (B.map argument.1.2 (B.map step parameter), argument.2))
     rw [B.map_comp_apply]
 
 theorem classified_classifier (predicate : StablePredicate (product B A)) :
     classifiedPredicate B A (classifier B A predicate) = predicate := by
   apply StablePredicate.ext
-  rintro ⟨point, parameter, argument⟩
-  change predicate.holds ⟨point, (B.map (𝟙 point) parameter, argument)⟩ ↔
-    predicate.holds ⟨point, (parameter, argument)⟩
+  intro point
+  change predicate.holds ((product B A).elementsMk point.obj
+    (B.map (𝟙 point.obj) point.val.1, point.val.2)) ↔ predicate.holds point
   rw [B.map_id_apply]
+  have rebuilt : (product B A).elementsMk point.obj (point.val.1, point.val.2) = point := by
+    cases point with
+    | @mk world values =>
+      cases values
+      rfl
+  rw [rebuilt]
 
 theorem classifier_classified (operation : NaturalHom B (family A)) :
     classifier B A (classifiedPredicate B A operation) = operation := by
@@ -145,11 +156,11 @@ theorem classifier_classified (operation : NaturalHom B (family A)) :
   have truth := congrArg (fun predicate : Predicate A argument.1.1 =>
     predicate.holds (current A argument.1.1 argument.2)) same
   change (operation.app point parameter).holds
-    ⟨⟨argument.1.1, argument.1.2 ≫ 𝟙 argument.1.1⟩, argument.2⟩ =
+    ((PowerClassPresheafBaseChange.Future.domain A point).elementsMk
+      ⟨argument.1.1, argument.1.2 ≫ 𝟙 argument.1.1⟩ argument.2) =
       (operation.app argument.1.1 (B.map argument.1.2 parameter)).holds
         (current A argument.1.1 argument.2) at truth
   rw [Category.comp_id] at truth
-  rcases argument with ⟨⟨_, _⟩, _⟩
   exact (iff_of_eq truth).symm
 
 def classifierEquiv : NaturalHom B (family A) ≃ StablePredicate (product B A) where
@@ -161,13 +172,15 @@ def classifierEquiv : NaturalHom B (family A) ≃ StablePredicate (product B A) 
 theorem classifier_future (predicate : StablePredicate (product B A))
     (point : D) (parameter : B.obj point) (argument : Arguments A point) :
     ((classifier B A predicate).app point parameter).holds argument ↔
-      predicate.holds ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩ := Iff.rfl
+      predicate.holds ((product B A).elementsMk argument.1.1
+        (B.map argument.1.2 parameter, argument.2)) := Iff.rfl
 
 theorem classified_future (operation : NaturalHom B (family A))
     (point : D) (parameter : B.obj point) (argument : Arguments A point) :
     (operation.app point parameter).holds argument ↔
       (classifiedPredicate B A operation).holds
-        ⟨argument.1.1, (B.map argument.1.2 parameter, argument.2)⟩ := by
+        ((product B A).elementsMk argument.1.1
+        (B.map argument.1.2 parameter, argument.2)) := by
   have same := congrArg (fun map : NaturalHom B (family A) => map.app point parameter)
     (classifier_classified B A operation)
   rw [← same]
@@ -186,10 +199,10 @@ def productParameter (operation : NaturalHom B' B) : NaturalHom (product B' A) (
 /-- Pullback of stable predicates along an actual natural map. -/
 def pullbackStable {first second : D ⥤ Type u} (operation : NaturalHom first second)
     (predicate : StablePredicate second) : StablePredicate first where
-  holds point := predicate.holds ⟨point.1, operation.app point.1 point.2⟩
+  holds point := predicate.holds (second.elementsMk point.1 (operation.app point.1 point.2))
   closed {first second} step available :=
-    predicate.closed ⟨step.1, (operation.naturality step.1 first.2).trans
-      (congrArg (operation.app second.1) step.2)⟩ available
+    predicate.closed (Functor.Elements.homMk step.1 ((operation.naturality step.1 first.2).trans
+      (congrArg (operation.app second.1) step.2))) available
 
 def parameterSubstitution (operation : NaturalHom B' B) (predicate : StablePredicate (product B A)) :
     StablePredicate (product B' A) := pullbackStable (productParameter B A operation) predicate
@@ -211,15 +224,16 @@ theorem classifier_parameter_substitution (substitution : NaturalHom B' B)
   apply Predicate.ext
   intro argument
   change predicate.holds
-      ⟨argument.1.1, (substitution.app argument.1.1 (B'.map argument.1.2 parameter), argument.2)⟩ ↔
-    predicate.holds ⟨argument.1.1, (B.map argument.1.2 (substitution.app point parameter), argument.2)⟩
+      ((product B A).elementsMk argument.1.1
+        (substitution.app argument.1.1 (B'.map argument.1.2 parameter), argument.2)) ↔
+    predicate.holds ((product B A).elementsMk argument.1.1
+        (B.map argument.1.2 (substitution.app point parameter), argument.2))
   rw [substitution.naturality]
 
 theorem parameterSubstitution_identity (predicate : StablePredicate (product B A)) :
     parameterSubstitution B A (parameterIdentity B) predicate = predicate := by
   apply StablePredicate.ext
   intro point
-  rcases point with ⟨_, _, _⟩
   exact Iff.rfl
 
 theorem parameterSubstitution_comp (first : NaturalHom B'' B') (second : NaturalHom B' B)
@@ -255,7 +269,7 @@ theorem material_classifier_future (parameters : context.base.Elements ⥤ Type 
     (domain.futureCoding arrows point).reading argument ∈
         ((ContextualPowerFamilies.power domain arrows).model point).value
           ((classifier parameters domain.family predicate).app point parameter) ↔
-      predicate.holds ⟨argument.1.1, (parameters.map argument.1.2 parameter, argument.2)⟩ :=
+      predicate.holds ((product parameters domain.family).elementsMk argument.1.1 (parameters.map argument.1.2 parameter, argument.2)) :=
   (ContextualPowerFamilies.power_truth domain arrows point _ argument).trans Iff.rfl
 
 /-- A material parameter is decoded by its existing dictionary; the complete
@@ -268,8 +282,8 @@ theorem material_member_parameter_future (parameters : MaterialFamily context)
     (domain.futureCoding arrows point).reading argument ∈
         ((ContextualPowerFamilies.power domain arrows).model point).value
           ((classifier parameters.family domain.family predicate).app point ((parameters.model point).decode member)) ↔
-      predicate.holds ⟨argument.1.1,
-        (parameters.family.map argument.1.2 ((parameters.model point).decode member), argument.2)⟩ :=
+      predicate.holds ((product parameters.family domain.family).elementsMk argument.1.1
+        (parameters.family.map argument.1.2 ((parameters.model point).decode member), argument.2)) :=
   material_classifier_future domain arrows parameters.family predicate point _ argument
 
 end Mettapedia.TypeTheory.MaterialSets.Hypersets.FuturePowerClassifier

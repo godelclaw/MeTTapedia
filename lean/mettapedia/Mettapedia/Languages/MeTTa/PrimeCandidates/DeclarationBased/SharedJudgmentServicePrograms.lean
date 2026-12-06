@@ -259,7 +259,8 @@ theorem interpret_worlds (assembly : Assembly) (execution : ExecutionQualified a
         ScopedComputation.ImplementationStudy.qualified_worlds
           (assembly.execution m) (execution m)]
       simp only [worlds, List.map_map, Function.comp_def, Result.mapAnswer,
-        Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer]
+        Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
+        Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer]
   | request input =>
       simp only [interpret, requestProgram, runWorldsAt_request, runWorldsAt_pure,
         worlds, List.map_cons, List.map_nil, Result.prepend, List.append_nil]
@@ -380,7 +381,8 @@ theorem ofSource_success {n : Nat} (assembly : Assembly) (source : Source n)
     List.map_cons, List.map_nil, List.flatMap_cons, List.flatMap_nil, List.append_nil,
     Result.prepend, List.nil_append, runWorldsAt_map, runWorldsAt_embed, List.map_map,
     Function.comp_def, Result.mapAnswer,
-    Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer]
+    Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
+    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer]
 
 namespace Examples
 

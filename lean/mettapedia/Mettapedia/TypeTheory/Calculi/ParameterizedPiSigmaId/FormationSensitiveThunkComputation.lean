@@ -74,7 +74,9 @@ theorem runWorldsAt_force (packets : Program State (RawThunk Head State Intent n
             state := suffix.state, intents := prior.intents ++ suffix.intents } := by
   rw [force, runWorldsAt_bind]
   simp only [runWorldsAt_map, List.map_map, Function.comp_def,
-    WorldResult.prependIntents, WorldResult.mapAnswer]
+    WorldResult.prependIntents, WorldResult.mapAnswer,
+    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.prependIntents,
+    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer]
 
 /-- Qualification is separate from the executable packet. It retains the
 actual selected native index in every continuation's result family. -/

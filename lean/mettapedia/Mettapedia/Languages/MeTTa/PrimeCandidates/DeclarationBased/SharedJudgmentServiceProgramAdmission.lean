@@ -246,6 +246,7 @@ theorem worlds_preserve
           | value laterValue =>
               simp only [Result.prepend, Result.mapAnswer,
                 Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
+                Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer,
                 laterOutcome, Outcome.map] at isValue
               have same := Outcome.value.inj isValue
               subst value
@@ -258,6 +259,7 @@ theorem worlds_preserve
           | stopped reply =>
               simp only [Result.prepend, Result.mapAnswer,
                 Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
+                Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer,
                 laterOutcome, Outcome.map] at isValue
               cases isValue
       | stopped reply =>

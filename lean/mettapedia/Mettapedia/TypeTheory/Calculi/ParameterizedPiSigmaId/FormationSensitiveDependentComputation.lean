@@ -121,7 +121,9 @@ theorem runWorldsAt_sigmaProgram {u : Head} (formed : Judgment R Γ (.sigma A B)
             state := suffix.state, intents := prior.intents ++ suffix.intents } := by
   rw [sigmaProgram, runWorldsAt_map, runWorldsAt_bindSigma]
   simp only [List.map_flatMap, List.map_map, Function.comp_def,
-    WorldResult.mapAnswer, WorldResult.prependIntents]
+    WorldResult.mapAnswer, WorldResult.prependIntents,
+    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer,
+    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.prependIntents]
 
 /-- Forgetting the answer's admission evidence still yields an admitted
 native term at every result of the actual contextual execution. -/

@@ -43,15 +43,15 @@ def elementArrow {b c : B} (f : b ⟶ c) (q : Q.obj b) :
 targets gives the same answer. -/
 theorem map_congr_target {b d : B} {q : Q.obj b} {y₁ y₂ : Q.obj d} (h : y₁ = y₂)
     (g₁ : Q.elementsMk b q ⟶ Q.elementsMk d y₁) (g₂ : Q.elementsMk b q ⟶ Q.elementsMk d y₂)
-    (hv : g₁.val = g₂.val) (p : ∀ y : Q.obj d, E.obj (op (Q.elementsMk d y))) :
+    (hv : g₁.hom = g₂.hom) (p : ∀ y : Q.obj d, E.obj (op (Q.elementsMk d y))) :
     (E.map g₁.op).hom (p y₁) = (E.map g₂.op).hom (p y₂) := by
   subst h
-  obtain rfl : g₁ = g₂ := Subtype.ext hv
+  obtain rfl : g₁ = g₂ := Functor.Elements.hom_ext hv
   rfl
 
 /-- Restriction of dependent profiles along a world arrow. -/
 def restrictDependent {b c : B} (f : b ⟶ c) :
-    (∀ q' : Q.obj c, E.obj (op ⟨c, q'⟩)) →+ (∀ q : Q.obj b, E.obj (op ⟨b, q⟩)) where
+    (∀ q' : Q.obj c, E.obj (op (Q.elementsMk c q'))) →+ (∀ q : Q.obj b, E.obj (op (Q.elementsMk b q))) where
   toFun p q := (E.map (elementArrow Q f q).op).hom (p (Q.map f q))
   map_zero' := by
     funext q
@@ -62,7 +62,7 @@ def restrictDependent {b c : B} (f : b ⟶ c) :
 
 /-- The dependent answer-profile functor. -/
 def dependentProfileFunctor : Bᵒᵖ ⥤ AddCommMonCat.{u} where
-  obj b := AddCommMonCat.of (∀ q : Q.obj b.unop, E.obj (op ⟨b.unop, q⟩))
+  obj b := AddCommMonCat.of (∀ q : Q.obj b.unop, E.obj (op (Q.elementsMk b.unop q)))
   map {b c} f := AddCommMonCat.ofHom (restrictDependent Q E f.unop)
   map_id b := by
     ext p q

@@ -112,7 +112,7 @@ theorem local_typed_function_internal :
 theorem localApplicationFunction_apply (X Y : FunctionBase) (substitution : X ⟶ Y)
     (function : localTerms.obj X) (argument : localTerms.obj Y) :
     (localApplicationFunction.app X function).app Y substitution argument =
-      Statics.app ((terms .term).map substitution.val function) argument := rfl
+      Statics.app ((terms .term).map substitution.hom function) argument := rfl
 
 /-- Apply the internal predicate along any parameter-respecting substitution. -/
 theorem local_typed_function_application {X Y : FunctionBase} (substitution : X ⟶ Y)
@@ -122,7 +122,7 @@ theorem local_typed_function_application {X Y : FunctionBase} (substitution : X 
     (argumentTyped : Nonempty (CoreDerivation
       (Statics.typed Y.1.unop.val.val.2 argument Y.2.1.code))) :
     Nonempty (CoreDerivation (Statics.typed Y.1.unop.val.val.2
-      (Statics.app ((terms .term).map substitution.val function) argument)
+      (Statics.app ((terms .term).map substitution.hom function) argument)
       (Y.2.2.instantiate argument).code)) :=
   local_typed_function_internal X functionTyped Y substitution argument argumentTyped
 

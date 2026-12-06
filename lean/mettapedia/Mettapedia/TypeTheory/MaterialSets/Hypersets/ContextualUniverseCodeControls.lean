@@ -107,7 +107,8 @@ def substitutedInput : ContextualUniverseCodes.Code Seeds observedSeedModel arro
   ContextualUniverseCodes.reindex Seeds observedSeedModel arrowCoding (PowerClassPresheafProducts.projection input.family) inputCode
 
 def laterComprehension : input.extension.base.Elements :=
-  ⟨later.1, ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩⟩
+  input.extension.base.elementsMk later.1
+    ⟨later.2, PowerClassContextualMaterialization.Growing.futureArgument⟩
 
 theorem substituted_input_retains_cyclic_member :
     (((ContextualUniverseCodes.decodeFamily Seeds observedSeedModel arrowCoding substitutedInput).model laterComprehension).value

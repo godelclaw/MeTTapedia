@@ -37,13 +37,9 @@ def context : LabelledContext C where
       intro first second same
       have bare : first.1.unop.unop = second.1.unop.unop := worlds.injective same
       have parents : first.1 = second.1 := congrArg (fun world => Opposite.op (Opposite.op world)) bare
-      rcases first with ⟨X, a⟩
-      rcases second with ⟨Y, b⟩
-      dsimp only at parents
-      subst Y
-      cases a
-      cases b
-      rfl }
+      apply Functor.Elements.ext first second parents
+      change (_ : PUnit) = _
+      exact Subsingleton.elim _ _ }
 
 def arrowCoding (first second : Cᵒᵖ) : ArgumentCoding (first ⟶ second) where
   graph step := (arrows first.unop.unop second.unop.unop).graph step.unop.unop
@@ -106,9 +102,9 @@ def resetFamily : MaterialFamily context where
       exact pathAction_append first.1.unop.unop.1 second.1.unop.unop.1 term }
   model _ := model
 
-def old : context.base.Elements := ⟨Opposite.op (Opposite.op initial), PUnit.unit⟩
+def old : context.base.Elements := context.base.elementsMk (Opposite.op (Opposite.op initial)) PUnit.unit
 
-def later : context.base.Elements := ⟨Opposite.op (Opposite.op next), PUnit.unit⟩
+def later : context.base.Elements := context.base.elementsMk (Opposite.op (Opposite.op next)) PUnit.unit
 
 def step (label : Nat) : old ⟶ later :=
   Functor.Elements.homMk (x := old) (y := later) ((extension label).op.op) rfl

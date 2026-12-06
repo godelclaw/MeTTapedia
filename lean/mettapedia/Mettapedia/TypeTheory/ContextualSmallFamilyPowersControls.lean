@@ -101,7 +101,8 @@ def tagSubfamily : Subfamily pulled where
 abbrev classifyingMap := (parameterizedClassifier forgetTags results).symm tagSubfamily
 abbrev powerSection := toSection forgetTags (power results) classifyingMap
 
-def tagPoint (tag : Bool) : tagged.Elements := ⟨world 0, ((point 0 0).2, tag)⟩
+def tagPoint (tag : Bool) : tagged.Elements :=
+  tagged.elementsMk (world 0) ((point 0 0).2, tag)
 abbrev tagCode (tag : Bool) : PowerAt results (point 0 0) := powerSection.val (tagPoint tag)
 
 theorem forgetTags_identifies :

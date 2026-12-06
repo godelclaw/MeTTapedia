@@ -44,13 +44,14 @@ theorem langDiamondUsing_eq_stepImage_swap
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     descendPredicate (langGSLTUsing relEnv lang)
         (langDiamondUsing relEnv lang φ) =
-      stepImage
+      fun source => source ∈ stepImage
         (Function.swap (SemanticStep (langGSLTUsing relEnv lang)))
-        (descendPredicate (langGSLTUsing relEnv lang) φ) := by
+        (Set.ofPred (descendPredicate (langGSLTUsing relEnv lang) φ)) := by
   rw [show langDiamondUsing relEnv lang φ =
       semanticDiamond (langGSLTUsing relEnv lang) φ from rfl]
   rw [descend_semanticDiamond]
-  ext source
+  funext source
+  apply propext
   erw [equationQuotientDiamond, gsltDiamond_spec]
   change (∃ target,
       SemanticStep (langGSLTUsing relEnv lang) source target ∧
@@ -71,29 +72,29 @@ theorem langBoxUsing_eq_immediateOnlyFrom
     (φ : EquationPredicate (langGSLTUsing relEnv lang)) :
     descendPredicate (langGSLTUsing relEnv lang)
         (langBoxUsing relEnv lang φ) =
-      {target | ∀ source,
+      fun target => ∀ source,
         SemanticStep (langGSLTUsing relEnv lang) source target →
-          descendPredicate (langGSLTUsing relEnv lang) φ source} := by
+          descendPredicate (langGSLTUsing relEnv lang) φ source := by
   rw [show langBoxUsing relEnv lang φ =
       semanticBox (langGSLTUsing relEnv lang) φ from rfl]
   rw [descend_semanticBox]
-  ext target
-  exact gsltBox_spec (semanticTheory (langGSLTUsing relEnv lang))
-    (descendPredicate (langGSLTUsing relEnv lang) φ) target
+  funext target
+  exact propext (gsltBox_spec (semanticTheory (langGSLTUsing relEnv lang))
+    (descendPredicate (langGSLTUsing relEnv lang) φ) target)
 
 /-- Reflexive-transitive demand modality for a `LanguageDef`: states that can
 reach a demanded semantic state satisfying `φ`. -/
 def langDiamondStarUsing (relEnv : RelationEnv) (lang : LanguageDef) :
     (LangSemanticTermUsing relEnv lang → Prop) →
       (LangSemanticTermUsing relEnv lang → Prop) :=
-  backwardCone (SemanticStep (langGSLTUsing relEnv lang))
+  fun φ source => source ∈ backwardCone (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ)
 
 /-- Reflexive-transitive provenance box for a `LanguageDef`: states all of
 whose reachable semantic predecessors satisfy `φ`. -/
 def langBoxStarUsing (relEnv : RelationEnv) (lang : LanguageDef) :
     (LangSemanticTermUsing relEnv lang → Prop) →
       (LangSemanticTermUsing relEnv lang → Prop) :=
-  onlyFrom (SemanticStep (langGSLTUsing relEnv lang))
+  fun φ target => target ∈ onlyFrom (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ)
 
 /-- Default-environment reachability diamond. -/
 def langDiamondStar (lang : LanguageDef) :
@@ -132,17 +133,20 @@ theorem langDiamondStarUsing_eq_forwardCone_swap
     (relEnv : RelationEnv) (lang : LanguageDef)
     (φ : LangSemanticTermUsing relEnv lang → Prop) :
     langDiamondStarUsing relEnv lang φ =
-      forwardCone
-        (Function.swap (SemanticStep (langGSLTUsing relEnv lang))) φ :=
-  backwardCone_eq_forwardCone_swap _ _
+      fun source => source ∈ forwardCone
+        (Function.swap (SemanticStep (langGSLTUsing relEnv lang))) (Set.ofPred φ) := by
+  funext source
+  change (source ∈ backwardCone (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ)) = _
+  rw [backwardCone_eq_forwardCone_swap]
 
 /-- The reachability diamond and provenance box retain the generic cone
 Galois connection. -/
 theorem langReachabilityGaloisUsing
     (relEnv : RelationEnv) (lang : LanguageDef) :
     GaloisConnection (langDiamondStarUsing relEnv lang)
-      (langBoxStarUsing relEnv lang) :=
-  gc_backward (SemanticStep (langGSLTUsing relEnv lang))
+      (langBoxStarUsing relEnv lang) := by
+  intro φ ψ
+  exact gc_backward (SemanticStep (langGSLTUsing relEnv lang)) (Set.ofPred φ) (Set.ofPred ψ)
 
 /-- Every immediate demand is a reachable demand. -/
 theorem langDiamondUsing_le_langDiamondStarUsing

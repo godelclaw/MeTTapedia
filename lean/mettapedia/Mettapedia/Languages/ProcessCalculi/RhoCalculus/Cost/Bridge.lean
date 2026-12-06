@@ -2521,8 +2521,8 @@ theorem CostStep.exists_shape
         outerSig.RuntimeValid ∧
         Nonempty (LocatedTokenCover channel outerSig available residual) ∧
         source = context +
-          ({.signed (.par (.recv channel body) (.send channel payload))
-            outerSig} : CostConfig String) +
+          (Singleton.singleton (.signed (.par (.recv channel body) (.send channel payload))
+            outerSig) : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = outerSig ∧
         target = context + (body.commSubst payload).components +
@@ -2531,8 +2531,8 @@ theorem CostStep.exists_shape
         outerSig.RuntimeValid ∧
         Nonempty (LocatedTokenCover channel outerSig available residual) ∧
         source = context +
-          ({.signed (.par (.send channel payload) (.recv channel body))
-            outerSig} : CostConfig String) +
+          (Singleton.singleton (.signed (.par (.send channel payload) (.recv channel body))
+            outerSig) : CostConfig String) +
           LocatedPurse.configComponents available ∧
         observed = channel ∧ spent = outerSig ∧
         target = context + (body.commSubst payload).components +
@@ -2569,8 +2569,8 @@ private theorem wholeRecvSend_complete
     {outerSig : CostSig String}
     (cover : LocatedTokenCover channel outerSig available residual)
     (source_eq : decodeRawConfig config = context +
-      ({.signed (.par (.recv channel body) (.send channel payload))
-        outerSig} : CostConfig String) +
+      (Singleton.singleton (.signed (.par (.recv channel body) (.send channel payload))
+        outerSig) : CostConfig String) +
       LocatedPurse.configComponents available)
     {target : CostConfig String}
     (target_eq : target = context + (body.commSubst payload).components +
@@ -2687,8 +2687,8 @@ private theorem wholeSendRecv_complete
     {outerSig : CostSig String}
     (cover : LocatedTokenCover channel outerSig available residual)
     (source_eq : decodeRawConfig config = context +
-      ({.signed (.par (.send channel payload) (.recv channel body))
-        outerSig} : CostConfig String) +
+      (Singleton.singleton (.signed (.par (.send channel payload) (.recv channel body))
+        outerSig) : CostConfig String) +
       LocatedPurse.configComponents available)
     {target : CostConfig String}
     (target_eq : target = context + (body.commSubst payload).components +

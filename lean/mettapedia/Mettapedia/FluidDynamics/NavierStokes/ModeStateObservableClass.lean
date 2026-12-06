@@ -180,7 +180,10 @@ def absModeObservable (W : SummableModeWeights) : SummableCoordinateObservable w
 def squareModeObservable (W : SummableModeWeights) : SummableCoordinateObservable where
   envelope := W
   response n t := t ^ 2 * W.weight n
-  continuous_response n := ((continuous_id.pow 2).mul continuous_const).continuousOn
+  continuous_response n := by
+    have hsquare : Continuous (fun t : ℝ => t ^ (2 : ℕ)) :=
+      (continuous_id : Continuous (id : ℝ → ℝ)).pow 2
+    exact (hsquare.mul (continuous_const : Continuous (fun _ : ℝ => W.weight n))).continuousOn
   norm_response_le n t ht := by
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (sq_nonneg _) (W.weight_nonneg n))]
     simpa using mul_le_mul_of_nonneg_right
