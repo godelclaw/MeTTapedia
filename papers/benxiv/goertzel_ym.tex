@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/856af5621aecdf08ed2b29f20aeb2f689d5ee10b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/856af5621aecdf08ed2b29f20aeb2f689d5ee10b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c9d4bb9fc0890133e9ac4bd9296e578536a66360/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c9d4bb9fc0890133e9ac4bd9296e578536a66360/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -56565,6 +56565,223 @@ retained curvature. A suitable remaining estimate
 must integrate the actual kernel discrepancy on that collar,
 with its exact sourced conditional normalizers.
 
+\paragraph{A flat held toron forces a fixed-retained mismatch source.}
+\label{par:ym-axial-kernel-mismatch}
+Fix a history depth \(j\geq0\), collar radius \(R\geq1\) and
+amplitude \(a>0\). Use next side \(L=2R+3\), current side \(2L\),
+and the width \(s=4\beta\) at every step. Write \(B=\{0,\ldots,2R\}\)
+in the next first coordinate. Free all current roots whose links
+have an endpoint in a cell with first coordinate in \(B\).
+In particular this frees the crossing links on either side of the
+slab. Let \(X\) be the next layer \(x_0=R\), with one direction-one
+link at each site. Thus \(|X|=L^3\). Take next retention \(1\).
+Outside the free set hold the restriction of the current
+cell-boundary lift of the constant direction-one link
+\(\exp(2a\theta I)\), with other next links identity and \(I\) a
+unit Cartan direction. Here \(\theta=p/\sqrt\beta\) and
+\(p=p_0(1+\log\beta)^2\) with \(p_0\ge1\) fixed.
+The held field has a globally flat extension. Its torus holonomy
+differs from that of the next retained field.
+Use the literal prior \(W_j\), obtained by \(j\) actual Wilson
+integrations, and integrate the entire free slab at fixed retention.
+Call the resulting normalized law \(\pi_\beta\).
+
+Write \(\Delta h(z)=2h(z)-h(z+1)-h(z-1)\) on the current cyclic
+coordinate and \(c_j=(1-4^{-j})/6\).
+Use the transverse direction-one profile \(u=h+c_j\Delta h\)
+in the Cartan tangent. Its outgoing amplitude on layer \(x_0=x\)
+is \(q_x=u(2x)+u(2x+1)\).
+The scalar equation for its minimizing profile is
+\begin{equation}\label{eq:ym-axial-kernel-dirichlet}
+ \begin{cases}
+ \Delta h(z)+(u(z)+u(z'))/2=0, & \lfloor z/2\rfloor\in B,\\
+ u(z)=a, & \lfloor z/2\rfloor\notin B ,
+ \end{cases}
+\end{equation}
+where \(z'\) is the other coordinate in the same parity pair.
+Indeed the half-gradient of the incoming eliminated quadratic
+form on \(u\) is the axial field with profile \(\Delta h\).
+This is the axial recurrence of
+\hyperref[par:ym-axial-boundary-activity]{the incoming stationary profile},
+with \(c_0=0\). For a real outgoing row \(q_x\) in direction one,
+\(4Q^*q\) has value \(q_{\lfloor z/2\rfloor}/2\) on a current
+direction-one link. The factor \(1/2\) is the adjoint under
+counting sums in four dimensions.
+For raw axial profiles Lean checks the pairing and the entire
+two-kernel quadratic minimum after one incoming step.
+
+The passage to rooted variables preserves the minimizing
+property. For a fine site \(y\) with parity corner \(\epsilon\)
+and projected first coordinate \(x\), add the gradient of
+\((u(2x)+u(2x+1))/4-\epsilon_1u(y_0)\) to the current
+axial field. Each coordinate tree link becomes zero. The
+potential has zero mean in every cell, so the raw block
+average is unchanged by the gradient. For this rooted field
+and its rooted current variations the actual connector
+amplitudes vanish. The incoming form is invariant under
+current gradients, and its coarse force is therefore the
+same as for the original axial profile.
+The force outside direction one is zero. In direction one
+all free links are based in cells with \(x_0\in B\), so
+\eqref{eq:ym-axial-kernel-dirichlet} gives stationarity on
+every free current root. The root values on links with both
+endpoints outside are just the boundary lift of the constant
+amplitude \(2a\). This agrees with the prescribed holds in
+the group curves. Together with the exact older
+quadratic minimizers this solves the full constrained
+quadratic problem. The positive rooted conditional form
+gives uniqueness on the actual free coordinates.
+
+For unit amplitude, on interior pairs
+\(\Delta h(z)+k(h(z)+h(z'))=0\), with
+\(k=1/(2(1+c_j))\in[3/7,1/2]\).
+The outside equation is \(h+c_j\Delta h=1\).
+Solving each row for \(h(z)\) gives a positive contraction of
+the box \(0\le h\le1\) in the sup norm with constant \(2/3\).
+Outside, \(h(z)\ge 3/4\). Inside, either neighboring value
+appears with weight at least \(1/5\). Both claims follow
+from the displayed coefficients and are checked in Lean.
+At \(z=2R\) the forward distance to the first held cell is
+\(2R+2\). Since \(u(z)+u(z')=(h(z)+h(z'))/(1+c_j)\) on an
+interior pair, rescaling to amplitude \(a\) gives
+\begin{equation}\label{eq:ym-axial-kernel-lower}
+       q_R\ \geq\ \frac{a}{2}\,5^{-(2R+2)} .
+\end{equation}
+The scalar difference estimate holds for every finite \(j\).
+The interior row sum is at most \(2/3\). Iterating the row bound
+from \(0\le h\le a\) therefore gives \(h(z)\le a(2/3)^k\)
+at current nearest-neighbor distance at least \(k\) from the held
+cells. Both entries of the selected pair have distance \(2R+1\).
+Hence \(q_R\le2a(2/3)^{2R+1}\).
+
+Keep the actual mismatch
+\(D_\ell(V,U)=\|M_\ell(U)\|-\langle V_\ell,M_\ell(U)\rangle\).
+In the full Haar law \(\pi_\beta\), the variable
+\(\theta^{-1}\|M_\ell(U)-1\|\) at any selected link converges
+in probability to \(q_R\). For this statement the geometry,
+depth and amplitude are fixed before the coupling limit.
+Use the joint rooted older and current Haar chart.
+The bounded-log classical expansion at speed \(p^2\)
+is the full quadratic form just minimized, with its factor
+\(1/2\). The root mass barrier outside large scaled balls
+and the positive mass of a fixed scaled neighborhood of
+the minimum give concentration at that minimum. This is
+the compact Haar argument of
+\hyperref[par:ym-first-marginal-nonlinear-forced-cell]{the cell transfer}.
+The original log radial corrections, including zero means,
+are \(O(\log\beta)\) at each fixed geometry, hence \(o(p^2)\).
+Retaining a source \(t s\sum_{\ell\in X}D_\ell\) for
+\(0\le t\le1/2\) preserves the same localization because
+at least half of each nonnegative outgoing soft penalty
+remains in the classical action.
+
+For \(m_t\) the quadratic minimum with that selected change
+of strength, subtract the common fixed direction-one outgoing
+cost outside \(B\). The exact normalized comparison satisfies
+\begin{equation}\label{eq:ym-axial-kernel-mgf}
+ \begin{split}
+ \lim_{\beta\to\infty}p^{-2}
+   \log\mathbb E_{\pi_\beta}
+      \exp\!\left(t s \sum_{\ell\in X}D_\ell(1,U)\right)
+     &=m_0-m_t,\\
+ 2t q_R^2 |X| \ \leq\ m_0-m_t
+     &\leq \frac{2t}{1-t} q_R^2 |X|.
+ \end{split}
+\end{equation}
+For the bounds use the square completion of
+\eqref{eq:ym-regional-tempering-gaussian}. In its notation the
+selected row operator is \(C=2Q_X\), and the residual at the
+original minimum has squared norm \(4q_R^2|X|\).
+The unsoftened precision dominates \(C^*C\), so the
+resolvent on the selected rows lies between the identity
+and \((1-t)^{-1}\) times the identity.
+The two fixed outer layers have outgoing deficit
+\(1-\cos(2a\theta)\) on each direction-one link. Their
+rescaled total \(s\)-cost tends to \(16a^2|X|\). Against
+that charge the upper pressure coefficient is at most
+\(\frac{t}{2(1-t)}(2/3)^{4R+2}\).
+For the matched comparison let \(Z_A\) and \(Z_R\) use the
+same outgoing kernel and source, with respective incoming
+weights \(W_j\) and \(e^{-\beta' E_j}\). Here \(E_0\) is the
+Wilson action and \(E_j=\operatorname{integerEnergy}(j-1,\mathrm{univ})\)
+for \(j\ge1\). Its quadratic jet is the incoming Schur form.
+Its physical plaquette lower bound and the outgoing soft
+penalty give the rooted localization in the reference.
+If \(\beta'/\beta\to1\), the two partitions have the same
+leading minimum. At the erased-free trial \(U^0\) the
+same jet cancels the leading action in
+\(\Lambda=W_j(U^0)e^{\beta' E_j(U^0)}\).
+Thus \(p^{-2}\log(Z_A/(\Lambda Z_R))\to0\)
+on this slab, with or without the outgoing source.
+
+There is a finite-geometry entropy refinement. Let \(P_0,P_t\)
+be the two Hessian precisions on the complete real free
+rooted space, using the same conditional coordinates.
+Restrict all free logs to \(\beta^{-5/12}\).
+The classical cubic error multiplied by \(\beta\) is
+\(O(\beta^{-1/4})\) at fixed geometry. In this ball the
+radial terms relative to the aligned normalization and the
+Haar log Jacobians tend uniformly to zero. The compact
+mass barrier outside the ball loses \(c\beta^{1/6}\), while
+a box of width \(\beta^{-1}\) at the quadratic center has
+log cost \(O(p^2+\log\beta)\) at fixed geometry. Hence the
+outside integrals are negligible in relative units.
+Completing the full quadratic square gives
+\begin{equation}\label{eq:ym-axial-kernel-entropy}
+ \log\mathbb E_{\pi_\beta}\exp\!\left(t s\sum_{\ell\in X}D_\ell\right)
+ =p^2(m_0-m_t)+\tfrac12\log(\det P_0/\det P_t)+o(1).
+\end{equation}
+Here \(P_t=P_0-4tQ_X^*Q_X\) and
+\((1-t)P_0\le P_t\le P_0\), since the conditional form is a
+sum of the original Wilson curvature and kernel mismatch squares.
+The map \(Q_X\) has at most \(3|X|\) real rows.
+Consequently the determinant term is at most
+\((3|X|/2)\log(1/(1-t))\). The entropy coefficient is uniform in
+volume. The Haar expansion is proved at each fixed geometry.
+The minimum shift is present even
+when the physical boundary curvature vanishes.
+
+Even \(a=1\) rules out an entropy \(O(|X|)\) for the uncentered
+fixed-retained discrepancy moment, since both boundary
+curvature data are zero and \eqref{eq:ym-axial-kernel-mgf}
+has positive pressure at speed \(p^2\) for \(t>0\).
+Given a cap \(H\theta\) at any prescribed fixed \(R\),
+choose \(a=2(H+1)5^{2R+2}\). At zero source all selected
+outgoing caps then fail with probability tending to one.
+Inserting their joint failure in the actual numerator leaves
+the leading exponent of the matched reference ratio unchanged.
+This test also works for
+\(1\le R(\beta)\le \log\beta/(48\log 5)\) with \(j\) fixed.
+In that window the held angle is \(O_H(p\,\beta^{-11/24})\).
+The number of root variables and factors is
+\(O_j((1+\log\beta)^4)\), so the cubic, radial and Haar
+errors on the \(\beta^{-5/12}\) cap still tend to zero.
+With the same fixed-depth rooted gap the outside cap
+loses \(\exp(-g_j\beta^{1/6})\) for some \(g_j>0\).
+The quadratic center has log norm at most
+\(O_j(a\theta(1+\log\beta)^2)=o(\beta^{-5/12})\)
+by comparison with the axial trial \(u=0\) inside and
+\(u=a\) outside and the gap. The incoming axial form
+\(\Delta(1+c_j\Delta)^{-1}\leq\Delta\) bounds this
+trial's two interfaces by \(8a^2|X|\) in scaled units,
+using the current transverse count \((2L)^3=8|X|\).
+A product box near the
+quadratic minimum has log cost
+\(O_j((1+\log\beta)^4(p^2 a^2+\log\beta))
+=o(\beta^{1/6})\).
+The selected Gaussian mismatch has variance \(O_j(p^{-2})\)
+in units of \(\theta\), by the conditional inverse bound
+and bounded block stencil. Since \(|X|=O((1+\log\beta)^3)\)
+and \(q_R\ge H+1\), a union bound makes all selected caps
+fail with probability tending to one. The Taylor error
+in the normalized chords is uniform on the cap.
+The same relative comparison works for the matched law
+when \(\beta-\beta'\) stays bounded.
+This shows why an outgoing boundary charge
+is needed even on physically flat boundary data. The explicit
+slab comparison leaves the connected spatial estimate of
+that charge in the full generated law open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -67267,6 +67484,13 @@ with their stated curvature and collar hypotheses.
 configuration, its lifted turn, and the cubic outgoing score.
 Its \path{hasDerivAt_flat_face_half_log_ratio} retains any
 positive gauge-invariant prior in the symmetric ratio.
+\ymlean{WilsonAxialMismatch} proves the outgoing pair sum,
+the scalar lower bound \eqref{eq:ym-axial-kernel-lower},
+and the full two-kernel quadratic minimum in the real axial
+calibration. The full fixed-retained Haar limits
+\eqref{eq:ym-axial-kernel-mgf}--\eqref{eq:ym-axial-kernel-entropy}
+use the analytic finite-geometry transfer and the actual
+matched normalizers.
 
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},

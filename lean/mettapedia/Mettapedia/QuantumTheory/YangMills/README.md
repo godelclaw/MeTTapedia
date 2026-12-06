@@ -5286,6 +5286,16 @@ the resulting axial fiber with the actual nonlinear Haar integral.
 The bad mass divided by the trial and same-boundary completed
 reference partition has zero exponential rate at thermal scale
 even with a free logarithmic cubical collar.
+[WilsonAxialMismatch](WilsonAxialMismatch.lean) gives a positive
+Dirichlet profile and a quantitative outgoing mismatch at the
+center of a slab with flat held holonomy. Its two-kernel minimum
+retains all older and current quadratic modes. In the actual
+fixed-retained law, the analytic weak-field limit gives a
+nonzero pressure at thermal speed even when held and retained
+plaquette curvatures vanish. The pressure is bounded by an
+exponentially decaying fraction of the held outgoing cost as
+the collar widens. The determinant term after the minimum
+shift has a rank bound at fixed geometry.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

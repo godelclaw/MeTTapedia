@@ -1915,6 +1915,13 @@ verify the one-step Maxwell minimum with a free coarse collar.
 The manuscript uses this minimum to show that regular boundary
 curvature can prevent an exponential bad-region price for the
 actual forward generated law with the same-boundary reference.
+[Axial mismatch](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAxialMismatch.lean)
+gives a positive outgoing profile when a held flat toron meets
+fixed identity retention. The full Haar limit keeps its minimum
+shift in the selected outgoing source and bounds the leading
+pressure by an exponentially decaying fraction of the held
+kernel cost as the collar widens. The determinant controls the
+entropy after centering at fixed geometry.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to
