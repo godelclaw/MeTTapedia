@@ -5501,6 +5501,18 @@ field with zero means on two edges of a sourced face gives a
 second derivative at most \(-4\beta^2\) along a bounded-support
 curve for sufficiently large \(\beta\), with all current links
 integrated. The example lies in the large-field region.
+The same Lean module computes the derivative of the normalized
+tilted link partition as the difference of the two source scores,
+and bounds a finite change of the sampling law by source
+oscillation. An additive source allowance costs only the
+corresponding positive exponential factor in the chord moment.
+With the previously selected \(z_*\leq\kappa/64\), the analytic
+comparison uses the force at regular means and the oscillation
+at small means to transfer a local curvature increment through
+both averaged kernels. It leaves the exponential moment under
+the finest marginal proportional to \(W_0 Z^{\mathrm{fine}}_{\lambda,0}\).
+The induced factor can break reflection invariance for a single
+physical source, even at the original Wilson scale.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group

@@ -2049,10 +2049,15 @@ original winding-source cap, for all preceding fields and
 additional physical weights at most \(1/4096\). The earlier
 marginal contains the integrated current source in its partition.
 The log exponential moment under that reweighted marginal is
-the remaining obligation for this factor. An analytic example on
+the remaining obligation after one conditioning. An analytic example on
 the actual ordered block gives induced log-source curvature at most
 \(-4\beta^2\) at a preceding field with order-one local curvature,
 even after integrating all current links.
+Combining the regular-mean force with a finite source-oscillation
+estimate pays the same increment through the second kernel, at the
+original source caps. The remaining log moment is in the actual finest
+Wilson marginal multiplied by the fully integrated current source.
+A one-face mask can break reflection invariance of that modified law.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

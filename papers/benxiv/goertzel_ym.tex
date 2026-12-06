@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2e76d7594c6bed073fcb25d776817d783dc70c73/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5396ae62b2aba93c71789a9e60733b4233ee650b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -52134,6 +52134,266 @@ curvature: the fine \((0,1)\)-faces with odd \(x_0\) at
 \(\epsilon=0\) have holonomy \(-1\). The necessary comparison
 has to pay those fields under their true earlier marginal.
 
+\paragraph{The normalized increment conditional on the finest field.}
+\label{par:ym-induced-fine-increment}
+Write the preceding density as
+\(W_1(X)=\int W_0(Y)K_{4\beta}(X\mid Y)\,dH(Y)\),
+with \(W_0\) the original Wilson weight. Keep the two current
+sources and rates above, using the choice \(z_*\leq\kappa/64\)
+from \eqref{eq:ym-reverse-guarded-source-entropy}. With
+\(\Lambda(X)=\log Z_{\lambda,0}(X)\) set
+\[
+ Z^{\mathrm{fine}}_{\lambda,r}(Y)=
+ \int K_{4\beta}(X\mid Y)
+       \exp\!\left[\Lambda(X)+\beta\sum_p r_p\psi(X_p)\right]\,dH(X)
+ \qquad (0\leq r_p\leq1/4096).
+\]
+There are a constant \(C_1\) and a nonnegative spatial matrix
+\(D_1\) from \(X\) to \(Y\) plaquettes such that for every \(Y\)
+\begin{equation}\label{eq:ym-induced-fine-fiber-increment}
+ 0\leq\log\frac{Z^{\mathrm{fine}}_{\lambda,r}(Y)}
+                  {Z^{\mathrm{fine}}_{\lambda,0}(Y)}
+ \leq C_1\sum_p r_p+\beta\sum_z(D_1^{\mathsf T}r)_z\psi(Y_z).
+\end{equation}
+The constants below precede \(\beta>0\), volume, the reference
+index \(j\), the current and added source weights, and all fields.
+The proof uses the finite alteration cost of the source at low
+means, together with a derivative bound at regular means.
+
+\emph{Force at regular means.}
+For this paragraph use the actual baseline \(Z_{\lambda,0}(X)\)
+in the \(U\) integral. Keep the occurrence matrices of
+\eqref{eq:ym-mixed-current-fiber-increment}, now with physical
+cap \(\sigma_E\texttt{wilsonReserve}+\kappa/32\) and the original
+integer cap \(\sigma_E\). In the same weighted row and column norm,
+\[
+ \|G\|_\eta\leq200\kappa/\delta^2\leq10^{-55},\qquad
+ \|F\|_\eta\leq5\kappa/\delta\leq10^{-95},\qquad
+ \|R-\mathrm{Id}\|_\eta\leq8\|G\|_\eta.
+\]
+Let \(m_{\lambda,e}\) be the mean quaternion of \(U_e\) under
+the normalized sourced law at \(X\), and \(m_{0,e}\) its mean
+under the original kernel at the same \(X\). On a differentiable
+curve of preceding fields, differentiating both normalizers gives
+\begin{equation}\label{eq:ym-induced-source-force}
+ \dot\Lambda=4\beta\sum_e
+       \langle m_{\lambda,e}-m_{0,e},\,\dot M_e\rangle .
+\end{equation}
+All derivatives are on compact domains and the kernel densities
+are positive. The two means arise from the product of exponent
+weights and the product of their individual Haar normalizers,
+respectively.
+
+At \(\|M_e(X)\|\geq1/2\), the original chord second moment is
+at most \(8/\beta\) by \path{integral_chord_sq_le}.
+The sourced root-mean-square chord from the comparison above
+is at most \(4\sqrt{C_{\rm ch}/\beta}
+ +4(RF c(Q))_e+2[(R-\mathrm{Id})I]_e\) on this same link,
+since \(I_e=0\). The polar curvature comparison gives
+\(c(Q)\leq\sqrt{C_D}L_D c(X)\). Also
+\(1-\|M_e(X)\|\leq256(L_N\psi(X))_e\) by the mean defect bound,
+so \(I\leq1024 L_N\psi(X)\leq1024L_N c(X)\).
+It follows that
+\[
+ \|m_{\lambda,e}-m_{0,e}\|
+ \leq16/\sqrt{\beta}+(J c(X))_e,\qquad
+ J=4\sqrt{C_D}RF L_D+2048(R-\mathrm{Id})L_N .
+\]
+Here \(\|J\|_\eta\leq10^{-46}\) by
+\(\|L_D\|_\eta\leq2^{18}\) and \(\|L_N\|_\eta\leq2^{11}\).
+The force bound retains the effects of the other links,
+including their low means.
+
+\emph{Finite changes through low means.}
+Let \(L_{ef}\) count occurrences of the preceding link \(f\)
+in the sixteen paths defining \(M_e\), divided by sixteen.
+Each product has length at most ten and each letter reads
+within four fine sup units of the doubled anchor. Unit
+quaternion multiplication and inversion preserve chord
+distance. The mean is therefore Lipschitz with this array.
+Use rate \(\eta_X=\eta/2=\delta/64\) in \(X\) lattice units, so
+the same weight at \(U\) reads is the rate \(\eta\).
+The unweighted row and column sums of \(L\) are at most ten
+and six, respectively. For a fine link in direction \(\mu\),
+fix a child direction \(\nu\) and a corner \(\varepsilon\).
+There are at most \(2\varepsilon_\mu+2\,1_{\mu=\nu}\)
+letters in direction \(\mu\). For each such letter at most
+one doubled anchor places it at the fine link, by injectivity
+of doubling into the even torus. Averaging over corners
+and summing over child directions gives the column bound.
+The weighted bounds are therefore at most \(20\).
+The incidence \(S_{ef}=1_{\{L_{ef}>0\}}\) satisfies \(S\leq16L\).
+
+For fixed \(U_{\ne e}\), the oscillation of \(\lambda B\) in
+\(U_e\) is at most \(4\beta(F\mathbf1)_e\).
+Each row has norm at most \(2(P\mathbf1)_\gamma\) and changes
+by at most \(2 K_{\gamma e}\) when changing this link.
+Expand the difference of the two squared row norms.
+Integrating \(\exp(\lambda B)\) over \(U_e\) against a new
+probability kernel changes its conditional integral by a
+factor between the exponentials of plus and minus the
+oscillation. Integrating the remaining links preserves
+these bounds. Telescoping the product kernels gives
+\[
+ |\Lambda(X')-\Lambda(X)|\leq\beta\Omega,\qquad \Omega=10^{-92},
+\]
+whenever \(X'\) differs from \(X\) at one preceding link \(f\).
+Only child means with \(S_{ef}=1\) change, and their total cost
+is at most \(4\beta\|F\|_\eta\,16\cdot6\).
+This argument includes zero centers.
+
+Fix \(X_0\) with \(X_{0,f}=q\) and replace \(q\) by \(v\), at
+chord distance \(d=\|v-q\|\). If \(d\leq1/80\) and every affected
+child center at \(X_0\) has norm at least \(3/4\), take a shortest
+group arc of length at most \(2d\). Along the arc each of those
+means changes by at most \(20d\) and stays at norm at least
+\(1/2\). The preceding-plaquette chord vector changes by at
+most \(2d\) times the \(f\) column of the preceding face-link
+incidence \(H_X\). Integrate \eqref{eq:ym-induced-source-force}
+along the arc. Writing \(J_1=8L^{\mathsf T}J\),
+the linear part costs at most
+\(\beta d(A_*/\sqrt{\beta}+(J_1 c(X_0))_f)\) with
+\(A_*=128\cdot6=768\). The quadratic part is at most
+\(16\beta d^2 (L^{\mathsf T}JH_X)_{ff}\leq\beta d^2/64\).
+Here \(\|J_1\|_{\eta_X}\leq10^{-43}\) and \(\|H_X\|_{\eta_X}\leq12\).
+If \(d>1/80\), the finite alteration cost is at most
+\(\beta d^2/64\) as well.
+In the remaining case some affected mean at \(X_0\) is below
+\(3/4\). The norm defect bound gives
+\(1\leq1024(T\psi(X_0))_f\) with \(T=S^{\mathsf T}L_N\).
+This matrix has nonnegative integer entries and
+\(\|T\|_{\eta_X}\leq10^6\). In all cases we obtain
+\begin{equation}\label{eq:ym-induced-source-chord}
+ |\Lambda(X')-\Lambda(X_0)|
+ \leq\beta\left[
+     d^2/64+d\bigl(A_*/\sqrt{\beta}+(J_1 c(X_0))_f\bigr)
+       +1024\Omega(T\psi(X_0))_f\right].
+\end{equation}
+The last term charges the low means to nearby physical
+curvature, including when both fields are integrated in the
+next step.
+
+\emph{Integration with the induced source kept.}
+At fixed \(Y\), write \(Q^Y_f=\widehat{M_f(Y)}\) and set
+\(q=Q^Y_f\). The actual conditional law of \(X_f\) has the
+Haar exponent \(-2\|M_f(Y)\|\beta d^2\) plus the source
+\(\Lambda(X)+\beta\sum_p r_p\psi(X_p)\), up to a constant
+independent of \(X_f\). With
+\(F_1=H_X^{\mathsf T}/4096\) and \(G_1=F_1 H_X\), replacing
+this link changes the added physical source by at most
+\(\beta(d(F_1 c(X_0))_f+ (G_1)_{ff}d^2/2)\).
+Thus its combined quadratic allowance is at most \(d^2/8\).
+For a source chord bound of the form
+\(\beta(b d+d^2/8+c)\), the two shifts in
+\eqref{eq:ym-chord-tilt-moment} add \(2\beta c\) to the log
+moment and \(8\beta c\) to the scaled chord second moment.
+\ymlean{SU2WilsonOutgoingInfluence} proves these versions.
+
+Let \(a_f=(\mathbb E\|X_f-Q^Y_f\|^2)^{1/2}\) in the exact
+law with partition \(Z^{\mathrm{fine}}_{\lambda,r}(Y)\).
+On a link with \(\|M_f(Y)\|\geq1/2\), use the chord comparison
+with \(b=A_*/\sqrt{\beta}+((J_1+F_1)c(X_0))_f\) and
+\(c=1024\Omega(T\psi(X_0))_f\).
+Since \(T\) has nonnegative integer entries,
+\(\sqrt{8c}\leq64\sqrt{\Omega}(T c(X_0))_f\).
+Telescoping \(X_0\) against \(Q^Y\) and applying Minkowski
+over the other \(X\) links gives
+\[
+ a\leq B_*/\sqrt{\beta}\,\mathbf1+ S_1 c(Q^Y)+S_1H_X a+2 I^Y,
+ \quad
+ B_*=2\sqrt{C_{\rm ch}}+4A_*,\quad
+ S_1=4(J_1+F_1)+64\sqrt{\Omega}\,T .
+\]
+Here \(I^Y_f=1_{\{\|M_f(Y)\|<1/2\}}\) uses the chord bound of
+two on those links. The established constants give
+\(\|S_1\|_{\eta_X}\leq1\), \(\|S_1H_X\|_{\eta_X}\leq1/2\).
+Write \(R_1=\sum_{m\geq0}(S_1 H_X)^m\), so
+\(\|R_1\|_{\eta_X}\leq2\). Weighted Cauchy--Schwarz,
+the four-link chord estimate and the same two local curvature
+witnesses as in \eqref{eq:ym-mixed-current-fiber-increment}
+give \(\beta\mathbb E\psi(X)\leq C_1\mathbf1+\beta D_1\psi(Y)\),
+with
+\[
+ C_1=120B_*^2,\qquad
+ D_1=5 C_D L_D^Y+30 C_D H_X R_1 S_1 L_D^Y+60 C_N H_X R_1 L_N^Y .
+\]
+The incidence matrices \(L_D^Y,L_N^Y\) read from \(X\) to \(Y\)
+as before, using half the finer sup distance for their targets.
+Both weighted bounds for \(D_1\) are at most
+\(e^{4\eta_X}[(5+720)C_D\cdot65537+1440C_N\cdot1024]\).
+Integrating the derivative along the line from zero to \(r\)
+now proves \eqref{eq:ym-induced-fine-fiber-increment}.
+
+\emph{The modified original Wilson law.}
+Let \(d\nu_\lambda^0\propto W_0 Z^{\mathrm{fine}}_{\lambda,0}\,dH\).
+For an increment \(u w\) on the current \(U\) plaquettes put
+\(w_1=D'^{\mathsf T}w\) and \(w_0=D_1^{\mathsf T}w_1\).
+For \(u\geq0\), \(u\|w\|_\infty\leq1/4096\) and
+\(u\|w_1\|_\infty\leq1/4096\), the two exact conditionings give
+\begin{equation}\label{eq:ym-induced-fine-debit}
+ \log\mathbb E_{\nu_\lambda^2}e^{u\beta\sum_p w_p\psi(U_p)}
+ \leq u(C_0\|w\|_1+C_1\|w_1\|_1)
+       +\log\mathbb E_{\nu_\lambda^0}e^{u\beta\sum_z w_{0,z}\psi(Y_z)} .
+\end{equation}
+The finest law keeps both integrated current sources and all
+kernel normalizers. In \eqref{eq:ym-outgoing-tilted-source-increment}
+take \(w=D^{\mathsf T}L_M\). With \(A_{D'}\) the bound for both matrix
+sums of \(D'\), \(\|w_1\|_1\leq A_{D'} A_D h_1 |M|\) and
+\(\|w_1\|_\infty\leq A_{D'} A_D h_\infty\).
+In addition to the earlier rate requirements, it suffices to
+take \(u\leq(4096A_{D'}A_Dh_\infty)^{-1}\).
+The remaining estimate for this factor is
+\[
+ \log\frac{\displaystyle
+    \int W_0(Y)Z^{\mathrm{fine}}_{\lambda,0}(Y)
+        e^{u\beta\sum_z w_{0,z}\psi(Y_z)}\,dH(Y)}
+   {\displaystyle\int W_0(Y)Z^{\mathrm{fine}}_{\lambda,0}(Y)\,dH(Y)}
+ \leq C_{\mathrm{fine}} u|M|.
+\]
+The constant must precede volume, the source masks and \(M\).
+A sufficient budget at the final coupling floor is
+\(C_{\mathrm{fine}}+h_1(332+C_0 A_D+C_1 A_{D'}A_D)\leq p^2/16\).
+With this estimate the outgoing mass factor is controlled. The signed regional
+reserve also requires the supported partition and interface estimates.
+
+\emph{The induced density can break reflection symmetry.}
+For one physical source of weight \(0<\zeta\leq z_*\) on a
+current face \(p\), take \(\lambda=(2\beta\zeta)^{-1}\) for
+\(\beta\geq(2\zeta)^{-1}\). The exponent is then \(\psi(U_p)\).
+Starting at a twice lifted field \(Y=\texttt{referenceLift}^2(V)\),
+the first Haar step has unit means equal to the links of
+\(X^*=\texttt{referenceLift}(V)\) by
+\path{mean_referenceLift}. Each expected chord to \(X^*_f\)
+is at most \(2/\sqrt{\beta}\), so
+\(\mathbb E\|M_e(X)-V_e\|\leq20/\sqrt{\beta}\) by the path array \(L\).
+When \(\|M_e(X)-V_e\|\leq1/2\), the second kernel center has norm
+at least \(1/2\) and the expected chord to \(V_e\)
+is at most \(3/\sqrt{\beta}+2\|M_e(X)-V_e\|\) using
+\path{polar_chord_le}. Otherwise use the chord bound
+\(2\leq4\|M_e(X)-V_e\|\).
+Thus each second output chord has expectation at most
+\(83/\sqrt{\beta}\). The four-link chord bound and
+the Lipschitz bound \(e^2<9\) on the exponential of the
+potential give
+\[
+ \left|Z^{\mathrm{fine}}_{\lambda,0}(\texttt{referenceLift}^2(V))
+                  -e^{\psi(V_p)}\right|\leq3000/\sqrt{\beta}.
+\]
+Choose \(p\) in the \((1,2)\) plane at \(x_0=1\) and set
+one of its direction-\(1\) links to \(-1\), with all other
+links equal to \(1\). On the finest torus the reflection
+\(y_0\mapsto3-y_0\) induces \(x_0\mapsto-x_0\) on this family
+of lifts. Indeed the lift is constant in the transverse coordinate
+within each four-cell. The two coarse potentials on the marked
+face at the original and reflected lift are \(2\) and \(0\).
+For \(\beta\geq\max((2\zeta)^{-1},3000^2)\) the two values
+of \(Z^{\mathrm{fine}}_{\lambda,0}\) differ. Positivity and
+continuity of the densities make this a failure of reflection
+invariance of the normalized finest law for this allowed mask.
+The reflection-invariance hypothesis in the gauge-boson criterion
+of Jaffe and Janssens~\cite[Theorem IX.1]{jaffe-janssens-doubles}
+therefore requires a separate treatment of the sources here.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -60777,6 +61037,16 @@ analytic arguments. Exact integer checks on retained sides \(3,4,5\)
 track translation multiplicity in winding words with repeated link
 reads. On the explicit low-mean curve, the face Hessian comparison
 uses the exact Haar change of variables and the one-link thermal bound.
+\path{hasDerivAt_log_rho_partition} checks the one-link form of
+\eqref{eq:ym-induced-source-force}, including its normalizer,
+and \path{integral_exp_le_of_oscillation} controls changing that
+link law at low mean. The additive-allowance chord comparison
+is checked in \path{chordTilt_scaled_chord_sq_le_of_additive_bound}.
+The variable-path estimate \eqref{eq:ym-induced-source-chord}
+and the normalized transfer \eqref{eq:ym-induced-fine-fiber-increment}
+through both kernels are analytic applications. Exact path checks
+on retained sides \(3,4,5,6,8\) verify the occurrence counts and
+support radius used in that estimate.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
@@ -64169,6 +64439,11 @@ Annales de l'Institut Henri Poincar\'e, Probabilit\'es et Statistiques
 Journal of Statistical Physics \textbf{157} (2014), 234--281,
 Theorem~2.4 and Corollaries~2.6 and 2.8.
 \url{https://doi.org/10.1007/s10955-014-1087-7}.
+\bibitem{jaffe-janssens-doubles} A.~Jaffe and B.~Janssens,
+\emph{Reflection Positive Doubles},
+Journal of Functional Analysis \textbf{272} (2017), 3506--3557.
+Theorem IX.1 and Corollary IX.2 in
+\url{https://arxiv.org/abs/1607.07126}.
 \bibitem{bricmont-kupiainen} J.~Bricmont and A.~Kupiainen,
 \emph{High Temperature Expansions and Dynamical Systems},
 Communications in Mathematical Physics \textbf{178} (1996), 703--732,
