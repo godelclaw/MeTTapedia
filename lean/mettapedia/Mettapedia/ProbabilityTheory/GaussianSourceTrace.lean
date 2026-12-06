@@ -1,5 +1,6 @@
 import Mettapedia.ProbabilityTheory.GaussianRealRows
 import Mettapedia.ProbabilityTheory.GaussianNonlinearSources
+import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Trace pricing for quadratic Gaussian sources
@@ -45,6 +46,123 @@ def centeredThermalSquare (H : Matrix ι ι ℂ) (β : ℝ) (v : ι → ℝ)
     (x : ι → ℝ) : ℝ :=
   (β / 2) * ((v ⬝ᵥ x) ^ 2 - ∫ y, (v ⬝ᵥ y) ^ 2 ∂realLaw (β • H))
 
+omit [Fintype κ] [DecidableEq κ] in
+/-- The mixed covariance is the square of the corresponding inverse read. -/
+theorem covariance_thermalSquare_row_eq (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hR : ∀ i j, (H i j).im = 0)
+    (hCr : ∀ p i, (C p i).im = 0) {β : ℝ} (hβ : 0 < β)
+    (v : ι → ℝ) (p : κ) :
+    _root_.ProbabilityTheory.covariance
+      (centeredThermalSquare H β (fun i => (C p i).re))
+      (centeredThermalSquare H β v) (realLaw (β • H)) =
+        (1 / 2 : ℝ) * ((C *ᵥ (H⁻¹ *ᵥ realEmbed v)) p).re ^ 2 := by
+  let z := H⁻¹ *ᵥ realEmbed v
+  have hentry : star (realEmbed (fun i => (C p i).re)) ⬝ᵥ z = (C *ᵥ z) p := by
+    unfold dotProduct mulVec
+    apply Finset.sum_congr rfl
+    intro i _
+    change star ((C p i).re : ℂ) * z i = C p i * z i
+    have he : ((C p i).re : ℂ) = C p i := by
+      apply Complex.ext <;> simp [hCr]
+    rw [Complex.star_def, Complex.conj_ofReal, he]
+  have hcov := covariance_centered_realSource_energy H hH hR hβ (fun i => (C p i).re) v
+  change _root_.ProbabilityTheory.covariance
+    (centeredThermalSquare H β (fun i => (C p i).re)) (centeredThermalSquare H β v)
+    (realLaw (β • H)) = (1 / 2 : ℝ) * (star (realEmbed (fun i => (C p i).re)) ⬝ᵥ z).re ^ 2
+    at hcov
+  simpa only [hentry] using hcov
+
+omit [DecidableEq κ] in
+/-- A spatially weighted covariance row is controlled by the weighted inverse read. -/
+theorem weighted_mixed_covariance_row_le (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hR : ∀ i j, (H i j).im = 0)
+    (hCr : ∀ p i, (C p i).im = 0) {β : ℝ} (hβ : 0 < β) (v : ι → ℝ)
+    (w : κ → ℝ) (hw : ∀ p, 0 ≤ w p) :
+    (∑ p, w p * |_root_.ProbabilityTheory.covariance
+      (centeredThermalSquare H β (fun i => (C p i).re))
+      (centeredThermalSquare H β v) (realLaw (β • H))|) ≤
+      (1 / 2) * ∑ p, w p * ‖(C *ᵥ (H⁻¹ *ᵥ realEmbed v)) p‖ ^ 2 := by
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro p _
+  rw [covariance_thermalSquare_row_eq H C hH hR hCr hβ v p, abs_of_nonneg (by positivity),
+    mul_left_comm (1 / 2)]
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by norm_num)) (hw p)
+  simpa only [sq_abs] using
+    pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm ((C *ᵥ (H⁻¹ *ᵥ realEmbed v)) p)) 2
+
+omit [DecidableEq κ] in
+/-- A difference of covariance rows is controlled by the product of the difference
+and sum of the two inverse reads. The square-root factors retain the temporal
+increment when the two marks are successive Gaussian updates. -/
+theorem mixed_covariance_increment_le (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hR : ∀ i j, (H i j).im = 0)
+    (hCr : ∀ p i, (C p i).im = 0) {β : ℝ} (hβ : 0 < β) (v w : ι → ℝ) :
+    let a := C *ᵥ (H⁻¹ *ᵥ realEmbed v)
+    let b := C *ᵥ (H⁻¹ *ᵥ realEmbed w)
+    (∑ p, |_root_.ProbabilityTheory.covariance
+      (centeredThermalSquare H β (fun i => (C p i).re))
+      (centeredThermalSquare H β v) (realLaw (β • H)) -
+      _root_.ProbabilityTheory.covariance
+      (centeredThermalSquare H β (fun i => (C p i).re))
+      (centeredThermalSquare H β w) (realLaw (β • H))|) ≤
+      (1 / 2) * Real.sqrt (∑ p, ‖a p - b p‖ ^ 2) * Real.sqrt (∑ p, ‖a p + b p‖ ^ 2) := by
+  dsimp only
+  let a := C *ᵥ (H⁻¹ *ᵥ realEmbed v)
+  let b := C *ᵥ (H⁻¹ *ᵥ realEmbed w)
+  calc
+    _ ≤ (1 / 2 : ℝ) * ∑ p, ‖a p - b p‖ * ‖a p + b p‖ := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro p _
+      rw [covariance_thermalSquare_row_eq H C hH hR hCr hβ,
+        covariance_thermalSquare_row_eq H C hH hR hCr hβ]
+      change |(1 / 2 : ℝ) * (a p).re ^ 2 - (1 / 2 : ℝ) * (b p).re ^ 2| ≤ _
+      have hfactor : (1 / 2 : ℝ) * (a p).re ^ 2 - (1 / 2 : ℝ) * (b p).re ^ 2 =
+          (1 / 2) * ((a p - b p).re * (a p + b p).re) := by
+        simp only [Complex.sub_re, Complex.add_re]
+        ring
+      rw [hfactor, abs_mul, abs_mul, abs_of_nonneg (by norm_num : 0 ≤ (1 / 2 : ℝ))]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul (Complex.abs_re_le_norm _) (Complex.abs_re_le_norm _)
+          (abs_nonneg _) (norm_nonneg _)) (by norm_num)
+    _ ≤ _ := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left
+        (Real.sum_mul_le_sqrt_mul_sqrt univ (fun p => ‖a p - b p‖) (fun p => ‖a p + b p‖))
+        (by norm_num)
+
+omit [DecidableEq ι] in
+/-- Exact time-weighted increment energy for finitely many reversible modes.
+The bound by the initial energy survives eigenvalues arbitrarily close to one. -/
+theorem spectral_increment_energy_hasSum (a u : ι → ℝ)
+    (ha : ∀ i, 0 ≤ a i) (ha1 : ∀ i, a i < 1) :
+    HasSum (fun k : ℕ => (k + 1 : ℝ) * ∑ i, ((1 - a i) * a i ^ k * u i) ^ 2)
+      (∑ i, (u i / (1 + a i)) ^ 2) := by
+  have hmode (i : ι) : HasSum
+      (fun k : ℕ => (k + 1 : ℝ) * ((1 - a i) * a i ^ k * u i) ^ 2)
+      ((u i / (1 + a i)) ^ 2) := by
+    have hplus : 0 < 1 + a i := add_pos_of_pos_of_nonneg zero_lt_one (ha i)
+    have hnorm : ‖a i ^ 2‖ < 1 := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      nlinarith only [mul_pos (sub_pos.mpr (ha1 i)) hplus]
+    have hterm : (fun k : ℕ => (k + 1 : ℝ) * ((1 - a i) * a i ^ k * u i) ^ 2) =
+        (fun k : ℕ => (1 - a i) ^ 2 * u i ^ 2 * ((k : ℝ) * (a i ^ 2) ^ k + (a i ^ 2) ^ k)) := by
+      funext k
+      rw [pow_right_comm (a i) 2 k]
+      ring
+    have hvalue : (u i / (1 + a i)) ^ 2 =
+        (1 - a i) ^ 2 * u i ^ 2 * (a i ^ 2 / (1 - a i ^ 2) ^ 2 + (1 - a i ^ 2)⁻¹) := by
+      have hminus : 1 - a i ≠ 0 := sub_ne_zero.mpr (ha1 i).ne'
+      rw [show 1 - a i ^ 2 = (1 - a i) * (1 + a i) by ring]
+      field_simp [hminus, hplus.ne']
+      ring
+    rw [hterm, hvalue]
+    exact ((hasSum_coe_mul_geometric_of_norm_lt_one hnorm).add
+      (hasSum_geometric_of_norm_lt_one hnorm)).mul_left ((1 - a i) ^ 2 * u i ^ 2)
+  simpa only [Finset.mul_sum] using
+    (hasSum_sum (s := (univ : Finset ι)) fun i _ => hmode i)
+
 omit [DecidableEq κ] in
 /-- A mixed covariance row of squared marks is controlled by relative
 quadratic-form bounds on the source family and the single test. -/
@@ -76,30 +194,11 @@ theorem mixed_covariance_row_le (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
       exact hL0
     · by_contra! h
       nlinarith only [hsq, mul_pos (sub_pos.mpr h) hp]
-  have hentry (p : κ) : star (realEmbed (fun i => (C p i).re)) ⬝ᵥ z = (C *ᵥ z) p := by
-    unfold dotProduct mulVec
-    apply Finset.sum_congr rfl
-    intro i _
-    change star ((C p i).re : ℂ) * z i = C p i * z i
-    have he : ((C p i).re : ℂ) = C p i := by
-      apply Complex.ext <;> simp [hCr]
-    rw [Complex.star_def, Complex.conj_ofReal, he]
   calc
-    _ ≤ ∑ p, (1 / 2 : ℝ) * ‖(C *ᵥ z) p‖ ^ 2 := by
-      apply Finset.sum_le_sum
-      intro p _
-      have hcov := covariance_centered_realSource_energy H hH hR hβ (fun i => (C p i).re) v
-      change _root_.ProbabilityTheory.covariance
-        (centeredThermalSquare H β (fun i => (C p i).re)) (centeredThermalSquare H β v)
-        (realLaw (β • H)) = (1 / 2 : ℝ) * (star (realEmbed (fun i => (C p i).re)) ⬝ᵥ z).re ^ 2
-        at hcov
-      rw [hcov, hentry p, abs_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_left
-        (by simpa only [sq_abs] using
-          pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm ((C *ᵥ z) p)) 2)
-        (by norm_num)
+    _ ≤ (1 / 2 : ℝ) * ∑ p, ‖(C *ᵥ z) p‖ ^ 2 := by
+      simpa only [one_mul, z] using
+        weighted_mixed_covariance_row_le H C hH hR hCr hβ v (fun _ => 1) (fun _ => zero_le_one)
     _ ≤ ρ * L / 2 := by
-      rw [← mul_sum]
       have h := (hC z).trans (mul_le_mul_of_nonneg_left hL hρ)
       linarith
 
