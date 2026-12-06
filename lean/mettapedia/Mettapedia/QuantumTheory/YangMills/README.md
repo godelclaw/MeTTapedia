@@ -4301,8 +4301,15 @@ actual older-integrated density with an explicit exterior charge.
 At flat aligned holds it gives matched fractional likelihood
 moments for the completed reference and a thermal price for
 physical bulk cutoffs through four ordered responses. The
-connected support reconstruction and the signed reserve at
-curved boundaries remain open.
+[complete winding row split](WilsonMatchedRegionalNormalization.lean)
+and the [reading-factor cost bounds](WilsonHistoryRegionalAllocation.lean)
+give the two charges in the analytic comparison at curved holds.
+The fixed six-link region can be forced after one actual Wilson
+integration, even with quiet holds and the correct reference Hessian.
+The interval certificate verifies the generated quadratic minimum,
+and the manuscript transfers it to the full group law at fixed
+geometry. The connected support reconstruction at curved holds and
+the signed reserve remain open.
 
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the

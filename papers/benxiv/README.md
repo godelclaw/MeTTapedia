@@ -2141,8 +2141,15 @@ bounds the actual first marginal with an exponentially weighted
 exterior curvature charge. Flat aligned holds give a volume- and
 coupling-uniform fractional moment in each direction and the
 matched bulk cutoff price through four ordered responses, with
-the physical normalizers retained. The curved-boundary charge and
-connected support sum remain open at the required spatial rate.
+the physical normalizers retained. At curved holds the paper gives
+the corresponding matched moments and cutoff estimates with explicit
+charges from the exterior curvature and outgoing stencil. The
+[Maxwell cell certificate](../../tools/yang-mills/maxwell_cell_boundary.py)
+verifies first-generated forcing on the six-link region with quiet
+holds. The nonlinear transfer rules out an exponential birth price
+there even with the matched reference. Releasing the fixture's 40
+additional held links restores the flat-hold bound. The connected
+curved-boundary support sum remains open at the required spatial rate.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

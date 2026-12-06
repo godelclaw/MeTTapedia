@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22b2f6f2d77ac99958c5f004e58f2f71f90c8c79/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/34239e96141ce52aafc497bd63e8a2683fdbc2c8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3db65fab4fd64e48c84f264d57f5e3be76bc6407/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -88,8 +88,9 @@ In a broad thermal halo the raw marked ratio can tend to one,
 even with flat next retention and flat wholly held plaquettes.
 The actual exterior average gives a raw four-response price when
 the source load fits the region's logarithmic size budget.
-Forward counterexamples exhibit volume-order costs in thermal
-collars where boundary-only prices would be insufficient.
+Quiet holds force a bad plaquette in the matched six-link region
+after one exact integration. Releasing the forcing fixture's
+additional held links restores thermal suppression.
 
 The joint signed sum over physical sectors, repeatable weak-coupling
 step, weak-to-strong entrance and continuum mass gap remain open.
@@ -13344,8 +13345,8 @@ exactly $\|\operatorname{curl}(B-A_\theta)\|_2^2+
 stationarity stencils and physical bounds are checked by kernel reduction.
 Thus even a complete central plaquette patch with strictly quieter
 exterior cells need not have a good minimum when its exterior is fixed.
-This remains a Gaussian zero-collar calibration, not a nonlinear
-counterexample to the frozen connected-region construction.
+The nonlinear transfers for the same six-link mask are in
+\hyperref[par:ym-primitive-nonlinear-forced-cell]{the Wilson forcing tests}.
 
 Integrating a good collar changes the finite test. On the same torus,
 allow all 784 independent links whose origins lie in $\{-1,0,1,2\}^4$
@@ -55624,6 +55625,340 @@ remain open. A H\"older step with this fractional order retains
 a fraction $(r-1)/r$ of a transferred spatial exponent. The
 mixed rectangle at the frozen rate needs a sharper comparison.
 
+\paragraph{Curved holds and the exact matched normalization.}
+\label{par:ym-curved-marginal-likelihood}
+Keep the literal first generated law and the next width-$4\beta$
+kernel. The next retained field $V$ and the held current roots
+can now be arbitrary. The trial $U^0$ sets the free roots to one
+in the rooted chart about the lift of $V$ and keeps all held
+values. Identify the free root mask $D$ with its physical links.
+We first localize the complete kinetic reference and the full
+selected source on profiles $U,U^0$ agreeing outside $D$.
+
+Write $C=\texttt{coefficientBudget}$ and
+$\zeta=\texttt{factorDecayRate}/32$. At a plaquette $p$ split the
+ordered integer words into those reading $D$ and those avoiding it.
+This test includes the connector even when the end face avoids $D$.
+For each real or imaginary coefficient row at $p$ write it as
+$Z+X$ at $U$ and $Z+Y$ at $U^0$. The avoiding words give the same
+$Z$ by equality off $D$. Take $u_p$ to be the sum of the norms of
+the hitting coefficients divided by $C$, so $0\leq u_p\leq1$.
+At $u_p=0$ the two rows coincide. For $u_p>0$, set
+$x=\|X\|^2/u_p$, $y=\|Y\|^2/u_p$, and $z=u_p\|Z\|^2$.
+For every $\epsilon>0$ the signed square increment satisfies
+\[
+ -\epsilon x-2y-(1+\epsilon^{-1})z
+ \leq \|Z+X\|^2-\|Z+Y\|^2\leq 2x+y+2z.
+\]
+The factor $\epsilon$ spends a chosen small portion of the active
+curvature, with the reciprocal confined to the shared row.
+\ymlean{WilsonMatchedRegionalNormalization} checks the exact row
+split, this inequality, and the weighted square bound on any
+selected words in the full infinite row.
+
+For an offset $k$, let $a_k$ be the norm of its coefficient in the
+plane of $p$ and let $q=p+k$ be the end face on the torus. The
+weighted Cauchy inequality gives
+$x\leq 2C\sum_{k\ {\rm hitting}}a_k\psi(U_q)$.
+If the word hits $D$, the projected distances of its base and
+end face from $D$ are at most $|k|_1+4$ and $2|k|_1+4$.
+These bounds follow from the ordered connector network and the
+unit plaquette stencil, including repeated links and winding.
+For fixed $k$ and plane the map from base to end face is a
+translation, so the sum over bases does not cost another volume.
+Use the unweighted coefficient sum $C$ on end faces in $P_D$.
+On the other end faces $\psi(U_q)=\psi(U^0_q)$, and use the
+weighted coefficient sum
+$\sum_k e^{(\texttt{factorDecayRate}/8)|k|_1}a_k\leq C$.
+Put $B=\sum_q e^{-\zeta d(x_q,D)}\psi(U^0_q)$ and
+$\Xi=2C^2e^{4\zeta}B$. Then the $x$ row sums to at most
+$2C^2 S_D(U)+\Xi$, and the $y$ row to at most $\Xi$.
+For $z$, use $u_p\leq e^{4\zeta}e^{-\zeta d(x_p,D)}$,
+the bound $\|Z\|^2\leq2C\sum_k a_k\psi(U^0_q)$, and
+$d(x_q,D)\leq d(x_p,D)+|k|_1$. This gives the same $\Xi$
+bound. Each bound also holds when only anchors in a specified
+source set are kept.
+
+Take $\epsilon=\lambda/(4C^2)$ and
+$C_U=\lambda+4C^2\leq2C_E$. Let
+$L_E=e^{4\zeta}[\lambda+2C^2(\epsilon+8+\epsilon^{-1})]$.
+For $E_T=\operatorname{integerEnergy}(j,T)$ and
+$S_{D,T}=\sum_{p\in P_D\cap T}\psi(U_p)$, the result is
+\begin{equation}\label{eq:ym-completed-regional-signed-increment}
+ \begin{split}
+ \lambda S_{D,T}(U)-\tfrac\lambda2 S_D(U)-L_E B
+ &\leq E_T(U)-E_T(U^0)\\
+ &\leq C_U S_D(U)+L_E B.
+ \end{split}
+\end{equation}
+The explicit Wilson term on $T$ supplies its first term on the
+left. Its baseline is at most $\lambda e^{\zeta}B$. The
+factor $1/2$ of the two squared rows cancels their count in
+the bounds. In particular, the full completed reference retains
+a lower slope $\lambda S_D(U)/2$. The selected source, which can
+have anchors arbitrarily far away, uses both sides with its own
+$T$. The constants precede the volume, the reference index and
+all profiles and selections.
+
+For the kernel in the same fiber let $K_D(U)$ be the sum of the
+relative costs of outgoing rows reading $D$. All other rows are
+constant on that fiber. Let $J_D$ be $D$ together with the rooted
+supports of the literal outgoing kernel and Wilson face factors
+reading $D$. Write $M_D=\sum_{i\in D}\psi(w_i)$, and let
+$B_{\rm pin}=\sum_{i\in J_D\setminus D}\psi(w_i)$, which is fixed
+by the holds. All these supports project within distance four
+of the projected $D$. Let $B_V$ be the retained plaquette action
+sum within distance two of the projected $D$. Put
+$B_K=106 B_{\rm pin}+8B_V$ and $P=\beta S_D(U)+K_D(U)$.
+Then
+\begin{equation}\label{eq:ym-curved-outgoing-touch-coercivity}
+ \beta M_D/C_0-\beta B_K\leq P\leq106\beta M_D+\beta B_K.
+\end{equation}
+To see the lower bound first erase the roots off $J_D$ and
+apply the lower bound on the full fluctuation sum at $j=0$.
+Erasing $D$ as well preserves all avoiding fluctuation factors.
+Their nonnegative sum is at most $58\beta B_{\rm pin}$ by the
+upper fluctuation bound. The reading fluctuation factors are
+part of $P$. The identical erasure bounds their upper sum by
+$58\beta(M_D+B_{\rm pin})$. The reading inherited faces add at
+most $48\beta(M_D+B_{\rm pin})+8\beta B_V$, using their ordered
+link displacement and the four copies of each coarse face.
+The normalized radial cost stays in the fluctuation factors on
+both sides, even at a zero mean. The two erasures of the
+fluctuation sum are checked by
+\path{fluctuation_reading_sum_bounds} of
+\ymlean{WilsonHistoryRegionalAllocation}.
+
+For the matching use $E=\operatorname{integerEnergy}(0,\mathrm{univ})$,
+$E_T=\operatorname{integerEnergy}(k,T)$, $\beta/2\leq\beta'\leq\beta$,
+and $0\leq t\leq\sigma_E$. The two weights in common units are
+\[
+ A=\frac{W_1(U)}{W_1(U^0)} e^{-K_D+t\beta'(E_T(U)-E_T(U^0))},\qquad
+ R=e^{-\beta'(E(U)-E(U^0))} e^{-K_D+t\beta'(E_T(U)-E_T(U^0))}.
+\]
+Dividing the original actual and matched reference weights by
+their same trial and held-row factors gives exactly these
+weights. This keeps the multiplier $W_1(U^0)e^{\beta' E(U^0)}$
+in the original normalization. Set
+\[
+ h=h_D+(1+\sigma_E)\beta L_E B,\quad
+ s_0=\min(1,c,\lambda/4),\quad C_2=\max(8,C_U)+\sigma_E\lambda/2,
+\]
+where $h_D$ and $c$ are from
+\eqref{eq:ym-first-marginal-curvature-comparison}. Take
+$r=1+\min(1/2,\lambda/128,c/(4C_U))>1$.
+The source upper slope is at most
+$\sigma_E C_U\leq 2^{-200}/8\leq s_0/8$.
+For the powers $A^r/R^{r-1}$ and $R^r/A^{r-1}$ the
+respective incoming slopes before the source are at least
+$rc-(r-1)C_U$ and $r\lambda/4-8(r-1)$.
+The shared kernel and source retain power one. Thus $A,R$ are
+bounded below by $e^{-h-C_2P}$, and the two weights and both
+powers are bounded above by $e^{rh-s_0P/2}$. These bounds
+include all angles on the free links.
+
+Using \eqref{eq:ym-curved-outgoing-touch-coercivity} and the
+one-link thermal integral ratio on the same variables gives
+\begin{align*}
+ \mathcal M_D={}&(r+1)h+(C_2+s_0/2)\beta B_K
+          +8\log(212 C_2 C_0/s_0)|D|,\\
+ \left|\log\frac{Z_A}{Z_R}\right| &\leq \mathcal M_D,\qquad
+ \max\{\mathbb E_{\pi_A}(d\pi_R/d\pi_A)^r,
+       \mathbb E_{\pi_R}(d\pi_A/d\pi_R)^r\}\leq e^{r\mathcal M_D}.
+\end{align*}
+For instance the lower Haar integral is
+$e^{-h-C_2\beta B_K}\ell(106 C_2\beta)^{|D|}$, and the upper is
+$e^{rh+s_0\beta B_K/2}\ell(s_0\beta/(2C_0))^{|D|}$. In the
+original units the log ratio here compares the actual partition
+with the completed-reference partition times its matching factor.
+All contributions from shared outer data remain in $h$ and $B_K$.
+Unions of intersecting free masks work with the same estimates.
+
+For a bad seed set $X$, write $B_X^0$ for the sum of baseline
+curvatures on marked faces outside $P_D$. Such faces are held
+and have the same curvature at both profiles. On the support
+of the cutoff and its four ordered contacts,
+$S_D(U)\geq\theta^2|X|/8-B_X^0$. Spending $s_0/4$ of the
+incoming curvature rate on that cost gives
+\begin{equation}\label{eq:ym-curved-marginal-birth-debit}
+ \begin{split}
+ \frac{\int A B_X\,dH}{Z_R}
+ &\leq \exp[-s_0 p^2|X|/32 + \mathcal B_D],
+ \qquad \theta=p/\sqrt\beta,\\[-1mm]
+ \mathcal B_D&=2h+(C_2+s_0/4)\beta B_K+(s_0/4)\beta B_X^0
+       +8\log(424 C_2 C_0/s_0)|D| .
+ \end{split}
+\end{equation}
+Use the same per-word factor $C_m(1+|X|)^m(1+\beta)^{m/2}$ as
+in \eqref{eq:ym-flat-marginal-activity-jets} to bound the absolute
+ordered contacts at these holds for $\beta,p\geq1$ and $m\leq4$.
+The proof differentiates the complete denominator before
+subtracting common trial factors. The per-word log bounds for
+the smooth uncut functions hold globally, and every contributing
+cutoff product still has a witness for each seed.
+
+This is a full-Haar bound with explicit charges at arbitrary
+curved data. A sufficient condition for the undifferentiated
+price at half the indicated rate is
+$\mathcal B_D\leq s_0p^2|X|/64$. Thermal regularity alone
+allows all boundary terms in $\mathcal B_D$ to be of order
+$p^2$ per affected site, with a larger coefficient. The
+connected-sector estimate needs a signed comparison of those
+terms, or a separately paid curvature contribution. The
+estimates here have one older integration and fixed test slots.
+
+\paragraph{A nonlinear region forced by quiet holds at entry.}
+\label{par:ym-primitive-nonlinear-forced-cell}
+The zero-collar Maxwell certificate
+\eqref{eq:complete-cell-forced-minimum} yields an obstruction to
+using the smallest physical region at Wilson entry. Use its side-six
+fine torus, side-three retained identity, and exactly the six free
+links of the central cell. Keep $W_0=e^{-\beta S}$ and its entry
+reference $E_0=S$, with $\beta'=\beta$ and zero source. The matched
+reference integral then equals the actual full-Haar integral on these
+six free links, including the outgoing width-$4\beta$ kernel. The
+matching multiplier is one. Keep the exterior rooted logs at
+$\theta A_*$ for $\theta=p_0(1+\log\beta)^2/\sqrt\beta$, taking
+$A_*$ to be the certificate in a fixed unit color direction and
+zero in the other two. The six free links retain their complete
+Haar domain. The product of good cutoffs at every noncentral cell
+and the bad cutoff at the central cell has normalized mass
+tending to one. In particular this matched insertion on the
+six-link mask has no uniform bound $C e^{-c p^2}$ with $c>0$,
+$p=\sqrt\beta\theta$.
+
+Here is the finite-volume argument. In principal logs write each
+free coordinate as $\theta a_i$. At bounded $a$, the classical
+group cost $S+4\sum_\ell(\|M_\ell\|-\operatorname{Re}M_\ell)$,
+divided by $\theta^2$, converges uniformly to
+$(\|\operatorname{curl}A\|_2^2+4\|QA\|_2^2)/2$, with the
+same exterior in $A$. For a row, the first imaginary coefficient
+of its ordered mean is $QA$ and
+$\|M\|-\operatorname{Re}M=\|\operatorname{Im}M\|^2/
+(\|M\|+\operatorname{Re}M)$. The Wilson term is expanded at
+unit plaquette holonomy. This gives the factor $1/2$ and preserves
+the exact sixteen-path block. The finite-width kernel correction
+in the log cost is nonnegative and at most $C\log(2+\beta)$ on
+this fixed torus, including zero path means, by
+\path{kernelCorrection_le_log}. This is $o(\beta\theta^2)$.
+
+The quadratic cost has the unique minimum $A_*$ with these
+holds. Apply the exact regional completion color by color and
+the rooted gap to the difference supported on the six links.
+Globally the classical group cost controls $C_0^{-1}$ times
+the full root potential, by the primitive fluctuation estimate.
+Since $\psi(\exp a)\geq2\|a\|^2/\pi^2$ in the principal chart,
+some fixed large $R$ puts the classical cost outside
+$\max_i\|a_i\|\leq R$ above the scaled minimum by a fixed
+positive amount. On the bounded domain, uniform convergence
+gives the same separation outside any small fixed ball about
+$A_*$, with a possibly smaller positive gap. A still smaller
+ball has product Haar mass at least $c_R\theta^{18}$ and cost
+within half that gap of the minimum. The quotient of the
+outside mass and this lower integral therefore tends to zero,
+since $\log(1/\theta)=O(\log\beta)$ and $\beta\theta^2=p^2$.
+
+At the minimum the central $(0,1)$ chord divided by $\theta$
+tends to $9/8$, and all chords based elsewhere have limits at
+most $15/32$. The strict margins persist in a fixed small
+scaled ball. All the indicated cutoffs there equal one.
+This gives a nonlinear obstruction on a fully integrated
+physical cell with fixed exterior. A connected-sector
+construction can still integrate a good collar or account
+for the boundary forcing in its explicit curvature charge.
+
+\paragraph{The same forcing after one actual Wilson integration.}
+\label{par:ym-first-marginal-nonlinear-forced-cell}
+Use the same rational exterior on the current side-six torus,
+the same six free links, and the same retained identity on
+side three. Integrate the entire older side-twelve torus in
+$W_1$, with the actual width-$4\beta$ incoming kernel. The
+new outgoing kernel has the same width. At identity in the
+scaled chart the joint leading cost is
+\[
+ \tfrac12\bigl(\|\operatorname{curl}Y\|_2^2
+     +4\|Q_{\rm in}Y-A\|_2^2+4\|Q_{\rm out}A\|_2^2\bigr).
+\]
+Here $A$ and $Y$ are the current and older linear fields. The
+independent rooted chart and its tangent identity keep all
+older coordinates, and each color has the same real form.
+Eliminating $Y$ by its actual quadratic minimum gives the
+current form $\tfrac12\langle A,(P_1+4Q_{\rm out}^*Q_{\rm out})A\rangle$.
+The complete integer-path reference has Hessian $P_1$, by
+\path{integerEnergy_hessian_eq_generated} of
+\ymlean{WilsonKineticWindingFlat}.
+
+The interval mode of the
+\href{https://github.com/godelclaw/MeTTapedia/blob/34239e96141ce52aafc497bd63e8a2683fdbc2c8/tools/yang-mills/maxwell_cell_boundary.py}{cell checker}
+computes $P_1$
+by all 1296 rooted Fourier Schur complements at the original
+soft parameter four. It uses exact roots of unity and verified
+linear solves, and then performs the exact-phase inverse Fourier
+transform and the six-link solve with the previous rational holds.
+It encloses the central $(0,1)$ curl in $(21/20,11/10)$, the
+absolute curls based outside the central cell below $12/25$,
+and the outgoing block norms below $7/25$. This certificate
+uses the original rational exterior directly. The first
+generated six-link Hessian is positive, as checked by its
+principal minors. The interval calculation is external to Lean.
+
+Use the same $\theta=p/\sqrt\beta$ with
+$p=p_0(1+\log\beta)^2$. Apply the finite-volume argument of the
+preceding forcing test to the exact joint older/current rooted
+fiber. The global fixed-history mass bound
+\path{fixed_noise_le_historyAction} keeps the entire older part
+in the Laplace comparison. The quadratic minimum is unique:
+the old rooted precision is positive at fixed $A$, and its
+six-link Schur complement is positive. Both exact kernel
+normalizer errors are $O(\log\beta)$ at this fixed geometry.
+The positive Haar mass of a fixed scaled neighborhood loses
+only $O(\log\beta)$ in the logarithm, even with every older
+root integrated. The strict bounds in the interval computation
+give mass tending to one for the original central bad and all
+other good cutoffs under the actual conditional law.
+
+For the matched raw insertion, use the completed reference
+$E=\operatorname{integerEnergy}(0,\mathrm{univ})$, no source,
+and any $\beta'/\beta\to1$. Let $Z_A$ and $Z_R$ be the original
+uncut integrals on these six links, with the same outgoing
+kernel and respective incoming weights $W_1$ and $e^{-\beta' E}$.
+Both $p^{-2}\log Z_A$ and $p^{-2}\log Z_R$ tend to minus the
+same minimum of the current form on that fixed exterior.
+For $Z_A$ this is the joint minimum above. For $Z_R$ the
+complete Hessian gives the same local limit, and
+$E\geq\lambda S$ together with the primitive kernel coercivity
+gives the full-group tail comparison outside a fixed scaled
+ball. All aligned kernel factors have logarithm $O(\log\beta)$.
+At the erased-free trial $U^0$ the older-only minimum is
+$\langle A^0,P_1 A^0\rangle/2$ with $A^0$ the scaled trial.
+The older integral and $\beta'E(U^0)$ therefore cancel at
+order $p^2$ in $\log \Lambda$, where
+$\Lambda=W_1(U^0)e^{\beta' E(U^0)}$. The older-only mass bound
+can be applied in its own rooted chart about $U^0$; its tangent
+translation leaves the minimum unchanged. If $B$ denotes the
+product of the central bad and the other good cutoffs, then
+\begin{equation}\label{eq:ym-first-marginal-no-collar-birth}
+ \lim_{\beta\to\infty} p^{-2}
+   \log\left(\frac{\int B A_{\rm orig}\,dH}{\Lambda Z_R}\right)=0,
+ \qquad A_{\rm orig}=W_1(U) K_{4\beta}(1\mid U).
+\end{equation}
+This violates an exponential birth price on the six-link
+region even after matching to the correct generated quadratic
+reference and imposing the good cutoffs on the other cells.
+The fixed exterior is quiet at the half-threshold, and the
+next retained field is flat. For this fixture the exact support
+check finds 46 nonzero roots, all within sup radius one of the
+marked base and including the original six links. Freeing the
+other 40 leaves identity holds. The flat aligned estimate
+\eqref{eq:ym-flat-marginal-normalized-bad} then gives exponential
+suppression on the 46-link mask, also with extra good cutoffs
+in the numerator. The comparison for general enlarged curved
+regions and the signed reserve remain open.
+The distinction between localized boundary contributions and
+small large-field activities is also present in
+\cite[(1.60), (1.104)]{balaban-large-field-ii}, for its own
+constrained blocking and inherited effective-density hypotheses.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -64301,6 +64636,13 @@ comparison \eqref{eq:ym-history-regional-gaussian-restoration} uses
 the scalar cosine lower bound and a finite-rank Gaussian determinant
 bound. The regional integrated comparison retains its own
 normalization and variance obligations.
+\path{fluctuation_reading_sum_bounds} of the same module checks
+the two erasures used in \eqref{eq:ym-curved-outgoing-touch-coercivity}.
+\ymlean{WilsonMatchedRegionalNormalization} checks the selected
+integer-row square bound and the common split of the winding
+square. The spatial sums, both matched thermal partition
+comparisons, and the curved cutoff estimate
+\eqref{eq:ym-curved-marginal-birth-debit} are analytic.
 \ymlean{WilsonCurrentCostAllocation} checks the short-range split
 \eqref{eq:ym-current-projected-allocation}, its overlap, and
 the aligned Hessian estimate for arbitrary retained subsets of
@@ -66290,6 +66632,12 @@ and \path{scaled_regional_minimum} give
 \eqref{eq:finite-good-collar-certificate} is an external rational
 calculation, not one of these Lean statements. The volume-uniform,
 generated-law good-collar comparison remains open.
+The first-generated Schur and six-link calculation uses the
+interval mode of the same checker. The nonlinear transfers
+in \hyperref[par:ym-primitive-nonlinear-forced-cell]{the forcing tests}
+use the exact Wilson tangent and the full compact Haar integrals.
+The limit \eqref{eq:ym-first-marginal-no-collar-birth} uses the
+matched reference Hessian and both original normalizers.
 
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},
