@@ -90,6 +90,85 @@ theorem partition_le_of_common_event (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
   unfold matchedPartition
   ring
 
+private theorem matched_ratio_ge_of_conditioned_defect (A R : C(X, ℝ))
+    (hA : ∀ x, 0 < A x) (hR : ∀ x, 0 < R x) (u₀ : X)
+    (E : Set X) (hE : MeasurableSet E) {p B : ℝ} (hp : 0 < p)
+    (hcap : p ≤ (normalizedLaw μ R).real E)
+    (hmean : (∫ x, |Real.log (A x / R x) - Real.log (A u₀ / R u₀)|
+        ∂_root_.ProbabilityTheory.cond (normalizedLaw μ R) E) ≤ B) :
+    p * Real.exp (-B) ≤ (∫ x, A x ∂μ) / matchedPartition μ A R u₀ := by
+  let ν := normalizedLaw μ R
+  let _ : IsProbabilityMeasure ν := isProbabilityMeasure_normalizedLaw μ R hR
+  let νE := _root_.ProbabilityTheory.cond ν E
+  have hpos : 0 < ν.real E := hp.trans_le hcap
+  let _ : IsProbabilityMeasure νE :=
+    _root_.ProbabilityTheory.cond_isProbabilityMeasure (ENNReal.toReal_pos_iff.mp hpos).1.ne'
+  let G : C(X, ℝ) := ⟨fun x => Real.log (A x / R x) - Real.log (A u₀ / R u₀),
+    ((A.continuous.div R.continuous (fun x => (hR x).ne')).log
+      (fun x => (div_pos (hA x) (hR x)).ne')).sub continuous_const⟩
+  let F : C(X, ℝ) := ⟨fun x => Real.exp (G x), G.continuous.rexp⟩
+  have hI : Integrable G νE := CompactTransferGap.IntegralKernel.integrable_continuous_fun νE G.continuous
+  have hF : Integrable F νE := CompactTransferGap.IntegralKernel.integrable_continuous_fun νE F.continuous
+  have hJ : Real.exp (∫ x, G x ∂νE) ≤ ∫ x, F x ∂νE :=
+    convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
+      (Filter.Eventually.of_forall (fun _ => Set.mem_univ _)) hI hF
+  have hB : -B ≤ ∫ x, G x ∂νE := by
+    rw [neg_le, ← integral_neg]
+    refine (integral_mono hI.neg
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun νE G.continuous.abs)
+      (fun x => neg_le_abs (G x))).trans ?_
+    exact hmean
+  have hFx (x : X) : R x * F x = (A u₀ / R u₀)⁻¹ * A x := by
+    change R x * Real.exp (Real.log (A x / R x) - Real.log (A u₀ / R u₀)) = _
+    rw [Real.exp_sub, Real.exp_log (div_pos (hA x) (hR x)), Real.exp_log (div_pos (hA u₀) (hR u₀))]
+    field_simp [(hR x).ne', (hR u₀).ne', (hA u₀).ne']
+  calc
+    _ ≤ ν.real E * (∫ x, F x ∂νE) :=
+      mul_le_mul hcap ((Real.exp_le_exp.mpr hB).trans hJ) (Real.exp_nonneg _) hpos.le
+    _ = ∫ x in E, F x ∂ν :=
+      Mettapedia.ProbabilityTheory.ConditionalMoments.integral_cond_mul hE F
+    _ ≤ ∫ x, F x ∂ν := setIntegral_le_integral
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun ν F.continuous)
+      (Filter.Eventually.of_forall (fun _ => Real.exp_nonneg _))
+    _ = _ := by
+      rw [integral_normalizedLaw μ R hR F, expectation, matchedPartition]
+      simp_rw [hFx]
+      rw [integral_const_mul]
+      ring
+
+/-- A guard of positive mass under each normalized weight and a bound on
+the conditional absolute defect give a two-sided matched partition price.
+The original unconditioned partitions and the literal trial quotient are
+used in the conclusion. -/
+theorem matched_log_ratio_abs_le_of_conditioned_defect (A R : C(X, ℝ))
+    (hA : ∀ x, 0 < A x) (hR : ∀ x, 0 < R x) (u₀ : X)
+    (E : Set X) (hE : MeasurableSet E) {p B : ℝ} (hp : 0 < p)
+    (hcapA : p ≤ (normalizedLaw μ A).real E) (hcapR : p ≤ (normalizedLaw μ R).real E)
+    (hmeanA : (∫ x, |Real.log (A x / R x) - Real.log (A u₀ / R u₀)|
+        ∂_root_.ProbabilityTheory.cond (normalizedLaw μ A) E) ≤ B)
+    (hmeanR : (∫ x, |Real.log (A x / R x) - Real.log (A u₀ / R u₀)|
+        ∂_root_.ProbabilityTheory.cond (normalizedLaw μ R) E) ≤ B) :
+    |Real.log ((∫ x, A x ∂μ) / matchedPartition μ A R u₀)| ≤ B - Real.log p := by
+  have hflip (x : X) : Real.log (R x / A x) - Real.log (R u₀ / A u₀) =
+      -(Real.log (A x / R x) - Real.log (A u₀ / R u₀)) := by
+    rw [Real.log_div (hR x).ne' (hA x).ne', Real.log_div (hR u₀).ne' (hA u₀).ne',
+      Real.log_div (hA x).ne' (hR x).ne', Real.log_div (hA u₀).ne' (hR u₀).ne']
+    ring
+  have hmeanA' : (∫ x, |Real.log (R x / A x) - Real.log (R u₀ / A u₀)|
+      ∂_root_.ProbabilityTheory.cond (normalizedLaw μ A) E) ≤ B := by
+    simpa only [hflip, abs_neg] using hmeanA
+  have hAR := matched_ratio_ge_of_conditioned_defect μ A R hA hR u₀ E hE hp hcapR hmeanR
+  have hRA := matched_ratio_ge_of_conditioned_defect μ R A hR hA u₀ E hE hp hcapA hmeanA'
+  have hlogAR := Real.log_le_log (mul_pos hp (Real.exp_pos _)) hAR
+  have hlogRA := Real.log_le_log (mul_pos hp (Real.exp_pos _)) hRA
+  have hswap : ((∫ x, R x ∂μ) / matchedPartition μ R A u₀) =
+      ((∫ x, A x ∂μ) / matchedPartition μ A R u₀)⁻¹ := by
+    unfold matchedPartition
+    field_simp [(partition_pos μ A hA).ne', (partition_pos μ R hR).ne', (hA u₀).ne', (hR u₀).ne']
+  rw [hswap, Real.log_inv] at hlogRA
+  rw [Real.log_mul hp.ne' (Real.exp_ne_zero _), Real.log_exp] at hlogAR hlogRA
+  exact abs_le.mpr ⟨by linarith only [hlogAR], by linarith only [hlogRA]⟩
+
 theorem integral_matchedDensity_eq (A R : C(X, ℝ)) (hA : ∀ x, 0 < A x)
     (u₀ : X) (B : C(X, ℝ)) :
     (∫ x, matchedDensity μ A R u₀ B x ∂μ) =

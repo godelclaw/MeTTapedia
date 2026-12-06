@@ -1983,6 +1983,42 @@ theorem classical_pinned_potential_le {α : ℝ} (hα : 0 < α) (n j : ℕ) (V :
       f, G, H, mul_assoc, sub_eq_add_neg, add_comm]
       using hh
 
+/-- A spatially weighted selection pays the action excess at its largest
+weight, with each inherited boundary debit at its own weight. -/
+theorem classical_pinned_weighted_potential_le {α : ℝ} (hα : 0 < α) (n j : ℕ)
+    (V : Field n) (P S : Finset (NoiseIndex n j)) (b u w : NoiseConfig n j)
+    (a : NoiseIndex n j → ℝ) (r : ℝ) (hr : 0 ≤ r)
+    (ha : ∀ i ∈ S, a i ∈ Set.Icc (0 : ℝ) r)
+    (hu : ∀ i ∈ P, u i = b i) (hw : ∀ i ∈ P, w i = b i)
+    (hmin : ∀ v : NoiseConfig n j, (∀ i ∈ P, v i = b i) →
+      historyAction n j α (V,fixedRootMap n j V u) ≤
+        historyAction n j α (V,fixedRootMap n j V v)) :
+    curvedNoiseSourceRate α j * (∑ i ∈ S, a i * potential (w i)) ≤
+      r * (historyAction n j α (V,fixedRootMap n j V w) -
+           historyAction n j α (V,fixedRootMap n j V u)) +
+        ∑ i ∈ S, a i * classicalBoundaryLoad n j α V P b i := by
+  let σ := curvedNoiseSourceRate α j
+  let g (i : NoiseIndex n j) := σ * potential (w i) - classicalBoundaryLoad n j α V P b i
+  let T := S.filter fun i => 0 ≤ g i
+  let excess := historyAction n j α (V,fixedRootMap n j V w) -
+    historyAction n j α (V,fixedRootMap n j V u)
+  have hT : (∑ i ∈ T, g i) ≤ excess := by
+    have h := classical_pinned_potential_le hα n j V P T b u w hu hw hmin
+    simpa only [g, σ, excess, sum_sub_distrib, ← mul_sum, sub_le_iff_le_add, selectedPotential]
+      using h
+  have hcharge : (∑ i ∈ S, a i * g i) ≤ r * excess := calc
+    _ ≤ ∑ i ∈ S, if 0 ≤ g i then r * g i else 0 := by
+      apply sum_le_sum
+      intro i hi
+      split_ifs with h
+      · exact mul_le_mul_of_nonneg_right (ha i hi).2 h
+      · exact mul_nonpos_of_nonneg_of_nonpos (ha i hi).1 (le_of_not_ge h)
+    _ = r * ∑ i ∈ T, g i := by rw [← sum_filter, ← mul_sum]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hT hr
+  simp only [g, mul_sub, sum_sub_distrib, mul_left_comm (a _) σ, ← mul_sum,
+    sub_le_iff_le_add, σ, excess] at hcharge
+  linarith only [hcharge]
+
 /-- A distributed one-root source can be absorbed into the product
 reference. The shell bound spends a local entropy debit and keeps its
 original exponential rate, even if every root carries a source. -/
