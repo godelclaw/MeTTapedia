@@ -495,4 +495,146 @@ theorem abs_integral_mul_le_connected [DecidableEq E] (ν : Measure Ω)
   simp_rw [he] at h
   rwa [integral_const_mul] at h
 
+/-- If two weights have the same disconnected part, their absolute
+difference is bounded by the sum of their connected parts. -/
+theorem abs_sub_le_connected_parts {a b p q : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (hdisc : a * (1 - p) = b * (1 - q)) :
+    |a - b| ≤ a * p + b * q := by
+  have h : a - b = a * p - b * q := by linarith only [hdisc]
+  rw [h]
+  exact abs_le.mpr ⟨by linarith only [mul_nonneg ha hp], by linarith only [mul_nonneg hb hq]⟩
+
+private theorem log_div_mul_le_sub_of_le {a b K : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hK : Real.log (b / a) ≤ K) :
+    b * Real.log (b / a) ≤ (1 + K) * (b - a) := by
+  have hb : 0 < b := ha.trans_le hab
+  have he := Real.add_one_le_exp (Real.log (b / a))
+  rw [Real.exp_log (div_pos hb ha)] at he
+  have hh := (le_div_iff₀ ha).mp he
+  calc
+    _ ≤ (1 + Real.log (b / a)) * (b - a) := by linarith only [hh]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith only [hK]) (sub_nonneg.mpr hab)
+
+/-- A crude oscillation bound for a log ratio turns absolute density
+control into a log comparison. The loss is linear in the oscillation. -/
+theorem max_mul_abs_log_div_le_abs_sub {a b K : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hK : |Real.log (a / b)| ≤ K) :
+    max a b * |Real.log (a / b)| ≤ (1 + K) * |a - b| := by
+  rcases le_total a b with hab | hba
+  · have hratio : |Real.log (a / b)| = Real.log (b / a) := by
+      rw [abs_of_nonpos (Real.log_nonpos (div_nonneg ha.le hb.le)
+        ((div_le_iff₀ hb).mpr (by simpa only [one_mul] using hab))),
+        Real.log_div ha.ne' hb.ne', Real.log_div hb.ne' ha.ne']
+      ring
+    rw [hratio] at hK ⊢
+    rw [max_eq_right hab, abs_of_nonpos (sub_nonpos.mpr hab), neg_sub]
+    exact log_div_mul_le_sub_of_le ha hab hK
+  · have hratio := abs_of_nonneg (Real.log_nonneg ((one_le_div₀ hb).mpr hba))
+    rw [hratio] at hK ⊢
+    rw [max_eq_left hba, abs_of_nonneg (sub_nonneg.mpr hba)]
+    exact log_div_mul_le_sub_of_le hb hba hK
+
+/-- The log rectangle can be controlled by connection probabilities
+even when the common disconnected mass vanishes. -/
+theorem abs_log_div_le_max_connection {a b p q K : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (hK : |Real.log (a / b)| ≤ K) (hdisc : a * (1 - p) = b * (1 - q)) :
+    |Real.log (a / b)| ≤ (1 + K) * max p q := by
+  have hpa : a * p ≤ max a b * max p q :=
+    mul_le_mul (le_max_left a b) (le_max_left p q) hp (ha.le.trans (le_max_left a b))
+  have hqb : b * q ≤ max a b * max p q :=
+    mul_le_mul (le_max_right a b) (le_max_right p q) hq (hb.le.trans (le_max_right a b))
+  have hc : |a - b| ≤ max a b * max p q := by
+    refine abs_le.mpr ⟨?_, ?_⟩
+    · linarith only [hdisc, hqb, mul_nonneg ha.le hp]
+    · linarith only [hdisc, hpa, mul_nonneg hb.le hq]
+  have hpos : 0 < max a b := ha.trans_le (le_max_left a b)
+  apply (mul_le_mul_iff_left₀ hpos).mp
+  calc
+    _ = max a b * |Real.log (a / b)| := mul_comm _ _
+    _ ≤ (1 + K) * |a - b| := max_mul_abs_log_div_le_abs_sub ha hb hK
+    _ ≤ (1 + K) * (max a b * max p q) :=
+      mul_le_mul_of_nonneg_left hc (by linarith only [hK, abs_nonneg (Real.log (a / b))])
+    _ = _ := by ring
+
+omit [Fintype C] [Fintype E] in
+/-- Integrating the relative density error with its actual divisor
+charges each connected part under its own original weight. -/
+theorem integral_relative_error_le_connected_parts (ν : Measure Ω)
+    (a b p q : Ω → ℝ)
+    (hpos : ∀ᵐ x ∂ν, 0 < a x ∧ 0 < b x)
+    (hprob : ∀ᵐ x ∂ν, 0 ≤ p x ∧ 0 ≤ q x)
+    (hdisc : ∀ᵐ x ∂ν, a x * (1 - p x) = b x * (1 - q x))
+    (ha : Integrable a ν) (hb : Integrable b ν)
+    (hp : Integrable (fun x => a x * p x) ν) (hq : Integrable (fun x => b x * q x) ν) :
+    (∫ x, a x * |b x / a x - 1| ∂ν) ≤
+      (∫ x, a x * p x ∂ν) + ∫ x, b x * q x ∂ν := by
+  have he : (fun x => a x * |b x / a x - 1|) =ᵐ[ν] fun x => |a x - b x| := by
+    filter_upwards [hpos] with x hx
+    rw [← div_self hx.1.ne', ← sub_div, abs_div, abs_of_pos hx.1,
+      mul_div_cancel₀ _ hx.1.ne', abs_sub_comm]
+  rw [integral_congr_ae he, ← integral_add hp hq]
+  apply integral_mono_ae (ha.sub hb).abs (hp.add hq)
+  filter_upwards [hpos, hprob, hdisc] with x hax hpx hdx
+  exact abs_sub_le_connected_parts hax.1.le hax.2.le hpx.1 hpx.2 hdx
+
+omit [Fintype C] [Fintype E] in
+/-- Averaging the log ratio under the first weight still permits the
+second connected part to be integrated under its own weight. -/
+theorem integral_log_charge_le_connected_parts (ν : Measure Ω)
+    (a b p q : Ω → ℝ) {K : ℝ} (hK : 0 ≤ K)
+    (hpos : ∀ᵐ x ∂ν, 0 < a x ∧ 0 < b x)
+    (hprob : ∀ᵐ x ∂ν, 0 ≤ p x ∧ 0 ≤ q x)
+    (hsize : ∀ᵐ x ∂ν, |Real.log (a x / b x)| ≤ K)
+    (hdisc : ∀ᵐ x ∂ν, a x * (1 - p x) = b x * (1 - q x))
+    (hf : Integrable (fun x => a x * |Real.log (a x / b x)|) ν)
+    (hp : Integrable (fun x => a x * p x) ν) (hq : Integrable (fun x => b x * q x) ν) :
+    (∫ x, a x * |Real.log (a x / b x)| ∂ν) ≤
+      (1 + K) * ((∫ x, a x * p x ∂ν) + ∫ x, b x * q x ∂ν) := by
+  rw [← integral_add hp hq, ← integral_const_mul]
+  apply integral_mono_ae hf ((hp.add hq).const_mul _)
+  filter_upwards [hpos, hprob, hsize, hdisc] with x hax hpx hsize hdx
+  calc
+    _ ≤ max (a x) (b x) * |Real.log (a x / b x)| :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) (abs_nonneg _)
+    _ ≤ (1 + K) * |a x - b x| := max_mul_abs_log_div_le_abs_sub hax.1 hax.2 hsize
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (abs_sub_le_connected_parts hax.1.le hax.2.le hpx.1 hpx.2 hdx) (by linarith)
+
+omit [Fintype C] [Fintype E] in
+/-- The first conditional moment cancels the normalizer of the shared
+exterior when two conditionally independent replicas are both tilted. -/
+theorem squared_intermediate_moment_le (ν : Measure Ω) (w : Ω → ℝ)
+    (hw : ∀ᵐ x ∂ν, 0 ≤ w x)
+    (hfirst : MemLp (fun x => w x ^ (2/3 : ℝ)) (ENNReal.ofReal (3/2)) ν)
+    (hsecond : MemLp (fun x => w x ^ (2/3 : ℝ)) (ENNReal.ofReal 3) ν) :
+    (∫ x, w x ^ (4/3 : ℝ) ∂ν) ^ 2 ≤
+      (∫ x, w x ∂ν) ^ (4/3 : ℝ) * (∫ x, (w x)^2 ∂ν) ^ (2/3 : ℝ) := by
+  have hw' : 0 ≤ᵐ[ν] fun x => w x ^ (2/3 : ℝ) := by
+    filter_upwards [hw] with x hx using Real.rpow_nonneg hx _
+  have hc : (3/2 : ℝ).HolderConjugate 3 :=
+    Real.holderConjugate_iff.mpr ⟨by norm_num, by norm_num⟩
+  have hh := integral_mul_le_Lp_mul_Lq_of_nonneg hc hw' hw' hfirst hsecond
+  have hleft : (fun x => w x ^ (2/3 : ℝ) * w x ^ (2/3 : ℝ)) =ᵐ[ν] fun x => w x ^ (4/3 : ℝ) := by
+    filter_upwards [hw] with x hx
+    rw [← Real.rpow_add_of_nonneg hx (by norm_num : (0 : ℝ) ≤ 2/3) (by norm_num)]
+    norm_num
+  have hright : (fun x => (w x ^ (2/3 : ℝ)) ^ (3/2 : ℝ)) =ᵐ[ν] w := by
+    filter_upwards [hw] with x hx
+    rw [← Real.rpow_mul hx]
+    norm_num
+  have hright₂ : (fun x => (w x ^ (2/3 : ℝ)) ^ (3 : ℝ)) =ᵐ[ν] fun x => (w x)^2 := by
+    filter_upwards [hw] with x hx
+    rw [← Real.rpow_mul hx, show (2/3 : ℝ) * 3 = 2 by norm_num, Real.rpow_two]
+  rw [integral_congr_ae hleft, integral_congr_ae hright, integral_congr_ae hright₂] at hh
+  have hnonneg : 0 ≤ ∫ x, w x ^ (4/3 : ℝ) ∂ν := by
+    apply integral_nonneg_of_ae
+    filter_upwards [hw] with x hx using Real.rpow_nonneg hx _
+  have hs := pow_le_pow_left₀ hnonneg hh 2
+  rw [mul_pow, ← Real.rpow_mul_natCast (integral_nonneg_of_ae hw),
+    ← Real.rpow_mul_natCast (integral_nonneg fun _ => sq_nonneg _)] at hs
+  norm_num at hs
+  exact hs
+
 end Mettapedia.ProbabilityTheory.ReplicaSwitching

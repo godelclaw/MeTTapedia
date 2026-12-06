@@ -601,6 +601,84 @@ theorem exp_neg_outgoingCost_eq (n : ℕ) (s : ℝ) (V : Field n) (U : Field (do
   rw [neg_add, neg_neg, ← sub_eq_add_neg, Real.exp_sub, Real.exp_log (density_pos n s (V,U)),
     ← Real.log_pow, Real.exp_log (pow_pos (rho_pos s (1 : ℍ) 1) _)]
 
+open WilsonBlockGauge (referenceLift sum_referenceLift)
+open SU2WilsonBlockIntegration (potential)
+private theorem historyCost_at_unit_older (n : ℕ) (β : ℝ) (U : Field n) :
+    historyCost n 0 β 4 (U, (1 : Field (doubleIndex n))) =
+      (4 * β) * ∑ l, potential (U l) := by
+  rw [historyCost_zero, SU2WilsonAveragedClassical.jointCost]
+  simp only [SU2WilsonAveragedLimit.action_one, mul_zero, zero_add,
+    SU2WilsonAveragedLimit.mean_one, SU2WilsonAveragedNormalizer.relativeKernelCost_eq,
+    norm_one, mul_one, SU2WilsonAveragedClassical.pairing_one,
+    SU2WilsonAveragedNormalizer.radialRemainder, sub_self, add_zero, ← mul_sum,
+    SU2WilsonBlockIntegration.Thermal.potential_eq, SU2WilsonCoordinates.scalar_eq_quaternion_re]
+
+private theorem outgoingCost_one_at_lift (n : ℕ) (s : ℝ) (B : Field n) :
+    outgoingCost n s 1 (referenceLift B) = s * ∑ l, potential (B l) := by
+  have he : outgoingCost n s 1 (referenceLift B) =
+      ∑ l : Link 4 n, relativeKernelCost s (mean (referenceLift B) l) ((1 : Field n) l) :=
+    (sum_relativeKernelCost_eq_log_density s 1 (referenceLift B)).symm
+  rw [he]
+  simp only [SU2WilsonAveragedRooted.mean_referenceLift,
+    SU2WilsonAveragedNormalizer.relativeKernelCost_eq, SU2WilsonCoordinates.norm_quaternion,
+    Pi.one_apply, SU2WilsonAveragedClassical.pairing_quaternion, mul_one, inv_one,
+    SU2WilsonAveragedNormalizer.radialRemainder, sub_self, add_zero, ← mul_sum, sub_sub_cancel]
+
+/-- In the joint comparison that freezes the older targets at identity,
+the second-moment exponent on a reference lift has an exact incoming
+coefficient of eight and an outgoing coefficient of one. Both kernels
+in this evaluation have their original normalizers. -/
+theorem squared_reference_exponent_at_lift (n : ℕ) (β : ℝ)
+    (B : Field n) (E : Field (doubleIndex n) → ℝ) :
+    historyCost (doubleIndex n) 0 β 4
+        (referenceLift B, (1 : Field (doubleIndex (doubleIndex n)))) -
+      2 * historyCost (doubleIndex n) 0 β 4
+        ((1 : Field (doubleIndex n)), (1 : Field (doubleIndex (doubleIndex n)))) -
+      outgoingCost n (4 * β) 1 (referenceLift B) -
+      2 * β * (E (referenceLift B) - E 1) =
+        28 * β * (∑ l, potential (B l)) -
+          2 * β * (E (referenceLift B) - E 1) := by
+  rw [historyCost_at_unit_older, historyCost_at_unit_older, outgoingCost_one_at_lift,
+    sum_referenceLift B potential SU2WilsonAssembly.Periodic.potential_one]
+  simp only [Pi.one_apply, SU2WilsonAssembly.Periodic.potential_one, sum_const_zero, mul_zero,
+    sub_zero]
+  ring
+
+/-- The opposite second moment sees the same link-count gain when the
+older field instead follows the full physical current field. -/
+theorem squared_actual_exponent_at_lift (n : ℕ) (β : ℝ)
+    (B : Field n) (E : Field (doubleIndex n) → ℝ) :
+    let U := referenceLift B
+    historyCost (doubleIndex n) 0 β 4 ((1 : Field (doubleIndex n)), referenceLift U) -
+        2 * historyCost (doubleIndex n) 0 β 4 (U, referenceLift U) -
+        outgoingCost n (4 * β) 1 U + β * (E U - E 1) =
+      28 * β * (∑ l, potential (B l)) -
+        4 * β * SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U +
+        β * (E U - E 1) := by
+  dsimp only
+  have htarget (k : ℕ) (V : Field k) :
+      historyCost k 0 β 4 (V, referenceLift V) =
+        β * (4 * SU2WilsonAssembly.ScaleTwo.totalAction k V) := by
+    rw [historyCost_zero, SU2WilsonAveragedClassical.jointCost,
+      SU2WilsonAssembly.ScaleTwo.totalAction_referenceLift]
+    simp only [SU2WilsonAveragedRooted.mean_referenceLift,
+      SU2WilsonAveragedNormalizer.relativeKernelCost_eq, SU2WilsonCoordinates.norm_quaternion,
+      SU2WilsonAveragedClassical.pairing_quaternion, mul_inv_cancel,
+      SU2WilsonAssembly.Periodic.potential_one, sub_zero, sub_self, mul_zero, mul_one,
+      SU2WilsonAveragedNormalizer.radialRemainder, add_zero, sum_const_zero]
+  have hunit (k : ℕ) (V : Field k) :
+      historyCost k 0 β 4 ((1 : Field k), referenceLift V) =
+        β * (4 * SU2WilsonAssembly.ScaleTwo.totalAction k V) +
+          (4 * β) * ∑ l, potential (V l) := by
+    rw [historyCost_zero, SU2WilsonAveragedClassical.jointCost,
+      SU2WilsonAssembly.ScaleTwo.totalAction_referenceLift]
+    congr 1
+    rw [← outgoingCost_one_at_lift]
+    exact sum_relativeKernelCost_eq_log_density (4 * β) 1 (referenceLift V)
+  rw [hunit, htarget, outgoingCost_one_at_lift,
+    sum_referenceLift B potential SU2WilsonAssembly.Periodic.potential_one]
+  ring
+
 private lemma outgoingCost_bounds (n : ℕ) {s : ℝ} (hs : 0 ≤ s) (V : Field n)
     (U : Field (doubleIndex n)) :
     s * softPenalty V U ≤ outgoingCost n s V U ∧
