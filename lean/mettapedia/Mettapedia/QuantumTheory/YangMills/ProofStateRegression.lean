@@ -86,6 +86,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCutoffHolonomy
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux
 import Mettapedia.QuantumTheory.YangMills.WilsonCutoffLens
 import Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation
+import Mettapedia.QuantumTheory.YangMills.WilsonVaryingTrialSource
 import Mettapedia.QuantumTheory.YangMills.WilsonWindingPeriodic
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelCurvedComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelJointComparison
@@ -2603,6 +2604,8 @@ end Mettapedia
 #check Mettapedia.ProbabilityTheory.CutoffAvoidance.cutoffLabelScore_moments
 #check Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition.sectorFisher_eq_sum
 #check Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition.sectorFisher_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonFieldPartition.badMask_relativeScore_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonVaryingTrialSource.joint_fractional_boundary_source
 #check Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation.integral_sectorFisher_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation.thirdLaw_thermal_sectorFisher_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonCutoffFlux.real_bianchi

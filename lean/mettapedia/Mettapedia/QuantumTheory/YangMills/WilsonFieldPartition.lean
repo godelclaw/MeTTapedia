@@ -572,15 +572,14 @@ theorem plaquetteGood_fisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n
   · rw [ite_eq_right hlow, plaquetteGood_one hθ p U (le_of_not_gt hlow), bernoulliFisher]
     simp
 
-/-- The complete original cell-label score is controlled by the local
-physical transition witnesses, with exact four-dimensional stencils. -/
-theorem sectorFisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n) (H : Tangent n) :
-    sectorFisher θ U H ≤ (176400 / θ^2) * ∑ p : Plaquette 4 n,
-      if θ/2 < ‖chord (basedPlaquette U p.1 p)‖ then
-        ∑ i : Fin 4, ‖H (linkAt p i)‖^2 else 0 := by
-  rw [(sectorFisher_eq_sum θ U H).2, mul_sum, Fintype.sum_prod_type]
-  apply sum_le_sum
-  intro x _
+/-- Coarsening from face labels to the good-cell conjunction decreases
+information and keeps the original Wilson witnesses. -/
+theorem cellGood_fisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n) (H : Tangent n)
+    (x : Site 4 n) :
+    bernoulliFisher (cellGood θ x U)
+      (deriv (fun t : ℝ => cellGood θ x (rotate U (t • H))) 0) ≤
+      (176400 / θ^2) * ∑ a : Plane 4, if θ/2 < ‖chord (basedPlaquette U x (x, a))‖ then
+        ∑ i : Fin 4, ‖H (linkAt (x, a) i)‖^2 else 0 := by
   let f (a : Plane 4) (t : ℝ) := plaquetteGood θ (x,a) (rotate U (t • H))
   have hf (a : Plane 4) : DifferentiableAt ℝ (f a) 0 :=
     (((contDiff_plaquetteGood_rotation θ (x,a) U).comp (contDiff_id.smul contDiff_const)).differentiable
@@ -590,9 +589,72 @@ theorem sectorFisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n) (H : T
   have hg : (∏ a : Plane 4, f a 0) = cellGood θ x U := by simp [f, cellGood]
   rw [hg] at hc
   apply hc.trans
+  rw [mul_sum]
   apply sum_le_sum
   intro a _
   simpa only [f, zero_smul, rotate_zero] using plaquetteGood_fisher_le hθ U H (x,a)
+
+/-- The complete original cell-label score is controlled by the local
+physical transition witnesses, with exact four-dimensional stencils. -/
+theorem sectorFisher_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (U : Field n) (H : Tangent n) :
+    sectorFisher θ U H ≤ (176400 / θ^2) * ∑ p : Plaquette 4 n,
+      if θ/2 < ‖chord (basedPlaquette U p.1 p)‖ then
+        ∑ i : Fin 4, ‖H (linkAt p i)‖^2 else 0 := by
+  rw [(sectorFisher_eq_sum θ U H).2, mul_sum, Fintype.sum_prod_type]
+  exact sum_le_sum (fun x _ => by simpa only [mul_sum] using cellGood_fisher_le hθ U H x)
+
+/-- The squared score of the selected bad branch, multiplied by its
+original mass, costs the sum of its cell information. A nonzero branch
+still has a physical witness in every selected cell. -/
+theorem badMask_relativeScore_le {n : ℕ} {θ : ℝ} (hθ : 0 < θ) (B : Finset (Site 4 n))
+    (U : Field n) (H : Tangent n) :
+    (deriv (fun t : ℝ => badMask θ B (rotate U (t • H))) 0)^2 / badMask θ B U ≤
+      if 0 < badMask θ B U then (176400 / θ^2) * ∑ x ∈ B, ∑ a : Plane 4,
+        if θ/2 < ‖chord (basedPlaquette U x (x, a))‖ then
+          ∑ i : Fin 4, ‖H (linkAt (x, a) i)‖^2 else 0
+      else 0 := by
+  let g (x : Site 4 n) (t : ℝ) := cellGood θ x (rotate U (t • H))
+  let f (x : Site 4 n) (t : ℝ) := 1 - g x t
+  let p (t : ℝ) := badMask θ B (rotate U (t • H))
+  have hg (x : Site 4 n) : g x 0 = cellGood θ x U := by simp [g]
+  have hp0 (t : ℝ) : 0 ≤ p t := prod_nonneg (fun x _ =>
+    sub_nonneg.mpr (cellGood_bounds θ x (rotate U (t • H))).2)
+  have hp1 (t : ℝ) : p t ≤ 1 := prod_le_one (fun x _ =>
+    sub_nonneg.mpr (cellGood_bounds θ x (rotate U (t • H))).2)
+      (fun x _ => sub_le_self _ (cellGood_bounds θ x (rotate U (t • H))).1)
+  have hp : p 0 = badMask θ B U := by simp [p]
+  by_cases hz : 0 < badMask θ B U
+  · rw [ite_eq_left hz]
+    have hinfo := bernoulliFisher_finsetProd_le B f
+      (fun x t => sub_nonneg.mpr (cellGood_bounds θ x (rotate U (t • H))).2)
+      (fun x t => sub_le_self _ (cellGood_bounds θ x (rotate U (t • H))).1) 0
+      (fun x => ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub
+        (hasDerivAt_cellGood_ray θ U H x)).differentiableAt)
+    change bernoulliFisher (p 0) (deriv p 0) ≤ _ at hinfo
+    rw [hp] at hinfo
+    have hscore : (deriv p 0)^2 / badMask θ B U ≤
+        bernoulliFisher (badMask θ B U) (deriv p 0) := by
+      by_cases hw : p 0 = 1
+      · have hm : IsMaxOn p Set.univ 0 := fun t _ => hw ▸ hp1 t
+        have hder := (hm.isLocalMax (by simp)).deriv_eq_zero
+        simp [hder, bernoulliFisher]
+      · have hlt : badMask θ B U < 1 := hp ▸ lt_of_le_of_ne (hp1 0) hw
+        unfold bernoulliFisher
+        exact div_le_div_of_nonneg_left (sq_nonneg _) (mul_pos hz (sub_pos.mpr hlt))
+          (mul_le_of_le_one_right hz.le (sub_le_self _ hz.le))
+    refine hscore.trans (hinfo.trans ?_)
+    rw [mul_sum]
+    apply sum_le_sum
+    intro x _
+    have hd : deriv (f x) 0 = -(deriv (g x) 0) := by
+      have he : f x = (fun _ : ℝ => (1 : ℝ)) - g x := rfl
+      have hgd : HasDerivAt (g x) (deriv (g x) 0) 0 := hasDerivAt_cellGood_ray θ U H x
+      rw [he, ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).sub hgd).deriv, zero_sub]
+    rw [hd, show f x 0 = 1 - cellGood θ x U by simp [f, hg]]
+    simpa only [bernoulliFisher, neg_sq, sub_sub_cancel, mul_comm (1 - cellGood θ x U)]
+      using cellGood_fisher_le hθ U H x
+  · have hzero : badMask θ B U = 0 := le_antisymm (le_of_not_gt hz) (hp ▸ hp0 0)
+    simp [hzero]
 
 end LabelScores
 

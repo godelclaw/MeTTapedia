@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalReserveDebit
 import Mettapedia.QuantumTheory.YangMills.WilsonRetainedOccupation
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
+import Mettapedia.ProbabilityTheory.ExponentialTiltTransition
 
 /-!
 # Varying-trial cutoff prices for the second generated Wilson law
@@ -13,6 +14,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonMatchedCollar
 The trial field may vary with the retained field and fluctuating collar.
 A comparison of the uncut denominators converts the selected Wilson
 moment into a price for the original cutoff under the actual outgoing law.
+Rooted displacements and retained curvatures also share a fractional
+source bound under the exact winding-tilted joint law.
 -/
 
 noncomputable section
@@ -56,6 +59,168 @@ def tiltedPrior (n j : ℕ) (β β' t : ℝ) (T : Finset (Plaquette 4 (doubleInd
 theorem tiltedPrior_pos (n j : ℕ) (β β' t : ℝ) (T : Finset (Plaquette 4 (doubleIndex n)))
     (U : Field (doubleIndex n)) : 0 < tiltedPrior n j β β' t T U :=
   mul_pos (secondPrior_pos n β U) (Real.exp_pos _)
+
+section BoundarySources
+
+open SU2WilsonAveragedBlock (jointLaw jointLaw_probability integral_joint_fine integral_joint_coarse)
+open WilsonRetainedOccupation (thirdWilsonRate thirdEntropy third_fractional_source)
+open WilsonRootNoiseBirth (noiseEnergy)
+
+/-- Rooted-displacement source strength in the actual next joint law. -/
+def boundaryNoiseRate : ℝ := WilsonRootNoiseBirth.sourceRate secondWilsonRate
+
+theorem boundaryNoiseRate_pos : 0 < boundaryNoiseRate :=
+  WilsonRootNoiseBirth.sourceRate_pos WilsonSecondGeneratedSources.secondWilsonRate_pos
+
+def boundaryNoiseEntropy : ℝ := 264 * secondEntropy + 256 * boundaryNoiseRate
+
+private theorem fractional_noise_source (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (a : Link 4 (doubleIndex n) → ℝ) (ha : ∀ l, 0 ≤ a l) (ha₁ : ∀ l, a l ≤ 1) :
+    (∫ x, Real.exp (boundaryNoiseRate * β * ∑ l, a l * noiseEnergy x.1 x.2 l)
+      ∂jointLaw n (4 * β) (secondPrior n β)) ≤ Real.exp (boundaryNoiseEntropy * ∑ l, a l) := by
+  let μ := jointLaw n (4 * β) (secondPrior n β)
+  let _ := jointLaw_probability n (4 * β) (secondPrior n β) (secondPrior_pos n β)
+  have h := Mettapedia.ProbabilityTheory.FiniteExponentialSources.fractional_source μ univ
+    (fun l (x : Field n × Field (doubleIndex n)) => boundaryNoiseRate * β * noiseEnergy x.1 x.2 l)
+    (fun _ => boundaryNoiseEntropy) a (by intro l; fun_prop) ha ha₁
+    (fun S _ => integrable_continuous_fun μ (by fun_prop)) (fun S _ => by
+      simp only [← mul_sum, sum_const, nsmul_eq_mul, mul_comm (S.card : ℝ)]
+      apply WilsonRootNoiseBirth.current_noise_source_le n
+        WilsonSecondGeneratedSources.secondWilsonRate_pos WilsonSecondGeneratedSources.secondEntropy_pos.le
+        hβ le_rfl (secondPrior n β) (secondPrior_pos n β) _ S
+      intro T
+      simpa only [← plaquetteAction_apply, fineLaw, coarseLaw, secondPrior,
+        WilsonRetainedOccupation.secondPrior] using
+        WilsonSecondGeneratedSources.wilson_source (doubleIndex n) hβ le_rfl le_rfl T)
+  have he (x : Field n × Field (doubleIndex n)) :
+      (∑ l, a l * (boundaryNoiseRate * β * noiseEnergy x.1 x.2 l)) =
+        boundaryNoiseRate * β * ∑ l, a l * noiseEnergy x.1 x.2 l := by
+    rw [mul_sum]
+    exact sum_congr rfl fun l _ => by ring
+  simpa only [μ, he, ← sum_mul, mul_comm (∑ l, a l) boundaryNoiseEntropy] using h.2
+
+private theorem integral_winding_tilt_joint (n j : ℕ) (β β' t : ℝ)
+    (T : Finset (Plaquette 4 (doubleIndex n))) (F : C(Field n × Field (doubleIndex n), ℝ)) :
+    (∫ x, F x ∂jointLaw n (4 * β) (tiltedPrior n j β β' t T)) =
+      (∫ x, windingWeight j β' t T x.2 * F x ∂jointLaw n (4 * β) (secondPrior n β)) /
+        (∫ x, windingWeight j β' t T x.2 ∂jointLaw n (4 * β) (secondPrior n β)) := by
+  let W := WilsonKernelTransport.joint volume (SU2WilsonAveragedBlock.kernel n (4 * β))
+    (secondPrior n β)
+  let Z := WilsonKernelTransport.joint volume (SU2WilsonAveragedBlock.kernel n (4 * β))
+    (tiltedPrior n j β β' t T)
+  let A : C(Field n × Field (doubleIndex n), ℝ) :=
+    WilsonKernelTransport.fineMark (windingWeight j β' t T)
+  let ν : Measure (Field n × Field (doubleIndex n)) := volume.prod volume
+  have hW := WilsonKernelTransport.joint_pos volume (SU2WilsonAveragedBlock.kernel n (4 * β))
+    (secondPrior n β) (secondPrior_pos n β)
+  have hZ := WilsonKernelTransport.joint_pos volume (SU2WilsonAveragedBlock.kernel n (4 * β))
+    (tiltedPrior n j β β' t T) (tiltedPrior_pos n j β β' t T)
+  have he : Z = W * A := by
+    ext x
+    change (secondPrior n β x.2 * windingWeight j β' t T x.2) *
+        (SU2WilsonAveragedBlock.kernel n (4 * β)).density x =
+      (secondPrior n β x.2 * (SU2WilsonAveragedBlock.kernel n (4 * β)).density x) *
+        windingWeight j β' t T x.2
+    ring
+  change (∫ x, F x ∂WilsonBlockElimination.normalizedLaw ν Z) =
+    (∫ x, (A * F) x ∂WilsonBlockElimination.normalizedLaw ν W) /
+      (∫ x, A x ∂WilsonBlockElimination.normalizedLaw ν W)
+  rw [integral_normalizedLaw ν Z hZ F, integral_normalizedLaw ν W hW (A * F),
+    integral_normalizedLaw ν W hW A, he]
+  simp only [expectation, ContinuousMap.mul_apply, mul_assoc]
+  rw [div_div_div_cancel_right₀ (partition_pos ν W hW).ne']
+
+/-- Rooted displacements and retained curvatures share a fractional source
+budget in the actual winding-tilted two-incoming, one-outgoing Wilson law.
+The original current winding insertion stays in the joint normalizer. -/
+theorem joint_fractional_boundary_source (n j : ℕ) {β β' t : ℝ}
+    (hβ : 0 < β) (hβ' : 0 ≤ β') (hβ'β : β' ≤ β) (ht : 0 ≤ t) (htσ : t ≤ sourceRate)
+    (T : Finset (Plaquette 4 (doubleIndex n)))
+    (a : Link 4 (doubleIndex n) → ℝ) (b : Plaquette 4 n → ℝ)
+    (ha : ∀ l, 0 ≤ a l) (ha₁ : ∀ l, a l ≤ 1) (hb : ∀ q, 0 ≤ b q) (hb₁ : ∀ q, b q ≤ 1) :
+    (∫ x, Real.exp ((boundaryNoiseRate * β / 3) * ∑ l, a l * noiseEnergy x.1 x.2 l +
+        (thirdWilsonRate * β / 3) * ∑ q, b q * plaquetteAction q x.1)
+      ∂jointLaw n (4 * β) (tiltedPrior n j β β' t T)) ≤
+      Real.exp ((boundaryNoiseEntropy * ∑ l, a l) / 3 +
+        (thirdEntropy * ∑ q, b q) / 3 + secondEntropy * T.card / 3) := by
+  let X := Field n × Field (doubleIndex n)
+  let μ := jointLaw n (4 * β) (secondPrior n β)
+  let _ := jointLaw_probability n (4 * β) (secondPrior n β) (secondPrior_pos n β)
+  let A (x : X) := boundaryNoiseRate * β * ∑ l, a l * noiseEnergy x.1 x.2 l
+  let B (x : X) := thirdWilsonRate * β * ∑ q, b q * plaquetteAction q x.1
+  let Q (x : X) := t * β' * integerEnergy j T x.2
+  let F : Fin 3 → X → ℝ := ![A, B, fun x => 3 * Q x]
+  let C : Fin 3 → ℝ := ![boundaryNoiseEntropy * ∑ l, a l,
+    thirdEntropy * ∑ q, b q, secondEntropy * T.card]
+  have hA : Continuous A := by dsimp [A, X]; fun_prop
+  have hB : Continuous B := by dsimp [B, X]; fun_prop
+  have hQ : Continuous Q := by dsimp [Q, X]; fun_prop
+  have hF (i : Fin 3) : Continuous (F i) := by
+    fin_cases i
+    · exact hA
+    · exact hB
+    · exact hQ.const_mul 3
+  have hsrc (i : Fin 3) : (∫ x, Real.exp (F i x) ∂μ) ≤ Real.exp (C i) := by
+    fin_cases i
+    · exact fractional_noise_source n hβ a ha ha₁
+    · change (∫ x, Real.exp (B x) ∂μ) ≤ Real.exp (thirdEntropy * ∑ q, b q)
+      let mark : C(Field n, ℝ) := ⟨fun V =>
+        Real.exp (thirdWilsonRate * β * ∑ q, b q * plaquetteAction q V), by fun_prop⟩
+      change (∫ x, mark x.1 ∂μ) ≤ _
+      rw [integral_joint_coarse n (4 * β) (secondPrior n β) (secondPrior_pos n β) mark]
+      exact third_fractional_source n hβ le_rfl le_rfl le_rfl b hb hb₁
+    · change (∫ x, Real.exp (3 * Q x) ∂μ) ≤ Real.exp (secondEntropy * T.card)
+      let mark : C(Field (doubleIndex n), ℝ) := ⟨fun U =>
+        Real.exp ((4 * sourceRate) * β * integerEnergy j T U), by fun_prop⟩
+      have hpoint (x : X) : Real.exp (3 * Q x) ≤ mark x.2 := by
+        apply Real.exp_le_exp.mpr
+        have htβ := mul_le_mul htσ hβ'β hβ' (by linarith : 0 ≤ sourceRate)
+        have hc : 3 * (t * β') ≤ (4 * sourceRate) * β := by
+          nlinarith only [htβ, mul_nonneg (ht.trans htσ) hβ.le]
+        simpa only [Q, mark, ContinuousMap.coe_mk, ← mul_assoc] using
+          mul_le_mul_of_nonneg_right hc (integerEnergy_nonneg j T x.2)
+      refine (integral_mono (integrable_continuous_fun μ (hQ.const_mul 3).rexp)
+        (integrable_continuous_fun μ (mark.continuous.comp continuous_snd)) hpoint).trans ?_
+      change (∫ x, mark x.2 ∂jointLaw n (4 * β) (secondPrior n β)) ≤ _
+      rw [integral_joint_fine n (4 * β) (secondPrior n β) (secondPrior_pos n β) mark]
+      exact WilsonSecondGeneratedSources.integer_source (doubleIndex n) j hβ le_rfl le_rfl T
+  have hmix := Mettapedia.ProbabilityTheory.ExponentialTiltTransition.integral_exp_convexCombination_le
+    μ univ (fun _ : Fin 3 => (1 / 3 : ℝ)) C F (by norm_num) (by norm_num)
+    (fun i _ => (hF i).measurable.aemeasurable)
+    (fun i _ => integrable_continuous_fun μ (hF i).rexp) (fun i _ => hsrc i)
+  let M : C(X, ℝ) := ⟨fun x => Real.exp (A x / 3 + B x / 3), (hA.div_const 3 |>.add
+    (hB.div_const 3)).rexp⟩
+  have hsum (x : X) : (∑ i : Fin 3, (1 / 3 : ℝ) * F i x) = Q x + (A x / 3 + B x / 3) := by
+    rw [Fin.sum_univ_three]
+    change (1 / 3) * A x + (1 / 3) * B x + (1 / 3) * (3 * Q x) = _
+    ring
+  simp_rw [hsum, Real.exp_add (Q _)] at hmix
+  have hbudget : (∑ i : Fin 3, (1 / 3 : ℝ) * C i) =
+      (boundaryNoiseEntropy * ∑ l, a l) / 3 + (thirdEntropy * ∑ q, b q) / 3 +
+        secondEntropy * T.card / 3 := by
+    rw [Fin.sum_univ_three]
+    change (1 / 3) * (boundaryNoiseEntropy * ∑ l, a l) +
+      (1 / 3) * (thirdEntropy * ∑ q, b q) + (1 / 3) * (secondEntropy * T.card) = _
+    ring
+  rw [hbudget] at hmix
+  have hden : 1 ≤ ∫ x, windingWeight j β' t T x.2 ∂μ := by
+    change 1 ≤ ∫ x : X, Real.exp (Q x) ∂μ
+    simpa only [integral_const, probReal_univ, smul_eq_mul, one_mul] using
+      integral_mono (integrable_const (1 : ℝ) : Integrable (fun _ : X => (1 : ℝ)) μ)
+        (integrable_continuous_fun μ hQ.rexp) (fun x =>
+          Real.one_le_exp (by dsimp [Q]; positivity [integerEnergy_nonneg j T x.2]))
+  have hnum : 0 ≤ ∫ x : X, windingWeight j β' t T x.2 * M x ∂μ :=
+    integral_nonneg (fun _ => mul_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _))
+  have hexact := integral_winding_tilt_joint n j β β' t T M
+  have hbound := hexact.trans_le ((div_le_self hnum hden).trans hmix)
+  convert hbound using 2
+  funext x
+  change Real.exp _ = Real.exp (A x / 3 + B x / 3)
+  congr 1
+  dsimp only [A, B]
+  ring
+
+end BoundarySources
 
 private def physicalSourceWeight (n : ℕ) (β : ℝ)
     (z : Plaquette 4 (doubleIndex n) → ℝ) : C(Field (doubleIndex n), ℝ) :=
