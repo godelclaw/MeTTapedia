@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dab61f97b401ee93b5871d14c1c93c6bd0056b0f/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/90c1fe9798f3a3a79c7bf9ddfcef71b03e635e57/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -53157,6 +53157,158 @@ Here \(B_{j,0}\) is the aligned-pin shell budget at \(\alpha=4\).
 The depth-uniform sourced bound and the bulk activity comparison
 with the completed-reference sector denominator remain open.
 
+\paragraph{The raw exterior variance exceeds the separated allowance.}
+Fix identity retention, zero source, and a number \(J\ge3\) of
+integrations at width \(s=4\beta\).
+Let \(q\) be the last-direction link out of an all-odd corner \(x\)
+in one current cell. The tree edge \(e_*\) entering \(x\) in the
+last direction is its only incident tree edge. Keep \(q(t)=\exp(tA)\)
+and apply the gauge \(\exp(tA/2)\) at \(x\) to the complementary
+current free links. Keep the tree links fixed. On each earlier
+field lift this gauge constantly on descendant cells. These
+are Haar changes of variables on the complementary roots. The
+lifted gauges agree at the ends of the earlier tree edges, so
+those edges stay fixed. Gauge covariance preserves all earlier
+kernels, including their normalizers, and the finest Wilson
+action. At the middle kernel, transfer the current gauge back
+to its retained argument. Only the two half-speed turns on
+\(q,e_*\) remain there, both in direction \(A\). This changes the
+score and contact while preserving the original partition for
+every \(t\).
+
+At alignment the current tangent, in units of \(A\), is
+\(-\frac12\nabla\mathbf 1_x+\frac12\mathbf 1_q+
+\frac12\mathbf 1_{e_*}\). Write \(c\) for the coarse cell of
+\(x\). Its averaged image is \(1/8\) on \((c,3)\), and \(1/32\)
+and \(-1/32\) on \((c,\mu)\) and \((c-e_\mu,\mu)\) for
+\(\mu<3\). The squared sum is \(11/512\), by the two column
+weights for a single physical link and the cell average of a
+gradient. In every earlier layer the lifted tangent is a
+gradient and its block is the preceding lifted gradient.
+Thus the Gaussian contact of this trial divided by \(s\|A\|^2\)
+is \(1/2+11/512=267/512\). The raw contact is \(65/64\)
+in the same units. The Schur complement is at most the trial
+value.
+
+For the raw score let \(D\) be the eight finer free roots of its
+incoming row. Their conditional Gaussian precision divided by
+\(s\) is \(I+Q_D^\top Q_D\) even after all other variables are
+freed in the exterior marginal. The odd roots of this row
+have no other outgoing row. The rank-one row of \(Q_D\) has
+squared norm \(1/8\), giving conditional score variance
+\(s\|A\|^2/9\). The Gaussian outer variance is therefore at
+least \((65/64-267/512-1/9)s\|A\|^2= (1765/4608)s\|A\|^2\).
+This bound holds on every allowed torus at every depth in
+this test.
+
+The same obstruction to the separated budget occurs in the
+actual unsourced Haar law at identity retention. Write
+\(C_{\rm raw}\) and \(C_{\rm leaf}\) for the two contacts, with
+the common Haar contact canceled in their difference.
+The exact signed identities and the common partition give
+\(\operatorname{Var}S_{\rm raw}\ge
+ \mathbb E(C_{\rm raw}-C_{\rm leaf})\).
+At each fixed depth the normalized singleton tails make the
+finitely many reads of these contacts approach alignment in
+probability, uniformly in volume. For the upper kernel the
+derivatives of \(s^{-1}\log Z_s\) converge to those of the
+quaternion norm on every annulus bounded away from zero.
+On the bad-read event the contact divided by \(s\) is \(O(s)\)
+by bounded group derivatives and the global covariance bound.
+The exponential singleton tails absorb this event. Consequently
+the expected contact difference divided by \(s\|A\|^2\)
+has limit \(253/512\), uniformly in volume at fixed depth.
+By \eqref{eq:ym-incoming-score-block-var} with the aligned
+incoming means, the inner variance has limsup at most
+\((5/3)(1/8)=5/24\) in these same units. The failure probability
+computed after \eqref{eq:ym-incoming-score-exterior-test}
+also absorbs the crude \(s^2\) variance on its complement.
+For the exact exterior marginal \(\Xi\) this gives
+\begin{equation}\label{eq:ym-leaf-raw-outer-obstruction}
+ \liminf_{\beta\to\infty}\ \inf_n\
+ \frac{\operatorname{Var}_\Xi(\mathbb E[S_{\rm raw}\mid\xi])}
+      {4\beta\|A\|^2}
+ \ \ge\ \frac{439}{1536}\ >\ \frac16 .
+\end{equation}
+The number \(J\) is fixed before the infimum over volumes and the
+limit in \(\beta\). The raw sufficient bound in
+\eqref{eq:ym-incoming-score-exterior-test} has a negative right-hand
+side for all volumes at sufficiently large \(\beta\) at this depth.
+The signed target retains the actual contact and variance together.
+
+\paragraph{A compensated comparison with an explicit remaining variance.}
+Use the same change of variables, and now include all sixteen
+finer free roots read by \(q\) and \(e_*\) in the integrated core.
+These two incoming rows have disjoint sets of eight odd roots.
+The new score has coordinate Lipschitz bound \(s\|A\|/16\) in
+each of the sixteen finer group variables. The second bound of
+\eqref{eq:ym-incoming-score-block-var} applies with this core
+of size at most 24, giving inner variance at most
+\((5s/48)\|A\|^2\) in the locally matched region.
+
+Let the good exterior consist of the sufficient local matching
+conditions with \(\delta=1/256\) for the two incoming rows,
+and chords at most \(\delta\) on the current reads of the
+touched upper rows. On the good core cap each finer chord to
+the aligned reference is at most \(1/30+1/15=1/10\), by the
+mode comparison following \eqref{eq:ym-incoming-score-older-gain}.
+Thus every path into \(q,e_*\) has pairing at least \(49/50\)
+with its aligned retained value on the cap. The sum of the two
+half-speed middle contacts is at least
+\(s(49/100-\tau)\|A\|^2\) after full Haar integration, where
+\(\tau\le2^{-100}/s\) pays the cap complement.
+
+For the upper kernels, the summed norms of the path-mean
+accelerations are at most \(5\|A\|^2/8\), since the seven
+free current rotations have squared mass \(5\|A\|^2/2\) and
+each link occurs twice. At good exterior the quaternion kernel
+gradient is at most \(s/64+3\), because the upper means are
+within \(2\delta\) of identity. Its ambient Hessian is positive
+semidefinite. The upper contact is therefore at least
+\(-(5s/512+15/8)\|A\|^2\). The two contact bounds minus
+\(5s\|A\|^2/48\) are at least \(3s\|A\|^2/8\) for
+\(s\ge2^{22}\). Off the good exterior the direct contact is
+at least \(-7s\|A\|^2/4\) and the inner score variance at
+most \(s^2\|A\|^2\).
+
+Let \(B_{\rm leaf}\) be failure of the local test and use the exact
+exterior marginal for the sixteen integrated roots. At selected
+logarithm zero with a source on the current field, the signed
+comparison now reads
+\begin{align}
+ G''(0)\ \ge{}&
+ \left[\frac{3s}{8}
+     -\left(s^2+\frac{17s}{8}\right)\Xi(B_{\rm leaf})
+     +\frac23\right]\|A\|^2
+     -\mathbb E_\Xi D_{\rm src,leaf}
+     -\operatorname{Var}_\Xi(\mathbb E[S_{\rm leaf}\mid\xi]).
+ \label{eq:ym-leaf-compensated-exterior}
+\end{align}
+Here \(S_{\rm leaf}\) is the derivative of the transformed cost,
+including the source score. The source contact is differentiated
+along the actual current turn and the complementary gauge change.
+Gauge invariance of the selected kinetic energy expresses that
+derivative by the two half-turns on \(q,e_*\). At exact alignment
+their squared curl is \(3\|A\|^2\), as the two parallel links meet
+disjoint sets of six plaquettes each. The global comparison
+\(0\le E_{i,T}\le C_E S\), with both actions zero at alignment,
+therefore bounds the contact of \(\sigma_E\beta_i E_{i,T}\) there
+by \(3\sigma_E\beta_i C_E\|A\|^2\). The frozen calibration
+\(\sigma_E C_E\le\kappa/16\) and \(\beta_i\le\beta=s/4\)
+give \(3\kappa s\|A\|^2/64\) at this one configuration. The
+actual exterior expectation of the contact remains in the bound.
+
+The shifted score, contacts and exterior normalization come from
+the same partition. The linearized compensated inner variance is
+\(s\|A\|^2/18\). On retained sides 3 and 4 and depth three,
+the full-complement Fourier calculation gives compensated outer
+variance about \(0.33634s\|A\|^2\), below the new allowance
+\(3s\|A\|^2/8\). The corresponding raw variance of conditional
+means is about \(0.77493s\|A\|^2\).
+This calculation is a diagnostic of the compensated sufficient
+test. Its sourced nonlinear outer variance, multi-root
+extension and normalized regional activity remain open.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -61849,6 +62001,15 @@ negative pinned example and exterior bound in
 are analytic applications. Conditional rejection sampling checks
 the sign and derivative scales in the two aligned cases and the
 last-direction negative case.
+The same Lean module checks the leaf trial and its outgoing
+squared mass \(11/512\), its total aligned contact \(267/512\)
+and the exact block identity for cell-constant gauge gradients.
+The compact exterior variance lower bound
+\eqref{eq:ym-leaf-raw-outer-obstruction} and the signed comparison
+\eqref{eq:ym-leaf-compensated-exterior} are analytic.
+Exact rational path counts check the finite support of the trial
+across periodic seams. The two full-complement Fourier evaluations
+test the compensated variance at depth three.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

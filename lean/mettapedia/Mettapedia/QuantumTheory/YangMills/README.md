@@ -8184,6 +8184,15 @@ finer roots of one score row and a \(5/6\) gain in its earlier-field
 derivative bound under local mean alignment. An analytic pinned
 example has unit incoming lengths and strictly negative signed
 curvature, so the exterior comparison must retain orientation.
+The exact leaf gauge trial has outgoing contact \(11/512\) and
+total aligned contact \(267/512\). At identity retention, no source
+and each fixed depth of at least three, the analytic full-Haar
+outer variance of the raw score is asymptotically at least
+\(439/1536\) times \(s\|A\|^2\), uniformly in volume. This exceeds
+the previous separated allowance \(s\|A\|^2/6\). The exact
+compensated comparison retains the source and exterior variance
+under the same normalized law. Its depth-uniform payment remains
+open.
 
 [WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
 majorizes the mixed log-history Hessian entries divided by \(\beta\)

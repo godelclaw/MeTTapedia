@@ -2087,7 +2087,13 @@ row. The analytic full-Haar comparison integrates every finer root
 read by that row and bounds the older score-mean derivative when
 the means align. A negative signed Hessian at unit-length but
 oppositely oriented incoming means rules out a length-only bound
-over all pins.
+over all pins. A local gauge change preserves the full partition
+and gives two half-speed incoming rotations. Its contact geometry
+is verified in Lean. In the actual unsourced law at flat retention
+and fixed depth, the raw exterior variance exceeds the separated
+allowance at large inverse coupling, uniformly in volume. The
+shifted signed comparison keeps an explicit sourced variance
+and local failure term.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.
