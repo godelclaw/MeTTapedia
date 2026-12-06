@@ -164,6 +164,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonFlatKineticBounds
 import Mettapedia.QuantumTheory.YangMills.WilsonAxialMismatch
 import Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource
+import Mettapedia.QuantumTheory.YangMills.WilsonSeparatedSourcePressure
 import Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap
 
 
@@ -2365,6 +2366,8 @@ end Mettapedia
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource.alignmentLabel_score_budget
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource.pinnedAlignmentBad_le
 #check Mettapedia.QuantumTheory.YangMills.WilsonOutgoingBoundarySource.fixedLaw_marked_outgoingMoments_le
+#check Mettapedia.QuantumTheory.YangMills.WilsonSeparatedSourcePressure.cutoffCovariance_fisher_le_connected
+#check Mettapedia.QuantumTheory.YangMills.WilsonSeparatedSourcePressure.sharedLabelPair_integral_fst
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.quadratic_minimum
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.currentProfile_inverseFilter
 #check Mettapedia.QuantumTheory.YangMills.WilsonMatchedOverlap.left_pressure

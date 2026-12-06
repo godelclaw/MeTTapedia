@@ -5,6 +5,7 @@ Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryCollarConcentration
 import Mettapedia.QuantumTheory.YangMills.WilsonCollarWindingSource
+import Mettapedia.ProbabilityTheory.CutoffAvoidance
 
 /-!
 # Separating local weights in the full Wilson history
@@ -13,7 +14,9 @@ Hold the full support of a local reweighting before estimating a remote
 root-potential moment. The weight then stays outside the normalized
 conditional integral, so its amplitude does not enter the tail.
 The complete winding energy admits an explicitly priced split for two
-separated reset windows.
+separated reset windows. The cutoff difference in the two-replica
+connection estimate pays the Bernoulli divisor of a conditional score
+increment.
 -/
 
 noncomputable section
@@ -328,6 +331,126 @@ theorem replica_partition_products {Ω : Type*} [TopologicalSpace Ω] [CompactSp
     integral_add ((hP false true true false).const_mul e) (hP false false true true),
     integral_const_mul, integral_const_mul, hint, hint, hint, hint]
   ring
+
+section CutoffCovariance
+
+open Mettapedia.ProbabilityTheory.CutoffAvoidance (bernoulliFisher)
+open _root_.ProbabilityTheory (covariance)
+
+variable {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω]
+  [SecondCountableTopology Ω]
+
+/-- In the original product law, the absolute difference of two cutoff
+values costs at most twice the variance of the sampled binary label. -/
+theorem integral_cutoffDiff_le (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : C(Ω, ℝ)) (hG : ∀ u, G u ∈ Set.Icc (0 : ℝ) 1) :
+    let p := ∫ u, G u ∂μ
+    (∫ z, |G z.1 - G z.2| ∂μ.prod μ) ≤ 2 * p * (1 - p) := by
+  intro p
+  have hg := integrable_continuous_fun μ G.continuous
+  have hc : Integrable (fun u => 1 - G u) μ := (integrable_const _).sub hg
+  have hcomp : (∫ u, (1 - G u) ∂μ) = 1 - p := by
+    rw [integral_sub (integrable_const _) hg]
+    simp [p]
+  calc
+    _ ≤ ∫ z : Ω × Ω, G z.1 * (1 - G z.2) + (1 - G z.1) * G z.2 ∂μ.prod μ := by
+      apply integral_mono (integrable_continuous_fun _ (by fun_prop))
+        ((hg.mul_prod hc).add (hc.mul_prod hg))
+      intro z
+      change |G z.1 - G z.2| ≤ G z.1 * (1 - G z.2) + (1 - G z.1) * G z.2
+      have h₁ := mul_nonneg (hG z.1).1 (sub_nonneg.mpr (hG z.2).2)
+      have h₂ := mul_nonneg (sub_nonneg.mpr (hG z.1).2) (hG z.2).1
+      exact abs_le.mpr ⟨by nlinarith only [h₁], by nlinarith only [h₂]⟩
+    _ = _ := by
+      rw [integral_add (hg.mul_prod hc) (hc.mul_prod hg),
+        integral_prod_mul (μ := μ) (ν := μ) G (fun u : Ω => 1 - G u),
+        integral_prod_mul (μ := μ) (ν := μ) (fun u : Ω => 1 - G u) G, hcomp]
+      change p * (1 - p) + (1 - p) * p = _
+      ring
+
+/-- An exact switching estimate with the cutoff difference inside the
+connected mass pays the variance divisor of the next binary observation.
+Here `join` is the conditional probability of a connection for the
+replica pair. Degenerate label masses contribute zero. -/
+theorem cutoffCovariance_fisher_le_connected (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G S : C(Ω, ℝ)) (hG : ∀ u, G u ∈ Set.Icc (0 : ℝ) 1)
+    (join : Ω × Ω → ℝ) (hj : Measurable join) (hjoin : ∀ z, join z ∈ Set.Icc (0 : ℝ) 1)
+    {L : ℝ}
+    (hswitch : |covariance (fun u => G u) (fun u => S u) μ| ≤
+      L * ∫ z, |G z.1 - G z.2| * join z ∂μ.prod μ) :
+    bernoulliFisher (∫ u, G u ∂μ) (covariance (fun u => G u) (fun u => S u) μ) ≤
+      2 * L^2 * ∫ z, |G z.1 - G z.2| * join z ∂μ.prod μ := by
+  let ν := μ.prod μ
+  let p := ∫ u, G u ∂μ
+  let F (z : Ω × Ω) := |G z.1 - G z.2|
+  let A := ∫ z, F z * join z ∂ν
+  have hF : Integrable F ν := integrable_continuous_fun ν (by unfold F; fun_prop)
+  have hI : Integrable (fun z => F z * join z) ν := by
+    apply hF.mono' (hF.aestronglyMeasurable.mul hj.aestronglyMeasurable)
+    exact ae_of_all _ fun z => by
+      change ‖F z * join z‖ ≤ F z
+      have hFz : 0 ≤ F z := abs_nonneg _
+      rw [Real.norm_of_nonneg (mul_nonneg hFz (hjoin z).1)]
+      exact mul_le_of_le_one_right hFz (hjoin z).2
+  have hA : 0 ≤ A := integral_nonneg (fun z => mul_nonneg (abs_nonneg _) (hjoin z).1)
+  have hB : A ≤ 2 * (p * (1 - p)) := by
+    have h := integral_mono hI hF (fun z => mul_le_of_le_one_right (abs_nonneg _) (hjoin z).2)
+    exact h.trans ((integral_cutoffDiff_le μ G hG).trans_eq (by ring))
+  let c := covariance (fun u => G u) (fun u => S u) μ
+  change c^2/(p*(1-p)) ≤ 2 * L^2 * A
+  by_cases hp : p * (1 - p) = 0
+  · rw [hp, div_zero]
+    positivity
+  have hp' : 0 < p * (1 - p) := lt_of_le_of_ne (by linarith only [hA, hB]) (Ne.symm hp)
+  apply (div_le_iff₀ hp').mpr
+  have hsq : c^2 ≤ (L * A)^2 := by
+    rw [← sq_abs c]
+    exact pow_le_pow_left₀ (abs_nonneg c) hswitch 2
+  calc
+    _ ≤ (L * A)^2 := hsq
+    _ = L^2 * A * A := by ring
+    _ ≤ L^2 * A * (2 * (p * (1 - p))) :=
+      mul_le_mul_of_nonneg_left hB (by positivity)
+    _ = _ := by ring
+
+/-- Two independent draws conditional on the same cutoff labels recover
+the original one-copy law after averaging those labels. The integrands use
+the literal label probabilities, including at a zero label mass. -/
+theorem sharedLabelPair_integral_fst {ι : Type*} (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (J : Finset ι) (w : ι → C(Ω, ℝ)) (F : Ω → ℝ) (hF : Integrable F μ)
+    (hw : ∀ i ∈ J, ∀ u, 0 ≤ w i u) (hs : ∀ u, ∑ i ∈ J, w i u = 1) :
+    (∑ i ∈ J, ∫ z,
+      (w i z.1 * w i z.2 * F z.1) / (∫ u, w i u ∂μ) ∂μ.prod μ) =
+      ∫ u, F u ∂μ := by
+  have hterm (i : ι) (hi : i ∈ J) :
+      (∫ z, (w i z.1 * w i z.2 * F z.1) / (∫ u, w i u ∂μ) ∂μ.prod μ) =
+        ∫ u, w i u * F u ∂μ := by
+    simp_rw [show ∀ z : Ω × Ω, w i z.1 * w i z.2 * F z.1 = (w i z.1 * F z.1) * w i z.2 by
+      intro z; ring]
+    rw [integral_div, integral_prod_mul (μ := μ) (ν := μ) (fun u => w i u * F u) (w i)]
+    by_cases hz : (∫ u, w i u ∂μ) = 0
+    · have hzero := (integral_eq_zero_iff_of_nonneg (hw i hi)
+        (integrable_continuous_fun μ (w i).continuous)).mp hz
+      have hmul : (∫ u, w i u * F u ∂μ) = 0 := by
+        calc
+          _ = ∫ _u : Ω, (0 : ℝ) ∂μ := by
+            apply integral_congr_ae
+            filter_upwards [hzero] with u hu
+            simp only [hu, Pi.zero_apply, zero_mul]
+          _ = 0 := integral_zero Ω ℝ
+      simp [hz, hmul]
+    · exact mul_div_cancel_right₀ _ hz
+  have hI (i : ι) (hi : i ∈ J) : Integrable (fun u => w i u * F u) μ := by
+    apply hF.norm.mono' ((w i).continuous.measurable.aestronglyMeasurable.mul hF.aestronglyMeasurable)
+    exact ae_of_all _ fun u => by
+      have hle : w i u ≤ 1 := (single_le_sum (fun k hk => hw k hk u) hi).trans_eq (hs u)
+      change ‖w i u * F u‖ ≤ ‖F u‖
+      rw [norm_mul, Real.norm_of_nonneg (hw i hi u)]
+      exact mul_le_of_le_one_left (norm_nonneg _) hle
+  rw [sum_congr rfl hterm, ← integral_finsetSum J hI]
+  simp_rw [← sum_mul, hs, one_mul]
+
+end CutoffCovariance
 
 /-- A path that visits each forced window at most once spends the product
 of its window bounds. The row sum counts the next window, so the estimate
