@@ -2287,6 +2287,10 @@ collar with arbitrary exterior data. Paths through the exterior
 enter the bound through the two distances to that exterior. The
 signed Hessian retains a positive reserve on logarithmically
 buffered patches of polynomial size in the inverse coupling.
+The exterior transfer sum permits arbitrarily many separated
+regions and removes the bound on the number of selected roots.
+The original joint average pays arbitrary rough-region geometry
+at zero source and for a quantified range of source sizes.
 A strict period-two current and period-four
 and period-eight older trial gives a rough reference bulk even at flat
 retention. Lean checks the strict-cost implication for the full uncut

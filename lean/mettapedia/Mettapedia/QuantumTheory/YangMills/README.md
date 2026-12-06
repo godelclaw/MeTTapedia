@@ -8486,6 +8486,11 @@ covariance row and exterior contributions given by products of boundary
 weights. The manuscript applies it to the actual local Haar translation
 with arbitrary data outside the guarded region. It keeps the square of
 the sum of the boundary weights.
+`variance_weighted_sum_le_of_coupled_covariance_rows` permits a
+row- and column-bounded matrix between the exterior regions.
+`sum_matrix_geom_row_le` controls the row of its finite path series.
+The analytic Wilson application computes the step matrix from joint
+witness bounds on the actual exterior ports.
 
 [WilsonSelectedHistoryResponse.lean](WilsonSelectedHistoryResponse.lean)
 uses two-sided Haar translations of the free roots to compute the
