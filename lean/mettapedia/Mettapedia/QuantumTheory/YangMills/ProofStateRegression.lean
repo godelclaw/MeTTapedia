@@ -155,6 +155,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail
+import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature
 
 
 /-!
@@ -1252,7 +1254,12 @@ theorem small_field_node_checked_regression :
 #check WilsonGeneratedPeak.current_reflection_annular
 #check WilsonGeneratedPeak.current_peak_partition_lower_annular
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail.rooted_link_chord_le_of_curvature_mean
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail.rooted_link_chord_le_of_curvature
 #check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail.wilson_annular_shift_ratio_tail
+#check Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce.rootBlock_outgoing_force
+#check Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce.regional_force
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature.hasDerivAt_flat_outgoing_face
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature.hasDerivAt_flat_face_half_log_ratio
 #check WilsonFlatCollarForcing.changedField_mean_annulus
 #check WilsonFlatCollarForcing.exists_forcing_peak_partition_lower
 #check WilsonFlatCollarForcing.frameInput_flat

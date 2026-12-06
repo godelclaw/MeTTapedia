@@ -29,7 +29,7 @@ open SU2WilsonBlockPilot (SU2)
 open SU2WilsonAveragedBlock (Field)
 open SU2WilsonAveragedPaths (mean)
 open SU2WilsonAveragedRooted (RootIndex RootConfig rootedSection)
-open WilsonDyadicGeometry (doubleIndex blockField)
+open WilsonDyadicGeometry (doubleIndex blockField halfLink)
 open StrongCouplingCrossing (Link Plaquette holonomy linkAt)
 open SU2WilsonAveragedRegional (touching)
 open WilsonGeneratedPeak (current_reflection_annular distanceCost distanceCost_update jointPeakScale reflect reflect_update)
@@ -46,16 +46,15 @@ open SU2WilsonAveragedClassical (relativeLink meanDefect)
 open SU2WilsonAveragedCurvature (relativeLink_le meanDefect_le)
 open SU2WilsonAveragedKernel (pairing)
 
-/-- Physical plaquette and path-mean bounds give a pointwise link bound
-relative to the actual retained lift in the coordinate-tree gauge. -/
-theorem rooted_link_chord_le_of_curvature_mean (n : ℕ) {r s : ℝ} (hr : 0 ≤ r)
+/-- A physical plaquette cap and the outgoing discrepancy at this link's
+cell give a pointwise chord bound in the coordinate-tree gauge. -/
+theorem rooted_link_chord_le_of_curvature (n : ℕ) {r : ℝ} (hr : 0 ≤ r)
     (U : Field (doubleIndex n)) (V : Field n)
     (hcurv : ∀ p : Plaquette 4 (doubleIndex n),
       ‖quaternion (holonomy (fun i => U (linkAt p i)))-1‖ ≤ r)
-    (hmean : ∀ k : Link 4 n, ‖mean U k-quaternion (V k)‖ ≤ s)
     (l : Link 4 (doubleIndex n)) :
-    ‖quaternion (gaugeFix U l)-quaternion (referenceLift V l)‖ ≤ 69*r+s := by
-  have hs : 0 ≤ s := (norm_nonneg _).trans (hmean (0,0))
+    ‖quaternion (gaugeFix U l)-quaternion (referenceLift V l)‖ ≤
+      69*r+‖mean U (halfLink l)-quaternion (V (halfLink l))‖ := by
   have hc (p : Plaquette 4 (doubleIndex n)) :
       potential (holonomy (fun i => U (linkAt p i))) ≤ r^2/2 := by
     have h := (sq_le_sq₀ (norm_nonneg _) hr).mpr (hcurv p)
@@ -68,7 +67,8 @@ theorem rooted_link_chord_le_of_curvature_mean (n : ℕ) {r s : ℝ} (hr : 0 ≤
     rw [← norm_relative_chord, norm_quaternion_sub_one_sq]
     unfold relativeLink at h
     nlinarith only [h, sq_nonneg r]
-  have hB (k : Link 4 n) : ‖quaternion (B k)-quaternion (V k)‖ ≤ 46*r+s := by
+  have hB (k : Link 4 n) : ‖quaternion (B k)-quaternion (V k)‖ ≤
+      46*r+‖mean U k-quaternion (V k)‖ := by
     have hlen : ‖quaternion (B k)-mean U k‖ ≤ 46*r := by
       have h := meanDefect_le U (by positivity : 0 ≤ r^2/2) hc k
       have hm := SU2WilsonAveragedPaths.norm_mean_le U k
@@ -81,8 +81,9 @@ theorem rooted_link_chord_le_of_curvature_mean (n : ℕ) {r s : ℝ} (hr : 0 ≤
     calc
       _ ≤ ‖quaternion (B k)-mean U k‖+‖mean U k-quaternion (V k)‖ := by
         simpa only [dist_eq_norm] using dist_triangle (quaternion (B k)) (mean U k) (quaternion (V k))
-      _ ≤ _ := add_le_add hlen (hmean k)
-  have hL : ‖quaternion (referenceLift B l)-quaternion (referenceLift V l)‖ ≤ 46*r+s := by
+      _ ≤ _ := add_le_add hlen le_rfl
+  have hL : ‖quaternion (referenceLift B l)-quaternion (referenceLift V l)‖ ≤
+      46*r+‖mean U (halfLink l)-quaternion (V (halfLink l))‖ := by
     unfold referenceLift
     split_ifs
     · apply hB
@@ -94,6 +95,16 @@ theorem rooted_link_chord_le_of_curvature_mean (n : ℕ) {r s : ℝ} (hr : 0 ≤
       simpa only [dist_eq_norm] using
         dist_triangle (quaternion (gaugeFix U l)) (quaternion (referenceLift B l)) (quaternion (referenceLift V l))
     _ ≤ _ := by linarith only [add_le_add hl hL]
+
+/-- Uniform mean caps specialize the pointwise comparison. -/
+theorem rooted_link_chord_le_of_curvature_mean (n : ℕ) {r s : ℝ} (hr : 0 ≤ r)
+    (U : Field (doubleIndex n)) (V : Field n)
+    (hcurv : ∀ p : Plaquette 4 (doubleIndex n),
+      ‖quaternion (holonomy (fun i => U (linkAt p i)))-1‖ ≤ r)
+    (hmean : ∀ k : Link 4 n, ‖mean U k-quaternion (V k)‖ ≤ s)
+    (l : Link 4 (doubleIndex n)) :
+    ‖quaternion (gaugeFix U l)-quaternion (referenceLift V l)‖ ≤ 69*r+s :=
+  (rooted_link_chord_le_of_curvature n hr U V hcurv l).trans (add_le_add le_rfl (hmean _))
 
 private lemma regionalSource_midpoint (n j : ℕ) {s β t : ℝ} (hs : 0 ≤ s)
     (A : C(Field (doubleIndex (doubleIndex n)),ℝ)) (hA : ∀ U, 0 < A U)
