@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f6227679fdbc0f979059e55d6045242e143f9f73/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/11e735f2f4a537f36c01ae3053c3a1ceaa4793e8/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -52592,6 +52592,185 @@ on any fixed-size cavity. The term in
 \eqref{eq:ym-finest-averaged-minimum-shift} needs a statistical
 estimate on the pinned exterior under the induced law.
 
+\paragraph{Boundary holonomies in the sourced finest cavity.}
+\label{par:ym-finest-boundary-holonomies}
+One can absorb the distant curvature reads of the induced source
+into the same finest-law moment. Use the actual \(X\)-conditional
+at fixed \(Y\) in \eqref{eq:ym-induced-fine-fiber-increment}, with
+the added \(X\)-tilt set to zero. Its displacement estimate uses
+\(S_0=4J_1+64\sqrt{\Omega}\,T\), so the weighted row and column
+bounds give \(\|S_0\|\leq10^{-38}\). For
+\(R_0=(1-S_0 H_X)^{-1}\), they give \(\|R_0\|\leq2\) and
+\(\|R_0-1\|\leq3\cdot10^{-37}\). Bounds for mixed arrays here
+use rate \(\eta_X/2\) in finest units and \(\eta_X\) in
+\(X\) units. At a first-step center of norm at least one half,
+the difference of the sourced and original conditional means
+of the \(X\)-link is bounded by
+\[
+ 2^{13}/\sqrt{\beta}+(J_0 c(Y))_f,\qquad
+ J_0=\sqrt{C_D}R_0 S_0 L_D^Y+2048(R_0-1)L_N^Y .
+\]
+This follows from the sourced root-mean-square chord and the
+original Haar chord moment. The term from low means elsewhere
+uses the local curvature witness for \(I^Y\). At the tested
+link \(I^Y_f=0\). The row and column bounds of \(J_0\) are
+at most \(10^{-28}\).
+
+Differentiation of both first-step normalizers gives the same
+mean-difference identity as \eqref{eq:ym-induced-source-force},
+with \(\ell\) in place of \(\Lambda\). For a single finest
+link \(i\) changed from \(Y\) to \(Y'\) by chord \(d\),
+integrate this identity along a group arc of length at most
+\(2d\) if \(d\leq1/80\) and every affected initial mean has
+norm at least \(3/4\). These means stay of norm at least
+\(1/2\) by the path array \(L_Y\).
+Use \eqref{eq:ym-finest-induced-coordinate} for larger changes
+or an affected low mean. In the latter case the witness gives
+\(1\leq1024(T_Y\psi(Y))_i\) with
+\(T_Y=\mathbf1_{L_Y>0}^{\mathsf T} L_N^Y\).
+Thus, with \(a=2^{19}\), \(J_Y=8L_Y^{\mathsf T}J_0\) and
+\(\omega=1024\cdot10^{-90}\),
+\begin{equation}\label{eq:ym-finest-source-chord}
+ \beta^{-1}|\ell(Y')-\ell(Y)|
+ \leq 10^{-23}d^2+d\bigl(a/\sqrt\beta+(J_Yc(Y))_i\bigr)
+       +\omega(T_Y\psi(Y))_i .
+\end{equation}
+The two matrix sums for \(J_Y\) and \(T_Y\) are at most
+\(10^{-25}\) and \(10^6\), respectively. The quadratic
+term on the arc is bounded by
+\(16(L_Y^{\mathsf T}J_0H_Y)_{ii}d^2\), using the face-link
+incidence \(H_Y\). Both original sources and all Haar
+normalizers occur in this comparison.
+
+At each marked face \(p\) take the translate of the
+three-interval cube with that face strictly inside. Its free
+set \(I\) consists of the \(96\) edges with an interior
+endpoint. For the boundary data \(\xi\), let \(\tau_p(\xi)\)
+be the maximum chord of a boundary link from identity in the
+following boundary gauge. Use root paths along directions
+\(2,3,1\) on the bottom and then vertically up. At top
+vertices use \(2,3\) on the bottom, go up at \(x_1=0\), and
+finish in direction \(1\) on top. These paths only read
+pinned links. The new variables are the based holonomies of
+the root path, the edge and the reverse endpoint path.
+
+Each boundary chord is bounded by a sum of at most \(45\)
+boundary plaquette chords. A spatial link at an intermediate
+height slides down a vertical face strip in a common side
+before comparing bottom paths. A top spatial link slides
+along the top to \(x_1=0\) and then down that side. For the
+vertical seam at the top, interchange the direction-\(1\)
+and vertical paths in a common transverse side if there is
+one. If only \(x_1=3\) is on a transverse side, slide both
+paths to \(x_2=0\), then interchange them there. The two
+slides cost at most \(36\) plaquette swaps and the final
+interchange at most \(9\). Every swap compares ordered
+holonomies by a unitary multiplication of the corresponding
+face chord. Thus \(\tau_p\) is a continuous exterior
+observable, with no arbitrary gauge section needed.
+
+Fill the free links by identity to make the trial \(Y^0\) in
+this gauge. Write \(\psi_0=\psi(Y^0)\). Fix the vertical
+trees of any competitor by interior gauges and set
+\(D^2=\sum_{i\in I}d_i^2\) for its squared chords from this trial.
+Gauge covariance of the two kernels and invariance of the
+physical and based winding sources leave \(\ell\) invariant.
+In the reconstruction used above, a spatial link reads at
+most three vertical plaquettes and at most seven pinned
+links. The last vertical edge reads at most nine plaquettes
+and at most twenty-five pinned links by the top relation.
+Consequently \(D^2\leq3456 S_\square(Y)+120000\tau_p^2\),
+while \(S_\square(Y^0)\leq6912\tau_p^2\) and
+\(\psi(Y_p)\leq2D^2\).
+
+Replace the free links of \(Y^0\) one at a time by the
+competitor. At every mixed configuration the curvature chord
+is bounded by \(c(Y^0)+H_Yd\), and the potential by
+\(2\psi_0+(H_Yd)^2\). Sum
+\eqref{eq:ym-finest-source-chord}, using
+\(\|H_Y\|_{2\to2}\leq6\) and the two matrix bounds. The
+induced cost change divided by \(\beta\) is at most
+\[
+ 10^{-22}D^2+bD+2\omega\sum_{i\in I}(T_Y\psi_0)_i,\qquad
+ b=\|\mathbf1_I(a/\sqrt\beta+J_Yc(Y^0))\|_2 .
+\]
+Weighted Cauchy--Schwarz gives
+\(b^2\leq 192a^2/\beta+
+4\cdot10^{-25}\sum_{i\in I}(J_Y\psi_0)_i\).
+In the actual cavity \(A_{\xi,0}\), the physical coefficients
+are at least \(1-1/4096\). With \(v=2^{-15}\), the preceding
+bounds yield
+\[
+ A_{\xi,0}(Y)-v\beta\psi(Y_p)\geq A_{\xi,0}(Y^0)
+ +\beta\bigl(3D^2/16384-bD-7000\tau_p^2
+             -2\omega\textstyle\sum_{i\in I}(T_Y\psi_0)_i\bigr).
+\]
+The normalized cavity mean follows by
+\path{haar_cavity_expectation_le_of_quadratic_lower}
+in \ymlean{WilsonErasureCutRestoration}. This completes the
+square at price at most \(2048\beta b^2\) and uses the
+entropy bound of \eqref{eq:ym-finest-cavity-minimum-ratio}.
+The same lower comparison and \(m_\xi(0)\leq A_{\xi,0}(Y^0)\)
+bound the classical minimum shift by
+\(\beta(7000\tau_p^2+2\omega\sum_{i\in I}(T_Y\psi_0)_i+
+2048 b^2)\).
+
+In the actual \(\nu_{\lambda,h}\), set
+\(U_*=\max_z\beta\mathbb E\psi(Y_z)\) and
+\(W_*=\max_p\beta\mathbb E\tau_p^2\).
+On faces disjoint from \(I\), the trial potential equals the
+actual exterior potential. On faces that meet \(I\) the
+trial potential is at most \(8\tau_p^2\).
+After averaging the conditional mean, the distant curvature
+terms therefore cost at most
+\(96(8192\cdot10^{-50}+2\omega\cdot10^6)(U_*+8W_*)/v\).
+Absorb its \(U_*\) part, whose coefficient is below \(10^{-38}\).
+The result is
+\begin{equation}\label{eq:ym-finest-boundary-holonomy-debit}
+ (1-10^{-38})U_*
+ \leq\frac{4096\cdot96 a^2}{v}
+     +\frac{7001}{v}W_*
+     +\frac{96}{v}\bigl(5/2+16\log(1+54\beta)\bigr).
+\end{equation}
+The constants precede the volume, \(\beta>0\), both source
+patterns and \(0\leq h_z\leq1/4096\). Only the finite
+boundary holonomy moment \(W_*\) remains in this estimate.
+A direct bound of \(\tau_p^2\) by \(4050\) times the sum over
+the \(648\) boundary faces gives \(W_*\leq2624400U_*\).
+This bound is too large to absorb into the left-hand side.
+A bound of order \(1+\log^2(1+\beta)\) for that moment fits
+the auxiliary \(p(\beta)^2/16\) budget after raising the
+floor. The required distribution of boundary holonomies is
+under the full sourced finest law. The bare-box estimate
+of Bhattacharjee et al.~\cite[Theorem 35]{bhattacharjeeYMweakv2}
+averages all faces of a growing box and does not give this
+fixed-boundary moment.
+
+The spatial load can also be retained. Write
+\(u_p=\beta\mathbb E\psi(Y_p)\), \(w_p=\beta\mathbb E\tau_p^2\),
+and let \(A_{pi}=1_{i\in I_p}\) be the face-to-cavity link
+incidence. With \(C_\beta\) the two terms in
+\eqref{eq:ym-finest-boundary-holonomy-debit} independent of
+\(W_*\), the proof gives, componentwise,
+\[
+ u\leq C_\beta\mathbf1+(7001/v)w+Ru,\qquad
+ R=v^{-1} A\bigl(8192\cdot10^{-25}J_Y+2\omega T_Y\bigr).
+\]
+For each fixed link there are at most twenty-four free placements
+of its direction in the cube and six possible marked face
+directions. The column bound of \(A\) is therefore \(144\).
+Every read of \(A\) is within three finest sup units. At the
+smaller of the existing finest rate and \((\log 2)/3\),
+both weighted sums of \(R\) are below \(10^{-38}\).
+Thus \((1-R)^{-1}\) has both weighted sums at most two.
+For a nonnegative load \(l\), transpose this inverse onto
+\(l\) to bound \(\sum_p l_p u_p\) by a constant and the
+boundary moment with the transported load. In
+\eqref{eq:ym-induced-fine-debit}, take \(l=w_0\) and
+integrate the mean bound along the physical tilt \(h=t w_0\).
+This preserves the support weight and leaves the boundary
+moments under the same interpolated sourced law.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -61254,6 +61433,13 @@ entropy and mean comparison underlying
 and constant-flux cavity are analytic arguments. Integer tests
 on cubes of sides \(3,4,5,6\) check the fixed-boundary axial curl
 reconstruction and the cancellation of the signed flux force.
+\path{haar_cavity_expectation_le_of_quadratic_lower} checks
+the absorption of a linear force by a positive quadratic
+cost at a fixed comparison field. Equations
+\eqref{eq:ym-finest-source-chord}--\eqref{eq:ym-finest-boundary-holonomy-debit}
+are analytic applications with the two induced source terms
+present. Exact ordered path swaps check the fixed boundary
+gauges on cubes of sides \(3,4,5,6\).
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization

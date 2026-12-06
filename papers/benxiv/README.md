@@ -2063,6 +2063,10 @@ shift and charges a logarithmic Haar entropy per free link. It
 reduces the outgoing mass estimate to an averaged shift under the
 exact sourced exterior law. A fixed nonflat flux exterior gives a
 linear-in-\(\beta\) shift at every fixed cavity size.
+The two-kernel source force gives a quadratic comparison in the
+three-interval cavity. The distant curvature contribution is
+absorbed into the actual finest-law moment, leaving a statistical
+estimate for the explicit boundary holonomies under that law.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

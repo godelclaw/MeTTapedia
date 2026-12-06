@@ -5521,6 +5521,13 @@ finest-law moment reduces to an average of this shift under
 the actual sourced exterior marginal. An explicit constant-flux
 exterior forces a shift of order \(\beta\) on any fixed-size
 cube, even with a nonzero allowed integrated source.
+The same module checks the normalized mean bound when the
+perturbed cost has a quadratic lower comparison with a linear
+force. For the actual two-kernel source, a three-interval
+cavity absorbs the distant curvature reads with coefficient
+below \(10^{-38}\) in the finest-law moment. The remaining
+boundary term is the mean squared chord of explicit based
+holonomies in the sourced exterior law.
 A rational Cartan trial has force in
 `(19/100, 1/5)` per cell at erasure parameter `987/1000`. An analytic
 localization integrates both conjugate neighborhoods over full group
