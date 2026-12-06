@@ -1929,6 +1929,11 @@ use this charge in the shared exterior law, which pays
 products of normalized regional outgoing moments without a source-rate
 loss in the number of regions. The manuscript also gives a four-response
 bound for normalized outgoing cutoff densities at fixed depth.
+[Overlapping Wilson slabs](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonMatchedOverlap.lean)
+have a strict fourth-order matched normalization pressure despite
+agreement of the full quadratic minima. The manuscript characterizes
+the fixed-geometry moment threshold under the common actual law
+and gives a witness that excludes all sufficiently high orders.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to

@@ -5304,6 +5304,12 @@ zero means. `fixedLaw_marked_outgoingMoments_le` bounds products of the
 exact conditional source ratios in their common exterior law at a
 single source rate, with arbitrary overlaps among held sets and
 distinct outgoing rows. The entropy and rate depend on history depth.
+[WilsonMatchedOverlap](WilsonMatchedOverlap.lean) checks the full
+quadratic minimizers and strict positive fourth-order pressure
+coefficients for two overlapping current slabs, their union, and
+their intersection. The compact Haar comparison in the manuscript
+uses the original matched ratios and exposes a high-order moment
+obstruction in the actual common exterior law.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1eb5c9d224ca8f473355925bf56ea7a6ab7d168f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1eb5c9d224ca8f473355925bf56ea7a6ab7d168f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02b35f2a2e8c94c5da657241f83d660b1211b30c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02b35f2a2e8c94c5da657241f83d660b1211b30c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -56976,6 +56976,247 @@ the identical sourced exterior law remains open. The resulting
 regular-boundary supremum, weighted activity construction, and
 signed Hessian reserve require that joint comparison.
 
+\paragraph{Fourth-order pressure of the matched overlap.}
+\label{par:ym-matched-overlap-quartic}
+Use the first Wilson marginal \(W_1\) on the current torus of
+side twelve, the older side twenty-four, and the next side six.
+Both kernels have width \(4\beta\), the next field is one, and
+the selected source is zero. Set \(E=\operatorname{integerEnergy}
+(0,\mathrm{univ})\) and use \(\beta'=\beta\) in the reference.
+The common outgoing factor is the exact normalized kernel \(K\).
+In the rooted current chart take \(B_1=\{1,2\}\) and \(B_2=\{2,3\}\)
+in the next first coordinate. For any one of these sets, their
+union, or their intersection, \(D_B\) frees the non-tree current
+links with at least one endpoint in those cells. The free masks
+commute with union and intersection since no link directly
+connects the two exclusive cell layers.
+
+Fix a unit imaginary quaternion \(I\) and write an axial field
+of profile \(u\) at amplitude \(a\) as \(\exp(a u(x_0)I)\) in
+direction one and one otherwise, before a site gauge change.
+On the current sites \(2x+\epsilon\), apply the gauge
+\[
+ g_u(2x+\epsilon)=
+ \exp\left(aI\left[\epsilon_1 u(2x_0+\epsilon_0)
+             -\tfrac14\big(u(2x_0)+u(2x_0+1)\big)\right]\right).
+\]
+Denote the result by \(\widehat U_a(u)\). The formula makes the
+increasing-coordinate tree connectors equal one. On an axial
+field the direction-one mean is the average of the two phases
+\(\exp(2a u(2x_0+\epsilon_0)I)\). In direction zero before the gauge
+it is one half plus one quarter times each of the phases
+\(\exp(a [u(2x_0+\epsilon_0)-u(2x_0+2+\epsilon_0)]I)\).
+The gauge cancels the first-order phase of the latter mean, and
+in the other two directions the means are one.
+
+Use the common trial \(U^0=\widehat U_a(b)\), with \(b=1\) on
+the current pair \(\{10,11\}\) and \(b=0\) elsewhere. The two
+outer neighboring cell layers of the union have zero profile.
+Every link in \(D_B\) is one at this trial, for all four choices
+of \(B\). Hence \(U^0\) is exactly the erased-free trial for each
+fiber with its complement fixed at \(U^0\), including the held
+links that touch the common collar. The prescribed field need
+not have small curvature far from the masks on a thermal scale.
+For each fiber keep the literal multiplier
+\begin{equation}\label{eq:ym-overlap-exact-ratio}
+ \begin{split}
+ L_{B,\beta}&=\frac{Z_{A,B}}{\Lambda_B Z_{R,B}},
+ \qquad \Lambda_B=W_1(U^0)e^{\beta E(U^0)},\\
+ Z_{A,B}&=\int W_1(U)K\,dH_{D_B},
+ \qquad Z_{R,B}=\int e^{-\beta E(U)}K\,dH_{D_B}.
+ \end{split}
+\end{equation}
+The fixed retained field and all earlier integrations are the
+same across these comparisons.
+
+\emph{The classical fourth-order difference.}
+Let \(\Delta h(x)=2h(x)-h(x-1)-h(x+1)\) on the cycle of length
+twelve and \(\mathcal M=(1+\Delta/8)^{-1}\). For a current profile
+\(u=h+\Delta h/8\), the older stationary linear profile is
+\(v(2x)=(3h(x)+h(x-1))/8\),
+\(v(2x+1)=(3h(x)+h(x+1))/8\). The fourth-order coefficient of the
+actual older minimum, per current transverse site, is
+\begin{equation}\label{eq:ym-overlap-actual-quartic}
+ \begin{gathered}
+ F_A(h)=\sum_x\left[-\frac{d_x^4+e_x^4}{3}
+                        -\frac{r_x^4}{6}-d_x^2r_x^2\right],\\
+ d_x=\frac{h(x+1)-h(x-1)}8,\qquad
+ e_x=\frac{h(x+1)-h(x)}4,\qquad
+ r_x=-\frac{\Delta h(x)}4 .
+ \end{gathered}
+\end{equation}
+Indeed the two consecutive older curl angles are \(a d_x\) and
+\(a e_x\). The older transverse volume is eight times the current
+one, so these Wilson terms contribute
+\(8(1-\cos(a d_x))+8(1-\cos(a e_x))\).
+The incoming direction-one kernel has group cost
+\(4\cos(a d_x)(1-\cos(a r_x))\) for small \(a\).
+The same connector gauge for \(v\) cancels the first-order phase
+in direction zero. There the imaginary part is \(O(a^3)\) by
+conjugation parity, the real part stays positive, and
+\(\|M\|-\operatorname{Re}M=(\operatorname{Im}M)^2/
+(\|M\|+\operatorname{Re}M)=O(a^6)\) in the Cartan plane.
+The remaining directions give zero cost. These expansions give
+\eqref{eq:ym-overlap-actual-quartic}.
+
+The quadratic calculation is on all older modes. Connector
+linearizations add a site gradient to the two-link average.
+Its pairing with the axial direction-one residual is zero by
+translation along direction one. The gauge cancels the other
+linear residuals. The older Euler equation is the one in
+\ymlean{WilsonAxialBoundary}. At \(a=0\) the whole-group classical
+rooted barrier gives the identity as the unique minimum, and
+its Hessian on free noise is positive. At this fixed geometry
+compactness puts all minima into a small log chart as \(a\to0\).
+The implicit function theorem at the positive Hessian gives a
+unique analytic stationary point there. This is the interior
+positive-Hessian case of the stationary perturbation method
+in \cite[Sections~5.2--5.3]{bonnans-shapiro-perturbations}.
+Conjugation by the
+Cartan circle fixes it by uniqueness. Conjugation reversing
+\(I\) makes the Cartan log of the minimum odd in \(a\). Thus a
+Cartan trial with the correct stationary tangent differs from
+the minimizer by \(O(a^3)\). Its value differs by \(O(a^6)\)
+by stationarity and bounded second derivatives.
+
+In the completed reference every integer connector commutes
+with the axial curvature. The only nonzero curvature chord is
+\(c_x=\exp(a\,g_x I)-1\), where \(g_x=u(x+1)-u(x)\).
+The Fourier coefficient on the axial plane is \(\mathcal M\):
+the nonconstant modes follow from the same quadratic Schur
+recurrence and the constant mode has coefficient one by
+\path{coefficient_one_of_gradient_zero}. Periodizing all the
+integer coefficients gives the reference energy per transverse
+site as \(\tfrac12\langle \operatorname{Re}c,\mathcal M
+\operatorname{Re}c\rangle+\tfrac12\langle \operatorname{Im}c,
+\mathcal M\operatorname{Im}c\rangle\). The explicit Wilson reserve
+adds its part of this coefficient because
+\(\|c_x\|^2=2(1-\cos(a g_x))\). In particular the fourth-order
+coefficient retains the real component starting at order two:
+\begin{equation}\label{eq:ym-overlap-reference-quartic}
+ F_R(h)=\tfrac18\langle g^2,\mathcal M g^2\rangle
+            -\tfrac16\langle \nabla h,g^3\rangle .
+\end{equation}
+Here self-adjointness and \(\mathcal M g=\nabla h\) are used.
+The use of commuting test configurations leaves the full
+non-Abelian definition of \(E\) unchanged.
+
+\emph{The joined fibers and the exterior moment.}
+Write \(m\) for the actual incoming classical minimum, \(k\)
+for the outgoing classical kernel cost, and \(M_{A,B},M_{R,B}\)
+for the minima of \(m+k,E+k\) on \(D_B\) with the actual pins.
+Uniformly on the compact exterior parameter space at this
+fixed geometry, the exact normalized Wilson kernels differ
+from their scaled classical costs by \(O(\log(2+\beta))\),
+by \path{kernelCorrection_le_log}. Uniform convergence of
+scaled log partitions to minus the corresponding minima
+then follows from a compact Laplace comparison. For any
+fixed error tolerance, continuity gives a common small ball
+about each minimizer on which that tolerance holds. The
+product Haar mass of such a ball has a positive uniform lower
+bound. The upper bound uses the minimum itself. This includes
+zero means and the older integral defining \(W_1\). In particular
+\[
+ \beta^{-1}\log L_{B,\beta}\ \longrightarrow\
+ \Gamma_B=M_{R,B}-M_{A,B}+m(U^0)-E(U^0).
+\]
+
+For the four actual fibers, \(\widehat U_a(u_B)\) has the correct
+stationary tangent, where \(u_B=h_B+\Delta h_B/8\) satisfies the
+specified holds and
+\(\Delta h_B(x)+(u_B(x)+u_B(\operatorname{mate}(x)))/2=0\)
+on the free layers. This is \path{quadratic_minimum} in
+\ymlean{WilsonMatchedOverlap}. Indeed the current direction-one
+residual pairs to zero with every connector gradient, as in the
+older calculation. Directions other than one have zero linear
+outgoing residual in the displayed gauge. The gauge uses only
+the pair at its own endpoint cell. On links with both endpoints
+outside \(B\) it agrees with the prescribed gauge of \(b\).
+The common Hessian of \(m\) and \(E\) is the incoming Schur
+form, and both full current costs have positive Hessian after
+adding the outgoing term in the rooted chart. Their global minima
+are the unique analytic Cartan branches for small \(a\), by the
+same compactness and stationarity argument. The two stationary
+points differ by \(O(a^3)\). Subtracting their values therefore
+uses the quartic defect on their common linear stationary
+profile. With \(A_\perp=12^3\), \(h_0=\mathcal M b\), and
+\(D_4=F_A-F_R\), this gives
+\begin{equation}\label{eq:ym-overlap-quartic-pressure}
+ \Gamma_B/A_\perp
+       = a^4\,\gamma_B+O(a^6),\qquad
+ \gamma_B=D_4(h_0)-D_4(h_B).
+\end{equation}
+In \ymlean{WilsonMatchedOverlap}, the cyclic inverse filter
+and all four stationary profiles are verified over the rationals.
+Each of the two slab coefficients exceeds \(49/10^7\). The
+intersection coefficient exceeds \(10^{-9}\), the union
+coefficient exceeds \(986/10^8\), and the mixed coefficient obeys
+\[
+ \gamma_{B_1\cup B_2}+\gamma_{B_1\cap B_2}
+                  -\gamma_{B_1}-\gamma_{B_2} > 37/10^9 .
+\]
+Thus for arbitrarily small fixed positive amplitudes the two
+pointwise matched ratios and the mixed ratio all have positive
+pressure at speed \(\beta\). An uncharged thermal-size bound
+fails at these common pins even though the trial is aligned on
+both masks and on their immediate held boundary.
+
+For general exterior values let \(\Gamma_B(U)\) use the holds
+read from \(U\), resetting just the free roots in its trial.
+Under the full actual posterior \(\pi_{\beta}\) at next field
+one, the same uniform convergence proves
+\begin{equation}\label{eq:ym-overlap-common-law-pressure}
+ \lim_{\beta\to\infty}\frac1\beta\log
+  \mathbb E_{\pi_\beta}\big[(L_{B_1,\beta}L_{B_2,\beta})^q\big]
+ = \max_U\left[q\big(\Gamma_{B_1}(U)+\Gamma_{B_2}(U)\big)
+                            -m(U)-k(U)\right]
+ \qquad(q>0).
+\end{equation}
+The all-free minimum of \(m+k\) is zero. At \(\widehat U_a(b)\)
+its cost divided by \(A_\perp\) is \(c_0 a^2+O(a^4)\), where
+\(c_0=86819/48015\) by \path{trial_quadratic_cost}. On this
+trial the maximand is positive for any fixed
+\(q>2c_0/[(49/10^7)a^2]\) once the positive amplitude is chosen
+sufficiently small. This gives a same-law obstruction at high
+moment order. At a fixed \(q\) and a sufficiently small amplitude
+the quadratic exterior cost dominates this particular quartic
+gain. At this fixed geometry the zero-pressure orders can also
+be specified exactly. Put \(G=\Gamma_{B_1}+\Gamma_{B_2}\) and
+\[
+ q_{\mathrm{crit}}=\min_{U:\,G(U)>0}\frac{m(U)+k(U)}{G(U)} .
+\]
+The two matched Hessians on the full current chart agree at
+identity. The analytic minimization with any sufficiently small
+held data therefore gives \(G=O(\|u\|^3)\) in logarithms \(u\)
+there, including non-Cartan data. The true rooted quadratic
+gap gives \(m+k\geq c\|u\|^2\) near identity, and its sole
+rooted zero is identity. Consequently the ratio diverges at
+identity through \(G>0\), and also at any other point with
+\(G=0\) approached through \(G>0\). Compactness and the positive
+trial prove that the minimum is attained and is strictly
+positive and finite. Equation~\eqref{eq:ym-overlap-common-law-pressure}
+has zero rate precisely for \(0<q\leq q_{\mathrm{crit}}\).
+There is an \(O(1+\log\beta)\) error in the \emph{unscaled}
+log moment after subtracting \(\beta\) times the maximum in
+\eqref{eq:ym-overlap-common-law-pressure}, at fixed geometry
+and \(q\). In fact each classical cost is Lipschitz on the
+finite products of groups in the chord metric. The reference
+uses the summable first length moment of the complete ordered
+words. Taking a minimum over a fixed Haar fiber preserves
+uniform Lipschitz bounds in the held variables. For a cost
+with Lipschitz constant \(C\), use a ball of radius
+\((\beta(1+C))^{-1}\) about its minimizing point in the
+compact Laplace bound. In a product of \(N\) groups this has
+Haar mass at least \(c[\beta(1+C)]^{-3N}\). This pays the
+error for the incoming and regional partitions, and then the
+exterior integral. All original radial corrections have the
+same logarithmic error at this fixed geometry.
+Thus \(q_{\mathrm{crit}}>1\) is the threshold for a
+subexponential moment bound at some H\"older order on this
+geometry. The useful order bound uniform in geometry, with
+the connected weights and boundary contacts, remains open,
+as does the signed reserve.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -67696,6 +67937,13 @@ normalized marked chord price and the fixed-law product estimate
 of the positive envelope, cutoff contacts and first-generated
 winding-source specialization are analytic consequences.
 
+\ymlean{WilsonMatchedOverlap} proves the full quadratic minimum
+on the common slab fibers and verifies the exact inverse filter
+and rational fourth-order coefficients in
+\eqref{eq:ym-overlap-quartic-pressure}. The expansion of the
+classical Wilson minima and the fixed-geometry moment criterion
+\eqref{eq:ym-overlap-common-law-pressure} are analytic.
+
 \ymlean{WilsonGeneratedSourceEntry} proves \path{doubled_rate_budget},
 \path{short_source}, \path{integer_source}, \path{short_partition},
 \path{marked_noise}, \path{marked_physical_bad}, \path{thermal_noise}
@@ -69129,6 +69377,11 @@ IEEE Transactions on Computers \textbf{66} (2017), 1281--1292.
 \emph{On a theorem of Danskin with an application to a theorem of Von Neumann--Sion},
 Nonlinear Analysis \textbf{24} (1995), 1163--1181.
 \url{https://doi.org/10.1016/0362-546X(94)00186-L}.
+\bibitem{bonnans-shapiro-perturbations}
+J.~F.~Bonnans and A.~Shapiro,
+\emph{Optimization problems with perturbations: a guided tour},
+SIAM Review \textbf{40} (1998), 228--264.
+\url{https://doi.org/10.1137/S0036144596302644}.
 \bibitem{abdesselam-rivasseau-forest} A.~Abdesselam and V.~Rivasseau,
 \emph{Trees, forests and jungles: a botanical garden for cluster expansions},
 Theorems~III.1 and IV.5 and Section~V.A. Theorem~III.1 differentiates
