@@ -2017,6 +2017,10 @@ and flat wholly held plaquettes. The exact exterior average gives a raw price th
 responses for a fixed free mask and logarithmically bounded source
 load, with both sources in the actual tilted law. The signed sector
 sum and uniform comparison across unrestricted source sets are open.
+The original third Wilson marginal pays the local cutoff debit when
+the reverse conditionals carry an arbitrary source span. The exact
+outgoing density change reduces the remaining fully tilted estimate
+to a mixed source covariance integral.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

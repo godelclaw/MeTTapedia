@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4c1a8f79f4b0c17b384875db19f14b9824426feb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6975eca822f9de0a8a78b53d42809c6570cff3b4/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -50721,6 +50721,182 @@ reference divisors, sources of arbitrary total support and
 mixed conditional scores. The exterior average and the
 prescribed-slot norm leave those obligations explicit.
 
+\paragraph{Retained density change for a sourced reverse mark.}
+\label{par:ym-sourced-reverse-original-marginal}
+Let \(W_A=W_2\exp(Q+\beta\sum_q\zeta_q c_q^2)\), with the
+same complete winding source \(Q=t\beta' E_{j,T}\) and
+\(0\leq t\leq\sigma_E\), \(0\leq\beta'\leq\beta\) and
+\(0\leq\zeta_q\leq z_*\). Take \(\beta>0\) and keep the original three widths
+\(4\beta\). Write \(Z_A^+(V)=\int W_A(U)K_{4\beta}(V\mid U)\,dH(U)\)
+and use \(Z_0^+\) for its zero-source version. Let \(\pi_{A,V}\)
+be the normalized full reverse law with density
+\(W_A K_{4\beta}(V\mid\cdot)/Z_A^+(V)\). Its older histories
+can equivalently be kept in the same independent rooted Haar
+coordinates. The original outgoing probability \(\zeta_0\) has
+density proportional to \(Z_0^+\). Define
+\[
+ R_A(V)=\frac{Z_A^+(V)}{Z_0^+(V)}
+             \frac{\int W_2\,dH}{\int W_A\,dH},
+ \qquad d\widehat\mu_A(V,U)=d\zeta_0(V)\,d\pi_{A,V}(U).
+\]
+All partitions are positive. Exact kernel normalization gives
+\begin{equation}\label{eq:ym-sourced-retained-density-change}
+ d\zeta_A=R_A\,d\zeta_0,\qquad d\mu_A=R_A\,d\widehat\mu_A .
+\end{equation}
+This density change is retained when some current roots are
+projected to exterior variables. The ratio still reads \(V\)
+and the two global partitions. Lean proves the first equality
+as a measure identity and gives the corresponding fine marked
+integral in \path{outgoingLaw_eq_withDensity} and
+\path{integral_fineLaw_eq_outgoing_weighted} in
+\ymlean{WilsonVaryingTrialSource}.
+
+\emph{The local debit with all current roots free.}
+The root-moment part of
+\eqref{eq:ym-reverse-guarded-root-budget}, with no held roots,
+extends to arbitrary \(V\) for both sources. Here only its
+full-group shell proof is used. On a maximizing shell \(B_r\)
+of stride \(l\) and growth factor \(\lambda\), erase its roots
+with the exterior fixed. The two
+\path{fixedCost_sub_reference_lower} and
+\path{fixedCost_sub_reference_upper} comparisons apply at
+every retained field. Their reference debit reads inherited
+plaquettes within a fixed projected radius of \(B_r\).
+In the winding estimate keep their actual potentials in the
+radius sums of \eqref{eq:ym-sourced-curvature-growth}.
+Each inherited plaquette is flat or carries its projected
+ancestor holonomy. At fixed history length there are boundedly
+many reads over an ancestor. For a read within \(\rho+R_0\)
+of a root \(i\), the growing-shell factor \(e^{-\eta_g\rho}\)
+is at most \(e^{\eta_g R_0}e^{-\eta_g d_0(i,y)}\).
+Thus both reference debits are bounded by a fixed multiple
+of \(D_r=\sum_{i\in B_r,y}e^{-\eta_g d_0(i,y)}\psi(V_y)\).
+The physical source varies only on faces reading an erased
+current root and has the same reference row. Its free mass
+cost is at most \(1024z_*\beta M_{B_r}\), as in the
+guarded comparison. The short exterior and the complete
+winding source spend at most \(c\beta M_{B_r}/16\) each.
+With \(1024z_*\leq c/32\) and \(\sigma_g=c/16\), the
+remaining precision pays both the shell tail and the
+factorwise Haar integrals on the same variables.
+
+For \(M_S\geq m\) the resulting normalized shell integral
+is bounded by \(\exp(K|B_r|+\beta C_D D_r-\beta c\lambda^r m/4)\)
+with fixed \(K,C_D\). Choose
+\(a_0\leq\min(\eta_g/2,\log\lambda/l)\).
+The projected volume count gives \(|B_r|\leq\Gamma_0\lambda^r|S|\)
+and \(D_r\leq\Gamma_1\lambda^r b_S(V)\), where
+\(b_S(V)=\sum_{i\in S,y}e^{-a_0d_0(i,y)}\psi(V_y)\).
+The latter follows by writing each shell root within \(lr\) of
+a tested root, using \(e^{a_0lr}\leq\lambda^r\) and summing the
+remaining exponential row. For nonempty \(S\) put
+\(E_0=K\Gamma_0+1+(\lambda-1)^{-1}\) and
+\(m=8(E_0|S|+\beta C_D\Gamma_1 b_S)/(c\beta)\).
+The high-mass shell sum is at most one by
+\(\lambda^r\geq1+r(\lambda-1)\). The low-mass contribution
+is at most \(\exp(\sigma_g\beta m)\).
+This proves
+\[
+ \log\mathbb E_{\pi_{A,V}}e^{\sigma_g\beta M_S}
+ \leq C(|S|+\beta b_S(V)),
+ \qquad C=1+\max(E_0,C_D\Gamma_1).
+\]
+The empty-set bound is equality. The shell integration stays on
+whole groups with arbitrary \(V\).
+
+Let \(S\) be the current free roots read by \(P_M\).
+There are at most \(24|M|\). Let \(n_M(y)\) count the
+marked faces inherited from each outgoing face \(y\)
+in the aligned lift \(U^0(V)\).
+We have \(n_M(y)\leq16\) and \(\sum_y n_M(y)\leq6|M|\).
+\path{markedCurvature_le_reference_add_chordDisplacement}
+and the six-face link incidence give
+\(J_M(U)\leq4\sum_y n_M(y)\psi(V_y)+96M_S\).
+Set
+\[
+ L_M(y)=4n_M(y)+\frac{96C}{\sigma_g}\sum_{i\in S}e^{-a_0d_0(i,y)},
+ \qquad h_0=\frac{2304C}{\sigma_g}.
+\]
+If \(\mathcal V\) uniformly bounds the exponential row on the
+outgoing sites at rate \(a_0\), then
+\(L_M(y)\leq h_\infty=64+6144C\mathcal V/\sigma_g\) and
+\(\sum_y L_M(y)\leq h_1|M|\) for \(h_1=24+13824C\mathcal V/\sigma_g\).
+The column bound uses at most \(64\) current link reads per
+outgoing site, and the sum over \(y\) has six face planes
+at each site. Choose \(0<v\leq\min(\sigma_g/96,u_3/h_\infty)\).
+The fractional moment of \(M_S\) and
+\eqref{eq:ym-third-outgoing-source} give
+\begin{equation}\label{eq:ym-sourced-projected-increment}
+ \begin{split}
+ \mathbb E_{\pi_{A,V}}e^{v\beta J_M}
+   &\leq \exp\bigl[vh_0|M|+v\beta\textstyle\sum_y L_M(y)\psi(V_y)\bigr],\\
+ \mathbb E_{\widehat\mu_A}e^{v\beta J_M}
+   &\leq \exp\bigl[v(h_0+H_3 h_1/u_3)|M|\bigr].
+ \end{split}
+\end{equation}
+The second integration is \path{averaged_sourced_projection_le}.
+The rate and constants precede the volume, field, mark set and
+both source selections. The estimate holds for every \(T\).
+
+For the broad-halo exterior norm \(N_M\), keep \(\beta-\beta'\leq b_*\),
+the guard and
+the literal divisor of \eqref{eq:ym-reverse-averaged-raw-four}.
+Write \(\widehat\zeta_D\) for the corresponding exterior
+projection of \(\widehat\mu_A\). The reverse conditional law
+on this fiber is the same one as in the fully tilted joint law.
+The local comparison and the previous two lines give
+\[
+ \int_{\mathcal G} N_M\,d\widehat\zeta_D
+ \leq \mathcal P \exp\bigl[-vp^2|M|/4+\xi_\beta|D|
+                           +v(h_0+H_3 h_1/u_3)|M|\bigr].
+\]
+The same conditional-envelope argument gives the \(L^2\)
+bound, with the marked exponent halved and the
+prefactor \(\mathcal P e^{\xi_\beta |D|}\) outside.
+There is a uniform floor for the rates \(vp^2/8\) in \(L^1\)
+and \(vp^2/16\) in \(L^2\) for the stated logarithmic geometry.
+For the fully tilted exterior, the first line of
+\eqref{eq:ym-sourced-projected-increment} leaves the factor
+\(\int R_A e^{v\beta\sum_y L_M(y)\psi(V_y)}\,d\zeta_0\).
+This is a localized source increment in the modified outgoing
+law. To express its remaining cost, put
+\(B(U)=Q(U)+\beta\sum_q\zeta_q c_q(U)^2\) and
+\(J(V)=\beta\sum_y L_M(y)\psi(V_y)\).
+Let \(\mu_{\lambda,u}\) be the original three-kernel joint law
+reweighted by \(e^{\lambda B+uJ}\) and normalized by its
+own partition. The two-variable log-partition derivative gives
+\begin{equation}\label{eq:ym-sourced-mixed-increment}
+ \log\int R_A e^{vJ}\,d\zeta_0
+ =\log\int e^{vJ}\,d\zeta_0+
+   \int_0^1\int_0^v
+      \operatorname{Cov}_{\mu_{\lambda,u}}(B,J)\,du\,d\lambda.
+\end{equation}
+The first term is at most \(v H_3 h_1 |M|/u_3\), where \(u_3\)
+is the retained source rate. An absolute summable covariance
+row between each retained curvature and the current source
+anchors under these exact normalized laws would bound the
+second term by \(C v |M|\). The density change and this mixed
+cost remain in the signed sector sum.
+
+\emph{A finite probability example for the normalization issue.}
+For an integer \(b\geq1\), take \(N=16b+1\) nonnegative marks.
+They are all zero with probability \(1-2^{-16b}\).
+Otherwise one uniformly chosen site has value \(16b\log 2\)
+and every other site has value \(16\log 2\).
+Each nonempty selected set \(P\) has
+\(\mathbb E\exp(\sum_{q\in P}X_q)\leq 1+2^{16(|P|-1)}
+\leq 2^{16|P|}\), with equality of the normalized bounds
+for the empty set. Fractional insertions have the corresponding
+entropy per unit load. Tilt every site at the common rate \(1/16\).
+The rare phase then has unnormalized mass \(2^b\) and probability
+at least \(1/2\). For any fixed \(q\), a further increment at rate
+\(1/16\) has normalized logarithmic cost at least
+\(b\log 2-\log(2N)\). This holds even though the tilted first
+moment at each site is at most \(17\log 2\).
+This example tests the implication from the original source
+moments to a normalized local increment. The Wilson estimate
+requires additional information on the actual retained law.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -59299,6 +59475,18 @@ Equations \eqref{eq:ym-reverse-averaged-source-envelope} and
 \eqref{eq:ym-reverse-averaged-raw-four} combine it with the fixed-mask
 disintegration and the scalar uncut comparison. The exterior
 moment is \eqref{eq:ym-reverse-averaged-raw-moment}.
+\path{outgoingLaw_eq_withDensity} and
+\path{integral_fineLaw_eq_outgoing_weighted} keep the exact
+relative density and both partitions in the outgoing average.
+\path{averaged_sourced_projection_le} and
+\path{guarded_sourced_projection_le} pay a local retained
+debit at the original third Wilson source rate. The
+full-group shell argument yields
+\eqref{eq:ym-sourced-projected-increment} for arbitrary
+source span under the original outgoing marginal with sourced
+reverse conditionals. The mixed covariance integral in
+\eqref{eq:ym-sourced-mixed-increment} records the remaining
+cost for the fully tilted outgoing marginal.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
