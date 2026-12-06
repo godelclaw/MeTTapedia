@@ -299,6 +299,74 @@ private theorem markedCurvature_eq {n : ℕ} (M : Finset (Site 4 (doubleIndex n)
   intro q _
   rw [faceChord, SU2WilsonCoordinates.norm_quaternion_sub_one_sq, plaquetteAction_apply]
 
+/-- A retained curvature cost supplied by the reverse moment is carried by
+the mark itself. Its integral uses the fully modified joint law. -/
+theorem compensated_joint_cutoff_le (n : ℕ) {β θ v k : ℝ}
+    (hβ : 0 ≤ β) (hθ : 0 < θ) (hv : 0 ≤ v)
+    (W : C(Field (doubleIndex n), ℝ)) (hW : ∀ U, 0 < W U)
+    (M : Finset (Site 4 (doubleIndex n))) (D : C(Field n, ℝ))
+    (hD : ∀ V, (∫ U, Real.exp (v * β * markedCurvature M U)
+        ∂conditionalLaw n (4 * β) W V) ≤ Real.exp (k + D V)) :
+    (∫ p, Real.exp (- D p.1) * physicalCutoff θ M p.2
+      ∂SU2WilsonAveragedBlock.jointLaw n (4 * β) W) ≤
+        Real.exp (k - v * β * (θ / 2) ^ 2 * M.card) := by
+  let Z := WilsonKernelTransport.joint volume (SU2WilsonAveragedBlock.kernel n (4 * β)) W
+  have hZ := WilsonKernelTransport.joint_pos volume (SU2WilsonAveragedBlock.kernel n (4 * β)) W hW
+  let F : C(Field n × Field (doubleIndex n), ℝ) :=
+    WilsonKernelTransport.fineMark (physicalCutoff θ M)
+  let C : C(Field n, ℝ) := ⟨fun V => Real.exp (- D V), by fun_prop⟩
+  let C' := WilsonBlockElimination.lift (I := Field (doubleIndex n)) C
+  let P := project n (4 * β) W hW (physicalCutoff θ M)
+  let ν := coarseLaw n (4 * β) W
+  let _ : IsProbabilityMeasure ν := coarseLaw_probability n (4 * β) W hW
+  have hfac : WilsonBlockElimination.project volume Z hZ (F * C') = P * C := by
+    ext V
+    change (marginal volume (Z * (F * C'))) V / (marginal volume Z) V =
+      ((marginal volume (Z * F)) V / (marginal volume Z) V) * C V
+    rw [← mul_assoc, WilsonBlockElimination.marginal_mul_lift, ContinuousMap.mul_apply,
+      mul_div_right_comm]
+  have htransport : (∫ p, Real.exp (- D p.1) * physicalCutoff θ M p.2
+      ∂SU2WilsonAveragedBlock.jointLaw n (4 * β) W) = ∫ V, (P * C) V ∂ν := by
+    have h := WilsonBlockElimination.expectation_project volume volume Z hZ (F * C')
+    rw [hfac] at h
+    change (∫ p, C' p * F p ∂WilsonBlockElimination.normalizedLaw (volume.prod volume) Z) =
+      ∫ V, (P * C) V ∂WilsonBlockElimination.normalizedLaw volume (marginal volume Z)
+    calc
+      _ = ∫ p, (F * C') p ∂WilsonBlockElimination.normalizedLaw (volume.prod volume) Z := by
+        apply integral_congr_ae
+        exact Filter.Eventually.of_forall fun p => mul_comm (C' p) (F p)
+      _ = _ := by
+        rw [integral_normalizedLaw _ Z hZ (F * C'),
+          integral_normalizedLaw _ _ (marginal_pos _ _ hZ) (P * C)]
+        exact h.symm
+  rw [htransport]
+  refine (integral_mono (integrable_continuous_fun ν (P * C).continuous)
+    (integrable_const (Real.exp (k - v * β * (θ / 2) ^ 2 * M.card)))
+    (fun V => ?_)).trans_eq (by simp)
+  let l := v * β * (θ / 2) ^ 2 * M.card
+  have hcont : Continuous (fun U : Field (doubleIndex n) => Real.exp (v * β * markedCurvature M U)) := by
+    simp_rw [markedCurvature_eq]
+    fun_prop
+  have hP : P V ≤ Real.exp (-l) * ∫ U, Real.exp (v * β * markedCurvature M U)
+        ∂conditionalLaw n (4 * β) W V := by
+    let _ : IsProbabilityMeasure (conditionalLaw n (4 * β) W V) :=
+      WilsonBlockElimination.isProbabilityMeasure_normalizedLaw volume (Z.curry V)
+        (fun U => hZ (V,U))
+    change project n (4 * β) W hW (physicalCutoff θ M) V ≤ _
+    rw [← integral_conditionalLaw n (4 * β) W hW (physicalCutoff θ M), ← integral_const_mul]
+    apply integral_mono (integrable_continuous_fun _ (physicalCutoff θ M).continuous)
+      ((integrable_continuous_fun _ hcont).const_mul _)
+    intro U
+    change physicalCutoff θ M U ≤ Real.exp (-l) * Real.exp (v * β * markedCurvature M U)
+    rw [← Real.exp_add]
+    exact prod_cellBad_le_tilt hθ (mul_nonneg hv hβ) M U
+  change P V * Real.exp (-D V) ≤ Real.exp (k - l)
+  calc
+    _ ≤ (Real.exp (-l) * Real.exp (k + D V)) * Real.exp (-D V) :=
+      mul_le_mul_of_nonneg_right
+        (hP.trans (mul_le_mul_of_nonneg_left (hD V) (Real.exp_nonneg _))) (Real.exp_nonneg _)
+    _ = _ := by rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
+
 /-- The fractional source budget pays both the prior physical source and
 the exponential envelope of a mark in the normalized second law. -/
 theorem fine_source_envelope_le (n j : ℕ) {β β' t a : ℝ}

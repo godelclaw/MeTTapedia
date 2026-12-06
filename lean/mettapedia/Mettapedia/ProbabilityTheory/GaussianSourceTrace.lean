@@ -40,6 +40,69 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 def leverage (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ) : ℝ :=
   (sourceCovariance H C).trace.re
 
+/-- A squared linear mark in thermal units, centered in its own real law. -/
+def centeredThermalSquare (H : Matrix ι ι ℂ) (β : ℝ) (v : ι → ℝ)
+    (x : ι → ℝ) : ℝ :=
+  (β / 2) * ((v ⬝ᵥ x) ^ 2 - ∫ y, (v ⬝ᵥ y) ^ 2 ∂realLaw (β • H))
+
+omit [DecidableEq κ] in
+/-- A mixed covariance row of squared marks is controlled by relative
+quadratic-form bounds on the source family and the single test. -/
+theorem mixed_covariance_row_le (H : Matrix ι ι ℂ) (C : Matrix κ ι ℂ)
+    (hH : H.PosDef) (hR : ∀ i j, (H i j).im = 0)
+    (hCr : ∀ p i, (C p i).im = 0) {β ρ L : ℝ}
+    (hβ : 0 < β) (hρ : 0 ≤ ρ) (hL0 : 0 ≤ L)
+    (v : ι → ℝ)
+    (hC : ∀ x, (∑ p, ‖(C *ᵥ x) p‖ ^ 2) ≤ ρ * quadratic H x)
+    (hv : ∀ x, ‖star (realEmbed v) ⬝ᵥ x‖ ^ 2 ≤ L * quadratic H x) :
+    (∑ p, |_root_.ProbabilityTheory.covariance
+      (centeredThermalSquare H β (fun i => (C p i).re))
+      (centeredThermalSquare H β v) (realLaw (β • H))|) ≤ ρ * L / 2 := by
+  let z := H⁻¹ *ᵥ realEmbed v
+  have hz : H *ᵥ z = realEmbed v := inverse_mulVec H hH _
+  have hpair : (star (realEmbed v) ⬝ᵥ z).re = quadratic H z := by
+    change (star (realEmbed v) ⬝ᵥ z).re = (star z ⬝ᵥ (H *ᵥ z)).re
+    rw [hz, real_dot_symm]
+  have hL : quadratic H z ≤ L := by
+    have hq : 0 ≤ quadratic H z :=
+      (Complex.nonneg_iff.mp (hH.posSemidef.dotProduct_mulVec_nonneg z)).1
+    have ht := hv z
+    have hsq : (quadratic H z)^2 ≤ L * quadratic H z := by
+      calc
+        _ = |(star (realEmbed v) ⬝ᵥ z).re| ^ 2 := by rw [hpair, sq_abs]
+        _ ≤ _ := (pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm _) 2).trans ht
+    rcases hq.eq_or_lt with he | hp
+    · rw [← he]
+      exact hL0
+    · by_contra! h
+      nlinarith only [hsq, mul_pos (sub_pos.mpr h) hp]
+  have hentry (p : κ) : star (realEmbed (fun i => (C p i).re)) ⬝ᵥ z = (C *ᵥ z) p := by
+    unfold dotProduct mulVec
+    apply Finset.sum_congr rfl
+    intro i _
+    change star ((C p i).re : ℂ) * z i = C p i * z i
+    have he : ((C p i).re : ℂ) = C p i := by
+      apply Complex.ext <;> simp [hCr]
+    rw [Complex.star_def, Complex.conj_ofReal, he]
+  calc
+    _ ≤ ∑ p, (1 / 2 : ℝ) * ‖(C *ᵥ z) p‖ ^ 2 := by
+      apply Finset.sum_le_sum
+      intro p _
+      have hcov := covariance_centered_realSource_energy H hH hR hβ (fun i => (C p i).re) v
+      change _root_.ProbabilityTheory.covariance
+        (centeredThermalSquare H β (fun i => (C p i).re)) (centeredThermalSquare H β v)
+        (realLaw (β • H)) = (1 / 2 : ℝ) * (star (realEmbed (fun i => (C p i).re)) ⬝ᵥ z).re ^ 2
+        at hcov
+      rw [hcov, hentry p, abs_of_nonneg (by positivity)]
+      exact mul_le_mul_of_nonneg_left
+        (by simpa only [sq_abs] using
+          pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm ((C *ᵥ z) p)) 2)
+        (by norm_num)
+    _ ≤ ρ * L / 2 := by
+      rw [← mul_sum]
+      have h := (hC z).trans (mul_le_mul_of_nonneg_left hL hρ)
+      linarith
+
 private lemma scalar_log_lower {a x : ℝ} (ha : 0 < a) (hax : a ≤ x)
     (hx : x ≤ 1) : -(1 - x) / a ≤ Real.log x := by
   have hxp : 0 < x := ha.trans_le hax

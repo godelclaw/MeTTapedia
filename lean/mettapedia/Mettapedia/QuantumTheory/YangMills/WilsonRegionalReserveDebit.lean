@@ -148,14 +148,31 @@ open SU2WilsonBlockIntegration (potential)
 open SU2WilsonAveragedCurvature (softGap softGap_nonneg)
 open SU2WilsonAveragedPaths (mean norm_mean_le)
 open SU2WilsonAveragedClassical (relativeKernelCost relativeKernelCost_ge)
-open SU2WilsonAveragedLaplace (History historyCost historyCost_bounds)
+open SU2WilsonAveragedLaplace (History historyAction historyCost historyCost_bounds)
 open SU2WilsonAveragedStability (localHistoryCoercivity localHistoryCoercivity_pos
   historyAction_extensive_lower)
-open SU2WilsonAssembly.ScaleTwo (totalAction totalAction_apply totalAction_nonneg)
+open SU2WilsonAssembly.ScaleTwo (totalAction totalAction_apply totalAction_nonneg
+  plaquetteAction plaquetteAction_apply)
 open WilsonAveragedSmallLarge (energyWitnessCost energyWitnessCost_pos coarse_energy_selected_le)
 open WilsonKineticWinding (integerEnergy integerEnergy_mono integerEnergy_upper integerEnergy_nonneg)
 open WilsonKineticWindingSources (integerEnergyUpper_le)
 open WilsonKineticResponse (sourceRate sourceRate_mul_upper energyUpper)
+
+private lemma winding_source_le_kinetic {n j : ℕ} {β β' t : ℝ}
+    (hβ' : 0 ≤ β') (hβ : β' ≤ β) (ht : 0 ≤ t) (htmax : t ≤ sourceRate)
+    (U : Field n) (T : Finset (Plaquette 4 n)) :
+    t * β' * integerEnergy j T U ≤ β * (localHistoryCoercivity 4 / 16 * totalAction n U) := by
+  have hS := totalAction_nonneg n U
+  have hE := (integerEnergy_mono j (subset_univ T) U).trans
+    ((integerEnergy_upper j U).trans (mul_le_mul_of_nonneg_right integerEnergyUpper_le hS))
+  have hRate : 0 ≤ sourceRate := ht.trans htmax
+  calc
+    _ ≤ (sourceRate * β) * (energyUpper * totalAction n U) :=
+      mul_le_mul (mul_le_mul htmax hβ hβ' hRate) hE
+        (integerEnergy_nonneg j T U) (mul_nonneg hRate (hβ'.trans hβ))
+    _ = β * ((sourceRate * energyUpper) * totalAction n U) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right sourceRate_mul_upper hS)
+      (hβ'.trans hβ)
 
 def adjacentEnergyRate : ℝ :=
   min (localHistoryCoercivity 4 / (2 * (1 + energyWitnessCost))) (1 / 256)
@@ -207,18 +224,8 @@ theorem adjacent_selected_energy_le {n j : ℕ} {β β' t : ℝ}
     dsimp [N]
     rw [mul_sum]
     exact sum_le_sum (fun l _ => relativeKernelCost_ge (by positivity) (norm_mean_le U l) (V l))
-  have he : integerEnergy j T U ≤ energyUpper * S :=
-    (integerEnergy_mono j (subset_univ T) U).trans ((integerEnergy_upper j U).trans
-      (mul_le_mul_of_nonneg_right integerEnergyUpper_le hS))
   have hs : t * β' * integerEnergy j T U ≤ β * (localHistoryCoercivity 4 / 16 * S) := by
-    have hrate : 0 ≤ sourceRate := ht.trans htmax
-    have hprod : t * β' ≤ sourceRate * β :=
-      mul_le_mul htmax hβ hβ'.ge hrate
-    calc
-      _ ≤ (sourceRate * β) * (energyUpper * S) :=
-        mul_le_mul hprod he (integerEnergy_nonneg j T U) (mul_nonneg hrate hb)
-      _ = β * ((sourceRate * energyUpper) * S) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right sourceRate_mul_upper hS) hb
+    exact winding_source_le_kinetic hβ' hβ ht htmax U T
   have hr₁ : adjacentEnergyRate * (1 + energyWitnessCost) ≤ localHistoryCoercivity 4 / 2 := by
     have hd : 0 < 2 * (1 + energyWitnessCost) := by positivity [energyWitnessCost_pos]
     have hmin : adjacentEnergyRate ≤ localHistoryCoercivity 4 / (2 * (1 + energyWitnessCost)) :=
@@ -243,12 +250,65 @@ theorem adjacent_selected_energy_le {n j : ℕ} {β β' t : ℝ}
     mul_nonneg hb (mul_nonneg (localHistoryCoercivity_pos (by norm_num)).le hS)
   nlinarith only [hpaid, ho, hk, hs, hpos]
 
+/-- The two current sources and a retained curvature restoration spend
+fixed fractions of the same three-kernel classical action. -/
+theorem three_kernel_restoration_reserve (n j : ℕ) {β β' t : ℝ}
+    (hβ' : 0 ≤ β') (hβ : β' ≤ β) (ht : 0 ≤ t) (htmax : t ≤ sourceRate)
+    (V : Field n) (U : Field (doubleIndex n)) (Y : Field (doubleIndex (doubleIndex n)))
+    (X : Field (doubleIndex (doubleIndex (doubleIndex n))))
+    (T : Finset (Plaquette 4 (doubleIndex n)))
+    (z : Plaquette 4 (doubleIndex n) → ℝ) (w : Plaquette 4 n → ℝ)
+    (hz : ∀ p, z p ≤ localHistoryCoercivity 4 / 64)
+    (hw : ∀ p, w p ≤ localHistoryCoercivity 4 / 32) :
+    (7 / 8 : ℝ) * β * historyAction n 2 4 (V, (X, (Y, U))) ≤
+      historyCost n 2 β 4 (V, (X, (Y, U))) - t * β' * integerEnergy j T U -
+        2 * β * (∑ p, z p * plaquetteAction p U) - β * (∑ p, w p * plaquetteAction p V) := by
+  let A := historyAction n 2 4 (V, (X, (Y, U)))
+  let B := historyAction (doubleIndex n) 1 4 (U, (X,Y))
+  let κ := localHistoryCoercivity 4
+  have hsplit : A = B + 4 * SU2WilsonAveragedClassical.softPenalty V U := by
+    let E := totalAction (doubleIndex (doubleIndex (doubleIndex n))) X
+    change E + 4 * (SU2WilsonAveragedClassical.softPenalty Y X +
+      (SU2WilsonAveragedClassical.softPenalty U Y + SU2WilsonAveragedClassical.softPenalty V U)) =
+      E + 4 * (SU2WilsonAveragedClassical.softPenalty Y X +
+        SU2WilsonAveragedClassical.softPenalty U Y) + 4 * SU2WilsonAveragedClassical.softPenalty V U
+    ring
+  have hBA : B ≤ A := by
+    rw [hsplit]
+    have h := SU2WilsonAveragedClassical.softPenalty_nonneg V U
+    linarith only [h]
+  have hU : κ * totalAction (doubleIndex n) U ≤ A :=
+    (historyAction_extensive_lower (by norm_num : (0 : ℝ) < 4)
+      (doubleIndex n) 1 (U,(X,Y))).trans hBA
+  have hV : κ * totalAction n V ≤ A :=
+    historyAction_extensive_lower (by norm_num : (0 : ℝ) < 4) n 2 (V,(X,(Y,U)))
+  have hb := hβ'.trans hβ
+  have hCost : β * A ≤ historyCost n 2 β 4 (V,(X,(Y,U))) :=
+    (historyCost_bounds n hb (by norm_num : (0 : ℝ) ≤ 4) 2 V (X,(Y,U))).1
+  have hzsum : (∑ p, z p * plaquetteAction p U) ≤ (κ / 64) * totalAction (doubleIndex n) U := by
+    rw [totalAction_apply, mul_sum]
+    apply Finset.sum_le_sum
+    intro p _
+    rw [plaquetteAction_apply]
+    exact mul_le_mul_of_nonneg_right (hz p) (SU2WilsonBlockIntegration.potential_bounds _).1
+  have hwsum : (∑ p, w p * plaquetteAction p V) ≤ (κ / 32) * totalAction n V := by
+    rw [totalAction_apply, mul_sum]
+    apply Finset.sum_le_sum
+    intro p _
+    rw [plaquetteAction_apply]
+    exact mul_le_mul_of_nonneg_right (hw p) (SU2WilsonBlockIntegration.potential_bounds _).1
+  have hwind : t * β' * integerEnergy j T U ≤ β * (κ / 16 * totalAction (doubleIndex n) U) :=
+    winding_source_le_kinetic hβ' hβ ht htmax U T
+  change (7 / 8 : ℝ) * β * A ≤ _
+  nlinarith only [hCost, hwind, mul_le_mul_of_nonneg_left hU hb,
+    mul_le_mul_of_nonneg_left hV hb, mul_le_mul_of_nonneg_left hzsum hb,
+    mul_le_mul_of_nonneg_left hwsum hb]
+
 section CompletedReference
 
 open scoped Quaternion
 open WilsonKineticReference (wilsonReserve wilsonReserve_pos)
 open WilsonKineticWinding (integerEnergyTerm integerRow)
-open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
 
 variable {n : ℕ}
 
