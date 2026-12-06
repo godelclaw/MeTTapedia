@@ -50505,8 +50505,9 @@ factors stay in its base measure. The formula includes the
 empty word with a single column and all repeated-link contacts.
 One can first truncate to finitely many factors, then pass to
 the literal partition by the absolute four-response rows.
-The cumulant is given by the partition formula of
-\cite[Eq.~(4)]{brillinger-conditioning}. For \(n\) columns use
+The coefficient for a partition with \(b\) blocks is
+\((-1)^{b-1}(b-1)!\). Collect its \(b!\) block orderings from the
+degree-\(b\) term of the logarithm series. For \(n\) columns use
 \(n\) independent samples from a normalized endpoint. Give the
 blocks of a moment partition distinct sample labels and average
 over all permutations of the labels. The resulting polynomial
@@ -72193,9 +72194,10 @@ mask and conditional winding activations. The two densities may differ by
 arbitrary nonnegative local factors. Both factors stay in the
 paired weight and are fixed by switches away from their support.
 Equation~\eqref{eq:ym-rough-bridge-value-four} uses finite replica
-permutations with the cumulant partition formula of
-Brillinger~\cite[Eq.~(4)]{brillinger-conditioning}. The latter
-uses the joint moments through the order of the cumulant.
+permutations with the moment expansion of joint cumulants.
+Speed~\cite{speed-cumulants} expresses this expansion by
+M\"obius inversion on the partition lattice, using mixed moments
+through the cumulant order and allowing coincident variables.
 Here the columns are bounded at each finite volume. The compact
 group application uses the supported pressure rows and the actual
 retained pattern price to bound the surviving terms.
@@ -72875,6 +72877,11 @@ D.~R.~Brillinger, \emph{The calculation of cumulants via conditioning},
 Annals of the Institute of Statistical Mathematics \textbf{21},
 215--218 (1969).
 \href{https://www.ism.ac.jp/editsec/aism/pdf/021_1_0215.pdf}{Primary text}.
+
+\bibitem{speed-cumulants}
+T.~P.~Speed, \emph{Cumulants and partition lattices},
+Australian Journal of Statistics \textbf{25}(2), 378--388 (1983).
+\href{https://doi.org/10.1111/j.1467-842X.1983.tb00391.x}{Publisher page}.
 
 \bibitem{chayes-machta-redner}
 L.~Chayes, J.~Machta and O.~Redner,
