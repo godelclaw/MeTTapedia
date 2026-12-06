@@ -2187,6 +2187,14 @@ the physical marked activities with their original rough Haar variables
 and the uncut matched divisor. Its four-response row has an
 exponential price for every component carrying a physical mark.
 The fluctuating rough guard and full signed reserve remain open.
+For thermally curved retention and thermal pins,
+[the complete-cost signed identity](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonSelectedHistoryResponse.lean)
+keeps the winding source and its Schur shift. The paper bounds the
+actual score variance by `C (1+p²)^2` times the translated counting
+mass on the full first-generated Haar complement, and retains the
+positive selected reserve without a support-size restriction.
+The error relative to the exact Schur Hessian has an exponentially
+weighted row through the selected roots.
 [Paired boundary normalizers](../../lean/mettapedia/Mettapedia/ProbabilityTheory/ReplicaSwitchingMeasure.lean)
 have a connected mass bound under their actual weights, including
 through rough components. The paper gives the sourced four-response

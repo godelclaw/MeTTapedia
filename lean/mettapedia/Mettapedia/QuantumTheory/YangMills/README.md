@@ -8480,7 +8480,15 @@ contact. At identity retention and identity pins this mean vanishes.
 `selectedLogCost_identity_current_second_ge` then has leading
 coefficient `β currentRate` for selected roots in the coarsest noise
 layer. Its additive loss and both sufficient coupling thresholds
-still depend on depth. The depth-uniform sourced reserve remains open.
+still depend on depth. [WilsonSelectedHistoryResponse.lean](WilsonSelectedHistoryResponse.lean)
+checks the signed response with a complete smooth group cost, the
+sourced Haar partition, and the stationary shift that cancels the
+linear free score. The paper uses these for the first-generated
+sourced law at thermally curved retention and thermal pins. It
+compares the full selected Hessian to the actual Schur form in an
+exponentially weighted row and keeps the leading `2 β uniformConditionalRate(4)` reserve for
+arbitrary support size. The charged rough-retained interfaces and
+the depth-uniform sourced reserve remain open.
 
 [WilsonFlatPriorResponse.lean](WilsonFlatPriorResponse.lean)
 computes the full-Haar retained score variance and signed curvature
