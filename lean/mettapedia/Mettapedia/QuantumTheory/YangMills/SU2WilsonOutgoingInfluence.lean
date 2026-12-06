@@ -320,7 +320,8 @@ theorem expectation_tilted_rho_eq_chordTilt (β : ℝ) (M : ℍ) (P F : C(SU2, �
     ring
   rw [hW, expectation_smul_density volume _ _ (div_pos (Real.exp_pos _) (Z_pos _ _)).ne']
 
-private lemma integral_chord_eq_laplace (a : ℝ) (q : SU2) :
+/-- A chord weight has the radial Wilson partition at twice its coefficient. -/
+lemma integral_chord_eq_laplace (a : ℝ) (q : SU2) :
     (∫ v : SU2, Real.exp (-a * ‖quaternion v - quaternion q‖ ^ 2)) = laplace (2 * a) := by
   rw [← integral_mul_left_eq_self (μ := (volume : Measure SU2))
     (fun v => Real.exp (-a * ‖quaternion v - quaternion q‖ ^ 2)) q]

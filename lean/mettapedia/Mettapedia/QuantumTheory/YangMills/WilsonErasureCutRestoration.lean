@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.WilsonErasureCut
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonOutgoingInfluence
 import Mettapedia.Analysis.PolynomialCutoff
 import Mettapedia.ProbabilityTheory.CutoffAvoidance
 import Mathlib.Topology.TietzeExtension
@@ -17,6 +18,10 @@ with the same supports and amplitude bounds. Their contribution to
 a conditional likelihood ratio is bounded by the terms incident to
 the free cavity. The comparison uses the same exterior weight on both
 integrals.
+
+A chord bound around a reference field also gives a finite-cavity Haar
+entropy estimate with the reference cost retained. It applies to a
+ratio of the two literal cavity partitions.
 -/
 
 noncomputable section
@@ -182,6 +187,145 @@ theorem exists_extension_local_oscillation {L : Type*}
   exact (norm_tsum_le_tsum_norm hnorm).trans (hnorm.tsum_le_tsum hd hw)
 
 end Extension
+
+section HaarEntropy
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates SU2WilsonBlockIntegration.Thermal
+open SU2WilsonOutgoingInfluence
+
+private lemma haar_partition_lower_of_chord_bound {ι : Type*} [Fintype ι]
+    (A : C((ι → SU2), ℝ)) (q : ι → SU2) {m L : ℝ} (hL : 0 ≤ L)
+    (hA : ∀ x, A x ≤ m + L * ∑ i, ‖quaternion (x i) - quaternion (q i)‖) :
+    Real.exp (-m) * (Real.exp (-(5 / 2)) / (1 + L) ^ 16) ^ Fintype.card ι ≤
+      ∫ x, Real.exp (-A x) := by
+  let k := (1 + L) ^ 2
+  let d (i : ι) (v : SU2) := ‖quaternion v - quaternion (q i)‖
+  let f (i : ι) (v : SU2) := Real.exp (-(k / 2) * d i v ^ 2)
+  have hL1 : 0 < 1 + L := by linarith only [hL]
+  have hk : 1 ≤ k := by dsimp [k]; nlinarith only [hL, sq_nonneg L]
+  have hy (i : ι) (v : SU2) : L * d i v ≤ k / 2 * d i v ^ 2 + 1 / 2 := by
+    dsimp [k]
+    nlinarith only [sq_nonneg ((1 + L) * d i v - 1), show 0 ≤ d i v from norm_nonneg _]
+  have hb (x : ι → SU2) : A x ≤ m + (Fintype.card ι : ℝ) / 2 +
+      ∑ i, k / 2 * d i (x i) ^ 2 := by
+    apply (hA x).trans
+    rw [mul_sum]
+    have h := Finset.sum_le_sum (s := (univ : Finset ι)) (fun i _ => hy i (x i))
+    rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul] at h
+    linarith only [h]
+  have hpoint (x : ι → SU2) :
+      Real.exp (-m - (Fintype.card ι : ℝ) / 2) * ∏ i, f i (x i) ≤ Real.exp (-A x) := by
+    simp only [f, ← Real.exp_sum, ← Real.exp_add, neg_mul, sum_neg_distrib]
+    exact Real.exp_le_exp.mpr (by linarith only [hb x])
+  have hprod : (∫ x : ι → SU2, ∏ i, f i (x i)) = laplace k ^ Fintype.card ι := by
+    rw [integral_fintype_prod_volume_eq_prod]
+    have hf (i : ι) : (∫ v : SU2, f i v) = laplace k := by
+      have htwo : 2 * (k / 2) = k := by ring
+      simpa only [f, d, htwo] using
+        integral_chord_eq_laplace (k / 2) (q i)
+    simp only [hf, prod_const, card_univ]
+  have hlower : Real.exp (-m - (Fintype.card ι : ℝ) / 2) * laplace k ^ Fintype.card ι ≤
+      ∫ x, Real.exp (-A x) := by
+    rw [← hprod, ← integral_const_mul]
+    refine integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ ?_)
+      (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)) hpoint
+    change Continuous (fun x : ι → SU2 =>
+      Real.exp (-m - (Fintype.card ι : ℝ) / 2) * ∏ i, f i (x i))
+    dsimp [f, d]
+    fun_prop
+  have hone : Real.exp (-2) ≤ laplace 1 := by
+    calc
+      _ = ∫ _ : SU2, Real.exp (-2) := by simp
+      _ ≤ _ := by
+        unfold laplace
+        apply integral_mono (integrable_const _)
+          (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+        intro v
+        exact Real.exp_le_exp.mpr (by linarith only [(SU2WilsonBlockIntegration.potential_bounds v).2])
+  have hradial : Real.exp (-2) / (1 + L) ^ 16 ≤ laplace k := by
+    apply (div_le_iff₀ (pow_pos hL1 _)).mpr
+    have h := laplace_le_ratio_pow_mul (by norm_num : (0 : ℝ) < 1) hk
+    have he : k ^ 8 = (1 + L) ^ 16 := by
+      dsimp [k]
+      rw [← pow_mul]
+    exact (hone.trans (by simpa only [div_one, he] using h)).trans_eq (mul_comm _ _)
+  have hconst : Real.exp (-(5 / 2)) / (1 + L) ^ 16 =
+      Real.exp (-(1 / 2)) * (Real.exp (-2) / (1 + L) ^ 16) := by
+    rw [← mul_div_assoc, ← Real.exp_add]
+    norm_num
+  apply le_trans _ hlower
+  rw [hconst, mul_pow, ← mul_assoc, ← Real.exp_nat_mul, ← Real.exp_add]
+  have he : -m + (Fintype.card ι : ℝ) * -(1 / 2) = -m - (Fintype.card ι : ℝ) / 2 := by ring
+  rw [he]
+  exact mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (div_nonneg (Real.exp_pos _).le (pow_pos hL1 _).le) hradial _)
+    (Real.exp_pos _).le
+
+/-- Bound a log ratio on the same finite Haar cavity by the two energy
+levels and an explicit entropy per integrated link. The costs can include
+any field-dependent induced source in both partitions. -/
+theorem log_haar_partition_ratio_le_of_chord_bound {ι : Type*} [Fintype ι]
+    (A B : C((ι → SU2), ℝ)) (q : ι → SU2) {a b L : ℝ} (hL : 0 ≤ L)
+    (hA : ∀ x, A x ≤ a + L * ∑ i, ‖quaternion (x i) - quaternion (q i)‖)
+    (hB : ∀ x, b ≤ B x) :
+    Real.log ((∫ x, Real.exp (-B x)) / (∫ x, Real.exp (-A x))) ≤
+      a - b + (Fintype.card ι : ℝ) * (5 / 2 + 16 * Real.log (1 + L)) := by
+  have hL1 : 0 < 1 + L := by linarith only [hL]
+  have hlower := haar_partition_lower_of_chord_bound A q hL hA
+  have hlo : 0 < Real.exp (-a) * (Real.exp (-(5 / 2)) / (1 + L) ^ 16) ^ Fintype.card ι :=
+    mul_pos (Real.exp_pos _) (pow_pos (div_pos (Real.exp_pos _) (pow_pos hL1 _)) _)
+  have hposA := hlo.trans_le hlower
+  have hposB : 0 < ∫ x, Real.exp (-B x) := WilsonBlockElimination.partition_pos volume
+    ⟨fun x => Real.exp (-B x), by fun_prop⟩ (fun _ => Real.exp_pos _)
+  have hupper : (∫ x, Real.exp (-B x)) ≤ Real.exp (-b) := by
+    calc
+      _ ≤ ∫ _ : ι → SU2, Real.exp (-b) := by
+        exact integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun _
+          (by fun_prop)) (integrable_const _)
+          (fun x => Real.exp_le_exp.mpr (neg_le_neg (hB x)))
+      _ = _ := by simp
+  have ha := Real.log_le_log hlo hlower
+  have hb := Real.log_le_log hposB hupper
+  rw [Real.log_exp] at hb
+  rw [Real.log_mul (Real.exp_pos _).ne' (pow_pos (div_pos (Real.exp_pos _) (pow_pos hL1 _)) _).ne',
+    Real.log_exp, Real.log_pow, Real.log_div (Real.exp_pos _).ne' (pow_pos hL1 _).ne',
+    Real.log_exp, Real.log_pow] at ha
+  rw [Real.log_div hposB.ne' hposA.ne']
+  linarith only [ha, hb]
+
+/-- A source mean in the normalized cavity is bounded by the energy shift
+and the entropy of the free Haar variables. -/
+theorem haar_cavity_expectation_le_of_chord_bound {ι : Type*} [Fintype ι]
+    (A F : C((ι → SU2), ℝ)) (q : ι → SU2) {a b L v : ℝ} (hL : 0 ≤ L)
+    (hA : ∀ x, A x ≤ a + L * ∑ i, ‖quaternion (x i) - quaternion (q i)‖)
+    (hB : ∀ x, b ≤ A x - v * F x) :
+    v * WilsonBlockElimination.expectation volume ⟨fun x => Real.exp (-A x), by fun_prop⟩ F ≤
+      a - b + (Fintype.card ι : ℝ) * (5 / 2 + 16 * Real.log (1 + L)) := by
+  let W : C((ι → SU2), ℝ) := ⟨fun x => Real.exp (-A x), by fun_prop⟩
+  let G : C((ι → SU2), ℝ) := ⟨fun x => Real.exp (v * F x), by fun_prop⟩
+  have hW (x : ι → SU2) : 0 < W x := Real.exp_pos _
+  let μ := WilsonBlockElimination.normalizedLaw volume W
+  let _ : IsProbabilityMeasure μ := WilsonBlockElimination.isProbabilityMeasure_normalizedLaw
+    volume W hW
+  have hi : Integrable (fun x => v * F x) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hG : Integrable (fun x => Real.exp (v * F x)) μ :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hj := convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
+    (Filter.Eventually.of_forall (fun _ => Set.mem_univ _)) hi hG
+  change Real.exp (∫ x, v * F x ∂μ) ≤ ∫ x, G x ∂μ at hj
+  rw [integral_const_mul, WilsonBlockElimination.integral_normalizedLaw volume W hW F,
+    WilsonBlockElimination.integral_normalizedLaw volume W hW G] at hj
+  have he : WilsonBlockElimination.expectation volume W G =
+      (∫ x, Real.exp (-(A x - v * F x))) / ∫ x, Real.exp (-A x) := by
+    simp only [WilsonBlockElimination.expectation, W, G, ContinuousMap.coe_mk, ← Real.exp_add]
+    simp_rw [neg_sub, sub_eq_add_neg, add_comm]
+  rw [he] at hj
+  have h := Real.log_le_log (Real.exp_pos _) hj
+  rw [Real.log_exp] at h
+  exact h.trans (log_haar_partition_ratio_le_of_chord_bound A (A - v • F) q hL hA hB)
+
+end HaarEntropy
 
 section Conditional
 

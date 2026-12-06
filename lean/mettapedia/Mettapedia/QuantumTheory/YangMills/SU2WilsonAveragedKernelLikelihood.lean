@@ -94,6 +94,31 @@ private lemma log_Z_le_add {s : ℝ} (hs : 0 ≤ s) (q r : ℍ) :
   rw [Real.log_mul (Real.exp_pos _).ne' (Z_pos s r).ne', Real.log_exp] at hl
   linarith only [hl]
 
+/-- The pointwise log likelihood retains the full Haar normalizer at both
+centers, including centers of zero length. -/
+theorem abs_log_rho_sub_le {s : ℝ} (hs : 0 ≤ s) (q r : ℍ) (v : SU2) :
+    |Real.log (rho s q v) - Real.log (rho s r v)| ≤ 2 * s * ‖q - r‖ := by
+  have hZ : |Real.log (Z s q) - Real.log (Z s r)| ≤ s * ‖q - r‖ := by
+    have h := log_Z_le_add hs q r
+    have h' := log_Z_le_add hs r q
+    rw [norm_sub_rev r q] at h'
+    exact abs_le.mpr ⟨by linarith only [h'], by linarith only [h]⟩
+  have hlog (z : ℍ) : Real.log (rho s z v) = s * pairing v z - Real.log (Z s z) := by
+    rw [rho, Real.log_div (weight_pos s z v).ne' (Z_pos s z).ne']
+    simp only [weight, ContinuousMap.coe_mk, Real.log_exp]
+  rw [hlog, hlog, show s * pairing v q - Real.log (Z s q) -
+      (s * pairing v r - Real.log (Z s r)) =
+      s * pairing v (q - r) - (Real.log (Z s q) - Real.log (Z s r)) by
+    unfold pairing
+    rw [inner_sub_right]
+    ring]
+  calc
+    _ ≤ |s * pairing v (q - r)| + |Real.log (Z s q) - Real.log (Z s r)| := abs_sub _ _
+    _ ≤ s * ‖q - r‖ + s * ‖q - r‖ := by
+      rw [abs_mul, abs_of_nonneg hs]
+      exact add_le_add (mul_le_mul_of_nonneg_left (abs_pairing_le _ _) hs) hZ
+    _ = _ := by ring
+
 /-- A bound for all centers, including zero and opposite directions. -/
 theorem log_likelihoodMoment_le_displacement {s δ : ℝ} (hs : 0 ≤ s) (hδ : 0 ≤ δ)
     (q r : ℍ) : Real.log (likelihoodMoment s (1 + δ) q r) ≤ 2 * δ * s * ‖q - r‖ := by
