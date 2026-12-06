@@ -2109,6 +2109,11 @@ checks the ordered rectangle gap and the primitive sector price with the
 exact boundary partition ratio. In fixed cavities the analytic ratio
 carries a bulk-order pressure while the raw conditional bad mass stays
 positive. The sourced entry calculation keeps four ordered responses.
+[Regional tempering](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalTempering.lean)
+pays the first generated sector with an exact tempered divisor. Its ratio
+has a second-moment budget under the actual sourced exterior at arbitrary
+held links. The analytic ordered responses and quadratic determinant
+retain the remaining comparison to the completed reference.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f58f2d6066d2c38e9ca31f3529aae8004bcef6c1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3c3065abfbb009eddb3c2a55176e994eff714b9e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -403,6 +403,9 @@ At Wilson entry, the coherent fixed-cavity limit measures the exact
 boundary partition cost. Carrying that ratio pays four ordered sector
 responses, as in \eqref{eq:ym-regional-flux-cost} and
 \eqref{eq:ym-regional-flux-paid-jets}.
+At the first actual generated step, local tempering gives a
+same-variable boundary partition ratio with a sourced exterior
+second moment \eqref{eq:ym-regional-tempering-debit}.
 A regular annulus gives a four-response bound for larger excursions
 in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
 In one common guard a shared source uses the union of the selected faces.
@@ -54002,6 +54005,186 @@ regions and later generated laws the factor must be produced and
 localized in the exact sector reconstruction. The primitive bound
 does not supply that comparison or the full conditional Hessian.
 
+\paragraph{Tempering actual factors at the first generated step.}
+\label{par:ym-first-regional-tempering}
+Use the original Wilson weight \(W_0(U)\) and the first actual kernel
+\(K_{4\beta}(V\mid U)\). Fix arbitrary free output links \(D\) and hold
+the other output links at \(b\). Integrate all old links and \(V_D\).
+Let \(P\) be a set of fine plaquettes and \(L_*\) a set of output links.
+Use the complete peak-relative row cost
+\(J_\ell=\log[\rho_{4\beta}(1,1)/\rho_{4\beta}(M_\ell(U),V_\ell)]\), and set
+\[
+ A=\beta\sum_{q\in P}\psi(U_q)+\sum_{\ell\in L_*}J_\ell,\qquad
+ Z_\tau(b)=\int W_0(U)K_{4\beta}(V\mid U)e^{Q(V)+\tau A}
+                   \,dH(U)\,dH_D(V_D).
+\]
+Here \(Q=\sigma_E\beta'\mathcal E_{j,T}(V)\) uses the selected
+complete integer-path energy, \(0\le\beta'\le\beta\), with reference
+index \(j\) and selected faces \(T\). The uncut weight has \(Q\)
+in both partitions. Multiplication by \(e^{\tau A}\) reduces the
+coefficients of the specified positive costs by \(1-\tau\) in
+peak-relative units. Every normalized kernel and its vacuum value
+is present in the partition on both sides.
+
+Let \(\zeta\) be the actual \(Q\)-sourced marginal of the held links
+and \(R_\tau=Z_\tau/Z_0\). The ratio equals the conditional expectation
+of \(e^{\tau A}\) under the unchanged, \(Q\)-sourced joint law.
+Equivalently, one can integrate all old fields to form the exact
+generated output weight before pinning and integrating output links.
+Thus the disintegration has the same variables, volume, and source
+on both sides.
+
+Write \(s_0=\texttt{jointSourceScale}\), \(H_0=\texttt{partitionCost}\),
+\(H_1=1028H_0+32\), and \(C_w=\texttt{energyWitnessCost}\).
+Put \(\tau_*=\min(1/4,s_0/(1+2^{20}))\).
+For any \(0\le t\le\tau_*\), the original joint law satisfies
+\begin{equation}\label{eq:ym-regional-tempering-source}
+ \mathbb E_0 e^{t A}\le
+ \exp\bigl(16t|L_*|+H_0|P\cup\mathcal N(L_*)|\bigr).
+\end{equation}
+Here \(\mathcal N(L_*)\) is the union of the fine mean-curvature
+neighborhoods. Indeed
+\(4\beta\,\mathrm{softGap}_\ell\le J_\ell
+\le4\beta(\mathrm{softGap}_\ell+1-\|M_\ell\|)\).
+The selected mean-defect row is bounded by \(2^{18}\) times the
+sum of fine potentials on \(\mathcal N(L_*)\).
+The normalized output integration pays the selected soft gaps with
+entropy \(16t|L_*|\). This proof includes centers of norm zero.
+Take \(0\le4\tau\le\tau_*\). Conditional Jensen and the complete
+selected source estimate \(\mathbb E_0 e^{2Q}\le e^{H_1|T|}\)
+give the Lean-checked bound
+\begin{equation}\label{eq:ym-regional-tempering-debit}
+ \int R_\tau^2\,d\zeta
+ \le \exp\bigl(64\tau|L_*|+H_0|P\cup\mathcal N(L_*)|+H_1|T|\bigr).
+\end{equation}
+For this constant, use
+\(e^{2\tau A+Q}\le(e^{4\tau A}+e^{2Q})/2\) and
+\(\mathbb E_0 e^Q\ge1\). This estimate uses the actual separator law
+and allows every exterior.
+
+For bad cells \(X\), require \(P\) and \(L_*\) to contain the
+backward witnesses and all boundary links, respectively, of the
+six faces per marked cell. Arbitrarily overlapping witness sets
+are joined by union. A nonzero marked cutoff has
+\(A\ge q_X=\beta\theta^2|X|/(8 C_w)\), by the physical witness bound
+and \(C_w\ge256\).
+If \(M(b)\) is the original marked integral with optional good factors,
+\[
+ M(b)/Z_0(b)\ \le\ e^{-\tau q_X}R_\tau(b)
+\]
+pointwise on the full group. The order-zero statement for the literal
+whole sector is kernel-checked. In particular, use the fixed coherent
+first-generated collar following \eqref{eq:ym-regional-flux-cost} with \(Q=0\).
+Its positive limiting marked fraction forces
+\(\log R_\tau(b_\theta)\ge \tau q_X-O_{X,G}(1)\) on that family.
+The exterior second-moment bound and a uniform boundary supremum are
+genuinely different estimates.
+
+\emph{Four ordered responses in the actual exterior law.}
+Denote the sector density obtained by integrating out the old fields
+and dividing by \(Z_0(b)\) by \(a_b\). For any finite tested output slots
+\(\Sigma\), each nonempty ordered log-density derivative up to order
+four of the joint integrand costs at most \(\beta(4+C_*|T|)\).
+For the kernel, only a row with every differentiated output slot
+at that link contributes, and the derivative of its pairing has
+absolute value at most one. For a selected source term, derivatives
+of a based path product with path length \(\ell\) cost at most
+\(\ell^k\) in order \(k\). For \(\eta_*=\texttt{factorDecayRate}/8\)
+the weighted coefficient bound gives a common fourth length moment
+at most \(L_4=24e(5+2/\eta_*)^4\texttt{coefficientBudget}\), since
+the based path length is \(4+2|k|_1\) and
+\((1+u)^4\le24e^{1+u}\). Each row and its responses through order
+four are bounded by \(2L_4\). The two half-squared row terms
+and the Wilson term therefore allow
+\(C_*=\texttt{wilsonReserve}+64L_4^2\), before the volume,
+source set and reference index. In \(Z_\tau\) the selected kernel coefficients are
+smaller by \(1-\tau\), so the same bounds apply. Haar positivity
+gives relative integral bounds for both normalizers, and the
+reciprocal derivative estimates used at entry apply to them.
+
+With \(N\) the number of good and bad cutoff factors, put
+\(F_\beta=1+\beta(4+C_*|T|)+10^{10}N\theta^{-2}\).
+Every nonzero differentiated cutoff term still has \(A\ge q_X\),
+including repeated link words and plateau endpoints.
+Applying the product rule before either Haar integral gives
+\begin{equation}\label{eq:ym-regional-tempering-jets}
+ \sum_{k=0}^4\beta^{-k/2}\!
+  \sum_{\mathbf w\in\Sigma^k}\sup_{\rm frames}
+   \int |D_{\mathbf w}a_b|\,dH_D
+ \le 5\cdot10^{10}(1+|\Sigma|\beta^{-1/2}F_\beta)^4
+        e^{-\tau q_X} R_\tau(b)
+\end{equation}
+for \(\beta\ge1\), \(0<\theta\le1\). The same estimate with the
+factor \(R_\tau(b)\) removed holds for the differentiated density
+\(a_b/R_\tau(b)\), using the tempered divisor throughout.
+In particular \eqref{eq:ym-regional-tempering-debit} pays the
+\(L^2(\zeta)\) norm of the sum in \eqref{eq:ym-regional-tempering-jets}.
+If all selected cardinalities, including \(|T|\), are bounded by
+a constant times \(|X|\ge1\), the logarithm of the prefactor is at
+most \(C(1+\log\beta)|X|\), including the exterior moment.
+With \(p=p_0(1+\log\beta)^2\) and \(\theta=p/\sqrt\beta\), a coupling
+floor chosen before volume, masks, pins and frames gives the rate
+\(\tau/(16 C_w)\) against \(p^2|X|\) for any fixed positive admitted
+\(\tau\).
+
+\emph{The matched quadratic boundary work.}
+For a fixed finite cube and torus as in the relative Haar comparison
+\eqref{eq:ym-axial-haar-match}, allow pinned link logs \(O(\theta)\) in
+a common gauge. Use the same retained co-tree coordinates and older
+rooted coordinates. In the leading quadratic let \(x\) be the free
+coordinates and write the selected cost in these coordinates as
+\(\frac12\|C x+B b_{\rm lin}\|^2\), with the width-four factors
+included in \(C,B\). Denote by \(P_0\) the positive free precision
+including the quadratic part of \(Q\), by \(m_0\) its affine
+minimum, and by \(g=Cx_0+B b_{\rm lin}\) the selected rows there.
+The full source-rate comparison gives \(Q\le1/16\) of the primitive
+relative joint cost. Thus
+\(C^*C\preceq(16/15) P_0\). With
+\(D_0=C P_0^{-1} C^*\) and \(P_\tau=P_0-\tau C^*C\),
+\begin{equation}\label{eq:ym-regional-tempering-gaussian}
+ \begin{split}
+ m_0-m_\tau&=\tfrac{\tau}{2}
+           \langle g,(I-\tau D_0)^{-1}g\rangle,\\
+ \frac12\log\frac{\det P_0}{\det P_\tau}
+   &= -\tfrac12\log\det(I-\tau D_0)
+    \ \le\ \tfrac32(|P|+|L_*|)\log\frac{1}{1-16\tau/15}.
+ \end{split}
+\end{equation}
+At the shifted minimum the selected residual \(z\) solves
+\(z=g+\tau D_0 z\). Substituting its stationarity identity into
+the quadratic gives the first line. The determinant lemma gives
+the second, since only the selected three-color rows contribute.
+This keeps the classical boundary work and counts the selected
+rows in the thermal entropy.
+
+For these fixed masks the compact \(\log R_\tau\) equals
+\(\beta(m_0-m_\tau)+\frac12\log(\det P_0/\det P_\tau)+o(1)\).
+To apply the relative Haar comparison, temper only the chosen
+nonnegative factors. The exact cost including \(Q\) still keeps
+\((1-\tau-1/16)\) of the full primitive cost. Hence the same
+out-of-chart and Gaussian tail estimates apply at the fixed masks,
+with enlarged constants. Inside the wide chart the tempered
+primitive path terms still have cubic error bounded by the old
+length-moment estimates. Their multiplied radial remainders and
+Haar contacts have the same vanishing errors. The aligned kernel
+constants and the common Haar widths cancel in this ratio.
+This last asymptotic keeps the masks and torus fixed.
+
+In the frozen sector construction the divisor is the declared
+completed reference \(Z_{\rm ref}(b)\) with its matched vacuum
+\(\Lambda\). The exact remaining multiplier is
+\(Z_\tau(b)/(\Lambda Z_{\rm ref}(b))\).
+On the coherent fixed collar the untempered matched ratio tends to one.
+Consequently the log of this multiplier is at least
+\(\tau q_X-O_{X,G}(1)\) there. Charging it as a uniformly smaller
+pointwise error would spend the whole marked exponent on this family.
+A proof must retain its
+classical work, determinant and nonlinear difference with
+supported derivative rows, or integrate those parts under
+the stated exterior law. The moment \eqref{eq:ym-regional-tempering-debit}
+handles the actual tempering factor and leaves that reference match
+and connected support comparison explicit.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -62785,6 +62968,13 @@ fixed-cavity limits and four sourced ordered responses in
 \eqref{eq:ym-regional-flux-gap}--\eqref{eq:ym-regional-flux-paid-jets}
 are manuscript arguments. The generated calibration fixes the full history
 and uses its matched reference on the same retained links.
+\ymlean{WilsonRegionalTempering} checks the full selected cost source,
+the exact pinned integration order and the physical sector inequality.
+Its second-moment theorem proves
+\eqref{eq:ym-regional-tempering-debit} with the complete selected source.
+The four responses and the Gaussian separator calculation in
+\eqref{eq:ym-regional-tempering-jets} and
+\eqref{eq:ym-regional-tempering-gaussian} are analytic.
 \ymlean{WilsonWindingSupportBudget} proves the square
 row \eqref{eq:ym-winding-square-row}, its fourth length
 moment and the supported Hessian budget at the frozen

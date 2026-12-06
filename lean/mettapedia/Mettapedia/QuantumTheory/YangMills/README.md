@@ -4260,6 +4260,14 @@ is at most `exp(|D|*(5/2+16*log(6*beta)) - beta*theta^2*|X|/8)`.
 The paper computes the coherent boundary price and gives the sourced
 four-response bound at entry. Later generated interfaces remain open.
 
+[WilsonRegionalTempering.lean](WilsonRegionalTempering.lean) treats the
+first generated Wilson law with arbitrary held output links. The actual
+selected kernel costs and their normalizers give an exact tempered
+partition ratio. The sector bound carries this ratio, whose second moment
+is paid by the union of fine witnesses under the actual sourced exterior.
+The paper retains the corresponding classical work and rank-sized Gaussian
+determinant. The comparison to the frozen completed divisor remains open.
+
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the
 actual unsourced marginal. If `R_D` is the ratio of the sourced and
