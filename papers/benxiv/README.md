@@ -2074,6 +2074,13 @@ The aligned Hessian retains a volume-independent margin at fixed
 depth after removing any selected box and residual Hessians. The
 inherited contacts carry a local curvature debit. The source-weighted
 regional ratios and signed integrated reserve remain open.
+[Current-coordinate allocation](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonCurrentCostAllocation.lean)
+gives a radius-82 regional split with a depth-independent aligned
+quadratic margin on current coordinates at flat retention. The
+analytic two-root test integrates one finer Haar root and pays the
+source contact and score variance with all other pins aligned.
+The outer variance under the exact law of the remaining pins
+and the completed-reference sector ratios remain open.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

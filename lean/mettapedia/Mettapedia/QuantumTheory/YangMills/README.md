@@ -8162,6 +8162,19 @@ inherited faces read by the direction. The box side is
 The integrated signed reserve still requires the source-weighted
 regional partition bounds and posterior variance.
 
+[WilsonCurrentCostAllocation.lean](WilsonCurrentCostAllocation.lean)
+charges the coarsest eliminated roots to exact history factors within
+80 projected lattice units. The allocation counts at most
+\(D=49\cdot161^4\) current stencils per factor and leaves on-site
+coefficient \(\beta/(DC)\), with
+\(C=1+1664\cdot264\cdot8\cdot2^{200}\max(1,\texttt{localHistorySoft}/4)\).
+The constants precede volume, depth and retained data. At flat
+retention the current mass survives arbitrary removal of its local
+and residual Hessians. Combining the two allocations keeps positive
+all-root mass and the depth-independent current coefficient.
+The manuscript separately integrates one finer root with the other
+roots pinned at alignment and bounds the sourced signed Hessian.
+
 [WilsonWeightedHistoryHessian.lean](WilsonWeightedHistoryHessian.lean)
 majorizes the mixed log-history Hessian entries divided by \(\beta\)
 with a range-four matrix in the projected root metric. Its row sum is

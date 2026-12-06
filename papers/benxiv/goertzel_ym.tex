@@ -44,10 +44,10 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
-\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/427162b04e33cff1d24a218774e797f6ad7ecdb8/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/983e4b83f96b46ec36e1e5818a4a24f716a39d0b/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -52877,6 +52877,104 @@ this Gaussian comparison. The signed integrated comparison also
 needs the interacting partition ratios with sources and the
 posterior score variance.
 
+\paragraph{A depth-independent local cost for the current coordinates.}
+The coarsest eliminated field \(X\) is the field adjacent to the
+retained \(V\). For each current rooted link \(i\), let \(A_i\)
+contain the literal factors \(H_f\) of the full joint cost whose
+anchors project within 80 units of \(i\) on the retained torus.
+The one-step reconstruction pays \(\psi(u_i)\) by the adjacent
+kernel and at most 264 plaquettes of \(X\), with plaquette
+coefficient 1664. Each such face lies within four projected units.
+With \(\delta=2^{-200}\), the local history comparison pays each
+face by \(8/\delta\) times the older local budget. The normalized
+kernels dominate \(4\beta\) times their soft penalties. Projecting
+the older budget increases its radius from 70 to at most 71,
+using the dyadic anchor distance and the rounding error. Hence
+\[
+ \beta\psi(u_i)\le C\sum_{f\in A_i}H_f,\qquad
+ C=1+1664\cdot264\cdot(8/\delta)
+             \max(1,\texttt{localHistorySoft}/4).
+\]
+There are 49 current roots per site. Each factor occurs in at
+most \(D=49\cdot161^4\) stencils even at short periodic sides.
+Writing \(N_f=\#\{i:f\in A_i\}\), the exact split is
+\begin{equation}\label{eq:ym-current-projected-allocation}
+ G=\frac{\beta}{DC}\sum_{i\ {\rm current}}\psi(u_i)
+   +\sum_{i\ {\rm current}}\left(
+       D^{-1}\sum_{f\in A_i}H_f-\frac{\beta}{DC}\psi(u_i)\right)
+   +\sum_f(1-N_f/D)H_f .
+\end{equation}
+The terms in parentheses are nonnegative and have projected
+radius at most 82. The number of older roots in their supports
+can grow with depth. The identity and these bounds hold at width
+\(4\beta\) for every history, volume, and retained field.
+At flat \(V\) the terms vanish at alignment, so any subset of
+their Hessians can be removed while keeping the on-site current
+mass. Taking half of this split and half of
+\eqref{eq:ym-history-regional-allocation} leaves
+\(\beta/(2DC)\) times current mass and \(\beta/(4C_j)\) times
+all-root mass. Minimizing the quadratic form over older
+directions retains the current coefficient.
+This protected coefficient is much smaller than the frozen
+Schur rate. The regular kinetic part still enters the signed
+reserve estimate.
+
+\paragraph{A sourced two-root conditional integral.}
+At flat \(V\) and depth of at least two integrations, free one
+current root \(q\) and one root \(r\) on the next finer lattice.
+Pin the other roots at alignment. For \(x_r=\psi(r)\), the next
+incoming kernel, when present, contributes exactly \(4\beta x_r\).
+If \(r\) is a finest root instead, the six Wilson faces reading
+it contribute \(6\beta x_r\). Denote this coefficient divided by
+\(\beta\) by \(b\in\{4,6\}\).
+
+For each retained link of the middle kernel, let \(w_l\) be the
+fraction of its sixteen paths reading \(r\). A physical link
+occurs once as a first segment and once as a second segment
+across the means, so \(\sum_l w_l=1/8\).
+At \(q=1\) every affected path replaces its aligned group
+product by fixed left and right multiplications of \(r\). The
+pairing loss of its mean with the reference is \(w_l x_r\).
+The normalized relative costs are nonnegative and at most
+\(4\beta w_l x_r\). The upper bound uses radial monotonicity of
+the Haar partition and \(\|\mathrm{mean}\|\le1\).
+Thus the exact \(r\)-cost \(g_0\) at \(q=1\) obeys
+\(b\beta x_r\le g_0(r)\le(b+1/2)\beta x_r\).
+For \(J(a)=\int e^{-a\psi(r)}\,dH(r)\) the radial Haar density in
+\(x\) is \(2\sqrt{x(2-x)}/\pi\) on \([0,2]\).
+Rescaling \(x\) shows \(J(a)/J(c)\le(c/a)^{3/2}\) for \(0<a\le c\),
+and \(-J'(a)\le3J(a)/(2a)\). In the normalized \(r\)-law this gives
+\(\mathbb E x_r\le 1/(2\beta)\) for either \(b\).
+
+Vary \(q=\exp(tA)\). The outgoing kernel has nonnegative aligned
+Hessian and zero aligned score. In the middle kernel only the
+retained link of \(q\) varies. If its weight is \(w_l\), its exact
+score squared is bounded by
+\((4\beta w_l)^2\|A\|^2\,2x_r\), and its contact is
+\(4\beta(1-w_l x_r)\|A\|^2\ge3\beta\|A\|^2\).
+The normalizer in that kernel depends on \(r\) through the
+incoming mean. Its derivative in the retained \(q\) is zero.
+An allowed selected energy source has
+\(0\le \sigma_E E_T(X(q))\le 6\sigma_E C_E\psi(q)
+\le(3\kappa/8)\psi(q)\) by the same six-face count, where
+\(\sigma_E C_E\le\kappa/16\) is the frozen cap and
+\(\kappa\le1\). Its aligned score vanishes and its contact costs at
+most \(3\beta\|A\|^2/8\). The selected log-Haar contact is
+\(2\|A\|^2/3\). Consequently the normalized signed conditional
+Hessian satisfies
+\begin{equation}\label{eq:ym-current-two-root-reserve}
+ \mathbb E[g''(0,r)]-\operatorname{Var}(g'(0,r))
+ \ \geq\ \frac{19}{8}\beta\|A\|^2+\frac23\|A\|^2 .
+\end{equation}
+Here the variance costs at most \(\beta\|A\|^2/4\). The proof
+integrates the full group for \(r\) with both active kernel
+normalizers. The full selected-current comparison must still
+integrate the other pins. Its variance contains an additional
+variance of the conditional score means under the exact
+exterior marginal, and its mean contact uses the same law.
+The regional activity denominator in the completed reference
+also remains to be compared.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -61554,6 +61652,12 @@ comparison \eqref{eq:ym-history-regional-gaussian-restoration} uses
 the scalar cosine lower bound and a finite-rank Gaussian determinant
 bound. The regional integrated comparison retains its own
 normalization and variance obligations.
+\ymlean{WilsonCurrentCostAllocation} checks the short-range split
+\eqref{eq:ym-current-projected-allocation}, its overlap, and
+the aligned Hessian estimate for arbitrary retained subsets of
+its regional terms. The two-root calculation
+\eqref{eq:ym-current-two-root-reserve} is analytic. Exact periodic
+path counts and radial quadrature check the two-root calibration.
 \ymlean{WilsonReferenceCollarExpansion} verifies the trial-centered
 winding-pair support and response sums, the common-core product
 bound and the exact matched-density factorization
