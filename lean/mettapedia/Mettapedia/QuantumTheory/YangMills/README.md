@@ -4252,6 +4252,14 @@ preservation and connected C4 activities remain open. WilsonBoundaryForcing
 shows that uniform rarity above every physical one-link fiber minimum
 cannot replace those reference costs. The signed reserve does not follow here.
 
+[WilsonRegionalFlux.lean](WilsonRegionalFlux.lean) checks a rectangular
+Wilson energy gap from the pinned ordered loop and the periodic axial
+field that supplies it. With every marked base face in the cavity action,
+the actual unsourced sector mass times the exact boundary partition ratio
+is at most `exp(|D|*(5/2+16*log(6*beta)) - beta*theta^2*|X|/8)`.
+The paper computes the coherent boundary price and gives the sourced
+four-response bound at entry. Later generated interfaces remain open.
+
 [WilsonSourceCoreEntropy.lean](WilsonSourceCoreEntropy.lean) integrates a
 declared inner core `D` first, keeping all other collar variables in the
 actual unsourced marginal. If `R_D` is the ratio of the sourced and

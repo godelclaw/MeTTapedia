@@ -2104,6 +2104,11 @@ The optimal joint translation cancels the affine free score. The
 additive error and sufficient coupling floor are uniform in volume
 at each depth. The reserve for the running step still requires
 regular curved retention and normalized connected regional activities.
+[Coherent flux](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonRegionalFlux.lean)
+checks the ordered rectangle gap and the primitive sector price with the
+exact boundary partition ratio. In fixed cavities the analytic ratio
+carries a bulk-order pressure while the raw conditional bad mass stays
+positive. The sourced entry calculation keeps four ordered responses.
 The reference multiplier can have a thermal-size log and a long-range
 mixed response. A regular annulus controls larger excursions through
 four ordered responses in the same-variable Haar activity.

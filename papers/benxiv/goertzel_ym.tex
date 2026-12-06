@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a0807e322b3b176849d063cab0dc11e312e0b858/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f58f2d6066d2c38e9ca31f3529aae8004bcef6c1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -399,6 +399,10 @@ the \(p^2\) scale, including two adjoining cells
 \eqref{eq:ym-global-plateau-no-price}. The reference source debit
 has order \(p^2\) on some plateau boundaries and long-range mixed
 response on others \eqref{eq:ym-regional-debit-lower}--\eqref{eq:ym-regional-debit-mixed}.
+At Wilson entry, the coherent fixed-cavity limit measures the exact
+boundary partition cost. Carrying that ratio pays four ordered sector
+responses, as in \eqref{eq:ym-regional-flux-cost} and
+\eqref{eq:ym-regional-flux-paid-jets}.
 A regular annulus gives a four-response bound for larger excursions
 in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
 In one common guard a shared source uses the union of the selected faces.
@@ -53839,6 +53843,165 @@ activities with their required normalizers, and a depth range
 that grows linearly in the starting inverse coupling are
 further obligations.
 
+\paragraph{Coherent flux and the literal regional divisor.}
+\label{par:ym-regional-flux}
+Let \(D\) be any fixed finite set of free links in a padded, nonwrapping
+box, and let \(P_D\) be all positive plaquettes meeting \(D\). Put
+\(S_D=\sum_{q\in P_D}\psi(U_q)\). The original Wilson density on this
+cavity has \(Z_D(b)=\int e^{-\beta S_D(U)}\,dH_D\) as its uncut divisor,
+with \(b\) pinned on \(D^c\). The action of the other plaquettes is a
+factor in the exterior law. All Haar integrals in this paragraph extend
+over the full group at every free link.
+
+Take a periodic tent \(h(x_0)=\min(x_0,L-x_0)\), using the representatives
+of an even side \(L\) large enough for the increasing strip to contain
+the padded box. With \(a=7\theta/8\), take a fixed Cartan element
+\(r\) of chord \(a\), and set the direction-one links of the trial
+\(w\) equal to \(r^{h(x_0)}\), with all other directions at identity.
+Pin \(b_\theta=w|_{D^c}\). Every held plaquette has chord at most
+\(a<\theta\), including at the seam. For each transverse slice containing
+an affected \(01\)-face, choose a rectangle with perimeter outside \(D\)
+and enclosing all such faces in that slice. Its boundary is \(r^{A}\),
+where \(A\) is the area of that rectangle, because the two vertical
+paths have powers differing by the width on every edge.
+
+Write \(c_q(U)=\|\operatorname{quat}(U_q)-1\|\).
+The ordered boundary chord is at most \(\sum_{q}c_q(U)\) on each
+rectangle. Also
+\(\|\operatorname{quat}(r^A)-1\|\ge Aa-(Aa)^2/2\), by the ordered product
+linear-error bound applied to \(A\) identical letters. Completing the
+square using \(\psi(U_q)=c_q(U)^2/2\) gives
+\[
+ \sum_{q\ {\rm in\ rectangle}}\bigl[\psi(U_q)-\psi(w_q)\bigr]
+ \ge \tfrac12\sum_{q\ {\rm in\ rectangle}}(c_q(U)-a)^2-\tfrac12 A^2 a^3 .
+\]
+Unaffected faces inside the rectangles cancel on both sides. The other
+affected orientations have zero trial curvature. Thus, with
+\(B_D=\tfrac12\sum_{\rm rectangles}A^2\),
+\begin{equation}\label{eq:ym-regional-flux-gap}
+ S_D(U)-S_D(w)\ge
+ \tfrac12\sum_{q\in P_D}(c_q(U)-c_q(w))^2-B_Da^3 .
+\end{equation}
+This uses the actual ordered group holonomies, allowing arbitrary free
+links. The rectangles and \(B_D\) are chosen before the coupling.
+
+Let \(E_\beta=|D|(5/2+16\log(6\beta))\) for \(6\beta\ge1\).
+The local action has a \(6\beta\) log modulus in the sum of free-link
+chord distances, by the six incidences at a link. The Haar lower bound
+at \(w\) is \(Z_D(b_\theta)\ge e^{-\beta S_D(w)-E_\beta}\).
+At identity \(e^{-E_\beta}\le Z_D(1)\le1\). Under the exact normalized
+pinned law, the probability of some \(q\in P_D\) with
+\(|c_q(U)-c_q(w)|\ge\varepsilon\theta\) is at most
+\(\exp(E_\beta+\beta B_Da^3-\varepsilon^2p^2/2)\).
+Use \(p=p_0(1+\log\beta)^2\) and \(\theta=p/\sqrt\beta\).
+Then \(E_\beta/p^2\to0\) and \(\beta a^3\to0\).
+For fixed bad cells \(X\) in the cavity and any fixed good cells \(G\)
+disjoint from \(X\), let \(B_X C_G\) be their literal product.
+If \(g=P(11/16)\) for the frozen polynomial \(P\),
+then \(0<g<1\). Uniform continuity of the cutoffs in the scaled chords
+and the preceding probability estimate give
+\begin{equation}\label{eq:ym-regional-flux-cost}
+ \begin{split}
+ \frac{\int B_X C_G e^{-\beta S_D}\,dH_D}{Z_D(b_\theta)}
+     &\longrightarrow (1-g)^{|X|}g^{|G|},\\
+ \frac{1}{p^2}\log\frac{Z_D(b_\theta)}{Z_D(1)}
+     &\longrightarrow -\frac{49}{128}|P_D^{01}|.
+ \end{split}
+\end{equation}
+For the second limit, the upper integral bound from
+\eqref{eq:ym-regional-flux-gap} is
+\(e^{-\beta S_D(w)+\beta B_Da^3}\), and
+\(S_D(w)=a^2|P_D^{01}|/2\). The first limit uses the same uncut divisor,
+including when every other cell carries a good cutoff. For a nonempty
+\(X\), a factorization of that raw conditional mass as \(e^{d_{\beta,X}}\)
+times a mass at most \(e^{-c p^2|X|}\) therefore requires
+\(d_{\beta,X}\ge c p^2 |X|-O_{X,G}(1)\) for each fixed cavity.
+Taking arbitrarily large fixed cubes with a volume-order set of marked
+cells excludes a debit bounded by a fixed constant times the surface
+area times \(p^2\).
+
+\emph{The matched generated collar.}
+For every fixed \(J\ge1\) and fixed cubical collar in the forward law
+of \eqref{eq:ym-axial-no-price}, multiply its axial data \(h\) by \(9/8\)
+before applying \(C_J\). The exact quadratic stationary comparison is
+linear in \(h\), so the axial slope in the collar is now \(9/16\) and
+the global step bound is \(15/16\). All held chords remain below
+\(\theta\). The log bounds and both width estimates in
+\eqref{eq:ym-axial-haar-match} survive the fixed multiplier. At fixed
+volume and history the full relative Haar comparison still tends to one,
+uniformly for \(\beta-b_*\le\beta'\le\beta\).
+Thermally scaled centered Gaussian curl fluctuations are bounded in
+variance, so chords divided by \(\theta\) converge in probability to
+their stationary values. For fixed mark and good sets inside the affine
+strip the actual marked integral divided by the same matched reference
+partition and vacuum factor therefore tends to
+\((1-g_J)^{|X|}g_J^{|G|}>0\), with \(g_J=P(17/192)\).
+This uses the full forward history and freely integrated retained collar.
+The floor of this comparison can depend on the fixed history and collar.
+
+\emph{Price with the exact boundary factor at entry.}
+More generally put
+\[
+ A_b(u)=\beta\sum_{q\in P_D}(1-t\,1_{q\in T})\psi(U_q),
+ \quad 0\le t\le\tfrac14,\quad
+ f_b=e^{-A_b},\quad Z_b=\int f_b\,dH_D,\quad \Gamma_b=Z_b/Z_1 .
+\]
+This is the selected Wilson source at entry, with the frozen exterior
+factor left in the exterior law. Here \(Z_1\) is at identity pins and
+has the same source and free links. If all base faces at \(X\) are in
+\(P_D\), put \(a_b=B_X C_G f_b/Z_b\). For any pins,
+\(\Gamma_b a_b Z_1=B_X C_G f_b\) exactly. Both the unmodified \(a_b\)
+and the boundary ratio are thus identifiable in the regional density.
+Lean gives, for \(t=0\) and the literal whole sector, the zeroth-order
+bound \(\Gamma_b \int a_b\,dH_D\le\exp(E_\beta-p^2|X|/8)\).
+
+For four ordered responses, let \(m=|X|\ge1\), \(N=|X|+|G|\), and let
+\(\Sigma\) contain all tested link slots. Put
+\(F_\beta=6\beta+10^{10}\max(1,N)\theta^{-2}\).
+The absolute derivative of \(A_b\) in any nonempty word of length at
+most four is at most \(6\beta\). Indeed, each differentiated face has
+unit factors and each first link is read in at most six faces, including
+if a word reads the same link repeatedly. The derivative of \(f_b\)
+costs at most \(15(6\beta)^k f_b\) for length \(k\), by the partitions
+of the differentiated slots. Differentiating \(Z_b\) has the same
+relative bound. For \(1/Z_b\) the reciprocal derivatives contribute
+at most \(15\cdot24\cdot15^4(6\beta)^k/Z_b\). Interior words act on
+the numerator and leave this divisor fixed.
+
+In the transition interval the first four polynomial derivatives
+are bounded by \(10^7\). The scaled argument derivatives cost at most
+\(3/\theta^2\). Differentiating the six-face cell product therefore
+costs at most \((10^{10}\theta^{-2})^k\) per cell for \(0<\theta\le1\).
+At either endpoint use the matching constant extension. In particular,
+all terms through order four vanish if a marked cell has all six
+chords at most \(\theta/2\). Every nonzero term has
+\(A_b\ge 3p^2m/32\) by counting distinct base faces. The Haar
+log modulus is still \(6\beta\), so \(Z_1\ge e^{-E_\beta}\).
+The product rule, including the reciprocal terms, now gives
+\begin{equation}\label{eq:ym-regional-flux-paid-jets}
+ \sum_{k=0}^4\beta^{-k/2}\!
+   \sum_{\mathbf w\in\Sigma^k}
+   \sup_{b,\,{\rm frames}}\Gamma_b\int |D_{\mathbf w}a_b|\,dH_D
+ \le 5\cdot10^{10}(1+|\Sigma|\beta^{-1/2}F_\beta)^4
+       e^{E_\beta-3p^2m/32}.
+\end{equation}
+The same bound holds for the sum with \(D_{\mathbf w}(\Gamma_b a_b)\)
+inside the integral, by differentiating \(B_X C_G f_b/Z_1\).
+If \(|D|,|\Sigma|,N\le C_gm\), \(\beta\ge1\) and \(p\ge1\), set
+\(C_1=C_g(6+10^{10}C_g)\) and
+\[
+ H=51 C_g+\log(5\cdot10^{10})+4\log(1+C_1)+10 .
+\]
+The log of the prefactor including \(E_\beta\) is at most
+\(H(1+\log\beta)m\), using \(\log m\le m\). Hence if
+\((1+\log\beta)^3\ge32H/p_0^2\), the bound in
+\eqref{eq:ym-regional-flux-paid-jets} is at most \(e^{-p^2m/16}\),
+uniformly in volume, support size, source selection, exterior and frames.
+This prices an entry region carrying its boundary factor. For overlapping
+regions and later generated laws the factor must be produced and
+localized in the exact sector reconstruction. The primitive bound
+does not supply that comparison or the full conditional Hessian.
+
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
 integrated. Fix $\alpha>0$ and $j$ with $j+1$ integrations at width
@@ -62615,6 +62778,13 @@ and aligned pins for up to 19 kernels. The Gaussian forest calculation
 retains the stationary cost and determinant and uses fixed exterior
 data. It supplies the analytic live-support count for the warm
 fluctuation term.
+\ymlean{WilsonRegionalFlux} checks the axial torus holonomies, the rectangle
+energy gap, the Haar mark inequality and the unsourced, zeroth-order Wilson
+sector estimate with its exact boundary factor. The multiple-slice gap,
+fixed-cavity limits and four sourced ordered responses in
+\eqref{eq:ym-regional-flux-gap}--\eqref{eq:ym-regional-flux-paid-jets}
+are manuscript arguments. The generated calibration fixes the full history
+and uses its matched reference on the same retained links.
 \ymlean{WilsonWindingSupportBudget} proves the square
 row \eqref{eq:ym-winding-square-row}, its fourth length
 moment and the supported Hessian budget at the frozen
