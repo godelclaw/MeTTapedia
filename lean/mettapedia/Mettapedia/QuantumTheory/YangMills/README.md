@@ -5335,8 +5335,17 @@ for thermal holds in a logarithmic collar. This pays buffered physical
 bad cells at the first generated step for all flat next holonomies.
 The declared response bounds allow arbitrary distant holds. Exact
 pairing with the reference marginal pays touching rough roots in a
-single enlarged region. The cross-region and long-range supported
-reconstruction and the full signed reserve remain open.
+single enlarged region. In [WilsonAnnularComparison](WilsonAnnularComparison.lean),
+`abs_log_trialPartition_sub_le` passes a pointwise rectangle to the three
+trial-relative partitions. `integral_mul_conditional_source_le` pays a
+bounded conditional probability using the marked exterior law's own
+selected-set moment. In the first-generated analytic application the
+joint occupation of old angular failures and rough current roots pays
+paths between two paired regions. The averaged absolute bound includes
+four ordered responses and decays exponentially in their separation.
+The smooth ratio estimate also allows globally thermal retained plaquette
+chords and fixed thermal current pins. The connected supported
+reconstruction and full signed reserve remain open.
 [MaxwellAveragedReflection](MaxwellAveragedReflection.lean) proves
 that the full-cell block intertwines a coarse coordinate reflection
 of parameter `a` with the fine one of parameter `2a+1`, with

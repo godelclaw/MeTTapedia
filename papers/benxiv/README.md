@@ -1953,8 +1953,12 @@ a normalization price per root tending to zero at the original thermal
 angle, and an exponential price for buffered physical bad cells at flat
 next retention. The reference marginal cancels the smaller divisor in
 the exact paired density. This pays touching rough roots inside a single
-thermally enlarged region. Connected supported coefficients across
-regions and the full signed reserve remain open.
+thermally enlarged region. The [paired-region comparison](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonAnnularComparison.lean)
+keeps the common trial in the joint and separate partitions. The analytic
+bound averages over the original sourced exterior, including intervening
+rough links. It gives exponential decay in the separation through four
+ordered responses of the marked paired difference at flat next retention.
+Connected supported coefficients and the full signed reserve remain open.
 [Full-cell reflections](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/MaxwellAveragedReflection.lean)
 preserve the complete quadratic history. The analytic application
 bounds the response of the actual forward one-plaquette source to

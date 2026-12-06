@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{6 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/57d6153065a37dcaf0ce18ca5c74fefc022b4487/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/57d6153065a37dcaf0ce18ca5c74fefc022b4487/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2fd208eef74806fd5610a9fc9b44d52e7a454f30/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/2fd208eef74806fd5610a9fc9b44d52e7a454f30/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
@@ -80,7 +80,10 @@ Replica switching gives spatial decay of discarded covariance at the
 first averaged steps and bounds connections through rough retained
 regions in the actual exterior average. Across a regular annulus, the
 literal cap and source normalizers have screened responses through
-order four. At a fixed next target, the same physical cutoff has an
+order four. At flat next retention two separated marked regions
+have an exponentially small paired difference after averaging the
+original sourced exterior. At a fixed next target, the same
+physical cutoff has an
 exponentially small isolated-core activity after carrying the full
 affine source debit. Lean checks the change of Gaussian minimum, the
 real determinant and the scalar transfer to the uncut divisor.
@@ -58818,10 +58821,386 @@ above a further floor. This extends the first-generated
 flat-retained price to a single enlarged region with touching rough
 roots, by exactly pairing that region with its reference factor.
 The response words are those of the declared guard. The complete
-partitions and winding factors still read distant fields. Factoring
-the reference and actual overlaps across several regions with
-connected supported coefficients, and paying the full signed
-reserve, require further estimates.
+partitions and winding factors still read distant fields. The
+following two-region estimate pays their joint difference after
+averaging the original exterior. The connected supported coefficients
+and the full signed reserve require further estimates.
+
+\paragraph{Pairing two separated regions in the original exterior law.}
+\label{par:ym-two-paired-regions}
+Keep the first generated law, both normalized width-\(4\beta\)
+kernels, a flat next field with arbitrary holonomy, and the complete
+common source \(Q\) of \hyperref[par:ym-joint-residual-price]{the
+collar comparison}. Let \(I,J\) be disjoint nonempty free masks of
+current roots, and \(b\) their common exterior. The projection of the
+original sourced posterior \(\pi_{\beta,Q}\) to these exterior roots
+is denoted by \(\pi_b\). In particular no restriction is imposed on the
+sampled exterior. Let \(m=\min(|I|,|J|)\), \(d_*=d(I,J)\), and let
+\(\eta\) be the frozen rate in the projected current metric. The constants
+below and the coupling floor precede volume, the masks, the source,
+the flat holonomies, the mark, and the frames.
+
+For configurations of the form \(U_{st}=U(x_s,y_t;b)\), where
+\(x_0,x_1\) and \(y_0,y_1\) range freely over the group tuples of
+\(I,J\), define the incoming log rectangle
+\[
+ \mathcal D_b=\log W_1(U_{11})+\log W_1(U_{00})
+             -\log W_1(U_{10})-\log W_1(U_{01}) .
+\]
+The subscript on \(U_{st}\) labels two choices of tuple on each
+mask. It does not change the exterior field. For any exterior mark
+\(0\leq \chi\leq1\),
+\begin{equation}\label{eq:ym-paired-regions-incoming-rectangle}
+ \mathbb E_{\pi_b}\big[\chi\,\sup_{x_0,x_1,y_0,y_1}|\mathcal D_b|\big]
+ \leq C(1+\beta)^3m^2 e^{-14\eta d_*}
+              (\mathbb E_{\pi_b}\chi)^{1/4} .
+\end{equation}
+The same bound permits up to four common exterior rotations of
+angle at most \((1+\beta)^{-1}\), with their root choices and frames
+inside the supremum. The rotations affect the integrand and the
+four corner laws. The averaging law and the mark are still evaluated
+at the original exterior.
+
+\emph{The two kinds of failure in the conditional older law.}
+Use the older Haar chart with common reference \(U_{00}\) at all
+corners, by \path{coarseDensity_eq_noise_reference} in
+\ymlean{SU2WilsonAveragedRootedHistory}. In the incoming normalized
+kernel, the normalizer reads only the older means and the log
+numerator is linear in the retained quaternion rows. Thus the two
+edits multiply the older law by separate factors \(F_s,G_t\).
+Their older reads are in fixed-width neighborhoods of \(I,J\).
+Outside those neighborhoods the old chart agrees with the chart
+taken relative to the actual corner: each tree reference uses its
+fixed local lift stencil. For example, the relative co-tree coordinate at an older edge
+changes only by the ratio of its two reference letters, and each
+letter is determined inside that stencil. The Haar measure in each corner is
+its full original product measure.
+
+Fix an older cap angle \(r_o>0\) with \(3r_o\) at most the
+first-history regular radius, and a current angle \(r_c>0\)
+small enough that four relative angles of size \(r_c\) put the
+current plaquette chord below the inherited-curvature threshold of
+\path{fixedLogHamiltonian_at_thirtyTwo_frozen_rates_on_support}
+in \ymlean{WilsonHistoryHessianUpper}. The aligned current lift is
+flat, so this choice is uniform in holonomy. An older failure is a
+root outside its angle cap in at least one of two older copies.
+A current failure is an exterior current root outside its fixed
+angle cap. The current failure is deterministic at a fixed sampled
+exterior, even though its value changes with that exterior.
+
+Choose once a larger endpoint width \(M\) around each edited
+mask. Outside these forced endpoint regions, the old moment in
+\eqref{eq:ym-full-domain-local-root-moment} and the transfer of
+inherited plaquettes to relative current roots in
+\eqref{eq:ym-local-held-older-moment} give the following bound.
+If \(T_o\) is a set of distinct tested older roots, define
+\(W(T_o,i)=\sum_{k\in T_o}e^{-a_o' d(k,i)}\), with the fixed
+projected older pin rate \(a_o'>0\). For either opposite-corner pair,
+its conditional probability that all of \(T_o\) fail is bounded by
+\begin{equation}\label{eq:ym-paired-regions-conditional-old-failure}
+ P_o(b;T_o)=\min\!\left(1,\exp\!
+   \left[-a_o\beta |T_o|+b_o\beta
+      \sum_{i\,\mathrm{exterior}} W(T_o,i)\psi_i(b)\right]\right),
+ \qquad a_o=\sigma_o(1-\cos r_o)/2 .
+\end{equation}
+Here \(\sigma_o>0\) is the older sourced-moment rate with source
+zero in the conditional older law. To obtain this bound, assign
+each failing root to one of the two copies and apply the joint
+moment in each. Let \(B_o\) be the older pin coefficient in
+\eqref{eq:ym-local-held-older-moment}, taking a larger constant for
+the summed moment. The contribution of the two edited masks at
+any tested root is at most \(2B_oN(a_o'/2)e^{-a_o'M/2}\), after
+allowing a fixed shift for the stencils in the choice of \(M\).
+Choose \(M\) so this is at most \((1-\cos r_o)/4\). Any allowed
+exterior rotation changes the relative angle at a root by at most
+\(4/(1+\beta)\). The changed potential is bounded by
+\(2\psi_i(b)+16/(1+\beta)^2\) by the squared chord inequality.
+Thus take \(b_o=2\sigma_o B_o\). The constant entropy of the older
+moments, the rotation remainder and the factor \(2^{|T_o|}\) together
+spend at most \(\sigma_o\beta(1-\cos r_o)|T_o|/4\) at a floor.
+The same upper envelope holds for every corner pair and for any
+mixture of them. A rotated current failure implies the original
+angle is at least \(r_c/2\) at a further uniform floor.
+
+At flat next retention there is no curvature or original pin
+debit in the sourced current root moment. Use its rate \(\sigma_e>0\)
+and entropy \(H_e\) on every set. Thus the joint probability of
+a set \(T_c\) of distinct current roots all at angle at least
+\(r_c/2\) is at most \(e^{-a_c\beta|T_c|}\), where
+\(a_c=\sigma_e(1-\cos(r_c/2))/2\) after enlarging the floor.
+Let \(N=N(a_o')\) bound the row and column of \(e^{-a_o'd}\) between
+the root types and take \(t=\min(1,\sigma_e/(4b_oN))>0\), with
+\(t=1\) if \(b_o=0\). Apply the fractional source bound to
+\eqref{eq:ym-paired-regions-conditional-old-failure} in the original
+current marginal, with selection coefficients
+\(t b_o W(T_o,i)/\sigma_e\leq1/4\). Equivalently, use
+\path{integral_mul_conditional_source_le} of
+\ymlean{WilsonAnnularComparison}, since \(0\leq P\leq1\) and
+\(P\leq e^L\) imply \(P\leq e^{tL}\). The source entropy costs at
+most \(H_e t b_o N |T_o|/\sigma_e\). The mark is \(\chi\) times
+the original current failure event, whose mean is no larger
+than \(\min(\mathbb E\chi,e^{-a_c\beta|T_c|})\).
+At a floor, with \(c_* =\min(t a_o/2,a_c/4)>0\), the original
+exterior expectation of this marked conditional pattern is at most
+\begin{equation}\label{eq:ym-paired-regions-two-type-occupation}
+ (\mathbb E_{\pi_b}\chi)^{1/4}
+       \exp[-c_*\beta(|T_o|+|T_c|)] .
+\end{equation}
+This bounds a joint occupation in the two types of roots. In
+particular it uses no uniform pointwise rarity assumption for
+older histories at an arbitrarily rough current field.
+
+\emph{Switching at each exterior and the spatial row.}
+At a fixed exterior, form the two-copy normalized envelope from
+the four corner masses, as in \eqref{eq:ym-forced-window-connection}.
+Put the edited windows, the older failures and the current failures
+in the enlarged exterior, with fixed-width old neighborhoods about
+all these witnesses. Include every old read of an edited target and
+every old root within the inherited-curvature reach of a current face
+containing a current failure. The neighborhood of an older failure
+contains every interacting old read at that failure. The remaining
+old variables are in the common regular caps. Their
+interacting old collars are regular, and their nearby inherited
+plaquettes are bounded by the chosen small chord. Their conditional
+weight is independent of which two corners were sampled, since the
+corner changes are exterior factors. It keeps the old radial
+normalizer on every row.
+
+The local weighted gap theorem just cited, at \(j=0\), applies to
+this regular conditional integral at rate \(32\eta\). If the
+metrically projected older roots are one more step from their
+first retained bases, \path{projectLink_dist_le} in
+\ymlean{SU2WilsonAveragedResolvent} keeps the projected weight
+admissible in the older gap. The theorem applies
+also for every exterior interpolation used in the shell decomposition,
+since old short reads stay in the cap and the same inherited
+plaquettes remain fixed. The normalized mixed score bound follows
+from \eqref{eq:ym-regular-weighted-neumann-cov} and the bounded
+local scores, with the direct contact included. It gives the
+positive shell split of \ymlean{WilsonReplicaChart} with the
+larger local rate. Telescope the log partition in its exterior
+roots and then restrict each increment to increasing balls about
+its marked root. A shell of radius \(l\) has an absolute increment
+bound \(C(1+\beta)^2 e^{-31\eta l}\) after summing the mixed-entry
+row over the discarded reads. This is the shell estimate used in
+\eqref{eq:ym-sourced-exterior-log-derivs}, here with the primitive
+older stencils alone. At each pair of exteriors divide its positive
+exponential factor into a constant lower bound and a nonnegative
+remainder. The conditional flag probability is bounded by the same
+shell envelope after enlarging \(C\). Its variable reads are within
+that shell. All short exterior-only factors stay in one short
+component of the old and current witnesses and the two forced windows.
+
+Component exchange follows the independent-replica argument of
+van den Berg~\cite[Theorem~1 and its proof]{van-den-berg-disagreement}.
+The full compact-group switching calculation uses the two-corner
+orientation formula for
+\eqref{eq:ym-forced-window-connection} now applies for each exterior.
+The absolute difference of the two opposite-corner partition
+products, divided by their sum, is bounded by the probability of
+connecting the forced windows. Indeed the product of the two
+bounded odd factors cancels whenever the active graph separates
+the windows. Swapping the component of one window preserves the
+union of old failures and leaves the fixed current exterior and
+its failures unchanged. The two window weights and the exact
+conditional partition factors remain in the normalized envelope.
+Its distribution of the unflagged pair is the positive mixture
+of the original opposite-corner laws. Consequently the path
+estimate can apply \eqref{eq:ym-paired-regions-two-type-occupation}
+after taking the conditional bounds for the distinct flags.
+
+A step from one witness to the next has either fixed length or
+uses a shell flag with radius \(l\). For the latter, the choices
+of center and exit, with the step weight \(e^{14\eta d}\), cost at
+most \(N_0(l+C_0)^2e^{28\eta(l+C_0)}\), with
+\(N_0(l)\leq C_1(1+l)^4\) covering both root types. The weighted
+row of steps is thus at most \(L_\beta=C_2(1+\beta)^2\), using
+\(31\eta>28\eta\). Trim a connecting incidence path between the
+last departure from the first forced window and the first arrival
+at the second, and take it simple. With \(j\) steps it has \(j-1\)
+distinct internal witnesses, each counted once in
+\eqref{eq:ym-paired-regions-two-type-occupation}, and distinct
+flags. The total step length is at least \(d_*-2M-C_3\), with a
+fixed geometric enlargement constant \(C_3\). There are at most
+\(C_4 m\) ports in the smaller forced window. The weighted row
+after exterior averaging with the mark is bounded by
+\[
+ C_4 m e^{-14\eta(d_*-2M-C_3)}(\mathbb E_{\pi_b}\chi)^{1/4}
+       \frac{L_\beta}{1-e^{-c_*\beta}L_\beta} .
+\]
+Choose the floor so the denominator is at least one half. Each
+conditional path bound before this averaging uses the same
+\(P_o(b;T_o)\) and the original current-angle test, independent of
+the selected corner or the rotations. Summing these envelopes
+therefore bounds the supremum over those choices before averaging.
+
+Write \(\Delta\) for the defect divided by the sum of partition
+products. When \(\Delta\leq1/2\), the absolute log rectangle is at
+most \(4\Delta\). Everywhere it is at most \(16\beta m\), since
+changing the actual target field on \(I\) changes the log of the
+incoming integral by at most \(8\beta |I|\), and similarly for \(J\).
+This uses the unit bound on every averaged mean and the exact
+incoming normalization, independent of the target row. Thus its
+absolute log rectangle is at most \(\max(4,32\beta m)\Delta\).
+For distances at most \(2M+C_3\) use the same deterministic bound.
+This proves \eqref{eq:ym-paired-regions-incoming-rectangle}.
+
+\emph{The three paired normalizers and the four responses.}
+In the common exterior let \(A,R\) be the actual and completed
+reference weights of \eqref{eq:ym-local-hard-matched-density},
+without the cutoffs. Use the erased trial \((1,1)\) on \(I,J\).
+Write \(a_{12}=A/A(1,1)\) and \(r_{12}=R/R(1,1)\), and write
+\(a_1,a_2,r_1,r_2\) for their restrictions to one free mask with
+the other erased. For \(s=1,2,12\), let \(z^A_s=\int a_s\) and
+\(z^R_s=\int r_s\) in their own product Haar variables. The literal
+matched regional ratios are \(L_s=z^A_s/z^R_s\). Define
+\[
+ H(b)=\log\frac{L_{12}}{L_1 L_2},\qquad
+ \mathcal E(u,v;b)=\log\frac{a_{12}(u,v)/z^R_{12}}
+                  {(a_1(u)/z^R_1)(a_2(v)/z^R_2)} .
+\]
+In each law the log partition defect is bounded by the supremum
+of the corresponding log weight rectangle. In fact
+\[
+ \frac{z^A_{12}}{z^A_1 z^A_2}
+   =\mathbb E_{\nu_1^A\otimes\nu_2^A}
+            \frac{a_{12}}{a_1a_2},\qquad
+ \nu_i^A=a_i\,dH_i/z_i^A,
+\]
+and the same identity holds for \(R\). The logarithmic comparison
+of these exact trial-relative partitions is
+\path{abs_log_trialPartition_sub_le} in
+\ymlean{WilsonAnnularComparison}. The outgoing factor's mixed
+rectangle has fixed range. The two complete winding rows give a
+pointwise log rectangle bound \(C\beta m e^{-14\eta d_*}\) for
+the other direct factors, by the rectangle and weighted length
+count in \eqref{eq:ym-direct-winding-interface} at rate \(14\eta\).
+This rate fits the exponential length moment since
+\(\eta\leq\texttt{factorDecayRate}/1024\). For short separations
+use the global first rows of these factors. This proves the zero
+order bound \eqref{eq:ym-paired-regions-incoming-rectangle}, with a
+larger constant, for both \(H\) and \(\mathcal E\). For \(\mathcal E\) use the actual
+log weight rectangle and the reference log partition defect.
+
+Per ordered word of length \(r\leq8\), the smooth log weights
+and all six log partitions have nonempty derivative bound
+\(C_r(1+\beta)^r\). The primitive scores read only the factors
+incident to their first slot, with the complete winding moment
+absorbing eight occurrences. Each derivative of a log integral
+is a finite sum of normalized moments with that total order.
+This bound is valid on the full compact group, using the normalized
+radial derivative formulas also at vanishing means. Differentiate
+only the smooth log ratios here, before inserting the \(C^4\)
+physical cutoffs.
+
+For an ordered word of length \(k\leq4\), use independent ordered
+rotation parameters, including for repeated links. For \(k\geq1\)
+let \(D_h\) be the mixed forward difference of step \(h\) divided
+by \(h^k\). It equals the average of the mixed derivative over a
+parameter cube of side \(h\). The combination
+\(4D_h-6D_{2h}+4D_{3h}-D_{4h}\) keeps its constant term and
+cancels the next three powers of \(h\). Taylor's theorem for the
+averaged derivative bounds the error by
+\(C_k(1+\beta)^{k+4}h^4\). Choose
+\(h=e^{-14\eta d_*/8}/[4(1+\beta)]\). All the resulting exterior
+rotations are within the scope of
+\eqref{eq:ym-paired-regions-incoming-rectangle}. The difference
+quotient multiplies that bound by at most \(C_k h^{-k}\). For
+\(k=0\) use the original bound. For each fixed ordered word
+\(\mathbf w\) of length \(k\leq4\), this proves
+\begin{equation}\label{eq:ym-paired-regions-normalization-jets}
+ \mathbb E_{\pi_b}\!\left[\chi\sup_{u,v,\mathrm{frames}}
+                  (|D_{\mathbf w}H|+|D_{\mathbf w}\mathcal E|)\right]
+ \leq C_k(1+\beta)^{3+k}m^2 e^{-7\eta d_*}
+                       (\mathbb E_{\pi_b}\chi)^{1/4} .
+\end{equation}
+The slots of \(H\) are exterior slots, with zero derivative on
+a free tuple. The next field is held fixed in both ratios.
+
+\emph{Thermal retained curvature and original pins.}
+The smooth ratio bound \eqref{eq:ym-paired-regions-normalization-jets}
+also holds when every next plaquette chord is at most
+\(C_V\theta\) and a set of original current pins outside \(I\cup J\)
+has relative angles at most \(C_P\theta\), for fixed \(C_V,C_P\).
+Average in the actual sourced posterior with those pins fixed.
+The inherited plaquettes of the aligned current lift have chords
+bounded by a fixed multiple of \(C_V\theta\). In the older moment
+this adds \(O(p^2)|T_o|\) to the entropy, alongside the same order
+from the original pins. The bound on a regular retained face for
+the older cap uses the four relative chords and this aligned
+chord. Choose \(r_c\) with a fixed margin and increase the floor
+for the last term. An original pinned root cannot be a current
+failure at this floor, including under the small rotations used
+in the difference quotients. The moment of selected exterior
+free roots in \eqref{eq:ym-full-domain-local-root-moment} has
+entropy at most \((H_e+C p^2)|T|\), from these two deterministic
+charges. Both changes fit the same fixed-angle occupation rates
+at a floor because \(p^2=o(\beta)\). The conditional flag weights
+and the direct reference comparison still use the original
+kernels and source. This extension concerns the smooth ratios
+and their ordered responses. The marked application below uses
+the flat thermal normalization theorem.
+
+\emph{An absolute price for two paired marked regions.}
+Now choose \(I,J\) as the buffered free masks of two physical
+seed sets \(X_1,X_2\) enlarged by their respective rough sets
+\(B_1,B_2\) of \eqref{eq:ym-thermal-enlargement-paired-price}.
+Assume their declared guards miss the other free mask. Let
+\(M_{12}\) be the product of both original marked cutoffs and
+both enlargement selection factors. Put \(F=a_{12}/z^R_{12}\)
+and \(G=(a_1/z^R_1)(a_2/z^R_2)\), so \(\mathcal E=\log F-\log G\) in the
+preceding display. The exact connected difference of the marked
+densities is \(M_{12}(F-G)\). Pointwise on the full domain,
+\[
+             F-G=\mathcal E\int_0^1 F^sG^{1-s}\,ds .
+\]
+Every differentiated interpolation factor through order four is
+bounded by a fixed polynomial in \(1+\beta\) times \(F+G\), by
+the smooth log jets and weighted arithmetic-geometric mean.
+Every differentiated term of \(M_{12}\) retains its two witness
+conditions and the thermal collars of both masks. The union has
+these same regular holds, and all its required witnesses are
+buffered. Use the exact same-fiber moment and the matched ratio
+\eqref{eq:ym-local-thermal-small-matched-price} on the union for
+\(F\), and separately on the two erased-trial fibers for \(G\).
+For any cutoff contact the resulting integral against \(F+G\)
+is bounded uniformly in the allowed holds by a polynomial times
+\(e^{-c_1p^2 n}\), for fixed \(c_1>0\), where
+\(n=|X_1|+|B_1|+|X_2|+|B_2|\). At other holds the cutoff contact
+vanishes. This comparison keeps all reference partitions.
+
+Apply the ordered product rule to the interpolation identity and
+then \eqref{eq:ym-paired-regions-normalization-jets} to the
+remaining derivatives of \(\mathcal E\). Sum the words on the union of
+the declared guards. Its cardinality and the sum of the two
+separate excess tree lengths over the seed bases are at most
+\(C(1+\log\beta)^4 n\). The corresponding fixed spatial weights,
+the size polynomials and the word count can be absorbed by
+choosing \(p_0\) and a coupling floor in the same order as in
+\eqref{eq:ym-thermal-enlargement-paired-price}. In particular the
+resulting weighted, thermally scaled sum of absolute derivatives
+through degree four of the paired difference, integrated over
+the two free masks and averaged against \(\chi\) in the original
+exterior, is at most
+\begin{equation}\label{eq:ym-paired-regions-marked-difference}
+ C (\mathbb E_{\pi_b}\chi)^{1/4} e^{-7\eta d_*} e^{-c_2 p^2 n},
+ \qquad c_2=\frac{\sigma_a}{4\cdot128\cdot25} .
+\end{equation}
+Here the spatial weights spend one quarter of the union witness
+exponent. At a floor the normalization, cutoffs and all polynomial
+counts spend at most one more quarter. To sum over compatible
+separate choices of \(B_1,B_2\), take \(\chi=1\) and use their
+connected-set counts and
+\(d(S_1,S_2)\leq d_*+2h+r_\beta(|B_1|+|B_2|)\), with \(S_i\)
+the seed reads. Choose \(p_0\) also to pay these costs out of half
+of \(c_2p^2 n\). The geometric sum over both sizes then leaves
+\(C'e^{-7\eta d(S_1,S_2)}e^{-c_2p^2(|X_1|+|X_2|)/4}\)
+above a further floor. This is a two-region estimate under the
+actual exterior marginal. The coefficient can still read distant
+fields and the estimate averages over those fields. A connected
+expansion with genuine finite supports, supremum bounds at the
+prescribed regular boundaries, and a full signed reserve require
+additional estimates.
 
 \paragraph{Local sources under the full posterior at a flat retained field.}
 The actual posterior admits a volume-uniform estimate with the collar
@@ -69572,6 +69951,17 @@ thermal cell estimates in \hyperref[par:ym-joint-residual-price]{the two-sided
 collar comparison} are analytic consequences with separate local
 estimates. They use the full ordered source and both normalized kernels
 at the first generated step with flat next retention.
+
+\ymlean{WilsonAnnularComparison} proves
+\path{abs_log_trialPartition_sub_le} and
+\path{integral_mul_conditional_source_le}. They keep the same trial
+in the joint and the two separate partitions and average a conditional
+probability using selected-set moments in the same exterior law as the
+mark. The two-type occupation, the switching estimate and the
+four-response bound for two marked regions in
+\hyperref[par:ym-two-paired-regions]{the paired comparison} are analytic.
+They use the actual first-generated posterior at flat next retention
+and retain the exact regional reference weights.
 
 \ymlean{WilsonMatchedOverlap} proves the full quadratic minimum
 on the common slab fibers and verifies the exact inverse filter
