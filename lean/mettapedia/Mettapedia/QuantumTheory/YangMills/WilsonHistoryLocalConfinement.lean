@@ -545,6 +545,135 @@ theorem fixedCost_sub_reference_upper {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 �
       β * SU2WilsonAssembly.ScaleTwo.totalAction _ R ≤ _
   linarith only [hh, hm, hn, hk, he]
 
+/-- The exact normalized history factors in the reference-flat part of
+the action. The other finest Wilson faces retain their original costs. -/
+def fluctuationFactor (n j : ℕ) (β α : ℝ) (V : Field n) :
+    FactorIndex n j → NoiseConfig n j → ℝ
+  | .inl p, u =>
+    if p ∈ fluctuationPlaquettes n j then factorValue n j β α V (.inl p) u else 0
+  | .inr k, u => kernelFactor n (α*β) j V k u
+
+theorem fluctuationFactor_depends (n j : ℕ) (β α : ℝ) (V : Field n)
+    (f : FactorIndex n j) :
+    WilsonLocalResponse.DependsOn (factorSupport n j f) (fluctuationFactor n j β α V f) := by
+  cases f with
+  | inl p =>
+    intro u v h
+    by_cases hp : p ∈ fluctuationPlaquettes n j
+    · simpa only [fluctuationFactor, ite_eq_left hp] using
+        factorValue_depends n j β α V (.inl p) u v h
+    · simp [fluctuationFactor, hp]
+  | inr k => exact kernelFactor_depends n (α*β) j V k
+
+private theorem kernelFactor_nonneg {s : ℝ} (hs : 0 ≤ s) (n : ℕ) :
+    ∀ j (V : Field n) (k : KernelIndex n j) (u : NoiseConfig n j),
+      0 ≤ kernelFactor n s j V k u := by
+  have h {m : ℕ} (W : Field m) (U : Field (doubleIndex m)) (l : Link 4 m) :
+      0 ≤ relativeKernelCost s (mean U l) (W l) :=
+    (mul_nonneg hs (softGap_nonneg W U l)).trans
+      (relativeKernelCost_ge hs (norm_mean_le U l) (W l))
+  intro j
+  induction j with
+  | zero => intro V l u; exact h V (rootedSection n V u) l
+  | succ j ih =>
+    intro V k u
+    cases k with
+    | inl k => exact ih V k _
+    | inr l => exact h _ _ l
+
+theorem fluctuationFactor_nonneg {β α : ℝ} (hβ : 0 ≤ β) (hα : 0 ≤ α)
+    (n j : ℕ) (V : Field n) (f : FactorIndex n j) (u : NoiseConfig n j) :
+    0 ≤ fluctuationFactor n j β α V f u := by
+  cases f with
+  | inl p =>
+    simp only [fluctuationFactor]
+    split_ifs
+    · simpa only [factorValue, SU2WilsonAveragedSmallFieldVariance.groupFinePlaquetteMark,
+        ContinuousMap.comp_apply, ContinuousMap.coe_mk] using mul_nonneg hβ (action_nonneg p
+          (finestField n j (fixedRootMap n j V u)))
+    · exact le_rfl
+  | inr k => exact kernelFactor_nonneg (mul_nonneg hα hβ) n j V k u
+
+private theorem sum_fluctuationFactor_eq (n j : ℕ) (β α : ℝ) (V : Field n)
+    (u : NoiseConfig n j) :
+    ∑ f : FactorIndex n j, fluctuationFactor n j β α V f u =
+      β * (∑ p ∈ fluctuationPlaquettes n j,
+        plaquetteAction p (finestField n j (fixedRootMap n j V u))) +
+          ∑ k : KernelIndex n j, kernelFactor n (α*β) j V k u := by
+  rw [Fintype.sum_sum_type]
+  simp only [fluctuationFactor, factorValue, SU2WilsonAveragedSmallFieldVariance.groupFinePlaquetteMark,
+    ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  rw [mul_sum]
+  simp only [← sum_filter]
+  congr 1
+  rw [filter_mem_eq_inter, univ_inter]
+
+theorem fixedCost_eq_fluctuationFactors_add (n j : ℕ) (β α : ℝ) (V : Field n)
+    (u : NoiseConfig n j) :
+    fixedCost n j β α V u =
+      (∑ f : FactorIndex n j, fluctuationFactor n j β α V f u) +
+        β * ∑ p ∈ univ \ fluctuationPlaquettes n j,
+          plaquetteAction p (finestField n j (fixedRootMap n j V u)) := by
+  rw [fixedCost_eq_factors, sum_fluctuationFactor_eq, totalAction_apply]
+  let g := fun p : Plaquette 4 (scaleIndex n (j+1)) =>
+    potential (holonomy (fun i => finestField n j (fixedRootMap n j V u) (linkAt p i)))
+  have h := sum_sdiff (f := g) (subset_univ (fluctuationPlaquettes n j))
+  simp only [plaquetteAction_apply]
+  change β * (∑ p, g p) + _ = β * (∑ p ∈ fluctuationPlaquettes n j, g p) + _ +
+    β * ∑ p ∈ univ \ fluctuationPlaquettes n j, g p
+  rw [← h]
+  ring
+
+/-- Two-sided bounds for the exact nonnegative history factors that
+vanish at the aligned reference, including every kernel normalizer. -/
+theorem sum_fluctuationFactor_bounds {β α : ℝ} (hβ : 0 ≤ β) (hα : 0 < α)
+    (n j : ℕ) (V : Field n) (u : NoiseConfig n j) :
+    (β * (confinementFactor α j)⁻¹ * noisePotential n j u ≤
+      ∑ f : FactorIndex n j, fluctuationFactor n j β α V f u) ∧
+    ((∑ f : FactorIndex n j, fluctuationFactor n j β α V f u) ≤
+      β * upperCostFactor α * noisePotential n j u) := by
+  let U := finestField n j (fixedRootMap n j V u)
+  let R := referenceFamily n V (j+1)
+  let P := fluctuationPlaquettes n j
+  let g := fun p : Plaquette 4 (scaleIndex n (j+1)) => plaquetteAction p U
+  constructor
+  · have h := (historyCost_bounds n hβ hα.le j V (fixedRootMap n j V u)).1
+    have he : historyAction n j α (V, fixedRootMap n j V u) =
+        (∑ p, g p) + α * historyPenalty n j (V, fixedRootMap n j V u) := by
+      simp only [historyAction, g, U, ContinuousMap.coe_mk, totalAction_apply, plaquetteAction_apply]
+    rw [he] at h
+    change _ ≤ fixedCost n j β α V u at h
+    rw [fixedCost_eq_fluctuationFactors_add] at h
+    have hs := sum_sdiff (f := g) (subset_univ P)
+    change (∑ p ∈ univ \ P, g p) + (∑ p ∈ P, g p) = ∑ p, g p at hs
+    rw [← hs] at h
+    have hc := confinementFactor_pos hα j
+    have hnoise : noisePotential n j u / confinementFactor α j ≤ fluctuationAction n j α V u :=
+      (div_le_iff₀ hc).mpr (by
+        rw [mul_comm]
+        exact noise_le_fluctuationAction hα n j V u)
+    have hl := mul_le_mul_of_nonneg_left hnoise hβ
+    change β * (noisePotential n j u / confinementFactor α j) ≤
+      β * ((∑ p ∈ P, g p) + α * historyPenalty n j (V, fixedRootMap n j V u)) at hl
+    simp only [div_eq_mul_inv, mul_comm (noisePotential n j u), mul_assoc] at hl ⊢
+    linarith only [h, hl]
+  · rw [sum_fluctuationFactor_eq]
+    have hS := sum_plaquetteAction_le_add_linkPotential U R P
+    have hR : (∑ p ∈ P, plaquetteAction p R) = 0 := by
+      apply sum_eq_zero
+      intro p hp
+      rw [plaquetteAction_apply, fluctuationPlaquettes_reference_flat n V j p hp,
+        SU2WilsonAssembly.Periodic.potential_one]
+    rw [hR, mul_zero, zero_add] at hS
+    have hd := fixed_finest_distance_le_noise n j V u
+    have hk := kernelFactor_sum_le_noise (mul_nonneg hα.le hβ) n j V u
+    have hn : 0 ≤ 2 * (α*β) * (∑ e, potential (U e * (R e)⁻¹)) :=
+      mul_nonneg (by positivity) (sum_nonneg (fun _ _ => (potential_bounds _).1))
+    have hfin := mul_le_mul_of_nonneg_left (hS.trans
+      (mul_le_mul_of_nonneg_left hd (by norm_num))) hβ
+    unfold upperCostFactor
+    linarith only [hfin, hk, hn]
+
 section LogHessian
 
 private lemma fluctuationAction_one (n j : ℕ) (α : ℝ) (V : Field n) :
@@ -614,23 +743,23 @@ lemma curvedHessianRate_pos {α : ℝ} (hα : 0 < α) (j : ℕ) :
   unfold curvedHessianRate
   positivity [Real.pi_pos, confinementFactor_pos hα j]
 
-/-- The aligned classical Hessian on a root mask uses curvature bounds
-on the inherited plaquettes touched by that mask. -/
-theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α) (n j : ℕ)
-    (V : Field n) (S : Finset (NoiseIndex n j)) (A : HistoryTangent n j)
+/-- Any selected sum of finest faces has a curvature contact bounded
+using only the selected plaquettes touched by the supported direction. -/
+theorem fixedChart_plaquetteSum_second_lower_on_support (n j : ℕ) (V : Field n)
+    (P : Finset (Plaquette 4 (scaleIndex n (j+1)))) (S : Finset (NoiseIndex n j))
+    (A : HistoryTangent n j)
     (hA : ∀ i ∉ S, A i = 0) {θ : ℝ} (hθ : 0 ≤ θ)
-    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
-      (∃ i ∈ S, i ∈ fineSupport n j p) →
+    (hV : ∀ p ∈ P, (∃ i ∈ S, i ∈ fineSupport n j p) →
         ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤ θ) :
-    (curvedHessianRate α j - 216*θ)*SU2HaarLaplace.coordinateMass A ≤
-      deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0 := by
+    let F (t : ℝ) := ∑ p ∈ P, plaquetteAction p (finestField n j (fixedChart n j V (t • A)))
+    ContDiffAt ℝ 2 F 0 ∧ -216*θ*SU2HaarLaplace.coordinateMass A ≤ deriv (deriv F) 0 := by
+  intro F
   let k (t : ℝ) := fixedChart n j V (t • A)
   let U (t : ℝ) := finestField n j (k t)
   let amplitudes := fixedAmplitudes n j (fun i => 3*‖A i‖)
   let a := finestAmplitude n j amplitudes
   let f (p : Plaquette 4 (scaleIndex n (j+1))) (t : ℝ) :=
-    if p ∈ fluctuationPlaquettes n j then 0 else potential (holonomy (fun i => U t (linkAt p i)))
-  let E (t : ℝ) := fluctuationAction n j α V (fun i => expChart ((t • A) i))
+    if p ∈ P then potential (holonomy (fun i => U t (linkAt p i))) else 0
   have hj : RelativeHistoryJet n j k (fixedRay n j V A) amplitudes 0 := by
     have h := relative_fixedChart_ray n j V 0 A (le_refl (0 : ℝ)) (by norm_num)
       (fun _ => by simp)
@@ -642,15 +771,12 @@ theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α
   have hf (p : Plaquette 4 (scaleIndex n (j+1))) : ContDiffAt ℝ 2 (f p) 0 := by
     dsimp only [f]
     split_ifs
-    · exact contDiffAt_const
     · exact (contDiff_potential _ (hJ p).left.smooth).contDiffAt
+    · exact contDiffAt_const
   have hC (p : Plaquette 4 (scaleIndex n (j+1))) :
       -θ*(∑ i : Fin 4, a (linkAt p i))^2 ≤ deriv (deriv (f p)) 0 := by
     dsimp only [f]
     split_ifs with hp
-    · simp only [deriv_const', deriv_const]
-      simpa only [neg_mul] using neg_nonpos.mpr (mul_nonneg hθ
-        (sq_nonneg (∑ i : Fin 4, a (linkAt p i))))
     · by_cases ht : p ∈ touchedPlaquettes n j S
       · apply potential_second_lower (hJ p).left
         rw [hU0]
@@ -666,6 +792,9 @@ theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α
         rw [he, deriv_const', deriv_const]
         simpa only [neg_mul] using neg_nonpos.mpr (mul_nonneg hθ
           (sq_nonneg (∑ i : Fin 4, a (linkAt p i))))
+    · simp only [deriv_const', deriv_const]
+      simpa only [neg_mul] using neg_nonpos.mpr (mul_nonneg hθ
+        (sq_nonneg (∑ i : Fin 4, a (linkAt p i))))
   have ha : (∑ p : Plaquette 4 (scaleIndex n (j+1)), (∑ i : Fin 4, a (linkAt p i))^2) ≤
       216*SU2HaarLaplace.coordinateMass A := by
     calc
@@ -681,22 +810,42 @@ theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α
       _ ≤ 24 * historyAmplitudeMass n j amplitudes :=
         mul_le_mul_of_nonneg_left (finestAmplitude_mass_le n j amplitudes) (by norm_num)
       _ = _ := by dsimp only [amplitudes]; rw [fixedAmplitudes_three_mass]; ring
-  have hf' : ContDiffAt ℝ 2 (fun t : ℝ => ∑ p, f p t) 0 := ContDiffAt.sum (fun p _ => hf p)
-  have hContact : -216*θ*SU2HaarLaplace.coordinateMass A ≤
-      deriv (deriv (fun t : ℝ => ∑ p, f p t)) 0 := by
-    rw [deriv2_sum f hf]
-    have h := sum_le_sum (fun p (_ : p ∈ univ) => hC p)
-    simp only [←mul_sum] at h
-    have hθa := mul_le_mul_of_nonneg_left ha hθ
-    linarith only [h, hθa]
-  have hsplit (t : ℝ) : fixedChartAction n j α V (t • A) = E t + ∑ p, f p t := by
+  have hF : F = fun t : ℝ => ∑ p, f p t := by
+    funext t
+    simp only [F, f, U, k, plaquetteAction_apply, ← sum_filter, filter_univ_mem]
+  rw [hF]
+  refine ⟨ContDiffAt.sum (fun p _ => hf p), ?_⟩
+  rw [deriv2_sum f hf]
+  have h := sum_le_sum (fun p (_ : p ∈ univ) => hC p)
+  simp only [←mul_sum] at h
+  have hθa := mul_le_mul_of_nonneg_left ha hθ
+  linarith only [h, hθa]
+
+/-- The aligned classical Hessian on a root mask uses curvature bounds
+on the inherited plaquettes touched by that mask. -/
+theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α) (n j : ℕ)
+    (V : Field n) (S : Finset (NoiseIndex n j)) (A : HistoryTangent n j)
+    (hA : ∀ i ∉ S, A i = 0) {θ : ℝ} (hθ : 0 ≤ θ)
+    (hV : ∀ p : Plaquette 4 (scaleIndex n (j + 1)), p ∉ fluctuationPlaquettes n j →
+      (∃ i ∈ S, i ∈ fineSupport n j p) →
+        ‖quaternion (holonomy (fun i => referenceFamily n V (j + 1) (linkAt p i))) - 1‖ ≤ θ) :
+    (curvedHessianRate α j - 216*θ)*SU2HaarLaplace.coordinateMass A ≤
+      deriv (deriv (fun t : ℝ => fixedChartAction n j α V (t • A))) 0 := by
+  let U (t : ℝ) := finestField n j (fixedChart n j V (t • A))
+  let F (t : ℝ) := ∑ p ∈ univ \ fluctuationPlaquettes n j, plaquetteAction p (U t)
+  let E (t : ℝ) := fluctuationAction n j α V (fun i => expChart ((t • A) i))
+  have hP (p) (hp : p ∈ univ \ fluctuationPlaquettes n j) :=
+    hV p (mem_sdiff.mp hp).2
+  obtain ⟨hf, hContact⟩ := fixedChart_plaquetteSum_second_lower_on_support n j V
+    (univ \ fluctuationPlaquettes n j) S A hA hθ hP
+  have hsplit (t : ℝ) : fixedChartAction n j α V (t • A) = E t + F t := by
     unfold fixedChartAction historyAction E fluctuationAction
     change SU2WilsonAssembly.ScaleTwo.totalAction _ (U t) + _ =
-      (∑ p ∈ fluctuationPlaquettes n j, plaquetteAction p (U t)) + _ + _
+      (∑ p ∈ fluctuationPlaquettes n j, plaquetteAction p (U t)) + _ + F t
     have he : SU2WilsonAssembly.ScaleTwo.totalAction _ (U t) =
-        (∑ p ∈ fluctuationPlaquettes n j, plaquetteAction p (U t)) + ∑ p, f p t := by
-      rw [totalAction_apply, ← sum_filter_add_sum_filter_not univ (fun p => p ∈ fluctuationPlaquettes n j)]
-      simp only [filter_univ_mem, sum_filter, f, plaquetteAction_apply, ite_not]
+        (∑ p ∈ fluctuationPlaquettes n j, plaquetteAction p (U t)) + F t := by
+      rw [totalAction_apply, ← sum_sdiff (subset_univ (fluctuationPlaquettes n j))]
+      simp only [F, plaquetteAction_apply, add_comm]
     rw [he]
     simp only [fixedChart]
     ring
@@ -704,13 +853,13 @@ theorem fixedChartAction_curved_second_lower_on_support {α : ℝ} (hα : 0 < α
     simpa only [zero_add] using (fixedChartAction_regular n j V 0 A (le_refl (0:ℝ))
       (by norm_num) (fun _ => by simp))
   have hE : ContDiffAt ℝ 2 E 0 := by
-    have he : E = fun t => fixedChartAction n j α V (t • A) - ∑ p, f p t :=
+    have he : E = fun t => fixedChartAction n j α V (t • A) - F t :=
       funext (fun t => by rw [hsplit]; ring)
     rw [he]
-    exact hReg.sub hf'
+    exact hReg.sub hf
   have hFluct := fluctuationAction_ray_second_lower hα n j V A hE
   change curvedHessianRate α j*SU2HaarLaplace.coordinateMass A ≤ deriv (deriv E) 0 at hFluct
-  rw [funext hsplit, deriv_deriv_add_of_contDiffAt hE hf']
+  rw [funext hsplit, deriv_deriv_add_of_contDiffAt hE hf]
   linarith only [hFluct, hContact]
 
 /-- Uniform retained curvature gives the aligned classical Hessian reserve
