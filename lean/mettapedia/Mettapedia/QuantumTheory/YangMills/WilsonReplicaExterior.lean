@@ -1571,6 +1571,51 @@ open _root_.ProbabilityTheory
 open Mettapedia.ProbabilityTheory.ConditionalMoments (covariance_sq_le_variance_mul)
 open Mettapedia.ProbabilityTheory.LocalConvexity (row_column_bound)
 
+/-- A summable bulk covariance row and exterior contributions that factor
+through pairs of boundary arms act differently on a weighted score sum.
+Each exterior component retains the square of its full boundary sum. -/
+theorem variance_weighted_sum_le_of_covariance_rows
+    {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (F : ι → Ω → ℝ)
+    (w : ι → ℝ) (A : ι → ι → ℝ) (b : κ → ι → ℝ) {R : ℝ}
+    (hF : ∀ i, MemLp (F i) 2 μ) (hA : ∀ i j, 0 ≤ A i j)
+    (hrow : ∀ i, ∑ j, A i j ≤ R) (hcol : ∀ j, ∑ i, A i j ≤ R)
+    (hcov : ∀ i j, |covariance (F i) (F j) μ| ≤ A i j + ∑ k, b k i * b k j) :
+    variance (fun u => ∑ i, w i * F i u) μ ≤
+      R * (∑ i, (w i)^2) + ∑ k, (∑ i, b k i * |w i|)^2 := by
+  rw [variance_fun_sum (fun i => (hF i).const_mul (w i))]
+  calc
+    _ ≤ ∑ i, ∑ j, (A i j + ∑ k, b k i * b k j) * |w i| * |w j| := by
+      apply sum_le_sum
+      intro i _
+      apply sum_le_sum
+      intro j _
+      rw [covariance_const_mul_left, covariance_const_mul_right]
+      apply (le_abs_self _).trans
+      rw [abs_mul, abs_mul]
+      calc
+        _ ≤ |w i| * (|w j| * (A i j + ∑ k, b k i * b k j)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hcov i j) (abs_nonneg _))
+            (abs_nonneg _)
+        _ = _ := by ring
+    _ = (∑ i, ∑ j, A i j * |w i| * |w j|) + ∑ k, (∑ i, b k i * |w i|)^2 := by
+      simp_rw [add_mul, sum_add_distrib]
+      congr 1
+      simp_rw [sum_mul, pow_two, Finset.sum_mul_sum]
+      calc
+        _ = ∑ i : ι, ∑ k : κ, ∑ j : ι, b k i * b k j * |w i| * |w j| :=
+          sum_congr rfl (fun _ _ => sum_comm)
+        _ = ∑ k : κ, ∑ i : ι, ∑ j : ι, b k i * b k j * |w i| * |w j| := sum_comm
+        _ = _ := by
+          apply sum_congr rfl
+          intro k _
+          apply sum_congr rfl
+          intro i _
+          apply sum_congr rfl
+          intro j _
+          ring
+    _ ≤ _ := add_le_add (row_column_bound A w hA hrow hcol) le_rfl
+
 /-- The exterior coefficient has a quadratic envelope in the coupling.
 The base of the envelope precedes the coupling and volume. -/
 theorem exteriorAmplitude_le_coupling_sq {α β rate r uV uP : ℝ} (j : ℕ)
