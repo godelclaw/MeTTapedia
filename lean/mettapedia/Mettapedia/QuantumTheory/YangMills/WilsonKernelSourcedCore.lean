@@ -1824,7 +1824,8 @@ private lemma distanceCost_reflect {ι : Type} [Fintype ι] (u w : ι→SU2) :
     distanceCost (fun i=>reflect (w i) (u i)) w=distanceCost u w := by
   simp only [distanceCost,potential_reflection]
 
-private lemma abs_source_reflection (n j : ℕ) (V : Field n)
+/-- The complete selected source has a quadratic symmetric increment in rooted Haar coordinates. -/
+lemma abs_source_reflection (n j : ℕ) (V : Field n)
     (T : Finset (Plaquette 4 (doubleIndex n))) (u w : RootConfig n) :
     |sourceValue n j V T u+sourceValue n j V T (fun i=>reflect (w i) (u i))-
       2*sourceValue n j V T w|≤40*referenceHessianBudget*distanceCost u w := by

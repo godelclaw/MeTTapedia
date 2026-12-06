@@ -12,6 +12,9 @@ Use --search to reproduce the floating-point collar LP as a diagnostic.
 Use --generated to verify the quiet-hold obstruction for the first generated
 Maxwell form with python-flint. It reuses the primitive rational exterior
 and verifies the exact soft Schur complement and six-link relaxation.
+Use --generated-collar to check dual bounds for every central face with
+two enlarged free collars. Floating-point candidates in this mode are
+rounded and replayed against the enclosed full Schur operator.
 """
 import argparse
 import hashlib
@@ -154,35 +157,46 @@ def verify(certificate):
                 qualification='Finite primitive Gaussian reference only. The collar certificate is external to Lean; no nonlinear or volume-uniform bound follows.')
 
 
+def generated_modes(length):
+    """Exact-phase enclosures of the first generated Maxwell symbol."""
+    from averaged_gaussian_diagnostic import adj, cell_operators, eye, phase
+
+    modes = np.empty((length,)*4+(4, 4), dtype=object)
+    for k in itertools.product(range(length), repeat=4):
+        m, q = cell_operators(tuple(F(2*i, length) for i in k), [F(0)]*4)
+        h = m+4*(adj(q)*q)
+        symbol = 4*eye(4)-16*(q*h.solve(adj(q), algorithm='precond'))
+        for mu, nu in itertools.product(range(4), repeat=2):
+            modes[k+(mu, nu)] = symbol[mu, nu]
+    return modes
+
+
+def fourier_enclosure(values, inverse):
+    from averaged_gaussian_diagnostic import phase
+
+    length = values.shape[0]
+    sign = 1 if inverse else -1
+    scale = length if inverse else 1
+    phases = [[phase(F(2*sign*x*y, length))/scale for y in range(length)]
+              for x in range(length)]
+    for axis in range(4):
+        lanes = np.moveaxis(values, axis, 0)
+        rebuilt = np.empty_like(lanes)
+        for x in range(length):
+            rebuilt[x] = sum(lanes[y]*phases[x][y] for y in range(length))
+        values = np.moveaxis(rebuilt, 0, axis)
+    return values
+
+
 def verify_generated(certificate):
     """Enclose the first generated stationary filling of the same exterior."""
     from flint import acb, acb_mat, arb, ctx, fmpq
-    from averaged_gaussian_diagnostic import adj, cell_operators, eye, phase
 
     links, curl, block16, roots = operators()
     length = 6
-    grid = tuple(itertools.product(range(length), repeat=4))
     bits = 128
     with ctx.workprec(bits):
-        # All phases are exact roots of unity in the enclosure. The incoming
-        # symbol keeps all 49 rooted links and the literal soft Q penalty.
-        kernel = np.empty((length,)*4+(4, 4), dtype=object)
-        for k in grid:
-            m, q = cell_operators(tuple(F(2*i, length) for i in k), [F(0)]*4)
-            h = m+4*(adj(q)*q)
-            symbol = 4*eye(4)-16*(q*h.solve(adj(q), algorithm='precond'))
-            for mu, nu in itertools.product(range(4), repeat=2):
-                kernel[k+(mu, nu)] = symbol[mu, nu]
-
-        # Separable exact-phase inverse Fourier transform of the 4x4 symbol.
-        phases = [[phase(F(2*x*y, length))/length for y in range(length)]
-                  for x in range(length)]
-        for axis in range(4):
-            lanes = np.moveaxis(kernel, axis, 0)
-            rebuilt = np.empty_like(lanes)
-            for x in range(length):
-                rebuilt[x] = sum(lanes[y]*phases[x][y] for y in range(length))
-            kernel = np.moveaxis(rebuilt, 0, axis)
+        kernel = fourier_enclosure(generated_modes(length), inverse=True)
         assert all(z.imag.contains(0) for z in kernel.flat)
 
         softness = (block16.T @ block16).tocsr()
@@ -218,11 +232,140 @@ def verify_generated(certificate):
                    for i in range(6, curl.shape[0]))
         assert all(abs(row(block16, i)/16) < arb(fmpq(7, 25))
                    for i in range(block16.shape[0]))
-        return dict(status='INTERVAL_PASS', precision_bits=bits, incoming_modes=len(grid),
+        return dict(status='INTERVAL_PASS', precision_bits=bits, incoming_modes=length**4,
                     central_curl_interval=str(central),
                     certified_central_bounds=['21/20', '11/10'],
                     certified_other_cell_cap='12/25', certified_kernel_mismatch_cap='7/25',
                     qualification='First generated Maxwell form, fixed exterior, six free links. The nonlinear transfer uses a separate finite-volume argument.')
+
+
+def check_central_bianchi(curl, length):
+    """Each central face is the signed sum of five noncentral cube faces."""
+    sites = {x: i for i, x in enumerate(itertools.product(range(length), repeat=4))}
+    planes = list(itertools.combinations(range(4), 2))
+    for central, (mu, nu) in enumerate(planes):
+        rho = next(axis for axis in range(4) if axis not in (mu, nu))
+        base = tuple(length-1 if axis == rho else 0 for axis in range(4))
+
+        def face(axis, a, b):
+            x = list(base)
+            if axis is not None:
+                x[axis] = (x[axis]+1) % length
+            i = 6*sites[tuple(x)]+planes.index(tuple(sorted((a, b))))
+            assert i >= 6
+            return (1 if a < b else -1)*curl.getrow(i)
+
+        cube = face(None, mu, nu)+face(nu, mu, rho)-face(None, mu, rho)
+        cube = cube-face(mu, nu, rho)+face(None, nu, rho)
+        assert (curl.getrow(central)-cube).nnz == 0
+
+
+def propose_collar_duals(links, curl, block16, selected, kernel):
+    """Propose multipliers, without using an optimizer to validate them."""
+    from scipy.linalg import cho_factor, cho_solve
+    from scipy.optimize import linprog
+    from scipy.sparse import hstack
+
+    length = kernel.shape[0]
+    coords = np.array([x for x, mu in links])
+    dirs = np.array([mu for x, mu in links])
+    softness = block16.T @ block16 / 64
+    stat = np.empty((len(selected), len(links)))
+    for start in range(0, len(selected), 16):
+        chunk = selected[start:start+16]
+        delta = (coords[chunk, None, :]-coords[None, :, :]) % length
+        indices = tuple(delta[:, :, axis] for axis in range(4))
+        stat[start:start+len(chunk)] = kernel[indices+(dirs[chunk, None], dirs[None, :])]
+        stat[start:start+len(chunk)] += softness[chunk].toarray()
+    targets = curl[:6].toarray()
+    shifts = cho_solve(cho_factor(stat[:, selected]), targets[:, selected].T).T
+    tests = vstack((curl[6:], block16/16)).tocsr()
+    signs = hstack((tests.T, -tests.T)).tocsc()
+    denominator = 2**40
+    for target, shift in zip(targets, shifts):
+        residual = target-stat.T @ shift
+        residual[np.abs(residual) < 1e-14] = 0
+        proposal = linprog(np.ones(signs.shape[1]), A_eq=signs, b_eq=residual,
+                           method='highs-ipm', options={'time_limit': 30})
+        if not proposal.success:
+            raise RuntimeError(proposal.message)
+        weights = proposal.x[:tests.shape[0]]-proposal.x[tests.shape[0]:]
+        yield (denominator, [int(round(x*denominator)) for x in shift],
+               [int(round(x*denominator)) for x in weights])
+
+
+def verify_generated_collar():
+    """Verify physical curl bounds on two collars for the generated form.
+
+    The residual is controlled by the primitive rooted Maxwell estimate and
+    a cube identity. Neither puts a fixed bound on the exterior link logs.
+    """
+    from flint import acb, arb, ctx, fmpq
+
+    links, curl, block16, _ = operators()
+    length = 6
+    bits = 128
+    check_central_bianchi(curl, length)
+    assert 203**2 > 40960
+    assert curl.shape[0]-6+6*25+4*block16.shape[0] == 96**2
+    root_mass_bound = 203*96
+    tests16 = vstack((16*curl[6:], block16)).tocsr()
+    softness = (block16.T @ block16).tocsr()
+    regimes = [
+        ([5, 0, 1, 2], F(15, 32), F(15, 32), F(2, 5)),
+        ([4, 5, 0, 1, 2], F(1), F(1, 2), F(12, 25)),
+    ]
+    results = []
+    with ctx.workprec(bits):
+        modes = generated_modes(length)
+        proposed_kernel = np.fft.ifftn(np.asarray(modes, dtype=np.complex128),
+                                       axes=(0, 1, 2, 3)).real
+        for bases, curl_cap, mismatch_cap, upper in regimes:
+            selected = [i for i, (x, mu) in enumerate(links) if all(t in bases for t in x)]
+            assert set(curl[:6].indices) <= set(selected)
+            faces = []
+            duals = propose_collar_duals(links, curl, block16, selected, proposed_kernel)
+            for face, (denominator, shift, weights) in enumerate(duals):
+                field = [0]*len(links)
+                spatial = np.full((length,)*4+(4,), acb(0), dtype=object)
+                for i, value in zip(selected, shift):
+                    field[i] = value
+                    x, mu = links[i]
+                    spatial[x+(mu,)] = acb(fmpq(value, denominator))
+                transformed = fourier_enclosure(spatial, inverse=False)
+                product = np.sum(modes*transformed[..., None, :], axis=-1)
+                back = fourier_enclosure(product, inverse=True)
+                assert all(z.imag.contains(0) for z in back.flat)
+                q_part = apply_integer(softness, field)
+                test_part = apply_integer(tests16.T, weights)
+                target = curl.getrow(face).toarray()[0]
+                residual_l1 = arb(0)
+                for i, (x, mu) in enumerate(links):
+                    residual = int(target[i])-back[x+(mu,)].real-fmpq(q_part[i], 64*denominator)
+                    residual -= fmpq(test_part[i], 16*denominator)
+                    residual_l1 += abs(residual)
+                cut = curl.shape[0]-6
+                curl_cost = curl_cap*F(sum(abs(x) for x in weights[:cut]), denominator)
+                mismatch_cost = mismatch_cap*F(sum(abs(x) for x in weights[cut:]), denominator)
+                total = curl_cost+mismatch_cost
+                certified = arb(fmpq(total.numerator, total.denominator))+root_mass_bound*residual_l1
+                assert certified < arb(fmpq(upper.numerator, upper.denominator))
+                shift_mass = F(sum(x*x for x in shift), denominator**2)
+                assert shift_mass < 16
+                witness_bytes = json.dumps([denominator, shift, weights], separators=(',', ':')).encode()
+                faces.append(dict(plane=list(itertools.combinations(range(4), 2))[face],
+                    curvature_cost=float(curl_cost), mismatch_cost=float(mismatch_cost),
+                    residual_l1_upper=math.nextafter(float(residual_l1.upper()), math.inf),
+                    physical_error_upper=math.nextafter(float(certified.upper()), math.inf),
+                    shift_mass_upper=16, dual_sha256=hashlib.sha256(witness_bytes).hexdigest()))
+            assert len(faces) == 6
+            results.append(dict(free_roots=len(selected), origin_coordinates=bases,
+                other_face_cap=str(curl_cap), mismatch_cap=str(mismatch_cap),
+                certified_error_upper=str(upper), faces=faces))
+    return dict(status='INTERVAL_PASS', precision_bits=bits, incoming_modes=length**4,
+                fine_side=length, flat_next_side=length//2, root_sup_bound=root_mass_bound,
+                collars=results,
+                qualification='First generated Maxwell form. Error is between central curl and the displayed supported score direction. The nonlinear transfer and general collar estimates are separate arguments.')
 
 
 def search():
@@ -249,6 +392,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--search', action='store_true')
     parser.add_argument('--generated', action='store_true')
+    parser.add_argument('--generated-collar', action='store_true')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     path = BASE/'maxwell_cell_boundary_certificate.json'
@@ -260,6 +404,8 @@ def main():
         result['numerical_search'] = search()
     if args.generated:
         result['first_generated'] = verify_generated(certificate)
+    if args.generated_collar:
+        result['first_generated_collar'] = verify_generated_collar()
     text = json.dumps(result, indent=2)+'\n'
     if args.output:
         args.output.write_text(text)

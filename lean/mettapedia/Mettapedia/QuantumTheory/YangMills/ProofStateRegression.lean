@@ -154,6 +154,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonFlatCollarForcing
 import Mettapedia.QuantumTheory.YangMills.WilsonRelativeCoercivity
 import Mettapedia.QuantumTheory.YangMills.WilsonPrimitiveMinimum
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedPeak
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail
 
 
 /-!
@@ -1250,6 +1251,8 @@ theorem small_field_node_checked_regression :
 #check WilsonGeneratedPeak.relative_kernel_annular_remainder
 #check WilsonGeneratedPeak.current_reflection_annular
 #check WilsonGeneratedPeak.current_peak_partition_lower_annular
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail.rooted_link_chord_le_of_curvature_mean
+#check Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail.wilson_annular_shift_ratio_tail
 #check WilsonFlatCollarForcing.changedField_mean_annulus
 #check WilsonFlatCollarForcing.exists_forcing_peak_partition_lower
 #check WilsonFlatCollarForcing.frameInput_flat

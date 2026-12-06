@@ -18,7 +18,7 @@
   "collar_upper": "16565673224930235/36028797018963968",
   "collar_upper_decimal": 0.45978979581835044,
   "qualification": "Finite primitive Gaussian reference only. The collar certificate is external to Lean; no nonlinear or volume-uniform bound follows.",
-  "script_sha256": "465d6dd1d16b3654277f1d1065d9257b12f087500231d1eddc74bb4b411295f6",
+  "script_sha256": "f5d4edb2a74b661376ec10c0b09a712e09206b7107319e950640609a898d404c",
   "certificate_sha256": "72c643760fe189f8727587d35c560e61ebf81d2f64e2c6dfc4b2c8aaa4646d7b",
   "first_generated": {
     "status": "INTERVAL_PASS",
@@ -32,5 +32,189 @@
     "certified_other_cell_cap": "12/25",
     "certified_kernel_mismatch_cap": "7/25",
     "qualification": "First generated Maxwell form, fixed exterior, six free links. The nonlinear transfer uses a separate finite-volume argument."
+  },
+  "first_generated_collar": {
+    "status": "INTERVAL_PASS",
+    "precision_bits": 128,
+    "incoming_modes": 1296,
+    "fine_side": 6,
+    "flat_next_side": 3,
+    "root_sup_bound": 19488,
+    "collars": [
+      {
+        "free_roots": 784,
+        "origin_coordinates": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "other_face_cap": "15/32",
+        "mismatch_cap": "15/32",
+        "certified_error_upper": "2/5",
+        "faces": [
+          {
+            "plane": [
+              0,
+              1
+            ],
+            "curvature_cost": 0.2475378958855856,
+            "mismatch_cost": 0.027499077285568774,
+            "residual_l1_upper": 1.6993985530359972e-09,
+            "physical_error_upper": 0.275070091050156,
+            "shift_mass_upper": 16,
+            "dual_sha256": "3aa6e7a7b2294fde8b708eeeefde9712250ac47620bbe66c4fb371c17aa4e44c"
+          },
+          {
+            "plane": [
+              0,
+              2
+            ],
+            "curvature_cost": 0.2822124227837719,
+            "mismatch_cost": 0.03081242708788068,
+            "residual_l1_upper": 1.639031031788345e-09,
+            "physical_error_upper": 0.31305679130840014,
+            "shift_mass_upper": 16,
+            "dual_sha256": "4261d60c02b1283709b9333b8894d9beca7d553313603d0b8bb7afeea87ab8c7"
+          },
+          {
+            "plane": [
+              0,
+              3
+            ],
+            "curvature_cost": 0.3161571856051637,
+            "mismatch_cost": 0.03427078558175367,
+            "residual_l1_upper": 1.6165460242507404e-09,
+            "physical_error_upper": 0.350459474435838,
+            "shift_mass_upper": 16,
+            "dual_sha256": "220a59615fd86bd8a38e7a357ece55bbc71c47d14096ef57162f101934f1ee2b"
+          },
+          {
+            "plane": [
+              1,
+              2
+            ],
+            "curvature_cost": 0.2889339998638718,
+            "mismatch_cost": 0.03789556850207987,
+            "residual_l1_upper": 1.6720127264130825e-09,
+            "physical_error_upper": 0.3268621525499641,
+            "shift_mass_upper": 16,
+            "dual_sha256": "6b569bab93033e33e7e592c7f846862eff4ddf4c1fd5290468fcbf8055040b38"
+          },
+          {
+            "plane": [
+              1,
+              3
+            ],
+            "curvature_cost": 0.3245822685622102,
+            "mismatch_cost": 0.04161558577976621,
+            "residual_l1_upper": 1.619670071996531e-09,
+            "physical_error_upper": 0.36622941847233953,
+            "shift_mass_upper": 16,
+            "dual_sha256": "9331af6816c81b9f98d5908734f3d22ddc0edcc2925f19c8d7f5baa7f2f87814"
+          },
+          {
+            "plane": [
+              2,
+              3
+            ],
+            "curvature_cost": 0.33292389253446686,
+            "mismatch_cost": 0.04662833342777617,
+            "residual_l1_upper": 1.6051553467787852e-09,
+            "physical_error_upper": 0.3795835072296411,
+            "shift_mass_upper": 16,
+            "dual_sha256": "d34c5849c79dad1867788c8a26ec6629232304aa712fcdff4337399081a6fad3"
+          }
+        ]
+      },
+      {
+        "free_roots": 1684,
+        "origin_coordinates": [
+          4,
+          5,
+          0,
+          1,
+          2
+        ],
+        "other_face_cap": "1",
+        "mismatch_cap": "1/2",
+        "certified_error_upper": "12/25",
+        "faces": [
+          {
+            "plane": [
+              0,
+              1
+            ],
+            "curvature_cost": 0.3361084644757284,
+            "mismatch_cost": 0.0338268773616619,
+            "residual_l1_upper": 1.914679010111714e-09,
+            "physical_error_upper": 0.3699726551019394,
+            "shift_mass_upper": 16,
+            "dual_sha256": "6927d5d3bfc7cdc5cd66d644db0743dca82f777b74c383c432729fb24e34d097"
+          },
+          {
+            "plane": [
+              0,
+              2
+            ],
+            "curvature_cost": 0.3503388310027731,
+            "mismatch_cost": 0.03752874140627682,
+            "residual_l1_upper": 1.926891139769718e-09,
+            "physical_error_upper": 0.38790512366358176,
+            "shift_mass_upper": 16,
+            "dual_sha256": "f78d78bd05419c818eb25c9d3bb02e0edf04e8e4d68c8a9e98bfd0faaae2450a"
+          },
+          {
+            "plane": [
+              0,
+              3
+            ],
+            "curvature_cost": 0.35255788039739855,
+            "mismatch_cost": 0.04286270314059948,
+            "residual_l1_upper": 1.9252651527974674e-09,
+            "physical_error_upper": 0.3954581031052958,
+            "shift_mass_upper": 16,
+            "dual_sha256": "68b038e0c6140693ef6cfae838476c5e645a10317a954d45853ebc0e51c2ac2e"
+          },
+          {
+            "plane": [
+              1,
+              2
+            ],
+            "curvature_cost": 0.3809117000146216,
+            "mismatch_cost": 0.05024557622937209,
+            "residual_l1_upper": 1.9172530569446076e-09,
+            "physical_error_upper": 0.43119463967156746,
+            "shift_mass_upper": 16,
+            "dual_sha256": "d54bb31b437cbd8d615fe28942058c40762241bf699f00709da6aceda1214c36"
+          },
+          {
+            "plane": [
+              1,
+              3
+            ],
+            "curvature_cost": 0.3909128451750803,
+            "mismatch_cost": 0.05502074781406918,
+            "residual_l1_upper": 1.8923607719178486e-09,
+            "physical_error_upper": 0.44597047131587264,
+            "shift_mass_upper": 16,
+            "dual_sha256": "f5cfd8f3723a3ee1bb15b3ea6248fd766412c81912b6bebd886361a80b879617"
+          },
+          {
+            "plane": [
+              2,
+              3
+            ],
+            "curvature_cost": 0.40750089965695224,
+            "mismatch_cost": 0.06435471969052742,
+            "residual_l1_upper": 1.9466688718559687e-09,
+            "physical_error_upper": 0.47189355603045446,
+            "shift_mass_upper": 16,
+            "dual_sha256": "2879182ecc128461b093744da623b8420c795769157a371c6ba7e31aa110b284"
+          }
+        ]
+      }
+    ],
+    "qualification": "First generated Maxwell form. Error is between central curl and the displayed supported score direction. The nonlinear transfer and general collar estimates are separate arguments."
   }
 }

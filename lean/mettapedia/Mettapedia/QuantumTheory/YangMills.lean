@@ -288,6 +288,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelPatchRotation
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourceComparison
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelBadPatterns
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
+import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryLocalConfinement
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryRegionalAllocation
 import Mettapedia.QuantumTheory.YangMills.WilsonCurrentCostAllocation
