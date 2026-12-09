@@ -2,6 +2,7 @@ import Mettapedia.CognitiveArchitecture.Main
 import Mettapedia.CognitiveArchitecture.Attention
 import Mettapedia.CognitiveArchitecture.GoalAttention
 import Mettapedia.CognitiveArchitecture.GoalAttentionSpreading
+import Mettapedia.CognitiveArchitecture.GoalAttentionPass
 import Mettapedia.CognitiveArchitecture.Memory
 import Mettapedia.CognitiveArchitecture.ActiveInferenceActuation
 import Mettapedia.CognitiveArchitecture.ReciprocalInteraction
