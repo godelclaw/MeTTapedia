@@ -14,8 +14,8 @@ positive total (`statedIntents`). The pass credit (`credit`) is the average of t
 intents over the turns that did work and stated an intent, and `0` when there is none: work with
 no stated intent neither feeds nor dilutes any tank. Each pass keeps the fraction `d ∈ [0, 1)` of
 every tank and refills the rest from the credit, `ℓ ↦ d • ℓ + (1 - d) • credit` (`tankStep`,
-`tankRun`). A root's urge is a common target minus its level (`urge`). godelclaw's goal kernel
-runs this with `d = 49/50` (`godelclawTankPass`, `godelclawTankRun`).
+`tankRun`). godelclaw's goal kernel runs this with `d = 49/50` (`godelclawTankPass`,
+`godelclawTankRun`).
 
 * Normalization and credit. A nonnegative intent normalizes to nonnegative values with total `1`,
   or total `0` exactly when its own total is `0` (`normalize_nonneg`, `sum_normalize`,
@@ -34,10 +34,9 @@ runs this with `d = 49/50` (`godelclawTankPass`, `godelclawTankRun`).
   stay in `[0, 1]`, and a total of at most `1` stays at most `1`, after every pass
   (`tankRun_mem_unit`, `tankRun_sum_le`, `tankRun_bounds`, `godelclaw_tank_bounds`).
 * Unserved roots drain. A root with credit `0` at each of `n` passes holds exactly `d ^ n` times its
-  start (`tankRun_unserved`). For `d < 1` it tends to `0`, so its urge tends to the target
-  (`tankRun_unserved_tendsto_zero`, `urge_unserved_tendsto`). Under godelclaw's passes, a root
-  that no turn that did work intended drains like `(49/50) ^ n` (`godelclaw_unintended_drains`,
-  `godelclaw_unintended_tendsto`).
+  start (`tankRun_unserved`), and for `d < 1` it tends to `0` (`tankRun_unserved_tendsto_zero`).
+  Under godelclaw's passes, a root that no turn that did work intended drains like `(49/50) ^ n`
+  (`godelclaw_unintended_drains`, `godelclaw_unintended_tendsto`).
 * Served roots keep a floor. A root with credit at least `c₀` at each of `n` passes holds at least
   `d ^ n * ℓ₀ + (1 - d ^ n) * c₀` (`tankRun_floor`, `godelclaw_served_floor`). It never falls below
   `c₀` if it starts at or above it (`tankRun_ge_of_start`), and for `d < 1` it is eventually above
@@ -47,24 +46,6 @@ runs this with `d = 49/50` (`godelclawTankPass`, `godelclawTankRun`).
   only on its own start and its own credits (`tankRun_congr`).
 * Idle passes. A pass over an interval in which no turn did work is pure decay `ℓ ↦ d • ℓ`
   (`tankStep_idle`, `godelclaw_idle_pass`).
-* Urge. With a common target, a root of lowest level has the largest urge (`urge_max_iff`).
-* Serving the lowest tank. Consider the policy that gives the whole credit `1` of every pass to a
-  root of minimal level, that is of largest urge, with ties broken in any way (`serveRun`). It
-  exists from any start (`exists_serveLowest`), and godelclaw's kernel runs it when each pass has
-  one turn that did work and intended only that root (`godelclawTankRun_serve`).
-  - It keeps the tanks close: if all gaps between levels start at most `δ`, after `n` passes they
-    are at most `max (d ^ n * δ) (1 - d)` (`serveRun_gap`). Once they are at most `1 - d` they stay
-    so (`serveRun_gap_stays`), and for `d < 1` they eventually are (`serveRun_gap_eventually`).
-    Under godelclaw's passes from levels in `[0, 1]`, all gaps are at most `1/50` from pass `194`
-    on (`godelclaw_serve_lowest_gap`).
-  - It serves every root infinitely often, for `0 < d < 1` and nonnegative levels
-    (`serveRun_infinitely_often`, `godelclaw_serve_lowest_infinitely_often`). This bounds no wait:
-    a root far above the others is not served until they catch up.
-  - It keeps every tank up: the total tends to `1` (`sum_serveRun`), so for `d < 1` every level is
-    eventually above `1 / card ι - (1 - d) - ε`, for every `ε > 0` (`serveRun_eventually_ge`). The
-    floor is positive when `card ι * (1 - d) < 1`; under godelclaw's passes it is
-    `1 / card ι - 1/50 - ε`, positive for fewer than `50` roots and `ε` small enough
-    (`godelclaw_serve_lowest_eventually_ge`).
 -/
 
 set_option autoImplicit false
@@ -444,29 +425,6 @@ theorem tankRun_unserved_tendsto_zero {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d < 1) {c
   rw [h]
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hd0 hd1).mul_const (ℓ g)
 
-/-! ## Urge -/
-
-/-- The urge of the root `r`: how far its level is below the common target. -/
-def urge (target : ℝ) (ℓ : ι → ℝ) (r : ι) : ℝ := target - ℓ r
-
-theorem urge_le_urge_iff (target : ℝ) (ℓ : ι → ℝ) (r r' : ι) :
-    urge target ℓ r ≤ urge target ℓ r' ↔ ℓ r' ≤ ℓ r :=
-  sub_le_sub_iff_left target
-
-/-- **The lowest tank has the largest urge.** With a common target, a root has the largest urge
-exactly when it has the lowest level. -/
-theorem urge_max_iff (target : ℝ) (ℓ : ι → ℝ) (r : ι) :
-    (∀ x, urge target ℓ x ≤ urge target ℓ r) ↔ ∀ x, ℓ r ≤ ℓ x := by
-  simp only [urge_le_urge_iff]
-
-/-- **An unserved root's urge tends to the target**, for `d ∈ [0, 1)`. -/
-theorem urge_unserved_tendsto {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d < 1) {c : ℕ → ι → ℝ} {g : ι}
-    (hc : ∀ k, c k g = 0) (ℓ : ι → ℝ) (target : ℝ) :
-    Tendsto (fun n => urge target (tankRun d c n ℓ) g) atTop (𝓝 target) := by
-  have h := (tendsto_const_nhds (x := target)).sub (tankRun_unserved_tendsto_zero hd0 hd1 hc ℓ)
-  rw [sub_zero] at h
-  exact h
-
 /-! ## Served roots keep a floor -/
 
 /-- **Served roots keep a floor.** For `d ∈ [0, 1]`, a root with credit at least `c₀` at each of
@@ -577,16 +535,12 @@ theorem godelclaw_unintended_drains {I : ℕ → List (Turn ι)} {g : ι} {n : �
     godelclawTankRun I n ℓ g = (49 / 50) ^ n * ℓ g :=
   tankRun_unserved (fun k hk => credit_eq_zero_of_unintended (hI k hk)) ℓ
 
-/-- Under godelclaw's passes, a root that no turn that did work ever intends drains to `0`, and
-its urge tends to the target. -/
+/-- Under godelclaw's passes, a root that no turn that did work ever intends drains to `0`. -/
 theorem godelclaw_unintended_tendsto {I : ℕ → List (Turn ι)} {g : ι}
-    (hI : ∀ k, ∀ t ∈ I k, t.worked = true → t.intent g = 0) (ℓ : ι → ℝ) (target : ℝ) :
-    Tendsto (fun n => godelclawTankRun I n ℓ g) atTop (𝓝 0) ∧
-      Tendsto (fun n => urge target (godelclawTankRun I n ℓ) g) atTop (𝓝 target) :=
-  ⟨tankRun_unserved_tendsto_zero (by norm_num) (by norm_num)
-      (fun k => credit_eq_zero_of_unintended (hI k)) ℓ,
-    urge_unserved_tendsto (by norm_num) (by norm_num)
-      (fun k => credit_eq_zero_of_unintended (hI k)) ℓ target⟩
+    (hI : ∀ k, ∀ t ∈ I k, t.worked = true → t.intent g = 0) (ℓ : ι → ℝ) :
+    Tendsto (fun n => godelclawTankRun I n ℓ g) atTop (𝓝 0) :=
+  tankRun_unserved_tendsto_zero (by norm_num) (by norm_num)
+    (fun k => credit_eq_zero_of_unintended (hI k)) ℓ
 
 /-- Under godelclaw's passes, a root with credit at least `c₀` at each of `n` passes holds at
 least `(49/50) ^ n * ℓ₀ + (1 - (49/50) ^ n) * c₀`. -/
@@ -610,278 +564,5 @@ theorem godelclaw_mono {I I' : ℕ → List (Turn ι)} {ℓ ℓ' : ι → ℝ} {
   tankRun_mono (by norm_num) (by norm_num) hc hℓ
 
 end Intervals
-
-/-! ## Serving the lowest tank -/
-
-section Serve
-
-variable [DecidableEq ι]
-
-/-- The run of the serve-the-lowest policy: pass `k` gives the whole credit `1` to the root
-`m k`. The policy chooses `m k` of minimal level at pass `k`; the theorems take that as a
-hypothesis. -/
-def serveRun (d : ℝ) (m : ℕ → ι) : ℕ → (ι → ℝ) → ι → ℝ :=
-  tankRun d fun k => Pi.single (m k) 1
-
-@[simp] theorem serveRun_zero (d : ℝ) (m : ℕ → ι) (ℓ : ι → ℝ) : serveRun d m 0 ℓ = ℓ := rfl
-
-theorem serveRun_succ (d : ℝ) (m : ℕ → ι) (n : ℕ) (ℓ : ι → ℝ) :
-    serveRun d m (n + 1) ℓ = tankStep d (Pi.single (m n) 1) (serveRun d m n ℓ) := rfl
-
-theorem single_one_nonneg (i x : ι) : 0 ≤ (Pi.single i (1 : ℝ) : ι → ℝ) x := by
-  by_cases h : x = i
-  · subst h
-    simp
-  · simp [Pi.single_eq_of_ne h]
-
-/-- One pass serving a root `m` of minimal level: if all gaps between levels were at most `δ`, they
-are now at most `max (d * δ) (1 - d)`. The served root rises by at most `1 - d` above the lowest
-decayed level, and the others only decay. -/
-theorem serve_gap_step {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {ℓ : ι → ℝ} {m : ι}
-    (hm : ∀ x, ℓ m ≤ ℓ x) {δ : ℝ} (hδ : ∀ x y, ℓ x - ℓ y ≤ δ) (x y : ι) :
-    tankStep d (Pi.single m 1) ℓ x - tankStep d (Pi.single m 1) ℓ y ≤ max (d * δ) (1 - d) := by
-  have h1d : 0 ≤ 1 - d := sub_nonneg.2 hd1
-  have hy : d * ℓ y ≤ tankStep d (Pi.single m 1) ℓ y := by
-    rw [tankStep_apply]
-    nlinarith [mul_nonneg h1d (single_one_nonneg m y)]
-  by_cases hx : x = m
-  · subst hx
-    have hxy : d * ℓ x ≤ d * ℓ y := mul_le_mul_of_nonneg_left (hm y) hd0
-    rw [tankStep_apply, Pi.single_eq_same]
-    exact le_max_of_le_right (by linarith)
-  · have hxy := mul_le_mul_of_nonneg_left (hδ x y) hd0
-    rw [tankStep_apply, Pi.single_eq_of_ne hx]
-    exact le_max_of_le_left (by nlinarith)
-
-/-- **Serving the lowest tank keeps the tanks close.** For `d ∈ [0, 1]`, under the policy that
-gives the whole credit of every pass to a root of minimal level, gaps between levels that start
-at most `δ` are at most `max (d ^ n * δ) (1 - d)` after `n` passes. -/
-theorem serveRun_gap {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {m : ℕ → ι} {ℓ : ι → ℝ}
-    (hm : ∀ k x, serveRun d m k ℓ (m k) ≤ serveRun d m k ℓ x) {δ : ℝ}
-    (hδ : ∀ x y, ℓ x - ℓ y ≤ δ) (n : ℕ) (x y : ι) :
-    serveRun d m n ℓ x - serveRun d m n ℓ y ≤ max (d ^ n * δ) (1 - d) := by
-  induction n generalizing x y with
-  | zero =>
-    rw [serveRun_zero, pow_zero, one_mul]
-    exact le_max_of_le_left (hδ x y)
-  | succ n ih =>
-    rw [serveRun_succ]
-    refine (serve_gap_step hd0 hd1 (hm n) ih x y).trans (max_le ?_ (le_max_right _ _))
-    rw [mul_max_of_nonneg _ _ hd0]
-    exact max_le (le_max_of_le_left (le_of_eq (by ring)))
-      (le_max_of_le_right (mul_le_of_le_one_left (sub_nonneg.2 hd1) hd1))
-
-/-- Under the serve-the-lowest policy, once all gaps between levels are at most `1 - d`, they
-stay so. -/
-theorem serveRun_gap_stays {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) {m : ℕ → ι} {ℓ : ι → ℝ}
-    (hm : ∀ k x, serveRun d m k ℓ (m k) ≤ serveRun d m k ℓ x) {N : ℕ}
-    (hN : ∀ x y, serveRun d m N ℓ x - serveRun d m N ℓ y ≤ 1 - d) :
-    ∀ n ≥ N, ∀ x y, serveRun d m n ℓ x - serveRun d m n ℓ y ≤ 1 - d := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => exact hN
-  | succ n _ ih =>
-    intro x y
-    rw [serveRun_succ]
-    refine (serve_gap_step hd0 hd1 (hm n) ih x y).trans (max_le ?_ le_rfl)
-    exact mul_le_of_le_one_left (sub_nonneg.2 hd1) hd1
-
-/-- Under the serve-the-lowest policy with `d ∈ [0, 1)`, all gaps between levels are eventually
-at most `1 - d`. -/
-theorem serveRun_gap_eventually {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d < 1) {m : ℕ → ι} {ℓ : ι → ℝ}
-    (hm : ∀ k x, serveRun d m k ℓ (m k) ≤ serveRun d m k ℓ x) {δ : ℝ}
-    (hδ : ∀ x y, ℓ x - ℓ y ≤ δ) :
-    ∀ᶠ n in atTop, ∀ x y, serveRun d m n ℓ x - serveRun d m n ℓ y ≤ 1 - d := by
-  have hlim : Tendsto (fun n : ℕ => d ^ n * δ) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hd0 hd1).mul_const δ
-  filter_upwards [hlim.eventually (gt_mem_nhds (sub_pos.2 hd1))] with n hn x y
-  exact (serveRun_gap hd0 hd1.le hm hδ n x y).trans (max_le hn.le le_rfl)
-
-/-- Under godelclaw's passes and the serve-the-lowest policy, levels that start in `[0, 1]` differ
-by at most `1/50` from pass `194` on. -/
-theorem godelclaw_serve_lowest_gap {m : ℕ → ι} {ℓ : ι → ℝ} (hℓ : ∀ x, 0 ≤ ℓ x ∧ ℓ x ≤ 1)
-    (hm : ∀ k x, serveRun (49 / 50) m k ℓ (m k) ≤ serveRun (49 / 50) m k ℓ x) {n : ℕ}
-    (hn : 194 ≤ n) (x y : ι) :
-    serveRun (49 / 50) m n ℓ x - serveRun (49 / 50) m n ℓ y ≤ 1 / 50 := by
-  have h := serveRun_gap (by norm_num) (by norm_num) hm (δ := 1)
-    (fun x y => by linarith [(hℓ x).2, (hℓ y).1]) n x y
-  refine h.trans (max_le ?_ (by norm_num))
-  rw [mul_one]
-  calc (49 / 50 : ℝ) ^ n ≤ (49 / 50) ^ 194 := pow_le_pow_of_le_one (by norm_num) (by norm_num) hn
-    _ ≤ 1 / 50 := by norm_num
-
-section Finite
-
-variable [Fintype ι]
-
-/-- The serve-the-lowest policy exists: from any start, some sequence of roots gives the credit of
-every pass to a root of minimal level. -/
-theorem exists_serveLowest [Nonempty ι] (d : ℝ) (ℓ : ι → ℝ) :
-    ∃ m : ℕ → ι, ∀ k x, serveRun d m k ℓ (m k) ≤ serveRun d m k ℓ x := by
-  choose low hlow using fun f : ι → ℝ => Finite.exists_min f
-  let s : ℕ → ι → ℝ := fun k => Nat.rec ℓ (fun _ sk => tankStep d (Pi.single (low sk) 1) sk) k
-  have hs : ∀ k, serveRun d (fun k => low (s k)) k ℓ = s k := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [serveRun_succ, ih]
-  exact ⟨fun k => low (s k), fun k x => by rw [hs k]; exact hlow (s k) x⟩
-
-theorem normalize_single (i : ι) : normalize (Pi.single i (1 : ℝ)) = Pi.single i 1 := by
-  funext g
-  rw [normalize_of_pos (by rw [Fintype.sum_pi_single']; exact one_pos), Fintype.sum_pi_single',
-    div_one]
-
-/-- godelclaw's kernel runs the serve-the-lowest policy when each pass has one turn that did work
-and intended only the root served. -/
-theorem godelclawTankRun_serve (m : ℕ → ι) :
-    godelclawTankRun (fun k => [⟨true, Pi.single (m k) 1⟩]) = serveRun (49 / 50) m := by
-  unfold godelclawTankRun serveRun
-  simp only [credit_single, normalize_single]
-
-/-- **Serving the lowest tank serves every root infinitely often.** For `d ∈ (0, 1)` and
-nonnegative starting levels, under the policy that gives the whole credit of every pass to a root
-of minimal level, with ties broken in any way, every root is served at some pass after any given
-pass.
-
-If a root `r` were never served after pass `N`, its level would decay geometrically. A root served
-after that holds at least `(1 - d) * d ^ t` for `t` passes later, so once `r` is low enough, no
-root served after that could be lowest again; but among any `card ι + 1` passes two serve the same
-root. -/
-theorem serveRun_infinitely_often {d : ℝ} (hd0 : 0 < d) (hd1 : d < 1) {m : ℕ → ι}
-    {ℓ : ι → ℝ} (hℓ : ∀ x, 0 ≤ ℓ x)
-    (hm : ∀ k x, serveRun d m k ℓ (m k) ≤ serveRun d m k ℓ x) (r : ι) (N : ℕ) :
-    ∃ n ≥ N, m n = r := by
-  by_contra hnot
-  have hcon : ∀ n ≥ N, m n ≠ r := fun n hn h => hnot ⟨n, hn, h⟩
-  have h1d : 0 < 1 - d := sub_pos.2 hd1
-  -- Levels stay nonnegative.
-  have hnn : ∀ k x, 0 ≤ serveRun d m k ℓ x := by
-    intro k
-    induction k with
-    | zero => exact hℓ
-    | succ k ih =>
-      intro x
-      rw [serveRun_succ, tankStep_apply]
-      exact add_nonneg (mul_nonneg hd0.le (ih x)) (mul_nonneg h1d.le (single_one_nonneg _ _))
-  -- The root `r` is never served from pass `N` on, so it decays geometrically.
-  have hr : ∀ j, serveRun d m (N + j) ℓ r = d ^ j * serveRun d m N ℓ r := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [← add_assoc, serveRun_succ, tankStep_apply, ih,
-        Pi.single_eq_of_ne (hcon (N + j) (Nat.le_add_right N j)).symm, pow_succ]
-      ring
-  -- A root served at pass `n` holds at least `(1 - d) * d ^ t` for `t` passes after it.
-  have hs : ∀ n t, (1 - d) * d ^ t ≤ serveRun d m (n + 1 + t) ℓ (m n) := by
-    intro n t
-    induction t with
-    | zero =>
-      rw [add_zero, serveRun_succ, tankStep_apply, Pi.single_eq_same, pow_zero, mul_one]
-      nlinarith [mul_nonneg hd0.le (hnn n (m n))]
-    | succ t ih =>
-      rw [← add_assoc, serveRun_succ, tankStep_apply, pow_succ]
-      nlinarith [mul_le_mul_of_nonneg_left ih hd0.le,
-        mul_nonneg h1d.le (single_one_nonneg (m (n + 1 + t)) (m n))]
-  -- After `j₀` more passes, `r` is below `1 - d`.
-  obtain ⟨j₀, hj₀⟩ : ∃ j, d ^ j * serveRun d m N ℓ r < 1 - d := by
-    have h := (tendsto_pow_atTop_nhds_zero_of_lt_one hd0.le hd1).mul_const (serveRun d m N ℓ r)
-    rw [zero_mul] at h
-    exact (h.eventually (gt_mem_nhds h1d)).exists
-  -- From then on, no root is served twice.
-  have key : ∀ a b : ℕ, a < b → m (N + j₀ + a) ≠ m (N + j₀ + b) := by
-    intro a b hab heq
-    obtain ⟨t, rfl⟩ : ∃ t, b = a + 1 + t := ⟨b - a - 1, by omega⟩
-    rw [show N + j₀ + (a + 1 + t) = N + j₀ + a + 1 + t by omega] at heq
-    have hlow := hm (N + j₀ + a + 1 + t) r
-    rw [← heq] at hlow
-    have hup : serveRun d m (N + j₀ + a + 1 + t) ℓ r =
-        d ^ t * (d ^ (a + 1) * (d ^ j₀ * serveRun d m N ℓ r)) := by
-      rw [show N + j₀ + a + 1 + t = N + (j₀ + a + 1 + t) by omega, hr]
-      ring
-    have hfac : d ^ (a + 1) * (d ^ j₀ * serveRun d m N ℓ r) ≤ d ^ j₀ * serveRun d m N ℓ r :=
-      mul_le_of_le_one_left (mul_nonneg (pow_nonneg hd0.le _) (hnn N r))
-        (pow_le_one₀ hd0.le hd1.le)
-    have hlt := mul_lt_mul_of_pos_left (hfac.trans_lt hj₀) (pow_pos hd0 t)
-    have hge := (hs (N + j₀ + a) t).trans hlow
-    rw [hup] at hge
-    nlinarith
-  -- But among `card ι + 1` passes, two serve the same root.
-  obtain ⟨i, i', hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt
-    (fun i : Fin (Fintype.card ι + 1) => m (N + j₀ + i)) (by simp)
-  have hne' : (i : ℕ) ≠ i' := fun h => hne (Fin.ext h)
-  rcases lt_or_gt_of_ne hne' with h | h
-  · exact key i i' h heq
-  · exact key i' i h heq.symm
-
-/-- Under godelclaw's passes, the serve-the-lowest policy serves every root infinitely often, from
-nonnegative levels. -/
-theorem godelclaw_serve_lowest_infinitely_often {m : ℕ → ι} {ℓ : ι → ℝ} (hℓ : ∀ x, 0 ≤ ℓ x)
-    (hm : ∀ k x, serveRun (49 / 50) m k ℓ (m k) ≤ serveRun (49 / 50) m k ℓ x) (r : ι) (N : ℕ) :
-    ∃ n ≥ N, m n = r :=
-  serveRun_infinitely_often (by norm_num) (by norm_num) hℓ hm r N
-
-/-- Under the serve-the-lowest policy the total after `n` passes is `d ^ n` times the starting
-total plus `1 - d ^ n`: every pass hands out a credit of total `1`. -/
-theorem sum_serveRun (d : ℝ) (m : ℕ → ι) (ℓ : ι → ℝ) (n : ℕ) :
-    ∑ x, serveRun d m n ℓ x = d ^ n * ∑ x, ℓ x + (1 - d ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [serveRun_succ, sum_tankStep, ih, Fintype.sum_pi_single', pow_succ]
-    ring
-
-omit [DecidableEq ι] in
-/-- Every level is at least the average level minus a bound on the gaps between levels. -/
-theorem average_sub_le {ℓ : ι → ℝ} {G : ℝ} (hG : ∀ x y, ℓ x - ℓ y ≤ G) (x : ι) :
-    (∑ y, ℓ y) / Fintype.card ι - G ≤ ℓ x := by
-  have hk : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.2 (Fintype.card_pos_iff.2 ⟨x⟩)
-  have hsum : ∑ y, ℓ y ≤ Fintype.card ι * (ℓ x + G) := by
-    calc ∑ y, ℓ y ≤ ∑ _y : ι, (ℓ x + G) :=
-          Finset.sum_le_sum fun y _ => by linarith [hG y x]
-      _ = Fintype.card ι * (ℓ x + G) := by
-          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  have h : (∑ y, ℓ y) / Fintype.card ι ≤ ℓ x + G := by
-    rw [div_le_iff₀ hk]
-    linarith
-  linarith
-
-/-- **Serving the lowest tank keeps every tank up.** For `d ∈ [0, 1)`, under the serve-the-lowest
-policy every level is eventually above `1 / card ι - (1 - d) - ε`, for every `ε > 0`: the total
-tends to `1` and the gaps end at most `1 - d`. The bound is positive when
-`card ι * (1 - d) < 1` and `ε` is small. -/
-theorem serveRun_eventually_ge {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d < 1) {m : ℕ → ι} {ℓ : ι → ℝ}
-    (hm : ∀ k x, serveRun d m k ℓ (m k) ≤ serveRun d m k ℓ x) {δ : ℝ}
-    (hδ : ∀ x y, ℓ x - ℓ y ≤ δ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ x, 1 / Fintype.card ι - (1 - d) - ε ≤ serveRun d m n ℓ x := by
-  have hlim : Tendsto (fun n : ℕ => ∑ x, serveRun d m n ℓ x) atTop (𝓝 1) := by
-    have hp := tendsto_pow_atTop_nhds_zero_of_lt_one hd0 hd1
-    have h := (hp.mul_const (∑ x, ℓ x)).add ((tendsto_const_nhds (x := (1 : ℝ))).sub hp)
-    rw [zero_mul, sub_zero, zero_add] at h
-    exact h.congr fun n => (sum_serveRun d m ℓ n).symm
-  filter_upwards [hlim.eventually (lt_mem_nhds (by linarith : 1 - ε < 1)),
-    serveRun_gap_eventually hd0 hd1 hm hδ] with n hS hG x
-  have hk : (1 : ℝ) ≤ Fintype.card ι := Nat.one_le_cast.2 (Fintype.card_pos_iff.2 ⟨x⟩)
-  have h1 := average_sub_le hG x
-  have h2 : (1 - ε) / Fintype.card ι ≤ (∑ y, serveRun d m n ℓ y) / Fintype.card ι :=
-    div_le_div_of_nonneg_right hS.le (by linarith)
-  have h3 : ε / Fintype.card ι ≤ ε := div_le_self hε.le hk
-  have h4 : (1 - ε) / Fintype.card ι = 1 / Fintype.card ι - ε / Fintype.card ι := by ring
-  linarith
-
-/-- Under godelclaw's passes and the serve-the-lowest policy, every level is eventually above
-`1 / card ι - 1/50 - ε`, for every `ε > 0`: a positive floor for fewer than `50` roots and `ε`
-small enough. -/
-theorem godelclaw_serve_lowest_eventually_ge {m : ℕ → ι} {ℓ : ι → ℝ}
-    (hm : ∀ k x, serveRun (49 / 50) m k ℓ (m k) ≤ serveRun (49 / 50) m k ℓ x) {δ : ℝ}
-    (hδ : ∀ x y, ℓ x - ℓ y ≤ δ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in atTop, ∀ x, 1 / Fintype.card ι - 1 / 50 - ε ≤ serveRun (49 / 50) m n ℓ x := by
-  filter_upwards [serveRun_eventually_ge (by norm_num) (by norm_num) hm hδ hε] with n hn x
-  linarith [hn x]
-
-end Finite
-
-end Serve
 
 end Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
