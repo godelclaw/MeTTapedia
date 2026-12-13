@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{13 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b9fe61bf24edf8f7df12c9e6d9421ab3bc430980/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/dd834d680b4420cd6118a779ac910cbc53bc4725/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -66,7 +66,11 @@ by the first integral. At sufficiently small $\beta$, an analytic
 expansion bounds its influence through arbitrarily many further
 steps and cancels common volume terms on two boxes. At large
 $\beta$, local control near flat fields alone misses infinitely many
-independent responses. The estimates on the full law reach fixed depth.
+independent responses. At the second integral a signed estimate
+controls the far tail of a generated plaquette term, including its
+third and fourth derivatives on a retained cycle. A completion
+preserving four Taylor coefficients permits full removal of that
+tail. Intermediate fields remain uncontrolled.
 
 We connect the programme to recent continuum constructions through
 a second, conditional test. A small partition-function defect on one
@@ -84,6 +88,7 @@ a repeatable weak-coupling step and the continuum mass gap remain open.
 \midrule
 \hyperref[sec:mechanism]{The mechanism and what remains open} & \pageref{sec:mechanism}\\
 \hyperref[app:history-extraction]{Testing extraction on a generated interaction} & \pageref{app:history-extraction}\\
+\hyperref[sec:signed-completion]{Removing a large-field tail while preserving four Taylor coefficients} & \pageref{sec:signed-completion}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -165,7 +170,10 @@ and the interaction left after extraction.
 Appendix~\ref{app:history-extraction} tests this directly. Remove a
 term created by one integration and measure the difference downstream.
 At small $\beta$ its bound decays exponentially with depth.
-At large $\beta$ the test exposes a necessary large-field estimate.
+At large $\beta$, Section~\ref{sec:signed-cover} controls one
+cycle response to very rough plaquettes. Section~\ref{sec:signed-completion}
+preserves the first four powers in a local change. The intervening
+range and the sum over all generated supports are open.
 
 \clearpage
 \subsection*{Where the proof can be tested}
@@ -79422,8 +79430,8 @@ the size after the first step alone cannot distinguish the two.
 This appendix follows a specified term through the full integral.
 Proposition~\ref{prop:history-marginal} verifies that even the full
 one-plaquette marginal has a nonzero remainder.
-The last test asks whether estimates near flat fields alone
-can control the full integral.
+We then ask which fields an estimate near the identity misses
+and how much they contribute to a retained cycle.
 
 \paragraph{Results and scope.}
 For $0<\beta\le 2^{-384}$ the actual averaged block attenuates a
@@ -79434,7 +79442,8 @@ depth. Both bounds are uniform in the volume. At large $\beta$ a
 different conclusion holds. A seminorm confined to small cycle balls
 misses infinitely many independent conditional responses of local
 perturbations. A separate estimate on the complement is indispensable
-for a bound uniform over those perturbations.
+for a bound uniform over those perturbations. Section~\ref{sec:signed-cover}
+gives one such estimate for the far tail.
 
 These are analytic results. We give the formal scope of the Lean
 lemmas below. The small-$\beta$ gain measures the change due to a
@@ -80281,13 +80290,700 @@ local term is large compared with the much smaller winding tail.
 It is therefore worth testing the signed period difference directly
 when an absolute contraction estimate is too expensive.
 
-At weak coupling the next quantitative test is whether the conditional
-laws permit the link prices following \eqref{eq:history-sharp} with
-a uniform reserve for the regular response. The nonzero marginal
-in Proposition~\ref{prop:history-marginal} supplies a specific test
-function. A successful bound for it would still require extension
-to the generated joint residual and control of the retained kinetic
-terms. The physical stopping-scale and reconstruction requirements
-in Appendix~\ref{app:box-route} remain separate.
+\clearpage
+\subsection{How far into the large fields does a signed estimate reach?}
+\label{sec:signed-cover}
+
+A rare input plaquette can occur anywhere. Charging its probability separately
+at every output link would still cost a factor of the volume. We
+estimate how much the plaquette changes the response at a specified
+link. Subtracting the conditional mean before differentiation lets
+us use spatial covariance decay even on the large fields.
+
+Use sides $4h,2h,h$ with $h\ge3$. At the second integral write
+\[
+ P_V f=\frac{\int W_1(U)K_s(V\mid U)f(U)\,dH(U)}{W_2(V)},
+ \qquad s=4\beta .
+\]
+For a face $p$ of the middle lattice let $x_p$ be its base projected
+to the containing output cell and $Y_p=y(U_p)$. Use the circle sup
+distance on output sites, ignoring the link direction. Write $D_a$
+for left differentiation on output link $\ell$ in unit imaginary
+direction $a$ and $\partial_a=\beta^{-1/2}D_a$. A word acts in
+listed order. We test either of the functions
+\begin{equation}\label{eq:signed-two}
+ G(V)=P_V f(Y_p)
+ \qquad\text{or}\qquad
+ G(V)=-\log\big(1+P_V f(Y_p)\big).
+\end{equation}
+The second is the exact action difference when $W_1$ is multiplied
+by $1+f(Y_p)>0$. Both use the complete generated density.
+
+\begin{theorem}[Covering the far tail of a cycle response]\label{thm:signed-cover}
+Fix $R,A,q>0$. There are explicit $b,\beta_*>0$ and $\kappa,\sigma>0$
+independent of the volume. For every $h$ and $\ell$ there are
+nonnegative prices $c_i$ on middle links of total at most $q$. They
+work for every $\beta\ge\beta_*$, every $p$ and each continuous
+real $f$ on $[0,2]$ satisfying
+\[
+ f(y)=0\ \text{if }\beta y<b,\qquad
+ |f(y)|\le e^{\sigma\beta y/256}.
+\]
+In the logarithmic case require $f>-1$. For any unit frame $a$ put
+\[
+ G^\circ(V)=G(V)-G(1)-\beta\,\partial_a^2G(1)\,y(V_\ell).
+\]
+Then, with independent choices of fields and unit frames at each order,
+\begin{equation}\label{eq:signed-price}
+ A e^{\kappa d(x_p,\ell)/2}
+ \sum_{m=3}^4 R^m
+ \sup_{\substack{\max_i|V_i-1|\le R/\sqrt\beta\\ |w|=m}}
+ |\partial_wG^\circ(V)|\ \le\ \sum_{i\in\partial p} c_i .
+\end{equation}
+All slots in $w$ act on $\ell$. One may take $q=139/1024$,
+reserving half of the proposed $139/512$ for other effects.
+\end{theorem}
+
+\paragraph{Which term of the action does this test?}
+Choose elementary output squares with no shared vertices.
+For example, pair consecutive sites along directions zero and one,
+leaving an unmatched layer in each odd period. Include three edges
+of each square in a spanning tree by extending this forest. Take
+the first positive link $\ell$ of each square as its omitted edge.
+It cannot enter the tree, since the other three already connect its
+ends. In tree gauge, vary only $\ell$. The square holonomy is then
+$V_\ell$. The function on this slice is an exact one-variable term
+of the anchored expansion of $G$. In fact, for the set $J$ of all
+non-tree links, expand by
+\[
+ G(V)=\sum_{S\subseteq J}\ \sum_{T\subseteq S}
+ (-1)^{|S|-|T|}G(V_T),
+\]
+where $V_T$ retains $T$ and sets every other link to one.
+The term at $\{\ell\}$ is $G(V_{\{\ell\}})-G(1)$.
+The identity exterior enters only in this assignment of terms.
+The posterior still integrates all middle links.
+
+For a gauge-invariant insertion the slice is invariant under
+conjugation. This follows by the common rotation of every link in
+the two Haar integrals. The first derivative at one therefore
+vanishes, and the Hessian is scalar on the imaginary directions.
+Since $D_a^2 y(1)=1$, the subtraction in Theorem~\ref{thm:signed-cover}
+is the full one-cycle kinetic completion. Pulled back by the
+square holonomy it gives a local gauge-invariant interaction.
+Terms with more non-tree links and all other singletons remain
+in the exact sum. Nothing bounds their total by this argument.
+
+For the price in \eqref{eq:current-cycle-taylor-norm} take
+$A=e^{8a_0+8\eta}$ for support exponent $a_0$ and tree exponent
+$\eta$. The four links admit a tree of length at most four.
+An angular cycle radius $R/\sqrt\beta$ fits in the stated chord
+ball. Thus $R=400p_0$ works when $\theta_i=p_0/\sqrt\beta$.
+At most one of the selected supports contains each output link.
+For a fixed $p$ every admissible tag and every choice of frames
+has the same upper price. Thus the bound survives the supremum in
+\eqref{eq:history-sharp} for a fixed signed linear cycle probe.
+Given nonnegative input coefficients $d_p$ with
+$\sum_{p\ni i}d_p\le1$, summing the right side of
+\eqref{eq:signed-price} costs at most $\sum_i c_i$.
+For linear response we may therefore add all the tags at once.
+For finite changes this estimates a sum of individual differences
+from a common prior. Multiplying the changes together inside the
+integral would alter the prior.
+
+The cutoff matters. The constants below require $b\ge32R^2$.
+A cycle of angular radius $R/\sqrt\beta$ has $\beta y\le R^2/2$.
+Consequently the regular ball and the controlled tail leave an
+intermediate region. The free choice of $q$ is paid for by moving
+the cutoff. It gives no universal contraction factor at fixed radii.
+
+\begin{proof}[Proof of Theorem~\ref{thm:signed-cover}]
+We give the constants so that the volume and coupling quantifiers
+are explicit. Use the curved replica estimates with parameters
+$\alpha=4$, history index $j=1$ and no pins. Index one means the
+original Wilson weight followed by two kernels. In the notation of
+\ymlean{WilsonSignedPatch} take
+\[
+ \sigma=\texttt{source}(1),\quad
+ \kappa=\texttt{rate}(1),\quad
+ r=\texttt{curvedRegularRadius}(4,1)/3,\quad u=8R^2.
+\]
+Write $H=\texttt{entropy}(1,u)$, $M=1+\exp(32H)$ and
+$P=\texttt{prefactor}(1,r,u)$. Thus $H$ is the absolute value of
+one plus twice the curved shell budget at $(4,1,u,0)$ and $P$ is
+the absolute thermal covariance amplitude at $(4,1,r,u)$ plus
+$2M$. Write $\lambda_b=\exp(\sigma(4u-b)/256)$.
+
+The base estimate allows any retained field of plaquette chords
+at most $\theta$, provided $\beta\theta^2/2\le u$ and
+$\theta\le\gamma/1728$, where $\gamma=\texttt{curvedHessianRate}(4,1)$.
+Also impose the two floors in \path{Regular.thermal} and
+\path{Regular.connection}. Both depend only on $r,u$ here. The
+first is $4(4194304+64e^2)/\gamma$. The second is
+\path{connectionThreshold} at arguments
+$(4,\xi/32,K,u,0,r,1)$ with $\xi=384\kappa$ and
+$K=\texttt{pathFlagBudget}(4,1,\xi,r^2/2,u)$.
+Taking $\theta=4R/\sqrt\beta$ works throughout the retained ball
+by the four-link triangle inequality, once
+$\beta\ge(6912R/\gamma)^2$.
+
+\paragraph{The local signed estimate.}
+Let $Q_\ell$ be the ordered-path mean at link $\ell$ and $z_\ell=
+\sqrt\beta\,|Q_\ell-V_\ell|$. For any continuous test $g$ of the
+center bounded on the unit ball by $\exp(\sigma z_\ell^2/32)$,
+\begin{equation}\label{eq:signed-anchor}
+ \big|\operatorname{Cov}_{P_V}(f(Y_p),g(Q_\ell))\big|
+ \le \lambda_b P\,e^{-\kappa d(x_p,\ell)} .
+\end{equation}
+Indeed, use the rooted history representation of the posterior.
+Tree gauge leaves the plaquette action and the whole path mean
+unchanged. Let $S_I$ sum $y$ on the noise coordinates in $I$.
+The local bounds including seams are
+\[
+ \beta Y_p\le 2u+32\beta S_I,\quad |I|\le4,\qquad
+ z_\ell^2\le8\beta S_J,\quad |J|\le32.
+\]
+The first bound compares with the reference lift, counting at most four
+free edges and including the parent plaquette. The second uses
+the two central edges of each of the sixteen paths. Both marks
+read only coordinates within four of their respective anchors.
+
+When the insertion is nonzero, $b+\beta Y_p\le4u+64\beta S_I$.
+Consequently $|f/\lambda_b|^4\le e^{\sigma\beta S_I}$ and
+$|g|^4\le e^{\sigma\beta S_J}$. The rooted source estimate bounds
+both expectations by $e^{32H}$. The fourth-moment covariance
+estimate in \ymlean{WilsonReplicaExterior} proves
+\eqref{eq:signed-anchor}, including coincident anchors. We also
+have $|P_V f|\le\lambda_b M$ and $|P_V g|\le M$. Only the retained
+field is restricted. No indicator of a regular history has been
+inserted.
+
+\paragraph{Differentiating without spending the distance factor.}
+Freeze $V$ and write $Z(U)=W_2(U)/W_2(V)$ for a variable retained
+field $U$. In the numerator centered at $V$, keep the subtraction
+fixed as $U$ varies. Use the functions
+\[
+ N(U)=Z(U)P_U(f-P_V f),\qquad
+ P_U f-P_V f=N(U)/Z(U).
+\]
+Here and below the argument $Y_p$ of $f$ is understood. At $U=V$,
+each derivative of $N$ is exactly a covariance with the corresponding
+derivative of the kernel divided by its base value. Explicitly, with $K(U)$ denoting the kernel at the integration variable,
+\[
+ \partial_w N(V)=\operatorname{Cov}_{P_V}\!\left(
+ f(Y_p),\frac{\partial_w K(V)}{K(V)}\right).
+\]
+ Subtracting separately
+estimated derivatives of two uncentered integrals would lose the
+decay in \eqref{eq:signed-anchor}.
+
+For order $k$ choose $\delta>0$ with $k\delta\le\sigma$. A score is
+$4\sqrt\beta\langle aV_\ell,Q_\ell\rangle$.
+Since $\langle aV_\ell,V_\ell\rangle=0$, its size is at most
+$4z_\ell$. Every positive-order thermal derivative of the score
+has size at most four for $\beta\ge1$. The ordered derivatives append generators to the unit quaternion
+in the specified order. Thus a score and
+its contacts cost at most $B e^{\delta z_\ell^2/32}$ with
+$B=4(1+32/\delta)$.
+Set $L_0=1$, $L_{i+1}=(1+2^i B)L_i$.
+Differentiation replaces a mark $g$ by its derivative plus its
+product with the score. In the remaining $i$ slots the product
+rule has at most $2^i$ terms. This proves inductively the bounds
+$L_k M$ for $Z$ and $L_k\lambda_b P e^{-\kappa d}$ for $N$
+through order $k$. The factor $e^{k\delta z_\ell^2/32}$ fits the
+same center test. Compact integration justifies each derivative.
+No interchange of two generators was used.
+
+\paragraph{Division, kinetic subtraction and summation.}
+If a positive function is at least $1/2$ at the base field and its
+derivatives through order $k$, including its value, cost $C$, an
+inverse bound is
+\[
+ I_0(C)=2,\qquad I_{i+1}(C)=2+2^{2i}C I_i(C)^2.
+\]
+This follows from $\partial Z^{-1}=-(\partial Z)Z^{-1}Z^{-1}$.
+Let
+\[
+ U_k=2^k L_k I_k(L_k M),\qquad
+ J_k=2^k U_k I_k(2+U_k P).
+\]
+For $b\ge4u$ and $\lambda_b M\le1/2$, the two functions in
+\eqref{eq:signed-two}, after subtracting their base values, cost
+respectively $U_k$ and $J_k$ times $\lambda_b P e^{-\kappa d}$
+through order $k$. Indeed the first quotient uses $Z(V)=1$.
+For the second, $1+P_V f\in[1/2,3/2]$. Differentiate the logarithm
+once and use the inverse estimate on $1+P_U f$, retaining the
+spatial factor on the differentiated numerator.
+
+Take $k=4$, $\delta=\sigma/4$. The character in the kinetic
+subtraction costs at most one more copy of the derivative bound.
+For each order $m\ge2$ its thermal derivative costs at most
+$\beta^{1-m/2}|\partial_a^2G(1)|$. We include the cost of the marked quotient
+in Section~\ref{sec:signed-completion} in the common allowance
+below. Define
+\[
+ C=2A(R^3+R^4)(U_4+2J_4)P,\qquad
+ B_4(t)=4\left(\frac{2}{1-e^{-t/4}}\right)^4.
+\]
+The charge on the left of \eqref{eq:signed-price} is bounded by
+$\lambda_b C e^{-\kappa d/2}$. Assign this entire latter price to
+the first oriented link of $p$ and sum assignments at each link.
+The sum over projected middle faces of $e^{-t d}$ is at most
+$256 B_4(t)$, allowing sixteen preimages per link and sixteen
+choices in the face count. Thus it suffices to set
+\begin{equation}\label{eq:signed-cutoff}
+ b=4u+\frac{256}{\sigma}\max\left\{
+ \log(1+2M),\ \log\left(1+256 B_4(\kappa/2) C/q\right)\right\}.
+\end{equation}
+Take $\beta_*$ to be the maximum of one, $b+1$, the chord floor
+and the two replica floors above. The continuous insertion
+$\min(1,(\beta y-b)_+)$ then reaches one at $y=2$.
+This completes the proof.
+\end{proof}
+
+\subsection{A finite change of the generated marginal}
+\label{sec:signed-marginal}
+
+Take the actual $01$ marginal $P_L$ of
+Proposition~\ref{prop:history-marginal}. Write
+\[
+ A_L=-\log P_L,\qquad
+ F_L(y)=A_L(y)-A_L(0)-A_L'(0)y .
+\]
+This choice includes the complementary action of the disk
+factorization in computing the marginal. The coefficient $A_L'(0)$
+can be large. Bounding two derivatives of the kernel separately
+would allow a term of order $\beta^2 y$, which would force the
+admissible fraction of a finite change to vanish as $\beta$ grows.
+
+\begin{proposition}[A coupling-independent fraction]\label{prop:signed-marginal}
+Let $\rho=1/8192$ be the original source rate. Use the costs
+$P_0=(512/3)\log(10044372418560)$ and
+\[
+ D=33920P_0/\rho+90,\qquad \Lambda=7D+\log256,\qquad C_0=16\Lambda .
+\]
+For $\beta\ge1$ and $\beta y\ge1$ one has
+\begin{equation}\label{eq:signed-marginal}
+ |F_L(y)|\le C_0\beta y .
+\end{equation}
+Use the constants of Theorem~\ref{thm:signed-cover} and set
+\[
+ b'=\max\{1,b,4C_0(256/\sigma)^2\},\qquad
+ z_*=\min\{1,\sigma/(256C_0)\}>0 .
+\]
+Choose any continuous mask $0\le\chi\le1$ supported on
+$\{\beta y\ge b'\}$. For $\beta\ge\max\{\beta_*,b'+1,2^{22}\}$,
+the same prices cover both the linear response of $\chi F_L$ and
+the finite action change due to
+\[
+ W_1\longmapsto W_1\exp(z\chi F_L),\qquad 0\le z\le z_* .
+\]
+The term $\chi F_L$ is nonzero for the ramp mask at $b'$.
+\end{proposition}
+
+The guaranteed fraction $z_*$ is very small. It stays fixed as
+$\beta$ and the volume increase independently. No step here allows the finite
+changes to be concatenated with the same constants.
+
+\begin{proof}
+\emph{The chord of a random center.}
+Draw the original Wilson field and three of the four output links
+on $p$ with their normalized conditional kernels. Keep the first
+link for last. Denote the other three by $V_1,V_2,V_3$ and the
+first path mean by $M_0$. With the inverses in boundary order put
+\[
+ Q=M_0 V_1 V_2^{-1}V_3^{-1},\qquad |Q|\le1.
+\]
+Right multiplication is orthogonal and preserves Haar measure.
+Thus the conditional density of the ordered plaquette product $h$
+is $k_s(h\mid Q)$, the same one-link kernel with center $Q$.
+Averaging it gives $P_L(y(h))$. The law of $Q$ is invariant under
+conjugation by gauge covariance at the base vertex.
+
+The original fine Wilson law satisfies
+$\mathbb E e^{\rho\beta y(U_p)}\le e^{P_0}$ by the singleton case
+of \path{plaquette_set_source_le} in \ymlean{SU2WilsonAssembly}.
+This uses a fine side twice the middle side. Hence the mean fine
+action per plaquette is at most $e_0=P_0/(\rho\beta)$.
+For a kernel with mean $M$, put $t=s|M|$. Relative to its maximizing
+direction the radial variable $y$ has density proportional to
+$y^{1/2}(2-y)^{1/2}e^{-ty}$ on $[0,2]$. For $t>0$ its mean is at
+most $3/(2t)$, since weighting the gamma law by the decreasing
+function $(2-y)_+^{1/2}$ can only lower the mean. This last assertion
+follows by integrating the product of the differences of the two
+functions evaluated on two independent copies. Thus
+\[
+ \mathbb E[|V-M|^2\mid U]\le(1-|M|)^2+3/s,
+\]
+also at $M=0$.
+
+As in Proposition~\ref{prop:history-marginal}, sliding a straight
+side $P$ along each ordered connector gives
+$\mathbb E|P-M|^2\le128 e_0$. Consequently
+$\mathbb E|V-P|^2\le512e_0+6/s$. Compare $Q$ with the straight
+square, whose mean squared chord is at most $32e_0$. Telescoping
+in the unit ball gives
+\[
+ s\,\mathbb E|Q-1|^2
+ \le 5s\big(128e_0+3(512e_0+6/s)+32e_0\big)=D .
+\]
+No independence among the path means is required.
+
+\emph{Conditioning the marginal at one.}
+Write $Q=X+\operatorname{Im}Q$, where $X$ is real, and let $Y$
+be any unit component of $\operatorname{Im}Q$. Set
+$E=|Q-1|^2$, $g=|Q|-X$ and
+\[
+ Z(t)=\int e^{-t y(h)}dH(h),\qquad
+ W=\frac{k_s(1\mid Q)}{s^{3/2}}
+   =\frac{e^{-sg}}{s^{3/2} Z(s|Q|)} .
+\]
+Since $Y^2\le2g$ and $2g\le E$, the needed estimates are
+\[
+ \tfrac18e^{-7sE}\le W,\qquad W e^{sY^2/4}\le32 .
+\]
+Indeed the Haar chord ball of radius $s^{-1/2}$ gives
+$Z(s|Q|)\ge s^{-3/2}e^{-1/2}/16$. For $|Q|\ge1/2$ use
+$Z(t)\le 2t^{-3/2}$ from the Haar radial density
+$(2/\pi)\sqrt{y(2-y)}$. For $|Q|<1/2$, use $Z\le1$,
+$E\ge1/4$ and $(3/2)\log s\le6sE$. These estimates include
+centers of vanishing norm.
+
+Let $\mathbb E_*$ use weight $W/\mathbb E W$ under the same law.
+Jensen's inequality gives $\mathbb E W\ge e^{-7D}/8$, so
+\[
+ \mathbb E_* e^{sY^2/4}\le e^\Lambda,\qquad
+ s\mathbb E_* Y^2\le4\Lambda .
+\]
+This is conditioning by a density, with no division by the
+probability of a single group element.
+For $h=(1-y)+t\,\mathbf i$ with $t^2=2y-y^2$ choose $Y$ along
+$\mathbf i$. Then
+\[
+ \frac{P_L(y)}{P_L(0)}
+ =\mathbb E_* e^{-syX+stY},\qquad
+ A_L'(0)=s\mathbb E_* X-s^2\mathbb E_*Y^2.
+\]
+Conjugation symmetry permits replacing $e^{stY}$ by $\cosh(stY)$.
+Its even power series on this compact domain gives the derivative
+at zero, including the coefficient of $t^2$.
+
+\emph{The signed remainder.}
+The linear term involving $X$ cancels in the upper bound. Indeed,
+$\mathbb E_*Y=0$ and Jensen give
+\[
+ F_L(y)\le s^2 y\,\mathbb E_*Y^2\le4\Lambda s y.
+\]
+For the other sign, $tY\le t^2+Y^2/4$ implies
+$P_L(y)/P_L(0)\le e^{3sy+\Lambda}$. Since $A_L'(0)\le s$,
+\[
+ -(4sy+\Lambda)\le F_L(y)\le4\Lambda s y .
+\]
+With $s=4\beta$, $\Lambda\ge2$ and $\beta y\ge1$ this gives
+\eqref{eq:signed-marginal}.
+
+On the mask write $x=\beta y$. For $x\ge b'$,
+$C_0x\le(\sigma x/512)^2\le e^{\sigma x/256}$.
+This pays the original linear tag without scaling. For the finite
+change take $f=e^{z\chi F_L}-1$. It is greater than $-1$ and
+$|f|\le e^{\sigma x/256}$ for $0\le z\le z_*$. Both insertions
+vanish below $b$. Theorem~\ref{thm:signed-cover} applies.
+Finally the ramp is positive on an open subinterval of $[0,2]$.
+Real analyticity and Proposition~\ref{prop:history-marginal}
+exclude identically vanishing $F_L$ on that interval.
+\end{proof}
+
+\paragraph{Formal and analytic scope.}
+\ymlean{WilsonSignedPatch} proves \path{signed_patch} on the rooted
+history at each fixed depth, with depth-dependent constants.
+\path{signed_wilson} identifies \eqref{eq:signed-anchor} under the
+physical two-step law. Theorems \path{ratio_tilt} and
+\path{hasDerivAt_logChange} retain the exact finite normalization.
+The inequalities \path{marginal_moment}, \path{marginal_upper} and
+\path{marginal_lower} check the estimates from the stated kernel
+and moment hypotheses. The radial bounds, ordered product mixture
+and identification of the marginal Taylor coefficient above are
+analytic arguments.
+
+\ymlean{WilsonSignedJet} proves \path{contrast_jet}, \path{log_jet},
+\path{signed_cycle_cover} and \path{thermal_cover}. The last two
+give the pointwise form of \eqref{eq:signed-price} for all choices
+before the suprema. The continuous functions in Lean are defined
+on the real line, so one can extend by constants at the endpoints.
+\path{energy_changes} gives the two admissible insertions from
+the energy bound. The spanning-tree assignment and the interpretation
+of the scalar Hessian on the square are given above.
+
+\subsection{Preserving four Taylor coefficients during a full local change}
+\label{sec:signed-completion}
+
+The single-plaquette part of the dimension-sixteen proposal retains
+powers through $y^4$. Its Taylor coefficients determine the action
+near the identity but leave a choice of how to complete the
+polynomial at large fields. The upper bound from the same
+conditional density gives a useful choice. Specifically, write
+$x=\beta y$, $a(x)=A_L(x/\beta)-A_L(0)$,
+$c=4\mathbb E_*X$ and
+$P_4(x)=\sum_{j=1}^4 a_jx^j$ for the Taylor polynomial of $a$.
+The Jensen inequality in the preceding proof gives
+\[
+ -(12x+\Lambda)\le a(x)\le cx,\qquad |c|\le4 .
+\]
+Thus $cx$ is a linear upper bound obtained before estimating the
+transverse fluctuations. It need not agree with the kinetic slope
+$a_1=c-16\beta\mathbb E_*Y^2$.
+
+\begin{proposition}[A completion for the whole tilt interval]
+\label{prop:signed-completion}
+Fix $T\ge1$ independently of volume and coupling. In addition
+to the vacuum, retain the completion $\mathcal Q_T$ in the exact split
+\begin{equation}\label{eq:signed-completion}
+ \mathcal Q_T(x)=cx+\frac{P_4(x)-cx}{1+(x/T)^6},\qquad
+ H_T(x)=a(x)-\mathcal Q_T(x).
+\end{equation}
+Then $H_T$ has zero Taylor coefficients through degree four.
+There is an explicit cutoff $b_T$ such that, for every continuous
+$0\le\chi\le1$ vanishing below $x=b_T$, the same prices in
+Theorem~\ref{thm:signed-cover} cover the linear tag
+$F(y)=\chi(x)H_T(x)$, its conditional mean at every intermediate
+prior, and the finite action difference along
+\begin{equation}\label{eq:signed-full}
+ W_{1,z}=W_1 e^{zF(Y_p)},\qquad 0\le z\le1 .
+\end{equation}
+Take $\beta\ge\max\{\beta_*,2^{22},b_T+1\}$. For the ramp at
+$b_T$ the tag is nonzero. The exact complementary marginal term
+$C_p$ is unchanged.
+\end{proposition}
+
+\begin{proof}
+First bound the four coefficients before choosing the cutoff.
+For complex $w=sy$ use the entire ratio
+\[
+ B(w)=\mathbb E_*\!\left[e^{-wX}
+       \cosh\!\left(Y\sqrt{2sw-w^2}\right)\right].
+\]
+The even series removes the branch choice and
+$B(4x)=P_L(y)/P_L(0)$ on the real interval. For $|w|\le1/\Lambda$,
+\[
+ |Y|\sqrt{|2sw-w^2|}
+ \le sY^2/(4\Lambda)+3\Lambda |w| .
+\]
+Since $\mathbb E_* e^{sY^2/(4\Lambda)}\le e$ by concavity,
+$|B(w)|\le e^5$ on this disk. Cauchy's estimate and $B(0)=1$
+give $|B-1|\le1/3$ for $|w|\le(4e^5\Lambda)^{-1}$ by summing
+the geometric series. The branch of $-\log B$ through zero thus
+has modulus below one there. In particular with $K=16e^5\Lambda$,
+\[
+ |a_j|\le K^j,\qquad
+ D_T=4T+\sum_{j=1}^4 (KT)^j,\qquad
+ |\mathcal Q_T(x)-cx|\le D_T(T/x)^2\quad(x\ge T).
+\]
+The last bound divides each monomial by $(x/T)^6$. At the
+other endpoint $\mathcal Q_T-P_4=O(x^7)$, so the retained Taylor data
+are exact. Put
+\[
+ C_T=17+\Lambda,\qquad
+ b_T=\max\{b,T,T\sqrt{2D_T},\,8C_T(256/\sigma)^2\}.
+\]
+The scale of this sufficient bound is important. Even at $T=1$,
+$\sqrt{2D_T}>10^{32}$ from $K>10^{16}$ alone. The replica
+thresholds can make the final floor much larger.
+For $x\ge b_T$, $H_T(x)\le1/2$ and $|H_T(x)|\le C_T x$.
+The linear estimate follows as in Proposition~\ref{prop:signed-marginal}.
+For the finite change, $-1<e^{zF}-1\le e^{1/2}-1<1$ on the
+entire interval in \eqref{eq:signed-full}. The exact factor in the
+second density is $1+P_V(e^{zF}-1)$, so the theorem applies even
+at $z=1$. For the intermediate mean the second insertion is
+$Fe^{zF}$, bounded by $2C_T x$ in absolute value. This accounts
+for the factor eight in $b_T$. We give the quotient estimate below.
+
+If $H_T$ vanished on an open interval then the logarithmic derivative
+of the entire marginal, as a function of $x$, would agree there
+with $-\mathcal Q_T'$. By meromorphic continuation they would agree
+everywhere. A logarithmic derivative has at most simple poles,
+whereas the derivative of a rational function has no simple poles.
+Hence $\mathcal Q_T$ would be polynomial, contrary to
+Proposition~\ref{prop:history-marginal}. This also proves the
+claim for the ramp.
+\end{proof}
+
+\paragraph{What remains in the action.}
+At $z=1$ the middle marginal action, up to its vacuum, is exactly
+$\mathcal Q_T+(1-\chi)H_T$. The change outside the Taylor region is
+substantial. It moves the term $\mathcal Q_T-P_4$ into the retained
+interaction, and the same term with opposite sign into the
+remainder. No part of their sum has been discarded. A proof using
+this choice must follow the retained function through the next
+integral, including the transition near $T$. The argument
+does not price full removal with the bare polynomial held fixed.
+For the latter choice the linear test still applies. For $x\ge1$,
+$|a(x)-P_4(x)|\le C_4 x^4$ with
+$C_4=12+\Lambda+\sum_{j=1}^4 K^j$. Increasing $b$ to at least
+$\max\{1,C_4(1280/\sigma)^5\}$ suffices since
+$e^{\sigma x/256}\ge(\sigma x/1280)^5$.
+
+\paragraph{The moving conditional law.}
+There is also a uniform signed derivative estimate at each prior
+in \eqref{eq:signed-full}. Let $f_0=e^{zF}-1$, $f_1=Fe^{zF}$.
+The exact expectation of the tag at the changed prior is
+\[
+ P_{V,z} F=\frac{P_V f_1}{1+P_V f_0}
+ =\partial_z\log W_{2,z}(V).
+\]
+Both insertions satisfy the linear hypotheses at $b_T$.
+Write
+$E_b=\lambda_{b_T} P e^{-\kappa d}$, $k=4$ and
+$I=I_k(2+U_k P)$. The centered jets of both means through order
+$k$ cost at most $U_k E_b$. At the base field $|P_V f_1|\le1/2$
+and $1+P_V f_0\ge1/2$. Center the quotient by using
+\[
+ \frac{N(U)}{D(U)}-\frac{N(V)}{D(V)}
+ =\frac{N(U)-N(V)-(N(V)/D(V))(D(U)-D(V))}{D(U)}
+\]
+with $N(U)=P_U f_1$, $D(U)=1+P_U f_0$. Its derivatives cost
+at most $2^{k+1} I U_k E_b=2J_k E_b$, already included in
+\eqref{eq:signed-cutoff}. In particular the supremum over $z$ may
+be taken before summing the prices.
+
+In \ymlean{WilsonSignedJet}, \path{moving_eq} identifies the
+quotient at $t=1-z$ and \path{quotient_jet} controls its derivatives.
+Theorem \path{completion_changes} admits all three responses in
+the same covering theorem given the scalar bounds on $a$ and
+$P_4-cx$. The coefficient estimate by complex continuation and
+the application to the marginal are analytic. The joint dimension-sixteen quotient includes
+noncommuting loops and derivative operators. This calculation
+does not identify a contraction on that quotient.
+
+\subsection{Mixed output links and the remaining interval}
+\label{sec:signed-mixed}
+
+The single-cycle proof takes advantage of a common center for all
+derivatives. There is also a spatial bound when the derivatives
+act on different links. The following analytic argument loses some
+decay rate. It needs no factorization of products of distant scores.
+
+\begin{proposition}[Dispersed output derivatives]\label{prop:signed-mixed}
+Fix $T>0$. Use the above estimates with $u=(T+20)^2/2$,
+$\theta=(T+20)/\sqrt\beta$ and the corresponding replica and chord
+floors. Suppose $b\ge4u$, $\lambda_b M\le1/2$ and $\beta\ge1$.
+At fields of plaquette chords at most $T/\sqrt\beta$ take either
+function in \eqref{eq:signed-two}, with the same insertion conditions.
+For $1\le m\le4$ let $w$ be an ordered word of thermal derivatives on
+$\ell_1,\ldots,\ell_m$. Put $d_i=d(x_p,\ell_i)$ and $d=\max_i d_i$.
+There is an explicit constant $C_m$ independent of the volume such
+that
+\begin{equation}\label{eq:signed-mixed}
+ |\partial_wG|\le\lambda_b C_m e^{-\kappa d/m}.
+\end{equation}
+Let $\tau$ be the minimum spanning-tree length on $x_p$ and the
+listed output links, in the same pseudometric. With $\eta=\kappa/32$,
+\[
+ \sum_{\ell_1,\ldots,\ell_m}
+ e^{\eta\tau}\sup |\partial_wG|
+ \le\lambda_b C_m B_4(\eta)^m .
+\]
+The supremum includes all permitted base fields and frames.
+Fixing one output link and summing over $p$ and the other links costs
+at most $256$ times this bound.
+\end{proposition}
+
+\begin{proof}
+Represent the word by separate real parameters on ordered
+exponentials. The first applied generator is the leftmost at its
+link. At nonzero parameter values, a slot is again a unit frame at
+the new field after conjugation by the preceding factors. Repeating
+a derivative in one parameter amounts to duplicating its slot with
+the same generator. No Lie brackets are dropped. With all parameters
+of modulus at most one, a plaquette chord increases by at most
+$4m/\sqrt\beta$ by telescoping. Thus the enlarged chart covers this
+whole parameter cube.
+
+\emph{Bounds without spatial decay.}
+At any point of the cube divide the variable kernel by its value
+at this point. Each nonempty derivative of its logarithm is zero
+for mixed links, at most four in absolute value for order at least
+two on one link, and bounded by $4z_\ell$ at order one.
+The source estimate above gives
+$\mathbb E_{P_V}\exp(\sigma z_\ell^2/8)\le e^{32H}$.
+Consequently the $L^8$ cost of each factor is at most
+\[
+ D_8=4\left(1+24(8/\sigma)^4e^{32H}\right)^{1/8}.
+\]
+Through order five, products of these factors and one tag fit
+H\"older's inequality since $5/8+1/4\le1$. If $B_i'$ denotes the
+$i$th Bell number, put $H_i=B_i'D_8^i$ and
+\[
+ S_0=e^{8H},\qquad S_i=H_iS_0+
+      \sum_{j=1}^i\binom ij H_j S_{i-j}.
+\]
+The partition rule bounds the derivatives of the denominator divided
+by its base value by $H_i$ and of the corresponding marked numerator by
+$\lambda_b H_i S_0$. Differentiating their quotient gives the
+bound $\lambda_b S_i$ for the conditional mean. For $1\le i\le5$
+a common bound for both functions is $\lambda_b K_i$, where
+\[
+ K_i=S_i+
+ \sum_{\pi\text{ partition of }[i]}
+  (|\pi|-1)!\,2^{|\pi|}\prod_{B\in\pi} S_{|B|}.
+\]
+This uses $\lambda_b\le1$ and the lower bound $1/2$ for the
+finite density ratio.
+
+\emph{Restoring spatial decay.}
+Choose a slot at distance $d$. Its derivative everywhere on the
+cube is bounded by $\lambda_b C_* e^{-\kappa d}$ with
+$C_*=8(1+32/\sigma)P$, by \eqref{eq:signed-anchor} and the log
+denominator bound. Take forward differences of this derivative in
+the other $m-1$ slots, each with step $v=e^{-\kappa d/m}$.
+The quotient costs at most
+$2^{m-1}\lambda_b C_*e^{-\kappa d}v^{1-m}$.
+It is the rectangle average of the desired mixed derivative.
+Moving that average back to the base point costs at most
+$(m-1)v\lambda_b K_{m+1}$ by the fundamental theorem of calculus.
+Thus $C_m=2^{m-1} C_*+(m-1)K_{m+1}$ suffices.
+
+Finally $\tau\le\sum_i d_i\le m d$ and $2\eta m\le\kappa/m$.
+After the tree weight the exponential is bounded by
+$\prod_i e^{-\eta d_i}$. Sum over the free links using $B_4$.
+When one link is fixed the last sum over projected input faces
+uses \path{sum_face_le}. This proves both estimates.
+\end{proof}
+
+\paragraph{Consequences for the proposed extraction.}
+A local insertion far outside the thermal range has two bounds. Its occupation has an exponential cost, and its
+signed influence on a distant response has another exponential
+cost. These factors multiply under the actual conditional law.
+This explains how the covering problem can be solved for a sector
+which the small-ball seminorm alone cannot see. The same proof
+handles an extensive family of disjoint output cycles in the
+specified tree assignment. The mixed-link estimate controls a
+fixed number of derivatives, with no restriction on the distances
+between their links.
+
+Two quantitative differences matter for iteration. First, the
+input for the local estimate is a bound on the magnitude of the
+tag outside the regular ball. The derivatives inside the ball have a
+separate price. With \eqref{eq:signed-cutoff} the complementary
+regular estimate would have to reach at least the band
+\[
+ R^2/2 < \beta y < b
+\]
+and, for the marginal criteria, up to $b'$ or $b_T$.
+For these rows it would suffice to bound the signed price in the
+transition region, with the regular, transition and far-tail prices
+summing to at most $139/512$ on a common input budget.
+The lower bound $32R^2\le b$ in \path{testCutoff_gap} is a limit
+of this estimate. A sharper argument might allow a smaller cutoff.
+
+Second, mixed response at a fixed order does not pay for all
+supported interactions produced by the integral. The other terms
+of the anchored expansion, especially long cycles, need a summable
+assignment with the support weights of
+\eqref{eq:current-cycle-taylor-norm}. A finite change to the whole
+action also requires estimates at the intervening generated laws.
+There is no uniform control here of those laws across depths or
+of the running kinetic coefficient. The uniform box comparison,
+weak-to-strong entrance and continuum reconstruction therefore
+remain separate problems.
 
 \end{document}

@@ -44,10 +44,38 @@ numerical two-layer
 At large β a seminorm restricted to small cycle balls misses infinitely
 many independent responses of local tags supported on rough fields.
 The obstruction concerns arbitrary perturbations of the true prior.
-It leaves the Wilson trajectory with a separate large-field estimate
-open. Equation (1220) gives an exact signed test for that estimate.
+Equation (1220) gives an exact signed test for the missing contribution.
 For fixed linear extraction, the weighted row test is equivalent to
 a finite covering problem for each choice of signs and frames.
+
+[The far-tail estimate](../../../../../papers/benxiv/goertzel_ym.pdf#page=959)
+solves this covering problem for middle plaquettes tested on one
+completed output cycle. [WilsonSignedPatch.lean](WilsonSignedPatch.lean)
+proves the signed covariance estimate under the full first Wilson
+marginal and second kernel at `s = 4β`. A tag vanishing for `βy < b`
+and bounded by `exp(σβy/256)` incurs a factor `exp(σ(4u−b)/256)`
+times an exponential in the distance. Here `y = 1 − Re U_p`, `u`
+bounds the retained plaquette cost, and σ is the rooted source rate.
+
+[WilsonSignedJet.lean](WilsonSignedJet.lean) keeps this spatial rate
+for every fixed order of thermal rotations on the same link.
+`thermal_cover` fixes the cutoff and coupling floor before the volume
+for any positive price. It covers the third and fourth responses after
+vacuum and kinetic subtraction, for linear insertions or individual
+finite changes. `energy_changes` covers a positive fraction of an
+action change bounded by Cβy in the tail.
+
+[The dimension-sixteen test](../../../../../papers/benxiv/goertzel_ym.pdf#page=964)
+keeps the first four Taylor powers of the generated plaquette action
+and approaches a linear upper bound at large fields. The theorem
+`completion_changes` turns its scalar hypotheses into a covering
+estimate for the full masked change of one plaquette. This includes
+the conditional mean under every intervening law by `moving_eq` and
+`quotient_jet`. The paper derives the marginal and coefficient bounds
+analytically and gives a separate estimate for derivatives on different
+output links. The sufficient cutoff is at least `32R²`
+for thermal output radius R. A common-radius contraction and
+simultaneous finite changes under the generated laws remain open.
 
 ### Relation to the physical box test
 
@@ -6778,9 +6806,9 @@ than fifteen. This is not a counterexample to the lattice block. It shows
 why zero jets and this response size alone do not justify contraction.
 The analytic target therefore pairs the response norm with a
 radius-weighted third/fourth cycle Taylor norm. Appendix M establishes
-a gain for tagged changes at small β.
-The weak-coupling gain with a separate rough-region estimate and the
-full comparison to ordered link responses remain open.
+a gain for tagged changes at small β and a large-β estimate for the
+far tail on one retained cycle. The full weak-coupling norm comparison
+across generated supports remains open.
 
 [WilsonKineticSources.lean](WilsonKineticSources.lean) reduces the
 normalized reference source to selected local Wilson sources under the

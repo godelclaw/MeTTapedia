@@ -504,9 +504,18 @@ and the identity increments agree on two boxes up to an exponential
 tail per site. The paper gives the lattice proof and identifies its
 Lean components. The [large-field test](goertzel_ym.pdf#page=954)
 shows why controlling only local jets near flat fields misses
-infinitely many independent responses. It gives a signed integral
-for measuring the missing contribution. This leaves Goertzel’s
-proposal with separate control of rough regions open.
+infinitely many independent responses.
+
+[The signed estimate](goertzel_ym.pdf#page=959) bounds how far a
+rough plaquette influences a retained cycle at the second integral.
+At sufficiently large β the third and fourth derivatives have a
+summable spatial bound, uniform in volume. It applies to the far tail
+of the generated plaquette remainder. A [completion through degree
+four](goertzel_ym.pdf#page=964) preserves the local Taylor coefficients
+and permits removing the entire masked tail on one plaquette. The
+complementary interaction stays in the action. The cutoff leaves a
+range of intermediate fields uncontrolled. A contraction for the
+joint action through repeated weak-coupling steps remains open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It
