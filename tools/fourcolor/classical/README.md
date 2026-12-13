@@ -1,5 +1,57 @@
 # Classical Four Colour sources and compression baseline
 
+## Exact hole counts from a repeating pair of rows
+
+On every five-column capped cylinder with **h ≥ 2 rows**, the smallest
+possible fourth-colour class has **⌊h/2⌋ + 2** vertices. This is also the
+minimum number of hubs in an independent simultaneous polygonal filling
+with cancelling parity. If t closed vertex neighbourhoods contain the hubs,
+then **4t ≥ h + 1**. The spatial range grows while the rule stays fixed.
+
+* [One band](../../../lean/fourcolor-classical/MettapediaFourColor/FiveBandPalette.lean)
+  forces all four colours. With three, successive triangles force a
+  period of three around five columns. Each cap with its first two rows
+  requires two occurrences of the designated colour.
+* [The row construction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCylinderMinimum.lean)
+  repeats 01012 and 23201, shifting one place to the left after every
+  pair. The first pole takes 3. At odd height the last row is a shift of
+  01012 and its pole takes 3. At even height replace the final second row
+  by the corresponding shift of 23203 and give its pole 1.
+* [Minimum support](../../../lean/fourcolor-classical/MettapediaFourColor/PolygonSupportMinimum.lean)
+  transfers the whole colouring to and from a joint polygonal program
+  on simple five/six spheres. The [sharp reduction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCylinderOptimalReduction.lean)
+  uses the actual spherical cylinder and loses six darts per site. The
+  [covering bound](../../../lean/fourcolor-classical/MettapediaFourColor/FiveCylinderLocality.lean)
+  counts bands and caps touched by a closed star.
+
+The earlier cylinder family already had a colouring. The new argument
+gives an optimal support and exact readback at every height. Its lower
+bound applies to this simultaneous reduction and leaves successive
+changes of map open.
+
+## Selecting the fourth-colour sites from a region
+
+[Triangle propagation](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleFront.lean)
+names the three remaining colours by one ordered triangle. Two distinct
+neighbour names force the third. Inside the allowed region, a vertex
+seeing all three must use colour four. [Shrinking the region](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleFrontZone.lean)
+by removing its neighbours preserves every feasible support. A conflict
+outside the region rules out every subset of that region.
+
+On the [25-vertex two-ear child](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleFrontEdgeZone.lean)
+two closed stars are necessary and sufficient to contain the fourth
+colour. On the [32-vertex sphere](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleFrontThreeStars.lean)
+three are necessary and sufficient. The [same sphere](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleFrontExamples.lean)
+has two independent five-site choices meeting every pentagonal wheel.
+Exchanging one vertex changes a forced conflict into a complete colouring
+that also respects two extra contacts.
+
+The [joint induction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixJointInduction.lean)
+uses the new reduction on original graphs and after native ear deletion.
+Universal supply on the two residual domains remains open. See the
+[proof and replay receipt](triangle-front-measurements.json) and the
+[dependency audit](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixJointAudit.lean).
+
 ## Few-ear continuations beyond midpoint restoration
 
 The [subcubic rim law](../../../lean/fourcolor-classical/MettapediaFourColor/SubcubicRimColouring.lean)

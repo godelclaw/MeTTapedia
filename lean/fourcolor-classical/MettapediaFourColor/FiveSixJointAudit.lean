@@ -4,6 +4,9 @@ import MettapediaFourColor.SparseOddWheelFanColouring
 import MettapediaFourColor.SparseMidpointControl
 import MettapediaFourColor.FewEarSubcubicExamples
 import MettapediaFourColor.FewEarMixedFanControl
+import MettapediaFourColor.TriangleFrontEdgeZone
+import MettapediaFourColor.TriangleFrontThreeStars
+import MettapediaFourColor.FiveCylinderLocality
 import Lean.Util.CollectAxioms
 
 /-! Audit the strict descent, independently coloured bases, and remaining interfaces. -/
@@ -33,7 +36,26 @@ run_cmd do
     ``FewEarSubcubicExamples.no_midpoint, ``FewEarSubcubicExamples.reduces,
     ``FewEarSubcubicExamples.colourable, ``FewEarSubcubicObstruction.no_packing,
     ``FewEarMixedFanControl.retained_child_excludes_packing,
-    ``FewEarMixedFanControl.source_reduction]
+    ``FewEarMixedFanControl.source_reduction,
+    ``FiveBandPalette.band_cost, ``FiveBandPalette.end_cost, ``FiveBandPalette.both_cost,
+    ``FiveCylinderPalette.fits, ``FiveCylinderPalette.assemble,
+    ``FiveCylinderPalette.minimum, ``PolygonSupportMinimum.localized_iff,
+    ``PolygonSupportMinimum.realize, ``PolygonSupportMinimum.lower_bound,
+    ``FiveCylinderPalette.necessary, ``FiveCylinderPalette.sharp,
+    ``FiveCylinderPalette.crossing, ``FiveCylinderPalette.stars, ``FiveCylinderPalette.hubs_spread,
+    ``TriangleFront.forest_test, ``TriangleFront.exact_test, ``TriangleFront.excludes,
+    ``TriangleFront.simultaneously, ``TriangleFront.contacts_iff,
+    ``TriangleFront.strict_darts, ``TriangleFront.reduction, ``TriangleFront.mandatory,
+    ``TriangleFront.Sweep.trim_iff, ``TriangleFront.Sweep.unique_support,
+    ``TriangleFront.supports_iff, ``TriangleFront.pentagon_hit,
+    ``TriangleFront.funnel_sound, ``TriangleFrontExamples.sphere,
+    ``TriangleFrontExamples.degrees, ``TriangleFrontExamples.no_matched_six,
+    ``TriangleFrontExamples.covers_both, ``TriangleFrontExamples.impossible,
+    ``TriangleFrontExamples.selected, ``TriangleFrontExamples.advances,
+    ``TriangleFrontExamples.parent_readback, ``TriangleFrontEdgeZone.size,
+    ``TriangleFrontEdgeZone.advances, ``TriangleFrontEdgeZone.parent,
+    ``TriangleFrontEdgeZone.sharp, ``TriangleFrontThreeStars.sizes,
+    ``TriangleFrontThreeStars.sharp, ``NativeEarTriangleFront.reduction]
   let roots := closed ++ [``OriginalWheelSimpleEntry.supplied_of_star,
     ``OriginalSixStarColouring.no_residual, ``OriginalSixStarColouring.colourable_of_star,
     ``OriginalMatchedWheelColouring.supplied, ``NativeFourEarContinuation.colourable,
@@ -95,11 +117,41 @@ run_cmd do
     (``FewEarMixedFanControl.source_reduction,
       [``FewEarMixedFanControl.reduction, ``NativeEarBatch.supplied,
         ``NativeEarBatch.Form.reconstruct, ``FanHoleBatch.parity_output_exists]),
+    (``FiveCylinderPalette.minimum,
+      [``FiveBandPalette.band_cost, ``FiveBandPalette.end_cost, ``FiveBandPalette.both_cost,
+        ``FiveCylinderPalette.fits, ``FiveCylinderPalette.assemble, ``FiveCylinderPalette.optimum]),
+    (``FiveCylinderPalette.necessary,
+      [``FiveCylinderPalette.minimum, ``PolygonSupportMinimum.lower_bound,
+        ``PolygonHoleBatch.Output.reconstruct_kept, ``PolygonHoleBatch.Output.reconstruct_removed]),
+    (``FiveCylinderPalette.sharp,
+      [``FiveCylinderPalette.minimum, ``PolygonSupportMinimum.realize,
+        ``ColouredHoleBatch.joint_choice,
+        ``PolygonHoleBatch.Output.reconstruct_kept, ``PolygonHoleBatch.Output.reconstruct_removed,
+        ``PolygonHoleBatch.Output.strict_darts]),
+    (``FiveCylinderPalette.hubs_spread,
+      [``FiveCylinderPalette.stars, ``FiveCylinderPalette.crossing, ``FiveBandPalette.band_cost,
+        ``PolygonSupportMinimum.localized_iff]),
+    (``TriangleFront.forest_test,
+      [``TriangleFront.forest_boundary, ``TriangleFront.one_contact, ``TriangleFront.excludes]),
+    (``TriangleFrontExamples.parent_readback,
+      [``TriangleFront.simultaneously, ``NativeEarBatch.Form.reconstruct]),
+    (``TriangleFrontEdgeZone.parent,
+      [``TriangleFrontEdgeZone.selected, ``NativeEarBatch.Form.reconstruct]),
+    (``TriangleFrontEdgeZone.sharp,
+      [``TriangleFront.pentagon_hit, ``TriangleFront.Sweep.trim_iff,
+        ``TriangleFront.Sweep.unique_support, ``TriangleFront.retained]),
+    (``TriangleFrontThreeStars.sharp,
+      [``TriangleFrontThreeStars.no_pair, ``TriangleFront.funnel_sound, ``TriangleFront.excludes,
+        ``TriangleFront.Sweep.trim_iff, ``TriangleFront.Sweep.unique_support,
+        ``TriangleFront.retained]),
+    (``NativeEarTriangleFront.reduction,
+      [``TriangleFront.reduction, ``TriangleFront.strict_darts, ``NativeEarBatch.Form.reconstruct]),
     (``FiveSixJointInduction.colourable,
       [native, source, ``Nat.strong_induction_on, ``OriginalMatchedWheelColouring.supplied,
         ``NativeFewEarFrontier.supplied, ``SmallFiveSixBase.colourable,
         ``NativeEarMidpointContinuation.colourable, ``NativeEarSubcubicContinuation.colourable,
-        ``NativeEarFanContinuation.colourable, ``FiveSixJointInduction.CloseFewEars,
+        ``NativeEarFanContinuation.colourable, ``NativeEarTriangleFront.colourable,
+        ``TriangleFront.colourable, ``FiveSixJointInduction.CloseFewEars,
         ``FiveSixJointInduction.CloseSmallSources])]
   let mut all : NameSet := {}
   for root in roots do
@@ -115,6 +167,12 @@ run_cmd do
           throwError m!"Forbidden dependency in {root}: {name}"
         if let some declaration := env.find? name then
           todo := declaration.getUsedConstantsAsSet.toList ++ todo
+    if root == ``FiveCylinderPalette.sharp || root == ``FiveCylinderPalette.minimum then
+      for previous in [``FiveCylinder.all_rows_colourable,
+          ``FiveCylinder.all_rows_polygon_reduction,
+          ``FiveCylinder.four_colourable, ``FiveCylinder.exact_reduction] do
+        if seen.contains previous then
+          throwError m!"Unexpected previous cylinder solution in {root}: {previous}"
     if closed.contains root && (seen.contains native || seen.contains source) then
       throwError m!"Unexpected induction premise in independent root {root}"
     for (consumer,dependencies) in mustUse do

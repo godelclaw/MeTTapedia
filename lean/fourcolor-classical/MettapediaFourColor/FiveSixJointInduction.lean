@@ -1,6 +1,7 @@
 import MettapediaFourColor.NativeEarMidpointContinuation
 import MettapediaFourColor.NativeEarSubcubicContinuation
 import MettapediaFourColor.NativeEarFanContinuation
+import MettapediaFourColor.NativeEarTriangleFront
 import MettapediaFourColor.MidpointRecognition
 import MettapediaFourColor.OriginalMatchedWheelColouring
 
@@ -32,6 +33,8 @@ def CloseFewEars : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
     ¬ (NativeEarMidpointContinuation.Restored R core F ∨
       NativeEarSubcubicContinuation.Supplied R core F ∨
       NativeEarFanContinuation.Supplied R core F)) →
+  (∀ F : NativeEarBatch.Form R (NativeThreeFringeSupply.threes R core),
+    TriangleFront.Stalled (rotationPrimalGraph F.map)) →
   NativeTwoSeamContinuation.Smaller R →
   NativeSourceReturnFrontier.SourceSmaller R → (rotationPrimalGraph R).Colorable 4
 
@@ -40,7 +43,8 @@ def CloseSmallSources : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
   (G : SimpleGraph V) [DecidableRel G.Adj] (rotation : Data G),
   SphericalSixStarSupply.Sphere G rotation → (∀ v, G.degree v = 5 ∨ G.degree v = 6) →
   OriginalMatchedWheelColouring.Residual rotation → 14 < Fintype.card V →
-  (∀ marks : V → Prop, ¬ MidpointSubdivision.Pattern rotation marks) → G.Colorable 4
+  (∀ marks : V → Prop, ¬ MidpointSubdivision.Pattern rotation marks) →
+  TriangleFront.Stalled G → G.Colorable 4
 
 def NativeAt (n : ℕ) : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
   [Fintype E] [DecidableEq E] (R : RotationSystem.{0, 0, 0} V E) (core : V),
@@ -89,8 +93,15 @@ theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
               (SourceJointEarAbsorption.simple R (NativeThreeFringeSupply.threes R core)
                 F terminal.front.simple) subcubic
           · exact NativeEarFanContinuation.colourable R core F fans
-        · exact fewEars R core geom remote terminal (fun F step => supplied ⟨F,step⟩)
-            (native R size) (sources R size)
+        · by_cases fronts : ∀ F : NativeEarBatch.Form R (NativeThreeFringeSupply.threes R core),
+              TriangleFront.Stalled (rotationPrimalGraph F.map)
+          · exact fewEars R core geom remote terminal (fun F step => supplied ⟨F,step⟩)
+              fronts (native R size) (sources R size)
+          push Not at fronts
+          obtain ⟨F,front⟩ := fronts
+          exact NativeEarTriangleFront.colourable R core F
+            (SourceJointEarAbsorption.simple R (NativeThreeFringeSupply.threes R core)
+              F terminal.front.simple) front
     · intro V _ _ G adjacent rotation sphere degrees size
       rcases OriginalMatchedWheelColouring.supplied rotation sphere degrees
         (native rotation.toRotationSystem size) (sources rotation.toRotationSystem size) with
@@ -106,8 +117,10 @@ theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
         · obtain ⟨marks,chart⟩ := pattern
           exact MidpointSubdivision.colourable_of_smaller rotation chart sphere G
             (by intro _ _ edge; exact Or.inl edge) (sources rotation.toRotationSystem size)
-        exact smallSources G rotation sphere degrees terminal (by omega)
-          (fun marks chart => pattern ⟨marks,chart⟩)
+        by_cases front : TriangleFront.Stalled G
+        · exact smallSources G rotation sphere degrees terminal (by omega)
+            (fun marks chart => pattern ⟨marks,chart⟩) front
+        exact TriangleFront.colourable front
 
 theorem colourable (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
     {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]

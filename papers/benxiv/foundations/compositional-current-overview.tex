@@ -53,7 +53,10 @@ shared outer neighbour supplies a quadrilateral cut. Distinct neighbours
 give a simple outer boundary and either admissible pentagonal caps or a
 connected-region quotient. A single well-founded induction on actual
 darts supplies both strict smaller-map interfaces from the two residual
-theorems stated below.
+theorems stated below. Both now accept a reduction by forced colours
+from a retained triangle. Section~\ref{sec:five-band-minimum} gives a
+family where the number of required sites grows without bound, even
+though the construction uses just a repeated pair of rows and a cap rule.
 
 The earlier cap, corridor and palette constructions remain available on
 their stated domains. A minimum connected defect region has an exceptional
@@ -615,7 +618,8 @@ The native terminal has one to three isolated ears, twelve odd noncore
 vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
 chordless rim of length $m+6$ with paired pentagons and at least two
 six-valent neighbours. The native terminal excludes the midpoint,
-subcubic rim and mixed fan continuations below. A proof of the two explicit residual clauses
+subcubic rim and mixed fan continuations below. Both terminals also exclude
+successful triangle propagation. A proof of the two residual clauses
 would finish the theorem \path{FiveSixJointInduction.colourable}.
 
 The small independent base uses exactly twelve pentagons. An untouched
@@ -731,6 +735,78 @@ map by removing four pentagonal and two hexagonal sites. Their joint
 parity cancels, yielding a 19-vertex Eulerian sphere with 102 darts and
 one complete reconstruction. Universal geometric supply of at least
 one continuation remains open.
+
+\subsection{Which vertices must receive the fourth colour?}
+\label{sec:triangle-front}
+
+Allow colour four only in a region $A$. The region can include adjacent
+vertices. We seek the actual set $X\subseteq A$ that receives this colour.
+It must be independent, and the graph outside $X$ must admit three colours.
+These conditions are also sufficient, with literal preservation of every
+retained colour.
+
+Choose an ordered triangle outside $A$ to name the other three colours.
+A vertex outside $A$ that sees two different names must take the third.
+The neighbours giving those names can belong to different parts of the
+graph. Every derivation agrees with every admissible colouring up to the
+same initial permutation. This gives two deductions.
+\begin{itemize}
+\item Equal names forced at adjacent vertices exclude every choice
+$X\subseteq A$. All the edges used in forcing survive any such choice.
+\item A vertex in $A$ seeing all three names must belong to $X$. Delete its
+neighbours from $A$ and propagate again. Each such step preserves every
+feasible choice of $X$, even if the sweep has reached only part of the graph.
+\end{itemize}
+
+For a fixed independent $X$, propagate outside $X$ to exhaustion.
+Every unreached vertex sees at most one name on the reached side.
+Peel an unreached vertex with at most one remaining unreached neighbour,
+or two if it misses the reached side. Reinsert in reverse order. At most
+two colours are then forbidden at each step. A forest beyond the region
+grown by crossing triangle edges always suffices for this peeling test.
+More generally, an obstruction to peeling must have at least two internal
+neighbours per vertex, with a reached neighbour at each vertex of internal
+degree two. Such a remainder alone gives no contradiction.
+
+One complete colouring also works for all additional contacts between
+differently named vertices, provided the fourth-colour class remains
+independent. Deleting a site incident with an edge strictly decreases
+the number of darts in the induced problem. For an ear application the
+ear child is a smaller sphere. The induced three-colouring problem need
+only be a graph.
+
+\paragraph{Two sharp tests.}
+A closed star consists of a vertex and its neighbours. We count the
+fewest closed stars whose union can contain the entire fourth-colour
+class of some complete colouring. This measures the location of that
+class, allowing propagation throughout the graph.
+\begin{center}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Map & Minimum stars & Sizes during selection \\
+\midrule
+25-vertex two-ear child & 2 & $12\to6\to5$ \\
+32-vertex five/six sphere & 3 & $18\to8\to7\to6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For the child the centres are adjacent. For the sphere use the stars at
+$12,20,23$. Each displayed region has a unique feasible support inside
+it. For the lower bounds, every pentagonal wheel needs colour four,
+since a three-colouring would force its rim to alternate two colours.
+On the child a single star always misses some wheel. On the sphere,
+requiring the twelve wheel hits and independence reduces every candidate
+pair of stars to subsets of four regions. Each forces a clash.
+
+The same sphere shows why hitting the wheels alone is insufficient.
+The two sets $\{15,16,22,24,26\}$ and $\{15,16,22,24,27\}$ each consist of
+five independent degree-six vertices and meet every pentagonal wheel.
+The first forces equal colours across edge $14$--$17$. The second is
+the unique support inside their union. Its colouring handles both added
+contacts $0$--$4$ and $0$--$5$ simultaneously. The appropriate contacts
+give a colouring of the actual one-ear child, which lifts to its 33-vertex
+parent. The two-ear example likewise lifts to its 27-vertex parent.
+Neither lift assumes the parent already has a colouring.
 
 \section{An actual annular chart supplies strict original-map shortening}
 \label{sec:native-band-current}
@@ -1151,6 +1227,78 @@ geometric proof of universal selection. The concrete families above avoid
 that circularity by deriving their coarse colourings from independent
 operations.
 
+\subsection{A sharp law for every height of the five-column cylinder}
+\label{sec:five-band-minimum}
+
+Let $h\geq2$ count the pentagonal rows between the two poles, so that
+the sphere has $5h+2$ vertices. The same small construction solves all
+heights. The sites it must coordinate spread over the length of the map.
+
+\begin{theorem}
+The minimum size of a specified colour class, over all four-colourings
+of this sphere, is $\lfloor h/2\rfloor+2$. This is also the minimum
+number of hubs in an independent joint polygonal program with cancelling
+parity. If $t$ closed stars cover those hubs, then $4t\geq h+1$.
+\end{theorem}
+
+\begin{proof}
+Write $a_i,b_i$ for successive rows, indexed modulo five. The vertex
+$b_i$ touches $a_i$ and $a_{i+1}$. If the two rows together omit colour
+four, the opposite vertices of triangles sharing an edge have the same
+colour. Hence $a_i=b_{i+1}=a_{i+3}$. Applying this twice gives
+$a_i=a_{i+1}$, impossible.
+
+A pole and the first two rows need at least two occurrences. If the
+pole takes colour four, this follows from the band argument. Otherwise
+the first row must use colour four. If that is the only occurrence,
+the remaining four vertices on the first row alternate two colours.
+Two consecutive vertices of the second row are then both forced to
+the pole colour. The other end follows by exchanging the two rows
+and shifting the indices by one. For $h\geq4$ take both ends and pair
+off the remaining rows. For $h=3$ take one end and the remaining wheel.
+
+For $h=2$, write $d$ for the designated colour and suppose two occurrences suffice. Neither pole can use the
+fourth colour, by the opposite end bound. Both rows must use it once.
+Set $a_0$ to colour four and write $p$ for the pole colour at this end.
+Then $b_1,b_2,b_3$ alternate between $p$ and colour four, so they read
+$p,d,p$. The adjacent $b_0,b_4$ both avoid $p$, colour four and the
+other pole colour, which is distinct from the first two. This forces
+a clash.
+
+For equality, label the palette $0,1,2,3$ with $d=3$.
+Start with pole $3$ and repeat the two rows
+\[
+  \mathtt{01012} \qquad \mathtt{23201} .
+\]
+In pair $j$, starting at zero, column $i$ reads position $i+j$ modulo
+five. At odd height finish with the next first row and pole $3$.
+At even height replace the final second row by $\mathtt{23203}$ in its current
+shift and use pole $1$. The row, diagonal and pole inequalities are
+checked on the actual darts. The count is one occurrence per ordinary
+pair, with the two end contributions giving the stated total.
+
+For any simple five/six sphere, a cancelling polygonal program
+reconstructs a colouring with the chosen colour exactly at its hubs.
+Conversely apply the region-preserving construction to a minimum
+colour class. Dropping even one site would reconstruct a colouring
+contradicting minimality. All its sites therefore remain and every
+other colour is preserved. On our explicit field this gives a smaller
+even sphere, six fewer darts per site and exact readback.
+
+Finally, every intermediate band and each cap needs the chosen colour.
+These are $h+1$ successive pairs of levels, including the two poles.
+A closed star reaches at most three consecutive levels and hence at
+most four such pairs. This proves the covering bound.
+\end{proof}
+
+The proof in \path{FiveCylinderPalette.sharp} uses the repeated words
+directly. The outside colouring is never an input. On $2n+3$ rows this
+gives $n+3$ holes, compared with $2n+4$ in the earlier mixed fan
+construction. The minimum refers to a simultaneous independent deletion
+with a three-colourable remainder. Other kinds of reduction can operate
+under different constraints. In particular this lower bound permits
+successive local operations that change the map between steps.
+
 \section{Why the forest lift fails, and what a connected region repairs}
 \label{sec:connected-region}
 
@@ -1401,6 +1549,12 @@ wheel and midpoint operations. The independent small base starts the
 induction at twelve and fourteen vertices.
 \end{enumerate}
 
+Both residual clauses now require failure of every eligible triangle
+start from Section~\ref{sec:triangle-front}. For each independent choice
+that removes an incident dart, every retained seed triangle must lead to
+a clash or leave a remainder that resists peeling. It remains to derive
+a successful choice from the embedding or handle that remainder.
+
 The chart-growth approach remains another possible supplier. Its cone,
 corner, strip and palette laws preserve complete witnesses on their proved
 domains. The bounded defect core and shortest-connector inequalities
@@ -1479,11 +1633,16 @@ Saturated frontier & $1\leq m\leq3$, odd count 12, core degree $2m+6$; chordless
 Independent original base & At most 14 vertices, by actual capped antiprism recognition \\
 Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
 Original terminal & 15--72 vertices after short cuts, the wheel alternatives and midpoint recognition \\
+Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
+Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
 Whole recursive five/six theorem & Open \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{longtable}
 }
+The \href{../../tools/fourcolor/classical/triangle-front-measurements.json}{joint induction audit}
+covers the triangle tests, sharp cylinder law and their witness reconstruction
+across 83 roots and 39,224 reachable declarations.
 The \href{../../tools/fourcolor/classical/polygonal-hole-measurements.json}{polygonal reduction receipt}
 records 98 roots and 16,421 reachable declarations, with fresh replays of
 the native reduction, suppliers, grid patch and region constraints. The

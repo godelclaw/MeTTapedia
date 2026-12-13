@@ -1,0 +1,160 @@
+{
+  "status": "Kernel-checked forcing, ear readback and all-height cylinder minimum. Universal geometric supply open.",
+  "lean": {
+    "namespace": "FourColor",
+    "propagation": [
+      "TriangleFront.forced",
+      "TriangleFront.excludes",
+      "TriangleFront.exact_test",
+      "TriangleFront.forest_test"
+    ],
+    "selection": [
+      "TriangleFront.Sweep.trim_iff",
+      "TriangleFront.Sweep.unique_support",
+      "TriangleFront.supports_iff"
+    ],
+    "reconstruction": [
+      "TriangleFront.simultaneously",
+      "TriangleFront.reduction",
+      "NativeEarTriangleFront.reduction"
+    ],
+    "induction": "FiveSixJointInduction.jointly",
+    "open": [
+      "FiveSixJointInduction.CloseFewEars",
+      "FiveSixJointInduction.CloseSmallSources"
+    ],
+    "finite_examples": [
+      "TriangleFrontEdgeZone.sharp",
+      "TriangleFrontEdgeZone.parent",
+      "TriangleFrontExamples.covers_both",
+      "TriangleFrontExamples.impossible",
+      "TriangleFrontExamples.selected",
+      "TriangleFrontExamples.parent_readback",
+      "TriangleFrontThreeStars.sharp"
+    ],
+    "polygon_laws": [
+      "PolygonSupportMinimum.localized_iff",
+      "PolygonSupportMinimum.realize",
+      "PolygonSupportMinimum.lower_bound"
+    ],
+    "cylinder": [
+      "FiveBandPalette.band_cost",
+      "FiveCylinderPalette.minimum",
+      "FiveCylinderPalette.necessary",
+      "FiveCylinderPalette.sharp",
+      "FiveCylinderPalette.hubs_spread"
+    ],
+    "audit": "MettapediaFourColor.FiveSixJointAudit",
+    "roots": 83,
+    "reachable_declarations": 39224,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_certificate_dependencies": 0
+  },
+  "locality": {
+    "quantity": "Minimum number of closed vertex neighbourhoods containing the entire fourth-colour class in some proper colouring",
+    "two_ear_child": {
+      "vertices": 25,
+      "parent_vertices": 27,
+      "minimum": 2,
+      "centres": [
+        0,
+        3
+      ],
+      "region_sizes": [
+        12,
+        6,
+        5
+      ]
+    },
+    "five_six_sphere": {
+      "vertices": 32,
+      "minimum": 3,
+      "centres": [
+        12,
+        20,
+        23
+      ],
+      "region_sizes": [
+        18,
+        8,
+        7,
+        6
+      ]
+    },
+    "different_region_on_same_sphere": {
+      "forced_clash_sites": [
+        15,
+        16,
+        22,
+        24,
+        26
+      ],
+      "clash_edge": [
+        14,
+        17
+      ],
+      "successful_sites": [
+        15,
+        16,
+        22,
+        24,
+        27
+      ],
+      "one_ear_parent_vertices": 33
+    }
+  },
+  "capped_cylinder": {
+    "scope": "Five columns, h = k+2 rows with k any natural number, two poles",
+    "input_vertices": "5h+2",
+    "minimum_specified_colour_class": "floor(h/2)+2",
+    "minimum_hubs": "floor(h/2)+2 in independent joint polygonal programs with cancelling parity",
+    "actual_dart_decrease": "6 per hub",
+    "neighbourhood_lower_bound": "4t >= h+1 for any t closed stars covering all hubs",
+    "row_words": [
+      "01012",
+      "23201"
+    ],
+    "left_shift_per_pair": 1,
+    "last_row_before_shift_at_even_height": "23203",
+    "coverage_change": "Previously colourable at every height. Exact minimum, exact field reconstruction and neighbourhood lower bound added."
+  },
+  "validation": {
+    "fresh_module_order": [
+      "TriangleFront",
+      "TriangleFrontReconstruction",
+      "TriangleFrontSweep",
+      "TriangleFrontZone",
+      "TriangleFrontLocality",
+      "NativeEarTriangleFront",
+      "FiveSixJointInduction",
+      "TriangleFrontEdgeZone",
+      "TriangleFrontExamples",
+      "TriangleFrontThreeStars",
+      "FiveBandPalette",
+      "FiveCylinderPalette",
+      "FiveCylinderMinimum",
+      "PolygonSupportMinimum",
+      "FiveCylinderOptimalReduction",
+      "FiveCylinderLocality",
+      "FiveSixJointAudit"
+    ],
+    "fresh_module_warnings": [],
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "imported_dependencies_reused": true,
+    "native_code_generation": false,
+    "fresh_frontend_wall_seconds": 148.4,
+    "maximum_per_module_rss_kib": 7269572,
+    "lane_regression_jobs": 11747,
+    "lane_regression_includes_cached_jobs": true
+  },
+  "classical": {
+    "coverage_entries": 633,
+    "retained_original_certificates": 473,
+    "published_rules": 32,
+    "new_removals": 0
+  }
+}
