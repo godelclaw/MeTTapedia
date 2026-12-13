@@ -534,15 +534,12 @@ lemma logCost_nonneg (he : 0 < e) (r u : ℝ) (k : ℕ) : 0 ≤ logCost e r u k 
   have hc := responseCost_nonneg he u k
   exact mul_nonneg (by positivity) (Jet.inverseCost_nonneg (by positivity [prefactor_pos 1 r u]) k)
 
-/-- Transfer to the finite log change, including the derivative of
-the new normalization. No smallness hypothesis on the negative part
-of the log tilt is required. -/
-theorem log_jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β)
+lemma inv_ratio_jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β)
     (he : 0 < e) (hk : k*e ≤ source 1) (p : Face n) {f : C(ℝ,ℝ)}
     (hf : Omitted 1 β b f) (hp : ∀ y, 0 ≤ y → y ≤ 2 → -1 < f y)
     (hb : 4*u ≤ b) (hb' : cutoff 1 u (meanCost 1 u) (1/2) ≤ b) (l : Link 4 n) :
-    Jet β l V k (logContrast β V p f)
-      (logCost e r u k * (price 1 r u b * Real.exp (-rate 1 * dist (anchor p) l))) := by
+    Jet β l V k (ratio β p f)⁻¹
+      (Jet.inverseCost (2 + responseCost e u k * prefactor 1 r u) k) := by
   have hc := contrast_jet h hβ he hk p hf l
   have hh := ratio_half h p hf hb'
   have hu : |ratio β p f V| ≤ 2 := by
@@ -562,7 +559,19 @@ theorem log_jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β)
       (neg_nonpos.mpr (rate_pos 1).le) (dist_nonneg : 0 ≤ dist (anchor p) l))
     exact (mul_le_of_le_one_right (price_pos _ _ _ _).le hd).trans
       (mul_le_of_le_one_left (prefactor_pos _ _ _).le (attenuation_le_one hb))
-  have hi := hr.inv (ratio_pos β p f hp) hh
+  exact hr.inv (ratio_pos β p f hp) hh
+
+/-- Transfer to the finite log change, including the derivative of
+the new normalization. No smallness hypothesis on the negative part
+of the log tilt is required. -/
+theorem log_jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β)
+    (he : 0 < e) (hk : k*e ≤ source 1) (p : Face n) {f : C(ℝ,ℝ)}
+    (hf : Omitted 1 β b f) (hp : ∀ y, 0 ≤ y → y ≤ 2 → -1 < f y)
+    (hb : 4*u ≤ b) (hb' : cutoff 1 u (meanCost 1 u) (1/2) ≤ b) (l : Link 4 n) :
+    Jet β l V k (logContrast β V p f)
+      (logCost e r u k * (price 1 r u b * Real.exp (-rate 1 * dist (anchor p) l))) := by
+  have hc := contrast_jet h hβ he hk p hf l
+  have hi := inv_ratio_jet h hβ he hk p hf hp hb hb' l
   have hx : |logContrast β V p f V| ≤
       logCost e r u k * (price 1 r u b * Real.exp (-rate 1 * dist (anchor p) l)) := by
     rw [logContrast,sub_self,abs_zero]
@@ -586,6 +595,48 @@ theorem log_jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β)
       exact (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) (Nat.le_succ k))
           hf'.nonneg) hi.lower.nonneg).trans_eq (by simp only [Nat.succ_eq_add_one]; ring)
+
+lemma Jet.scale {F : Field n → ℝ} (h : Jet β l V k F C) {c : ℝ} (hc : |c| ≤ 1) :
+    Jet β l V k (fun U => c * F U) C := by
+  induction k generalizing F
+  all_goals
+    have hh : |c * F V| ≤ C := by
+      rw [abs_mul]
+      exact (mul_le_of_le_one_left (abs_nonneg _) hc).trans h.bound
+  case zero => exact hh
+  case succ k ih =>
+    refine ⟨hh,fun a => ?_⟩
+    obtain ⟨G,hd,hg⟩ := h.2 a
+    refine ⟨fun U => c * G U,fun U => ?_,ih hg⟩
+    exact ((hd U).const_mul c).congr_deriv (by ring)
+
+/-- Numerator insertion g under the density ratio 1+P f. -/
+def quotient (β : ℝ) (p : Face n) (f g : C(ℝ,ℝ)) (U : Field n) :=
+  response β p g U / ratio β p f U
+
+theorem quotient_jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β)
+    (he : 0 < e) (hk : k*e ≤ source 1) (p : Face n) {f g : C(ℝ,ℝ)}
+    (hf : Omitted 1 β b f) (hg : Omitted 1 β b g) (hp : ∀ y, 0 ≤ y → y ≤ 2 → -1 < f y)
+    (hb : 4*u ≤ b) (hb' : cutoff 1 u (meanCost 1 u) (1/2) ≤ b) (l : Link 4 n) :
+    Jet β l V k (fun U => quotient β p f g U - quotient β p f g V)
+      (2 * logCost e r u k * (price 1 r u b * Real.exp (-rate 1 * dist (anchor p) l))) := by
+  let c := quotient β p f g V
+  have hc : |-c| ≤ 1 := by
+    rw [abs_neg,show c = response β p g V / ratio β p f V from rfl,abs_div,
+      abs_of_pos (ratio_pos β p f hp V),div_le_iff₀ (ratio_pos β p f hp V),one_mul]
+    exact ((response_le h p hg).trans (spend 1 u _ (by norm_num) hb')).trans (ratio_half h p hf hb')
+  have hj := (contrast_jet h hβ he hk p hg l).add ((contrast_jet h hβ he hk p hf l).scale hc)
+  have hi := inv_ratio_jet h hβ he hk p hf hp hb hb' l
+  have hid : (fun U => quotient β p f g U - quotient β p f g V) =
+      (contrast β V p g + fun U => -c * contrast β V p f U) * (ratio β p f)⁻¹ := by
+    funext U
+    have hu : 0 < 1 + response β p f U := by rw [← ratio_eq]; exact ratio_pos _ _ _ hp _
+    have hv : 0 < 1 + response β p f V := by rw [← ratio_eq]; exact ratio_pos _ _ _ hp _
+    simp only [c,Pi.add_apply,Pi.mul_apply,Pi.inv_apply,contrast,quotient,ratio_eq]
+    field_simp
+    ring
+  rw [hid]
+  exact (hj.mul hi).mono (by rw [logCost]; exact le_of_eq (by ring))
 
 /-- The first list element acts first. The order also fixes the
 multiplication order of generators at a contact. -/
@@ -727,18 +778,21 @@ lemma share_pos : 0 < share := by unfold share; positivity [source_pos 1]
 lemma share_le : (4:ℕ)*share ≤ source 1 := by unfold share; push_cast; linarith
 
 def cycleCost (r u : ℝ) :=
-  (responseCost share u 4 + logCost share r u 4) * prefactor 1 r u
+  (responseCost share u 4 + 2 * logCost share r u 4) * prefactor 1 r u
 
 lemma cycleCost_nonneg (r u : ℝ) : 0 ≤ cycleCost r u :=
-  mul_nonneg (add_nonneg (responseCost_nonneg share_pos u 4) (logCost_nonneg share_pos r u 4))
+  mul_nonneg (add_nonneg (responseCost_nonneg share_pos u 4)
+    (mul_nonneg (by norm_num) (logCost_nonneg share_pos r u 4)))
     (prefactor_pos _ _ _).le
 
-/-- Either a linear response, or one finite change, at this same prior.
+/-- A linear response, a finite change, or a mark at a changed prior.
 A finite change uses a positive factor 1+f. -/
 inductive LocalChange (β b : ℝ) (p : Face n) : (Field n → ℝ) → Prop
   | linear (f : C(ℝ,ℝ)) (hf : Omitted 1 β b f) : LocalChange β b p (response β p f)
   | finite (f : C(ℝ,ℝ)) (hf : Omitted 1 β b f) (hp : ∀ y, 0 ≤ y → y ≤ 2 → -1 < f y) :
       LocalChange β b p (logChange β p f)
+  | marked (f g : C(ℝ,ℝ)) (hf : Omitted 1 β b f) (hg : Omitted 1 β b g)
+      (hp : ∀ y, 0 ≤ y → y ≤ 2 → -1 < f y) : LocalChange β b p (quotient β p f g)
 
 lemma LocalChange.jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β) (hb : 4*u ≤ b)
     (hb' : cutoff 1 u (meanCost 1 u) (1/2) ≤ b) (p : Face n) {F : Field n → ℝ}
@@ -746,13 +800,19 @@ lemma LocalChange.jet (h : Regular 1 β r u θ V) (hβ : 1 ≤ β) (hb : 4*u ≤
     Jet β l V 4 (fun U => F U - F V)
       (attenuation 1 u b * cycleCost r u * Real.exp (-rate 1 * dist (anchor p) l)) := by
   rw [cycleCost,show ∀ x y z t : ℝ, x*(y*z)*t = y*(x*z*t) by intros;ring]
+  have hl := logCost_nonneg share_pos r u 4
+  have hc := responseCost_nonneg share_pos u 4
   cases hf with
   | linear f hf =>
     exact (contrast_jet h hβ share_pos share_le p hf l).mono
-      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (logCost_nonneg share_pos r u 4))
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by positivity))
         (mul_nonneg (price_pos _ _ _ _).le (Real.exp_nonneg _)))
   | finite f hf hp =>
-    exact (log_jet h hβ share_pos share_le p hf hp hb hb' l).mono
+    apply (log_jet h hβ share_pos share_le p hf hp hb hb' l).mono
+    exact mul_le_mul_of_nonneg_right (by linarith only [hl,hc])
+      (mul_nonneg (price_pos _ _ _ _).le (Real.exp_nonneg _))
+  | marked f g hf hg hp =>
+    exact (quotient_jet h hβ share_pos share_le p hf hg hp hb hb' l).mono
       (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (responseCost_nonneg share_pos u 4))
         (mul_nonneg (price_pos _ _ _ _).le (Real.exp_nonneg _)))
 
@@ -993,5 +1053,158 @@ theorem energy_changes {F : C(ℝ,ℝ)} (p : Face n) (hβ : 0 ≤ β) (hc : 0 < 
     (fun y hy hy' => (abs_le.mp (hg y hy hy')).2)
   have := (le_div_iff₀ (by positivity : 0 < 256*C)).mp hd
   linarith
+
+open WilsonExtractionResponse (tilt tilt_pos)
+
+/-- Conditional expectation of the same mark throughout the actual
+interpolation, at t=1 for the original prior and t=0 for removal. -/
+def moving (β : ℝ) (p : Face n) (F : C(ℝ,ℝ)) (t : ℝ) : C(Field n,ℝ) :=
+  SU2WilsonAveragedBlock.project n (4*β)
+    (tilt (coupledDensity (doubleIndex n) 4 β) (faceTag p F) t)
+    (tilt_pos _ _ (coarseDensity_pos _ _ _ (wilsonDensity_pos _ β)) t)
+    (faceTag p F)
+
+def markedInsertion (F : C(ℝ,ℝ)) (t : ℝ) : C(ℝ,ℝ) :=
+  ⟨fun y => F y * Real.exp ((1-t)*F y),by fun_prop⟩
+
+theorem moving_eq (β : ℝ) (p : Face n) (F : C(ℝ,ℝ)) (t : ℝ) :
+    ⇑(moving β p F t) = quotient β p (insertion F t) (markedInsertion F t) := by
+  funext U
+  let W := coupledDensity (doubleIndex n) 4 β
+  let Z := WilsonIncomingMixedResponse.posteriorWeight (4*β) (tilt W (faceTag p F) t) U
+  let G := faceTag p (markedInsertion F t)
+  have he (Y) : Z Y * faceTag p F Y = posterior β U Y * G Y := by
+    change W Y * Real.exp ((1-t)*faceTag p F Y) * density n (4*β) (U,Y) * faceTag p F Y =
+      W Y * density n (4*β) (U,Y) * (faceTag p F Y * Real.exp ((1-t)*faceTag p F Y))
+    ring
+  rw [quotient,ratio_tilt]
+  change ((∫ Y, Z Y * faceTag p F Y) / (∫ Y, Z Y)) =
+    ((∫ Y, posterior β U Y * G Y) / mass β U) / ((∫ Y, Z Y) / mass β U)
+  simp_rw [he]
+  rw [div_div_div_cancel_right₀ (mass_pos β U).ne']
+
+/-- For an insertion with one-sided height at most one half, the
+entire interpolation is covered by the same link prices. The marked
+numerator also uses the exponential envelope, at twice the energy
+coefficient. -/
+theorem whole_tilt {F : C(ℝ,ℝ)} (p : Face n) (hβ : 0 ≤ β) {t : ℝ}
+    (ht : t ∈ Set.Icc (0:ℝ) 1)
+    (hz : ∀ y, 0 ≤ y → y ≤ 2 → β*y < max b (linearCutoff (2*C)) → F y = 0)
+    (hg : ∀ y, 0 ≤ y → y ≤ 2 → |F y| ≤ C * (β*y))
+    (hu : ∀ y, 0 ≤ y → y ≤ 2 → F y ≤ 1/2) :
+    LocalChange β b p (response β p F) ∧
+    LocalChange β b p (logChange β p (insertion F t)) ∧
+    LocalChange β b p (moving β p F t) := by
+  have he (y) (hy : 0 ≤ y) (hy' : y ≤ 2) : Real.exp ((1-t)*F y) ≤ 2 := by
+    have hh := Real.exp_bound_div_one_sub_of_interval (by norm_num : (0:ℝ) ≤ 1/2)
+      (by norm_num)
+    apply le_trans _ (hh.trans (by norm_num))
+    exact Real.exp_le_exp.mpr ((mul_le_mul_of_nonneg_left (hu y hy hy') (sub_nonneg.mpr ht.2)).trans
+      (mul_le_of_le_one_left (by norm_num) (sub_le_self _ ht.1)))
+  have hp (y : ℝ) (_ : 0 ≤ y) (_ : y ≤ 2) : -1 < insertion F t y := by
+    change -1 < Real.exp ((1-t)*F y)-1
+    linarith only [Real.exp_pos ((1-t)*F y)]
+  have hi : Omitted 1 β b (insertion F t) := by
+    refine ⟨fun y hy hy' hk => by
+      simp [insertion,hz y hy hy' (hk.trans_le (le_max_left _ _))],fun y hy hy' => ?_⟩
+    change |Real.exp ((1-t)*F y)-1| ≤ _
+    have hl := Real.one_le_exp (by positivity [source_pos 1] : 0 ≤ source 1*(β*y)/256)
+    exact abs_le.mpr ⟨by linarith only [hl,Real.exp_pos ((1-t)*F y)],by linarith only [hl,he y hy hy']⟩
+  have ho {g : C(ℝ,ℝ)} (hzero : ∀ y, 0 ≤ y → y ≤ 2 → F y = 0 → g y = 0)
+      (hg' : ∀ y, 0 ≤ y → y ≤ 2 → |g y| ≤ 2*|F y|) : Omitted 1 β b g := by
+    have hm := linear_omitted (f := g) hβ (le_max_right b (linearCutoff (2*C)))
+      (fun y hy hy' hk => hzero y hy hy' (hz y hy hy' hk)) (fun y hy hy' =>
+        (hg' y hy hy').trans (by linarith only [hg y hy hy']))
+    exact ⟨fun y hy hy' hk => hm.vanish y hy hy' (hk.trans_le (le_max_left _ _)),hm.growth⟩
+  rw [moving_eq]
+  refine ⟨.linear F (ho (fun _ _ _ h => h) (fun y _ _ => by linarith [abs_nonneg (F y)])),
+    .finite _ hi hp, .marked _ _ hi (ho ?_ ?_) hp⟩
+  · intro y _ _ hy
+    simp [markedInsertion,hy]
+  · intro y hy hy'
+    simp only [markedInsertion,ContinuousMap.coe_mk,abs_mul,abs_of_pos (Real.exp_pos _)]
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_right (he y hy hy') (abs_nonneg _)
+
+section Completion
+
+/-- Retain the polynomial jet near zero and the supporting linear
+upper bound in the tail. The argument x is the thermal energy βy. -/
+def completion (P : C(ℝ,ℝ)) (c T : ℝ) : C(ℝ,ℝ) :=
+  ⟨fun x => c*x + (P x - c*x)/(1+(x/T)^6), by
+    have hh : ∀ x : ℝ, 1 + (x/T)^6 ≠ 0 := fun x => by positivity
+    fun_prop⟩
+
+lemma completion_defect (P : C(ℝ,ℝ)) (c T x : ℝ) :
+    completion P c T x - P x = (c*x - P x) * (x/T)^6 / (1 + (x/T)^6) := by
+  have hp : 0 < 1+(x/T)^6 := by positivity
+  simp only [completion,ContinuousMap.coe_mk]
+  field_simp
+  ring
+
+lemma completion_tail (P : C(ℝ,ℝ)) {c T x : ℝ} (hT : 1 ≤ T) (hx : T ≤ x)
+    (hD : T * Real.sqrt (2*D) ≤ x) (hP : |P x - c*x| ≤ D * (x/T)^4) :
+    |completion P c T x - c*x| ≤ 1/2 := by
+  have ht : 0 < T := by linarith
+  have hl : 0 ≤ x/T := div_nonneg (ht.le.trans hx) ht.le
+  have he : 2*D ≤ (x/T)^2 := by
+    have hd := (le_div_iff₀ ht).mpr (show Real.sqrt (2*D)*T ≤ x by linarith)
+    by_cases h : 0 ≤ 2*D
+    · exact (Real.sq_sqrt h).symm.le.trans (pow_le_pow_left₀ (Real.sqrt_nonneg _) hd 2)
+    · exact (le_of_not_ge h).trans (sq_nonneg _)
+  simp only [completion,ContinuousMap.coe_mk,add_sub_cancel_left,abs_div]
+  rw [abs_of_pos (by positivity : 0 < 1 + (x/T)^6),div_le_iff₀ (by positivity)]
+  linarith only [hP,mul_le_mul_of_nonneg_right he (pow_nonneg hl 4)]
+
+def masked (β : ℝ) (a P χ : C(ℝ,ℝ)) (c T : ℝ) : C(ℝ,ℝ) :=
+  ⟨fun y => χ (β*y) * (a (β*y) - completion P c T (β*y)),by fun_prop⟩
+
+def tailCutoff (b T D L : ℝ) :=
+  max (max b (linearCutoff (2*(17+L)))) (max T (T*Real.sqrt (2*D)))
+
+/-- Apply the mask after the exact local subtraction.
+Given the scalar action and polynomial bounds, both the finite log
+change and the mark under every intervening law satisfy the same
+one-cycle covering theorem. -/
+theorem completion_changes (p : Face n) (hβ : 0 ≤ β) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
+    (a P χ : C(ℝ,ℝ)) {c T L : ℝ} (hT : 1 ≤ T) (hL : 0 ≤ L) (hc : c ≤ 4)
+    (ha : ∀ x, 0 ≤ x → x ≤ 2*β → -(12*x+L) ≤ a x ∧ a x ≤ c*x)
+    (hP : ∀ x, T ≤ x → |P x - c*x| ≤ D * (x/T)^4)
+    (hχ : ∀ x, χ x ∈ Set.Icc (0:ℝ) 1)
+    (hz : ∀ x, x < tailCutoff b T D L → χ x = 0) :
+    let F := masked β a P χ c T
+    LocalChange β b p (response β p F) ∧
+    LocalChange β b p (logChange β p (insertion F t)) ∧
+    LocalChange β b p (moving β p F t) := by
+  let F := masked β a P χ c T
+  have h (y : ℝ) (hy : 0 ≤ y) (hy' : y ≤ 2) :
+      |F y| ≤ (17+L)*(β*y) ∧ F y ≤ 1/2 := by
+    let x := β*y
+    have hx : 0 ≤ x := mul_nonneg hβ hy
+    change |χ x * (a x - completion P c T x)| ≤ (17+L)*x ∧ χ x * (a x - completion P c T x) ≤ 1/2
+    by_cases hcut : x < tailCutoff b T D L
+    · rw [hz _ hcut,zero_mul,abs_zero]
+      exact ⟨by positivity,by norm_num⟩
+    have ⟨hxT,hxD⟩ := max_le_iff.mp (max_le_iff.mp (not_lt.mp hcut)).2
+    have ⟨hlo,hup⟩ := abs_le.mp (completion_tail P hT hxT hxD (hP x hxT))
+    obtain ⟨ha₀,ha₁⟩ := ha x hx (by unfold x; nlinarith)
+    obtain ⟨h₀,h₁⟩ := hχ x
+    have hu : a x - completion P c T x ≤ 1/2 := by linarith
+    have hl : -(17+L)*x ≤ a x - completion P c T x := by
+      linarith only [ha₀,hup,hT,hxT,mul_le_mul_of_nonneg_right hc hx,
+        mul_le_mul_of_nonneg_left (hT.trans hxT) hL]
+    constructor
+    · rw [abs_mul,abs_of_nonneg h₀]
+      apply (mul_le_of_le_one_left (abs_nonneg _) h₁).trans
+      rw [abs_le]
+      exact ⟨by linarith only [hl],by linarith [mul_nonneg hL hx]⟩
+    · exact (mul_le_mul_of_nonneg_left hu h₀).trans (mul_le_of_le_one_left (by norm_num) h₁)
+  apply whole_tilt (C := 17+L) p hβ ht _ (fun y hy hy' => (h y hy hy').1)
+    (fun y hy hy' => (h y hy hy').2)
+  intro y _ _ hy
+  change χ (β*y) * _ = 0
+  exact mul_eq_zero_of_left (hz _ (hy.trans_le (le_max_left _ _))) _
+
+end Completion
 
 end Mettapedia.QuantumTheory.YangMills.WilsonSignedPatch
