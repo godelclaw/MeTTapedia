@@ -42,7 +42,7 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{6 December 2026}
+\date{13 December 2026}
 
 \newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/932ed28430fce1854bcdd2f90de454525380e295/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
@@ -54,58 +54,41 @@ Formal Estimates and the Weak-Coupling Bridge}
 \sloppy
 
 \begin{abstract}
-Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
-renormalization, stopping-scale polymer expansions, observable transport
-and Osterwalder--Schrader reconstruction. Lean verifies exact Haar
-blocking and observable transport for the four-dimensional SU(2) Wilson
-law, and exponential clustering and a volume-uniform transfer gap on
-an explicit strong-coupling interval.
+Can one integrate out the short scales of a Wilson lattice while
+preserving the physics that sets the mass gap? Ben Goertzel proposes
+extracting a larger family of local interactions, controlling the
+remainder by renormalization and proving exponential decay at a
+physical stopping scale. We study this programme for four-dimensional
+SU(2). Lean verifies exact transport by an averaged block, uniform
+quadratic stiffness at flat retention and a transfer gap on an explicit
+strong-coupling interval. At weak coupling, nonlinear estimates reach
+fixed depth. A distant-boundary example shows why the coherent part
+of a marked interaction must be kept.
 
-Anchored paths and the four-rest-path pivot block admit cheap curved
-lifts. Full-cell averaging retains Maxwell stiffness with coefficient
-one, and a normalized SU(2) kernel defines its exact generated laws.
-At flat retention, Gaussian stiffness and source entropy are uniform
-in depth and volume, with winding holonomies retained. The nonlinear
-estimates at large inverse coupling have fixed depth. Lean verifies
-local exponential moments and a positive selected Hessian under the
-full pinned Haar law at curved retention with thermal held logs,
-including the score variance and Haar contacts. The full-Haar analytic comparison retains the complete winding
-source and matches the selected Hessian to its exact quadratic
-Schur form up to a volume-independent additive error. At the first
-generated step this holds at thermally curved retention and thermal
-pins, with the selected score variance estimated on the whole group.
-
-The analytic comparison at three kernels matches the regular bulk to
-the completed reference while retaining the uncut older trial.
-Replica switching gives spatial decay of discarded covariance at the
-first averaged steps. At prescribed rough retained interfaces it
-bounds four ordered cap responses in the actual exterior average
-with the inner cutoff factors fixed. Across a regular annulus, the
-literal cap and source normalizers have screened responses through
-order four. At flat next retention two separated marked regions
-have an exponentially small paired difference after averaging the
-original sourced exterior. At a fixed next target, the same
-physical cutoff has an
-exponentially small isolated-core activity after carrying the full
-affine source debit. Lean checks the change of Gaussian minimum, the
-real determinant and the scalar transfer to the uncut divisor.
-In a broad thermal halo the raw marked ratio can tend to one,
-even with flat next retention and flat wholly held plaquettes.
-The actual exterior average gives a raw four-response price when
-the source load fits the region's logarithmic size budget.
-For the first generated law at flat next retention, Haar stationarity
-and exact reference pairing give a volume-uniform thermal price for
-buffered physical bad cells through four declared responses. The
-pairing absorbs touching rough roots into a single enlarged region.
-A curvature-based test confines the outgoing cap to a fixed
-collar for the first-marginal conditional tail. A flat-pair
-calculation identifies a nonlinear kernel force at zero curvature.
-
-In a common thermal tube about flat retention, the physical marked
-activities have a supported four-response bound at the uncut matched
-divisor. The full signed reserve, repeatable weak-coupling step,
-weak-to-strong entrance and continuum mass gap remain open.
+We connect the programme to recent continuum constructions through
+a second, conditional test. A small partition-function defect on one
+physical cube would control the transfer spectrum on every larger
+even cube at the same coupling. We give an analytic argument and
+identify the reflected moments needed in the limit. The uniform
+cube estimate, repeatable weak-coupling step and continuum mass gap
+remain open.
 \end{abstract}
+
+\vspace{1.5em}
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Reading paths} & \textbf{Page}\\
+\midrule
+\hyperref[sec:mechanism]{The mechanism and what remains open} & \pageref{sec:mechanism}\\
+\hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
+\hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
+\hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
+\hyperref[sec:box-winding]{Which part of the free energy must be local?} & \pageref{sec:box-winding}\\
+\hyperref[app:response-map]{Evidence for the nonlinear step} & \pageref{app:response-map}\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \clearpage
 \setcounter{tocdepth}{1}
@@ -118,16 +101,15 @@ The proposed mechanism is to integrate out short-distance fluctuations while
 retaining the variables that carry long-distance physics. At a suitable
 physical scale, the generated interactions should enter a regime where a
 convergent polymer estimate proves spatial decay. Exact observable transport
-must then carry that decay back to the original lattice. A continuum limit and
-quantum-field reconstruction are further steps, not consequences of blocking
-alone.
+must then carry that decay back to the original lattice. The final comparison must identify a continuum theory and its physical
+energy spectrum.
 
 The official problem asks for a nontrivial quantum Yang--Mills theory on
 $\mathbb R^4$ with positive mass gap for every compact simple gauge group
 \cite{clay}. The concrete blocking results in this report concern
 $\mathrm{SU}(2)$ in four dimensions. Some lattice clustering and transfer
 results apply to wider classes of groups. They do not supply the full
-group quantifier or the continuum construction.
+group quantifier or identify a continuum limit of this trajectory.
 
 Write $U_\ell\in\mathrm{SU}(2)$ for a positive oriented link variable and
 \[
@@ -143,412 +125,154 @@ With product normalized Haar measure $dH$, the finite-volume Wilson law is
 Small $\beta$ is strong coupling; the continuum route needs a cutoff
 $a\to0$ and a weak-coupling starting sequence $\beta\to\infty$.
 
-The current dependency chain is
+\paragraph{What a block must remember.}
+An average can preserve the total probability exactly while erasing
+the signal we want to measure. For example, a long thin path can
+acquire a prescribed bend from fluctuations concentrated near the
+path. Its cost falls with its length. The anchored block thus loses
+stiffness even in the linear theory. Averaging over a full cell keeps
+the quadratic comparison constant at one
+(Section~\ref{sec:averaged-decision}). The distinction matters at
+every subsequent scale.
+
+We use the sixteen paths with common endpoints and the normalized
+kernel of Section~\ref{sec:averaged-transport-design}, at width
+$s=4\beta_{\rm start}$ throughout the chain. For a fine observable
+$F$, write $PF$ for its conditional mean at the retained field.
+Two measurements in the same experiment satisfy
 \[
-\begin{gathered}
- \text{Wilson measure and an averaged block}\\
- \downarrow\\[-3pt]
- \text{quadratic and extensive classical stability (proved)}\\
- \text{conditional sources and reserve (fixed-depth estimates)}\\
- \downarrow\\[-3pt]
- \text{repeatable extracted running step (open)}\\
- \downarrow\\[-3pt]
- \text{weak-coupling entrance and spatial observable transport (open)}\\
- \downarrow\\[-3pt]
- \text{small spatial interaction norm and clustering (proved under its bounds)}\\
- \downarrow\\[-3pt]
- \text{nontrivial continuum limit and OS reconstruction (open).}
-\end{gathered}
+ \operatorname{Cov}(F,G)
+ =\operatorname{Cov}(PF,PG)+
+   \mathbb E\!\left[P(FG)-(PF)(PG)\right].
 \]
-The ordered-product block supplies a substantial tested branch: exact
-integration, a constrained Maxwell gap, nonlinear chart and large-field
-estimates, and spatial bounds for two actual discarded steps. Those results
-remain valid for that map. They do not become estimates for a different
-block by changing its name.
+The last term measures what the block discards. Its sum in absolute
+value has a variance bound at every depth. That bound gives the same
+answer for adjacent measurements and for measurements a kilometre
+apart. The missing information is the dependence on their distance.
 
-Section~\ref{sec:averaged-decision} makes the implementing choice at the
-quadratic level. The four-rest pivot admits geometrically cheap lifts;
-complete-cell averaging has a uniform coefficient one, including common
-connectors that put all paths between the same coarse endpoints. The normalized compact-group kernel and every finite chain now have exact
-measure and observable transport. Its generated reference interaction is
-retained with an explicit extensive bound. The next estimates concern its
-actual conditional fluctuations and nonlinear stability at arbitrary depth.
-The covariance tower, including its additional noise, is exact; the
-nonspatial variance budget supplies no spatial decay.
+\paragraph{Goertzel's extraction proposal.}
+An interaction can be small and still generate many terms when blocks
+are joined. The v14 proposal keeps gauge-invariant local operators
+through canonical dimension $16$ so that rescaling has a larger margin
+against this growth. The number $16$ here is a degree cutoff, independent
+of the number of paths. Appendix~\ref{app:proposal} audits the proposed
+constants. In the actual integration we must keep the running kinetic
+coefficients, the cost of winding around the torus, the normalization
+and the interaction left after extraction. The contraction in
+Theorem~\ref{thm:spatial} concerns the ordered-product map at strong
+coupling. Its constant applies only in that theorem's domain.
 
-For the first generated Wilson prior, an analytic full-Haar estimate
-now controls the width-marked conditional peak at the complete positive
-winding source rate. It uses verified local source bounds, an exact
-logarithmic collar comparison, and a regular-chart Hessian with a
-full-law bound on local chart exits.
-Equation~\eqref{eq:thermal-one-root-bulk-obstruction} shows the extensive
-cost of the raw uncut quotient. The matched boundary comparison
-\eqref{eq:ym-matched-positive-boundary-increment} cancels the common
-quadratic score at any flat reference with thermal link displacements.
-Equation~\eqref{eq:ym-matched-local-gauge-increment} uses local plaquette
-regularity on sufficiently large tori. Both comparisons retain the same
-positive source in the two laws. At flat retention a free collar now pays
-the single-seed estimate \eqref{eq:ym-matched-flat-collar-jets}, including
-derivatives of the regional reference partition and the common-trial
-factor. The trial-relative reference correction has a weighted path
-expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
-incoming response for disjoint thermal patches.
-For the actual sourced two-kernel history, full Haar replicas give
-connected cumulant bounds through five marks. A branching winding
-factor is counted once, with all incident lengths retained. With
-the trial-relative scores and ordered contacts this bounds the
-first four normalized responses of one bad seed to held roots
-outside its support at flat retention. For a union of seed collars,
-the same actual law gives an energy-weighted four-response bound
-with exponential suppression per seed. A centered reference
-comparison gives a connected inverse for direct winding insertions
-across bounded separated collars at fixed exterior.
-At the same flat retention, the exact stationary shift and its
-vacuum ratio now have expansions in physical link supports. An
-expansion of the scalar reference normalization on bounded regions
-keeps the full Haar complement and supplies four ordered boundary
-responses. The normalized marked expansion gives the same spatial
-support control for the direct winding inverse through arbitrary
-insertion order. For the full older Haar integral, the exact moving
-stationary center cancels the linear fluctuation score. The matched
-response rows through order four then have the frozen tree weight and
-thermal size $O((1+p^2)/\sqrt\beta)$ near any flat retained field.
-Local gauge comparison of the complete stationary Schur form gives
-a second-response bound \(o(\beta)\) throughout the thermal
-small-plaquette sector, including periodic seams.
-A cancellation at central seam holonomies makes the associated
-first response small along thermal motions. This gives a full-Haar
-two-sided scalar normalization bound for arbitrary collars.
-Spatial interpolation and localized cap responses bound the signed
-full-Haar quotient at all interface sizes. The resulting interface
-estimate concerns thermally pinned collars.
-
-A finite curved example
-forces a physical cutoff in the enlarged retained class. A spatial
-bound on the actual sourced center assigns this inherited curvature
-to the retained field. Averaging its charge under the actual
-two-step law gives thermal suppression for the unresummed seed
-masks and their four ordered contacts. A local gauge comparison
-and a symmetric Haar translation give a positive signed reserve
-for arbitrary selected current roots under the full two-kernel
-law. A supported Gaussian forest expansion controls the warm
-fluctuation normalizer as the regular exterior varies, with four
-thermally scaled ordered responses. A local source changes its
-centered log normalization by a constant per selected face.
-The full two-kernel conditional also has this source bound, with
-the exact moving minimum on the entire Haar domain. This estimate
-allows arbitrary distant fields when the reference curvature and pins
-are thermal within a logarithmic distance of each source face.
-On thermal collars the source change of the completed-reference
-quotient has the same bound after retaining both minimum shifts.
-At Wilson entry, integrating the logarithmic collar gives a
-physical insertion bound with a local retained-curvature debit
-and arbitrary distant data. Its reference partition varies with
-the collar. A periodic trial at flat retention makes the reverse
-ratio grow exponentially. When the retained debit is small,
-the exact cut partitions have a one-sided insertion bound.
-Restoring the older field localizes the logarithmic difference
-at the seed links. This gives spatially summable responses through
-order four for one merged region with its good cuts present.
-For two separated rough regions, the integrated comparison isolates
-an escape probability. At identity retention and zero source, selected
-moments \eqref{eq:ym-cut-weighted-root-moment} bound this escape on a
-fixed initial interval of the matched interpolation. A localized trial
-also shows that bounded log partition change can coexist with half
-the mass outside a fixed small-angle chart
-\eqref{eq:ym-localized-rough-equal-mass}. Conditioning on older
-fields near the erasures then gives a comparison that requires only
-a logarithmic small-angle neighborhood \eqref{eq:ym-local-chart-escape}.
-It pays the escape on that local chart even at the matched endpoint
-and removes the upper volume constraint from the rough-core trial.
-A physical face variation then exhibits a linear response on
-integrated conjugate rough neighborhoods. Its unrestricted effect
-is controlled by their normalized mass in the full face fiber
-\eqref{eq:ym-rough-face-integrated-cusp}.
-A noncommuting competitor lowers the matched window cost and yields
-an exponentially small Cartan window probability
-\eqref{eq:ym-cartan-window-suppression}. The competitor carries a
-larger physical force on the trial field. A marked good-cut tube
-pays a cubic charge in the transmitted rim chord
-\eqref{eq:ym-strip-paid-amplitude}. An auxiliary compact-group law
-has a long moderate path at bounded pressure
-\eqref{eq:ym-rough-rotor-marked}. Complete planar fills limit the
-chords that a Wilson tube can transmit \eqref{eq:ym-filled-rim-bound}.
-Summing unheld cutoff labels in
-the actual two-copy integral gives an escape bound with the common
-squared partition, including cutoff contacts through order four
-\eqref{eq:ym-summed-cutoff-escape}. The same raw sum gives a
-fourth-order marked quotient estimate and a signed Hessian error
-\eqref{eq:ym-marked-restricted-four}--\eqref{eq:ym-signed-restriction-contact}.
-These retain the physical birth weight and the score covariance.
-Under the actual matched law a local reference-mass estimate now
-pays the normalization of overlapping good cuts with cavities
-wholly inside the erasure and retains their derivatives in the signed
-escape comparison \eqref{eq:ym-erased-interior-restoration}--\eqref{eq:ym-restored-cut-signed}.
-For certain crossing cut families, two successive Haar face
-coordinates now bound four ordered contacts in the kept-cut
-partition \eqref{eq:ym-pivot-erasure-cut-power}. The same argument
-gives an inverse slack moment for the actual law, so the discarded
-test can depend on the changed links \eqref{eq:ym-pivot-erasure-slack}.
-In dense families the local comparison reduces the slack tail
-to simultaneous near-saturation across the available links
-\eqref{eq:ym-crossing-slack-isolated}. A local Haar tree chart
-now also controls the tail when the overlapping cutoffs lie
-inside a free box with slack on its boundary. Disjoint shell
-moves reduce the remaining event to near-saturation across
-many shells with shared link constraints
-\eqref{eq:ym-radial-cavity-residual}. A threshold-preserving Haar
-move bounds the contribution of components contained in a free
-box without counting their shapes \eqref{eq:ym-connected-slack-tail}.
-The remaining event needs a link-connected path to the box exterior
-\eqref{eq:ym-connected-slack-residual}. Its normalized probability
-and the individual regional quotients still enter the signed reserve.
-With a smooth real oriented source in an auxiliary compact abelian
-Wilson law, a winding sector can make the path's same-support
-partition ratio superpolynomial \eqref{eq:ym-cutoff-flux-softening}.
-A comparison for the actual matched SU(2) weight must use more
-than its volume-uniform one-link log slope. Along a cell gauge orbit,
-the signed response of a gauge-invariant cut restriction costs only
-its actual normalized mass times the smooth derivative budget
-\eqref{eq:ym-cutoff-gauge-probe}.
-For a physical cycle in the two-face tangency example, both matched
-partitions contain the same twelfth power of the collapsing width.
-Removing it before differentiation bounds the signed ratio through
-second order \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-signed}.
-A transverse third cutoff gives an unbounded relative derivative
-even at regular held plaquettes with the exact outgoing kernel
-\eqref{eq:ym-cutoff-transverse-cusp}. The original sector mass
-pays the singular response in the one-link fiber
-\eqref{eq:ym-cutoff-transverse-weighted-signed}.
-Summing the original probabilities of the moving cutoff labels gives a
-volume-uniform squared-score bound under the actual third Wilson
-marginal \eqref{eq:ym-physical-label-fisher-third}. The same estimate
-in a fixed-retained core uses local occupation in its own law.
-For disjoint free masks and disjoint marked faces, their affine
-minimum shifts share one quadratic budget. At primitive flat
-retention the mixed shifts have a joint exponential moment under
-the actual full Haar complement
-\eqref{eq:ym-primitive-mixed-debit-actual-law}. A single held link
-can force a free plaquette into the transition with every outgoing
-row still mixed \eqref{eq:ym-single-pin-mixed-pressure}.
-In the actual three-kernel law, uniform exterior moments pay the
-mixed pressure of arbitrarily many prescribed masks with disjoint
-face marks. The full actual and reference divisors and the original
-mass-weighted signed terms enter
-\eqref{eq:ym-joint-mixed-pressure-product} and
-\eqref{eq:ym-joint-mixed-raw-signed}.
-A smooth outgoing alignment test certifies thermal relative roots.
-A localized exterior factor pays the mixed pressure pointwise on the broad
-guard and has a summable restoration Hessian
-\eqref{eq:ym-alignment-root-guard}--\eqref{eq:ym-alignment-restoration-row}.
-The remaining between-sector variance can be tested by one new cutoff
-given the preceding labels \eqref{eq:ym-sector-score-innovations}.
-The full pair law with shared labels gives a spatial estimate for that
-test at three kernels, with the original masses in the average
-\eqref{eq:ym-shared-label-covariance-row}.
-At fixed retained data the local Haar translation gives a summable
-score bound inside a thermal collar and a separate term for paths
-through its arbitrary exterior. On logarithmically buffered patches
-this pays the full-Haar signed reserve
-\eqref{eq:ym-local-exterior-score}--\eqref{eq:ym-local-exterior-signed}.
-The region transfer sum extends the fixed-data reserve to an
-arbitrary number of separated exterior regions. Resolving their
-rough witnesses in the original average gives a signed reserve
-without geometric restrictions on the exterior
-\eqref{eq:ym-separated-exterior-signed}--\eqref{eq:ym-averaged-exterior-signed}.
-On a fixed reverse fiber whose free current roots all lie under a
-thermal guard, the full winding source has a centered likelihood
-cost proportional to the number of free current roots, independent
-of the source volume. The exact minimum shift is necessary even
-with one free current link at flat retention
-\eqref{eq:ym-source-fibre-likelihood}--\eqref{eq:ym-one-root-source-likelihood}.
-With additional unobserved current links the source likelihood is a
-ratio of pinned marginals. A thermal annulus screens this ratio
-through four ordered responses, uniformly over distant source
-selections. The exact minimum profile has a separate finite-difference
-bound that allows changes of minimizing branch
-\eqref{eq:ym-hidden-source-profile-likelihood}--\eqref{eq:ym-hidden-source-minimum-screen}.
-On fully integrated periodic tori with \(L^8\theta\) sufficiently
-small, a single inward move on each holonomy branch restores
-all the original cutoffs at once. This bounds the softened path
-partition and the inverse slack moment on a growing range of
-wrapping volumes \eqref{eq:ym-periodic-slack-bound}.
-At flat retention a local cost comparison also restores cutoffs
-at arbitrary volume and erasure size on a fixed small interpolation
-square. It covers the entire interpolation for families with
-homogeneous erasure guards \eqref{eq:ym-local-erasure-softening}.
-For the dense parity family a gauge-covariant trial now fills each
-erased link from the exterior by at most five ordered links. The
-actual/reference quotient with that trial admits a local bad-seed
-bound with the good cuts present, including four ordered contacts
-\eqref{eq:ym-detour-bad-activity}. The incoming detour ratio
-has a supported factorization, with a small long-bond row and
-a local cost for each short group
-\eqref{eq:ym-detour-supported-interface}.
-At flat retention the actual sourced signed reserve survives a dense
-cut and separated detour components with logarithmic guards
-\eqref{eq:ym-dense-cut-positive-reserve}--\eqref{eq:ym-sparse-signed-comparison}.
-The separated comparison integrates the exterior over its exact law
-and permits rough free fields outside the guards.
-The joint interpolation before the older integral needs only the
-physical side cuts used to bound each detour, and allows their
-stencils to overlap \eqref{eq:ym-side-cut-signed-reserve}.
-An aligned reset on a current region gives a pointwise normalized
-birth bound at the uncut regional reference with its actual trial
-multiplier \eqref{eq:ym-regional-reset-marked}. It uses small thermal
-current pins in a logarithmic halo and retains arbitrary distant values.
-On the same pin class, imposing any set of fixed one-link caps preserves
-spatial covariance decay in the exact regional reference. The change
-in the long-path log normalization on removing these caps carries both
-the winding tail and a thermal failure factor through four ordered
-spatial responses \eqref{eq:ym-regional-tail-mixed-cap-jets}.
-The covariance estimate also controls finite changes of separated pins
-over any fixed multiple of the thermal scale
-\eqref{eq:ym-regional-tail-pin-rectangle}.
-For changes of the free region itself, the four relative Haar partitions
-have a small spatial gluing error after subtracting their common
-quadratic reference \eqref{eq:ym-regional-domain-gaussian-error}.
-Restoring the angular caps with normalized window measures gives a
-connected reference ratio and restores the long terms in the regional activity
-\eqref{eq:ym-capped-window-tagged-row}--\eqref{eq:ym-capped-window-restored-activity}.
-At flat retention the padded joint precision gives the actual covariance
-and its held-source mean with free-mask and retained-link supports at
-the frozen spatial rate
-\eqref{eq:ym-mask-joint-precision}--\eqref{eq:ym-mask-joint-mean}.
-For globally regular curved retention a common adjoint path
-gives a small supported defect of the actual short Hessian.
-The corrected inverse gives its affine shift, and its
-exact short group cost has a uniform quadratic bound about the
-actual center \eqref{eq:ym-curved-reference-group-barrier}.
-That bound pays joint angular failures about this center
-under the full curved reference with its literal normalizer
-\eqref{eq:ym-curved-reference-shell-pattern}.
-An exponentially summable positive array compares the center's
-curvature with retained curvature and the held exterior.
-The actual second generated Wilson marginal pays these fractional
-local sources together with the integer-path insertion.
-The two-layer joint law also pays physical birth marks without
-retention restrictions and moving-center failures on globally regular
-retention with thermal pins
-\eqref{eq:ym-center-physical-curvature-load}--\eqref{eq:ym-center-actual-physical-birth}.
-At curved retention the connected cap normalization uses a common
-finite-support center and includes the remaining translation in
-the exact energy insertions. The expansion declares the support
-of the literal window denominators and keeps the frozen rate
-through four current-pin responses \eqref{eq:ym-moving-cap-tagged-row}.
-In the actual two-layer law the same construction bounds the change
-in log partition on removing all caps, on the globally thermal
-retained and held class \eqref{eq:ym-moving-cap-joint-restoration}.
-At three kernels a finite-read center keeps the physical cutoff stencil
-explicit, while touching angular windows restore the full Haar integral.
-The resulting supported normalization controls four responses of the
-compensated physical marks, including shared links, and yields a signed
-reserve for arbitrary selected current roots at globally regular next
-retention \eqref{eq:ym-three-window-tagged-row}--\eqref{eq:ym-three-kernel-actual-selected-reserve}.
-Removing the physical compensation retains the exact minimum debit
-\eqref{eq:ym-three-window-exact-mean-debit}.
-On the same globally regular next-field class the uncut actual and
-completed-reference normalizers now match after division by their
-common trial factor, with a small connected row through four thermal
-responses \eqref{eq:ym-joined-reference-denominator}. An explicit flat
-pair forces a raw bad-cell pattern with conditional probability tending
-to one \eqref{eq:ym-raw-kernel-mismatch}. The corresponding kernel
-deviation can be charged in the joint law.
-The raw regional quotient, including four ordered responses,
-and the exact minimum debit have a price under the actual
-exterior average on the thermal event
-\eqref{eq:ym-averaged-raw-regular-quotient}--\eqref{eq:ym-averaged-raw-regular-jets}.
-In the forward collar, all held plaquettes can lie on the good plateau
-while the same completed-reference quotient has zero birth rate on
-the \(p^2\) scale, including two adjoining cells
-\eqref{eq:ym-global-plateau-no-price}. The reference source debit
-has order \(p^2\) on some plateau boundaries and long-range mixed
-response on others \eqref{eq:ym-regional-debit-lower}--\eqref{eq:ym-regional-debit-mixed}.
-At the first generated step, a single original bad-cell insertion
-has an algebraic mixed response to opposite pin planes of a free
-slab, with all held plaquettes strictly in the good plateau.
-The exact marked reference carries the same response, with a small
-signed difference through four thermal pin rotations
+\clearpage
+\subsection*{Where the proof can be tested}
+\phantomsection\label{sec:review-tests}
+\paragraph{1. Does a short fluctuation stay expensive?}
+Hold the next field $V$ regular and vary selected current coordinates.
+Let $g$ include the action, observation kernel and all coordinate
+factors. For $G=-\log\int e^{-g}$ over the complementary variables,
+the target at running inverse coupling $\beta_i$ in direction $h$ is
+\[
+ D_h^2G=\mathbb E[D_h^2g]-\operatorname{Var}(D_hg)
+ \ \stackrel{?}{\ge}\ \tfrac14\gamma\beta_i\|h\|^2,
+ \qquad \gamma=(589896\pi^2)^{-1}.
+\]
+The expectation uses the entire conditional law. The variance can undo
+the apparent stiffness. Equations~\eqref{eq:ym-three-kernel-actual-selected-reserve}
+and~\eqref{eq:ym-averaged-signed-reserve} treat a regular class and an
+average, respectively. What is missing is a bound uniform in volume
+and depth for arbitrary connected rough regions adjoining the prescribed
+regular data. Each region must pay for its interface and its own
+normalizing integral. In a free slab, changing two distant pin planes
+has an algebraic effect on one marked cell. Its reference law carries
+the same leading response
 \eqref{eq:ym-forward-marked-physical-rectangle}--\eqref{eq:ym-forward-marked-reference-four}.
-At Wilson entry, the coherent fixed-cavity limit measures the exact
-boundary partition cost. Carrying that ratio pays four ordered sector
-responses, as in \eqref{eq:ym-regional-flux-cost} and
-\eqref{eq:ym-regional-flux-paid-jets}.
-At the first actual generated step, local tempering gives a
-same-variable boundary partition ratio with a sourced exterior
-second moment \eqref{eq:ym-regional-tempering-debit}.
-When the next retained field and the held current roots are regular,
-the exact reverse ratio has a small residual after its moving minimum
-and determinant are charged. Its four ordered held responses and
-mixed tempering edits have spatial bounds
-\eqref{eq:ym-rooted-tempering-jets}--\eqref{eq:ym-rooted-tempering-overlap}.
-The full Haar fluctuation pressure on that regular fiber has a
-connected expansion at the true group minimum. Its exact cap
-comparison includes overlapping sets of angular restrictions
-\eqref{eq:ym-protected-cold-cap-debit}--\eqref{eq:ym-protected-cold-cap-overlap}.
-The same method controls literal physical good-cell restrictions
-where the frozen cutoff is safely above the center chord
-\eqref{eq:ym-protected-physical-debit}--\eqref{eq:ym-protected-physical-overlap}.
-Under the actual sourced pair average the relative boundary
-normalization and its four current-pin responses have spatial
-bounds even across rough components
-\eqref{eq:ym-paired-rough-relative-charge}--\eqref{eq:ym-paired-rough-four-jets}.
-The lifted matched reference on the joint older and current
-variables can have exponentially large second moments in both
-directions \eqref{eq:ym-rough-two-sided-square-no-go}.
-A regular annulus gives a four-response bound for larger excursions
-in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
-In one common guard a shared source uses the union of the selected faces.
-Its exact reference debit has a second moment under the actual exterior
-law. The reference match and the resulting price at the original cutoff
-keep four ordered responses
-\eqref{eq:ym-shared-source-denominators}--\eqref{eq:ym-shared-source-averaged-price}.
-On a winding mask and on a large contractible cube, the two-source
-log normalization has a power-law lower bound at flat pins
-\eqref{eq:ym-winding-source-entropy}, \eqref{eq:ym-cube-source-entropy}.
-Free outgoing rows leave the shared Gaussian determinant after separate
-costs and classical minima have been removed. The trace budget
-\eqref{eq:ym-source-cross-trace} pays its unweighted two-source row.
-With overlapping guards the varying-trial estimate
-\eqref{eq:ym-second-varying-trial-denominator}--\eqref{eq:ym-second-varying-trial-cutoff}
-pays the original current cutoff through four ordered responses in the
-actual outgoing average. The uncut reference retains the other current
-links at their integrated values when resetting the marked reads.
-The certified negative trial in \eqref{eq:ym-second-reverse-trial-cost}
-forces a volume-order reverse normalization at flat outgoing retention.
-The rough reference bulk localizes to a cube while its actual marked
-activity has the four-response bound \eqref{eq:ym-second-reverse-activity}.
-At regular fixed retention, the paired comparison keeps this pressure
-and its winding factors in the uncut denominator. The weighted mixed
-source response has spatial decay through four ordered outgoing slots
-\eqref{eq:ym-arbitrary-reset-connection}--\eqref{eq:ym-averaged-reset-source-jets}.
-A tapered local completion preserves the thermal order of the
-plaquette chords. Comparing the exact normalized score and contact
-expectations then gives a signed reserve on one thermal patch
-\eqref{eq:ym-thermal-patch-reserve}, allowing arbitrary retained
-and held values beyond its guard.
-Under the actual shared retained and pin law, the bad-site
-occupation bound also permits replica switching with rough
-retention. The result gives discarded covariance at each of the
-first two averaged steps and an expected signed Hessian bound
-\eqref{eq:ym-first-two-averaged-discard}--\eqref{eq:ym-averaged-signed-reserve}.
+This rules out assigning exponential locality to the raw mark there.
+It leaves open a comparison that retains the coherent response explicitly.
 
-In the v14 factor ledger, the new estimates address fluctuation control
-and a specific second cumulant of physically normalized local energies.
-They do not yet provide its full cumulant or recombination factors.
-For observable back-propagation, the relevant quantity is the covariance
-left inside an integration fiber; the exact ledger retains it at every
-scale. The Gaussian result supplies a model estimate for that term, while
-the nonlinear comparison determines whether it applies to the actual
-Wilson trajectory. The ordered two-link block and its norms below are
-concrete implementing choices, not identities already fixed by v14.
+\paragraph{2. Can the step be repeated?}
+Let $R_i$ measure the remainder after extraction. Seek
+$R_{i+1}\le qR_i+KR_i^2+\varepsilon_i$ with $q<1$, a common
+invariant radius and controlled coupling loss. One useful horizon is
+$c\beta_{\rm start}$ steps. Even that stability estimate would leave
+the direction and size of the coupling drift to be proved. The
+stopping-scale argument needs actual entry into
+\eqref{eq:spatial-norm} at radius $1/2$ and spatial control of the
+discarded terms \eqref{eq:missing-scale}. Section~\ref{sec:physical}
+gives the resulting decay rate. Appendix~\ref{app:response-map} traces
+the fixed-depth estimates to their precise hypotheses.
 
-Goertzel's v14 proposes extended extraction through canonical dimension $16$
-to make irrelevant interactions contract despite recombination losses. That
-proposal motivates the finite coordinate audits in the appendices. The
-contraction proved below instead acts on actual generated interaction
-functions in a specified strong-coupling norm. It does not validate v14's
-advertised weak-coupling recursion constant.
+\paragraph{3. Is the long-distance signal already visible in a box?}
+A complementary test uses only original Wilson partition functions.
+At one even side $n$ ask whether
+\[
+ 16\log Z_\beta(n)-\log Z_\beta(2n)\le 2^{-14},
+ \qquad an\le R<\infty .
+\]
+Here $Z_\beta(n)$ denotes the periodic four-cube and the same bare
+coupling is used twice. The factor $16$ cancels the common volume
+term. Appendix~\ref{app:box-route} derives a physical rate at least
+$(\log 4)/R$ for the transfer test and states the additional continuum
+conditions. The bound must hold along the chosen cutoff family.
+A test of two boxes at one cutoff cannot settle it.
+
+\clearpage
+\subsection*{How the constructions fit together}
+\phantomsection\label{sec:construction-map}
+The common starting point is the Wilson measure. The comparisons
+below keep the cutoff, the observable and the order of limits visible.
+They identify places to join proofs and places where the hypotheses
+still differ.
+
+\paragraph{The ultraviolet construction.}
+The assessment of OpenAI's October submission
+\cite{openai-ym-construction,ym-working-group} describes a fixed-volume
+continuum limit followed by a common subsequence of increasing volumes.
+The insertions mix local fields with cutoff- and volume-dependent
+coefficients. The November comparison adds a perturbative test at
+every fixed order \cite{ym-working-group-november}. For our purpose
+the question is whether decay holds on that same sequence for those
+same fields. One cannot choose a new coupling on the doubled box.
+A trace comparison can instead use auxiliary boxes at the coupling
+of the particular torus being tested.
+
+\paragraph{A first observable in common.}
+Alp\"oge and Sussman \cite{sa-wilson} give a separate SU(2) target
+for the centered plaquette energy. Their construction fixes the bare
+coupling by a separated two-point function and allows an infinite-volume
+limit before removal of the cutoff along a subsequence. This makes
+the energy a concrete first test for the transfer argument.
+The odd blocking factor in that construction poses a real arithmetic
+issue for a proof confined to successive doublings.
+Equation~\eqref{eq:ym-box-interpolate} covers the intervening even
+periods. Matching one scalar channel still leaves the other local
+fields to be controlled.
+
+\paragraph{Why the spin models help.}
+In two dimensions the $\mathrm O(4)$ and $\mathrm O(3)$ arguments
+\cite{openai-o4,openai-o3} combine a preliminary mixing estimate
+with a precise comparison of effective densities. The comparison
+only has to reach a box large enough for the mixing test.
+The transfer argument can then propagate the result to larger
+boxes. The dimensional price here is four powers of the side length.
+Equation~\eqref{eq:ym-box-window} quantifies the extra margin needed
+from extraction. Proving a gauge-theory mixing estimate remains a separate task.
+
+\paragraph{What to compare next.}
+On two matched tori, keep the same local reference in the bulk and
+evaluate the difference of the remaining log partitions. This tests
+whether the coherent contribution cancels, including its winding
+and boundary terms. In parallel, the original polymer route asks
+for a stronger local description that also transports arbitrary
+observables. Either calculation is meaningful if the other fails.
+Equation~\eqref{eq:ym-box-scalar-sum}
+splits the original defect exactly across scales. If all short
+terms agree after lifting the two tori to a common lattice,
+only long contributions survive. Inequality~\eqref{eq:ym-box-winding}
+shows what would make their sum independent of depth. Proving that
+agreement with the true regional normalizations is a concrete next
+test of the extraction proposal. See Appendix~\ref{app:box-route}
+for the proof and Section~\ref{sec:sources} for the sources.
+
+\clearpage
 
 \section{Exact blocking remembers the measure and the observables}\label{sec:exact}
 
@@ -71154,7 +70878,7 @@ open.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/69eb530a9665fff0068f26249a232841adec6e07/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{69eb530a96}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/932ed28430fce1854bcdd2f90de454525380e295/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{932ed28430}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -74723,6 +74447,81 @@ that domain. No global derivative majorant is inferred from a local one.
 The free-Maxwell consumer retains its existing public quadrature names
 and theorem statements through the consolidated definitions.
 
+\paragraph{What can be transferred from other constructions.}
+Appendix~\ref{app:box-route} uses the following distinctions.
+Armstrong's outline and the Humanise Yang--Mills project
+\cite{ym-exposition} are guides to the October code. The separate
+November manuscript \cite{openai-ym-informal} describes another
+version. Its Theorem~7.1 assumes the admissible density (7.4),
+the base and vacuum-step hypotheses, a sufficiently large odd block
+and a small coupling band. It retains a scalar normalization, a
+regular interaction and an exact sum over required flags.
+Lemma~10.3 prices a connected seed component by a local energy
+bound, with the same sampled data in the predictors, agreement of
+the inspected output flags, and lower and upper tests for listed
+and unlisted locations throughout the prescribed neighborhood.
+Remote fields may be arbitrary. The useful prescription here is
+to charge every inspected link to the support of the same term and
+keep the common samples until the component is integrated.
+Our factor-two kernel still needs its own energy and normalized
+boundary estimates. A local energy cost alone does not bound the
+ratio after a moving minimum shifts.
+
+The two-dimensional nearest-neighbor spin manuscripts
+\cite{openai-o4,openai-o3} illustrate two distinct arguments.
+The trace estimate in the first needs positive even transfer powers.
+The $\mathrm O(3)$ comparison in the second, for unit spins without
+an external field or topological term, also needs quantitative
+mixing and control of the retained densities. Theorem~5.1 compares
+admitted histories with coupling and shape errors kept separate.
+Proposition~7.1 bounds an integrated change of the covering sum
+around a positive, reflection-positive endpoint with a small
+support sum. The proof pays for replacing rough regions by an
+energy gain. Our generated law would need a justification of any
+such positivity or a replacement for that step. The trace argument
+in Appendix~\ref{app:box-route} uses the original Wilson law only.
+
+Alp\"oge and Sussman's four-dimensional proof file
+\cite{sa-wilson} treats a single field for SU(2). The group index
+\cite{ym-working-group} lists that submission as work in progress.
+Their three-dimensional Theorem~BH \cite{sa-three} assumes a
+finite-lattice box inequality. Neither its dimensional constants
+nor the three-dimensional coupling scaling enter our test.
+The independent Lean development \cite{trace-four} separates
+the abstract doubling recursion from its Wilson hypotheses.
+The results cited from other formalizations describe their public
+statements. We have not rebuilt those external projects here.
+
+\paragraph{Two other tests of the route.}
+In the finite-volume draft \cite[Theorem~1.5]{mathephysics-loops}
+the observables are characters of pairwise vertex-disjoint admissible
+loops on a fixed four-torus. The group is compact, connected and
+simple, the physical coupling is small, and the normalization level
+satisfies the stated threshold depending on the ensemble and coupling.
+At spacings $uL^{-K}$ the proposed normalization removes a perimeter
+and a corner contribution for each loop. In a transport calculation
+these factors divide both the transported observable and every
+occurrence of it in the discarded covariance. A bound for the
+unscaled character cannot be used unchanged. The draft's finite
+torus conclusion does not include a uniform large-distance estimate.
+
+A different sufficient condition in
+\cite[Definition~62 and Theorem~66]{cube-variance} uses conditional
+resampling of every translated cube of link bases of side $n$.
+Writing $P_x$ for conditional expectation given its exterior, it asks
+for $\omega\operatorname{Var}(f)\le n^{-4}\sum_x
+\mathbb E[(f-P_x f)^2]$ for every gauge-invariant real $L^2$
+function. One $\omega>0$ must work along the cutoff family, with
+$n\ge2$, $an$ bounded, on an unbounded set of even sides at least
+$2n+4$ per cutoff. This proposal compares the full variance with
+the sum of local variances. Our tower instead bounds a sum of
+successive conditional variances from above and uses different
+conditioning variables. Reversing the inequality would need a new
+argument. For the independent role of physical renormalization
+conditions, see also \cite[Section~3]{dst-problem}. Throughout, the
+criterion for the final theory is the one in \cite{clay}.
+
+\paragraph{Field identification and reference windows.}
 The OpenAI construction and its validation
 \cite{openai-ym-construction,ym-working-group} give a comparison
 target for continuum observables. In the setting of a closed
@@ -75431,17 +75230,61 @@ the appendices, with these new estimates located inside its Wilson/RG route.
 \begin{thebibliography}{99}
 \bibitem{openai-ym-construction}
 OpenAI, \emph{Construction of Pure Yang--Mills}, Lean submission,
-28 October 2026, publicly released 10 November 2026.
+October 2026 (archive dated 28 October), publicly released 10 November 2026.
 \url{https://github.com/yang-mills-group/OpenAI-YM-20261028}.
 \bibitem{ym-working-group}
 Yang--Mills Working Group, \emph{Validation of the OpenAI
 Yang--Mills Construction}, 10 November 2026, Theorems~4.1, 5.1 and 6.1.
 \url{https://github.com/yang-mills-group/YM/blob/main/docs/assessment-1.pdf}.
+\href{https://github.com/yang-mills-group/YM}{Submission index}.
 \bibitem{ym-working-group-november}
 Yang--Mills Group, \emph{OpenAI Yang--Mills: November assessment},
 25 November 2026, Sections~1--3.
 \href{https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf}
  {Assessment of the 4 November submission}.
+\bibitem{openai-ym-informal}
+OpenAI, \emph{Continuum Yang--Mills Theory}, informal manuscript
+received 15 November 2026, Sections~6--10.
+\href{https://github.com/yang-mills-group/OpenAI-informal-20261115/blob/6ca21d98b4022263fd7f2a3de5b5913b8495ee02/continuum-yang-mills-theory.pdf}{Manuscript}.
+\bibitem{ym-exposition}
+S.~Armstrong, \href{https://github.com/scottnarmstrong/yang-mills-informalization}{\emph{Yang--Mills informalization}},
+and the \href{https://github.com/hairer/humanise-yang-mills}{\emph{Humanise Yang--Mills}} project,
+expository works in progress (2026).
+\bibitem{sa-wilson}
+L.~Alp\"oge and E.~W.~Sussman,
+\emph{The four-dimensional SU(2) Wilson continuum limit and the
+Osterwalder--Schrader axioms}, work in progress (2026).
+\href{https://github.com/ethanwsussman/Yang--Mills-LLM-experiment/blob/3932084a9b82fc79466b4a2faad9ec032b637445/YM4\%20Lean/Challenge.lean}{Statement}
+and \href{https://github.com/ethanwsussman/Yang--Mills-LLM-experiment/blob/3932084a9b82fc79466b4a2faad9ec032b637445/YM4\%20Lean/Formulation/WilsonSubsequence.lean}{proof file}.
+\bibitem{sa-three}
+E.~W.~Sussman and L.~Alp\"oge,
+\emph{Curvature Observables, Dynamics, and Conditional Confinement
+in Three-Dimensional Lattice Yang--Mills Theory}, draft (2026),
+\href{https://github.com/ethanwsussman/Yang--Mills-LLM-experiment/blob/3932084a9b82fc79466b4a2faad9ec032b637445/YM3/YM3_II.pdf}{Part II}, Section~18.
+\bibitem{openai-o4}
+OpenAI, \emph{Sharp mass bounds for the two-dimensional $\mathrm O(4)$ model},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Sharp-mass-bounds-for-the-two-dimensional-O4-model-September-23-2026/paper.pdf}{23 September 2026}, Lemma~2.1 and Proposition~2.2.
+\bibitem{openai-o3}
+OpenAI, \emph{The canonical massive continuum limit of the two-dimensional
+$\mathrm O(3)$ model},
+\href{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-canonical-massive-continuum-limit-of-the-two-dimensional-O3-model-October-4-2026/massive-continuum-o3.pdf}{4 October 2026}, Sections~2, 5--9.
+\bibitem{trace-four}
+\texttt{latticedefect}, \emph{ym\_gap}, Lean sources (2026).
+\href{https://github.com/latticedefect/ym_gap/blob/8fa511155136e1e2cd129017b471cc118f84acd0/YMGap/TraceDoublingFour.lean}{Doubling in arbitrary dimension},
+\href{https://github.com/latticedefect/ym_gap/blob/8fa511155136e1e2cd129017b471cc118f84acd0/YMGap/CubicChess.lean}{period divisibility} and
+\href{https://github.com/latticedefect/ym_gap/blob/8fa511155136e1e2cd129017b471cc118f84acd0/YMGap/ChessThermal.lean}{excited trace}.
+\bibitem{mathephysics-loops}
+MathePhysics, \emph{The Continuum Limit of the Correlation Functions of
+Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory},
+\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/WILSON_LOOPS_CONTINUUM_LIMIT.pdf}{draft} (2026), Section~1.
+\bibitem{cube-variance}
+D.~Bhattacharjee, U.~Bhattacharya, J.~M.~Lockwood and T.~Romanov,
+\emph{One Cube Estimate Implies the Yang--Mills Mass Gap},
+\href{https://hexagonmath.org/pdf/2610.00341v7}{version 7}, 4 November 2026.
+\bibitem{dst-problem}
+W.~Dybalski, A.~Stottmeister and Y.~Tanimoto,
+\emph{Towards an understanding of the Yang--Mills Existence and Mass
+Gap problem}, \href{https://arxiv.org/abs/2612.00046}{arXiv:2612.00046} (2026).
 \bibitem{haller-kennedy} K.~Haller and T.~Kennedy,
 \emph{Absence of Renormalization Group Pathologies Near the Critical
 Temperature. Two Examples}, J.~Stat.~Phys.~85 (1996), 607--637,
@@ -78730,5 +78573,825 @@ separate quadrature estimates and Gaussian-tail bounds from the external
 interval certificates. The inequalities here are analytic, not Lean
 proofs or premises of the Wilson development. Failure of the stronger
 mean-bias shortcut leaves the normalized source target open.
+
+\clearpage
+\normalsize
+\section{From one physical cube to the transfer spectrum}\label{app:box-route}
+
+This appendix gives a conditional analytic argument for the original
+four-dimensional Wilson measure. It uses no estimate for a generated
+transfer operator. It follows the finite-box method of
+\cite[Section~2]{openai-o4} and \cite[Section~8]{openai-o3}, the
+three-dimensional gauge comparison in \cite[Section~18]{sa-three}
+and the abstract recursion of \cite{trace-four}. We include the proof
+to specify the normalization, handle intermediate even periods and
+track the actual insertions in the limit. These derivations are
+separate from the Lean theorems of this development.
+
+\subsection{The four-dimensional test}
+
+Fix $\beta\ge0$ and use the Wilson action of
+Section~\ref{sec:mechanism} on rectangular periodic lattices.
+Write $x=(x_1,\ldots,x_4)$ for even periods at least four, $D_i x$
+for doubling period $i$ and $2x$ for doubling all four. Set
+\begin{equation}\label{eq:ym-box-defect}
+ f(x)=\log Z_\beta(x),\qquad
+ p_i(x)=2f(x)-f(D_i x),\qquad
+ \Delta(x)=16f(x)-f(2x).
+\end{equation}
+All the boxes in this calculation have the same weight per plaquette.
+A common term $c\prod_i x_i$ in $f$ cancels identically.
+We abbreviate $(n,n,n,n)$ by $n\mathbf1$.
+
+\begin{proposition}[A sufficient test on an even cube]\label{prop:ym-even-box}
+Suppose $\Delta(n\mathbf1)\le 2^{-14}$. On every cubic spatial
+slice of even side $N\ge n$ let $\lambda_0$ be the largest transfer
+eigenvalue, $r_j=\lambda_j/\lambda_0$ and $\rho_N=\sup_{j>0}|r_j|$,
+with zero for an empty supremum. For $2^k n\le N<2^{k+1}n$,
+\begin{equation}\label{eq:ym-box-spectrum}
+ s_N:=\sum_{j>0}|r_j|^N
+ \le \frac{81}{4096}\,16^{-2^k},
+ \qquad \rho_N\le e^{-(\log 4)/n}.
+\end{equation}
+In particular the absolute transfer rate in physical units is at least
+$(\log 4)/R$ if $an\le R$. The hypothesis at a bounded physical side
+is open along weak-coupling Yang--Mills trajectories.
+\end{proposition}
+
+\begin{proof}
+Cut perpendicular to direction $i$. Half the spatial plaquette action
+goes to each adjacent slab. Integrate the temporal links of a slab
+with the two spatial slices held fixed. This gives a continuous
+strictly positive kernel $T$ on a compact probability space.
+Time reflection and inversion of the temporal links make it symmetric.
+It is Hilbert--Schmidt. The cycle integral for an even time period
+$t$ is $\|T^{t/2}\|_{\rm HS}^2=\sum_j |\lambda_j|^t$ by Fubini.
+The transverse periods stay fixed in this formula. For the cubic
+slice see also \path{integral_wilson_eq_cycle} in
+\ymlean{CompactTransferGap}. Strict positivity gives a simple positive
+leading eigenvalue. Indeed a sign-changing extremal eigenfunction
+gives a strict improvement of the absolute Rayleigh quotient on
+taking its absolute value. A nonnegative extremizer is strictly
+positive, ruling out an orthogonal extremizer of constant sign.
+Only even powers enter the argument.
+
+Put $w_j=|\lambda_j|^t/\sum_l|\lambda_l|^t$ and
+$s_t=\sum_{j>0}|r_j|^t$ at this slice. Then
+$e^{-p_i}=\sum_j w_j^2\le w_0=(1+s_t)^{-1}$.
+Thus $p_i\ge0$. If $p_i\le1/4$, then
+\[
+ s_t\le e^{p_i}-1\le p_i e^{p_i}\le2p_i,\qquad
+ p_i(D_i x)\le 2s_{2t}\le 2s_t^2\le4p_i(x)^2 .
+\]
+Here the largest eigenvalue cancels in
+$2\log(1+s_{2t})-\log(1+s_{4t})$.
+
+Double one coordinate at a time in any order. If $x^{(j)}$ is
+the result after the first $j$ doublings and $i_j$ is the next
+coordinate, then
+\[
+ \Delta(x)=\sum_{j=0}^3 2^{3-j}p_{i_j}(x^{(j)}).
+\]
+Taking $i$ first gives $8p_i(x)\le\Delta(x)$. Taking $i$ last
+and then squaring in its own direction gives
+$p_i(2x)\le4\Delta(x)^2$ for $\Delta(x)\le1/4$.
+Since
+\[
+ \Delta(D_i x)=2\Delta(x)-16p_i(x)+p_i(2x),
+\]
+a single stretch by two multiplies a defect at most $1/16$
+by at most $9/4$. For $\delta=\Delta(x)\le2^{-14}$ the first
+three stretches stay below $1/16$. Telescope now from $2x$,
+using $p_{i_j}(2x^{(j)})\le4\Delta(x^{(j)})^2$. This gives
+\begin{equation}\label{eq:ym-box-dyadic}
+ \Delta(2x)\le4\delta^2\sum_{j=0}^3 2^{3-j}(9/4)^{2j}
+ \le 1024\delta^2,\qquad
+ \Delta(2^k x)\le 2^{-10}16^{-2^k}.
+\end{equation}
+These constants agree with the abstract four-direction bounds
+\path{delta_double_four} and \path{delta_iterate_four} of
+\cite{trace-four}.
+
+\emph{Between dyadic sizes.}
+Let $y$ stretch only coordinate $i$ of $x$ by a factor
+$1\le u\le2$ to another even length. Let $z$ double all the
+other coordinates of $x$, so $D_i z=2x$. At fixed transverse
+periods $f$ is convex in the even length, by H\"older applied
+to the spectral sum. Interpolation gives
+$f(y)\le u f(x)-(u-1)p_i(x)$. The secant from $z$ to $2x$
+bounds the next slope from below, giving
+$f(2y)\ge u f(2x)-(u-1)p_i(z)$. Therefore
+\begin{equation}\label{eq:ym-box-interpolate}
+ \Delta(y)\le u\Delta(x)+(u-1)\big[p_i(z)-16p_i(x)\big]
+ \le(2u-1)\Delta(x).
+\end{equation}
+Here $p_i(z)\le\Delta(x)$ by the last-coordinate expansion.
+Four such stretches cost at most $3^4$. At $N\mathbf1$,
+$p_i\le\Delta/8<1/4$, giving the asserted bound on $s_N$.
+Finally $\rho_N^N\le s_N\le16^{-2^k}$ and $N<2^{k+1}n$.
+\end{proof}
+
+This interpolation addresses a divisibility problem noted in
+\cite{trace-four}. An even side with a large odd part need not be
+a dyadic multiple of a bounded physical seed on the prescribed
+lattice sequence. The intermediate rectangles are auxiliary Wilson
+integrals. They need no continuum construction of their own.
+The proof gives neither the small seed nor freedom to change $\beta$
+between auxiliary boxes.
+
+\subsection{How to test observables whose normalization grows}
+
+A transfer ratio bounds the vacuum correlation. A periodic correlation
+also contains a trace over excited states. Replacing a renormalized
+insertion by its supremum can lose every power gained in the trace.
+The following form of a reflected-pair estimate uses a second pair at
+a fixed separation. Compare the trace Cauchy--Schwarz argument
+\path{thermalPart_sq_le} in \cite{trace-four}.
+
+Work on the even $N$-cube. Write $K=T/\lambda_0$ and
+$P_N=\Tr K^N=1+s_N$. For a bounded measurable complex slab observable on
+$b\ge1$ time steps, first subtract its expectation on this torus.
+Insert the centered observable in the slab integral and divide the
+kernel by $\lambda_0^b$ to obtain $B$. Thus
+$\Tr(K^{N-b}B)=0$. Reflection with conjugation gives $B^*$.
+For an even gap $u\ge0$ and an even spacer $q\ge2$ with
+$N-4b-2u-q\ge2$, put
+\[
+ M_u=B^*K^u B,\quad
+ C_N(u)=\frac{\Tr(K^{N-2b-u}M_u)}{P_N},\quad
+ D_N(u,q)=\frac{\Tr(K^{N-4b-2u-q}M_u K^q M_u)}{P_N}.
+\]
+These are ordinary Wilson expectations. The insertions in $D_N$
+are two copies of the entire reflected pair, including all centering
+terms. Splitting the original link integral into successive slabs
+gives the formulas with no change of law.
+
+\begin{lemma}[Reflected pairs at fixed separation]\label{lem:ym-box-pair}
+With the above conventions and $\rho_N^0=1$,
+\begin{equation}\label{eq:ym-box-pair}
+ 0\le C_N(u)\le(\rho_N^u+s_N)C_N(0)
+                  +\sqrt{s_N D_N(u,q)/P_N}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In an eigenbasis of $K$, the vacuum row of the trace numerator
+is $\sum_j r_j^u |B_{j0}|^2$. Its terms with $j>0$ sum to at most
+$\rho_N^u P_N C_N(0)$. Centering gives
+\[
+ |B_{00}|^2
+ =\left|\sum_{i>0}r_i^{N-b}B_{ii}\right|^2
+ \le s_N\sum_{i>0}|r_i|^{N-2b}|B_{ii}|^2
+ \le s_N P_N C_N(0).
+\]
+The square of the remaining sum
+$\sum_{i>0}r_i^{N-2b-u}(M_u)_{ii}$ is at most
+\[
+ s_N\sum_{i>0}|r_i|^{N-4b-2u}|(M_u)_{ii}|^2
+ \le s_N P_N D_N(u,q).
+\]
+Indeed, these are diagonal terms of the two-pair trace after removing
+$s_N$. Every term of that trace has the nonnegative weight
+$r_i^{N-4b-2u-q}r_j^q$ multiplying $|(M_u)_{ij}|^2$.
+All expansions converge by the slab kernel bounds and the even
+trace powers. Division by $P_N$ proves the claim.
+\end{proof}
+
+\paragraph{Limit in physical time.}
+Fix $R>0$ before the cutoff and volume. At the coupling of each
+tested torus suppose an even seed $n$ satisfies
+Proposition~\ref{prop:ym-even-box} with $an\le R$ and $N\ge n$.
+Then $s_N\to0$ as $aN\to\infty$, uniformly in the cutoff.
+For each fixed packet suppose $C_N(0)$ and $C_N(u)$ converge to
+the centered reflection pairings $C(0),C(t)$, where $au\to t$,
+and $D_N(u,q)$ stays bounded at a fixed positive physical spacer.
+These hypotheses may also be read as ordered limits with the
+corresponding iterated upper bounds. Then
+\begin{equation}\label{eq:ym-box-os}
+ 0\le C(t)\le e^{-t(\log 4)/R} C(0).
+\end{equation}
+In a volume-first limit at fixed cutoff it suffices to have packet
+bounds uniform in that volume, since the trace error vanishes before
+removing the cutoff. In a cutoff-first limit the bound on the second
+pair matters. It uses only finitely many separated insertions in a
+fixed physical region if the packet widths and spacers are fixed.
+
+If $C(t)=\langle w,e^{-tH}w\rangle$ in a reconstruction with
+$H\ge0$, the spectral measure of $w$ vanishes below $(\log 4)/R$.
+Indeed any mass below a strictly smaller energy violates
+\eqref{eq:ym-box-os} at large $t$. To reach the full vacuum complement
+the tested centered vectors must span it densely. A single field can
+miss an entire sector. A decomposition into phases also requires
+identifying the vacuum and the space on which the estimate holds.
+
+\subsection{Matching two continuum prescriptions}
+
+\paragraph{An SU(2) energy test.}
+The public statement \path{Wilson.ContinuumLimitFor} and proof
+\path{su2_wilson_subsequence} of Alp\"oge and Sussman
+\cite{sa-wilson} give a particularly direct comparison.
+For sufficiently large odd $L$, fix their reference torus and an
+admitted small physical coupling $g_0$. With $a=L^{-K}$ the bare
+$g_K$ is the least positive solution of a prescribed covariance
+equation for two separated test functions. Their Wilson action uses
+our $V$ and $\beta=g_K^{-2}$. The insertion for a real test $f$ is
+\[
+ \Phi_a(f)=\sum_p f_{\rm per}(a x_p)
+       \big[V(U_p)-\mathbb E V(U_p)\big],
+\]
+where $x_p$ is the plaquette barycenter in lattice coordinates.
+Thus each transported $\beta V(U_p)$ in our convention must be
+multiplied by $f_{\rm per}(a x_p)/\beta$ and centered. No extra
+factor $a^4$ occurs in this prescription. On their selected subsequence,
+$g_K^2 K\log L\to 3\pi^2/11$. This asymptotic alone cannot identify
+the bare coupling at any finite cutoff.
+
+Take a finite linear combination of products of these fields with
+smooth compact tests in the interior of a positive-time slab, pairwise
+disjoint within each product. Center the combination once more.
+Choose physical slab width, shift and spacer in $2L^{-h}\mathbb N$
+for a fixed $h$, leaving a margin at each boundary. For $K\ge h$
+all their lengths in lattice units are even. Reflection sends
+plaquette barycenters to reflected barycenters and preserves the
+energy. The terms of $C_N(0)$ and $C_N(u)$ are therefore separated
+moments in their statement, including products of lower moments
+from centering. At fixed cutoff the bounded plaquette energy and
+compact supports bound the second pair independently of sufficiently
+large volume. The inner volume sequences have even sides
+$2L^{v+K}$, covered by \eqref{eq:ym-box-interpolate}.
+
+Consequently, assuming the cube test on this bare subsequence,
+taking the stated inner volume limits and then the cutoff limit
+gives \eqref{eq:ym-box-os} on these centered energy packets.
+The admissible shifts are dense as $h$ varies, and continuity on
+separated smooth tests extends the estimate to all positive shifts.
+The statement supplies a barycenter of Osterwalder--Schrader
+components. This argument concerns its separated moments. It makes
+no identification with every component or with the entire algebra
+of gauge-invariant local fields.
+
+\paragraph{A larger field family with the limits reversed.}
+In \cite[Theorems~4.1 and 5.1]{ym-working-group}, first pass to the ultraviolet limit at fixed volume index $p$, then
+take a common volume subsequence. Write $l$ for the cutoff index,
+reserving $N$ for the lattice side. The coupling $\beta_{l,p}$ may
+depend on both indices. The seed must work at each of these actual
+couplings, with one $R$ independent of both indices. For a fixed
+physical period $P$ large compared with $R$, the estimate on $s_N$
+in Proposition~\ref{prop:ym-even-box} is uniform as the lattice
+is refined, since the lattice side divided by $n$ is at least $P/R$.
+It tends to zero as $P$ grows.
+
+The additional check is that the chosen mixed lattice insertions,
+their lattice reflections and the two copies in $D_N$ realize the
+same separated continuum tests, with the required uniform bounds.
+This includes the field frame, complex conjugation, offsets of the
+lattice representatives and rounding of the time shifts. Convergence
+for a fixed test does not alone give convergence for every varying
+test. The short-distance perturbative estimate of
+\cite{ym-working-group-november} cannot replace this check. A
+spectral conclusion for the reconstructed field family would further
+require the density and component identification just described.
+
+\subsection{The estimate extraction would have to deliver}
+
+Here is a sufficient comparison that can be tested using Goertzel's
+extraction. Choose a reference depth $k$. For each finer cutoff $l$
+let $j_l$ be a volume-independent number of exact scale-two steps,
+$r_l=2^{j_l}a_l\le r_+$, and take a common even coarse side $m\ge4$.
+Use the same $j_l$, bare coupling and kernel calibration on the two
+boxes. For $b=m,2m$, denote by $W_{l,b}$ the actual generated density
+from fine side $2^{j_l}b$. It includes the vacuum factor, all winding
+interactions and the integrals over every large-field region. By
+normalization of the observation kernel,
+\[
+ F_l(b)=\log\int W_{l,b}\,dH=\log Z_{\beta_l}(2^{j_l}b\mathbf1).
+\]
+In particular $\delta_l(m)=16F_l(m)-F_l(2m)$ is exactly the original
+defect. This is the reason to retain the scalar in the blocking step.
+Replacing each density by a probability density before computing
+$F_l$ would set the test identically to zero.
+
+Assume $\delta_k(m)\le2^{-15}$ and, for all $l\ge k$, there is
+one real $c_{lk}$ common to the two boxes such that
+\[
+ |F_l(b)-F_k(b)-c_{lk}b^4|\le b^4 E_k,\qquad b=m,2m.
+\]
+Taking the difference with coefficients $16$ and $-1$ cancels
+the unknown scalar and gives
+\begin{equation}\label{eq:ym-box-match}
+ \delta_l(m)\le 2^{-15}+32m^4 E_k .
+\end{equation}
+Thus $32m^4 E_k\le2^{-15}$ suffices with $R=mr_+$.
+The reference depth and box are chosen once before all finer cutoffs.
+For a volume-dependent bare prescription the comparison must be
+uniform over the target tori as well. A direct bound on the signed
+difference $\delta_l-\delta_k$ could cost much less.
+
+\paragraph{A quantitative test of extended extraction.}
+For illustration, suppose the preliminary mixing estimate implies
+$\delta_k(m)\le2^{-15}$ once $m\ge C2^{s k}$ in coarse cells,
+and $E_k\le C'2^{-\sigma k}$. For $s\ge0$ the two requirements
+overlap for large $k$ whenever
+\begin{equation}\label{eq:ym-box-window}
+ 4s<\sigma,\qquad
+ m\asymp 2^{\xi k},\qquad s<\xi<\sigma/4 .
+\end{equation}
+Rounding $m$ up to an even integer changes only a constant.
+This is the four-dimensional version of the competition between
+mixing length and integrated error in
+\cite[Proposition~8.1]{openai-o3}. If the v14 factor
+$2224\,2^{-13}$ actually controlled the complete endpoint discrepancy
+per site per step, then $\sigma=13-\log_2(2224)\simeq1.8811$
+and the upper threshold for $s$ would be $\sigma/4\simeq0.47026$. The factor itself is unverified.
+Even a proof of contraction of the extracted remainder would still
+require matching the retained couplings, the generated reference and
+the large-field integrals to obtain this endpoint estimate.
+
+\paragraph{A signed alternative.}
+The two partition functions can be compared without separately
+estimating their extensive parts. At fixed fine side $n$ write
+$e_b(t)=b^{-4}\mathbb E_{t,b}[\sum_p V(U_p)]$ on the $b$-cube.
+Haar normalization gives $Z_0=1$, and differentiation on the compact
+field space gives exactly
+\begin{equation}\label{eq:ym-box-energy}
+ \Delta_\beta(n\mathbf1)=16n^4\int_0^\beta
+                  [e_{2n}(t)-e_n(t)]\,dt .
+\end{equation}
+The integral must be at most $2^{-18}n^{-4}$ for the proposed
+test. Its integrand need not be bounded in absolute value by the
+same criterion. Equivalently, on the matched coarse boxes set
+$G_{l,b}=-\log W_{l,b}$ and interpolate by
+$G_{v,b}=(1-v)G_{k,b}+vG_{l,b}$. With expectation under the
+normalized $e^{-G_{v,b}}dH$,
+\[
+ \delta_l-\delta_k=\int_0^1
+ \Big(\mathbb E_{v,2m}[G_{l,2m}-G_{k,2m}]
+       -16\mathbb E_{v,m}[G_{l,m}-G_{k,m}]\Big)\,dv .
+\]
+This identity uses the full positive densities. It never takes
+the logarithm of an individual signed activity. A component that
+is common per cell disappears. An interaction wrapping around a
+period, or a boundary-dependent divisor, needs a separate estimate.
+For a single infinitesimal test the same derivative can be evaluated
+on the fine field and transported by conditional expectation.
+A fitted coupling or an agreement of unmarked local averages tests
+only a part of this comparison.
+
+\clearpage
+\subsection{Which part of the free energy must be local?}
+\label{sec:box-winding}
+
+There is a way to ask for considerably less than a small error
+per site. Compare the two sizes \emph{at every integration}, before
+taking absolute values. For one cutoff set $n=2^Jm$, and let $W_i$
+be the actual unnormalized densities, starting from the Wilson
+weight. Use the same chain on the doubled side. At step $i$ the
+output side is $h_i=2^{J-i-1}m$. Define
+\[
+ A_i(h_i)=\log\frac{W_{i+1}(\mathbf1)}{W_i(\mathbf1)},\qquad
+ B(m)=\log\int\frac{W_J(V)}{W_J(\mathbf1)}\,dH(V).
+\]
+Each $\mathbf1$ denotes the identity field on the corresponding lattice.
+At the initial identity $W_0(\mathbf1)=1$. Since each observation
+kernel integrates to one, telescoping gives the exact equality
+\begin{equation}\label{eq:ym-box-scalar-sum}
+ \Delta_\beta(n\mathbf1)=16B(m)-B(2m)
+       +\sum_{i<J}\big[16 A_i(h_i)-A_i(2h_i)\big].
+\end{equation}
+The two integration histories must keep the same physical calibration.
+The scalar is additive under composition of the exact integration
+maps of Section~\ref{sec:exact}. The identity field is a choice of
+normalization here, with no assertion that it minimizes the action.
+
+\paragraph{A sufficient comparison across periods.}
+Suppose $A_i(b)/b^4$ has an absolutely convergent expansion in
+terms anchored per output cell, each with a declared length $d$
+in output units. Include all links inspected by a coefficient,
+including connectors and normalizers. For $b=h_i,2h_i$, suppose
+the terms with $d<h_i/4$ agree after lifting to a common lattice,
+including multiplicities per cell. Assume on each side that the
+sum of absolute coefficients weighted by $e^{\eta d}$ is at most
+$C2^{\alpha(J-i-1)}$, with $C,\eta>0$, $\alpha\ge0$ independent
+of the cutoff, volume and depth. Only a bound on the two tails
+is needed. Short supports alone do not ensure agreement if their
+coefficients depend on the period.
+
+The common terms cancel. The triangle inequality on the two
+tails gives
+\begin{equation}\label{eq:ym-box-winding}
+ \left|\Delta_\beta(n\mathbf1)-16B(m)+B(2m)\right|
+ \le 32Cm^4\sum_{j=0}^{J-1}2^{(4+\alpha)j} e^{-\eta 2^j m/4}
+ \le 64Cm^4e^{-\eta m/4}
+\end{equation}
+if $2^{4+\alpha}e^{-\eta m/4}\le1/2$, by successive ratios.
+Thus a fixed $m$ can pay for arbitrarily many earlier scales.
+It is enough that this last bound and $16B(m)-B(2m)$ are each
+at most $2^{-15}$, with $2^J a$ bounded above. Proving the
+common expansion and the terminal test for the actual weak-coupling
+family is the missing analysis.
+
+For example, if the two terminal densities have interaction
+representations as in Section~\ref{sec:spatial} of norm at most
+$R_0$, the nonempty supports and $4b^4$ links give
+$|B(b)|\le2\sum_S\|\Phi_S\|_\infty\le8b^4e^{-8}R_0$.
+This crude comparison suffices for the terminal half of the budget
+at $R_0\le e^8 2^{-23}m^{-4}$. It does not follow from the
+radius $1/2$ alone by this estimate. A comparison that cancels
+the common short contributions in $B$ as well could be much sharper.
+
+\paragraph{What a successful test would establish.}
+Proving the cube bound would give a spectral route to physical decay
+of the matched reflected packets. It would leave the local contraction
+and the spatial estimate for each discarded covariance as distinct
+claims. Conversely, failure at the displayed numerical threshold
+would exclude only this sufficient test on that box. Neither
+alternative decides the existence of the weak-to-strong trajectory.
+
+\clearpage
+\normalsize
+\section{Guide to the fixed-depth response estimates}\label{app:response-map}
+
+The estimates below concern different choices of what is held fixed.
+In a conditional estimate the retained field is prescribed. In an
+averaged estimate it is integrated against its generated law. The
+distinction is essential when a rare field can make a marked event
+likely. The equation references give the domains of the estimates
+and their normalizations.
+
+
+\paragraph{Holding the retained field fixed.}
+For the first generated Wilson prior, an analytic full-Haar estimate
+controls the width-marked conditional peak at the complete positive
+winding source rate. It uses verified local source bounds, an exact
+logarithmic collar comparison, and a regular-chart Hessian with a
+full-law bound on local chart exits.
+Equation~\eqref{eq:thermal-one-root-bulk-obstruction} shows the extensive
+cost of the raw uncut quotient. The matched boundary comparison
+\eqref{eq:ym-matched-positive-boundary-increment} cancels the common
+quadratic score at any flat reference with thermal link displacements.
+Equation~\eqref{eq:ym-matched-local-gauge-increment} uses local plaquette
+regularity on sufficiently large tori. Both comparisons retain the same
+positive source in the two laws. At flat retention a free collar now pays
+the single-seed estimate \eqref{eq:ym-matched-flat-collar-jets}, including
+derivatives of the regional reference partition and the common-trial
+factor. The trial-relative reference correction has a weighted path
+expansion. Equation~\eqref{eq:ym-incoming-patch-bound} bounds the mixed
+incoming response for disjoint thermal patches.
+For the actual sourced two-kernel history, full Haar replicas give
+connected cumulant bounds through five marks. A branching winding
+factor is counted once, with all incident lengths retained. With
+the trial-relative scores and ordered contacts this bounds the
+first four normalized responses of one bad seed to held roots
+outside its support at flat retention. For a union of seed collars,
+the same actual law gives an energy-weighted four-response bound
+with exponential suppression per seed. A centered reference
+comparison gives a connected inverse for direct winding insertions
+across bounded separated collars at fixed exterior.
+At the same flat retention, the exact stationary shift and its
+vacuum ratio have expansions in physical link supports. An
+expansion of the scalar reference normalization on bounded regions
+keeps the full Haar complement and supplies four ordered boundary
+responses. The normalized marked expansion gives the same spatial
+support control for the direct winding inverse through arbitrary
+insertion order. For the full older Haar integral, the exact moving
+stationary center cancels the linear fluctuation score. The matched
+response rows through order four then have the frozen tree weight and
+thermal size $O((1+p^2)/\sqrt\beta)$ near any flat retained field.
+Local gauge comparison of the complete stationary Schur form gives
+a second-response bound \(o(\beta)\) throughout the thermal
+small-plaquette sector, including periodic seams.
+A cancellation at central seam holonomies makes the associated
+first response small along thermal motions. This gives a full-Haar
+two-sided scalar normalization bound for arbitrary collars.
+Spatial interpolation and localized cap responses bound the signed
+full-Haar quotient at all interface sizes. The resulting interface
+estimate concerns thermally pinned collars.
+
+
+\paragraph{Curvature and the cost of a physical cutoff.}
+A finite curved example
+forces a physical cutoff in the enlarged retained class. A spatial
+bound on the actual sourced center assigns this inherited curvature
+to the retained field. Averaging its charge under the actual
+two-step law gives thermal suppression for the unresummed seed
+masks and their four ordered contacts. A local gauge comparison
+and a symmetric Haar translation give a positive signed reserve
+for arbitrary selected current roots under the full two-kernel
+law. A supported Gaussian forest expansion controls the warm
+fluctuation normalizer as the regular exterior varies, with four
+thermally scaled ordered responses. A local source changes its
+centered log normalization by a constant per selected face.
+The full two-kernel conditional also has this source bound, with
+the exact moving minimum on the entire Haar domain. This estimate
+allows arbitrary distant fields when the reference curvature and pins
+are thermal within a logarithmic distance of each source face.
+On thermal collars the source change of the completed-reference
+quotient has the same bound after retaining both minimum shifts.
+At Wilson entry, integrating the logarithmic collar gives a
+physical insertion bound with a local retained-curvature debit
+and arbitrary distant data. Its reference partition varies with
+the collar. A periodic trial at flat retention makes the reverse
+ratio grow exponentially. When the retained debit is small,
+the exact cut partitions have a one-sided insertion bound.
+Restoring the older field localizes the logarithmic difference
+at the seed links. This gives spatially summable responses through
+order four for one merged region with its good cuts present.
+For two separated rough regions, the integrated comparison isolates
+an escape probability. At identity retention and zero source, selected
+moments \eqref{eq:ym-cut-weighted-root-moment} bound this escape on a
+fixed initial interval of the matched interpolation. A localized trial
+also shows that bounded log partition change can coexist with half
+the mass outside a fixed small-angle chart
+\eqref{eq:ym-localized-rough-equal-mass}. Conditioning on older
+fields near the erasures then gives a comparison that requires only
+a logarithmic small-angle neighborhood \eqref{eq:ym-local-chart-escape}.
+It pays the escape on that local chart even at the matched endpoint
+and removes the upper volume constraint from the rough-core trial.
+
+\paragraph{Restrictions and contacts.}
+A physical face variation then exhibits a linear response on
+integrated conjugate rough neighborhoods. Its unrestricted effect
+is controlled by their normalized mass in the full face fiber
+\eqref{eq:ym-rough-face-integrated-cusp}.
+A noncommuting competitor lowers the matched window cost and yields
+an exponentially small Cartan window probability
+\eqref{eq:ym-cartan-window-suppression}. The competitor carries a
+larger physical force on the trial field. A marked good-cut tube
+pays a cubic charge in the transmitted rim chord
+\eqref{eq:ym-strip-paid-amplitude}. An auxiliary compact-group law
+has a long moderate path at bounded pressure
+\eqref{eq:ym-rough-rotor-marked}. Complete planar fills limit the
+chords that a Wilson tube can transmit \eqref{eq:ym-filled-rim-bound}.
+Summing unheld cutoff labels in
+the actual two-copy integral gives an escape bound with the common
+squared partition, including cutoff contacts through order four
+\eqref{eq:ym-summed-cutoff-escape}. The same raw sum gives a
+fourth-order marked quotient estimate and a signed Hessian error
+\eqref{eq:ym-marked-restricted-four}--\eqref{eq:ym-signed-restriction-contact}.
+These retain the physical birth weight and the score covariance.
+Under the actual matched law a local reference-mass estimate now
+pays the normalization of overlapping good cuts with cavities
+wholly inside the erasure and retains their derivatives in the signed
+escape comparison \eqref{eq:ym-erased-interior-restoration}--\eqref{eq:ym-restored-cut-signed}.
+For certain crossing cut families, two successive Haar face
+coordinates now bound four ordered contacts in the kept-cut
+partition \eqref{eq:ym-pivot-erasure-cut-power}. The same argument
+gives an inverse slack moment for the actual law, so the discarded
+test can depend on the changed links \eqref{eq:ym-pivot-erasure-slack}.
+In dense families the local comparison reduces the slack tail
+to simultaneous near-saturation across the available links
+\eqref{eq:ym-crossing-slack-isolated}. A local Haar tree chart
+now also controls the tail when the overlapping cutoffs lie
+inside a free box with slack on its boundary. Disjoint shell
+moves reduce the remaining event to near-saturation across
+many shells with shared link constraints
+\eqref{eq:ym-radial-cavity-residual}. A threshold-preserving Haar
+move bounds the contribution of components contained in a free
+box without counting their shapes \eqref{eq:ym-connected-slack-tail}.
+The remaining event needs a link-connected path to the box exterior
+\eqref{eq:ym-connected-slack-residual}. Its normalized probability
+and the individual regional quotients still enter the signed reserve.
+
+\paragraph{Probes of the signed response.}
+With a smooth real oriented source in an auxiliary compact abelian
+Wilson law, a winding sector can make the path's same-support
+partition ratio superpolynomial \eqref{eq:ym-cutoff-flux-softening}.
+A comparison for the actual matched SU(2) weight must use more
+than its volume-uniform one-link log slope. Along a cell gauge orbit,
+the signed response of a gauge-invariant cut restriction costs only
+its actual normalized mass times the smooth derivative budget
+\eqref{eq:ym-cutoff-gauge-probe}.
+For a physical cycle in the two-face tangency example, both matched
+partitions contain the same twelfth power of the collapsing width.
+Removing it before differentiation bounds the signed ratio through
+second order \eqref{eq:ym-cutoff-lens-factor}--\eqref{eq:ym-cutoff-lens-signed}.
+A transverse third cutoff gives an unbounded relative derivative
+even at regular held plaquettes with the exact outgoing kernel
+\eqref{eq:ym-cutoff-transverse-cusp}. The original sector mass
+pays the singular response in the one-link fiber
+\eqref{eq:ym-cutoff-transverse-weighted-signed}.
+Summing the original probabilities of the moving cutoff labels gives a
+volume-uniform squared-score bound under the actual third Wilson
+marginal \eqref{eq:ym-physical-label-fisher-third}. The same estimate
+in a fixed-retained core uses local occupation in its own law.
+For disjoint free masks and disjoint marked faces, their affine
+minimum shifts share one quadratic budget. At primitive flat
+retention the mixed shifts have a joint exponential moment under
+the actual full Haar complement
+\eqref{eq:ym-primitive-mixed-debit-actual-law}. A single held link
+can force a free plaquette into the transition with every outgoing
+row still mixed \eqref{eq:ym-single-pin-mixed-pressure}.
+In the actual three-kernel law, uniform exterior moments pay the
+mixed pressure of arbitrarily many prescribed masks with disjoint
+face marks. The full actual and reference divisors and the original
+mass-weighted signed terms enter
+\eqref{eq:ym-joint-mixed-pressure-product} and
+\eqref{eq:ym-joint-mixed-raw-signed}.
+A smooth outgoing alignment test certifies thermal relative roots.
+A localized exterior factor pays the mixed pressure pointwise on the broad
+guard and has a summable restoration Hessian
+\eqref{eq:ym-alignment-root-guard}--\eqref{eq:ym-alignment-restoration-row}.
+The remaining between-sector variance can be tested by one new cutoff
+given the preceding labels \eqref{eq:ym-sector-score-innovations}.
+The full pair law with shared labels gives a spatial estimate for that
+test at three kernels, with the original masses in the average
+\eqref{eq:ym-shared-label-covariance-row}.
+At fixed retained data the local Haar translation gives a summable
+score bound inside a thermal collar and a separate term for paths
+through its arbitrary exterior. On logarithmically buffered patches
+this pays the full-Haar signed reserve
+\eqref{eq:ym-local-exterior-score}--\eqref{eq:ym-local-exterior-signed}.
+The region transfer sum extends the fixed-data reserve to an
+arbitrary number of separated exterior regions. Resolving their
+rough witnesses in the original average gives a signed reserve
+without geometric restrictions on the exterior
+\eqref{eq:ym-separated-exterior-signed}--\eqref{eq:ym-averaged-exterior-signed}.
+On a fixed reverse fiber whose free current roots all lie under a
+thermal guard, the full winding source has a centered likelihood
+cost proportional to the number of free current roots, independent
+of the source volume. The exact minimum shift is necessary even
+with one free current link at flat retention
+\eqref{eq:ym-source-fibre-likelihood}--\eqref{eq:ym-one-root-source-likelihood}.
+With additional unobserved current links the source likelihood is a
+ratio of pinned marginals. A thermal annulus screens this ratio
+through four ordered responses, uniformly over distant source
+selections. The exact minimum profile has a separate finite-difference
+bound that allows changes of minimizing branch
+\eqref{eq:ym-hidden-source-profile-likelihood}--\eqref{eq:ym-hidden-source-minimum-screen}.
+
+\paragraph{Dense and separated regions.}
+On fully integrated periodic tori with \(L^8\theta\) sufficiently
+small, a single inward move on each holonomy branch restores
+all the original cutoffs at once. This bounds the softened path
+partition and the inverse slack moment on a growing range of
+wrapping volumes \eqref{eq:ym-periodic-slack-bound}.
+At flat retention a local cost comparison also restores cutoffs
+at arbitrary volume and erasure size on a fixed small interpolation
+square. It covers the entire interpolation for families with
+homogeneous erasure guards \eqref{eq:ym-local-erasure-softening}.
+For the dense parity family a gauge-covariant trial fills each
+erased link from the exterior by at most five ordered links. The
+actual/reference quotient with that trial admits a local bad-seed
+bound with the good cuts present, including four ordered contacts
+\eqref{eq:ym-detour-bad-activity}. The incoming detour ratio
+has a supported factorization, with a small long-bond row and
+a local cost for each short group
+\eqref{eq:ym-detour-supported-interface}.
+At flat retention the actual sourced signed reserve survives a dense
+cut and separated detour components with logarithmic guards
+\eqref{eq:ym-dense-cut-positive-reserve}--\eqref{eq:ym-sparse-signed-comparison}.
+The separated comparison integrates the exterior over its exact law
+and permits rough free fields outside the guards.
+The joint interpolation before the older integral needs only the
+physical side cuts used to bound each detour, and allows their
+stencils to overlap \eqref{eq:ym-side-cut-signed-reserve}.
+An aligned reset on a current region gives a pointwise normalized
+birth bound at the uncut regional reference with its actual trial
+multiplier \eqref{eq:ym-regional-reset-marked}. It uses small thermal
+current pins in a logarithmic halo and retains arbitrary distant values.
+On the same pin class, imposing any set of fixed one-link caps preserves
+spatial covariance decay in the exact regional reference. The change
+in the long-path log normalization on removing these caps carries both
+the winding tail and a thermal failure factor through four ordered
+spatial responses \eqref{eq:ym-regional-tail-mixed-cap-jets}.
+The covariance estimate also controls finite changes of separated pins
+over any fixed multiple of the thermal scale
+\eqref{eq:ym-regional-tail-pin-rectangle}.
+For changes of the free region itself, the four relative Haar partitions
+have a small spatial gluing error after subtracting their common
+quadratic reference \eqref{eq:ym-regional-domain-gaussian-error}.
+Restoring the angular caps with normalized window measures gives a
+connected reference ratio and restores the long terms in the regional activity
+\eqref{eq:ym-capped-window-tagged-row}--\eqref{eq:ym-capped-window-restored-activity}.
+
+\paragraph{Moving centers and connected supports.}
+At flat retention the padded joint precision gives the actual covariance
+and its held-source mean with free-mask and retained-link supports at
+the frozen spatial rate
+\eqref{eq:ym-mask-joint-precision}--\eqref{eq:ym-mask-joint-mean}.
+For globally regular curved retention a common adjoint path
+gives a small supported defect of the actual short Hessian.
+The corrected inverse gives its affine shift, and its
+exact short group cost has a uniform quadratic bound about the
+actual center \eqref{eq:ym-curved-reference-group-barrier}.
+That bound pays joint angular failures about this center
+under the full curved reference with its literal normalizer
+\eqref{eq:ym-curved-reference-shell-pattern}.
+An exponentially summable positive array compares the center's
+curvature with retained curvature and the held exterior.
+The actual second generated Wilson marginal pays these fractional
+local sources together with the integer-path insertion.
+The two-layer joint law also pays physical birth marks without
+retention restrictions and moving-center failures on globally regular
+retention with thermal pins
+\eqref{eq:ym-center-physical-curvature-load}--\eqref{eq:ym-center-actual-physical-birth}.
+At curved retention the connected cap normalization uses a common
+finite-support center and includes the remaining translation in
+the exact energy insertions. The expansion declares the support
+of the literal window denominators and keeps the frozen rate
+through four current-pin responses \eqref{eq:ym-moving-cap-tagged-row}.
+In the actual two-layer law the same construction bounds the change
+in log partition on removing all caps, on the globally thermal
+retained and held class \eqref{eq:ym-moving-cap-joint-restoration}.
+
+\paragraph{Three kernels and the reference divisor.}
+At three kernels a finite-read center keeps the physical cutoff stencil
+explicit, while touching angular windows restore the full Haar integral.
+The resulting supported normalization controls four responses of the
+compensated physical marks, including shared links, and yields a signed
+reserve for arbitrary selected current roots at globally regular next
+retention \eqref{eq:ym-three-window-tagged-row}--\eqref{eq:ym-three-kernel-actual-selected-reserve}.
+Removing the physical compensation retains the exact minimum debit
+\eqref{eq:ym-three-window-exact-mean-debit}.
+On the same globally regular next-field class the uncut actual and
+completed-reference normalizers now match after division by their
+common trial factor, with a small connected row through four thermal
+responses \eqref{eq:ym-joined-reference-denominator}. An explicit flat
+pair forces a raw bad-cell pattern with conditional probability tending
+to one \eqref{eq:ym-raw-kernel-mismatch}. The corresponding kernel
+deviation can be charged in the joint law.
+The raw regional quotient, including four ordered responses,
+and the exact minimum debit have a price under the actual
+exterior average on the thermal event
+\eqref{eq:ym-averaged-raw-regular-quotient}--\eqref{eq:ym-averaged-raw-regular-jets}.
+
+\paragraph{Long-range response of a forward mark.}
+In the forward collar, all held plaquettes can lie on the good plateau
+while the same completed-reference quotient has zero birth rate on
+the \(p^2\) scale, including two adjoining cells
+\eqref{eq:ym-global-plateau-no-price}. The reference source debit
+has order \(p^2\) on some plateau boundaries and long-range mixed
+response on others \eqref{eq:ym-regional-debit-lower}--\eqref{eq:ym-regional-debit-mixed}.
+At the first generated step, a single original bad-cell insertion
+has an algebraic mixed response to opposite pin planes of a free
+slab, with all held plaquettes strictly in the good plateau.
+The exact marked reference carries the same response, with a small
+signed difference through four thermal pin rotations
+\eqref{eq:ym-forward-marked-physical-rectangle}--\eqref{eq:ym-forward-marked-reference-four}.
+
+\paragraph{Boundary comparisons.}
+At Wilson entry, the coherent fixed-cavity limit measures the exact
+boundary partition cost. Carrying that ratio pays four ordered sector
+responses, as in \eqref{eq:ym-regional-flux-cost} and
+\eqref{eq:ym-regional-flux-paid-jets}.
+At the first actual generated step, local tempering gives a
+same-variable boundary partition ratio with a sourced exterior
+second moment \eqref{eq:ym-regional-tempering-debit}.
+When the next retained field and the held current roots are regular,
+the exact reverse ratio has a small residual after its moving minimum
+and determinant are charged. Its four ordered held responses and
+mixed tempering edits have spatial bounds
+\eqref{eq:ym-rooted-tempering-jets}--\eqref{eq:ym-rooted-tempering-overlap}.
+The full Haar fluctuation pressure on that regular fiber has a
+connected expansion at the true group minimum. Its exact cap
+comparison includes overlapping sets of angular restrictions
+\eqref{eq:ym-protected-cold-cap-debit}--\eqref{eq:ym-protected-cold-cap-overlap}.
+The same method controls literal physical good-cell restrictions
+where the frozen cutoff is safely above the center chord
+\eqref{eq:ym-protected-physical-debit}--\eqref{eq:ym-protected-physical-overlap}.
+
+\paragraph{Overlapping regions and averaged bounds.}
+Under the actual sourced pair average the relative boundary
+normalization and its four current-pin responses have spatial
+bounds even across rough components
+\eqref{eq:ym-paired-rough-relative-charge}--\eqref{eq:ym-paired-rough-four-jets}.
+The lifted matched reference on the joint older and current
+variables can have exponentially large second moments in both
+directions \eqref{eq:ym-rough-two-sided-square-no-go}.
+A regular annulus gives a four-response bound for larger excursions
+in both levels on the same free variables \eqref{eq:ym-annular-strong-birth}.
+In one common guard a shared source uses the union of the selected faces.
+Its exact reference debit has a second moment under the actual exterior
+law. The reference match and the resulting price at the original cutoff
+keep four ordered responses
+\eqref{eq:ym-shared-source-denominators}--\eqref{eq:ym-shared-source-averaged-price}.
+On a winding mask and on a large contractible cube, the two-source
+log normalization has a power-law lower bound at flat pins
+\eqref{eq:ym-winding-source-entropy}, \eqref{eq:ym-cube-source-entropy}.
+Free outgoing rows leave the shared Gaussian determinant after separate
+costs and classical minima have been removed. The trace budget
+\eqref{eq:ym-source-cross-trace} pays its unweighted two-source row.
+With overlapping guards the varying-trial estimate
+\eqref{eq:ym-second-varying-trial-denominator}--\eqref{eq:ym-second-varying-trial-cutoff}
+pays the original current cutoff through four ordered responses in the
+actual outgoing average. The uncut reference retains the other current
+links at their integrated values when resetting the marked reads.
+The certified negative trial in \eqref{eq:ym-second-reverse-trial-cost}
+forces a volume-order reverse normalization at flat outgoing retention.
+The rough reference bulk localizes to a cube while its actual marked
+activity has the four-response bound \eqref{eq:ym-second-reverse-activity}.
+At regular fixed retention, the paired comparison keeps this pressure
+and its winding factors in the uncut denominator. The weighted mixed
+source response has spatial decay through four ordered outgoing slots
+\eqref{eq:ym-arbitrary-reset-connection}--\eqref{eq:ym-averaged-reset-source-jets}.
+A tapered local completion preserves the thermal order of the
+plaquette chords. Comparing the exact normalized score and contact
+expectations then gives a signed reserve on one thermal patch
+\eqref{eq:ym-thermal-patch-reserve}, allowing arbitrary retained
+and held values beyond its guard.
+Under the actual shared retained and pin law, the bad-site
+occupation bound also permits replica switching with rough
+retention. The result gives discarded covariance at each of the
+first two averaged steps and an expected signed Hessian bound
+\eqref{eq:ym-first-two-averaged-discard}--\eqref{eq:ym-averaged-signed-reserve}.
 
 \end{document}

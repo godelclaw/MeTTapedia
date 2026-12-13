@@ -17,6 +17,25 @@ replacing false finite-coordinate bridges by quotient-compatible hypercubic and
 boundary-cochain constructions. They are not claims about content already
 present in v14.
 
+### Relation to the physical box test
+
+[Appendix K of the paper](../../../../../papers/benxiv/goertzel_ym.pdf#page=936)
+gives an analytic sufficient condition on the original Wilson law.
+[CompactTransferGap.lean](CompactTransferGap.lean) supplies the cubic-slice
+transfer kernel, symmetry, compactness and Wilson cycle integral. Its
+uniform gap theorem assumes strong coupling. The paper derives a separate
+conditional estimate on every larger even cube from
+`16 log Z(n) - log Z(2n) ≤ 2^(-14)` at fixed bare coupling.
+The interpolation between periods, reflected-pair estimate and comparison
+of scalar normalizations on two histories are manuscript arguments.
+No Lean theorem here supplies the weak-coupling box bound.
+
+The [opening comparison](../../../../../papers/benxiv/goertzel_ym.pdf#page=5)
+distinguishes the local development from the external continuum
+constructions. Neither the order of limits nor the field normalizations
+are interchangeable. The [fixed-depth guide](../../../../../papers/benxiv/goertzel_ym.pdf#page=942)
+identifies the retained and integrated variables for each comparison.
+
 Current status:
 
 - The actual full-cell SU(2) kernel now has proved positive continuous
