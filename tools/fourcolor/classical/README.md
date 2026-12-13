@@ -1,5 +1,21 @@
 # Classical Four Colour sources and compression baseline
 
+## What a pentagonal strip remembers
+
+Across seven or more successive bands, two proper ordered five-rings
+extend jointly exactly when they induce the same pairing of the four
+colours. Read any cyclic x,y,x and pair x with y. Three states suffice
+and all three are necessary. Six bands can fail.
+
+The [native reduction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveRingNative.lean)
+keeps the original registration at both caps. Given the embedded cells
+and n ≥ 6 interior rows, it deletes all n rows, saves 30n darts and
+lifts every smaller colouring. The [companion proofs](../micromath/README.md)
+include a witness generator, the full Lean audit and local Micromath
+checks. Geometric supply of a chart remains a separate obligation.
+Classical counts stay at 633 coverage entries, 473 original certificates
+and 32 rules.
+
 ## Exact hole counts from a repeating pair of rows
 
 On every five-column capped cylinder with **h ≥ 2 rows**, the smallest

@@ -57,6 +57,8 @@ theorems stated below. Both now accept a reduction by forced colours
 from a retained triangle. Section~\ref{sec:five-band-minimum} gives a
 family where the number of required sites grows without bound, even
 though the construction uses just a repeated pair of rows and a cap rule.
+Section~\ref{sec:five-ring-return} explains the shift and proves that
+three colour pairings give the exact interface across seven or more bands.
 
 The earlier cap, corridor and palette constructions remain available on
 their stated domains. A minimum connected defect region has an exceptional
@@ -1299,6 +1301,123 @@ with a three-colourable remainder. Other kinds of reduction can operate
 under different constraints. In particular this lower bound permits
 successive local operations that change the map between steps.
 
+\subsection{What survives across a pentagonal strip?}
+\label{sec:five-ring-return}
+
+A band joins successive ordered rings $a,b$ by making $b_i$ adjacent to
+$a_i$ and $a_{i+1}$. All subscripts are cyclic. We can now answer two
+different questions. What forces the shift in the minimum construction?
+And if we allow all four colours everywhere, what does one end need to
+know about the other?
+
+\paragraph{Why the shift is forced.}
+Take three successive rings $a,b,c$. Suppose both $a$ and $c$ omit the
+same colour $d$. Then $c_i=a_{i+1}$, regardless of how often $b$ uses $d$.
+For example, both paths below have the same exit.
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+\mathtt{01012}&\longrightarrow&\mathtt{23201}&\longrightarrow&\mathtt{10120}\\
+\mathtt{01012}&\longrightarrow&\mathtt{23203}&\longrightarrow&\mathtt{10120}
+\end{array}
+\]
+To see why, two consecutive entries of $b$ must avoid $d$. Otherwise
+membership in $d$ would alternate around an odd cycle. The two triangles
+there force three consecutive entries of $a$, with unequal outer entries.
+Consider the edge between the two remaining unknowns. If the middle-ring
+vertex on that edge has colour $d$, its two neighbours avoid $d$ and
+force the unknowns from opposite sides. Otherwise the unknowns must use
+the remaining two colours, and their unequal anchors determine the order.
+Thus $b$ has at most one predecessor omitting $d$. Both $a_i$ and
+$c_{i-1}$, read as words in $i$, are such predecessors.
+
+After rotation $a$ reads $xyxyz$ for distinct $x,y,z$. The middle ring
+$zdzxy$ works. It is the only one with at most one $d$, since its first
+three entries must alternate between $z$ and $d$. On $2m+1$ rows with
+both poles coloured $d$, a minimum colouring spends just $m$ occurrences
+on rows. Leave out any even-indexed row and pair the rows on either side.
+Each pair needs a hit, so the omitted row has none. Every odd-indexed
+row therefore has exactly one. This proves that the first ring determines
+the entire minimum colouring under these pole conditions.
+
+Width matters. On seven columns the valid chain
+$\mathtt{0102012}\to\mathtt{3231231}\to\mathtt{0120102}$ violates the shift
+although both ends omit 3.
+
+\paragraph{The conserved pairing.}
+Every proper five-ring has a consecutive $xyx$, since a repeated colour
+must occur at cyclic distance two. Pair $x$ with $y$ and the remaining
+two colours with each other. Two readings one step apart give the same
+pair. Two readings starting two steps apart would give equal adjacent
+colours across the wrap. Thus exactly one of
+$01\mid23$, $02\mid13$, $03\mid12$ is selected.
+
+Replace each colour by its side of this partition. A triangle must see
+both sides. The three equal bits in $xyx$ force two opposite bits on the
+next row. If neither adjacent bit extends this pair to a triple, the
+two remaining bits of the first row must lie on the opposite side from
+$xyx$. Their edge forces the last bit needed for a triple on the second
+row. Such a triple must be another echo, so the pairing persists.
+
+\begin{theorem}
+Across seven or more bands two proper ordered five-rings extend together
+if and only if their pairings agree. All three pairings are needed for
+exact extension decisions. Seven is sharp.
+\end{theorem}
+
+\begin{proof}
+Describe a four-colour row by the start of $xyx$ and its ordered frame
+$(x,y,z,w)$, so it reads $xyxzw$. For a fixed pairing there are
+$5\cdot 2\cdot2\cdot2=40$ such positions. The following moves suffice.
+An offset advances the starting column in the next row.
+\[
+\begin{array}{c|c|l}
+\text{input}&\text{offset}&\text{next frame}\\\hline
+xyxzw&0&(w,z,x,y)\\
+     &2&(y,x,z,w)\text{ or }(y,x,w,z)\\
+     &4&(z,w,y,x)\\
+xyxyz&0&(z,w,x,y)\text{ or }(w,z,x,y)
+\end{array}
+\]
+Each move respects every edge. Start at offset zero and apply the moves,
+merging identical positions after each band. For $xyxzw$ the successive
+set sizes are $4,10,19,28,36,40$. For $xyxyz$ they are
+$2,8,16,24,32,40$. Lean checks inclusion of every position at step six.
+Every final ring has a four-colour predecessor with the same pairing,
+by reversing an allowed outgoing band and shifting once. This supplies
+the seventh band and induction to all greater lengths.
+
+Each pairing is realized. Testing against its own ring distinguishes it
+from the other two. For sharpness take $\mathtt{01012}$ and
+$\mathtt{20323}$. Under $01\mid23$ the first has four consecutive entries
+on side $01$ starting at column zero, the last has four on side $23$
+starting at column two. Three triangle steps inward shrink each run
+from four to one, switching sides at each step. With six bands the two
+runs demand opposite sides at column zero of the middle ring.
+With seven bands one complete witness is
+\[
+\mathtt{01012}\to\mathtt{32301}\to\mathtt{01232}\to\mathtt{20103}
+\to\mathtt{12320}\to\mathtt{31012}\to\mathtt{03201}\to\mathtt{20323}.
+\]
+\end{proof}
+
+\paragraph{Two uses of the same law.}
+In an arbitrary common exterior, seven bands can replace any longer
+strip with exactly the same extendible exterior colourings. When the ends
+belong to separate pieces, at most one colour swap on the far piece aligns
+the pairings. In a spherical chart as in
+Section~\ref{sec:native-band-current}, reduction needs only the direction
+from smaller to larger. Even a single band forces the pairing to agree.
+Delete all $n\geq6$ interior rows and join the cap boundaries by a
+single band, keeping their indices fixed. Every colouring lifts, fixing every cap vertex, and the
+smaller sphere has $30n$ fewer darts. The chart must still be found.
+
+The Lean proofs are in \path{FiveRingChain}, \path{FiveRingTransport},
+\path{FiveRingComposition} and \path{FiveRingNative}. The companion
+\href{../../tools/fourcolor/micromath/README.md}{Micromath replay}
+checks local Boolean laws, routing and the sharp obstruction. Lean
+supplies the unbounded induction, graph interpretation and spherical
+reconstruction.
+
 \section{Why the forest lift fails, and what a connected region repairs}
 \label{sec:connected-region}
 
@@ -1635,6 +1754,7 @@ Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
 Original terminal & 15--72 vertices after short cuts, the wheel alternatives and midpoint recognition \\
 Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
+Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq6$ interior rows \\
 Whole recursive five/six theorem & Open \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule

@@ -1,0 +1,92 @@
+{
+  "clash": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "6db8279990dad1f73d80209f56a0ec63f7b6fc947346bba912f7b0d7dbfc185e",
+      "input.cnf": "8f84ff8f7e6a4d16cccd49c6d18f670ade52fe03978fe769d54eed4060012d26",
+      "proof.lrat": "43fb5ac5b5f5963cdcc807154e39f9d12b5101a1c683764bc321292196324c6c",
+      "proof.ump": "3827cb8f184199f874a5f16a8e6615593c65592845833fc5347356cdfecdbbd4"
+    }
+  },
+  "drift": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "05d97e03b66d69947caf00bd54944852b2011ebecf7cded28813e04649c4aa8c",
+      "input.cnf": "4170bf17cee3f6a4cf878b137756afb25cd123585195e5765593993180c9d1f6",
+      "proof.lrat": "265455acac10680e7995a9f21cc2155f416c1ff5e3c8c49587e051520875e546",
+      "proof.ump": "ba68b328d8981c4f88ce391371c764ae3a88d49a483d80967e401132152627ee"
+    }
+  },
+  "fork": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "8197ef5b111172769125be22c49c364d9f5cf839e272078ddd670300afdb6d5f",
+      "input.cnf": "08ff748657e5c1c6cd551847188cc573440c49c5f74a06e05cd1adeac22ca20b",
+      "proof.lrat": "cf2ba73bfb2692c6759292d82adb89b608def3f10be9169b88c7c2851eae4d77",
+      "proof.ump": "4d90e6386114c9ae3f24d66ba7df37a4bf5a671fe883fca6c71eff22bc0ea3d7"
+    }
+  },
+  "frame": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "ccef8e1996c60e20f863b3bcb1b6fa1e3b84092f6d667ec818d58a95b51e5cd7",
+      "input.cnf": "97a4e4abf41637d4170054ebc6dfd2ce143a625c038ddf857f0fe07ec1cefeda",
+      "proof.lrat": "936bd9dd28ffb1c07dce8bbed688dcf04621c436c30dd40d4bcfad36734990b0",
+      "proof.ump": "fe4ec18db560e63189e5af910045c16c2313e4a37308e4288ef605539c6d7678"
+    }
+  },
+  "build": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "260f2cb2d3ff7d5217beb4c90ef9524a9001e6ba523d05f99bb7762c6d79f516",
+      "input.cnf": "d35c64c51cc584ce247c346c271011d10b628f63c595cdcc2daf35f8a3bbfcd0",
+      "proof.lrat": "6d93e88ed6bac10431fd7f8b7f9f3f03ebc2a81a8aaf2c6907926cdb48fbcf49",
+      "proof.ump": "9529988e2f2d982cbad8c4f4cfb13d524cd33b519586a73511fb42d998a4a560"
+    }
+  },
+  "pairing": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "e2f995ece3c74fdeef0c8e5f4284e470636cb48eea7d19cdca7adc3f678da021",
+      "input.cnf": "3773ae035dde241fe5164e946b6e3f6333c4a93abc292b2132e061417902086d",
+      "proof.lrat": "e3e245e2fe99902205da9781edcffdbc1c8ad1b475c2d15d10177610b4cb1b9f",
+      "proof.ump": "0969b433ade996a8b22fc07cd31c2a043e4f80d3275eb6bc90e112fc4decfab2"
+    }
+  },
+  "short": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "386ff9df9ef926296ddc2a883820b6ab7c6344757552fb637060646386fde310",
+      "input.cnf": "9bfa32b04367cc0a28bce6a0e3f2722c20778f3aeabc43cff8ac4bcc9921844e",
+      "proof.lrat": "d01e6cbeb4413f0e94cdcc556de67d64898b9030023e4b6f20b136f0f60fe5c4",
+      "proof.ump": "bcb4677591600b87800f37b6db7438b6eef062d06f54d3afa584fe95e3e44f69"
+    }
+  },
+  "long": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "dc3973e674d68faa04e54741fd442c21329773afdc46370e6f57aa74bd8c62ae",
+      "input.cnf": "597709ba8a2e3969cbb8ab1d8d265d13c9307a4af800964732d1f286a3ffafe3",
+      "proof.lrat": "3b80fb94ab41e3ad8b492510c429aa9975717d12cd0fe5832f685cbd2d788064",
+      "proof.ump": "e67e172ad151bf447a909cec17eabe45fd4c54d9f783ce7ca252af3d279cb70e"
+    }
+  },
+  "six_bands": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "39508e3710347c9500842506c34d0dac40f07a01e106c6fca3ea04dec3754abd",
+      "input.cnf": "d51bbc5d4075f1f298c71438c15414b9a9e73011d2697e03bb0cc78ec34897e0",
+      "proof.lrat": "3c503b7f98467608491122c75ee2d458fdc75b8c0efb2e3334890c56535ee492",
+      "proof.ump": "edd07402e29be1ff4b4a1f5c87cd28b7d8ab7312259241ab08572f270c262a4c"
+    }
+  },
+  "seven": {
+    "both_checkers": "challenge disproven",
+    "sha256": {
+      "challenge.umd": "ad0efdca66fc2461988c670211f4361b937c822cf5a2d4f9dcd960729457d4bc",
+      "input.cnf": "8e9e96cce28e28615c40762f5fa090c11153147b54c55392cde1fa6a6d7de149",
+      "proof.ump": "fcaf634b56f8ec63471164a00cc289d36ba123b4c5e609a4b1eab8ee4679c0e0",
+      "words.model": "8c5f092f316abdef3c168b41a4f5dbe20c11f7d9ed242db696507ff72f051176"
+    }
+  }
+}
