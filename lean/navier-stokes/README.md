@@ -28,6 +28,32 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+## Using the independent results
+
+Each row is a separate pair of source files under `lean/mettapedia`.
+Each pair needs only Mathlib and its standard dependencies. Importing
+one leaves out the other pair, the NS audit and both external PDE libraries.
+
+| Import | Direct local dependency | Main result |
+| --- | --- | --- |
+| [`Mettapedia.Analysis.SparseDisk`](../mettapedia/Mettapedia/Analysis/SparseDisk.lean) | [`DiskHarnack`](../mettapedia/Mettapedia/Analysis/DiskHarnack.lean) | Center estimate from a superlevel length fraction |
+| [`Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect`](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/ShearTransportDefect.lean) | [`SignedFrequencyOrbit`](../mettapedia/Mettapedia/FluidDynamics/NavierStokes/SignedFrequencyOrbit.lean) | Exact orbit counts, multiplier ratio and divergence of the larger signed error |
+
+For example, the following checks either sign of the unit shift.
+
+```lean
+import Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect
+
+open Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect
+
+example (m n : ℕ) (hn : 2 ≤ n) (b : ℤ) (hb : |b| = 1) :
+    multiplier m ![n, b, 0] / multiplier m ![n, 0, 0] ≤ 1 / 4 :=
+  (multiplier_div_axis m hn hb).trans_le (ratio_le_quarter m n)
+```
+
+The restriction on `n` matters. At `n = 1` the shifted mode has two equal
+magnitudes and only 12 distinct signed permutations.
+
 ## What the shear test establishes
 
 The [opening calculation](../../papers/benxiv/goertzel_ns.pdf#page=3)
@@ -37,12 +63,14 @@ In the audited reconstruction the signed-permutation orbit size jumps from
 6 to 24. The multiplier on convection is at most 1/4. The actual convection
 is already divergence-free, so pressure cannot supply the missing part.
 
-[ShearTransportDefect](MettapediaNS/ShearTransportDefect.lean) checks the
-ratio and the signed error estimate in a real normed space. For convection
-of norm at least n/2, a bounded even chart remainder and an arbitrary odd
-term, the larger error on the two signs is at least 3n/8 minus the norm of
-the even remainder. The identification of the Fourier modes, the chart
-calculation and the fluid estimates are analytic.
+The [original import](MettapediaNS/ShearTransportDefect.lean) re-exports
+the same declarations. For convection of norm at least `n/2`, a bounded
+even chart remainder and an arbitrary odd term, the larger error on the
+two signs is at least `3n/8` minus the norm of the even remainder.
+`tendsto_signed_error` gives divergence along the full frequency sequence.
+The sign attaining the larger error may depend on the frequency.
+Identifying the Fourier modes with the fluid, estimating convection and
+bounding the chart remainder remain analytic steps.
 
 For the actual triangular solutions (U(y,t),0,V(x,y,t)), heat controls U
 and scalar advection-diffusion controls the x derivative of V. The heat
@@ -279,8 +307,22 @@ general time-integrated Serrin criterion.
 
 ## Sparse vorticity components and renewed amplification
 
+For a real harmonic function `f` on a disk of radius `r > 0` centered
+at `c`, continuous up to the boundary and bounded above there by `M`,
+take any slice `γ` with `‖γ(x) − c‖ ≤ |x|` for `|x| < r`. Suppose the
+set of these parameters with `f(γ(x)) > a` has length at most `2rδ`,
+where `0 ≤ δ < 1`. Then `Mettapedia.Analysis.harmonic_center_deficit_of_sparse`
+gives
+
+```text
+(1 − δ)(M − a) ≤ (1 + δ)(M − f(c)).
+```
+
 [`SparsenessAnalyticContraction`](MettapediaNS/SparsenessAnalyticContraction.lean)
-proves a nonsharp sparse-slice contraction from Mathlib's Poisson formula.
+applies this to the real part of an analytic component. With `M = 65A/64`,
+`a = A/2` and `δ ≤ 15/16`, the inequality gives `f(c) ≤ 991A/992`.
+The periodic theorem uses the strict condition `δ < 15/16`.
+
 [`PeriodicSparsenessContinuation`](MettapediaNS/PeriodicSparsenessContinuation.lean)
 applies it to the actual periodic NS vorticity. Compatible signed component
 slices at running maxima above one original threshold `B` give a component

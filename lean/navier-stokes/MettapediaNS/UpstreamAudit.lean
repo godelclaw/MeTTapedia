@@ -280,14 +280,23 @@ import MettapediaNS.CIVStandardMeanBounds
 /-!
 # Direct upstream dependency audit
 
-These declarations are imported from the pinned upstream package. Their
-proofs are not copied or reimplemented. The audit does not assert that the
-hypotheses of these estimates have been established for arbitrary-data
-unforced Navier–Stokes solutions.
+This audit checks declarations from the pinned upstream packages and the
+local results that use them. The hypotheses of the conditional estimates
+remain separate obligations for arbitrary unforced Navier–Stokes data.
 -/
 
+#print axioms Mettapedia.FluidDynamics.NavierStokes.signedOrbit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.image_signedOrbit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.card_signedOrbit_axis
+#print axioms Mettapedia.FluidDynamics.NavierStokes.card_signedOrbit_pair
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.multiplier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.ratio
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.multiplier_div_axis
 #print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.ratio_le_quarter
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.norm_le_max_norm_add_norm_sub
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.multiplier_error_le_max
 #print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.signed_lower_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.tendsto_signed_error
 #print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.unbounded_signed_error
 
 #print axioms NavierStokesR3.Comparison.riesz_commutator_eq_heatKernel
@@ -3492,6 +3501,10 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DirectionCoherenceContinuation.periodicStatementB_of_directionLipschitzAbove
 
 /-! Sparse signed components, bounded analytic slices, and actual periodic continuation. -/
+#print axioms Mettapedia.Analysis.harmonic_le_mul_center
+#print axioms Mettapedia.Analysis.harmonic_le_mul_center_of_norm_le
+#print axioms Mettapedia.Analysis.exists_le_of_superlevel_volume_le
+#print axioms Mettapedia.Analysis.harmonic_center_deficit_of_sparse
 #print axioms MettapediaNS.SparsenessAnalyticContraction.LineSparse
 #print axioms MettapediaNS.SparsenessAnalyticContraction.exists_low_point_of_lineSparse
 #print axioms MettapediaNS.SparsenessAnalyticContraction.harmonic_le_thirtyOne_mul_center
