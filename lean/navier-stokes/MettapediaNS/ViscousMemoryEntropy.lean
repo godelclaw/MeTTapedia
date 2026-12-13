@@ -1,5 +1,9 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Entropy and orientation costs of retained viscous memory

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # A global initial bound for a gradient-corrected stretching rate
