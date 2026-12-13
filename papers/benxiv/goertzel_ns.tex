@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{November 23, 2026}
+\date{December 13, 2026}
 
 \begin{document}
 \maketitle
@@ -62,6 +62,13 @@ geometry and control of complete histories. No unconditional arbitrary-data
 regularity theorem on either domain is established here. The central question
 is whether surrounding unforced fluid can indefinitely recreate dangerous
 stretching, and what finite original resource pays for its renewal.
+
+A shear moving a transverse wave separates the reconstruction question
+from the regularity question. The proposed group-heat reconstruction
+changes the quadratic transport coefficient by a frequency-dependent
+factor at most $1/4$. The actual triangular flows admit an all-time
+integrated vorticity bound and a uniform pathwise deformation bound
+from their initial data.
 
 Local evolution, uniqueness, pressure reconstruction and domain-specific
 continuation implications are checked in Lean. A conditional robust
@@ -97,6 +104,177 @@ must retain.
 \tableofcontents
 \clearpage
 
+\section*{One shear, two evolution laws}
+\phantomsection
+\addcontentsline{toc}{section}{One shear, two evolution laws}
+\label{sec:shear-diagnosis}
+
+A horizontal shear carries a vertical wave. In the actual fluid the shear
+moves the wave without receiving any force back from it. This gives
+an all-time bound on vorticity and deformation at arbitrary amplitude.
+The same input tests the proposed reconstruction from group heat.
+At each sufficiently large frequency, at least one sign gives the
+wrong initial acceleration.
+
+\paragraph{The test.}
+Use normalized volume on the $2\pi$ torus, $m\ge5$ an integer, and
+$n\ge2$. Put $\varepsilon_n=(1+n^2)^{-m/2}$. Both $u_n$ and $-u_n$ are
+smooth mean-zero solenoidal data, with
+\[
+ u_n=(\sin y,0,\varepsilon_n\sin nx),\qquad
+ B_n=(u_n\cdot\nabla)u_n=(0,0,n\varepsilon_n\sin y\cos nx).
+\]
+The output $B_n$ is solenoidal. Pressure cannot change its coefficient.
+In the mean of the two initial velocity derivatives the viscous terms
+cancel and the actual Navier--Stokes answer is $-B_n$.
+
+Let $\Pi$ project onto mean-zero solenoidal fields. In the reconstruction
+of v7, Appendix C.5.5, Step~2, the trigonometric frame covariance $K$
+acts on $k^\perp$ for $k\ne0$ by the scalar
+\[
+ \lambda(k)=\frac{c_m}{N(k)(1+|k|^2)^m},\qquad c_m>0 ,
+\]
+where $N(k)$ counts distinct signed permutations of $k$.
+The quadratic term derived below is
+$-K\Pi[(u\cdot\nabla)K^{-1}u]+C_\kappa(u)$ for a fixed chart $\kappa$.
+Only the vertical wave is differentiated here. The shear shifts its
+input frequency $(n,0,0)$ to $(n,\pm1,0)$ and their negatives. The
+first orbit has $3\cdot2=6$ members and the second has
+$3\cdot2\cdot4=24$. Thus the reconstructed coefficient relative to
+the correct one, before the chart term, is
+\[
+ r_n=\frac{\lambda(n,1,0)}{\lambda(n,0,0)}
+     =\frac14\left(\frac{1+n^2}{2+n^2}\right)^m\le\frac14.
+\]
+Parseval gives $\|u_n\|_{H^m}^2=2^{m-1}+1/2$ and
+$\|B_n\|_{H^m}=\tfrac n2((2+n^2)/(1+n^2))^{m/2}\ge n/2$.
+Put $C_n=C_\kappa(u_n)$ and let $L_n$ denote any odd contribution to
+the error, including any linear error in viscosity. Averaging the two
+residuals and applying the triangle inequality gives
+\[
+ \max_{\pm}\|(1-r_n)B_n+C_n\pm L_n\|_{H^m}
+ \ \ge\ 3n/8-\|C_n\|_{H^m}.
+\]
+The chart term is bounded uniformly in $n$. Hence even a fixed small
+rescaling of this pair defeats exact identification. The Lean module
+\texttt{MettapediaNS.ShearTransportDefect} proves the multiplier bound,
+this signed norm estimate and unboundedness under the stated norm
+bounds. The Fourier reduction and chart analysis are analytic.
+
+The discrepancy comes from a discrete change of orbit size. Dropping
+the orbit divisor would make this particular ratio tend to one.
+That observation gives no identification theorem for a different frame.
+
+\clearpage
+\paragraph{Where the multiplier enters.}
+For a smooth probe $X$, differentiate $F(g\circ\exp(\tau X))$ at
+$\tau=0$ to define $D_X F(g)$. The covariance is
+$Kv=\sum_i E_i\langle E_i,v\rangle_2$. At each mode the two transverse
+polarizations sum to the transverse projection. The paired sine and
+cosine norms and the enumeration of opposite modes give the common
+factor $c_m$, leaving the squared frequency and orbit weights above.
+Write $A=K^{-1}$ and $\langle u,v\rangle_A=\langle Au,v\rangle_2$
+on smooth inputs. Its completion has a norm equivalent to $H^m$ since
+$1\le N(k)\le48$.
+
+Use the displacement chart $\kappa_0(g)=\Pi(g-\mathrm{id})$ on the
+mean-zero displacement slice. Indeed, the volume equation
+$\det(I+Dd)-1=0$ for displacement $d$ takes values in mean-zero
+$H^{m-1}$ by change of variables. Its derivative at zero is divergence,
+invertible on the gradient summand by Poisson inversion. The implicit
+function theorem gives the chart. The mean displacements of composing
+volume-preserving lifts add. Flows of mean-zero fields preserve this
+slice by the same change of variables.
+
+Normalize any fixed $C^2$ chart to have derivative $I$ at the identity.
+Write $\mathcal B=D^2(\kappa\circ\kappa_0^{-1})(0)$.
+The initialization on the cutoff plateau has germ
+$W^u=\ell_u\circ\kappa$. The matching condition
+$\operatorname{Ev}(W^u)=-\sum_i D_{E_i}W^u(\mathrm{id})E_i=u$
+forces $\ell_u(X)=-\langle u,X\rangle_A$. For smooth probes,
+differentiating $\exp(sY)\circ\exp(\tau X)$ gives
+\[
+ D_YD_X W^u(\mathrm{id})
+ =\ell_u\big(\Pi[(X\cdot\nabla)Y]+\mathcal B(Y,X)\big).
+\]
+Along this smooth curve the first differential varies in the $H^m$
+dual norm since multiplication by $D\exp(sY)$ varies smoothly there.
+The covariance gives a bounded map from that dual to the square-summable
+frame coefficients, so the Hilbert product rule applies to
+$\Gamma(W)=\sum_i |D_{E_i}W|^2$. Pairing
+$Q_\kappa=\operatorname{Ev}(-\Gamma(W^u)/2)$ with $Y$ gives
+\[
+ \begin{aligned}
+ \langle Q_\kappa,Y\rangle_A
+ &=D_Y(\Gamma(W^u)/2)(\mathrm{id})\\
+ &=\langle Au,(u\cdot\nabla)Y\rangle_2+
+   \langle u,\mathcal B(Y,u)\rangle_A .
+ \end{aligned}
+\]
+Integration by parts in the first term yields the weighted transport
+above. The second defines $C_\kappa(u)$ by Riesz representation with
+$\|C_\kappa(u)\|_{H^m}\le c_\kappa\|u\|_{H^m}^2$.
+This calculation concerns the initial generator. It uses no assumption
+about a late-time singularity or a bound on the group heat flow.
+
+\clearpage
+\paragraph{An all-time estimate for the actual fluid.}
+Take arbitrary smooth mean-zero periodic $U_0(y)$ and $V_0(x,y)$.
+The triangular velocity $u=(U,0,V)$ solves unforced Navier--Stokes
+with constant pressure exactly when
+\[
+ U_t=\nu U_{yy},\qquad V_t+U V_x=\nu\Delta_{x,y} V .
+\]
+Heat evolution followed by linear parabolic evolution gives a smooth
+solution on every finite interval. Smooth uniqueness identifies it
+with every prefix from this datum. Set
+\[
+ A_j=\nu^{-1}\sum_{l\ne0}\frac{|\widehat U_0(l)|}{|l|^j}
+ \quad(j=1,2),\qquad
+ B=\nu^{-1}\sum_{k\ne0}\frac{|\widehat V_0(k)|}{|k|}
+       +\nu^{-1}C_* A_2\|\partial_x V_0\|_\infty ,
+\]
+where $k\in\mathbb Z^2$ and
+$C_*=\sqrt\pi+\sum_{k\ne0} e^{-|k|^2}/|k|$.
+The heat multipliers give $\int_0^\infty\|U_y\|_\infty\le A_1$
+and $\int_0^\infty\|U\|_\infty\le A_2$. Since $U$ is independent of
+$x$, $V_x$ solves the same scalar equation as $V$. The maximum principle
+therefore bounds $\|V_x(t)\|_\infty$ by $\|\partial_x V_0\|_\infty$.
+
+For the periodic heat kernel $G_s$ of $\Delta_{x,y}$, normalized for
+convolution, $\int_0^\infty\|\nabla G_s\|_1\,ds\le C_*$. Up to time one
+periodize the planar Gaussian, whose gradient has integral norm
+$\sqrt\pi/(2\sqrt s)$. After time one integrate the absolute Fourier
+series term by term. Apply Duhamel's formula with source $-UV_x$.
+The initial heat term costs the first sum in $B$. Integrating the
+source contribution in time, Tonelli's theorem bounds it by
+$(C_*/\nu)\int_0^\infty\|UV_x\|_\infty$. Hence
+\[
+ \int_0^\infty\|\nabla V(t)\|_\infty\,dt\le B,\qquad
+ \int_0^\infty\|\operatorname{curl}u(t)\|_\infty\,dt\le A_1+B,
+\]
+using $\operatorname{curl}u=(V_y,-V_x,-U_y)$. In the opening example
+both signs have $A_1=A_2=1/\nu$ and
+\[
+ B=\frac{\varepsilon_n}{\nu n}+
+     \frac{C_* n\varepsilon_n}{\nu^2}.
+\]
+Thus at fixed $\nu$ these actual flows have a common bound even as the
+reconstruction errors grow without bound in $H^m$.
+
+For the flow with common additive Brownian noise $\sqrt{2\nu}\,dW_t$,
+differentiate in the initial label. The noise cancels from this derivative.
+The horizontal Jacobian is a shear with off-diagonal entry
+$\int_0^t U_y(s,Y_s)\,ds$ of magnitude at most $A_1$.
+The bottom row changes from $(0,0,1)$ at rate bounded in Euclidean norm
+by $(1+A_1)\|\nabla V(t)\|_\infty$. Thus at every label and time the
+operator norm of the full Jacobian is at most $(1+A_1)(1+B)$, also
+at the random inverse label. The argument works pathwise for any
+continuous additive driving path. These are analytic bounds. They use
+the absence of a return from $V$ into $U$, the specific property that
+prevents this family from repeatedly rebuilding the parent shear.
+
+\clearpage
 \section*{Current proof map: the critical history remains unpaid}
 \addcontentsline{toc}{section}{Current proof map: the critical history remains unpaid}
 \label{sec:november-proof-map}
@@ -429,30 +607,38 @@ enstrophy density; this critical bill has an $a^{-1}$ density. Its
 additional half-power remains unpaid.
 
 \paragraph{Scope of the general claim.}
-Any finite reserve that pays enough stretching for continuation on every
-actual history would imply arbitrary-data regularity. A verified
-unforced collapse would refute that claim. The conditional continuation
-theorems and finite allowances for particular contributions or families
-apply under their existing hypotheses.
+For a fixed datum and horizon, existence of a common finite vorticity
+integral bound on all smooth prefixes is equivalent, in the indicated
+strong uniqueness classes, to smooth existence through that horizon.
+The continuation criteria give the forward implication. For the reverse
+one, uniqueness identifies every prefix with a restriction of that
+solution. The integral on the full compact interval is finite and
+dominates the shorter integrals. This reverse argument uses the future
+solution, so it supplies no independent estimate from the initial data.
+A family of increasingly large finite integrals for different data does
+not settle the fixed-datum question.
 
 \clearpage
-\section*{A conditional obstruction from unforced collapse}
+\section*{A similarity test for the signed history}
 \phantomsection
-\addcontentsline{toc}{section}{A conditional obstruction from unforced collapse}
+\addcontentsline{toc}{section}{A similarity test for the signed history}
 \label{sec:announced-collapse-obstruction}
 
-Alp\"oge and Buckmaster's \emph{Finite-time blow-up for the Navier--Stokes
-equations} announces collapse for the ordinary unforced equations on
-$\mathbb R^3$ and $\mathbb T^3$. Theorem~1.1 starts from an exact nonzero
-smooth backward similarity profile, periodic up to an orthogonal
-isometry and satisfying the spatial decay in (1.3). It yields actual
-smooth unforced histories from compactly supported data on $\mathbb R^3$
-and smooth periodic data on $\mathbb T^3$. We use these histories
-conditionally. As of November~22,~2026, the public package lacks the
-profile certificate and its interval check. Its November~20 cell-layer
-patch had yet to be rebuilt when the package was assembled.
-\href{https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/paper/finite-time-blow-up-navier-stokes.pdf}{Preprint, Theorem~1.1 and Section~7.}
-\href{https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546}{Pinned package.}
+The balance below applies to actual smooth prefixes on both domains.
+The later similarity calculation tests a prescribed asymptotic law.
+No existence claim for that law enters our results.
+Alp\"oge and Buckmaster's November~20 preprint
+\emph{Finite-time blow-up for the Navier--Stokes equations} separates
+localization from an exact similarity profile (Theorem~1.1) and the
+construction of such a profile from certificate inequalities
+(Theorem~7.1). On December~13,~2026, the
+\href{https://courant.nyu.edu/~tristanb/publications/}{author's bibliography}
+listed a preprint. The
+\href{https://github.com/tristanbuckmaster/navier-stokes/tree/ad53419de079eb8f95f60313473374624a348546}{public package}
+included the \href{https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/paper/finite-time-blow-up-navier-stokes.pdf}{paper}
+and the Lean reduction. It lacked the numerical certificate and the
+interval computation for Appendix~B. The final cell-system theorem
+in \href{https://github.com/tristanbuckmaster/navier-stokes/blob/ad53419de079eb8f95f60313473374624a348546/lean/Solution.lean}{\texttt{Solution.lean}} takes \texttt{CellSystemCondition} as a premise.
 
 \paragraph{A signed integral for the generated vorticity.}
 On an actual smooth finite-energy unforced prefix with the stated
@@ -487,13 +673,29 @@ datum and $q_0$ bounds $|M|/(q_0+Q)$. Using $Q(0)=0$ gives
  \mathcal R(t):=\int_0^t\frac{C-\nu D_\eta}{q_0+Q}\,d\tau
    =\frac12\log(1+Q(t)/q_0)-\int_0^t\frac M{q_0+Q}\,d\tau .
 \]
-The heat-reference integral is bounded in absolute value by $H m_h$
-on every prefix of length at most $H$. A common upper bound for
-$\mathcal R$ would therefore bound $Q$ and $\|\nabla u\|_2$ uniformly,
-providing the existing order-one continuation input.
+Consequently every time on every such prefix satisfies
+\[
+ \left|\mathcal R(t)-\tfrac12\log(1+Q(t)/q_0)\right|\le Hm_h.
+\]
+In particular a common upper bound $\mathcal R\le K$ gives
+\[
+ \|\nabla u(t)\|_2\le\|\nabla u_0\|_2+
+       \sqrt{q_0\big(\exp(2K+2Hm_h)-1\big)} .
+\]
+Conversely $\|\nabla u(t)\|_2\le Z$ gives
+$\mathcal R(t)\le Hm_h+\tfrac12\log(1+(Z+\|\nabla u_0\|_2)^2/q_0)$.
+Thus the signed integral keeps the entire difficulty of controlling the
+gradient. Kinetic energy supplies the order-zero part. The corresponding
+Lean continuation inputs are a bound on order-one energy at every prefix
+time for each horizon in \texttt{WholeSpaceEnstrophyContinuation}, and
+a uniform bound over finite mode sets and all earlier times on periodic
+tame prefixes in \texttt{PeriodicStochasticCauchyContinuation}.
+The heat subtraction and estimates in this paragraph are analytic.
 
 \paragraph{The contribution of one similarity period.}
-Use unit viscosity as in the preprint. Write $a=T-t$, $s=\log(T/a)$,
+For this test assume the exact nonzero profile, symmetry, decay and
+localization estimates of Theorem~1.1 and its construction. Use unit
+viscosity as in the preprint. Write $a=T-t$, $s=\log(T/a)$,
 $t(s)=T(1-e^{-s})$ and $u^*(t,x)=a^{-1/2}W(s,x/\sqrt a)$. For the exact profile's
 period $P>0$, Lemma~4.2 gives
 $N(s)=\|\nabla W(s)\|_{L^2(\mathbb R^3)}$ bounded above and away
@@ -587,12 +789,10 @@ This rules out the half-diffusion allowance on the proposed histories.
 Both signs of production and the full heat-reference cost are included.
 
 \paragraph{Consequence for the route.}
-If the exact profile and its realization are verified, a universal
-continuation reserve is impossible even for a correctly identified
-stochastic representation. The earlier SG audit in
-Appendix~\ref{sec:problem} stands independently. The stochastic
-representations and conditional continuation results retain their
-stated hypotheses.
+The cycle calculation gives a diagnostic for histories with the stated
+asymptotics. We have no verified instance here. The reconstruction test
+in \hyperref[sec:shear-diagnosis]{the opening section} uses only explicit
+smooth initial data and stands independently.
 
 \clearpage
 \section*{Unbounded source boundaries and the remaining history}
@@ -860,10 +1060,9 @@ history reserve must pay for its renewal from the full original datum.
  \longrightarrow \text{continuation}.
 \]
 The last implication is available. The uniform physical payment is the open
-step. The \hyperref[sec:announced-collapse-obstruction]{announced-collapse
-analysis} shows that it would fail if the proposed unforced profile and its
-realization are verified. A formal ledger, an initial-time sign, or a bounded
-comparison score alone does not supply a uniform payment.
+step. The \hyperref[sec:announced-collapse-obstruction]{signed history
+identity} measures the entire order-one growth up to an explicit bounded
+term. An initial-time sign alone cannot control that growth.
 
 The anisotropic theorem of Constantin--Ignatova--Vicol supplies a concrete
 geometric mechanism under its stated hypotheses; its complete proof map is
@@ -21783,7 +21982,7 @@ volume-preserving diffeomorphism group
 \[
   \SG := \SDiff(\mathbb{T}^3),
 \]
-equipped with a right-invariant Fourier frame $\{D_i\}_{i\ge 1}$ induced by a
+equipped with a Fourier frame $\{D_i\}_{i\ge 1}$ induced by a
 divergence-free frame $\{E_i\}_{i\ge 1}$ on $\mathbb{T}^3$. The generator and
 carré du champ are
 \[
@@ -21791,22 +21990,23 @@ carré du champ are
   \qquad
   \Gamma(F) := \sum_{i\ge 1} (D_i F)^2 .
 \]
-One solves the SG heat equation $\partial_t \Phi = \nu L\Phi$ with a strictly
+The proposal solves the SG heat equation $\partial_t \Phi = \nu L\Phi$ with a strictly
 positive datum $\varphi = \exp(-W_0/(2\nu))$, applies the Cole--Hopf transform
 $W = -2\nu \log \Phi$ to obtain an SG Hamilton--Jacobi--Bellman potential, and
-pushes the $\Gamma$-gradient down at the identity to a projected
-Navier--Stokes solution $u(t)$ on $\mathbb{T}^3$.
+evaluates the negative frame gradient at the identity to produce a
+candidate velocity $u(t)$ on $\mathbb{T}^3$. The
+\hyperref[sec:shear-diagnosis]{signed shear test} shows why its
+identification with Navier--Stokes fails for the specified weights.
 
-The analytic content is concentrated entirely in closing the
-Beale--Kato--Majda (BKM) vorticity criterion. With $u(t)=\mathrm{Ev}(W(t))$ and
-$\omega(t)=\operatorname{curl}u(t)$, the push-down identity and Cauchy--Schwarz
+For the candidate field $u(t)=\mathrm{Ev}(W(t))$ and
+$\omega(t)=\operatorname{curl}u(t)$, the definition and Cauchy--Schwarz
 give a frame constant $C_{\mathrm{curl}E}<\infty$ with
 \begin{equation}
   \|\omega(t)\|_{L^\infty(\mathbb{T}^3)}
     \le \sqrt{C_{\mathrm{curl}E}}\,\sqrt{\Gamma(W(t))(\mathrm{id})},
   \label{eq:vort}
 \end{equation}
-so that a uniform-in-time bound on $\Gamma(W(t))(\mathrm{id})$ makes the BKM
+so that a uniform-in-time bound on $\Gamma(W(t))(\mathrm{id})$ makes the vorticity
 integral $\int_0^T \|\omega(t)\|_{L^\infty}\,dt$ finite on every finite interval.
 By the log chain rule $\Gamma(\log\Phi)=\Gamma(\Phi)/\Phi^2$ and the maximum
 principle $\Phi(t,\mathrm{id})\ge m_\varphi$ (v7, Prop.~7.1),
@@ -21816,13 +22016,13 @@ principle $\Phi(t,\mathrm{id})\ge m_\varphi$ (v7, Prop.~7.1),
     \le \frac{4\nu^2}{m_\varphi^2}\,\Gamma(P_t\varphi)(\mathrm{id}),
   \label{eq:logbound}
 \end{equation}
-which reduces the whole program to a single uniform bound on
-$\Gamma(P_t\varphi)(\mathrm{id})$.
+so a uniform bound on $\Gamma(P_t\varphi)(\mathrm{id})$ suffices for
+this estimate on the reconstructed field.
 
 \subsection{Reduction to a local energy bound, and hypothesis (H1)}
 
 Rather than invoking a global Bakry--\'Emery $\Gamma_2$ curvature lower bound,
-v7 obtains that single bound from a \emph{local} package. Let
+v7 seeks this bound from a \emph{local} package. Let
 $\kappa : U \to V \subset \Hms(\mathbb{T}^3)$ be the chart of a small
 $\SDiff^m$ neighborhood of the identity ($m\ge 5$ integer, with the
 $\Gamma$-Hilbert structure at $\mathrm{id}$ equivalent to the $\Hms$ norm), let
@@ -21860,26 +22060,26 @@ gives the pointwise bound
     \le \CAd^2\,\Cphi^2\,\mathbf{1}_{\{g\in K\}} ,
   \label{eq:cauchyschwarz}
 \end{equation}
-after which a Jensen/energy reduction yields \eqref{eq:prop65}. Chaining
-\eqref{eq:prop65} through \eqref{eq:logbound} and \eqref{eq:vort} closes BKM.
-Hypothesis~(H1) is therefore the single load-bearing analytic input of the
-route: \emph{every} subsequent estimate inherits the constant $\CAd$ from
-\eqref{eq:H1}, and the program establishes global regularity if and only if
-\eqref{eq:H1} holds.
+where the displayed estimate is for one direction. For a sum over the
+frame one must bound the norm of the entire pulled-back covector by the
+dual operator norm before applying Jensen. Summing the same constant
+over individual directions would lose uniformity in the truncation.
+Hypothesis~(H1) is used for this operator bound. Its failure invalidates
+this estimate from chart membership alone. Even a direct proof of
+\eqref{eq:prop65} would still require an independent identification with
+the actual fluid to apply BKM.
 
 \subsection{How v7 attempts to verify (H1)}
 
-v7 verifies~(H1) at Lemma~6.1 (and again at Lemma~D.18). The adjoint /
+v7 argues for~(H1) at Lemma~6.1 (and again at Lemma~D.18). The adjoint /
 push-forward action is written, for $g\in\SDiff^m$ and $v\in\Hms$, as
 \begin{equation}
-  \Ad_g v := (Dg)\,\bigl(v\circ g^{-1}\bigr),
+  \Ad_g v := \bigl((Dg)\,v\bigr)\circ g^{-1},
   \label{eq:adg}
 \end{equation}
-and the argument is that, for $m>5/2$, composition and inversion are continuous
-(indeed smooth) operations on $\SDiff^m$, so the map $(g,v)\mapsto \Ad_g v$ is
-continuous from $\SDiff^m\times\Hms$ into $\Hms$; hence
-$g\mapsto\|\Ad_g\|_{\mathrm{op};\,\Hm\to\Hm}$ is locally bounded near
-$\mathrm{id}$, and one shrinks $K$ until \eqref{eq:H1} holds.
+and the argument tries to infer a locally bounded operator norm from
+continuity of composition and inversion for $m>5/2$. Such a bound would
+allow one to shrink $K$ until \eqref{eq:H1} holds.
 
 The gap is in \eqref{eq:adg} itself. The factor $Dg$ is the Jacobian of $g$, and
 a map $g\in\Hm$ has Jacobian $Dg\in H^{m-1}$ only. The adjoint thus carries a
@@ -21891,6 +22091,22 @@ bounded $\Hm$ operator uniformly over an $\Hm$-neighborhood. The
 local-boundedness argument conflates topological-group continuity of
 composition with the operator-norm estimate \eqref{eq:H1} that the route
 actually needs.
+
+\paragraph{A mean-zero test in three dimensions.}
+Take $g_n(x,y,z)=(x+d_n\sin(ny),y,z)$ with
+$d_n=(1+n^2)^{-m/2}/\sqrt n$ and $X=(0,\cos z,0)$.
+These volume-preserving maps converge to the identity with squared
+displacement norm $1/(2n)$. Yet
+\[
+ \Ad_{g_n} X=(d_n n\cos(ny)\cos z,\cos z,0),\qquad
+ \|\Ad_{g_n}X\|_{H^m}^2
+  =2^{m-1}+\frac n4\left(\frac{2+n^2}{1+n^2}\right)^m .
+\]
+This diverges for a fixed admissible input. For every $T>0$ these maps
+also occur as time-$T$ material maps of the decaying heat shears
+$u(t)=(\nu n^2 d_n e^{-\nu n^2t}\sin(ny)/(1-e^{-\nu n^2 T}),0,0)$.
+This $H^m$ operator problem is distinct from bounding the pointwise
+Jacobian along a given fluid history.
 
 \section{The Fourier-mode shear model and the checked \texorpdfstring{$\neg$}{not}(H1) theorems}
 \label{sec:lean}

@@ -28,6 +28,32 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+## What the shear test establishes
+
+The [opening calculation](../../papers/benxiv/goertzel_ns.pdf#page=3)
+compares two laws on the same smooth mean-zero data on the period-2π torus.
+A unit shear moves a transverse wave from frequency (n,0,0) to (n,±1,0).
+In the audited reconstruction the signed-permutation orbit size jumps from
+6 to 24. The multiplier on convection is at most 1/4. The actual convection
+is already divergence-free, so pressure cannot supply the missing part.
+
+[ShearTransportDefect](MettapediaNS/ShearTransportDefect.lean) checks the
+ratio and the signed error estimate in a real normed space. For convection
+of norm at least n/2, a bounded even chart remainder and an arbitrary odd
+term, the larger error on the two signs is at least 3n/8 minus the norm of
+the even remainder. The identification of the Fourier modes, the chart
+calculation and the fluid estimates are analytic.
+
+For the actual triangular solutions (U(y,t),0,V(x,y,t)), heat controls U
+and scalar advection-diffusion controls the x derivative of V. The heat
+kernel estimate on page 5 gives an initial-data bound on the all-time
+integral of the vorticity supremum and a pathwise bound on the noisy flow
+Jacobian at any amplitude. The vertical field cannot regenerate U.
+The missing general estimate must handle that feedback. Neither the shear
+calculation nor the separate similarity test establishes a singularity.
+
+## History estimates and their scope
+
 The [generated-curl calculation](labs/README.md#generated-curl-has-a-paid-mixed-parent-history)
 tracks `eta=curl(u-exp(nu t Delta)u0)` along actual histories, in the
 original-mean frame on the torus. An analytic original-data allowance

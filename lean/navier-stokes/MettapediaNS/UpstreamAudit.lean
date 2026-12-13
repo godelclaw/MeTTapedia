@@ -1,3 +1,4 @@
+import MettapediaNS.ShearTransportDefect
 import MettapediaNS.WholeSpaceNoncompactStrain
 import MettapediaNS.StochasticCauchyContinuation
 import MettapediaNS.PeriodicStochasticCauchyContinuation
@@ -284,6 +285,10 @@ proofs are not copied or reimplemented. The audit does not assert that the
 hypotheses of these estimates have been established for arbitrary-data
 unforced Navier–Stokes solutions.
 -/
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.ratio_le_quarter
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.signed_lower_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.ShearTransportDefect.unbounded_signed_error
 
 #print axioms NavierStokesR3.Comparison.riesz_commutator_eq_heatKernel
 #print axioms NavierStokesR3.Comparison.riesz_commutator_pair_bound
