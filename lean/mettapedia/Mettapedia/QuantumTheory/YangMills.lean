@@ -387,4 +387,6 @@ import Mettapedia.ProbabilityTheory.ExponentialTiltTransition
 import Mettapedia.ProbabilityTheory.MaskedPrecision
 import Mettapedia.QuantumTheory.YangMills.WilsonReferenceCollarExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonIncomingMixedResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonSignedPatch
+import Mettapedia.QuantumTheory.YangMills.WilsonSignedJet
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper

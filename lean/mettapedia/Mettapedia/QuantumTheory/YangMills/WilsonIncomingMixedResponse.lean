@@ -105,7 +105,7 @@ private lemma hasDerivAt_rho_at_angle (s : ℝ) (a : Frame) (q : ℍ) (v : SU2) 
   exact Filter.Eventually.of_forall fun x => by
     simp only [Function.comp_def, ← mul_assoc, ← flow_add, sub_add_cancel]
 
-private lemma hasDerivAt_posteriorWeight_rotate (s : ℝ) (W : C(Field (doubleIndex n), ℝ))
+lemma hasDerivAt_posteriorWeight_rotate (s : ℝ) (W : C(Field (doubleIndex n), ℝ))
     (V : Field n) (l : Link 4 n) (a : Frame) (t : ℝ) (Y : Field (doubleIndex n)) :
     HasDerivAt (fun x => posteriorWeight s W (rotateLink l a x V) Y)
       (posteriorWeight s W (rotateLink l a t V) Y * outputScore s l a (rotateLink l a t V) Y) t := by
@@ -135,7 +135,7 @@ private lemma continuous_rotate_joint (V : Field n) (l : Link 4 n) (a : Frame) :
     exact (continuous_flow a).mul_const (V k)
   · simpa only [rotateLink, ite_eq_right h] using (continuous_const : Continuous (fun _ : ℝ => V k))
 
-private lemma continuous_posteriorWeight_rotate (s : ℝ) (W : C(Field (doubleIndex n), ℝ))
+lemma continuous_posteriorWeight_rotate (s : ℝ) (W : C(Field (doubleIndex n), ℝ))
     (V : Field n) (l : Link 4 n) (a : Frame) :
     Continuous (fun z : ℝ × Field (doubleIndex n) => posteriorWeight s W (rotateLink l a z.1 V) z.2) := by
   let f (z : ℝ × Field (doubleIndex n)) : Field n × Field (doubleIndex n) :=
@@ -162,7 +162,7 @@ theorem hasDerivAt_log_coarseDensity_rotate (s : ℝ) (W : C(Field (doubleIndex 
     t (posteriorWeight_pos s W hW _)
   simpa only [Wt, At, neg_neg, one_mul, logPartition_posteriorWeight] using hd
 
-private lemma hasDerivAt_expectation_rotate (s : ℝ) (W F : C(Field (doubleIndex n), ℝ))
+theorem hasDerivAt_expectation_rotate (s : ℝ) (W F : C(Field (doubleIndex n), ℝ))
     (hW : ∀ Y, 0 < W Y) (V : Field n) (l : Link 4 n) (a : Frame) (t : ℝ) :
     HasDerivAt (fun x => expectation volume (posteriorWeight s W (rotateLink l a x V)) F)
       (covariance volume (posteriorWeight s W (rotateLink l a t V)) F
@@ -344,7 +344,7 @@ private lemma rootedOutputScore_local (s : ℝ) (l : Link 4 n) (a : Frame) (V : 
   rw [dist_comm]
   exact hd.trans (by norm_num)
 
-private lemma mean_rootedSection_chord_sq (V : Field n) (l : Link 4 n) (x : RootConfig n) :
+lemma mean_rootedSection_chord_sq (V : Field n) (l : Link 4 n) (x : RootConfig n) :
     ‖mean (rootedSection n V x) l - quaternion (V l)‖^2 ≤
       8*selectedPotential (meanSupport n l) x := by
   let U := rootedSection n V x
@@ -554,7 +554,7 @@ private lemma norm_flow_mul_sub_le (a : Frame) (v : SU2) (t : ℝ) :
   rw [sq_abs, sq_abs] at hb
   nlinarith only [ht, hb, Real.sin_sq_add_cos_sq (t/2)]
 
-private lemma plaquette_chord_le_of_link_chord (U V : Field n) {c : ℝ}
+lemma plaquette_chord_le_of_link_chord (U V : Field n) {c : ℝ}
     (hv : ∀ l, ‖quaternion (U l)-quaternion (V l)‖ ≤ c) (p : Plaquette 4 n) :
     ‖quaternion (holonomy (fun i => U (linkAt p i))) - 1‖ ≤
       ‖quaternion (holonomy (fun i => V (linkAt p i))) - 1‖ + 4*c := by
