@@ -1,4 +1,4 @@
-"""Checked jets of an exact factor of the averaged SU(2) history.
+"""Full plaquette marginal at leading order and disk jets of the SU(2) history.
 
 The disk reads four fine plaquettes and the empty-connector path of each
 boundary link. Remaining interactions and all Haar normalizers belong to
@@ -63,6 +63,91 @@ def jets(beta, bits, extra):
     return minus_log(terms)
 
 
+def plaquette_marginal():
+    """Enumerate the two-face term of the *full* first plaquette marginal.
+
+    In tree gauge, a path contributes its two middle edges after deleting
+    the tree edges. Haar center signs require even multiplicities. For
+    surviving words we check the full cyclic orders up to trace inversion.
+    """
+    from collections import Counter
+    from itertools import product
+
+    def shift(x, d, length=1):
+        return tuple(v + length * (k == d) for k, v in enumerate(x))
+
+    def inverse(word):
+        return tuple((x, d, -sign) for x, d, sign in reversed(word))
+
+    def edge(x, d):
+        if x[d] % 2 == 0 and not any(v % 2 for v in x[d+1:]):
+            return ()  # Increasing-coordinate connector tree.
+        return ((x, d, 1),)
+
+    def square(x, i, j):
+        return (edge(x, i) + edge(shift(x, i), j)
+                + inverse(edge(shift(x, j), i)) + inverse(edge(x, j)))
+
+    def path(x, d, bits):
+        y = tuple(i+b for i, b in zip(x, bits))
+        return edge(y, d) + edge(shift(y, d), d)
+
+    def support(word):
+        edges = frozenset((x, d) for x, d, _ in word)
+        assert len(edges) == len(word)  # No repeated link in one word.
+        return edges
+
+    def trace(word):
+        return min(w[i:]+w[:i] for w in (word, inverse(word)) for i in range(len(w)))
+
+    def fuse(q, r):
+        shared, = support(q) & support(r)
+        i = next(i for i, u in enumerate(q) if u[:2] == shared)
+        j = next(j for j, u in enumerate(r) if u[:2] == shared)
+        if q[i][2] == r[j][2]:
+            return fuse(q, inverse(r))
+        return q[i+1:]+q[:i]+r[j+1:]+r[:j]
+
+    origin = (0, 0, 0, 0)
+    sides = [(origin, 0), (shift(origin, 0, 2), 1),
+             (shift(origin, 1, 2), 0), (origin, 1)]
+    paths = [[path(x, d, b) for b in product(range(2), repeat=4)] for x, d in sides]
+    words = {}
+    for a, b, c, d in product(*paths):
+        word = a + b + inverse(c) + inverse(d)
+        words.setdefault(support(word), Counter())[word] += 1
+    assert sum(sum(row.values()) for row in words.values()) == 16**4
+
+    # Modulo two, one face must cross both seams of the output square.
+    # The other either lies within a corner cell or crosses just one seam.
+    counts = []
+    for z, w in product(range(2), repeat=2):
+        q = square((1, 1, z, w), 0, 1)
+        assert support(q) not in words
+        for y in product(range(4), range(4), range(2), range(2)):
+            for i in range(4):
+                for j in range(i+1, 4):
+                    if y[i] % 2 and y[j] % 2:
+                        continue
+                    r = square(y, i, j)
+                    matched = words.get(support(q) ^ support(r), {})
+                    if matched:
+                        for word in matched:
+                            if len(r) == 1:
+                                # Removing a single Haar edge leaves the first face.
+                                assert not support(q) & support(r)
+                                assert trace(q) == trace(tuple(u for u in word if u[:2] != r[0][:2]))
+                            else:
+                                assert trace(word) == trace(fuse(q, r))
+                        counts.append([z, w, *y, i, j, sum(matched.values())])
+    coefficient = Fraction(sum(row[-1] for row in counts), 16**4 * 4**2)
+    assert coefficient == Fraction(3, 65536)
+    assert 2**265 * Fraction(1, 2**384) < coefficient
+    return dict(columns="z w y0 y1 y2 y3 mu nu multiplicity", matches=counts,
+                moment="E Re(V_p) for the normalized first Wilson marginal",
+                leading_beta6=str(coefficient))
+
+
 def diagnostic():
     rows = []
     for b in [Fraction(1, 4), 1, 4, 16, 64, 256, 1024, 4096]:
@@ -80,10 +165,11 @@ def diagnostic():
     assert Fraction(1, 2**26 - 1) <= Fraction(1, 4*D)
     assert 2**216 * Fraction(2**116, 2**384) == Fraction(1, 2**52)
     return dict(source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                full_marginal=plaquette_marginal(),
                 quantity="coefficients y^1 through y^5 of negative log disk density, y=1-Re(g)",
                 leading=[str(x) for x in leading], precision_bits=[256,384],
                 cutoffs="floor(beta/2) + 96 and +144, geometric remainder included",
-                scope="disk factor, no estimate on the complementary ratio", rows=rows)
+                scope="jets for disk alone, leading moment for full marginal", rows=rows)
 
 
 def conditional_trial(samples=128):

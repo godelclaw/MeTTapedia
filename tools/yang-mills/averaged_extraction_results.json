@@ -1,5 +1,67 @@
 {
-  "source_sha256": "654e5c44353096f324310865f968effe0056f4945782b453ae693a540cdd24d8",
+  "source_sha256": "56b5346b7ce9cc71f9568d6530d70087c3a34a50098c1a83c55843bde6cc9e63",
+  "full_marginal": {
+    "columns": "z w y0 y1 y2 y3 mu nu multiplicity",
+    "matches": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        8
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        8
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        16
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        8
+      ],
+      [
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        1,
+        8
+      ]
+    ],
+    "moment": "E Re(V_p) for the normalized first Wilson marginal",
+    "leading_beta6": "3/65536"
+  },
   "quantity": "coefficients y^1 through y^5 of negative log disk density, y=1-Re(g)",
   "leading": [
     "1/4194304",
@@ -13,7 +75,7 @@
     384
   ],
   "cutoffs": "floor(beta/2) + 96 and +144, geometric remainder included",
-  "scope": "disk factor, no estimate on the complementary ratio",
+  "scope": "jets for disk alone, leading moment for full marginal",
   "rows": [
     {
       "beta": "1/4",
