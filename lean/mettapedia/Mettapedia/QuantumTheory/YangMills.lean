@@ -187,6 +187,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureSource
 import Mettapedia.QuantumTheory.YangMills.WilsonCurvatureTransport
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalCurvatureSource
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelOutputResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonExtractionResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryExpansion
 import Mettapedia.QuantumTheory.YangMills.WilsonGeneratedFisher
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelInputResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalFisher
