@@ -33,7 +33,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | Intrinsic and unbounded family theorems are complete on their stated domains. Original five/six geometry supplies a strictly smaller native entry. Actual cuts, joint ears, a degree-eight wheel and parallel-cap source return close several branches. The remaining native frontier saturates twelve odd noncore vertices; recursive closure and independent small-source bases remain open. Higher-degree coverage is further work. The classical theorem retains 633 entries / 473 originals / 32 rules. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, evolving geometry and one original reserve controlling complete actual histories | Conditional evolution and continuation implications are Lean-certified with their stated hypotheses. Analytic kinetic-energy banks pay specified source observations, including the weak force of an angular Fourier tail; actual compact data create mean-vorticity parents. The critical shrinking test cost and original-data Cauchy exponential history remain unpaid. The announced unforced collapsing construction has a separate numerical-certificate obligation not validated here. No unconditional arbitrary-data regularity theorem is established. Earlier SG obstructions and physical mechanisms are retained. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. Weak-coupling nonlinear estimates have fixed depth. A conditional four-dimensional box test gives a second way to assess long-distance decay. The uniform box bound, repeatable weak-coupling step and continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. A small-β expansion controls a generated interaction through any finite depth and compares two volumes. Bounds for arbitrary local changes need large-field control. A repeatable weak step, the continuum box bound and the continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -491,10 +491,22 @@ differ. The uniform seed inequality is open.
 
 The last part of Appendix K expresses the defect as a sum of scalar
 normalizations along two exact blocking histories. Local terms cancel
-when their coefficients agree across the two periods. Proving that
-agreement with the full regional divisors and controlling the residual
-long terms are substantive analytic obligations. [Appendix L](goertzel_ym.pdf#page=942)
+when their coefficients agree across the two periods. The required
+comparison along the weak-coupling trajectory remains open. [Appendix L](goertzel_ym.pdf#page=942)
 indexes the existing fixed-depth estimates by their conditioning assumptions.
+
+[Appendix M](goertzel_ym.pdf#page=947) tests the action of a plaquette
+under the full first Wilson marginal. Its remainder survives every
+finite Taylor subtraction at both ends of the coupling range.
+For `0 < β ≤ 2^(-384)`, its influence
+on the extracted remainder decays through every subsequent layer,
+and the identity increments agree on two boxes up to an exponential
+tail per site. The paper gives the lattice proof and identifies its
+Lean components. The [large-field test](goertzel_ym.pdf#page=954)
+shows why controlling only local jets near flat fields misses
+infinitely many independent responses. It gives a signed integral
+for measuring the missing contribution. This leaves Goertzel’s
+proposal with separate control of rough regions open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It

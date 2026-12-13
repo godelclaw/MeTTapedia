@@ -17,6 +17,38 @@ replacing false finite-coordinate bridges by quotient-compatible hypercubic and
 boundary-cochain constructions. They are not claims about content already
 present in v14.
 
+### Testing extraction on a generated interaction
+
+[Appendix M](../../../../../papers/benxiv/goertzel_ym.pdf#page=947)
+isolates a disk contribution and tests the full first plaquette
+marginal separately. The marginal action has a nonzero remainder
+after any finite Taylor subtraction for `0 < β ≤ 2^(-384)` and
+`β ≥ 2^22`. In the first interval the paper bounds the change in the extracted
+remainder due to a local tag by `2^(-52j)` times its input price after
+`j ≥ 1` further steps, with full cycle balls. The identity increments
+on matched boxes agree per site up to `4096 · 2^(-287 ceil(h/8))`.
+This controls one change through an arbitrary finite history.
+
+[WilsonHistoryExpansion.lean](WilsonHistoryExpansion.lean) checks the
+deletion, analytic coefficient and summation estimates.
+[WilsonExtractionResponse.lean](WilsonExtractionResponse.lean) checks
+the actual two-layer Haar integral, the tilted and doubled derivatives,
+and the independence test for conditional means. The lattice
+instantiation and the character argument are analytic.
+[The calculation](../../../../../tools/yang-mills/averaged_extraction.py)
+checks the ordered paths giving the leading normalized plaquette
+trace `3β^6/65536`, and separates interval bounds on the disk from
+numerical two-layer
+[observations](../../../../../tools/yang-mills/averaged_extraction_results.json).
+
+At large β a seminorm restricted to small cycle balls misses infinitely
+many independent responses of local tags supported on rough fields.
+The obstruction concerns arbitrary perturbations of the true prior.
+It leaves the Wilson trajectory with a separate large-field estimate
+open. Equation (1220) gives an exact signed test for that estimate.
+For fixed linear extraction, the weighted row test is equivalent to
+a finite covering problem for each choice of signs and frames.
+
 ### Relation to the physical box test
 
 [Appendix K of the paper](../../../../../papers/benxiv/goertzel_ym.pdf#page=936)
@@ -6745,8 +6777,10 @@ average, after exact vacuum and quadratic extraction, has value greater
 than fifteen. This is not a counterexample to the lattice block. It shows
 why zero jets and this response size alone do not justify contraction.
 The analytic target therefore pairs the response norm with a
-radius-weighted third/fourth cycle Taylor norm. Its actual integration
-gain and comparison to ordered link responses remain unproved.
+radius-weighted third/fourth cycle Taylor norm. Appendix M establishes
+a gain for tagged changes at small β.
+The weak-coupling gain with a separate rough-region estimate and the
+full comparison to ordered link responses remain open.
 
 [WilsonKineticSources.lean](WilsonKineticSources.lean) reduces the
 normalized reference source to selected local Wilson sources under the

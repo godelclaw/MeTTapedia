@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{13 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/932ed28430fce1854bcdd2f90de454525380e295/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b9fe61bf24edf8f7df12c9e6d9421ab3bc430980/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -61,17 +61,19 @@ remainder by renormalization and proving exponential decay at a
 physical stopping scale. We study this programme for four-dimensional
 SU(2). Lean verifies exact transport by an averaged block, uniform
 quadratic stiffness at flat retention and a transfer gap on an explicit
-strong-coupling interval. At weak coupling, nonlinear estimates reach
-fixed depth. A distant-boundary example shows why the coherent part
-of a marked interaction must be kept.
+strong-coupling interval. We isolate an exact interaction generated
+by the first integral. At sufficiently small $\beta$, an analytic
+expansion bounds its influence through arbitrarily many further
+steps and cancels common volume terms on two boxes. At large
+$\beta$, local control near flat fields alone misses infinitely many
+independent responses. The estimates on the full law reach fixed depth.
 
 We connect the programme to recent continuum constructions through
 a second, conditional test. A small partition-function defect on one
 physical cube would control the transfer spectrum on every larger
 even cube at the same coupling. We give an analytic argument and
-identify the reflected moments needed in the limit. The uniform
-cube estimate, repeatable weak-coupling step and continuum mass gap
-remain open.
+identify the reflected moments needed in the limit. A uniform cube estimate along the continuum trajectory,
+a repeatable weak-coupling step and the continuum mass gap remain open.
 \end{abstract}
 
 \vspace{1.5em}
@@ -81,6 +83,7 @@ remain open.
 \textbf{Reading paths} & \textbf{Page}\\
 \midrule
 \hyperref[sec:mechanism]{The mechanism and what remains open} & \pageref{sec:mechanism}\\
+\hyperref[app:history-extraction]{Testing extraction on a generated interaction} & \pageref{app:history-extraction}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -158,9 +161,11 @@ against this growth. The number $16$ here is a degree cutoff, independent
 of the number of paths. Appendix~\ref{app:proposal} audits the proposed
 constants. In the actual integration we must keep the running kinetic
 coefficients, the cost of winding around the torus, the normalization
-and the interaction left after extraction. The contraction in
-Theorem~\ref{thm:spatial} concerns the ordered-product map at strong
-coupling. Its constant applies only in that theorem's domain.
+and the interaction left after extraction.
+Appendix~\ref{app:history-extraction} tests this directly. Remove a
+term created by one integration and measure the difference downstream.
+At small $\beta$ its bound decays exponentially with depth.
+At large $\beta$ the test exposes a necessary large-field estimate.
 
 \clearpage
 \subsection*{Where the proof can be tested}
@@ -8268,9 +8273,11 @@ cutoff-growing field normalizations uniformly bounded.
 \section{What remains to connect weak coupling to the continuum}\label{sec:remains}
 
 Exact integration and strong-coupling contraction are established for the
-ordered-product map. The averaged replacement has the quadratic comparison
-of Theorem~\ref{thm:averaged-maxwell-stability}. Its actual conditional
-law is
+ordered-product map. For the averaged block, Theorem~\ref{thm:history-small}
+controls a specified change through any finite number of steps at small
+$\beta$. Theorem~\ref{thm:history-leak} explains why a local estimate
+on a shrinking cycle ball alone cannot extend this argument to all
+perturbations at large $\beta$. The actual conditional law is
 \[
  d\nu_i(U\mid V)=\frac{W_i(U)K_i(V\mid U)}{W_{i+1}(V)}\,dH(U),\qquad
  d\mu_{i+1}(V)=\frac{W_{i+1}(V)}{\int W_{i+1}\,dH}\,dH(V).
@@ -75858,6 +75865,15 @@ L. Vandenberghe and S. Boyd,
 SIAM Review \textbf{38}(1) (1996), 49--95.
 \href{https://doi.org/10.1137/1038003}{doi:10.1137/1038003}.
 
+\bibitem{oeckl-pfeiffer-history}
+R. Oeckl and H. Pfeiffer,
+\emph{The dual of pure non-Abelian lattice gauge theory as a spin foam model},
+\href{https://arxiv.org/abs/hep-th/0008095v2}{hep-th/0008095v2} (2001).
+\bibitem{bfp-history}
+R. Bissacot, R. Fern\'andez and A. Procacci,
+\emph{On the convergence of cluster expansions for polymer gases},
+\href{https://arxiv.org/abs/1002.3261}{arXiv:1002.3261} (2010).
+
 \end{thebibliography}
 
 \clearpage
@@ -78987,7 +79003,8 @@ Thus a fixed $m$ can pay for arbitrarily many earlier scales.
 It is enough that this last bound and $16B(m)-B(2m)$ are each
 at most $2^{-15}$, with $2^J a$ bounded above. Proving the
 common expansion and the terminal test for the actual weak-coupling
-family is the missing analysis.
+family is the missing analysis. Theorem~\ref{thm:history-period}
+proves both cancellations on an explicit strong-coupling interval.
 
 For example, if the two terminal densities have interaction
 representations as in Section~\ref{sec:spatial} of norm at most
@@ -79393,5 +79410,884 @@ occupation bound also permits replica switching with rough
 retention. The result gives discarded covariance at each of the
 first two averaged steps and an expected signed Hessian bound
 \eqref{eq:ym-first-two-averaged-discard}--\eqref{eq:ym-averaged-signed-reserve}.
+
+\clearpage
+\normalsize
+\section{What survives extraction under the averaged block?}
+\label{app:history-extraction}
+
+The first integration creates an interaction. The next integration
+can either attenuate it or transmit it to larger distances. Measuring
+the size after the first step alone cannot distinguish the two.
+This appendix follows a specified term through the full integral.
+Proposition~\ref{prop:history-marginal} verifies that even the full
+one-plaquette marginal has a nonzero remainder.
+The last test asks whether estimates near flat fields alone
+can control the full integral.
+
+\paragraph{Results and scope.}
+For $0<\beta\le 2^{-384}$ the actual averaged block attenuates a
+tagged local change through $j\ge1$ subsequent integrations by at
+most $2^{-52j}$ in the cycle norm specified below. A second estimate
+cancels the extensive parts of the identity normalizations at every
+depth. Both bounds are uniform in the volume. At large $\beta$ a
+different conclusion holds. A seminorm confined to small cycle balls
+misses infinitely many independent conditional responses of local
+perturbations. A separate estimate on the complement is indispensable
+for a bound uniform over those perturbations.
+
+These are analytic results. We give the formal scope of the Lean
+lemmas below. The small-$\beta$ gain measures the change due to a
+specified tag. The background keeps generating other terms. In
+particular, the estimate makes no assertion that the entire generated
+action tends to the bare Haar action or that a weak-coupling flow
+enters this interval.
+
+\subsection{An exact term of the first generated action}
+\label{sec:history-disk}
+
+Write $y(g)=1-\operatorname{Re}(g)$ in the unit quaternion convention.
+Set $s=4\beta$ at every step. Write $H$ for product probability Haar
+measure and $K_s$ for the complete product of the sixteen-path kernels,
+with one normalized factor per output link. Use
+\[
+ W_0(U)=e^{-\beta S(U)},\qquad
+ W_{i+1}(V)=\int W_i(U)K_s(V\mid U)\,dH(U).
+\]
+Fix one output plaquette $p$. In each of its four kernel numerators
+separate the summand with zero translation. Exponentiation turns
+that summand into a factor $\exp((\beta/4)\operatorname{Re}(vP^*))$,
+where $P$ is the straight two-link product. Combine the four factors
+with the four Wilson weights tiling the corresponding fine square.
+Call the product $D_p$ and put $L_p=\int D_p\,dH$. Exactly,
+\[
+ W_1(V)=L_p(V)
+ \int \frac{W_0(U) K_s(V\mid U)}{D_p(V,U)}
+                  \frac{D_p(V,U)}{L_p(V)}\,dH(U).
+\]
+The ratio includes all other paths, even when two path expressions
+coincide. In particular every $Z_s(M)$ stays in this ratio, including
+at $M=0$. This is an algebraic splitting of one positive density.
+The block map, its gauge transformation and its noise law are unchanged.
+
+\paragraph{Disk computation.}
+Up to a positive constant independent of $V$, $L_p$ at plaquette
+holonomy $g$ is
+\begin{equation}\label{eq:history-disk}
+ \Omega_\beta(y)=\sum_{n\ge0}(n+1)
+ \left[\frac{I_{n+1}(\beta)}{I_1(\beta)}
+       \frac{I_{n+1}(\beta/4)}{I_1(\beta/4)}\right]^4 U_n(1-y).
+\end{equation}
+Here $U_n(\cos t)=\sin((n+1)t)/\sin t$ with continuous endpoint
+values. Indeed, expand each central factor in characters. The Wilson
+coefficient is given in \cite[Eq.~(5.2)]{oeckl-pfeiffer-history}.
+With probability Haar measure the convolution multiplier is the
+coefficient divided by the dimension and the constant coefficient.
+Integrating an edge shared by two faces uses
+$\int\chi_n(Au)\chi_m(u^{-1}B)dH(u)
+=\delta_{nm}\chi_n(AB)/(n+1)$. Fusing the four tiles leaves
+their ordered boundary. Each of the four boundary factors then
+convolves once with that boundary. The two fine links on a side
+enter the fused expression through their product, which has Haar law.
+This proves \eqref{eq:history-disk} without commuting holonomies.
+It applies inside the four-dimensional periodic integral because
+the selected faces form an embedded disk and the other factors
+were put in the ratio.
+
+\paragraph{Two extractions.}
+Let $f=-\log\Omega_\beta$ and $F_b=f-\sum_{a=0}^b
+f^{(a)}(0)y^a/a!$. The choice $b=1$ extracts the scalar and the
+nonlinear completion of the second cycle jet. The choice $b=4$
+also removes the remaining single-plaquette powers of nominal
+dimension at most sixteen. This tests that subsector of Goertzel's
+proposal. The joint operator quotient in
+Appendix~\ref{app:trace-order} still has derivative and commutator
+relations. A power of $y$ alone does not represent that quotient.
+
+Both $F_1$ and $F_4$ are nonzero for every $\beta>0$. The positive
+Bessel series gives
+$I_{n+1}(t)/I_1(t)\le(t/2)^n/(n+1)!$ by comparing terms at equal
+series order. The Chebyshev recurrence bounds $|U_n(1-y)|$ by
+$(3+2|y|)^n$. Thus $\Omega_\beta$ is entire with
+$\log\max_{|y|\le R}|\Omega_\beta(y)|=O_\beta((1+R)^{1/8})$.
+For example absorb $n+1\le2^n$ and bound the series by the eighth
+power of an exponential series. A polynomial logarithm on a real
+interval would give an exponential of a polynomial everywhere by
+analytic continuation. Any nonconstant polynomial violates this
+growth bound on a ray. Constancy contradicts the positive fundamental
+character coefficient. The argument proves nonvanishing of this
+specified contribution. It permits cancellations with the ratio.
+
+For $\beta\le 2^{-384}$, on $|y|\le4$ the same comparison gives
+$|\Omega_\beta-1|\le\sum_{n\ge1}(n+1)(11\beta^8)^n\le50\beta^8$.
+The branch through $1$ has $|f|\le100\beta^8$ there. Cauchy's
+estimate and $0\le y\le2$ give $\|F_b\|_\infty\le\beta$.
+Other tests below include $(\beta/32)y(P)^5$ and
+$(\beta/16)y(P)^3 y(PQ P^{-1}Q^{-1})$ for two elementary squares
+$P,Q$ based at the same vertex in the $01$ and $23$ planes.
+The latter distinguishes commuting from noncommuting fields. Both
+have zero jets through third order and obey the same supremum bound.
+
+\paragraph{Can the other factors cancel the effect?}
+There is a test which uses no choice of disk splitting.
+Let $L\ge4$ be the first coarse side and $p$ a $01$ plaquette.
+Integrate the normalized $W_1$ over every link except its four edges.
+By gauge invariance the resulting density is a class function
+$P_L(y(V_p))$. This gives the canonical factorization
+\[
+ W_1(V)=Z_0 P_L(y(V_p)) C_p(V),\qquad
+ \int C_p(V)\,dH_{p^c}(V)=1,
+ \qquad Z_0=\int W_0\,dH .
+\]
+Here the subscript $p^c$ omits the four specified links.
+Thus a term in the marginal action has a meaning independent of
+any redistribution of factors before integration.
+
+\begin{proposition}[A nonzero marginal remainder]\label{prop:history-marginal}
+For every $L\ge4$, the remainders of $-\log P_L$ after Taylor
+subtraction at $y=0$ through any finite degree are nonzero if
+$0<\beta\le2^{-384}$ or $\beta\ge2^{22}$. In the first range
+the remainders through degrees one and four have supremum at most
+$\beta$ on $[0,2]$. In fact, for the full first marginal,
+\[
+ \left|\mathbb E\operatorname{Re}(V_p)-3\beta^6/65536\right|
+ \le 2^{265}\beta^7\qquad(0<\beta\le2^{-384}).
+\]
+\end{proposition}
+
+\begin{proof}
+Condition first on $U$. Each of the four links has a central
+distribution shifted by the unit direction of its mean $M_e$, with
+parameter $t_e=4\beta|M_e|$. The law of their ordered product,
+averaged over conjugations, has density $B(y,U)$ relative to Haar.
+For $n\ge1$ the coefficient of $U_n(1-y)$ is the character of
+the ordered product of the four unit directions, with the appropriate
+inverses, multiplied by $\prod_e I_{n+1}(t_e)/I_1(t_e)$.
+If a mean vanishes the coefficient is zero. This follows by the
+same character integration as in \eqref{eq:history-disk}.
+Averaging over the original Wilson law gives $P_L$. The bound on
+the character is $n+1$. The factorial argument above now gives
+growth at most $\exp(O_\beta((1+|y|)^{1/4}))$. It suffices to
+exclude a constant density. Also, on $|y|\le4$ at small $\beta$,
+\[
+ |B-1|\le\sum_{n\ge1}(n+1)(11(2\beta)^4)^n\le1000\beta^4 .
+\]
+This proves the stated supremum bound by the Cauchy estimate.
+
+\emph{The first nonzero trace.}
+Use increasing-coordinate tree gauge in each fine cell.
+All remaining links are independent under the reference Haar law.
+For a path starting with bit offset $b$, its connectors disappear.
+Of the two middle links exactly one crosses the cell boundary.
+An internal link in direction $d$ disappears precisely when all
+bits above $d$ are zero. The surviving path word therefore has one
+or two letters. The four sides of $p$ use disjoint sets of letters.
+
+With a complex coupling $z$ near zero write the conditional first
+moment of a link as $zJ_e(z)$. The Haar second moment of one
+quaternion coordinate is $1/4$, so $J_e(0)=M_e$, and $J_e$ is
+even. It is a scalar times $M_e$. For inverse edges extend quaternion
+conjugation linearly in the complex parameter. Write $G(z)$ for the
+scalar part of the ordered product of the four $J_e$. The desired
+moment is $\beta^4$ times the Wilson expectation of $G(\beta)$.
+Every term of $G(0)$ reads one crossing link per side, so its
+Haar integral vanishes by a change of sign of one crossing link.
+The same is true of $[z^2]G$: its four summands modify just one
+side each, leaving a different crossing link available.
+
+Expand the fine density after dropping its constant factor.
+For a nonzero integral every remaining link must occur evenly.
+Project the odd crossing counts onto coarse links modulo two.
+A fine face projects either to zero or to one coarse boundary.
+Thus with one or two faces exactly one must be the $01$ face
+$q$ at $(1,1,z_2,z_3)$, $z_2,z_3\in\{0,1\}$, in coordinates
+relative to $p$. Two distinct elementary squares cannot sum to
+that boundary since they share at most one edge. The four crossings
+of $q$ alone cannot match: the bottom horizontal crossing has bit
+one in direction one, so either path using it has an additional
+internal letter. This rules out the linear term.
+
+For clarity, the complete second-order count is given below.
+The other face $r$ has either no crossing or a pair on one side.
+In the first case it must be in a corner cell, since a face
+cannot be made entirely of tree links. In the second case the two
+crossings must belong to one of the four sides. Thus its base is
+in $\{0,1,2,3\}^2\times\{0,1\}^2$. The only matches have
+$z_2=z_3=0$, with $r$ in the same plane and at transverse offset
+zero.
+\[
+\begin{array}{c|ccccc}
+ \text{base of }r &(0,0)&(0,1)&(1,0)&(2,0)&(2,1)\\
+ \text{ordered path choices}&8&8&16&8&8
+\end{array}
+\]
+Here is a reproducible finite check. For each of the $16^4$ ordered
+choices store the word of surviving links, reversing the last two
+paths. Compare its unsigned support with the symmetric difference
+of the supports of $q,r$ for the four choices of $q$ and each
+allowed $r$. There are no repeated letters within any one word.
+In the first and fourth columns $r$ has one surviving letter.
+Erasing it from the path word gives $q$ up to cyclic shift and
+inversion. In the other columns $q,r$ have one common letter.
+Orient it oppositely, erase it and concatenate the two remaining
+cyclic words. This gives the path word up to the same symmetries.
+The routine \path{plaquette_marginal} checks these orders as well
+as the counts. With normalized traces the first Haar integration
+costs $1/4$ and the remaining squared trace averages to $1/4$.
+There are two orders for the two different Wilson factors, cancelling
+the Taylor factorial. Lower terms vanished, so division by the Wilson
+partition does not change $48/(16^4\cdot16)=3/65536$.
+
+For the volume-uniform error, use the local deletion argument of
+Theorem~\ref{thm:history-small} below on fine Wilson factors and
+one additional factor $1+2^{-72}G(z)$. On $|z|\le2^{-64}$,
+$|J_e|\le8$ by subtracting one in the link numerator and bounding
+the denominator below by $2-e^{4|z|}$. In particular $|G|\le8^4$,
+since the four directions are real unit quaternions. The extra
+factor reads at most $640$ fine links, each in six plaquettes.
+The same degree and activity bounds hold. Deletion of this factor
+shows that the normalized expectation of $G$ is holomorphic there
+and has modulus at most $2^{72}$. The Cauchy tail starting at
+order three is at most $2^{265}\beta^3$ in the stated interval.
+
+\emph{Large $\beta$.}
+For product Haar the chord ball of radius $u\le1$ about any one
+link has probability at least $u^3/16$, by integrating
+$(2/\pi)\sin^2 t$ up to $u$. Put $D(x)=\log(16 x^{3/2})$.
+Restrict all fine links to such balls at the identity with
+$u=\beta^{-1/2}$. Then each plaquette costs at most $8/\beta$.
+Nonnegativity of relative entropy gives
+$\beta\mathbb E S\le-\log Z_0$. By lattice symmetry the mean
+cost per fine plaquette is at most
+$e=(8+\tfrac23 D(\beta))/\beta$.
+The same argument for one output kernel in a ball about the
+maximizing direction gives
+$\mathbb E[|M|-\langle V,M\rangle\mid U]\le
+d=(1/2+D(s))/s$, including at zero mean.
+
+Let $P$ denote the straight two-link product. Sliding it along
+the ordered connector uses at most eight fine plaquettes, two
+per bit. By telescoping, invariance of the chord and Cauchy--Schwarz,
+$\mathbb E|M-P|^2\le128e$. As
+$(1-|M|)^2\le|P-M|^2$, the kernel estimate gives
+$\mathbb E|V-P|^2\le512e+4d$. The straight boundary encloses
+four tiles, hence has mean squared chord at most $32e$.
+Combining the four side differences and the boundary gives
+\[
+ \mathbb E y(V_p)\le5200e+40d<1
+ \qquad(\beta\ge2^{22}).
+\]
+Both upper bounds decrease on this interval. In both regimes the
+first trace is positive, completing the proof.
+\end{proof}
+
+\paragraph{Placement and the meaning of removal.}
+One can tag one square, or a periodic set of disjoint disks. To
+use all translates in the $01$ plane at once, split them into the
+four parity classes of their two in-plane base coordinates. Within
+a class the fine disk link sets are disjoint, so their integrals
+factor. Average the four exact logarithmic identities, assigning
+one quarter of each disk term to its site. The intermediate side
+is even whenever another step follows. This gives a translation
+invariant decomposition with a specified complementary action.
+For the full marginal one can similarly take a single tag from
+$-\log P_L$, or subtract the sum of its translates and keep the
+resulting joint residual. Only the single-plaquette factorization
+asserts conditional normalization of the residual. For the two test
+polynomials one may simply add a source on the same placements.
+
+Let $F$ be the sum of the selected local tags, and put
+$W_{1,t}=W_1 e^{(1-t)F}$. At $t=0$ the term is removed from the
+action and at $t=1$ the original law is restored.
+All complementary terms are held fixed. Differentiating gives
+\begin{equation}\label{eq:history-tagged}
+ -\partial_t\log W_{2,t}(V)=
+ \frac{\int F(U)W_{1,t}(U)K_s(V\mid U)\,dH(U)}
+      {\int W_{1,t}(U)K_s(V\mid U)\,dH(U)}=:P_tF(V).
+\end{equation}
+The derivative of the identity increment is $F(1)-P_tF(1)$.
+A signed sum over output probes must use each probe's own denominator.
+A finite difference follows by integrating in $t$, or by using the
+mean value theorem once on the entire signed sum.
+
+\subsection{A small-coupling bound through arbitrary finite depth}
+\label{sec:history-small}
+
+\begin{theorem}[Influence of a local change]\label{thm:history-small}
+Fix $0<a,\eta\le1/1024$ and a common $\theta\ge1$. Use the cycle
+norm \eqref{eq:current-cycle-taylor-norm} with radii
+$16(1+|X|)^2\theta$ at each level, so the balls here cover the group.
+Let $0<\beta\le2^{-384}$. On any finite dyadic history ending on a
+torus of side at least four, tag the first marginal as above, with
+at most one tag per site. Let $M\le\beta$ be the largest local
+supremum. After $j\ge1$ further steps the difference of the two
+negative logarithms admits a supported extraction with
+\begin{equation}\label{eq:history-gain}
+ R^{\rm irr}(\text{difference})\le 2^{-52j}M\theta^4
+              \le 2^{-52j} R^{\rm irr}(F).
+\end{equation}
+The second inequality uses the displayed input witnesses. At the
+output the two expansions use the same supports, trees and linear
+jet subtraction. All scalar and completed quadratic terms remain
+in the action. The estimate includes the remainders on wrapping
+supports, with their winding labels kept.
+\end{theorem}
+
+\begin{proof}
+For the last inequality, take radial paths from the identity to
+each fundamental cycle value with speeds at most $\pi$. On the
+specified tags the radial derivatives through order three vanish at
+zero. Taylor's integral bound controls the supremum by $\pi^4/24$
+times the sum bound on fourth ordered responses. This is less
+than the fourth-order input price divided by $\theta^4$. Each
+nonempty input support is counted at a link.
+
+\paragraph{Keep the whole integration history.}
+Represent the numerator as one integral with independent Haar
+variables at all earlier layers. Its factors are the fine Wilson
+plaquettes, every normalized output-link kernel at every layer, and
+$e^{(1-t)F_x}$ at the tagged sites. Compare $t=0$ with $t=1$.
+Write each factor as $1+u_b$ and add an independent complex multiplier
+$z_b$ on $u_b$. The interaction graph connects distinct labels when
+their declared link sets meet. Count held outputs too. The graph
+can overestimate dependence. Every kernel reads at most
+$1+16(4+2+4)=161$ links. A link is written once and is read in at
+most $4\cdot2^4$ kernels in the next layer, since a path stays in
+the box from $2x$ to $2x+3\mathbf1$. At most six fine plaquettes
+and eight translated tag positions use that link. Thus the closed
+neighbourhood of any vertex has size at most $D=2^{16}$, uniformly
+in depth. Use $b_* = M$ for a tag and $b_*=\beta$ otherwise.
+Zero tags can be discarded.
+
+Allow up to four successive complexified left rotations of output
+links, each of modulus at most $1/8$, with unit generators. Matrix
+operator norms along their product are at most $e^{1/2}<2$.
+The scalar pairing continues by the half trace, since the incoming
+mean is fixed at a real quaternion with norm at most one. The
+normalizer remains real between $e^{-s}$ and $e^s$.
+Consequently $|u_b|\le32b_*$, using $|e^z-1|\le |z|e^{|z|}$
+on the numerator exponent minus the real log normalizer. This
+also covers a zero mean. The real Wilson and tag bounds follow
+directly. On $|z_b|<R_b=2^{-64}/b_*$ the scaled activities are
+at most $2^{-59}$.
+
+\paragraph{A local logarithm bound.}
+Write $Z(S)$ for the integral on active labels $S$.
+In the product expansion select a vertex $i\in S$. The term
+where it is absent gives $Z(S\setminus\{i\})$. Otherwise let
+$A$ be its occupied connected component. Independence gives exactly
+\[
+ Z(S)-Z(S\setminus\{i\})=
+ \sum_{\substack{i\in A\subseteq S\\A\text{ connected}}}
+ w(A)Z(S\setminus N[A]),\qquad
+ w(A)=\int\prod_{b\in A} z_bu_b\,dH .
+\]
+Here $N[A]$ is the closed neighbourhood. This is a finite deletion
+argument of the type in \cite[Section~3]{bfp-history}. A traversal
+of a spanning tree, returning to its root, encodes a rooted set of
+size $k$ by at most $D^{2k}$ choices (pad by stays).
+Take $r=1+2^{-17}$ and $\delta=2^{-18}$. Then $r^D\le2$,
+$r(1-\delta)\ge1$, and the root budget is at most
+\[
+ \sum_{k\ge1}2^{32k}2^k2^{-59k}
+ =1/(2^{26}-1)<\delta .
+\]
+Indeed, by induction deleting one site from a smaller set increases
+the modulus by at most a factor $r$. Passing from $S\setminus\{i\}$
+to $S\setminus N[A]$ costs at most $r^{D|A|}$. Division by the
+nonzero deleted partition then places $Z(S)/Z(S\setminus\{i\})$
+within $\delta$ of one. This proves nonvanishing and the induction
+step from $Z(\varnothing)=1$. Its principal logarithm has modulus
+at most $3\delta/2$, uniformly in the complex rotations.
+
+\paragraph{Which terms can reach the output?}
+For a set $S$ take the alternating difference of $\log Z$ over
+its subsets, using the branch from zero activity. These coefficients
+sum back to the full logarithm by inclusion and exclusion. They
+vanish on disconnected sets by factorization. For any $i\in S$
+one can instead difference the logarithm of the deletion ratio
+above, since the subtracted term is independent of $z_i$.
+A bounded holomorphic function of one variable on $|z|<R$
+changes from $0$ to $1$ in argument by at most $2/R$ times its
+supremum, by Schwarz's lemma after subtracting its value at zero.
+Iterating in the distinct variables bounds the coefficient by
+\begin{equation}\label{eq:history-price}
+ B(S)=\prod_{b\in S}2^{65}b_* .
+\end{equation}
+The branches agree by continuation from the origin. At real
+arguments the coefficient is gauge invariant. Indeed each active
+factor is invariant under the simultaneous gauge action and the
+output gauge can be lifted successively to the earlier grids.
+
+Only sets containing a tag survive the difference. Only sets
+reaching an output factor depend on the held field. Such a set of
+size $k$ crosses each of the $j$ steps, hence $k\ge j+1$ and
+$B(S)\le 2^{65k}M\beta^{k-1}$. No per-step comparison of a
+nonlinear law to a Gaussian is used here.
+
+\paragraph{Price of the supported extraction.}
+Project the base of every label to its containing cell on the
+output grid. Labels sharing a link project to sites at most two
+apart in the sup metric. Connect projected sites along a spanning
+tree by paths of at most eight coordinate steps per edge and add
+the exposed links. This gives a connected hull $X$ with
+$|X|,\tau(X)\le16k$ in the link geometry of
+\eqref{eq:current-cycle-taylor-norm}. Use the same deterministic
+choice on both sides of the comparison. If a hull contains a
+specified link, one of the top factors has base within $16k$.
+There are at most $4(32k+1)^4\le2^{23}k^4$ possible top roots.
+
+Tree gauge on the hull represents each independent cycle by a
+single non-tree link. Cauchy's estimate with one disk per ordered
+slot gives $8^m B(S)$ for each derivative of order $m\le4$, even
+for repeated slots. Simultaneous conjugation kills the first jet
+and makes each Hessian block a scalar $C_{ab}$ times the Euclidean
+inner product. Subtract the value and the full completion
+\[
+ \mathcal K_C(h)=\tfrac12\sum_{a,b} C_{ab}
+ \langle q(h_a)-1,q(h_b)-1\rangle .
+\]
+Here $q$ is the unit quaternion and $|C_{ab}|\le64 B(S)$.
+The derivative of a differentiated unit quaternion in ordered unit
+directions has norm at most one. An undifferentiated difference
+has norm at most two. The product rule thus costs at most $32$
+per pair through order four, including the half. With $d\le16k$
+cycles, the third and fourth derivatives of the remainder are
+bounded per word by $2^{13}(16k)^2B(S)$. The number of words at
+order $m$ is $d^m$ and the radius is at most $2^{14}k^2\theta$.
+Consequently
+\[
+ T^4(X)\le 2^{94}k^{14}\theta^4 B(S),\qquad
+ e^{2a|X|+2\eta\tau(X)}\le2^k.
+\]
+The construction works on a graph with a winding cycle as well.
+Such a cycle is an independent group variable. Its completed jet
+is kept with its winding label. This estimate uses the entire
+cycle group, with no choice of logarithm near the cut locus.
+
+Combining the root count, the connected-set count and the last
+display gives a bound for one output row of
+\[
+ M\theta^4\sum_{k\ge j+1} 2^{117}k^{18}2^{98k}\beta^{k-1}
+ \le M\theta^4\,2^{216}(2^{116}\beta)^j
+ \le M\theta^4\,2^{-52j}.
+\]
+We used $k\le2^{k-1}$ and $j\ge1$. This proves
+\eqref{eq:history-gain}. Constants and kinetic tensors can be
+recovered coefficient by coefficient before taking absolute values.
+No positivity of the individual extracted matrices is needed.
+\end{proof}
+
+\paragraph{Interpretation.}
+Goertzel's proposed factor $2224/8192=139/512$ is larger than the
+one-step bound in this interval. The disk and full marginal
+remainders obey our estimate, as do the two test polynomials. The gain comes from the
+cost of occupying every crossed layer. Its proof uses neither
+the advertised recombination estimate nor its canonical scaling
+exponent. At weak coupling this argument fails already at the
+radius $R_b>1$ of the complex interpolation.
+
+\subsection{The same expansion compares two periods}
+\label{sec:history-period}
+
+\begin{theorem}[Uniform identity increments]\label{thm:history-period}
+On the same small-coupling interval, keep the same initial $\beta$
+and $s=4\beta$ on matched histories. For output side $h\ge4$ and
+any depth $i$, the increments from \eqref{eq:ym-box-scalar-sum}
+satisfy
+\begin{equation}\label{eq:history-period}
+ \left|\frac{A_i(h)}{h^4}-\frac{A_i(2h)}{(2h)^4}\right|
+ \le 4096\,2^{-287\lceil h/8\rceil}.
+\end{equation}
+This holds without tags and with a common translation invariant
+tagging of the intermediate grid as above, at any fixed $t\in[0,1]$.
+The bound includes using each volume's own marginal tag.
+For tagged histories compare the same intermediate tilt on both
+sides of a subsequent step. The initial creation of a tag at the
+identity costs zero because $F(1)=0$.
+\end{theorem}
+
+\begin{proof}
+Use exactly the same declared graph for the denominator and the
+numerator on their common factors, retaining overlaps at pinned
+links. A term in $\log W_{i+1}(1)$ involving neither the new kernel
+nor any factor touching the formerly held field cancels with the
+identical term in $\log W_i(1)$. The Haar integral over unused
+variables is one. The candidates left as roots are the new top
+labels and those reading or writing a formerly held link. Per
+output cell there are four new kernels and at most sixteen old
+sites each with four incoming kernels, six Wilson labels or one
+tag. Even counting both ends of the difference separately gives
+fewer than $1024$ choices. This count is independent of the number
+of older integrations.
+
+To compare periods, give each connected set equal shares at its
+eligible roots. Fix the root's layer, orientation and offset inside
+a top cell. Work on the infinite cover in units of the top spacing,
+so that a site $b$ layers below the top has coordinates in
+$2^{-b}\mathbb Z^4$. The offsets of all link reads of a label
+relative to its base lie in $[0,2]^4$ in these units. Adjacent labels
+therefore have a lift with displacement at most two per coordinate.
+For $k<h/8$ a tree lift of the $k$ labels, including their reads,
+lies in a box of coordinate width at most $4(k-1)+4<h$.
+Distinct lifted reads cannot be identified by either period.
+In particular all extra incidences agree, since a coincidence
+modulo the smaller period inside this box is an equality.
+Conversely a short rooted cluster on the doubled period reduces
+to a cluster on the smaller one by this construction. The lift
+is unique relative to its root, as each adjacent displacement is
+strictly less than a half period. Translations by top cells preserve
+all lower grids and their path orders.
+
+The integrals on each subset are now identical, including the
+field-dependent normalizers. Hence the coefficients, their eligible
+root shares and the sums per top cell agree. For
+$k\ge m=\lceil h/8\rceil$ use \eqref{eq:history-price}, the rooted
+count and both periods. The total difference per cell is at most
+\[
+ 2048\sum_{k\ge m}(2^{97}\beta)^k
+ \le4096\,2^{-287m}.
+\]
+The same proof allows either last field to be integrated against
+probability Haar on both periods.
+
+One detail matters for the full marginal tag.
+The preceding count compares identical local functions on the
+two tori. For $i\ge1$ the first coarse sides are $L=2^i h$ and
+$2L$. To compare their own tags, insert one extra factor
+$1+(B(y,U)-1)$ in the original fine Wilson integral. Its deletion
+ratio is precisely $P_L(y)$, also for $|y|\le4$. Its activity is
+bounded by $1000\beta^4\le32\beta$ there. Its reads fit in the
+same box of offsets $[0,2]^4$ in first coarse units, and its degree
+obeys the same bound as the probe of
+Proposition~\ref{prop:history-marginal}.
+In the logarithm of this ratio every set is rooted at the probe.
+Applying the same period comparison with that one root gives
+\[
+ \sup_{|y|\le4}|\log P_L(y)-\log P_{2L}(y)|
+ \le 4\,2^{-287\lceil L/8\rceil}.
+\]
+The subtracted Taylor polynomial on $[0,2]$ costs at most twice
+this amount by Cauchy's estimate. Changing the tag on the smaller
+period to the larger-period function now costs, per output site,
+at most $24\cdot16^i\,2^{-287\lceil L/8\rceil}$: each of the
+two log integrals is Lipschitz with constant one in the supremum
+norm of the total action. This is at most $384\,2^{-287m}$
+since $\lceil L/8\rceil\ge m+i-1$ for $h\ge4,i\ge1$.
+The common-function sum above costs less than $3072\,2^{-287m}$,
+so the stated constant covers both changes. For an integrated
+terminal field the same argument uses $L=2^i h$ with $i$ the
+number of steps since the tag. When $i=0$ the additional cost
+is at most $24\,2^{-287m}$.
+\end{proof}
+
+\paragraph{Scale of the result.}
+With $h=2^j m$, $m\ge4$, multiplication by $(2h)^4$ and summation
+over the earlier steps gives at most $2^{-126}$ in absolute value.
+Indeed with $k=\lceil h/8\rceil$ one has $2k\ge j+1$, and the
+individual term is at most $2^{-127-j}$. For the terminal
+$B(m)$ in \eqref{eq:ym-box-scalar-sum} compare integrating the top
+field to pinning it. All clusters except those touching that field
+cancel. The same root and period bounds apply, with no new kernel.
+Thus the terminal defect is at most $2^{-127}$ on this interval.
+For the untagged law this proves the box test deep in strong
+coupling. Holding a small bare $\beta$ fixed does not approach the
+continuum calibration in Appendix~\ref{app:box-route}.
+
+\subsection{An obstruction to controlling only the small cycle balls}
+\label{sec:history-leak}
+
+The following question is separate from the small-$\beta$ theorem.
+Could a different proof give a homogeneous gain using only the
+regular cycle seminorm and a fixed finite set of retained directions?
+The full Haar law gives a negative answer even at one step.
+
+\begin{theorem}[Responses from the complement]\label{thm:history-leak}
+Use the full normalized averaged kernel at $s>0$ with any strictly
+positive continuous gauge-invariant prior $W$, including $W_1$.
+Fix a coarse elementary plaquette on a torus of side at least four.
+Let $X$ be the fine graph of all paths read by its four kernels.
+Use a cycle ball on $X$ small enough that the straight eight-link
+boundary has $y<1/2$ throughout the ball. There are gauge-invariant
+local $C^4$ tags on $X$ vanishing on that ball whose conditional
+means, restricted to any nonempty open output chart, span an
+infinite-dimensional space.
+\end{theorem}
+
+\begin{proof}
+Write $TG(U)=\int K_s(V\mid U)G(V)dH(V)$ and let $P$ denote the
+conditional expectation in \eqref{eq:history-tagged} at the given
+prior. Let $G_n(V)=\chi_n(V_p)$, the character of dimension $n+1$.
+Put $H_n=TG_n$. Normalization integrates out every other output
+link. Thus $H_n$ is gauge invariant and depends only on $X$.
+Give every within-cell link value one and each crossing link the
+value of the corresponding edge of a field $B$ on the coarse torus.
+All translated paths, including both endpoint connectors, then give
+the same $B_\ell$ on every path of link $\ell$. Consequently
+\[
+ H_n(\operatorname{lift} B)=
+ \left(\frac{I_{n+1}(s)}{I_1(s)}\right)^4 U_n(1-y(B_p)).
+\]
+Every multiplier is strictly positive. Set
+$\chi(U)=(y(P_{\rm straight}(U))-1/2)_+^5$, where the loop uses
+the zero-translation paths. On the lifts the plaquette can have
+any value with $1/2<y<2$. The polynomials $U_n$ have distinct
+degrees, giving independence of the $H_n$ on $\{\chi>0\}$.
+
+For any finite real combination $G$ of the probes, Fubini gives
+the exact identity with $W'=\int WK_s\,dH$,
+\begin{equation}\label{eq:history-gram}
+ \int W'(V)G(V)P(\chi TG)(V)\,dH(V)
+   =\int W(U)\chi(U)(TG(U))^2\,dH(U).
+\end{equation}
+For a nonzero combination the right side is strictly positive by
+full support. The conditional means of $\chi H_n$ are therefore
+independent. They are real analytic in the output field. Indeed
+the numerator and denominator extend in local complex exponential
+coordinates by integrating the uniformly bounded integrand on
+each smaller complex polydisk. The denominator is positive at
+real points. Uniqueness of analytic continuation on the connected
+product group gives independence on every open chart.
+\end{proof}
+
+\paragraph{What fails.}
+At any fixed volume, allow an arbitrary fixed finite-dimensional
+space of retained output functions, including the constant and
+every chosen quadratic completion. On a sufficiently small open
+neighbourhood of the identity all output cycles of a fixed finite
+support dictionary lie in their balls. Zero extracted norm there
+forces each zero-jet remainder to vanish, by integrating its third
+responses on radial paths. Therefore a bound solely by the input
+cycle seminorm would force the images in Theorem~\ref{thm:history-leak}
+into that finite-dimensional space. This is impossible.
+The same reasoning applies to a bound on finite tilted log differences
+uniform over small multiples of the tags. Divide by the multiple,
+use \eqref{eq:history-tagged}, and use closedness of the retained
+space on a compact subchart with interior.
+
+The obstruction persists for real analytic approximants. Approximate
+the fourth derivative of $(y-1/2)_+^5$ uniformly by polynomials on
+$[0,2]$ and integrate four times with zero initial data. The tags
+obtained by multiplying by $H_n$ have zero lower jets. Their input
+cycle prices tend to zero by the chain rule on the chosen ball.
+Their posterior means converge uniformly by positivity. On the
+output subchart the supremum distance to the retained space is
+bounded by a fixed multiple of the remainder norm, by the same
+radial Taylor bound. This would give the same contradiction.
+
+\paragraph{A minimal extra payment.}
+Choose a smooth cutoff $0\le b\le1$ for the omitted region, fixed
+as the output varies. At a fixed tilted law let $T_t(V)=P_t(b|F|)(V)$.
+For unit left rotations of output links, including repeated slots,
+\[
+ |D^m P_t(bF)(V)|\le C_m(1+s)^m T_t(V),\qquad
+ (C_0,C_1,C_2,C_3,C_4)=(1,2,8,46,350).
+\]
+Each positive-order log-kernel slot costs at most $s$, since only
+a single output pairing varies and the normalizer is independent
+of the output. The partition rule for a derivative of the kernel
+therefore costs $B_m(1+s)^m$ with $B_m$ the Bell number.
+Apply the product rule to $W'_tP_t(bF)$ and solve for its highest
+response. This gives $C_m=B_m+\sum_{a=1}^m\binom ma B_a C_{m-a}$
+for $m>0$. This is a pointwise allowance. Summing it separately
+over distant slots would lose volume. What is required for the
+weak-coupling step is a spatially summable estimate on the
+\emph{connected} omitted contribution under that same normalized
+law, including its interfaces with the regular region.
+
+\paragraph{An exact test for the missing contribution.}
+A tail probability alone pays for a local slot but loses the
+cancellation at distant slots. For a finite signed output probe
+$L(g)=\sum_i c_i g(V_i)$ define
+\[
+ D_L(U)=\sum_i\frac{c_i K_s(V_i\mid U)}{W'(V_i)}.
+\]
+Take a local patch $X$ and a continuous invariant mask $0\le b\le1$
+on its link variables $u$. Let $d_X$ be the Haar integral of
+$W D_L$ over the complementary input links, followed by averaging
+over gauge transformations of the vertices of $X$. Then
+\begin{equation}\label{eq:history-sharp}
+ \sup_{F\ \mathrm{continuous,\ invariant\ on}\ X,\ |F|\le b}
+ |L(PF)|=\int b(u)|d_X(u)|\,dH_X(u).
+\end{equation}
+Indeed, Fubini and Haar invariance give $L(PF)=\int Fd_X\,dH_X$.
+The continuous invariant functions
+$b d_X/(|d_X|+\varepsilon)$ reach the upper bound in the limit.
+The same proof works with a fixed ordered derivative probe by
+differentiating the normalized kernel in $D_L$. For signed
+differences of conditions the subtraction must occur before
+taking the absolute value. When $L$ kills the retained directions,
+\eqref{eq:history-sharp} is a necessary and sufficient scalar test
+on the omitted input ball for that probe. To control a whole row
+one still needs a simultaneous spatial estimate, with the
+geometry, frame suprema and order of sums in the chosen norm.
+For finite tilts apply the bound at each intermediate prior.
+This formulation identifies a quantity that can be small even
+when each unsigned tail has the same size at every separation.
+
+\paragraph{Testing an entire row.}
+For a fixed finite linear extraction rule this last requirement
+also admits an exact formulation. Use nonempty input patches $X$,
+positive prices $w_X$, and a fixed mask $b_X$ on each. Give the
+omitted sector unit budget by allowing
+\[
+ |F_X|\le c_X b_X,\qquad c_X\ge0,\qquad
+ \sum_{X\ni\ell} w_X c_X\le1\quad\text{for every input link }\ell.
+\]
+The tags here are continuous and gauge invariant. Fix a linear
+assignment of the response to output supports, including the
+prescribed extraction and tree choices. Suppose its tested derivatives
+are finite combinations of output evaluations and their derivatives.
+This includes alternating differences on fixed patches with fixed
+exterior data followed by linear jet subtraction.
+
+Choose one output row of \eqref{eq:current-cycle-taylor-norm}. For
+each support and order choose a common cycle point in its ball.
+For each word choose its own unit frames and a sign. Include the
+radius and exponential weights in the resulting signed linear
+functional $L$ on the unextracted response. Let $d_{X,L}$ be the
+corresponding density in \eqref{eq:history-sharp}. Then the norm
+of the omitted contribution, maximized over its unit budget at this
+fixed prior, is exactly
+\[
+ \sup_{\text{rows and choices }L}\  \max_{c\text{ feasible}}\sum_X c_X
+              \int b_X |d_{X,L}|\,dH_X .
+\]
+Indeed, taking the supremum over signs, frames and common points
+recovers precisely the original sums of absolute derivatives. All
+suprema commute. For fixed choices the input patches can be optimized
+independently by the continuous approximants in
+\eqref{eq:history-sharp}, even for overlapping patches, since one
+optimizes a linear sum of expectations. The feasible polytope is
+compact. If the assignment depends on the input patch, use its
+corresponding functional $L_X$ with the same row choices.
+
+Thus for each choice a budget $q_{\rm bad}$ is equivalent by finite
+linear programming duality to nonnegative link prices $a_\ell$ with
+\[
+ \sum_\ell a_\ell\le q_{\rm bad},\qquad
+ w_X\sum_{\ell\in X} a_\ell\ge \int b_X |d_{X,L}|\,dH_X
+ \quad\text{for all } X .
+\]
+This permits the prices to depend on the probe. For a common input
+budget, a sufficient additive test of the proposed constant is
+$q_{\rm reg}+q_{\rm bad}\le139/512$, charging any other derivative
+terms to one of the two bounds. The prices must exist uniformly
+in volume, depth and the allowed tilted priors. For finite changes
+the prior moves with the tags, so the fixed-prior test supplies a
+sufficient uniform derivative bound. It asserts no converse for one
+prescribed trajectory. This test preserves signed cancellation
+within each response. Separate absolute values on the original
+output probes could lose it.
+
+The obstruction concerns a uniform estimate on arbitrary local
+perturbations with only the small-ball price. The $W_1$ prior is
+actual, but the constructed tags need not arise as terms of its
+action. The theorem leaves open a trajectory-specific gain, a
+separate large-field budget and a scheme retaining a full function
+of the winding variables. It also leaves open the sign and size
+of the physical coupling drift.
+
+\subsection{Checks and reproducibility}\label{sec:history-checks}
+
+\paragraph{Lean.}
+\ymlean{WilsonExtractionResponse} proves
+\path{second_wilson_action}, \path{direct_two_layer} and
+\path{doubled_increment_deriv} for the actual kernel. Its
+\path{finite_contrast} keeps the same intermediate tilt across
+a signed probe. The general identities \path{adjoint},
+\path{detected} and \path{independent_responses} give the positive
+pairing and independence step of \eqref{eq:history-gram}.
+\path{real_kernel_activity} bounds the normalized real link factor
+minus one in absolute value by $16\beta$ for $0\le\beta\le1/16$.
+
+\ymlean{WilsonHistoryExpansion} proves the finite deletion estimate,
+the component budget from count and weight bounds, and the iterated
+Schwarz estimate \path{connected_log_bound} from the root recurrence
+on a polydisk. Theorems \path{spatial_gain}, \path{period_tail}
+and \path{dyadic_defect} verify the sums with their numerical
+constants. The lattice statements rely also on the manuscript
+arguments for the characters, graph, cycles, lifts and analytic
+continuation, and on the finite word check for the first trace.
+
+\paragraph{Two checks on interpretation.}
+The leading first trace of the full marginal has order $\beta^6$.
+The disk alone starts at order $\beta^8$. Dropping its complementary
+ratio would therefore miss the leading response. Likewise, a bound
+on a fixed local term and a bound on the distance between two full
+actions have different quantifiers. Theorem~\ref{thm:history-small}
+allows every intermediate integral to use the exact law, but it
+prices a prescribed family of changes made at one level.
+
+\newpage
+\paragraph{Character coefficients.}
+The reproducible calculation
+\href{https://github.com/godelclaw/MeTTapedia/blob/b9fe61bf24edf8f7df12c9e6d9421ab3bc430980/tools/yang-mills/averaged_extraction.py}{\path{averaged_extraction.py}}
+uses $[y^a]U_n(1-y)=(-2)^a\binom{n+a+1}{2a+1}$.
+For $q_k(t)=I_{k+1}(t)/I_k(t)$, positivity and the Bessel recurrence
+give $q_k=1/(2(k+1)/t+q_{k+1})$. Start the backward recurrence
+with $[0,t/(2(k+1))]$. The bound $q_k<1$ follows by differentiating
+the positive integral for $I_k(t)/t^k$ in \cite{dlmf-bessel}.
+For $n\ge96+\lfloor\beta/2\rfloor$ the ratio at $\beta/4$ is
+below $1/4$. The dimension and binomial ratios are each below two
+for $a\le5$. Hence a tail after the last included term costs at most
+$1/63$ of its absolute value. Arb intervals at 256 and 384 bits
+overlap for each reported coefficient, with the longer run adding
+48 modes. The leading orders of the first two coefficients of $f$
+are $\beta^8/4194304$ and $2059\beta^{16}/76948221758275584$.
+Selected rounded results are shown here.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$\beta$ & $[y]f$ & $[y^2]f$ & $[y^5]f$ \\
+\midrule
+1 & $2.011\cdot10^{-7}$ & $1.893\cdot10^{-14}$ & $5.561\cdot10^{-35}$ \\
+4096 & $204.409$ & $32.9356$ & $0.987678$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Two-step numerical diagnostic.}
+The optional \path{--trial} calculation samples 128 independent
+coupled Gaussian proposals on sides $12,6,3$ at $\beta=2^{22}$,
+with the exact Wilson action, full kernel normalizers and variable
+Haar Jacobian in the importance weights. The disk tag is evaluated
+by floating-point character summation. The normalized identity
+weight has effective sample size about 107. These are diagnostics,
+with no statistical guarantee on unsampled tails.
+
+Let $E(u)$ be the conditional mean of a scaled tag at $t=1$
+when the corresponding output link is rotated by $\pm u$ with
+the two numerators and denominators averaged separately. Symmetry
+under conjugation identifies the population means at opposite angles.
+With $u=0.375/\sqrt\beta$, take
+$E(2u)-E(0)-4\cos^2(u/2)(E(u)-E(0))$. This removes $1$ and
+$\cos u$ on the tested ray. The measured contrasts for
+$\beta^5 y(P)^5$, $\beta^5 y(P)^3 y([P,Q])$ and $\beta F_1$
+were respectively $-3.16\pm9.47$, $5.17\pm8.56$ and
+$(-0.49\pm1.13)10^{-4}$, with jackknife standard errors over
+whole histories. The disk tag's scaled conditional mean at the
+identity was $0.04588\pm0.00089$. The contrasts are unresolved.
+Even a resolved value on one ray would leave the full spatial
+norm comparison open.
+
+\paragraph{What the comparison decides.}
+In the convergent expansion, a change must cross every intervening
+layer to affect the retained field. A change of period can first
+be detected by a set large enough to distinguish the two tori.
+These two geometric facts give different gains from the same
+estimate on connected terms. The latter gain applies even when a
+local term is large compared with the much smaller winding tail.
+It is therefore worth testing the signed period difference directly
+when an absolute contraction estimate is too expensive.
+
+At weak coupling the next quantitative test is whether the conditional
+laws permit the link prices following \eqref{eq:history-sharp} with
+a uniform reserve for the regular response. The nonzero marginal
+in Proposition~\ref{prop:history-marginal} supplies a specific test
+function. A successful bound for it would still require extension
+to the generated joint residual and control of the retained kinetic
+terms. The physical stopping-scale and reconstruction requirements
+in Appendix~\ref{app:box-route} remain separate.
 
 \end{document}
