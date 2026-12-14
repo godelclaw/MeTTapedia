@@ -335,7 +335,7 @@ def cosine_lower(t):
 
 def angular_grid():
     """Lower planes for 4m using one witness per angle-variance rectangle."""
-    b, v = np.indices((315, 232), dtype=np.int64)
+    b, v = np.indices((315, 242), dtype=np.int64)
     best = np.zeros_like(b, dtype=float)
     c = b.copy()
     for i in range(315):
@@ -386,7 +386,7 @@ def fourth_rates():
             h = int(endpoints[0][0] + 550)
             # At a shared variance boundary use the worse of the two rectangles.
             excess = np.maximum(endpoints[0][1:], endpoints[1][:-1]) - h
-            k = -(-100 * excess // np.arange(1, 232))
+            k = -(-100 * excess // np.arange(1, 242))
             prices.append([h, *np.maximum.accumulate(np.maximum(100, k))])
         val[d] = np.array(prices, dtype=np.int64)
         assert np.max(abs(val[d])) <= 20 * MICRO
@@ -396,14 +396,14 @@ def fourth_rates():
 def check_fourth():
     rates = fourth_rates()
     t = np.arange(1, 55, dtype=np.int64)
-    assert fine_floor(Q(25, 2)) > Q(516, 100)
-    for s in range(1, 126):
+    assert fine_floor(Q(131, 10)) > Q(533, 100)
+    for s in range(1, 132):
         fine_price = floor(MICRO * fine_floor(Q(s-1, 10)))
         # Maximum variance lies in [j,j+1]/100. Every other variance
         # satisfies both the same upper bound and the remaining sum cap.
         j = np.arange((183*s)//100 + 1)
         high = np.maximum(1, np.minimum((315*s+99)//100 - j, j+1))
-        assert np.max(j+1) <= 231
+        assert np.max(j+1) <= 241
         for d in [(4, 1, 1, 1), (3, 2, 1, 1), (2, 2, 2, 1)]:
             fixed = fine_price + t * 314159265 // 2000 - sum(rates[w][:, 0] for w in d)
             for i in set(d):
@@ -421,7 +421,7 @@ def check_fourth():
                     value += (-slope*j[:, None] - np.maximum(slope, 0)) // 100000
                     value += (-t*t * 10**15) // (1600*b*k2)
                     choices.append(value)
-                assert np.maximum.reduce(choices).max(axis=1).min() > 5250000
+                assert np.maximum.reduce(choices).max(axis=1).min() > 5330000
 
 
 def check_trial():
@@ -812,7 +812,111 @@ def check_path_graphs():
     assert Q(83, 100)*(tile+12*Q(114, 100)) < Q(127, 10)
 
 
+def check_circle_projection():
+    """Chord errors on fine links versus ordered path errors on four means."""
+    from itertools import product
+
+    axes = np.eye(4, dtype=int)
+    for i, j in pairs:
+        edges = {}
+        z = np.zeros(4, dtype=int)
+        rows = []
+        for u, k in [(z, i), (2*axes[i], j), (2*axes[j], i), (z, j)]:
+            for t in product(range(2), repeat=4):
+                connector = [a+1 for a in range(4) if t[a]]
+                word = connector + [k+1]*2 + [-v for v in reversed(connector)]
+                reduced = []
+                for x in word:
+                    if reduced and reduced[-1] == -x:
+                        reduced.pop()
+                    else:
+                        reduced.append(x)
+                pos = u.copy()
+                row = []
+                for x in reduced:
+                    a = abs(x)-1
+                    if x < 0:
+                        pos -= axes[a]
+                    row.append(edges.setdefault((tuple(pos), a), len(edges)))
+                    if x > 0:
+                        pos += axes[a]
+                assert np.array_equal(pos, u+2*axes[k])
+                rows.append(row)
+        m = np.zeros((64, len(edges)), dtype=object)
+        for t, row in enumerate(rows):
+            for e in row:
+                m[t, e] += 1
+        check_positive(321*16*np.eye(64, dtype=object) - 100*(m @ m.T), 1600)
+
+
+@lru_cache(None)
+def walk3(n, shift):
+    """Integer nearest-neighbor walk counts on Z^3."""
+    x, y, z = shift
+    return sum(
+        comb(n, m)*walk2(m, x, y)*binom(n-m, n-m+z)
+        for m in range(x+y, n-z+1, 2)
+    )
+
+
+@lru_cache(None)
+def green3(k, shift):
+    return sum(
+        walk3(n, shift)*6**(k-n-1)
+        for n in range(sum(shift), k, 2)
+    )
+
+
+def check_sheet(k=256):
+    """Dirichlet comparisons for all positions of a transverse sheet bit."""
+    from itertools import combinations, product
+
+    assert k == 256
+    den = 6**k
+    ret = walk3(k, (0, 0, 0))
+    a, b, c = (green3(k, d) for d in [(0, 0, 0), (2, 0, 0), (2, 2, 0)])
+    assert 100*(a+2*b+c) <= 38*den
+    assert 1000*(3*(a-c)+8*ret) <= 226*3*den
+    assert 10000*(3*(a-2*b+c)+4*ret) <= 1955*3*den
+
+    def test(rows, weights, cost):
+        def entry(e, f):
+            return sum(
+                s*t*green3(k, tuple(sorted(map(abs, u-v), reverse=True)))
+                for s, u in zip([1,-1], e) for t, v in zip([1,-1], f)
+            )
+
+        g = np.array([[entry(e, f) for e in rows] for f in rows], dtype=object)
+        # All rows are one or two steps in one coordinate.
+        assert all(sorted(map(abs, u-v)) in ([0,0,1], [0,0,2]) for u, v in rows)
+        # Bound G <= cost/2 W^(-1), allowing for the positive tail.
+        cap = np.array([cost*den/(w*2) for w in weights])
+        u = 3*g + 4*ret*len(rows)*np.eye(len(rows), dtype=object)
+        check_positive(np.diag(np.array([int(t*3) for t in cap],dtype=object))-u,3*den)
+
+    for m in (1, 2, 3):
+        q = 2**m
+        for i,j in combinations(range(3),2):
+            t, u = 2*np.eye(3,dtype=int)[[i,j]]
+            x = np.array([t*0, t, t+u, u])[:,None] + np.array(
+                list(product(*[[0,1] if t < m else [0] for t in range(3)]))
+            )
+            e = list(zip(x.reshape(-1,3), np.roll(x,-1,axis=0).reshape(-1,3)))
+            w = [Q(1,4*q)]*len(e)
+            if m == 1:
+                test(e[:q],w[:q],Q(131,1000))
+                h = Q(1,4) if i == 0 else Q(1,2)
+                test(e+list(x),w+[h/4]*4,Q(225 if i==0 else 237,1000))
+            else:
+                test(e,w,Q(14,100))
+    lam = Q(289,100)
+    low = lam*PI_LOWER-4*dual(lam/4)-3*Q(465,100)*dual(lam/Q(465,100))
+    assert low > Q(518,100)
+
 if __name__ == "__main__":
+    check_circle_projection()
+    check_sheet()
+    print("Circle projection and three-dimensional sheet comparisons verified")
     check_path_graphs()
     print("All four ordered path graphs and the high-angle calibration verified")
     for pair in pairs:

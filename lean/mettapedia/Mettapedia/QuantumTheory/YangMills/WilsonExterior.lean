@@ -9,6 +9,9 @@ four. The angular bound rules out the antipodal ambiguity in passing
 from a stationary equation for imaginary parts to a chord estimate.
 The layer estimates give an exact vanishing criterion for a tail
 which decays faster than the indicated geometric rate.
+The sheet estimates use a three-dimensional Dirichlet bound as input.
+The color estimates bound the effect of replacing quaternion links by
+their circle projections while keeping the order of every product.
 -/
 
 noncomputable section
@@ -88,7 +91,6 @@ theorem four_cube_clearance (q : SU2) (f : Fin 4 → Fin 5 → SU2)
   rw [arc_potential] at hbig
   nlinarith only [hc,he,hbig,sin_sq_add_cos_sq ((π-arc q 1)/2)]
 
-
 lemma skew_le_chord (q : SU2) : ‖skew (quaternion q)‖ ≤ ‖quaternion q-1‖ := by
   simpa only [skew_sub_one] using norm_skew_le (quaternion q-1)
 
@@ -154,8 +156,6 @@ theorem zero_tail (H : ℕ → ℝ) (k : ℕ) {factor : ℝ} (hp : 0 < factor)
   have he := ge_of_tendsto hdec (eventually_atTop.2 ⟨j,h⟩)
   exact le_antisymm (nonpos_of_mul_nonpos_right he (pow_pos hp _)) (hn j)
 
-
-
 section Terminal
 
 open MeasureTheory
@@ -217,8 +217,6 @@ theorem terminal_support (D X : Ω → ℝ) (κ : ℝ)
 
 end Terminal
 
-
-
 /-- Count both zero means and antiparallel links. The loss of mean
 length and the price of antiparallel alignment pay jointly. -/
 theorem exceptional_count {ι : Type*} (edges : Finset ι) (r m : ι → ℝ)
@@ -248,8 +246,6 @@ theorem cut_decay (F : ℕ → ℝ) {k : ℕ} {a : ℝ} (ha : 0 ≤ a)
     rw [div_mul_eq_mul_div,le_div_iff₀ (by positivity)]
     linarith only [hcut (k+12*n) (by omega)]
 
-
-
 /-- The order-four budget cannot pay for three independent exceptional
 means. Here S is the fine action in the two cells incident to the link. -/
 theorem local_exception {S r m : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) (hm : m = 2*r)
@@ -261,5 +257,213 @@ theorem exception_overlap {M E B S r m : ℝ}
     (hr : r ∈ Set.Icc (0:ℝ) 1) (hm : m = 2*r)
     (hd : 1-r^2 ≤ 58/100*S) : E < B + (S + 4*m) := by
   linarith only [hM,hc,hb,local_exception hr hm hd]
+
+section Sheet
+
+/-- In a layer of width one, a tangential two-step product on the
+other boundary is the quotient of two normal spins. -/
+theorem sheet_mean_norm (a b : SU2) :
+    ‖(1/2:ℝ) • ((1:Quaternion ℝ)+quaternion (a*b⁻¹))‖ =
+    ‖(1/2:ℝ) • (quaternion a+quaternion b)‖ := by
+  let u := (1/2:ℝ) • ((1:Quaternion ℝ)+quaternion (a*b⁻¹))
+  have h : u * quaternion b = (1/2:ℝ) • (quaternion a+quaternion b) := by
+    unfold u
+    rw [smul_mul_assoc,add_mul,one_mul,← quaternion_mul,inv_mul_cancel_right,add_comm]
+  rw [← h,norm_mul,norm_quaternion,mul_one]
+
+/-- Scalar bound for the directions orthogonal to the mean in the
+four Walsh components. The sign of the inner product s is arbitrary. -/
+theorem sheet_direction {h s B : ℝ} (hh : 68/100 ≤ h)
+    (hb : 0 ≤ B) (hs : -B ≤ 2*s) :
+    4/10*h^2*(1-B+2*s) ≤ (h^2+s)^2 := by
+  have ht : 46/100 ≤ h^2 := by nlinarith
+  rcases le_total 0 s with hp | hn
+  · nlinarith only [sq_nonneg s, mul_nonneg (sq_nonneg h) hb,
+      mul_nonneg (sq_nonneg h) hp, mul_le_mul_of_nonneg_right ht (sq_nonneg h)]
+  · nlinarith only [sq_nonneg (s+h^2/5), mul_le_mul_of_nonneg_left hs (sq_nonneg h),
+      mul_le_mul_of_nonneg_right ht (sq_nonneg h)]
+
+/-- Bound on path-length loss from the three-dimensional Dirichlet
+comparison in the case where the normal bit comes first. -/
+theorem sheet_first {S D h B : ℝ} (hS : S ≤ 516/100)
+    (hh : h ∈ Set.Icc (0:ℝ) 1) (hb : 0 ≤ B) (hb' : B ≤ 1-h^2)
+    (he : 2*((1-h)^2/(42/100)+B/(226/1000)+(1-h^2-B)/(1955/10000)) ≤ S)
+    (hd : 68/100 ≤ h → D ≤ 4*(1-h)-4/10*B) :
+    D ≤ 214/1000*S := by
+  have hl : 68/100 ≤ h := by
+    by_contra! hsmall
+    have hu := mul_le_mul_of_nonneg_right hsmall.le hh.1
+    nlinarith only [hsmall,hu,hb',he,hS]
+  have hq := mul_le_mul_of_nonneg_right hl (sub_nonneg.mpr hh.2)
+  nlinarith only [he,hd hl,hq,hh.2,hb]
+
+/-- Two possible orientations when the normal bit comes second.
+The simultaneous estimate uses the disagreement of the two translations. -/
+theorem sheet_second {S D A B : ℝ} (hS : 0 ≤ S) (hd : D ≤ A)
+    (hv : (1+32/100)*D ≤ A+B)
+    (h : A+B/4 ≤ 225/1000*S ∨ A+B/2 ≤ 237/1000*S) : D ≤ 214/1000*S := by
+  rcases h with h | h <;> linarith only [hS,hd,hv,h]
+
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock SU2WilsonAveragedPaths
+
+/-- Removing the dispersion term in the angular calibration on a sheet.
+The price sum and the Green function comparison are finite checks. -/
+theorem sheet_budget {n : ℕ} (p : Plaquette 4 n) (V : Field n) (U : Field (doubleIndex n))
+    (k : Fin 4 → ℝ) {S : ℝ} (hS : 0 ≤ S) (hk : ∀ i, k i ∈ Set.Icc (4:ℝ) (465/100))
+    (hp : 518/100 ≤ 289/100*π - ∑ i, k i * dual (289/100/k i))
+    (hf : ∀ x, translatedAngle p U x = 0)
+    (hd : ∑ i, (1-‖mean U (linkAt p i)‖) ≤ 214/1000*S) :
+    518/100 - 289/100*(π - arc (holonomy fun i => V (linkAt p i)) 1) ≤
+    S + ∑ i, k i * (‖mean U (linkAt p i)‖ -
+      pairing (V (linkAt p i)) (mean U (linkAt p i))) := by
+  have h := calibrated_budget p V U k (r := 289/100) (loss := 0) (S := 0) (by norm_num)
+    (fun i => by linarith [(hk i).1]) (fun i => by linarith [(hk i).1]) (by simp [hf])
+  have hd' := sum_le_sum (s := univ) (fun i _ =>
+    mul_le_mul_of_nonneg_right (hk i).2 (sub_nonneg.mpr (norm_mean_le U (linkAt p i))))
+  rw [← mul_sum] at hd'
+  linarith only [hS,hp,h,hd,hd']
+
+lemma quarter_dual {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) (π/4)) :
+    dual (sin t) = sin t*t + cos t - 1 := by
+  have hc : arcsin (sin t) = t :=
+    arcsin_sin (by linarith [ht.1,pi_pos]) (by linarith [ht.2,pi_pos])
+  have he : sin t * (π-t) - cos t ≤ 1 := by
+    let f := fun u => sin u * (π-u) - cos u
+    have hd (u : ℝ) : HasDerivAt f (cos u * (π-u)) u := by
+      simpa [f, sub_eq_add_neg, add_assoc, Pi.mul_def, Pi.add_def, Pi.neg_def] using! (((Real.hasDerivAt_sin u).mul
+        ((hasDerivAt_id' u).const_sub π)).sub (Real.hasDerivAt_cos u))
+    have hm : MonotoneOn f (Set.Icc 0 (π/4)) := by
+      apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 (π/4))
+        (continuous_iff_continuousAt.mpr (fun x => (hd x).continuousAt) |>.continuousOn)
+        (fun u _ => (hd u).hasDerivWithinAt)
+      intro u hu
+      have hh := interior_subset hu
+      exact mul_nonneg (cos_nonneg_of_neg_pi_div_two_le_of_le
+        (by linarith [hh.1,pi_pos]) (by linarith [hh.2,pi_pos])) (by linarith [hh.2,pi_pos])
+    have hf := hm ht (Set.right_mem_Icc.mpr (by positivity)) ht.2
+    refine hf.trans ?_
+    unfold f
+    rw [sin_pi_div_four,cos_pi_div_four]
+    have h : √(2:ℝ) ≤ 142/100 := by rw [sqrt_le_iff]; norm_num
+    nlinarith only [h, mul_le_mul_of_nonneg_left pi_lt_d2.le (sqrt_nonneg 2)]
+  unfold dual
+  rw [← cos_arcsin,hc,max_eq_left]
+  linarith only [he]
+
+/-- At every angle, flat translated squares and the sheet bound leave
+a strict fine-action reserve over the cost of four equal rotations. -/
+theorem sheet_single {n : ℕ} (p : Plaquette 4 n) (V : Field n) (U : Field (doubleIndex n))
+    {S : ℝ} (hf : ∀ x, translatedAngle p U x = 0)
+    (hd : ∑ i, (1-‖mean U (linkAt p i)‖) ≤ 214/1000*S) :
+    16*(1-cos (arc (holonomy fun i => V (linkAt p i)) 1/4)) + 144/1000*S ≤
+    S + ∑ i, 4 * (‖mean U (linkAt p i)‖ -
+      pairing (V (linkAt p i)) (mean U (linkAt p i))) := by
+  set θ := arc (holonomy fun i => V (linkAt p i)) 1
+  have ha : θ ∈ Set.Icc (0:ℝ) π := arc_mem _ _
+  have ht : θ/4 ∈ Set.Icc (0:ℝ) (π/4) :=
+    ⟨by linarith [ha.1],by linarith [ha.2]⟩
+  have h := calibrated_budget p V U (fun _ => 4) (r := 4*sin (θ/4)) (loss := 0) (S := 0)
+    (mul_nonneg (by norm_num) (sin_nonneg_of_nonneg_of_le_pi ht.1 (by linarith [ha.2,pi_pos])))
+    (by norm_num) (fun _ => by linarith [sin_le_one (θ/4)]) (by simp [hf])
+  rw [mul_div_cancel_left₀ _ (by norm_num : (4:ℝ) ≠ 0),quarter_dual ht,
+    sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,← mul_sum] at h
+  push_cast at h
+  linarith only [hd,h]
+
+end Sheet
+
+section Color
+
+open scoped InnerProductSpace
+
+/-- Two ordered lifts exchanged by conjugation through the chosen
+axis, and their common circle comparison. The midpoint discrepancy
+is quadratic even though each of the two discrepancies is linear. -/
+structure AxisPair (a b c : Quaternion ℝ) (r : ℝ) : Prop where
+  left : ‖a‖ = 1
+  right : ‖b‖ = 1
+  center : ‖c‖ = 1
+  da : ‖a-c‖ ≤ r
+  db : ‖b-c‖ ≤ r
+  even : ‖a+b-c-c‖ ≤ r^2
+
+lemma AxisPair.mul {a b c x y z : Quaternion ℝ} {r s : ℝ}
+    (h : AxisPair a b c r) (k : AxisPair x y z s) :
+    AxisPair (a*x) (b*y) (c*z) (r+s) := by
+  have hr : 0 ≤ r := (norm_nonneg _).trans h.da
+  refine ⟨by rw [norm_mul,h.left,k.left,one_mul],
+    by rw [norm_mul,h.right,k.right,one_mul],by rw [norm_mul,h.center,k.center,one_mul],?_,?_,?_⟩
+  · rw [show a*x-c*z=(a-c)*x+c*(x-z) by noncomm_ring]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul,norm_mul,k.left,h.center,mul_one,one_mul]
+    exact add_le_add h.da k.da
+  · rw [show b*y-c*z=(b-c)*y+c*(y-z) by noncomm_ring]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul,norm_mul,k.right,h.center,mul_one,one_mul]
+    exact add_le_add h.db k.db
+  · rw [show a*x+b*y-c*z-c*z=(a+b-c-c)*z+c*(x+y-z-z)+(a-c)*(x-z)+(b-c)*(y-z)
+        by noncomm_ring]
+    refine (norm_add_le _ _).trans ?_
+    refine (add_le_add (norm_add_le _ _) le_rfl).trans ?_
+    refine (add_le_add (add_le_add (norm_add_le _ _) le_rfl) le_rfl).trans ?_
+    simp only [norm_mul,h.center,k.center,mul_one,one_mul]
+    nlinarith only [h.even,k.even,mul_le_mul h.da k.da (norm_nonneg _) hr,
+      mul_le_mul h.db k.db (norm_nonneg _) hr]
+
+/-- Reflection of the orthogonal component of a unit quaternion.
+The scalar coefficient is the norm of its circle projection. -/
+theorem axisPair_of_projection (a c : Quaternion ℝ) (s : ℝ) (ha : ‖a‖ = 1)
+    (hc : ‖c‖ = 1) (hs : s ≤ 1) (h : inner ℝ a c = s) :
+    AxisPair a ((2*s) • c-a) c ‖a-c‖ := by
+  have hh : ‖a-c‖^2 = 2-2*s := by
+    rw [norm_sub_sq_real,ha,hc,h]
+    ring
+  have hh' : ‖(2*s) • c-a‖ = 1 := by
+    apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
+    rw [norm_sub_sq_real,norm_smul,Real.norm_eq_abs,hc,ha,mul_one,sq_abs,
+      real_inner_smul_left,real_inner_comm a,h]
+    ring
+  refine ⟨ha,hh',hc,le_rfl,?_,?_⟩
+  · apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [norm_sub_sq_real,hh',hc,inner_sub_left,real_inner_smul_left,
+      real_inner_self_eq_norm_sq,hc,h,hh]
+    exact le_of_eq (by ring)
+  · rw [show a+((2*s) • c-a)-c-c=(2*s-2) • c by module,norm_smul,hc,mul_one,
+      Real.norm_eq_abs,abs_of_nonpos (by linarith),hh]
+    linarith
+
+/-- The arithmetic means of the original and reflected paths agree
+when the mean is framed in the selected complex plane. -/
+theorem axis_mean_loss {ι : Type*} [Fintype ι] (a b c : ι → Quaternion ℝ)
+    (r : ι → ℝ) (hp : ∀ i, AxisPair (a i) (b i) (c i) (r i))
+    (hf : ∑ i, b i = ∑ i, a i) :
+    2*‖(∑ i, a i)-(∑ i, c i)‖ ≤ ∑ i, (r i)^2 := by
+  have he := (norm_sum_le univ (fun i => a i+b i-c i-c i)).trans
+    (sum_le_sum (fun i _ => (hp i).even))
+  rw [sum_sub_distrib,sum_sub_distrib,sum_add_distrib,hf,
+    show (∑ i, a i)+(∑ i, a i)-(∑ i, c i)-(∑ i, c i) =
+      (2:ℝ) • ((∑ i, a i)-(∑ i, c i)) by module, norm_smul,Real.norm_eq_abs,
+    abs_of_pos (by norm_num : (0:ℝ) < 2)] at he
+  exact he
+
+theorem axis_kernel_loss (v : SU2) (a c : Quaternion ℝ) :
+    ‖c‖ - pairing v c ≤ ‖a‖ - pairing v a + 2*‖a-c‖ := by
+  have he := (abs_le.mp (abs_pairing_le v (a-c))).2
+  simp only [pairing,inner_sub_right] at he ⊢
+  linarith only [he,(abs_le.mp (abs_norm_sub_norm_le a c)).1]
+
+theorem axis_single_gap {R S B : ℝ} (hc : 378/100 ≤ R)
+    (hs : R ≤ S+2484/100*B) (ht : B ≤ (25/1000:ℝ)^2) :
+    37644/10000 < S := by
+  linarith only [hc,hs,ht]
+
+theorem axis_four_gap {R E B t y : ℝ} (ht : 0 ≤ t)
+    (htr : 4*y ≤ 5158/1000-402/100*t)
+    (hc : 533/100-27/10*t ≤ R)
+    (hs : R ≤ E+6336/100*B) (hb : B ≤ (51/1000:ℝ)^2) :
+    4*y+7/1000 < E := by
+  linarith only [ht,htr,hc,hs,hb]
+
+end Color
 
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
