@@ -897,4 +897,55 @@ theorem four_dispersion {D E L R : ℝ} (hL : 0 ≤ L)
     4*R + 15/10000 ≤ E := by
   rcases h with ⟨h₁,h₂⟩|⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;> linarith only [hL,hr,h₁,h₂]
 
+
+section UnitPaths
+
+/-- Scalar form tested on the finite graph of ordered words. Each vertex
+represents a unit quaternion, including the auxiliary paths. -/
+def PathStress {ι ε : Type*} [Fintype ι] [Fintype ε] (a b : ε → ι)
+    (w : ε → ℝ) (t : Cell 4 → ι) (d : ι → ℝ) (rate : ℝ) : Prop :=
+  ∀ x : ι → ℝ, ∑ i, d i * (x i)^2 ≤
+    (∑ e, w e * (x (a e) - x (b e))^2) + rate * ((1/16:ℝ) * ∑ u, x (t u))^2
+
+/-- Lift the scalar certificate by Parseval. The vertices need not lie
+in a common circle, and the proof uses the individual unit norms. -/
+theorem unit_path_stress {ι ε : Type*} [Fintype ι] [Fintype ε] {a b : ε → ι}
+    {w : ε → ℝ} {t : Cell 4 → ι} {d : ι → ℝ} {rate : ℝ}
+    (h : PathStress a b w t d rate) {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n)
+    (v : ι → SU2) (ht : ∀ u, v (t u) = path U l u) :
+    ∑ i, d i ≤
+      (∑ e, w e * ‖quaternion (v (a e)) - quaternion (v (b e))‖^2) +
+      rate * ‖mean U l‖^2 := by
+  let B := stdOrthonormalBasis ℝ (Quaternion ℝ)
+  have ps (x : Quaternion ℝ) :
+      ∑ j, ⟪B j, x⟫_ℝ^2 = ‖x‖^2 := by
+    simpa only [Real.norm_eq_abs, sq_abs] using B.sum_sq_norm_inner_right x
+  have hc := sum_le_sum (s := univ) (fun j _ =>
+    h (fun i => ⟪B j, quaternion (v i)⟫_ℝ))
+  have hm (j) : (1/16:ℝ) * ∑ u, ⟪B j, quaternion (v (t u))⟫_ℝ =
+      ⟪B j, mean U l⟫_ℝ := by
+    simp only [mean, ht, real_inner_smul_right, inner_sum]
+  simp only [hm, ← inner_sub_right, sum_add_distrib] at hc
+  rw [sum_comm, sum_comm (f := fun j e =>
+    w e * ⟪B j, quaternion (v (a e)) - quaternion (v (b e))⟫_ℝ^2)] at hc
+  simpa only [← mul_sum, ps, norm_quaternion, one_pow, mul_one] using hc
+
+/-- An energy below the two staggered trial thresholds excludes even a
+nearly collapsed mean, without an assumption about the kernel direction. -/
+theorem unit_path_floor {ι ε : Type*} [Fintype ι] [Fintype ε] {a b : ε → ι}
+    {w : ε → ℝ} {t : Cell 4 → ι} {d : ι → ℝ}
+    (h : PathStress a b w t d 20) (hd : 2*(402/100:ℝ) < ∑ i, d i)
+    {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n)
+    (v : ι → SU2) (ht : ∀ u, v (t u) = path U l u) {S : ℝ}
+    (hs : (∑ e, w e * ‖quaternion (v (a e)) - quaternion (v (b e))‖^2) ≤ 2*S) :
+    402/100 < S + 10 * ‖mean U l‖^2 ∧
+    (S ≤ 37644/10000 → 159/1000 < ‖mean U l‖) ∧
+    (S ≤ 366091/100000 → 189/1000 < ‖mean U l‖) := by
+  have ht' := unit_path_stress h U l v ht
+  have hx : 402/100 < S + 10 * ‖mean U l‖^2 := by linarith only [ht', hd, hs]
+  refine ⟨hx, ?_, ?_⟩ <;> intro he <;> by_contra! hsmall <;>
+    nlinarith only [hx, he, hsmall, norm_nonneg (mean U l)]
+
+end UnitPaths
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy

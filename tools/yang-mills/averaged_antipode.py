@@ -801,6 +801,69 @@ def verify_graphs(graphs, bound, local):
     assert max(charges.values()) <= 100000
 
 
+def check_sparse_positive(rows):
+    """Integer lower Schur complements in order of increasing row length."""
+    from heapq import heapify, heappop, heappush
+    queue = [(len(row), i) for i, row in enumerate(rows)]
+    heapify(queue)
+    while queue:
+        size, i = heappop(queue)
+        if len(rows[i]) != size:
+            continue
+        pivot = rows[i].pop(i)
+        assert pivot > 0
+        for j, a in rows[i].items():
+            row = rows[j]
+            assert row.pop(i) == a
+            for k, b in rows[i].items():
+                row[k] = row.get(k, 0) + (-a*b)//pivot
+            # The rounding error has row sums in absolute value at most size-1.
+            row[j] -= size-1
+            heappush(queue, (len(row), j))
+        rows[i].clear()
+
+
+def check_unit_paths():
+    """Lower bound on S + 10 |M|^2 by a stress on unit quaternions."""
+    from collections import Counter
+    from itertools import product
+    from pathlib import Path
+    lines = iter(Path(__file__).with_name("averaged_unit_paths.txt").read_text().splitlines())
+    scale = 10**8
+    for direction in "abcd":
+        axis, price, n, edges = next(lines).split()
+        assert axis == direction and int(price) == 20
+        words, diagonal = [], []
+        for _ in range(int(n)):
+            word, weight = next(lines).split()
+            assert set(word.lower()) <= set("abcd")
+            assert displacement(word) == displacement(direction*2)
+            words.append(word)
+            diagonal.append(int(weight))
+        assert len(set(words)) == len(words)
+        assert 100*sum(diagonal) > 2*402*scale
+        count = Counter()
+        for bits in product(range(2), repeat=4):
+            path = "".join(c for c, t in zip("abcd", bits) if t)
+            count[words.index(reduce_path(path + direction*2 + inverse_path(path)))] += 1
+        matrix = [{i: -b} for i, b in enumerate(diagonal)]
+        for i, a in count.items():
+            for j, b in count.items():
+                matrix[i][j] = matrix[i].get(j, 0) + 20*(scale//256)*a*b
+        charges = Counter()
+        for _ in range(int(edges)):
+            i, j, weight = map(int, next(lines).split())
+            assert 0 <= i < j < len(words) and weight >= 0
+            key = elementary_step(words[i], words[j])
+            charges[key] += weight
+            for u, v in ((i, j), (j, i)):
+                matrix[u][u] += weight
+                matrix[u][v] = matrix[u].get(v, 0) - weight
+        assert max(charges.values()) <= scale
+        check_sparse_positive([{j: x*10**10 for j, x in row.items()} for row in matrix])
+    assert next(lines, None) is None
+
+
 def check_path_graphs():
     verify_graphs(PATH_GRAPHS, 114, local=False)
     verify_graphs(EDGE_GRAPHS, 29, local=True)
@@ -917,6 +980,7 @@ if __name__ == "__main__":
     check_circle_projection()
     check_sheet()
     print("Circle projection and three-dimensional sheet comparisons verified")
+    check_unit_paths()
     check_path_graphs()
     print("All four ordered path graphs and the high-angle calibration verified")
     for pair in pairs:
