@@ -614,7 +614,7 @@ off-core vertices supply at most twelve.
 \end{array}
 \]
 \path{FiveSixJointInduction.jointly} proves the common induction. The
-original terminal has 15--72 vertices, every induced five-cycle filled,
+original terminal has 16--72 vertices, every induced five-cycle filled,
 no all-six or matched six-rim, and no recognized midpoint subdivision.
 The native terminal has one to three isolated ears, twelve odd noncore
 vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
@@ -624,15 +624,85 @@ subcubic rim and mixed fan continuations below. Both terminals also exclude
 successful triangle propagation. A proof of the two residual clauses
 would finish the theorem \path{FiveSixJointInduction.colourable}.
 
-The small independent base uses exactly twelve pentagons. An untouched
-five-valent hub has two actual rings of five. At most fourteen total
-vertices leave at most three beyond those rings and the hub. Two or
-three would need eight or nine links to the outer ring, respectively,
-where only six or seven are available. One opposite pole gives the
-icosahedron. Otherwise the two hexagons cover disjoint sets of six
-pentagons, and a hexagonal hub with all-five rim gives the fourteen-vertex
-capped antiprism. The same uniform antiprism law colours both.
-This proves \path{SmallFiveSixBase.colourable}.
+\paragraph{Two covers from the same geometry.}
+Call a vertex a five or a six according to its degree. Euler gives exactly
+twelve fives. Along any edge the closed neighbourhoods of its endpoints
+share the endpoints and both triangular witnesses. Starting one star
+costs $d+1$ vertices. Growing from an adjacent star costs at most $d-3$.
+Thus $s$ centres of degree $d$ in $r$ connected groups cover at most
+$(d-3)s+4r$ vertices. The Lean proof also works with any set of $r$
+seeds meeting every component.
+
+If the fives fail to cover, an uncovered vertex is the centre of an
+all-six star. Hence, in the absence of that operation,
+\[
+ |V|\leq 24+4r_5.
+\]
+This gives 28 for connected fives, 48 when every five has a five neighbour,
+and 72 without any restriction. In the other direction, suppose every
+vertex has a six neighbour. Then the $s=|V|-12$ sixes cover and no six is
+isolated among them. Start each new group with a pair. This gives
+\[
+ 12+s\leq 3s+4\lfloor s/2\rfloor.
+\]
+At $s=3$ the right side is only 13. For every $|V|\leq15$ the inequality
+fails, so some vertex has only fives around it.
+
+\paragraph{How the forced vertex supplies a complete colouring.}
+Its first two rings are induced cycles of the same length.
+At a five-centre the second ring is a pentagon. If unfilled, the shore
+theorem applies. A filling supplies the opposite pole of a capped
+antiprism. Why can nothing else attach? Mark the spokes belonging to
+this copy. Each marked spoke belongs to two different triangles of the
+copy. Ambient triangles are facial, so the two adjacent slots are
+marked too. This propagates around every vertex and across the connected
+map. The copy exhausts the sphere and has twelve vertices.
+
+At a six-centre the two rings and the hub use thirteen vertices.
+Alternate colours $0,1$ on the first ring and $2,3$ on the second.
+Give the hub colour 2. At most two vertices remain, and they may reuse
+$0,1$ since the second ring separates them from the first. More generally
+\path{TwoRingPalette.extend_profile} takes a proper exterior colouring and
+the set of its colours touching each outer site. The distinction calculus
+requires one compatible assignment for the entire second ring and hub.
+Every bipartite exterior supplies this assignment with the displayed
+pairs. The reconstruction preserves the actual exterior colours.
+\path{FiveSixFifteen.colourable} uses this argument before recursion.
+
+The spoke calculation also gives a small Micromath comparison. Trying
+to fit a five-cycle into six cyclic slots takes 14,419 instructions
+with labels and 6,521 with occupancy alone. Fixing the first spoke at
+slot zero reduces the counts to 1,695 and 971. Both checks admit the
+corresponding open path control. The local size change measures these
+Boolean presentations only. Lean proves the geometric projection and
+the unbounded propagation separately.
+
+\paragraph{A sharp boundary and a second appearance of the three pairings.}
+The all-five rim assertion fails at sixteen vertices. In the rotation
+\path{SixteenContact.star}, every vertex has a six neighbour. The
+four sixes form two edges. Order these edges as $(1,5)$ and $(10,14)$
+and name the first two colours $0,1$. Then
+\[
+ \text{one copy}\quad 01\longrightarrow\{10,23,32\},
+ \qquad
+ \text{two or more copies}\quad 01\longrightarrow\{01,10,23,32\}.
+\]
+In one copy two arms meet across two edges. A single arm argument
+constrains the two exposed tips together. Checking both joins rules out
+every other exit. The words $2030313212120103$ and $2030312121203031$
+in vertex order starting at zero realize $10$ and $23$. Swapping $2$
+and $3$ gives $32$. Thus keeping only the unordered set of colours
+loses information. Lean proves the relation for all colour names in
+\path{SixteenContact.exact_relation}.
+
+Gluing along the ordered edges allows two reversals to recover $01$.
+From length two onward equality of the three-valued pairing is necessary
+and sufficient, just as on a sufficiently long pentagonal strip.
+\path{SixteenContact.chain_iff} retains a whole colouring per copy with
+both shared colours fixed. It asserts no universal occurrence of such
+chains. The rotation comes from Gunnar Brinkmann's fullgen in plantri
+5.8. Lean checks the sphere and Micromath checks the normalized exclusion
+and both displayed fields independently of the generator.
 
 The second operation recognizes a midpoint subdivision. A corner is a
 marked vertex, and an unmarked vertex has degree six with exactly
@@ -1663,9 +1733,9 @@ remain for five/six closure:
 \item On every remaining one-to-three-ear native case, prove an
 applicable reduction or prove a source-inherited invariant that excludes
 the case and is preserved by every recursive call.
-\item Colour the original 15--72-vertex cases left by the short-cut,
-wheel and midpoint operations. The independent small base starts the
-induction at twelve and fourteen vertices.
+\item Colour the original 16--72-vertex cases left by the short-cut,
+wheel and midpoint operations. The independent base covers every original
+source through fifteen vertices.
 \end{enumerate}
 
 Both residual clauses now require failure of every eligible triangle
@@ -1749,9 +1819,9 @@ Spare-slot ear deletion and marker change & Actual additional native branches cl
 Parallel-edge two-cap reduction & Exact face-side geometry, seam bounds and joint reconstruction proved \\
 Single-ear core-six/seven return & Actual smaller simple source or native cap continuation supplied \\
 Saturated frontier & $1\leq m\leq3$, odd count 12, core degree $2m+6$; chordless mixed rim after ear deletion \\
-Independent original base & At most 14 vertices, by actual capped antiprism recognition \\
+Independent original base & Through 15 vertices by overlapping stars, cap recognition and two palettes \\
 Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
-Original terminal & 15--72 vertices after short cuts, the wheel alternatives and midpoint recognition \\
+Original terminal & 16--72 vertices after short cuts, the wheel alternatives and midpoint recognition \\
 Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
 Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq6$ interior rows \\
@@ -1760,9 +1830,10 @@ Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{longtable}
 }
-The \href{../../tools/fourcolor/classical/triangle-front-measurements.json}{joint induction audit}
-covers the triangle tests, sharp cylinder law and their witness reconstruction
-across 83 roots and 39,224 reachable declarations.
+The \href{../../tools/fourcolor/classical/two-sided-supply-measurements.json}{joint induction audit}
+includes the two covers, independent base, triangle tests and cylinder
+law across 116 roots. The \href{../../tools/fourcolor/micromath/receipt.json}{Micromath receipt}
+records the local checks and controls.
 The \href{../../tools/fourcolor/classical/polygonal-hole-measurements.json}{polygonal reduction receipt}
 records 98 roots and 16,421 reachable declarations, with fresh replays of
 the native reduction, suppliers, grid patch and region constraints. The

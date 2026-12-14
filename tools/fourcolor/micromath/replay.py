@@ -1,10 +1,13 @@
-"""Rebuild and check the local proofs and a seven-column countermodel."""
+"""Rebuild and check the local proofs and their countermodels."""
 
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import subprocess
+
+import contact
+import link
 
 
 CASES = ("clash", "drift", "fork", "frame", "build", "pairing", "short", "long")
@@ -82,11 +85,17 @@ def replay(um, cadical, inputs, out):
     stock = um / "check-solution"
     independent = um / "build/four-color/independent-check"
     results = {}
-    for case in (*CASES, "six_bands", "seven"):
+    for case in (*CASES, "six_bands", "seven", "link_labels", "link_marks",
+                 "link_labels_rooted", "link_marks_rooted", "link_labels_open", "link_marks_open",
+                 "contact_forbidden", *contact.MODELS):
         folder = out / case
         folder.mkdir()
-        negative = case == "seven"
-        if negative:
+        negative = case == "seven" or case.endswith("_open") or case in contact.MODELS
+        if case.startswith("contact_"):
+            contact.challenge(folder, case)
+        elif case.startswith("link_"):
+            link.challenge(folder, case)
+        elif negative:
             seven_columns(folder)
         elif case == "six_bands":
             six_bands(folder)
@@ -112,7 +121,8 @@ def replay(um, cadical, inputs, out):
             "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                        for p in sorted(folder.iterdir())},
         }
-        print(case, expected.decode())
+        results[case]["steps_excluding_end"] = link.instructions(proof)
+        print(case, expected.decode(), results[case]["steps_excluding_end"])
     (out / "receipt.json").write_text(json.dumps(results, indent=2) + "\n")
 
 

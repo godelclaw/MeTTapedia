@@ -6,7 +6,8 @@
       "input.cnf": "8f84ff8f7e6a4d16cccd49c6d18f670ade52fe03978fe769d54eed4060012d26",
       "proof.lrat": "43fb5ac5b5f5963cdcc807154e39f9d12b5101a1c683764bc321292196324c6c",
       "proof.ump": "3827cb8f184199f874a5f16a8e6615593c65592845833fc5347356cdfecdbbd4"
-    }
+    },
+    "steps_excluding_end": 16319
   },
   "drift": {
     "both_checkers": "challenge proven",
@@ -15,7 +16,8 @@
       "input.cnf": "4170bf17cee3f6a4cf878b137756afb25cd123585195e5765593993180c9d1f6",
       "proof.lrat": "265455acac10680e7995a9f21cc2155f416c1ff5e3c8c49587e051520875e546",
       "proof.ump": "ba68b328d8981c4f88ce391371c764ae3a88d49a483d80967e401132152627ee"
-    }
+    },
+    "steps_excluding_end": 32121
   },
   "fork": {
     "both_checkers": "challenge proven",
@@ -24,7 +26,8 @@
       "input.cnf": "08ff748657e5c1c6cd551847188cc573440c49c5f74a06e05cd1adeac22ca20b",
       "proof.lrat": "cf2ba73bfb2692c6759292d82adb89b608def3f10be9169b88c7c2851eae4d77",
       "proof.ump": "4d90e6386114c9ae3f24d66ba7df37a4bf5a671fe883fca6c71eff22bc0ea3d7"
-    }
+    },
+    "steps_excluding_end": 31483
   },
   "frame": {
     "both_checkers": "challenge proven",
@@ -33,7 +36,8 @@
       "input.cnf": "97a4e4abf41637d4170054ebc6dfd2ce143a625c038ddf857f0fe07ec1cefeda",
       "proof.lrat": "936bd9dd28ffb1c07dce8bbed688dcf04621c436c30dd40d4bcfad36734990b0",
       "proof.ump": "fe4ec18db560e63189e5af910045c16c2313e4a37308e4288ef605539c6d7678"
-    }
+    },
+    "steps_excluding_end": 16656
   },
   "build": {
     "both_checkers": "challenge proven",
@@ -42,7 +46,8 @@
       "input.cnf": "d35c64c51cc584ce247c346c271011d10b628f63c595cdcc2daf35f8a3bbfcd0",
       "proof.lrat": "6d93e88ed6bac10431fd7f8b7f9f3f03ebc2a81a8aaf2c6907926cdb48fbcf49",
       "proof.ump": "9529988e2f2d982cbad8c4f4cfb13d524cd33b519586a73511fb42d998a4a560"
-    }
+    },
+    "steps_excluding_end": 53162
   },
   "pairing": {
     "both_checkers": "challenge proven",
@@ -51,7 +56,8 @@
       "input.cnf": "3773ae035dde241fe5164e946b6e3f6333c4a93abc292b2132e061417902086d",
       "proof.lrat": "e3e245e2fe99902205da9781edcffdbc1c8ad1b475c2d15d10177610b4cb1b9f",
       "proof.ump": "0969b433ade996a8b22fc07cd31c2a043e4f80d3275eb6bc90e112fc4decfab2"
-    }
+    },
+    "steps_excluding_end": 29937
   },
   "short": {
     "both_checkers": "challenge proven",
@@ -60,7 +66,8 @@
       "input.cnf": "9bfa32b04367cc0a28bce6a0e3f2722c20778f3aeabc43cff8ac4bcc9921844e",
       "proof.lrat": "d01e6cbeb4413f0e94cdcc556de67d64898b9030023e4b6f20b136f0f60fe5c4",
       "proof.ump": "bcb4677591600b87800f37b6db7438b6eef062d06f54d3afa584fe95e3e44f69"
-    }
+    },
+    "steps_excluding_end": 5500
   },
   "long": {
     "both_checkers": "challenge proven",
@@ -69,7 +76,8 @@
       "input.cnf": "597709ba8a2e3969cbb8ab1d8d265d13c9307a4af800964732d1f286a3ffafe3",
       "proof.lrat": "3b80fb94ab41e3ad8b492510c429aa9975717d12cd0fe5832f685cbd2d788064",
       "proof.ump": "e67e172ad151bf447a909cec17eabe45fd4c54d9f783ce7ca252af3d279cb70e"
-    }
+    },
+    "steps_excluding_end": 5250
   },
   "six_bands": {
     "both_checkers": "challenge proven",
@@ -78,7 +86,8 @@
       "input.cnf": "d51bbc5d4075f1f298c71438c15414b9a9e73011d2697e03bb0cc78ec34897e0",
       "proof.lrat": "3c503b7f98467608491122c75ee2d458fdc75b8c0efb2e3334890c56535ee492",
       "proof.ump": "edd07402e29be1ff4b4a1f5c87cd28b7d8ab7312259241ab08572f270c262a4c"
-    }
+    },
+    "steps_excluding_end": 2004
   },
   "seven": {
     "both_checkers": "challenge disproven",
@@ -87,6 +96,97 @@
       "input.cnf": "8e9e96cce28e28615c40762f5fa090c11153147b54c55392cde1fa6a6d7de149",
       "proof.ump": "fcaf634b56f8ec63471164a00cc289d36ba123b4c5e609a4b1eab8ee4679c0e0",
       "words.model": "8c5f092f316abdef3c168b41a4f5dbe20c11f7d9ed242db696507ff72f051176"
-    }
+    },
+    "steps_excluding_end": 1118
+  },
+  "link_labels": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "db34b8f1ef5d90a54af7eca067fafab93219faa6eeec78ed05e555636e44a790",
+      "input.cnf": "7d60db0c276eec5844725145876893776b6ad11b6548e4c42907972460cccafe",
+      "proof.lrat": "e4d7579fa867af87d695cd0736c82ab75a17e3212388ecfe423b09f2c476d4fe",
+      "proof.ump": "2adb4f768243cf5edeca43e47edb458c107903ee73794755d0d0b3fe4a76ce24"
+    },
+    "steps_excluding_end": 14419
+  },
+  "link_marks": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "53be3aced0ec2329beacfb079d1a7959d20ff39d43b1293e3019684652230635",
+      "input.cnf": "c7e1db278c8ff452c51ad03b7ac5cc1f10e5363a75d5fe4e5979dc85d8fd8d99",
+      "proof.lrat": "03f8429c6604f0960212e43f26a51a16044af9bcb3d195d305f9ef01745795dc",
+      "proof.ump": "2ac4fcd3a744c9be9c148b759be633ce25fb9ad67d9a548a06559fdf40573cdd"
+    },
+    "steps_excluding_end": 6521
+  },
+  "link_labels_rooted": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "8c2eb08e9f09d56f155b361b54af54b57a5bfc089ca71bf0474af0c5679f8bb0",
+      "input.cnf": "3a4a28c90e0055af2a5a94bdc9bb91f025dc8008066a0535293290c6a717ec01",
+      "proof.lrat": "531457977e547b925dc5cf5a63eacebc64df8e3e9f0502c96b9cb3dbe112e807",
+      "proof.ump": "75873cfb5ccae1307f909e7cda9639148fd16a15eb372c9f19ffeb04196bf3cc"
+    },
+    "steps_excluding_end": 1695
+  },
+  "link_marks_rooted": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "76962cd6bb01ec734ad997e18566f6f4e101d5a60d7c5d04615e0296fd9b2ba3",
+      "input.cnf": "4668a226ba8c04409af50c3b87717976a49740a44337938ee6c00c64180afb5f",
+      "proof.lrat": "22db4fd931c31cf79ca3e553037e479ada5640d06b8912d46f621e39bd650d1e",
+      "proof.ump": "2d55521c027fc93cab86eed5d24a847007d30f30c676efaaf1814c7d128b2b73"
+    },
+    "steps_excluding_end": 971
+  },
+  "link_labels_open": {
+    "both_checkers": "challenge disproven",
+    "sha256": {
+      "challenge.umd": "bcdbc44748fffc32b0550ca60109b68f238057c5109f3005a71ea2d2712da9de",
+      "input.cnf": "b33a3f699dd13d7ffc40c6692e8dd66cbfcf1a59bc7ff8476f1c1536720acc6b",
+      "proof.ump": "35ad72baaee5200b039675640728d5752e6d85f0607d716628ae5a03806eb878",
+      "words.model": "e907c198b782ba191b1a3c960c1b8742cb90cd6a003a8c2aa1574af10259e9ba"
+    },
+    "steps_excluding_end": 679
+  },
+  "link_marks_open": {
+    "both_checkers": "challenge disproven",
+    "sha256": {
+      "challenge.umd": "efbf23311bf3f50060b139555fa3c2b3db2d607bf641722ecd2805e6692640ba",
+      "input.cnf": "a32659b71537cd7d69d3773bc2902206d74bb729b9b949e92181f04b86b49f80",
+      "proof.ump": "cc31f221cca453256bb751b29a53bec800597966acdd8d7191eeae5c95fceefc",
+      "words.model": "7634e5e3371bc3579a5113efc79aa50791c18d1034777733e960641b766ae125"
+    },
+    "steps_excluding_end": 207
+  },
+  "contact_forbidden": {
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "c92dbbefc545aaa8b0c62c938ced2954609e3d0abb0b54ec186fc7df1d7fe3b0",
+      "input.cnf": "32d45e9fb5e70a84e0bad8068149e27e24aacc5f333da3a6fc452897875b4783",
+      "proof.lrat": "424a9693d19c04aef1bb49ddbc5aae81f69a58977acb3e4b1054bf0971b3dd83",
+      "proof.ump": "473446c2853e1ac646537b881757030c6e11df0fa7f39af8d6620a3a377a01e0"
+    },
+    "steps_excluding_end": 28176
+  },
+  "contact_reverse": {
+    "both_checkers": "challenge disproven",
+    "sha256": {
+      "challenge.umd": "04115fe42ae92b527d19695eae6092032dfa8c886d896eac40558173a5c62678",
+      "input.cnf": "c4ee3bcb23dc393aca54ea119f15d5030ead5364c72665185c14ed30eac2fd88",
+      "proof.ump": "ef8bb3a274ae52d7390ff3e1bd72bdc42a9717d06a343382b00f298acd4b5ac4",
+      "words.model": "42c9fd47d2c2d1b3c8b5191eaeee02460a5b1998288619e766b02120ffc7aaff"
+    },
+    "steps_excluding_end": 1037
+  },
+  "contact_disjoint": {
+    "both_checkers": "challenge disproven",
+    "sha256": {
+      "challenge.umd": "1e713d3c37fb8391e9d89515ce39be6ec66056789d24a7054bc7a04c3e5e9260",
+      "input.cnf": "c0f54fde93de8250cfd44836a49e77d041b2ec99b3c4af79841d2390085a5c51",
+      "proof.ump": "484582e95e03d133cee35eb54e114df81b03548b3baadf28f51640fd073476b4",
+      "words.model": "8bedc6e3d97392f065e53ab67e5cb9139f7bec7a4158e2e3dde4d9a01737f140"
+    },
+    "steps_excluding_end": 1022
   }
 }

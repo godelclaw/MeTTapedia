@@ -1,5 +1,33 @@
 # Classical Four Colour sources and compression baseline
 
+## Two covers of a five/six sphere
+
+[The new independent base](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixFifteen.lean)
+colours all original five/six spheres through 15 vertices, before any
+recursive reduction. At least one vertex has only degree-five neighbours.
+A five-centre supplies a pentagonal shore or the whole icosahedron.
+A six-centre supplies two six-rings and at most two vertices farther out.
+Alternate colour pairs on the rings and reuse the inner pair outside.
+
+The bound for this particular supply test is sharp. A
+[16-vertex sphere](../../../lean/fourcolor-classical/MettapediaFourColor/SixteenContact.lean)
+has a six next to every vertex. Its two ordered six-edges admit exactly
+a reversal or a disjoint pair. [Joining two or more copies](../../../lean/fourcolor-classical/MettapediaFourColor/ContactPairChain.lean)
+removes the order restriction and preserves the same three colour
+pairings as a long pentagonal strip.
+
+[The same overlap argument](../../../lean/fourcolor-classical/MettapediaFourColor/WingCoverage.lean)
+helps at the upper end. The closed stars of adjacent vertices share the
+two ends and two distinct triangle witnesses. Thus twelve connected
+degree-five centres cover at most 28 vertices. If each has a degree-five
+neighbour, they cover at most 48. Exceeding the corresponding bound
+forces an all-six wheel. General five/six coverage remains open.
+
+See the [joint audit](two-sided-supply-measurements.json) and
+[local Micromath comparison](../micromath/README.md#which-spokes-matter-for-geometric-coverage).
+The classical assembly still uses 633 coverage entries, 473 original
+certificates and 32 rules.
+
 ## What a pentagonal strip remembers
 
 Across seven or more successive bands, two proper ordered five-rings
@@ -108,7 +136,7 @@ and added corner-to-midpoint contacts. Joint native ear reconstruction uses
 that same field.
 
 The open domains are the one-to-three-ear chordless mixed native rims beyond
-midpoint restoration and the original 15–72-vertex cases beyond the proved
+midpoint restoration and the original 16–72-vertex cases beyond the proved
 entry operations. The 32-vertex native child in the replay has a vertex count
 incompatible with midpoint restoration. A mixed fan repair colours it and
 reconstructs the 33-vertex parent. A separate original 32-vertex terminal has

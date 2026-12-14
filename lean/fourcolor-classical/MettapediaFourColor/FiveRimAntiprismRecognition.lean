@@ -151,6 +151,32 @@ private theorem edge_map (w : V) (opposite : ∀ i : Index n, G.Adj (B i) w)
   · exact ((contact i (i + 1)).mpr (Or.inr rfl)).symm
   · exact (contact i (i + 1)).mpr (Or.inr rfl)
 
+include five degrees in
+/-- A common opposite neighbour gives an actual copy of the entire
+capped antiprism, without assuming any bound on the ambient vertex count. -/
+theorem copy_of_pole (w : V) (pole : ∀ i : Index n, G.Adj w (B i)) :
+    ∃ f : K →g G, Function.Injective f := by
+  have hub : w ≠ d.fst := by
+    intro eq
+    have adj := pole 0
+    rw [eq] at adj
+    obtain ⟨j,same⟩ := WheelNeighborhood.covers rotation d sphere.cyclic arity adj
+    exact FiveRimAnnulus.boundary_ne_rim rotation d sphere.cyclic arity tri five sphere
+      (lower degrees) 0 j same.symm
+  have rim (j : Index n) : w ≠ A j := by
+    intro eq
+    have adj := (pole (j + 1)).symm
+    rw [eq] at adj
+    have hit := (FiveRimOuterReturns.rim_incidence rotation d sphere.cyclic arity tri
+      five sphere (lower degrees) (fun v _ => degrees v) (j + 1) j).mp adj
+    have first := FiniteAntiprism.no_fixed n j
+    have second := FiniteAntiprism.no_two n j
+    simp only [FiniteAntiprism.cycle,finRotate_apply] at first second
+    exact hit.elim (fun h => first h.symm) (fun h => second h.symm)
+  exact ⟨⟨chart rotation sphere d arity w,fun {_ _} e =>
+    edge_map rotation sphere degrees d arity five w (fun i => (pole i).symm) e⟩,
+    injective rotation sphere degrees d arity five w hub rim (fun i => (pole i).ne)⟩
+
 include sphere arity five degrees in
 theorem colourable (tight : Fintype.card V = 2 * n + 12) : G.Colorable 4 := by
   let frame := insert d.fst ((Finset.univ.image A) ∪ (Finset.univ.image B))

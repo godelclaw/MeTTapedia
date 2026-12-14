@@ -3,7 +3,7 @@ import MettapediaFourColor.NativeEarSubcubicContinuation
 import MettapediaFourColor.NativeEarFanContinuation
 import MettapediaFourColor.NativeEarTriangleFront
 import MettapediaFourColor.MidpointRecognition
-import MettapediaFourColor.OriginalMatchedWheelColouring
+import MettapediaFourColor.FiveSixFifteen
 
 /-!
 # One actual dart induction for original sources and their native children
@@ -42,7 +42,7 @@ def CloseFewEars : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
 def CloseSmallSources : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
   (G : SimpleGraph V) [DecidableRel G.Adj] (rotation : Data G),
   SphericalSixStarSupply.Sphere G rotation → (∀ v, G.degree v = 5 ∨ G.degree v = 6) →
-  OriginalMatchedWheelColouring.Residual rotation → 14 < Fintype.card V →
+  OriginalMatchedWheelColouring.Residual rotation → FiveSixCoverage.Limits G →
   (∀ marks : V → Prop, ¬ MidpointSubdivision.Pattern rotation marks) →
   TriangleFront.Stalled G → G.Colorable 4
 
@@ -103,22 +103,23 @@ theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
             (SourceJointEarAbsorption.simple R (NativeThreeFringeSupply.threes R core)
               F terminal.front.simple) front
     · intro V _ _ G adjacent rotation sphere degrees size
+      have decision : adjacent = (fun _ _ => Classical.propDecidable _) := by
+        funext a b
+        exact Subsingleton.elim _ _
+      subst adjacent
+      by_cases base : Fintype.card V ≤ 15
+      · exact FiveSixFifteen.colourable rotation sphere degrees base
       rcases OriginalMatchedWheelColouring.supplied rotation sphere degrees
         (native rotation.toRotationSystem size) (sources rotation.toRotationSystem size) with
         solved | terminal
       · exact solved
-      · have decision : adjacent = (fun _ _ => Classical.propDecidable _) := by
-          funext a b
-          exact Subsingleton.elim _ _
-        subst adjacent
-        by_cases base : Fintype.card V ≤ 14
-        · exact SmallFiveSixBase.colourable rotation sphere degrees base
-        by_cases pattern : ∃ marks : V → Prop, MidpointSubdivision.Pattern rotation marks
+      · by_cases pattern : ∃ marks : V → Prop, MidpointSubdivision.Pattern rotation marks
         · obtain ⟨marks,chart⟩ := pattern
           exact MidpointSubdivision.colourable_of_smaller rotation chart sphere G
             (by intro _ _ edge; exact Or.inl edge) (sources rotation.toRotationSystem size)
         by_cases front : TriangleFront.Stalled G
-        · exact smallSources G rotation sphere degrees terminal (by omega)
+        · exact smallSources G rotation sphere degrees terminal
+            (FiveSixCoverage.limits rotation sphere degrees terminal (by omega))
             (fun marks chart => pattern ⟨marks,chart⟩) front
         exact TriangleFront.colourable front
 

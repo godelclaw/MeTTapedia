@@ -121,7 +121,7 @@ in `FourColor.FiveRingCodes`.
 The constructive proofs are independent of the complete Four Colour
 theorem, classical configuration certificates and discharging. They
 require a geometric occurrence. Universal supply remains open. See
-[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=22).
+[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=23).
 
 ## Micromath proofs
 
@@ -185,10 +185,81 @@ to one choice per slot preserves every ban. Lean proves both directions
 of this encoding. The two routing challenges have 40 flags per layer,
 six layers, positive seeds, forward implications for the four moves and
 a final clause requiring a missing exit. Lean proves closure, numbering
-and coverage. The last two controls are generated directly in Python.
+and coverage. The six-band and width-seven controls are generated directly in Python.
 
 The Micromath streams prove these finite Boolean claims. The graph
 interpretation, the proof for arbitrary lengths, and the spherical
 reconstruction are currently in Lean. The text exporter and external
 challenge builder are outside the Lean kernel. Neither checker is used
 as an axiom in the other system.
+
+## Which spokes matter for geometric coverage?
+
+At a vertex of a closed patch, two triangles meet along each spoke.
+If these triangles are facial in the ambient map, their two distinct
+third vertices must occupy the two neighbouring slots. Mark the slots
+occupied by the patch. A mark forces the next mark. Starting anywhere
+in the patch, this spreads around the vertex, then across the connected
+map. The [Lean proof](../../../lean/fourcolor-classical/MettapediaFourColor/FaceSaturation.lean)
+works at arbitrary degree. It rules out extra vertices behind a filled
+pentagonal cap in the [size-fifteen base](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixFifteen.lean).
+
+A small way to measure the effect is to try fitting a cycle of five
+spokes into a cyclic list of six slots. [The inputs](link.py) present
+the contradiction twice. The first places each label exactly once with
+no collisions and preserves consecutive edges. The second keeps just
+six occupancy bits, with at least one mark, at least one gap, and a
+clockwise implication at every slot. [SpokeProjection.project](../../../lean/fourcolor-classical/MettapediaFourColor/SpokeProjection.lean)
+proves that every proposed placement would meet these weaker conditions.
+The marked test forgets which labels occupied each slot.
+
+| MiPROOF instructions before END | All labels | Occupancy |
+|---|---:|---:|
+| Unrooted | 14,419 | 6,521 |
+| First spoke fixed at slot zero | 1,695 | 971 |
+
+Choosing a starting spoke removes much of the search in both presentations.
+The geometric proof always has a starting spoke. The counts describe these
+local Boolean proofs with the pinned tools. They give no estimate of savings
+for the full classical proof. Both checkers also accept the open controls.
+Five labels fit in slots 0 through 4 when their return edge is omitted.
+The corresponding marks 111110 fit when the implication from 4 to 5 is
+omitted. This last control checks that particular cut.
+
+The replay command above regenerates all six inputs and checks the streams.
+The Python serializer and instruction counter are external to Lean.
+
+## Sharp at sixteen and a second use of the three pairings
+
+Why stop the all-five rim theorem at fifteen? In the [sixteen-vertex
+sphere](../../../lean/fourcolor-classical/MettapediaFourColor/SixteenContact.lean)
+every vertex has a neighbour of degree six. The four sixes form two
+edges, ordered here as (1,5) and (10,14). Fix the first edge to 01.
+
+| Second edge | Can both assignments extend to the whole sphere? |
+|---|---|
+| 10 | Yes, for example 2030313212120103 |
+| 23 or 32 | Yes, for example 2030312121203031 for 23 |
+| 01 or exactly one colour shared | No |
+
+The words list vertex colours starting at vertex 0. The order of the
+two edges matters. The unordered set {0,1} cannot distinguish the
+first and third rows. Lean proves [the exact rule](../../../lean/fourcolor-classical/MettapediaFourColor/ContactPairLaw.lean)
+for all colour names by composing two arms. Each arm keeps both exposed
+tip colours. Joining them checks both contact edges at once.
+
+Glue copies in sequence along the two ordered vertices of each interface.
+[Two or more copies](../../../lean/fourcolor-classical/MettapediaFourColor/ContactPairChain.lean)
+allow 01 as well as 10, 23 and 32. Two reversals explain the new option.
+Thus the three pairings from the pentagonal strip are exactly the right
+test again. This theorem supplies compatible full fields on the copies.
+The existence of a chain in an arbitrary sphere is a separate question.
+
+[The companion](contact.py) reads the cyclic lists in the Lean source,
+checks their triangular returns and builds three Boolean challenges.
+The first bans the three permitted exits and has no solution. The two
+others check explicit models, so the stream verdict is “challenge
+disproven” for each. The finite inputs come from Gunnar Brinkmann's
+fullgen in [plantri 5.8](https://users.cecs.anu.edu.au/~bdm/plantri/),
+using the second dual rotation from `fullgen 28 code 7 stdout`.
+No exhaustiveness assumption is needed.

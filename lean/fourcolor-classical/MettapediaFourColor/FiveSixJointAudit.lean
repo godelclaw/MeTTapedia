@@ -1,3 +1,5 @@
+import MettapediaFourColor.SpokeProjection
+import MettapediaFourColor.ContactPairChain
 import MettapediaFourColor.FiveSixJointInduction
 import MettapediaFourColor.TwoTipBalancedCutAudit
 import MettapediaFourColor.SparseOddWheelFanColouring
@@ -20,7 +22,20 @@ private def originalCertificate : Name → Bool
 
 run_cmd do
   let env ← getEnv
-  let closed := [``NativeSmallSeamGeometry.degree_sum,
+  let closed := [``FaceSaturation.wings, ``FaceSaturation.lift_edge, ``FaceSaturation.onto,
+    ``FiveRimAntiprismRecognition.copy_of_pole, ``FiveRimSaturation.tight_of_pole,
+    ``FiveRimSaturation.tight, ``FiveRimSaturation.colourable, ``FiveRimSaturation.next_six,
+    ``WingCoverage.overlap, ``WingCoverage.extend, ``WingCoverage.seeded, ``WingCoverage.paired,
+    ``TwoRingPalette.extend_profile, ``TwoRingPalette.extend,
+    ``FiveSixFifteen.extend_tail, ``FiveSixFifteen.two_left,
+    ``FiveSixFifteen.supplied, ``FiveSixFifteen.colourable,
+    ``FiveSixCoverage.contact_bounds, ``FiveSixCoverage.connected_star,
+    ``FiveSixCoverage.paired_star, ``FiveSixCoverage.limits, ``SpokeProjection.impossible,
+    ``SixteenContact.sphere, ``SixteenContact.degrees, ``SixteenContact.sixes,
+    ``SixteenContact.no_all_five, ``SixteenContact.report, ``SixteenContact.join,
+    ``SixteenContact.exact_relation, ``SixteenContact.forget_order_fails,
+    ``SixteenContact.one_copy, ``SixteenContact.chain_iff,
+    ``NativeSmallSeamGeometry.degree_sum,
     ``NativeOffCoreParallelExclusion.away, ``FiveRimAntiprismRecognition.colourable,
     ``SmallFiveSixBase.colourable, ``MidpointSubdivision.middle_next,
     ``MidpointSubdivision.midpoint_edge, ``MidpointSubdivision.simple,
@@ -146,13 +161,30 @@ run_cmd do
         ``TriangleFront.retained]),
     (``NativeEarTriangleFront.reduction,
       [``TriangleFront.reduction, ``TriangleFront.strict_darts, ``NativeEarBatch.Form.reconstruct]),
+    (``FiveRimSaturation.colourable,
+      [``NativeFivePortSourceColouring.colourable_of_unfilled,
+        ``FiveRimAntiprismRecognition.colourable, ``FaceSaturation.onto,
+        ``FiveRimAntiprismRecognition.copy_of_pole]),
+    (``FiveSixCoverage.limits,
+      [``FiveRimSaturation.next_six, ``FaceSaturation.lift_edge, ``WingCoverage.seeded,
+        ``WingCoverage.paired, ``WingCoverage.overlap, ``FiveSixCoverage.six_next_six,
+        ``SphericalSixStarSupply.defects_twelve]),
+    (``SixteenContact.chain_iff,
+      [``SixteenContact.one_copy, ``SixteenContact.exact_relation,
+        ``SixteenContact.necessary, ``SixteenContact.join, ``SixteenContact.report,
+        ``FiveRingReturn.pair]),
+    (``FiveSixFifteen.colourable,
+      [``FiveSixCoverage.contact_bounds, ``FiveRimSaturation.colourable,
+        ``FiveSixFifteen.extend_tail, ``TwoRingPalette.extend_profile,
+        ``Mettapedia.Cybernetics.DistinctionCalculus.PartitionedBoundary.complete_observe,
+        ``FiveRimOuterGeometry.boundary_adj, ``FiveRimAnnulus.neighbours]),
     (``FiveSixJointInduction.colourable,
       [native, source, ``Nat.strong_induction_on, ``OriginalMatchedWheelColouring.supplied,
-        ``NativeFewEarFrontier.supplied, ``SmallFiveSixBase.colourable,
+        ``NativeFewEarFrontier.supplied, ``FiveSixFifteen.colourable,
         ``NativeEarMidpointContinuation.colourable, ``NativeEarSubcubicContinuation.colourable,
         ``NativeEarFanContinuation.colourable, ``NativeEarTriangleFront.colourable,
         ``TriangleFront.colourable, ``FiveSixJointInduction.CloseFewEars,
-        ``FiveSixJointInduction.CloseSmallSources])]
+        ``FiveSixJointInduction.CloseSmallSources, ``FiveSixCoverage.limits])]
   let mut all : NameSet := {}
   for root in roots do
     let mut todo := [root]

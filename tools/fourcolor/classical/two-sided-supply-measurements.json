@@ -1,0 +1,100 @@
+{
+  "scope": "Connected simple spherical triangulations with only degrees five and six. Independent small base, geometric supply and a sharp contact obstruction.",
+  "independent": {
+    "colouring_through_vertices": 15,
+    "proof": "FiveSixFifteen.colourable",
+    "all_five_rim": "FiveSixFifteen.supplied",
+    "shared_exterior": "TwoRingPalette.extend_profile",
+    "closed_patch": "FaceSaturation.onto",
+    "overlap": "WingCoverage.seeded",
+    "paired_start": "WingCoverage.paired",
+    "all_six_star_above": {
+      "connected_fives": 28,
+      "no_isolated_fives": 48,
+      "unrestricted": 72
+    },
+    "component_bound": "Without an all-six star, n <= 24 + 4r for r seeds meeting every component of the subgraph induced by the fives."
+  },
+  "sharpness": {
+    "graph": "SixteenContact.star",
+    "rotation_source": "Gunnar Brinkmann, fullgen in plantri 5.8, second dual rotation from fullgen 28 code 7 stdout",
+    "source_sha256_fullgen_c": "16366ca7881fd3d79addc53991f6445bea31295f5e754ce29ea9ee53ed94a837",
+    "no_all_five_rim": "SixteenContact.no_all_five",
+    "ordered_edges": [
+      [
+        1,
+        5
+      ],
+      [
+        10,
+        14
+      ]
+    ],
+    "normalized_input": "01",
+    "one_copy_outputs": [
+      "10",
+      "23",
+      "32"
+    ],
+    "two_or_more_outputs": [
+      "01",
+      "10",
+      "23",
+      "32"
+    ],
+    "exact": "SixteenContact.exact_relation",
+    "arbitrary_length": "SixteenContact.chain_iff",
+    "scope": "The example refutes universal all-five rim supply at 16. The chain identifies ordered edges. There is no general occurrence theorem for these chains."
+  },
+  "induction": {
+    "consumer": "FiveSixJointInduction.jointly",
+    "open": [
+      "FiveSixJointInduction.CloseFewEars",
+      "FiveSixJointInduction.CloseSmallSources"
+    ],
+    "original_range_after_reductions": [
+      16,
+      72
+    ],
+    "higher_degrees": "Separate coverage problem"
+  },
+  "lean": {
+    "audit": "MettapediaFourColor.FiveSixJointAudit",
+    "roots": 116,
+    "reachable_declarations": 39412,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "replay": "Direct compilation of these modules with prior imported dependencies. Elapsed seconds include elaboration and imports.",
+    "elapsed_seconds": {
+      "FaceSaturation": 3.25,
+      "FiveRimAntiprismRecognition": 6.01,
+      "FiveRimSaturation": 4.87,
+      "WingCoverage": 3.39,
+      "FiveSixCoverage": 4.99,
+      "TwoRingPalette": 5.21,
+      "FiveSixFifteen": 5.12,
+      "SpokeProjection": 3.23,
+      "SixteenContact": 4.42,
+      "ContactPairLaw": 5.43,
+      "ContactPairChain": 3.72,
+      "FiveSixJointInduction": 5.22,
+      "FiveSixJointAudit": 54.35
+    },
+    "regression": "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint passed with cached jobs"
+  },
+  "micromath": {
+    "receipt": "../micromath/receipt.json",
+    "checks": 19,
+    "scope": "Two independent checkers on the same local Boolean inputs. The Python serializer is external. No proof stream is a Lean premise.",
+    "lean_projection": "SpokeProjection.project"
+  },
+  "classical_unchanged": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "rules": 32,
+    "additional_removals": 0
+  }
+}
