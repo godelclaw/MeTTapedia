@@ -1,0 +1,513 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
+import Mettapedia.QuantumTheory.YangMills.WilsonBulkResponse
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedClassical
+
+/-!
+# Collective large fields in the averaged Wilson integral
+
+A change is charged to nonnegative local pieces of the classical
+energy. Each piece has a separate budget. When a budget is exceeded,
+only the positive part of the changes using that piece is reduced.
+In particular the correction vanishes identically on triples if each
+individual fraction is at most a third of the budget.
+
+The application uses the actual Wilson plaquettes and averaged link
+penalties. A comparison of the one-face change with a finite box
+energy is an explicit analytic hypothesis.
+-/
+
+noncomputable section
+set_option autoImplicit false
+set_option maxHeartbeats 1000000
+open Finset MeasureTheory
+open scoped Classical Quaternion
+namespace Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
+
+open StrongCouplingCrossing (Plaquette Link)
+open WilsonDyadicGeometry SU2WilsonBlockPilot
+open SU2WilsonAveragedBlock SU2WilsonAveragedKernel SU2WilsonAveragedPaths
+open SU2WilsonAveragedClassical WilsonSignedPatch WilsonRadialResponse
+open WilsonConnectedResponse
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
+open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
+
+section Allocation
+
+variable {ι κ : Type*} [DecidableEq κ]
+
+/-- Every energy term counts just the faces using it. -/
+def load (S : Finset ι) (box : ι → Finset κ) (u : ι → ℝ) (q : κ) :=
+  ∑ p ∈ S with q ∈ box p, u p
+
+/-- Denominator for proportional reduction of a positive change. -/
+def demand (b : ℝ) (S : Finset ι) (box : ι → Finset κ) (u : ι → ℝ) (p : ι) : ℝ :=
+  (insert b ((box p).image (load S box u))).sup' (insert_nonempty _ _) id
+
+def fraction (b : ℝ) (S : Finset ι) (box : ι → Finset κ) (u : ι → ℝ) (p : ι) :=
+  b / demand b S box u p
+
+/-- The subtracted term stays in the action. -/
+def adjusted (b : ℝ) (S : Finset ι) (box : ι → Finset κ) (u R : ι → ℝ) (p : ι) :=
+  R p - (1 - fraction b S box u p) * max (R p) 0
+
+variable (b : ℝ) (S : Finset ι) (box : ι → Finset κ) (u R : ι → ℝ)
+
+lemma base_le_demand (p : ι) : b ≤ demand b S box u p :=
+  le_sup' id (mem_insert_self _ _)
+
+lemma load_le_demand {p : ι} {q : κ} (h : q ∈ box p) :
+    load S box u q ≤ demand b S box u p :=
+  le_sup' id (show load S box u q ∈ insert b ((box p).image (load S box u)) from mem_insert_of_mem (mem_image_of_mem _ h))
+
+lemma fraction_mem (hb : 0 < b) (p : ι) :
+    fraction b S box u p ∈ Set.Ioc (0:ℝ) 1 :=
+  ⟨div_pos hb (hb.trans_le (base_le_demand b S box u p)),
+   (div_le_one (hb.trans_le (base_le_demand b S box u p))).mpr
+     (base_le_demand b S box u p)⟩
+
+lemma unchanged (hb : 0 < b) (p : ι) (h : ∀ q ∈ box p, load S box u q ≤ b) :
+    adjusted b S box u R p = R p := by
+  have he : demand b S box u p = b := by
+    refine le_antisymm ?_ (base_le_demand b S box u p)
+    apply (sup'_le_iff _ _).mpr
+    intro x hx
+    rcases mem_insert.mp hx with rfl|hx
+    · exact le_rfl
+    obtain ⟨q,hq,rfl⟩ := mem_image.mp hx
+    exact h q hq
+  simp [adjusted, fraction, he, hb.ne']
+
+lemma retained_nonneg (hb : 0 < b) (p : ι) :
+    0 ≤ R p - adjusted b S box u R p := by
+  have hf := (fraction_mem b S box u hb p).2
+  rw [adjusted, sub_sub_cancel]
+  exact mul_nonneg (sub_nonneg.mpr hf) (le_max_right _ _)
+
+/-- The same argument applies to arbitrarily many changes when
+the boxes cover each individual energy term at most three times. -/
+theorem sparse_exact (hb : 0 < b) (h : ∀ i ∈ S, u i ≤ b/3)
+    (p : ι) (hs : ∀ q ∈ box p, (S.filter fun i => q ∈ box i).card ≤ 3) :
+    adjusted b S box u R p = R p := by
+  apply unchanged b S box u R hb p
+  intro q hq
+  have hc : ((S.filter fun i => q ∈ box i).card : ℝ) ≤ 3 := by exact_mod_cast hs q hq
+  refine le_trans (sum_le_sum (s := S.filter fun i => q ∈ box i)
+    (fun i hi => h i (mem_filter.mp hi).1)) ?_
+  rw [sum_const, nsmul_eq_mul]
+  nlinarith
+
+theorem triple_exact (hb : 0 < b) (h : ∀ i ∈ S, u i ≤ b/3) (hc : S.card ≤ 3)
+    (p : ι) : adjusted b S box u R p = R p :=
+  sparse_exact b S box u R hb h p fun _ _ => (card_filter_le _ _).trans hc
+
+/-- Charging the signed response after reduction uses at most
+the same budget on every individual energy term. -/
+theorem fraction_load (hb : 0 < b) (hu : ∀ i ∈ S, 0 ≤ u i) (q : κ) :
+    load S box (fun i => fraction b S box u i * u i) q ≤ b := by
+  let L := load S box u q
+  have hL : 0 ≤ L := sum_nonneg fun i hi => hu i (mem_filter.mp hi).1
+  by_cases hz : 0 < L
+  · have hc (i) (hi : i ∈ S.filter fun p => q ∈ box p) :
+        fraction b S box u i * u i ≤ b/L * u i := by
+      exact mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_left hb.le hz (load_le_demand b S box u (mem_filter.mp hi).2))
+        (hu _ (mem_filter.mp hi).1)
+    refine (sum_le_sum hc).trans ?_
+    rw [← mul_sum]
+    exact (div_mul_cancel₀ b hz.ne').le
+  · refine le_trans ?_ ((le_of_not_gt hz).trans hb.le)
+    exact sum_le_sum fun i hi => mul_le_of_le_one_left (hu i (mem_filter.mp hi).1)
+      (fraction_mem b S box u hb i).2
+
+/-- If the budget at one face changes its price, there are four large
+users of the same item. The total price of all small users together
+fits in the slack. -/
+theorem four_large (hb : 0 < b) (large : ι → Prop) [DecidablePred large]
+    (c : ℝ) (hc : 0 ≤ c) (h : ∀ i ∈ S, u i ≤ c)
+    (small : ∀ q, ∑ i ∈ S with q ∈ box i ∧ ¬ large i, u i ≤ b - 3*c)
+    {p : ι} (hp : adjusted b S box u R p ≠ R p) :
+    ∃ q ∈ box p, 4 ≤ (S.filter fun i => q ∈ box i ∧ large i).card := by
+  by_contra! hno
+  apply hp
+  apply unchanged b S box u R hb p
+  intro q hq
+  let T := S.filter fun i => q ∈ box i
+  have hn : ((S.filter fun i => q ∈ box i ∧ large i).card : ℝ) ≤ 3 := by
+    exact_mod_cast Nat.le_of_lt_succ (hno q hq)
+  have he : ∑ i ∈ S with q ∈ box i ∧ large i, u i ≤ 3*c := by
+    refine le_trans (sum_le_sum (g := fun _ => c) (fun i hi => h i (mem_filter.mp hi).1)) ?_
+    rw [sum_const, nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right hn hc
+  change ∑ i ∈ T, u i ≤ b
+  rw [← sum_filter_add_sum_filter_not T large]
+  simp only [T, filter_filter]
+  linarith only [he,small q]
+
+/-- Every subset used in the inversion has at most the original
+incidence. This statement allows distant families of arbitrary size. -/
+theorem sparse_subsets (hb : 0 < b) (h : ∀ i ∈ S, u i ≤ b/3)
+    (hs : ∀ q, (S.filter fun i => q ∈ box i).card ≤ 3)
+    {A : Finset ι} (hA : A ⊆ S) (p : ι) :
+    adjusted b A box u R p = R p :=
+  sparse_exact b A box u R hb (fun i hi => h i (hA hi)) p
+    fun q _ => (card_le_card (filter_subset_filter _ hA)).trans (hs q)
+
+/-- Each summand defining the retained action has support on the
+star of its own box, including its center. -/
+def retainedAt [DecidableEq ι] (p : ι) :=
+  if p ∈ S then R p - adjusted b S box u R p else 0
+
+theorem connected_retainedAt [DecidableEq ι] (p i : ι)
+    (hi : i ∈ S) (hne : p ≠ i) (hd : Disjoint (box p) (box i)) :
+    connected (fun A => retainedAt b A box u R p) S = 0 := by
+  have ha (A : Finset ι) : retainedAt b (insert i A) box u R p = retainedAt b A box u R p := by
+    have him : (box p).image (load (insert i A) box u) = (box p).image (load A box u) := by
+      apply image_congr
+      intro q hq
+      have hn : q ∉ box i := disjoint_left.mp hd hq
+      simp [load, filter_insert, hn]
+    simp [retainedAt,hne,adjusted,fraction,demand,him]
+  rw [← insert_erase hi, connected_insert _ (notMem_erase i S)]
+  simp [connected, ha]
+
+variable [Fintype κ]
+
+theorem weighted_sum (a : ι → ℝ) (E : κ → ℝ) :
+    ∑ i ∈ S, a i * (∑ q ∈ box i, E q) = ∑ q, load S box a q * E q := by
+  simp only [load, sum_filter, sum_mul, ite_mul, zero_mul, mul_sum]
+  rw [sum_comm (s := (univ : Finset κ))]
+  exact sum_congr rfl fun i _ => by rw [← sum_filter, filter_mem_eq_inter, univ_inter]
+
+theorem allocation_bound (hb : 0 < b) (hu : ∀ i ∈ S, 0 ≤ u i)
+    (E : κ → ℝ) (he : ∀ q, 0 ≤ E q)
+    (h : ∀ p ∈ S, R p ≤ u p * ∑ q ∈ box p, E q)
+    {z : ℝ} (hz : z ∈ Set.Icc (0:ℝ) 1) :
+    z * ∑ p ∈ S, adjusted b S box u R p ≤ b * ∑ q, E q := by
+  let a := fun i => fraction b S box u i * u i
+  have ht (i : ι) (hi : i ∈ S) :
+      adjusted b S box u R i ≤ a i * ∑ q ∈ box i, E q := by
+    have hf := fraction_mem b S box u hb i
+    unfold adjusted a
+    rw [mul_assoc]
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (h i hi) hf.1.le)
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hf.2)
+      (sub_nonneg.mpr (le_max_left (R i) 0))]
+  have hn := mul_nonneg hb.le (sum_nonneg (s := univ) (fun q _ => he q))
+  refine (mul_le_mul_of_nonneg_left ((sum_le_sum ht).trans ?_) hz.1).trans
+    (mul_le_of_le_one_left hn hz.2)
+  rw [weighted_sum S box a E, mul_sum]
+  exact sum_le_sum fun q _ =>
+    mul_le_mul_of_nonneg_right (fraction_load b S box u hb hu q) (he q)
+
+end Allocation
+
+section Wilson
+
+variable {n : ℕ}
+
+/-- A fine plaquette or one of the first kernel penalties. -/
+abbrev Item (n : ℕ) := Plaquette 4 (doubleIndex n) ⊕ Link 4 n
+
+def energy (V : Field n) (U : Field (doubleIndex n)) : Item n → ℝ
+  | .inl p => plaquetteAction p U
+  | .inr l => 4 * (‖mean U l‖ - pairing (V l) (mean U l))
+
+theorem energy_nonneg (V : Field n) (U : Field (doubleIndex n)) (q : Item n) :
+    0 ≤ energy V U q := by
+  cases q with
+  | inl p =>
+    rw [energy, plaquetteAction_apply]
+    exact (SU2WilsonBlockIntegration.potential_bounds _).1
+  | inr l =>
+    exact mul_nonneg (by norm_num : (0:ℝ) ≤ 4)
+      (sub_nonneg.mpr (abs_le.mp (abs_pairing_le (V l) (mean U l))).2)
+
+theorem sum_energy (V : Field n) (U : Field (doubleIndex n)) :
+    ∑ q, energy V U q = classicalAction 4 V U := by
+  rw [Fintype.sum_sum_type]
+  simp only [energy, classicalAction, softPenalty, mul_sum,
+    SU2WilsonAssembly.ScaleTwo.totalAction, ContinuousMap.sum_apply]
+
+/-- Logarithm of the product of reference peaks. -/
+def peaks (n : ℕ) (β : ℝ) :=
+  (Fintype.card (Link 4 n) : ℝ) * Real.log (rho (4 * β) (1:ℍ) 1)
+
+/-- The corrected change uses the original face coordinates, including
+the unmodified negative part. -/
+def change (b β : ℝ) (S : Finset (Plaquette 4 n)) (box : Plaquette 4 n → Finset (Item n))
+    (u : Plaquette 4 n → ℝ) (R : Plaquette 4 n → C(ℝ,ℝ)) (V : Field n) :=
+  ∑ p ∈ S, adjusted b S box u (fun i => R i (β * plaquetteAction i V)) p
+
+/-- The density comparison keeps the field-dependent normalizers,
+including links on which the average vanishes. -/
+theorem joint_log_bound {β b z : ℝ} (hb : 0 < b) (hβ : 0 ≤ β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (S : Finset (Plaquette 4 n)) (box : Plaquette 4 n → Finset (Item n))
+    (u : Plaquette 4 n → ℝ) (R : Plaquette 4 n → C(ℝ,ℝ))
+    (V : Field n) (U : Field (doubleIndex n)) (hu : ∀ i ∈ S, 0 ≤ u i)
+    (localBound : ∀ i ∈ S, R i (β * plaquetteAction i V) ≤
+      u i * (β * ∑ q ∈ box i, energy V U q)) :
+    Real.log (wilsonDensity n β U * density n (4 * β) (V,U)) +
+      z * change b β S box u R V ≤
+      peaks n β - (1 - b) * β * classicalAction 4 V U := by
+  have ha := allocation_bound b S box u (fun i => R i (β * plaquetteAction i V))
+    hb hu (fun q => β * energy V U q) (fun q => mul_nonneg hβ (energy_nonneg _ _ q))
+    (by simpa only [← mul_sum] using localBound) hz
+  rw [← mul_sum, sum_energy] at ha
+  have hc := jointCost_ge_classicalAction hβ (by norm_num : (0:ℝ) ≤ 4) V U
+  rw [jointCost_eq_log_density] at hc
+  unfold peaks change
+  linarith only [ha,hc]
+
+theorem generated_bound {β b z L : ℝ} (hb : 0 < b) (hb' : b ≤ 1) (hβ : 0 ≤ β)
+    (hz : z ∈ Set.Icc (0:ℝ) 1) (S : Finset (Plaquette 4 n))
+    (box : Plaquette 4 n → Finset (Item n)) (u : Plaquette 4 n → ℝ)
+    (R : Plaquette 4 n → C(ℝ,ℝ)) (V : Field n) (hu : ∀ i ∈ S, 0 ≤ u i)
+    (localBound : ∀ U, ∀ i ∈ S, R i (β * plaquetteAction i V) ≤
+      u i * (β * ∑ q ∈ box i, energy V U q))
+    (hL : ∀ U, L ≤ classicalAction 4 V U) :
+    coupledDensity n 4 β V * Real.exp (z * change b β S box u R V) ≤
+      Real.exp (peaks n β - (1-b) * β * L) := by
+  change (∫ U, wilsonDensity n β U * density n (4*β) (V,U)) * _ ≤ _
+  rw [← integral_mul_const]
+  refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun U =>
+    (mul_pos (mul_pos (wilsonDensity_pos n β U) (density_pos n (4*β) (V,U)))
+      (Real.exp_pos _)).le) (integrable_const (Real.exp (peaks n β - (1-b) * β * L))) ?_).trans ?_
+  case refine_2 => simp
+  filter_upwards with U
+  have ha := joint_log_bound hb hβ hz S box u R V U hu (localBound U)
+  have he := mul_le_mul_of_nonneg_left (hL U) (mul_nonneg (sub_nonneg.mpr hb') hβ)
+  have hp := mul_pos (wilsonDensity_pos n β U) (density_pos n (4*β) (V,U))
+  exact (by rw [Real.exp_add,Real.exp_log hp] :
+    wilsonDensity n β U * density n (4*β) (V,U) * Real.exp (z * change b β S box u R V) =
+      Real.exp (Real.log (wilsonDensity n β U * density n (4*β) (V,U)) +
+        z * change b β S box u R V)).le.trans (Real.exp_le_exp.mpr (by linarith))
+
+end Wilson
+
+section Trial
+
+/-- Per affected middle face for the one-versus-three staggered field.
+The argument is the sine of the fine angle difference. -/
+def staggeredCost (s : ℝ) :=
+  8*s^2 + 4*(4 - Real.sqrt (10 + 6*s))/3
+
+theorem staggered_clearance :
+    staggeredCost (1/13) < 10681/10000 ∧
+    (10681/10000 : ℝ) < 4 - 2*Real.sqrt 2 := by
+  constructor
+  · have h : (3234429/1000000 : ℝ) < Real.sqrt (10+6*(1/13)) := by
+      apply Real.lt_sqrt_of_sq_lt
+      norm_num
+    unfold staggeredCost
+    linarith
+  · nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+
+/-- Strict stationarity test. Both the constrained minimum and
+the polynomial allowance enter before any volume limit. -/
+theorem staggered_test {a P : ℝ} (ha : 366091/100000 ≤ a)
+    (hp : P ≤ 259281/100000) : staggeredCost (1/13) < a - P := by
+  linarith only [staggered_clearance.1,ha,hp]
+
+end Trial
+
+section Laws
+
+variable {n : ℕ}
+
+lemma continuous_demand {ι κ X : Type*} [DecidableEq κ] [TopologicalSpace X]
+    (b : ℝ) (S : Finset ι) (box : ι → Finset κ)
+    (u : ι → C(X,ℝ)) (p : ι) :
+    Continuous (fun x => demand b S box (fun i => u i x) p) := by
+  by_cases hn : (box p).Nonempty
+  · have eq (x : X) : demand b S box (fun i => u i x) p =
+        max b ((box p).sup' hn (fun q => load S box (fun i => u i x) q)) := by
+      unfold demand
+      rw [sup'_insert (hn.image _),sup'_image]
+      rfl
+    simp_rw [eq]
+    refine continuous_const.max (Continuous.finset_sup'_apply
+      (f := fun q x => load S box (fun i => u i x) q) hn ?_)
+    exact fun q _ => continuous_finsetSum _ (fun i _ => (u i).continuous)
+  · simp [demand, not_nonempty_iff_eq_empty.mp hn, continuous_const]
+
+variable (b β z : ℝ) (S : Finset (Face n))
+    (box : Face n → Finset (Item (doubleIndex n)))
+    (u : Face n → C(Field (doubleIndex n),ℝ)) (R : Face n → C(ℝ,ℝ))
+
+/-- The factor on the middle field can depend on the entire selected
+family. No marginal factorization is used. -/
+def tilt (hb : 0 < b) : C(Field (doubleIndex n),ℝ) where
+  toFun V := Real.exp (z * change b β S box (fun i => u i V) R V)
+  continuous_toFun := by
+    refine Real.continuous_exp.comp (continuous_const.mul (continuous_finsetSum S ?_))
+    intro p _
+    have hf : Continuous (fun V => fraction b S box (fun i => u i V) p) :=
+      continuous_const.div (continuous_demand b S box u p)
+        (fun V => (hb.trans_le (base_le_demand b S box (fun i => u i V) p)).ne')
+    have hr := (R p).continuous.comp (coordinate β p).continuous
+    exact hr.sub ((continuous_const.sub hf).mul (hr.max continuous_const))
+
+open WilsonBlockElimination (expectation)
+
+def price (hb : 0 < b) (V : Field n) :=
+  expectation volume (posterior β V) (tilt b β z S box u R hb)
+
+theorem price_eq (hb : 0 < b) (V : Field n) :
+    let W := coupledDensity (doubleIndex n) 4 β
+    price b β z S box u R hb V =
+      coarseDensity n (4*β) (W * tilt b β z S box u R hb) V / coarseDensity n (4*β) W V := by
+  intro W
+  apply congrArg (· / coarseDensity n (4*β) W V)
+  apply integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro U
+  change W U * density n (4*β) (V,U) * tilt b β z S box u R hb U =
+    W U * tilt b β z S box u R hb U * density n (4*β) (V,U)
+  ring
+
+/-- On a sparse family all inverted coefficients are exactly those
+of the original full change, with the original denominator. -/
+theorem connected_sparse (hb : 0 < b) (V : Field n)
+    (hu : ∀ U, ∀ i ∈ S, u i U ≤ b/3)
+    (hs : ∀ q, (S.filter fun i => q ∈ box i).card ≤ 3) :
+    connected (fun A => -Real.log (price b β z A box u R hb V)) S =
+    connected (fun A => -Real.log (partition β z V R A)) S := by
+  apply sum_congr rfl
+  intro A hA
+  have he : tilt b β z A box u R hb = multiplier β z R A := by
+    ext U
+    change Real.exp (z * change b β A box (fun i => u i U) R U) = _
+    unfold change
+    apply congrArg (fun x : ℝ => Real.exp (z * x))
+    apply sum_congr rfl
+    intro p _
+    apply sparse_subsets b S box (fun i => u i U) _ hb (hu U) _ (mem_powerset.mp hA)
+    intro q
+    convert hs q using 4
+  dsimp only [price,partition]
+  rw [he]
+
+end Laws
+
+
+section History
+
+variable {n : ℕ}
+
+lemma kernel_peak {β : ℝ} (hβ : 0 ≤ β) (V : Field n) (U : Field (doubleIndex n)) :
+    density n (4*β) (V,U) ≤ Real.exp (peaks n β) := by
+  have ha : 0 ≤ ∑ l, relativeKernelCost (4*β) (mean U l) (V l) :=
+    sum_nonneg fun l _ =>
+      (mul_nonneg (by positivity : 0 ≤ 4*β)
+        (sub_nonneg.mpr (abs_le.mp (abs_pairing_le (V l) (mean U l))).2)).trans
+        (relativeKernelCost_ge (by positivity) (norm_mean_le U l) (V l))
+  rw [sum_relativeKernelCost_eq_log_density] at ha
+  rw [← Real.log_le_log_iff (density_pos _ _ _) (Real.exp_pos _),Real.log_exp]
+  unfold peaks
+  linarith only [ha]
+
+lemma step_difference (β : ℝ) (W W' : C(Field (doubleIndex n),ℝ)) (V : Field n) :
+    |coarseDensity n (4*β) W V - coarseDensity n (4*β) W' V| ≤
+      coarseDensity n (4*β) |W-W'| V := by
+  let K := fun U => density n (4*β) (V,U)
+  have hc : Continuous K := by unfold K; fun_prop
+  have hw (F : C(Field (doubleIndex n),ℝ)) :
+      Integrable (fun U => F U * K U) volume :=
+    integrable_continuous_fun _ (F.continuous.mul hc)
+  change |(∫ U, W U * K U) - ∫ U, W' U * K U| ≤ ∫ U, |W U-W' U| * K U
+  rw [← integral_sub (hw W) (hw W')]
+  refine abs_integral_le_integral_abs.trans (le_of_eq ?_)
+  apply integral_congr_ae
+  filter_upwards with U
+  rw [← sub_mul, abs_mul, abs_of_pos (show 0 < K U from density_pos _ _ _)]
+
+/-- Propagating an absolute integral through the normalized kernels
+costs just the peak at the final level. The estimate permits signed
+densities in either argument. -/
+theorem history_difference {β : ℝ} (hβ : 0 ≤ β) (V : Field n)
+    (j : ℕ) (W W' : C(Field (scaleIndex n (j+1)),ℝ)) :
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) W' V| ≤
+      (∫ U, |W U-W' U|) * Real.exp (peaks n β) := by
+  induction j with
+  | zero =>
+    refine (step_difference β W W' V).trans ?_
+    change (∫ U, |W U-W' U| * density n (4*β) (V,U)) ≤ _
+    rw [← integral_mul_const]
+    apply integral_mono_of_nonneg
+    · filter_upwards with U
+      exact mul_nonneg (abs_nonneg _) (density_pos _ _ _).le
+    · exact (integrable_continuous_fun _ ((W.continuous.sub W'.continuous).abs)).mul_const _
+    · filter_upwards with U
+      exact mul_le_mul_of_nonneg_left (kernel_peak hβ _ _) (abs_nonneg _)
+  | succ j ih =>
+    let k := scaleIndex n (j+1)
+    refine (ih (coarseDensity k (4*β) W) (coarseDensity k (4*β) W')).trans ?_
+    apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+    change _ ≤ ∫ U, |W-W'| U
+    refine le_trans ?_ (partition_coarse k (4*β) |W-W'|).le
+    refine integral_mono_of_nonneg ?_ (integrable_continuous_fun _
+      (coarseDensity k (4*β) |W-W'|).continuous) ?_
+    · filter_upwards with U using abs_nonneg _
+    · filter_upwards with U using step_difference β W W' U
+
+end History
+
+
+section HistoryChange
+
+variable {n : ℕ}
+
+/-- A change present only on costly fields remains small after any
+positive number of further integrations. The hypothesis on the
+difference may be checked directly on the middle field. -/
+theorem history_localized {β b z L : ℝ} (hb : 0 < b) (hb' : b ≤ 1) (hβ : 0 ≤ β)
+    (hz : z ∈ Set.Icc (0:ℝ) 1) (V : Field n) (j : ℕ)
+    (S : Finset (Face (scaleIndex n j)))
+    (box : Face (scaleIndex n j) → Finset (Item (doubleIndex (scaleIndex n j))))
+    (u : Face (scaleIndex n j) → C(Field (doubleIndex (scaleIndex n j)),ℝ))
+    (R : Face (scaleIndex n j) → C(ℝ,ℝ))
+    (hu : ∀ X, ∀ i ∈ S, 0 ≤ u i X)
+    (localBound : ∀ X : Field (doubleIndex (scaleIndex n j)), ∀ U, ∀ i ∈ S,
+      R i (β * plaquetteAction i X) ≤ u i X * (β * ∑ q ∈ box i, energy X U q))
+    (J : C(Field (doubleIndex (scaleIndex n j)),ℝ))
+    (hJ : ∀ X, |J X| ≤ 1)
+    (cost : ∀ X, J X ≠ 0 → ∀ U, L ≤ classicalAction 4 X U) :
+    let W := coupledDensity (doubleIndex (scaleIndex n j)) 4 β *
+      tilt b β z S box u R hb
+    let Q := W * (1-J)
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
+      Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1-b) * β * L) := by
+  intro W Q
+  let a := peaks (doubleIndex (scaleIndex n j)) β - (1-b) * β * L
+  have ha (X : Field (doubleIndex (scaleIndex n j))) :
+      |W X - Q X| ≤ Real.exp a := by
+    have hc : W X - Q X = W X * J X := by
+      simp only [Q, ContinuousMap.mul_apply, ContinuousMap.sub_apply, ContinuousMap.one_apply]
+      ring
+    rw [hc]
+    by_cases hn : J X = 0
+    · simpa [hn] using (Real.exp_pos a).le
+    have hw : 0 < W X :=
+      mul_pos (coarseDensity_pos _ _ _ (wilsonDensity_pos _ β) X) (Real.exp_pos _)
+    rw [abs_mul, abs_of_pos hw]
+    refine (mul_le_of_le_one_right hw.le (hJ X)).trans ?_
+    exact generated_bound (n := scaleIndex n (j+1)) hb hb' hβ hz S box
+      (fun i => u i X) R X (hu X) (localBound X) (cost X hn)
+  have he : ∫ X, |W X - Q X| ≤ Real.exp a := by
+    refine le_trans (integral_mono_of_nonneg
+      (Filter.Eventually.of_forall fun _ => abs_nonneg _)
+      (integrable_const (Real.exp a)) (Filter.Eventually.of_forall ha)) ?_
+    simp
+  refine (history_difference hβ V j W Q).trans ?_
+  refine (mul_le_mul_of_nonneg_right he (Real.exp_nonneg _)).trans ?_
+  rw [← Real.exp_add]
+  apply le_of_eq
+  congr 1
+  unfold a
+  ring
+
+end HistoryChange
+
+end Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
