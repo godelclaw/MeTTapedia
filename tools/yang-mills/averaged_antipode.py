@@ -460,8 +460,9 @@ def check_trial():
         if j < 29900:
             assert u-p < Q(96, 100)
         if j >= 29300:
-            assert p > Q(253, 100)
+            assert p > Q(254, 100)
         if j < 29300:
+            assert u-p < Q(845, 1000)
             assert 4*p - 3*u > Q(5, 1000)
         else:
             assert 4*(u-p) + Q(402, 100)*gap < Q(5158, 1000)

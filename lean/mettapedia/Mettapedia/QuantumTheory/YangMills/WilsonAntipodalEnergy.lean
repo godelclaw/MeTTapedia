@@ -1236,4 +1236,165 @@ theorem separated_four {E x y z u v w t : ℝ} (he : x+y+z ≤ E)
 
 end LocalFace
 
+
+section BoxCertificate
+
+/-- A cube with one charged face. If each of the five other faces
+is available to several cubes, allocate its cost in equal shares.
+The price of the first face uses the sum of those multiplicities. -/
+theorem exterior_cube {ι : Type*} [Fintype ι] (y m : ι → ℝ)
+    (hy : ∀ i, 0 ≤ y i) (hm : ∀ i, 0 < m i) {a : ℝ}
+    (h : √a ≤ ∑ i, √(y i)) (ha : 0 ≤ a) :
+    a ≤ (∑ i, m i) * ∑ i, y i / m i := by
+  have hh := sum_mul_sq_le_sq_mul_sq univ (fun i => √(m i))
+    (fun i => √(y i) / √(m i))
+  have he (i) : √(m i) * (√(y i) / √(m i)) = √(y i) :=
+    mul_div_cancel₀ _ (Real.sqrt_pos.mpr (hm i)).ne'
+  simp only [he, div_pow, Real.sq_sqrt (hm _).le, Real.sq_sqrt (hy _)] at hh
+  exact (Real.sq_sqrt ha).symm.le.trans
+    ((sq_le_sq₀ (Real.sqrt_nonneg _) (sum_nonneg (fun _ _ => Real.sqrt_nonneg _))).mpr h
+      |>.trans hh)
+
+/-- A sum of integer Gram rows on ordered quaternion words. The tag
+on a word can contain both a path and its orientation. -/
+theorem word_gram {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (x : κ → SU2) (c : ι → κ → ℝ) :
+    0 ≤ ∑ i, ∑ j, ∑ k, c i j * c i k * pairing (x j) (quaternion (x k)) := by
+  refine sum_nonneg (fun i _ => ?_)
+  have h := sq_nonneg ‖∑ j, c i j • quaternion (x j)‖
+  rw [← real_inner_self_eq_norm_sq] at h
+  simp only [sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right] at h
+  rw [sum_comm] at h
+  simpa only [pairing, mul_assoc, mul_comm, mul_left_comm] using h
+
+/-- Rounding need not give a feasible dual solution. Each remaining
+ordered trace is charged its absolute coefficient. -/
+theorem word_remainder {ι : Type*} [Fintype ι]
+    (x : ι → SU2) (c : ι → ℝ) {a s g : ℝ} (hg : 0 ≤ g)
+    (he : s = a + g + ∑ i, c i * pairing (x i) (quaternion 1)) :
+    a - ∑ i, |c i| ≤ s := by
+  have h := sum_le_sum (s := univ) (fun i _ => show
+      -|c i| ≤ c i * pairing (x i) (quaternion 1) from by
+    refine (abs_le.mp ?_).1
+    rw [abs_mul]
+    exact (mul_le_mul_of_nonneg_left (abs_pairing_le _ _) (abs_nonneg _)).trans
+      (by rw [norm_quaternion, mul_one]))
+  rw [sum_neg_distrib] at h
+  linarith only [he,hg,h]
+
+/-- The lower endpoint or upper endpoint suffices even if the
+multiplier of the squared length has either sign. -/
+theorem price_endpoints {p q l u t : ℝ} (hp : 0 ≤ p) (hl : 0 ≤ l)
+    (ht : t ∈ Set.Icc l u) :
+    min (p*l-q*l^2) (p*u-q*u^2) ≤ p*t-q*t^2 := by
+  by_cases h : q*(t+l) ≤ p
+  · exact (min_le_left _ _).trans (by
+      nlinarith only [mul_nonneg (sub_nonneg.mpr ht.1) (sub_nonneg.mpr h)])
+  have hq : 0 ≤ q := by
+    by_contra! hq
+    have := mul_nonpos_of_nonpos_of_nonneg hq.le (add_nonneg (hl.trans ht.1) hl)
+    exact h (this.trans hp)
+  have he : p ≤ q*(t+u) := (not_le.mp h).le.trans
+    (mul_le_mul_of_nonneg_left (by linarith only [ht.1,ht.2]) hq)
+  exact (min_le_right _ _).trans (by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr he)])
+
+/-- Assemble a single box of four norm intervals, after root gauge
+fixing. The middle directions occur only in the signed linear terms.
+A row may reduce each penalty to a separate nonnegative price. -/
+theorem stress_box (M : Fin 4 → ℍ) (w : Fin 4 → SU2)
+    (l u p q b : Fin 4 → ℝ) {S K : ℝ}
+    (hl : ∀ i, 0 ≤ l i) (hp : ∀ i, p i ∈ Set.Icc 0 (b i))
+    (hr : ∀ i, ‖M i‖ ∈ Set.Icc (l i) (u i))
+    (hs : K ≤ S + ∑ i, (q i * ‖M i‖^2 - p i * pairing (w i) (M i))) :
+    K + (∑ i, min (p i*l i-q i*l i^2) (p i*u i-q i*u i^2)) ≤
+      S + ∑ i, b i * (‖M i‖ - pairing (w i) (M i)) := by
+  refine (add_le_add_left hs _).trans ?_
+  rw [add_assoc, ← sum_add_distrib]
+  refine add_le_add le_rfl (sum_le_sum (fun i _ => ?_))
+  have hd := (le_abs_self _).trans (abs_pairing_le (w i) (M i))
+  have he := price_endpoints (q := q i) (hp i).1 (hl i) (hr i)
+  linarith only [he,mul_le_mul_of_nonneg_right (hp i).2 (sub_nonneg.mpr hd)]
+
+/-- Clearance at the original staggered threshold, before using
+the lower cost of the one-versus-three trial. -/
+theorem antipodal_clearance {a P : ℝ} (ha : 37644/10000 ≤ a)
+    (hp : P ≤ 259281/100000) :
+    4 - 2*√2 + 1/100000 < a - P := by
+  have hl : (141421/100000:ℝ) < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  linarith only [hl,ha,hp]
+
+end BoxCertificate
+
+
+section Adjacent
+
+/-- Turn three consecutive links to a given product. The fourth link,
+which may also belong to a second marked face, is held fixed. -/
+theorem turn_three (v : Fin 3 → SU2) (z : SU2)
+    (h : arc z (v 0*v 1*v 2) < π) :
+    ∃ w : Fin 3 → SU2, w 0*w 1*w 2 = z ∧
+       ∑ i, arc (v i) (w i) ^ 2 = 3/8 * arc z (v 0*v 1*v 2)^2 := by
+  let a := v 0
+  let b := a*v 1
+  let c := b*v 2
+  obtain ⟨m,hm,hm'⟩ := arc_midpoint z c h
+  obtain ⟨r,hr,hr'⟩ := arc_midpoint m c (by linarith only [hm',h,pi_pos])
+  let w : Fin 3 → SU2 := ![1⁻¹*(z*m⁻¹)*a, a⁻¹*(m*r⁻¹)*b,b⁻¹*(r*c⁻¹)*c]
+  refine ⟨w,?_,?_⟩
+  · simp only [w,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val]
+    group
+  have h₀ := arc_turn 1 a z m
+  have h₁ := arc_turn a b m r
+  have h₂ := arc_turn b c r c
+  rw [show (1:SU2)⁻¹*a = v 0 by simp [a]] at h₀
+  rw [show a⁻¹*b = v 1 by simp [b]] at h₁
+  rw [show b⁻¹*c = v 2 by simp [c]] at h₂
+  change arc (v 0) (w 0) = _ at h₀
+  change arc (v 1) (w 1) = _ at h₁
+  change arc (v 2) (w 2) = _ at h₂
+  rw [Fin.sum_univ_three,h₀,h₁,h₂,hm,hr,hr',hm']
+  change _ = 3/8 * arc z c ^ 2
+  ring
+
+def threePenalty (M : Fin 3 → ℍ) (v : Fin 3 → SU2) : ℝ :=
+  ∑ i, (‖M i‖ - pairing (v i) (M i))
+
+/-- The angular loss at a private edge price of 3.7. -/
+theorem three_turn_penalty (M : Fin 3 → ℍ) (hM : ∀ i, ‖M i‖ ≤ 1)
+    (v : Fin 3 → SU2) (z : SU2) (h : arc z (v 0*v 1*v 2) < π) :
+    ∃ w : Fin 3 → SU2, w 0*w 1*w 2 = z ∧
+      37/10 * threePenalty M w ≤ 4 * threePenalty M v +
+        37/4 * arc z (v 0*v 1*v 2)^2 := by
+  obtain ⟨w,hw,ht⟩ := turn_three v z h
+  refine ⟨w,hw,?_⟩
+  have hs := sum_le_sum (s := univ) (fun i _ =>
+    turn_penalty (v i) (w i) (M i) (hM i) (a:=37/10) (b:=4) (by norm_num) (by norm_num))
+  rw [sum_add_distrib,← mul_sum,← mul_sum,← mul_sum,ht] at hs
+  unfold threePenalty
+  linarith only [hs]
+
+/-- If the largest change has a loop angle above 2.93, then a
+second change at angle at most 2.93 leaves a positive reserve. -/
+theorem second_angle {a b c d P E : ℝ}
+    (hc : c ≤ b) (hd : d ≤ b) (h : b ≤ 845/1000)
+    (hp : 254/100 ≤ P) (he : a+P ≤ E) :
+    a+b+c+d+5/1000 ≤ E := by
+  linarith only [hc,hd,h,hp,he]
+
+/-- A two-face antipodal test suffices to cover all four changes
+when the two largest ones have high loop angles. -/
+theorem two_largest {a b c d x y E : ℝ}
+    (ha : b ≤ a) (hc : c ≤ b) (hd : d ≤ b)
+    (hx : x ∈ Set.Icc (0:ℝ) (212/1000)) (hy : y ∈ Set.Icc (0:ℝ) (212/1000))
+    (h₁ : 4*a+402/100*x ≤ 5158/1000) (h₂ : 4*b+402/100*y ≤ 5158/1000)
+    (he : 516/100 ≤ E + 37/4 * (x^2+y^2)) :
+    a+b+c+d+2/1000 ≤ E := by
+  have h (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) (212/1000)) :
+      37/4*t^2 ≤ 201/100*t := by
+    nlinarith only [ht.1,mul_le_mul_of_nonneg_left ht.2 ht.1]
+  linarith only [ha,hc,hd,h₁,h₂,he,h x hx,h y hy]
+
+end Adjacent
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
