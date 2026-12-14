@@ -127,10 +127,10 @@ leaves a core of degree $6+m$, two distinct sixes and all other
 degrees at least five. In $\sum_v(6-d_v)=12$ the core contributes
 $-m$ and the two sixes contribute zero. This needs at least $15+m$
 vertices after deletion, hence $15+2m$ before it. Equivalently the
-parent needs at least $78+12m$ darts. Thus the auxiliary branch closes
-below 90 darts and the source branch closes \emph{through} 90 darts.
-The strict inequality matters. A seventeen-vertex source has 90 darts
-and can call only smaller maps.
+parent needs at least $78+12m$ darts. For one ear the next ring supplies
+a third six (Section~\ref{sec:seven-shell}), raising the minimum to 96
+darts. Both branches now close through 90 darts, or 17 vertices.
+All recursive calls strictly decrease the number of darts.
 
 \clearpage
 \subsection{When the test fails, reuse a colouring decision}
@@ -200,6 +200,61 @@ The counts and periodic rules are hand-checkable. Lean carries the
 embedded reductions, their hypotheses, joint induction, rotation checks
 and dependency audit. Micromath checks finite Boolean laws and seam
 instances. Classical discharging and reducibility still rely on computation.
+
+\clearpage
+\subsection{A heptagon forces a six in the next ring}
+\label{sec:seven-shell}
+
+In a simple spherical triangulation suppose exactly one vertex $c$ has
+degree seven. Its neighbours form a chordless ring. All other vertices
+have degree five or six. Then some six lies at distance exactly two
+from $c$. The argument has no size cutoff.
+
+\paragraph{Where could fourteen fives fit?}
+Suppose every vertex just outside the ring has degree five. At a rim
+vertex of degree $d$, three neighbours are the centre and the two
+adjacent rim vertices. List the remaining $d-3$ neighbours in order
+and leave the last one for the next spoke. This assigns $d-4$ exterior
+positions to that spoke. Count also the rim vertex itself if it is a five.
+\[
+\begin{array}{c|ccc}
+d&\text{rim fives}&\text{exterior fives assigned}&\text{total}\\\hline
+5&1&1&2\\
+6&0&2&2
+\end{array}
+\]
+Seven spokes would require fourteen distinct fives. Euler gives
+$\sum_v(6-d_v)=12$, so there are exactly thirteen.
+
+\paragraph{Why the positions are distinct.}
+Work in the cubic dual. Consider a minimum cut of $k\leq4$ edges
+leaving a cycle on each side. Its edges form a matching and touch $k$
+dual faces, twice each. If it touches the face for $c$, follow a crossed
+edge from $c$ to the rim in the original graph and the next crossed
+edge from there. This edge must leave the ring. Otherwise the two
+crossings bound a facial corner and their dual edges meet. The new
+endpoint is therefore a five by the supposition.
+
+Charge each touched face its length minus two. The seven costs five,
+but the five costs only three. Every other face costs at most four.
+Thus the total is at most $4k$. The two shore perimeters together
+are at most this total. One is at most $2k$, so the inward cut lemma
+gives a smaller shore at no greater width, contradicting minimality
+after choosing the smallest shore at minimum width.
+
+With these cuts excluded, every triangle is facial and every four-cycle
+has a chord. A repeated exterior neighbour at two spokes would make a
+four-cycle through $c$. Its chord must join the two spokes, which are
+then consecutive. Their shared exterior neighbour was assigned only
+once. This proves the required distinctness.
+
+\paragraph{Consequence and verification.}
+After deleting one ear the child has two sixes on the rim, a third
+outside it, thirteen fives and the seven. The parent therefore has
+at least eighteen vertices. Lean checks the embedding, cut lemmas,
+count and induction. Micromath checks the finite count separately.
+For seven spokes its proof takes 16,206 exported instructions. The
+geometric distinctness argument remains specific to Lean.
 
 \clearpage
 \section{Native cuts and the current continuation frontier}
@@ -758,7 +813,8 @@ Section~\ref{sec:contact-belt} is unavailable.
 The native terminal has one to three isolated ears, twelve odd noncore
 vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
 chordless rim of length $m+6$ with paired pentagons and at least two
-six-valent neighbours. The native terminal excludes the midpoint,
+six-valent neighbours. When $m=1$ another six occurs at distance two.
+The native terminal excludes the midpoint,
 subcubic rim and mixed fan continuations below. Both terminals also exclude
 successful triangle propagation. A proof of the two residual clauses
 would supply \path{FiveSixSeventeen.jointly} at every dart count.

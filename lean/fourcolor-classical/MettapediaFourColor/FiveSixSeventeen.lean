@@ -1,12 +1,12 @@
 import MettapediaFourColor.ContactBelt
 import MettapediaFourColor.ContactCycle
-import MettapediaFourColor.FewEarSize
+import MettapediaFourColor.OneEarSize
 
 /-!
 # Colouring through seventeen by strict simultaneous descent
 
-The source at ninety darts can use every smaller auxiliary map. The
-first possible mixed ear obstruction has at least ninety darts itself.
+Both induction domains now close through ninety darts. A mixed ear
+obstruction needs at least ninety-six darts by the heptagonal shell law.
 This order of quantifiers avoids assuming the global induction premises.
 -/
 namespace FourColor.FiveSixSeventeen
@@ -92,7 +92,7 @@ theorem jointly (ears : CloseFewEars) (finish : Finish) (n : ℕ) :
   · exact solved
   exact finish H rot sph deg rest pattern front native sources
 
-theorem bounded (n : ℕ) : (n < 90 → NativeAt n) ∧ (n ≤ 90 → SourceAt n) := by
+theorem through_ninety (n : ℕ) : (n ≤ 90 → NativeAt n) ∧ (n ≤ 90 → SourceAt n) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     have native {U E : Type} [Fintype U] [DecidableEq U] [Fintype E] [DecidableEq E]
@@ -113,9 +113,9 @@ theorem bounded (n : ℕ) : (n < 90 → NativeAt n) ∧ (n ≤ 90 → SourceAt n
     constructor
     · intro cap U E _ _ _ _ R core geom minimum upper remote odd low size
       rcases NativeFewEarFrontier.supplied R core geom minimum upper remote odd low
-          (native R size cap.le) (sources R size cap.le) with solved | terminal
+          (native R size cap) (sources R size cap) with solved | terminal
       · exact solved
-      have := (FewEarSize.lower R core geom remote terminal).2
+      have := OneEarSize.lower R core geom remote terminal
       omega
     · intro cap U _ _ H adjacent rot sph deg size
       have decision : adjacent = (fun _ _ => Classical.propDecidable _) := by
@@ -129,6 +129,9 @@ theorem bounded (n : ℕ) : (n < 90 → NativeAt n) ∧ (n ≤ 90 → SourceAt n
         FewEarSize.darts _ (ofSimple rot sph)
       have := terminal.large
       omega
+
+theorem bounded (n : ℕ) : (n < 90 → NativeAt n) ∧ (n ≤ 90 → SourceAt n) :=
+  ⟨fun h => (through_ninety n).1 h.le, (through_ninety n).2⟩
 
 theorem at_contact {U : Type} [Fintype U] [DecidableEq U] {H : SimpleGraph U}
     [adj : DecidableRel H.Adj] (rot : Data H) (sph : SphericalSixStarSupply.Sphere H rot)

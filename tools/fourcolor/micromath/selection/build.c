@@ -181,6 +181,21 @@ static Symbol strip(unsigned height) {
     return iff(good, same);
 }
 
+#include "shell.h"
+
+static Symbol shell(unsigned n) {
+    inputs(3*n);
+    Symbol q[WIDTH], all = 0;
+    q[0] = implies(vars[0],vars[0]);
+    for (unsigned j = 1; j < WIDTH; ++j) q[j] = neg(q[0]);
+    for (unsigned i = 1; i <= n; ++i) {
+        Spoke s = spoke(vars[3*i-3],vars[3*i-2],vars[3*i-1]);
+        all = add(And,all,s.outside);
+        advance(q,s,i);
+    }
+    return both(neg(q[2*n+1]),iff(all,q[2*n]));
+}
+
 int main(int argc, char **argv) {
     if (argc != 4) return EXIT_FAILURE;
     FILE *f = fopen(argv[1], "rb");
@@ -195,6 +210,9 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[2], "rim")) goal = rim();
     if (!strcmp(argv[2], "tip")) goal = tip();
     if (!strcmp(argv[2], "belt")) goal = belt();
+    if (!strcmp(argv[2], "shell1")) goal = shell(1);
+    if (!strcmp(argv[2], "shell2")) goal = shell(2);
+    if (!strcmp(argv[2], "shell7")) goal = shell(7);
     if (!strcmp(argv[2], "seam")) goal = seam();
     if (!strncmp(argv[2], "strip", 5)) {
         char *end;

@@ -125,7 +125,7 @@ in `FourColor.FiveRingCodes`.
 The constructive proofs are independent of the complete Four Colour
 theorem, classical configuration certificates and discharging. They
 require a geometric occurrence. Universal supply remains open. See
-[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=25).
+[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=26).
 
 ## Micromath proofs
 

@@ -141,5 +141,44 @@
       "challenge.umd": "8e0ab4ae85c212c042730996e459c9ef7767e36a51c9d8263d69b95487935161",
       "proof.ump": "6d910c045c335f310c1cc469ba39224a74135594af4a965cf19a7ca2a9f9e665"
     }
+  },
+  "shell1": {
+    "setup": 19,
+    "derive": 23826,
+    "apply": 12,
+    "exported": 3741,
+    "bytes": 31384,
+    "readback_tests": 8,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "29050e8849df9bcf83f133b6970c9bf6a5a46d756bf3cc1283d6a58cc4991251",
+      "proof.ump": "f73516f70dc08c99d6abc3d567385be3c56449e04e7bfd6c6743f8c2522c0c91"
+    }
+  },
+  "shell2": {
+    "setup": 19,
+    "derive": 23830,
+    "apply": 368,
+    "exported": 14362,
+    "bytes": 135863,
+    "readback_tests": 64,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "f3f4a37259aae1d3c0aec66e1661d2d6a53536341a7e41a25e7df189ceecb3ca",
+      "proof.ump": "315672a186c12c128f74fa37a53b82cc69fc616fbbc94b8c570740c6cd43eee3"
+    }
+  },
+  "shell7": {
+    "setup": 19,
+    "derive": 23830,
+    "apply": 3523,
+    "exported": 16206,
+    "bytes": 157322,
+    "readback_tests": 2097152,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "d0bda2900b08d2f8fdeeb05f223f1b032ac8cab5dafb9522aedfb71cfca6feaf",
+      "proof.ump": "6a31452dd215229b0a650e877a1064898535b3eb95b763d40c85d207f85ba215"
+    }
   }
 }

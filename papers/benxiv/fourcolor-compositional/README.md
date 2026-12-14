@@ -7,7 +7,7 @@ The complete classical theorem remains separate, at **633 coverage entries /
 
 ## Which operation must occur?
 
-Pages 4–5 of the [overview](../goertzel_4cp.pdf#page=4) give the hand argument.
+Pages 4–6 of the [overview](../goertzel_4cp.pdf#page=4) give the hand argument.
 Draw just the edges between vertices of degree six. For a group of at
 most four such vertices with no further six-neighbours, some vertex
 has mutually adjacent contacts. This supplies a matched wheel or a
@@ -19,8 +19,12 @@ capped antiprism.
 [Strict induction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixSeventeen.lean)
 makes this a complete colouring proof through **17 vertices**. An
 unresolved auxiliary map with one, two or three ears needs at least
-17, 19 or 21 vertices, respectively. A 17-vertex source can use only
-strictly smaller auxiliary maps.
+18, 19 or 21 vertices, respectively. In the one-ear case, a
+[chordless seven-rim](../../../lean/fourcolor-classical/MettapediaFourColor/HeptagonalShell.lean)
+forces a six at distance two. Otherwise each spoke would account for
+two distinct fives, making fourteen where Euler allows only thirteen.
+[The cut argument](../../../lean/fourcolor-classical/MettapediaFourColor/NativeRimCut.lean)
+prevents double counting. Both induction domains close through 90 darts.
 
 At 18, [a ring of six centres](../../../lean/fourcolor-classical/MettapediaFourColor/EighteenContact.lean)
 defeats both the contact choice and the matched wheel. Its periodic

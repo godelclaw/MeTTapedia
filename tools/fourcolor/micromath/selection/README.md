@@ -61,6 +61,37 @@ proves the missing-neighbour argument directly. Lean also supplies
 the square and facial hypotheses from the sphere, counts the outside
 neighbours and proves actual colouring reconstruction.
 
+## Counting around a heptagon
+
+Each spoke has three bits. Bit s says its rim vertex is a six. Bit a
+says the first exterior position is a five. Bit b makes the same test
+at a second exterior position, present only for a six. Count a point
+for each true bit in the triple (¬s, a, s ∧ b). For k spokes let N
+be the total. The statement proved in each stream is
+
+    N < 2k + 1   and   (every present exterior position is a five ↔ N ≥ 2k).
+
+[The counter](shell.h) computes unary thresholds through 3k. Each new
+spoke contributes zero to three points. Two reusable steps prove the
+upper bound and characterize equality. They treat the lower thresholds
+on preceding spokes as arbitrary propositions. The second exterior
+position and the rim test depend on the same s throughout.
+
+| Spokes | Exported instructions | Assignments checked on readback |
+|---:|---:|---:|
+| 1 | 3,741 | 8 |
+| 2 | 14,362 | 64 |
+| 7 | 16,206 | 2,097,152 |
+
+Readback compares the exported inputs and outputs with an independent
+binary sum across all assignments. This computation checks the translation.
+The streams prove the implications by composition. The [Lean shell
+proof](../../../../lean/fourcolor-classical/MettapediaFourColor/HeptagonalShell.lean)
+also shows why those positions denote distinct vertices under the
+all-five exterior assumption. Euler allows only thirteen fives in that
+sphere. The Micromath statement assumes no embedding and proves only
+the count.
+
 ## Reusing a seam law
 
 Let A be the validity of the seam so far, B equality of the phase
@@ -107,8 +138,8 @@ checks that there are no new premises, and tests both sides separately.
 It recomputes the roles from the Lean rotation and compares them with
 the stated roles. For the rotation it checks the ordered lists of
 all six inequalities and all 96 dart tests on all 256 name assignments.
-It exhausts the inputs through ten bits. At larger
-heights it tests constant phases and individual flips on each side.
+It exhausts all shell inputs and all cases through ten bits. At larger
+strip heights it tests constant phases and individual flips on each side.
 These are translation checks. Both the stock solution checker and the
 independent C checker verify the actual proof streams on all inputs.
 There is no kernel theorem equating the two proof-system encodings.

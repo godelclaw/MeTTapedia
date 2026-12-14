@@ -87,8 +87,74 @@ static Theorem regroup(Symbol challenge) {
     return proof_trans(proof_symm(bool_and_idempotent(boolean.True)),pair);
 }
 
+static Symbol either(Symbol a, Symbol b) { return term(boolean.Or,a,b); }
+static Symbol implies(Symbol a, Symbol b) { return term(boolean.Impl,a,b); }
+#include "shell.h"
+
+static Theorem conjoin(Theorem a, Theorem b) {
+    Theorem pair = proof_congruence(boolean.And,proof_equation(a),proof_equation(b));
+    return proof_trans(proof_symm(bool_and_idempotent(boolean.True)),pair);
+}
+
+/* Retain a proof of each impossible threshold and one equivalence
+   for the tight threshold. Lower counts are opaque parameters. */
+static Symbol premise(Symbol *v, bool tight) {
+    Symbol last = tight ? iff(v[7],v[2]) : neg(v[2]);
+    return both(both(neg(v[0]),neg(v[1])),last);
+}
+static Symbol conclusion(Symbol *v, bool tight) {
+    Spoke s = spoke(v[4],v[5],v[6]);
+    Symbol q = more(s,v[0],v[1],v[2],v[3]);
+    return tight ? iff(both(v[7],s.outside),q) : neg(q);
+}
+static BooleanLemma *acquire_count(bool tight) {
+    Symbol v[8];
+    for (unsigned j = 0; j < 8; ++j) v[j] = theory_opaque("slot");
+    Symbol step = implies(premise(v,tight),conclusion(v,tight));
+    BooleanLemma *law;
+    theory_require(boolean_lemma_acquire(step,tight ? 8 : 7,v,1000000,&law) == BOOLEAN_PROVED,
+                   "threshold implication");
+    return law;
+}
+static Theorem count_shell(Symbol *atoms, unsigned n, uint64_t *built) {
+    theory_require(n > 0 && n <= MAX_SPOKES,"shell size");
+    Symbol q[WIDTH], all;
+    Theorem bounds[WIDTH];
+    q[0] = implies(atoms[0],atoms[0]);
+    Theorem zero = boolean_tautology(neg(neg(q[0])),1,atoms);
+    for (unsigned j = 1; j < WIDTH; ++j) {
+        q[j] = neg(q[0]);
+        bounds[j] = zero;
+    }
+    Spoke s = spoke(atoms[0],atoms[1],atoms[2]);
+    advance(q,s,1);
+    all = s.outside;
+    bounds[3] = boolean_tautology(neg(q[3]),3,atoms);
+    bounds[2] = boolean_tautology(iff(all,q[2]),3,atoms);
+    BooleanLemma *high = acquire_count(false), *hit = acquire_count(true);
+    *built = record_proof_input_steps();
+    for (unsigned i = 2; i <= n; ++i) {
+        Symbol *row = atoms+3*(i-1);
+        for (unsigned j = 3*i; j >= 2*i; --j) {
+            Symbol v[] = {q[j],q[j-1],q[j-2],q[j-3],row[0],row[1],row[2],all};
+            bool tight = j == 2*i;
+            Theorem use = boolean_lemma_apply(tight ? hit : high,tight ? 8 : 7,v);
+            use = proof_as_application(use,boolean.Impl,premise(v,tight),conclusion(v,tight));
+            Theorem ready = conjoin(conjoin(bounds[j],bounds[j-1]),bounds[j-2]);
+            bounds[j] = bool_apply_implication(use,ready);
+        }
+        s = spoke(row[0],row[1],row[2]);
+        advance(q,s,i);
+        all = both(all,s.outside);
+    }
+    boolean_lemma_release(high);
+    boolean_lemma_release(hit);
+    return conjoin(bounds[2*n+1],bounds[2*n]);
+}
+
 int main(int argc, char **argv) {
-    if (argc != 3 && (argc != 4 || strcmp(argv[3],"--regroup"))) return EXIT_FAILURE;
+    bool shell = argc == 4 && !strcmp(argv[3],"--shell");
+    if (argc != 3 && !shell && (argc != 4 || strcmp(argv[3],"--regroup"))) return EXIT_FAILURE;
     TheoremMetadata m = {0};
     FILE *in = fopen(argv[1], "rb");
     theory_require(in && load_theorem_snapshot(in, &m) && !fclose(in), "challenge");
@@ -111,7 +177,10 @@ int main(int argc, char **argv) {
     BooleanLemma *law = NULL;
     uint64_t built;
     Theorem result;
-    if (argc == 4) {
+    if (shell) {
+        theory_require(n%3 == 0 && n <= 3*MAX_SPOKES,"shell arity");
+        result = count_shell(atoms,n/3,&built);
+    } else if (argc == 4) {
         result = regroup(m.roles.challenge);
         built = record_proof_input_steps();
     } else if (n >= 3 && n%2) {

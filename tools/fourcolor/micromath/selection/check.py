@@ -105,6 +105,57 @@ def semantics(name, bits):
     return valid, valid
 
 
+def verify_shell(terms, inputs, n):
+    """Check all assignments as bit vectors. Count each present five by binary addition."""
+    ensure(len(inputs) == 3*n, "spoke arity")
+    rows = 1 << (3*n)
+    mask = (1 << rows)-1
+
+    def column(i):
+        # Alternating blocks of zeros and ones of length 2**i.
+        block = 1 << (1 << i)
+        return mask // (block+1) * block
+
+    values = {v: column(i) for i, v in enumerate(inputs)}
+    for label, (op, x, y) in terms.items():
+        a, b = values[x], values[y]
+        if op == "and":
+            values[label] = a & b
+        elif op == "or":
+            values[label] = a | b
+        elif op == "not":
+            values[label] = mask ^ a
+        else:
+            ensure(op == "implies", "unexpected counting gate")
+            values[label] = (mask ^ a) | b
+
+    count = [0] * (3*n).bit_length()
+    outside = mask
+    for i in range(0, 3*n, 3):
+        six, first, second = (values[v] for v in inputs[i:i+3])
+        outside &= first & (mask ^ (six & (mask ^ second)))
+        for carry in (mask ^ six, first, six & second):
+            for j, bit in enumerate(count):
+                carry, count[j] = carry & bit, carry ^ bit
+            ensure(not carry, "binary count overflow")
+
+    def at_least(k):
+        good = mask
+        for j, bit in enumerate(count):
+            good = good & bit if (k >> j) & 1 else good | bit
+        return good
+
+    op, cap, match = terms["challenge"]
+    ensure(op == "and" and terms[cap][0] == "not", "missing upper bound")
+    op, fwd, back = terms[match]
+    impl, left, right = terms[fwd]
+    ensure(op == "and" and impl == "implies" and terms[back] == ("implies", right, left),
+           "tightness equivalence")
+    ensure(values[cap] == mask ^ at_least(2*n+1), "upper threshold")
+    ensure(values[left] == outside and values[right] == at_least(2*n), "wrong counting test")
+    return rows
+
+
 def verify_statement(base, dumped, name):
     """Read back subterms, since checking just the truth of a tautology misses mistranslation."""
     ensure(dumped.startswith(base), "foundation changed")
@@ -125,6 +176,8 @@ def verify_statement(base, dumped, name):
             ensure(op in ("not", "or", "and", "implies") and (op != "not" or a == b),
                    "unknown connective")
             terms[symbol] = op, a, b
+    if name.startswith("shell"):
+        return verify_shell(terms, inputs, int(name[5:]))
     op, a, b = terms["challenge"]
     if name in ("rim", "belt") or name.startswith("strip"):
         ensure(op == "and", "equivalence expected")
@@ -187,7 +240,8 @@ def run(um, out):
     base = invoke(out, [um/"print-dump", "--named", "base.umd"])
     metrics = {}
     for proof in ("four", "five", "rim", "tip", "belt", "belt-regroup",
-                  "seam", "strip1", "strip2", "strip8", "strip32"):
+                  "seam", "strip1", "strip2", "strip8", "strip32",
+                  "shell1", "shell2", "shell7"):
         case = proof.split("-")[0]
         directory = out/proof
         directory.mkdir()
@@ -196,7 +250,9 @@ def run(um, out):
         statement = invoke(directory, [um/"print-dump", "--named", "challenge.umd"])
         tests = verify_statement(base, statement, case)
         options = ["--regroup"] if proof == "belt-regroup" else []
-        if options:
+        if case.startswith("shell"):
+            options = ["--shell"]
+        elif options:
             ensure((directory/"challenge.umd").read_bytes() == (out/case/"challenge.umd").read_bytes(),
                    "the two proofs must use identical inputs")
         start = time.perf_counter()
