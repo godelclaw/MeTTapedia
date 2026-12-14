@@ -697,4 +697,186 @@ theorem small_charge {S T D y : ℝ} (hs : 0 ≤ S) (ht : 0 ≤ T) (hy : 0 ≤ y
 
 end Surfaces
 
+
+section PathAngles
+
+open StrongCouplingCrossing
+
+/-- All sixteen translations as a single vector. Constant tuples form a
+copy of the unit quaternions after dividing the norm by four. -/
+def pathVector (u : Cell 4 → SU2) : PiLp 2 (fun _ : Cell 4 => Quaternion ℝ) :=
+  WithLp.toLp 2 fun i => quaternion (u i)
+
+lemma pathVector_norm (u : Cell 4 → SU2) : ‖pathVector u‖ = 4 := by
+  have h : ‖pathVector u‖^2 = 16 := by
+    rw [PiLp.norm_sq_eq_of_L2]
+    simp [pathVector,norm_quaternion,Cell]
+  nlinarith [norm_nonneg (pathVector u)]
+
+def pathAngle (u v : Cell 4 → SU2) : ℝ :=
+  InnerProductGeometry.angle (pathVector u) (pathVector v)
+
+lemma pathAngle_pairing (u v : Cell 4 → SU2) :
+    pathAngle u v = arccos ((∑ i, pairing (u i) (quaternion (v i)))/16) := by
+  unfold pathAngle InnerProductGeometry.angle
+  rw [PiLp.inner_apply,pathVector_norm,pathVector_norm]
+  norm_num [pairing,pathVector]
+
+lemma pathAngle_const (u v : SU2) :
+    pathAngle (fun _ => u) (fun _ => v) = arc u v := by
+  rw [pathAngle_pairing]
+  simp [arc,Cell]
+
+lemma pathAngle_frame (a b u v : Cell 4 → SU2) :
+    pathAngle (a*u*b⁻¹) (a*v*b⁻¹) = pathAngle u v := by
+  simp only [pathAngle_pairing,Pi.mul_apply,Pi.inv_apply,← frame_quaternion,pairing_frame]
+
+lemma pathAngle_mul (u v x y : Cell 4 → SU2) :
+    pathAngle (u*v) (x*y) ≤ pathAngle u x + pathAngle v y := by
+  have h : pathAngle (u*v) (x*y) ≤ pathAngle (u*v) (x*v) + pathAngle (x*v) (x*y) :=
+    InnerProductGeometry.angle_le_angle_add_angle _ _ _
+  rwa [show pathAngle (u*v) (x*v) = pathAngle u x by
+      simpa using pathAngle_frame 1 v⁻¹ u x,
+    show pathAngle (x*v) (x*y) = pathAngle v y by
+      simpa using pathAngle_frame x 1 v y] at h
+
+lemma pathAngle_inv (u v : Cell 4 → SU2) :
+    pathAngle u⁻¹ v⁻¹ = pathAngle u v := by
+  have h := pathAngle_frame v u⁻¹ u⁻¹ v⁻¹
+  simp only [inv_inv,mul_inv_cancel,one_mul,mul_assoc,inv_mul_cancel,mul_one] at h
+  rw [← h]
+  unfold pathAngle
+  rw [InnerProductGeometry.angle_comm]
+
+def pathLoop (v : Fin 4 → Cell 4 → SU2) : Cell 4 → SU2 :=
+  v 0 * v 1 * (v 2)⁻¹ * (v 3)⁻¹
+
+/-- This comparison pairs paths at the same translation, in holonomy
+order. It does not replace a product of means by a mean of products. -/
+theorem pathAngle_holonomy (u : Fin 4 → SU2) (v : Fin 4 → Cell 4 → SU2) :
+    arc (holonomy u) 1 ≤ pathAngle (pathLoop v) 1 +
+      ∑ i, pathAngle (fun _ => u i) (v i) := by
+  let w := fun i (_ : Cell 4) => u i
+  have h₁ := pathAngle_mul (w 0) (w 1) (v 0) (v 1)
+  have h₂ := pathAngle_mul (w 0*w 1) (w 2)⁻¹ (v 0*v 1) (v 2)⁻¹
+  have h₃ := pathAngle_mul (w 0*w 1*(w 2)⁻¹) (w 3)⁻¹ (v 0*v 1*(v 2)⁻¹) (v 3)⁻¹
+  rw [pathAngle_inv] at h₂ h₃
+  have h : pathAngle (pathLoop w) 1 ≤ pathAngle (pathLoop w) (pathLoop v) +
+      pathAngle (pathLoop v) 1 :=
+    InnerProductGeometry.angle_le_angle_add_angle _ _ _
+  rw [← pathAngle_const]
+  change pathAngle (pathLoop w) 1 ≤ pathAngle (pathLoop v) 1 + ∑ i, pathAngle (w i) (v i)
+  rw [Fin.sum_univ_four]
+  unfold pathLoop at h ⊢
+  linarith only [h,h₁,h₂,h₃]
+
+
+/-- The nonpositive half of the cosine has a separate support line.
+At zero length of the path mean this argument still charges exactly
+one unit of dispersion. -/
+theorem dispersion_support {t a r : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1)
+    (ha : a ∈ Set.Icc (0:ℝ) π) (hr : r ∈ Set.Icc (0:ℝ) 1) (h : cos a ≤ r) :
+    t*a - dual t/2 ≤ 1 - r^2 + 2*(r-cos a) := by
+  rcases le_total a (π/2) with ha'|ha'
+  ·
+    have h' := angular_dual ht (show 2*a ∈ Set.Icc (0:ℝ) π from
+      ⟨by linarith [ha.1],by linarith⟩)
+    rw [cos_two_mul] at h'
+    have hprod := mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 2-r-cos a by linarith [hr.2])
+    linarith only [h',hprod]
+  · have hs := mul_le_sin (show 0 ≤ a-π/2 by linarith) (show a-π/2 ≤ π/2 by
+      linarith [ha.2])
+    rw [sin_sub,cos_pi_div_two,sin_pi_div_two] at hs
+    have hu : t ≤ 2*(2/π) := ht.2.trans (by
+      rw [← mul_div_assoc,le_div_iff₀ pi_pos]; linarith [pi_lt_four])
+    have hd : t*π-2 ≤ dual t := le_max_right _ _
+    linarith only [hd,mul_le_mul_of_nonneg_right hu (sub_nonneg.mpr ha'),hs,
+      mul_nonneg hr.1 (show 0 ≤ 2-r by linarith [hr.2])]
+
+variable {n : ℕ}
+
+theorem averaged_dispersion_support (l : Link 4 n) (U : Field (doubleIndex n)) (v : SU2)
+    {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    t * pathAngle (fun _ => v) (path U l) - dual t / 2 ≤
+    1 - ‖mean U l‖^2 + 2*(‖mean U l‖ - pairing v (mean U l)) := by
+  rw [pathAngle_pairing, ← mean_projection]
+  have h := abs_le.mp ((abs_pairing_le v (mean U l)).trans (norm_mean_le U l))
+  have he := dispersion_support ht
+      (show arccos (pairing v (mean U l)) ∈ Set.Icc (0:ℝ) π from
+        ⟨arccos_nonneg _,arccos_le_pi _⟩)
+      ⟨norm_nonneg _,norm_mean_le U l⟩
+      (by rw [cos_arccos h.1 h.2]; exact (abs_le.mp (abs_pairing_le v _)).2)
+  rwa [cos_arccos h.1 h.2] at he
+
+/-- Average action of the translated double square. -/
+def translatedEnergy (p : Plaquette 4 n) (U : Field (doubleIndex n)) : ℝ :=
+  (∑ x, (1-cos (translatedAngle p U x)))/16
+
+theorem pathLoop_cos (p : Plaquette 4 n) (U : Field (doubleIndex n)) :
+    1 - cos (pathAngle (pathLoop fun i => path U (linkAt p i)) 1) =
+    translatedEnergy p U := by
+  let v := pathLoop fun i => path U (linkAt p i)
+  have he (x : Cell 4) : cos (translatedAngle p U x) = pairing (v x) (quaternion 1) :=
+    arc_cos _ _
+  have hn := sum_le_sum (s := univ) (fun x _ => neg_one_le_cos (translatedAngle p U x))
+  have hp := sum_le_sum (s := univ) (fun x _ => cos_le_one (translatedAngle p U x))
+  have hc : Fintype.card (Cell 4) = 16 := by simp [Cell]
+  simp only [sum_const,card_univ,hc,nsmul_eq_mul] at hn hp
+  push_cast at hn hp
+  rw [pathAngle_pairing]
+  change 1-cos (arccos ((∑ x, pairing (v x) (quaternion 1))/16)) = _
+  simp only [← he]
+  rw [cos_arccos (by linarith) (by linarith)]
+  unfold translatedEnergy
+  rw [sum_sub_distrib,sum_const,card_univ,hc,nsmul_eq_mul]
+  push_cast
+  ring
+
+/-- Local high-angle charge with free angular price and tile weight. -/
+theorem dispersion_charge (p : Plaquette 4 n) (U : Field (doubleIndex n)) (V : Field n)
+    {t a : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) (ha : 0 < a) (hle : t ≤ a) :
+    t*arc (holonomy fun i => V (linkAt p i)) 1 - 2*dual t - a*dual (t/a) ≤
+    a*translatedEnergy p U + ∑ i, (1 - ‖mean U (linkAt p i)‖^2 +
+      2*(‖mean U (linkAt p i)‖ - pairing (V (linkAt p i)) (mean U (linkAt p i)))) := by
+  let v := fun i => path U (linkAt p i)
+  have hi := sum_le_sum (s := univ) fun i _ =>
+    averaged_dispersion_support (linkAt p i) U (V (linkAt p i)) ht
+  rw [sum_sub_distrib,← mul_sum,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul] at hi
+  push_cast at hi
+  have hh := angular_dual (show t/a ∈ Set.Icc (0:ℝ) 1 from
+    ⟨div_nonneg ht.1 ha.le,(div_le_one ha).mpr hle⟩)
+    (show pathAngle (pathLoop v) 1 ∈ Set.Icc (0:ℝ) π from
+      ⟨InnerProductGeometry.angle_nonneg _ _,InnerProductGeometry.angle_le_pi _ _⟩)
+  rw [← pathLoop_cos]
+  have hu := mul_le_mul_of_nonneg_left hh ha.le
+  rw [mul_sub,←mul_assoc,mul_div_cancel₀ _ ha.ne'] at hu
+  have hw := mul_le_mul_of_nonneg_left
+    (pathAngle_holonomy (fun i => V (linkAt p i)) v) ht.1
+  unfold v at hu hw
+  linarith only [hu,hi,hw]
+
+end PathAngles
+
+
+
+/-- Passage from local dispersion charges to one global budget. Here
+`d` is the sum of the four squared length defects on a face and `m`
+the sum of its four unscaled kernel penalties. -/
+theorem dispersion_budget {ι : Type*} (A : Finset ι) (R y d m : ι → ℝ)
+    {S T : ℝ} (hs : 0 ≤ S) (ht : 0 ≤ T)
+    (hy : ∑ i ∈ A, y i ≤ S) (hd : ∑ i ∈ A, d i ≤ 12*(114/100)*S)
+    (hm : ∑ i ∈ A, m i ≤ 6*(T/4))
+    (h : ∀ i ∈ A, R i ≤ 83/100*(8/5*y i + d i + 2*m i)) :
+    ∑ i ∈ A, R i ≤ 127/10*(S+T) := by
+  have hu := sum_le_sum h
+  simp only [← mul_sum, sum_add_distrib] at hu
+  linarith only [hu, hs, ht, hy, hd, hm]
+
+/-- At these prices the descending high-angle line stays below the
+charge with room at both endpoints. -/
+theorem high_angle_price {R θ H : ℝ} (hθ : θ ≤ π)
+    (ht : 4*R ≤ 5159/1000 - 29/10*(π-θ))
+    (hu : 15558/10000 - 724/1000*(π-θ) ≤ H) : R ≤ 83/100*H := by
+  linarith only [hθ,ht,hu]
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy

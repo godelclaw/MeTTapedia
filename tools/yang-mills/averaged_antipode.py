@@ -544,7 +544,159 @@ def check_strips(plane):
         check_positive(np.diag([16*4096//u for u in total]) - 12*(x @ x.T), 12*4096)
 
 
+
+# Four graphs. Letters a,b,c,d are positive steps and capitals their
+# inverses. Each edge record is (vertex, vertex, weight in 1/100000).
+# The order and choice of auxiliary words do not enter the checker.
+PATH_GRAPHS = [
+    ("""
+aa daaD caaC cdaaDC baaB bdaaDB bcaaCB bcdaaDCB adaaDA acaaCA acdaaDCA abaaBA abdaaDBA
+abcaaCBA abcdaaDCBA abaB acaC adaD daabDB cadaDC caabCB bacaCB badaDB dbaaDB cbaaCB bcadaDCB
+abdBaaDA acdCaaDA adbaBaDA adcaCaDA abcBaaCA acbaBaCA acdaDaCA acabaBCA acadaDCA acdaaCDA
+abcaCaBA abdaDaBA abdaaBDA abcaaBCA abcdaDaCBA abcaCB dbaBabDB dabaDB cbaBabCB cabaCB bacdaDCB
+abdaBaDA acdaCaDA abcaBaCA acbaaBCA abcdaDCaBA abcdaDCB
+""", """
+5,23,3225 9,33,4059 23,43,9250 9,34,13419 21,46,5116 25,46,23002 2,16,15233 36,41,6418
+11,15,11619 7,25,43228 0,17,100000 3,19,31837 14,40,43083 10,34,22864 39,50,2224 18,42,9250
+13,40,12882 1,17,7184 21,41,6314 33,50,14232 23,42,21173 40,51,23035 11,36,7665 13,39,3606
+10,32,13419 6,24,4082 18,43,21173 8,26,2063 4,15,12038 30,49,17375 20,45,27079 12,38,4119
+8,28,28826 29,48,2239 39,49,4948 11,37,48614 15,41,87303 28,47,2063 27,48,50000 5,22,25845
+8,29,49999 2,20,4082 12,37,24490 20,44,7650 9,30,1369 8,27,2239 0,15,100000 4,21,5031
+35,48,24160 8,17,8763 13,36,17166 41,52,60763 2,19,54271 26,47,28826 31,50,4059 36,51,6869
+24,44,27079 0,16,100000 4,22,51385 24,45,7650 9,31,14232 6,25,14368 9,32,22864 10,35,4480
+38,47,24443 1,18,3225 6,21,16794 46,52,8637 9,16,13812 51,52,8609
+"""),
+    ("""
+bb dbbD cbbC cdbbDC bdbbDB bcbbCB bcdbbDCB abbA adbbDA acbbCA acdbbDCA abdbbDBA abcbbCBA
+abcdbbDCBA abAb babA bcbC bdbD adAbbD dcbCbD dbcbCD dbbaDA acAbbC cbdbDC cbbaCA acAdbbDC
+cadAbbDC cdCbcbDC cdabAbDC cdbCbcDC cdbabADC cdbbaDAC cdbbDaCA bcdbDbCB bcbdbDCB adbDbA abcbCA
+abdbDA dabbDA adcbCbDA adbcbCDA adbbAD cabbCA acbdbDCA acbbAC cadbbDCA adcbbDCA acdbbCDA
+acdbbDAC abbdbDBA abcbdbDCBA abcdbDbCBA bcdbDC bdcbCD adbAbD adAbabAD cdCbbcDC dabAbaDA dcbbCD
+dbabDA acbAbC acAbabAC cabAbaCA cbabCA acdAbbDC cadbAbDC cdabbADC cdbabDAC cdbbaDCA bdbcbCBD
+bcbdbDBC adcbbCDA cdabbDCA cadbbDAC acdbbADC bdcbbCBD acdbAbDC cadbbADC cdabbDAC cdbabDCA
+""", """
+40,71,50000 10,46,3166 29,56,10000 6,33,17935 72,79,19182 12,50,39704 8,38,2778 48,74,3963
+18,55,25000 34,70,3942 18,54,14264 42,62,25000 4,17,15758 3,31,3183 30,66,15408 69,75,16666
+41,55,14264 27,56,16666 7,14,50000 9,36,8873 24,63,24999 47,71,3166 45,73,1658 33,52,4909
+22,61,25000 7,49,8245 12,36,35577 11,49,39849 10,48,2687 11,37,8245 66,78,3183 28,66,15408
+20,58,10000 26,65,15408 7,36,100000 9,43,20591 17,69,10000 31,67,15408 19,58,16666 1,18,2778
+17,53,16666 3,28,15408 3,25,1028 13,50,39704 73,78,6369 7,37,39849 10,43,20591 66,77,3183
+5,34,37704 2,16,10035 65,77,15408 64,76,19182 46,71,3166 38,59,14264 1,20,16666 8,35,20300
+68,79,19182 10,47,3166 13,51,39704 7,35,4267 1,21,2778 32,68,3963 12,51,39704 8,41,2778
+0,15,49999 39,71,50000 2,23,29915 67,78,15408 3,32,1028 3,29,16666 8,39,49999 2,24,4315
+42,63,13282 24,62,13282 9,44,4315 0,16,100000 22,60,13282 6,34,52149 3,23,29935 25,64,3963
+21,59,24999 10,45,2687 8,40,49999 0,17,100000 7,15,13189 1,17,4773 16,52,17935 2,22,4315
+1,19,10000 0,14,13189 48,73,1658 9,42,4315 3,27,10000 73,77,6369 3,30,15408 16,70,14425
+38,57,24999 45,72,3963 21,57,14264 74,76,19182 41,54,25000 44,60,25000 5,16,26069 3,26,3183
+44,61,13282 53,75,10000
+"""),
+    ("""
+cc dccD cdccDC bccB bdccDB bcdccDCB accA adccDA acdccDCA abccBA abdccDBA abcdccDCBA acAc bcBc
+dcDc cacA cdcD adAccD dbcBcD dcbcBD dccaDA bdcDcB badAccDB bdBcbcDB bdacAcDB bdcBcbDB bdcacADB
+bdccaDAB bccdcDCB abcBcA adcDcA acbcBA daccDA adccAD accdcDCA abcdcDBA abccBCAc badccDBA
+abdccDAB abcBAc abAcBc adcAcD adAcacAD bdBccbDB dacAcaDA dbccBD dcacDA badcAcDB bdaccADB
+bdcacDAB abAcaBcA dacbcBDA badccDAB abAcaBAc abAcBacA dcabcBDA badccADB bdaccDAB
+""", """
+10,38,3105 3,13,100000 7,30,26373 0,12,21471 32,44,23996 4,26,23836 4,27,5758 17,41,18523
+4,23,10000 23,43,25000 9,35,100000 17,42,24413 24,48,18945 47,56,34022 4,24,33298 19,45,10000
+9,31,48349 52,56,13598 0,13,46878 6,15,21471 33,41,24413 24,47,3562 22,47,19670 3,28,34038
+9,29,6253 29,39,1584 6,34,22738 51,55,5170 48,56,5143 9,36,2227 4,22,4883 7,32,2147 48,57,5477
+25,43,10000 7,33,2071 2,16,28765 37,52,3105 50,54,7565 38,52,3105 5,28,82411 10,35,7402
+20,44,18236 4,21,17588 33,42,18523 1,19,25000 6,12,46793 0,14,1714 0,16,95248 6,30,8155
+0,15,46793 27,49,23194 4,25,25000 26,48,23836 49,57,23194 1,16,8046 1,14,4751 32,46,15385
+18,45,25000 8,34,73626 29,50,2157 52,57,11240 6,31,90401 13,40,1987 10,37,3105 46,55,50000
+3,21,7290 40,53,10934 1,17,2071 36,39,3345 39,53,3132 32,51,49999 40,54,2601 1,18,10000
+1,20,2147 20,46,27176 11,35,33646
+"""),
+    ("""
+dd cddC bddB bcddCB addA acddCA abddBA abcddCBA adAd bdBd cdCd dadA dbdB dcdC bdcdCB bcadAdCB
+bcdadACB bcddaCAB adbdBA adcdCA abcdCdBA bacddCBA abcddCAB bcaddACB bcdadCAB bacddCAB bacddACB
+bcaddCAB
+""", """
+25,27,4817 6,20,58951 4,19,100000 16,24,1293 3,16,43926 1,13,30736 7,22,1393 0,9,36507
+17,24,24200 0,10,30736 4,11,32249 3,17,1784 2,9,50000 6,18,70995 16,23,3601 23,27,1733
+0,11,50000 1,10,49999 21,25,1393 25,26,2541 2,14,100000 7,21,1393 24,27,5721 7,20,100000
+4,8,49999 3,14,58671 22,25,1393 4,18,100000 0,12,49999 3,15,4364 5,19,47480 0,8,32249
+23,26,2541 2,12,36507 0,13,50000 15,23,31872
+"""),
+]
+
+
+def inverse_path(word):
+    return word[::-1].swapcase()
+
+
+def reduce_path(word):
+    path = []
+    for c in word:
+        if path and path[-1] == c.swapcase():
+            path.pop()
+        else:
+            path.append(c)
+    return "".join(path)
+
+
+def displacement(word):
+    return tuple(word.count(a)-word.count(a.upper()) for a in "abcd")
+
+
+def elementary_step(u, v):
+    """Check that the two paths differ by one conjugated square."""
+    word = reduce_path(u + inverse_path(v))
+    prefix = ""
+    while word and word[0] == word[-1].swapcase():
+        prefix += word[0]
+        word = word[1:-1]
+    assert len(word) == 4 and word[2:] == word[:2].swapcase()
+    axes = tuple(sorted(c.lower() for c in word[:2]))
+    assert axes[0] != axes[1]
+    corners = [displacement(prefix + word[:i]) for i in range(4)]
+    return (*axes, *(min(x) % 2 for x in zip(*corners)))
+
+
+def check_path_graphs():
+    """Variance of an ordered path mean. No abelianization or field cut."""
+    from collections import Counter
+    from itertools import product
+    charges = Counter()
+    assert len(PATH_GRAPHS) == 4
+    for direction, (names, edges) in zip("abcd", PATH_GRAPHS):
+        words = names.split()
+        assert len(set(words)) == len(words)
+        for word in words:
+            assert set(word.lower()) <= set("abcd")
+            assert displacement(word) == displacement(direction*2)
+        n = len(words)
+        # 256 times the form (sum |Z|^2)/16 - |(sum Z)/16|^2.
+        count = np.zeros(n, dtype=object)
+        for bits in product(range(2), repeat=4):
+            path = "".join(c for c, t in zip("abcd", bits) if t)
+            count[words.index(reduce_path(path + direction*2 + inverse_path(path)))] += 1
+        variance = 16*np.diag(count) - np.outer(count, count)
+        energy = np.zeros((n, n), dtype=object)
+        for token in edges.split():
+            i, j, weight = map(int, token.split(","))
+            assert 0 <= i < j < n and weight >= 0
+            charges[elementary_step(words[i], words[j])] += weight
+            energy[i, i] += weight
+            energy[j, j] += weight
+            energy[i, j] -= weight
+            energy[j, i] -= weight
+        matrix = 114*256*energy - 100*100000*variance
+        assert np.all(matrix.sum(axis=0) == 0)
+        check_positive(matrix[1:, 1:], 256*100*100000)
+    assert max(charges.values()) <= 100000
+    rate, tile = Q(724, 1000), Q(8, 5)
+    lower = rate*PI_LOWER - 2*dual(rate) - tile*dual(rate/tile)
+    assert lower > Q(15558, 10000)
+    assert Q(83, 100)*lower > Q(5158, 4000)
+    assert Q(83, 100)*rate < Q(29, 40)
+    assert Q(83, 100)*(tile+12*Q(114, 100)) < Q(127, 10)
+
+
 if __name__ == "__main__":
+    check_path_graphs()
+    print("All four ordered path graphs and the high-angle calibration verified")
     for pair in pairs:
         check_projection(pair)
         check_joint(pair)
