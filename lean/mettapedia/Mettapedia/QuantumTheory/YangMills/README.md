@@ -1,21 +1,15 @@
 # Yang-Mills Lean Lane
 
-This directory records the current formal proof surface for Ben's Yang-Mills
-route. It is not a claimed Millennium solution.
+This directory follows Ben Goertzel’s route from the finite Wilson law
+through renormalization to clustering at a physical stopping scale.
+The proposal in v14 to extract operators through canonical dimension
+sixteen is an AI-developed refinement. A full proof must control the
+generated action, transport clustering back to fine scales and construct
+a nontrivial continuum theory with a spectral gap.
 
-Manuscript route (v14): start from finite Wilson lattice gauge theory; run an
-extended-extraction RG bootstrap intended to contract irrelevant activities;
-obtain stopping-scale clustering from a Kotecký–Preiss polymer expansion;
-transport clustering back to fine scales; and use Osterwalder–Schrader
-reconstruction to construct the continuum Hilbert space, Hamiltonian, and mass
-gap. The formalization keeps those layers separate so that finite arithmetic or
-a toy spectral gap cannot silently stand for the continuum construction.
-
-OUR finite-coordinate repairs continue this same proof programme. They retain
-the Wilson-lattice, extended-extraction, KP, glue, and OS architecture while
-replacing false finite-coordinate bridges by quotient-compatible hypercubic and
-boundary-cochain constructions. They are not claims about content already
-present in v14.
+The finite-coordinate repairs use hypercubic quotients and boundary
+cochains. Their conditioning and their relation to actual integrated
+Wilson weights are separate mathematical questions.
 
 ### Testing extraction on a generated interaction
 
@@ -74,8 +68,35 @@ the conditional mean under every intervening law by `moving_eq` and
 `quotient_jet`. The paper derives the marginal and coefficient bounds
 analytically and gives a separate estimate for derivatives on different
 output links. The sufficient cutoff is at least `32R²`
-for thermal output radius R. A common-radius contraction and
-simultaneous finite changes under the generated laws remain open.
+for thermal output radius R.
+
+[WilsonRadialResponse.lean](WilsonRadialResponse.lean) treats the
+unmasked tag. The [one-cycle comparison](../../../../../papers/benxiv/goertzel_ym.pdf#page=968)
+fixes thermal chord radius 2, completion parameter 1, kernel width 4β
+and spatial rate κ/2 before the volume.
+
+* `radial_ratio`, `radial_moving` and `radial_word` push the full
+  second posterior to the middle plaquette energy, including the
+  change of normalization. `unmasked_charge` keeps spatial decay
+  through orders three and four under a one-sided upper bound and
+  an exponential growth envelope.
+* `shoulder_fourth`, `radial_sandwich`, `dominated_fourthLog` and
+  `smoothed_row` verify scalar and summation steps. Given the local
+  comparison, input floor and spatial budgets,
+  `contract_of_local_comparison` gives 1/4 and the strict comparison
+  with 139/512. The periodic and posterior limits supplying the
+  comparison are analytic. The complete theorem has no explicit β floor.
+* `simultaneous` bounds the ratio of a joint partition to the product
+  of single ratios for two changed tags. The differentiated pair sum
+  is analytic. Uniform control of arbitrarily many changes is open.
+
+[The cost of completion](../../../../../papers/benxiv/goertzel_ym.pdf#page=977)
+is essential. In the growing-volume thermal limit the two new terms
+cancel to leading order. Bounding the changed output by the price
+of the original Taylor remainder fails. The
+[diagnostic](../../../../../tools/yang-mills/averaged_radial.py)
+and [data](../../../../../tools/yang-mills/averaged_radial_results.json)
+separate symbolic, Gaussian and full-group calculations.
 
 ### Relation to the physical box test
 
@@ -6806,8 +6827,8 @@ than fifteen. This is not a counterexample to the lattice block. It shows
 why zero jets and this response size alone do not justify contraction.
 The analytic target therefore pairs the response norm with a
 radius-weighted third/fourth cycle Taylor norm. Appendix M establishes
-a gain for tagged changes at small β and a large-β estimate for the
-far tail on one retained cycle. The full weak-coupling norm comparison
+a gain for tagged changes at small β and a large-β comparison for a
+completed marginal on one retained cycle. The full weak-coupling norm comparison
 across generated supports remains open.
 
 [WilsonKineticSources.lean](WilsonKineticSources.lean) reduces the

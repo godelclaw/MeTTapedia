@@ -476,9 +476,9 @@ obligation; the exact checker does not certify the imported PDE theorem.
 ## Yang–Mills route
 
 The [opening five pages](goertzel_ym.pdf#page=1) explain Goertzel’s
-extended extraction proposal, the fixed-depth evidence and the remaining
-weak-coupling step. The [source](goertzel_ym.tex) distinguishes local Lean
-results, external constructions and analytic arguments.
+stopping-scale route and the AI-developed proposal to extract local
+operators through canonical dimension sixteen. The [source](goertzel_ym.tex)
+distinguishes Lean results, analytic arguments and external constructions.
 
 [Appendix K](goertzel_ym.pdf#page=936) compares the original Wilson
 partition functions on two periodic four-cubes at the same coupling.
@@ -513,9 +513,17 @@ summable spatial bound, uniform in volume. It applies to the far tail
 of the generated plaquette remainder. A [completion through degree
 four](goertzel_ym.pdf#page=964) preserves the local Taylor coefficients
 and permits removing the entire masked tail on one plaquette. The
-complementary interaction stays in the action. The cutoff leaves a
-range of intermediate fields uncontrolled. A contraction for the
-joint action through repeated weak-coupling steps remains open.
+complementary interaction stays in the action.
+
+[The complete one-cycle test](goertzel_ym.pdf#page=968) covers the whole
+thermal range. For sufficiently large β, the paper gives an analytic
+factor 1/4 on the spatial sum of individual changes to the first generated
+marginal, with the same radius on input and output. The threshold is
+uniform in volume and has no numerical value from this argument.
+[The retained cost](goertzel_ym.pdf#page=977) explains why this gain cannot
+be charged to the ordinary Taylor remainder. The first simultaneous
+pair correction is summable. The joint action and repeated weak-coupling
+steps remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It
