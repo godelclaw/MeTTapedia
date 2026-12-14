@@ -426,11 +426,17 @@ def check_fourth():
 
 def check_trial():
     """Trial envelope and the fourth-order cutoff angle."""
-    for j in range(18700, 31416):
+    for j in range(31416):
         lo, hi = Q(j, 10000), Q(j+1, 10000)
         y = 1 - cos_upper(lo**2)
         p = y * (809810 + y * (129820 + y * (34174 + y * 10877))) / 10**6
         u = (405156000*hi**2 - 1284800*lo**4 + 1983*hi**6) / 10**9
+        if j < 15500:
+            assert u-p < Q(7, 1000)
+        if j < 18700:
+            continue
+        if j >= 29300:
+            assert 3*p-2*u > Q(73, 10000)
         gap = Q(314159266, 10**8) - lo
         assert 4*(u-p) + Q(29, 10)*gap < Q(5158, 1000)
         if j < 24900:
@@ -580,6 +586,42 @@ def check_lower_boundary():
     for j in range(3142):
         c = cos_upper(Q(j, 1000)**2)
         assert Q(27, 10)*Q(j+1, 1000) - (1-c)*(5+c) < Q(64, 100)
+
+
+def check_ridge():
+    """Four remaining words after two flat half spaces and their central crossings."""
+    from itertools import combinations, product
+    for i, j in combinations(range(4), 2):
+        for direction in set(range(4)) - {i, j}:
+            for inside in (0, 1):
+                keys = {}
+                rows = []
+                for mu, nu in product((0, 1), repeat=2):
+                    other = 6 - i - j - direction
+                    bits = {i: inside, j: 1, direction: mu, other: nu}
+                    x = [bits[t] if t <= j else 0 for t in range(4)]
+                    tail = "".join("abcd"[t] for t in range(j+1, 4) if bits[t])
+                    path = reduce_path(tail + "abcd"[direction]*2 + inverse_path(tail))
+                    row = []
+                    crossings = []
+                    for letter in path:
+                        t = "abcd".index(letter.lower())
+                        if letter.isupper():
+                            x[t] -= 1
+                        if x[t] == 1:
+                            crossings.append((t, letter.islower()))
+                        else:
+                            row.append(keys.setdefault((tuple(x), t), len(keys)))
+                        if letter.islower():
+                            x[t] += 1
+                    assert crossings == [(direction, True)]
+                    rows.append(row)
+                matrix = np.zeros((4, len(keys)), dtype=object)
+                for k, row in enumerate(rows):
+                    for e in row:
+                        matrix[k, e] += 1
+                check_positive(32*np.eye(4, dtype=object)-5*matrix@matrix.T, 5)
+    assert cos_upper(Q(34, 100)**2)**2 < Q(8, 9)
 
 
 def check_strips(plane):
@@ -1034,6 +1076,7 @@ if __name__ == "__main__":
     check_circle_projection()
     check_sheet()
     check_lower_boundary()
+    check_ridge()
     print("Circle projection and three-dimensional sheet comparisons verified")
     check_unit_paths()
     check_path_graphs()

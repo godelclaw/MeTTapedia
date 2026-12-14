@@ -583,4 +583,90 @@ theorem exposed_price {E R t : ℝ} (p : Fin 3 → ℝ)
     fin_cases j <;> linarith! only [hs,h2 0,h2 1,h2 2,hr]
   · linarith only [hs,hp,hb,hh]
 
+
+
+section Ridge
+
+/-- A common imaginary part leaves only the reflection of the real
+coordinate. That branch pays twice the real part of the mean. -/
+lemma ridge_reflection (B V : SU2)
+    (hi : (quaternion V).im = (quaternion B).im) (h : V ≠ B) :
+    1 - pairing V (quaternion B) = 2 * (quaternion B).re ^ 2 := by
+  have he := congrArg QuaternionAlgebra.imI hi
+  have hj := congrArg QuaternionAlgebra.imJ hi
+  have hk := congrArg QuaternionAlgebra.imK hi
+  simp only [Quaternion.imI_im, Quaternion.imJ_im, Quaternion.imK_im] at he hj hk
+  have hne : (quaternion V).re ≠ (quaternion B).re := by
+    intro hr
+    apply h
+    apply quaternion_injective
+    ext <;> assumption
+  have hu := normSq_quaternion V
+  have hv := normSq_quaternion B
+  simp only [Quaternion.normSq_def', he, hj, hk] at hu hv
+  have hm : ((quaternion V).re - (quaternion B).re) *
+      ((quaternion V).re + (quaternion B).re) = 0 := by linarith only [hu,hv]
+  have hr := (mul_eq_zero.mp hm).resolve_left (sub_ne_zero.mpr hne)
+  simp only [pairing, Quaternion.inner_def, Quaternion.re_mul, Quaternion.re_star,
+    Quaternion.imI_star, Quaternion.imJ_star, Quaternion.imK_star, he, hj, hk]
+  linarith only [hv,congrArg (fun x : ℝ => x*(quaternion B).re) hr]
+
+/-- At the intersection of two flat boundaries three quarters of the
+paths are one. With the residual four paths charged at 8/5, the
+reflection branch exceeds the four-face action budget. -/
+theorem ridge_alignment (B V : SU2) {r S : ℝ}
+    (hi : (quaternion V).im = (quaternion B).im)
+    (hr : 0 ≤ r) (hu : ‖(4*r) • quaternion B - (3:ℝ) • (1:Quaternion ℝ)‖ ≤ 1)
+    (hs : 4-4*r*(quaternion B).re ≤ 8/5*S)
+    (hcost : S + 4*r*(1-pairing V (quaternion B)) ≤ 516/100) :
+    V = B ∧ 0 < (quaternion B).re ∧ 8/9 ≤ (quaternion B).re^2 := by
+  have hn := pow_le_pow_left₀ (norm_nonneg _) hu 2
+  rw [norm_sub_sq_real, norm_smul, norm_smul, norm_quaternion, norm_one,
+      Real.norm_of_nonneg (by positivity : 0 ≤ 4*r),
+      Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 3),
+      real_inner_smul_left, real_inner_smul_right] at hn
+  simp only [Quaternion.inner_def, star_one, mul_one] at hn
+  have hl : 0 < (quaternion B).re := by
+    by_contra! h
+    nlinarith only [hn, mul_nonpos_of_nonneg_of_nonpos hr h, sq_nonneg r]
+  have ha : 8/9 ≤ (quaternion B).re^2 := by
+    linarith only [hn, sq_nonneg (4*r-3*(quaternion B).re)]
+  refine ⟨?_, hl, ha⟩
+  have h0 : 1/2 ≤ r * (quaternion B).re := by
+    have hc : (quaternion B).re ≤ 1 := by
+      have hb := normSq_quaternion B
+      simp only [Quaternion.normSq_def'] at hb
+      nlinarith [sq_nonneg (quaternion B).imI, sq_nonneg (quaternion B).imJ,
+        sq_nonneg (quaternion B).imK]
+    have h1 : 1/2 ≤ r := by
+      by_contra! hlow
+      nlinarith only [hn,mul_le_mul_of_nonneg_left hc hr,hlow]
+    nlinarith only [hn, h1]
+  by_contra h
+  rw [ridge_reflection B V hi h] at hcost
+  have hr0 : 0 < r := by
+    by_contra! hle
+    nlinarith only [h0,mul_nonpos_of_nonpos_of_nonneg hle hl.le]
+  have hr1 : r ≤ 3/2*(r*(quaternion B).re)-1/4 := by
+    linarith only [hn, sq_nonneg (r-1/2)]
+  have he : 1+2*r*(quaternion B).re ≤ 4*r*(quaternion B).re^2 := by
+    apply le_of_mul_le_mul_left _ hr0
+    linarith only [mul_le_mul_of_nonneg_right hr1
+      (show 0 ≤ 1+2*r*(quaternion B).re by linarith only [h0]),
+      sq_nonneg (r*(quaternion B).re-1/2)]
+  linarith only [hs,hcost,h0,he]
+
+end Ridge
+
+
+
+/-- One angle at most 1.55 in a four-mark family. The largest of the
+other three is charged only three times, so its independent trial
+gap pays even for the fourth change. -/
+theorem four_small_angle {E R : ℝ} (p : Fin 3 → ℝ)
+    (h : ∀ i, 3*p i + 73/10000 ≤ E) (hr : R ≤ 7/1000) :
+    R + ∑ j, p j + 3/10000 ≤ E := by
+  rw [Fin.sum_univ_three]
+  linarith only [h 0,h 1,h 2,hr]
+
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
