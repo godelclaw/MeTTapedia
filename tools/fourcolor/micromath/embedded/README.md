@@ -558,13 +558,19 @@ python3 signed_bands.py "$UM" upstream/MettaKernel/Curriculum/Micromath "$DK" si
 * [The ear replay](paired_ear.py) also needs NetworkX and Python
   assertions enabled. It rebuilds the native frame and checks every
   parent edge.
-* The last command builds the six-sign cancellation and the **width-five**
-  cap checks in both phases. It reads back the circuit on all 1,024
-  inputs. Dedukti checks the typed join, and the linked Micromath
-  stream supplies both premises. Both checkers accept 45,911
-  instructions (436,418 bytes including header and END). Negative
+* The last command builds three laws. It proves the six-sign
+  cancellation, checks the **width-five** cap in both phases, and
+  proves band transfer on arbitrary compatible input signs. The
+  advance uses eight independent bits for two five-stars. The
+  shared entries A_j and B_j are each one bit used twice. The
+  five-column word XZTXY also exercises every permitted join.
+  The readback checks both premises and conclusions on all 1,024
+  inputs. Dedukti checks the typed joins. The linked Micromath
+  stream supplies all three premises. Both checkers accept 67,998
+  instructions (646,061 bytes including header and END). Negative
   controls change a premise and the final target. These are local
-  Boolean laws. Lean carries the geometric and all-width statements.
+  Boolean laws. Lean carries the induction, geometry and global
+  colouring.
 * [The dependency audit](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedTriangleAudit.lean)
   checks the Lean roots against classical coverage, certificates and
   extra axioms. The preceding hand argument requires neither a map

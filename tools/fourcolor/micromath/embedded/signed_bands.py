@@ -1,4 +1,4 @@
-"""Interior transport and the five-column cap, with one bit per minus sign."""
+"""Signed band transport, interior cancellation and a concrete five-column cap."""
 
 from argparse import ArgumentParser
 from itertools import product
@@ -21,7 +21,15 @@ class Signed(Order):
             # fifth, third meets fourth. The middle two pairs cross the rim.
             self.stars = [(a, b, c, d, e, f)]
             assume = [self.opposite(a, f), self.opposite(b, e), self.opposite(c, d)]
-        else:
+        elif name == "advance":
+            # Adjacent columns i,j,k. The two tests share B_j and A_j.
+            # The input order is B_i, B_j, A_j, D_i, D_j, C_j, C_k, A_k.
+            g, h = 8, 9
+            before = [(d, e, a, b, c), (f, g, c, h, b)]
+            self.previous = [tuple(self.sym(t) for t in row) for row in before]
+            assume = [self.admissible(row) for row in before]
+            self.stars = [(-d, -e, -a, -b, -c), (-f, -g, -c, -h, -b)]
+        elif name == "cap":
             # Bits a,b,c address an edge of X Z T X Y, d selects the phase.
             # Unused addresses repeat the first three edges.
             def select(word):
@@ -53,6 +61,8 @@ class Signed(Order):
                 ),
             ]
             assume = [-self.both(a, self.any([b, c]))]
+        else:
+            raise ValueError(name)
         self.operands = [[self.sym(x) for x in row] for row in self.stars]
         self.predicates = [self.admissible(row) for row in self.stars]
         self.quota = [self.sym(t) for t in self.predicates]
@@ -85,8 +95,10 @@ def inspect(blob, cases):
     end = 24 + 32 * count
     goal = unpack_from("<QQQ", blob, end)[2]
     definitions = list(iter_unpack("<4Q", blob[24 + 32 * 22 : end]))
-    mid, cap = cases
-    require(definitions[-1] == (goal, 3, mid.goal, cap.goal), "missing joint theorem")
+    mid, cap, advance = cases
+    meet = definitions[-1]
+    require(meet[:2] == (goal, 3) and meet[3] == advance.goal, "missing transfer")
+    require((meet[2], 3, mid.goal, cap.goal) in definitions, "missing joint theorem")
     for bits in product((0, 1), repeat=10):
         # Each of the two arguments is a binary tree of five independent signs.
         def tree(bs):
@@ -132,7 +144,30 @@ def inspect(blob, cases):
             lower = (*reversed(top), int(j == b), int(i == a), int(i == b))
         require(operands(cap) == [upper, lower], "wrong cap")
         require(all(sum(row) in (1, 4) for row in (upper, lower)), "cap quota")
-        require(val[mid.goal] == val[cap.goal] == val[goal] == 1, "failed theorem")
+        # Independently read the stars from named coordinates, testing
+        # rejected inputs as well as successful transfers.
+        bi, bj, aj, di, dj, cj, ck, ak = bits[:8]
+        original = [(di, dj, bi, bj, aj), (cj, ck, aj, ak, bj)]
+        require(
+            [tuple(val[k] for k in row) for row in advance.previous] == original,
+            "wrong input stars",
+        )
+        expected = [tuple(1 - t for t in row) for row in original]
+        require(operands(advance) == expected, "wrong shifted corners")
+        allowed = [int(sum(row) in (1, 4)) for row in original]
+        require(
+            [val[advance.sym(t)] for t in advance.constraints[:2]] == allowed,
+            "wrong input premises",
+        )
+        require([val[t] for t in advance.quota] == allowed, "wrong output quotas")
+        for law in cases:
+            require(
+                val[law.sym(law.constraints[-1])]
+                == int(any(not val[q] for q in law.quota)),
+                "wrong failure condition",
+            )
+            require(val[law.goal] == 1, "failed local theorem")
+        require(val[goal] == 1, "failed joint theorem")
 
 
 if __name__ == "__main__":
@@ -146,7 +181,7 @@ if __name__ == "__main__":
         args.dk,
         args.output,
         4,
-        lambda terms: [Signed(terms, key) for key in ("middle", "cap")],
+        lambda terms: [Signed(terms, key) for key in ("middle", "cap", "advance")],
         inspect,
         lambda cases: cases[0].quota[0],
     )
