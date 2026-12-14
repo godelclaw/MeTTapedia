@@ -1,4 +1,4 @@
-"""Finite certificates for the commuting fine-field antipodal bound.
+"""Finite certificates for the commuting antipodal and four-face estimates.
 
 Run python3 averaged_antipode.py. The projections below concern the infinite
 lattice. No estimate here identifies the global SU(2) minimum with a commuting
@@ -70,9 +70,7 @@ def projection(u, v, k):
     return value
 
 
-def gram(plane, k=256):
-    """Upper bound on the Gram matrix of the projected rows F and D/4."""
-    assert k > 0 and k % 2 == 0
+def stencil(plane):
     flux, strips = data(4, plane)
     rows = 64 * np.vstack((flux, strips.reshape(64, -1) / 4))
     assert np.all(rows == rows.astype(int))
@@ -81,10 +79,17 @@ def gram(plane, k=256):
         tuple(map(int, t))
         for t in np.array(np.unravel_index(active, (6, 4, 4, 4, 4))).T
     ]
+    m = rows[:, active].astype(int).astype(object)
+    return cells, m
+
+
+def gram(plane, k=256):
+    """Upper bound on the Gram matrix of the projected rows F and D/4."""
+    assert k > 0 and k % 2 == 0
+    cells, m = stencil(plane)
     kernel = np.array(
         [[projection(u, v, k) for v in cells] for u in cells], dtype=object
     )
-    m = rows[:, active].astype(int).astype(object)
     mass = np.sum(abs(m), axis=1)
     # P times the kth walk power is positive with diagonal return/2.
     # Bound its form on these rows by weighted Cauchy-Schwarz.
@@ -228,9 +233,212 @@ def check_rows():
     assert fine(lo) > Q(378, 100)
 
 
+
+# The five rows (A, B, H) certify
+# sum v_i + A v_max + B phi^2 <= H min(l,1.1 l - .64 max f^2).
+# Parameters are in thousandths. Each position can be the maximizer.
+JOINT = (
+    (0, 1100, 315),
+    (500, 1325, 382),
+    (1000, 1550, 467),
+    (2000, 2000, 645),
+    (0, 1325, 341),
+)
+
+
+def columns(plane, k=256):
+    """Truncated point columns at every possible source of dd* M^t."""
+    cells, m = stencil(plane)
+    sites = set()
+    for u in cells:
+        for i, a, _ in boundary(u):
+            for j, pair in enumerate(pairs):
+                if i not in pair:
+                    continue
+                for shift in (0, 1):
+                    y = list(a)
+                    y[sum(pair) - i] -= shift
+                    sites.add((j, *y))
+    kernel = np.array(
+        [[projection(u, v, k) for v in cells] for u in sorted(sites)], dtype=object
+    )
+    den = 8**k * 64
+    error = np.sum(abs(m), axis=1) * walk4(k, (0, 0, 0, 0))
+    assert 10**8 * (error @ error) <= 4 * den**2
+    return ((kernel @ m.T * 10**7) // den).astype(np.int64)
+
+
+def check_compression(u, q, w, weights, h):
+    """Bound the operator and its resolvent on all point columns."""
+    d = np.array(weights, dtype=object)
+    common = 1
+    for x in d:
+        common *= x
+    # diag(h/d) - U, where h and d are both in thousandths
+    base = q * np.diag(h * common // d)
+    check_positive(base - common * u, common * q)
+    den = 10 * common * q
+    resolvent = 11 * base - 10 * common * u
+    assert (resolvent >= -den).all()
+    assert (resolvent <= den).all()
+    n = (10**7 * resolvent // den).astype(np.int64)
+    # Floating point only proposes test columns. The bounds on every
+    # residual and dual value are checked again with integer operations.
+    y = np.rint(np.linalg.solve(n, w.T).T * 10**6)
+    assert np.max(abs(y)) <= 11 * 10**6
+    y = y.astype(np.int64)
+    assert len(d) <= 65 and np.max(abs(w)) <= 10**7
+    # Every product below is bounded by 65 * 11 * 10^13 before addition
+    # of the scaled right hand side. Squared norms also fit in int64.
+    assert (np.sum(w*w, axis=1) <= 10**14).all()
+    assert (np.sum(y*y, axis=1) <= 121 * 10**12).all()
+    assert np.max(abs(w * 10**6 - y @ n)) <= 10**8
+    assert np.max(np.sum(w*y, axis=1)) <= 119 * 10**11
+
+
+def check_joint(plane):
+    u, q = gram(plane)
+    w = columns(plane)
+    for i in range(1, 65, 16):
+        ix = slice(i, i + 16)
+        check_compression(u[ix, ix], q, w[:, ix], [1000]*16, 183)
+        for a, b, h in JOINT:
+            if i > 1 and not a:
+                continue
+            weights = [b] + [1000]*64
+            weights[ix] = [1000 + a]*16
+            assert 100 * h >= 18 * max(weights)
+            check_compression(u, q, w, weights, h)
+
+def fine_floor(s):
+    """Lower bound on the action at effective squared radius s."""
+    prices = []
+    for p in (Q(5, 32), Q(1, 6), Q(1, 5), Q(7, 32), Q(1, 4), Q(5, 16), Q(1, 2)):
+        factors = [min(1, p*j, Q(3+j, 8)) for j in range(8)]
+        l = s / min(1, Q(11, 10) - Q(16, 25)*p)
+        prices.append(sum(1 - cos_upper(l*(r-t)) for r, t in zip(factors[1:], factors)))
+    return min(prices)
+
+
+MICRO = 10**6
+
+
+def cosine_lower(t):
+    """Lower bound in millionths for cos(sqrt(t/10^6))."""
+    assert 0 <= t.min() and t.max() <= 5 * MICRO
+    y = np.zeros_like(t)
+    for k in range(7, -1, -1):
+        assert np.max(abs(y)) <= 2 * 10**11
+        y = y*t // MICRO + ((-1)**k * 10**11) // factorial(2*k)
+    return y // 10**5
+
+
+def angular_grid():
+    """Lower planes for 4m using one witness per angle-variance rectangle."""
+    b, v = np.indices((315, 232), dtype=np.int64)
+    best = np.zeros_like(b, dtype=float)
+    c = b.copy()
+    for i in range(315):
+        y = 8 * np.sin((b + .5 - i)/200) * np.cos(
+            np.sqrt(((314.15926 - b - .5 - i)/200)**2 + (v + .5)/100)
+        )
+        better = (y > best) & (i <= b)
+        c[better] = i
+        best[better] = y[better]
+    assert (0 <= c).all() and (c <= b).all()
+    # Only the choice of c uses floating point. Sine lower bounds are
+    # within two millionths by the next term and integer rounding.
+    assert Q(315, 200)**17 * MICRO < factorial(17)
+    sn = np.array([
+        floor(MICRO * Q(i, 200) * sum(
+            (-Q(i, 200)**2)**k / factorial(2*k+1) for k in range(8)
+        )) for i in range(316)
+    ], dtype=np.int64)
+    assert 0 <= sn.min() and sn.max() <= MICRO
+    result = []
+    for vb in [0, 1]:
+        out = []
+        for bb in [0, 1]:
+            j = b + bb
+            t = np.maximum(abs(314159265 - MICRO*(j+c)), abs(314159266 - MICRO*(j+c)))
+            assert np.max(t) <= 320 * MICRO
+            z = -(-(t*t) // (4*10**10)) + (v+vb)*10000
+            h = cosine_lower(z)
+            assert np.max(abs(h)) <= MICRO
+            # Pay 160 millionths for bilinear interpolation.
+            out.append((8 * (sn[j-c] + 2*(h < 0)) * h) // MICRO - 160)
+        result.append(out)
+    return result
+
+
+def fourth_rates():
+    """Upper bound h+k v for lambda b - 16m/d on each variance prefix."""
+    grid = angular_grid()
+    val = {}
+    for d in [1, 2, 3, 4]:
+        prices = []
+        for t in range(1, 55):
+            endpoints = []
+            for row in grid:
+                margins = [t * 500 * (np.arange(315)[:, None] + j) - 4*x // d
+                           for j, x in enumerate(row)]
+                endpoints.append(np.maximum.reduce(margins).max(axis=0))
+            h = int(endpoints[0][0] + 550)
+            # At a shared variance boundary use the worse of the two rectangles.
+            excess = np.maximum(endpoints[0][1:], endpoints[1][:-1]) - h
+            k = -(-100 * excess // np.arange(1, 232))
+            prices.append([h, *np.maximum.accumulate(np.maximum(100, k))])
+        val[d] = np.array(prices, dtype=np.int64)
+        assert np.max(abs(val[d])) <= 20 * MICRO
+    return val
+
+
+def check_fourth():
+    rates = fourth_rates()
+    t = np.arange(1, 55, dtype=np.int64)
+    assert fine_floor(Q(25, 2)) > Q(516, 100)
+    for s in range(1, 126):
+        fine_price = floor(MICRO * fine_floor(Q(s-1, 10)))
+        # Maximum variance lies in [j,j+1]/100. Every other variance
+        # satisfies both the same upper bound and the remaining sum cap.
+        j = np.arange((183*s)//100 + 1)
+        high = np.maximum(1, np.minimum((315*s+99)//100 - j, j+1))
+        assert np.max(j+1) <= 231
+        for d in [(4, 1, 1, 1), (3, 2, 1, 1), (2, 2, 2, 1)]:
+            fixed = fine_price + t * 314159265 // 2000 - sum(rates[w][:, 0] for w in d)
+            for i in set(d):
+                k1 = rates[i][:, j+1].T
+                k2 = np.maximum.reduce([
+                    rates[w][:, high].T for u, w in enumerate(d) if u != d.index(i)
+                ])
+                assert k2.min() > 0
+                choices = []
+                for a, b, h in JOINT:
+                    slope = 1000*k1 - (1000+a)*k2
+                    # Floor all three terms. The largest numerator is
+                    # 54^2 * 10^15, within signed int64.
+                    value = fixed + (-k2*h*s // 10000)
+                    value += (-slope*j[:, None] - np.maximum(slope, 0)) // 100000
+                    value += (-t*t * 10**15) // (1600*b*k2)
+                    choices.append(value)
+                assert np.maximum.reduce(choices).max(axis=1).min() > 5250000
+
+
+def check_trial():
+    """4(U-P*) is below the descending line on [1.87, pi]."""
+    for j in range(18700, 31416):
+        lo, hi = Q(j, 10000), Q(j+1, 10000)
+        y = 1 - cos_upper(lo**2)
+        p = y * (809810 + y * (129820 + y * (34174 + y * 10877))) / 10**6
+        u = (405156000*hi**2 - 1284800*lo**4 + 1983*hi**6) / 10**9
+        assert 4*(u-p) + Q(27, 10)*(Q(314159266, 10**8) - lo) < Q(5158, 1000)
 if __name__ == "__main__":
     for pair in pairs:
         check_projection(pair)
-        print(f"Plane {pair}, infinite curl projection verified")
+        check_joint(pair)
+        print(f"Plane {pair}, infinite curl projection and point columns verified")
     check_rows()
     print(f"{len(ROWS)} angular and energy intervals verified, lower bound 3.78")
+    check_fourth()
+    check_trial()
+    print("All three incidence patterns and the uniform trial gap verified")
