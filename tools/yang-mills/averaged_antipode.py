@@ -440,6 +440,12 @@ def check_trial():
             assert 10680*(u-p) < 12900*(Q(10680, 10000) - Q(82, 100)*gap)
         if j < 15500:
             assert u-p < Q(7, 1000)
+        else:
+            # Turn a middle loop to the antipode in four equal steps.
+            gap = Q(314159266, 10**8) - lo
+            b = Q(58, 10) if j < 20000 else Q(4)
+            local = 4*Q(174,100)/b - Q(215,100)*gap**2/(2*(b-Q(215,100)))
+            assert local > Q(44,100) + max(0,u-p)
         if j < 18700:
             continue
         if j >= 29300:

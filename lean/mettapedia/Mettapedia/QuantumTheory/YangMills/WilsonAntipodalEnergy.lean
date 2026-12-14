@@ -1050,4 +1050,190 @@ theorem split_misalignment {r S m : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1)
 
 end SplitPaths
 
+
+section LocalFace
+
+open StrongCouplingCrossing
+
+private theorem quaternion_unit (q : ℍ) (h : ‖q‖ = 1) : ∃ U : SU2, quaternion U = q := by
+  let z : Metric.sphere (0:ℍ) 1 := ⟨q,by simpa using h⟩
+  exact ⟨sphereHomeomorph.symm z, congrArg Subtype.val (sphereHomeomorph.apply_symm_apply z)⟩
+
+private lemma arc_symm (x y : SU2) : arc x y = arc y x := by
+  rw [arc_inner, arc_inner, InnerProductGeometry.angle_comm]
+
+lemma arc_midpoint (x y : SU2) (h : arc x y < π) :
+    ∃ z, arc x z = arc x y / 2 ∧ arc z y = arc x y / 2 := by
+  let t := arc x y / 2
+  have ht : 0 ≤ t := by unfold t; linarith [(arc_mem x y).1]
+  have hl : t < π / 2 := by unfold t; linarith
+  have hc := cos_pos_of_mem_Ioo (show t ∈ Set.Ioo (-(π/2)) (π/2) from
+    ⟨by linarith [pi_pos],hl⟩)
+  have he : ⟪quaternion x,quaternion y⟫_ℝ = 2*cos t ^ 2 - 1 := by
+    change pairing x (quaternion y) = _
+    rw [← arc_cos,← cos_two_mul,show 2*t = arc x y by unfold t; ring]
+  have hn : ‖quaternion x+quaternion y‖ = 2*cos t := by
+    have hu := norm_add_sq_real (quaternion x) (quaternion y)
+    rw [he,norm_quaternion,norm_quaternion] at hu
+    nlinarith only [hu,hc,norm_nonneg (quaternion x + quaternion y)]
+  obtain ⟨z,hz⟩ := quaternion_unit ((2*cos t)⁻¹ • (quaternion x+quaternion y)) (by
+    rw [norm_smul,hn,Real.norm_of_nonneg (by positivity),inv_mul_cancel₀ (by positivity)])
+  have ht' : arccos (cos t) = t := arccos_cos ht (by linarith [pi_pos])
+  refine ⟨z,?_,?_⟩
+  · change arccos _ = t
+    rw [← ht']
+    apply congrArg arccos
+    rw [pairing,hz,real_inner_smul_right,inner_add_right,
+        real_inner_self_eq_norm_sq,norm_quaternion,he]
+    field_simp
+    ring
+  · rw [arc_symm]
+    change arccos _ = t
+    rw [← ht']
+    apply congrArg arccos
+    rw [pairing,hz,real_inner_smul_right,inner_add_right,
+        real_inner_self_eq_norm_sq,norm_quaternion,real_inner_comm (quaternion x),he]
+    field_simp
+    ring
+
+private lemma arc_turn (u v x y : SU2) :
+    arc (u⁻¹*v) (u⁻¹*(x*y⁻¹)*v) = arc x y := by
+  calc
+    _ = arc (x*y⁻¹) 1 := by
+      rw [arc_symm]
+      simpa only [inv_inv,mul_one] using arc_frame u⁻¹ v⁻¹ (x*y⁻¹) 1
+    _ = arc x y := by simpa using arc_frame 1 y x y
+
+/-- Turn the ordered loop to any target at distance less than π,
+dividing the rotation equally between all four links. -/
+theorem turn_holonomy (v : Fin 4 → SU2) (z : SU2)
+    (h : arc z (holonomy v) < π) :
+    ∃ w, holonomy w = z ∧ ∀ i, arc (v i) (w i) = arc z (holonomy v) / 4 := by
+  obtain ⟨m,hm,hm'⟩ := arc_midpoint z (holonomy v) h
+  obtain ⟨l,hl,hl'⟩ := arc_midpoint z m (by linarith [pi_pos])
+  obtain ⟨r,hr,hr'⟩ := arc_midpoint m (holonomy v) (by linarith [pi_pos])
+  let a := v 0
+  let b := a*v 1
+  let c := b*(v 2)⁻¹
+  let d := c*(v 3)⁻¹
+  let w : Fin 4 → SU2 := ![1⁻¹*(z*l⁻¹)*a, a⁻¹*(l*m⁻¹)*b,
+    c⁻¹*(r*m⁻¹)*b,d⁻¹*(d*r⁻¹)*c]
+  refine ⟨w,?_,?_⟩
+  · simp only [holonomy,w,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val]
+    group
+  intro i
+  have h₀ := arc_turn 1 a z l
+  have h₁ := arc_turn a b l m
+  have h₂ := arc_turn c b r m
+  have h₃ := arc_turn d c d r
+  rw [show (1:SU2)⁻¹*a = v 0 by simp [a]] at h₀
+  rw [show a⁻¹*b = v 1 by simp [b]] at h₁
+  rw [show c⁻¹*b = v 2 by simp [c,mul_assoc],arc_symm r m] at h₂
+  rw [show d⁻¹*c = v 3 by simp [d,mul_assoc],arc_symm d r] at h₃
+  change arc (v 3) (w 3) = arc r (holonomy v) at h₃
+  fin_cases i
+  · exact h₀.trans (by linarith only [hm,hl])
+  · exact h₁.trans (by linarith only [hm,hl'])
+  · exact h₂.trans (by linarith only [hm',hr])
+  · exact h₃.trans (by linarith only [hm',hr'])
+
+/-- Changing the target on one edge and reducing its kernel coefficient.
+The norm of the mean can be zero. -/
+theorem turn_penalty (v w : SU2) (M : ℍ) (hM : ‖M‖ ≤ 1) {a b : ℝ}
+    (ha : 0 ≤ a) (hab : a < b) :
+    a*(‖M‖-pairing w M) ≤ b*(‖M‖-pairing v M) +
+      (a*b/(2*(b-a))) * (arc v w)^2 := by
+  let Z := b • quaternion v - a • quaternion w
+  have hb : 0 < b := ha.trans_lt hab
+  have he : ‖Z‖^2 ≤ (b-a)^2+a*b*(arc v w)^2 := by
+    unfold Z
+    rw [norm_sub_sq_real, norm_smul,norm_smul,norm_quaternion,norm_quaternion,
+      Real.norm_of_nonneg ha,Real.norm_of_nonneg hb.le,real_inner_smul_left,
+      real_inner_smul_right]
+    have ht := mul_le_mul_of_nonneg_left (Real.one_sub_sq_div_two_le_cos (x:=arc v w))
+      (mul_nonneg ha hb.le)
+    rw [arc_cos,pairing] at ht
+    linarith only [ht]
+  have hpos : 0 < b-a := sub_pos.mpr hab
+  have hu : ‖Z‖ ≤ (b-a)+a*b/(2*(b-a))*(arc v w)^2 := by
+    rw [div_mul_eq_mul_div, ← sub_le_iff_le_add', le_div_iff₀ (by positivity)]
+    nlinarith only [he,sq_nonneg (‖Z‖-(b-a))]
+  have hh := (real_inner_le_norm Z M).trans (mul_le_mul_of_nonneg_right hu (norm_nonneg M))
+  have hs := mul_le_mul_of_nonneg_left hM
+    (show 0 ≤ a*b/(2*(b-a))*(arc v w)^2 by positivity)
+  unfold Z at hh
+  rw [inner_sub_left,real_inner_smul_left, real_inner_smul_left] at hh
+  unfold pairing
+  linarith only [hh,hs]
+
+def localPenalty (M : Fin 4 → ℍ) (v : Fin 4 → SU2) : ℝ :=
+  ∑ i, (‖M i‖ - pairing (v i) (M i))
+
+/-- The two types of finite stress certificate. The single-edge rows
+test for a short mean in a two-cell box. The remaining rows use a
+secant on each of the four intervals for the squared lengths. -/
+theorem local_stress (M : Fin 4 → ℍ) (w : Fin 4 → SU2)
+    (r u p : Fin 4 → ℝ) {S : ℝ} (hM : ∀ i, ‖M i‖ ≤ 1)
+    (hr : ∀ i, 0 ≤ r i) (hu : ∀ i, 0 ≤ u i)
+    (hp : ∀ i, p i ∈ Set.Icc (0:ℝ) (215/100))
+    (hedge : ∀ i, 174/100 ≤ S + u i * (‖M i‖^2 - r i ^ 2))
+    (hface : 174/100 ≤ S + ∑ i, p i *
+       ((‖M i‖^2+r i)/(1+r i) - pairing (w i) (M i))) :
+    174/100 ≤ S + 215/100 * localPenalty M w := by
+  have hn (i) : 0 ≤ ‖M i‖-pairing (w i) (M i) :=
+    sub_nonneg.mpr ((le_abs_self _).trans (abs_pairing_le _ _))
+  by_cases hs : 174/100 ≤ S
+  · exact hs.trans (le_add_of_nonneg_right
+      (mul_nonneg (by norm_num) (sum_nonneg (fun i _ => hn i))))
+  apply hface.trans
+  unfold localPenalty
+  rw [mul_sum]
+  apply add_le_add le_rfl
+  refine sum_le_sum (fun i _ => ?_)
+  have hlow : r i ≤ ‖M i‖ := by
+    by_contra! h
+    have hc := mul_nonpos_of_nonneg_of_nonpos (hu i)
+      (show ‖M i‖^2-r i^2 ≤ 0 by nlinarith only [h, norm_nonneg (M i)])
+    linarith only [hs,hc,hedge i]
+  have hsec : (‖M i‖^2+r i)/(1+r i) ≤ ‖M i‖ := by
+    rw [div_le_iff₀ (by linarith only [hr i])]
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hlow) (sub_nonneg.mpr (hM i))]
+  exact (mul_le_mul_of_nonneg_left (sub_le_sub hsec le_rfl) (hp i).1).trans
+    (mul_le_mul_of_nonneg_right (hp i).2 (hn i))
+
+/-- The noncommutative four-link estimate. A certificate at a single target
+gives a lower bound for every loop of positive angle. -/
+theorem turn_sector (M : Fin 4 → ℍ) (v : Fin 4 → SU2)
+    (hM : ∀ i, ‖M i‖ ≤ 1) {S h a b : ℝ} (hS : 0 ≤ S)
+    (ha : 0 < a) (hab : a < b) (hb : 4 ≤ b)
+    (ht : 0 < arc (holonomy v) 1)
+    (hc : ∀ w : Fin 4 → SU2, quaternion (holonomy w) = -1 →
+      h ≤ S + a*localPenalty M w) :
+    4*h/b-a/(2*(b-a))*(π-arc (holonomy v) 1)^2 ≤ S + 4*localPenalty M v := by
+  obtain ⟨z,hz⟩ := quaternion_unit (-1) (by simp)
+  have he : arc z (holonomy v) = π - arc (holonomy v) 1 := by
+    rw [arc_symm,arc,arc,pairing,pairing,hz,quaternion_one,inner_neg_right,arccos_neg]
+  obtain ⟨w,hw,hvw⟩ := turn_holonomy v z (by linarith only [he,ht])
+  have hi (i : Fin 4) := turn_penalty (v i) (w i) (M i) (hM i) ha.le hab
+  simp_rw [hvw,he] at hi
+  have hh := sum_le_sum (s:=univ) (fun i _ => hi i)
+  rw [sum_add_distrib,← mul_sum,← mul_sum,sum_const,card_univ,
+    Fintype.card_fin,nsmul_eq_mul] at hh
+  have hp := hc w (hw ▸ hz)
+  have h1 : 0 < b := ha.trans hab
+  unfold localPenalty at hp ⊢
+  push_cast at hh
+  rw [show a*b/(2*(b-a)) = a/(2*(b-a))*b by ring] at hh
+  rw [sub_le_iff_le_add,div_le_iff₀ h1]
+  linarith only [hp,hh,mul_le_mul_of_nonneg_right hb hS]
+
+/-- Three disjoint local lower bounds pay all four changes. -/
+theorem separated_four {E x y z u v w t : ℝ} (he : x+y+z ≤ E)
+    (hx : u+44/100 ≤ x) (hy : v+44/100 ≤ y)
+    (hz : w+44/100 ≤ z) (ht : t ≤ 129/100) :
+    u+v+w+t+3/100 ≤ E := by
+  linarith only [he,hx,hy,hz,ht]
+
+end LocalFace
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
