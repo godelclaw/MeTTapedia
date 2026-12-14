@@ -24,6 +24,18 @@ a separate Micromath construction for every five/six spherical triangulation
 through eighteen vertices in discovery order. It includes a Dedukti proof
 consumer, the replay commands and an executable nineteen-vertex limit.
 
+[Paired triangles on the sphere](embedded/README.md#can-a-short-rule-choose-the-colours-on-a-large-map)
+uses two blocks to build compatible signs on capped cylinders of
+arbitrary height and width at least five. Micromath checks the local
+transfer. Lean proves the geometric construction, the exact cut
+criterion for a fixed pairing, and reconstruction.
+
+[The complete Micromath proof](full/README.md) instead starts from
+Mirek Olšák’s one-universe Four Colour challenge and full proof.
+It shares intermediate colour and matching results with a separate
+triangle experiment. The full proof retains the classical catalogue.
+Its measurements concern the same theorem before and after sharing.
+
 ## Try the constructive proof
 
 From this directory, with Python 3 and the standard library, run
