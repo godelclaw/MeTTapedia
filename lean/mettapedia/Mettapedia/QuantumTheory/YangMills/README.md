@@ -88,7 +88,7 @@ and spatial rate κ/2 before the volume.
   comparison are analytic. The complete theorem has no explicit β floor.
 * `simultaneous` bounds the ratio of a joint partition to the product
   of single ratios for two changed tags. The differentiated pair sum
-  is analytic. Uniform control of arbitrarily many changes is open.
+  is analytic. The estimate below uses the same normalized measure.
 
 [The cost of completion](../../../../../papers/benxiv/goertzel_ym.pdf#page=977)
 is essential. In the growing-volume thermal limit the two new terms
@@ -97,6 +97,31 @@ of the original Taylor remainder fails. The
 [diagnostic](../../../../../tools/yang-mills/averaged_radial.py)
 and [data](../../../../../tools/yang-mills/averaged_radial_results.json)
 separate symbolic, Gaussian and full-group calculations.
+
+[WilsonConnectedResponse.lean](WilsonConnectedResponse.lean) treats
+[finite families](../../../../../papers/benxiv/goertzel_ym.pdf#page=981)
+of distinct middle faces on the same one-cycle test.
+
+* `reassemble`, `partition_eq`, `partition_pos`, `recombine` and
+  `connected_pair` prove inversion and exact cancellation of the
+  completion within the normalized integral. `curl_error` and
+  `paired_row` verify the residual and summation steps. The analytic
+  comparison uses [finite checks](../../../../../tools/yang-mills/averaged_connected.py)
+  with [integer and rational bounds](../../../../../tools/yang-mills/averaged_connected_results.json).
+  For sufficiently large β uniformly in volume the completed single
+  and pair rows cost at most 10 and 1400, with input at least 200000.
+* `harmonic_cumulants`, `slope_split`, `heat_fourth`, `quintic_row`
+  and `connected_tail` handle the scalar computations and conditional
+  bounds for the recombined term. The analytic [all-order comparison](../../../../../papers/benxiv/goertzel_ym.pdf#page=989)
+  bounds the derivative throughout the normalized interpolation by
+  1/64 of that term's own price on sufficiently large fine sides
+  L = 4h with log log β ≥ L³². Its leading signal scales as L⁻²⁰.
+  [Matching the slope](../../../../../papers/benxiv/goertzel_ym.pdf#page=991)
+  alone leaves a larger artificial term.
+* `cube_row` and `path_growth` check a lower bound for an absolute
+  path comparison. Its failure leaves signed estimates open. The
+  triple is the first completed order without a small bound.
+  The periodic comparison leaves the bulk and repeated steps open.
 
 ### Relation to the physical box test
 
@@ -6827,8 +6852,9 @@ than fifteen. This is not a counterexample to the lattice block. It shows
 why zero jets and this response size alone do not justify contraction.
 The analytic target therefore pairs the response norm with a
 radius-weighted third/fourth cycle Taylor norm. Appendix M establishes
-a gain for tagged changes at small β and a large-β comparison for a
-completed marginal on one retained cycle. The full weak-coupling norm comparison
+a gain for tagged changes at small β, a large-β completed pair bound
+and a restricted comparison after recombination on one cycle.
+The full weak-coupling norm comparison
 across generated supports remains open.
 
 [WilsonKineticSources.lean](WilsonKineticSources.lean) reduces the

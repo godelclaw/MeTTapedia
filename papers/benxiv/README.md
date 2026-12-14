@@ -521,9 +521,22 @@ factor 1/4 on the spatial sum of individual changes to the first generated
 marginal, with the same radius on input and output. The threshold is
 uniform in volume and has no numerical value from this argument.
 [The retained cost](goertzel_ym.pdf#page=977) explains why this gain cannot
-be charged to the ordinary Taylor remainder. The first simultaneous
-pair correction is summable. The joint action and repeated weak-coupling
-steps remain open.
+be charged to the ordinary Taylor remainder.
+
+[Simultaneous changes](goertzel_ym.pdf#page=981) have two different
+estimates on that cycle. Uniformly in volume at sufficiently large β,
+the spatial sum over all distinct connected pairs of completed tags
+costs at most 1400 against an input price of at least 200000.
+After recombining the retained terms, the prices summed over **all
+orders** cost at most 1/64 of the original Taylor remainder price, both
+for finite changes and for their derivatives throughout the normalized
+interpolation. This holds for sufficiently large fine sides L = 4h with
+log log β ≥ L³². This much narrower result
+measures [periodic holonomies](goertzel_ym.pdf#page=986). Their signal
+vanishes with volume. Both lattice proofs are analytic. The
+[remaining estimate](goertzel_ym.pdf#page=993) includes the triple
+and higher orders for the completed tags. Control of the bulk action
+and repeated weak-coupling steps remains open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It

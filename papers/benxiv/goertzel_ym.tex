@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{14 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d3733bc71e802060680cef9cfbe9982a59ef514/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8df92992ccb79a19f6301e1879bfd78f0068d672/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -64,13 +64,14 @@ at flat retention and a transfer gap at strong coupling.
 An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
-At sufficiently large $\beta$, we prove analytically a one-step
-factor $1/4$ for the effect on a single retained cycle of changing
-one generated plaquette term at a time. The spatial sum is uniform
-in volume and includes all input fields. The gain depends on how
-four Taylor coefficients are completed. The retained correction
-has a comparable cost, and we rule out paying for this same
-change from the ordinary Taylor remainder alone.
+At sufficiently large $\beta$, an analytic one-cycle bound covers
+single changes of completed plaquette terms and their connected
+pairs uniformly in volume. Recombining each term with its retained
+correction cancels the leading effect. For sufficiently large
+periodic sides $L=4h$ with $\log\log\beta\ge L^{32}$ we bound
+the sum over all simultaneous changes of these Taylor remainders
+by $1/64$ of their input price. The signal comes from periodic
+holonomies and vanishes as the volume grows.
 
 We connect the programme to recent continuum constructions through
 a second, conditional test. A small partition-function defect on one
@@ -89,6 +90,7 @@ a repeatable weak-coupling step and the continuum mass gap remain open.
 \hyperref[sec:mechanism]{The mechanism and what remains open} & \pageref{sec:mechanism}\\
 \hyperref[app:history-extraction]{Testing extraction on a generated interaction} & \pageref{app:history-extraction}\\
 \hyperref[sec:radial]{Weak-coupling gain on one cycle and its retained cost} & \pageref{sec:radial}\\
+\hyperref[sec:connected]{Simultaneous changes and the periodic correction} & \pageref{sec:connected}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -170,9 +172,10 @@ and the interaction left after extraction.
 Appendix~\ref{app:history-extraction} tests this directly. Remove a
 term created by one integration and measure the difference downstream.
 At small $\beta$ its bound decays exponentially with depth.
-At large $\beta$, Theorem~\ref{thm:radial-gain} covers all input
-fields for one completed marginal on a thermal cycle. The retained
-correction itself is large. The sum over supports and repeated
+At large $\beta$, Theorem~\ref{thm:connected-pair} prices the
+single and pair changes on a thermal cycle. Recombining the
+retained term gives an all-order estimate in a restricted
+volume range (Theorem~\ref{thm:connected-physical}). Repeated
 weak-coupling steps remain open.
 
 \clearpage
@@ -70857,8 +70860,10 @@ this entrance theorem.
 The available low-order response identities and exact interaction-function
 expansions have different scopes. If repeated weak-coupling analysis needs
 an all-order response contract, its order dependence, conditioning identities
-and remainder estimates must be proved. Theorem~\ref{thm:radial-gain} bounds a completed
-one-cycle change. The dimension-$16$ branch still needs its complete coupled physical quotient, conditioned dual
+and remainder estimates must be proved. Section~\ref{sec:connected-open}
+isolates the missing connected bound and the volume restriction
+on the recombined one-cycle estimate. The dimension-$16$ branch
+still needs its complete coupled physical quotient, conditioned dual
 coordinates and analytic comparison to the actual Wilson interaction norm.
 
 \item \textbf{A nontrivial continuum quantum field theory.}
@@ -75346,6 +75351,10 @@ Section~5.3, Definition~5.7 and Theorem~5.8.
 \emph{The leading term of the Yang--Mills free energy},
 Journal of Functional Analysis \textbf{271} (2016), 2944--3005,
 Theorem~2.1 and Sections~9--10. \url{https://arxiv.org/abs/1602.01222v6}.
+\bibitem{connected-price} F.~Voigtlaender,
+\emph{A general version of Price's theorem. A tool for bounding the
+expectation of nonlinear functions of Gaussian random vectors},
+Theorem~1, \url{https://arxiv.org/abs/1710.03576v2}.
 \bibitem{radial-asano} Y.~Asano and J.~Nishimura,
 \emph{The dynamics of zero modes in lattice gauge theory --- difference
 between SU(2) and SU(3) in 4D}, JHEP \textbf{11} (2023), 204.
@@ -79455,7 +79464,9 @@ for a bound uniform over those perturbations. Section~\ref{sec:signed-cover}
 bounds the far tail. For the completed marginal,
 Theorem~\ref{thm:radial-gain} covers all input fields on one
 cycle and Proposition~\ref{prop:radial-debit} shows why its
-retained cost matters.
+retained cost matters. Section~\ref{sec:connected} prices
+the connected pair and sums all orders after recombination on
+a restricted sequence of volumes.
 
 These are analytic results. We give the formal scope of the Lean
 lemmas below. The small-$\beta$ gain measures the change due to a
@@ -81973,7 +81984,8 @@ estimate is
 \]
 Use the anchors of the faces in this tree. A weaker budget below
 $3I_\beta/4$ would give strict gain with the corresponding uniform
-slack. These inequalities are open even at the present step.
+slack. Section~\ref{sec:connected} pays the pair part of this budget.
+For this completion the full sum is open even at the present step.
 The running kinetic terms $\beta\partial_a^2 L(S)(1)$, the
 vacuum, the retained completion, multi-cycle supports and winding
 terms must also be followed under a new integration. The torus
@@ -82007,5 +82019,1118 @@ $\beta^2 y([U_{01},U_{23}])$ range from $17.89$ to $18.11$,
 checking noncommuting fluctuations. The machine-readable
 values are in \path{tools/yang-mills/averaged_radial_results.json}.
 None of the sampling or quadrature bounds enters the theorem.
+
+\clearpage
+\subsection{Two tests of what survives recombination}\label{sec:connected}
+
+What happens if we put the two contributions back together
+\emph{before} integrating? Write $B_p=\mathcal Q_{1,p}-P_{4,p}$
+and use
+\[
+ R_p=H_p+B_p=a_p-P_{4,p}.
+\]
+This is a test of a specific change to the actual generated density.
+We never factor that density into the product of its marginals.
+For a family of tags $F$ set
+\begin{equation}\label{eq:connected-log}
+ L_F(S)=-\log P_V\exp\left(\sum_{p\in S} F_p(x_p)\right),\qquad
+ J_F(S)=\sum_{A\subseteq S}(-1)^{|S|-|A|} L_F(A).
+\end{equation}
+One can multiply all tags by the same $z\in[0,1]$.
+The conditional measure $P_V$ is always the full unmodified second
+posterior of Section~\ref{sec:radial}. For example the integral
+in $L_{zR}$ has numerator
+$\int W_1\exp(z\sum_{p\in S}(H_p+B_p)) K_{4\beta}(V\mid U)\,dH(U)$
+and denominator $W_2(V)$. The opposite signs inside $H_p,B_p$
+cancel exactly there. The change to an already modified prior
+would require its own denominator.
+
+Use the same $s=4\beta$, thermal chord radius two, $\Pi_\ell$,
+$T_\beta$ and $\eta=\kappa/2$ as before. Let $I(F)$ denote
+\eqref{eq:radial-price} with $F$ replacing $H$ and set
+\begin{equation}\label{eq:connected-price}
+ C_j(F)=\max_\ell\sum_{|S|=j} e^{\eta\tau(S,\ell)}
+          T_\beta(\Pi_\ell J_F(S)).
+\end{equation}
+Write $\dot C_j(z;F)$ for the same price applied to
+$\partial_z J_{zF}$, with differentiation \emph{inside} the price.
+It is obtained by inversion of
+\[
+ \partial_z L_{zF}(S)=
+ -\frac{P_V\big[(\sum_{p\in S}F_p)e^{z\sum_{p\in S}F_p}\big]}
+        {P_V\big[e^{z\sum_{p\in S}F_p}\big]} .
+\]
+This follows by compactness at fixed coupling and volume.
+The sets contain distinct middle faces. The tree spans their
+projected anchors and the output link. Keep repeated anchors at
+zero mutual distance. Summing these prices controls simultaneous
+changes on \emph{any} subfamily, since $L_F(S)=\sum_{A\subseteq S}J_F(A)$.
+Constants and the scalar second jet are accounted for separately
+by the same inversion. In particular the vacuum increment is
+$\sum_A J_F(A)(1)$ and the coefficient of $y$ on the tested cycle
+is $\beta\sum_A\partial_a^2 J_F(A)(1)$, with the thermal derivative.
+All these sums here are over subsets of the changed family.
+
+\begin{theorem}[Pair budget, analytic with finite certificates]
+\label{thm:connected-pair}
+There is a finite $\beta_1$ such that for every $\beta\ge\beta_1$
+and every $h\ge3$,
+\[
+ C_1(H)\le 10,\qquad
+ C_2(H)\le1400 < \frac{11}{1024} I(H).
+\]
+In particular, even using the earlier $1/4$ bound for singletons,
+more than half of the difference from $139/512$ is still available.
+\end{theorem}
+
+\begin{theorem}[Recombined change on growing tori, analytic]
+\label{thm:connected-physical}
+For all sufficiently large $h$, $L=4h$, and all
+$\log\log\beta\ge L^{32}$,
+\begin{equation}\label{eq:connected-gain}
+ I(R)>0,\qquad
+ \sup_{0\le z\le1}\sum_{j\ge1}\dot C_j(z;R)\le\frac1{64} I(R),
+ \qquad
+ \sum_{j\ge1} C_j(zR)\le\frac{z}{64} I(R)
+ \quad(0\le z\le1).
+\end{equation}
+Here the sum includes the full finite lattice. The leading price
+comes from compact noncommuting holonomies of the periodic box.
+\end{theorem}
+
+The second range is deliberately narrow. At a given coupling it
+only permits sides up to $(\log\log\beta)^{1/32}$ on the original
+lattice. The first theorem has no such restriction but applies to
+the first two orders of the \emph{completed} changes. Neither
+claim controls the full action at the physical stopping scale.
+
+\subsection{Certifying the Gaussian response on every period}
+\label{sec:connected-stencil}
+
+Continue with the one-color precision $P$ of
+\eqref{eq:radial-form}. Write $D(A,B)=dB$, $C=DP^{-1}D^*$,
+$v_p=C_{pp}$, $a_p^*=|b_p|/\sqrt{v_p}$ and
+$\rho_{pq}=C_{pq}/\sqrt{v_p v_q}$ for $p\ne q$. Set $\rho_{pp}=0$
+only for summation. Write $w_p=e^{\eta d(o_p,\ell)}$ and
+$u_{pq}=e^{\eta d(o_p,o_q)}$. The following bounds hold on every
+period in Theorem~\ref{thm:connected-pair}:
+\begin{equation}\label{eq:connected-stencil}
+\begin{gathered}
+ 1.15\le v_p\le1.38,\quad |\rho_{pq}|\le0.48,\qquad
+ \sum_q u_{pq}^2\rho_{pq}^2\le3.4,\\
+ |b_p|\le0.17,\quad\sum_p w_p b_p^2\le0.97^2,\qquad
+ a_p^*\le0.16,\quad \sum_p w_p(a_p^*)^2\le0.82.
+\end{gathered}
+\end{equation}
+We specify the finite checks in
+\path{tools/yang-mills/averaged_connected.py}. Its companion
+\path{averaged_connected_results.json} records the integer bounds.
+The inequalities use exact arithmetic after proposing a trial field.
+
+\paragraph{Upper and lower stencils.}
+Let $S_0$ be the translate average and $F$ its map on curvatures,
+$dS_0=Fd$. Dropping the last square of \eqref{eq:radial-form}
+in the variational formula for $C$ gives
+\[
+ C\le dd^*/4 + F\mathcal P F^* ,
+\]
+where $\mathcal P$ projects onto fine curls. Indeed one can vary
+$B-SA$ freely and then optimize over $dA$. On fine two-forms the
+positive scalar Laplacian $\Delta$ has spectrum in $[0,16]$,
+and $\Delta-dd^*$ is the coexact Laplacian. This follows at each
+frequency by wedging and contracting with the difference symbol.
+Thus $\mathcal P\le (I-(\Delta-dd^*)/16)^4$. Its right side,
+tested on $F^*e_p$, costs $48967/131072<0.38$ by the stencil sum.
+In particular the unconditioned scalar variance $1+v_0$ from
+Lemma~\ref{lem:radial-prior} also obeys this upper bound of $1.38$.
+
+For a middle face vector $y$ put
+$f=S_0^*d^*y$, $A=f/4$, $B=S_0A+d^*y/4$. The actual connector
+gradients permit this test with both blocks replaced by $S_0$.
+First add the incoming connector gradient to $B$ to keep the first
+mismatch exactly $d^*y/4$. Then cancel the total outgoing gradient
+by a second middle gradient with the prescribed values at retained
+sites and a matching fine gradient, as in Lemma~\ref{lem:radial-post}.
+Fixing both trees leaves the cost and $dB$ unchanged.
+Substitution in $2\langle y,dB\rangle-X^*PX$ gives
+\[
+ C\ge dd^*/4+J-N,\quad
+ J=d S_0(8I-\Delta)S_0^*d^*/16,\quad
+ y^*Ny=4\|S_0 B\|^2 .
+\]
+Here $d^*f=0$ since $S_0$ takes gradients to gradients.
+The finite checks give
+\[
+ J_{pp}=23/128,\quad |J_{pq}|\le5/128\ (p\ne q),\qquad
+ N_{pp}\le3043/131072 .
+\]
+For reproducibility use a unit face, $f_{16}=16S_0^*d^*e_p$ and
+$1024 B=16S_0 f_{16}+256d^*e_p$. The column $4096Je_p$ is
+$d(16S_0)(8I-\Delta) f_{16}$. Try all sixteen parities for the
+outgoing cost. The column of $J$ has coordinate offsets at most
+two on the middle lattice. The diagonal coexact test uses shifts
+of at most four between stencils of width three on the fine
+lattice. Thus side eight for the middle stencil calculation works
+also for middle side six and all larger periods. The upper and
+lower bounds leave a positive semidefinite difference from the
+lower test with diagonal at most $0.23$. Its off-diagonal entries
+have the same bound. Two distinct unit faces have at most one
+common link. Hence
+$|C_{pq}|\le1/4+0.04+0.024+0.23$, sufficient for
+\eqref{eq:connected-stencil}.
+
+\paragraph{A compact trial for one retained link.}
+We give the error argument so that no assumed Fourier quadrature
+accuracy enters the result. In within-cell tree gauge the block
+is exactly $S_0$. For any one level of tree-fixed links $A$,
+\begin{equation}\label{eq:connected-tree}
+ \|A\|\le30\|dA\|+3\|S_0A\|.
+\end{equation}
+There are seventeen free internal edges per cell. Each is a tree
+loop filled by moving one direction through at most three others.
+Hence $\|A_{\rm int}\|\le\sqrt{51}\|dA\|$.
+For each direction the eight crossing edges form a transverse cube.
+Their differences are plaquette curls plus differences of two
+internal edges. Across the cubes each internal edge occurs three
+times, once for each transverse direction. The Euclidean norm
+of the differences is at most
+$\|dA\|+\sqrt6\|A_{\rm int}\|$. Subtract the cube means and
+use the cube Laplacian gap two, by the eight sign characters.
+The repeated means have norm at most
+$\sqrt8\|S_0A\|+\|A_{\rm int}\|$ since each translated path
+contains one internal edge and one crossing. Adding these bounds
+gives \eqref{eq:connected-tree}. For $E=(X^*PX)^{1/2}$,
+Lemma~\ref{lem:radial-post} gives $\|dB\|\le\sqrt5 E$.
+Applying \eqref{eq:connected-tree} first to $B$ and then to $A$
+gives $\|B\|\le(30\sqrt5+1.5) E<69 E$ for $E>0$,
+and $\|A\|\le240 E$.
+
+The script proposes fields on retained side fifteen by a Fourier
+solve, centers them about the forced edge, pads by one retained
+cell on every side, rounds in units of $2^{-40}$ and sets the tree
+entries to zero. Write $Q=16S_0$, $m=16B-QA$, $t=16e_\ell-QB$.
+The two free residuals of the normal equations, multiplied by $64$,
+are
+\[
+ 64d^*dA-Q^*m,\qquad 16m-Q^*t.
+\]
+The one-cell padding contains their full support on the infinite
+lattice. The norms after restoring both scales are below
+$63\cdot10^{-8}$ and $2\cdot10^{-8}$. The check uses integer
+shifts and sums. With input magnitudes at most $2^{40}$ the
+row sums $32,32,2$ for the three operations $d^*d,Q,Q^*$
+keep all intermediate entries within signed 64-bit arithmetic.
+The squared sums use two signed-base limbs of 22 bits in batches
+of at most $2^{16}$ with arbitrary-precision recombination.
+
+Periodize by summing translates. Each entry has at most $6^4$
+preimages, so each residual norm increases at most $36$ times.
+Testing against the error in the minimizer bounds its middle
+curl norm by
+\[
+ (9/4)\cdot36(240\cdot63+70\cdot2)10^{-8}<0.013 .
+\]
+Direct integer sums of the periodized trial curl give maximum
+below $0.153$ and norm below $0.952$ for sides three through
+seventeen. Larger periods have the last two bounds without
+overlap. Permutations and translations give all retained links.
+
+Finally $\|C\|\le5$ by the same $\|dB\|$ bound, so
+$\sum_q C_{pq}^2\le5v_p$. The conjugation estimate in
+Lemma~\ref{lem:radial-post} changes the norm of the response
+column or of a covariance column by less than $10^{-5}$.
+For the latter use forcing $D^*e_p$ in place of $J$, of norm two
+and range at most four, and weight $e^{\eta d}$ in place of
+$e^{\eta d/2}$. This only doubles the exponent in both commutator
+bounds. Removing the diagonal leaves a normalized squared row at
+most $((\sqrt{5v_p}+10^{-5})^2-v_p^2)/(1.15v_p)<3.4$.
+This proves \eqref{eq:connected-stencil}.
+
+\subsection{The cost of two simultaneous changes}\label{sec:connected-wick}
+
+\begin{proof}[Proof of Theorem~\ref{thm:connected-pair}]
+The local limit in Lemma~\ref{lem:radial-post} holds jointly for
+any fixed finite list of faces. We first estimate a pair in this
+limit. Standardize the two curvatures by their own standard deviations.
+Write $a,b$ for their signed mean coefficients, $r$ for the correlation
+and $t\in\mathbb R^3$ for the thermal displacement. Their means
+are $at,bt$, and the cross covariance is $rI_3$. In particular
+$A=a^2+b^2\le M=0.052$ and $|r|\le0.48$.
+
+\paragraph{Radial moments.}
+Let $X,Y$ be independent standard three-color normals reweighted
+\emph{separately} by $e^{H(v|X|^2/2)}$ and the corresponding second
+factor, each normalized at zero mean. Use their respective limiting
+profiles from \eqref{eq:radial-profile}. For $s_0=0.35$ their
+even moments in every unit direction are at most
+$(2k-1)!!\,s_0^k$. For $k\ge7$ this follows from the domination
+by $22$ times a Gaussian in Theorem~\ref{thm:radial-gain},
+since $22<(4.45s_0)^7$. For $1\le k\le6$, spherical integration
+gives $\mathbb E|X|^{2k}/(2k+1)$ for the moment.
+Here are reproducible rational bounds on these integrals.
+Set $h_*(x)=x^7/(1+x^6)$. The limiting factor is between
+$\exp(-3.37h_*(x)-0.001(1+x))$ and
+$\exp(-3h_*(x)+0.001)$, by the width of the precision interval,
+Jensen and the bound on $E$ in \eqref{eq:radial-profile}.
+Use the two variance intervals $[1.15,1.27]$, $[1.27,1.38]$.
+For each interval bound radial integrals on $[0,6]$ by rectangles
+of width $1/1024$. In an upper rectangle use the right endpoint
+for the power of the radius, the left endpoint for the negative
+exponent and the smaller variance. Reverse these for the lower
+normalizer. The missing numerator tail is bounded by the integral
+of $r'^{14}e^{3-2r'^2}$ above six, at most
+$6^{14}e^{-69}/21<10^{-18}$. The largest ratio to the claimed
+moment bounds is below $0.964$. The script brackets $e^{-x}$
+for $0\le x<n=2^{32}$ by $(1-x/n)^n$ and $(1+x/n)^{-n}$,
+rounding outwards at each squaring. Rotational symmetry now bounds
+every even coordinate product by the corresponding independent
+Gaussian moment of variance $s_0$. An odd coordinate power
+makes the moment zero.
+
+\paragraph{The term linear in the correlation.}
+Up to a constant and a quadratic in $t$, the joint log is the
+logarithm of
+\begin{equation}\label{eq:connected-wick}
+ \Psi(r,t)=\mathbb E\exp\left[
+    \frac{(a-rb)X+(b-ra)Y}{1-r^2}\cdot t
+  + \frac{r}{1-r^2}X\cdot Y
+  - \frac{r^2}{2(1-r^2)}(|X|^2+|Y|^2)\right].
+\end{equation}
+This follows by dividing the shifted joint Gaussian density by
+the independent centered one. Subtract the log at $r=0$ and
+reverse the sign to get the mixed term, modulo the same low
+degrees. Thus the constant coefficient in $r$ cancels.
+Evenness at zero shift does not remove all odd powers of $r$.
+For instance if $g_i$ is the convolution of the $i$th mark with
+a standard Gaussian, direct differentiation of the original
+density at zero correlation gives the linear coefficient
+$-\nabla\log g_1(at)\cdot\nabla\log g_2(bt)$.
+
+Even after kinetic subtraction this coefficient need not vanish.
+For the point-mass limits and $ab\ne0$, along any axis the
+log convolution at positive shift $u$ is a constant minus
+$\gamma u^2/2$ plus $c u^{-10}+O(u^{-12})$, $\gamma,c>0$.
+Indeed complete the square with the factor $e^{-(4-d)x}$ as
+in Proposition~\ref{prop:radial-debit}. The remaining mark is
+$\exp((4-d)x/(1+x^6))$ evaluated at a Gaussian with mean
+a positive multiple of $u$. Its leading correction is positive
+and proportional to the inverse tenth power of the radius.
+Taylor expansion through first order on displacements less than
+half the mean length, with Gaussian tails outside, gives the
+stated expansion and its differentiated version, with error
+$O(u^{-13})$ after differentiation. The product of the two log
+derivatives therefore has a nonzero inverse-power correction.
+Real analyticity precludes its being quadratic on the thermal
+ball. A bound keeping the term linear in $r$ is essential for
+this interpolation.
+
+\paragraph{A fourth derivative bound.}
+For all these parameters and $|t|\le2$, we claim that the norm
+of the fourth tensor of the mixed log is at most
+\begin{equation}\label{eq:connected-pair-fourth}
+ 16 |r a b| A+240 r^2 A^2 .
+\end{equation}
+We include the scalar comparisons because this bound must hold
+for distant pairs as well as neighboring ones. Set $s=s_0$ in
+the following moment estimates only.
+
+First use a power series in $r$ for $|r|\le1/5$. Orient $t$ on
+one axis. Replace all coefficients of the exponent in
+\eqref{eq:connected-wick} by absolute majorants before expanding
+the exponential. After expectation, the moment comparison just
+proved bounds the coefficients by the Gaussian integral with the
+positive quadratic sign, absolute $a,b$, and nonnegative series
+variable $r$. Its value is
+\[
+ G\exp(U|t|^2/2),\qquad
+ b_0=sr/(1-r^2),\quad
+ G=((1-rb_0)^2-b_0^2)^{-3/2}.
+\]
+In fact $U$ is the quadratic form of
+$s\left(\begin{smallmatrix}1-rb_0&-b_0\\-b_0&1-rb_0\end{smallmatrix}\right)^{-1}$
+on $(|a|+r|b|,|b|+r|a|)/(1-r^2)$. In the sum and difference
+basis its two terms are
+\[
+ \frac{(|a|\pm |b|)^2}{2}
+        \frac{s}{(1\mp r)(1\mp(1+s)r)} .
+\]
+Thus $U$ is bounded coefficientwise by $A u$ with
+$u=s/((1-r)(1-r-sr))$. Keep the exact first coefficient
+$U'(0)=(4s+2s^2)|ab|$. Also $G'(0)=0$.
+
+Since $G\exp(2uM)<2$ at $r=1/5$, expanding the log about one
+gives the absolute series bound $-\log(2-G\exp(U|t|^2/2))$.
+For each even power of the radius its fourth tensor on the ball
+is bounded by the fourth axial derivative at two. This follows
+by expanding the squared radius along any unit direction, taking
+absolute coefficients and using the symmetric tensor identity
+of Section~\ref{sec:radial-proof}. Therefore the scalar majorant
+after differentiation is at most $A^2 K(G,u)$ with
+\[
+ K(G,u)=u^2\left(
+ \frac{3z}{(1-z)^2}
+ +\frac{24uM z(1+z)}{(1-z)^3}
+ +\frac{16(uM)^2 z(1+4z+z^2)}{(1-z)^4}\right),
+ \quad z=G e^{2uM}/2 .
+\]
+This is obtained by differentiating the series in $z$ four times
+in the displacement. For the linear coefficient use the exact
+$U'(0)$ before replacing $A$ by $M$ in the remaining positive
+series. Its bound is
+$|ab|A(4s+2s^2)\partial_u K(1,s)<16|ab|A$.
+For all higher coefficients together use
+$25 K(G,u)<156$ at $r=1/5$ and the factor $r^2$.
+All the series converge on a neighborhood of the indicated
+compact set by the strict inequalities.
+
+Next let $r$ denote the absolute correlation in $[1/5,0.48]$.
+We can use real fourth moments instead. In the denominator of
+\eqref{eq:connected-wick} evaluated at the real shift, Jensen
+gives a lower bound $e^{-3rb_0}$. In the numerator for the
+fourth moment of the coefficient of a unit shift, discard the
+nonpositive diagonal quadratic, then apply the same Gaussian
+moment comparison to the cross term and the linear forms.
+One may take the shift as the first axis and the unit direction
+in the first two axes. Taking absolute coordinate values of the
+direction preserves its norm. Under the comparison Gaussian,
+the variance of the linear form is bounded by $Au_*$,
+$u_*=s/((1-r)^2(1-b_0))$, and the shift of its mean by $2Au_*$.
+Using $|K_4|\le2m_4$ for the actual tilted form therefore
+costs at most $A^2 D(r)$ with
+\[
+ D(r)=2e^{3rb_0+2u_* M}(1-b_0^2)^{-3/2}u_*^2
+       (3+24u_* M+16(u_* M)^2).
+\]
+The subtracted log costs at most $A^2 D(0)$. The function
+$(D(r)+D(0))/r^2$ is convex in $\log r$, since its Laurent
+series has nonnegative coefficients. At the two endpoints it
+is bounded by $95$ and $220$, respectively. These and the two
+small-correlation inequalities are the rational checks in
+\path{wick} in the script. This proves \eqref{eq:connected-pair-fourth}.
+
+\paragraph{Summation and return to SU(2).}
+The third derivative vanishes at zero by evenness and is bounded
+by twice the fourth bound. The combined price thus costs a factor
+$32$. Write $W=e^{\eta\tau(\{p,q\},\ell)}$, $a=a_p^*$,
+$b=a_q^*$ and $R_{pq}=u_{pq}|\rho_{pq}|$. The three spanning
+trees give $W\le w_pw_q$ and $W\le\min(w_p,w_q)u_{pq}$.
+Use $2|r|a^3 b\le r^2 a^4+a^2 b^2$ and
+$A^2\le2(a^4+b^4)$. After weighting, the right side of
+\eqref{eq:connected-pair-fourth} costs at most
+\[
+ 488 R_{pq}^2 w_p a^4+8(w_p a^2)(w_q b^2)
+\]
+plus its transpose. Thus for unordered pairs the limiting
+row costs at most
+\[
+ 32\left(488\cdot3.4\cdot0.16^2\cdot0.82
+                +8\cdot0.82^2\right)<1300 .
+\]
+The single row now costs at most $32\cdot12\cdot0.16^2\cdot0.82<9$
+by \eqref{eq:radial-smooth}. To take the limit in both sums,
+the proof of Proposition~\ref{prop:radial-pair} gives the
+pointwise bound $C e^{-4\kappa D}$ before the tree weight,
+where $D$ is the three-anchor diameter. The remaining exponential
+after weighting pays both volume sums. Choose a fixed cutoff
+making the two tails below $50$ and $1/2$, respectively,
+using \eqref{eq:radial-global} for the single row. Inside the
+cutoff use joint local convergence on the finitely many relative
+positions as in Theorem~\ref{thm:radial-gain}, allowing the same
+two errors again. This fixes the coupling threshold before the
+volume. The lower bound on $I(H)$ finishes the comparison.
+\end{proof}
+
+\subsection{The fifth cumulant of the periodic correction}
+\label{sec:connected-harmonic}
+
+We compute what is left in the first marginal. Here $L=4h$,
+$N=L^4$, $\delta=16/N$, $\nu=1+v_0$ and $\epsilon=\delta/\nu^2$.
+There are $6/\delta$ middle faces. The scalar $\nu$ refers to the
+\emph{first marginal}, before the last field is fixed. It is
+independent of the plane by symmetry of the translated linear
+flux. It can depend on $L$.
+
+\paragraph{The mixing law.}
+In the proof of Lemma~\ref{lem:radial-prior} the perpendicular
+variables map to the harmonic subspace by wedging with $a$ and
+rotating by $n\times$. Per perpendicular component, up to a
+constant factor the Gram matrix in the chart $a_1=1$ is
+$|a|^2 I-a'a'{}^*$, $a'=(a_2,a_3,a_4)$. Its determinant is
+$|a|^4$. Thus integrating the six perpendicular coordinates
+gives density proportional to $|a|^{-4}\,d^3a'$. This is precisely
+the surface Jacobian of $a\mapsto a/|a|$ on the corresponding
+patch of the three-sphere, by differentiating the map. Joining
+the largest-coordinate charts gives the uniform direction
+$\hat a$ modulo sign. The color direction $n$ is independently
+uniform on the two-sphere. All center signs give the same answer.
+
+For plane $ij$, the diagonal entry of projection onto
+$\hat a\wedge\mathbb R^4$ is
+$U=\hat a_i^2+\hat a_j^2$, by contraction with $\hat a$.
+It is uniform on $[0,1]$ since a uniform direction can be
+obtained by normalizing four independent normals and the two
+pairs have independent exponential squared lengths of equal rate.
+The covariance of the observed plaquette in the limiting
+mixture is therefore
+\[
+ \nu I+\delta U(I-nn^*).
+\]
+The factor $16$ in $\delta$ is the square of the sum of the
+flux weights. For evaluation at a fixed ray, let $t$ be its
+direction cosine with $n$, uniform on $[-1,1]$. Write
+$\mathbb E_\star$ for expectation over $U,t$ with the density
+at zero included, i.e. reweight by $(1+\delta U/\nu)^{-1}$
+and divide by its expectation. Inverting the covariance gives
+\begin{equation}\label{eq:connected-profile}
+ a_\infty(x)=x/\nu-\log\mathbb E_\star e^{\epsilon x Z_\delta},
+ \qquad Z_\delta=\frac{U(1-t^2)}{1+\delta U/\nu}.
+\end{equation}
+This limit is taken at fixed side first.
+
+At $\delta=0$, integration of $(1-t^2)^k$ by parts gives
+$\mathbb E Z_0^k=2^k k!/((k+1)(2k+1)!!)$. The first five
+cumulants, from differentiating the log, are
+\[
+ \frac13,\quad \frac1{15},\quad \frac2{189},\quad
+ -\frac2{675},\quad -\frac{104}{31185}.
+\]
+Each changes by $O(\delta)$ with the indicated tilt of the
+base law. Put
+\[
+ A_h=\frac{104}{31185\cdot120}\epsilon^5,\qquad
+ R_\infty=a_\infty-P_{4,\infty}.
+\]
+As $h$ grows, $R_\infty/A_h\to x^5$ with all fixed derivatives
+on compact intervals. In particular this signal is of order
+$L^{-20}$. The factor of $\beta$ enters through the thermal
+argument $x=\beta y$, with a finite-coupling error estimated below.
+The fourth cumulant has the sign needed for a positive quartic
+term in the action. Uniformly for $x\ge0$, at large $h$,
+\begin{equation}\label{eq:connected-tail}
+\begin{gathered}
+ |R_\infty(x)|\le C\delta^5 x^5,\qquad R_\infty(x)\le C\delta x,\\
+ P_{4,\infty}(x)\ge (1/\nu-C\delta)x+c\delta^4 x^4 .
+\end{gathered}
+\end{equation}
+Here and below $c,C$ denote positive absolute bounds which may
+change between estimates. For the first bound use Taylor's
+integral remainder. At every real tilt the fifth log derivative
+in the tilt parameter is a cumulant of a variable in $[0,1]$.
+For the polynomial bound absorb the negative quadratic and cubic
+in $\epsilon x$ into half the positive quartic plus a constant
+times $\epsilon x$. The second bound follows since
+$a_\infty(x)\le x/\nu$.
+
+For a compact U(1) Wilson law at fixed side, the corresponding
+central angle variables have no commutator. In the same seam
+coordinates the four periods drop out of every curl exactly.
+The remaining deviations have full rank at the flat connection
+after removing those periods, and their scaled limit is the exact
+Gaussian curl by the deviation bound and dominated convergence.
+A nonzero integer flux through a coordinate plane costs positive
+action at fixed $L$ by Cauchy--Schwarz on the principal angles
+and $1-\cos t\ge 2t^2/\pi^2$. The linear first noise is again
+Gaussian. Thus the precision mixture in \eqref{eq:connected-profile}
+collapses to a point and this fifth-order term vanishes. The
+effect measured here distinguishes the groups by their periodic
+zero modes. The heat smoothing estimates themselves require
+no non-Abelian running.
+
+\paragraph{A quantitative joint limit.}
+We give error details because compact convergence with an
+unspecified order of limits would not prove
+Theorem~\ref{thm:connected-physical}. Set $M=L^{32}$,
+$g=\log\beta\ge e^M$. All the following comparisons hold
+uniformly on this range. First, for any fixed $C_0$,
+\begin{equation}\label{eq:connected-compare}
+ \sup_{0\le x\le C_0 L^{24}} |a(x)-a_\infty(x)|
+       \le e^{-cM}.
+\end{equation}
+The same bound holds for derivatives of any fixed order on $[0,3]$,
+with possibly smaller $c$.
+
+To see this, repeat the short-torus comparison of
+\eqref{eq:radial-short}, keeping only
+$\beta^{-1/4} e^M\le r\le e^{-M}$ in the aligned chart.
+In the radial upper bound there, use $a_{\rm rad}=c\beta/L^4$.
+Below $a_{\rm rad}^{-1/4}$ the mass costs $O(a_{\rm rad}^{-3})$.
+Elsewhere up to $1/2$ each unit of $\log r$ costs the same
+bound, and the part above $1/2$ costs this bound in total.
+Hence the omitted relative mass is at most
+\[
+ C e^{C L^3\log L}(1+M+\log L)/g+e^{-c g^{12}} .
+\]
+The second term allows for the large-plaquette cutoff in that
+proof, since the elementary small-link lower bound costs
+$e^{O(L^4 g)}$ in the reciprocal. The polynomial $L^{12}$
+from the radial integral is absorbed in the first exponential.
+
+On the central interval take $\|A\|+|u|\le L^{25}$, with the
+scaled seam coordinates of Lemma~\ref{lem:radial-prior}. Indeed
+the deviation and commutator bounds there imply
+\[
+ \beta S\ge c(L^{-10}\|A\|^2+L^{-2}|u|^2).
+\]
+For the limiting quadratic integrand one can take the same
+bound by passage to the limit at fixed $L$. The log Haar
+Jacobians are bounded above after extracting their constants
+and the central radial factors are bounded. The relative loss
+is at most $\exp(-c L^{40}+C L^4\log L)$ by Gaussian integration
+and the lower determinant bound. The common radial measure is
+$dr/r$. The constraint $|w_i|\le r$ changes the limiting box
+$|a_i|\le1$ by slivers of width at most $C L^{50}e^{-4M}$.
+Even a bound by the volume of the truncated domain costs only
+$e^{O(L^4\log L)}$ in estimating these slivers. The error in
+the scaled curvature from the central chart is bounded by a
+fixed polynomial in $L$ times
+$r+\beta^{-1/2}r^{-2}\le 2e^{-M}$. This follows by expanding the
+two ordered products for the commutator before multiplying by
+the inverse products, and the four deviations on each face.
+The action and the relative Haar factors have errors of the
+same form. These uniform comparisons can be integrated over
+the common radial interval and divided by its length in log
+coordinates. This proves an absolute error $e^{-cM}$ for
+normalized averages of bounded tests of the indicated coordinates.
+
+For the marginal density put the observed patch off the seam.
+Integrate three link noises around their unit centers, evaluating
+the fourth by the exact product constraint. The last kernel
+divided by $\beta^{3/2}$ is uniformly bounded, including at a
+zero center. In fact integration over a cap of radius
+$\beta^{-1/2}$ about a maximizer gives this bound directly.
+It holds also in a fixed complex neighborhood of $[0,3]$ in $x$.
+Use the unit quaternion with components
+$1-x/\beta,\sqrt{2x/\beta-x^2/\beta^2}$ along the ray.
+Its real part as a complex vector has norm $1+O(1/\beta)$ by
+the bilinear unit identity. Real unit multiplications preserve
+this bound and the two branches agree after averaging by
+conjugation. On the central set the four center lengths tend
+uniformly to one. Truncate the three scaled noise logs at
+$L^{25}$ using the Gaussian angle bound. The radial normalizer
+after removing its maximum is a constant times
+$(4\beta |M_{\rm link}|)^{-3/2}(1+O(\beta^{-1}))$ for
+$|M_{\rm link}|\ge1/2$. This follows by the substitution
+$u=1-\cos t$ with radial density proportional to
+$\sqrt{u(2-u)}\,du$, expanding $\sqrt{2-u}$ on $[0,1]$.
+The ordered product, the translated centers and the Haar factors
+on the cutoff hence give the Gaussian density with absolute
+error $O(\operatorname{poly}(L)/\sqrt\beta)$ in this calculation.
+In this assertion the centered Gaussian kernel and its first
+derivatives are bounded on the real domain and the fixed complex
+tube. The limiting real density divided by its value at zero is
+at least $e^{-C_0 L^{24}}$. Taking ratios and logs therefore
+preserves the claimed accuracy. On a sufficiently small fixed
+tube about $[0,3]$ the mixture has modulus bounded below, by
+the precision interval in \eqref{eq:radial-mixture}. Cauchy's
+formula gives the derivative assertion.
+
+\paragraph{Uniformity over the tilted subsets.}
+We next compare all the terms of \eqref{eq:connected-log} for
+$zR$ with their Gaussian versions with $zR_\infty$. The
+polynomial lower bound persists for $P_4$ by
+\eqref{eq:connected-compare}, with linear coefficient at least
+$0.65$. In the exact last-link formula Jensen gives $a(x)\le4x$
+on the full group interval, since the real cosh is at least one.
+Consequently
+\[
+ R(x)\le C\delta^{-4/3},\qquad
+ \exp(z\sum_{p\in S}R_p(x_p))\le\exp(C L^{28/3}).
+\]
+The first bound optimizes a linear term minus $c\delta^4x^4$.
+The Gaussian tag satisfies the same bound. These coarse bounds
+will be used only for comparing the integrals.
+
+Use both exact trees of Lemma~\ref{lem:radial-post}. Cut the
+unmodified posterior at maximum scaled principal link log
+$L^{12}$. Its discarded probability is at most $e^{-cL^{24}}$
+by the rooted exponential moments, the chord comparison and a
+union bound. The Gaussian has the same tail by the gap and
+bounded forcing. The relative derivatives of the last kernel
+through order four have bounded second moments under the two
+reference measures, as in that lemma. Thus the omitted weighted
+moments cost at most $e^{-c'L^{24}}$ by Cauchy--Schwarz.
+On the cutoff compare the two unnormalized densities in the
+same scaled coordinates, up to a constant independent of the
+coordinates and the displacement. Their ratio differs from one
+by $O(\operatorname{poly}(L)/\sqrt\beta)$. Indeed each of the
+$O(L^4)$ terms in the action admits the quadratic expansion of
+\eqref{eq:radial-form} there, with the radial normalizer estimate
+above and the log Haar Jacobian. The cut mass comparison fixes
+the common normalization for probabilities. Each actual $x_p$
+differs from the quadratic middle energy by
+$O(\operatorname{poly}(L)/\sqrt\beta)$ and is at most $C L^{24}$.
+Use \eqref{eq:connected-compare} and the polynomial derivative
+bounds for the limiting profile there.
+
+For the derivatives at a base field, insert the relative kernel
+jets at that field before cutting. They differ from their
+Gaussian counterparts on the cutoff by
+$O(\operatorname{poly}(L)/\sqrt\beta)$, by the same expansion
+with up to four additional ordered unit rotations at one link.
+The scaled rotations tend to translations, and product terms
+of degree at least two in the scaled increments in the log
+coordinate carry a factor $\beta^{-1/2}$. This keeps the contact
+terms until the comparison is made. The normalization uses
+the jets of both numerator and denominator. For the limiting
+tilted integral Jensen and \eqref{eq:connected-tail} give the
+lower bound $e^{-C|S|\delta^5}$ by the uniform tenth moments.
+The actual value has the same positive lower bound up to the
+comparison error. This justifies taking the four log derivatives.
+Use the same comparison at zero for the kinetic subtraction.
+The scaled character tends to $|t|^2/2$ and the thermal chord ball
+differs in log radius from two by $O(1/\beta)$, which can be
+absorbed by using the fifth Gaussian derivative on a slightly
+larger ball. The estimate for that derivative follows from the
+same relative moment argument.
+
+The same estimates hold with one $z$ derivative. On the full
+group $|a(x)|\le C+4x$ by the cap bound, the lower bound on
+the marginal at one and Jensen. Thus the inserted sum of
+remainders is bounded in every fixed moment of the unmodified
+posterior by $C_k|S|$, since each $x_p$ has uniform fixed
+moments in the rooted chart and the coefficients of $P_4$
+are bounded. Use H\"older on the discarded set, reserving
+one moment factor for the insertion. On the cutoff the new
+sum and its comparison error cost at most polynomial factors
+in $L$ in the preceding estimates. This also controls the
+derivative of each log denominator.
+
+Thus each price before summing subsets has comparison error
+at most $e^{-cL^{24}}$ after a possible decrease of $c$.
+Even after inversion and all tree weights the total error is
+at most
+\[
+ 3^{6/\delta}\exp(C\eta L^5-c L^{24})=o(\delta^k)
+ \qquad\text{for every fixed }k.
+\]
+There are three choices per face in a nested pair of subsets,
+and each tree has $O(L^4)$ edges of length $O(L)$.
+This establishes a simultaneous comparison on the original
+compact group without truncating the interpolation.
+
+\subsection{Summing simultaneous changes of the original remainder}
+\label{sec:connected-forest}
+
+\begin{proof}[Proof of Theorem~\ref{thm:connected-physical}]
+It remains to price the Gaussian terms. Use a superscript $G$
+for this calculation. Under the conditional law the thermal
+plaquette vectors have the form $X_i=b_i t+Z_i$, with
+$\mathbb E Z_i Z_j^*=C_{ij}I_3$. The spatial estimates needed
+here are
+\[
+ \sup_i\sum_j u_{ij}|C_{ij}|+\sum_i w_i |b_i|\le K_0
+\]
+for a finite absolute constant. Indeed the conjugation argument
+of Section~\ref{sec:connected-stencil} holds also at $4\eta$,
+giving the assertion by Cauchy--Schwarz and polynomial ball
+growth. We do not need $K_0$ to be close to one.
+
+\paragraph{The term with one face.}
+Uniformly in $z\in[0,1]$ the single log change divided by $A_h$
+converges, with four derivatives in its mean, to $-z$ times the
+Gaussian average of $x^5$, evaluated with the current $v_p$.
+More precisely the difference tends to zero uniformly on the
+compact range of means and variances in use, also with one
+$z$ derivative. For the exponential
+minus one use \eqref{eq:connected-tail} to dominate the divided
+difference and its $z$ derivative by $C x^5 e^{C\delta x}$.
+Differentiate the translated
+Gaussian, then use dominated convergence and the log identity.
+Writing $r$ for the mean length, the average is
+\begin{equation}\label{eq:connected-heat}
+ \frac{r^{10}+55v r^8+990v^2r^6+6930v^3 r^4
+              +17325v^4r^2+10395v^5}{32}.
+\end{equation}
+This follows by applying $e^{v\Delta/2}$ to $r^{10}/32$,
+using $\Delta r^k=k(k+1)r^{k-2}$ in three colors.
+For $r\le0.34$ and $0\le v\le1.38$ its fourth tensor has norm
+at most $16200$ by the axial calculation for positive radial
+powers. Passing to $t$ supplies $b_p^4$, including on the error.
+Evenness controls the third derivative by twice the fourth
+as before. Thus
+\[
+ \dot C_1^G(z;R_\infty)/A_h
+ \le 32\cdot 16200\cdot 0.17^2\sum_p w_p b_p^2+o(1)
+ \le 15000+o(1).
+\]
+In the input price take the axial derivatives at radius two.
+The compact comparisons, including the thermal log coordinate
+change, give
+\begin{equation}\label{eq:connected-floor}
+ I(R)/A_h\longrightarrow
+ \frac6{32}\big(8\cdot720\cdot 2^7+16\cdot5040\cdot 2^6\big)
+ =1105920 .
+\end{equation}
+Here the upper bound follows from the same positive radial power
+calculation. The limiting change also has a nonzero fourth
+derivative at zero on at least one translated face, by the
+nonzero infinite-volume $b_p$ in Proposition~\ref{prop:radial-debit}
+and the positive quartic in \eqref{eq:connected-heat}. These
+quartics have the same sign at $z=1$.
+
+\paragraph{Connected higher orders.}
+For a constant $K$ independent of $h,n,z$, we claim
+\begin{equation}\label{eq:connected-orders}
+ \dot C_n^G(z;R_\infty)\le (K n^3\delta^5)^n,\qquad
+                   2\le n\le 6/\delta .
+\end{equation}
+We give the derivative count. On the specified $n$ vertices
+weaken each off-diagonal covariance by a variable $s_{ij}$.
+Apply the finite forest formula to the negative log of the
+expectation of the product of the marks
+$f(X)=\exp(zR_\infty(|X|^2/2))$,
+using \cite[Theorems III.1 and IV.5]{abdesselam-rivasseau-forest}.
+At a forest evaluation the multiplier between two vertices is
+the minimum edge parameter on their path, or zero between
+components. With unit diagonal this matrix is the integral from
+zero to one of the block indicators of connectivity above the
+integration level. Hence the weakened covariance is positive
+semidefinite and has operator norm at most five, by the same
+compression applied to $5I-C$. One can add $\xi I$, $0<\xi<1$,
+to the covariance before this calculation. Extend the smooth
+log from a neighborhood of the compact forest evaluations to
+the cube by a smooth cutoff supported in the positive definite
+domain. Only values and derivatives on the forest evaluations
+are used. All bounds below allow norm six, so one can pass to
+$\xi=0$ by dominated convergence.
+
+At separated components the log is additive, identically in
+the within-component parameters. Thus a forest with two
+nontrivial components gives zero. A single tree is independent
+of isolated vertices after the edge derivatives. Inversion over
+subsets cancels every tree missing a vertex, including the
+single-vertex terms. This leaves trees spanning all $n$ vertices.
+Each tree edge differentiates once. On the expectation inside
+the log this inserts
+\[
+ C_{ij}\sum_{\alpha=1}^3
+ \partial_{X_{i\alpha}}\partial_{X_{j\alpha}} .
+\]
+This is Gaussian integration by parts in an off-diagonal
+covariance entry \cite[Theorem~1]{connected-price}. With the
+mean translated into the marks they are smooth bounded functions
+for each fixed $h,z$, by the positive quartic or $z=0$.
+There is no diagonal factor $1/2$. Each of $m=3,4$ readout
+derivatives brings a vertex factor $b_i$ and a directional
+derivative. The kinetic subtraction is quadratic here, so gives
+zero in these orders.
+
+For clarity, the following bound applies at a real vector $X$
+to any $d\ge1$ ordered unit derivatives of a mark:
+\[
+ |\nabla^d f(X)|\le C^{d+1} d!\,\delta^5
+   (1+|X|)^{10+d}\exp(C\delta |X|^2).
+\]
+Use Cauchy on a complex ball of radius $c/(1+|X|)$, subtracting
+one. The energy changes by a bounded amount. In a fixed narrow
+strip about the positive ray the log in \eqref{eq:connected-profile}
+is regular since after tilting by the real part its remaining
+expectation is within $1/2$ of one. Its fifth derivative costs
+$C\epsilon^5$ there. Taylor's integral bound and the polynomial
+lower bound used in \eqref{eq:connected-tail} hold in modulus
+for the remainder and in real part for the polynomial, respectively,
+allowing an additive constant in the latter. Indeed the real
+part of the fourth power has leading coefficient one at bounded
+imaginary part. This gives the stated estimate for $f-1$ before
+differentiation. The three coordinate Cauchy estimates cost at
+most another constant to the power $d$. For $d=0$ use just
+$e^{C\delta |X|^2}$ on the real slice.
+
+Include one additional derivative in $z$. In the expectation
+which it hits, replace one of the $n$ factors by
+$R_\infty f$. The same positive-order derivative bound holds
+for this factor by Cauchy with $|R_\infty|\le C\delta^5(1+|X|)^{10}$
+on the indicated ball. Even at order zero we may charge the
+extra power ten and omit its small factor if unnecessary.
+At $z=0$ the replacement has polynomial growth and the one-sided
+derivative follows by domination with \eqref{eq:connected-tail}.
+The forest interpolation may equally be applied to the
+$z$ derivative of the log, so no negative tilts are used.
+
+Differentiate the log by partitions of the $k=n-1+m+1$ slots.
+A partition into $j$ parts has factor $(j-1)!$ and $j$ normalized
+expectations. The total combinatorial factor is bounded by
+$2^k k!$ by ordering the parts and cutting a permutation.
+In a part with $l$ vertex derivatives counted with multiplicity,
+the expectation for each choice of insertion costs, apart
+from the displayed derivative
+constants, factorials, and powers of $\delta$,
+\[
+ C^{1+l}(1+l)^{l/2}.
+\]
+Indeed the reciprocal normalizer costs $e^{Cn\delta^5}$ by
+Jensen. The factor $e^{C\delta\sum_i |X_i|^2}$ has bounded
+second moment since $n\delta\le6$ and the covariance norm is
+at most six. For the extra powers ten per touched vertex,
+absorb them in $C$ per vertex times a small fixed Gaussian
+exponential on just those vertices. Its fourth moment costs at
+most $C^{l+1}$, by diagonalizing the compressed covariance, with
+bounded means. For the remaining $l$ factors, H\"older and
+the single-coordinate moments of order $4l$ cost
+$(C\sqrt{1+l})^l$. None of these estimates assumes independent
+curls.
+
+There are $2(n-1)+m\le2n+2$ vertex derivatives in total. Every
+vertex is touched at least once, giving $\delta^{5n}$. The
+moment factors cost at most $C^n n^n$. The product of derivative
+factorials costs at most another $C^n n^n$, since each touched
+vertex saves one factor in $d!\le (2n+2)^{d-1}$.
+The partition count costs at most $C^n n^n$. Color choices
+and the at most $n^5$ assignments of the insertion and readout derivatives
+are absorbed in $C^n$.
+
+Finally retain one factor $|b_i|$ and bound the others by one.
+Attaching the readout there gives a spanning tree whose length
+dominates the minimum in the price. Sum its edge factors
+$u_{ij}|C_{ij}|$ from the leaves to the root and then $w_i |b_i|$
+at the root, for a cost at most $K_0^n$. The number of labeled
+trees divided by $n!$ is at most $e^n$ by the tree code and
+$n!\ge(n/e)^n$. The division is valid since the original sets
+are unordered and distinct. This proves \eqref{eq:connected-orders}.
+
+For $13824K\delta^2\le1/2$ the sum of these bounds for $n\ge2$
+is at most $8192 K^2\delta^{10}$. Indeed keep two powers of
+$K\delta^5$, use $n^6\le64^n$, and bound each of the remaining
+$n-2$ factors by $216K\delta^2$. The sum is $o(A_h)$. Adding
+the single row and the compact comparison errors proves
+the derivative bound, since $64\cdot15000<1105920$.
+Integration from zero to $z$ proves the finite-change
+bound in \eqref{eq:connected-gain}.
+\end{proof}
+
+\subsection{Matching the measured slope still changes the question}
+\label{sec:connected-slope}
+
+Set $d=a'(0)$ at the actual coupling and volume, and let
+\[
+ Q_d=dx+\frac{P_4-dx}{1+x^6},\qquad
+ R_d=a-Q_d=R+(P_4-dx)\frac{x^6}{1+x^6}.
+\]
+This eliminates the order-one shoulder. It still leaves a larger
+signal than the one in \eqref{eq:connected-floor}.
+
+\begin{proposition}[Slope matching, analytic]\label{prop:connected-slope}
+In the range of Theorem~\ref{thm:connected-physical}, as $h\to\infty$,
+\[
+ \frac{R_d(x)}{\epsilon^2}\longrightarrow
+       -\frac{x^8}{30(1+x^6)},\qquad
+ \frac{C_1(R_d)}{I(R)}\longrightarrow\infty .
+\]
+The first convergence holds on thermal compact sets with four
+derivatives. The second assertion concerns the full unmasked
+change, with the original Taylor remainder as input price.
+\end{proposition}
+
+\begin{proof}
+The first assertion follows from the second cumulant in
+\eqref{eq:connected-profile} and \eqref{eq:connected-compare}.
+For the second it suffices to keep one face. We justify passage
+under the normalized integral also for this completion, since
+its behavior at large $x$ is different. In the Gaussian calculation
+$Q_{d,\infty}\ge x/\nu-C\delta x$ by the polynomial bound and
+the formula for $d$. Thus $R_{d,\infty}\le C\delta x$, and its
+absolute value divided by $\epsilon^2$ is bounded by
+$C(x^2+x^5)$ by \eqref{eq:connected-tail} and the coefficients
+of $P_{4,\infty}$. The single log change divided by $\epsilon^2$
+therefore tends, with four derivatives, to $z$ times the translated
+Gaussian average of $x^8/(30(1+x^6))$, uniformly for $0\le z\le1$.
+
+Here are tail estimates for returning to SU(2). We still have
+$Q_d\ge0.65x$ and $a\le4x$. For $x>g^2$, $g=\log\beta$, use
+$e^{zR_d}\le1+e^{R_d}$. The first term has a rooted Gaussian
+tail since an energy greater than $g^2$ forces a link to have
+scaled chord greater than $c g$. For the second, the first prior
+marginal cancels $e^a$ exactly, leaving the value of its density
+at one times $e^{-Q_d}$. Bound the last kernel and the reciprocal
+conditional normalization crudely by $\exp(C L^4g)$. The kernel
+upper bound follows link by link from the cap bound, and the
+denominator lower bound by restricting both lattices to links
+within $\beta^{-1/2}$ of one in the original normalized Wilson
+integral. Relative kernel derivatives cost at most fixed powers
+of $\beta$, by differentiating the bounded group exponent.
+The marginal at one costs at most $C\beta^{3/2}$. These losses
+are absorbed by $e^{-0.65g^2}$. For $x\le g^2$ but some scaled
+link log greater than $g^2$, the rooted cost $e^{-c g^4}$ absorbs
+even $e^{4g^2}$.
+
+On the remaining domain we can compare the unmodified posterior
+with its Gaussian on the larger log cutoff $g^2$, with errors
+$O(\operatorname{poly}(g,L)/\sqrt\beta)$ as above. For use
+between the two cutoffs we need an upper bound on the actual
+$a$ there. For $x\le g^2$ it satisfies
+\[
+ a(x)\le 1.05x+C .
+\]
+Indeed on a fixed patch of the original Wilson prior all the
+fine links in a local tree frame can be restricted to a fixed
+thermal ball with probability at least $1/2$, by the single-face
+moments and filling the finitely many loops. On this event the
+four kernel centers are within $C/\sqrt\beta$ of one. In these
+frames choose the four oriented links near equal quarter powers
+of the desired holonomy of angle $\theta$. The density is radial
+also after averaging the local frame by a common conjugation.
+Integrate three links on balls of radius $\beta^{-1/2}$ and
+solve for the fourth in product order. Each normalized density
+is at least
+\[
+ c\beta^{3/2}
+ \exp(-4\beta(1-\cos(\theta/4))-C\sqrt x-C)
+\]
+by the chord triangle inequality and the angle normalizer.
+The three ball volumes leave a density of order $\beta^{3/2}$
+times the exponential product. Now
+$16\beta(1-\cos(\theta/4))=(1+o(1))x$ uniformly here.
+Use the previous upper bound on the density at one and absorb
+the square root to obtain the assertion.
+
+It follows that $e^{zR_d}\le C e^{0.40x}$ in this last comparison.
+A power strictly larger than one remains integrable uniformly
+since $0.40<1/1.38$ and the middle Gaussian energy is half the
+squared length. The difference between the two energy coordinates
+is $O(\operatorname{poly}(g,L)/\sqrt\beta)$. H\"older therefore
+pays for the relative jets and the Gaussian probability of leaving
+the smaller log cutoff $L^{12}$. Inside it
+\eqref{eq:connected-compare} and the actual polynomial coefficients
+give an exponentially small \emph{relative} error in the tilted
+factor. The same comparison applies if the log derivative in
+$z$ is inserted, since $|R_d|\le C(1+x)$ there and on the
+group $|a|\le C+4x$ by the density upper bound and Jensen.
+This proves the single-face limit along the actual interpolation.
+
+Take a translated face with nonzero limiting $b_p$ from
+Proposition~\ref{prop:radial-debit}. The Gaussian average of the
+profile is real analytic in the shift and grows quartically
+along an axis. Indeed $x^8/(1+x^6)=x^2-x^2/(1+x^6)$, with the
+subtracted term bounded. Its third derivative cannot vanish
+throughout the ball. The endpoint extracted output thus costs
+at least $c\epsilon^2$ for this face, whereas
+$I(R)=O(\epsilon^5)$. This proves the proposition.
+\end{proof}
+
+This obstruction concerns the proposed \emph{denominator}.
+A comparison with $I(R_d)$ would measure the modified split
+and would have to track $Q_d-P_4$ as well. Recombining those two
+parts in the integrand restores $R$ exactly.
+
+\subsection{The remaining connected estimate}\label{sec:connected-open}
+
+\paragraph{Orders for the completed change.}
+For $H$ one can still bound the Gaussian order $n\ge2$ by
+$(K' n^3)^n$, uniformly on all periods, for $C_n^G(zH)$, $0\le z\le1$.
+To see the cost of the missing small parameter, use the forest
+argument above with the relative derivatives of $f=e^{zH}$.
+On a complex energy disk of small fixed radius about each real
+$x\ge0$, the variation of $H$ is bounded uniformly. This follows
+by tilting the precision mixture at $x$ and using the fixed
+distance to the poles of the rational part. Thus
+\[
+ |\nabla^d f(X)|/f(X)\le C^{d+1}d!(1+|X|)^d .
+\]
+Use the common normalized tilted law for every part of the log
+derivative. Its density relative to the weakened Gaussian is
+at most $e^{Cn}$ by Jensen, \eqref{eq:radial-profile} and the
+bounded variances. Consequently the $l$th moment of
+$1+\max_i|X_i|$ has $l$th root at most $C\sqrt{n+l}$ by
+integrating the tail $\min(1,Cn e^{Cn-c r^2})$. This replaces
+the moment estimate in \eqref{eq:connected-orders} with the same
+power of $n$ but no gain per vertex. Such a bound is insufficient
+for summing orders.
+
+For each fixed $n$, at finite coupling one can transfer the
+limiting bound with arbitrary positive slack at rate
+$\eta_n=\min(\eta,4\kappa/n^2)$. In the proof of
+Proposition~\ref{prop:radial-pair} cut the longest edge of a
+minimum spanning tree on $n+1$ anchors. The distance between
+the two parts is at least the edge length by minimality, hence
+at least $D/n$ for diameter $D$. The product-law log is additive
+across the cut, so its connected derivative vanishes by inversion
+or lack of a readout. For fixed $n$, Jensen and the same rooted
+moment bounds control all subproduct denominators. Thus the
+cost before weighting is at most $C_n' e^{-8\kappa D/n}$.
+Use $\tau\le nD$ and sum the tail before taking the local
+limit. There is no rate loss at $n=3$. The dependence on $n$
+of the finite-coupling thresholds and the reduced rates precludes
+a conclusion about their infinite sum.
+
+\paragraph{Why an absolute chain comparison fails.}
+The covariance has a signed local constraint. Each face belongs
+to four elementary three-cubes. The remaining five faces in
+each cube are disjoint from the five in each of the others
+for these periods. The oriented sum on a cube is zero, because
+the field is a curl. Taking covariance with the chosen face gives
+\[
+ \sum_{q\ne p}|C_{pq}|\ge 4v_p,\qquad
+ \sum_{q\ne p}|\rho_{pq}|\sqrt{v_q}\ge 4\sqrt{v_p}.
+\]
+At zero shift the normalized quadratic Hermite insertion
+$\mathbb E_f(X_1^2-1)$ for the standardized single mark at $z=1$
+has magnitude at least $0.65$ by the radial moment estimate.
+Consequently the nonnegative matrix with entries
+$|\rho_{pq}|\,|\mathbb E_{f_q}(X_1^2-1)|$ maps $\sqrt v$ to at
+least $(13/5)\sqrt v$ componentwise. Iterating gives growth
+$(13/5)^k$ for unrestricted absolute paths. This rules out
+summing that particular majorant. It does not show divergence
+for distinct connected supports. For example, with a purely
+quadratic mark $-\lambda |X|^2/2$, $\lambda>0$, the exact
+negative log is instead
+\[
+ \tfrac32\log\det(I+\lambda C_S)
+ +\tfrac{\lambda}{2}|t|^2 b_S^*(I+\lambda C_S)^{-1}b_S .
+\]
+Diagonalization proves this even for a singular covariance.
+Its extracted higher derivatives vanish. Retaining such signed
+resolvents for the nonlinear marks is a separate problem.
+
+\paragraph{Decision and scope.}
+For completed changes a sufficient remaining estimate, using the
+new single and pair bounds, is
+\begin{equation}\label{eq:connected-missing}
+ \sum_{j\ge3} C_j(H)\le (139/512) I(H)-1410 .
+\end{equation}
+This places the maximum over links inside the sum over orders,
+which suffices also for a single common readout.
+Even with the previous single budget, $11I(H)/512-1400$
+would suffice on the right. Replacing $139/512$ by any fixed
+$q<1$ in \eqref{eq:connected-missing} gives the corresponding
+weaker target. The triple is the first order without a small
+quantitative price. For the original remainder the all-subset
+bound \eqref{eq:connected-gain} instead pays a signal that
+vanishes with the volume. At fixed large $\beta$ the bulk
+finite-coupling contribution may dominate it. No comparison
+here bounds that contribution relative to its own input over
+all volumes.
+
+The object changed in this calculation is the specified sum of
+one-face marginal tags in the actual density. The residual
+interaction $-\log W_1-\sum_p a_p$, with its chosen vacuum
+convention, stays inside the same integrals. The definitions
+preserve ordered traces, all winding sectors, the kernel
+normalizers and Haar measure. Only on the restricted cycle does
+the kinetic tensor reduce to a scalar. Repeated integration
+requires control of the changed vacuum and mixed kinetic tensors,
+the other loop supports and their coupled commutators, winding
+responses and the transported observables. The proposed
+dimension-sixteen factor for a full weak-coupling step, entry
+to the strong regime, a continuum field and a physical spectral
+gap remain separate questions.
+
+\paragraph{Verification boundary.}
+In \ymlean{WilsonConnectedResponse}, \path{reassemble},
+\path{partition_eq}, \path{partition_pos}, \path{recombine} and
+\path{connected_pair} prove the finite inversion, the normalized
+Wilson identities and the common-integrand cancellation.
+\path{curl_error} is the Hilbert space residual test.
+\path{split_pair} and \path{paired_row} prove the weighted sum
+from the pointwise and row hypotheses. \path{harmonic_cumulants}
+checks the second, fourth and fifth cumulants from the rational
+moments, and \path{slope_split} checks the change of completion.
+\path{heat_fourth}, \path{heat_bound}, \path{quintic_row} and
+\path{connected_tail} prove the polynomial derivative, its price
+and the summation from the order bound. \path{cube_row} and
+\path{path_growth} give the finite inequalities for the absolute
+comparison. The integer stencil, residual and rational integral
+checks use the separate program of Section~\ref{sec:connected-stencil}.
+The joint limits, thermal comparison, tensor estimates, forest
+argument and resulting lattice theorems are analytic proofs.
 
 \end{document}
