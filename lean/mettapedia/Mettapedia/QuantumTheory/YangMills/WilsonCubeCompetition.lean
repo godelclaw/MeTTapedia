@@ -314,4 +314,60 @@ theorem parity_reserve (q c : Fin 6 → SU2)
   have hs : (good.card:ℝ) ≤ 5 := by exact_mod_cast hg
   linarith only [hs,hu,ht,pi_gt_d2]
 
+
+section SingleLayer
+
+/-- Two consecutive temporal squares and their common side. Product
+order is fixed on each side, even when the transverse rotations differ. -/
+theorem layer_angles (g h j x y u v : SU2) :
+    arc (g*y) (x*h) ≤ arc (g*y*v) (x*u*j) + arc (h*v) (u*j) := by
+  have he := arc_frame 1 v⁻¹ (g*y) (x*h)
+  simp only [one_mul,inv_inv] at he
+  have hs := arc_frame x 1 (u*j) (h*v)
+  have hc : arc (u*j) (h*v) = arc (h*v) (u*j) := by
+    rw [arc_inner,arc_inner,InnerProductGeometry.angle_comm]
+  simp only [inv_one,mul_one,hc] at hs
+  rw [← he]
+  simpa only [mul_assoc, ← hs] using arc_triangle (g*y*v) (x*u*j) (x*h*v)
+
+/-- A large outgoing mean restricts the two-step angle. -/
+theorem layer_chord (p q : SU2)
+    (h : 651/1000 ≤ ‖quaternion p + quaternion q‖ / 2)
+    (hc : cos (173/100) < 2*(651/1000)^2-1) :
+    arc p q < 173/100 := by
+  by_contra! hle
+  have he := Real.cos_le_cos_of_nonneg_of_le_pi (by norm_num) (arc_mem p q).2 hle
+  have hn : (2*(651/1000))^2 ≤ ‖quaternion p + quaternion q‖^2 :=
+    (sq_le_sq₀ (by norm_num) (norm_nonneg _)).mpr (by linarith only [h])
+  rw [norm_add_sq_real,norm_quaternion,norm_quaternion] at hn
+  rw [arc_cos,pairing] at he
+  linarith only [hc,he,hn]
+
+/-- Cost per unit of area of the trial with three moving temporal
+layers. Here c and s are the real and imaginary parts of the rotation. -/
+def layerCost (c s : ℝ) :=
+  8 * (2*s^2+(2*s*c)^2) + 8*c*(1-(8*c^4-8*c^2+1)) +
+  4/3 * (1-(7*s-56*s^3+112*s^5-64*s^7))
+
+theorem layer_trial :
+    (2499/2501:ℝ)^2 + (100/2501:ℝ)^2 = 1 ∧
+    layerCost (2499/2501) (100/2501) < 114364/100000 ∧
+    (1-(4*(2499/2501:ℝ)^3-3*(2499/2501)))/2 < (6/100)^2 := by
+  norm_num [layerCost]
+
+theorem layer_trial_gain {a P : ℝ} (ha : 37644/10000 ≤ a)
+    (hp : P ≤ 259281/100000) :
+    layerCost (2499/2501) (100/2501) < 977/1000*(a-P) := by
+  linarith only [layer_trial.2.1,ha,hp]
+
+/-- The angular dual price for a second square is needed only near
+the antipode. Here b is the angle of that second square. -/
+theorem layer_gap {a b E Y : ℝ} (h : a ≤ 173/100+b)
+    (hl : 62/100*a+3/10*b-1078/1000 ≤ E)
+    (hy : 4*Y+402/100*(π-a) ≤ 5158/1000) (ha : a ≤ π) :
+    Y+3/1000 ≤ E := by
+  linarith only [h,hl,hy,ha,Real.pi_gt_d6]
+
+end SingleLayer
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCubeCompetition

@@ -463,6 +463,7 @@ def check_trial():
             assert p > Q(254, 100)
         if j < 29300:
             assert u-p < Q(845, 1000)
+            assert u-p < Q(62,100)*lo - Q(84,100)
             assert 4*p - 3*u > Q(5, 1000)
         else:
             assert 4*(u-p) + Q(402, 100)*gap < Q(5158, 1000)
@@ -527,15 +528,34 @@ def surface_weights():
 
 
 @lru_cache(None)
-def dual(r):
-    """Majorize max_{0<=x<=pi} r*x - (1-cos x)."""
-    assert 0 <= r <= Q(3, 4)
+def half_dual(r, terms):
+    """Upper bound for the conjugate on the first quadrant."""
+    assert 0 <= r < 1 and terms > 0
     t = r*r
     interior = sum(
         Q(comb(2*k, k), 4**k * (2*k+1) * (2*k+2)) * t**(k+1)
-        for k in range(32)
+        for k in range(terms)
     )
-    return max(interior + t**33/(1-t), Q(314159266, 10**8)*r - 2)
+    return interior + t**(terms+1)/(1-t)
+
+
+def dual(r):
+    """Majorize max_{0<=x<=pi} r*x - (1-cos x)."""
+    assert 0 <= r <= Q(3, 4)
+    return max(half_dual(r, 32), Q(314159266, 10**8)*r - 2)
+
+
+def check_slab():
+    # The outgoing chord forces an angular defect below 1.73.
+    assert cos_upper(Q(173, 200)**2) < Q(651, 1000)
+    # For angles below 1.87 the small-angle estimate applies.
+    assert 1 - Q(187, 100)**2/2 + Q(187, 100)**4/24 - Q(187, 100)**6/720 > -Q(3,10)
+    p = Q(62, 100)
+    for q, price in [(Q(0), Q(83, 100)), (Q(3, 10), Q(1078, 1000))]:
+        linear = Q(4, 3) * sum(half_dual(Q(3, 2)*t, 112) for t in (p, q))
+        fine = (p*p + q*q + (p*p + q*q + (p+q)**2)/4)/(4*Q(186, 100))
+        mismatch = (p*p + q*q + (p+q)**2)/(4*Q(17, 10))
+        assert linear + fine + mismatch < price
 
 
 def check_surfaces():
@@ -1102,6 +1122,7 @@ if __name__ == "__main__":
         print(f"Plane {pair}, infinite curl projection, point columns and strip estimate verified")
     check_rows()
     print(f"{len(ROWS)} angular and energy intervals verified, lower bound 3.78")
+    check_slab()
     check_fourth()
     check_trial()
     check_surfaces()

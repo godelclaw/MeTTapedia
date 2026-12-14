@@ -788,4 +788,45 @@ theorem no_isolated_crossing (B V C : SU2) {r S : ℝ} (hr : r ∈ Set.Icc (0:�
 
 end Diagonal
 
+
+section TerminalGauge
+
+open MeasureTheory
+
+/-- A dual current for twice the thermal energy. Put the curl and
+the two mismatches (scaled by two) in the three components of x.
+The finite tests supply the current and its squared norm. -/
+theorem kinetic_dual {ι : Type*} [Fintype ι] (x u : ι → ℝ)
+    (he : ∑ i, u i * x i = 2102682)
+    (hu : ∑ i, u i ^ 2 ≤ 135282201378368076 / 65536) :
+    10709 / 10000 < (∑ i, x i ^ 2) / 2 := by
+  have hh := sum_mul_sq_le_sq_mul_sq univ u x
+  rw [he] at hh
+  have hm := hh.trans (mul_le_mul_of_nonneg_right hu
+    (sum_nonneg (s := univ) (fun i _ => sq_nonneg (x i))))
+  linarith only [hm]
+
+/-- Apply the symmetric transform after a gauge change supported at
+finitely many final sites. Only the displayed edge and the total squared
+gradient on the remaining edges enter the scalar comparison. -/
+theorem terminal_gauge {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
+    [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    (e : ι) (D : Ω → ι → ℝ) (X : Ω → ℝ) (v : ι → ℝ) {κ : ℝ}
+    (hk : 10709/10000 ≤ κ) (he : v e = 41/50)
+    (ho : ∑ i ∈ univ.erase e, v i^2 ≤ (9/50:ℝ)^2 * (3009/1000))
+    (hd : ∀ᵐ w ∂μ, ∀ i, D w i ≤ 1)
+    (hi : ∀ n : ℕ, Integrable (fun w =>
+      Real.exp (n*(κ - 2*∑ i, D w i * v i^2)) * Real.cosh (4*√n*X w)) μ)
+    (hc : ∀ n : ℕ, ∫ w, Real.exp (n*(κ - 2*∑ i, D w i * v i^2)) *
+        Real.cosh (4*√n*X w) ∂μ = 1) :
+    ∀ᵐ w ∂μ, 651/1000 < D w e := by
+  filter_upwards [hd,terminal_support (fun w => ∑ i, D w i * v i^2) X κ hi hc]
+    with w hw h
+  have hp := sum_le_sum (s := univ.erase e) (fun i _ =>
+    mul_le_of_le_one_left (sq_nonneg (v i)) (hw i))
+  rw [← add_sum_erase _ _ (mem_univ e),he] at h
+  linarith only [h,hp,ho,hk]
+
+end TerminalGauge
+
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
