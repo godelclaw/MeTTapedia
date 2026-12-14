@@ -209,6 +209,116 @@ theorem three_moment {a P c x H : ℝ} (h : 2*a + 3*c*x ≤ 3*P + H) :
 
 end SmallSupports
 
+section Chords
+
+/-- Two paths can be correlated. The price includes the covariance
+and both possible losses of norm of the mean. -/
+theorem pair_variance {r s u v : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)
+    (hs : s ∈ Set.Icc (0:ℝ) 1) (hu : u^2 = 1-r^2) (hv : v^2 = 1-s^2) :
+    1-r*s+u*v ≤ 121/100 * (u^2+v^2) := by
+  rcases le_total r s with h|h
+  · have hh := mul_le_mul_of_nonneg_left h hr.1
+    nlinarith only [hu,hh,sq_nonneg (21*u-50*v),sq_nonneg v]
+  · have hh := mul_le_mul_of_nonneg_left h hs.1
+    nlinarith only [hv,hh,sq_nonneg (21*v-50*u),sq_nonneg u]
+
+/-- Diameter two converts the variance part of a chord estimate
+to a linear charge. -/
+theorem chord_charge {s a b : ℝ} (hs : s ∈ Set.Icc (0:ℝ) 2)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hu : s ≤ a+b) :
+    s^2/2 ≤ a^2 + 6/5*b := by
+  by_cases he : s ≤ a
+  · nlinarith [hs.1]
+  · have hh := mul_nonneg (sub_nonneg.mpr (le_of_not_ge he))
+      (sub_nonneg.mpr hs.2)
+    have hl := mul_nonneg (sub_nonneg.mpr (le_of_not_ge he)) (sq_nonneg (a-3/5))
+    have hg := mul_nonneg (sub_nonneg.mpr hs.2) (sq_nonneg a)
+    nlinarith only [hh,hl,hg,hu,sq_nonneg a,sq_nonneg (s/2-a),
+      mul_nonneg hs.1 (sub_nonneg.mpr hs.2)]
+
+theorem face_charge {s t k d : ℝ} (hs : s ∈ Set.Icc (0:ℝ) 2)
+    (ht : 0 ≤ t) (hk : 0 ≤ k) (hd : 0 ≤ d)
+    (hu : s ≤ (Real.sqrt (2*t)+Real.sqrt (8*k)) + 121/100*d) :
+    s^2/2 ≤ 4*t + 16*k + 363/250*d := by
+  refine (chord_charge hs (by positivity) (by positivity) hu).trans ?_
+  nlinarith only [Real.sq_sqrt (show 0 ≤ 2*t by positivity),
+    Real.sq_sqrt (show 0 ≤ 8*k by positivity),
+    sq_nonneg (Real.sqrt (2*t) - Real.sqrt (8*k))]
+
+/-- S is the fine action and T the sum of first kernel penalties,
+including their coefficient four. D counts each link variance once. -/
+theorem global_charge {S T D : ℝ} (hs : 0 ≤ S) (ht : 0 ≤ T)
+    (hd : D ≤ 91/50*(2*S)) :
+    4*S + 16*(6*T/4) + 363/250*(6*D) ≤ (36-1/4)*(S+T) := by
+  linarith
+
+/-- A positive test vector for the matrix of prefix incidences
+controls the squared path deviations, including translates that
+share a physical plaquette. -/
+theorem weighted_variance {ι : Type*} (S : Finset ι) (K : ι → ι → ℝ)
+    (v x : ι → ℝ) (hv : ∀ i ∈ S, 0 < v i)
+    (hk : ∀ i ∈ S, ∀ j ∈ S, 0 ≤ K i j)
+    (hs : ∀ i ∈ S, ∀ j ∈ S, K i j = K j i)
+    (hr : ∀ i ∈ S, ∑ j ∈ S, K i j * v j ≤ 91/50*v i) :
+    (∑ i ∈ S, ∑ j ∈ S, K i j * (x i*x j)) ≤ 91/50 * ∑ i ∈ S, x i ^ 2 := by
+  let f (i j : ι) := K i j * v j * (x i^2 / v i)
+  have he : (∑ i ∈ S, ∑ j ∈ S, f i j) ≤ 91/50 * ∑ i ∈ S, x i ^ 2 := by
+    rw [mul_sum]
+    refine sum_le_sum fun i hi => ?_
+    have h := hv i hi
+    unfold f
+    rw [← sum_mul]
+    refine (mul_le_mul_of_nonneg_right (hr i hi) (by positivity)).trans_eq ?_
+    field_simp
+  have ha : (∑ i ∈ S, ∑ j ∈ S, K i j * (x i*x j)) ≤
+      ∑ i ∈ S, ∑ j ∈ S, (f i j + f j i)/2 := by
+    refine sum_le_sum fun i hi => sum_le_sum fun j hj => ?_
+    have hi' := hv i hi
+    have hj' := hv j hj
+    unfold f
+    rw [hs j hj i hi]
+    field_simp
+    nlinarith only [mul_nonneg (hk i hi j hj) (sq_nonneg (x i*v j-x j*v i))]
+  simp only [← sum_div, sum_add_distrib] at ha
+  have hd : (∑ i ∈ S, ∑ j ∈ S, f j i) = ∑ i ∈ S, ∑ j ∈ S, f i j := sum_comm
+  linarith only [ha,he,hd]
+
+/-- At or below y=1.3 the compact trial is separated from
+the one-fortieth limiter, even at full strength. -/
+theorem interior_clearance {t y : ℝ}
+    (hy : y ∈ Set.Icc (0:ℝ) (13/10))
+    (hm : t ≤ 2*y+y^2/3+4*y^3/45+y^4/35+2082/10^5*y^5) :
+    trialCost t ≤ quarticFloor y + 249/10000*y := by
+  have h0 := hy.1
+  have hu := hy.2
+  let z := 2*y+y^2/3+4*y^3/45+y^4/35+2082/10^5*y^5
+  have hz : z ≤ 4 := by
+    unfold z
+    calc
+      _ ≤ 2*(13/10:ℝ)+(13/10)^2/3+4*(13/10)^3/45+(13/10)^4/35+
+          2082/10^5*(13/10)^5 := by gcongr
+      _ ≤ 4 := by norm_num
+  have hz' : t ≤ z := hm
+  have he : trialCost t ≤ 405156/10^6*z - 1276/10^6*z^2 := by
+    unfold trialCost
+    nlinarith only [sq_nonneg t,mul_le_mul_of_nonneg_right
+      (hz'.trans hz) (sq_nonneg t),mul_nonneg (sub_nonneg.mpr hz')
+        (show 0 ≤ 8-z-t by linarith),hz']
+  have hl : 4*y^2+4*y^3/3+7*y^4/15+164*y^5/945 ≤ z^2 := by
+    unfold z
+    rw [← sub_nonneg]
+    ring_nf
+    positivity
+  have h2 := mul_le_mul_of_nonneg_right hu h0
+  have h3 := mul_le_mul_of_nonneg_right hu (sq_nonneg y)
+  have h4 := mul_le_mul_of_nonneg_right hu (show 0 ≤ y^3 by positivity)
+  have h5 := mul_le_mul_of_nonneg_right hu (show 0 ≤ y^4 by positivity)
+  unfold quarticFloor
+  have hq : z = _ := show z = 2*y+y^2/3+4*y^3/45+y^4/35+2082/10^5*y^5 from rfl
+  linarith only [he,hl,h2,h3,h4,h5,h0,hq]
+
+end Chords
+
 section Retained
 
 variable {n : ℕ}
@@ -216,38 +326,39 @@ variable {n : ℕ}
 /-- The envelope can depend on the face. The change agrees with
 the given function wherever the clipping constraints are inactive. -/
 def limited (U F : C(ℝ,ℝ)) : C(ℝ,ℝ) :=
-  ⟨fun x => min 1 (max (-U x) (min (U x) (F x))), by fun_prop⟩
+  ⟨fun x => min (x/40) (max (-U x) (min (U x) (F x))), by fun_prop⟩
 
-lemma unchanged {U F : C(ℝ,ℝ)} {x : ℝ} (h : |F x| ≤ U x) (he : F x ≤ 1) :
+lemma unchanged {U F : C(ℝ,ℝ)} {x : ℝ} (h : |F x| ≤ U x) (he : F x ≤ x/40) :
     limited U F x = F x := by
   obtain ⟨hl,hu⟩ := abs_le.mp h
   simp [limited,min_eq_right hu,max_eq_right hl,min_eq_right he]
 
-lemma limited_bounds {U F : C(ℝ,ℝ)} {x : ℝ} (hu : 0 ≤ U x) :
-    |limited U F x| ≤ U x ∧ limited U F x ≤ 1 := by
+lemma limited_bounds {U F : C(ℝ,ℝ)} {x : ℝ} (hu : 0 ≤ U x) (hx : 0 ≤ x) :
+    |limited U F x| ≤ U x ∧ limited U F x ≤ x/40 := by
   simp only [limited,ContinuousMap.coe_mk]
   exact ⟨abs_le.mpr ⟨le_min (by linarith) (le_max_left _ _),
     (min_le_right _ _).trans (max_le (by linarith) (min_le_left _ _))⟩, min_le_left _ _⟩
 
-theorem retained_debit {U F : C(ℝ,ℝ)} {x : ℝ} (h : |F x| ≤ U x) :
-    (F - limited U F) x ∈ Set.Icc (0:ℝ) (U x ^ 2) := by
+theorem retained_debit {U F : C(ℝ,ℝ)} {x : ℝ} (h : |F x| ≤ U x) (hx : 1 ≤ x) :
+    (F - limited U F) x ∈ Set.Icc (0:ℝ) (40 * U x ^ 2) := by
   have hw := (abs_nonneg _).trans h
   obtain ⟨hl,hu⟩ := abs_le.mp h
-  change F x - min 1 (max (-U x) (min (U x) (F x))) ∈ _
+  change F x - min (x/40) (max (-U x) (min (U x) (F x))) ∈ _
   rw [min_eq_right hu,max_eq_right hl]
-  rcases le_total (F x) 1 with hp|hp
+  rcases le_total (F x) (x/40) with hp|hp
   · rw [min_eq_right hp,sub_self]
-    exact ⟨le_rfl,sq_nonneg _⟩
+    exact ⟨le_rfl,by positivity⟩
   · rw [min_eq_left hp]
-    exact ⟨by linarith, by nlinarith⟩
+    exact ⟨by linarith, by nlinarith [sq_nonneg (U x - 1/40)]⟩
 
-theorem limited_slope {U F : C(ℝ,ℝ)} {x z : ℝ} (hu : 0 ≤ U x)
+theorem limited_slope {U F : C(ℝ,ℝ)} {x z : ℝ} (hu : 0 ≤ U x) (hx : 0 ≤ x)
     (hz : z ∈ Set.Icc (0:ℝ) 1) :
-    |limited U F x * Real.exp (z * limited U F x)| ≤ U x * Real.exp 1 := by
-  obtain ⟨hl,hb⟩ := limited_bounds (F := F) hu
+    |limited U F x * Real.exp (z * limited U F x)| ≤ U x * Real.exp (x/40) := by
+  obtain ⟨hl,hb⟩ := limited_bounds (F := F) hu hx
   rw [abs_mul, abs_of_pos (Real.exp_pos _)]
   exact mul_le_mul hl (Real.exp_le_exp.mpr
-    ((mul_le_mul_of_nonneg_left hb hz.1).trans (by simpa using hz.2)))
+    ((mul_le_mul_of_nonneg_left hb hz.1).trans
+      (by simpa using mul_le_mul_of_nonneg_right hz.2 (show 0 ≤ x/40 by positivity))))
     (Real.exp_nonneg _) hu
 
 /-- Ratio for restoring the retained term after a simultaneous

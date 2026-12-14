@@ -493,6 +493,46 @@ def strip(plane, c, patch, w2, w4, w6, error):
     }
 
 
+def transverse_variance():
+    """Pay for every ordered strip by physical plaquette parity.
+
+    Each column is one of the sixteen common translations. Each row
+    records one plaquette in the strip that advances a prefix by one bit.
+    Absolute values are taken only after centering the rows.
+    """
+    labels = list(product(range(2), repeat=4))
+    ids = [(i, j, e) for i, j in pairs for e in labels]
+    K = np.zeros((96, 96), dtype=np.int64)
+    for mu in range(4):
+        B = []
+        src = []
+        for k in range(4):
+            if k == mu:
+                continue
+            for pref in product(range(2), repeat=k):
+                for t in (0, 1):
+                    y = list(pref) + [0] * (4 - k)
+                    y[mu] ^= t
+                    src.append(ids.index((*sorted((mu, k)), tuple(y))))
+                    B.append([int(e[:k] == pref and e[k]) for e in labels])
+        B = np.array(B, dtype=np.int64)
+        B = 16 * B - np.sum(B, axis=1, keepdims=True)
+        assert np.all((B @ B.T) % 16 == 0)
+        G = abs(B @ B.T // 16)
+        J = np.eye(96, dtype=np.int64)[src]
+        K += J.T @ G @ J
+    K = K.astype(object)
+    assert (K.T == K).all()
+    v = np.ones(96, dtype=object)
+    for _ in range(32):
+        v = K @ v + 1
+    assert np.all(v > 0) and np.all(50 * (K @ v) <= 91 * 256 * v)
+    return {
+        "iterations": 32,
+        "max_row": str(max(Q(a, 256 * b) for a, b in zip(K @ v, v))),
+    }
+
+
 def coefficients():
     # By the residual and strip tests. Norms on row variables use average per edge.
     eps = Q(".0051")
@@ -595,7 +635,11 @@ def main():
     parser.add_argument("--output", type=Path)
     opt = parser.parse_args()
     result = {
-        "certificate": {"projection": compact(), "series": coefficients()},
+        "certificate": {
+            "variance": transverse_variance(),
+            "projection": compact(),
+            "series": coefficients(),
+        },
         "numerical": {
             "periodic": [stats(i, plane) for i in (8, 12, 16) for plane in pairs],
             "antipode": [lift(i) for i in (8, 12, 16)],
