@@ -1,0 +1,1751 @@
+direction 0
+labels 57 265
+444401 444402 444403 444412 444413 444423 444501 444502 444512 445401 445403 445413 445501 454402 454403 454423 454502 455403 544401 544402 544403 544412 544413 544423 544501 544502 544512 545401 545403 545413 545501 554402 554403 554423 554502 555403 644401 644402 644403 644412 644413 644423 644501 644502 644512 645401 645403 645413 654402 654403 654423 654502 655403 744412 744413 744423 754423
+434401 434402 434403 434412 434413 434501 435401 443401 443402 443403 443412 443423 443501 443502 443503 443512 443523 443602 444301 444302 444303 444313 444323 444401 444402 444403 444412 444413 444423 444501 444502 444503 444523 444602 445302 445303 445323 445401 445402 445403 445412 445423 445502 445503 446303 446401 446403 453401 453402 453412 453502 454301 454303 454313 454401 454402 454403 454412 454413 454423 454501 454502 455401 455402 455403 455423 455502 456403 463402 464303 464402 464403 533401 533402 533412 534301 534303 534313 534401 534402 534403 534412 534413 534501 535401 543302 543303 543323 543401 543402 543403 543412 543501 543502 543523 544301 544302 544303 544313 544323 544401 544402 544403 544412 544413 544423 544501 544502 544503 544602 545303 545323 545401 545402 545403 545423 545502 545503 545601 546403 553402 553412 553501 553502 553512 554302 554303 554313 554323 554401 554402 554403 554412 554423 554501 554502 554503 554512 554523 554602 555302 555303 555323 555401 555403 555413 555423 555501 555502 555503 556303 556403 563502 564402 564502 565403 633412 634313 634401 634402 634403 634412 634413 634501 635401 635402 635403 635412 636401 643323 643401 643402 643412 643423 643512 644301 644302 644303 644313 644323 644401 644402 644403 644412 644413 644423 644501 644502 644503 644513 644523 644601 644602 645302 645303 645323 645401 645402 645403 645412 645423 645501 645502 645513 646303 646401 646403 653302 653303 653323 653401 653402 653403 653412 653423 653502 653512 654301 654302 654303 654313 654401 654402 654403 654412 654423 654502 654503 654512 654523 655303 655323 655401 655402 655403 655413 655423 663402 664303 664402 664403 734412 734413 735412 735413 743412 744313 744323 744412 744413 744423 744513 744523 745323 745412 745413 745423 753323 753412 753423 754313 754323 754412 754413 754423
+aa daaD daDa
+caaC cdaaDC cdaDaC
+caaC acaaCA caaaCA
+cdaaDC dcaaDC adAcaaDC
+cdaaDC acAdaaDC acdaDC
+cdaaDC cbdBaaDC cbdaBaDC
+cdaaDC cdaabDBC cdabaDBC
+cdaaDC cdaaDaCA cadaDaCA
+baaB bdaaDB bdaDaB
+bdaaDB dbaaDB dabaDB
+bdaaDB bcdCaaDB bcdaCaDB
+bdaaDB bdBabaDB dabaDB
+bdaaDB bdcaCaDB bcdaCaDB
+bcaaCB abAcaaCB abcaCB
+bcdaaDCB bcadaDCB bacdaDCB
+bcdaaDCB cbdaaDCB cbdaaDBC
+bcdaaDCB bdcaaDCB bdacaDCB
+bcdaaDCB bcdaaDBC cbdaaDBC
+adaaDA abdBaaDA abdaBaDA
+adaaDA acdCaaDA acdaCaDA
+adaaDA adaabDBA adabaDBA
+adaaDA adaacDCA adacaDCA
+acaaCA abcBaaCA abcaBaCA
+acaaCA acdaaDCA acadaDCA
+acaaCA acaabCBA acabaCBA
+abaaBA abdaaDBA abdaDaBA
+abaaBA abdaaDBA abadaDBA
+abcdaaDCBA abcdaaCDBA abcdaCaDBA
+cabaBC acbaBaCA acbaBC
+adaD acdCaD acdaCD
+bdBaaD bcdCBaaD bcdBCaaD
+bdBaaD bdcBCaaD bcdBCaaD
+daaD bdBaaD
+dabaBD bdaaBD bdBabaBD
+dbcaCBaD dcbaCBaD dbcaBCaD
+dabaBD dbaaBD dbaacBCD
+dcaCaD dbcBaCaD dbcaBCaD
+dcaCaD dcabCBaD dcbaCBaD
+dabcaCBD dacbaCBD dabcaBCD
+bdaaDB dabaBD dabaDB
+dabaBD dabacBCD dbaacBCD
+dacaCD dabcBaCD dabcaBCD
+dacaCD dacabCBD dacbaCBD
+cabdaDBC cadbaDBC cabdaBDC
+cabaBC acbaBaCA cabaBaCA
+cadaDC cabdBaDC cabdaBDC
+cadaDC cadabDBC cadbaDBC
+badaDB bacdCaDB bacdaCDB
+bdaacDCB badacDCB badcaDCB
+bdaaBD bcdCaaBD bcdaCaBD
+bdaaBD bdcaCaBD bcdaCaBD
+bdaaDB dabaBD bdaaBD
+adaD adacaCAD adcaaCAD
+acdaaCAD acdaCD adcaaCAD
+adbaaDBA dabaaDBA dabaaBDA
+abdaaBDA abdaaBAD adbaaBAD
+acbaaCBA abcdaDaCBA acbdaDaCBA
+abcdaDaCBA abcdaDaCAB abcdaDCB
+abcdaaDCBA abcdaCaDBA abcdaCDaBA
+acdaDC adAcaaDC adcaDC
+cabaaBAC acbaaBCA acbaaBAC
+adcaCD adAcaaDC adAcaaCD
+cabaaBAC acbaaBCA cabaaBCA
+cabaBC cabaaBAC acbaaBCA
+abcdaaDCBA abcdaDCaBA abcdaCDaBA
+aa caaC acaaCA acaC
+cdaaDC cdbaBaDC cbdaBaDC cdbaaBDC
+cdaaDC cdabaBDC cdbaaBDC cdabaDBC
+baaB bcaaCB bacaCB abcaCB
+bdaaDB bdacaCDB badcaCDB bdacaDCB
+bdaaDB bdaacDCB bdacaDCB badcaDCB
+bcaaCB cbaaCB cbaaBC cabaCB
+bcaaCB bcBabaCB bcBabaBC cabaCB
+bcaaCB bcaaBC bcBabaBC cbaaBC
+adaaDA adcaCaDA acdaCaDA adcaaCDA
+adaaDA adabaBDA adbaaBDA adabaDBA
+adaaDA adacaCDA adcaaCDA adacaDCA
+acaaCA acabaBCA acbaaBCA acabaCBA
+acdaaDCA adcaaDCA adcaaCDA adacaDCA
+acdaaDCA acdaaCDA acdaCaDA adcaaCDA
+abcaaCBA abcaaBCA abcaBaCA acbaaBCA
+dabaBD adbaBaDA adbaBD adbaaBAD
+dcaCaD dcbaBCaD dcbaCBaD dbcaBCaD
+daaD dcaCaD
+dabaBD dabaaBAD adbaaBAD dabaaBDA
+dabaBD adbaBaDA dabaBaDA dabaaBDA
+dacaCD dacbaBCD dacbaCBD dabcaBCD
+daaD dacaCD
+cadaDC cadbaBDC cadbaDBC cabdaBDC
+cdaaDC cadaDC acdaDaCA cadaDaCA
+cdaaDC acdaDC adcaCD adAcaaDC
+cdaaDC cbdaBaDC cdbaaBDC cbdaaBDC
+cdaaDC cdbaaBDC cdabaDBC cdbaaDBC
+cdaaDC cdbaaBDC cbdaaBDC cdbaaDBC
+bcdaaDCB cbdaaDBC cbdaaBDC cdbaaDBC
+adaaDA adbaBaDA abdaaBDA abdaBaDA
+adaaDA acdaaDCA acdaCaDA adcaaCDA
+adaaDA acdaaDCA adcaaCDA adacaDCA
+adaaDA adbaaDBA adbaaBDA adabaDBA
+acaaCA acbaaCBA acbaaBCA acabaCBA
+adaD adcaCD acdaCD adcaaCAD
+adaD acdaDC adcaCD acdaCD
+cdaaDC adaD acdaDC adcaCD
+cdaaDC bcdaaDCB cbdaaBDC cdbaaDBC
+badaDB bacdaDCB badcaCDB bacdaCDB
+aa baaB abaaBA abaB abcaCB
+caaC cdaaDC cadaDC acdaDaCA acdaDC
+baaB bdaaDB badaDB bacdaDCB badcaCDB
+acaaCA cabaBC acbaBaCA abcaBaCA acbaaBCA
+abaaBA abcaaCBA abcaCaBA abcaCB abcdaDCaBA
+adaaDA abdaaDBA adbaaDBA adbaaBDA dabaaBDA
+acaaCA abcaaCBA acbaaCBA abcdaDaCBA acbaaBCA
+caaC cdaaDC adaD acdaDaCA acdaDC
+bcaaCB cabaBC bcBabaBC cbaaBC cabaCB
+bdaaDB bcdaaDCB badcaCDB bdacaDCB badcaDCB
+acaaCA abcaaCBA cabaBC abcaBaCA acbaaBCA
+acaaCA abcaaCBA cabaBC abcdaDaCBA acbaaBCA
+abcdaDaCBA abcaCB bacdaDCB abcdaDCaBA abcdaDCB
+bdaaDB bcdaaDCB bacdaDCB badcaCDB badcaDCB
+baaB bdaaDB bcdaaDCB bacdaDCB badcaCDB
+daaD bdaaDB dabaBD adbaBaDA adbaaBAD dabaaBDA
+caaC bcaaCB acaaCA abcaaCBA cabaBC abcdaDaCBA
+caaC cdaaDC acaaCA acdaaDCA adaD acdaDaCA
+adaaDA abdaaDBA adbaBaDA abdaaBDA adbaaBDA adbaaBAD
+adaaDA abdaaDBA adbaBaDA adbaaBDA adbaaBAD dabaaBDA
+daaD bdaaDB adaaDA abdaaDBA adbaBaDA adbaaBAD dabaaBDA
+baaB bdaaDB bcdaaDCB abcdaDaCBA abcaCB bacdaDCB abcdaDCaBA
+aa daaD caaC cdaaDC adaaDA acaaCA acdaaDCA adaD
+baaB bdaaDB bcdaaDCB abaaBA abcaaCBA abcdaaDCBA abcdaDaCBA abcaCB abcdaDCaBA
+aa baaB bdaaDB bcaaCB bcdaaDCB abaaBA abcaaCBA abcdaaDCBA abcdaDaCBA abcaCB
+aa caaC baaB bdaaDB bcaaCB bcdaaDCB acaaCA abaaBA abcaaCBA abcdaaDCBA abcdaDaCBA
+aa daaD caaC cdaaDC baaB bdaaDB bcaaCB bcdaaDCB adaaDA acaaCA acdaaDCA abaaBA abdaaDBA abcaaCBA abcdaaDCBA
+aa baaB baBa
+daaD BdbaaD BadAbaaD
+daaD cdCaaD cdaCaD
+daaD dbaBaD dbaaBD
+caaC DcdaaC DacAdaaC
+caaC cBabaC BcabaC
+caaC cbaBaC bcaBaC
+caaC cdaaDC cdaDaC
+cdaaDC cdaCacDC cdaCaD
+cdaaDC cdaacDCC cdaacADaCC
+baaB bcaaCB bcaCaB
+baaB bdaaDB bdaDaB
+baaB abaaBA baaaBA
+bdaaDB bdcaCaDB bdcaCacDCB
+bdaaDB bdadaDDB bdadacDCDB
+bdaaDB bdaaBD dbaaBD
+bdaaDB bdaacDCB bdcaCacDCB
+bcaaCB bcdaaDCB bcdaDaCB
+bcaDadCB bcacDCadCB bcaDcaCdCB
+bcaaCB bcaBabCB bcaBaC
+bcdaaDCB bdcaaDCB bdcadaDDCB
+bcdaaDCB bccdCaaDCB bccdaCaDCB
+bcdaaDCB bcdcaCaDCB bccdaCaDCB
+bcdaaDCB bcdaCacDCB bdcaCacDCB
+adaaDA adaacDCA adacaDCA
+acaaCA accaCaCA acdcDaCaCA
+acaaCA acdaaDCA acadaDCA
+acaaCA acaaDCdA acaDaCdA
+acdaaDCA acdCacaDCA adacaDCA
+acdaaDCA acdabaBDCA acdabaDBCA
+acdaaDCA acdacaCDCA acdacaDCCA
+acdaaDCA acdaabDBCA acdabaDBCA
+acdaaDCA acdaacDCCA acdacaDCCA
+aa abaaBA aabaBA
+abaaBA abcaaCBA abacaCBA
+abdaaDBA adbaaDBA adbaBabDBA
+abdaaDBA abdacaCDBA abdcaaCDBA
+abcaaCBA abDcdaaCBA abDcadaCBA
+abcaaCBA abbcBaaCBA abbcaBaCBA
+abcaaCBA abcBabaCBA acabaCBA
+abcaaCBA abcdaaDCBA abcdaDaCBA
+abcaaCBA abcdaaDCBA abcadaDCBA
+abcdaaDCBA abdcaaDCBA abdcaaCDBA
+aDad aBDbad aBDbaBdb
+aDad aDCacd aDCdaDcd
+aDad aDbaBd aDbdaDBd
+aDad aDcaCd aDcdaDCd
+aDad aDaCdc aCDcaCdc
+aDad aDaBdb aDBadb
+aCac aCDadc aCDcaCdc
+aCac aCbaBc aCbcaCBc
+aCac aCdaDc aCdcaCDc
+aCac aCaDcd aDCdaDcd
+aBab aBCacb aBCbaBcb
+aBab aBcaCb aBcbaBCb
+aBab aBdaDb aBdbaBDb
+aBab aBaCbc aBaCAbac
+aDbdaB DabdaB aDbdaDBd
+aCbcaB CabcaB aCbcaCBc
+abaDBd aDbdaDBd abaDBadA
+abaCBc aCbcaCBc abaCBacA
+aDcdaC DacdaC aDcdaDCd
+aBcbaC BacbaC aBcbaBCb
+acaDCd aDcdaDCd acaDCadA
+acaBCb aBcbaBCb acaBCabA
+aCdcaD CadcaD aCdcaCDc
+aBdbaD BadbaD aBdbaBDb
+daaD BadAbaaD BadbaD
+daaD cdaaDC cdaCaD
+dCacaD dCDadcaD CadcaD
+dCacaD dCbaBcaD dbCaBcaD
+dCacaD dCadcDaD ddCDadcDaD
+daaD bdaaDB dbaaBD
+dbaCBcaD bdaCBcaD dbCaBcaD
+ddCacDaD ddCDadcDaD dcdCCacDaD
+ddaDaD ddcaCDaD ddcDadCDaD
+caaC DacAdaaC DacdaC
+cDadaC DcadaC DacdaC
+caaC BcabaC BacbaC
+caaC bcaaCB bcaBaC
+cDadaC cDCacdaC DacdaC
+ccaCaC cbcBaCaC cbcaBCaC
+ccaCaC ccbaBCaC cbcaBCaC
+cdadCDacDC dcadCDacDC cdadCaDcDC
+cdadaDDC cdadbaBDDC cdadbaDBDC
+cdadaDDC cdadaCDcDC cdadCaDcDC
+cdadaDDC cdadabDBDC cdadbaDBDC
+cdaaDC cdadaDDC cdadCaDcDC
+cdaaDC cdaacADaCC cdacDaCC
+bDadaB DbadaB DabdaB
+bCacaB CbacaB CabcaB
+bDadaB bDBabdaB DabdaB
+bDadaB bDabdBaB bbDBabdBaB
+bCacaB bCbaBcaB bCbacBaB
+bCbcaBaB bCabAcaBaB bCbccaCBaB
+bcbCaBaB bcabACaBaB bcbCCacBaB
+bbaBaB bdbDaBaB bdabADaBaB
+bbaBaB bbDadBaB bbDBabdBaB
+bdaaDB bcdaaDCB bdcaCacDCB
+bdaCacDB bdaCaBcbDB bdaCBacbDB
+bdaCacDB bdaCabcBDB bdaCbacBDB
+bdaCBcabDB bdaCBcaD bdaCBacbDB
+bdabaBDB bdacbCaBDB bdacbaCBDB
+bdabaBDB bdabCacBDB bdaCbacBDB
+bdabaBDB bdabcaCBDB bdabcaBCDB
+bdacbaBCDB bdacbaCBDB bdabcaBCDB
+bdacdaDCDB bdadcaDCDB bdacdaDDCB
+bdaaDB bdadacDCDB bdadcaDCDB
+bcacDCadCB bcaDcaCdCB bcacDaCdCB
+bcaDcaCdCB bcacDaCdCB bcaDcadCCB
+bcabaBCB bcabaCBB bcabCaBB
+bcabaBCB bcabadBDCB bcabdaBDCB
+bcacaCCB bcaDcdaCCB bcaDcadCCB
+bcacaCCB bcacdaDCCB bcacdaCDCB
+bcacaCCB bcacaDCdCB bcacDaCdCB
+bcadaDCB bcabdBaDCB bcabdaBDCB
+bcdaaDCB bdcadaDDCB bdacdaDDCB
+bcdaaDCB bccdaCaDCB bccadCaDCB
+adaabDBA abdBabaDBA abdBaabDBA
+abdaaDBA adaabDBA adbaBabDBA
+adaaDBAb adaBabDBAb adaBaDAb
+adabaBDA adadbDaBDA adadbaDBDA
+adabaBDA abdBabaDBA adabaDBA
+adaaDA acdaaDCA adacaDCA
+adadaDDA adadbaBDDA adadbaDBDA
+adadaDDA adadcaCDDA adadcaDCDA
+adadaDDA adadabDBDA adadbaDBDA
+adadaDDA adadacDCDA adadcaDCDA
+adaaDA adadaDDA adadbaDBDA
+adaaDBAb adaaBDAb adaaBADb
+acaaCA acdcDaCaCA acdcaDCaCA
+acdacDCaCA acdcaDCaCA acdacDaCCA
+acaDadCA acacDCadCA acacDaCdCA
+acaDadCA acaDCacdCA acaDCadA
+acaBabCA acacBCabCA acacBaCbCA
+acaBabCA acaBCacbCA acaBCabA
+acaBabCA acaBdaDbCA acaBdabDCA
+acaBabCA acaBadbDCA acaBdabDCA
+abcaaCBA acabaBCA acabaCBA
+acabaBCA acabacBCCA acabcaBCCA
+acacaCCA acacDadCCA acacDaCdCA
+acacaCCA acacBabCCA acacBaCbCA
+acacaCCA acacbaBCCA acabcaBCCA
+acacaCCA acacaDCdCA acacDaCdCA
+acdaaDCA acdacaDCCA acdacDaCCA
+abaDadBA abaCDcadBA abaCDacdBA
+abaDadBA ababDBadBA ababDaBdBA
+abaDadBA abaDBabdBA abaDBadA
+abaDadBA abaDaBdA abaDBadA
+abaDadBA abaDacdCBA abaDcadCBA
+abaCacBA ababCBacBA ababCaBcBA
+abaCacBA abaCDadcBA abaCDacdBA
+abaCacBA abaCBabcBA abaCBacA
+abaCacBA abaCaBcA abaCBacA
+abaCacBA abaCadcDBA abaCdacDBA
+ababaBBA ababDadBBA ababDaBdBA
+ababaBBA ababCacBBA ababCaBcBA
+ababaBBA ababcaCBBA ababcaBCBA
+ababaBBA ababdaDBBA ababdaBDBA
+ababaBBA ababaCBcBA ababCaBcBA
+ababaBBA ababacBCBA ababcaBCBA
+ababaBBA ababadBDBA ababdaBDBA
+abaDcdaCBA abDacdaCBA abaDcadCBA
+ababcBaCBA abbacBaCBA ababcaBCBA
+abadaDBA abadCacDBA abaCdacDBA
+abdaaDBA abcdaaDCBA abdcaaCDBA
+abcaaCBA abDcadaCBA abDacdaCBA
+abcaaCBA abbcaBaCBA abbacBaCBA
+bDadaB DabdaB aDbdaDBd
+bCacaB CabcaB aCbcaCBc
+dCacaD CadcaD aCdcaCDc
+caaC BacbaC aBcbaBCb
+daaD BadbaD aBdbaBDb
+aDad aCac aCDcaCdc
+aDad aBDadb aBDbaBdb
+aDad aCac aDCdaDcd
+aDad aBDadb aDBadb
+aDad aBab aBDadb
+aBab aBCbac aBaCAbac
+aBab aBCbac aBCbaBcb
+aCac aBab aBCbac
+aCac dCacaD aCdcaCDc
+abaDadBA aDbdaDBd abaDBadA
+abaCacBA aCbcaCBc abaCBacA
+acaBabCA aBcbaBCb acaBCabA
+adaaDBAb adaBDb adaaBADb
+adaaDBAb adaBDb adaBaDAb
+adaaDA adaaDBAb adaBDb
+adaaDA adaBDb aBdbaBDb
+bdaCBcaD dbCaBcaD bdaCBacbDB
+dCacaD dbCaBcaD bdaCBacbDB
+dCacaD ddCDadcDaD dcdCCacDaD
+ddaDaD dcadCDaD ddcDadCDaD
+dcadCDaD dcdCaDaD dcadACaDaD
+dcadCDaD dcadCDacDC cdadCaDcDC
+dCacaD dcdCaDaD dcdCCacDaD
+cDacdCaC cDcdaCaC cDcadCaC
+cDacdCaC cDcdaCaC cDacAdaCaC
+cDadaC cDacdCaC cDcdaCaC
+cDadaC ccaCaC cDcdaCaC
+cdcDaCaC cdacDCaC cdacADaCaC
+cdcDaCaC cdacDCaC cdcaDCaC
+ccaCaC cdcDaCaC cdacDCaC
+ccaCaC cdacDCaC cdacDaCC
+cdaaDC ccaCaC cdacDaCC
+cdaaDC dcadCDaD cdadCaDcDC
+bDadaB bbaBaB bbDBabdBaB
+bCabcBaB bbCacBaB bbCBabcBaB
+bCacaB bbCacBaB bCbacBaB
+bCabcBaB bCabAcaBaB bCbccaCBaB
+bCabcBaB bbcaCBaB bCbccaCBaB
+bcabCBaB bcabACaBaB bcbCCacBaB
+bbcaCBaB bcabCBaB bcbaCBaB
+bbCacBaB bcabCBaB bcbCCacBaB
+bbaBaB bdabDBaB bdabADaBaB
+bbdaDBaB bdabDBaB bdbaDBaB
+bbdaDBaB bdabDBaB bbdBabDBaB
+bbaBaB bbdaDBaB bdabDBaB
+bcabaBCB bcabCBaB bcabCaBB
+dCacaD bdaCacDB bdaCBacbDB
+bdaCacDB bdabaBDB bdaCbacBDB
+bdabaBDB bdacbaCBDB bdabcaBCDB
+bdaaDB bdaCacDB bdabaBDB
+bdaaDB dCacaD bdaCacDB
+bdaaDB bdadcaDCDB bdacdaDDCB
+bdaaDB bcdaaDCB bdacdaDDCB
+bcdaaDCB bcacdCaDCB bccadCaDCB
+bcacaCCB bcacDaCdCB bcaDcadCCB
+bcacdCaDCB bcacdaCDCB
+bcdaaDCB bcadaDCB bcacdCaDCB
+bcdaaDCB bcadaDCB bcabdaBDCB
+bcdaaDCB bcabaBCB bcabdaBDCB
+adaaDA adabaBDA adadbaDBDA
+adaaDA adabaBDA abdBabaDBA
+acaaCA acdcaDCaCA acdacDaCCA
+acaaCA acdaaDCA acdacDaCCA
+acaDadCA acacaCCA acacDaCdCA
+acaBabCA acacaCCA acacBaCbCA
+acabaBCA acacaCCA acabcaBCCA
+abcaaCBA abDacdaCBA abaDcadCBA
+abcaaCBA abbacBaCBA ababcaBCBA
+abaDadBA abaCacBA abaCDacdBA
+abaDadBA ababaBBA ababDaBdBA
+abcaaCBA abaDadBA abaDcadCBA
+abaCacBA ababaBBA ababCaBcBA
+abaCacBA abadaDBA abaCdacDBA
+abcaaCBA ababaBBA ababcaBCBA
+aa caaC acaaCA acaC
+aa daaD adaaDA adaD
+daaD ddaDaD dcadCDaD dcdCaDaD
+caaC cDadaC ccaCaC DacdaC
+caaC cdaaDC ccaCaC DacdaC
+baaB bDadaB bbaBaB aDbdaDBd
+baaB bbaBaB bbcaCBaB aDbdaDBd
+bcaaCB bcdaaDCB bcabaBCB bcabCBaB
+adaaDA abdaaDBA adaabDBA abdBabaDBA
+acaaCA acaBabCA acacaCCA aBcbaBCb
+acaaCA abcaaCBA acabaBCA acacaCCA
+abaaBA abdaaDBA abaCacBA abadaDBA
+daaD cdaaDC dcadCDaD dcdCaDaD
+daaD cdaaDC dCacaD dcdCaDaD
+bCacaB bCabcBaB bbCacBaB bbcaCBaB
+bCacaB bbCacBaB bbcaCBaB bcabCBaB
+acaaCA acaDadCA acaDaCdA acaDCadA
+acaaCA acaDadCA acacaCCA acaDCadA
+caaC cdaaDC DacdaC aDcdaDCd
+aCac bCacaB abaCacBA aCbcaCBc
+daaD adaaDA aBab aBdbaBDb
+acaaCA acacaCCA aDcdaDCd acaDCadA
+daaD cdaaDC bdaaDB aCac dCacaD
+acaaCA abcaaCBA acacaCCA aDcdaDCd aBcbaBCb
+abaaBA abcaaCBA abaDadBA abaCacBA ababaBBA
+abaaBA abcaaCBA abaDadBA abaCacBA aDbdaDBd
+baaB bCacaB bbcaCBaB bcabCBaB aDbdaDBd
+aa aDad aCac aBab aDbdaDBd aDcdaDCd
+baaB aCac bCacaB abaCacBA bcabCBaB aDbdaDBd
+caaC acaaCA abcaaCBA aBab aDcdaDCd aBcbaBCb
+baaB bcaaCB bcdaaDCB aCac abaCacBA bcabCBaB aDbdaDBd
+baaB bcaaCB bcdaaDCB abaaBA abdaaDBA abcaaCBA aCac abaCacBA aDbdaDBd
+aa caaC cdaaDC acaaCA abcaaCBA aCac aBab aDbdaDBd aDcdaDCd
+aa daaD caaC cdaaDC adaaDA acaaCA abcaaCBA aCac aBab aDbdaDBd
+aa daaD caaC cdaaDC baaB bcaaCB bcdaaDCB adaaDA acaaCA abaaBA abdaaDBA abcaaCBA aCac aDbdaDBd
+aa daaD caaC cdaaDC baaB bdaaDB bcaaCB bcdaaDCB adaaDA acaaCA abaaBA abdaaDBA abcaaCBA aCac
+aa daaD caaC cdaaDC baaB bdaaDB bcaaCB bcdaaDCB adaaDA acaaCA acdaaDCA abaaBA abdaaDBA abcaaCBA abcdaaDCBA
+direction 1
+labels 56 269
+444401 444402 444403 444412 444413 444423 444501 444502 445401 445403 445413 445501 454401 454402 454403 454412 454413 454423 454501 454502 454512 455401 455403 455413 455501 464401 464402 464403 464412 464413 464423 464501 464502 464512 465401 465403 465413 474402 474403 474423 544412 544413 544423 544512 545413 554412 554413 554423 554512 555413 564412 564413 564423 564512 565413 574423
+343401 343402 343412 344401 344402 344403 344412 344413 344501 344503 344513 344601 345401 345403 345413 345501 353401 353402 353412 354301 354303 354313 354401 354403 354412 354413 354501 354503 355301 355303 355313 355401 355413 355501 363402 364303 364401 364402 364403 364413 364501 365301 365303 365313 365402 365403 365412 366401 374403 375303 375402 434401 434403 434413 434501 443312 443313 443323 443401 443402 443412 443413 443423 443512 444301 444303 444312 444313 444323 444401 444402 444403 444412 444413 444423 444501 444503 444512 444513 444523 444601 444612 445313 445401 445403 445412 445413 445423 445501 445512 445513 446413 453312 453313 453323 453401 453402 453412 453413 453423 453512 454301 454312 454313 454323 454401 454402 454403 454412 454413 454423 454501 454512 454513 454601 454612 455312 455313 455323 455401 455413 455501 455512 455513 455601 456313 456413 463323 463402 463412 463413 463423 463512 464303 464312 464313 464323 464401 464402 464403 464412 464413 464423 464501 464503 464512 464523 465313 465323 465401 465403 465412 465413 465423 465503 465512 473423 474323 474401 474402 474403 474413 474423 474501 475423 484403 534413 543312 543313 543323 543401 543402 543412 543413 543423 543512 544301 544303 544312 544313 544323 544401 544402 544403 544412 544413 544423 544501 544512 544513 545313 545401 545413 553323 553401 553402 553412 553413 553423 553512 554301 554303 554312 554313 554323 554401 554403 554412 554413 554423 554501 554512 554513 554523 554612 555301 555303 555312 555313 555323 555401 555403 555412 555413 555423 555501 555513 556313 556413 563402 563412 563413 563423 563512 564303 564312 564313 564323 564401 564402 564403 564412 564413 564423 564501 564512 564523 565303 565313 565323 565403 565413 565423 573423 574323 574403 574413 574423 643412 644313 644412 644413 653412 654313 654412 654413 655313 655413 664413
+bb abbA abAb
+dbbD bdbbDB dbbbDB
+cdbbDC dcbbDC adAcbbDC
+cdbbDC cadAbbDC cadbAbDC
+cdbbDC cdbbCD cdbbaCAD
+cdbbDC cdbbaDAC cdbabDAC
+bb bdbbDB bbdbDB
+bdbbDB badAbbDB badbAbDB
+bdbbDB bcdCbbDB bcdbCbDB
+bdcbCbDB bcdbCbDB bdcbbCDB
+bdbbDB bdbbaDAB bdbabDAB
+bdbbDB bdbbcDCB bdbcbDCB
+bcbbCB bacAbbCB bacbAbCB
+bcbbCB bcabAbCB bcabbACB
+bcbbCB bcbbaCAB bcbabCAB
+bcbbCB bcbbCaBA bcbbaCBA
+adbbDA acdCbbDA acdbCbDA
+adbbDA adbcbCDA abdcbCDA
+abdbbDBA adbbbDBA dabbbDBA
+acdbbDCA adcbbDCA dacbbDCA
+abdbbDBA abdbbDAB adbbbDAB
+abcbbCBA abcdbbDCBA abcbdbDCBA
+abcbbCBA abcdbbDCBA abcdbDbCBA
+abcdbbDCBA abcdbbDCAB abcdbDbCAB
+dbacbCAD dbcabCAD dbacbACD
+bdabAbDB dbabAbDB dabbAbDB
+dbcbCD dbDcdbCD bcdbCD
+dbcbCD dbcbbCBD bdcbbCBD
+bdbbDaBA dbbbDaBA dbbbaDBA
+cbdbaDAC bcdbaDAC cbdabDAC
+cbdbDC bcdbbDBC cbdbbDBC
+cdbbDC adAcbbDC adcAbbDC
+acdAbbDC adcAbbDC acdbAbDC
+cdbbDC cdbbaCAD cdbbaCDA
+cdbbaDCA cdbabDCA cdbbaCDA
+bdbbDB badbAbDB badbbADB
+bcbbCB bacbAbCB bacbbACB
+bcbbCB bcbbaCBA bcbabCBA
+abdbDA abcdCbDA abcdbCDA
+abdbbDBA dabbbDBA dbabbDBA
+adbbDA acdbbCDA acdbCbDA
+adbbAbDB dabbAbDB adbbbADB
+abdbbDBA adbbbDAB adbbbADB
+acbdbDCA cabdbDCA cbadbDCA
+acdbbCDA acbdbCDA abcdbCDA
+acbdbDAC cabdbDAC abcdbDAC
+acdbbDCA dacbbDCA dcabbDCA
+acdbbCDA acdbbCAD acdbbACD
+acbdbDCA abcdbbDBCA acbdbbDBCA
+abcbCA abcdbbDBCA abcbdbDBCA
+abcdbbDCBA abcbbCAB abcdbDbCAB
+abcdbbCDBA abcdbCbDBA abcdbCDA
+abcdbbCDBA abcdbbCBDA abcdbCDA
+abcdbbDCBA abcdbbCDBA abcdbCDA
+abcdbbDBCA abcdbbDBAC abcdbDAC
+bcdbDC cbadAbDC bcadAbDC
+bcdbDC cbdabADC bcdabADC
+bcdbDC bcdbaDAC cbdabDAC
+bdcbCD dbcbaCAD bdcbaCAD
+bdabAbDB dabbAbDB adbbbADB
+dbcabACD dbcabCAD dbacbACD
+dbcbCD dbcabACD dbcabCAD
+dbcbCD dbcbaCAD dbcabCAD
+dbcbCD bdcbCD dbcbaCAD
+cbadbDAC cabdbDAC abcdbDAC
+acbdbDCA cbadbDAC cbadbDCA
+cdbbDC adcAbbDC acdbAbDC
+cdbbDC acdbbADC acdbAbDC
+cdabbDCA cdbabDCA cdbbaCDA
+cdbbDC cdabbDCA cdbbaCDA
+abcdbbDBCA cbadbDAC abcdbDAC
+abdbbDBA bdabAbDB adbbbADB
+acdbbDCA cdabbDCA dcabbDCA
+acdbbCDA acdbbADC acdbbACD
+bb dbbD bdbbDB bdbD
+dbcbCD bdcbCD bcdbCD bdcbbCBD
+bcdbbCBD bcdbCD bdcbbCBD
+bcdbbCDB bcdbbCBD
+cbbC cbabAC cabbAC cbabCA
+cbbC cbbaCA cabAbaCA cbabCA
+cdbbDC cdabAbDC cadbAbDC cdabbADC
+cdbbDC cdbabADC cdabbADC cdbabDAC
+bdbbDB abdbbDBA bdabAbDB bdabbADB
+bdbbDB bdbabADB bdabbADB bdbabDAB
+bdbbDB bdbcbCDB bdcbbCDB bdbcbDCB
+bdbbDB bdbbDaBA bdbbaDBA dbbbaDBA
+bcbbCB bcdbbDCB bcdbDbCB bcdbDC
+bcbbCB bcbabACB bcabbACB bcbabCAB
+bcbbCB bcdbbDCB bcbdbDCB bcbdbDBC
+bcdbbDCB bdcbbDCB bdcbbCDB bdbcbDCB
+bcdbbDCB bcdbbCDB bcdbCbDB bdcbbCDB
+acbbCA acbAbaCA acbAbC acAbbaCA
+acbbCA acbbAC acbAbC acAbabAC
+acdbbDCA cadbbDCA cdabbDCA cadbbDAC
+acdbbDCA acdbbDAC cadbbDAC acdbbADC
+abdbbDBA badbbDBA bdabbDBA badbbDAB
+abcbbCBA bacbbCBA bcabbCBA bacbbCAB
+abcbbCBA abcdbbDCBA abcbbCAB bacbbCAB
+dbbabDBA bdbabDBA dbabbDBA dbbbaDBA
+cbdbDC bcdbDC cbadAbDC cbadbADC
+cdbbDC cadbAbDC cdabbADC cadbbADC
+cdbbDC cdabbADC cdbabDAC cdabbDAC
+cdbbDC cdabbADC cadbbADC cdabbDAC
+bdbbDB bcdbbDCB bcdbCbDB bdcbbCDB
+bdbbDB bcdbbDCB bdcbbCDB bdbcbDCB
+bdbbDB bdabbADB bdbabDAB bdabbDAB
+bdbbDB bdbbaDBA bdbabDBA dbbbaDBA
+abcbCA acbdbDCA abcdbbDBCA abcdbDCA
+adbbDA abdbDA abdcbCDA abcdbCDA
+bcbbCB bcbabCAB bcabbCBA bcbabCBA
+bdbbDB bdbabDBA dbabbDBA dbbbaDBA
+bdbbDB bdabbDBA bdbabDBA dbabbDBA
+bdbbDB abdbbDBA bdabbDBA dbabbDBA
+bcdbDC cbadbDAC cbdabADC cbdabDAC
+bdbbDB bdabbADB badbbDAB badbbADB
+bcbbCB bcabbACB bacbbCAB bacbbACB
+dbbD adAbbD adbAbD adAbabAD adAbbaDA
+dbbD dabAbD adbAbD dabbAD dabAbaDA
+dbbD dbabAD adAbabAD dabbAD dbabDA
+dbbD dbbaDA adAbbaDA dabAbaDA dbabDA
+cbbC acAbbC acbAbC acAbabAC acAbbaCA
+cbbC cabAbC acbAbC cabbAC cabAbaCA
+bcdbbDCB cbdbDC bcdbbDBC bcdbDC bcbdbDBC
+abbA adbbDA abdbbDBA abdbDA abcdbCDA
+adbbDA dabbDA dabbAD dabAbaDA dbabDA
+adbbDA adAbabDA adAbabAD adAbbaDA dbabDA
+adbbDA adbAbaDA adbAbD adAbbaDA dabAbaDA
+adbbDA adbbAD adbAbD adAbabAD dabbAD
+acbbCA cabbCA cabbAC cabAbaCA cbabCA
+acbbCA acAbabCA acAbabAC acAbbaCA cbabCA
+acdbbDCA abcbCA acbdbDCA abcdbbDBCA cbadbDAC
+adbbDA acdbbDCA acdbbCDA acdbbADC abcdbCDA
+acdbbDCA abcdbbDCBA abcbCA abcdbbDBCA cbadbDAC
+cbdbDC bcdbDC cbadbDAC cbdabADC cbadbADC
+bdbbDB abdbbDBA bdabbADB badbbDAB bdabbDAB
+bcbbCB bcabbACB bcbabCAB bacbbCAB bcabbCAB
+bcbbCB bcbabCAB bcabbCBA bacbbCAB bcabbCAB
+bcbbCB abcbbCBA bcabbCBA bacbbCAB
+bcbbCB abcbbCBA abcdbbDCBA bacbbCAB
+cdbbDC acdbbDCA cdabbDCA cadbbDAC cdabbDAC
+bdbbDB abdbbDBA bdabbDBA badbbDAB bdabbDAB
+cdbbDC cadbbDAC acdbbADC cadbbADC cdabbDAC
+cdbbDC acdbbDCA cadbbDAC acdbbADC cdabbDAC
+cdbbDC adbbDA acdbbDCA acdbbADC abcdbCDA
+bb cbbC bcbbCB bcbC bcdbDC bcbdbDBC
+cdbbDC bcdbbDCB cbdbDC bcdbDC cbadbDAC bcbdbDBC
+cbbC acbbCA acbAbC acAbabAC acAbbaCA cbabCA
+cbbC acbbCA acbAbC cabbAC cabAbaCA cbabCA
+abbA acbbCA acdbbDCA abcbbCBA abcdbbDCBA abcbCA cbadbDAC
+dbbD adbbDA adbAbD adAbabAD adAbbaDA dabbAD dabAbaDA
+dbbD adbbDA adAbabAD adAbbaDA dabbAD dabAbaDA dbabDA
+cdbbDC abbA adbbDA acdbbDCA abdbbDBA abcdbbDCBA abcdbCDA
+bb cbbC cdbbDC bcbbCB bcdbbDCB bcdbDC cbadbDAC bcbdbDBC
+bb cbbC cdbbDC bcbbCB bcdbbDCB abbA acbbCA acdbbDCA abcbbCBA abcdbbDCBA cbadbDAC
+bb dbbD cbbC cdbbDC bdbbDB bcbbCB bcdbbDCB abbA adbbDA acbbCA acdbbDCA abdbbDBA abcbbCBA abcdbbDCBA
+Cbcb CabAcb CbAcab
+Abab ACbcab AcbCab
+bb cbbC cbCb
+bb dbbD dbDb
+bb abbA babA
+bdbD AbadbD bdbCDc
+dbbD BdbbbD BdabAbbD
+dbbD dAbabD dAbDadbD
+dbbD dcbCbD cdbCbD
+dbbD dbbCDc dbbCBDbc
+dbbD bdbbDB dbbbDB
+cbbC cAbabC cACbcabC
+cbbC cabAbC cabbAC
+cbbC cdbbDC cdbDbC
+cbDbdC cbcDCbdC cbDbAdaC
+cbcbCC cbcDbdCC cbcdbDCC
+cbbC cbbDCd cbbDBCbd
+cdbbDC cAdabbDC cAbdBabbDC
+cdbbDC cdcbCbDC cdcDbdCbDC
+cdbbDC cdbbCD cdbCbD
+cdbbDC cdbbaDAC cadAbbaDAC
+bb bdbbDB bbdbDB
+bdbbDB bcdCbbDB bcdbCbDB
+bdbbDB bdbCbcDB bdbCDbdcDB
+bdbbDB bdbbADaB bdbbABDbaB
+bdbbDB bdbbbDBB bdbbbaDABB
+bdbbDB bdbbDABa bdbbADBa
+bb bcbbCB bbcbCB
+bcbAbaCB bcbcACbaCB bcbADbdaCB
+bcbbCB bcbcbCCB bcbcbACaCB
+bcbbCB bcdbbDCB bcbdbDCB
+bcbbCB bcbbCDBd bcbbDCBd
+bcdbbDCB bcdbCbcDCB bcdbCbDB
+bcdbbDCB bcdbcbCDCB bcdbcbDCCB
+bcdbbDCB bcdbbcDCCB bcdbcbDCCB
+abbA adbbDA adbDbA
+adbbDA adabAbDA adaDbdAbDA
+adbbDA adbbAD adbAbD
+adbbDA adbbCDcA adbbCBDbcA
+adbbDA abdbbDBA adbbbDBA
+adbbDA adbbcDCA adbcbDCA
+acbbCA acabAbCA aacbAbCA
+acbbCA acdbbDCA acdbDbCA
+acdbbDCA acbdbDCA acbadAbDCA
+acbbCA acbbAC cabbAC
+acdbbDCA acdbbDAC acdAbabDAC
+badbbDBA bCacdbbDBA badbbDAB
+abdbbDBA CacbdbbDBA CabcdbbDBA
+abbA abdbbDBA abbdbDBA
+abdbbDBA abdbCbcDBA abdbCbDcBA
+abdbbDBA abdbcbCDBA abdbcbDCBA
+abdbbDBA abdbbaDABA abdbabDABA
+abdbbDBA abdbbcDCBA abdbcbDCBA
+abdbbDBA abdbbDCBcA abdbbCDBcA
+abbA abcbbCBA abbcbCBA
+abcbbCBA abcbDbdCBA abcbDbCdBA
+abcbbCBA abcdbbDCBA abcbdbDCBA
+abcbbCBA abcbbCDBdA abcbbDCBdA
+abcdbbDCBA abdcbbDCBA abdbcbDCBA
+Dbdb cDCbdb cbDBCbdb
+Dbdb DabAdb DadbDAdb
+Dbdb DbCdcb CDcbCdcb
+dCDbcb dbCBDbcb dCDDbdcb
+CDbdcb CDcbCdcb dCDDbdcb
+CabAcb CbAcab CacbCAcb
+CbAcab ACabAcab CacbCAcb
+ACbcab AcbCab ACabAcab
+AcbCab ACabAcab AcabACab
+AbadbD bdbCDc dADbadbD
+abDAdb DadbDAdb abDAbd
+abCAcb CacbCAcb abCAbc
+cbDCdb cbDBCbdb cbDCbd
+cbACab AcabACab cbAbCBab
+dbCDcb dbCBDbcb dbCDbc
+bDbd bDCbcd bDCdbDcd
+bDbd bDabAd bDadbDAd
+bDbd bDcbCd bDcdbDCd
+bDbd bDbAda bADabAda
+bCbc bDCdbc bDCdbDcd
+bCbc bACabc bACabAca
+bCbc bdCDbc bdbCBDbc
+bCbc bCabAc bCacbCAc
+bAba bADbda bADabAda
+bAba bAdbDa bAdabADa
+bAbcaC bACbccaC bAbcBabC
+bDadbA DbadbA bDadbDAd
+bCacbA CbacbA bCacbCAc
+bAcabC AbcabC bAbcBabC
+bAdabD AbdabD bAdabADa
+dbbD BdabAbbD BadbAbbD
+adAbbD aBdbAbbD BadbAbbD
+adbbDA adAbbD adbAbD
+dbbD cdbbDC cdbCbD
+ddADbabD ddbABDbabD ddADDbdabD
+dADbdabD AbdabD ddADDbdabD
+dbbD dAbDadbD dADbadbD
+dcbdCDbD dcdbCDbD dcbdCDbcDC
+ddbDbD dcdCbDbD dcdbCDbD
+ddbDbD ddbADabD ddbABDbabD
+dbbD dbbCBDbc dbCDbc
+cbbC cACbcabC AbcabC
+cbbC acbbCA cabbAC
+cbcDCbdC cbDbAdaC cbcDCbcdCC
+cbDbAdaC cbADabAdaC cbcDCbcdCC
+cbADbdaC cbADabAdaC cbADbddaDC
+cbAbaC cbAbCa cbAbCBab
+cbcDbdCC cbcdbDCC cbcDCbcdCC
+cbcdbDCC cbcDCbcdCC cbcdCbcDCC
+cbcdCbDC ccbdCbDC cbcdCbcDCC
+cbbC cbbDBCbd cbDCbd
+cdbbDC cAbdBabbDC cAbdabDC
+cdbbDC cadAbbaDAC cadAbabDAC
+cdbbDC cdcDbdCbDC ccbdCbDC
+cdbdCDbcDC dcbdCDbcDC cdbdCbDcDC
+cdbdbDDC cdbdCbcDDC cdbdCbDcDC
+cdbdbDDC cdbdabADDC cdbdabDADC
+cdbdbDDC cdbdbaDADC cdbdabDADC
+cdbbDC cdbdbDDC cdbdCbDcDC
+bdbbaDAB badAbbaDAB badAbabDAB
+bdbbDB bcdbbDCB bcdbCbDB
+bdbbDB bdbCDbdcDB bdbCDbcB
+bdbbDB bdbbABDbaB bdbADbaB
+bdbbDB bdbbADBa bdbAbDBa
+bdbbaDAB bdbbaDbABB bdbbabDABB
+bdbbDB bdbbbaDABB bdbbabDABB
+bcbabACB bacAbabACB bacAbabCAB
+bcbDbdCB bcbADabdCB bcbADbadCB
+bcbDbdCB bcbDCbcdCB bcbDCbdB
+bcbcACbaCB bcbADbdaCB bcbcAbCaCB
+bcbADbdaCB bcbADbadCB bcbcAbCaCB
+bcbabACB bcbabCAB bacAbabCAB
+bcbbCB bcbabACB
+bcbbCB bcbcbACaCB bcbcAbCaCB
+bcbbCB bcbbDCBd bcbbDBCd
+aDbdbA DabdbA DbadbA
+aCbcbA CabcbA CbacbA
+aDbdbA acDCbdbA acbDBCbdbA
+aDbdbA aDbCdcbA aCDcbCdcbA
+aDbdbA aDbadAbA aaDAbadAbA
+aCDbdcbA aCDcbCdcbA adCDDbdcbA
+aCbcbA aCbacAbA aaCAbacAbA
+aabAbA acaCbAbA acabCAbA
+aabAbA aaDbdAbA aaDAbadAbA
+aabAbA aaCbcAbA aaCAbacAbA
+aabAbA aacbCAbA aacAbaCAbA
+adbCDcbA adbCBDbcbA adbbCBDcbA
+abDbdA abaDAbdA abaDAbadAA
+abDbdA abDAbadA abDAbd
+abDbdA abDcbCdA abDcdbDCdA
+abCbcA abaCAbcA abaCAbacAA
+abCbcA abCAbacA abCAbc
+ababAA abaDbdAA abaDAbadAA
+ababAA abaCbcAA abaCAbacAA
+ababAA abadbDAA abadAbaDAA
+ababAA ababcACA ababcBAbCA
+abacAbCA ababcBAbCA abaBcbAbCA
+abadAbDA aabdAbDA abadAbaDAA
+abdbaDAA abadAbaDAA abdbaDbABA
+adbbDA adaDbdAbDA aabdAbDA
+adcbbDCA adcbbCDA adcbdbDCDA
+adbdADbaDA adbdADbD adbdAbDaDA
+adbbDA adcbbDCA adbcbDCA
+adbdbDDA adbdAbaDDA adbdAbDaDA
+adbbDA adbbCBDbcA adbbCBDcbA
+acbbCA aacbAbCA abaBcbAbCA
+acbDbdCA acbaDAbdCA acbaDbAdCA
+acbDbdCA acbcDCbdCA acbcDbCdCA
+acbDbdCA acbDbCdA acbDCbdA
+acbabACA acbaDbdACA acbaDbAdCA
+acbabACA acbaCbcACA acbaCbAA
+acbabACA acbabCAA acbabCBAbA
+acbabACA acbabdADCA acbadbADCA
+acbcbCCA acbdcDbCCA acbdcbDCCA
+acbcbCCA acbcDbdCCA acbcDbCdCA
+acbcbCCA acbcdbDCCA acbcdbCDCA
+acbcbCCA acbcbDCdCA acbcDbCdCA
+acdbbDCA acbadAbDCA acbadbADCA
+acbdcbCDCA acbdcbDCCA acbcdbCDCA
+acdbbDCA acdAbabDAC cadAbabDAC
+bCacdbbDBA badbbDAB CbacdbbDBA
+badbbDAB badAbabDAB CbacdbbDBA
+abdbbDBA CabcdbbDBA CbacdbbDBA
+abdbbDBA abdbCbDcBA abdbCbDBcA
+abdbbDBA abdbabDABA abdbaDbABA
+abdbbDBA abcdbbDCBA abdbcbDCBA
+abdbbDBA abdbbCDBcA abdbbCBDcA
+abcbbCBA abcbbDCBdA abcbbDBCdA
+Dbdb CDcbCdcb dCDDbdcb
+Dbdb cbDBCbdb cbDCbd
+Dbdb DadbDAdb abDAbd
+aDbdbA DbadbA bDadbDAd
+ACabAcab CacbCAcb AcabACab
+dbCBDbcb dCDDbdcb dbCDbc
+Dbdb dCDDbdcb dbCDbc
+CacbCAcb AcabACab abCAbc
+aCbcbA CbacbA bCacbCAc
+dbbD bdbCDc dADbadbD
+AcabACab abCAbc cbAbCBab
+cbbC AbcabC bAbcBabC
+AbdabD bAdabADa ddADDbdabD
+Dbdb abDbdA abDAbd
+abCbcA abCAbc cbAbCBab
+cbbC Dbdb cbDCbd
+cbAbaC abCbcA cbAbCBab
+dbbD Dbdb dbCDbc
+bDbd bAba bADabAda
+bDbd bCbc bDCdbDcd
+bDbd aDbdbA bDadbDAd
+bDbd bcbDCd bDcdbDCd
+bCbc bACbca bACabAca
+bCbc bdbCDc bdbCBDbc
+bCbc aCbcbA bCacbCAc
+bACbca bACbccaC bAbcBabC
+cbbC bACbca bAbcBabC
+bcbbCB bcbDCd bcbbDBCd
+bcbDbdCB bcbDCd bcbDCbdB
+bdbbDB bdbCDc bdbCDbcB
+bdbbDB bdbADa bdbAbDBa
+bdbbDB bdbADa bdbADbaB
+bdbbDB bdbADa bAdabADa
+dbbD adAbbD BadbAbbD
+dbbD adbbDA adAbbD
+dabdADbD adbdADbD adbdAbDaDA
+ddbDbD ddbABDbabD ddADDbdabD
+ddbDbD bAdabADa ddADDbdabD
+dabdADbD ddabADbD ddaDbdADbD
+dabdADbD ddabADbD dadbADbD
+dabdADbD ddabADbD adbdAbDaDA
+ddbDbD ddabADbD adbdAbDaDA
+ddbDbD dcdbCDbD dcbdCDbcDC
+ddbDbD dcbdCDbcDC cdbdCbDcDC
+cdbbDC cbAdabDC cAbdabDC
+cdbbDC ccbdCbDC cbcdCbcDCC
+cbADabAdaC cbcDCbcdCC cbADbddaDC
+cbcDCbcdCC cbADbddaDC cbcdCbcDCC
+cbAbdaDC cbADbddaDC cbcdCbcDCC
+cbAbdaDC cbAdabDC cbAdbaDC
+cbAbdaDC cbAdabDC cbAbdBabDC
+cdbbDC cbAbdaDC cbAdabDC
+cdbbDC cbAbdaDC cbcdCbcDCC
+cdbbDC cbAbaC cbAbdaDC
+cdbbDC acdbbDCA cadAbabDAC
+cdbbDC ddbDbD cdbdCbDcDC
+bdbbaDAB badAbabDAB CbacdbbDBA
+bdbbDB bdbbaDAB bdbbabDABB
+bdbbDB bdbbaDAB CbacdbbDBA
+bcbDbdCB bcbADbadCB bcbcAbCaCB
+bcbbCB bcbDbdCB bcbcAbCaCB
+bcbbCB bcbDbdCB bcbDCd
+bcbbCB bDbd bcbDCd
+aDbdbA aCDcbCdcbA adCDDbdcbA
+aDbdbA aabAbA aaDAbadAbA
+aDbdbA acbDCdbA acbDBCbdbA
+aCbcbA aabAbA aaCAbacAbA
+adCDbcbA adbCBDbcbA adbbCBDcbA
+aDbdbA adCDbcbA adCDDbdcbA
+aabAbA acbaCAbA acabCAbA
+aabAbA acbaCAbA aacAbaCAbA
+adbbDA aabdAbDA abadAbaDAA
+acbDbdCA acbDCdbA acbDCbdA
+acbabACA acbaCAbA acbabCBAbA
+acbabACA acbaCAbA acbaCbAA
+aabAbA acbabACA acbaCAbA
+adbbDA adCDbcbA adbbCBDcbA
+abDbdA ababAA abaDAbadAA
+abDbdA abcbDCdA abDcdbDCdA
+abCbcA ababAA abaCAbacAA
+abCdbDcA abdbCDcA abdCbDcA
+abCdbDcA abdbCDcA abCdcbCDcA
+abCbcA abCdbDcA abdbCDcA
+ababAA ababcBAbCA abaBcbAbCA
+acbbCA ababAA abaBcbAbCA
+abcbbCBA abcbDCdA abcbbDBCdA
+abcbDCdA abcbDbCdBA abcbDbCBdA
+abcbDCdA abcbDbCdBA abcbDCbdBA
+abcbbCBA abcbDCdA abcbDbCdBA
+abcbbCBA abDbdA abcbDCdA
+abdbbDBA abdbCDcA abdbbCBDcA
+abdbbDBA abdbCDcA abdbCbDBcA
+abdbbDBA abCbcA abdbCDcA
+abdbbDBA abadAbaDAA abdbaDbABA
+adcbbDCA adbcdbDCDA adcbdbDCDA
+ddbDbD adbdbDDA adbdAbDaDA
+adbcdbDCDA adbdcbCDDA adbdcbDCDA
+adbcdbDCDA adbdcbCDDA adbcdbCDDA
+adcbbDCA adbcdbDCDA adbdcbCDDA
+adbdbDDA adcbbDCA adbdcbCDDA
+acbDbdCA acbabACA acbaDbAdCA
+acbDbdCA acbcbCCA acbcDbCdCA
+acdbbDCA acbabACA acbadbADCA
+acbcbCCA acbdcbDCCA acbcdbCDCA
+acbbCA acbDbdCA acbcbCCA
+bdbbDB abdbbDBA CbacdbbDBA
+cbbC cdbbDC cbAbaC abCbcA
+bCbc aCbcbA aabAbA adCDbcbA
+abbA acbbCA acbCbA acbDCdbA
+abcbbCBA Dbdb abDbdA ababAA
+adbbDA ddbDbD adbdbDDA adcbbDCA
+acbbCA acbDbdCA acbabACA acbDCdbA
+adbbDA acdbbDCA ddbDbD adcbbDCA
+cbbC bCbc bAba bACbca
+dbbD bdbbDB bCbc bdbCDc
+bdbbDB bAba ddbDbD bAdabADa
+adbbDA abdbbDBA ababAA abadAbaDAA
+bcbbCB bDbd bCbc bAba aDbdbA
+bCbc aDbdbA aabAbA acbabACA adCDbcbA
+cbbC cdbbDC abdbbDBA abCbcA ababAA
+adbbDA bCbc aDbdbA acbabACA adCDbcbA
+abbA acbbCA aDbdbA acbabACA acbDCdbA
+bb dbbD cbbC abcbbCBA Dbdb ababAA
+dbbD cdbbDC bdbbDB adbbDA acdbbDCA bAba ddbDbD
+abbA adbbDA acbbCA acdbbDCA bCbc aDbdbA acbabACA
+bcbbCB abbA adbbDA acbbCA acdbbDCA bCbc bAba aDbdbA
+dbbD cbbC bdbbDB bcbbCB abbA adbbDA acbbCA acdbbDCA bCbc bAba
+bb dbbD cbbC cdbbDC abbA adbbDA acbbCA abdbbDBA abcbbCBA ababAA
+bb dbbD cbbC cdbbDC bdbbDB bcbbCB abbA adbbDA acbbCA acdbbDCA bAba
+bb dbbD cbbC cdbbDC bdbbDB bcbbCB bcdbbDCB abbA adbbDA acbbCA acdbbDCA abdbbDBA abcbbCBA abcdbbDCBA
+direction 2
+labels 53 242
+444401 444402 444403 444412 444413 444423 444501 444502 444512 445402 445403 445412 445413 445423 445502 445512 446401 446402 446403 446412 446413 446423 446501 446502 446512 447401 447403 447413 454402 454403 454423 454502 455402 455403 455423 455502 456402 456403 456423 544412 544413 544423 544512 545412 545413 545423 545512 546412 546413 546423 554423 555423 556423
+334401 334402 334412 335401 335402 335412 336401 344302 344303 344323 344401 344402 344412 345302 345303 345323 345402 345403 345412 345423 345502 346303 346401 346402 346423 346502 346503 346523 346602 347403 347503 354401 354402 354403 354412 354423 354502 355401 355402 355403 355423 355502 356402 356423 356502 357403 364402 434312 434313 434323 434401 434402 434412 435313 435402 435412 435413 435423 435512 436401 436412 436423 436512 437413 443401 443402 443412 444302 444303 444312 444313 444323 444401 444402 444403 444412 444413 444423 444502 444512 444513 444523 444612 445302 445312 445323 445402 445412 445423 445502 445512 445612 446303 446313 446401 446402 446403 446412 446413 446513 446523 447401 447402 447403 447423 447502 448403 453402 454312 454313 454323 454401 454402 454403 454412 454413 454423 454502 454512 454523 455312 455313 455323 455402 455412 455413 455423 455501 455502 455503 455512 455523 455602 456313 456402 456403 456412 456413 456423 456501 456503 456512 457413 464323 464402 464423 465323 465423 465502 466423 534401 534402 534412 535312 535313 535323 535401 535402 535412 535413 535423 535512 536313 536401 536412 536423 536512 537413 543412 544302 544303 544312 544313 544323 544401 544403 544412 544413 544423 544501 544502 544512 545302 545303 545312 545323 545402 545403 545412 545423 545501 545502 545512 545513 545523 545612 546303 546313 546401 546402 546403 546412 546413 546423 546502 546512 546513 547403 547413 547423 554323 554402 554412 554423 554502 555312 555313 555323 555402 555403 555412 555423 555502 555512 555523 556313 556403 556413 556423 565323 565423 634412 635412 644323 644412 644423 644512 645323 645412 645423 646423 655423
+cc accA acAc
+cc bccB bcBc
+cc bccB cbcB
+dccD dbcBcD dbccBD
+cc cdccDC ccdcDC
+cdccDC cadAccDC cadcAcDC
+cdccDC cdccbDBC cdcbcDBC
+cdccDC cdccDaCA cdccaDCA
+bdccDB abAdccDB abdAccDB
+bdccDB badAccDB badcAcDB
+bcdccDCB bdcccDCB bdcccDBC
+bdccDB bdccDaBA bdccaDBA
+accA abccBA abcBcA
+accA abccBA acbcBA
+adccDA abdBccDA abdcBcDA
+accA acdccDCA accdcDCA
+abccBA abcccBCA abcccBAC
+abccBA abccBcAC abcccBAC
+abcdccDCBA acbdccDCBA acbdcDBA
+abdccDBA abcdccDCBA abdcccDCBA
+abccBA abcdccDCBA abccdcDCBA
+abcdccDCBA abcdccDCAB abcdcDAB
+bdBccD bcdCBccD bcdBcD
+bdBccD bdccBD bdcBcD
+bdBccD bdccBD bdBcbcBD
+dcccDC dbcBccDC dbccBcDC
+dcbcBD dcbccBCD dbcccBCD
+dcccDC cdcbcBDC dccbcBDC
+cdccDC cadcAcDC cadccADC
+cdbcBcDC cbdcBcDC cbdccBDC
+bcacAB baccBA baccAB
+bcdcDB bcadAcDB bcadcADB
+bdccDB abdAccDB abdcAcDB
+bdccDB bdccaDBA bdcacDBA
+acdcDA acbdBcDA acbdcBDA
+acdcDA acdbcBDA acbdcBDA
+acdcDA acdcbDBA acdbcDBA
+adcccDCA dacccDCA dcaccDCA
+adccAD adbcBcAD adbccBAD
+adcbcBDA adbccDBA adcbcDBA
+adccAD adcbcBAD adbccBAD
+bacdccDCBA bacdcDBA bcadcDBA
+abcdccDCBA abcdcDAB bacdcDAB
+abccAB abcccACB abcccABC
+abccAB abccAcBC abcccABC
+abccBA abcccBAC abcccABC
+badccDAB badccADB bdaccDAB
+adbccDBA dabccDBA dbaccDBA
+abdccBDA abdccBAD abdccABD
+bacdccDCBA bcadccDCBA bcadcDBA
+abcdccDCBA bacdccDCBA bcadcDBA
+bdBccD bcdcBD bcdBcD
+cdcbcDBC cdbccDCB cdcbcDCB
+dccacDCA cdccaDCA dcccaDCA
+bdccBcDC bcdccBDC bcdcBcDC
+abcdccDCBA bcadcDAB bacdcDAB
+abcdccDCBA bcadcDAB bcadcDBA
+acdcDA acbdcDBA acdbcDBA
+acdcDA acbdcDBA acbdcBDA
+abcdccDCBA acdcDA acbdcDBA
+adccAD adbccBDA adbccBAD
+abccBA abccAB abcccABC
+adbccDBA bdaccDBA dbaccDBA
+abdccBDA abdccADB abdccABD
+cc dccD cdccDC cdcD
+dccD bdBccD bdccBD bcdcBD
+dccD dcbcBD dbccBD dbcccBCD
+dccD bdcccBCD dbcccBCD
+bdccDB bdacAcDB badcAcDB bdaccADB
+dccD bdccBD bcdcBD bdcccBCD
+bdccDB bdccaDAB bcdcaDAB bdcacDAB
+bcdccDCB cbdccDCB cdbccDCB cbdccDBC
+bcdccDCB bcdccDBC bdcccDBC bcdccBDC
+accA acdccDCA abcdccDCBA acdcDA
+adccDA adbcBcDA abdcBcDA adbccBDA
+adccDA adcbcBDA adbccDBA adbccBDA
+adccDA acdccDCA adcccDCA dcaccDCA
+acdccDCA cadccDCA cdaccDCA cadccDAC
+abccBA abdccDBA abcdccDCBA abcdcDBA
+abccBA abccAB abcAcB abAcacAB
+dcccDC cdbcBcDC dcbcBcDC dbccBcDC
+dcccDC cdcacADC dccacADC dccacDAC
+dcccDC cdccaDAC dcccaDAC dccacDAC
+cdcacADC cdaccADC cadccADC cdaccDAC
+bccaBA baccBA abcAcaBA bacAcaBA
+abcdccDCBA bcadcDAB bcdacDAB bcadcADB
+dccD bcdcBD bdcccBCD bcdccBCD
+dccD bdcccBCD bcdccBCD bdcccBDC
+bdccBcDC bcdccBDC dbccBcDC bdcccBDC
+bcdccDCB bdcccDBC bcdccBDC bdcccBDC
+adccDA abdccBDA abdcBcDA adbccBDA
+adbccDBA bdaccDBA bdaccDAB bdcacDBA
+abdccBDA abdccADB abdcAcDB badccADB
+dccacDCA cdccaDCA cdaccDCA cdcacDCA
+cdbcBcDC cdbccBDC cbdccDBC cbdccBDC
+dccD bcdccBDC bcdccBCD bdcccBDC
+dccD adAccD adcAcD adAcacAD adAccaDA
+dccD dacAcD adcAcD daccAD dacAcaDA
+dccD dcacAD adAcacAD daccAD dcacDA
+dccD dccaDA adAccaDA dacAcaDA dcacDA
+cdccDC dcccDC cdcbcBDC cdbccBDC cdcbcDBC
+bccB abAccB abcAcB abAcacAB abAccaBA
+bccB bcacAB baccBA abAcacAB bcacBA
+bdccDB bdcacADB bcdacADB bdaccADB bdcacDAB
+adccDA daccDA daccAD dacAcaDA dcacDA
+adccDA adAcacDA adAcacAD adAccaDA dcacDA
+adccDA adcAcaDA adcAcD adAccaDA dacAcaDA
+abccBA abAcacBA abAcacAB abAccaBA bcacBA
+dccacDCA cdccaDCA cdaccDCA dcaccDCA dccacDAC
+cdcacADC cdccaDAC cdcacDAC dccacDAC cdaccDAC
+bdccDB bcdcDB bcdcaDAB bdcacDAB bcdacDAB
+bdccDB badcAcDB bdaccADB abdcAcDB badccADB
+bcdccDCB cdcbcDBC cdbccDCB cbdccDBC cdbccDBC
+dccD bcdccDCB bcdccBDC dbccBcDC bdcccBDC
+adccDA adccAD adbccDBA abdccBDA adbccBDA
+acdccDCA cdaccDCA cadccDAC cadccADC cdaccDAC
+dccD bcdccDCB dcccDC cdbcBcDC dbccBcDC
+bcdccDCB cdbccBDC cdcbcDBC cbdccDBC cdbccDBC
+bcdccDCB cdbcBcDC cdbccBDC cdcbcDBC cbdccDBC
+abcdccDCBA bcdcDB bcdacADB bcdacDAB bcadcADB
+bdccDB abdccBDA bdaccADB abdcAcDB badccADB
+bdccDB abdccBDA bdaccADB badccADB bdaccDAB
+bdccDB adbccDBA bdcacDAB bdaccDAB bdcacDBA
+bccB bccaBA baccBA abcAcaBA abAccaBA bcacBA
+cdccDC bcdccDCB dcccDC cdbcBcDC cdbccBDC cdcbcDBC
+dccD cdccDC bcdccDCB dcccDC cdbcBcDC
+cdccDC cdccaDAC cdccaDCA cdaccDCA dcaccDCA dccacDAC
+bccB abccBA abcAcaBA abcAcB abAcacAB abAccaBA
+bdccDB abdccBDA bcdacADB bdaccADB bdcacDAB bdaccDAB
+cdccDC acdccDCA cdcacADC cdaccDCA cadccADC cdaccDAC
+bdccDB abcdccDCBA bcdcDB bcdacADB bdcacDAB bcdacDAB
+bdccDB adbccDBA abdccBDA bcdacADB bdcacDAB bdaccDAB
+dccD cdccDC bcdccDCB dcccDC cdcacADC cdccaDAC dccacDAC
+bccB bdccDB bcdccDCB abcdccDCBA bcdcDB bcdacADB bdcacDAB
+adccDA adccAD adbccDBA abdccBDA adcAcD adAcacAD daccAD
+bccB abccBA baccBA abcAcaBA abAcacAB abAccaBA bcacBA
+dccD adccDA adcAcD adAcacAD adAccaDA dacAcaDA dcacDA
+dccD adccDA adcAcD adAcacAD daccAD dacAcaDA dcacDA
+dccD adccDA adbccDBA abdccBDA adcAcD adAcacAD daccAD
+cdccDC adccDA acdccDCA cdccaDAC cdaccDCA dcaccDCA dccacDAC
+cdccDC acdccDCA cdcacADC cdccaDAC cdaccDCA dccacDAC cdaccDAC
+cdccDC adccDA acdccDCA cdcacADC cdccaDAC cdaccDCA dccacDAC
+dccD cdccDC bcdccDCB adccDA acdccDCA cdcacADC cdccaDAC dccacDAC
+dccD bdccDB adccDA abdccDBA adbccDBA abdccBDA bcdacADB bdcacDAB
+dccD bccB bdccDB bcdccDCB adccDA abdccDBA abcdccDCBA bcdacADB bdcacDAB
+cc dccD cdccDC bccB bdccDB bcdccDCB accA adccDA acdccDCA abccBA abdccDBA abcdccDCBA
+cc dccD dcDc
+cAca cADcda cAdcDa
+cc accA cacA
+cc bccB cbcB
+dccD dbcBcD dbcBcbDB
+dccD dccaDA dcacDA
+cdccDC cdccBDbC cdccBCDcbC
+cdccDC cdccaDAC cdccaDcACC
+cdccDC cdcccDCC cdcccaDACC
+cdccDC cdccDBCb cdccDBdCDb
+bccB DbdccB DcbCdccB
+bccB bacAcB baccAB
+bccB bdccDB bdcDcB
+bdccDB CbcdccDB CabAcdccDB
+abAdccDB CacbAdccDB abAdccaDAB
+bdccDB bAdaccDB bAcdCaccDB
+bdccDB bdcBcbDB dbcBcbDB
+bdcacADB bdcabcBADB bdcadcDADB
+bdccDB bcdccDCB bdcccDCB
+bccB bcdccDCB bccdcDCB
+bcdccDCB bcdcAcaDCB bcdcAcDaCB
+bcdccDCB bcdccDACaB bcdccADCaB
+bcdccDCB bcdccDbCBB bcdccbDCBB
+accA adccDA adcDcA
+acacAA acdaDcAA acaBcbAA
+accA abccBA acbcBA
+adccDA adAcacDA dcacDA
+adccDA adcacADA adcaDcdADA
+adccDA adcdcDDA adcdbcBDDA
+adccDA adccbDBA adbcBcbDBA
+adccDA acdccDCA adcccDCA
+acdccDCA acdcBcbDCA acdcBcDbCA
+acdccDCA acdcbcBDCA acdcbcDBCA
+acdccDCA acdccBDbCA acdcBcDbCA
+acdccDCA acdccbDBCA acdcbcDBCA
+acdccDCA acdccDBCbA acdccBDCbA
+acdccDCA acdccDaCAA acdccaDCAA
+abccBA abDcdcBA abDBcbdcBA
+abccBA abdccDBA abdcDcBA
+abcDcdBA abcbDBcdBA abcDBcbdBA
+abccBA abccAB baccAB
+abdccDAB abdcAcaDAB abdccDcACB
+abdccDBA abdccDBcAC abdccDcBAC
+Dcdc bDBcdc bDcBdc
+Dcdc DBcbdc DBdcDbdc
+Dcdc DacAdc DadcDAdc
+Dcdc DbcBdc bDcBdc
+Bcbc DBdcbc DBdcDbdc
+Bcbc BacAbc BabcBAbc
+Acac bABcac bcACBcac
+acDAdc DadcDAdc acDAcd
+acBAbc BabcBAbc acBAcb
+bcDBdc bDcBdc bcDBcd
+cDcd cDacAd cDadcDAd
+cDcd cDcbdB cDcbCdcB
+cBcb cABacb cAcBCacb
+cBcb cdBDcb cdcBCDcb
+cAbcBa cAbcaB cAbcBBab
+cADcda cAdcDa cAdacADa
+cAcBab cAcBCacb cAbcBBab
+cDadcA DcadcA cDadcDAd
+cDbdcB DcbdcB cDcbCdcB
+cAbacB cAbcaB cACbcacB
+cdcADa cAdacADa cdcADcaC
+dbcdBDcD ddbDcdBDcD dbdcBDcD
+dccD bdccDB dbcBcbDB
+ddcDcD dbdBcDcD dbdcBDcD
+ddcDcD ddbcBDcD ddbDcdBDcD
+dccD adccDA dcacDA
+cdcAcaDC cdcdADcaDC cdcdAcDaDC
+cdcAcaDC cdcADcdaDC cdcADcaC
+cdcAcaDC cdcAcdaDDC cdcAdcaDDC
+cdcdcDDC cdcAdacDDC cdcAdcaDDC
+cdcdcDDC cdcdAcaDDC cdcdAcDaDC
+cdccDC cdccaDcACC cdccacDACC
+cdccDC cdcccaDACC cdccacDACC
+cdccDC cdccDBdCDb cdccBCDb
+bccB DcbCdccB DcbdcB
+bAcacB AbcacB cACbcacB
+bAcacB bAcbaBcB bbABcbaBcB
+bAcacB bAcadcDB bAcdacDB
+bccB abccBA baccAB
+bacbABcB babcABcB bacbCAcBcB
+bbcBcB babAcBcB bacbCAcBcB
+bbcBcB bbDcdBcB bbDBcbdBcB
+bbAcaBcB bbABcbaBcB bdbDAcaBcB
+bbcBcB bbacABcB babcABcB
+bcDcdB bcbDBcdB bcbDcBdB
+bcDcdB bcDBcbdB bcDBcd
+bcAcaB bcdADcaB bcdAcDaB
+bcdbDcBB bcdcbCDcBB bcdbDDcdBB
+bcbDcdBB bcbDcBdB bcdbDDcdBB
+bcdcbDBB bcdcbCDcBB bcdcbcDCBB
+bdccDB CabAcdccDB CabcAdccDB
+CacbAdccDB abAdccaDAB CabcAdccDB
+abAdccaDAB CabcAdccDB abdAccaDAB
+bdccDB bAcdCaccDB bAcdacDB
+bdcabcBADB bdcadcDADB bdcbacBADB
+bdcadcDADB bdcbacBADB bdcdacDADB
+bdcbcBDB bdcbDcdBDB bdcbDcBB
+bdcbcBDB bdcbcaBADB bdcbacBADB
+bdcdcDDB bdcdBcbDDB bdcdBcDbDB
+bdcdcDDB bdcdcBDbDB bdcdBcDbDB
+bdccDB bdcdcDDB bdcdcaDADB
+bdccDB bdcdcaDADB bdcdacDADB
+bcdccDCB bcdcAcDaCB bcdcADcaCB
+bcdccDCB bcdccADCaB bcdcAcDCaB
+bcdccDCB bcdccbDCBB bcdcbcDCBB
+aBcbcA BacbcA cBCacbcA
+aDcdcA abDBcdcA abcDCBcdcA
+aDcdcA aDAcadcA DcadcA
+aDcdcA aDcadAcA aaDAcadAcA
+aBcbcA aBAcabcA BcabcA
+aBcbcA aBacAbcA aBabcBAbcA
+aacAcA aaDcdAcA aaDAcadAcA
+aacAcA aabcBAcA aabAcaBAcA
+aacAcA aadcDAcA aadAcaDAcA
+aacAcA aacBAbcA aBabcBAbcA
+abcDBdcA abcDCBcdcA abcDBcdA
+abcaBAcA aabAcaBAcA abcacBCAcA
+adcaDAcA aadAcaDAcA adcaDcAA
+acDcdA acBDbcdA acBDbcBdbA
+acDcdA acaDAcdA acaDAcadAA
+acDcdA acDAcadA acDAcd
+acDcdA acDbcBdA acDbcdBA
+acDcdA acDcBdbA acDBcdbA
+acDcdA acDcbdBA acDcbCdcBA
+acBcbA acaBAcbA acaBAcabAA
+acBcbA acBAcabA acBAcb
+acBcbA acBdcDbA acdBcDbA
+acaDcdAA acaDAcadAA acdaDDcdAA
+acdaDcAA acaBcbAA acaBAcabAA
+adbcBcDA abdcBcbDBA abdcBcDA
+adacAcDA adbaBcAcDA adbacBAcDA
+adbcBcDA adabAcBcDA adabcABcDA
+adbcBcDA adbacABcDA adbacBAcDA
+adccDA abdcBcbDBA adbcBcbDBA
+adccDA adcaDcdADA adcaDcAA
+adcbdcDBDA adcdbcDBDA adcbdcBDDA
+acdccDCA acdcBcDbCA acdcBDcbCA
+acdccDCA acdccBDCbA acdcBcDCbA
+abccBA abDBcbdcBA aDcbdcBA
+abcbDBcdBA abcDBcbdBA abcbDcBdBA
+abcDBcbdBA abcDBcdA abcbDcBdBA
+abcacABA abcacBAA abcacBCAcA
+abcacABA abcacdADBA abcadcADBA
+abcbcBBA abcbDcdBBA abcbDcBdBA
+abcbcBBA abcbdcDBBA abcbdcBDBA
+abcbcBBA abcbcDBdBA abcbDcBdBA
+abcbcBBA abcbcdBDBA abcbdcBDBA
+abccBA abcbcBBA abcbDcBdBA
+abcdcDBA abcadAcDBA abcadcADBA
+abcdcDBA abcdacADBA abcadcADBA
+abcdccDCBA abcdcDBA abcadcADBA
+abdcAcaDAB abdccDcACB abdAccaDAB
+abdccDcACB abdAccaDAB abdccDcABC
+abdccDBA abdccDcBAC abdccDcABC
+DcAdac ADcdac ADacAdac
+Dcdc bDcBdc bcDBcd
+Dcdc Bcbc DBdcDbdc
+DcAdac ADcdac DAcdac
+Dcdc DcAdac ADcdac
+Dcdc Acac ADcdac
+Dcdc DadcDAdc acDAcd
+aDcdcA DcadcA cDadcDAd
+bccB DcbdcB cDcbCdcB
+BcAbac BAbcac BAcbac
+Bcbc BabcBAbc acBAcb
+BcAbac BAbcac BcACbcac
+Bcbc BcAbac BAbcac
+Bcbc Acac BAbcac
+aBcbcA cBabcA BcabcA
+Acac bcABac bcACBcac
+Dcdc acDcdA acDAcd
+Bcbc acBcbA acBAcb
+Dcdc bcDcdB bcDBcd
+bcABac bcAcBa bcAcBCac
+bcABac bcAcBa bcABca
+Acac bcABac bcAcBa
+Acac bcAcaB bcAcBa
+cADacd cADcda cADcad
+cADacd cADcda cADacAda
+cDcd cADacd cADcda
+cDcd cADcda cAdacADa
+cDcd aDcdcA cDadcDAd
+bccB cDcd cDcbCdcB
+cBcb cAcBCacb cAbcBBab
+cBcb cdcBDb cdcBCDcb
+cBacAb cBabcA cBabcBAb
+cBacAb cBabcA cBacbA
+cBcb cBacAb cBabcA
+cAbcaB cAbcBBab cACbcacB
+cBcb cAbcBBab cACbcacB
+cDcd cAdacADa cdcADcaC
+aBcbcA cBabcA cBCacbcA
+cBcb aBcbcA cBabcA
+cBcb bAcacB cACbcacB
+cdcBDb cdccBCDcbC cdcBDcbC
+cDcd cdcAcaDC cdcADcaC
+ddcDcD ddbDcdBDcD dbdcBDcD
+dccD ddcDcD
+cdcAcaDC cdcdcDDC cdcdAcDaDC
+cdcAcaDC cdcdcDDC cdcAdcaDDC
+cdccDC cdcAcaDC cdcdcDDC
+cdccDC cDcd cdcAcaDC
+bbcBcB bDcbdBcB bbDBcbdBcB
+bDcbdBcB bDbdcBcB bDbcdBcB
+bDcbdBcB bDbdcBcB bDcbCdcBcB
+bbcBcB bDcbdBcB bDbdcBcB
+bAcacB bbABcbaBcB bdbDAcaBcB
+bdccDB bAcacB bAcdacDB
+bbcBcB babcABcB bacbCAcBcB
+bccB bbcBcB bdbDcBcB
+bdbDcBcB bdcbDBcB bdcbCDcBcB
+bdbDcBcB bdcbDBcB bdbcDBcB
+bdbDcBcB bdcbDBcB bdcbDcBB
+bAcacB bdbDcBcB bdbDAcaBcB
+bdcbcBDB bdbDcBcB bdcbDcBB
+bcDcdB bcbDcBdB bcdbDDcdBB
+bcAcaB bcdcADaB bcdAcDaB
+bcdcbCDcBB bcdbDDcdBB bcdcbcDCBB
+bcDcdB bcdbDDcdBB bcdcbcDCBB
+bcdccDCB bcdcADaB bcdcAcDCaB
+bcdccDCB bcdcADaB bcdcADcaCB
+bcdccDCB bcAcaB bcdcADaB
+bcdccDCB bcDcdB bcdcbcDCBB
+bdccDB CabcAdccDB abdAccaDAB
+bdccDB abdAccaDAB abdccDcABC
+bdcbcBDB bdcbacBADB bdcdacDADB
+bdccDB bdcbcBDB bdcdacDADB
+bdccDB bdcbcBDB bdbDcBcB
+aDcdcA aacAcA aaDAcadAcA
+aDcdcA abcDCBcdcA abcDBcdA
+abccBA acDbdcBA aDcbdcBA
+aBcbcA aacAcA aBabcBAbcA
+aacAcA aabAcaBAcA abcacBCAcA
+aacAcA aadAcaDAcA adcaDcAA
+aDcdcA abcDBcdA abcbDcBdBA
+aacAcA abcacABA abcacBCAcA
+adccDA aacAcA adcaDcAA
+acDcdA acBDcdbA acBDbcBdbA
+acDcdA acaDAcadAA acdaDDcdAA
+acDcdA acBDcdbA acDBcdbA
+acDcdA acBcbA acBDcdbA
+acDcdA acDbdcBA acDbcdBA
+acDcdA acDbdcBA acDcbCdcBA
+abccBA acDcdA acDbdcBA
+acBcbA acdaDcAA acaBAcabAA
+acBcbA acdcBDbA acdBcDbA
+acdaDcAA acdcaDAA acdcaCDcAA
+acDcdA acdaDcAA acdaDDcdAA
+acdccDCA acdcBDbA acdcBcDCbA
+acdccDCA acdcBDbA acdcBDcbCA
+acdccDCA acBcbA acdcBDbA
+acdcaDAA acdccaDCAA acdccaCDAA
+acdcaDAA acdccaDCAA acdcacDCAA
+acdaDcAA acdcaDAA acdccaDCAA
+acdccDCA acdaDcAA acdccaDCAA
+adbcBcDA adabcBAcDA adabcABcDA
+adcdbcBDDA adcdbcDBDA adcbdcBDDA
+abccBA aDcdcA abcbDcBdBA
+abcdccDCBA abcacABA abcadcADBA
+bdccDB abdccDBA abdccDcABC
+Dcdc Bcbc Acac bcAcaB
+cdccDC bccB cDcd aDcdcA
+bccB bcdccDCB Dcdc bcDcdB
+accA cBcb aBcbcA aacAcA
+adccDA adacAcDA adabcBAcDA adbacBAcDA
+abccBA abcdccDCBA aacAcA abcacABA
+adccDA abdccDBA adbcBcDA abdcBcbDBA
+cBcb cdcBDb cdccBCDcbC cdccBCDb
+cdccDC cBcb cdccBCDcbC cdccBCDb
+bccB bdccDB bAcacB bdbDcBcB
+bccB bdccDB cBcb bAcacB
+acdccDCA acDcdA acBcbA acdaDcAA
+acdccDCA Bcbc acDcdA acBcbA
+adccDA adbcBcDA adabcBAcDA adbacBAcDA
+bccB bcdccDCB Dcdc Bcbc bcAcaB
+bccB bcdccDCB Dcdc Bcbc acDcdA
+cdccDC bccB abccBA aDcdcA aacAcA
+cc bccB bcdccDCB acdccDCA Bcbc acDcdA
+cc bccB bcdccDCB acdccDCA abccBA acDcdA
+cc cdccDC bccB bdccDB accA cBcb aacAcA
+cc cdccDC bccB bdccDB accA adccDA abccBA abcdccDCBA aacAcA
+cc dccD cdccDC bccB bdccDB bcdccDCB accA adccDA acdccDCA abccBA abdccDBA abcdccDCBA
+direction 3
+labels 48 270
+444401 444402 444403 444412 444413 444423 444503 444513 444523 444601 444602 444603 444612 444613 444623 444701 444702 444712 445401 445403 445413 445503 445513 445601 445603 445613 454402 454403 454423 454503 454523 454602 454603 454623 455403 455503 544412 544413 544423 544513 544523 544612 544613 544623 545413 545513 554423 554523
+334401 334403 334413 334501 334503 334513 334601 343402 343403 343423 343502 343503 343523 343602 344401 344402 344403 344413 344423 344501 344502 344503 344513 344523 344601 344602 344603 344613 344701 345403 345501 345502 345503 345513 345523 345602 346503 353402 353403 353423 353502 354402 354403 354423 354502 354503 354603 355403 433412 433413 433423 433512 433513 433523 433612 434301 434303 434313 434401 434403 434412 434413 434423 434503 434512 434513 434523 434601 434612 435413 435513 443302 443323 443402 443403 443412 443413 443423 443502 443503 443512 443513 443523 443602 443612 443613 443623 443712 444301 444303 444313 444401 444402 444403 444412 444413 444423 444503 444513 444523 444601 444602 444603 444612 444613 444623 444701 444702 445402 445403 445413 445423 445503 445513 445523 445602 445603 446403 446503 453402 453403 453412 453413 453423 453502 453512 453523 453623 454303 454401 454402 454403 454412 454413 454423 454503 454513 454523 454602 454603 454612 455403 455413 455503 455513 463423 464403 464423 464523 533512 533513 533523 533612 534313 534401 534403 534413 534501 534503 534513 534601 535501 535503 535512 535523 535601 535612 536513 543323 543402 543403 543412 543413 543423 543502 543503 543512 543513 543523 543602 543612 544313 544401 544402 544403 544412 544413 544423 544501 544503 544513 544523 544601 544602 544612 544613 544623 545401 545402 545403 545412 545413 545423 545501 545502 545503 545512 545513 545523 545602 545612 546403 546413 546503 546513 553402 553403 553412 553413 553423 553502 553503 553512 553513 553523 553602 553612 554401 554402 554403 554412 554413 554423 554501 554502 554503 554512 554523 554601 554602 554612 555403 555413 555423 555503 555513 563423 563523 564403 564423 564503 564523 634413 634513 635513 643423 643523 644413 644423 644513 644523 645413 645423 645523 653423 653523 654413 654423 654513 654523
+dd addA adAd
+dd bddB bdBd
+dd cddC cdCd
+dd addA dadA
+cddC cbdBdC cbddBC
+cddC cdbdBC cbddBC
+bddB bcddCB bcdCdB
+bddB bcddCB bdcdCB
+bcddCB abAcddCB abcAddCB
+bcddCB bcBdbdCB bcBddbCB
+bcddCB bcdBdbCB bcBddbCB
+bcddCB bcddCaBA bcddaCBA
+addA abddBA abdBdA
+addA acddCA acdCdA
+addA abddBA adbdBA
+addA acddCA adcdCA
+acddCA caddCA cadAdaCA
+acddCA abcBddCA abcdBdCA
+acddCA acdbdBCA acdbdCBA
+acddCA acddbCBA acdbdCBA
+acddCA acdddCDA acdddCAD
+abddBA abcddCBA abcdCdBA
+abddBA abcddCBA abdcdCBA
+abddBA abdddBDA abdddBAD
+abddBA abddBdAD abdddBAD
+abcddCBA bacddCBA bacddCAB
+acAddC acddAC acdAdC
+bcBddC bcddBC bcdBdC
+bcBddC bcddBC bcBdbdBC
+cddC bcddBC cbddBC
+cddbCB cbddCB cbdBdbCB
+cddaCA acAdadCA cdadCA
+cddbCB cbddCB cdbdCB
+bcddCB cddbCB cbddCB
+cddbCB cdddbDCB cdddbCDB
+cddbCB cddbdCDB cdddbCDB
+cdddCD cddbdBCD cddbdCBD
+cdddCD cdddbCBD cddbdCBD
+cddC cdddCD
+bddaBA bdddaDBA bdddaBDA
+bddaBA bddaBdAD bddadBAD
+bdddBD bddadABD bddadBAD
+bdddBD bddcdCBD bddcdBCD
+bdddBD bdddcBCD bddcdBCD
+bdddBD bdddBaDA bdddaBDA
+acddCA abcddBCA abcdBdCA
+acddCA acbddCBA acdbdCBA
+acddAC acdddADC acdddACD
+acddAC acddAdCD acdddACD
+acddCA acdddCAD acdddACD
+abddAB abdddADB abdddABD
+abddAB abddAdBD abdddABD
+abddBA abdddBAD abdddABD
+acbddCBA cabddCBA cbaddCBA
+abcddBCA abcddBAC abcddABC
+bdadBA bddadBDA bdaddBDA
+acddCA acddAC acdddACD
+abddBA abddAB abdddABD
+acbddCBA bcaddCBA cbaddCBA
+abcddBCA abcddACB abcddABC
+cddC bcBddC bcddBC bcBddbCB
+cddC bcddCB cddbCB bcBddbCB
+bcddCB bacAddCB abcAddCB bacdAdCB
+bcddCB bcadAdCB bacdAdCB bcaddACB
+bcddCB bcdadACB bcaddACB bcdadCAB
+cddC bcddCB bcddBC bcBddbCB
+bcddCB bcddaCAB bcdadCAB bcddaCBA
+acddCA acdAdaCA acAddaCA cadAdaCA
+acddCA acAddC acddAC acAdadAC
+abddBA baddBA badAdaBA bdadBA
+abddBA abddAB abdAdB abAdadAB
+acddCA abcddCBA acbddCBA bcaddCBA
+acddCA abcddCBA abcddBCA abcddACB
+abcddCBA abcddCAB bacddCAB abcddACB
+acddCA acAddC acAdadCA acAdadAC
+acddCA cddaCA acAddaCA cadAdaCA
+bdddBD bdddaBAD bdddaBDA bddadBAD
+bddB bdddBD bdddaBDA bddadBAD
+bcddCB abcAddCB bacdAdCB abcdAdCB
+bcddCB bcdadCAB bcddaCBA bcdadCBA
+bcddCB bacdAdCB abcddACB abcdAdCB
+bcddCB bcdadCAB bcaddCBA bcdadCBA
+cddC acddCA acAddC acAdadCA acAddaCA
+cddC acddCA cddaCA acAdadCA acAddaCA
+bddB abAddB abdAdB abAdadAB abAddaBA
+abddBA abAdadBA abAdadAB abAddaBA bdadBA
+abddBA abdAdaBA abdAdB abAddaBA badAdaBA
+bddaBA bdadBA bddadBDA bdddaBDA bddadBAD
+bcddCB bacdAdCB bcaddACB abcddACB bacddACB
+bcddCB bcaddACB bcdadCAB bcaddCBA bcaddCAB
+abcddCBA bacddCAB abcddACB bacddACB bcaddCAB
+bddB bddaBA bdadBA bdddaBDA bddadBAD
+bddB bddaBA abAddaBA badAdaBA bdadBA
+bddB abddBA abdAdB abAdadAB abAddaBA badAdaBA
+bddB abddBA abAdadAB abAddaBA badAdaBA bdadBA
+bcddCB bcaddACB bcaddCBA abcddACB bacddACB bcaddCAB
+bcddCB abcddCBA bcaddCBA abcddACB bacddACB bcaddCAB
+bcddCB acddCA abcddCBA bcaddCBA abcddACB
+dd cddC bddB bcddCB addA acddCA abddBA abcddCBA
+cddC BcbddC BdcDbddC
+cddC cadAdC cadAdaCA
+cddC cbdBdC cbdBdbCB
+bddB badAdB badAdaBA
+bbdBdB bbcdCBdB bbdCBcdB
+bddB bcddCB bcdCdB
+bddB bdbdBB bdbcdCBB
+bddB bcddCB bdcdCB
+bddCBc bddCDBdc bddCBdcD
+bcddCB cbddCB cbdBdbCB
+bcddCB DbdcddCB DabAdcddCB
+abAcddCB DadbAcddCB abAcddaCAB
+bcddCB bAcaddCB bAdcDaddCB
+bcddCB bcbdBdCB bcbCdcBdCB
+bcddCB bcdbdBCB bcdbCdcBCB
+aBdbdA BadbdA aBdabAdA
+aadAdA aaCdcAdA aacdCAdA
+abddBA abdBdA abdaBAdA
+adBdbA adaBAdbA adBdCbcA
+adadAA adaCdcAA adacdCAA
+addA acddCA adcdCA
+acddCA caddCA cadAdaCA
+abddBA baddBA badAdaBA
+abAdadBA bdadBA abCAcdadBA
+abcddCBA abcdCdBA abcdbCBdBA
+abcddCBA abbcBddCBA abbcdBdCBA
+abcddCBA abcdBdbCBA abcdBdCA
+abcddCBA abcddaCABA abcdadCABA
+abcddCBA abcddCAB abcAdadCAB
+Cdcd bCBdcd bdCDBdcd
+Cdcd CadAcd CacdCAcd
+Cdcd CdBcbd CBdcbd
+Cdcd CdAcad ACadAcad
+Bdbd CBcdbd CBdcbd
+Bdbd cBCdbd cBdCbd
+Adad ACdcad ACadAcad
+Adad AbdBad bAdBad
+Adad AcdCad cAdCad
+cdCd cdBCbd cBdCbd
+cdCd cdACad cAdCad
+dCdc dACadc dACadAca
+dCdc dCBdbc dCBcdCbc
+dCdc dCbdBc dbCdBc
+dCdc dCdacA dCdaDcdA
+dCdc dCdbcB dCdbDcdB
+dBdb dCBcdb dCBcdCbc
+dBdb dABadb dABadAba
+dBdb dBadAb dBabdBAb
+dBdb dBdcbC dBdcDbdC
+dAda dACdca dACadAca
+dAda dABdba dABadAba
+dAda dAbdBa dAbdaB
+dAda dAcdCa dAcdaC
+dAda dAdcaC dAdcDadC
+dCacdA dCdaDcdA dCDadcdA
+dCbcdB CdbcdB dCdbDcdB
+dAbadB AdbadB dAbdaB
+dbdB dbdCBc dbCdBc
+dBcbdC BdcbdC dBdcDbdC
+dAcadC dAcdaC dAdcDadC
+cddC BdcDbddC BdcbdC
+cddC acddCA cadAdaCA
+cddC bcddCB cbdBdbCB
+cdAdaC cdbABdaC cdbAdBaC
+cdAdaC cdAbdBaC cdbAdBaC
+cdAdaC cdAcdCaC
+cdAcdCaC cdAcadACaC
+cdAcadCC cdAcadACaC
+cdcdCC cdAcadCC
+cddC cdcdCC cdcdaCAC
+cdcaCdAC cdcadCAC cdcaCdCA
+cddC cdcdaCAC cdcadCAC
+cddaCdAD cdddaDCdAD cddadCAD
+cdddCD cddadACD cddadCAD
+cdddCD cdddaCAD cdddaDCdAD
+bCdcdB bbCBdcdB bbdCDBdcdB
+bCdcdB bCBdbcdB CdbcdB
+bCdcdB bCAdacdB bCAdcadB
+bAdadB bABdbadB AdbadB
+bAdadB bAdcaCdB bAdcDadCdB
+bddB abddBA badAdaBA
+bbcdCBdB bbdCBcdB bbcBdbCBdB
+bbdCBcdB bbdCDBdcdB bbcBdbCBdB
+bcdbCBdB bbcBdbCBdB bcdbCdBB
+bdadBA abCAcdadBA bdaddBDA
+bddB bdbcdCBB bdbcBdbCBB
+bdbcBdCB bbdcBdCB bdbcBdbCBB
+bddCDBdc bddCBdcD bdCBdc
+bddCBdcD bdCBdc bdddCDBdcD
+bddABa bddABDad bddADBad
+bddABa bddABdaD bdddADBdaD
+bddadBDA bdaddBDA bddadABaDA
+bdddBD bddadABD bddadABaDA
+bdddBD bdddCBcD bdddCDBdcD
+bdddBD bdddABaD bdddADBdaD
+bcddCB DabAdcddCB DabdAcddCB
+DadbAcddCB abAcddaCAB DabdAcddCB
+abAcddaCAB DabdAcddCB abAcdadCAB
+bcddCB bAdcDaddCB bAdcDadCdB
+bcddCB bcbCdcBdCB bbdcBdCB
+bcddCB bcdbCdcBCB bcdbCdBB
+DadddA CDcadddA CDcaCdcddA
+DadddA DCacdddA DCadcddA
+DadddA DBabdddA DBdaDbdddA
+DadddA DaBdbddA DaBAdabddA
+CDadcddA CDcaCdcddA DCadcddA
+aCdcdA CadcdA dCDadcdA
+BabddA BdaDbddA dBaDbddA
+BadbdA aBdabAdA BdabdA
+aCdcdA abCBdcdA abdCDBdcdA
+aCdcdA aCdacAdA aaCAdacAdA
+aBdabAdA BdabdA aaBAdabAdA
+abaBdAdA abdaDBdAdA abaBBdbAdA
+aaCdcAdA aacdCAdA aaCAdacAdA
+aaBdbAdA aaBAdabAdA abaBBdbAdA
+aacdCAdA aaCAdacAdA acadCAdA
+abdCBcdA abdCDBdcdA abdCBdcA
+acdaCAdA acadCAdA acdadCDAdA
+adCdcA adBCbdcA adBdCDbdcA
+adCdcA adaCAdcA adaCAdacAA
+adCdcA adCdAc adCdADcd
+adCdcA adCdbcBA adCdbDcdBA
+adaBAdbA adBdCbcA adaBAdabAA
+adBdCbcA adBdCDbdcA adaBAdabAA
+adaCdcAA adacdCAA adaCAdacAA
+adaBdbAA adaBAdabAA adaBdbbABA
+adacdCAA adaCAdacAA adacdACA
+adadbABA adaBdbbABA adabdABA
+adabAdBA adabdABA adaDbdAdBA
+adacAdCA adacdACA adaDcdAdCA
+acadAdCA aacdAdCA adaDcdAdCA
+abcddCBA acbdBdCA abcdBdCA
+acAdcaCdCA cdcaCdCA acAcdaCdCA
+acadAdCA acabdBAdCA acbadBAdCA
+acadAdCA acadcACdCA acacdACdCA
+acbdBdCA acbadABdCA acbadBAdCA
+acbdBdCA acbdcBCdCA acbcdBCdCA
+accdCdCA acAcadCdCA acAcdaCdCA
+accdCdCA acacAdCdCA acacdACdCA
+accdCdCA accadACdCA acacdACdCA
+accdCdCA accbdBCdCA acbcdBCdCA
+acdBdbCA acdcBCdbCA acdcBdCbCA
+acdBdbCA acdBadAbCA acdBadbACA
+acdBdbCA acdBcdCbCA acdBcdbCCA
+acdadACA acdBabdACA acdBadbACA
+acdadACA acdcaCdACA acdcadCACA
+acdadACA acdadCAA acdadCDAdA
+acdcdCCA acdBcbdCCA acdBcdbCCA
+acdcdCCA acdcbdBCCA acdcbdCBCA
+acdcdCCA acdcdBCbCA acdcBdCbCA
+acdcdCCA acdcdaCACA acdcadCACA
+acdcdCCA acdcdbCBCA acdcbdCBCA
+abadAdBA aabdAdBA adaDbdAdBA
+abCdcdBA abCBdbcdBA aCdbcdBA
+abCdcdBA abCAdacdBA abCAdcadBA
+abCdcdBA abCdacAdBA abCadcAdBA
+abCdcdBA abCdbcBdBA abCbdcBdBA
+abCAcdadBA bdaddBDA abCAdcadBA
+abadAdBA abbaBdAdBA abbadBAdBA
+abadAdBA abcaCdAdBA abcadCAdBA
+abadAdBA abaCdcAdBA abCadcAdBA
+abadAdBA abacdCAdBA abcadCAdBA
+abadAdBA abadbABdBA ababdABdBA
+abbdBdBA abAbadBdBA abAbdaBdBA
+abbdBdBA ababAdBdBA ababdABdBA
+abbdBdBA abcbCdBdBA abcbdCBdBA
+abbdBdBA abbCdcBdBA abCbdcBdBA
+abbdBdBA abbAdaBdBA abAbdaBdBA
+abbdBdBA abbdaBAdBA abbadBAdBA
+abcdaCAdBA abcadCAdBA abcdaCdABA
+abcddCBA abcdbCBdBA abcbdCBdBA
+abdCdcBA abdaCAdcBA abdaCdAcBA
+abdCdcBA abdbCBdcBA abdbCdBcBA
+abdCdcBA abdCBdbcBA abdCBdcA
+abdadABA abdbaBdABA abdbadBABA
+abdadABA abdaCdcABA abdaCdAcBA
+abdadABA abdadBAA abdaBdAA
+abdadABA abdadcACBA abdacdACBA
+abdbdBBA abdbCdcBBA abdbCdBcBA
+abdbdBBA abdbadABBA abdbadBABA
+abdbdBBA abdbcdCBBA abdbcdBCBA
+abdbdBBA abdbdCBcBA abdbCdBcBA
+abdcdCBA abdacAdCBA abdacdACBA
+abcddCBA abbcdBdCBA abbdcBdCBA
+abcddCBA abcAdadCAB abAcdadCAB
+abcddCBA abcdadCABA abcdaCdABA
+Cdcd Adad ACadAcad
+Cdcd bdCBcd bdCDBdcd
+Cdcd Bdbd CBdcbd
+Cdcd adCAcd CacdCAcd
+bCdcdB CdbcdB dCdbDcdB
+BdAbad ABdbad ABadAbad
+Bdbd cdCd cBdCbd
+BdAbad ABdbad BAdbad
+Bdbd BdAbad ABdbad
+Bdbd Adad ABdbad
+dBabdA BdabdA aaBAdabAdA
+cddC BdcbdC dBdcDbdC
+Adad bdABad bAdBad
+Adad cdCd cAdCad
+bAdadB AdbadB dAbdaB
+adCdcA adCAcd adCdADcd
+bdCBcd bdCBdc bdddCDBdcD
+bddABa bdABad bddADBad
+dCdc dAda dACadAca
+dCdc dbdB dbCdBc
+dCdc dBdb dCBcdCbc
+dCdc dCdaDcdA dCDadcdA
+dCdc bCdcdB dCdbDcdB
+dBdb dAda dABadAba
+dBdb dBabdA dBabdBAb
+cddC dBdb dBdcDbdC
+dAda bAdadB dAbdaB
+dAda dAcdaC dAdcDadC
+dCdc aCdcdA dCDadcdA
+BabddA dBabdA dBaDbddA
+cddC cdcadCAC cdcaCdCA
+cddC cdcaCdCA acAcdaCdCA
+cdddCD cdddaDCdAD cddadCAD
+cddC cdddCD
+bCdAcadB bACdcadB bACadAcadB
+bCdcdB bbdCDBdcdB bbcBdbCBdB
+bcddCB bAdadB bAdcDadCdB
+bCdcdB bbcBdbCBdB bcdbCdBB
+bcddCB bbdcBdCB bdbcBdbCBB
+bcddCB bCdcdB bcdbCdBB
+bdaddBDA bddadABaDA abCAdcadBA
+bddB bcddCB bdbcBdbCBB
+bdddBD bdCBcd bdddCDBdcD
+bddABa bdddBD bdddADBdaD
+bdddBD bddadABaDA abCAdcadBA
+bcddCB DabdAcddCB abAcdadCAB
+bcddCB abcddCBA abAcdadCAB
+DadddA CDcaCdcddA DCadcddA
+DadddA DBdaDbdddA DaBAdabddA
+DBdabddA DBdaDbdddA DaBAdabddA
+BabddA DBdabddA
+addA BabddA dBabdA
+aCdcdA aaCAdacAdA acadCAdA
+aCdcdA abdCDBdcdA abdCBdcA
+abCdcdBA adCbcdBA aCdbcdBA
+dBabdA aaBAdabAdA abaBBdbAdA
+abdaBAdA abdaDBdAdA abaBBdbAdA
+dBabdA abdaBAdA abaBBdbAdA
+aCdcdA acadCAdA acdadCDAdA
+aCdcdA abdCdcBA abdCBdcA
+abdadABA abdaBAdA abdaBdAA
+aCdcdA acdadACA acdadCDAdA
+adCdcA adBdCDbdcA adaBAdabAA
+adCdcA adaCAdacAA adacdACA
+adCdcA adCbcdBA adCdbDcdBA
+adCdcA adaBAdabAA adaBdbbABA
+adCdcA adaBdbbABA adabdABA
+adCdcA adabdABA adaDbdAdBA
+adCdcA adacdACA adaDcdAdCA
+adCdcA abadAdBA adaDbdAdBA
+adCdcA acadAdCA adaDcdAdCA
+cddC accdCdCA acAcdaCdCA
+acadAdCA acbdBdCA acbadBAdCA
+acadAdCA accdCdCA acacdACdCA
+acbdBdCA accdCdCA acbcdBCdCA
+acdBdbCA acdcdCCA acdcBdCbCA
+acdBdbCA acdadACA acdBadbACA
+acdBdbCA acdcdCCA acdBcdbCCA
+acdBdbCA acdadACA acdcdCCA
+acdadACA acdcdCCA acdcadCACA
+acddCA aCdcdA acdadACA
+bdddBD abCdcdBA abCAdcadBA
+abCdcdBA abadAdBA abCadcAdBA
+abCdcdBA abbdBdBA abCbdcBdBA
+abadAdBA abbdBdBA abbadBAdBA
+abadAdBA abcadCAdBA abcdaCdABA
+abadAdBA abbdBdBA ababdABdBA
+abcddCBA abbdBdBA abcbdCBdBA
+abcddCBA abdbcBdCBA abbdcBdCBA
+abcddCBA abadAdBA abcdaCdABA
+abdCdcBA abdadABA abdaCdAcBA
+abdCdcBA abdbdBBA abdbCdBcBA
+abdadABA abdbdBBA abdbadBABA
+abdadABA abdcdCBA abdacdACBA
+abdbdBBA abdbcBdCBA abdbcdBCBA
+Cdcd Bdbd Adad cdCd
+Cdcd Adad cdCd bdABad
+dd addA adAd adCAcd
+dCdc dBdb dAda bAdadB
+dd bddB dCdc dbdB
+bddB bddABa bdddBD bdABad
+acddCA dCdc aCdcdA abdCdcBA
+addA abddBA adbdBA adCbcdBA
+adCdcA acadAdCA acbdBdCA accdCdCA
+abdCdcBA abdadABA abdbdBBA abdbcBdCBA
+Cdcd bdBd bdddBD bdCBcd
+addA dBdb dBabdA abdaBAdA
+bCdcdB bCdAcadB bACdcadB bCAdcadB
+bCdcdB bAdadB bACdcadB
+bcddCB dCdc bCdcdB bAdadB
+dd cddC Cdcd cdCd bdABad
+bddB bcddCB dCdc dBdb bAdadB
+acddCA abcddCBA adCdcA acbdBdCA accdCdCA
+cddC acddCA abcddCBA adCdcA accdCdCA
+bdddBD abCdcdBA abadAdBA abbdBdBA adCbcdBA
+abdCdcBA abdadABA abdcdCBA abdaBAdA abdbcBdCBA
+dd addA Cdcd adCdcA adCAcd
+abcddCBA abdCdcBA abdcdCBA abdaBAdA abdbcBdCBA
+abddBA abcddCBA abdCdcBA abdcdCBA abdaBAdA
+dd bddB Cdcd bdBd bdddBD bdABad
+abcddCBA bdddBD adCdcA abadAdBA abbdBdBA adCbcdBA
+abddBA abcddCBA bdddBD adCdcA abbdBdBA adCbcdBA
+acddCA abddBA abcddCBA dCdc abdCdcBA abdaBAdA
+dd cddC bddB Cdcd bdddBD bdABad
+addA abddBA abcddCBA bdddBD adCdcA adCbcdBA
+dd cddC bddB addA Cdcd bdddBD adCdcA
+addA acddCA abddBA abcddCBA dCdc dBdb abdaBAdA
+dd cddC bddB addA abddBA abcddCBA bdddBD adCdcA
+dd cddC bddB addA acddCA abddBA abcddCBA adCdcA
+dd cddC bddB bcddCB addA acddCA abddBA abcddCBA dBdb
+dd bddB bcddCB addA acddCA abddBA abcddCBA dCdc dBdb

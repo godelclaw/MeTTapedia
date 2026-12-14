@@ -355,9 +355,9 @@ theorem layer_trial :
     (1-(4*(2499/2501:ℝ)^3-3*(2499/2501)))/2 < (6/100)^2 := by
   norm_num [layerCost]
 
-theorem layer_trial_gain {a P : ℝ} (ha : 37644/10000 ≤ a)
+theorem layer_trial_gain {a P : ℝ} (ha : 377/100 ≤ a)
     (hp : P ≤ 259281/100000) :
-    layerCost (2499/2501) (100/2501) < 977/1000*(a-P) := by
+    layerCost (2499/2501) (100/2501) < 972/1000*(a-P) := by
   linarith only [layer_trial.2.1,ha,hp]
 
 /-- The angular dual price for a second square is needed only near

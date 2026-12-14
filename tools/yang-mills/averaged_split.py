@@ -142,7 +142,7 @@ def check(lines):
             value += den - abs(c-den)
         else:
             value -= abs(c)
-    assert 100*value >= 536*den
+    assert 1000*value >= 5363*den
     assert 10*slope <= 67*scale**2
     print(direction, len(lines)-1, "rows,", len(seen), "squares,",
           "lower bound", value/den, "slope", slope/(scale**2))

@@ -452,6 +452,15 @@ def check_trial():
             assert 3*p-2*u > Q(73, 10000)
         gap = Q(314159266, 10**8) - lo
         assert 4*(u-p) + Q(29, 10)*gap < Q(5158, 1000)
+        if j < 26200:
+            assert u-p < Q(403, 1000)
+        else:
+            assert max(
+                4*Q(265,100)/b - Q(379,100)*gap**2/(2*(b-Q(379,100)))
+                for b in (Q(4), Q(435,100), Q(485,100))
+            ) > u-p+Q(1295,1000)
+        if j < 27900:
+            assert u-p < Q(62,100)
         if j < 24900:
             assert u-p < Q(282, 1000)
         else:
@@ -467,6 +476,7 @@ def check_trial():
             assert 4*p - 3*u > Q(5, 1000)
         else:
             assert 4*(u-p) + Q(402, 100)*gap < Q(5158, 1000)
+            assert u-p + Q(201, 100)*gap < Q(12895, 10000)
 # Four nested planar patches. Each string gives the successive patches
 # pushed in the negative third (lower case) or fourth (upper case) direction.
 # A dash keeps the original two by two disk in place.

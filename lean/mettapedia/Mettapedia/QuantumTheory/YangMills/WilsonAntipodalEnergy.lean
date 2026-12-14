@@ -1018,8 +1018,8 @@ lower bound on the residual after charging each fine square at most once. -/
 theorem split_energy {ι : Type*} [Fintype ι] {n : ℕ} (U : Field (doubleIndex n))
     (l : Link 4 n) (F : ι → Cell 4 → ℍ) {S : ℝ}
     (hc : ∑ j, splitCost (F j) ≤ 67/10)
-    (h : 536/100 ≤ S + 8*‖mean U l‖^2 + ∑ j, splitExcess U l (F j)) :
-    536/100 ≤ S + 8*‖mean U l‖^2 + 67/10*‖mean U l‖ := by
+    (h : 5363/1000 ≤ S + 8*‖mean U l‖^2 + ∑ j, splitExcess U l (F j)) :
+    5363/1000 ≤ S + 8*‖mean U l‖^2 + 67/10*‖mean U l‖ := by
   have hh (j : ι) : splitExcess U l (F j) ≤ splitCost (F j)*‖mean U l‖ := by
     unfold splitExcess splitCost
     linarith only [split_paths U l (F j)]
@@ -1028,9 +1028,9 @@ theorem split_energy {ι : Type*} [Fintype ι] {n : ℕ} (U : Field (doubleIndex
   exact h.trans (add_le_add le_rfl (he.trans (mul_le_mul_of_nonneg_right hc (norm_nonneg _))))
 
 theorem split_clearance {r S : ℝ} (hr : 0 ≤ r)
-    (h : 536/100 ≤ S + 8*r^2 + 67/10*r) :
+    (h : 5363/1000 ≤ S + 8*r^2 + 67/10*r) :
     (S ≤ 516/100 → 288/10000 < r) ∧
-    (S ≤ 37644/10000 → 193/1000 < r) ∧
+    (S ≤ 377/100 → 193/1000 < r) ∧
     (S ≤ 366091/100000 → 203/1000 < r) := by
   refine ⟨?_,?_,?_⟩ <;> intro he <;> by_contra! hsmall <;>
     nlinarith only [h,he,hsmall,hr,mul_le_mul_of_nonneg_left hsmall hr]
@@ -1324,6 +1324,51 @@ theorem antipodal_clearance {a P : ℝ} (ha : 37644/10000 ≤ a)
   have hl : (141421/100000:ℝ) < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
   linarith only [hl,ha,hp]
 
+open StrongCouplingCrossing in
+/-- Combine the split-path and signed word checks on the actual four ordered
+means. The two finite inputs are evaluated in the connector gauge with
+the antipodal middle word reduced to three identities and a minus sign.
+The letter identities and coverage of the boxes are checked separately. -/
+theorem antipodal_energy {n : ℕ} (a : Plaquette 4 n)
+    (U : Field (doubleIndex n)) (v : Fin 4 → SU2)
+    (hedge : ∀ i, 5363/1000 ≤ SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U +
+      8*‖mean U (linkAt a i)‖^2 + 67/10*‖mean U (linkAt a i)‖)
+    (hbox : (∀ i, ‖mean U (linkAt a i)‖ ∈ Set.Icc (193/1000:ℝ) 1) →
+      ∃ (l u p q : Fin 4 → ℝ) (K : ℝ),
+        (∀ i, 0 ≤ l i) ∧ (∀ i, p i ∈ Set.Icc (0:ℝ) 4) ∧
+        (∀ i, ‖mean U (linkAt a i)‖ ∈ Set.Icc (l i) (u i)) ∧
+        K ≤ SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U +
+          ∑ i, (q i * ‖mean U (linkAt a i)‖^2 - p i * pairing (v i)
+            (mean U (linkAt a i))) ∧
+        377/100 ≤ K + ∑ i, min (p i*l i-q i*l i^2) (p i*u i-q i*u i^2)) :
+    377/100 ≤ SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U +
+      4*localPenalty (fun i => mean U (linkAt a i)) v := by
+  by_cases h : 377/100 ≤ SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U
+  · exact h.trans (le_add_of_nonneg_right (mul_nonneg (by norm_num)
+      (sum_nonneg (fun _ _ => sub_nonneg.mpr ((le_abs_self _).trans (abs_pairing_le _ _))))))
+  obtain ⟨l,u,p,q,K,hl,hp,hr,hs,hk⟩ := hbox (fun i =>
+    ⟨((split_clearance (norm_nonneg _) (hedge i)).2.1 (le_of_not_ge h)).le,norm_mean_le _ _⟩)
+  unfold localPenalty
+  rw [mul_sum]
+  exact hk.trans (stress_box (fun i => mean U (linkAt a i)) v l u p q
+    (fun _ => 4) hl hp hr hs)
+
+/-- Evaluating the fourth-degree truncation at two after reverting
+the cosine. The input coefficients multiply the even powers of the angle. -/
+theorem price_at_two {a b c d : ℝ} (ha : a ≤ 1/(2*(123482/100000)))
+    (hb : b ≤ -1198/1000000) (hc : c ≤ 35/10000000) (hd : d ≤ 25/10000000) :
+    a*(4+4/3+32/45+16/35) + b*(16+32/3+16*(1/9+16/45)) + c*128 + d*256 <
+      259281/100000 := by
+  linarith only [ha,hb,hc,hd]
+
+/-- The solved-link angular loss still leaves a strict reserve throughout
+an interval ending at the antipode. -/
+theorem antipodal_arc_reserve {t a P : ℝ} (ht : π - 1/1000 ≤ t)
+    (ha : 377/100 - 4*(π-t) ≤ a) (hp : P ≤ 259281/100000) :
+    4 - 2*√2 + 1/1000 < a - P := by
+  have hl : (141421/100000:ℝ) < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  linarith only [hl,ha,hp,ht]
+
 end BoxCertificate
 
 
@@ -1396,5 +1441,136 @@ theorem two_largest {a b c d x y E : ℝ}
   linarith only [ha,hc,hd,h₁,h₂,he,h x hx,h y hy]
 
 end Adjacent
+
+
+section Vertex
+open StrongCouplingCrossing
+
+/-- Each coordinate of a vertex lies in a singleton or on one specified
+unit edge. These are precisely the four corners, including modular wrap. -/
+def IsVertex {d n : ℕ} (p : Plaquette d n) (x : Site d n) : Prop :=
+  ∀ j, x j = p.1 j ∨ (j = p.2.val.1 ∨ j = p.2.val.2) ∧ x j = p.1 j + 1
+
+private lemma unit_choice {m : ℕ} (hm : 3 < m) {a b c u v t : ZMod m}
+    (hu : u = a + 1) (hv : v = a)
+    (ht : t ≠ a) (ht' : t ≠ a + 1)
+    (hb : u = b ∨ u = b + 1) (hb' : t = b ∨ t = b + 1)
+    (hc : v = c ∨ v = c + 1) (hc' : t = c ∨ t = c + 1) : False := by
+  have hb₀ : b = a + 1 := by
+    rcases hb with hb|hb
+    · exact hb.symm.trans hu
+    have e : b = a := add_right_cancel (hb.symm.trans hu)
+    rcases hb' with h|h
+    · exact (ht (h.trans e)).elim
+    · exact (ht' (by rw [h,e])).elim
+  have hc₀ : c + 1 = a := by
+    rcases hc with h|h
+    · have e := h.symm.trans hv
+      rcases hc' with h|h
+      · exact (ht (h.trans e)).elim
+      · exact (ht' (by rw [h,e])).elim
+    exact h.symm.trans hv
+  have h₁ : t = a + 1 + 1 :=
+    (hb'.resolve_left (fun h => ht' (h.trans hb₀))).trans (by rw [hb₀])
+  have h₂ : t = c := hc'.resolve_right (fun h => ht (h.trans hc₀))
+  have h₃ : ((3:ℕ) : ZMod m) = 0 := by
+    rw [h₂] at h₁
+    rw [h₁] at hc₀
+    apply add_left_cancel (a := a)
+    push_cast
+    linear_combination hc₀
+  have := Nat.le_of_dvd (by decide : 0 < 3) ((ZMod.natCast_eq_zero_iff 3 m).mp h₃)
+  omega
+
+/-- On sides greater than three, pairwise intersections of elementary
+plaquettes force a common site. The family may have arbitrary size. -/
+theorem common_vertex {d n : ℕ} (hn : 0 < n) (F : Finset (Plaquette d n))
+    (h : ∀ p ∈ F, ∀ q ∈ F, ∃ x, IsVertex p x ∧ IsVertex q x) :
+    ∃ x, ∀ p ∈ F, IsVertex p x := by
+  classical
+  by_cases ne : F.Nonempty
+  · obtain ⟨p,hp⟩ := ne
+    let C (q : Plaquette d n) (j : Fin d) (x : ZMod (n+3)) :=
+      x = q.1 j ∨ (j = q.2.val.1 ∨ j = q.2.val.2) ∧ x = q.1 j + 1
+    have one (j : Fin d) : ∃ t, ∀ q ∈ F, C q j t := by
+      by_cases h₁ : ∀ q ∈ F, C q j (p.1 j)
+      · exact ⟨_,h₁⟩
+      push Not at h₁
+      obtain ⟨q,hq,h₁⟩ := h₁
+      refine ⟨p.1 j+1, fun r hr => ?_⟩
+      by_contra h₂
+      obtain ⟨x,hx,hx'⟩ := h p hp q hq
+      obtain ⟨y,hy,hy'⟩ := h p hp r hr
+      obtain ⟨z,hz,hz'⟩ := h q hq r hr
+      have ex : x j = p.1 j+1 :=
+        ((hx j).resolve_left (fun e => h₁ (e ▸ hx' j))).2
+      have ey : y j = p.1 j :=
+        (hy j).resolve_right (fun e => h₂ (e.2 ▸ hy' j))
+      exact unit_choice (by omega : 3 < n+3)
+        ex ey
+        (fun e => h₁ (e ▸ hz j)) (fun e => h₂ (e ▸ hz' j))
+        ((hx' j).imp_right And.right) ((hz j).imp_right And.right)
+        ((hy' j).imp_right And.right) ((hz' j).imp_right And.right)
+    choose x hx using one
+    exact ⟨x, fun q hq j => hx j q hq⟩
+  exact ⟨0,fun _ hp => (ne ⟨_,hp⟩).elim⟩
+
+end Vertex
+
+
+section Localization
+open StrongCouplingCrossing
+
+/-- For an angle above 2.62 the scalar trial grid supplies a price b
+from the three choices 4, 4.35 and 4.85. Only a fixed four-cell action
+is used. The lower bound at the antipode is a finite word test. -/
+theorem cell_reserve {S Y b : ℝ} (hS : 0 ≤ S) (M : Fin 4 → ℍ) (v : Fin 4 → SU2)
+    (hM : ∀ i, ‖M i‖ ≤ 1) (hv : 262/100 ≤ arc (holonomy v) 1)
+    (hs : ∀ u : Fin 4 → SU2, quaternion (holonomy u) = -1 →
+      265/100 ≤ S + 379/100 * localPenalty M u)
+    (hb : 4 ≤ b)
+    (h : Y + 1295/1000 ≤
+      4*(265/100)/b - (379/100)/(2*(b-379/100)) * (π-arc (holonomy v) 1)^2) :
+    Y + 1295/1000 ≤ S + 4*localPenalty M v :=
+  h.trans (turn_sector M v hM hS (by norm_num) (by linarith only [hb]) hb
+    (by linarith only [hv]) hs)
+
+/-- Each of two disjoint cell groups pays its own change and another
+entire face. -/
+theorem detached_pair {L K a b c d : ℝ}
+    (hl : a+1295/1000 ≤ L) (hk : b+1295/1000 ≤ K)
+    (hc : c ≤ 12895/10000) (hd : d ≤ 12895/10000) :
+    a+b+c+d+11/1000 ≤ L+K := by
+  linarith only [hl,hk,hc,hd]
+
+/-- At small reserve the third largest change exceeds the trial ceiling
+below 2.79. If the fourth is below the ceiling at 2.62 then the third
+already exceeds the trial ceiling below 2.93. -/
+theorem third_face {a b c d P E : ℝ}
+    (hb : b ≤ 12895/10000) (hd : d ≤ c) (hp : 254/100 ≤ P)
+    (he : a+P ≤ E) (h : E < a+b+c+d+2/1000) :
+    62/100 < c ∧ (d ≤ 403/1000 → 845/1000 < c) := by
+  constructor
+  · linarith only [hb,hd,hp,he,h]
+  · intro hd'
+    linarith only [hb,hd',hp,he,h]
+
+/-- At a small reserve all high faces in the four-mark test meet at
+one site. The bound for separated cells is needed only for distinct
+members of the high family. -/
+theorem high_vertex {d n : ℕ} (hn : 0 < n) (F : Finset (Plaquette d n))
+    {E Y : ℝ} (he : E < Y+2/1000)
+    (hsep : ∀ p ∈ F, ∀ q ∈ F, p ≠ q →
+      (¬∃ x, IsVertex p x ∧ IsVertex q x) → Y+2/1000 ≤ E) :
+    ∃ x, ∀ p ∈ F, IsVertex p x := by
+  apply common_vertex hn F
+  intro p hp q hq
+  by_cases e : p = q
+  · subst q
+    exact ⟨p.1,fun _ => Or.inl rfl,fun _ => Or.inl rfl⟩
+  by_contra h
+  exact he.not_ge (hsep p hp q hq e h)
+
+end Localization
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
