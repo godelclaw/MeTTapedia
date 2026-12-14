@@ -431,6 +431,13 @@ def check_trial():
         y = 1 - cos_upper(lo**2)
         p = y * (809810 + y * (129820 + y * (34174 + y * 10877))) / 10**6
         u = (405156000*hi**2 - 1284800*lo**4 + 1983*hi**6) / 10**9
+        # Joint payment for arbitrary angles from the cube comparison.
+        # Below .4 use y >= .493*theta^2 and U <= .405156*theta^2.
+        if 4000 <= j < 18700:
+            assert 10681*(u-p) < 12900*y/50
+        if j >= 18700:
+            gap = Q(314159266, 10**8) - lo
+            assert 10680*(u-p) < 12900*(Q(10680, 10000) - Q(82, 100)*gap)
         if j < 15500:
             assert u-p < Q(7, 1000)
         if j < 18700:
