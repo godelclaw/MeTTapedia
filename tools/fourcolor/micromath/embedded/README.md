@@ -42,7 +42,93 @@ triangular faces. At spoke 1 the ten proper prefix lengths are
 gives **0312120120330102321** in the original names. Micromath checks
 both evaluations in one closed statement. [The executable](sphere.py)
 checks the rotation, changes coordinates, and checks every edge in
-the original names. This leaves open how far a choice of start helps.
+the original names.
+
+## What survives when every start fails?
+
+Split every face of an icosahedron into four triangles. Do it again.
+Run `python3 refinement.py` to test all 120 proper colourings of the
+centre and rim, each followed by all 32 repeating five-letter L/H rules.
+All 120 oriented starts give the same numbered graph at each size,
+without ties. The last column counts vertices.
+
+| Vertices | Successes among the ten | Successes among all 3,840 | Longest prefix |
+|---:|---:|---:|---:|
+| 12 | 5 | 1,632 | 12 |
+| 42 | 0 | 328 | 42 |
+| 162 | 0 | 0 | 160 |
+
+This is a finite Python test of the specified policies. It says nothing
+about longer schedules or recolouring. A hand construction works at every
+refinement. Write the colours as two bits. Give all old corners 00 and
+give the midpoint of edge AB the colour `a XOR b` from the old colouring.
+This is nonzero. Two midpoints of the same triangle have different colours
+because their difference is the difference on the third edge.
+
+### Recognizing the construction
+
+On a five/six spherical triangulation mark the fives. From any mark go
+through any neighbouring six and mark its opposite neighbour. Continue
+until nothing changes. The [Lean test](../../../../lean/fourcolor-classical/MettapediaFourColor/MidpointForced.lean)
+says that a midpoint subdivision exists exactly when no two marks touch.
+
+To see why, go around a six touching a mark. The opposite slot must be
+marked. The other four slots touch one of these two marks and must be
+unmarked. Every neighbour of this six is therefore marked or touches a
+mark. Connectivity propagates this property from the twelve fives.
+The [coarse sphere](../../../../lean/fourcolor-classical/MettapediaFourColor/MidpointCoarseSphere.lean)
+has (n + 6)/4 corners. Thus the independent Lean theorem through eighteen
+colours conflict-free inputs through 66 vertices.
+
+Suppose no six has six neighbours of degree six. Then the first step
+from a five that would mark a six already puts a mark next to a five.
+Either two fives touch, there is a path 5–6–6–5 straight through the
+first six, or only the twelve fives are marked and the sphere has 42
+vertices. The last case lifts a colouring from twelve vertices. The
+first two patterns locate a conflict. They still need a repair.
+
+### How much must two patches agree on?
+
+Suppose they use endpoint colours (a,b) and (c,d) for the same edge.
+Adding a constant pair of bits throughout a patch preserves every
+edge difference. To align the first endpoints we must shift by
+`a XOR c`. This also aligns the second endpoints exactly when
+`a XOR b = c XOR d`. Two identities explain the calculation, one
+bit at a time. Here + denotes XOR.
+
+```text
+(a+b) + (a+c) = b+c
+(a+b) + (c+d) = (a+c) + (b+d)
+```
+
+With the dependencies from **Reproduce** below and a fresh output directory,
+run the following command.
+
+```sh
+python3 midpoint.py "$UM" upstream/MettaKernel/Curriculum/Micromath "$DK" midpoint-run
+```
+
+[The replay](midpoint.py) reads back both equation trees, tests their
+operands on all 16 bit assignments and proves the identities in Micromath.
+Dedukti joins the two results. Both checkers accepted the combined
+27,820 instructions (263,956 bytes) and rejected a false target.
+
+For [general patch networks](../../../../lean/fourcolor-classical/MettapediaFourColor/MidpointSeams.lean),
+the relative shifts must also sum to zero around each circuit. Lean
+proves a [stronger spherical result](../../../../lean/fourcolor-classical/MettapediaFourColor/SphericalPatchAssembly.lean).
+Let connected induced patches cover every triangular face of a spherical
+triangulation, at any vertex degrees. Give each patch a proper colouring.
+They can all be translated into one proper colouring **if and only if**
+the differences agree on every shared edge.
+
+Indeed each edge acquires one difference. Around each face they sum to
+zero since one patch sees all its edges. On the sphere facial boundaries
+span the cycle space, so summing differences along a path from a root
+gives a well-defined colour. Every edge difference is nonzero. On each
+connected patch this field differs from the original by one constant.
+This uses the Klein palette from Gonthier and Werner via Emery's port.
+The spherical argument is in Lean. Choosing local fields whose differences
+match remains open in the general construction.
 
 ## A first proof in 167 bytes
 
