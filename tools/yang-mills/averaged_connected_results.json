@@ -1,0 +1,132 @@
+{
+  "stencil": {
+    "upper_extra": "48967/131072",
+    "diagonal_credit": "23/128",
+    "off_diagonal": "5/128",
+    "outgoing_cost": "3043/131072"
+  },
+  "moment_ratio_caps_in_ten_thousandths": [
+    [
+      9635,
+      6356,
+      3587,
+      1843,
+      914,
+      460
+    ],
+    [
+      8721,
+      5267,
+      2722,
+      1285,
+      587,
+      274
+    ]
+  ],
+  "wick_caps_in_hundredths": [
+    1421,
+    15511,
+    9495,
+    21980
+  ],
+  "harmonic": {
+    "cumulants": [
+      "1/3",
+      "1/15",
+      "2/189",
+      "-2/675",
+      "-104/31185"
+    ],
+    "heat_coefficients": [
+      "1/32",
+      "55/32",
+      "495/16",
+      "3465/16",
+      "17325/32",
+      "10395/32"
+    ]
+  },
+  "integer_trial": {
+    "scale": 1099511627776,
+    "residual_scale": 70368744177664,
+    "fine_residual_squares": 1904379458356256,
+    "middle_residual_squares": 1225158493044,
+    "wrap": [
+      {
+        "h": 3,
+        "max_numerator": 167064655666,
+        "squares_numerator": 1084870113419805162331970
+      },
+      {
+        "h": 4,
+        "max_numerator": 167152856250,
+        "squares_numerator": 1092620526929894354114770
+      },
+      {
+        "h": 5,
+        "max_numerator": 167160457376,
+        "squares_numerator": 1093607184582133544089606
+      },
+      {
+        "h": 6,
+        "max_numerator": 167161153258,
+        "squares_numerator": 1093728192650196948631606
+      },
+      {
+        "h": 7,
+        "max_numerator": 167161230429,
+        "squares_numerator": 1093742812829561148053088
+      },
+      {
+        "h": 8,
+        "max_numerator": 167161216140,
+        "squares_numerator": 1093744359859041439582564
+      },
+      {
+        "h": 9,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744655084980180533738
+      },
+      {
+        "h": 10,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744676017296301694922
+      },
+      {
+        "h": 11,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744677871957473047548
+      },
+      {
+        "h": 12,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744678033280541480538
+      },
+      {
+        "h": 13,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744678046851866686138
+      },
+      {
+        "h": 14,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744678047924406794398
+      },
+      {
+        "h": 15,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744678047979890348862
+      },
+      {
+        "h": 16,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744678048002548990190
+      },
+      {
+        "h": 17,
+        "max_numerator": 167161226948,
+        "squares_numerator": 1093744678048002548990190
+      }
+    ]
+  }
+}
