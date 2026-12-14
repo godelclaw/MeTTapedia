@@ -198,8 +198,8 @@ this cut. It places no lower bound on the length of a proof of existence.
 \paragraph{Scope of the hand argument.}
 The counts and periodic rules are hand-checkable. Lean carries the
 embedded reductions, their hypotheses, joint induction, rotation checks
-and dependency audit. Micromath checks finite Boolean laws and seam
-instances. Classical discharging and reducibility still rely on computation.
+and dependency audit. Micromath checks a separate bounded construction
+(Section~\ref{sec:ten-sweeps}). Classical discharging and reducibility still rely on computation.
 
 \clearpage
 \subsection{A heptagon forces a six in the next ring}
@@ -375,9 +375,71 @@ six. Section~\ref{sec:seven-shell} closes those calls. This proves
 Neither uses the example or the classical catalogue. Micromath checks
 the two-missing-contact implication and the table's colouring tests.
 The latter take 123,537 instructions directly and 4,867 by sharing.
-The embedding, occurrence and induction proofs remain in Lean.
+Lean proves the geometric supply and the two-domain induction.
 The next unresolved source size is nineteen. The auxiliary branch
 still has cases starting at eighteen.
+
+\clearpage
+\subsection{Ten ways to extend one shared colouring}
+\label{sec:ten-sweeps}
+
+\textbf{Bounded result.}
+Take any connected simple spherical triangulation on at most eighteen
+vertices, all of degree five or six. Choose \emph{any} five as the centre
+and any starting spoke in either direction. One of the ten instructions
+below colours the entire map. The same ten work at every size in this range.
+
+\paragraph{Numbering by discovery.}
+Name the centre 0 and its neighbours $1,\ldots,5$ in order. Starting at
+$i=1$, scan pairs $(i,j)$ with $j>i$ in increasing order. For each edge,
+append previously unseen corners of its two incident triangles, in either
+order. Include new names as the scan continues. Then increase $i$.
+
+Why does this reach everyone? A newly discovered vertex has a neighbour
+with a smaller name. At the end of its scan, if some neighbours were
+still unseen, a known and an unknown neighbour would be consecutive
+in its cyclic link. Their triangle would have revealed the unknown
+corner when the edge to the known neighbour was scanned. For a smaller
+neighbour this happened earlier. Thus every processed star is exhausted.
+Connectedness finishes the argument.
+
+\paragraph{One induction step.}
+The seed gives colours for vertices 0 through 5. At each subsequent
+vertex cross off the colours of \emph{all} earlier neighbours in this
+same attempt. Choose the lowest remaining colour for L, the highest
+for H. Repeat the five letters. If no colour remains, try the next
+row from the beginning. Adding one vertex checks exactly the new edges.
+Deleting the last vertex recovers the previous proper prefix.
+\begin{center}
+\begin{tabular}{cc@{\qquad\qquad}cc}
+\toprule
+Seed & Repeat & Seed & Repeat\\
+\midrule
+\texttt{012123}&\texttt{LLHLL}&\texttt{012132}&\texttt{HHHHL}\\
+\texttt{012323}&\texttt{LHHLH}&\texttt{012312}&\texttt{LLLHL}\\
+\texttt{012123}&\texttt{HLLLL}&\texttt{012123}&\texttt{HLHLH}\\
+\texttt{012312}&\texttt{LLHLH}&\texttt{012132}&\texttt{HLLLH}\\
+\texttt{012323}&\texttt{LLLHL}&\texttt{012132}&\texttt{LHHLH}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Where computation enters.}
+Euler gives twelve fives. Given edge and face bits in discovery order,
+Micromath checks that the degree counts, root triangles, two faces per
+edge and naming constraints preclude failure of all ten rows.
+The \href{../../tools/fourcolor/micromath/embedded/README.md}{checked circuit}
+computes every colour itself. Dedukti joins the seven size results
+in one Micromath proof of 68,833,219 instructions. Coverage by these
+ten rows is computer-checked. The numbering argument above is by hand.
+Lean independently uses spherical reductions.
+
+\paragraph{Why the starting spoke matters.}
+On the \href{../../tools/fourcolor/micromath/embedded/turn19.json}{nineteen-vertex sphere},
+all ten attempts stop at the rooting $(0,1)$. Start one spoke later
+at $(0,2)$ and the first row yields \texttt{0312120120330102321}
+in the original names. Micromath checks both outcomes. This limits
+the fixed-root guarantee and leaves selection of a good start open.
 
 \clearpage
 \section{Native cuts and the current continuation frontier}

@@ -49,6 +49,13 @@ the derived positions. Grouping by six inequalities takes 4,867
 exported instructions on the same input as a 123,537-instruction
 direct proof. Both counts exclude the embedding and induction proofs.
 
+A [separate Micromath proof](../../../tools/fourcolor/micromath/embedded/README.md)
+checks every discovery-ordered input through eighteen vertices. Ten
+deterministic ways of extending one complete prefix suffice. The Dedukti
+consumer joins seven size proofs in one stream. On a nineteen-vertex
+example the choice of initial spoke changes the outcome. See
+[page 9](../goertzel_4cp.pdf#page=9).
+
 ### What can be checked by hand?
 
 * The missing-edge argument, the five-cycle count, the curvature budget,
@@ -58,8 +65,8 @@ direct proof. Both counts exclude the embedding and induction proofs.
   and finite rotation checks. The [audit](../../../tools/fourcolor/classical/contact-selection-measurements.json)
   separates these dependencies from the completed classical proof.
 * Micromath has checked finite Boolean laws and concrete applications.
-  Its input construction and comparison to the Lean rotation are external
-  checks. The unbounded induction is still Lean-only. The classical fallback
+  The Euler and discovery-numbering argument is external to the Boolean
+  proof. The native two-domain induction is still Lean-only. The classical fallback
   retains its computational coverage and repair checks.
 
 A long proof of *fixed-field compatibility* need not imply a long proof of

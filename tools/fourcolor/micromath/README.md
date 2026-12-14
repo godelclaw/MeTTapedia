@@ -19,6 +19,11 @@ selection on four, five and six centres, count positions around a
 seven, reuse six inequalities across 96 incidences, and compose a
 seam test on six-column cylinders.
 
+[Ten ways to extend one shared colouring](embedded/README.md) gives
+a separate Micromath construction for every five/six spherical triangulation
+through eighteen vertices in discovery order. It includes a Dedukti proof
+consumer, the replay commands and an executable nineteen-vertex limit.
+
 ## Try the constructive proof
 
 From this directory, with Python 3 and the standard library, run
@@ -126,7 +131,7 @@ in `FourColor.FiveRingCodes`.
 The constructive proofs are independent of the complete Four Colour
 theorem, classical configuration certificates and discharging. They
 require a geometric occurrence. Universal supply remains open. See
-[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=28).
+[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=29).
 
 ## Micromath proofs
 

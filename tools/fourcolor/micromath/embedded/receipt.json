@@ -1,0 +1,203 @@
+{
+  "foundation": "93fc3f29e861f4dcfce25ba5a492316224320bdb0f38ae47f36c318aedf22dce",
+  "bridge": "057625be5ae9f32505795296a0e02ecdcabd8e19",
+  "inputs": {
+    "edge_bits": 153,
+    "face_bits": 816
+  },
+  "domain": "Rooted discovery coordinates, 12 through 18. No colouring inputs.",
+  "instructions": "MiPROOF v1 before END",
+  "orders": {
+    "12": {
+      "setup": 152173,
+      "total": 798821,
+      "exported": 536407,
+      "challenge": "eb9be4713450503f8a4fcfa0f00fe5791c87c4f4308b8152942d1c291fd21533",
+      "proof": "996237de52d597a4086c3218aafc35f3475ec144389c6732f62a96f1dc1d5ee9",
+      "proof_bytes": 7167309,
+      "both_checkers": "challenge proven",
+      "search_gates": 6611
+    },
+    "13": {
+      "setup": 227759,
+      "total": 1671886,
+      "exported": 1202932,
+      "challenge": "5911bcedd40dc3a2c6d02b8a139a718697cb6dfdf7863bdcdbf5a9595835da83",
+      "proof": "7cdd079c009fdbf3c1a58632e4cc8c7e9c3c71f9d68f4b6a4f02d0227a354663",
+      "proof_bytes": 16411070,
+      "both_checkers": "challenge proven",
+      "search_gates": 8592
+    },
+    "14": {
+      "setup": 349565,
+      "total": 3247092,
+      "exported": 2343837,
+      "challenge": "009ae33ba0e28384a39d125d1dae8262d8c3aea86bed2057728a54d6666e1e32",
+      "proof": "4a8bf5a8ae27b8932cd2aa8fa2d6526e5705a53689a24fd77d5459181cc56e94",
+      "proof_bytes": 32413957,
+      "both_checkers": "challenge proven",
+      "search_gates": 10884
+    },
+    "15": {
+      "setup": 504142,
+      "total": 6657352,
+      "exported": 5229412,
+      "challenge": "82d488b06ebf72d99e9db585597381d924f55fdbd8fd99c2cd559a7449ce7568",
+      "proof": "b3b40498c2e0c7c015e76495863388687cbede7bcf5f6a6d0b23ef0c712560db",
+      "proof_bytes": 73401729,
+      "both_checkers": "challenge proven",
+      "search_gates": 13504
+    },
+    "16": {
+      "setup": 642878,
+      "total": 12301149,
+      "exported": 10307251,
+      "challenge": "7b946698980a1b6ba2b9bd3d4d694fe879f97065af837aa684c24fc5a8299887",
+      "proof": "fcbb93971af056539e97bf95d4e0cb255e87b87984cb772bc4afed162fa819f7",
+      "proof_bytes": 147254383,
+      "both_checkers": "challenge proven",
+      "search_gates": 16469
+    },
+    "17": {
+      "setup": 785239,
+      "total": 20603142,
+      "exported": 17873192,
+      "challenge": "4945c03c264c68cd57ebd023c837daec8240dfd764c3a83f508bcc2efa8030d5",
+      "proof": "c748eedfb466ead1d97b24eca3603f6702568fe5208d4912ed61309f9b8d7346",
+      "proof_bytes": 259554959,
+      "both_checkers": "challenge proven",
+      "search_gates": 19796
+    },
+    "18": {
+      "setup": 954545,
+      "total": 35053391,
+      "exported": 31340167,
+      "challenge": "3a33a88a021d8caabd95ce32c7f8348b9153d9a0ca5a9d075b11cea798328d67",
+      "proof": "203e4990865d2166bfbb26568ef2b8f95dcaaafff3a7d27986ef78ce95f66047",
+      "proof_bytes": 459042222,
+      "both_checkers": "challenge proven",
+      "search_gates": 23502
+    }
+  },
+  "combined": {
+    "challenge": "9a35c5327b6c56d0113cd6052b5c2c08bbd3516ad04cdbee1a5d07ad9725a919",
+    "proof": "cd5bc11e8070f9bc1dde5e52e9d41f4d68db97789e64cd4a68a79039902ac1be",
+    "proof_bytes": 1007587184,
+    "both_checkers": "challenge proven",
+    "dedukti_steps": 11,
+    "module_export_steps": 10,
+    "exported": 68833219
+  },
+  "turn19": {
+    "exported": 25804,
+    "challenge": "6157a470a59b716b07be3d2829d9ea2737e0a30369e394df55cc3ae9644bef23",
+    "proof": "680dd73921203521c64e4dc04667a86ac1b93fdf835e05c5b629e83cc894608c",
+    "proof_bytes": 383096,
+    "both_checkers": "challenge proven",
+    "rootings": [
+      {
+        "start": 1,
+        "names": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "lengths": [
+          18,
+          17,
+          18,
+          15,
+          18,
+          18,
+          18,
+          18,
+          18,
+          15
+        ],
+        "reconstruction": null
+      },
+      {
+        "start": 2,
+        "names": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          1,
+          9,
+          6,
+          10,
+          11,
+          12,
+          7,
+          8,
+          17,
+          18,
+          13,
+          15,
+          14,
+          16
+        ],
+        "lengths": [
+          19,
+          17,
+          19,
+          15,
+          18,
+          15,
+          19,
+          16,
+          19,
+          16
+        ],
+        "reconstruction": [
+          1,
+          [
+            0,
+            3,
+            1,
+            2,
+            1,
+            2,
+            0,
+            1,
+            2,
+            0,
+            3,
+            3,
+            0,
+            1,
+            0,
+            2,
+            3,
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "rejected": [
+    "changed schedule at readback",
+    "duplicated Dedukti branch",
+    "wrong target by both checkers",
+    "truncated stream by both checkers"
+  ]
+}
