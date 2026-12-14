@@ -669,4 +669,123 @@ theorem four_small_angle {E R : ℝ} (p : Fin 3 → ℝ)
   rw [Fin.sum_univ_three]
   linarith only [h 0,h 1,h 2,hr]
 
+
+section Diagonal
+
+variable {X : Type*}
+
+/-- Locations are spatial links, distance is twice the taxicab
+distance of their midpoints. Time t in the nontriviality predicate
+represents the field one layer after the source at time t. -/
+theorem finite_speed (d : X → X → ℕ) (self : ∀ a, d a a = 0)
+    (tri : ∀ a b c, d a c ≤ d a b + d b c)
+    (source live : ℕ → X → Prop)
+    (step : ∀ t a, live t a → source t a ∨
+      ∃ u < t, ∃ b, live u b ∧ d b a ≤ 2*(t-u)) :
+    ∀ t a, live t a → ∃ k ≤ t, ∃ b, source k b ∧ d b a ≤ 2*(t-k) := by
+  intro t
+  induction t using Nat.strong_induction_on with
+  | h t ih =>
+    intro a ha
+    rcases step t a ha with h|⟨u,hu,b,hb,hd⟩
+    · exact ⟨t,le_rfl,a,h,by rw [self]; omega⟩
+    obtain ⟨k,hk,c,hc,hkc⟩ := ih u hu b hb
+    exact ⟨k,hk.trans hu.le,c,hc,by have := tri c b a; omega⟩
+
+/-- At the tip of a cone an isolated source leaves only the previous
+parallel link in the Wilson equation. The equation there alternates
+the imaginary part, which cannot vanish in finite time unless the
+source was zero. The step and balance hypotheses separate the two
+uses of the local equation from the geometry of the cone. -/
+theorem isolated_ray (d : X → X → ℕ) (self : ∀ a, d a a = 0)
+    (tri : ∀ a b c, d a c ≤ d a b + d b c)
+    (adj : X → X → Prop) (near : ∀ a b, adj a b → d b a ≤ 2)
+    (ray : ℕ → X) (far : ∀ t b, adj (ray (t+1)) b → b ≠ ray t →
+      2*t < d (ray 0) b)
+    (speed : ∀ t, d (ray 0) (ray t) = 2*t)
+    (U : ℕ → X → SU2) (source : ℕ → X → Prop)
+    (step : ∀ t a, U t a ≠ 1 → source t a ∨
+      ∃ u < t, ∃ b, U u b ≠ 1 ∧ d b a ≤ 2*(t-u))
+    (alone : ∀ t k, k ≤ t → ∀ b, source k b → d b (ray t) ≤ 2*(t-k) →
+      k = 0 ∧ b = ray 0)
+    (balance : ∀ t, ¬source (t+1) (ray (t+1)) →
+      (∀ u ≤ t, ∀ b, adj (ray (t+1)) b → U u b ≠ 1 → u = t ∧ b = ray t) →
+      (quaternion (U (t+1) (ray (t+1)))).im = -(quaternion (U t (ray t))).im)
+    (N : ℕ) (terminal : U N (ray N) = 1) :
+    (quaternion (U 0 (ray 0))).im = 0 := by
+  have he (t : ℕ) : (quaternion (U (t+1) (ray (t+1)))).im =
+      -(quaternion (U t (ray t))).im := by
+    apply balance t
+    · intro hs
+      have := (alone (t+1) (t+1) le_rfl _ hs (by rw [self]; omega)).1
+      omega
+    intro u hu b hb hn
+    obtain ⟨k,hk,c,hc,hd⟩ :=
+      finite_speed d self tri source (fun j a => U j a ≠ 1) step u b hn
+    have hdist := tri c b (ray (t+1))
+    have hnear := near _ _ hb
+    obtain ⟨rfl,rfl⟩ := alone (t+1) k (by omega) c hc (by omega)
+    rw [speed] at hdist
+    refine ⟨by omega,?_⟩
+    by_contra h
+    have := far t b hb h
+    omega
+  have hz : (quaternion (U N (ray N))).im = 0 := by
+    rw [terminal,quaternion_one]
+    simp
+  clear terminal
+  induction N with
+  | zero => exact hz
+  | succ n ih =>
+    rw [he,neg_eq_zero] at hz
+    exact ih hz
+
+/-- In a flat lower layer normal to the last connector direction,
+zero imaginary current fixes the central links to one. The remaining
+eight costs are those of distinct normal plaquettes. Hence changing
+the sign of the real part would cost at least eight. -/
+theorem flat_alignment (B V : SU2) {r S : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)
+    (hi : (quaternion V).im = (quaternion B).im)
+    (hs : 16 * (1-r*(quaternion B).re) ≤ S)
+    (hcost : S + 4*r*(1-pairing V (quaternion B)) < 8) : V = B := by
+  by_contra h
+  rw [ridge_reflection B V hi h] at hcost
+  linarith only [hcost,hs,hr.2,mul_nonneg hr.1 (sq_nonneg (1-(quaternion B).re))]
+
+/-- A divergence-free current has no vertex incident with a single
+nonzero edge, including when incoming terms use transported frames. -/
+theorem no_leaf {ι G : Type*} [AddCommGroup G] {s : Finset ι}
+    (J : ι → G) (h : ∑ i ∈ s, J i = 0) {e : ι} (he : e ∈ s)
+    (hne : J e ≠ 0) : ∃ f ∈ s, f ≠ e ∧ J f ≠ 0 := by
+  by_contra! h0
+  exact hne ((sum_eq_single_of_mem e he h0).symm.trans h)
+
+/-- A source lying on or ahead of the ray. Coordinates of link
+midpoints have been doubled. The inequalities retain the half-unit
+offset of the central crossing in its own direction. -/
+theorem ray_bounds {p h u width b l delay gap : ℤ}
+    (hb : 0 ≤ b ∧ b ≤ 1) (hh : 0 ≤ h)
+    (lo : 4*u ≤ l) (hi : l ≤ 4*(u+width)+2)
+    (past : |l-2*b| + gap ≤ 4*p - delay) (ht : 0 ≤ delay)
+    (off : 0 < gap ∨ (gap = 0 ∧ (h ≠ 0 ∨ p ≠ 0))) :
+    1-h ≤ p ∧ u ≤ p ∧ -u-width ≤ p ∧
+      (0 < gap → 1 ≤ p ∧ u+1-b ≤ p ∧ -u-width+b ≤ p) := by
+  have h₀ := abs_nonneg (l - 2*b)
+  have h₁ := le_abs_self (l - 2*b)
+  have h₂ := neg_le_abs (l - 2*b)
+  omega
+
+/-- Zero imaginary part at the first link excludes active transport. The last-axis
+current equation is used only at the first crossing of the ray. -/
+theorem no_isolated_crossing (B V C : SU2) {r S : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1)
+    (hC : (quaternion C).im = 0)
+    (hcurrent : (quaternion B).im - (quaternion V).im = (2:ℝ) • (quaternion C).im)
+    (hs : (quaternion V).im = (quaternion B).im → 16*(1-r*(quaternion B).re) ≤ S)
+    (hcost : S + 4*r*(1-pairing V (quaternion B)) < 8) : V = B := by
+  rw [hC,smul_zero] at hcurrent
+  have he := (sub_eq_zero.mp hcurrent).symm
+  exact flat_alignment B V hr he (hs he) hcost
+
+end Diagonal
+
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
