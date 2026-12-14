@@ -234,7 +234,9 @@ def inv(x):
     return x * np.array([1, -1, -1, -1])
 
 
-def lattice(L, periodic):
+def lattice(L, periodic, plane=(0, 1)):
+    """Full quaternion action with four middle links fixed at an antipodal product."""
+    assert tuple(plane) in pairs and L >= 4
     sites = np.arange(L**4).reshape((L,) * 4)
     ids = np.stack([(4 * sites + i) for i in range(4)], axis=4)
 
@@ -270,11 +272,12 @@ def lattice(L, periodic):
         return u
 
     paths = []
+    i, j = plane
     for a, mu in [
-        (0 * unit[0], 0),
-        (2 * unit[0], 1),
-        (2 * unit[1], 0),
-        (0 * unit[0], 1),
+        (0 * unit[i], i),
+        (2 * unit[i], j),
+        (2 * unit[j], i),
+        (0 * unit[i], j),
     ]:
         a = a + (L - 4) // 2
         for eps in product([0, 1], repeat=4):
@@ -292,7 +295,7 @@ def lattice(L, periodic):
     target[:, 0] = np.cos(np.pi / 4)
     target[:, 1] = starts * np.sin(np.pi / 4)
 
-    def terms(z):
+    def terms(z, with_paths=False):
         x = z.reshape((-1, 3)) * 0.5
         c = an.sum(x * x, axis=1, keepdims=True)
         q = an.concatenate([1 - c, 2 * x], axis=1) / (1 + c)
@@ -307,6 +310,8 @@ def lattice(L, periodic):
         center = an.mean(p.reshape((4, 16, 4)), axis=1)
         r = an.sqrt(an.sum(center**2, axis=1))
         diff = 4 * (r - an.sum(target * center, axis=1))
+        if with_paths:
+            return loops, diff, r, p.reshape((4, 16, 4))
         return loops, diff, r
 
     def cost(z):

@@ -1,0 +1,1566 @@
+[
+  {
+    "cost": 3.8186314734341766,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7343595926670373,
+    "loss": 0.018074929343926183,
+    "min_length": 0.995232049284368,
+    "objective_gradient": 5.441958126064931e-06,
+    "optimizer_success": true,
+    "path_commutator": 5.735597669691365e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 40
+  },
+  {
+    "cost": 3.81889336699383,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7339162203961418,
+    "loss": 0.01749789275081559,
+    "min_length": 0.9952255477645797,
+    "objective_gradient": 4.50621513564331e-06,
+    "optimizer_success": true,
+    "path_commutator": 4.889952320728508e-07,
+    "plane": [
+      0,
+      2
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 41
+  },
+  {
+    "cost": 3.819076050643596,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7336262448980336,
+    "loss": 0.017137696197179864,
+    "min_length": 0.9952221429384253,
+    "objective_gradient": 2.107678723926217e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.1758607388918522e-07,
+    "plane": [
+      0,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 44
+  },
+  {
+    "cost": 3.819338238090034,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7330901092224198,
+    "loss": 0.01636661971231046,
+    "min_length": 0.9957837069461928,
+    "objective_gradient": 2.8410334287841633e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.3415100251610617e-07,
+    "plane": [
+      1,
+      2
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 44
+  },
+  {
+    "cost": 3.8195216047457374,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7327986694694668,
+    "loss": 0.016004029001004838,
+    "min_length": 0.9957813582246154,
+    "objective_gradient": 2.819157356256283e-06,
+    "optimizer_success": true,
+    "path_commutator": 5.592281068405039e-07,
+    "plane": [
+      1,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 43
+  },
+  {
+    "cost": 3.8197949010850754,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7323272960973726,
+    "loss": 0.015384359821376314,
+    "min_length": 0.9960855307504382,
+    "objective_gradient": 2.760589683528169e-06,
+    "optimizer_success": true,
+    "path_commutator": 6.210728747174367e-07,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 43
+  },
+  {
+    "cost": 3.8904279023027697,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.9353297166284498,
+    "loss": 0.061829848348991856,
+    "min_length": 0.9805638217874357,
+    "objective_gradient": 1.9431381008988127e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.44740447925877275,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 6,
+    "steps": 64
+  },
+  {
+    "cost": 4.421828761189564,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 1.7018266166998202,
+    "loss": 0.3011611107034242,
+    "min_length": 0.9120397249395239,
+    "objective_gradient": 1.7931600294096315e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.4544200705056791,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 6,
+    "steps": 70
+  },
+  {
+    "cost": 5.066397958994568,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 2.6194534995077885,
+    "loss": 0.5803565704952609,
+    "min_length": 0.8248359164444605,
+    "objective_gradient": 1.980738251380794e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.7433457551958107,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 6,
+    "steps": 97
+  },
+  {
+    "cost": 5.836601391700163,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 3.7003110910314687,
+    "loss": 0.8994020543972483,
+    "min_length": 0.7234240993929936,
+    "objective_gradient": 1.5841625293800507e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.8415178621116384,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 6,
+    "steps": 133
+  },
+  {
+    "cost": 6.799705801679367,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 5.03037698981408,
+    "loss": 1.2782130790758206,
+    "min_length": 0.6007745784560342,
+    "objective_gradient": 1.538603373131649e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.737806137400076,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 6,
+    "steps": 175
+  },
+  {
+    "cost": 7.632608394788478,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 7.62396622910965,
+    "loss": 1.8794820924049747,
+    "min_length": 3.964495597916536e-07,
+    "objective_gradient": 4.940850704494419,
+    "optimizer_success": false,
+    "path_commutator": 0.38079456805003736,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 6,
+    "steps": 450
+  },
+  {
+    "cost": 3.8186314734247917,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7343590384914686,
+    "loss": 0.01807491807384487,
+    "min_length": 0.9952320497456063,
+    "objective_gradient": 1.6656662931161348e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.4026552670874642e-06,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 82
+  },
+  {
+    "cost": 6.647117060642453,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.0620342882869935,
+    "loss": 0.08187176991881628,
+    "min_length": 0.9523401774905803,
+    "objective_gradient": 1.907816110259892e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.8636545705318093e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 6,
+    "steps": 71
+  },
+  {
+    "cost": 6.724544968276017,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.5903706299969635,
+    "loss": 0.31667072847534383,
+    "min_length": 0.7749565587591855,
+    "objective_gradient": 1.2367035947297065e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.9769641100791447,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 6,
+    "steps": 124
+  },
+  {
+    "cost": 6.798933274394024,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 3.273651969318841,
+    "loss": 0.5993794552296094,
+    "min_length": 0.5600814434372694,
+    "objective_gradient": 3.0256267613318792e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.8061370011213963,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 6,
+    "steps": 117
+  },
+  {
+    "cost": 6.7495749384516746,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 4.402440986995918,
+    "loss": 0.9218288262464527,
+    "min_length": 0.31764261179123526,
+    "objective_gradient": 3.237087250703953e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.0724432421402e-06,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 6,
+    "steps": 115
+  },
+  {
+    "cost": 6.729590911687847,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 6.165699024258143,
+    "loss": 1.2986095418834052,
+    "min_length": 0.074253998117954,
+    "objective_gradient": 2.3409217748673214e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.4364916352493895e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 6,
+    "steps": 100
+  },
+  {
+    "cost": 7.602623145972618,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 7.600721043413615,
+    "loss": 1.8786387380711789,
+    "min_length": 3.3891710279244084e-14,
+    "objective_gradient": 5.523929297622101,
+    "optimizer_success": true,
+    "path_commutator": 0.03555442710805882,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 6,
+    "steps": 361
+  },
+  {
+    "cost": 6.718912459880299,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 5.542846524711258,
+    "loss": 1.1676764518246934,
+    "min_length": 0.15503490065898723,
+    "objective_gradient": 1.2595866807555912e-06,
+    "optimizer_success": true,
+    "path_commutator": 4.2701799019535034e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 69
+  },
+  {
+    "cost": 3.9111000766541757,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.9368114593345889,
+    "loss": 0.06301186728987496,
+    "min_length": 0.978444877663957,
+    "objective_gradient": 2.1451805413315984e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.5929295099104879,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 6,
+    "steps": 60
+  },
+  {
+    "cost": 4.408696058540422,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 1.7212371435455833,
+    "loss": 0.3023327164290719,
+    "min_length": 0.8880626019111476,
+    "objective_gradient": 1.3590439686369983e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.2233162382990461,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 6,
+    "steps": 77
+  },
+  {
+    "cost": 5.014083416491688,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 2.6538773151201482,
+    "loss": 0.5815260190443023,
+    "min_length": 0.7830956776010055,
+    "objective_gradient": 1.202672895472024e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.482010934840164,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 6,
+    "steps": 112
+  },
+  {
+    "cost": 5.7392343215499455,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 3.747675700499139,
+    "loss": 0.9005957315136133,
+    "min_length": 0.6621256035736158,
+    "objective_gradient": 1.4297385073278116e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.5354030684213311,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 6,
+    "steps": 127
+  },
+  {
+    "cost": 6.646240475216186,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 5.093118150047578,
+    "loss": 1.2795266987638279,
+    "min_length": 0.509006652336212,
+    "objective_gradient": 2.1506356984576323e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.5206936037758323,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 6,
+    "steps": 176
+  },
+  {
+    "cost": 7.54605962195121,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 7.538402837590919,
+    "loss": 1.8797292970867487,
+    "min_length": 2.79261929580961e-14,
+    "objective_gradient": 4.482465652112334,
+    "optimizer_success": true,
+    "path_commutator": 0.23584634325390746,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 6,
+    "steps": 392
+  },
+  {
+    "cost": 3.8197949010877323,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.732326980625992,
+    "loss": 0.015384346304394114,
+    "min_length": 0.9960855328413013,
+    "objective_gradient": 3.451713738746545e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.1268913670067425e-07,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 72
+  },
+  {
+    "cost": 6.667204107440219,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.172277030403955,
+    "loss": 0.0831123784221317,
+    "min_length": 0.960375392207649,
+    "objective_gradient": 7.873926811000851e-07,
+    "optimizer_success": true,
+    "path_commutator": 0.9353671295392934,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 6,
+    "steps": 75
+  },
+  {
+    "cost": 6.6369385159368335,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.9585191651515954,
+    "loss": 0.3193933687496018,
+    "min_length": 0.8055478641856847,
+    "objective_gradient": 1.9058104339691767e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.7956130684243339,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 6,
+    "steps": 75
+  },
+  {
+    "cost": 6.696238631599144,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 3.724074748274294,
+    "loss": 0.597425060918721,
+    "min_length": 0.6121949822247245,
+    "objective_gradient": 2.1401483960553624e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.8798009377041178,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 6,
+    "steps": 86
+  },
+  {
+    "cost": 6.786188881787156,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 4.52926175396678,
+    "loss": 0.9189580627968974,
+    "min_length": 0.3629674706458108,
+    "objective_gradient": 1.1491393665288042e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.5010026903589802,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 6,
+    "steps": 124
+  },
+  {
+    "cost": 6.741826388578891,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 6.043424478801672,
+    "loss": 1.2994667343868422,
+    "min_length": 0.08730039068766003,
+    "objective_gradient": 2.3489319596615807e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.4871566295269476e-06,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 6,
+    "steps": 146
+  },
+  {
+    "cost": 7.5204988619366375,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 7.518949301022341,
+    "loss": 1.8780929741266332,
+    "min_length": 3.275723496571355e-14,
+    "objective_gradient": 4.751462804518921,
+    "optimizer_success": true,
+    "path_commutator": 0.016486938662539724,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 6,
+    "steps": 168
+  },
+  {
+    "cost": 6.740566509822763,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 5.853259436512459,
+    "loss": 1.2600914080623897,
+    "min_length": 0.11091362778879245,
+    "objective_gradient": 1.1937405362707115e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.365112324713655e-06,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 6,
+    "steps": 90
+  },
+  {
+    "cost": 3.8609369026472993,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7047993748723459,
+    "loss": 0.014774450768584302,
+    "min_length": 0.9960996773362266,
+    "objective_gradient": 4.0262141047783555e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.0569729910741215e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 54
+  },
+  {
+    "cost": 3.8610837917834777,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7045147258055913,
+    "loss": 0.014400060649693458,
+    "min_length": 0.9960918564286544,
+    "objective_gradient": 4.974043420250643e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.956551457755168e-07,
+    "plane": [
+      0,
+      2
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 53
+  },
+  {
+    "cost": 3.8611698145914324,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7043542368805976,
+    "loss": 0.01419379602348414,
+    "min_length": 0.9960870885253171,
+    "objective_gradient": 4.592188545540885e-06,
+    "optimizer_success": true,
+    "path_commutator": 4.195284777323161e-07,
+    "plane": [
+      0,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 54
+  },
+  {
+    "cost": 3.8613833335974204,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7039029342233163,
+    "loss": 0.0135711323691452,
+    "min_length": 0.996503769069314,
+    "objective_gradient": 4.544642873939776e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.5568047246476336e-07,
+    "plane": [
+      1,
+      2
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 54
+  },
+  {
+    "cost": 3.8614698116887656,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7037411003545025,
+    "loss": 0.013363041362869144,
+    "min_length": 0.9964998149432012,
+    "objective_gradient": 6.1289499451115366e-06,
+    "optimizer_success": true,
+    "path_commutator": 4.983407242323385e-07,
+    "plane": [
+      1,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 53
+  },
+  {
+    "cost": 3.861632077828263,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7034237827683208,
+    "loss": 0.012942161543272768,
+    "min_length": 0.9967086261844005,
+    "objective_gradient": 5.663784503419871e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.0788924577789254e-07,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 53
+  },
+  {
+    "cost": 3.94512895945412,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.9079313249473218,
+    "loss": 0.06165475869373127,
+    "min_length": 0.9810599759418658,
+    "objective_gradient": 4.5397760649709426e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.5357515226819667,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 8,
+    "steps": 67
+  },
+  {
+    "cost": 4.481633755723803,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 1.68389729243011,
+    "loss": 0.3009797213182339,
+    "min_length": 0.9117753662320299,
+    "objective_gradient": 9.288130280270703e-07,
+    "optimizer_success": true,
+    "path_commutator": 1.3881416989250672,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 8,
+    "steps": 84
+  },
+  {
+    "cost": 5.132389836891084,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 2.613138190549196,
+    "loss": 0.580167522424679,
+    "min_length": 0.8250885818094068,
+    "objective_gradient": 2.6897199982745405e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.6796625257560367,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 8,
+    "steps": 103
+  },
+  {
+    "cost": 5.90998226883649,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 3.7080690907503637,
+    "loss": 0.8992038781073575,
+    "min_length": 0.7242400968818924,
+    "objective_gradient": 1.5692244802622365e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.7769524885114911,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 8,
+    "steps": 124
+  },
+  {
+    "cost": 6.8823245331829925,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 5.056040702673707,
+    "loss": 1.2780033251607819,
+    "min_length": 0.6022071996689812,
+    "objective_gradient": 4.509829530975656e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.6725588772236057,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 8,
+    "steps": 213
+  },
+  {
+    "cost": 7.7179990195323915,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 7.711428027704826,
+    "loss": 1.8777102855133054,
+    "min_length": 2.256076889400012e-10,
+    "objective_gradient": 6.162637050043986,
+    "optimizer_success": false,
+    "path_commutator": 0.10416474076002347,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 8,
+    "steps": 450
+  },
+  {
+    "cost": 3.860936902645231,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7047991519718385,
+    "loss": 0.014774442805719712,
+    "min_length": 0.9960996627948142,
+    "objective_gradient": 2.8263892411813027e-06,
+    "optimizer_success": true,
+    "path_commutator": 3.886626533540839e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 73
+  },
+  {
+    "cost": 6.767126192680577,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.0006396255410808,
+    "loss": 0.0807320125994262,
+    "min_length": 0.9497090223526309,
+    "objective_gradient": 1.6662247571179438e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.714712665087216e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 8,
+    "steps": 83
+  },
+  {
+    "cost": 6.843735100862689,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.5555195782857187,
+    "loss": 0.31715237011152464,
+    "min_length": 0.7740629301596923,
+    "objective_gradient": 1.1451486314902622e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.1127816378141877,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 8,
+    "steps": 110
+  },
+  {
+    "cost": 6.900985791565757,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 3.257396071323446,
+    "loss": 0.5999148869707662,
+    "min_length": 0.5587426102197616,
+    "objective_gradient": 1.1393283490731873e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.7858778487802266,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 8,
+    "steps": 101
+  },
+  {
+    "cost": 6.841672432274769,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 4.441529097708744,
+    "loss": 0.9216901987043915,
+    "min_length": 0.3198576357039563,
+    "objective_gradient": 1.7196337299902057e-06,
+    "optimizer_success": true,
+    "path_commutator": 4.12936615155039e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 8,
+    "steps": 120
+  },
+  {
+    "cost": 6.837705317919349,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 6.2292659560221315,
+    "loss": 1.2981406700710587,
+    "min_length": 0.07939859447514447,
+    "objective_gradient": 1.7443720511893385e-06,
+    "optimizer_success": true,
+    "path_commutator": 8.195843115002476e-08,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 8,
+    "steps": 111
+  },
+  {
+    "cost": 7.70994513390734,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 7.706475423238422,
+    "loss": 1.8772313733705448,
+    "min_length": 4.5822042977323864e-14,
+    "objective_gradient": 3.8662885647436833,
+    "optimizer_success": true,
+    "path_commutator": 0.027236943234071633,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 8,
+    "steps": 353
+  },
+  {
+    "cost": 6.819013353148977,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 5.4059972471345255,
+    "loss": 1.1267771051705573,
+    "min_length": 0.18484860125782027,
+    "objective_gradient": 1.116824875732281e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.4515857215908276e-07,
+    "plane": [
+      0,
+      1
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 66
+  },
+  {
+    "cost": 3.9598792463159724,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.9091696845937696,
+    "loss": 0.06273746951057424,
+    "min_length": 0.978505636150826,
+    "objective_gradient": 4.080809091077622e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.5790237145957957,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 8,
+    "steps": 68
+  },
+  {
+    "cost": 4.465280381415103,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 1.6980564583767832,
+    "loss": 0.3020638726038216,
+    "min_length": 0.8897527553050083,
+    "objective_gradient": 3.456927606115724e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.145874627378258,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 8,
+    "steps": 73
+  },
+  {
+    "cost": 5.079610828297229,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 2.6389763295638073,
+    "loss": 0.5812612844137166,
+    "min_length": 0.7862263426739293,
+    "objective_gradient": 2.1542912328747142e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.399281899862021,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 8,
+    "steps": 121
+  },
+  {
+    "cost": 5.81483541093484,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 3.7453299131950635,
+    "loss": 0.9003346595250612,
+    "min_length": 0.6664494046008937,
+    "objective_gradient": 1.3087050479012948e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.4673776893326491,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 8,
+    "steps": 156
+  },
+  {
+    "cost": 6.733620429803435,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 5.109739731106974,
+    "loss": 1.2792706416087176,
+    "min_length": 0.5140348486831511,
+    "objective_gradient": 2.525032493796256e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.4622105206394325,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 8,
+    "steps": 177
+  },
+  {
+    "cost": 7.6636249298332055,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 7.6541159625779285,
+    "loss": 1.8777512241940406,
+    "min_length": 2.8857102863037686e-14,
+    "objective_gradient": 4.230432817528513,
+    "optimizer_success": true,
+    "path_commutator": 0.3241874758646066,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 8,
+    "steps": 285
+  },
+  {
+    "cost": 3.8616320778206052,
+    "degrees": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "fine": 0.7034235974737928,
+    "loss": 0.012942155493935736,
+    "min_length": 0.9967086286180196,
+    "objective_gradient": 3.851537268373013e-06,
+    "optimizer_success": true,
+    "path_commutator": 5.222266471739514e-07,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 70
+  },
+  {
+    "cost": 6.783929433346039,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.1118626034555428,
+    "loss": 0.08284281161690554,
+    "min_length": 0.9580958423970742,
+    "objective_gradient": 1.0700357724370437e-06,
+    "optimizer_success": true,
+    "path_commutator": 0.966994267804065,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.08,
+    "seed": 33,
+    "side": 8,
+    "steps": 90
+  },
+  {
+    "cost": 6.755598403745564,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 2.8943893818075783,
+    "loss": 0.31949245893333567,
+    "min_length": 0.8017056469182671,
+    "objective_gradient": 1.4580828925770584e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.7476004962625367,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.32,
+    "seed": 33,
+    "side": 8,
+    "steps": 86
+  },
+  {
+    "cost": 6.8069008110053435,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 3.670784386580956,
+    "loss": 0.5977994430302123,
+    "min_length": 0.607472099055586,
+    "objective_gradient": 3.0922471195934437e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.824577905968928,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.6,
+    "seed": 33,
+    "side": 8,
+    "steps": 110
+  },
+  {
+    "cost": 6.8745659946156294,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 4.489586434420988,
+    "loss": 0.9198304868477334,
+    "min_length": 0.35593059004816696,
+    "objective_gradient": 1.0452165020407257e-06,
+    "optimizer_success": true,
+    "path_commutator": 1.2931533774438602,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 0.92,
+    "seed": 33,
+    "side": 8,
+    "steps": 156
+  },
+  {
+    "cost": 6.837767185605813,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 6.0921482966098255,
+    "loss": 1.2987988348766186,
+    "min_length": 0.09320236829918585,
+    "objective_gradient": 1.5341391274396002e-06,
+    "optimizer_success": true,
+    "path_commutator": 2.9052287443732106e-06,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.3,
+    "seed": 33,
+    "side": 8,
+    "steps": 146
+  },
+  {
+    "cost": 7.618869100414907,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 7.618576184325323,
+    "loss": 1.8792948784955437,
+    "min_length": 1.497386746800962e-14,
+    "objective_gradient": 2.6901723317388515,
+    "optimizer_success": true,
+    "path_commutator": 0.014791975960887946,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": 1.9,
+    "seed": 33,
+    "side": 8,
+    "steps": 416
+  },
+  {
+    "cost": 6.831374803270786,
+    "degrees": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "fine": 5.661250117594566,
+    "loss": 1.2101278523119845,
+    "min_length": 0.14626560001846495,
+    "objective_gradient": 1.8178750074324138e-06,
+    "optimizer_success": true,
+    "path_commutator": 5.391533042347932e-06,
+    "plane": [
+      2,
+      3
+    ],
+    "requested_loss": null,
+    "seed": 33,
+    "side": 8,
+    "steps": 95
+  }
+]
