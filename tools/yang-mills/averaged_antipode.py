@@ -433,6 +433,15 @@ def check_trial():
         u = (405156000*hi**2 - 1284800*lo**4 + 1983*hi**6) / 10**9
         gap = Q(314159266, 10**8) - lo
         assert 4*(u-p) + Q(29, 10)*gap < Q(5158, 1000)
+        if j < 24900:
+            assert u-p < Q(282, 1000)
+        else:
+            assert 2*p-u > Q(129, 100)
+            assert Q(27, 10)*lo-Q(256, 100) > Q(387, 100)+u-p
+        if j < 29900:
+            assert u-p < Q(96, 100)
+        if j >= 29300:
+            assert p > Q(253, 100)
         if j < 29300:
             assert 4*p - 3*u > Q(5, 1000)
         else:
@@ -526,6 +535,51 @@ def check_surfaces():
         price = Q(num, 100)
         floor0 = price*PI_LOWER - sum(m*dual(price*x) for x, m in w.items())
         assert floor0 - sum(k*dual(price/k) for k in edges) > Q(value, 10000)
+
+
+def check_lower_boundary():
+    """Boundary Euler test with the last connector bit normal to the layer."""
+    from itertools import product
+
+    # Four central links, eight external neighbors and four internal adjacencies.
+    # A comparison uses one top square and the two normal side squares.
+    inside = set(product((0, 1), repeat=2))
+    pairs_in = set()
+    pairs_out = set()
+    used = set()
+    for x in inside:
+        for i, t in product(range(2), (-1, 1)):
+            y = tuple(v+t*(i == k) for k, v in enumerate(x))
+            if y in inside and x > y:
+                continue
+            edge = (x, y)
+            (pairs_in if y in inside else pairs_out).add(edge)
+            base = min(x, y)
+            for pos in (-1, 0, 1):
+                key = pos, base, i
+                assert key not in used
+                used.add(key)
+    assert len(pairs_out) == len({y for x, y in pairs_out}) == 8
+    for bad in inside:
+        assert sum(bad in p for p in pairs_in) == 2
+
+    # At least two negative real parts give at least 4 on the central
+    # square array, and eight outward prices at a common slope.
+    price = Q(382, 1000)
+    assert 4+4*PI_LOWER*price-32*dual(price) > Q(643, 100)
+    # One negative. The remaining central angle is in [0, pi/2].
+    p, q, t = Q(22, 100), Q(54, 100), Q(445, 1000)
+    r = q+2*t-3*p
+    assert r == Q(77, 100)
+    cost = sum(Q(comb(2*k, k), 4**k*(2*k+1)*(2*k+2))*r**(2*k+2)
+               for k in range(32)) + r**66/(1-r*r)
+    floor0 = 2+2*(q*PI_LOWER-4*dual(q))+2*(t*PI_LOWER-3*dual(t))
+    assert floor0-24*dual(p)-2*cost > Q(5174, 1000)
+
+    # 4(1-cos x) + sin^2 x is increasing on [0,pi].
+    for j in range(3142):
+        c = cos_upper(Q(j, 1000)**2)
+        assert Q(27, 10)*Q(j+1, 1000) - (1-c)*(5+c) < Q(64, 100)
 
 
 def check_strips(plane):
@@ -979,6 +1033,7 @@ def check_sheet(k=256):
 if __name__ == "__main__":
     check_circle_projection()
     check_sheet()
+    check_lower_boundary()
     print("Circle projection and three-dimensional sheet comparisons verified")
     check_unit_paths()
     check_path_graphs()

@@ -466,4 +466,121 @@ theorem axis_four_gap {R E B t y : ℝ} (ht : 0 ≤ t)
 
 end Color
 
+
+section Boundary
+
+/-- Cost of the twelve normal plaquettes meeting a tangential coarse
+edge, plus the first kernel cost of the edge. Here the last connector
+bit is normal to the exposed layer. The four central links have common
+real part c and imaginary part (Im B - Im V)/2, the mean is r B,
+a = Re B, x = Re V, and d is the dot product of the imaginary parts. -/
+def boundaryCost (r a c x d : ℝ) :=
+  12+4*c-16*r*(a*c+(1-a^2-d)/2)+4*r*(1-a*x-d)
+
+private lemma boundary_cross {a b y d : ℝ}
+    (ha : 1/2 ≤ a) (ha' : a ≤ 1) (hd : d^2 ≤ b^2 * y^2) :
+    (3/2+3*(1-a))*b^2 + (1+4*a-4*a^2)*d + y^2/2 ≥ 0 := by
+  let k := 1+4*a-4*a^2
+  have ha0 : 0 ≤ a := by linarith
+  have hp : 0 ≤ k := by unfold k; nlinarith
+  have hk : k^2 ≤ (5/4 + 2*(1-a))^2 := by
+    apply pow_le_pow_left₀ hp _ 2
+    unfold k
+    nlinarith [sq_nonneg (2*(1-a)-1/2)]
+  have he : k^2 ≤ 3+6*(1-a) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr ha') (sub_nonneg.mpr ha)]
+  by_cases h : k*d ≥ 0
+  · have hh : 0 ≤ 3/2+3*(1-a) := by linarith
+    exact add_nonneg (add_nonneg (mul_nonneg hh (sq_nonneg _)) h) (by positivity)
+  have hc : (-(k*d))^2 ≤ ((3/2+3*(1-a))*b^2 + y^2/2)^2 := by
+    have hh := mul_le_mul_of_nonneg_left hd (sq_nonneg k)
+    have ht := mul_le_mul_of_nonneg_right he (mul_nonneg (sq_nonneg b) (sq_nonneg y))
+    linarith only [hh,ht,sq_nonneg ((3/2+3*(1-a))*b^2-y^2/2)]
+  have hl : 0 ≤ (3/2+3*(1-a))*b^2 + y^2/2 := by
+    have : 0 ≤ 3/2+3*(1-a) := by linarith
+    positivity
+  change (3/2+3*(1-a))*b^2 + k*d + y^2/2 ≥ 0
+  nlinarith only [hc,hl]
+
+private lemma boundary_endpoint {a b c x y d : ℝ}
+    (ha : 0 ≤ a) (ha' : a ≤ 1) (hc : 0 ≤ c)
+    (hx : x ∈ Set.Icc (-1:ℝ) 1) (hd : d^2 ≤ b^2*y^2)
+    (hb : b^2 = 1-a^2) (hy : y^2 = 1-x^2)
+    (hs : 4*(1-c^2) = 1-a^2+y^2-2*d) :
+    4*(1-x)+y^2 ≤ boundaryCost a a c x d := by
+  obtain ⟨hl,hu⟩ := hx
+  by_cases ha2 : a ≤ 1/2
+  · have h0 : -1 ≤ d := by
+      have hy1 : y^2 ≤ 1 := by nlinarith
+      nlinarith only [hd, mul_le_mul_of_nonneg_left hy1 (sq_nonneg b), hb, sq_nonneg a]
+    have h1 : 0 ≤ 4-16*a^2 := by nlinarith
+    have h2 : 0 ≤ (1-2*a)*(1-4*a^2) := mul_nonneg (by linarith) (by linarith)
+    have h3 : 8 ≤ boundaryCost a a c x d := by
+      unfold boundaryCost
+      linarith only [ha2,h2,mul_nonneg h1 hc,mul_le_mul_of_nonneg_left h0 ha,
+        mul_le_mul_of_nonneg_left hu (sq_nonneg a)]
+    nlinarith [sq_nonneg (x+1)]
+  have h1 : 0 ≤ 16*a^2-4 := by nlinarith
+  have h2 : c ≤ 1-(1-a^2+y^2-2*d)/8 := by nlinarith only [hs,sq_nonneg (1-c)]
+  have h3 := mul_le_mul_of_nonneg_left h2 h1
+  have h4 : 0 ≤ (1-a)^3*(1+2*a) := by
+    have : 0 ≤ 1-a := by linarith
+    positivity
+  have h5 := mul_nonneg (show 0 ≤ 1-a^2 by linarith [sq_nonneg b])
+    (show 0 ≤ 1-y^2 by nlinarith)
+  have h6 := mul_nonneg (show 0 ≤ 1-a^2 by linarith [sq_nonneg b])
+    (show 0 ≤ 1+x by linarith)
+  have h7 := boundary_cross (by linarith : 1/2 ≤ a) ha' hd
+  rw [hb] at h7
+  unfold boundaryCost
+  linarith only [h3,h4,h5,h6,h7]
+
+/-- At the exposed lower boundary the sign of the Euler equation pays
+an additional squared sine. The estimate includes the full color dot
+product, including negative values. -/
+theorem boundary_bonus {r a b c x y d : ℝ}
+    (hr : 0 ≤ r) (ha : r ≤ a) (ha' : a ≤ 1) (hc : 0 ≤ c)
+    (hx : x ∈ Set.Icc (-1:ℝ) 1) (hd : d^2 ≤ b^2*y^2)
+    (hb : b^2 = 1-a^2) (hy : y^2 = 1-x^2)
+    (hs : 4*(1-c^2) = 1-a^2+y^2-2*d) :
+    4*(1-x)+y^2 ≤ boundaryCost r a c x d := by
+  have h := boundary_endpoint (hr.trans ha) ha' hc hx hd hb hy hs
+  have h0 : 4*(1-x)+y^2 ≤ 12+4*c := by nlinarith [hx.1, sq_nonneg (x+1)]
+  by_cases hpos : 0 ≤ -16*(a*c+(1-a^2-d)/2)+4*(1-a*x-d)
+  · unfold boundaryCost
+    linarith only [h0,mul_nonneg hr hpos]
+  unfold boundaryCost at h ⊢
+  linarith only [h,mul_le_mul_of_nonpos_right ha (le_of_not_ge hpos)]
+
+end Boundary
+
+
+
+/-- Use the eight outward comparisons and two sign changes to exclude
+the branch with one negative real part. Rates are per actual square. -/
+theorem one_negative_price {S a c A B D H : ℝ}
+    (hc : 77/100*a-(1-c) ≤ H)
+    (hs : 4-2*c+6*(22/100*a-4*A)+2*(54/100*(π-a)-4*B)+
+      2*(445/1000*(π-2*a)-3*D) ≤ S)
+    (hp : 5174/1000 < 2+2*(54/100*π-4*B)+2*(445/1000*π-3*D)-24*A-2*H) :
+    5174/1000 < S := by
+  linarith only [hc,hs,hp]
+
+/-- At four marks a tangential face on the exposed lower layer has
+small price, and each of the other three must have a large one. -/
+theorem exposed_price {E R t : ℝ} (p : Fin 3 → ℝ)
+    (hs : E ≤ R + ∑ j, p j)
+    (h1 : ∀ j, p j ≤ 129/100) (h2 : ∀ j, 2*p j ≤ E-129/100)
+    (hb : 27/10*t-256/100 ≤ E)
+    (hcut : (t < 249/100 ∧ R ≤ 282/1000) ∨
+      (387/100+R < 27/10*t-256/100)) :
+    t < 249/100 ∧ R ≤ 282/1000 ∧ ∀ j, 1 < p j := by
+  have hp := sum_le_sum (s := univ) (fun i _ => h1 i)
+  norm_num at hp
+  rcases hcut with ⟨hl,hr⟩|hh
+  · refine ⟨hl,hr,fun j => ?_⟩
+    rw [Fin.sum_univ_three] at hs
+    fin_cases j <;> linarith! only [hs,h2 0,h2 1,h2 2,hr]
+  · linarith only [hs,hp,hb,hh]
+
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
