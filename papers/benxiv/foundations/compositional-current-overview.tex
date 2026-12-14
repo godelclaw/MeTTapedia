@@ -66,6 +66,142 @@ core of at most 64 region vertices, with proved corridor constraints. The
 fixed-field and capacity obstructions below explain why neither a bounded
 core nor independently compatible ends supplies a universal colouring.
 
+\clearpage
+\subsection{How far can we get just by looking at the sixes?}
+\label{sec:contacts-seventeen}
+
+\textbf{Result.} Every finite connected simple spherical triangulation
+with degrees five and six and at most seventeen vertices has a complete
+four-colouring. The Lean theorem \texttt{FiveSixSeventeen.colourable}
+needs neither an induction premise nor a list of spherical maps.
+
+\paragraph{Draw only the sixes.}
+Keep the edges joining them. Call this the contact graph. Euler gives
+exactly twelve fives, so at most five dots remain in the drawing.
+We use two previously proved properties of these spheres. The neighbours
+of a vertex form an induced cycle in their actual order, and every
+four-cycle has a diagonal. The Lean inputs are
+\texttt{NativeFaceCorners.triangle\_facial} and
+\texttt{NativeFourCycleChord.four\_cycle\_chord}.
+
+Look for a six whose contacts are all mutually adjacent. On a six-cycle
+there can be zero contacts, one, or two consecutive ones in this case.
+For zero or two, pair the remaining fives consecutively and use the
+matched wheel. For one, use the single-six fan. Both operations take a
+complete colouring of a strictly smaller map and reconstruct the source.
+The two disjoint contact edges in the sixteen-vertex example below
+therefore supply this move at either end of either edge.
+
+\paragraph{Why the drawing forces a move.}
+Through fifteen vertices the direct proof below suffices. At sixteen
+or seventeen, suppose every six has two contacts that miss each other. If $x$ misses
+$y$, at least one of those two contacts of $y$ also misses $x$.
+Otherwise the four vertices form a square with both diagonals absent.
+Thus any vertex with a missing contact misses at least two others.
+It already has two contacts. There must be at least five vertices in
+any nonempty group closed under contacts.
+
+At five vertices a universal vertex $u$ is also impossible. Take two
+of its contacts $y,z$ that miss each other. Then $y$ has room for only
+two contacts. One is $u$, which touches the other, a contradiction.
+All degrees in the drawing are therefore two, giving a five-cycle.
+
+Each centre on that cycle reaches four fives. Each successive centre
+shares two of them with its predecessor, the two triangular faces on
+their common edge. The last centre shares at least three with the
+previously visited centres. Indeed, the two contacts on its rim have
+at most one common neighbour in that six-cycle. The number of fives
+reached is at most
+\[
+  \underbrace{4}_{\text{start}}+2+2+2+
+  \underbrace{1}_{\text{close}}\;=\;11.
+\]
+At least one of the twelve fives has only fives around it. The
+pentagonal shore or capped antiprism then applies. The same count
+holds for a closed five-centre group inside a larger graph. In that
+setting a different group might reach the missed five.
+
+\paragraph{Why the induction is legitimate.}
+The unresolved auxiliary maps have $m=1,2,3$ ears. Deleting them
+leaves a core of degree $6+m$, two distinct sixes and all other
+degrees at least five. In $\sum_v(6-d_v)=12$ the core contributes
+$-m$ and the two sixes contribute zero. This needs at least $15+m$
+vertices after deletion, hence $15+2m$ before it. Equivalently the
+parent needs at least $78+12m$ darts. Thus the auxiliary branch closes
+below 90 darts and the source branch closes \emph{through} 90 darts.
+The strict inequality matters. A seventeen-vertex source has 90 darts
+and can call only smaller maps.
+
+\clearpage
+\subsection{When the test fails, reuse a colouring decision}
+\label{sec:contact-belt}
+
+The bound in the contact argument is sharp. In the eighteen-vertex
+sphere \path{EighteenContact.star} every vertex has a six neighbour.
+The sixes form a ring and each sees two separated contacts. Every six
+also sees an isolated five on its rim, so the matched wheel fails.
+The following construction colours the sphere directly.
+\[
+\begin{array}{c|rrrrrr}
+\text{position}&0&1&2&3&4&5\\\hline
+\text{centre}&1&5&4&11&16&7\\
+\text{colour}&0&1&2&0&1&2\\
+\text{private neighbour}&2&13&3&17&9&14\\
+\text{colour}&1&2&0&1&2&0
+\end{array}
+\qquad
+\begin{array}{c}
+\text{shared neighbours}\\
+0,6,8,10,12,15\\
+\text{all receive colour }3
+\end{array}
+\]
+A private neighbour touches just its own centre. A shared neighbour
+touches at least two. In the displayed example the private neighbours
+form two triangles, one on the even positions and one on the odd ones.
+
+\paragraph{The law at arbitrary length.}
+In \path{ContactBelt.Frame} the cycle length is divisible by three.
+Every other vertex is private or shared. The shared set is nonempty and
+independent. Edges within either row span one or two positions cyclically.
+Delete the shared set, strictly decreasing darts. Use position modulo three
+on the centres and add one modulo three on private neighbours.
+A step of one or two changes the residue. A common shift preserves
+differences and separates each private vertex from its centre.
+Every three-colouring of this smaller graph extends by colour four on
+the shared set. The smaller graph need not be a triangulation.
+General supply remains open.
+
+\paragraph{What the proof has to remember.}
+Replace each colour in the displayed field by an arbitrary name.
+The three successive ring edges starting at vertex 1 test the three
+pairs of ordinary colours. Vertex 0 touches vertices 1, 5 and 4, so
+it tests all three pairs involving the fourth colour. These six tests
+are necessary and sufficient for all 96 directed incidences.
+\path{ContactBelt.on_roles} proves the general rule. Two occurrences
+of one role always receive the same name. On the identical Boolean
+statement with four two-bit names, the direct Micromath proof used
+125,105 instructions and the proof by shared inequalities used 4,867.
+
+\paragraph{A large interface can have a short construction.}
+Cut a six-column capped cylinder of $h\geq2$ rows lengthwise into two
+halves. Alternate palettes $\{0,1\}$ and $\{2,3\}$ between rows.
+Alternate the two colours around each row with either starting phase.
+Each pole takes a colour outside the adjacent palette. The two fixed
+halves fit exactly when their $h$ phase bits agree, since columns 2
+and 3 otherwise clash in a differing row. Any exact one-way summary
+needs at least $2^h$ values. To distinguish two words, put the first
+on the other side. Yet choosing phase zero everywhere colours the
+whole cylinder. This lower bound concerns testing fixed witnesses at
+this cut. It places no lower bound on the length of a proof of existence.
+
+\paragraph{Scope of the hand argument.}
+The counts and periodic rules are hand-checkable. Lean carries the
+embedded reductions, their hypotheses, joint induction, rotation checks
+and dependency audit. Micromath checks finite Boolean laws and seam
+instances. Classical discharging and reducibility still rely on computation.
+
+\clearpage
 \section{Native cuts and the current continuation frontier}
 \label{sec:native-current-frontier}
 
@@ -613,16 +749,19 @@ off-core vertices supply at most twelve.
 \text{two residual supply clauses}
 \end{array}
 \]
-\path{FiveSixJointInduction.jointly} proves the common induction. The
-original terminal has 16--72 vertices, every induced five-cycle filled,
+\path{FiveSixSeventeen.jointly} sharpens the common induction. The
+original terminal has 18--72 vertices, every induced five-cycle filled,
 no all-six or matched six-rim, and no recognized midpoint subdivision.
+Every six has two nonadjacent six neighbours. Each contact component
+has at least five vertices, and the cycle construction of
+Section~\ref{sec:contact-belt} is unavailable.
 The native terminal has one to three isolated ears, twelve odd noncore
 vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
 chordless rim of length $m+6$ with paired pentagons and at least two
 six-valent neighbours. The native terminal excludes the midpoint,
 subcubic rim and mixed fan continuations below. Both terminals also exclude
 successful triangle propagation. A proof of the two residual clauses
-would finish the theorem \path{FiveSixJointInduction.colourable}.
+would supply \path{FiveSixSeventeen.jointly} at every dart count.
 
 \paragraph{Two covers from the same geometry.}
 Call a vertex a five or a six according to its degree. Euler gives exactly
@@ -1733,9 +1872,9 @@ remain for five/six closure:
 \item On every remaining one-to-three-ear native case, prove an
 applicable reduction or prove a source-inherited invariant that excludes
 the case and is preserved by every recursive call.
-\item Colour the original 16--72-vertex cases left by the short-cut,
-wheel and midpoint operations. The independent base covers every original
-source through fifteen vertices.
+\item Colour the original 18--72-vertex cases left by the short-cut,
+wheel, midpoint, contact and cycle operations. The independent base covers
+every original source through seventeen vertices.
 \end{enumerate}
 
 Both residual clauses now require failure of every eligible triangle
@@ -1819,9 +1958,9 @@ Spare-slot ear deletion and marker change & Actual additional native branches cl
 Parallel-edge two-cap reduction & Exact face-side geometry, seam bounds and joint reconstruction proved \\
 Single-ear core-six/seven return & Actual smaller simple source or native cap continuation supplied \\
 Saturated frontier & $1\leq m\leq3$, odd count 12, core degree $2m+6$; chordless mixed rim after ear deletion \\
-Independent original base & Through 15 vertices by overlapping stars, cap recognition and two palettes \\
+Independent original base & Through 17 vertices by contact selection and strict dart induction \\
 Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
-Original terminal & 16--72 vertices after short cuts, the wheel alternatives and midpoint recognition \\
+Original terminal & 18--72 vertices after short cuts, wheel, midpoint, contact and cycle operations \\
 Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
 Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq6$ interior rows \\
@@ -1830,10 +1969,10 @@ Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{longtable}
 }
-The \href{../../tools/fourcolor/classical/two-sided-supply-measurements.json}{joint induction audit}
-includes the two covers, independent base, triangle tests and cylinder
-law across 116 roots. The \href{../../tools/fourcolor/micromath/receipt.json}{Micromath receipt}
-records the local checks and controls.
+The \href{../../tools/fourcolor/classical/contact-selection-measurements.json}{joint induction audit}
+includes the contact law, independent base, cycle and cylinder theorems.
+The \href{../../tools/fourcolor/micromath/selection/receipt.json}{Micromath measurements}
+record both proofs of the same role test and the seam checks.
 The \href{../../tools/fourcolor/classical/polygonal-hole-measurements.json}{polygonal reduction receipt}
 records 98 roots and 16,421 reachable declarations, with fresh replays of
 the native reduction, suppliers, grid patch and region constraints. The

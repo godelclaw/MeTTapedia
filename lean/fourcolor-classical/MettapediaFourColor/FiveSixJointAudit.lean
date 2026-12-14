@@ -1,3 +1,6 @@
+import MettapediaFourColor.EighteenContact
+import MettapediaFourColor.ContactControl
+import MettapediaFourColor.CylinderCut
 import MettapediaFourColor.SpokeProjection
 import MettapediaFourColor.ContactPairChain
 import MettapediaFourColor.FiveSixJointInduction
@@ -22,7 +25,18 @@ private def originalCertificate : Name → Bool
 
 run_cmd do
   let env ← getEnv
-  let closed := [``FaceSaturation.wings, ``FaceSaturation.lift_edge, ``FaceSaturation.onto,
+  let closed := [``ContactBelt.periodic, ``ContactBelt.valid,
+    ``ContactBelt.strict_darts, ``ContactBelt.lift, ``ContactBelt.colourable,
+    ``EighteenContact.sphere, ``EighteenContact.degrees, ``EighteenContact.contact,
+    ``EighteenContact.ring_exact, ``EighteenContact.no_matched_six, ``EighteenContact.stuck,
+    ``ContactBelt.on_roles, ``ContactBelt.proper_roles, ``ContactBelt.palette_iff,
+    ``EighteenContact.all_pairs, ``EighteenContact.palette,
+    ``EighteenContact.smaller, ``EighteenContact.colourable,
+    ``ContactSelection.second_gap, ``ContactSelection.five_le,
+    ``ContactSelection.small_contacts, ``ContactSelection.rim, ``ContactCycle.eleven,
+    ``FewEarSize.lower, ``SixteenContact.leaf, ``FiniteCylinder.Cut.exact_cut,
+    ``FiniteCylinder.Cut.states, ``FiniteCylinder.Cut.short,
+    ``FaceSaturation.wings, ``FaceSaturation.lift_edge, ``FaceSaturation.onto,
     ``FiveRimAntiprismRecognition.copy_of_pole, ``FiveRimSaturation.tight_of_pole,
     ``FiveRimSaturation.tight, ``FiveRimSaturation.colourable, ``FiveRimSaturation.next_six,
     ``WingCoverage.overlap, ``WingCoverage.extend, ``WingCoverage.seeded, ``WingCoverage.paired,
@@ -71,7 +85,11 @@ run_cmd do
     ``TriangleFrontEdgeZone.advances, ``TriangleFrontEdgeZone.parent,
     ``TriangleFrontEdgeZone.sharp, ``TriangleFrontThreeStars.sizes,
     ``TriangleFrontThreeStars.sharp, ``NativeEarTriangleFront.reduction]
-  let roots := closed ++ [``OriginalWheelSimpleEntry.supplied_of_star,
+  let bounded := [``FiveSixSeventeen.bounded, ``FiveSixSeventeen.colourable,
+    ``SixteenContact.by_contact]
+  let roots := closed ++ bounded ++ [``ContactSelection.small_cluster,
+    ``ContactCycle.threshold, ``FiveSixSeventeen.supplied, ``FiveSixSeventeen.jointly,
+    ``OriginalWheelSimpleEntry.supplied_of_star,
     ``OriginalSixStarColouring.no_residual, ``OriginalSixStarColouring.colourable_of_star,
     ``OriginalMatchedWheelColouring.supplied, ``NativeFourEarContinuation.colourable,
     ``NativeFewEarFrontier.supplied, ``MidpointSubdivision.colourable_of_smaller,
@@ -91,7 +109,24 @@ run_cmd do
     `FourColor.checkCert_sound, `FourColor.check_reducible_valid,
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let mustUse := [(``NativeOffCoreParallelExclusion.away,
+  let mustUse := [
+    (``EighteenContact.palette, [``ContactBelt.on_roles, ``ContactBelt.proper_roles,
+      ``ContactBelt.palette_iff, ``EighteenContact.all_pairs]),
+    (``EighteenContact.colourable, [``ContactBelt.periodic, ``ContactBelt.valid,
+      ``ContactBelt.retained, ``ContactBelt.lift, ``IndependentThreeColourExtension.reconstruct]),
+    (``EighteenContact.smaller, [``ContactBelt.strict_darts, ``EighteenContact.frame]),
+    (``FiveSixSeventeen.colourable,
+      [``FiveSixSeventeen.bounded, ``Nat.strong_induction_on, ``FewEarSize.lower,
+       ``NativeFewEarFrontier.supplied, ``FiveSixFifteen.colourable,
+       ``ContactCycle.eleven, ``ContactSelection.second_gap, ``ContactSelection.rim,
+       ``SingleSixAdjacentFanNormalization.strict_darts,
+       ``SingleSixAdjacentFanNormalization.reconstruct,
+       ``LocalMatchedWheelContinuation.supplied, ``JointWheelReconstruction.reconstruct]),
+    (``SixteenContact.by_contact, [``SixteenContact.leaf, ``ContactSelection.reduce]),
+    (``FiveSixSeventeen.jointly, [``FiveSixJointInduction.continueJointly,
+      ``FiveSixSeventeen.refine_source, ``ContactBelt.colourable,
+      ``ContactCycle.eleven, ``FiveSixSeventeen.Finish]),
+    (``NativeOffCoreParallelExclusion.away,
       [``NativeFiveSixSeamSupply.degree_sum, ``NativeSmallSeamGeometry.degree_sum]),
     (``OriginalSixStarColouring.no_residual,
       [``OriginalWheelFlatBoundary.no_residual_for, ``OriginalSixStarColouring.flat]),
@@ -205,6 +240,12 @@ run_cmd do
           ``FiveCylinder.four_colourable, ``FiveCylinder.exact_reduction] do
         if seen.contains previous then
           throwError m!"Unexpected previous cylinder solution in {root}: {previous}"
+    if bounded.contains root then
+      for premise in [``FiveSixJointInduction.CloseFewEars,
+          ``FiveSixJointInduction.CloseSmallSources,
+          ``FiveSixJointInduction.ContinueSmallSources, ``FiveSixSeventeen.Finish] do
+        if seen.contains premise then
+          throwError m!"Open continuation in bounded result {root}: {premise}"
     if closed.contains root && (seen.contains native || seen.contains source) then
       throwError m!"Unexpected induction premise in independent root {root}"
     for (consumer,dependencies) in mustUse do

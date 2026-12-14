@@ -1,9 +1,59 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 22 November 2026. The current geometric target is a closed colouring
+Updated 14 December 2026. The current geometric target is a closed colouring
 proof for original simple spherical triangulations of degrees five and six.
 The complete classical theorem remains separate, at **633 coverage entries /
 473 original certificates / 32 rules**.
+
+## Which operation must occur?
+
+Pages 4–5 of the [overview](../goertzel_4cp.pdf#page=4) give the hand argument.
+Draw just the edges between vertices of degree six. For a group of at
+most four such vertices with no further six-neighbours, some vertex
+has mutually adjacent contacts. This supplies a matched wheel or a
+single-six fan. At five centres the only remaining contact graph is a
+cycle. Together its centres reach at most eleven of the twelve fives.
+When those are all the sixes, an untouched five supplies a shore or a
+capped antiprism.
+
+[Strict induction](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixSeventeen.lean)
+makes this a complete colouring proof through **17 vertices**. An
+unresolved auxiliary map with one, two or three ears needs at least
+17, 19 or 21 vertices, respectively. A 17-vertex source can use only
+strictly smaller auxiliary maps.
+
+At 18, [a ring of six centres](../../../lean/fourcolor-classical/MettapediaFourColor/EighteenContact.lean)
+defeats both the contact choice and the matched wheel. Its periodic
+field assigns one shared colour to six vertices. Checking the resulting
+colour assignment reduces 96 directed incidences to six inequalities.
+[Two Micromath proofs](../../../tools/fourcolor/micromath/selection/README.md)
+on the same input measure the cost of keeping that distinction.
+
+### What can be checked by hand?
+
+* The missing-edge argument, the five-cycle count, the curvature budget,
+  the periodic rule and the six edge witnesses are short hand arguments.
+* The complete dependency chain currently relies on Lean for the embedded
+  reduction and reconstruction proofs, the native frontier and induction,
+  and finite rotation checks. The [audit](../../../tools/fourcolor/classical/contact-selection-measurements.json)
+  separates these dependencies from the completed classical proof.
+* Micromath has checked finite Boolean laws and concrete applications.
+  Its input construction and comparison to the Lean rotation are external
+  checks. The unbounded induction is still Lean-only. The classical fallback
+  retains its computational coverage and repair checks.
+
+A long proof of *fixed-field compatibility* need not imply a long proof of
+*existence*. [The cylinder theorem](../../../lean/fourcolor-classical/MettapediaFourColor/CylinderCut.lean)
+forces exponentially many exact one-way summaries for a particular cut.
+A single phase choice colours the entire family. This leaves the general
+hand-proof question open. Thomassen discusses that aim in the
+[Smithsonian interview](https://www.smithsonianmag.com/science-nature/the-four-color-theorem-has-haunted-mathematicians-for-decades-it-just-got-a-rare-new-proof-but-some-still-long-for-a-simpler-solution-180989799/).
+Another useful precedent is [Lemma 12.1 of the near-linear paper](https://arxiv.org/html/2603.24880v4#S12):
+the actual Kempe chain receives one swap decision shared by the affected
+rings. Here a role receives one name shared by every incident edge.
+The two constructions have different hypotheses and conclusions.
+
+## Geometric reductions and reconstruction
 
 The [native five-cut theorem](../../../lean/fourcolor-classical/MettapediaFourColor/NativeFivePortSourceColouring.lean)
 is already a closed source-colouring result: an actual cyclic five-edge cut
@@ -42,8 +92,8 @@ or closes through those actual caps, under strict native induction.
 The [original-source consumer](../../../lean/fourcolor-classical/MettapediaFourColor/OriginalSourceReturnFrontier.lean)
 proves an alternative: at most 72 source vertices, a complete colouring, or
 an actual smaller map in the remaining saturated native frontier. The
-[frontier theorem](../../../lean/fourcolor-classical/MettapediaFourColor/NativeSourceReturnFrontier.lean)
-leaves one to six ears, exactly twelve odd noncore vertices, and core degree
+[refined frontier](../../../lean/fourcolor-classical/MettapediaFourColor/NativeFewEarFrontier.lean)
+leaves one to three ears, exactly twelve odd noncore vertices, and core degree
 `2 * ear_count + 6`.
 
 ```text
@@ -51,8 +101,9 @@ original five/six spherical geometry
   -> actual smaller native entry                         proved
   -> cuts / folds / joint ears / supplied wheels         proved in stated cases
   -> every remaining saturated case reduces             open
-  -> all child invariants and strict induction close     open
-  -> independent original small bases                    open
+  -> common strict induction                             proved given the two residual clauses
+  -> independent original small bases                    proved through 17
+  -> all residual sources at 18–72 vertices             open
   -> complete colouring reconstructs                    proved for each operation
 ```
 

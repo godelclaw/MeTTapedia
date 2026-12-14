@@ -1,0 +1,145 @@
+{
+  "four": {
+    "setup": 19,
+    "derive": 19656,
+    "apply": 95,
+    "exported": 13121,
+    "bytes": 122633,
+    "readback_tests": 64,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "a1a4cf4b3815c07693e850d2797d4ca2ae3c3bb61dfd72f90552419326e2797a",
+      "proof.ump": "158c0f9c76c3aac842dca5a93fc9b18e1ac80c1844b2b964caa4c642c8f17f94"
+    }
+  },
+  "five": {
+    "setup": 19,
+    "derive": 123538,
+    "apply": 237,
+    "exported": 82886,
+    "bytes": 823363,
+    "readback_tests": 1024,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "6f056e1d9d721ddfec6651a47c5c85ed1f11483bb8ce3f712fab99dc7b138285",
+      "proof.ump": "8c320896d4315757613838b7838bf8229855eb5db0944835d4ad71806f134ea5"
+    }
+  },
+  "rim": {
+    "setup": 19,
+    "derive": 26449,
+    "apply": 121,
+    "exported": 17206,
+    "bytes": 164821,
+    "readback_tests": 64,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "e3f5d699ed24733d96ee50ee28d03e4fdc42a2a12240d5d8d2beb6d1df1eb7e2",
+      "proof.ump": "77ea1958d5ed98921a5d2670ed826cec1afbd336fc2fb0d3379ed4615dd7e48e"
+    }
+  },
+  "tip": {
+    "setup": 19,
+    "derive": 10789,
+    "apply": 66,
+    "exported": 6741,
+    "bytes": 61870,
+    "readback_tests": 16,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "db7ec8f3f570a4fd5af749b1c5e50b2f502ad2ce03c30676f66de75ea870785e",
+      "proof.ump": "30a561b22e8785581dabe234189999c78c919b97fb3c89c45a0e05da097dd60b"
+    }
+  },
+  "belt": {
+    "setup": 19,
+    "derive": 226419,
+    "apply": 206,
+    "exported": 125105,
+    "bytes": 1260840,
+    "readback_tests": 256,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "f3da06fffceaf01f6cd66a6fb3a090a2ce2974d7f560cb10c2ae98f7093dd684",
+      "proof.ump": "6e618f3f2b2f728ccace51d8fb54b9206475f96ee91f057949f4501331e2136b"
+    }
+  },
+  "belt-regroup": {
+    "setup": 19,
+    "derive": 6651,
+    "apply": 2,
+    "exported": 4867,
+    "bytes": 43232,
+    "readback_tests": 256,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "f3da06fffceaf01f6cd66a6fb3a090a2ce2974d7f560cb10c2ae98f7093dd684",
+      "proof.ump": "fdb7063385739dc08382380db7c74af9f5ec5a9bef88d78d4a838141384c09e7"
+    }
+  },
+  "seam": {
+    "setup": 19,
+    "derive": 6700,
+    "apply": 44,
+    "exported": 4331,
+    "bytes": 36878,
+    "readback_tests": 16,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "da78fa8defdc6fec7d20aac8c786c76ad39470304345f4aa56c34563707543f2",
+      "proof.ump": "4effaf9898a45076088cb787d33e8354d1d4c96d51ac33751dfdd38649a881a1"
+    }
+  },
+  "strip1": {
+    "setup": 19,
+    "derive": 6791,
+    "apply": 91,
+    "exported": 4390,
+    "bytes": 36988,
+    "readback_tests": 8,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "473a7069f6cdd3c7426775afef88c2dd9886f9a0e72655ff51216ef565e7d0a6",
+      "proof.ump": "6f4c323ba6e33fab4bd253550136b6731e8ef91c2a72bad7133287da0453f374"
+    }
+  },
+  "strip2": {
+    "setup": 19,
+    "derive": 6791,
+    "apply": 148,
+    "exported": 4444,
+    "bytes": 38318,
+    "readback_tests": 32,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "234ecead0413a8e0f6bcae16307f38734d96190c2637d8e22854d86bebe459cc",
+      "proof.ump": "c7baca141ec5d66c44d14a5bada6095b831a3287b56279f8f68b98caa08f54a2"
+    }
+  },
+  "strip8": {
+    "setup": 19,
+    "derive": 6791,
+    "apply": 490,
+    "exported": 4768,
+    "bytes": 45341,
+    "readback_tests": 68,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "4af5aa62edc6bb6ba18804b598c557501b0f60467d7c9cc27fb6c9b201eac917",
+      "proof.ump": "291c82402920406f7a193d0e4f063bf09c332b54419a37d08e09006b3dc6b2ee"
+    }
+  },
+  "strip32": {
+    "setup": 19,
+    "derive": 6791,
+    "apply": 1858,
+    "exported": 6064,
+    "bytes": 57849,
+    "readback_tests": 260,
+    "both_checkers": "challenge proven",
+    "sha256": {
+      "challenge.umd": "8e0ab4ae85c212c042730996e459c9ef7767e36a51c9d8263d69b95487935161",
+      "proof.ump": "6d910c045c335f310c1cc469ba39224a74135594af4a965cf19a7ca2a9f9e665"
+    }
+  }
+}

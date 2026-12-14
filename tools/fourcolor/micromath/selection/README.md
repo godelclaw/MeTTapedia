@@ -1,0 +1,121 @@
+# Which distinctions does a colouring need?
+
+The [hand argument](../../../../papers/benxiv/goertzel_4cp.pdf) is on
+pages 4–5. The [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixSeventeen.lean)
+starts from embedded geometry. Here the stock Micromath Boolean fragment
+checks the local implications, the assignment to a concrete sphere and
+a compositional seam law. The [receipt](receipt.json) gives separate
+costs for each proof.
+
+## Six tests for a field on 96 directed edges
+
+Take the [18-vertex rotation](../../../../lean/fourcolor-classical/MettapediaFourColor/EighteenContact.lean).
+Its six centres in order are 1, 5, 4, 11, 16, 7. Give them roles
+0, 1, 2, 0, 1, 2. A private neighbour gets the next role modulo three.
+All shared neighbours receive role 3. Assign one arbitrary two-bit name to
+each of the four roles, using the same name at every occurrence.
+
+The whole field is proper exactly when the four names are distinct.
+Each edge tests one of the six unordered inequalities. Conversely the
+edges 1–5, 5–4, 4–11 witness the three pairs among roles 0, 1 and 2.
+Vertex 0 touches 1, 5 and 4, witnessing all three pairs with role 3.
+
+The graph-independent statement in Lean is
+[ContactBelt.on_roles](../../../../lean/fourcolor-classical/MettapediaFourColor/ContactBelt.lean).
+The test on a pair of roles is required precisely when an edge realizes
+that pair. This works even if a role repeats or an edge lies inside a
+role. Such an edge would ask a name to differ from itself.
+The geometric hypotheses for the periodic choice prevent this.
+The result characterizes assignments that factor through the chosen
+roles. There is no claim that every possible colouring has this form.
+
+| Proof of the identical Boolean statement | Exported instructions |
+|---|---:|
+| Direct Boolean derivation on eight input bits | 125,105 |
+| Project and regroup the same inequalities | 4,867 |
+
+Both challenges have identical bytes. Each contains the conjunction
+over the original 96 incidences, including repeats. The builder orders
+the two endpoints of an inequality consistently in both proofs.
+The second prover keeps inequality terms opaque. It projects the facts
+from one conjunction and rebuilds the other one, in both directions.
+A missing fact makes the construction fail. The saving is local to this
+description of a fixed field on the example.
+
+## What might be forced before choosing colours?
+
+The contact graph keeps only the vertices of degree six and their mutual
+edges. A vertex splits if it has two nonadjacent neighbours in that graph.
+These Micromath statements use ordinary undirected edge bits.
+
+| Case | Boolean theorem | Exported instructions |
+|---|---|---:|
+| four | On four vertices, if every square has a chord then some vertex does not split | 13,121 |
+| five | On five vertices, if every square has a chord and all vertices split then vertex zero has at most two neighbours | 82,886 |
+| rim | On a cyclic six-link, no separated marked pair iff the marks are empty, a singleton or a consecutive pair | 17,206 |
+| tip | On the three legal codes, adding one modulo three stays legal, changes the input and preserves and reflects equality | 6,741 |
+
+Relabelling gives the five-vertex conclusion at each vertex.
+[ContactSelection](../../../../lean/fourcolor-classical/MettapediaFourColor/ContactSelection.lean)
+proves the missing-neighbour argument directly. Lean also supplies
+the square and facial hypotheses from the sphere, counts the outside
+neighbours and proves actual colouring reconstruction.
+
+## Reusing a seam law
+
+Let A be the validity of the seam so far, B equality of the phase
+words so far, and x,y the next left and right phases. The visible
+adjacent bits are x and the complement of y. Prove once that
+
+    (A ↔ B) → ((A ∧ ¬(x ↔ ¬y)) ↔ (B ∧ (x ↔ y))).
+
+This lemma by itself takes 4,331 exported instructions. Instantiate
+it with the previous pair of formulas and two new projections.
+Both prefixes start with the same arbitrary guard. A true guard
+gives the seam test. The derivation of the schema and base case
+costs 6,791 prover input steps in each run, regardless of height.
+
+| Rows | Exported instructions |
+|---:|---:|
+| 1 | 4,390 |
+| 2 | 4,444 |
+| 8 | 4,768 |
+| 32 | 6,064 |
+
+The measured increment is 54 per additional row. One row tests the
+Boolean base step. [CylinderCut](../../../../lean/fourcolor-classical/MettapediaFourColor/CylinderCut.lean)
+proves the geometric statement for all heights h ≥ 2. The exact test of
+two *fixed* fields needs at least 2^h one-way states at this cut, while
+the constant phase-zero field always gives a complete colouring.
+
+## Replay and trust boundary
+
+Use [Mirek Olšák's Micromath](https://git.olsak.net/mirek/Micromath.git)
+at revision `a0be60c64bb4f63d30dc090b81d2820c3cb2d764` and the stock
+build prerequisites in the [parent guide](../README.md). From this
+directory set UM to its checkout and choose a fresh output directory.
+
+```sh
+python3 check.py "$UM" run
+cmp run/receipt.json receipt.json
+```
+
+[build.c](build.c) adds projections and definitions to the stock Boolean
+foundation. [prove.c](prove.c) constructs a stream for the resulting
+challenge. [check.py](check.py) reads the named terms back from Micromath,
+checks that there are no new premises, and tests both sides separately.
+It recomputes the roles from the Lean rotation and compares them with
+the stated roles. For the rotation it checks the ordered lists of
+all six inequalities and all 96 dart tests on all 256 name assignments.
+It exhausts the inputs through ten bits. At larger
+heights it tests constant phases and individual flips on each side.
+These are translation checks. Both the stock solution checker and the
+independent C checker verify the actual proof streams on all inputs.
+There is no kernel theorem equating the two proof-system encodings.
+
+The setup, derive and apply counters measure input steps before export.
+For regrouping, derive includes the projection and reassembly proof.
+For strips, apply includes each use of the shared law and modus ponens.
+Exported counts come from decoding the resulting MiPROOF streams up to
+END. They exclude the input snapshot, search, geometric recognition,
+the Lean induction, and the computation involved in running either checker.

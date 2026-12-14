@@ -3,7 +3,16 @@
 The current complete theorem is [TriangleChainComplete](MettapediaFourColor/TriangleChainComplete.lean),
 with **633 coverage entries / 473 original repair certificates / 32 rules**.
 
-The current ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
+The [contact argument](MettapediaFourColor/FiveSixSeventeen.lean) independently
+colours all connected simple spherical triangulations of degrees five and six
+through **17 vertices**. [One 18-vertex sphere](MettapediaFourColor/EighteenContact.lean)
+defeats this selection test and admits a periodic colouring by shared roles.
+The [audit](MettapediaFourColor/FiveSixJointAudit.lean) separates unconditional
+results from the remaining one-to-three-ear and 18–72 source obligations.
+See the [hand argument](../../papers/benxiv/goertzel_4cp.pdf) on pages 4–5 and
+[Micromath comparison](../../tools/fourcolor/micromath/selection/README.md).
+
+An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.
 Its [complete reconstruction](MettapediaFourColor/PolygonHoleBatchWitness.lean)

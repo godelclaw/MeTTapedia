@@ -14,6 +14,10 @@ This concerns existence of a joint colouring. Counting colourings,
 minimizing a colour class and reaching a colouring by exchanges are
 different questions.
 
+The [contact and role proofs](selection/README.md) test geometric
+selection on four and five centres, reuse six inequalities across
+96 incidences, and compose a seam test on six-column cylinders.
+
 ## Try the constructive proof
 
 From this directory, with Python 3 and the standard library, run
@@ -121,7 +125,7 @@ in `FourColor.FiveRingCodes`.
 The constructive proofs are independent of the complete Four Colour
 theorem, classical configuration certificates and discharging. They
 require a geometric occurrence. Universal supply remains open. See
-[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=23).
+[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=25).
 
 ## Micromath proofs
 

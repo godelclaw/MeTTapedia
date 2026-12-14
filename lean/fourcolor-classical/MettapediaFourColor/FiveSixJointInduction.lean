@@ -46,6 +46,16 @@ def CloseSmallSources : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
   (∀ marks : V → Prop, ¬ MidpointSubdivision.Pattern rotation marks) →
   TriangleFront.Stalled G → G.Colorable 4
 
+/-- Later reductions can request either strict continuation at the residual source. -/
+def ContinueSmallSources : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
+  (G : SimpleGraph V) [DecidableRel G.Adj] (rotation : Data G),
+  SphericalSixStarSupply.Sphere G rotation → (∀ v, G.degree v = 5 ∨ G.degree v = 6) →
+  OriginalMatchedWheelColouring.Residual rotation → FiveSixCoverage.Limits G →
+  (∀ marks : V → Prop, ¬ MidpointSubdivision.Pattern rotation marks) →
+  TriangleFront.Stalled G →
+  NativeTwoSeamContinuation.Smaller rotation.toRotationSystem →
+  NativeSourceReturnFrontier.SourceSmaller rotation.toRotationSystem → G.Colorable 4
+
 def NativeAt (n : ℕ) : Prop := ∀ {V E : Type} [Fintype V] [DecidableEq V]
   [Fintype E] [DecidableEq E] (R : RotationSystem.{0, 0, 0} V E) (core : V),
   Geometry R → (∀ v, 3 ≤ degree R v) → (∀ v, v ≠ core → degree R v ≤ 6) →
@@ -59,7 +69,7 @@ def SourceAt (n : ℕ) : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
   SphericalSixStarSupply.Sphere G rotation → (∀ v, G.degree v = 5 ∨ G.degree v = 6) →
   Nat.card G.Dart = n → G.Colorable 4
 
-theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
+theorem continueJointly (fewEars : CloseFewEars) (smallSources : ContinueSmallSources)
     (n : ℕ) : NativeAt n ∧ SourceAt n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -121,7 +131,14 @@ theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
         · exact smallSources G rotation sphere degrees terminal
             (FiveSixCoverage.limits rotation sphere degrees terminal (by omega))
             (fun marks chart => pattern ⟨marks,chart⟩) front
+            (native rotation.toRotationSystem size) (sources rotation.toRotationSystem size)
         exact TriangleFront.colourable front
+
+theorem jointly (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
+    (n : ℕ) : NativeAt n ∧ SourceAt n := by
+  apply continueJointly fewEars _ n
+  intro V _ _ G _ rotation sphere degrees terminal limits pattern front _ _
+  exact smallSources G rotation sphere degrees terminal limits pattern front
 
 theorem colourable (fewEars : CloseFewEars) (smallSources : CloseSmallSources)
     {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]

@@ -1,0 +1,63 @@
+{
+  "scope": "Finite connected simple spherical triangulations with only degrees five and six",
+  "unconditional": {
+    "source": "FiveSixSeventeen.colourable",
+    "source_order_at_most": 17,
+    "simultaneous_induction": "FiveSixSeventeen.bounded",
+    "source_darts_at_most": 90,
+    "native_darts_strictly_below": 90,
+    "auxiliary_lower_bound": "FewEarSize.lower",
+    "minimum_darts_by_ear_count": {"1": 90, "2": 102, "3": 114},
+    "contact_threshold": "ContactCycle.threshold",
+    "hypotheses": "Every vertex touches a six and each six has two nonadjacent six neighbours",
+    "minimum_vertices": 18,
+    "closed_five_centre_group_outside_neighbours_at_most": 11,
+    "count": "ContactCycle.eleven"
+  },
+  "sharpness": {
+    "rotation": "EighteenContact.star",
+    "provenance": "Gunnar Brinkmann, fullgen in plantri 5.8, fourth dual rotation from fullgen 32 code 7 stdout",
+    "sphere": "EighteenContact.sphere",
+    "hypotheses": ["EighteenContact.contact", "EighteenContact.stuck"],
+    "matched_wheel_excluded": "EighteenContact.no_matched_six",
+    "ring": [1, 5, 4, 11, 16, 7],
+    "private": [2, 13, 3, 17, 9, 14],
+    "shared": [0, 6, 8, 10, 12, 15],
+    "frame": "EighteenContact.frame",
+    "strict_dart_decrease": "EighteenContact.smaller",
+    "colouring": "EighteenContact.colourable",
+    "exact_role_test": "EighteenContact.palette",
+    "scope": "One actual sphere. The periodic construction applies at all lengths satisfying ContactBelt.Frame. No enumeration or uniform supply of these frames is assumed."
+  },
+  "fixed_witness_cut": {
+    "family": "Six-column capped cylinders of h >= 2 rows",
+    "roots": ["FiniteCylinder.Cut.exact_cut", "FiniteCylinder.Cut.states", "FiniteCylinder.Cut.short"],
+    "bound": "At least 2^h one-way states at this longitudinal cut for these fixed fields",
+    "construction": "Choose the same phase on every row",
+    "micromath": "../micromath/selection/receipt.json"
+  },
+  "conditional": {
+    "induction": "FiveSixSeventeen.jointly",
+    "remaining_inputs": ["FiveSixJointInduction.CloseFewEars", "FiveSixSeventeen.Finish"],
+    "original_residual_range": [18, 72],
+    "universal_coverage": false
+  },
+  "audit": {
+    "module": "MettapediaFourColor.FiveSixJointAudit",
+    "roots": 151,
+    "reachable_declarations": 39685,
+    "axiom_allowlist": ["propext", "Classical.choice", "Quot.sound"],
+    "excludes": ["completed theorem", "classical configuration certificates", "discharging", "native Boolean oracle", "proof placeholders"],
+    "fresh_modules_in_order": ["FiveSixJointInduction", "FewEarSize", "ContactSelection", "ContactCycle", "ContactBelt", "CylinderCut", "FiveSixSeventeen", "ContactControl", "EighteenContact", "FiveSixJointAudit"],
+    "fresh_modules_wall_seconds": 131.22,
+    "fresh_modules_peak_single_process_kib": 4685544,
+    "measurement": "Sequential Lean elaboration with existing imports, including the dependency audit. These are wall times, not kernel-only times.",
+    "separate_regression_jobs_including_cached": 11747
+  },
+  "classical_assembly": {
+    "coverage_entries": 633,
+    "original_certificates": 473,
+    "rules": 32,
+    "new_removals": 0
+  }
+}

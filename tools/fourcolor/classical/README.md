@@ -1,8 +1,27 @@
 # Classical Four Colour sources and compression baseline
 
+## From the contact graph to a complete colouring
+
+[FiveSixSeventeen](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixSeventeen.lean)
+closes every original five/six source through 17 vertices by strict
+induction on darts. A nonempty group closed under contacts among sixes
+needs at least five members to avoid the matched wheel and single-six
+choice by this test. At equality it touches at most eleven fives.
+[The size bound](../../../lean/fourcolor-classical/MettapediaFourColor/FewEarSize.lean)
+closes the auxiliary branch below 90 darts, precisely enough for the
+source branch through 90. The [audit](contact-selection-measurements.json)
+records which conclusions still require the two continuation clauses.
+
+The contact threshold is sharp. On a
+[concrete sphere of order 18](../../../lean/fourcolor-classical/MettapediaFourColor/EighteenContact.lean)
+the centres form a ring and the simple choice fails. A shared
+[periodic construction](../../../lean/fourcolor-classical/MettapediaFourColor/ContactBelt.lean)
+nevertheless succeeds. See the [Micromath comparison](../micromath/selection/README.md)
+for two proofs on the same set of 96 directed edges.
+
 ## Two covers of a five/six sphere
 
-[The new independent base](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixFifteen.lean)
+[The direct base](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixFifteen.lean)
 colours all original five/six spheres through 15 vertices, before any
 recursive reduction. At least one vertex has only degree-five neighbours.
 A five-centre supplies a pentagonal shore or the whole icosahedron.
@@ -136,7 +155,7 @@ and added corner-to-midpoint contacts. Joint native ear reconstruction uses
 that same field.
 
 The open domains are the one-to-three-ear chordless mixed native rims beyond
-midpoint restoration and the original 16–72-vertex cases beyond the proved
+midpoint restoration and the original 18–72-vertex cases beyond the proved
 entry operations. The 32-vertex native child in the replay has a vertex count
 incompatible with midpoint restoration. A mixed fan repair colours it and
 reconstructs the 33-vertex parent. A separate original 32-vertex terminal has
