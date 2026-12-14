@@ -879,4 +879,22 @@ theorem high_angle_price {R θ H : ℝ} (hθ : θ ≤ π)
     (hu : 15558/10000 - 724/1000*(π-θ) ≤ H) : R ≤ 83/100*H := by
   linarith only [hθ,ht,hu]
 
+
+
+/-- The cheaper of two one-face comparisons can be used before
+spending any of the shared edge penalties. -/
+theorem four_trial {P U d E : ℝ} (hd : d ≤ U) (h : 3*U+5/1000 ≤ 4*P)
+    (he : d ≤ E+1/1000) : 4*(d-P)+4/1000 ≤ E := by
+  linarith only [hd,h,he]
+
+/-- Price choices for the three possible maximal degrees, including
+the case of a fourfold shared edge. -/
+theorem four_dispersion {D E L R : ℝ} (hL : 0 ≤ L)
+    (h : (D ≤ 618/10000 ∧ 60249/10000 - 290/100*L - 14*D ≤ E) ∨
+         (D ≤ 116/1000 ∧ 65515/10000 - 386/100*L - 12*D ≤ E) ∨
+         (D ≤ 159/1000 ∧ 64340/10000 - 402/100*L - 8*D ≤ E))
+    (hr : 4*R ≤ 5158/1000 - 402/100*L) :
+    4*R + 15/10000 ≤ E := by
+  rcases h with ⟨h₁,h₂⟩|⟨h₁,h₂⟩|⟨h₁,h₂⟩ <;> linarith only [hL,hr,h₁,h₂]
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy

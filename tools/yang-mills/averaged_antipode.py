@@ -425,13 +425,18 @@ def check_fourth():
 
 
 def check_trial():
-    """4(U-P*) is below the descending line on [1.87, pi]."""
+    """Trial envelope and the fourth-order cutoff angle."""
     for j in range(18700, 31416):
         lo, hi = Q(j, 10000), Q(j+1, 10000)
         y = 1 - cos_upper(lo**2)
         p = y * (809810 + y * (129820 + y * (34174 + y * 10877))) / 10**6
         u = (405156000*hi**2 - 1284800*lo**4 + 1983*hi**6) / 10**9
-        assert 4*(u-p) + Q(29, 10)*(Q(314159266, 10**8) - lo) < Q(5158, 1000)
+        gap = Q(314159266, 10**8) - lo
+        assert 4*(u-p) + Q(29, 10)*gap < Q(5158, 1000)
+        if j < 29300:
+            assert 4*p - 3*u > Q(5, 1000)
+        else:
+            assert 4*(u-p) + Q(402, 100)*gap < Q(5158, 1000)
 # Four nested planar patches. Each string gives the successive patches
 # pushed in the negative third (lower case) or fourth (upper case) direction.
 # A dash keeps the original two by two disk in place.
@@ -507,12 +512,20 @@ def dual(r):
 def check_surfaces():
     w = surface_weights()
     assert sum(m*x*x for x, m in w.items()) < Q(254, 1000)
-    for num, ds in [(237, [(4, 4, 4, 4)]), (290, [(4, 1, 1, 1), (3, 2, 1, 1), (2, 2, 2, 1)])]:
+    # (angular price times 100, four edge prices, floor times 10000).
+    # In each row the edge prices are no larger than their incidence caps.
+    for num, edges, value in [
+        (237, (4, 4, 4, 4), 38301),
+        (290, (4, 16, 16, 16), 61380),
+        (290, (Q(16, 3), 8, 16, 16), 61380),
+        (290, (8, 8, 8, 16), 61380),
+        (290, (4, 14, 14, 14), 60249),
+        (386, (Q(16, 3), 8, 12, 12), 65515),
+        (402, (8, 8, 8, 8), 64340),
+    ]:
         price = Q(num, 100)
         floor0 = price*PI_LOWER - sum(m*dual(price*x) for x, m in w.items())
-        for d in ds:
-            bound = floor0 - sum(Q(16, u)*dual(price*u/16) for u in d)
-            assert bound > (Q(38301, 10000) if num == 237 else Q(6138, 1000))
+        assert floor0 - sum(k*dual(price/k) for k in edges) > Q(value, 10000)
 
 
 def check_strips(plane):
