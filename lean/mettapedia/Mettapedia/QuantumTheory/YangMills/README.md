@@ -121,7 +121,33 @@ of distinct middle faces on the same one-cycle test.
 * `cube_row` and `path_growth` check a lower bound for an absolute
   path comparison. Its failure leaves signed estimates open. The
   triple is the first completed order without a small bound.
-  The periodic comparison leaves the bulk and repeated steps open.
+
+[WilsonBulkResponse.lean](WilsonBulkResponse.lean) supports the
+[bulk comparison](../../../../../papers/benxiv/goertzel_ym.pdf#page=995)
+in Theorems 50–51. The comparison is analytic. It uses separate
+[finite certificates](../../../../../tools/yang-mills/averaged_bulk.py)
+and [recorded results](../../../../../tools/yang-mills/averaged_bulk_results.json).
+
+* `hodge_interval`, `stationary_tenth`, `angle_reversion` and
+  `bulk_sign` check steps leading to a positive term c β⁻⁴ x⁵
+  in the first marginal for L^(9/2) ≤ β ≤ L^(24/5), L = 4h growing.
+  Here x = β(1 − cos θ) and 0.00382 < c < 0.00396 in all six planes.
+  The same stationary coefficient occurs for U(1).
+* `three_clearance`, `interior_clearance` and `small_support_tail`
+  give the scalar and integral estimates used for the original
+  change. On this sequence its connected response on the tested
+  thermal cycle costs at most 1/64 of the input price through
+  three distinct faces for 0 ≤ z ≤ 1 and at all orders for z ≤ 1/24.
+* `weighted_variance`, `global_charge`, `forest_bound` and
+  `envelope_row` check ingredients of the signed expansion.
+  Keeping an explicit large-field term gives a factor 1/4 at all
+  orders for sufficiently large β uniformly over h ≥ 3. Use the
+  limiter with m = I(R) for this comparison to the thermal price.
+  In the growing window only the excess above x/40 remains, entirely
+  at 1 − cos θ > 1.3. `connected_restoration` identifies the
+  [remaining signed integral](../../../../../papers/benxiv/goertzel_ym.pdf#page=1017).
+  Full removal starting at order four, mixed output links and
+  repeated weak steps remain open.
 
 ### Relation to the physical box test
 

@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-12-13. Four Colour entry updated: 2026-12-14.
+Yang–Mills entry updated: 2026-12-14. Four Colour entry updated: 2026-12-14.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
@@ -31,7 +31,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | Intrinsic and unbounded family theorems are complete on their stated domains. Every original five/six sphere through 17 vertices has an independent colouring. Joint induction leaves one-to-three-ear maps and residual sources of orders 18–72. Higher-degree coverage is further work. The classical theorem retains 633 entries / 473 originals / 32 rules. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, evolving geometry and one original reserve controlling complete actual histories | Conditional evolution and continuation implications are Lean-certified with their stated hypotheses. Analytic kinetic-energy banks pay specified source observations, including the weak force of an angular Fourier tail; actual compact data create mean-vorticity parents. The critical shrinking test cost and original-data Cauchy exponential history remain unpaid. The announced unforced collapsing construction has a separate numerical-certificate obligation not validated here. No unconditional arbitrary-data regularity theorem is established. Earlier SG obstructions and physical mechanisms are retained. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. A small-β expansion controls a generated interaction through any finite depth and compares two volumes. Bounds for arbitrary local changes need large-field control. A repeatable weak step, the continuum box bound and the continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. A small-β expansion controls a generated interaction through any finite depth and compares two volumes. At large β an analytic one-cycle bound reaches all connected orders with an explicit large-field term retained. A repeatable weak step, the continuum box bound and the continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -533,8 +533,27 @@ log log β ≥ L³². This much narrower result
 measures [periodic holonomies](goertzel_ym.pdf#page=986). Their signal
 vanishes with volume. Both lattice proofs are analytic. The
 [remaining estimate](goertzel_ym.pdf#page=993) includes the triple
-and higher orders for the completed tags. Control of the bulk action
-and repeated weak-coupling steps remains open.
+and higher orders for the completed tags.
+
+[Theorems 50–51](goertzel_ym.pdf#page=995) isolate the bulk signal.
+For fine sides L = 4h growing with L^(9/2) ≤ β ≤ L^(24/5), the
+first marginal after fourth-degree Taylor subtraction starts at
+c β⁻⁴ x⁵, where x = β(1 − cos θ) and 0.00382 < c < 0.00396.
+This leading term is shared by U(1). On the same thermal cycle the
+original remainder costs at most 1/64 of its input price through
+three distinct faces throughout the interpolation, and at every
+connected order through z = 1/24. Keeping the excess above x/40
+in the action extends the latter bound to z = 1 in this window.
+The change is untouched through 1 − cos θ = 1.3.
+
+[The volume-uniform estimate](goertzel_ym.pdf#page=1013) uses
+the limiter with m = I(R) and gives 1/4 at every connected order
+summed together, for all h ≥ 3 at sufficiently large β. These are
+analytic lattice arguments. [Lean](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/WilsonBulkResponse.lean)
+checks parts of the coefficient, tail and forest estimates and the
+[exact restoration identity](goertzel_ym.pdf#page=1017). Full
+removal in the growing window needs a bound starting at four
+distinct faces. Mixed output links and iteration remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It

@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{14 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/8df92992ccb79a19f6301e1879bfd78f0068d672/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d6cc10b687ab77056f782d82d694ba8d84b787ee/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 \newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d9277541a6e9d219d1482d391c29e32374649b01/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 \newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f37138a2eba83ea2b136a6e7fe273313b4b009c1/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a935f0ffb0f28542bb3799faf06de3bd14a1d5eb/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
@@ -64,21 +64,20 @@ at flat retention and a transfer gap at strong coupling.
 An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
-At sufficiently large $\beta$, an analytic one-cycle bound covers
-single changes of completed plaquette terms and their connected
-pairs uniformly in volume. Recombining each term with its retained
-correction cancels the leading effect. For sufficiently large
-periodic sides $L=4h$ with $\log\log\beta\ge L^{32}$ we bound
-the sum over all simultaneous changes of these Taylor remainders
-by $1/64$ of their input price. The signal comes from periodic
-holonomies and vanishes as the volume grows.
+For $L^{9/2}\le\beta\le L^{24/5}$ a generated plaquette marginal
+has a positive thermal remainder of order $\beta^{-4}$ as $L$ grows.
+On one retained cycle we bound its response analytically
+by $1/64$ of its input price through three simultaneous changes
+and at all orders through the first $1/24$ of the interpolation.
+Retaining an explicit large-field term gives a factor $1/4$ at
+all connected orders uniformly in volume. Full removal at all
+orders remains open.
 
-We connect the programme to recent continuum constructions through
-a second, conditional test. A small partition-function defect on one
-physical cube would control the transfer spectrum on every larger
-even cube at the same coupling. We give an analytic argument and
-identify the reflected moments needed in the limit. A uniform cube estimate along the continuum trajectory,
-a repeatable weak-coupling step and the continuum mass gap remain open.
+A complementary test would bound the transfer spectrum on larger
+even cubes from a small partition-function defect on one physical
+cube at the same coupling. We identify the reflected moments
+needed in the limit. A repeatable weak step, the uniform cube
+estimate on a continuum trajectory and the physical gap remain open.
 \end{abstract}
 
 \vspace{1.5em}
@@ -90,7 +89,7 @@ a repeatable weak-coupling step and the continuum mass gap remain open.
 \hyperref[sec:mechanism]{The mechanism and what remains open} & \pageref{sec:mechanism}\\
 \hyperref[app:history-extraction]{Testing extraction on a generated interaction} & \pageref{app:history-extraction}\\
 \hyperref[sec:radial]{Weak-coupling gain on one cycle and its retained cost} & \pageref{sec:radial}\\
-\hyperref[sec:connected]{Simultaneous changes and the periodic correction} & \pageref{sec:connected}\\
+\hyperref[sec:bulk]{Bulk response and the price of large fields} & \pageref{sec:bulk}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -172,11 +171,15 @@ and the interaction left after extraction.
 Appendix~\ref{app:history-extraction} tests this directly. Remove a
 term created by one integration and measure the difference downstream.
 At small $\beta$ its bound decays exponentially with depth.
-At large $\beta$, Theorem~\ref{thm:connected-pair} prices the
-single and pair changes on a thermal cycle. Recombining the
-retained term gives an all-order estimate in a restricted
-volume range (Theorem~\ref{thm:connected-physical}). Repeated
-weak-coupling steps remain open.
+At large $\beta$ a signal from periodic holonomies can mask
+the bulk effect. In \eqref{eq:bulk-window} the marginal action
+after Taylor subtraction starts at $c\,\beta^{-4}x^5$ in
+$x=\beta V(U_p)$, with $0.00382<c<0.00396$.
+Theorems~\ref{thm:bulk-term} and~\ref{thm:bulk-gain} price
+its influence on one retained cycle. Keeping the excess above
+$x/40$ leaves even the full interval $V(U_p)\le1.3$ unchanged
+in this range. Equation~\eqref{eq:bulk-restore} gives the cost
+of restoring the rest.
 
 \clearpage
 \subsection*{Where the proof can be tested}
@@ -70857,14 +70860,13 @@ running scalar coupling or a fixed strong-coupling example does not establish
 this entrance theorem.
 
 \item \textbf{Closure of the required response information.}
-The available low-order response identities and exact interaction-function
-expansions have different scopes. If repeated weak-coupling analysis needs
-an all-order response contract, its order dependence, conditioning identities
-and remainder estimates must be proved. Section~\ref{sec:connected-open}
-isolates the missing connected bound and the volume restriction
-on the recombined one-cycle estimate. The dimension-$16$ branch
-still needs its complete coupled physical quotient, conditioned dual
-coordinates and analytic comparison to the actual Wilson interaction norm.
+Repeated weak steps require bounds on the response orders used,
+their conditioning identities and their remainders. For completed
+tags see \eqref{eq:connected-missing}. The unmodified bulk estimate
+\eqref{eq:bulk-missing} starts at order four in \eqref{eq:bulk-window}.
+We need uniformity beyond that range and on mixed supports.
+The dimension-$16$ branch still needs its coupled physical quotient,
+conditioned dual coordinates and comparison with the Wilson norm.
 
 \item \textbf{A nontrivial continuum quantum field theory.}
 Construct compatible cutoff limits with suitable observable normalization,
@@ -70875,30 +70877,27 @@ positivity and a finite-volume transfer gap are inputs to this programme,
 not a completed reconstruction.
 \end{enumerate}
 
-The most plausible failure of the proposed bridge is loss of quantitative
-control of physically normalized observables under repeated weak-coupling
-integration, even when the final marginal density looks harmless. The exact
-covariance identity exposes this possibility. The full-cell comparison removes the specific generated-stiffness failure
-of the anchored paths and the four-rest candidate. It does not yet bound
-the new conditional fluctuations. The next substantive test is spatial
-control under the explicitly normalized averaged-block law.
+Physical observables may lose quantitative control under repeated
+integration even when the final density looks harmless. Full-cell
+averaging removes the stiffness loss of the anchored and four-rest
+blocks. The conditional covariance and large-field estimates must
+still hold at successive depths under the actual generated laws.
 
-\paragraph{Calibration and extraction audits.}
-\path{FreeFieldNoCrossing.false_of_phaseRepresentation} rules out the
-specified free-Maxwell Gaussian phase expectations in a crossing family.
-Vanishing twist free energy does not establish crossing. The bare-Wilson
-and hierarchical tests in Appendix~\ref{sec:stopping} do not test the actual
-generated trajectory by fitting it to one coupling. The extraction
-appendices separate checked scalar arithmetic from unproved Wilson
-recursion and operator-norm bounds; their finite constructions retain
-trace order and field-sector commutators, while joint conditioning remains
-open.
+\paragraph{Calibration.}
+\path{FreeFieldNoCrossing.false_of_phaseRepresentation} rules out
+the specified Gaussian phase expectations for free Maxwell theory
+in a crossing family. Vanishing twist free energy alone cannot establish
+crossing. The bare Wilson and hierarchical tests in
+Appendix~\ref{sec:stopping} leave the generated trajectory open.
+The finite extraction calculations retain trace order and
+commutators. Joint conditioning and the Wilson operator bounds
+still require proof.
 
 \clearpage
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/932ed28430fce1854bcdd2f90de454525380e295/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{932ed28430}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/d6cc10b687ab77056f782d82d694ba8d84b787ee/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d6cc10b687}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -75701,6 +75700,10 @@ J.-J. Moreau,
 Bull. Soc. Math. France \textbf{93} (1965), 273--299.
 \href{https://doi.org/10.24033/bsmf.1625}{doi:10.24033/bsmf.1625}.
 
+\bibitem{bulk-log-gauge}
+H.~Nakajima and S.~Furui, \emph{The new definition of lattice gauge
+fields and the Landau gauge}, 1998,
+\href{https://arxiv.org/abs/hep-lat/9809080v1}{arXiv:hep-lat/9809080v1}.
 \bibitem{uhlenbeck-lp}
 K.~K.~Uhlenbeck, \emph{Connections with $L^p$ bounds on curvature},
 Communications in Mathematical Physics \textbf{83} (1982), 31--42.
@@ -79466,7 +79469,9 @@ Theorem~\ref{thm:radial-gain} covers all input fields on one
 cycle and Proposition~\ref{prop:radial-debit} shows why its
 retained cost matters. Section~\ref{sec:connected} prices
 the connected pair and sums all orders after recombination on
-a restricted sequence of volumes.
+a restricted sequence of volumes. Section~\ref{sec:bulk} separates
+a bulk signal from this periodic effect and gives the exact
+large-field correction to a volume-uniform response estimate.
 
 These are analytic results. We give the formal scope of the Lean
 lemmas below. The small-$\beta$ gain measures the change due to a
@@ -83096,9 +83101,9 @@ weaker target. The triple is the first order without a small
 quantitative price. For the original remainder the all-subset
 bound \eqref{eq:connected-gain} instead pays a signal that
 vanishes with the volume. At fixed large $\beta$ the bulk
-finite-coupling contribution may dominate it. No comparison
-here bounds that contribution relative to its own input over
-all volumes.
+finite-coupling contribution may dominate it. The next comparison
+isolates this second contribution and prices its response when
+the periodic signal is smaller.
 
 The object changed in this calculation is the specified sum of
 one-face marginal tags in the actual density. The residual
@@ -83132,5 +83137,1961 @@ comparison. The integer stencil, residual and rational integral
 checks use the separate program of Section~\ref{sec:connected-stencil}.
 The joint limits, thermal comparison, tensor estimates, forest
 argument and resulting lattice theorems are analytic proofs.
+
+\subsection{A bulk signal and two different tests of its size}\label{sec:bulk}
+
+The holonomy calculation gives a useful control experiment. Can a
+nonzero remainder survive if the box grows fast enough to make that
+effect negligible? This section gives a positive answer. It also
+separates the response to a change from the global integrability of
+the positive exponential used to make it.
+
+Keep both actual kernels with $s=4\beta$, $L=4h$, $h\ge3$, and set
+$g=\beta^{-1/2}$. Let $y=1-\cos\theta$ with $0\le\theta\le\pi$,
+$x=\beta y$. All marginal logarithms are relative to the value at
+one, with density taken against normalized Haar. Use
+$R_p(x)=a_p(x)-P_{4,p}(x)$ from Section~\ref{sec:connected}.
+We separate the two contributions in the range
+\begin{equation}\label{eq:bulk-window}
+ L^{-12/5}\le g\le L^{-9/4},\qquad L\longrightarrow\infty .
+\end{equation}
+In this range $L^{-20}=o(g^8)$ and $gL^2=o(1)$. Write
+$\mathcal E_p(y)$ for the stationary value on the infinite lattice
+defined below, and $c_{p,i}$ for its coefficients at zero. Only
+the plane of the face enters these coefficients. The order used
+in the connectors is fixed.
+
+\begin{theorem}[First bulk term, analytic with finite certificates]
+\label{thm:bulk-term}
+In \eqref{eq:bulk-window}, for each fixed $K$,
+\begin{align}
+ R_p(x)&=g^8(c_{p,5}x^5+o(1)),\quad 0\le x\le K\log L,
+       &0.00382&<c_{p,5}<0.00396, \label{eq:bulk-main}\\
+ g^2 P_{4,p}(y/g^2)&\longrightarrow \sum_{i=1}^4 c_{p,i} y^i
+       &&\text{coefficientwise}. \label{eq:bulk-p4}
+\end{align}
+The first error tends to zero also with any fixed number of
+derivatives on compact thermal intervals. In particular
+\[
+ \beta^4 I(R)\longrightarrow
+ 184320\max_\mu\ \sum_{\nu\ne\mu}2c_{\{\mu,\nu\},5}>0 .
+\]
+For sufficiently small fixed $y\ge0$,
+$g^2a_p(y/g^2)\to\mathcal E_p(y)$. The stationary coefficients
+are the same for the circle group with Wilson cost $1-\cos\theta$
+and the corresponding normalized circle kernel.
+\end{theorem}
+
+The fifth power here is a local class function on one middle face.
+Its coefficient samples the surrounding fine field through a
+massless projection. The leading term on this ray is already
+present on a commuting subgroup. It cannot by itself explain
+a distinction between the running couplings of the two groups.
+
+Use the derivative prices of \eqref{eq:connected-price}, including
+the maximum inside the sum. Introduce a positive number $\rho$
+chosen sufficiently small once and for all, and put
+\begin{align}
+ w(x)&=1/22+x^5/500000,\qquad
+ \Omega=\max\left(I(R),\max_p\sup_{0\le x\le2\beta}
+                  \frac{|R_p(x)|e^{-\rho x}}{w(x)}\right),\notag\\
+ U_m(x)&=m w(x)e^{\rho x},\qquad
+ F_{m,p}=\min(x/40,\max(-U_m,\min(U_m,R_p))),\qquad
+ G_{m,p}=R_p-F_{m,p}.\label{eq:bulk-limiter}
+\end{align}
+These are changes of the same original density. In particular
+$F_{\Omega,p}=\min(x/40,R_p)$ everywhere on the field space.
+The retained action after removal includes $+G_{m,p}$.
+
+\begin{theorem}[Bulk response on the tested cycle, analytic]
+\label{thm:bulk-gain}
+For some $\rho>0$, $\beta_0<\infty$, every $\beta\ge\beta_0$,
+every $h\ge3$, and $m=I(R)$ or $m=\Omega$,
+\begin{equation}\label{eq:bulk-all}
+ I(F_m)=I(R)>0,\qquad
+ \sup_{0\le z\le1}\sum_{j\ge1}\dot C_j(z;F_m)\le m/4,\qquad
+ \sum_{j\ge1}C_j(zF_m)\le zm/4\quad (0\le z\le1).
+\end{equation}
+On \eqref{eq:bulk-window}, eventually $\Omega=I(R)$, and
+\begin{equation}\label{eq:bulk-unlimited}
+ \max\left(\sup_{0\le z\le z_0}\sum_{j\ge1}\dot C_j(z;R),
+            \ \sup_{0\le z\le1}\sum_{j=1}^3\dot C_j(z;R)\right)
+       \le I(R)/64
+\end{equation}
+with $z_0=1/24$. In this window $F_m=R$ on $0\le y\le1.3$,
+and \eqref{eq:bulk-unlimited} with the all-order sum holds for
+$F_m$ all the way to $z=1$. Both estimates in \eqref{eq:bulk-unlimited}
+hold also for $C_j(zR)$ with the right side multiplied by $z$,
+pointwise in the respective intervals. The leading response is
+nonzero.
+\end{theorem}
+
+Thus the numerical target $139/512$ has slack in all three tests.
+Only \eqref{eq:bulk-all} has no upper restriction on the volume.
+The modification there leaves the entire thermal interval intact.
+Section~\ref{sec:bulk-debit} gives the exact remaining integral,
+bounds on its insertions, and the obstruction to one uniform way
+of paying for it. In particular these theorems do not assert
+\eqref{eq:bulk-all} for $F=R$ at $z=1$.
+
+\subsection{The constrained stationary energy}\label{sec:bulk-stationary}
+
+Observe one middle plaquette, based at zero in plane $ij$. All
+first kernel factors except its four edges integrate to one.
+Denote by $M_e$ the quaternion average of the sixteen paths on
+edge $e$. Reverse and invert paths on the two reversed sides.
+At prescribed oriented product $\exp(\theta n)$, $n$ a unit
+imaginary quaternion, the classical cost is
+\begin{equation}\label{eq:bulk-cost}
+ \mathcal S=\sum_q y(U_q)
+  +4\sum_{e=1}^4(|M_e|-\langle V_e,M_e\rangle).
+\end{equation}
+The fourth $V$ is solved for in product order with unit Haar
+Jacobian. The radial factors multiplying $\exp(-\mathcal S/g^2)$
+are the reciprocals of
+$\int e^{-4|M_e| y(W)/g^2}\,dH(W)$. In particular the $|M_e|$
+term is essential.
+
+On $\mathbb Z^4$ use co-closed fine logarithms with square summable
+first differences and finite fourth power sum. Write $d$ for the
+ordinary exterior difference, $\partial$ for the array of first
+differences. The norm is $\|\partial A\|_2=\|dA\|_2$ in this
+slice. Complete finitely supported fields in the gradient norm and
+project to this slice. Point evaluation and $\|A\|_4$ are continuous
+there by the four-dimensional Sobolev inequality. One elementary
+proof applies the ordinary Sobolev inequality to the piecewise
+affine interpolation on the unit simplices, using equivalence of
+the element norms on one simplex. Cutting off on dyadic shells
+gives the converse density statement by H\"older on the shell.
+The Fourier projection commutes with differences.
+
+Adjoin the first three middle logarithms. Near zero
+\eqref{eq:bulk-cost} is analytic in this Hilbert norm. Indeed on a
+unit square the plaquette minus one is a linear curl plus a
+convergent sum of terms with at least two links, controlled in
+$\ell^2$ by two $\ell^4$ factors and suprema. The action is half
+the squared chord. The remaining analytic terms have fixed finite
+supports. At zero its constrained Hessian is coercive. The curl
+controls the fine norm and the first three linear mismatch squares
+control the three remaining logarithms modulo bounded point
+evaluations. The implicit function theorem gives a unique small
+stationary branch and a uniform positive Hessian in a small ball.
+Rotations fixing $n$ preserve this problem. Uniqueness forces
+every logarithm on this branch to be parallel to $n$.
+Its action is even in $\theta$, defining $\mathcal E_p(y)$
+analytically at zero. This argument uses symmetry only after
+imposing the ordered SU(2) constraint.
+
+\paragraph{The path rows.}
+In this scalar problem write $f=dA$, and use $m_e$ for the
+middle angle minus the arithmetic mean of the sixteen oriented
+path angles on edge $e$. The two-form $F$ averages the sixteen
+translated $2$ by $2$ squares, with coefficient $1/16$ for each
+of their four faces. Let $D_{ej}f$ be path angle minus mean.
+To obtain the rows, start at the foot of the positive two-link
+edge in direction $\mu$. For each bit set in the translation,
+in increasing order, add the strip of two faces in directions
+$(k,\mu)$ at the current foot if $k\ne\mu$, then move the foot
+one step in direction $k$. Apply the edge orientation and
+subtract the row mean. Telescoping the strips gives the path
+difference, including both connectors. Summing the means around
+the face cancels the connectors for each common translation.
+With bars denoting uniform averages within one edge, the constraint
+and energy are
+\begin{align}
+ \langle F,f\rangle+\sum_e m_e&=\theta,\notag\\
+ E(f,2m)&=\sum_q(1-\cos f_q)
+ +4\sum_e\left(\sqrt{\overline{\cos((D_{ej}-D_{ek})f)}_{j,k}}
+                -\overline{\cos(D_{ej}f-m_e)}_j\right).
+ \label{eq:bulk-scalar}
+\end{align}
+The quadratic term is $\|(f,2m)\|^2/2$. Let $\mathcal P$ project
+onto the closed curl space and let $G=(\mathcal PF,\mathbf1/2)$,
+$\nu=\|G\|^2$, $e=G/\nu$. In this subsection $\nu$ denotes the
+infinite-volume value. Let $T$ project onto the allowable variations
+in $G^\perp$ inside the curl and noise space. For homogeneous
+pieces $E_j$ of degree $j$, the solution starts with
+$\theta e+\theta^3v+\theta^5u$, where
+\[
+ v=-T\nabla E_4(e),\qquad
+ u=-T\big(\nabla E_6(e)+\nabla^2 E_4(e)v\big).
+\]
+The coefficients of $\theta^2,\ldots,\theta^{10}$ in even orders,
+with evaluations at $e$ suppressed, are
+\begin{align*}
+ &1/(2\nu),\qquad E_4,\qquad E_6-\|v\|^2/2,\\
+ &E_8+DE_6v+D^2E_4[v,v]/2,\\
+ &E_{10}+DE_8v+D^2E_6[v,v]/2+D^3E_4[v,v,v]/6-\|u\|^2/2 .
+\end{align*}
+Indeed all higher shifts are orthogonal to $e$. At order ten the
+unknown seventh-order shift pairs with $v+\nabla E_4$, giving
+zero, and the two linear terms in $u$ combine to $-\|u\|^2$.
+The change of variable is
+\[
+ \theta^2=2y+y^2/3+4y^3/45+y^4/35+16y^5/1575+O(y^6).
+\]
+
+\paragraph{Spatial decay of the stationary field.}
+We record the localization used below. On the infinite lattice
+the kernels of $d^*\Delta^{-1}$ and $dd^*\Delta^{-1}$ are bounded
+by $C r^{-3}$ and $C r^{-4}$ with $r=1+|x|$, respectively.
+For example localize frequencies to dyadic annuli $|q|\sim s$.
+After rescaling, differentiation of the smooth symbol costs a
+bounded amount at each fixed order. Summation by parts gives
+$C_k s^{4-j}(1+s|x|)^{-k}$ for order $-j$, which sums to the
+stated bounds. The projected stationary equation for $f$ has a
+compact source from the constraint and the four kernel terms,
+of size $O(|\theta|)$, plus $\mathcal P(f-\sin f)$.
+The nonlinear part is cubic. Convolution of $r^{-12}$ with
+$(1+|\cdot|)^{-4}$ costs $C r^{-4}$ by splitting at half the
+distance. Hence contraction in $\sup r^4|f|$ for the given small
+compact source agrees by $\ell^2$ uniqueness with the solution
+above. Applying $d^*\Delta^{-1}$ to the unprojected sources gives
+\[
+ |A(x)|\le C|\theta|r^{-3},\qquad |f(x)|\le C|\theta|r^{-4}.
+\]
+The bounds extend to small complex $\theta$ by the same contraction.
+The infinite solution is stationary against unrestricted compact
+link variations with the product fixed. Transverse color variations
+have zero first variation by axial symmetry. In the remaining color
+the gauge gradient is absorbed by the change of middle variables
+in \eqref{eq:bulk-scalar}.
+
+
+\paragraph{Finite sign certificate.}
+The reproducible calculation in
+\path{tools/yang-mills/averaged_bulk.py} has two parts. Only the
+part labelled \texttt{certificate} enters the bounds. Use the
+integer proposal $X$ on the $48^4$ cube in units $2^{-34}$, with
+two zero layers on each side, extended by zero. A Fourier solve
+and taper propose it. The tests use only the rounded array. Set
+$w_0=dd^*X$. The complementary part $(\Delta-dd^*)X$ is
+orthogonal to curls. Thus
+\[
+ 0\le \|\mathcal PF\|^2-(2\langle F,w_0\rangle-\|w_0\|^2)
+ =\|\mathcal PF-w_0\|^2
+ \le\|F-\Delta X\|^2<0.0051^2 .
+\]
+This test includes the zero-extension boundary. It gives
+$1.23482<\nu<1.23485$, $\|w_0\|<0.485$,
+$\|w_0\|_\infty<0.126$.
+For each plane the unweighted strip Gram matrix satisfies
+$DD^*<18I$ by fraction-free elimination with positive pivots.
+The row lengths are below $2.01$. In the norm taking a mean
+square per edge then summing edges, $\|Dw_0\|<0.062$ and
+$\|Dw_0\|_\infty<0.031$.
+
+Here are details on the nonlinear error propagation. Take the
+segment from $e$ to $h_0=(w_0,\mathbf1/2)/1.23485$, of length
+less than $0.0042$. We use the following upper bounds. The
+first pair applies along the segment and the second to any
+unit increment in $(f,2m)$. Each path index is averaged.
+\[
+\begin{array}{c|rrrr}
+ &\ell^2&\ell^\infty&\ell^2&\ell^\infty\\ \hline
+ f&.4&.11&1&1\\
+ D_j f-m&.412&.245&1.061&2.2\\
+ (D_j-D_k)f&.08&.08&1.5&4.2
+\end{array}
+\]
+For the middle row use centering to remove the cross term in
+the square. The last mean square is twice that of $Df$.
+
+For a row $(b,c,g_1,h_1)$ the absolute sum of coefficients
+of order $j\le3$ in a unit scalar variation of the degree-$d$
+cosine term is bounded by
+\[
+ B(d,j)=\binom dj \frac{c^{d-j}h_1^j}{d!}
+               \cdot\text{product of the two smallest ratios},
+\]
+using $d-j$ copies of $b/c$ and $j$ copies of $g_1/h_1$.
+This is Cauchy--Schwarz on the chosen pair. Use zero for $j>d$.
+Write $B_i$ for the rows. For the square root use the coefficient
+vectors
+\[
+ A_k=\tfrac12\left(B_3(2k,\cdot)+
+             \sum_{l=1}^{k-1} A_l*A_{k-l}\right),\qquad
+ D_k=B_1(2k,\cdot)+4(B_2(2k,\cdot)+A_k).
+\]
+Here $*$ is convolution through order three. Squaring the root
+and using the product of absolute sums across edges proves the
+recursion. $D_k$ bounds the variation coefficients of $E_{2k}$.
+
+At $h_0$ the exact finite sums give
+\[
+ |E_4(h_0)+0.001243|<10^{-6},\qquad
+ \|\nabla E_4(h_0)+0.00615h_0\|<0.0042 .
+\]
+For example, with $Y=Df$, $Z=Y-m$ and
+$V=\overline{(Y_j-Y_k)^2}_{j,k}$, the strip part inside the
+adjoint $4D^*/16$ in this gradient is
+$-Z_j^3/6+\overline{(Y_j-Y_k)^3}_k/6-Y_jV/4$.
+The middle component is $\overline{Z^3}/3$.
+The fine part outside the finite patch uses just the second,
+fourth and sixth power sums. Since $D_2(2)<0.089$, polarization
+bounds the Hessian norm by $0.178$. Removing the normal multiple
+of $e$ now gives $\|v\|<0.005$ and Taylor's formula gives
+$-0.001287\le E_4(e)\le-0.001198$.
+Further $\|u\|\le D_3(1)+2D_2(2)\|v\|<0.00095$.
+For the lower bound on $E_6$ only the root can cost anything,
+at most $4A_3(0)$. Substitution bounds the last three angular
+coefficients respectively in
+\[
+ [-12.6,3.5]\,10^{-6},\qquad [-2.5,2.5]\,10^{-6},\qquad
+ [-0.58,0.58]\,10^{-6}.
+\]
+Reversion gives the sign interval in \eqref{eq:bulk-main} and
+\begin{equation}\label{eq:bulk-floor}
+ P_*(y)=.80981y+.12982y^2+.034174y^3+.010877y^4
+ \le \sum_{i=1}^4 c_{p,i}y^i\qquad(y\ge0).
+\end{equation}
+
+\paragraph{A second trial, valid up to the antipode.}
+In \eqref{eq:bulk-scalar} set $f=\theta f_0$,
+$f_0=10w_0/13$, $m_e=\theta m_0$,
+$m_0=(1-\langle F,f_0\rangle)/4$. This is an actual compact
+link field using $10d^*X/13$ and the specified middle angles.
+For each row $b=D f_0$ the real part of $\overline{e^{i\theta b}}$
+is at least $1/2$. Centering gives an imaginary part bounded by
+$|\theta|^3\overline{|b|^3}/6$, whose square bounds the excess
+of modulus over real part. Using the alternating cosine bounds
+through orders four and six gives, with $t=\theta^2$,
+\begin{equation}\label{eq:bulk-trial}
+ \mathcal S_{\rm trial}\le U(t)=.405156t-.0012848t^2
+                           +.000001983t^3,\qquad
+ 2U(t)+y/500\le 3P_*(y).
+\end{equation}
+For the second inequality the positive series of
+$4\arcsin^2\sqrt{y/2}$ gives
+$t\le2y+y^2/3+4y^3/45+y^4/35+.105251y^5$ by evaluating the
+remaining series divided by $y^5$ at two. Use $\pi<3.141593$.
+One can check the scalar inequality directly on the two
+intervals separated by $y=1$, bounding $t^3\le10t^2$ and using
+$(t-10)^2\ge0$ on the second interval. The program checks it
+independently using the unrounded lower coefficient bounds
+and the Bernstein basis on $[0,2]$. On $0\le y\le1.3$ the
+last coefficient in the angle majorant can be lowered to
+$.02082$, using the endpoint $1.3$. Indeed the degree-twelve
+upper Taylor polynomial for $\cos\sqrt t$ at $t=3.51752$
+is below $-.3$ (degree twelve in the angle), and the majorant
+there exceeds $3.51752$ at $y=1.3$. With this smaller
+majorant $Z$ we have $0\le t\le Z\le4$ and
+\begin{equation}\label{eq:bulk-interior}
+ U(t)\le .405156 Z-.001276 Z^2\le P_*(y)+.0249 y .
+\end{equation}
+For the last inequality keep just the terms of $Z^2$ through
+degree five and use $y^{i+1}\le1.3 y^i$.
+
+
+\subsection{From the stationary calculation to a Wilson marginal}
+\label{sec:bulk-periodic}
+
+We give details of the joint limit. An error $o(1)$ in a
+finite-dimensional Laplace calculation could be much larger than
+the entire term in \eqref{eq:bulk-main}. The useful analyticity
+radius is large in the \emph{thermal} variable. We use a translated
+real integral to construct an analytic approximation, so no
+contour deformation at a branch of the logarithm is needed.
+
+Write $O_*(b)$ for $O(b(1+\log L)^C)$ with fixed powers.
+Errors called negligible in this subsection are $O(L^{-k})$ for
+every fixed $k$. All uses are in \eqref{eq:bulk-window}. Let
+$D_g(\theta)$ be the marginal Haar density at $\exp(\theta n)$.
+We shall prove that, for $t$ real with $|t|\le\sqrt{K\log L}$,
+\begin{equation}\label{eq:bulk-disk}
+ \frac{D_g(gt)}{D_g(0)}=
+ e^{-\mathcal E_p(1-\cos(gt))/g^2}\big(B_g(t)+
+                              \text{negligible error}\big),
+\end{equation}
+where $B_g$ is even, $B_g(0)=1$, and bounded uniformly on the
+complex disk $|t|<L^2/(1+\log L)^D$ for a fixed sufficiently
+large $D$. We use quaternion products and the bilinear extensions
+of the scalar products for analytic expressions.
+
+\paragraph{Choice of the period chart.}
+Let $\lambda=1+\log L$. Under the original Wilson measure all
+plaquette chords are at most $g\lambda^2$ outside a negligible
+event, by the one-face source bound of
+Section~\ref{sec:signed-marginal} and a union bound.
+The first kernel observable after solving the fourth edge is
+bounded by $C g^{-3}$, by integrating the other three kernels
+and using the radial formula. Its density at zero is comparable
+to $g^{-3}$ by the local comparison of
+Lemma~\ref{lem:radial-prior} (also seen directly below).
+We can average the prescribed direction over its conjugates
+before gauge fixing. Put the four seams away from the test.
+Flipping the center on any seam preserves this observable and
+the law, and reverses the sign of the corresponding based
+coordinate holonomy. For its real part $u$ insert the factor
+\[
+ 2b_m(u),\qquad b_m(u)=
+ \frac{\int_{-1}^u(1-v^2)^m\,dv}{\int_{-1}^1(1-v^2)^m\,dv},
+ \quad m=\lceil\lambda^2\rceil .
+\]
+This is exact by $b_m(u)+b_m(-u)=1$. On $u<-0.1$ the weight is
+negligible. In a complex tube of width $\lambda^{-3}$ about
+$[-1,1]$ these polynomials are bounded, by integrating the
+derivative along the short segment from the real interval.
+After fixing the gauge the remaining color symmetry allows one
+fixed direction again.
+
+In ordinary co-closed logarithms write the fine links as
+$\exp(X_i+g A_i(x))$ with $X$ constant, $\sum_x A_i(x)=0$ and
+$d^*A=0$. We use the region
+\begin{equation}\label{eq:bulk-chart}
+ |LX_i|<0.6\pi,\quad B:=\max_{i,j}|[X_i,X_j]|\le g\lambda^p,
+ \quad \|A\|_\infty\le L\lambda^p,\quad
+ \|dA\|_\infty\le\lambda^p
+\end{equation}
+for a sufficiently large fixed $p$. We justify both coverage and
+multiplicity. Here $d^*$ uses the periodic ordinary differences.
+
+First put $X_i^0=L^{-1}\log W_i$ using the four based periods.
+Their group commutators are bounded by $C L^2g\lambda^2$ by
+tessellation. Since the exponential angles lie below
+$\arccos(-0.1)<0.54\pi$, the quaternion commutator formula gives
+$|[X_i^0,X_j^0]|\le Cg\lambda^2$. A preliminary gauge with
+logs $X_i^0+O(gL\lambda^2)$ can be built by induction on the
+number of directions. Fix the base slice in one lower dimension
+and distribute each parallel period evenly along its line by the
+principal root, starting at that slice. The new periods compared
+at adjacent starts by the base transverse edge differ by at most
+$CLg\lambda^2$, by a strip. At arbitrary starts compare along
+a base path of length at most $4L$. Its transport differs from
+the product of the corresponding constant edges by at most
+$C L^2g\lambda^2$. Commuting that product past the period has
+the same bound. The roots are thus within $CgL\lambda^2$ of
+the corresponding constant, and adjacent roots compared using
+the base edge differ by at most $Cg\lambda^2$.
+At height $s$ the transverse edge is within $Csg\lambda^2$
+of its base value, by the strip at height $s$ and the last
+root comparison iterated $s$ times. This proves the induction.
+
+For logarithms $b$, the gauge derivative for
+$U_{xi}\mapsto k_x^{-1}U_{xi}k_{x+i}$ is
+\[
+ Y_b\phi=f(\operatorname{ad} b)\,d\phi+
+       [b,(\phi_x+\phi_{x+i})/2],\qquad
+ f(z)=(z/2)\coth(z/2).
+\]
+This follows by differentiating the exponential, as in
+\cite[(3)--(6)]{bulk-log-gauge}. On the slice
+$M_b=d^*Y_b$ is the Hessian of half the squared log norm along
+the orbit, with the constant rotations removed.
+For constant $X$ in the angular range of \eqref{eq:bulk-chart},
+on nonzero frequencies $q$ the first term is
+$\Delta(1+O(L^{-2}))$ as a form, and the drift relative to
+$\Delta$ has norm at most
+\[
+ \frac{2\max_i|X_i|\sum_i|\sin q_i|}{\sum_i|e^{iq_i}-1|^2}
+ \le\frac{2\max_i|X_i|}{2\sin(\pi/L)} .
+\]
+Thus $M_X$ is uniformly comparable with $\Delta$ at large $L$.
+The kernel of $M_X^{-1}d^*$ is bounded by $Cr^{-3}$ and its
+difference by $Cr^{-4}$ in periodic distance. The dyadic
+argument above works by discrete summation by parts down to
+frequency $C/L$, where the remaining bounded number of modes is
+estimated individually. The rescaled inverse symbols have bounded
+derivatives above that last annulus by the same ellipticity
+estimate. Consequently the two supremum operator bounds are
+$CL$ and $C\lambda$.
+
+For clarity, solve the divergence equation on mean-zero gauge
+parameters in the norm
+$L^{-1}\|\phi\|_\infty+\|d\phi\|_\infty$.
+After the linear term $Y_{X^0}\phi$, the remaining link map on
+a ball of radius $r_0$ has Lipschitz bound
+$C L(r_0+\|b-X^0\|_\infty)$ in this norm into the supremum
+norm of links. Indeed products of two gauge parameters without
+a difference have a factor $b$ by constant conjugation, and
+$L\|b\|_\infty$ is bounded. Applying $-M_{X^0}^{-1}d^*$
+gives a contraction on a ball of radius $C gL\lambda^3$ since
+$gL^2\lambda^k\to0$ for every fixed $k$. Taking the new mean
+gives the asserted bounds for $X,A$. The bound for $dA$ follows
+by expanding the plaquette around $X$, with constant term
+$O(B)$ and other errors $O(g|X|\|A\|_\infty+g^2\|A\|_\infty^2)$.
+Choose $p$ with slack.
+
+Conversely, two such representatives of one orbit agree up to
+a constant. Match the root frames, then compare the four periods
+to $\exp(LX_i)$ to see that their two means differ by $O_*(gL)$.
+Transport along paths of length $O(L)$ puts the relative gauge
+within $O_*(gL^2)$ of one, with differences $O_*(gL)$. Remove
+a constant rotation to make its log mean zero, using the local
+inverse theorem for the mean. The same Lipschitz bound based
+at the first representative gives uniqueness on this enlarged
+ball. These comparisons concern only representatives in the
+specified chart.
+
+In log Lebesgue measure the resulting density, up to a common
+constant, includes
+\begin{equation}\label{eq:bulk-fp}
+ J(b)=\prod_{\rm links}\left(\frac{\sin|b|}{|b|}\right)^2
+                  \det{}' M_b .
+\end{equation}
+Indeed differentiate the orbit map from the linear slice times
+rooted gauges at the identity. Projection of the gauge columns
+on ordinary gradients gives the determinant of $d^*Y_b$ divided
+by a field-independent power of $\det{}'\Delta$.
+Replacing root-zero by mean-zero gauge vectors also costs a
+constant since $M_b$ kills constants on the slice. Translation
+of the gauge Haar measure proves the formula everywhere.
+The logarithmic branch is regular here. The bounds above also
+give positivity on \eqref{eq:bulk-chart} since the perturbation
+relative to $\Delta$ is $O_*(gL^2)$. We can integrate on the
+whole displayed chart with the period weights. Any extra
+orbits carry their original weight, and the missed part is
+negligible by coverage.
+
+\paragraph{Vacuum fluctuations with the mean fixed.}
+Write $S$ for the fine action and $H_X$ for $S''(X)$ on
+the nonzero co-closed modes. We use
+\[
+ c\Delta\le H_X\le C\Delta .
+\]
+For a commuting constant this follows by resolving color into
+neutral and charged modes. In right tangent coordinates the
+linear curl wedges with the ordinary difference symbol or the
+one shifted by $\pm2X$ in scalar angular coordinates. Its length
+is comparable to the ordinary one, componentwise on components
+where $q_i\ne0$, with a uniform lower bound on their ratio.
+The shifted symbol has a uniformly transverse complement to
+the log slice since $d^*Y_X/\Delta$ is invertible with bounded
+inverse and $\|Y_X(q)\|\le C\sqrt{\Delta(q)}$. The right
+tangent Jacobians and their inverses are bounded. For general
+$X$, take a largest color vector and project the others to its
+line if its length exceeds $\sqrt B$, otherwise use zero.
+The difference from a commuting tuple is $O(\sqrt B)$.
+The curvature term in the Hessian costs $O(BL^2)$ relative
+to $\Delta$, and the linear curl changes by $O(L\sqrt B)$
+in relative norm. Both tend to zero. On the full cap
+\eqref{eq:bulk-chart}, replacing $X$ by $X+gA$ costs
+$O_*(gL^2)$ in relative Hessian norm by the same plaquette
+estimate.
+
+We spell out the dimension dependence of the comparison. For
+mean-zero fields the Green diagonal is bounded and
+$\sum_y|\Delta^{-1}(x,y)|^2=O(\lambda)$ by Fourier summation.
+The same estimates hold for the transverse Green matrix.
+For a local matrix with bounded range and row sizes $a_x$
+its Hilbert--Schmidt norm between two inverse square roots of
+$\Delta$ is bounded by $C\sqrt\lambda\|a\|_2$. Expand the
+squared trace and use Cauchy--Schwarz on the translated Green
+rows and on the two copies of $a$. Also
+\begin{equation}\label{eq:bulk-logjac}
+ |D^2\log J(b)[v,w]|\le C\|v\|_2\|w\|_2 .
+\end{equation}
+For the log determinant use
+$\| \Delta^{-1/2} (DM_b[v])\Delta^{-1/2}\|_{\rm HS}
+\le C\|v\|_2$ by $d\Delta^{-1/2}$ bounded and the Green
+diagonal bound on the other side. The second derivative with
+coefficients $O(|v||w|)$ has the analogous trace norm bound
+by factoring those coefficients. The local Haar part is immediate.
+These bounds continue to small complex displacements from $X$
+in $\ell^2$ since
+$\|v\phi\|_2\le C\|v\|_2\|d\phi\|_2$ on mean-zero gauges
+by point evaluation. The log Jacobian has zero first variation
+at $X$ on mean-zero fields by translation invariance.
+
+Set
+\[
+ D_X(A)=g^{-2}(S(X+gA)-S(X))-\tfrac12 H_X[A,A]
+                      -\log(J(X+gA)/J(X)).
+\]
+Under the centered Gaussian of precision $H_X$ the cap integral
+of $\exp(-sD_X)$ is $1+o(1)$ uniformly in $X$ for $s$ in any
+fixed bounded real interval. Here and below the period cutoff
+is kept outside this comparison. To prove the assertion, on
+the convex cap the potential $H_X[A,A]/2+sD_X$ has Hessian
+at least $c\Delta$, by the preceding estimates. The cap, action
+and Jacobian are translation invariant. Each component of $A$
+has expectation zero since the spatial average vanishes.
+The variance inequality for a convex restriction
+\cite[Proposition~2.1]{bobkov-ledoux} applied after each linear
+tilt gives a Gaussian tail for every coordinate with a uniform
+constant by the Green diagonal bound. One may approximate the
+cap by convex barriers, or use its open interior. This permits
+the further restriction $\|A\|_\infty\le\lambda^k$ for fixed
+$k>1$ at negligible relative cost.
+
+Apply the same variance inequality twice on that smaller cap
+intersected with the original one. The projected gradient of
+$D_X$ has expectation zero by translation invariance. Consequently
+\[
+ {\rm Var}_s D_X\le C\mathbb E_s
+ \|\Delta^{-1/2}D_X''\Delta^{-1/2}\|_{\rm HS}^2
+       \le O_*(g^2L^4+g^4L^8)=o(1).
+\]
+Here the local action difference has row sizes $O_*(g)$ and
+\eqref{eq:bulk-logjac} bounds the other term even using the
+dimension times the squared operator bound. At $s=0$ the cubic
+is odd, the remaining action costs $O_*(g^2 L^4)$ in mean and
+the Jacobian costs the same. Integrate the first two derivatives
+of the log integral in $s$. This proves the assertion, including
+the bounded positive moments used below.
+
+
+\paragraph{Integration of the periods.}
+The remaining vacuum determinant varies by at most a polynomial
+factor. More precisely,
+\begin{equation}\label{eq:bulk-perioddet}
+ \left|\log\frac{J(X)(\det H_X)^{-1/2}}
+                    {J(0)(\det H_0)^{-1/2}}\right|\le C\log L .
+\end{equation}
+In fact the nonzero Fourier blocks have log derivatives of
+orders $k=1,\ldots,4$ bounded by $C_k|q|^{-k}$ along the
+segment to $X$. For the Hessian use the linear curl product,
+with one derivative $O(|q|)$ and higher derivatives bounded,
+and the same bounds for the curvature term. For $M_X$ use the
+displayed symbol estimate. The constant log Haar matrix has
+bounded derivatives, with the zero block kept separately.
+Taylor expansion through degree three costs
+$C|X|^4\sum_{q\ne0}|q|^{-4}=O(\log L)$ in the remainder.
+Coordinate reflections and color rotations kill the odd terms
+and reduce the quadratic to a constant times $\sum_i|X_i|^2$.
+It suffices to compute it on commuting tuples.
+
+For those tuples the log tangent volume is exactly the product
+Haar factor. At nonzero frequency change variables to right
+tangents. On the gauge image the orbit volume is the square
+root of the determinant of the covariant scalar Laplacian.
+On its orthogonal complement the linear curl square has
+eigenvalue the covariant scalar Laplacian with multiplicity
+three. Equivalently, concatenate the gauge columns with an
+orthonormal basis of the ordinary slice, then project the
+latter columns orthogonally off the gauge columns. Their volume
+cancels the determinant of the change in the slice Gaussian.
+This leaves the power $(1-3)/2$ of the scalar symbol in each
+color, up to factors independent of $X$. In charged colors these
+symbols are $\Lambda(q\pm2X)$, where
+$\Lambda(q)=\sum_i4\sin^2(q_i/2)$. The omitted zero-mode Haar
+factor has bounded log derivatives. The sum of the second
+derivatives of $\log\Lambda$ over the nonzero grid is
+$O(L^2\log L)$ because the periodic integral is zero by removing a
+ball at the origin and integrating by parts, the central cells
+cost $O(L^2)$ after multiplying by the grid density, and the
+midpoint errors elsewhere cost $C L^{-2}\sum_{q\ne0}|q|^{-4}$.
+This proves \eqref{eq:bulk-perioddet}. In particular counting
+the Haar factors without the two determinants would give an
+incorrect bound.
+
+At a constant tuple $S(X)\ge cL^4 B^2$ by the quaternion
+commutator formula. The mean integral relative to its integrand
+at zero has a polynomial lower bound already on
+$|X|\le g/L^2$, with the period weights bounded below on the
+typical centered fluctuations. Thus by \eqref{eq:bulk-perioddet}
+and the cap comparison we can discard
+\[
+ B>g L^{-2}\lambda^2
+\]
+with negligible error even for the density observable. In what
+follows use the remaining $X$, real and independent of $t$.
+The unweighted integral on this set is at most a constant
+times the integral with period weights. For this last assertion
+we use injectivity. The chart maps injectively modulo global rotations into the
+original gauge quotient, so its unweighted mass is at most the
+whole mass. The weighted chart integral equals that whole mass
+up to a negligible relative error. All comparisons use the same
+field-independent gauge volume.
+
+\paragraph{A local translation on the periodic slice.}
+We give the error estimates for centering the integral. The
+test links are in the interior of a ball of radius $L/4$.
+Use $A_{\rm cl}$ from Section~\ref{sec:bulk-stationary}, cut off
+smoothly from radius $L/8$ to $L/4$ with first differences
+$O(L^{-1})$. For the zero background the truncated trial has
+value error $O(|\theta|^2L^{-4})$ and derivative error
+$O(|\theta|L^{-2})$ in the dual of the gradient norm. Indeed
+the difference of the curls has that $\ell^2$ size. For
+periodic tests use a second cutoff equal to one on the first
+support. Its derivative cost is controlled by Poincar\'e on
+mean-zero tests. We always include the three free middle
+angles with their Euclidean norm in the variation norm.
+
+To insert the trial in background $X$, transport from the
+origin to each site on coordinate paths in the ball using the
+constant links $\exp X_i$. In the resulting frames each
+background link differs from one by $O(Br)$, by commuting one
+letter through $O(r)$ others, and each background plaquette
+differs by $O(B)$. Multiply on the left in these frames by the
+cutoff trial, leave the exterior unchanged, and insert the
+three trial middle links in the same endpoint frames. Equivalently,
+in the original frames one multiplies each background link on
+the left by a conjugated trial link. Ordered product and basepoint
+are preserved.
+
+Write $b_\theta$ for the resulting link logarithms after returning
+to the slice and restoring mean $X$, and $v_\theta$ for the three
+middle logarithms. We use local coordinates for the latter
+centered at their constant-background two-link transports.
+There is an analytic choice, for $|\theta|\le gL^2/\lambda^D$,
+such that, with $\mathcal S_\theta$ denoting the constrained cost,
+\begin{align}
+ \|b_\theta-X\|_2+|v_\theta|&=O_*(|\theta|+B),\notag\\
+ \mathcal S_\theta(b_\theta,v_\theta)-S(X)
+                    -\mathcal E_p(1-\cos\theta)
+    &=O_*(B^2+B|\theta|+L^{-4}|\theta|^2),\label{eq:bulk-shift}\\
+ \|D\mathcal S_\theta(b_\theta,v_\theta)\|_{\rm dual}
+    &=O_*(B+|\theta|(L^{-2}+B L^2)).\notag
+\end{align}
+The derivative in the last line is on the mean-zero slice
+with the middle variables included. Here are details accounting
+for the gauge adjustments and long wavelengths in these bounds.
+
+In the transported frames the trial has link size
+$a_r=C|\theta|r^{-3}$, plaquette chord at most
+$u_r=C|\theta|r^{-4}$. The mixed difference of the plaquette
+word after subtracting the two separate words and adding one
+is $O(Br a_r)$, by the product rule. Consequently the change
+of the squared chord relative to the sum of the two squared
+chords is bounded by
+\[
+ C\{B u_r+(B+u_r)Br a_r+(Br a_r)^2\}.
+\]
+Summing gives the action error above. For variations use
+left tangent vectors at the varied links. Subtract the pure
+background force and the trial force in these frames.
+The mixed error per link is at most $CBr a_r$ by the mixed
+derivative bound for the local analytic action. Its $\ell^2$
+size is $O_*(B|\theta|)$, so even the dual estimate using a
+factor $L$ suffices. The derivative of the unperturbed trial
+can be tested in these frames at bounded gradient cost since
+successive transports differ by $O(1/L)$, and
+$L^{-1}\|v\|_2\le C\|\partial v\|_2$ for the original
+mean-zero test. The four local kernels change the derivative
+by $O(B)$ and the value by $O(B^2+B|\theta|)$ because their
+mismatches vanish at the identity. The subtracted background
+force is constant of size $O(B/L)$ per link, by differentiating
+the constant commutator square.
+
+For the gauge correction before restoring the mean, the trial
+logs are $X+\delta b$ with $\|\delta b\|_2\le C|\theta|$.
+Invert $M_X$ on mean-zero gauge parameters in $\|d\phi\|_2$.
+In this norm the inverse followed on its right by $d^*$ costs
+$C$ on link $\ell^2$. The remaining link map on the ball of
+radius $R$ has Lipschitz bound $C(R+\|\delta b\|_2)$ into
+$\ell^2$. To check this use
+$\|\phi\|_\infty\le C\|d\phi\|_2$,
+$\|\phi\|_2\le CL\|d\phi\|_2$, and the extra $X$ on every
+pure gauge power with no difference at the constant field.
+This gives an analytic correction with $\|d\phi\|_2=O(|\theta|)$.
+The constant force paired against the transformed test still
+costs at most $O(B|\theta|L)$ after subtracting its constant
+pairing. Indeed the variation of the conjugating matrices has
+$\ell^2$ norm $O(L|\theta|)$ and the test has $\ell^2$ norm
+$O(L)$. Multiplication by these matrices preserves the gradient
+bound since their differences have $\ell^2$ norm $O(|\theta|)$
+and the test has bounded supremum. The same estimates apply to
+the log differential, whose departure from its value at $X$
+has $\ell^2$ norm $O(|\theta|)$. To keep the tested product
+fixed, start with the trial axis rotated so that the gauge
+at zero returns it to $n$. This is an analytic implicit equation
+on the unit sphere. The map on axes is the identity at zero
+with derivative perturbation $O(|\theta|)$ by the contraction.
+The real choice continues in the complexified local coordinates.
+When testing stationarity freeze this gauge and vary the three
+middle links in the transformed frames.
+
+The arithmetic mean correction to the logarithms is
+$O(|\theta|L^{-3})$. Before gauge correction this follows by
+summing $a_r$. The linear gauge term at $X$ has zero mean.
+The remaining terms cost $O(L|\theta|^2)$ in $\ell^1$, by
+Cauchy--Schwarz on $\phi\,d\phi$, $\delta b\,\phi$ and
+$X\phi^2$. Subtract the mean discrepancy without changing the
+middle links. The norm on general tests here is
+$\|\partial v\|_2+L^{-1}\|v\|_2$, so a constant shift of that
+size costs $O(|\theta|L^{-2})$. The action Hessian is bounded
+in this norm uniformly along the shift by the discrete
+Sobolev bound $\|v\|_4\le C(\|\partial v\|_2+L^{-1}\|v\|_2)$,
+the bounded link $\ell^4$ norm and bounded curvature $\ell^2$
+norm in the plaquette derivatives. These Sobolev constants
+follow by periodic extension with a cutoff at distance $L$.
+The preceding first derivative estimate holds on general tests
+after keeping the constant force, which pairs with the shift
+at cost $O(B|\theta|)$. Taylor's formula proves
+\eqref{eq:bulk-shift}. For the period polynomials all partial
+line transports stay bounded also on the complex disk. Before
+gauge correction use $\sum_{\rm line}a_r\le C|\theta|$,
+then telescope the gauge matrices. Subtracting the mean changes
+each such product by $O(|\theta|L^{-2})$, by expanding in
+insertions between bounded partial transports.
+
+
+\paragraph{Fluctuations about the translated trial.}
+Use the affine substitution $(b,v)=(b_\theta,v_\theta)+g(Y,u)$.
+First take real $t$ in \eqref{eq:bulk-disk}. The integral may
+be restricted to a fixed box in these variables,
+$\|Y\|_\infty+|u|\le\lambda^k$, with $k$ sufficiently large,
+up to negligible error in the scaled density. For the fine
+variables this follows from the centered cap tails and
+\eqref{eq:bulk-shift}. For the first three middle links,
+at such fine fluctuations the centers are within $O_*(g)$
+of the constant two-link transports and have norm near one.
+Use their normalized Gaussian angle tails and the fourth
+kernel bound $Cg^{-3}$. More explicitly, first restrict fine
+fluctuations to $\lambda^2$ in the unshifted coordinates, then
+bound the three middle tails there and choose $k$ larger than
+all those powers. The translated box lies inside the original
+chart for these real $t$, taking $p$ large enough for the fine
+cap. The seam polynomials remain inside the complex tube on
+the translated box for complex $t$ as in \eqref{eq:bulk-disk},
+by the partial product estimate and $gL\lambda^k=o(\lambda^{-3})$.
+Choose $k$ first and then $p,D$ sufficiently large. The translation
+estimates for the reduced range of $B$ use only that range,
+independently of the original cap power.
+
+Factor out the vacuum Gaussian integral at $X$, $g^{-3}$
+from the four kernel peak factors and three free Haar elements,
+and $\exp(-\mathcal E_p/g^2)$. Keep the integration box in
+$(Y,u)$ fixed for continuation. We check that the remaining
+integral relative to the vacuum Gaussian is analytic and bounded
+uniformly on the disk. The constant and linear errors in the
+exponent are bounded by \eqref{eq:bulk-shift} after division
+by $g^2$ and $g$, respectively, using $B\le g L^{-2}\lambda^2$
+and choosing $D$ larger than the fixed losses. The linear error
+is bounded in the Gaussian dual norm, hence has bounded exponential
+moments. Near the unit center the normalized peak times $g^3$
+is analytic and bounded. In the radial integral put
+$u'=y/g^2$, so after division by $g^3$ its integrand is a
+constant times
+$\sqrt{u'(2-g^2u')}\exp(-4|M|u')$ on $[0,2/g^2]$.
+This converges locally uniformly for complex $|M|$ near one
+to a nonzero analytic function, taking the square root branch
+of the bilinear norm there. The three middle Haar factors are
+bounded too.
+
+Use reference precision $H_X\oplus I_9$. The constrained
+quadratic form at the trial, relative to this reference, has
+real part bounded below by $cI$. At $X=0$, with zero trial,
+the extra squares are nonnegative and control $u$ modulo
+bounded point evaluations. The same argument applies at small
+$X$ about $H_X$ since the local differences of the kernel
+Hessians are small. The remaining fine Hessian difference
+has relative Hilbert--Schmidt norm $O_*(\|b_\theta-X\|_2)$
+by the local matrix estimate. To bound its relative trace,
+observe that the first variation of the trace at $X$ vanishes by translation
+invariance and zero mean, and the rest costs
+$C\|b_\theta-X\|_2^2$ by the Green diagonal bound. The kernel
+and noise changes are of bounded rank and norm. Consequently
+the modulus of the relative quadratic exponential has bounded
+$L^{1+\epsilon}$ norm for a fixed $\epsilon>0$. Indeed for the
+real relative perturbation $D_0$ we have
+$I+(1+\epsilon)D_0\ge cI/2$ and
+\[
+ |\log\det(I+(1+\epsilon)D_0)-(1+\epsilon){\rm tr}\,D_0|
+                  \le C\|D_0\|_{\rm HS}^2
+\]
+by the scalar Taylor bound on its eigenvalues. All Gaussian
+expectations here can first be bounded on the full real space.
+
+The nonlinear remainder beyond the quadratic is the vacuum
+remainder $D_X(Y)$ plus bounded terms. For the fine action,
+subtract the Taylor remainders with bases $b_\theta$ and $X$.
+After scaling, locality and the fourth derivative bound give
+$O_*(g\|b_\theta-X\|_1)=O_*(gL^2\|b_\theta-X\|_2)$ on the
+box. The kernel terms cost $O_*(g)$ and the difference of log
+Jacobians costs
+$C(\|b_\theta-X\|_2+g\|Y\|_2)\|b_\theta-X\|_2$ by
+\eqref{eq:bulk-logjac}. Use H\"older and the vacuum comparison
+for the remaining fixed powers. This gives the claimed bounded
+analytic integral, without approximating a large product of
+local determinants by one.
+
+Integrate in $X$ with the positive vacuum weights estimated
+above. The denominator at zero after scaling stays bounded away
+from zero by Lemma~\ref{lem:radial-prior}. All real truncations
+were negligible in the scaled density and division by the
+stationary exponential for $|t|\le\sqrt{K\log L}$ costs only a
+fixed power of $L$. Symmetrizing the analytic integral and
+normalizing at zero proves \eqref{eq:bulk-disk}.
+
+\paragraph{Extracting the small term.}
+By Cauchy's estimate $B_g$ stays within $1/2$ of one on a
+smaller disk of fixed relative radius. Evenness and
+$t^2=g^{-2}\arccos^2(1-g^2x)$ give a bounded analytic log
+correction on $|x|\le c L^4/\lambda^{2D}$. Its terms of degree
+at least five on $0\le x\le K\log L$ cost $O_*(L^{-20})$.
+Here we use \eqref{eq:bulk-disk} with $3K$ in place of $K$.
+At degree $i=1,\ldots,4$ its coefficient is $O_*(L^{-4i})$,
+which is $o(g^{2i-2})$. The negligible real errors remain
+negligible with fixed derivatives on compact intervals. The
+exact logarithms have bounded derivatives of every fixed order
+there by Lemma~\ref{lem:radial-prior}, as do the approximants.
+Use one-sided finite differences of arbitrarily small inverse
+polynomial step, with an additional derivative for the error.
+Now expand $\mathcal E_p$ at zero. This proves
+\eqref{eq:bulk-main} and \eqref{eq:bulk-p4}. The ordered thermal
+frames converge to the translation frames with all fixed
+derivatives. Applying the axial calculation
+\eqref{eq:connected-floor} per orientation gives the stated
+input constant.
+
+For a circle group use the same local logarithmic chart. One
+can average the four seam phases continuously and restrict the
+based periods to an interior arc by a smooth weight, or use
+the same two center signs and polynomials. Here all $B=0$,
+the orbit derivative is $d$, the vacuum Hessian is $\Delta$
+on the slice and the Haar factors are constant in angular
+coordinates. The circle one-plaquette source bound follows by expanding the
+other faces in Fourier series with nonnegative coefficients.
+After link integration the selected angle therefore has its
+one-link weight times a density with nonnegative Fourier
+coefficients. The normalized one-link coefficient at integer
+frequency $k$ is increasing in the coupling. Its derivative
+is the covariance of $\cos kt$ and $\cos t$. For two copies
+put $t=u+v$, $t'=u-v$ using Haar measure. The product of the
+two differences integrates to a sum of squares upon expanding
+$\exp(2\beta\cos u\cos v)$, since the differences multiply to
+$4\sin(ku)\sin u\sin(kv)\sin v$. Thus halving one coupling
+costs at most the single-link partition ratio for $1-\cos t$,
+which is bounded. This gives the required Gaussian chord tail.
+The scale of the density at zero follows by restricting the
+finite patch to chords of order $g$ in a local tree gauge,
+then using kernel balls of radius $g$ on the first three edges.
+For compact derivative bounds, differentiate the last peak.
+Each thermal derivative is bounded by the peak scale times
+a polynomial in the scaled distance from its center times
+Gaussian decay on $|M|\ge1/2$. The complementary event has
+exponentially small probability by the finite patch source
+bound. Evenness transfers these bounds to the energy variable.
+The construction of the preliminary chart excludes
+nonzero flux on the good event since $gL^2\lambda^2=o(1)$.
+The kernel peak scales as $g^{-1}$ and the radial integral uses
+$[u'(2-g^2u')]^{-1/2}$, with the upper endpoint exponentially
+suppressed. The same proof gives the same stationary coefficients.
+Thus in SU(2) the color commutators of near-commuting periods,
+the drift and the determinant corrections have been retained
+in bounding the error. No nonzero Lie-bracket coefficient is
+needed at order $g^8$ in this marginal.
+
+
+\subsection{Which large fields must be retained?}\label{sec:bulk-large}
+
+\paragraph{Fixed small angles in lattice units.}
+For completeness we justify the fixed-$y$ part of
+Theorem~\ref{thm:bulk-term}. The complex disk just used does
+not extend to such angles. At the exponential scale the
+constrained integral can instead be bounded by free boxes.
+Along \eqref{eq:bulk-window}, $L^4\log\beta=o(\beta)$.
+The original partition lies between one and
+$\exp(-O(L^4\log\beta))$ by small link balls. The four peak
+factors in \eqref{eq:bulk-cost} lie between one and
+$C g^{-12}$ in product. For an upper bound on the density
+drop all action outside a fixed free cube containing the
+observation. For a lower bound take balls of radius $\beta^{-1}$
+about a compact trial, using the product constraint for the
+last link. The total log loss is $O(L^4\log\beta)$ by
+bounded local variation. Consequently the liminf of
+$g^2a_p(y/g^2)$ dominates the increasing limit of the free
+infima, and the limsup is bounded by the infimum over compact
+trials. This comparison also holds along real angles tending
+to the tested one, by compactness in each fixed cube and
+continuity of the solved fourth link.
+
+We give the small-energy gauge argument needed to identify
+these infima. On a free four-dimensional cube, a configuration
+with $\sum_q |1-U_q|^2\le\epsilon^2$ has a gauge with
+$d^*b=0$ in which the principal edge logs satisfy
+\begin{equation}\label{eq:bulk-freelog}
+ \|\partial b\|_2+\|b\|_4\le C\epsilon
+\end{equation}
+if $\epsilon$ is below an absolute constant. In $\partial b$
+include the two zero boundary differences of each normal
+component. This is a finite-difference argument in the spirit
+of the small-curvature gauge of \cite{uhlenbeck-lp}. We do
+not use a continuum regularity theorem for the links.
+
+Here are the details. On products of intervals with aspect
+ratio at most two,
+$\|\partial b\|_2^2=\|db\|_2^2+\|d^*b\|_2^2$ by expanding
+and cancelling the mixed differences. Equivalently the
+one-dimensional normal factor is $dd^*$ on edges and the
+others are $d^*d$ on vertices. Odd reflection in the normal
+coordinate, even reflection in the others, and the mean-zero
+Sobolev inequality give $\|b\|_4\le C_0\|\partial b\|_2$.
+For vertex functions of mean zero the even extension gives
+$\|\phi\|_4\le C_0\|d\phi\|_2$. The scaled Sobolev bound
+used in \eqref{eq:bulk-shift} and the elementary interval
+Poincar\'e inequality prove both estimates. The plaquette
+expansion gives
+$\|db\|_2\le C_1\epsilon+C_1\|b\|_4^2$ whenever
+$\|b\|_\infty$ is small.
+
+Start on a unit cube in tree gauge, with logs bounded by
+$C\epsilon$ by a bounded number of plaquette moves.
+If a gauge starts with $\|\partial b\|_2\le K\epsilon$
+for a fixed $K$, drive its divergence to zero by choosing
+instantaneous gauge velocity
+$-(d^*Y_b)^{-1}d^*b$ on mean-zero functions. The inverse
+exists while $\|b\|_4$ is sufficiently small, since
+\[
+ \|(Y_b-d)\phi\|_2\le C\|b\|_4\|d\phi\|_2
+\]
+by the vertex inequality and the gauge derivative.
+The divergence decays exactly as $e^{-s}$ in flow time $s$.
+The Hodge identity then implies
+\[
+ \|\partial b\|_2\le C_1\epsilon+K\epsilon e^{-s}
+                         +C_1C_0^2\|\partial b\|_2^2 .
+\]
+Continuity confines this to the small branch for all time.
+Compactness gives a limiting representative with
+$\|\partial b\|_2\le2C_1\epsilon$ independent of $K$.
+
+To add a layer in one direction, set the new connecting links
+to one by the new vertex gauges. The new tangential logs are
+the adjacent old ones plus an error of $\ell^2$ norm at most
+$C\epsilon$ by the new transverse plaquettes and the local
+Lipschitz bound for the logarithm. Tangential differences and
+their boundary values are thus bounded by those in the old
+layer plus $C\epsilon$. Differences across the layer are the
+same error, and the old normal boundary term already pays the
+jump to the new zero logs. Hence one fixed $K$ suffices for
+the extension from the improved bound. Add layers cyclically,
+applying the flow after each, choosing $\epsilon$ only after
+fixing $K$. This proves \eqref{eq:bulk-freelog}.
+
+The zero fine field and four equal oriented angles show that
+the free minima are $O(\theta^2)$. Apply the gauges just
+constructed, transforming the middle endpoints too and
+adjusting the constant color rotation at the root. All four
+middle logs are $O(|\theta|)$ since the path means are near one
+and the mismatch costs are $O(\theta^2)$. On expanding centered
+cubes take a diagonal limit. The limit is co-closed, obeys
+\eqref{eq:bulk-freelog} with right side $C|\theta|$, and its
+cost is bounded by the limit of free minima by positivity.
+In this ball the stationary branch minimizes by the positive
+Hessian. Conversely its compact cutoffs approximate its cost.
+This proves the claimed fixed-angle convergence, uniform on a
+sufficiently small closed angular interval, and finishes the
+proof of Theorem~\ref{thm:bulk-term}.
+
+\paragraph{A failed uniform moment test.}
+It follows at fixed sufficiently small $y>0$ that
+\begin{equation}\label{eq:bulk-excess}
+ \beta^{-1} R_p(\beta y)\longrightarrow
+        c_{p,5}y^5+O(y^6)>0 .
+\end{equation}
+In particular the bound
+$|R|e^{R^+}\le C I(R) w(x)e^{\rho x}$ is false on this
+sequence for all sufficiently small fixed $\rho>0$. Choose
+$\rho$ smaller than half the limiting excess divided by $y$.
+More intrinsically, for each fixed $z>0$ there is a fixed
+integer $k$ for which
+\[
+ \mathbb E_{W_1}\exp(kzR_p)\ge e^{c\beta}
+\]
+at large $L$, with $c>0$. Indeed on a closed interval of
+positive Haar mass about that angle the excess is bounded
+below by $c_0\beta$ and $a_p$ above by $C_0\beta$.
+Take $kz c_0>C_0$. Multiplying by the marginal Haar density
+and integrating proves the assertion. This rules out using
+a uniform hierarchy of single-face exponential moments and
+H\"older to handle arbitrarily many changes. It is an
+obstruction for the actual generated marginal. Distinct faces
+in \eqref{eq:connected-log} need not realize the repeated
+single-face moment.
+
+\paragraph{Small and intermediate angles.}
+We need one local upper bound sharper than $a_p(x)\le4x$.
+For every $\epsilon>0$ there exist $c_\epsilon>0,C_\epsilon$
+such that, on \eqref{eq:bulk-window} at sufficiently large $L$,
+\begin{equation}\label{eq:bulk-middle}
+ R_p(x)\le\epsilon x+C_\epsilon\log L,\qquad
+                  0\le x\le c_\epsilon\beta .
+\end{equation}
+Take a fixed compact approximation to the linear solution $e$
+with quadratic cost arbitrarily close to $1/(2\nu)$, correcting
+the sum of the four middle angles exactly. Such trials follow
+by cutting off $d^*\Delta^{-1}F$ and using the first noise
+variables. Thus at sufficiently small angles its cost is at most
+$(1/\nu+\epsilon/4)y$.
+
+Here a global small-ball estimate would lose a factor depending
+on $L$. Condition on the exterior of a fixed cube containing
+the trial with two layers to spare. Fix a tree connecting its
+boundary vertices in the exterior. These gauge choices are
+independent of the interior variables. With probability at least
+$1/2$ the tree-framed boundary links have logs $O_\epsilon(g)$
+by the one-plaquette source bound and fixed fillings of the
+tree loops in the full fine measure. This event only tests
+the boundary. Extend the frames into the cube. Conditional on
+such a boundary the partition of the remaining interior links,
+using just faces touching the interior, is at most one.
+Integrate those links and the first three middle links over
+balls of radius $g$ about the trial. Their cost is the trial
+cost plus $O_\epsilon(g\sqrt y+g^2)$ by smoothness and vanishing
+first variation at the identity. The free frames may be chosen
+to keep the observed base fixed. The product constraint costs
+no Jacobian. The finite number of ball volumes and the
+normalization at zero lose only $O_\epsilon(\log L)$ in the
+logarithm. Thus
+\[
+ a_p(x)\le(1/\nu+\epsilon/4)x+
+ C_\epsilon(1+\sqrt x+\log L).
+\]
+By \eqref{eq:bulk-p4} the slope of $P_{4,p}$ tends to $1/\nu$
+and the other three coefficients are eventually positive.
+Absorbing the sublinear error gives \eqref{eq:bulk-middle}.
+
+\subsection{A signed Gaussian expansion with the compact fields included}
+\label{sec:bulk-expansion}
+
+The weak limit of a fixed number of tags does not imply a
+uniform estimate on their logarithm. We give the summation
+argument for the actual posterior. The small parameter for the
+background will come from subtracting its entire quadratic
+form. This avoids summing the unrestricted absolute paths of
+Section~\ref{sec:connected-open}.
+
+\paragraph{Exact quadratic integration.}
+For orientation, if a Gaussian $N(m,C)$ is multiplied by
+$\exp(-X^*DX/2)$, put $R_C=I+C^{1/2}DC^{1/2}$.
+For real symmetric $D$ and $R_C>0$, write
+$C_D=C^{1/2}R_C^{-1}C^{1/2}$. The integral of any further
+integrable factor $f$ becomes
+\[
+ (\det R_C)^{-1/2}
+ \exp\big(-m^*(D-DC_DD)m/2\big)
+ \ \mathbb E_{N(m-C_DDm,C_D)} f .
+\]
+This follows by completing the square in the original independent
+standard normals, even if $C$ is singular. The determinant and
+mean exponent contribute vacuum and kinetic terms. A resolvent
+depending on a set of tags would still have to be differenced
+across those sets. Here the common precision is taken on
+\emph{free links} before introducing the marks, and the same
+determinant identity will pay for positive quadratic envelopes
+on subsets of links. No pathwise absolute inverse is used.
+
+
+\paragraph{Paying for a positive exponential of the middle energy.}
+The next estimate works globally, including a zero path mean.
+Let $S$ be the fine Wilson cost and
+$T=4\sum_e m_e$ the first kernel cost, with
+$m_e=|M_e|-\langle V_e,M_e\rangle$ here.
+For each middle face $p$ there is a nonnegative local
+linear combination $H_p$ of the individual costs in $S,T$,
+with field-independent coefficients, such that
+\begin{equation}\label{eq:bulk-charges}
+ y(V_p)\le H_p,\qquad
+ \sum_p H_p\le(36-1/4)(S+T).
+\end{equation}
+The second inequality holds coefficient by coefficient.
+This permits the use of mark exponents as large as
+$\sigma=11/400$ below.
+
+To prove this, use the same uniform translation for all four
+paths $Z_i$ on a face and use the oriented convention. Put
+$r_i=|M_i|$, $d_i=1-r_i^2$.
+For any adjacent pair,
+\[
+ |V_1 V_2-\mathbb E Z_1 Z_2|
+ \le\sqrt{2m_1}+\sqrt{2m_2}+1-r_1r_2+\sqrt{d_1d_2}.
+\]
+Indeed $|r_iV_i-M_i|^2=2r_i m_i$, and the product of the
+centered deviations costs at most $\sqrt{d_1d_2}$ by
+Cauchy--Schwarz. Also $1-r_1r_2\le\max(d_1,d_2)$, so the
+last two terms together cost at most $1.21(d_1+d_2)$.
+Compare one pair to the inverse of the other in reverse
+order. Their translated products differ by the chord of
+the loop on the translated double square, since all the
+connectors cancel. If $\bar y_p$ is the average energy of
+that loop then
+\[
+ |1-V_p|\le \sqrt{2\bar y_p}+
+           \sqrt{8\sum_{e\in p}m_e}+1.21\sum_{e\in p}d_e .
+\]
+For $s\le2$, $s\le a+b$ with all entries nonnegative,
+$s^2/2\le a^2+6b/5$. For $s>a$ use convexity of
+$s^2/2-6(s-a)/5$ between $a$ and two. Thus
+\begin{equation}\label{eq:bulk-facecharge}
+ y(V_p)\le 4\bar y_p+16\sum_{e\in p}m_e+
+                          1.452\sum_{e\in p}d_e .
+\end{equation}
+Tiling the double square gives the local upper bound
+$4\mathbb E\sum_{\rm tile}y(U_q)$ on $\bar y_p$. The sum
+of those bounds is $S$, because each fine face occurs four
+times before averaging.
+
+We describe the ordered-strip estimate used to eliminate
+$d_e$. Write the quaternion path at translation bit vector
+$\xi$ as the path at zero plus the increments from appending
+its bits in order. A bit along the link direction gives no
+increment. For bit $k$ transverse to direction $\mu$, at a
+fixed prefix $a$ of length $k$, the two-letter strip gives
+two increments by changing one square at a time. Each is a
+vector of length the corresponding fine plaquette chord,
+independent of later bits. This is just subtraction of the
+two ordered words with an intermediate path. Orientations and
+parallel transports are kept in the vectors.
+For rows $i=(k,a,t)$, $t=0,1$, set
+\[
+ B_{i\xi}=\mathbf1_{\{\xi_{<k}=a,\ \xi_k=1\}},\qquad
+ A_\mu=\tfrac1{16}(B-\bar B)(B-\bar B)^* ,
+\]
+where the mean is taken in each row. This is the Gram matrix
+for the variance of the path. Label row $i$ by $l(i)$, the
+unoriented plane and the base parity of the square at
+$a+t e_\mu$, padding $a$ by zeros. Form the nonnegative
+$96$ by $96$ matrix $K$ by accumulating $|(A_\mu)_{ij}|$
+at $(l(i),l(j))$ over all directions and row pairs.
+The exact stencil check uses $v_0=\mathbf1$ and
+$v_{r+1}=256K v_r+\mathbf1$ for $32$ steps. It gives
+$K v_{32}\le(91/50)v_{32}$, using integers only.
+For each pair of chords apply
+$2x_i x_j\le x_i^2v_{l(j)}/v_{l(i)}
+                 +x_j^2v_{l(i)}/v_{l(j)}$ with $v=v_{32}$.
+Each row visits every square of its parity exactly once as
+the coarse base varies. Thus the resulting local sums bounding
+$d_e$ have total at most $(91/50)\cdot 2 S$ coefficientwise.
+No assumption of independent paths was made. This absolute
+comparison is confined to the fixed list of strip incidences.
+
+Use these local bounds on the right of
+\eqref{eq:bulk-facecharge} to define $H_p$. Six faces meet
+an edge, and
+\[
+ 4S+16(6T/4)+1.452\cdot6\cdot(91/50)\cdot2S
+                         \le 35.75(S+T).
+\]
+This proves \eqref{eq:bulk-charges}. The positive test vector
+is computed by \path{transverse_variance} in the same finite
+certificate as the stationary bounds.
+
+
+\begin{lemma}[Uniform expansion at the identity exterior, analytic]
+\label{lem:bulk-forest}
+Use the two exact rooted trees and vary one final link in the
+thermal ball as in \eqref{eq:connected-price}. With
+$\sigma=11/400$ the following holds uniformly in $h\ge3$ at large
+$\beta$. Insert one factor $1+u_p(x_p)$ per selected face in
+the original posterior, with
+$\sup_{p,x}|u_p(x)|e^{-\sigma x}\le d$ on the actual range.
+For $d$ sufficiently small the readout-dependent log of this
+ratio has an absolutely convergent expansion in the $u_p$.
+Terms of total mark degree $k\ge1$ cost at most $(C d)^k$
+in the weighted row of \eqref{eq:connected-price}, after
+inversion onto distinct supports. A differentiated slot with
+the same bound costs at most an extra factor $k$.
+The sum of degrees at least two costs $O(d^2)$ including one
+such derivative. At degree one the background can be replaced
+by the rooted Gaussian and the linearized plaquette
+simultaneously at cost $o(d)$, even for varying measurable
+profiles in the stated weighted ball. Extend them by zero
+outside the actual energy range for this comparison.
+\end{lemma}
+
+\begin{proof}
+\emph{Local positive shares.}
+Use principal log coordinates $gX_i$ on all free links of
+the finest and middle trees with final field one. Each site
+index $i$ here denotes a free link. Write $Q=\frac12 X^*PX$
+for the quadratic part \eqref{eq:radial-form} at zero output
+and $E$ for the sum of the actual nonnegative classical costs
+including the factor $g^{-2}$. The latter uses both mismatches
+$4(|M|-\langle V,M\rangle)$ as well as the fine Wilson cost.
+First allocate one share per middle face,
+$E_p=\beta H_p/36$ and $Q_p$ its quadratic part, independently
+of which faces are to be changed. By \eqref{eq:bulk-charges}
+this leaves at least $1/144$ of every original cost, and
+$E_p\ge x_p/36$. Split the remaining costs into sums of
+nonnegative local terms $Q_i,E_i$ indexed by free links,
+with the same fractional assignments for both costs, bounded
+incidence and diameter, and a fixed $c>0$ such that
+\begin{equation}\label{eq:bulk-shares}
+ Q_i\ge c|X_i|^2,\qquad E_i\ge c|X_i|^2
+       \quad\text{on the principal domain}.
+\end{equation}
+
+Here is a local verification, including small path means.
+For a single block the internal links in a tree frame are
+within the sum of at most three plaquette chords of one.
+Adjacent transverse crossing links differ by at most their
+connecting plaquette chord plus the two internal chords.
+A path product on this edge consists of one crossing and one
+internal link because the connectors are tree paths. Hence all
+sixteen paths differ from any chosen one by a bounded sum of
+local plaquette chords, using the connected transverse cube.
+If that sum is small the average $M$ has norm at least $1/2$,
+and $|V-M/|M||^2=2(|M|-\langle V,M\rangle)/|M|$.
+Otherwise the same estimate of distance to the chosen path
+by a constant times the sum plus the square root of the mismatch
+holds by the diameter bound. This argument covers $M=0$.
+Taking the unshifted paths around a parent square shows that each
+parent plaquette chord is bounded by the local child plaquette
+chords and square roots of mismatches, by tiling its four
+squares. With the last field one, apply the first comparison
+to the middle links, then to the fine links. The log-to-chord
+factor is at most $\pi/2$. This gives a bounded neighborhood
+of cost terms witnessing each free link. Divide each term
+equally among the links it witnesses, assigning any unused
+nonconstant term to a link of its support. Bounded incidence
+and Cauchy--Schwarz give \eqref{eq:bulk-shares} for $E_i$.
+Scaling to zero gives the same inequality for $Q_i$.
+
+Absorb all constant factors. On the box $|gX_i|\le\pi$ the
+exact correction to the Gaussian is the product over link
+and face shares of
+\[
+ 1+v_i=e^{Q_i-E_i}J_i .
+\]
+Here $J_i$ includes the corresponding Haar factor for each
+link share and the assigned fractional powers of the ratios of normalized kernel peaks to the aligned
+peak. They are at most one by the radial integral and tend to
+one uniformly on compact thermal sets. Set $1+v_i=0$ if
+any coordinate in its support $S_i$ exits the box. This is
+an exact product representation on the full real space up
+to null boundary sets. By \eqref{eq:bulk-shares}, for every
+fixed $\epsilon>0$,
+\begin{equation}\label{eq:bulk-v}
+ |v_i|\le d_\beta\exp\left(Q_i-c|X_i|^2+
+                   \epsilon\sum_{k\in S_i}|X_k|^2\right),
+ \qquad d_\beta\longrightarrow0 .
+\end{equation}
+Indeed use convergence on compact sets, and bound the complement
+by twice the same exponential without the last summand. All
+supports have bounded size and there are only finitely many
+local stencils, including any identifications at small periods.
+
+\emph{Reserve in the determinant.}
+For a face share \eqref{eq:bulk-v} holds with $c=0$.
+Use the exact alternatives
+\[
+ (1+v_p)(1+u_p)=1+v_p+(1+v_p)u_p .
+\]
+They have the same enlarged support, including the marked face.
+The selected last term is bounded by $d e^{Q_p}$, since
+$\sigma<1/36$ and $E_p\ge x_p/36$ on the domain. Outside
+the support box it is zero. Only one alternative can be chosen
+per face. Thus each quadratic share is charged at most once.
+For the product expansion select a subset of link differences,
+one choice at each face and optionally one readout factor.
+The readout factor at the
+final link $\ell$ is
+\begin{equation}\label{eq:bulk-readout}
+ f_t=\exp\{4g^{-2}\langle \exp(gt)-1,M_\ell\rangle\}.
+\end{equation}
+Here $t$ is a color vector, using the quaternion exponential.
+For $|t|\le4$ complex its modulus is at most
+$C_\epsilon\exp(\epsilon\sum_{i\in S_\ell}|X_i|^2)$ since the
+imaginary quaternion part of the mean is bounded by a constant
+times $g\sum |X_i|$. Use a bounded-support extension in the
+same way. At the Gaussian limit this factor is
+$\exp(4t\cdot(SB)_\ell-2t\cdot t)$ in the notation of
+\eqref{eq:radial-form}.
+
+Group the selected factors into overlap components with disjoint
+supports. Within a component exclude selections repeating a
+face label. Between components disjointness already excludes
+these repetitions. On their union the positive exponent in these
+bounds is $\frac12 X^*T X$, with $T$ block diagonal in those
+components. Each $Q_i-c|X_i|^2$ is positive semidefinite.
+By adding omitted such terms and choosing $\epsilon$
+small using the incidence bounds, we obtain on the full space
+\[
+ 0\le \tfrac12 X^*TX\le Q-\tfrac c2\|X\|^2
+                    \le(1-\delta)Q
+\]
+for a fixed $\delta>0$ by the bounded upper norm of $P$.
+Consequently if $C_0$ is the marginal of $P^{-1}$ on the union,
+\begin{equation}\label{eq:bulk-schur}
+ T^{1/2} C_0 T^{1/2}\le(1-\delta)I.
+\end{equation}
+Use the norm of $T^{1/2}P^{-1/2}$, extending by zero outside
+the union. This step keeps the complement fields integrated.
+
+Weaken the cross-component covariances by the forest formula
+\cite[Theorems III.1 and IV.5]{abdesselam-rivasseau-forest}.
+At every path-minimum evaluation the multiplier is the average
+over thresholds in $[0,1]$ of the equal-component partitions
+obtained by retaining edges above threshold. Cutting a covariance
+to those partitions preserves upper and lower spectral bounds
+by compression. It preserves \eqref{eq:bulk-schur} too, because
+$T^{1/2}$ is block diagonal. This last assertion is important.
+A bound by absolute values of individual entries of the
+covariance would not give the needed reserve.
+
+At a weakened covariance $C'$ the real Gaussian integral with
+the envelope costs at most $\delta^{-b/2}$ on $b$ real coordinates
+by the determinant formula. For a small symmetric complex
+perturbation of operator norm $\delta_0$, the whitened inverse
+changes by at most $\delta/2$, and the modulus of the relative
+density normalizer is at most $2^b$, using the uniform lower
+bound on $C'$. Thus the cost is at most $C^b$, even on the
+complex disks used for the forest derivatives. This is
+exponential in the number of short factors selected. No large
+power of \eqref{eq:bulk-v} under an independent product Gaussian
+is required. Analyticity on these disks follows by domination.
+As in \eqref{eq:ym-warm-forest-connected-row}, one can extend
+smoothly from the compact forest evaluation set to the edge
+cube in finite volume.
+
+\emph{Summing the connected terms.}
+For precision, anchor a free link at the projection of its
+basepoint to the retained lattice. In tree frames $S=S_0$,
+$\|S_0\|\le1/2$ by Jensen and counting paths. Thus $P\le32I$
+and \eqref{eq:connected-tree} gives $P\ge I/65000$.
+The series for $P^{-1}$ in $I-P/32$ and its bounded range
+(at most four projected cells in the sup metric) give
+\[
+ \|(P^{-1})_{ik}\|\le65000\exp(-d(i,k)/10^7).
+\]
+There are at most $1100$ free links per projected cell. The
+covariance row with weight $e^{4\eta d}$ is therefore bounded.
+For each covariance edge choose one pair of physical endpoints.
+At an endpoint $i$ let $d_i$ count incidences. Use radius
+$\delta_0/(\max(d_i,d_k)\|(P^{-1})_{ik}\|)$ at a nonzero
+pair. The perturbation norm is at most $\delta_0$ by row
+and column sums. The derivative cost is bounded by
+$\prod_i d_i!$ times an exponential per edge and one
+covariance norm per edge, as in the proof of
+\eqref{eq:ym-warm-forest-connected-row}.
+
+For convenience the following quantitative version of the
+counting will also be used for fixed periods. Let $K_C\ge1$
+bound the weighted edge row including its derivative constant.
+Include the exponential cost in the number of real coordinates
+in individual factor weights, using the sum of support sizes.
+Pay $e^{2\eta}$ per unit of connecting length, including
+an internal tree for each short support with its anchor.
+A network through extra vertices costs at least half the
+minimum spanning-tree length on the required vertices, by
+doubling its edges and shortcutting. Include a further
+$e^{3a|S|}$ per support with $a=1/100$.
+If the resulting sum through any coordinate is at most $b$
+with $b\le a/2$ and $K_C b\le a/4$, the absolute log row
+through that coordinate is at most $b$.
+Indeed a rooted overlap tree consumes at most
+$e^{b|S|}$ for unordered children of a factor. For the
+covariance tree on overlap components with support $U$, ordering
+children at their physical attaching endpoints absorbs $d_i!$
+except for $k_i+1$ at the incoming endpoint with $k_i$
+children. Summing costs at most
+$(1-K_C b)^{-|U|-1}\le e^{a|U|}$. These two inductions leave
+$e^{a|U|}$ for the hard-core overlap condition on the resulting
+polymers, so the rooted logarithm bound follows from
+\cite[Theorem~1 and (5)]{ueltschi-cluster-expansions}.
+Empty supports contribute only scalar factors.
+This proves the assertion first with independent small
+multipliers for all factors. The exact finite product identity
+then gives its analytic log wherever these absolute bounds hold.
+
+\emph{Taking the readout.}
+Work initially at output one. Introduce $1+\xi f_t$ once in
+the product. The coefficient of $\xi$ in the log is the
+expectation of $f_t$ in the law with the selected marks, with
+its changed denominator. Only clusters containing that factor
+contribute. The value without marks converges uniformly to
+its Gaussian counterpart on the complex ball by
+\eqref{eq:bulk-v} and fixed-support dominated convergence.
+The latter is an exponential of a bounded quadratic, bounded
+away from zero. Divide by the zero-mark value. The resulting
+series has constant one and positive-degree absolute weighted
+sum below $1/2$ when the marks are sufficiently small,
+by first using the preceding row at a fixed small mark radius
+and then shrinking it. Take its logarithm by the ordinary
+power series. This gives exactly the log ratio at $t$ minus
+its value at zero. The tree weights multiply because every
+part has the same readout. The value at zero removed here is
+the vacuum term. The second derivative at zero is retained
+for $\Pi_\ell$.
+
+A monomial of total degree $k$ survives finite inversion
+precisely on its set of distinct mark labels. In particular
+$k\ge j$ on a set of size $j$. For any fixed link its degree
+$k$ sum is bounded by $(C d)^k$ after decreasing the working
+radius. Taking the maximum separately at each $j$ introduces
+at most $k$ choices of $j$, absorbed into the exponential.
+Cauchy estimates on a fixed smaller complex tube pay for the
+four readout derivatives. Indeed the scaled ordered
+multiplications followed by the thermal logarithm give analytic
+coordinates on a common tube converging with all derivatives
+to translations. The character subtraction has bounded
+scaled derivatives and its third and fourth derivatives tend
+to zero. Mark differentiation replaces one slot in the
+majorant. The bounds also allow one or more distinguished
+marks of other sizes by multilinearity.
+
+At degree one any cluster with a separate background
+difference costs an additional $O(d_\beta)$ by the same
+scaling argument. In the marked factor itself $1+v_p$ tends
+to one on compact sets. Its tails are uniformly integrable
+by \eqref{eq:bulk-schur}, with the same reserve after dividing
+by $d$. For comparison with the unmodified Gaussian integrand
+one also uses the linearized bound $x_p^{\rm lin}\le36 Q_p$
+for the limiting substitution.
+For the remaining Gaussian integral the single middle face
+has a free edge, because a tree cannot contain its cycle.
+On compact field sets replace that three-vector by the oriented
+quaternion chord coordinate
+$2\sin(|v|/2)v/(g|v|)$ where $v$ is the principal log of
+the face. Its squared length is exactly $2x$. The substitution
+is invertible on bounded sets for small $g$, and converges
+in $C^1$ to the corresponding linear curl substitution with
+unit absolute Jacobian. Thus even a varying measurable divided
+profile is tested against densities converging in weighted
+$L^1$ on fixed neighborhoods. Use smooth cutoffs followed
+by the Gaussian envelope for the complement. The eigenvalue
+bounds on the free covariance make this uniform in the period.
+The readout converges in the same integrals. For distant faces
+the rooted argument at twice the rate leaves a summable tail,
+so localization followed by the compact comparison has error
+$o(d)$ in the full row. This proves the lemma.
+\end{proof}
+
+
+\subsection{The gain and the order of the quantifiers}\label{sec:bulk-price}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bulk-gain}]
+We first prove \eqref{eq:bulk-all}. By
+Proposition~\ref{prop:history-marginal} and analyticity, $I(R)>0$
+at large $\beta$. Indeed a vanishing price would make the
+restriction to a one-parameter subgroup quadratic on the thermal
+interval and its jet at zero already vanishes through order eight.
+Taylor's formula along this ray bounds $|R|$ on the tested ball
+by $I(R)(2+o(1))^4/(16\cdot24)<I(R)/22$.
+More precisely the same bound at energy $x$ on the ball is
+$I(R)(2+o(1))^2 x^2/(16\cdot24)$, with the factor in
+parentheses tending to two from the angle-to-chord conversion.
+We show below that $I(R)<1$ uniformly at large coupling.
+Thus $F_m=R$ throughout the thermal ball with room at its
+outer boundary. The functions need only be defined on
+$x\ge0$. At zero use their common germ from the right.
+This proves the input identity.
+
+\paragraph{The linear row.}
+For a real radial profile bounded by $w(x)$ take the fourth
+directional derivative of its Gaussian convolution at mean length
+$r\le0.34$ and variance $v$. It is the integral against
+$H_4(Z)/v^2$, where $H_4(Z)=Z^4-6Z^2+3$ and $Z$ is the
+corresponding centered standard component. The constant in $w$
+costs $\sqrt{24}/(22v^2)$ by Cauchy--Schwarz. For the other term
+use $|H_4|\le H_4+12$ and \eqref{eq:connected-heat}, whose value
+is at most $1861$ and whose fourth derivative has norm at most
+$16200$. After multiplication by $b_p^4$, summation with the
+distance weights and pricing the third derivative by evenness,
+the bound is
+\begin{equation}\label{eq:bulk-heat-row}
+ 32\left(
+ \frac{4.9}{22}\cdot .16^2\cdot .82+
+ \frac{16200+12\cdot1861/1.15^2}{500000}\cdot .17^2\cdot .97^2
+ \right)<.21 .
+\end{equation}
+This uses the real symmetric tensor argument preceding
+\eqref{eq:radial-smooth}. Uniform Gaussian domination gives
+a bound $<.22$ for $w(x)e^{\rho x}$ by taking $\rho>0$
+sufficiently small. Choose it also below $10^{-4}$ in
+Lemma~\ref{lem:bulk-forest}, and small enough for the finite
+Gaussian estimates below. All choices precede $\beta,h$ and
+the thermal frames.
+
+\paragraph{Growing sides without a coupling restriction.}
+Along every joint sequence $h,\beta\to\infty$ we have $\Omega\to0$.
+Indeed Lemma~\ref{lem:radial-prior} gives a linear limiting
+log profile on compact sets, and
+$|R|\le C(1+x^4)$ globally by Section~\ref{sec:signed-completion}.
+For $F=F_m$ we have $|F|\le m w(x)e^{\rho x}$ and $F\le x/40$.
+Apply Lemma~\ref{lem:bulk-forest} with $u=e^{zF}-1$.
+The weighted size and that of $\partial_z u$ are $O(m)$.
+At degree one $\partial_z u=F+O(F^2)$ in the sense that
+$|\partial_z u-F|\le e^{x/40} F^2$. The error costs $O(m^2)$.
+The comparison and \eqref{eq:bulk-heat-row} therefore bound the
+whole derivative sum by $(.22+o(1))m$. Only the value bound
+on the divided profile is needed. The vacuum subtraction was
+made by taking the readout ratio, and the kinetic subtraction
+has zero limiting third and fourth thermal derivatives. Integration
+from zero proves the finite-change estimate.
+
+\paragraph{Fixed periods.}
+We include the constants to justify the uniform quantifier down
+to $h=3$. At any fixed $h$ the Gaussian comparison holds for
+all finitely many sets. This follows either from the positive
+shares \eqref{eq:bulk-shares} by direct domination in finite
+dimension, or from the cap argument for the posterior. In
+particular $F_m\le x/40$ and the positive shares leave
+a fixed Gaussian reserve even with the differentiated
+polynomials, since $|F_m|\le |R|$. Convergence of $m$
+follows from compact convergence and the exponential weight.
+The limiting $I$ is positive because the law in
+\eqref{eq:connected-profile} has positive variance, and its
+log moment generating function cannot be a polynomial of
+degree at most four since it grows at most linearly on both
+real half-lines. Thus division by $m$ in the fixed-period
+comparison is legitimate.
+
+Let $\delta=(2h)^{-4}$ as before. In the fixed-period limit,
+\begin{equation}\label{eq:bulk-fixed}
+ 0<I\le\Omega\le1000\delta^5,\qquad
+ n=6/\delta,\qquad nm<2.2\cdot10^{-9},\quad
+ n^2m<1.66\cdot10^{-5},
+\end{equation}
+where $n$ counts the faces. For a variable in $[0,1]$ its
+fifth cumulant under any tilt is bounded in absolute value
+by $s+10s^2\le.875$ for variance $s\le1/4$, using centered
+moments. Thus $|R_\infty|\le.875(\delta/\nu^2)^5x^5/120$.
+Also $\nu\ge1.15$ by dropping the last observation in the
+Gaussian variance bound \eqref{eq:connected-stencil}. For
+$0\le x\le2$ the variance of $Z_\delta$ at the corresponding
+tilt is below $.07$ by testing about $1/3$, using
+$|Z_\delta-Z_0|\le\delta$, the second moment about that point
+$1/15$ for $Z_0$ and the density ratio at most
+$(1+\delta)e^{2\delta}$. This reduces $.875$ to $.15$ in the
+Taylor bounds through four derivatives on that interval.
+All chain-rule factors of $x=|t|^2/2$ are bounded by their
+axial positive counterparts, so
+$I\le1105920\cdot.15(\delta/\nu^2)^5/120$.
+These estimates give \eqref{eq:bulk-fixed} and complete also
+the uniform input check by subsequences.
+
+For $h\le10^{16}$ the tree weight of \emph{any} subset is
+below two by $\eta<10^{-90}$ and $\tau\le(n+1)h$.
+We bound the entire error beyond the linear row directly.
+For a complex displacement of radius one along a real unit
+direction from the ball of radius two the Gaussian expectation
+is bounded in modulus by $e^2$ times the absolute expectation
+at its real part. Indeed the free-link Gaussian mean shift
+per unit has squared precision norm at most four by
+\eqref{eq:radial-form}. The real face mean length is then at most
+$.51$. Write $W=w(x)e^{(\rho+1/40)x}$. Then
+\[
+ \mathbb E W\le .065,\qquad
+ \|W\|_2\le .17,\qquad
+ \mathbb E\prod_{p\in A} W_p\le20^{|A|}.
+\]
+For the first two use the noncentral Gaussian moment formula
+\[
+ \mathbb E\,x^k=\sum_{j=0}^k\binom{k}{j}
+    (r^2/2)^j v^{k-j}\prod_{i=j}^{k-1}(i+3/2),
+\]
+and complete the square with exponent $s x$,
+$s=.0251,.0502$, respectively. Replace $r,v$ by $r/D,v/D$,
+$D=1-sv$, and multiply by $D^{-3/2}\exp(sr^2/(2D))$.
+Use $r=.51$, $v=1.38$. For the third use $W\le2e^{.15x}$
+and the determinant formula with covariance at most $5I$ by
+\eqref{eq:radial-form}. The determinant per face costs at most
+eight, and the mean costs at most
+$\exp(.15\cdot.51^2/(2\cdot.25))$ per face.
+
+Here are explicit bounds for the log series. In the expansion
+of $\mathbb E\prod(1+u_p)$ put $d=nm$. Both $|u_p|$ and
+$|\partial_z u_p|$ are bounded by $m W_p$. The absolute sum
+for singletons costs $.52d$, and for pairs at most
+$8\cdot.17^2 d^2/2$ by Cauchy--Schwarz. These prices
+include the complex displacement and allow one specified
+differentiated slot. At all orders $k\ge1$ a cruder bound is
+$8(20d)^k$. In the log the differentiated terms of degree two
+therefore cost at most $(8\cdot.17^2+.52^2)d^2$.
+For degree $k\ge3$ sum over compositions into nonempty
+subproducts and the position of the derivative, giving
+$k(180d)^k$. Their sum is below $.05d^2$ by
+\eqref{eq:bulk-fixed}. The degree-one replacement of
+$\partial_z u$ by $F$ costs at most
+$8\cdot.17^2 n m^2$. These bounds count ordered choices
+of labels with a majorant independent of the output link.
+Consequently grouping by distinct support and taking the
+maximum separately in each order preserves the bound. The
+total error after the tree weight and Cauchy differentiation
+is at most
+\[
+ 2(8\cdot 3!+16\cdot4!)\, .8\,d^2<.012m .
+\]
+This leaves strict slack below $m/4$.
+
+For larger fixed periods the following crude uniform numbers
+suffice. Apply the Gaussian forest argument of
+Lemma~\ref{lem:bulk-forest} without background factors. At any
+real weakening the selected curl covariance still has norm at
+most five, since each curl lies in one component. On the complex
+edge disks take $\delta_0=1/128$. The whitened perturbation
+has norm at most $1/4$ and rank at most six per edge. The
+$L^2$ density estimate in the proof of
+\eqref{eq:ym-warm-forest-connected-row} costs at most $2^6$
+per edge. Thus $K_C\le10^{55}$ by the displayed inverse decay
+and cell count, including $64 e^2/\delta_0$ per edge. For
+example sum the scalar exponentials using
+$d_\infty\ge d_1/4$ and the one-dimensional geometric series.
+
+By H\"older the $L^2$ norm of the other factors together costs
+at most $10^7m$ per mark and $10^{40}$ for the readout on
+$|t|\le3$. Indeed $W\le10^6 e^{.15x/4}$, so for the fourth
+powers use the same determinant bound at zero mean. The
+Gaussian linear part of the readout has variance at most
+$4|t|^2$ by the last square of the precision. Multiply the
+marks and their differentiated slots by $10^{-75}/m$ and
+the readout by $10^{-110}$. Each free coordinate has at most
+six incident face factors, each of size at most four links.
+The readout has at most $32$ links. With the internal weights
+of the lemma the row is below $10^{-61}$, which meets both
+smallness conditions. Extracting the readout coefficient costs
+at most $32\cdot10^{110}$ times this row, and its zero-mark
+Gaussian expectation has modulus at least $e^{-18}$ by the
+quadratic formula. Thus after scaling the marks instead by
+$10^{-139}/m$ the positive-degree absolute sum after division
+is below $1/2$. Taking the log, undoing the scale, allowing
+$k$ differentiated slots and $k$ support sizes at degree $k$,
+and using the same readout Cauchy bound costs at most
+$10^{284}m^2$ from degree two onwards. The linear replacement
+error obeys the same bound, using $\partial_z u-F$ as one
+mark with fourth norm bounded by $10^{17}m^2$ under the same
+determinant calculation (use
+$w^2 e^{(.025+2\rho)x}\le10^{16}e^{.15x/4}$).
+Here $m\le1000(2h)^{-20}$, so both costs together are below
+$.001m$. This proves the fixed-period claim. If a common
+threshold failed, a violating sequence would have either a
+fixed or a growing subsequence of sides. This proves
+\eqref{eq:bulk-all} with the asserted order of quantifiers.
+
+
+\paragraph{The actual positive tilt.}
+Now impose \eqref{eq:bulk-window}. By \eqref{eq:bulk-main},
+$\Omega=I(R)$ eventually. In fact on $[0,K\log L]$ the
+additional supremum divided by $g^8$ is bounded above by
+$500000\cdot.00396+o(1)$, strictly below
+$1105920\cdot.00382$. On the rest use $C(1+x^4)$ and take
+$K$ large after $\rho$ is fixed. The same argument gives the
+bound $O(g^8)$ for $|R|e^{-\rho x}$.
+We can use significantly larger exponents than $\rho$ for
+the positive part of the tilt. On every fixed range $y\ge c>0$,
+the compact trial in \eqref{eq:bulk-trial} gives
+$a_p(\beta y)\le\beta U(\theta^2)+O(L^4\log\beta)$ uniformly.
+By \eqref{eq:bulk-p4} the polynomial error after division by
+$\beta$ is $o(1)y$. Now $U-P_*\le P_*/2-y/1000\le.646y$
+on the whole interval, and \eqref{eq:bulk-interior} gives the
+stronger bound through $y=1.3$. For smaller $y$ apply
+\eqref{eq:bulk-middle} with a small fixed $\epsilon$ and take
+$K$ large enough to absorb the logarithmic term at $x\ge K\log L$.
+For $x\le K\log L$ use \eqref{eq:bulk-main} and its compact
+derivative estimate at zero. Thus, eventually,
+\begin{equation}\label{eq:bulk-rawsize}
+ R^+\le .65x,\qquad
+ R^+\le x/40\quad\text{if }0\le x\le1.3\beta .
+\end{equation}
+For $0\le z\le z_0=1/24$, $\rho+.65z<11/400$,
+so both $e^{zR}-1$ and $R e^{zR}$ are admissible with
+$d=O(g^8)$ in Lemma~\ref{lem:bulk-forest}. The same holds for
+$F_m$ throughout $0\le z\le1$. In the derivative slot the
+limiting linear response after division by $g^8$ is the
+convolution of $c_{p,5}x^5$, with negative sign in the log cost.
+The comparison is uniform in $z$ by
+domination. Thus the sum divided by $I(R)$ has limsup at most
+\begin{equation}\label{eq:bulk-ratio}
+ \frac{15000\cdot .00396}{1105920\cdot .00382}<\frac1{64}
+\end{equation}
+by the calculation following \eqref{eq:connected-heat}.
+At least one fourth derivative is nonzero by that formula and
+the nonzero forcing response proved in
+Proposition~\ref{prop:radial-debit}. In more spatial detail the
+leading derivative profile at face $p$ is the negative of
+$c_{p,5}$ times \eqref{eq:connected-heat} at $r=|b_p t|$,
+with its constant and quadratic terms removed. Higher connected
+orders are $o(g^8)$ in this sum.
+
+For the unrestricted $z$ calculation we now compare $F_m$
+directly with $R$ on sets of size at most three. By
+\eqref{eq:bulk-rawsize} they differ only if some
+$x_p>1.3\beta$. From the same trial and
+\eqref{eq:bulk-trial}, for $c=1/4000$,
+\begin{equation}\label{eq:bulk-moment}
+ 2a_p(x)-3P_{4,p}(x)+3cx\le O(L^4\log\beta),\qquad
+ \mathbb E_{W_1} e^{3(R_p+cx_p)}
+                   \le \exp(O(L^4\log\beta)).
+\end{equation}
+The second inequality integrates the first with the actual
+marginal, using $P_L(0)=O(g^{-3})$. To include inactive or
+fractionally changed tags, one needs the same estimate with
+$R_p^+$ replacing $R_p$. Here is an explicit way to supply
+the additional tail at a possibly smaller $c$.
+On a fixed box containing the four paths, all plaquette
+chords small imply that in a local tree frame the paths are
+within a constant times their sum of one. As in
+\eqref{eq:bulk-shares} the four actual middle links are
+then close to one up to their mismatch square roots. The
+complement is covered by the same estimate using the group
+diameter. Hence $y(V_p)\le C\mathcal S$ for every constrained
+field. The small-ball partition bound gives
+$\mathbb E_{W_1}e^{3cx_p}\le e^{O(L^4\log\beta)}$ after
+decreasing $c$. This proves the assertion for the positive
+part by adding the two bounds.
+
+For $|S|\le3$ use
+$\exp(\sum_{p\in S} f_p)\le1+\sum_{p\in S}\exp(3f_p)$,
+with $f_p=R_p^++cx_p$. If any member exceeds
+$1.3\beta$ in energy the gain is
+$e^{-1.3c\beta}$. Passing from $W_1$ to the posterior
+at identity costs at most $\exp(O(L^4\log\beta))$ by the
+upper bound on normalized kernels and small balls in the
+two-level denominator. The complex readout costs at most
+$e^{C/g}$ by \eqref{eq:bulk-readout} and one mark derivative
+costs a polynomial. The resulting error is exponentially small
+in $\beta$, also after summing all triples, weighting by
+$e^{3\eta h}$ and inverting their subsets. The restricted
+partition ratios on the thermal tube are bounded away from
+zero for these sets, by the expansion or directly by the
+Gaussian comparison. Thus the error estimate passes to their
+logs and derivatives. This gives \eqref{eq:bulk-ratio} also
+for the second supremum in \eqref{eq:bulk-unlimited}.
+Integrating the derivative completes the proof.
+\end{proof}
+
+\subsection{The cost of restoring the large fields}\label{sec:bulk-debit}
+
+For $m=\Omega$ write $F=\min(x/40,R)$, $G=(R-x/40)_+$.
+The clipping leaves no opposite Taylor coefficient in the
+retained interaction. On $x\le1$ it is inactive, and on
+$x\ge1$ a positive excess requires $R\ge1/40$. Thus
+\[
+ 0\le G\le40|R|^2\le
+          40\Omega^2w(x)^2e^{2\rho x}.
+\]
+In particular the weighted size of $G e^{zF}$ is
+$O(\Omega^2)$ in Lemma~\ref{lem:bulk-forest}. For growing
+$h,\beta$, a distinguished insertion of $G$ into the
+interpolated law of $zF$ costs $O(\Omega^2)$ in the connected
+derivative row. More explicitly this is the derivative at
+$\lambda=0$ of $J_{zF+\lambda G}$, summed with the same
+weights and prices. Replace one slot by $G e^{zF}$ and
+use the differentiated expansion. Even the whole change
+$J_{zF-\lambda G}-J_{zF}$ for $0\le\lambda\le1$ costs
+$O(\lambda\Omega^2)$ since $\exp(-\lambda G)\le1$.
+For any prescribed finite number $k$ of positive derivatives at
+zero the corresponding price is $O_k(\Omega^{2k})$ if $\rho$
+is chosen small enough for $2k\rho+1/40<\sigma$. Indeed coincident
+derivatives give $G^l e^{zF}$ and separate slots multiply the
+prices. These estimates concern the readout response. The
+vacuum price per incident root follows from the same
+undifferentiated expansion, with no small price asserted for
+its unnormalized sum over the volume.
+For $m=I$ if $\Omega>I$ there is the additional clipped,
+possibly signed term in \eqref{eq:bulk-limiter}. It costs
+at most $2\Omega w(x)e^{\rho x}$ pointwise, without the
+quadratic improvement. On \eqref{eq:bulk-window} both
+prescriptions coincide. There $G$ is supported on $x>1.3\beta$
+and grows at most polynomially in $\beta$. The same insertion
+and damping prices are then exponentially small in $\beta$
+at each fixed order since $\sigma-1/40>0$. This last conclusion
+uses the actual tilted conditional law through the expansion,
+including its denominator.
+
+\paragraph{The missing signed test.}
+For either choice, put
+\[
+ dP^{A}_{V,zF}=
+ \frac{\exp(z\sum_{p\in A} F_p)\,dP_V}
+      {P_V\exp(z\sum_{p\in A}F_p)},\qquad
+ D_z(A)=-\log P^{A}_{V,zF}\exp\left(z\sum_{p\in A}G_p\right).
+\]
+Retaining the original $W_1$ and the complete normalized
+second kernel in $P_V$ gives exactly
+\begin{equation}\label{eq:bulk-restore}
+ J_{zR}(S)=J_{zF}(S)+
+       \sum_{A\subseteq S}(-1)^{|S|-|A|}D_z(A).
+\end{equation}
+In particular the unprojected constant and quadratic derivatives
+of \emph{both} terms must be included in the running vacuum
+and kinetic budgets. The retained middle interaction is
+$-\log W_1-\sum_p a_p+\sum_p(P_{4,p}+G_p)$, with the original
+vacuum convention, when all $F_p$ are removed. This equality
+retains the mixed interactions, the path order and winding
+information in $W_1$.
+
+For $m=I$ a sufficient additional price on the inverted $D_z$
+at all periods is $11z I/512$ in the sum of
+\eqref{eq:connected-price}. On the bulk sequence we can be
+more specific. For $z>z_0$ it suffices to prove
+\begin{equation}\label{eq:bulk-missing}
+ \sum_{j\ge4} C_j(zR)\le
+              z(139/512-1/64)\,I(R).
+\end{equation}
+One can also subtract the already bounded $j\ge4$ contribution
+of $F$, which is $O(z^2 I^2)$ there, and seek the balance on
+the inverted restoration alone. The extra positive exponent
+in \eqref{eq:bulk-restore} is essential. The damping estimate
+and estimates of any fixed number of insertions do not give
+this exponential bound. The first order beyond the third-moment
+argument is four. Its direct marginal test would require
+$3a_p-4P_{4,p}$ to have a negative linear margin away from zero.
+The upper trial just proved leaves a positive allowance at
+$\theta=\pi$ in that test. The sign of $3a_p-4P_{4,p}$ there remains undetermined.
+
+\paragraph{A collective diagnostic.}
+A useful competing field on the actual middle torus is
+\[
+ V_\mu(X)=\exp\left(n\,(-1)^{\sum_i X_i}s_\mu\pi/4\right),
+ \qquad s=(1,1,-1,-1).
+\]
+Each mixed-sign plane has holonomy $-1$ and each other plane
+has holonomy one, by taking the four signed angles. Every
+two-link middle product is one. Connectors agree at translates
+by two, so the final path means are exactly one. With fine
+field one the mismatch cost per affected face is
+$4-2\sqrt2$. If the minimum over the four planes of
+$R_p(2\beta)/\beta$ were larger than this by a fixed margin
+on \eqref{eq:bulk-window}, the vacuum log cost for their
+simultaneous removal at identity would be negative of order
+at least $\beta$ times their number. Indeed take shrinking
+product balls about the trial. Their log cost and all peak
+normalizers are $O(L^4\log\beta)$. The logarithm of the
+marginal varies by at most $4\beta$ times the change of
+target chord, by solving for the last middle link. The
+polynomial has bounded derivative in $y$ after division by
+$\beta$ by \eqref{eq:bulk-p4}. This proves the conditional
+statement. It gives no violation after subtraction of the
+vacuum and kinetic terms.
+
+The numerical part of \path{averaged_bulk.py} evaluates
+the stationary series on periodic sides $8,12,16$ for all
+planes. For plane $01$ it gives respectively
+$.00390285,.00389757,.00389674$. At angle $\pi$, a periodic
+commuting trial approaches a cost near $3.875$.
+A separate open-box minimization uses unconstrained fine
+SU(2) links in stereographic coordinates and fixes the four
+middle targets to signed quarter angles with product $-1$.
+This choice represents all such targets by endpoint gauge
+rotations. It evaluates all ordered paths, their norms and
+the full Wilson cost. On sides $4,6,8$ the trial costs are
+$3.4770,3.8186,3.8609$ to four decimals, with Euclidean
+gradient norms below $2\cdot10^{-6}$ from both starts.
+The finite computations are recorded in
+\path{averaged_bulk_results.json}. These are upper trials
+for different finite problems. They cannot establish a
+lower bound on the antipodal cost or exclude a better
+noncommuting lift.
+
+\paragraph{Scope and verification.}
+The calculation identifies a bulk term and an actual gain
+before any possible weak-to-strong transition. A bounded
+change agreeing with the measured remainder near the identity
+survives the sum over all connected orders uniformly in
+volume. For the unmodified change the result reaches all
+orders on an initial interpolation interval and reaches the
+third order on the whole interval in \eqref{eq:bulk-window}.
+It does not settle \eqref{eq:bulk-missing}. Nor does it
+control the full tensor norm on different retained links, the
+flow of the kinetic coefficient, a repeatable weak-coupling
+step, crossover, or a continuum mass gap.
+
+In \ymlean{WilsonBulkResponse}, \path{hodge_interval},
+\path{angle_reversion}, \path{stationary_substitution},
+\path{stationary_tenth} and \path{bulk_sign} check the
+projection identity, finite jets and sign implications.
+\path{three_clearance}, \path{three_moment} and
+\path{small_support_tail} check the scalar margin and
+small-support integral estimates with their moment and
+density hypotheses. \path{interior_clearance} checks the
+interior margin from the angle bound. \path{pair_variance},
+\path{face_charge}, \path{weighted_variance} and
+\path{global_charge} prove the scalar and weighted incidence
+estimates from their stated hypotheses. \path{forest_bound} proves preservation
+of the signed quadratic bound for every ultrametric
+similarity. \path{envelope_row} and
+\path{simultaneous_budget} prove the price implications.
+\path{retained_debit}, \path{restore_partition} and
+\path{connected_restoration} check the debit and the
+normalized Wilson identity \eqref{eq:bulk-restore}.
+The finite arrays and series inequalities use the separate
+integer and rational certificate. The gauge constructions,
+joint asymptotic expansion, connected summation and lattice
+theorems here are analytic arguments.
 
 \end{document}
