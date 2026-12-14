@@ -248,4 +248,18 @@ theorem cut_decay (F : ℕ → ℝ) {k : ℕ} {a : ℝ} (ha : 0 ≤ a)
     rw [div_mul_eq_mul_div,le_div_iff₀ (by positivity)]
     linarith only [hcut (k+12*n) (by omega)]
 
+
+
+/-- The order-four budget cannot pay for three independent exceptional
+means. Here S is the fine action in the two cells incident to the link. -/
+theorem local_exception {S r m : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) (hm : m = 2*r)
+    (hd : 1-r^2 ≤ 58/100*S) : 50/29 ≤ S + 4*m := by
+  nlinarith only [hr.1,hr.2,hm,hd]
+
+theorem exception_overlap {M E B S r m : ℝ}
+    (hM : M ≤ 129/100) (hc : E ≤ 4*M) (hb : 3*M ≤ B)
+    (hr : r ∈ Set.Icc (0:ℝ) 1) (hm : m = 2*r)
+    (hd : 1-r^2 ≤ 58/100*S) : E < B + (S + 4*m) := by
+  linarith only [hM,hc,hb,local_exception hr hm hd]
+
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior

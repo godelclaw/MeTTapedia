@@ -622,6 +622,99 @@ bcaddCAB
 ]
 
 
+# Single-link version. Weights can now be reused at distinct squares
+# in the same parity class; the comparison is on the incident cells.
+EDGE_GRAPHS = [
+    ("""
+aa daaD caaC cdaaDC baaB bdaaDB bcaaCB bcdaaDCB adaaDA acaaCA acdaaDCA abaaBA abdaaDBA
+abcaaCBA abcdaaDCBA abaB acaC adaD dabaBD cdaDaC cabaBC cadaDC cbdBaaDC cdbaBaDC cdabaBDC
+cdaabDBC bacaCB dbaaDB bdBabaDB bdaaBD bdaacDCB cbaaCB bcadaDCB bcaaBC cbdaaDCB bdcaaDCB
+bcdaaDBC adbaBaDA adcaCaDA adacaCDA adaacDCA acbaBaCA acdaDaCA adcaaDCA abcaCaBA abdaDaBA
+abadaDBA adbaaDBA abdaaBDA acbaaCBA abcaaBCA abcdaDaCBA abcdaaCDBA abcaCB adbaBD bdBabaBD
+dabaDB bcBabaBC cabaCB cbdaBaDC cdbaaBDC cdabaDBC bacdaDCB bdacaDCB cbdaaDBC abdaBaDA adbaaBDA
+adcaaCDA adacaDCA abcaBaCA acbaaBCA abcdaDCaBA abcdaCaDBA abcdaDCB cbdaaBDC cdbaaDBC badcaDCB
+abcdaCDaBA
+""", """
+43,67,37316 41,70,64515 71,77,43363 5,27,31307 14,51,100000 7,32,100000 12,48,62879 2,19,49999
+72,77,37799 3,25,26255 8,37,42494 50,70,25691 47,66,37120 26,53,25896 48,66,26560 41,69,37154
+12,46,50000 32,62,48230 30,63,100000 63,76,100000 62,76,100000 2,21,35128 12,47,36719
+9,41,57470 3,21,50000 11,44,23947 49,70,35484 14,52,100000 4,15,35002 71,73,54578 13,44,34779
+18,55,37384 11,45,49999 10,42,100000 2,20,42529 50,69,35484 8,17,41779 35,63,100000
+33,57,50000 15,53,76052 23,60,25000 27,56,31307 13,50,64515 8,40,31341 28,56,31307 6,31,26917
+2,16,100000 59,74,24999 6,33,26917 18,54,64231 64,74,47488 9,42,29743 3,23,25000 3,24,25000
+48,65,37120 3,19,35128 51,71,65220 53,73,49583 18,56,62568 44,71,50416 0,15,100000 20,58,26917
+7,34,23082 12,45,31100 7,36,23082 7,35,100000 1,18,57505 37,54,58220 20,57,26917 13,49,37154
+37,66,62879 9,16,100000 0,16,100000 5,30,56636 25,61,25000 3,22,26255 0,17,100000 60,75,26255
+1,17,35768 61,75,25000 64,75,47488 62,73,39101 5,28,31307 6,26,51769 43,68,62064 11,46,31100
+8,38,37935 40,68,31341 34,64,23082 5,29,37431 31,58,49999 22,59,24999 24,60,25000 36,64,23082
+38,67,37316 29,55,37384 39,68,31341 11,15,45421 52,72,100000 60,74,26255 10,43,100000
+8,39,31341 37,65,36719
+"""),
+    ("""
+bb dbbD cbbC cdbbDC bdbbDB bcbbCB bcdbbDCB abbA adbbDA acbbCA acdbbDCA abdbbDBA abcbbCBA
+abcdbbDCBA abAb bcbC bdbD adAbbD dbabAD cbabAC cbdbDC cbbaCA cadAbbDC cdabAbDC cdbabADC
+bcdCbbDB bdbcbCDB bdbbcDCB bdbbDaBA bcdbDbCB bcbabACB bcbbaCAB bdcbbDCB bcdbbCDB bcdbbDBC
+abcbCA abdbDA dabbDA adbAbaDA adbbbDBA cabbCA acAbabCA acdbbCDA acdbbDAC bacbbCBA abcbdbDCBA
+abcdbDbCBA abcdbbCDBA bcdbDC adbAbD adAbbaDA dbabDA dbbabDBA dbbbDaBA cbabCA cadbAbDC cdabbADC
+bcdbCbDB bdcbbCDB bdbcbDCB bdbbaDBA bcbabCAB abcdCbDA abdcbCDA dabbbDBA acbdbCDA acdbbCAD
+acdbbADC bacbbCAB abcdbCbDBA abcdbbCBDA bdbabDBA dbabbDBA dbbbaDBA cadbbADC bcabbCAB abcdbCDA
+acdbbACD
+""", """
+31,61,50000 32,58,24470 17,50,20632 3,24,37540 56,74,37563 42,65,100000 68,75,100000
+5,30,50000 4,27,24470 39,64,41312 6,32,66714 2,15,48963 9,40,23829 12,44,24635 0,16,100000
+28,53,35673 52,71,35673 1,16,28652 4,25,33285 2,19,26523 3,22,31218 69,76,31385 13,47,100000
+4,28,42069 27,59,24609 8,38,35152 7,14,100000 22,55,31218 6,29,49999 13,45,49999 3,23,31218
+67,74,52340 33,57,33247 3,20,100000 43,67,100000 38,50,17580 0,15,100000 40,54,50000
+55,74,62459 41,54,23829 7,36,100000 26,58,24609 20,48,51036 44,68,57930 10,42,100000
+11,39,63659 12,46,50000 9,35,50620 52,73,49999 25,57,33247 66,77,100000 30,61,50000
+29,48,41669 32,59,42143 21,54,26523 5,15,16660 2,21,29666 24,56,37563 23,55,31218 62,76,50000
+7,35,100000 17,49,17580 61,75,46952 13,46,49999 64,72,41309 19,54,29666 53,73,49999
+34,48,50000 42,66,31110 1,18,23535 8,36,36340 38,49,20632 18,51,27624 36,62,50000 47,69,49999
+60,71,50000 67,77,100000 8,37,23535 37,51,23529 52,72,41312 0,14,75364 6,34,41669 26,59,17730
+5,31,49999 12,45,50000 10,43,40667 4,16,100000 47,70,31385 9,41,49999 65,76,49379 6,33,33329
+63,76,50000 12,35,100000 36,63,50000 11,36,37228 4,26,42143 70,76,50000 1,17,35152
+15,48,100000 28,60,50000
+"""),
+    ("""
+cc dccD cdccDC bccB bdccDB bcdccDCB accA adccDA acdccDCA abccBA abdccDBA abcdccDCBA acAc bcBc
+cbcB cdcD adAccD bdBccD ccdcDC cdcacADC abAccB bcdcDB bccaBA badAccDB bdacAcDB bdcacADB bdccBD
+bcdccDBC abcBcA acbcBA acdcDA adbcBcDA adcbcBDA adccAD adcccDCA cadccDCA baccBA abAcacBA
+abcAcaBA abcdcDBA adbccDBA abdccBDA abccdcDCBA adcAcD bdcBcD bdBcbcBD cdaccADC abAccaBA
+bacAcaBA bcacBA badcAcDB bdaccADB bdcacDAB bdcccBCD bdcccDBC adbccBDA cadccDAC bdaccDBA
+dabccDBA abdccBAD abdccADB cdaccDAC badccADB bdaccDAB bdcccBDC dbaccDBA abdccABD
+""", """
+27,54,44788 10,41,100000 3,13,50000 8,34,100000 4,25,60814 9,36,37145 7,33,58012 7,34,4108
+37,47,25000 3,21,100000 9,37,25000 60,62,25709 3,22,37724 22,48,24999 58,65,100000 23,50,19591
+10,40,61117 2,19,100000 0,14,50000 56,61,100000 11,42,57285 25,52,54770 3,20,37145
+54,64,100000 35,56,100000 17,45,50000 33,43,66352 5,27,100000 2,15,29543 9,42,38417
+16,43,100000 57,65,72400 6,29,50000 1,16,59510 26,45,49999 52,63,26452 50,62,39185 31,55,49999
+10,39,100000 9,28,49999 6,12,100000 6,30,100000 0,18,28028 11,39,61582 2,18,51037 19,46,33647
+8,35,17027 9,39,42714 17,44,50000 46,61,100000 26,53,100000 0,12,82972 9,38,25000 1,17,27599
+7,32,50000 3,14,50000 36,48,24999 20,47,37725 36,49,24999 25,51,34364 0,15,48962 4,21,55211
+1,15,100000 51,62,23928 26,44,49999 40,58,40489 0,13,50000 32,55,49999 41,59,41987 5,21,100000
+38,47,25000 60,66,100000 22,49,24999 4,23,38035 53,64,42427 7,31,50000 6,28,49999 57,63,24549
+59,66,100000 8,30,95891 24,50,38035 9,29,50000 51,63,45229 4,24,19591 41,55,38882
+"""),
+    ("""
+dd cddC bddB bcddCB addA acddCA abddBA abcddCBA adAd bdBd cdCd dadA cddaCA cddbCB abAddB
+bcdCdB bdcdCB bdddBD bacAddCB bcdBdbCB bcddaCAB abdBdA acdCdA adbdBA adcdCA caddCA abcBddCA
+acddAC acdddCDA abcdCdBA abdcdCBA abddAB bacddCBA abcddBCA bcBddbCB cadAdaCA abdAdB abAdadAB
+bddcdCBD bdddcBCD bacdAdCB bcdadCAB abcdBdCA acdddADC acddAdCD acdddCAD bacddCAB bddcdBCD
+bacddACB bcaddCAB acdddACD
+""", """
+4,21,49999 45,50,100000 6,21,50000 3,18,50000 2,17,100000 6,30,50000 12,35,100000 3,15,50000
+27,43,50000 3,19,100000 14,36,50000 17,38,50000 5,25,100000 4,22,50000 0,9,100000 0,10,100000
+5,26,100000 46,49,50000 2,16,50000 2,15,50000 1,12,100000 4,11,50000 4,23,49999 31,37,50000
+5,24,50000 20,41,50000 2,14,53728 2,9,100000 41,49,49999 0,11,50000 3,16,50000 6,31,53728
+7,30,50000 7,29,50000 32,46,46271 1,10,100000 25,35,100000 1,13,100000 46,48,50000
+13,34,100000 7,32,46271 4,24,50000 38,47,50000 39,47,50000 5,22,50000 7,33,100000 19,34,100000
+6,29,50000 4,8,50000 33,42,100000 44,50,50000 17,39,50000 27,44,50000 0,8,50000 40,48,50000
+6,23,50000 5,28,100000 18,40,50000 31,36,50000 28,45,100000 3,20,50000 43,50,50000
+26,42,100000 14,37,50000
+"""),
+]
+
+
 def inverse_path(word):
     return word[::-1].swapcase()
 
@@ -651,16 +744,16 @@ def elementary_step(u, v):
     axes = tuple(sorted(c.lower() for c in word[:2]))
     assert axes[0] != axes[1]
     corners = [displacement(prefix + word[:i]) for i in range(4)]
-    return (*axes, *(min(x) % 2 for x in zip(*corners)))
+    return axes, tuple(min(x) for x in zip(*corners))
 
 
-def check_path_graphs():
+def verify_graphs(graphs, bound, local):
     """Variance of an ordered path mean. No abelianization or field cut."""
     from collections import Counter
     from itertools import product
     charges = Counter()
-    assert len(PATH_GRAPHS) == 4
-    for direction, (names, edges) in zip("abcd", PATH_GRAPHS):
+    assert len(graphs) == 4
+    for direction, (names, edges) in zip("abcd", graphs):
         words = names.split()
         assert len(set(words)) == len(words)
         for word in words:
@@ -677,15 +770,27 @@ def check_path_graphs():
         for token in edges.split():
             i, j, weight = map(int, token.split(","))
             assert 0 <= i < j < n and weight >= 0
-            charges[elementary_step(words[i], words[j])] += weight
+            axes, base = elementary_step(words[i], words[j])
+            if local:
+                for c, t in zip("abcd", base):
+                    assert 0 <= t <= 1 + 2*(c == direction) - (c in axes)
+                key = direction, axes, base
+            else:
+                key = axes, tuple(t % 2 for t in base)
+            charges[key] += weight
             energy[i, i] += weight
             energy[j, j] += weight
             energy[i, j] -= weight
             energy[j, i] -= weight
-        matrix = 114*256*energy - 100*100000*variance
+        matrix = bound*256*energy - 100*100000*variance
         assert np.all(matrix.sum(axis=0) == 0)
         check_positive(matrix[1:, 1:], 256*100*100000)
     assert max(charges.values()) <= 100000
+
+
+def check_path_graphs():
+    verify_graphs(PATH_GRAPHS, 114, local=False)
+    verify_graphs(EDGE_GRAPHS, 29, local=True)
     rate, tile = Q(724, 1000), Q(8, 5)
     lower = rate*PI_LOWER - 2*dual(rate) - tile*dual(rate/tile)
     assert lower > Q(15558, 10000)
