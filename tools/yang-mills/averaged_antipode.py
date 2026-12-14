@@ -1,4 +1,4 @@
-"""Finite certificates for the commuting antipodal and four-face estimates.
+"""Finite certificates for the SU(2) antipodal and four-face estimates.
 
 Run python3 averaged_antipode.py. The projections below concern the infinite
 lattice. No estimate here identifies the global SU(2) minimum with a commuting
@@ -431,14 +431,128 @@ def check_trial():
         y = 1 - cos_upper(lo**2)
         p = y * (809810 + y * (129820 + y * (34174 + y * 10877))) / 10**6
         u = (405156000*hi**2 - 1284800*lo**4 + 1983*hi**6) / 10**9
-        assert 4*(u-p) + Q(27, 10)*(Q(314159266, 10**8) - lo) < Q(5158, 1000)
+        assert 4*(u-p) + Q(29, 10)*(Q(314159266, 10**8) - lo) < Q(5158, 1000)
+# Four nested planar patches. Each string gives the successive patches
+# pushed in the negative third (lower case) or fourth (upper case) direction.
+# A dash keeps the original two by two disk in place.
+SURFACES = """
+363 - 204 a 58 aa 36 aA 27 aAa 12 aaa
+10 bB 7 bBbA 7 bbb 6 ba 6 ccA 5 bbaa
+4 bbBb 4 bbAa 3 ddDdd 3 bcC 3 ddd 3 cCcB
+3 dDdd 2 dDdDa 2 bbaAa 2 cCba 2 bdddd 2 cdcc
+2 dDdCc 2 bCcc 2 cCccc 2 dddd 1 aaAa 1 bccba
+1 bCcCb 1 ddddb 1 cccCb 1 bbbb 1 cdDDd 1 bbAaA
+1 dddDD 1 dDdAa 1 cccBB 1 dDdDd 1 bcccc 1 bBb
+1 ccCcC 1 cDdaA 1 bbB 1 ddcA
+"""
+
+
+def disk(string):
+    """Face centers doubled relative to (3/2,3/2,1/2,1/2)."""
+    shapes = dict(a=(2, 2), b=(3, 3, 2), c=(3, 3, 3), d=(4, 4, 4, 4))
+
+    def patch(k):
+        return {(1-i, 1-j) for i, row in enumerate(shapes[k]) for j in range(row)}
+
+    p, z = patch("a"), [-1, -1]
+    for ch in "" if string == "-" else string:
+        u = int(ch.isupper())
+        q = patch(ch.lower())
+        assert p <= q or q <= p
+        for x, y in p ^ q:
+            yield (2*x-2, 2*y-2, *z)
+        edges = set()
+        for x, y in q:
+            edges ^= {(2*x-2, 2*y-3), (2*x-2, 2*y-1), (2*x-3, 2*y-2), (2*x-1, 2*y-2)}
+        z[u] -= 1
+        for x, y in edges:
+            yield (x, y, *z)
+        z[u] -= 1
+        p = q
+    for x, y in p:
+        yield (2*x-2, 2*y-2, *z)
+
+
+def surface_weights():
+    from collections import Counter
+    from itertools import product
+    count = Counter()
+    total = 0
+    data = SURFACES.split()
+    assert len(data) % 2 == 0
+    for mass, word in zip(data[::2], data[1::2]):
+        assert int(mass) > 0
+        total += int(mass)
+        for x, y, z, t in disk(word):
+            for i, j in [(x, y), (y, x)]:
+                for k, l in [(z, t), (t, z)]:
+                    for a, b, c, d in product((-1, 1), repeat=4):
+                        count[i*a, j*b, k*c, l*d] += int(mass)
+    assert total == 800
+    return Counter(Q(u, 64*total) for u in count.values())
+
+
+@lru_cache(None)
+def dual(r):
+    """Majorize max_{0<=x<=pi} r*x - (1-cos x)."""
+    assert 0 <= r <= Q(3, 4)
+    t = r*r
+    interior = sum(
+        Q(comb(2*k, k), 4**k * (2*k+1) * (2*k+2)) * t**(k+1)
+        for k in range(32)
+    )
+    return max(interior + t**33/(1-t), Q(314159266, 10**8)*r - 2)
+
+
+def check_surfaces():
+    w = surface_weights()
+    assert sum(m*x*x for x, m in w.items()) < Q(254, 1000)
+    for num, ds in [(237, [(4, 4, 4, 4)]), (290, [(4, 1, 1, 1), (3, 2, 1, 1), (2, 2, 2, 1)])]:
+        price = Q(num, 100)
+        floor0 = price*PI_LOWER - sum(m*dual(price*x) for x, m in w.items())
+        for d in ds:
+            bound = floor0 - sum(Q(16, u)*dual(price*u/16) for u in d)
+            assert bound > (Q(38301, 10000) if num == 237 else Q(6138, 1000))
+
+
+def check_strips(plane):
+    """Simultaneous extrinsic variance for four noncommuting path families."""
+    from collections import Counter
+    from itertools import product
+    i, j = plane
+    dirs = np.eye(4, dtype=int)
+    bits = list(product(range(2), repeat=4))
+    uses = Counter()
+    families = []
+    for z, mu in [(0*dirs[i], i), (2*dirs[i], j), (2*dirs[j], i), (0*dirs[j], j)]:
+        shifts = []
+        for t in range(4):
+            if t == mu:
+                continue
+            for prefix in product(range(2), repeat=t):
+                a = z + np.array(prefix + (0,)*(4-t))
+                faces = [(min(mu, t), max(mu, t), *(a + u*dirs[mu])) for u in range(2)]
+                uses.update(faces)
+                selector = np.array([int(x[:t] == prefix and x[t] == 1) for x in bits])
+                shifts.append((faces, 16*selector - selector.sum()))
+        families.append(shifts)
+    for shifts in families:
+        total = [sum(uses[f] for f in faces) for faces, _ in shifts]
+        assert all(1 <= u <= 4 for u in total)
+        x = np.array([s for _, s in shifts], dtype=object)
+        # Covariance equals x x^t / 4096. Compare with (4/3) diag(1/total).
+        check_positive(np.diag([16*4096//u for u in total]) - 12*(x @ x.T), 12*4096)
+
+
 if __name__ == "__main__":
     for pair in pairs:
         check_projection(pair)
         check_joint(pair)
-        print(f"Plane {pair}, infinite curl projection and point columns verified")
+        check_strips(pair)
+        print(f"Plane {pair}, infinite curl projection, point columns and strip estimate verified")
     check_rows()
     print(f"{len(ROWS)} angular and energy intervals verified, lower bound 3.78")
     check_fourth()
     check_trial()
-    print("All three incidence patterns and the uniform trial gap verified")
+    check_surfaces()
+    print("All three incidence patterns, trial gap and averaged surfaces verified")

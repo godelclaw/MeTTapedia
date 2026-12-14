@@ -1,3 +1,4 @@
+import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 import Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
 
 /-!
@@ -492,5 +493,208 @@ theorem four_budget {A : Finset (Plaquette 4 n)} (ha : A.card ≤ 4)
   linarith only [hs,mul_le_mul_of_nonneg_left (shared_cost_sum A ha V U) hb]
 
 end Incidence
+
+
+section Surfaces
+
+open StrongCouplingCrossing
+
+/-- Dual price on the *whole* angular interval. The endpoint term
+is essential when the interior stationary point ceases to dominate. -/
+def dual (r : ℝ) : ℝ := max (r * arcsin r + √(1 - r^2) - 1) (r * π - 2)
+
+theorem angular_dual {r x : ℝ} (hr : r ∈ Set.Icc (0:ℝ) 1) (hx : x ∈ Set.Icc (0:ℝ) π) :
+    r*x - dual r ≤ 1 - cos x := by
+  let f := fun t => r*t + Real.cos t - 1
+  let s := arcsin r
+  have hs : 0 ≤ s := arcsin_nonneg.mpr hr.1
+  have hs' : s ≤ π/2 := arcsin_le_pi_div_two _
+  have hsin : sin s = r := sin_arcsin (by linarith [hr.1]) hr.2
+  have hd (t) : HasDerivAt f (r - sin t) t := by
+    simpa [f,sub_eq_add_neg] using
+      ((((hasDerivAt_id' t).const_mul r).add (Real.hasDerivAt_cos t)).sub_const 1)
+  have hc : Continuous f := continuous_iff_continuousAt.mpr fun t => (hd t).continuousAt
+  have hle : f x ≤ max (f s) (f π) := by
+    rcases le_total x s with h|h
+    · have hmon : MonotoneOn f (Set.Icc 0 s) := by
+        apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 s) hc.continuousOn
+          (fun t _ => (hd t).hasDerivWithinAt)
+        intro t ht
+        have hst := interior_subset ht
+        exact sub_nonneg.mpr ((sin_le_sin_of_le_of_le_pi_div_two
+          (by linarith [hst.1,pi_pos]) hs' hst.2).trans_eq hsin)
+      exact le_max_of_le_left (hmon ⟨hx.1,h⟩ ⟨hs,le_rfl⟩ h)
+    rcases le_total x (π-s) with hx'|hx'
+    · have hmon : AntitoneOn f (Set.Icc s (π-s)) := by
+        apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc s (π-s)) hc.continuousOn
+          (fun t _ => (hd t).hasDerivWithinAt)
+        intro t ht
+        have hst := interior_subset ht
+        apply sub_nonpos.mpr
+        rw [← hsin]
+        rcases le_total t (π/2) with h1|h1
+        · exact sin_le_sin_of_le_of_le_pi_div_two (by linarith [pi_pos]) h1 hst.1
+        · rw [← sin_pi_sub t]
+          exact sin_le_sin_of_le_of_le_pi_div_two (by linarith [pi_pos])
+            (by linarith) (by linarith [hst.2])
+      exact le_max_of_le_left (hmon ⟨le_rfl,by linarith⟩ ⟨h,hx'⟩ h)
+    · have hmon : MonotoneOn f (Set.Icc (π-s) π) := by
+        apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc (π-s) π) hc.continuousOn
+          (fun t _ => (hd t).hasDerivWithinAt)
+        intro t ht
+        have hst := interior_subset ht
+        apply sub_nonneg.mpr
+        rw [← sin_pi_sub t,← hsin]
+        exact sin_le_sin_of_le_of_le_pi_div_two (by linarith [hst.2,pi_pos]) hs'
+          (by linarith [hst.1])
+      exact le_max_of_le_right (hmon ⟨hx',hx.2⟩ ⟨by linarith,le_rfl⟩ hx.2)
+  have hmax : max (f s) (f π) = dual r := by
+    unfold f s dual
+    rw [cos_arcsin,cos_pi]
+    congr 1
+    ring
+  rw [hmax] at hle
+  unfold f at hle
+  linarith
+
+/-- Intrinsic distance on the quaternion sphere. -/
+def arc (u v : SU2) : ℝ := arccos (pairing u (quaternion v))
+
+lemma arc_mem (u v : SU2) : arc u v ∈ Set.Icc (0:ℝ) π :=
+  ⟨arccos_nonneg _, arccos_le_pi _⟩
+
+lemma arc_inner (u v : SU2) :
+    arc u v = InnerProductGeometry.angle (quaternion u) (quaternion v) := by
+  simp [InnerProductGeometry.angle,arc,pairing,norm_quaternion]
+
+lemma arc_cos (u v : SU2) : cos (arc u v) = pairing u (quaternion v) := by
+  rw [arc_inner,InnerProductGeometry.cos_angle,norm_quaternion,norm_quaternion,
+    one_mul,div_one,pairing]
+
+lemma arc_triangle (u v w : SU2) : arc u w ≤ arc u v + arc v w := by
+  simp only [arc_inner]
+  exact InnerProductGeometry.angle_le_angle_add_angle _ _ _
+
+lemma arc_frame (a b u v : SU2) : arc (a*u*b⁻¹) (a*v*b⁻¹) = arc u v := by
+  unfold arc
+  rw [← frame_quaternion,pairing_frame]
+
+lemma arc_mul (u v x y : SU2) : arc (u*v) (x*y) ≤ arc u x + arc v y := by
+  have h := arc_triangle (u*v) (x*v) (x*y)
+  rwa [show arc (u*v) (x*v) = arc u x by simpa using arc_frame 1 v⁻¹ u x,
+    show arc (x*v) (x*y) = arc v y by simpa using arc_frame x 1 v y] at h
+
+lemma arc_inv (u v : SU2) : arc u⁻¹ v⁻¹ = arc u v := by
+  have h := arc_frame v u⁻¹ u⁻¹ v⁻¹
+  rw [← h]
+  simp only [inv_inv, mul_inv_cancel, one_mul, mul_assoc, inv_mul_cancel, mul_one]
+  rw [arc_inner, arc_inner, InnerProductGeometry.angle_comm]
+
+lemma arc_holonomy (u v : Fin 4 → SU2) :
+    arc (holonomy u) 1 ≤ arc (holonomy v) 1 + ∑ i, arc (u i) (v i) := by
+  have h₁ := arc_mul (u 0) (u 1) (v 0) (v 1)
+  have h₂ := arc_mul (u 0*u 1) (u 2)⁻¹ (v 0*v 1) (v 2)⁻¹
+  have h₃ := arc_mul (u 0*u 1*(u 2)⁻¹) (u 3)⁻¹ (v 0*v 1*(v 2)⁻¹) (v 3)⁻¹
+  rw [arc_inv] at h₂ h₃
+  have h := arc_triangle (holonomy u) (holonomy v) 1
+  unfold holonomy at h ⊢
+  rw [Fin.sum_univ_four]
+  linarith only [h,h₁,h₂,h₃]
+
+variable {n : ℕ}
+
+def translatedAngle (p : Plaquette 4 n) (U : Field (doubleIndex n)) (x : Cell 4) :=
+  arc (holonomy fun i => path U (linkAt p i) x) 1
+
+/-- Dualize the average of translated loops against a given collection
+of fine-face weights. The geometric filling enters only through hf. -/
+theorem surface_charge {κ : Type*} [Fintype κ]
+    (p : Plaquette 4 n) (U : Field (doubleIndex n)) (f w : κ → ℝ)
+    (hf : (∑ x, translatedAngle p U x) / 16 ≤ ∑ j, w j * f j)
+    (hang : ∀ j, f j ∈ Set.Icc (0:ℝ) π)
+    {r : ℝ} (hr : 0 ≤ r) (hw : ∀ j, r*w j ∈ Set.Icc (0:ℝ) 1) :
+    r * ((∑ x, translatedAngle p U x) / 16) - ∑ j, dual (r*w j) ≤
+    ∑ j, (1 - cos (f j)) := by
+  have h := sum_le_sum (s := univ) (fun j _ => angular_dual (hw j) (hang j))
+  simp only [sum_sub_distrib,mul_assoc, ← mul_sum] at h
+  simp only [sum_sub_distrib]
+  linarith only [h, mul_le_mul_of_nonneg_left hf hr]
+
+/-- Every length defect is counted at its actual edge weight. -/
+theorem mean_angle_charge (l : Link 4 n) (U : Field (doubleIndex n)) (v : SU2)
+    {r k : ℝ} (hr : 0 ≤ r) (hk : 0 < k) (hle : r ≤ k) :
+    r * ((∑ x, arc v (path U l x)) / 16) - k * dual (r/k) ≤
+    k * (‖mean U l‖ - pairing v (mean U l)) + k * (1 - ‖mean U l‖) := by
+  have h := sum_le_sum (s := (univ : Finset (Cell 4))) (fun x _ =>
+    angular_dual (show r/k ∈ Set.Icc (0:ℝ) 1 from
+      ⟨div_nonneg hr hk.le, (div_le_one hk).mpr hle⟩) (arc_mem v (path U l x)))
+  have hc : Fintype.card (Cell 4) = 16 := by simp [Cell]
+  simp only [arc_cos,sum_sub_distrib,sum_const,card_univ,hc,← mul_sum,nsmul_eq_mul] at h
+  push_cast at h
+  rw [mean_projection]
+  have hw := mul_le_mul_of_nonneg_left h hk.le
+  rw [mul_sub,← mul_assoc k (r/k),mul_div_cancel₀ _ hk.ne'] at hw
+  linarith only [hw]
+
+/-- Surface calibration for the actual ordered SU(2) mean. This applies
+both to the one-plaquette penalty and to shared penalties. -/
+theorem calibrated_budget (p : Plaquette 4 n) (V : Field n) (U : Field (doubleIndex n))
+    (k : Fin 4 → ℝ) {r S loss : ℝ} (hr : 0 ≤ r)
+    (hk : ∀ i, 0 < k i) (hle : ∀ i, r ≤ k i)
+    (hf : r * ((∑ x, translatedAngle p U x)/16) - loss ≤ S) :
+    r * arc (holonomy fun i => V (linkAt p i)) 1 - loss -
+      (∑ i, k i * dual (r/k i)) - ∑ i, k i * (1-‖mean U (linkAt p i)‖) ≤
+    S + ∑ i, k i * (‖mean U (linkAt p i)‖ -
+      pairing (V (linkAt p i)) (mean U (linkAt p i))) := by
+  let v := fun i => V (linkAt p i)
+  have hc : Fintype.card (Cell 4) = 16 := by simp [Cell]
+  have h := sum_le_sum (s := (univ : Finset (Cell 4))) (fun x _ =>
+    arc_holonomy v (fun i => path U (linkAt p i) x))
+  rw [sum_const,card_univ,hc,nsmul_eq_mul,sum_add_distrib,sum_comm] at h
+  have hm := sum_le_sum (s := univ) (fun i _ =>
+    mean_angle_charge (linkAt p i) U (v i) hr (hk i) (hle i))
+  rw [sum_sub_distrib,sum_add_distrib,← mul_sum,← sum_div] at hm
+  unfold v at hm h
+  unfold translatedAngle at hf
+  push_cast at h
+  linarith only [hm,hf,mul_le_mul_of_nonneg_left h hr]
+
+/-- If the simultaneous strip estimate holds on a lift of small fine
+action, the total loss of path lengths is at most 3S/2. -/
+theorem small_spread {S : ℝ} (r : Fin 4 → ℝ)
+    (hr : ∀ i, r i ∈ Set.Icc (0:ℝ) 1) (hs : S ≤ 13/100)
+    (h : ∑ i, (1 - (r i)^2) ≤ 8/3*S) : ∑ i, (1 - r i) ≤ 3/2*S := by
+  have hn (i) : 0 ≤ 1 - (r i)^2 := by
+    nlinarith only [(hr i).1,(hr i).2]
+  have hr' (i) : 4/5 ≤ r i := by
+    have hu := (single_le_sum (f := fun i => 1-(r i)^2)
+      (fun i _ => hn i) (mem_univ i)).trans h
+    nlinarith only [hu,(hr i).1,hs]
+  have hi := sum_le_sum (s := univ) (fun i _ =>
+    show 16/9*(1-r i) ≤ 1-(r i)^2 by
+      nlinarith only [hr' i,(hr i).2])
+  rw [← mul_sum] at hi
+  linarith
+
+/-- Scalar part of the small-angle estimate. The two square roots
+represent the average filling and the four kernel chords. -/
+theorem small_charge {S T D y : ℝ} (hs : 0 ≤ S) (ht : 0 ≤ T) (hy : 0 ≤ y)
+    (hD : D ≤ 3/2*S)
+    (h : √y ≤ √(254/1000*S) + 2*√(T/4+D)) : y ≤ 9*(S+T) := by
+  have hu : √(254/1000*S) ≤ 51/100 * √(S+T) := by
+    have h₁ := sq_sqrt (show 0 ≤ 254/1000*S by positivity)
+    have h₂ := sq_sqrt (show 0 ≤ S+T by positivity)
+    nlinarith only [h₁,h₂,hs,ht, sqrt_nonneg (254/1000*S),sqrt_nonneg (S+T)]
+  have hv : √(T/4+D) ≤ 123/100 * √(S+T) := by
+    refine le_trans (sqrt_le_sqrt (show T/4+D ≤ 3/2*(S+T) by linarith)) ?_
+    have h₁ := sq_sqrt (show 0 ≤ 3/2*(S+T) by positivity)
+    have h₂ := sq_sqrt (show 0 ≤ S+T by positivity)
+    nlinarith only [h₁,h₂,hs,ht,sqrt_nonneg (3/2*(S+T)),sqrt_nonneg (S+T)]
+  have hq : √y ≤ 3 * √(S+T) := by linarith [sqrt_nonneg (S+T)]
+  have h₂ := sq_sqrt (show 0 ≤ S+T by positivity)
+  nlinarith only [sq_sqrt hy,h₂,sq_le_sq' (show -(3*√(S+T)) ≤ √y by
+    linarith [sqrt_nonneg (S+T),sqrt_nonneg y]) hq]
+
+end Surfaces
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
