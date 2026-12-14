@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGauge
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
 import Mettapedia.QuantumTheory.YangMills.WilsonBulkResponse
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedClassical
@@ -458,6 +459,41 @@ section HistoryChange
 
 variable {n : ℕ}
 
+/-- A common history estimate for a signed change supported on fields
+where the initial density is bounded. -/
+theorem history_on_support {β b L : ℝ} (hβ : 0 ≤ β) (V : Field n) (j : ℕ)
+    (W J : C(Field (doubleIndex (scaleIndex n j)),ℝ)) (hJ : ∀ X, |J X| ≤ 1)
+    (hw : ∀ X, J X ≠ 0 → |W X| ≤ Real.exp
+      (peaks (doubleIndex (scaleIndex n j)) β - (1-b) * β * L)) :
+    let Q := W * (1-J)
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
+      Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1-b) * β * L) := by
+  intro Q
+  let a := peaks (doubleIndex (scaleIndex n j)) β - (1-b) * β * L
+  have ha (X : Field (doubleIndex (scaleIndex n j))) :
+      |W X - Q X| ≤ Real.exp a := by
+    have hc : W X - Q X = W X * J X := by
+      simp only [Q, ContinuousMap.mul_apply, ContinuousMap.sub_apply, ContinuousMap.one_apply]
+      ring
+    rw [hc]
+    by_cases hn : J X = 0
+    · simpa [hn] using (Real.exp_pos a).le
+    rw [abs_mul]
+    exact (mul_le_of_le_one_right (abs_nonneg _) (hJ X)).trans (hw X hn)
+  have he : ∫ X, |W X - Q X| ≤ Real.exp a := by
+    refine le_trans (integral_mono_of_nonneg
+      (Filter.Eventually.of_forall fun _ => abs_nonneg _)
+      (integrable_const (Real.exp a)) (Filter.Eventually.of_forall ha)) ?_
+    simp
+  refine (history_difference hβ V j W Q).trans ?_
+  refine (mul_le_mul_of_nonneg_right he (Real.exp_nonneg _)).trans ?_
+  rw [← Real.exp_add]
+  apply le_of_eq
+  congr 1
+  unfold a
+  ring
+
 /-- A change present only on costly fields remains small after any
 positive number of further integrations. The hypothesis on the
 difference may be checked directly on the middle field. -/
@@ -479,35 +515,179 @@ theorem history_localized {β b z L : ℝ} (hb : 0 < b) (hb' : b ≤ 1) (hβ : 0
     |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
      SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
       Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1-b) * β * L) := by
-  intro W Q
-  let a := peaks (doubleIndex (scaleIndex n j)) β - (1-b) * β * L
-  have ha (X : Field (doubleIndex (scaleIndex n j))) :
-      |W X - Q X| ≤ Real.exp a := by
-    have hc : W X - Q X = W X * J X := by
-      simp only [Q, ContinuousMap.mul_apply, ContinuousMap.sub_apply, ContinuousMap.one_apply]
-      ring
-    rw [hc]
-    by_cases hn : J X = 0
-    · simpa [hn] using (Real.exp_pos a).le
-    have hw : 0 < W X :=
-      mul_pos (coarseDensity_pos _ _ _ (wilsonDensity_pos _ β) X) (Real.exp_pos _)
-    rw [abs_mul, abs_of_pos hw]
-    refine (mul_le_of_le_one_right hw.le (hJ X)).trans ?_
-    exact generated_bound (n := scaleIndex n (j+1)) hb hb' hβ hz S box
-      (fun i => u i X) R X (hu X) (localBound X) (cost X hn)
-  have he : ∫ X, |W X - Q X| ≤ Real.exp a := by
-    refine le_trans (integral_mono_of_nonneg
-      (Filter.Eventually.of_forall fun _ => abs_nonneg _)
-      (integrable_const (Real.exp a)) (Filter.Eventually.of_forall ha)) ?_
-    simp
-  refine (history_difference hβ V j W Q).trans ?_
-  refine (mul_le_mul_of_nonneg_right he (Real.exp_nonneg _)).trans ?_
-  rw [← Real.exp_add]
-  apply le_of_eq
-  congr 1
-  unfold a
-  ring
+  intro W
+  refine history_on_support hβ V j W J hJ ?_
+  intro X hn
+  have hw : 0 < W X :=
+    mul_pos (coarseDensity_pos _ _ _ (wilsonDensity_pos _ β) X) (Real.exp_pos _)
+  rw [abs_of_pos hw]
+  exact generated_bound (n := scaleIndex n (j+1)) hb hb' hβ hz S box
+    (fun i => u i X) R X (hu X) (localBound X) (cost X hn)
 
 end HistoryChange
+
+
+
+section Generated
+
+variable {n : ℕ}
+
+lemma coupled_pos (β : ℝ) (V : Field n) : 0 < coupledDensity n 4 β V :=
+  coarseDensity_pos _ _ _ (wilsonDensity_pos n β) V
+
+/-- Exact loss of the first generated density relative to the product
+of reference peaks. The denominator of every individual kernel is kept. -/
+def generatedCost (n : ℕ) (β : ℝ) : C(Field n, ℝ) where
+  toFun V := peaks n β - Real.log (coupledDensity n 4 β V)
+  continuous_toFun := continuous_const.sub ((coupledDensity n 4 β).continuous.log
+    (fun V => (coupled_pos β V).ne'))
+
+theorem generatedCost_gauge (β : ℝ) (g : StrongCouplingCrossing.Site 4 n → SU2)
+    (V : Field n) : generatedCost n β (WilsonDyadicGeometry.gaugeAct g V) =
+      generatedCost n β V := by
+  have he := SU2WilsonAveragedGauge.coarseDensity_gauge n (4*β) (wilsonDensity n β)
+    (SU2WilsonAssembly.ScaleTwo.fineDensity_gauge n β) g V
+  simp only [generatedCost,ContinuousMap.coe_mk,coupledDensity,he]
+
+/-- Every common lower bound on the action of lifts passes to the
+cost of the generated density, with no error term. -/
+theorem generatedCost_lower {β L : ℝ} (hβ : 0 ≤ β) (V : Field n)
+    (hl : ∀ U, L ≤ β * classicalAction 4 V U) :
+    L ≤ generatedCost n β V := by
+  have ha : coupledDensity n 4 β V ≤ Real.exp (peaks n β - L) := by
+    change (∫ U, wilsonDensity n β U * density n (4*β) (V,U)) ≤ _
+    refine (integral_mono_of_nonneg (Filter.Eventually.of_forall fun U =>
+      (mul_pos (wilsonDensity_pos n β U) (density_pos n (4*β) (V,U))).le)
+      (integrable_const (Real.exp (peaks n β - L))) ?_).trans ?_
+    case refine_2 => simp
+    filter_upwards with U
+    have hc := jointCost_ge_classicalAction hβ (by norm_num : (0:ℝ) ≤ 4) V U
+    rw [jointCost_eq_log_density] at hc
+    rw [← Real.log_le_log_iff (mul_pos (wilsonDensity_pos n β U)
+      (density_pos n (4*β) (V,U))) (Real.exp_pos _), Real.log_exp]
+    unfold peaks
+    linarith only [hc,hl U]
+  rw [← Real.log_le_log_iff (coupled_pos β V) (Real.exp_pos _),Real.log_exp] at ha
+  change L ≤ peaks n β - Real.log (coupledDensity n 4 β V)
+  linarith only [ha]
+
+theorem generatedCost_nonneg {β : ℝ} (hβ : 0 ≤ β) (V : Field n) :
+    0 ≤ generatedCost n β V := by
+  refine generatedCost_lower hβ V (fun U => mul_nonneg hβ ?_)
+  rw [← sum_energy]
+  exact sum_nonneg (fun i _ => energy_nonneg _ _ i)
+
+/-- The maximal simultaneous change below a prescribed input that
+preserves the given fraction of the generated log cost. -/
+def maximalChange (b β : ℝ) (F : C(Field n,ℝ)) : C(Field n,ℝ) where
+  toFun V := min (F V) (b * generatedCost n β V)
+  continuous_toFun := F.continuous.min (continuous_const.mul (generatedCost n β).continuous)
+
+theorem maximalChange_gauge (b β : ℝ) (F : C(Field n,ℝ))
+    (g : StrongCouplingCrossing.Site 4 n → SU2) (V : Field n)
+    (h : F (WilsonDyadicGeometry.gaugeAct g V) = F V) :
+    maximalChange b β F (WilsonDyadicGeometry.gaugeAct g V) = maximalChange b β F V := by
+  simp only [maximalChange,ContinuousMap.coe_mk,h,generatedCost_gauge]
+
+theorem maximalChange_iff (b β : ℝ) (F : C(Field n,ℝ)) (V : Field n) (x : ℝ) :
+    x ≤ maximalChange b β F V ↔ x ≤ F V ∧
+      coupledDensity n 4 β V * Real.exp x ≤
+        Real.exp (peaks n β - (1-b) * generatedCost n β V) := by
+  rw [← Real.log_le_log_iff (mul_pos (coupled_pos β V) (Real.exp_pos _))
+    (Real.exp_pos _),Real.log_mul (coupled_pos β V).ne' (Real.exp_pos _).ne',
+    Real.log_exp,Real.log_exp]
+  simp only [maximalChange,ContinuousMap.coe_mk,le_min_iff]
+  apply and_congr_right
+  intro _
+  simp only [generatedCost,ContinuousMap.coe_mk]
+  constructor <;> intro hx <;> linarith
+
+theorem maximalChange_bound {b β z L : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) (hβ : 0 ≤ β)
+    (hz : z ∈ Set.Icc (0:ℝ) 1) (F : C(Field n,ℝ)) (V : Field n)
+    (hL : ∀ U, L ≤ classicalAction 4 V U) :
+    coupledDensity n 4 β V * Real.exp (z * maximalChange b β F V) ≤
+      Real.exp (peaks n β - (1-b)*β*L) := by
+  have hn := mul_nonneg hb (generatedCost_nonneg hβ V)
+  have he : z * maximalChange b β F V ≤ b * generatedCost n β V :=
+    (mul_le_mul_of_nonneg_left (min_le_right _ _) hz.1).trans
+      (mul_le_of_le_one_left hn hz.2)
+  have hh := generatedCost_lower hβ V (fun U => mul_le_mul_of_nonneg_left (hL U) hβ)
+  rw [← Real.log_le_log_iff (mul_pos (coupled_pos β V) (Real.exp_pos _))
+    (Real.exp_pos _),Real.log_mul (coupled_pos β V).ne' (Real.exp_pos _).ne',
+    Real.log_exp,Real.log_exp]
+  have hw := mul_le_mul_of_nonneg_left hh (sub_nonneg.mpr hb')
+  simp only [generatedCost,ContinuousMap.coe_mk] at hw he
+  linarith only [hw,he]
+
+
+/-- The selected perturbation before any retention. -/
+def fullChange (β : ℝ) (S : Finset (Plaquette 4 n)) (R : Plaquette 4 n → C(ℝ,ℝ)) :
+    C(Field n,ℝ) where
+  toFun V := ∑ p ∈ S, R p (β * plaquetteAction p V)
+  continuous_toFun := by fun_prop
+
+theorem fullChange_gauge (β : ℝ) (S : Finset (Plaquette 4 n))
+    (R : Plaquette 4 n → C(ℝ,ℝ)) (g : StrongCouplingCrossing.Site 4 n → SU2)
+    (V : Field n) : fullChange β S R (WilsonDyadicGeometry.gaugeAct g V) =
+      fullChange β S R V := by
+  simp only [fullChange,ContinuousMap.coe_mk,SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge]
+
+/-- At fixed middle field, the exact cost can only reduce the retention
+required by the finite-range allocation. -/
+theorem change_le_maximal {b β : ℝ} (hb : 0 < b) (hβ : 0 ≤ β)
+    (S : Finset (Plaquette 4 n)) (box : Plaquette 4 n → Finset (Item n))
+    (u : Plaquette 4 n → ℝ) (R : Plaquette 4 n → C(ℝ,ℝ))
+    (V : Field n) (hu : ∀ i ∈ S, 0 ≤ u i)
+    (localBound : ∀ U, ∀ i ∈ S, R i (β * plaquetteAction i V) ≤
+      u i * (β * ∑ q ∈ box i, energy V U q)) :
+    change b β S box u R V ≤ maximalChange b β (fullChange β S R) V := by
+  apply le_min
+  · exact sum_le_sum fun p _ => sub_nonneg.mp
+      (retained_nonneg b S box u (fun i => R i (β * plaquetteAction i V)) hb p)
+  rw [← div_le_iff₀' hb]
+  apply generatedCost_lower hβ
+  intro U
+  have ha := allocation_bound b S box u (fun i => R i (β * plaquetteAction i V))
+    hb hu (fun q => β * energy V U q) (fun q => mul_nonneg hβ (energy_nonneg _ _ q))
+    (by simpa only [← mul_sum] using localBound U)
+    (show (1:ℝ) ∈ Set.Icc (0:ℝ) 1 from ⟨zero_le_one,le_rfl⟩)
+  rw [one_mul,← mul_sum,sum_energy] at ha
+  exact (div_le_iff₀' hb).mpr ha
+
+theorem maximal_exact {b β : ℝ} (hb : 0 < b) (hβ : 0 ≤ β)
+    (S : Finset (Plaquette 4 n)) (box : Plaquette 4 n → Finset (Item n))
+    (u : Plaquette 4 n → ℝ) (R : Plaquette 4 n → C(ℝ,ℝ))
+    (V : Field n) (hu : ∀ i ∈ S, 0 ≤ u i)
+    (localBound : ∀ U, ∀ i ∈ S, R i (β * plaquetteAction i V) ≤
+      u i * (β * ∑ q ∈ box i, energy V U q)) (hs : ∀ q, load S box u q ≤ b) :
+    maximalChange b β (fullChange β S R) V = fullChange β S R V := by
+  refine le_antisymm (min_le_left _ _) (le_trans ?_
+    (change_le_maximal hb hβ S box u R V hu localBound))
+  exact sum_le_sum fun p _ => (unchanged b S box u
+    (fun i => R i (β * plaquetteAction i V)) hb p (fun q _ => hs q)).ge
+
+/-- Tilt of the actual first density. The original interaction can
+contain all the selected plaquettes jointly. -/
+def maximalDensity (b β z : ℝ) (F : C(Field n,ℝ)) : C(Field n,ℝ) :=
+  coupledDensity n 4 β *
+    ⟨fun X => Real.exp (z * maximalChange b β F X),by fun_prop⟩
+
+theorem maximal_history {β b z L : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) (hβ : 0 ≤ β)
+    (hz : z ∈ Set.Icc (0:ℝ) 1) (V : Field n) (j : ℕ)
+    (F J : C(Field (doubleIndex (scaleIndex n j)),ℝ)) (hJ : ∀ X, |J X| ≤ 1)
+    (cost : ∀ X, J X ≠ 0 → ∀ U, L ≤ classicalAction 4 X U) :
+    let W := maximalDensity b β z F
+    let Q := W * (1-J)
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
+      Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1-b) * β * L) := by
+  intro W
+  refine history_on_support hβ V j W J hJ ?_
+  intro X hn
+  have hw : 0 < W X := mul_pos (coupled_pos β X) (Real.exp_pos _)
+  rw [abs_of_pos hw]
+  exact maximalChange_bound hb hb' hβ hz F X (cost X hn)
+
+end Generated
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
