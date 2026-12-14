@@ -71,13 +71,13 @@ core nor independently compatible ends supplies a universal colouring.
 \label{sec:contacts-seventeen}
 
 \textbf{Result.} Every finite connected simple spherical triangulation
-with degrees five and six and at most seventeen vertices has a complete
-four-colouring. The Lean theorem \texttt{FiveSixSeventeen.colourable}
+with degrees five and six and at most eighteen vertices has a complete
+four-colouring. The Lean theorem \texttt{FiveSixEighteen.colourable}
 needs neither an induction premise nor a list of spherical maps.
 
 \paragraph{Draw only the sixes.}
 Keep the edges joining them. Call this the contact graph. Euler gives
-exactly twelve fives, so at most five dots remain in the drawing.
+exactly twelve fives. Through order seventeen at most five dots remain.
 We use two previously proved properties of these spheres. The neighbours
 of a vertex form an induced cycle in their actual order, and every
 four-cycle has a diagonal. The Lean inputs are
@@ -170,7 +170,7 @@ A step of one or two changes the residue. A common shift preserves
 differences and separates each private vertex from its centre.
 Every three-colouring of this smaller graph extends by colour four on
 the shared set. The smaller graph need not be a triangulation.
-General supply remains open.
+Section~\ref{sec:six-contact-supply} proves supply at order eighteen.
 
 \paragraph{What the proof has to remember.}
 Replace each colour in the displayed field by an arbitrary name.
@@ -255,6 +255,129 @@ at least eighteen vertices. Lean checks the embedding, cut lemmas,
 count and induction. Micromath checks the finite count separately.
 For seven spokes its proof takes 16,206 exported instructions. The
 geometric distinctness argument remains specific to Lean.
+
+\clearpage
+\subsection{Why the six-centre ring must occur}
+\label{sec:six-contact-supply}
+
+At eighteen vertices Euler leaves six centres of degree six. More
+generally take any six centres with no further six-neighbours. Suppose
+every centre in this group has two contacts that miss each other.
+Otherwise the earlier wheel or fan works. Assume also the remaining
+geometric conditions. Every induced pentagon has a common neighbour of
+degree five, and no six has a rim whose fives pair off consecutively.
+We show the whole sphere must be the diagram of
+Section~\ref{sec:contact-belt}.
+
+\paragraph{Draw just the contacts.}
+An induced pentagon of centres is impossible. Its filling five would
+miss precisely the sixth centre. Yet the sixth has two nonadjacent
+contacts among the five, making a square with both diagonals missing.
+
+If a centre $x$ misses any centre, it misses at least two by the square
+argument on page~\pageref{sec:contacts-seventeen}. Suppose it misses
+exactly $y,z$. Of the two nonadjacent contacts of $y$, one must be
+missed by $x$, so that one is $z$. The other, $a$, touches $x$ and
+misses $z$. Likewise $z$ has a contact $b$ touching $x$ and missing $y$.
+If $a,b$ touch, $yabz$ is a chordless square. If they do not,
+$xayzb$ is an induced pentagon. Both alternatives fail.
+Every centre with a missing contact therefore has just two contacts.
+A universal centre would touch a pair that miss one another, leaving
+each with just two contacts, one universal. They could not split.
+Thus every centre has two contacts. This gives cycles, each of length
+at least four because a triangle would join the two contacts. There
+is room for just one six-cycle.
+
+\paragraph{Consecutive turns cannot share a five.}
+In the six-link of a centre its two contacts are nonadjacent. They
+cannot be opposite, since the four remaining fives would pair off.
+So one five sits between them. Suppose the same five $q$ works at
+both $B$ and $C$ in cyclic order $ABCDEF$. Its link contains the path
+$ABCD$. Its last neighbour $x$ therefore touches $A,D$.
+It is a five, since $A,D$ have no common contact.
+\begin{center}
+\setlength{\unitlength}{1.35pt}
+\begin{picture}(184,104)(-12,-12)
+\put(0,40){\line(1,-1){40}}\put(40,0){\line(1,0){80}}\put(120,0){\line(1,1){40}}
+\put(0,40){\line(1,1){40}}\put(40,80){\line(1,0){80}}\put(120,80){\line(1,-1){40}}
+\put(0,40){\line(1,0){160}}\put(80,20){\line(0,1){40}}
+\put(0,40){\line(4,-1){80}}\put(80,20){\line(4,1){80}}
+\put(0,40){\line(4,1){80}}\put(80,60){\line(4,-1){80}}
+\put(40,0){\line(2,1){40}}\put(80,20){\line(2,-1){40}}
+\put(40,80){\line(2,-1){40}}\put(80,60){\line(2,1){40}}
+\put(0,40){\circle*{3}}\put(40,0){\circle*{3}}\put(120,0){\circle*{3}}
+\put(160,40){\circle*{3}}\put(40,80){\circle*{3}}\put(120,80){\circle*{3}}
+\put(80,20){\circle*{3}}\put(80,40){\circle*{3}}\put(80,60){\circle*{3}}
+\put(-11,37){$A$}\put(36,-10){$B$}\put(116,-10){$C$}
+\put(164,37){$D$}\put(116,83){$E$}\put(36,83){$F$}
+\put(83,25){$q$}\put(83,43){$x$}\put(83,53){$y$}
+\end{picture}
+\end{center}
+If $x$ touched $F$, the link of $A$ would contain $FxqB$, putting
+its two contacts opposite. Similarly $x$ misses $E$. So $xAFED$ is
+an induced pentagon with a filling five $y$. It differs from $q$,
+which cannot touch six centres. Now the link of $x$ contains the
+closed square $AqDy$. A five-cycle cannot contain a four-cycle.
+This rules out the pictured arrangement.
+
+\clearpage
+\subsection{Why the eighteen positions leave no room for more}
+\label{sec:six-contact-rigidity}
+
+Write $C_i$ for the centres, cyclically modulo six, and $H_i$ for the
+five between the two contacts of $C_i$. The two triangles incident to
+$C_i C_{i+1}$ have distinct third vertices $H_i,H_{i+1}$.
+Thus the link of $C_i$, in one of its two directions, reads
+\[
+  C_{i-1},\quad H_i,\quad C_{i+1},\quad H_{i+1},\quad
+  P_i,\quad H_{i-1}.
+\]
+This defines the last position $P_i$. At order eighteen every vertex
+touches a six after the earlier reductions. The displayed links thus
+cover all vertices. Eighteen positions covering eighteen vertices are
+distinct. There is also a proof without an order assumption.
+
+\paragraph{Distinctness at any order.}
+Two $H$ positions one step apart are different by the preceding argument.
+Two steps apart they occur in different slots of the same link. If
+opposite ones coincided they would touch all six centres.
+Next, $P_i$ touches neither adjacent centre by the displayed link.
+It cannot touch a centre two steps away, since a square would lack a
+diagonal. If it touched the opposite centre, those two edges and a
+three-edge arc of the ring would form an induced pentagon. Its filling
+five would touch four consecutive centres, already excluded.
+Thus $P_i$ touches only its own centre among these six. This distinguishes
+all private positions from one another and from the shared positions.
+
+\paragraph{One last forced edge.}
+The five $H_i$ touches the four-vertex path
+$P_{i-1},C_{i-1},C_i,C_{i+1}$. Its fifth neighbour is $P_{i+1}$.
+The link must close, so $P_{i-1}$ touches $P_{i+1}$. All degrees are
+now accounted for.
+\[
+\begin{array}{c|l|c}
+\text{vertex}&\text{neighbours, as a set}&\text{colour}\\\hline
+C_i&C_{i\pm1},H_{i-1},H_i,H_{i+1},P_i&i\bmod 3\\
+H_i&C_{i-1},C_i,C_{i+1},P_{i\pm1}&3\\
+P_i&C_i,H_{i\pm1},P_{i\pm2}&(i+1)\bmod 3
+\end{array}
+\]
+Connectedness leaves no other vertices. Deleting the six independent
+$H_i$ leaves the three-colouring in the table. Every three-colouring of
+that smaller graph extends by the same fourth colour. This explains
+both the repeated pattern and why this geometry supplies it.
+
+\paragraph{What is checked.}
+An eighteen-vertex source has 96 darts. Every strict call to a
+smaller sphere has at most 90, since the dart count is a multiple of
+six. Section~\ref{sec:seven-shell} closes those calls. This proves
+\path{FiveSixEighteen.colourable}. \path{SixContactCycle.rigid} is independent of those calls.
+Neither uses the example or the classical catalogue. Micromath checks
+the two-missing-contact implication and the table's colouring tests.
+The latter take 123,537 instructions directly and 4,867 by sharing.
+The embedding, occurrence and induction proofs remain in Lean.
+The next unresolved source size is nineteen. The auxiliary branch
+still has cases starting at eighteen.
 
 \clearpage
 \section{Native cuts and the current continuation frontier}
@@ -805,10 +928,10 @@ off-core vertices supply at most twelve.
 \end{array}
 \]
 \path{FiveSixSeventeen.jointly} sharpens the common induction. The
-original terminal has 18--72 vertices, every induced five-cycle filled,
+original terminal has 19--72 vertices, every induced five-cycle filled,
 no all-six or matched six-rim, and no recognized midpoint subdivision.
 Every six has two nonadjacent six neighbours. Each contact component
-has at least five vertices, and the cycle construction of
+has five or at least seven vertices, and the cycle construction of
 Section~\ref{sec:contact-belt} is unavailable.
 The native terminal has one to three isolated ears, twelve odd noncore
 vertices, and core degree $2m+6$. Deleting the $m$ ears exposes a
@@ -1928,9 +2051,9 @@ remain for five/six closure:
 \item On every remaining one-to-three-ear native case, prove an
 applicable reduction or prove a source-inherited invariant that excludes
 the case and is preserved by every recursive call.
-\item Colour the original 18--72-vertex cases left by the short-cut,
+\item Colour the original 19--72-vertex cases left by the short-cut,
 wheel, midpoint, contact and cycle operations. The independent base covers
-every original source through seventeen vertices.
+every original source through eighteen vertices.
 \end{enumerate}
 
 Both residual clauses now require failure of every eligible triangle
@@ -2014,9 +2137,9 @@ Spare-slot ear deletion and marker change & Actual additional native branches cl
 Parallel-edge two-cap reduction & Exact face-side geometry, seam bounds and joint reconstruction proved \\
 Single-ear core-six/seven return & Actual smaller simple source or native cap continuation supplied \\
 Saturated frontier & $1\leq m\leq3$, odd count 12, core degree $2m+6$; chordless mixed rim after ear deletion \\
-Independent original base & Through 17 vertices by contact selection and strict dart induction \\
+Independent original base & Through 18 vertices by contact selection and strict dart induction \\
 Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
-Original terminal & 18--72 vertices after short cuts, wheel, midpoint, contact and cycle operations \\
+Original terminal & 19--72 vertices after short cuts, wheel, midpoint, contact and cycle operations \\
 Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
 Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq6$ interior rows \\

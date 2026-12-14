@@ -50,14 +50,87 @@ def rotation():
     return rows, sites
 
 
-def belt_data():
-    rows, sites = rotation()
+def read_labels(source):
+    """Read the three ordered position lists used by SixContactCycle.positions."""
+    text = re.sub(r"\s+", "", source)
+    for i, t in enumerate("CHA"):
+        ensure(f"abbrev{t}(i:Fin6):Label:=({i},i)" in text, "unexpected label")
+    ensure("![Site.centre,fun_=>Site.shared,Site.tip]u.1u.2" in text, "role order")
+    ensure("![row,aroundShared,aroundTip]u.1u.2" in text, "position order")
+    result = []
+    for name in ("row", "aroundShared", "aroundTip"):
+        match = re.search(r"def"+name+r"\(i:Fin6\):FinsetLabel:=\{([^}]+)\}", text)
+        ensure(match, "position definition")
+        offsets = []
+        for term in match.group(1).split(","):
+            token = re.fullmatch(r"([CHA])(?:i|\(i([+-]\d+)\))", term)
+            ensure(token, "position offset")
+            offsets.append(("CHA".index(token[1]), int(token[2] or 0)))
+        result.extend([[6*k+(i+j) % 6 for k, j in offsets] for i in range(6)])
+    return result
+
+
+@cache
+def diagram():
+    """Build the adjacency lists from the three six-position rows in SixContactFrame."""
+    rows = []
+    sites = []
+    for group in ("centre", "shared", "tip"):
+        for i in range(6):
+            def c(j):
+                return j % 6
+
+            def h(j):
+                return 6+c(j)
+
+            def p(j):
+                return 12+c(j)
+
+            if group == "centre":
+                row = [c(i-1), h(i), c(i+1), h(i+1), p(i), h(i-1)]
+            elif group == "shared":
+                row = [c(i-1), c(i), c(i+1), p(i-1), p(i+1)]
+            else:
+                row = [c(i), h(i-1), h(i+1), p(i-2), p(i+2)]
+            sites.append((group, i))
+            rows.append(row)
+    ensure(all(len(set(row)) == len(row) and i not in row and all(i in rows[v] for v in row)
+               for i, row in enumerate(rows)), "symbolic diagram")
+    path = HERE.parents[3]/"lean/fourcolor-classical/MettapediaFourColor/SixContactFrame.lean"
+    source = path.read_text()
+    ensure(read_labels(source) == rows, "Lean neighbourhoods differ from the diagram")
+    altered = source.replace("A (i+2)}", "A (i+1)}", 1)
+    ensure(read_labels(altered) != rows, "tip edge mutation missed")
+    return rows, sites
+
+
+def pentagon(bits):
+    edges = {pair for pair, bit in zip(combinations(range(5), 2), bits, strict=True) if bit}
+
+    def edge(a, b):
+        return tuple(sorted((a, b))) in edges
+
+    def split(y):
+        return any(not edge(a, b) for a, b in combinations([v for v in range(5) if edge(y, v)], 2))
+
+    # A missing chord from the centre to y requires the other diagonal.
+    arms = range(2, 5)
+    chords = all(edge(a, b) for y in (0, 1) for a, b in combinations(arms, 2)
+                 if edge(y, a) and edge(y, b))
+    paths = [(a, b) for a in arms for b in arms if a != b and edge(0, 1) and edge(0, a)
+             and edge(1, b) and not edge(1, a) and not edge(0, b)]
+    chords &= all(not edge(a, b) for a, b in paths)
+    return chords and split(0) and split(1), any(not edge(a, b) for a, b in paths)
+
+
+def belt_data(name):
+    rows, sites = diagram() if name == "diagram" else rotation()
     return (" ".join(f"{role[0]}{i}" for role, i in sites)+"\n"+
             "".join(f"{x} {y}\n" for x, row in enumerate(rows) for y in row)).encode()
 
 
-def edge_tests(bits):
-    rows, sites = rotation()
+def edge_tests(bits, name):
+    rows, sites = diagram() if name == "diagram" else rotation()
     colours = [bits[i:i+2] for i in range(0, 8, 2)]
     field = [colours[3 if t == "shared" else (i + (t == "tip")) % 3] for t, i in sites]
     pairs = [colours[i] != colours[j] for i in range(4) for j in range(i)]
@@ -66,6 +139,8 @@ def edge_tests(bits):
 
 
 def semantics(name, bits):
+    if name == "gap":
+        return pentagon(bits)
     if name in ("four", "five"):
         n = 4 if name == "four" else 5
         vertices = range(n)
@@ -95,8 +170,8 @@ def semantics(name, bits):
         u = 2*bits[1]+(x == 0)
         v = 2*bits[3]+(y == 0)
         return x < 3 and y < 3, u < 3 and v < 3 and x != u and ((x == y) == (u == v))
-    if name == "belt":
-        pairs, darts = edge_tests(bits)
+    if name in ("belt", "diagram"):
+        pairs, darts = edge_tests(bits, name)
         return all(pairs), all(darts)
     if name == "seam":
         p, q, x, y = bits
@@ -179,16 +254,16 @@ def verify_statement(base, dumped, name):
     if name.startswith("shell"):
         return verify_shell(terms, inputs, int(name[5:]))
     op, a, b = terms["challenge"]
-    if name in ("rim", "belt") or name.startswith("strip"):
+    if name in ("rim", "belt", "diagram") or name.startswith("strip"):
         ensure(op == "and", "equivalence expected")
         first, second = terms[a], terms[b]
         op, a, b = first
         ensure(second == ("implies", b, a), "reverse direction")
     ensure(op == "implies", "implication expected")
-    counts = {"belt": 8, "rim": 6, "four": 6, "five": 10, "seam": 4, "tip": 4}
+    counts = {"diagram": 8, "gap": 10, "belt": 8, "rim": 6, "four": 6, "five": 10, "seam": 4, "tip": 4}
     n = counts[name] if name in counts else 1+2*int(name[5:])
     ensure(len(inputs) == n, "input count")
-    if name == "belt":
+    if name in ("belt", "diagram"):
         def leaves(node):
             op, x, y = terms[node]
             if op == "and":
@@ -218,10 +293,10 @@ def verify_statement(base, dumped, name):
             values[symbol] = {"and": x and y, "or": x or y,
                               "not": not x, "implies": not x or y}[conn]
         ensure((values[a], values[b]) == semantics(name, bits), (name, bits))
-        if name == "belt":
+        if name in ("belt", "diagram"):
             # The final truth value alone cannot detect an omitted repeated incidence.
             observed = ([values[t] for t in left], [values[t] for t in right])
-            ensure(observed == edge_tests(bits), ("incidence mismatch", bits))
+            ensure(observed == edge_tests(bits, name), ("incidence mismatch", bits))
     return count
 
 
@@ -241,15 +316,15 @@ def run(um, out):
     metrics = {}
     for proof in ("four", "five", "rim", "tip", "belt", "belt-regroup",
                   "seam", "strip1", "strip2", "strip8", "strip32",
-                  "shell1", "shell2", "shell7"):
+                  "shell1", "shell2", "shell7", "gap", "diagram", "diagram-regroup"):
         case = proof.split("-")[0]
         directory = out/proof
         directory.mkdir()
         invoke(directory, [out/"statement", out/"base.umd", case, "challenge.umd"],
-               belt_data() if case == "belt" else None)
+               belt_data(case) if case in ("belt", "diagram") else None)
         statement = invoke(directory, [um/"print-dump", "--named", "challenge.umd"])
         tests = verify_statement(base, statement, case)
-        options = ["--regroup"] if proof == "belt-regroup" else []
+        options = ["--regroup"] if proof.endswith("-regroup") else []
         if case.startswith("shell"):
             options = ["--shell"]
         elif options:

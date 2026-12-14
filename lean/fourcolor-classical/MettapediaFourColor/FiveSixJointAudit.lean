@@ -1,3 +1,4 @@
+import MettapediaFourColor.FiveSixEighteen
 import MettapediaFourColor.EighteenContact
 import MettapediaFourColor.ContactControl
 import MettapediaFourColor.CylinderCut
@@ -25,7 +26,13 @@ private def originalCertificate : Name → Bool
 
 run_cmd do
   let env ← getEnv
-  let closed := [``ContactBelt.periodic, ``ContactBelt.valid,
+  let closed := [``SixContactCycle.owner, ``SixContactCycle.shared_inj,
+    ``SixContactCycle.distinct, ``SixContactCycle.exhaustive, ``SixContactCycle.rigid,
+    ``SixContactCycle.no_five, ``SixContactCycle.two_of_gap,
+    ``SixContactCycle.ring, ``SixContactCycle.no_four, ``SixContactCycle.different,
+    ``SixContactCycle.flanks, ``SixContactCycle.complete, ``SixContactCycle.across,
+    ``SixContactCycle.positions, ``SixContactCycle.recognize, ``FiveSixEighteen.frame,
+    ``ContactBelt.periodic, ``ContactBelt.valid,
     ``ContactBelt.strict_darts, ``ContactBelt.lift, ``ContactBelt.colourable,
     ``EighteenContact.sphere, ``EighteenContact.degrees, ``EighteenContact.contact,
     ``EighteenContact.ring_exact, ``EighteenContact.no_matched_six, ``EighteenContact.stuck,
@@ -87,10 +94,13 @@ run_cmd do
     ``TriangleFrontEdgeZone.advances, ``TriangleFrontEdgeZone.parent,
     ``TriangleFrontEdgeZone.sharp, ``TriangleFrontThreeStars.sizes,
     ``TriangleFrontThreeStars.sharp, ``NativeEarTriangleFront.reduction]
-  let bounded := [``FiveSixSeventeen.through_ninety,
+  let bounded := [``FiveSixEighteen.colourable, ``FiveSixEighteen.at_eighteen,
+    ``FiveSixSeventeen.through_ninety,
     ``FiveSixSeventeen.bounded, ``FiveSixSeventeen.colourable,
     ``SixteenContact.by_contact]
-  let roots := closed ++ bounded ++ [``ContactSelection.small_cluster,
+  let roots := closed ++ bounded ++ [``FiveSixEighteen.component, ``FiveSixEighteen.no_six,
+    ``FiveSixEighteen.residual_size,
+    ``ContactSelection.small_cluster,
     ``ContactCycle.threshold, ``FiveSixSeventeen.supplied, ``FiveSixSeventeen.jointly,
     ``OriginalWheelSimpleEntry.supplied_of_star,
     ``OriginalSixStarColouring.no_residual, ``OriginalSixStarColouring.colourable_of_star,
@@ -113,6 +123,16 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse := [
+    (``FiveSixEighteen.component, [``SixContactCycle.rigid, ``SixContactCycle.exhaustive,
+      ``SixContactCycle.neighbours, ``SixContactCycle.distinct, ``SixContactCycle.private_position,
+      ``SixContactCycle.shared_inj, ``ContactBelt.colourable, ``ContactSelection.reduce]),
+    (``FiveSixEighteen.no_six, [``SixContactCycle.rigid, ``SixContactCycle.ring]),
+    (``FiveSixEighteen.colourable, [``FiveSixEighteen.at_eighteen, ``FiveSixEighteen.frame,
+      ``SixContactCycle.ring, ``SixContactCycle.no_five, ``SixContactCycle.no_four,
+      ``SixContactCycle.recognize, ``SixContactCycle.positions, ``SixContactCycle.across,
+      ``ContactBelt.colourable, ``ContactBelt.lift, ``ContactBelt.periodic,
+      ``ContactSelection.reduce, ``FiveSixSeventeen.through_ninety, ``OneEarSize.lower]),
+    (``FiveSixEighteen.residual_size, [``FiveSixEighteen.frame, ``SixContactCycle.complete]),
     (``EighteenContact.palette, [``ContactBelt.on_roles, ``ContactBelt.proper_roles,
       ``ContactBelt.palette_iff, ``EighteenContact.all_pairs]),
     (``EighteenContact.colourable, [``ContactBelt.periodic, ``ContactBelt.valid,
@@ -247,6 +267,10 @@ run_cmd do
           ``FiveCylinder.four_colourable, ``FiveCylinder.exact_reduction] do
         if seen.contains previous then
           throwError m!"Unexpected previous cylinder solution in {root}: {previous}"
+    if (`FourColor.FiveSixEighteen).isPrefixOf root then
+      for name in seen do
+        if [`FourColor.EighteenContact, `FourColor.SixteenContact].any (·.isPrefixOf name) then
+          throwError m!"Example dependency in general theorem {root}: {name}"
     if bounded.contains root then
       for premise in [``FiveSixJointInduction.CloseFewEars,
           ``FiveSixJointInduction.CloseSmallSources,

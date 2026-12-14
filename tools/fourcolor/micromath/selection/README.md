@@ -1,13 +1,45 @@
 # Which distinctions does a colouring need?
 
 The [hand argument](../../../../papers/benxiv/goertzel_4cp.pdf) is on
-pages 4–5. The [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixSeventeen.lean)
+pages 4–8. The [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixEighteen.lean)
 starts from embedded geometry. Here the stock Micromath Boolean fragment
-checks the local implications, the assignment to a concrete sphere and
+checks the local implications, the derived positions, a concrete sphere and
 a compositional seam law. The [receipt](receipt.json) gives separate
 costs for each proof.
 
-## Six tests for a field on 96 directed edges
+## Six centres determine the positions
+
+Consider a centre x that sees three other centres and misses just y,z.
+The **gap** stream proves that if y and z each have two mutually
+nonadjacent contacts and the relevant squares have a chord, there is
+an induced pentagon x,a,y,z,b. The ten bits describe all unordered
+pairs among the five centres other than x. The proof uses the squares
+through x and one missing centre, and the squares through the y,z edge
+and two neighbours of x. The exported proof uses 52,502 instructions.
+Readback checks all 1,024 assignments, including 36 satisfying its
+premise. [The contact proof](../../../../lean/fourcolor-classical/MettapediaFourColor/SixContactCycle.lean)
+shows why this pentagon cannot be filled and why a six-cycle results.
+
+The **diagram** proofs use three symbolic rows indexed modulo six.
+C denotes a centre, H a shared five, P a private five.
+
+| Vertex | Neighbours | Role |
+|---|---|---|
+| C(i) | C(i±1), H(i−1), H(i), H(i+1), P(i) | i modulo 3 |
+| H(i) | C(i−1), C(i), C(i+1), P(i±1) | 3 |
+| P(i) | C(i), H(i±1), P(i±2) | i+1 modulo 3 |
+
+The translator reads the three neighbourhood definitions in
+[SixContactFrame](../../../../lean/fourcolor-classical/MettapediaFourColor/SixContactFrame.lean)
+and independently generates the 96 directed incidences. Changing a
+private edge in the source text must break the comparison. The proof
+compares all edge constraints with pairwise inequality of the four
+names. The direct proof costs 123,537 instructions and the regrouped
+proof costs 4,867 on the identical diagram statement. No example
+numbering enters this input. The geometric proof that the positions
+exhaust the graph remains in Lean.
+
+## Independent check on a concrete rotation
 
 Take the [18-vertex rotation](../../../../lean/fourcolor-classical/MettapediaFourColor/EighteenContact.lean).
 Its six centres in order are 1, 5, 4, 11, 16, 7. Give them roles

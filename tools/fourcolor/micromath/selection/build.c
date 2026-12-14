@@ -83,6 +83,32 @@ static Symbol contact(unsigned n) {
     return implies(both(chords, all), neg(high));
 }
 
+/* A centre misses y=0 and z=1 and sees all of 2,3,4. The ten bits
+   describe the graph on those five other vertices. A split at each
+   of y,z and the square chords force an induced pentagon through
+   the centre. Only the squares used by the argument are needed. */
+static Symbol gap(void) {
+    Symbol e[5][5] = {{0}}, split[2] = {0}, chords = 0, path = 0;
+    inputs(10);
+    unsigned k = 0;
+    for (unsigned i = 0; i < 5; ++i)
+        for (unsigned j = i+1; j < 5; ++j) e[i][j] = e[j][i] = vars[k++];
+    for (unsigned y = 0; y < 2; ++y)
+        for (unsigned a = 0; a < 5; ++a) for (unsigned b = a+1; b < 5; ++b) {
+            if (a == y || b == y) continue;
+            Symbol arms = both(e[y][a],e[y][b]);
+            split[y] = add(Or,split[y],both(arms,neg(e[a][b])));
+            if (a >= 2) chords = add(And,chords,implies(arms,e[a][b]));
+        }
+    for (unsigned a = 2; a < 5; ++a) for (unsigned b = 2; b < 5; ++b) if (a != b) {
+        Symbol edges = both(e[0][1],both(e[0][a],e[1][b]));
+        Symbol cross = either(e[0][b],e[1][a]);
+        chords = add(And,chords,implies(both(edges,e[a][b]),cross));
+        path = add(Or,path,both(edges,neg(either(e[a][b],cross))));
+    }
+    return implies(both(chords,both(split[0],split[1])),path);
+}
+
 /* On an actual six-cycle a clique is empty, a singleton, or an adjacent
    pair. Empty and pair leave a unique or chosen pairing of the fives. */
 static Symbol rim(void) {
@@ -209,6 +235,8 @@ int main(int argc, char **argv) {
     if (!strcmp(argv[2], "five")) goal = contact(5);
     if (!strcmp(argv[2], "rim")) goal = rim();
     if (!strcmp(argv[2], "tip")) goal = tip();
+    if (!strcmp(argv[2], "gap")) goal = gap();
+    if (!strcmp(argv[2], "diagram")) goal = belt();
     if (!strcmp(argv[2], "belt")) goal = belt();
     if (!strcmp(argv[2], "shell1")) goal = shell(1);
     if (!strcmp(argv[2], "shell2")) goal = shell(2);

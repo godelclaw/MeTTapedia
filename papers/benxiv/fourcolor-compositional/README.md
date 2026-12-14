@@ -7,7 +7,7 @@ The complete classical theorem remains separate, at **633 coverage entries /
 
 ## Which operation must occur?
 
-Pages 4–6 of the [overview](../goertzel_4cp.pdf#page=4) give the hand argument.
+Pages 4–8 of the [overview](../goertzel_4cp.pdf#page=4) give the hand argument.
 Draw just the edges between vertices of degree six. For a group of at
 most four such vertices with no further six-neighbours, some vertex
 has mutually adjacent contacts. This supplies a matched wheel or a
@@ -26,12 +26,28 @@ two distinct fives, making fourteen where Euler allows only thirteen.
 [The cut argument](../../../lean/fourcolor-classical/MettapediaFourColor/NativeRimCut.lean)
 prevents double counting. Both induction domains close through 90 darts.
 
-At 18, [a ring of six centres](../../../lean/fourcolor-classical/MettapediaFourColor/EighteenContact.lean)
-defeats both the contact choice and the matched wheel. Its periodic
-field assigns one shared colour to six vertices. Checking the resulting
-colour assignment reduces 96 directed incidences to six inequalities.
-[Two Micromath proofs](../../../tools/fourcolor/micromath/selection/README.md)
-on the same input measure the cost of keeping that distinction.
+[The source theorem](../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixEighteen.lean)
+now covers **every such sphere through 18 vertices**. The first
+18-vertex example led to a selection rule independent of its rotation
+list. In the case left by cuts, matched wheels and single-six fans,
+the six centres must form a single cycle. Two consecutive turns cannot
+share a five. This forces the position of every vertex and edge.
+Colour the ring 012012, shift the private neighbours by one modulo
+three and assign 3 to the shared neighbours.
+
+[The rigidity theorem](../../../lean/fourcolor-classical/MettapediaFourColor/SixContactRigidity.lean)
+has no order bound. In the unmatched, filled case a group of six
+split centres closed under six-to-six adjacency already exhausts the
+sphere. The conditional reduction for a general six-centre group uses
+the smaller-map premise for the earlier operations. The rigidity proof
+itself is independent of that premise. Every remaining closed group
+has five or at least seven centres.
+
+[Micromath](../../../tools/fourcolor/micromath/selection/README.md)
+checks the two-missing-contact argument and the colouring rule on
+the derived positions. Grouping by six inequalities takes 4,867
+exported instructions on the same input as a 123,537-instruction
+direct proof. Both counts exclude the embedding and induction proofs.
 
 ### What can be checked by hand?
 
@@ -106,8 +122,8 @@ original five/six spherical geometry
   -> cuts / folds / joint ears / supplied wheels         proved in stated cases
   -> every remaining saturated case reduces             open
   -> common strict induction                             proved given the two residual clauses
-  -> independent original small bases                    proved through 17
-  -> all residual sources at 18–72 vertices             open
+  -> independent original small bases                    proved through 18
+  -> all residual sources at 19–72 vertices             open
   -> complete colouring reconstructs                    proved for each operation
 ```
 

@@ -1,11 +1,12 @@
 {
   "scope": "Finite connected simple spherical triangulations with only degrees five and six",
   "unconditional": {
-    "source": "FiveSixSeventeen.colourable",
-    "source_order_at_most": 17,
+    "source": "FiveSixEighteen.colourable",
+    "source_order_at_most": 18,
     "simultaneous_induction": "FiveSixSeventeen.through_ninety",
-    "source_darts_at_most": 90,
+    "source_darts_at_most": 96,
     "native_darts_at_most": 90,
+    "strict_smaller_step": "A sphere below 96 darts has at most 90 by FewEarSize.darts.",
     "auxiliary_lower_bounds": ["FewEarSize.lower", "OneEarSize.lower"],
     "one_ear": {
       "domain": "Unique seven with chordless link, all remaining vertices of degree five or six",
@@ -20,6 +21,24 @@
     "minimum_vertices": 18,
     "closed_five_centre_group_outside_neighbours_at_most": 11,
     "count": "ContactCycle.eleven"
+  },
+  "geometric_supply": {
+    "contact_cycle": "SixContactCycle.ring",
+    "consecutive_turn_exclusion": "SixContactCycle.no_four",
+    "position_recognition": "SixContactCycle.recognize",
+    "unbounded_order_rigidity": "SixContactCycle.rigid",
+    "rigidity_hypotheses": "An isolated six-cycle of sixes, no matched six, every induced pentagon filled by a five. No order, global domination or colouring premise.",
+    "rigidity_conclusion": "Exactly 18 vertices and a ContactBelt.Frame G 6",
+    "unconditional_eighteen": "FiveSixEighteen.at_eighteen",
+    "arbitrary_order_group": "FiveSixEighteen.component",
+    "group_premise": "Six centres closed under six-contact adjacency. The earlier moves use NativeTwoSeamContinuation.Smaller.",
+    "residual_size": "FiveSixEighteen.residual_size",
+    "remaining_group_sizes": "FiveSixEighteen.no_six",
+    "micromath": {
+      "receipt": "../micromath/selection/receipt.json",
+      "cases": ["gap", "diagram", "diagram-regroup"],
+      "scope": "Two missing contacts and the role test on the 96 derived incidences. Embedded supply and induction are Lean only."
+    }
   },
   "sharpness": {
     "rotation": "EighteenContact.star",
@@ -46,18 +65,19 @@
   "conditional": {
     "induction": "FiveSixSeventeen.jointly",
     "remaining_inputs": ["FiveSixJointInduction.CloseFewEars", "FiveSixSeventeen.Finish"],
-    "original_residual_range": [18, 72],
+    "original_residual_range": [19, 72],
     "universal_coverage": false
   },
   "audit": {
     "module": "MettapediaFourColor.FiveSixJointAudit",
-    "roots": 158,
-    "reachable_declarations": 39731,
+    "roots": 179,
+    "reachable_declarations": 39857,
     "axiom_allowlist": ["propext", "Classical.choice", "Quot.sound"],
     "excludes": ["completed theorem", "classical configuration certificates", "discharging", "native Boolean oracle", "proof placeholders"],
-    "fresh_modules_in_order": ["FiveSixJointInduction", "FewEarSize", "ContactSelection", "ContactCycle", "ContactBelt", "CylinderCut", "NativeRimCut", "HeptagonalShell", "OneEarSize", "FiveSixSeventeen", "ContactControl", "EighteenContact", "FiveSixJointAudit"],
-    "fresh_modules_wall_seconds": 153.33,
-    "fresh_modules_peak_single_process_kib": 4686480,
+    "excluded_in_general_eighteen_theorems": ["SixteenContact", "EighteenContact"],
+    "fresh_modules_in_order": ["FiveSixJointInduction", "FewEarSize", "ContactSelection", "ContactCycle", "ContactBelt", "CylinderCut", "NativeRimCut", "HeptagonalShell", "OneEarSize", "FiveSixSeventeen", "ContactControl", "EighteenContact", "SixContactCycle", "SixContactTurns", "SixContactFrame", "SixContactRigidity", "FiveSixEighteen", "FiveSixJointAudit"],
+    "fresh_modules_wall_seconds": 218.28,
+    "fresh_modules_peak_single_process_kib": 4745700,
     "measurement": "Sequential Lean elaboration with existing imports, including the dependency audit. These are wall times, not kernel-only times.",
     "separate_regression_jobs_including_cached": 11747
   },
