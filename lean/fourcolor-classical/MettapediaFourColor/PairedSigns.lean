@@ -97,7 +97,7 @@ def flag (d : R.D) : Bool :=
   minus R base neg head ((Equiv.ofBijective _ partition).symm d).1
 
 omit [Fintype I] [Fintype J] in
-private theorem at_place (z : I ⊕ I ⊕ J) (i : Fin 3) :
+theorem at_place (z : I ⊕ I ⊕ J) (i : Fin 3) :
     flag R base solo neg head partition (place R base solo (z,i)) =
       minus R base neg head z := by
   let e := Equiv.ofBijective _ partition
@@ -123,11 +123,14 @@ theorem supply (geo : Geometry R) (k : V → ℕ)
     (enough : ∀ v, fixed R base solo neg v ≤ k v)
     (cuts : Feasible (first R base) (second R base) (fun v => k v - fixed R base solo neg v)) :
     ∃ choice : I → V, (∀ i, choice i = first R base i ∨ choice i = second R base i) ∧
+      (∀ v, (∑ d ∈ R.dartsAt v, if flag R base solo neg choice partition d then 1 else 0 : ℕ) =
+        k v) ∧
       Signing R (fun d => if flag R base solo neg choice partition d then -1 else 1) := by
   obtain ⟨pick,valid,amount⟩ :=
     (quota _ _ _ _).mpr ⟨enough,cuts⟩
   let m := flag R base solo neg pick partition
-  refine ⟨pick,valid,?_,?_,?_⟩
+  have exactCount (v : V) := (negatives R base solo neg pick partition v valid).trans (amount v)
+  refine ⟨pick,valid,exactCount,?_,?_,?_⟩
   · intro d
     split <;> decide +kernel
   · intro d
@@ -136,10 +139,9 @@ theorem supply (geo : Geometry R) (k : V → ℕ)
       fin_cases i <;> first | rfl | exact EulerianDartGeometry.triangular R geo _
     rw [next,at_place,at_place]
   · intro v
-    have amount' := (negatives R base solo neg pick partition v valid).trans (amount v)
     have cast : (∑ d ∈ R.dartsAt v, ((if m d then 1 else 0 : ℕ) : K)) = k v := by
       rw [← Nat.cast_sum]
-      exact congrArg Nat.cast amount'
+      exact congrArg Nat.cast (exactCount v)
     have one (d : R.D) : (if m d then -1 else 1 : K) =
         1 - 2 * ((if m d then 1 else 0 : ℕ) : K) := by
       cases h : m d <;> simp

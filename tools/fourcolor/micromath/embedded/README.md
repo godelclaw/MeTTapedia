@@ -458,9 +458,13 @@ its endpoints by the second test. Hall's theorem assigns distinct
 slots. The first test uses them all. For example, two parallel arrows
 with demands 1 and 1 must take different endpoints. A pair with
 coincident tips has only one possible recipient.
-[The orientation equivalence](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedOrientation.lean)
-and [the consumer on actual faces](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedCut.lean)
-apply at arbitrary degree. The test decides given data. **Finding
+Lean proves [the orientation equivalence](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedOrientation.lean)
+and [both directions for signed faces](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedCapacity.lean)
+on the actual embedded map. For the reverse direction, point to the tip
+of the negative triangle, even if both tips happen to be the same
+vertex. Counting all face corners recovers the prescribed quotas.
+[The colouring theorem](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedCut.lean)
+uses the forward direction at arbitrary degrees. The test decides given data. **Finding
 those data from general geometry remains open.** The cylinder
 construction supplies signs directly and bypasses this search.
 

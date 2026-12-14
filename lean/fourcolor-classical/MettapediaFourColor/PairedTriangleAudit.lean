@@ -40,6 +40,8 @@ run_cmd do
     (``PairedCut.finish, [``PairedSigns.supply,
       ``PairedOrientation.quota,
       ``HeawoodAssembly.assemble]),
+    (``PairedCapacity.realizable_iff, [``PairedSigns.supply,
+      ``PairedOrientation.quota, ``PairedSigns.at_place]),
     (``PairedCapacity.one_band, [``PairedCapacity.bound,
       ``PairedCapacity.total, ``CylinderDarts.dart_count]),
     (``PairedCut.projection, [``PairedSigns.place]),

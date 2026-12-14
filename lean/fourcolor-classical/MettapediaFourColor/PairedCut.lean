@@ -36,7 +36,7 @@ theorem finish (simple : Function.Injective R.endpoints)
       (∀ d, x (R.edgeOf (R.phi d)) - x (R.edgeOf d) =
         if flag R base solo neg pick partition d then -1 else 1) ∧
       ∀ d v, HeawoodAssembly.triangle R d v → C v = shift d + HeawoodAssembly.chart R x d v := by
-  obtain ⟨pick,valid,h⟩ := supply R base solo neg partition sphere k balance enough cuts
+  obtain ⟨pick,valid,_,h⟩ := supply R base solo neg partition sphere k balance enough cuts
   obtain ⟨x,t,C,names,charts⟩ := HeawoodAssembly.assemble R sphere simple h
   exact ⟨pick,x,t,C,valid,names,charts⟩
 
