@@ -44,6 +44,66 @@ both evaluations in one closed statement. [The executable](sphere.py)
 checks the rotation, changes coordinates, and checks every edge in
 the original names. This leaves open how far a choice of start helps.
 
+## A first proof in 167 bytes
+
+The [small proof](neighbours.py) can be read independently of the size
+bound. Fix a proposed colour and one already coloured prefix. Let C say
+that the new vertex uses this colour. Let A and B say that this colour
+occurs among the earlier neighbours in two groups. We can check conflicts
+against their union or check each group separately.
+
+```text
+    NOT (C AND (A OR B))
+  = NOT ((C AND A) OR (C AND B))        distributivity
+  = NOT (C AND A) AND NOT (C AND B)     De Morgan
+```
+
+The same C occurs twice. Apply the equation once per colour. Repeating
+it splits a check into as many groups as needed, preserving the exact
+set of acceptable choices. Testing only whether each group has *some*
+acceptable colour discards essential information.
+
+Here is a real example at the last vertex of attempt 1 on the
+nineteen-vertex sphere, starting at spoke 1. Split its cyclic link at 9.
+
+| Earlier neighbours | Colours used in order | Colours still possible |
+|---|---|---|
+| 9, 17, 16 | 0, 3, 0 | 1, 2 |
+| 14, 15, 11 | 1, 2, 3 | 0 |
+
+Neither group blocks all four colours. Their joint set of choices is
+empty. Changing the start changes the earlier colouring.
+
+### Reading the translation
+
+After the setup below, run just the small proof in a fresh directory.
+
+```sh
+python3 neighbours.py "$UM" upstream/MettaKernel/Curriculum/Micromath "$DK" small
+"$UM/check-solution" small/challenge.umd small/proof.ump
+(cd small && "$UM/build/four-color/independent-check" < proof.ump)
+```
+
+Open `small/Challenge.dk` and `small/Solution.dk` side by side. Micromath
+operations have two arguments. Pack (C,A) in the first and B in the
+second. The Boolean profile already contains distributivity, equation
+`h21`. Symbols 13 and 18 are the two conflicts. Symbol 17 is their
+union. The challenge defines 19 as the direct test and 22 as the
+conjunction of the two separate tests.
+
+* `unionBad` unfolds OR to show that conflict is the negation of 22.
+* `safe` cancels the double negation. The eighth instruction, `agree`,
+  proves the pointwise equality of 22 and 19.
+* The remaining instructions package both implications as a single
+  Boolean proposition for the stock checkers.
+
+Dedukti checks the typed steps. The MeTTapedia reader translates those
+steps into 32 Micromath instructions. No SAT solver is used. Both
+checkers reject the same proof when the right-hand conflict is replaced
+by another copy of the left. This small standalone derivation explains
+the local test used in the larger circuit. The larger proof checks its
+own gates independently.
+
 ## From a sphere to bits
 
 This part is a hand proof, external to the Boolean kernel.

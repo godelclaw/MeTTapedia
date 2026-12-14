@@ -20,6 +20,58 @@ def claim(eq):
     return "MmEquality.holds " + args(eq)
 
 
+def interface(case, declarations, imports, definitions):
+    """Emit the signatures of the proof inputs and the actual definitional equalities."""
+    with (case / "Challenge.dk").open("w") as f:
+        for i in declarations:
+            print(f"s{i} : MmEquality.Op.", file=f)
+        for h in definitions:
+            body = args(h[1:]).replace("Challenge.", "")
+            print(f"def s{h[0]} : MmEquality.Op := MmEquality.compose {body}.", file=f)
+        for i, h in enumerate(imports):
+            t = claim(h).replace("Challenge.", "")
+            if h in definitions:
+                print(
+                    f"thm h{i} : {t} := MmEquality.definition {args(h[1:]).replace('Challenge.', '')}.",
+                    file=f,
+                )
+            else:
+                print(f"h{i} : {t}.", file=f)
+
+
+def rules(f, imports):
+    """Keep names in the proof text. Recover the nine explicit operands of substitution."""
+    proofs = {f"Challenge.h{i}": h for i, h in enumerate(imports)}
+
+    def step(name, goal, op, fields, refs=()):
+        text = " ".join([f"MmEquality.{op}", args(fields), *refs])
+        print(f"thm {name} : {claim(goal)} := {text}.", file=f)
+        proofs[name] = goal
+
+    def subst(name, goal, op, *refs):
+        h, left, right, z = [proofs[v] for v in refs]
+        step(name, goal, op, (*h, left[0], right[0], z[0], left[2], left[3]), refs)
+
+    return step, subst
+
+
+def true_meet(step, subst, constant, complement, identity):
+    # False ignores the first input, as does its complement True.
+    step("second", (1, 1, TRUE, 1), "proj2", (TRUE, 1))
+    step("first", (TRUE, 0, TRUE, 1), "proj1", (TRUE, 1))
+    subst(
+        "no",
+        (FALSE, FALSE, TRUE, 1),
+        "sub2",
+        constant,
+        "second",
+        "second",
+        constant,
+    )
+    subst("yes", (TRUE, TRUE, TRUE, 1), "sub2", complement, "no", "no", complement)
+    subst("both", (TRUE, AND, TRUE, TRUE), "sub1", identity, "first", "yes", "first")
+
+
 def link(bridge, dk, folder, orders, root):
     sys.path.insert(0, str(bridge / "recipes"))
     from lower_dedukti import decode_source
@@ -55,48 +107,11 @@ def link(bridge, dk, folder, orders, root):
     split(root)
     labels.extend(slots[h] for h in definitions)
     imports.extend(definitions)
-    with (case / "Challenge.dk").open("w") as f:
-        for i in [NOT, AND, FALSE, TRUE, *children]:
-            print(f"s{i} : MmEquality.Op.", file=f)
-        for h in definitions:
-            body = args(h[1:]).replace("Challenge.", "")
-            print(f"def s{h[0]} : MmEquality.Op := MmEquality.compose {body}.", file=f)
-        for i, h in enumerate(imports):
-            t = claim(h).replace("Challenge.", "")
-            if h in definitions:
-                print(
-                    f"thm h{i} : {t} := MmEquality.definition {args(h[1:]).replace('Challenge.', '')}.",
-                    file=f,
-                )
-            else:
-                print(f"h{i} : {t}.", file=f)
+    interface(case, [NOT, AND, FALSE, TRUE, *children], imports, definitions)
     source = case / "Solution.dk"
     with source.open("w") as f:
-        proofs = {f"Challenge.h{i}": h for i, h in enumerate(imports)}
-
-        def step(name, goal, op, fields, refs=()):
-            text = " ".join([f"MmEquality.{op}", args(fields), *refs])
-            print(f"thm {name} : {claim(goal)} := {text}.", file=f)
-            proofs[name] = goal
-
-        def subst(name, goal, op, *refs):
-            h, left, right, z = [proofs[v] for v in refs]
-            step(name, goal, op, (*h, left[0], right[0], z[0], left[2], left[3]), refs)
-
-        # False ignores the first input, as does its complement True.
-        step("second", (1, 1, TRUE, 1), "proj2", (TRUE, 1))
-        step("first", (TRUE, 0, TRUE, 1), "proj1", (TRUE, 1))
-        subst(
-            "no",
-            (FALSE, FALSE, TRUE, 1),
-            "sub2",
-            "Challenge.h0",
-            "second",
-            "second",
-            "Challenge.h0",
-        )
-        subst("yes", (TRUE, TRUE, TRUE, 1), "sub2", "Challenge.h1", "no", "no", "Challenge.h1")
-        subst("both", (TRUE, AND, TRUE, TRUE), "sub1", "Challenge.h2", "first", "yes", "first")
+        step, subst = rules(f, imports)
+        true_meet(step, subst, "Challenge.h0", "Challenge.h1", "Challenge.h2")
         names = {k: f"Challenge.h{i + 3}" for i, k in enumerate(children)}
         for i, h in enumerate(definitions):
             k, _, left, right = h

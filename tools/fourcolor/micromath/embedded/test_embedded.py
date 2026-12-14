@@ -11,6 +11,7 @@ import unittest
 from circuit import Terms, Order, RULES
 from readback import check
 from replay import POLICIES, SIZES
+from neighbours import NEW
 from sphere import encode, run, colour
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +58,42 @@ class TestEmbedded(unittest.TestCase):
         if self.out is None:
             self.skipTest("Pass a replay directory to test the serialized statements")
         return self.out
+
+    def test_shared_colour(self):
+        # The three independent bits are use here, use on left, use on right.
+        # Evaluate the definitions in the direct Dedukti challenge.
+        def allowed(c, a, b):
+            values = {1: b, 13: c and a, 17: c and (a or b), 18: c and b}
+            for z, op, x, y in NEW:
+                self.assertIn(op, (2, 3))
+                values[z] = (not values[x]) if op == 2 else (values[x] and values[y])
+            self.assertEqual(values[19], not (c and (a or b)))
+            self.assertEqual(values[22], (not (c and a)) and (not (c and b)))
+            self.assertTrue(values[29])
+            return values[22]
+
+        for c, a, b in product((False, True), repeat=3):
+            allowed(c, a, b)
+
+        # Both halves admit some extension, yet their choices disagree.
+        rows = json.loads((HERE / "turn19.json").read_text())
+        names, edges, _ = encode(rows, 0, 1)
+        self.assertEqual(names, list(range(19)))
+        prefix = run(19, edges, *RULES[0])
+        self.assertEqual(len(prefix), 18)
+        palette = set(range(4))
+        # Start the cyclic split at neighbour 9.
+        cut = rows[18].index(9)
+        link = rows[18][cut:] + rows[18][:cut]
+        self.assertEqual(link, [9, 17, 16, 14, 15, 11])
+        left = {prefix[i] for i in link[:3]}
+        right = {prefix[i] for i in link[3:]}
+        self.assertEqual(palette - left, {1, 2})
+        self.assertEqual(palette - right, {0})
+        jointly = {
+            v for v in palette if all(allowed(c == v, c in left, c in right) for c in palette)
+        }
+        self.assertEqual(jointly, set())
 
     def test_control(self):
         rows = json.loads((HERE / "turn19.json").read_text())

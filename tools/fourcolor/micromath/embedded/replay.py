@@ -69,8 +69,7 @@ def produce(command):
     return {key: int(count) for key, count in re.findall(r"(\w+)=(\d+)", output)}
 
 
-def run(um, bridge, dk, folder):
-    folder.mkdir(parents=True)
+def check_bridge(bridge):
     require(
         digest(bridge / "MmEquality.dk")
         == "9f08bf8377c045c9df21b60be6483dd013b4bbae57ee9e2f8b053ef37040ac52",
@@ -81,6 +80,11 @@ def run(um, bridge, dk, folder):
         == "6d1c1e75e471a711c2c82e5195794512e830d94a2ae5d3ee3ae6d8bb0b800486",
         "proof reader",
     )
+
+
+def run(um, bridge, dk, folder):
+    folder.mkdir(parents=True)
+    check_bridge(bridge)
     subprocess.run(
         [
             "make",
