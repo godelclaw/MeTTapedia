@@ -948,4 +948,106 @@ theorem unit_path_floor {ι ε : Type*} [Fintype ι] [Fintype ε] {a b : ε → 
 
 end UnitPaths
 
+
+section SplitPaths
+
+/-- Left multiplication by a unit quaternion preserves the real pairing. -/
+lemma split_inner (P : SU2) (F B : ℍ) :
+    ⟪quaternion P * F, quaternion P * B⟫_ℝ = ⟪F,B⟫_ℝ :=
+  (quaternionLeft P).inner_map_map _ _
+
+lemma split_one (P : SU2) (F A B : ℍ) {c : ℝ} (hc : 0 ≤ c) :
+    0 ≤ c^2 * ‖F‖^2 - 2*c*(⟪quaternion P * F,A⟫_ℝ + ⟪F,B⟫_ℝ)
+        + (‖A‖^2 + 2*⟪A,quaternion P * B⟫_ℝ + ‖B‖^2) := by
+  have hh := sq_nonneg ‖c • (quaternion P * F) - (A+quaternion P * B)‖
+  rw [norm_sub_sq_real, norm_smul, norm_add_sq_real, Real.norm_eq_abs, abs_of_nonneg hc,
+    real_inner_smul_left,inner_add_right,split_inner,norm_mul,norm_mul,norm_quaternion,
+    one_mul,one_mul,mul_pow] at hh
+  linarith only [hh]
+
+lemma split_cross (M A B : ℍ) :
+    2*⟪A,M*B⟫_ℝ ≤ ‖M‖*(‖A‖^2+‖B‖^2) := by
+  have hi := real_inner_le_norm A (M*B)
+  rw [norm_mul] at hi
+  nlinarith only [hi,mul_nonneg (norm_nonneg M) (sq_nonneg (‖A‖-‖B‖))]
+
+/-- Joint estimate on both halves of all translated paths. The right
+factor F may itself be a signed sum of quaternion transports. -/
+theorem split_paths {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n)
+    (F : Cell 4 → ℍ) :
+    ‖(1/16:ℝ) • ∑ x, quaternion (path U l x) * F x‖^2 +
+    ‖(1/16:ℝ) • ∑ x, F x‖^2 ≤
+    (1+‖mean U l‖) * ((1/16:ℝ) * ∑ x, ‖F x‖^2) := by
+  let A := (1/16:ℝ) • ∑ x, quaternion (path U l x) * F x
+  let B := (1/16:ℝ) • ∑ x, F x
+  let c := 1+‖mean U l‖
+  have hc : 0 < c := by unfold c; positivity
+  have h := sum_nonneg (s:=univ) (fun x _ => split_one (path U l x) (F x) A B hc.le)
+  simp only [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_inner, ← inner_sum,
+    ← sum_mul, sum_const, card_univ,nsmul_eq_mul] at h
+  have hn : Fintype.card (Cell 4) = 16 := by simp [Cell]
+  have h₁ : (∑ x, quaternion (path U l x) * F x) = (16:ℝ) • A := by
+    unfold A
+    rw [smul_smul,show (16:ℝ)*(1/16) = 1 by norm_num,one_smul]
+  have h₂ : (∑ x, F x) = (16:ℝ) • B := by
+    unfold B
+    rw [smul_smul,show (16:ℝ)*(1/16) = 1 by norm_num,one_smul]
+  have h₃ : (∑ x, quaternion (path U l x)) = (16:ℝ) • mean U l := by
+    unfold mean
+    rw [smul_smul,show (16:ℝ)*(1/16) = 1 by norm_num,one_smul]
+  rw [hn,h₁,h₂,h₃,smul_mul_assoc,real_inner_smul_left A A (16:ℝ),real_inner_smul_left B B (16:ℝ),
+    real_inner_self_eq_norm_sq,real_inner_self_eq_norm_sq,real_inner_smul_right] at h
+  push_cast at h
+  have hh : ‖A‖^2 + ‖B‖^2 ≤ c * ((1/16:ℝ) * ∑ x, ‖F x‖^2) := by
+    apply (mul_le_mul_iff_right₀ hc).mp
+    unfold c at h ⊢
+    linarith only [h,split_cross (mean U l) A B]
+  exact hh
+
+
+
+def splitCost (F : Cell 4 → ℍ) : ℝ := (1/16:ℝ) * ∑ x, ‖F x‖^2
+
+def splitExcess {n : ℕ} (U : Field (doubleIndex n)) (l : Link 4 n)
+    (F : Cell 4 → ℍ) : ℝ :=
+  ‖(1/16:ℝ) • ∑ x, quaternion (path U l x) * F x‖^2 +
+    ‖(1/16:ℝ) • ∑ x, F x‖^2 - splitCost F
+
+/-- Two finite checks suffice: the total cost of the split rows and a
+lower bound on the residual after charging each fine square at most once. -/
+theorem split_energy {ι : Type*} [Fintype ι] {n : ℕ} (U : Field (doubleIndex n))
+    (l : Link 4 n) (F : ι → Cell 4 → ℍ) {S : ℝ}
+    (hc : ∑ j, splitCost (F j) ≤ 67/10)
+    (h : 536/100 ≤ S + 8*‖mean U l‖^2 + ∑ j, splitExcess U l (F j)) :
+    536/100 ≤ S + 8*‖mean U l‖^2 + 67/10*‖mean U l‖ := by
+  have hh (j : ι) : splitExcess U l (F j) ≤ splitCost (F j)*‖mean U l‖ := by
+    unfold splitExcess splitCost
+    linarith only [split_paths U l (F j)]
+  have he := sum_le_sum (s:=univ) (fun j _ => hh j)
+  rw [← sum_mul] at he
+  exact h.trans (add_le_add le_rfl (he.trans (mul_le_mul_of_nonneg_right hc (norm_nonneg _))))
+
+theorem split_clearance {r S : ℝ} (hr : 0 ≤ r)
+    (h : 536/100 ≤ S + 8*r^2 + 67/10*r) :
+    (S ≤ 516/100 → 288/10000 < r) ∧
+    (S ≤ 37644/10000 → 193/1000 < r) ∧
+    (S ≤ 366091/100000 → 203/1000 < r) := by
+  refine ⟨?_,?_,?_⟩ <;> intro he <;> by_contra! hsmall <;>
+    nlinarith only [h,he,hsmall,hr,mul_le_mul_of_nonneg_left hsmall hr]
+
+/-- At the four-face energy budget, even a cone about the opposite
+direction is excluded. The zero-length case needs no polar choice. -/
+theorem split_misalignment {r S m : ℝ} (hr : 0 ≤ r) (hr' : r ≤ 1)
+    (h : 536/100 ≤ S + 8*r^2 + 67/10*r) (hu : 402/100 ≤ S + 10*r^2)
+    (hd : 1-r^2 ≤ 58/100*S) (he : S+4*m ≤ 516/100) :
+    m < 191/100*r := by
+  by_contra! hv
+  rcases le_total r (21/100) with h₁|h₁
+  · nlinarith only [h,hv,he,hr,mul_le_mul_of_nonneg_left h₁ hr]
+  rcases le_total r (55/100) with h₂|h₂
+  · nlinarith only [hu,hv,he,mul_nonneg (sub_nonneg.mpr h₁) (sub_nonneg.mpr h₂)]
+  · nlinarith only [hd,hv,he,h₂,mul_nonneg (sub_nonneg.mpr h₂) (sub_nonneg.mpr hr')]
+
+end SplitPaths
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
