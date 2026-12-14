@@ -332,3 +332,242 @@ control uses 25,804 separately. The complete raw combined proof is
 expensive part is proving the coverage of the schedules. Neither the
 instruction count nor the small linking cost measures the cost of the
 classical Four Colour proof.
+
+## Can a short rule choose the colours on a large map?
+
+Two small blocks suffice on an entire class of spheres. Both the
+circumference and the number of bands can grow independently. The
+construction below uses the geometry alone. The examples after it
+show what goes wrong with a tempting rule for more general spheres.
+
+### From turns to colours
+
+Use the [Heawood condition](https://doi.org/10.1016/S0304-3975(00)00236-X)
+on a connected simple triangulation of the sphere. Give each triangle
+a sign +1 or −1. Require the incident signs at **each vertex** to sum
+to zero modulo three. Here is why these signs are enough.
+
+1. Choose one global orientation. Name edges cyclically 0,1,2. A
+   triangle prescribes the step +1 or −1 from one edge to the next
+   along its oriented boundary. A circuit around one face gives three
+   equal steps. A circuit around a vertex gives its incident sum, up
+   to overall sign. Both vanish. Join consecutive edge midpoints by
+   arcs inside faces. The little polygons around vertices and triangular
+   faces tile the sphere. Each simple circuit bounds a union of these
+   tiles, so internal steps cancel. Starting from one edge name and
+   walking to any other edge is therefore independent of the path.
+2. Replace the three names by the nonzero bit pairs 01, 10, 11.
+   The three edges of each triangle use all three differences. Their
+   bitwise XOR is zero. Starting at a vertex of colour 00 and adding
+   the edge differences along paths now gives a single well-defined
+   vertex colouring by the same cancellation argument. Adjacent
+   colours differ because no edge carries 00.
+
+[Lean proves integration](../../../../lean/fourcolor-classical/MettapediaFourColor/SphericalTurns.lean)
+by the equivalent incidence calculation. The map from edge names to
+corner steps has kernel consisting of constants. The corner incidence
+matrix has one row per vertex and face, with opposite coefficients
+for the two ends of each corner. Its transpose also has kernel the
+constants by connectedness. Telescoping and Euler's identity give
+image and nullspace the same dimension, E−1. The
+[triangle charts](../../../../lean/fourcolor-classical/MettapediaFourColor/HeawoodAssembly.lean)
+then use spherical patch assembly, retaining the actual shared edge
+names and a common vertex colouring.
+
+### Two blocks grow a sphere
+
+Take h+1 cyclic rows, h ≥ 1, each of width n ≥ 5. Cap the two ends
+by poles. In one band let u be the upper row and v the lower. Put
+j = i+1 cyclically. The four signs at column i refer to these triangles.
+
+```text
+    C                 A             B                 D
+ north,u_i,u_j    u_j,u_i,v_i    u_j,v_i,v_j    south,v_j,v_i
+
+ column            C  A  B  D
+   X               +  +  +  +
+   Y               -  +  +  -
+   Z               +  -  +  +
+   T               +  +  -  +
+```
+
+Build the cyclic word from blocks **XY** and **XZT**. Use only XY
+at even widths, and one XZT with the rest XY at odd widths. Each
+block contributes 0 or 3 at each pole. There are just five successive
+column cases, XY, YX, XZ, ZT and TX. Substituting each in the two row
+sums below gives zero modulo three.
+
+```text
+ at u_j     C_i + C_j + A_i + A_j + B_i
+ at v_j     D_i + D_j + B_i + B_j + A_j
+```
+
+To add another band, discard the far cap and use the following new
+column data. C' is a temporary cap used only in checking the new band.
+
+```text
+ (C', A', B', D')_i = (−D_i, −B_i, −A_j, −C_j)
+```
+
+The two tests become the negatives of the previous lower test and
+the next upper test. At the join, pair B_i with A'_i across their
+common edge. The new six-valent star at v_j reads
+
+```text
+ −B_j   −A_j   −B_i    B_i    A_j    B_j
+```
+
+All six contributions cancel, including the two tips of different
+pairs. The original north cap stays put. Two extensions rotate the
+band data by one column, so the proof costs the same at every height.
+This gives a direct construction with no recursive colouring premise.
+At widths five and six all degrees are five or six. Width seven has
+two vertices of degree seven.
+
+[Lean builds the words](../../../../lean/fourcolor-classical/MettapediaFourColor/CylinderSignSeed.lean)
+and [proves the seam, stars, poles and complete colouring](../../../../lean/fourcolor-classical/MettapediaFourColor/CylinderHeawood.lean)
+on the embedded cylinder. One may also pair a cap triangle with
+its incident band triangle whenever they disagree. Each block gives
+one such pair at each end, even after shifting or exchanging the
+cap roles. This leaves 2n singles at even widths and 2n+2 at odd
+widths, independent of height. This last count follows by hand and
+is checked on examples in Python.
+
+### Why independent choices can fail
+
+Pair disjoint faces abx and aby across their edge ab. Put opposite
+signs on them. At a and b each pair contributes one negative sign.
+The other negative incidence goes to either x or y. Draw an arrow
+between those tips pointing to its recipient. Parallel arrows must
+keep their labels.
+
+At degree d choose a target k between 0 and d with d−2k divisible
+by three. Degrees five, six and seven respectively allow {1,4},
+{0,3,6} and {2,5}. Subtract from k both the number of shared edges
+there and the number of negative singleton corners there. Reject a
+negative result. Call the remaining demand b. The exact test is
+
+```text
+ sum of b over all vertices = number of arrows
+ sum of b over each set U  ≥ arrows with both tips in U
+```
+
+Necessity follows by counting heads. Conversely make b slots at
+each vertex. Every group of arrows fits in the slots at the union of
+its endpoints by the second test. Hall's theorem assigns distinct
+slots. The first test uses them all. For example, two parallel arrows
+with demands 1 and 1 must take different endpoints. A pair with
+coincident tips has only one possible recipient.
+[The orientation equivalence](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedOrientation.lean)
+and [the consumer on actual faces](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedCut.lean)
+apply at arbitrary degree. The test decides given data. **Finding
+those data from general geometry remains open.** The cylinder
+construction supplies signs directly and bypasses this search.
+
+#### A failed rule on nineteen vertices
+
+Try maximizing the number of pairs first, respecting the local
+limits of one shared edge per five and three per six. The limits
+follow because every shared edge uses both a plus and a minus.
+Here is a feasible geometric packing of fourteen pairs in
+[the rotation above](turn19.json), listed by shared edges.
+
+```text
+ 0–3  1–2  1–5  1–8   2–9   4–11   6–10
+ 7–12 7–14 8–13 9–11  9–17  11–15  16–18
+```
+
+The remaining triangles have signs a through f in the following order.
+
+```text
+ 045   (4,5,12)   (8,14,16)   (10,13,17)   (13,16,17)   (14,15,18)
+```
+
+Sum the vertex equations over a set. Shared edges cancel at each end,
+and arrows inside it cancel between their tips. Only singletons and
+arrows crossing the cut remain. The rotation gives these four sums.
+
+```text
+ {0,6,7,16}     a+c+e   = 0
+ {3,10,12,18}   b+d+f   = 0
+ {4}            a+b+g   = 0     g is the single crossing tip sign
+ {2,4,13}       a+b+d+e = 0
+```
+
+Three nonzero signs sum to zero modulo three only when all coincide.
+The first three lines force all six signs equal. The fourth forbids
+that. Lean proves the general cut equation and this contradiction.
+The displayed coefficients can be checked from the rotation by hand.
+The stronger upper bound of **thirteen pairs over all signings** below
+uses the computer. Even a different maximum packing cannot work.
+
+The same issue appears on a real auxiliary sphere. Flipping the
+edge 24–20 of the bent example yields a 32-vertex child with thirteen
+fives, eighteen sixes and one seven. Inserting a triangular ear on
+(0,28,24) gives the checked parent. Deleting the ear removes six
+darts. A legal geometric packing reaches 29 pairs in the child.
+Checking all 3,150 signed fields up to reversal gives a maximum
+of 28 compatible pairs. The recovered child colouring extends by
+the unique unused colour at the ear. This is a finite program
+check, including the parent, and leaves general one-ear supply open.
+
+#### A repair needs room
+
+On the first midpoint subdivision of the icosahedron, 60 corner
+triangles surround the twelve original fives. There are 20 central
+triangles. Two corners can pair only along an edge incident with an
+original five, giving at most twelve such pairs. All other pairs need
+a central triangle. Thus at most 32 pairs are possible and **at least
+sixteen singles** are necessary. This rules out eight as a universal
+budget on the five/six class.
+
+In the 32-pair example in [paired.py](paired.py), the set
+{0,21,24,27} has no crossing tip edge and only one singleton corner,
+from (4,24,28). Its sign cannot sum to zero. Release every pair
+with a face touching the set. Even allowing every retained pair to
+reverse, those 21 outside pairs still preclude a signing. Release
+also the pairs touching its immediate neighbours. The 11 retained
+pairs now extend to a valid 32-pair solution. The two release tests
+are finite computations. No general radius bound follows.
+
+At arbitrary degree, [Lean proves](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedCapacity.lean)
+that even sixteen cannot suffice. Take just one band
+of width n. The 2n rim fives use at most one shared edge apiece.
+Each pole can use at most floor(n/2) because each pair uses two
+incidences there. Counting the two ends of every shared edge gives
+twice the number of pairs at most 3n. Among 4n faces at least n must
+therefore stay single, regardless of how the signs are chosen.
+
+### Replay and computer-only steps
+
+From this directory, with the same prerequisites as above, run
+
+```sh
+python3 paired.py
+PYTHONPATH=../../classical python3 paired_ear.py
+python3 signed_bands.py "$UM" upstream/MettaKernel/Curriculum/Micromath "$DK" signed
+```
+
+* The first command checks the nineteen-vertex coefficients and
+  enumerates all 64 signed fields up to reversal. Each matching has
+  a vertex cover of the same size, checked against every eligible
+  adjacency. The largest uses thirteen pairs. It also checks the
+  two release tests, reconstructs actual colourings and exercises
+  30 cylinder sizes. None of the enumerations supplies the proof
+  for arbitrary cylinders.
+* [The ear replay](paired_ear.py) also needs NetworkX and Python
+  assertions enabled. It rebuilds the native frame and checks every
+  parent edge.
+* The last command builds the six-sign cancellation and the **width-five**
+  cap checks in both phases. It reads back the circuit on all 1,024
+  inputs. Dedukti checks the typed join, and the linked Micromath
+  stream supplies both premises. Both checkers accept 45,911
+  instructions (436,418 bytes including header and END). Negative
+  controls change a premise and the final target. These are local
+  Boolean laws. Lean carries the geometric and all-width statements.
+* [The dependency audit](../../../../lean/fourcolor-classical/MettapediaFourColor/PairedTriangleAudit.lean)
+  checks the Lean roots against classical coverage, certificates and
+  extra axioms. The preceding hand argument requires neither a map
+  census nor a verification of the full classical proof. General
+  five/six supply, the unrestricted auxiliary maps with a seven and
+  general higher-degree supply are unresolved.

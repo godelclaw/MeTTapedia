@@ -84,7 +84,8 @@ def readback(blob, cases):
         require(value[goal] == 1, "failed conjunction")
 
 
-def main(um, bridge, dk, folder):
+def prove_laws(um, bridge, dk, folder, capacity, make_cases, inspect, false_target):
+    """Prove related Boolean laws, check their serialization and join them in Dedukti."""
     check_bridge(bridge)
     folder.mkdir(parents=True)
     subprocess.run(
@@ -110,11 +111,11 @@ def main(um, bridge, dk, folder):
     subprocess.run(
         [um / "build-axioms", "--fragment", "bool", folder / "base.umd"], check=True
     )
-    terms = Terms((folder / "base.umd").read_bytes(), capacity=3)
-    cases = [Identity(terms, name) for name in ("triangle", "seam")]
+    terms = Terms((folder / "base.umd").read_bytes(), capacity=capacity)
+    cases = make_cases(terms)
     root = terms.conjoin([o.goal for o in cases])
     raw = terms.dump(root)
-    readback(raw, cases)
+    inspect(raw, cases)
     (folder / "all.umd").write_bytes(raw)
     (folder / "challenge.umd").write_bytes(raw)
     steps = 3 + len(cases)
@@ -151,9 +152,22 @@ def main(um, bridge, dk, folder):
     print(steps, "instructions", verify(um, folder, folder / "all.ump"))
     broken = folder / "broken"
     broken.mkdir()
-    # Ask for b XOR c itself to be universally true.
-    (broken / "challenge.umd").write_bytes(terms.dump(cases[0].sides[1]))
+    (broken / "challenge.umd").write_bytes(terms.dump(false_target(cases)))
     rejected(um, broken, folder / "all.ump")
+
+
+def main(um, bridge, dk, folder):
+    # The negative control asks for b XOR c itself to be universally true.
+    prove_laws(
+        um,
+        bridge,
+        dk,
+        folder,
+        3,
+        lambda terms: [Identity(terms, name) for name in ("triangle", "seam")],
+        readback,
+        lambda cases: cases[0].sides[1],
+    )
 
 
 if __name__ == "__main__":
