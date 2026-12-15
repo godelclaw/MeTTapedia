@@ -1,3 +1,6 @@
+import Mathlib.MeasureTheory.Measure.Prokhorov
+import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mettapedia.ProbabilityTheory.GeometricMomentRigidity
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonBianchi
@@ -13,6 +16,10 @@ which decays faster than the indicated geometric rate.
 The sheet estimates use a three-dimensional Dirichlet bound as input.
 The color estimates bound the effect of replacing quaternion links by
 their circle projections while keeping the order of every product.
+
+The readout test relates small connected third derivatives to equality
+of weak limits of tilted Wilson score laws. It uses a finite grid of
+angles fixed by the support bounds and allows a varying kinetic term.
 -/
 
 noncomputable section
@@ -976,5 +983,378 @@ theorem six_pressure {D Λ : ℝ} (hd : 651/1000 ≤ D)
   nlinarith only [h,hd,hu,hl,mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr hd)]
 
 end Unmarked
+
+
+namespace Readout
+
+open MeasureTheory WilsonDyadicGeometry SU2WilsonAveragedBlock WilsonSignedPatch
+open WilsonBlockElimination (normalizedLaw integral_normalizedLaw isProbabilityMeasure_normalizedLaw)
+open WilsonExtractionResponse (tilt tilt_pos)
+open WilsonKernelOutputResponse (Frame)
+open StrongCouplingCrossing (Link)
+open WilsonConnectedResponse (connected reassemble)
+open WilsonCollectiveResponse.LocalRetention (value)
+
+variable {n : ℕ}
+
+def weight (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :=
+  tilt (posterior β V) H (1-z)
+
+lemma weight_pos (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :
+    ∀ U, 0 < weight β z V H U :=
+  tilt_pos _ _ (WilsonRadialResponse.positive β V) _
+
+def logChange (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) : ℝ :=
+  -Real.log ((∫ U, weight β z V H U) / ∫ U, posterior β V U)
+
+/-- Law of the intensive score under the normalized, tilted second posterior. -/
+def law (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) : ProbabilityMeasure ℝ :=
+  ProbabilityMeasure.map
+    (⟨normalizedLaw volume (weight β z V H),
+      isProbabilityMeasure_normalizedLaw volume _ (weight_pos β z V H)⟩ :
+      ProbabilityMeasure (Field (doubleIndex n)))
+    (f := fun U => H U / β) (by fun_prop)
+
+theorem log_laplace (β z s : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :
+    Real.log (∫ y, Real.exp (s*y) ∂(law β z V H : Measure ℝ)) =
+      logChange β z V H - logChange β (z+s/β) V H := by
+  let W := weight β z V H
+  let F : C(Field (doubleIndex n),ℝ) := ⟨fun U => Real.exp (s*(H U/β)), by fun_prop⟩
+  have he (U) : W U * F U = weight β (z+s/β) V H U := by
+    change posterior β V U * Real.exp ((1-(1-z))*H U) * Real.exp (s*(H U/β)) =
+      posterior β V U * Real.exp ((1-(1-(z+s/β)))*H U)
+    rw [mul_assoc, ← Real.exp_add]
+    ring_nf
+  change Real.log (∫ y, Real.exp (s*y) ∂(normalizedLaw volume W).map (fun U => H U / β)) = _
+  rw [integral_map (by fun_prop) (by fun_prop)]
+  change Real.log (∫ U, F U ∂normalizedLaw volume W) = _
+  rw [integral_normalizedLaw volume W (weight_pos β z V H), WilsonBlockElimination.expectation]
+  simp only [he]
+  have hw (r) := (WilsonBlockElimination.partition_pos volume _ (weight_pos β r V H)).ne'
+  have hp := (WilsonBlockElimination.partition_pos volume _
+    (WilsonRadialResponse.positive β V)).ne'
+  unfold logChange
+  dsimp only [W]
+  rw [Real.log_div (hw _) (hw _), Real.log_div (hw _) hp, Real.log_div (hw _) hp]
+  ring
+
+/-- Distinct-face inclusion-exclusion reconstructs the log change with
+the same two normalizations as in the score law. -/
+theorem connected_change (β z : ℝ) (V : Field n) (F : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) :
+    ∑ B ∈ A.powerset, connected (fun C =>
+      -Real.log (WilsonConnectedResponse.partition β z V F C)) B =
+      logChange β z V (value β F A) := by
+  rw [reassemble, logChange, WilsonConnectedResponse.partition, WilsonBlockElimination.expectation]
+  simp only [weight,tilt,ContinuousMap.coe_mk,show 1 - (1-z) = z by ring]
+  rfl
+
+theorem law_lower (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    {K : ℝ} (h : ∀ U, -K ≤ H U / β) :
+    ∀ᵐ y ∂(law β z V H : Measure ℝ), -K ≤ y := by
+  change ∀ᵐ y ∂(normalizedLaw volume (weight β z V H)).map (fun U => H U / β), -K ≤ y
+  rw [ae_map_iff (by fun_prop) measurableSet_Ici]
+  exact Eventually.of_forall h
+
+theorem weak_log_laplace {K s : ℝ} (hs : s ≤ 0) {μ : ProbabilityMeasure ℝ}
+    {ν : ℕ → ProbabilityMeasure ℝ} (hν : Tendsto ν atTop (𝓝 μ))
+    (hseq : ∀ᶠ j in atTop, ∀ᵐ y ∂(ν j : Measure ℝ), -K ≤ y)
+    (hlim : ∀ᵐ y ∂(μ : Measure ℝ), -K ≤ y) :
+    Tendsto (fun j => Real.log (∫ y, Real.exp (s*y) ∂(ν j : Measure ℝ))) atTop
+      (𝓝 (Real.log (∫ y, Real.exp (s*y) ∂(μ : Measure ℝ)))) := by
+  let f := BoundedContinuousFunction.ofNormedAddCommGroup
+    (fun y : ℝ => Real.exp (s*max y (-K))) (by fun_prop) (Real.exp (s*(-K))) (by
+      intro y
+      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _), exp_le_exp]
+      exact mul_le_mul_of_nonpos_left (le_max_right _ _) hs)
+  have he (ρ : ProbabilityMeasure ℝ) (hρ : ∀ᵐ y ∂(ρ : Measure ℝ), -K ≤ y) :
+      (∫ y, f y ∂(ρ : Measure ℝ)) = ∫ y, Real.exp (s*y) ∂(ρ : Measure ℝ) := by
+    refine integral_congr_ae (hρ.mono fun y hy => ?_)
+    change Real.exp (s*max y (-K)) = _
+    rw [max_eq_left hy]
+  have hp : 0 < ∫ y, f y ∂(μ : Measure ℝ) := by
+    have hpos (y : ℝ) : 0 < f y := exp_pos _
+    apply (integral_pos_iff_support_of_nonneg_ae
+      (Eventually.of_forall fun y => (hpos y).le) (f.integrable (μ : Measure ℝ))).mpr
+    rw [show Function.support f = Set.univ from
+      Set.eq_univ_of_forall (fun y => (hpos y).ne'), measure_univ]
+    exact zero_lt_one
+  rw [← he μ hlim]
+  exact ((ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp hν f).log hp.ne').congr'
+    (hseq.mono (fun j hj => congrArg Real.log (he (ν j) hj)))
+
+/-- On one axial ray the kinetic mode is subtracted at the actual
+lattice spacing. Its coefficient is allowed to be arbitrarily large. -/
+def residual (f : ℝ → ℝ) (g b : ℝ) (t : ℝ) :=
+  f t - f 0 - b * ((1 - cos (g*t)) / g^2)
+
+def SmallThird (f : ℝ → ℝ) (g ε : ℝ) : Prop :=
+  ∃ (b : ℝ) (d e j : ℝ → ℝ), d 0 = 0 ∧ e 0 = 0 ∧ ∀ t ∈ Set.Icc (0:ℝ) 1,
+    HasDerivAt (residual f g b) (d t) t ∧ HasDerivAt d (e t) t ∧
+    HasDerivAt e (j t) t ∧ |j t| ≤ ε
+
+private theorem integrate_bound {f d : ℝ → ℝ} {ε : ℝ} (h0 : f 0 = 0)
+    (hf : ∀ t ∈ Set.Icc (0:ℝ) 1, HasDerivAt f (d t) t)
+    (hd : ∀ t ∈ Set.Icc (0:ℝ) 1, |d t| ≤ ε) :
+    ∀ t ∈ Set.Icc (0:ℝ) 1, |f t| ≤ ε := by
+  intro t ht
+  have hz : (0:ℝ) ∈ Set.Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have h := Convex.norm_image_sub_le_of_norm_deriv_le
+    (fun u hu => (hf u hu).differentiableAt)
+    (fun u hu => by rw [(hf u hu).deriv,Real.norm_eq_abs]; exact hd u hu)
+    (convex_Icc 0 1) hz ht
+  rw [h0, sub_zero,sub_zero, Real.norm_eq_abs, Real.norm_eq_abs,abs_of_nonneg ht.1] at h
+  exact h.trans (mul_le_of_le_one_right ((abs_nonneg _).trans (hd 0 hz)) ht.2)
+
+theorem SmallThird.bound {f : ℝ → ℝ} {g ε : ℝ} (h : SmallThird f g ε) :
+    ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual f g b t| ≤ ε := by
+  obtain ⟨b,d,e,j,hd,he,h⟩ := h
+  refine ⟨b,integrate_bound (by simp [residual]) (fun t ht => (h t ht).1) ?_⟩
+  exact integrate_bound hd (fun t ht => (h t ht).2.1)
+    (integrate_bound he (fun t ht => (h t ht).2.2.1) (fun t ht => (h t ht).2.2.2))
+
+/-- A budget for all connected changes within a finite marked set.
+The family may include a non-additive, gauge-invariant correction. -/
+def ThirdBudget {ι : Type*} (A : Finset ι) (G : ℝ → Finset ι → ℝ) (g ε : ℝ) : Prop :=
+  ∃ price : Finset ι → ℝ, (∑ B ∈ A.powerset, price B) ≤ ε ∧
+    ∀ B ∈ A.powerset, SmallThird (fun t => connected (G t) B) g (price B)
+
+theorem ThirdBudget.bound {ι : Type*} {A : Finset ι} {G : ℝ → Finset ι → ℝ} {g ε : ℝ}
+    (h : ThirdBudget A G g ε) :
+    ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual (fun u => G u A) g b t| ≤ ε := by
+  obtain ⟨price,hprice,h⟩ := h
+  choose! b hb using fun B hB => (h B hB).bound
+  refine ⟨∑ B ∈ A.powerset, b B, fun t ht => ?_⟩
+  have he : residual (fun u => G u A) g (∑ B ∈ A.powerset, b B) t =
+      ∑ B ∈ A.powerset, residual (fun u => connected (G u) B) g (b B) t := by
+    simp only [residual, sum_sub_distrib, reassemble, sum_mul]
+  rw [he]
+  exact (abs_sum_le_sum_abs _ _).trans ((sum_le_sum (fun B hB => hb B hB t ht)).trans hprice)
+
+def axis (l : Link 4 n) (a : Frame) (g u : ℝ) : Field n :=
+  WilsonOrderedLie.rotateLink l a (g*u) 1
+
+def changes (l : Link 4 n) (a : Frame) (g β z : ℝ)
+    (H : Finset (Face n) → C(Field (doubleIndex n),ℝ)) (u : ℝ) (A : Finset (Face n)) :=
+  logChange β z (axis l a g u) (H A)
+
+def probe (l : Link 4 n) (a : Frame) (g β z : ℝ)
+    (H : C(Field (doubleIndex n),ℝ)) (u : ℝ) :=
+  law β z (axis l a g u) H
+
+def transform (ν : ProbabilityMeasure ℝ) (s : ℝ) :=
+  Real.log (∫ y, Real.exp (s*y) ∂(ν : Measure ℝ))
+
+theorem laplace_budget {l : Link 4 n} {a : Frame} {g β z s ε ε' : ℝ}
+    {H : Finset (Face n) → C(Field (doubleIndex n),ℝ)} {A : Finset (Face n)}
+    (h : ThirdBudget A (changes l a g β z H) g ε)
+    (h' : ThirdBudget A (changes l a g β (z+s/β) H) g ε') :
+    ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1,
+      |residual (fun u => transform (probe l a g β z (H A) u) s) g b t| ≤ ε + ε' := by
+  obtain ⟨b,hb⟩ := h.bound
+  obtain ⟨c,hc⟩ := h'.bound
+  refine ⟨b-c,fun t ht => ?_⟩
+  have h := (abs_sub _ _).trans (add_le_add (hb t ht) (hc t ht))
+  simp only [residual, changes, transform, probe, log_laplace] at h ⊢
+  refine le_trans (le_of_eq ?_) h
+  exact congrArg abs (by ring)
+
+private theorem extract_coefficient {f : ℕ → ℝ → ℝ} {g ε : ℕ → ℝ}
+    (hε : Tendsto ε atTop (𝓝 0))
+    (h : ∀ᶠ j in atTop, ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual (f j) (g j) b t| ≤ ε j) :
+    ∃ b : ℕ → ℝ, ∀ t ∈ Set.Icc (0:ℝ) 1,
+      Tendsto (fun j => residual (f j) (g j) (b j) t) atTop (𝓝 0) := by
+  classical
+  let P (j : ℕ) (b : ℝ) := ∀ t ∈ Set.Icc (0:ℝ) 1, |residual (f j) (g j) b t| ≤ ε j
+  choose! b hb using fun (j : ℕ) (h : ∃ c, P j c) => h
+  refine ⟨b,fun t ht => ?_⟩
+  rw [tendsto_zero_iff_abs_tendsto_zero]
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hε
+    (Eventually.of_forall (fun _ => abs_nonneg _)) (h.mono fun j hj => hb j hj t ht)
+
+private lemma grid_mem {k N : ℕ} {t : ℝ} (hN : 0 < N) (ht : t ∈ Set.Icc (0:ℝ) 1)
+    (hk : k ≤ N) : t * √(k / (N:ℝ)) ∈ Set.Icc (0:ℝ) 1 := by
+  refine ⟨mul_nonneg ht.1 (sqrt_nonneg _), mul_le_one₀ ht.2 (sqrt_nonneg _) ?_⟩
+  rw [sqrt_le_iff]
+  exact ⟨zero_le_one,(div_le_iff₀ (by positivity : 0 < (N:ℝ))).mpr (by
+    simpa using (show (k:ℝ) ≤ N by exact_mod_cast hk))⟩
+
+/-- A finite family of thermal probes suffices. The input is a bound
+on projected third derivatives of the connected changes at the
+original and displaced tilts. The conclusion concerns the full laws
+of the intensive score, even if the kinetic coefficients diverge.
+Weak limits, their support gap and the vacuum atom are hypotheses. -/
+theorem law_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
+    ∃ N : ℕ, 0 < N ∧
+    ∀ (n : ℕ → ℕ) (β g z : ℕ → ℝ) (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+      (A : ∀ j, Finset (Face (n j)))
+      (H : ∀ j, Finset (Face (n j)) → C(Field (doubleIndex (n j)),ℝ))
+      (t : ℝ) (_ : 0 < t) (_ : t ≤ 1) (μ : ℕ → ProbabilityMeasure ℝ),
+    Tendsto g atTop (𝓝[≠] 0) →
+    (∀ᶠ j in atTop, ∀ U, -K ≤ H j (A j) U / β j) →
+    (∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) →
+    (∀ k ≤ N, Tendsto (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j (A j))
+      (t * √(k / (N:ℝ)))) atTop (𝓝 (μ k))) →
+    (∀ k ≤ N, ∀ᵐ y ∂(μ k : Measure ℝ), y = 0 ∨ y ∈ Set.Icc δ K) →
+    0 < (μ 0 : Measure ℝ).real {0} →
+    ∀ k ≤ N, μ k = μ 0 := by
+  obtain ⟨N,hN,rigid⟩ := readout_rigidity hK hδ
+  refine ⟨N,hN,?_⟩
+  intro n β g z l a A H t ht ht' μ hg hscore hprice hlim hsupp hatom
+  let ray (j : ℕ) := probe (l j) (a j) (g j) (β j) (z j) (H j (A j))
+  let u (k : ℕ) := t * √(k / (N:ℝ))
+  have hu (k : ℕ) (hk : k ≤ N) : u k ∈ Set.Icc (0:ℝ) 1 := grid_mem hN ⟨ht.le,ht'⟩ hk
+  have residual_limit (s : ℝ) (hs : s ≤ 0) :
+      ∃ b : ℕ → ℝ, ∀ v ∈ Set.Icc (0:ℝ) 1, Tendsto (fun j =>
+        residual (fun w => transform (ray j w) s) (g j) (b j) v) atTop (𝓝 0) := by
+    obtain ⟨ε,hε,he⟩ := hprice 0 le_rfl
+    obtain ⟨η,hη,hh⟩ := hprice s hs
+    simp only [zero_div,add_zero] at he
+    apply extract_coefficient (ε := fun j => ε j + η j) (by simpa using hε.add hη)
+    exact (he.and hh).mono (fun j hj => laplace_budget hj.1 hj.2)
+  choose! b hb using residual_limit
+  refine fun k hk => Subtype.ext (rigid (fun i => (μ i : Measure ℝ)) t ht g hg
+    (fun j i => transform (ray j (u i))) (fun j s => b s j) hsupp hatom ?_ ?_ k hk)
+  · intro i hi s hs
+    exact weak_log_laplace hs (hlim i hi)
+      (hscore.mono fun j hj => law_lower _ _ _ _ hj)
+      ((hsupp i hi).mono fun y hy => by
+        rcases hy with rfl | hy
+        · linarith
+        · linarith [hy.1])
+  · intro i hi s hs
+    have hu0 : u 0 = 0 := by simp [u]
+    change Tendsto (fun j => transform (ray j (u i)) s - transform (ray j (u 0)) s -
+      b s j * ((1 - cos (g j * u i)) / g j ^ 2)) atTop (𝓝 0)
+    rw [hu0]
+    exact hb s hs (u i) (hu i hi)
+
+/-- Uniform boundedness of the scores gives one compact family of
+probability laws for every retained probe and every tilt. -/
+theorem compact_laws (K : ℝ) :
+    ∃ C : Set (ProbabilityMeasure ℝ), IsCompact C ∧
+      ∀ {n : ℕ} (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)),
+      (∀ U, |H U / β| ≤ K) → law β z V H ∈ C := by
+  let S := {μ : ProbabilityMeasure ℝ | (μ : Measure ℝ) (Set.Icc (-K) K)ᶜ = 0}
+  refine ⟨closure S, isCompact_closure_of_isTightMeasureSet ?_, ?_⟩
+  · rw [isTightMeasureSet_iff_exists_isCompact_measure_compl_le]
+    intro ε hε
+    refine ⟨_, isCompact_Icc (a := -K) (b := K), ?_⟩
+    rintro _ ⟨μ,hμ,rfl⟩
+    exact (show (μ : Measure ℝ) _ = 0 from hμ).le.trans hε.le
+  · intro n β z V H h
+    apply subset_closure
+    change (normalizedLaw volume (weight β z V H)).map (fun U => H U / β)
+      (Set.Icc (-K) K)ᶜ = 0
+    rw [Measure.map_apply (by fun_prop) measurableSet_Icc.compl]
+    rw [show (fun U => H U / β) ⁻¹' (Set.Icc (-K) K)ᶜ = ∅ from
+      Set.eq_empty_of_forall_notMem fun U hu => hu (abs_le.mp (h U)), measure_empty]
+
+/-- The gap assumption is a probability estimate at finite volume.
+In particular no support restriction on the finite-volume law is required. -/
+def Concentrates (K δ : ℝ) (ν : ℕ → ProbabilityMeasure ℝ) : Prop :=
+  ∀ ε > (0:ℝ), Tendsto (fun j => (ν j : Measure ℝ)
+    (Set.Icc (-ε) ε ∪ Set.Icc δ K)ᶜ) atTop (𝓝 0)
+
+lemma Concentrates.support {K δ : ℝ} {ν : ℕ → ProbabilityMeasure ℝ} {μ : ProbabilityMeasure ℝ}
+    (h : Concentrates K δ ν) (ht : Tendsto ν atTop (𝓝 μ)) :
+    ∀ᵐ y ∂(μ : Measure ℝ), y = 0 ∨ y ∈ Set.Icc δ K := by
+  have ha (ε : ℝ) (he : 0 < ε) : ∀ᵐ y ∂(μ : Measure ℝ),
+      y ∈ Set.Icc (-ε) ε ∪ Set.Icc δ K := by
+    rw [ae_iff]
+    exact le_antisymm ((ProbabilityMeasure.le_liminf_measure_open_of_tendsto ht
+      (isClosed_Icc.union isClosed_Icc).isOpen_compl).trans (h ε he).liminf_eq.le) (by simp)
+  filter_upwards [ae_all_iff.mpr (fun n : ℕ => ha (1/(n+1)) (by positivity))] with y hy
+  by_cases h0 : y = 0
+  · exact Or.inl h0
+  obtain ⟨n,hn⟩ := exists_nat_one_div_lt (abs_pos.mpr h0)
+  exact Or.inr ((hy n).resolve_left (fun hm => hn.not_ge (abs_le.mpr hm)))
+
+lemma vacuum_probability {K δ : ℝ} (hd : 0 < δ)
+    {ν : ℕ → ProbabilityMeasure ℝ} {μ : ProbabilityMeasure ℝ}
+    (ht : Tendsto ν atTop (𝓝 μ))
+    (h : ∀ᵐ y ∂(μ : Measure ℝ), y = 0 ∨ y ∈ Set.Icc δ K) :
+    Tendsto (fun j => (ν j : Measure ℝ) (Set.Iic (δ/2))) atTop
+      (𝓝 ((μ : Measure ℝ) {0})) := by
+  have he : Set.Iic (δ/2) =ᵐ[(μ : Measure ℝ)] ({0} : Set ℝ) := by
+    filter_upwards [h] with y hy
+    change (y ≤ δ/2) = (y = 0)
+    rcases hy with rfl | hy
+    · simp
+      positivity
+    · exact propext (iff_of_false (by linarith [hy.1]) (by linarith [hy.1]))
+  rw [← measure_congr he]
+  apply ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' ht
+  rw [frontier_Iic]
+  suffices hh : ∀ᵐ y ∂(μ : Measure ℝ), y ≠ δ/2 by
+    simpa [ae_iff] using hh
+  filter_upwards [h] with y hy
+  rcases hy with rfl | hy
+  · linarith
+  · linarith [hy.1]
+
+/-- If the finite-volume probability in the gap tends to zero and
+the vacuum fraction stays positive, every fixed axial readout has the
+same limit as the identity. Only the identity-law convergence must be
+provided. The final conclusion also gives the limiting vacuum fraction. -/
+theorem law_stability {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ)
+    (n : ℕ → ℕ) (β g z : ℕ → ℝ) (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+    (A : ∀ j, Finset (Face (n j)))
+    (H : ∀ j, Finset (Face (n j)) → C(Field (doubleIndex (n j)),ℝ))
+    (μ : ProbabilityMeasure ℝ)
+    (hg : Tendsto g atTop (𝓝[≠] 0))
+    (hscore : ∀ j U, |H j (A j) U / β j| ≤ K)
+    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) :
+    let ν (u : ℝ) (j : ℕ) := probe (l j) (a j) (g j) (β j) (z j) (H j (A j)) u
+    (∀ u ∈ Set.Icc (0:ℝ) 1, Concentrates K δ (ν u)) →
+    (∃ p : ENNReal, 0 < p ∧ ∀ᶠ j in atTop, p ≤ (ν 0 j : Measure ℝ) (Set.Iic (δ/2))) →
+    Tendsto (ν 0) atTop (𝓝 μ) →
+    ∀ t ∈ Set.Icc (0:ℝ) 1, Tendsto (ν t) atTop (𝓝 μ) ∧
+      Tendsto (fun j => (ν t j : Measure ℝ) (Set.Iic (δ/2))) atTop (𝓝 ((μ : Measure ℝ) {0})) := by
+  intro ν hgap hmass h0 t ht
+  have hs := (hgap 0 ⟨le_rfl,zero_le_one⟩).support h0
+  suffices hv : Tendsto (ν t) atTop (𝓝 μ) from ⟨hv,vacuum_probability hδ hv hs⟩
+  rcases ht.1.eq_or_lt with he | hpos
+  · rwa [← he]
+  obtain ⟨p,hp,hp'⟩ := hmass
+  have hatom : 0 < (μ : Measure ℝ).real {0} :=
+    ENNReal.toReal_pos (hp.trans_le (ge_of_tendsto (vacuum_probability hδ h0 hs) hp')).ne'
+      (measure_ne_top _ _)
+  obtain ⟨N,hN,rigid⟩ := law_rigidity hK hδ
+  let u (k : ℕ) := t * √(k / (N:ℝ))
+  have hu0 : u 0 = 0 := by simp [u]
+  have huN : u N = t := by
+    simp only [u,div_self (by positivity : (N:ℝ) ≠ 0),sqrt_one,mul_one]
+  have hu (k : ℕ) (hk : k ≤ N) : u k ∈ Set.Icc (0:ℝ) 1 := grid_mem hN ht hk
+  obtain ⟨C,hC,hmem⟩ := compact_laws K
+  apply tendsto_of_subseq_tendsto
+  intro ψ hψ
+  let row (j k : ℕ) := ν (u k) (ψ j)
+  obtain ⟨ρ,_,φ,hφ,hρ⟩ := (isCompact_pi_infinite (s := fun _ : ℕ => C) (fun _ => hC)).tendsto_subseq
+    (x := row) (fun j k => hmem _ _ _ _ (hscore (ψ j)))
+  let σ := ψ ∘ φ
+  have hσ : Tendsto σ atTop atTop := hψ.comp hφ.tendsto_atTop
+  have hr (k : ℕ) : Tendsto (fun j => ν (u k) (σ j)) atTop (𝓝 (ρ k)) :=
+    tendsto_pi_nhds.mp hρ k
+  have hz : ρ 0 = μ := tendsto_nhds_unique (by simpa only [hu0,Function.comp_def] using hr 0)
+    (h0.comp hσ)
+  have he : ρ N = ρ 0 := by
+    refine rigid (n ∘ σ) (β ∘ σ) (g ∘ σ) (z ∘ σ) (fun j => l (σ j)) (a ∘ σ)
+      (fun j => A (σ j)) (fun j => H (σ j)) t hpos ht.2 ρ (hg.comp hσ)
+      (Eventually.of_forall fun j U => (abs_le.mp (hscore (σ j) U)).1) ?_
+      (fun k _ => hr k) ?_ (by rwa [hz]) N le_rfl
+    · intro s h
+      obtain ⟨ε,hε,hb⟩ := hprice s h
+      exact ⟨ε ∘ σ,hε.comp hσ,hσ.eventually hb⟩
+    · intro k hk
+      have hh : Concentrates K δ (fun j => ν (u k) (σ j)) :=
+        fun e he => (hgap _ (hu k hk) e he).comp hσ
+      exact hh.support (hr k)
+  exact ⟨φ,by simpa only [huN,he,hz,σ,Function.comp_def] using hr N⟩
+
+end Readout
 
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
