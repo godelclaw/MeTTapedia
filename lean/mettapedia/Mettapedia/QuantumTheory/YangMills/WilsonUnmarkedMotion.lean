@@ -785,6 +785,374 @@ lemma initial_error (c : Middle n → Frame) (b : Middle n → ℝ) (w : History
   simp only [Pi.mul_apply,shifts,mul_assoc g]
   exact hx
 
+
+/-- Simultaneous rotations of the middle links and final readout.
+The output stencil must contain every center that changes, including
+any repeated occurrence of a middle edge in the ordered paths. -/
+structure Variation (n : ℕ) where
+  c : Middle n → Frame
+  b : Middle n → ℝ
+  a : Frame
+  v : Link 4 n → ℝ
+  S : Finset (Link 4 n)
+  outside : ∀ i ∉ S, v i = 0 ∧
+    ∀ (u : ℝ) (U : Field (doubleIndex n)), mean (shifts c b u * U) i = mean U i
+
+namespace Variation
+
+variable (d : Variation n)
+
+structure Bounded (K : ℝ) : Prop where
+  initial : rotationBound d.b ≤ K
+  final : rotationBound d.v ≤ K
+  size : (d.S.card : ℝ) ≤ K
+
+def regular (r δ : ℝ) (U : Field (doubleIndex n)) : Prop :=
+  ∀ i ∈ d.S, r ≤ (mean U i).re ∧
+    ‖mean U i - (mean U i).re • (1:ℍ)‖ ≤ δ
+
+def region (r δ : ℝ) : Set (History n) := {w | d.regular r δ w.1}
+
+def jet (i : Link 4 n) := velocity (movingMean d.c d.b d.a d.v i)
+
+/-- The coefficient of the negative squared amplitude. Only the
+region with strictly positive real part is used for this expansion. -/
+def quadratic (w : History n) :=
+  alignment d.b w +
+    ∑ i ∈ d.S, transverseCost (mean w.1 i).re (d.jet i w.1)
+
+def linear (g : ℝ) (w : History n) :=
+  initialCurrent d.c d.b g w -
+    ∑ i ∈ d.S, 4/g*softSlope (mean w.1 i) (d.jet i w.1)
+
+lemma speed_of_cost (v : Link 4 n → ℝ) (i : Link 4 n) : |v i| ≤ rotationBound v + 1 := by
+  have he (l) (_ : l ∈ (univ : Finset (Link 4 n))) :
+      0 ≤ 2*v l^2 + |v l|^3 + |v l|^4 := by positivity
+  have hi := single_le_sum he (mem_univ i)
+  unfold rotationBound
+  nlinarith only [hi,sq_nonneg (|v i|-1),sq_abs (v i),
+    sq_nonneg (v i),show 0 ≤ |v i|^3 by positivity,show 0 ≤ |v i|^4 by positivity]
+
+variable {d} {K : ℝ}
+
+lemma Bounded.left (h : d.Bounded K) (e : Middle n) :
+    |d.b e| ≤ K+1 := (speed_of_cost _ _).trans (by gcongr; exact h.initial)
+
+lemma Bounded.right (h : d.Bounded K) (i : Link 4 n) :
+    |d.v i| ≤ K+1 := (speed_of_cost _ _).trans (by gcongr; exact h.final)
+
+lemma Bounded.nonneg (h : d.Bounded K) : 0 ≤ K :=
+  (Nat.cast_nonneg _).trans h.size
+
+lemma Bounded.jet_bound (h : d.Bounded K) (i : Link 4 n) :
+    Continuous (d.jet i) ∧ ∀ U, ‖d.jet i U‖ ≤ 11*(K+1) := by
+  have hm := movingMean_motion d.c d.b d.a d.v i
+    (add_nonneg h.nonneg zero_le_one) h.left (h.right i)
+  exact ⟨hm.regular,hm.speed⟩
+
+
+lemma region_closed (d : Variation n) (r δ : ℝ) : IsClosed (d.region r δ) := by
+  simp only [region,regular,Set.ofPred_forall]
+  refine isClosed_iInter fun i => isClosed_iInter fun _ => ?_
+  have h := (SU2WilsonAveragedPaths.continuous_mean i).comp
+    (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
+  have hr := Quaternion.continuous_re.comp h
+  exact (isClosed_le continuous_const hr).inter
+    (isClosed_le (h.sub (hr.smul continuous_const)).norm continuous_const)
+
+lemma continuous_alignment (b : Middle n → ℝ) :
+    Continuous (alignment b) := by
+  unfold alignment pairing
+  exact continuous_finsetSum _ fun e _ => continuous_const.mul
+    ((show Continuous (fun w : History n => quaternion (w.1 e)) by fun_prop).inner
+      ((SU2WilsonAveragedPaths.continuous_mean e).comp continuous_snd))
+
+lemma continuous_initialCurrent (c : Middle n → Frame) (b : Middle n → ℝ) (g : ℝ) :
+    Continuous (initialCurrent c b g) := by
+  unfold initialCurrent tangentPair
+  simp only [frame_apply]
+  refine continuous_finsetSum _ fun e _ => continuous_const.mul (continuous_const.inner ?_)
+  exact (continuous_const.mul
+    ((SU2WilsonAveragedPaths.continuous_mean e).comp continuous_snd)).mul (by fun_prop)
+
+lemma re_small (q : ℍ) : |q.re| ≤ ‖q‖ := by rw [← pairing_real]; exact abs_pairing_le _ _
+
+lemma Bounded.quadratic_measurable (h : d.Bounded K) :
+    Measurable d.quadratic := by
+  apply (continuous_alignment _).measurable.add
+  refine Finset.measurable_fun_sum _ fun i _ => ?_
+  have hm := (SU2WilsonAveragedPaths.continuous_mean i).comp
+    (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
+  have hj := (h.jet_bound i).1.comp
+    (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
+  exact (measurable_const.div (Quaternion.continuous_re.comp hm).measurable).mul
+    (((hj.norm.pow 2).sub ((continuous_const.inner hj).pow 2)).measurable)
+
+lemma Bounded.coefficients (h : d.Bounded K) (g δ : ℝ) :
+    ContinuousOn d.quadratic (d.region (3/5) δ) ∧ ContinuousOn (d.linear g) (d.region (3/5) δ) := by
+  have hr (i) (hi : i ∈ d.S) (w) (hw : w ∈ d.region (3/5) δ) :
+      0 < (mean w.1 i).re := lt_of_lt_of_le (by norm_num : (0:ℝ)<3/5) (hw i hi).1
+  have hm (i : Link 4 n) := (SU2WilsonAveragedPaths.continuous_mean i).comp
+    (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
+  have hj (i : Link 4 n) := (h.jet_bound i).1.comp
+    (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
+  constructor
+  · refine (continuous_alignment _).continuousOn.add (continuousOn_finsetSum _ fun i hi => ?_)
+    exact (continuousOn_const.div (Quaternion.continuous_re.comp (hm i)).continuousOn
+      (fun w hw => (hr i hi w hw).ne')).mul
+      (((hj i).norm.pow 2).sub ((continuous_const.inner (hj i)).pow 2)).continuousOn
+  · refine (continuous_initialCurrent _ _ _).continuousOn.sub
+      (continuousOn_finsetSum _ fun i hi => continuousOn_const.mul ?_)
+    have hu (w) (hw : w ∈ d.region (3/5) δ) : 0 < ‖mean w.1 i‖ :=
+      (hr i hi w hw).trans_le ((le_abs_self _).trans (re_small _))
+    exact (((hm i).inner (hj i)).continuousOn.div (hm i).norm.continuousOn
+      (fun w hw => (hu w hw).ne')).sub (continuous_const.inner (hj i)).continuousOn
+
+
+lemma alignment_le (b : Middle n → ℝ) (w : History n) :
+    alignment b w ≤ rotationBound b := by
+  refine sum_le_sum fun i _ => ?_
+  have hi := (abs_le.mp ((abs_pairing_le (w.1 i) _).trans (norm_mean_le w.2 i))).2
+  exact (mul_le_of_le_one_right (by positivity) hi).trans
+    ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity)))
+
+lemma Bounded.quadratic_le (h : d.Bounded K) {δ : ℝ} (w) (hw : w ∈ d.region (3/5) δ) :
+    d.quadratic w ≤ K + K*(4*(11*(K+1))^2) := by
+  refine add_le_add ((alignment_le d.b w).trans h.initial) ?_
+  refine (sum_le_sum (g := fun _ => 4*(11*(K+1))^2) fun i hi => ?_).trans ?_
+  · have hd := (hw i hi).1
+    have hu : 0 < (mean w.1 i).re := lt_of_lt_of_le (by norm_num) hd
+    unfold transverseCost
+    refine (mul_le_mul_of_nonneg_left (sub_le_self _ (sq_nonneg _))
+      (show 0 ≤ 2/(mean w.1 i).re by positivity)).trans ?_
+    exact mul_le_mul ((div_le_iff₀ hu).mpr (by linarith only [hd]))
+      (pow_le_pow_left₀ (norm_nonneg _) ((h.jet_bound i).2 w.1) _) (by positivity) (by norm_num)
+  · rw [sum_const,nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right h.size (by positivity)
+
+
+lemma last_log (d : Variation n) (β g t : ℝ) (U : Field (doubleIndex n)) :
+    log (SU2WilsonAveragedBlock.density n (4*β) (rotated d.v d.a g t,shifts d.c d.b (g*t)*U)) -
+      log (SU2WilsonAveragedBlock.density n (4*β) (1,U)) =
+    ∑ i ∈ d.S, (log (rho (4*β) (mean (shifts d.c d.b (g*t)*U) i) (rotated d.v d.a g t i)) -
+      log (rho (4*β) (mean U i) 1)) := by
+  rw [log_density_eq_sum,log_density_eq_sum,← sum_sub_distrib]
+  simp only [Pi.one_apply]
+  refine (sum_subset (subset_univ d.S) ?_).symm
+  intro i _ hi
+  simp [rotated,(d.outside i hi).1,(d.outside i hi).2]
+
+theorem expansion {g β δ : ℕ → ℝ} {ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε)
+    (hg : Tendsto g atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
+    (hs : ∀ j, β j * (g j)^2 = 1) (hδ : Tendsto δ atTop (𝓝 0)) :
+    ∀ᶠ j in atTop, ∀ {n : ℕ} (d : Variation n), d.Bounded K →
+      ∀ (A : Finset (Face n)), Unmarked A d.b →
+      ∀ (P : Face n → C(ℝ,ℝ)) (z t : ℝ), |t| ≤ 1 →
+      ∀ w ∈ d.region (3/5) (δ j),
+      |-t^2*d.quadratic w + t*d.linear (g j) w -
+        shiftedLog (β j) z (scores (β j) P A) (rotated d.v d.a (g j) t)
+          (shifts d.c d.b (g j*t)) w| ≤ ε := by
+  let η := ε/(2*(K+1))
+  have hη : 0 < η := by unfold η; positivity
+  filter_upwards [movingMean_expansion (add_nonneg hK zero_le_one) hη hg hβ hs hδ,
+    hg.abs.eventually (gt_mem_nhds (by simpa using hη : |(0:ℝ)| < η)),
+    hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj hh hu
+  intro n d hd A ha P z t ht w hw
+  let L := shifts d.c d.b (g j*t)
+  let V := rotated d.v d.a (g j) t
+  let Q := fun i => transverseCost (mean w.1 i).re (d.jet i w.1)
+  let X := fun i => 4/g j*softSlope (mean w.1 i) (d.jet i w.1)
+  let R := fun i => log (rho (4*β j) (mean (L*w.1) i) (V i)) - log (rho (4*β j) (mean w.1 i) 1)
+  have he : |(∑ i ∈ d.S, R i) + t*(∑ i ∈ d.S, X i) + t^2*(∑ i ∈ d.S, Q i)| ≤ K*η := by
+    rw [mul_sum,mul_sum,← sum_add_distrib,← sum_add_distrib]
+    refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum (g := fun _ => η) ?_).trans ?_)
+    · exact fun i hi => hj d.c d.b d.a d.v i w.1 t ht hd.left (hd.right i) (hw i hi).1 (hw i hi).2
+    · rw [sum_const,nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right hd.size hη.le
+  let D := fun U => log (SU2WilsonAveragedBlock.density (doubleIndex n) (4*β j) (U,w.2))
+  have hi : |-t^2*alignment d.b w + t*initialCurrent d.c d.b (g j) w -
+      (D (L*w.1) - D w.1)| ≤ η*K :=
+    (initial_error d.c d.b w (hs j) hu.le ht).trans (mul_le_mul hh.le hd.initial
+      (sum_nonneg fun _ _ => by positivity) hη.le)
+  have hsplit : shiftedLog (β j) z (scores (β j) P A) V L w =
+      D (L*w.1) - D w.1 + (∑ i ∈ d.S, R i) := by
+    rw [shiftedLog,joint_log,joint_log]
+    rw [show (L, (1 : Field (doubleIndex (doubleIndex n))))*w = (L*w.1,w.2) by ext1 <;> simp]
+    simp only [L,ha.score]
+    unfold D R L V
+    rw [← last_log]
+    ring
+  rw [hsplit]
+  change |-t^2*(alignment d.b w + ∑ i ∈ d.S, Q i) + t*(initialCurrent d.c d.b (g j) w -
+    ∑ i ∈ d.S, X i) - _| ≤ _
+  have hb : η*K + K*η ≤ ε := by
+    have hu' : η*(2*(K+1))=ε := div_mul_cancel₀ _ (by positivity)
+    linarith only [hη,hu']
+  exact abs_le.mpr ⟨by linarith only [(abs_le.mp hi).1,(abs_le.mp he).2,hb],
+    by linarith only [(abs_le.mp hi).2,(abs_le.mp he).1,hb]⟩
+
+
+lemma region_mono (d : Variation n) {δ : ℝ} (hd : 0 ≤ δ) :
+    d.region (31/50) (δ/2) ⊆ d.region (3/5) δ := by
+  intro w hw i hi
+  exact ⟨le_trans (by norm_num) (hw i hi).1,(hw i hi).2.trans (by linarith)⟩
+
+lemma region_shift {g : ℕ → ℝ} (hK : 0 ≤ K) (hg : Tendsto g atTop (𝓝 0)) :
+    ∀ᶠ j in atTop, ∀ {n : ℕ} (d : Variation n), d.Bounded K →
+      ∀ t : ℝ, |t| ≤ 1 → (d.region (3/5) (√|g j|))ᶜ ⊆
+        (fun w : History n => (shifts d.c d.b (g j*t),1)*w) ⁻¹'
+          (d.region (31/50) (√|g j|/2))ᶜ := by
+  have he : Tendsto (fun j => √|g j| * (10*(K+1))) atTop (𝓝 0) := by
+    simpa using hg.abs.sqrt.mul_const (10*(K+1))
+  have hr : Tendsto (fun j => |g j| * (10*(K+1))) atTop (𝓝 0) := by
+    simpa using hg.abs.mul_const (10*(K+1))
+  filter_upwards [he.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1/4)),
+    hr.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1/50))] with j hj hk
+  intro n d hd t ht w hw he'
+  apply hw
+  intro i hi
+  let M := mean w.1 i
+  let N := mean (shifts d.c d.b (g j*t)*w.1) i
+  have hn : 31/50 ≤ N.re ∧ ‖N-N.re • (1:ℍ)‖ ≤ √|g j|/2 := he' i hi
+  have hc : ‖N-M‖ ≤ |g j| *(10*(K+1)) := by
+    have hu := (Motion.centers (A := fun u U => shifts d.c d.b u * U) (add_nonneg hK zero_le_one)
+      (shifts_motion d.c d.b hd.left) i).chord (g j*t) w.1
+    simp only [shifts_zero,one_mul,abs_mul] at hu
+    exact hu.trans (mul_le_mul_of_nonneg_right
+      (mul_le_of_le_one_right (abs_nonneg _) ht) (by positivity))
+  have hq : |N.re-M.re| ≤ ‖N-M‖ := re_small (N-M)
+  constructor
+  · change 3/5 ≤ M.re
+    linarith only [hn.1,(abs_le.mp hq).2,hc,hk]
+  · have hm : ‖M-M.re • (1:ℍ)‖ ≤ ‖N-N.re • (1:ℍ)‖ + ‖N-M‖ + |N.re-M.re| := by
+      conv_lhs => rw [show M-M.re • (1:ℍ) = N-N.re • 1 - (N-M) + (N.re-M.re) • 1 by
+        rw [sub_smul]; abel]
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_smul,Real.norm_eq_abs,norm_one,mul_one]
+      exact add_le_add_left (norm_sub_le _ _) _
+    have hl := mul_le_mul_of_nonneg_left hj.le (Real.sqrt_nonneg |g j|)
+    rw [← mul_assoc,← sq,Real.sq_sqrt (abs_nonneg _)] at hl
+    change ‖M-M.re • (1:ℍ)‖ ≤ _
+    linarith only [hl,hq,hn.2,hc,hm]
+
+
+lemma Bounded.half_ratio (h : d.Bounded K) (z : ℝ)
+    (H : C(Field (doubleIndex n),ℝ)) {β g t : ℝ}
+    (hb : β*g^2=1) (hg : |g| ≤ 1) (ht : |t| ≤ 1) (w : History n) :
+    2*shiftedLog β z H (rotated d.v d.a g (t/2)) 1 w ≤
+      4*K + shiftedLog β z H (rotated d.v d.a g t) 1 w := by
+  rw [shiftedLog_one,shiftedLog_one]
+  have hu : |t/2| ≤ 1 := by rw [abs_div,abs_of_pos (by norm_num : (0:ℝ)<2)]; linarith
+  have hc : |g| * rotationBound d.v ≤ K :=
+    (mul_le_of_le_one_left (sum_nonneg fun _ _ => by positivity) hg).trans h.final
+  have h₁ := abs_le.mp ((rotation_error z H d.a d.v hb hg ht w.1).trans hc)
+  have h₂ := abs_le.mp ((rotation_error z H d.a d.v hb hg hu w.1).trans hc)
+  have h₃ : t^2 * stiffness d.v w.1 ≤ K :=
+    (mul_le_mul_of_nonneg_left ((stiffness_le d.v w.1).trans h.final) (sq_nonneg _)).trans
+      (mul_le_of_le_one_left h.nonneg (by simpa only [one_pow,sq_abs] using pow_le_pow_left₀ (abs_nonneg t) ht 2))
+  linarith only [h₁.2,h₂.1,h₃,h.nonneg]
+
+
+private lemma choose_bound {W : ℕ → Type*} (B : ∀ j, Set (W j)) (err : ∀ j, W j → ℝ)
+    (hu : ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop, ∀ w ∈ B j, err j w ≤ ε) :
+    ∃ c : ℕ → ℝ, Tendsto c atTop (𝓝 0) ∧ ∀ᶠ j in atTop, ∀ w ∈ B j, err j w ≤ c j := by
+  let S (j : ℕ) := insert (0:ℝ) (err j '' B j)
+  have he (ε : ℝ) (hε : 0 < ε) : ∀ᶠ j in atTop, ∀ x ∈ S j, x ≤ ε := by
+    filter_upwards [hu ε hε] with j hj
+    rintro x (rfl|⟨w,hw,rfl⟩)
+    · exact hε.le
+    · exact hj w hw
+  have hn (j) : (0:ℝ) ∈ S j := Set.mem_insert _ _
+  have hb : ∀ᶠ j in atTop, BddAbove (S j) := by
+    filter_upwards [he 1 one_pos] with j hj
+    exact ⟨1,fun x hx => hj x hx⟩
+  refine ⟨fun j => sSup (S j),tendsto_order.mpr ⟨?_,?_⟩,?_⟩
+  · intro a ha
+    filter_upwards [hb] with j hj
+    exact ha.trans_le (le_csSup hj (hn j))
+  · intro a ha
+    filter_upwards [he (a/2) (by linarith)] with j hj
+    exact (csSup_le ⟨0,hn j⟩ hj).trans_lt (by linarith)
+  · filter_upwards [hb] with j hj w hw
+    exact le_csSup hj (Set.mem_insert_of_mem _ (Set.mem_image_of_mem _ hw))
+
+
+/-- Unmarked-link test under the actual tilted conditional law. The
+inputs are a high-probability neighborhood of the positive real means
+and a Gaussian limit for the readout partition ratio on the activated
+event. No Gaussian approximation of the history itself is assumed.
+The conclusion controls the signed first alignment together with the
+transverse cost, even though the current may have no uniform bound. -/
+theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (d : ∀ j, Variation (n j)) (hd : ∀ j, (d j).Bounded K) (ha : ∀ j, Unmarked (A j) (d j).b)
+    (β g z : ℕ → ℝ) (hg : Tendsto g atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
+    (hs : ∀ j, β j * (g j)^2 = 1) :
+    let H j := scores (β j) (P j) (A j)
+    let μ j := phase (β j) (z j) (H j) (activated (A j))
+    Tendsto (fun j => (μ j).real ((d j).region (31/50) (√|g j|/2))ᶜ) atTop (𝓝 0) →
+    (∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j =>
+      ratio (β j) (z j) (H j) (activated (A j)) (rotated (d j).v (d j).a (g j) t))
+      atTop (𝓝 (Real.exp (-t^2*κ)))) →
+    Tendsto (fun j => (μ j).real {w | (d j).quadratic w ≤ γ}) atTop (𝓝 0) := by
+  intro H μ he hr
+  let V (t : ℝ) (j : ℕ) := rotated (d j).v (d j).a (g j) t
+  let L (t : ℝ) (j : ℕ) := shifts (d j).c (d j).b (g j*t)
+  let B j := (d j).region (3/5) (√|g j|)
+  let E j := ((d j).region (31/50) (√|g j|/2))ᶜ
+  let f (t : ℝ) (j : ℕ) := shiftedLog (β j) (z j) (H j) (V t j) (L t j)
+  let F (t : ℝ) (j : ℕ) := shiftedLog (β j) (z j) (H j) (V t j) 1
+  have hh (t) (ht : t ∈ Set.Icc (-1:ℝ) 1) : |t/2| ≤ 1 :=
+    abs_le.mpr ⟨by linarith only [ht.1],by linarith only [ht.2]⟩
+  have hK := (hd 0).nonneg
+  have hδ : Tendsto (fun j => √|g j|) atTop (𝓝 0) := by simpa using hg.abs.sqrt
+  have hi (t : ℝ) (j : ℕ) : Integrable (fun w => Real.exp (f t j w)) (μ j) :=
+    (continuous_shiftedLog _ _ _ _ _).rexp.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hc (t : ℝ) (j : ℕ) (S : Set (History (n j))) (hS : MeasurableSet S) :
+      (∫ w in (fun w => (L t j,1)*w) ⁻¹' S, Real.exp (f t j w) ∂μ j) =
+        ∫ w in S, Real.exp (F t j w) ∂μ j :=
+    phase_change _ _ _ (activated_measurable _) _ _ ((ha j).event _ _) hS
+  refine ProbabilityTheory.GeometricMomentRigidity.Symmetric.shifted_tail μ B (fun _ => E)
+    (fun j => (d j).quadratic) (fun j => (d j).linear (g j)) f F
+    (C := K+K*(4*(11*(K+1))^2)) (A := 4*K)
+    hk (fun j => (region_closed _ _ _).measurableSet)
+    (fun j => (hd j).quadratic_measurable) (fun j => (hd j).quadratic_le)
+    ?_ (fun _ _ => he) (fun t _ => hi t) ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · exact squeeze_zero (fun _ => measureReal_nonneg)
+      (fun j => measureReal_mono (Set.compl_subset_compl.mpr
+        ((d j).region_mono (Real.sqrt_nonneg _)))) he
+  · intro t _ j
+    exact (continuous_shiftedLog _ _ _ _ _).rexp.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  · intro t _ j
+    obtain ⟨h₁,h₂⟩ := (hd j).coefficients (g j) (√|g j|)
+    exact ContinuousOn.integrableOn_compact (region_closed _ _ _).isCompact
+      (((continuousOn_const.mul h₁).add (continuousOn_const.mul h₂)).rexp)
+  · intro t ht
+    filter_upwards [hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj
+    exact (hd j).half_ratio (z j) (H j) (hs j) hj.le (abs_le.mpr ht)
+  · intro t _
+    exact Eventually.of_forall fun j => by
+      simpa only [Set.preimage_univ,Measure.restrict_univ] using
+        hc (t/2) j Set.univ MeasurableSet.univ
+  · intro t ht
+    filter_upwards [region_shift hK hg] with j hj
+    rw [← hc (t/2) j (E j) (region_closed _ _ _).measurableSet.compl]
+    apply setIntegral_mono_set (hi (t/2) j).integrableOn (Eventually.of_forall fun _ => exp_nonneg _)
+    have sub := hj (d j) (hd j) (t/2) (hh t ht)
+    filter_upwards [] with w
+    exact @sub w
+  · intro t ht
+    apply choose_bound
+    intro ε hε
+    filter_upwards [expansion hK hε hg hβ hs hδ] with j hj
+    exact hj _ (hd j) _ (ha j) _ _ _ (hh t ht)
+  · intro t ht
+    exact (hr t ht).congr fun j => (phase_ratio _ _ _ _ _).symm
+
+end Variation
+
 end Readout
 
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
