@@ -6,6 +6,7 @@ import Mettapedia.Analysis.ExteriorDifference
 import Mettapedia.ProbabilityTheory.GeometricMomentRigidity
 import Mettapedia.QuantumTheory.YangMills.FreeMaxwellNonClustering
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
+import Mettapedia.QuantumTheory.YangMills.WilsonCoherentConcentration
 import Mettapedia.QuantumTheory.YangMills.WilsonHolonomyMarginal
 import Mettapedia.QuantumTheory.YangMills.WilsonBianchi
 
@@ -28,7 +29,9 @@ The gauge test then bounds the probability of low stiffness via
 finite differences at the exact thermal rotations. Its Gaussian
 ratio hypothesis concerns only the complement of activation.
 The finite transition band is obtained directly from the signed
-score and a bound on the two exceptional events.
+score and a bound on the two exceptional events. A separate variance
+estimate gives a full interval of simultaneous value and slope
+bounds from a single signed change on a six-face set.
 -/
 
 noncomputable section
@@ -1271,6 +1274,19 @@ lemma contrast_eq (g : ℝ) (f : ℝ → ℝ) (t : ℝ) :
   simp only [contrast,residual,div_div_eq_mul_div]
   field_simp
 
+lemma contrast_coefficient {g t : ℝ} (hg : |g| ≤ π) (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    (1-cos (g*t))/(1-cos g) ∈ Set.Icc (0:ℝ) 1 := by
+  by_cases h : g = 0
+  · simp [h]
+  have hp : cos g < 1 := by
+    simpa using Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hg (abs_pos.mpr h)
+  refine ⟨div_nonneg (sub_nonneg.mpr (cos_le_one _)) (sub_nonneg.mpr hp.le),
+    (div_le_one (sub_pos.mpr hp)).mpr (sub_le_sub_left ?_ _)⟩
+  have hw : |g*t| ≤ |g| := by
+    rw [abs_mul,abs_of_nonneg ht.1]
+    exact mul_le_of_le_one_right (abs_nonneg _) ht.2
+  simpa only [Real.cos_abs] using Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) hg hw
+
 lemma contrast_bound {f : ℝ → ℝ} {g b t ε : ℝ}
     (hg : |g| ≤ π) (ht : t ∈ Set.Icc (0:ℝ) 1)
     (hf : ∀ u ∈ Set.Icc (0:ℝ) 1, |residual f g b u| ≤ ε) :
@@ -1282,13 +1298,7 @@ lemma contrast_bound {f : ℝ → ℝ} {g b t ε : ℝ}
   have hp : cos g < 1 := by
     simpa using Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hg (abs_pos.mpr h)
   let a := (1-cos (g*t))/(1-cos g)
-  have ha : a ∈ Set.Icc (0:ℝ) 1 := by
-    refine ⟨div_nonneg (sub_nonneg.mpr (cos_le_one _)) (sub_nonneg.mpr hp.le),
-      (div_le_one (sub_pos.mpr hp)).mpr (sub_le_sub_left ?_ _)⟩
-    have hw : |g*t| ≤ |g| := by
-      rw [abs_mul,abs_of_nonneg ht.1]
-      exact mul_le_of_le_one_right (abs_nonneg _) ht.2
-    simpa only [Real.cos_abs] using Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) hg hw
+  have ha : a ∈ Set.Icc (0:ℝ) 1 := contrast_coefficient hg ht
   have he : contrast g f t = residual f g b t - a*residual f g b 1 := by
     rw [contrast_eq]
     unfold residual a
@@ -2137,6 +2147,239 @@ theorem VanishingContrast.of_signed_tail {n : ℕ → ℕ} {r β z g : ℕ → �
   simpa only [sub_add_cancel,add_zero] using
     (contrast_tendsto hg (t := t) he').add (show
       Tendsto (fun j => contrast (g j) (G j) t) atTop (𝓝 0) from hs.2 _ ht)
+
+/-- If the derivative is bounded away from zero on four lengths,
+either the first or the last length also has a value bound. -/
+private lemma edge_interval {f : ℝ → ℝ} (hf : Differentiable ℝ f)
+    {b u r : ℝ} (hb : 0 < b) (hr : 0 < r)
+    (h : ∀ t ∈ Set.Icc u (u+4*r), b ≤ |deriv f t|) :
+    ∃ v, u ≤ v ∧ v+r ≤ u+4*r ∧ ∀ t ∈ Set.Icc v (v+r),
+      b*r ≤ |f t| ∧ b ≤ |deriv f t| := by
+  by_cases he : ∀ t ∈ Set.Icc u (u+r), b*r ≤ |f t|
+  · exact ⟨u,le_rfl,by linarith only [hr],fun t ht =>
+      ⟨he _ ht,h _ ⟨ht.1,by linarith only [ht.2,hr]⟩⟩⟩
+  push Not at he
+  obtain ⟨x,hx,hfx⟩ := he
+  refine ⟨u+3*r,by linarith only [hr],by linarith,fun y hy => ?_⟩
+  have hh : y ≤ u+4*r := by linarith only [hy.2]
+  refine ⟨?_,h _ ⟨by linarith only [hy.1,hr],hh⟩⟩
+  have hd : 2*r ≤ y-x := by linarith only [hx.2,hy.1]
+  have hxy : x < y := by linarith only [hd,hr]
+  obtain ⟨t,ht,he⟩ := exists_deriv_eq_slope f hxy hf.continuous.continuousOn hf.differentiableOn
+  have hv := h t ⟨hx.1.trans ht.1.le,ht.2.le.trans hh⟩
+  rw [he,abs_div,abs_of_pos (sub_pos.mpr hxy),le_div_iff₀ (sub_pos.mpr hxy)] at hv
+  linarith only [mul_le_mul_of_nonneg_left hd hb.le,hv,abs_sub (f y) (f x),hfx]
+
+/-- A signed value difference gives a full interval where both the
+value and the slope are large. The scale of the interval is determined
+by an upper Lipschitz bound on the derivative. -/
+theorem persistent_signal {f : ℝ → ℝ} (hf : Differentiable ℝ f)
+    {M a b x y r : ℝ} (hM : 0 ≤ M)
+    (h : ∀ t u, |deriv f t - deriv f u| ≤ M*|t-u|)
+    (hxy : y ∈ Set.Ico (x-a) x) (hb : 0 < b)
+    (hr : 0 < r) (ha : 4*r ≤ a) (hc : M*(4*r) ≤ b)
+    (hs : 2*b*a ≤ |f x - f y|) :
+    ∃ v, x-a ≤ v ∧ v+r ≤ x ∧ ∀ t ∈ Set.Icc v (v+r),
+      b*r ≤ |f t| ∧ b ≤ |deriv f t| := by
+  obtain ⟨p,hp,he⟩ := exists_deriv_eq_slope f hxy.2 hf.continuous.continuousOn hf.differentiableOn
+  have hd : 2*b ≤ |deriv f p| := by
+    rw [he,abs_div,abs_of_pos (sub_pos.mpr hxy.2),le_div_iff₀ (sub_pos.mpr hxy.2)]
+    exact (mul_le_mul_of_nonneg_left (by linarith only [hxy.1] : x-y ≤ a) (by positivity)).trans hs
+  let u := max (x-a) (p-4*r)
+  have hl : x-a ≤ u := le_max_left _ _
+  have hu : u+4*r ≤ x := by
+    rw [← le_sub_iff_add_le]
+    exact max_le (by linarith only [ha]) (by linarith only [hp.2])
+  have hp' : p ∈ Set.Icc u (u+4*r) :=
+    ⟨max_le (hxy.1.trans hp.1.le) (by linarith only [hr]),
+      by linarith only [show p-4*r ≤ u from le_max_right _ _]⟩
+  have hh (t) (ht : t ∈ Set.Icc u (u+4*r)) : b ≤ |deriv f t| := by
+    have hh' : |p-t| ≤ 4*r := abs_le.mpr ⟨by linarith only [hp'.1,ht.2],
+      by linarith only [hp'.2,ht.1]⟩
+    linarith only [hd,((h p t).trans (mul_le_mul_of_nonneg_left hh' hM)).trans hc,
+      abs_sub_abs_le_abs_sub (deriv f p) (deriv f t)]
+  obtain ⟨v,hv,hv',hv''⟩ := edge_interval hf hb hr hh
+  exact ⟨v,hl.trans hv,hv'.trans hu,hv''⟩
+
+section Persistence
+
+open WilsonCoherentConcentration
+
+private structure SlopeBound (f : ℝ → ℝ) (M : ℝ) : Prop where
+  diff : Differentiable ℝ f
+  bound : ∀ t u, |deriv f t - deriv f u| ≤ M*|t-u|
+
+private lemma SlopeBound.sum {ι : Type*} {S : Finset ι}
+    {f : ι → ℝ → ℝ} {M : ι → ℝ} (hf : ∀ i ∈ S, SlopeBound (f i) (M i)) :
+    SlopeBound (fun z => ∑ i ∈ S, f i z) (∑ i ∈ S, M i) := by
+  refine ⟨fun z => (HasDerivAt.fun_sum (A := f) (A' := fun i => deriv (f i) z)
+    (fun i hi => ((hf i hi).diff z).hasDerivAt)).differentiableAt,fun t u => ?_⟩
+  rw [deriv_fun_sum (fun i hi => (hf i hi).diff t),
+    deriv_fun_sum (fun i hi => (hf i hi).diff u), ← sum_sub_distrib,sum_mul]
+  exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i hi => (hf i hi).bound t u)
+
+private lemma SlopeBound.scale {f : ℝ → ℝ} {M : ℝ} (h : SlopeBound f M) (c : ℝ) :
+    SlopeBound (fun z => c*f z) (|c| * M) := by
+  have hd z := (h.diff z).hasDerivAt.const_mul c
+  refine ⟨fun z => (hd z).differentiableAt,fun t u => ?_⟩
+  rw [(hd t).deriv,(hd u).deriv, ← mul_sub,abs_mul,mul_assoc]
+  exact mul_le_mul_of_nonneg_left (h.bound t u) (abs_nonneg _)
+
+private lemma SlopeBound.sub {f g : ℝ → ℝ} {M N : ℝ} (hf : SlopeBound f M)
+    (hg : SlopeBound g N) :
+    SlopeBound (fun z => f z-g z) (M+N) := by
+  have hd z := (hf.diff z).hasDerivAt.fun_sub (hg.diff z).hasDerivAt
+  refine ⟨fun z => (hd z).differentiableAt,fun t u => ?_⟩
+  rw [(hd t).deriv,(hd u).deriv,sub_sub_sub_comm,add_mul]
+  exact (abs_sub _ _).trans (add_le_add (hf.bound t u) (hg.bound t u))
+
+private lemma change_bound {β M : ℝ} (V : Field n) {H : C(Field (doubleIndex n),ℝ)}
+    (hM : 0 ≤ M) (hH : ∀ U, |H U| ≤ M) :
+    SlopeBound (fun z => logChange β z V H) (M^2) := by
+  let W := posterior β V
+  have hW : ∀ U, 0 < W U := WilsonRadialResponse.positive β V
+  have he : (fun z => logChange β z V H) = fun z => -tiltLogMoment volume W H z := by
+    funext z
+    have hw : weight β z V H = tiltWeight W H z := by
+      ext U
+      change W U * Real.exp ((1-(1-z))*H U) = W U * Real.exp (z*H U)
+      rw [sub_sub_cancel]
+    rw [logChange, Real.log_div
+      (WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)).ne'
+      (WilsonBlockElimination.partition_pos volume W hW).ne',hw]
+    rfl
+  rw [he]
+  have hd z := (hasDerivAt_tiltLogMoment volume W H hW z).fun_neg
+  refine ⟨fun z => (hd z).differentiableAt,fun t u => ?_⟩
+  have hm z := hasDerivAt_tiltMean volume W H hW z
+  have hb (z : ℝ) (_ : z ∈ Set.univ) :
+      ‖deriv (fun s => WilsonBlockElimination.expectation volume (tiltWeight W H s) H) z‖ ≤ M^2 := by
+    have hp := tiltWeight_pos W H hW z
+    rw [(hm z).deriv,Real.norm_eq_abs,
+      abs_of_nonneg (WilsonBlockElimination.covariance_self_nonneg volume _ H hp)]
+    exact WilsonBlockElimination.covariance_self_le_sq volume _ H hp hM hH
+  rw [(hd t).deriv,(hd u).deriv,neg_sub_neg,abs_sub_comm]
+  simpa only [Real.norm_eq_abs] using Convex.norm_image_sub_le_of_norm_deriv_le
+    (fun z _ => (hm z).differentiableAt) hb (convex_univ)
+    (Set.mem_univ u) (Set.mem_univ t)
+
+private lemma six_count {ι : Type*} {A : Finset ι} (hA : A.card = 6) (M : ℝ) :
+    (∑ B ∈ A.powerset with 4 < B.card, ∑ _C ∈ B.powerset, M) = 256*M := by
+  classical
+  have he : A.powerset.filter (fun B => 4 < B.card) =
+      A.powersetCard 5 ∪ A.powersetCard 6 := by
+    ext B
+    simp only [mem_filter,mem_powerset,mem_union,mem_powersetCard]
+    constructor
+    · rintro ⟨hb,hk⟩
+      have := card_le_card hb
+      rcases (by omega : B.card = 5 ∨ B.card = 6) with h|h
+      · exact Or.inl ⟨hb,h⟩
+      · exact Or.inr ⟨hb,h⟩
+    · rintro (⟨hb,hk⟩|⟨hb,hk⟩) <;> exact ⟨hb,by omega⟩
+  have hd : Disjoint (A.powersetCard 5) (A.powersetCard 6) := by
+    refine disjoint_left.mpr fun B h₁ h₂ => ?_
+    have := (mem_powersetCard.mp h₁).2.symm.trans (mem_powersetCard.mp h₂).2
+    contradiction
+  have hc k : (∑ B ∈ A.powersetCard k, ∑ _C ∈ B.powerset, M) =
+      (Nat.choose 6 k:ℝ)*(2^k*M) := by
+    trans ∑ _B ∈ A.powersetCard k, (2:ℝ)^k*M
+    · refine sum_congr rfl fun B hB => ?_
+      rw [sum_const,nsmul_eq_mul,card_powerset,(mem_powersetCard.mp hB).2]
+      push_cast
+      rfl
+    rw [sum_const,nsmul_eq_mul,card_powersetCard,hA]
+  rw [he,sum_union hd,hc,hc]
+  norm_num [Nat.choose]
+  ring
+
+private lemma six_above {β : ℝ} (hβ : 0 < β) (V : Field n)
+    {A : Finset (Face n)} {P : Face n → C(ℝ,ℝ)} (hA : A.card = 6) (hP : RegularScores β P A) :
+    SlopeBound (fun z => above 4 A (fun B => logChange β z V (scores β P B)))
+      (256*((96*β)^2)) := by
+  rw [← six_count hA]
+  refine SlopeBound.sum (f := fun B z =>
+    WilsonConnectedResponse.connected (fun C => logChange β z V (scores β P C)) B)
+    (fun B hb => ?_)
+  refine SlopeBound.sum (f := fun C z =>
+    (-1:ℝ)^(B.card-C.card)*logChange β z V (scores β P C)) (fun C hc => ?_)
+  have hca := (mem_powerset.mp hc).trans (mem_powerset.mp (mem_filter.mp hb).1)
+  have hpcs : RegularScores β P C :=
+    ⟨fun p hp => hP.bounded p (hca hp),fun p hp => hP.regular p (hca hp)⟩
+  have hp (U) : |scores β P C U| ≤ 96*β := by
+    have hh := RegularScores.absolute hβ hpcs (m := 6)
+      (by exact_mod_cast ((card_le_card hca).trans hA.le)) U
+    rw [abs_div,abs_of_pos hβ,div_le_iff₀ hβ] at hh
+    norm_num at hh
+    exact hh
+  simpa only [abs_pow,abs_neg,abs_one,one_pow,one_mul] using
+    (change_bound V (by positivity : 0 ≤ 96*β) hp).scale ((-1:ℝ)^(B.card-C.card))
+
+/-- The three-value contrast of the signed sum, as a function of the
+tilt. On a six-face set it contains all seven changes of orders 5 and 6. -/
+def signedTest (k : ℕ) (l : Link 4 n) (a : Frame) (g β t : ℝ)
+    (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) (z : ℝ) :=
+  contrast g (fun u => above k A (changes l a g β z (scores β P) u)) t
+
+lemma swing_eq (k : ℕ) (l : Link 4 n) (a : Frame) (g β t z s : ℝ)
+    (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) :
+    contrast g (swing k l a g β z s P A) t =
+    signedTest k l a g β t P A z - signedTest k l a g β t P A (z+s/β) := by
+  simp only [signedTest,contrast_eq,swing]
+  ring
+
+/-- Curvature bound on the actual signed tilt test. Each log term
+costs one variance. The readout has absolute coefficient sum two. -/
+theorem six_deriv_bound {β g t : ℝ} (hβ : 0 < β) (hg : |g| ≤ π)
+    (ht : t ∈ Set.Icc (0:ℝ) 1) (l : Link 4 n) (a : Frame)
+    {A : Finset (Face n)} {P : Face n → C(ℝ,ℝ)} (hA : A.card = 6) (hP : RegularScores β P A) :
+    let f := signedTest 4 l a g β t P A
+    Differentiable ℝ f ∧ ∀ z w, |deriv f z - deriv f w| ≤ 512*(96*β)^2*|z-w| := by
+  let q := (1-cos (g*t))/(1-cos g)
+  have hq : q ∈ Set.Icc (0:ℝ) 1 := contrast_coefficient hg ht
+  let F (u z : ℝ) := above 4 A (changes l a g β z (scores β P) u)
+  have hf u : SlopeBound (F u) (256*((96*β)^2)) :=
+    six_above hβ (axis l a g u) hA hP
+  have hh := ((hf t).sub ((hf 0).scale (1-q))).sub ((hf 1).scale q)
+  rw [abs_of_nonneg (sub_nonneg.mpr hq.2),abs_of_nonneg hq.1,
+    show (256*((96*β)^2)+(1-q)*(256*((96*β)^2)))+q*(256*((96*β)^2)) =
+      512*(96*β)^2 by ring] at hh
+  have he : signedTest 4 l a g β t P A = fun z => F t z-(1-q)*F 0 z-q*F 1 z := by
+    funext z
+    rw [signedTest,contrast_eq]
+    dsimp only [F,q]
+    ring
+  rw [he]
+  exact ⟨hh.diff,hh.bound⟩
+
+
+/-- The nonzero signed contrast persists with both magnitudes bounded below on a
+subinterval of length r/β. The hypothesis is a single difference of
+values. No information about the tilt derivatives is required. -/
+theorem six_persistence {β g t : ℝ} (hβ : 0 < β) (hg : |g| ≤ π)
+    (ht : t ∈ Set.Icc (0:ℝ) 1) (l : Link 4 n) (a : Frame)
+    {A : Finset (Face n)} {P : Face n → C(ℝ,ℝ)} (hA : A.card = 6) (hP : RegularScores β P A)
+    {z s d b r : ℝ} (hs : s ∈ Set.Ico (-d) 0) (hb : 0 < b) (hr : 0 < r)
+    (hd : 4*r ≤ d) (hk : (512*96^2)*(4*r) ≤ b)
+    (hv : 2*b*d ≤ |contrast g (swing 4 l a g β z s P A) t|) :
+    let f := signedTest 4 l a g β t P A
+    ∃ v, z-d/β ≤ v ∧ v+r/β ≤ z ∧ ∀ w ∈ Set.Icc v (v+r/β),
+      b*r ≤ |f w| ∧ b*β ≤ |deriv f w| := by
+  obtain ⟨hf,hu⟩ := six_deriv_bound hβ hg ht l a hA hP
+  rw [swing_eq] at hv
+  have hw : z+s/β ∈ Set.Ico (z-d/β) z := by
+    refine ⟨?_,add_lt_of_neg_right _ (div_neg_of_neg_of_pos hs.2 hβ)⟩
+    rw [sub_eq_add_neg, ← neg_div]
+    exact add_le_add_right (div_le_div_of_nonneg_right hs.1 hβ.le) _
+  have hs' := persistent_signal hf (by positivity) hu hw
+    (mul_pos hb hβ) (div_pos hr hβ)
+    (by rw [← mul_div_assoc]; exact div_le_div_of_nonneg_right hd hβ.le)
+    (by convert! mul_le_mul_of_nonneg_right hk hβ.le using 1
+        field_simp)
+    (by convert! hv using 1; field_simp)
+  rwa [show b*β*(r/β) = b*r by field_simp] at hs'
+
+end Persistence
 
 /-- The order-four subtraction can be anisotropic. Only its Lipschitz
 cost on the physical interval is used for trial fields. -/
