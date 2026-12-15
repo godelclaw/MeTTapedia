@@ -463,6 +463,9 @@ def check_trial():
             assert u-p < Q(62,100)
         else:
             assert u-p + Q(18,10)*gap < Q(12895,10000)
+            if j < 29300:
+                # The last two faces share the cost of turning the third.
+                assert 2*max(Q(62,100), u-p) + Q(361,52)*gap**2 < Q(2135,1000)
         if j < 24900:
             assert u-p < Q(282, 1000)
         else:

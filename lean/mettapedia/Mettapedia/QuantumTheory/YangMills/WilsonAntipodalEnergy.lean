@@ -1402,22 +1402,88 @@ theorem turn_three (v : Fin 3 → SU2) (z : SU2)
   change _ = 3/8 * arc z c ^ 2
   ring
 
-def threePenalty (M : Fin 3 → ℍ) (v : Fin 3 → SU2) : ℝ :=
+/-- If two adjacent links are shared with other faces, distribute the
+angular error evenly over the two remaining links. -/
+theorem turn_two (v : Fin 2 → SU2) (z : SU2)
+    (h : arc z (v 0*v 1) < π) :
+    ∃ w : Fin 2 → SU2, w 0*w 1 = z ∧
+       ∑ i, arc (v i) (w i) ^ 2 = 1/2 * arc z (v 0*v 1)^2 := by
+  let a := v 0
+  let b := a*v 1
+  obtain ⟨m,hm,hm'⟩ := arc_midpoint z b h
+  let w : Fin 2 → SU2 := ![1⁻¹*(z*m⁻¹)*a, a⁻¹*(m*b⁻¹)*b]
+  refine ⟨w,?_,?_⟩
+  · simp only [w,Matrix.cons_val_zero,Matrix.cons_val_one]
+    group
+  have h₀ := arc_turn 1 a z m
+  have h₁ := arc_turn a b m b
+  rw [show (1:SU2)⁻¹*a = v 0 by simp [a]] at h₀
+  rw [show a⁻¹*b = v 1 by simp [b]] at h₁
+  change arc (v 0) (w 0) = _ at h₀
+  change arc (v 1) (w 1) = _ at h₁
+  rw [Fin.sum_univ_two,h₀,h₁,hm,hm']
+  change _ = 1/2 * arc z b ^ 2
+  ring
+
+/-- Kernel cost on the private edges of a face, written in the order
+of traversal with the attached means in the same orientation. -/
+def privatePenalty {d : ℕ} (M : Fin d → ℍ) (v : Fin d → SU2) : ℝ :=
   ∑ i, (‖M i‖ - pairing (v i) (M i))
 
-/-- The angular loss at a private edge price of 3.7. -/
-theorem three_turn_penalty (M : Fin 3 → ℍ) (hM : ∀ i, ‖M i‖ ≤ 1)
-    (v : Fin 3 → SU2) (z : SU2) (h : arc z (v 0*v 1*v 2) < π) :
-    ∃ w : Fin 3 → SU2, w 0*w 1*w 2 = z ∧
-      37/10 * threePenalty M w ≤ 4 * threePenalty M v +
-        37/4 * arc z (v 0*v 1*v 2)^2 := by
-  obtain ⟨w,hw,ht⟩ := turn_three v z h
-  refine ⟨w,hw,?_⟩
-  have hs := sum_le_sum (s := univ) (fun i _ =>
-    turn_penalty (v i) (w i) (M i) (hM i) (a:=37/10) (b:=4) (by norm_num) (by norm_num))
-  rw [sum_add_distrib,← mul_sum,← mul_sum,← mul_sum,ht] at hs
-  unfold threePenalty
-  linarith only [hs]
+/-- Simultaneous turns on disjoint private edges. The constant S can
+include shared kernel costs as well as fine plaquette energies. In
+particular, the joint test on the turned configuration pays S once. -/
+theorem simultaneous_turn {ι : Type*} [Fintype ι] {d : ℕ}
+    (prod : (Fin d → SU2) → SU2) (M : ι → Fin d → ℍ)
+    (hM : ∀ i j, ‖M i j‖ ≤ 1) (v : ι → Fin d → SU2) (z : ι → SU2)
+    {a c S H : ℝ} (ha : 0 ≤ a) (ha' : a < 4)
+    (turn : ∀ i, ∃ w : Fin d → SU2, prod w = z i ∧
+      ∑ j, arc (v i j) (w j) ^ 2 = c * arc (z i) (prod (v i))^2)
+    (joint : ∀ w : ι → Fin d → SU2, (∀ i, prod (w i) = z i) →
+      H ≤ S + a * ∑ i, privatePenalty (M i) (w i)) :
+    H ≤ S + 4 * ∑ i, privatePenalty (M i) (v i) +
+      (a*4/(2*(4-a)) * c) * ∑ i, arc (z i) (prod (v i))^2 := by
+  choose w hw ht using turn
+  have h (i : ι) : a * privatePenalty (M i) (w i) ≤
+      4 * privatePenalty (M i) (v i) +
+        a*4/(2*(4-a)) * c * arc (z i) (prod (v i))^2 := by
+    have hs := sum_le_sum (s := univ) (fun j _ =>
+      turn_penalty (v i j) (w i j) (M i j) (hM i j) ha ha')
+    rw [sum_add_distrib,← mul_sum,← mul_sum,← mul_sum,ht i,← mul_assoc] at hs
+    exact hs
+  have hs := sum_le_sum (s := univ) (fun i _ => h i)
+  rw [sum_add_distrib,← mul_sum,← mul_sum,← mul_sum] at hs
+  linarith only [hs,joint w hw]
+
+/-- Joint turn of the three faces corresponding to the sides of
+a triangle on three coordinate rays. Each private path has length two. -/
+theorem triangle_turn (M : Fin 3 → Fin 2 → ℍ) (hM : ∀ i j, ‖M i j‖ ≤ 1)
+    (v : Fin 3 → Fin 2 → SU2) (z : Fin 3 → SU2)
+    (h : ∀ i, arc (z i) (v i 0 * v i 1) < π) {S : ℝ}
+    (joint : ∀ w : Fin 3 → Fin 2 → SU2, (∀ i, w i 0 * w i 1 = z i) →
+      4716/1000 ≤ S + 348/100 * ∑ i, privatePenalty (M i) (w i)) :
+    4716/1000 ≤ S + 4 * ∑ i, privatePenalty (M i) (v i) +
+      87/13 * ∑ i, arc (z i) (v i 0 * v i 1)^2 := by
+  have hh := simultaneous_turn (fun u => u 0*u 1) M hM v z
+    (by norm_num : (0:ℝ) ≤ 348/100) (by norm_num)
+    (c:=1/2) (fun i => turn_two _ _ (h i)) joint
+  norm_num at hh ⊢
+  exact hh
+
+/-- Joint turn of three or four faces through the same edge.
+The coefficient varies with the price on the three private links. -/
+theorem star_turn {n : ℕ} (M : Fin n → Fin 3 → ℍ) (hM : ∀ i j, ‖M i j‖ ≤ 1)
+    (v : Fin n → Fin 3 → SU2) (z : Fin n → SU2)
+    (h : ∀ i, arc (z i) (v i 0 * v i 1 * v i 2) < π) {S H a : ℝ}
+    (ha : 0 ≤ a) (ha' : a < 4)
+    (joint : ∀ w : Fin n → Fin 3 → SU2, (∀ i, w i 0 * w i 1 * w i 2 = z i) →
+      H ≤ S + a * ∑ i, privatePenalty (M i) (w i)) :
+    H ≤ S + 4 * ∑ i, privatePenalty (M i) (v i) +
+      (3*a/(4*(4-a))) * ∑ i, arc (z i) (v i 0 * v i 1 * v i 2)^2 := by
+  have hh := simultaneous_turn (fun u => u 0*u 1*u 2) M hM v z ha ha'
+    (c:=3/8) (fun i => turn_three _ _ (h i)) joint
+  rw [show 3*a/(4*(4-a)) = a*4/(2*(4-a)) * (3/8) by field_simp [sub_ne_zero.mpr ha'.ne']; ring]
+  exact hh
 
 /-- If the largest change has a loop angle above 2.93, then a
 second change at angle at most 2.93 leaves a positive reserve. -/
@@ -1635,5 +1701,112 @@ theorem joint_turn (M N : Fin 4 → ℍ) (v u : Fin 4 → SU2)
   linarith only [ht']
 
 end Incident
+
+
+
+/-- For four angles above 2.93, each change pays the loss in the
+star calculation at price 3.7. -/
+theorem four_star_reserve (x Y : Fin 4 → ℝ) {E : ℝ}
+    (hx : ∀ i, x i ∈ Set.Icc (0:ℝ) (212/1000))
+    (hY : ∀ i, Y i + 201/100*x i ≤ 12895/10000)
+    (ht : 516/100 ≤ E + 37/4 * ∑ i, x i ^ 2) :
+    (∑ i, Y i) + 2/1000 ≤ E := by
+  have hp (i : Fin 4) : Y i + 37/4*x i^2 ≤ 12895/10000 := by
+    nlinarith only [hY i,(hx i).1,mul_le_mul_of_nonneg_left (hx i).2 (hx i).1]
+  have hs := sum_le_sum (s := univ) (fun i _ => hp i)
+  rw [sum_add_distrib,← mul_sum, sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul] at hs
+  push_cast at hs
+  linarith only [hs,ht]
+
+/-- At three faces the same scalar test covers both the triangle
+and the star. The fourth change can help pay the angular cost of
+the third. -/
+theorem three_face_reserve (x Y : Fin 3 → ℝ) {a E d : ℝ}
+    (ha : a ≤ 361/52)
+    (h₁ : Y 0 + 379/42 * x 0 ^ 2 ≤ 12895/10000)
+    (h₂ : Y 1 + 379/42 * x 1 ^ 2 ≤ 12895/10000)
+    (h₃ : Y 2 + d + 361/52 * x 2 ^ 2 ≤ 2135/1000)
+    (ht : 4716/1000 ≤ E + a * ∑ i, x i ^ 2) :
+    (∑ i, Y i) + d + 2/1000 ≤ E := by
+  have hb := mul_le_mul_of_nonneg_right ha (sum_nonneg
+    (s := (univ : Finset (Fin 3))) (fun i _ => sq_nonneg (x i)))
+  rw [Fin.sum_univ_three] at ht hb ⊢
+  linarith only [hb,h₁,h₂,h₃,ht,sq_nonneg (x 0),sq_nonneg (x 1)]
+
+/-- A pair of edges with no common endpoint has two disjoint
+half-space tests. Thus at a possible four-face competitor, short
+lateral links can occur at only one end of the central edge. -/
+theorem opposite_ends {r s S T E : ℝ}
+    (hr : r ≤ 4/10 → 261/100 ≤ S) (hs : s ≤ 4/10 → 261/100 ≤ T)
+    (he : S+T ≤ E) (h : E ≤ 516/100) :
+    4/10 < r ∨ 4/10 < s := by
+  by_contra! hle
+  linarith only [hr hle.1, hs hle.2,he,h]
+
+
+
+section Rays
+variable {α : Type*} [DecidableEq α]
+
+/-- At one common vertex encode a face by the two rays it uses.
+If every two encodings meet, they have a common ray or they form
+exactly the three sides of a triangle. -/
+theorem star_or_triangle (F : Finset (Finset α)) (hne : F.Nonempty)
+    (pairs : ∀ p ∈ F, p.card = 2)
+    (meet : ∀ p ∈ F, ∀ q ∈ F, ∃ x ∈ p, x ∈ q) :
+    (∃ x, ∀ p ∈ F, x ∈ p) ∨
+    (∃ x y z : α, x ≠ y ∧ y ≠ z ∧ x ≠ z ∧
+      F = {{x,y},{x,z},{y,z}}) := by
+  by_cases h : ∃ x, ∀ p ∈ F, x ∈ p
+  · exact Or.inl h
+  right
+  push Not at h
+  obtain ⟨p,hp⟩ := hne
+  obtain ⟨x,y,hxy,rfl⟩ := card_eq_two.mp (pairs p hp)
+  have hits (x y : α) (hxy : ({x,y} : Finset α) ∈ F)
+      (p : Finset α) (hp : p ∈ F) : x ∈ p ∨ y ∈ p := by
+    obtain ⟨s,hs,hs'⟩ := meet _ hxy p hp
+    simp only [mem_insert, mem_singleton] at hs
+    rcases hs with rfl|rfl <;> simp [hs']
+  have full (p : Finset α) (hp : p ∈ F) (x y : α) (hxy : x ≠ y)
+      (hx : x ∈ p) (hy : y ∈ p) : p = {x,y} := by
+    have hu : ({x,y} : Finset α) ⊆ p := by simp [Finset.insert_subset_iff,hx,hy]
+    exact (eq_of_subset_of_card_le hu (by rw [pairs _ hp]; simp [hxy])).symm
+  obtain ⟨q,hq,hxq⟩ := h x
+  have hyq := (hits x y hp q hq).resolve_left hxq
+  obtain ⟨z,hyz,eq⟩ : ∃ z, y ≠ z ∧ q = {y,z} := by
+    obtain ⟨u,v,huv,rfl⟩ := card_eq_two.mp (pairs q hq)
+    simp only [mem_insert,mem_singleton] at hyq
+    rcases hyq with rfl|rfl
+    · exact ⟨v,huv,rfl⟩
+    · exact ⟨u,huv.symm,pair_comm _ _⟩
+  subst q
+  have hxz : x ≠ z := fun e => hxq (by simp [e])
+  obtain ⟨r,hr,hyr⟩ := h y
+  have hxr := (hits x y hp r hr).resolve_right hyr
+  have hzr := (hits y z hq r hr).resolve_left hyr
+  rw [full r hr _ _ hxz hxr hzr] at hr
+  refine ⟨x,y,z,hxy,hyz,hxz,Subset.antisymm ?_ (by simp [Finset.insert_subset_iff,hp,hr,hq])⟩
+  intro u hu
+  simp only [mem_insert,mem_singleton]
+  rcases hits x y hp u hu with hx|hy
+  · rcases hits y z hq u hu with hy|hz
+    · exact Or.inl (full u hu _ _ hxy hx hy)
+    · exact Or.inr (Or.inl (full u hu _ _ hxz hx hz))
+  · rcases hits x z hr u hu with hx|hz
+    · exact Or.inl (full u hu _ _ hxy hx hy)
+    · exact Or.inr (Or.inr (full u hu _ _ hyz hy hz))
+
+/-- Four mutually incident faces at a vertex use a common edge. -/
+theorem four_rays (F : Finset (Finset α)) (h : 4 ≤ F.card)
+    (pairs : ∀ p ∈ F, p.card = 2)
+    (meet : ∀ p ∈ F, ∀ q ∈ F, ∃ x ∈ p, x ∈ q) :
+    ∃ x, ∀ p ∈ F, x ∈ p := by
+  rcases star_or_triangle F (card_pos.mp (by omega)) pairs meet with ht|⟨x,y,z,_,_,_,hf⟩
+  · exact ht
+  rw [hf] at h
+  exact False.elim ((by decide : ¬4 ≤ 3) (h.trans card_le_three))
+
+end Rays
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
