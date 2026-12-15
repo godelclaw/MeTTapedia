@@ -27,6 +27,8 @@ angles fixed by the support bounds and allows a varying kinetic term.
 The gauge test then bounds the probability of low stiffness via
 finite differences at the exact thermal rotations. Its Gaussian
 ratio hypothesis concerns only the complement of activation.
+The finite transition band is obtained directly from the signed
+score and a bound on the two exceptional events.
 -/
 
 noncomputable section
@@ -2029,6 +2031,24 @@ theorem coexistence {β z₀ z₁ c : ℝ} (hβ : 0 ≤ β) (hz : z₀ ≤ z₁)
     (show (1/2:ℝ) ∈ Set.Ioo ((tilted β z₀ V H).real B) ((tilted β z₁ V H).real B)
       from ⟨hL,by linarith only [hR]⟩)
 
+theorem RegularScores.identity_overhead {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    {P : Face n → C(ℝ,ℝ)} {A : Finset (Face n)} (hP : RegularScores β P A) :
+    overhead β z 1 (scores β P A) ≤ readoutPrice n β := by
+  have hx := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded 1
+  rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at hx
+  change scores β P A 1 = 0 at hx
+  refine (trial_price hβ.le _ _ 1 1 ?_).trans ?_
+  · intro X
+    have hw := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded X
+    change |scores β P A X| ≤ _ at hw
+    rw [hx,mul_zero,zero_sub,← mul_neg]
+    exact (mul_le_mul_of_nonneg_left (neg_le_abs _ |>.trans hw) hz.1).trans
+      (mul_le_of_le_one_left ((abs_nonneg _).trans hw) hz.2)
+  · have h₀ : energy (1 : Field n) 1 1 = 0 := by
+      simp [energy,classicalAction,SU2WilsonAveragedLimit.softPenalty_one,
+        SU2WilsonAveragedLimit.action_one]
+    rw [h₀,hx,mul_zero,mul_zero,sub_zero,zero_add]
+
 /-- The window has slack at both ends. The hypotheses on the isolated
 trial concern only its classical energy and the measured scores.
 The global price bound is used solely at the low tilt. -/
@@ -2043,21 +2063,7 @@ theorem six_transition {β : ℝ} (hβ : 0 < β) (P : Face n → C(ℝ,ℝ)) (A 
       (tilted β z 1 (scores β P A)).real (activated A) = 1/2 := by
   have hs := hP.separation hβ (m := (A.card:ℝ)) le_rfl
   have ho : overhead β (785/10000) 1 (scores β P A) ≤ readoutPrice n β := by
-    refine (trial_price hβ.le _ _ 1 1 ?_).trans ?_
-    · intro X
-      have hw := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded X
-      have hx := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded 1
-      rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at hx
-      change scores β P A 1 = 0 at hx
-      change |scores β P A X| ≤ _ at hw
-      linarith only [hx,(abs_le.mp hw).1,(abs_le.mp hw).2]
-    · have h₀ : energy (1 : Field n) 1 1 = 0 := by
-        simp [energy,classicalAction,SU2WilsonAveragedLimit.softPenalty_one,
-          SU2WilsonAveragedLimit.action_one]
-      have hx := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded 1
-      rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at hx
-      change scores β P A 1 = 0 at hx
-      rw [h₀,hx,mul_zero,mul_zero,sub_zero,zero_add]
+    exact hP.identity_overhead hβ (by norm_num)
   refine coexistence (c := 1/10000) hβ.le (by norm_num) _ _ (activated_measurable A)
     (by linarith only [ho,hsize]) ?_ ?_ ?_
   · have hu := scores_trial hβ (by norm_num : (9888/10000:ℝ) ∈ Set.Icc (0:ℝ) 1)
@@ -2070,6 +2076,317 @@ theorem six_transition {β : ℝ} (hβ : 0 < β) (P : Face n → C(ℝ,ℝ)) (A 
       (SU2WilsonAveragedClassical.action_le_classicalAction (by norm_num : (0:ℝ) ≤ 4) X Y)
     have ht := (div_le_iff₀ hβ).mp (hs.small X hX Y)
     linarith only [ht,mul_nonneg hβ.le hc]
+
+/-- Derivative of the actual posterior mass of a fixed event. The two
+terms use unnormalized restrictions of the *same* probability law. -/
+theorem hasDerivAt_tilted (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :
+    HasDerivAt (fun t => (tilted β t V H).real B)
+      ((1-(tilted β z V H).real B) * (∫ U in B, H U ∂tilted β z V H) -
+        (tilted β z V H).real B * (∫ U in Bᶜ, H U ∂tilted β z V H)) z := by
+  let W (t : ℝ) U := weight β t V H U
+  have hc : Continuous (Function.uncurry W) := by
+    change Continuous (fun p : ℝ × Field (doubleIndex n) =>
+      posterior β V p.2 * Real.exp ((1-(1-p.1)) * H p.2))
+    fun_prop
+  have hd (μ : Measure (Field (doubleIndex n))) [IsFiniteMeasure μ] :
+      HasDerivAt (fun t => ∫ U, W t U ∂μ) (∫ U, W z U * H U ∂μ) z := by
+    apply Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous μ
+      W (fun t U => W t U * H U) hc (hc.mul (H.continuous.comp continuous_snd)) _ z
+    intro t U
+    change HasDerivAt (fun x : ℝ => posterior β V U * Real.exp ((1-(1-x))*H U))
+      (posterior β V U * Real.exp ((1-(1-t))*H U) * H U) t
+    simp only [sub_sub_cancel]
+    simpa [mul_assoc] using (((hasDerivAt_id' t).mul_const (H U)).exp.const_mul (posterior β V U))
+  have hp := WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)
+  have he (S) (hs : MeasurableSet S) :
+      (∫ U in S, H U ∂tilted β z V H) = (∫ U in S, W z U * H U) / (∫ U, W z U) := by
+    rw [tilted,normalizedLaw,setIntegral_withDensity_eq_setIntegral_toReal_smul (by fun_prop)
+      (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _ hs]
+    simp only [ENNReal.toReal_ofReal (div_nonneg (weight_pos β z V H _).le hp.le),
+      smul_eq_mul,div_mul_eq_mul_div,integral_div,W]
+  have hi : Integrable (fun U => W z U * H U) :=
+    ((weight β z V H).continuous.mul H.continuous).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  simp_rw [he _ hB, he _ hB.compl,tilted_real _ _ _ _ hB]
+  convert! (hd (volume.restrict B)).div (hd volume) hp.ne' using 1
+  rw [← integral_add_compl hB hi]
+  dsimp only [W]
+  field_simp
+  ring
+
+private lemma event_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {S : Set Ω} (hs : MeasurableSet S)
+    {F : Ω → ℝ} (hmF : Measurable F) (hi : Integrable F μ) (ha : ∀ x, |F x| ≤ 96)
+    {a : ℝ} (ht : a ≤ 1) (he : μ.real (S ∩ {x | F x ≤ a}) ≤ 1/10000000) :
+    μ.real S*a-1/100000 ≤ (∫ x in S, F x ∂μ) ∧ (∫ x in S, F x ∂μ) ≤ μ.real S * 96 := by
+  let T := S ∩ {x | F x ≤ a}
+  have hm : MeasurableSet T := hs.inter (measurableSet_le hmF
+    measurable_const)
+  constructor
+  · have hb : (∫ x in S, a - T.indicator (fun _ => (97:ℝ)) x ∂μ) ≤ ∫ x in S, F x ∂μ := by
+      refine setIntegral_mono_on ((integrable_const _).sub
+        ((integrable_const _).indicator hm)) hi.integrableOn hs ?_
+      intro x hx
+      by_cases h : F x ≤ a
+      · rw [Set.indicator_of_mem (show x ∈ T from ⟨hx,h⟩)]
+        linarith only [ht,(abs_le.mp (ha x)).1]
+      · rw [Set.indicator_of_notMem (show x ∉ T from fun h' => h h'.2)]
+        linarith only [h]
+    rw [integral_sub (integrable_const _) ((integrable_const _).indicator hm),
+      setIntegral_indicator hm,Set.inter_eq_self_of_subset_right (Set.inter_subset_left :
+        T ⊆ S),setIntegral_const,setIntegral_const,smul_eq_mul,smul_eq_mul] at hb
+    change μ.real T ≤ _ at he
+    linarith only [hb,he]
+  · simpa only [setIntegral_const,smul_eq_mul] using
+      (setIntegral_mono_on hi.integrableOn (integrable_const (96:ℝ)) hs
+        (fun x _ => (abs_le.mp (ha x)).2))
+
+private lemma slope_range {p a b : ℝ} (hp : p ∈ Set.Icc (1/4:ℝ) (3/4))
+    (ha : p*(13/480)-1/100000 ≤ a ∧ a ≤ p*96)
+    (hb : (1-p)*(-(1/2000))-1/100000 ≤ b ∧ b ≤ (1-p)*96) :
+    (1-p)*a+p*b ∈ Set.Ioc (1/256:ℝ) 48 := by
+  have h₀ : 0 ≤ p := by linarith only [hp.1]
+  have h₁ : 0 ≤ 1 - p := by linarith only [hp.2]
+  constructor
+  · linarith only [mul_le_mul_of_nonneg_left ha.1 h₁,mul_le_mul_of_nonneg_left hb.1 h₀,
+      mul_nonneg (sub_nonneg.mpr hp.1) (sub_nonneg.mpr hp.2)]
+  · linarith only [mul_le_mul_of_nonneg_left ha.2 h₁,mul_le_mul_of_nonneg_left hb.2 h₀,
+      sq_nonneg (p-1/2)]
+
+private lemma exp_small {x : ℝ} (hx : x ≤ -24) : Real.exp x ≤ 1/10000000 := by
+  refine (Real.exp_le_exp.mpr hx).trans ?_
+  rw [Real.exp_neg,inv_eq_one_div]
+  apply one_div_le_one_div_of_le (by norm_num)
+  have he : (2:ℝ)^24 ≤ Real.exp 1 ^ 24 :=
+    pow_le_pow_left₀ (by norm_num) (by linarith only [Real.exp_one_gt_d9]) _
+  rw [← Real.exp_nat_mul] at he
+  norm_num at he ⊢
+  linarith only [he]
+
+/-- Probability of at least one large marked holonomy under the
+normalized two-step law at the identity output. -/
+def activation (β : ℝ) (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) (z : ℝ) :=
+  (tilted β z 1 (scores β P A)).real (activated A)
+
+/-- A finite-volume slope estimate. The score need not be nonnegative
+or ordered by the activation event. The two exceptional sets are
+paid by the original energy and the finite evaluation price. -/
+theorem transition_slope {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    {P : Face n → C(ℝ,ℝ)} {A : Finset (Face n)} (hP : RegularScores β P A)
+    (ha : A.card ≤ 6) (hs : readoutPrice n β + 24 ≤ β/10^12)
+    (hp : activation β P A z ∈ Set.Icc (1/4:ℝ) (3/4)) :
+    deriv (activation β P A) z ∈ Set.Ioc (β/256) (48*β) := by
+  have hc : (A.card:ℝ) ≤ 6 := by exact_mod_cast ha
+  have hsep := hP.separation hβ hc
+  let H := scores β P A
+  let B := activated A
+  let μ := tilted β z 1 H
+  let F (U : Field (doubleIndex n)) := H U / β
+  have hi : Integrable F μ := (H.continuous.div_const β).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+  have hm : Measurable F := (H.continuous.div_const β).measurable
+  have hf (U) : |F U| ≤ 96 := by exact (hP.absolute hβ hc U).trans (by norm_num)
+  have ho : overhead β z 1 H ≤ readoutPrice n β := hP.identity_overhead hβ hz
+  have he (S) (hS : MeasurableSet S)
+      (hx : ∀ U ∈ S, (U ∈ B → F U ≤ 13/480) ∧ (U ∉ B → 1/2000 ≤ |F U|)) :
+      μ.real S ≤ 1/10000000 := by
+    have hu := event_bound hβ.le 1 H hS (fun U hU => hsep.energy hβ (by norm_num) hz
+      (by norm_num : (0:ℝ) < 1/2000) U (hx U hU))
+    have ht := ENNReal.toReal_mono ENNReal.ofReal_ne_top hu
+    rw [ENNReal.toReal_ofReal (Real.exp_pos _).le] at ht
+    refine ht.trans (exp_small ?_)
+    norm_num [clearance]
+    linarith only [ho,hs,hβ]
+  have hb : MeasurableSet B := activated_measurable A
+  have h₁ := event_mean hb hm hi hf (by norm_num : (13:ℝ)/480 ≤ 1)
+    (he _ (hb.inter (measurableSet_le hm measurable_const))
+      fun U hu => ⟨fun _ => hu.2,fun hn => (hn hu.1).elim⟩)
+  have h₂ := event_mean hb.compl hm.neg hi.neg (fun U => by simpa using hf U)
+    (by norm_num : -((1:ℝ)/2000) ≤ 1) (he _ (hb.compl.inter
+      (measurableSet_le hm.neg measurable_const)) fun U hu =>
+        ⟨fun hy => (hu.1 hy).elim,fun _ => by
+          have h : -(F U) ≤ -((1:ℝ)/2000) := hu.2
+          exact (neg_le_neg_iff.mp h).trans (le_abs_self _)⟩)
+  simp only [Pi.neg_apply] at h₂
+  rw [measureReal_compl hb,probReal_univ,integral_neg] at h₂
+  have h := slope_range hp h₁ h₂
+  dsimp only [F] at h
+  rw [integral_div,integral_div] at h
+  rw [show deriv (activation β P A) z = _ from (hasDerivAt_tilted β z 1 H hb).deriv]
+  change ((1-activation β P A z) * (∫ U in B, H U ∂μ) -
+      activation β P A z * (∫ U in Bᶜ, H U ∂μ)) ∈ _
+  rw [Set.mem_Ioc] at h ⊢
+  constructor
+  · have hl := mul_lt_mul_of_pos_right h.1 hβ
+    field_simp at hl
+    linarith only [hl]
+  · have hh := mul_le_mul_of_nonneg_right h.2 hβ.le
+    field_simp at hh
+    linarith only [hh]
+
+/-- The derivative hypothesis is imposed only on the level set. -/
+private lemma level_order {f : ℝ → ℝ} (hf : Continuous f) {a x y : ℝ}
+    (hd : ∀ t ∈ Set.Icc (0:ℝ) 1, f t = a → 0 < deriv f t)
+    (hx : x ∈ Set.Icc (0:ℝ) 1) (hy : y ∈ Set.Icc (0:ℝ) 1)
+    (hfx : a ≤ f x) (hfy : f y ≤ a) : y ≤ x := by
+  by_contra! h
+  have up (t) (ht : t ∈ Set.Icc (0:ℝ) 1) (he : f t = a) :
+      ∀ᶠ u in 𝓝[≠] t, 0 < slope f t u := by
+    have hu := hd t ht he
+    have hh := differentiableAt_of_deriv_ne_zero hu.ne'
+    exact (hasDerivAt_iff_tendsto_slope.mp hh.hasDerivAt).eventually (lt_mem_nhds hu)
+  obtain ⟨b,hb,hb',hfb⟩ : ∃ b, x ≤ b ∧ b < y ∧ a < f b := by
+    rcases hfx.eq_or_lt with he|hl
+    · have h₁ : ∀ᶠ u in 𝓝[>] x, u < y := mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds h)
+      have h₂ : ∀ᶠ u in 𝓝[>] x, x < u := self_mem_nhdsWithin
+      obtain ⟨u,hu,hu',hv⟩ := (h₁.and (h₂.and
+        ((up x hx he.symm).filter_mono (nhdsGT_le_nhdsNE x)))).exists
+      exact ⟨u,hu'.le,hu,he ▸ (slope_pos_iff hu').mp hv⟩
+    · exact ⟨x,le_rfl,h,hl⟩
+  let S := Set.Icc b y ∩ {t | f t ≤ a}
+  have hs : IsCompact S := isCompact_Icc.inter_right (isClosed_le hf continuous_const)
+  obtain ⟨c,⟨hc,hfc⟩,hmin⟩ := hs.exists_isLeast ⟨y,⟨hb'.le,le_rfl⟩,hfy⟩
+  have hbc : b < c := lt_of_le_of_ne hc.1 fun e => hfb.not_ge (e.symm ▸ hfc)
+  have he : f c = a := by
+    refine le_antisymm hfc (le_of_not_gt fun hlt => ?_)
+    obtain ⟨d,hdr,hdv⟩ := intermediate_value_Ioo' hbc.le hf.continuousOn
+      (show a ∈ Set.Ioo (f c) (f b) from ⟨hlt,hfb⟩)
+    exact hdr.2.not_ge (hmin ⟨⟨hdr.1.le,hdr.2.le.trans hc.2⟩,hdv.le⟩)
+  have h₁ : ∀ᶠ u in 𝓝[<] c, b < u := mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds hbc)
+  have h₂ : ∀ᶠ u in 𝓝[<] c, u < c := self_mem_nhdsWithin
+  obtain ⟨u,hu,hu',hv⟩ := (h₁.and (h₂.and ((up c
+    ⟨hx.1.trans (hb.trans hc.1),hc.2.trans hy.2⟩ he).filter_mono (nhdsLT_le_nhdsNE c)))).exists
+  rw [slope_comm] at hv
+  exact hu'.not_ge (hmin ⟨⟨hu.le,hu'.le.trans hc.2⟩,((slope_pos_iff hu').mp hv).le.trans he.le⟩)
+
+/-- The probability transition is a single interval even if the
+probability is not monotone outside the interval. -/
+theorem transition_band {β a b : ℝ} (hβ : 0 < β)
+    {P : Face n → C(ℝ,ℝ)} {A : Finset (Face n)} (hP : RegularScores β P A)
+    (ha : A.card ≤ 6) (hs : readoutPrice n β + 24 ≤ β/10^12)
+    (h₀ : 0 ≤ a) (h₁ : b ≤ 1) (hab : a ≤ b)
+    (hl : activation β P A a < 1/4) (hr : 3/4 < activation β P A b) :
+    (∃! z, z ∈ Set.Icc (0:ℝ) 1 ∧ activation β P A z = 1/2) ∧
+    ∃ u v, a < u ∧ v < b ∧ 1/(96*β) ≤ v-u ∧ v-u < 128/β ∧
+      {z ∈ Set.Icc (0:ℝ) 1 | activation β P A z ∈ Set.Icc (1/4) (3/4)} = Set.Icc u v := by
+  let f := activation β P A
+  have hf : Continuous f := continuous_tilted β 1 (scores β P A) (activated_measurable A)
+  have ex (p) (hp : p ∈ Set.Icc (1/4:ℝ) (3/4)) : ∃ t ∈ Set.Ioo a b, f t = p :=
+    intermediate_value_Ioo hab hf.continuousOn ⟨hl.trans_le hp.1,hp.2.trans_lt hr⟩
+  have mem {x} (hx : x ∈ Set.Ioo a b) : x ∈ Set.Icc (0:ℝ) 1 :=
+    ⟨h₀.trans hx.1.le,hx.2.le.trans h₁⟩
+  have ord (p) (hp : p ∈ Set.Icc (1/4:ℝ) (3/4)) {x y}
+      (hx : x ∈ Set.Icc (0:ℝ) 1) (hy : y ∈ Set.Icc (0:ℝ) 1)
+      (hfx : p ≤ f x) (hfy : f y ≤ p) : y ≤ x :=
+    level_order (a := p) hf (fun t ht he => lt_trans (by positivity)
+      (transition_slope hβ ht hP ha hs (show f t ∈ Set.Icc (1/4:ℝ) (3/4) from he.symm ▸ hp)).1) hx hy hfx hfy
+  constructor
+  · have hh : (1/2:ℝ) ∈ Set.Icc (1/4:ℝ) (3/4) := by norm_num
+    obtain ⟨t,ht,he⟩ := ex _ hh
+    refine ⟨t,⟨mem ht,he⟩,fun y hy => le_antisymm ?_ ?_⟩
+    · exact ord _ hh (mem ht) hy.1 he.ge hy.2.le
+    · exact ord _ hh hy.1 (mem ht) hy.2.ge he.le
+  have hl' : (1/4:ℝ) ∈ Set.Icc (1/4:ℝ) (3/4) := by norm_num
+  have hr' : (3/4:ℝ) ∈ Set.Icc (1/4:ℝ) (3/4) := by norm_num
+  obtain ⟨u,hu,eu⟩ := ex _ hl'
+  obtain ⟨v,hv,ev⟩ := ex _ hr'
+  have huv : u < v := by
+    refine lt_of_le_of_ne (ord _ hl' (mem hv) (mem hu) (by linarith only [ev]) eu.le) ?_
+    rintro rfl
+    linarith only [eu,ev]
+  have sub : Set.Icc u v ⊆ Set.Icc (0:ℝ) 1 :=
+    Set.Icc_subset_Icc (mem hu).1 (mem hv).2
+  have band (t) (ht : t ∈ Set.Icc u v) : f t ∈ Set.Icc (1/4:ℝ) (3/4) := by
+    constructor
+    · by_contra! h
+      have he := (ord _ hl' (mem hu) (sub ht) eu.ge h.le).antisymm ht.1
+      exact h.ne (he ▸ eu)
+    · by_contra! h
+      have he := (ord _ hr' (sub ht) (mem hv) h.le ev.le).antisymm ht.2
+      exact h.ne (he ▸ ev).symm
+  have hd : Differentiable ℝ f := fun t =>
+    (hasDerivAt_tilted β t 1 (scores β P A) (activated_measurable A)).differentiableAt
+  obtain ⟨t,ht,he⟩ := exists_deriv_eq_slope f huv hf.continuousOn hd.differentiableOn
+  have ht' := Set.Ioo_subset_Icc_self ht
+  have hm := transition_slope hβ (sub ht') hP ha hs (band _ ht')
+  change deriv f t ∈ _ at hm
+  rw [he,eu,ev,Set.mem_Ioc] at hm
+  refine ⟨u,v,hu.1,hv.2,?_,?_,?_⟩
+  · rw [div_le_iff₀ (by positivity)]
+    linarith only [(div_le_iff₀ (sub_pos.mpr huv)).mp hm.2]
+  · rw [lt_div_iff₀ hβ]
+    linarith only [(lt_div_iff₀ (sub_pos.mpr huv)).mp hm.1]
+  · exact Set.Subset.antisymm (fun t ht => ⟨ord _ hl' ht.1 (mem hu) ht.2.1 eu.le,
+      ord _ hr' (mem hv) ht.1 ev.ge ht.2.2⟩) (fun t ht => ⟨sub ht,band _ ht⟩)
+
+/-- Three four-element tests suffice to charge each marked face twice. -/
+theorem six_of_four {ι : Type*} {A : Finset ι} (ha : A.card = 6)
+    (F : ι → ℝ) {r : ℝ} (h : ∀ B ⊆ A, B.card = 4 → ∑ p ∈ B, F p ≤ r) :
+    ∑ p ∈ A, F p ≤ 3/2*r := by
+  classical
+  obtain ⟨B,hB,hb⟩ := exists_subset_card_eq (show 2 ≤ A.card by omega)
+  have he : (A \ B).card = 4 := by rw [card_sdiff_of_subset hB,ha,hb]
+  obtain ⟨C,hC,hc⟩ := exists_subset_card_eq (show 2 ≤ (A \ B).card by omega)
+  have hd : C ⊆ A := hC.trans sdiff_subset
+  have hh : Disjoint B C :=
+    disjoint_left.mpr fun _ hp hq => (mem_sdiff.mp (hC hq)).2 hp
+  have h₁ := h _ sdiff_subset he
+  have h₂ := h (A \ C) sdiff_subset (by rw [card_sdiff_of_subset hd,ha,hc])
+  have h₃ := h (B ∪ C) (union_subset hB hd) (by rw [card_union_of_disjoint hh,hb,hc])
+  rw [sum_union hh] at h₃
+  linarith only [h₁,h₂,h₃,sum_sdiff (f := F) hB,sum_sdiff (f := F) hd]
+
+private lemma less_quarter {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {B : Set Ω} {r : ℝ} (h : μ B ≤ ENNReal.ofReal (Real.exp r)) (hr : r ≤ -24) :
+    μ.real B < 1/4 := by
+  have hm := ENNReal.toReal_mono ENNReal.ofReal_ne_top h
+  rw [ENNReal.toReal_ofReal (Real.exp_pos _).le] at hm
+  exact hm.trans_lt ((exp_small hr).trans_lt (by norm_num))
+
+/-- The measured four-face reserve and a single strict six-face trial
+locate the entire central band and bound its width on both sides. -/
+theorem six_transition_band {β : ℝ} (hβ : 0 < β) (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n))
+    (hP : RegularScores β P A) (hlip : ∀ p ∈ A, Subtraction β (P p))
+    (ha : A.card = 6) (hs : readoutPrice n β + 24 ≤ β/10^12)
+    (hfour : ∀ B ⊆ A, B.card = 4 → ∀ X Y,
+      scores β P B X ≤ 49999/50000 * β * classicalAction 4 X Y)
+    (U : Field (doubleIndex n)) (W : Field (doubleIndex (doubleIndex n)))
+    (htrial : energy 1 U W ≤ 6981586/1000000)
+    (hh : 6*(1177189/1000000)*β ≤ scores β P A U) :
+    (∃! z, z ∈ Set.Icc (0:ℝ) 1 ∧ activation β P A z = 1/2) ∧
+    ∃ u v, 66668/100000 < u ∧ v < 98846/100000 ∧ 1/(96*β) ≤ v-u ∧ v-u < 128/β ∧
+      {z ∈ Set.Icc (0:ℝ) 1 | activation β P A z ∈ Set.Icc (1/4) (3/4)} = Set.Icc u v := by
+  have hsep := hP.separation hβ (m := (A.card:ℝ)) le_rfl
+  let a : ℝ := 66668/100000
+  let b : ℝ := 98846/100000
+  have ho : overhead β a 1 (scores β P A) ≤ readoutPrice n β := by
+    exact hP.identity_overhead hβ (by norm_num [a])
+  have ht := scores_trial hβ (show b ∈ Set.Icc (0:ℝ) 1 by norm_num [b]) 1 P A hlip U W
+  refine transition_band hβ hP ha.le hs (by norm_num) (by norm_num) (by norm_num) ?_ ?_
+  · apply less_quarter (event_bound (z := a) (c := 1/10^12) hβ.le 1 (scores β P A)
+      (activated_measurable A) ?_) (by
+        rw [← mul_div_assoc,mul_one,sub_le_iff_le_add,add_comm,← sub_eq_add_neg]
+        exact ho.trans (le_sub_iff_add_le.mpr hs))
+    intro X hX Y
+    have hu : scores β P A X ≤ 3/2*(49999/50000*β*classicalAction 4 X Y) :=
+      six_of_four ha (fun p => WilsonHolonomyMarginal.remainder β p (P p)
+        (β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p X)) (fun B hB hn => hfour B hB hn X Y)
+    dsimp only [a]
+    linarith only [hu,hβ,mul_le_mul_of_nonneg_left (hsep.large X hX Y) hβ.le]
+  · have hh' : overhead β b 1 (scores β P A) ≤ -24 := by
+      dsimp only [b] at ht ⊢
+      linarith only [hβ,ht,hs,hh,mul_le_mul_of_nonneg_left htrial hβ.le]
+    have hn := less_quarter (event_bound (z := b) (c := 0) hβ.le 1 (scores β P A)
+      (activated_measurable A).compl (fun X hX Y => by
+        have hc := (SU2WilsonAssembly.ScaleTwo.totalAction_nonneg _ _).trans
+          (SU2WilsonAveragedClassical.action_le_classicalAction (by norm_num : (0:ℝ) ≤ 4) X Y)
+        dsimp only [b]
+        linarith only [(div_le_iff₀ hβ).mp (hsep.small X hX Y),mul_nonneg hβ.le hc]))
+      (by simpa only [mul_zero,sub_zero] using hh')
+    rw [probReal_compl_eq_one_sub (activated_measurable A)] at hn
+    change 3/4 < (tilted β b 1 (scores β P A)).real (activated A)
+    linarith only [hn]
 
 lemma event_vacuum_le (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
     {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :

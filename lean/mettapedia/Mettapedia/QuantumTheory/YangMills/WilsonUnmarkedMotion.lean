@@ -1614,9 +1614,7 @@ theorem select_phase {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
   have he : (∫ U in B, weight β z 1 H U) = 1/2 * Z := by
     rw [tilted_real _ _ _ _ (activated_measurable A)] at hh
     exact (div_eq_iff hp.ne').mp hh
-  have ho : overhead β z 1 H ≤ readoutPrice n β := by
-    simpa [axis,H] using scores_overhead (g := 0) (t := 0) hβ hz
-      (0,0) (Transverse.color 0) P A hP.bounded
+  have ho : overhead β z 1 H ≤ readoutPrice n β := hP.identity_overhead hβ hz
   let μ := phase β z H B
   let S := {w : History n | jointWeight β z H 1 w ≤ Real.exp (-2)*Z}
   have hB := activated_measurable A
