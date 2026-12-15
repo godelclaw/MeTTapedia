@@ -146,8 +146,76 @@ and [recorded results](../../../../../tools/yang-mills/averaged_bulk_results.jso
   In the growing window only the excess above x/40 remains, entirely
   at 1 − cos θ > 1.3. `connected_restoration` identifies the
   [remaining signed integral](../../../../../papers/benxiv/goertzel_ym.pdf#page=1017).
-  Full removal starting at order four, mixed output links and
-  repeated weak steps remain open.
+
+### Collective large fields
+
+[Appendix N](../../../../../papers/benxiv/goertzel_ym.pdf#page=1019)
+tests the same bulk response, at s = 4β with the full first density
+and the normalized second kernel. The analytic conclusion is a failure
+of (1289) at order five or six on a fixed star of six faces.
+It survives projection and signed addition on that patch. The
+[finite-range correction](../../../../../papers/benxiv/goertzel_ym.pdf#page=1085)
+uses the joint cost on translates of a cube. The resulting one-cycle
+price summed over all orders is at most z I(R)/64 for 0 ≤ z ≤ 1.
+The proof is analytic with separate integer checks and Lean components.
+
+* [WilsonHolonomyMarginal.lean](WilsonHolonomyMarginal.lean)
+  identifies the Haar density of the ordered middle plaquette and
+  compares its relative log to the constrained periodic minimum.
+  `comparison_window` gives the normalized error ≤ 1280/u when
+  1 ≤ u, L ≤ u⁴ and β ≥ u¹⁸.
+* [WilsonAntipodalEnergy.lean](WilsonAntipodalEnergy.lean)
+  proves angular bounds, costs of splitting paths, geometric incidence
+  tests and joint charges. [WilsonPathDispersion.lean](WilsonPathDispersion.lean)
+  uses [SignedNetwork.lean](../../Analysis/SignedNetwork.lean) for
+  the ordered-path estimate.
+  [WilsonCubeCompetition.lean](WilsonCubeCompetition.lean) proves
+  the scalar minimum for the staggered family, one-layer estimates,
+  a path and mean identity for the reversed link, and the gain given
+  a six-face trial cost. The [integer trial check](../../../../../tools/yang-mills/averaged_six.py)
+  supplies that cost separately.
+  The full antipodal bound 3.77 uses the [tracial certificates](../../../../../tools/yang-mills/averaged_stress.py).
+  The [joint four-mark check](../../../../../tools/yang-mills/averaged_hub.py)
+  needs both the geometric partition and all 4,720 energy tests.
+* [GeometricMomentRigidity.lean](../../ProbabilityTheory/GeometricMomentRigidity.lean)
+  turns a finite geometric grid of Laplace transforms into equality
+  of laws with a common isolated atom. [WilsonExterior.lean](WilsonExterior.lean)
+  applies this to the actual tilted posterior. `six_transition_band`
+  gives the location and width from score, trial and energy hypotheses.
+  `six_persistence` gives a simultaneous lower bound on value and
+  slope over an interval from one signed contrast of the seven changes.
+  The Taylor estimate in `SmallThird.cubic` and the integral estimate
+  in `six_integrated` connect this contrast to projected prices.
+  `VanishingContrast.of_averaged_six` gives the implication from
+  small averaged prices under the lower-order reserve hypotheses.
+* [WilsonUnmarkedMotion.lean](WilsonUnmarkedMotion.lean) proves the
+  unmarked-link stiffness test and selects activated histories under
+  the vanishing contrast and limiting probability hypotheses.
+  [ExteriorDifference.lean](../../Analysis/ExteriorDifference.lean) proves
+  decay improvement at the lattice spectral threshold.
+  [WilsonStationaryExterior.lean](WilsonStationaryExterior.lean) derives
+  flatness from the exterior stationarity and decay assumptions.
+  [WilsonSixFace.lean](WilsonSixFace.lean) gives local boundary prices
+  and consequences for the required retention. The full corner
+  contradiction and existence of a nonzero signed contrast are analytic.
+* [WilsonCollectiveResponse.lean](WilsonCollectiveResponse.lean)
+  treats collective corrections, profile optimality with the stated
+  slope constraint, cube covers and history estimates.
+  `LocalRetention.periodic_comparison` sums the signed score
+  over translated cuts given the two local energy comparisons and
+  the estimate on each cut. The relative boundary error is 2¹⁰⁶/N
+  for N ≥ 16.
+  [WilsonHistoryRetention.lean](WilsonHistoryRetention.lean) treats
+  a distinct test on integrated log densities including the exact
+  downstream kernel. Its minimum retention depends on the permitted
+  continuation depths.
+
+The [projected obstruction](../../../../../papers/benxiv/goertzel_ym.pdf#page=1073)
+uses a tilt that can vary with volume. It does not settle the endpoint
+z = 1 or cancellation between different stars. The activity estimate
+through later Haar integrations controls a change at one fixed scale.
+Mixed output links, repeated weak steps, crossover and reconstruction
+remain open.
 
 ### Relation to the physical box test
 
