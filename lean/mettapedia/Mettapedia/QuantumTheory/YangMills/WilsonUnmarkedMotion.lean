@@ -557,6 +557,234 @@ theorem movingMean_expansion {u β δ : ℕ → ℝ} {K ε : ℝ} (hK : 0 ≤ K)
   rw [move_readout,show rotated v a (u j) t i = flow a (u j*t*v i) by simp [rotated,mul_assoc]]
   exact h
 
+/-- Middle field and fine history in that order. -/
+abbrev History (n : ℕ) := Field (doubleIndex n) × Field (doubleIndex (doubleIndex n))
+
+/-- The actual two-kernel integrand, retaining the initial Wilson
+law and both radial normalizations. -/
+def jointWeight (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n) :
+    C(History n, ℝ) :=
+  ⟨fun w => wilsonDensity (doubleIndex n) β w.2 *
+    SU2WilsonAveragedBlock.density (doubleIndex n) (4*β) w *
+    SU2WilsonAveragedBlock.density n (4*β) (V,w.1) * Real.exp (z*H w.1),by fun_prop⟩
+
+lemma jointWeight_pos (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (V : Field n) (w : History n) : 0 < jointWeight β z H V w :=
+  mul_pos (mul_pos (mul_pos (wilsonDensity_pos _ _ _) (SU2WilsonAveragedBlock.density_pos _ _ _))
+    (SU2WilsonAveragedBlock.density_pos _ _ _)) (exp_pos _)
+
+theorem joint_fubini (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (V : Field n) (U : Field (doubleIndex n)) :
+    (∫ W, jointWeight β z H V (U,W)) = weight β z V H U := by
+  change (∫ W, wilsonDensity (doubleIndex n) β W *
+    SU2WilsonAveragedBlock.density (doubleIndex n) (4*β) (U,W) *
+    SU2WilsonAveragedBlock.density n (4*β) (V,U) * Real.exp (z*H U)) =
+    coupledDensity _ 4 β U * SU2WilsonAveragedBlock.density n (4*β) (V,U) *
+    Real.exp ((1-(1-z))*H U)
+  rw [integral_mul_const,integral_mul_const,sub_sub_cancel]
+  rfl
+
+theorem joint_event (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (V : Field n) (B : Set (Field (doubleIndex n))) :
+    (∫ w in B ×ˢ Set.univ, jointWeight β z H V w) = ∫ U in B, weight β z V H U := by
+  have hi := (jointWeight β z H V).continuous.integrable_of_hasCompactSupport
+    (μ := volume.prod volume) (HasCompactSupport.of_compactSpace _)
+  change (∫ w in B ×ˢ Set.univ, jointWeight β z H V w ∂volume.prod volume) = _
+  rw [setIntegral_prod _ hi.integrableOn]
+  simp only [Measure.restrict_univ,joint_fubini]
+
+/-- Joint posterior on a middle-field event at identity readout.
+A null conditioning event gives the zero measure. -/
+def phase (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (B : Set (Field (doubleIndex n))) :=
+  normalizedLaw (volume.restrict (B ×ˢ Set.univ)) (jointWeight β z H 1)
+
+instance phase_finite (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (B : Set (Field (doubleIndex n))) :
+    IsFiniteMeasure (phase β z H B) := by
+  let μ : Measure (History n) := volume.restrict (B ×ˢ Set.univ)
+  have hi : Integrable (jointWeight β z H 1) μ :=
+    (jointWeight β z H 1).continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hp := jointWeight_pos β z H (1 : Field n)
+  have hd : 0 ≤ ∫ w, jointWeight β z H (1 : Field n) w ∂μ := integral_nonneg fun w => (hp w).le
+  apply isFiniteMeasure_withDensity
+  rw [← ofReal_integral_eq_lintegral_ofReal (hi.div_const _)
+    (Eventually.of_forall fun w => div_nonneg (hp w).le hd)]
+  exact ENNReal.ofReal_ne_top
+
+
+lemma phase_setIntegral (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (B : Set (Field (doubleIndex n))) {S : Set (History n)} (hs : MeasurableSet S)
+    (F : History n → ℝ) :
+    (∫ w in S, F w ∂phase β z H B) =
+    (∫ w in S ∩ (B ×ˢ Set.univ), jointWeight β z H 1 w * F w) /
+      (∫ U in B, weight β z 1 H U) := by
+  have hp := jointWeight_pos β z H (1 : Field n)
+  have hd : 0 ≤ ∫ U in B, weight β z 1 H U := integral_nonneg fun U => (weight_pos β z 1 H U).le
+  rw [phase,normalizedLaw,setIntegral_withDensity_eq_setIntegral_toReal_smul (by fun_prop)
+    (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) _ hs,Measure.restrict_restrict hs]
+  simp only [joint_event,ENNReal.toReal_ofReal (div_nonneg (hp _).le hd),
+    smul_eq_mul,div_mul_eq_mul_div,integral_div]
+
+
+def shiftedLog (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n)
+    (L : Field (doubleIndex n)) (w : History n) :=
+  log (jointWeight β z H V ((L,1)*w)) - log (jointWeight β z H 1 w)
+
+lemma continuous_shiftedLog (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (V : Field n) (L : Field (doubleIndex n)) :
+    Continuous (shiftedLog β z H V L) :=
+  (((jointWeight β z H V).continuous.comp (continuous_const.mul continuous_id)).log
+    (fun _ => (jointWeight_pos _ _ _ _ _).ne')).sub
+      ((jointWeight β z H 1).continuous.log (fun _ => (jointWeight_pos _ _ _ _ _).ne'))
+
+lemma shiftedLog_integral (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (B : Set (Field (doubleIndex n))) (V : Field n) (L : Field (doubleIndex n))
+    {S : Set (History n)} (hs : MeasurableSet S) :
+    (∫ w in S, Real.exp (shiftedLog β z H V L w) ∂phase β z H B) =
+    (∫ w in S ∩ (B ×ˢ Set.univ), jointWeight β z H V ((L,1)*w)) /
+      (∫ U in B, weight β z 1 H U) := by
+  rw [phase_setIntegral _ _ _ _ hs]
+  simp only [shiftedLog,exp_sub,exp_log (jointWeight_pos _ _ _ _ _),
+    mul_div_cancel₀ _ (jointWeight_pos _ _ _ _ _).ne']
+
+/-- Undo a middle-field change in the numerator on any observed
+event. It suffices that the conditioning event is preserved. -/
+theorem phase_change (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) (V : Field n)
+    (L : Field (doubleIndex n)) (hl : ∀ U, L*U ∈ B ↔ U ∈ B)
+    {S : Set (History n)} (hs : MeasurableSet S) :
+    (∫ w in (fun w => (L,1)*w) ⁻¹' S, Real.exp (shiftedLog β z H V L w) ∂phase β z H B) =
+      ∫ w in S, Real.exp (shiftedLog β z H V 1 w) ∂phase β z H B := by
+  let f := jointWeight β z H V
+  have hm : MeasurePreserving (fun w : History n => (L,1)*w) volume volume :=
+    (measurePreserving_mul_left volume L).prod (measurePreserving_mul_left volume (1 : Field (doubleIndex (doubleIndex n))))
+  have hS := hs.inter (hB.prod (MeasurableSet.univ (α := Field (doubleIndex (doubleIndex n)))))
+  have hi := integral_map_of_stronglyMeasurable (μ := (volume : Measure (History n))) hm.measurable
+    (f.continuous.stronglyMeasurable.indicator hS)
+  rw [hm.map_eq] at hi
+  rw [shiftedLog_integral _ _ _ _ _ _ (hs.preimage hm.measurable),
+    shiftedLog_integral _ _ _ _ _ _ hs]
+  change _ = (∫ w in S ∩ (B ×ˢ Set.univ), f (1*w)) / _
+  simp only [one_mul]
+  rw [← integral_indicator hS,hi,← integral_indicator
+    ((hs.preimage hm.measurable).inter (hB.prod MeasurableSet.univ))]
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [] with w
+  have h : (L,1)*w ∈ S ∩ (B ×ˢ Set.univ) ↔
+      w ∈ ((fun w => (L,1)*w) ⁻¹' S) ∩ (B ×ˢ Set.univ) := by simp [Set.mem_prod,hl]
+  by_cases hw : (L,1)*w ∈ S ∩ (B ×ˢ Set.univ)
+  · rw [Set.indicator_of_mem hw,Set.indicator_of_mem (h.mp hw)]
+  · rw [Set.indicator_of_notMem hw,Set.indicator_of_notMem (mt h.mpr hw)]
+
+
+lemma joint_log (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n) (w : History n) :
+    log (jointWeight β z H V w) =
+    log (wilsonDensity (doubleIndex n) β w.2) +
+      log (SU2WilsonAveragedBlock.density (doubleIndex n) (4*β) w) +
+      log (SU2WilsonAveragedBlock.density n (4*β) (V,w.1)) + z*H w.1 := by
+  have hp := wilsonDensity_pos (doubleIndex n) β w.2
+  have h₁ := SU2WilsonAveragedBlock.density_pos (doubleIndex n) (4*β) w
+  have h₂ := SU2WilsonAveragedBlock.density_pos n (4*β) (V,w.1)
+  simp only [jointWeight,ContinuousMap.coe_mk,Real.log_mul (mul_pos (mul_pos hp h₁) h₂).ne'
+    (Real.exp_pos _).ne',Real.log_exp,Real.log_mul (mul_pos hp h₁).ne' h₂.ne',
+    Real.log_mul hp.ne' h₁.ne']
+
+lemma shiftedLog_one (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n) (w : History n) :
+    shiftedLog β z H V 1 w = logRatio β z H V w.1 := by
+  change log (jointWeight β z H V (1*w)) - _ = _
+  rw [one_mul,joint_log,joint_log,logRatio,log_weight,log_weight]
+  ring
+
+lemma phase_ratio (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (B : Set (Field (doubleIndex n))) (V : Field n) :
+    (∫ w, Real.exp (shiftedLog β z H V 1 w) ∂phase β z H B) = ratio β z H B V := by
+  have h := shiftedLog_integral β z H B V 1 MeasurableSet.univ
+  change (∫ w in Set.univ, Real.exp (shiftedLog β z H V 1 w) ∂phase β z H B) =
+    (∫ w in Set.univ ∩ (B ×ˢ Set.univ), jointWeight β z H V (1*w)) / _ at h
+  simpa only [one_mul,Measure.restrict_univ,Set.univ_inter,joint_event,ratio] using h
+
+
+open _root_.ProbabilityTheory (cond)
+
+/-- The middle marginal is exactly the conditioning used in the
+single-readout test, including when the event is null. -/
+theorem phase_real (β z : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    {B S : Set (Field (doubleIndex n))} (hB : MeasurableSet B) (hs : MeasurableSet S) :
+    (phase β z H B).real (S ×ˢ Set.univ) =
+      (cond (tilted β z 1 H) B).real S := by
+  have he := phase_setIntegral β z H B (hs.prod MeasurableSet.univ) (fun _ => 1)
+  simp only [Set.prod_inter_prod,Set.inter_self,integral_const,measureReal_restrict_apply MeasurableSet.univ,Set.univ_inter,
+    smul_eq_mul,mul_one,joint_event] at he
+  rw [he,Set.inter_comm,Measure.real,_root_.ProbabilityTheory.cond_apply hB,
+    ENNReal.toReal_mul,ENNReal.toReal_inv]
+  change _ = ((tilted β z 1 H).real B)⁻¹ * (tilted β z 1 H).real (B ∩ S)
+  rw [tilted_real _ _ _ _ hB,tilted_real _ _ _ _ (hB.inter hs),mul_comm,←div_eq_mul_inv,
+    div_div_div_cancel_right₀ (WilsonBlockElimination.partition_pos volume _ (weight_pos β z 1 H)).ne']
+
+open StrongCouplingCrossing (linkAt)
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
+open WilsonCollectiveResponse.LocalRetention (value)
+
+/-- Only edges outside the marked plaquettes may move. -/
+def Unmarked (A : Finset (Face n)) (b : Middle n → ℝ) : Prop :=
+  ∀ p ∈ A, ∀ i, b (linkAt p i) = 0
+
+lemma Unmarked.fixed {A : Finset (Face n)} {b : Middle n → ℝ} (h : Unmarked A b)
+    (c : Middle n → Frame) (t : ℝ) (U : Field (doubleIndex n)) :
+    ∀ p ∈ A, plaquetteAction p (shifts c b t * U) = plaquetteAction p U := by
+  intro p hp
+  simp only [plaquetteAction_apply, Pi.mul_apply,shifts,h p hp,mul_zero,
+    WilsonKernelOutputResponse.flow_zero,one_mul]
+
+lemma Unmarked.event {A : Finset (Face n)} {b : Middle n → ℝ} (h : Unmarked A b)
+    (c : Middle n → Frame) (t : ℝ) (U : Field (doubleIndex n)) :
+    shifts c b t * U ∈ activated A ↔ U ∈ activated A := by
+  constructor
+  · rintro ⟨p,hp,he⟩
+    exact ⟨p,hp,by rwa [h.fixed c t U p hp] at he⟩
+  · rintro ⟨p,hp,he⟩
+    exact ⟨p,hp,by rwa [h.fixed c t U p hp]⟩
+
+lemma Unmarked.score {A : Finset (Face n)} {b : Middle n → ℝ} (h : Unmarked A b)
+    (β : ℝ) (P : Face n → C(ℝ,ℝ)) (c : Middle n → Frame) (t : ℝ)
+    (U : Field (doubleIndex n)) :
+    scores β P A (shifts c b t * U) = scores β P A U := by
+  simp only [scores,value,ContinuousMap.coe_mk]
+  exact sum_congr rfl fun p hp => by rw [h.fixed c t U p hp]
+
+
+open SU2WilsonAveragedFiniteEnergy (log_density_eq_sum)
+
+/-- Signed alignment at the first kernel. In particular a center of
+zero norm makes no contribution, without any division by that norm. -/
+def alignment (b : Middle n → ℝ) (w : History n) :=
+  ∑ e, 2 * b e ^ 2 * pairing (w.1 e) (mean w.2 e)
+
+def initialCurrent (c : Middle n → Frame) (b : Middle n → ℝ) (g : ℝ) (w : History n) :=
+  ∑ e, 4 / g * b e * tangentPair (c e) (frame 1 (w.1 e) (mean w.2 e)) 1
+
+lemma initial_error (c : Middle n → Frame) (b : Middle n → ℝ) (w : History n)
+    {g t β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1) (ht : |t| ≤ 1) :
+    |-t^2*alignment b w + t*initialCurrent c b g w -
+      (log (SU2WilsonAveragedBlock.density (doubleIndex n) (4*β) (shifts c b (g*t) * w.1,w.2)) -
+       log (SU2WilsonAveragedBlock.density (doubleIndex n) (4*β) (w.1,w.2)))| ≤
+      |g| * rotationBound b := by
+  unfold alignment initialCurrent rotationBound
+  rw [log_density_eq_sum,log_density_eq_sum,← sum_sub_distrib,
+    mul_sum,mul_sum,← sum_add_distrib,← sum_sub_distrib,mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_sum fun e _ => ?_)
+  let v := w.1 e
+  let q := mean w.2 e
+  have he : pairing 1 (frame 1 v q) = pairing v q := by
+    simpa only [one_mul,mul_inv_cancel] using pairing_frame 1 v v q
+  have he' (u : SU2) : rho (4*β) (frame 1 v q) u = rho (4*β) q (u*v) := by
+    simpa only [one_mul,mul_inv_cancel_right] using rho_frame (4*β) 1 v (u*v) q
+  have hp : ‖frame 1 v q‖ ≤ 1 := by rw [LinearIsometryEquiv.norm_map]; exact norm_mean_le _ _
+  have hx := rotation_local (c e) hp (b e) hb hg ht
+  rw [he,he',he',one_mul] at hx
+  simp only [Pi.mul_apply,shifts,mul_assoc g]
+  exact hx
+
 end Readout
 
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior

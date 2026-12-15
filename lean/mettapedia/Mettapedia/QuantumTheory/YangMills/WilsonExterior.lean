@@ -2109,7 +2109,7 @@ private lemma rotation_ratio (s : ℝ) (q : ℍ) (a : Frame) (u : ℝ) :
   rw [pairing_flow,mul_one] at h
   linarith only [h,he 1]
 
-private lemma rotation_local (a : Frame) {q : ℍ} (hq : ‖q‖ ≤ 1) (v : ℝ)
+lemma rotation_local (a : Frame) {q : ℍ} (hq : ‖q‖ ≤ 1) (v : ℝ)
     {g t β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1) (ht : |t| ≤ 1) :
     |-t^2*(2*v^2*pairing 1 q) + t*(4/g*v*tangentPair a q 1) -
       (log (rho (4*β) q (flow a (g*(t*v)))) - log (rho (4*β) q 1))| ≤
