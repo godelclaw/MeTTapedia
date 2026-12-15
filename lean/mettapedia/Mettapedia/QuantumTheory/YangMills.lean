@@ -393,6 +393,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRadialResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonConnectedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonBulkResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonPathDispersion
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonExterior
 import Mettapedia.QuantumTheory.YangMills.WilsonCubeCompetition

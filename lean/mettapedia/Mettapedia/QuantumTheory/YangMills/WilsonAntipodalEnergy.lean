@@ -1,5 +1,6 @@
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
 import Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
+import Mettapedia.QuantumTheory.YangMills.WilsonPathDispersion
 
 /-!
 # Energy certificates for an averaged antipodal plaquette
@@ -2106,7 +2107,7 @@ end JointReserve
 namespace PairCharge
 
 open SU2WilsonAveragedCurvature SU2WilsonBlockIntegration SU2WilsonAveragedClassical
-open SU2WilsonAssembly.ScaleTwo (totalAction totalAction_nonneg)
+open SU2WilsonAssembly.ScaleTwo (totalAction totalAction_nonneg plaquetteAction plaquetteAction_apply)
 open StrongCouplingCrossing
 
 /-- Cost of the centered product in the actual order. The larger
@@ -2281,13 +2282,22 @@ theorem total (V : Field n) (U : Field (doubleIndex n)) :
   unfold softPenalty softGap at *
   linarith only [h]
 
-/-- At the global dispersion bound from the ordered path graphs the
-coarse Wilson energy costs at most 24 times the joint energy. -/
-theorem total_le (V : Field n) (U : Field (doubleIndex n))
-    (hD : (∑ l, (1-‖mean U l‖^2)) ≤ 57/25 * totalAction (doubleIndex n) U) :
+/-- The factor 24 holds for every pair of fields, including vanishing
+path means. The dispersion is charged jointly across all planes. -/
+theorem total_le (V : Field n) (U : Field (doubleIndex n)) :
     totalAction n V ≤ 24 * classicalAction 4 V U := by
   unfold classicalAction
-  linarith only [total V U, hD,totalAction_nonneg (doubleIndex n) U]
+  linarith only [total V U, WilsonPathDispersion.dispersion_total U,
+    totalAction_nonneg (doubleIndex n) U]
+
+theorem marked_le (A : Finset (Plaquette 4 n)) (V : Field n) (U : Field (doubleIndex n)) :
+    ∑ p ∈ A, plaquetteAction p V ≤ 24 * classicalAction 4 V U := by
+  refine le_trans ?_ (total_le V U)
+  rw [totalAction,ContinuousMap.sum_apply]
+  refine sum_le_sum_of_subset_of_nonneg (subset_univ A) ?_
+  intro p _ _
+  rw [plaquetteAction_apply]
+  exact (potential_bounds _).1
 
 end PairCharge
 

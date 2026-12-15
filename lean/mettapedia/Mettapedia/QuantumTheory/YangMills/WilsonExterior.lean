@@ -1396,13 +1396,13 @@ theorem event_bound {β z c : ℝ} (hβ : 0 ≤ β) (V : Field n) (H : C(Field (
   unfold overhead
   linarith only [hc,hp]
 
-/-- At threshold 1.3 the joint factor 35.75 gives energy at least
-2/55. On the complement the soft cap costs at most 143/160 of the
+/-- At threshold 1.3 the joint factor 24 gives energy at least
+13/240. On the complement the soft cap costs at most 3/5 of the
 classical energy. The square bound is only needed there. -/
 structure Separation (β C : ℝ) (H : C(Field (doubleIndex n),ℝ))
     (B : Set (Field (doubleIndex n))) : Prop where
-  large : ∀ U ∈ B, ∀ W, 2/55 ≤ classicalAction 4 U W
-  small : ∀ U ∉ B, ∀ W, H U / β ≤ 143/160 * classicalAction 4 U W
+  large : ∀ U ∈ B, ∀ W, 13/240 ≤ classicalAction 4 U W
+  small : ∀ U ∉ B, ∀ W, H U / β ≤ 3/5 * classicalAction 4 U W
   square : ∀ U ∉ B, ∀ W, (H U / β)^2 ≤ C * classicalAction 4 U W
 
 open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
@@ -1421,11 +1421,10 @@ suffice for the actual simultaneous score. Only one joint energy
 estimate is charged, including when several marks share a link. -/
 theorem separation_of_face_bounds {β L m : ℝ} (hL : 0 ≤ L)
     (F : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) (hm : (A.card : ℝ) ≤ m)
-    (hcost : ∀ (U : Field (doubleIndex n)) (W : Field (doubleIndex (doubleIndex n))),
-      ∑ p ∈ A, plaquetteAction p U ≤ 143/4 * classicalAction 4 U W)
     (hf : ∀ p ∈ A, ∀ y ∈ Set.Icc (0:ℝ) (13/10),
       F p (β*y) / β ≤ y/40 ∧ (F p (β*y) / β)^2 ≤ L * y) :
-    Separation β (m * L * (143/4)) (value β F A) (activated A) := by
+    Separation β (m * L * 24) (value β F A) (activated A) := by
+  have hcost := WilsonAntipodalEnergy.PairCharge.marked_le A
   have hn (U : Field (doubleIndex n)) (p : Face n) : 0 ≤ plaquetteAction p U := by
     rw [plaquetteAction_apply]
     exact (potential_bounds _).1
@@ -1452,12 +1451,12 @@ theorem separation_of_face_bounds {β L m : ℝ} (hL : 0 ≤ L)
     refine (sq_sum_le_card_mul_sum_sq (s:=A) (f:=fun p => F p (β*plaquetteAction p U)/β)).trans ?_
     have hm' := (Nat.cast_nonneg A.card).trans hm
     calc
-      _ ≤ m * (L * (143/4 * classicalAction 4 U W)) := mul_le_mul hm
+      _ ≤ m * (L * (24 * classicalAction 4 U W)) := mul_le_mul hm
         (h.trans (mul_le_mul_of_nonneg_left (hcost U W) hL))
         (sum_nonneg fun _ _ => sq_nonneg _) hm'
       _ = _ := by ring
 
-def clearance (C ε : ℝ) := min (1/55) (17/160 * (ε^2 / C))
+def clearance (C ε : ℝ) := min (13/480) (2/5 * (ε^2 / C))
 
 theorem clearance_pos {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) : 0 < clearance C ε :=
   lt_min (by norm_num) (by positivity)
@@ -1466,7 +1465,7 @@ theorem Separation.energy {β C z ε : ℝ} {H : C(Field (doubleIndex n),ℝ)}
     {B : Set (Field (doubleIndex n))} (h : Separation β C H B)
     (hβ : 0 < β) (hC : 0 < C) (hz : z ∈ Set.Icc (0:ℝ) 1) (hε : 0 < ε)
     (U : Field (doubleIndex n))
-    (hu : (U ∈ B → H U / β ≤ 1/55) ∧ (U ∉ B → ε ≤ |H U / β|))
+    (hu : (U ∈ B → H U / β ≤ 13/480) ∧ (U ∉ B → ε ≤ |H U / β|))
     (W : Field (doubleIndex (doubleIndex n))) :
     β * clearance C ε + z * H U ≤ β * classicalAction 4 U W := by
   rw [show β * clearance C ε + z * H U = β * (clearance C ε + z * (H U / β)) from
@@ -1474,7 +1473,7 @@ theorem Separation.energy {β C z ε : ℝ} {H : C(Field (doubleIndex n),ℝ)}
   apply mul_le_mul_of_nonneg_left _ hβ.le
   by_cases hb : U ∈ B
   · have hl := (mul_le_mul_of_nonneg_left (hu.1 hb) hz.1).trans
-      (mul_le_of_le_one_left (by norm_num : (0:ℝ) ≤ 1/55) hz.2)
+      (mul_le_of_le_one_left (by norm_num : (0:ℝ) ≤ 13/480) hz.2)
     exact (add_le_add (min_le_left _ _) hl).trans (by linarith only [h.large U hb W])
   · have hc : ε^2 / C ≤ classicalAction 4 U W := by
       rw [div_le_iff₀ hC,mul_comm]
@@ -1483,23 +1482,23 @@ theorem Separation.energy {β C z ε : ℝ} {H : C(Field (doubleIndex n),ℝ)}
       exact hq.trans (h.square U hb W)
     have h0 := le_trans (by positivity : 0 ≤ ε^2 / C) hc
     have hl := (mul_le_mul_of_nonneg_left (h.small U hb W) hz.1).trans
-      (mul_le_of_le_one_left (by positivity : 0 ≤ 143/160*classicalAction 4 U W) hz.2)
+      (mul_le_of_le_one_left (by positivity : 0 ≤ 3/5*classicalAction 4 U W) hz.2)
     exact (add_le_add (min_le_right _ _) hl).trans (by linarith only [hc])
 
 theorem Separation.gap {β z C K ε : ℝ} {H : C(Field (doubleIndex n),ℝ)}
     {B : Set (Field (doubleIndex n))} (h : Separation β C H B)
     (hβ : 0 < β) (hC : 0 < C) (hz : z ∈ Set.Icc (0:ℝ) 1) (hε : 0 < ε)
     (hk : ∀ U, H U / β ≤ K) (V : Field n) :
-    (law β z V H : Measure ℝ) (Set.Icc (-ε) ε ∪ Set.Icc (1/55) K)ᶜ ≤
+    (law β z V H : Measure ℝ) (Set.Icc (-ε) ε ∪ Set.Icc (13/480) K)ᶜ ≤
       ENNReal.ofReal (Real.exp (overhead β z V H - β * clearance C ε)) := by
-  let S := (Set.Icc (-ε) ε ∪ Set.Icc (1/55) K)ᶜ
+  let S := (Set.Icc (-ε) ε ∪ Set.Icc (13/480) K)ᶜ
   have hs : MeasurableSet S := (measurableSet_Icc.union measurableSet_Icc).compl
   have hm : Measurable (fun U => H U / β) := by fun_prop
   change (tilted β z V H).map (fun U => H U / β) S ≤ _
   rw [Measure.map_apply hm hs]
   apply event_bound hβ.le V H (hm hs)
   intro U hu
-  have ho : H U / β ∉ Set.Icc (-ε) ε ∪ Set.Icc (1/55) K := hu
+  have ho : H U / β ∉ Set.Icc (-ε) ε ∪ Set.Icc (13/480) K := hu
   exact h.energy hβ hC hz hε U
     ⟨fun _ => le_of_not_gt fun h' => ho (Or.inr ⟨h'.le,hk U⟩),
      fun _ => le_of_not_gt fun h' => ho (Or.inl (abs_le.mp h'.le))⟩
@@ -1508,18 +1507,18 @@ theorem Separation.mismatch {β z C : ℝ} {H : C(Field (doubleIndex n),ℝ)}
     {B : Set (Field (doubleIndex n))} (h : Separation β C H B)
     (hβ : 0 < β) (hC : 0 < C) (hz : z ∈ Set.Icc (0:ℝ) 1)
     (hB : MeasurableSet B) (V : Field n) :
-    tilted β z V H (symmDiff B {U | 1/110 < H U / β}) ≤
-      ENNReal.ofReal (Real.exp (overhead β z V H - β * clearance C (1/110))) := by
-  have hs : MeasurableSet {U | 1/110 < H U / β} := measurableSet_lt (by fun_prop) (by fun_prop)
+    tilted β z V H (symmDiff B {U | 13/960 < H U / β}) ≤
+      ENNReal.ofReal (Real.exp (overhead β z V H - β * clearance C (13/960))) := by
+  have hs : MeasurableSet {U | 13/960 < H U / β} := measurableSet_lt (by fun_prop) (by fun_prop)
   rw [Set.symmDiff_def]
   apply event_bound hβ.le V H ((hB.diff hs).union (hs.diff hB))
   intro U hu
   apply h.energy hβ hC hz (by norm_num) U
   rcases hu with hu | hu
-  · have hl : H U / β ≤ 1/110 := not_lt.mp hu.2
+  · have hl : H U / β ≤ 13/960 := not_lt.mp hu.2
     exact ⟨fun _ => by linarith only [hl],fun hm => (hm hu.1).elim⟩
   · exact ⟨fun hm => (hu.2 hm).elim,fun _ => le_trans
-      (show 1/110 ≤ H U / β from le_of_lt hu.1) (le_abs_self _)⟩
+      (show 13/960 ≤ H U / β from le_of_lt hu.1) (le_abs_self _)⟩
 
 private lemma exp_limit {β a : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
     (hβ : Tendsto β atTop atTop)
@@ -1546,9 +1545,9 @@ theorem concentration {n : ℕ → ℕ} {β z : ℕ → ℝ} {C K : ℝ}
     (hB : ∀ j, MeasurableSet (B j))
     (ha : ∀ ε > (0:ℝ), ∀ᶠ j in atTop,
       overhead (β j) (z j) (V j) (H j) ≤ ε * β j) :
-    Concentrates K (1/55) (fun j => law (β j) (z j) (V j) (H j)) ∧
+    Concentrates K (13/480) (fun j => law (β j) (z j) (V j) (H j)) ∧
     Tendsto (fun j => tilted (β j) (z j) (V j) (H j)
-      (symmDiff (B j) {U | 1/110 < H j U / β j})) atTop (𝓝 0) := by
+      (symmDiff (B j) {U | 13/960 < H j U / β j})) atTop (𝓝 0) := by
   constructor
   · intro ε hε
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -1556,7 +1555,7 @@ theorem concentration {n : ℕ → ℕ} {β z : ℕ → ℝ} {C K : ℝ}
     filter_upwards [hz,h,hk,hβ.eventually (eventually_gt_atTop 0)] with j hj he hs hp
     exact he.gap hp hC hj hε hs (V j)
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-      (exp_limit (clearance_pos hC (by norm_num : (0:ℝ) < 1/110)) hβ ha)
+      (exp_limit (clearance_pos hC (by norm_num : (0:ℝ) < 13/960)) hβ ha)
       (Eventually.of_forall fun _ => zero_le) ?_
     filter_upwards [hz,h,hβ.eventually (eventually_gt_atTop 0)] with j hj he hp
     exact he.mismatch hp hC hj (hB j) (V j)
