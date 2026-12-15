@@ -397,6 +397,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonHolonomyMarginal
 import Mettapedia.QuantumTheory.YangMills.WilsonPathDispersion
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonExterior
+import Mettapedia.QuantumTheory.YangMills.WilsonUnmarkedMotion
 import Mettapedia.QuantumTheory.YangMills.WilsonCubeCompetition
 import Mettapedia.QuantumTheory.YangMills.WilsonSixFace
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
