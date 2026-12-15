@@ -459,11 +459,11 @@ section HistoryChange
 
 variable {n : ℕ}
 
-/-- A common history estimate for a signed change supported on fields
-where the initial density is bounded. -/
-theorem history_on_support {β b L : ℝ} (hβ : 0 ≤ β) (V : Field n) (j : ℕ)
-    (W J : C(Field (doubleIndex (scaleIndex n j)),ℝ)) (hJ : ∀ X, |J X| ≤ 1)
-    (hw : ∀ X, J X ≠ 0 → |W X| ≤ Real.exp
+/-- A retained insertion can be unbounded in the coupling. Only the
+product with the changed density needs to be small. -/
+theorem history_on_product {β b L : ℝ} (hβ : 0 ≤ β) (V : Field n) (j : ℕ)
+    (W J : C(Field (doubleIndex (scaleIndex n j)),ℝ))
+    (hw : ∀ X, |W X| * |J X| ≤ Real.exp
       (peaks (doubleIndex (scaleIndex n j)) β - (1-b) * β * L)) :
     let Q := W * (1-J)
     |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
@@ -476,11 +476,8 @@ theorem history_on_support {β b L : ℝ} (hβ : 0 ≤ β) (V : Field n) (j : �
     have hc : W X - Q X = W X * J X := by
       simp only [Q, ContinuousMap.mul_apply, ContinuousMap.sub_apply, ContinuousMap.one_apply]
       ring
-    rw [hc]
-    by_cases hn : J X = 0
-    · simpa [hn] using (Real.exp_pos a).le
-    rw [abs_mul]
-    exact (mul_le_of_le_one_right (abs_nonneg _) (hJ X)).trans (hw X hn)
+    rw [hc,abs_mul]
+    exact hw X
   have he : ∫ X, |W X - Q X| ≤ Real.exp a := by
     refine le_trans (integral_mono_of_nonneg
       (Filter.Eventually.of_forall fun _ => abs_nonneg _)
@@ -493,6 +490,23 @@ theorem history_on_support {β b L : ℝ} (hβ : 0 ≤ β) (V : Field n) (j : �
   congr 1
   unfold a
   ring
+
+/-- A common history estimate for a signed change supported on fields
+where the initial density is bounded. -/
+theorem history_on_support {β b L : ℝ} (hβ : 0 ≤ β) (V : Field n) (j : ℕ)
+    (W J : C(Field (doubleIndex (scaleIndex n j)),ℝ)) (hJ : ∀ X, |J X| ≤ 1)
+    (hw : ∀ X, J X ≠ 0 → |W X| ≤ Real.exp
+      (peaks (doubleIndex (scaleIndex n j)) β - (1-b) * β * L)) :
+    let Q := W * (1-J)
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
+      Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1-b) * β * L) := by
+  refine history_on_product hβ V j W J ?_
+  intro X
+  by_cases hn : J X = 0
+  · simpa [hn] using (Real.exp_pos (peaks (doubleIndex (scaleIndex n j)) β -
+      (1-b) * β * L)).le
+  exact (mul_le_of_le_one_right (abs_nonneg _) (hJ X)).trans (hw X hn)
 
 /-- A change present only on costly fields remains small after any
 positive number of further integrations. The hypothesis on the
@@ -939,6 +953,171 @@ theorem perturbation_bound {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω)
   exact (hf x (Y ω)).trans (add_le_add_left
     ((h _).trans (envelope_budget E Y hb he ω)) _)
 
+section RestorationProfile
+
+/-- Coordinatewise clipping is the smallest monotone profile agreeing
+with the sum on the entire lower orthant. -/
+def floorSum (u : ℝ) (x : ι → ℝ) := ∑ i, min (x i) u
+
+theorem floorSum_le (u : ℝ) (x : ι → ℝ) : floorSum u x ≤ ∑ i, x i :=
+  sum_le_sum fun _ _ => min_le_left _ _
+
+theorem floorSum_eq {u : ℝ} {x : ι → ℝ} (h : ∀ i, x i ≤ u) :
+    floorSum u x = ∑ i, x i := sum_congr rfl fun i _ => min_eq_left (h i)
+
+theorem floorSum_controlled (u : ℝ) : Controlled (floorSum (ι := ι) u) := by
+  intro x y
+  unfold floorSum rise
+  rw [← sum_add_distrib]
+  refine sum_le_sum fun i _ => ?_
+  rcases le_total (y i) u with h|h
+  · rw [min_eq_left h]
+    linarith only [min_le_left (x i) u, le_max_left (x i-y i) 0]
+  · rw [min_eq_right h]
+    exact (min_le_right _ _).trans (le_add_of_nonneg_right (le_max_right _ _))
+
+theorem floorSum_minimal {u : ℝ} (f : (ι → ℝ) → ℝ) (hf : Controlled f)
+    (hg : ∀ x : ι → ℝ, (∀ i, x i ≤ u) → f x = ∑ i, x i) (x : ι → ℝ) :
+    floorSum u x ≤ f x := by
+  have hh := hf.monotone (show (fun i => min (x i) u) ≤ x from fun i => min_le_left _ _)
+  rw [hg _ (fun _ => min_le_right _ _)] at hh
+  exact hh
+
+omit [Nonempty Ω] in
+/-- A prescribed positive restoration is feasible with a stationary
+reserve exactly when the clipped sum itself passes every lift test. -/
+theorem restoration_iff (b u : ℝ) {t : ℝ} (ht : t ≤ 1) :
+    (∃ f : (ι → ℝ) → ℝ, Controlled f ∧ (∀ x, f x ≤ ∑ i, x i) ∧
+      (∀ x : ι → ℝ, (∀ i, x i ≤ u) → f x = ∑ i, x i) ∧
+      ∀ ω, f (Y ω) + t * ((∑ i, Y ω i) - f (Y ω)) ≤ b * E ω) ↔
+      ∀ ω, floorSum u (Y ω) + t * ((∑ i, Y ω i) - floorSum u (Y ω)) ≤ b * E ω := by
+  constructor
+  · rintro ⟨f,hf,_,hg,he⟩ ω
+    linarith only [he ω, mul_le_mul_of_nonneg_left (floorSum_minimal f hf hg (Y ω))
+      (sub_nonneg.mpr ht)]
+  · exact fun h => ⟨floorSum u, floorSum_controlled _,floorSum_le _,fun _ => floorSum_eq,h⟩
+
+/-- Budget left at a lift for the removed part after pricing restoration
+of a fraction t of the retained part. -/
+def allowance (b t : ℝ) (ω : Ω) := (b * E ω - t * ∑ i, Y ω i) / (1-t)
+
+omit [Nonempty Ω] in
+theorem le_allowance {b t a : ℝ} (ht : t < 1) (ω : Ω) :
+    a ≤ allowance E Y b t ω ↔ a + t * ((∑ i, Y ω i) - a) ≤ b * E ω := by
+  rw [allowance, le_div_iff₀ (sub_pos.mpr ht)]
+  constructor <;> intro ha <;> linarith
+
+/-- Largest profile for simultaneous extraction and fractional
+restoration in a prescribed collection of histories. -/
+def restorable (b t : ℝ) := envelope (allowance E Y b t) Y 1
+
+theorem restorable_iff {b t : ℝ} (ht : t < 1) (ha : ∀ ω, 0 ≤ allowance E Y b t ω)
+    (f : (ι → ℝ) → ℝ) (hf : Controlled f) (hs : ∀ x, f x ≤ ∑ i, x i) :
+    (∀ x, f x ≤ restorable E Y b t x) ↔
+      ∀ ω, f (Y ω) + t * ((∑ i, Y ω i) - f (Y ω)) ≤ b * E ω := by
+  unfold restorable
+  rw [envelope_iff _ _ zero_le_one ha f hf hs]
+  simp only [one_mul, le_allowance E Y ht]
+
+/-- The affordable positive restoration is uniform in the number of
+marks and in the length of the tested chains. All costs are in units
+of the original coupling. -/
+theorem restorable_bound (he : ∀ ω, 0 ≤ E ω)
+    (hf : ∀ ω, floorSum (1/25) (Y ω) +
+      1/21*((∑ i, Y ω i) - floorSum (1/25) (Y ω)) ≤ 224/225 * E ω)
+    (hp : ∀ ω, (∑ i, max (Y ω i) 0) ≤ 127/10 * E ω) :
+    let f := restorable E Y (99999/100000) (1/21)
+    Controlled f ∧ (∀ x, floorSum (1/25) x ≤ f x ∧ f x ≤ ∑ i, x i) ∧
+    ∀ ω, ∀ z ∈ Set.Icc (0:ℝ) 1,
+      z * f (Y ω) + 1/21 * ((∑ i, Y ω i) - f (Y ω)) ≤ 99999/100000 * E ω := by
+  have ht := (by norm_num : (1:ℝ)/21 < 1)
+  have hc (ω : Ω) : (∑ i, Y ω i) ≤ 127/10 * E ω :=
+    (sum_le_sum (s:=univ) (fun i _ => le_max_left (Y ω i) 0)).trans (hp ω)
+  have ha (ω : Ω) : 0 ≤ allowance E Y (99999/100000) (1/21) ω := by
+    rw [le_allowance _ _ ht,sub_zero,zero_add]
+    linarith only [hc ω, he ω]
+  let f := restorable E Y (99999/100000) (1/21)
+  have low (x : ι → ℝ) : floorSum (1/25) x ≤ f x := by
+    exact (restorable_iff E Y ht ha _ (floorSum_controlled _) (floorSum_le _)).mpr
+      (fun ω => by linarith only [hf ω, he ω]) x
+  have high (x : ι → ℝ) : f x ≤ ∑ i, x i := min_le_left _ _
+  have h : Controlled f := envelope_controlled _ _ zero_le_one ha
+  refine ⟨h,fun x => ⟨low x,high x⟩,?_⟩
+  intro ω z hz
+  rcases le_total 0 (f (Y ω)) with hn|hn
+  · have H := (restorable_iff E Y ht ha f h high).mp (fun _ => le_rfl) ω
+    exact le_trans (add_le_add_left (mul_le_of_le_one_left hn hz.2) _) H
+  · have hd : (∑ i, Y ω i) - f (Y ω) ≤ ∑ i, max (Y ω i) 0 := by
+      refine le_trans (sub_le_sub_left (low _) _) ?_
+      unfold floorSum
+      rw [← sum_sub_distrib]
+      refine sum_le_sum fun i _ => ?_
+      rcases le_total (Y ω i) (1/25) with hm|hm
+      · rw [min_eq_left hm,sub_self]
+        exact le_max_right _ _
+      · rw [min_eq_right hm]
+        exact (sub_le_self _ (by norm_num : (0:ℝ) ≤ 1/25)).trans (le_max_left _ _)
+    change z * f (Y ω) + 1/21 * ((∑ i, Y ω i) - f (Y ω)) ≤ _
+    linarith only [hd,hp ω,he ω,mul_nonpos_of_nonneg_of_nonpos hz.1 hn]
+
+/-- If the budget uses the full stationary cost, the largest retained
+score equals the largest excess of the raw sum over that cost. This
+direction gives the upper bound even away from the test set. -/
+theorem retention_cap {M : ℝ} (hm : 0 ≤ M)
+    (bound : ∀ ω, (∑ i, Y ω i) - E ω ≤ M) (x : ι → ℝ) :
+    (∑ i, x i) - envelope E Y 1 x ≤ M := by
+  rw [sub_le_comm]
+  refine le_envelope _ _ (sub_le_self _ hm) ?_
+  intro ω
+  linarith only [bound ω,sum_controlled x (Y ω)]
+
+/-- Near any witness attaining the largest raw excess, a positive
+fraction of the retained interaction recovers the corresponding
+exponential rate. The estimate does not require attainment. -/
+theorem restoration_rate {t M e : ℝ} (ht : 0 ≤ t) (hm : 0 ≤ M)
+    (he : ∀ ω, 0 ≤ E ω) (bound : ∀ ω, (∑ i, Y ω i) - E ω ≤ M)
+    (ω : Ω) (trial : M - e ≤ (∑ i, Y ω i) - E ω) :
+    let f := envelope E Y 1 (Y ω)
+    let g := (∑ i, Y ω i) - f
+    M - e ≤ g ∧ f + t * g - E ω ∈ Set.Icc (t * M - (1+t)*e) (t * M) := by
+  have hh := envelope_budget E Y zero_le_one he ω
+  have hc := retention_cap E Y hm bound (Y ω)
+  rw [one_mul] at hh
+  intro f g
+  have lo : M - e ≤ g := trial.trans (sub_le_sub_left hh _)
+  have hi : g ≤ M := hc
+  have hs : f + g = ∑ i, Y ω i := add_sub_cancel _ _
+  have hf : f ≤ E ω := hh
+  exact ⟨lo, by linarith only [hs,hi,trial,mul_le_mul_of_nonneg_left lo ht],
+    by linarith only [hf,mul_le_mul_of_nonneg_left hi ht]⟩
+
+
+/-- The extra fraction must be included before testing a local cap.
+This formula is pointwise sharp for the prescribed cap, including at a
+negative raw sum. -/
+theorem least_retained {F H t G : ℝ} (ht : t < 1) :
+    max (F-H) 0 / (1-t) ≤ G ↔ 0 ≤ G ∧ F-G+t*G ≤ H := by
+  rw [div_le_iff₀ (sub_pos.mpr ht),max_le_iff]
+  constructor
+  · rintro ⟨hl,hu⟩
+    exact ⟨nonneg_of_mul_nonneg_left hu (sub_pos.mpr ht),by linarith⟩
+  · rintro ⟨hn,hc⟩
+    exact ⟨by linarith,mul_nonneg hn (sub_nonneg.mpr ht.le)⟩
+
+/-- Proportional division of this correction among the positive excesses
+over the floor requires at most the available sum of those excesses. -/
+theorem shared_retention {F C H t : ℝ} (ht : t < 1)
+    (hc : C ≤ F) (hp : C+t*(F-C) ≤ H) :
+    max (F-H) 0 / (1-t) ≤ F-C := by
+  rw [least_retained ht]
+  exact ⟨sub_nonneg.mpr hc, by linarith⟩
+
+/-- Reserving 1/21 of the retained interaction increases a cap-based
+correction by exactly five percent. -/
+theorem correction_factor (F H : ℝ) :
+    max (F-H) 0 / (1-(1:ℝ)/21) = 21/20 * max (F-H) 0 := by ring
+
+end RestorationProfile
 
 section TwoSteps
 variable {n : ℕ}
@@ -1009,6 +1188,96 @@ theorem twoChange_log_bound {b β z : ℝ} (hb : 0 ≤ b) (hβ : 0 ≤ β)
   linarith only [hc,he,hl]
 
 end TwoSteps
+
+section FirstStep
+
+variable {n : ℕ}
+
+/-- Only the first cost is used, allowing arbitrary future fields. -/
+def firstCost (n : ℕ) (ω : Field (doubleIndex n) × Field n) := classicalAction 4 ω.2 ω.1
+
+theorem firstCost_nonneg (n : ℕ) (ω : Field (doubleIndex n) × Field n) : 0 ≤ firstCost n ω := by
+  rw [firstCost, ← sum_energy]
+  exact sum_nonneg (fun i _ => energy_nonneg _ _ i)
+
+/-- The change is continuous under the score bounds. It uses no
+information about where the history will be read out. -/
+def firstProfile (β : ℝ) (p : ι → Plaquette 4 n) (R : ι → C(ℝ,ℝ)) :=
+  restorable (firstCost n) (fun ω => scores β p R ω.2) (99999/100000) (1/21)
+
+theorem firstProfile_gauge (β : ℝ) (p : ι → Plaquette 4 n) (R : ι → C(ℝ,ℝ))
+    (g : StrongCouplingCrossing.Site 4 n → SU2) (V : Field n) :
+    firstProfile β p R (scores β p R (WilsonDyadicGeometry.gaugeAct g V)) =
+      firstProfile β p R (scores β p R V) := by
+  have h : scores β p R (WilsonDyadicGeometry.gaugeAct g V) = scores β p R V := by
+    funext i
+    simp only [scores,SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge]
+  rw [h]
+
+/-- Joint payment of the score floor and a fraction of its excess,
+together with an upper bound on the positive scores. -/
+structure SharedCharge (β : ℝ) (p : ι → Plaquette 4 n) (R : ι → C(ℝ,ℝ)) : Prop where
+  joint : ∀ (V : Field n) (U : Field (doubleIndex n)),
+    floorSum (1/25) (scores β p R V) + 1/21*((∑ i, scores β p R V i) -
+      floorSum (1/25) (scores β p R V)) ≤ 224/225 * classicalAction 4 V U
+  pos : ∀ (V : Field n) (U : Field (doubleIndex n)),
+    (∑ i, max (scores β p R V i) 0) ≤ 127/10 * classicalAction 4 V U
+
+variable {β : ℝ} {p : ι → Plaquette 4 n} {R : ι → C(ℝ,ℝ)}
+
+/-- Actual first generated Wilson density after changing the selected scores. -/
+def firstDensity (h : SharedCharge β p R) (z : ℝ) : C(Field n, ℝ) :=
+  coupledDensity n 4 β *
+    ⟨fun V => Real.exp (z * β * firstProfile β p R (scores β p R V)),by
+      have hc : Continuous (scores β p R) := by unfold scores; fun_prop
+      have hf : Continuous (firstProfile β p R) :=
+        (restorable_bound (firstCost n) (fun ω => scores β p R ω.2) (firstCost_nonneg n)
+          (fun ω => h.joint ω.2 ω.1) (fun ω => h.pos ω.2 ω.1)).1.continuous
+      exact (continuous_const.mul (hf.comp hc)).rexp⟩
+
+/-- The exponentially weighted insertion can be a product of
+activities with either sign. No bound independent of β on J is used. -/
+theorem first_history {β z L : ℝ} (hβ : 0 ≤ β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (V : Field n) (j : ℕ) (p : ι → Plaquette 4 (doubleIndex (scaleIndex n j)))
+    (R : ι → C(ℝ,ℝ)) (h : SharedCharge β p R)
+    (J : C(Field (doubleIndex (scaleIndex n j)),ℝ))
+    (hJ : ∀ X, |J X| ≤ Real.exp (β * (1/21) * ((∑ i, scores β p R X i) -
+       firstProfile β p R (scores β p R X))))
+    (cost : ∀ X, J X ≠ 0 → ∀ U, L ≤ classicalAction 4 X U) :
+    let W := firstDensity h z
+    let Q := W * (1-J)
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
+      Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1/100000)*β*L) := by
+  intro W
+  rw [show (1:ℝ)/100000 = 1 - 99999/100000 by norm_num]
+  refine history_on_product hβ V j W J ?_
+  intro X
+  by_cases hn : J X = 0
+  · rw [hn,abs_zero,mul_zero]
+    exact Real.exp_nonneg _
+  let f := firstProfile β p R (scores β p R X)
+  let g := (∑ i, scores β p R X i) - f
+  have hc := generatedCost_lower (L:=z*β*f + β*(1/21)*g + (1-99999/100000)*β*L) hβ X
+    (fun U => by
+      have hh := (restorable_bound (firstCost _) (fun ω => scores β p R ω.2)
+        (firstCost_nonneg _) (fun ω => h.joint ω.2 ω.1)
+        (fun ω => h.pos ω.2 ω.1)).2.2 (U,X) z hz
+      change z*f + 1/21*g ≤ 99999/100000 * classicalAction 4 X U at hh
+      linarith only [mul_le_mul_of_nonneg_left hh hβ,
+        mul_le_mul_of_nonneg_left (cost X hn U) hβ])
+  change _ ≤ peaks _ β - Real.log (coupledDensity _ 4 β X) at hc
+  refine (mul_le_mul_of_nonneg_left (hJ X) (abs_nonneg _)).trans ?_
+  change |coupledDensity _ 4 β X * Real.exp (z*β*f)| * Real.exp (β*(1/21)*g) ≤ _
+  rw [abs_of_pos (mul_pos (coupled_pos β X) (Real.exp_pos _)),
+    ← Real.log_le_log_iff (mul_pos (mul_pos (coupled_pos β X) (Real.exp_pos _))
+      (Real.exp_pos _)) (Real.exp_pos _),
+    Real.log_mul (mul_pos (coupled_pos β X) (Real.exp_pos _)).ne' (Real.exp_pos _).ne',
+    Real.log_mul (coupled_pos β X).ne' (Real.exp_pos _).ne',
+    Real.log_exp,Real.log_exp,Real.log_exp]
+  linarith only [hc]
+
+end FirstStep
 
 end ScoreProfile
 

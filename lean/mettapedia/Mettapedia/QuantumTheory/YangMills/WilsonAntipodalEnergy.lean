@@ -1809,4 +1809,117 @@ theorem four_rays (F : Finset (Finset α)) (h : 4 ≤ F.card)
 
 end Rays
 
+
+
+section SharedDispersion
+
+private lemma scaled_sine {x k : ℝ} (hx : x ∈ Set.Icc (0:ℝ) π)
+    (hk : k ∈ Set.Icc (0:ℝ) 1) : k * sin x ≤ sin (k*x) := by
+  have h := strictConcaveOn_sin_Icc.concaveOn.2 hx
+    (show (0:ℝ) ∈ Set.Icc (0:ℝ) π from ⟨le_rfl,pi_pos.le⟩)
+    hk.1 (sub_nonneg.mpr hk.2) (by ring : k+(1-k) = 1)
+  simpa only [smul_eq_mul,sin_zero,mul_zero,add_zero] using h
+
+/-- Scaling the interior angular price by k costs at most k².
+Here k ≤ 2/5 keeps the far endpoint of the dual inactive. -/
+theorem dual_scale {w k : ℝ} (hw : w ∈ Set.Icc (0:ℝ) (π/2))
+    (hk : k ∈ Set.Ioc (0:ℝ) (2/5)) :
+    dual (k*sin w) ≤ k^2*(sin w*w + cos w - 1) := by
+  have hk' : k ∈ Set.Icc (0:ℝ) 1 := ⟨hk.1.le,by linarith only [hk.2]⟩
+  have hw' : w ∈ Set.Icc (0:ℝ) π := ⟨hw.1,by linarith [hw.2,pi_pos]⟩
+  have hs : 0 ≤ sin w := sin_nonneg_of_mem_Icc hw'
+  have hr : k * sin w ≤ k := mul_le_of_le_one_right hk.1.le (sin_le_one _)
+  let s := arcsin (k*sin w)
+  have hs0 : 0 ≤ s := arcsin_nonneg.mpr (mul_nonneg hk.1.le hs)
+  have hs1 : s ≤ k*w := by
+    have hu := arcsin_le_arcsin (scaled_sine hw' hk')
+    rwa [arcsin_sin (by linarith [pi_pos,mul_nonneg hk.1.le hw.1] : -(π/2) ≤ k*w)
+      ((mul_le_of_le_one_left hw.1 hk'.2).trans hw.2)] at hu
+  let f := fun t => sin w*t + cos t - 1
+  have hd (t) : HasDerivAt f (sin w - sin t) t := by
+    simpa [f,sub_eq_add_neg] using
+      ((((hasDerivAt_id' t).const_mul (sin w)).add (Real.hasDerivAt_cos t)).sub_const 1)
+  have hmon : MonotoneOn f (Set.Icc 0 w) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 w)
+      ((continuous_iff_continuousAt.mpr fun t => (hd t).continuousAt).continuousOn)
+      (fun t _ => (hd t).hasDerivWithinAt)
+    intro t ht
+    have hst := interior_subset ht
+    exact sub_nonneg.mpr (sin_le_sin_of_le_of_le_pi_div_two
+      (by linarith [hst.1,pi_pos]) hw.2 hst.2)
+  have hsk : s/k ∈ Set.Icc (0:ℝ) w :=
+    ⟨div_nonneg hs0 hk.1.le,(div_le_iff₀ hk.1).mpr (by rwa [mul_comm])⟩
+  apply max_le
+  · have hh : s/k/2 ∈ Set.Icc (0:ℝ) π := by
+      constructor <;> linarith only [hsk.1,hsk.2,hw.2,pi_pos]
+    have hn := scaled_sine hh hk'
+    rw [show k*(s/k/2) = s/2 by field_simp [hk.1.ne']] at hn
+    have hp := pow_le_pow_left₀ (mul_nonneg hk.1.le (sin_nonneg_of_mem_Icc hh)) hn 2
+    have hc (x : ℝ) : cos x = 1 - 2 * sin (x/2)^2 := by
+      rw [← cos_two_mul_eq_one_sub, mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)]
+    rw [← cos_arcsin,show arcsin (k*sin w) = s from rfl, hc s]
+    have hm := mul_le_mul_of_nonneg_left (hmon hsk ⟨hw.1,le_rfl⟩ hsk.2) (sq_nonneg k)
+    unfold f at hm
+    rw [hc (s/k)] at hm
+    have he : k^2*(sin w*(s/k)) = k * sin w * s := by field_simp [hk.1.ne']
+    linarith only [hp,hm,he]
+  · have hp := mul_le_mul_of_nonneg_left
+      (hmon ⟨le_rfl,hw.1⟩ ⟨hw.1,le_rfl⟩ hw.1) (sq_nonneg k)
+    simp only [f,mul_zero,cos_zero,zero_add,sub_self] at hp
+    exact (show k*sin w*π-2 ≤ 0 by
+      linarith only [mul_le_mul_of_nonneg_right (hr.trans hk.2) pi_pos.le,pi_lt_four]).trans hp
+
+/-- The angular price with tile coefficient two controls the chord at
+every angle. This pays for all unchanged small scores. -/
+theorem dispersion_chord {θ H : ℝ} (hθ : θ ∈ Set.Icc (0:ℝ) π)
+    (hH : ∀ t ∈ Set.Icc (0:ℝ) 1, t*θ - 2*dual t - 2*dual (t/2) ≤ H) :
+    2/5*(1-cos θ) ≤ H := by
+  let w := min θ (π/2)
+  have hw : w ∈ Set.Icc (0:ℝ) (π/2) :=
+    ⟨le_min hθ.1 pi_div_two_pos.le,min_le_right _ _⟩
+  have h : sin w*(θ-w) + cos θ - cos w ≥ 0 := by
+    rcases le_total θ (π/2) with hc|hc
+    · simp [w,min_eq_left hc]
+    simp only [w,min_eq_right hc,sin_pi_div_two,cos_pi_div_two,one_mul]
+    have hu := sin_le (x:=θ-π/2) (sub_nonneg.mpr hc)
+    rw [sin_sub,cos_pi_div_two,sin_pi_div_two] at hu
+    linarith only [hu]
+  have hr := hH (2/5*sin w) ⟨mul_nonneg (by norm_num)
+    (sin_nonneg_of_mem_Icc ⟨hw.1,by linarith [hw.2,pi_pos]⟩),by linarith [sin_le_one w]⟩
+  rw [show 2/5*sin w/2 = 1/5*sin w by ring] at hr
+  linarith only [h,hr,dual_scale hw (show (2:ℝ)/5 ∈ Set.Ioc (0:ℝ) (2/5)
+    from ⟨by norm_num,le_rfl⟩),
+    dual_scale hw (show (1:ℝ)/5 ∈ Set.Ioc (0:ℝ) (2/5) from ⟨by norm_num,by norm_num⟩)]
+
+end SharedDispersion
+
+
+
+/-- Scalar charge for simultaneous extraction and partial restoration.
+At high angles the trial is tested against the affine dual line.
+At small angles the chord estimate alone suffices. -/
+theorem restored_price {R θ H : ℝ} (hθ : θ ∈ Set.Icc (0:ℝ) π)
+    (hH : ∀ t ∈ Set.Icc (0:ℝ) 1, t*θ - 2*dual t - 2*dual (t/2) ≤ H)
+    (trial : R ≤ (1-cos θ)/40 ∨
+      3/4*(4/5+R) ≤ 159/100 - 724/1000*(π-θ))
+    (line : 159/100 - 724/1000*π ≤ - 2*dual (724/1000) - 2*dual (724/1000/2)) :
+    63/4*(min R (1/25)+1/21*(R-min R (1/25))) ≤ H := by
+  rcases trial with h|h
+  · linarith only [h,dispersion_chord hθ hH,cos_le_one θ,min_le_left R (1/25)]
+  · linarith only [h,hH (724/1000) ⟨by norm_num,by norm_num⟩,line,min_le_right R (1/25)]
+
+/-- A single set of graph prices pays for all marks and the specified
+fraction of their retained changes. -/
+theorem restored_budget {ι : Type*} (A : Finset ι) (R y d m : ι → ℝ)
+    {S T : ℝ} (ht : 0 ≤ T)
+    (hy : ∑ i ∈ A, y i ≤ S) (hd : ∑ i ∈ A, d i ≤ 12*(114/100)*S)
+    (hm : ∑ i ∈ A, m i ≤ 6*(T/4))
+    (h : ∀ i ∈ A, 63/4*(min (R i) (1/25)+1/21*(R i-min (R i) (1/25))) ≤
+      2*y i + d i + 2*m i) :
+    (∑ i ∈ A, min (R i) (1/25)) + 1/21*((∑ i ∈ A, R i) -
+      ∑ i ∈ A, min (R i) (1/25)) ≤ 224/225*(S+T) := by
+  have hu := sum_le_sum h
+  simp only [← mul_sum, sum_add_distrib, sum_sub_distrib] at hu
+  linarith only [hu, ht, hy, hd, hm]
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy

@@ -452,6 +452,8 @@ def check_trial():
             assert 3*p-2*u > Q(73, 10000)
         gap = Q(314159266, 10**8) - lo
         assert 4*(u-p) + Q(29, 10)*gap < Q(5158, 1000)
+        # Shared cost of the clipped score and 1/21 of the excess.
+        assert Q(3, 4)*(Q(4, 5) + u-p) < Q(159, 100) - Q(724, 1000)*gap
         if j < 26200:
             assert u-p < Q(403, 1000)
         else:
@@ -1018,6 +1020,7 @@ def check_path_graphs():
     assert Q(83, 100)*lower > Q(5158, 4000)
     assert Q(83, 100)*rate < Q(29, 40)
     assert Q(83, 100)*(tile+12*Q(114, 100)) < Q(127, 10)
+    assert rate*PI_LOWER - 2*dual(rate) - 2*dual(rate/2) > Q(159, 100)
 
 
 def check_circle_projection():
