@@ -690,4 +690,89 @@ theorem maximal_history {β b z L : ℝ} (hb : 0 ≤ b) (hb' : b ≤ 1) (hβ : 0
 
 end Generated
 
+
+
+section Restoration
+
+variable {n : ℕ}
+
+/-- Part of the prescribed change kept in the action by the
+pointwise density reserve. -/
+def retainedChange (b β : ℝ) (F : C(Field n,ℝ)) : C(Field n,ℝ) :=
+  F - maximalChange b β F
+
+theorem retainedChange_eq (b β : ℝ) (F : C(Field n,ℝ)) (V : Field n) :
+    retainedChange b β F V = max (F V - b * generatedCost n β V) 0 := by
+  change F V - min (F V) _ = _
+  rcases le_total (F V) (b * generatedCost n β V) with h | h
+  · rw [min_eq_left h,max_eq_right (sub_nonpos.mpr h),sub_self]
+  rw [min_eq_right h,max_eq_left (sub_nonneg.mpr h)]
+
+/-- At positive restoration the last cost K enters the reserve additively.
+H and K include their common factor β. The error e compares the selected
+change F with a classical upper bound Y. -/
+theorem restored_bound {b β t z H K Y e ε : ℝ}
+    (hb : b ∈ Set.Icc (0:ℝ) 1) (hβ : 0 ≤ β) (ht : 0 ≤ t)
+    (hz : z ∈ Set.Icc (0:ℝ) 1) (F : C(Field n,ℝ)) (V : Field n)
+    (hl : ∀ U, H ≤ β * classicalAction 4 V U)
+    (hf : F V ≤ Y+e) (he : 0 ≤ e)
+    (cap : t * max (Y-b*H) 0 ≤ (1-ε)*((1-b)*H+K)) :
+    maximalDensity b β z F V * Real.exp (t * retainedChange b β F V - K) ≤
+      Real.exp (peaks n β - ε*((1-b)*H+K) + t*e) := by
+  have hh := generatedCost_lower hβ V hl
+  have hu : retainedChange b β F V ≤ max (Y-b*H) 0 + e := by
+    rw [retainedChange_eq]
+    exact max_le
+      (by linarith only [hf,mul_le_mul_of_nonneg_left hh hb.1,le_max_left (Y-b*H) 0])
+      (add_nonneg (le_max_right _ _) he)
+  have hc : z*maximalChange b β F V ≤ b*generatedCost n β V :=
+    (mul_le_mul_of_nonneg_left (min_le_right _ _) hz.1).trans
+      (mul_le_of_le_one_left (mul_nonneg hb.1 (generatedCost_nonneg hβ V)) hz.2)
+  change coupledDensity n 4 β V * Real.exp (z * maximalChange b β F V) * _ ≤ _
+  rw [← Real.log_le_log_iff (mul_pos (mul_pos (coupled_pos β V)
+    (Real.exp_pos _)) (Real.exp_pos _)) (Real.exp_pos _),
+    Real.log_mul (mul_pos (coupled_pos β V) (Real.exp_pos _)).ne' (Real.exp_pos _).ne',
+    Real.log_mul (coupled_pos β V).ne' (Real.exp_pos _).ne',
+    Real.log_exp,Real.log_exp,Real.log_exp]
+  have h₀ : generatedCost n β V = peaks n β - Real.log (coupledDensity n 4 β V) := rfl
+  linarith only [hc,h₀, mul_le_mul_of_nonneg_left hu ht,cap,
+    mul_le_mul_of_nonneg_left hh (sub_nonneg.mpr hb.2)]
+
+/-- Reverse estimate from a trial. H is now an upper bound on the
+generated cost, as obtained by integration on a neighborhood of a lift.
+The full retained interaction is restored at t = 1. -/
+theorem restored_trial {b β t H K Y : ℝ} (hb : b ∈ Set.Icc (0:ℝ) 1)
+    (ht : 0 ≤ t) (F : C(Field n,ℝ)) (V : Field n)
+    (hh : generatedCost n β V ≤ H) (hy : Y ≤ F V) (hp : b*H < Y) :
+    Real.exp (peaks n β - (1-b)*H-K + t*(Y-b*H)) ≤
+      maximalDensity b β 1 F V * Real.exp (t * retainedChange b β F V - K) := by
+  have he : b*generatedCost n β V ≤ F V :=
+    (mul_le_mul_of_nonneg_left hh hb.1).trans (hp.le.trans hy)
+  have hd : maximalChange b β F V = b*generatedCost n β V := min_eq_right he
+  change _ ≤ coupledDensity n 4 β V * Real.exp (1 * maximalChange b β F V) * _
+  rw [← Real.log_le_log_iff (Real.exp_pos _) (mul_pos (mul_pos (coupled_pos β V)
+    (Real.exp_pos _)) (Real.exp_pos _)),
+    Real.log_mul (mul_pos (coupled_pos β V) (Real.exp_pos _)).ne' (Real.exp_pos _).ne',
+    Real.log_mul (coupled_pos β V).ne' (Real.exp_pos _).ne',
+    Real.log_exp,Real.log_exp,Real.log_exp,retainedChange_eq,hd,
+    max_eq_left (sub_nonneg.mpr he)]
+  have h₀ : generatedCost n β V = peaks n β - Real.log (coupledDensity n 4 β V) := rfl
+  linarith only [h₀,mul_le_mul_of_nonneg_left hh (sub_nonneg.mpr hb.2),
+    mul_le_mul_of_nonneg_left (sub_le_sub hy (mul_le_mul_of_nonneg_left hh hb.1)) ht]
+
+/-- Universal lower endpoint for the history test. -/
+theorem threshold_lower {H K Y : ℝ} (hk : 0 ≤ K) (hy : Y ≤ 127/10*H)
+    (ht : 99999/100000*H < Y) :
+    1/1170001 ≤ (H/100000+K)/(Y-99999/100000*H) := by
+  rw [le_div_iff₀ (sub_pos.mpr ht)]
+  linarith
+
+/-- A period with zero later penalties beats any restoration at .000098. -/
+theorem threshold_upper {H Y : ℝ} (hh : H ≤ 10681/10000) (hy : 117719/100000 ≤ Y) :
+    (H/100000)/(Y-99999/100000*H) < 98/1000000 := by
+  rw [div_lt_iff₀ (by linarith : 0 < Y-99999/100000*H)]
+  linarith
+
+end Restoration
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
