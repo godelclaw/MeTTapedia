@@ -1922,4 +1922,184 @@ theorem restored_budget {ι : Type*} (A : Finset ι) (R y d m : ι → ℝ)
   simp only [← mul_sum, sum_add_distrib, sum_sub_distrib] at hu
   linarith only [hu, ht, hy, hd, hm]
 
+
+
+section IncidentClassification
+open StrongCouplingCrossing
+variable {d n : ℕ}
+
+/-- The two links of a face at a specified corner, in the positive
+orientation used by the kernel. A coordinate update selects the
+incoming or outgoing link even across the periodic seam. -/
+def spokes (x : Site d n) (p : Plaquette d n) : Finset (Link d n) :=
+  {(Function.update x p.2.val.1 (p.1 p.2.val.1), p.2.val.1),
+   (Function.update x p.2.val.2 (p.1 p.2.val.2), p.2.val.2)}
+
+theorem spokes_card (x : Site d n) (p : Plaquette d n) : (spokes x p).card = 2 := by
+  simp [spokes, ne_of_lt p.2.property]
+
+private lemma corner_link {p : Plaquette d n} {x : Site d n} (h : IsVertex p x)
+    {i j : Fin d} (ha : axes p i j) :
+    Function.update x i (p.1 i) = p.1 ∨ Function.update x i (p.1 i) = p.1 + step j := by
+  have hn : i ≠ j := by
+    have hh := p.2.property
+    rcases ha with e|e <;> rw [e] at hh
+    · exact ne_of_lt hh
+    · exact (ne_of_lt hh).symm
+  have he (k : Fin d) (hk : k ≠ j) : Function.update x i (p.1 i) k = p.1 k := by
+    by_cases hki : k = i
+    · simp [hki]
+    rw [Function.update_of_ne hki]
+    exact (h k).resolve_right (fun hs => by
+      have hh := hs.1
+      rcases ha with e|e <;> rw [e] at hh <;> exact hh.elim (by assumption) (by assumption))
+  rcases h j with hj|hj
+  · left
+    ext k
+    by_cases hk : k = j
+    · rw [hk,Function.update_of_ne hn.symm,hj]
+    exact he k hk
+  right
+  ext k
+  by_cases hk : k = j
+  · simp [hk,hn.symm,hj.2,step]
+  simp [he k hk,step,hk]
+
+theorem spokes_subset {x : Site d n} {p : Plaquette d n} (h : IsVertex p x) :
+    spokes x p ⊆ support p := by
+  intro l hl
+  simp only [spokes,mem_insert,mem_singleton] at hl
+  rcases hl with rfl|rfl
+  · rcases corner_link h (show axes p p.2.val.1 p.2.val.2 from Or.inl rfl) with e|e
+    · exact mem_image.mpr ⟨0,mem_univ _,Prod.ext e.symm rfl⟩
+    · exact mem_image.mpr ⟨2,mem_univ _,Prod.ext e.symm rfl⟩
+  rcases corner_link h (show axes p p.2.val.2 p.2.val.1 from Or.inr rfl) with e|e
+  · exact mem_image.mpr ⟨3,mem_univ _,Prod.ext e.symm rfl⟩
+  · exact mem_image.mpr ⟨1,mem_univ _,Prod.ext e.symm rfl⟩
+
+private lemma spoke_of_edge (x : Site d n) {p : Plaquette d n} {l : Link d n}
+    (h : l ∈ support p) : (Function.update x l.2 (l.1 l.2),l.2) ∈ spokes x p := by
+  rw [support_parallel_coordinate p l h]
+  obtain ⟨i,-,rfl⟩ := mem_image.mp h
+  fin_cases i <;> simp [linkAt,spokes]
+
+theorem spokes_disjoint (x : Site d n) {p q : Plaquette d n}
+    (h : Disjoint (spokes x p) (spokes x q)) : Disjoint (support p) (support q) :=
+  disjoint_left.mpr fun _ hp hq =>
+    disjoint_left.mp h (spoke_of_edge x hp) (spoke_of_edge x hq)
+
+/-- The three alternatives needed for the joint prices, on the actual
+torus. The third alternative determines all three shared links. -/
+theorem incident_cases {x : Site d n} {F : Finset (Plaquette d n)}
+    (hne : F.Nonempty) (hx : ∀ p ∈ F, IsVertex p x) :
+    (∃ p ∈ F, ∃ q ∈ F, p ≠ q ∧ Disjoint (support p) (support q)) ∨
+    (∃ l, ∀ p ∈ F, l ∈ support p) ∨
+    (F.card = 3 ∧ ∃ a b c : Link d n, a ≠ b ∧ b ≠ c ∧ a ≠ c ∧
+       F.image (spokes x) = {{a,b},{a,c},{b,c}}) := by
+  have hi : Set.InjOn (spokes x) ↑F := by
+    intro p hp q hq he
+    by_contra hn
+    have h := card_le_card (subset_inter (spokes_subset (hx p hp))
+      (show spokes x p ⊆ support q by rw [he]; exact spokes_subset (hx q hq)))
+    rw [spokes_card] at h
+    exact (by decide : ¬2 ≤ 1) (h.trans (one_common_link hn))
+  by_cases h : ∃ p ∈ F, ∃ q ∈ F, p ≠ q ∧ Disjoint (support p) (support q)
+  · exact Or.inl h
+  right
+  have hm : ∀ p ∈ F.image (spokes x), ∀ q ∈ F.image (spokes x), ∃ l ∈ p, l ∈ q := by
+    intro p hp q hq
+    obtain ⟨p,hpF,rfl⟩ := mem_image.mp hp
+    obtain ⟨q,hqF,rfl⟩ := mem_image.mp hq
+    apply not_disjoint_iff.mp
+    intro hd
+    by_cases he : p = q
+    · subst q
+      have h₀ := disjoint_self.mp hd
+      have hh := spokes_card x p
+      simp [h₀] at hh
+    exact h ⟨p,hpF,q,hqF,he,spokes_disjoint x hd⟩
+  have hp : ∀ p ∈ F.image (spokes x), p.card = 2 := by
+    intro p hp
+    obtain ⟨p,_,rfl⟩ := mem_image.mp hp
+    exact spokes_card _ _
+  rcases star_or_triangle (F.image (spokes x)) (hne.image _) hp hm with ht|ht
+  · obtain ⟨l,hl⟩ := ht
+    exact Or.inl ⟨l,fun p h => spokes_subset (hx p h) (hl _ (mem_image_of_mem _ h))⟩
+  refine Or.inr ⟨?_,ht⟩
+  obtain ⟨a,b,c,hab,hbc,hac,h₁⟩ := ht
+  rw [← card_image_of_injOn hi,h₁]
+  have h₂ : ({a,b} : Finset _) ≠ {a,c} := by
+    intro he
+    have hu : b ∈ ({a,c} : Finset _) := he ▸ mem_insert_of_mem (mem_singleton_self _)
+    simp [hab.symm,hbc] at hu
+  have h₃ : ({a,b} : Finset _) ≠ {b,c} := by
+    intro he
+    have hu : a ∈ ({b,c} : Finset _) := he ▸ mem_insert_self _ _
+    simp [hab,hac] at hu
+  have h₄ : ({a,c} : Finset _) ≠ {b,c} := by
+    intro he
+    have hu : a ∈ ({b,c} : Finset _) := he ▸ mem_insert_self _ _
+    simp [hab,hac] at hu
+  simp [h₂,h₃,h₄]
+
+end IncidentClassification
+
+
+
+section JointReserve
+open StrongCouplingCrossing
+variable {d n : ℕ}
+
+/-- After the angular reductions, four marks leave either three
+or four high faces at a single site. The three geometric tests below
+use only the high faces, with no bound requested on the fourth
+angle in the three-face case. Y is the sum on all four marks.
+Each test includes its own loss for the turns to the antipode. -/
+theorem joint_reserve {F : Finset (Plaquette d n)} {x : Site d n}
+    (hc : F.card = 3 ∨ F.card = 4) (hx : ∀ p ∈ F, IsVertex p x)
+    (t : Plaquette d n → ℝ) {Y E : ℝ}
+    (high : F.card = 4 → Y + 37/4*(∑ p ∈ F, t p^2) ≤ 5158/1000)
+    (three : F.card = 3 → Y + 361/52*(∑ p ∈ F, t p^2) ≤ 4714/1000 ∧
+                           Y + 379/42*(∑ p ∈ F, t p^2) ≤ 5158/1000)
+    (pair : ∀ p ∈ F, ∀ q ∈ F, p ≠ q → Disjoint (support p) (support q) →
+        516/100 ≤ E + 379/42 * (t p^2+t q^2))
+    (star : ∀ l, (∀ p ∈ F, l ∈ support p) →
+      (F.card = 3 → 4716/1000 ≤ E + 361/52*(∑ p ∈ F, t p^2)) ∧
+      (F.card = 4 → 516/100 ≤ E + 37/4*(∑ p ∈ F, t p^2)))
+    (triangle : ∀ a b c, a ≠ b → b ≠ c → a ≠ c →
+      F.image (spokes x) = {{a,b},{a,c},{b,c}} →
+      4716/1000 ≤ E + 87/13 * (∑ p ∈ F, t p^2)) :
+    Y+2/1000 ≤ E := by
+  have hn := sum_nonneg (s := F) (fun p _ => sq_nonneg (t p))
+  rcases incident_cases (card_pos.mp (by omega)) hx with
+      ⟨p,hp,q,hq,hpq,hd⟩|⟨l,hl⟩|⟨h,a,b,c,hab,hbc,hac,he⟩
+  · have hh := pair p hp q hq hpq hd
+    have hu : t p^2+t q^2 ≤ ∑ j ∈ F, t j^2 := by
+      have h₂ : ({p,q} : Finset _) ⊆ F := by simp [insert_subset_iff,hp,hq]
+      have h₃ := sum_le_sum_of_subset_of_nonneg h₂ (fun j _ _ => sq_nonneg (t j))
+      simpa only [sum_pair hpq] using h₃
+    rcases hc with h|h
+    · linarith only [hu,hh,(three h).2]
+    · linarith only [hn,hu,hh,high h]
+  · rcases hc with h|h
+    · linarith only [(star l hl).1 h,(three h).1]
+    · linarith only [(star l hl).2 h, high h]
+  · linarith only [hn, triangle a b c hab hbc hac he,(three h).1]
+
+/-- Passing from the limiting price to the actual sum of four changes.
+The small-energy case is paid directly by the charge on the original
+plaquettes. The comparison at large energy uses the uniform upper
+bound on each of the four limiting scores. -/
+theorem joint_reserve_actual {Y E actual : ℝ} (hE : 0 ≤ E)
+    (h : actual ≤ 143/160*E ∨
+      (actual ≤ Y + 1/1000 ∧ Y ≤ 5158/1000 ∧ (E ≤ 516/100 → Y+2/1000 ≤ E))) :
+    actual ≤ (1-2/100000)*E := by
+  rcases h with h|⟨ha,hb,hc⟩
+  · linarith
+  rcases le_total E (516/100) with he|he
+  · linarith only [ha,hc he,he]
+  · linarith only [ha,hb,he]
+
+end JointReserve
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy

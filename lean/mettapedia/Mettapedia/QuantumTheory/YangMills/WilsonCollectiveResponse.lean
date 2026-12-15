@@ -585,6 +585,31 @@ theorem generatedCost_lower {β L : ℝ} (hβ : 0 ≤ β) (V : Field n)
   change L ≤ peaks n β - Real.log (coupledDensity n 4 β V)
   linarith only [ha]
 
+
+/-- Transfer a joint bound on the log tilt and the log absolute
+insertion to the actual Haar density, before any subsequent kernels. -/
+theorem generated_product {β b f g a L : ℝ} (hβ : 0 ≤ β) (hb : b ≤ 1) (X : Field n)
+    (price : ∀ U, f+g ≤ b*β*classicalAction 4 X U)
+    (ha : |a| ≤ Real.exp g) (cost : a ≠ 0 → ∀ U, L ≤ classicalAction 4 X U) :
+    |coupledDensity n 4 β X * Real.exp f| * |a| ≤
+      Real.exp (peaks n β - (1-b)*β*L) := by
+  by_cases hn : a = 0
+  · rw [hn,abs_zero,mul_zero]
+    exact Real.exp_nonneg _
+  have hc := generatedCost_lower (L:=f+g + (1-b)*β*L) hβ X
+    (fun U => by
+      linarith only [price U, mul_le_mul_of_nonneg_left (cost hn U)
+        (mul_nonneg (sub_nonneg.mpr hb) hβ)])
+  change _ ≤ peaks _ β - Real.log (coupledDensity _ 4 β X) at hc
+  refine (mul_le_mul_of_nonneg_left ha (abs_nonneg _)).trans ?_
+  rw [abs_of_pos (mul_pos (coupled_pos β X) (Real.exp_pos _)),
+    ← Real.log_le_log_iff (mul_pos (mul_pos (coupled_pos β X) (Real.exp_pos _))
+      (Real.exp_pos _)) (Real.exp_pos _),
+    Real.log_mul (mul_pos (coupled_pos β X) (Real.exp_pos _)).ne' (Real.exp_pos _).ne',
+    Real.log_mul (coupled_pos β X).ne' (Real.exp_pos _).ne',
+    Real.log_exp,Real.log_exp,Real.log_exp]
+  linarith only [hc]
+
 theorem generatedCost_nonneg {β : ℝ} (hβ : 0 ≤ β) (V : Field n) :
     0 ≤ generatedCost n β V := by
   refine generatedCost_lower hβ V (fun U => mul_nonneg hβ ?_)
@@ -1253,32 +1278,375 @@ theorem first_history {β z L : ℝ} (hβ : 0 ≤ β) (hz : z ∈ Set.Icc (0:ℝ
   rw [show (1:ℝ)/100000 = 1 - 99999/100000 by norm_num]
   refine history_on_product hβ V j W J ?_
   intro X
-  by_cases hn : J X = 0
-  · rw [hn,abs_zero,mul_zero]
-    exact Real.exp_nonneg _
   let f := firstProfile β p R (scores β p R X)
   let g := (∑ i, scores β p R X i) - f
-  have hc := generatedCost_lower (L:=z*β*f + β*(1/21)*g + (1-99999/100000)*β*L) hβ X
-    (fun U => by
-      have hh := (restorable_bound (firstCost _) (fun ω => scores β p R ω.2)
-        (firstCost_nonneg _) (fun ω => h.joint ω.2 ω.1)
-        (fun ω => h.pos ω.2 ω.1)).2.2 (U,X) z hz
-      change z*f + 1/21*g ≤ 99999/100000 * classicalAction 4 X U at hh
-      linarith only [mul_le_mul_of_nonneg_left hh hβ,
-        mul_le_mul_of_nonneg_left (cost X hn U) hβ])
-  change _ ≤ peaks _ β - Real.log (coupledDensity _ 4 β X) at hc
-  refine (mul_le_mul_of_nonneg_left (hJ X) (abs_nonneg _)).trans ?_
-  change |coupledDensity _ 4 β X * Real.exp (z*β*f)| * Real.exp (β*(1/21)*g) ≤ _
-  rw [abs_of_pos (mul_pos (coupled_pos β X) (Real.exp_pos _)),
-    ← Real.log_le_log_iff (mul_pos (mul_pos (coupled_pos β X) (Real.exp_pos _))
-      (Real.exp_pos _)) (Real.exp_pos _),
-    Real.log_mul (mul_pos (coupled_pos β X) (Real.exp_pos _)).ne' (Real.exp_pos _).ne',
-    Real.log_mul (coupled_pos β X).ne' (Real.exp_pos _).ne',
-    Real.log_exp,Real.log_exp,Real.log_exp]
-  linarith only [hc]
+  refine generated_product (f:=z*β*f) (g:=β*(1/21)*g) hβ (by norm_num) X
+    (fun U => ?_) (hJ X) (cost X)
+  have hh := (restorable_bound (firstCost _) (fun ω => scores β p R ω.2)
+    (firstCost_nonneg _) (fun ω => h.joint ω.2 ω.1)
+    (fun ω => h.pos ω.2 ω.1)).2.2 (U,X) z hz
+  change z*f + 1/21*g ≤ 99999/100000 * classicalAction 4 X U at hh
+  linarith only [mul_le_mul_of_nonneg_left hh hβ]
 
 end FirstStep
 
 end ScoreProfile
+
+
+
+namespace LocalRetention
+open StrongCouplingCrossing (Site step)
+variable {n : ℕ}
+
+private theorem min_lipschitz {X : Type*} [TopologicalSpace X] [CompactSpace X]
+    [Nonempty X] : LipschitzWith 1 (fun f : C(X,ℝ) => ⨅ x, f x) := by
+  have h (f g : C(X,ℝ)) : (⨅ x, f x) - ⨅ x, g x ≤ dist f g := by
+    rw [sub_le_comm]
+    refine le_ciInf fun x => ?_
+    have he := ContinuousMap.dist_apply_le_dist (f:=f) (g:=g) x
+    rw [Real.dist_eq] at he
+    linarith only [ciInf_le (isCompact_range f.continuous).bddBelow x, (abs_le.mp he).2]
+  apply LipschitzWith.of_dist_le_mul
+  intro f g
+  rw [Real.dist_eq,NNReal.coe_one,one_mul]
+  have hg := h g f
+  rw [dist_comm] at hg
+  exact abs_sub_le_iff.mpr ⟨h f g,hg⟩
+
+/-- Only the specified terms of the first Wilson and kernel action
+enter the minimization. The other fine variables are redundant. -/
+def liftPrice (J : Finset (Item n)) : C(Field n,ℝ) where
+  toFun V := ⨅ U : Field (doubleIndex n), ∑ q ∈ J, energy V U q
+  continuous_toFun := by
+    have hc (q : Item n) : Continuous (fun x : Field n × Field (doubleIndex n) =>
+        energy x.1 x.2 q) := by
+      cases q with
+      | inl p => exact (plaquetteAction p).continuous.comp continuous_snd
+      | inr l =>
+        have hm := (continuous_mean l).comp
+          (continuous_snd (X:=Field n) (Y:=Field (doubleIndex n)))
+        exact continuous_const.mul (hm.norm.sub (continuous_pairing.comp
+          (((continuous_apply l).comp continuous_fst).prodMk hm)))
+    let f : C(Field n × Field (doubleIndex n), ℝ) :=
+      ⟨fun x => ∑ q ∈ J, energy x.1 x.2 q,continuous_finsetSum _ (fun q _ => hc q)⟩
+    exact min_lipschitz.continuous.comp f.curry.continuous
+
+theorem liftPrice_le (J : Finset (Item n)) (V : Field n) (U : Field (doubleIndex n)) :
+    liftPrice J V ≤ ∑ q ∈ J, energy V U q := by
+  apply ciInf_le
+  exact ⟨0,by rintro _ ⟨W,rfl⟩; exact sum_nonneg fun q _ => energy_nonneg V W q⟩
+
+theorem le_liftPrice (J : Finset (Item n)) (V : Field n) {a : ℝ}
+    (h : ∀ U, a ≤ ∑ q ∈ J, energy V U q) : a ≤ liftPrice J V := le_ciInf h
+
+theorem liftPrice_nonneg (J : Finset (Item n)) (V : Field n) : 0 ≤ liftPrice J V :=
+  le_liftPrice J V fun U => sum_nonneg fun q _ => energy_nonneg V U q
+
+theorem energy_gauge (g : Site 4 (doubleIndex n) → SU2)
+    (V : Field n) (U : Field (doubleIndex n)) (q : Item n) :
+    energy (WilsonDyadicGeometry.gaugeAct (fun x => g (doubleSite x)) V)
+      (WilsonDyadicGeometry.gaugeAct g U) q = energy V U q := by
+  cases q with
+  | inl p => exact SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge p g U
+  | inr l =>
+    have he : mean (WilsonDyadicGeometry.gaugeAct g U) l =
+        frame (g (doubleSite l.1)) (g (doubleSite (l.1+step l.2))) (mean U l) := by
+      rw [mean_gauge]; rfl
+    simp only [energy,WilsonDyadicGeometry.gaugeAct,he,(frame _ _).norm_map,pairing_frame]
+
+theorem liftPrice_gauge (J : Finset (Item n)) (g : Site 4 n → SU2) (V : Field n) :
+    liftPrice J (WilsonDyadicGeometry.gaugeAct g V) = liftPrice J V := by
+  have h (k : Site 4 n → SU2) (W : Field n) :
+      liftPrice J (WilsonDyadicGeometry.gaugeAct k W) ≤ liftPrice J W := by
+    let u : Site 4 (doubleIndex n) → SU2 := Function.extend
+      (doubleSite (d := 4) (n := n)) k (fun _ => 1)
+    have hu : (fun x => u (doubleSite x)) = k :=
+      funext (fun x => doubleSite_injective.extend_apply k (fun _ => 1) x)
+    refine le_liftPrice _ _ fun U => ?_
+    rw [← hu]
+    refine (liftPrice_le J _ (WilsonDyadicGeometry.gaugeAct u U)).trans_eq ?_
+    exact sum_congr rfl fun q _ => energy_gauge _ _ _ _
+  refine le_antisymm (h g V) ?_
+  have hi : WilsonDyadicGeometry.gaugeAct g⁻¹ (WilsonDyadicGeometry.gaugeAct g V) = V := by
+    ext1 l
+    simp [WilsonDyadicGeometry.gaugeAct,mul_assoc]
+  simpa only [hi] using h g⁻¹ (WilsonDyadicGeometry.gaugeAct g V)
+
+
+/-- The selected middle scores and the supporting terms of the first
+energy in one patch. They need not be a partition. -/
+structure Patch (n : ℕ) where
+  faces : Finset (Plaquette 4 n)
+  items : Finset (Item n)
+
+variable (P : Patch n) (β : ℝ) (R : Plaquette 4 n → C(ℝ,ℝ))
+
+def value (A : Finset (Plaquette 4 n)) : C(Field n,ℝ) where
+  toFun V := ∑ p ∈ A, R p (β*plaquetteAction p V)
+  continuous_toFun := continuous_finsetSum A fun p _ =>
+    (R p).continuous.comp (continuous_const.mul (plaquetteAction p).continuous)
+
+def correction (A : Finset (Plaquette 4 n)) : C(Field n,ℝ) where
+  toFun V := 21/20 * max (value β R (A ∩ P.faces) V -
+    199997/200000*β*liftPrice P.items V) 0
+  continuous_toFun := continuous_const.mul
+    (((value β R (A ∩ P.faces)).continuous.sub
+      (continuous_const.mul (liftPrice P.items).continuous)).max continuous_const)
+
+theorem correction_gauge (A : Finset (Plaquette 4 n)) (g : Site 4 n → SU2)
+    (V : Field n) : correction P β R A (WilsonDyadicGeometry.gaugeAct g V) =
+      correction P β R A V := by
+  simp only [correction,value,ContinuousMap.coe_mk,liftPrice_gauge,
+    SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge]
+
+/-- Inverting the change cannot introduce a mark outside its patch. -/
+theorem correction_support (A : Finset (Plaquette 4 n)) (V : Field n)
+    (h : ¬ A ⊆ P.faces) : connected (fun B => correction P β R B V) A = 0 := by
+  obtain ⟨p,hp,hn⟩ := not_subset.mp h
+  have he (B : Finset (Plaquette 4 n)) : correction P β R (insert p B) V =
+      correction P β R B V := by
+    have hu : insert p B ∩ P.faces = B ∩ P.faces := by
+      ext q
+      by_cases eq : q = p <;> simp [eq,hn]
+    simp only [correction,ContinuousMap.coe_mk,hu]
+  rw [← insert_erase hp, connected_insert _ (notMem_erase p A)]
+  simp [connected, he]
+
+/-- At least five large marks are needed for a positive local correction
+when the four-face test holds and all smaller scores fit in the slack.
+Both inputs are checked before minimization over the fine field. -/
+theorem five_large (A : Finset (Plaquette 4 n)) (V : Field n) (hβ : 0 < β)
+    (large : Plaquette 4 n → Prop) [DecidablePred large]
+    (four : ∀ B ⊆ A ∩ P.faces, B.card ≤ 4 → ∀ U, value β R B V ≤
+      (1-2/100000)*β * ∑ q ∈ P.items, energy V U q)
+    (small : ∀ U, value β R ((A ∩ P.faces).filter (fun p => ¬large p)) V ≤
+      1/200000*β * ∑ q ∈ P.items, energy V U q)
+    (h : correction P β R A V ≠ 0) : 5 ≤ ((A ∩ P.faces).filter large).card := by
+  by_contra! hno
+  have hl := four _ (filter_subset large (A ∩ P.faces)) (by omega)
+  have he : value β R (A ∩ P.faces) V ≤ 199997/200000*β*liftPrice P.items V := by
+    rw [← div_le_iff₀' (by positivity : 0 < 199997/200000*β)]
+    apply le_liftPrice
+    intro U
+    rw [div_le_iff₀' (by positivity : 0 < 199997/200000*β)]
+    have he := sum_filter_add_sum_filter_not (A ∩ P.faces) large
+      (fun p => R p (β * plaquetteAction p V))
+    have ht := hl U
+    have hu := small U
+    simp only [value,ContinuousMap.coe_mk] at ht hu ⊢
+    linarith only [he,ht,hu]
+  exact h (show 21/20 * max (value β R (A ∩ P.faces) V -
+    199997/200000*β*liftPrice P.items V) 0 = 0 by rw [max_eq_right (sub_nonpos.mpr he),mul_zero])
+
+/-- The whole sum of absolute insertions can be priced locally.
+Every retained term can be allocated to excess above the fixed floor. -/
+theorem correction_le (A : Finset (Plaquette 4 n)) (V : Field n)
+    (hβ : 0 < β) (C : ℝ)
+    (hc : C ≤ value β R (A ∩ P.faces) V)
+    (joint : ∀ U, C + 1/21*(value β R (A ∩ P.faces) V-C) ≤
+      224/225*β * ∑ q ∈ P.items, energy V U q) :
+    correction P β R A V ≤ value β R (A ∩ P.faces) V-C := by
+  simp only [correction,ContinuousMap.coe_mk]
+  rw [← ScoreProfile.correction_factor]
+  refine ScoreProfile.shared_retention (by norm_num) hc ?_
+  rw [← div_le_iff₀' (by positivity : 0 < 199997/200000*β)]
+  apply le_liftPrice
+  intro U
+  rw [div_le_iff₀' (by positivity : 0 < 199997/200000*β)]
+  exact (joint U).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (by norm_num) hβ.le) (sum_nonneg fun q _ => energy_nonneg _ _ q))
+
+
+variable {κ : Type*} (I : Finset κ) (patch : κ → Patch n) (w : κ → ℝ)
+
+/-- Equal coverage of the selected faces. Extra energy terms near
+patch boundaries can be used, up to the stated multiplicity. -/
+structure Cover : Prop where
+  nonneg : ∀ i ∈ I, 0 ≤ w i
+  exact : ∀ p, load I (fun i => (patch i).faces) w p = 1
+  price : ∀ q, 199997/200000 * load I (fun i => (patch i).items) w q ≤ 99999/100000
+
+def retained (A : Finset (Plaquette 4 n)) : C(Field n,ℝ) :=
+  ∑ i ∈ I, w i • correction (patch i) β R A
+
+theorem retained_gauge (A : Finset (Plaquette 4 n)) (g : Site 4 n → SU2) (V : Field n) :
+    retained β R I patch w A (WilsonDyadicGeometry.gaugeAct g V) =
+    retained β R I patch w A V := by
+  simp only [retained,ContinuousMap.sum_apply,ContinuousMap.smul_apply,correction_gauge]
+
+theorem retained_support (A : Finset (Plaquette 4 n)) (V : Field n)
+    (h : ∀ i ∈ I, ¬ A ⊆ (patch i).faces) :
+    connected (fun B => retained β R I patch w B V) A = 0 := by
+  simp only [connected,retained,ContinuousMap.sum_apply,ContinuousMap.smul_apply,
+    smul_eq_mul, mul_sum]
+  rw [sum_comm]
+  apply sum_eq_zero
+  intro i hi
+  have he := correction_support (patch i) β R A V (h i hi)
+  unfold connected at he
+  rw [← mul_zero (w i), ← he, mul_sum]
+  exact sum_congr rfl fun _ _ => by ring
+
+theorem Cover.decompose (h : Cover I patch w) (A : Finset (Plaquette 4 n))
+    (X : Plaquette 4 n → ℝ) :
+    (∑ i ∈ I, w i * ∑ p ∈ A ∩ (patch i).faces, X p) = ∑ p ∈ A, X p := by
+  have he (i : κ) : (∑ p ∈ A ∩ (patch i).faces, X p) =
+      ∑ p ∈ (patch i).faces, if p ∈ A then X p else 0 := by
+    rw [← sum_filter,filter_mem_eq_inter,inter_comm]
+  simp_rw [he]
+  rw [weighted_sum I (fun i => (patch i).faces) w (fun p => if p ∈ A then X p else 0)]
+  simp [h.exact]
+
+theorem Cover.cost (h : Cover I patch w) (V : Field n) (U : Field (doubleIndex n)) :
+    199997/200000 * (∑ i ∈ I, w i * liftPrice (patch i).items V) ≤
+      99999/100000 * classicalAction 4 V U := by
+  have ht := sum_le_sum (s:=I) fun i hi =>
+    mul_le_mul_of_nonneg_left (liftPrice_le (patch i).items V U) (h.nonneg i hi)
+  refine (mul_le_mul_of_nonneg_left ht (by norm_num : (0:ℝ) ≤ 199997/200000)).trans ?_
+  rw [weighted_sum I (fun i => (patch i).items) w (energy V U), ← sum_energy,
+    mul_sum,mul_sum]
+  apply sum_le_sum
+  intro q _
+  rw [← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (h.price q) (energy_nonneg _ _ q)
+
+/-- Summing the local price of the corrected change and the allowed
+positive restoration. No unmarked interaction has been factored out. -/
+theorem restored_cover (hβ : 0 ≤ β) (h : Cover I patch w) (A : Finset (Plaquette 4 n))
+    (V : Field n) (U : Field (doubleIndex n)) :
+    value β R A V - retained β R I patch w A V + 1/21 * retained β R I patch w A V ≤
+      99999/100000 * β * classicalAction 4 V U := by
+  have hc (i : κ) (hi : i ∈ I) :
+      w i * value β R (A ∩ (patch i).faces) V - w i * correction (patch i) β R A V +
+      1/21 * (w i * correction (patch i) β R A V) ≤
+      199997/200000*β * (w i * liftPrice (patch i).items V) := by
+    simp only [correction,ContinuousMap.coe_mk]
+    linarith only [mul_le_mul_of_nonneg_left (le_max_left
+      (value β R (A ∩ (patch i).faces) V - 199997/200000*β*liftPrice (patch i).items V) 0)
+      (h.nonneg i hi)]
+  have hs := sum_le_sum hc
+  rw [sum_add_distrib,sum_sub_distrib,← mul_sum, ← mul_sum] at hs
+  have he : (∑ i ∈ I, w i * value β R (A ∩ (patch i).faces) V) = value β R A V :=
+    h.decompose I patch w A (fun p => R p (β*plaquetteAction p V))
+  rw [he] at hs
+  simp only [retained,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul]
+  linarith only [hs,mul_le_mul_of_nonneg_left (h.cost I patch w V U) hβ]
+
+theorem retained_le (hβ : 0 ≤ β) (h : Cover I patch w) (A : Finset (Plaquette 4 n))
+    (V : Field n) :
+    retained β R I patch w A V ≤ 21/20 * ∑ p ∈ A, max (R p (β*plaquetteAction p V)) 0 := by
+  rw [← h.decompose I patch w A (fun p => max (R p (β*plaquetteAction p V)) 0),mul_sum]
+  simp only [retained,ContinuousMap.sum_apply,ContinuousMap.smul_apply,smul_eq_mul]
+  apply sum_le_sum
+  intro i hi
+  rw [mul_left_comm]
+  refine mul_le_mul_of_nonneg_left ?_ (h.nonneg i hi)
+  simp only [correction,ContinuousMap.coe_mk]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num : (0:ℝ) ≤ 21/20)
+  exact max_le ((sub_le_self _ (mul_nonneg (mul_nonneg (by norm_num) hβ)
+    (liftPrice_nonneg _ _))).trans (sum_le_sum fun p _ => le_max_left _ _))
+      (sum_nonneg fun p _ => le_max_right _ _)
+
+
+/-- One spatially local change on the generated density. -/
+def patchDensity (A : Finset (Plaquette 4 n)) (z : ℝ) : C(Field n, ℝ) :=
+  coupledDensity n 4 β *
+    ⟨fun V => Real.exp (z*(value β R A V - retained β R I patch w A V)),by fun_prop⟩
+
+theorem patch_history {β z L : ℝ} (hβ : 0 ≤ β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (V : Field n) (j : ℕ)
+    (R : Plaquette 4 (doubleIndex (scaleIndex n j)) → C(ℝ,ℝ))
+    (patch : κ → Patch (doubleIndex (scaleIndex n j))) (h : Cover I patch w)
+    (A : Finset (Plaquette 4 (doubleIndex (scaleIndex n j))))
+    (J : C(Field (doubleIndex (scaleIndex n j)),ℝ))
+    (pos : ∀ X U, (∑ p ∈ A, max (R p (β*plaquetteAction p X)) 0) ≤
+      127/10*β*classicalAction 4 X U)
+    (hJ : ∀ X, |J X| ≤ Real.exp (1/21 * retained β R I patch w A X))
+    (cost : ∀ X, J X ≠ 0 → ∀ U, L ≤ classicalAction 4 X U) :
+    let W := patchDensity β R I patch w A z
+    let Q := W * (1-J)
+    |SU2WilsonAveragedChain.density n (4*β) (j+1) W V -
+     SU2WilsonAveragedChain.density n (4*β) (j+1) Q V| ≤
+      Real.exp (peaks (doubleIndex (scaleIndex n j)) β + peaks n β - (1/100000)*β*L) := by
+  intro W
+  rw [show (1:ℝ)/100000 = 1 - 99999/100000 by norm_num]
+  refine history_on_product hβ V j W J ?_
+  intro X
+  let G := retained β R I patch w A X
+  let F := value β R A X
+  refine generated_product (f:=z*(F-G)) (g:=1/21*G) hβ (by norm_num) X
+    (fun U => ?_) (hJ X) (cost X)
+  rcases le_total G F with hf|hf
+  · exact (add_le_add_left (mul_le_of_le_one_left (sub_nonneg.mpr hf) hz.2) _).trans
+      (restored_cover β R I patch w hβ h A X U)
+  have hg : G ≤ 21/20 * ∑ p ∈ A, max (R p (β*plaquetteAction p X)) 0 :=
+    retained_le β R I patch w hβ h A X
+  have hn := sum_nonneg (s:=A) fun p _ => le_max_right (R p (β*plaquetteAction p X)) 0
+  linarith only [mul_nonpos_of_nonneg_of_nonpos hz.1 (sub_nonpos.mpr hf),hg,hn,pos X U]
+
+
+/-- Middle bases in a cube of side N, starting r units before its
+reference corner in each direction. -/
+def siteBox (n N r : ℕ) : Finset (Site 4 n) :=
+  univ.image (fun v : Fin 4 → Fin N => fun j => ((v j).val : ZMod (n+3)) - r)
+
+theorem siteBox_card (n N r : ℕ) (hN : N ≤ n+3) : (siteBox n N r).card = N^4 := by
+  have hi : Function.Injective (fun v : Fin 4 → Fin N =>
+      fun j => ((v j).val : ZMod (n+3)) - r) := by
+    intro v u he
+    funext j
+    have hh := congrArg ZMod.val (sub_left_injective (congrFun he j))
+    apply Fin.ext
+    simpa only [ZMod.val_natCast,Nat.mod_eq_of_lt ((v j).isLt.trans_le hN),
+      Nat.mod_eq_of_lt ((u j).isLt.trans_le hN)] using hh
+  rw [siteBox,card_image_of_injective _ hi,card_univ]
+  simp
+
+def itemBase : Item n → Site 4 n
+  | .inl p => fun j => halfCoordinate n (p.1 j)
+  | .inr l => l.1
+
+def cubes (n N r : ℕ) (x : Site 4 n) : Patch n where
+  faces := univ.filter (fun p => p.1-x ∈ siteBox n N 0)
+  items := univ.filter (fun q => itemBase q-x ∈ siteBox n (N+2*r) r)
+
+private theorem translates_card (a : Site 4 n) (S : Finset (Site 4 n)) :
+    (univ.filter fun x => a-x ∈ S).card = S.card := by
+  have he : (univ.filter fun x => a-x ∈ S) = S.image (fun y => a-y) := by
+    ext x
+    simp only [mem_filter,mem_univ,true_and,mem_image]
+    refine ⟨fun h => ⟨a-x,h,sub_sub_cancel _ _⟩,?_⟩
+    rintro ⟨y,hy,rfl⟩
+    simpa only [sub_sub_cancel] using hy
+  rw [he,card_image_of_injective _ (fun _ _ h => sub_right_injective h)]
+
+/-- Choose the patch size before the torus. This concrete choice pays
+for every term in the enlarged cube, including the boundary padding. -/
+theorem cubes_cover (n N r : ℕ) (hN : 0 < N) (hr : 2000000*r ≤ N)
+    (hside : N+2*r ≤ n+3) :
+    Cover univ (cubes n N r) (fun _ => 1/(N:ℝ)^4) := by
+  have hp : (0:ℝ) < N := by exact_mod_cast hN
+  constructor
+  · intro _ _; positivity
+  · intro p
+    have he (x : Site 4 n) : p ∈ (cubes n N r x).faces ↔ p.1-x ∈ siteBox n N 0 := by
+      simp [cubes]
+    simp only [load, he,sum_const,nsmul_eq_mul,translates_card,
+      siteBox_card n N 0 (by omega)]
+    push_cast
+    field_simp
+  · intro q
+    have he (x : Site 4 n) :
+        q ∈ (cubes n N r x).items ↔ itemBase q-x ∈ siteBox n (N+2*r) r := by
+      simp [cubes]
+    simp only [load,he,sum_const,nsmul_eq_mul,translates_card,siteBox_card _ _ _ hside]
+    push_cast
+    have hh : 2000000*(r:ℝ) ≤ N := by exact_mod_cast hr
+    have ha := pow_le_pow_left₀ (by positivity : 0 ≤ (N:ℝ)+2*r)
+      (by linarith only [hh] : (N:ℝ)+2*r ≤ 1000001/1000000*N) 4
+    field_simp
+    linarith only [ha, pow_nonneg hp.le 4]
+
+end LocalRetention
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
