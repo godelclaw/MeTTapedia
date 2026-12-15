@@ -20,6 +20,7 @@ Lowercase letters step forward and uppercase letters step backward.
 import argparse
 import math
 from collections import Counter
+from heapq import heapify, heappop, heappush
 from itertools import combinations, pairwise, permutations, product
 from pathlib import Path
 
@@ -66,7 +67,7 @@ def prices(faces, allowed=None):
     return result
 
 
-def verify_words(links, signs, table, faces, p, q, rows, factor):
+def verify_words(links, signs, table, faces, p, q, rows, factor, splits=(), upper=()):
     """Expand the rounded certificate against the actual sixteen paths at each link."""
     assert len(signs) == len(links) and all(t in (1, -1) for t in signs)
     assert all(
@@ -94,11 +95,13 @@ def verify_words(links, signs, table, faces, p, q, rows, factor):
         w2 = letter(y, v) + letter(step(y, v), u)
         cnt[()] += DEN + factor[a]
         cnt[loop(w1, w2)] -= DEN + factor[a]
+    words = []
     for b, (y, e) in enumerate(links):
         W = []
         for bits in product(range(2), repeat=4):
             t = tuple(u + v for u, v in zip(y, bits))
             W.append(letter(t, e) + letter(step(t, e), e))
+        words.append(Counter(W))
         for w in W:
             cnt[loop(w, ())] -= p[b] * SCALE * 16 * signs[b]
             for z in W:
@@ -111,13 +114,38 @@ def verify_words(links, signs, table, faces, p, q, rows, factor):
             cnt[()] -= 256 * t * t
             for z, u in pair[:k]:
                 cnt[loop(w, z)] -= 512 * t * u
+    # A split term carries the full word and an arbitrary first half.
+    # Reconstruct the second half and all probabilities from the ordered paths.
+    for index, data in splits:
+        assert len(upper) == len(links) and all(
+            type(t) is int and 0 <= t <= 1000 for t in upper
+        )
+        assert 0 <= index < len(links)
+        m = words[index]
+        cap = upper[index]
+        for pair in data:
+            assert all(
+                type(w) is tuple and type(a) is tuple and type(s) is int
+                for (w, a), s in pair
+            )
+            for (w, a), s in pair:
+                assert w in m and 16 % m[w] == 0 and type(s) is int
+                assert all(type(i) is int and i != 0 for i in a)
+                z = mul(inverse(w), a)
+                for (u, b), t in pair:
+                    y = mul(inverse(u), b)
+                    cost = 256 * 10**6 * s * t
+                    cnt[loop(a, b)] += cost
+                    cnt[loop(z, y)] += cost
+                    if w == u:
+                        cnt[loop(a, b)] -= (cost // 1000) * (1000 + cap) * (16 // m[w])
     v = cnt.pop(()) - sum(map(abs, cnt.values()))
     assert type(v) is int
     print(n, "integer squares", flush=True)
     return v
 
 
-def squares(groups, dual):
+def squares(groups, dual, scale=SCALE):
     g = 0
     for words in groups:
         n = len(words)
@@ -128,7 +156,7 @@ def squares(groups, dual):
         np.fill_diagonal(C, C.diagonal() / np.sqrt(2.0))
         g += sl
         eigen, B = np.linalg.eigh(C)
-        for coeffs in np.rint(SCALE * (np.sqrt(eigen.clip(0))[:, None] * B.T)):
+        for coeffs in np.rint(scale * (np.sqrt(eigen.clip(0))[:, None] * B.T)):
             v = [(w, int(t)) for w, t in zip(words, coeffs) if t]
             if v:
                 yield v
@@ -149,7 +177,7 @@ def mul(*parts):
 class Geometry:
     """Generate Gram matrices, which are free to contain arbitrary words.
     Only the face list, the letter table and the integer sums of squares
-    cross the boundary into verify(). It reconstructs the physical means.
+    cross the boundary into verify_words(). It reconstructs the physical means.
     """
 
     def __init__(self, plane):
@@ -159,6 +187,7 @@ class Geometry:
         self.faces = set()
         self.table = {}
         self.groups = {}
+        self.halves = []
         self.raw = []
         for t, (x, k) in enumerate(zip(self.roots, plane * 2)):
             row = [self.word(x + np.array(bit), (k + 1, k + 1)) for bit in BITS]
@@ -435,6 +464,165 @@ class Geometry:
                                 self.twin(p + r * A[l] + u * A[k], k, i, j, False)
 
 
+class PathGraph:
+    """Two rounds of swaps and square detours, pruned away from the specified paths."""
+
+    def __init__(self):
+        self.index = {}
+        self.plaq = {}
+        self.f = set()
+        self.axes = A
+
+    def key(self, a):
+        a = tuple(a)
+        return self.index.setdefault(a, len(self.index))
+
+    def eadd(self, i, j, c):
+        if i != j:
+            self.f.add(
+                (min(i, j), max(i, j), self.plaq.setdefault(tuple(c), len(self.plaq)))
+            )
+
+    def path(self, p):
+        return self.key(mul(p))
+
+    def extend(self, path, limit):
+        """Exchange adjacent steps or replace one step by three sides of a square."""
+        i = self.key(path)
+        x = np.zeros(4, dtype=int)
+        for t, a in enumerate(path):
+
+            def add(b, word, a=a, x=x):
+                u, v = sorted((abs(a) - 1, abs(b) - 1))
+                y = (
+                    x
+                    - (self.axes[abs(a) - 1] if a < 0 else 0)
+                    - (self.axes[abs(b) - 1] if b < 0 else 0)
+                )
+                self.eadd(i, self.path(word), (*y, u, v))
+
+            if t + 1 < len(path):
+                b = path[t + 1]
+                if abs(a) != abs(b):
+                    add(b, (*path[:t], b, a, *path[t + 2 :]))
+            if len(path) + 2 <= limit:
+                for b in (-4, -3, -2, -1, 1, 2, 3, 4):
+                    if abs(a) != abs(b):
+                        add(b, (*path[:t], b, a, -b, *path[t + 1 :]))
+            x += np.sign(a) * self.axes[abs(a) - 1]
+
+    def trim(self):
+        d = set(self.index.values())
+        keep = set(self.H)
+        f = self.f
+        while True:
+            deg = Counter(v for i, j, c in f for v in [i, j])
+            u = keep | {v for v in d if deg[v] > 1}
+            if len(u) == len(d):
+                break
+            f = {(i, j, c) for i, j, c in f if i in u and j in u}
+            d = u
+        a = {k: j for j, k in enumerate(sorted(d))}
+        b = {k: j for j, k in enumerate(sorted({c for i, j, c in f}))}
+        self.index = {q: a[i] for q, i in self.index.items() if i in a}
+        self.H = [a[i] for i in self.H]
+        self.f = {(a[i], a[j], b[c]) for i, j, c in f}
+        self.plaq = {q: b[i] for q, i in self.plaq.items() if i in b}
+
+
+def cliques(n, edges):
+    """Min-degree elimination. Any family of word lists can be used."""
+    neigh = [set() for _ in range(n)]
+    for i, j in edges:
+        if i != j:
+            neigh[i].add(j)
+            neigh[j].add(i)
+    h = [(len(v), i) for i, v in enumerate(neigh)]
+    heapify(h)
+    keep = [set() for _ in range(n)]
+    out = []
+    while h:
+        d, i = heappop(h)
+        if neigh[i] is None or d != len(neigh[i]):
+            continue
+        X = neigh[i]
+        neigh[i] = None
+        if not any(X.issubset(out[k]) for k in keep[i]):
+            c = X | {i}
+            for j in c:
+                keep[j].add(len(out))
+            out.append(c)
+        for j in X:
+            neigh[j].remove(i)
+            neigh[j].update(X - {j})
+            heappush(h, (len(neigh[j]), j))
+    return out
+
+
+def split_words(g, index, axis, origin, slices):
+    """Use one or both transverse sections of the two-link paths.
+    Each half-word is transported to the same point before comparison."""
+    assert slices in (1, 2)
+    i = axis
+    O = np.array(origin)
+    term = Counter()
+    for bits in BITS:
+        seq = tuple(j + 1 for j, t in enumerate(bits) if t)
+        v = i + 1
+        full = mul(seq, (v, v), inverse(seq))
+        W = g.word(O, full)
+        assert W == g.word(O + bits, (v, v))
+        term[full] += 1
+    for goal in range(1, 1 + slices):
+        acc = []
+        tails = [[], []]
+        for j, (full, nr) in enumerate(term.items()):
+            # first or second unit crossing of this axis
+            k = full.index(i + 1) + 1
+            if goal == 2:
+                k = full.index(i + 1, k) + 1
+            dirs = tuple(-e for e in full[:k] if abs(e) != i + 1)
+            for d in sorted(set(permutations(dirs))):
+                tails[0].append(mul(full[:k], d))
+                tails[1].append(mul(inverse(full[k:]), d))
+                P = g.word(O, (*full[:k], *d))
+                W = g.word(O, full)
+                Q = mul(inverse(W), P)
+                acc.append((j, nr, W, P, Q))
+        g.halves.append((index, [(w, a) for j, n, w, a, b in acc]))
+        assert all(g.raw[index].count(w) == n for j, n, w, a, b in acc)
+        g.clique([t[3] for t in acc])
+        g.clique([t[4] for t in acc])
+        for (u, n), (v, m) in combinations(term.items(), 2):
+            ps = [t[3] for t in acc if t[2] == g.word(O, u)]
+            qs = [t[3] for t in acc if t[2] == g.word(O, v)]
+            h = [(), mul(g.word(O, u), inverse(g.word(O, v)))]
+            if len(ps) * len(qs) <= 4:
+                g.clique(h + [mul(x, inverse(y)) for x, y in product(ps, qs)])
+            else:
+                for t in ps:
+                    g.clique(h + [mul(t, inverse(y)) for y in qs])
+                for s in qs:
+                    g.clique(h + [mul(x, inverse(s)) for x in ps])
+        for j, paths in enumerate(tails):
+            G = PathGraph()
+            G.H = [G.path(z) for z in paths]
+            start = 0
+            for _ in range(2):
+                pts = list(G.index)[start:]
+                start += len(pts)
+                for z in pts:
+                    G.extend(z, 6)
+            G.trim()
+            r = O + j * 2 * A[i]
+            X = [g.word(r, w) for w in G.index]
+            for f in G.plaq:
+                g.faces.add((*map(int, r + np.array(f[:4])), *f[4:]))
+            groups = cliques(len(X), [*[p[:2] for p in G.f], *combinations(G.H, 2)])
+            for group in groups:
+                g.clique([X[t] for t in group])
+
+
 def optimize(g, lo, hi, weight, *, signs, factor):
     """Propose multipliers using semidefinite relaxation. The values of
     the primal and dual objectives have no role in the certificate."""
@@ -517,6 +705,21 @@ def optimize(g, lo, hi, weight, *, signs, factor):
             for z in words[:j]:
                 include(cos(w, z), math.sqrt(2))
             include({None: 1.0}, 1.0)
+    offset = 0
+    for index, suffix in g.halves:
+        cap = hi[index]
+        cones.append(cl.PSDTriangleConeT(len(suffix)))
+        multiplicity = Counter(g.raw[index])
+        for j, (w, a) in enumerate(suffix):
+            for i, (u, b) in enumerate(suffix[: j + 1]):
+                r = mul(inverse(w), a)
+                s = mul(inverse(u), b)
+                d = (1 + cap) * 16 / multiplicity[w] - 1 if w == u else -1
+                include(
+                    add(aff(cos(a, b), d, d), aff(cos(r, s), -1, -1)),
+                    math.sqrt(2) if i < j else 1.0,
+                )
+                offset += 1
     n = len(labels)
     con = sp.csc_matrix((data, (rows, cols)), shape=(len(rhs), n))
     opt = cl.DefaultSettings()
@@ -534,7 +737,15 @@ def optimize(g, lo, hi, weight, *, signs, factor):
         a, b, _, d, e = sol.z[5 * i : 5 * i + 5]
         p.append(max(0, min(round(SCALE * (b + e)), round(SCALE * weight[i]))))
         q.append(round(SCALE * (b / (1 + l) + e / (l + u) + d - a)))
-    return p, q, squares(g.groups, sol.z[len(cuts) :])
+    dual = sol.z
+    first = len(dual) - offset
+    start = first
+    data = []
+    for index, suffix in g.halves:
+        end = start + len(suffix) * (len(suffix) + 1) // 2
+        data.append((index, squares([suffix], dual[start:end], SCALE // 1000)))
+        start = end
+    return p, q, squares(g.groups, dual[len(cuts) : first]), data
 
 
 def attempt(ij, lower, upper, level, four_cells=False, cut=False):
@@ -589,7 +800,7 @@ def attempt(ij, lower, upper, level, four_cells=False, cut=False):
 
 
 def checked(g, links, signs, limits, lo, hi, factor):
-    p, q, rows = optimize(
+    p, q, rows, splits = optimize(
         g,
         [x / 1000 for x in lo],
         [x / 1000 for x in hi],
@@ -597,13 +808,13 @@ def checked(g, links, signs, limits, lo, hi, factor):
         signs=signs,
         factor=factor,
     )
-    value = verify_words(links, signs, g.table, g.faces, p, q, rows, factor)
+    value = verify_words(links, signs, g.table, g.faces, p, q, rows, factor, splits, hi)
     bound = endpoints(value, p, q, lo, hi, limits)
     print("verified lower bound in millionths", bound * 10**6 // DEN, flush=True)
     return bound
 
 
-def cut_link(k, c, s):
+def cut_link(k, c, s, cap=450):
     """Test one link in an arbitrary coordinate half-space containing both endpoint cells."""
     assert 0 <= k < 4 and 0 <= c < 4 and s in (-1, 1)
 
@@ -615,8 +826,9 @@ def cut_link(k, c, s):
     g.sides()
     g.raw = g.raw[:1]
     g.faces = {f for f in g.faces if contained(f)}
-    bound = checked(g, [(ORIGIN, k)], [1], [0], [0], [450], prices(g.faces, contained))
-    assert 100 * bound >= 243 * DEN, (k, c, s, bound)
+    targets = {450: 243, 400: 261}
+    bound = checked(g, [(ORIGIN, k)], [1], [0], [0], [cap], prices(g.faces, contained))
+    assert 100 * bound >= targets[cap] * DEN, (k, c, s, cap, bound)
     return bound
 
 
@@ -682,6 +894,8 @@ def cover(cases, low=193):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Enable Python assertions for certificate checks")
     parser = argparse.ArgumentParser(description=__doc__)
     planes = {str(i) + str(j): (i, j) for i, j in combinations(range(4), 2)}
     parser.add_argument("--plane", choices=planes)
