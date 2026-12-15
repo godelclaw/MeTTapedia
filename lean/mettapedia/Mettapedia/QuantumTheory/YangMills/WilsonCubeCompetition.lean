@@ -370,4 +370,75 @@ theorem layer_gap {a b E Y : ℝ} (h : a ≤ 173/100+b)
 
 end SingleLayer
 
+
+section SixFaces
+
+open MaxwellAveragedBlock StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedPaths
+
+/-- Only one link at the origin differs from the identity. -/
+def oneDefect {n : ℕ} (a : SU2) (e : Link 4 n) : SU2 :=
+  if e = (0,1) then a else 1
+
+private lemma notAtRoot {n : ℕ} (j : Fin 4) : (step (n:=n) j : Site 4 n) ≠ 0 := by
+  intro h
+  have hc := congrFun h j
+  simp [step] at hc
+  have : Fact (1 < n+3) := ⟨by omega⟩
+  exact one_ne_zero hc
+
+/-- An outgoing time path sees the exceptional link exactly when
+the first spatial bit is zero and the second is one. -/
+theorem oneDefect_path {n : ℕ} (a : SU2) (x : Cell 4) :
+    path (oneDefect a) ((0,3) : Link 4 n) x =
+      if x 0 = 0 ∧ x 1 = 1 then a else 1 := by
+  have h₀ : doubleSite (0 : Site 4 n) = 0 := by
+    funext j
+    simp [doubleSite]
+  have h : doubleSite (step (3:Fin 4) : Site 4 n) ≠ 0 := by
+    rw [← h₀]
+    exact fun e => notAtRoot _ (doubleSite_injective e)
+  have hk : doubleSite (step (3:Fin 4) : Site 4 n) + step 0 ≠ 0 := by
+    intro he
+    have hc := congrFun he 0
+    simp [step] at hc
+    have : Fact (1 < doubleIndex n+3) := ⟨by omega⟩
+    exact one_ne_zero hc
+  have hh : x 0 = 0 ∨ x 0 = 1 := by omega
+  unfold path connector
+  simp only [zero_add]
+  rcases hh with hh|hh <;> by_cases hj : x 1 = 1 <;> by_cases hl : x 2 = 1 <;>
+    by_cases hm : x 3 = 1 <;>
+    simp [-doubleSite_step,directions,hh,hj,hl,hm,walk,oneDefect,h₀,notAtRoot,h,hk]
+
+/-- At the antipodal defect the actual last temporal mean at the
+origin is one half. This calculation uses the ordered connectors. -/
+theorem oneDefect_mean {n : ℕ} (a : SU2) (ha : quaternion a = -1) :
+    mean (oneDefect a) ((0,3) : Link 4 n) = (1/2:ℝ) • (1:ℍ) := by
+  have hh : (univ.filter (fun x : Cell 4 => x 0 = 0 ∧ x 1 = 1)).card = 4 := by
+    decide
+  have hq (x : Cell 4) : quaternion (path (oneDefect a) ((0,3) : Link 4 n) x) =
+      (1:ℍ) - (if x 0 = 0 ∧ x 1 = 1 then 2 else 0) := by
+    rw [oneDefect_path]
+    split <;> simp [ha,quaternion_one]
+    norm_num
+  rw [mean]
+  simp_rw [hq]
+  rw [sum_sub_distrib,← sum_filter,sum_const,sum_const,hh,card_univ,
+    show Fintype.card (Cell 4) = 16 by simp [Cell]]
+  rw [show (2:ℍ) = 1 + 1 by norm_num]
+  module
+
+/-- Six incident plaquettes suffice for strict competition at .989.
+Here the energy bound is furnished by an integer upper certificate. -/
+theorem six_gain (y : Fin 6 → ℝ)
+    (hy : ∀ i, 377/100-259281/100000 ≤ y i)
+    {E : ℝ} (he : E ≤ 6982/1000) :
+    E + 3/1000 < 989/1000*∑ i, y i := by
+  have hs := sum_le_sum (s:=univ) (fun i _ => hy i)
+  rw [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul] at hs
+  push_cast at hs
+  linarith only [hs,he]
+
+end SixFaces
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCubeCompetition
