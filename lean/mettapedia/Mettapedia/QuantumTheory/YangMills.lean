@@ -394,6 +394,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonConnectedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonBulkResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonHolonomyMarginal
+import Mettapedia.QuantumTheory.YangMills.WilsonHistoryRetention
 import Mettapedia.QuantumTheory.YangMills.WilsonPathDispersion
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonExterior
