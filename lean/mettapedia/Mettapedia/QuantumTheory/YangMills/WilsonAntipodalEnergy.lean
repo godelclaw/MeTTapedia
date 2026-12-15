@@ -1299,11 +1299,11 @@ theorem price_endpoints {p q l u t : ℝ} (hp : 0 ≤ p) (hl : 0 ≤ l)
   exact (min_le_right _ _).trans (by
     nlinarith only [mul_nonneg (sub_nonneg.mpr ht.2) (sub_nonneg.mpr he)])
 
-/-- Assemble a single box of four norm intervals, after root gauge
+/-- Assemble a finite box of norm intervals, after root gauge
 fixing. The middle directions occur only in the signed linear terms.
 A row may reduce each penalty to a separate nonnegative price. -/
-theorem stress_box (M : Fin 4 → ℍ) (w : Fin 4 → SU2)
-    (l u p q b : Fin 4 → ℝ) {S K : ℝ}
+theorem stress_box {ι : Type*} [Fintype ι] (M : ι → ℍ) (w : ι → SU2)
+    (l u p q b : ι → ℝ) {S K : ℝ}
     (hl : ∀ i, 0 ≤ l i) (hp : ∀ i, p i ∈ Set.Icc 0 (b i))
     (hr : ∀ i, ‖M i‖ ∈ Set.Icc (l i) (u i))
     (hs : K ≤ S + ∑ i, (q i * ‖M i‖^2 - p i * pairing (w i) (M i))) :
@@ -1572,5 +1572,68 @@ theorem high_vertex {d n : ℕ} (hn : 0 < n) (F : Finset (Plaquette d n))
   exact he.not_ge (hsep p hp q hq e h)
 
 end Localization
+
+
+section Incident
+open StrongCouplingCrossing
+
+/-- The fourth largest angle can pay part of the turning cost of the
+third, even when only three faces have angles above 2.79. -/
+theorem hub_turn_price {x a : ℝ} (hx : x ∈ Set.Icc (0:ℝ) (352/1000))
+    (ha : a+18/10*x ≤ 12895/10000) :
+    a + 379/84 * x^2 ≤ 12895/10000 := by
+  nlinarith only [ha,hx.1,mul_le_mul_of_nonneg_left hx.2 hx.1]
+
+/-- At each of the two largest angles the individual change pays
+the entire cost of turning that face. -/
+theorem high_turn_price {x a : ℝ} (hx : x ∈ Set.Icc (0:ℝ) (212/1000))
+    (ha : a+201/100*x ≤ 12895/10000) :
+    a + 379/42 * x^2 ≤ 12895/10000 := by
+  nlinarith only [ha,hx.1,mul_le_mul_of_nonneg_left hx.2 hx.1]
+
+/-- A short-link half-space disjoint from a high face cannot occur
+at a competitive cost. The cost on the other side comes from the
+four-cell certificate, applied after an equal turn of all four links. -/
+theorem separate_short {S L E Y r : ℝ} (M : Fin 4 → ℍ) (v : Fin 4 → SU2)
+    (hM : ∀ i, ‖M i‖ ≤ 1) (ht : 0 < arc (holonomy v) 1) (hS : 0 ≤ S)
+    (hbox : ∀ u : Fin 4 → SU2, quaternion (holonomy u) = -1 →
+      282/100 ≤ S + 379/100 * localPenalty M u)
+    (hcut : r ≤ 45/100 → 243/100 ≤ L)
+    (he : S + 4*localPenalty M v + L ≤ E)
+    (hy : Y + 379/42 * (π-arc (holonomy v) 1)^2 ≤ 5158/1000)
+    (h : E < Y + 2/1000) :
+    45/100 < r := by
+  by_contra! hle
+  have hh := turn_sector M v hM hS (by norm_num : (0:ℝ)<379/100)
+    (b:=4) (by norm_num) le_rfl ht hbox
+  linarith only [hcut hle,he,hy,h,hh]
+
+/-- Price two loops together after turning each product to the
+antipode. No fine-energy term is duplicated in the joint test. -/
+theorem joint_turn (M N : Fin 4 → ℍ) (v u : Fin 4 → SU2)
+    (hM : ∀ i, ‖M i‖ ≤ 1) (hN : ∀ i, ‖N i‖ ≤ 1)
+    {S h : ℝ} (hS : 0 ≤ S)
+    (hv : 0 < arc (holonomy v) 1) (hu : 0 < arc (holonomy u) 1)
+    (hc : ∀ w t : Fin 4 → SU2, quaternion (holonomy w) = -1 →
+       quaternion (holonomy t) = -1 →
+       h ≤ S + 379/100 * localPenalty M w + 379/100 * localPenalty N t) :
+    h ≤ S + 4*localPenalty M v + 4*localPenalty N u +
+      379/42*((π-arc (holonomy v) 1)^2+(π-arc (holonomy u) 1)^2) := by
+  have ha := (by norm_num : (0:ℝ)<379/100)
+  have hb := (by norm_num : (379/100:ℝ)<4)
+  have ht (w : Fin 4 → SU2) (hw : quaternion (holonomy w) = -1) :=
+    turn_sector N u hN
+      (add_nonneg hS (mul_nonneg ha.le (show 0 ≤ localPenalty M w from
+        sum_nonneg (fun _ _ => sub_nonneg.mpr ((le_abs_self _).trans (abs_pairing_le _ _))))))
+      ha hb le_rfl hu (hc w · hw)
+  have hn : 0 ≤ localPenalty N u :=
+    sum_nonneg (fun _ _ => sub_nonneg.mpr ((le_abs_self _).trans (abs_pairing_le _ _)))
+  have ht' := turn_sector M v hM (add_nonneg hS
+    (mul_nonneg (by norm_num : (0:ℝ)≤4) hn)) ha hb le_rfl hv
+    (h:=h-379/42*(π-arc (holonomy u) 1)^2)
+    (fun w hw => by linarith only [ht w hw])
+  linarith only [ht']
+
+end Incident
 
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy

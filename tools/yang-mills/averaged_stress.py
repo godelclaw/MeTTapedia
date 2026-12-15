@@ -10,6 +10,7 @@ Run without options for all six planes or use --plane 23 to check one.
 A single --case index selects one box of mean lengths in that plane.
 The --cells option runs the shorter tests local to the four incident
 cells instead. Those use no exterior cost and a different coefficient.
+Use --cut for link and face tests restricted to opposite half-spaces.
 The file averaged_stress_words.txt supplies auxiliary word lists for each
 link direction. Two rows give square bases (four digits offset by four)
 and their two axes. Then each line lists paths for one Gram matrix.
@@ -37,7 +38,7 @@ def step(p, i):
     return tuple(int(y) + (j == i) for j, y in enumerate(p))
 
 
-def prices(faces):
+def prices(faces, allowed=None):
     """Integer part of the extra price from cubes with only one charged face."""
     used = Counter()
     boundaries = []
@@ -54,7 +55,9 @@ def prices(faces):
                 }
                 assert len(shell) == 6 and f in shell
                 shell.remove(f)
-                if shell.isdisjoint(faces):
+                if shell.isdisjoint(faces) and (
+                    allowed is None or all(allowed(m) for m in shell)
+                ):
                     used.update(shell)
                     boundaries.append((f, shell))
     result = Counter()
@@ -63,10 +66,16 @@ def prices(faces):
     return result
 
 
-def verify(ij, table, faces, p, q, rows, four_cells=False):
-    """S + sum(q_i r_i^2 - p_i c_i) >= returned constant. All coefficients are integers."""
-    assert len(ij) == 2 and len(set(ij)) == 2 and all(0 <= i < 4 for i in ij)
-    assert len(p) == len(q) == 4 and all(type(t) is int for t in p + q)
+def verify_words(links, signs, table, faces, p, q, rows, factor):
+    """Expand the rounded certificate against the actual sixteen paths at each link."""
+    assert len(signs) == len(links) and all(t in (1, -1) for t in signs)
+    assert all(
+        len(x) == 4
+        and all(type(j) is int and j % 2 == 0 and abs(j) <= 8 for j in x)
+        and 0 <= e < 4
+        for x, e in links
+    )
+    assert len(p) == len(q) == len(links) and all(type(t) is int for t in p + q)
     assert len(set(table.values())) == len(table) and all(
         type(x) is int and x > 0 for x in table.values()
     )
@@ -77,7 +86,6 @@ def verify(ij, table, faces, p, q, rows, four_cells=False):
         return (table[(*y, e)],)
 
     cnt = Counter()
-    factor = Counter() if four_cells else prices(faces)
     for a in set(faces):
         assert len(a) == 6 and all(type(x) is int for x in a)
         y, u, v = a[:4], a[4], a[5]
@@ -86,19 +94,13 @@ def verify(ij, table, faces, p, q, rows, four_cells=False):
         w2 = letter(y, v) + letter(step(y, v), u)
         cnt[()] += DEN + factor[a]
         cnt[loop(w1, w2)] -= DEN + factor[a]
-    i, j = ij
-    for b, (e, y) in enumerate(
-        zip(
-            (i, j, i, j),
-            (ORIGIN, step(step(ORIGIN, i), i), step(step(ORIGIN, j), j), ORIGIN),
-        )
-    ):
+    for b, (y, e) in enumerate(links):
         W = []
         for bits in product(range(2), repeat=4):
             t = tuple(u + v for u, v in zip(y, bits))
             W.append(letter(t, e) + letter(step(t, e), e))
         for w in W:
-            cnt[loop(w, ())] -= p[b] * SCALE * 16 * (1 if b != 3 else -1)
+            cnt[loop(w, ())] -= p[b] * SCALE * 16 * signs[b]
             for z in W:
                 cnt[loop(w, z)] += q[b] * SCALE
     n = 0
@@ -433,7 +435,7 @@ class Geometry:
                                 self.twin(p + r * A[l] + u * A[k], k, i, j, False)
 
 
-def optimize(g, lo, hi, weight, four_cells=False):
+def optimize(g, lo, hi, weight, *, signs, factor):
     """Propose multipliers using semidefinite relaxation. The values of
     the primal and dual objectives have no role in the certificate."""
     labels = {}
@@ -475,7 +477,7 @@ def optimize(g, lo, hi, weight, four_cells=False):
             t0 = -1 / (t + l)
             return add(
                 m,
-                aff(v, (-1 if i == 3 else 1) / 16.0, (-1 if i == 3 else 1)),
+                aff(v, signs[i] / 16.0, signs[i]),
                 aff(rr, t0 / 256, t0 * (1 + t * l)),
             )
 
@@ -488,7 +490,6 @@ def optimize(g, lo, hi, weight, four_cells=False):
                 sec(u),
             )
         )
-    factor = Counter() if four_cells else prices(g.faces)
     for f in sorted(g.faces):
         e = face(f)
         cuts.append(e)
@@ -536,8 +537,7 @@ def optimize(g, lo, hi, weight, four_cells=False):
     return p, q, squares(g.groups, sol.z[len(cuts) :])
 
 
-def attempt(ij, lower, upper, level, four_cells=False):
-    weight = (4, 4, 4, 4)
+def attempt(ij, lower, upper, level, four_cells=False, cut=False):
     g = Geometry(ij)
     g.core()
     core = g.faces.copy()
@@ -546,7 +546,6 @@ def attempt(ij, lower, upper, level, four_cells=False):
     if four_cells:
         # Auxiliary words outside the cells remain admissible in Gram
         # matrices. Only squares with all four vertices inside are charged.
-        weight = (3.79,) * 4
         g.faces = core
         a, b = ij
         for c in set(range(4)) - set(ij):
@@ -560,24 +559,81 @@ def attempt(ij, lower, upper, level, four_cells=False):
         g.layers([0, 0, 2, 2, 4][level], level >= 4)
         if level:
             g.tangents(level >= 3)
-    p, q, rows = optimize(
-        g, [v / 1000 for v in lower], [v / 1000 for v in upper], weight, four_cells
+    i, j = ij
+    links = [
+        (ORIGIN, i),
+        (step(step(ORIGIN, i), i), j),
+        (step(step(ORIGIN, j), j), i),
+        (ORIGIN, j),
+    ]
+    signs = (1, 1, 1, -1)
+    if cut:
+        assert four_cells
+        options = []
+        for c, s in product(range(4), (-1, 1)):
+
+            def inside(f, c=c, s=s):
+                return f[c] >= 0 if s < 0 else f[c] + (c in f[4:]) <= 1 + 2 * (c in ij)
+
+            assert all(inside(f) for f in g.faces)
+            options.append(prices(g.faces, inside))
+        factor = {f: min(o[f] for o in options) for f in g.faces}
+    else:
+        factor = Counter() if four_cells else prices(g.faces)
+    bound = checked(
+        g, links, signs, (379 if four_cells else 400,) * 4, lower, upper, factor
     )
-    value = verify(ij, g.table, g.faces, p, q, rows, four_cells)
+    target = 282 if cut else 265 if four_cells else 377
+    assert bound * 100 >= target * DEN, (ij, lower, upper, bound)
+    return bound
+
+
+def checked(g, links, signs, limits, lo, hi, factor):
+    p, q, rows = optimize(
+        g,
+        [x / 1000 for x in lo],
+        [x / 1000 for x in hi],
+        [x / 100 for x in limits],
+        signs=signs,
+        factor=factor,
+    )
+    value = verify_words(links, signs, g.table, g.faces, p, q, rows, factor)
+    bound = endpoints(value, p, q, lo, hi, limits)
+    print("verified lower bound in millionths", bound * 10**6 // DEN, flush=True)
+    return bound
+
+
+def cut_link(k, c, s):
+    """Test one link in an arbitrary coordinate half-space containing both endpoint cells."""
+    assert 0 <= k < 4 and 0 <= c < 4 and s in (-1, 1)
+
+    def contained(f):
+        return f[c] >= 0 if s < 0 else f[c] + (c in f[4:]) <= 1 + 2 * (c == k)
+
+    g = Geometry((k, (k + 1) % 4))
+    g.core()
+    g.sides()
+    g.raw = g.raw[:1]
+    g.faces = {f for f in g.faces if contained(f)}
+    bound = checked(g, [(ORIGIN, k)], [1], [0], [0], [450], prices(g.faces, contained))
+    assert 100 * bound >= 243 * DEN, (k, c, s, bound)
+    return bound
+
+
+def endpoints(value, p, q, lower, upper, limits):
     # The correction p*r-q*r^2 is increasing for q<0 and otherwise
     # concave. Its minimum is always at an endpoint.
-    assert type(value) is int and len(lower) == len(upper) == 4
+    assert type(value) is int and len(lower) == len(upper) == len(p) == len(q) == len(
+        limits
+    )
     assert all(type(v) is int for v in lower + upper)
-    limit = 379 if four_cells else 400
-    assert all(0 <= 100 * a <= SCALE * limit for a in p)
+    assert all(0 <= 100 * a <= SCALE * limit for a, limit in zip(p, limits))
     assert all(0 <= l <= u <= 1000 for l, u in zip(lower, upper))
     bound = value + sum(
         min(t * (a * 1000 - b * t) for t in (l, u))
         for a, b, l, u in zip(p, q, lower, upper)
     ) * (DEN // (SCALE * 10**6))
     assert type(bound) is int and DEN % (SCALE * 10**6) == 0
-    assert bound * 100 >= (265 if four_cells else 377) * DEN, (ij, lower, upper, bound)
-    print("verified lower bound in millionths", bound * 10**6 // DEN, flush=True)
     return bound
 
 
@@ -631,7 +687,14 @@ def main():
     parser.add_argument("--plane", choices=planes)
     parser.add_argument("--case", type=int)
     parser.add_argument("--cells", action="store_true")
+    parser.add_argument("--cut", action="store_true")
     args = parser.parse_args()
+    if args.cut:
+        args.cells = True
+        if not args.plane:
+            for k, c, s in product(range(4), range(4), (-1, 1)):
+                print("half-space", k, c, s, flush=True)
+                cut_link(k, c, s)
     if args.case is not None and not args.plane:
         parser.error("--case requires --plane")
     for ij in [planes[args.plane]] if args.plane else planes.values():
@@ -643,7 +706,7 @@ def main():
             if args.case is not None and k != args.case:
                 continue
             print("plane", ij, "case", k, a, b, flush=True)
-            attempt(ij, a, b, level, args.cells)
+            attempt(ij, a, b, level, args.cells, args.cut)
 
 
 if __name__ == "__main__":
