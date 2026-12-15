@@ -3,6 +3,7 @@ import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Measure.Portmanteau
 import Mettapedia.ProbabilityTheory.GeometricMomentRigidity
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
+import Mettapedia.QuantumTheory.YangMills.WilsonHolonomyMarginal
 import Mettapedia.QuantumTheory.YangMills.WilsonBianchi
 
 /-!
@@ -1559,6 +1560,493 @@ theorem concentration {n : ℕ → ℕ} {β z : ℕ → ℝ} {C K : ℝ}
       (Eventually.of_forall fun _ => zero_le) ?_
     filter_upwards [hz,h,hβ.eventually (eventually_gt_atTop 0)] with j hj he hp
     exact he.mismatch hp hC hj (hB j) (V j)
+
+
+open SU2WilsonAveragedClassical (softPenalty kernelCorrection kernelCorrection_le_log
+  sum_relativeKernelCost_eq_log_density relativeKernelCost_le relativeKernelCost_ge)
+open SU2WilsonAveragedFiniteEnergy (log_density_difference_le fieldChordDistance
+  fieldChordDistance_nonneg fieldChordDistance_self)
+open WilsonHolonomyMarginal (finePrice generatedCost_upper evaluation price price_le
+  log_coupled_le chord_symm PriceBound)
+
+/-- Exact classical energy of a two-step history with readout V. -/
+def energy (V : Field n) (U : Field (doubleIndex n))
+    (W : Field (doubleIndex (doubleIndex n))) :=
+  classicalAction 4 U W + 4*softPenalty V U
+
+def lastPrice (n : ℕ) (β : ℝ) :=
+  (Fintype.card (Link 4 n):ℝ)*kernelCorrection (4*β)
+
+def readoutPrice (n : ℕ) (β : ℝ) :=
+  finePrice (doubleIndex n) β + lastPrice n β + WilsonHolonomyMarginal.price (doubleIndex n) (117*β)
+
+lemma kernel_interval {β : ℝ} (hβ : 0 ≤ β) (V : Field n) (U : Field (doubleIndex n)) :
+    peaks n β - log (density n (4*β) (V,U)) - (4*β)*softPenalty V U ∈
+      Set.Icc (0:ℝ) (lastPrice n β) := by
+  have hs : 0 ≤ 4*β := by positivity
+  have hl := sum_le_sum (s := univ) (fun l _ =>
+    relativeKernelCost_ge hs (SU2WilsonAveragedPaths.norm_mean_le U l) (V l))
+  have hu := sum_le_sum (s := univ) (fun l _ =>
+    relativeKernelCost_le hs (SU2WilsonAveragedPaths.mean U l) (V l))
+  rw [← mul_sum,sum_relativeKernelCost_eq_log_density] at hl
+  rw [sum_relativeKernelCost_eq_log_density,sum_add_distrib,← mul_sum,sum_const,card_univ,
+    nsmul_eq_mul] at hu
+  unfold peaks lastPrice softPenalty
+  constructor <;> linarith only [hl,hu]
+
+lemma log_weight (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    (U : Field (doubleIndex n)) :
+    log (weight β z V H U) = log (coupledDensity (doubleIndex n) 4 β U) +
+      log (density n (4*β) (V,U)) + z*H U := by
+  change log (coupledDensity _ 4 β U * density n (4*β) (V,U) *
+    Real.exp ((1-(1-z))*H U)) = _
+  rw [Real.log_mul (mul_pos (coupled_pos β U) (density_pos _ _ _)).ne' (Real.exp_pos _).ne',
+    Real.log_mul (coupled_pos β U).ne' (density_pos _ _ _).ne',Real.log_exp,sub_sub_cancel]
+
+/-- Trial histories may have any concentration of the middle score.
+Only the downwards variation from that particular history is used. -/
+theorem trial_price {β z : ℝ} (hβ : 0 ≤ β) (V : Field n)
+    (H : C(Field (doubleIndex n),ℝ)) (U : Field (doubleIndex n))
+    (W : Field (doubleIndex (doubleIndex n)))
+    (hs : ∀ X, z*H U - z*H X ≤ 48*β * fieldChordDistance X U) :
+    overhead β z V H ≤ β * energy V U W - z*H U + readoutPrice n β := by
+  have he := evaluation U (117*β) (weight β z V H).continuous (weight_pos β z V H) (by
+    intro X
+    have hc := log_coupled_le hβ U X
+    rw [chord_symm U X] at hc
+    have hd := log_density_difference_le (show 0 ≤ 4*β by positivity) V V U X
+    rw [fieldChordDistance_self,mul_zero,add_zero,chord_symm U X] at hd
+    rw [log_weight,log_weight]
+    linarith only [hc,(abs_le.mp hd).2,hs X])
+  rw [log_weight] at he
+  have hu := generatedCost_upper hβ U W
+  change peaks (doubleIndex n) β - log (coupledDensity _ 4 β U) ≤ _ at hu
+  unfold overhead energy readoutPrice
+  linarith only [hu,(kernel_interval hβ V U).2,he]
+
+theorem overhead_lower {β z c : ℝ} (hβ : 0 ≤ β) (V : Field n)
+    (H : C(Field (doubleIndex n),ℝ))
+    (hl : ∀ U W, c ≤ β * energy V U W - z*H U) : c ≤ overhead β z V H := by
+  have hu : (∫ U, weight β z V H U) ≤ Real.exp (peaks (doubleIndex n) β + peaks n β - c) := by
+    refine (integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun
+      volume (weight β z V H).continuous) (integrable_const (Real.exp (peaks (doubleIndex n) β + peaks n β - c))) ?_).trans ?_
+    case refine_2 => simp
+    intro U
+    have he := generatedCost_lower hβ U (L := c + z * H U - 4*β*softPenalty V U) (by
+      intro W
+      have h := hl U W
+      unfold energy at h
+      linarith only [h])
+    change c + z*H U - 4*β*softPenalty V U ≤
+      peaks (doubleIndex n) β - log (coupledDensity _ 4 β U) at he
+    rw [← log_le_log_iff (weight_pos β z V H U) (Real.exp_pos _),Real.log_exp,log_weight]
+    linarith only [he,(kernel_interval hβ V U).1]
+  rw [← log_le_log_iff (WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H))
+    (Real.exp_pos _),Real.log_exp] at hu
+  unfold overhead
+  linarith only [hu]
+
+
+theorem readoutPrice_le (n : ℕ) {β : ℝ} (hβ : 1 ≤ β) :
+    readoutPrice n β ≤ (357/32 + 561/8*log (117*β)) * ((doubleIndex (doubleIndex n):ℝ)+3)^4 := by
+  have ha := WilsonHolonomyMarginal.price_le (doubleIndex (doubleIndex n))
+    (show 1 ≤ 71*β by linarith)
+  have hc := WilsonHolonomyMarginal.price_le (doubleIndex n) (show 1 ≤ 117*β by linarith)
+  have hk := kernelCorrection_le_log (show 1 ≤ 4*β by linarith)
+  have h₁ := Real.log_le_log (show 0 < 71*β by linarith) (show 71*β ≤ 117*β by linarith)
+  have h₂ := Real.log_le_log (show 0 < 4*β by linarith) (show 4*β ≤ 117*β by linarith)
+  have hx (m : ℕ) := mul_le_mul_of_nonneg_left (hk.trans
+    (add_le_add_right (mul_le_mul_of_nonneg_left h₂ (by norm_num)) _))
+    (Nat.cast_nonneg (α := ℝ) (Fintype.card (Link 4 m)))
+  have ht := ha.trans (mul_le_mul_of_nonneg_left
+    (add_le_add_right (mul_le_mul_of_nonneg_left h₁ (by norm_num)) _) (by positivity))
+  refine (add_le_add (add_le_add (add_le_add ht (hx (doubleIndex n))) (hx n)) hc).trans_eq ?_
+  simp only [WilsonHolonomyMarginal.link_count,doubleIndex]
+  push_cast
+  ring
+
+theorem readoutPrice_window {r β : ℝ} (hr : 1 ≤ r)
+    (hn : (doubleIndex (doubleIndex n):ℝ)+3 ≤ r^4) (hβ : r^18 ≤ β) :
+    readoutPrice n β ≤ 1280/r * β := by
+  have hr' : 0 < r := by linarith
+  have h₁ : 1 ≤ β := (one_le_pow₀ hr).trans hβ
+  have hp : 0 < β := by linarith
+  refine (readoutPrice_le n h₁).trans ?_
+  have hv : 1 ≤ β/r^18 := (one_le_div (by positivity)).mpr hβ
+  have hu : 1 ≤ r * (β/r^18) := one_le_mul_of_one_le_of_one_le hr hv
+  have hw := WilsonHolonomyMarginal.log_window (a := 117) (by norm_num) (by norm_num) hr hβ
+  calc
+    _ ≤ 1280*r*(β/r^18) * (r^4)^4 := mul_le_mul
+      (by linarith only [hu,hw]) (pow_le_pow_left₀ (by positivity) hn _)
+      (by positivity) (by positivity)
+    _ = _ := by field_simp
+
+
+lemma axis_energy (l : Link 4 n) (a : Frame) (g t : ℝ) :
+    energy (axis l a g t) 1 1 ≤ 2*(g*t)^2 := by
+  have he : classicalAction 4 (1 : Field (doubleIndex n)) 1 = 0 := by
+    simp [classicalAction,SU2WilsonAveragedLimit.softPenalty_one,SU2WilsonAveragedLimit.action_one]
+  rw [energy,he,zero_add,softPenalty,sum_eq_single l]
+  · rw [SU2WilsonAveragedLimit.mean_one,SU2WilsonAveragedClassical.pairing_one,norm_one]
+    simp only [axis,WilsonOrderedLie.rotateLink,ite_true,Pi.one_apply,mul_one,
+      WilsonKernelOutputResponse.quaternion_flow,Quaternion.re_add,Quaternion.re_smul,
+      WilsonKernelOutputResponse.generator_re,Quaternion.re_one,smul_eq_mul,mul_zero,add_zero]
+    linarith only [Real.one_sub_sq_div_two_le_cos (x := g*t)]
+  · intro j _ hj
+    rw [SU2WilsonAveragedLimit.mean_one,SU2WilsonAveragedClassical.pairing_one,norm_one]
+    simp [axis,WilsonOrderedLie.rotateLink,hj,quaternion_one]
+  · simp
+
+theorem overhead_axis {β z g t : ℝ} (hβ : 0 ≤ β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (l : Link 4 n) (a : Frame) (H : C(Field (doubleIndex n),ℝ))
+    (hf : ∀ X, -(48*β*fieldChordDistance X 1) ≤ H X) (h0 : H 1 = 0) :
+    overhead β z (axis l a g t) H ≤ 2*β*(g*t)^2 + readoutPrice n β := by
+  refine (trial_price hβ _ _ 1 1 ?_).trans ?_
+  · intro X
+    rw [h0,mul_zero,zero_sub,← mul_neg]
+    have hm : -H X ≤ 48*β*fieldChordDistance X 1 := neg_le.mp (hf X)
+    refine (mul_le_mul_of_nonneg_left hm hz.1).trans ?_
+    · exact mul_le_of_le_one_left
+        (mul_nonneg (by positivity) (fieldChordDistance_nonneg _ _)) hz.2
+  · rw [h0,mul_zero,sub_zero]
+    linarith only [mul_le_mul_of_nonneg_left (axis_energy l a g t) hβ]
+
+def scores (β : ℝ) (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) :=
+  value β (fun p => WilsonHolonomyMarginal.remainder β p (P p)) A
+
+theorem scores_overhead {β z g t : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (l : Link 4 n) (a : Frame) (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n))
+    (hP : ∀ p ∈ A, PriceBound β (P p)) :
+    overhead β z (axis l a g t) (scores β P A) ≤ 2*β*(g*t)^2 + readoutPrice n β := by
+  have hh (X : Field (doubleIndex n)) := WilsonHolonomyMarginal.value_abs hβ P A hP X
+  refine overhead_axis hβ.le hz l a _ (fun X => (abs_le.mp (hh X)).1) ?_
+  have h := hh 1
+  rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at h
+  exact h
+
+
+/-- The subtracted polynomial and the one-face small-angle comparison
+are the only score inputs. -/
+structure RegularScores (β : ℝ) (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) : Prop where
+  bounded : ∀ p ∈ A, PriceBound β (P p)
+  regular : ∀ p ∈ A, ∀ y ∈ Set.Icc (0:ℝ) (13/10),
+    WilsonHolonomyMarginal.remainder β p (P p) (β*y) / β ≤ y/40
+
+theorem RegularScores.separation {β m : ℝ} (hβ : 0 < β) {P : Face n → C(ℝ,ℝ)}
+    {A : Finset (Face n)} (h : RegularScores β P A) (hm : (A.card:ℝ) ≤ m) :
+    Separation β (m*128*24) (scores β P A) (activated A) := by
+  refine separation_of_face_bounds (by norm_num : (0:ℝ) ≤ 128) _ _ hm ?_
+  intro p hp y hy
+  have he := WilsonHolonomyMarginal.square_bound hβ p (P p)
+    (show y ∈ Set.Icc (0:ℝ) 2 from ⟨hy.1,by linarith only [hy.2]⟩) (h.bounded p hp y
+      ⟨hy.1,by linarith only [hy.2]⟩)
+  exact ⟨h.regular p hp y hy,by linarith only [he]⟩
+
+theorem RegularScores.absolute {β m : ℝ} (hβ : 0 < β) {P : Face n → C(ℝ,ℝ)}
+    {A : Finset (Face n)} (h : RegularScores β P A) (hm : (A.card:ℝ) ≤ m)
+    (U : Field (doubleIndex n)) : |scores β P A U / β| ≤ 16*m := by
+  change |(∑ p ∈ A, WilsonHolonomyMarginal.remainder β p (P p) (β*plaquetteAction p U)) / β| ≤ _
+  rw [sum_div]
+  refine (abs_sum_le_sum_abs _ _).trans ?_
+  calc
+    _ ≤ ∑ _p ∈ A, (16:ℝ) := by
+      refine sum_le_sum (fun p hp => ?_)
+      have hy : plaquetteAction p U ∈ Set.Icc (0:ℝ) 2 := by
+        rw [plaquetteAction_apply]
+        exact potential_bounds _
+      have he := WilsonHolonomyMarginal.square_bound hβ p (P p) hy (h.bounded p hp _ hy)
+      rw [abs_le]
+      apply abs_le_of_sq_le_sq' <;> linarith only [he,hy.2]
+    _ ≤ _ := by rw [sum_const,nsmul_eq_mul]; linarith only [hm]
+
+/-- Every thermal readout in the growing window has a limiting score
+support gap. All signs of the large-angle residual are allowed. -/
+theorem scores_concentration {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m : ℝ}
+    (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ᶠ j in atTop, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m) (t : ℝ) :
+    let H j := scores (β j) (P j) (A j)
+    Concentrates (16*m) (13/480) (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j) t) ∧
+    Tendsto (fun j => tilted (β j) (z j) (axis (l j) (a j) (g j) t) (H j)
+      (symmDiff (activated (A j)) {U | 13/960 < H j U / β j})) atTop (𝓝 0) := by
+  let H j := scores (β j) (P j) (A j)
+  refine concentration (C := m*128*24) (fun j => axis (l j) (a j) (g j) t) H
+    (fun j => activated (A j)) (by positivity) hβ hz ?_ ?_ (fun _ => activated_measurable _) ?_
+  · filter_upwards [hp,hβ.eventually (eventually_gt_atTop 0)] with j hj hb U
+    exact (le_abs_self _).trans (hj.1.absolute hb hj.2 U)
+  · filter_upwards [hp,hβ.eventually (eventually_gt_atTop 0)] with j hj hb
+    exact hj.1.separation hb hj.2
+  intro ε hε
+  have he : Tendsto (fun j => 2*(g j*t)^2 + 1280/r j) atTop (𝓝 0) := by
+    simpa using (((hg.mul_const t).pow 2).const_mul 2).add
+      (tendsto_const_nhds.div_atTop hr (a := (1280:ℝ)))
+  filter_upwards [hp,hw,hβ.eventually (eventually_gt_atTop 0),hr.eventually
+    (eventually_ge_atTop 1),hz,he.eventually (gt_mem_nhds hε)] with j hj hw' hb hr' hz' he'
+  have hu := scores_overhead (g := g j) (t := t) hb hz' (l j) (a j) _ _ hj.1.bounded
+  exact hu.trans (by linarith only [readoutPrice_window hr' hw'.1 hw'.2,
+    mul_le_mul_of_nonneg_right he'.le hb.le])
+
+
+/-- The order-four subtraction can be anisotropic. Only its Lipschitz
+cost on the physical interval is used for trial fields. -/
+def Subtraction (β : ℝ) (P : C(ℝ,ℝ)) :=
+  ∀ x ∈ Set.Icc (0:ℝ) 2, ∀ y ∈ Set.Icc (0:ℝ) 2, |P (β*x) - P (β*y)| ≤ 4*β*|x-y|
+
+private theorem score_upper {β : ℝ} (hβ : 0 < β) (p : Face n) (P : C(ℝ,ℝ))
+    (hP : Subtraction β P) (U X : Field (doubleIndex n)) :
+    WilsonHolonomyMarginal.remainder β p P (β*plaquetteAction p U) -
+      WilsonHolonomyMarginal.remainder β p P (β*plaquetteAction p X) ≤
+      8*β*∑ i, SU2WilsonAveragedFiniteEnergy.fieldChord X U (StrongCouplingCrossing.linkAt p i) := by
+  let f := WilsonHolonomyMarginal.loop p
+  have ha := WilsonHolonomyMarginal.log_mass_le hβ.le p (f X) (f U)
+  have hc := SU2WilsonAveragedFiniteEnergy.potential_difference_le (f X) (f U)
+  have hd := SU2WilsonAveragedFiniteEnergy.norm_holonomy_difference_le
+    (fun i => X (StrongCouplingCrossing.linkAt p i)) (fun i => U (StrongCouplingCrossing.linkAt p i))
+  have he := (abs_le.mp (hP _ (potential_bounds (f X)) _ (potential_bounds (f U)))).2
+  have h₁ : ‖quaternion (f X)-quaternion (f U)‖ ≤
+      ∑ i, SU2WilsonAveragedFiniteEnergy.fieldChord X U (StrongCouplingCrossing.linkAt p i) := hd
+  simp only [WilsonHolonomyMarginal.remainder,ContinuousMap.sub_apply,
+    WilsonHolonomyMarginal.radial_loop hβ.ne']
+  rw [plaquetteAction_apply,plaquetteAction_apply]
+  change (WilsonHolonomyMarginal.action β p (f U) - P (β*potential (f U))) -
+    (WilsonHolonomyMarginal.action β p (f X) - P (β*potential (f X))) ≤ _
+  unfold WilsonHolonomyMarginal.action
+  linarith only [ha,he,mul_le_mul_of_nonneg_left hc hβ.le,mul_le_mul_of_nonneg_left h₁ hβ.le]
+
+theorem scores_trial {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1) (V : Field n)
+    (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) (hP : ∀ p ∈ A, Subtraction β (P p))
+    (U : Field (doubleIndex n)) (W : Field (doubleIndex (doubleIndex n))) :
+    overhead β z V (scores β P A) ≤
+      β * energy V U W - z * scores β P A U + readoutPrice n β := by
+  apply trial_price hβ.le
+  intro X
+  have hs := sum_le_sum (s := A) (fun p hp => score_upper hβ p (P p) (hP p hp) U X)
+  rw [sum_sub_distrib,← mul_sum] at hs
+  have hc := sum_le_sum_of_subset_of_nonneg (f := fun p : Face n =>
+    ∑ i, SU2WilsonAveragedFiniteEnergy.fieldChord X U (StrongCouplingCrossing.linkAt p i))
+    (subset_univ A) (fun _ _ _ => sum_nonneg fun _ _ =>
+      SU2WilsonAveragedFiniteEnergy.fieldChord_nonneg _ _ _)
+  rw [SU2WilsonAveragedCurvature.sum_linkAt_total] at hc
+  change _ ≤ 6 * fieldChordDistance X U at hc
+  rw [← mul_sub]
+  have hw : scores β P A U - scores β P A X ≤ 48*β*fieldChordDistance X U :=
+    hs.trans (by linarith only [mul_le_mul_of_nonneg_left hc hβ.le])
+  exact (mul_le_mul_of_nonneg_left hw hz.1).trans (mul_le_of_le_one_left
+    (mul_nonneg (by positivity) (fieldChordDistance_nonneg _ _)) hz.2)
+
+
+lemma continuous_tilted (β : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :
+    Continuous (fun z => (tilted β z V H).real B) := by
+  let f (z : ℝ) U := weight β z V H U
+  have hc : Continuous (Function.uncurry f) := by
+    change Continuous (fun p : ℝ × Field (doubleIndex n) =>
+      posterior β V p.2 * Real.exp ((1-(1-p.1)) * H p.2))
+    fun_prop
+  have hg (μ : Measure (Field (doubleIndex n))) [IsFiniteMeasure μ] :
+      Continuous (fun z => ∫ U, f z U ∂μ) := by
+    simpa only [Measure.restrict_univ] using
+      continuous_parametric_integral_of_continuous (μ := μ) (f := f) hc isCompact_univ
+  refine ((hg (volume.restrict B)).div (hg volume)
+    (fun z => (WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)).ne')).congr ?_
+  intro z
+  have hp := WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)
+  have he : Continuous (fun U => f z U) := (weight β z V H).continuous
+  have hi : Integrable (fun U => f z U / (∫ X, f z X)) (volume.restrict B) :=
+    (he.div_const _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hn : 0 ≤ᵐ[volume.restrict B] fun U => f z U / (∫ X, f z X) :=
+    Eventually.of_forall fun U => (div_pos (weight_pos β z V H U) hp).le
+  rw [Measure.real,tilted,normalizedLaw,withDensity_apply _ hB]
+  change ((∫ U in B, f z U)/(∫ U, f z U)) =
+    (∫⁻ U in B, ENNReal.ofReal (f z U/(∫ U, f z U))).toReal
+  rw [← ofReal_integral_eq_lintegral_ofReal hi hn, ENNReal.toReal_ofReal (integral_nonneg_of_ae hn),
+    integral_div]
+
+private theorem less_half {μ : Measure (Field (doubleIndex n))} {B : Set (Field (doubleIndex n))}
+    {a : ℝ} (h : μ B ≤ ENNReal.ofReal (Real.exp a)) (ha : a ≤ -1) :
+    μ.real B < 1/2 := by
+  have hh := ENNReal.toReal_mono ENNReal.ofReal_ne_top h
+  rw [ENNReal.toReal_ofReal (Real.exp_pos _).le] at hh
+  refine hh.trans_lt ((Real.exp_le_exp.mpr ha).trans_lt ?_)
+  rw [Real.exp_neg,← one_div,div_lt_div_iff₀ (Real.exp_pos _) (by norm_num)]
+  linarith only [Real.exp_one_gt_d9]
+
+/-- Crossing a probability level is a finite-volume statement. The
+subtracted vacuum and kinetic terms play no role in this criterion. -/
+theorem coexistence {β z₀ z₁ c : ℝ} (hβ : 0 ≤ β) (hz : z₀ ≤ z₁)
+    (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B)
+    (h₀ : overhead β z₀ V H ≤ β*c-1)
+    (h₁ : overhead β z₁ V H ≤ -1)
+    (hbig : ∀ U ∈ B, ∀ W, β*c + z₀*H U ≤ β * classicalAction 4 U W)
+    (hsmall : ∀ U ∉ B, ∀ W, z₁*H U ≤ β * classicalAction 4 U W) :
+    ∃ z ∈ Set.Ioo z₀ z₁, (tilted β z V H).real B = 1/2 := by
+  have hL := less_half (event_bound hβ V H hB hbig) (by linarith only [h₀])
+  have hR := less_half (event_bound (z := z₁) (c := 0) hβ V H hB.compl
+    (fun U hu W => by simpa only [mul_zero,zero_add] using hsmall U hu W)) (by
+      simpa only [mul_zero,sub_zero] using h₁)
+  rw [probReal_compl_eq_one_sub hB] at hR
+  exact intermediate_value_Ioo hz (continuous_tilted β V H hB).continuousOn
+    (show (1/2:ℝ) ∈ Set.Ioo ((tilted β z₀ V H).real B) ((tilted β z₁ V H).real B)
+      from ⟨hL,by linarith only [hR]⟩)
+
+
+/-- The window has slack at both ends. The hypotheses on the isolated
+trial concern only its classical energy and the measured scores.
+The global price bound is used solely at the low tilt. -/
+theorem six_transition {β : ℝ} (hβ : 0 < β) (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n))
+    (hP : RegularScores β P A) (hlip : ∀ p ∈ A, Subtraction β (P p))
+    (hsize : readoutPrice n β + 1 ≤ β/10000)
+    (hjoint : ∀ X Y, scores β P A X ≤ 127/10 * β * classicalAction 4 X Y)
+    (U : Field (doubleIndex n)) (W : Field (doubleIndex (doubleIndex n)))
+    (htrial : energy 1 U W ≤ 6981586/1000000)
+    (hh : 6*(1177/1000)*β ≤ scores β P A U) :
+    ∃ z ∈ Set.Ioo (785/10000:ℝ) (9888/10000),
+      (tilted β z 1 (scores β P A)).real (activated A) = 1/2 := by
+  have hs := hP.separation hβ (m := (A.card:ℝ)) le_rfl
+  have ho : overhead β (785/10000) 1 (scores β P A) ≤ readoutPrice n β := by
+    refine (trial_price hβ.le _ _ 1 1 ?_).trans ?_
+    · intro X
+      have hw := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded X
+      have hx := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded 1
+      rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at hx
+      change scores β P A 1 = 0 at hx
+      change |scores β P A X| ≤ _ at hw
+      linarith only [hx,(abs_le.mp hw).1,(abs_le.mp hw).2]
+    · have h₀ : energy (1 : Field n) 1 1 = 0 := by
+        simp [energy,classicalAction,SU2WilsonAveragedLimit.softPenalty_one,
+          SU2WilsonAveragedLimit.action_one]
+      have hx := WilsonHolonomyMarginal.value_abs hβ P A hP.bounded 1
+      rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at hx
+      change scores β P A 1 = 0 at hx
+      rw [h₀,hx,mul_zero,mul_zero,sub_zero,zero_add]
+  refine coexistence (c := 1/10000) hβ.le (by norm_num) _ _ (activated_measurable A)
+    (by linarith only [ho,hsize]) ?_ ?_ ?_
+  · have hu := scores_trial hβ (by norm_num : (9888/10000:ℝ) ∈ Set.Icc (0:ℝ) 1)
+      1 P A hlip U W
+    linarith only [hu,hsize,hβ,hh,mul_le_mul_of_nonneg_left htrial hβ.le]
+  · intro X hX Y
+    linarith only [hβ,hjoint X Y,mul_le_mul_of_nonneg_left (hs.large X hX Y) hβ.le]
+  · intro X hX Y
+    have hc := (SU2WilsonAssembly.ScaleTwo.totalAction_nonneg _ _).trans
+      (SU2WilsonAveragedClassical.action_le_classicalAction (by norm_num : (0:ℝ) ≤ 4) X Y)
+    have ht := (div_le_iff₀ hβ).mp (hs.small X hX Y)
+    linarith only [ht,mul_nonneg hβ.le hc]
+
+
+lemma event_vacuum_le (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :
+    |(tilted β z V H).real B + (law β z V H : Measure ℝ).real (Set.Iic (13/960)) - 1| ≤
+      (tilted β z V H).real (symmDiff B {U | 13/960 < H U / β}) := by
+  let S := {U | 13/960 < H U / β}
+  have hs : MeasurableSet S := measurableSet_lt (by fun_prop) (by fun_prop)
+  have he : (law β z V H : Measure ℝ).real (Set.Iic (13/960)) = (tilted β z V H).real Sᶜ := by
+    change ((tilted β z V H).map (fun U => H U / β)).real _ = _
+    rw [Measure.real,Measure.map_apply (by fun_prop) measurableSet_Iic,Measure.real]
+    congr 2
+    ext U
+    simp [S]
+  rw [he,probReal_compl_eq_one_sub hs,show ∀ x y : ℝ, x + (1-y) - 1 = x-y by intros;ring]
+  exact abs_measureReal_sub_le_measureReal_symmDiff hB.nullMeasurableSet hs.nullMeasurableSet
+
+/-- Eliminate the need to choose a limiting law. A nonzero vacuum
+fraction at zero readout forces the same fraction at every readout. -/
+theorem vacuum_stability {K δ q : ℝ} (hK : 0 < K) (hδ : 0 < δ) (hq : 0 < q)
+    (n : ℕ → ℕ) (β g z : ℕ → ℝ) (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+    (A : ∀ j, Finset (Face (n j)))
+    (H : ∀ j, Finset (Face (n j)) → C(Field (doubleIndex (n j)),ℝ))
+    (hg : Tendsto g atTop (𝓝[≠] 0))
+    (hscore : ∀ j U, |H j (A j) U / β j| ≤ K)
+    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) :
+    let ν (u : ℝ) (j : ℕ) := probe (l j) (a j) (g j) (β j) (z j) (H j (A j)) u
+    (∀ u ∈ Set.Icc (0:ℝ) 1, Concentrates K δ (ν u)) →
+    Tendsto (fun j => (ν 0 j : Measure ℝ).real (Set.Iic (δ/2))) atTop (𝓝 q) →
+    ∀ t ∈ Set.Icc (0:ℝ) 1, Tendsto (fun j => (ν t j : Measure ℝ).real (Set.Iic (δ/2))) atTop (𝓝 q) := by
+  intro ν hgap h0 t ht
+  obtain ⟨C,hC,hmem⟩ := compact_laws K
+  apply tendsto_of_subseq_tendsto
+  intro φ hφ
+  obtain ⟨μ,_,ψ,hψ,hμ⟩ := hC.tendsto_subseq (x := ν 0 ∘ φ)
+    (fun j => hmem _ _ _ _ (hscore (φ j)))
+  let σ := φ ∘ ψ
+  have hσ : Tendsto σ atTop atTop := hφ.comp hψ.tendsto_atTop
+  have hv := law_stability hK hδ (n ∘ σ) (β ∘ σ) (g ∘ σ) (z ∘ σ)
+    (fun j => l (σ j)) (a ∘ σ) (fun j => A (σ j)) (fun j => H (σ j)) μ (hg.comp hσ)
+    (fun j => hscore (σ j))
+    (fun s hs => by
+      obtain ⟨ε,he,hb⟩ := hprice s hs
+      exact ⟨ε ∘ σ,he.comp hσ,hσ.eventually hb⟩)
+    (fun u hu ε he => (hgap u hu ε he).comp hσ)
+    (by
+      refine ⟨ENNReal.ofReal (q/2),ENNReal.ofReal_pos.mpr (by positivity),?_⟩
+      filter_upwards [(h0.comp hσ).eventually (lt_mem_nhds (half_lt_self hq))] with j hj
+      have hh := ENNReal.ofReal_le_ofReal hj.le
+      simp only [Function.comp_def,Measure.real,ENNReal.ofReal_toReal (measure_ne_top _ _)] at hh
+      exact hh)
+    hμ
+  have hv' (u : ℝ) (hu : u ∈ Set.Icc (0:ℝ) 1) :
+      Tendsto (fun j => (ν u (σ j) : Measure ℝ).real (Set.Iic (δ/2))) atTop
+        (𝓝 ((μ : Measure ℝ).real {0})) :=
+    (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp (hv u hu).2
+  have he := tendsto_nhds_unique (h0.comp hσ) (hv' 0 ⟨le_rfl,zero_le_one⟩)
+  rw [he]
+  exact ⟨ψ,hv' t ht⟩
+
+
+/-- The probability consequence of projected smallness at an interior
+transition. Uniformity is needed only at tilts z + s/β, s nonpositive.
+No volume limit for the kinetic coefficient is assumed. -/
+theorem activation_stability {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q : ℝ}
+    (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝[≠] 0))
+    (hβ : Tendsto β atTop atTop) (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
+    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (scores (β j) (P j))) (g j) (ε j))
+    (hq : q < 1)
+    (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
+      (activated (A j))) atTop (𝓝 q)) (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    Tendsto (fun j => (tilted (β j) (z j) (axis (l j) (a j) (g j) t)
+      (scores (β j) (P j) (A j))).real (activated (A j))) atTop (𝓝 q) := by
+  let H j := scores (β j) (P j)
+  let V (u : ℝ) j := axis (l j) (a j) (g j) u
+  let ν (u : ℝ) j := law (β j) (z j) (V u j) (H j (A j))
+  let p (u : ℝ) j := (tilted (β j) (z j) (V u j) (H j (A j))).real (activated (A j))
+  let w (u : ℝ) j := (ν u j : Measure ℝ).real (Set.Iic (13/960))
+  have hs := scores_concentration l a A P hm hr (tendsto_nhdsWithin_iff.mp hg).1
+    hβ hw hz (Eventually.of_forall fun j => ⟨(hp j).1,(hp j).2.1⟩)
+  have he (u : ℝ) : Tendsto (fun j => p u j + w u j) atTop (𝓝 1) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have h := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp (hs u).2
+    rw [ENNReal.toReal_zero] at h
+    exact squeeze_zero (fun _ => norm_nonneg _) (fun j => by
+      rw [Real.norm_eq_abs]
+      exact event_vacuum_le (β j) (z j) (V u j) (H j (A j)) (activated_measurable _)) h
+  have hp0 : Tendsto (p 0) atTop (𝓝 q) := by
+    simpa only [p,V,H,axis,mul_zero,WilsonOrderedLie.rotateLink_zero] using h₀
+  have hw0 : Tendsto (w 0) atTop (𝓝 (1-q)) := by
+    simpa only [add_sub_cancel_left] using (he 0).sub hp0
+  have hw' : Tendsto (w t) atTop (𝓝 (1-q)) := by
+    have hh := vacuum_stability (K := 16*m) (δ := 13/480) (by positivity) (by norm_num)
+      (sub_pos.mpr hq) n β g z l a A H hg
+      (fun j => (hp j).1.absolute (hp j).2.2 (hp j).2.1) hprice
+      (fun u _ => (hs u).1)
+    unfold w at hw0 ⊢
+    rw [show (13/960:ℝ) = 13/480/2 by norm_num] at hw0 ⊢
+    exact hh hw0 t ht
+  have h := (he t).sub hw'
+  simp only [add_sub_cancel_right,sub_sub_cancel] at h
+  exact h
 
 end Readout
 
