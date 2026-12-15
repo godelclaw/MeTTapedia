@@ -829,4 +829,77 @@ theorem terminal_gauge {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
 
 end TerminalGauge
 
+
+section Unmarked
+
+/-- A region of fixed positive conditional mass cannot give a cheaper
+exponent than the limiting readout. The lower estimate is obtained by
+taking both signs of a change of variables on this region. -/
+theorem conditional_reserve {p κ Q : ℝ} (hp : 0 < p)
+    (h : ∀ t : ℝ, 0 < t → p * Real.exp (-2*t^2*Q) ≤ Real.exp (-κ*t^2)) :
+    κ/2 ≤ Q := by
+  by_contra! hq
+  obtain ⟨t,ht,ht'⟩ : ∃ t : ℝ, 0 < t ∧ -Real.log p / (κ-2*Q) < t^2 := by
+    obtain ⟨t,ht⟩ := exists_gt (max 1 (-Real.log p / (κ-2*Q)))
+    exact ⟨t,by linarith only [(le_max_left _ _).trans_lt ht],
+      lt_of_lt_of_le ((le_max_right _ _).trans_lt ht)
+        (by nlinarith only [(le_max_left _ _).trans_lt ht])⟩
+  have hh := Real.log_le_log (mul_pos hp (Real.exp_pos _)) (h t ht)
+  rw [Real.log_mul hp.ne' (Real.exp_pos _).ne',Real.log_exp,Real.log_exp] at hh
+  rw [div_lt_iff₀ (by linarith only [hq] : 0 < κ-2*Q)] at ht'
+  linarith only [ht',hh]
+
+/-- An unmarked crossing in a pair of identical paths. A rotation
+in a tangent direction orthogonal to the imaginary part of the word
+has readout speed 1/8. -/
+theorem free_crossing {R D : ℝ} (hd : D ∈ Set.Icc (651/1000:ℝ) 1)
+    (h : ∀ x : ℝ, 651/1000 < R*x^2 + (D-x/8)^2/D) :
+    29/1000 < R := by
+  by_contra! hr
+  have hp : 0 < D := by linarith only [hd.1]
+  have hx := h (14/5)
+  rw [← sub_lt_iff_lt_add',lt_div_iff₀ hp] at hx
+  nlinarith only [hx,hd.1,hd.2,mul_nonneg (sub_nonneg.mpr hr) hp.le,
+    mul_nonneg (sub_nonneg.mpr hd.1) (sub_nonneg.mpr hd.2)]
+
+/-- Evaluating the variation on a singular direction of the crossing
+map. Here w is the adjoint applied to the unit readout direction u. -/
+theorem crossing_response {F G : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (B : F →ₗ[ℝ] G) (w : F) (u : G)
+    {D v κ Λ : ℝ} (hd : 0 < D) (hw : ‖w‖^2 = Λ) (hu : ‖u‖ = 1)
+    (hb : B w = Λ • u)
+    (h : ∀ x : F, κ ≤ ‖x‖^2 + ‖(D*v) • u - B x‖^2 / D) :
+    κ ≤ v^2 * D^2 / (D+Λ) := by
+  have hl : 0 ≤ Λ := hw ▸ sq_nonneg _
+  have hp : 0 < D+Λ := by linarith only [hd,hl]
+  refine (h ((D*v/(D+Λ)) • w)).trans ?_
+  rw [map_smul,hb,smul_smul,← sub_smul,norm_smul,norm_smul,
+    Real.norm_eq_abs, Real.norm_eq_abs,hu,mul_one,mul_pow,hw,sq_abs,sq_abs]
+  exact le_of_eq (by field_simp; ring)
+
+/-- N free path pairs, with the path deficits charged to the
+arithmetic mean. The bound is uniform over the readout direction. -/
+theorem neighbor_weight {D N Λ : ℝ} (hd : D ∈ Set.Icc (651/1000:ℝ) 1)
+    (hn : 0 ≤ N) (hl : 0 ≤ Λ) (hb : N-16*(1-D) ≤ 64*Λ) :
+    D^2/(D+Λ) ≤ 64/(64+N) := by
+  rw [div_le_div_iff₀ (by linarith only [hd.1,hl]) (by linarith only [hn])]
+  nlinarith only [hb,mul_nonneg (sub_nonneg.mpr hd.2)
+    (show 0 ≤ D-1/4 by linarith only [hd.1]),
+    mul_nonneg hn (show 0 ≤ 1-D^2 by nlinarith only [hd.1,hd.2])]
+
+/-- Eight free pairs on the selected temporal link. The maximum
+eigenvalue is bounded below using one third of the trace. -/
+theorem six_pressure {D Λ : ℝ} (hd : 651/1000 ≤ D)
+    (hl : 2 + D^2 ≤ 24*Λ)
+    (h : 10709/20000 < (41/50)^2 * D^2 / (D+Λ) + (9/50)^2 * (2885/1000)) :
+    7505/10000 < D := by
+  by_contra! hu
+  rw [← sub_lt_iff_lt_add, lt_div_iff₀ (by nlinarith only [hd,hl,sq_nonneg D] :
+    0 < D+Λ)] at h
+  nlinarith only [h,hd,hu,hl,mul_nonneg (sub_nonneg.mpr hu) (sub_nonneg.mpr hd)]
+
+end Unmarked
+
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior

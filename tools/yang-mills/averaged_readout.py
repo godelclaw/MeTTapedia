@@ -4,6 +4,7 @@ The two small linear solves and the sine transform only suggest test vectors.
 The inequalities use integer differences, integer translates and exact sums.
 """
 
+from fractions import Fraction
 from itertools import combinations
 
 import numpy as np
@@ -146,6 +147,25 @@ def main():
     assert 0 < 1000 * r < 3009 * t * t
     print("site difference, energy off the selected edge", t, r)
     print("gauge upper bound in millionths", 10**6 * r // t**2 + 1)
+
+
+    # Put the tested link on axis three. In a six-face configuration
+    # at most two of the crossing links for the incoming edge on each
+    # axis are marked. Use this weaker count also on the defect axis.
+    v = v.swapaxes(0, 3)
+    assert int(diff(v, 3)[3, 3, 3, 3]) == t
+    weighted = Fraction()
+    for i in AXES:
+        d = diff(v, i)
+        a = [3] * 4
+        a[i] -= 1
+        back = int(d[tuple(a)]) ** 2
+        rest = square(d) - back - (t**2 if i == 3 else 0)
+        free = 2**i
+        weighted += Fraction(64 * rest, 64 + free)
+        weighted += Fraction(64 * back, 64 + max(0, free - 2))
+    assert weighted < Fraction(2885, 1000) * t**2
+    print("weighted gauge bound in millionths", 10**6 * weighted // t**2 + 1)
 
 
 if __name__ == "__main__":
