@@ -984,7 +984,6 @@ theorem six_pressure {D Λ : ℝ} (hd : 651/1000 ≤ D)
 
 end Unmarked
 
-
 namespace Readout
 
 open MeasureTheory WilsonDyadicGeometry SU2WilsonAveragedBlock WilsonSignedPatch
@@ -1007,11 +1006,17 @@ lemma weight_pos (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :
 def logChange (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) : ℝ :=
   -Real.log ((∫ U, weight β z V H U) / ∫ U, posterior β V U)
 
+def tilted (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :=
+  normalizedLaw volume (weight β z V H)
+
+instance tilted_probability (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :
+    IsProbabilityMeasure (tilted β z V H) :=
+  isProbabilityMeasure_normalizedLaw volume _ (weight_pos β z V H)
+
 /-- Law of the intensive score under the normalized, tilted second posterior. -/
 def law (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) : ProbabilityMeasure ℝ :=
   ProbabilityMeasure.map
-    (⟨normalizedLaw volume (weight β z V H),
-      isProbabilityMeasure_normalizedLaw volume _ (weight_pos β z V H)⟩ :
+    (⟨tilted β z V H, tilted_probability β z V H⟩ :
       ProbabilityMeasure (Field (doubleIndex n)))
     (f := fun U => H U / β) (by fun_prop)
 
@@ -1354,6 +1359,207 @@ theorem law_stability {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ)
         fun e he => (hgap _ (hu k hk) e he).comp hσ
       exact hh.support (hr k)
   exact ⟨φ,by simpa only [huN,he,hz,σ,Function.comp_def] using hr N⟩
+
+open WilsonCollectiveResponse (peaks generatedCost_lower kernel_peak coupled_pos)
+open SU2WilsonAveragedClassical (classicalAction)
+
+/-- Logarithmic cost of the normalizer relative to the reference
+kernel peaks. No independence of the two blocking steps is assumed. -/
+def overhead (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ)) :=
+  peaks (doubleIndex n) β + peaks n β - Real.log (∫ U, weight β z V H U)
+
+/-- Transfer a deterministic price on every fine lift of a bad
+event to a probability under the actual tilted conditional law. -/
+theorem event_bound {β z c : ℝ} (hβ : 0 ≤ β) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
+    {S : Set (Field (doubleIndex n))} (hS : MeasurableSet S)
+    (h : ∀ U ∈ S, ∀ W, β*c + z*H U ≤ β * classicalAction 4 U W) :
+    tilted β z V H S ≤ ENNReal.ofReal (Real.exp (overhead β z V H - β*c)) := by
+  let L := Real.exp (overhead β z V H - β*c)
+  rw [tilted,normalizedLaw,withDensity_apply _ hS]
+  refine (setLIntegral_mono' (g := fun _ => ENNReal.ofReal L) hS ?_).trans ?_
+  case refine_2 =>
+    rw [setLIntegral_const]
+    exact mul_le_of_le_one_right' prob_le_one
+  intro U hU
+  have hc := generatedCost_lower hβ U (h U hU)
+  change β*c + z*H U ≤ peaks (doubleIndex n) β - Real.log (coupledDensity _ 4 β U) at hc
+  have hp := kernel_peak hβ V U
+  rw [← Real.log_le_log_iff (density_pos _ _ _) (exp_pos _),Real.log_exp] at hp
+  have hn := WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)
+  apply ENNReal.ofReal_le_ofReal
+  rw [← Real.log_le_log_iff (div_pos (weight_pos β z V H U) hn) (exp_pos _),
+    Real.log_exp, Real.log_div (weight_pos β z V H U).ne' hn.ne']
+  change Real.log (coupledDensity _ 4 β U * density n (4*β) (V,U) *
+    Real.exp ((1-(1-z))*H U)) - _ ≤ _
+  rw [Real.log_mul (mul_pos (coupled_pos β U) (density_pos _ _ _)).ne' (exp_pos _).ne',
+    Real.log_mul (coupled_pos β U).ne' (density_pos _ _ _).ne',Real.log_exp]
+  unfold overhead
+  linarith only [hc,hp]
+
+/-- At threshold 1.3 the joint factor 35.75 gives energy at least
+2/55. On the complement the soft cap costs at most 143/160 of the
+classical energy. The square bound is only needed there. -/
+structure Separation (β C : ℝ) (H : C(Field (doubleIndex n),ℝ))
+    (B : Set (Field (doubleIndex n))) : Prop where
+  large : ∀ U ∈ B, ∀ W, 2/55 ≤ classicalAction 4 U W
+  small : ∀ U ∉ B, ∀ W, H U / β ≤ 143/160 * classicalAction 4 U W
+  square : ∀ U ∉ B, ∀ W, (H U / β)^2 ≤ C * classicalAction 4 U W
+
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction plaquetteAction_apply)
+
+def activated (A : Finset (Face n)) :=
+  {U : Field (doubleIndex n) | ∃ p ∈ A, 13/10 < plaquetteAction p U}
+
+lemma activated_measurable (A : Finset (Face n)) : MeasurableSet (activated A) := by
+  simp only [activated,Set.ofPred_exists, Set.ofPred_and]
+  exact MeasurableSet.iUnion fun p => MeasurableSet.inter
+    (by by_cases hp : p ∈ A <;> simp [hp])
+    (measurableSet_lt measurable_const (plaquetteAction p).continuous.measurable)
+
+/-- A facewise square envelope and the regular-chart upper bound
+suffice for the actual simultaneous score. Only one joint energy
+estimate is charged, including when several marks share a link. -/
+theorem separation_of_face_bounds {β L m : ℝ} (hL : 0 ≤ L)
+    (F : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) (hm : (A.card : ℝ) ≤ m)
+    (hcost : ∀ (U : Field (doubleIndex n)) (W : Field (doubleIndex (doubleIndex n))),
+      ∑ p ∈ A, plaquetteAction p U ≤ 143/4 * classicalAction 4 U W)
+    (hf : ∀ p ∈ A, ∀ y ∈ Set.Icc (0:ℝ) (13/10),
+      F p (β*y) / β ≤ y/40 ∧ (F p (β*y) / β)^2 ≤ L * y) :
+    Separation β (m * L * (143/4)) (value β F A) (activated A) := by
+  have hn (U : Field (doubleIndex n)) (p : Face n) : 0 ≤ plaquetteAction p U := by
+    rw [plaquetteAction_apply]
+    exact (potential_bounds _).1
+  have he (U : Field (doubleIndex n)) (hu : U ∉ activated A) (p : Face n) (hp : p ∈ A) :=
+    hf p hp _ ⟨hn U p,le_of_not_gt fun h => hu ⟨p,hp,h⟩⟩
+  have hsum (U : Field (doubleIndex n)) :
+      value β F A U / β = ∑ p ∈ A, F p (β*plaquetteAction p U) / β :=
+    sum_div A _ β
+  constructor
+  · intro U hu W
+    obtain ⟨p,hp,h⟩ := hu
+    have h' := (single_le_sum (f := fun q => plaquetteAction q U)
+      (fun q _ => hn U q) hp).trans (hcost U W)
+    linarith only [h,h']
+  · intro U hu W
+    rw [hsum]
+    have h := sum_le_sum (s := A) (fun p hp => (he U hu p hp).1)
+    rw [← sum_div A _ (40:ℝ)] at h
+    linarith only [h,hcost U W]
+  · intro U hu W
+    rw [hsum]
+    have h := sum_le_sum (s := A) (fun p hp => (he U hu p hp).2)
+    rw [← mul_sum] at h
+    refine (sq_sum_le_card_mul_sum_sq (s:=A) (f:=fun p => F p (β*plaquetteAction p U)/β)).trans ?_
+    have hm' := (Nat.cast_nonneg A.card).trans hm
+    calc
+      _ ≤ m * (L * (143/4 * classicalAction 4 U W)) := mul_le_mul hm
+        (h.trans (mul_le_mul_of_nonneg_left (hcost U W) hL))
+        (sum_nonneg fun _ _ => sq_nonneg _) hm'
+      _ = _ := by ring
+
+def clearance (C ε : ℝ) := min (1/55) (17/160 * (ε^2 / C))
+
+theorem clearance_pos {C ε : ℝ} (hC : 0 < C) (hε : 0 < ε) : 0 < clearance C ε :=
+  lt_min (by norm_num) (by positivity)
+
+theorem Separation.energy {β C z ε : ℝ} {H : C(Field (doubleIndex n),ℝ)}
+    {B : Set (Field (doubleIndex n))} (h : Separation β C H B)
+    (hβ : 0 < β) (hC : 0 < C) (hz : z ∈ Set.Icc (0:ℝ) 1) (hε : 0 < ε)
+    (U : Field (doubleIndex n))
+    (hu : (U ∈ B → H U / β ≤ 1/55) ∧ (U ∉ B → ε ≤ |H U / β|))
+    (W : Field (doubleIndex (doubleIndex n))) :
+    β * clearance C ε + z * H U ≤ β * classicalAction 4 U W := by
+  rw [show β * clearance C ε + z * H U = β * (clearance C ε + z * (H U / β)) from
+    by field_simp]
+  apply mul_le_mul_of_nonneg_left _ hβ.le
+  by_cases hb : U ∈ B
+  · have hl := (mul_le_mul_of_nonneg_left (hu.1 hb) hz.1).trans
+      (mul_le_of_le_one_left (by norm_num : (0:ℝ) ≤ 1/55) hz.2)
+    exact (add_le_add (min_le_left _ _) hl).trans (by linarith only [h.large U hb W])
+  · have hc : ε^2 / C ≤ classicalAction 4 U W := by
+      rw [div_le_iff₀ hC,mul_comm]
+      have hq := pow_le_pow_left₀ hε.le (hu.2 hb) 2
+      rw [sq_abs] at hq
+      exact hq.trans (h.square U hb W)
+    have h0 := le_trans (by positivity : 0 ≤ ε^2 / C) hc
+    have hl := (mul_le_mul_of_nonneg_left (h.small U hb W) hz.1).trans
+      (mul_le_of_le_one_left (by positivity : 0 ≤ 143/160*classicalAction 4 U W) hz.2)
+    exact (add_le_add (min_le_right _ _) hl).trans (by linarith only [hc])
+
+theorem Separation.gap {β z C K ε : ℝ} {H : C(Field (doubleIndex n),ℝ)}
+    {B : Set (Field (doubleIndex n))} (h : Separation β C H B)
+    (hβ : 0 < β) (hC : 0 < C) (hz : z ∈ Set.Icc (0:ℝ) 1) (hε : 0 < ε)
+    (hk : ∀ U, H U / β ≤ K) (V : Field n) :
+    (law β z V H : Measure ℝ) (Set.Icc (-ε) ε ∪ Set.Icc (1/55) K)ᶜ ≤
+      ENNReal.ofReal (Real.exp (overhead β z V H - β * clearance C ε)) := by
+  let S := (Set.Icc (-ε) ε ∪ Set.Icc (1/55) K)ᶜ
+  have hs : MeasurableSet S := (measurableSet_Icc.union measurableSet_Icc).compl
+  have hm : Measurable (fun U => H U / β) := by fun_prop
+  change (tilted β z V H).map (fun U => H U / β) S ≤ _
+  rw [Measure.map_apply hm hs]
+  apply event_bound hβ.le V H (hm hs)
+  intro U hu
+  have ho : H U / β ∉ Set.Icc (-ε) ε ∪ Set.Icc (1/55) K := hu
+  exact h.energy hβ hC hz hε U
+    ⟨fun _ => le_of_not_gt fun h' => ho (Or.inr ⟨h'.le,hk U⟩),
+     fun _ => le_of_not_gt fun h' => ho (Or.inl (abs_le.mp h'.le))⟩
+
+theorem Separation.mismatch {β z C : ℝ} {H : C(Field (doubleIndex n),ℝ)}
+    {B : Set (Field (doubleIndex n))} (h : Separation β C H B)
+    (hβ : 0 < β) (hC : 0 < C) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (hB : MeasurableSet B) (V : Field n) :
+    tilted β z V H (symmDiff B {U | 1/110 < H U / β}) ≤
+      ENNReal.ofReal (Real.exp (overhead β z V H - β * clearance C (1/110))) := by
+  have hs : MeasurableSet {U | 1/110 < H U / β} := measurableSet_lt (by fun_prop) (by fun_prop)
+  rw [Set.symmDiff_def]
+  apply event_bound hβ.le V H ((hB.diff hs).union (hs.diff hB))
+  intro U hu
+  apply h.energy hβ hC hz (by norm_num) U
+  rcases hu with hu | hu
+  · have hl : H U / β ≤ 1/110 := not_lt.mp hu.2
+    exact ⟨fun _ => by linarith only [hl],fun hm => (hm hu.1).elim⟩
+  · exact ⟨fun hm => (hu.2 hm).elim,fun _ => le_trans
+      (show 1/110 ≤ H U / β from le_of_lt hu.1) (le_abs_self _)⟩
+
+private lemma exp_limit {β a : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
+    (hβ : Tendsto β atTop atTop)
+    (ha : ∀ ε > (0:ℝ), ∀ᶠ j in atTop, a j ≤ ε * β j) :
+    Tendsto (fun j => ENNReal.ofReal (Real.exp (a j - β j*c))) atTop (𝓝 0) := by
+  have h : Tendsto (fun j => a j - β j*c) atTop atBot := by
+    refine tendsto_atBot_mono' _ ?_ (tendsto_neg_atTop_atBot.comp
+      (hβ.const_mul_atTop (half_pos hc)))
+    filter_upwards [ha (c/2) (half_pos hc)] with j hj
+    change a j - β j*c ≤ -(c/2 * β j)
+    linarith only [hj]
+  simpa only [ENNReal.ofReal_zero,Function.comp_def] using ENNReal.tendsto_ofReal (Real.tendsto_exp_atBot.comp h)
+
+/-- The only volume-dependent estimate needed here is that the
+logarithmic overhead is sublinear in the inverse temperature.
+The event can vary with the volume. -/
+theorem concentration {n : ℕ → ℕ} {β z : ℕ → ℝ} {C K : ℝ}
+    (V : ∀ j, Field (n j)) (H : ∀ j, C(Field (doubleIndex (n j)),ℝ))
+    (B : ∀ j, Set (Field (doubleIndex (n j)))) (hC : 0 < C)
+    (hβ : Tendsto β atTop atTop)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hk : ∀ᶠ j in atTop, ∀ U, H j U / β j ≤ K)
+    (h : ∀ᶠ j in atTop, Separation (β j) C (H j) (B j))
+    (hB : ∀ j, MeasurableSet (B j))
+    (ha : ∀ ε > (0:ℝ), ∀ᶠ j in atTop,
+      overhead (β j) (z j) (V j) (H j) ≤ ε * β j) :
+    Concentrates K (1/55) (fun j => law (β j) (z j) (V j) (H j)) ∧
+    Tendsto (fun j => tilted (β j) (z j) (V j) (H j)
+      (symmDiff (B j) {U | 1/110 < H j U / β j})) atTop (𝓝 0) := by
+  constructor
+  · intro ε hε
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (exp_limit (clearance_pos hC hε) hβ ha) (Eventually.of_forall fun _ => zero_le) ?_
+    filter_upwards [hz,h,hk,hβ.eventually (eventually_gt_atTop 0)] with j hj he hs hp
+    exact he.gap hp hC hj hε hs (V j)
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (exp_limit (clearance_pos hC (by norm_num : (0:ℝ) < 1/110)) hβ ha)
+      (Eventually.of_forall fun _ => zero_le) ?_
+    filter_upwards [hz,h,hβ.eventually (eventually_gt_atTop 0)] with j hj he hp
+    exact he.mismatch hp hC hj (hB j) (V j)
 
 end Readout
 
