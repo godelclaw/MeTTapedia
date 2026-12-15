@@ -2358,6 +2358,42 @@ lemma gauge_readout (β z : ℝ) (A : Finset (Face n)) (P : Face n → C(ℝ,ℝ
   rw [tilted_real _ _ _ _ ha,tilted_real _ _ _ _ ha,h ha he,hw]
   exact ⟨rfl, by unfold ratio; rw [h ha.compl (fun F U => not_congr (he F U))]⟩
 
+/-- Redistributed readouts preserve the activated fraction when
+the connected projection is small through the activation layer. -/
+theorem gauge_activation {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q : ℝ}
+    (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame) (f : ∀ j, Site 4 (n j) → ℝ)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hb : ∀ j, β j * g j^2 = 1)
+    (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
+    (hprice : ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+    (hq : q ∈ Set.Ioo (0:ℝ) 1)
+    (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
+      (activated (A j))) atTop (𝓝 q)) :
+    ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j => (tilted (β j) (z j)
+      (rotated (redistribute (l j) (f j)) (a j) (g j) t)
+      (scores (β j) (P j) (A j))).real (activated (A j))) atTop (𝓝 q) := by
+  intro t ht
+  obtain ⟨σ,hσ,he⟩ : ∃ σ : ℝ, |σ| = 1 ∧ σ * |t| = t := by
+    rcases le_total 0 t with h|h
+    · exact ⟨1,abs_one,by simp [abs_of_nonneg h]⟩
+    · exact ⟨-1,by norm_num,by simp [abs_of_nonpos h]⟩
+  have hu : Tendsto (fun j => σ*g j) atTop (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨by simpa using hg.const_mul σ,?_⟩
+    exact Eventually.of_forall fun j => mul_ne_zero (by intro h; simp [h] at hσ)
+      (by intro h; have h' := hb j; simp [h] at h')
+  refine (activation_stability l a A P hm hr hu hβ hw hz hp (hprice σ hσ) hq.2 h₀
+    |t| ⟨abs_nonneg _,abs_le.mpr ht⟩).congr' (Eventually.of_forall fun j => ?_)
+  dsimp only
+  rw [(gauge_readout (β j) (z j) (A j) (P j) (l j) (f j) (a j) (g j) t).1]
+  unfold axis
+  rw [mul_right_comm σ,he,mul_comm t]
+
 /-- The gauge support test for the normalized Wilson law with its actual
 one-plaquette remainders. The Gaussian comparison is used only on the
 complement of activation, and only at the original single-link readout.
@@ -2387,21 +2423,7 @@ theorem gauge_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ C 
   refine conditional_stiffness n β g z (fun j => scores (β j) (P j) (A j))
     (fun j => activated (A j)) a (fun j => redistribute (l j) (f j)) hq hk hg hb hc
     (fun j => activated_measurable (A j)) h₀ ?_ ?_
-  · intro t ht
-    obtain ⟨σ,hσ,he⟩ : ∃ σ : ℝ, |σ| = 1 ∧ σ * |t| = t := by
-      rcases le_total 0 t with h|h
-      · exact ⟨1,abs_one,by simp [abs_of_nonneg h]⟩
-      · exact ⟨-1,by norm_num,by simp [abs_of_nonpos h]⟩
-    have hu : Tendsto (fun j => σ*g j) atTop (𝓝[≠] 0) := by
-      refine tendsto_nhdsWithin_iff.mpr ⟨by simpa using hg.const_mul σ,?_⟩
-      exact Eventually.of_forall fun j => mul_ne_zero (by intro h; simp [h] at hσ)
-        (by intro h; have h' := hb j; simp [h] at h')
-    refine (activation_stability l a A P hm hr hu hβ hw hz hp (hprice σ hσ) hq.2 h₀
-      |t| ⟨abs_nonneg _,abs_le.mpr ht⟩).congr' (Eventually.of_forall fun j => ?_)
-    dsimp only
-    rw [(gauge_readout (β j) (z j) (A j) (P j) (l j) (f j) (a j) (g j) t).1]
-    unfold axis
-    rw [mul_right_comm σ,he,mul_comm t]
+  · exact gauge_activation l a f A P hm hr hg hβ hb hw hz hp hprice hq h₀
   · intro t ht
     exact (hcomp t ht).congr' (Eventually.of_forall fun j =>
       (gauge_readout (β j) (z j) (A j) (P j) (l j) (f j) (a j) (g j) t).2.symm)

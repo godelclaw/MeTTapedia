@@ -1153,6 +1153,247 @@ theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
 
 end Variation
 
+
+namespace Endpoints
+
+/-- A two-site redistribution is enough to get inside the region
+where the normalized kernel expansion applies. -/
+def siteTest (l : Link 4 n) (x : Site 4 n) :=
+  if x = l.1 then -(9:ℝ)/100 else if x = l.1 + step l.2 then 9/100 else 0
+
+def count (l : Link 4 n) (x : Site 4 n) :=
+  (if x = l.1 then (1:ℝ) else 0) + if x = l.1 + step l.2 then 1 else 0
+
+def incidence (l i : Link 4 n) := count l i.1 + count l (i.1 + step i.2)
+
+lemma adjacent (x : Site 4 n) (i : Fin 4) : x + step i ≠ x := by
+  have : Fact (1 < n+3) := ⟨by omega⟩
+  intro h
+  have hh := congrFun h i
+  simp [step] at hh
+
+lemma backward (x : Site 4 n) (i j : Fin 4) : x + step i + step j ≠ x := by
+  have : Fact (1 < n+3) := ⟨by omega⟩
+  intro h
+  have hh := congrFun h i
+  by_cases hi : i = j
+  · have h₂ : (↑(2:ℕ) : ZMod (n+3)) = 0 := by
+      have h' : (1:ZMod (n+3))+1=0 := by simpa [step,hi,add_assoc] using hh
+      simpa only [one_add_one_eq_two,Nat.cast_ofNat] using h'
+    exact (Nat.not_dvd_of_pos_of_lt (by decide : 0 < 2) (by omega : 2 < n+3))
+      ((ZMod.natCast_eq_zero_iff _ _).mp h₂)
+  · simp [step,hi] at hh
+
+lemma unique_step (x : Site 4 n) {i j : Fin 4} (h : x + step i = x + step j) : i = j := by
+  have : Fact (1 < n+3) := ⟨by omega⟩
+  by_contra he
+  have hh := congrFun h i
+  simp [step,he] at hh
+
+lemma counts (l : Link 4 n) : ∑ i, incidence l i = 16 := by
+  have ht : ∑ x, count l x = 2 := by simp [count,sum_add_distrib]; norm_num
+  have hs (i : Fin 4) : ∑ x, count l (x + step i) = 2 :=
+    (Equiv.sum_comp (Equiv.addRight (step i)) (count l)).trans ht
+  simp only [Fintype.sum_prod_type_right,incidence,sum_add_distrib,ht,hs]
+  norm_num
+
+lemma at_source (l : Link 4 n) :
+    redistribute l (siteTest l) l = 41/50 ∧ incidence l l = 2 := by
+  have he : (step l.2 : Site 4 n) ≠ 0 := by simpa using adjacent (0 : Site 4 n) l.2
+  norm_num [redistribute,siteTest,incidence,count,he]
+
+lemma off_source (l i : Link 4 n) (hi : i ≠ l) :
+    (redistribute l (siteTest l) i)^2 = (9/100)^2 * incidence l i := by
+  have ha := adjacent i.1 i.2
+  have hb := adjacent l.1 l.2
+  have hc := backward l.1 l.2 i.2
+  have hd : i.1 = l.1 → i.1 + step i.2 ≠ l.1 + step l.2 :=
+    fun hu hv => hi (Prod.ext hu (unique_step _ (hu ▸ hv)))
+  unfold redistribute siteTest incidence count
+  simp only [hi,↓reduceIte]
+  split_ifs <;> first | norm_num1; done | solve_by_elim | grind
+
+
+lemma off_square (l : Link 4 n) :
+    ∑ i ∈ univ.erase l, (redistribute l (siteTest l) i)^2 = 14*(9/100)^2 := by
+  have he := counts l
+  rw [← add_sum_erase _ _ (mem_univ l),(at_source l).2] at he
+  rw [sum_congr rfl (fun i hi => off_source l i (mem_erase.mp hi).1),← mul_sum]
+  linarith only [he]
+
+lemma readout_reserve (l : Link 4 n) :
+    rotationBound (redistribute l (siteTest l)) ≤ 4 := by
+  let v := redistribute l (siteTest l)
+  have he : ∑ i, (v i)^2 ≤ 1 := by
+    dsimp [v]
+    rw [← add_sum_erase _ _ (mem_univ l),(at_source l).1,off_square]
+    norm_num
+  have hu (i) : |v i| ≤ 1 := by
+    have hh := (single_le_sum (f := fun i => (v i)^2) (fun _ _ => sq_nonneg _) (mem_univ i)).trans he
+    nlinarith only [hh,sq_abs (v i)]
+  refine le_trans ?_ (mul_le_of_le_one_right (by norm_num : (0:ℝ) ≤ 4) he)
+  rw [mul_sum]
+  refine sum_le_sum fun i _ => ?_
+  have h₃ : |v i|^3 ≤ (v i)^2 := by
+    rw [pow_succ,sq_abs]
+    exact mul_le_of_le_one_right (sq_nonneg _) (hu i)
+  have h₄ : |v i|^4 ≤ (v i)^2 := by rw [pow_succ]; exact (mul_le_of_le_one_right
+    (by positivity : 0 ≤ |v i|^3) (hu i)).trans h₃
+  change 2*v i^2 + |v i|^3 + |v i|^4 ≤ 4*v i^2
+  linarith only [h₃,h₄]
+
+theorem cutoff (l : Link 4 n) (U : Field (doubleIndex n))
+    (h : (mean U l).re ≤ 31/50) : stiffness (redistribute l (siteTest l)) U ≤ 1061/1000 := by
+  let v := redistribute l (siteTest l)
+  have hu : ∑ i ∈ univ.erase l, 2*v i^2 * pairing 1 (mean U i) ≤ 2*(14*(9/100)^2) := by
+    rw [← off_square l, mul_sum]
+    exact sum_le_sum fun i _ => mul_le_of_le_one_right (by positivity)
+      (abs_le.mp ((abs_pairing_le 1 _).trans (norm_mean_le U i))).2
+  unfold stiffness
+  rw [←add_sum_erase _ _ (mem_univ l),(at_source l).1,pairing_real]
+  dsimp only [v] at hu
+  linarith only [h,hu]
+
+end Endpoints
+
+
+namespace Transverse
+
+def basis (i : Fin 3) : ℍ :=
+  ⟨0,if i=0 then 1 else 0,if i=1 then 1 else 0,if i.val=2 then 1 else 0⟩
+
+lemma basis_norm (i : Fin 3) : ‖basis i‖ = 1 := by
+  have he : ‖basis i‖*‖basis i‖ = 1 := by
+    rw [← Quaternion.normSq_eq_norm_mul_self,Quaternion.normSq_def']
+    fin_cases i <;> norm_num [basis]
+  nlinarith only [he,norm_nonneg (basis i)]
+
+def color (i : Fin 3) : Frame :=
+  ⟨⟨matrix (basis i),matrix_mem _ (basis_norm i)⟩,by
+    rw [scalar_eq_quaternion_re]
+    have he : quaternion ⟨matrix (basis i),matrix_mem _ (basis_norm i)⟩ = basis i :=
+      matrix_injective (matrix_quaternion _)
+    rw [he]
+    fin_cases i <;> rfl⟩
+
+lemma color_pair (i : Fin 3) (q : ℍ) :
+    tangentPair (color i) q 1 = ⟪basis i,q⟫_ℝ := by
+  have he : generator (color i) = basis i := matrix_injective (matrix_quaternion _)
+  rw [tangentPair,quaternion_one,mul_one,he]
+
+lemma transverse (q : ℍ) :
+    ‖q - q.re • (1:ℍ)‖ ≤ ∑ i, |tangentPair (color i) q 1| := by
+  let f i := tangentPair (color i) q 1
+  have hm : ‖q-q.re • (1:ℍ)‖^2=(f 0)^2+(f 1)^2+(f 2)^2 := by
+    rw [← real_inner_self_eq_norm_sq,Quaternion.inner_def]
+    simp only [f,color_pair,Quaternion.inner_def,Quaternion.re_mul]
+    simp [basis]
+    ring
+  change _ ≤ ∑ i, |f i|
+  rw [Fin.sum_univ_three]
+  nlinarith only [hm,sq_abs (f 0),sq_abs (f 1),sq_abs (f 2),
+    mul_nonneg (abs_nonneg (f 0)) (abs_nonneg (f 1)),
+    mul_nonneg (abs_nonneg (f 0)) (abs_nonneg (f 2)),
+    mul_nonneg (abs_nonneg (f 1)) (abs_nonneg (f 2)),
+    show 0 ≤ |f 0| + |f 1| + |f 2| by positivity]
+
+lemma axis_error (z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (a : Frame) (l : Link 4 n)
+    {g t β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1) (ht : |t| ≤ 1) (U : Field (doubleIndex n)) :
+    t*(4/g*tangentPair a (mean U l) 1) ≤ 6 + logRatio β z H (axis l a g t) U := by
+  let v (i : Link 4 n) := if i=l then (1:ℝ) else 0
+  have hc : current v a g U = 4/g*tangentPair a (mean U l) 1 := by
+    simp [current,v,mul_ite,ite_mul]
+  have hr : rotationBound v = 4 := by
+    unfold rotationBound
+    rw [sum_eq_single_of_mem l (mem_univ _)]
+    · norm_num [v]
+    · exact fun i _ hi => by simp [v,hi]
+  have hs : stiffness v U ≤ 2 := by
+    have hu := (abs_le.mp ((abs_pairing_le 1 _).trans (norm_mean_le U l))).2
+    simpa [stiffness,v,ite_pow,mul_ite,ite_mul] using mul_le_mul_of_nonneg_left hu
+      (show (0:ℝ) ≤ 2 by norm_num)
+  have he : rotated v a g t = axis l a g t := by
+    funext i
+    by_cases h : i=l <;> simp [rotated,v,axis,WilsonOrderedLie.rotateLink,h]
+  have h := (abs_le.mp (rotation_error z H a v hb hg ht U)).2
+  rw [he,hc,hr] at h
+  have h₁ : t^2 ≤ 1 := by simpa using pow_le_pow_left₀ (abs_nonneg t) ht 2
+  linarith only [h,hg,h₁,mul_le_mul_of_nonneg_left hs (sq_nonneg t)]
+
+
+lemma current_dominated (z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (a : Frame) (l : Link 4 n)
+    {g β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1) (U : Field (doubleIndex n)) :
+    4*|tangentPair a (mean U l) 1| ≤
+      |g| * Real.exp 6 * (Real.exp (logRatio β z H (axis l a g 1) U) +
+        Real.exp (logRatio β z H (axis l a g (-1)) U)) := by
+  let X := 4/g*tangentPair a (mean U l) 1
+  have hn : g ≠ 0 := by intro he; simp [he] at hb
+  have he : |g| * |X| = 4*|tangentPair a (mean U l) 1| := by
+    rw [← abs_mul,show g*X = 4*tangentPair a (mean U l) 1 by unfold X;field_simp,
+      abs_mul,abs_of_pos (by norm_num : (0:ℝ)<4)]
+  rw [← he,mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+  have he' : |X| ≤ Real.exp |X| := by linarith only [Real.add_one_le_exp |X|]
+  refine he'.trans ?_
+  rcases le_total 0 X with h|h
+  · rw [abs_of_nonneg h,mul_add]
+    refine le_add_of_le_of_nonneg ?_ (by positivity)
+    rw [← exp_add]
+    exact exp_le_exp.mpr (by simpa only [X,one_mul] using axis_error z H a l hb hg (by norm_num : |(1:ℝ)| ≤ 1) U)
+  · rw [abs_of_nonpos h,mul_add]
+    refine le_add_of_nonneg_of_le (by positivity) ?_
+    rw [← exp_add]
+    exact exp_le_exp.mpr (by simpa only [X,neg_one_mul] using axis_error z H a l hb hg (by norm_num : |(-1:ℝ)| ≤ 1) U)
+
+
+def distance (l : Link 4 n) (w : History n) :=
+  ‖mean w.1 l - (mean w.1 l).re • (1:ℍ)‖
+
+theorem transverse_tail (z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (B : Set (Field (doubleIndex n)))
+    (l : Link 4 n) {g β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1)
+    (hr : ∀ i : Fin 3, ∀ t : ℝ, |t| = 1 → ratio β z H B (axis l (color i) g t) ≤ 2) :
+    (phase β z H B).real {w | √|g|/2 ≤ distance l w} ≤ 6*Real.exp 6*√|g| := by
+  let μ := phase β z H B
+  let f (i : Fin 3) (t : ℝ) (w : History n) :=
+    Real.exp (shiftedLog β z H (axis l (color i) g t) 1 w)
+  have hi (i t) : Integrable (f i t) μ :=
+    (continuous_shiftedLog _ _ _ _ _).rexp.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hu (i t) (ht : |t| = 1) : (∫ w, f i t w ∂μ) ≤ 2 :=
+    (phase_ratio _ _ _ _ _).trans_le (hr i t ht)
+  let F (i : Fin 3) w := |g| * Real.exp 6 * (f i 1 w + f i (-1) w)
+  have hF (i) : Integrable (F i) μ := ((hi i 1).add (hi i (-1))).const_mul _
+  have he (i) : (∫ w, F i w ∂μ) ≤ |g| * Real.exp 6 * 4 := by
+    unfold F
+    rw [integral_const_mul,integral_add (hi _ _) (hi _ _)]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hu i 1 abs_one,hu i (-1) (by norm_num)]) (by positivity)
+  have hm : Continuous (distance l) := by
+    have hc := (SU2WilsonAveragedPaths.continuous_mean l).comp
+      (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
+    exact (hc.sub ((Quaternion.continuous_re.comp hc).smul continuous_const)).norm
+  have hh : Integrable (distance l) μ :=
+    hm.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hd : 0 ≤ᵐ[μ] distance l := Eventually.of_forall fun _ => norm_nonneg _
+  have hq : 4*(∫ w, distance l w ∂μ) ≤ 3*(|g| * Real.exp 6 * 4) := by
+    rw [←integral_const_mul]
+    refine (integral_mono (hh.const_mul 4) (integrable_finsetSum univ (fun i _ => hF i)) ?_).trans ?_
+    · intro w
+      refine (mul_le_mul_of_nonneg_left (transverse (mean w.1 l)) (by norm_num : (0:ℝ)≤4)).trans ?_
+      rw [mul_sum]
+      exact sum_le_sum fun i _ => by
+        unfold F f
+        rw [shiftedLog_one,shiftedLog_one]
+        exact current_dominated z H (color i) l hb hg w.1
+    · rw [integral_finsetSum univ (fun i _ => hF i)]
+      simpa only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] using
+        sum_le_sum (s := univ) (fun i _ => he i)
+  have hp : 0 < √|g| := Real.sqrt_pos.mpr (abs_pos.mpr (by intro h; simp [h] at hb))
+  apply le_of_mul_le_mul_left _ hp
+  rw [←mul_assoc,mul_comm (√|g|) (6*Real.exp 6),mul_assoc,← sq,Real.sq_sqrt (abs_nonneg _)]
+  linarith only [hq,mul_meas_ge_le_integral_of_nonneg hd hh (√|g|/2)]
+
+end Transverse
+
 end Readout
 
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
