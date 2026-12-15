@@ -1469,6 +1469,12 @@ lemma axis_cutoff {n : ℕ → ℕ} (β g z : ℕ → ℝ) (hg : Tendsto g atTop
     exact (hj' i).le
 
 
+/-- A motion test also requires a regular output mean on the
+chosen link. All three conditions concern the same joint field. -/
+def rejected (d : Variation n) (l : Link 4 n) (g γ : ℝ) : Set (History n) :=
+  {w | d.quadratic w ≤ γ} ∪ ({w | (mean w.1 l).re ≤ 31/50} ∪
+    {w | √|g|/2 ≤ Transverse.distance l w})
+
 /-- The projected third-derivative test forces the unmarked-link
 inequality at coexistence. The only assumed Gaussian limit is on
 the nonactivated complement for a single output link in the
@@ -1497,7 +1503,7 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
         ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))ᶜ
           (axis (i j) (a j) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ)))) :
     Tendsto (fun j => (phase (β j) (z j) (scores (β j) (P j) (A j))
-      (activated (A j))).real {w | (d j).quadratic w ≤ γ}) atTop (𝓝 0) := by
+      (activated (A j))).real ((d j).rejected (l j) (g j) γ)) atTop (𝓝 0) := by
   let H j := scores (β j) (P j) (A j)
   let μ j := phase (β j) (z j) (H j) (activated (A j))
   have hm' (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame) (t : ℝ) (ht : t ∈ Set.Icc (-1:ℝ) 1) :
@@ -1508,8 +1514,8 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
     refine (gauge_activation i a (fun _ _ => 0) A P hm hr hg hβ hb hw hz hp
       (hprice i a) hq h₀ t ht).congr fun j => ?_
     exact (gauge_readout _ _ _ _ _ _ _ _ _).1
-  refine stiffness_test hk n A P d hd ha β g z hg hβ hb (stencil d hd g μ ?_ ?_) ?_
-  · intro i
+  have hr' (i : ∀ j, Link 4 (n j)) :
+      Tendsto (fun j => (μ j).real {w | (mean w.1 (i j)).re ≤ 31/50}) atTop (𝓝 0) := by
     let a : ℕ → Frame := fun _ => Transverse.color 0
     let v j := redistribute (i j) (Endpoints.siteTest (i j))
     have hc := gauge_stiffness i a (fun j => Endpoints.siteTest (i j)) A P hm hr hg hβ hb hw hz hp
@@ -1520,15 +1526,247 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
     refine (measureReal_mono (μ := μ j) (s₂ := S ×ˢ Set.univ) ?_ (measure_ne_top _ _)).trans_eq
       (phase_real _ _ _ (activated_measurable _) hs)
     exact fun w h => ⟨Endpoints.cutoff (i j) w.1 h,Set.mem_univ _⟩
-  · intro i
-    exact axis_cutoff β g z hg hb i A P (by linarith only [hκ] : 0 < κ)
+  have hi (i : ∀ j, Link 4 (n j)) :
+      Tendsto (fun j => (μ j).real {w | √|g j|/2 ≤ Transverse.distance (i j) w}) atTop (𝓝 0) :=
+    axis_cutoff β g z hg hb i A P (by linarith only [hκ] : 0 < κ)
       (fun k => hm' i (fun _ => Transverse.color k))
-  · intro t ht
+  have hu : Tendsto (fun j => (μ j).real {w | (d j).quadratic w ≤ γ}) atTop (𝓝 0) := by
+    refine stiffness_test hk n A P d hd ha β g z hg hβ hb (stencil d hd g μ hr' hi) ?_
+    intro t ht
     refine (hm' l (fun j => (d j).a) t ht).congr fun j => ?_
     dsimp only
     rw [hv j,gauge_ratio]
+  have hx := hu.add ((hr' l).add (hi l))
+  rw [zero_add,zero_add] at hx
+  refine squeeze_zero (fun _ => measureReal_nonneg) (fun j => ?_) hx
+  exact (measureReal_union_le _ _).trans (add_le_add le_rfl (measureReal_union_le _ _))
 
 end Variation
+
+section Coexistence
+
+open WilsonCollectiveResponse (peaks)
+open SU2WilsonAveragedClassical (classicalAction softPenalty_nonneg
+  jointCost_ge_classicalAction jointCost_eq_log_density)
+
+/-- Exponent relative to both peaks, before the two nonnegative
+radial costs are added. -/
+def excess (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (w : History n) :=
+  β * energy 1 w.1 w.2 - z * H w.1
+
+theorem excess_le {β z : ℝ} (hβ : 0 ≤ β) (H : C(Field (doubleIndex n),ℝ))
+    (w : History n) :
+    excess β z H w ≤ peaks (doubleIndex n) β + peaks n β - log (jointWeight β z H 1 w) := by
+  have hc := jointCost_ge_classicalAction hβ (by norm_num : (0:ℝ) ≤ 4) w.1 w.2
+  rw [jointCost_eq_log_density,
+      Real.log_mul (wilsonDensity_pos _ _ _).ne' (SU2WilsonAveragedBlock.density_pos _ _ _).ne'] at hc
+  have ht := (kernel_interval hβ (1 : Field n) w.1).1
+  unfold peaks at ht
+  rw [joint_log,excess,energy]
+  unfold peaks
+  linarith only [hc,ht]
+
+lemma overhead_gt {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    {P : Face n → C(ℝ,ℝ)} {A : Finset (Face n)} (hP : RegularScores β P A)
+    (hh : (tilted β z 1 (scores β P A)).real (activated A) = 1/2) :
+    -1 < overhead β z 1 (scores β P A) := by
+  have hs := hP.separation hβ (m := (A.card:ℝ)) le_rfl
+  have ha (U : Field (doubleIndex n)) (hu : U ∉ activated A) (W) :
+      β*0 + z*scores β P A U ≤ β*classicalAction 4 U W := by
+    have hc : 0 ≤ classicalAction 4 U W := add_nonneg
+      (SU2WilsonAssembly.ScaleTwo.totalAction_nonneg _ _) (mul_nonneg (by norm_num) (softPenalty_nonneg _ _))
+    have ht := (div_le_iff₀ hβ).mp (hs.small U hu W)
+    nlinarith only [mul_nonneg hβ.le hc,mul_le_mul_of_nonneg_left ht hz.1,
+      mul_le_mul_of_nonneg_right hz.2 (mul_nonneg hβ.le hc)]
+  have he := ENNReal.toReal_mono ENNReal.ofReal_ne_top
+    (event_bound hβ.le 1 (scores β P A) (activated_measurable A).compl ha)
+  rw [ENNReal.toReal_ofReal (exp_pos _).le,mul_zero,sub_zero] at he
+  change (tilted β z 1 (scores β P A)).real (activated A)ᶜ ≤ _ at he
+  rw [probReal_compl_eq_one_sub (activated_measurable _),hh] at he
+  by_contra! h
+  have hm := he.trans (exp_le_exp.mpr h)
+  rw [Real.exp_neg,← one_div,le_div_iff₀ (exp_pos _)] at hm
+  linarith only [hm,Real.exp_one_gt_d9]
+
+/-- At probability one half, the tilted action cannot be far below
+zero on *any* history, even one whose middle field is exceptional. -/
+theorem coexistence_floor {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    {P : Face n → C(ℝ,ℝ)} {A : Finset (Face n)} (hP : RegularScores β P A)
+    (hl : ∀ p ∈ A, Subtraction β (P p))
+    (hh : (tilted β z 1 (scores β P A)).real (activated A) = 1/2)
+    (w : History n) :
+    -(readoutPrice n β + 1) < excess β z (scores β P A) w := by
+  unfold excess
+  linarith only [overhead_gt hβ hz hP hh,scores_trial hβ hz 1 P A hl w.1 w.2]
+
+/-- At least half the activated mass has excess at most the evaluation
+price plus two. A further collection of tests can exclude any subset of
+conditional measure at most one half, including tests on the fine field. -/
+theorem select_phase {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    {P : Face n → C(ℝ,ℝ)} {A : Finset (Face n)} (hP : RegularScores β P A)
+    (hh : (tilted β z 1 (scores β P A)).real (activated A) = 1/2)
+    {T : Set (History n)} (ht : (phase β z (scores β P A) (activated A)).real T ≤ 1/2) :
+    ∃ w : History n, w.1 ∈ activated A ∧ w ∉ T ∧
+      excess β z (scores β P A) w < readoutPrice n β + 2 := by
+  let H := scores β P A
+  let B := activated A
+  let Z := ∫ U, weight β z 1 H U
+  have hp : 0 < Z := WilsonBlockElimination.partition_pos volume _ (weight_pos β z 1 H)
+  have he : (∫ U in B, weight β z 1 H U) = 1/2 * Z := by
+    rw [tilted_real _ _ _ _ (activated_measurable A)] at hh
+    exact (div_eq_iff hp.ne').mp hh
+  have ho : overhead β z 1 H ≤ readoutPrice n β := by
+    simpa [axis,H] using scores_overhead (g := 0) (t := 0) hβ hz
+      (0,0) (Transverse.color 0) P A hP.bounded
+  let μ := phase β z H B
+  let S := {w : History n | jointWeight β z H 1 w ≤ Real.exp (-2)*Z}
+  have hB := activated_measurable A
+  have hs : MeasurableSet S := measurableSet_le
+    (jointWeight β z H 1).continuous.measurable measurable_const
+  have hμ : μ.real S < 1/2 := by
+    have hf := phase_setIntegral β z H B hs (fun _ => 1)
+    simp only [integral_const,measureReal_restrict_apply MeasurableSet.univ,Set.univ_inter,
+      smul_eq_mul,mul_one,he] at hf
+    rw [show μ.real S = _ from hf,div_lt_iff₀ (by positivity)]
+    have hi : IntegrableOn (jointWeight β z H 1) (S ∩ (B ×ˢ Set.univ)) volume :=
+      ((jointWeight β z H 1).continuous.integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)).integrableOn
+    refine (setIntegral_mono_on hi (integrable_const (Real.exp (-2)*Z))
+      (hs.inter (hB.prod MeasurableSet.univ)) (fun w hw => hw.1)).trans_lt ?_
+    rw [integral_const,measureReal_restrict_apply MeasurableSet.univ,Set.univ_inter,smul_eq_mul]
+    refine (mul_le_of_le_one_left (show 0 ≤ Real.exp (-2)*Z by positivity) measureReal_le_one).trans_lt ?_
+    rw [← mul_assoc,Real.exp_neg,show (2:ℝ) = 1+1 by norm_num,Real.exp_add]
+    refine mul_lt_mul_of_pos_right ?_ hp
+    rw [← one_div,div_lt_iff₀ (by positivity)]
+    nlinarith only [Real.exp_one_gt_d9]
+  have hu : μ.real (B ×ˢ Set.univ) = 1 := by
+    rw [phase_real _ _ H hB hB,Measure.real,_root_.ProbabilityTheory.cond_apply hB,
+      Set.inter_self,ENNReal.toReal_mul,ENNReal.toReal_inv]
+    change ((tilted β z 1 (scores β P A)).real (activated A))⁻¹ *
+      (tilted β z 1 (scores β P A)).real (activated A) = 1
+    rw [hh]; norm_num
+  have hx : ¬B ×ˢ (Set.univ : Set (Field (doubleIndex (doubleIndex n)))) ⊆ S ∪ T := by
+    intro h
+    have hc := (measureReal_mono (μ := μ) h (measure_ne_top _ _)).trans (measureReal_union_le S T)
+    change μ.real T ≤ 1/2 at ht
+    linarith only [hu,hc,hμ,ht]
+  obtain ⟨w,hw,h'⟩ := Set.not_subset.mp hx
+  refine ⟨w,hw.1,fun h => h' (Or.inr h),(excess_le hβ.le H w).trans_lt ?_⟩
+  have hl : Real.exp (-2)*Z < jointWeight β z H 1 w :=
+    not_le.mp fun h => h' (Or.inl h)
+  have hm := Real.log_lt_log (by positivity) hl
+  rw [Real.log_mul (exp_pos _).ne' hp.ne',Real.log_exp] at hm
+  change peaks (doubleIndex n) β + peaks n β - log Z ≤ _ at ho
+  linarith only [ho,hm]
+
+/-- Simultaneous selection for countably many tests whose probabilities
+of failure tend to zero. This uses no convergence of the posteriors
+on the changing lattices. The excess is controlled on the selected
+joint configuration and from below on every competing configuration. -/
+theorem coexistence_history {n : ℕ → ℕ} {β z : ℕ → ℝ}
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hβ : ∀ j, 0 < β j) (hz : ∀ j, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j))
+    (hl : ∀ j, ∀ p ∈ A j, Subtraction (β j) (P j p))
+    (hh : ∀ j, (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real (activated (A j)) = 1/2)
+    (T : ℕ → ∀ j, Set (History (n j)))
+    (ht : ∀ i, Tendsto (fun j => (phase (β j) (z j) (scores (β j) (P j) (A j))
+      (activated (A j))).real (T i j)) atTop (𝓝 0)) :
+    ∃ σ : ℕ → ℕ, StrictMono σ ∧ ∃ w : ∀ k, History (n (σ k)),
+      (∀ k, (w k).1 ∈ activated (A (σ k)) ∧
+        excess (β (σ k)) (z (σ k)) (scores (β (σ k)) (P (σ k)) (A (σ k))) (w k) <
+          readoutPrice (n (σ k)) (β (σ k)) + 2 ∧
+        ∀ v, -(readoutPrice (n (σ k)) (β (σ k)) + 1) <
+          excess (β (σ k)) (z (σ k)) (scores (β (σ k)) (P (σ k)) (A (σ k))) v) ∧
+      ∀ i, ∀ᶠ k in atTop, w k ∉ T i (σ k) := by
+  let μ j := phase (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))
+  have hs (k : ℕ) : ∀ᶠ j in atTop, (μ j).real (⋃ i ∈ range k, T i j) ≤ 1/2 := by
+    have hc : Tendsto (fun j => ∑ i ∈ range k, (μ j).real (T i j)) atTop (𝓝 0) := by
+      simpa using tendsto_finsetSum (range k) (fun i _ => ht i)
+    filter_upwards [hc.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1/2))] with j hj
+    exact (measureReal_biUnion_finset_le (range k) (fun i => T i j)).trans hj.le
+  obtain ⟨σ,hσ,h⟩ := extraction_forall_of_eventually hs
+  have hw (k : ℕ) := select_phase (hβ _) (hz _) (hp _) (hh _) (h k)
+  choose w hw₁ hw₂ hw₃ using hw
+  refine ⟨σ,hσ,w,fun k => ⟨hw₁ k,hw₃ k,coexistence_floor
+    (hβ _) (hz _) (hp _) (hl _) (hh _)⟩,fun i => ?_⟩
+  filter_upwards [eventually_gt_atTop i] with k hk
+  exact fun ha => hw₂ k (Set.mem_iUnion₂.mpr ⟨i,mem_range.mpr hk,ha⟩)
+
+/-- The selected history inherits a quantitative energy bound from
+any competing trial, provided only that its score cannot be too much
+larger. The tilt need not be known. -/
+theorem coexistence_ceiling {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1)
+    {H : C(Field (doubleIndex n),ℝ)} {w v : History n}
+    (hw : excess β z H w < readoutPrice n β + 2)
+    (hv : -(readoutPrice n β + 1) < excess β z H v)
+    (hsize : 2*readoutPrice n β + 3 ≤ β/1000)
+    (he : energy 1 v.1 v.2 ≤ 6981586/1000000)
+    (hf : H w.1 ≤ H v.1 + (31/1000)*β) :
+    energy 1 w.1 w.2 < 7014/1000 := by
+  apply lt_of_mul_lt_mul_left _ hβ.le
+  unfold excess at hw hv
+  linarith only [hw,hv,hsize,mul_le_mul_of_nonneg_left he hβ.le,
+    mul_le_mul_of_nonneg_left hf hz.1,mul_le_mul_of_nonneg_right hz.2 hβ.le,hβ]
+
+open SU2WilsonAveragedPaths (mean)
+
+/-- A family of vanishing projected prices at the coexistence tilts
+would give a *single* sequence of almost minimizing activated histories
+passing each prescribed local motion test eventually. A countable list
+allows rational probes on every finite stencil and a sequence of strict
+thresholds tending up to the Gaussian coefficient. -/
+theorem invisible_histories {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m κ : ℝ}
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hb : ∀ j, β j * g j^2 = 1)
+    (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ j, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
+    (hl : ∀ j, ∀ p ∈ A j, Subtraction (β j) (P j p))
+    (hprice : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame),
+      ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (i j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+    (hκ : 1061/1000 < κ)
+    (hh : ∀ j, (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real (activated (A j)) = 1/2)
+    (hcomp : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame), ∀ t ∈ Set.Icc (-1:ℝ) 1,
+      Tendsto (fun j =>
+        ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))ᶜ
+          (axis (i j) (a j) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ))))
+    (d : ℕ → ∀ j, Variation (n j)) (K γ : ℕ → ℝ)
+    (l : ℕ → ∀ j, Link 4 (n j)) (f : ℕ → ∀ j, Site 4 (n j) → ℝ)
+    (hd : ∀ i j, (d i j).Bounded (K i)) (ha : ∀ i j, Unmarked (A j) (d i j).b)
+    (hv : ∀ i j, (d i j).v = redistribute (l i j) (f i j))
+    (hk : ∀ i, γ i < κ) :
+    ∃ σ : ℕ → ℕ, StrictMono σ ∧ ∃ w : ∀ k, History (n (σ k)),
+      (∀ k, (w k).1 ∈ activated (A (σ k)) ∧
+        excess (β (σ k)) (z (σ k)) (scores (β (σ k)) (P (σ k)) (A (σ k))) (w k) <
+          readoutPrice (n (σ k)) (β (σ k)) + 2 ∧
+        ∀ v, -(readoutPrice (n (σ k)) (β (σ k)) + 1) <
+          excess (β (σ k)) (z (σ k)) (scores (β (σ k)) (P (σ k)) (A (σ k))) v) ∧
+      ∀ i, ∀ᶠ k in atTop,
+        γ i < (d i (σ k)).quadratic (w k) ∧
+        31/50 < (mean (w k).1 (l i (σ k))).re ∧
+        Transverse.distance (l i (σ k)) (w k) < √|g (σ k)|/2 := by
+  let H j := scores (β j) (P j) (A j)
+  let μ j := phase (β j) (z j) (H j) (activated (A j))
+  let T i j := (d i j).rejected (l i j) (g j) (γ i)
+  have hq : (1/2:ℝ) ∈ Set.Ioo (0:ℝ) 1 := by norm_num
+  have h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (H j)).real (activated (A j)))
+      atTop (𝓝 (1/2)) := tendsto_const_nhds.congr fun j => (hh j).symm
+  have hz' := Eventually.of_forall (f := atTop) hz
+  have he (i : ℕ) : Tendsto (fun j => (μ j).real (T i j)) atTop (𝓝 0) :=
+    Variation.unmarked_stiffness A P (d i) (hd i) (ha i) (l i) (f i) (hv i)
+      hm hr hg hβ hb hw hz' hp hprice hq (hk i) hκ h₀ hcomp
+  obtain ⟨σ,hσ,w,hs,ht⟩ := coexistence_history A P (fun j => (hp j).2.2) hz
+    (fun j => (hp j).1) hl hh T he
+  refine ⟨σ,hσ,w,hs,fun i => ?_⟩
+  filter_upwards [ht i] with k hk'
+  simpa only [T,Variation.rejected,Set.mem_union,Set.mem_ofPred_eq,not_or,not_le] using hk'
+
+end Coexistence
 
 end Readout
 
