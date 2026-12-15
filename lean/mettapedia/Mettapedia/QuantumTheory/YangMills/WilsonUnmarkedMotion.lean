@@ -1475,7 +1475,7 @@ def rejected (d : Variation n) (l : Link 4 n) (g γ : ℝ) : Set (History n) :=
   {w | d.quadratic w ≤ γ} ∪ ({w | (mean w.1 l).re ≤ 31/50} ∪
     {w | √|g|/2 ≤ Transverse.distance l w})
 
-/-- The projected third-derivative test forces the unmarked-link
+/-- Vanishing of the three-point contrasts forces the unmarked-link
 inequality at coexistence. The only assumed Gaussian limit is on
 the nonactivated complement for a single output link in the
 original readout. The event, scores, both kernels, tilt and
@@ -1492,9 +1492,8 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
     (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
     (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
     (hprice : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame),
-      ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (i j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+      ∀ σ : ℝ, |σ| = 1 → VanishingContrast (fun j => σ*g j)
+        (fun j => probe (i j) (a j) (σ*g j) (β j) (z j) (scores (β j) (P j) (A j))))
     (hq : q ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ) (hκ : 1061/1000 < κ)
     (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
       (activated (A j))) atTop (𝓝 q))
@@ -1711,7 +1710,7 @@ theorem coexistence_ceiling {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:�
 
 open SU2WilsonAveragedPaths (mean)
 
-/-- A family of vanishing projected prices at the coexistence tilts
+/-- Vanishing three-point contrasts at the coexistence tilts
 would give a *single* sequence of almost minimizing activated histories
 passing each prescribed local motion test eventually. A countable list
 allows rational probes on every finite stencil and a sequence of strict
@@ -1726,9 +1725,8 @@ theorem invisible_histories {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m κ : �
     (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
     (hl : ∀ j, ∀ p ∈ A j, Subtraction (β j) (P j p))
     (hprice : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame),
-      ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (i j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+      ∀ σ : ℝ, |σ| = 1 → VanishingContrast (fun j => σ*g j)
+        (fun j => probe (i j) (a j) (σ*g j) (β j) (z j) (scores (β j) (P j) (A j))))
     (hκ : 1061/1000 < κ)
     (hh : ∀ j, (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real (activated (A j)) = 1/2)
     (hcomp : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame), ∀ t ∈ Set.Icc (-1:ℝ) 1,

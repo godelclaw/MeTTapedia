@@ -1,3 +1,4 @@
+import Mathlib.Probability.Moments.MGFAnalytic
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Measure.Portmanteau
@@ -249,6 +250,26 @@ theorem remove_kinetic_limit (m : ℕ → ℕ → ℝ) (L : ℕ → ℝ) (B g : 
     _ = (L k-L 0) * (t^2/2) + L 0 * (t^2/2) := by ring
     _ = _ := by rw [he]; ring
 
+private lemma analytic_transform (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    {δ K : ℝ} (hd : 0 < δ) (hK : 0 < K)
+    (hs : ∀ᵐ y ∂ν, y = 0 ∨ y ∈ Set.Icc δ K) :
+    AnalyticOnNhd ℝ (fun s : ℝ => Real.log (∫ y, Real.exp (s*y) ∂ν)) Set.univ := by
+  have he : _root_.ProbabilityTheory.integrableExpSet (fun y : ℝ => y) ν = Set.univ := by
+    refine Set.eq_univ_of_forall fun s => ?_
+    change Integrable (fun y => Real.exp (s*y)) ν
+    refine (integrable_const (μ := ν) (Real.exp (|s| * K))).mono' (by fun_prop) ?_
+    filter_upwards [hs] with y hy
+    rw [Real.norm_eq_abs,abs_of_pos (exp_pos _)]
+    refine Real.exp_le_exp.mpr ((le_abs_self _).trans ?_)
+    rw [abs_mul]
+    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    rcases hy with rfl | ⟨hl,hu⟩
+    · simpa only [abs_zero] using hK.le
+    · rwa [abs_of_pos (hd.trans_le hl)]
+  have h := _root_.ProbabilityTheory.analyticOnNhd_cgf (X := fun y : ℝ => y) (μ := ν)
+  rw [he,interior_univ] at h
+  exact h
+
 /-- At coexistence the zero-readout law has an atom at zero and the
 activated part has a fixed gap to that atom. For a finite grid of
 readouts along any ray, vanishing of the projected log-Laplace
@@ -258,13 +279,13 @@ theorem readout_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
     ∃ N : ℕ, 0 < N ∧
       ∀ (μ : ℕ → Measure ℝ) [∀ k, IsProbabilityMeasure (μ k)]
         (t : ℝ) (_ : 0 < t) (g : ℕ → ℝ) (_ : Tendsto g atTop (𝓝[≠] 0))
-        (m : ℕ → ℕ → ℝ → ℝ) (B : ℕ → ℝ → ℝ),
+        (m : ℕ → ℕ → ℝ → ℝ),
       (∀ k ≤ N, ∀ᵐ y ∂μ k, y = 0 ∨ y ∈ Set.Icc δ K) →
       0 < (μ 0).real {0} →
       (∀ k ≤ N, ∀ s : ℝ, s ≤ 0 → Tendsto (fun n => m n k s) atTop
         (𝓝 (Real.log (∫ y, Real.exp (s*y) ∂μ k)))) →
-      (∀ k ≤ N, ∀ s : ℝ, s ≤ 0 → Tendsto (fun n => m n k s - m n 0 s -
-        B n s * ((1 - cos (g n * (t * √(k / (N:ℝ))))) / g n ^ 2)) atTop (𝓝 0)) →
+      (∃ᶠ s in 𝓝[≠] (0:ℝ), s ≤ 0 ∧ ∃ B : ℕ → ℝ, ∀ k ≤ N, Tendsto (fun n => m n k s - m n 0 s -
+        B n * ((1 - cos (g n * (t * √(k / (N:ℝ))))) / g n ^ 2)) atTop (𝓝 0)) →
       ∀ k ≤ N, μ k = μ 0 := by
   let h := 1 / (16*K)
   have hh : 0 < h := by unfold h; positivity
@@ -278,13 +299,25 @@ theorem readout_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
     rw [Nat.eq_zero_of_le_zero hz, pow_zero] at hpow
     norm_num at hpow
   refine ⟨N, hN, ?_⟩
-  intro μ inst t ht g hg m B support atom hm hr
+  intro μ inst t ht g hg m support atom hm hr
   let L (s : ℝ) (k : ℕ) := Real.log (∫ y, Real.exp (s*y) ∂μ k)
   apply affine_log_laplace μ hδ hh hhK hN hpow.le support atom
     (fun s => (L s N - L s 0) / N)
-  intro k hk s hs
-  exact remove_kinetic_limit (fun n i => m n i s) (L s) (fun n => B n s) g hg ht hN
-    (fun i hi => hm i hi s hs) (fun i hi => hr i hi s hs) k hk
+  intro k hk s _
+  have analytic (i : ℕ) (hi : i ≤ N) : AnalyticOnNhd ℝ (fun a => L a i) Set.univ :=
+    analytic_transform _ hδ hK (support i hi)
+  have hc : AnalyticOnNhd ℝ
+      (fun a => L a 0 + k*((L a N - L a 0)/N)) Set.univ := by
+    have h₀ := analytic 0 (Nat.zero_le _)
+    simpa only [div_eq_mul_inv] using! h₀.add (analyticOnNhd_const.mul
+      (((analytic N le_rfl).sub h₀).mul analyticOnNhd_const))
+  suffices he : (fun a => L a k) = (fun a => L a 0 + k*((L a N - L a 0)/N)) from
+    congrFun he s
+  apply (analytic k hk).eq_of_frequently_eq hc (z₀ := 0)
+  refine hr.mono fun a ha => ?_
+  obtain ⟨ha,B,hb⟩ := ha
+  exact remove_kinetic_limit (fun n i => m n i a) (L a) B g hg ht hN
+    (fun i hi => hm i hi a ha) hb k hk
 
 end Visibility
 
@@ -1206,18 +1239,91 @@ theorem laplace_budget {l : Link 4 n} {a : Frame} {g β z s ε ε' : ℝ}
   refine le_trans (le_of_eq ?_) h
   exact congrArg abs (by ring)
 
-private theorem extract_coefficient {f : ℕ → ℝ → ℝ} {g ε : ℕ → ℝ}
-    (hε : Tendsto ε atTop (𝓝 0))
-    (h : ∀ᶠ j in atTop, ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual (f j) (g j) b t| ≤ ε j) :
-    ∃ b : ℕ → ℝ, ∀ t ∈ Set.Icc (0:ℝ) 1,
-      Tendsto (fun j => residual (f j) (g j) (b j) t) atTop (𝓝 0) := by
-  classical
-  let P (j : ℕ) (b : ℝ) := ∀ t ∈ Set.Icc (0:ℝ) 1, |residual (f j) (g j) b t| ≤ ε j
-  choose! b hb using fun (j : ℕ) (h : ∃ c, P j c) => h
-  refine ⟨b,fun t ht => ?_⟩
+/-- Read the values at 0, t and 1 and remove both the vacuum and the
+lattice kinetic term. All differences are taken before absolute values. -/
+def contrast (g : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+  residual f g ((f 1 - f 0) / ((1-cos g)/g^2)) t
+
+lemma contrast_eq (g : ℝ) (f : ℝ → ℝ) (t : ℝ) :
+    contrast g f t =
+      f t - f 0 - (1-cos (g*t))/(1-cos g)*(f 1 - f 0) := by
+  by_cases hg : g = 0
+  · simp [contrast,residual,hg]
+  simp only [contrast,residual,div_div_eq_mul_div]
+  field_simp
+
+lemma contrast_bound {f : ℝ → ℝ} {g b t ε : ℝ}
+    (hg : |g| ≤ π) (ht : t ∈ Set.Icc (0:ℝ) 1)
+    (hf : ∀ u ∈ Set.Icc (0:ℝ) 1, |residual f g b u| ≤ ε) :
+    |contrast g f t| ≤ 2*ε := by
+  by_cases h : g = 0
+  · have ht' := hf t ht
+    simp only [h,contrast,residual,mul_zero,zero_mul,cos_zero,sub_self,zero_div] at ht' ⊢
+    linarith only [ht',abs_nonneg (f t-f 0-0)]
+  have hp : cos g < 1 := by
+    simpa using Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hg (abs_pos.mpr h)
+  let a := (1-cos (g*t))/(1-cos g)
+  have ha : a ∈ Set.Icc (0:ℝ) 1 := by
+    refine ⟨div_nonneg (sub_nonneg.mpr (cos_le_one _)) (sub_nonneg.mpr hp.le),
+      (div_le_one (sub_pos.mpr hp)).mpr (sub_le_sub_left ?_ _)⟩
+    have hw : |g*t| ≤ |g| := by
+      rw [abs_mul,abs_of_nonneg ht.1]
+      exact mul_le_of_le_one_right (abs_nonneg _) ht.2
+    simpa only [Real.cos_abs] using Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) hg hw
+  have he : contrast g f t = residual f g b t - a*residual f g b 1 := by
+    rw [contrast_eq]
+    unfold residual a
+    rw [mul_one]
+    have hn := sub_pos.mpr hp
+    field_simp
+    ring
+  rw [he,two_mul]
+  refine (abs_sub _ _).trans (add_le_add (hf _ ht) ?_)
+  rw [abs_mul,abs_of_nonneg ha.1]
+  exact (mul_le_of_le_one_left (abs_nonneg _) ha.2).trans (hf 1 ⟨zero_le_one,le_rfl⟩)
+
+theorem SmallThird.contrast_bound {f : ℝ → ℝ} {g ε : ℝ} (h : SmallThird f g ε)
+    (hg : |g| ≤ π) {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    |contrast g f t| ≤ 2*ε := by
+  obtain ⟨b,hb⟩ := h.bound
+  exact Readout.contrast_bound hg ht hb
+
+/-- Only probes at a set of nonpositive displacements accumulating at
+zero are needed. Both the signs and the normalization of the change
+are fixed by the log Laplace identity. -/
+def VanishingContrast (g : ℕ → ℝ) (ν : ℕ → ℝ → ProbabilityMeasure ℝ) : Prop :=
+  ∃ᶠ s in 𝓝[≠] (0:ℝ), s ≤ 0 ∧ ∀ t ∈ Set.Icc (0:ℝ) 1,
+    Tendsto (fun j => contrast (g j) (fun u => transform (ν j u) s) t) atTop (𝓝 0)
+
+lemma VanishingContrast.comp {g : ℕ → ℝ} {ν : ℕ → ℝ → ProbabilityMeasure ℝ}
+    (h : VanishingContrast g ν) {σ : ℕ → ℕ} (hσ : Tendsto σ atTop atTop) :
+    VanishingContrast (g ∘ σ) (ν ∘ σ) :=
+  h.mono fun _ hs => ⟨hs.1,fun t ht => (hs.2 t ht).comp hσ⟩
+
+/-- The stronger connected absolute-sum hypothesis implies the value test. -/
+theorem VanishingContrast.of_budgets {n : ℕ → ℕ} {β g z : ℕ → ℝ}
+    {l : ∀ j, Link 4 (n j)} {a : ℕ → Frame} {A : ∀ j, Finset (Face (n j))}
+    {H : ∀ j, Finset (Face (n j)) → C(Field (doubleIndex (n j)),ℝ)}
+    (hg : Tendsto g atTop (𝓝 0))
+    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) :
+    VanishingContrast g (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j (A j))) := by
+  have hl : ∀ᶠ s in 𝓝[<] (0:ℝ), s ≤ 0 :=
+    (eventually_mem_nhdsWithin (s := Set.Iio (0:ℝ))).mono fun _ h => le_of_lt h
+  have hf := hl.frequently.filter_mono (nhdsLT_le_nhdsNE 0)
+  refine hf.mono fun s hs => ⟨hs,fun t ht => ?_⟩
+  obtain ⟨ε,hε,he⟩ := hprice 0 le_rfl
+  obtain ⟨η,hη,hh⟩ := hprice s hs
+  simp only [zero_div,add_zero] at he
   rw [tendsto_zero_iff_abs_tendsto_zero]
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hε
-    (Eventually.of_forall (fun _ => abs_nonneg _)) (h.mono fun j hj => hb j hj t ht)
+  have hw := (hε.add hη).const_mul 2
+  rw [zero_add,mul_zero] at hw
+  refine squeeze_zero' (Eventually.of_forall fun _ => abs_nonneg _) ?_ hw
+  filter_upwards [he,hh,hg.abs.eventually (gt_mem_nhds (by simpa using pi_pos :
+    |(0:ℝ)| < π))] with j hj hj' h
+  obtain ⟨b,hb⟩ := laplace_budget hj hj'
+  exact contrast_bound h.le ht hb
 
 private lemma grid_mem {k N : ℕ} {t : ℝ} (hN : 0 < N) (ht : t ∈ Set.Icc (0:ℝ) 1)
     (hk : k ≤ N) : t * √(k / (N:ℝ)) ∈ Set.Icc (0:ℝ) 1 := by
@@ -1226,9 +1332,9 @@ private lemma grid_mem {k N : ℕ} {t : ℝ} (hN : 0 < N) (ht : t ∈ Set.Icc (0
   exact ⟨zero_le_one,(div_le_iff₀ (by positivity : 0 < (N:ℝ))).mpr (by
     simpa using (show (k:ℝ) ≤ N by exact_mod_cast hk))⟩
 
-/-- A finite family of thermal probes suffices. The input is a bound
-on projected third derivatives of the connected changes at the
-original and displaced tilts. The conclusion concerns the full laws
+/-- A finite family of thermal probes suffices. The input concerns
+only signed contrasts of the full log changes at an accumulating
+set of tilt displacements. The conclusion concerns the full laws
 of the intensive score, even if the kinetic coefficients diverge.
 Weak limits, their support gap and the vacuum atom are hypotheses. -/
 theorem law_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
@@ -1239,9 +1345,8 @@ theorem law_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
       (t : ℝ) (_ : 0 < t) (_ : t ≤ 1) (μ : ℕ → ProbabilityMeasure ℝ),
     Tendsto g atTop (𝓝[≠] 0) →
     (∀ᶠ j in atTop, ∀ U, -K ≤ H j (A j) U / β j) →
-    (∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) →
+    (VanishingContrast g
+      (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j (A j)))) →
     (∀ k ≤ N, Tendsto (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j (A j))
       (t * √(k / (N:ℝ)))) atTop (𝓝 (μ k))) →
     (∀ k ≤ N, ∀ᵐ y ∂(μ k : Measure ℝ), y = 0 ∨ y ∈ Set.Icc δ K) →
@@ -1253,17 +1358,8 @@ theorem law_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
   let ray (j : ℕ) := probe (l j) (a j) (g j) (β j) (z j) (H j (A j))
   let u (k : ℕ) := t * √(k / (N:ℝ))
   have hu (k : ℕ) (hk : k ≤ N) : u k ∈ Set.Icc (0:ℝ) 1 := grid_mem hN ⟨ht.le,ht'⟩ hk
-  have residual_limit (s : ℝ) (hs : s ≤ 0) :
-      ∃ b : ℕ → ℝ, ∀ v ∈ Set.Icc (0:ℝ) 1, Tendsto (fun j =>
-        residual (fun w => transform (ray j w) s) (g j) (b j) v) atTop (𝓝 0) := by
-    obtain ⟨ε,hε,he⟩ := hprice 0 le_rfl
-    obtain ⟨η,hη,hh⟩ := hprice s hs
-    simp only [zero_div,add_zero] at he
-    apply extract_coefficient (ε := fun j => ε j + η j) (by simpa using hε.add hη)
-    exact (he.and hh).mono (fun j hj => laplace_budget hj.1 hj.2)
-  choose! b hb using residual_limit
   refine fun k hk => Subtype.ext (rigid (fun i => (μ i : Measure ℝ)) t ht g hg
-    (fun j i => transform (ray j (u i))) (fun j s => b s j) hsupp hatom ?_ ?_ k hk)
+    (fun j i => transform (ray j (u i))) hsupp hatom ?_ ?_ k hk)
   · intro i hi s hs
     exact weak_log_laplace hs (hlim i hi)
       (hscore.mono fun j hj => law_lower _ _ _ _ hj)
@@ -1271,12 +1367,12 @@ theorem law_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
         rcases hy with rfl | hy
         · linarith
         · linarith [hy.1])
-  · intro i hi s hs
+  · refine hprice.mono fun s hs => ⟨hs.1,fun j =>
+        (transform (ray j 1) s - transform (ray j 0) s)/((1-cos (g j))/g j^2),?_⟩
+    intro i hi
     have hu0 : u 0 = 0 := by simp [u]
-    change Tendsto (fun j => transform (ray j (u i)) s - transform (ray j (u 0)) s -
-      b s j * ((1 - cos (g j * u i)) / g j ^ 2)) atTop (𝓝 0)
     rw [hu0]
-    exact hb s hs (u i) (hu i hi)
+    exact hs.2 (u i) (hu i hi)
 
 /-- Uniform boundedness of the scores gives one compact family of
 probability laws for every retained probe and every tilt. -/
@@ -1353,9 +1449,8 @@ theorem law_stability {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ)
     (μ : ProbabilityMeasure ℝ)
     (hg : Tendsto g atTop (𝓝[≠] 0))
     (hscore : ∀ j U, |H j (A j) U / β j| ≤ K)
-    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) :
+    (hprice : VanishingContrast g
+      (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j (A j)))) :
     let ν (u : ℝ) (j : ℕ) := probe (l j) (a j) (g j) (β j) (z j) (H j (A j)) u
     (∀ u ∈ Set.Icc (0:ℝ) 1, Concentrates K δ (ν u)) →
     (∃ p : ENNReal, 0 < p ∧ ∀ᶠ j in atTop, p ≤ (ν 0 j : Measure ℝ) (Set.Iic (δ/2))) →
@@ -1394,9 +1489,7 @@ theorem law_stability {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ)
       (fun j => A (σ j)) (fun j => H (σ j)) t hpos ht.2 ρ (hg.comp hσ)
       (Eventually.of_forall fun j U => (abs_le.mp (hscore (σ j) U)).1) ?_
       (fun k _ => hr k) ?_ (by rwa [hz]) N le_rfl
-    · intro s h
-      obtain ⟨ε,hε,hb⟩ := hprice s h
-      exact ⟨ε ∘ σ,hε.comp hσ,hσ.eventually hb⟩
+    · exact hprice.comp hσ
     · intro k hk
       have hh : Concentrates K δ (fun j => ν (u k) (σ j)) :=
         fun e he => (hgap _ (hu k hk) e he).comp hσ
@@ -2001,9 +2094,8 @@ theorem vacuum_stability {K δ q : ℝ} (hK : 0 < K) (hδ : 0 < δ) (hq : 0 < q)
     (H : ∀ j, Finset (Face (n j)) → C(Field (doubleIndex (n j)),ℝ))
     (hg : Tendsto g atTop (𝓝[≠] 0))
     (hscore : ∀ j U, |H j (A j) U / β j| ≤ K)
-    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (H j)) (g j) (ε j)) :
+    (hprice : VanishingContrast g
+      (fun j => probe (l j) (a j) (g j) (β j) (z j) (H j (A j)))) :
     let ν (u : ℝ) (j : ℕ) := probe (l j) (a j) (g j) (β j) (z j) (H j (A j)) u
     (∀ u ∈ Set.Icc (0:ℝ) 1, Concentrates K δ (ν u)) →
     Tendsto (fun j => (ν 0 j : Measure ℝ).real (Set.Iic (δ/2))) atTop (𝓝 q) →
@@ -2019,9 +2111,7 @@ theorem vacuum_stability {K δ q : ℝ} (hK : 0 < K) (hδ : 0 < δ) (hq : 0 < q)
   have hv := law_stability hK hδ (n ∘ σ) (β ∘ σ) (g ∘ σ) (z ∘ σ)
     (fun j => l (σ j)) (a ∘ σ) (fun j => A (σ j)) (fun j => H (σ j)) μ (hg.comp hσ)
     (fun j => hscore (σ j))
-    (fun s hs => by
-      obtain ⟨ε,he,hb⟩ := hprice s hs
-      exact ⟨ε ∘ σ,he.comp hσ,hσ.eventually hb⟩)
+    (hprice.comp hσ)
     (fun u hu ε he => (hgap u hu ε he).comp hσ)
     (by
       refine ⟨ENNReal.ofReal (q/2),ENNReal.ofReal_pos.mpr (by positivity),?_⟩
@@ -2049,9 +2139,8 @@ theorem activation_stability {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q : �
       (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
     (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
     (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
-    (hprice : ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (l j) (a j) (g j) (β j) (z j+s/β j) (scores (β j) (P j))) (g j) (ε j))
+    (hprice : VanishingContrast g
+      (fun j => probe (l j) (a j) (g j) (β j) (z j) (scores (β j) (P j) (A j))))
     (hq : q < 1)
     (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
       (activated (A j))) atTop (𝓝 q)) (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) :
@@ -2415,9 +2504,8 @@ theorem gauge_activation {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q : ℝ}
       (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
     (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
     (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
-    (hprice : ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (l j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+    (hprice : ∀ σ : ℝ, |σ| = 1 → VanishingContrast (fun j => σ*g j)
+      (fun j => probe (l j) (a j) (σ*g j) (β j) (z j) (scores (β j) (P j) (A j))))
     (hq : q ∈ Set.Ioo (0:ℝ) 1)
     (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
       (activated (A j))) atTop (𝓝 q)) :
@@ -2443,7 +2531,7 @@ theorem gauge_activation {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q : ℝ}
 /-- The gauge support test for the normalized Wilson law with its actual
 one-plaquette remainders. The Gaussian comparison is used only on the
 complement of activation, and only at the original single-link readout.
-Both signs of the projected derivative test are used. -/
+Both signs of the readout are used. -/
 theorem gauge_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ C : ℝ}
     (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame) (f : ∀ j, Site 4 (n j) → ℝ)
     (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
@@ -2454,9 +2542,8 @@ theorem gauge_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ C 
     (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
     (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
     (hc : ∀ j, rotationBound (redistribute (l j) (f j)) ≤ C)
-    (hprice : ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ThirdBudget (A j)
-        (changes (l j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+    (hprice : ∀ σ : ℝ, |σ| = 1 → VanishingContrast (fun j => σ*g j)
+      (fun j => probe (l j) (a j) (σ*g j) (β j) (z j) (scores (β j) (P j) (A j))))
     (hq : q ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ)
     (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
       (activated (A j))) atTop (𝓝 q))
