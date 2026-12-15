@@ -21,6 +21,9 @@ their circle projections while keeping the order of every product.
 The readout test relates small connected third derivatives to equality
 of weak limits of tilted Wilson score laws. It uses a finite grid of
 angles fixed by the support bounds and allows a varying kinetic term.
+The gauge test then bounds the probability of low stiffness via
+finite differences at the exact thermal rotations. Its Gaussian
+ratio hypothesis concerns only the complement of activation.
 -/
 
 noncomputable section
@@ -549,7 +552,6 @@ theorem axis_four_gap {R E B t y : ℝ} (ht : 0 ≤ t)
 
 end Color
 
-
 section Boundary
 
 /-- Cost of the twelve normal plaquettes meeting a tangential coarse
@@ -638,7 +640,6 @@ theorem boundary_bonus {r a b c x y d : ℝ}
 end Boundary
 
 
-
 /-- Use the eight outward comparisons and two sign changes to exclude
 the branch with one negative real part. Rates are per actual square. -/
 theorem one_negative_price {S a c A B D H : ℝ}
@@ -665,7 +666,6 @@ theorem exposed_price {E R t : ℝ} (p : Fin 3 → ℝ)
     rw [Fin.sum_univ_three] at hs
     fin_cases j <;> linarith! only [hs,h2 0,h2 1,h2 2,hr]
   · linarith only [hs,hp,hb,hh]
-
 
 
 section Ridge
@@ -742,7 +742,6 @@ theorem ridge_alignment (B V : SU2) {r S : ℝ}
 end Ridge
 
 
-
 /-- One angle at most 1.55 in a four-mark family. The largest of the
 other three is charged only three times, so its independent trial
 gap pays even for the fourth change. -/
@@ -751,7 +750,6 @@ theorem four_small_angle {E R : ℝ} (p : Fin 3 → ℝ)
     R + ∑ j, p j + 3/10000 ≤ E := by
   rw [Fin.sum_univ_three]
   linarith only [h 0,h 1,h 2,hr]
-
 
 section Diagonal
 
@@ -871,7 +869,6 @@ theorem no_isolated_crossing (B V C : SU2) {r S : ℝ} (hr : r ∈ Set.Icc (0:�
 
 end Diagonal
 
-
 section TerminalGauge
 
 open MeasureTheory
@@ -911,7 +908,6 @@ theorem terminal_gauge {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
   linarith only [h,hp,ho,hk]
 
 end TerminalGauge
-
 
 section Unmarked
 
@@ -1561,7 +1557,6 @@ theorem concentration {n : ℕ → ℕ} {β z : ℕ → ℝ} {C K : ℝ}
     filter_upwards [hz,h,hβ.eventually (eventually_gt_atTop 0)] with j hj he hp
     exact he.mismatch hp hC hj (hB j) (V j)
 
-
 open SU2WilsonAveragedClassical (softPenalty kernelCorrection kernelCorrection_le_log
   sum_relativeKernelCost_eq_log_density relativeKernelCost_le relativeKernelCost_ge)
 open SU2WilsonAveragedFiniteEnergy (log_density_difference_le fieldChordDistance
@@ -1646,7 +1641,6 @@ theorem overhead_lower {β z c : ℝ} (hβ : 0 ≤ β) (V : Field n)
   unfold overhead
   linarith only [hu]
 
-
 theorem readoutPrice_le (n : ℕ) {β : ℝ} (hβ : 1 ≤ β) :
     readoutPrice n β ≤ (357/32 + 561/8*log (117*β)) * ((doubleIndex (doubleIndex n):ℝ)+3)^4 := by
   have ha := WilsonHolonomyMarginal.price_le (doubleIndex (doubleIndex n))
@@ -1680,7 +1674,6 @@ theorem readoutPrice_window {r β : ℝ} (hr : 1 ≤ r)
       (by linarith only [hu,hw]) (pow_le_pow_left₀ (by positivity) hn _)
       (by positivity) (by positivity)
     _ = _ := by field_simp
-
 
 lemma axis_energy (l : Link 4 n) (a : Frame) (g t : ℝ) :
     energy (axis l a g t) 1 1 ≤ 2*(g*t)^2 := by
@@ -1723,7 +1716,6 @@ theorem scores_overhead {β z g t : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:�
   have h := hh 1
   rw [fieldChordDistance_self,mul_zero,abs_nonpos_iff] at h
   exact h
-
 
 /-- The subtracted polynomial and the one-face small-angle comparison
 are the only score inputs. -/
@@ -1790,7 +1782,6 @@ theorem scores_concentration {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m : ℝ
   exact hu.trans (by linarith only [readoutPrice_window hr' hw'.1 hw'.2,
     mul_le_mul_of_nonneg_right he'.le hb.le])
 
-
 /-- The order-four subtraction can be anisotropic. Only its Lipschitz
 cost on the physical interval is used for trial fields. -/
 def Subtraction (β : ℝ) (P : C(ℝ,ℝ)) :=
@@ -1838,6 +1829,21 @@ theorem scores_trial {β z : ℝ} (hβ : 0 < β) (hz : z ∈ Set.Icc (0:ℝ) 1) 
   exact (mul_le_mul_of_nonneg_left hw hz.1).trans (mul_le_of_le_one_left
     (mul_nonneg (by positivity) (fieldChordDistance_nonneg _ _)) hz.2)
 
+lemma tilted_real (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n)
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :
+    (tilted β z V H).real B = (∫ U in B, weight β z V H U) / (∫ U, weight β z V H U) := by
+  let f := weight β z V H
+  have hp := WilsonBlockElimination.partition_pos volume f (weight_pos β z V H)
+  have he : Continuous (fun U => f U) := f.continuous
+  have hi : Integrable (fun U => f U / (∫ X, f X)) (volume.restrict B) :=
+    (he.div_const _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hn : 0 ≤ᵐ[volume.restrict B] fun U => f U / (∫ X, f X) :=
+    Eventually.of_forall fun U => (div_pos (weight_pos β z V H U) hp).le
+  rw [Measure.real,tilted,normalizedLaw,withDensity_apply _ hB]
+  change (∫⁻ U in B, ENNReal.ofReal (f U/(∫ U, f U))).toReal =
+    ((∫ U in B, f U)/(∫ U, f U))
+  rw [← ofReal_integral_eq_lintegral_ofReal hi hn, ENNReal.toReal_ofReal (integral_nonneg_of_ae hn),
+    integral_div]
 
 lemma continuous_tilted (β : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
     {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :
@@ -1854,17 +1860,7 @@ lemma continuous_tilted (β : ℝ) (V : Field n) (H : C(Field (doubleIndex n),�
   refine ((hg (volume.restrict B)).div (hg volume)
     (fun z => (WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)).ne')).congr ?_
   intro z
-  have hp := WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)
-  have he : Continuous (fun U => f z U) := (weight β z V H).continuous
-  have hi : Integrable (fun U => f z U / (∫ X, f z X)) (volume.restrict B) :=
-    (he.div_const _).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hn : 0 ≤ᵐ[volume.restrict B] fun U => f z U / (∫ X, f z X) :=
-    Eventually.of_forall fun U => (div_pos (weight_pos β z V H U) hp).le
-  rw [Measure.real,tilted,normalizedLaw,withDensity_apply _ hB]
-  change ((∫ U in B, f z U)/(∫ U, f z U)) =
-    (∫⁻ U in B, ENNReal.ofReal (f z U/(∫ U, f z U))).toReal
-  rw [← ofReal_integral_eq_lintegral_ofReal hi hn, ENNReal.toReal_ofReal (integral_nonneg_of_ae hn),
-    integral_div]
+  exact (tilted_real β z H V hB).symm
 
 private theorem less_half {μ : Measure (Field (doubleIndex n))} {B : Set (Field (doubleIndex n))}
     {a : ℝ} (h : μ B ≤ ENNReal.ofReal (Real.exp a)) (ha : a ≤ -1) :
@@ -1893,7 +1889,6 @@ theorem coexistence {β z₀ z₁ c : ℝ} (hβ : 0 ≤ β) (hz : z₀ ≤ z₁)
   exact intermediate_value_Ioo hz (continuous_tilted β V H hB).continuousOn
     (show (1/2:ℝ) ∈ Set.Ioo ((tilted β z₀ V H).real B) ((tilted β z₁ V H).real B)
       from ⟨hL,by linarith only [hR]⟩)
-
 
 /-- The window has slack at both ends. The hypotheses on the isolated
 trial concern only its classical energy and the measured scores.
@@ -1936,7 +1931,6 @@ theorem six_transition {β : ℝ} (hβ : 0 < β) (P : Face n → C(ℝ,ℝ)) (A 
       (SU2WilsonAveragedClassical.action_le_classicalAction (by norm_num : (0:ℝ) ≤ 4) X Y)
     have ht := (div_le_iff₀ hβ).mp (hs.small X hX Y)
     linarith only [ht,mul_nonneg hβ.le hc]
-
 
 lemma event_vacuum_le (β z : ℝ) (V : Field n) (H : C(Field (doubleIndex n),ℝ))
     {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) :
@@ -1998,7 +1992,6 @@ theorem vacuum_stability {K δ q : ℝ} (hK : 0 < K) (hδ : 0 < δ) (hq : 0 < q)
   rw [he]
   exact ⟨ψ,hv' t ht⟩
 
-
 /-- The probability consequence of projected smallness at an interior
 transition. Uniformity is needed only at tilts z + s/β, s nonpositive.
 No volume limit for the kinetic coefficient is assumed. -/
@@ -2047,6 +2040,370 @@ theorem activation_stability {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q : �
   have h := (he t).sub hw'
   simp only [add_sub_cancel_right,sub_sub_cancel] at h
   exact h
+
+open WilsonKernelOutputResponse (tangentPair pairing_flow flow continuous_flow generator)
+open SU2WilsonAveragedFiniteEnergy (log_density_eq_sum)
+open SU2WilsonAveragedPaths (mean norm_mean_le)
+
+private lemma sin_error (s : ℝ) : |sin s - s| ≤ |s|^3 / 6 := by
+  have hh (t : ℝ) (ht : 0 ≤ t) : |sin t - t| ≤ t^3/6 := by
+    exact abs_le.mpr ⟨by linarith only [Real.sin_ge_sub_cube ht],
+      (sub_nonpos.mpr (Real.sin_le ht)).trans (by positivity)⟩
+  rcases le_total 0 s with hs|hs
+  · rw [abs_of_nonneg hs]; exact hh _ hs
+  · rw [abs_of_nonpos hs, ← abs_neg (sin s - s),neg_sub,
+      show s-sin s = sin (-s)-(-s) by rw [Real.sin_neg]; ring]
+    exact hh _ (neg_nonneg.mpr hs)
+
+private lemma cos_error (s : ℝ) : |cos s - 1 + s^2/2| ≤ |s|^4 / 24 := by
+  have he : cos s - 1 + s^2/2 = -2 * ((sin (s/2) - s/2) * (sin (s/2) + s/2)) := by
+    have hc := Real.cos_two_mul' (s/2)
+    rw [mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)] at hc
+    linarith only [hc,Real.sin_sq_add_cos_sq (s/2)]
+  rw [he,abs_mul,abs_mul]
+  have ht := (abs_add_le (sin (s/2)) (s/2)).trans (add_le_add Real.abs_sin_le_abs le_rfl)
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul (sin_error _) ht
+    (abs_nonneg _) (by positivity)) (abs_nonneg (-2:ℝ))).trans_eq ?_
+  rw [abs_div,abs_neg,abs_of_pos (by norm_num : (0:ℝ)<2)]
+  ring
+
+/-- A simultaneous readout, allowing a finitely supported redistribution
+by a gauge rotation along the same axis. -/
+def rotated (v : Link 4 n → ℝ) (a : Frame) (g t : ℝ) : Field n :=
+  fun l => flow a (g*(t*v l))
+
+def stiffness (v : Link 4 n → ℝ) (U : Field (doubleIndex n)) :=
+  ∑ l, 2 * v l ^ 2 * pairing 1 (mean U l)
+
+def current (v : Link 4 n → ℝ) (a : Frame) (g : ℝ) (U : Field (doubleIndex n)) :=
+  ∑ l, 4 / g * v l * tangentPair a (mean U l) 1
+
+def rotationBound (v : Link 4 n → ℝ) :=
+  ∑ l, (2 * v l ^ 2 + |v l|^3 + |v l|^4)
+
+lemma stiffness_le (v : Link 4 n → ℝ) (U : Field (doubleIndex n)) :
+    stiffness v U ≤ rotationBound v := by
+  refine sum_le_sum (fun l _ => ?_)
+  have h := (abs_le.mp ((abs_pairing_le 1 _).trans (norm_mean_le U l))).2
+  have h' := mul_le_mul_of_nonneg_left h (show 0 ≤ 2*v l ^ 2 by positivity)
+  rw [mul_one] at h'
+  exact h'.trans ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity)))
+
+lemma continuous_stiffness (v : Link 4 n → ℝ) : Continuous (stiffness v) := by
+  unfold stiffness pairing
+  exact continuous_finsetSum _ (fun l _ =>
+    continuous_const.mul (continuous_const.inner (SU2WilsonAveragedPaths.continuous_mean l)))
+
+lemma continuous_current (v : Link 4 n → ℝ) (a : Frame) (g : ℝ) :
+    Continuous (current v a g) := by
+  unfold current tangentPair
+  exact continuous_finsetSum _ (fun l _ =>
+    continuous_const.mul (continuous_const.inner (SU2WilsonAveragedPaths.continuous_mean l)))
+
+private lemma rotation_ratio (s : ℝ) (q : ℍ) (a : Frame) (u : ℝ) :
+    log (rho s q (flow a u)) - log (rho s q 1) =
+      s*((cos u-1)*pairing 1 q + sin u * tangentPair a q 1) := by
+  have he (v : SU2) : -log (rho s q v) = -s*pairing v q+log (Z s q) :=
+    SU2WilsonAveragedHessian.negLogRho_eq s v q
+  have h := he (flow a u * 1)
+  rw [pairing_flow,mul_one] at h
+  linarith only [h,he 1]
+
+private lemma rotation_local (a : Frame) {q : ℍ} (hq : ‖q‖ ≤ 1) (v : ℝ)
+    {g t β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1) (ht : |t| ≤ 1) :
+    |-t^2*(2*v^2*pairing 1 q) + t*(4/g*v*tangentPair a q 1) -
+      (log (rho (4*β) q (flow a (g*(t*v)))) - log (rho (4*β) q 1))| ≤
+      |g| * (2*v^2 + |v|^3 + |v|^4) := by
+  have hn : g ≠ 0 := by intro h; simp [h] at hb
+  have hp : β = (g^2)⁻¹ := eq_inv_of_mul_eq_one_left hb
+  have hm : |tangentPair a q 1| ≤ 1 := by
+    have hu := (abs_pairing_le a.1 q).trans hq
+    simpa only [pairing,tangentPair,generator,quaternion_one,mul_one] using hu
+  let u := g*(t*v)
+  let D := pairing 1 q
+  let X := tangentPair a q 1
+  have hd : |D| ≤ 1 := (abs_pairing_le _ _).trans hq
+  have h₁ := (abs_add_le ((cos u - 1 + u^2/2)*D) ((sin u-u)*X))
+  rw [abs_mul,abs_mul] at h₁
+  have h₂ := h₁.trans (add_le_add
+    (mul_le_mul (cos_error u) hd (abs_nonneg _) (by positivity))
+    (mul_le_mul (sin_error u) hm (abs_nonneg _) (by positivity)))
+  have hu : |u| ≤ |g| * |v| := by
+    rw [show u=g*(t*v) from rfl,abs_mul,abs_mul]
+    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (abs_nonneg _) ht) (abs_nonneg _)
+  rw [rotation_ratio,hp, show -t^2*(2*v^2*pairing 1 q)+t*(4/g*v*tangentPair a q 1)-
+      4*(g^2)⁻¹*((cos u-1)*D+sin u*X) =
+      -(4*(g^2)⁻¹)*((cos u - 1 + u^2/2)*D + (sin u-u)*X) by
+        unfold u D X; field_simp; ring,abs_mul,abs_neg]
+  have hv : 0 < |g| := abs_pos.mpr hn
+  rw [abs_of_pos (by positivity : 0 < 4*(g^2)⁻¹), ← sq_abs g]
+  refine (mul_le_mul_of_nonneg_left h₂ (by positivity)).trans ?_
+  calc
+    _ ≤ 4*(|g|^2)⁻¹*((|g| * |v|)^4/24*1+(|g| * |v|)^3/6*1) := by gcongr
+    _ = |g| * (|g| * |v|^4/6 + 2*|v|^3/3) := by field_simp;ring
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_left _ hv.le
+      linarith only [mul_le_of_le_one_left (show 0 ≤ |v|^4 by positivity) hg,
+        sq_nonneg v,show 0 ≤ |v|^3 by positivity,show 0 ≤ |v|^4 by positivity]
+
+def logRatio (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n)
+    (U : Field (doubleIndex n)) :=
+  log (weight β z V H U) - log (weight β z 1 H U)
+
+lemma continuous_logRatio (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n) :
+    Continuous (logRatio β z H V) :=
+  ((weight β z V H).continuous.log (fun U => (weight_pos β z V H U).ne')).sub
+    ((weight β z 1 H).continuous.log (fun U => (weight_pos β z 1 H U).ne'))
+
+/-- Uniform in the fine and middle fields, the tilt and the mark set.
+The error is small at fixed spatial support and fixed amplitudes. -/
+theorem rotation_error (z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (a : Frame)
+    (v : Link 4 n → ℝ) {g t β : ℝ} (hb : β*g^2=1) (hg : |g| ≤ 1) (ht : |t| ≤ 1)
+    (U : Field (doubleIndex n)) :
+    |-t^2*stiffness v U + t*current v a g U - logRatio β z H (rotated v a g t) U| ≤
+      |g| * rotationBound v := by
+  unfold logRatio stiffness current rotationBound
+  rw [log_weight,log_weight,add_sub_add_right_eq_sub,add_sub_add_left_eq_sub,
+    log_density_eq_sum,log_density_eq_sum,← sum_sub_distrib,
+    mul_sum,mul_sum,← sum_add_distrib,← sum_sub_distrib,mul_sum]
+  exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_sum
+    (fun l _ => rotation_local a (norm_mean_le U l) (v l) hb hg ht))
+
+open _root_.ProbabilityTheory (cond cond_isProbabilityMeasure)
+open ProbabilityTheory.ConditionalMoments (integral_cond_mul)
+
+/-- Ratio of the two unnormalized integrals over the same event. -/
+def ratio (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (B : Set (Field (doubleIndex n)))
+    (V : Field n) :=
+  (∫ U in B, weight β z V H U) / (∫ U in B, weight β z 1 H U)
+
+theorem conditional_ratio (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n)
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B) (h : volume B ≠ 0) :
+    (∫ U, Real.exp (logRatio β z H V U) ∂cond (tilted β z 1 H) B) = ratio β z H B V := by
+  let F : C(Field (doubleIndex n),ℝ) :=
+    ⟨fun U => Real.exp (logRatio β z H V U), (continuous_logRatio β z H V).rexp⟩
+  have he (U) : weight β z 1 H U * F U = weight β z V H U := by
+    change _ * Real.exp (_-_) = _
+    rw [exp_sub,exp_log (weight_pos _ _ _ _ _),exp_log (weight_pos _ _ _ _ _),
+      mul_div_cancel₀ _ (weight_pos _ _ _ _ _).ne']
+  have := cond_isProbabilityMeasure h
+  rw [tilted,WilsonBlockElimination.cond_normalizedLaw volume _ (weight_pos β z 1 H) hB]
+  change (∫ U, F U ∂normalizedLaw (cond volume B) (weight β z 1 H)) = _
+  rw [integral_normalizedLaw _ _ (weight_pos _ _ _ _),WilsonBlockElimination.expectation]
+  simp only [he]
+  have hp : 0 < volume.real B := ENNReal.toReal_pos h (measure_ne_top volume B)
+  unfold ratio
+  rw [←integral_cond_mul hB,←integral_cond_mul hB,mul_div_mul_left _ _ hp.ne']
+
+lemma ratio_probability (β z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (V : Field n)
+    {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B)
+    (hp : (tilted β z 1 H).real B ≠ 0) :
+    ratio β z H B V * (tilted β z 1 H).real B =
+      (tilted β z V H).real B * ratio β z H Set.univ V := by
+  rw [tilted_real _ _ _ _ hB] at hp
+  have hn := left_ne_zero_of_mul (by simpa only [div_eq_mul_inv] using hp)
+  have he := (WilsonBlockElimination.partition_pos volume _ (weight_pos β z V H)).ne'
+  simp only [ratio,tilted_real _ _ _ _ hB,Measure.restrict_univ]
+  rw [div_mul_div_cancel₀ hn,div_mul_div_cancel₀ he]
+
+/-- Passing between a phase and its complement by taking the odds. -/
+theorem match_ratio (n : ℕ → ℕ) (β z : ℕ → ℝ)
+    (H : ∀ j, C(Field (doubleIndex (n j)),ℝ)) (V : ∀ j, Field (n j))
+    (B : ∀ j, Set (Field (doubleIndex (n j)))) (hB : ∀ j, MeasurableSet (B j))
+    {p r : ℝ} (hp : p ∈ Set.Ioo (0:ℝ) 1)
+    (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (H j)).real (B j)) atTop (𝓝 p))
+    (h₁ : Tendsto (fun j => (tilted (β j) (z j) (V j) (H j)).real (B j)) atTop (𝓝 p))
+    (hr : Tendsto (fun j => ratio (β j) (z j) (H j) (B j)ᶜ (V j)) atTop (𝓝 r)) :
+    Tendsto (fun j => ratio (β j) (z j) (H j) (B j) (V j)) atTop (𝓝 r) := by
+  have h := (hr.mul ((tendsto_const_nhds (x := (1:ℝ))).sub h₀)).div
+    ((tendsto_const_nhds (x := (1:ℝ))).sub h₁) (sub_pos.mpr hp.2).ne'
+  rw [mul_div_cancel_right₀ _ (sub_pos.mpr hp.2).ne'] at h
+  have hm := (h₁.mul h).div h₀ hp.1.ne'
+  rw [mul_div_cancel_left₀ _ hp.1.ne'] at hm
+  refine hm.congr' ?_
+  filter_upwards [h₀.eventually (Ioo_mem_nhds hp.1 hp.2),
+    h₁.eventually (Ioo_mem_nhds hp.1 hp.2)] with j h₀j h₁j
+  have hu := ratio_probability (β j) (z j) (H j) (V j) (hB j) h₀j.1.ne'
+  have hv := ratio_probability (β j) (z j) (H j) (V j) (hB j).compl
+    (by rw [probReal_compl_eq_one_sub (hB j)]; exact (sub_pos.mpr h₀j.2).ne')
+  rw [probReal_compl_eq_one_sub (hB j),probReal_compl_eq_one_sub (hB j)] at hv
+  simp only [Pi.div_apply]
+  rw [hv,mul_div_cancel_left₀ _ (sub_pos.mpr h₁j.2).ne',← hu,mul_div_cancel_right₀ _ h₀j.1.ne']
+
+/-- The measured large-field law cannot lose stiffness on a set of
+positive limiting probability if both probabilities match and the
+complement has Gaussian ratios. The amplitudes and the volume can
+vary. No bound on the transverse current is assumed. -/
+theorem conditional_stiffness (n : ℕ → ℕ) (β g z : ℕ → ℝ)
+    (H : ∀ j, C(Field (doubleIndex (n j)),ℝ)) (B : ∀ j, Set (Field (doubleIndex (n j))))
+    (a : ℕ → Frame) (v : ∀ j, Link 4 (n j) → ℝ)
+    {p κ γ C : ℝ} (hp : p ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ)
+    (hg : Tendsto g atTop (𝓝 0)) (hb : ∀ j, β j * g j^2 = 1)
+    (hc : ∀ j, rotationBound (v j) ≤ C)
+    (hB : ∀ j, MeasurableSet (B j))
+    (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (H j)).real (B j)) atTop (𝓝 p))
+    (h₁ : ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j =>
+      (tilted (β j) (z j) (rotated (v j) (a j) (g j) t) (H j)).real (B j)) atTop (𝓝 p))
+    (hr : ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j =>
+      ratio (β j) (z j) (H j) (B j)ᶜ (rotated (v j) (a j) (g j) t))
+      atTop (𝓝 (Real.exp (-t^2*κ)))) :
+    Tendsto (fun j => (cond (tilted (β j) (z j) 1 (H j)) (B j)).real
+      {U | stiffness (v j) U ≤ γ}) atTop (𝓝 0) := by
+  let V (t : ℝ) (j : ℕ) := rotated (v j) (a j) (g j) t
+  let ν j := cond (tilted (β j) (z j) 1 (H j)) (B j)
+  have hν (j : ℕ) : IsFiniteMeasure (ν j) := by
+    by_cases h : tilted (β j) (z j) 1 (H j) (B j) = 0
+    · unfold ν
+      rw [_root_.ProbabilityTheory.cond_eq_zero_of_meas_eq_zero h]
+      infer_instance
+    · have h' : IsProbabilityMeasure (ν j) := cond_isProbabilityMeasure h
+      infer_instance
+  refine ProbabilityTheory.GeometricMomentRigidity.Symmetric.gaussian_tail ν
+    (fun j => stiffness (v j)) (fun j => current (v j) (a j) (g j))
+    (fun t j => logRatio (β j) (z j) (H j) (V t j))
+    (fun j => (continuous_stiffness _).measurable)
+    (fun j => Eventually.of_forall fun U => (stiffness_le (v j) U).trans (hc j)) hk
+    ?_ ?_ ?_ ?_
+  · intro t _ j
+    exact (continuous_logRatio _ _ _ _).rexp.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  · intro t _ j
+    exact ((continuous_const.mul (continuous_stiffness (v j))).add
+      (continuous_const.mul (continuous_current (v j) (a j) (g j)))).rexp.integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  · intro t ht
+    refine ⟨fun j => |g j| * C,by simpa using hg.abs.mul_const C,?_⟩
+    filter_upwards [hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj U
+    exact (rotation_error _ _ _ _ (hb j) hj.le (abs_le.mpr ht) U).trans
+      (mul_le_mul_of_nonneg_left (hc j) (abs_nonneg _))
+  · intro t ht
+    refine (match_ratio n β z H (V t) B hB hp h₀ (h₁ t ht) (hr t ht)).congr' ?_
+    filter_upwards [h₀.eventually (lt_mem_nhds hp.1)] with j hj
+    refine (conditional_ratio _ _ _ _ (hB j) ?_).symm
+    intro he
+    have hu : tilted (β j) (z j) 1 (H j) (B j) = 0 :=
+      withDensity_absolutelyContinuous volume _ he
+    simp [Measure.real,hu] at hj
+
+open StrongCouplingCrossing (Site step)
+open SU2WilsonAssembly.ScaleTwo (plaquetteAction_gauge)
+
+/-- Adding a lattice gradient to one thermal probe. -/
+def redistribute (l : Link 4 n) (f : Site 4 n → ℝ) (i : Link 4 n) :=
+  f i.1 + (if i=l then 1 else 0) - f (i.1 + step i.2)
+
+lemma rotated_redistribute (l : Link 4 n) (f : Site 4 n → ℝ) (a : Frame) (g t : ℝ) :
+    rotated (redistribute l f) a g t =
+      WilsonDyadicGeometry.gaugeAct (fun x => flow a (g*(t*f x))) (axis l a g t) := by
+  have hn (s : ℝ) : flow a (-s) = (flow a s)⁻¹ := by
+    apply eq_inv_of_mul_eq_one_left
+    rw [← WilsonKernelOutputResponse.flow_add,neg_add_cancel,WilsonKernelOutputResponse.flow_zero]
+  funext i
+  simp only [redistribute,rotated,WilsonDyadicGeometry.gaugeAct,axis,WilsonOrderedLie.rotateLink,Pi.one_apply,
+    sub_eq_add_neg,mul_add,mul_neg,WilsonKernelOutputResponse.flow_add,hn]
+  by_cases hi : i=l <;> simp [hi]
+
+lemma rotated_weight (β z : ℝ) (A : Finset (Face n)) (P : Face n → C(ℝ,ℝ))
+    (V : Field n) (G : Site 4 (doubleIndex n) → SU2) (U : Field (doubleIndex n)) :
+    weight β z (WilsonDyadicGeometry.gaugeAct (fun x => G (doubleSite x)) V) (scores β P A) (WilsonDyadicGeometry.gaugeAct G U) =
+      weight β z V (scores β P A) U := by
+  have hs : scores β P A (WilsonDyadicGeometry.gaugeAct G U) = scores β P A U := by
+    simp only [scores,value,ContinuousMap.coe_mk,plaquetteAction_gauge]
+  have hw : coupledDensity (doubleIndex n) 4 β (WilsonDyadicGeometry.gaugeAct G U) =
+      coupledDensity (doubleIndex n) 4 β U :=
+    SU2WilsonAveragedGauge.coarseDensity_gauge _ (4*β) _
+      (SU2WilsonAssembly.ScaleTwo.fineDensity_gauge _ β) G U
+  change coupledDensity _ 4 β (WilsonDyadicGeometry.gaugeAct G U) *
+      density n (4*β) (WilsonDyadicGeometry.gaugeAct (fun x => G (doubleSite x)) V,WilsonDyadicGeometry.gaugeAct G U) *
+      Real.exp ((1-(1-z))*scores β P A (WilsonDyadicGeometry.gaugeAct G U)) = _
+  rw [hs,hw,density_gauge]
+  rfl
+
+theorem setIntegral_weight_gauge (β z : ℝ) (A : Finset (Face n)) (P : Face n → C(ℝ,ℝ))
+    (V : Field n) (G : Site 4 n → SU2) {B : Set (Field (doubleIndex n))} (hB : MeasurableSet B)
+    (hi : ∀ (F : Site 4 (doubleIndex n) → SU2) (U : Field (doubleIndex n)), WilsonDyadicGeometry.gaugeAct F U ∈ B ↔ U ∈ B) :
+    (∫ U in B, weight β z (WilsonDyadicGeometry.gaugeAct G V) (scores β P A) U) =
+      ∫ U in B, weight β z V (scores β P A) U := by
+  let G' : Site 4 (doubleIndex n) → SU2 :=
+    Function.extend (doubleSite (d := 4) (n := n)) G (fun _ => 1)
+  have he : (fun x => G' (doubleSite x)) = G :=
+    funext fun x => doubleSite_injective.extend_apply G (fun _ => 1) x
+  have hm := SU2WilsonAveragedGauge.measurePreserving_gaugeAct G'
+  have hu := integral_map_of_stronglyMeasurable (μ := (volume : Measure (Field (doubleIndex n))))
+    hm.measurable ((weight β z (WilsonDyadicGeometry.gaugeAct G V) (scores β P A)).continuous.stronglyMeasurable.indicator hB)
+  rw [hm.map_eq] at hu
+  rw [← integral_indicator hB,← integral_indicator hB,hu]
+  apply integral_congr_ae
+  filter_upwards [] with U
+  by_cases h : U ∈ B
+  · rw [Set.indicator_of_mem ((hi _ _).mpr h),Set.indicator_of_mem h,← he,rotated_weight]
+  · rw [Set.indicator_of_notMem (mt (hi _ _).mp h),Set.indicator_of_notMem h]
+
+lemma gauge_readout (β z : ℝ) (A : Finset (Face n)) (P : Face n → C(ℝ,ℝ))
+    (l : Link 4 n) (f : Site 4 n → ℝ) (a : Frame) (g t : ℝ) :
+    let V := rotated (redistribute l f) a g t
+    let H := scores β P A
+    (tilted β z V H).real (activated A) = (tilted β z (axis l a g t) H).real (activated A) ∧
+    ratio β z H (activated A)ᶜ V = ratio β z H (activated A)ᶜ (axis l a g t) := by
+  dsimp only
+  rw [rotated_redistribute]
+  have h {B : Set (Field (doubleIndex n))} := setIntegral_weight_gauge β z A P (axis l a g t) (fun x => flow a (g*(t*f x))) (B := B)
+  have he (F : Site 4 (doubleIndex n) → SU2) (U : Field (doubleIndex n)) :
+      WilsonDyadicGeometry.gaugeAct F U ∈ activated A ↔ U ∈ activated A := by
+    simp only [activated,Set.mem_ofPred_eq,plaquetteAction_gauge]
+  have ha := activated_measurable A
+  have hw := h MeasurableSet.univ (fun _ _ => iff_of_true (Set.mem_univ _) (Set.mem_univ _))
+  simp only [Measure.restrict_univ] at hw
+  rw [tilted_real _ _ _ _ ha,tilted_real _ _ _ _ ha,h ha he,hw]
+  exact ⟨rfl, by unfold ratio; rw [h ha.compl (fun F U => not_congr (he F U))]⟩
+
+/-- The gauge support test for the normalized Wilson law with its actual
+one-plaquette remainders. The Gaussian comparison is used only on the
+complement of activation, and only at the original single-link readout.
+Both signs of the projected derivative test are used. -/
+theorem gauge_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ C : ℝ}
+    (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame) (f : ∀ j, Site 4 (n j) → ℝ)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hb : ∀ j, β j * g j^2 = 1)
+    (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
+    (hc : ∀ j, rotationBound (redistribute (l j) (f j)) ≤ C)
+    (hprice : ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (l j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+    (hq : q ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ)
+    (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
+      (activated (A j))) atTop (𝓝 q))
+    (hcomp : ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j =>
+      ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))ᶜ
+        (axis (l j) (a j) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ)))) :
+    Tendsto (fun j => (cond (tilted (β j) (z j) 1 (scores (β j) (P j) (A j)))
+      (activated (A j))).real {U | stiffness (redistribute (l j) (f j)) U ≤ γ})
+      atTop (𝓝 0) := by
+  refine conditional_stiffness n β g z (fun j => scores (β j) (P j) (A j))
+    (fun j => activated (A j)) a (fun j => redistribute (l j) (f j)) hq hk hg hb hc
+    (fun j => activated_measurable (A j)) h₀ ?_ ?_
+  · intro t ht
+    obtain ⟨σ,hσ,he⟩ : ∃ σ : ℝ, |σ| = 1 ∧ σ * |t| = t := by
+      rcases le_total 0 t with h|h
+      · exact ⟨1,abs_one,by simp [abs_of_nonneg h]⟩
+      · exact ⟨-1,by norm_num,by simp [abs_of_nonpos h]⟩
+    have hu : Tendsto (fun j => σ*g j) atTop (𝓝[≠] 0) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨by simpa using hg.const_mul σ,?_⟩
+      exact Eventually.of_forall fun j => mul_ne_zero (by intro h; simp [h] at hσ)
+        (by intro h; have h' := hb j; simp [h] at h')
+    refine (activation_stability l a A P hm hr hu hβ hw hz hp (hprice σ hσ) hq.2 h₀
+      |t| ⟨abs_nonneg _,abs_le.mpr ht⟩).congr' (Eventually.of_forall fun j => ?_)
+    dsimp only
+    rw [(gauge_readout (β j) (z j) (A j) (P j) (l j) (f j) (a j) (g j) t).1]
+    unfold axis
+    rw [mul_right_comm σ,he,mul_comm t]
+  · intro t ht
+    exact (hcomp t ht).congr' (Eventually.of_forall fun j =>
+      (gauge_readout (β j) (z j) (A j) (P j) (l j) (f j) (a j) (g j) t).2.symm)
 
 end Readout
 
