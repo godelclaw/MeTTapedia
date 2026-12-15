@@ -10,7 +10,7 @@ quaternion product. The coefficients of the linear terms can diverge
 with the coupling. Only the quadratic terms have to converge.
 
 In a frame with identity readout the one-link estimate is uniform as
-the mean approaches the real interval [3/5,1]. It allows a bounded
+the mean approaches any compact interval in (0,1]. It allows a bounded
 second-order displacement of the mean and assumes no rate of approach
 to that interval relative to the thermal width.
 -/
@@ -140,10 +140,45 @@ lemma radial_limit {D : ℝ} (hd : 1/2 < D) {r β : ℕ → ℝ}
   rw [zero_sub,← neg_mul] at hv
   exact hv.congr' (Eventually.of_forall fun j => add_sub_cancel_right _ _)
 
+
+/-- Exact change of radius for the cost of the normalizer. -/
+theorem radial_step (s r d : ℝ) :
+    radialRemainder s (r*d) = radialRemainder s r + radialRemainder (s*r) d := by
+  simp only [radialRemainder,SU2WilsonAveragedHessian.radialZ_eq, mul_one, mul_assoc]
+  ring
+
+/-- The radial logarithm limit holds up to every fixed positive
+radius. Factor a smaller radius into finitely many ratios to stay
+inside the interval of the quantitative Ward bound. -/
+theorem radial_positive {D : ℝ} (hd : 0 < D) {r β : ℕ → ℝ}
+    (hβ : Tendsto β atTop atTop) (hr : Tendsto r atTop (𝓝 D))
+    (hu : ∀ᶠ j in atTop, r j ≤ 1) :
+    Tendsto (fun j => radialRemainder (4*β j) (r j)) atTop (𝓝 (-(3/2)*log D)) := by
+  obtain ⟨k,hk⟩ := exists_pow_lt_of_lt_one hd (by norm_num : (3:ℝ)/4 < 1)
+  induction k generalizing r β D with
+  | zero =>
+    rw [pow_zero] at hk
+    exact radial_limit (by linarith only [hk]) hβ hr hu
+  | succ k ih =>
+    by_cases h : 1/2 < D
+    · exact radial_limit h hβ hr hu
+    have hc : (0:ℝ) < 3/4 := by norm_num
+    have h₁ := radial_limit (by norm_num : (1:ℝ)/2 < 3/4) hβ tendsto_const_nhds
+      (Eventually.of_forall fun _ => by norm_num)
+    have h₂ := ih (div_pos hd hc) (hβ.atTop_mul_const hc) (hr.div_const (3/4))
+      (hr.eventually (gt_mem_nhds (show D < 3/4 by linarith only [h])) |>.mono
+        fun j hj => (div_le_one hc).mpr hj.le)
+      ((lt_div_iff₀ hc).mpr (by rwa [← pow_succ]))
+    have hg := h₁.add h₂
+    rw [Real.log_div hd.ne' hc.ne',show -(3/2)*log (3/4) + -(3/2)*(log D - log (3/4)) =
+      -(3/2)*log D by ring] at hg
+    refine hg.congr fun j => ?_
+    rw [← mul_assoc,←radial_step,mul_div_cancel₀ _ hc.ne']
+
 /-- The measured kernel, including its radial normalization. Both means
 are in the closed unit ball. A converging second-order term does not
 affect the limit at a positive real mean. -/
-theorem log_motion_limit {D : ℝ} (hd : 1/2 < D) {u β : ℕ → ℝ}
+theorem log_motion_limit {D : ℝ} (hd : 0 < D) {u β : ℕ → ℝ}
     {M B T N : ℕ → ℍ} {b t : ℍ}
     (hu : Tendsto u atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
     (hs : ∀ j, β j * (u j)^2 = 1)
@@ -154,15 +189,15 @@ theorem log_motion_limit {D : ℝ} (hd : 1/2 < D) {u β : ℕ → ℝ}
     Tendsto (fun j => log (rho (4*β j) (N j) 1) - log (rho (4*β j) (M j) 1) +
         4/u j*softSlope (M j) (B j))
       atTop (𝓝 (-(2/D)*(‖b‖^2 - ⟪(1:ℍ),b⟫_ℝ^2))) := by
-  have hp : 0 < D := by linarith
+  have hp : 0 < D := hd
   have hh : ‖D • (1:ℍ)‖ = D := by simp [norm_smul,abs_of_pos hp]
   have hm' := hm.norm
   rw [hh] at hm'
   have hn := (hm.add (hu.smul (hb.add (hu.smul ht)))).norm
   simp only [← he,zero_smul,add_zero,hh] at hn
   have hv := (((second_limit hp hu hm hb ht).const_mul (-4)).add
-    (radial_limit hd hβ hm' (Eventually.of_forall hr))).sub
-    (radial_limit hd hβ hn (Eventually.of_forall hr'))
+    (radial_positive hd hβ hm' (Eventually.of_forall hr))).sub
+    (radial_positive hd hβ hn (Eventually.of_forall hr'))
   rw [add_sub_cancel_right,show (-4)*((‖b‖^2-⟪(1:ℍ),b⟫_ℝ^2)/(2*D)) =
       -(2/D)*(‖b‖^2-⟪(1:ℍ),b⟫_ℝ^2) by ring] at hv
   refine hv.congr' ?_
@@ -193,12 +228,12 @@ def motionError (β u : ℝ) (M N B : ℍ) :=
 /-- Uniform in the link, the volume and the background as soon as the
 affected mean is close to the given positive real interval.
 The normalization cost is included for each displaced center. -/
-theorem uniform_motion (K : ℝ) {u β δ : ℕ → ℝ}
+theorem uniform_motion (K : ℝ) {ρ : ℝ} (hρ : 0 < ρ) {u β δ : ℕ → ℝ}
     (hu : Tendsto u atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
     (hs : ∀ j, β j * (u j)^2 = 1) (hδ : Tendsto δ atTop (𝓝 0))
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ j in atTop, ∀ M N B T : ℍ, N = M + u j • (B + u j • T) →
-      ‖M‖ ≤ 1 → ‖N‖ ≤ 1 → 3/5 ≤ M.re → ‖M - M.re • (1:ℍ)‖ ≤ δ j →
+      ‖M‖ ≤ 1 → ‖N‖ ≤ 1 → ρ ≤ M.re → ‖M - M.re • (1:ℍ)‖ ≤ δ j →
       ‖B‖ ≤ K → ‖T‖ ≤ K → motionError (β j) (u j) M N B ≤ ε := by
   by_contra hf
   rw [not_eventually] at hf
@@ -218,7 +253,7 @@ theorem uniform_motion (K : ℝ) {u β δ : ℕ → ℝ}
   have ht : Tendsto (T ∘ φ) atTop (𝓝 t) := ((continuous_snd.comp continuous_snd).tendsto _).comp ha
   have hr : Tendsto (fun i => (M (φ i)).re) atTop (𝓝 m.re) :=
     (Quaternion.continuous_re.tendsto m).comp hm
-  have hd : (1:ℝ)/2 < m.re := lt_of_lt_of_le (by norm_num : (1:ℝ)/2 < 3/5)
+  have hd : 0 < m.re := lt_of_lt_of_le hρ
     (ge_of_tendsto hr (Eventually.of_forall fun i => hD (φ i)))
   have hm' : m = m.re • (1:ℍ) := by
     apply sub_eq_zero.mp
@@ -531,7 +566,7 @@ lemma softSlope_smul (M B : ℍ) (t : ℝ) :
 
 /-- A uniform expansion for one complete moving path mean. The
 rotation at readout is the same one used in the Wilson score test. -/
-theorem movingMean_expansion {u β δ : ℕ → ℝ} {K ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε)
+theorem movingMean_expansion {u β δ : ℕ → ℝ} {K ε ρ : ℝ} (hρ : 0 < ρ) (hK : 0 ≤ K) (hε : 0 < ε)
     (hu : Tendsto u atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
     (hs : ∀ j, β j * (u j)^2 = 1) (hδ : Tendsto δ atTop (𝓝 0)) :
     ∀ᶠ j in atTop, ∀ {n : ℕ} (c : Middle n → Frame) (b : Middle n → ℝ)
@@ -540,11 +575,11 @@ theorem movingMean_expansion {u β δ : ℕ → ℝ} {K ε : ℝ} (hK : 0 ≤ K)
       let M := mean U i
       let V := shifts c b (u j*t) * U
       let B := velocity (movingMean c b a v i) U
-      3/5 ≤ M.re → ‖M - M.re • (1:ℍ)‖ ≤ δ j →
+      ρ ≤ M.re → ‖M - M.re • (1:ℍ)‖ ≤ δ j →
       |log (rho (4*β j) (mean V i) (rotated v a (u j) t i)) -
         log (rho (4*β j) M 1) + t*(4/u j*softSlope M B) +
         t^2*transverseCost M.re B| ≤ ε := by
-  filter_upwards [uniform_motion (max (11*K) ((11*K)^2)) hu hβ hs hδ hε] with j hj
+  filter_upwards [uniform_motion (max (11*K) ((11*K)^2)) hρ hu hβ hs hδ hε] with j hj
   intro n c b a v i U t ht hb hv M V B hr hd
   have hn : u j ≠ 0 := by intro h; have h' := hs j; simp [h] at h'
   have hm := movingMean_motion c b a v i hK hb hv
@@ -888,10 +923,10 @@ lemma Bounded.quadratic_measurable (h : d.Bounded K) :
   exact (measurable_const.div (Quaternion.continuous_re.comp hm).measurable).mul
     (((hj.norm.pow 2).sub ((continuous_const.inner hj).pow 2)).measurable)
 
-lemma Bounded.coefficients (h : d.Bounded K) (g δ : ℝ) :
-    ContinuousOn d.quadratic (d.region (3/5) δ) ∧ ContinuousOn (d.linear g) (d.region (3/5) δ) := by
-  have hr (i) (hi : i ∈ d.S) (w) (hw : w ∈ d.region (3/5) δ) :
-      0 < (mean w.1 i).re := lt_of_lt_of_le (by norm_num : (0:ℝ)<3/5) (hw i hi).1
+lemma Bounded.coefficients (h : d.Bounded K) {ρ : ℝ} (hρ : 0 < ρ) (g δ : ℝ) :
+    ContinuousOn d.quadratic (d.region (ρ/2) δ) ∧ ContinuousOn (d.linear g) (d.region (ρ/2) δ) := by
+  have hr (i) (hi : i ∈ d.S) (w) (hw : w ∈ d.region (ρ/2) δ) :
+      0 < (mean w.1 i).re := lt_of_lt_of_le (half_pos hρ) (hw i hi).1
   have hm (i : Link 4 n) := (SU2WilsonAveragedPaths.continuous_mean i).comp
     (continuous_fst (Y := Field (doubleIndex (doubleIndex n))))
   have hj (i : Link 4 n) := (h.jet_bound i).1.comp
@@ -903,7 +938,7 @@ lemma Bounded.coefficients (h : d.Bounded K) (g δ : ℝ) :
       (((hj i).norm.pow 2).sub ((continuous_const.inner (hj i)).pow 2)).continuousOn
   · refine (continuous_initialCurrent _ _ _).continuousOn.sub
       (continuousOn_finsetSum _ fun i hi => continuousOn_const.mul ?_)
-    have hu (w) (hw : w ∈ d.region (3/5) δ) : 0 < ‖mean w.1 i‖ :=
+    have hu (w) (hw : w ∈ d.region (ρ/2) δ) : 0 < ‖mean w.1 i‖ :=
       (hr i hi w hw).trans_le ((le_abs_self _).trans (re_small _))
     exact (((hm i).inner (hj i)).continuousOn.div (hm i).norm.continuousOn
       (fun w hw => (hu w hw).ne')).sub (continuous_const.inner (hj i)).continuousOn
@@ -916,17 +951,18 @@ lemma alignment_le (b : Middle n → ℝ) (w : History n) :
   exact (mul_le_of_le_one_right (by positivity) hi).trans
     ((le_add_of_nonneg_right (by positivity)).trans (le_add_of_nonneg_right (by positivity)))
 
-lemma Bounded.quadratic_le (h : d.Bounded K) {δ : ℝ} (w) (hw : w ∈ d.region (3/5) δ) :
-    d.quadratic w ≤ K + K*(4*(11*(K+1))^2) := by
+lemma Bounded.quadratic_le (h : d.Bounded K) {ρ : ℝ} (hρ : 0 < ρ) {δ : ℝ}
+    (w) (hw : w ∈ d.region (ρ/2) δ) :
+    d.quadratic w ≤ K + K*((2/(ρ/2))*(11*(K+1))^2) := by
   refine add_le_add ((alignment_le d.b w).trans h.initial) ?_
-  refine (sum_le_sum (g := fun _ => 4*(11*(K+1))^2) fun i hi => ?_).trans ?_
+  refine (sum_le_sum (g := fun _ => (2/(ρ/2))*(11*(K+1))^2) fun i hi => ?_).trans ?_
   · have hd := (hw i hi).1
-    have hu : 0 < (mean w.1 i).re := lt_of_lt_of_le (by norm_num) hd
+    have hu : 0 < (mean w.1 i).re := lt_of_lt_of_le (half_pos hρ) hd
     unfold transverseCost
     refine (mul_le_mul_of_nonneg_left (sub_le_self _ (sq_nonneg _))
       (show 0 ≤ 2/(mean w.1 i).re by positivity)).trans ?_
-    exact mul_le_mul ((div_le_iff₀ hu).mpr (by linarith only [hd]))
-      (pow_le_pow_left₀ (norm_nonneg _) ((h.jet_bound i).2 w.1) _) (by positivity) (by norm_num)
+    exact mul_le_mul (div_le_div_of_nonneg_left (by norm_num) (half_pos hρ) hd)
+      (pow_le_pow_left₀ (norm_nonneg _) ((h.jet_bound i).2 w.1) _) (by positivity) (by positivity)
   · rw [sum_const,nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right h.size (by positivity)
 
@@ -942,19 +978,19 @@ lemma last_log (d : Variation n) (β g t : ℝ) (U : Field (doubleIndex n)) :
   intro i _ hi
   simp [rotated,(d.outside i hi).1,(d.outside i hi).2]
 
-theorem expansion {g β δ : ℕ → ℝ} {ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε)
+theorem expansion {g β δ : ℕ → ℝ} {ε ρ : ℝ} (hρ : 0 < ρ) (hK : 0 ≤ K) (hε : 0 < ε)
     (hg : Tendsto g atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
     (hs : ∀ j, β j * (g j)^2 = 1) (hδ : Tendsto δ atTop (𝓝 0)) :
     ∀ᶠ j in atTop, ∀ {n : ℕ} (d : Variation n), d.Bounded K →
       ∀ (A : Finset (Face n)), Unmarked A d.b →
       ∀ (P : Face n → C(ℝ,ℝ)) (z t : ℝ), |t| ≤ 1 →
-      ∀ w ∈ d.region (3/5) (δ j),
+      ∀ w ∈ d.region (ρ/2) (δ j),
       |-t^2*d.quadratic w + t*d.linear (g j) w -
         shiftedLog (β j) z (scores (β j) P A) (rotated d.v d.a (g j) t)
           (shifts d.c d.b (g j*t)) w| ≤ ε := by
   let η := ε/(2*(K+1))
   have hη : 0 < η := by unfold η; positivity
-  filter_upwards [movingMean_expansion (add_nonneg hK zero_le_one) hη hg hβ hs hδ,
+  filter_upwards [movingMean_expansion (half_pos hρ) (add_nonneg hK zero_le_one) hη hg hβ hs hδ,
     hg.abs.eventually (gt_mem_nhds (by simpa using hη : |(0:ℝ)| < η)),
     hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj hh hu
   intro n d hd A ha P z t ht w hw
@@ -992,28 +1028,28 @@ theorem expansion {g β δ : ℕ → ℝ} {ε : ℝ} (hK : 0 ≤ K) (hε : 0 < �
     by linarith only [(abs_le.mp hi).2,(abs_le.mp he).1,hb]⟩
 
 
-lemma region_mono (d : Variation n) {δ : ℝ} (hd : 0 ≤ δ) :
-    d.region (31/50) (δ/2) ⊆ d.region (3/5) δ := by
+lemma region_mono (d : Variation n) {ρ δ : ℝ} (hρ : 0 < ρ) (hd : 0 ≤ δ) :
+    d.region ρ (δ/2) ⊆ d.region (ρ/2) δ := by
   intro w hw i hi
-  exact ⟨le_trans (by norm_num) (hw i hi).1,(hw i hi).2.trans (by linarith)⟩
+  exact ⟨le_trans (half_le_self hρ.le) (hw i hi).1,(hw i hi).2.trans (by linarith)⟩
 
-lemma region_shift {g : ℕ → ℝ} (hK : 0 ≤ K) (hg : Tendsto g atTop (𝓝 0)) :
+lemma region_shift {g : ℕ → ℝ} {ρ : ℝ} (hρ : 0 < ρ) (hK : 0 ≤ K) (hg : Tendsto g atTop (𝓝 0)) :
     ∀ᶠ j in atTop, ∀ {n : ℕ} (d : Variation n), d.Bounded K →
-      ∀ t : ℝ, |t| ≤ 1 → (d.region (3/5) (√|g j|))ᶜ ⊆
+      ∀ t : ℝ, |t| ≤ 1 → (d.region (ρ/2) (√|g j|))ᶜ ⊆
         (fun w : History n => (shifts d.c d.b (g j*t),1)*w) ⁻¹'
-          (d.region (31/50) (√|g j|/2))ᶜ := by
+          (d.region ρ (√|g j|/2))ᶜ := by
   have he : Tendsto (fun j => √|g j| * (10*(K+1))) atTop (𝓝 0) := by
     simpa using hg.abs.sqrt.mul_const (10*(K+1))
   have hr : Tendsto (fun j => |g j| * (10*(K+1))) atTop (𝓝 0) := by
     simpa using hg.abs.mul_const (10*(K+1))
   filter_upwards [he.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1/4)),
-    hr.eventually (gt_mem_nhds (by norm_num : (0:ℝ) < 1/50))] with j hj hk
+    hr.eventually (gt_mem_nhds (half_pos hρ))] with j hj hk
   intro n d hd t ht w hw he'
   apply hw
   intro i hi
   let M := mean w.1 i
   let N := mean (shifts d.c d.b (g j*t)*w.1) i
-  have hn : 31/50 ≤ N.re ∧ ‖N-N.re • (1:ℍ)‖ ≤ √|g j|/2 := he' i hi
+  have hn : ρ ≤ N.re ∧ ‖N-N.re • (1:ℍ)‖ ≤ √|g j|/2 := he' i hi
   have hc : ‖N-M‖ ≤ |g j| *(10*(K+1)) := by
     have hu := (Motion.centers (A := fun u U => shifts d.c d.b u * U) (add_nonneg hK zero_le_one)
       (shifts_motion d.c d.b hd.left) i).chord (g j*t) w.1
@@ -1022,7 +1058,7 @@ lemma region_shift {g : ℕ → ℝ} (hK : 0 ≤ K) (hg : Tendsto g atTop (𝓝 
       (mul_le_of_le_one_right (abs_nonneg _) ht) (by positivity))
   have hq : |N.re-M.re| ≤ ‖N-M‖ := re_small (N-M)
   constructor
-  · change 3/5 ≤ M.re
+  · change ρ/2 ≤ M.re
     linarith only [hn.1,(abs_le.mp hq).2,hc,hk]
   · have hm : ‖M-M.re • (1:ℍ)‖ ≤ ‖N-N.re • (1:ℍ)‖ + ‖N-M‖ + |N.re-M.re| := by
       conv_lhs => rw [show M-M.re • (1:ℍ) = N-N.re • 1 - (N-M) + (N.re-M.re) • 1 by
@@ -1083,14 +1119,14 @@ and a Gaussian limit for the readout partition ratio on the activated
 event. No Gaussian approximation of the history itself is assumed.
 The conclusion controls the signed first alignment together with the
 transverse cost, even though the current may have no uniform bound. -/
-theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
+theorem stiffness_test {κ γ ρ : ℝ} (hρ : 0 < ρ) (hk : γ < κ) (n : ℕ → ℕ)
     (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
     (d : ∀ j, Variation (n j)) (hd : ∀ j, (d j).Bounded K) (ha : ∀ j, Unmarked (A j) (d j).b)
     (β g z : ℕ → ℝ) (hg : Tendsto g atTop (𝓝 0)) (hβ : Tendsto β atTop atTop)
     (hs : ∀ j, β j * (g j)^2 = 1) :
     let H j := scores (β j) (P j) (A j)
     let μ j := phase (β j) (z j) (H j) (activated (A j))
-    Tendsto (fun j => (μ j).real ((d j).region (31/50) (√|g j|/2))ᶜ) atTop (𝓝 0) →
+    Tendsto (fun j => (μ j).real ((d j).region ρ (√|g j|/2))ᶜ) atTop (𝓝 0) →
     (∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j =>
       ratio (β j) (z j) (H j) (activated (A j)) (rotated (d j).v (d j).a (g j) t))
       atTop (𝓝 (Real.exp (-t^2*κ)))) →
@@ -1098,8 +1134,8 @@ theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
   intro H μ he hr
   let V (t : ℝ) (j : ℕ) := rotated (d j).v (d j).a (g j) t
   let L (t : ℝ) (j : ℕ) := shifts (d j).c (d j).b (g j*t)
-  let B j := (d j).region (3/5) (√|g j|)
-  let E j := ((d j).region (31/50) (√|g j|/2))ᶜ
+  let B j := (d j).region (ρ/2) (√|g j|)
+  let E j := ((d j).region ρ (√|g j|/2))ᶜ
   let f (t : ℝ) (j : ℕ) := shiftedLog (β j) (z j) (H j) (V t j) (L t j)
   let F (t : ℝ) (j : ℕ) := shiftedLog (β j) (z j) (H j) (V t j) 1
   have hh (t) (ht : t ∈ Set.Icc (-1:ℝ) 1) : |t/2| ≤ 1 :=
@@ -1115,18 +1151,18 @@ theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
     phase_change _ _ _ (activated_measurable _) _ _ ((ha j).event _ _) hS
   refine ProbabilityTheory.GeometricMomentRigidity.Symmetric.shifted_tail μ B (fun _ => E)
     (fun j => (d j).quadratic) (fun j => (d j).linear (g j)) f F
-    (C := K+K*(4*(11*(K+1))^2)) (A := 4*K)
+    (C := K+K*((2/(ρ/2))*(11*(K+1))^2)) (A := 4*K)
     hk (fun j => (region_closed _ _ _).measurableSet)
-    (fun j => (hd j).quadratic_measurable) (fun j => (hd j).quadratic_le)
+    (fun j => (hd j).quadratic_measurable) (fun j => (hd j).quadratic_le hρ)
     ?_ (fun _ _ => he) (fun t _ => hi t) ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · exact squeeze_zero (fun _ => measureReal_nonneg)
       (fun j => measureReal_mono (Set.compl_subset_compl.mpr
-        ((d j).region_mono (Real.sqrt_nonneg _)))) he
+        ((d j).region_mono hρ (Real.sqrt_nonneg _)))) he
   · intro t _ j
     exact (continuous_shiftedLog _ _ _ _ _).rexp.integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   · intro t _ j
-    obtain ⟨h₁,h₂⟩ := (hd j).coefficients (g j) (√|g j|)
+    obtain ⟨h₁,h₂⟩ := (hd j).coefficients hρ (g j) (√|g j|)
     exact ContinuousOn.integrableOn_compact (region_closed _ _ _).isCompact
       (((continuousOn_const.mul h₁).add (continuousOn_const.mul h₂)).rexp)
   · intro t ht
@@ -1137,7 +1173,7 @@ theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
       simpa only [Set.preimage_univ,Measure.restrict_univ] using
         hc (t/2) j Set.univ MeasurableSet.univ
   · intro t ht
-    filter_upwards [region_shift hK hg] with j hj
+    filter_upwards [region_shift hρ hK hg] with j hj
     rw [← hc (t/2) j (E j) (region_closed _ _ _).measurableSet.compl]
     apply setIntegral_mono_set (hi (t/2) j).integrableOn (Eventually.of_forall fun _ => exp_nonneg _)
     have sub := hj (d j) (hd j) (t/2) (hh t ht)
@@ -1146,7 +1182,7 @@ theorem stiffness_test {κ γ : ℝ} (hk : γ < κ) (n : ℕ → ℕ)
   · intro t ht
     apply choose_bound
     intro ε hε
-    filter_upwards [expansion hK hε hg hβ hs hδ] with j hj
+    filter_upwards [expansion hρ hK hε hg hβ hs hδ] with j hj
     exact hj _ (hd j) _ (ha j) _ _ _ (hh t ht)
   · intro t ht
     exact (hr t ht).congr fun j => (phase_ratio _ _ _ _ _).symm
@@ -1157,7 +1193,7 @@ end Variation
 namespace Endpoints
 
 /-- A two-site redistribution is enough to get inside the region
-where the normalized kernel expansion applies. -/
+with real mean at least 0.62 under the sharper kinetic hypothesis. -/
 def siteTest (l : Link 4 n) (x : Site 4 n) :=
   if x = l.1 then -(9:ℝ)/100 else if x = l.1 + step l.2 then 9/100 else 0
 
@@ -1399,21 +1435,21 @@ namespace Variation
 
 /-- It suffices to control a single worst link at each volume.
 There is no uniformity requirement on the location of that link. -/
-lemma stencil {n : ℕ → ℕ} (d : ∀ j, Variation (n j)) {K : ℝ} (hd : ∀ j, (d j).Bounded K)
+lemma stencil {n : ℕ → ℕ} (d : ∀ j, Variation (n j)) {K ρ : ℝ} (hd : ∀ j, (d j).Bounded K)
     (g : ℕ → ℝ) (μ : ∀ j, Measure (History (n j))) [∀ j, IsFiniteMeasure (μ j)]
     (hr : ∀ l : ∀ j, Link 4 (n j), Tendsto (fun j => (μ j).real
-      {w | (mean w.1 (l j)).re ≤ 31/50}) atTop (𝓝 0))
+      {w | (mean w.1 (l j)).re ≤ ρ}) atTop (𝓝 0))
     (hi : ∀ l : ∀ j, Link 4 (n j), Tendsto (fun j => (μ j).real
       {w | √|g j|/2 ≤ Transverse.distance (l j) w}) atTop (𝓝 0)) :
-    Tendsto (fun j => (μ j).real ((d j).region (31/50) (√|g j|/2))ᶜ) atTop (𝓝 0) := by
+    Tendsto (fun j => (μ j).real ((d j).region ρ (√|g j|/2))ᶜ) atTop (𝓝 0) := by
   let D (j : ℕ) (i : Link 4 (n j)) : Set (History (n j)) :=
-    {w | (mean w.1 i).re ≤ 31/50} ∪ {w | √|g j|/2 ≤ Transverse.distance i w}
+    {w | (mean w.1 i).re ≤ ρ} ∪ {w | √|g j|/2 ≤ Transverse.distance i w}
   choose l _ hl using fun j => Finset.exists_max_image (univ : Finset (Link 4 (n j)))
     (fun i => (μ j).real (D j i)) univ_nonempty
   have he := ((hr l).add (hi l)).const_mul K
   rw [zero_add,mul_zero] at he
   refine squeeze_zero (fun _ => measureReal_nonneg) (fun j => ?_) he
-  have hs : ((d j).region (31/50) (√|g j|/2))ᶜ ⊆ ⋃ i ∈ (d j).S, D j i := by
+  have hs : ((d j).region ρ (√|g j|/2))ᶜ ⊆ ⋃ i ∈ (d j).S, D j i := by
     intro w hw
     by_contra hn
     simp only [Set.mem_iUnion,not_exists] at hn
@@ -1469,14 +1505,23 @@ lemma axis_cutoff {n : ℕ → ℕ} (β g z : ℕ → ℝ) (hg : Tendsto g atTop
     exact (hj' i).le
 
 
+lemma origin_stiffness (l : Link 4 n) (U : Field (doubleIndex n)) :
+    stiffness (redistribute l 0) U = 2*(SU2WilsonAveragedPaths.mean U l).re := by
+  simp [stiffness,redistribute,ite_pow,zero_pow,mul_ite,ite_mul,pairing_real]
+
+lemma origin_bound (l : Link 4 n) : rotationBound (redistribute l 0) ≤ 4 := by
+  norm_num [rotationBound,redistribute,ite_pow,zero_pow,mul_ite,apply_ite _root_.abs,
+    Finset.sum_add_distrib]
+
 /-- A motion test also requires a regular output mean on the
 chosen link. All three conditions concern the same joint field. -/
-def rejected (d : Variation n) (l : Link 4 n) (g γ : ℝ) : Set (History n) :=
-  {w | d.quadratic w ≤ γ} ∪ ({w | (mean w.1 l).re ≤ 31/50} ∪
+def rejected (d : Variation n) (l : Link 4 n) (g γ ρ : ℝ) : Set (History n) :=
+  {w | d.quadratic w ≤ γ} ∪ ({w | (mean w.1 l).re ≤ ρ} ∪
     {w | √|g|/2 ≤ Transverse.distance l w})
 
 /-- Vanishing of the three-point contrasts forces the unmarked-link
-inequality at coexistence. The only assumed Gaussian limit is on
+inequality at coexistence. The regularity cutoff can be chosen
+strictly between zero and half the stiffness. The only assumed Gaussian limit is on
 the nonactivated complement for a single output link in the
 original readout. The event, scores, both kernels, tilt and
 integrated history are the actual Wilson ones. -/
@@ -1494,7 +1539,7 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
     (hprice : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame),
       ∀ σ : ℝ, |σ| = 1 → VanishingContrast (fun j => σ*g j)
         (fun j => probe (i j) (a j) (σ*g j) (β j) (z j) (scores (β j) (P j) (A j))))
-    (hq : q ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ) (hκ : 1061/1000 < κ)
+    (hq : q ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ) {ρ : ℝ} (hρ : 0 < ρ) (hκ : 2*ρ < κ)
     (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
       (activated (A j))) atTop (𝓝 q))
     (hcomp : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame), ∀ t ∈ Set.Icc (-1:ℝ) 1,
@@ -1502,7 +1547,7 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
         ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))ᶜ
           (axis (i j) (a j) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ)))) :
     Tendsto (fun j => (phase (β j) (z j) (scores (β j) (P j) (A j))
-      (activated (A j))).real ((d j).rejected (l j) (g j) γ)) atTop (𝓝 0) := by
+      (activated (A j))).real ((d j).rejected (l j) (g j) γ ρ)) atTop (𝓝 0) := by
   let H j := scores (β j) (P j) (A j)
   let μ j := phase (β j) (z j) (H j) (activated (A j))
   have hm' (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame) (t : ℝ) (ht : t ∈ Set.Icc (-1:ℝ) 1) :
@@ -1514,23 +1559,24 @@ theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ
       (hprice i a) hq h₀ t ht).congr fun j => ?_
     exact (gauge_readout _ _ _ _ _ _ _ _ _).1
   have hr' (i : ∀ j, Link 4 (n j)) :
-      Tendsto (fun j => (μ j).real {w | (mean w.1 (i j)).re ≤ 31/50}) atTop (𝓝 0) := by
+      Tendsto (fun j => (μ j).real {w | (mean w.1 (i j)).re ≤ ρ}) atTop (𝓝 0) := by
     let a : ℕ → Frame := fun _ => Transverse.color 0
-    let v j := redistribute (i j) (Endpoints.siteTest (i j))
-    have hc := gauge_stiffness i a (fun j => Endpoints.siteTest (i j)) A P hm hr hg hβ hb hw hz hp
-      (fun j => Endpoints.readout_reserve (i j)) (hprice i a) hq hκ h₀ (hcomp i a)
+    let v j := redistribute (i j) 0
+    have hc := gauge_stiffness i a (fun _ => 0) A P hm hr hg hβ hb hw hz hp
+      (fun j => origin_bound (i j)) (hprice i a) hq hκ h₀ (hcomp i a)
     refine squeeze_zero (fun _ => measureReal_nonneg) (fun j => ?_) hc
-    let S := {U | stiffness (v j) U ≤ 1061/1000}
+    let S := {U | stiffness (v j) U ≤ 2*ρ}
     have hs : MeasurableSet S := measurableSet_le (continuous_stiffness _).measurable measurable_const
     refine (measureReal_mono (μ := μ j) (s₂ := S ×ˢ Set.univ) ?_ (measure_ne_top _ _)).trans_eq
       (phase_real _ _ _ (activated_measurable _) hs)
-    exact fun w h => ⟨Endpoints.cutoff (i j) w.1 h,Set.mem_univ _⟩
+    exact fun w h => ⟨by simpa only [S,Set.mem_ofPred_eq,v,origin_stiffness] using
+      mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ) ≤ 2),Set.mem_univ _⟩
   have hi (i : ∀ j, Link 4 (n j)) :
       Tendsto (fun j => (μ j).real {w | √|g j|/2 ≤ Transverse.distance (i j) w}) atTop (𝓝 0) :=
-    axis_cutoff β g z hg hb i A P (by linarith only [hκ] : 0 < κ)
+    axis_cutoff β g z hg hb i A P (by linarith only [hκ,hρ] : 0 < κ)
       (fun k => hm' i (fun _ => Transverse.color k))
   have hu : Tendsto (fun j => (μ j).real {w | (d j).quadratic w ≤ γ}) atTop (𝓝 0) := by
-    refine stiffness_test hk n A P d hd ha β g z hg hβ hb (stencil d hd g μ hr' hi) ?_
+    refine stiffness_test hρ hk n A P d hd ha β g z hg hβ hb (stencil d hd g μ hr' hi) ?_
     intro t ht
     refine (hm' l (fun j => (d j).a) t ht).congr fun j => ?_
     dsimp only
@@ -1725,7 +1771,7 @@ theorem invisible_histories {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m κ : �
     (hprice : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame),
       ∀ σ : ℝ, |σ| = 1 → VanishingContrast (fun j => σ*g j)
         (fun j => probe (i j) (a j) (σ*g j) (β j) (z j) (scores (β j) (P j) (A j))))
-    (hκ : 1061/1000 < κ)
+    {ρ : ℝ} (hρ : 0 < ρ) (hκ : 2*ρ < κ)
     (hh : ∀ j, (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real (activated (A j)) = 1/2)
     (hcomp : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame), ∀ t ∈ Set.Icc (-1:ℝ) 1,
       Tendsto (fun j =>
@@ -1744,18 +1790,18 @@ theorem invisible_histories {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m κ : �
           excess (β (σ k)) (z (σ k)) (scores (β (σ k)) (P (σ k)) (A (σ k))) v) ∧
       ∀ i, ∀ᶠ k in atTop,
         γ i < (d i (σ k)).quadratic (w k) ∧
-        31/50 < (mean (w k).1 (l i (σ k))).re ∧
+        ρ < (mean (w k).1 (l i (σ k))).re ∧
         Transverse.distance (l i (σ k)) (w k) < √|g (σ k)|/2 := by
   let H j := scores (β j) (P j) (A j)
   let μ j := phase (β j) (z j) (H j) (activated (A j))
-  let T i j := (d i j).rejected (l i j) (g j) (γ i)
+  let T i j := (d i j).rejected (l i j) (g j) (γ i) ρ
   have hq : (1/2:ℝ) ∈ Set.Ioo (0:ℝ) 1 := by norm_num
   have h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (H j)).real (activated (A j)))
       atTop (𝓝 (1/2)) := tendsto_const_nhds.congr fun j => (hh j).symm
   have hz' := Eventually.of_forall (f := atTop) hz
   have he (i : ℕ) : Tendsto (fun j => (μ j).real (T i j)) atTop (𝓝 0) :=
     Variation.unmarked_stiffness A P (d i) (hd i) (ha i) (l i) (f i) (hv i)
-      hm hr hg hβ hb hw hz' hp hprice hq (hk i) hκ h₀ hcomp
+      hm hr hg hβ hb hw hz' hp hprice hq (hk i) hρ hκ h₀ hcomp
   obtain ⟨σ,hσ,w,hs,ht⟩ := coexistence_history A P (fun j => (hp j).2.2) hz
     (fun j => (hp j).1) hl hh T he
   refine ⟨σ,hσ,w,hs,fun i => ?_⟩

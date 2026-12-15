@@ -1009,18 +1009,35 @@ theorem conditional_reserve {p κ Q : ℝ} (hp : 0 < p)
   rw [div_lt_iff₀ (by linarith only [hq] : 0 < κ-2*Q)] at ht'
   linarith only [ht',hh]
 
-/-- An unmarked crossing in a pair of identical paths. A rotation
-in a tangent direction orthogonal to the imaginary part of the word
-has readout speed 1/8. -/
+/-- An unmarked crossing in two identical words admits a tangential
+variation of speed 1/8 orthogonal to the imaginary part of the word.
+A positive stiffness already suffices to rule out a zero or
+reversed mean on an unused crossing. No gauge redistribution or
+numerical dual current is needed here. -/
+theorem crossing_floor {a R D : ℝ} (ha : a ∈ Set.Ioo (0:ℝ) 1)
+    (hd : D ∈ Set.Ioc (0:ℝ) 1) (h : ∀ x : ℝ, a ≤ R*x^2 + (D-x/8)^2/D) :
+    a/(64*(1-a)) ≤ R := by
+  have hp := sub_pos.mpr ha.2
+  have hD := hd.1
+  have hx := h (8*D*(1-a))
+  rw [show (D-8*D*(1-a)/8)^2/D = D*a^2 by field_simp; ring] at hx
+  have hv : a*(1-a) ≤ R*(8*D*(1-a))^2 := by
+    linarith only [hx,mul_le_mul_of_nonneg_right hd.2 (sq_nonneg a)]
+  have hr : 0 < R := pos_of_mul_pos_left ((mul_pos ha.1 hp).trans_le hv) (sq_nonneg _)
+  rw [div_le_iff₀ (by positivity)]
+  apply le_of_mul_le_mul_right _ hp
+  have hu := mul_le_mul_of_nonneg_left (pow_le_pow_left₀
+    (by positivity : 0 ≤ 8*D*(1-a))
+    (mul_le_mul_of_nonneg_right (by linarith only [hd.2] : 8*D ≤ 8) hp.le) 2) hr.le
+  linarith only [hu,hv]
+
+/-- At the sharpened gauge threshold the alignment exceeds 0.029. -/
 theorem free_crossing {R D : ℝ} (hd : D ∈ Set.Icc (651/1000:ℝ) 1)
     (h : ∀ x : ℝ, 651/1000 < R*x^2 + (D-x/8)^2/D) :
-    29/1000 < R := by
-  by_contra! hr
-  have hp : 0 < D := by linarith only [hd.1]
-  have hx := h (14/5)
-  rw [← sub_lt_iff_lt_add',lt_div_iff₀ hp] at hx
-  nlinarith only [hx,hd.1,hd.2,mul_nonneg (sub_nonneg.mpr hr) hp.le,
-    mul_nonneg (sub_nonneg.mpr hd.1) (sub_nonneg.mpr hd.2)]
+    29/1000 < R :=
+  lt_of_lt_of_le (by norm_num)
+    (crossing_floor (D := D) (by norm_num : (651:ℝ)/1000 ∈ Set.Ioo (0:ℝ) 1)
+      ⟨by linarith only [hd.1],hd.2⟩ (fun x => (h x).le))
 
 /-- Evaluating the variation on a singular direction of the crossing
 map. Here w is the adjoint applied to the unit readout direction u. -/
