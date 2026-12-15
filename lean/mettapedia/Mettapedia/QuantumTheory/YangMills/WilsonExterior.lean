@@ -31,7 +31,8 @@ ratio hypothesis concerns only the complement of activation.
 The finite transition band is obtained directly from the signed
 score and a bound on the two exceptional events. A separate variance
 estimate gives a full interval of simultaneous value and slope
-bounds from a single signed change on a six-face set.
+bounds from a single signed change on a six-face set. A vanishing
+average on the inverse-coupling scale suffices for the law test.
 -/
 
 noncomputable section
@@ -1195,25 +1196,71 @@ def SmallThird (f : ℝ → ℝ) (g ε : ℝ) : Prop :=
     HasDerivAt (residual f g b) (d t) t ∧ HasDerivAt d (e t) t ∧
     HasDerivAt e (j t) t ∧ |j t| ≤ ε
 
-private theorem integrate_bound {f d : ℝ → ℝ} {ε : ℝ} (h0 : f 0 = 0)
-    (hf : ∀ t ∈ Set.Icc (0:ℝ) 1, HasDerivAt f (d t) t)
-    (hd : ∀ t ∈ Set.Icc (0:ℝ) 1, |d t| ≤ ε) :
-    ∀ t ∈ Set.Icc (0:ℝ) 1, |f t| ≤ ε := by
-  intro t ht
-  have hz : (0:ℝ) ∈ Set.Icc (0:ℝ) 1 := ⟨le_rfl, zero_le_one⟩
-  have h := Convex.norm_image_sub_le_of_norm_deriv_le
-    (fun u hu => (hf u hu).differentiableAt)
-    (fun u hu => by rw [(hf u hu).deriv,Real.norm_eq_abs]; exact hd u hu)
-    (convex_Icc 0 1) hz ht
-  rw [h0, sub_zero,sub_zero, Real.norm_eq_abs, Real.norm_eq_abs,abs_of_nonneg ht.1] at h
-  exact h.trans (mul_le_of_le_one_right ((abs_nonneg _).trans (hd 0 hz)) ht.2)
+private lemma ray_upper {f φ d v : ℝ → ℝ} (hf : f 0 = 0) (hφ : φ 0 = 0)
+    (hd : ∀ t ∈ Set.Icc (0:ℝ) 1, HasDerivAt f (d t) t)
+    (hv : ∀ t, HasDerivAt φ (v t) t)
+    (hb : ∀ t ∈ Set.Icc (0:ℝ) 1, d t ≤ v t)
+    {t : ℝ} (ht : t ∈ Set.Icc (0:ℝ) 1) : f t ≤ φ t := by
+  have he x hx := (hv x).fun_sub (hd x hx)
+  have hc : MonotoneOn (fun x => φ x - f x) (Set.Icc (0:ℝ) 1) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc 0 1)
+      (fun x hx => (he x hx).continuousAt.continuousWithinAt)
+      (fun x hx => (he x (interior_subset hx)).differentiableAt.differentiableWithinAt) ?_
+    intro x hx
+    rw [(he x (interior_subset hx)).deriv]
+    exact sub_nonneg.mpr (hb _ (interior_subset hx))
+  have hi := hc (show (0:ℝ) ∈ Set.Icc (0:ℝ) 1 from ⟨le_rfl,zero_le_one⟩) ht ht.1
+  simpa only [hφ,hf,sub_zero,sub_nonneg] using hi
+
+private lemma ray_majorant {f φ d v : ℝ → ℝ} (hf : f 0 = 0) (hφ : φ 0 = 0)
+    (hd : ∀ t ∈ Set.Icc (0:ℝ) 1, HasDerivAt f (d t) t)
+    (hv : ∀ t, HasDerivAt φ (v t) t)
+    (hb : ∀ t ∈ Set.Icc (0:ℝ) 1, |d t| ≤ v t)
+    (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) : |f t| ≤ φ t := by
+  refine abs_le.mpr ⟨neg_le.mp ?_,ray_upper hf hφ hd hv
+    (fun x hx => (le_abs_self _).trans (hb x hx)) ht⟩
+  exact ray_upper (f := fun x => -f x) (d := fun x => -d x) (by simp [hf]) hφ
+    (fun x hx => (hd x hx).fun_neg) hv (fun x hx => (neg_le_abs _).trans (hb x hx)) ht
+
+/-- Sharp cubic Taylor envelope when the vacuum, first and second
+derivatives have been removed on the actual thermal ray. -/
+theorem SmallThird.cubic {f : ℝ → ℝ} {g ε : ℝ} (h : SmallThird f g ε) :
+    ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual f g b t| ≤ ε*t^3/6 := by
+  obtain ⟨b,d,e,j,hd,he,h⟩ := h
+  have he' : ∀ t ∈ Set.Icc (0:ℝ) 1, |e t| ≤ ε*t := by
+    exact ray_majorant (φ := fun t => ε*t) (v := fun _ => ε) he (by simp)
+      (fun t ht => (h t ht).2.2.1)
+      (fun t => by simpa using (hasDerivAt_id' t).const_mul ε) (fun t ht => (h t ht).2.2.2)
+  have hd' : ∀ t ∈ Set.Icc (0:ℝ) 1, |d t| ≤ ε*t^2/2 := by
+    refine ray_majorant (φ := fun t => ε*t^2/2) hd (by simp)
+      (fun t ht => (h t ht).2.1) ?_ he'
+    intro t
+    convert! (((hasDerivAt_id' t).fun_pow 2).const_mul ε).div_const 2 using 1
+    norm_num
+    ring
+  refine ⟨b,ray_majorant (φ := fun t => ε*t^3/6) (by simp [residual]) (by simp)
+    (fun t ht => (h t ht).1) ?_ hd'⟩
+  intro t
+  convert! (((hasDerivAt_id' t).fun_pow 3).const_mul ε).div_const 6 using 1
+  norm_num
+  ring
+
+theorem SmallThird.sixth {f : ℝ → ℝ} {g ε : ℝ} (h : SmallThird f g ε) :
+    ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual f g b t| ≤ ε/6 := by
+  obtain ⟨b,hb⟩ := h.cubic
+  have hh := hb 1 ⟨zero_le_one,le_rfl⟩
+  have hε : 0 ≤ ε := by
+    have := (abs_nonneg _).trans hh
+    simp only [one_pow,mul_one] at this
+    linarith only [this]
+  exact ⟨b,fun t ht => (hb _ ht).trans (div_le_div_of_nonneg_right
+    (mul_le_of_le_one_right hε (pow_le_one₀ ht.1 ht.2)) (by norm_num))⟩
 
 theorem SmallThird.bound {f : ℝ → ℝ} {g ε : ℝ} (h : SmallThird f g ε) :
     ∃ b, ∀ t ∈ Set.Icc (0:ℝ) 1, |residual f g b t| ≤ ε := by
-  obtain ⟨b,d,e,j,hd,he,h⟩ := h
-  refine ⟨b,integrate_bound (by simp [residual]) (fun t ht => (h t ht).1) ?_⟩
-  exact integrate_bound hd (fun t ht => (h t ht).2.1)
-    (integrate_bound he (fun t ht => (h t ht).2.2.1) (fun t ht => (h t ht).2.2.2))
+  obtain ⟨b,hb⟩ := h.sixth
+  refine ⟨b,fun t ht => ?_⟩
+  linarith only [hb t ht,abs_nonneg (residual f g b t)]
 
 /-- A budget for all connected changes within a finite marked set.
 The family may include a non-additive, gauge-invariant correction. -/
@@ -2352,7 +2399,6 @@ theorem six_deriv_bound {β g t : ℝ} (hβ : 0 < β) (hg : |g| ≤ π)
   rw [he]
   exact ⟨hh.diff,hh.bound⟩
 
-
 /-- The nonzero signed contrast persists with both magnitudes bounded below on a
 subinterval of length r/β. The hypothesis is a single difference of
 values. No information about the tilt derivatives is required. -/
@@ -2378,6 +2424,137 @@ theorem six_persistence {β g t : ℝ} (hβ : 0 < β) (hg : |g| ≤ π)
         field_simp)
     (by convert! hv using 1; field_simp)
   rwa [show b*β*(r/β) = b*r by field_simp] at hs'
+
+/-- Differentiation commutes with the three-value test. In particular
+the unknown vacuum and kinetic coefficients need no uniform bound. -/
+theorem contrast_deriv {F : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {z : ℝ}
+    (h : ∀ t, HasDerivAt (fun w => F w t) (G t) z) (g t : ℝ) :
+    deriv (fun w => contrast g (F w) t) z = contrast g G t := by
+  simp only [contrast_eq]
+  exact (((h t).fun_sub (h 0)).fun_sub
+    (((h 1).fun_sub (h 0)).const_mul ((1-cos (g*t))/(1-cos g)))).deriv
+
+/-- The factor 24 incorporates the thermal weight 8 on the third
+derivative, the Taylor denominator 6 and the two residual values. -/
+theorem SmallThird.price {f : ℝ → ℝ} {g F t : ℝ} (h : SmallThird f g (F/8))
+    (hg : |g| ≤ π) (ht : t ∈ Set.Icc (0:ℝ) 1) : 24*|contrast g f t| ≤ F := by
+  obtain ⟨b,hb⟩ := h.sixth
+  linarith only [Readout.contrast_bound hg ht hb]
+
+/-- A sum of any family of projected prices pays for the same
+three-value test of their signed sum. -/
+theorem contrast_sum_price {ι : Type*} {S : Finset ι}
+    {f : ι → ℝ → ℝ} {F : ι → ℝ} {g t : ℝ}
+    (h : ∀ i ∈ S, SmallThird (f i) g (F i/8))
+    (hg : |g| ≤ π) (ht : t ∈ Set.Icc (0:ℝ) 1) :
+    24*|contrast g (fun u => ∑ i ∈ S, f i u) t| ≤ ∑ i ∈ S, F i := by
+  have he : contrast g (fun u => ∑ i ∈ S, f i u) t =
+      ∑ i ∈ S, contrast g (f i) t := by simp only [contrast_eq,sum_sub_distrib,← mul_sum]
+  rw [he]
+  refine (mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (by norm_num : (0:ℝ) ≤ 24)).trans ?_
+  rw [mul_sum]
+  exact sum_le_sum fun i hi => (h i hi).price hg ht
+
+private lemma price_on_subinterval {F : ℝ → ℝ} {x y v r c : ℝ}
+    (hi : IntegrableOn F (Set.Icc x y))
+    (hn : ∀ z ∈ Set.Icc x y, 0 ≤ F z)
+    (hv : x ≤ v) (hw : v+r ≤ y) (hr : 0 ≤ r)
+    (hc : ∀ z ∈ Set.Icc v (v+r), c ≤ F z) :
+    c*r ≤ ∫ z in Set.Icc x y, F z := by
+  have hs : Set.Icc v (v+r) ⊆ Set.Icc x y := Set.Icc_subset_Icc hv hw
+  have ha : 0 ≤ᵐ[volume.restrict (Set.Icc x y)] F :=
+    (ae_restrict_mem measurableSet_Icc).mono fun u hu => hn u hu
+  refine le_trans ?_ (setIntegral_mono_set hi ha (Filter.Eventually.of_forall hs))
+  have hi' : IntegrableOn (fun _ => c) (Set.Icc v (v+r)) := continuous_const.integrableOn_Icc
+  have hb := setIntegral_mono_on hi' (hi.mono_set hs) measurableSet_Icc hc
+  rw [setIntegral_const,Real.volume_real_Icc,add_sub_cancel_left,max_eq_left hr,smul_eq_mul,
+    mul_comm] at hb
+  exact hb
+
+/-- Simultaneous integrated lower bounds for the value and tilt
+derivative prices. A majorant of the three-value test suffices, even
+if the seven connected terms are added with signs before projection. -/
+theorem six_integrated {β g t : ℝ} (hβ : 0 < β) (hg : |g| ≤ π)
+    (ht : t ∈ Set.Icc (0:ℝ) 1) (l : Link 4 n) (a : Frame)
+    {A : Finset (Face n)} {P : Face n → C(ℝ,ℝ)} (hA : A.card = 6) (hP : RegularScores β P A)
+    {z s d b r : ℝ} (hs : s ∈ Set.Ico (-d) 0) (hb : 0 < b) (hr : 0 < r)
+    (hd : 4*r ≤ d) (hk : (512*96^2)*(4*r) ≤ b)
+    (hv : 2*b*d ≤ |contrast g (swing 4 l a g β z s P A) t|)
+    {x y : ℝ} (hx : x ≤ z-d/β) (hy : z ≤ y) :
+    (∀ F : ℝ → ℝ, IntegrableOn F (Set.Icc x y) →
+      (∀ u ∈ Set.Icc x y, 24*|signedTest 4 l a g β t P A u| ≤ F u) →
+      24*b*r^2 ≤ β*(∫ u in Set.Icc x y, F u)) ∧
+    (∀ G : ℝ → ℝ, IntegrableOn G (Set.Icc x y) →
+      (∀ u ∈ Set.Icc x y, 24*|deriv (signedTest 4 l a g β t P A) u| ≤ G u) →
+      24*b*r ≤ ∫ u in Set.Icc x y, G u) := by
+  obtain ⟨v,hv,hv',hv''⟩ := six_persistence hβ hg ht l a hA hP hs hb hr hd hk hv
+  have hw := (hx.trans hv)
+  have he := hv'.trans hy
+  have hsub := Set.Icc_subset_Icc hw he
+  constructor
+  · intro F hi hf
+    have hh := price_on_subinterval hi (fun u h => le_trans (by positivity) (hf u h))
+      hw he (div_pos hr hβ).le (c := 24*(b*r)) fun u h =>
+        (mul_le_mul_of_nonneg_left (hv'' u h).1 (by norm_num : (0:ℝ) ≤ 24)).trans (hf u (hsub h))
+    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left hh hβ.le)
+    field_simp
+  · intro G hj hu
+    have hh := price_on_subinterval hj (fun u h => le_trans (by positivity) (hu u h))
+      hw he (div_pos hr hβ).le (c := 24*(b*β)) fun u h =>
+        (mul_le_mul_of_nonneg_left (hv'' u h).2 (by norm_num : (0:ℝ) ≤ 24)).trans (hu u (hsub h))
+    refine le_trans (le_of_eq ?_) hh
+    field_simp
+
+/-- An integrated price tending to zero at scale 1/β already implies the
+hypothesis on all tilted score laws used in the unmarked-link test.
+Only the seven terms above order four are priced, with one common sign
+convention. The activation reserve is confined to the lower orders. -/
+theorem VanishingContrast.of_averaged_six {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {d w : ℝ}
+    {l : ∀ j, Link 4 (n j)} {a : ℕ → Frame}
+    {A : ∀ j, Finset (Face (n j))} {P : ∀ j, Face (n j) → C(ℝ,ℝ)}
+    (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝[≠] 0))
+    (hβ : Tendsto β atTop atTop) (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ (A j).card = 6 ∧ 0 < β j)
+    (hd : 0 < d) (he : ∀ᶠ j in atTop, ∀ B ⊆ A j, B.card ≤ 4 →
+      ∀ U ∈ activated B, ∀ W, β j*d + z j*scores (β j) (P j) B U ≤ β j * classicalAction 4 U W)
+    (hw' : 0 < w) {x y : ℕ → ℝ} (hb : ∀ᶠ j in atTop, x j ≤ z j-w/β j ∧ z j ≤ y j)
+    (h : ∀ t ∈ Set.Icc (0:ℝ) 1, ∃ F : ℕ → ℝ → ℝ,
+      Tendsto (fun j => β j*(∫ u in Set.Icc (x j) (y j), F j u)) atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, IntegrableOn (F j) (Set.Icc (x j) (y j)) ∧
+        ∀ u ∈ Set.Icc (x j) (y j),
+          24*|signedTest 4 (l j) (a j) (g j) (β j) t (P j) (A j) u| ≤ F j u) :
+    VanishingContrast g (fun j =>
+      probe (l j) (a j) (g j) (β j) (z j) (scores (β j) (P j) (A j))) := by
+  refine VanishingContrast.of_signed_tail (m := 6) (by decide) hr hg hβ hw hz
+    (fun j => ⟨(hp j).1,(hp j).2.1.le,(hp j).2.2⟩) hd he ?_
+  have hi : ∀ᶠ s in 𝓝[<] (0:ℝ), s ∈ Set.Ico (-w) 0 :=
+    (eventually_mem_nhdsWithin (s := Set.Iio (0:ℝ))).and
+      (eventually_nhdsWithin_of_eventually_nhds (lt_mem_nhds (neg_neg_of_pos hw'))) |>.mono
+      fun _ hh => ⟨le_of_lt hh.2,hh.1⟩
+  refine (hi.frequently.filter_mono (nhdsLT_le_nhdsNE 0)).mono
+    fun s hs => ⟨hs.2.le,fun t ht => ?_⟩
+  obtain ⟨F,hF,hF'⟩ := h t ht
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  let b := ε/(2*w)
+  have hp' : 0 < b := by unfold b; positivity
+  let R := min (w/4) (b/(4*(512*96^2)))
+  have hR : 0 < R := by unfold R; positivity
+  have ha : 4*R ≤ w := by linarith only [show R ≤ w/4 from min_le_left _ _]
+  have hc : (512*96^2)*(4*R) ≤ b := by
+    linarith only [show R ≤ b/(4*(512*96^2)) from min_le_right _ _]
+  have hk : ∀ᶠ j in atTop, |g j| < π :=
+    (tendsto_nhdsWithin_iff.mp hg).1.abs.eventually (gt_mem_nhds (by simpa using pi_pos :
+      |(0:ℝ)| < π))
+  filter_upwards [hb,hF',hk,hF.eventually (gt_mem_nhds
+    (by positivity : 0 < 24*b*R^2))] with j hj hq hk' hv
+  rw [Real.dist_eq,sub_zero]
+  by_contra! hbad
+  rw [show ε = 2*b*w by unfold b; field_simp] at hbad
+  exact not_lt.mpr ((six_integrated (hp j).2.2 hk'.le ht (l j) (a j) (hp j).2.1
+    (hp j).1 hs hp' hR ha hc hbad hj.1 hj.2).1 _ hq.1 hq.2) hv
 
 end Persistence
 
