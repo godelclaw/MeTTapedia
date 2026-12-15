@@ -1,3 +1,4 @@
+import Mettapedia.ProbabilityTheory.GeometricMomentRigidity
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonBianchi
 
@@ -155,6 +156,80 @@ theorem zero_tail (H : ℕ → ℝ) (k : ℕ) {factor : ℝ} (hp : 0 < factor)
       exact ih.trans (mul_le_mul_of_nonneg_left (hs m (hj.trans hm)) (by positivity))
   have he := ge_of_tendsto hdec (eventually_atTop.2 ⟨j,h⟩)
   exact le_antisymm (nonpos_of_mul_nonpos_right he (pow_pos hp _)) (hn j)
+
+section Visibility
+
+open MeasureTheory ProbabilityTheory.GeometricMomentRigidity
+
+/-- Eliminate a common kinetic response without assuming a limit or
+a bound for its coefficient. The index zero gives the vacuum term. -/
+theorem remove_kinetic_limit (m : ℕ → ℕ → ℝ) (L : ℕ → ℝ) (B g : ℕ → ℝ)
+    (hg : Tendsto g atTop (𝓝[≠] 0)) {t : ℝ} (ht : 0 < t)
+    {N : ℕ} (hN : 0 < N)
+    (hm : ∀ k ≤ N, Tendsto (fun n => m n k) atTop (𝓝 (L k)))
+    (hr : ∀ k ≤ N, Tendsto (fun n => m n k - m n 0 -
+        B n * ((1 - cos (g n * (t * √(k / (N:ℝ))))) / g n ^ 2)) atTop (𝓝 0)) :
+    ∀ k ≤ N, L k = L 0 + k * ((L N - L 0) / N) := by
+  let c (n k : ℕ) := (1 - cos (g n * (t * √(k / (N:ℝ))))) / g n ^ 2
+  have hc (k : ℕ) : Tendsto (fun n => c n k) atTop (𝓝 (t^2 * (k / (N:ℝ)) / 2)) := by
+    have h := (SU2WilsonSmallField.tendsto_one_sub_cos_mul_div_square
+      (t * √(k / (N:ℝ)))).comp hg
+    rw [mul_pow, Real.sq_sqrt (by positivity)] at h
+    exact h
+  have hb (k : ℕ) (hk : k ≤ N) : Tendsto (fun n => B n * c n k) atTop (𝓝 (L k - L 0)) := by
+    have h := ((hm k hk).sub (hm 0 (Nat.zero_le _))).sub (hr k hk)
+    rw [sub_zero] at h
+    exact h.congr (fun n => by unfold c; ring)
+  intro k hk
+  have he : (L k-L 0) * (t^2 * (N / (N:ℝ)) / 2) =
+      (L N-L 0) * (t^2 * (k / (N:ℝ)) / 2) := by
+    apply tendsto_nhds_unique ((hb k hk).mul (hc N))
+    exact ((hb N le_rfl).mul (hc k)).congr (fun n => by ring)
+  have hn : (N:ℝ) ≠ 0 := by positivity
+  rw [div_self hn, mul_one] at he
+  apply mul_left_cancel₀ (show t^2/2 ≠ 0 by positivity)
+  calc
+    _ = (L k-L 0) * (t^2/2) + L 0 * (t^2/2) := by ring
+    _ = _ := by rw [he]; ring
+
+/-- At coexistence the zero-readout law has an atom at zero and the
+activated part has a fixed gap to that atom. For a finite grid of
+readouts along any ray, vanishing of the projected log-Laplace
+responses forces exact equality of the limiting laws. The grid length
+is fixed using just the support bound and the gap. -/
+theorem readout_rigidity {K δ : ℝ} (hK : 0 < K) (hδ : 0 < δ) :
+    ∃ N : ℕ, 0 < N ∧
+      ∀ (μ : ℕ → Measure ℝ) [∀ k, IsProbabilityMeasure (μ k)]
+        (t : ℝ) (_ : 0 < t) (g : ℕ → ℝ) (_ : Tendsto g atTop (𝓝[≠] 0))
+        (m : ℕ → ℕ → ℝ → ℝ) (B : ℕ → ℝ → ℝ),
+      (∀ k ≤ N, ∀ᵐ y ∂μ k, y = 0 ∨ y ∈ Set.Icc δ K) →
+      0 < (μ 0).real {0} →
+      (∀ k ≤ N, ∀ s : ℝ, s ≤ 0 → Tendsto (fun n => m n k s) atTop
+        (𝓝 (Real.log (∫ y, Real.exp (s*y) ∂μ k)))) →
+      (∀ k ≤ N, ∀ s : ℝ, s ≤ 0 → Tendsto (fun n => m n k s - m n 0 s -
+        B n s * ((1 - cos (g n * (t * √(k / (N:ℝ))))) / g n ^ 2)) atTop (𝓝 0)) →
+      ∀ k ≤ N, μ k = μ 0 := by
+  let h := 1 / (16*K)
+  have hh : 0 < h := by unfold h; positivity
+  have hhK : h*K ≤ 1/16 := by
+    unfold h
+    exact le_of_eq (by field_simp)
+  obtain ⟨N,hpow⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ) < 1/16)
+    (show Real.exp (-h*δ) < 1 from exp_lt_one_iff.mpr (by nlinarith))
+  have hN : 0 < N := by
+    by_contra! hz
+    rw [Nat.eq_zero_of_le_zero hz, pow_zero] at hpow
+    norm_num at hpow
+  refine ⟨N, hN, ?_⟩
+  intro μ inst t ht g hg m B support atom hm hr
+  let L (s : ℝ) (k : ℕ) := Real.log (∫ y, Real.exp (s*y) ∂μ k)
+  apply affine_log_laplace μ hδ hh hhK hN hpow.le support atom
+    (fun s => (L s N - L s 0) / N)
+  intro k hk s hs
+  exact remove_kinetic_limit (fun n i => m n i s) (L s) (fun n => B n s) g hg ht hN
+    (fun i hi => hm i hi s hs) (fun i hi => hr i hi s hs) k hk
+
+end Visibility
 
 section Terminal
 
