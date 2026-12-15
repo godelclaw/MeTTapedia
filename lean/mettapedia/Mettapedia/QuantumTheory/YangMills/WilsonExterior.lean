@@ -1892,6 +1892,27 @@ theorem RegularScores.absolute {β m : ℝ} (hβ : 0 < β) {P : Face n → C(ℝ
       apply abs_le_of_sq_le_sq' <;> linarith only [he,hy.2]
     _ ≤ _ := by rw [sum_const,nsmul_eq_mul]; linarith only [hm]
 
+theorem scores_overhead_window {n : ℕ → ℕ} {r β z g : ℕ → ℝ}
+    (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ᶠ j in atTop, RegularScores (β j) (P j) (A j)) (t : ℝ) :
+    ∀ ε > (0:ℝ), ∀ᶠ j in atTop,
+      overhead (β j) (z j) (axis (l j) (a j) (g j) t)
+        (scores (β j) (P j) (A j)) ≤ ε * β j := by
+  intro ε hε
+  have he : Tendsto (fun j => 2*(g j*t)^2 + 1280/r j) atTop (𝓝 0) := by
+    simpa using (((hg.mul_const t).pow 2).const_mul 2).add
+      (tendsto_const_nhds.div_atTop hr (a := (1280:ℝ)))
+  filter_upwards [hp,hw,hβ.eventually (eventually_gt_atTop 0),hr.eventually
+    (eventually_ge_atTop 1),hz,he.eventually (gt_mem_nhds hε)] with j hj hw' hb hr' hz' he'
+  have hu := scores_overhead (g := g j) (t := t) hb hz' (l j) (a j) _ _ hj.bounded
+  exact hu.trans (by linarith only [readoutPrice_window hr' hw'.1 hw'.2,
+    mul_le_mul_of_nonneg_right he'.le hb.le])
+
 /-- Every thermal readout in the growing window has a limiting score
 support gap. All signs of the large-angle residual are allowed. -/
 theorem scores_concentration {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m : ℝ}
@@ -1913,15 +1934,192 @@ theorem scores_concentration {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m : ℝ
     exact (le_abs_self _).trans (hj.1.absolute hb hj.2 U)
   · filter_upwards [hp,hβ.eventually (eventually_gt_atTop 0)] with j hj hb
     exact hj.1.separation hb hj.2
-  intro ε hε
-  have he : Tendsto (fun j => 2*(g j*t)^2 + 1280/r j) atTop (𝓝 0) := by
-    simpa using (((hg.mul_const t).pow 2).const_mul 2).add
-      (tendsto_const_nhds.div_atTop hr (a := (1280:ℝ)))
-  filter_upwards [hp,hw,hβ.eventually (eventually_gt_atTop 0),hr.eventually
-    (eventually_ge_atTop 1),hz,he.eventually (gt_mem_nhds hε)] with j hj hw' hb hr' hz' he'
-  have hu := scores_overhead (g := g j) (t := t) hb hz' (l j) (a j) _ _ hj.1.bounded
-  exact hu.trans (by linarith only [readoutPrice_window hr' hw'.1 hw'.2,
-    mul_le_mul_of_nonneg_right he'.le hb.le])
+  exact scores_overhead_window l a A P hr hg hβ hw hz (hp.mono fun _ h => h.1) t
+
+/-- A fixed fractional reserve in the classical action forces every
+nonpositive log Laplace test of the intensive score to vanish. -/
+theorem transform_zero {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m d s : ℝ}
+    (l : ∀ j, Link 4 (n j)) (a : ℕ → Frame)
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
+    (hd : 0 < d) (he : ∀ᶠ j in atTop, ∀ U ∈ activated (A j), ∀ W,
+      β j*d + z j*scores (β j) (P j) (A j) U ≤ β j * classicalAction 4 U W)
+    (t : ℝ) (hs : s ≤ 0) :
+    Tendsto (fun j => transform (probe (l j) (a j) (g j) (β j) (z j)
+      (scores (β j) (P j) (A j)) t) s) atTop (𝓝 0) := by
+  let V j := axis (l j) (a j) (g j) t
+  let H j := scores (β j) (P j) (A j)
+  let ν j := law (β j) (z j) (V j) (H j)
+  have ho := scores_overhead_window l a A P hr hg hβ hw hz
+    (Eventually.of_forall fun j => (hp j).1) t
+  have ha (j) (U) : |H j U / β j| ≤ 16*m :=
+    (hp j).1.absolute (hp j).2.2 (hp j).2.1 U
+  have hc : Concentrates 0 1 ν := by
+    intro ε hε
+    let c := min d (clearance (m*128*24) ε)
+    have hc : 0 < c := lt_min hd (clearance_pos (by positivity) hε)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (exp_limit hc hβ ho) (Eventually.of_forall fun _ => zero_le) ?_
+    filter_upwards [hz,he] with j hj hj'
+    let S := (Set.Icc (-ε) ε ∪ Set.Icc (1:ℝ) 0)ᶜ
+    have hu : MeasurableSet S := (measurableSet_Icc.union measurableSet_Icc).compl
+    have hb := (hp j).2.2
+    have hv : Measurable (fun U => H j U / β j) := by fun_prop
+    change (tilted (β j) (z j) (V j) (H j)).map (fun U => H j U / β j) S ≤ _
+    rw [Measure.map_apply hv hu]
+    refine event_bound hb.le (V j) (H j) (hv hu) ?_
+    intro U hU W
+    by_cases h : U ∈ activated (A j)
+    · exact le_trans (add_le_add_left (mul_le_mul_of_nonneg_left (min_le_left _ _) hb.le) _)
+        (hj' U h W)
+    · have hε' : ε ≤ |H j U / β j| := le_of_not_gt fun hu' => hU (Or.inl (abs_le.mp hu'.le))
+      have ht := ((hp j).1.separation hb (hp j).2.1).energy hb (by positivity) hj hε U
+        ⟨fun h' => (h h').elim,fun _ => hε'⟩ W
+      exact le_trans (add_le_add_left (mul_le_mul_of_nonneg_left (min_le_right _ _) hb.le) _) ht
+  obtain ⟨C,hC,hmem⟩ := compact_laws (16*m)
+  apply tendsto_of_subseq_tendsto
+  intro ψ hψ
+  obtain ⟨μ,_,φ,hφ,hμ⟩ := hC.tendsto_subseq
+    (x := ν ∘ ψ) (fun j => hmem _ _ _ _ (ha (ψ j)))
+  have ht : Tendsto (ψ ∘ φ) atTop atTop := hψ.comp hφ.tendsto_atTop
+  have hu : ∀ᵐ y ∂(μ : Measure ℝ), y = 0 := by
+    have h' : Concentrates 0 1 (ν ∘ (ψ ∘ φ)) := fun e he => (hc e he).comp ht
+    simpa using h'.support hμ
+  have hL : (∫ y, Real.exp (s*y) ∂(μ : Measure ℝ)) = 1 := by
+    calc
+      _ = ∫ _y, (1:ℝ) ∂(μ : Measure ℝ) :=
+        integral_congr_ae (hu.mono fun y hy => by rw [hy,mul_zero,Real.exp_zero])
+      _ = 1 := by simp
+  have hv := weak_log_laplace (K := 16*m) hs hμ
+    (Eventually.of_forall fun j => law_lower _ _ _ _ (fun U => (abs_le.mp (ha _ U)).1))
+    (hu.mono fun y hy => by linarith only [hm,hy])
+  rw [hL,Real.log_one] at hv
+  exact ⟨φ,hv⟩
+
+/-- Connected coefficients are summed with their signs before testing
+the readout. The cutoff is a cardinality of distinct faces. -/
+def above {ι : Type*} (k : ℕ) (A : Finset ι) (G : Finset ι → ℝ) :=
+  ∑ B ∈ A.powerset with k < B.card, connected G B
+
+private lemma above_error {ι : Type*} {k m : ℕ} {A : Finset ι}
+    (hA : A.card ≤ m) (F G : Finset ι → ℝ) {ε : ℝ} (hε : 0 ≤ ε)
+    (h : ∀ B ⊆ A, B.card ≤ k → |F B - G B| ≤ ε) :
+    |F A - G A - (above k A F - above k A G)| ≤ 2^m * (2^k * ε) := by
+  let S := A.powerset.filter fun B => ¬ k < B.card
+  have he (L : Finset ι → ℝ) : above k A L + ∑ B ∈ S, connected L B = L A :=
+    (sum_filter_add_sum_filter_not A.powerset (fun B => k < B.card) _).trans (reassemble A L)
+  rw [show F A - G A - (above k A F - above k A G) =
+      ∑ B ∈ S, (connected F B - connected G B) by
+        rw [sum_sub_distrib]; linarith only [he F,he G]]
+  refine (abs_sum_le_sum_abs _ _).trans ?_
+  have hcard : S.card ≤ 2^m := (card_filter_le _ _).trans (by
+    rw [card_powerset]; exact Nat.pow_le_pow_right (by decide) hA)
+  calc
+    _ ≤ ∑ _B ∈ S, (2:ℝ)^k * ε := by
+      refine sum_le_sum fun B hB => ?_
+      obtain ⟨hb,hk⟩ := mem_filter.mp hB
+      have hk' := le_of_not_gt hk
+      unfold connected
+      rw [← sum_sub_distrib]
+      refine (abs_sum_le_sum_abs _ _).trans ?_
+      calc
+        _ ≤ ∑ _C ∈ B.powerset, ε := by
+          refine sum_le_sum fun C hC => ?_
+          rw [← mul_sub,abs_mul,abs_pow,abs_neg,abs_one,one_pow,one_mul]
+          exact h C ((mem_powerset.mp hC).trans (mem_powerset.mp hb))
+            ((card_le_card (mem_powerset.mp hC)).trans hk')
+        _ ≤ _ := by
+          rw [sum_const,nsmul_eq_mul,card_powerset]
+          exact mul_le_mul_of_nonneg_right (by exact_mod_cast
+            (Nat.pow_le_pow_right (by decide : 0 < 2) hk')) hε
+    _ ≤ _ := by
+      rw [sum_const,nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
+
+private lemma above_tendsto {ι : ℕ → Type*} (k m : ℕ)
+    (A : ∀ j, Finset (ι j)) (F G : ∀ j, Finset (ι j) → ℝ) (ha : ∀ j, (A j).card ≤ m)
+    (h : ∀ B : ∀ j, Finset (ι j), (∀ j, B j ⊆ A j ∧ (B j).card ≤ k) →
+      Tendsto (fun j => F j (B j) - G j (B j)) atTop (𝓝 0)) :
+    Tendsto (fun j => F j (A j) - G j (A j) -
+      (above k (A j) (F j) - above k (A j) (G j))) atTop (𝓝 0) := by
+  let S (j) := (A j).powerset.filter (fun B => B.card ≤ k)
+  have he (j) : (S j).Nonempty := ⟨∅,by simp [S]⟩
+  choose B hB hb using fun j => (S j).exists_max_image (fun b => |F j b - G j b|) (he j)
+  have hf := (h B (fun j => by simpa [S] using hB j)).abs
+  rw [abs_zero] at hf
+  rw [tendsto_zero_iff_abs_tendsto_zero]
+  have hg := (hf.const_mul (2^k)).const_mul (2^m)
+  simp only [mul_zero] at hg
+  exact squeeze_zero (fun _ => abs_nonneg _) (fun j => above_error (ha j) _ _ (abs_nonneg _)
+    (fun b h₁ h₂ => hb j b (mem_filter.mpr ⟨mem_powerset.mpr h₁,h₂⟩))) hg
+
+/-- A signed change on the connected orders strictly above the cutoff. -/
+def swing (k : ℕ) (l : Link 4 n) (a : Frame) (g β z s : ℝ)
+    (P : Face n → C(ℝ,ℝ)) (A : Finset (Face n)) (u : ℝ) :=
+  above k A (changes l a g β z (scores β P) u) -
+    above k A (changes l a g β (z+s/β) (scores β P) u)
+
+private lemma contrast_tendsto {g : ℕ → ℝ} {F G : ℕ → ℝ → ℝ}
+    (hg : Tendsto g atTop (𝓝[≠] 0)) {t : ℝ}
+    (h : ∀ u, Tendsto (fun j => F j u - G j u) atTop (𝓝 0)) :
+    Tendsto (fun j => contrast (g j) (F j) t - contrast (g j) (G j) t)
+      atTop (𝓝 0) := by
+  have hc := ((SU2WilsonSmallField.tendsto_one_sub_cos_mul_div_square t).comp hg).div
+    ((SU2WilsonSmallField.tendsto_one_sub_cos_mul_div_square 1).comp hg) (by norm_num)
+  simp only [Function.comp_def,mul_one] at hc
+  have ht := ((h t).sub (h 0)).sub (hc.mul ((h 1).sub (h 0)))
+  simp only [sub_zero,mul_zero] at ht
+  apply ht.congr'
+  filter_upwards [(tendsto_nhdsWithin_iff.mp hg).2] with j hj
+  have he : g j ≠ 0 := hj
+  simp only [Pi.div_apply,contrast_eq,div_div_div_cancel_right₀ (pow_ne_zero 2 he)]
+  ring
+
+/-- For a fixed number of marks only the signed tail of the connected
+expansion has to be tested. The discarded lower orders require an energy
+reserve on activated histories alone. This is a sufficient hypothesis
+for the probability and motion theorems, without any individual bounds
+on the upper connected coefficients or their derivatives. -/
+theorem VanishingContrast.of_signed_tail {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m k : ℕ} {d : ℝ}
+    {l : ∀ j, Link 4 (n j)} {a : ℕ → Frame}
+    {A : ∀ j, Finset (Face (n j))} {P : ∀ j, Face (n j) → C(ℝ,ℝ)}
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝[≠] 0))
+    (hβ : Tendsto β atTop atTop) (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ (A j).card ≤ m ∧ 0 < β j)
+    (hd : 0 < d) (he : ∀ᶠ j in atTop, ∀ B ⊆ A j, B.card ≤ k →
+      ∀ U ∈ activated B, ∀ W, β j*d + z j*scores (β j) (P j) B U ≤ β j * classicalAction 4 U W)
+    (h : ∃ᶠ s in 𝓝[≠] (0:ℝ), s ≤ 0 ∧ ∀ t ∈ Set.Icc (0:ℝ) 1, Tendsto
+      (fun j => contrast (g j) (swing k (l j) (a j) (g j) (β j) (z j) s (P j) (A j)) t)
+        atTop (𝓝 0)) :
+    VanishingContrast g (fun j =>
+      probe (l j) (a j) (g j) (β j) (z j) (scores (β j) (P j) (A j))) := by
+  refine h.mono fun s hs => ⟨hs.1,fun t ht => ?_⟩
+  let F (j : ℕ) (u : ℝ) :=
+    transform (probe (l j) (a j) (g j) (β j) (z j) (scores (β j) (P j) (A j)) u) s
+  let G (j : ℕ) := swing k (l j) (a j) (g j) (β j) (z j) s (P j) (A j)
+  have he' (u : ℝ) : Tendsto (fun j => F j u - G j u) atTop (𝓝 0) := by
+    simp only [F,G,transform,probe,log_laplace,swing]
+    refine above_tendsto k m A
+      (fun j => changes (l j) (a j) (g j) (β j) (z j) (scores (β j) (P j)) u)
+      (fun j => changes (l j) (a j) (g j) (β j) (z j + s / β j) (scores (β j) (P j)) u)
+      (fun j => (hp j).2.1) ?_
+    intro B hB
+    have hu (j) : RegularScores (β j) (P j) (B j) ∧ ((B j).card:ℝ) ≤ m ∧ 0 < β j := by
+      exact ⟨⟨fun p h => (hp j).1.bounded p ((hB j).1 h),
+         fun p h => (hp j).1.regular p ((hB j).1 h)⟩,
+         by exact_mod_cast (card_le_card (hB j).1).trans (hp j).2.1,(hp j).2.2⟩
+    simpa only [changes,transform,probe,log_laplace] using transform_zero l a B P
+      (by exact_mod_cast hm : 0 < (m:ℝ)) hr (tendsto_nhdsWithin_iff.mp hg).1 hβ hw hz hu hd
+      (he.mono fun j hj => hj (B j) (hB j).1 (hB j).2) u hs.1
+  simpa only [sub_add_cancel,add_zero] using
+    (contrast_tendsto hg (t := t) he').add (show
+      Tendsto (fun j => contrast (g j) (G j) t) atTop (𝓝 0) from hs.2 _ ht)
 
 /-- The order-four subtraction can be anisotropic. Only its Lipschitz
 cost on the physical interval is used for trial fields. -/
