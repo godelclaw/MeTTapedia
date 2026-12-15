@@ -1,21 +1,29 @@
 """Upper certificate for changing six SU(2) plaquettes at one middle link.
 
-Run python3 averaged_six.py with NumPy and SciPy. Optimization supplies
-rational angles in a single circle. Integer Taylor bounds then check the
-original energy, including all links outside the six plaquettes.
+Run python3 averaged_six.py to check the stored angles with the standard
+library. Each row gives the 12 integers in units of one microradian at a
+site in lexicographic order on [-2,3]^4. For each of the three defects
+k = 1, 2, 3 in turn, the four columns are the outgoing link angles in
+directions 0, 1, 2, 3. All links based outside the box have angle zero.
+
+The optional --propose mode writes trial angles to standard output using
+NumPy and SciPy. Pass a file of proposals as a positional argument to check
+them independently. No optimizer output enters the default calculation.
 """
 
+import argparse
 import math
 from functools import lru_cache
 from itertools import combinations, product
+from pathlib import Path
 
-import numpy as np
-from scipy.optimize import minimize
-from scipy.sparse import coo_matrix
+if not __debug__:
+    raise RuntimeError("The certificates require Python assertions")
 
 ORIGIN = (0, 0, 0, 0)
 BITS = tuple(product(range(2), repeat=4))
-LINKS = tuple(product(product(range(-2, 4), repeat=4), range(4)))
+SITES = tuple(product(range(-2, 4), repeat=4))
+LINKS = tuple(product(SITES, range(4)))
 SQUARES = tuple(product(product(range(-3, 4), repeat=4), combinations(range(4), 2)))
 MIDDLE = tuple(product(product(range(-2, 2), repeat=4), range(4)))
 UNIT = 10**6
@@ -48,6 +56,8 @@ def path(e, bit):
 
 
 def stencil():
+    from scipy.sparse import coo_matrix
+
     index = {link: i for i, link in enumerate(LINKS)}
 
     def build(rows):
@@ -72,6 +82,9 @@ def stencil():
 
 
 def propose(D, Q, k):
+    import numpy as np
+    from scipy.optimize import minimize
+
     sign = np.ones(len(MIDDLE))
     sign[MIDDLE.index((ORIGIN, k))] = -1
 
@@ -150,17 +163,45 @@ def verify(f, k):
     }
     assert min(final.values()) >= 0
     assert final[(ORIGIN, 3)] == (16 - (16 >> k) if k < 3 else 12)
-    assert total * 1000 < (0, 6982, 6958, 6942)[k] * 4 * SCALE
+    # These are the bounds used in the projected tilt and retention tests.
+    upper = -(-total * 10**6 // (4 * SCALE))
+    assert upper <= (0, 6981586, 6957496, 6941726)[k]
     print(
         k,
         "upper millionths",
-        -(-total * 10**6 // (4 * SCALE)),
+        upper,
         "last temporal numerator",
         final[(ORIGIN, 3)],
     )
 
 
-if __name__ == "__main__":
-    D, Q = stencil()
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("angles", type=Path, nargs="?")
+    parser.add_argument("--propose", action="store_true")
+    args = parser.parse_args()
+    if args.propose:
+        if args.angles is not None:
+            parser.error("Use --propose without an input file.")
+        D, Q = stencil()
+        fields = [propose(D, Q, k) for k in (1, 2, 3)]
+        for x in SITES:
+            print(*(f[x, i] for f in fields for i in range(4)))
+        return
+
+    source = args.angles or Path(__file__).with_name("averaged_six_angles.txt")
+    rows = [list(map(int, row.split())) for row in source.read_text().splitlines()]
+    assert len(rows) == len(SITES) and all(len(row) == 12 for row in rows)
     for k in (1, 2, 3):
-        verify(propose(D, Q, k), k)
+        verify(
+            {
+                (x, i): row[4 * (k - 1) + i]
+                for x, row in zip(SITES, rows)
+                for i in range(4)
+            },
+            k,
+        )
+
+
+if __name__ == "__main__":
+    main()

@@ -94,8 +94,9 @@ def corner():
             if cap == 200:
                 split_words(g, len(links) - 1, k, base, 1)
         low = [[0, 0]] if cap == 200 else [[200, 0], [0, 200]]
+        target = 715 if cap == 200 else 703
         link_test(
-            g, links, cap, prices(g.faces), [(l, [cap, cap], 8, 703) for l in low]
+            g, links, cap, prices(g.faces), [(l, [cap, cap], 8, target) for l in low]
         )
 
 
@@ -106,7 +107,7 @@ def mixed(k):
     counts = []
     while cases:
         a, x, c, h = cases.pop()
-        assert h
+        assert h >= D // 1024
         A = a + h
         X = x + 2 * h
         C = c + h
@@ -164,6 +165,7 @@ def angles():
     # Lower bound for cos((pi+2.4)/4) = sin((pi-2.4)/4)
     assert 4 * (Q(74, 400) - Q(74, 400) ** 3 / 6) > Q(7, 10)
     trial = []
+    upper = 0
     for j in range(1571):
         a, b = j * step, (j + 1) * step
         y = 1 - cos_upper(a * a)
@@ -171,14 +173,16 @@ def angles():
         u = (405156000 * b**2 - 1284800 * a**4 + 1983 * b**6) / 10**9
         if Q(187, 100) <= a < Q(249, 100):
             assert 5 * u < 6 * p
-        trial.append(max(0, ceil(D * (u - p))))
+        # The second member of each pair may have any smaller angle.
+        upper = max(upper, ceil(D * (u - p)))
+        trial.append(upper)
     P = [cost(step * t / 3) for t in range(1571)]
     gap = 10**9
     for i in range(1200):
         m = [3 * P[max(j - i - 1, 0)] - 2 * y for j, y in enumerate(trial)]
         gap = min(gap, cost(i * step) + min(m) + min(m[1245:]) - 2579000)
     print(gap)
-    assert gap > 120000
+    assert gap > 200000
 
 
 def main():
