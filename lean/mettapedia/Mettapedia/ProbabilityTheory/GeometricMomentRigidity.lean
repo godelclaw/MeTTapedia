@@ -3,6 +3,8 @@ import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Rigidity of geometric interpolation of moments
@@ -11,6 +13,10 @@ For a family of bounded random variables with a gap below an atom at
 one, sufficiently many steps of geometric interpolation of every
 moment force all moments to agree. The proof uses real finite
 differences of the measures and the identity x + (1 - x) = 1.
+
+The symmetric test bounds the mass of high quadratic coefficients
+from finitely many noisy measurements of an exponential transform.
+It permits arbitrary linear coefficients, even on varying spaces.
 -/
 
 noncomputable section
@@ -66,7 +72,6 @@ theorem rectangle_zero (F : ℕ → ℕ → ℝ) {C : ℝ} (hc : 0 ≤ C)
   rw [mul_zero] at hl
   have he := ge_of_tendsto hl (Eventually.of_forall (fun n => shrink n a b))
   exact sq_eq_zero_iff.mp (le_antisymm he (sq_nonneg _))
-
 
 /-- If the moment sequence on the horizontal edge is a geometric
 progression in the law index, a binomial difference of the laws has
@@ -143,7 +148,6 @@ theorem geometric_grid (M : ℕ → ℕ → ℕ → ℝ) (R : ℕ → ℝ)
   rw [norm 1 one_le, norm 0 (Nat.zero_le _), pow_one, one_mul] at hr
   intro a
   exact mul_left_cancel₀ hp.ne' <| by rw [he a, ← he 0, ← hr]
-
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -226,7 +230,6 @@ theorem geometric_moments (μ : ℕ → Measure Ω) [∀ k, IsProbabilityMeasure
   exact tendsto_nhds_unique (lim k hk) ((lim 0 (Nat.zero_le _)).congr'
     (Eventually.of_forall fun a => by simp [progression k hk a, hr a]))
 
-
 /-- Power moments of a bounded coordinate determine the law if the
 coordinate admits a continuous inverse on the support. -/
 theorem law_of_moments (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -278,7 +281,6 @@ theorem law_of_moments (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbab
   rw [(poly p).2.2] at l
   rw [abs_le] at l r ⊢
   constructor <;> linarith
-
 
 open Real
 
@@ -351,5 +353,344 @@ theorem affine_log_laplace (μ : ℕ → Measure ℝ) [∀ k, IsProbabilityMeasu
   apply law_of_moments _ _ X Y hX hY inverse (hxc k hk) (hxc 0 (Nat.zero_le _))
   intro a
   rw [geom k hk a, hr a, one_pow, mul_one]
+
+namespace Symmetric
+open Real
+
+/-- Forward differences at a nonnegative integer argument. -/
+def diff : ℕ → (ℕ → ℝ) → ℕ → ℝ
+  | 0, f => f
+  | k+1, f => fun i => diff k f (i+1) - diff k f i
+
+def Positive (f : ℕ → ℝ) : Prop := ∀ k i, 0 ≤ diff k f i
+
+variable {f g : ℕ → ℝ}
+
+lemma diff_add (f g : ℕ → ℝ) (k i : ℕ) :
+    diff k (fun j => f j + g j) i = diff k f i + diff k g i := by
+  induction k generalizing i with
+  | zero => rfl
+  | succ k ih => simp only [diff,ih]; ring
+
+lemma diff_sub (f g : ℕ → ℝ) (k i : ℕ) :
+    diff k (fun j => f j - g j) i = diff k f i - diff k g i := by
+  induction k generalizing i with
+  | zero => rfl
+  | succ k ih => simp only [diff,ih]; ring
+
+lemma diff_shift (f : ℕ → ℝ) (k i : ℕ) :
+    diff k (fun j => f (j+1)) i = diff k f (i+1) := by
+  induction k generalizing i with
+  | zero => rfl
+  | succ k ih => simp only [diff,ih]
+
+lemma diff_step (f : ℕ → ℝ) (k i : ℕ) :
+    diff k (fun j => f (j+1) - f j) i = diff (k+1) f i := by
+  rw [diff_sub,diff_shift,diff]
+
+lemma diff_const (c : ℝ) (k i j : ℕ) :
+    diff k (fun _ => c) i = diff k (fun _ => c) j := by
+  induction k generalizing i j with
+  | zero => rfl
+  | succ k ih => simp only [diff]; rw [ih (i+1) (j+1),ih i j]
+
+lemma Positive.add (hf : Positive f) (hg : Positive g) :
+    Positive (fun i => f i + g i) := fun k i => by
+  rw [diff_add]
+  exact add_nonneg (hf k i) (hg k i)
+
+lemma Positive.const {c : ℝ} (hc : 0 ≤ c) : Positive (fun _ => c) := by
+  rintro (_|k) i
+  · exact hc
+  · simp only [diff]; rw [diff_const c k (i+1) i,sub_self]
+
+lemma Positive.shift (hf : Positive f) : Positive (fun i => f (i+1)) :=
+  fun k i => by rw [diff_shift]; exact hf _ _
+
+lemma Positive.step (hf : Positive f) : Positive (fun i => f (i+1) - f i) :=
+  fun k i => by rw [diff_step]; exact hf _ _
+
+lemma Positive.mul (hf : Positive f) (hg : Positive g) :
+    Positive (fun i => f i * g i) := by
+  intro k i
+  induction k generalizing i f g with
+  | zero => exact mul_nonneg (hf 0 i) (hg 0 i)
+  | succ k ih =>
+    rw [← diff_step, show (fun j : ℕ => f (j+1) * g (j+1) - f j * g j) =
+       (fun j => f (j+1) * (g (j+1) - g j) + (f (j+1) - f j)*g j)
+       from funext fun _ => by ring, diff_add]
+    exact add_nonneg (ih hf.shift hg.step i) (ih hf.step hg i)
+
+lemma Positive.pow (hf : Positive f) (n : ℕ) : Positive (fun i => f i ^ n) := by
+  induction n with
+  | zero => simpa only [pow_zero] using (Positive.const (show (0:ℝ) ≤ 1 by norm_num))
+  | succ n ih => simp only [pow_succ]; exact ih.mul hf
+
+lemma Positive.nat : Positive (fun i => (i:ℝ)) := by
+  rintro (_|k) i
+  · exact Nat.cast_nonneg _
+  · rw [← diff_step]
+    simp only [Nat.cast_add_one, add_sub_cancel_left]
+    exact Positive.const zero_le_one k i
+
+lemma grid_limit {F : ℕ → ℕ → ℝ} (k i : ℕ)
+    (h : ∀ j ≤ i+k, Tendsto (fun m => F m j) atTop (𝓝 (f j))) :
+    Tendsto (fun m => diff k (F m) i) atTop (𝓝 (diff k f i)) := by
+  induction k generalizing i with
+  | zero => exact h i (by omega)
+  | succ k ih =>
+    exact (ih (i+1) (fun j hj => h j (by omega))).sub
+      (ih i (fun j hj => h j (by omega)))
+
+lemma Positive.limit {F : ℕ → ℕ → ℝ} (hp : ∀ m, Positive (F m))
+    (h : ∀ i, Tendsto (fun m => F m i) atTop (𝓝 (f i))) : Positive f :=
+  fun k i => ge_of_tendsto (grid_limit k i (fun j _ => h j)) (Eventually.of_forall fun m => hp m k i)
+
+lemma Positive.sum {F : ℕ → ℕ → ℝ} (hp : ∀ m, Positive (F m)) (s : Finset ℕ) :
+    Positive (fun i => ∑ m ∈ s, F m i) := by
+  induction s using Finset.induction_on with
+  | empty => simp only [sum_empty]; exact Positive.const le_rfl
+  | @insert a s ha ih => simp only [sum_insert ha]; exact (hp a).add ih
+
+lemma positive_cosh (x : ℝ) :
+    Positive (fun i => cosh (x * √(i:ℝ)) - 1) := by
+  let F (m i : ℕ) := (x * √(i:ℝ)) ^ (2 * (m+1)) / ((2*(m+1)).factorial:ℝ)
+  have hp (m : ℕ) : Positive (F m) := by
+    have h := ((Positive.const (sq_nonneg x)).mul Positive.nat).pow (m+1)
+    have h' := h.mul (Positive.const (show 0 ≤ (((2*(m+1)).factorial:ℝ))⁻¹ by positivity))
+    simpa only [F,pow_mul,mul_pow,Real.sq_sqrt (Nat.cast_nonneg _),div_eq_mul_inv] using h'
+  refine Positive.limit (fun m => Positive.sum hp (range m)) ?_
+  intro i
+  have hh := ((hasSum_nat_add_iff' 1).mpr (Real.hasSum_cosh (x * √(i:ℝ)))).tendsto_sum_nat
+  simpa [F] using hh
+
+lemma diff_exp (c : ℝ) (k i : ℕ) :
+    diff k (fun j => exp (j*c)) i = exp (i*c) * (exp c - 1)^k := by
+  induction k generalizing i with
+  | zero => simp [diff]
+  | succ k ih =>
+    simp only [diff,ih,Nat.cast_add_one,add_mul,one_mul,exp_add,pow_succ]
+    ring
+
+lemma positive_exp {c : ℝ} (hc : 0 ≤ c) : Positive (fun i => exp (i*c)) := by
+  intro k i
+  rw [diff_exp]
+  exact mul_nonneg (Real.exp_pos _).le (pow_nonneg (sub_nonneg.mpr (Real.one_le_exp hc)) _)
+
+lemma diff_cosh {c : ℝ} (hc : 0 ≤ c) (x : ℝ) (k : ℕ) :
+    (exp c - 1)^k ≤ diff k (fun j => exp (j*c)*cosh (x*√(j:ℝ))) 0 := by
+  have h := (positive_exp hc).mul (positive_cosh x) k 0
+  simp only [mul_sub,mul_one,diff_sub,diff_exp,Nat.cast_zero,zero_mul,Real.exp_zero,one_mul] at h
+  exact sub_nonneg.mp h
+
+variable {μ : Measure Ω} [IsFiniteMeasure μ]
+
+omit [IsFiniteMeasure μ] in
+lemma diff_integral {F : ℕ → Ω → ℝ} (k i : ℕ) (h : ∀ j ≤ i+k, Integrable (F j) μ) :
+    Integrable (fun w => diff k (fun j => F j w) i) μ ∧
+    (∫ w, diff k (fun j => F j w) i ∂μ) = diff k (fun j => ∫ w, F j w ∂μ) i := by
+  induction k generalizing i with
+  | zero => exact ⟨h i (by omega),rfl⟩
+  | succ k ih =>
+    obtain ⟨hs,he⟩ := ih (i+1) (fun j hj => h j (by omega))
+    obtain ⟨ht,hf⟩ := ih i (fun j hj => h j (by omega))
+    exact ⟨hs.sub ht,(integral_sub hs ht).trans (congrArg₂ (· - ·) he hf)⟩
+
+/-- Symmetrization of the exponential of a random linear and
+quadratic polynomial. The argument is the squared displacement. -/
+def kernel (a x t : ℝ) : ℝ := exp (t*a) * cosh (x * √t)
+
+lemma kernel_grid (a x h : ℝ) (i : ℕ) :
+    kernel a x (i*h) = exp (i*(h*a))*cosh (x*√h*√(i:ℝ)) := by
+  rw [kernel,Real.sqrt_mul (Nat.cast_nonneg _),mul_assoc]
+  congr 2
+  ring
+
+/-- A finite test for mass above a threshold, without bounds on the
+linear coefficient. Only integrability on the finite grid is used. -/
+theorem mass_le_diff (a x : Ω → ℝ) (ha : Measurable a) (hn : ∀ᵐ w ∂μ, 0 ≤ a w)
+    {d h : ℝ} (hd0 : 0 ≤ d) (hh : 0 ≤ h) (k : ℕ)
+    (hi : ∀ i ≤ k, Integrable (fun w => kernel (a w) (x w) (i*h)) μ) :
+    μ.real {w | d ≤ a w} * (exp (h*d) - 1)^k ≤
+      diff k (fun i => ∫ w, kernel (a w) (x w) (i*h) ∂μ) 0 := by
+  let S := {w | d ≤ a w}
+  have hs : MeasurableSet S := measurableSet_le measurable_const ha
+  have hh' := diff_integral (μ := μ) (F := fun i w => kernel (a w) (x w) (i*h)) k 0
+    (by simpa using hi)
+  rw [← hh'.2]
+  let c := (exp (h*d)-1)^k
+  rw [show μ.real S*c = ∫ w, S.indicator (fun _ => c) w ∂μ by
+    rw [integral_indicator hs,setIntegral_const,smul_eq_mul]]
+  apply integral_mono_ae ((integrable_const c).indicator hs) hh'.1
+  filter_upwards [hn] with w hw
+  simp only [kernel_grid]
+  refine le_trans ?_ (diff_cosh (mul_nonneg hh hw) (x w * √h) k)
+  by_cases hd : w ∈ S
+  · rw [Set.indicator_of_mem hd]
+    exact pow_le_pow_left₀ (sub_nonneg.mpr (one_le_exp (mul_nonneg hh hd0)))
+      (sub_le_sub (exp_le_exp.mpr (mul_le_mul_of_nonneg_left hd hh)) le_rfl) _
+  · rw [Set.indicator_of_notMem hd]
+    exact pow_nonneg (sub_nonneg.mpr (one_le_exp (mul_nonneg hh hw))) _
+
+lemma diff_error {ε : ℝ} (k i : ℕ) (h : ∀ j ≤ i+k, |f j - g j| ≤ ε) :
+    |diff k f i - diff k g i| ≤ 2^k * ε := by
+  induction k generalizing i with
+  | zero => simpa [diff] using h i (by omega)
+  | succ k ih =>
+    have h₁ := ih (i+1) (fun j hj => h j (by omega))
+    have h₂ := ih i (fun j hj => h j (by omega))
+    simp only [diff]
+    rw [sub_sub_sub_comm]
+    exact (abs_sub _ _).trans ((add_le_add h₁ h₂).trans_eq (by ring))
+
+/-- The measured values may have an absolute error ε at every node. -/
+theorem mass_bound (a x : Ω → ℝ) (ha : Measurable a) (hn : ∀ᵐ w ∂μ, 0 ≤ a w)
+    {b d h ε : ℝ} (hd : 0 ≤ d) (hh : 0 ≤ h) (k : ℕ)
+    (hi : ∀ i ≤ k, Integrable (fun w => kernel (a w) (x w) (i*h)) μ)
+    (he : ∀ i : ℕ, i ≤ k →
+      |(∫ w, kernel (a w) (x w) (i*h) ∂μ) - exp (i*h*b)| ≤ ε) :
+    μ.real {w | d ≤ a w} * (exp (h*d) - 1)^k ≤ (exp (h*b)-1)^k + 2^k*ε := by
+  refine (mass_le_diff a x ha hn hd hh k hi).trans ?_
+  have h := (abs_le.mp (diff_error (f := fun i => ∫ w, kernel (a w) (x w) (i*h) ∂μ)
+    (g := fun i => exp (i*(h*b))) k 0 (by simpa only [zero_add, mul_assoc] using he))).2
+  rw [diff_exp,Nat.cast_zero,zero_mul,exp_zero,one_mul] at h
+  linarith only [h]
+
+lemma geometric {b d h : ℝ} (hb : 0 ≤ b) (hd : b < d) (hh : 0 ≤ h) (k : ℕ) :
+    (exp (h*b)-1)^k ≤ (b/d)^k * (exp (h*d)-1)^k := by
+  have hp := hb.trans_lt hd
+  have h₀ : 0 ≤ b/d := by positivity
+  have h₁ : b/d ≤ 1 := (div_le_one hp).mpr hd.le
+  rw [← mul_pow]
+  apply pow_le_pow_left₀ (sub_nonneg.mpr (one_le_exp (mul_nonneg hh hb)))
+  have hv := convexOn_exp.2 (Set.mem_univ (h*d)) (Set.mem_univ 0) h₀
+    (sub_nonneg.mpr h₁) (show b/d + (1-b/d) = 1 by ring)
+  rw [smul_eq_mul,smul_eq_mul,mul_zero,add_zero,exp_zero,smul_eq_mul,smul_eq_mul,
+    show b/d*(h*d)=h*b by field_simp] at hv
+  linarith only [hv]
+
+/-- If the symmetric transforms converge on any fixed interval at zero
+to an exponential, then the quadratic coefficient cannot exceed the
+limiting exponent by a fixed amount on a set of positive limiting mass.
+The underlying spaces, laws and linear coefficients may vary. -/
+theorem mass_tendsto_zero {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
+    (ν : ∀ j, Measure (W j)) [∀ j, IsFiniteMeasure (ν j)] (a x : ∀ j, W j → ℝ)
+    (ha : ∀ j, Measurable (a j)) (hn : ∀ j, ∀ᵐ w ∂(ν j), 0 ≤ a j w)
+    {b d δ : ℝ} (hb : 0 ≤ b) (hd : b < d) (hδ : 0 < δ)
+    (hi : ∀ t ∈ Set.Icc (0:ℝ) δ, ∀ j, Integrable (fun w => kernel (a j w) (x j w) t) (ν j))
+    (hl : ∀ t ∈ Set.Icc (0:ℝ) δ,
+      Tendsto (fun j => ∫ w, kernel (a j w) (x j w) t ∂(ν j)) atTop (𝓝 (exp (t*b)))) :
+    Tendsto (fun j => (ν j).real {w | d ≤ a j w}) atTop (𝓝 0) := by
+  have hp := hb.trans_lt hd
+  refine tendsto_order.mpr ⟨fun _ h => Eventually.of_forall fun _ =>
+    h.trans_le measureReal_nonneg, ?_⟩
+  intro ε hε
+  obtain ⟨k,hk⟩ := ((tendsto_pow_atTop_nhds_zero_of_lt_one (show 0 ≤ b/d by positivity)
+    ((div_lt_one hp).mpr hd)).eventually (gt_mem_nhds hε)).exists
+  let h := δ/((k:ℝ)+1)
+  have hh : 0 < h := by unfold h; positivity
+  have ht (i : ℕ) (h' : i ≤ k) : i*h ∈ Set.Icc (0:ℝ) δ := by
+    refine ⟨by positivity,?_⟩
+    rw [show (i:ℝ)*h = (i:ℝ)*δ/(k+1) by unfold h;ring]
+    apply (div_le_iff₀ (by positivity)).mpr
+    rw [mul_comm δ]
+    gcongr
+    exact (Nat.cast_le.mpr h').trans (by linarith)
+  have hc : 0 < (exp (h*d)-1)^k := pow_pos
+    (sub_pos.mpr (show 1 < exp (h*d) by simpa using Real.exp_strictMono (mul_pos hh hp))) _
+  have hx := (geometric hb hd hh.le k).trans_lt (mul_lt_mul_of_pos_right hk hc)
+  let F (j i : ℕ) := ∫ w, kernel (a j w) (x j w) (i*h) ∂(ν j)
+  have hm := grid_limit (F := F) (f := fun i => exp (i*(h*b))) k 0
+    (fun i h' => by
+      rw [← mul_assoc]
+      exact hl _ (ht i (by simpa using h')))
+  rw [diff_exp,Nat.cast_zero,zero_mul,exp_zero,one_mul] at hm
+  filter_upwards [hm.eventually (gt_mem_nhds hx)] with j hj
+  exact lt_of_mul_lt_mul_right ((mass_le_diff (a j) (x j) (ha j) (hn j)
+    hp.le hh.le k (fun i h' => hi _ (ht i h') j)).trans_lt hj) hc.le
+
+/-- Uniform errors in the exponent preserve the limiting integral. The
+individual exponential moments need not be uniformly bounded a priori. -/
+theorem move_limit {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
+    (ν : ∀ j, Measure (W j)) (F G : ∀ j, W j → ℝ)
+    (hf : ∀ j, Integrable (fun w => exp (F j w)) (ν j))
+    (hg : ∀ j, Integrable (fun w => exp (G j w)) (ν j))
+    (herr : ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ∀ w, |G j w - F j w| ≤ ε j)
+    {r : ℝ} (h : Tendsto (fun j => ∫ w, exp (F j w) ∂(ν j)) atTop (𝓝 r)) :
+    Tendsto (fun j => ∫ w, exp (G j w) ∂(ν j)) atTop (𝓝 r) := by
+  obtain ⟨ε,hε,he⟩ := herr
+  have hh := hε.neg.rexp.mul h
+  have hu := hε.rexp.mul h
+  simp only [neg_zero,exp_zero,one_mul] at hh hu
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hh hu ?_ ?_
+  · filter_upwards [he] with j hj
+    rw [← integral_const_mul]
+    refine integral_mono ((hf j).const_mul _) (hg j) (fun w => ?_)
+    rw [← exp_add]
+    exact exp_le_exp.mpr (by linarith only [(abs_le.mp (hj w)).1])
+  · filter_upwards [he] with j hj
+    rw [← integral_const_mul]
+    refine integral_mono (hg j) ((hf j).const_mul _) (fun w => ?_)
+    rw [← exp_add]
+    exact exp_le_exp.mpr (by linarith only [(abs_le.mp (hj w)).2])
+
+lemma kernel_eq (a x C : ℝ) {t : ℝ} (ht : 0 ≤ t) :
+    kernel (C-a) x t = exp (t*C)/2 *
+      (exp (-(√t)^2*a+√t*x) + exp (-(-√t)^2*a+(-√t)*x)) := by
+  rw [kernel,Real.cosh_eq, Real.sq_sqrt ht,neg_sq,Real.sq_sqrt ht,
+    mul_sub,sub_eq_add_neg,exp_add,exp_add,exp_add]
+  ring_nf
+
+/-- A Gaussian limit on both sides of zero forces a one-sided support
+bound, even when the linear coefficient is unbounded in the sequence. -/
+theorem gaussian_tail {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
+    (ν : ∀ j, Measure (W j)) [∀ j, IsFiniteMeasure (ν j)] (q x : ∀ j, W j → ℝ)
+    (F : ℝ → ∀ j, W j → ℝ) {C κ γ : ℝ}
+    (hq : ∀ j, Measurable (q j)) (hc : ∀ j, ∀ᵐ w ∂(ν j), q j w ≤ C)
+    (hg : γ < κ)
+    (hf : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ j, Integrable (fun w => exp (F t j w)) (ν j))
+    (hi : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ j,
+      Integrable (fun w => exp (-t^2*q j w + t*x j w)) (ν j))
+    (herr : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ∀ w, |-t^2*q j w + t*x j w - F t j w| ≤ ε j)
+    (hl : ∀ t ∈ Set.Icc (-1:ℝ) 1,
+      Tendsto (fun j => ∫ w, exp (F t j w) ∂(ν j)) atTop (𝓝 (exp (-t^2*κ)))) :
+    Tendsto (fun j => (ν j).real {w | q j w ≤ γ}) atTop (𝓝 0) := by
+  let c := max C κ
+  let G (t : ℝ) (j : ℕ) (w : W j) := -t^2*q j w + t*x j w
+  have hh (t) (ht : t ∈ Set.Icc (-1:ℝ) 1) :=
+    move_limit ν (F t) (G t) (hf t ht) (hi t ht) (herr t ht) (hl t ht)
+  let a (j : ℕ) (w : W j) := c - q j w
+  have he (j) : {w | q j w ≤ γ} = {w | c-γ ≤ a j w} := by
+    ext w
+    change q j w ≤ γ ↔ c - γ ≤ c - q j w
+    exact (sub_le_sub_iff_left c).symm
+  have hs (s : ℝ) (h : s ∈ Set.Icc (0:ℝ) 1) :
+      √s ∈ Set.Icc (-1:ℝ) 1 ∧ -√s ∈ Set.Icc (-1:ℝ) 1 := by
+    have hu : √s ≤ 1 := by simpa using Real.sqrt_le_sqrt h.2
+    have hd := Real.sqrt_nonneg s
+    exact ⟨⟨by linarith,hu⟩,⟨by linarith,by linarith⟩⟩
+  simp_rw [he]
+  refine mass_tendsto_zero ν a x (fun j => measurable_const.sub (hq j)) ?_
+    (sub_nonneg.mpr (show κ ≤ c from le_max_right _ _)) (sub_lt_sub_left hg c)
+    zero_lt_one ?_ ?_
+  · intro j
+    filter_upwards [hc j] with w hw
+    exact sub_nonneg.mpr (hw.trans (le_max_left _ _))
+  · intro s h j
+    obtain ⟨hp,hn⟩ := hs s h
+    simp only [a,kernel_eq _ _ _ h.1]
+    exact ((hi _ hp j).add (hi _ hn j)).const_mul _
+  · intro s h
+    obtain ⟨hp,hn⟩ := hs s h
+    have H := ((hh _ hp).add (hh _ hn)).const_mul (exp (s*c)/2)
+    simp only [a,kernel_eq _ _ _ h.1,integral_const_mul,integral_add (hi _ hp _) (hi _ hn _)]
+    simp only [neg_sq,Real.sq_sqrt h.1] at H
+    rw [show exp (s*(c-κ)) = exp (s*c)/2 * (exp (-s*κ) + exp (-s*κ)) by
+      rw [show s*(c-κ)=s*c+ -s*κ by ring,exp_add]; ring]
+    exact H
+
+end Symmetric
 
 end Mettapedia.ProbabilityTheory.GeometricMomentRigidity
