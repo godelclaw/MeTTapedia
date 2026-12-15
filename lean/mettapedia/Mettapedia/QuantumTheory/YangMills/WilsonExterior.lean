@@ -1,7 +1,9 @@
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 import Mathlib.MeasureTheory.Measure.Portmanteau
+import Mettapedia.Analysis.ExteriorDifference
 import Mettapedia.ProbabilityTheory.GeometricMomentRigidity
+import Mettapedia.QuantumTheory.YangMills.FreeMaxwellNonClustering
 import Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
 import Mettapedia.QuantumTheory.YangMills.WilsonHolonomyMarginal
 import Mettapedia.QuantumTheory.YangMills.WilsonBianchi
@@ -152,7 +154,7 @@ theorem tangential_face (q opposite : SU2) (wall : Fin 4 → SU2)
   linarith only [hh,hv,ht,hu]
 
 /-- In a small exterior one may take c=2, hence a factor of 41.
-The hypothesis on the rate is supplied analytically by Fourier division. -/
+The theorem exterior_flat below supplies this rate for a localized perturbation. -/
 theorem zero_tail (H : ℕ → ℝ) (k : ℕ) {factor : ℝ} (hp : 0 < factor)
     (hn : ∀ j, 0 ≤ H j) (hs : ∀ j ≥ k, H j ≤ factor*H (j+1))
     (hdec : Tendsto (fun j => factor^j * H j) atTop (𝓝 0)) :
@@ -167,6 +169,50 @@ theorem zero_tail (H : ℕ → ℝ) (k : ℕ) {factor : ℝ} (hp : 0 < factor)
       exact ih.trans (mul_le_mul_of_nonneg_left (hs m (hj.trans hm)) (by positivity))
   have he := ge_of_tendsto hdec (eventually_atTop.2 ⟨j,h⟩)
   exact le_antisymm (nonpos_of_mul_nonpos_right he (pow_pos hp _)) (hn j)
+
+open Mettapedia.Analysis.ExteriorDifference in
+/-- The layer bound, including the Fourier improvement. The transverse
+coordinates run through ℤ³. F can contain all color and plaquette
+components. H controls the entire half space in the small exterior. -/
+theorem exterior_flat {κ : Type*} (F : κ → ℕ → (Fin 3 → ℤ) → ℂ) (H : ℕ → ℝ)
+    {c A K : ℝ} (hc : 0 < c) (hA : 0 ≤ A) (hK : 0 ≤ K)
+    (hu : ∀ i n v, ‖F i n v‖ ≤ A * Real.exp (-c * (n + ∑ j, |(v j : ℝ)|)))
+    (hi : ∀ n b, 0 ≤ b → (∀ i m v, n ≤ m → ‖F i m v‖ ≤ b) → H n ≤ K*b)
+    (l : ℕ) (he : ∀ i n v, ‖laplacian (F i) n v‖ ≤
+      A * Real.exp (-c * (n + ∑ j, |(v j : ℝ)|)) * H (n-l))
+    (hn : ∀ n, 0 ≤ H n) (k : ℕ) (hs : ∀ j ≥ k, H j ≤ 41*H (j+1)) :
+    ∀ j ≥ k, H j = 0 := by
+  let W (v : Fin 3 → ℤ) := A * Real.exp (-c * ∑ j, |(v j : ℝ)|)
+  have hw (v) : 0 ≤ W v := mul_nonneg hA (Real.exp_pos _).le
+  have hd : 1 < Real.exp (c/2) := Real.one_lt_exp_iff.mpr (by linarith)
+  have ha : 0 < c/2/π := by positivity
+  have ht : Summable fun v => Mettapedia.Analysis.ExteriorDifference.weight (c/2/π) v * W v := by
+    refine ((FreeMaxwellNonClustering.summable_prod_pi
+      (a := fun z : ℤ => Real.exp (-(c/2) * |(z : ℝ)|))
+      (fun z => (Real.exp_pos _).le)
+      (FreeMaxwellNonClustering.summable_exp_neg_abs (by positivity : 0 < c/2)) 3).mul_left A).congr ?_
+    intro v
+    unfold W Mettapedia.Analysis.ExteriorDifference.weight
+    rw [mul_left_comm _ A,← Real.exp_add,div_mul_cancel₀ _ Real.pi_ne_zero,
+      ← Real.exp_sum,← mul_sum]
+    congr 2
+    ring
+  have hf (n : ℕ) (v : Fin 3 → ℤ) :
+      A * Real.exp (-c * (n + ∑ j, |(v j : ℝ)|)) = W v * ((Real.exp (c/2))⁻¹)^(2*n) := by
+    unfold W
+    rw [← Real.exp_neg,← Real.exp_nat_mul,mul_assoc,← Real.exp_add]
+    push_cast
+    congr 2
+    ring
+  apply zero_tail H k (by norm_num : (0:ℝ) < 41) hn hs
+  refine localized_rate F H l hd ha hK W hw ht ?_ hi ?_ hn (by norm_num)
+  · intro i n v
+    refine (hu i n v).trans ?_
+    rw [hf]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by positivity)
+      (inv_le_one_of_one_le₀ hd.le) (by omega)) (hw v)
+  · intro i n v
+    exact ⟨n-l,by omega,by rw [← hf]; exact he _ _ _⟩
 
 section Visibility
 
