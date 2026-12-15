@@ -1647,6 +1647,121 @@ theorem cubes_cover (n N r : ℕ) (hN : 0 < N) (hr : 2000000*r ≤ N)
     field_simp
     linarith only [ha, pow_nonneg hp.le 4]
 
+/-- Size of the layer of thickness four on either side of the
+interior. The worst size relative to the interior occurs at N = 16. -/
+theorem boundary_growth {N : ℝ} (hN : 16 ≤ N) :
+    (N+4)^4 - (N-4)^4 ≤ 108 / N * (N-4)^4 := by
+  have hn : 0 < N := by linarith
+  have h₁ := pow_le_pow_left₀ (by positivity : 0 ≤ 3/4*N)
+    (by linarith : 3/4*N ≤ N-4) 4
+  have h₂ := mul_le_mul_of_nonneg_right
+    (pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 16) hN 2) (sq_nonneg N)
+  rw [div_mul_eq_mul_div, le_div_iff₀ hn]
+  linarith only [h₁,h₂,pow_nonneg hn.le 4]
+
+/-- Index the translates by their interior corner. The cut box itself
+starts two units earlier, its outer neighborhood four units earlier. -/
+def collar (n N : ℕ) : Finset (Site 4 n) :=
+  siteBox n (N+4) 4 \ siteBox n (N-4) 0
+
+theorem interior_subset {N : ℕ} :
+    siteBox n (N-4) 0 ⊆ siteBox n (N+4) 4 := by
+  intro z hz
+  obtain ⟨v, _, rfl⟩ := mem_image.mp hz
+  refine mem_image.mpr ⟨fun i => ⟨(v i).val+4, by have := (v i).isLt; omega⟩, mem_univ _, ?_⟩
+  funext i
+  simp
+
+theorem collar_bound {N : ℕ} (hN : 16 ≤ N) (hs : N+4 ≤ n+3) :
+    ((collar n N).card : ℝ) ≤ 108 / N * ((N:ℝ)-4)^4 := by
+  have hh : 16 ≤ (N:ℝ) := by exact_mod_cast hN
+  rw [collar,card_sdiff_of_subset interior_subset,
+    siteBox_card _ _ _ hs,siteBox_card _ _ _ (by omega),
+    Nat.cast_sub (Nat.pow_le_pow_left (by omega) _)]
+  push_cast [Nat.cast_sub (by omega : 4 ≤ N)]
+  exact boundary_growth hh
+
+def windowSum (W : Finset (Site 4 n)) (F : Site 4 n → ℝ) (x : Site 4 n) :=
+  ∑ y ∈ W, F (x+y)
+
+theorem sum_windows (W : Finset (Site 4 n)) (F : Site 4 n → ℝ) :
+    ∑ x, windowSum W F x = W.card * ∑ x, F x := by
+  unfold windowSum
+  rw [sum_comm]
+  have hh (y : Site 4 n) : ∑ x, F (x+y) = ∑ x, F x :=
+    Equiv.sum_comp (Equiv.addRight y) F
+  simp_rw [hh]
+  simp
+
+/-- Sum the boundary estimates over all cuts of a torus. Here E is
+the original energy per cell, L the per-cell link cost and B the
+energy at boundary cells of the cut with interior corner x.
+Both directions of local comparison enter this estimate. -/
+theorem sum_collar_energy {N : ℕ} (hN : 16 ≤ N) (hs : N+4 ≤ n+3)
+    {E L : Site 4 n → ℝ} {B : Site 4 n → Site 4 n → ℝ}
+    (hE : ∀ x, 0 ≤ E x)
+    (hL : ∀ x, L x ≤ 2^40 * windowSum (siteBox n 5 2) E x)
+    (hB : ∀ x, ∀ y ∈ collar n N, B x (x+y) ≤
+      2^40 * windowSum (siteBox n 5 2) L (x+y)) :
+    ∑ x, windowSum (collar n N) (B x) x ≤
+      ((N:ℝ)-4)^4 * (2^106 / N) * ∑ x, E x := by
+  let W := siteBox n 5 2
+  have hw : (W.card : ℝ) = 5^4 := by
+    rw [show W.card = 5^4 from siteBox_card _ _ _ (by omega)]
+    norm_num
+  have hl : ∑ x, L x ≤ 2^40 * (5^4 * ∑ x, E x) := by
+    calc
+      _ ≤ ∑ x, 2^40 * windowSum W E x := sum_le_sum fun x _ => hL x
+      _ = _ := by rw [← mul_sum,sum_windows,hw]
+  have hn : (0:ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have he := sum_nonneg (s := univ) (fun x _ => hE x)
+  calc
+    _ ≤ ∑ x, 2^40 * windowSum (collar n N) (windowSum W L) x := by
+      apply sum_le_sum
+      intro x _
+      unfold windowSum
+      rw [mul_sum]
+      exact sum_le_sum (hB x)
+    _ = 2^40 * ((collar n N).card * (5^4 * ∑ x, L x)) := by
+      rw [← mul_sum,sum_windows,sum_windows,hw]
+    _ ≤ 2^40 * (108 / (N:ℝ) * (N-4 : ℝ)^4 * (5^4 * (2^40 * (5^4 * ∑ x, E x)))) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      have hc : 0 ≤ ((collar n N).card : ℝ) := Nat.cast_nonneg _
+      have h₅ : 0 ≤ (5:ℝ)^4 := by norm_num
+      exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hl h₅) hc).trans
+        (mul_le_mul_of_nonneg_right (collar_bound hN hs)
+          (mul_nonneg h₅ (mul_nonneg (by norm_num) (mul_nonneg h₅ he))))
+    _ = ((N:ℝ)-4)^4 * ((108*5^8*2^80) / N) * (∑ x, E x) := by ring
+    _ ≤ _ := by
+      exact mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (by norm_num) hn.le)
+          (by positivity)) he
+
+/-- If the retained score in every interior is controlled by the
+energy of its cut, the full signed score is controlled up to a
+uniform boundary error. No positivity of the score is required. -/
+theorem periodic_comparison {N : ℕ} (hN : 16 ≤ N) (hs : N+4 ≤ n+3)
+    {χ : ℝ} (hχ : 0 ≤ χ) {E L Y : Site 4 n → ℝ} {B : Site 4 n → Site 4 n → ℝ}
+    (hE : ∀ x, 0 ≤ E x)
+    (hL : ∀ x, L x ≤ 2^40 * windowSum (siteBox n 5 2) E x)
+    (hB : ∀ x, ∀ y ∈ collar n N, B x (x+y) ≤
+      2^40 * windowSum (siteBox n 5 2) L (x+y))
+    (hcut : ∀ x, windowSum (siteBox n (N-4) 0) Y x ≤
+      χ * (windowSum (siteBox n (N-4) 0) E x + windowSum (collar n N) (B x) x)) :
+    ∑ x, Y x ≤ (1+2^106 / N)*χ*∑ x, E x := by
+  have hn : 4 < (N:ℝ) := by exact_mod_cast (by omega : 4 < N)
+  have hc : ((siteBox n (N-4) 0).card : ℝ) = ((N:ℝ)-4)^4 := by
+    rw [siteBox_card _ _ _ (by omega)]
+    push_cast [Nat.cast_sub (by omega : 4 ≤ N)]
+    rfl
+  have h := sum_le_sum (s := univ) (fun x _ => hcut x)
+  rw [← mul_sum, sum_add_distrib, sum_windows, sum_windows, hc] at h
+  apply le_of_mul_le_mul_left _ (pow_pos (sub_pos.mpr hn) 4)
+  refine h.trans ?_
+  have hb := sum_collar_energy hN hs hE hL hB
+  refine (mul_le_mul_of_nonneg_left (add_le_add_right hb _) hχ).trans ?_
+  exact le_of_eq (by ring)
+
 end LocalRetention
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse
