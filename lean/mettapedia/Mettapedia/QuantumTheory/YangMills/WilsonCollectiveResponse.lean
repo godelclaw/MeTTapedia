@@ -775,4 +775,241 @@ theorem threshold_upper {H Y : ℝ} (hh : H ≤ 10681/10000) (hy : 117719/100000
 
 end Restoration
 
+
+namespace ScoreProfile
+
+/-! A change is a function of the vector of inserted one-face scores.
+Its positive variation in any one coordinate is limited to the increment
+of that coordinate. The budget can depend on an entire field history. -/
+
+variable {ι Ω : Type*} [Fintype ι]
+
+/-- Sum of the positive coordinate increments. -/
+def rise (x y : ι → ℝ) : ℝ := ∑ i, max (x i - y i) 0
+
+theorem rise_nonneg (x y : ι → ℝ) : 0 ≤ rise x y :=
+  sum_nonneg fun _ _ => le_max_right _ _
+
+@[simp] theorem rise_self (x : ι → ℝ) : rise x x = 0 := by simp [rise]
+
+theorem rise_triangle (x y z : ι → ℝ) : rise x z ≤ rise x y + rise y z := by
+  unfold rise
+  rw [← sum_add_distrib]
+  refine sum_le_sum fun i _ => max_le ?_ (add_nonneg (le_max_right _ _) (le_max_right _ _))
+  exact le_trans (le_of_eq (by ring : x i-z i = (x i-y i)+(y i-z i)))
+    (add_le_add (le_max_left _ _) (le_max_left _ _))
+
+/-- The directed bound expresses both monotonicity and the slope limit. -/
+def Controlled (f : (ι → ℝ) → ℝ) : Prop :=
+  ∀ x y, f x ≤ f y + rise x y
+
+theorem Controlled.monotone {f : (ι → ℝ) → ℝ} (hf : Controlled f) :
+    Monotone f := by
+  intro x y h
+  have he : rise x y = 0 := sum_eq_zero fun i _ => max_eq_right (sub_nonpos.mpr (h i))
+  exact (hf x y).trans_eq (by rw [he,add_zero])
+
+theorem sum_controlled : Controlled (fun x : ι → ℝ => ∑ i, x i) := by
+  intro x y
+  rw [add_comm, ← sub_le_iff_le_add, ← sum_sub_distrib]
+  exact sum_le_sum fun _ _ => le_max_left _ _
+
+/-- Writing the charge as an infimum retains all tests, even when
+no maximizing infinite-volume configuration is known to exist. -/
+def envelope (E : Ω → ℝ) (Y : Ω → ι → ℝ) (b : ℝ) (x : ι → ℝ) :=
+  min (∑ i, x i) (⨅ ω, b * E ω + rise x (Y ω))
+
+variable [Nonempty Ω] (E : Ω → ℝ) (Y : Ω → ι → ℝ)
+
+omit [Nonempty Ω] in
+theorem envelope_le {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω)
+    (x : ι → ℝ) (ω : Ω) : envelope E Y b x ≤ b * E ω + rise x (Y ω) := by
+  have hd : BddBelow (Set.range fun v => b * E v + rise x (Y v)) := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨v,rfl⟩
+    exact add_nonneg (mul_nonneg hb (he v)) (rise_nonneg _ _)
+  exact (min_le_right _ _).trans (ciInf_le hd ω)
+
+theorem le_envelope {b : ℝ} {a : ℝ} {x : ι → ℝ}
+    (h : a ≤ ∑ i, x i) (test : ∀ ω, a ≤ b * E ω + rise x (Y ω)) :
+    a ≤ envelope E Y b x := le_min h (le_ciInf test)
+
+theorem envelope_controlled {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω) :
+    Controlled (envelope E Y b) := by
+  intro x y
+  rw [← sub_le_iff_le_add]
+  apply le_envelope
+  · rw [sub_le_iff_le_add]
+    exact (min_le_left _ _).trans (sum_controlled x y)
+  intro ω
+  rw [sub_le_iff_le_add]
+  linarith only [envelope_le E Y hb he x ω,rise_triangle x y (Y ω)]
+
+omit [Nonempty Ω] in
+theorem envelope_budget {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω) (ω : Ω) :
+    envelope E Y b (Y ω) ≤ b * E ω := by
+  simpa only [rise_self,add_zero] using envelope_le E Y hb he (Y ω) ω
+
+/-- The largest change in the prescribed class. A strict excess at
+even one argument forces a strict excess on a tested field. -/
+theorem envelope_iff {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω)
+    (f : (ι → ℝ) → ℝ) (hf : Controlled f) (hs : ∀ x, f x ≤ ∑ i, x i) :
+    (∀ x, f x ≤ envelope E Y b x) ↔ ∀ ω, f (Y ω) ≤ b * E ω := by
+  constructor
+  · intro h ω
+    exact (h _).trans (envelope_budget E Y hb he ω)
+  · intro h x
+    exact le_envelope E Y (hs x) fun ω =>
+      (hf x (Y ω)).trans (add_le_add_left (h ω) _)
+
+theorem strict_trial {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω)
+    (f : (ι → ℝ) → ℝ) (hf : Controlled f) (hs : ∀ x, f x ≤ ∑ i, x i)
+    {x : ι → ℝ} (hx : envelope E Y b x < f x) :
+    ∃ ω, b * E ω < f (Y ω) := by
+  by_contra! h
+  exact hx.not_ge ((envelope_iff E Y hb he f hf hs).mpr h x)
+
+
+theorem rise_norm (x y : ι → ℝ) :
+    rise x y ≤ Fintype.card ι * ‖x - y‖ := by
+  have hh (i : ι) : max (x i - y i) 0 ≤ ‖x-y‖ :=
+    max_le ((le_abs_self _).trans (norm_le_pi_norm (x-y) i)) (norm_nonneg _)
+  simpa only [rise,sum_const,card_univ,nsmul_eq_mul] using
+    sum_le_sum (s := univ) (fun i _ => hh i)
+
+theorem Controlled.continuous {f : (ι → ℝ) → ℝ} (hf : Controlled f) :
+    Continuous f := by
+  suffices LipschitzWith (Fintype.card ι) f from this.continuous
+  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+  rw [dist_eq_norm,dist_eq_norm,Real.norm_eq_abs]
+  push_cast
+  have h := rise_norm y x
+  rw [norm_sub_rev] at h
+  exact abs_sub_le_iff.mpr ⟨by linarith only [hf x y,rise_norm x y],
+    by linarith only [hf y x,h]⟩
+
+/-- All six scores in the small-field region pass through exactly.
+Either a positive change above the threshold costs at least one, or
+the sum of changes is paid by the small-field charge. -/
+theorem envelope_germ (hc : Fintype.card ι ≤ 6) {b : ℝ} (hb : 9/10 ≤ b)
+    (he : ∀ ω, 0 ≤ E ω)
+    (h : ∀ ω, 1 ≤ E ω ∨ (∑ i, Y ω i) ≤ 143/160 * E ω)
+    {x : ι → ℝ} (hx : ∀ i, x i ≤ 1/25) :
+    envelope E Y b x = ∑ i, x i := by
+  refine le_antisymm (min_le_left _ _) (le_envelope E Y le_rfl ?_)
+  intro ω
+  rcases h ω with hl|hs
+  · have hc' : (Fintype.card ι : ℝ) ≤ 6 := by exact_mod_cast hc
+    have hu := sum_le_sum (s:=univ) (fun i _ => hx i)
+    rw [sum_const,card_univ,nsmul_eq_mul] at hu
+    linarith only [hc',hu,hl,mul_le_mul_of_nonneg_right hb (he ω),rise_nonneg x (Y ω)]
+  · have hw : (∑ i, Y ω i) ≤ b * E ω :=
+      hs.trans (mul_le_mul_of_nonneg_right (by linarith only [hb]) (he ω))
+    exact (sum_controlled x (Y ω)).trans (add_le_add_left hw _)
+
+/-- The extra retention for an energy reserve `1-b` tends uniformly
+to zero on sets with bounded positive score. -/
+theorem reserve_error {b : ℝ} (hb : b ∈ Set.Icc (0:ℝ) 1) (he : ∀ ω, 0 ≤ E ω)
+    (x : ι → ℝ) :
+    envelope E Y 1 x - envelope E Y b x ∈
+      Set.Icc (0:ℝ) ((1-b) * ∑ i, max (x i) 0) := by
+  constructor
+  · refine sub_nonneg.mpr (le_envelope E Y (min_le_left _ _) ?_)
+    intro ω
+    exact (envelope_le E Y hb.1 he x ω).trans
+      (add_le_add_left (mul_le_mul_of_nonneg_right hb.2 (he ω)) _)
+  rw [sub_le_comm]
+  have hp : (∑ i, x i) ≤ ∑ i, max (x i) 0 := sum_le_sum fun _ _ => le_max_left _ _
+  have hn : 0 ≤ 1-b := sub_nonneg.mpr hb.2
+  have hm : envelope E Y 1 x ≤ ∑ i, x i := min_le_left _ _
+  refine le_envelope E Y ((sub_le_self _
+    (mul_nonneg hn (sum_nonneg fun _ _ => le_max_right _ _))).trans hm) ?_
+  intro ω
+  have hu := mul_le_mul_of_nonneg_right hn (rise_nonneg x (Y ω))
+  linarith only [mul_le_mul_of_nonneg_left (hm.trans hp) hn,
+    mul_le_mul_of_nonneg_left (envelope_le E Y zero_le_one he x ω) hb.1,hu]
+
+omit [Nonempty Ω] in
+/-- Passing to a nearby score vector only spends the sum of its
+positive coordinate errors. -/
+theorem perturbation_bound {b : ℝ} (hb : 0 ≤ b) (he : ∀ ω, 0 ≤ E ω)
+    (f : (ι → ℝ) → ℝ) (hf : Controlled f)
+    (h : ∀ x, f x ≤ envelope E Y b x) (x : ι → ℝ) (ω : Ω) :
+    f x ≤ b * E ω + rise x (Y ω) := by
+  exact (hf x (Y ω)).trans (add_le_add_left
+    ((h _).trans (envelope_budget E Y hb he ω)) _)
+
+
+section TwoSteps
+variable {n : ℕ}
+
+/-- A fine lift and its middle field. The terminal field is fixed
+to the identity for the stationary two-step test. -/
+abbrev History (n : ℕ) := Field (doubleIndex (doubleIndex n)) × Field (doubleIndex n)
+
+def twoCost (n : ℕ) (ω : History n) :=
+  classicalAction 4 ω.2 ω.1 + 4 * softPenalty (n := n) 1 ω.2
+
+theorem twoCost_nonneg (n : ℕ) (ω : History n) : 0 ≤ twoCost n ω := by
+  unfold twoCost
+  rw [← sum_energy]
+  exact add_nonneg (sum_nonneg fun _ _ => energy_nonneg _ _ _)
+    (mul_nonneg (by norm_num) (softPenalty_nonneg _ _))
+
+/-- The measured face coordinates are divided by the original coupling. -/
+def scores (β : ℝ) (p : ι → Plaquette 4 n) (R : ι → C(ℝ,ℝ)) (V : Field n) : ι → ℝ :=
+  fun i => R i (β * plaquetteAction (p i) V) / β
+
+/-- Apply the finite-volume envelope using the cost of the same two
+averaged steps and the same face changes that enter the density. -/
+def twoChange (n : ℕ) (b β : ℝ) (p : ι → Plaquette 4 (doubleIndex n))
+    (R : ι → C(ℝ,ℝ)) (V : Field (doubleIndex n)) :=
+  β * envelope (twoCost n) (fun ω => scores β p R ω.2) b (scores β p R V)
+
+theorem twoChange_continuous {b : ℝ} (hb : 0 ≤ b) (β : ℝ)
+    (p : ι → Plaquette 4 (doubleIndex n)) (R : ι → C(ℝ,ℝ)) :
+    Continuous (twoChange n b β p R) := by
+  have hc : Continuous (scores β p R) := by unfold scores; fun_prop
+  exact continuous_const.mul
+    ((envelope_controlled (twoCost n) _ hb (twoCost_nonneg n)).continuous.comp hc)
+
+theorem twoChange_gauge (b β : ℝ) (p : ι → Plaquette 4 (doubleIndex n))
+    (R : ι → C(ℝ,ℝ)) (g : StrongCouplingCrossing.Site 4 (doubleIndex n) → SU2)
+    (V : Field (doubleIndex n)) :
+    twoChange n b β p R (WilsonDyadicGeometry.gaugeAct g V) = twoChange n b β p R V := by
+  have h : scores β p R (WilsonDyadicGeometry.gaugeAct g V) = scores β p R V := by
+    funext i
+    simp only [scores,SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge]
+  rw [twoChange,twoChange,h]
+
+/-- Pointwise reserve in the actual normalized two-step law. No
+lower bound on a path mean is required. The charge is valid for
+every family of continuous single-plaquette responses. -/
+theorem twoChange_log_bound {b β z : ℝ} (hb : 0 ≤ b) (hβ : 0 ≤ β)
+    (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (p : ι → Plaquette 4 (doubleIndex n)) (R : ι → C(ℝ,ℝ)) (ω : History n) :
+    Real.log (wilsonDensity (doubleIndex n) β ω.1 *
+        density (doubleIndex n) (4*β) (ω.2,ω.1) *
+        density n (4*β) (1,ω.2)) + z * twoChange n b β p R ω.2 ≤
+      peaks (doubleIndex n) β + peaks n β - (1-b) * β * twoCost n ω := by
+  have hm := envelope_budget (twoCost n) (fun s => scores β p R s.2)
+    hb (twoCost_nonneg n) ω
+  have hc : z * twoChange n b β p R ω.2 ≤ β * (b * twoCost n ω) :=
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hm hβ) hz.1).trans
+      (mul_le_of_le_one_left (mul_nonneg hβ (mul_nonneg hb (twoCost_nonneg n ω))) hz.2)
+  have he := jointCost_ge_classicalAction hβ (by norm_num : (0:ℝ) ≤ 4) ω.2 ω.1
+  rw [jointCost_eq_log_density] at he
+  have hl := sum_le_sum (fun j (_ : j ∈ (univ : Finset (Link 4 n))) =>
+    relativeKernelCost_ge (mul_nonneg (by norm_num : (0:ℝ) ≤ 4) hβ)
+      (norm_mean_le ω.2 j) ((1 : Field n) j))
+  rw [← mul_sum, sum_relativeKernelCost_eq_log_density] at hl
+  rw [Real.log_mul (mul_pos (wilsonDensity_pos _ _ _) (density_pos _ _ _)).ne'
+    (density_pos _ _ _).ne']
+  unfold twoCost peaks softPenalty at *
+  linarith only [hc,he,hl]
+
+end TwoSteps
+
+end ScoreProfile
+
 end Mettapedia.QuantumTheory.YangMills.WilsonCollectiveResponse

@@ -409,4 +409,48 @@ theorem plane_exclusion {E A B C D P Q s t v : ℝ}
 
 end Tangential
 
+
+
+section Profile
+
+open WilsonCollectiveResponse.ScoreProfile
+
+/-- The ceiling argument applies to every subset of the six marks,
+even if the change is a nonlinear joint function of their scores.
+The same tilt is used in the trial and in the competing configuration. -/
+theorem profile_ceiling {ι : Type*} [Fintype ι] (hc : Fintype.card ι ≤ 6)
+    (f : (ι → ℝ) → ℝ) (hf : Controlled f) (Y A : ι → ℝ)
+    {z E : ℝ} (hz : z ∈ Set.Icc (0:ℝ) 1)
+    (hE : E = z * f Y) (hA : z * f A ≤ 6982/1000)
+    (h : ∀ i, Y i - A i ≤ 51/10000) : E < 702/100 := by
+  have hn : (Fintype.card ι : ℝ) ≤ 6 := by exact_mod_cast hc
+  have hr : rise Y A ≤ 6 * (51/10000) := by
+    have hu := sum_le_sum (s:=univ) (fun i _ =>
+      max_le (h i) (by norm_num : (0:ℝ) ≤ 51/10000))
+    rw [sum_const,card_univ,nsmul_eq_mul] at hu
+    exact hu.trans (mul_le_mul_of_nonneg_right hn (by norm_num))
+  have hm := mul_le_mul_of_nonneg_left ((hf Y A).trans (add_le_add_right hr _)) hz.1
+  linarith only [hm,hE,hA,hz.2]
+
+/-- At the antipodal trial every profile paying the full stationary
+cost must retain more than 0.081554 in units of the coupling. -/
+theorem necessary_retention (A : Fin 6 → ℝ) (h : ∀ i, 117719/100000 < A i)
+    (f : (Fin 6 → ℝ) → ℝ) (hf : f A ≤ 6981586/1000000) :
+    81554/1000000 < (∑ i, A i) - f A := by
+  have hu := sum_lt_sum_of_nonempty (s:=univ) univ_nonempty (fun i _ => h i)
+  norm_num at hu
+  linarith only [hu,hf]
+
+/-- The projected comparison can use the whole interval up to unit
+tilt. Even its weakest slope bound leaves enough space to rule out
+the exceptional edge between the two angular cutoffs. -/
+theorem separated_intermediate {E x : ℝ}
+    (hx : x ∈ Set.Icc (1/10:ℝ) (212/1000))
+    (hcut : 432/100 + 282/100 - 379/42*x^2 ≤ E)
+    (hY : E ≤ 6*(12895/10000) - 5*(201/1000)) : False := by
+  have hn : 0 ≤ x := (by norm_num : (0:ℝ) ≤ 1/10).trans hx.1
+  linarith only [pow_le_pow_left₀ hn hx.2 2,hcut,hY]
+
+end Profile
+
 end Mettapedia.QuantumTheory.YangMills.WilsonSixFace
