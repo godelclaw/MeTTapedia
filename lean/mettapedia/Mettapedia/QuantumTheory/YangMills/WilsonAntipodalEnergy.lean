@@ -2102,4 +2102,193 @@ theorem joint_reserve_actual {Y E actual : ℝ} (hE : 0 ≤ E)
 
 end JointReserve
 
+
+namespace PairCharge
+
+open SU2WilsonAveragedCurvature SU2WilsonBlockIntegration SU2WilsonAveragedClassical
+open SU2WilsonAssembly.ScaleTwo (totalAction totalAction_nonneg)
+open StrongCouplingCrossing
+
+/-- Cost of the centered product in the actual order. The larger
+variance can take the smaller coefficient. -/
+theorem centered (P Q : PathIndex → ℍ) (hP : ∀ b, ‖P b‖ = 1) (hQ : ∀ b, ‖Q b‖ = 1)
+    {a b : ℝ} (ha : 0 < a) (hab : 1 ≤ 4*a*b) :
+    ‖average (fun i => P i * Q i) - average P * average Q‖ ≤
+      a * (1-‖average P‖^2) + b * (1-‖average Q‖^2) := by
+  let W i := (P i-average P)*(Q i-average Q)
+  have he : average W = average (fun i => P i * Q i) - average P * average Q := by
+    simp only [W,sub_mul,mul_sub,average_sub,average_mul_const,average_const_mul,average_const]
+    abel
+  have hh (i : PathIndex) : ‖W i‖ ≤ a * ‖P i - average P‖^2 + b * ‖Q i - average Q‖^2 := by
+    unfold W
+    rw [norm_mul]
+    apply le_of_mul_le_mul_left _ ha
+    nlinarith only [sq_nonneg (2*a*‖P i-average P‖ - ‖Q i-average Q‖),
+      mul_le_mul_of_nonneg_right hab (sq_nonneg ‖Q i-average Q‖)]
+  have hs := sum_le_sum (s := univ) (fun i _ => hh i)
+  rw [sum_add_distrib, ← mul_sum, ← mul_sum] at hs
+  rw [← he, ← average_centered_norm_sq P hP, ← average_centered_norm_sq Q hQ]
+  exact (average_norm_le W).trans (by linarith only [hs])
+
+lemma radial (v : SU2) (q : ℍ) (hq : ‖q‖ ≤ 1) :
+    ‖‖q‖ • quaternion v - q‖ ≤ √(2*(‖q‖-pairing v q)) := by
+  apply Real.le_sqrt_of_sq_le
+  rw [norm_sub_sq_real, norm_smul,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),
+    norm_quaternion,real_inner_smul_left]
+  have h := mul_le_of_le_one_left
+    (sub_nonneg.mpr (abs_le.mp (abs_pairing_le v q)).2) hq
+  unfold pairing at h ⊢
+  linarith only [h]
+
+lemma product (v w q r : ℍ) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1)
+    (hq : ‖q‖ ≤ 1) (hr : ‖r‖ ≤ 1) :
+    ‖v*w - q*r‖ ≤ (1-‖q‖*‖r‖) + ‖‖q‖ • v-q‖ + ‖‖r‖ • w-r‖ := by
+  have h0 : ‖v*w - (‖q‖ • v)*(‖r‖ • w)‖ = 1-‖q‖*‖r‖ := by
+    rw [smul_mul_assoc,mul_smul_comm,smul_smul,
+      show v*w-(‖q‖*‖r‖) • (v*w) = (1-‖q‖*‖r‖) • (v*w) by rw [sub_smul,one_smul],
+      norm_smul,Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr
+        ((mul_le_of_le_one_right (norm_nonneg _) hr).trans hq)),norm_mul,hv,hw,mul_one,mul_one]
+  have h1 : ‖(‖q‖ • v)*(‖r‖ • w)-q*r‖ ≤ ‖‖q‖ • v-q‖ + ‖‖r‖ • w-r‖ := by
+    rw [show (‖q‖ • v)*(‖r‖ • w)-q*r =
+      (‖q‖ • v-q)*(‖r‖ • w) + q*(‖r‖ • w-r) by rw [sub_mul,mul_sub]; abel]
+    apply (norm_add_le _ _).trans
+    rw [norm_mul,norm_mul,norm_smul,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _),hw,mul_one]
+    exact add_le_add (mul_le_of_le_one_right (norm_nonneg _) hr)
+      (mul_le_of_le_one_left (norm_nonneg _) hq)
+  have hh := dist_triangle (v*w) ((‖q‖ • v)*(‖r‖ • w)) (q*r)
+  simp only [dist_eq_norm_sub, h0] at hh
+  exact hh.trans (by rw [add_assoc]; exact add_le_add le_rfl h1)
+
+
+theorem pair (v w : SU2) (P Q : PathIndex → ℍ) (hP : ∀ b, ‖P b‖ = 1) (hQ : ∀ b, ‖Q b‖ = 1) :
+    ‖quaternion v*quaternion w - average (fun i => P i * Q i)‖ ≤
+      √(2*(‖average P‖-pairing v (average P))) + √(2*(‖average Q‖-pairing w (average Q))) +
+      121/100 * ((1-‖average P‖^2)+(1-‖average Q‖^2)) := by
+  have hp := norm_average_le_one P (fun i => (hP i).le)
+  have hq := norm_average_le_one Q (fun i => (hQ i).le)
+  have h := dist_triangle (quaternion v*quaternion w) (average P*average Q)
+    (average (fun i => P i * Q i))
+  simp only [dist_eq_norm_sub] at h
+  rw [norm_sub_rev (average P*average Q)] at h
+  have he := product _ _ _ _ (norm_quaternion v) (norm_quaternion w) hp hq
+  have hv := radial v _ hp
+  have hw := radial w _ hq
+  rcases le_total ‖average P‖ ‖average Q‖ with hr|hr
+  · have hc := centered P Q hP hQ (by norm_num : (0:ℝ) < 21/100)
+      (by norm_num : (1:ℝ) ≤ 4*(21/100)*(121/100))
+    nlinarith only [h,he,hv,hw,hc,mul_le_mul_of_nonneg_left hr (norm_nonneg (average P))]
+  · have hc := centered P Q hP hQ (by norm_num : (0:ℝ) < 121/100)
+      (by norm_num : (1:ℝ) ≤ 4*(121/100)*(21/100))
+    nlinarith only [h,he,hv,hw,hc,mul_le_mul_of_nonneg_left hr (norm_nonneg (average Q))]
+
+variable {n : ℕ}
+
+theorem pair_path (V : Field n) (U : Field (doubleIndex n)) (l k : Link 4 n) :
+    ‖quaternion (V l * V k) -
+        average (fun b => quaternion (path U l b * path U k b))‖ ≤
+      √(2*softGap V U l) + √(2*softGap V U k) +
+      121/100 * ((1-‖mean U l‖^2)+(1-‖mean U k‖^2)) := by
+  simp only [quaternion_mul]
+  exact pair (V l) (V k) (fun b => quaternion (path U l b))
+    (fun b => quaternion (path U k b)) (fun _ => norm_quaternion _) (fun _ => norm_quaternion _)
+
+
+theorem halves (v : Fin 4 → SU2) :
+    ‖quaternion (v 0 * v 1) - quaternion (v 3 * v 2)‖ =
+      ‖quaternion (holonomy v) - 1‖ := by
+  have he : v 0 * v 1 = holonomy v * (v 3 * v 2) := by unfold holonomy; group
+  rw [he,quaternion_mul,← sub_one_mul, norm_mul,norm_quaternion,mul_one]
+
+theorem opposite (U : Field (doubleIndex n)) (p : Plaquette 4 n) :
+    ‖average (fun b => quaternion (path U (linkAt p 0) b * path U (linkAt p 1) b)) -
+      average (fun b => quaternion (path U (linkAt p 3) b * path U (linkAt p 2) b))‖ ≤
+      √(2 * (4 * sourceBudget U p)) := by
+  let f (b : PathIndex) :=
+    quaternion (path U (linkAt p 0) b * path U (linkAt p 1) b) -
+    quaternion (path U (linkAt p 3) b * path U (linkAt p 2) b)
+  rw [← average_sub]
+  apply le_sqrt_of_sq_le
+  have hv := SU2WilsonAveragedHessian.variance_nonneg f
+  change 0 ≤ (1/16:ℝ) * ∑ b, ‖f b‖^2 - ‖average f‖^2 at hv
+  have he (b) : ‖f b‖ = ‖quaternion (coherentLoop U p b) - 1‖ :=
+    halves (fun i => path U (linkAt p i) b)
+  simp_rw [he] at hv
+  have hs := sum_le_sum (s := univ) (fun b _ => norm_coherent_loop_sq_le U p b)
+  rw [← mul_sum] at hs
+  change ‖average f‖^2 ≤ _
+  unfold sourceBudget
+  linarith only [hv,hs]
+
+lemma penalty (V : Field n) (U : Field (doubleIndex n)) (p : Plaquette 4 n) :
+    (∑ i : Fin 4, √(2*softGap V U (linkAt p i))) ≤
+      √(8*∑ i : Fin 4, softGap V U (linkAt p i)) := by
+  apply le_sqrt_of_sq_le
+  have hs := sq_sum_le_card_mul_sum_sq (s:=univ)
+    (f:=fun i : Fin 4 => √(2*softGap V U (linkAt p i)))
+  simp_rw [sq_sqrt (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) (softGap_nonneg V U _)),
+    ← mul_sum, card_univ,Fintype.card_fin] at hs
+  push_cast at hs
+  linarith only [hs]
+
+
+private lemma four_points (v w x y : ℍ) :
+    ‖v-w‖ ≤ ‖v-x‖ + ‖x-y‖ + ‖w-y‖ := by
+  have hh := dist_triangle v y w
+  have he := dist_triangle v x y
+  rw [dist_comm y w] at hh
+  simp only [dist_eq_norm_sub] at hh he
+  exact hh.trans (add_le_add he le_rfl)
+
+/-- The four translated paths use the same translation bits. The
+backward half of the plaquette has the reversed order of links. -/
+theorem face (V : Field n) (U : Field (doubleIndex n)) (p : Plaquette 4 n) :
+    potential (holonomy fun i => V (linkAt p i)) ≤
+      16*sourceBudget U p + 16*(∑ i, softGap V U (linkAt p i)) +
+      363/250 * ∑ i, (1-‖mean U (linkAt p i)‖^2) := by
+  let v := fun i => V (linkAt p i)
+  let m := fun i j => average (fun b => quaternion (path U (linkAt p i) b * path U (linkAt p j) b))
+  have hs : ‖quaternion (holonomy v) - 1‖ ∈ Set.Icc (0:ℝ) 2 := by
+    refine ⟨norm_nonneg _, (norm_sub_le _ _).trans ?_⟩
+    rw [norm_quaternion,norm_one]
+    norm_num
+  have hd : 0 ≤ ∑ i, (1-‖mean U (linkAt p i)‖^2) :=
+    sum_nonneg fun i _ => sub_nonneg.mpr (pow_le_one₀ (norm_nonneg _) (norm_mean_le U _))
+  have hk := sum_nonneg (s := univ) (fun i _ => softGap_nonneg V U (linkAt p i))
+  have hh : ‖quaternion (holonomy v) - 1‖ ≤
+      (√(2*(4*sourceBudget U p)) + √(8*∑ i, softGap V U (linkAt p i))) +
+        121/100 * ∑ i, (1-‖mean U (linkAt p i)‖^2) := by
+    rw [← halves v]
+    refine (four_points _ _ (m 0 1) (m 3 2)).trans ?_
+    have h₁ := pair_path V U (linkAt p 0) (linkAt p 1)
+    have h₂ := pair_path V U (linkAt p 3) (linkAt p 2)
+    have h₃ := opposite U p
+    have h₄ := penalty V U p
+    simp only [Fin.sum_univ_four,v,m] at h₄ ⊢
+    linarith only [h₁,h₂,h₃,h₄]
+  have h := WilsonBulkResponse.face_charge hs
+    (mul_nonneg (by norm_num : (0:ℝ) ≤ 4) (sourceBudget_nonneg U p)) hk hd hh
+  rw [norm_quaternion_sub_one_sq] at h
+  unfold v at h
+  linarith only [h]
+
+theorem total (V : Field n) (U : Field (doubleIndex n)) :
+    totalAction n V ≤ 4*totalAction (doubleIndex n) U +
+      96*softPenalty V U + 363/250 * 6 * ∑ l, (1-‖mean U l‖^2) := by
+  have h := sum_le_sum (s := univ) (fun p _ => face V U p)
+  rw [sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, ← mul_sum, sum_sourceBudget,
+    sum_linkAt_total (softGap V U),sum_linkAt_total (fun l => 1-‖mean U l‖^2)] at h
+  rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+  unfold softPenalty softGap at *
+  linarith only [h]
+
+/-- At the global dispersion bound from the ordered path graphs the
+coarse Wilson energy costs at most 24 times the joint energy. -/
+theorem total_le (V : Field n) (U : Field (doubleIndex n))
+    (hD : (∑ l, (1-‖mean U l‖^2)) ≤ 57/25 * totalAction (doubleIndex n) U) :
+    totalAction n V ≤ 24 * classicalAction 4 V U := by
+  unfold classicalAction
+  linarith only [total V U, hD,totalAction_nonneg (doubleIndex n) U]
+
+end PairCharge
+
 end Mettapedia.QuantumTheory.YangMills.WilsonAntipodalEnergy
