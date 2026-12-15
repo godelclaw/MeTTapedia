@@ -2273,9 +2273,10 @@ theorem conditional_stiffness (n : ℕ → ℕ) (β g z : ℕ → ℝ)
         (HasCompactSupport.of_compactSpace _)
   · intro t ht
     refine ⟨fun j => |g j| * C,by simpa using hg.abs.mul_const C,?_⟩
-    filter_upwards [hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj U
-    exact (rotation_error _ _ _ _ (hb j) hj.le (abs_le.mpr ht) U).trans
-      (mul_le_mul_of_nonneg_left (hc j) (abs_nonneg _))
+    filter_upwards [hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj
+    exact Eventually.of_forall fun U => by
+      exact (rotation_error _ _ _ _ (hb j) hj.le (abs_le.mpr ht) U).trans
+        (mul_le_mul_of_nonneg_left (hc j) (abs_nonneg _))
   · intro t ht
     refine (match_ratio n β z H (V t) B hB hp h₀ (h₁ t ht) (hr t ht)).congr' ?_
     filter_upwards [h₀.eventually (lt_mem_nhds hp.1)] with j hj

@@ -616,7 +616,7 @@ theorem move_limit {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
     (hf : ∀ j, Integrable (fun w => exp (F j w)) (ν j))
     (hg : ∀ j, Integrable (fun w => exp (G j w)) (ν j))
     (herr : ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ∀ w, |G j w - F j w| ≤ ε j)
+      ∀ᶠ j in atTop, ∀ᵐ w ∂(ν j), |G j w - F j w| ≤ ε j)
     {r : ℝ} (h : Tendsto (fun j => ∫ w, exp (F j w) ∂(ν j)) atTop (𝓝 r)) :
     Tendsto (fun j => ∫ w, exp (G j w) ∂(ν j)) atTop (𝓝 r) := by
   obtain ⟨ε,hε,he⟩ := herr
@@ -626,14 +626,16 @@ theorem move_limit {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hh hu ?_ ?_
   · filter_upwards [he] with j hj
     rw [← integral_const_mul]
-    refine integral_mono ((hf j).const_mul _) (hg j) (fun w => ?_)
+    refine integral_mono_ae ((hf j).const_mul _) (hg j) ?_
+    filter_upwards [hj] with w hw
     rw [← exp_add]
-    exact exp_le_exp.mpr (by linarith only [(abs_le.mp (hj w)).1])
+    exact exp_le_exp.mpr (by linarith only [(abs_le.mp hw).1])
   · filter_upwards [he] with j hj
     rw [← integral_const_mul]
-    refine integral_mono (hg j) ((hf j).const_mul _) (fun w => ?_)
+    refine integral_mono_ae (hg j) ((hf j).const_mul _) ?_
+    filter_upwards [hj] with w hw
     rw [← exp_add]
-    exact exp_le_exp.mpr (by linarith only [(abs_le.mp (hj w)).2])
+    exact exp_le_exp.mpr (by linarith only [(abs_le.mp hw).2])
 
 lemma kernel_eq (a x C : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     kernel (C-a) x t = exp (t*C)/2 *
@@ -653,7 +655,7 @@ theorem gaussian_tail {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
     (hi : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ j,
       Integrable (fun w => exp (-t^2*q j w + t*x j w)) (ν j))
     (herr : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ j in atTop, ∀ w, |-t^2*q j w + t*x j w - F t j w| ≤ ε j)
+      ∀ᶠ j in atTop, ∀ᵐ w ∂(ν j), |-t^2*q j w + t*x j w - F t j w| ≤ ε j)
     (hl : ∀ t ∈ Set.Icc (-1:ℝ) 1,
       Tendsto (fun j => ∫ w, exp (F t j w) ∂(ν j)) atTop (𝓝 (exp (-t^2*κ)))) :
     Tendsto (fun j => (ν j).real {w | q j w ≤ γ}) atTop (𝓝 0) := by
@@ -690,6 +692,141 @@ theorem gaussian_tail {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
     rw [show exp (s*(c-κ)) = exp (s*c)/2 * (exp (-s*κ) + exp (-s*κ)) by
       rw [show s*(c-κ)=s*c+ -s*κ by ring,exp_add]; ring]
     exact H
+
+/-- The probability of a discarded event controls the error at the
+half amplitude using only the ordinary full-amplitude transform. -/
+theorem event_square {W : Type*} [MeasurableSpace W] {ν : Measure W} [IsFiniteMeasure ν]
+    (E : Set W) (f g : W → ℝ) {C : ℝ} (hf : Integrable (fun w => exp (f w)) ν)
+    (hg : Integrable (fun w => exp (g w)) ν)
+    (h : ∀ w, 2*f w ≤ C + g w) :
+    (∫ w in E, exp (f w) ∂ν)^2 ≤ ν.real E * (exp C * ∫ w, exp (g w) ∂ν) := by
+  let a := ∫ w in E, exp (f w) ∂ν
+  have hm := setIntegral_le_integral (s := E) hg
+    (Eventually.of_forall fun w => (exp_pos (g w)).le)
+  have he (r : ℝ) : 2*r*a ≤ ν.real E*r^2 + exp C*(∫ w, exp (g w) ∂ν) := by
+    have hh := integral_mono (μ := ν.restrict E)
+      ((hf.integrableOn (s := E)).const_mul (2*r))
+      ((integrable_const (r^2)).add ((hg.integrableOn (s := E)).const_mul (exp C)))
+      (fun w => by
+        have hx := exp_le_exp.mpr (h w)
+        rw [two_mul,exp_add,exp_add] at hx
+        change 2*r*exp (f w) ≤ r^2+exp C*exp (g w)
+        nlinarith only [sq_nonneg (r-exp (f w)),hx])
+    simp only [Pi.add_apply] at hh
+    rw [integral_const_mul,integral_add (integrable_const (r^2))
+      ((hg.integrableOn (s := E)).const_mul (exp C)),integral_const_mul,
+      setIntegral_const,smul_eq_mul] at hh
+    exact hh.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hm (exp_pos _).le))
+  by_cases hs : ν E = 0
+  · rw [Measure.restrict_eq_zero.mpr hs,integral_zero_measure,Measure.real,hs,
+      ENNReal.toReal_zero,zero_mul]
+    norm_num
+  have hp := ENNReal.toReal_pos hs (measure_ne_top ν E)
+  change 0 < ν.real E at hp
+  have hx := he (a/ν.real E)
+  field_simp at hx
+  change a^2 ≤ _
+  linarith only [hx]
+
+variable {W : ℕ → Type*} [∀ j, MeasurableSpace (W j)]
+
+/-- A change of variables may fail to have a uniform expansion on
+a rare set. If its image is still rare, discard that part before
+testing the quadratic cost. The two original readouts use amplitudes
+t and 2t. All integrals are with respect to the same reference law
+at each index. -/
+theorem shifted_limit (ν : ∀ j, Measure (W j)) [∀ j, IsFiniteMeasure (ν j)]
+    (B E : ∀ j, Set (W j)) (f F G : ∀ j, W j → ℝ)
+    {r R C : ℝ} (hb : ∀ j, MeasurableSet (B j))
+    (hf : ∀ j, Integrable (fun w => exp (f j w)) (ν j))
+    (hF : ∀ j, Integrable (fun w => exp (F j w)) (ν j))
+    (hG : ∀ j, Integrable (fun w => exp (G j w)) (ν j))
+    (hE : Tendsto (fun j => (ν j).real (E j)) atTop (𝓝 0))
+    (hC : ∀ᶠ j in atTop, ∀ w, 2*F j w ≤ C + G j w)
+    (hchange : ∀ᶠ j in atTop,
+      (∫ w, exp (f j w) ∂(ν j)) = ∫ w, exp (F j w) ∂(ν j))
+    (himage : ∀ᶠ j in atTop,
+      (∫ w in (B j)ᶜ, exp (f j w) ∂(ν j)) ≤ ∫ w in E j, exp (F j w) ∂(ν j))
+    (hr : Tendsto (fun j => ∫ w, exp (F j w) ∂(ν j)) atTop (𝓝 r))
+    (hR : Tendsto (fun j => ∫ w, exp (G j w) ∂(ν j)) atTop (𝓝 R)) :
+    Tendsto (fun j => ∫ w in B j, exp (f j w) ∂(ν j)) atTop (𝓝 r) := by
+  have hh := (hE.mul (hR.const_mul (exp C))).sqrt
+  rw [zero_mul,Real.sqrt_zero] at hh
+  have hz : Tendsto (fun j => ∫ w in (B j)ᶜ, exp (f j w) ∂(ν j)) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hh
+      (Eventually.of_forall fun j => integral_nonneg (fun _ => (exp_pos _).le)) ?_
+    filter_upwards [hC,himage] with j hj hm
+    exact hm.trans (Real.le_sqrt_of_sq_le (event_square _ _ _ (hF j) (hG j) hj))
+  have hs := hr.sub hz
+  rw [sub_zero] at hs
+  refine hs.congr' ?_
+  filter_upwards [hchange] with j hj
+  rw [← hj,← integral_add_compl (hb j) (hf j),add_sub_cancel_right]
+
+/-- The support test survives a local change of variables. The full
+readout is tested on [-1,1]. On the good set B only the expansion at
+half amplitude is required. E can be any set covering the image of
+the discarded part under the change. -/
+theorem shifted_tail (ν : ∀ j, Measure (W j)) [∀ j, IsFiniteMeasure (ν j)]
+    (B : ∀ j, Set (W j)) (E : ℝ → ∀ j, Set (W j))
+    (q x : ∀ j, W j → ℝ) (f F : ℝ → ∀ j, W j → ℝ)
+    {κ γ C A : ℝ} (hk : γ < κ)
+    (hb : ∀ j, MeasurableSet (B j))
+    (hq : ∀ j, Measurable (q j)) (hc : ∀ j, ∀ w ∈ B j, q j w ≤ C)
+    (hB : Tendsto (fun j => (ν j).real (B j)ᶜ) atTop (𝓝 0))
+    (hE : ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j => (ν j).real (E t j)) atTop (𝓝 0))
+    (hf : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ j, Integrable (fun w => exp (f t j w)) (ν j))
+    (hF : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ j, Integrable (fun w => exp (F t j w)) (ν j))
+    (hi : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ j,
+      IntegrableOn (fun w => exp (-t^2*q j w + t*x j w)) (B j) (ν j))
+    (hA : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ᶠ j in atTop, ∀ w, 2*F (t/2) j w ≤ A + F t j w)
+    (hchange : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ᶠ j in atTop,
+      (∫ w, exp (f (t/2) j w) ∂(ν j)) = ∫ w, exp (F (t/2) j w) ∂(ν j))
+    (himage : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∀ᶠ j in atTop,
+      (∫ w in (B j)ᶜ, exp (f (t/2) j w) ∂(ν j)) ≤ ∫ w in E t j, exp (F (t/2) j w) ∂(ν j))
+    (herr : ∀ t ∈ Set.Icc (-1:ℝ) 1, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ∀ w ∈ B j, |-(t/2)^2*q j w + t/2*x j w - f (t/2) j w| ≤ ε j)
+    (hl : ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto
+      (fun j => ∫ w, exp (F t j w) ∂(ν j)) atTop (𝓝 (exp (-t^2*κ)))) :
+    Tendsto (fun j => (ν j).real {w | q j w ≤ γ}) atTop (𝓝 0) := by
+  have hh (t) (ht : t ∈ Set.Icc (-1:ℝ) 1) : t/2 ∈ Set.Icc (-1:ℝ) 1 :=
+    ⟨by linarith only [ht.1],by linarith only [ht.2]⟩
+  have he (t : ℝ) (j : ℕ) (w : W j) :
+      -t^2*(q j w/4)+t*(x j w/2) = -(t/2)^2*q j w + t/2*x j w := by ring
+  have hs : Tendsto (fun j => ((ν j).restrict (B j)).real {w | q j w/4 ≤ γ/4})
+      atTop (𝓝 0) := by
+    refine gaussian_tail (fun j => (ν j).restrict (B j)) (fun j w => q j w/4)
+      (fun j w => x j w/2) (fun t => f (t/2))
+      (fun j => (hq j).div_const 4) (C := C/4) ?_
+      (div_lt_div_of_pos_right hk (by norm_num : (0:ℝ) < 4)) ?_ ?_ ?_ ?_
+    · intro j
+      filter_upwards [ae_restrict_mem (hb j)] with w hw
+      exact div_le_div_of_nonneg_right (hc j w hw) (by norm_num)
+    · exact fun t ht j => (hf _ (hh t ht) j).integrableOn
+    · intro t ht j
+      simp only [he]
+      exact hi _ (hh t ht) j
+    · intro t ht
+      obtain ⟨ε,hε,hu⟩ := herr t ht
+      refine ⟨ε,hε,?_⟩
+      filter_upwards [hu] with j hj
+      filter_upwards [ae_restrict_mem (hb j)] with w hw
+      rw [he]; exact hj w hw
+    · intro t ht
+      rw [show -t^2*(κ/4) = -(t/2)^2*κ by ring]
+      exact shifted_limit ν B (E t) (f (t/2)) (F (t/2)) (F t) hb
+        (hf _ (hh t ht)) (hF _ (hh t ht)) (hF t ht) (hE t ht) (hA t ht)
+        (hchange t ht) (himage t ht) (hl _ (hh t ht)) (hl t ht)
+  have hu := hs.add hB
+  rw [zero_add] at hu
+  refine squeeze_zero (fun _ => measureReal_nonneg) (fun j => ?_) hu
+  rw [measureReal_restrict_apply' (hb j)]
+  simp only [div_le_div_iff_of_pos_right (show (0:ℝ)<4 by norm_num)]
+  refine (measureReal_mono ?_).trans (measureReal_union_le _ _)
+  intro w hw
+  by_cases h : w ∈ B j
+  · exact Or.inl ⟨hw,h⟩
+  · exact Or.inr h
 
 end Symmetric
 
