@@ -1394,6 +1394,142 @@ theorem transverse_tail (z : ℝ) (H : C(Field (doubleIndex n),ℝ)) (B : Set (F
 
 end Transverse
 
+
+namespace Variation
+
+/-- It suffices to control a single worst link at each volume.
+There is no uniformity requirement on the location of that link. -/
+lemma stencil {n : ℕ → ℕ} (d : ∀ j, Variation (n j)) {K : ℝ} (hd : ∀ j, (d j).Bounded K)
+    (g : ℕ → ℝ) (μ : ∀ j, Measure (History (n j))) [∀ j, IsFiniteMeasure (μ j)]
+    (hr : ∀ l : ∀ j, Link 4 (n j), Tendsto (fun j => (μ j).real
+      {w | (mean w.1 (l j)).re ≤ 31/50}) atTop (𝓝 0))
+    (hi : ∀ l : ∀ j, Link 4 (n j), Tendsto (fun j => (μ j).real
+      {w | √|g j|/2 ≤ Transverse.distance (l j) w}) atTop (𝓝 0)) :
+    Tendsto (fun j => (μ j).real ((d j).region (31/50) (√|g j|/2))ᶜ) atTop (𝓝 0) := by
+  let D (j : ℕ) (i : Link 4 (n j)) : Set (History (n j)) :=
+    {w | (mean w.1 i).re ≤ 31/50} ∪ {w | √|g j|/2 ≤ Transverse.distance i w}
+  choose l _ hl using fun j => Finset.exists_max_image (univ : Finset (Link 4 (n j)))
+    (fun i => (μ j).real (D j i)) univ_nonempty
+  have he := ((hr l).add (hi l)).const_mul K
+  rw [zero_add,mul_zero] at he
+  refine squeeze_zero (fun _ => measureReal_nonneg) (fun j => ?_) he
+  have hs : ((d j).region (31/50) (√|g j|/2))ᶜ ⊆ ⋃ i ∈ (d j).S, D j i := by
+    intro w hw
+    by_contra hn
+    simp only [Set.mem_iUnion,not_exists] at hn
+    apply hw
+    intro i hu
+    exact ⟨le_of_not_ge fun h => hn i hu (Or.inl h),le_of_not_ge fun h => hn i hu (Or.inr h)⟩
+  refine (measureReal_mono (μ := μ j) hs (measure_ne_top _ _)).trans ((measureReal_biUnion_finset_le _ _).trans ?_)
+  refine (sum_le_sum (g := fun _ => (μ j).real (D j (l j))) fun i _ =>
+    hl j i (mem_univ i)).trans ?_
+  rw [sum_const,nsmul_eq_mul]
+  exact mul_le_mul (hd j).size (measureReal_union_le _ _) measureReal_nonneg (hd j).nonneg
+
+
+lemma gauge_ratio (β z : ℝ) (A : Finset (Face n)) (P : Face n → C(ℝ,ℝ))
+    (l : Link 4 n) (f : Site 4 n → ℝ) (a : Frame) (g t : ℝ) :
+    ratio β z (scores β P A) (activated A) (rotated (redistribute l f) a g t) =
+      ratio β z (scores β P A) (activated A) (axis l a g t) := by
+  rw [rotated_redistribute]
+  unfold ratio
+  rw [setIntegral_weight_gauge _ _ _ _ _ _ (activated_measurable A)]
+  intro G U
+  simp only [activated,Set.mem_ofPred_eq,SU2WilsonAssembly.ScaleTwo.plaquetteAction_gauge]
+
+lemma axis_cutoff {n : ℕ → ℕ} (β g z : ℕ → ℝ) (hg : Tendsto g atTop (𝓝 0))
+    (hb : ∀ j, β j * (g j)^2 = 1) (l : ∀ j, Link 4 (n j))
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ)) {κ : ℝ} (hk : 0 < κ)
+    (hu : ∀ i : Fin 3, ∀ t ∈ Set.Icc (-1:ℝ) 1, Tendsto (fun j =>
+      ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))
+        (axis (l j) (Transverse.color i) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ)))) :
+    Tendsto (fun j => (phase (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))).real
+      {w | √|g j|/2 ≤ Transverse.distance (l j) w}) atTop (𝓝 0) := by
+  have he (t : ℝ) (ht : t ∈ Set.Icc (-1:ℝ) 1) :
+      ∀ᶠ j in atTop, ∀ i : Fin 3,
+      ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))
+        (axis (l j) (Transverse.color i) (g j) t) < 2 := by
+    have hl : Real.exp (-t^2*κ) ≤ 1 :=
+      exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) hk.le)
+    exact Filter.eventually_all.mpr fun i => (hu i _ ht).eventually
+      (gt_mem_nhds (hl.trans_lt (by norm_num)))
+  have ht : Tendsto (fun j => 6*Real.exp 6*√|g j|) atTop (𝓝 0) := by
+    simpa using hg.abs.sqrt.const_mul (6*Real.exp 6)
+  refine squeeze_zero' (Eventually.of_forall fun _ => measureReal_nonneg) ?_ ht
+  filter_upwards [he 1 (by norm_num),he (-1) (by norm_num),
+    hg.abs.eventually (gt_mem_nhds (by norm_num : |(0:ℝ)| < 1))] with j hj hj' h
+  apply Transverse.transverse_tail _ _ _ _ (hb j) h.le
+  intro i t hu'
+  rcases le_total 0 t with hh|hh
+  · rw [abs_of_nonneg hh] at hu'
+    rw [hu']
+    exact (hj i).le
+  · rw [abs_of_nonpos hh] at hu'
+    rw [show t = -1 by linarith]
+    exact (hj' i).le
+
+
+/-- The projected third-derivative test forces the unmarked-link
+inequality at coexistence. The only assumed Gaussian limit is on
+the nonactivated complement for a single output link in the
+original readout. The event, scores, both kernels, tilt and
+integrated history are the actual Wilson ones. -/
+theorem unmarked_stiffness {n : ℕ → ℕ} {r β z g : ℕ → ℝ} {m q κ γ K : ℝ}
+    (A : ∀ j, Finset (Face (n j))) (P : ∀ j, Face (n j) → C(ℝ,ℝ))
+    (d : ∀ j, Variation (n j)) (hd : ∀ j, (d j).Bounded K) (ha : ∀ j, Unmarked (A j) (d j).b)
+    (l : ∀ j, Link 4 (n j)) (f : ∀ j, Site 4 (n j) → ℝ)
+    (hv : ∀ j, (d j).v = redistribute (l j) (f j))
+    (hm : 0 < m) (hr : Tendsto r atTop atTop) (hg : Tendsto g atTop (𝓝 0))
+    (hβ : Tendsto β atTop atTop) (hb : ∀ j, β j * g j^2 = 1)
+    (hw : ∀ᶠ j in atTop,
+      (doubleIndex (doubleIndex (n j)):ℝ)+3 ≤ (r j)^4 ∧ (r j)^18 ≤ β j)
+    (hz : ∀ᶠ j in atTop, z j ∈ Set.Icc (0:ℝ) 1)
+    (hp : ∀ j, RegularScores (β j) (P j) (A j) ∧ ((A j).card:ℝ) ≤ m ∧ 0 < β j)
+    (hprice : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame),
+      ∀ σ : ℝ, |σ| = 1 → ∀ s : ℝ, s ≤ 0 → ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+      ∀ᶠ j in atTop, ThirdBudget (A j)
+        (changes (i j) (a j) (σ*g j) (β j) (z j+s/β j) (scores (β j) (P j))) (σ*g j) (ε j))
+    (hq : q ∈ Set.Ioo (0:ℝ) 1) (hk : γ < κ) (hκ : 1061/1000 < κ)
+    (h₀ : Tendsto (fun j => (tilted (β j) (z j) 1 (scores (β j) (P j) (A j))).real
+      (activated (A j))) atTop (𝓝 q))
+    (hcomp : ∀ (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame), ∀ t ∈ Set.Icc (-1:ℝ) 1,
+      Tendsto (fun j =>
+        ratio (β j) (z j) (scores (β j) (P j) (A j)) (activated (A j))ᶜ
+          (axis (i j) (a j) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ)))) :
+    Tendsto (fun j => (phase (β j) (z j) (scores (β j) (P j) (A j))
+      (activated (A j))).real {w | (d j).quadratic w ≤ γ}) atTop (𝓝 0) := by
+  let H j := scores (β j) (P j) (A j)
+  let μ j := phase (β j) (z j) (H j) (activated (A j))
+  have hm' (i : ∀ j, Link 4 (n j)) (a : ℕ → Frame) (t : ℝ) (ht : t ∈ Set.Icc (-1:ℝ) 1) :
+      Tendsto (fun j => ratio (β j) (z j) (H j) (activated (A j))
+        (axis (i j) (a j) (g j) t)) atTop (𝓝 (Real.exp (-t^2*κ))) := by
+    refine match_ratio n β z H (fun j => axis (i j) (a j) (g j) t) (fun j => activated (A j))
+      (fun j => activated_measurable _) hq h₀ ?_ (hcomp i a t ht)
+    refine (gauge_activation i a (fun _ _ => 0) A P hm hr hg hβ hb hw hz hp
+      (hprice i a) hq h₀ t ht).congr fun j => ?_
+    exact (gauge_readout _ _ _ _ _ _ _ _ _).1
+  refine stiffness_test hk n A P d hd ha β g z hg hβ hb (stencil d hd g μ ?_ ?_) ?_
+  · intro i
+    let a : ℕ → Frame := fun _ => Transverse.color 0
+    let v j := redistribute (i j) (Endpoints.siteTest (i j))
+    have hc := gauge_stiffness i a (fun j => Endpoints.siteTest (i j)) A P hm hr hg hβ hb hw hz hp
+      (fun j => Endpoints.readout_reserve (i j)) (hprice i a) hq hκ h₀ (hcomp i a)
+    refine squeeze_zero (fun _ => measureReal_nonneg) (fun j => ?_) hc
+    let S := {U | stiffness (v j) U ≤ 1061/1000}
+    have hs : MeasurableSet S := measurableSet_le (continuous_stiffness _).measurable measurable_const
+    refine (measureReal_mono (μ := μ j) (s₂ := S ×ˢ Set.univ) ?_ (measure_ne_top _ _)).trans_eq
+      (phase_real _ _ _ (activated_measurable _) hs)
+    exact fun w h => ⟨Endpoints.cutoff (i j) w.1 h,Set.mem_univ _⟩
+  · intro i
+    exact axis_cutoff β g z hg hb i A P (by linarith only [hκ] : 0 < κ)
+      (fun k => hm' i (fun _ => Transverse.color k))
+  · intro t ht
+    refine (hm' l (fun j => (d j).a) t ht).congr fun j => ?_
+    dsimp only
+    rw [hv j,gauge_ratio]
+
+end Variation
+
 end Readout
 
 end Mettapedia.QuantumTheory.YangMills.WilsonExterior
