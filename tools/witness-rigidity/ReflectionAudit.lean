@@ -1,0 +1,54 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TernaryEndpoint
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms Spin.Packed.At.unique
+#print axioms Spin.Packed.At.plus
+#print axioms Spin.Packed.At.times
+#print axioms Spin.Packed.At.opposite
+#print axioms Spin.Packed.Mask.score_eq
+#print axioms Spin.Packed.stripe_mod
+#print axioms Spin.Packed.axis_at
+#print axioms Spin.Packed.realize
+#print axioms Spin.Packed.average
+#print axioms Spin.Packed.Reads.weight
+#print axioms Spin.Packed.flip_add
+#print axioms Spin.Packed.At.ignores
+#print axioms Spin.Packed.Reads.unused
+#print axioms Spin.Packed.exact_slots
+#print axioms Spin.Packed.active_changes
+#print axioms Spin.Packed.poly_at
+#print axioms Spin.Packed.eval_at
+#print axioms Spin.Packed.eval_axis
+#print axioms Spin.Packed.Represents.pad
+#print axioms Spin.Packed.Represents.covers
+#print axioms Spin.Packed.orbitTest_sound
+#print axioms Spin.Packed.test_sound
+#print axioms Spin.Packed.scan_zero
+#print axioms Spin.Packed.scan_sound
+#print axioms Spin.Packed.checkRow_sound
+#print axioms Spin.Packed.rows_of_checks
+#print axioms Spin.Packed.vertex_pair
+#print axioms Spin.Packed.keep_edge
+#print axioms Spin.Packed.row_sum
+#print axioms Spin.Packed.correction
+#print axioms Spin.Packed.extension
+#print axioms Spin.Packed.light_zero
+#print axioms Spin.Packed.covered
+#print axioms Spin.Packed.total_at
+#print axioms Spin.Packed.sphere_reads
+#print axioms Spin.Packed.value_turn
+#print axioms Spin.Packed.sphere_edge
+#print axioms Spin.Packed.sphere_clique
+#print axioms Spin.Packed.cancels_factored
+#print axioms Spin.Packed.levels
+#print axioms Spin.Packed.catalogue_good
+#print axioms Spin.Packed.certified
+#print axioms Spin.Packed.catalogue_covers
+#print axioms Spin.throughEight
+#print axioms Spin.Quadratic.light_classification
+#print axioms Spin.Quadratic.six
+#print axioms Vanishes.six
+#print axioms Vanishes.parallel_cubes
+#print axioms DegreeLE.parallel_cubes
+#print axioms DegreeLE.weighted_endpoint

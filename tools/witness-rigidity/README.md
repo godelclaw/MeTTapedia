@@ -147,7 +147,7 @@ For arbitrary weights in a commutative semiring, multiply two expressions.
 
 This includes hard evidence, missing observations and arbitrary independent biases. See `ParallelCubes.weighted`. The cost given this description is linear in the number of coordinates. Enumerating all witnesses can still cost exponentially more. Extracting a description from an arbitrary input formula is a separate problem.
 
-**Proof status.** Lean proves the reduction to at most eight active signs, and the deduction of the 24-branch bound from that finite case (`Spin.Quadratic.classify`, `DegreeLE.endpoint_cubes`). The finite hypothesis `Spin.ThroughEight` is explicit. The following complete computational proof uses Python for that check. The quadratic equations, the count of distinct columns, and the sharp example below also use finite computations.
+**Proof status.** Lean proves the 24-branch bound and weighted identity in `DegreeLE.parallel_cubes` and `DegreeLE.weighted_endpoint`. The finite hypothesis in the induction is proved in `Spin.throughEight`. The separate quadratic equations, count of distinct columns, and sharp example below use additional finite computations.
 
 ### Why large quadratic interactions disappear at equality
 
@@ -173,6 +173,12 @@ Neither shape can attain either endpoint with seven or more active signs. In the
 These are precisely the extensions with contraction p along s_new = sᵢ. One of the two contractions of any child is light. Relabeling and switching signs carries that contraction to a representative, and switching the new sign if needed gives the displayed form. Overall scaling by ±1 is harmless. Thus the recursion covers every case, including isolated vertices. When a table is dropped as equivalent the program checks an explicit signed permutation and scale against every coefficient. Failure to find a symmetry could only add redundant work.
 
 The enumeration through eight signs tests 435,072 extensions. The numbers of representatives at sizes two through eight, including isolated signs and zero, are 1, 2, 5, 11, 19, 22, 25. With all signs active there are two endpoint classes at four signs, four at five signs, five at six signs, and none elsewhere. At seven and eight the code checks the stated alternatives directly. See `spins.py` and `check_spins.py`.
+
+**Kernel verification.** The Lean proof uses the same contraction identity with a different traversal. At four or more active signs choose a pair disjoint from an edge. That edge survives either contraction, so the parent is nonzero. After classifying it on its active signs, pad its frame with the missing physical coordinates. The new sign is oriented to agree with the retained slot on the chosen contraction.
+
+The search covers 413,769 coefficient vectors in 327 rows. Each table is evaluated on 256 input patterns in parallel. The two masks mark entries of value +1 and −1, with one designated bit every nine positions. After masking unused bits, reduction modulo 511 counts marked entries exactly because 2⁹ ≡ 1 and the count is below 511. The density agrees with the physical density by induction on the slots, pairing each assignment with its flip at the last independent coordinate.
+
+Of the light candidates, 2,185 disappear because a slot is unused. The checker verifies the suggested slot by comparing the two halves of the table along that coordinate. For 476 more, it evaluates a proposed representative with a specified choice of slots, signs and scale, then compares the full masks. The resulting formula must read all active physical signs by the difference law, so it cannot merge two slots. Lean checks the minimum and shapes of the representatives directly. The proofs use kernel reduction on natural numbers. The generator and its symmetry search lie outside the trusted base.
 
 ### Returning to physical coordinates
 
@@ -430,6 +436,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_spins.py` executes the finite proof above, comparing packed ternary arithmetic with direct evaluation for every linear mask and every representative. It tests the weight of each surviving extension independently. It also checks quadratic closure and counts the affine reads for each active endpoint representative.
 
+* To check the optional hint generator, run `python3 -B spin_certificate.py DIR` with an empty output directory. The generated `SpinCatalogue.lean` and `SpinHints.lean` should match those in the WitnessRigidity module directory. The build and kernel replay use only the checked-in sources.
+
 * `python3 -B check_golay.py` verifies the matrix identity, enumerator, polynomial identity, pair distances and absence of copy pairs in the sharp example. It independently computes indicator degree eight by Möbius inversion on all 4,096 inputs.
 
 ## Context and attribution
@@ -443,7 +451,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.BranchWeights
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TernaryEndpoint
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
