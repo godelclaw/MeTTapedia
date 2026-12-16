@@ -7,7 +7,9 @@ import Mettapedia.Combinatorics.WitnessRigidity.Affine
 An affine form is centered when its weighted average vanishes separately
 over each assignment on the pivot. Work over the ternary field. If the
 support is smaller than three halves of the minimum, the restrictions of
-all centered affine forms to the support are proportional.
+all centered affine forms to the support are proportional. More generally
+one can impose zeros at selected points and deduct the resulting savings
+from the excess over the minimum.
 
 The proof uses the four directions in a ternary plane. A nontrivial
 direction consumes at least a quarter of the pivot cells in its second
@@ -105,16 +107,77 @@ theorem Centered.pairing_single (hg : Centered f Y g) (hy : y ⊆ Y)
   obtain ⟨x,e⟩ := card_eq_one.mp hc
   rw [pairing_sum, e, sum_singleton, hg.single hy e, zero_mul, mul_zero]
 
-theorem Pivot.self_live (p : Pivot f Y) (t : Thin f Y) (hg : Centered f Y g) (lg : Live f g) :
+variable {D : Finset (Finset ι)}
+
+/-- In each cell, a centered form zero on D can contribute at most one
+less than the size of the cell to a residual of vanishing second moment.
+Every prescribed zero beyond the first reduces this bound by one. -/
+def allowance (f : Finset ι → F) (Y : Finset ι) (D : Finset (Finset ι)) (y : Finset ι) :=
+  min ((cell f Y y).card - 1) ((cell f Y y) \ D).card
+
+structure RestrictedPivot (f : Finset ι → F) (Y : Finset ι) (D : Finset (Finset ι)) :
+    Prop extends Pivot f Y where
+  bound : 2 * ∑ y ∈ Y.powerset, allowance f Y D y < 2 ^ Y.card
+
+def ZeroOn (D : Finset (Finset ι)) (g : Finset ι → F) : Prop := ∀ x ∈ D, g x = 0
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem zeroOn_empty (g : Finset ι → F) : ZeroOn ∅ g := by simp [ZeroOn]
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem ZeroOn.add (zg : ZeroOn D g) (zh : ZeroOn D h) : ZeroOn D (fun x => g x + h x) :=
+  fun x hx => by dsimp; rw [zg x hx,zh x hx,zero_add]
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem ZeroOn.sub (zg : ZeroOn D g) (zh : ZeroOn D h) : ZeroOn D (fun x => g x - h x) :=
+  fun x hx => by dsimp; rw [zg x hx,zh x hx,sub_self]
+
+theorem Pivot.unrestricted (p : Pivot f Y) (t : Thin f Y) : RestrictedPivot f Y ∅ := by
+  refine ⟨p,?_⟩
+  have hc := sum_le_sum (s := Y.powerset) (fun u hu =>
+    show allowance f Y ∅ u + 1 ≤ (cell f Y u).card from
+      (Nat.add_le_add_right (min_le_left _ _) 1).trans
+        (by have := card_pos.mpr (p.nonempty (mem_powerset.mp hu)); omega))
+  rw [sum_add_distrib, sum_cell_card, sum_const_nat (m := 1) (fun _ _ => rfl),
+    card_powerset] at hc
+  unfold Thin at t
+  omega
+
+theorem ZeroOn.cell_subset (zg : ZeroOn D g) (f : Finset ι → F) (Y y : Finset ι) :
+    cell (fun x => f x * g x) Y y ⊆ cell f Y y \ D := by
+  intro a ha
+  obtain ⟨hu,he⟩ := mem_cell.mp ha
+  exact mem_sdiff.mpr ⟨mem_cell.mpr ⟨fun h₀ => hu (by simp [h₀]), he⟩,
+    fun ha => hu (by simp [zg a ha])⟩
+
+theorem Centered.room (hg : Centered f Y g) (zg : ZeroOn D g) (hy : y ⊆ Y)
+    (ha : pairing f Y g h y ≠ 0) : 2 ≤ (cell f Y y \ D).card := by
+  let k := fun x => f x * g x
+  have hp : (cell k Y y).Nonempty := by
+    by_contra hn
+    apply ha
+    change face (fun x => k x * h x) Y y = 0
+    rw [face_mul,not_nonempty_iff_eq_empty.mp hn,sum_empty]
+  have ne : (cell k Y y).card ≠ 1 := by
+    intro he
+    obtain ⟨a,ha⟩ := card_eq_one.mp he
+    have hu : k a ≠ 0 := (mem_cell.mp (show a ∈ cell k Y y by simp [ha])).1
+    have hz : face k Y y = 0 := hg.zero y hy
+    rw [face_eq_sum,ha,sum_singleton] at hz
+    exact hu hz
+  have := card_pos.mpr hp
+  exact (show 2 ≤ (cell k Y y).card by omega).trans (card_le_card (zg.cell_subset ..))
+
+theorem RestrictedPivot.self_live (p : RestrictedPivot f Y D) (zg : ZeroOn D g)
+    (hg : Centered f Y g) (lg : Live f g) :
     0 < weight (pairing f Y g g) := by
   by_contra hn
   let k := fun x => f x * g x
   have bound (z : Finset ι) (hz : z ∈ Y.powerset) :
-      (cell k Y z).card + 1 ≤ (cell f Y z).card := by
-    have hs : cell k Y z ⊆ cell f Y z := by
-      intro a ha
-      obtain ⟨hu,he⟩ := mem_cell.mp ha
-      exact mem_cell.mpr ⟨fun h₀ => hu (by simp [k,h₀]), he⟩
+      (cell k Y z).card ≤ allowance f Y D z := by
+    have hu := zg.cell_subset f Y z
+    refine le_min ?_ (card_le_card hu)
+    have hs : cell k Y z ⊆ cell f Y z := hu.trans sdiff_subset
     by_contra! hle
     have eq := eq_of_subset_of_card_le hs (by omega)
     have he (a) (ha : a ∈ cell f Y z) : g a * g a = 1 := by
@@ -128,65 +191,85 @@ theorem Pivot.self_live (p : Pivot f Y) (t : Thin f Y) (hg : Centered f Y g) (lg
       ← face_eq_sum]
     exact p.face_ne (mem_powerset.mp hz)
   have hc := sum_le_sum bound
-  rw [sum_add_distrib, sum_cell_card, sum_cell_card, sum_const_nat (m := 1) (fun _ _ => rfl),
-    card_powerset] at hc
+  rw [sum_cell_card] at hc
+  unfold k at hc
   obtain ⟨u,hu,gu⟩ := lg
   have hk : 0 < weight k := weight_pos.mpr ⟨u, mul_ne_zero hu gu⟩
   have := (p.lower.mul_linear hg.linear).minimum hk
   have := pow_pred Y.card
-  unfold Thin at t
-  unfold k at hc
+  have := p.bound
   omega
 
 /-- Two nonzero pairings must be simultaneously nonzero on some double fibre. -/
-theorem Pivot.common_double {g' h' : Finset ι → F} (p : Pivot f Y) (t : Thin f Y)
+theorem Pivot.common_double_of_bound {g' h' : Finset ι → F} (p : Pivot f Y)
+    (bound : 2 * ∑ y ∈ Y.powerset, min 2 (allowance f Y D y) < 2 ^ Y.card)
+    (zg : ZeroOn D g) (zg' : ZeroOn D g')
     (hg : Centered f Y g) (hh : Centered f Y h) (hg' : Centered f Y g') (hh' : Centered f Y h')
     (ha : 0 < weight (pairing f Y g h)) (hb : 0 < weight (pairing f Y g' h')) :
     ∃ y ⊆ Y, (cell f Y y).card = 2 ∧ pairing f Y g h y ≠ 0 ∧ pairing f Y g' h' y ≠ 0 := by
   by_contra! hn
   have cap (u) (hu : u ∈ Y.powerset) :
       (if pairing f Y g h u ≠ 0 then 1 else 0 : ℕ) +
-      (if pairing f Y g' h' u ≠ 0 then 1 else 0 : ℕ) + 1 ≤ (cell f Y u).card := by
+      (if pairing f Y g' h' u ≠ 0 then 1 else 0 : ℕ) ≤ min 2 (allowance f Y D u) := by
     have hy := mem_powerset.mp hu
-    have hc := card_pos.mpr (p.nonempty hy)
     specialize hn u hy
-    by_cases h₁ : (cell f Y u).card = 1
-    · simp [hg.pairing_single hy h₁, hg'.pairing_single hy h₁, h₁]
-    split_ifs with h₂ h₃
-    · have h₄ : (cell f Y u).card ≠ 2 := fun e => h₃ (hn e h₂)
+    have := card_le_card (sdiff_subset (s := cell f Y u) (t := D))
+    unfold allowance
+    split_ifs with a b
+    · have h₂ : (cell f Y u).card ≠ 2 := fun e => b (hn e a)
+      have := hg.room zg hy a
       omega
-    all_goals omega
+    · have := hg.room zg hy a
+      omega
+    · have := hg'.room zg' hy (h := h') (by assumption)
+      omega
+    · exact Nat.zero_le _
   have hc := sum_le_sum cap
-  rw [sum_add_distrib, sum_add_distrib, sum_cell_card, sum_const_nat (m := 1) (fun _ _ => rfl),
-    card_powerset, sum_presence (pairing f Y g h) Y (fun _ he => face_zero_outside _ he),
+  rw [sum_add_distrib, sum_presence (pairing f Y g h) Y (fun _ he => face_zero_outside _ he),
     sum_presence (pairing f Y g' h') Y (fun _ he => face_zero_outside _ he)] at hc
   have := p.pairing_lower hg hh ha
   have := p.pairing_lower hg' hh' hb
-  unfold Thin at t
   omega
 
-theorem Pivot.mixed_live (p : Pivot f Y) (t : Thin f Y)
+theorem RestrictedPivot.truncated (p : RestrictedPivot f Y D) :
+    2 * ∑ y ∈ Y.powerset, min 2 (allowance f Y D y) < 2 ^ Y.card :=
+  lt_of_le_of_lt (Nat.mul_le_mul_left _ (sum_le_sum fun _ _ => min_le_right _ _)) p.bound
+
+theorem RestrictedPivot.common_double {g' h' : Finset ι → F} (p : RestrictedPivot f Y D)
+    (zg : ZeroOn D g) (zg' : ZeroOn D g')
+    (hg : Centered f Y g) (hh : Centered f Y h) (hg' : Centered f Y g') (hh' : Centered f Y h')
+    (ha : 0 < weight (pairing f Y g h)) (hb : 0 < weight (pairing f Y g' h')) :
+    ∃ y ⊆ Y, (cell f Y y).card = 2 ∧ pairing f Y g h y ≠ 0 ∧ pairing f Y g' h' y ≠ 0 :=
+  p.common_double_of_bound p.truncated zg zg' hg hh hg' hh' ha hb
+
+theorem RestrictedPivot.mixed_live (p : RestrictedPivot f Y D)
+    (zg : ZeroOn D g) (zh : ZeroOn D h)
     (hg : Centered f Y g) (hh : Centered f Y h) (lg : Live f g) (lh : Live f h) :
     0 < weight (pairing f Y g h) := by
-  obtain ⟨u,hu,hc,ha,hb⟩ := p.common_double t hg hg hh hh
-    (p.self_live t hg lg) (p.self_live t hh lh)
+  obtain ⟨u,hu,hc,ha,hb⟩ := p.common_double zg zh hg hg hh hh
+    (p.self_live zg hg lg) (p.self_live zh hh lh)
   obtain ⟨a,b,ne,e⟩ := card_eq_two.mp hc
-  rw [hg.pairing_double hg p hu e ne] at ha
-  rw [hh.pairing_double hh p hu e ne] at hb
+  rw [hg.pairing_double hg p.toPivot hu e ne] at ha
+  rw [hh.pairing_double hh p.toPivot hu e ne] at hb
   have ag : g a ≠ 0 := fun h₀ => ha (by rw [h₀,zero_mul,mul_zero])
   have ah : h a ≠ 0 := fun h₀ => hb (by rw [h₀,zero_mul,mul_zero])
   refine weight_pos.mpr ⟨u, ?_⟩
-  rw [hg.pairing_double hh p hu e ne]
+  rw [hg.pairing_double hh p.toPivot hu e ne]
   exact mul_ne_zero (p.face_ne hu) (mul_ne_zero ag ah)
 
 /-- Rank at most one for restrictions of the space of centered affine forms. -/
-theorem Pivot.rank_one (p : Pivot f Y) (t : Thin f Y)
+theorem Pivot.rank_one_of_mixed (p : Pivot f Y)
+    (bound : 2 * ∑ y ∈ Y.powerset, min 2 (allowance f Y D y) < 2 ^ Y.card)
+    (mix : ∀ {g h}, ZeroOn D g → ZeroOn D h → Centered f Y g → Centered f Y h →
+      Live f g → Live f h → 0 < weight (pairing f Y g h))
+    (zg : ZeroOn D g) (zh : ZeroOn D h)
     (hg : Centered f Y g) (hh : Centered f Y h) (lg : Live f g) (lh : Live f h) :
     (∀ x, f x ≠ 0 → g x = h x) ∨ (∀ x, f x ≠ 0 → g x = -h x) := by
   by_cases ls : Live f (fun x => g x - h x)
   · by_cases la : Live f (fun x => g x + h x)
-    · obtain ⟨u,hu,hc,ha,hb⟩ := p.common_double t hg hh (hg.add hh) (hg.sub hh)
-        (p.mixed_live t hg hh lg lh) (p.mixed_live t (hg.add hh) (hg.sub hh) la ls)
+    · obtain ⟨u,hu,hc,ha,hb⟩ := p.common_double_of_bound bound zg (zg.add zh) hg hh (hg.add hh) (hg.sub hh)
+        (mix zg zh hg hh lg lh)
+        (mix (zg.add zh) (zg.sub zh) (hg.add hh) (hg.sub hh) la ls)
       obtain ⟨a,b,ne,e⟩ := card_eq_two.mp hc
       rw [hg.pairing_double hh p hu e ne] at ha
       rw [(hg.add hh).pairing_double (hg.sub hh) p hu e ne] at hb
@@ -197,5 +280,34 @@ theorem Pivot.rank_one (p : Pivot f Y) (t : Thin f Y)
       rcases slope_sign _ _ ag ah with he|he <;> simp [he]
     · exact Or.inr fun x hx => eq_neg_of_add_eq_zero_left (not_live la hx)
   · exact Or.inl fun x hx => sub_eq_zero.mp (not_live ls hx)
+
+/-- Rank at most one for restrictions of the space of centered affine forms. -/
+theorem RestrictedPivot.rank_one (p : RestrictedPivot f Y D)
+    (zg : ZeroOn D g) (zh : ZeroOn D h)
+    (hg : Centered f Y g) (hh : Centered f Y h) (lg : Live f g) (lh : Live f h) :
+    (∀ x, f x ≠ 0 → g x = h x) ∨ (∀ x, f x ≠ 0 → g x = -h x) :=
+  p.rank_one_of_mixed p.truncated p.mixed_live zg zh hg hh lg lh
+
+theorem Pivot.self_live (p : Pivot f Y) (t : Thin f Y) (hg : Centered f Y g) (lg : Live f g) :
+    0 < weight (pairing f Y g g) :=
+  (p.unrestricted t).self_live (zeroOn_empty _) hg lg
+
+/-- Two nonzero pairings must be simultaneously nonzero on some double fibre. -/
+theorem Pivot.common_double {g' h' : Finset ι → F} (p : Pivot f Y) (t : Thin f Y)
+    (hg : Centered f Y g) (hh : Centered f Y h) (hg' : Centered f Y g') (hh' : Centered f Y h')
+    (ha : 0 < weight (pairing f Y g h)) (hb : 0 < weight (pairing f Y g' h')) :
+    ∃ y ⊆ Y, (cell f Y y).card = 2 ∧ pairing f Y g h y ≠ 0 ∧ pairing f Y g' h' y ≠ 0 :=
+  (p.unrestricted t).common_double (zeroOn_empty _) (zeroOn_empty _) hg hh hg' hh' ha hb
+
+theorem Pivot.mixed_live (p : Pivot f Y) (t : Thin f Y)
+    (hg : Centered f Y g) (hh : Centered f Y h) (lg : Live f g) (lh : Live f h) :
+    0 < weight (pairing f Y g h) :=
+  (p.unrestricted t).mixed_live (zeroOn_empty _) (zeroOn_empty _) hg hh lg lh
+
+/-- Rank at most one for restrictions of the space of centered affine forms. -/
+theorem Pivot.rank_one (p : Pivot f Y) (t : Thin f Y)
+    (hg : Centered f Y g) (hh : Centered f Y h) (lg : Live f g) (lh : Live f h) :
+    (∀ x, f x ≠ 0 → g x = h x) ∨ (∀ x, f x ≠ 0 → g x = -h x) :=
+  (p.unrestricted t).rank_one (zeroOn_empty _) (zeroOn_empty _) hg hh lg lh
 
 end Mettapedia.Combinatorics.WitnessRigidity

@@ -113,6 +113,29 @@ For the parity-twisted table F, call an affine form L centered if the sum of FL 
 * Subtract each bit's affine prediction. Any active bit now separates every cell, so each cell has size one or two. All active predictors take value two on the same doubles. Comparing slopes on edges and squares aligns them up to complementation. The bits then read constants, literals, or two auxiliary bits u and v satisfying g(y) + u + v = 0 for one affine form g of the observed bits y.
 * For Boolean indicators, comparing the parity signs of both extensions on a double and across singleton edges forces every active block to have odd size. Complementing the negative coefficients turns the affine check into a sum. For the converse, odd blocks preserve parity up to a global sign. Push the signed table through the copy map using `Vanishes.transfer`.
 
+## What survives at exactly three halves?
+
+Take any signed ternary table f of order at least m, with 0 < w ≤ 3M/2. For a polynomial apply this statement to the table multiplied by parity. Fix **any** pivot Y. Then
+
+* Every cell has between one and **three** witnesses.
+* There is a set S containing Y, with s = |S| ≤ m + 2, from which every physical coordinate is recovered by an affine formula on the projected support.
+* Multiply the projected masses by parity on S. The resulting function g, ignoring the other variables, has degree at most s − m. Conversely, for an affine projection of size s ≥ m, this degree bound is equivalent to order at least m.
+* In the original variables, membership is equivalent to affine equations for the recovered coordinates together with g ≠ 0, where g has degree at most two.
+
+See `Pivot.at_most_three`, `Pivot.plus_two`, `AffineProjection.degree_iff`, `Vanishes.endpoint_iff` and `DegreeLE.endpoint`. The polynomial machinery is field independent. In particular `cost_iff` identifies multilinear degree with the order lost by multiplying an arbitrary signed table. The two-coordinate result uses the ternary field.
+
+**Both numbers are sharp for indicators.** The six-point example above has a triple and 31 distinct differences in ternary coordinates, including zero. Any affine image of three ternary coordinates has at most 27 differences. This rules out even an arbitrary subset of the full ternary parameter space (`Boundary.affine_lower`). Merely distinguishing points is a weaker requirement. The projection to bits 0, 1 and 4 separates these same six points.
+
+### The proof via prescribed zeros
+
+Call an affine form u centered if f·u sums to zero over each cell. Every bit minus its signed prediction is centered. Prescribe zeros of u on a set D. A cell of size k with r prescribed zeros gets an allowance of min(k − 1, k − r). **If the allowances sum to less than M/2, the restrictions of all such forms to the support span at most one dimension** (`RestrictedPivot.rank_one`).
+
+Indeed, test pairs of centered forms u,v by summing f·u·v over each cell. A nonzero test needs at least M/4 cells. A nontrivial u must have a nonzero self-test, since otherwise u has a zero in every cell. This uses u² = 1 for every nonzero ternary value and the nonzero mass of the cell. The support of f·u would then fit within the allowance, contradicting its order m − 1. Two nonzero tests must meet on a double. Away from such a meeting their combined counts fit the allowance, since centering requires at least two unprescribed points for a nonzero test. On a double, both forms contributing to the test must be nonzero at both points. This forces the mixed test for two nontrivial forms to be nonzero. Finally the tests of u,v and of u+v,u−v cannot both be nonzero on any double. One of the four directions must vanish globally.
+
+At the endpoint any two distinct prescribed zeros in the same cell bring the total strictly below M/2. On a double, prescribing one zero forces the other, so just one more evaluation determines any remaining direction. With no doubles, even a single nontrivial direction after prescribing the pair would need a double by applying the meeting argument to its self-test twice. Thus two evaluations suffice in all cases. Eliminate a residual nonzero at the first evaluation using its physical bit and repeat at the second. This proves affine recovery, and gives a preliminary limit of four witnesses per cell.
+
+To exclude four, first observe that every nontrivial centered u has a nonzero test against some centered v. Otherwise restrict f·u to a cell where u is nonzero somewhere. The zero self-test forces at least one zero, leaving at most three points. Yet the tests against all bit residuals imply order at least two for this restriction, requiring four points. Now if any cell has four points, the sum of min(k − 1, 2) is strictly below M/2. This suffices for the meeting argument, since two tests can count a cell at most twice. The rank drops to at most one and every cell has at most two points, a contradiction.
+
 ## Exact weights at fixed rank
 
 Keep n and the row rank r fixed, and vary the system and target. Let M = 2^max(n − 2r, 0). For positive rank the first three distinct **positive** numbers of solutions are
@@ -344,6 +367,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_order.py` compares `read_order.py` with direct sets of suffixes and a subset recurrence minimizing over all permutations. It checks 294,383 cuts on 289 instances, including signed columns, even and odd repetitions, pins, free labels and infeasible targets. The optimum histogram is {0: 6, 1: 1, 2: 2, 3: 171, 4: 99, 6: 10}. Another 6,144 cuts test eight cyclic groups. On 366 wires in the triplicate family the grouped maximum is six and the split cut has 5·2¹¹⁸ live states. These last numbers come from subset-sum distributions.
 
+* `python3 -B check_endpoint.py` enumerates 53,600 ternary Boolean indicators at the endpoint through six bits and 12,736 signed tables modulo scaling for (n,m) = (4,2) and (5,3). It checks 474,168 pivots, 158,816 with triples. The affine dimension reaches m + 2 for 30,240 indicators and 11,056 signed tables. Elimination on monomials finds that quadratic equations suffice in every tested case. The general endpoint theorem gives a quadratic **inequation**, which by itself gives an equation of degree four.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -355,7 +380,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
