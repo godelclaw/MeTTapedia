@@ -50,17 +50,18 @@ def core_size(solutions, n, u):
     return k
 
 
-def probe(r, n):
+def normalized(r, n, include_zero=False):
+    """Yield the nonempty target fibres for each normalized matrix."""
     basis = [3**i for i in range(r)]
     columns = [3**i + j for i in range(r) for j in range(3**i)]
 
     def add(a, b):
         return sum(p * ((a // p + b // p) % 3) for p in basis)
 
-    table = [[add(a, b) for a in range(3**r)] for b in range(3**r)]
-    minimum = 1 << (n - 2*r)
-    seen = Counter()
-    cases = 0
+    if include_zero:
+        columns.append(0)
+    used = columns if n > r else basis
+    table = {b: [add(a, b) for a in range(3**r)] for b in used}
     for rest in combinations_with_replacement(columns, n-r):
         values = [0]
         for v in basis + list(rest):
@@ -68,6 +69,14 @@ def probe(r, n):
         groups = defaultdict(list)
         for i, t in enumerate(values):
             groups[t].append(i)
+        yield rest, groups
+
+
+def probe(r, n):
+    minimum = 1 << (n - 2*r)
+    seen = Counter()
+    cases = 0
+    for rest, groups in normalized(r, n):
         cases += 3**r
         for t, solutions in groups.items():
             w = len(solutions)

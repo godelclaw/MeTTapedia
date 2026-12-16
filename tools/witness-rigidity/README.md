@@ -44,12 +44,40 @@ For the parity-twisted table F, call an affine form L centered if the sum of FL 
 * Subtract each bit's affine prediction. Any active bit now separates every cell, so each cell has size one or two. All active predictors take value two on the same doubles. Comparing slopes on edges and squares aligns them up to complementation. The bits then read constants, literals, or two auxiliary bits u and v satisfying g(y) + u + v = 0 for one affine form g of the observed bits y.
 * For Boolean indicators, comparing the parity signs of both extensions on a double and across singleton edges forces every active block to have odd size. Complementing the negative coefficients turns the affine check into a sum. For the converse, odd blocks preserve parity up to a global sign. Push the signed table through the copy map using `Vanishes.transfer`.
 
+## Exact weights at fixed rank
+
+Keep n and the row rank r fixed, and vary the system and target. Let M = 2^max(n − 2r, 0). For positive rank the first three distinct **positive** numbers of solutions are
+
+| Level | Weight | Existence |
+| --- | --- | --- |
+| First | M | r ≤ n |
+| Second | S = ⌈5M/4⌉ | r < n |
+| Third | max(S + 1, ⌈21M/16⌉) | r + 2 ≤ n |
+
+At rank zero the only positive weight is 2ⁿ. See `first_two_weights`, `third_weight`, `RankWeight.nontrivial`, `RankWeight.third_possible` and `RankWeight.no_rows`. Here `RankWeight` requires `LinearIndependent` rows. All the extrema refer to arbitrary systems on the Boolean cube, without additional constraints on where rows originate.
+
+**Constructions.** A zero sum on a pair fixes both bits. For n ≥ 2r, put zero-pairs on r − 1 rows. Use one more pair for the minimum. When n − 2r is at least two, use a four-bit zero sum on the last row for S, leaving all other bits free. With at least four spare bits, a six-bit sum of one attains the third level. With fewer spare bits the unscaled counts are as follows.
+
+| n − 2r | Second | Third, when available |
+| --- | --- | --- |
+| ≤ 0 | 2 by a two-bit sum of one | 3 by a three-bit sum of one |
+| 1 | 3 by a three-bit sum of one | 4 by pinning a single bit and leaving two free |
+| 2 | 5 by a four-bit zero sum | 6 by a four-bit sum of two |
+| 3 | 10 by a four-bit zero sum and one free bit | 11 by a five-bit zero sum |
+
+Use single pins and zero-pairs for any remaining positions that must be fixed. To see the upper limit on the number of levels at small nullity, take a bit separating two solutions. Its row is independent of the existing rows, so conditioning on it gives two systems of rank r + 1. Induction gives at most 2^(n − r) solutions (`system_capacity`).
+
+**All intermediate weights.** For n = 2r + m and r positive, a weight strictly between M and 3M/2 is attainable exactly when it is a single k-bit residue count multiplied by 2^(m + 2 − k), for some 4 ≤ k ≤ m + 2. Necessity follows from the classification. The zero-pair construction gives sufficiency. See `RankWeight.thin_iff`.
+
+**Optimal compilation.** For an arbitrary ternary Boolean indicator of degree d, if M = 2^(n − d) ≤ w < 3M/2, then the smallest number of ternary affine equations on the original bits defining its support is exactly ⌈d/2⌉. A full row rank system of that size exists (`Indicator.affine_system_iff`, `Indicator.optimal_rank`). Each equation costs at most two degrees, giving the lower bound. Conversely, after orienting copies, the equation x + y + t = 0 on Boolean bits forces x = y = t. This checks two extra copies per row, or pins two bits by setting t = 0. Check the latent sum on one representative per block. In particular every second-weight form for d = 2r is realizable by a rank r system (`Indicator.system_second_iff` and `Indicator.optimal_rank`).
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
 
 * On up to six bits, an exact multilinear coefficient transform and a separate generator of block partitions, residues and flips give identical sets of 4,704 indicators in the open interval. At second weight 3,696 use four checked bits and 304 use five.
 * For affine systems, normalize a column basis to the identity, orient each other nonzero column by complementing its bit, and enumerate remaining column multisets and all targets. The ranks are 1 to 3, the respective upper bit counts are 10, 12 and 10, and the lower counts are 2r + 2. Unused bits factor out. These are 2,037,495 normalized cases including infeasible targets and possible equivalent systems. Of 36,084 in the open interval, 15,183 have second weight, split 10,206 and 4,977. The recognizer recovers the check directly from the solution columns and verifies its full support.
+* `python3 -B check_ranks.py` includes zero columns and every rank through seven bits. The 3,279,863 normalized cases recover the first three levels when present, the upper limit, and the complete open-interval spectrum.
 
 ## Context and attribution
 
@@ -60,10 +88,11 @@ The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b
 In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Spectrum Mettapedia.Combinatorics.WitnessRigidity.Boundary
+lake build Mettapedia.Combinatorics.WitnessRigidity.Spectrum Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env lean ../../tools/witness-rigidity/SpectrumAudit.lean
 lake env lean ../../tools/witness-rigidity/ClassificationAudit.lean
+lake env lean ../../tools/witness-rigidity/RankAudit.lean
 ```
 
 For a clean output directory with prebuilt dependencies, run the following Bash commands in the same workspace.
@@ -73,19 +102,23 @@ set -e
 out=$(mktemp -d)
 lib=Mettapedia/Combinatorics/WitnessRigidity
 mkdir -p "$out/$lib"
-cp lean-toolchain ../../tools/witness-rigidity/ClassificationAudit.lean "$out/"
+cp lean-toolchain ../../tools/witness-rigidity/{Classification,Rank}Audit.lean "$out/"
 lake env bash -e -c '
   export LEAN_PATH="$1:$LEAN_PATH"
   for m in Marginals Residual Degree Ternary Covariance Stability Spectrum \
            Affine RankOne Fibres Layout Presentation Factors Parity Inverse \
            Residues Transport CopyMap Encoded SliceCount Recode Labels SecondWeight \
-           Thin Boundary
+           Thin Boundary Equations Decoder Compile RowRank Blocks RankSpectrum \
+           Capacity ThirdWeight
   do
     lean -o "$1/$2/$m.olean" "$2/$m.lean"
   done
   cd "$1"
-  lean -o ClassificationAudit.olean ClassificationAudit.lean
-  leanchecker --fresh --verbose ClassificationAudit
+  for a in ClassificationAudit RankAudit
+  do
+    lean -o "$a.olean" "$a.lean"
+    leanchecker --fresh --verbose "$a"
+  done
 ' -- "$out" "$lib"
 ```
 
