@@ -106,6 +106,49 @@ Use single pins and zero-pairs for any remaining positions that must be fixed. T
 
 **Optimal compilation.** For an arbitrary ternary Boolean indicator of degree d, if M = 2^(n − d) ≤ w < 3M/2, then the smallest number of ternary affine equations on the original bits defining its support is exactly ⌈d/2⌉. A full row rank system of that size exists (`Indicator.affine_system_iff`, `Indicator.optimal_rank`). Each equation costs at most two degrees, giving the lower bound. Conversely, after orienting copies, the equation x + y + t = 0 on Boolean bits forces x = y = t. This checks two extra copies per row, or pins two bits by setting t = 0. Check the latent sum on one representative per block. In particular every second-weight form for d = 2r is realizable by a rank r system (`Indicator.system_second_iff` and `Indicator.optimal_rank`).
 
+## Weighted counting and conditioning
+
+Here is a concrete use of the inverse theorem. For any ternary indicator with M ≤ w < 3M/2, **one copy map and one three-entry table suffice for every assignment of independent biases and every partial observation**. The map is independent of the biases. `Indicator.small_code` gives its existence. A minimum support uses an empty check with target zero.
+
+### Composition
+
+A literal map D reads labels and complements some of them. A weight pair on each physical bit assigns mass to its two choices. Multiply the pairs for all occurrences of each label, exchanging their entries for inverted occurrences. The resulting label weights v satisfy mass(w, D(z)) = mass(v, z). Composing maps composes the weight transformations in the opposite order (`CopyMap.out_comp`, `CopyMap.pull`, `CopyMap.collect_comp`). Transporting a partition sum requires injectivity on the allowed family. Without it a witness could be counted more than once. Odd multiplicity is sufficient for injectivity and also transports the sign used for degree.
+
+The general counting law works for check columns cⱼ in **any commutative additive monoid** and weights in **any commutative semiring**. In the monoid algebra multiply
+
+    ∏ over j in U of (vⱼ(0) [0] + vⱼ(1) [cⱼ]),     [a] [b] = [a+b].
+
+The coefficient of [a] is the sum of product weights on the fibre with check sum a. Multiply by vⱼ(0) for every pinned label outside U. Disjoint blocks compose by multiplication. See `enumerator_expand`, `enumerator_union`, `enumerator_coeff` and `partition_fibre`. Multiple simultaneous additive checks can use a product monoid. The table then has as many entries as the number of states, which can be exponential in the number of checks.
+
+### Evidence and queries
+
+An observed bit fixes its entire block. Inconsistent copies give no solutions. Delete the exposed labels and subtract the columns of the exposed ones from the target (`Encodes.condition_fibre`, `Encodes.condition_slice`). This keeps the physical coordinates and turns fixed wires into pins. Equivalently zero the excluded entries in the physical weight pairs before collection (`partition_clamp`). Both methods allow deterministic priors.
+
+For a finite abelian group, start with unit mass at zero. Each step sends the table t to
+
+    t′(a) = vⱼ(0) t(a) + vⱼ(1) t(a − cⱼ).
+
+For the ternary check, `Triple.run` materializes the three entries after each step. `Encodes.run_condition` proves that this computes the full observed sum in any order listing each label once. Set the physical pairs to (1 − pᵢ, pᵢ). `Encodes.conditional_eq` gives the probability of a pattern conditional on membership, returning `none` for zero conditioning mass. The algebraic identity holds over any field. Its probability interpretation takes pᵢ in [0,1] over the rationals or reals.
+
+For all single-bit marginals, store the prefix tables and sweep a suffix table back. At each label, combine the two sides at targets a and a − cⱼ to obtain the masses for zero and one. Exchange them as needed at the physical occurrences. No local factor is divided out (`omitted_coeff`, `Encodes.active_query`, `Encodes.pinned_query`). Given n wires, u labels and a cyclic group of order q, this costs O(n + uq) arithmetic operations and O(n + uq) storage including the output. For the total alone, the table uses O(q) workspace after collection. These are counts of operations. The cost of exact arithmetic grows with the sizes of intermediate values.
+
+### Python example
+
+`witness.py` implements these algorithms. Each pair (j, b) reads label j XOR b. A wire (None, b) is pinned to b. In the following code the first checked bit occurs three times, twice inverted. The check has five solutions, three with the first bit set.
+
+```python
+from fractions import Fraction
+from witness import Code
+
+code = Code(((0, 0), (0, 1), (0, 1), (1, 1), (2, 0), (3, 0), (None, 1)),
+            (1, 1, 1, 1), 0)
+assert code.total() == 5
+assert code.condition({0: 0, 1: 0}) is None
+assert code.posterior([Fraction(1, 2)]*7)[0] == Fraction(3, 5)
+```
+
+This uses familiar [algebraic model counting](https://arxiv.org/abs/1211.4475) and [sum-product](https://www.mit.edu/~6.454/www_fall_2002/lizhong/factorgraph.pdf) methods. See also [Darwiche on simultaneous queries](https://arxiv.org/abs/1301.3847). The structural result explains why *every* indicator in the specified interval admits such a small calculation. It does not by itself provide the representation from an arbitrary succinct input.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -114,6 +157,9 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * For affine systems, normalize a column basis to the identity, orient each other nonzero column by complementing its bit, and enumerate remaining column multisets and all targets. The ranks are 1 to 3, the respective upper bit counts are 10, 12 and 10, and the lower counts are 2r + 2. Unused bits factor out. These are 2,037,495 normalized cases including infeasible targets and possible equivalent systems. Of 36,084 in the open interval, 15,183 have second weight, split 10,206 and 4,977. The recognizer recovers the check directly from the solution columns and verifies its full support.
 * `python3 -B check_ranks.py` includes zero columns and every rank through seven bits. The 3,279,863 normalized cases recover the first three levels when present, the upper limit, and the complete open-interval spectrum.
 * `python3 -B check_fields.py` solves the signed moment equations by row reduction for selected primes and all strict-interval cases on four or five bits of orders two and three listed in the script. It checks all 57,504 admissible pivots of 10,384 tables up to scaling. A separate histogram check tests 3,394,807 normalized affine coefficient and target cases over fields of orders 2, 3, 4, 5, 7, 8, 9, 11 and 25, in dimensions up to 8, 10 or 12 depending on the field.
+
+* `python3 -B check_counting.py` independently tests 2,800 compositions and 25,200 weighted instances over seven cyclic groups, including observations, signed weights, infeasible patterns and 1,598 feasible patterns of zero prior mass. It enumerates the physical assignments directly.
+* `python3 -B bench_counting.py` measures exact integer totals and all marginals with distinct labels, unit columns and target zero. One Python 3.10.12 run gave 33.73 μs for the shared sweep versus 3,207.80 μs for direct enumeration at 12 labels. At 64 labels the sweep took 192.45 μs versus 3,676.27 μs for repeating the table pass per bit. Direct enumeration won at four labels, 6.24 μs against 11.52 μs. These are medians of five batches and timing depends on the machine. The output sizes at 4, 12 and 64 labels were 7, 25 and 141 bits for the total.
 
 ## Context and attribution
 
@@ -126,7 +172,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
