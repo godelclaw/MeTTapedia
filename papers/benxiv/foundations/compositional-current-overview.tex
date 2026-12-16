@@ -2006,6 +2006,69 @@ can require at least $n-4$ interior rows. This proves a limit on
 accepting every pair of inputs. Choosing better inputs remains possible.
 
 \clearpage
+\subsection{The hexagon needs a different cut}
+\label{sec:inscribed-six}
+
+A fan permits the long alternating run that defeated the one-row
+construction. At width six there is a way to interrupt that run
+\emph{before} either child is coloured. Draw the three diagonals
+joining ports $0,2,4$ on each exposed hexagon. The inscribed triangle
+forces three different colours there. The other three ports may each
+use either of two colours.
+
+\paragraph{One row works for all 64 pairs.}
+Rename the three colours on the near triangle $0,1,2$ and those on
+the far triangle $2,0,1$, in port order. Apply each renaming to the
+entire corresponding disk. Read the following array cyclically.
+\[
+\begin{array}{c|cccccc|l}
+ &0&1&2&3&4&5&\text{possible odd entries}\\ \hline
+\text{near}&0&x&1&y&2&z&x\in\{2,3\},\ y\in\{0,3\},\ z\in\{1,3\}\\
+\text{middle}&1&0&2&1&0&2&\\
+\text{far}&2&u&0&v&1&w&u\in\{1,3\},\ v\in\{2,3\},\ w\in\{0,3\}
+\end{array}
+\]
+For instance, $x$ already avoids $0$ and $1$. Those are exactly the
+two colours it sees in the middle row. The same check works for
+each of the other five letters. The fixed entries differ across
+every edge. For each extra row advance the colours by
+$0\mapsto1\mapsto2\mapsto0$, fixing $3$. The row $102102$ can
+be followed by $210210$, so this works repeatedly. Advance the whole
+far disk by the same number of steps.
+
+\paragraph{Why the cuts exist.}
+In a simple spherical triangulation with degrees five and six, suppose
+a simple cycle of six degree-six vertices goes straight through each
+vertex. As at width five, its two adjacent rows are forced. Here one
+must also exclude a coincidence between tips on opposite edges.
+Label the centres $c_0,\ldots,c_5$. A shared tip $p$ on edges $01$
+and $34$ would give the four-cycle $p,c_1,c_2,c_3$. Neither diagonal
+is possible. The edges $c_1c_3$ and $pc_2$ would each be a chord in
+a vertex link. This contradicts the four-cycle chord theorem for
+five/six spheres. The same theorem excludes a diameter of the central
+six-cycle.
+
+Each exposed rim vertex sees three consecutive triangular corners of
+the strip. An edge between its two rim neighbours would give a fourth
+corner, since every three-cycle here is facial. This would close its
+link at degree four. Thus every edge within the rim joins opposite
+parities. Temporarily cone off the hole. The six neighbours of its
+apex alternate in parity in either orientation. Flip the spoke to
+port $1$, then fill the remaining pentagon from the opposite spoke.
+The three new edges join the even ports.
+
+\paragraph{Scope.}
+A spherical triangulation on $v$ vertices has $6v-12$ darts by
+Euler's formula. Remove $n$ interior rows and the children have
+$v-6n$ vertices between them. There are now two spheres, so the
+combined saving is $36n+12$ darts, hence 48 at a single straight
+cycle. Induction allows changed degrees and parallel edges in the
+children. Lean checks the geometry and descent. Micromath checks the
+two local colour laws in 83,060 instructions. The search for cuts on
+six stored examples is a separate computer check. None has a straight
+cycle of either length. General supply remains open.
+
+\clearpage
 \subsection{A pair of triangles can do two jobs}
 \label{sec:triangle-hinge}
 

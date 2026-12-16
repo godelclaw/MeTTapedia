@@ -655,6 +655,48 @@ In the worst case at least n−4 intermediate rows are needed. One row
 suffices at width five and fails at every larger width. This leaves
 open a rule for choosing compatible child colourings using the geometry.
 
+### Width six with inscribed triangles
+
+The first failure of fans suggests changing the filling. Close each
+hexagon by joining ports 0, 2 and 4. The resulting triangle makes its
+three colours distinct. On the near disk name them 0, 1, 2. On the far
+disk name them 2, 0, 1. The odd ports avoid the two colours beside them.
+
+```text
+0 x 1 y 2 z      x in {2,3}, y in {0,3}, z in {1,3}
+1 0 2 1 0 2
+2 u 0 v 1 w      u in {1,3}, v in {2,3}, w in {0,3}
+```
+
+Each letter faces the same two colours it was already required to
+avoid. This covers all 64 pairs. Cycle the three names 0 → 1 → 2 → 0
+for each additional intermediate row and carry the same permutation
+through the entire far disk. Both widths now use
+[one assembly theorem](../../../../lean/fourcolor-classical/MettapediaFourColor/CappedBandRowAssembly.lean)
+for any finite interface permutation without fixed points, any palette,
+two complete disk colourings and one compatible array of rows.
+
+[Native.straight](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeSixNative.lean)
+takes a simple straight cycle of six degree-six vertices in a simple
+five/six spherical triangulation. The common
+[straight-cycle argument](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeStraight.lean)
+uses the four-cycle chord theorem to rule out identifications across
+opposite edges of the hexagon. At each exposed rim vertex, the strip
+uses three consecutive corners. A short chord would complete a link
+of length four, since all triangles are facial. Thus the neighbours of
+a temporary cone apex alternate in parity. Flipping the spoke at port 1
+and filling the remaining pentagon from the opposite spoke constructs
+the central triangle. For n positive interior rows the total saving is
+36n + 12 darts. As at width five the induction covers smaller spherical
+triangulations without restrictions on their degrees.
+
+[hinge_six.py](hinge_six.py) proves the entrance and exit in the
+triangle's own colour frame, and the next-row rule. Its independent
+readback tracks unused inputs and checks all 4,096 assignments to the
+six ports. Lean proves the palette changes, iteration and geometric
+supply given the straight cycle. The six saved difficult examples lack
+both kinds of straight cycle.
+
 ## Two triangles and one shared exterior
 
 Order the tips and diagonal endpoints x,z,y,w. Read the faces as
@@ -683,10 +725,10 @@ The Lean proofs are in
 [HingeEars](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEars.lean)
 and [HingeFive](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeFive.lean).
 [HingeAudit](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeAudit.lean)
-checks 22 roots through 25,830 declarations. It requires the geometric
+checks 25 roots through 26,073 declarations. It requires the geometric
 and reconstruction dependencies and excludes the complete theorem,
 classic repair inputs and discharging. FiveRingAudit checks 58 roots
-through 11,919 declarations. Only standard Lean axioms occur.
+through 11,920 declarations. Only standard Lean axioms occur.
 
 ### Replays and limits
 
@@ -696,7 +738,7 @@ diagram producer. Each output directory must be fresh.
 
 ```sh
 bridge=upstream/MettaKernel/Curriculum/Micromath
-for law in hinge hinge_fan hinge_five hinge_return
+for law in hinge hinge_fan hinge_five hinge_six hinge_return
 do
   python3 "$law.py" "$UM" "$bridge" "$DK" "run-$law"
 done
@@ -714,6 +756,7 @@ python3 hinge_cost.py "$UM/sat/cadical/build/cadical"
 | Ordered hinge, turn and guard laws | 128,849 |
 | Fan normalization, entry, exit and pulse | 142,788 |
 | Same fan laws plus propagation of alternation | 173,348 |
+| Hexagon with inscribed triangle, entry, exit and pulse | 83,060 |
 | Forced tip change and attaining palette | 47,713 |
 | Fixed exterior, normalization, return blocks and sharp obstruction | 221,179 |
 | cf035 → cf027 pointwise transport | 414,997 |
@@ -765,7 +808,7 @@ pairings are in [hinge_packings.json](hinge_packings.json).
 The rotation recognizer for the two six-column strip templates and the
 specified ear extension accepts relabelling and global reversal. None
 of these six saved examples matches its templates. Following every
-opposite edge also finds no straight pentagon in these six examples.
-The straight-cycle check recovers all interior pentagons of test
-cylinders in either orientation. No conclusion about
+opposite edge also finds no straight pentagon or hexagon in these six
+examples. The straight-cycle check recovers all interior rings of test
+cylinders of widths five and six in either orientation. No conclusion about
 other decompositions follows.

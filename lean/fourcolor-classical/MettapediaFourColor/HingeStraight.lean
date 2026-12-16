@@ -1,18 +1,20 @@
 import MettapediaFourColor.HingeFanNative
-import MettapediaFourColor.NativeFaceCorners
+import MettapediaFourColor.NativeFourCycleChord
 import MettapediaFourColor.WheelNeighborhood
 
 /-!
-# Five straight turns force both pentagonal rims
+# Straight cycles of length five or six force the two rims
 
 At a six a straight walk leaves through the edge opposite its entrance.
 On a five/six sphere every triangle is facial. Thus an off-cycle tip
 beside one edge cannot also touch a centre two steps further along.
-This prevents all identifications in the fifteen-vertex chart.
+In the hexagonal case an identification across the cycle would
+also produce a four-cycle without a chord. Together these two tests
+supply the entire indexed band before a reduction is chosen.
 -/
 namespace FourColor.FiveRingReturn
 open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
-open ExceptionalCoreOrientation ExceptionalOverlap FiveCylinder WheelNeighborhood
+open ExceptionalCoreOrientation ExceptionalOverlap WheelNeighborhood
 
 noncomputable section
 attribute [local instance] Classical.propDecidable
@@ -23,16 +25,25 @@ attribute [-instance]
 
 variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
 
-structure Straight (rot : Data G) where
-  c : Column ↪ V
+structure StraightCycle (rot : Data G) (m : ℕ) where
+  c : Fin (m+5) ↪ V
   edge : ∀ i, G.Adj (c i) (c (i+1))
   six : ∀ i, G.degree (c i) = 6
   opposite : ∀ i, neighbor rot (⟨(c i,c (i+1)),edge i⟩ : G.Dart) (3 : Fin 6) = c (i-1)
 
-namespace Straight
-variable {rot : Data G} (s : Straight rot)
+abbrev Straight (rot : Data G) := StraightCycle rot 0
+
+namespace StraightCycle
+variable {rot : Data G} {m : ℕ} (s : StraightCycle rot m)
   (sph : SphericalSixStarSupply.Sphere G rot)
   (deg : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+  (short : m = 0 ∨ m = 1)
+
+local notation "Column" => Fin (m+5)
+local notation "cycle" => FiniteAntiprism.cycle m
+
+theorem cycle_apply (i : Column) : cycle i = i+1 := by
+  simp [FiniteAntiprism.cycle,finRotate_apply]
 
 def out (i : Column) : G.Dart := ⟨(s.c i,s.c (i+1)),s.edge i⟩
 def atLink (i : Column) (j : Fin 6) := neighbor rot (s.out i) j
@@ -114,6 +125,17 @@ theorem beyond (i : Column) (b : Bool) :
   exact s.forbidden sph deg (i+1) _ (by cases b <;> decide)
 
 include sph deg in
+theorem diameter (i : Column) : ¬ G.Adj (s.c i) (s.c (i+1+1+1)) := by
+  intro edge
+  have x := s.chord sph deg i
+  have y := s.chord sph deg (i+1)
+  have diff (j : Column) : s.c j ≠ s.c (j+1+1) := by
+    apply s.c.injective.ne
+    simpa only [cycle_apply] using (FiniteAntiprism.no_two m j).symm
+  exact (NativeFourCycleChord.four_cycle_chord rot sph deg (s.edge i)
+    (s.edge (i+1)) (s.edge (i+1+1)) edge.symm (diff i) (diff (i+1))).elim x y
+
+include sph deg short in
 theorem off (i j : Column) (b : Bool) : s.tip i b ≠ s.c j := by
   intro eq
   have e := s.adj i (if b then 1 else 5)
@@ -122,24 +144,29 @@ theorem off (i j : Column) (b : Bool) : s.tip i b ≠ s.c j := by
   have e' : G.Adj (s.c (i+1)) (s.c j) := by
     rw [← eq,other s sph]
     exact s.adj _ _
-  rcases (by decide +kernel : ∀ i j : Column, j = i ∨ j = i+1 ∨ j = i+1+1 ∨
-    i = j+1+1 ∨ i+1 = j+1+1) i j with u|u|u|u|u
+  have cases' : ∀ p q : Column, q = p ∨ q = p+1 ∨ q = p+1+1 ∨
+      p = q+1+1 ∨ p+1 = q+1+1 ∨ q = p+1+1+1 := by
+    rcases short with rfl|rfl <;> decide +kernel
+  rcases cases' i j with u|u|u|u|u|u
   · exact e.ne (congrArg s.c u.symm)
   · exact e'.ne (congrArg s.c u.symm)
   · exact s.chord sph deg i (u ▸ e)
   · exact s.chord sph deg j (u ▸ e.symm)
   · exact s.chord sph deg j (u ▸ e'.symm)
+  · exact s.diameter sph deg i (u ▸ e)
 
 include sph in
 theorem consecutive (i : Column) (a b : Bool) : s.tip i a ≠ s.tip (i+1) b := by
   rw [other s sph i a]
   exact (s.inj sph (i+1)).ne (by cases a <;> cases b <;> decide)
 
-include sph deg in
+include sph deg short in
 theorem separate (i j : Column) (a b : Bool) (eq : s.tip i a = s.tip j b) :
     i = j ∧ a = b := by
-  rcases (by decide +kernel : ∀ i j : Column, i = j ∨ j = i+1 ∨ i = j+1 ∨
-    j = i+1+1 ∨ i = j+1+1) i j with u|u|u|u|u
+  have cases' : ∀ p q : Column, p = q ∨ q = p+1 ∨ p = q+1 ∨
+      q = p+1+1 ∨ p = q+1+1 ∨ q = p+1+1+1 := by
+    rcases short with rfl|rfl <;> decide +kernel
+  rcases cases' i j with u|u|u|u|u|u
   · subst j
     have same := s.inj sph i eq
     exact ⟨rfl,by cases a <;> cases b <;> first | rfl | contradiction⟩
@@ -147,27 +174,38 @@ theorem separate (i j : Column) (a b : Bool) (eq : s.tip i a = s.tip j b) :
   · subst i; exact (s.consecutive sph j b a eq.symm).elim
   · subst j; exact (s.beyond sph deg i a (by rw [eq]; exact s.adj _ _)).elim
   · subst i; exact (s.beyond sph deg j b (by rw [← eq]; exact s.adj _ _)).elim
+  · subst j
+    have left : G.Adj (s.tip i a) (s.c (i+1)) := by
+      rw [other s sph]; exact (s.adj _ _).symm
+    have right : G.Adj (s.c (i+1+1+1)) (s.tip i a) := by
+      rw [eq]; exact s.adj _ _
+    have far (j : Column) : j ≠ j+1+1 := by
+      simpa only [cycle_apply] using (FiniteAntiprism.no_two m j).symm
+    have split := NativeFourCycleChord.four_cycle_chord rot sph deg left
+      (s.edge (i+1)) (s.edge (i+1+1)) right (s.off sph deg short i _ a)
+      (s.c.injective.ne (far _))
+    exact (split.elim (fun h => s.beyond sph deg i a h.symm) (s.chord sph deg (i+1))).elim
 
 open CylinderDarts
-abbrev Loc := CyclicBandFold.Vertex 1 Column
+local notation "Loc" => CyclicBandFold.Vertex 1 Column
 
 def vertex (v : Loc) : V :=
   ![fun i => s.tip (i-1) false,fun i => s.c i,fun i => s.tip i true] v.1 v.2
 
-include sph deg in
+include sph deg short in
 theorem distinct : Function.Injective s.vertex := by
   rintro ⟨r,i⟩ ⟨t,j⟩ eq
   fin_cases r <;> fin_cases t
-  · have same := (s.separate sph deg (i-1) (j-1) false false eq).1
+  · have same := (s.separate sph deg short (i-1) (j-1) false false eq).1
     exact Prod.ext rfl (sub_left_inj.mp same)
-  · exact (s.off sph deg (i-1) j false eq).elim
-  · exact Bool.false_ne_true (s.separate sph deg (i-1) j false true eq).2 |>.elim
-  · exact (s.off sph deg (j-1) i false eq.symm).elim
+  · exact (s.off sph deg short (i-1) j false eq).elim
+  · exact Bool.false_ne_true (s.separate sph deg short (i-1) j false true eq).2 |>.elim
+  · exact (s.off sph deg short (j-1) i false eq.symm).elim
   · exact Prod.ext rfl (s.c.injective (show s.c i = s.c j from eq))
-  · exact (s.off sph deg j i true eq.symm).elim
-  · exact Bool.false_ne_true (s.separate sph deg i (j-1) true false eq).2.symm |>.elim
-  · exact (s.off sph deg i j true eq).elim
-  · exact Prod.ext rfl (s.separate sph deg i j true true eq).1
+  · exact (s.off sph deg short j i true eq.symm).elim
+  · exact Bool.false_ne_true (s.separate sph deg short i (j-1) true false eq).2.symm |>.elim
+  · exact (s.off sph deg short i j true eq).elim
+  · exact Prod.ext rfl (s.separate sph deg short i j true true eq).1
 
 include sph in
 theorem lowerFace (r : Band 1) (i : Column) : Corner rot
@@ -217,18 +255,28 @@ theorem along {x y : Loc} (e : CyclicBandFold.rel cycle 1 x y) :
       exact leftEdge (s.lowerFace sph band j)
 
 def cells (sph : SphericalSixStarSupply.Sphere G rot)
-    (deg : ∀ v, G.degree v = 5 ∨ G.degree v = 6) : NativeBandCells.Cells G rot cycle 1 where
+    (deg : ∀ v, G.degree v = 5 ∨ G.degree v = 6) (short : m = 0 ∨ m = 1) :
+    NativeBandCells.Cells G rot cycle 1 where
   hom := ⟨s.vertex, by
     rintro a b ⟨_,h|h⟩
     · exact s.along sph h
     · exact (s.along sph h).symm⟩
-  injective := s.distinct sph deg
+  injective := s.distinct sph deg short
   lower := s.lowerFace sph
   upper := s.upperFace sph
 
+end StraightCycle
+
+namespace Straight
+variable {rot : Data G} (s : Straight rot)
+  (sph : SphericalSixStarSupply.Sphere G rot)
+  (deg : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
+
+abbrev cells := StraightCycle.cells s sph deg (Or.inl rfl)
+
 include s sph deg in
 theorem reduce (ih : FanCaps.Below (Fintype.card G.Dart)) : G.Colorable 4 :=
-  FanNative.reduce (s.cells sph deg) (by decide) (tri sph) sph.cyclic sph
+  FanNative.reduce (cells s sph deg) (by decide) (StraightCycle.tri sph) sph.cyclic sph
     (fun v => by rcases deg v with h | h <;> omega) ih
 
 end Straight

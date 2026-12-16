@@ -150,8 +150,9 @@ def recognize(rows):
     return None
 
 
-def straight(rows):
-    """Follow opposite darts. Return one orientation of each straight pentagon."""
+def straight(rows, width=5):
+    """Follow opposite darts. Recover straight cycles of length five or six."""
+    check(width in (5, 6))
     validate(rows)
     found = {}
     for u, row in enumerate(rows):
@@ -159,13 +160,17 @@ def straight(rows):
             continue
         for v in row:
             path = [v, u]
-            for _ in range(5):
+            for _ in range(width):
                 x, y = path[-2:]
                 if len(rows[y]) != 6:
                     break
                 path.append(rows[y][(rows[y].index(x) + 3) % 6])
-            if len(path) == 7 and path[:2] == path[-2:] and len(set(path[:5])) == 5:
-                found[frozenset(path[:5])] = tuple(path[:5])
+            if (
+                len(path) == width + 2
+                and path[:2] == path[-2:]
+                and len(set(path[:width])) == width
+            ):
+                found[frozenset(path[:width])] = tuple(path[:width])
     return list(found.values())
 
 
@@ -190,10 +195,16 @@ def pentagonal(h):
 
 def test():
     for height in (1, 2, 3, 11, 40):
-        five = pentagonal(height)
-        expected = {frozenset(range(2 + r * 5, 7 + r * 5)) for r in range(1, height)}
-        for rotation in (five, [r[::-1] for r in five]):
-            check(set(map(frozenset, straight(rotation))) == expected)
+        for width, rows in [
+            (5, pentagonal(height)),
+            (6, cylinder(6, height, set())[0]),
+        ]:
+            expected = {
+                frozenset(range(2 + r * width, 2 + (r + 1) * width))
+                for r in range(1, height)
+            }
+            for rotation in (rows, [r[::-1] for r in rows]):
+                check(set(map(frozenset, straight(rotation, width))) == expected)
     for h in (2, 3, 11, 40):
         for short, ear in ((False, False), (True, False), (True, True)):
             if short and h < 3:
@@ -214,11 +225,14 @@ def test():
     for name, data in fixtures.items():
         result = recognize(data["rows"])
         rings = straight(data["rows"])
-        check(not rings)
+        hexagons = straight(data["rows"], 6)
+        check(not rings and not hexagons)
         print(
             name,
             "straight pentagons",
             len(rings),
+            "straight hexagons",
+            len(hexagons),
             result[:3] if result else "outside the two strip templates",
         )
     broken = [r[:] for r in rows]

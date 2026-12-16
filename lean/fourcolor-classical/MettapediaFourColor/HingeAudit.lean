@@ -1,6 +1,6 @@
 import MettapediaFourColor.HingeWide
 import MettapediaFourColor.FiveRingNative
-import MettapediaFourColor.HingeStraight
+import MettapediaFourColor.HingeSixNative
 import MettapediaFourColor.HingeEars
 import Lean.Util.CollectAxioms
 
@@ -29,6 +29,15 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``SixRing.Native.straight, [``FiveRingReturn.StraightCycle.distinct,
+      ``NativeFourCycleChord.four_cycle_chord, ``SixRing.Native.five_six,
+      ``SixRing.short_chord, ``SixRing.skip_three, ``NativeFaceCorners.triangle_facial,
+      ``SixRing.Native.strict_drop, ``SixRing.Native.reconstruct,
+      ``HexagonTriangleFilling.central, ``SixRing.Disk.aligned,
+      ``SixRing.bridge, ``SixRing.both, ``SixRing.pulse, ``SixRing.Caps.assembleCaps,
+      ``CappedBand.assembleRows]),
+    (``SixRing.Native.geometry, [``PolygonHole.Program.fill_spherical]),
+    (``SixRing.Native.total, [``SixRing.Disk.darts, ``NativeBandSource.actual_source_darts]),
     (``FiveRingReturn.Wide.one_row_fails, [``FiveRingReturn.Wide.obstruct,
       ``FiveRingReturn.Wide.carries, ``FiveRingReturn.Wide.propagate]),
     (``TriangleHinge.read_step, [``TriangleHinge.read_name]),
@@ -43,11 +52,12 @@ run_cmd do
     (``FiveRingReturn.Loop.capped, [``FiveRingReturn.Loop.sharp,
       ``FiveCylinderPalette.assemble, ``FiveCylinderPalette.fits]),
     (``FiveRingReturn.Straight.reduce, [``FiveRingReturn.Straight.cells,
-      ``FiveRingReturn.Straight.distinct, ``NativeFaceCorners.triangle_facial,
+      ``FiveRingReturn.StraightCycle.distinct, ``NativeFaceCorners.triangle_facial,
       ``FiveRingReturn.FanNative.reduce]),
     (``FiveRingReturn.FanNative.reduce, [``FiveRingReturn.FanCaps.supply,
       ``FiveRingReturn.FanNative.strict_drop, ``FiveRingReturn.FanNative.reconstruct,
-      ``FiveRingReturn.FanDisk.spherical, ``FiveRingReturn.FanDisk.root_adjacent]),
+      ``CappedBand.assembleRows, ``FiveRingReturn.FanDisk.spherical,
+      ``FiveRingReturn.FanDisk.root_adjacent]),
     (``FiveRingReturn.FanNative.reconstruct, [``FiveRingReturn.Fan.bridge,
       ``FiveRingReturn.Fan.pulse, ``FiveRingReturn.assembleCaps, ``NativeBandSource.originalHom]),
     (``FiveRingReturn.FanNative.geometry, [``FanHoleStar.sphere_filled]),
