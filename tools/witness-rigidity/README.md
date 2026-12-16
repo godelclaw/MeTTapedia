@@ -435,6 +435,32 @@ The result allows arbitrary repetition. In the ternary indicator stability theor
 
 **A sharp separation already at second weight.** Take m+2 labels, check five for sum one modulo three, and make three physical copies of each. On n = 3(m+2) wires the indicator has degree at most n−m and weight 5·2ᵐ/4. The optimum is six. With one occurrence of every label on the left and the others on the right, every witness needs its own state. The cut rank is exactly 5·2ᵐ/4 even after independent two-bias queries. See `Triplicate.second`, `Triplicate.best`, `Triplicate.split` and `Triplicate.split_bias`. This is a lower bound for a specified interface. The good order computes the same function cheaply.
 
+## Polynomial degree from observations
+
+What makes a constrained witness space easy to recognize? Fix an arbitrary field K, a finite state set X and any family V of readings X → K. The readings can be redundant. They can also identify distinct states. A function has observation degree at most d if it belongs to the span of products of at most d readings, allowing repetitions. Constants have cost zero. For Boolean readings this is the least degree of an extension to the whole Boolean cube on the readings (`Observation.power_bits`). Two states that look identical but have different answers prevent any finite degree.
+
+Three basic rules give a way to transfer lower bounds between representations.
+
+* Substituting readings of cost at most e multiplies the degree bound by e (`pullback`). This degree is the least increasing family of linear spaces containing the constants and readings at levels zero and one and respecting multiplication (`least`).
+* A signed table µ proves a lower bound d if it annihilates all products of fewer than d readings but pairs nontrivially with the target. For a nonzero target of finite degree there is always a certificate at its exact degree (`exact_iff`). For a product of nonzero targets on independent state sets, if each reading is local to one component, the degrees **add exactly**. Multiply the certificates. Each cheaper product uses too few readings in at least one component, so the pairing vanishes (`Exact.tensor_exact`). A joint reading can invalidate this conclusion.
+* If an indicator is defined by equations qᵢ = 0, each of observation degree at most eᵢ and taking at most bᵢ distinct nonzero values, the degree is at most ∑ bᵢ eᵢ (`equations`). Multiply 1 − qᵢ/a over the possible nonzero values a. This generalizes the step used for ternary systems and works over infinite fields as well.
+
+These are standard polynomial and duality arguments. The observation formulation keeps the hypotheses on access explicit. In particular a lower bound obtained this way concerns the specified readings and equation representation.
+
+### An origin and one Hamming layer
+
+Suppose the observed Boolean patterns consist of the origin and all k-sets of n positions, 0 < k ≤ n. A simple example is the empty set and all triples in the six positions of the conference calculation above. The indicator of the origin has exact observation degree
+
+    min(n − k + 1, r),    r = least positive i with C(k,i) ≠ 0 in K.
+
+In characteristic zero r = 1. In prime characteristic p it is the full p-part of k, including r = 1 when p does not divide k. Consequently the triples over the ternary field require degree three. This is the origin case of the single-layer closure theorem of [Srinivasan and Venkitesh, Theorem 1.5](https://arxiv.org/abs/2111.05445). See `FullLayer.origin_power`, `FullLayer.characteristic` and `FullLayer.characteristic_zero`.
+
+For the upper bounds either test absence from a fixed set of n − k + 1 positions, or subtract the elementary symmetric polynomial of degree r divided by C(k,r) from one. The lower bound has a useful local form. Write d for the minimum. For **every** A of size k + d − 1 and every polynomial h of degree less than d,
+
+    h(∅) = ∑ h(T)    over all k-sets T in A.
+
+Indeed, the signed difference of these two sides vanishes on all zero-cell tests on fewer than d positions. Avoiding such positions leaves k + t available positions for some 0 ≤ t < d. Vandermonde's identity gives C(k+t,k) = 1 in K. Consequently any low-degree h nonzero at the origin must be nonzero on at least one k-set inside **each** A. Use `InitialZeros.certificate`, `InitialZeros.recover` and `InitialZeros.hits`.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -468,6 +494,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_golay.py` verifies the matrix identity, enumerator, polynomial identity, pair distances and absence of copy pairs in the sharp example. It independently computes indicator degree eight by Möbius inversion on all 4,096 inputs.
 
 * `python3 -B check_equations.py` enumerates vanishing quadratics up to scale in all 18 small active classes. The conference case has 121 such nonzero directions. It reconstructs the interpolation data and counts the zero triples in each of 243 normalized colorings. Exactly 20 colorings attain the lower bound of two. The data printed by the program are the constants used in `SpinEquations` and `TwentyTriples`.
+* `python3 -B check_observations.py` computes interpolation degree by growing a linear basis of readings and their products. It checks all 144 origin and layer pairs through eight bits over four prime fields, 6,455 signed moments, 400 independent products with redundant observations and two failure controls per field.
 
 ## Context and attribution
 
@@ -480,7 +507,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.LayerCharacteristic
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
