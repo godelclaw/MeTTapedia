@@ -16,6 +16,41 @@ The key question about a partial assignment is how many ways it extends. Multipl
 
 For r independent ternary equations, multiply the factors 1 − L² for their affine residuals L. This gives degree at most 2r, with arbitrary sharing, coefficients and offsets. For dependent rows use a basis of a consistent system to obtain the rank bound. Graph realizability is a separate condition.
 
+## Classification over the field of three elements
+
+Assume a Boolean indicator, n = d + m, M = 2ᵐ. Use the actual number of satisfying strings, including all free variables. A **copy block** consists of one latent bit copied into a nonempty odd number of positions. Any of the copies can be complemented. Every remaining physical position is fixed independently to zero or one.
+
+| Weight | Structure of the support |
+| --- | --- |
+| M | m independent copy blocks |
+| 5M/4 | m + 2 copy blocks. The sum of either four or five of the latent bits is one modulo three |
+| Strictly between M and 3M/2 | m + 2 copy blocks. The sum of k latent bits equals a modulo three. Either k = 4 and a is zero or one, or k ≥ 5 with any residue |
+
+All latent bits outside the sum are free. The first row follows from `Indicator.minimum`. The two other rows are exact equivalences, including the converse degree bounds, in `Indicator.second_iff` and `Indicator.thin_iff`. The degree is necessarily d by `DegreeLE.tight`. To see why the five-bit option is needed, the ten weight-one or weight-four strings on five bits admit no independent bit flip. A four-bit check on the same number of latent bits always admits one.
+
+The integer count in `slice_formula` is
+
+    2ᵏ (3w − 4M) = 4M (−1)ᵏ c,   c = 2 if a + k ≡ 0 (mod 3), and −1 otherwise.
+
+At the endpoint the reduction already fails. On five bits the six integers 4, 11, 14, 23, 24 and 30, read in binary, define a degree-three indicator. Looking at bits 0 and 2, the observation 0 and 1 has three extensions. Every column varies and no pair agrees up to complementation. Even an arbitrary relation on four latent bits cannot cover these strings by pins and copies. See `Boundary.obstruction`.
+
+### Why one check suffices
+
+For the parity-twisted table F, call an affine form L centered if the sum of FL in each cell is zero. Call it active if it is nonzero somewhere on the support. Define B(L,H) by summing FLH in each cell. The key is `Pivot.rank_one`, which applies to arbitrary ternary tables before imposing Boolean values.
+
+* For active L, the diagonal B(L,L) is nonzero. Otherwise each cell has at least one zero of L on its support, since every nonzero square is one. Then FL has at most e hits, contradicting its lower bound M/2.
+* Any nonzero B has at least M/4 hits by its order. Two nonzero pairings must be simultaneously nonzero on some double. Otherwise their combined support count, with multiplicity, is at most e. A singleton pays nothing and a cell of size at least three pays at most two.
+* Apply this to two active diagonals to see that B(L,H) is nonzero. The two masses in a double are equal and the centered values are opposite. If L + H and L − H were also active, B(L,H) and B(L + H,L − H) would share a double. That would give two nonzero ternary values neither equal nor opposite. Hence all active forms coincide up to sign on the support.
+* Subtract each bit's affine prediction. Any active bit now separates every cell, so each cell has size one or two. All active predictors take value two on the same doubles. Comparing slopes on edges and squares aligns them up to complementation. The bits then read constants, literals, or two auxiliary bits u and v satisfying g(y) + u + v = 0 for one affine form g of the observed bits y.
+* For Boolean indicators, comparing the parity signs of both extensions on a double and across singleton edges forces every active block to have odd size. Complementing the negative coefficients turns the affine check into a sum. For the converse, odd blocks preserve parity up to a global sign. Push the signed table through the copy map using `Vanishes.transfer`.
+
+## Independent finite checks
+
+Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
+
+* On up to six bits, an exact multilinear coefficient transform and a separate generator of block partitions, residues and flips give identical sets of 4,704 indicators in the open interval. At second weight 3,696 use four checked bits and 304 use five.
+* For affine systems, normalize a column basis to the identity, orient each other nonzero column by complementing its bit, and enumerate remaining column multisets and all targets. The ranks are 1 to 3, the respective upper bit counts are 10, 12 and 10, and the lower counts are 2r + 2. Unused bits factor out. These are 2,037,495 normalized cases including infeasible targets and possible equivalent systems. Of 36,084 in the open interval, 15,183 have second weight, split 10,206 and 4,977. The recognizer recovers the check directly from the solution columns and verifies its full support.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -25,9 +60,10 @@ The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b
 In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Spectrum
+lake build Mettapedia.Combinatorics.WitnessRigidity.Spectrum Mettapedia.Combinatorics.WitnessRigidity.Boundary
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env lean ../../tools/witness-rigidity/SpectrumAudit.lean
+lake env lean ../../tools/witness-rigidity/ClassificationAudit.lean
 ```
 
 For a clean output directory with prebuilt dependencies, run the following Bash commands in the same workspace.
@@ -37,16 +73,19 @@ set -e
 out=$(mktemp -d)
 lib=Mettapedia/Combinatorics/WitnessRigidity
 mkdir -p "$out/$lib"
-cp lean-toolchain ../../tools/witness-rigidity/SpectrumAudit.lean "$out/"
+cp lean-toolchain ../../tools/witness-rigidity/ClassificationAudit.lean "$out/"
 lake env bash -e -c '
   export LEAN_PATH="$1:$LEAN_PATH"
-  for m in Marginals Residual Degree Ternary Covariance Stability Spectrum
+  for m in Marginals Residual Degree Ternary Covariance Stability Spectrum \
+           Affine RankOne Fibres Layout Presentation Factors Parity Inverse \
+           Residues Transport CopyMap Encoded SliceCount Recode Labels SecondWeight \
+           Thin Boundary
   do
     lean -o "$1/$2/$m.olean" "$2/$m.lean"
   done
   cd "$1"
-  lean -o SpectrumAudit.olean SpectrumAudit.lean
-  leanchecker --fresh --verbose SpectrumAudit
+  lean -o ClassificationAudit.olean ClassificationAudit.lean
+  leanchecker --fresh --verbose ClassificationAudit
 ' -- "$out" "$lib"
 ```
 
