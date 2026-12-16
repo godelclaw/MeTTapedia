@@ -1326,7 +1326,7 @@ premises are not dependencies of the completed classical assembly:
 | D1: decomposition supply | Conditional bond laminarity; obstructions to several proposed ways of extracting bounded interfaces and long nested chains. | A construction of the required bounded-interface supply, or another source-faithful reductive construction. |
 | D4: route-native finite base | A finite positional code of the fork fold, exact at every physical fork; coverage of supplied decompositions and root adequacy instantiate the decomposable base ([PhysicalForkCodeBase.lean](PhysicalForkCodeBase.lean)). The closure is sound: every root code in it is realized by a spherical cubic map ([PhysicalForkCodeSound.lean](PhysicalForkCodeSound.lean)). A verified checker replays the audit in the kernel at bound 2 (lane gate, [PhysicalForkCodeAuditTwo.lean](PhysicalForkCodeAuditTwo.lean)) and bound 3 (separate target `Mettapedia.GraphTheory.FourColor.PhysicalForkCodeAuditThree`). | The audit at interface bound `max w 2`, at a width `w` that D1 supplies; the closure has 1,468 states at bound 4 and at least 77,989 at bound 5. |
 
-The final D1 checkpoint is `fd1040139`, which corrects an earlier overclaim:
+The final D1 checkpoint is `1f46560ac`, which corrects an earlier overclaim:
 site witnesses share a residual-defect minimizer, but each has its own second
 matching `tau`. Their carriers are **not** thereby disjoint or laminar;
 consecutive row steps cannot share `tau`. The laminarity theorem is conditional

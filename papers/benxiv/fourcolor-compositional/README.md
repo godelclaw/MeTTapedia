@@ -542,7 +542,7 @@ the earlier detailed route reports.
 The following reports preserve their original counts and scopes. They are
 not the current 473-certificate accounting.
 
-Updated 26 October 2026. Original complete assembly: `b99eaf006`.
+Updated 26 October 2026. Original complete assembly: `2e7aff415`.
 
 The current [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)
 retains **633 coverage entries / 628 original certificates / 32 rules**.
@@ -947,7 +947,7 @@ finds a 26-vertex counterexample to unconditional chord exclusion and passes
 the revised contract on all 1,204 observations across 181 maps. Compatible
 strict reduction and subsequent geometric supply remain open; this is progress
 on the stop obligation, not its completion.
-The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
+The distinction-interface milestone is `c65fa92ec`; the latest adjacent-cap
 laws and their scope are recorded in the
 [replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).
 The [path-fold geometry](../../../tools/fourcolor/near-linear/fold-geometry-measurements.json)
