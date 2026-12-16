@@ -1298,7 +1298,7 @@ namespace LocalRetention
 open StrongCouplingCrossing (Site step)
 variable {n : ℕ}
 
-private theorem min_lipschitz {X : Type*} [TopologicalSpace X] [CompactSpace X]
+theorem min_lipschitz {X : Type*} [TopologicalSpace X] [CompactSpace X]
     [Nonempty X] : LipschitzWith 1 (fun f : C(X,ℝ) => ⨅ x, f x) := by
   have h (f g : C(X,ℝ)) : (⨅ x, f x) - ⨅ x, g x ≤ dist f g := by
     rw [sub_le_comm]
@@ -1313,22 +1313,23 @@ private theorem min_lipschitz {X : Type*} [TopologicalSpace X] [CompactSpace X]
   rw [dist_comm] at hg
   exact abs_sub_le_iff.mpr ⟨h f g,hg⟩
 
+theorem continuous_energy (q : Item n) : Continuous (fun x : Field n × Field (doubleIndex n) =>
+    energy x.1 x.2 q) := by
+  cases q with
+  | inl p => exact (plaquetteAction p).continuous.comp continuous_snd
+  | inr l =>
+    have hm := (continuous_mean l).comp
+      (continuous_snd (X:=Field n) (Y:=Field (doubleIndex n)))
+    exact continuous_const.mul (hm.norm.sub (continuous_pairing.comp
+      (((continuous_apply l).comp continuous_fst).prodMk hm)))
+
 /-- Only the specified terms of the first Wilson and kernel action
 enter the minimization. The other fine variables are redundant. -/
 def liftPrice (J : Finset (Item n)) : C(Field n,ℝ) where
   toFun V := ⨅ U : Field (doubleIndex n), ∑ q ∈ J, energy V U q
   continuous_toFun := by
-    have hc (q : Item n) : Continuous (fun x : Field n × Field (doubleIndex n) =>
-        energy x.1 x.2 q) := by
-      cases q with
-      | inl p => exact (plaquetteAction p).continuous.comp continuous_snd
-      | inr l =>
-        have hm := (continuous_mean l).comp
-          (continuous_snd (X:=Field n) (Y:=Field (doubleIndex n)))
-        exact continuous_const.mul (hm.norm.sub (continuous_pairing.comp
-          (((continuous_apply l).comp continuous_fst).prodMk hm)))
     let f : C(Field n × Field (doubleIndex n), ℝ) :=
-      ⟨fun x => ∑ q ∈ J, energy x.1 x.2 q,continuous_finsetSum _ (fun q _ => hc q)⟩
+      ⟨fun x => ∑ q ∈ J, energy x.1 x.2 q,continuous_finsetSum _ (fun q _ => continuous_energy q)⟩
     exact min_lipschitz.continuous.comp f.curry.continuous
 
 theorem liftPrice_le (J : Finset (Item n)) (V : Field n) (U : Field (doubleIndex n)) :
@@ -1610,7 +1611,7 @@ def cubes (n N r : ℕ) (x : Site 4 n) : Patch n where
   faces := univ.filter (fun p => p.1-x ∈ siteBox n N 0)
   items := univ.filter (fun q => itemBase q-x ∈ siteBox n (N+2*r) r)
 
-private theorem translates_card (a : Site 4 n) (S : Finset (Site 4 n)) :
+theorem translates_card (a : Site 4 n) (S : Finset (Site 4 n)) :
     (univ.filter fun x => a-x ∈ S).card = S.card := by
   have he : (univ.filter fun x => a-x ∈ S) = S.image (fun y => a-y) := by
     ext x

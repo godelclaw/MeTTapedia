@@ -1,0 +1,51 @@
+[
+  {
+    "affected_faces": 6,
+    "center_numerator": 8,
+    "free": [],
+    "upper": "13963170017669/2000000000000"
+  },
+  {
+    "affected_faces": 12,
+    "center_numerator": 0,
+    "free": [
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        3
+      ]
+    ],
+    "upper": "55839416056127/4000000000000"
+  },
+  {
+    "affected_faces": 18,
+    "center_numerator": 0,
+    "coarse_y": "20000/10001",
+    "free": [
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        2
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        3
+      ]
+    ],
+    "marked_with_neighbors": 28,
+    "upper": "418744986479/20000000000"
+  }
+]

@@ -84,50 +84,69 @@ theorem haar_pin (p : Plaquette 4 n) (f : C(Field n,ℝ)) :
 open WilsonBlockElimination (partition_pos normalizedLaw integral_normalizedLaw
   isProbabilityMeasure_normalizedLaw expectation)
 
-/-- Haar density before division by the Wilson partition function. -/
-def mass (β : ℝ) (p : Plaquette 4 n) : C(SU2,ℝ) where
-  toFun g := ∫ V, coupledDensity n 4 β (pin p g V)
+/-- Density of a plaquette under an arbitrary continuous weight, before
+division by the partition function. It uses the whole weight even when
+the latter already contains other marked plaquettes. -/
+def marginal (W : C(Field n,ℝ)) (p : Plaquette 4 n) : C(SU2,ℝ) where
+  toFun g := ∫ V, W (pin p g V)
   continuous_toFun := by
     have hc := continuous_parametric_integral_of_continuous (μ := (volume : Measure (Field n)))
-      (f := fun g V => coupledDensity n 4 β (pin p g V))
-      ((coupledDensity n 4 β).continuous.comp (continuous_pin p)) (s := Set.univ) isCompact_univ
+      (f := fun g V => W (pin p g V)) (W.continuous.comp (continuous_pin p))
+      (s := Set.univ) isCompact_univ
     simpa only [Measure.restrict_univ] using hc
 
 lemma continuous_pin_fixed (p : Plaquette 4 n) (g : SU2) : Continuous (pin p g) :=
   by unfold pin; fun_prop
 
-theorem mass_pos (β : ℝ) (p : Plaquette 4 n) (g : SU2) : 0 < mass β p g :=
-  partition_pos volume ⟨_,(coupledDensity n 4 β).continuous.comp (continuous_pin_fixed p g)⟩
-    (fun V => coupled_pos β (pin p g V))
+theorem marginal_pos (W : C(Field n,ℝ)) (hW : ∀ V, 0 < W V)
+    (p : Plaquette 4 n) (g : SU2) : 0 < marginal W p g :=
+  partition_pos volume ⟨_,W.continuous.comp (continuous_pin_fixed p g)⟩
+    (fun V => hW (pin p g V))
 
-theorem integral_mass (β : ℝ) (p : Plaquette 4 n) :
-    (∫ g, mass β p g) = ∫ U, wilsonDensity n β U :=
-  (haar_pin p (coupledDensity n 4 β)).trans (partition_coarse _ _ _)
+theorem integral_marginal (W : C(Field n,ℝ)) (p : Plaquette 4 n) :
+    (∫ g, marginal W p g) = ∫ V, W V := haar_pin p W
 
-theorem integral_loop (β : ℝ) (p : Plaquette 4 n) (f : C(SU2,ℝ)) :
-    (∫ V, coupledDensity n 4 β V * f (loop p V)) = ∫ g, mass β p g * f g := by
-  let F : C(Field n,ℝ) := ⟨fun V => coupledDensity n 4 β V * f (loop p V),by fun_prop⟩
+theorem integral_marginal_mul (W : C(Field n,ℝ)) (p : Plaquette 4 n) (f : C(SU2,ℝ)) :
+    (∫ V, W V * f (loop p V)) = ∫ g, marginal W p g * f g := by
+  let F : C(Field n,ℝ) := ⟨fun V => W V * f (loop p V),by fun_prop⟩
   have he := haar_pin p F
   simp only [F,ContinuousMap.coe_mk,loop_pin,integral_mul_const] at he
   exact he.symm
 
-/-- The probability law of the observed middle holonomy, including the
-fine prior and the actual normalized kernel. -/
-theorem law_loop (β : ℝ) (p : Plaquette 4 n) :
-    (coarseLaw n (4*β) (wilsonDensity n β)).map (loop p) = normalizedLaw volume (mass β p) := by
-  let _ := coarseLaw_probability n (4*β) _ (wilsonDensity_pos n β)
-  let _ := isProbabilityMeasure_normalizedLaw volume _ (mass_pos β p)
+theorem map_loop (W : C(Field n,ℝ)) (hW : ∀ V, 0 < W V) (p : Plaquette 4 n) :
+    (normalizedLaw volume W).map (loop p) = normalizedLaw volume (marginal W p) := by
+  let _ := isProbabilityMeasure_normalizedLaw volume _ hW
+  let _ := isProbabilityMeasure_normalizedLaw volume _ (marginal_pos W hW p)
   apply ext_of_forall_integral_eq_of_IsFiniteMeasure
   intro F
   rw [integral_map_of_stronglyMeasurable (continuous_loop p).measurable
     F.continuous.stronglyMeasurable]
   let f : C(SU2,ℝ) := ⟨F,F.continuous⟩
   let h : C(Field n,ℝ) := ⟨fun V => f (loop p V),by fun_prop⟩
-  change (∫ V, h V ∂normalizedLaw volume (coupledDensity n 4 β)) =
-    ∫ g, f g ∂normalizedLaw volume (mass β p)
-  rw [integral_normalizedLaw volume _ (coupled_pos β),
-    integral_normalizedLaw volume _ (mass_pos β p), expectation, expectation, integral_mass]
-  exact congrArg₂ (· / ·) (integral_loop β p f) (partition_coarse _ _ _)
+  change (∫ V, h V ∂normalizedLaw volume W) = ∫ g, f g ∂normalizedLaw volume (marginal W p)
+  rw [integral_normalizedLaw volume W hW, integral_normalizedLaw volume _ (marginal_pos W hW p),
+    expectation, expectation, integral_marginal]
+  exact congrArg (· / ∫ V, W V) (integral_marginal_mul W p f)
+
+/-- First application, before division by the Wilson partition function. -/
+def mass (β : ℝ) (p : Plaquette 4 n) := marginal (coupledDensity n 4 β) p
+
+theorem mass_pos (β : ℝ) (p : Plaquette 4 n) (g : SU2) : 0 < mass β p g :=
+  marginal_pos _ (coupled_pos β) p g
+
+theorem integral_mass (β : ℝ) (p : Plaquette 4 n) :
+    (∫ g, mass β p g) = ∫ U, wilsonDensity n β U :=
+  (integral_marginal _ p).trans (partition_coarse _ _ _)
+
+theorem integral_loop (β : ℝ) (p : Plaquette 4 n) (f : C(SU2,ℝ)) :
+    (∫ V, coupledDensity n 4 β V * f (loop p V)) = ∫ g, mass β p g * f g :=
+  integral_marginal_mul _ p f
+
+/-- The probability law of the observed middle holonomy, including the
+fine prior and the actual normalized kernel. -/
+theorem law_loop (β : ℝ) (p : Plaquette 4 n) :
+    (coarseLaw n (4*β) (wilsonDensity n β)).map (loop p) = normalizedLaw volume (mass β p) :=
+  map_loop _ (coupled_pos β) p
 
 lemma pin_gauge (p : Plaquette 4 n) (g : SU2) (V : Field n) (a : Site 4 n → SU2) :
     pin p (a p.1 * g * (a p.1)⁻¹) (gaugeAct a V) = gaugeAct a (pin p g V) := by
@@ -141,22 +160,27 @@ lemma pin_gauge (p : Plaquette 4 n) (g : SU2) (V : Field n) (a : Site 4 n → SU
     group
   · simp
 
-theorem mass_conjugate (β : ℝ) (p : Plaquette 4 n) (g a : SU2) :
-    mass β p (a*g*a⁻¹) = mass β p g := by
+theorem marginal_conjugate (W : C(Field n,ℝ))
+    (hW : ∀ (A : Site 4 n → SU2) V, W (gaugeAct A V) = W V)
+    (p : Plaquette 4 n) (a g : SU2) : marginal W p (a*g*a⁻¹) = marginal W p g := by
   let A : Site 4 n → SU2 := fun _ => a
   have hm := SU2WilsonAveragedGauge.measurePreserving_gaugeAct A
   have he := integral_map_of_stronglyMeasurable (μ := (volume : Measure (Field n)))
-    hm.measurable ((coupledDensity n 4 β).continuous.comp
+    hm.measurable (W.continuous.comp
       (continuous_pin_fixed p (a*g*a⁻¹))).stronglyMeasurable
   rw [hm.map_eq] at he
   refine he.trans ?_
   apply integral_congr_ae
   filter_upwards with V
-  change coupledDensity n 4 β (pin p (A p.1*g*(A p.1)⁻¹) (gaugeAct A V)) =
-    coupledDensity n 4 β (pin p g V)
+  change W (pin p (A p.1*g*(A p.1)⁻¹) (gaugeAct A V)) =
+    W (pin p g V)
   rw [pin_gauge]
-  exact SU2WilsonAveragedGauge.coarseDensity_gauge n (4*β) _
-    (SU2WilsonAssembly.ScaleTwo.fineDensity_gauge n β) A _
+  exact hW A _
+
+theorem mass_conjugate (β : ℝ) (p : Plaquette 4 n) (g a : SU2) :
+    mass β p (a*g*a⁻¹) = mass β p g :=
+  marginal_conjugate _ (SU2WilsonAveragedGauge.coarseDensity_gauge n (4*β) _
+    (SU2WilsonAssembly.ScaleTwo.fineDensity_gauge n β)) p a g
 
 lemma loop_chord (p : Plaquette 4 n) (V W : Field n) :
     ‖quaternion (loop p V) - quaternion (loop p W)‖ ≤ fieldChordDistance V W := by
@@ -551,6 +575,110 @@ theorem conjugate_of_real_part (g h : SU2) (he : (quaternion g).re = (quaternion
   apply quaternion_injective
   rw [quaternion_mul,quaternion_mul,quaternion_polar hu,mul_smul_comm,smul_mul_assoc,hx]
 
+section Reflection
+open scoped InnerProductSpace
+open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
+
+/-- The normalized kernel on a pinned field differs in one exponential.
+No lower bound on the center length is needed. -/
+theorem density_pin (p : Plaquette 4 n) (s : ℝ) (g : SU2) (V : Field n)
+    (U : Field (doubleIndex n)) :
+    let l := linkAt p 0
+    let a := quaternion (pin p 1 V l)
+    density n s (pin p g V,U) = density n s (pin p 1 V,U) *
+       Real.exp (s * ⟪(quaternion g - 1) * a,mean U l⟫_ℝ) := by
+  intro l a
+  have h0 : pin p g V l = g * pin p 1 V l := by simp [pin,l,single,mul_assoc]
+  have h1 (j) (hj : j ≠ l) : pin p g V j = pin p 1 V j := by
+    simp [pin,single,hj,l] at *
+  have he : s * pairing (pin p g V l) (mean U l) =
+      s * pairing (pin p 1 V l) (mean U l) +
+        s * ⟪(quaternion g - 1) * a,mean U l⟫_ℝ := by
+    rw [h0,pairing,pairing,quaternion_mul,sub_mul,one_mul,inner_sub_left]
+    dsimp only [a]
+    ring
+  have hr : rho s (mean U l) (pin p g V l) =
+      rho s (mean U l) (pin p 1 V l) * Real.exp (s * ⟪(quaternion g - 1) * a,mean U l⟫_ℝ) := by
+    simp only [rho,weight,ContinuousMap.coe_mk,he,exp_add]
+    ring
+  have hp : (∏ j ∈ univ.erase l, rho s (mean U j) (pin p g V j)) =
+      ∏ j ∈ univ.erase l, rho s (mean U j) (pin p 1 V j) := by
+    apply prod_congr rfl
+    intro j hj
+    rw [h1 j (mem_erase.mp hj).1]
+  simp only [SU2WilsonAveragedBlock.density,ContinuousMap.coe_mk,← mul_prod_erase _ _ (mem_univ l)]
+  rw [hr,hp]
+  ring
+
+theorem opposite_pins (p : Plaquette 4 n) {s : ℝ} (hs : 0 ≤ s)
+    (g : SU2) (V : Field n) (U : Field (doubleIndex n)) :
+    Real.exp (-(s * potential g)) * (2 * density n s (pin p 1 V,U)) ≤
+      density n s (pin p g V,U) + density n s (pin p g⁻¹ V,U) := by
+  let l := linkAt p 0
+  let a := quaternion (pin p 1 V l)
+  let r (h : SU2) := s * ⟪(quaternion h - 1) * a,mean U l⟫_ℝ
+  have he : quaternion g - 1 + (quaternion g⁻¹ - 1) =
+      (-2*potential g) • (1:ℍ) := by
+    rw [quaternion_inv_star,Thermal.potential_eq,scalar_eq_quaternion_re]
+    ext <;> simp
+    ring
+  have hh : -(s*potential g) ≤ (r g + r g⁻¹)/2 := by
+    unfold r
+    rw [← mul_add,← inner_add_left,← add_mul,he,smul_mul_assoc,one_mul,real_inner_smul_left]
+    have hb : ⟪a,mean U l⟫_ℝ ≤ 1 :=
+      (le_abs_self _).trans ((abs_pairing_le _ _).trans (norm_mean_le U l))
+    linarith only [mul_nonneg (mul_nonneg hs (potential_bounds g).1) (sub_nonneg.mpr hb)]
+  rw [density_pin p s g,density_pin p s g⁻¹]
+  change _ ≤ density n s (pin p 1 V,U) * Real.exp (r g) + density n s (pin p 1 V,U) * Real.exp (r g⁻¹)
+  have he' : Real.exp (-(s*potential g)) * 2 ≤ Real.exp (r g) + Real.exp (r g⁻¹) := by
+    have hu := sq_nonneg (Real.exp (r g/2) - Real.exp (r g⁻¹/2))
+    rw [sub_sq, sq, sq, ← exp_add, ← exp_add, mul_assoc 2, ← exp_add,
+      add_halves,add_halves,← add_div] at hu
+    linarith only [hu,exp_le_exp.mpr hh]
+  rw [← mul_assoc,← mul_add,mul_comm _ (density n s (pin p 1 V,U))]
+  exact mul_le_mul_of_nonneg_left he' (density_pos n s (pin p 1 V,U)).le
+
+/-- Each positive, gauge-invariant prior gives the same one-face envelope.
+In particular it holds after tilting an earlier law with any subset of marks. -/
+theorem pin_upper (p : Plaquette 4 n) {s : ℝ} (hs : 0 ≤ s)
+    (W : C(Field (doubleIndex n),ℝ)) (hW : ∀ U, 0 < W U)
+    (hG : ∀ (A : Site 4 (doubleIndex n) → SU2) U, W (gaugeAct A U) = W U) (g : SU2) :
+    let m := marginal (coarseDensity n s W) p
+    log (m 1) - log (m g) ≤ s * potential g := by
+  intro m
+  let r := Real.exp (-(s * potential g))
+  let D := coarseDensity n s W
+  have h1 : m g⁻¹ = m g := by
+    obtain ⟨a,ha⟩ := conjugate_of_real_part g⁻¹ g (by rw [quaternion_inv_star]; simp)
+    rw [ha]
+    exact marginal_conjugate _ (SU2WilsonAveragedGauge.coarseDensity_gauge _ _ _ hG) p _ _
+  have hp := marginal_pos D (coarseDensity_pos n s W hW) p
+  have hV (V : Field n) :
+      r * (2 * D (pin p 1 V)) ≤ D (pin p g V) + D (pin p g⁻¹ V) := by
+    let F (a : SU2) (U : Field (doubleIndex n)) := W U * density n s (pin p a V,U)
+    have hi a := integrable_continuous_fun volume (by unfold F; fun_prop : Continuous (F a))
+    change r * (2 * ∫ U, F 1 U) ≤ (∫ U, F g U) + ∫ U, F g⁻¹ U
+    rw [← integral_const_mul,← integral_const_mul,← integral_add (hi g) (hi g⁻¹)]
+    refine integral_mono (((hi 1).const_mul 2).const_mul r) ((hi g).add (hi g⁻¹)) ?_
+    intro U
+    dsimp only [F]
+    rw [← mul_add,mul_left_comm 2 (W U),mul_left_comm r (W U)]
+    exact mul_le_mul_of_nonneg_left (opposite_pins p hs g V U) (hW U).le
+  have h : r * (2 * m 1) ≤ m g + m g⁻¹ := by
+    have hi a : Integrable (fun V => D (pin p a V)) volume :=
+      integrable_continuous_fun volume (D.continuous.comp (continuous_pin_fixed p a))
+    change r * (2 * ∫ V, D (pin p 1 V)) ≤ (∫ V, D (pin p g V)) + ∫ V, D (pin p g⁻¹ V)
+    rw [← integral_const_mul,← integral_const_mul,← integral_add (hi g) (hi g⁻¹)]
+    exact integral_mono (((hi 1).const_mul 2).const_mul r) ((hi g).add (hi g⁻¹)) hV
+  rw [h1] at h
+  have hm := Real.log_le_log (mul_pos (exp_pos _) (hp 1))
+    (show Real.exp (-(s*potential g)) * m 1 ≤ m g by change r * m 1 ≤ m g; linarith)
+  rw [log_mul (exp_pos _).ne' (hp 1).ne',log_exp] at hm
+  change -(s*potential g) + log (m 1) ≤ log (m g) at hm
+  linarith
+
+end Reflection
+
 theorem action_eq (β : ℝ) (p : Plaquette 4 n) (g h : SU2)
     (he : potential g = potential h) : action β p g = action β p h := by
   simp only [Thermal.potential_eq,scalar_eq_quaternion_re,sub_right_inj] at he
@@ -596,14 +724,48 @@ theorem potential_representative {y : ℝ} (hy : y ∈ Set.Icc (0:ℝ) 2) :
   rw [max_eq_right (by linarith only [hy.2]), min_eq_right (by linarith only [hy.1])]
   ring
 
-/-- A continuous representative on the real line. Only the interval
-from zero through twice β is sampled by Wilson configurations. -/
-def radial (β : ℝ) (p : Plaquette 4 n) : C(ℝ,ℝ) where
-  toFun x := action β p (representative (x/β))
+/-- The energy coordinate starts at zero. Only its right germ enters
+the Taylor polynomial, independently of the continuous extension. -/
+def logProfile (W : C(Field n,ℝ)) (hW : ∀ V, 0 < W V) (β : ℝ)
+    (p : Plaquette 4 n) : C(ℝ,ℝ) where
+  toFun x := log (marginal W p 1) - log (marginal W p (representative (x/β)))
   continuous_toFun := by
     apply continuous_const.sub
-    exact ((mass β p).continuous.comp (continuous_representative.comp
-      (continuous_id.div_const β))).log (fun _ => (mass_pos ..).ne')
+    exact ((marginal W p).continuous.comp (continuous_representative.comp
+      (continuous_id.div_const β))).log (fun _ => (marginal_pos W hW p _).ne')
+
+theorem logProfile_loop (W : C(Field n,ℝ)) (hW : ∀ V, 0 < W V)
+    (hG : ∀ (A : Site 4 n → SU2) V, W (gaugeAct A V) = W V)
+    {β : ℝ} (hβ : β ≠ 0) (p : Plaquette 4 n) (V : Field n) :
+    logProfile W hW β p (β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V) =
+      log (marginal W p 1) - log (marginal W p (loop p V)) := by
+  rw [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+  have he := potential_representative (potential_bounds (loop p V))
+  simp only [Thermal.potential_eq,scalar_eq_quaternion_re,sub_right_inj] at he
+  obtain ⟨a,ha⟩ := conjugate_of_real_part _ _ he
+  change _ - log (marginal W p (representative (β*potential (loop p V)/β))) = _
+  rw [mul_div_cancel_left₀ _ hβ]
+  rw [Thermal.potential_eq,scalar_eq_quaternion_re]
+  rw [ha,marginal_conjugate W hG]
+
+def fourthTaylor (f : C(ℝ,ℝ)) : C(ℝ,ℝ) where
+  toFun x := taylorWithinEval f 4 (Set.Ici 0) 0 x
+  continuous_toFun := by
+    simp only [taylorWithinEval_succ,taylor_within_zero_eval]
+    fun_prop
+
+def score (W : C(Field n,ℝ)) (hW : ∀ V, 0 < W V) (β : ℝ) (p : Plaquette 4 n) :=
+  let f := logProfile W hW β p
+  f - fourthTaylor f
+
+@[simp] theorem score_zero (W : C(Field n,ℝ)) (hW : ∀ V, 0 < W V)
+    (β : ℝ) (p : Plaquette 4 n) : score W hW β p 0 = 0 := by
+  simp [score,fourthTaylor,taylorWithinEval_succ,taylor_within_zero_eval]
+
+/-- A continuous representative on the real line. Only the interval
+from zero through twice β is sampled by Wilson configurations. -/
+def radial (β : ℝ) (p : Plaquette 4 n) : C(ℝ,ℝ) :=
+  logProfile _ (coupled_pos β) β p
 
 theorem radial_loop {β : ℝ} (hβ : β ≠ 0) (p : Plaquette 4 n) (V : Field n) :
     radial β p (β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p V) = action β p (loop p V) := by

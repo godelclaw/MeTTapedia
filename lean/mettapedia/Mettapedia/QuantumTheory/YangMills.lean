@@ -402,4 +402,10 @@ import Mettapedia.QuantumTheory.YangMills.WilsonStationaryExterior
 import Mettapedia.QuantumTheory.YangMills.WilsonUnmarkedMotion
 import Mettapedia.QuantumTheory.YangMills.WilsonCubeCompetition
 import Mettapedia.QuantumTheory.YangMills.WilsonSixFace
+import Mettapedia.QuantumTheory.YangMills.WilsonRepeatedExtraction
+import Mettapedia.QuantumTheory.YangMills.WilsonRadialTilt
+import Mettapedia.QuantumTheory.YangMills.WilsonMixedExtraction
+import Mettapedia.QuantumTheory.YangMills.WilsonRegeneratedCost
+import Mettapedia.QuantumTheory.YangMills.WilsonSharedDefect
+import Mettapedia.QuantumTheory.YangMills.WilsonRegeneratedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
