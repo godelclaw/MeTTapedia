@@ -136,6 +136,65 @@ At the endpoint any two distinct prescribed zeros in the same cell bring the tot
 
 To exclude four, first observe that every nontrivial centered u has a nonzero test against some centered v. Otherwise restrict f·u to a cell where u is nonzero somewhere. The zero self-test forces at least one zero, leaving at most three points. Yet the tests against all bit residuals imply order at least two for this restriction, requiring four points. Now if any cell has four points, the sum of min(k − 1, 2) is strictly below M/2. This suffices for the meeting argument, since two tests can count a cell at most twice. The rank drops to at most one and every cell has at most two points, a contradiction.
 
+### A sharp bound of 24 parallel cubes
+
+At **equality** w = 3M/2 over the ternary field, the support has a product description. Choose one of at most 24 branches, then choose at least m − 4 bits freely. Each physical coordinate either reads a function of the branch alone or copies one of the free bits, possibly complemented. Every free bit is read directly somewhere. The branches are disjoint and the free reads are identical across branches. Both bounds are sharp, even for indicators.
+
+For arbitrary weights in a commutative semiring, multiply two expressions.
+
+1. For each branch multiply the weights of its branch-dependent coordinates, then sum the products.
+2. For each free label multiply its literal weights separately for each of the two values, then add. Multiply these sums across labels.
+
+This includes hard evidence, missing observations and arbitrary independent biases. See `ParallelCubes.weighted`. The cost given this description is linear in the number of coordinates. Enumerating all witnesses can still cost exponentially more. Extracting a description from an arbitrary input formula is a separate problem.
+
+**Proof status.** Lean proves the reduction to at most eight active signs, and the deduction of the 24-branch bound from that finite case (`Spin.Quadratic.classify`, `DegreeLE.endpoint_cubes`). The finite hypothesis `Spin.ThroughEight` is explicit. The following complete computational proof uses Python for that check. The quadratic equations, the count of distinct columns, and the sharp example below also use finite computations.
+
+### Why large quadratic interactions disappear at equality
+
+When n ≥ m + 2, enlarge the affine projection to exactly m + 2 coordinates. Multiplying its marginal by parity gives a polynomial q of degree at most two, nonzero on exactly 3/8 of its inputs. To study q, change bits to signs sᵢ = 1 + xᵢ in the ternary field. Adjoin a reference sign s₀ and replace each linear term in sᵢ by a term in s₀sᵢ. Fixing s₀ = 1 recovers the original polynomial. Simultaneous reversal of all signs preserves its values. Its graph now has an edge for each nonzero pair coefficient. Call a sign active if it meets an edge.
+
+**Quadratic classification.** Let q = c + ∑ᵢ<ⱼ aᵢⱼsᵢsⱼ have nonzero density at most 3/8 and positive weight. Its density is at least 1/4, with at most four active signs at that minimum. With at least seven active signs, exactly one of the following shapes occurs.
+
+* On identifying two active signs up to sign, q vanishes identically. Thus q = (sᵢ − εsⱼ)L, with ε = ±1 and L linear in the signs other than i. Each other active sign joins both i and j, and no two of those others are adjacent.
+* The graph on active signs is a clique whose edge signs can be made equal by switching individual sign coordinates. Completing the square gives a nonzero multiple of 1 − L² for a signed sum L of all the active signs.
+
+Neither shape can attain either endpoint with seven or more active signs. In the first case the density is half the probability that L is nonzero. In the second it is the probability that L is zero. For t nonzero summands the zero probability is (2ᵗ + 2(−1)ᵗ)/(3·2ᵗ), strictly between 1/4 and 3/8 when t ≥ 5. This formula also forces the constant term after completing the square, since nonvanishing at L² = 1 would give density above 3/8.
+
+**Induction.** Assume at least nine active signs and no vanishing contraction. For *each* pair i,j take the lighter contraction sᵢ = ±sⱼ. The two densities average to the original density. The induction hypothesis applies to the lighter one.
+
+1. Every active sign outside the pair stays active in the lighter contraction. Otherwise such a sign becomes a leaf joined only to j in the other contraction. Flipping the leaf changes the value everywhere, so the other density is at least 1/2. Consequently the lighter contraction has density exactly 1/4 and uses at most four signs. The other has density exactly 1/2, hence every leaf flip interchanges zero and nonzero. At a zero, flipping any two of these leaves gives another zero. Their separate changes must be opposite since they have no mutual edge. There can be at most two such leaves. This accounts for at most 4 + 2 + 2 active signs, a contradiction.
+2. Delete i,j entirely. The remaining graph is unchanged by contraction. By induction it comes from one of the two shapes by removing at most one active vertex. Call a vertex with at least three neighbors a hub. Every such deletion leaves a hub, every hub sees every nonhub, and each hub has at least five neighbors. If all remaining vertices are hubs, the graph is a clique with constant triangle sign product.
+3. The full graph has at least three hubs, since deleting any two vertices leaves one. Every hub sees every nonhub by choosing a deletion retaining the hub, three neighbors and the nonhub. Thus no nonhub can exist. The same retention argument gives every hub at least five neighbors, so after any deletion all survivors are still hubs. Every two triangles survive together in some deletion. Hence the graph is complete with constant triangle sign product. Switching signs using the edges at a fixed vertex makes all edges equal.
+
+**Finite proof.** Start with the only light one-sign polynomial, zero. For each representative p on k signs, check every i and every ternary vector u of length k in
+
+    q = p + (s_new − sᵢ) ∑ⱼ uⱼ sⱼ.
+
+These are precisely the extensions with contraction p along s_new = sᵢ. One of the two contractions of any child is light. Relabeling and switching signs carries that contraction to a representative, and switching the new sign if needed gives the displayed form. Overall scaling by ±1 is harmless. Thus the recursion covers every case, including isolated vertices. When a table is dropped as equivalent the program checks an explicit signed permutation and scale against every coefficient. Failure to find a symmetry could only add redundant work.
+
+The enumeration through eight signs tests 435,072 extensions. The numbers of representatives at sizes two through eight, including isolated signs and zero, are 1, 2, 5, 11, 19, 22, 25. With all signs active there are two endpoint classes at four signs, four at five signs, five at six signs, and none elsewhere. At seven and eight the code checks the stated alternatives directly. See `spins.py` and `check_spins.py`.
+
+### Returning to physical coordinates
+
+At equality at most six signs are active. Fix the reference and keep the active ordinary bits. On these t ≤ 6 bits there are 3·2ᵗ/8 ≤ 24 possible choices, independent of all remaining projected bits. An affine Boolean read on this product with a nonzero slope on a free bit must be a literal of that bit. Its two values already exhaust the Boolean alphabet, and the slope fixes their order. This proves the branch description. If n = m + 1 the projected affine function is nonzero with probability 3/4, so it uses at most three bits by the ternary residue count. Still smaller dimensions are impossible.
+
+Two more conclusions follow from the finite classification.
+
+* Up to constants and complementation there are at most **12 distinct branch-dependent physical columns**. On each small support the program enumerates every nonzero slope vector up to sign, keeps those with exactly two values, and counts the induced bipartitions. This allows both an isolated reference sign and every possible active reference. For n = m + 1 append a coordinate pinned to zero. This preserves weight and order and gives the required m + 2 coordinates. Discard the pinned coordinate after applying the result.
+* Throughout 0 < w ≤ 3M/2 the support is cut out by **quadratic equations** on the original bits. The two large shapes give sᵢ = −εsⱼ and L² = 1, or L = 0, respectively. For small shapes, eliminate all degree-at-most-two monomials restricted to the support, retaining their evaluations on the entire cube. Each point outside is excluded by a resulting polynomial vanishing on the support. Restricting the reference sign preserves the description. Add the affine recovery equations. A projected affine inequation L ≠ 0 is equivalent to L² = 1.
+
+### Why the bound is sharp
+
+Take the symmetric conference matrix C with zero diagonal and upper triangle `--+--++-+----++` in row order, writing ± for ±1. It satisfies C² = 5I. Over the ternary field the words (s,Cs) have weight enumerator 1 + 264z⁶ + 440z⁹ + 24z¹². This is the extended ternary Golay code by the [classification of the Golay codes, Theorem 1.1](https://aeb.win.tue.nl/2WF02/Witt.pdf).
+
+Take only the 24 full-weight words, reading +1 as bit zero and −1 as bit one. For each of the 64 sign inputs the identity
+
+    ∏ᵢ (Cs)ᵢ = ∑ᵢ<ⱼ Cᵢⱼ sᵢ sⱼ
+
+holds in the ternary field. The left side is zero precisely at a missing input. After signing the indicator by parity and projecting onto the first six bits, the resulting mass is the product of those input signs times this quadratic. The other six coordinates are affine reads on its support. Thus the order is at least four, or equivalently the indicator has degree at most eight. Degree seven would require at least 32 points. Here M = 16 and w = 24.
+
+The twelve columns are balanced and mutually orthogonal as real sign vectors. No two columns are copies up to complementation. A free label in a parallel decomposition would therefore flip exactly one coordinate. But distinct words have distance at least six. All 24 branches are necessary, and twelve distinct columns are attained.
+
 ## Exact weights at fixed rank
 
 Keep n and the row rank r fixed, and vary the system and target. Let M = 2^max(n − 2r, 0). For positive rank the first three distinct **positive** numbers of solutions are
@@ -367,7 +426,11 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_order.py` compares `read_order.py` with direct sets of suffixes and a subset recurrence minimizing over all permutations. It checks 294,383 cuts on 289 instances, including signed columns, even and odd repetitions, pins, free labels and infeasible targets. The optimum histogram is {0: 6, 1: 1, 2: 2, 3: 171, 4: 99, 6: 10}. Another 6,144 cuts test eight cyclic groups. On 366 wires in the triplicate family the grouped maximum is six and the split cut has 5·2¹¹⁸ live states. These last numbers come from subset-sum distributions.
 
-* `python3 -B check_endpoint.py` enumerates 53,600 ternary Boolean indicators at the endpoint through six bits and 12,736 signed tables modulo scaling for (n,m) = (4,2) and (5,3). It checks 474,168 pivots, 158,816 with triples. The affine dimension reaches m + 2 for 30,240 indicators and 11,056 signed tables. Elimination on monomials finds that quadratic equations suffice in every tested case. The general endpoint theorem gives a quadratic **inequation**, which by itself gives an equation of degree four.
+* `python3 -B check_endpoint.py` enumerates 53,600 ternary Boolean indicators at the endpoint through six bits and 12,736 signed tables modulo scaling for (n,m) = (4,2) and (5,3). It checks 474,168 pivots, 158,816 with triples. The affine dimension reaches m + 2 for 30,240 indicators and 11,056 signed tables. Elimination on monomials finds that quadratic equations suffice in every tested case. The affine projection alone gives a quadratic **inequation**, which by itself gives an equation of degree four.
+
+* `python3 -B check_spins.py` executes the finite proof above, comparing packed ternary arithmetic with direct evaluation for every linear mask and every representative. It tests the weight of each surviving extension independently. It also checks quadratic closure and counts the affine reads for each active endpoint representative.
+
+* `python3 -B check_golay.py` verifies the matrix identity, enumerator, polynomial identity, pair distances and absence of copy pairs in the sharp example. It independently computes indicator degree eight by Möbius inversion on all 4,096 inputs.
 
 ## Context and attribution
 
@@ -380,7 +443,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.BranchWeights
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
