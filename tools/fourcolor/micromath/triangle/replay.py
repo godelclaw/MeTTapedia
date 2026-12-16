@@ -18,6 +18,17 @@ LAWS = (
     "diagram-split-projection",
     "diagram-triangle-restriction",
     "diagram-triangle-repair",
+    "color-avoid-three",
+    "diagram-triangle-lift",
+    "diagram-triangle-contract",
+    "trace-turn-type",
+    "trace-turn-palette",
+    "trace-turn-closed",
+    "diagram-turn-good",
+    "diagram-turn-contract",
+    "diagram-turn-by",
+    "diagram-guard-repair",
+    "diagram-triangle-guard",
 )
 
 

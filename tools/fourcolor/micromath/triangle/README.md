@@ -5,11 +5,11 @@ A colouring that works in one exterior may be useless in another.
 Even within one exterior, the final boundary colours can differ from
 the initial ones.
 
-The Micromath theorem `diagram-triangle-repair` takes goodness of one
-split trace on the larger disk as a premise and derives goodness of the
-merged trace on the smaller disk. Its proof constructs the smaller
-colouring. It assumes neither a projection of extensions nor a matching
-on the larger ring.
+The Micromath theorem `diagram-triangle-guard` transfers a repair
+between **marked** disks. If the larger disk has no bad contracted
+colouring in its chosen palette order, the smaller disk has none in
+its own order. The proof carries the entire exterior family through
+the change of boundary. It works for all graph sizes.
 
 ## Geometric input
 
@@ -79,9 +79,53 @@ The condition p ≠ q is essential. For example the path coloured
 on xy. Knowing only that each of the two differences can be nonzero
 loses precisely this constraint.
 
+## How to lift a contracted input
+
+A mark on an edge asks that its ends have equal colours. All unmarked
+edges ask that their ends differ. These constraints apply to inputs.
+A successful output must be proper on **every** edge.
+
+To lift an input, also require a left inverse of h on H vertices.
+The image misses z, which belongs to K. The old chord xy exists
+and is unmarked. Fix a third vertex w of H. Every K edge has
+endpoints in K. Away from z it pulls back under the inverse to an
+H edge with exactly the same mark status. Every edge at z is
+unmarked and its other end is among h(x), h(y), h(w).
+
+Copy the original assignment along the inverse. Give z any colour
+missing at x, y, w. This defines a single assignment even when
+some of those colours agree. The new differences a and b are nonzero.
+They differ because x and y differed. Their sum recovers the old
+difference and the rest of the ordered trace is unchanged.
+`diagram-triangle-contract` uses that assignment to call the larger
+repair once, then applies the four steps above.
+
+Two further changes of representation are needed.
+
+* **Palette order.** On a valid disk, `diagram-guard-repair` equates
+  absence of `encodingColorCandidates` with positive repair for every
+  contracted assignment having a valid trace. A bad input could be
+  normalized in the chosen order by the stock normalization theorem.
+  Conversely a normalized bad candidate would itself violate repair.
+* **Cyclic origin.** Rotate an entire closed family and use the same
+  permutation on every position. Relabelling commutes with rotation.
+  Transport the matching, then every permitted switch. The successful
+  colouring on the rotated disk is already a colouring on the same
+  graph. Inverting the rotation recovers its original trace.
+  `diagram-turn-by` iterates this argument by natural induction.
+
+In `diagram-triangle-guard` the X chart is unchanged. The Y argument is
+`(((oldData,oldOrder),(newData,newOrder)),((i,j),(inverse,w)))`.
+Each data record uses the stock structural, naming, layout, code and
+contract fields. The two valid codes must decode to H and K. Rotate
+the stored H ring left by i to obtain the chart ring, and rotate the
+chart K ring left by j to obtain the stored K ring. With this geometry
+and the decoded marks, the only repair premise is absence of bad
+candidates for K. The conclusion excludes bad candidates for H.
+
 ## Scope of verification
 
-These are six fresh builds from the finitary axioms in
+These are seventeen fresh builds from the finitary axioms in
 [Mirek Olšák's Micromath](https://git.olsak.net/mirek/Micromath/src/commit/a0be60c64bb4f63d30dc090b81d2820c3cb2d764).
 Each count includes its prerequisites. They overlap.
 
@@ -91,8 +135,19 @@ Each count includes its prerequisites. They overlap.
 | trace-split-size | 307,462 |
 | trace-split-palette | 365,760 |
 | diagram-split-projection | 820,036 |
-| diagram-triangle-restriction | 308,413 |
-| diagram-triangle-repair | 872,814 |
+| diagram-triangle-restriction | 308,536 |
+| diagram-triangle-repair | 872,937 |
+| color-avoid-three | 62,466 |
+| diagram-triangle-lift | 361,653 |
+| diagram-triangle-contract | 947,148 |
+| trace-turn-type | 498,951 |
+| trace-turn-palette | 508,796 |
+| trace-turn-closed | 693,022 |
+| diagram-turn-good | 724,277 |
+| diagram-turn-contract | 728,484 |
+| diagram-turn-by | 795,786 |
+| diagram-guard-repair | 598,291 |
+| diagram-triangle-guard | 1,348,752 |
 
 Both unmodified checkers accepted every proof and rejected each
 when the consequent was replaced by false. The [receipt](receipt.json)
@@ -102,11 +157,11 @@ catalogue and does no search over smaller repair moves.
 
 The [ordered disk comparisons](../embedded/hinge_disks.py) check
 the geometry separately. In the stock pair cf027 and cf035 the
-rings have to start at vertex 5 for this chart. The other three
-comparisons also reverse the direction of one ring. These changes
-are legitimate ways to describe the geometry. Applying the theorem
-to particular encoded guards requires proofs about their actual
-order, the contracted input and palette normalisation. The
+two shifts are 3 and 7. Both disks use the single mark 0–1.
+These concrete alignments are checked by a program. Instantiating
+the theorem on the actual encoded lists still calls for a kernel
+proof of those graph, mark and ring facts. The other three pairs
+also reverse one ring, which needs separate transport. The
 [complete proof experiment](../full/) still checks projected moves
 individually. None of the counts above is an instruction saving
 in that stream.
@@ -116,7 +171,7 @@ in that stream.
 Use two source directories, with the stock binaries built separately.
 The producer patch is against the exact revision below. It changes
 challenge definitions, proof generation and the challenge inventory.
-All four additional include files belong in the producer. No checker
+All seven additional include files belong in the producer. No checker
 or axiom change is required. From this directory run
 
 ```sh
@@ -137,6 +192,6 @@ python3 replay.py "$work/stock" "$work/theory"
 The two checkers receive the same bytes. The replay compares the
 original 43 axiom declarations, counts instructions from the UMP
 encoding and verifies the recorded digests. The additional test
-`tools/proof-dev.py --no-build --mode verify four-color-finitary diagram-triangle-restriction diagram-triangle-repair`
+`tools/proof-dev.py --no-build --mode verify four-color-finitary diagram-triangle-guard diagram-triangle-contract diagram-turn-by diagram-guard-repair`
 in a producer tree with the checker targets built exercises saved
 theory reuse. The broad upstream test suite is separate.

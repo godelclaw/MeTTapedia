@@ -39,20 +39,119 @@
       "both_rejected_false_consequent": true
     },
     "diagram-triangle-restriction": {
-      "instructions": 308413,
-      "bytes": 3049965,
+      "instructions": 308536,
+      "bytes": 3051200,
       "challenge_sha256": "e347c9470dfde4b1f3c9de8efda9da3dbd7cf1cc95b8de6008565b6b69bc0c78",
-      "proof_sha256": "c2aee57be8b52077f77be9ad82fa815cbd449952bfafc8d95f6d8bb3b50d5197",
+      "proof_sha256": "6f31d6f1cc84246a11105c17556fbaee120f7b362494918f9d7693a22549c4f4",
       "statement_sha256": "c35d841746eb362c41f747f5d552d218d91733485c21f0bcb87b70a78f13e506",
       "both_accepted": true,
       "both_rejected_false_consequent": true
     },
     "diagram-triangle-repair": {
-      "instructions": 872814,
-      "bytes": 8779189,
+      "instructions": 872937,
+      "bytes": 8780424,
       "challenge_sha256": "567963ca0f74c2a7a4b573666f04977e779453fb19653b63bcb1362cf7f172f1",
-      "proof_sha256": "4a0f6768cf9221624284fd6e5c5bffcdc500b2cbf54f99211c99b1a6fee63ff6",
+      "proof_sha256": "9e51412eddeb1f6ced91edb1f45ce7b2f228af966e34a3fe32fbf52e269bb6e1",
       "statement_sha256": "148f829dc29ab8473ebabe0c505aeb99da7cd75499c870cda945284fe2ba8be4",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "color-avoid-three": {
+      "instructions": 62466,
+      "bytes": 588171,
+      "challenge_sha256": "4e75c09973e6df6ff08163d4bbf334605fe62b4138fab188b471ec1c51e3b218",
+      "proof_sha256": "449a6d8000f016d11958fee085d6e8c7ff8c79f8e7090b79e25ddab629af2bb0",
+      "statement_sha256": "55fc10461508200c152a72833a769bd16c239061f2443cbe0ceb9a304e92f99b",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-triangle-lift": {
+      "instructions": 361653,
+      "bytes": 3591759,
+      "challenge_sha256": "de432924b60b9e2da26aae4f0d62bbdfe697f55cd8167978c57c05953295fb2e",
+      "proof_sha256": "b76099ad980d60cf71c6bfdb96d33c4212b9e69a7c015d50e3b780ab1af6ba6c",
+      "statement_sha256": "15d504c90418b35bc64a0eb19a4899d9258db4e2d31538980f87794165db1992",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-triangle-contract": {
+      "instructions": 947148,
+      "bytes": 9531212,
+      "challenge_sha256": "95942ee98dee6fe0c05661291b53f8a32324c3ee687b8dc2d963a1dcf8dc54f6",
+      "proof_sha256": "5dc3e236952d7c50ef88f6abc79481d11de5f4f182a127dd698ae881c7b21b22",
+      "statement_sha256": "2dd0428e5bfbd5a10570843260ec3b6f1fadf35abef4cf5ded572ea44cebb85d",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "trace-turn-type": {
+      "instructions": 498951,
+      "bytes": 4977849,
+      "challenge_sha256": "5aabcaaa1139d34811c8cff855cae57c282103012dd5fee5fad7a1c912497685",
+      "proof_sha256": "d2f2326a3131e715fee31f6fad8d1998f4d8bf59b911e27a240f94ecb22e69b7",
+      "statement_sha256": "806fd3cd12e2b6b61a2235f64b91516c6f811b337202f1e8848f70445bf6fa3e",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "trace-turn-palette": {
+      "instructions": 508796,
+      "bytes": 5077499,
+      "challenge_sha256": "3b2b3306417e3a28be9a1d8be12d669497e9182e10959694d3a3a4247039099b",
+      "proof_sha256": "1fdebbb2e293241332d9defa2e9c5e3fdca367c2013a0699b488a36d8dca0e4d",
+      "statement_sha256": "8d285c3f9004e8bb660eb72e4728a89057819ebfb779c191e98168a713987ba7",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "trace-turn-closed": {
+      "instructions": 693022,
+      "bytes": 6942833,
+      "challenge_sha256": "02b990f59bd885d0ec425b9e4501b0173fffc397d9b1070bf17d3ee06526baef",
+      "proof_sha256": "a240ef0a03f09c11bf7a2a4892c2a238c722a21a4dbac475b3a18c735186ba19",
+      "statement_sha256": "c2651b410cf62af53418d265b75a30d861d8488fb68581ebb485c9148e9e158b",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-turn-good": {
+      "instructions": 724277,
+      "bytes": 7259083,
+      "challenge_sha256": "8c4a919d0cbf7fbd5865f95212071ee8fed3a087c50cf9251299ecdc3b2a5c56",
+      "proof_sha256": "b85ba9685d2cae1970c93698bfda5d0ca3c84a8f8b3637fb944c0e6e710fd058",
+      "statement_sha256": "7bc49dffc1e521beeb968a496e6f7e694644b82c36c449b2472cd5cb7f929bd2",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-turn-contract": {
+      "instructions": 728484,
+      "bytes": 7301856,
+      "challenge_sha256": "7950ce4dde2e51182bc2db1dfb2ba56afd2c1f60ba538b7d8af7752b6a3d8bbd",
+      "proof_sha256": "c3041f20cb9f01f809b76480426893c5edf77bcb1c5723c3dda4f993ebfc5386",
+      "statement_sha256": "4d118167f5716523a362683e9aaab237dc6c047927c6cd315ad62e33707608b3",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-turn-by": {
+      "instructions": 795786,
+      "bytes": 7995820,
+      "challenge_sha256": "a80f2e411f1abb1ee95034f5dc99ab1e1badf52722568629686947a30804749d",
+      "proof_sha256": "d6e02e821aa3e410fd3c729209caddcfa32df2052850a8cdf664c2f367279369",
+      "statement_sha256": "cb6ddbd52dba37e0e0bd736f5d65bcbba169121748e0046891d27818d4eab43f",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-guard-repair": {
+      "instructions": 598291,
+      "bytes": 5998041,
+      "challenge_sha256": "29252d0aa8b4f9a248baea289bc3876732e30381338512d3aaf01a5288f6b3ee",
+      "proof_sha256": "15299b010c0c08b56bde486eb9f80db91fa401c6cdae1f2b74e280a7e2cf53e1",
+      "statement_sha256": "398fdd069d05d93c24b00f62f5b4df4fd6b822369ccad107765fd395b83c57a2",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-triangle-guard": {
+      "instructions": 1348752,
+      "bytes": 13621334,
+      "challenge_sha256": "b25cb9a9b5e9c2717d9b3152b9aa3c3906fc72d47c97d49712dec7bcc5946937",
+      "proof_sha256": "066f8b7dda11199a968358662df76d8228ca4e1154920627bd25527480864d0c",
+      "statement_sha256": "0bec3acea10a7b4a6343f4783bac9ec464ab8bd0207ec746964156e7b5180956",
       "both_accepted": true,
       "both_rejected_false_consequent": true
     }

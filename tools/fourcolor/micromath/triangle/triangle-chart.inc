@@ -6,6 +6,8 @@ typedef struct {
   Symbol H,K,D,x,y,z,h,r,v,hx,hy,R,S,d,e,a,b,t,cons,xor,len,at,clamp,bc;
   Symbol guard,k,f;
   Theorem chart,zip,colour;
+  Theorem (*oldEntry)(void*,Symbol,Theorem);
+  void *entries;
 } TriangleChart;
 static void chart_prepare(DefinitionState*s,bool repair){
   if(repair){
@@ -55,7 +57,8 @@ static Theorem tc_tail_at(Symbol i,Symbol g,void *data){
     move_set(i,idx,logic_eq_symmetry(list(s,"list-length-normalized",r,Y,g))));
   Theorem right=apply(fact(s,"boundary-color-value",pair(v,j->k),i,g),
     move_set(i,other,logic_eq_symmetry(list(s,"list-length-normalized",v,Y,g))));
-  Theorem read=function_list_entry(s,j->f,term(j->at,unary(norm,r),i),sc_left(row));
+  Symbol x=term(j->at,unary(norm,r),i);
+  Theorem read=j->oldEntry?j->oldEntry(j->entries,x,sc_left(row)):function_list_entry(s,j->f,x,sc_left(row));
   Theorem same=chain(read,sc_under(sc_right(row),j->at,j->k,true));
   return chain(chain(left,fol_object_congruence(same,unary(j->clamp,B))),logic_eq_symmetry(right));
 }
@@ -94,7 +97,13 @@ static Theorem tc_binary(Symbol op,Theorem left,Theorem right){
   return chain(sc_under(left,op,b,false),sc_under(right,op,a,true));
 }
 
-static Theorem tc_pinch(TriangleChart*j,Theorem hits,Theorem different,Theorem*apart){
+/* The whole suffix is read once from the same labelled graph.
+ * Export the two new differences and the equality for the old trace. */
+typedef struct {Symbol a,b,t;Theorem readX,readY,big,small;} TrianglePrefix;
+static Theorem tc_read(TriangleChart*j,Symbol u,Theorem member){
+  return j->oldEntry?j->oldEntry(j->entries,u,member):function_list_entry(j->s,j->f,u,member);
+}
+static TrianglePrefix tc_prefix(TriangleChart*j){
   DefinitionState*s=j->s;Symbol g=j->guard,B=context.Bvar0,tr=require_color_trace(s),
     path=require_color_path_trace(s),xo=j->xor,c=j->cons;
   Symbol Xc=tc_colour(j,j->k,j->hx),Yc=tc_colour(j,j->k,j->hy),Zc=tc_colour(j,j->k,j->z);
@@ -104,8 +113,8 @@ static Theorem tc_pinch(TriangleChart*j,Theorem hits,Theorem different,Theorem*a
   Theorem cz=chain(tc_cons(j,j->z,ys,j->k),sc_under(cy,c,Zc,true));
   Theorem large=chain(tc_cons(j,j->hx,zs,j->k),sc_under(cz,c,Xc,true));
   Theorem ends=sc_left(sc_right(sc_right(j->chart)));
-  Theorem readX=fol_object_congruence(function_list_entry(s,j->f,j->x,sc_left(ends)),unary(j->clamp,B));
-  Theorem readY=fol_object_congruence(function_list_entry(s,j->f,j->y,sc_right(ends)),unary(j->clamp,B));
+  Theorem readX=fol_object_congruence(tc_read(j,j->x,sc_left(ends)),unary(j->clamp,B));
+  Theorem readY=fol_object_congruence(tc_read(j,j->y,sc_right(ends)),unary(j->clamp,B));
   Theorem sy=chain(tc_cons(j,j->y,j->r,j->f),tc_binary(c,readY,tc_tail(j)));
   Theorem small=chain(tc_cons(j,j->x,term(c,j->y,j->r),j->f),tc_binary(c,readX,sy));
   Symbol word=require_is_color_word(s);
@@ -113,13 +122,29 @@ static Theorem tc_pinch(TriangleChart*j,Theorem hits,Theorem different,Theorem*a
   Theorem wo=sc_left(fact(s,"boundary-color-word",j->R,j->f,g));
   Theorem full=rewrite(wc,fol_object_congruence(large,unary(word,B)));
   Theorem shortWord=rewrite(wo,fol_object_congruence(small,unary(word,B)));
-  Theorem same=chain(logic_eq_symmetry(hits),tc_trace(j,j->S,j->e,j->k));
+  Theorem same=tc_trace(j,j->S,j->e,j->k);
   same=chain(chain(same,fol_object_congruence(large,unary(tr,B))),sc_cycle(s,Xc,v,full));
   Theorem zHead=list(s,"list-head-or-cons",pair(Zc,u),Xc,g),yHead=list(s,"list-head-or-cons",pair(Yc,r),Xc,g);
   Theorem start=sc_under(zHead,xo,Xc,true),next=sc_under(yHead,xo,Zc,true);
   Theorem end=chain(fact(s,"color-path-trace-cons",pair(Zc,u),Xc,g),sc_under(next,c,term(path,u,Xc),false));
   same=chain(same,tc_binary(c,start,end));
-  Symbol i=term(xo,Xc,Zc),k=term(xo,Zc,Yc),t=term(path,u,Xc),first=term(c,j->b,j->t),last=term(c,k,t);
+  Symbol i=term(xo,Xc,Zc),k=term(xo,Zc,Yc),t=term(path,u,Xc);
+  Theorem sum=fact(s,"color-xor-associative",pair(Xc,Zc),k,g);
+  Theorem fix=color_fixed(s,Yc,truth(g,four_color_member(s,term(j->at,j->k,j->hy))));
+  Theorem cancellation=chain(fact(s,"color-xor-cancel",Zc,Yc,g),fix);
+  sum=chain(sum,sc_under(cancellation,xo,Xc,true));
+  Theorem newEdge=chain(sc_under(yHead,xo,Xc,true),logic_eq_symmetry(sum));
+  Theorem before=chain(tc_trace(j,j->R,j->d,j->f),fol_object_congruence(small,unary(tr,B)));
+  before=chain(before,sc_cycle(s,Xc,u,shortWord));
+  before=chain(before,sc_under(newEdge,c,t,false));
+  return (TrianglePrefix){i,k,t,readX,readY,same,before};
+}
+static Theorem tc_pinch(TriangleChart*j,Theorem hits,Theorem different,Theorem*apart){
+  TrianglePrefix p=tc_prefix(j);
+  DefinitionState*s=j->s;Symbol g=j->guard,B=context.Bvar0,xo=j->xor,c=j->cons;
+  Symbol Zc=tc_colour(j,j->k,j->z),Yc=tc_colour(j,j->k,j->hy);
+  Symbol i=p.a,k=p.b,t=p.t,first=term(c,j->b,j->t),last=term(c,k,t);
+  Theorem same=chain(logic_eq_symmetry(hits),p.big);
   Theorem parts=rewrite(same,list(s,"list-cons-equality",pair(j->a,first),pair(i,last),g));
   Theorem second=chain(logic_eq_symmetry(list_identity(s,first,list(s,"list-cons-valid",j->b,j->t,g))),sc_right(parts));
   second=chain(second,list_identity(s,last,list(s,"list-cons-valid",k,t,g)));
@@ -130,17 +155,11 @@ static Theorem tc_pinch(TriangleChart*j,Theorem hits,Theorem different,Theorem*a
   merge=chain(chain(logic_weaken(h,sc_left(parts)),merge),logic_eq_symmetry(logic_weaken(h,sc_left(tails))));
   *apart=reject(eq,contradict(merge,logic_weaken(h,different),boolean.False));
   Theorem sum=tc_binary(xo,sc_left(parts),sc_left(tails));
-  sum=chain(sum,fact(s,"color-xor-associative",pair(Xc,Zc),k,g));
-  Theorem fix=color_fixed(s,Yc,truth(g,four_color_member(s,term(j->at,j->k,j->hy))));
-  Theorem cancellation=chain(fact(s,"color-xor-cancel",Zc,Yc,g),fix);
-  sum=chain(sum,sc_under(cancellation,xo,Xc,true));
-  Theorem newEdge=chain(sc_under(yHead,xo,Xc,true),logic_eq_symmetry(sum));
   Symbol d=term(xo,j->a,j->b);
   Theorem tail=chain(logic_eq_symmetry(list(s,"list-cons-normalized",d,t,g)),sc_under(logic_eq_symmetry(sc_right(tails)),c,d,true));
   tail=chain(tail,list(s,"list-cons-normalized",d,j->t,g));
-  Theorem before=chain(tc_trace(j,j->R,j->d,j->f),fol_object_congruence(small,unary(tr,B)));
-  before=chain(before,sc_cycle(s,Xc,u,shortWord));
-  return chain(chain(before,sc_under(newEdge,c,t,false)),tail);
+  Theorem before=chain(p.small,sc_under(logic_eq_symmetry(sum),c,t,false));
+  return chain(before,tail);
 }
 
 static Theorem tc_range(TriangleChart*j,Theorem fn,Theorem domain,Theorem image){
@@ -237,7 +256,7 @@ static Theorem tc_restrict(TriangleChart*j,Theorem input){
   return apply(fact(s,"diagram-extension-witness",j->d,pair(j->f,old),g),sc_join(valid,sc_join(proper,trace)));
 }
 
-static Theorem tc_repair(TriangleChart*j,Theorem input){
+static Theorem tc_length(TriangleChart*j){
   DefinitionState*s=j->s;Symbol g=j->guard,c=j->cons,ns=require_natural_successor(s);
   Symbol yr=term(c,j->y,j->r),yv=term(c,j->hy,j->v),zv=term(c,j->z,yv),B=context.Bvar0;
   Theorem a=list(s,"list-cons-length",j->y,j->r,g);
@@ -247,6 +266,11 @@ static Theorem tc_repair(TriangleChart*j,Theorem input){
     fol_object_congruence(logic_eq_symmetry(first),unary(ns,B)));
   Theorem same=chain(second,logic_eq_symmetry(list(s,"list-cons-length",j->x,yr,g)));
   Theorem len=chain(list(s,"list-cons-length",j->hx,zv,g),fol_object_congruence(same,unary(ns,B)));
+  return len;
+}
+static Theorem tc_repair(TriangleChart*j,Theorem input){
+  DefinitionState*s=j->s;Symbol g=j->guard;
+  Theorem len=tc_length(j);
   Theorem rule=fact(s,"diagram-split-projection",pair(j->d,j->e),Y,g);
   Symbol core=view(get_thm(rule)->y,boolean.Impl).x,all=view(view(core,boolean.And).y,boolean.And).x;
   Symbol w=fol_witness(all,false),h=both(g,split_test(all,w).x);

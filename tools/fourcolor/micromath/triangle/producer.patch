@@ -1,10 +1,11 @@
 --- a/definitions/four-color/finitary-challenges.c
 +++ b/definitions/four-color/finitary-challenges.c
-@@ -3252,0 +3253,57 @@
+@@ -3252,0 +3253,178 @@
 +/* X=((H,K),((x,y),(z,(h,(r,v))))). h names old vertices in K.
 + * The two cyclic rims start at x and h(x). Their tails are aligned
 + * by positions, with no condition on the colours of the interior. */
-+static Symbol triangle_disk(DefinitionState*s,bool repair){
++static Symbol triangle_disk(DefinitionState*s,unsigned mode){
++  bool repair=mode==1;
 +  Operations o=operations(s);
 +  Symbol at=require_graph_apply(s),edge=definition_symbol(s,"set.Upair"),cons=require_list_cons(s),
 +    len=require_list_length(s),norm=require_to_list(s),space=require_trace_space(s),
@@ -23,11 +24,131 @@
 +  const DefinitionExpr *zip=AI(IN(B,L(U(len,r))),AND(IN(u,L(D)),EQ(A(at,L(h),u),w)));
 +  const DefinitionExpr *align=AND(AND(IN(x,D),IN(y,D)),AND(EQ(U(len,r),U(len,v)),zip));
 +  const DefinitionExpr *chart=AND(AND(U(require_simple_graph(s),H),typed),AND(edges,align));
++  if(mode==2)return E(chart);
 +  const DefinitionExpr *a=P0(P0(R(Y))),*b=P1(P0(R(Y))),*t=P1(R(Y)),*big=A(cons,a,A(cons,b,t)),
 +    *small=A(cons,A(xor,a,b),t),*cols=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
 +  const DefinitionExpr *valid=repair?IN(small,U(space,U(len,P1(d)))):
 +    AND(IN(big,U(space,U(len,big))),IN(small,U(space,U(len,small))));
 +  return E(IMP(AND(chart,AND(AND(valid,cols),A(property,e,big))),A(property,d,small)));
++}
++static Symbol triangle_spare(DefinitionState*s){
++  Operations o=operations(s);Symbol clamp=require_to_four_color(s),four=require_four_colors(s);
++  const DefinitionExpr *x=U(clamp,V0),*y=U(clamp,V1),*w=U(clamp,R(Y));
++  const DefinitionExpr *avoid=AND(NOT(EQ(B,L(x))),AND(NOT(EQ(B,L(y))),NOT(EQ(B,L(w)))));
++  return E(IMP(NOT(EQ(x,y)),EA(IN(B,R(four)),avoid)));
++}
++/* Y=((marksH,marksK),((inverse,w),f)). Old assignments need not be
++ * injective or normalized. Only graph incidences carry constraints. */
++static Symbol triangle_input(DefinitionState*s,unsigned mode){
++  Operations o=operations(s);
++  Symbol at=require_graph_apply(s),edge=definition_symbol(s,"set.Upair"),cons=require_list_cons(s),
++    trace=require_diagram_trace(s),col=require_graph_contract_coloring(s),len=require_list_length(s),
++    space=require_trace_space(s),good=require_diagram_good_at_trace(s);
++  const DefinitionExpr *H=P0(V0),*K=P1(V0),*x=P0(P0(V1)),*y=P1(P0(V1)),*z=P0(P1(V1)),
++    *h=P0(P1(P1(V1))),*tails=P1(P1(P1(V1))),*r=P0(tails),*v=P1(tails);
++  const DefinitionExpr *p=P0(R(Y)),*q=P1(R(Y)),*m=P0(p),*n=P1(p),*inv=P0(q),*f=P1(q);
++  const DefinitionExpr *a0=P0(p),*b0=P1(p),*a1=P1(P1(P1(P0(a0)))),*b1=P1(P1(P1(P0(b0))));
++  Symbol marks=mode==2?four_color_encoding_require(s,AD_CONTRACT_SET):0;
++  m=mode==2?U(marks,P1(a1)):m;
++  n=mode==2?U(marks,P1(b1)):n;
++  inv=mode==2?P1(q):inv;
++  const DefinitionExpr *inverse=P0(inv),*w=P1(inv);
++  const DefinitionExpr *D=P0(H),*S=P0(K),*hx=A(at,h,x),*hy=A(at,h,y),*hw=A(at,h,w);
++  const DefinitionExpr *d=PAIR(H,A(cons,x,A(cons,y,r))),*e=PAIR(K,A(cons,hx,A(cons,z,A(cons,hy,v))));
++  const DefinitionExpr *i=P0(B),*j=P1(B),*old=A(edge,A(at,L(inverse),i),A(at,L(inverse),j)),*next=A(edge,i,j);
++  const DefinitionExpr *image=A(at,L(h),B);
++  const DefinitionExpr *back=AI(IN(B,L(D)),AND(NOT(EQ(image,L(z))),EQ(A(at,L(inverse),image),B)));
++  const DefinitionExpr *pre=AND(AND(NOT(EQ(i,L(z))),NOT(EQ(j,L(z)))),
++    AND(IN(old,L(P1(H))),EQ(IN(old,L(m)),IN(next,L(n)))));
++  const DefinitionExpr *iz=AND(EQ(i,L(z)),OR(EQ(j,L(hx)),OR(EQ(j,L(hy)),EQ(j,L(hw)))));
++  const DefinitionExpr *jz=AND(EQ(j,L(z)),OR(EQ(i,L(hx)),OR(EQ(i,L(hy)),EQ(i,L(hw)))));
++  const DefinitionExpr *incident=AND(NOT(IN(next,L(n))),OR(iz,jz));
++  const DefinitionExpr *edges=AI(IN(next,L(P1(K))),AND(AND(IN(i,L(S)),IN(j,L(S))),OR(pre,incident)));
++  const DefinitionExpr *chord=A(edge,x,y),*open=AND(IN(chord,P1(H)),NOT(IN(chord,m)));
++  const DefinitionExpr *extra=AND(AND(IN(z,S),IN(w,D)),AND(back,edges));
++  if(mode==2){
++    /* Y=(((oldData,order),(newData,order)),((i,j),(inverse,w))).
++     * Rotate the stored old ring by i to the cut. Rotate the cut new
++     * ring by j back to its stored origin. No palette order need agree. */
++    Symbol code=require_diagram_code_graph(s),ring=require_diagram_code_ring(s),valid=require_diagram_code_valid(s),
++      go=require_list_rotate_by(s),nat=require_natural(s),bad=require_encoding_color_candidates(s);
++    const DefinitionExpr *a=P0(a1),*b=P0(b1),*i=P0(P0(q)),*j=P1(P0(q));
++    const DefinitionExpr *small=AND(AND(U(valid,a),EQ(U(code,a),H)),AND(U(nat,i),EQ(A(go,U(ring,a),i),P1(d))));
++    const DefinitionExpr *large=AND(AND(U(valid,b),EQ(U(code,b),K)),AND(U(nat,j),EQ(U(ring,b),A(go,P1(e),j))));
++    const DefinitionExpr *structure=AND(R(triangle_disk(s,2)),AND(extra,open));
++    const DefinitionExpr *alignment=AND(small,large);
++    return E(IMP(AND(structure,AND(alignment,NOT(A(bad,P0(b0),P1(b0))))),NOT(A(bad,P0(a0),P1(a0)))));
++  }
++  const DefinitionExpr *base=AND(R(triangle_disk(s,2)),AND(extra,AND(open,A(col,PAIR(H,m),f))));
++  const DefinitionExpr *initial=A(trace,d,f),*large=A(trace,L(e),B);
++  if(mode==1){
++    const DefinitionExpr *typed=IN(initial,U(space,U(len,P1(d))));
++    const DefinitionExpr *ready=AND(A(col,L(PAIR(K,n)),B),IN(large,L(U(space,U(len,P1(e))))));
++    const DefinitionExpr *parent=AI(ready,A(good,L(e),large));
++    return E(IMP(AND(base,AND(typed,parent)),A(good,d,initial)));
++  }
++  Symbol xor=require_four_color_xor(s),nz=require_nonzero_colors(s);
++  const DefinitionExpr *k=P0(B),*u=P1(B),*a=P0(P0(u)),*b=P1(P0(u)),*t=P1(u);
++  const DefinitionExpr *cols=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++  const DefinitionExpr *before=EQ(L(initial),A(cons,A(xor,a,b),t));
++  const DefinitionExpr *after=EQ(A(trace,L(e),k),A(cons,a,A(cons,b,t)));
++  return E(IMP(base,EA(A(col,L(PAIR(K,n)),k),AND(cols,AND(before,after)))));
++}
++static Symbol triangle_lift(DefinitionState*s){return triangle_input(s,false);}
++static Symbol triangle_contract(DefinitionState*s){return triangle_input(s,true);}
++/* For a valid disk, excluding palette-normal bad inputs is equivalent to
++ * positive repair of every contracted assignment with an admissible trace. */
++static Symbol triangle_guard(DefinitionState*s){
++  Operations o=operations(s);
++  Symbol valid=require_diagram_code_valid(s),graph=require_diagram_code_graph(s),decode=require_diagram_decode(s),
++    ring=require_diagram_code_ring(s),cset=four_color_encoding_require(s,AD_CONTRACT_SET),
++    col=require_graph_contract_coloring(s),trace=require_diagram_trace(s),space=require_trace_space(s),
++    len=require_list_length(s),good=require_diagram_good_at_trace(s),candidates=require_encoding_color_candidates(s);
++  const DefinitionExpr *p=P1(P1(P1(R(X)))),*code=P0(p),*edges=U(cset,P1(p));
++  const DefinitionExpr *d=U(decode,code),*t=A(trace,L(d),B),*n=U(len,U(ring,code));
++  const DefinitionExpr *ready=AND(A(col,L(PAIR(U(graph,code),edges)),B),IN(t,L(U(space,n))));
++  return E(IMP(U(valid,code),EQ(NOT(A(candidates,R(X),R(Y))),AI(ready,A(good,L(d),t)))));
++}
++static Symbol triangle_guarded(DefinitionState*s){return triangle_input(s,2);}
++static Symbol trace_turn_type(DefinitionState*s){
++  Operations o=operations(s);Symbol rot=require_list_rotate_once(s),space=require_trace_space(s),len=require_list_length(s);
++  return E(IMP(IN(R(Y),U(space,U(len,R(X)))),IN(U(rot,R(Y)),U(space,U(len,U(rot,R(X)))))));
++}
++static Symbol trace_turn_palette(DefinitionState*s){
++  Operations o=operations(s);Symbol rot=require_list_rotate_once(s),space=require_trace_space(s),len=require_list_length(s),
++    palette=require_trace_palette(s),perm=require_permutation_on(s),four=require_four_colors(s);
++  const DefinitionExpr *t=R(X),*q=R(Y),*valid=IN(t,U(space,U(len,t)));
++  return E(IMP(AND(valid,A(perm,R(four),q)),EQ(A(palette,U(rot,t),q),U(rot,A(palette,t,q)))));
++}
++static Symbol trace_turn_closed(DefinitionState*s){
++  Operations o=operations(s);Symbol rot=require_list_rotate_once(s),closed=require_kempe_closed(s),len=require_list_length(s);
++  const DefinitionExpr *q=A(definition_symbol(s,"set.Image"),R(Y),U(rot,B));
++  return E(IMP(A(closed,U(len,R(X)),R(Y)),A(closed,U(len,U(rot,R(X))),q)));
++}
++static Symbol diagram_turn_good(DefinitionState*s){
++  Operations o=operations(s);Symbol rot=require_list_rotate_once(s),good=require_diagram_good_at_trace(s),
++    len=require_list_length(s),space=require_trace_space(s);
++  const DefinitionExpr *e=PAIR(V0,U(rot,V1));
++  return E(IMP(AND(IN(R(Y),U(space,U(len,V1))),A(good,e,U(rot,R(Y)))),A(good,R(X),R(Y))));
++}
++static Symbol diagram_turn_contract(DefinitionState*s){
++  Operations o=operations(s);Symbol rot=require_list_rotate_once(s),good=require_diagram_good_at_trace(s),
++    len=require_list_length(s),space=require_trace_space(s),col=require_graph_contract_coloring(s),trace=require_diagram_trace(s);
++  const DefinitionExpr *e=PAIR(V0,U(rot,V1)),*a=A(trace,L(R(X)),B),*b=A(trace,L(e),B);
++  const DefinitionExpr *contract=A(col,L(PAIR(V0,R(Y))),B);
++  const DefinitionExpr *old=AND(contract,IN(a,L(U(space,U(len,V1)))));
++  const DefinitionExpr *turned=AND(contract,IN(b,L(U(space,U(len,U(rot,V1))))));
++  return E(IMP(AI(turned,A(good,L(e),b)),AI(old,A(good,L(R(X)),a))));
++}
++static Symbol diagram_turn_by(DefinitionState*s){
++  Operations o=operations(s);Symbol go=require_list_rotate_by(s),good=require_diagram_good_at_trace(s),
++    len=require_list_length(s),space=require_trace_space(s),col=require_graph_contract_coloring(s),trace=require_diagram_trace(s);
++  const DefinitionExpr *index=P1(R(Y)),*e=PAIR(V0,A(go,V1,index)),*a=A(trace,L(R(X)),B),*b=A(trace,L(e),B);
++  const DefinitionExpr *contract=A(col,L(PAIR(V0,P0(R(Y)))),B);
++  const DefinitionExpr *old=AND(contract,IN(a,L(U(space,U(len,V1)))));
++  const DefinitionExpr *turned=AND(contract,IN(b,L(U(space,U(len,P1(e))))));
++  const DefinitionExpr *ready=AND(U(require_natural(s),index),AI(turned,A(good,L(e),b)));
++  return E(IMP(ready,AI(old,A(good,L(R(X)),a))));
 +}
 +static Symbol triangle_restriction(DefinitionState*s){return triangle_disk(s,false);}
 +static Symbol triangle_repair(DefinitionState*s){return triangle_disk(s,true);}
@@ -58,22 +179,22 @@
 + return E(IMP(IN(R(X),U(require_trace_space(s),R(Y))),EA(U(require_is_color_word(s),B),
 +    AND(EQ(L(R(X)),U(trace,B)),EQ(U(len,B),L(U(len,R(X))))))));
 +}
-@@ -3418 +3475,3 @@
+@@ -3418 +3596,3 @@
 -static Symbol trace_matching_merge(DefinitionState *s){
 +/* Both directions keep a single common flipped suffix. In the split
 + * direction choose the matching on the longer word before the mask. */
 +static Symbol trace_matching_change(DefinitionState *s,bool split){
-@@ -3426 +3485 @@
+@@ -3426 +3606 @@
 -  const DefinitionExpr *source=A(matching,U(card,A(active,small,d)),m);
 +  const DefinitionExpr *source=A(matching,U(card,A(active,split?large:small,d)),m);
-@@ -3428 +3487 @@
+@@ -3428 +3608 @@
 -  const DefinitionExpr *witness=A(matching,L(U(card,A(active,large,d))),B);
 +  const DefinitionExpr *witness=A(matching,L(U(card,A(active,split?small:large,d))),B);
-@@ -3430 +3489,2 @@
+@@ -3430 +3610,2 @@
 -  const DefinitionExpr *oldValue=A(flip,L(L(L(small))),PAIR(dir,mask)),*newValue=A(flip,L(L(L(large))),PAIR(dir,L(B)));
 +  const DefinitionExpr *oldValue=A(flip,L(L(L(small))),PAIR(dir,split?L(B):mask));
 +  const DefinitionExpr *newValue=A(flip,L(L(L(large))),PAIR(dir,split?mask:L(B)));
-@@ -3435,0 +3496,90 @@
+@@ -3435,0 +3617,90 @@
 +/* For Q the set of all valid splits of members of P, inclusion holds
 + * by definition. It does not require any switch witness on Q. */
 +static Symbol trace_switch_split(DefinitionState *s){
@@ -164,13 +285,24 @@
 +static Symbol diagram_split_local(DefinitionState *s){return diagram_split_rule(s,true);}
 +static Symbol trace_matching_merge(DefinitionState *s){return trace_matching_change(s,false);}
 +static Symbol trace_matching_split(DefinitionState *s){return trace_matching_change(s,true);}
-@@ -9985,0 +10136,5 @@
+@@ -9985,0 +10257,16 @@
 + CHALLENGE("trace-split-palette","All four-colour permutations preserve the joint split with its shared suffix",2,trace_split_palette),
++ CHALLENGE("color-avoid-three","A fourth colour avoiding three clamped neighbour labels",2,triangle_spare),
++ CHALLENGE("diagram-triangle-lift","Lift a contracted colouring across an unmarked triangle and split its cyclic trace",2,triangle_lift),
++ CHALLENGE("diagram-triangle-contract","Transfer positive repair for every contracted input across an unmarked triangle",2,triangle_contract),
++ CHALLENGE("diagram-guard-repair","Equivalence of normalized exclusion and repair of all valid contracted inputs",2,triangle_guard),
++ CHALLENGE("diagram-triangle-guard","Transport normalized exclusion over an aligned marked boundary triangle",2,triangle_guarded),
++ CHALLENGE("trace-turn-type","Turning the starting point preserves the space of cyclic traces",2,trace_turn_type),
++ CHALLENGE("trace-turn-palette","Turning the starting point commutes with every palette action",2,trace_turn_palette),
++ CHALLENGE("trace-turn-closed","Turning every word of a Kempe closed family preserves closure",2,trace_turn_closed),
++ CHALLENGE("diagram-turn-good","A repair after turning the ring supplies repair in the original coordinates",2,diagram_turn_good),
++ CHALLENGE("diagram-turn-contract","Move a universal contracted repair through a change of ring origin",2,diagram_turn_contract),
++ CHALLENGE("diagram-turn-by","Transfer a universal contracted repair through any number of cyclic shifts",2,diagram_turn_by),
 + CHALLENGE("diagram-triangle-restriction","Pull back a split extension along an edge-preserving chart off the old chord",2,triangle_restriction),
 + CHALLENGE("diagram-triangle-repair","Positive repair descends through a boundary triangle chart",2,triangle_repair),
 + CHALLENGE("trace-split-size","Splitting one nonzero difference produces a valid cyclic trace one step longer",2,trace_split_size),
 + CHALLENGE("trace-source-word","Recover a cyclic colour word of the exact trace length",2,trace_source_word),
-@@ -10009,0 +10165,7 @@
+@@ -10009,0 +10297,7 @@
 + CHALLENGE("trace-matching-split","Splitting one difference into two distinct differences transports one matching and preserves every compatible flip",2,trace_matching_split),
 + CHALLENGE("trace-switch-split","A family containing all splits inherits membership and the switch witness at each typed split",2,trace_switch_split),
 + CHALLENGE("trace-family-split-closed","All typed splits of a closed family inherit closure from validity and palette stability",2,trace_family_split_closed),
@@ -180,11 +312,19 @@
 + CHALLENGE("diagram-split-local","Pointwise trace and proper-extension laws transport diagram goodness without assuming an expanded family",2,diagram_split_local),
 --- a/prover/four-color/theorems.c
 +++ b/prover/four-color/theorems.c
-@@ -564,0 +565,3 @@
+@@ -564,0 +565,11 @@
 +      !strcmp(n,"trace-matching-split")||!strcmp(n,"trace-switch-split")||
 +      !strcmp(n,"trace-family-split-closed")||!strcmp(n,"diagram-split-good")||
-+      !strcmp(n,"trace-split-palette")||!strcmp(n,"diagram-split-projection")||!strcmp(n,"diagram-triangle-restriction")||!strcmp(n,"diagram-triangle-repair")||!strcmp(n,"trace-split-size")||!strcmp(n,"trace-split-supply")||!strcmp(n,"diagram-split-local")||
-@@ -745,0 +749 @@
++      !strcmp(n,"trace-split-palette")||!strcmp(n,"diagram-split-projection")||
++      !strcmp(n,"color-avoid-three")||!strcmp(n,"diagram-triangle-lift")||
++      !strcmp(n,"diagram-triangle-contract")||!strcmp(n,"diagram-guard-repair")||
++      !strcmp(n,"diagram-triangle-guard")||!strcmp(n,"trace-turn-type")||
++      !strcmp(n,"trace-turn-palette")||!strcmp(n,"trace-turn-closed")||
++      !strcmp(n,"diagram-turn-good")||!strcmp(n,"diagram-turn-contract")||
++      !strcmp(n,"diagram-turn-by")||
++      !strcmp(n,"diagram-triangle-restriction")||!strcmp(n,"diagram-triangle-repair")||
++      !strcmp(n,"trace-split-size")||!strcmp(n,"trace-split-supply")||!strcmp(n,"diagram-split-local")||
+@@ -745,0 +757 @@
 +  else if(!strcmp(n,"trace-source-word"))result=four_color_trace_source_word(r->s,r->target);
 --- a/prover/four-color/color-words.c
 +++ b/prover/four-color/color-words.c
@@ -215,33 +355,63 @@
 +Theorem four_color_trace_source_word(DefinitionState *,Symbol);
 --- a/prover/four-color/trace-family.c
 +++ b/prover/four-color/trace-family.c
-@@ -522,0 +523,5 @@
+@@ -8,0 +9,4 @@
++#include "definitions/four-color/color-constraints.h"
++#include "definitions/four-color/decoded.h"
++#include "definitions/four-color/encoding.h"
++#include "definitions/four-color/occurrence-input.h"
+@@ -522,0 +527,8 @@
 +
 +#include "trace-split-family.inc"
 +#include "trace-split-size.inc"
 +#include "trace-split-palette.inc"
 +#include "triangle-chart.inc"
-@@ -560 +565,7 @@
++#include "triangle-lift.inc"
++#include "triangle-turn.inc"
++#include "triangle-guard.inc"
+@@ -560 +572,18 @@
 -  bool switchRotate=!strcmp(name,"trace-switch-rotate");
 +  bool projectionSplit=!strcmp(name,"diagram-split-projection");
++  bool spareTriangle=!strcmp(name,"color-avoid-three");
++  bool liftTriangle=!strcmp(name,"diagram-triangle-lift");
++  bool contractTriangle=!strcmp(name,"diagram-triangle-contract");
++  bool guardTriangle=!strcmp(name,"diagram-guard-repair");
++  bool guardedTriangle=!strcmp(name,"diagram-triangle-guard");
++  bool turnLaw0=!strcmp(name,"trace-turn-type");
++  bool turnLaw1=!strcmp(name,"trace-turn-palette");
++  bool turnLaw2=!strcmp(name,"trace-turn-closed");
++  bool turnLaw3=!strcmp(name,"diagram-turn-good");
++  bool turnLaw4=!strcmp(name,"diagram-turn-contract");
++  bool turnLaw5=!strcmp(name,"diagram-turn-by");
 +  bool restrictTriangle=!strcmp(name,"diagram-triangle-restriction"),repairTriangle=!strcmp(name,"diagram-triangle-repair");
 +  bool paletteSplit=!strcmp(name,"trace-split-palette");
 +  bool sizeSplit=!strcmp(name,"trace-split-size");
 +  bool supplySplit=!strcmp(name,"trace-split-supply"),localSplit=!strcmp(name,"diagram-split-local");
 +  bool familySplit=!strcmp(name,"trace-family-split-closed"),goodSplit=!strcmp(name,"diagram-split-good");
 +  bool switchRotate=!strcmp(name,"trace-switch-rotate"),switchSplit=!strcmp(name,"trace-switch-split");
-@@ -570,0 +582 @@
+@@ -570,0 +600 @@
 +  bool splitPorts=!strcmp(name,"trace-matching-split");
-@@ -609 +621 @@
+@@ -609 +639 @@
 -  }else if(mergePorts){
 +  }else if(mergePorts||splitPorts){
-@@ -611 +623,2 @@
+@@ -611 +641,2 @@
 -      "matching-smooth-leading","matching-smooth-leading-selection","list-port-flip-mask-agreement","list-tail-mask-value",
 +      splitPorts?"matching-prepend-pair":"matching-smooth-leading",
 +      splitPorts?"matching-prepend-pair-selection":"matching-smooth-leading-selection","list-tail-mask-value",
-@@ -612,0 +626 @@
+@@ -612,0 +644 @@
 +    if(!splitPorts)(void)four_color_finitary_fact(s,"list-port-flip-mask-agreement",X,Y);
-@@ -684,0 +699,21 @@
+@@ -684,0 +717,32 @@
++  else if(spareTriangle)tl_spare_prepare(s);
++  else if(liftTriangle)tl_prepare(s,false);
++  else if(contractTriangle)tl_prepare(s,true);
++  else if(guardTriangle)tg_prepare(s);
++  else if(guardedTriangle)tg_combine_prepare(s);
++  else if(turnLaw0)turn_prepare(s,0);
++  else if(turnLaw1)turn_prepare(s,1);
++  else if(turnLaw2)turn_prepare(s,2);
++  else if(turnLaw3)turn_prepare(s,3);
++  else if(turnLaw4)turn_prepare(s,4);
++  else if(turnLaw5)turn_prepare(s,5);
 +  else if(restrictTriangle||repairTriangle){
 +    chart_prepare(s,repairTriangle);
 +  }else if(projectionSplit){
@@ -263,19 +433,30 @@
 +  else if(goodSplit)(void)four_color_finitary_fact(s,"trace-family-split-closed",X,Y);
 +  else if(familySplit)(void)four_color_finitary_fact(s,"trace-switch-split",X,Y);
 +  else if(switchSplit)(void)four_color_finitary_fact(s,"trace-matching-split",X,Y);
-@@ -957 +992,4 @@
+@@ -957 +1021,15 @@
 -    if(backAt)result=retreat_at(s,input,law.y);
-+    if(restrictTriangle||repairTriangle)result=chart_argument(s,input,repairTriangle);
++    if(spareTriangle)result=tl_spare(s,input,law.y);
++    else if(liftTriangle)result=tl_argument(s,input,law.y,false);
++    else if(contractTriangle)result=tl_argument(s,input,law.y,true);
++    else if(guardTriangle)result=tg_repair(s,input,law.y);
++    else if(guardedTriangle)result=tg_combine(s,input);
++    else if(turnLaw0)result=turn_proof(s,input,law.y,0);
++    else if(turnLaw1)result=turn_proof(s,input,law.y,1);
++    else if(turnLaw2)result=turn_proof(s,input,law.y,2);
++    else if(turnLaw3)result=turn_proof(s,input,law.y,3);
++    else if(turnLaw4)result=turn_proof(s,input,law.y,4);
++    else if(turnLaw5)result=turn_proof(s,input,law.y,5);
++    else if(restrictTriangle||repairTriangle)result=chart_argument(s,input,repairTriangle);
 +    else if(paletteSplit)result=sc_palette(s,input,law.y);
 +    else if(sizeSplit)result=split_size(s,input);
 +    else if(backAt)result=retreat_at(s,input,law.y);
-@@ -991 +1029 @@
+@@ -991 +1069 @@
 -    else if(duplicatePorts||fixedSwitch||mergePorts||externalSwitch||perimeterStep||switchInduction){
 +    else if(duplicatePorts||fixedSwitch||mergePorts||splitPorts||externalSwitch||perimeterStep||switchInduction){
-@@ -998 +1036 @@
+@@ -998 +1076 @@
 -      if(mergePorts)result=merge_ports_matching(s,input,law.y);
 +      if(mergePorts||splitPorts)result=merge_ports_matching(s,input,law.y,splitPorts);
-@@ -1034 +1072,12 @@
+@@ -1034 +1112,12 @@
 -    }else if(switchRotate||rotatePoint){
 +    }else if(projectionSplit||supplySplit||localSplit||familySplit||goodSplit){
 +      FolOperator shaped[]={{require_trace_switch_witness(s),0,2},{require_noncrossing_matching(s),0,2},
@@ -289,7 +470,7 @@
 +      else result=familySplit?split_family_closed(s,input,law.y):diagram_good_by_split(s,input,law.y);
 +      fol_operators_end(shapes,sizeof(shaped)/sizeof(*shaped));
 +    }else if(switchRotate||switchSplit||rotatePoint){
-@@ -1039 +1088,2 @@
+@@ -1039 +1128,2 @@
 -      result=switchRotate?rotate_switch_witness(s,input,law.y):incoming_rotation_point(s,input,law.y);
 +      if(switchSplit)result=split_switch_witness(s,input,law.y);
 +      else result=switchRotate?rotate_switch_witness(s,input,law.y):incoming_rotation_point(s,input,law.y);
@@ -389,11 +570,16 @@
 +  return bool_implications_conjoin(initial,fol_rewrite_reverse(done,def));
 --- a/tests/test-four-color-finitary.py
 +++ b/tests/test-four-color-finitary.py
-@@ -116 +116,2 @@
+@@ -116 +116,7 @@
 -                          'diagram-weighted-word-refine', 'color-trace-list', 'trace-space-list', 'trace-space-shape', 'trace-active-views',
-+                          'diagram-weighted-word-refine', 'color-trace-list', 'trace-space-list', 'diagram-triangle-restriction', 'diagram-triangle-repair',
++                          'diagram-weighted-word-refine', 'color-trace-list', 'trace-space-list',
++    'color-avoid-three', 'diagram-triangle-lift', 'diagram-triangle-contract',
++    'diagram-guard-repair', 'diagram-triangle-guard', 'trace-turn-type',
++    'trace-turn-palette', 'trace-turn-closed', 'diagram-turn-good',
++    'diagram-turn-contract', 'diagram-turn-by',
++    'diagram-triangle-restriction', 'diagram-triangle-repair',
 +    'trace-split-palette', 'trace-split-size', 'trace-source-word', 'trace-space-shape', 'trace-active-views',
-@@ -161 +162,3 @@
+@@ -161 +167,3 @@
 -    'matching-smooth-leading', 'matching-smooth-leading-selection', 'trace-matching-merge',
 +    'matching-smooth-leading', 'matching-smooth-leading-selection',
 +    'trace-matching-split', 'trace-switch-split', 'trace-family-split-closed',

@@ -2177,11 +2177,11 @@ inherited and $xy$ has nonzero difference $p'+q'$. The full trace is
 $(p'+q')::u\in P$. This argument works for arbitrary interiors when
 the other edges and the ordered rim correspond.
 
-The finitary Micromath theorem \texttt{diagram-triangle-repair}
-proves this implication in 872,814 instructions from a fresh start.
-Its premise is goodness at the split trace. Connecting a numbered
-disk's marked and palette-normalised input to that premise at the
-correct cyclic origin is a further obligation.
+The Micromath theorem \texttt{diagram-triangle-guard} transfers
+exclusion of bad contracted inputs in 1,348,752 instructions.
+A bad input can be put in either palette order. Turning the entire
+family preserves closure. For \texttt{cf027} and \texttt{cf035} the
+shifts are 3 and 7. The specific chart still needs kernel verification.
 
 \paragraph{The complete proof.}
 Projecting the stock \texttt{cf035} witnesses to \texttt{cf027}
