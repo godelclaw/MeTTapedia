@@ -564,6 +564,31 @@ Full coverage in a band implies U(b) ≤ n + w, proving the third inequality. Th
 
 `Diagram.fiber_iff` also proves that every fiber realizes every weight between its endpoints. A live or neutral fiber is a product. For an absorber it is a union of cylinders which intersect whenever both are nonempty. This gives a six-integer summary per tree for deciding full coverage in any prescribed band, with infinity allowed. `Diagram.band_iff` proves the threshold test and `Diagram.spread` bounds the distance between two full bands. When 5c = 3n + 2w, there is at most one possible band position in any fixed tree.
 
+### Which weights work?
+
+For c ≥ 3 the same method gives an exact inverse theorem for the two prices. Suppose every code must have a witness costing at most P ones, and also a witness costing at most Q zeros. These witnesses can differ. `DeMorgan.thresholds_iff` says such a tree exists exactly in this region, where s = min(P,Q).
+
+    n ≥ c+1,    2s ≥ c,    n+s ≥ 2c,
+    n+P+Q+s ≥ 4c,    n+2P+2Q ≥ 5c.
+
+This separates two quantifier orders. For the union of weights i through j take P = j and Q = n − i. If **each layer separately** must supply the entire family take P = i and Q = n − j. These statements follow from the interval property in `fixed_iff` and `every_iff`. Two consequences are
+
+* A prescribed weight k works exactly if 3n ≥ 5c and its distance from the nearer endpoint of [0,n] is at least max(⌈c/2⌉,4c − 2n). For six block leaves and ten outside variables only 4, 5 and 6 are possible. Even here a given tree can realize the full bound at only one weight.
+* For w + 1 consecutive weights each supplying the full family, the minimum n is max(⌈(5c+2w)/3⌉, w + 2⌈c/2⌉). A centered interval works. See `prescribed` and `consecutive`.
+
+The individual price bounds follow by charging a singleton child at least one unit to supply both a live code and the neutral constant. For the asymmetric inequality `Diagram.directional` gives one orientation twice the cost of the other in the branch induction. Capping the larger price by n gives the bound on n+s.
+
+For sufficiency, swap signs to put P ≤ Q. When 2P > c, remove an AND factor consisting of a singly guarded literal. This subtracts one from all four parameters. On 2P = c remove two block literals with outside cost 3, 4 or 6 according as n < 2c, 2c ≤ n < 3c or 3c ≤ n. They consume (1,3), (1,2) or (1,1) of the budget. The inductive tree supplies the zero if needed. The new factor supplies live codes and one. The base cases use three and four block literals, with padding at a mixed-sign pair via `Diagram.Grows.mixed`.
+
+`restriction_builder.py` constructs witnesses with fresh names. From the tools directory run
+
+```sh
+python3 -B restriction_builder.py 6 10 5 5
+python3 -B restriction_builder.py 6 12 4 5
+```
+
+The first realizes all 65 functions at weight 5. The second realizes all 65 separately at each weight from 4 through 7.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -603,6 +628,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_separators.py` verifies 12,850 grid round trips. It evaluates all 16,388 returned separators for every set of layers and target outside the set through eight bits over the four fields. The checks include forced zeros, an explicit nonzero assignment, degree recovered from every truth table by finite differences and optimality by comparison with full matrix ranks. Another 862 examples through sixteen bits cross-check degrees with the constant-target recurrence.
 * `python3 -B bench_closure.py` compares the constructive grid search with elimination on full Boolean tables for E given by weights congruent to 0 or 2 modulo five. One run at n = 10 over the ternary field used at most 27 grid points versus 1,024 cube points. Times were about 0.9 ms and 420 ms respectively. The full method won at n = 2. At n = 80 the grid search alone produced 5,737 terms across the separators in about 3.3 s with at most 972 grid points. These are sample Python timings. In the largest cases only the example assignments are evaluated.
 * `python3 -B check_bands.py` checks all 179 nonempty parameter triples 0 ≤ c ≤ 4, 0 ≤ n ≤ 7, 0 ≤ w ≤ n. The dynamic program counts ordered formula trees by profile, including multiplicity from the two gate labels and all outside sign choices. It checks the total against the Catalan formula. For c = 4, n = 6 it finds zero full single-layer trees among 33,456,783,360. At n = 7 it finds 2,119,680 among 726,490,152,960. A separate truth-table calculation prints each weight-two witness and the outside pairs giving each residual function. Each hexadecimal table uses x as the low input bit.
+* `python3 -B check_thresholds.py` checks all 568 budget pairs over c = 3, 4 and 0 ≤ n ≤ 7 with both prices from 0 to n + 1. It compares with all attainable profiles, then checks every fiber of all 205 generated witnesses by truth tables. A further 244 boundary tests go up to twelve outside bits. For 1,500 seeded boundary cases with up to 349 block leaves a tree traversal checks both prices.
 
 ## Context and attribution
 
@@ -615,7 +641,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.SharpBand Mettapedia.Combinatorics.WitnessRigidity.FiberIntervals
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
