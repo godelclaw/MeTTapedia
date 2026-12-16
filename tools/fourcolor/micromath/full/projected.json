@@ -1,0 +1,218 @@
+{
+  "challenge_sha256": "5d09e0b08ebd1b2378d0f4221a9f8b5cbd2e676a8ac06746f5f70df3a55d052c",
+  "stock_revision": "a0be60c64bb4f63d30dc090b81d2820c3cb2d764",
+  "urban_revision": "528d028aee61e6c41dd87262654a1a61b6ff1476",
+  "input": {
+    "sha256": "bfcde34691c7f25f0673870ecb1d3134d923b0af2a8c620693fd5cfdcad10528",
+    "instructions": 599155587,
+    "bytes": 10485894858,
+    "zstd_bytes": 5143551371
+  },
+  "compression": "zstd 1.4.8 --single-thread -3",
+  "stock_module_source": "cf035",
+  "stock_module_target": "cf027",
+  "cut_host_row": 472897855,
+  "output_module_row": 15480529,
+  "output_module_reaches_challenge": true,
+  "module": {
+    "module_input_steps": 25028805,
+    "module_rows_retained": 15480529,
+    "module_goal_consumed": true,
+    "direct_uses": 4071990,
+    "uses_of_derived_equations": 15,
+    "distinct_imports": 1278
+  },
+  "projected": {
+    "sha256": "804a70e207125878e7d3da9a02f3bbdfd313a2315607b6c9cc7a351211095f25",
+    "zstd_bytes": 3707757225,
+    "zstd_sha256": "963a859d8013a7920f6c30d3a6c48dab9a1c6754ce61285d540786d24e42be72",
+    "native_seconds": 49.85,
+    "independent_seconds": 48.74,
+    "input_steps": 599155587,
+    "definition_reuses": 1277,
+    "from_substitution": 0,
+    "equation_reuses": 0,
+    "direct_rules": 5136,
+    "working_nodes": 616480838,
+    "output_steps": 614510702,
+    "output_bytes": 7073613983,
+    "highest_destination": 14046937,
+    "used_remapped_definition_operands": 4463602,
+    "of_these_from_substitution": 341926,
+    "used_shared_equation_operands": 2704420,
+    "retained_direct_rules": 15773,
+    "opcodes": [
+      853,
+      51376634,
+      34464364,
+      35733370,
+      8944679,
+      137153718,
+      346837084
+    ]
+  },
+  "layout_only": {
+    "sha256": "6f7a648b7e9e6291233d9d63a0c8ac22a67417ec9aa7323ce0231ba94969ca05",
+    "zstd_bytes": 3610561202,
+    "native_seconds": 48.52,
+    "independent_seconds": 48.3,
+    "input_steps": 599155587,
+    "definition_reuses": 0,
+    "from_substitution": 0,
+    "equation_reuses": 0,
+    "direct_rules": 5136,
+    "working_nodes": 599155587,
+    "output_steps": 599153894,
+    "output_bytes": 6892488564,
+    "highest_destination": 14046949,
+    "used_remapped_definition_operands": 0,
+    "of_these_from_substitution": 0,
+    "used_shared_equation_operands": 0,
+    "retained_direct_rules": 3865,
+    "opcodes": [
+      853,
+      49335873,
+      32972947,
+      34253749,
+      8109938,
+      134194372,
+      340286162
+    ]
+  },
+  "guarded_lemmas": [
+    {
+      "disk": "cf011",
+      "input_row": 28683848,
+      "instructions": 4374030,
+      "bytes": 63882805
+    },
+    {
+      "disk": "cf015",
+      "input_row": 29633106,
+      "instructions": 4364335,
+      "bytes": 64010112
+    },
+    {
+      "disk": "cf027",
+      "input_row": 34508380,
+      "instructions": 4179242,
+      "bytes": 60564612
+    },
+    {
+      "disk": "cf029",
+      "input_row": 34938244,
+      "instructions": 4345591,
+      "bytes": 63439824
+    },
+    {
+      "disk": "cf035",
+      "input_row": 36309166,
+      "instructions": 4379407,
+      "bytes": 64029910
+    },
+    {
+      "disk": "cf040",
+      "input_row": 37352018,
+      "instructions": 4509592,
+      "bytes": 66471704
+    }
+  ],
+  "standalone_projections": [
+    {
+      "pair": [
+        27,
+        35
+      ],
+      "roots": 183,
+      "source_rows": 1201,
+      "recovered_direct": 0,
+      "projectable_parent_rows": 710,
+      "unique_rows": 513,
+      "projected_full_assignments": 302,
+      "blocked_full_assignments": 296,
+      "matchings_lifted": 1815,
+      "boundaries": 485,
+      "seeds": 204,
+      "moves": 857,
+      "sha256": "999eb204cbaaa5d1b311955f0aeea7c21ed0e57baaa3d53b49e9c2e5baf723e8",
+      "source": "70692c1179e1b76b2344842afc1cf79d9d01a61a7745a45071696fa66379ee35",
+      "export": {
+        "instructions": 25028805,
+        "challenge": "bc1628030f37ce5d114832976023ca2e436080ecfc78b296c9c7e01fc1605fce",
+        "proof": "e139e9de6e6ff3cdf556d7b5d1c7256acde4229b4638e248fc269a0cb31fe7a3"
+      }
+    },
+    {
+      "pair": [
+        11,
+        15
+      ],
+      "roots": 126,
+      "source_rows": 1155,
+      "recovered_direct": 0,
+      "projectable_parent_rows": 696,
+      "unique_rows": 551,
+      "projected_full_assignments": 888,
+      "blocked_full_assignments": 856,
+      "matchings_lifted": 1785,
+      "boundaries": 457,
+      "seeds": 281,
+      "moves": 599,
+      "sha256": "9696fba6f07a0740c9848cc8eb1b1013dcdfb95f92be77931f37e0c42f34942a",
+      "source": "f05d54fe1fe4a5c1b00d1dd687beb6b606dbe78e780bfc5365fa2bff5dac662b",
+      "export": {
+        "instructions": 25187472,
+        "challenge": "d59715bf0d7b774e7c457881f8701fe8d7c27549456160480f731783c86e5957",
+        "proof": "df8c1388cbb5e2c7cd3464dfc5e14ac7a88ac5c6ad9f6f1d2cb18b71edbcb361"
+      }
+    },
+    {
+      "pair": [
+        29,
+        40
+      ],
+      "roots": 108,
+      "source_rows": 1459,
+      "recovered_direct": 0,
+      "projectable_parent_rows": 897,
+      "unique_rows": 668,
+      "projected_full_assignments": 804,
+      "blocked_full_assignments": 688,
+      "matchings_lifted": 2293,
+      "boundaries": 442,
+      "seeds": 271,
+      "moves": 575,
+      "sha256": "ed882d3bfee6a40114ded3c5aaea9412d40487777183147f66e8c20ca6829c27",
+      "source": "f2f916bcd9fbaa40e62a5bc1ad65f28ddcfdf10fc5047f9d315b069ed1190313",
+      "export": {
+        "instructions": 25145047,
+        "challenge": "bc360654f2bf6bc7f986540d83a13205c131b996f7d327102cb8d66aac188d54",
+        "proof": "53a3b6937f027aaa07c8c376280bf6fa7ed9ff25fdf2169010ec64e8c812ca48"
+      }
+    },
+    {
+      "pair": [
+        20,
+        23
+      ],
+      "roots": 810,
+      "source_rows": 11159,
+      "recovered_direct": 195,
+      "projectable_parent_rows": 6660,
+      "unique_rows": 5164,
+      "projected_full_assignments": 4784,
+      "blocked_full_assignments": 5800,
+      "matchings_lifted": 44163,
+      "boundaries": 4122,
+      "seeds": 2230,
+      "moves": 7887,
+      "sha256": "44d1ae139f8e22bdf748876cd6a380e6c2356c737392e082171e772ff8fbf4ee",
+      "source": "88c0ae1c1492024e9eb7720e0f516d31b47b30fc9716db9f638148001b9b759f",
+      "export": {
+        "instructions": 26220538,
+        "challenge": "06e430f60e7a5e975826ce0400808b777603f6620c2583d3a5117b706748fc40",
+        "proof": "2abc264c03c76e1879df5e1b0e279f931e93cf40ef864a9622361a38b966f39b"
+      }
+    }
+  ]
+}

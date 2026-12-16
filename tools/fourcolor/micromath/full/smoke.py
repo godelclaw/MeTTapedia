@@ -1,5 +1,6 @@
 """Small positive and negative checks for composing two proof streams."""
 from pathlib import Path
+import struct
 import subprocess as sp
 import sys
 import tempfile
@@ -8,6 +9,38 @@ import tempfile
 def must(ok):
     if not ok:
         raise ValueError("unexpected test outcome")
+
+
+def with_consumer(spec, proof):
+    """Repeat the last theorem by substitution after a real use of its result."""
+    _, n = struct.unpack_from("<2Q", spec, 8)
+    goal = struct.unpack_from("<Q", spec, 24 + n * 32 + 16)[0]
+    data = iter(proof[8:])
+    count, high = 0, n
+    for op in data:
+        if not op:
+            break
+        count += 1
+        for _ in range((0, 1, 5, 3, 3, 2, 5, 5)[op]):
+            x = shift = 0
+            while True:
+                byte = next(data)
+                x |= (byte & 127) << shift
+                if byte < 128:
+                    break
+                shift += 7
+        if op != 1:
+            high = max(high, x + 1)
+    must(op == 0 and not list(data))
+    body = bytearray(proof[:-1])
+    for step in ((5, goal, high), (5, 0, high+1), (5, 1, high+2),
+                 (6, high, high+1, high+2, x, x), (0,)):
+        for v in step:
+            while v >= 128:
+                body.append(128 | (v & 127))
+                v >>= 7
+            body.append(v)
+    return bytes(body), count
 
 
 def main():
@@ -48,6 +81,11 @@ def main():
         verify(result[:-1], False)
         verify(b"MiPROOF\1\0", False)
         transform(spec, saved)
+        extended, cut = with_consumer(spec.read_bytes(), proof)
+        verify(extended, True)
+        transform(spec, saved, str(cut), body=extended)
+        transform(spec, saved, str(cut+1), body=extended, good=False)
+        transform(spec, saved, str(cut+100), body=extended, good=False)
         transform(body=proof[:-1], good=False)
         transform(body=proof+b"\0", good=False)
         bad = bytearray(spec.read_bytes())

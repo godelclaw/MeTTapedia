@@ -710,9 +710,10 @@ The disk reader checks the source rotations, triangles, marked edges and
 ordered perimeter in Python. Micromath proves the pointwise lift of
 contracted colourings and restriction of proper outputs with distinct
 split letters, including the common boundary suffix and palette action.
-The [full challenge](../full/README.md) still needs the passage to the
-finitary list and set representation, the positive repair premise and
-its consumer. The two- and six-disk exclusion challenges cost 16,831,269
+[The full challenge](../full/README.md#a-projected-repair-in-the-complete-proof)
+now consumes an exclusion built from those projected switch choices.
+Direct use of a positive repair theorem still needs the passage to the
+finitary list and set representation. The two- and six-disk exclusion challenges cost 16,831,269
 and 18,220,557 instructions respectively. The Boolean costs above cannot
 be subtracted from those figures.
 

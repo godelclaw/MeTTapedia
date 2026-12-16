@@ -2048,6 +2048,59 @@ checks and full proof replays rely on computation. None supplies a
 universal occurrence theorem.
 
 \clearpage
+\subsection{One repair inside a complete Micromath proof}
+\label{sec:hinge-certificate}
+
+Cut an edge $xy$ of a triangular boundary face $xyw$, insert $z$ and
+draw $zw$. How much of a repair of the larger disk can we keep when
+removing $z$? Write $a=x+z$, $b=z+y$. The old edge has difference
+$c=a+b$. The common suffix $u$ records the remaining boundary in order.
+The operation from Section~\ref{sec:triangle-hinge} gives
+\[
+              (a,b,u)\longmapsto(c,u)\qquad(a\ne b).
+\]
+Marks prescribe equalities on contracted edges. When the marks agree
+under the insertion and $xy$ is unmarked, any contracted input lifts
+by giving $z$ a colour missing at $x,y,w$. Conversely, restricting a
+proper output gives a proper old edge precisely when $a\ne b$.
+
+\paragraph{Why the choices fit.}
+In direction $d$, the active edge letters are the ones different
+from $d$. Start with an arbitrary noncrossing pairing of the active
+old positions. The pairing constrains which switches are legal. We
+must extend it \emph{before} using any successful switch.
+\begin{itemize}
+\item If $d=a$ or $d=b$, one new position is active. It keeps the old
+partner. Switching there adds $d$ to the sum, just as on the old edge.
+\item If $d=c$, the old position was inactive. Pair the two adjacent
+new positions to each other. Every legal choice switches both or neither,
+so the sum stays $c$.
+\end{itemize}
+All other partners stay in the same cyclic order. Thus an allowed
+upstairs move projects to a legal downstairs move. In particular the
+restored edge remains proper. This works one step at a time through a
+ranked repair. A terminal proper colouring restricts as above.
+
+\paragraph{What the computer checked.}
+For the stock disk pair \texttt{cf035} to \texttt{cf027}, projecting
+the larger witnesses gives 485 required words including 204 direct
+ends. The Micromath producer checks those ends, the 857 moves and the
+coverage of legal pairings. The resulting exclusion replaces an
+inference in Josef Urban's proof of Mirek Olšák's one-universe Four
+Colour challenge. Both checkers accept the complete result. Its
+614,510,702 instructions exceed the original 599,155,587. The gain
+is removal of an independent repair search. Micromath still verifies
+the smaller repair word by word.
+
+The interface matters. Urban's version of the larger disk marks
+$3$--$5$ and $3$--$9$. Our split sends the old edge $5$--$7$ to
+the path $5$--$10$--$9$. The marks would identify the two ends of
+that path. Hence this proof uses the stock one-edge contracts. The
+substitution takes place at the common exclusion conclusion. A direct
+theorem application inside the full stream and universal geometric
+supply remain open.
+
+\clearpage
 \section{Why the forest lift fails, and what a connected region repairs}
 \label{sec:connected-region}
 

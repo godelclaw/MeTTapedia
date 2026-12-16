@@ -6,6 +6,176 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
+## A projected repair in the complete proof
+
+The same split of a triangle used to change a diagonal in a coloured
+cylinder can transport repair choices between disks. We used the
+[stock producer](https://git.olsak.net/mirek/Micromath/src/commit/a0be60c64bb4f63d30dc090b81d2820c3cb2d764/prover/four-color)
+and [Josef Urban's full certificate](https://github.com/JUrban/Micromath/tree/528d028aee61e6c41dd87262654a1a61b6ff1476/prover/four-color)
+for two distinct jobs. The former checks a new exclusion of cf027.
+The latter supplies all its consumers through to the original plane
+graph theorem. The change eliminates a separate search for cf027's
+switches. The kernel still checks a concrete repair for cf027.
+
+### How to check the transport by hand
+
+Split edge xy into xz and zy in a boundary triangle xyw and join z
+to w. Write a and b for the new differences and c for a XOR b.
+For matching marks on the two disks, give z a colour absent at x, y,
+w. Every contracted input for the old disk then lifts. A successful
+uncontracted colouring restricts precisely when a and b differ.
+
+Fix a switch direction d. Among the positions with difference unequal
+to d, take an arbitrary old noncrossing matching. In direction c insert
+one adjacent pair. Both ends of the new pair switch together, keeping
+the old sum c. In direction a or b only one of the new positions is
+active. Give it the old partner. Switching it adds d to the old sum.
+All remaining partners use the same cyclic order. This extends each
+matching **before** choosing the switch. Project that choice and the
+entire suffix back together. The old edge stays proper in all three
+directions. Applying this argument in proof order transports every
+required move, with a proper restriction at each terminal word.
+
+[The compiler](../embedded/project_disk.py) checks the marked graph
+map, orientation, palette changes, pairing lifts and predecessor order.
+It reads the larger witness only. An omitted larger target must have an
+actual direct colouring. For cf023 it recovered 195 such words absent
+from the proof rows. The fourth pair tested that case after developing
+the rule on the first three. No smaller disk's repair search is invoked.
+The exact projection is still subject to the stock proof checker.
+
+| Source → target | Retained words | Direct ends | Moves | Standalone instructions |
+|---|---:|---:|---:|---:|
+| cf035 → cf027 | 485 | 204 | 857 | 25,028,805 |
+| cf015 → cf011 | 457 | 281 | 599 | 25,187,472 |
+| cf040 → cf029 | 442 | 271 | 575 | 25,145,047 |
+| cf023 → cf020 | 4,122 | 2,230 | 7,887 | 26,220,538 |
+
+Each row was exported separately from a clean finitary exclusion
+challenge with zero admissions and accepted by both checkers. These
+counts include separate copies of the supporting theory. Adding them
+would overcount the cost of a batch. Only the first row enters the
+complete stream in this experiment.
+
+### Where the equations agree
+
+The finitary producer proves the absence of a bad candidate. This is
+a guarded repair statement. Given code validity, a contracted colouring,
+palette normalization and a trace in the correct space, the code is
+good at that trace. A code is good if, when valid, its decoded disk is
+good. The latter requires a proper extension somewhere in every closed
+family containing the input. This is stronger information than the final
+exclusion of a configuration from a minimal counterexample.
+
+[The extractor](../embedded/guarded.py) recovers the six guarded proofs
+by following four-premise substitutions back through recycled slots. It
+adds only definitions to the one-universe challenge. The goals are built
+independently from the stock diagram terms with the indicated marks.
+Both checkers accepted every slice and rejected its altered target.
+
+| Disk | Urban instruction | Extracted instructions | Marks |
+|---|---:|---:|---|
+| cf011 | 28,683,848 | 4,374,030 | stock |
+| cf015 | 29,633,106 | 4,364,335 | stock |
+| cf027 | 34,508,380 | 4,179,242 | three marked edges |
+| cf029 | 34,938,244 | 4,345,591 | stock |
+| cf035 | 36,309,166 | 4,379,407 | three marked edges |
+| cf040 | 37,352,018 | 4,509,592 | stock |
+
+The change of marks is decisive for this particular chart. The
+alternative contracts decoded from vertex bit paths are
+{1–8, 1–12, 1–2} on cf027 and {3–9, 3–5, 0–3} on cf035, in zero-based
+stock vertex names. The unmarked edge 5–7 downstairs needs unequal
+ends. Its image 5–10–9 upstairs has equal ends because the marks force
+5, 3 and 9 to have the same colour. A palette permutation cannot fix
+this. Both contracted input spaces are nonempty. The stock pair instead
+marks 0–1 on each disk, and the lift works.
+
+So the module uses the **stock** repair for cf035 to generate the
+cf027 moves. It replaces the **exclusion** at Urban row 472,897,855.
+The composer checks all four equation fields and permits the host to
+use only the module's public definitions and this last result. It rejects
+a mismatched cut or a replacement outside the final dependency graph.
+An independent forward scan confirms that output row 15,480,529 reaches
+the final theorem. The old three-edge candidate equation at 34,508,380
+no longer matches syntactically. This scan does not test extensional
+equality of arbitrary expressions.
+
+### Full challenge and control
+
+| Stream | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Urban input | 599,155,587 | 10,485,894,858 | 5,143,551,371 |
+| Same rewriting and slot layout without the cut | 599,153,894 | 6,892,488,564 | 3,610,561,202 |
+| With projected cf027 | 614,510,702 | 7,073,613,983 | 3,707,757,225 |
+
+All three full proofs pass both unmodified checkers on the identical
+challenge. The [measurement record](projected.json) includes the
+digests, standalone proofs and dependency counts. Compression used Zstandard 1.4.8, level 3, one thread and
+one file per stream. The distributed frames use different settings.
+Reassigning slots accounts for the byte saving. Against the control the
+replacement costs 15,356,808 more instructions and 97,196,023 more
+compressed bytes. The cut retains 15,480,529 module instructions and
+displaces 123,721 other instructions on net. The two checkers took
+49.85 and 48.74 seconds in one concurrent replay of the replacement.
+The control took 48.52 and 48.30 seconds. These measurements do not
+establish a faster verification algorithm.
+
+A stronger target remains open. Derive the smaller guarded repair as
+one theorem application using a larger guarded repair as a premise,
+including the finitary list, contract, alignment and closed-family
+laws. The consumer here checks the projected moves again. No change
+to discharging, the Lean certificate counts or universal geometric
+coverage follows from this substitution.
+
+### Reproduce the cut
+
+Start with the pinned stock build, the checked Urban input
+`small.ump` and `challenge` from [the scan below](#repeat-the-scan).
+Run in this directory in a fresh working copy with Bash. The producer
+uses whitespace-delimited manifests. Its Python scripts require a built
+stock checkout and the reference configuration data. Source preparation
+below requests just cf035.
+
+```sh
+set -euo pipefail
+python3 "$UM/prover/four-color/experiment/diagram-batch.py" \
+  --prepare-inputs-only --jobs 1 --configurations cf035 \
+  --input-cache "$PWD/parent" --output "$PWD/prepare"
+python3 ../embedded/project_disk.py "$UM" parent/*/cf035/witness module
+echo 'bc1628030f37ce5d114832976023ca2e436080ecfc78b296c9c7e01fc1605fce  module/challenge.umd' | sha256sum -c -
+echo 'e139e9de6e6ff3cdf556d7b5d1c7256acde4229b4638e248fc269a0cb31fe7a3  module/proof.ump' | sha256sum -c -
+c++ -O3 -std=c++17 compose.cpp -o compose
+c++ -O3 -std=c++17 reaches.cpp -o reaches
+./compose "$challenge" 23 module/challenge.umd module/proof.ump 472897855 \
+  < small.ump > projected.ump
+./compose "$challenge" 23 --layout-only < small.ump > layout.ump
+echo '804a70e207125878e7d3da9a02f3bbdfd313a2315607b6c9cc7a351211095f25  projected.ump' | sha256sum -c -
+echo '6f7a648b7e9e6291233d9d63a0c8ac22a67417ec9aa7323ce0231ba94969ca05  layout.ump' | sha256sum -c -
+./reaches 15480529 < projected.ump
+for proof in projected.ump layout.ump
+do
+  "$UM/check-solution" "$challenge" "$proof"
+  (cd "$(dirname "$challenge")" && "$UM/build/four-color/independent-check") < "$proof"
+done
+for proof in small.ump projected.ump layout.ump
+do
+  zstd --single-thread -3 -qc "$proof" | wc -c
+done
+```
+
+For the other three standalone checks use the corresponding source
+witness and `--small 11`, `--small 29` or `--small 20`, each in a
+fresh directory. For the guarded extraction first build the stock
+six-disk `six.umd` as below, then run
+
+```sh
+python3 ../embedded/guarded.py "$UM" small.ump six.umd guards
+./reaches 28683848 29633106 34508380 34938244 36309166 37352018 < small.ump
+```
+
+## Earlier composition with the original proof
+
 This experiment changes how proofs compose. It starts from Mirek Olšák’s
 complete Micromath proof, with its plane-to-map argument following the
 Hales–Thomassen route and its combinatorial argument following Gonthier
@@ -117,10 +287,10 @@ positions together before a selection is made. Switching just one would
 allow equal differences and destroy the restored edge. In either other
 nonzero direction, the single active position keeps the old partner.
 
-A replacement has to derive the smaller disk's goodness from the larger
+A theorem-level replacement has to derive the smaller disk's goodness from the larger
 disk's positive repair law and discharge the representation and contract
 conditions for the actual disks. Only then could one remove the smaller
-disk's independent proof and check the full challenge again. The present
+disk's independent proof and check the full challenge again. This earlier
 artifact still contains both original arguments.
 
 ## Measurements
@@ -257,9 +427,10 @@ Each smaller exclusion appears **before** its proposed larger supplier.
 An exclusion also concludes a different statement from a positive
 repair at a specified trace. The scan found no direct truth equation
 at the queried positive predicate names. Aliases, implications and
-other encodings can escape this test. Replacing the smaller argument
-still requires a derivation in the finitary theory and a reordered proof
-whose final challenge consumes it. No full-stream saving is claimed.
+other encodings can escape this test. [The guarded extraction](#where-the-equations-agree) instead targets
+the negated candidate predicates. This recovers the six implications,
+including two with different contracts. The full substitution above
+works at the exclusion level.
 
 ### Repeat the scan
 

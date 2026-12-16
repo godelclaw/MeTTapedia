@@ -30,11 +30,12 @@ arbitrary height and width at least five. Micromath checks the local
 transfer. Lean proves the geometric construction, the exact cut
 criterion for a fixed pairing, and reconstruction.
 
-[The complete Micromath proof](full/README.md) instead starts from
-Mirek Olšák’s one-universe Four Colour challenge and full proof.
-It shares intermediate colour and matching results with a separate
-triangle experiment. The full proof retains the classical catalogue.
-Its measurements concern the same theorem before and after sharing.
+[A projected repair in the complete proof](full/README.md#a-projected-repair-in-the-complete-proof)
+transfers the cf035 switches to cf027. Both Micromath checkers accept
+the resulting 614,510,702-instruction proof of Mirek Olšák’s unchanged
+challenge. It retains Josef Urban’s coverage. This saves an independent
+repair search and costs additional verification steps. The guide
+compares the result with a control using the same slot layout.
 
 ## Try the constructive proof
 

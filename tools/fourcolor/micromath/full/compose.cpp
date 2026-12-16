@@ -13,6 +13,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <map>
+#include <string>
 #include <stdexcept>
 #include <vector>
 
@@ -113,6 +115,11 @@ struct Graph {
         return ++size;
     }
 
+    // With an explicit cut, the host may use only the module's public
+    // definitions and its conclusion. Do not mix in its private lemmas.
+    Wide cut = 0;
+    bool layout_only = false;
+    std::map<std::array<U,3>, Fact> interface;
     U module_end = 0;
     Wide module_steps = 0;
     vector<Fact> library; // optional dependency audit of the finitary module
@@ -147,6 +154,7 @@ struct Graph {
                     library.push_back(b);
                     t = b;
                 }
+                if (cut) interface[{b.f,b.x,b.y}] = b;
                 slot[i] = b;
                 name.push_back(b.out);
             }
@@ -226,6 +234,32 @@ struct Graph {
             opcode = getc_unlocked(in);
             check(dest < maxid, "oversized destination");
             if (slot.size() <= dest) slot.resize(dest+1);
+            if ((cut || layout_only) && !module) {
+                if (total == cut) {
+                    check(op >= SUB1 && opcode && library.back().same(z),
+                          "module conclusion differs from the selected host inference");
+                    z = library.back();
+                    z.flags = shared_eq;
+                    fprintf(stderr, "replaced host row %llu by module conclusion %u\n",
+                            (unsigned long long)cut,module_end);
+                } else if (op == DEFINE) {
+                    auto found = interface.find({z.f,z.x,z.y});
+                    if (found != interface.end()) {
+                        z = found->second;
+                        z.flags = shared_def;
+                        ++aliases;
+                    } else {
+                        z.id = push(r);
+                        declaration.push_back(z.id);
+                    }
+                    name.push_back(z.out);
+                } else {
+                    z.id = push(r);
+                    shortcuts += bool(r.tag & direct);
+                }
+                slot[dest] = last = z;
+                continue;
+            }
             Fact& first = memo.first(z);
             bool same_rhs = first.rhs(z);
             if (op == DEFINE && same_rhs) {
@@ -359,6 +393,7 @@ struct Output {
             }
         });
         bool module_goal_used = g.module_end && last[g.module_end];
+        check(!g.cut || module_goal_used, "replacement is outside the final dependency graph");
         vector<Wide> module_uses(g.library.size());
         Wide module_refs = 0, module_kept = 0, module_sub = 0;
         fprintf(stderr, "final dependency slice ready\n");
@@ -383,6 +418,8 @@ struct Output {
             U op = r.tag & code_mask;
             ++op_count[op];
             if (id <= g.module_end) ++module_kept;
+            if (id == g.module_end)
+                fprintf(stderr,"emitted module goal at row %llu\n",(unsigned long long)count);
             byte(op);
             kept_direct += bool(r.tag & direct);
             auto redirected = [&](U bit) {
@@ -472,18 +509,24 @@ struct Output {
 
 int main(int argc, char** argv) {
     try {
-        check(argc == 2 || argc == 3 || argc == 5,
-              "usage: compose CHALLENGE.umd [cache-exponent [module.umd module.ump]] < in.ump > out.ump");
+        bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
+        check(argc == 2 || argc == 3 || layout || argc == 5 || argc == 6,
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | module.umd module.ump [cut-row]]] < in.ump > out.ump");
         U k = argc == 2 ? 26 : U(std::stoul(argv[2]));
         check(4 <= k && k <= 27, "invalid cache exponent");
         FILE* f = fopen(argv[1],"rb");
         check(f, "cannot read challenge");
         Dump dump(f);
         Graph g(dump);
+        g.layout_only = layout;
         {
             Memo memo(k);
             for (auto z: dump.initial) memo.first(z) = z;
-            if (argc == 5) {
+            if (argc == 6) {
+                g.cut = std::stoull(argv[5]);
+                check(g.cut > 0, "missing cut row");
+            }
+            if (argc >= 5) {
                 FILE* spec = fopen(argv[3],"rb");
                 FILE* proof = fopen(argv[4],"rb");
                 check(spec && proof,"cannot open module input");
