@@ -251,10 +251,39 @@ The [mixed estimate](../../../../../papers/benxiv/goertzel_ym.pdf#page=1107)
 sums all orders of new marks, with one earlier change against arbitrary
 earlier sets. It uses exponential weights for the new marks and a
 polynomial weight for the earlier change. A common exponential price
-fails already for a single pair. The [remaining recurrence](../../../../../papers/benxiv/goertzel_ym.pdf#page=1113)
-requires control of the new source at every depth. Its
-[quadratic contribution](../../../../../papers/benxiv/goertzel_ym.pdf#page=1114)
-to the fifth coefficient exceeds 2/665 in the linearized chain.
+fails already for a single pair. The [quadratic calculation](../../../../../papers/benxiv/goertzel_ym.pdf#page=1114)
+gives a necessary cancellation for the raw thermal price to decay.
+
+### Stationary source and centered response
+
+[Appendix P](../../../../../papers/benxiv/goertzel_ym.pdf#page=1116)
+excludes that cancellation. At every depth the unmodified stationary
+plaquette has fifth coefficient between .00311 and .00396 in
+1 − cos θ. The [angular enclosures](../../../../../papers/benxiv/goertzel_ym.pdf#page=1118)
+include both minimizing shifts, all mean lengths and the infinite tail.
+
+* [WilsonStationarySource.lean](WilsonStationarySource.lean) checks
+  the low-frequency inequality, covariance iteration and positive
+  floor given the variation estimates. It rules out a vanishing source
+  under the fixed-depth limits and sums the response over arbitrary
+  skips between changes.
+* [WilsonStationaryExtraction.lean](WilsonStationaryExtraction.lean)
+  measures fifth Taylor differences from the unmodified density in
+  the actual compact history. It proves exact integration, agreement
+  without an initial change and a common reserve of 9.5 × 10⁻⁶.
+* The [calculation](../../../../../tools/yang-mills/averaged_stationary.py)
+  checks compact projection trials by integer Gram matrices and
+  gives [rational intervals](../../../../../tools/yang-mills/averaged_stationary_results.json).
+  The infinite-lattice bounds and passage to the compact integral
+  are analytic.
+
+For fixed depth j ≥ 2 followed by large volume in the same window,
+the [centered thermal price](../../../../../papers/benxiv/goertzel_ym.pdf#page=1126)
+relative to the first price has limsup at most
+(.00396/.00382)(24/65536)(25/65536)^(j−2).
+The bound concerns one plaquette coordinate with earlier changes
+summed using a polynomial spatial moment. Control of the physical
+source, other operators and errors at growing depth is open.
 
 ### Relation to the physical box test
 

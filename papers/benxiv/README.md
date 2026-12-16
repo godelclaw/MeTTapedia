@@ -598,9 +598,22 @@ cycle has a nonzero linear term below 10⁻⁸ of the input price. A single
 at both scales fails. A polynomial weight on the earlier change works
 alongside exponential weights on the new marks. The [verification map](goertzel_ym.pdf#page=1115)
 separates [Lean statements](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#consecutive-extractions),
-finite certificates and analytic arguments. The [depth-uniform recurrence](goertzel_ym.pdf#page=1113)
-remains open. A [quadratic calculation](goertzel_ym.pdf#page=1114)
-gives the cancellation needed for the fifth coefficient to tend to zero.
+finite certificates and analytic arguments. The [quadratic contribution](goertzel_ym.pdf#page=1114)
+alone would require a nonlinear cancellation for this price to decay.
+
+[Appendix P](goertzel_ym.pdf#page=1116) rules out that cancellation.
+The physical integration regenerates a fifth plaquette coefficient
+between .00311 and .00396 at every depth. Its [angular bounds](goertzel_ym.pdf#page=1118)
+use a compact projection trial with an exact integer residual.
+Measuring the fifth Taylor change relative to the physical law
+preserves a [common energy reserve](goertzel_ym.pdf#page=1122).
+The leading [centered response](goertzel_ym.pdf#page=1124) decays
+with factor 25/65536 after summing all paths through intermediate
+scales. This takes large volume at each fixed depth. The
+[verification map](goertzel_ym.pdf#page=1127) separates
+[Lean results](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#stationary-source-and-centered-response)
+from the analytic passage to the limit. Uniform errors at growing
+depth and control of the unmodified law remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It
