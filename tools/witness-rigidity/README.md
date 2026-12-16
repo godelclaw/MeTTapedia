@@ -528,6 +528,42 @@ python3 -B layer_closure.py 6 2 0 3 6 --show 1
 
 This asks for the binary closure profile when E = {0,3,6}, with a witness for weight 1. The minimum degree there is two. The generated polynomial agrees with the parity of all six bits plus the second elementary symmetric function on the first five. This case is also discussed in the [counterexample to the structured-witness conjecture on ProbXiv](https://probxiv.com/problems/on-vanishing-properties-of-polynomials-on-symmetric-sets-of-the-boolean-2). The Python function `separators(n,p,layers)` returns one entry per weight. `None` means the weight belongs to the prescribed set. Each other entry gives a sample assignment, a list of grid coefficients, the number of exchange pairs and an evaluator.
 
+## Sharp costs for observing every subfunction
+
+Here the witnesses are outside assignments. The observable is the entire residual Boolean function on a distinguished block. Fix a binary AND/OR tree with c block leaves and n outside leaves. Each occurrence gets a fresh variable and either polarity. The weight counts the raw outside bits before negation. A band has the form k through k + w inclusive.
+
+[The Nečiporuk block bound](https://opengoat.com/c/pnp/t/782a146ba5721e332e9f5c584f51e03604e2fa309eca9459f665410c782e2e7c) limits the number of distinct residual functions to 2^c + 1. Its general De Morgan version, including repeated variables, was already checked by OpenGoat. The following refines the read-once case, motivated by the [question on a single Hamming layer](https://opengoat.com/c/pnp/t/94c016da6823b2c43fc8e380c6be7226575ff205526282d368a67885adbc6888). The tree here is encoded directly with products of assignment spaces. The Lean results use this model independently of the hub's formula library.
+
+**Sharp band theorem** (`DeMorgan.sharp_band`). Some tree attains the full bound inside some band of width w if and only if
+
+    c + 1 ≤ n,    c + 2 ≤ n + w,    5c ≤ 3n + 2w.
+
+In particular for c ≥ 2 the minimum n for a single weight is ⌈5c/3⌉. For one block leaf it is 3. In the next table each variable occurs once, ~ means negation, and a through g are outside. Every row uses k = 2 and w = 0.
+
+c | n | formula
+--|---|--------
+2 | 4 | (a ∨ (b ∧ x)) ∧ (~c ∨ (~d ∧ y))
+3 | 5 | (a ∧ x) ∨ ((b ∨ y) ∧ ((c ∧ ~d) ∨ (~e ∧ z)))
+4 | 7 | (a ∨ (~b ∧ x) ∨ (~c ∧ y)) ∧ ((d ∧ ~e) ∨ (~f ∧ z) ∨ (~g ∧ w))
+
+The last formula uses w as a variable name. AND composes full examples because each component can be set to neutral when omitted. Adding triples to these rows gives all block sizes at least two. Allowing one more weight lets us add a block leaf x at the price of just one outside leaf a via AND with (a ∨ x). A three-outside example on two block leaves starts this construction for bands of width at least one. `BandExamples` checks the base cases by kernel reduction. `BandProducts` and `SharpBand` prove the composition laws and include the degenerate cases.
+
+**Why full observations cost extra.** Label a live (nonconstant) restriction by the nonempty set of block leaves surviving simplification. At a gate with absorber a and neutral bit e, a live output determines both child codes. A missing child has code e. A live child can be read off by setting all the other child's block literals to e. Testing all block literals at either common value detects constants. `Formula.eval_iff` proves that two assignments yield the same Boolean function exactly when their codes agree.
+
+For each of the two costs, number of ones or number of zeros, take a minimum within each fiber. Write L for the two componentwise maxima of these costs over live codes, and N(b) for the two costs of producing constant b. Let A be the sum of L's entries and U(b) the sum of the componentwise maximum of L and N(b). The two minima may use different witnesses. For a live output, costs add across its uniquely determined pair of children. To force e the two costs also add. To force a take the cheaper of the two ways of forcing one child to a. With two block-containing children the parent L is the componentwise maximum of
+
+    L₁ + L₂,    L₁ + N₂(e),    N₁(e) + L₂.
+
+Every subtree of a full tree attains every live code. In such a subtree with c positive and b attainable, put Q = n + 2U(b) − 5c and D = U(b) − A. The simultaneous induction in `Diagram.balance` proves Q ≥ 0, Q ≥ D − 1 and, when both constants occur and D > 0, Q ≥ D + 1. It also proves n + 2A ≥ 5c − 2 when c ≥ 2.
+
+* With one block leaf, allowing a constant as well as a live outcome gives U ≥ 2. At each extreme assignment one of the two outcomes costs at least one. Each outside subtree on the path to the leaf contributes at least two to n + A. A single literal costs one bit and one unit of enabling cost, and a larger subtree has at least two bits. Each new attainable constant needs a gate on this path. Thus n + A ≥ 2 with one constant and ≥ 4 with both.
+* At a branch both children must attain e. For b = e the parent U is at least the sum of the child U values, while A dominates both mixed sums A₁ + U₂ and U₁ + A₂. This gives the bound on n + 2A by adding the two mixed inequalities. If a is attainable one child also supplies a. Its stronger inequality cancels the slack of the other child unless its D is zero, in which case A already dominates U₁ + U₂.
+* An outside guard increases n + A by at least two. For c ≥ 2 it restores n + 2A ≥ 5c.
+
+Full coverage in a band implies U(b) ≤ n + w, proving the third inequality. The first is counting. With width zero the two extreme assignments are lost, ruling out n = c + 1 for c below two. For larger c the third inequality already gives the second at width zero.
+
+`Diagram.fiber_iff` also proves that every fiber realizes every weight between its endpoints. A live or neutral fiber is a product. For an absorber it is a union of cylinders which intersect whenever both are nonempty. This gives a six-integer summary per tree for deciding full coverage in any prescribed band, with infinity allowed. `Diagram.band_iff` proves the threshold test and `Diagram.spread` bounds the distance between two full bands. When 5c = 3n + 2w, there is at most one possible band position in any fixed tree.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -566,6 +602,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * To check the executable Lean solver against full tables, run `lake env lean --run ../../tools/witness-rigidity/ClosureExamples.lean > closures.txt` from the Lean project, then `python3 -B ../../tools/witness-rigidity/check_closures.py --compare closures.txt`. This checks 3,336 entire closures including every set of layers and every degree from zero through n for n ≤ 5. The comparison uses the full Boolean table independently of the box recurrence.
 * `python3 -B check_separators.py` verifies 12,850 grid round trips. It evaluates all 16,388 returned separators for every set of layers and target outside the set through eight bits over the four fields. The checks include forced zeros, an explicit nonzero assignment, degree recovered from every truth table by finite differences and optimality by comparison with full matrix ranks. Another 862 examples through sixteen bits cross-check degrees with the constant-target recurrence.
 * `python3 -B bench_closure.py` compares the constructive grid search with elimination on full Boolean tables for E given by weights congruent to 0 or 2 modulo five. One run at n = 10 over the ternary field used at most 27 grid points versus 1,024 cube points. Times were about 0.9 ms and 420 ms respectively. The full method won at n = 2. At n = 80 the grid search alone produced 5,737 terms across the separators in about 3.3 s with at most 972 grid points. These are sample Python timings. In the largest cases only the example assignments are evaluated.
+* `python3 -B check_bands.py` checks all 179 nonempty parameter triples 0 ≤ c ≤ 4, 0 ≤ n ≤ 7, 0 ≤ w ≤ n. The dynamic program counts ordered formula trees by profile, including multiplicity from the two gate labels and all outside sign choices. It checks the total against the Catalan formula. For c = 4, n = 6 it finds zero full single-layer trees among 33,456,783,360. At n = 7 it finds 2,119,680 among 726,490,152,960. A separate truth-table calculation prints each weight-two witness and the outside pairs giving each residual function. Each hexadecimal table uses x as the low input bit.
 
 ## Context and attribution
 
@@ -578,7 +615,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.SharpBand Mettapedia.Combinatorics.WitnessRigidity.FiberIntervals
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
