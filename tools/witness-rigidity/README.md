@@ -16,6 +16,41 @@ The key question about a partial assignment is how many ways it extends. Multipl
 
 For r independent ternary equations, multiply the factors 1 − L² for their affine residuals L. This gives degree at most 2r, with arbitrary sharing, coefficients and offsets. For dependent rows use a basis of a consistent system to obtain the rank bound. Graph realizability is a separate condition.
 
+## Stability over every field
+
+Set n = d + m, M = 2ᵐ and assume M < w < 3M/2. Allow arbitrary field values on the support. **Project onto m + 1 coordinates. After multiplying by parity, the projected table is a single affine function times parity, and the original signed table can be recovered exactly by an affine map on its support.** In particular one additional bit beyond the pivot identifies the witness. The reverse implication also holds. See `DegreeLE.lift_iff`, `AffineLift.face_eq` and `AffineLift.order`.
+
+The domain qualifier matters. Each coordinate of the reconstruction must be affine where the projected value is nonzero. Its affine formula may take values other than zero or one elsewhere. Insisting on a Boolean affine formula on the entire cube would exclude the two auxiliary bits in the ternary classification. The proof of the converse transfers vanishing moments using only the values read on the support.
+
+### How the extra bit works
+
+Consider any two active bits u,v and their signed predictions g,h given the pivot. Use the total signed mass of a cell times its covariance as the test. Its order is at least m − 2. A nonzero test which vanishes on singletons occupies at least M/4 cells. Two such tests must meet on a double because their combined support count otherwise fits inside the excess w − M.
+
+1. An affine equality holding on at least one hit per cell holds everywhere on the support. Its residual would have weight at most w − M and at least M/2. Thus each active variance is nonzero somewhere. Otherwise the bit always has a Boolean mean, and at least one hit in each cell agrees with this mean.
+2. On a double where both bits vary, they agree or are opposite. Their variances agree and their covariance is equal to the variance up to sign. The two variances meet on a double, so the mixed test is nonzero. The difference of variances must vanish globally, since it cannot meet the mixed test on a double. Applying the same argument to the sum and difference of the mixed and diagonal tests chooses a single global sign. Complement v if needed.
+3. In a cell, write D = g − h. With the chosen orientation the four signed masses divided by the total, in order 00, 01, 10, 11, are
+
+       (1−g)(1+D),  −(1−g)D,  gD,  g(1−D).
+
+   Outside characteristic two, if the variance is nonzero and D is nonzero, all four masses are nonzero. Indeed g + h = 1 and both means are nonbinary. Multiply the diagonal test by D. This cubic test, if nonzero, needs at least M/8 cells. At each such cell four hits cost two extra witnesses beyond the two already charged to the diagonal. The total excess must then be at least M/4 + 2(M/8) = M/2, a contradiction.
+4. The mass formulas now give at least one hit per cell with u − g = v − h. This also follows directly in characteristic two, where D is zero or one. Step 1 extends the equality to every hit. Thus all nonzero residual tables agree up to sign. Given the pivot and one active bit, all the other bits have affine reconstruction formulas.
+
+These are `SmallPivot.extend`, `SmallPivot.share`, `SmallPivot.refinement`, `Joint.four`, `SmallPivot.residual_sign` and `SmallPivot.recover`. The bound on the support is strict. The example in `Boundary` needs three extensions over one pivot cell.
+
+### Exact spectrum inside the interval
+
+For a fixed positive degree bound d the following list is necessary and sufficient. The more restrictive Boolean column refers to functions taking only the values zero and one.
+
+| Characteristic | Arbitrary values, shown as w/M | Boolean indicators |
+| --- | --- | --- |
+| Two | None | None |
+| Three, including extension fields | The single-check counts described below, divided by M | The same counts when d ≥ 2. None at d = 1 |
+| Zero or at least five | 5/4 for m ≥ 2, 11/8 for m ≥ 4, 93/64 for m ≥ 6 | None |
+
+See `signed_spectrum`, `nonternary_spectrum`, `ternary_spectrum` and `DegreeLE.indicator_gap`. The Boolean exclusion outside characteristic three has a simple explanation. A singleton and a double would need signed totals equal up to sign, so two signs must sum to a sign. For characteristic three the indicator coefficients and tests already lie in the prime subfield. The block classification itself is formalized over the prime field.
+
+For the other characteristics the dimension condition is significant. The weight 11 is integral at m = 3 but impossible there. To count the permitted weights, observe that an active prediction is Boolean on more than half the pivot cube. In each direction there is an edge with two Boolean endpoints, forcing every slope to be zero or a signed unit. Reverse the negative slopes. With k remaining nonzero slopes, the number of successes on the active cube is a sum of coefficients in row k + 1 of Pascal's triangle. In characteristic zero or at least five, the contributing indices are at least five apart. Row nine gives at most 127 out of 512, and subsequent averaging cannot increase that fraction. The earlier central counts give the three ratios in the table. Affine polynomials on three, five and seven bits, vanishing on the central layer of weight one, two or three respectively, attain them. In characteristic three the walk instead cycles through three residues.
+
 ## Classification over the field of three elements
 
 Assume a Boolean indicator, n = d + m, M = 2ᵐ. Use the actual number of satisfying strings, including all free variables. A **copy block** consists of one latent bit copied into a nonempty odd number of positions. Any of the copies can be complemented. Every remaining physical position is fixed independently to zero or one.
@@ -78,49 +113,25 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * On up to six bits, an exact multilinear coefficient transform and a separate generator of block partitions, residues and flips give identical sets of 4,704 indicators in the open interval. At second weight 3,696 use four checked bits and 304 use five.
 * For affine systems, normalize a column basis to the identity, orient each other nonzero column by complementing its bit, and enumerate remaining column multisets and all targets. The ranks are 1 to 3, the respective upper bit counts are 10, 12 and 10, and the lower counts are 2r + 2. Unused bits factor out. These are 2,037,495 normalized cases including infeasible targets and possible equivalent systems. Of 36,084 in the open interval, 15,183 have second weight, split 10,206 and 4,977. The recognizer recovers the check directly from the solution columns and verifies its full support.
 * `python3 -B check_ranks.py` includes zero columns and every rank through seven bits. The 3,279,863 normalized cases recover the first three levels when present, the upper limit, and the complete open-interval spectrum.
+* `python3 -B check_fields.py` solves the signed moment equations by row reduction for selected primes and all strict-interval cases on four or five bits of orders two and three listed in the script. It checks all 57,504 admissible pivots of 10,384 tables up to scaling. A separate histogram check tests 3,394,807 normalized affine coefficient and target cases over fields of orders 2, 3, 4, 5, 7, 8, 9, 11 and 25, in dimensions up to 8, 10 or 12 depending on the field.
 
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
 
+The distinction between two weights of one code and the union of supports of a two-dimensional subcode is important. [Beelen and Datta](https://arxiv.org/abs/1706.02114) address the generalized weights. Related next-to-minimal weight work includes [Carvalho](https://arxiv.org/abs/1306.4727) and the [later determination for products of subfields](https://doi.org/10.1016/j.ffa.2020.101775). The two-element subset of a field of odd characteristic is never a subfield.
+
 ## Reproduction
 
-In the configured `lean/mettapedia` workspace run
+The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Spectrum Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
-lake env lean ../../tools/witness-rigidity/SpectrumAudit.lean
-lake env lean ../../tools/witness-rigidity/ClassificationAudit.lean
-lake env lean ../../tools/witness-rigidity/RankAudit.lean
+lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
 
-For a clean output directory with prebuilt dependencies, run the following Bash commands in the same workspace.
-
-```sh
-set -e
-out=$(mktemp -d)
-lib=Mettapedia/Combinatorics/WitnessRigidity
-mkdir -p "$out/$lib"
-cp lean-toolchain ../../tools/witness-rigidity/{Classification,Rank}Audit.lean "$out/"
-lake env bash -e -c '
-  export LEAN_PATH="$1:$LEAN_PATH"
-  for m in Marginals Residual Degree Ternary Covariance Stability Spectrum \
-           Affine RankOne Fibres Layout Presentation Factors Parity Inverse \
-           Residues Transport CopyMap Encoded SliceCount Recode Labels SecondWeight \
-           Thin Boundary Equations Decoder Compile RowRank Blocks RankSpectrum \
-           Capacity ThirdWeight
-  do
-    lean -o "$1/$2/$m.olean" "$2/$m.lean"
-  done
-  cd "$1"
-  for a in ClassificationAudit RankAudit
-  do
-    lean -o "$a.olean" "$a.lean"
-    leanchecker --fresh --verbose "$a"
-  done
-' -- "$out" "$lib"
-```
+The Python command also works from an independent project with that Mathlib revision when given the path to `replay.py` in this repository. It recompiles the selected dependencies into a temporary directory, checks the axiom lists, and uses `leanchecker --fresh` on their combined import closure. To focus on one audit, pass its module name, for example `FieldAudit`. The default covers all audit files in this directory.
 
 For the first gap alone, `export_gap.py` combines the checked sources and the three-part statement in a single file with Mathlib imports. In a Lean 4.36.0 project with Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, set METTAPEDIA to this repository's root and run
 
