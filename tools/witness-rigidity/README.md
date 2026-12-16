@@ -461,6 +461,51 @@ For the upper bounds either test absence from a fixed set of n − k + 1 positio
 
 Indeed, the signed difference of these two sides vanishes on all zero-cell tests on fewer than d positions. Avoiding such positions leaves k + t available positions for some 0 ≤ t < d. Vandermonde's identity gives C(k+t,k) = 1 in K. Consequently any low-degree h nonzero at the origin must be nonzero on at least one k-set inside **each** A. Use `InitialZeros.certificate`, `InitialZeros.recover` and `InitialZeros.hits`.
 
+## Polynomial closure of arbitrary unions of Hamming layers
+
+An application to [Srinivasan and Venkitesh, Question 1.4](https://arxiv.org/abs/2111.05445). Let E be any set of weights from 0 to n. Suppose all we know about a degree-at-most-d polynomial on the Boolean cube is that it vanishes on the layers in E. On which other layers is zero forced? The union of the forced layers is the **degree-d Zariski closure** of the original set, taken inside the Boolean cube.
+
+The following criterion works over every field of prime characteristic p. It uses binomial coefficients modulo p and linear systems with at most (n + 1)² rows and columns each. It allows arbitrary layers including both boundary regions and arbitrary n, d. The field can be infinite. The statement concerns the closure of a symmetric input set under **all** degree-bounded polynomials.
+
+### The test
+
+For a target weight j outside E, try each integer s between 0 and min(d, j, n − j), inclusive. Set N = n − 2s, D = d − s and J = j − s. Keep the weights i between 0 and N with i + s in E. Call this set H.
+
+Build a box of counts for N bits by the following rule. Begin at weight w = 1.
+
+1. With t bits remaining set m = max(0, ⌊(t + 1)/p⌋ − 1), a = min(t, p − 1), b = t − a − pm.
+2. Append two slots with capacities a and b, both of weight w. Each slot ranges from zero to its capacity, inclusive.
+3. If m is positive continue with t = m and w multiplied by p. Otherwise stop.
+
+Index both rows y and columns r by vectors of slot values. Write W(y) for the weighted sum of its entries. Use the entry
+
+    B(y,r) = ∏ᵢ C(yᵢ,rᵢ)   in the prime field.
+
+Restrict to columns with W(r) ≤ D and rows with W(y) in H ∪ {J}. Ask whether a combination of the columns equals 1 on all rows of weight J and 0 on all rows of weights in H.
+
+**The layer j is outside the closure if and only if at least one of these systems is consistent.** The same arithmetic prescription gives a combinatorial test using minors. Appending the required column must leave the largest size of a nonzero minor unchanged. A minor counts even minus odd perfect matchings modulo p when row y and column r have ∏ᵢ C(yᵢ,rᵢ) parallel edges. Elimination avoids enumerating the matchings.
+
+The Lean definition is `LayerClosure.Witness`. Its equivalence to failure of pointwise closure is `closure_iff`. The bound on box size is `Grid.compress_bound`. The executable version is `closureWeights`, with correctness theorem `LayerClosure.correct`. All are available by importing `Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm`.
+
+### Why the test works
+
+**Exchange.** A separating polynomial need only be nonzero somewhere on the target layer. If it is constant there, scale the constant to 1. Otherwise two inputs on that layer differing by one exchange have different values. Take the difference of the restrictions 10 and 01 on those two positions. A surviving monomial loses at least one variable. The difference separates the shifted target in dimension n − 2 with degree at most d − 1. Conversely multiply a separator on the smaller cube by the difference of the two removed bits. This lifts it without imposing anything on the extreme layers. Iterating gives the range of s above (`exchange`, `delta_degree`, `descend`, `ascend`).
+
+**Averaging.** We now have a prescribed value on each of several whole layers. For a block of u equal-weight bits average over inputs having a given count y inside the block, keeping every other coordinate fixed. This is possible whenever C(u,y) is nonzero for every y. A monomial using r of the bits becomes C(y,r)/C(u,r). The inverse construction for a count polynomial expands C(y,r) into the elementary symmetric polynomial of degree r. This uses no division by u!. The two operations preserve the existence of an interpolant with the given degree bound (`Regular.cube_interval`). In the presence of arbitrary additional factors this follows from `Transfer.prod`. Algebraically the two matrices R and P in a transfer preserve weights and degrees, the rows of R sum to one, and R times the source evaluation table equals the target table times P.
+
+**A carry.** The block size 2p − 1 has all binomial coefficients nonzero modulo p. Lucas's theorem factors its binomial table. For y = y₀ + p y₁ and r = r₀ + p r₁ the entry is C(y₀,r₀) C(y₁,r₁), where the high digits are bits. The low digit ranges from 0 through p − 1, so it can also be represented by p − 1 equal-weight bits. This replaces p of the original bits by one of weight pw while retaining p − 1 ordinary bits. The degree cost wr and the layer weight wy are preserved exactly (`carry`, `carry_many`).
+
+**Size.** When no further carry is possible at this scale, split the remaining bits into blocks of sizes a and b below p and average separately. At a nonterminal step a = p − 1 and b = (t + 1) mod p. Thus the number of grid points is at most (a + 1)(b + 1)(m + 1)² ≤ (t + 1)² by induction. At the terminal step (a + 1)(b + 1) ≤ (t + 1)². For each target there are at most n + 1 systems. Dense elimination uses O((n + 1)⁷) field operations per target, O((n + 1)⁸) for all targets by separate tests. These are arithmetic upper bounds for the procedure. Lean proves correctness and the matrix size bound. The operation count is an analysis of the algorithm.
+
+**Base field.** A separator over an extension descends by applying a prime-field linear functional taking its nonzero value to 1. The functional passes through the expansion since Boolean monomials have values zero and one (`additive_degree`, `Separates.prime_field`).
+
+### Two errors a symmetry argument can make
+
+* Over the ternary field take n = 2, E = {0, 2}, j = 1. The polynomial x₁ − x₂ separates in degree one, but degree one cannot give 1 on the entire target layer while vanishing at both ends. This is why the test includes s > 0.
+* Over the same field take n = 4, E = {3}, j = 0. No symmetric polynomial of degree two separates, since C(3,1) and C(3,2) both vanish. The polynomial (1 − x₁)(1 − x₂) separates. This is why the box can have more than one count of a given total weight. Adding weight 2 to E forces vanishing at 0 in degree two.
+
+The single-layer and sufficiently large interior cases were proved in [Theorems 1.5 and 1.6 of the original paper](https://arxiv.org/abs/2111.05445). A [separate argument recorded on ProbXiv](https://probxiv.com/problems/on-vanishing-properties-of-polynomials-on-symmetric-sets-of-the-boolean-3) uses inclusion matrices for the interior case without a dimension threshold. The proof here uses exchange, normalized averaging and a base-p digit decomposition. The contribution proposed here is the resulting criterion and checked algorithm for unrestricted E. No claim of priority is needed for the proof, and the criterion does not assume the structured factorization from Conjecture 4.5.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -495,6 +540,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_equations.py` enumerates vanishing quadratics up to scale in all 18 small active classes. The conference case has 121 such nonzero directions. It reconstructs the interpolation data and counts the zero triples in each of 243 normalized colorings. Exactly 20 colorings attain the lower bound of two. The data printed by the program are the constants used in `SpinEquations` and `TwentyTriples`.
 * `python3 -B check_observations.py` computes interpolation degree by growing a linear basis of readings and their products. It checks all 144 origin and layer pairs through eight bits over four prime fields, 6,455 signed moments, 400 independent products with redundant observations and two failure controls per field.
+* `python3 -B check_closures.py` compares the minimum separating degree from the box systems with elimination on full Boolean evaluation tables. It checks every E and target through eight bits over fields of orders 2, 3, 5 and 7. All 32,776 answers agree. Restricting to symmetric polynomials misses the minimum 5,457 times. Requiring a constant nonzero value on the whole target without taking exchange derivatives misses it 3,982 times.
+* To check the executable Lean solver against full tables, run `lake env lean --run ../../tools/witness-rigidity/ClosureExamples.lean > closures.txt` from the Lean project, then `python3 -B ../../tools/witness-rigidity/check_closures.py --compare closures.txt`. This checks 3,336 entire closures including every set of layers and every degree from zero through n for n ≤ 5. The comparison uses the full Boolean table independently of the box recurrence.
 
 ## Context and attribution
 
@@ -507,7 +554,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.LayerCharacteristic
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
