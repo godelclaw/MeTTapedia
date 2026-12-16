@@ -1,3 +1,4 @@
+import MettapediaFourColor.HingeWide
 import MettapediaFourColor.FiveRingNative
 import MettapediaFourColor.HingeStraight
 import MettapediaFourColor.HingeEars
@@ -28,6 +29,8 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``FiveRingReturn.Wide.one_row_fails, [``FiveRingReturn.Wide.obstruct,
+      ``FiveRingReturn.Wide.carries, ``FiveRingReturn.Wide.propagate]),
     (``TriangleHinge.read_step, [``TriangleHinge.read_name]),
     (``TriangleHinge.shared, [``TriangleHinge.classify, ``TriangleHinge.restore]),
     (``HingeFive.sharp, [``HingeFive.necessary, ``HingeFive.attained, ``CylinderDarts.geometry]),

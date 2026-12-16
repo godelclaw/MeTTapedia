@@ -2,6 +2,7 @@
 
 Take an arbitrary rim, compute its own colour frame, and test the
 entire next band in that frame. The pulse case is palette-parametric.
+Optionally check the local propagation rule for an arbitrary width.
 """
 
 from argparse import ArgumentParser
@@ -20,6 +21,12 @@ class Fan(Words):
     def __init__(self, terms, kind):
         self.begin(terms, kind)
         row = self.words
+        if kind == "repeat":
+            x, y, u, v, w = row
+            pre = [(x, y), (u, v), (v, w)]
+            pre.extend((s, t) for s in (u, v, w) for t in (x, y))
+            self.finish([-self.eq(i, j) for i, j in pre], [self.eq(u, w)])
+            return
         if kind == "pulse":
             palette = row[:4]
             pre = list(combinations(palette, 2))
@@ -50,7 +57,11 @@ def inspect(blob, cases):
     definitions = list(iter_unpack("<4Q", blob[24 + 32 * 22 : end]))
     defs = {z: (op, x, y) for z, op, x, y in definitions}
     op, pair, right = defs[goal]
-    require(op == 3 and right == cases[2].goal, "third law")
+    require(op == 3, "conjunction")
+    if len(cases) == 4:
+        require(defs[right] == (3, cases[2].goal, cases[3].goal), "pulse and repeat")
+    else:
+        require(right == cases[2].goal, "third law")
     require(defs[pair] == (3, cases[0].goal, cases[1].goal), "fan laws")
 
     def tree(b):
@@ -65,7 +76,7 @@ def inspect(blob, cases):
                 require(x == y and op in (2, 5, 6), "unexpected gate")
                 val[z] = 1 - val[x] if op == 2 else val[x][op - 5]
         row = [2 * bits[i] + bits[i + 1] for i in range(0, 10, 2)]
-        for law, anchors in zip(cases, [(0, 3, 2), (4, 2, 1), None], strict=True):
+        for law, anchors in zip(cases[:3], [(0, 3, 2), (4, 2, 1), None], strict=True):
             if anchors:
                 i, j, k = anchors
                 p = [row[i], row[j], row[k], row[i] ^ row[j] ^ row[k]]
@@ -88,6 +99,23 @@ def inspect(blob, cases):
             require([val[x] for x in law.hyp] == pre, "premises")
             require([val[x] for x in law.out] == post, "conclusions")
             require(val[law.goal] == (not all(pre) or all(post)), "implication")
+        if len(cases) == 4:
+            law = cases[3]
+            x, y, u, v, w = row
+            pre = [
+                x != y,
+                u != v,
+                v != w,
+                u != x,
+                u != y,
+                v != x,
+                v != y,
+                w != x,
+                w != y,
+            ]
+            require([val[k] for k in law.hyp] == pre, "repeat premises")
+            require([val[k] for k in law.out] == [u == w], "repeat conclusion")
+            require(val[law.goal] == (not all(pre) or u == w), "repeat implication")
         require(val[goal] == 1, "joint target")
 
 
@@ -95,14 +123,18 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     for name in ("micromath", "curriculum", "dk", "output"):
         p.add_argument(name, type=lambda s: Path(s).resolve())
+    p.add_argument(
+        "--wide", action="store_true", help="include the alternating interval law"
+    )
     args = p.parse_args()
+    kinds = ("near", "far", "pulse") + (("repeat",) if args.wide else ())
     prove_laws(
         args.micromath,
         args.curriculum,
         args.dk,
         args.output,
         4,
-        lambda terms: [Fan(terms, k) for k in ("near", "far", "pulse")],
+        lambda terms: [Fan(terms, k) for k in kinds],
         inspect,
         lambda cases: cases[0].hyp[0],
     )

@@ -635,6 +635,26 @@ because the cycle is chordless. Tips of consecutive edges use distinct
 slots. A shared tip of edges 01 and 23 would give a chord in the link
 at 1. This supplies a one-row cut and a decrease of 42 darts in total.
 
+### How wide can the same construction go?
+
+[Wide.obstruct](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeWide.lean)
+gives a linear lower bound for arbitrary fan colourings with fixed
+alignment. At width n ≥ 5, use 0 at near port 0 and alternate 2,1
+along ports 1 to n−1. Below an alternating run of length r, each of
+the next r−1 entries avoids both colours above it. Those entries must
+alternate in the two remaining colours. In particular, under x,y,x,y
+the three entries u,v,w satisfy u = w. The optional fourth Micromath
+law checks exactly this local implication.
+
+Start the far rim with 1,2,1,3. Fill positions n−1 down to 4 with
+2,1 alternating. Replace the entry at any chosen far fan root by 0.
+The resulting fan colouring distinguishes ports 1 and 3. No palette
+permutation can remove that distinction. After t bands, the forced run
+from port 1 therefore has length at most two, giving n−1−t ≤ 2.
+In the worst case at least n−4 intermediate rows are needed. One row
+suffices at width five and fails at every larger width. This leaves
+open a rule for choosing compatible child colourings using the geometry.
+
 ## Two triangles and one shared exterior
 
 Order the tips and diagonal endpoints x,z,y,w. Read the faces as
@@ -663,7 +683,7 @@ The Lean proofs are in
 [HingeEars](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEars.lean)
 and [HingeFive](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeFive.lean).
 [HingeAudit](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeAudit.lean)
-checks 21 roots through 25,723 declarations. It requires the geometric
+checks 22 roots through 25,830 declarations. It requires the geometric
 and reconstruction dependencies and excludes the complete theorem,
 classic repair inputs and discharging. FiveRingAudit checks 58 roots
 through 11,919 declarations. Only standard Lean axioms occur.
@@ -680,6 +700,7 @@ for law in hinge hinge_fan hinge_five hinge_return
 do
   python3 "$law.py" "$UM" "$bridge" "$DK" "run-$law"
 done
+python3 hinge_fan.py "$UM" "$bridge" "$DK" run-hinge-wide --wide
 for n in 1 3 4
 do
   python3 hinge_disks.py "$UM" "$bridge" "$DK" "disks-$n" --pairs "$n"
@@ -692,6 +713,7 @@ python3 hinge_cost.py "$UM/sat/cadical/build/cadical"
 |---|---:|
 | Ordered hinge, turn and guard laws | 128,849 |
 | Fan normalization, entry, exit and pulse | 142,788 |
+| Same fan laws plus propagation of alternation | 173,348 |
 | Forced tip change and attaining palette | 47,713 |
 | Fixed exterior, normalization, return blocks and sharp obstruction | 221,179 |
 | cf035 → cf027 pointwise transport | 414,997 |

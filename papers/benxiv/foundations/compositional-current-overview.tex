@@ -1990,6 +1990,21 @@ Seven bands suffice to recognize the exact relation on two independently
 specified end words from their pairings. Each figure describes a
 different promise to the surrounding graph.
 
+\paragraph{Why width five matters.}
+Fix the alignment of the two rims, now of width $n\ge5$. Colour the
+near fan root $0$ and alternate $2,1$ along the remaining $n-1$ ports.
+Below any alternating run of length $r$, the next $r-1$ entries must
+alternate in the other two colours. Each avoids both colours above
+it and differs from its neighbour. After $t$ bands the run starting
+at port $1$ still has length at least $n-1-t$.
+
+On the far rim start with $1,2,1,3$ and alternate backwards from
+colour $2$ at the last port down to port $4$. Repaint any chosen
+fan root $0$. This is proper, and ports $1$ and $3$ differ even
+after renaming the palette. Thus $n-1-t\le2$. Arbitrary fan inputs
+can require at least $n-4$ interior rows. This proves a limit on
+accepting every pair of inputs. Choosing better inputs remains possible.
+
 \clearpage
 \subsection{A pair of triangles can do two jobs}
 \label{sec:triangle-hinge}
@@ -2086,7 +2101,7 @@ For the stock disk pair \texttt{cf035} to \texttt{cf027}, projecting
 the larger witnesses gives 485 required words including 204 direct
 ends. The Micromath producer checks those ends, the 857 moves and the
 coverage of legal pairings. The resulting exclusion replaces an
-inference in Josef Urban's proof of Mirek Olšák's one-universe Four
+inference in Josef Urban's proof of Mirek Ol\v{s}\'{a}k's one-universe Four
 Colour challenge. Both checkers accept the complete result. Its
 614,510,702 instructions exceed the original 599,155,587. The gain
 is removal of an independent repair search. Micromath still verifies
