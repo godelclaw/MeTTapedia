@@ -49,7 +49,7 @@ theorem walk_two (a : K) (hc : (2:K) = 0) (k : ℕ) : walk a k = 2^k * good a :=
     ring
 
 omit [DecidableEq K] in
-private theorem cast_small (h₂ : (2:K) ≠ 0) (h₃ : (3:K) ≠ 0) {n : ℕ}
+theorem cast_small (h₂ : (2:K) ≠ 0) (h₃ : (3:K) ≠ 0) {n : ℕ}
     (hn : 0 < n) (hl : n ≤ 4) : (n:K) ≠ 0 := by
   rcases (show n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 by omega) with rfl|rfl|rfl|rfl
   · simp

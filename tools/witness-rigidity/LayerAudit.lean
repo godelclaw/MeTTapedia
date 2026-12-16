@@ -1,0 +1,52 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SharedSupports
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms Band.direction
+#print axioms Band.aligned
+#print axioms Band.directions_walk
+#print axioms Band.bounds
+#print axioms BitOn.third
+#print axioms BitOn.includes
+#print axioms BitOn.proportional
+#print axioms BitOn.exceptional
+#print axioms LinearForm.elementary
+#print axioms LinearForm.boolean
+#print axioms Band.layer
+#print axioms Layer.root_count
+#print axioms Pascal.central_hit
+#print axioms Layer.Central.zero_iff
+#print axioms Layer.central
+#print axioms Band.column_iff
+#print axioms Wiring.project
+#print axioms Wiring.value
+#print axioms AffineLift.wiring
+#print axioms AffineLift.normalize
+#print axioms Vanishes.layer_iff
+#print axioms DegreeLE.layer_iff
+#print axioms Realizable.layer
+#print axioms Realizable.change
+#print axioms change_field
+#print axioms LinearForm.reflection
+#print axioms LinearForm.slice
+#print axioms Layer.ideal
+#print axioms Layer.unique_iff
+#print axioms Layer.affine_iff
+#print axioms Excludes.unique
+#print axioms Excludes.realizable_iff
+#print axioms LayerCode.second_iff
+#print axioms Realizable.excluded
+#print axioms Realizable.ternary_iff
+#print axioms slice_extends
+#print axioms slice_two
+#print axioms Encodes.column_eq
+#print axioms Encodes.basis_cover
+#print axioms Indicator.basis_iff
+#print axioms Realizable.basis
+#print axioms Indicator.no_other_field
+#print axioms CopyBasis.decode
+#print axioms CopyBasis.order_iff
+#print axioms CopyBasis.affine_iff
+#print axioms Layer.second_center
+#print axioms CopyBasis.second_change
+#print axioms Realizable.large_iff

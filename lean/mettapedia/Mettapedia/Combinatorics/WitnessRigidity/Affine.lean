@@ -17,9 +17,12 @@ variable {ι : Type*} [DecidableEq ι] {Y y : Finset ι} {i j : ι}
 
 abbrev F := ZMod 3
 
-def slope (g : Finset ι → F) (i : ι) : F := g {i} - g ∅
+section Slopes
+variable {K : Type*} [Field K]
 
-variable {g h : Finset ι → F}
+def slope (g : Finset ι → K) (i : ι) : K := g {i} - g ∅
+
+variable {g h : Finset ι → K}
 
 theorem LinearForm.step (hg : LinearForm g) (hi : i ∉ y) :
     g (insert i y) = g y + slope g i := by
@@ -39,6 +42,10 @@ theorem LinearForm.congr_on (hg : LinearForm g) (hh : LinearForm h)
     g y - h y = g ∅ - h ∅ := by
   rw [hg.expand y, hh.expand y, sum_congr rfl (fun i hi => hs i (hy hi))]
   ring
+
+end Slopes
+
+variable {g h : Finset ι → F}
 
 def miss (a : F) : ℕ := if a = 2 then 1 else 0
 

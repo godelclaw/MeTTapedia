@@ -51,6 +51,40 @@ See `signed_spectrum`, `nonternary_spectrum`, `ternary_spectrum` and `DegreeLE.i
 
 For the other characteristics the dimension condition is significant. The weight 11 is integral at m = 3 but impossible there. To count the permitted weights, observe that an active prediction is Boolean on more than half the pivot cube. In each direction there is an edge with two Boolean endpoints, forcing every slope to be zero or a signed unit. Reverse the negative slopes. With k remaining nonzero slopes, the number of successes on the active cube is a sum of coefficients in row k + 1 of Pascal's triangle. In characteristic zero or at least five, the contributing indices are at least five apart. Row nine gives at most 127 out of 512, and subsequent averaging cannot increase that fraction. The earlier central counts give the three ratios in the table. Affine polynomials on three, five and seven bits, vanishing on the central layer of weight one, two or three respectively, attain them. In characteristic three the walk instead cycles through three residues.
 
+### A complete signed normal form
+
+Here is a more explicit description in the same strict interval. Think of a **copy basis** as a set of physical coordinates from which every other bit is constant, a copy, or an inverted copy. It can be read off from the nonconstant columns of a truth table by identifying complements. Projection onto a copy basis preserves the signed vanishing order in both directions for every size and field (`CopyBasis.order_iff`).
+
+Choose m+1 retained bits, called z. Select k of them, invert any subset of the k, and let t(z) count the resulting ones. The selected bits and any other retained bits are all read directly in the output. For one integer ℓ in [0,k], put G(z) = t(z) − ℓ in the field. Omit exactly those z with G(z) = 0. For every other z the parity-twisted mass of the output is c (−1)^|z| G(z) for one nonzero scalar c. The exponent uses the original retained bits, before inversion.
+
+| Characteristic | Constraint on the check | Remaining output bits |
+| --- | --- | --- |
+| Two | The open interval is empty | |
+| Three, including extension fields | k ≥ 3, omit a residue modulo three | Pins, copies, and copies of G(z) − 1, all optionally inverted |
+| Zero or at least five | 3 ≤ k ≤ 8, omit just one central level ℓ = ⌊k/2⌋ or ⌈k/2⌉ | Pins and copies, all optionally inverted |
+
+`DegreeLE.layer_iff` proves both directions with the interval as a hypothesis. The characteristic-three row describes candidates to which the interval test still applies. For example, omitting residue zero on three bits gives the upper endpoint. Signed tables allow even copy multiplicities. At the endpoint itself, x+y−1 on the domain x+y ≠ 0 over an odd prime field reads a new bit despite using only the two coordinates x,y. Thus the strict density cutoff in the read theorem matters.
+
+**Why so few possible reads?** The nonzero domain of an affine g has density strictly between 1/2 and 3/4. Expose one direction with nonzero slope. A parallel edge contains a root exactly when the predicted bit is Boolean. This happens on more than half of the edges. A successful adjacent pair in each other direction forces its slope to be zero or a signed multiple of the exposed slope. After flipping inputs and using a root to fix the offset one gets G. Binomial concentration then gives the central levels outside characteristics two and three.
+
+For any affine read h that is Boolean on this domain, the product g h (h−1) vanishes everywhere. Write a and b for the two slope vectors. Third differences along distinct i,j,k give
+
+    aᵢ bⱼ bₖ + aⱼ bᵢ bₖ + aₖ bᵢ bⱼ = 0.
+
+If b has two nonzero entries, every nonzero direction of a must also occur in b. There are at least three. As b has signed unit slopes there, the displayed equation adds three signed copies of one nonzero scalar. This forces characteristic three and alignment of all signs. Second differences fix the offset, giving precisely G−1 or its complement. See `BitOn.third`, `BitOn.exceptional`, `Band.column_iff` and `AffineLift.normalize`.
+
+### Which supports survive changing fields?
+
+Here realizability means existence of **some** degree-at-most-d function with that exact support. Even its nonzero values are free to change. In the strict interval the answer is the same in characteristic zero and every characteristic at least five. It is also the same across all fields of characteristic three. The two classes of fields overlap as follows.
+
+* Start with a support realizable in characteristic zero or at least five. It is realizable in characteristic three exactly at weight 5M/4.
+* Start with a support realizable in characteristic three. It is realizable in characteristic zero or at least five exactly at weight 5M/4 **and** with a copy basis of size m+1.
+* A ternary Boolean indicator in the interval always requires m+2 physical coordinates for a copy basis. Consequently its support has no realization, even with arbitrary signed values at the same degree bound, outside characteristic three.
+
+For example, on five bits, omitting level two leaves 22 points, as does omitting levels one and four. Only the latter support is invariant under complementing all bits. Equal weight alone need not identify a shared support. See `change_field`, `Realizable.ternary_iff`, `Realizable.large_iff`, `Indicator.basis_iff` and `Indicator.no_other_field`.
+
+An exchange of two coordinates on one interior layer equates their slopes for every affine function vanishing there. The function is therefore a scalar multiple of the count minus the level. This gives an elementary affine proof of the degree-one case of the single-layer closure law in [Srinivasan and Venkitesh, Theorem 1.5](https://arxiv.org/abs/2111.05445). The formalization also handles inversions and unused variables. Projecting the signed table onto a copy basis reduces the field question to this law. With the central-level bounds, no layer wraps in characteristic at least five. In characteristic three an interior central level occurs alone exactly when k is three or four. Two still-unused checked coordinates can supply any ternary residue, so every pair of labels in the indicator classification varies freely. This is what makes all m+2 labels essential.
+
 ## Classification over the field of three elements
 
 Assume a Boolean indicator, n = d + m, M = 2ᵐ. Use the actual number of satisfying strings, including all free variables. A **copy block** consists of one latent bit copied into a nonempty odd number of positions. Any of the copies can be complemented. Every remaining physical position is fixed independently to zero or one.
@@ -215,6 +249,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_ranks.py` includes zero columns and every rank through seven bits. The 3,279,863 normalized cases recover the first three levels when present, the upper limit, and the complete open-interval spectrum.
 * `python3 -B check_fields.py` solves the signed moment equations by row reduction for selected primes and all strict-interval cases on four or five bits of orders two and three listed in the script. It checks all 57,504 admissible pivots of 10,384 tables up to scaling. A separate histogram check tests 3,394,807 normalized affine coefficient and target cases over fields of orders 2, 3, 4, 5, 7, 8, 9, 11 and 25, in dimensions up to 8, 10 or 12 depending on the field.
 
+* `python3 -B check_layers.py` compares the same 10,384 signed tables with independent generation by oriented layers and output columns. The tables agree exactly up to scaling. It also checks 1,430,611 affine reads by enumeration. At n = 5, m = 2 there are 2,560 ternary supports of size five, of which 2,080 survive over the field of five elements. None of the 160 ternary indicator supports survive.
+
 * `python3 -B check_counting.py` independently tests 2,800 compositions and 25,200 weighted instances over seven cyclic groups, including observations, signed weights, infeasible patterns and 1,598 feasible patterns of zero prior mass. It enumerates the physical assignments directly.
 * `python3 -B bench_counting.py` measures exact integer totals and all marginals with distinct labels, unit columns and target zero. One Python 3.10.12 run gave 33.73 μs for the shared sweep versus 3,207.80 μs for direct enumeration at 12 labels. At 64 labels the sweep took 192.45 μs versus 3,676.27 μs for repeating the table pass per bit. Direct enumeration won at four labels, 6.24 μs against 11.52 μs. These are medians of five batches and timing depends on the machine. The output sizes at 4, 12 and 64 labels were 7, 25 and 141 bits for the total.
 
@@ -233,7 +269,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```

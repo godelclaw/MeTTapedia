@@ -59,8 +59,9 @@ def Central (k w : ℕ) : Prop :=
   (k = 4 ∧ w = 10) ∨ (k = 5 ∧ w = 20) ∨
   (k = 6 ∧ w = 35) ∨ (k = 7 ∧ w = 70)
 
-theorem central (h : Spaced s) (lo : 2^k < 2 * total s (k+1) 0)
-    (hi : total s (k+1) 0 < 2^k) : Central k (total s (k+1) 0) := by
+theorem central_hit (h : Spaced s) (lo : 2^k < 2 * total s (k+1) 0)
+    (hi : total s (k+1) 0 < 2^k) :
+    Central k (total s (k+1) 0) ∧ 0 < s ((k+1)/2) + s ((k+2)/2) := by
   by_cases hk : 8 ≤ k
   · exact (lo.not_ge (large h hk _)).elim
   have h₀ := h 0
@@ -80,6 +81,10 @@ theorem central (h : Spaced s) (lo : 2^k < 2 * total s (k+1) 0)
   · by_cases s₀ : s 3 = 0 <;> omega
   · by_cases s₀ : s 3 + s 4 = 0 <;> omega
   · by_cases s₀ : s 4 = 0 <;> omega
+
+theorem central (h : Spaced s) (lo : 2^k < 2 * total s (k+1) 0)
+    (hi : total s (k+1) 0 < 2^k) : Central k (total s (k+1) 0) :=
+  (central_hit h lo hi).1
 
 end Pascal
 
