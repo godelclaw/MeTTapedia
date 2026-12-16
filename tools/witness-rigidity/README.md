@@ -265,6 +265,22 @@ Let P = B when B is odd and P = B/2 otherwise. In the even case both a and b are
 
 Fixed-activity weight enumerator hardness for binary linear codes is established in [Dyer, Goldberg and Jerrum, Lemma 10](https://arxiv.org/abs/0704.3683) using graph incidence matrices. The construction here gives a direct one-answer extraction and verifies the additional promises in the language of minimum supports. The zero word always witnesses feasibility. The counting reduction leaves P versus NP open.
 
+## Sharp state bounds for inference
+
+Let A be the support of a degree-at-most-d function over K, with n = d + m and |A| < 3·2ᵐ/2. Allow any nonzero values on A. The problem is to sum independent unary weights over A. The weight arithmetic can take place in **any commutative semiring**, independently of K.
+
+**Theorem.** In characteristic three, a running sum modulo three suffices. In characteristic zero or at least five, a running sum modulo five suffices. Both bounds are optimal among additive codes. See `Realizable.three`, `Realizable.five`, `three_sharp` and `five_sharp`.
+
+An `AdditiveCode` retains at most m+1 physical bits as inputs in these constructions. Each output column is a constant, an input, or a bit determined by the final state, with optional inversion. The state starts at zero and accumulates the label of each input set to one. The final state either rejects or supplies the extra bit. In a valid description the retained values are exactly the projections of the witnesses, and decoding gives the original witness. This also handles the empty family and a full input cube.
+
+The key simplification is a change of **support** field. At a central level ℓ of k ≤ 8 bits the difference between the count and ℓ lies between −4 and 4. Its being zero is detected exactly modulo five. In characteristic three the sign of the nonzero difference supplies the possible extra bit. Pins and literal copies are grouped *before* running the sum. Under this convention a code with q states needs O(n + q(m+1)) semiring operations to evaluate one partition function. For each input use the two-term transition above. The final answer weights every accepting coefficient by the product of the pin factors and the factors reading its extra bit (`AdditiveCode.Describes.correct`). The whole code is independent of evidence, which can be handled by setting incompatible unary weights to zero. This is a result for a supplied description. The local coefficient method also recovers a description under the access assumptions above.
+
+**Sharpness.** On 2k bits take the affine polynomial |x|−k. For k=2 in characteristic three the support has size 10. For k=4 in characteristic zero or at least five the support has size 186. In both cases the support is larger than half the cube, so all physical positions must be retained by any additive code. Across *every* balanced cut select one left assignment of weight i and one right assignment of weight k−i for each i = 0,…,k. The resulting submatrix of membership is all ones off the diagonal and zero on it. It has rank k+1 over the rationals. A computation that combines the two sides by a sum of r products of separate functions gives rank at most r, and a code with r states does this by conditioning on the partial sum. This is the standard matrix obstruction used in [tensor trains](https://doi.org/10.1137/090752286). It applies to each cut independently.
+
+**Interior biases.** Pick two distinct probabilities pᵢ,qᵢ at each coordinate. Index a table of membership probabilities by the set of coordinates using qᵢ instead of pᵢ. Across *every* cut the possible sizes of sums of products over the field are unchanged from those of the original truth table (`FactorsAcross.iff_bias`). The local matrices with rows (1−pᵢ,pᵢ) and (1−qᵢ,qᵢ) act independently. Their determinants are qᵢ−pᵢ. Both the transform and its inverse send a product across a cut to another such product. The inverse may use signed coefficients. This proves sharpness even if each probability is selected from {1/3,2/3}. It gives no such conclusion for a single fixed bias, approximation, or unrestricted circuits.
+
+The state count concerns the computation **after collecting copies**. A prescribed order on raw physical variables can split many copy classes across the same cut.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -285,6 +301,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_binary.py` constructs the actual linear encoders using `binary.py`. It checks all 1,100 simple labeled graphs on zero through five vertices for 18 nonuniform biases and a fair control. It compares 19,800 recovered answers to direct independent-set counts, and fully enumerates 63,896 codewords across ten small graphs as a separate test of path elimination. On the ten-vertex complete graph it also checks four biases on an encoder with 833 inputs and 1,665 outputs. The oracle emulator enumerates vertex assignments and has exponential cost in the vertex count.
 
+* `python3 -B check_states.py` compiles all 57,504 nonzero top monomials of the 10,384 signed tables with `layer_count.py`. Of these, 4,896 charts use an extra residue column. Exact support, totals and all unnormalized marginal pairs agree with direct enumeration. It also checks 40,416 seeded ternary charts, 1,899 charts of additional minima and oriented layers, and binomial probabilities and marginals on 127 and 384 bits. Rational elimination checks the two-bias rank identity at all 76 balanced cuts of the sharp examples and 1,016 cuts of arbitrary tables. Setting both local probabilities equal collapses the transformed table to a constant.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -296,7 +314,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.FullCube Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```

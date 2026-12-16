@@ -1,0 +1,49 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SharpStates
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms Uses.mem
+#print axioms ReadBy.mass_eq
+#print axioms CopyBasis.read
+#print axioms CopyBasis.partition_eq
+#print axioms CopyBasis.product
+#print axioms Wiring.uses
+#print axioms Output.as_bit
+#print axioms Wiring.readBy
+#print axioms AdditiveCode.Describes.injective
+#print axioms AdditiveCode.Describes.card
+#print axioms AdditiveCode.Describes.correct
+#print axioms AdditiveCode.Describes.size
+#print axioms CopyBasis.code
+#print axioms empty_code
+#print axioms Layer.mem_valid
+#print axioms Wiring.code
+#print axioms Realizable.code
+#print axioms Realizable.three
+#print axioms Realizable.five
+#print axioms Channel.entry_compose
+#print axioms Channel.act_compose
+#print axioms Channel.Cancels.entry_eq
+#print axioms Channel.Cancels.inverse
+#print axioms Channel.undo_trial
+#print axioms Channel.trial_act
+#print axioms sum_union_cube
+#print axioms Channel.entry_union
+#print axioms FactorsAcross.act
+#print axioms FactorsAcross.iff_of_cancel
+#print axioms FactorsAcross.iff_bias
+#print axioms paired_rank
+#print axioms FactorsAcross.paired
+#print axioms FactorsAcross.identity
+#print axioms FactorsAcross.exclusion
+#print axioms AdditiveCode.factors
+#print axioms AdditiveCode.Describes.dense
+#print axioms AdditiveCode.Describes.full
+#print axioms mem_withoutLayer
+#print axioms withoutLayer_card
+#print axioms withoutLayer_lower
+#print axioms central_bias
+#print axioms central_size
+#print axioms withoutLayer_realizable
+#print axioms three_sharp
+#print axioms five_sharp
