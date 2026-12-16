@@ -240,6 +240,31 @@ assert code.posterior([Fraction(1, 2)]*7)[0] == Fraction(3, 5)
 
 This uses familiar [algebraic model counting](https://arxiv.org/abs/1211.4475) and [sum-product](https://www.mit.edu/~6.454/www_fall_2002/lizhong/factorgraph.pdf) methods. See also [Darwiche on simultaneous queries](https://arxiv.org/abs/1301.3847). The structural result explains why *every* indicator in the specified interval admits such a small calculation. It does not by itself provide the representation from an arbitrary succinct input.
 
+## Exact weighted counting at minimum support
+
+At minimum the projection onto the m pivot bits is a bijection. Its inverse has affine coordinates. Conversely, every affine section gives a realizable minimum support (`Realizable.full_iff`). In characteristic different from two every such Boolean coordinate is constant or a possibly inverted input bit. Grouping unary weights by these labels and multiplying the sums evaluates the exact weighted mass. In characteristic two even an explicitly given linear section can encode a hard counting problem.
+
+**Promise and access.** Given a binary linear code by its systematic encoder, consider the Boolean indicator of membership over the binary field. For r input bits and n outputs it has exactly 2ʳ witnesses and degree exactly n−r. The input positions give a pivot, and the zero witness is supplied. Under independent unbiased physical bits the probability is 2ʳ⁻ⁿ. With deterministic common bias zero or one it takes one membership check.
+
+**Theorem.** Fix any rational probability b/(a+b) strictly between zero and one other than one half. Use positive coprime integers a,b. One exact probability of membership under this same bias at every output suffices to recover the number of independent sets of a graph. This holds even with every output the XOR of at most three input bits, no constant columns, no repeats and no complementary columns. The reduction concerns exact arithmetic. It gives no approximation lower bound.
+
+For v vertices and e edges take k = ⌊v/2⌋+1. Use one switch s and a message bit xᵢ per vertex. Output s and the pair xᵢ, s+xᵢ per vertex, with binary addition. Make k copies of the following list of tests.
+
+* Include two tests equal to s.
+* For every edge ij include the three pairwise differences of s, xᵢ, xⱼ.
+
+Replace **each occurrence** of a test t by two output bits u and u+t, with a different free u each time. This removes repeated columns. For H = k(2+3e), there are r = v+1+H inputs and n = 2v+1+2H outputs. Only loopless edges are needed.
+
+Multiply the probability by (a+b)ⁿ to get an integer W. Summing out u contributes B = a²+b² for t = 0 and C = 2ab otherwise. Every triangle has a factor B. After removing that factor it contributes B² for a monochromatic triangle and C² for a mixed triangle. The two switch tests make every switch-off contribution divisible by B² in each repetition. When s = 1 the configurations with no monochromatic triangle are exactly the independent sets. Each vertex pair then contributes ab. With I the number of independent sets we get
+
+    W / B^(ek) ≡ b (ab)^v C^(2(e+1)k) I  (mod B^(2k)).
+
+Let P = B when B is odd and P = B/2 otherwise. In the even case both a and b are odd, so B is two modulo four. Thus P is odd, exceeds one and is coprime to 2ab. Reduce modulo P^(2k) and cancel the known multiplier by a modular inverse. The remainder is I itself because I ≤ 2ᵛ < P^(2k).
+
+**Formal scope.** `Binary.Edges.minimum`, `separation`, `isolate`, `size_bound` and `recover` check the support, degree, pivot, column properties, integer identity, numerator bound and exact decoder. The polynomial-time and hardness conclusions use ordinary bit complexity outside Lean. The layout has O((v+1)(e+1)) positions, with at most three indices per output. W ≤ (a+b)ⁿ and all powers used in decoding have polynomial bit length. Integer division and the extended Euclidean algorithm suffice. The complements of independent sets are vertex covers, whose counting problem is #P-complete even on bipartite graphs by [Provan and Ball](https://doi.org/10.1137/0212053).
+
+Fixed-activity weight enumerator hardness for binary linear codes is established in [Dyer, Goldberg and Jerrum, Lemma 10](https://arxiv.org/abs/0704.3683) using graph incidence matrices. The construction here gives a direct one-answer extraction and verifies the additional promises in the language of minimum supports. The zero word always witnesses feasibility. The counting reduction leaves P versus NP open.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -258,6 +283,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_queries.py` enumerates arbitrary anchored graphs before testing degree and the pivot. Exact minimax over all adaptive deterministic trees reproduces both query bounds for eight dimension pairs through six bits. It also checks the six-coin strategy against every surviving input.
 
+* `python3 -B check_binary.py` constructs the actual linear encoders using `binary.py`. It checks all 1,100 simple labeled graphs on zero through five vertices for 18 nonuniform biases and a fair control. It compares 19,800 recovered answers to direct independent-set counts, and fully enumerates 63,896 codewords across ten small graphs as a separate test of path elimination. On the ten-vertex complete graph it also checks four biases on an encoder with 833 inputs and 1,665 outputs. The oracle emulator enumerates vertex assignments and has exponential cost in the vertex count.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -269,7 +296,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.FullCube Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
