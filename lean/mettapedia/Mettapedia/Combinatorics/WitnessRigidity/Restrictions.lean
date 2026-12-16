@@ -72,6 +72,9 @@ structure Diagram where
   bits : Bool → Out → ℕ
   cut : Out → Code Live
   eval : Out → Base → Bool
+  /-- Coordinatewise majority on outside bits. -/
+  median : Out → Out → Out → Out := fun x _ _ => x
+  median_same : ∀ x y, median x x y = x := by intros; rfl
 
 attribute [instance] Diagram.env Diagram.base Diagram.symbols
 
@@ -94,6 +97,8 @@ def outer (s : Bool) : Diagram where
   bits p w := if w = p then 1 else 0
   cut w := .inl (w ^^ s)
   eval w _ := w ^^ s
+  median x y z := if x = y then x else z
+  median_same := by simp
 
 def node (a : Bool) (D E : Diagram) : Diagram where
   Out := D.Out × E.Out
@@ -104,6 +109,8 @@ def node (a : Bool) (D E : Diagram) : Diagram where
   bits p w := D.bits p w.1 + E.bits p w.2
   cut w := step a (D.cut w.1) (E.cut w.2)
   eval w i := gate a (D.eval w.1 i.1) (E.eval w.2 i.2)
+  median x y z := (D.median x.1 y.1 z.1,E.median x.2 y.2 z.2)
+  median_same := by intros; exact Prod.ext (D.median_same _ _) (E.median_same _ _)
 
 inductive Formula : Diagram → Prop
   | inner (s) : Formula (DeMorgan.inner s)
