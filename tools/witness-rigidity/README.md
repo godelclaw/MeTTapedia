@@ -506,6 +506,28 @@ The Lean definition is `LayerClosure.Witness`. Its equivalence to failure of poi
 
 The single-layer and sufficiently large interior cases were proved in [Theorems 1.5 and 1.6 of the original paper](https://arxiv.org/abs/2111.05445). A [separate argument recorded on ProbXiv](https://probxiv.com/problems/on-vanishing-properties-of-polynomials-on-symmetric-sets-of-the-boolean-3) uses inclusion matrices for the interior case without a dimension threshold. The proof here uses exchange, normalized averaging and a base-p digit decomposition. The contribution proposed here is the resulting criterion and checked algorithm for unrestricted E. No claim of priority is needed for the proof, and the criterion does not assume the structured factorization from Conjecture 4.5.
 
+### A rank criterion and explicit separating polynomials
+
+There is a stronger form of the test. On the same box, compare the rank of the rows of weights in H with the rank after adjoining **all** rows of weight J. Use columns of cost at most D in both cases. The original j lies outside the closure exactly when some s gives a strict rank increase (`LayerClosure.closure_ranks`). A linear combination zero on H and nonzero on **one** row of weight J suffices. That conclusion requires a lift which preserves a particular nonzero value.
+
+Here is a surjection from the Boolean cube to the box. It uses no averages.
+
+1. For the a, b and m above, count the first a bits into r.
+2. Process the next m groups of p bits in order. With T the number of ones in this group, output one high bit ⌊(r+T)/p⌋ and keep (r+T) mod p as the next r.
+3. Return r and the count of the last b bits. Recurse on the high bits if m > 0.
+
+Each step preserves total weight. For surjectivity work backwards. A prescribed remainder and high bit specify the sum r+T in [0,2p−1], which can always be split into parts in [0,p−1] and [0,p]. To see degree preservation, a basis term with new remainder index u and high bit exponent v in {0,1} pulls back by Lucas to C(r+T,u+pv). Vandermonde's identity expands this into products C(r,i)C(T,k) with i+k = u+pv. Reusing the same remainder is important. Independent arbitrary assignments to low bits with a given sum would carry additional information. See `Factor.carry_run`, `Grid.factor` and `Factor.detect`. Averaging is still used for the opposite direction of the closure criterion.
+
+For each s, order columns by cost and eliminate on the rows in H once. Reduce every remaining row up to its first new pivot. Its cost is the first degree cutoff at which that row escapes the span. Set the new coefficient to one, other free coefficients to zero and solve backwards for earlier pivots. Compose with the surjection and multiply by the s differences x₁ − x₂, x₃ − x₄, and so on. The smallest total cost over s gives a **minimum-degree separator on the original bits**. One elimination per s now gives all targets and degrees in O((n + 1)⁷) dense field operations, excluding the time to write expanded truth tables.
+
+`layer_closure.py` implements this constructive method independently. From the tools directory run
+
+```sh
+python3 -B layer_closure.py 6 2 0 3 6 --show 1
+```
+
+This asks for the binary closure profile when E = {0,3,6}, with a witness for weight 1. The minimum degree there is two. The generated polynomial agrees with the parity of all six bits plus the second elementary symmetric function on the first five. This case is also discussed in the [counterexample to the structured-witness conjecture on ProbXiv](https://probxiv.com/problems/on-vanishing-properties-of-polynomials-on-symmetric-sets-of-the-boolean-2). The Python function `separators(n,p,layers)` returns one entry per weight. `None` means the weight belongs to the prescribed set. Each other entry gives a sample assignment, a list of grid coefficients, the number of exchange pairs and an evaluator.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -542,6 +564,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_observations.py` computes interpolation degree by growing a linear basis of readings and their products. It checks all 144 origin and layer pairs through eight bits over four prime fields, 6,455 signed moments, 400 independent products with redundant observations and two failure controls per field.
 * `python3 -B check_closures.py` compares the minimum separating degree from the box systems with elimination on full Boolean evaluation tables. It checks every E and target through eight bits over fields of orders 2, 3, 5 and 7. All 32,776 answers agree. Restricting to symmetric polynomials misses the minimum 5,457 times. Requiring a constant nonzero value on the whole target without taking exchange derivatives misses it 3,982 times.
 * To check the executable Lean solver against full tables, run `lake env lean --run ../../tools/witness-rigidity/ClosureExamples.lean > closures.txt` from the Lean project, then `python3 -B ../../tools/witness-rigidity/check_closures.py --compare closures.txt`. This checks 3,336 entire closures including every set of layers and every degree from zero through n for n ≤ 5. The comparison uses the full Boolean table independently of the box recurrence.
+* `python3 -B check_separators.py` verifies 12,850 grid round trips. It evaluates all 16,388 returned separators for every set of layers and target outside the set through eight bits over the four fields. The checks include forced zeros, an explicit nonzero assignment, degree recovered from every truth table by finite differences and optimality by comparison with full matrix ranks. Another 862 examples through sixteen bits cross-check degrees with the constant-target recurrence.
+* `python3 -B bench_closure.py` compares the constructive grid search with elimination on full Boolean tables for E given by weights congruent to 0 or 2 modulo five. One run at n = 10 over the ternary field used at most 27 grid points versus 1,024 cube points. Times were about 0.9 ms and 420 ms respectively. The full method won at n = 2. At n = 80 the grid search alone produced 5,737 terms across the separators in about 3.3 s with at most 972 grid points. These are sample Python timings. In the largest cases only the example assignments are evaluated.
 
 ## Context and attribution
 
@@ -554,7 +578,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
