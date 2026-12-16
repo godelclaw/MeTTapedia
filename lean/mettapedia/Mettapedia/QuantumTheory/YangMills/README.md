@@ -217,6 +217,45 @@ through later Haar integrations controls a change at one fixed scale.
 Mixed output links, repeated weak steps, crossover and reconstruction
 remain open.
 
+### Consecutive extractions
+
+[Appendix O](../../../../../papers/benxiv/goertzel_ym.pdf#page=1091)
+measures the next plaquette marginal after changing the first action.
+It uses sides L = 8h, 4h, 2h, h and the same normalized kernel at 4β.
+Only the asymptotic comparisons require the growing-volume window
+L^(9/2) ≤ β ≤ L^(24/5).
+
+* [WilsonRepeatedExtraction.lean](WilsonRepeatedExtraction.lean)
+  builds the generated measures and the second extraction.
+  The local correction holds back only the excess over the minimum
+  unused energy. The joint bound leaves a fraction 10⁻⁷ on every
+  history and gives a nonnegative local decomposition for the next step.
+* [WilsonRadialTilt.lean](WilsonRadialTilt.lean) treats the Taylor
+  coefficients as functions of the earlier tilt.
+  [WilsonMixedExtraction.lean](WilsonMixedExtraction.lean) proves
+  the mixed response identity, including one-sided differentiation
+  through changes in the active correction.
+* [WilsonRegeneratedCost.lean](WilsonRegeneratedCost.lean) compares
+  the pinned cost to trial and lower bounds with explicit finite errors.
+  [WilsonSharedDefect.lean](WilsonSharedDefect.lean) verifies the
+  free link pair and the overdraw test for a separate quintic allowance.
+  The [shared lift](../../../../../papers/benxiv/goertzel_ym.pdf#page=1104)
+  includes analytic estimates and an [integer check](../../../../../tools/yang-mills/averaged_shared.py).
+* [WilsonRegeneratedResponse.lean](WilsonRegeneratedResponse.lean)
+  proves the Fourier obstruction and weighted comparisons under the
+  stated coefficient hypotheses. The analytic passage to the compact
+  integral uses finite checks of the [two-step coefficient](../../../../../tools/yang-mills/averaged_regeneration.py)
+  and the [terminal response](../../../../../tools/yang-mills/averaged_terminal.py).
+
+The [mixed estimate](../../../../../papers/benxiv/goertzel_ym.pdf#page=1107)
+sums all orders of new marks, with one earlier change against arbitrary
+earlier sets. It uses exponential weights for the new marks and a
+polynomial weight for the earlier change. A common exponential price
+fails already for a single pair. The [remaining recurrence](../../../../../papers/benxiv/goertzel_ym.pdf#page=1113)
+requires control of the new source at every depth. Its
+[quadratic contribution](../../../../../papers/benxiv/goertzel_ym.pdf#page=1114)
+to the fifth coefficient exceeds 2/665 in the linearized chain.
+
 ### Relation to the physical box test
 
 [Appendix K of the paper](../../../../../papers/benxiv/goertzel_ym.pdf#page=936)

@@ -31,7 +31,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | Intrinsic and unbounded family theorems are complete on their stated domains. Every original five/six sphere through 17 vertices has an independent colouring. Joint induction leaves one-to-three-ear maps and residual sources of orders 18–72. Higher-degree coverage is further work. The classical theorem retains 633 entries / 473 originals / 32 rules. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, evolving geometry and one original reserve controlling complete actual histories | Conditional evolution and continuation implications are Lean-certified with their stated hypotheses. Analytic kinetic-energy banks pay specified source observations, including the weak force of an angular Fourier tail; actual compact data create mean-vorticity parents. The critical shrinking test cost and original-data Cauchy exponential history remain unpaid. The announced unforced collapsing construction has a separate numerical-certificate obligation not validated here. No unconditional arbitrary-data regularity theorem is established. Earlier SG obstructions and physical mechanisms are retained. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. A small-β expansion controls a generated interaction through any finite depth and compares two volumes. In the weak-coupling bulk window six faces defeat uniform removal after projection. A finite-range correction restores the analytic one-cycle bound at all connected orders. A repeatable weak step, the continuum box bound and the continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. A small-β expansion controls a generated interaction through any finite depth and compares two volumes. In the weak-coupling bulk window six faces defeat uniform removal after projection. A local correction restores the one-cycle bound at all connected orders. Two successive extractions share an energy reserve. The mixed response is small and linear, with a long-range dependence on earlier marks. A repeatable weak step, the continuum box bound and the continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -583,6 +583,24 @@ several times.
 The [verification map](goertzel_ym.pdf#page=1089) separates analytic
 proofs, finite checks and [Lean results](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#collective-large-fields).
 Mixed output links, repeated weak steps and crossover remain open.
+
+[Appendix O](goertzel_ym.pdf#page=1091) measures the next
+interaction in the changed SU(2) law. At sides L = 8h, 4h, 2h, h
+with L^(9/2) ≤ β ≤ L^(24/5), the [new plaquette remainder](goertzel_ym.pdf#page=1093)
+costs between 7/8 and 24/25 of the first thermal price for sufficiently
+large h. Two extractions leave a [common reserve](goertzel_ym.pdf#page=1101)
+of 10⁻⁷ of the energy on each history. A [shared fluctuation](goertzel_ym.pdf#page=1104)
+shows why a separate allowance for each scale can overspend that energy.
+
+The [mixed response](goertzel_ym.pdf#page=1107) on one terminal
+cycle has a nonzero linear term below 10⁻⁸ of the input price. A single
+[exponential weight](goertzel_ym.pdf#page=1111) joining marks
+at both scales fails. A polynomial weight on the earlier change works
+alongside exponential weights on the new marks. The [verification map](goertzel_ym.pdf#page=1115)
+separates [Lean statements](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#consecutive-extractions),
+finite certificates and analytic arguments. The [depth-uniform recurrence](goertzel_ym.pdf#page=1113)
+remains open. A [quadratic calculation](goertzel_ym.pdf#page=1114)
+gives the cancellation needed for the fifth coefficient to tend to zero.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It

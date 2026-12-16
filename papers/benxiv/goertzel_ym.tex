@@ -43,11 +43,11 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{15 December 2026}
+\date{16 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/110b35245cb4ecd7e683391ef05abfaf4a542976/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/110b35245cb4ecd7e683391ef05abfaf4a542976/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/110b35245cb4ecd7e683391ef05abfaf4a542976/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d1431e92d2bd34d7faa1d9cc4f6d6efb0d8395f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d1431e92d2bd34d7faa1d9cc4f6d6efb0d8395f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6d1431e92d2bd34d7faa1d9cc4f6d6efb0d8395f/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3d63640f2fb19b26b8796a453da41be9e9f65559/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -65,24 +65,24 @@ at flat retention and a transfer gap at strong coupling.
 An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
-In the weak-coupling range $L^{9/2}\le\beta\le L^{24/5}$
-the generated plaquette remainder has thermal size
-$\beta^{-4}$. Removing it on up to four faces gives a small
-projected response. Six faces can share a fluctuation that
-defeats the uniform estimate even after vacuum and kinetic
-subtraction. A finite-range correction restores a bound of
-$1/64$ of the input price on one cycle at all connected
-orders. These conclusions use analytic arguments and
-finite integer checks.
+In the weak-coupling window $L^{9/2}\le\beta\le L^{24/5}$,
+six faces can share a fluctuation that defeats separate
+subtraction. We retain the local excess and measure the
+remainder again after the next integration. Lean verifies a
+common energy reserve. Analytic estimates and finite checks
+give a nonzero second remainder below $24/25$ of the first
+in a thermal plaquette norm. The mixed response on one
+cycle is small but linear. The influence of one earlier
+change is summable. A joint exponential bound fails.
 
-A complementary test would bound the transfer spectrum on larger
-even cubes from a small partition-function defect on one physical
-cube at the same coupling. We identify the reflected moments
-needed in the limit. A repeatable weak step, the uniform cube
-estimate on a continuum trajectory and the physical gap remain open.
+A complementary approach tests the transfer spectrum by comparing
+two volumes at the same coupling. A repeatable weak step, a
+uniform box estimate on a continuum trajectory and a mass gap
+in physical units remain open.
+
 \end{abstract}
 
-\vspace{1.5em}
+\vspace{.5em}
 \begin{center}
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -92,6 +92,7 @@ estimate on a continuum trajectory and the physical gap remain open.
 \hyperref[app:history-extraction]{Testing extraction on a generated interaction} & \pageref{app:history-extraction}\\
 \hyperref[sec:radial]{Weak-coupling gain on one cycle and its retained cost} & \pageref{sec:radial}\\
 \hyperref[app:collective]{Why six faces defeat extraction and what to retain} & \pageref{app:collective}\\
+\hyperref[app:regeneration]{Two consecutive extractions and their mixed response} & \pageref{app:regeneration}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -174,9 +175,9 @@ At small $\beta$ the effect of one generated term decays with
 depth (Appendix~\ref{app:history-extraction}). For large $\beta$
 in \eqref{eq:bulk-window} its plaquette counterpart starts at
 $c\beta^{-4}x^5$, $x=\beta V(U_p)$ and $.00382<c<.00396$.
-Flipping one link changes six holonomies. Removing six separate
-remainders can overpay for that fluctuation. Retaining a local
-excess restores the one-cycle bound (Appendix~\ref{app:collective}).
+One link can change six holonomies. Appendix~\ref{app:collective}
+shows how much to retain. Appendix~\ref{app:regeneration} measures
+the new response when extraction is repeated.
 
 \clearpage
 \subsection*{Where the proof can be tested}
@@ -213,8 +214,8 @@ the direction and size of the coupling drift to be proved. The
 stopping-scale argument needs actual entry into
 \eqref{eq:spatial-norm} at radius $1/2$ and spatial control of the
 discarded terms \eqref{eq:missing-scale}. Section~\ref{sec:physical}
-gives the resulting decay rate. Appendix~\ref{app:response-map} traces
-the fixed-depth estimates to their precise hypotheses.
+gives the resulting decay rate. For the two successive measurements
+see \eqref{eq:regen-gain} and the missing estimate \eqref{eq:regen-missing}.
 
 \paragraph{3. Is the long-distance signal already visible in a box?}
 A complementary test uses only original Wilson partition functions.
@@ -70861,10 +70862,10 @@ Repeated weak steps require bounds on the response orders used,
 their conditioning identities and their remainders. For completed
 tags see \eqref{eq:connected-missing}. In \eqref{eq:bulk-window}
 the unmodified bound \eqref{eq:bulk-missing} fails by
-Theorem~\ref{thm:collective-wedge}. Repeated extraction must
-control new interactions together with the retained terms of
-Theorem~\ref{thm:collective-insured}, including mixed supports
-and volumes outside this window.
+Theorem~\ref{thm:collective-wedge}. Beyond the two steps of
+Theorem~\ref{thm:regen-mixed} we need a recurrence such as
+\eqref{eq:regen-missing}, control of mixed supports and
+estimates outside this window.
 The dimension-$16$ branch still needs its coupled physical quotient,
 conditioned dual coordinates and comparison with the Wilson norm.
 
@@ -70897,10 +70898,10 @@ still require proof.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/110b35245cb4ecd7e683391ef05abfaf4a542976/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{110b35245c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/6d1431e92d2bd34d7faa1d9cc4f6d6efb0d8395f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{6d1431e92d}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
-Section~\ref{sec:collective-scope} maps the collective estimates to their sources.
+See Sections~\ref{sec:collective-scope} and~\ref{sec:regen-scope} for the two extraction tests.
 
 \begin{description}
 \raggedright
@@ -75901,6 +75902,10 @@ R. Bissacot, R. Fern\'andez and A. Procacci,
 \emph{On the convergence of cluster expansions for polymer gases},
 \href{https://arxiv.org/abs/1002.3261}{arXiv:1002.3261} (2010).
 
+\bibitem{garban-sepulveda-wave}
+C. Garban and A. Sep\'ulveda,
+\emph{Improved spin-wave estimate for Wilson loops in U(1) lattice gauge theory},
+\href{https://arxiv.org/abs/2107.04021v2}{arXiv:2107.04021v2} (2021).
 \end{thebibliography}
 
 \clearpage
@@ -79472,8 +79477,8 @@ the connected pair and sums all orders after recombination on
 a restricted sequence of volumes. Section~\ref{sec:bulk} separates
 a bulk signal from this periodic effect and gives the exact
 large-field correction to a volume-uniform response estimate.
-Appendix~\ref{app:collective} tests how much of that correction
-one must keep.
+Appendices~\ref{app:collective} and~\ref{app:regeneration} test how much
+to retain and what happens at the next integration.
 
 These are analytic results. We give the formal scope of the Lean
 lemmas below. The small-$\beta$ gain measures the change due to a
@@ -85161,8 +85166,8 @@ $R_p=a_p-P_{4,p}$ as in \eqref{eq:connected-log}.
 We use the same spatial price \eqref{eq:connected-price},
 one thermal readout with identity exterior, and the same
 input $I(R)$ of order $\beta^{-4}$. Results on subsequent
-integrations allow more scales, still varying the first
-generated action only.
+integrations here vary only the first action. For consecutive
+changes see Appendix~\ref{app:regeneration}.
 
 \paragraph{How to read the argument.}
 The local energy comparison in Section~\ref{sec:collective-angle}
@@ -91066,7 +91071,7 @@ of Appendix~\ref{app:history-extraction}. In particular the
 full projected theorems are not kernel-checked Lean statements.
 
 \paragraph{Independent finite calculations.}
-The \href{https://github.com/godelclaw/MeTTapedia/tree/110b35245cb4ecd7e683391ef05abfaf4a542976/tools/yang-mills}{calculation sources}
+The \href{https://github.com/godelclaw/MeTTapedia/tree/6d1431e92d2bd34d7faa1d9cc4f6d6efb0d8395f/tools/yang-mills}{calculation sources}
 include their invocation instructions.
 \path{averaged_antipode.py}, \path{averaged_cube.py},
 \path{averaged_split.py}, \path{averaged_sector.py},
@@ -91106,12 +91111,2110 @@ It does not rule out a cancellation between different
 stars in a signed bulk observable. The repair preserves
 the small-angle change, and the retained activity has a
 bound along a chain which starts at that same scale.
-At the next extraction the background, the new scores and
-the previous retentions must all be estimated together.
+Appendix~\ref{app:regeneration} takes the next step with
+the new scores measured in this changed background.
 A uniform iteration would also have to handle mixed
 readouts, winding, kinetic flow and volumes outside
 \eqref{eq:bulk-window}. Weak-to-strong entrance, a
 nontrivial continuum limit, reconstruction and a mass
 gap in physical units remain separate questions.
+
+\clearpage
+\section{Extracting twice on the same Wilson history}
+\label{app:regeneration}
+
+Suppose a fine fluctuation has made several squares expensive.
+We have already used part of its energy to change the weight
+of those squares. On the next lattice we have to answer two
+different questions. How much energy is left? How much does
+our intervention change the very number we plan to subtract?
+
+For the first question it suffices to keep nonnegative local
+amounts on the \emph{same} history. One fluctuation can make
+two new link directions entirely free. In this example the
+measured antipodal action on a new square drops by more than
+$.156\beta$. A fresh allowance based on the visible curvature
+can spend energy twice.
+
+For the second question the distinction between two integrals
+matters. One measures a coefficient by letting the other coarse
+links fluctuate. The other measures the response with the last
+field fixed. The first integral still sees the long wavelengths
+of the Maxwell field. With the last field fixed at identity,
+the quadratic form on free links has a uniform gap. We obtain
+a small linear response, with exponential weight on new marks
+and summable influence from a change of one earlier mark.
+A single exponential tree through both sets of marks fails.
+
+\begin{center}
+\begin{tabular}{@{}p{.37\linewidth}p{.48\linewidth}r@{}}
+\toprule
+Test & Result & Page\\
+\midrule
+New fifth coefficient & Between $7/8$ and $24/25$ of the earlier one
+ & \pageref{thm:regen-thermal}\\
+Two sets of changes & Permanent fraction $10^{-7}$ on every history
+ & \pageref{thm:regen-reserve}\\
+Shared fluctuation & Two free links, including a noncommuting test
+ & \pageref{thm:regen-defect}\\
+Projected mixed response & Less than $10^{-8}$ of the input in the two spatial weights
+ & \pageref{thm:regen-mixed}\\
+Single exponential weight & Fails already for one mark at each scale
+ & \pageref{thm:regen-failure}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are results for a particular marginal measurement in a
+growing-volume window. We give the analytic estimates, the finite
+calculations and the scope of verification in Lean separately.
+
+\subsection{The new measurement}\label{sec:regen-law}
+
+Work on four-dimensional periodic lattices. The successive sides
+and fields are
+\[
+ \underset{8h=L}{U}\ \longrightarrow\
+ \underset{4h}{V}\ \longrightarrow\
+ \underset{2h}{W}\ \longrightarrow\
+ \underset{h}{R}.
+\]
+Take $h\to\infty$ in \eqref{eq:bulk-window}, equivalently
+$L^{9/2}\le\beta\le L^{24/5}$, and $g=\beta^{-1/2}$.
+Write $y(u)=1-\operatorname{Re}u$ for a unit quaternion,
+$x=\beta y$, and $S(U)=\sum_q y(U_q)$ with one orientation per
+plaquette. At every step $K$ integrates against product Haar on
+the incoming field. Its density at field $Y$ given $X$ is
+\begin{align*}
+ k(Y\mid X)&=\prod_e
+ \frac{\exp(4\beta\langle Y_e,M_e(X)\rangle)}
+      {Z(4\beta |M_e(X)|)},&
+ Z(s)&=\int \exp(s\operatorname{Re}u)\,dH(u),\\
+ T(Y,X)&=4\sum_e\big(|M_e(X)|-\langle Y_e,M_e(X)\rangle\big).
+\end{align*}
+Here $M$ averages the same sixteen ordered paths, with the
+increasing-coordinate connector at the beginning and the inverse
+connector at the end. Write $T_1,T_2,T_3$ for these costs.
+The density is $e^{-\beta T}$ times a product of peaks
+$e^s/Z(s)$, $s=4\beta |M_e|$. At $M_e=0$ the whole factor
+is one. Each kernel integrates to one in its \emph{outgoing}
+field.
+
+Let $A$ be any set of distinct faces of $V$ and $B$ any such
+set of $W$. Write $D_1=D_1(A)=\widehat D_N(A)$ for the
+finite-range choice of Theorem~\ref{thm:collective-insured}.
+Fix its radii, sufficiently large as specified below, before
+the side, coupling in the window, sets and fields. For
+$0\le z,t\le1$ set
+\begin{align}
+ W_0&=e^{-\beta S}, & W_1&=KW_0,\notag\\
+ W_{2,z}&=K(W_1 e^{zD_1}),&
+ W_{3,z,t}&=K(W_{2,z}e^{tD_{2,z}}).
+ \label{eq:regen-chain}
+\end{align}
+The second change $D_{2,z}=D_{2,z}(A,B)$ will use the
+newly measured scores of $W_{2,z}$ and a local retention.
+Setting $z=t=0$ recovers the unmodified chain. The exponent signs
+are positive because the change removes a term of the action.
+
+\paragraph{Pinning and normalization.}
+Let $Q_{p,u}$ multiply the first link of face $p$ on the left
+by $uW_p^{-1}$, leaving the others alone. Define
+\begin{align}
+ m_{p,z}(u)&=\int W_{2,z}(Q_{p,u}W)\,dH(W),\notag\\
+ a_{2,p,z}(x)&=\log m_{p,z}(1)-\log m_{p,z}(u),
+ \qquad x=\beta y(u),\notag\\
+ P_{2,p,z}(x)&=\sum_{i=1}^4 [x^i]a_{2,p,z}\ x^i,\qquad
+ R_{2,p,z}=a_{2,p,z}-P_{2,p,z}.
+ \label{eq:regen-pin}
+\end{align}
+The notation $[x^i]$ takes the right Taylor coefficient at
+zero. Use subscript $1$ in the same convention for the first
+law. The algebra of \eqref{eq:regen-pin} does not require the
+marked set to be translation invariant. The change of one link
+has unit Haar Jacobian in the new integration variable $u$.
+Thus $m_{p,z}\,dH/\int W_1 e^{zD_1}$ is precisely the
+plaquette law. All but four factors of the second kernel
+integrate out in this computation. In contrast,
+$\int W_{3,z,t}=\int W_{2,z}e^{tD_{2,z}}$ involves the
+whole second density. Gauge covariance of the pinned field
+and invariance of $W_1 e^{zD_1}$ give conjugacy invariance
+of the marginal.
+
+For any positive continuous gauge-invariant prior the two
+pins $u,u^{-1}$ have equal mass. Relative to pin one,
+their last kernel factors at the changed link are
+\[
+ \exp\big(-y P\pm\sqrt{2y-y^2}\,Q\big),\qquad
+ P=4\beta\langle v,M\rangle,\quad
+ Q=4\beta\langle n v,M\rangle ,
+\]
+where $v$ is that link at pin one and $n$ the chosen unit
+imaginary axis. All normalizers agree. Their average contains
+a hyperbolic cosine, entire in its argument squared. Compactness
+at fixed volume gives the joint analytic extension in $x,z$
+near each real $(0,z)$ for \eqref{eq:regen-pin}. The average
+is at least $e^{-4x}$, giving
+\begin{equation}\label{eq:regen-ceiling}
+                     a_{j,p}(x)\le 4x,\qquad j=1,2 .
+\end{equation}
+These estimates hold for every $A,z$ at any $\beta>0$.
+At $\beta=0$ take the profiles and scores identically zero. In particular
+there is no assumption of independence of the measured faces.
+Differentiation gives
+\[
+ \partial_z R_{2,p,z}(x)=
+ \mathbb E_z[D_1\mid W_p=1]-\mathbb E_z[D_1\mid W_p=u]
+                     -\partial_z P_{2,p,z}(x).
+\]
+The conditional means here use the pinned density before
+$D_{2,z}$ and before the terminal measurement. This is a
+definition at every pin, including the endpoints of the
+angular interval.
+
+\subsection{Which fluctuations enter the new coefficient?}
+\label{sec:regen-transfer}
+
+In this subsection $\mathcal B$ averages fluxes over the
+sixteen translated double squares, including all four tiles
+of each square. Its nonnegative matrix has row sum four and
+column sum $1/4$, so $\|\mathcal B\|_{2\to2}\le1$.
+Let $\mathcal P$ be the infinite-volume orthogonal projection
+of two-forms onto the closed curl space. Use the same exterior
+difference $d$ on each unit lattice. Put
+\begin{align}
+ C_1&=\mathcal B\mathcal P\mathcal B^*+dd^*/4,\notag\\
+ G_p&=(\mathcal P\mathcal B^{*2}\delta_p,\,
+       d^*\mathcal B^*\delta_p/2,\,d^*\delta_p/2),\qquad
+ \nu_2=\|G_p\|^2,\notag\\
+ b_{qp}&=(C_1\mathcal B^*\delta_p)_q/\nu_2.
+ \label{eq:regen-column}
+\end{align}
+Repeated block matrices here and below act between successive
+lattices. On a torus use the infinite column at the representative
+of $q-2p$ in a centered half-open box of side $4h$, with the
+two plane labels preserved. Here and below a difference of faces
+in a distance denotes a difference of their bases. Write
+\[
+  w_{qp}=(1+|q-2p|_\infty/8)^{1/8},\qquad
+  \Delta_q F(A)=F(A\cup\{q\})-F(A\setminus\{q\}).
+\]
+Use periodic distance for the weights.
+
+\begin{theorem}[Regenerated thermal score, analytic with finite certificates]
+\label{thm:regen-thermal}
+There are six plane coefficients at each order. Write
+$c_{1,q}=c_{q,5}$ from Theorem~\ref{thm:bulk-term}.
+For the physical second step let $c_{2,p,i}$ be the stationary
+coefficients computed below and $c_{2,p}=c_{2,p,5}$. Uniformly
+in $p,A,z$ and $0\le x\le K\log L$ for each fixed $K$,
+\begin{align}
+ g^2P_{2,p,z}(y/g^2)&\longrightarrow\sum_{i=1}^4 c_{2,p,i}y^i
+                      \quad\text{coefficientwise},\notag\\
+ g^{-8}R_{2,p,z}(x)&=
+       \bigg(c_{2,p}-z\sum_{q\in A}c_{1,q} b_{qp}^{10}\bigg)x^5
+       + e_{p,A,z}(x).
+ \label{eq:regen-leading}
+\end{align}
+The errors $e,\partial_z e$ tend to zero in supremum on
+these intervals, also with any fixed number of $x$ derivatives
+on compact intervals. In both assertions about $e$ one may
+additionally take the norm
+\begin{equation}\label{eq:regen-old}
+ \sup_p\sum_q w_{qp}\sup_{A,z}\|\Delta_q e_{p,A,z}\|.
+\end{equation}
+The constants satisfy
+\begin{gather}
+ .00347<c_{2,p}<.003665,\quad
+ \sup_q|b_{qp}|<.161,\quad \sum_q b_{qp}^{10}<5\cdot10^{-7},
+ \label{eq:regen-numbers}\\
+ \frac78<
+ \frac{c_{2,p}-z\sum_{q\in A}c_{1,q} b_{qp}^{10}}{c_{1,q_0}}
+ <\frac{24}{25}
+ \qquad\text{for every input plane }q_0 .
+ \label{eq:regen-contraction}
+\end{gather}
+In particular the new score is nonzero even with the whole
+first set activated at full strength.
+\end{theorem}
+
+We first compute the constants, then justify passage from the
+actual integral. The linear term in $z$ in \eqref{eq:regen-leading}
+is a statement at a specified order of the thermal expansion.
+
+\paragraph{The stationary problem with one more layer.}
+At $z=0$ integrate out all second links except the four
+oriented sides of $p$. Keep the first links in their paths
+and, for convenience, the edges of the intermediate squares
+in the strip formula. This uses at most $144$ links. The
+extra kernels integrate to one. The infinite stationary problem
+of Section~\ref{sec:bulk-stationary} now has these additional
+first logarithms and the three free second logarithms. Impose
+the last product in its given order. The new quadratic form
+is coercive on the same fine space times these finite
+coordinates, since the free logarithms are recovered successively
+from the two mismatch arrays and bounded fine evaluations.
+Analyticity, uniqueness near zero and rotations fixing the
+prescribed axis again reduce the stationary field to one color.
+The finite extra stencil only changes the compact source in
+the proof of spatial decay there.
+
+Write $m_j$ for link angle minus arithmetic mean path angle
+at step $j$ in this scalar calculation. They are distinct from
+the marginal densities $m_{p,z}$. With the conventions of
+\eqref{eq:bulk-scalar}, the successive linear fluxes are
+\[
+ f=dA_0,\qquad f_1=\mathcal B f+d m_1,\qquad
+ f_2=\mathcal B f_1+d m_2,\qquad (f_2)_p=\theta .
+\]
+Each noise array need only be present on the retained stencil.
+The energy is the fine cosine sum plus the strip term in
+\eqref{eq:bulk-scalar} twice, using $(f,m_1)$ and $(f_1,m_2)$.
+The norm for the quadratic action is that of $(f,2m_1,2m_2)$.
+The representing vector of the constraint is $G_p$.
+Consequently the minimizing tangent is $e=G_p/\nu_2$,
+and its first flux at $q$ is $b_{qp}$. Extend the first noise by zero
+on missing links, also for faces that meet the stencil only
+partially.
+The same formulas follow from the Gaussian covariance in
+one color. In particular the $dd^*/4$ term cannot be dropped.
+
+\paragraph{A finite enclosure.}
+The checks are in \path{tools/yang-mills/averaged_regeneration.py}.
+They use rational operations after proposing a scalar potential
+by a tapered Poisson solve. For $F=\mathcal B^{*2}\delta_p$,
+a rounded potential $X$ on the $60^4$ cube in units $2^{-34}$
+has two zero layers on each side. Regard it as a two-form in the
+specified plane, extended by zero. With positive Laplacian
+$\Delta$ and $f_0=dd^*X$ the orthogonal trial identity from
+Section~\ref{sec:bulk-stationary} gives
+\[
+ 0\le\nu_2-\big(19/16+2\langle F,f_0\rangle-\|f_0\|^2\big)
+  =\|\mathcal PF-f_0\|^2\le\|F-\Delta X\|^2<.0128^2.
+\]
+Here $\|d^*\mathcal B^*\delta_p\|^2=3/4$ and
+$\|d^*\delta_p\|^2=4$. The check yields
+$1.3595<\nu_2<1.3597$, $\|f_0\|_2<.415$,
+$\|f_0\|_\infty<.037$.
+On the patch the largest entry in modulus of
+$\mathcal B f_0+dd^*\mathcal B^*\delta_p/4$ is in
+$(.208,.209)$, attained with positive sign on the same
+plane at $q=2p+e_i+e_j$ for plane $ij$. Outside it the
+bound is $4\cdot.037+2/64$. Each row of $\mathcal B$
+has norm $3/4$. Thus $|b_{qp}|<.161$ everywhere and
+$b_{qp}>.145$ on the indicated pair.
+
+For clarity, let $Y$ concatenate all centered strip rows on the
+two levels and $m=(m_1,m_2)$. The second rows include
+$d m_1$. Put $Z=Y-m$ and take the mean within each edge.
+The integer calculation compares the second strip differences
+and summed rows with all ordered paths on the four sides, then
+substitutes the first tile and noise maps. The resulting integer
+matrix for $Y$ is in units $1/256$ on $(f,2m_1)$. For that
+matrix $D$ the largest weighted row sum of $|DD^*|/2^{20}$
+is below $1.36^2$ with the positive vector in the script.
+The extra factor sixteen in the divisor takes the row means.
+The restrictions to the two layers give $1.30^2$ and $1.13^2$.
+The largest individual row norm after division by $256$ is below
+$2.09$. These checks use all six lexicographic stencils.
+
+Take $h_0=(f_0,d^*\mathcal B^*\delta_p/2,d^*\delta_p/2)/1.3597$.
+Its distance from $e$ is below $.0096$. Along this segment
+the table of two norms for the argument and two for unit
+variations, as in Section~\ref{sec:bulk-stationary}, is
+\[
+\begin{array}{c|rrrr}
+ &\ell^2&\ell^\infty&\ell^2&\ell^\infty\\ \hline
+ f &.315&.037&1&1\\
+ Z &.414&.236&1.45&2.15\\
+ Y_j-Y_k &.142&.104&1.93&4.18
+\end{array}
+\]
+In the last line the rows belong to the same edge. In fact
+$\|Y\|_2<.1$, $\|Y\|_\infty<.052$ and the earlier rows
+have supremum below $.040$. At fourth order the square root
+simplifies since $\overline{Y}=0$. Thus
+\[
+ E_4=\frac1{24}
+ \left(-\sum f^4+4\sum_e\overline{Y^4-Z^4}\right).
+\]
+The Hessian in direction $H$ is a difference of positive forms
+with terms $2\sum_e\overline{Y^2(\delta Y)^2}$ and
+$\frac12\sum f^2(\delta f)^2+2\sum_e\overline{Z^2(\delta Z)^2}$.
+On the first layer $|Z|<.063$. Centering gives
+$\|\delta Z_j\|^2=\|\delta Y_j\|^2+\|\delta m_j\|^2$ by layer.
+Here $Y_j$ uses only earlier coordinates, disjoint from
+$2m_j$. Thus the two squared row bounds $1.30^2,1.13^2$
+also bound the corresponding squared $\delta Z$ norms for
+a unit variation, since each exceeds $1/4$. The negative
+part is bounded in norm by
+\[
+  \tfrac12(.037)^2+
+  2\big(.063^2\cdot1.30^2+.236^2\cdot1.13^2\big)<.16 .
+\]
+The positive part costs at most $2\cdot.052^2\cdot1.36^2$.
+Hence the operator norm of the Hessian is below $.16$.
+
+The finite sums give
+$-.000891<E_4(h_0)<-.000889$ and
+$\|\nabla E_4(h_0)+.00484h_0\|<.00411$.
+The norm uses the full fine field through its second, fourth
+and sixth power sums. Applying the variation recursion and
+stationary formulas of Section~\ref{sec:bulk-stationary} gives
+$\|v\|<.0057$, $\|u\|<.00101$. For example, project away
+the normal $.00484 e$ and use
+$.00411+(.16+.00484)\cdot.0096$ for $\|v\|$.
+The angular coefficients from order four through ten lie in
+\[
+ [-978,-802]10^{-6},\quad [-1952,331]10^{-8},\quad
+ [-312,312]10^{-8},\quad [-88,88]10^{-8}.
+\]
+Using the unrounded intervals in the script and changing to
+$y$ gives \eqref{eq:regen-numbers} for $c_{2,p}$ and
+\begin{equation}\label{eq:regen-poly}
+\begin{array}{c|rrrr}
+ i&1&2&3&4\\ \hline
+ \text{lower}&.73545&.11866&.03122&.00992\\
+ \text{upper}&.73557&.11939&.03165&.01020
+\end{array}
+\end{equation}
+for $c_{2,p,i}$. In particular the limiting polynomial
+at two is between $2.354$ and $2.366$.
+
+\paragraph{The spatial moment.}
+Since $\|d\|_{2\to2}\le4$, $\|C_1\|\le5$ and
+$\langle\mathcal B^*\delta_p,C_1\mathcal B^*\delta_p\rangle
+=\nu_2-1$. Thus
+$\sum_q b_{qp}^2\le5(\nu_2-1)/\nu_2^2<1$.
+This proves the tenth power bound of \eqref{eq:regen-numbers}
+and \eqref{eq:regen-contraction}. We will also use
+\begin{equation}\label{eq:regen-weight}
+ \sum_q w_{qp}^{16} b_{qp}^2\le625,\qquad
+ \sum_q w_{qp} b_{qp}^{10}\le1.5\cdot.161^8 .
+\end{equation}
+Set the observed base at zero. In radians on $[-\pi,\pi]^4$
+let $\xi_i=e^{ik_i}-1$. The curl projection is exterior
+multiplication by $\xi/|\xi|$ times its adjoint.
+Each first derivative has norm at most $4/|\xi|$.
+The normalized integral of $|\xi|^{-2}$ is below one by
+$|\xi|\ge 2|k|/\pi$ and integration on the ball of radius
+$2\pi$. This proves the weak derivative bound as well,
+by excising a small ball and using the bounded symbol on
+its boundary. For $F$ above, $\|\widehat F\|_\infty\le16$,
+$\|F\|_2\le1$ and its support is in $[0,6]^4$.
+Parseval thus gives
+\[
+  \||x|_\infty\mathcal PF\|_2\le 12+128 .
+\]
+For tile offsets $0\le u_i\le2$ use
+$|x|_\infty\le1+|2x+u|_\infty$. Positivity and the
+unweighted norm of the tile operator then give $141$ as
+an upper bound for the weighted norm after averaging.
+The noise term contributes at most $12$ by its support and
+norm. After division by $\nu_2$ these estimates imply
+$\|(1+|q|_\infty/8)b_{qp}\|_2<25$.
+Four applications of Cauchy--Schwarz give
+$\sum w b^2\le625^{1/16}<1.5$. This proves
+\eqref{eq:regen-weight} including for the chosen
+representatives on tori.
+
+\paragraph{From the stationary field to the thermal integral.}
+Use $\lambda=1+\log L$ and $O_*$ to allow a fixed power of
+$\lambda$. We give the additional estimates needed for
+\eqref{eq:bulk-disk} in this problem. First set $z=0$.
+There are $k\le144$ first links and three free second links
+in addition to the fine variables. At the second pin the peak
+bound is $Cg^{-3}$, obtained by keeping just the peak on the
+solved link and integrating all the others. The density at
+one is at least $c g^{-3}$. Indeed with probability bounded
+below, every fine square of this fixed stencil is within
+$O(g)$ of one, by the Wilson source bound. Use fixed tree
+paths and fixed fillings there, then balls of radius $g$ on
+the $k+3$ free links in their endpoint frames. The normalized
+densities are bounded below by $c g^{-3}$ per link there.
+Thus the vacuum restrictions of Section~\ref{sec:bulk-stationary}
+and the proof of \eqref{eq:bulk-disk} lose at most a fixed
+power of $L$, including at all pins $|\theta|\le g\sqrt{K\log L}$.
+The seam signs there are harmless also for the present
+measurement. A central seam change on the fine field induces
+the coarsened flat signs on each outgoing link, because all
+paths with the same endpoints used here differ by contractible
+loops. The plaquettes, the pins and their Haar densities are
+unchanged.
+
+Here are the changes in the translation argument.
+Use the stationary field above in the cutoff and in the
+transported frames of \eqref{eq:bulk-shift}. Insert the
+first and second stationary links at their respective endpoints.
+At zero trial the constant background in each of these
+finitely many frames costs $O(B_0)$ in the links, where
+$B_0\le g L^{-2}\lambda^2$ denotes the constant commutator
+bound called $B$ there. All new words have bounded length.
+Their mismatch vanishes to first order in the cost at the
+identity, so their perturbations to the value and force are
+$O(B_0^2+B_0|\theta|)$ and $O(B_0)$ respectively. Gauge
+correction extends to both sets of roots, preserving the
+ordered constraint. Restoring the mean changes the local
+links by $O(|\theta|L^{-3})$. For the value estimate after
+this last change use the stationary force, as in
+\eqref{eq:bulk-shift}, including the new links in the
+stationary equations. All fine far-field estimates there are
+unchanged, since the new source is fixed and local.
+
+Take reference precision $H_X\oplus I_{3(k+3)}$ in the
+notation following \eqref{eq:bulk-shift}. The relative
+quadratic form is uniformly positive at zero trial by the
+successive mismatch estimate above and the uniform Green
+diagonal bound. At the translated trial the new perturbations
+are bounded in rank and norm and the local perturbation from
+the zero trial is $o(1)$ in relative norm. The fine trace
+and Hilbert--Schmidt estimates, the vacuum comparison and
+the determinant bound therefore apply without a growing
+finite-rank cost. The nonlinear kernel errors are $O_*(g)$
+on the same fluctuation box. Each of the $k$ new normalized
+peaks cancels one factor $g^3$ of Haar volume and has the
+same bounded continuation by the radial integral there. On
+the real slice use first the tails of these $k$ links, then
+the tails of the three free links and the last peak.
+Consequently the normalized pinned density satisfies
+\eqref{eq:bulk-disk} with the second stationary energy,
+a common even amplitude bounded on $|t|\le 2D_L$,
+$D_L=c L^2/\lambda^D$, and negligible real errors.
+Here $\theta=gt$, with $t$ temporarily the angular variable.
+Use fixed $c>0$ small enough that the amplitude is within
+$1/2$ of one. The argument for the first four terms and
+the fifth at $z=0$ is now exactly the Cauchy estimate in
+Section~\ref{sec:bulk-stationary} and the proof of
+\eqref{eq:bulk-main}.
+
+\paragraph{One earlier insertion.}
+Let $X_q=\beta y(V_q)$ and
+$F_q(x)=\mathbb E_0[X_q^5\mid W_p=u]$,
+$x=\beta y(u)$. We claim that after removal of all powers
+through degree four,
+\begin{equation}\label{eq:regen-pin-insert}
+ F_q(x)-\sum_{j=0}^4[x^j]F_q\,x^j
+          = b_{qp}^{10}x^5 + \varepsilon_q(x),
+ \qquad
+ \sum_q w_{qp}\|\varepsilon_q\|=O_*(L^{-1/4})
+\end{equation}
+on the intervals of Theorem~\ref{thm:regen-thermal}, including
+fixed derivatives on compact intervals.
+
+Up to four links of $q$ may be absent from the $k$-link
+stencil. Conditional on the fine field, each such extra link
+can be written as $M/|M|$ times a noise quaternion $u'$ with
+density proportional to $\exp(-4|M|y(u')/g^2)$. In the
+translated chart the bilinear norm has a square root uniformly
+near one. Continue the rotated expression, using the original
+real Haar variable $u'$. On the real slice this is a change
+of variables and hence gives the indicated analytic extension.
+The normalized integrals of $|u'-1|^a$ against the modulus
+of this complex density are $O_a(g^a)$ for every fixed
+$a\ge0$. This follows by the same radial substitution as for
+the peaks, with the denominator bounded away from zero after
+division by $g^3$. Thus the earlier insertion does not require
+a cap on these extra links or a continuation of an indicator
+at a moving boundary.
+
+We spell out the uniformity in $q$, since a pointwise error
+followed by multiplication by the volume could hide the
+effect. On $|t|\le D_L$, put $r=1+|q-2p|_\infty$.
+In the local frames the plaquette quaternion minus one,
+divided by $gD_L$, is
+\begin{equation}\label{eq:regen-insertion-error}
+       (t/D_L)b_{qp}n+
+       O_*\big(gD_L r^{-3}+L^{-1}+D_L^{-1}\big).
+\end{equation}
+For extra noises take the error in any fixed moment against
+the absolute density. To verify this, the commuting trial logs
+and their linear parts differ by $O(|gt|^3 r^{-3})$ by
+analyticity, oddness and the spatial bound. The linear part
+of the normalized mean is the path average. Ordered products
+and the normalization change the linear approximation by
+$O(|gt|^2 r^{-3})$ on the stationary field. Beyond the inner
+cutoff the lost linear part is $O(|gt|L^{-3})$. The constant
+background in transported frames costs $O(B_0L)$, with
+$O(B_0)$ on a fixed patch. Off the trial use frames on
+each individual stencil, also across the seams. The gauge
+correction is removed at both endpoints before this estimate,
+and the change of trial axis is $O(|gt|)$. Its bounded
+complex rotations and inverses preserve the bilinear chord.
+The remaining mean correction, the fluctuations in the box
+and the additional noise moments cost respectively
+$O(|gt|L^{-3}),O_*(g),O(g)$. These give
+\eqref{eq:regen-insertion-error}. In these estimates a fixed
+enlargement of the region with $r=O(1)$ covers the entire
+second stencil.
+
+The weighted $\ell^{10}$ norm of the error there is
+$O_*(L^{-1/4})$, since $gD_L=O(L^{-1/4})$ and
+there are $O(L^4)$ terms with $w\le C L^{1/8}$.
+The bilinear squared chord divided by $2g^2$ gives $X_q$
+also in the complex chart. By H\"older and
+\eqref{eq:regen-weight} the approximating conditional
+integrals on this disk therefore satisfy
+\[
+ \sum_q w_{qp}\left|
+       \widetilde F_q(t)-b_{qp}^{10}t^{10}/32\right|
+       \le O_*(L^{-1/4})D_L^{10}.
+\]
+Indeed the leading term multiplies the same amplitude that
+occurs in the denominator. The remaining integrands have the
+bounded absolute integral proved in the translated chart.
+Symmetrize before division. On the real thermal interval
+truncation errors are negligible, even with the polynomial
+cost $(2\beta)^5$ and the division by the pin density.
+
+Substitute $t^2=g^{-2}\arccos^2(1-g^2x)$ on a circle
+$|x|=c'D_L^2$ with $c'$ small. Replacing $t^{10}/32$
+by $x^5$ costs $O(g^2D_L^2)D_L^{10}$.
+Integrate the summed error on the circle in the Cauchy
+formula, starting the series at degree five. The factor
+$D_L^{10}$ cancels. This proves \eqref{eq:regen-pin-insert}
+and its derivative estimates for the approximants. For the
+real errors use finite differences on compact intervals as
+in the proof of \eqref{eq:bulk-main}. All fixed derivatives
+are polynomially bounded there. One can differentiate the
+solved link exponential in the thermal angle and use
+evenness at zero to obtain the energy derivatives. The
+positive scaled denominator stays bounded below on compact
+sets. Taking an arbitrarily high power in the real error
+before applying finite differences handles the sum over $q$.
+
+\paragraph{All earlier faces at once.}
+We now return to \emph{real} positive densities for $z\ne0$.
+This avoids continuing a positive part or a minimizing lift.
+Write $n_1=6(4h)^4$. The Wilson and normalized first kernel
+law has a source estimate
+\begin{equation}\label{eq:regen-source}
+ \mathbb E\exp\left(\sigma_0\sum_{q\in J}X_q\right)
+                      \le e^{H_0|J|}\qquad(J\text{ arbitrary})
+\end{equation}
+for fixed $\sigma_0>0,H_0<\infty$ by
+\path{WilsonAveragedSmallLarge.wilson_coarse_energy_source_le}.
+Only the first application is used. In the following
+estimates powers hidden in $O_*$ are independent of $A,z$.
+
+Fix the thermal window for the second pin. Under the physical
+law the density at that pin is at least $g^{-3}L^{-C_K}$
+up to a fixed factor, by the disk estimate. The pinned
+second kernel, with the three other links integrated, is
+bounded above by $C g^{-3}$. Thus unconditioned errors
+smaller than any requested inverse polynomial remain so
+upon choosing their power sufficiently large. We use this
+comparison only on tails.
+
+If any $y(V_q)>c_0$ for fixed $c_0>0$, then
+$S+T_1\ge c_0/35.75$ by \eqref{eq:bulk-charges}.
+The reserve of Theorem~\ref{thm:collective-insured},
+the peak bounds, and the original partition lower bound
+$\exp(-O(L^4\log\beta))$ give an exponentially small
+contribution even with the full $e^{zD_1}$.
+On the complement choose $c_0$ so small that all first
+retentions vanish and $R_{1,q}^+(X_q)\le\sigma_0 X_q/2$
+by \eqref{eq:collective-share}. For $X_q\le K'\log L$ we
+have $|R_{1,q}|=O_*(g^8)$ by \eqref{eq:bulk-main}.
+For the remaining faces sum over their exact nonempty set
+$J$, then drop the tests on its complement. Before the
+pin comparison the bound is
+\[
+ e^{O_*(n_1g^8)}
+ \sum_{J\ne\varnothing}
+ e^{(H_0-\sigma_0 K'\log L/2)|J|}.
+\]
+It beats any prescribed power by increasing the fixed $K'$.
+The same is true with any fixed polynomial factors, including
+one $z$ derivative, since $|D_1|=O(\beta n_1)$ by
+\eqref{eq:collective-box}, \eqref{eq:bulk-p4} and the cap
+formula. On the compact interval used for derivatives at
+zero the solved kernel and all its fixed thermal derivatives
+are bounded by $C_k g^{-3}$, without polynomial loss.
+Indeed at mean length $r$ the exponent below its peak is
+$-2\beta r$ times the squared chord to the center.
+Each first thermal derivative of the exponent costs at most
+a constant times the scaled chord times $r$, and higher
+ones are bounded. The case $r=0$ is constant. Use evenness
+for radial derivatives, for example by integrating the
+next angular derivative along the segment from zero.
+
+Put $\alpha_q=[x^5]a_{1,q}$ at the \emph{actual} volume
+and coupling. The disk estimate for the first step, now
+starting the Cauchy remainder at degree six, gives
+\[
+ \alpha_q=g^8 c_{1,q}+O_*(L^{-20}),\qquad
+ |R_{1,q}(X)-\alpha_q X^5|=O_*(g^{10}+L^{-24})
+ \quad(0\le X\le K'\log L).
+\]
+The real truncation errors can be taken smaller than any
+fixed inverse power of $L$ needed here. For the conditional expectation write
+\[
+ H_A(x)=\log\mathbb E_0[e^{zD_1(A)}\mid W_p=u].
+\]
+On the thermal event expand the exponential and then the
+logarithm about one. Replacing the first-order moments
+by unrestricted moments uses the same tail bound. Thus
+\begin{align}
+ H_A(x)&=z\sum_{q\in A}\alpha_q F_q(x)
+                +z\sum_{q\in A}\rho_q(x)+\rho_A'(x),
+ \label{eq:regen-conditional}\\
+ \|\rho_q\|&\le O_*(g^{10}+L^{-24}),&
+ \|\rho_A'\|+\|\partial_z\rho_A'\|&\le O_*(n_1^2 g^{16}).\notag
+\end{align}
+Here the prime labels a remainder, and $\rho_q$ is the
+conditional expectation of the one-face Taylor error.
+These bounds hold for each fixed number of derivatives on
+compact intervals. For the quadratic error use the supremum
+of the squared sum on the thermal event against the
+\emph{normalized} conditional distribution. For derivatives
+use the compact derivative bound on the kernel just proved
+and divide by the physical pin density. This avoids applying
+the loss $L^{C_K}$ to the main error.
+
+Finally $a_{2,p,z}(x)=a_{2,p,0}(x)+H_A(0)-H_A(x)$.
+The change in the first four coefficients is $O_*(n_1g^8)$,
+which is $o(g^6)$, as required even at degree four.
+After subtracting these coefficients,
+\eqref{eq:regen-pin-insert} supplies the sign and tenth power
+in \eqref{eq:regen-leading}. Replacing $\alpha_q$ by its
+limit times $g^8$ here costs $O_*(L^{-20})$ in the summed
+error by \eqref{eq:regen-weight}. For \eqref{eq:regen-old}
+the linear error $\rho_q$ enters only at its own index,
+whereas the quadratic error can be paid at every index.
+After division by $g^8$ their total cost is bounded by
+\[
+ O_*\left(L^{1/8}
+   \big(n_1(g^2+L^{-24}g^{-8})+n_1^3g^8\big)\right)=o(1).
+\]
+The same calculation works without differentiating in $z$,
+or with one such derivative. This proves
+Theorem~\ref{thm:regen-thermal}.
+
+\subsection{How to pay for a second change}\label{sec:regen-budget}
+
+We need control away from the thermal window for two reasons.
+A second change must leave a definite reserve on the whole
+compact domain. It must also agree with the intended change
+on small fields, where the preceding coefficient is measured.
+
+\paragraph{A lower estimate at intermediate first angles.}
+We record the other side of \eqref{eq:bulk-middle}.
+For every $\epsilon>0$ one may choose $c>0$ small enough
+that eventually
+\begin{equation}\label{eq:regen-small1}
+             |R_{1,q}(x)|\le\epsilon x\qquad (0\le x\le c\beta).
+\end{equation}
+Only the negative side needs proof. Here it matters that
+the cost on a fixed patch can be estimated with an error
+$O_\epsilon(\log L)$ instead of $O(L^4\log L)$.
+
+Choose a fixed inner cube giving
+$d_{q,r}(y)\ge(1/\nu_1-\epsilon/8)y$ for small $y$,
+by \eqref{eq:collective-box} and the stationary expansion
+with first variance $\nu_1$. Around it place finitely many
+disjoint shells as in that proof. Use the original Wilson
+source bound
+\path{FullSource.plaquette_set_source_le} on their union.
+If every shell has action greater than $\alpha y$ the
+probability is at most $C\exp(-Mx)$, with $M$ arbitrarily
+large by using enough shells after fixing $\alpha>0$.
+The prefactor depends on these fixed shells. A pin costs at
+most a further $Cg^{-3}$.
+
+Otherwise on one shell the construction in
+Lemma~\ref{lem:collective-box} gives a surface with
+interior extension cost at most $C\alpha y$ for the
+prescribed tangential links. For the inward version project
+$r'\in[k/2,k]$ to the surface of radius $k$ by the same
+rounding, with exponent $2r'/k-1$, and fill the remaining
+interior by identity. The projection is Lipschitz up to a
+bounded rounding error, with the same $O(k)$ multiplicity
+per surface cell. The boundary difference of the exponents
+is $O(1/k)$. The ordered loop and fourth power estimates in
+that lemma therefore apply in this direction too. The
+boundary gauge can be extended to the interior and undone.
+Use the union over the finitely many surfaces on which
+the extension exists. This tests only the boundary links
+and avoids conditioning on a choice depending on the
+interior.
+
+Condition on each exterior, including its tangential links.
+The interior Wilson denominator for faces touching an
+interior link is at least
+$\exp(-C\alpha x-O_\alpha(\log L))$ by balls of radius
+$\beta^{-1}$ about the extension. The pinned numerator
+is at most a fixed power of $\beta$ times
+$e^{-\beta d_{q,r}(y)}$ by dropping all remaining
+nonnegative terms. Use the inner cube strictly inside this
+surface. The normalization at one costs at most another
+logarithmic error. Taking $\alpha$ small and $M$ large
+gives
+\[
+ a_{1,q}(x)\ge (1/\nu_1-\epsilon/4)x-O_\epsilon(\log L)
+\]
+for small $y$. Now use \eqref{eq:bulk-p4} and first take
+$x\ge K\log L$ with sufficiently large fixed $K$.
+For the remaining interval apply \eqref{eq:bulk-main},
+including the derivative near zero. This proves
+\eqref{eq:regen-small1}. In particular $|R_{1,q}|\le Cx$
+on the entire angular interval by \eqref{eq:collective-box}.
+
+\paragraph{Small second angles.}
+Uniformly in $A,z$ we have, for suitably small $c>0$ and
+all large $L$,
+\begin{equation}\label{eq:regen-small2}
+               R_{2,p,z}(x)\le\epsilon x
+                   \qquad(0\le x\le c\beta).
+\end{equation}
+Use a fixed compact approximation of the second minimizing
+tangent, correcting the sum on the last four sides exactly.
+Such approximations follow by cutting off the co-closed
+potential as in the proof of \eqref{eq:bulk-middle}.
+The unmodified cost for this trial is at most
+$(1/\nu_2+\epsilon/8)y$ for small angles. The sum of
+the first plaquette energies on the trial is bounded by
+$35.75$ times this cost. The first retention vanishes
+when all these angles are small. By
+\eqref{eq:regen-small1} the extra positive cost due to
+$-zD_1$ can thus be made at most $\epsilon x/8$ on the trial.
+
+Here are details on the volume loss. Use the original
+untilted joint law of $U,V$. Enclose the trial in a fixed
+cube, with a buffer including all incident stencils and
+all $V$ links whose first kernels involve an interior fine
+link. Condition on the remaining fine and first links.
+The interior normalization is at most one since all
+changing first kernels integrate to one. With probability
+at least $1/2$ the following two tests hold on the exterior.
+All exterior first faces are thermal with $X_q\le K'\log L$
+by \eqref{eq:regen-source}, where exterior here means
+using only the unchanged links. On the fixed interface the
+fine and first links are within $O_\epsilon(g)$ of one in
+compatible frames. To see the second assertion, use the
+same exterior tree as in \eqref{eq:bulk-middle}. Include
+fixed paths comparing every unchanged first link at the
+interface with its fine transports. The finitely many
+tree loops have fixed fillings. The original source bound
+controls these fillings and the normalized conditional
+kernels give deviations $O_\epsilon(g)$ with probability
+as close to one as needed. This is a test of the unchanged
+links only, even when the filling used to bound its
+probability passes through the interior.
+
+Extend the frames and integrate the modified fine and first
+links and the three outgoing sides over radius $g$ balls.
+The classical cost times $\beta$ increases by at most
+$C_\epsilon(1+\sqrt x)$, and
+\eqref{eq:regen-small1} still applies on faces touched
+by the change, with the same type of error by the chord
+triangle inequality. All unchanged scores together cost
+$O_*(n_1g^8)$ and all first retentions vanish. The pin
+density at one relative to the original partition costs
+at most a fixed power of $L$ by \eqref{eq:regen-conditional}
+at zero. This gives
+$a_{2,p,z}(x)\le(1/\nu_2+\epsilon/4)x+
+ C_\epsilon(1+\sqrt x+\log L)$.
+Use \eqref{eq:regen-leading} above and below $K\log L$
+as before to obtain \eqref{eq:regen-small2}.
+
+\paragraph{One common history.}
+Set $H=S+T_1$, $E=H+T_2$, $c_1=1-3\cdot10^{-5}/2$,
+and $b=1-10^{-7}$. In the first cubes $C$ of side $N$
+let $F_C$ be the sum of the marked first scores based there.
+Write $H_i$ for the individual summands of $H$, $J_C$
+for the padded item set of Section~\ref{sec:collective-maximal},
+and
+\begin{align*}
+ h_C(V)&=\beta\min_U\sum_{i\in J_C}H_i,\qquad
+ d_C=F_C-\tfrac{21}{20}(F_C-c_1h_C)_+,\\
+ D_1&=N^{-4}\sum_C d_C,\qquad
+ m_i=N^{-4}\#\{C:i\in J_C\}.
+\end{align*}
+Use $N\ge2\cdot10^6r$ so that $c_1m_i\le1-10^{-5}$.
+On each triple $U,V,W$ index the amounts
+$L_i$ by first cubes, old items and second edges respectively.
+\begin{equation}\label{eq:regen-balance}
+ \frac{c_1\beta\sum_{i\in J_C}H_i-zd_C}{N^4},
+ \qquad (b-c_1m_i)\beta H_i,\qquad b\beta T_{2,e}.
+\end{equation}
+The first amount is based at the start of $C$, the
+second at the corresponding first cell and the third at
+the outgoing edge. Project the first two bases by integer
+halving onto the second lattice. Every amount is nonnegative
+and the sum is $b\beta E-zD_1$. In particular the middle
+group alone has at least $9.9\cdot10^{-6}$ of each old
+cost in units of $\beta$.
+
+For each second cube $D$ of side $m$ let $D^+$ have
+padding $s$ and $l=m+2s$. These two lengths are fixed
+before $h$. Set
+\begin{align}
+ L_D(U,V,W)&=l^{-4}\sum_{\operatorname{base}(i)\in D^+}L_i,
+ & H_D(W)&=\min_{U,V} L_D(U,V,W),\notag\\
+ F_D(W)&=m^{-4}\!\sum_{p\in B:\,p\text{ based in }D}
+                     R_{2,p,z}(\beta y(W_p)),
+ & G_D(W)&=(F_D(W)-H_D(W))_+,\notag\\
+ G_2&=\sum_D G_D,&
+ D_{2,z}&=\sum_{p\in B} R_{2,p,z}(\beta y(W_p))-G_2 .
+ \label{eq:regen-hold}
+\end{align}
+All quantities on the right are evaluated at the indicated
+$z,A$. The sum runs over all translates. The two denominators
+are different because an energy item and a mark are covered
+with different multiplicities.
+
+\begin{theorem}[Common reserve]\label{thm:regen-reserve}
+For every fitting pair of covers, $\beta\ge0$, all subsets,
+all $0\le z,t\le1$ and all histories,
+\begin{equation}\label{eq:regen-reserve}
+ z D_1+t D_{2,z}\le (1-10^{-7})\beta E .
+\end{equation}
+The changes are continuous in the fields and gauge invariant.
+The second correction is the least nonnegative one separately
+in each test $F_D-G_D\le L_D(U,V,W)$ for all lifts.
+The unused amounts $L_D-t(F_D-G_D)$ are nonnegative and
+sum to $b\beta E-zD_1-tD_{2,z}$.
+\end{theorem}
+\begin{proof}
+The minimum is over a compact set of links, with all
+irrelevant coordinates redundant. Endpoint gauge rotations
+lift successively to the two earlier lattices. The energies
+and first changes in \eqref{eq:regen-balance} are invariant
+under these lifts, which proves gauge invariance of the
+minimum by using inverse rotations too. Compact minimization
+gives continuity. The value in \eqref{eq:regen-hold} follows
+by solving the single inequality for a nonnegative correction.
+Sum the unused amounts and count the translates of each item
+and face. This is the proof of \path{joint_reserve} and
+\path{unused_sum} in \path{WilsonRepeatedExtraction}.
+\end{proof}
+
+For a fixed $A,z$ the terms in \eqref{eq:regen-hold} are
+finite range in $W$ and the new marks. Their scalar coefficients
+can depend on earlier marks at long distances. The retained
+part of the second action is precisely
+\[
+ -\log W_{2,z}-t\sum_{p\in B}a_{2,p,z}
+       +t\sum_{p\in B}P_{2,p,z}+tG_2 .
+\]
+In particular the vacuum, kinetic terms, earlier retention
+and any dependence on winding in the generated density
+remain in the problem.
+
+\subsection{Which second marks can activate the correction?}
+\label{sec:regen-clearance}
+
+\paragraph{Finite-volume pin comparison.}
+Write $E_z=E-zD_1/\beta$ and let $d_{2,p,z}^L(u)$ be its
+minimum on the full torus at $W_p=u$. Then uniformly in
+$u,z,A$,
+\begin{equation}\label{eq:regen-cost}
+         |a_{2,p,z}(\beta y(u))-\beta d_{2,p,z}^L(u)|
+                        \le O(L^4\log\beta).
+\end{equation}
+In fact the pinned cost relative to the product of the
+two layers of maximal peaks lies between $\beta d_{2,p,z}^L$
+and this number plus the evaluation errors below.
+The lower bound follows pointwise by replacing each peak
+by its maximum. The minimum at identity is zero by
+\eqref{eq:regen-balance} and the identity lift.
+
+For the other direction use the evaluation inequality of
+Proposition~\ref{prop:collective-pin}. Write $P_j$ for
+the number of links at level $j$ in this paragraph,
+$K(s)=s-\log Z(s)$, and
+$C_j(b')=P_j(K((b')^2)+1/2)$. Let $\Lambda$ bound the
+Lipschitz constant of $D_1$ in the sum of link chords.
+A first face needs at most
+\[
+  \beta\bigg(4+\sum_{i=1}^4 i\,|[x^i]P_{1,q}|\,(2\beta)^{i-1}\bigg).
+\]
+Indeed the solved-link log sensitivity is $4\beta$ and the
+loop chord is bounded by the sum of the link chords.
+The minimum in $h_C$ costs at most $4\beta$ in this metric,
+since the fine field can be held fixed in both comparisons.
+Sum the face bounds over $A$ and add $21/(20N^4)$ times
+the sum over cubes of their face bounds plus $4c_1\beta$
+per cube. This gives $\Lambda=O(\beta L^4)$ by
+\eqref{eq:bulk-p4}. An explicit error from integrating fine,
+first and second fields in turn is
+\begin{equation}\label{eq:regen-trial-error}
+ C_0(71\beta)+(P_1+P_2)K(4\beta)
+       + C_1(69\beta+|z|\Lambda)+C_2(8\beta).
+\end{equation}
+The middle log uses $4\beta$ on the retained field of the
+first kernel and $65\beta$ on the input of the next. The
+solved-link map at the last pin costs a factor two.
+Subtract the result at one. This proves \eqref{eq:regen-cost}
+and is the finite comparison in \path{WilsonRegeneratedCost}.
+
+\paragraph{An all-angle trial, with the old marks present.}
+For a second face $p$ set $a=d^*\mathcal B^*\delta_p$.
+Take $U=1$ and commuting first angles $\theta a/8$.
+The integer stencil check gives
+$\|a\|^2=3/4$, $\|da\|^2=25/8$ and
+$\|da\|_\infty=1/2$. All first $y$ are below $.02$.
+The first retention vanishes here. Indeed the cube holds
+nothing whenever all scores obey the $x/40$ comparison,
+by \eqref{eq:bulk-rawsize}, \eqref{eq:bulk-charges} and $35.75/40<c_1$.
+The same series reversion as in \eqref{eq:bulk-floor},
+taking upper endpoints, gives coefficient bounds
+$.811,.14,.04,.012$. At these angles the limiting first
+polynomial is therefore bounded above by $.82y$.
+Since $d_q\ge0$, the possible penalty from the first
+intervention divided by $\beta$ is at most
+$.82(25/16)(\theta/8)^2+o(1)$ on this fixed stencil.
+Also $T_1\le(3/2)(\theta/8)^2$.
+
+On each of the four oriented second edges, the centered
+path angles are equally split between
+$\pm(\theta/8)/16$. Their arithmetic means sum to
+$3\theta/32$. Add $29\theta/128$ to each mean, giving
+the exact total $\theta$. Align all other links with their
+means. Thus $T_2\le16(1-\cos(29\theta/128))$. With
+$u=\theta^2$ we obtain
+\begin{equation}\label{eq:regen-all-trial}
+  a_{2,p,z}(\beta y)/\beta\le U_2(u)+o(1),\qquad
+  U_2(u)=.4542u-.00172u^2 .
+\end{equation}
+On $0\le y\le2$ the lower polynomial in
+\eqref{eq:regen-poly} is greater than or equal to
+$.54 U_2(u)+.011 y$. To check, replace $u$ by the upper
+polynomial
+$Z_*(y)=2y+y^2/3+4y^3/45+y^4/35+.105251y^5$.
+The positive inverse cosine series and the test at two
+give this majorant, which is below ten, where $U_2$
+is increasing. After dividing the difference by $y$
+all the degree-nine Bernstein coefficients on $[0,2]$
+exceed $.011$. This is the last check in
+\path{averaged_regeneration.py}. In particular
+\begin{equation}\label{eq:regen-clear}
+ \beta^{-1}R_{2,p,z}(\beta y)\le
+           .46\,\beta^{-1}a_{2,p,z}(\beta y)-.011y+o(1) .
+\end{equation}
+
+\begin{proposition}[Two full second marks, analytic]
+\label{prop:regen-two}
+One can fix the padding $s$, then $m$, and then $c>0$,
+such that eventually $G_D>0$ requires at least three
+distinct marked faces based in $D$ with $y(W_p)>c$.
+In particular two second marks are unchanged at every
+angle for arbitrary earlier $A,z$.
+\end{proposition}
+\begin{proof}
+Here is the local comparison behind the constants. For
+$y(W_p)\ge c$ and $p$ based in $D$, we may use
+\begin{equation}\label{eq:regen-local}
+     a_{2,p,z}(\beta y(W_p))
+          \le 1.015\, l^4 L_D + O(L^4\log\beta)
+\end{equation}
+on every lift. To see it fix $p$ and keep the given
+history around the observation. Write $P=l^4L_D/\beta$.
+If $P\ge8$ the claim follows from
+\eqref{eq:regen-ceiling}. Otherwise within the padded
+region the total original energy, with a fixed stencil
+margin omitted, is at most $P/(9.9\cdot10^{-6})$ by
+the last two entries of \eqref{eq:regen-balance}.
+
+Use disjoint annuli in that margin-free region about $p$,
+in the fine coordinates of Lemma~\ref{lem:collective-box}.
+Their inner radii are large compared with $N+r$ and the
+fixed interaction ranges in fine units. Include fixed-width
+collars in the disjoint regions. With $k$ such annuli one
+has original energy at most $P/(9.9\cdot10^{-6}k)$ on one
+of them. Close the fine field there by the outward shell
+extension in that lemma. Keep both coarser fields inside
+and through a buffer of the unchanged region, then choose
+each of their new links parallel to the corresponding
+mean, with an arbitrary choice at zero. Transform retained
+endpoints by the same gauges used to extend the fine field,
+fixing the root. The changes of the two coarser fields can
+be made on successively smaller interior radii in the
+annulus. Thus every unchanged kernel still has its original
+inputs and all replaced kernels have zero mismatch.
+
+For detail on the costs at the joins, use radii between
+$2R$ and $3R$ for the fine boundary in $[R,4R]$, and
+put the two coarser joins in $[5R/4,7R/4]$ with more
+than the interaction range between them. The original costs
+on the kept part are unchanged. The sum of new original
+costs in the annulus and extension, including any collars
+on the cut, is bounded by a fixed multiple of its original
+energy. For the amounts in \eqref{eq:regen-balance} away
+from the unchanged interior, each $|d_C|$ is bounded by
+a constant times $\beta\sum_{q\text{ in }C} y(V_q)$,
+by \eqref{eq:regen-small1} and the formula for the
+positive part. Use the local individual charges of
+\eqref{eq:bulk-charges} with bounded total multiplicity.
+This also controls the new amounts where the extension
+crosses the old collar. No field outside a cube is needed
+for the value of its own $h_C$ except the fixed stencil
+padding. Thus the extended total of the amounts divided by
+$\beta$ is at most $P+C P/(9.9\cdot10^{-6}k)$.
+Choose $k$ once to make this at most $1.003P$ and to
+meet the small shell threshold. Then choose $s$ to
+contain the construction. All extensions fit on the torus
+for large $h$. This proof cuts the history only to make
+a competing trial for a single pin. It does not discard
+a sector of the integral.
+
+Restoring the permanent fraction on this trial costs a
+factor at most $1+1/99$, by the same last two groups of
+amounts. Since $1.003(1+1/99)<1.015$, the trial upper
+bound proves \eqref{eq:regen-local}. Choose $m$ so
+$(l/m)^4\le1.001$. By \eqref{eq:regen-clear} each mark
+with $y\ge c$ costs at most $.47 L_D$ including $m^{-4}$,
+since $L^4\log\beta=o(\beta)$ and $c$ is fixed.
+All remaining marks together with $y<c$ cost at most
+$.05 L_D$. Indeed take $\epsilon=10^{-10}$ in
+\eqref{eq:regen-small2} to choose $c$, and apply
+\eqref{eq:bulk-charges} twice within the available padding.
+The relative cost is at most
+\[
+   \frac{1.001\cdot10^{-10}\cdot35.75^2}{9.9\cdot10^{-6}}<.05.
+\]
+Use the small class at equality as well. Thus two large
+marks still leave slack. Taking the infimum proves the claim.
+\end{proof}
+
+\paragraph{Both retained interactions can be tested later.}
+Write $G_1=\widehat G_N$. The bound for $G_D$ allows a
+continuous allocation among the second marks in $D$ with
+weights
+\[
+           (R_{2,p,z}(x_p)-10^{-10}x_p)_+ .
+\]
+Indeed the sum with the factor $m^{-4}$ dominates $G_D$
+by the same local charge of the linear floor, now on
+\emph{all} faces. Distribute proportionally, giving zero
+at zero sum, then sum across cubes to obtain $g_{2,p}$.
+Use the shares $g_{1,q}$ of
+Theorem~\ref{thm:collective-insured} on the earlier field.
+Nonzero shares of either kind require $y>c_*>0$ on their
+own faces, for a common fixed $c_*$. From
+\eqref{eq:regen-ceiling}, positivity of the Taylor coefficients
+eventually, and two applications of \eqref{eq:collective-24},
+\[
+ G_1+G_2\le
+ 4\beta\big((21/20)24+24^2\big) E .
+\]
+Consequently the left side of \eqref{eq:regen-reserve} may
+include another $2\cdot10^{-11}(G_1+G_2)$ while retaining
+$5\cdot10^{-8}\beta E$. This smaller common allowance
+makes no claim to the earlier optimality for a single
+specified cap.
+
+In particular insert factors $e^{u_i g_i}-1$ at any $k$
+distinct labels of the two kinds, $-1\le u_i\le2\cdot10^{-11}$.
+Their product in absolute value is at most
+$e^{2\cdot10^{-11}(G_1+G_2)}$ and requires
+$E\ge k c_* /(24+24^2)$. After any positive number
+of further \emph{unchanged} kernels the unnormalized absolute
+integral at a specified final field is bounded by
+\begin{equation}\label{eq:regen-activity}
+ \exp\left((P_1+P_2+P_{\rm last})K(4\beta)
+ -\frac{5\cdot10^{-8} c_*\beta k}{24+24^2}\right).
+\end{equation}
+Only the final kernel peak remains from the continuation,
+by normalization of all preceding transitions. For the ratio
+to the same tilted density without insertions at identity,
+or at a single thermal displacement, add $O(L^4\log\beta)$
+in the exponent. To see the lower bound on that density,
+take radius $\beta^{-1}$ balls throughout the history at
+identity, with the last displacement held fixed. The number
+of integrated links is bounded by the geometric series in
+the volumes. The two early changes on these balls cost
+$O(L^4)$ or less by their thermal estimates, and the
+last displacement costs $O(1)$. Thus for nonempty
+insertions the bound is exponentially small in $\beta k$
+in this window. This assertion prices the two named
+retentions through an arbitrary continuation. No later
+density has yet had a third score removed.
+
+\subsection{One fluctuation can eliminate the next angular cost}
+\label{sec:regen-defect}
+
+\begin{theorem}[Shared lift, analytic with integer checks]
+\label{thm:regen-defect}
+For a fixed set of first marks and a fixed overlapping
+second face $p$, with the first cube parameters chosen
+sufficiently large, eventually
+\[
+ \beta^{-1}\big(a_{2,p,1}(2\beta)-a_{2,p,0}(2\beta)\big)<-.156,
+ \qquad
+ \beta^{-1} R_{2,p,1}(2\beta)<-2.353.
+\]
+There are actual histories with $T_2=0$,
+$y(W_p)>1.99$ and $H-D_1/\beta\le .0004$.
+One can have noncommuting loop products at each of the
+two changed scales. In particular a separate test allowing
+the new charge $\beta y(W_p)^5/25000$ on the basis of the
+original energy fails on the residual energy.
+\end{theorem}
+
+\begin{proof}
+Use coordinates $0,1,2,3$ and reverse direction-one links
+of $V$ starting successively at
+\[
+        0,\qquad e_0+2e_3,\qquad e_0+2e_2 .
+\]
+Initially all other links are one. Mark the six faces
+incident on each reversed link. They are distinct. Inspect
+the outgoing link at $(0,3)$. A path with translation bit
+$\xi_1=0$ misses the reversed connectors. For $\xi_1=1$
+the first connector uses the link at zero if $\xi_0=0$,
+and the far connector uses the second reversed link if
+$\xi_0=1$. Thus after two reversals exactly eight paths
+are negative. The third reversal gives the same split
+at $(0,2)$ without changing the first test. The complete
+means at these links vanish. Consequently both entire
+normalized densities are one for any output variables.
+This is the identity \path{free_pair} in
+\path{WilsonSharedDefect}.
+
+For comparison the first reversal alone gives mean $1/2$
+at $(0,3)$, and reversing just this output costs four
+in $T_2$. The following bounds use the first $k$ reversals.
+\[
+\begin{array}{c|c|c|c}
+ k&\text{flipped faces}&\text{upper trial for }H&
+        \text{zero output means}\\ \hline
+ 1&6 &6.981586&0\\
+ 2&12&13.959855&1\\
+ 3&18&20.937250&2
+\end{array}
+\]
+They are checked by \path{averaged_shared.py}. Use the
+first four columns of the fine trial of
+\path{averaged_six_angles.txt}. Add a \emph{negative}
+copy translated by twice each additional root, in the
+same color. Take unions of the translated square and
+kernel lists before evaluating the costs. The integer
+sine, cosine and square root enclosures are those of
+\path{averaged_six.py}. Separately the ordered paths
+through the changed middle links give nonnegative real
+means with only the zeros in the table. The calculation
+uses actual link fields, so no independent choice of
+plaquette holonomies is involved.
+
+For the noncommuting example take $k=3$. At $-e_0$
+put rotations on directions one and two about different
+quaternion units $i,j$, respectively. Use
+\[
+     u(a,n)=\frac{n^2-1+2n a}{n^2+1},\qquad n=20000 .
+\]
+Their total additional cost is at most $.0008$ by the
+link chords and the coefficient four in $T_1$. Mark all
+faces meeting any of these five links, now $28$ faces.
+The rational product test gives $1+\operatorname{Re}V_q<
+10^{-7}$ on the original eighteen and $y(V_q)<10^{-7}$
+on the other ten. The based products in planes $13$ and
+$23$ at $-e_0$ do not commute. Both zero means remain,
+and on the positive squares $02,03,23$ based at zero
+all other target links still minimize at one.
+Choose the two free links to be $-u(i,100),-u(j,100)$.
+The based $02,03$ products do not commute, and for
+$p=(0,03)$ the value of $y$ is $20000/10001$.
+These two free choices permit overlapping outgoing stars.
+One may instead choose a single free link equal to $-1$
+for the antipodal pin. Align every other outgoing link
+with its mean, with zero cost at zero means.
+
+We now tune the actual first correction. Let
+$Y=\beta^{-1}\sum_{q\in A}R_{1,q}(\beta y(V_q))$ for
+the $28$ marks. By Theorem~\ref{thm:collective-stress}
+and the estimate $3.77-4(\pi-\theta)-2.59281$ in its
+proof, each of the eighteen contributes more than $1.1725$.
+The sum of negative parts on the other ten is less than
+$10^{-6}$ by \eqref{eq:collective-box} and the upper
+polynomial on $[0,.02]$. Also $Y<24$ by \eqref{eq:bulk-rawsize}.
+Thus $\min_U H(U,V)<Y$. Continuously reverse seven more
+\emph{unmarked} links, separated from one another and
+from the observation by a fixed distance large enough
+that their single-face free boxes in
+Theorem~\ref{thm:collective-stress} are disjoint.
+They leave $Y$ and the tested outgoing means unchanged.
+At the other endpoint $\min_U H\ge7\cdot3.77>24$.
+By continuity take a field along the path with
+$\min_U H=Y$, and a minimizing $U$. The tuning may
+depend on $L,\beta$. The positions are fixed.
+
+For precision about the sizes in this argument, choose the
+first padding $r$ large enough that every padded cube
+meeting a mark in its core contains this whole finite
+support and a fixed large surrounding region. For every
+such cube
+\[
+                   h_C/\beta\ \ge\ Y-10^{-6}.
+\]
+Indeed on the surrounding shells the prescribed $V$ is
+identity. Fix the fine connector trees with their roots
+held fixed. The one-step comparison of link chords to
+local costs in the proof of \eqref{eq:collective-local-gap}
+bounds the squared fine chords there by a fixed multiple
+of the surrounding $H$ terms. Choose a layer of bounded
+width with arbitrarily small total among sufficiently many
+disjoint layers, using $h_C/\beta\le24$. Cutting the
+fine field to one there adds at most a fixed multiple of
+that total by the bounded word lengths and incidences.
+The cut gives a full competitor at the same $V$. This
+proves the displayed inequality, uniformly along the
+tuning path at the chosen price.
+
+Take $N$ so large that the number of translates meeting
+any of the marks divided by $N^4$ is at most $1.00001$,
+also respecting the original padding condition. Every
+partial sum in a cube is at most $\beta(Y+10^{-6})$.
+Thus
+\[
+ H-D_1/\beta\le
+ 1.00001\cdot\tfrac{21}{20}
+ \left(Y+10^{-6}-(1-1.5\cdot10^{-5})(Y-10^{-6})\right)
+ \le .0004 .
+\]
+In contrast, on the unmodified history at $W_p=-1$,
+$3.77\le S(V)+T_2\le24 E$ by the free box bound
+and \eqref{eq:collective-24}. The trial upper bound and
+the physical lower bound in \eqref{eq:regen-cost} give
+the asserted strict shift, since $.0004-3.77/24<-.156$.
+The polynomial estimate \eqref{eq:regen-poly} proves
+the second inequality.
+
+Finally applying \eqref{eq:collective-24} twice gives
+$\sum_p y(W_p)^5/25000\le16\cdot24^2 E/25000<.37 E$
+for $E>0$, with zero on zero energy. At the constructed
+field even one summand exceeds the remaining amount by more than
+$.0008$. This verifies the overdraw for the separate
+allowance test.
+\end{proof}
+
+The distinction is important. The lost allowance has been
+exhibited on a Wilson history and the change in the actual
+marginal has been bounded on both sides. The auxiliary
+positive quintic tests a rule based only on what a charge
+could spend in isolation. At the tested pin the \emph{actual}
+new remainder is strongly negative. The example does not
+show that two independently capped actual scores must
+overdraw. The common test \eqref{eq:regen-hold} avoids
+needing that assertion in either direction.
+
+\subsection{Mixed response at a fixed terminal field}
+\label{sec:regen-mixed}
+
+Use the normalized measure on $V,W$ proportional to
+\begin{equation}\label{eq:regen-joint}
+ W_1(V) k(W\mid V) k(R\mid W)
+     \exp\big(zD_1(V)+tD_{2,z}(W)\big)\,dH(V)\,dH(W).
+\end{equation}
+Its mass before normalization is $W_{3,z,t}(R)$. In the
+next formulas expectation and covariance refer to this
+law at the displayed $z,t,R$. Write
+\[
+ M=-\log\frac{W_{3,z,t}W_{3,0,0}}{W_{3,z,0}W_{3,0,t}},
+ \qquad D'= \partial_z^+D_{2,z}.
+\]
+Then
+\begin{align}
+ \partial_t M&=-\mathbb E_{z,t}D_{2,z}+\mathbb E_{0,t}D_{2,0},
+ \notag\\
+ \partial_z^+\partial_t M&=
+ -\mathbb E_{z,t}D'
+ -\operatorname{Cov}_{z,t}(D_{2,z},D_1)
+ -t\operatorname{Cov}_{z,t}(D_{2,z},D') .
+ \label{eq:regen-mixed}
+\end{align}
+The local minimum is concave in $z$ as an infimum of
+affine functions. It is Lipschitz with constant bounded
+by the largest absolute slope in its fixed cube. Both
+one-sided derivatives exist, and at a tie the right
+derivative of the positive part is the positive part
+of the right derivative. The first score is continuous,
+and the new pin logs and their Taylor coefficients are
+smooth in $z$ at fixed volume. The compact-domain
+difference quotients are locally uniformly bounded.
+Dominated convergence and the quotient rule now give
+\eqref{eq:regen-mixed}, including ties. These identities
+are \path{mixed_derivative} and
+\path{mixed_derivative_right}. Use the formulas on the
+real line for derivatives at the endpoints. Integrating
+in $z$ uses absolute continuity.
+
+The middle covariance is the change obtained by varying
+only the early factor in \eqref{eq:regen-joint}, leaving
+the current second interaction frozen. The other two terms
+come from remeasurement and adjustment of the cap. A
+second way to freeze the interaction, with its own
+four positive partition functions, is described below.
+
+\paragraph{Prices and quantifiers.}
+For a terminal function $F=F(A,B,z,t)$ define
+\[
+ \mathcal J_B F=\sum_{B'\subseteq B}(-1)^{|B|-|B'|}
+ F(A,B',z,t).
+\]
+We use the price $T_\beta(\Pi_\ell\,\cdot)$
+of Section~\ref{sec:radial} with the same radius two,
+$\eta$ and ordered rotation frames. Use the same tree
+$\tau(B,\ell)$ as in \eqref{eq:connected-price}, projecting
+the base of each second face onto the terminal lattice.
+In each sum take the supremum before summing over the faces.
+\begin{align}
+ \mathcal N(F)&=\sum_{j\ge1}\max_\ell
+   \sum_{|B|=j} e^{\eta\tau(B,\ell)}
+     \sup_{A,z,t} T_\beta(\Pi_\ell\mathcal J_B F),
+       \notag\\
+ \mathcal N_1(F)&=\sum_{j\ge1}\max_\ell
+   \sum_{|B|=j} e^{\eta\tau(B,\ell)}
+   \sum_q\min_{p\in B} w_{qp}
+      \sup_{A,z,t} T_\beta(\Pi_\ell\mathcal J_B\Delta_q F).
+       \label{eq:regen-prices}
+\end{align}
+Here the subscript $1$ tests one earlier change against
+arbitrary earlier backgrounds. It is stronger than just
+taking $A=\varnothing$ in that test. We do not invert
+simultaneously on all old labels in $\mathcal N_1$.
+Write $I_1=I(R_1)$ and $I_2(A,z)=I(R_{2,\cdot,z})$
+with all input faces in \eqref{eq:radial-price} at the
+indicated scale. Neither input price includes an
+exponential in a volume diameter.
+
+\begin{theorem}[Two consecutive changes, analytic with finite certificates]
+\label{thm:regen-mixed}
+Eventually in \eqref{eq:bulk-window}, for all $A,z$,
+\begin{align}
+ \tfrac78 I_1<I_2(A,z)&<\tfrac{24}{25}I_1,\qquad
+ \mathcal N(-\partial_t\log W_{3,z,t})<I_1/64,\notag\\
+ \mathcal N(\partial_z^+\partial_t M)&<10^{-8} I_1,\qquad
+ \mathcal N_1(\partial_z^+\partial_t M)<10^{-8} I_1.
+ \label{eq:regen-gain}
+\end{align}
+For $M$ itself the last two bounds hold after dividing
+by $zt$ on $zt>0$. Each covariance in
+\eqref{eq:regen-mixed} has both prices $O(I_1^2)$.
+The first term in that identity has a nonzero component
+of order $I_1$, even with a single earlier mark and
+a single later one.
+\end{theorem}
+
+We give details of the conditional estimates, since a
+bound on averaged second scores would miss the effect of
+a fixed terminal field.
+
+\paragraph{The three-level precision.}
+In the three rooted tree gauges denote successive free
+logarithms in thermal units by $X,Y,Z$. Use $S_0$ for the
+tree-frame average of the sixteen two-link sums. At a
+zero terminal logarithm the quadratic energy is
+$\mathcal E^2/2$ where
+\begin{equation}\label{eq:regen-precision}
+ \mathcal E^2=\|dX\|^2+4\|Y-S_0X\|^2+
+                4\|Z-S_0Y\|^2+4\|S_0 Z\|^2.
+\end{equation}
+For a unit forcing at $\ell$ replace the final norm by
+$\|e_\ell-S_0 Z\|$. All calculations for the mean are
+in one color. Curl commutes with the average in the form
+$dS_0 X=\mathcal B dX$ in these frames. Thus the three
+curl norms are bounded respectively by
+$\mathcal E,\sqrt5\,\mathcal E,3\mathcal E$ in the
+unforced form. By \eqref{eq:connected-tree}, going back
+from $Z$ gives
+\[
+ \|Z\|\le92\mathcal E,\quad
+ \|Y\|\le350\mathcal E,\quad
+ \|X\|\le1100\mathcal E.
+\]
+Write $P$ for the free precision. In particular
+$10^{-7}I\le P\le64I$, the upper bound also following
+from $\|S_0\|\le1/2$. These bounds apply to every fitting
+torus. Its entries have range at most four terminal cells.
+The Neumann series in $I-P/64$ gives
+$\|(P^{-1})_{ik}\|\le10^7 e^{-d(i,k)/10^{10}}$.
+Each terminal cell has fewer than $18000$ free links.
+The same series proves convergence of every fixed entry
+as the side tends to infinity by first truncating the
+series and then identifying the local stencils.
+
+Let $a_{p\ell}$ be the response in $dZ$ at $p$ to the
+unit forcing, and $v_p$ the conditional variance there.
+The following bounds hold for all sufficiently large terminal sides.
+\begin{align}
+ .8\le v_p&\le1.36,\quad \sup_p |a_{p\ell}|<.205,\notag\\
+ \sum_p e^{\eta d(o_p,\ell)}a_{p\ell}^4&<.410^4,\qquad
+             a_{p_*\ell_*}>.119 .
+ \label{eq:regen-terminal}
+\end{align}
+For the lower variance bound one may first work with
+unfixed trees, using a pure test $Z=d^*\delta_p$
+with $X=Y=0$. The full linearized block with connectors
+has the form $S_0$ plus a gradient of the mean connector.
+A pure $Z$ need not obey the tree constraints, and this
+gradient matters in the last mismatch. Here is a test
+which takes it into account.
+
+Add a gradient to $Z$ whose values at the even roots
+cancel that connector potential. Indeed the full block
+takes a gradient to the gradient of its values at the
+roots. Lift the chosen vertex function backwards, prescribing
+it on the roots of $Y$, and do the same from $Y$ to $X$.
+Add both corresponding gradients. The two early mismatches
+are unchanged and the last average is now $S_0d^*\delta_p$.
+Then fix the three trees with changes vanishing at the
+final roots. This test has flux four and squared cost at
+most $4\cdot4+4\cdot1=20$. The variational formula for
+the variance gives $16/20$. The same lifting argument
+shows that permuting axes does not change the Gaussian curl
+response except for the corresponding permutation and
+orientation. The change of connector order at one step adds
+a gradient, which can be absorbed as above with its earlier
+lifts, keeping the later links fixed.
+
+For the upper bound drop the last mismatch in the variational
+test. The representation \eqref{eq:regen-column} with the
+periodic curl projection bounds the variance by its periodic
+$\nu_2$. The compact trial and its complementary residual
+apply without collisions as soon as the support and
+its boundary fit. This gives the upper bound with slack.
+It accounts for the missing harmonic two-forms.
+
+\paragraph{Finite readout certificate.}
+The integer check \path{averaged_terminal.py} uses a
+$13^4$ terminal cube with one terminal cell of zero padding
+on every side. The trial $(X,Y,Z)$ is in units of $2^{-40}$.
+Set $Q=16S_0$, $m_1=16Y-QX$, $m_2=16Z-QY$,
+$m_3=16 e_\ell-QZ$ for this paragraph. The residuals on
+free entries, multiplied by $64$, are
+\[
+ 64d^*dX-Q^*m_1,\qquad 16m_1-Q^*m_2,\qquad
+                                   16m_2-Q^*m_3 .
+\]
+The trial tree entries are checked to be zero. The fine
+calculation uses slabs eight links wide with a halo of two
+links per end. This covers $d^*d$ and the transposed block
+on the slab. The entire padded arrays include the support
+of the zero-extension residual. Before squaring, signed
+64-bit integers suffice by the same row bounds as
+\eqref{eq:connected-tree} and its trial. The squared sums
+use the checked limb computation there. After restoring
+both scales the three residual norms are less than
+$125\cdot10^{-7},65\cdot10^{-9},16\cdot10^{-8}$.
+Testing against the difference from the minimizer bounds
+the last curl error in $\ell^2$ by
+\[
+  3\big(1100\cdot125\cdot10^{-7}
+       +350\cdot65\cdot10^{-9}+92\cdot16\cdot10^{-8}\big)<.042 .
+\]
+The trial last curl has maximum below $.162$ and fourth
+norm below $.367$. For $\ell_*=(0,0)$, meaning the
+direction-zero link at the origin, the $01$ face $p_*$
+based at $e_0+e_1$ has trial curl above $.161$.
+Thus the strict last bound in \eqref{eq:regen-terminal}
+persists. The same compact array works for $h\ge15$.
+
+Conjugating by $\exp(\eta d(o_i,\ell)/4)$ on the free
+links changes the curl column by less than $10^{-6}$ in
+$\ell^2$, comparing the weighted curl with the original
+curl. Indeed the absolute row and column sums of $P$
+are below $10^9$ by the same incidence counts as in
+Lemma~\ref{lem:radial-post}. Its change has norm at most
+$10^9(e^{\eta}-1)$. The right side has norm at most
+$100$ and range at most four. Subtract the systems using
+the inverse bound $2\cdot10^7$ on the conjugated one,
+then commute the last curl with the weights at cost
+$24(e^\eta-1)$ times the weighted link norm.
+Here $\eta<10^{-90}$. Since $\|\cdot\|_4\le\|\cdot\|_2$,
+the result proves \eqref{eq:regen-terminal}.
+
+\paragraph{The conditional expansion.}
+We give the adaptations of Lemma~\ref{lem:bulk-forest}
+which permit an independent set of marks on each of the
+two lattices. In tree frames at identity allocate positive
+shares for both sets before choosing the marks. Use the
+local charges of \eqref{eq:bulk-charges} divided by $100$
+at the first layer. Use their twice-composed version divided
+by $4000$ at the second, substituting the individual first
+charges into the intermediate plaquette costs. Their total
+fraction on any original term is at most
+\[
+                    35.75/100+35.75^2/4000<.68 .
+\]
+This includes the mismatches, and the last mismatch is
+still entirely available. Allocate the remaining shares
+to links as in \eqref{eq:bulk-shares}. Indeed the local
+tree comparison there applies successively to $Z,Y,X$
+after bounding each coarser plaquette chord by a bounded
+local sum of finer chords and square roots of mismatches.
+There are three fixed levels. This gives a common positive
+link constant independent of $h$. The upper precision bound
+and these shares give the same strict Schur inequality
+\eqref{eq:bulk-schur}. The three kernels provide their own
+peak ratios, each bounded by one on the real domain.
+There is one readout factor \eqref{eq:bulk-readout} on
+the last stencil.
+
+These are precisely the changes needed in that forest
+proof. For clarity, take a common $\sigma=10^{-4}$
+and measure the mark increments by $\sup |u(x)|e^{-\sigma x}$.
+At a face either use its unaltered local difference or
+select the increment with the whole local factor. The
+positive exponent is covered since $\sigma<1/4000$.
+The disjoint support components, covariance weakening,
+complex determinant bound and endpoint factorials in
+Lemma~\ref{lem:bulk-forest} apply with the above Schur
+margin. The free inverse bound after \eqref{eq:regen-precision}
+pays the exponential edge sum even at four times the rate in
+the price. We can therefore double the tree rate in the
+forest estimate and still sum the covariance norms. The number of choices through a cell is
+bounded separately for each type. Consequently total
+mark degree $k$ at mark norm $d$ costs at most $(C d)^k$
+for a constant independent of the side, in the absolute
+inverted row with the tree through the selected projected
+anchors. Designating one or two derivative slots costs
+at most $k$ or $k^2$ with the corresponding mark norms.
+At first degree the response converges to the Gaussian
+response in this row after division by $d$, for profiles
+converging on compact sets with the weighted tails tending
+uniformly to zero. This last assertion follows by taking
+a fixed neighborhood first, then using the spare exponential
+rate for the complement, exactly as in the one-layer mark
+proof.
+
+Here we apply the expansion to literal cutoffs on the
+first and second faces. On sufficiently small fixed
+$y\le c$ use $R_1$ and $R_{2,z}$ respectively and set
+each to zero outside. Call the resulting scores $r_1,r_2$.
+The literal comparison is made anew at every pair of
+subsets. It does not replace the input used to compute
+$a_{2,p,z}$. Use $c$ small enough for both small-angle
+estimates with slopes below $10^{-10}$. By the curvature
+charges the cutoff changes together spend less than
+$10^{-5}$ of $\beta E$. They agree with the actual
+debits when all angles obey the cutoff, by
+Proposition~\ref{prop:regen-two} and the first cap.
+On the exceptional fields $E\ge c/35.75^2$ and both
+versions leave a fixed positive fraction of $\beta E$.
+As in Theorem~\ref{thm:collective} the error for the
+logarithms is $O(e^{-c'\beta})$. The peak loss, including
+the denominator lower bound, is $e^{O(L^4\log\beta)}$.
+Even the sum over all subset pairs and a spanning walk
+through the grid costs only $e^{O(L^4)}$.
+
+This error estimate includes four ordered thermal readout
+derivatives and the derivatives in \eqref{eq:regen-mixed}.
+To check the latter, $\partial_z a_{2,p,z}$ is bounded by
+$2\|D_1\|_\infty$, the Taylor coefficients and their
+derivatives grow at most polynomially by the estimates at
+zero, and the cap slopes are bounded by the supremum of
+the slopes of their defining functions. Thus the multipliers
+cost at most a polynomial. For $z=1$ the right derivative deserves
+care even when the value of the cap is zero. On the common
+small-angle event each request costs at most $.05 H_D$.
+If $H_D=0$, every second face based in $D$ has identity
+product, by the local curvature charge and the middle
+and last groups of \eqref{eq:regen-balance} in the padded
+region. This is a Haar null set even for an empty marked
+set, since the cube has positive side and a single free
+link on a prescribed face has a nonatomic law. Else the
+strict slack persists for some right neighborhood at that
+field. There are finitely many cubes. Thus the comparison
+of right derivatives under the integral holds at the
+endpoint as well.
+
+\paragraph{Summing the response.}
+On $0\le x\le K\log L$ take the expansions of
+Theorems~\ref{thm:bulk-term} and \ref{thm:regen-thermal}.
+Beyond this range the factor $e^{-\sigma x}$ absorbs
+the small-angle positive exponents, all polynomial losses
+from derivatives, the number of earlier faces and their
+weights, by taking $K$ large enough. This applies also to
+negative scores, by the polynomial bound
+$|R_{2,p,z}|\le O(\beta)$ from \eqref{eq:regen-cost},
+\eqref{eq:regen-all-trial} and \eqref{eq:regen-poly}.
+Thus $e^{z r_1}-1,\ e^{t r_2}-1$ have norm $O(g^8)$,
+as do their first derivatives in the corresponding variables,
+$\partial_z(e^{t r_2}-1)$ and
+$\partial_z\partial_t(e^{t r_2}-1)$.
+For the second mark functions these assertions hold also
+in \eqref{eq:regen-old} with the profile norm
+$\sup |u(x)|e^{-\sigma x}$. For example, on the thermal
+interval expand the exponential once, using
+\eqref{eq:regen-leading} for the linear terms. The higher
+terms cost $O_*(g^{16})$ pointwise and remain $o(g^8)$
+even multiplied by $n_1 L^{1/8}$. The factor $x^5$ in
+the leading terms has a fixed weighted supremum.
+For products involving a score outside an exponential,
+one may reserve half of $\sigma$ for the other factor.
+
+For fixed $A$ the cutoff expansion now uses independent
+activities at each first site in $A$ and at each new
+site in the chosen subset of $B$. Even for varying $A$
+the second profiles depend on the first set but are
+independent of the choice of new subset. Thus inversion
+in $B$ retains precisely terms with that exact new support.
+Each term can be estimated before taking the supremum
+in the parameters. Dropping unwanted old vertices from
+a connecting tree costs at most the doubling in the
+spanning walk already allowed in Lemma~\ref{lem:bulk-forest}.
+For a first difference in $A$ telescope the product one
+factor at a time. If an earlier mark itself changes,
+the changing index is its own label. The extra polynomial
+distance to the new support is paid by the unused exponential
+rate on the connecting network. If instead a second profile
+changes at $p$, its price \eqref{eq:regen-old} pays for the
+sum over $q$ because the required weight is at most $w_{qp}$.
+This argument applies term by term in the integrated
+expansion, whose coefficient for given mark functions is
+multilinear in its slots, allowing repeated slots. The
+additional factor $k$ at degree $k$ is harmless. It gives
+$O(g^{16})$ in both prices for the part with two or more
+mark slots.
+
+In particular, for either covariance in \eqref{eq:regen-mixed}
+use separate infinitesimal sources for the two insertions,
+with the underlying profiles held fixed for those sources.
+For disjoint labels the connected terms have two designated
+slots. On a common label the product within one slot has
+norm $O(g^{16})$ by the same profile estimates. This proves
+the quadratic bounds for the covariances. The signed
+combination in \eqref{eq:regen-mixed} is essential at the
+remaining, linear order.
+
+\begin{proof}[Proof of Theorem~\ref{thm:regen-mixed}]
+The input estimate follows from \eqref{eq:regen-contraction}
+and the axial computation of \eqref{eq:connected-floor} on
+each incident face. All six incident coefficients are
+positive and the number of faces per link is unchanged.
+There is strict room in the coefficient comparisons.
+Write $\mathcal H_5(v,r)$ for \eqref{eq:connected-heat}.
+At the one remaining slot, the Gaussian mean for the second
+flux is $a_{p\ell}u$ at the thermal readout $\exp(gu)$.
+The variance in each color is $v_p$. The leading terms of
+the inverted responses for $B=\{p\}$, after division by
+$g^8$ and application of the projection, are respectively
+\begin{align}
+ -\bigg(c_{2,p}-z\sum_{q\in A}c_{1,q}b_{qp}^{10}\bigg)
+       \Pi_\ell\mathcal H_5(v_p,|a_{p\ell}u|),\notag\\
+ \bigg(\sum_{q\in A}c_{1,q}b_{qp}^{10}\bigg)
+       \Pi_\ell\mathcal H_5(v_p,|a_{p\ell}u|).
+ \label{eq:regen-signal}
+\end{align}
+Here the projection on the limiting thermal coordinate
+removes its constant and quadratic terms. For the finite
+character subtraction the difference in the tested third
+and fourth derivatives is $o(1)$ on the scaled leading
+term, by expansion of the cosine. The input errors tend
+to zero in the profile norms just established. For the
+remaining passage to the Gaussian on that one slot, the
+leading profiles are multiples of a single polynomial.
+The Gaussian comparison error is therefore multiplied
+by the same scalar coefficient, which has bounded
+\eqref{eq:regen-old} price by \eqref{eq:regen-weight}.
+This proves convergence also in the summed first-difference
+price, without multiplying a bare $o(1)$ by the number of
+earlier marks.
+
+By \eqref{eq:regen-terminal} and the positive radial
+polynomial in \eqref{eq:connected-heat}, its fourth tensor
+has norm at most $16650$ up to radius $.41$ and variance
+$1.36$. Use the same axial bound as for \eqref{eq:bulk-heat-row}.
+Evenness bounds the third derivative by twice the fourth
+in the readout variable. The ordered thermal frames converge
+to translation frames with their derivatives. The weighted
+price for scalar coefficient one therefore has limiting
+upper bound
+\[
+             32\cdot16650\cdot.410^4<15056 .
+\]
+Compare with $\lim g^{-8} I_1>1105920\cdot.00382$.
+The two ratios are bounded strictly by
+\[
+ \frac{15056\cdot.003665}{1105920\cdot.00382}<\frac1{64},
+ \qquad
+ \frac{15056\cdot.00396\cdot1.5\cdot.161^8}
+      {1105920\cdot.00382}<10^{-8}.
+\]
+In the second comparison the weighted sum also majorizes
+the sum without an old weight. These strict inequalities
+absorb the errors uniformly. Integrate the mixed bound
+over $[0,z]\times[0,t]$, using both zero boundary values
+of $M$. The inverted logs, vacuum terms and scalar second
+jets are finite sums at each volume. Their subtraction
+commutes with these integrations by the same compact
+derivative bounds. They are still given by the exact logs
+and their jets, without a claim of contraction of their
+unprojected sizes.
+
+For the nonzero term use $p_*,\ell_*$ above and the
+earlier face $q_*=2p_*+e_0+e_1$ in the same plane.
+It belongs to the translated tile stencil. The fourth
+axial derivative at zero of the heat factor in
+\eqref{eq:regen-signal} is
+\[
+              a_{p_*\ell_*}^4\,(15/2)\,693\,v_{p_*}^3>1/2 .
+\]
+The lower bound follows from $.119$ and $.8$.
+For $A=\{q_*\}$ the mixed fourth derivative of the
+projected readout, divided by $g^8$, has limit greater
+than $.00382\cdot.145^{10}/2$. Existence of the limit
+follows from the free inverse series above.
+It follows also for $M/(zt)$ at fixed $zt>0$.
+This rules out a uniform $O(I_1^2)$ estimate for the
+whole mixed response.
+\end{proof}
+
+\paragraph{Freezing before interpolation.}
+For a literal frozen test use the request in
+\eqref{eq:regen-hold} at $z=0$, with common budget
+$\min(H_D|_{z=0},H_D|_{z=1})$. Concavity makes this
+safe for all $z$. It defines one fixed second interaction
+for each earlier set, with unchanged small scores by the
+linear charge in Proposition~\ref{prop:regen-two}.
+Use that same fixed interaction in both branches of the
+four-log difference. Outside the exceptional event its
+cutoff is the sum of the cutoffs of $R_{2,p,0}$, entirely
+independent of the earlier labels. Consequently the mixed
+part starts at two slots, costing $O(I_1^2)$ even after
+inversion in \emph{both} sets with a single exponential
+tree price. On the exceptional fields the same absolute
+comparison pays the extra subset inversions. Subtracting
+this frozen difference from the actual $M$ leaves the
+second line of \eqref{eq:regen-signal} at leading order
+for $M/(zt)$. Freezing an unprotected large-angle profile
+would require its own reserve proof.
+
+\subsection{Why the old exponential price fails across the two measurements}
+\label{sec:regen-failure}
+
+Define $\mathcal J_A$ as for $\mathcal J_B$, now taking
+differences in the earlier labels. Project the bases $q,p$
+to the terminal lattice by coordinatewise division by four
+and two respectively, rounding down. Let $\tau(A,B,\ell)$
+be the same tree length as in \eqref{eq:regen-prices}
+on all these projections and the terminal anchor.
+The joint exponential tree price at rate $\eta'>0$ is
+\[
+  \sum_{j,k\ge1}\max_\ell
+  \sum_{\substack{|A|=j\\|B|=k}}
+    e^{\eta'\tau(A,B,\ell)}
+       T_\beta(\Pi_\ell\mathcal J_A\mathcal J_B F).
+\]
+
+\begin{theorem}[Long-range response to an earlier label, analytic]
+\label{thm:regen-failure}
+Fix $0<z,t\le1$. No positive rate and finite constant,
+chosen before the side, give a bound by that constant times
+$I_1$ on the joint exponential tree price of $M$ after
+inversion in both sets. This fails on the part with one
+label on each lattice. The same conclusion holds for the
+mixed derivative in \eqref{eq:regen-mixed}.
+\end{theorem}
+
+\begin{proof}
+Fix the probe $p_*,\ell_*$ in \eqref{eq:regen-terminal}.
+Take an earlier $01$ face at displacement $u\in\mathbb Z^4$
+from twice the base of $p_*$. On singleton sets the joint
+inversion of $M$ returns its value since it vanishes on
+both empty boundaries. In \eqref{eq:regen-signal} the
+fourth derivative at zero divided by $g^8$ has limit a
+strictly positive constant times $b_{qp_*}^{10}$. For the
+finite difference include the factor $zt$. The prefactor is
+independent of $u$. For each fixed $u$ the projected anchor
+distance is eventually at least $\|u\|_1/16-O(1)$.
+A uniform exponential price would give an exponential
+majorant for this tenth power on \emph{all} integer
+displacements.
+
+In cycles per site on the four-torus of momenta put
+\[
+ d_j(x)=e^{2\pi i x_j}-1,\qquad
+ m(x)=\frac{|d_0(x)|^2+|d_1(x)|^2}{\sum_j|d_j(x)|^2},
+ \qquad
+ \chi(x)=\frac{(2+d_0(x))(2+d_1(x))}{16}
+                         \prod_j(2+d_j(x)).
+\]
+The value of $m$ at zero is immaterial. The diagonal
+$01,01$ entry of the Maxwell projection is $m$.
+Define the lifted multiplier
+\begin{equation}\label{eq:regen-symbol}
+ \mathcal C(x)=\chi(2x)\left(
+ \frac{|d_0(2x)|^2+|d_1(2x)|^2}{4}
+ +\frac1{16}\sum_{a\in\{0,1/2\}^4}
+                  |\chi(x+a)|^2 m(x+a)\right).
+\end{equation}
+Its Fourier coefficient at $2u$ is $\nu_2 b_{qp_*}$.
+Indeed the adjoint tile applied to a point mass has
+positive-exponential transform $\chi$. Applying a downsampled
+tile after its adjoint averages the sixteen preimages with
+the squared modulus of the tile. The intervening projection
+contributes the stated diagonal since the tile preserves
+plane. The extra $dd^*/4$ is the contribution of the
+normalized first noise. Pulling back the resulting first
+lattice transform by doubling inserts zeros off the even
+sublattice, also immediate from invariance under half-period
+translations.
+
+The nonzero aliases have a common continuous extension at
+zero. After multiplication by $\chi(2x)$, the zero alias approaches
+four along the first axis and zero along the third. The multiplier cannot have an
+almost everywhere equal continuous representative, since
+on the punctured neighborhood the two would agree everywhere.
+Thus its coefficients cannot be absolutely summable.
+An exponential majorant on their tenth powers would make
+the coefficients absolutely summable by taking tenth roots.
+This contradicts the preceding consequence of the proposed
+price. In \path{WilsonRegeneratedResponse} the contradiction
+is \path{no_double_row}, with the eventual bound quantified
+separately for each displacement. The tenth powers themselves
+are summable, in agreement with \eqref{eq:regen-weight}.
+\end{proof}
+
+A related distinction appears for the gradient spin-wave
+of Garban and Sep\'ulveda
+\cite[Definitions 2.12--2.13 and Proposition 4.4]{garban-sepulveda-wave}.
+At unit inverse temperature on their finite boxes the
+covariance of the Gaussian curl is the orthogonal projection
+onto exact two-forms, with the appropriate boundary condition.
+Their independent splitting in Proposition 5.2 is for the
+Abelian Villain model. We use the projection on our own
+linearized field and derive the compact-law comparison
+separately. There is no independent defect gas assumed in
+\eqref{eq:regen-joint}.
+
+\subsection{What can be iterated?}\label{sec:regen-next}
+
+Three pieces of the argument have different ranges of validity.
+
+\begin{enumerate}
+\item The subtraction of energy on a common history is
+algebraic. For the next layer take the unused local amounts
+in Theorem~\ref{thm:regen-reserve} and append $b\beta$
+times each new mismatch. Average their padded sums with
+the true multiplicities and repeat the minimum and positive
+part in \eqref{eq:regen-hold}. Exactly the same counting
+gives a nonnegative list and the same permanent reserve.
+Regardless of depth it does not certify that the new
+request passes the test on a nontrivial neighborhood.
+
+\item The measured coefficient and the conditional propagation
+require different spatial information. The former needs the
+unconditioned cross covariance, including its polynomial
+tail. The latter uses the precision with the readout fixed.
+Both refer to the full density. Preserve the actual kinetic
+form, the two retained interactions and the remaining local
+amounts, and keep the dependence of a measured coefficient on
+earlier interventions separate from its visible plaquette
+support. A single functional of visible curvature loses the
+example in Theorem~\ref{thm:regen-defect}. A single exponential
+weight for that support and the earlier labels contradicts
+Theorem~\ref{thm:regen-failure}.
+
+\item For observables use the normalized conditional mean
+at each integration and keep
+$P(FG)-(PF)(PG)$ alongside $PF,PG$. The conditional
+covariance identity applies successively by the tower law.
+The prices in \eqref{eq:regen-gain} test one terminal
+cycle with identity exterior. They give no estimate of
+the general discarded covariance or a uniform cost for
+all retained backgrounds.
+\end{enumerate}
+
+Here is the quantitative rescaling test. A single change
+from parent distance $d$ to a child distance at most
+$2d+1$ costs at most $2^\alpha$ in
+$(1+d/8)^\alpha$. Also $1+(d+d')/8\le
+(1+d/8)(1+d'/8)$. The exponent $1/8$ used in
+\eqref{eq:regen-prices} is more than one needs.
+Multiplying the coefficient ratio $24/25$ by $2^{1/8}$
+would already exceed one. At $\alpha=1/32$ the available
+numerical comparison is
+\[
+           2^{1/32}\cdot24/25<.982 .
+\]
+This is the loss for \emph{one} distance under that change
+of units. It is not a contraction estimate on a product
+of mixed supports of unbounded order.
+
+For example, one specific estimate needed to repeat even
+the scalar part can now be stated. After $j$ steps with
+the actual previous changes, let $a_{j,p}$ be the relative
+pinned log with all other fields integrated and
+$R_{j,p}=a_{j,p}-P_{j,p}$ with the same subtraction. Let
+$u_j$ be the thermal input price \eqref{eq:radial-price}
+of these profiles. In the fixed calibration of this test
+one would need, for example,
+\begin{equation}\label{eq:regen-missing}
+ 2^{1/32}u_{j+1}\ \le\ q u_j+C u_j^2+\varepsilon_j,
+ \qquad q<1 ,
+\end{equation}
+with constants preceding depth, side and interventions,
+a common radius $r>0$ and, for example,
+$u_1\le r$, $C\ge0$, $0\le q<1$ and
+$0\le\varepsilon_j\le (1-q-Cr)r$.
+Here $a_{j+1,p}$ must be measured from
+$K(W_j e^{z_j D_j})$ on the actual generated state,
+with every old retention still in $W_j$. This appendix
+proves this scalar comparison for $j=1$ with $q=.982$
+and zero additive errors, before any change in the
+coupling or the definition of the thermal ball.
+The fifth coefficient of the unmodified next density is
+already much larger than the correction due to earlier
+marks. Its source is the stationary action, which can
+regenerate an irrelevant term from the retained data.
+Thus the small mixed term alone cannot supply
+\eqref{eq:regen-missing}. A different possible test would
+track that source explicitly and estimate fluctuations
+relative to it. One must still estimate the new stationary
+action and its errors uniformly with depth. In particular
+$gL^2=o(1)$ in the growing-volume window controls the
+period analysis for the present finite number of steps.
+
+\clearpage
+\paragraph{A necessary cancellation for decay of the fifth coefficient.}
+There is a depth-independent test in the infinite-lattice
+quadratic problem. Turn off all previous tilts and let
+$\nu_j$ be the variance of one color of one face after
+$j$ linearized steps in thermal units. Put
+$F_i=(\mathcal B^*)^i\delta_p$.
+The initial covariance is $\mathcal P$ and each new
+independent link noise has covariance $I/4$. Indeed at a
+flat input the normalized kernel costs $4|m|^2/2$ for the
+thermal link mismatch $m$ in the quadratic action. Taking
+curls and applying the variance formula successively gives
+\[
+ \nu_j=\|\mathcal P F_j\|_2^2+
+                \tfrac14\sum_{i=0}^{j-1}\|d^*F_i\|_2^2 .
+\]
+This is the linearization of the normalized kernel at
+identity, before a terminal field is fixed.
+
+Translate the base to zero. At $n=2^i$, let $b_n$ be the
+indicator of $\{0,\ldots,n-1\}$ and $t_n=b_n*b_n$ its
+ordinary discrete convolution. On the observed plane,
+putting its two axes first,
+\[
+ F_i=n^{-4}\,t_n\otimes t_n\otimes b_n\otimes b_n .
+\]
+All other components vanish. Indeed at each doubling the
+translate contributes the two offsets $0,1$ on every
+axis and the square contributes another such pair on its
+own axes. The binary expansions of the offsets give the
+formula. Now $\|t_n\|_2^2=n(2n^2+1)/3$ by summing the
+squared ramp on each side, and its difference has squared
+norm $2n$. Hence
+\[
+ \|F_i\|_2^2=(2+n^{-2})^2/9,\qquad
+ \tfrac14\|d^*F_i\|_2^2=\tfrac23 n^{-2}+\tfrac13 n^{-4}.
+\]
+For $N=2^j$ the total noise is
+$\tfrac89(1-N^{-2})+\tfrac{16}{45}(1-N^{-4})$.
+Already its first term in the sum over layers is one.
+Bounding the projection by the identity yields, for $j\ge1$,
+\begin{equation}\label{eq:regen-source-floor}
+ 1\le\nu_j\le\tfrac{76}{45}-\tfrac4{9N^2}
+                   -\tfrac{11}{45N^4},\qquad
+ [y^5]\frac{\arccos^2(1-y)}{2\nu_j}
+       =\frac8{1575\nu_j}>\frac2{665}.
+\end{equation}
+
+The last number bounds just the contribution from the
+quadratic angular term. For a stationary action with
+quadratic term $\theta^2/(2\nu_j)$ and angular coefficients $b,c,d,e$ in degrees $4,6,8,10$,
+the other contribution to degree five in $y$ is
+\[
+        \Delta_j^{\rm ang}=\tfrac{164}{945}b+\tfrac{26}{15}c
+                           +\tfrac{32}{3}d+32e
+\]
+by the reversion in \path{WilsonBulkResponse.jet}.
+If the entire coefficient tends to zero with depth then
+$\limsup_j \Delta_j^{\rm ang}\le-2/665$. This is a necessary cancellation
+even along the unmodified chain. For example, suppose the
+fixed-depth thermal limits used above hold at every fixed
+$j$ and \eqref{eq:regen-missing} holds also with all tilts
+zero and $\varepsilon_j=o(g^8)$ at each fixed $j$. Divide
+by $g^8$ and first take the large-side limit. The resulting
+prices contract geometrically, since the quadratic price
+term disappears. Each controls the absolute fifth coefficient
+on every plane by the single-face axial test in
+\eqref{eq:connected-floor}. Thus this stronger recurrence
+would require this cancellation. The variance
+calculation alone gives neither the sign of $\Delta_j^{\rm ang}$ nor the
+fixed-depth compact-law limits beyond the present comparisons.
+
+This calculation tests the plaquette part of the AI-developed
+dimension-sixteen refinement. The leading fifth coefficient
+comes from an axial stationary problem, which is already
+commutative. Neither its ratio nor the mixed price measures
+the full physical quotient or the running coupling of
+Goertzel's proposed mechanism. Repeated weak-coupling
+control, entry into the strong-coupling regime, a nontrivial
+continuum theory and a gap in physical units are separate
+requirements.
+
+\clearpage
+\subsection{Verification of the two extractions}\label{sec:regen-scope}
+
+\paragraph{Exact finite-volume statements.}
+\ymlean{WilsonHolonomyMarginal} treats a general continuous positive
+weight and proves the paired-pin bound \eqref{eq:regen-ceiling}
+for the normalized kernel with gauge-invariant prior.
+\ymlean{WilsonRepeatedExtraction} constructs \eqref{eq:regen-chain},
+identifies the measured probability law, and proves the gauge
+identities, the least local correction, the joint reserve,
+and the exact sum of unused amounts. The statement
+\path{hold_zero_of_two} needs the two price comparisons in the
+proof of Proposition~\ref{prop:regen-two}.
+\ymlean{WilsonRadialTilt} proves analyticity of the right
+jets as functions of the earlier tilt and differentiates the
+regenerated score. \ymlean{WilsonMixedExtraction} proves
+\eqref{eq:regen-mixed} in the form of a single direct plus
+connected rate, with the density score $D_1+tD'$.
+It treats the one-sided derivatives through the integral.
+
+\paragraph{What the estimates in Lean require.}
+\ymlean{WilsonRegeneratedCost} proves the two-sided pin
+comparison with its explicit finite errors. Its
+\path{regeneration_shift} takes the paid trial and the
+single-step lower bound as inputs. Its \path{activity} uses
+nonnegative Taylor polynomials on the indicated faces, the
+insertion envelope and a lower bound on their summed curvature
+on the support. \ymlean{WilsonSharedDefect} proves the free
+pair for the central field, continuous tuning and the finite
+cost calculation under the cube and score inequalities.
+It also proves the separate quintic bound and the overdraw
+when the residual is small.
+\ymlean{WilsonRegeneratedResponse} proves the spectral
+obstruction for the explicit multiplier, summability of
+its tenth powers and the passage from pointwise limits to
+failure of a uniform exponential bound. It checks the coefficient
+and weighted heat comparisons under their stated interval and
+moment hypotheses.
+
+\paragraph{Reproducing the finite bounds.}
+In the \href{https://github.com/godelclaw/MeTTapedia/tree/6d1431e92d2bd34d7faa1d9cc4f6d6efb0d8395f/tools/yang-mills}{calculation directory}
+run the following commands with Python, NumPy and SciPy.
+\begin{lstlisting}
+python3 averaged_regeneration.py
+python3 averaged_shared.py
+python3 averaged_terminal.py
+\end{lstlisting}
+The first and third programs round proposed potentials or
+fields and check their residuals with integer arithmetic.
+For example, the middle and final checks of the last program
+use the full transposes of the two ordered averages on free
+entries. The second program uses existing integer angles and
+exact rational quaternions. Each program accepts
+\path{--output} followed by a filename to save the checked
+data. The files with suffix \path{_results.json} record one
+run. The inequalities are the tests, since another proposal
+can give different rounding.
+
+\paragraph{Analytic scope.}
+The variance formula \eqref{eq:regen-source-floor} is a
+calculation in the linearized chain. The passage from the compact integrals to the infinite-lattice
+coefficients, the shell estimates, the construction of the
+tuned competitive history, and the connected expansion for
+the terminal field are analytic arguments. The programs
+check finite calculations separately from Lean. In particular
+the asymptotic statements \eqref{eq:regen-leading} and
+\eqref{eq:regen-gain} depend on all three parts of the argument.
 
 \end{document}
