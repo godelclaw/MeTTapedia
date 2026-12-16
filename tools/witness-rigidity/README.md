@@ -281,6 +281,45 @@ The key simplification is a change of **support** field. At a central level ℓ 
 
 The state count concerns the computation **after collecting copies**. A prescribed order on raw physical variables can split many copy classes across the same cut.
 
+## Extension classes and the optimal physical order
+
+What does a computation have to remember if it receives physical wires separately? For a cut into positions U and V, say the table has width at most r there if it is a sum of r terms Lᵢ(x on U) Rᵢ(x on V) over a field. This is the matrix rank test. `LinearWidth` asks for a linear order with this bound at every prefix. The factorizations at different cuts are allowed to differ. For the families below the same bound counts live states of an ordered deterministic computation. A dead state for a rejected prefix is excluded.
+
+### A complete statistic at any cut
+
+Consider any set of messages Z and any encoder. A `BlockKey` assigns a key to each message. Splice the left part of one encoded message to the right part of another. The result belongs to the code **if and only if their keys agree**.
+
+For each realized key, all its left parts combine with all its right parts. Different keys have disjoint sets of left parts and disjoint sets of right parts. Thus membership is a sum of one product per key. One witness per key also selects an identity submatrix. The number of realized keys is exactly the rank over *any* field (`BlockKey.iff`). In particular, two feasible prefixes have the same possible suffixes exactly when their keys agree. Reading the next bit restricts the available suffixes, so the state update is well-defined. The same rank holds for the two-bias table, by `BlockKey.bias_iff`.
+
+This is classical rectangularity. See [Sidorenko, Martin and Honary](https://doi.org/10.1109/18.749021) for nonlinear block codes, [Dyer and Richerby](https://eprints.whiterose.ac.uk/id/eprint/76432/) for counting constraints, and [Kashyap](https://arxiv.org/abs/0705.1384) for linear code trellis complexity and pathwidth. The following explicit calculation uses check values in a cancellative commutative monoid, with the input alphabet restricted to bits.
+
+Let the message z be the subset of active labels whose value is one. Require ∑ⱼ∈z cⱼ = a. Every active label has at least one physical copy. Allow pins, arbitrarily many copies and arbitrary inversions. Let T and S be the labels visible on the left and right of the cut. The complete key is
+
+    (z ∩ T ∩ S,  ∑ j ∈ z ∩ T, cⱼ).
+
+The shared bits have to agree. Once they do, the left message supplies the bits on T and the right message supplies all other bits. Cancellation makes the new total equal a exactly when the two original partial sums on T agree. See `gluing` and `CopyMap.Covers.blocks`.
+
+One can calculate every cut rank from three subset-sum distributions. Partition active labels into left only L, shared W and right only R. Let Nₓ(t) count subsets of X of sum t. For a finite group the exact formula is
+
+    ∑ t, N_W(t) · |{u : N_L(u) > 0 and N_R(a−t−u) > 0}|.
+
+For a group of q elements this costs O(qm + q²) arithmetic operations after forming the three lists, with m active labels. The statement in `width_formula` uses compatible sums, so it works without subtraction. A full input cube has exactly 2^|W| classes. For a ternary equation, if R contains at least two checked labels the width is 2^|W| times the smaller of 3 and 1 + the number of checked labels in L. See `ternaryWidth.full_right`.
+
+### Exact optimum
+
+Suppose there is one ternary check on k ≥ 4 labels. Let b count **checked** labels with at least two physical occurrences. The best possible maximum cut rank is
+
+| b | 0–2 | 3–4 | ≥5 |
+| --- | ---: | ---: | ---: |
+| Optimum | 3 | 4 | 6 |
+
+The result allows arbitrary repetition. In the ternary indicator stability theorem the copy multiplicities are odd. At minimum weight the optimum is one if no active label repeats and two otherwise. These conclusions apply unchanged to all pairs of distinct local biases. See `CopyMap.Covers.width_iff`, `cube_width_iff`, `LinearWidth.iff_bias` and `Indicator.physical_width`.
+
+* **Upper bound.** Keep each label together. Put pins and unchecked blocks first. Put half the repeated checked blocks on each side of the singly occurring checked blocks. A cut splits at most one label. If that is an unchecked block the left has seen no check. For a split checked block there are two values of that label and at most three private sums. For b ≤ 4 one side has at most one other checked block, giving at most four live states. For b ≤ 2 one side has no other checked block. Between blocks there are at most three states.
+* **Lower bound.** At the first cut with two checked labels visible, at least two others are still unseen. Hence three sums are necessary. If b ≥ 2t+1 for t = 1 or 2, stop just after the first occurrence of the (t+1)st distinct repeated checked label. This new label is shared, and there are at least t other checked labels visible on each side. In the t = 1 case one side has at least two others because k ≥ 4. Reserve the shared bit. One can assign t of the remaining checked labels to one side and two different ones to the other, since together the two sides contain at least t+2 other labels. Forgetting observations while maintaining coverage cannot raise the width (`width_mono`). The coarser cut therefore certifies at least 2(t+1) states. This argument permits arbitrary interleaving.
+
+**A sharp separation already at second weight.** Take m+2 labels, check five for sum one modulo three, and make three physical copies of each. On n = 3(m+2) wires the indicator has degree at most n−m and weight 5·2ᵐ/4. The optimum is six. With one occurrence of every label on the left and the others on the right, every witness needs its own state. The cut rank is exactly 5·2ᵐ/4 even after independent two-bias queries. See `Triplicate.second`, `Triplicate.best`, `Triplicate.split` and `Triplicate.split_bias`. This is a lower bound for a specified interface. The good order computes the same function cheaply.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -303,6 +342,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_states.py` compiles all 57,504 nonzero top monomials of the 10,384 signed tables with `layer_count.py`. Of these, 4,896 charts use an extra residue column. Exact support, totals and all unnormalized marginal pairs agree with direct enumeration. It also checks 40,416 seeded ternary charts, 1,899 charts of additional minima and oriented layers, and binomial probabilities and marginals on 127 and 384 bits. Rational elimination checks the two-bias rank identity at all 76 balanced cuts of the sharp examples and 1,016 cuts of arbitrary tables. Setting both local probabilities equal collapses the transformed table to a constant.
 
+* `python3 -B check_order.py` compares `read_order.py` with direct sets of suffixes and a subset recurrence minimizing over all permutations. It checks 294,383 cuts on 289 instances, including signed columns, even and odd repetitions, pins, free labels and infeasible targets. The optimum histogram is {0: 6, 1: 1, 2: 2, 3: 171, 4: 99, 6: 10}. Another 6,144 cuts test eight cyclic groups. On 366 wires in the triplicate family the grouped maximum is six and the split cut has 5·2¹¹⁸ live states. These last numbers come from subset-sum distributions.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -314,7 +355,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
