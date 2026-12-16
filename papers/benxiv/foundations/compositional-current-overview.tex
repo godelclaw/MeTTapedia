@@ -2159,24 +2159,40 @@ upstairs move projects to a legal downstairs move. In particular the
 restored edge remains proper. This works one step at a time through a
 ranked repair. A terminal proper colouring restricts as above.
 
-\paragraph{What the computer checked.}
-For the stock disk pair \texttt{cf035} to \texttt{cf027}, projecting
-the larger witnesses gives 485 required words including 204 direct
-ends. The Micromath producer checks those ends, the 857 moves and the
-coverage of legal pairings. The resulting exclusion replaces an
-inference in Josef Urban's proof of Mirek Ol\v{s}\'{a}k's one-universe Four
-Colour challenge. Both checkers accept the complete result. Its
-614,510,702 instructions exceed the original 599,155,587. The gain
-is removal of an independent repair search. Micromath still verifies
-the smaller repair word by word.
+\paragraph{A theorem about all exteriors.}
+Let $P$ be any Kempe-closed family on the old ring containing the
+input word. Form $Q$ from all splits of its words with distinct,
+nonzero first two letters. If the first vertex has colour $X$, insert
+$X+a$ before $X+a+b$. This realises the split while leaving the rest of
+the cyclic word unchanged. Each palette permutation $p$ acts on
+differences by $d\mapsto p(0)+p(d)$. It permutes the three nonzero
+differences, hence preserves addition. Together with the matching
+argument above this proves that $Q$ is closed.
 
-The interface matters. Urban's version of the larger disk marks
-$3$--$5$ and $3$--$9$. Our split sends the old edge $5$--$7$ to
-the path $5$--$10$--$9$. The marks would identify the two ends of
-that path. Hence this proof uses the stock one-edge contracts. The
-substitution takes place at the common exclusion conclusion. A direct
-theorem application inside the full stream and universal geometric
-supply remain open.
+Apply goodness of the larger disk once to $Q$. For the resulting
+word $p'::q'::u$ the two letters still differ, even if neither equals
+the corresponding input letter. Pull the entire successful colouring
+back along the vertex correspondence. All edges except $xy$ are
+inherited and $xy$ has nonzero difference $p'+q'$. The full trace is
+$(p'+q')::u\in P$. This argument works for arbitrary interiors when
+the other edges and the ordered rim correspond.
+
+The finitary Micromath theorem \texttt{diagram-triangle-repair}
+proves this implication in 872,814 instructions from a fresh start.
+Its premise is goodness at the split trace. Connecting a numbered
+disk's marked and palette-normalised input to that premise at the
+correct cyclic origin is a further obligation.
+
+\paragraph{The complete proof.}
+Projecting the stock \texttt{cf035} witnesses to \texttt{cf027}
+eliminates a separate search. Micromath still checks 485 words,
+204 direct ends and 857 moves. Urban's marks $3$--$5$ and $3$--$9$
+identify the ends of the path $5$--$10$--$9$ replacing $5$--$7$,
+so this chart uses the stock one-edge contracts. The substitution
+enters Josef Urban's proof of Mirek Ol\v{s}\'{a}k's one-universe
+challenge at the common exclusion conclusion. Both checkers accept
+the result, at 614,510,702 instructions against 599,155,587.
+Direct use of the theorem in this stream and universal supply remain open.
 
 \clearpage
 \section{Why the forest lift fails, and what a connected region repairs}

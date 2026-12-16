@@ -1,0 +1,400 @@
+--- a/definitions/four-color/finitary-challenges.c
++++ b/definitions/four-color/finitary-challenges.c
+@@ -3252,0 +3253,57 @@
++/* X=((H,K),((x,y),(z,(h,(r,v))))). h names old vertices in K.
++ * The two cyclic rims start at x and h(x). Their tails are aligned
++ * by positions, with no condition on the colours of the interior. */
++static Symbol triangle_disk(DefinitionState*s,bool repair){
++  Operations o=operations(s);
++  Symbol at=require_graph_apply(s),edge=definition_symbol(s,"set.Upair"),cons=require_list_cons(s),
++    len=require_list_length(s),norm=require_to_list(s),space=require_trace_space(s),
++    xor=require_four_color_xor(s),nz=require_nonzero_colors(s),
++    property=repair?require_diagram_good_at_trace(s):require_diagram_extension_at_trace(s);
++  const DefinitionExpr *H=P0(V0),*K=P1(V0),*x=P0(P0(V1)),*y=P1(P0(V1)),*z=P0(P1(V1)),
++    *h=P0(P1(P1(V1))),*tails=P1(P1(P1(V1))),*r=P0(tails),*v=P1(tails);
++  const DefinitionExpr *d=PAIR(H,A(cons,x,A(cons,y,r))),
++    *e=PAIR(K,A(cons,A(at,h,x),A(cons,z,A(cons,A(at,h,y),v))));
++  const DefinitionExpr *i=P0(B),*j=P1(B),*D=P0(H),*di=A(at,L(h),i),*dj=A(at,L(h),j);
++  const DefinitionExpr *typed=AI(IN(B,L(D)),IN(A(at,L(h),B),L(P0(K))));
++  const DefinitionExpr *same=AND(EQ(i,L(x)),EQ(j,L(y))),*back=AND(EQ(i,L(y)),EQ(j,L(x)));
++  const DefinitionExpr *edges=AI(IN(A(edge,i,j),L(P1(H))),AND(AND(IN(i,L(D)),IN(j,L(D))),
++       OR(IN(A(edge,di,dj),L(P1(K))),OR(same,back))));
++  const DefinitionExpr *u=A(at,L(U(norm,r)),B),*w=A(at,L(U(norm,v)),B);
++  const DefinitionExpr *zip=AI(IN(B,L(U(len,r))),AND(IN(u,L(D)),EQ(A(at,L(h),u),w)));
++  const DefinitionExpr *align=AND(AND(IN(x,D),IN(y,D)),AND(EQ(U(len,r),U(len,v)),zip));
++  const DefinitionExpr *chart=AND(AND(U(require_simple_graph(s),H),typed),AND(edges,align));
++  const DefinitionExpr *a=P0(P0(R(Y))),*b=P1(P0(R(Y))),*t=P1(R(Y)),*big=A(cons,a,A(cons,b,t)),
++    *small=A(cons,A(xor,a,b),t),*cols=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++  const DefinitionExpr *valid=repair?IN(small,U(space,U(len,P1(d)))):
++    AND(IN(big,U(space,U(len,big))),IN(small,U(space,U(len,small))));
++  return E(IMP(AND(chart,AND(AND(valid,cols),A(property,e,big))),A(property,d,small)));
++}
++static Symbol triangle_restriction(DefinitionState*s){return triangle_disk(s,false);}
++static Symbol triangle_repair(DefinitionState*s){return triangle_disk(s,true);}
++static Symbol trace_split_palette(DefinitionState*s){
++ Operations o=operations(s);Symbol space=require_trace_space(s),cons=require_list_cons(s),nz=require_nonzero_colors(s),
++    xor=require_four_color_xor(s),pal=require_permutation_on(s),four=require_four_colors(s),rename=require_trace_palette(s);
++ const DefinitionExpr *a=P0(V0),*b=P1(V0),*u=V1,*c=A(xor,a,b),*pi=P1(R(Y));
++ const DefinitionExpr *old=A(cons,c,u),*split=A(cons,a,A(cons,b,u));
++ const DefinitionExpr *letters=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++ const DefinitionExpr *p=P0(P0(B)),*q=P1(P0(B)),*v=P1(B);
++ const DefinitionExpr *cols=AND(IN(p,R(nz)),AND(IN(q,R(nz)),NOT(EQ(p,q))));
++ const DefinitionExpr *results=AND(EQ(L(A(rename,old,pi)),A(cons,A(xor,p,q),v)),
++   EQ(L(A(rename,split,pi)),A(cons,p,A(cons,q,v))));
++ return E(IMP(AND(AND(letters,IN(old,U(space,P0(R(Y))))),A(pal,R(four),pi)),EA(cols,results)));
++}
++static Symbol trace_split_size(DefinitionState*s){
++ Operations o=operations(s);Symbol len=require_list_length(s),space=require_trace_space(s),cons=require_list_cons(s),
++    nz=require_nonzero_colors(s),xor=require_four_color_xor(s),ns=require_natural_successor(s);
++ const DefinitionExpr *a=P0(V0),*b=P1(V0),*u=V1,*c=A(xor,a,b);
++ const DefinitionExpr *old=A(cons,c,u),*split=A(cons,a,A(cons,b,u));
++ const DefinitionExpr *letters=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++ const DefinitionExpr *valid=AND(IN(split,U(space,U(len,split))),IN(old,U(space,U(len,old))));
++ return E(IMP(AND(letters,IN(old,U(space,R(Y)))),
++    AND(IN(split,U(space,U(ns,U(require_to_nat(s),R(Y))))),valid)));
++}
++static Symbol trace_source_word(DefinitionState*s){
++ Operations o=operations(s);Symbol trace=require_color_trace(s),len=require_list_length(s);
++ return E(IMP(IN(R(X),U(require_trace_space(s),R(Y))),EA(U(require_is_color_word(s),B),
++    AND(EQ(L(R(X)),U(trace,B)),EQ(U(len,B),L(U(len,R(X))))))));
++}
+@@ -3418 +3475,3 @@
+-static Symbol trace_matching_merge(DefinitionState *s){
++/* Both directions keep a single common flipped suffix. In the split
++ * direction choose the matching on the longer word before the mask. */
++static Symbol trace_matching_change(DefinitionState *s,bool split){
+@@ -3426 +3485 @@
+-  const DefinitionExpr *source=A(matching,U(card,A(active,small,d)),m);
++  const DefinitionExpr *source=A(matching,U(card,A(active,split?large:small,d)),m);
+@@ -3428 +3487 @@
+-  const DefinitionExpr *witness=A(matching,L(U(card,A(active,large,d))),B);
++  const DefinitionExpr *witness=A(matching,L(U(card,A(active,split?small:large,d))),B);
+@@ -3430 +3489,2 @@
+-  const DefinitionExpr *oldValue=A(flip,L(L(L(small))),PAIR(dir,mask)),*newValue=A(flip,L(L(L(large))),PAIR(dir,L(B)));
++  const DefinitionExpr *oldValue=A(flip,L(L(L(small))),PAIR(dir,split?L(B):mask));
++  const DefinitionExpr *newValue=A(flip,L(L(L(large))),PAIR(dir,split?mask:L(B)));
+@@ -3435,0 +3496,90 @@
++/* For Q the set of all valid splits of members of P, inclusion holds
++ * by definition. It does not require any switch witness on Q. */
++static Symbol trace_switch_split(DefinitionState *s){
++  Operations o=operations(s);Symbol len=require_list_length(s),space=require_trace_space(s),cons=require_list_cons(s),
++    nz=require_nonzero_colors(s),sw=require_trace_switch_witness(s),xor=require_four_color_xor(s);
++  const DefinitionExpr *a=P0(V0),*b=P1(V0),*u=V1,*d=P0(R(Y)),*src=P0(P1(R(Y))),*dst=P1(P1(R(Y)));
++  const DefinitionExpr *out=A(cons,a,A(cons,b,u)),*in=A(cons,A(xor,a,b),u);
++  const DefinitionExpr *valid=AND(IN(out,U(space,U(len,out))),IN(in,U(space,U(len,in))));
++  const DefinitionExpr *colors=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++  const DefinitionExpr *p=P0(P0(B)),*q=P1(P0(B)),*v=P1(B);
++  const DefinitionExpr *typed=AND(IN(p,R(nz)),AND(IN(q,R(nz)),NOT(EQ(p,q))));
++  const DefinitionExpr *include=AI(AND(typed,IN(A(cons,A(xor,p,q),v),L(src))),IN(A(cons,p,A(cons,q,v)),L(dst)));
++  const DefinitionExpr *old=AND(IN(in,src),A(sw,src,PAIR(in,d)));
++  const DefinitionExpr *start=AND(valid,AND(colors,AND(IN(d,R(nz)),AND(include,old))));
++  return E(IMP(start,AND(IN(out,dst),A(sw,dst,PAIR(out,d)))));
++}
++/* A representation of the full fibre over a trace family. Its hypotheses
++ * describe only membership, validity and palette actions. Switches are
++ * derived using one matching for all compatible flips. */
++static Symbol split_fibre(DefinitionState *s,Symbol src,Symbol m,Symbol dst,bool existential){
++  Operations o=operations(s);Symbol len=require_list_length(s),space=require_trace_space(s),cons=require_list_cons(s),
++    nz=require_nonzero_colors(s),xor=require_four_color_xor(s),pal=require_permutation_on(s),
++    four=require_four_colors(s),rename=require_trace_palette(s);
++  const DefinitionExpr *a=P0(P0(B)),*b=P1(P0(B)),*u=P1(B);
++  const DefinitionExpr *out=A(cons,a,A(cons,b,u)),*in=A(cons,A(xor,a,b),u);
++  const DefinitionExpr *valid=AND(IN(out,U(space,U(len,out))),IN(in,U(space,U(len,in))));
++  const DefinitionExpr *cols=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++  const DefinitionExpr *is_sub=SUBSET(R(dst),U(space,R(m)));
++  const DefinitionExpr *palette=AI(AND(IN(P0(B),L(R(dst))),A(pal,R(four),P1(B))),
++    IN(A(rename,P0(B),P1(B)),L(R(dst))));
++  const DefinitionExpr *intro=AI(AND(cols,IN(in,L(R(src)))),IN(out,L(R(dst))));
++  const DefinitionExpr *elim=AI(IN(B,L(R(dst))),
++    EA(AND(valid,cols),AND(IN(in,L(L(R(src)))),EQ(L(B),out))));
++  return existential?E(EA(AND(is_sub,palette),AND(intro,elim))):E(AND(AND(is_sub,palette),AND(intro,elim)));
++}
++static Symbol trace_family_split_closed(DefinitionState *s){
++  Operations o=operations(s);Symbol closed=require_kempe_closed(s);
++  Symbol fibre=split_fibre(s,E(V1),E(P0(R(Y))),E(P1(R(Y))),false);
++  return E(IMP(AND(A(closed,V0,V1),R(fibre)),A(closed,P0(R(Y)),P1(R(Y)))));
++}
++/* The two representation laws refer only to individual words and
++ * palettes. The auxiliary family is constructed by separation. */
++static Symbol split_local_laws(DefinitionState *s,Symbol n,Symbol m){
++  Operations o=operations(s);Symbol len=require_list_length(s),space=require_trace_space(s),cons=require_list_cons(s),
++    nz=require_nonzero_colors(s),xor=require_four_color_xor(s),pal=require_permutation_on(s),
++    four=require_four_colors(s),rename=require_trace_palette(s);
++  const DefinitionExpr *a=P0(P0(B)),*b=P1(P0(B)),*u=P1(B);
++  const DefinitionExpr *out=A(cons,a,A(cons,b,u)),*in=A(cons,A(xor,a,b),u);
++  const DefinitionExpr *valid=AND(IN(out,U(space,U(len,out))),IN(in,U(space,U(len,in))));
++  const DefinitionExpr *cols=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++  const DefinitionExpr *typed=AND(cols,IN(in,U(space,L(R(n)))));
++  const DefinitionExpr *size=AI(typed,AND(IN(out,U(space,L(R(m)))),valid));
++  const DefinitionExpr *p=P0(P0(P0(B))),*q=P1(P0(P0(B))),*v=P1(P0(B)),*pi=P1(B);
++  const DefinitionExpr *big=A(cons,p,A(cons,q,v)),*small=A(cons,A(xor,p,q),v);
++  const DefinitionExpr *letters=AND(IN(p,R(nz)),AND(IN(q,R(nz)),NOT(EQ(p,q))));
++  const DefinitionExpr *domain=AND(letters,IN(small,U(space,L(R(n)))));
++  const DefinitionExpr *results=AND(EQ(L(A(rename,small,pi)),in),EQ(L(A(rename,big,pi)),out));
++  const DefinitionExpr *covariant=AI(AND(domain,A(pal,R(four),pi)),EA(cols,results));
++  return E(AND(size,covariant));
++}
++static Symbol trace_split_supply(DefinitionState *s){
++  Operations o=operations(s);Symbol closed=require_kempe_closed(s);
++  Symbol fibre=split_fibre(s,E(L(B)),E(L(L(R(Y)))),E(B),true);
++  return E(IMP(R(split_local_laws(s,X,Y)),AI(A(closed,L(R(X)),B),R(fibre))));
++}
++/* X=(smaller disk,larger disk), Y=((a,b),suffix). No initial extension
++ * on either disk and no switch property of the expanded set are assumed. */
++static Symbol diagram_split_rule(DefinitionState *s,int local){
++  Operations o=operations(s);Symbol len=require_list_length(s),space=require_trace_space(s),cons=require_list_cons(s),
++    nz=require_nonzero_colors(s),xor=require_four_color_xor(s),closed=require_kempe_closed(s),
++    ext=require_diagram_extension_at_trace(s),good=require_diagram_good_at_trace(s);
++  const DefinitionExpr *n=U(len,P1(V0)),*m=U(len,P1(V1));
++  const DefinitionExpr *supply=local==2?EQ(m,U(require_natural_successor(s),n)):local?R(split_local_laws(s,E(n),E(m))):
++    AI(A(closed,L(n),B),R(split_fibre(s,E(L(B)),E(L(L(m))),E(B),true)));
++  const DefinitionExpr *p=P0(P0(B)),*q=P1(P0(B)),*v=P1(B);
++  const DefinitionExpr *out=A(cons,p,A(cons,q,v)),*in=A(cons,A(xor,p,q),v);
++  const DefinitionExpr *valid=AND(IN(out,U(space,U(len,out))),IN(in,U(space,U(len,in))));
++  const DefinitionExpr *cols=AND(IN(p,R(nz)),AND(IN(q,R(nz)),NOT(EQ(p,q))));
++  const DefinitionExpr *project=AI(AND(AND(valid,cols),A(ext,L(V1),out)),A(ext,L(V0),in));
++  const DefinitionExpr *a=P0(P0(R(Y))),*b=P1(P0(R(Y))),*u=P1(R(Y));
++  const DefinitionExpr *big=A(cons,a,A(cons,b,u)),*small=A(cons,A(xor,a,b),u);
++  const DefinitionExpr *letters=AND(IN(a,R(nz)),AND(IN(b,R(nz)),NOT(EQ(a,b))));
++  const DefinitionExpr *input=AND(IN(small,U(space,n)),AND(letters,A(good,V1,big)));
++  return E(IMP(AND(supply,AND(project,input)),A(good,V0,small)));
++}
++static Symbol diagram_split_good(DefinitionState *s){return diagram_split_rule(s,false);}
++static Symbol diagram_split_projection(DefinitionState *s){return diagram_split_rule(s,2);}
++static Symbol diagram_split_local(DefinitionState *s){return diagram_split_rule(s,true);}
++static Symbol trace_matching_merge(DefinitionState *s){return trace_matching_change(s,false);}
++static Symbol trace_matching_split(DefinitionState *s){return trace_matching_change(s,true);}
+@@ -9985,0 +10136,5 @@
++ CHALLENGE("trace-split-palette","All four-colour permutations preserve the joint split with its shared suffix",2,trace_split_palette),
++ CHALLENGE("diagram-triangle-restriction","Pull back a split extension along an edge-preserving chart off the old chord",2,triangle_restriction),
++ CHALLENGE("diagram-triangle-repair","Positive repair descends through a boundary triangle chart",2,triangle_repair),
++ CHALLENGE("trace-split-size","Splitting one nonzero difference produces a valid cyclic trace one step longer",2,trace_split_size),
++ CHALLENGE("trace-source-word","Recover a cyclic colour word of the exact trace length",2,trace_source_word),
+@@ -10009,0 +10165,7 @@
++ CHALLENGE("trace-matching-split","Splitting one difference into two distinct differences transports one matching and preserves every compatible flip",2,trace_matching_split),
++ CHALLENGE("trace-switch-split","A family containing all splits inherits membership and the switch witness at each typed split",2,trace_switch_split),
++ CHALLENGE("trace-family-split-closed","All typed splits of a closed family inherit closure from validity and palette stability",2,trace_family_split_closed),
++ CHALLENGE("diagram-split-good","Typed boundary splitting transports diagram goodness through family expansion and proper extension restriction",2,diagram_split_good),
++ CHALLENGE("trace-split-supply","Validity and palette covariance of individual splits supply the full expanded family",2,trace_split_supply),
++ CHALLENGE("diagram-split-projection","Restricting split extensions transports positive repair along a one-step ring enlargement",2,diagram_split_projection),
++ CHALLENGE("diagram-split-local","Pointwise trace and proper-extension laws transport diagram goodness without assuming an expanded family",2,diagram_split_local),
+--- a/prover/four-color/theorems.c
++++ b/prover/four-color/theorems.c
+@@ -564,0 +565,3 @@
++      !strcmp(n,"trace-matching-split")||!strcmp(n,"trace-switch-split")||
++      !strcmp(n,"trace-family-split-closed")||!strcmp(n,"diagram-split-good")||
++      !strcmp(n,"trace-split-palette")||!strcmp(n,"diagram-split-projection")||!strcmp(n,"diagram-triangle-restriction")||!strcmp(n,"diagram-triangle-repair")||!strcmp(n,"trace-split-size")||!strcmp(n,"trace-split-supply")||!strcmp(n,"diagram-split-local")||
+@@ -745,0 +749 @@
++  else if(!strcmp(n,"trace-source-word"))result=four_color_trace_source_word(r->s,r->target);
+--- a/prover/four-color/color-words.c
++++ b/prover/four-color/color-words.c
+@@ -225 +225 @@
+-static Theorem trace_space_properties(DefinitionState*s,Symbol target,bool xorZero){
++static Theorem trace_space_properties(DefinitionState*s,Symbol target,bool xorZero,bool source){
+@@ -270,0 +271,8 @@
++ if(source){
++   Theorem atLength=word_chain(word_chain(length,logic_eq_symmetry(traceLength)),
++      fol_object_congruence(logic_eq_symmetry(same),unary(len,context.Bvar0)));
++   Theorem out=fol_exists_intro(statement.y,w,
++      bool_implications_conjoin(colorword,bool_implications_conjoin(same,atLength)));
++   fol_operators_end(folds,sizeof(ops)/sizeof(*ops));
++   return out;
++ }
+@@ -283 +291 @@
+- return trace_space_properties(s,target,false);
++ return trace_space_properties(s,target,false,false);
+@@ -287 +295,4 @@
+- return trace_space_properties(s,target,true);
++ return trace_space_properties(s,target,true,false);
++}
++Theorem four_color_trace_source_word(DefinitionState *s,Symbol target){
++ return trace_space_properties(s,target,false,true);
+--- a/prover/four-color/color-words.h
++++ b/prover/four-color/color-words.h
+@@ -16,0 +17 @@
++Theorem four_color_trace_source_word(DefinitionState *,Symbol);
+--- a/prover/four-color/trace-family.c
++++ b/prover/four-color/trace-family.c
+@@ -522,0 +523,5 @@
++
++#include "trace-split-family.inc"
++#include "trace-split-size.inc"
++#include "trace-split-palette.inc"
++#include "triangle-chart.inc"
+@@ -560 +565,7 @@
+-  bool switchRotate=!strcmp(name,"trace-switch-rotate");
++  bool projectionSplit=!strcmp(name,"diagram-split-projection");
++  bool restrictTriangle=!strcmp(name,"diagram-triangle-restriction"),repairTriangle=!strcmp(name,"diagram-triangle-repair");
++  bool paletteSplit=!strcmp(name,"trace-split-palette");
++  bool sizeSplit=!strcmp(name,"trace-split-size");
++  bool supplySplit=!strcmp(name,"trace-split-supply"),localSplit=!strcmp(name,"diagram-split-local");
++  bool familySplit=!strcmp(name,"trace-family-split-closed"),goodSplit=!strcmp(name,"diagram-split-good");
++  bool switchRotate=!strcmp(name,"trace-switch-rotate"),switchSplit=!strcmp(name,"trace-switch-split");
+@@ -570,0 +582 @@
++  bool splitPorts=!strcmp(name,"trace-matching-split");
+@@ -609 +621 @@
+-  }else if(mergePorts){
++  }else if(mergePorts||splitPorts){
+@@ -611 +623,2 @@
+-      "matching-smooth-leading","matching-smooth-leading-selection","list-port-flip-mask-agreement","list-tail-mask-value",
++      splitPorts?"matching-prepend-pair":"matching-smooth-leading",
++      splitPorts?"matching-prepend-pair-selection":"matching-smooth-leading-selection","list-tail-mask-value",
+@@ -612,0 +626 @@
++    if(!splitPorts)(void)four_color_finitary_fact(s,"list-port-flip-mask-agreement",X,Y);
+@@ -684,0 +699,21 @@
++  else if(restrictTriangle||repairTriangle){
++    chart_prepare(s,repairTriangle);
++  }else if(projectionSplit){
++    (void)four_color_finitary_fact(s,"diagram-split-local",X,Y);
++    (void)four_color_finitary_fact(s,"trace-split-size",X,Y);
++    (void)four_color_finitary_fact(s,"trace-split-palette",X,Y);
++    (void)list_truth(s,"list-length-natural",X,Y);
++    (void)arithmetic(s,"to-nat-identity",X,Y,boolean.True);
++  }else if(paletteSplit){
++    sc_palette_prepare(s);
++  }else if(sizeSplit){
++    split_prepare(s);
++  }else if(localSplit){
++    (void)four_color_finitary_fact(s,"trace-split-supply",X,Y);
++    (void)four_color_finitary_fact(s,"diagram-split-good",X,Y);
++  }else if(supplySplit){
++    (void)set_select_subset(X,Y);(void)set_select_membership(X,Y,X);(void)set_subset_eliminate(X,Y,X);
++  }
++  else if(goodSplit)(void)four_color_finitary_fact(s,"trace-family-split-closed",X,Y);
++  else if(familySplit)(void)four_color_finitary_fact(s,"trace-switch-split",X,Y);
++  else if(switchSplit)(void)four_color_finitary_fact(s,"trace-matching-split",X,Y);
+@@ -957 +992,4 @@
+-    if(backAt)result=retreat_at(s,input,law.y);
++    if(restrictTriangle||repairTriangle)result=chart_argument(s,input,repairTriangle);
++    else if(paletteSplit)result=sc_palette(s,input,law.y);
++    else if(sizeSplit)result=split_size(s,input);
++    else if(backAt)result=retreat_at(s,input,law.y);
+@@ -991 +1029 @@
+-    else if(duplicatePorts||fixedSwitch||mergePorts||externalSwitch||perimeterStep||switchInduction){
++    else if(duplicatePorts||fixedSwitch||mergePorts||splitPorts||externalSwitch||perimeterStep||switchInduction){
+@@ -998 +1036 @@
+-      if(mergePorts)result=merge_ports_matching(s,input,law.y);
++      if(mergePorts||splitPorts)result=merge_ports_matching(s,input,law.y,splitPorts);
+@@ -1034 +1072,12 @@
+-    }else if(switchRotate||rotatePoint){
++    }else if(projectionSplit||supplySplit||localSplit||familySplit||goodSplit){
++      FolOperator shaped[]={{require_trace_switch_witness(s),0,2},{require_noncrossing_matching(s),0,2},
++        {require_matching_selection(s),0,2},{require_kempe_closed(s),0,2},{require_nonzero_colors(s),0,0},
++        {require_four_colors(s),0,0},{require_diagram_extension_at_trace(s),0,2},{require_diagram_good_at_trace(s),0,2}};
++      FolFold shapes[sizeof(shaped)/sizeof(*shaped)];
++      fol_operators_begin(shapes,sizeof(shaped)/sizeof(*shaped),shaped);
++      if(projectionSplit)result=sc_project(s,input);
++      else if(supplySplit)result=split_supply(s,input,law.y);
++      else if(localSplit)result=split_from_local(s,input);
++      else result=familySplit?split_family_closed(s,input,law.y):diagram_good_by_split(s,input,law.y);
++      fol_operators_end(shapes,sizeof(shaped)/sizeof(*shaped));
++    }else if(switchRotate||switchSplit||rotatePoint){
+@@ -1039 +1088,2 @@
+-      result=switchRotate?rotate_switch_witness(s,input,law.y):incoming_rotation_point(s,input,law.y);
++      if(switchSplit)result=split_switch_witness(s,input,law.y);
++      else result=switchRotate?rotate_switch_witness(s,input,law.y):incoming_rotation_point(s,input,law.y);
+--- a/prover/four-color/trace-merge-ports.inc
++++ b/prover/four-color/trace-merge-ports.inc
+@@ -2,0 +3 @@
++  bool split;
+@@ -103,2 +104,10 @@
+-  Symbol oldMask=selectedMask;Theorem selection=selected,equalBits=0,agreement=0;
+-  if(i==2){
++  Symbol oldMask=selectedMask,newMask=selectedMask;Theorem selection=selected,equalBits=0,agreement=0;
++  if(i==2 && v->split){
++    /* Both leading ports are active. Their new chord enforces one
++     * joint choice. The old matching sees the twice shifted mask. */
++    Theorem matching=bool_implications_conjoin(logic_weaken(g,v->number),logic_weaken(g,row->source));
++    Theorem carry=apply(fact(s,"matching-prepend-pair-selection",pair(v->n,v->m),selectedMask,g),
++      bool_implications_conjoin(matching,selected));
++    equalBits=logic_and_left(carry);selection=logic_and_right(carry);
++    newMask=term(tail,v->n,term(tail,v->n1,selectedMask));
++  }else if(i==2){
+@@ -115 +124 @@
+-  FlippedCons merged=flip_cons_case(s,c,u,d,selectedMask,decisions[2],i!=2);
++  FlippedCons merged=flip_cons_case(s,c,u,d,newMask,decisions[2],i!=2);
+@@ -135,2 +144,4 @@
+-    Theorem rest=apply(fact(s,"list-port-flip-mask-agreement",pair(u,d),pair(inner.mask,merged.mask),g),agreement);
+-    middleEq=chain(middleEq,fol_object_congruence(rest,term(cons,ctx_lift(rightHead),b)));
++    if(!v->split){
++      Theorem rest=apply(fact(s,"list-port-flip-mask-agreement",pair(u,d),pair(inner.mask,merged.mask),g),agreement);
++      middleEq=chain(middleEq,fol_object_congruence(rest,term(cons,ctx_lift(rightHead),b)));
++    }
+@@ -142 +153 @@
+-  Theorem newBridge=apply(fact(s,"trace-port-flip",pair(v->merged,d),selectedMask,g),logic_weaken(g,v->mergedTyped));
++  Theorem newBridge=apply(fact(s,"trace-port-flip",pair(v->merged,d),newMask,g),logic_weaken(g,v->mergedTyped));
+@@ -149 +160 @@
+-  Symbol witness=pair(pair(oldMask,outer.head),pair(rightHead,suffix));
++  Symbol witness=pair(pair(v->split?newMask:oldMask,outer.head),pair(rightHead,suffix));
+@@ -168 +179 @@
+-  row.source=rewrite(logic_weaken(g,v->source),fol_object_congruence(oldCount,set));
++  row.source=rewrite(logic_weaken(g,v->source),fol_object_congruence(v->split?newCount:oldCount,set));
+@@ -170 +181,5 @@
+-  if(inactive==2){
++  if(inactive==2 && v->split){
++    result=apply(fact(s,"matching-prepend-pair",v->n,m,g),
++      bool_implications_conjoin(logic_weaken(g,v->number),row.source));
++    m=term(require_matching_prepend_pair(s),v->n,m);
++  }else if(inactive==2){
+@@ -175 +190 @@
+-  result=rewrite(result,fol_object_congruence(logic_eq_symmetry(newCount),term(matching,b,ctx_lift(m))));
++  result=rewrite(result,fol_object_congruence(logic_eq_symmetry(v->split?oldCount:newCount),term(matching,b,ctx_lift(m))));
+@@ -185 +200 @@
+-static Theorem merge_ports_matching(DefinitionState *s,Theorem input,Symbol goal){
++static Theorem merge_ports_matching(DefinitionState *s,Theorem input,Symbol goal,bool split){
+@@ -201 +216 @@
+-  MergePorts v={.s=s,.letter={a,b,c},.u=u,.inner=w.y,.reduced=small,.merged=large,.d=d,.m=m,.n=n,.n1=unary(ns,n),
++  MergePorts v={.s=s,.split=split,.letter={a,b,c},.u=u,.inner=w.y,.reduced=small,.merged=large,.d=d,.m=m,.n=n,.n1=unary(ns,n),
+@@ -211,0 +227,41 @@
++}
++
++/* Apply the matching transport once. The existential suffix is shared
++ * between the old and new trace, even after an arbitrary legal switch. */
++static Theorem split_switch_witness(DefinitionState *s,Theorem input,Symbol goal){
++  Symbol g=get_thm(input)->x,sw=require_trace_switch_witness(s),cons=require_list_cons(s);
++  Theorem typed=logic_and_left(input),data=logic_and_right(input),cols=logic_and_left(data);
++  Theorem tail=logic_and_right(data),direction=logic_and_left(tail),args=logic_and_right(tail);
++  Theorem include=logic_and_left(args),src=logic_and_right(args);
++  Theorem member=logic_and_left(src),existing=logic_and_right(src);
++  ThmBody old=view(get_thm(existing)->y,sw),dst=view(view(goal,boolean.And).y,sw);
++  ThmBody prefix=view(view(dst.y,boolean.Pair).x,cons),inner=view(prefix.y,cons);
++  Symbol word=pair(pair(prefix.x,inner.x),inner.y),d=view(old.y,boolean.Pair).y;
++  Theorem initial=apply(fol_all_eliminate(include,word),bool_implications_conjoin(cols,member));
++  Theorem openedOld=open_fact(existing,opened(sw,old.x,old.y));
++  Symbol m=fol_witness(get_thm(openedOld)->y,true);
++  Theorem source=fol_exists_eliminate(openedOld),matching=logic_and_left(source),srcAll=logic_and_right(source);
++  Theorem premise=bool_implications_conjoin(typed,bool_implications_conjoin(cols,bool_implications_conjoin(direction,matching)));
++  Theorem rule=apply(fact(s,"trace-matching-split",word,pair(d,m),g),premise);
++  Symbol lifted=fol_witness(get_thm(rule)->y,true);
++  Theorem action=fol_exists_eliminate(rule),target=logic_and_left(action),moves=logic_and_right(action);
++  Theorem def=opened(sw,dst.x,dst.y);
++  Symbol exists=get_thm(def)->f;
++  ThmBody claim=view(get_thm(fol_evaluate(lifted,fol_body(exists,true)))->f,boolean.And);
++  Symbol mask=fol_witness(claim.y,false);
++  ThmBody row=view(get_thm(fol_evaluate(mask,fol_body(claim.y,false)))->f,boolean.Impl);
++  Symbol h=both(g,row.x);
++  Theorem move=apply(fol_all_eliminate(logic_weaken(h,moves),mask),logic_and_right(logic_assume(h)));
++  Theorem evidence=fol_exists_eliminate(move),w=logic_and_left(evidence),flips=logic_and_right(evidence);
++  Theorem compatible=logic_and_left(w),colors=logic_and_right(w);
++  Symbol projected=view(get_thm(compatible)->y,require_matching_selection(s)).y;
++  Theorem hit=apply(fol_all_eliminate(logic_weaken(h,srcAll),projected),compatible);
++  Theorem merged=move_point(old.x,hit,logic_and_right(flips));
++  Theorem splitEq=logic_and_left(flips);
++  ThmBody first=view(view(get_thm(splitEq)->y,equality_axioms.Eq).y,cons),second=view(first.y,cons);
++  Symbol next=pair(pair(first.x,second.x),second.y);
++  Theorem entry=apply(fol_all_eliminate(logic_weaken(h,include),next),bool_implications_conjoin(colors,merged));
++  Theorem carried=move_point(dst.x,entry,logic_eq_symmetry(splitEq));
++  Theorem all=fol_all_intro(claim.y,logic_curry(fol_align_conclusion(carried,row.y)));
++  Theorem done=fol_exists_intro(exists,lifted,bool_implications_conjoin(fol_align_conclusion(target,claim.x),all));
++  return bool_implications_conjoin(initial,fol_rewrite_reverse(done,def));
+--- a/tests/test-four-color-finitary.py
++++ b/tests/test-four-color-finitary.py
+@@ -116 +116,2 @@
+-                          'diagram-weighted-word-refine', 'color-trace-list', 'trace-space-list', 'trace-space-shape', 'trace-active-views',
++                          'diagram-weighted-word-refine', 'color-trace-list', 'trace-space-list', 'diagram-triangle-restriction', 'diagram-triangle-repair',
++    'trace-split-palette', 'trace-split-size', 'trace-source-word', 'trace-space-shape', 'trace-active-views',
+@@ -161 +162,3 @@
+-    'matching-smooth-leading', 'matching-smooth-leading-selection', 'trace-matching-merge',
++    'matching-smooth-leading', 'matching-smooth-leading-selection',
++    'trace-matching-split', 'trace-switch-split', 'trace-family-split-closed',
++    'diagram-split-good', 'trace-split-supply', 'diagram-split-projection', 'diagram-split-local', 'trace-matching-merge',

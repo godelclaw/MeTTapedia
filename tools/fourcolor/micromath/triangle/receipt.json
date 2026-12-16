@@ -1,0 +1,60 @@
+{
+  "source": "a0be60c64bb4f63d30dc090b81d2820c3cb2d764",
+  "finitary_axioms": 43,
+  "fresh": {
+    "trace-source-word": {
+      "instructions": 31372,
+      "bytes": 292858,
+      "challenge_sha256": "3509e68fd2647282d97dc275e5b71716f22330d124a46b054364bd4b915c319f",
+      "proof_sha256": "6f23fdb3eda9b5d043f8e36bb82ed5c42dbde849072af72721e42609285869d2",
+      "statement_sha256": "ba738fe019c8dc9bdc1f8a414c83842cd8e3eca6fb8408c8f7faf04d7e834866",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "trace-split-size": {
+      "instructions": 307462,
+      "bytes": 3039194,
+      "challenge_sha256": "02379656cac64ff2deeacd0b18db6d746f43b9a96c3f04bf92f6fc2b1412a0ed",
+      "proof_sha256": "bbef1ab5c33061907ce39a492523a1dde363cc3d2a764680a8ef1244c3aec237",
+      "statement_sha256": "e90b5db59ba7aa040cbef4141b1331c2279af73e6ea76ac535682b214c12c311",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "trace-split-palette": {
+      "instructions": 365760,
+      "bytes": 3634540,
+      "challenge_sha256": "7f2114e4ef1a317ce1efcc4d2d19162b2e07b4b328dd56abd55d4c9d34034714",
+      "proof_sha256": "11bee84cfb9160d5a5294e5a3615007c8aafb7435a56b29979ba4d93aaae5c5d",
+      "statement_sha256": "bbc11519537d8b2c40705a7043caaa9d1e3ca8b06ddf7058fd5e90d3f414c575",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-split-projection": {
+      "instructions": 820036,
+      "bytes": 8239989,
+      "challenge_sha256": "ffc7abe0402bb81c88e996cee54c9cb95afbb4c58dfb6a8020d329c98b6598ad",
+      "proof_sha256": "f4e348a762d188c38d33debe39a64362c6e1a1e3c7fc816a7824b5292958ef60",
+      "statement_sha256": "d8de0dffee6be1e8f9ffea33ec3168c7a59e108df99a29576abb03b91ab5d872",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-triangle-restriction": {
+      "instructions": 308413,
+      "bytes": 3049965,
+      "challenge_sha256": "e347c9470dfde4b1f3c9de8efda9da3dbd7cf1cc95b8de6008565b6b69bc0c78",
+      "proof_sha256": "c2aee57be8b52077f77be9ad82fa815cbd449952bfafc8d95f6d8bb3b50d5197",
+      "statement_sha256": "c35d841746eb362c41f747f5d552d218d91733485c21f0bcb87b70a78f13e506",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    },
+    "diagram-triangle-repair": {
+      "instructions": 872814,
+      "bytes": 8779189,
+      "challenge_sha256": "567963ca0f74c2a7a4b573666f04977e779453fb19653b63bcb1362cf7f172f1",
+      "proof_sha256": "4a0f6768cf9221624284fd6e5c5bffcdc500b2cbf54f99211c99b1a6fee63ff6",
+      "statement_sha256": "148f829dc29ab8473ebabe0c505aeb99da7cd75499c870cda945284fe2ba8be4",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    }
+  }
+}

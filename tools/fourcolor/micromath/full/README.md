@@ -121,12 +121,13 @@ displaces 123,721 other instructions on net. The two checkers took
 The control took 48.52 and 48.30 seconds. These measurements do not
 establish a faster verification algorithm.
 
-A stronger target remains open. Derive the smaller guarded repair as
-one theorem application using a larger guarded repair as a premise,
-including the finitary list, contract, alignment and closed-family
-laws. The consumer here checks the projected moves again. No change
-to discharging, the Lean certificate counts or universal geometric
-coverage follows from this substitution.
+[Positive triangle repair](../triangle/) now proves the transport
+in the finitary theory for any two graphs with the indicated edge
+and ring correspondence. To replace the individual moves here, the
+numbered disks still need a checked application at their encoded
+ring origins, together with the lift of the marked input and its
+palette normalization. The complete proof above has unchanged
+discharging and gives no additional Lean certificate removals.
 
 ### Reproduce the cut
 
