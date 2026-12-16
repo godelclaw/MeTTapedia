@@ -1,0 +1,52 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TightZeros
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms Spin.Packed.pair_test
+#print axioms Spin.Packed.At.marks
+#print axioms Spin.Packed.complement
+#print axioms Spin.Packed.single_or_rare
+#print axioms Spin.Packed.poly_cost
+#print axioms Spin.Packed.eval_cost
+#print axioms Spin.Quadratic.small_tests
+#print axioms Spin.Factored.one_test
+#print axioms Spin.Quadratic.tests
+#print axioms Spin.fixed_signs
+#print axioms DegreeLE.light_tests
+#print axioms Spin.Conference.density
+#print axioms Exceptional.weight_eq
+#print axioms DegreeLE.two_equations
+#print axioms DegreeLE.one_equation
+#print axioms LinearLaw.sum
+#print axioms DegreeLE.test
+#print axioms LinearForm.test
+#print axioms DegreeLE.test_two
+#print axioms ConferenceSection.affine_features
+#print axioms ConferenceSection.pair_features
+#print axioms ConferenceSection.affine_law
+#print axioms ConferenceSection.quadratic_law
+#print axioms ConferenceSection.triple_congr
+#print axioms ConferenceSection.two_triples
+#print axioms ConferenceSection.Rule.two_zeros
+#print axioms ConferenceSection.AffineRule.zeros
+#print axioms ConferenceSection.indicator
+#print axioms ConferenceSection.accepted_inj
+#print axioms ConferenceSection.rejected_inj
+#print axioms ConferenceSection.rejected_out
+#print axioms ConferenceSection.accepted_in
+#print axioms ConferenceSection.weight_eq
+#print axioms ConferenceSection.moment
+#print axioms ConferenceSection.degree
+#print axioms ConferenceSection.quadratic_rule
+#print axioms ConferenceSection.affine_rule
+#print axioms ConferenceSection.affine_zeros
+#print axioms ConferenceSection.two_extra
+#print axioms ConferenceSection.no_single
+#print axioms ConferenceSection.sharp
+#print axioms ConferenceSection.diagonal_cases
+#print axioms ConferenceSection.equation_degree
+#print axioms ConferenceSection.equations_good
+#print axioms ConferenceSection.equations_bad
+#print axioms ConferenceSection.best_single
+#print axioms ConferenceSection.both
+#print axioms ConferenceSection.degree_exact

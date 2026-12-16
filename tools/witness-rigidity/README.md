@@ -147,7 +147,7 @@ For arbitrary weights in a commutative semiring, multiply two expressions.
 
 This includes hard evidence, missing observations and arbitrary independent biases. See `ParallelCubes.weighted`. The cost given this description is linear in the number of coordinates. Enumerating all witnesses can still cost exponentially more. Extracting a description from an arbitrary input formula is a separate problem.
 
-**Proof status.** Lean proves the 24-branch bound and weighted identity in `DegreeLE.parallel_cubes` and `DegreeLE.weighted_endpoint`. The finite hypothesis in the induction is proved in `Spin.throughEight`. The separate quadratic equations, count of distinct columns, and sharp example below use additional finite computations.
+**Proof status.** Lean proves the 24-branch bound and weighted identity in `DegreeLE.parallel_cubes` and `DegreeLE.weighted_endpoint`. The finite hypothesis in the induction is proved in `Spin.throughEight`. The quadratic equation bounds and the ten-bit obstruction below are also proved in Lean. The count of distinct columns and the sharp example for parallel cubes use additional finite computations.
 
 ### Why large quadratic interactions disappear at equality
 
@@ -200,6 +200,33 @@ Take only the 24 full-weight words, reading +1 as bit zero and −1 as bit one. 
 holds in the ternary field. The left side is zero precisely at a missing input. After signing the indicator by parity and projecting onto the first six bits, the resulting mass is the product of those input signs times this quadratic. The other six coordinates are affine reads on its support. Thus the order is at least four, or equivalently the indicator has degree at most eight. Degree seven would require at least 32 points. Here M = 16 and w = 24.
 
 The twelve columns are balanced and mutually orthogonal as real sign vectors. No two columns are copies up to complementation. A free label in a parallel decomposition would therefore flip exactly one coordinate. But distinct words have distance at least six. All 24 branches are necessary, and twelve distinct columns are attained.
+
+### Exactly how many quadratic equations?
+
+In the ternary field every degree-bounded function at ρ ≤ 3/2 has support defined in its **original variables** by affine equations and at most **two** equations of degree at most two. One nonlinear equation suffices at ρ < 3/2. If two are needed then the projected quadratic, after introducing a reference sign, belongs to the six-sign conference orbit. This is a necessary condition. Additional physical columns may enforce part or all of the projected constraint. The result covers arbitrary values on the support. See `DegreeLE.two_equations`, `Exceptional.weight_eq` and `DegreeLE.one_equation`.
+
+For the two large shapes the proof is short. For a clique use the equation L = 0. For a product (sᵢ − εsⱼ)L use
+
+    (sᵢ + εsⱼ)² + (1 − L²) = 0.
+
+Each summand is zero or one in the ternary field, so the sum vanishes exactly when both do. For at most six signs, the finite certificate in `SpinEquations` exhibits one equation for 17 of the 18 nonzero representatives and two for the conference form. The kernel checks the truth tables and the degree after substitution. Pull back these tests along the physical projection and add its affine equations. If only m + 1 variables are available use 1 − L² = 0 for the affine inequation. The empty support admits a constant equation.
+
+### A ten-bit obstruction from twenty triples
+
+Fix the first of the six input signs above to +1. For the other five, write one bit for each sign, with the low bit first. The twelve inputs on which Cs has no zero are
+
+    1, 3, 4, 10, 13, 14, 16, 22, 23, 24, 27, 29.
+
+Duplicate each of the five bits to obtain an indicator on ten physical bits. Its degree is exactly seven and its weight is twelve, so ρ = 3/2. Indeed the parity of every doubled input is even. Each of the moments on zero, one or two coordinates vanishes modulo three. Degree six would require sixteen points.
+
+**Any one quadratic equation valid on those twelve points accepts at least two extra doubled inputs, even with arbitrarily many valid affine equations.** The proof is a restriction on the entire space of possible equations. It does not depend on how a putative equation was constructed.
+
+* Each of the other twenty five-bit inputs makes exactly three coordinates of Cs zero. These triples run through every three-subset T of the six output positions exactly once.
+* Affine functions zero on the twelve inputs vanish on all twenty. For any quadratic g zero on the twelve, there are six ternary colors aᵢ such that on the input labeled T, g takes the value ∑ᵢ∈T aᵢ. Conversely every coloring is realized by ∑ᵢ aᵢ(1 − (Cs)ᵢ²).
+* To check the forward implication it suffices to write each degree-at-most-two monomial at T as a linear combination of its values on eleven good inputs plus a triple sum. Use the same interpolation matrix for every monomial, with colors depending on the monomial. Extend by linearity and set the eleven values to zero. This is `DegreeLE.test_two` and `ConferenceSection.quadratic_rule` in Lean.
+* Every five positions contain a zero-sum triple. Either some color occurs three times or all three colors occur. Removing one member of a first zero-sum triple therefore finds a second. This is the small case of the [Erdős–Ginzburg–Ziv phenomenon](https://www.sciencedirect.com/science/article/pii/0012365X9400328G). Lean checks the finite color statement after translating one color to zero.
+
+To attain the lower bound, take the color one on three positions and zero on the others. Exactly the chosen triple and its complement give false positives. A second choice avoiding this pair removes both, with affine equations enforcing the double copies. See `ConferenceSection.sharp`, `two_extra`, `best_single`, `both` and `degree_exact`. The finite geometry of twelve points related to the ternary Golay code has a classical literature, including [Havlicek on the Witt design](https://arxiv.org/abs/1210.1926). The interpolation and zero-count arguments here can be verified without using the identification with a named code.
 
 ## Exact weights at fixed rank
 
@@ -440,6 +467,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_golay.py` verifies the matrix identity, enumerator, polynomial identity, pair distances and absence of copy pairs in the sharp example. It independently computes indicator degree eight by Möbius inversion on all 4,096 inputs.
 
+* `python3 -B check_equations.py` enumerates vanishing quadratics up to scale in all 18 small active classes. The conference case has 121 such nonzero directions. It reconstructs the interpolation data and counts the zero triples in each of 243 normalized colorings. Exactly 20 colorings attain the lower bound of two. The data printed by the program are the constants used in `SpinEquations` and `TwentyTriples`.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -451,7 +480,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TernaryEndpoint
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
