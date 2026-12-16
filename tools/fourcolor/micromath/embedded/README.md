@@ -743,8 +743,26 @@ One induced embedding works for every colouring of the smaller graph.
 The Lean theorems use a template chosen from the existence proof.
 The Python checks below are separate executable tests.
 
+[HingeRoutes](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeRoutes.lean)
+gives the GSLT semantics. A step changes one previously untouched
+horizontal diagonal and preserves every vertex colour. Each intermediate
+edge belongs to the initial or final map. A colouring proper on both
+therefore works throughout. `rebuild` constructs all intermediate
+witnesses recursively, and `reorder` changes the order with endpoints
+fixed. Each step has a spherical realization.
+
+For any current proper colouring, compare the turns of each unused pair.
+A future sequence works exactly when each requested pair has equal
+turns now. Single-step queries recover each such bit. Consequently the
+two distinction-calculus observers, one reading the bits and the other
+answering every sequence query, give identical distances. This
+equivalence concerns those fixed-colour changes only. On any even-width
+example, after any selection of sites, changing the first pole between
+the two colours absent from its rim changes no answer. A later
+operation reading that vertex still needs the actual witness.
+
 [HingeAudit](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeAudit.lean)
-checks 36 roots through 26,177 declarations. It requires the geometric
+checks 42 roots through 26,953 declarations. It requires the geometric
 and reconstruction dependencies and excludes the complete theorem,
 classic repair inputs and discharging. FiveRingAudit checks 58 roots
 through 11,920 declarations. Only standard Lean axioms occur.

@@ -2084,14 +2084,12 @@ differences. Properness leaves exactly two possibilities.
  x\ne y&a,b,a,b&\text{equal}&\text{replace }zw\text{ by }xy
 \end{array}
 \]
-Here $a,b$ are distinct and nonzero. Equal tips give the first row by
-substitution. Otherwise the four colours are distinct and sum to zero.
-Opposite edges therefore have equal differences and $x+y=z+w$.
-In both rows the first edge difference of each triangle is $a+b$.
-The next differences tell us the turns. Also
-$(x+z)+(z+y)=x+y$, so the subdivided edge can be restored exactly when
-the two summands differ. This is the same test used in the triangular
-boundary repair. All tests are made on one common colouring.
+Here $a,b$ are distinct and nonzero. Equal tips give the first row.
+Otherwise all four colours are distinct and sum to zero. Opposite
+edges then have equal differences and $x+y=z+w$. Both triangles
+start with difference $a+b$. The next differences determine the turns.
+Since $(x+z)+(z+y)=x+y$, the subdivided edge can be restored exactly
+when the two summands differ.
 
 \paragraph{Simultaneous changes.}
 Take an even circumference at least six and rows $0,\ldots,k+1$, with
@@ -2109,15 +2107,21 @@ All intermediate changes cancel. Taking $l=k\geq1$ leaves degrees five
 and six. Taking $l=k-1$ with $k\geq2$ gives one seven at $(k,0)$.
 A new vertex in any chosen triangular face can take its missing colour.
 
-\paragraph{Recognizing a cylinder.}
-At width six there are $6k+14$ vertices, one more with an inserted
-apex. This fixes the height. For the shortened column with one apex,
-try each possible face of insertion. Match one directed edge in the
-input to each candidate in turn. Allow a global reversal. Crossing an
-edge or turning to the next edge must agree on both maps. A conflict
-rules out that start. Otherwise connectedness forces the entire match.
-Deleting the apex saves six darts and leaves the old graph induced.
-Every colouring of it lifts along that same match.
+\paragraph{What must we remember?}
+Keep the colours fixed and change each site at most once.
+Every intermediate edge belongs to the first or last map, so a colouring
+that works at both ends works in every order. The equal-turn sites determine
+all possible continuations. Conversely, testing one site at a time
+recovers this information. Yet either colour absent from the first
+rim works at its pole. A later attachment can need that colour too.
+
+\paragraph{Recognition.}
+At width six the $6k+14$ vertices determine the height. With one added
+apex, subtract one first and try each face of the shortened column.
+Try each image of one directed edge, allowing a global reversal.
+Crossing an edge and turning to the next must agree on both maps.
+Connectedness forces the match or exposes a conflict. Removing the
+apex saves six darts. Every colouring of the induced graph lifts.
 
 \paragraph{An exact obstruction at width five.}
 In each band choose the pairs along $A_1B_0,A_2B_2,A_4B_3$.
@@ -2129,11 +2133,9 @@ The tips read $0,2,2,2$ up to renaming. Exactly one equal-turn pair per
 band is necessary and sufficient for this prescribed packing.
 
 \paragraph{Verification boundary.}
-The arguments above can be checked by hand. Lean checks the rotations,
-induction and complete witnesses. Micromath checks the finite colour
-laws. The separate minima on six stored packings, the disk correspondence
-checks and full proof replays rely on computation. None supplies a
-universal occurrence theorem.
+Lean checks the hand arguments, rotations and witnesses. Micromath
+checks finite colour laws. Minima for six stored packings, disk matching
+and full replays use computers. Universal coverage remains open.
 
 \clearpage
 \subsection{One repair inside a complete Micromath proof}

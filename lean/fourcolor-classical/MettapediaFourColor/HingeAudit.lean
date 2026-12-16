@@ -2,6 +2,7 @@ import MettapediaFourColor.HingeWide
 import MettapediaFourColor.FiveRingNative
 import MettapediaFourColor.HingeSixNative
 import MettapediaFourColor.HingeEarRecognition
+import MettapediaFourColor.HingeRoutes
 import Lean.Util.CollectAxioms
 
 /-! Audit the hinge and its spherical applications independently of the catalogue. -/
@@ -29,6 +30,18 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``HingeCylinder.History.realize_step, [``HingeCylinder.History.presentation,
+      ``HingeCylinder.advance]),
+    (``HingeCylinder.History.reorder, [``HingeCylinder.History.rebuild,
+      ``HingeCylinder.History.interval, ``HingeCylinder.History.support]),
+    (``HingeCylinder.History.turn_test, [``HingeCylinder.History.turns,
+      ``TriangleHinge.switch_iff, ``HingeCylinder.live, ``HingeCylinder.History.answers_iff]),
+    (``HingeCylinder.History.exact_observer, [``HingeCylinder.History.distinguish,
+      ``HingeCylinder.History.answers_iff, ``HingeCylinder.History.support]),
+    (``HingeCylinder.History.all_orders, [``HingeCylinder.History.from_empty,
+      ``HingeCylinder.History.native, ``HingeCylinder.realize, ``HingeCylinder.ready]),
+    (``HingeCylinder.History.pole_invisible, [``HingeCylinder.History.distinguish,
+      ``HingeCylinder.History.sufficient, ``HingeCylinder.simultaneous]),
     (``HingeCylinder.OneEar.detects, [``HingeCylinder.OneEar.exact,
       ``HingeCylinder.OneEar.index_eq, ``RotationMatch.exact_root]),
     (``HingeCylinder.OneEar.reduce, [``HingeCylinder.ear_descent, ``HingeCylinder.lift,
