@@ -143,6 +143,26 @@ With a ternary Boolean indicator and witness z, change every affine prediction's
 
 **A failed shortcut.** The supports {0, 31, 35, 61, 62} and {0, 19, 47, 61, 62} on six bits both have degree four over the ternary field. They share the witness 0 and the nonzero top monomial of mask 60. Every coefficient within Hamming distance two of this monomial agrees. The different grouping of the auxiliary copies is visible to a double exchange.
 
+## Exact query costs at minimum
+
+Let the unknown function be a Boolean indicator over the ternary field. In addition to degree at most d and weight exactly 2ᵐ, supply the empty witness and the pivot Y of size m, with normalized signed mass one. Write n = m + d. Assume m ≥ 1 and d ≥ 2. Choose any bit j outside Y. Computation between queries is unrestricted.
+
+| Access | Desired answer | Optimal worst-case queries |
+| --- | --- | ---: |
+| Degree-d coefficient of a specified monomial | Entire function, deterministic | m(d−1) |
+| Membership at a specified bit string | Count of witnesses with j set, deterministic | 2^(d−2) |
+| Same membership oracle | Same count, success at least 2/3 on each input | ⌈2^(d−2)/3⌉ |
+
+The last row concerns a uniform finite random seed and a worst-case depth bound. Six equally likely choices suffice. The membership costs also apply to exact weighted counting when only j has nonuniform odds, fixed at two to one. The total is then 2ᵐ plus the requested count.
+
+See `Hidden.leading_queries_iff`, `Hidden.exact_queries_iff`, `Hidden.randomized_queries_iff`, `Hidden.randomized_marginal_queries` and `Hidden.tilted_queries_iff`. The two oracles charge different operations. Coefficient access can itself be expensive. The results are decision-tree bounds and leave open what a program inspecting a succinct representation can do.
+
+**Proof for coefficients.** Every pivot assignment has one extension. Each outside bit is pinned to zero or copies a pivot bit. Single exchanges read those choices. Skip one outside column entirely because parity determines its value on every extension. Conversely run any exact procedure on the instance with all outside bits pinned to zero. If two outside positions have gone untested for some pivot bit, make them both copy that bit. This still has minimum weight. Only the two corresponding single exchanges can see the change. Thus at least d−1 exchanges per pivot bit must be tested, even adaptively.
+
+**Proof for membership.** Consider the unique witness extending the all-ones assignment on Y. Its outside bits form an even subset. It sets j exactly when half the witnesses set j, and otherwise no witness sets j. Split the even subsets into two equal pools by bit j. Testing one whole pool of size N = 2^(d−2) suffices. For bounded error, cover each pool by three blocks of size at most ⌈N/3⌉. Query one uniformly random block. On a hit give its pool, otherwise guess the opposite pool. At least four of the six choices succeed.
+
+For the lower bound, fix one pivot bit a and let an unknown even subset of outside positions all copy a. Every other outside bit is zero. When a is off all answers are independent of this subset. When a is on, a query can detect just one of the 2N candidates. Along the transcript with all such detections suppressed, k queries can separate at most k candidates. A single answer on the rest gives at most N + k successes overall. Averaging over the random coins preserves this bound. This uses the standard indistinguishability method from [exact query learning](https://homepages.math.uic.edu/~lreyzin/papers/angluin88.pdf). The minimum-weight promise permits both the matching hard family and the opposite-witness algorithm.
+
 ## Weighted counting and conditioning
 
 Here is a concrete use of the inverse theorem. For any ternary indicator with M ≤ w < 3M/2, **one copy map and one three-entry table suffice for every assignment of independent biases and every partial observation**. The map is independent of the biases. `Indicator.small_code` gives its existence. A minimum support uses an empty check with target zero.
@@ -200,6 +220,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 
 * `python3 -B check_interpolation.py` compares the local readings with a full Boolean Möbius transform. It checks every input for every nonzero top monomial of the 10,384 signed tables and 4,704 ternary indicators above, plus 360 generated minima. The ternary cases also check recovery with a seed and compilation to a weighted counter.
 
+* `python3 -B check_queries.py` enumerates arbitrary anchored graphs before testing degree and the pivot. Exact minimax over all adaptive deterministic trees reproduces both query bounds for eight dimension pairs through six bits. It also checks the six-coin strategy against every surviving input.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -211,7 +233,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
