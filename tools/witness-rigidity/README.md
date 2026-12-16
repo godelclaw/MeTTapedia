@@ -106,6 +106,43 @@ Use single pins and zero-pairs for any remaining positions that must be fixed. T
 
 **Optimal compilation.** For an arbitrary ternary Boolean indicator of degree d, if M = 2^(n − d) ≤ w < 3M/2, then the smallest number of ternary affine equations on the original bits defining its support is exactly ⌈d/2⌉. A full row rank system of that size exists (`Indicator.affine_system_iff`, `Indicator.optimal_rank`). Each equation costs at most two degrees, giving the lower bound. Conversely, after orienting copies, the equation x + y + t = 0 on Boolean bits forces x = y = t. This checks two extra copies per row, or pins two bits by setting t = 0. Check the latent sum on one representative per block. In particular every second-weight form for d = 2r is realizable by a rank r system (`Indicator.system_second_iff` and `Indicator.optimal_rank`).
 
+## Local interpolation
+
+Suppose n = d + m, the polynomial degree is at most d and w < 3·2ᵐ/2. A nonzero degree-d coefficient is given, on the monomial complementary to a pivot Y. **Over any field the following readings suffice to reconstruct the entire function.**
+
+| Coefficients to read | Maximum number |
+| --- | ---: |
+| The given top coefficient and all single exchanges | 1 + md |
+| Additional top coefficients chosen from the first readings | max(d−1, 0) |
+| The monomials obtained by dropping one variable from the given monomial | d |
+
+For ternary Boolean indicators a single satisfying assignment can replace the last line. See `DegreeLE.interpolate`, `Indicator.interpolate`, `Indicator.anchored_iff`, `Selects.sample_bound` and `Selects.top_bound`. The bound assumes coefficient access and a known pivot. Finding the pivot and certifying the support promise are separate problems.
+
+### Why the leading coefficients describe the affine span
+
+For the parity-twisted table F let Z(T) be its sum on the cell where all bits in T vanish. This is the ordinary coefficient on the complementary monomial times the sign of that monomial. Make a matrix H with rows indexed by (m−1)-sets S and entries H[S,i] = Z(S ∪ {i}). Entries with i in S vanish. Equivalently these are the first partial derivatives of the homogeneous polynomial with coefficients Z(T) on the m-sets, written as columns. This type of derivative matrix occurs in [Carlini's work on essential variables](https://arxiv.org/abs/math/0507531).
+
+* Two signed tables of order at least m whose union has size less than 3·2ᵐ/2 are proportional when the first is nonzero. Cancel a pivot by a scalar multiple. The remainder has zero sum on every pivot cell. Its hits lie in nonsingleton cells of the union, with fewer than 2ᵐ points available. This proves the needed case of the [generalized Hamming weight bound](https://arxiv.org/abs/1706.02114) directly (`Vanishes.projective`).
+* H b = 0 holds exactly when multiplying F by the linear form b·x preserves order m. By proportionality this says b·x is constant on the support. Thus the leading layer gives the direction of the whole affine span (`Vanishes.leading_kernel`). For ternary indicators in range, the support is the intersection of this span with the cube by the affine system theorem. Any witness supplies every offset. Even a common nonzero rescaling of the leading coefficients has no effect (`Indicator.eq_of_leading`).
+
+### Why a small part of this matrix suffices
+
+Write A = Z(Y). The affine predictions gᵢ on the pivot cube have slopes βᵢₐ = H[Y ∖ {a},i] / A and offsets 1 − Z(Y ∪ {i}) / A. For any row S, the sum on its zero cell of the residual F(x)(xᵢ − gᵢ(x)) is
+
+    Rᵢ(S) = ∑ over a in Y of H[S,a] βᵢₐ − H[S,i].
+
+Select i outside Y and distinct a,b in Y such that 2βᵢₐβᵢᵦ is nonzero. Take S = (Y ∖ {a,b}) ∪ {i}. Then Rᵢ(S) = 2Aβᵢₐβᵢᵦ. If no such choice exists, every residual vanishes. Indeed an active bit would give a nonzero diagonal covariance supported on fewer than half of the 2ᵐ cells. Its order must be exactly m−2. A detecting (m−2)-set gives precisely such a pair (`SmallPivot.detect`, `Pivot.pair_response`, `SmallPivot.active_iff`).
+
+Only d−1 further top readings can be needed to complete row S. The ratio λⱼ = Rⱼ(S) / Rᵢ(S) is valid on every witness because all residual tables are proportional. Check all equations
+
+    xⱼ = gⱼ(y) + λⱼ (xᵢ − gᵢ(y)),     y = x restricted to Y.
+
+If any equation fails, return zero. Otherwise the signed value is the alternating pivot mass times gᵢ(y) for xᵢ = 1 or 1 − gᵢ(y) for xᵢ = 0. Undo the parity sign. With no active bit, use just the predictions and the pivot mass. See `SmallPivot.ratio_rule`, `Pivot.reconstruct` and `Selects.reads`.
+
+With a ternary Boolean indicator and witness z, change every affine prediction's intercept so its value at z is zⱼ. Then the equations alone decide membership. Their consistency gives every linear equation in the kernel of H, since the m basic rows and the selected row have the full kernel (`Sufficient.kernel_iff`). In `interpolate.py`, `Chart.ternary_code()` converts the resulting affine coordinates into inputs for the weighted counter. The description follows by orienting the two auxiliary blocks. In the independent coordinates (y,u) their directions are u and −βᵤ·y − u. The Python conversion is checked by enumeration.
+
+**A failed shortcut.** The supports {0, 31, 35, 61, 62} and {0, 19, 47, 61, 62} on six bits both have degree four over the ternary field. They share the witness 0 and the nonzero top monomial of mask 60. Every coefficient within Hamming distance two of this monomial agrees. The different grouping of the auxiliary copies is visible to a double exchange.
+
 ## Weighted counting and conditioning
 
 Here is a concrete use of the inverse theorem. For any ternary indicator with M ≤ w < 3M/2, **one copy map and one three-entry table suffice for every assignment of independent biases and every partial observation**. The map is independent of the biases. `Indicator.small_code` gives its existence. A minimum support uses an empty check with target zero.
@@ -161,6 +198,8 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_counting.py` independently tests 2,800 compositions and 25,200 weighted instances over seven cyclic groups, including observations, signed weights, infeasible patterns and 1,598 feasible patterns of zero prior mass. It enumerates the physical assignments directly.
 * `python3 -B bench_counting.py` measures exact integer totals and all marginals with distinct labels, unit columns and target zero. One Python 3.10.12 run gave 33.73 μs for the shared sweep versus 3,207.80 μs for direct enumeration at 12 labels. At 64 labels the sweep took 192.45 μs versus 3,676.27 μs for repeating the table pass per bit. Direct enumeration won at four labels, 6.24 μs against 11.52 μs. These are medians of five batches and timing depends on the machine. The output sizes at 4, 12 and 64 labels were 7, 25 and 141 bits for the total.
 
+* `python3 -B check_interpolation.py` compares the local readings with a full Boolean Möbius transform. It checks every input for every nonzero top monomial of the 10,384 signed tables and 4,704 ternary indicators above, plus 360 generated minima. The ternary cases also check recovery with a seed and compilation to a weighted counter.
+
 ## Context and attribution
 
 The [OpenGoat discussion](https://opengoat.com/c/pnp/t/9a5971858b47f4558769e230b393d9ccf8690e74ff6a7dbebad19242c20e3cc4) includes anItalianGeek's ternary argument and TheLarkInn's arbitrary-field first-moment residual. The [certificate statement](https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9) concerns the first gap. OpenGoat verified a separate proof by hansontang. The local development gives an independent Lean implementation and extends the argument with the second-moment analysis above. For background on the minimum see [Bishnoi, Clark, Potukuchi and Schmitt](https://arxiv.org/abs/1508.06020). No priority claim is intended.
@@ -172,7 +211,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```

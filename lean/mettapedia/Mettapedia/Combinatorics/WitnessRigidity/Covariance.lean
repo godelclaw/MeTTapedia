@@ -19,25 +19,27 @@ variable {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
 variable {f : Finset ι → K} {Y y : Finset ι} {m : ℕ}
 variable {i j : ι}
 
+theorem face_project (f : Finset ι → K) (Y S : Finset ι) :
+    face (face f Y) S ∅ = face f (Y ∩ S) ∅ := by
+  unfold face
+  rw [sum_filter, sum_filter (fun x => x ∩ (Y ∩ S) = ∅),
+    ← sum_fiberwise univ (fun x : Finset ι => x ∩ Y)
+      (fun x => if x ∩ (Y ∩ S) = ∅ then f x else 0)]
+  apply sum_congr rfl
+  intro z _
+  have swap := sum_ite_irrel (z ∩ S = ∅)
+    (univ.filter fun x : Finset ι => x ∩ Y = z) f (fun _ => 0)
+  rw [sum_const_zero] at swap
+  rw [← swap]
+  apply sum_congr rfl
+  intro x hx
+  rw [← inter_assoc, (mem_filter.mp hx).2]
+
 /-- Marginalization preserves all vanishing tests of the given order. -/
 theorem Vanishes.project (h : Vanishes f m) (Y : Finset ι) :
     Vanishes (face f Y) m := by
   intro S hs
-  have he : face (face f Y) S ∅ = face f (Y ∩ S) ∅ := by
-    unfold face
-    rw [sum_filter, sum_filter (fun x => x ∩ (Y ∩ S) = ∅),
-      ← sum_fiberwise univ (fun x : Finset ι => x ∩ Y)
-        (fun x => if x ∩ (Y ∩ S) = ∅ then f x else 0)]
-    apply sum_congr rfl
-    intro z _
-    have swap := sum_ite_irrel (z ∩ S = ∅)
-      (univ.filter fun x : Finset ι => x ∩ Y = z) f (fun _ => 0)
-    rw [sum_const_zero] at swap
-    rw [← swap]
-    apply sum_congr rfl
-    intro x hx
-    rw [← inter_assoc, (mem_filter.mp hx).2]
-  rw [he]
+  rw [face_project]
   exact h _ (lt_of_le_of_lt (card_le_card inter_subset_right) hs)
 
 /-- Unnormalized conditional covariance of coordinates i and j. -/
