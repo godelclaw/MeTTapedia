@@ -2109,6 +2109,16 @@ All intermediate changes cancel. Taking $l=k\geq1$ leaves degrees five
 and six. Taking $l=k-1$ with $k\geq2$ gives one seven at $(k,0)$.
 A new vertex in any chosen triangular face can take its missing colour.
 
+\paragraph{Recognizing a cylinder.}
+At width six there are $6k+14$ vertices, one more with an inserted
+apex. This fixes the height. For the shortened column with one apex,
+try each possible face of insertion. Match one directed edge in the
+input to each candidate in turn. Allow a global reversal. Crossing an
+edge or turning to the next edge must agree on both maps. A conflict
+rules out that start. Otherwise connectedness forces the entire match.
+Deleting the apex saves six darts and leaves the old graph induced.
+Every colouring of it lifts along that same match.
+
 \paragraph{An exact obstruction at width five.}
 In each band choose the pairs along $A_1B_0,A_2B_2,A_4B_3$.
 They use six distinct faces and their tip pairs form the path

@@ -1,7 +1,7 @@
 import MettapediaFourColor.HingeWide
 import MettapediaFourColor.FiveRingNative
 import MettapediaFourColor.HingeSixNative
-import MettapediaFourColor.HingeEars
+import MettapediaFourColor.HingeEarRecognition
 import Lean.Util.CollectAxioms
 
 /-! Audit the hinge and its spherical applications independently of the catalogue. -/
@@ -29,6 +29,28 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``HingeCylinder.OneEar.detects, [``HingeCylinder.OneEar.exact,
+      ``HingeCylinder.OneEar.index_eq, ``RotationMatch.exact_root]),
+    (``HingeCylinder.OneEar.reduce, [``HingeCylinder.ear_descent, ``HingeCylinder.lift,
+      ``RotationMatch.adjacent, ``StellationRecognition.old_adj,
+      ``RotationMatch.exact_root, ``RotationMatch.transfer, ``RotationMatch.reflected]),
+    (``HingeCylinder.OneEar.colourable, [``HingeCylinder.OneEar.reduce,
+      ``HingeCylinder.witness, ``HingeCylinder.realize, ``HingeCylinder.ready]),
+    (``RotationMatch.exact_root, [``RotationMatch.found,
+      ``RotationMatch.spread, ``RotationMatch.accepts]),
+    (``RotationMatch.unique, [``RotationMatch.spread]),
+    (``RotationMatch.aligned_face, []),
+    (``HingeCylinder.recognized_iff, [``HingeCylinder.height_eq, ``RotationMatch.reflected,
+      ``RotationMatch.vertices, ``RotationMatch.exact_root]),
+    (``HingeCylinder.detects, [``HingeCylinder.recognized_iff, ``HingeCylinder.realize]),
+    (``HingeCylinder.recognized_full, [``HingeCylinder.full, ``HingeCylinder.measured,
+      ``HingeCylinder.witness, ``RotationMatch.degree, ``RotationMatch.transfer,
+      ``RotationMatch.exact_root, ``HingeCylinder.ready]),
+    (``HingeCylinder.recognized_short, [``HingeCylinder.short, ``HingeCylinder.measured,
+      ``RotationMatch.exact_root, ``RotationMatch.transfer, ``HingeCylinder.lift,
+      ``HingeCylinder.ear_descent]),
+    (``HingeCylinder.incompatible, [``HingeCylinder.recognized_full,
+      ``HingeCylinder.recognized_short]),
     (``SixRing.Native.straight, [``FiveRingReturn.StraightCycle.distinct,
       ``NativeFourCycleChord.four_cycle_chord, ``SixRing.Native.five_six,
       ``SixRing.short_chord, ``SixRing.skip_three, ``NativeFaceCorners.triangle_facial,

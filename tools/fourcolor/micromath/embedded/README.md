@@ -724,8 +724,27 @@ The Lean proofs are in
 [HingeEmbedding](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEmbedding.lean),
 [HingeEars](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEars.lean)
 and [HingeFive](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeFive.lean).
+
+[HingeRecognition](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeRecognition.lean)
+starts from the input rotation. At width six the vertex count fixes the
+number of internal rows by |V| = 6k + 14. For a fixed rule selecting
+diagonals, try each image of one directed edge, allowing one global
+reversal. Cross an edge and turn around a vertex on both maps. At most
+one pair per input dart is possible in a match, so after |D| rounds
+check stability and consistency in both directions. Connectedness and
+the cyclic order give a bijection. The test is exact up to relabelling
+and reflection for the chosen template at each height.
+
+[HingeEarRecognition](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEarRecognition.lean)
+also handles a shortened column with one extra apex in **any** face.
+The count rises to 6k + 15 with k ≥ 2. Try each face at that height.
+A successful match gives a smaller sphere with six fewer darts.
+One induced embedding works for every colouring of the smaller graph.
+The Lean theorems use a template chosen from the existence proof.
+The Python checks below are separate executable tests.
+
 [HingeAudit](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeAudit.lean)
-checks 25 roots through 26,073 declarations. It requires the geometric
+checks 36 roots through 26,177 declarations. It requires the geometric
 and reconstruction dependencies and excludes the complete theorem,
 classic repair inputs and discharging. FiveRingAudit checks 58 roots
 through 11,920 declarations. Only standard Lean axioms occur.
