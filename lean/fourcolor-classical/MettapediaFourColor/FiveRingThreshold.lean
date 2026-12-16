@@ -40,13 +40,13 @@ theorem row_chain {n : ℕ} {a b : Word} : Run n a b ↔
         (fun i => by simpa only [Fin.succ_castSucc] using bands i.castSucc)
       exact path.step (bands (Fin.last n))
 
-private theorem force_side {a b : Word} (ab : joins a b) {i : Column} {t : Bool}
+theorem force_side {a b : Word} (ab : joins a b) {i : Column} {t : Bool}
     (l : side 0 (a i) = t) (r : side 0 (a (i + 1)) = t) : side 0 (b i) = !t := by
   have ne := triangle 0 _ _ _ (ab.1 i) (ab.2.2 i).1 (ab.2.2 i).2 (l.trans r.symm)
   rw [l] at ne
   exact (by decide : ∀ x y : Bool, x ≠ y → x = !y) _ _ ne
 
-private theorem back_side {a b : Word} (ab : joins a b) {i : Column} {t : Bool}
+theorem back_side {a b : Word} (ab : joins a b) {i : Column} {t : Bool}
     (l : side 0 (b i) = t) (r : side 0 (b (i + 1)) = t) : side 0 (a (i + 1)) = !t :=
   force_side (flipped ab) l r
 

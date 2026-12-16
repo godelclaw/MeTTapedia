@@ -5,7 +5,7 @@ import MettapediaFourColor.NativeBandSourceFold
 # Strict fixed-registration reduction from actual pentagonal cells
 
 The cell theorem extracts both disks and accounts for every source
-edge. With at least six interior rows we discard all of them, including
+edge. With at least four interior rows we discard all of them, including
 an odd number, keeping the indexing at both ends unchanged.
 -/
 namespace FourColor.FiveRingReturn
@@ -22,11 +22,11 @@ attribute [-instance]
   GoertzelV24SeamFaceArcPartition.hitPointFintype
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-  {rot : Data G} {n : ℕ} (s : NativeBandCells.Cells G rot cycle n) (size : 6 ≤ n)
+  {rot : Data G} {n : ℕ} (s : NativeBandCells.Cells G rot cycle n) (size : 4 ≤ n)
   (tri : Triangular rot) (cyc : rot.IsVertexwiseCyclic)
   (sphere : SphericalSixStarSupply.Sphere G rot) (low : ∀ v, 4 ≤ G.degree v)
 
-private theorem pos {k : ℕ} (h : 6 ≤ k) : 0 < k := by omega
+private theorem pos {k : ℕ} (h : 4 ≤ k) : 0 < k := by omega
 
 local notation "R" => capSystem s no_fixed (pos size) tri cyc no_two 0 FiveCylinder.cyclic
 local notation "C" => caps s no_fixed (pos size) tri cyc no_two 0 FiveCylinder.cyclic sphere low

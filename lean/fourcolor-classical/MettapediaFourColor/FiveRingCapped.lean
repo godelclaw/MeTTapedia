@@ -1,17 +1,17 @@
-import MettapediaFourColor.FiveRingThreshold
-import MettapediaFourColor.CappedBandEdges
+import MettapediaFourColor.HingeReturn
+import MettapediaFourColor.CappedBandCapEdges
 
 /-!
 # One band suffices as a smaller spherical target
 
 Keep both indexed disks, including the registration of every port.
 Any colouring of the one-band target gives compatible boundary words.
-Use the seven-band theorem to insert all missing rows at once.
+Return to the first rim before crossing the original band.
 -/
 namespace FourColor.FiveRingReturn
 open SimpleGraph Mettapedia.GraphTheory.FourColor
 open IndexedTriangularDisk CylinderDarts FiveCylinder FiveBandPalette
-open CappedBand
+open CappedBand GoertzelV24FaceDualConnectedness
 
 noncomputable section
 attribute [local instance] Classical.propDecidable
@@ -26,17 +26,17 @@ variable {V E : Bool → Type*}
   (R : ∀ s, RotationSystem (V s) (E s))
   (caps : ∀ s, Cap (R s) (capStep cycle s))
 
-private def faces {n : ℕ} (C : (primal cycle R caps 0 no_fixed 0).Coloring Colour)
+private def faces {n : ℕ} (C : (s : Bool) → (rotationPrimalGraph (R s)).Coloring Colour)
     (f : Row n → Word) : Vertex n V Column → Colour
-  | .inl v => C (.inl v)
+  | .inl ⟨s,v⟩ => C s v
   | .inr (r,i) => f r.succ.castSucc i
 
-private theorem agrees {n : ℕ} (C : (primal cycle R caps 0 no_fixed 0).Coloring Colour)
+private theorem agrees {n : ℕ} (C : (s : Bool) → (rotationPrimalGraph (R s)).Coloring Colour)
     {f : Row n → Word}
-    (l : f 0 = fun i => C (rowVertex cycle R caps 0 0 i))
-    (r : f (Fin.last (n + 1)) = fun i => C (rowVertex cycle R caps 0 (Fin.last 1) i))
+    (l : f 0 = fun i => C false ((caps false).port i))
+    (r : f (Fin.last (n + 1)) = fun i => C true ((caps true).port i))
     (j : Row n) (i : Column) :
-    faces R caps C f (rowVertex cycle R caps n j i) = f j i := by
+    faces R C f (rowVertex cycle R caps n j i) = f j i := by
   unfold rowVertex
   split
   · have eq : j = 0 := Fin.ext (by assumption)
@@ -72,7 +72,31 @@ private theorem obey {n : ℕ} {f : Row n → Word}
     · change i = cycle j at e
       rw [e,cycle_apply]; exact cross.2.symm
 
-theorem inflate {n : ℕ} (size : 6 ≤ n)
+/-- The two complete cap colourings and one path of compatible rows
+determine a colouring on the actual rotation. -/
+theorem assembleCaps {n : ℕ} (C : (s : Bool) → (rotationPrimalGraph (R s)).Coloring Colour)
+    (path : Run (n + 1) (C false ∘ (caps false).port) (C true ∘ (caps true).port)) :
+    ∃ D : (primal cycle R caps 0 no_fixed n).Coloring Colour,
+      ∀ s v, D (.inl ⟨s,v⟩) = C s v := by
+  obtain ⟨f,l,r,around,bands⟩ := row_chain.mp path
+  have ok := agrees R caps C l r
+  refine ⟨.mk (faces R C f) ?_,fun _ _ => rfl⟩
+  rintro x y ⟨d,rfl,rfl⟩
+  change faces R C f (source cycle R caps n d) ≠
+    faces R C f (source cycle R caps n (flip cycle R caps n d))
+  rw [CappedBand.reverse_source_target]
+  rcases d with ⟨s,d⟩ | d
+  · change C s ((R s).vertOf d.val) ≠ C s ((R s).vertOf (TriangularDiskDouble.innerPhi (R s) d).val)
+    rw [TriangularDiskDouble.phi_val,TriangularDiskDouble.source_phi]
+    exact (C s).valid ⟨d.val,rfl,rfl⟩
+  · change faces R C f (source cycle R caps n (.inr d)) ≠
+      faces R C f (source cycle R caps n (.inr ((d.1.1,d.1.2+1),d.2)))
+    rw [CappedBand.source_band,CappedBand.source_band,ok,ok]
+    rcases (band_point_adj cycle no_fixed n d).2 with edge|edge
+    · exact obey around bands edge
+    · exact (obey around bands edge).symm
+
+theorem inflate {n : ℕ} (size : 4 ≤ n)
     (C : (primal cycle R caps 0 no_fixed 0).Coloring Colour) :
     ∃ D : (primal cycle R caps 0 no_fixed n).Coloring Colour,
       ∀ v, D (.inl v) = C (.inl v) := by
@@ -87,23 +111,11 @@ theorem inflate {n : ℕ} (size : 6 ≤ n)
     · exact (C.valid (vertical cycle R caps 0 no_fixed 0 0 i)).symm
     · rw [← cycle_apply]
       exact (C.valid (diagonal cycle R caps 0 no_fixed 0 0 i)).symm
-  obtain ⟨k,first,_⟩ := unique_key ab.1
-  have path : Run (n + 1) (a 0) (a (Fin.last 1)) :=
-    transport (by omega) ab.1 ab.2.1 first (conserved ab first)
-  obtain ⟨f,l,r,around,bands⟩ := row_chain.mp path
-  have ok := agrees R caps C l r
-  refine ⟨.mk (faces R caps C f) ?_,fun _ => rfl⟩
-  rintro x y ⟨d,rfl,rfl⟩
-  change faces R caps C f (source cycle R caps n d) ≠
-    faces R caps C f (source cycle R caps n (flip cycle R caps n d))
-  rw [CappedBand.reverse_source_target]
-  rcases d with ⟨s,d⟩ | d
-  · exact C.valid (face_adj cycle R caps 0 no_fixed 0 (.inl ⟨s,d⟩))
-  · change faces R caps C f (source cycle R caps n (.inr d)) ≠
-      faces R caps C f (source cycle R caps n (.inr ((d.1.1,d.1.2+1),d.2)))
-    rw [CappedBand.source_band,CappedBand.source_band,ok,ok]
-    rcases (band_point_adj cycle no_fixed n d).2 with edge|edge
-    · exact obey around bands edge
-    · exact (obey around bands edge).symm
+  have path := Loop.from_one size ab
+  let cut (s : Bool) : (rotationPrimalGraph (R s)).Coloring Colour :=
+    .mk (fun v => C (.inl ⟨s,v⟩))
+      (fun e => C.valid (cap_adjacent cycle R caps 0 no_fixed 0 s _ _ e))
+  obtain ⟨D,same⟩ := assembleCaps R caps cut path
+  exact ⟨D,fun v => same v.1 v.2⟩
 end
 end FourColor.FiveRingReturn

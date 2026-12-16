@@ -10,6 +10,14 @@ a genuine colouring of the old graph. The statement is uniform in the graph,
 the remainder of its boundary, and the Kempe-closed exterior relation.
 -/
 
+namespace FourColor.TriangleHinge
+
+/-- The diagonal and its legality are both visible in two consecutive differences. -/
+theorem restore : ∀ x z y : Color, (x+z)+(z+y) = x+y ∧ (x+z ≠ z+y ↔ x ≠ y) := by
+  decide +kernel
+
+end FourColor.TriangleHinge
+
 namespace FourColor.BoundaryTriangleRepair
 
 open Color KempeBoundarySplit
@@ -31,9 +39,7 @@ theorem reconstruct (G : SimpleGraph V) (a b c : V) (tail : List V)
   change x = k (some a) + k none at hx
   change y = k none + k (some b) at hy
   have distinct : k (some a) ≠ k (some b) := by
-    intro heq
-    apply hxy
-    rw [hx, hy, heq, add_comm]
+    exact (TriangleHinge.restore _ (k none) _).2.mp (by rwa [← hx, ← hy])
   refine ⟨restrict G a b c k distinct, ?_⟩
   have htail : t = pairmap (· + ·) (k (some b))
       ((tail.map fun v => k (some v)) ++ [k (some a)]) := by
@@ -44,7 +50,7 @@ theorem reconstruct (G : SimpleGraph V) (a b c : V) (tail : List V)
   change (k (some a) + k none + (k none + k (some b))) :: _ =
     (k (some a) + k (some b)) :: _
   congr 1
-  rw [add_assoc, ← add_assoc (k none), add_self, zero_add]
+  exact (TriangleHinge.restore _ _ _).1
 
 /-- One upper repair supplies the lower repair, without independent choices. -/
 theorem repair (G : SimpleGraph V) (a b c : V) (tail : List V)

@@ -59,6 +59,9 @@ family where the number of required sites grows without bound, even
 though the construction uses just a repeated pair of rows and a cap rule.
 Section~\ref{sec:five-ring-return} explains the shift and proves that
 three colour pairings give the exact interface across seven or more bands.
+With two separate caps, one periodic row and two fixed fan roots
+already handle every positive number of interior rings
+(Section~\ref{sec:two-fan-return}).
 
 The earlier cap, corridor and palette constructions remain available on
 their stated domains. A minimum connected defect region has an exceptional
@@ -1857,7 +1860,7 @@ belong to separate pieces, at most one colour swap on the far piece aligns
 the pairings. In a spherical chart as in
 Section~\ref{sec:native-band-current}, reduction needs only the direction
 from smaller to larger. Even a single band forces the pairing to agree.
-Delete all $n\geq6$ interior rows and join the cap boundaries by a
+Delete all $n\geq4$ interior rows and join the cap boundaries by a
 single band, keeping their indices fixed. Every colouring lifts, fixing every cap vertex, and the
 smaller sphere has $30n$ fewer darts. The chart must still be found.
 
@@ -1868,6 +1871,183 @@ checks local Boolean laws, routing and the sharp obstruction. Lean
 supplies the unbounded induction, graph interpretation and spherical
 reconstruction.
 
+\clearpage
+\subsection{One row between two fans}
+\label{sec:two-fan-return}
+
+\textbf{Where the freedom comes from.}
+Cut a sphere across a strip of pentagonal rings. The two disks that
+remain can now be coloured independently. Each may rename its colours
+everywhere at once. This freedom lets us join them through even one
+interior ring. The trick is to choose the diagonals on the two disks
+\emph{before} asking for their colourings.
+
+\paragraph{The cut.}
+Use columns $0,\ldots,4$ modulo five. Between successive rows $A,B$,
+vertex $B_i$ touches $A_i$ and $A_{i+1}$. Suppose that there are
+$n\geq1$ interior rows between the two rims. In the exposed pentagons
+add both diagonals from column $0$ on the near disk and from column $4$
+on the far disk. Each fan closes its disk to a sphere.
+A fan root now sees every other rim vertex. The two new spheres have
+$30n+12$ fewer darts \emph{in total}. Indeed deleting the $n$ rows
+removes $5n$ vertices, and the two Euler counts give
+\[
+  (6V-12)-\bigl(6(V-5n)-24\bigr)=30n+12 .
+\]
+
+\paragraph{The join.}
+Take any two four-colourings of the children. On the near rim, positions
+$0,2,3$ have distinct colours. Name them $0,2,1$, respectively.
+On the far rim, positions $4,1,2$ have distinct colours. Give these
+the same three names in that order. The pictures for one interior row are
+\[
+\begin{array}{c|ccccc|l}
+ &0&1&2&3&4&\text{remaining choices}\\ \hline
+ \text{near}&0&x&2&1&y&x\in\{1,3\},\quad y\in\{2,3\}\\
+ M&2&0&3&0&1&\\
+ \text{far}&u&2&1&v&0&u\in\{1,3\},\quad v\in\{2,3\}
+\end{array}
+\]
+Each entry avoids the two above it, including across the seam.
+Thus one row works for all sixteen pairs of shapes. Now let
+$\pi$ send $0123$ to $2031$. The row $\pi M=\mathtt{32120}$ can follow
+$M=\mathtt{20301}$. Repeat the same incidence check in a new palette
+at each step. Use $M,\pi M,\ldots,\pi^{n-1}M$ and apply $\pi^{n-1}$ to
+the entire far disk. This proves reconstruction for every height.
+
+\paragraph{What the geometry supplies.}
+In a simple spherical triangulation of minimum degree at least four,
+an injective array of the indicated triangular cells determines the
+whole stars of the interior vertices and the two disk rotations.
+The construction allows a new diagonal parallel to an existing edge
+on the other side. The induction hypothesis covers smaller spherical
+triangulations in this sense. It imposes no degree-five/six condition on
+the children. Lean's \path{FanNative.reduce} proves this reduction.
+
+\paragraph{How to recognize the cut from just five centres.}
+On a five/six sphere follow a simple five-cycle of sixes which goes
+straight through each link, leaving opposite its entrance. This already
+forces the fifteen distinct vertices needed for $n=1$. Indeed the six
+neighbours of a centre form an induced cycle. Thus the five-cycle has
+no chord, since vertices two steps apart are opposite in a link.
+Each edge has a tip on either side. Both tips lie off the cycle.
+Tips of adjacent edges occupy distinct slots at their common centre.
+If edges $01$ and $23$ shared a tip, that tip would touch centre $2$.
+But in the link at $1$ the tip is next to $0$, two slots from $2$,
+a contradiction. Rotation covers all nonadjacent pairs of edges.
+The remaining link edges join successive tips on each side.
+This is \path{Straight.reduce}. A map may have no such cycle.
+
+\clearpage
+\subsection{Keeping every exterior colour fixed}
+\label{sec:hinge-returns}
+
+Suppose instead that the two rims might be connected through a common
+exterior. Separate palette changes may now destroy outside edges.
+There is still a short way to restore deleted rows, provided the two
+rims have already been coloured across one band.
+
+\paragraph{Return to the first row.}
+Every properly coloured pentagon is a rotation and a renaming of
+$\mathtt{01021}$ or $\mathtt{01023}$. With three colours there is a
+singleton and the other four entries alternate. With four colours the
+unique repeated pair lies two positions apart. From either starting
+word, return to that word in four steps by applying the permutation
+$0123\mapsto3201$ four times. To check the first step, the successors
+are respectively $\mathtt{32302}$ and $\mathtt{32301}$. All later
+steps are the same edges with new colour names.
+
+The following intermediate rows work from either starting word back to
+itself. Check each consecutive pair by comparing each lower entry with
+the upper entry and its right neighbour.
+\[
+\begin{array}{c|l}
+\text{steps}&\text{intermediate rows}\\ \hline
+5 &\mathtt{32302\quad10230\quad31012\quad23230}\\
+6 &\mathtt{32302\quad10210\quad21323\quad30101\quad23230}\\
+7 &\mathtt{32302\quad01231\quad23103\quad12320\quad31012\quad23230}
+\end{array}
+\]
+These four lengths cover all residues modulo four. Prepend as many
+four-step returns as necessary. A return of length $n$ followed by the
+original crossing restores $n$ rows, preserving the complete exterior
+colouring. The same insertion works at the start of any longer run.
+
+\paragraph{Why three extra rows can fail.}
+The words $\mathtt{01012}$ and $\mathtt{23203}$ join directly. They even
+admit poles of colours $3$ and $1$. Shade $0,1$ light and $2,3$ dark.
+Two adjacent entries of one shade force the third vertex of their
+triangle to have the other shade. Light at columns $1,2,3$ on top forces
+light at column $1$ two rows below. Dark at $4,0,1$ on the bottom forces
+dark at column $1$ two rows above. In four bands these are the same
+vertex. Thus four added rows is the sharp uniform threshold when the
+indexing and colours of both rims must stay fixed.
+
+\paragraph{Three different questions.}
+A single interior row suffices with the two prescribed fan fillings.
+Four inserted rows suffice to restore a given shorter colouring.
+Seven bands suffice to recognize the exact relation on two independently
+specified end words from their pairings. Each figure describes a
+different promise to the surrounding graph.
+
+\clearpage
+\subsection{A pair of triangles can do two jobs}
+\label{sec:triangle-hinge}
+
+Use two-bit colours and write $+$ for bitwise exclusive-or. Read the
+boundary $x,z,y,w$ around the diagonal $zw$. Read the triangles as
+$(z,w,x)$ and $(w,z,y)$. A turn is the cyclic step between the first
+two edge differences in a fixed cyclic order of the three nonzero
+differences. Properness leaves exactly two possibilities.
+\[
+\begin{array}{c|c|c|c}
+\text{tips}&\text{boundary differences}&\text{turns}&\text{action}\\ \hline
+ x=y &a,a,b,b&\text{opposite}&\text{cancel turns}\\
+ x\ne y&a,b,a,b&\text{equal}&\text{replace }zw\text{ by }xy
+\end{array}
+\]
+Here $a,b$ are distinct and nonzero. Equal tips give the first row by
+substitution. Otherwise the four colours are distinct and sum to zero.
+Opposite edges therefore have equal differences and $x+y=z+w$.
+In both rows the first edge difference of each triangle is $a+b$.
+The next differences tell us the turns. Also
+$(x+z)+(z+y)=x+y$, so the subdivided edge can be restored exactly when
+the two summands differ. This is the same test used in the triangular
+boundary repair. All tests are made on one common colouring.
+
+\paragraph{Simultaneous changes.}
+Take an even circumference at least six and rows $0,\ldots,k+1$, with
+one pole at each end. Give every vertex the parity bits of its row and
+column. Give each pole a first bit opposite to its rim. For the edge
+$(r,i)(r,i+1)$ in an interior row the tips are $(r-1,i+1)$ and
+$(r+1,i)$. The four bit pairs are distinct. Each face has just one
+horizontal edge, and each new diagonal spans two rows and identifies
+its site uniquely. Any subset of these changes is therefore possible
+on the sphere with the same colouring.
+
+At width six change column zero in rows $1$ through $l$. The net gains
+of one degree are at $(0,1),(l+1,0)$ and the losses at $(1,0),(l,1)$.
+All intermediate changes cancel. Taking $l=k\geq1$ leaves degrees five
+and six. Taking $l=k-1$ with $k\geq2$ gives one seven at $(k,0)$.
+A new vertex in any chosen triangular face can take its missing colour.
+
+\paragraph{An exact obstruction at width five.}
+In each band choose the pairs along $A_1B_0,A_2B_2,A_4B_3$.
+They use six distinct faces and their tip pairs form the path
+$A_0,B_1,A_3,B_4$. Its ends are adjacent. At least one pair must
+therefore have equal turns. Repeat $\mathtt{01021}\to\mathtt{32302}$
+using $0123\mapsto3201$, with the omitted colour at each pole.
+The tips read $0,2,2,2$ up to renaming. Exactly one equal-turn pair per
+band is necessary and sufficient for this prescribed packing.
+
+\paragraph{Verification boundary.}
+The arguments above can be checked by hand. Lean checks the rotations,
+induction and complete witnesses. Micromath checks the finite colour
+laws. The separate minima on six stored packings, the disk correspondence
+checks and full proof replays rely on computation. None supplies a
+universal occurrence theorem.
+
+\clearpage
 \section{Why the forest lift fails, and what a connected region repairs}
 \label{sec:connected-region}
 
@@ -2204,7 +2384,7 @@ Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
 Original terminal & 19--72 vertices after short cuts, wheel, midpoint, contact and cycle operations \\
 Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
-Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq6$ interior rows \\
+Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq4$ interior rows \\
 Whole recursive five/six theorem & Open \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule

@@ -16,6 +16,7 @@ private def originalCertificate : Name → Bool
 run_cmd do
   let env ← getEnv
   let roots := [
+    ``Loop.arbitrary, ``Loop.sharp, ``Ports.insert_rows,
     ``inflate, ``smaller_geometry, ``dart_saving, ``strict_drop, ``native_lift,
     ``incoming_unique, ``forced, ``relay, ``eliminate, ``tight, ``advance,
     ``boundary, ``unique_chain, ``end_ring, ``cylinder_rigid, ``seven_drift,
@@ -39,7 +40,10 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse := [
-    (``native_lift, [``inflate,``transport,``conserved,``NativeBandSource.originalHom]),
+    (``native_lift, [``inflate,``Loop.from_one,``Loop.arbitrary,``HingeFive.shift,
+      ``NativeBandSource.originalHom]),
+    (``Ports.insert_rows, [``Ports.readback,``Loop.arbitrary,``Run.append]),
+    (``Loop.sharp, [``force_side,``back_side]),
     (``strict_drop, [``dart_saving,``NativeBandSource.actual_source_darts]),
     (``cylinder_rigid, [``unique_chain,``relay,``forced,``FiveCylinderPalette.fits]),
     (``threshold, [``transport,``row_chain]),

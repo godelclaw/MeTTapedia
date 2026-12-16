@@ -104,14 +104,17 @@ equal shades starting at columns 0 and 2. In three steps from each
 end each run shrinks to one, changing shade at every step. Both reach
 column zero in the middle and force opposite answers.
 
-### Two distinct reduction contracts
+### Three reduction contracts
 
+* With two separate disk caps and at least one interior row, close
+  the two pentagons by fans at ports 0 and 4. [One periodic row](embedded/README.md#two-fans-and-one-periodic-row)
+  joins any two child colourings after a whole-disk palette change.
 * With both boundaries in one arbitrary exterior, any two lengths at
   least seven have exactly the same extendible exterior colourings.
   With separate already coloured pieces, at most one colour transposition
   on the far piece aligns the pairings.
 * For a spherical map with an injective chart of these triangular cells,
-  minimum degree at least four and n ≥ 6 interior rows, keep the two
+  minimum degree at least four and n ≥ 4 interior rows, keep the two
   indexed disks and replace the strip by a **single band**. Every
   colouring of this smaller sphere lifts with all cap colours fixed.
   The reduction removes 30n darts. A single band can restrict the
@@ -136,6 +139,8 @@ in `FourColor.FiveRingCodes`.
 | FiveRingTurns, FiveRingTransport | Every move respects contacts, six-step coverage, arbitrary-length construction and exact classification |
 | FiveRingThreshold | One complete sequence of rings with all contacts, sharp six-band failure |
 | FiveRingExterior, FiveRingComposition | Actual simple graph gluing, strict vertex decrease, three-state lower bound and separate-piece swap |
+| HingeFanWord, HingeFanDisk, HingeFanCaps, HingeFanNative | Two strictly smaller fan fillings and one periodic row at every positive height |
+| HingeReturn | Fixed exterior insertion of four or more rows and a capped obstruction at three |
 | FiveRingCapped, FiveRingNative | Embedded reduction from actual cells, spherical output, strict dart count and reconstruction from any smaller colouring |
 | FiveRingCodes, FiveRingChallenges, FiveRingConstruction, FiveRingRoutingCodes | Boolean semantics, challenge statements and proofs |
 | FiveRingAudit | Axioms, forbidden dependencies and required consumers |

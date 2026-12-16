@@ -581,3 +581,168 @@ python3 signed_bands.py "$UM" upstream/MettaKernel/Curriculum/Micromath "$DK" si
   census nor a verification of the full classical proof. General
   five/six supply, the unrestricted auxiliary maps with a seven and
   general higher-degree supply are unresolved.
+
+## Two fans and one periodic row
+
+Cut across a strip of pentagonal rings in a spherical triangulation.
+The vertices on a ring have indices 0 through 4 modulo five. Entry i in
+the next row must avoid entries i and i+1 above it. For **any positive
+number of interior rows**, close the near disk by drawing the two fan
+diagonals from port 0. Close the far disk from port 4. Both choices
+precede the two recursive calls.
+
+A fan root has a colour different from every other entry on its rim.
+Name the colours at near ports (0,2,3) and far ports (4,1,2) by (0,2,1)
+on their respective disks. Both triples are pairwise distinct. Check
+the following three lines by hand.
+
+```text
+0 x 2 1 y      x in {1,3}, y in {2,3}
+2 0 3 0 1
+u 2 1 v 0      u in {1,3}, v in {2,3}
+```
+
+All sixteen pairs work. For a taller strip, apply the colour permutation
+0123 → 2031 to the middle row repeatedly. Its first successor is
+32120. Apply the same number of permutations to **every** vertex on
+the far shore. No change of the near shore is needed after normalization.
+Each child colouring keeps all its internal equalities and inequalities.
+
+[FanNative.reduce](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeFanNative.lean)
+starts with an injective array of oriented triangular cells in a simple
+spherical triangulation of minimum degree at least four. Lean extracts
+both disk rotations, supplies both spherical children and reconstructs
+one complete colouring from arbitrary child colourings. Their combined
+size drops by 30n + 12 darts for n interior rows. Parallel edges in the
+children are allowed. The induction hypothesis covers all strictly
+smaller spherical triangulations. Degree restrictions need separate
+preservation proofs. Universal occurrence of this strip is open.
+
+With a shared exterior, a palette change on just one end might be illegal.
+[Loop.arbitrary](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeReturn.lean)
+instead returns to the **same ordered word** after any number of steps
+from four on. This allows four or more rows to be inserted without
+moving an exterior colour. The rims 01012 and 23203 join directly but
+cannot join in four bands. This witnesses sharpness for three insertions.
+The seven-band theorem in the [parent guide](../README.md) decides the
+stronger question of feasibility for two independently prescribed ends.
+
+On a five/six sphere, [Straight.reduce](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeStraight.lean)
+needs just a simple five-cycle of sixes with opposite entrance and exit
+in each rotation. The induced links force all ten surrounding vertices
+to be distinct. The two incident tips of each edge are off the cycle
+because the cycle is chordless. Tips of consecutive edges use distinct
+slots. A shared tip of edges 01 and 23 would give a chord in the link
+at 1. This supplies a one-row cut and a decrease of 42 darts in total.
+
+## Two triangles and one shared exterior
+
+Order the tips and diagonal endpoints x,z,y,w. Read the faces as
+(z,w,x) and (w,z,y). Their turns are opposite exactly when x and y
+have the same colour. Otherwise the two tips can take the new diagonal
+without any recolouring. The ordered differences are a,a,b,b and
+a,b,a,b respectively. In either case merging the first two differences
+returns x XOR y. The guards on the two cases may inspect the entire
+exterior, evaluated on one assignment throughout.
+
+* At every even width from six on, row and column parity supply a
+  common colouring for any simultaneous selection of interior horizontal
+  diagonal changes. At width six, a complete column of changes retains
+  degrees five and six. Stopping one step early leaves exactly one
+  seven for at least two interior rows. Selected triangular faces can
+  then take new apices, each costing six darts.
+* At width five take the three hinges at A1–B0, A2–B2, A4–B3 in every
+  band A→B. Opposite turns at all three would identify A0, B1, A3, B4,
+  yet A0 touches B4. The repeating change 01021 → 32302 attains exactly
+  one equal-turn pair per band. This lower bound concerns this packing.
+  Changing the packing changes the question.
+
+The Lean proofs are in
+[TriangleHinge](../../../../lean/fourcolor-classical/MettapediaFourColor/TriangleHinge.lean),
+[HingeEmbedding](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEmbedding.lean),
+[HingeEars](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeEars.lean)
+and [HingeFive](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeFive.lean).
+[HingeAudit](../../../../lean/fourcolor-classical/MettapediaFourColor/HingeAudit.lean)
+checks 21 roots through 25,723 declarations. It requires the geometric
+and reconstruction dependencies and excludes the complete theorem,
+classic repair inputs and discharging. FiveRingAudit checks 58 roots
+through 11,919 declarations. Only standard Lean axioms occur.
+
+### Replays and limits
+
+Use the [pinned tools](#reproduce) above. The disk experiment also needs
+the stock four-colour reference configurations prepared by the upstream
+diagram producer. Each output directory must be fresh.
+
+```sh
+bridge=upstream/MettaKernel/Curriculum/Micromath
+for law in hinge hinge_fan hinge_five hinge_return
+do
+  python3 "$law.py" "$UM" "$bridge" "$DK" "run-$law"
+done
+for n in 1 3 4
+do
+  python3 hinge_disks.py "$UM" "$bridge" "$DK" "disks-$n" --pairs "$n"
+done
+python3 hinge_sphere.py
+python3 hinge_cost.py "$UM/sat/cadical/build/cadical"
+```
+
+| Boolean challenge | Instructions |
+|---|---:|
+| Ordered hinge, turn and guard laws | 128,849 |
+| Fan normalization, entry, exit and pulse | 142,788 |
+| Forced tip change and attaining palette | 47,713 |
+| Fixed exterior, normalization, return blocks and sharp obstruction | 221,179 |
+| cf035 → cf027 pointwise transport | 414,997 |
+| Include cf015 → cf011 and cf040 → cf029 | 1,157,757 |
+| Also include cf023 → cf020 | 1,594,844 |
+
+The disk batches are cumulative. Both unmodified Micromath checkers
+verify each joint Boolean result. Each replay checks the Dedukti join,
+tests a broken join and rejects an altered Micromath target. The fan
+challenge computes the fourth palette value by XOR of the other three.
+Its readback checks every premise and conclusion for all 1,024 binary
+inputs. Lean carries the induction, spherical geometry and interpretation
+on arbitrary graphs.
+
+The disk reader checks the source rotations, triangles, marked edges and
+ordered perimeter in Python. Micromath proves the pointwise lift of
+contracted colourings and restriction of proper outputs with distinct
+split letters, including the common boundary suffix and palette action.
+The [full challenge](../full/README.md) still needs the passage to the
+finitary list and set representation, the positive repair premise and
+its consumer. The two- and six-disk exclusion challenges cost 16,831,269
+and 18,220,557 instructions respectively. The Boolean costs above cannot
+be subtracted from those figures.
+
+For the Lean consumer, generate the focused existing assembly fragment
+with `python3 hinge_disk.py > Disk.lean`. Check it with Lean in the
+fourcolor-classical package with the dependencies built. The dependency
+walk from reducible027 reaches TriangleHinge.restore, the retained
+Cfg034 proof, contracted lift and simultaneous Kempe argument. It excludes
+other stock repair proofs. The 15,192-declaration replay checks this
+branch alone. It leaves the classical ledger at 633 coverage entries,
+473 original certificates and 32 rules.
+
+The following minima are program checks. Each lower bound uses unit
+propagation replay from the emitted clauses. Each upper bound reconstructs
+one entire vertex colouring and checks the tips. The input rotations and
+pairings are in [hinge_packings.json](hinge_packings.json).
+
+| Packing | Pairs | Minimum equal turns |
+|---|---:|---:|
+| turn19 | 14 | 3 |
+| left20_22222222 | 16 | 2 |
+| left20_33333333 | 15 | 3 |
+| oneEar | 29 | 4 |
+| refine42 | 32 | 3 |
+| refine162 | 160 | 6 |
+
+The rotation recognizer for the two six-column strip templates and the
+specified ear extension accepts relabelling and global reversal. None
+of these six saved examples matches its templates. Following every
+opposite edge also finds no straight pentagon in these six examples.
+The straight-cycle check recovers all interior pentagons of test
+cylinders in either orientation. No conclusion about
+other decompositions follows.

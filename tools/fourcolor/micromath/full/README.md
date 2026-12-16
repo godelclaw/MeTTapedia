@@ -213,3 +213,90 @@ the exact module and all kernel instructions requires the computer in
 this experiment. Reproducing the numerical measurements and checking all
 dependency paths are also computer-only steps here. Universal geometric
 supply by a small family of hand-checkable laws remains open.
+
+## Which equations survive in the 599-million-step certificate?
+
+The [Urban certificate](https://github.com/JUrban/Micromath/tree/528d028aee61e6c41dd87262654a1a61b6ff1476/prover/four-color)
+and the full stream discussed above have the same one-universe Four
+Colour challenge. The release examined here contains 599,155,587
+instructions. It uses a different 647-disk collection. The following
+is a dependency experiment on that pinned stream.
+
+[The extractor](../embedded/urban_slice.cpp) follows the premises of
+instruction 13,577,363. Applying one context Y to two alternatives
+distributes over the alternatives. With `**` for composition the
+[standalone replay](../embedded/hinge_context.py) reuses the result on
+the guarded choice between the two hinge modes.
+
+```text
+((p AND folded) OR (q AND crossed)) ** Y
+= ((p ** Y) AND (folded ** Y)) OR ((q ** Y) AND (crossed ** Y))
+```
+
+All four projections read the same context. The simple alternative
+costs 134 instructions and the guarded expression costs 165. Both are
+fresh challenges with definition extensions only. Both stock checkers
+accepted each and rejected the altered targets. The meaning of the
+guards and signs is checked separately in [the hinge laws](../embedded/README.md#two-triangles-and-one-shared-exterior).
+
+[The scanner](../embedded/urban_scan.cpp) finds identical ordered
+definition trees using the common 134-equation base. The following
+positive matches all reach the last theorem, as independently traced
+by [reaches.cpp](reaches.cpp).
+
+| Disk | Six-disk exclusion symbol | Urban proof instruction |
+|---|---:|---:|
+| cf015 | 42026 | 29,633,282 |
+| cf040 | 71875 | 37,352,192 |
+| cf035 | 96673 | 472,931,817 |
+| cf011 | 113665 | 28,684,016 |
+| cf029 | 129756 | 34,938,412 |
+| cf027 | 144711 | 472,897,855 |
+
+Each smaller exclusion appears **before** its proposed larger supplier.
+An exclusion also concludes a different statement from a positive
+repair at a specified trace. The scan found no direct truth equation
+at the queried positive predicate names. Aliases, implications and
+other encodings can escape this test. Replacing the smaller argument
+still requires a derivation in the finitary theory and a reordered proof
+whose final challenge consumes it. No full-stream saving is claimed.
+
+### Repeat the scan
+
+Set URBAN to a checkout containing the pinned release and UM to the
+built stock checkout from [the parent guide](../README.md). Run from
+this directory, with Bash, zstd and a C++17 compiler.
+
+```sh
+set -eo pipefail
+pin=528d028aee61e6c41dd87262654a1a61b6ff1476
+git -C "$URBAN" archive "$pin" prover/four-color/certificates/599155587/frames |
+  tar -xO | zstd -qdc > small.ump
+echo 'bfcde34691c7f25f0673870ecb1d3134d923b0af2a8c620693fd5cfdcad10528  small.ump' | sha256sum -c -
+challenge="$UM/definitions/four-color/www/challenge.umd"
+"$UM/check-solution" "$challenge" small.ump
+(cd "$(dirname "$challenge")" && "$UM/build/four-color/independent-check") < small.ump
+python3 ../embedded/hinge_context.py "$UM" small.ump context
+c++ -std=c++17 -O3 ../embedded/urban_scan.cpp -o scan
+c++ -std=c++17 -O3 reaches.cpp -o reaches
+./reaches 13577363 28684016 29633282 34938412 37352192 472897855 472931817 < small.ump
+```
+
+For the cross-reference, use the stock diagram batch producer and
+`build/four-color/flip-certificate`. Preserve the input order.
+The digest check protects the symbol numbers.
+
+```sh
+ids="cf015 cf040 cf035 cf011 cf029 cf027"
+python3 "$UM/prover/four-color/experiment/diagram-batch.py" \
+  --prepare-inputs-only --jobs 1 --configurations $ids \
+  --input-cache "$PWD/inputs" --output "$PWD/prep"
+for id in $ids
+do
+  printf '%s %s %s %s\n' "$PWD"/inputs/*/"$id"/{witness,diagram,lrat,structure}
+done > manifest
+"$UM/build/four-color/flip-certificate" --batch-exclusions manifest six
+echo '9f3005354cbe2c8613985e98d75944328b9dc82bb8a8143596b7e0c3734a0e41  six.umd' | sha256sum -c -
+./scan six.umd "$challenge" 3484 3491 42025 42026 71875 96673 113665 129756 144711 \
+  41600 71659 96474 113500 129625 144550 < small.ump
+```
