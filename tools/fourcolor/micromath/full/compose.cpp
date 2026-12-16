@@ -122,6 +122,10 @@ struct Graph {
     std::map<std::array<U,3>, Fact> interface;
     U module_end = 0;
     Wide module_steps = 0;
+    // Optional rows to follow across definition sharing and slot recycling.
+    // Key by the dependency node, never by its mutable physical slot.
+    std::map<Wide,U> tracked;
+    std::multimap<U,Wide> original;
     vector<Fact> library; // optional dependency audit of the finitary module
     vector<U> module_name;
     void ingest(Memo& memo, const Dump& source, FILE* in, bool module) {
@@ -292,6 +296,10 @@ struct Graph {
                 }
             }
             slot[dest] = last = z;
+            if (module && !tracked.empty()) {
+                auto i = tracked.find(total);
+                if (i != tracked.end()) i->second = z.id;
+            }
         }
         check(getc_unlocked(in) == EOF && !ferror(in), "trailing proof data or read failure");
         check(last.id == size && last.same({name[source.truth],name[source.goal],0,1,0,0}),
@@ -299,6 +307,10 @@ struct Graph {
         if (module) {
             check(library.size() == size_t(size)+1, "module audit mismatch");
             module_end = size;
+            for (auto [input,id]: tracked) {
+                check(id > dump.slots && id <= module_end, "missing or non-derived module row");
+                original.emplace(id,input);
+            }
             module_steps = total;
             total = 0;
             shared = aliases = via_sub = shortcuts = 0;
@@ -392,6 +404,8 @@ struct Output {
                 if (op != REFL) mark(r.a[1]);
             }
         });
+        for (auto [input,id]: g.tracked)
+            if (!last[id]) fprintf(stderr, "module row %llu pruned\n", (unsigned long long)input);
         bool module_goal_used = g.module_end && last[g.module_end];
         check(!g.cut || module_goal_used, "replacement is outside the final dependency graph");
         vector<Wide> module_uses(g.library.size());
@@ -417,7 +431,13 @@ struct Output {
             ++count;
             U op = r.tag & code_mask;
             ++op_count[op];
-            if (id <= g.module_end) ++module_kept;
+            if (id <= g.module_end) {
+                ++module_kept;
+                auto range = g.original.equal_range(id);
+                for (auto it = range.first; it != range.second; ++it)
+                    fprintf(stderr, "module row %llu becomes row %llu\n",
+                            (unsigned long long)it->second, (unsigned long long)count);
+            }
             if (id == g.module_end)
                 fprintf(stderr,"emitted module goal at row %llu\n",(unsigned long long)count);
             byte(op);
@@ -510,8 +530,8 @@ struct Output {
 int main(int argc, char** argv) {
     try {
         bool layout = argc == 4 && std::string(argv[3]) == "--layout-only";
-        check(argc == 2 || argc == 3 || layout || argc == 5 || argc == 6,
-              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | module.umd module.ump [cut-row]]] < in.ump > out.ump");
+        check(argc == 2 || argc == 3 || layout || (argc >= 5 && argc <= 70),
+              "usage: compose CHALLENGE.umd [cache-exponent [--layout-only | module.umd module.ump [cut-row [module-row ...]]]] < in.ump > out.ump");
         U k = argc == 2 ? 26 : U(std::stoul(argv[2]));
         check(4 <= k && k <= 27, "invalid cache exponent");
         FILE* f = fopen(argv[1],"rb");
@@ -522,9 +542,15 @@ int main(int argc, char** argv) {
         {
             Memo memo(k);
             for (auto z: dump.initial) memo.first(z) = z;
-            if (argc == 6) {
+            if (argc >= 6) {
                 g.cut = std::stoull(argv[5]);
                 check(g.cut > 0, "missing cut row");
+                for (int j = 6; j < argc; ++j) {
+                    size_t end = 0;
+                    Wide row = std::stoull(argv[j], &end);
+                    check(row && !argv[j][end] && g.tracked.emplace(row,0).second,
+                          "invalid or repeated module row");
+                }
             }
             if (argc >= 5) {
                 FILE* spec = fopen(argv[3],"rb");

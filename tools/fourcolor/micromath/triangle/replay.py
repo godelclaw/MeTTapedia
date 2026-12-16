@@ -63,14 +63,22 @@ def steps(data):
     return n
 
 
-def negative(data):
-    """Keep the original guard, replace its consequent by false."""
+def outer(data):
+    """Locate a final implication or conjunction in an independently built challenge."""
     last, count = struct.unpack_from("<2Q", data, 8)
     pos = 24 + count * 32
     need(data[:8] == b"MiMATH\0\4", "UMD header")
     need(struct.unpack_from("<3Q", data, pos) == (8, 7, last), "goal")
     root, op, _, consequent = struct.unpack_from("<4Q", data, pos - 32)
-    need(root == last and op == 12 and consequent != 7, "implication")
+    need(
+        root == last and op in (3, 12) and consequent != 7, "implication or conjunction"
+    )
+    return pos, op
+
+
+def negative(data):
+    """Replace the consequent or final conjunct by false."""
+    pos, _ = outer(data)
     return data[: pos - 8] + struct.pack("<Q", 7) + data[pos:]
 
 
@@ -90,7 +98,7 @@ def check(stock, folder, data, proof, accept):
         need(passed if accept else failed, f"{cmd[0].name} unexpected result")
 
 
-def replay(stock, prover, folder):
+def replay(stock, prover, folder, laws=LAWS):
     need(run("git", "-C", stock, "rev-parse", "HEAD").strip() == REV, "stock revision")
     run("git", "-C", stock, "diff", "--exit-code", "HEAD", "--")
     base = folder / "base.umd"
@@ -105,7 +113,7 @@ def replay(stock, prover, folder):
     original = axioms(base)
     need(len(original) == 43, "stock inventory")
     results = {}
-    for name in LAWS:
+    for name in laws:
         run(
             prover / "definitions/build-four-color-finitary-challenge", name, base, goal
         )
@@ -125,7 +133,11 @@ def replay(stock, prover, folder):
             "proof_sha256": digest(ump),
             "statement_sha256": digest(statement.encode()),
             "both_accepted": True,
-            "both_rejected_false_consequent": True,
+            (
+                "both_rejected_false_consequent"
+                if outer(data)[1] == 12
+                else "both_rejected_false_conjunct"
+            ): True,
         }
         print(name, count, flush=True)
     return {"source": REV, "finitary_axioms": len(original), "fresh": results}

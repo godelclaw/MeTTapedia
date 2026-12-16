@@ -2177,22 +2177,21 @@ inherited and $xy$ has nonzero difference $p'+q'$. The full trace is
 $(p'+q')::u\in P$. This argument works for arbitrary interiors when
 the other edges and the ordered rim correspond.
 
-The Micromath theorem \texttt{diagram-triangle-guard} transfers
-exclusion of bad contracted inputs in 1,348,752 instructions.
-A bad input can be put in either palette order. Turning the entire
-family preserves closure. For \texttt{cf027} and \texttt{cf035} the
-shifts are 3 and 7. The specific chart still needs kernel verification.
+Micromath proves this transfer for marked disks in 1,348,752
+instructions. It transports the whole family through palette changes
+and cyclic turns. The concrete theorem costs 2,336,574 instructions
+including that proof. It checks both graphs, the mark $0$--$1$ and
+the turns by three and seven places.
 
 \paragraph{The complete proof.}
-Projecting the stock \texttt{cf035} witnesses to \texttt{cf027}
-eliminates a separate search. Micromath still checks 485 words,
-204 direct ends and 857 moves. Urban's marks $3$--$5$ and $3$--$9$
-identify the ends of the path $5$--$10$--$9$ replacing $5$--$7$,
-so this chart uses the stock one-edge contracts. The substitution
-enters Josef Urban's proof of Mirek Ol\v{s}\'{a}k's one-universe
-challenge at the common exclusion conclusion. Both checkers accept
-the result, at 614,510,702 instructions against 599,155,587.
-Direct use of the theorem in this stream and universal supply remain open.
+The stock repair of \texttt{cf035} now proves the repair of
+\texttt{cf027} without a second list of moves. Urban's marks $3$--$5$
+and $3$--$9$ identify the ends of the new path $5$--$10$--$9$,
+so the transfer uses the stock marks. It enters Josef Urban's proof
+at the common exclusion of \texttt{cf027}. Both checkers accept
+Mirek Ol\v{s}\'{a}k's unchanged one-universe challenge. The complete
+proof grows from 599,155,587 to 615,921,027 instructions. One independent
+repair disappears. Classical coverage remains in use.
 
 \clearpage
 \section{Why the forest lift fails, and what a connected region repairs}

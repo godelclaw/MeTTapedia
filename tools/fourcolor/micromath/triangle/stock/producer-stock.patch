@@ -1,0 +1,198 @@
+--- a/definitions/four-color/finitary-challenges.c
++++ b/definitions/four-color/finitary-challenges.c
+@@ -3282,0 +3283,33 @@
++#include "triangle-values.inc"
++static Symbol stock_guard(DefinitionState*s){
++  Operations o=operations(s);StockPair p=stock_pair(s);
++  Symbol good=require_diagram_code_valid(s),bad=require_diagram_color_candidate(s),
++    m=four_color_encoding_require(s,AD_CONTRACT_SET);
++  const DefinitionExpr *marks=U(m,R(p.Marks)),*lo=PAIR(R(p.hCode),PAIR(marks,R(X))),
++    *hi=PAIR(R(p.kCode),PAIR(marks,R(Y)));
++  return E(IMP(AND(AND(U(good,R(p.hCode)),U(good,R(p.kCode))),NOT(EX(A(bad,L(hi),B)))),
++    NOT(EX(A(bad,L(lo),B)))));
++}
++static Symbol stock_graphs(DefinitionState*s){
++  Operations o=operations(s);StockPair p=stock_pair(s);
++  Symbol graph=require_diagram_code_graph(s),un=definition_symbol(s,"set.Union2"),
++    m=four_color_encoding_require(s,AD_CONTRACT_SET);
++  return E(AND(EQ(U(m,R(p.Marks)),R(p.Marked)),AND(
++    EQ(U(graph,R(p.hCode)),PAIR(R(p.hNodes),A(un,R(p.hInner),A(un,R(p.hCross),R(p.hRim))))),
++    EQ(U(graph,R(p.kCode)),PAIR(R(p.kNodes),A(un,R(p.kInner),A(un,R(p.kCross),R(p.kRim))))))));
++}
++static Symbol stock_interiors(DefinitionState*s){
++  Operations o=operations(s);StockPair p=stock_pair(s);
++  Symbol v=require_diagram_code_vertices(s),e=require_diagram_code_interior_edges(s),
++    c=require_diagram_code_cross_edges(s),m=four_color_encoding_require(s,AD_CONTRACT_SET);
++  return E(AND(EQ(U(m,R(p.Marks)),R(p.Marked)),AND(
++    AND(EQ(U(v,R(p.hCode)),R(p.hNodes)),AND(EQ(U(e,R(p.hCode)),R(p.hInner)),EQ(U(c,R(p.hCode)),R(p.hCross)))),
++    AND(EQ(U(v,R(p.kCode)),R(p.kNodes)),AND(EQ(U(e,R(p.kCode)),R(p.kInner)),EQ(U(c,R(p.kCode)),R(p.kCross)))))));
++}
++static Symbol stock_rings(DefinitionState*s){
++  Operations o=operations(s);StockPair p=stock_pair(s);
++  Symbol ring=require_diagram_code_ring(s),go=require_list_rotate_by(s),len=require_list_length(s);
++  const DefinitionExpr *r=U(ring,R(p.hCode)),*u=U(ring,R(p.kCode));
++  const DefinitionExpr *i=U(len,R(p.hHead)),*j=U(len,R(p.kHead));
++  return E(AND(EQ(A(go,r,i),R(p.hCut)),EQ(u,A(go,R(p.kCut),j))));
++}
+@@ -10261,0 +10295,4 @@
++ CHALLENGE("triangle-stock-guard","A marked repair of cf035 supplies cf027 in any palette order",2,stock_guard),
++ CHALLENGE("triangle-stock-graphs","Both decoded graphs with every cyclic boundary edge and the shared mark",2,stock_graphs),
++ CHALLENGE("triangle-stock-interiors","Decode all vertex labels, marked, interior and cross edges of two disks",2,stock_interiors),
++ CHALLENGE("triangle-stock-rings","The two decoded disk rings align at the boundary subdivision",2,stock_rings),
+--- a/prover/four-color/theorems.c
++++ b/prover/four-color/theorems.c
+@@ -570 +570 @@
+-      !strcmp(n,"diagram-triangle-guard")||!strcmp(n,"trace-turn-type")||
++      !strcmp(n,"triangle-stock-guard")||!strcmp(n,"triangle-stock-graphs")||!strcmp(n,"triangle-stock-interiors")||!strcmp(n,"triangle-stock-rings")||!strcmp(n,"diagram-triangle-guard")||!strcmp(n,"trace-turn-type")||
+--- a/prover/four-color/trace-family.c
++++ b/prover/four-color/trace-family.c
+@@ -534,0 +535,3 @@
++#include "triangle-values.inc"
++#include "triangle-native.inc"
++#include "triangle-instance.inc"
+@@ -583,0 +587,4 @@
++  bool stockGuard=!strcmp(name,"triangle-stock-guard");
++  bool stockGraphs=!strcmp(name,"triangle-stock-graphs");
++  bool stockInteriors=!strcmp(name,"triangle-stock-interiors");
++  bool stockRings=!strcmp(name,"triangle-stock-rings");
+@@ -727,0 +735,2 @@
++  else if(stockGuard)stock_guard_prepare(s);
++  else if(stockGraphs||stockRings||stockInteriors)stock_prepare(s);
+@@ -997,0 +1007,4 @@
++  else if(stockGuard)result=stock_guard_proof(s,get_thm(opened(target,X,Y))->f);
++  else if(stockGraphs)result=stock_graphs_proof(s,get_thm(opened(target,X,Y))->f);
++  else if(stockInteriors)result=stock_interiors_proof(s,get_thm(opened(target,X,Y))->f);
++  else if(stockRings)result=stock_rings_proof(s,get_thm(opened(target,X,Y))->f);
+--- a/prover/four-color/occurrence-input.h
++++ b/prover/four-color/occurrence-input.h
+@@ -8 +8,4 @@
+-Theorem occurrence_candidate(DefinitionState*,StructureProof*,Theorem transport);
++Theorem occurrence_candidate(DefinitionState*,StructureProof*,Theorem transport,Theorem *valid=nullptr);
++Symbol triangle_child_code(DefinitionState*,Symbol *marks);
++Theorem triangle_exclude(DefinitionState*,Theorem small,Theorem smallValid,
++                         Theorem large,Theorem largeValid,Theorem noCandidate);
+--- a/prover/four-color/occurrence-input.cpp
++++ b/prover/four-color/occurrence-input.cpp
+@@ -8,0 +9,2 @@
++#include "definitions/four-color/decoded.h"
++#include "definitions/lists.h"
+@@ -28 +30 @@
+-Theorem occurrence_candidate(DefinitionState*s,StructureProof*p,Theorem transport){
++Theorem occurrence_candidate(DefinitionState*s,StructureProof*p,Theorem transport,Theorem *valid){
+@@ -42,0 +45,6 @@
++ if(valid){
++   Theorem check=four_color_finitary_fact(s,"encoding-occurrence-code-valid",d.encoding,Y);
++   ThmBody statement=view(get_thm(check)->f,boolean.Impl);
++   check=proof_as_application(check,boolean.Impl,statement.x,statement.y);
++   *valid=theory_retain(logic_close(logic_change_guard(check,proof_symm(facts))));
++ }
+@@ -72,0 +81,36 @@
++}
++#include "triangle-values.inc"
++Symbol triangle_child_code(DefinitionState*s,Symbol *marks){
++ StockPair p=stock_pair(s);*marks=p.Marks;return p.hCode;
++}
++/* The child receives only structure and validity facts. Use the actual
++ * existential candidate on the parent, including its palette order. */
++Theorem triangle_exclude(DefinitionState*s,Theorem small,Theorem smallValid,
++                         Theorem large,Theorem largeValid,Theorem noCandidate){
++ ScratchMark scratch=theory_scratch_mark();
++ Symbol candidates=require_encoding_color_candidates(s),candidate=require_diagram_color_candidate(s);
++ ThmBody h=*get_thm(small),k=*get_thm(large),a=view(h.y,candidates),b=view(k.y,candidates);
++ Theorem transport=four_color_finitary_fact(s,"triangle-stock-guard",a.y,b.y);
++ ThmBody law=view(get_thm(transport)->f,boolean.Impl);
++ transport=proof_as_application(transport,boolean.Impl,law.x,law.y);
++ ProofConstructorScope scope;constructors(s,&scope);
++ OccurrenceClosureCost cost;
++ Theorem witness=candidate_witness(s,b.x,b.y,cost);
++ ThmBody call=view(get_thm(witness)->f,candidate);
++ Theorem negative=proof_equation(proof_template_instantiate(noCandidate,X,call.y));
++ negative=proof_trans(negative,fol_equal(get_thm(negative)->f,unary(boolean.Not,get_thm(witness)->f)));
++ Theorem upper=proof_trans(negative,proof_symm(proof_diagonal_congruence(boolean.Not,witness)));
++ upper=proof_trans(upper,proof_diagonal_congruence(boolean.Not,opened(candidates,b.x,b.y)));
++ FolOperator ops[]={{candidate,0,2},{require_diagram_code_valid(s),0,1},{four_color_encoding_require(s,AD_CONTRACT_SET),0,1}};
++ FolFold folds[3];fol_operators_begin(folds,3,ops);
++ Theorem validity=bool_implications_conjoin(logic_from_truth(boolean.True,smallValid),logic_from_truth(boolean.True,largeValid));
++ Theorem prem=bool_implications_conjoin(validity,logic_from_truth(boolean.True,upper));
++ Theorem aligned=logic_close(fol_align_conclusion(prem,law.x));
++ Theorem child=logic_close(logic_change_guard(transport,proof_symm(aligned)));
++ Theorem expand=proof_diagonal_congruence(boolean.Not,opened(candidates,a.x,a.y));
++ child=proof_trans(proof_trans(child,fol_equal(get_thm(child)->f,get_thm(expand)->f)),proof_symm(expand));
++ Theorem result=logic_refute(small,logic_from_truth(h.x,child));
++ ThmBody excluded=view(h.x,boolean.Not);
++ result=proof_trans(proof_equation(result),proof_equation_symm(proof_instantiate(boolean.involution,excluded.x,Y)));
++ fol_operators_end(folds,3);proof_constructors_end(&scope);
++ return theory_scratch_return(scratch,result);
+--- a/prover/four-color/experiment/flip-certificate.cpp
++++ b/prover/four-color/experiment/flip-certificate.cpp
+@@ -421,0 +422,4 @@
++StructureProof *triangle_child=nullptr;
++const char* triangle_path=nullptr;
++Symbol triangle_expected=0;
++Theorem triangle_result=0,parent_valid=0;
+@@ -669 +673 @@
+-            occurrence_fact=theory_retain(fourcolor::occurrence_candidate(definition_state,structure,occurrence_law));
++            occurrence_fact=theory_retain(fourcolor::occurrence_candidate(definition_state,structure,occurrence_law,(triangle_child||triangle_path)?&parent_valid:nullptr));
+@@ -770,0 +775,22 @@
++                if(triangle_path){
++                    Symbol marks=0,code=fourcolor::triangle_child_code(definition_state,&marks);
++                    triangle_child=structure_prepare(definition_state,*metadata_ptr,triangle_path,prefix+".child",true,true,code,marks,
++                                                     "","",true,false,false,true,true,batch_admit);
++                    structure_set_source_store(triangle_child,&source_facts);
++                    Symbol child=unary(require_configuration_excluded(definition_state),structure_occurrence_input(triangle_child).data);
++                    theory_require(child==triangle_expected,"exact child exclusion challenge");
++                }
++                if(triangle_child){
++                    uint64_t enter=record_proof_input_steps();
++                    structure_prove(triangle_child);
++                    structure_report(triangle_child,false);
++                    Theorem validity=0;
++                    Theorem small=fourcolor::occurrence_candidate(definition_state,triangle_child,batch_library.occurrence,&validity);
++                    uint64_t align=record_proof_input_steps();
++                    triangle_result=theory_retain(fourcolor::triangle_exclude(definition_state,small,validity,
++                                                       occurrence_fact,parent_valid,final));
++                    std::cerr<<"Boundary subdivision: structure calls "<<(align-enter)
++                             <<", repair transport calls "<<(record_proof_input_steps()-align)<<"\n";
++                    theory_release(validity);theory_release(parent_valid);parent_valid=0;
++                    structure_destroy(triangle_child);triangle_child=nullptr;
++                }
+@@ -1136,0 +1163 @@
++    const char* hinge=std::getenv("UM4CT_TRIANGLE_STRUCTURE");
+@@ -1273 +1300 @@
+-            if(bounded_exclusion)theory_require(graph_args.empty()&&std::filesystem::equivalent(structural,fixture.structure),
++            if(bounded_exclusion)theory_require(graph_args.empty()&&std::filesystem::equivalent(hinge?std::string(hinge):structural,fixture.structure),
+@@ -1294,0 +1322,19 @@
++    const char* child_input=hinge;
++    bool child_only=child_input&&bounded_exclusion;
++    if(child_only)theory_require(!topological_export&&!checkpoint&&fixture.bound.empty()&&
++        graphs.size()==1&&reflection_input.empty(),"one parent and one child for the bounded module");
++    FlipExperiment *parent=nullptr;
++    if(child_input&&!child_only){
++        theory_require(semantic_batch&&!lazy_graphs&&!checkpoint&&!bounded_exclusion&&!combinatorial_export&&
++            reflection_input.empty()&&presentation_path.empty()&&uniform_input.empty()&&!final_assembly,"triangle requires an ordinary batch");
++        size_t index=std::getenv("UM4CT_TRIANGLE_INDEX")?std::stoul(std::getenv("UM4CT_TRIANGLE_INDEX")):0;
++        theory_require(index<graphs.size(),"triangle parent index");
++        parent=graphs[index];
++        Symbol marks=0,code=fourcolor::triangle_child_code(batch_library.state,&marks);
++        auto* child=structure_prepare(batch_library.state,metadata,child_input,prefix+".child",true,true,code,marks,
++                                      "","",true,false,false,true,true,batch_admit);
++        structure_set_source_store(child,&source_facts);
++        parent->triangle_child=child;
++        Symbol conclusion=unary(require_configuration_excluded(batch_library.state),structure_occurrence_input(child).data);
++        challenges.push_back(conclusion);
++    }
+@@ -1450 +1496,7 @@
+-        Theorem fact=e->prove();facts.push_back(checkpoint?theory_retain(fact):fact);if(catalog)catalog->add(fact);
++        if(child_only){e->triangle_path=child_input;e->triangle_expected=supplied_challenge;}
++        Theorem fact=e->prove();
++        if(child_only){
++            theory_require(e->triangle_result!=0,"derived child exclusion");
++            fact=e->triangle_result;
++        }
++        facts.push_back(checkpoint?theory_retain(fact):fact);if(catalog)catalog->add(fact);
+@@ -1457,0 +1510,5 @@
++    }
++    if(parent){
++        theory_require(parent->triangle_result!=0,"a derived child exclusion is required");
++        facts.push_back(parent->triangle_result);
++        catalog->add(parent->triangle_result);

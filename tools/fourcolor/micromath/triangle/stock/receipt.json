@@ -1,0 +1,102 @@
+{
+  "source": "a0be60c64bb4f63d30dc090b81d2820c3cb2d764",
+  "finitary_axioms": 43,
+  "fresh": {
+    "triangle-stock-rings": {
+      "instructions": 280999,
+      "bytes": 2769120,
+      "challenge_sha256": "d9bb1cab709bcffacac846f8563131563fa737d136106a3772b678120d8a7ba8",
+      "proof_sha256": "b3c63ab2fc0766e0163ea6ad9c28367bd8fafd0492774f0a75b7cf8123483ba6",
+      "statement_sha256": "9df2e3962ac4a29d3bbe38991af11f442330497b796c6ea119d46ba0bc5d7306",
+      "both_accepted": true,
+      "both_rejected_false_conjunct": true
+    },
+    "triangle-stock-interiors": {
+      "instructions": 270980,
+      "bytes": 2662219,
+      "challenge_sha256": "a9a9fc4f7e415d2d44f0fada52f733fac74edaa9f16b2d6c891f2e11c35f4579",
+      "proof_sha256": "31c4da6a6a6e2600262a3485830e1c0d608e1d541e76f3c8ebef714c662d2004",
+      "statement_sha256": "eaa2d7f6850cbc2ae9d56fe53be1a5a82a08094b7a2feb458dc8ace18aabec8a",
+      "both_accepted": true,
+      "both_rejected_false_conjunct": true
+    },
+    "triangle-stock-graphs": {
+      "instructions": 327300,
+      "bytes": 3227497,
+      "challenge_sha256": "202249b0ce9998329c0bb6913811722bf75709cf15938f634d2e809ff16e4483",
+      "proof_sha256": "a9b1e7fdfe78db37e1244f008dcea57f7ab5726b1171da02c6a782670e828c83",
+      "statement_sha256": "5dc8ff5422dd3f264ff3b59f99c8500e3d68d50ad54939b436be1a0a692e7931",
+      "both_accepted": true,
+      "both_rejected_false_conjunct": true
+    },
+    "triangle-stock-guard": {
+      "instructions": 2336574,
+      "bytes": 23600532,
+      "challenge_sha256": "aa8ed14fce34c26fa691b05302808c241c84fbf17a0ffee835c8b1b1a675c846",
+      "proof_sha256": "136f7cb3727cda50f204bce953fab9e16daeed7a28c3a36a726ce8f18d9bbd3d",
+      "statement_sha256": "6c25b8d6ab27811a187c209aa9fde6506edea4df5760b52700891d8b648e9821",
+      "both_accepted": true,
+      "both_rejected_false_consequent": true
+    }
+  },
+  "direct2": {
+    "source_disks": 1,
+    "conclusions": 2,
+    "admissions": 0,
+    "exported": 17950946,
+    "bytes": 242418404,
+    "challenge_sha256": "e2ab6a3e8dd117bfcfb1862cd860ae612670fa812c414af8871c59fcadb5575d",
+    "root_digest": "3805dbe7f2fbeba050675542c822a26799cde706998103c8f956c9043859e17e",
+    "proof_sha256": "e90de4bf62f8df77d2b70f94c9024c6bd7c77cc3c2c752f828d3c42ee28f22d3",
+    "both_accepted": true,
+    "both_rejected_changed_goal": true
+  },
+  "control2": {
+    "source_disks": 2,
+    "conclusions": 2,
+    "admissions": 0,
+    "exported": 16831269,
+    "bytes": 226864608,
+    "challenge_sha256": "431e376637c45ee3d1afa97a8662c187e09ebc2b07c95623094a83db110173be",
+    "root_digest": "3805dbe7f2fbeba050675542c822a26799cde706998103c8f956c9043859e17e",
+    "proof_sha256": "b37b55697bfc10d7bc343af4b8cf77259df48fa5041715af4967f80f220ebbfc",
+    "both_accepted": true,
+    "both_rejected_changed_goal": true
+  },
+  "direct6": {
+    "source_disks": 5,
+    "conclusions": 6,
+    "admissions": 0,
+    "exported": 19335852,
+    "bytes": 263109617,
+    "challenge_sha256": "4def900c8fffd7827659e0caa086273eaf2e0ddbe75360ea0258a41db702bda7",
+    "root_digest": "36f267cf2fed7698c306c5ff95ebd486761803b19cbeabf353aa26577080ae6f",
+    "proof_sha256": "e4dd087f302a876414efa4b0400e10ad172c66c7ba6aeeaf1874a72fc52eeb6d",
+    "both_accepted": true,
+    "both_rejected_changed_goal": true
+  },
+  "control6": {
+    "source_disks": 6,
+    "conclusions": 6,
+    "admissions": 0,
+    "exported": 18220557,
+    "bytes": 247618079,
+    "challenge_sha256": "9f3005354cbe2c8613985e98d75944328b9dc82bb8a8143596b7e0c3734a0e41",
+    "root_digest": "36f267cf2fed7698c306c5ff95ebd486761803b19cbeabf353aa26577080ae6f",
+    "proof_sha256": "15342a429f76caa20032f6f76fb2ca8f7b8ec45a5af274da9ea89c8cec959d39",
+    "both_accepted": true,
+    "both_rejected_changed_goal": true
+  },
+  "module": {
+    "source_disks": 1,
+    "conclusions": 1,
+    "admissions": 0,
+    "exported": 27200337,
+    "bytes": 376572513,
+    "challenge_sha256": "bc1628030f37ce5d114832976023ca2e436080ecfc78b296c9c7e01fc1605fce",
+    "root_digest": "98a58cc6aab195db4180d0a560433889a6898c9bdd4f68eb2d979d246675a421",
+    "proof_sha256": "a5db3261e3a5e52c98cf17dd46a9e8bd760ef214c7f77de7a853b7fc1c2cc9ed",
+    "both_accepted": true,
+    "both_rejected_changed_goal": true
+  }
+}

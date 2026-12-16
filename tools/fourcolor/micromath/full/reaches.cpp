@@ -1,6 +1,8 @@
 /*
  * Is each specified equation a premise (direct or transitive) of the
  * last theorem? Track physical slots, including in-place substitutions.
+ * With --cut N, row N gives the same conclusion from an independent
+ * module. Track the new conclusion itself but drop its old premises.
  * This only records dependency edges. It cannot certify any inference.
  */
 #include <algorithm>
@@ -30,10 +32,18 @@ static U read_operand() {
 
 int main(int argc,char** argv) {
     try {
-        require(argc >= 2 && argc <= 65);
+        auto number = [](const std::string& s) {
+            require(!s.empty() && s.find_first_not_of("0123456789") == std::string::npos);
+            return std::stoull(s);
+        };
+        bool replacing = argc >= 3 && !strcmp(argv[1], "--cut");
+        int start = replacing ? 3 : 1;
+        require(argc > start && argc <= start + 64);
+        Wide cut = replacing ? number(argv[2]) : 0;
+        require(!replacing || cut > 0);
         std::vector<Wide> targets;
-        for (int i = 1; i < argc; ++i) {
-            Wide n = std::stoull(argv[i]);
+        for (int i = start; i < argc; ++i) {
+            Wide n = number(argv[i]);
             require(n && (targets.empty() || targets.back() < n));
             targets.push_back(n);
         }
@@ -48,6 +58,7 @@ int main(int argc,char** argv) {
             if (!op) break;
             require(op >= 1 && op <= 7);
             ++index;
+            if (index == cut) require(op >= 6);
             if (op == 1) {
                 read_operand();
                 continue;
@@ -57,13 +68,14 @@ int main(int argc,char** argv) {
                 U k = read_operand();
                 if (op >= 6 && k < slots.size()) used |= slots[k];
             }
+            if (index == cut) used = 0;
             if (pos < targets.size() && targets[pos] == index)
                 used |= Wide(1) << pos++;
             U dest = read_operand();
             if (dest >= slots.size()) slots.resize(size_t(dest)+1);
             last = slots[dest] = used;
         }
-        require(getchar_unlocked() == EOF && !ferror(stdin) && pos == targets.size());
+        require(getchar_unlocked() == EOF && !ferror(stdin) && pos == targets.size() && cut <= index);
         for (size_t j = 0; j < targets.size(); ++j)
             printf("%llu %s\n", (unsigned long long)targets[j],
                    (last >> j) & 1 ? "reaches" : "unused");

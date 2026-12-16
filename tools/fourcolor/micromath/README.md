@@ -30,12 +30,13 @@ arbitrary height and width at least five. Micromath checks the local
 transfer. Lean proves the geometric construction, the exact cut
 criterion for a fixed pairing, and reconstruction.
 
-[A projected repair in the complete proof](full/README.md#a-projected-repair-in-the-complete-proof)
-transfers the cf035 switches to cf027. Both Micromath checkers accept
-the resulting 614,510,702-instruction proof of Mirek Olšák’s unchanged
-challenge. It retains Josef Urban’s coverage. This saves an independent
-repair search and costs additional verification steps. The guide
-compares the result with a control using the same slot layout.
+[One repair proves two exclusions](triangle/stock/) derives cf027
+from cf035 in the complete Micromath proof of Mirek Olšák’s unchanged
+challenge. It retains Josef Urban’s coverage. The [comparison](full/)
+separates three costs. The original proves both repairs independently.
+Projection reuses the successful choices. Direct application of the
+triangle theorem removes the individual cf027 repair moves altogether.
+It takes more instructions to verify in the current encoding.
 
 ## Try the constructive proof
 

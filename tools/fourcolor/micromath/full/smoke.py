@@ -83,7 +83,18 @@ def main():
         transform(spec, saved)
         extended, cut = with_consumer(spec.read_bytes(), proof)
         verify(extended, True)
-        transform(spec, saved, str(cut), body=extended)
+        result = transform(spec, saved, str(cut), body=extended)
+        # Tracing reports provenance only. It must leave the proof identical.
+        command = [compiler, spec, "17", spec, saved, str(cut), str(cut)]
+        traced = sp.run(command, input=extended, capture_output=True, check=True)
+        must(traced.stdout == result)
+        marker = f"module row {cut} becomes row ".encode()
+        must(traced.stderr.count(marker) == 1)
+        row = traced.stderr.split(marker)[1].splitlines()[0]
+        must(sp.check_output([scanner, row], input=result) == row + b" reaches\n")
+        for missing in ("0", "bogus", str(cut+1)):
+            transform(spec, saved, str(cut), missing, body=extended, good=False)
+        transform(spec, saved, str(cut), str(cut), str(cut), body=extended, good=False)
         transform(spec, saved, str(cut+1), body=extended, good=False)
         transform(spec, saved, str(cut+100), body=extended, good=False)
         transform(body=proof[:-1], good=False)
@@ -100,6 +111,11 @@ def main():
                                       6,1,2,3,1,1, 0])
         r = sp.check_output([scanner, "1", "3", "4", "5"], input=sample)
         must(r == b"1 reaches\n3 reaches\n4 unused\n5 reaches\n")
+        r = sp.check_output([scanner, "--cut", "5", "1", "3", "5"], input=sample)
+        must(r == b"1 unused\n3 unused\n5 reaches\n")
+        for bad_row in ("0", "1", "6", "5x"):
+            r = sp.run([scanner, "--cut", bad_row, "1"], input=sample, capture_output=True)
+            must(r.returncode == 1)
         print("Positive, rejection and dependency checks passed.")
 
 

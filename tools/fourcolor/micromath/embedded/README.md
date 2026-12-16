@@ -775,13 +775,13 @@ The disk reader checks the source rotations, triangles, marked edges and
 ordered perimeter in Python. Micromath proves the pointwise lift of
 contracted colourings and restriction of proper outputs with distinct
 split letters, including the common boundary suffix and palette action.
-[The full challenge](../full/README.md#a-projected-repair-in-the-complete-proof)
-now consumes an exclusion built from those projected switch choices.
-[Finitary triangle transport](../triangle/) proves the general
-positive implication for aligned graphs in the list and set
-representation. Instantiation on the numbered disk guards remains
-open. The two- and six-disk exclusion challenges cost 16,831,269
-and 18,220,557 instructions respectively. The Boolean costs above cannot
+[Finitary triangle transport](../triangle/) proves the positive
+implication for aligned graphs in the list and set representation.
+[The concrete application](../triangle/stock/) checks the two numbered
+disk guards and uses that implication in the complete proof. The
+two- and six-disk exclusion challenges now require one fewer independent
+repair each. They cost 17,950,946 and 19,335,852 instructions against
+16,831,269 and 18,220,557 respectively. The Boolean costs above cannot
 be subtracted from those figures.
 
 For the Lean consumer, generate the focused existing assembly fragment

@@ -6,6 +6,31 @@ meeting only at common endpoints has chromatic number at most four.
 The starting dump is the published one-universe challenge. The final
 equation is still `true = challenge(X,Y)`.
 
+## Direct application of the triangle theorem
+
+[One repair proves two exclusions](../triangle/stock/) gives an
+alternative proof of the complete challenge. It uses the actual
+cf035 repair theorem to derive the cf027 repair. The direct proof
+does not take cf027 witness data or check a list of projected moves.
+The geometric and matching argument fits on
+[page 36](../../../../papers/benxiv/goertzel_4cp.pdf#page=36).
+
+| Complete stream | Instructions | Raw bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Urban, original layout | 599,155,587 | 10,485,894,858 | 5,143,551,371 |
+| Same proof, layout control | 599,153,894 | 6,892,488,564 | 3,610,561,202 |
+| Projected moves | 614,510,702 | 7,073,613,983 | 3,707,757,225 |
+| Direct theorem | 615,921,027 | 7,091,133,777 | 3,716,311,306 |
+
+The [direct measurement](../triangle/stock/direct.json) uses the same
+one-universe challenge and compression settings as the [projection
+experiment](projected.json). The stock and independent checkers took
+52.42 and 49.79 seconds in one concurrent replay. Comparing with the
+layout control isolates the cost of the new argument. It adds
+16,767,133 instructions and 105,750,104 compressed bytes. The benefit
+is one fewer independent repair. The number of configurations required
+for coverage stays the same.
+
 ## A projected repair in the complete proof
 
 The same split of a triangle used to change a diagonal in a coloured
@@ -121,13 +146,12 @@ displaces 123,721 other instructions on net. The two checkers took
 The control took 48.52 and 48.30 seconds. These measurements do not
 establish a faster verification algorithm.
 
-[Positive triangle repair](../triangle/) now proves the transport
+[Positive triangle repair](../triangle/) proves the transport
 in the finitary theory for any two graphs with the indicated edge
-and ring correspondence. To replace the individual moves here, the
-numbered disks still need a checked application at their encoded
-ring origins, together with the lift of the marked input and its
-palette normalization. The complete proof above has unchanged
-discharging and gives no additional Lean certificate removals.
+and ring correspondence. [The direct proof](../triangle/stock/)
+instantiates the theorem on the two marked disks and replaces the
+projected moves. Both experiments retain the same discharging and
+give no additional Lean certificate removals.
 
 ### Reproduce the cut
 
@@ -288,11 +312,9 @@ positions together before a selection is made. Switching just one would
 allow equal differences and destroy the restored edge. In either other
 nonzero direction, the single active position keeps the old partner.
 
-A theorem-level replacement has to derive the smaller disk's goodness from the larger
-disk's positive repair law and discharge the representation and contract
-conditions for the actual disks. Only then could one remove the smaller
-disk's independent proof and check the full challenge again. This earlier
-artifact still contains both original arguments.
+The [direct replacement](../triangle/stock/) uses the larger disk's
+positive law and discharges these hypotheses. The earlier artifact
+measured below still contains both original arguments.
 
 ## Measurements
 

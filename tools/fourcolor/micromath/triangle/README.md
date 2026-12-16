@@ -158,13 +158,11 @@ catalogue and does no search over smaller repair moves.
 The [ordered disk comparisons](../embedded/hinge_disks.py) check
 the geometry separately. In the stock pair cf027 and cf035 the
 two shifts are 3 and 7. Both disks use the single mark 0–1.
-These concrete alignments are checked by a program. Instantiating
-the theorem on the actual encoded lists still calls for a kernel
-proof of those graph, mark and ring facts. The other three pairs
-also reverse one ring, which needs separate transport. The
-[complete proof experiment](../full/) still checks projected moves
-individually. None of the counts above is an instruction saving
-in that stream.
+[The concrete application](stock/) proves the chart, marked
+contracts and both shifts on the encoded lists. It derives the cf027
+repair directly from the cf035 repair in the complete proof. The
+other three pairs also reverse one ring, which needs separate
+transport. Their [projected repairs](../full/) check individual moves.
 
 ## Replay
 
