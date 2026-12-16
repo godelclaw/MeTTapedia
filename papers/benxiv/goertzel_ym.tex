@@ -45,9 +45,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{16 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c03c98e049dcbd316f991865766fae0e2c48a12e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c03c98e049dcbd316f991865766fae0e2c48a12e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/c03c98e049dcbd316f991865766fae0e2c48a12e/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3d63640f2fb19b26b8796a453da41be9e9f65559/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -66,16 +66,15 @@ An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
 At weak coupling six faces can share the energy of one fluctuation.
-A collective correction prevents overspending. A different issue
-persists at every depth. Even without intervention the physical
-law regenerates a fifth-order plaquette term. We prove a positive
-lower bound and measure changes relative to this source. In
-$L^{9/2}\le\beta\le L^{24/5}$ the leading centered response
-decays geometrically when volume tends to infinity at each
-fixed depth. The compact history and energy reserve are checked
-in Lean. The asymptotics use analysis and finite certificates.
+A collective correction prevents overspending. Even without
+intervention the physical law regenerates a fifth-order plaquette
+term. We give a positive lower bound and measure changes relative
+to this source. For $L^{9/2}\le\beta\le L^{24/5}$ we bound the
+centered response through $\lfloor(\log_2 L)/16\rfloor$ compatible
+blockings. Lean verifies the history, energy reserve and weighted
+induction. The compact estimates use analysis and finite certificates.
 
-Uniform control at growing depth, entrance into strong coupling
+Control of the physical trajectory, entrance into strong coupling
 and a continuum mass gap remain open.
 
 \end{abstract}
@@ -92,6 +91,7 @@ and a continuum mass gap remain open.
 \hyperref[app:collective]{Why six faces defeat extraction and what to retain} & \pageref{app:collective}\\
 \hyperref[app:regeneration]{Two consecutive extractions and their mixed response} & \pageref{app:regeneration}\\
 \hyperref[app:stationary]{The persistent source and the response to earlier changes} & \pageref{app:stationary}\\
+\hyperref[app:growing]{The centered response through logarithmically many scales} & \pageref{app:growing}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -103,7 +103,7 @@ and a continuum mass gap remain open.
 
 \clearpage
 \setcounter{tocdepth}{1}
-{\small\tableofcontents\par}
+{\small\linespread{.90}\selectfont\tableofcontents\par}
 \newpage
 
 \section{The mechanism and the present proof target}\label{sec:mechanism}
@@ -176,7 +176,7 @@ in \eqref{eq:bulk-window} its plaquette counterpart starts at
 $c\beta^{-4}x^5$, $x=\beta V(U_p)$ and $.00382<c<.00396$.
 One link can change six holonomies. Appendix~\ref{app:collective}
 shows how much to retain. Appendices~\ref{app:regeneration}
-and~\ref{app:stationary} separate the new source from earlier changes.
+and~\ref{app:stationary} separate the source from earlier changes.
 
 \clearpage
 \subsection*{Where the proof can be tested}
@@ -214,7 +214,7 @@ stopping-scale argument needs actual entry into
 \eqref{eq:spatial-norm} at radius $1/2$ and spatial control of the
 discarded terms \eqref{eq:missing-scale}. Section~\ref{sec:physical}
 gives the resulting decay rate. The plaquette price needs a source
-\eqref{eq:stationary-floor}. Its centered comparison is \eqref{eq:stationary-price}.
+\eqref{eq:stationary-floor}. Its centered error satisfies \eqref{eq:growing-response}.
 
 \paragraph{3. Is the long-distance signal already visible in a box?}
 A complementary test uses only original Wilson partition functions.
@@ -70863,8 +70863,8 @@ tags see \eqref{eq:connected-missing}. In \eqref{eq:bulk-window}
 the unmodified bound \eqref{eq:bulk-missing} fails by
 Theorem~\ref{thm:collective-wedge}. Theorem~\ref{thm:stationary-floor}
 also rules out negligible forcing in \eqref{eq:regen-missing}.
-We need uniform errors in \eqref{eq:stationary-limit}, mixed
-supports and estimates outside this window.
+Equation~\eqref{eq:growing-response} covers one centered response.
+Mixed supports and estimates outside this window remain open.
 The dimension-$16$ branch still needs its coupled physical quotient,
 conditioned dual coordinates and comparison with the Wilson norm.
 
@@ -70897,11 +70897,11 @@ still require proof.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/c03c98e049dcbd316f991865766fae0e2c48a12e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{c03c98e049}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{22326a2cad}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 See Sections~\ref{sec:collective-scope}, \ref{sec:regen-scope}
-and~\ref{sec:stationary-scope} for the extraction tests.
+and~\ref{sec:growing-scope} for the extraction tests.
 
 \begin{description}
 \raggedright
@@ -91071,7 +91071,7 @@ of Appendix~\ref{app:history-extraction}. In particular the
 full projected theorems are not kernel-checked Lean statements.
 
 \paragraph{Independent finite calculations.}
-The \href{https://github.com/godelclaw/MeTTapedia/tree/c03c98e049dcbd316f991865766fae0e2c48a12e/tools/yang-mills}{calculation sources}
+The \href{https://github.com/godelclaw/MeTTapedia/tree/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills}{calculation sources}
 include their invocation instructions.
 \path{averaged_antipode.py}, \path{averaged_cube.py},
 \path{averaged_split.py}, \path{averaged_sector.py},
@@ -93188,7 +93188,7 @@ and weighted heat comparisons under their stated interval and
 moment hypotheses.
 
 \paragraph{Reproducing the finite bounds.}
-In the \href{https://github.com/godelclaw/MeTTapedia/tree/c03c98e049dcbd316f991865766fae0e2c48a12e/tools/yang-mills}{calculation directory}
+In the \href{https://github.com/godelclaw/MeTTapedia/tree/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills}{calculation directory}
 run the following commands with Python, NumPy and SciPy.
 \begin{lstlisting}
 python3 averaged_regeneration.py
@@ -94141,9 +94141,9 @@ with the first collective change of
 \path{shared_reserve} the terminal level is $j+2$.
 
 \paragraph{Finite checks and analysis.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/c03c98e049dcbd316f991865766fae0e2c48a12e/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
 and its
-\href{https://github.com/godelclaw/MeTTapedia/blob/c03c98e049dcbd316f991865766fae0e2c48a12e/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
+\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
 are separate from Lean. The heat trial is checked through its
 residual. The infinite-lattice operators, reductions to finite
 bounds, stationary convergence, compact asymptotics and
@@ -94168,13 +94168,727 @@ $|\alpha_{j,p}|H^4/\delta_j$ is then at most
 $10^6\cdot48^2g^8H^4(.00396 A+M)$, eventually below one.
 This is only a sufficient test for the linear cap in
 \eqref{eq:stationary-centered}. A price estimate also needs
-the differentiated profile errors. The present fixed-depth
-proof controls neither error uniformly for growing $J$.
-Even a uniform scalar
-estimate would leave the retained physical source, other
+the differentiated profile errors. Appendix~\ref{app:growing}
+controls both errors for $2^J\le L^{1/16}$.
+This scalar estimate leaves the retained physical source, other
 interactions and multi-link observables to be controlled.
 Neither the running coupling nor entrance into strong
 coupling follows from a contraction of differences. Continuum
 construction and a gap in physical units remain open.
+
+\clearpage
+\section{A centered response through logarithmically many scales}
+\label{app:growing}
+
+For a single measurement, putting every ancestor in a ball of
+fixed thermal radius gives a positive lower bound. It can cost
+a constant smaller than one for each link. Even for independent
+Gaussian links this prescription gives an exponentially small
+probability in the number of links. Instead we integrate the
+linear fluctuations of all ancestors together. Only three real
+constraints survive, the components of the pinned plaquette.
+
+There is also a saving specific to the centered question. To
+resolve the physical fifth coefficient of size $g^8$ in
+Appendix~\ref{app:stationary}, one needs a very accurate small
+angle expansion. For the response to an earlier change, the
+insertion already carries $g^8$. Its pin marginal can be divided
+by the \emph{same} physical pin marginal before taking the
+fifth coefficient. A much smaller disk then suffices. On this
+disk a linear stationary translation works.
+
+\begin{theorem}[Growing depth for the centered response, analytic]
+\label{thm:growing}
+Use the four-dimensional tori, the sixteen ordered paths and the
+normalized Haar kernels of Section~\ref{sec:regen-law}, with
+$s=4\beta$ throughout. Fix the first cover of
+\eqref{eq:regen-balance} as there. Use the first collective
+change in \eqref{eq:regen-chain} and all subsequent changes
+in \eqref{eq:stationary-centered}. Set
+\[
+ J(L)=\left\lfloor\tfrac1{16}\log_2 L\right\rfloor,\qquad
+ L^{9/2}\le\beta\le L^{24/5},\qquad g=\beta^{-1/2}.
+\]
+For all sufficiently large $L$, simultaneously at every
+$2\le j\le J(L)$ with $2^j\mid L$,
+\begin{equation}\label{eq:growing-response}
+ 48^{j-2}\|g^{-8}\alpha_{j,\cdot}-d_{j,\cdot}\|_j
+       \le C(1+\log L)^m L^{-1/40}.
+\end{equation}
+The same bound holds for
+$48^{j-2}\|g^{-8}(R_{j,\cdot}-R^0_{j,\cdot})-d_{j,\cdot}x^5\|_j$
+on $0\le x\le K\log L$, and for each fixed number of derivatives
+on fixed compact intervals there. It holds also with $J_{j,p}$
+in place of $R_{j,p}-R^0_{j,p}$. The linear cap in
+\eqref{eq:stationary-centered} is inactive for all $x\ge0$.
+The cutoff at $H$ remains.
+
+The constants and onset may depend on the fixed cover, $K$,
+compact interval and derivative order. They precede the volume,
+coupling in this window, depth, marks, strengths and output face.
+The norm includes the sum of individually maximized first-mark
+differences with the spatial weights of
+Section~\ref{sec:stationary-propagation}. For example the entire
+range of depths is available along $L=2^m$ as $m\to\infty$.
+\end{theorem}
+
+We prove the theorem in stages. Write $\lambda=1+\log L$.
+Throughout this appendix $O_*$ allows a fixed power of $\lambda$,
+independent of depth, and negligible means smaller than every
+fixed inverse power of $L$. In estimates for a pin $p$ use
+\begin{equation}\label{eq:growing-scales}
+ N=2^j\le L^{1/16},\qquad h=2^r\quad(0\le r\le j),\qquad
+ D=L^{29/64}.
+\end{equation}
+Here $N$ measures a length on the fine lattice, unrelated to
+the fixed first cover size. The variable on the disk $|t|\le D$
+is the thermal angle. The pin is $\exp(gt\,\mathbf n)$ with
+$\mathbf n$ a unit imaginary quaternion.
+
+\subsection{Coordinates and the stationary translation}
+\label{sec:growing-translation}
+
+\paragraph{Counting links once.}
+Under the physical law keep the ancestry of $p$ and, if desired,
+of one more face $q$ at any earlier level $i\ge1$. Integrate
+the rest to one in reverse order. A parent has offset $O(1)$
+from twice its child's coordinate. Thus at level $r$ the
+retained links lie in at most two boxes of side $C N/h$,
+including links needed in the parent words. There are at most
+$C(N/h)^4$ such links, with bounded multiplicity in the
+one-step words. A common parent is a single variable. All
+counts are valid modulo periods. A seam sign on the fine field
+propagates to a flat sign at every level since the paths have
+common endpoints and differ by contractible loops. It preserves
+both measured plaquettes. The conjugation average of the pin
+can be taken before gauge fixing, with a fixed axis again after
+integrating the overall rotations.
+
+\paragraph{Linear coordinates in the actual chart.}
+Use the Wilson vacuum disintegration in the proof of
+\eqref{eq:bulk-disk}, through \eqref{eq:bulk-perioddet}.
+At fixed mean $X$ on the retained part we have
+\[
+ |X|\le C/L,\qquad B_0=\max_{\mu,\nu}|[X_\mu,X_\nu]|
+       \le gL^{-2}\lambda^2,\qquad c\Delta\le H_X\le C\Delta .
+\]
+The fine links are $\exp(X_\mu+g A_e)$ on the mean-zero
+co-closed slice. Use free logarithms $\exp(hX_\mu+g u_{r,e})$
+on the higher levels, setting $u_0=A$. One last link of $p$
+is solved by the exact ordered product. For the linear
+reference solve instead $(du_j)_p=t\mathbf n$ for that
+logarithm, with coefficient $\pm1$.
+
+Let $T$ denote the full linear path average with its connectors,
+and use as independent variables on free links
+\[
+ m_r=u_r-Tu_{r-1}.
+\]
+The change from free logarithms to mismatches has triangular
+derivative with identity diagonal. In the Gaussian reference
+before solving, $A$ has precision $H_X$ and each $m_{r,e}$
+independently has covariance $I/4$. The constrained Gaussian
+uses the linear solution above, including the resulting mismatch
+on the solved link. In calculations of linear covariances one
+can add all missing independent noises on the tori, since the
+ancestors of every measured link have been included.
+
+\paragraph{Link size versus curl size.}
+For the unconnected two-link translation average $S$ of
+Appendix~\ref{app:stationary}, $\|S\|_{4\to4}\le1$ in
+counting norms. Indeed the 32 individual terms have coefficient
+$1/16$. Jensen's inequality bounds the fourth power by half
+the sum of their fourth powers, and every fine link occurs
+twice. Now $T=S+dP$, where $P$ is the negative mean of the
+starting connector sums. Each position of a fixed connector
+samples an injection of coarse sites into fine links, so
+$\|P\|_{4\to4}\le4$. On gradients $T d\phi=d(\phi(2\,\cdot))$.
+Expanding one new connector at a time gives
+\begin{equation}\label{eq:growing-fourth}
+ \|T^k A\|_4\le(1+16k)\|A\|_4 .
+\end{equation}
+Indeed after $k$ steps the total potential has fourth norm at
+most $4k\|A\|_4$ and $\|d\|_{4\to4}\le4$ on site potentials.
+The corresponding supremum bound is $C2^k$, by the same
+expansion with $\|S\|_{\infty\to\infty}\le2$. These bounds
+keep the endpoint rotations in the link coordinates.
+On curls $dT=\mathcal B d$ exactly.
+
+Write $Z=(A,(m_r)_r)$ with squared norm
+$H_X[A,A]+4\sum_r\|m_r\|_2^2$. The periodic Sobolev estimate
+used after \eqref{eq:bulk-shift} and Poincar\'e give
+$\|A\|_4\le C\|Z\|$. Applying \eqref{eq:growing-fourth}
+to each noise and summing gives
+\[
+ \|u_r\|_4\le C(1+j)^{3/2}\|Z\| .
+\]
+In particular Gaussian point evaluations have at most this
+polynomial in $j$ as standard deviation. This is a bound on
+linear functionals of $Z$. We never restrict the whole Gaussian
+vector to bounded norm.
+
+\paragraph{Pin covariance on the torus.}
+Denote the Gaussian covariance of $(du_j)_p$ by $V_X$ and
+its cross covariance with $(du_i)_q$, in earlier-by-later
+order, by $U_X$. Uniformly for all displacements,
+\begin{equation}\label{eq:growing-cov}
+ I\le V_X\le C I,\qquad
+ V_X=\nu_j I+O(N/L),\qquad U_X V_X^{-1}=b_{iq,jp} I+O(N/L).
+\end{equation}
+The noise on the final four edges gives the lower bound.
+The upper bound holds also for any earlier face. The fine curl
+covariance is bounded by $C I$ by ellipticity. The tile
+average has norm at most one and the noise sum is bounded by
+$\sum_{k\ge0}4^{-k}dd^*/4$, by $\mathcal B d=dS$ and
+$\|S\|_{2\to2}\le1/2$ on the periodic arrays. These last
+counting estimates follow by the same cell sums as for fourth
+powers, now for sums of squares.
+
+Here are details of the comparison. At nonzero frequency $\xi$
+in radians let $\omega^2=\sum_\mu4\sin^2(\xi_\mu/2)$. The
+constant-coefficient symbol on the slice satisfies
+\[
+ \|H_X(\xi)-H_0(\xi)\|\le C(\omega/L+L^{-2}).
+\]
+Indeed the linear curl changes by $O(|X|)$, its unshifted
+norm is $O(\omega)$, and the curvature term is $O(|X|^2)$.
+The resolvent identity between two curls therefore costs
+$C/(L\omega)$. For the fine tile test $F_r$ on a face at
+spacing $h$, $\|F_r\|_2\le1$ and
+$\|\widehat F_r\|_\infty\le h^2$. With normalized frequency
+sums,
+$\|\widehat F_r/\omega\|_2\le Ch$ off zero, by summing
+$\omega^{-2}$ below $1/h$ and bounding the multiplier above
+it. This proves an $O(N/L)$ cost by Cauchy--Schwarz.
+
+At $X=0$ the fine projection on the torus omits frequency zero.
+Its kernel differs from the infinite kernel by $O(L^{-4})$
+at each offset of supremum norm at most $3L/4$. For a direct
+verification split the bounded projection symbol into smooth
+dyadic annuli of radii $s\ge 1/L$ and a central piece.
+The latter costs $O(L^{-4})$ in both sum and integral.
+On an annulus the Fourier coefficients are bounded by
+$C s^4(1+s|x|)^{-6}$ by six integrations by parts, using
+the bounded rescaled derivatives. The difference is the sum
+of the translates by nonzero multiples of $L$, of total size
+at most $C s^4(sL)^{-6}$. The smooth exterior obeys the same
+bound with $s$ of order one. Sum the geometric series.
+With nearest representatives as in
+Section~\ref{sec:stationary-propagation} the two tile tests
+change offsets by at most $C N$, so this costs $O(N^4/L^4)$.
+Noise covariances agree exactly since their two supports at
+each contributing level can meet only at the nearest separation.
+This proves \eqref{eq:growing-cov} by
+\eqref{eq:stationary-tangent} and the uniform inverse bound.
+
+\paragraph{Completing the square once.}
+In whitened free variables $z$, with the sign of the solved
+noise absorbed, the pin has the form $Bz+m$ with
+$\operatorname{Cov}(m)=I/4$. Its conditional action is
+$\|z\|^2/2+2|t\mathbf n-Bz|^2$.
+Put $r=(I+4BB^*)^{-1}\mathbf n$, $a=4B^*r$.
+Translation by $ta$ adds just
+$t^2\mathbf n^* V_X^{-1}\mathbf n/2$ to the zero-pin action.
+The Gaussian prefactor in Lebesgue pin coordinates is
+$(2\pi)^{-3/2}(\det V_X)^{-1/2}$, bounded above and below.
+Equivalently the zero-pin normalization after retaining the
+last peak is $\mathbb E e^{-2|Bz|^2}$ against free standard
+normals, between $e^{-2\mathbb E|Bz|^2}$ and one. The second
+moment is bounded by \eqref{eq:growing-cov}. Consequently
+the centered conditional measure has bounded density relative
+to the free Gaussian. No estimate of a determinant of growing
+rank by a fixed constant per eigenvalue is needed.
+
+In the original variables write $Z_*$ for the translation per
+unit $t$, including the solved mismatch, and $a_0$ for its
+fine field. This is the covariance with the pin applied to
+$V_X^{-1}\mathbf n$, by the square completion. We have
+\begin{equation}\label{eq:growing-trial}
+ \|Z_*\|\le C,\quad \|a_0\|_2\le C N,\quad
+ \|u_{r,*}\|_4=O_* (1),\quad
+ (du_{i,*})_q=b_{iq,jp}\mathbf n+O(N/L).
+\end{equation}
+The second estimate follows from the fine symbol
+$H_X^{-1}d^*\widehat F_j$ and the bound on
+$\widehat F_j/\omega$. The third follows from the ordered
+path estimate. In particular no nonlinear stationary
+solution needs to be followed as the support grows.
+
+\subsection{Uniform comparison with the compact integral}
+\label{sec:growing-integral}
+
+We give details of the two truncations, since a depth-dependent
+thermal cutoff or an unnormalized kernel could change the result.
+Write $P_{j,p}(t)$ for the physical marginal density against Haar
+at the prescribed pin. The estimates below give
+\begin{equation}\label{eq:growing-pin}
+ g^3 P_{j,p}(t)=e^{-t^2/(2\nu_j)}\big(B_{j,p}(t)+
+                         \text{negligible error}\big)
+ \qquad (|t|\le\sqrt{K\log L},\ t\ \text{real}).
+\end{equation}
+The even approximation $B_{j,p}$ is analytic and bounded by a
+common constant on $|t|\le D$, with $B_{j,p}(0)\ge c>0$.
+This also holds if we include the ancestry of a second
+measurement but insert the constant one there. We use that
+version as the denominator for each individual numerator.
+
+\paragraph{The real restrictions.}
+Keep the exact peak at the solved link. It is at most $Cg^{-3}$
+even at a zero mean, and every other conditional kernel
+integrates to one. Thus in the scaled integral one can discard
+negligible events of the fine law and the free forward sampling
+without first proving a lower bound on $P_{j,p}(0)$. The same
+holds with any one insertion bounded by a fixed power of $L$.
+
+Use \eqref{eq:bulk-chart}, its period polynomials and the
+restriction on $B_0$ above. The vacuum estimates of
+Section~\ref{sec:bulk-periodic} allow $\|A\|_\infty\le\lambda^k$
+for fixed $k>1$ sufficiently large. At each free link use the
+normalized radial tail to restrict its distance from its unit
+mean to $g\lambda^k$ when the mean length is at least $1/2$.
+The first failure costs a negligible error after summing over
+the stencil. To verify the length condition, suppose the
+incoming logarithms have scaled deviations bounded by $U$.
+The logarithm of the unit mean, after subtracting $hX_\mu$
+and dividing by $g$, differs from $Tu_{r-1}$ by at most
+\begin{equation}\label{eq:growing-local}
+ C\big(h^2 B_0/g+(h/L)U+gU^2\big).
+\end{equation}
+Indeed on the constant tuple commuting the bounded number of
+letters in a path costs $O(h^2 B_0)$. Its linearization at zero
+is the signed path sum, the differential changes by $O(h/L)$
+at the constant tuple and the second derivatives are bounded
+in a fixed neighborhood. The normalized mean has the same
+linear term. In particular with $U\le C_0 h\lambda^k$ the
+error is $o(1)$ and the mean length tends to one. Inductively
+all free $m_r$ are at most $C\lambda^k$. To close the induction
+apply the supremum bound $C2^{r-s}$ to each earlier mismatch,
+including the initial field at $s=0$, and sum the geometric
+series to choose $C_0$ once. This gives a first, larger box.
+
+On this box the free kernel factors times the free Haar elements
+differ from the independent mismatch Gaussian densities by a
+factor $1+o(1)$ uniformly. The explicit estimates below also
+prove this real comparison by taking $t=0$ and omitting the
+solved factor. The unshifted fine Gaussian may still carry the
+vacuum weight $\exp(-D_X(A))$ from \eqref{eq:bulk-logjac} and
+the subsequent comparison. Its second moment on the cap is
+bounded uniformly. The period weights are bounded, and the
+unweighted vacuum integral in $X$ on this range costs at most
+a constant times the physical mass, as proved following
+\eqref{eq:bulk-perioddet}.
+
+It follows by Cauchy--Schwarz that one may further restrict
+every free linear $u_r$ to a fixed power of $\lambda$.
+Indeed its Gaussian standard deviation is $O((1+j)^{3/2})$,
+so a sufficiently large fixed power gives a negligible union
+bound. This argument also gives, for any single earlier
+plaquette under the unpinned law,
+\begin{equation}\label{eq:growing-tail}
+ \Pr\{X_{i,q}>H\}\ \text{is negligible},\qquad
+ X_{i,q}=\beta y(U_{i,q}),\quad H=(1+|\log\beta|)^2 .
+\end{equation}
+Here one uses the \emph{bounded} standard deviation of the
+linear curl, not that of the link. The plaquette chord divided
+by $g$ differs from its linear curl by $o(1)$ by the same
+ordered-word estimate \eqref{eq:growing-local} on the real
+box. The Gaussian probability is $O(e^{-c\lambda^2})$.
+The bound survives a union over all earlier labels.
+
+For the translated integral use centered free variables
+$Y=A-ta_0$ and $m_r-tm_{r,*}$ on the free links. Restrict
+these and the corresponding centered linear links to
+$\lambda^{k'}$ in supremum, with a larger fixed $k'$.
+For real $|t|\le\sqrt{K\log L}$ the preceding good set is
+included by \eqref{eq:growing-trial}. The translated box lies
+in the real chart, taking the original cap power larger than
+$k'+2$. The constraints on the box in centered coordinates
+are independent of $t$. Only this truncated approximation
+will be continued to complex $t$.
+
+\paragraph{Every peak and Haar factor.}
+Use the bilinear extension of the quaternion pairing and
+continue the square root $\ell$ of the mean square near one.
+Write $U$ for the outgoing link and $\widehat M$ for the unit
+mean. The exact cost in the exponent is
+\[
+  2\ell\,\langle (U-\widehat M)/g,(U-\widehat M)/g\rangle .
+\]
+For bounds on complex errors use ordinary absolute norms.
+The leading vector is the imaginary mismatch $m_r$, including
+the linear solution for the last edge. On the translated box
+the difference $e$ per link obeys \eqref{eq:growing-local}
+with $U$ there replaced by the maximum of the participating
+scaled logarithms and, for the solved edge, also $|t|$.
+For this edge expand the ordered product solving the constraint,
+whose differential is the signed solution of the curl equation.
+This uses no truncation of the exact pin in the integral.
+The corresponding simultaneous bound is
+\begin{align}
+ \|e\|_2
+   &=O_*\big(N^2/L^2+N^2/L+ND/L+g(N^2+D^2)\big),\notag\\
+ \|m\|_2&=O_*(N^2+D).
+ \label{eq:growing-mismatch}
+\end{align}
+To see the saving in the third term, at level $r$ the shift
+has fourth norm $O_*(D)$ and at most $C(N/h)^4$ entries in
+the stencil. Thus $h$ times its second norm there is
+$O_*(ND)$. This also applies to inputs at spacing $h/2$,
+using bounded overlap. The centered part costs $O_*(N^2)$
+in the same estimate. For the quadratic term use the square
+of the fourth norm. The single solved term $|t|$ obeys the
+same bounds. Summation over $j=O(\lambda)$ costs only fixed
+powers of $\lambda$. The second line uses the full
+translation energy, even for the solved mismatch.
+
+In particular $\|e\|_2(\|m\|_2+\|e\|_2)=O_*(L^{-1/32})$.
+The limiting product here is $ND^2/L$. Replacing the fourth
+norm by a pointwise bound on every translated link would
+give $N^2D^2/L$, which grows like $L^{1/32}$ at the endpoint.
+Also $\ell-1=O_*(N^2/L^2+g^2D^2)$ since the scalar length
+has zero first variation at the identity. Multiplying this
+by the squared mismatch norm still gives $o(1)$.
+
+For clarity the peak and the Haar volume in scaled logarithms
+are, respectively,
+\[
+ \frac{g^3}{2\pi^2}\frac{e^{4\ell/g^2}}{Z(4\ell/g^2)}
+   =(2\ell/\pi)^{3/2}(1+O(g^2)),\qquad
+ \frac{2\pi^2}{g^3}\,dH(U)/du
+   =1+O_*(N^2/L^2+g^2D^2).
+\]
+The first formula follows from the radial substitution after
+\eqref{eq:bulk-shift}, expanding the square root on the first
+half and using the exponential tail on the second. It is uniform
+for complex $\ell$ near one. The second is the log Haar
+Jacobian. Thus each free pair has the Gaussian prefactor
+$(2/\pi)^{3/2}$ with total logarithmic error
+$O_*(N^4(N^2/L^2+g^2D^2+g^2))=o(1)$. For the solved link
+there is no log Haar element. The exact product solution
+preserves Haar and leaves the single extra factor $2\pi^2$
+in the scaled density. This proves the claimed kernel comparison
+and its unpinned real version.
+
+\paragraph{Fine fluctuation determinant.}
+It remains to justify the absolute integral after translation.
+The Gaussian exponential of the solved problem, on extracting
+$e^{-t^2/(2\nu_j)}$, has constant correction $O(ND^2/L)$ in
+its exponent by \eqref{eq:growing-cov}. The fine nonlinear
+factor uses $D_X(Y+t a_0)$. Its difference from $D_X(Y)$ is
+\begin{equation}\label{eq:growing-fine}
+ \frac{gt}{2}\, S'''(X)[a_0,Y,Y]+o(1)
+\end{equation}
+on the box, with $S$ here the fine action. Indeed expand
+the action difference about $X$ through the cubic terms.
+The terms with two and three translated entries are at most
+$O_*(gD^2 N^2+gD^3 N^3)$. For the fourth-order remainder
+take the difference by integration along the shift. Locality
+bounds it by
+$O_*(g^2D L^2 N+g^2D^4 N^4)$ using
+$\|a_0\|_1\le L^2 O(N)$ and $\|a_0\|_2=O(N)$.
+The log Jacobian difference costs
+$O_*((gL^2+gDN)gDN)$ by \eqref{eq:bulk-logjac} and its
+vanishing first variation on this slice. All these terms
+tend to zero uniformly.
+
+The quadratic expression in \eqref{eq:growing-fine} has
+zero trace relative to $H_X$ since $a_0$ has zero mean and
+the reference is translation invariant. Its relative
+Hilbert--Schmidt norm is $O_*(gDN)$ by the local matrix
+estimate preceding \eqref{eq:bulk-logjac}.
+Thus its exponential in modulus has bounded moments of every
+fixed order for large $L$, by the log determinant estimate
+after \eqref{eq:bulk-shift}. This calculation uses the free
+Gaussian. The zero-pin measure costs only a bounded density
+in that comparison. H\"older's inequality and the vacuum
+estimate for $\exp(-sD_X(Y))$ now apply. The period polynomials
+stay bounded on the same disk. A period product changes from
+the one at $X$ by $O_*(gL(1+D))$ using the uniform bound on
+each translated entry, so it remains in the tube of width
+$\lambda^{-3}$.
+
+These estimates give a uniformly bounded absolute integral
+after extracting the common exponential. All continued factors
+are analytic on the fixed centered box, with real $X$.
+Integrating the period weights and symmetrizing in $t$ gives
+the approximation in \eqref{eq:growing-pin}. For the lower bound
+at zero, use the unpinned good set including the three free last
+edges. Its linear prediction $Bz$ has bounded second moment
+under the reference. Its tail beyond a sufficiently large
+constant has arbitrarily small mass also with the vacuum weight,
+by Cauchy--Schwarz and the bounded comparison of the period
+integrals. This leaves a fixed positive mass of the real
+unpinned law. On it the exact solved mismatch is bounded
+in thermal units by \eqref{eq:growing-local} and its scaled
+peak has a fixed positive lower bound. This proves
+$g^3P_{j,p}(0)\ge c$ without a restriction of fixed probability
+on each ancestor. By Cauchy's estimate the even amplitude stays
+bounded away from zero on a smaller disk of fixed relative
+radius, uniformly in the choice of extra face. At real thermal
+pins division costs at most $C L^{C_K}$, so real truncation
+errors remain negligible.
+
+\subsection{The fifth-order insertion and the feedback}
+\label{sec:growing-feedback}
+
+\begin{lemma}[One earlier layer, uniformly in both depths]
+\label{lem:growing-insert}
+With the physical conditional expectation and fourth subtraction
+$\mathcal R$ of \eqref{eq:stationary-insert}, for $1\le i<j$
+in the range of Theorem~\ref{thm:growing},
+\begin{equation}\label{eq:growing-insert}
+ \sup_p\sum_q w_{iq,jp}
+ \left\|\mathcal R\mathbb E_x X_{i,q}^5-b_{iq,jp}^{10}x^5\right\|
+             =O_*(L^{-13/32}) .
+\end{equation}
+The norms are the indicated thermal supremum or any fixed
+derivative norms on the compact intervals of the theorem.
+\end{lemma}
+
+\begin{proof}
+For each $q$ use the same joint stencil for both integrals
+in its quotient. On the disk, writing $b=b_{iq,jp}$ and $U_{i,q}$
+for the measured holonomy, one has
+\[
+ \frac{U_{i,q}-1}{gD}=\frac{t}{D}\,b\,\mathbf n+O_*(D^{-1}).
+\]
+Indeed the centered linear part is bounded by a fixed power
+of $\lambda$. The error in the slope times $D$ is $O(ND/L)$
+by \eqref{eq:growing-trial}. The remaining error before division
+by $D$ is $O_*(N^2/L^2+ND/L+gD^2)$ by the word estimate.
+No spatial decay of this error is needed.
+
+Take the fifth power of the bilinear squared chord divided by
+$2g^2$. The leading term $b^{10}t^{10}/32$ multiplies the
+identical denominator and cancels it after symmetrization.
+For a vector perturbation of norm $\epsilon$ about a vector
+of norm at most $|b|\le1$, telescoping the ten entries in
+the product bounds the error by
+$C\epsilon(|b|+\epsilon)^9\le C'(b^2\epsilon+\epsilon^{10})$.
+The bound on the absolute integral and the lower bound on
+the denominator preserve this estimate. Substituting
+$t^2=g^{-2}\arccos^2(1-g^2x)$ on $|x|=c'D^2$ with small
+fixed $c'$ adds $O(g^2D^2 |b|^{10})$ after division by
+$D^{10}$. Hence the error on the circle divided by $D^{10}$
+is $O_*(b^2/D+D^{-10})$.
+
+Cauchy's formula starting at degree five removes the factor
+$D^{10}$, also for the stated derivatives. Only now sum the
+individual bounds. By the proof of \eqref{eq:stationary-row},
+$\sum w b^2\le4$ and $\sum w\le C L^{33/8}$. Thus the result is
+\[
+ O_*(D^{-1}+L^{33/8}D^{-10})=O_*(L^{-13/32}).
+\]
+For real errors use finite differences as after
+\eqref{eq:regen-pin-insert}. Every fixed number of derivatives
+in the real thermal angle of the solved kernel costs at most
+$C_l g^{-3}$ by the radial peak estimate after
+\eqref{eq:regen-source}. The insertion is bounded by $(2\beta)^5$.
+Evenness gives polynomial bounds for energy derivatives at zero
+as well. The denominator is bounded below after scaling on any
+fixed compact interval. Thus an arbitrarily accurate real
+truncation suffices even after summing all labels.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:growing}]
+Define
+\[
+ e_{j,p}=g^{-8}\alpha_{j,p}-d_{j,p},\qquad
+ E_j=\|e_{j,\cdot}\|_j\quad(j\ge2).
+\]
+Assume only $48^{i-2} E_i\le1$ at the earlier levels
+$i\ge2$. The leading term there obeys
+$48^{i-2}|d_{i,q}|\le1$ since $48(A+B)=75/4096<1$
+in \eqref{eq:stationary-decay}. Hence the linear cap is
+inactive at those levels as soon as
+\begin{equation}\label{eq:growing-cap}
+ 2\cdot48^2 g^8 H^4\le 10^{-6}.
+\end{equation}
+This holds uniformly for large $L$. In fact
+$|\alpha_{i,q}|H^4\le\delta_i$ implies
+$|\alpha_{i,q}|\min(x,H)^5\le\delta_i x$ on the whole
+half-line. The later changes together have absolute sum
+$O_*(L^4g^8)$ everywhere.
+
+\paragraph{Returning to the physical history.}
+Compute each earlier coefficient from the actual incoming
+laws, then use the exact joint integral of
+Proposition~\ref{prop:stationary-reserve}. With
+$H_j(x)=\log\mathbb E_x\exp(\sum_{i<j}z_iD_i)$ the change
+in the relative pin log is $H_j(0)-H_j(x)$. In particular
+the sign in \eqref{eq:stationary-feedback} is negative.
+All tails here are estimated for real fields.
+
+The first collective retention is still needed. If a first
+plaquette exceeds a fixed small $c_0$ in unscaled energy,
+$S+T_1\ge c_0/35.75$ as after \eqref{eq:regen-source}.
+The common reserve \eqref{eq:stationary-reserve} leaves at
+least $.0000095$ of the original action in the exponent.
+The product of all peak bounds together with the inverse
+Wilson partition function costs $\exp(O(L^4\log\beta))$
+since the total number of links over all levels is $O(L^4)$.
+The penalty wins uniformly. If derivatives of the solved
+peak are taken here, even a fixed polynomial loss in $\beta$
+is harmless. Otherwise, on the region with all first energies
+at most $c_0$, the retentions vanish for $c_0$ sufficiently
+small and the argument using \eqref{eq:regen-source} applies
+unchanged. For any prescribed power one can discard first
+energies $X_{1,q}>K'\log L$ by taking a sufficiently large
+fixed $K'$. This uses the sum over sets of exceeding faces
+there and the polynomial pin comparison in \eqref{eq:growing-pin}.
+On the remaining set the first exponential is bounded as
+well. Thus \eqref{eq:growing-tail} permits removal of $H$ in
+the linear moments for earlier insertions. The solved link
+is later than every insertion.
+
+Put $\alpha_{1,q}=[x^5]a^0_{1,q}$ at the actual volume.
+On the thermal set use the first-step estimate before
+\eqref{eq:regen-conditional}. Expanding the exponential and
+then its log under the normalized conditional law gives
+\[
+ H_j(x)=\sum_{i<j} z_i\sum_{q\in A_i}
+       \alpha_{i,q}\mathbb E_x X_{i,q}^5
+   +z_1\sum_{q\in A_1}\rho_q(x)+\rho'(x),
+\]
+where $\rho_q=O_*(g^{10}+L^{-24})$ depends only on that face
+and the physical pin, and $\rho'=O_*(L^8g^{16})$.
+Indeed the thermal sum of the absolute changes is
+$O_*(L^4g^8)$ and the exponential error is quadratic there.
+One can define $\rho_q$ using just the single-face thermal
+test in the physical expectation. The discarded indicators
+on the other faces then cost arbitrarily small polynomial
+errors by the same tails. The bounds include fixed derivatives
+on compact intervals by the solved kernel argument in
+Lemma~\ref{lem:growing-insert}. In particular no derivative
+of the positive part or of a cap with respect to the field
+is required.
+
+\paragraph{An error bound with all earlier changes.}
+After fourth subtraction or taking the fifth coefficient,
+division by $g^8$ and summing the first-label differences,
+the two remainders cost at most
+\begin{equation}\label{eq:growing-first}
+ O_*\left(L^{1/8}
+     [L^4(g^2+L^{-24}g^{-8})+L^{12}g^8]\right)
+       =O_*(L^{-3/8}).
+\end{equation}
+Indeed a toggle changes just one summand in the first
+remainder. The quadratic remainder can be charged at every
+label. At the first level the replacement
+$g^{-8}\alpha_{1,q}=c_{1,q}+O_*(L^{-20}g^{-8})$
+costs $O_*(L^{-4/5})$ against the leading row. The first
+mask enters that row directly. At subsequent levels it acts
+only on the measured coefficients. Their scaled norms
+$\|g^{-8}\alpha_i\|_i$ are bounded by the induction hypothesis
+and \eqref{eq:stationary-decay}. Thus
+\eqref{eq:growing-insert} costs at most $O_*(L^{-13/32})$
+in total, using $j=O(\lambda)$. More explicitly, for each
+earlier face multiply its own weighted sum of toggle errors
+by the insertion error for that face, using
+$w_{1a,jp}\le w_{1a,iq}w_{iq,jp}$. This works with the
+supremum inside the sum. There is no second factor of the
+volume on the insertion error.
+
+It follows for every $j$ in the window, while the bootstrap
+holds at all earlier indices, that
+\begin{equation}\label{eq:growing-renewal}
+ E_j\le C\lambda^m L^{-3/8}
+      +\sum_{i=2}^{j-1} A B^{j-1-i}E_i,\qquad
+ A=\frac{24}{65536},\quad B=\frac{1}{65536}.
+\end{equation}
+Indeed the remaining terms are exactly the earlier coefficient
+errors with kernel $b_{iq,jp}^{10}$, using
+\eqref{eq:stationary-row}. Before summing over earlier faces,
+one can keep the individual value and toggle bounds as separate
+nonnegative entries, with weight one for the value. This gives
+the finite-array comparison used below in Lean.
+
+\paragraph{Closing the induction.}
+The cost of scaling the local error by $48^{j-2}$ is at most
+$\Delta_L=C\lambda^m L^{-1/40}$ since
+$48^5\le2^{28}$ and $N^{16}\le L$ give $48^j\le L^{7/20}$.
+The total scaled row has mass at most
+\[
+ \sum_{k\ge1}48^k A B^{k-1}=\frac{72}{4093}.
+\]
+Thus once $\Delta_L\le4021/4093$ every scaled error is
+at most $(4093/4021)\Delta_L\le1$, by strong induction
+starting with the empty sum at $j=2$. This proves
+\eqref{eq:growing-response} and closes \eqref{eq:growing-cap}
+also at the last level.
+
+For the profile, the preceding calculation gives the same
+local error plus the earlier coefficient errors propagated
+by the leading rows and multiplied by $x^5$. After scaling,
+the latter sum costs at most
+$O_*((4093/4021)\Delta_L)$, including fixed derivatives.
+Finally $K\log L\le H$ eventually, so the inserted profile
+has the asserted estimate as well.
+\end{proof}
+
+\clearpage
+\subsection{What the estimate controls}\label{sec:growing-scope}
+
+In particular \eqref{eq:stationary-uniform} holds with a
+right side tending to zero. At any admissible depth tending
+to infinity even the scaled centered fifth coefficient
+$48^{j-2}g^{-8}\alpha_j$ tends to zero in the stated norm,
+by \eqref{eq:stationary-decay}. The error need not be small
+relative to the much faster geometric leading term. A single
+marked plaquette already produces the nonzero signal before
+\eqref{eq:stationary-price}. The argument covers that test
+and arbitrary sets of simultaneous interventions.
+
+\paragraph{Why these scales fit together.}
+Write $N\le L^\eta$ and $D=L^\gamma$. Three costs determine
+the choice in this proof. The first is the total insertion
+error. The second is the translation in the presence of the
+periods. The third is the multiplication of the first thermal
+error by the inverse allowance. Their respective tests are
+\[
+  \frac{33}{8}-10\gamma\le-\frac38,\qquad
+  \eta+2\gamma<1,\qquad
+  \eta\log_2 48<\frac38.
+\]
+For $\eta=1/16$ the first two permit
+$9/20\le\gamma<15/32$. The choice $29/64$ is inside this
+interval. With a pointwise estimate in place of
+\eqref{eq:growing-fourth} the second test would read
+$2\eta+2\gamma<1$, requiring $\gamma<7/16$ and leaving no
+overlap. These tests describe the losses in this argument.
+They give no upper bound on the depths allowed by the law
+itself.
+
+\paragraph{Verification.}
+In \ymlean{MaxwellAveragedFourth}, \path{translated_fourth}
+and \path{ordered_fourth} verify the critical estimate for the
+linearized ordered lattice paths, using \path{ordered_decomposition}
+for the accumulated potential. In \ymlean{WilsonGrowingDepth},
+\path{Pin.normal_equation}, \path{Pin.translate_integral}
+and \path{Pin.pin_lower} check the square completion, translated
+integral and a moment lower bound. The real scalar estimate
+\path{tenth_error} and the complex estimate
+\path{fifth_insertion} separate the tenth power and Cauchy
+steps. The latter takes the disk bound as input.
+\path{stencil_loss}, \path{translation_rate} and
+\path{insertion_rate} check the spatial and scale factors.
+\path{HistoryRows.growing} proves the finite weighted
+induction from direct row, distance and local comparison
+hypotheses. Its index is $j-2$.
+\path{measured_clip} applies the cap test to the measured
+difference of two compact laws.
+The vacuum estimates, symbol comparison, passage from the
+actual normalized kernels to the translated disk, and derivation
+of the local error are analytic arguments.
+
+\paragraph{Physical scope.}
+The largest allowed blocking factor is only $L^{1/16}$.
+In units where the original box has side one, the corresponding
+spacing is at most $L^{-15/16}$. The theorem tracks a difference
+from the physical law, at fixed bare kernel calibration. It
+does not control the physical source at growing depth, mixed
+supports, a running kinetic coefficient or a trajectory into the
+strong-coupling interval. A nontrivial continuum field and a
+mass gap in physical units remain open.
 
 \end{document}

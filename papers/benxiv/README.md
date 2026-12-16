@@ -612,8 +612,18 @@ with factor 25/65536 after summing all paths through intermediate
 scales. This takes large volume at each fixed depth. The
 [verification map](goertzel_ym.pdf#page=1127) separates
 [Lean results](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#stationary-source-and-centered-response)
-from the analytic passage to the limit. Uniform errors at growing
-depth and control of the unmodified law remain open.
+from the analytic passage to the limit.
+
+[Appendix Q](goertzel_ym.pdf#page=1128) controls the centered
+response while the depth grows with the fine side L. For
+2^(16j) ≤ L on compatible tori the scaled error in (1399)
+vanishes uniformly in all earlier marks and strengths.
+The [weighted induction](goertzel_ym.pdf#page=1135) uses the
+three-dimensional pin and a fourth-norm estimate on ordered paths.
+The [Lean verification](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#centered-response-at-growing-depth)
+covers these estimates under the stated analytic comparison
+hypotheses. The unmodified physical trajectory and entry into
+strong coupling remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It

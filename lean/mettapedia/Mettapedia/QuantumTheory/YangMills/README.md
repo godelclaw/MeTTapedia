@@ -282,8 +282,30 @@ the [centered thermal price](../../../../../papers/benxiv/goertzel_ym.pdf#page=1
 relative to the first price has limsup at most
 (.00396/.00382)(24/65536)(25/65536)^(j−2).
 The bound concerns one plaquette coordinate with earlier changes
-summed using a polynomial spatial moment. Control of the physical
-source, other operators and errors at growing depth is open.
+summed using a polynomial spatial moment.
+
+### Centered response at growing depth
+
+[Theorem 83](../../../../../papers/benxiv/goertzel_ym.pdf#page=1128)
+bounds the finite-volume error in the centered fifth coefficient
+after division by g⁸ and multiplication by 48^(j−2).
+It is O(L^(−1/40) times a fixed power of log L), uniformly for
+2 ≤ j, 2^j dividing L and 2^(16j) ≤ L, with L^(9/2) ≤ β ≤ L^(24/5).
+The same estimate covers the thermal profiles and their fixed
+derivatives on compact intervals.
+
+- [MaxwellAveragedFourth](MaxwellAveragedFourth.lean) bounds the
+  counting fourth norm of the iterated ordered path derivative by
+  1 + 16j times the input norm. It keeps both endpoint connectors.
+- [WilsonGrowingDepth](WilsonGrowingDepth.lean) checks Gaussian
+  translation at a pin, the weighted Cauchy estimate from disk
+  bounds and the finite induction from the local comparison.
+  The sum of the scaled direct rows is at most 72/4093.
+  The linear cap is inactive under the proved coefficient test.
+- The [compact comparison](../../../../../papers/benxiv/goertzel_ym.pdf#page=1130)
+  and its application to the measured laws are analytic. The
+  physical source at growing depth, mixed supports and the
+  running coupling remain open.
 
 ### Relation to the physical box test
 
