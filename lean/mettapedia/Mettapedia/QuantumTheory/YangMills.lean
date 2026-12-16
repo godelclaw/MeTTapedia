@@ -292,6 +292,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonKernelBadPatterns
 import Mettapedia.QuantumTheory.YangMills.WilsonKernelSourcedCore
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreTail
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedCurvatureForce
+import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedFourth
 import Mettapedia.QuantumTheory.YangMills.WilsonRegionalScoreCurvature
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryLocalConfinement
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryRegionalAllocation
@@ -410,4 +411,5 @@ import Mettapedia.QuantumTheory.YangMills.WilsonSharedDefect
 import Mettapedia.QuantumTheory.YangMills.WilsonRegeneratedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonStationarySource
 import Mettapedia.QuantumTheory.YangMills.WilsonStationaryExtraction
+import Mettapedia.QuantumTheory.YangMills.WilsonGrowingDepth
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
