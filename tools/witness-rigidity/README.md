@@ -1113,7 +1113,7 @@ See `Filtration.rank_weight`, `Pivot.stability`, `Vanishes.stability_iff` and `D
 
 ### A family attaining every step
 
-Exchange r coordinates of D for r new coordinates to form T. Use X(D) − X(T) and change signs by parity for the order formulation. The two faces each have M points and meet in M/2ʳ points. Their intersection disappears. For r ≥ 2 the remaining points still include an edge along **every coordinate outside D ∩ T**. An affine equation valid on the support must have zero slope in each such direction. The affine dimension is exactly m+r. This construction works for every d,m ≥ r. See `LocalMoments.sharp_scale`. The construction uses signs, leaving open which higher steps can be attained by indicators.
+Exchange r coordinates of D for r new coordinates to form T. Use X(D) − X(T) and change signs by parity for the order formulation. The two faces each have M points and meet in M/2ʳ points. Their intersection disappears. For r ≥ 2 the remaining points still include an edge along **every coordinate outside D ∩ T**. An affine equation valid on the support must have zero slope in each such direction. The affine dimension is exactly m+r. This construction works for every d,m ≥ r. See `LocalMoments.sharp_scale`. [Boolean indicators attain precisely the first three steps](nonlinear/boolean). From 15/8 onward the inequality is strict for indicators at the corresponding rank. See `BoundaryRank.strict` and `BoundaryRank.boolean_projection`.
 
 ### Proof of the general inequality
 
