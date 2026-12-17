@@ -588,6 +588,33 @@ The stronger induction (`Least.rigid`) requires all live outcomes and any chosen
 
     ((a ∨ x) ∧ (b ∨ y) ∧ c) ∨ ((d ∨ u) ∧ (e ∨ v) ∧ (¬d ∨ ¬e))
 
+### How much sharing can extra occurrences buy?
+
+Retain T and q from the preceding section. With budgets of n outside occurrences and m distinct outside variables, equality in the block bound requires
+
+    n ≥ c+q,    m ≥ c+1,    n+m ≥ 2(c+q).
+
+The third inequality is `Induces.exchange`. For each c ≥ 2 and 1 ≤ q ≤ ⌊c/2⌋ there is **one fixed branching tree** attaining all three bounds jointly, in the sense that every feasible pair of budgets works on it (`tradeoff`, `joint_region`). The sufficiency claim concerns this family. Necessity holds on every tree.
+
+Take an OR of q AND-pairs and c−2q singletons. Give a singleton one selector. Use at least one pair of the first type and choose the type separately for every other pair.
+
+| Two block leaves x,y | Outside occurrences | Distinct bits | Available outcomes |
+|---|---:|---:|---|
+| (a ∨ x) ∧ (b ∨ y) ∧ d | 3 | 3 | 0, x, y, x ∧ y, 1 |
+| (a ∨ x) ∧ (b ∨ y) ∧ (¬a ∨ ¬b) | 4 | 2 | 0, x, y, x ∧ y |
+
+Each exchange saves one distinct bit and costs one occurrence. One direct guard anywhere supplies the constant one for the whole formula.
+
+**The rank behind the tradeoff.** Collapse each maximal subtree with no block leaves to one binary control, its output. Pick any set of outside rows hitting every outcome. On these rows the control vectors have affine dimension at least c+q over **every field** (`Controls.rank`). This can exceed the number of input variables, because a control may be a nonlinear function of several variables.
+
+The same triangular certificate works in all fields. List row pairs and controls so that pair i agrees on all earlier controls and differs on control i. The matrix of differences has diagonal entries ±1 and zeros below the diagonal. Such a list of length c+q always exists.
+
+* More than 2ᵏ distinct outcomes suffice for k+1 pairs. Pick a separating control, then recurse on the larger side (`many_probes`).
+* At a fork test one child on all rows, then test the other on rows where the first child keeps all its block leaves alive. All controls in the first child are fixed there, and every live outcome and the required neutral outcome of the second remain available. Thus the two lengths add. If an absorber is required, test a child supplying it first. It supplies both constants and all live outcomes, so the first rule supplies an extra pair when the two fees vanish.
+* On an edge with a new control, first consider its neutral slice. If a required constant cannot be seen in that slice, use the new control as the first test with a witness of that constant. The remaining probes fit inside the slice.
+
+This is why counting distinct residual functions alone misses the extra cost. No two selected controls can be the same bit, even up to negation. With g control occurrences there are at most n−g compound ones. Thus the certificate length is at most g and at most m+n−g. Adding these inequalities gives the result. In Lean, `Wired` permits dependence among the m source bits and `Wire.sides` reduces the condition to one literal or a constant per occurrence.
+
 ### Which weights work?
 
 For c ≥ 3 the same method gives an exact inverse theorem for the two prices. Suppose every code must have a witness costing at most P ones, and also a witness costing at most Q zeros. These witnesses can differ. `DeMorgan.thresholds_iff` says such a tree exists exactly in this region, where s = min(P,Q).
@@ -944,6 +971,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_priority_degree.py` tests all 43,008 combinations of allowed monomials and nested downward sets on three variables. Of these 19,360 are realizable. It also checks all 4,096 signed substitutions from a four-bit residue test and all 32,768 from the five-bit boundary example into three variables, giving 38 and 128 distinct relations respectively.
 * `python3 -B check_mixed.py` enumerates all domains reachable from the cube by intersecting homogeneous binary and ternary equations through six variables. Translation by a common solution suffices, and one violated equation per step suffices. The exact maxima for n = 0,…,6 are 0,1,2,4,5,7,9. At n = 6 there are 77,613 domains. A separate construction evaluates the actual seven-bit constraints on all their chain witnesses through n = 128.
 * `python3 -B check_block_trees.py` compares the charge rule with an independent search over available constants on every ordered branching tree through eight leaves. It also checks the two mixed examples and rectangle closure for 2,883 selections across 145 assemblies and demands through three leaves, modulo outside order and signs.
+* `python3 -B check_block_tradeoff.py` tests 55 boundary constructions through ten block leaves, with 161,304 source assignments and affine ranks in characteristics 2, 3 and 5. Splitting a guard and tying inputs with either sign gives 268 tight cases with two identifications. All 672 further ties tried where the information bound still permits equality lose outcomes.
 
 ## Context and attribution
 
@@ -956,7 +984,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockSharing
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
