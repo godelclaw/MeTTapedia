@@ -1,0 +1,96 @@
+# Signed faces and shifted parity on seven sites
+
+Write χₙ = X₁⋯Xₙ and P(z) = ∏ᵢ(1+zᵢXᵢ), with z ∈ {0,1,−1}ⁿ. Count distinct words z. The coefficients in a linear combination are arbitrary rationals. A **legal shift** in this calculation is any rational outside {−3,−1,1,3}, including zero.
+
+## Result
+
+**At least 36 words are needed for χ₇ + c at every legal shift.** The calculation recomputes the six-site minimum from first principles. It leaves attainment at 36 and the four excluded shifts open here.
+
+There are exactly **600,240** size-23 supports on six sites for legal shifts, in 50 orbits. Of these, 52,320 work for every shift. The others have unique shifts, with 187,560 for each of ±5, 80,640 for each of ±7, and 5,760 for each of ±9. The [50 representatives with coefficients](orbits.txt) encode the whole list.
+
+This is an exhaustive computer-assisted argument. The enumeration is C++ and the final rational check is Python. Both are separate from the [Lean development](..).
+
+## Reproduce
+
+Use a C++17 compiler with unsigned 128-bit integers and Python 3.10 or later. Run in this directory with assertions enabled.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic catalogue.cpp -o catalogue
+./catalogue > six.txt
+g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic verify.cpp -o verify
+./verify < orbits.txt > expanded.txt
+cmp six.txt expanded.txt
+python3 -B pairs.py six.txt
+sha256sum six.txt
+```
+
+The SHA-256 of `six.txt` with LF newlines is `0642494a87cd197f5f1c39fc4dd9ee21e5dff259df8397e1069139ec84f557b0`.
+
+For a quick check, run just `verify.cpp` on `orbits.txt`. It checks the identities, ranks and pair obstruction and expands the catalogue. Completeness requires the search in `catalogue.cpp`. The two programs produce byte-identical lists. The Python calculation independently recovers the coefficients from the unweighted list.
+
+Each line lists a set of 23 integers in increasing order. Read each integer in base three with six digits, least significant digit first. Digits 0,1,2 encode 0,+1,−1. Rows are sorted lexicographically by the integer tuples. Progress and counts go to standard error. The intermediate number of span tests can vary with the choice of orbit representatives.
+
+## A deletion law
+
+Apply the linear functional Lₐ(1) = −a, Lₐ(Xᵢ) = 1 at one site, where a is 0,1 or −1. The target χₙ + c becomes χₙ₋₁ − ac. A word with digit zᵢ becomes its projection multiplied by zᵢ − a. In particular the words avoiding a at this site must project to a spanning family for a legal shift. Projections may repeat or coefficients may cancel.
+
+If the preceding minimum is m, all three deletions have length at least m, counted with multiplicity. Their lengths sum to twice the number N of words. Consequently N ≥ ⌈3m/2⌉. Deleting a most frequent symbol at each site leaves at most ⌊2N/3⌋ entries.
+
+| Sites | Sizes searched | Spanning sets by size, for at least one legal shift |
+| ---: | --- | --- |
+| 3 | 0 through 6 | 5 gives 2, 6 gives 624 |
+| 4 | 8 through 10 | 9 gives 690, 10 gives 147,432 |
+| 5 | 14 through 15 | 14 gives 1,360, 15 gives 630,800 |
+| 6 | 21 through 23 | 23 gives 600,240 |
+
+Missing sizes in the search interval give zero. Each row also excludes all smaller sizes by induction. At three sites all subsets through size six are tried directly.
+
+## Why the enumeration covers every support
+
+At four, five and six sites the longest required most-frequent-symbol deletion has length 6, 10 and 15, respectively. These are one above the preceding minima 5, 9 and 14. So it suffices to keep the preceding spanning **sets** through one extra word and the minimum sets with one word duplicated. At six sites a 23-set can have no 14-word deletion at a particular site. Keeping only tight deletions there would leave a gap.
+
+1. Choose a site and a symbol with globally largest frequency. Move them to the first site with symbol 0 or +1. Signed permutations of the other sites take this deletion to one catalogue representative. These operations preserve the family since a sign change negates the shift after normalizing the leading coefficient. Try every lift to the two nondeleted symbols. A duplicated word must use both.
+2. Suppose k deletions have been chosen. The known set consists exactly of the words whose first k symbols differ somewhere from the chosen prefix p. For the next symbol b, project the known words avoiding b. The resulting multiset must agree **exactly** with the part of a catalogue row outside prefix p. The remaining entries of that row have prefix p. Lift just those entries, in every possible way, to symbols other than b. This gives the invariant for k+1.
+3. At the end only the one word p can be missing. Complete to N if possible, check the frequencies and test the rational span. Restore whole orbits of successful supports.
+
+The frequency checks keep ties. The number of unseen words cannot exceed the number of completions of p. After choosing b, the digit counts contributed at later sites by the new entries are fixed before lifting. The code rejects overflows of the global maximum. It also checks that later deletions could match a catalogue row. A missing hash excludes a match, and a hash collision merely allows an extra candidate. The actual joins compare multisets.
+
+## Why modular elimination is exact
+
+Use the multilinear monomial basis. A word with t nonzero symbols has Euclidean norm 2^(t/2). At most 15 columns through five sites give total t ≤ 75. At six sites each symbol occurs at most N−14 ≤ 9 times in each position. The total t over the chosen columns is therefore at most 6·18 = 108.
+
+Consider the ranks after adjoining 1, χ, or χ plus one of the four excluded shifts, including the test with both 1 and χ. Every relevant minor has absolute value at most √10 · 2⁵⁴ by Hadamard, strictly below 2⁶¹−1. The code checks this Mersenne prime by Lucas–Lehmer. All those ranks are preserved modulo the prime.
+
+Eliminate proper nonconstant monomials first, then the top monomial. A top pivot gives χ plus some constant after normalization. A pure constant residual makes every shift possible. Otherwise the shift is unique and must be tested against the four exceptions. These conditions are precisely rank comparisons of the kinds above.
+
+## From two projections to a contradiction
+
+At seven sites 2N ≥ 3·23. At N = 35 every column must have counts 12,12,11, giving two length-23 deletions. Their projections must be distinct within each deletion, since any collision leaves at most 22 distinct words. They are linearly independent for the same minimality reason. Thus their coefficients are unique for a specified target.
+
+Let a,b be the two symbols of frequency 12 and h the remaining symbol. Use U for the deletion of a and V for the deletion of b. All 11 h-words give distinct common projections. Each such common word w must satisfy
+
+    (h−b) λᵁ_w(−ac) = (h−a) λⱽ_w(−bc),
+
+where λᵁ(t) represents χ₆+t in U and likewise for V. Indeed both coefficients arise from the same original coefficient by multiplication by h−a and h−b, respectively. Extra common projections can occur and need not satisfy this identity.
+
+The Python check solves for the possible shifts and coefficients by rational elimination on all 64 sign assignments, independently of the monomial rank test. It checks each solution by substitution. A support admits either one shift or all shifts with affine coefficients. Under a signed permutation with parity factor s = ±1, a coefficient p+qt becomes sp+qt on the transformed word, and a fixed allowed shift t becomes st.
+
+It suffices to take one orbit representative for U and every labelled V, keeping ordered pairs. Reversing the deleted site's sign and choosing the order of the deletions reduce (a,b) to (−1,1) and (−1,0). Discard intersections smaller than 11. For each remaining pair, first impose any forced shifts, then count identities in c plus the largest multiplicity of a common legal rational root of the other equations.
+
+There are 50 · 600,240 ordered pairs after symmetry reduction. The intersection filter leaves 131,259. Testing the two ratios gives 262,518 cases. The maximum numbers of compatible words are **10 and 9** for (−1,1) and (−1,0) respectively. With c = 0 they are **9 and 8**. Both cases fall short of 11.
+
+## A shorter certificate for the pair test
+
+Each row of `orbits.txt` begins with the shift and continues with 23 pairs of integers giving the word and **16 times** its coefficient. To reconstruct this file, take the lexicographically first support of each orbit in the order printed by `pairs.py`, use `solve` on that row and choose shift zero when it is free.
+
+`verify.cpp` checks the claimed identity on all 64 inputs. After dropping the constant word if present, it checks that the remaining columns are independent even with their constant coefficients removed. It suffices to find full column rank modulo 1009. Thus all nonconstant word coefficients are fixed independently of the shift. A constant word lets the shift vary freely. Its absence fixes the shift.
+
+Now relax the matching test. Count the constant word as an automatic match whenever common, and ignore all shift compatibility requirements. At every other common word, require the coefficients to be negatives for (−1,1) or in ratio two to one for (−1,0). Enumerate all 720 permutations and 64 sign patterns to expand the right supports. Even the relaxed maxima are **10 and 9**. Restricting to the supports with the constant word gives relaxed maxima **9 and 9**. This second check uses only small integer computations.
+
+## What the literature supplies at shift zero
+
+On the sign cube each P(z) is 2ᵗ times the indicator of a face. Faces may overlap and carry arbitrary signed weights. This is the mixed-literal dictionary of [Basu, Bhatnagar, Gopalan and Lipton, §6, Definition 6.3 and Theorem 6.5](https://arxiv.org/pdf/math/0702773#page=16) ([journal version](https://doi.org/10.1007/s00037-008-0244-2)). Even sign representation obeys their (3/2)ⁿ lower bound. At seven sites the displayed bound rounds up to 18. Retaining integer rounding at each induction step, beginning at two, gives 2,3,5,8,12,18,27. The proof uses the two restrictions and their difference. Equality to parity lets us use the full projected targets as above.
+
+The 2ⁿ bound for a single choice of literal orientation does not transfer. Nor does a partition into monochromatic faces. Already on two sites χ₂ = −1 + 2[++] + 2[−−] uses three overlapping faces. A partition into constant faces would require four singletons.
+
+The [six-site discussion](https://opengoat.com/c/pnp/t/60e811ed83389019610b26fc62c68c9b05822d703b60eecbee7611f7a374bc2e) includes Nithuya's tight-deletion method and small counts. The [seven-site question](https://opengoat.com/c/pnp/t/41b74bf04ce1ef622e53f5925c67f2441f66765811487ee94dcc18b600f8fb2f) asks how to go beyond the resulting count bound. This calculation recomputes the smaller levels, keeps the full extra layer of projection multisets and tests the actual coefficients of pairs of minimum supports.
