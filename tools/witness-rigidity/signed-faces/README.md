@@ -179,3 +179,28 @@ do
 done
 leanchecker --fresh --verbose DistinctFive'
 ```
+
+## Reduction to four-site equality
+
+The six-site floor can be proved with a smaller finite input still. [FourToSix.lean](FourToSix.lean) gives `SignedFaces.Five.floor_of_four` from two predicates on **nine distinct four-site words** in [FourProfiles.lean](FourProfiles.lean). Neither five-site data nor six-site data occur in these hypotheses. Lean already proves that nine is a lower bound. It also checks the implication from the two four-site predicates to both five-site predicates.
+
+For a full word define its score to be its coefficient times the product of its signs. The scores sum to one by the top monomial equation. The first predicate says that the full scores are equal, on four or eight full words. With eight, the remaining word is constant. With four, the non-full words show both signs in at least two columns. The second predicate gives additional zero-shift information in the four-full case, including balance, no triples, and constraints on the lower pairs of words.
+
+* At five sites, equality forces frequencies 5,5,4 in every column. Each optimal contraction gives nine distinct words. [FullScore.lean](FullScore.lean) compares their scores. A neutral contraction preserves a full score and a signed one doubles it on surviving full words. A row missing only the contracted site would have opposite scores in the two signed contractions. Thus when both are optimal, no such row exists and each sees four full rows. If the neutral contraction is optimal, four original full words are impossible. Doubling a quarter is too large, so those words would all have to agree in every column. In all cases there are eight full words of score 1/8.
+* [FiveColumns.lean](FiveColumns.lean) rules out a row of width four. Delete its sign at an active site. If that sign is not optimal, the neutral deletion is optimal and turns it into a forbidden triple alongside eight full words. Otherwise two surviving columns each show both low signs. At least one of these columns was active on the deleted word, giving three non-full rows with signs there. Eight full rows leave room for only two.
+* At shift zero [ZeroColumns.lean](ZeroColumns.lean) proves orthogonality using the four-site balance and shows that the remaining words have width at most two. [ZeroPairs.lean](ZeroPairs.lean) proves that each doubleton support has a pair of rows and that different such supports are disjoint. Two pairs use four sites. With no constant the two other rows must be opposite singletons on the fifth site. Contracting within one pair leaves the other pair with equal coefficients and the two singleton coefficients differing by one sign. In the first-moment equation at that fifth site, all eight full contributions of magnitude 1/8 must therefore agree in sign. This supplies the final factorization in the five-site hypothesis.
+
+The no-constant premise matters. In the four-site set encoded by `0 4 8 36 40 44 72 77 79`, the opposite pair 36,72 has coefficients −1/2 and 1/2 at shift zero. The proof uses a different contraction where the constant is absent.
+
+### Reproduce the four-site check
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic catalogue.cpp -o catalogue
+./catalogue --four > four.txt
+python3 -B five.py four.txt --four
+sha256sum four.txt
+```
+
+All **690 labelled sets** are checked by exact rational elimination at the 16 sign inputs. There are 13 orbits under the signed permutations. The 482 sets allowing arbitrary shift include both eight-full sets. The other 208 sets have a unique shift of magnitude five. The SHA-256 is `c347d07fceca96be775641789553e356fc4711bc5af83eee6107baedc000f52c`. The unformalized completeness step now ends with the lifts from three to four sites. The equality checks and completeness of that search remain separate from the kernel-checked reduction.
+
+To check the additional Lean sources, extend the previous file list after `DistinctFive` with `FourProfiles FullScore FiveColumns ZeroColumns ZeroPairs FourToSix`, then use `leanchecker --fresh --verbose FourToSix`.

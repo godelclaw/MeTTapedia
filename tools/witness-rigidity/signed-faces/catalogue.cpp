@@ -395,8 +395,9 @@ struct Search {
 
 int main(int argc, char **argv) {
     const bool five = argc == 2 && string(argv[1]) == "--five";
-    if (argc != 1 && !five) {
-        cerr << "usage: catalogue [--five]\n";
+    const bool four = argc == 2 && string(argv[1]) == "--four";
+    if (argc != 1 && !five && !four) {
+        cerr << "usage: catalogue [--four|--five]\n";
         return 2;
     }
     // Lucas-Lehmer check for the Mersenne prime with prime exponent 61.
@@ -406,10 +407,10 @@ int main(int argc, char **argv) {
     assert(x == 0);
     Family supports = base3();
     describe(supports);
-    for (int n = 3; n <= (five ? 5 : 6); ++n) {
+    for (int n = 3; n <= (four ? 4 : five ? 5 : 6); ++n) {
         if (n > 3) {
             Search search(n, supports);
-            for (int k = (3 * floor_size[n - 1] + 1) / 2; k <= floor_size[n] + int(!five && n < 6);
+            for (int k = (3 * floor_size[n - 1] + 1) / 2; k <= floor_size[n] + int(!four && !five && n < 6);
                  ++k)
                 search.run(k);
             supports = move(search.solutions);
