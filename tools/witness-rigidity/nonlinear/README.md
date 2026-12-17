@@ -180,6 +180,10 @@ Record just two additional trits $\theta-t_a\sum_{j\text{ in class }a}p_j$. When
 
 Run `python3 -B shared.py` here for independent checks. It tests every input and witness through three sites, the four-letter identity on a basis of quadratics, and all proportional test matrices through six sites. At four sites the augmented matrix can have rank three. This only tests the linear algebra. Realizing such a matrix by an exact projection is a separate question. From `lean/mettapedia` run `lake env python3 -B ../../tools/witness-rigidity/replay.py LiftAudit` for the kernel replay.
 
+### When the scalar may depend on the letters
+
+The [six-mark construction](correction) shows that the preceding local bound breaks down even with a binary scalar. A single shared bit repairs all doubles on any number of six-site blocks, with five storage trits per block. A second mode covers every valid mask of weight at most $n$ on $12672n$ sites with $11616n+2$ trits overall. Soundness holds for every input. Some dense valid inputs are necessarily missed. See `Hexagon.savings`.
+
 ## How many output values are needed?
 
 A single sound quadratic system accepts at most $6^m$ legal inputs, with a unique extremizer. The [signed count](energy) bounds the number of legal outputs of any separating quadratic map below by $(49/36)^m$ and prices the mixed terms in a projection.
