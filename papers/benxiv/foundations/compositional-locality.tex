@@ -799,6 +799,160 @@ The necessity statement \path{Mirror.unavoidable} in
 \path{LocalMirrorRead} applies also to odd $m$. No geometric
 supply of these two specific discs in a general sphere is assumed.
 
+\subsection{Three interleaved paths of unbounded width}
+\label{sec:helix}
+
+How far can we get with a one-dimensional word when the map itself
+has no bounded treewidth? Take three paths, called rails, of $n$
+steps each. Join their starting vertices in a triangle, and do the
+same at their ends. Between each rail and the next, triangulate
+the strip by advancing one of its two sides at a time. Write 0 for
+the first side and 1 for the second. Each step fills in a triangle
+with the previous cross edge and creates the next cross edge.
+The three discs joined along the rails make an annulus and the two
+triangles close the sphere.
+
+In the cubic dual, mark the edges crossing the rails. They match
+all but the two end triangles. The remainder is three paths of
+length $2n+1$ between those triangles, so we have a legal state
+of rank two. There are $6n+2$ cubic vertices. We seek a completion
+that can change the whole matching.
+
+\paragraph{Recognition.}
+Fix $2\le d<n$. In each strip let $h(i)$ be the opposite index at
+which the first side advances from $i$ to $i+1$. Suppose the first
+fan spans at least $d+1$ steps, each row strictly between the ends
+has at most two opposite neighbours, and the final row has at most
+$d+2$. Then $h(d)=0$, subsequent increments are at most one, and
+$h(n-1)\ge n-d-1$. There is no slack. Thus
+\[
+           h(i)=\max(0,i-d),\qquad
+           0^{d+1}(10)^{n-d-1}1^{d+1}
+\]
+gives the heights and the whole strip. This argument uses only
+neighbour counts on the specified rails.
+
+\paragraph{Why width grows.}
+When $n\ge d^2$, put row $i$ of a $d$ by $d$ grid on rail
+$-i\bmod 3$ at indices $id,\ldots,id+d-1$. Consecutive rows
+meet down each column since a height difference $d$ gives a cross
+edge. The rows use disjoint index intervals. In any rooted tree
+decomposition a row together with a column meets a connected set
+of bags. Any two such crosses intersect. Choose the cross whose
+highest bag lies deepest. That bag meets every cross, since the two
+highest bags are both ancestors of a common bag and the connecting
+path stays in the corresponding subtree. The chosen bag meets every
+row or every column, so contains at least $d$ vertices. This is the
+usual grid argument, formalized in \path{Helix.wide}.
+
+\paragraph{A word that folds around the sphere.}
+Put $\ell=2d+1$, $\sigma=(0\,1\,2)$ fixing 3. Colour site $i$ of
+rail $a=0,1,2$ by $v(a\ell+2i)$, where
+$v(z+\ell)=\sigma v(z)$. A rail edge has length two in this
+coordinate. Away from the fans a cross edge has length one, since
+$i=j+d$ or $j+d+1$. Thus every three consecutive letters must
+differ. The fan edges require just two further tests. With
+$r=2n\bmod\ell$, $s=\ell-r$, require
+\[
+ \begin{array}{ll}
+ v(0)=0,\quad v(t)\ne1 & (0\le t<\ell,\ t\text{ even}),\\
+ v(r)\ne3,\quad v(r+t)\ne v(r) & (0<t<\ell,\ t\text{ odd}).
+ \end{array}
+\]
+Indeed the north pin on the next rail has colour 1 relative to
+the first. At the south end, start at $2n$ and look forward by
+odd distances through $\ell$. The last comparison holds because
+$\sigma$ moves $v(r)$. These tests also explain why the same
+permutation must act on both members of a comparison.
+
+Here is the complete construction. Pick the row giving lengths
+$r=r_0+4u$, $s=s_0+4w$ with $u,w\ge0$. A dash requires $w=0$.
+Emit $X^u U Y^w V$ and repeat with the names rotated. The empty
+word is $\epsilon$.
+\[
+\begin{array}{cc|cc|cc|cc}
+r_0&s_0& \text{pair at }0 &\text{pair at }r & X & U & Y & V\\ \hline
+0&1&01&01&0132&\epsilon&0123&0\\
+0&3&02&02&0231&\epsilon&0231&023\\
+1&6&01&12&0123&0&1203&120320\\
+5&2&03&02&0321&03213&\text{--}&02\\
+1&4&01&12&0123&0&1203&1203\\
+2&1&03&21&0321&03&2103&2\\
+2&3&01&20&0123&01&2031&203\\
+3&2&01&03&0123&012&0312&03\\
+3&4&02&10&0231&023&1023&1023
+\end{array}
+\]
+The two lengths have opposite parity. Of the eight residue pairs
+modulo four, only $(1,2)$ splits, according as $s=2$ or $s\ge6$.
+To check a block append its outgoing pair. The first pair must
+match the incoming pair and every triple must have distinct
+letters. The repeats return to their own pair, $U$ reaches the
+second pair and $V$ reaches the rotated initial pair. For the fan
+tests write $b=v(r)$. In the first segment exclude 1 at even
+indices and $\sigma^{-1}b$ at indices of parity $r$. In the
+second segment restart the index at zero, exclude 1 at parity
+$r$ and exclude $b$ at odd indices. Repeats have even length, so
+these checks cover arbitrary $u,w$. Lean proves the construction
+and Micromath verifies the finite block rules.
+
+\paragraph{From faces to a matching.}
+A chart on a cubic rotation gives each dart its incident face's
+rail coordinate, constant around a face and adjacent across every
+edge. Name the colours by the four elements of $\mathbb F_2^2$.
+The sum of the incident names on an edge is nonzero and the three
+sums at a vertex add to zero. This gives a Tait colouring and
+therefore a terminal state. The chart and the reduction of positive
+deficiency are explicit in \path{LocalHelixSupply}. We have no
+theorem that an arbitrary pair of vacancies supplies these rails.
+
+\paragraph{Unequal spacing.}
+A stronger variant has a computer-assisted existence step.
+Use rail lengths $n_i$ and strip words
+\[
+      0^{d_i+1}(10)^{n_i-d_i-1}1^{e_i+1},\qquad
+      e_i=d_i+n_{i+1}-n_i,\quad
+      d_i,e_i\ge2,\quad n_i\ge d_i+2 .
+\]
+Indices are cyclic. For the marked edges to give the same legal
+start require all $n_i$ of the same parity. The colouring works
+without this requirement. On a circle of length
+$K=\sum_i(2d_i+1)$ put starts $A_i$ at successive distances
+$2d_i+1$. Then $B_i=A_i+2n_i$ have successive gaps $2e_i+1$.
+Use the word at $A_i+2t$ only for $0<t<n_i$. Give the six
+endpoints, or pins, their own colours. Indeed, at $K=17$ with
+$A=(0,5,10)$, $B=(5,10,15)$, forcing each pin to take its
+projected letter fails the cyclic word test.
+
+Each triple of pins must have distinct colours. A pin at $A_i$
+must avoid the letters one and two steps ahead and at all odd
+distances backwards strictly short of $A_{i-1}$. Reverse directions
+at $B_i$. This lists its interior neighbours. All interior edges
+still have length one or two. Lean proves the transfer from these
+word and pin conditions in \path{LocalHelixPins}.
+
+Sort the pins, allowing ties. Up to rotation the orders are
+$AAABBB$, $AABABB$, $AABBAB$ and $ABABAB$. Reduce any gap of at
+least 11 by four until it lies in $7,\ldots,10$. This preserves
+the odd gaps of at least five between successive pins of each
+type. For each reduced gap of at least seven starting at $x$, ask
+for two extra letters $c,d$ such that with $a,b$ at $x+3,x+4$,
+the four letters are distinct and $c,d$ obey the same respective
+exclusions as $a,b$. Insert $cdab$ just after $ab$. At distance
+at least three from both pins the exclusions repeat by parity.
+The inserted letters lie in this region of the enlarged gap.
+The old suffix keeps its exclusions and the ordered pair at the
+join is restored. This works independently in every such gap.
+
+The program \path{helix_spacing.cpp} fixes the first three pin
+colours by symmetry and tries ordered distinct colours for the
+other three. For each initial pair of letters it extends a word
+keeping the last two letters and checks the wrap. It reconstructs
+and checks ordinary words and words with all repeats inserted
+once for $4860,13671,13671,32472$ cases respectively. These
+$64\,674$ checks of reduced inputs are a separate computational
+part of the argument. They are unnecessary for equal spacing.
+
 \subsection{Joint routing in a prescribed part of the graph}
 
 Here is a separate way to use path interactions. Suppose we have

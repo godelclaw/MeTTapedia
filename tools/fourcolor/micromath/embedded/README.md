@@ -1399,3 +1399,40 @@ two to four rows (7, 13 and 22 candidate matchings per pole, one
 eligible in each case). It also plays both schedules on graphs with
 92, 164 and 524 vertices. Use the same four arguments as for the
 other local Boolean proofs.
+
+[local_helix.py](local_helix.py) proves the joins and colour exclusions
+for nine pairs of segments on three interleaved rails. The first
+circuit checks both repeating blocks and tails. The second checks
+that each repeat returns to the same ordered pair in four steps.
+The word before the first step and the two letters after the last
+step are part of the interface. Use the same four arguments as above.
+The generator also tests the geometric construction on actual
+triangulations, including five small-cut checks on their cubic duals.
+
+The two proofs use 253,475 and 182,197 instructions plus 11 for exports
+and joins, hence 435,683 before END. The proof occupies 4,302,904 bytes
+or 3,300,666 with Zstandard level 9. Median verification times by the
+same method are 22.81 and 20.88 ms. Both checkers accept the linked
+proof and reject identifying the initial colours. SHA-256 of
+`all.ump` is
+`8cf64fa7ef36c214a0afd8c2e56a0ce86595b47d085b64236fd03532da762ef4`.
+
+Lean proves the equal-spacing construction for arbitrary lengths, the
+lower bound on bag size and the transfer from a face chart to a strict
+gain. For unequal spacing, Lean proves the transfer from a cyclic word
+and six pin colours. [helix_spacing.cpp](helix_spacing.cpp) supplies
+the finite part of an independent computer-assisted existence argument.
+Run it with
+
+```sh
+c++ -std=c++17 -O3 -Wall -Wextra -pedantic helix_spacing.cpp -o spacing
+./spacing
+```
+
+It reconstructs circular words in all 64,674 reduced cases, checks
+each word against both sets of fans, inserts one four-letter repeat
+in every long gap simultaneously, and checks the new word directly.
+Every repeat preserves two consecutive colours and the parity of
+the remaining arc. The program also checks a 17-position example
+where identifying all six pins with the corresponding interior
+positions fails. The manuscript gives the reduction to these cases.

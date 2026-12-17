@@ -1,3 +1,6 @@
+import MettapediaFourColor.LocalHelixPins
+import MettapediaFourColor.LocalHelixSupply
+import MettapediaFourColor.LocalHelixWidth
 import MettapediaFourColor.LocalPolarEndpoint
 import MettapediaFourColor.LocalPaletteExit
 import MettapediaFourColor.LocalEscort
@@ -41,6 +44,13 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``Helix.Unequal.supply, [``Helix.Unequal.Tape.across, ``Helix.Chart.colour]),
+    (``Helix.wide, [``Helix.mesh, ``Helix.Bags.width, ``Helix.coloured]),
+    (``Helix.Bags.width, [``Helix.Mesh.solid, ``Helix.Mesh.hits]),
+    (``Helix.coloured, [``Helix.Stair.determined, ``Helix.Tape.fold, ``Helix.nine]),
+    (``Helix.nine, [``Helix.Can.repeat_four, ``Helix.Can.word]),
+    (``Helix.gain, [``Helix.coloured, ``Helix.Chart.colour, ``Helix.cut_conserved,
+      ``Augment.Local.gain_of_tait]),
     (``Polar.spherical, [``Polar.two_sided, ``Polar.face_bound]),
     (``Polar.six, [``Polar.Bound.step, ``Polar.Border.blank]),
     (``Polar.impossible, [``Polar.north, ``Polar.south, ``NeutralPath.fixed]),
