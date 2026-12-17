@@ -1,5 +1,9 @@
 # Witness sets near minimum support
 
+[How many bits describe a witness?](Rigidity.pdf) is a 17-page guide to the main arguments, worked examples and open questions. The [Typst source](Rigidity.typ) links to the proof and experiment revision used for the report.
+
+A separate [computer-assisted proof for seven-site parity](signed-faces) excludes every signed sum of at most 35 faces at rational shifts outside {−3,−1,1,3}. It includes the 50 six-site orbit representatives with coefficients and instructions for independent checks.
+
 Fix a nonzero polynomial function on the Boolean cube, with multilinear degree at most d over any field. Let w count the inputs where it is nonzero. Its weight relative to the minimum is ρ = 2ᵈw / 2ⁿ. For an indicator, w counts satisfying assignments.
 
 **The first two gaps.** Either ρ = 1, ρ = 5/4, or ρ ≥ 21/16. Both thresholds are sharp even for a single equation modulo three. On four bits the equation with sum zero has five solutions. On six bits the equation with sum one has 21 solutions. Both equations have indicator degree at most two.
@@ -10,6 +14,9 @@ Fix a nonzero polynomial function on the Boolean cube, with multilinear degree a
 | --- | --- | --- |
 | [Which ternary indicators attain five quarters?](#classification-over-the-field-of-three-elements) | Four or five checked labels, with signed copies and pins | `Indicator.second_iff` |
 | [How much can a witness be compressed?](#sharp-stability-all-the-way-up-to-twice-minimum) | At weight (2−δ)M, an affine decoder needs at most 1 + log₂(1/δ) extra coordinates. Signed examples attain every step from rank two onward. | `Filtration.rank_weight` |
+| [Which signs come from indicators?](#which-signed-tables-come-from-indicators) | A binary span criterion on every support in odd characteristic or characteristic zero | `SignGraph` module |
+| [Can every sharp signed example be recoded?](#a-signed-extremizer-that-no-affine-indicator-lift-can-preserve) | Six points obstruct every affine lift of the punctured faces from dimension three on | `Chart.two_cubes` |
+| [When do extension counts bias a query?](#when-extension-counts-bias-a-query) | Two fair bits can expose any discrepancy below three halves. At twice minimum every bit can be necessary. | `ExtensionCount.thin_iff`, `twice_global` |
 | [What survives at three halves?](#what-survives-at-exactly-three-halves) | Up to 24 parallel cubes. Two quadratic equations suffice and can be necessary. | `DegreeLE.parallel_cubes` |
 | [Can every independent bias be evaluated?](#weighted-inference-throughout-the-open-seven-quarters-interval) | Linear-size semiring circuits for ternary supports below seven quarters after compilation | `Syndrome.degree_inference` |
 | [Which coefficients suffice?](#every-integer-budget) | A unique least fixed set for each budget, given one leading term | `LocalMoments.least_all` |
@@ -1402,6 +1409,7 @@ The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296ca
 ```sh
 lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.AllProbes Mettapedia.Combinatorics.WitnessRigidity.PuncturedCopies Mettapedia.Combinatorics.WitnessRigidity.ConnectedSigns Mettapedia.Combinatorics.WitnessRigidity.WitnessProfile Mettapedia.Combinatorics.WitnessRigidity.FairCorners Mettapedia.Combinatorics.WitnessRigidity.OppositeCorners
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
+lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
 
@@ -1416,3 +1424,11 @@ lake env bash -c 'LEAN_PATH="$PWD:$LEAN_PATH" leanchecker --fresh --verbose Supp
 ```
 
 The exported theorem is `OG.S5014c065806e391d13603408ef3a5130`. The axiom audits for both versions use only propositional extensionality, classical choice and quotient soundness.
+
+In this directory run the 44 finite checks with
+
+```sh
+for f in check_*.py; do python3 -B "$f" || exit 1; done
+```
+
+The [signed-face enumeration](signed-faces) has its own separate commands. To typeset the report, use `typst compile Rigidity.typ` with Typst 0.14, Lato, Libertinus Serif and DejaVu Sans Mono.
