@@ -616,14 +616,25 @@ from the analytic passage to the limit.
 
 [Appendix Q](goertzel_ym.pdf#page=1128) controls the centered
 response while the depth grows with the fine side L. For
-2^(16j) ≤ L on compatible tori the scaled error in (1399)
+2^(16j) ≤ L on compatible tori the scaled error in (1400)
 vanishes uniformly in all earlier marks and strengths.
 The [weighted induction](goertzel_ym.pdf#page=1135) uses the
 three-dimensional pin and a fourth-norm estimate on ordered paths.
 The [Lean verification](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#centered-response-at-growing-depth)
 covers these estimates under the stated analytic comparison
-hypotheses. The unmodified physical trajectory and entry into
-strong coupling remain open.
+hypotheses.
+
+[Appendix R](goertzel_ym.pdf#page=1137) separates the physical
+source from that response. At β = L^(24/5), the noncommuting
+periods of the torus contribute at the stationary scale when
+2^j = L^(1/25). Below that scale, 2^j ≤ L^(1/32) gives a
+uniform O(L^(−7/40)) error in the scaled fifth coefficient.
+Keeping a [period integral](goertzel_ym.pdf#page=1147) gives the
+[combined profile](goertzel_ym.pdf#page=1149) through 2^j ≤ L^(1/16).
+The [Lean proofs](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#physical-source-at-growing-depth)
+verify the limiting moment and scale calculations. The comparison
+to the Wilson law is analytic. Mixed interactions, running coupling,
+entry into strong coupling and a continuum mass gap remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It

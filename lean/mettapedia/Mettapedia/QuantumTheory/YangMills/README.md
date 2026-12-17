@@ -303,9 +303,37 @@ derivatives on compact intervals.
   The sum of the scaled direct rows is at most 72/4093.
   The linear cap is inactive under the proved coefficient test.
 - The [compact comparison](../../../../../papers/benxiv/goertzel_ym.pdf#page=1130)
-  and its application to the measured laws are analytic. The
-  physical source at growing depth, mixed supports and the
-  running coupling remain open.
+  and its application to the measured laws are analytic.
+
+### Physical source at growing depth
+
+[Theorem 84](../../../../../papers/benxiv/goertzel_ym.pdf#page=1137)
+compares the unmodified Wilson fifth coefficient, divided by g⁸,
+with the infinite-lattice stationary coefficient in the same window.
+For N = 2^j ≤ L^(1/32) the error is O(L^(−7/40)).
+The leading correction is 13 β⁴ (N/L)^20 / (467775 νⱼ^10),
+with νⱼ the linear pin variance. At β = L^(24/5) the stationary
+approximation alone fails already at N = L^(1/25).
+
+- [WilsonPhysicalJet](WilsonPhysicalJet.lean) checks finite iterations
+  near a stationary point, equality of lower coefficients under an
+  analytic contact bound and a weighted cubic error estimate.
+- [WilsonPhysicalSource](WilsonPhysicalSource.lean) differentiates
+  the two-variable integral and proves that its negative fifth log
+  coefficient is 13/467775. It also checks the angular determinant,
+  radial integral bound, scale powers, Cauchy estimate and addition
+  of physical and centered errors for the measured pair.
+- The [period law](../../../../../papers/benxiv/goertzel_ym.pdf#page=1143)
+  and its application to the compact integral are analytic. A
+  [finite correction](../../../../../papers/benxiv/goertzel_ym.pdf#page=1147)
+  keeps the periods, translated Hessian and a cubic insertion.
+  The resulting [intervened profile](../../../../../papers/benxiv/goertzel_ym.pdf#page=1149)
+  is uniform through N ≤ L^(1/16). The
+  [numerical checks](../../../../../tools/yang-mills/averaged_physical.py)
+  test the predicted orders and the oriented area factor.
+
+These one-face estimates leave mixed interactions, the running kinetic
+coefficient, weak-to-strong entrance and continuum construction open.
 
 ### Relation to the physical box test
 

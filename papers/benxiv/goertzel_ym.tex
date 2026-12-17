@@ -43,11 +43,11 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{16 December 2026}
+\date{17 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3d63640f2fb19b26b8796a453da41be9e9f65559/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -65,17 +65,16 @@ at flat retention and a transfer gap at strong coupling.
 An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
-At weak coupling six faces can share the energy of one fluctuation.
-A collective correction prevents overspending. Even without
-intervention the physical law regenerates a fifth-order plaquette
-term. We give a positive lower bound and measure changes relative
-to this source. For $L^{9/2}\le\beta\le L^{24/5}$ we bound the
-centered response through $\lfloor(\log_2 L)/16\rfloor$ compatible
-blockings. Lean verifies the history, energy reserve and weighted
-induction. The compact estimates use analysis and finite certificates.
+At $L^{9/2}\le\beta\le L^{24/5}$ we follow the fifth coefficient
+of a plaquette log through $2^j\le L^{1/16}$ on compatible tori.
+The response to earlier changes decays. The physical law keeps
+regenerating a positive source. At the upper coupling endpoint,
+noncommuting periods give a correction comparable to this source
+at $2^j=L^{1/25}$. Lean verifies the moment calculation and
+scale estimates. The compact integral comparison is analytic.
 
-Control of the physical trajectory, entrance into strong coupling
-and a continuum mass gap remain open.
+Control of the full trajectory, entry into strong coupling and
+a continuum mass gap remain open.
 
 \end{abstract}
 
@@ -92,6 +91,7 @@ and a continuum mass gap remain open.
 \hyperref[app:regeneration]{Two consecutive extractions and their mixed response} & \pageref{app:regeneration}\\
 \hyperref[app:stationary]{The persistent source and the response to earlier changes} & \pageref{app:stationary}\\
 \hyperref[app:growing]{The centered response through logarithmically many scales} & \pageref{app:growing}\\
+\hyperref[app:physical-source]{The physical source and the scale of the periods} & \pageref{app:physical-source}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -103,7 +103,7 @@ and a continuum mass gap remain open.
 
 \clearpage
 \setcounter{tocdepth}{1}
-{\small\linespread{.90}\selectfont\tableofcontents\par}
+{\small\linespread{.84}\selectfont\tableofcontents\par}
 \newpage
 
 \section{The mechanism and the present proof target}\label{sec:mechanism}
@@ -213,8 +213,8 @@ the direction and size of the coupling drift to be proved. The
 stopping-scale argument needs actual entry into
 \eqref{eq:spatial-norm} at radius $1/2$ and spatial control of the
 discarded terms \eqref{eq:missing-scale}. Section~\ref{sec:physical}
-gives the resulting decay rate. The plaquette price needs a source
-\eqref{eq:stationary-floor}. Its centered error satisfies \eqref{eq:growing-response}.
+gives the decay rate. Equation~\eqref{eq:physical-changed} separates
+the stationary, period and response terms at one face.
 
 \paragraph{3. Is the long-distance signal already visible in a box?}
 A complementary test uses only original Wilson partition functions.
@@ -70863,7 +70863,7 @@ tags see \eqref{eq:connected-missing}. In \eqref{eq:bulk-window}
 the unmodified bound \eqref{eq:bulk-missing} fails by
 Theorem~\ref{thm:collective-wedge}. Theorem~\ref{thm:stationary-floor}
 also rules out negligible forcing in \eqref{eq:regen-missing}.
-Equation~\eqref{eq:growing-response} covers one centered response.
+Equation~\eqref{eq:physical-changed} covers the source and response at one face.
 Mixed supports and estimates outside this window remain open.
 The dimension-$16$ branch still needs its coupled physical quotient,
 conditioned dual coordinates and comparison with the Wilson norm.
@@ -70897,11 +70897,11 @@ still require proof.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/22326a2cad34a38673007e5efd14d682cc46cce2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{22326a2cad}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e42f0315fc}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 See Sections~\ref{sec:collective-scope}, \ref{sec:regen-scope}
-and~\ref{sec:growing-scope} for the extraction tests.
+and~\ref{sec:physical-meaning} for the extraction tests.
 
 \begin{description}
 \raggedright
@@ -91071,7 +91071,7 @@ of Appendix~\ref{app:history-extraction}. In particular the
 full projected theorems are not kernel-checked Lean statements.
 
 \paragraph{Independent finite calculations.}
-The \href{https://github.com/godelclaw/MeTTapedia/tree/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills}{calculation sources}
+The \href{https://github.com/godelclaw/MeTTapedia/tree/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills}{calculation sources}
 include their invocation instructions.
 \path{averaged_antipode.py}, \path{averaged_cube.py},
 \path{averaged_split.py}, \path{averaged_sector.py},
@@ -93188,7 +93188,7 @@ and weighted heat comparisons under their stated interval and
 moment hypotheses.
 
 \paragraph{Reproducing the finite bounds.}
-In the \href{https://github.com/godelclaw/MeTTapedia/tree/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills}{calculation directory}
+In the \href{https://github.com/godelclaw/MeTTapedia/tree/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills}{calculation directory}
 run the following commands with Python, NumPy and SciPy.
 \begin{lstlisting}
 python3 averaged_regeneration.py
@@ -94141,9 +94141,9 @@ with the first collective change of
 \path{shared_reserve} the terminal level is $j+2$.
 
 \paragraph{Finite checks and analysis.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
 and its
-\href{https://github.com/godelclaw/MeTTapedia/blob/22326a2cad34a38673007e5efd14d682cc46cce2/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
 are separate from Lean. The heat trial is checked through its
 residual. The infinite-lattice operators, reductions to finite
 bounds, stationary convergence, compact asymptotics and
@@ -94170,8 +94170,8 @@ This is only a sufficient test for the linear cap in
 \eqref{eq:stationary-centered}. A price estimate also needs
 the differentiated profile errors. Appendix~\ref{app:growing}
 controls both errors for $2^J\le L^{1/16}$.
-This scalar estimate leaves the retained physical source, other
-interactions and multi-link observables to be controlled.
+Appendix~\ref{app:physical-source} treats the physical source at one
+face. Other interactions and multi-link observables remain.
 Neither the running coupling nor entrance into strong
 coupling follows from a contraction of differences. Continuum
 construction and a gap in physical units remain open.
@@ -94886,9 +94886,1125 @@ The largest allowed blocking factor is only $L^{1/16}$.
 In units where the original box has side one, the corresponding
 spacing is at most $L^{-15/16}$. The theorem tracks a difference
 from the physical law, at fixed bare kernel calibration. It
-does not control the physical source at growing depth, mixed
-supports, a running kinetic coefficient or a trajectory into the
-strong-coupling interval. A nontrivial continuum field and a
-mass gap in physical units remain open.
+does not by itself control the source. Appendix~\ref{app:physical-source}
+compares the two on the same tori. Mixed supports, the running
+coupling, strong-coupling entrance and a continuum mass gap
+remain open.
+
+\clearpage
+\section{The physical source and the scale of the periods}
+\label{app:physical-source}
+
+A small loop on the coarse lattice measures flux through a
+larger area on the fine lattice. The constant components of the
+connection can themselves supply flux, since the four components
+need not commute. Their contribution is small in the variance.
+It can dominate a high coefficient of the logarithm.
+
+Here we compare two contributions in the \emph{same} limit.
+One is the stationary term of Appendix~\ref{app:stationary}.
+The other has the mixing law of
+Section~\ref{sec:connected-harmonic}. Its earlier derivation
+took the low-temperature limit at fixed volume first, or used
+the much larger couplings of \eqref{eq:connected-compare}.
+Neither comparison gives the result below by interchanging
+limits.
+
+\begin{theorem}[Physical fifth coefficient, analytic]
+\label{thm:physical-source}
+Take the unmodified four-dimensional SU(2) Wilson history
+$W^0_j=K^jW_0$ of Section~\ref{sec:stationary-compact}, with
+the sixteen ordered paths and normalized Haar kernels at
+$s=4\beta$ throughout. Use $x=\beta(1-\cos\theta)$ and let
+$O_*$ allow a fixed power of $\lambda$. Write
+\[
+ N=2^j,\quad \lambda=1+\log L,\quad g=\beta^{-1/2},\quad
+ R=(L/N)^2,\quad P=\beta^4(N/L)^{20}.
+\]
+Uniformly for sufficiently large fine sides $L$, take
+\[
+ L^{9/2}\le\beta\le L^{24/5},\qquad 2\le j,\qquad
+ N\mid L,\qquad N\le L^{1/16}.
+\]
+For every output face $p$, in the notation of
+\eqref{eq:stationary-floor} and \eqref{eq:stationary-tangent},
+\begin{equation}\label{eq:physical-source}
+ g^{-8}[x^5]a^0_{j,p}
+   =c_{j,p}+P\left(\frac{13}{467775\,\nu_j^{10}}+
+                               O(\lambda^{-1})\right).
+\end{equation}
+There is also a finite-volume correction $b_{L,\beta,j,p}$ given by
+\eqref{eq:physical-price} below. It uses a twelve-dimensional
+period integral and Gaussian moments. It satisfies
+\begin{align}
+ b_{L,\beta,j,p}&=\frac{13}{467775\,\nu_j^{10}}+O(\lambda^{-1}),
+ \notag\\
+ g^{-8}[x^5]a^0_{j,p}
+   &=c_{j,p}+P b_{L,\beta,j,p}+O_*(P L^4/\beta),
+ \qquad P L^4/\beta\le L^{-7/20}.
+ \label{eq:physical-corrected}
+\end{align}
+For $g^{-8}R^0_{j,p}(x)$ multiply the two leading terms
+in \eqref{eq:physical-corrected} by $x^5$ and add
+$O_*(g^2+P/R^2)$ to the error. This holds for
+$0\le x\le K\log L$ and after any fixed number of derivatives on
+fixed compact intervals there. The constants, onset and powers
+of $\lambda$ in $O_*$ are fixed before $L,\beta,j,p$, allowing
+dependence on the specified interval and derivative order.
+\end{theorem}
+
+For example, for $N\le L^{1/32}$ we have
+\begin{equation}\label{eq:physical-window}
+ \left|g^{-8}[x^5]a^0_{j,p}-c_{j,p}\right|\le C L^{-7/40},
+ \qquad g^{-8}R^0_{j,p}=c_{j,p}x^5+O_*(L^{-7/40}).
+\end{equation}
+More generally $N\le L^\eta$ works for every fixed
+$0<\eta<1/25$, with power $4/5-20\eta$. The threshold
+is sharp in this window. At the upper coupling endpoint,
+$L=2^{25k},\,j=k$ gives $P=1$, and $L=2^{16k},\,j=k$
+gives $P=L^{9/20}$. Since $1\le\nu_j\le19/3$, the deviation
+in \eqref{eq:physical-source} stays positive in the first
+example and diverges in the second. Alternatively the full
+depth works without a period correction for
+$\beta\le L^b$ with $9/2\le b<75/16$, with power $75/4-4b$.
+
+\subsection{Which angular scale resolves both contributions?}
+\label{sec:physical-angle}
+
+Write $\theta=gt$, with prescribed pin $\exp(\theta\mathbf n)$
+and unit imaginary quaternion $\mathbf n$. A bounded analytic
+amplitude on $|t|\le D$ gives a fifth log error of order
+$g^{-8}D^{-10}$ after scaling, provided the amplitude is
+bounded below at zero. The radius $L^{29/64}$ in
+\eqref{eq:growing-scales} leaves an upper estimate as large as
+$L^{96/5-290/64}$. Simply enlarging the disk in that argument
+would already lose the comparison $ND^2/L$.
+
+On $D=L^{39/20}$ we would have
+\[
+ gD\le L^{-3/10},\qquad g^{-8}D^{-10}\le L^{-3/10},
+ \qquad g^7 D^8\le L^{-3/20}.
+\]
+But the linear coupling to the periods costs $DN^2/L^2$ in
+thermal units, up to logarithms. We use $t=Rz$ instead, with
+$|z|\le 1$. This keeps that coupling in the integral. Put
+\begin{equation}\label{eq:physical-scales}
+ \epsilon=R^{-1}=N^2/L^2,\quad \sigma=gL^2\le L^{-1/4},
+ \qquad T_0=gR=\sigma/N^2 .
+\end{equation}
+In particular $|\theta|\le T_0$. An angular force of order nine
+divided by $g$ costs at most $N^{-18}$, with no power saving
+at fixed $N$. An eleventh-order force, even with a loss of
+$N^2$, costs at most $L^{-1/2}N^{-20}$. We now construct such
+a translation.
+
+\subsection{Finite stationary translations}\label{sec:physical-jet}
+
+We prove Theorem~\ref{thm:physical-source} through
+Section~\ref{sec:physical-readout}. Keep precisely the ancestry
+of the pin, with shared letters counted once, as in
+Section~\ref{sec:growing-translation}. It fits inside the period
+seams. Use first the infinite lattice with this same stencil.
+On the axis of the pin use the scalar action $E$ in
+\eqref{eq:stationary-action} and write
+\[
+ v=(f_0,2m_1,\ldots,2m_j),\qquad
+ E(v)=\tfrac12\langle v,v\rangle+U(v),\qquad
+ \Pi=I-GG^*/\nu_j .
+\]
+The fine entry lies in the closed curl space. Extend by zero
+on missing noise links. The linear condition is $G^*v=\theta$,
+and $e=G/\nu_j$. For analytic formulas use bilinear extensions
+and for bounds use the absolute norms. With $v_0=\theta e$,
+form just four updates
+\begin{equation}\label{eq:physical-picard}
+ v_{k+1}=\theta e-\Pi\nabla U(v_k),\qquad
+ E_*(\theta)=E(v_4).
+\end{equation}
+The subscript on $v_k$ counts corrections, independently of
+the lattice level. These functions retain their higher powers.
+In particular we exponentiate the \emph{full} value $E_*$.
+An error as small as $\theta^{12}$ in the value would still
+cost $g^{10}R^{12}$ in the exponent, as large as $L^{3/2}/N^{24}$.
+
+\paragraph{Orders of contact.}
+The maps from $v$ to all the arrays $f_{r-1},Y_r,Z_r$ together
+have counting second norm at most $C(1+j)^2$. Indeed
+$\|\mathcal B\|\le1$, the curl and the centered strip matrices
+have fixed range with bounded sums in rows and columns, and
+the noises enter additively. On a fixed small complex ball of
+the sixteen angles and the outgoing mismatch, the square root
+defining the mean length is analytic near one. The local
+summand after quadratic subtraction starts in degree four,
+by simultaneous negation and direct expansion. The same holds
+for the fine cosine. Thus for $\|v\|\le c(1+j)^{-a}$ with
+fixed sufficiently large $a$,
+\[
+ \|\nabla U(v)\|\le C(1+j)^b\|v\|^3,\qquad
+ \|D^2 U(v)\|\le C(1+j)^b\|v\|^2
+\]
+for a fixed $b$. For instance bound two of the entries by
+their supremum and use second norms on the other two. The
+absolute sums converge with these bounds, also on the
+complexified curl space.
+
+Successive differences in \eqref{eq:physical-picard} gain two
+orders by the second estimate, with only four iterations.
+On a disk of radius $c\lambda^{-a'}$ the iterates are
+$O_*(|\theta|)$ in norm and
+\[
+ \|\Pi\nabla E(v_k)\|=O_*(|\theta|^{2k+3}) .
+\]
+For identification of coefficients fix $j$ and compare with
+the branch of Appendix~\ref{app:stationary} near zero. Its
+distance from $v_0$ is $O_j(|\theta|^3)$ by the stationary
+equation. After $k$ corrections the distance is
+$O_j(|\theta|^{2k+3})$. On the constrained plane the first
+variation at the branch vanishes, so the value difference
+is $O_j(|\theta|^{4k+6})$. In particular both $v_3$ and
+$v_4$ give the exact fifth coefficient in $y=1-\cos\theta$.
+The even value $E_*$ has a uniform analytic bound on the
+smaller disk just obtained, and its terms after degree five
+in $y$ are $O_*(|y|^6)$ there after a fixed shrink. The
+comparison uses only the germ of the stationary branch.
+
+For the full group at the axial trial, first variations
+perpendicular to the axis vanish by invariance under rotations
+about it. The solved link is always the ordered solution of
+the group constraint. For axial variations the derivative of
+this solution is exactly the signed linear solution. For a fine
+link variation of bounded gradient norm, cut off on a ball as
+below, and free ancestor variations bounded pointwise by $O_*(1)$,
+the induced test in $v$ has norm $O_*(N^2)$. Indeed the fine
+test enters through its curl and each mismatch involves a
+fixed number of adjacent letters. There are $O(N^4)$ retained
+links. Thus the axial force bound also controls the full
+constrained force on these tests. The rotation argument for
+real variables continues as an identity on the small complex
+chart, including small complex rotations of the axis.
+
+\paragraph{Localizing the fine field.}
+Write $A$ for the scalar Coulomb potential of the fine curl
+$f$ in $v_4$. The same bounds hold at the earlier iterates.
+Use $r=1+$ distance from the pin anchor, and the lattice
+Laplacian $\Delta$. At each update $f=\mathcal P b$,
+$A=d^*\Delta^{-1}b$. Apart from the pointwise fine remainder
+$\sin f_{\rm old}-f_{\rm old}$ with its sign, $b$ is supported
+on $r\le C N$. This follows by pulling the retained strips
+back through the tile maps. The removed normal is a multiple of
+$\mathcal P F_j$, with $F_j$ supported in the same box. Thus
+\[
+ \|b\|_2=O_*(|\theta|),\qquad \|b\|_1=O_*(N^2|\theta|).
+\]
+For the second bound use Cauchy--Schwarz inside the box and
+the sum of the cubes outside. The inverse symbols give
+$\|A\|_2=O_*(N|\theta|)$ by splitting at frequency $1/N$,
+using $\|\widehat b\|_\infty\le\|b\|_1$ below that frequency.
+Also $\|A\|_4=O_*(|\theta|)$ by the four-dimensional discrete
+Sobolev inequality. Equivalently, apply its periodic version
+after compact approximation, using the bound on $dA$ and
+$d^*A=0$. Reconstructing the scalar ancestor angles from $A$
+and the mismatches gives the same fourth norm bound up to
+powers of $\lambda$ by \eqref{eq:growing-fourth}.
+
+Outside a fixed enlargement of the box,
+\begin{equation}\label{eq:physical-tail}
+ |A|=O_*(|\theta|N^2r^{-3}),\qquad
+ |f|=O_*(|\theta|N^2r^{-4}).
+\end{equation}
+Indeed use the kernels of orders $-3,-4$ in space from the
+dyadic argument of Section~\ref{sec:bulk-periodic}. In passing
+to the next iterate, double the inner box. For input distances
+below $r/2$ use the first norm sum of $b$. At larger distances
+the only source is bounded by $C_*|\theta|^3 N^6 r^{-12}$
+there, with the input distance in place of $r$. Summing the
+kernel to distance $2r$ costs $O(r)$ or $O(1+\log r)$, and
+the further shells form a geometric tail. This proves the
+induction, absorbing $\log r$ by the surplus powers of $r$.
+Only four enlargements occur. All estimates on the coefficient
+of $\theta$ in \eqref{eq:physical-tail} hold with absolute
+constants since the source then is $F_j/\nu_j$, with first
+norm $N^2/\nu_j$ and second norm at most one.
+
+Cut off $A$ with $\chi$ as in \eqref{eq:bulk-shift}, between
+$L/8$ and $L/4$, leaving every ancestor unchanged. In what
+follows write $A_c=\chi A$. We have
+\begin{align}
+ \|dA_c-f\|_2&=O_*(|\theta|\epsilon),&
+ \|r A_c\|_2+\|dA_c\|_1&=O_*(|\theta|N^2),\notag\\
+ \|A_c\|_1&=O_*(|\theta|N^2 L),&
+ E_c-E_*&=O_*(|\theta|^2\epsilon^2).
+ \label{eq:physical-cut}
+\end{align}
+Here $E_c$ is the axial value with the cutoff. The energy
+difference uses only the tail, where the second norms of both curls are $O_*(|\theta|\epsilon)$. The constants for the
+linear curl error, linear potential first norm and quadratic
+energy difference require no logarithms. For tests use a second
+cutoff $\chi'$ equal to one on a neighborhood of the first
+support and vanishing before radius $L/2$, with differences
+bounded by $C/L$. This permits comparison with the full
+infinite trial on variations of the periodic field.
+
+\subsection{Translation with the periods retained}
+\label{sec:physical-background}
+
+Use the vacuum chart \eqref{eq:bulk-chart} through
+\eqref{eq:bulk-perioddet}. The retained means $X$ satisfy
+\[
+ |L X_i|<0.6\pi,\qquad
+ B=\max_{\mu,\nu}|[X_\mu,X_\nu]|\le gL^{-2}\lambda^2 .
+\]
+Set $a_i=L X_i$, $u=|a|$ in Euclidean norm and
+$H_{\mu\nu}=[a_\mu,a_\nu]/g$.
+The letter $H$ with subscript $X$ still denotes the fine
+precision. In the remainder of the proof an error denoted
+by $o_{\rm pow}(1)$ is $O_*(L^{-c})$ for some absolute $c>0$.
+Such errors may be integrated against any fixed exponential
+moment of $|H|$ as justified below.
+
+\paragraph{The moving endpoint frames.}
+Use the coordinate transports $P_x$ from the pin anchor of
+\eqref{eq:bulk-shift}. In these frames the constant background
+links have logs $b^X=O(Br)$, and their plaquettes differ from
+one by $O(B)$. Insert $\exp(A_c\mathbf n')$ on the left
+and all trial ancestors in these same endpoint frames.
+Return the fine field to the co-closed log slice by a gauge
+$k_x=\exp\phi_x$ acting as $k_x^{-1}U_{xy}k_y$. Use
+$P_x k_x$ at every retained endpoint, with the site interpreted
+in fine coordinates. Start the trial with axis $\mathbf n'$
+chosen so the final root rotation takes it to $\mathbf n$.
+Subtract the discrepancy of the arithmetic log mean on the
+fine field only. Denote the fine logs before this subtraction
+by $b^*$, their mean discrepancy by $\mu$, and the result by
+$b_\theta=b^*-\mu$. We keep the higher logarithms in the moving
+frames throughout. In particular these frames are frozen under
+variation of the integration variables at each fixed pin.
+
+All choices are analytic on a disk
+\[
+ |\theta|\le \rho=c\lambda^{-a''}N^{-2},\qquad
+ T_0/\rho=O_*(\sigma)=o(1).
+\]
+Here and in Cauchy estimates one can decrease $c$ by a fixed
+factor. We record the estimates with their dependence on $N$,
+\begin{align}
+ \|b^*-X\|_2+\|d\phi\|_2&=O_*(|\theta|N),&
+ \|\phi\|_\infty&=O_*(|\theta|),\notag\\
+ |\mu|&=O_*(|\theta|N^2/L^3),&
+ |\mu'(0)|&\le C N^2/L^3 .
+ \label{eq:physical-gauge}
+\end{align}
+Indeed before gauge fixing the perturbation $\delta b$ has
+second and fourth norms $O_*(|\theta|N),O_*(|\theta|)$ by
+the local log product bounds. Use the contraction after
+\eqref{eq:bulk-shift} in gradient norm, replacing the input
+size there by $\|\delta b\|_2$. The remaining link map after
+the linear gauge term is $O_*(|\theta|^2N^2)$ in second norm.
+For the supremum of $\phi$ apply $M_X^{-1}d^*$ to the linear
+input in fourth norm and to this remainder in second norm.
+Its $Cr^{-3}$ kernel has $4/3$ norm $O(\lambda^{3/4})$
+and bounded second norm. This is the reason for the auxiliary
+radius $\rho$. The same bounds hold for derivatives in local
+axis coordinates by analyticity on a fixed neighborhood.
+The root equation for $\mathbf n'$ is therefore a perturbation
+of identity with derivative error $O_*(|\theta|)$ on the sphere.
+The local inverse, or contraction on the two axis coordinates,
+works on the stated disk.
+
+The sum of the initial log perturbations in absolute value is
+$O_*(|\theta|N^2 L)$ by \eqref{eq:physical-cut}. The linear
+gauge term has zero mean. The higher terms have first norm
+$O_*(L|\theta|^2 N^2)$ by Poincar\'e and Cauchy--Schwarz on
+$\phi\,d\phi,\phi\,\delta b,X\phi^2$. The linear bound in
+\eqref{eq:physical-cut} gives the last bound of
+\eqref{eq:physical-gauge}. Finally the absolute sum of $A_c$
+on any coordinate line is $O_*(|\theta| N)$, by the core
+length and \eqref{eq:physical-tail}. Partial products in the
+period polynomials thus stay bounded on the complex disk.
+The gauge matrices telescope, the mean subtraction costs
+$O(L|\mu|)$, and the periods differ from the constant ones by
+$O_*(|\theta|N)$.
+
+\paragraph{Norm of a test.}
+Use the zero-pin free coordinates of
+Section~\ref{sec:growing-translation}. For a fine variation
+$w$ and free local ancestor variations $v_r$ use
+\[
+ \|\partial w\|_2+L^{-1}\|w\|_2+
+       \left(\sum_{r,e\ {\rm free}} |(v_r-Tv_{r-1})_e|^2\right)^{1/2},
+ \qquad v_0=w .
+\]
+Here $\partial$ takes all ordinary first differences.
+On the mean-zero slice this is uniformly equivalent to the
+free Gaussian norm by ellipticity. We allow constants temporarily
+to test the mean shift. For unit tests every free evaluation is
+$O_*(1)$ by the fourth norm estimate of
+\eqref{eq:growing-fourth} and the Sobolev bound. The fourth
+edge of the pin is solved exactly, with bounded local derivatives.
+A constant fine test $w$ with zero ancestors has norm at most
+$C L|w|$ since the mismatch part costs at most $C N^2|w|$.
+
+In the transported frames use left tangent vectors on the fine
+links. The map $w\mapsto w'$ is the log-to-left differential
+at $b^*$ followed by conjugation by $P_x k_x$. The gradient
+norm of $\chi'w'$ is bounded by an absolute constant on unit
+tests. Indeed $P$ has differences $O(1/L)$, the remaining
+matrix changes from the constant log differential have differences
+of second norm $O_*(|\theta|N)$, and $w$ has bounded supremum.
+At $\theta=0$ the difference from $\chi' w$ in this estimate
+is at most $C u$, using $|P_x-1|\le C u$ and first differences
+$O(u/L)$.
+
+\paragraph{The two terms which survive the disk rescaling.}
+Let $\mathcal S$ be the constrained action before division by
+$g^2$. It includes the fine action and all the kernel costs
+$4(|M|-\langle U,M\rangle)$. All radial peak factors are
+handled separately. Put
+\[
+ A_X(z)=\frac{\mathcal S(\text{trial})-S(X)-E_*(\theta)}{g^2},
+ \qquad F_X(z)=g^{-1}D\mathcal S(\text{trial})
+\]
+in the indicated coordinates, with $\theta=T_0z$ and the mean
+restored. Here $D$ differentiates in the free fields.
+There are a real $q_c$ and a real functional $\ell_c$ on
+the fine tests, independent of $X$, of uniformly bounded
+size and dual norm, such that for $|z|\le1$,
+\begin{align}
+ A_X(z)&=-z\,\mathbf n\cdot H_{\mu_0\nu_0}/\nu_j
+                  +q_c z^2+O(u)+o_{\rm pow}(1),\notag\\
+ F_X(z)&=z\ell_c+O(u)+o_{\rm pow}(1).
+ \label{eq:physical-transport}
+\end{align}
+The plane of $p$ is $\mu_0\nu_0$ with the positive orientation.
+Reversing the orientation changes the corresponding sign.
+Only the absence of a depth factor in $O(u)$ and the independence
+of the quadratic term from the periods will be needed.
+
+\paragraph{Projecting off the constant force.}
+For intermediate calculations replace the fine action by
+\[
+ S(b)-D S(X)[b-X].
+\]
+This is an exact identity on the restored mean slice, including
+all derivatives along that slice. Its Hessian is unchanged.
+The constant force is $O(B/L)$ per link by differentiating the
+constant commutator square. Pairing it with a general test can
+cost $O(BL^2)$, which need not be small compared with $g$.
+We remove it before testing the mean correction.
+
+\paragraph{Value before the mean adjustment.}
+The pure cutoff error in \eqref{eq:physical-cut} divided by
+$g^2$ is $q_c z^2+o_{\rm pow}(1)$ by Cauchy on $\rho$,
+where $q_c=\epsilon^{-2}[\theta^2](E_c-E_*)$. The remaining
+mixed error, after subtracting $S(X)$ and $E_c$, is bounded by
+\begin{equation}\label{eq:physical-mixed}
+ O_*(B^2N^6+B|\theta|N^3)
+\end{equation}
+on the auxiliary disk. To see the fine contribution, the mixed
+part of each plaquette chord has bound $CBr\,|A_c|_{\rm loc}$,
+where local maxima use only incident links. The separate chords
+have sizes $O(B)$ and $O(|dA_c|)$. Pairing them uses
+$B\|dA_c\|_1$. Pairing the mixed chord with their sum costs at
+most $CB\|r A_c\|_2(BL^2+\|dA_c\|_2)$, with the square
+bounded by $C B^2\|r A_c\|_2^2$. This gives the claimed cost.
+The subtracted affine term costs
+$O_*(B|\theta|N^2)$ by \eqref{eq:physical-gauge}.
+Only the first kernels see the background in the local frames.
+Their input perturbation has second norm at most $C B N^3$,
+and the pure mismatches have second norm $O_*(|\theta|)$ by
+\eqref{eq:stationary-action} and the array bounds. Taylor's
+formula for the squared mismatch gives \eqref{eq:physical-mixed}.
+
+By Cauchy's formula on $\rho$, the sum of terms of degree
+at least two in this mixed error, divided by $g^2$, is
+bounded by
+\[
+ O_*\left(\frac{B^2N^6}{g^2}\frac{T_0^2}{\rho^2}
+       +\frac{BN^3 T_0^2}{g^2\rho}\right)
+    =O_*(N^6/L^4+\sigma N)=o_{\rm pow}(1).
+\]
+The constant costs $O_*(N^6/L^4)$. The adjusted fine
+action has zero first derivative at $X$, even on the path
+before restoration of the mean.
+
+For the first kernels the quadratic term is twice the squared
+linear mismatch. At $\theta=0$ its mismatch is $-T b^X$ to
+first order in the background. The trial derivative in the
+mismatch is $m_1(e)\mathbf n$ at zero background, up to
+$O_*(BN)$ per entry for the perturbed word derivatives.
+In the local frames the root-axis change contributes no first
+variation to the zero axial trial. Thus the first coefficient
+before division is
+\[
+ -4\langle m_1(e)\mathbf n,T b^X\rangle+O_*(B^2 N^6)
+   =-\nu_j^{-1}\langle F_j\mathbf n,d b^X\rangle
+                      +O_*(B^2 N^6).
+\]
+The error follows by the bounded third derivatives on each
+of $O(N^4)$ stencils. The equality uses
+\eqref{eq:stationary-tangent} and $dT=\mathcal B d$.
+On the support of $F_j$ the plaquette is a conjugate of
+the constant commutator. Its log differs from the ordinary
+curl by $O(B^2N^2)$, and conjugation and the constant word
+expansion cost $O(BN/L)$ relative to the Lie bracket in
+absolute units. Since the weights total $N^2$, scaling gives
+the linear term of \eqref{eq:physical-transport} up to
+$O_*(N/L+B N^4)=o_{\rm pow}(1)$. This calculation retains the order of the
+letters and both endpoint connectors.
+
+\paragraph{Force before restoring the mean.}
+On general unit tests the only term needed beyond
+$O_*(BL+B L^2|\theta|+|\theta|^{11}N^2)$ is the cutoff functional
+\[
+ \mathcal L_X(\theta)[w]=
+ \big\langle\sin(dA_c)-\sin f,\,
+                  d(\chi' w'\cdot\mathbf n')\big\rangle .
+\]
+Indeed subtract the pure background and pure trial forces in
+left coordinates. The fine mixed derivative, by local
+analyticity, is bounded per entry by $CBr\,|A_c|_{\rm loc}$,
+hence its pairing costs $O_*(BL|\theta| N^2)$. The pure background force
+on the transformed test cancels the affine derivative except
+for the change of the test from its value at $\theta=0$.
+The conjugations by $k$ and the log differential change by
+$O_*(|\theta|)$ in supremum by \eqref{eq:physical-gauge},
+so the residual costs $O_*(BL^2|\theta|)$. The kernel derivative change costs
+$O_*(BN^5)$ by the first-layer count. For the pure trial use
+the infinite stationary residual on the cut-off test as
+estimated after \eqref{eq:physical-picard}. The difference
+in the pure fine forces is exactly the displayed functional
+since the trial is axial. Its bound is $O_*(|\theta|\epsilon)$
+on $\rho$. Its linear term has norm at most $C\epsilon$,
+and differs from that at $X=0$ by at most $C u\epsilon$ by
+the test transformation. Thus $\ell_c=\mathcal L'_0(0)/\epsilon$
+works before restoring the mean. Indeed the higher terms cost
+$O_*(T_0/\rho)$ after scaling, and $BL/g$, $BL^2 T_0/g$ and
+$T_0^{11}N^2/g$ have power savings.
+
+\paragraph{Why the constant shift causes no third term.}
+At zero background $\ell_c$ annihilates constant fine tests.
+For $dA_c$ the test derivative is supported away from the curl.
+For the uncut linear curl use stationarity on the test
+$\chi'w$ with zero ancestors. The first mismatch variation
+is constant per direction on the retained first stencil, so
+its pairing with $d^*F_{j-1}$ vanishes. This proves the assertion.
+
+The norm of the mean shift is $O_*(|\theta|\epsilon)$
+and at $T_0 z$ it is at most $Cg$, by the log-free first
+coefficient in \eqref{eq:physical-gauge} and Cauchy on $\rho$.
+Along the shift the action Hessian with one constant fine
+argument of unit test norm has dual norm
+\[
+ O(u)+O_*(T_0 N+N^4/L).
+\]
+For the fine part at identity it vanishes. The change is
+bounded by the fourth norm of the link logs and the second
+norm of their curvature, up to a constant on this bounded
+set. Indeed the derivative of a plaquette chord is the
+ordinary curl plus terms bounded by local log size times
+test size, and the second derivative is bounded by products
+of test sizes. Use H\"older with two fourth norms and
+\eqref{eq:physical-gauge}, with the constant curvature cost
+$O(BL^2)$. The kernels cost $O_*(N^4/L)$ since the constant
+entry has size at most $C/L$. Taylor's formula and the
+annihilation just proved give \eqref{eq:physical-transport}
+for both the force and the value. In particular no estimate
+of the form $O_*(u)$ was needed on a term of order one.
+
+\subsection{Integration in the twelve mean coordinates}
+\label{sec:physical-periods}
+
+Use the retained $X$ region above, with Lebesgue measure and
+positive weight
+\begin{equation}\label{eq:physical-period}
+ e^{-S(X)/g^2}\mathcal D(X),\qquad
+ \mathcal D(X)=
+ \frac{J(X)(\det H_X)^{-1/2}}{J(0)(\det H_0)^{-1/2}} .
+\end{equation}
+Let $\Pi_L$ denote the probability measure obtained by
+normalization. Keep the four seam polynomials outside this
+weight. We sharpen the polynomial estimate on $\mathcal D$
+to preserve the limiting law of the commutator.
+
+\paragraph{Vacuum determinant.}
+We claim that
+\begin{equation}\label{eq:physical-det}
+ |\log\mathcal D(X)|\le C u+o_{\rm pow}(1).
+\end{equation}
+On the segment to $X$, the fourth derivatives of the log
+determinant in $a=LX$ have size $O(\lambda)$ by the
+Fourier block estimates of \eqref{eq:bulk-perioddet}. The same
+holds in a tube of radius $o(1)$ in $a$ about the retained
+commuting tuples, taking a fixed small enlargement of the
+angular box. Indeed $L^2 B=o(1)$ there and the nonzero
+frequencies stay elliptic. The odd derivatives at zero through
+order three vanish by reflection of all four axes. The second
+has size $O(\lambda)$ by the same symmetry reduction and
+quadratic estimate as in \eqref{eq:bulk-perioddet}. Taylor's
+formula for the gradient thus gives an $O(\lambda)$
+Lipschitz bound in these coordinates. Project the color
+vectors to a common line as in that proof, moving at most
+$C\sqrt g\,\lambda$ in $a$. The change is $o_{\rm pow}(1)$.
+
+For commuting tuples the only nontrivial sums apart from
+smooth zero-block terms are the shifts of $\log\Lambda$ in
+the charged directions, by the gauge determinant cancellation
+preceding \eqref{eq:bulk-perioddet}. They are uniformly
+Lipschitz in the shift parameter $v$ for
+$|v_i|\le1.2\pi$, where the shift is $v/L$.
+Indeed the derivative is
+\[
+ L^{-1}\sum_{q\ne0}\nabla\log\Lambda(q+v/L).
+\]
+Subtract the periodic integral with grid density, which is
+zero by integrability and integration off a shrinking ball.
+Near zero on a ball of radius $C_0/L$ in the shifted variable
+both the sum without the zero grid label and the integral
+cost $O(L)$ before division by $L$. Every nonzero label has
+distance at least $c/L$ from the singularity. On each smooth
+dyadic annulus of radius $s\ge C_0/L$ the sum minus the integral
+costs $C L^4s^3(Ls)^{-6}$ before division. Indeed the
+localized derivative has Fourier coefficients bounded by
+$C s^3(1+s|k|)^{-6}$, and the shifted sum keeps only the
+multiples of $L$, with phases of modulus one. Take the inner
+cutoff large enough to contain the omitted label. Sum over
+the annuli and the smooth exterior. This proves
+\eqref{eq:physical-det}.
+
+\paragraph{The logarithmic radial measure.}
+Regard $a$ as a real $3$ by $4$ matrix. With the convention
+$[a_i,a_k]=2a_i\times a_k$, on the retained region
+\[
+ \frac{S(X)}{g^2}
+   =\frac12\sum_{i<k}|H_{ik}|^2+O_*(L^{-2}).
+\]
+Indeed the action per constant plaquette is
+$2|X_i\times X_k|^2$ times the two squared sine ratios.
+Write the largest singular component as
+\[
+ a=r\,n v^*+E,\qquad n\in S^2,\quad v\in S^3,\quad
+ E v=0,\quad E^* n=0,\quad \|E\|_{\rm op}<r .
+\]
+Ties have measure zero by the discriminant of $aa^*$.
+There is just the simultaneous sign redundancy. In orthonormal
+frames in the two complements the Jacobian, up to a common
+factor, is
+\[
+ r^5\det(I-EE^*/r^2)\,dr\,dn\,dv\,dE.
+\]
+To see this project the differential off the radial and six
+normal entries. The angular block has diagonal blocks $r I$
+and off-diagonal blocks $-E,-E^*$. This follows by
+differentiating the two orthogonality equations. Rotations
+of the complementary frames affect only the free normal entries.
+
+Set $E=g Z/(2r)$, a two by three matrix in the complements.
+The normal volume leaves $(g/2)^6 dr/r$. The residual
+determinant is in $[0,1]$. The sum of squares of all two-row
+minors is $r^2\|E\|_2^2+\|\wedge^2 E\|_2^2$ by orthogonal
+invariance, with Euclidean matrix norms. Consequently
+\begin{align}
+ \tfrac12\sum |H_{ik}|^2
+    &=\tfrac12\|Z\|_2^2+\frac{g^2}{8r^4}\|\wedge^2 Z\|_2^2,
+ \notag\\
+ H_{ik}&=n\times(v_i Z_k-v_k Z_i)
+                    +\frac{g}{2r^2}Z_i\times Z_k .
+ \label{eq:physical-normal}
+\end{align}
+Here the columns of $Z$ are expressed in the original frames.
+
+For any fixed $C$, the $\Pi_L$ moments of $e^{C|H|}$ are
+bounded, and those of $u e^{C|H|}$ are $O(1/\lambda)$.
+More precisely one may replace $H$ in an exponential
+$e^{s\,\mathbf n\cdot H_{ik}}$, $|s|\le C$, by the first
+term of \eqref{eq:physical-normal} with independent uniform
+$n,v$ and six standard normal coordinates, at additive cost
+$O(1/\lambda)$. These statements hold also with the product of
+the seam weights evaluated at $X$, inserting the constant $16$
+in the replacement.
+
+Here are the error estimates after canceling the common power
+of $g$. Below $\sqrt g$ the normal domain has volume
+$O((r^2/g)^6)$, integrable against $dr/r$ with bounded total.
+Above a small fixed $r_0$ up to the bounded radial cutoff the
+same total bound follows by Gaussian domination. In both
+cases absorb $e^{C|H|}$ into half the quadratic penalty.
+On $[\sqrt g,r_0]$ the angular box is automatic since
+$u\le\sqrt3 r$. The cutoff on $H$ loses only Gaussian tails
+beyond a constant times $\lambda^2$ in $|H|$. The period
+polynomials are $16$ in product up to negligible error there,
+by the integral for $b_m$ in Section~\ref{sec:bulk-periodic}.
+At fixed radius the replacement of the determinant
+\eqref{eq:physical-det} by one costs $O(r)+o_{\rm pow}(1)$.
+Removing the normal restriction and replacing its Jacobian
+factor by one costs $O(g^2/r^4)$ after integration, since
+the missing region has $\|Z\|_2\ge 2r^2/g$ and the determinant
+error is bounded by the trace of $EE^*/r^2$. The extra quartic
+penalty costs the same by $1-e^{-x}\le x$ for $x\ge0$.
+For the exponential comparison, first replace $H$ in the
+linear exponent with the full penalty still present.
+The segment between the two exponents is controlled by
+$e^{C'|H|}$ since the two parts in \eqref{eq:physical-normal}
+are orthogonal in color. Thus the integrated error is
+$O(g/r^2)$ by the Gaussian second moment. Each error costs
+$O(1)$ after radial integration. In the $a$ coordinates, after removal of $(g/2)^6$,
+the common leading mass is a positive constant times $\log(r_0/\sqrt g)$, comparable
+to $\lambda$. This proves the assertions including normalization.
+
+\paragraph{Projection onto the pin.}
+Conditioned on $n,v$, the projected normal in the first
+term of \eqref{eq:physical-normal} has variance
+\[
+ (1-(\mathbf n\cdot n)^2)(v_i^2+v_k^2).
+\]
+Indeed $v_i e_k-v_k e_i$ belongs to $v^\perp$ and its squared
+length is the last factor. The absolute direction cosine on
+$S^2$ and the squared two-coordinate length on $S^3$ are
+independently uniform on $[0,1]$, as in
+Section~\ref{sec:connected-harmonic}. Define
+\begin{equation}\label{eq:physical-mixture}
+ M(w)=\int_0^1\!\int_0^1
+             e^{w(1-s^2)y}\,dy\,ds .
+\end{equation}
+In particular the normalized average of
+$e^{z\,\mathbf n\cdot H_{\mu_0\nu_0}/\nu_j}$ is
+$M(z^2/(2\nu_j^2))+O(1/\lambda)$ on the unit disk.
+The scalar quadratic coefficient in the pin and this
+mixture will make different contributions to the logarithm.
+
+\subsection{The compact integral and a finite correction}
+\label{sec:physical-fluctuations}
+
+We construct the analytic approximation at fixed real $X$.
+In the fine field and free local ancestor logarithms make the
+affine substitution
+\[
+ b=b_\theta+gY,\qquad
+ \text{local log of link }e=u_{r,e}^{\rm trial}\mathbf n'+g v_{r,e}.
+\]
+The trial angles come from $v_4$ of \eqref{eq:physical-picard}.
+Use the exact ordered solution for the last link in its own
+frames, with pin $\exp(\theta\mathbf n')$. The logarithms
+are coordinates only on the free links. In these coordinates
+write $w=(Y,(v_r)_{\rm free})$.
+
+\paragraph{Zero-pin Gaussian.}
+Let $\Gamma_X$ be the normalized Gaussian with quadratic
+cost
+\[
+ \tfrac12 H_X[Y,Y]+2\sum_{r,e}|(v_r-Tv_{r-1})_e|^2
+       =\tfrac12 Q_X[w,w],
+\]
+where $v_0=Y$ and the last edge uses the \emph{linear}
+solution with zero pin. In particular $Q_X$ includes the
+solved mismatch. Write
+\[
+ C_X=(2\pi)^{-3/2}(\det V_X)^{-1/2}
+\]
+for the corresponding Lebesgue pin density at zero in
+Section~\ref{sec:growing-translation}. The conditional
+Gaussian has bounded density relative to the free Gaussian
+with that last mismatch omitted. The triangular change to
+mismatches has unit Jacobian. These facts apply in the moving
+coordinates because the linear reference is defined at
+identity in the numerical components of $w$. The actual
+rotations in the ordered words are accounted for in the
+derivatives of $\mathcal S$.
+
+\paragraph{Real truncations.}
+For real $|t|\le\sqrt{K\log L}$ apply the unshifted
+restrictions of Section~\ref{sec:growing-integral}. They
+give, up to negligible error in the density multiplied
+by $g^3$, a fixed power of $\lambda$ on the unshifted
+thermal fine and free ancestor logs about $X$ and $2^r X$.
+The normalized kernels integrate to one outside the ancestry
+and the scaled solved peak is bounded, including at a vanishing
+mean. The seam signs propagate as in that proof. For a link
+of length $h=2^r$, the constant word $\exp(hX_\mu)$ in
+the coordinate frames differs from one by $O(BNh)$ by
+commuting the letters. By \eqref{eq:physical-gauge} and the
+fourth norm bound for the trial links, passing to the moving
+centers therefore costs only $O_*(1)$ in thermal supremum.
+The same is true on the fine field. Restrict $w$ to a box
+of free component suprema at most $\lambda^k$ for a sufficiently
+large fixed $k$. It contains the good real set and lies
+inside the original chart, taking its cap power larger still.
+The real substitution is a change of variables, including
+Haar rotations on the ancestors. Continue only the integral
+over this fixed box. Its Gaussian complement is negligible
+by the evaluation bounds of Appendix~\ref{app:growing}.
+No probability smaller than one is charged per link.
+
+\paragraph{Quadratic forms.}
+Set
+\[
+ D_X(z)=D^2\mathcal S(\text{trial})-Q_X .
+\]
+This notation for a matrix is local to this subsection.
+For $|z|\le1$ its relative Hilbert--Schmidt norm and absolute
+relative trace, including the corresponding real and imaginary
+bounds, are $o_{\rm pow}(1)$. For the fine change of
+Hessian use \eqref{eq:physical-gauge} and the local matrix
+bound before \eqref{eq:bulk-logjac}. Its relative
+Hilbert--Schmidt norm is $O_*(N T_0)$ in the free precision.
+The trace has no linear term by translation invariance and
+the restored mean. The rest costs $O_*(N^2 T_0^2)$ by the
+Green diagonal bound. For a complex perturbation the same
+trace estimate follows along the complex segment by Taylor
+expansion. Passing to $Q_X$ changes the relative covariance
+by a bounded operator of rank at most three in the whitened
+free variables, hence changes this trace by at most a constant
+times the Hilbert--Schmidt bound.
+
+Each local kernel Hessian changes from its identity value
+by $O_*(T_0+N/L)$ per entry. Indeed the angles and the gauge
+correction cost $O_*(T_0)$, and the coordinate rotations
+on the stencil cost $O(N/L)$. The word maps and exact last
+solution have bounded derivatives in fixed neighborhoods.
+At identity the Hessian is precisely that of the mismatch
+square. Each evaluation on the reference Gaussian has
+standard deviation $O_*(1)$. Hence even summing relative
+trace norms costs only
+\[
+ O_*(N^4(T_0+N/L))=O_*(\sigma N^2+N^5/L)=o_{\rm pow}(1).
+\]
+The disk is large in thermal units but these Hessians are
+evaluated in group angles.
+
+For later use put
+\[
+ W_X(z,w)=\exp\big(-F_X(z)[w]-\tfrac12 D_X(z)[w,w]\big).
+\]
+Under $\Gamma_X$, $|W_X|$ has bounded moments of each fixed
+order for sufficiently large $L$. This follows from
+\eqref{eq:physical-transport} for the linear functional and
+the trace and squared Hilbert--Schmidt log determinant bound
+after \eqref{eq:bulk-shift}. Moreover removing its quadratic
+perturbation costs $o_{\rm pow}(1)$ in first absolute moment.
+For example use the second moment of the quadratic polynomial,
+bounded by a constant times the squared trace and squared
+Hilbert--Schmidt estimates, and Cauchy--Schwarz on the
+exponential difference.
+
+\paragraph{One cubic insertion.}
+Let $\mathcal P_X(z)$ denote the product of the four seam
+weights on $b_\theta$. Write
+\[
+ c_X(Y)=-\tfrac{g}{6}D^3 S(X)[Y,Y,Y].
+\]
+Define an even function by symmetrizing the following expression
+at $z,-z$,
+\begin{equation}\label{eq:physical-gaussian}
+ \widehat B(z)=\operatorname{Even}\int
+   C_X\,\mathcal P_X(z)\,e^{-A_X(z)}
+       \mathbb E_{\Gamma_X}\big[ W_X(z,w)(1+c_X(Y))\big]\,d\Pi_L(X).
+\end{equation}
+Given the infinite-lattice trial of \eqref{eq:physical-picard},
+the remaining operations are finite dimensional. The inner expectation can be
+evaluated by a determinant and derivatives through order three
+of a Gaussian with a linear source. Indeed in coordinates
+whitened for $Q_X$, writing the transformed matrix and linear
+term as $D,f$, the generating integral for an extra linear
+source $l$ is
+\[
+ \det(I+D)^{-1/2}
+ \exp\big(\tfrac12(l-f)^t(I+D)^{-1}(l-f)\big).
+\]
+Use the branch continuous from $D=0$, justified by the small
+relative norm. All fixed trial inputs to this formula were
+specified before evaluating the compact pin log.
+
+Let $P_{j,p}(t)$ be the physical Haar density of the pin as
+in \eqref{eq:growing-pin}. We claim that for real thermal
+pins
+\begin{equation}\label{eq:physical-disk}
+ \frac{P_{j,p}(t)}{P_{j,p}(0)}=
+ e^{-E_*(gt)/g^2}
+ \left(\frac{B_*(t/R)}{B_*(0)}+\text{negligible error}\right),
+ \quad \sup_{|z|\le1}|B_*(z)-\widehat B(z)|=O_*(\sigma^2).
+\end{equation}
+Here $B_*$ is even, analytic and uniformly bounded on the
+unit disk, with $B_*(0)\ge c>0$. We justify in detail the
+accuracy of the second comparison, since even an $o(1)$
+error in it could swamp the stationary term.
+
+\paragraph{Peak, volume and period factors.}
+Define $B_*$ by the same integral as \eqref{eq:physical-gaussian}
+on the fixed box with all scaled factors exact, including the
+remainder beyond second order in the exponent. The common
+field-independent factors are removed as in
+Section~\ref{sec:growing-integral}. More explicitly, on
+every free link the radial peak and scaled Haar element
+give $(2/\pi)^{3/2}$ times a relative perturbation. The
+solved edge has the same constant and a single additional
+$2\pi^2$ after extracting $g^{-3}$. Its ordered solution
+preserves Haar. Incorporating the mismatch Gaussian leaves
+$C_X$ and $\Gamma_X$ in the formula. The product of relative
+peak and ancestor Haar factors differs from one by
+\[
+ O_*\big(N^4(T_0^2+B^2N^2+g^2)\big)=O_*(\sigma^2).
+\]
+Indeed in local frames the mean length has zero first
+variation, even for the first kernels whose inputs differ from
+the axial ones by $O(BN+|\mu|+g\lambda^k)$. Use the radial
+expansion following \eqref{eq:growing-mismatch} on the complex
+chart, and the quadratic log Haar error there. The fine factor
+$J(b_\theta+gY)/J(X)$ has logarithm $O_*(\sigma^2)$ by
+\eqref{eq:bulk-logjac}, mean zero of the perturbation and
+$NT_0+gL^2\le2\sigma$. All partial period products are bounded
+by the line estimate after \eqref{eq:physical-gauge}. Thus the
+actual seam factors are uniformly bounded and differ from
+$\mathcal P_X(z)$ by $O_*(gL)=O_*(\sigma^2)$ in absolute
+value, using the polynomial bound on the derivative in the
+complex tube. Their values at the trial differ from the
+constant-background values by $O_*(NT_0)$.
+
+\paragraph{Remainder in the exponent.}
+The higher kernel terms on the box cost
+$O_*(gN^4)=O_*(\sigma^2)$ in the exponent. For the fine
+action the exact real remainder at the vacuum is
+\[
+ x_X(Y)=-g^{-2}\big(S(X+gY)-S(X)\big)+\tfrac12 H_X[Y,Y].
+\]
+The linear term vanishes on the slice. Local fourth derivatives
+bound the difference from $c_X(Y)$ by $O_*(g^2L^4)$ on the
+box. Replacing the base $X$ of this remainder by $b_\theta$
+with its own constant, linear and quadratic terms removed
+changes it by at most
+$O_*(g\|b_\theta-X\|_1)=O_*(gL^2NT_0)=O_*(\sigma^2)$.
+The constant, force and Hessian terms at the new base are
+already in \eqref{eq:physical-gaussian}.
+
+The restricted moments of $e^{x_X}$ of every fixed positive
+order are bounded by the vacuum estimate after
+\eqref{eq:bulk-logjac}, the small log Jacobian and the bounded
+density of $\Gamma_X$ relative to the free Gaussian.
+Also
+\[
+ \mathbb E_{\Gamma_X}|c_X|^4=O_*(\sigma^4).
+\]
+For the latter bound it suffices to use the free fine Gaussian.
+In whitened coordinates the symmetric cubic tensor has zero
+single trace because the projected mean gradient vanishes by
+translation invariance. Its squared Euclidean norm is
+$O_*(g^2L^4)$ by the local matrix estimate applied to the
+Hessian of the cubic and then averaged in the remaining
+Gaussian slot. Indeed each row then has expected squared size
+$O(g^2)$ by the Green diagonal bound. In the Gaussian pairing
+formula for four copies only contractions between distinct
+copies remain. Each is bounded by the fourth power of the
+tensor norm, by contracting all edges between a pair at once
+and applying Cauchy--Schwarz, then pairing the two resulting
+arrays. This proves the fourth moment bound with a constant
+independent of dimension.
+
+Use
+\[
+ |e^x-1-x|\le (1+e^x)x^2 \qquad(x\in\mathbb R).
+\]
+The fourth moment of $x_X$ on the box now gives an integrated
+error $O_*(\sigma^2)$ for replacing $e^{x_X}$ by $1+c_X$,
+by Cauchy--Schwarz with $|W_X|(1+e^{x_X})$. This step uses
+the real vacuum exponent even at complex $z$. The remaining
+Gaussian integral with the insertion extends to the full
+space with negligible error. All bounds survive the outer
+integration since $|e^{-A_X(z)}|\le C e^{C|H|}$ by
+\eqref{eq:physical-transport} and the period moments are
+bounded. In particular both even functions are bounded
+analytic approximations with the difference in
+\eqref{eq:physical-disk}.
+
+For real thermal pins the restriction errors are negligible
+also in these units. The unweighted vacuum integral in $X$
+is comparable with the physical mass up to the common
+gauge and Gaussian constants by Section~\ref{sec:bulk-periodic}.
+At zero the scaled density has the uniform positive lower
+bound from Section~\ref{sec:growing-integral}. Alternatively
+\eqref{eq:physical-mixture} and the following computation give
+the lower bound directly. Division by the classical exponential
+costs at most a fixed power of $L$ on the thermal interval
+since $E_*(\theta)=O(\theta^2)$ there by the linear energy
+and the analytic remainder. Symmetrization is allowed by
+conjugation invariance. These observations prove
+\eqref{eq:physical-disk}.
+
+\paragraph{The limiting amplitude.}
+To accuracy $O(1/\lambda)$ we can remove the cubic insertion
+and the quadratic perturbation in \eqref{eq:physical-gaussian}.
+The remaining Gaussian integral of the force is the exponential
+of half its bilinear variance. Replacing the force by $z\ell_c$
+costs $O(u)+o_{\rm pow}(1)$ by \eqref{eq:physical-transport}.
+The relative difference of $H_X$ from $H_0$ is $O(u)$ by
+the symbol estimate at \eqref{eq:growing-cov}, retaining
+$|X|=u/L$ in the linear term and $|X|^2$ in the other.
+The mismatch squares in $Q_X$ are unchanged. Uniform ellipticity
+and the resolvent identity give the same cost for the inverse
+on bounded dual tests. Also $C_X=C_0+O(N/L)$ by
+\eqref{eq:growing-cov}, with $C_0$ bounded above and below.
+Consequently, for a bounded real number
+$q=-q_c+\ell_c Q_0^{-1}\ell_c^t/2$ independent of $X$,
+\begin{equation}\label{eq:physical-amplitude}
+ \frac{\widehat B(z)}{\widehat B(0)}
+   =e^{qz^2} M\big(z^2/(2\nu_j^2)\big)+O(1/\lambda).
+\end{equation}
+Indeed use \eqref{eq:physical-mixture} and the seam comparison,
+absorbing the error with the $u e^{C|H|}$ moment. The
+unnormalized value at zero is $16 C_0+O(1/\lambda)$.
+The bound holds throughout the unit disk.
+
+\subsection{Reading the fifth coefficient}\label{sec:physical-readout}
+
+On a sufficiently small disk in $\xi=x/R^2$ put
+\[
+ Z(\xi)=T_0^{-2}\arccos^2(1-T_0^2\xi)=2\xi+O(T_0^2|\xi|^2).
+\]
+Use the analytic squared angle at zero. Both amplitudes are
+even and, after normalization, stay within $1/2$ of one on
+a disk of fixed positive radius by Cauchy's estimate.
+Define the finite correction promised in the theorem by
+\begin{equation}\label{eq:physical-price}
+ b_{L,\beta,j,p}=-[\xi^5]\log
+     \left(\frac{\widehat B(\sqrt{Z(\xi)})}{\widehat B(0)}\right).
+\end{equation}
+The prescription allows any of the fixed cutoffs and coordinate
+paths above. Their effect on the scaled answer is bounded by the
+error in \eqref{eq:physical-corrected}. By
+\eqref{eq:physical-amplitude} this coefficient is
+\[
+ -\nu_j^{-10}[w^5]\log M(w)+O(1/\lambda).
+\]
+Indeed the term $q Z(\xi)$ costs only $O(T_0^2)$ at degree
+five. Integration of the powers in \eqref{eq:physical-mixture}
+gives moments $4^k(k!)^2/((k+1)(2k+1)!)$. The fifth log
+derivative is $-104/31185$ by
+Section~\ref{sec:connected-harmonic}. Thus the coefficient
+after changing sign and dividing by $120$ is $13/467775$.
+In particular averaging the covariance first would erase the
+effect. A single Gaussian contributes only a quadratic log
+in the angle variable.
+
+Taking the relative negative log in \eqref{eq:physical-disk}
+adds the classical term $g^{-2}E_*$ whose fifth coefficient
+in $x$ is exactly $g^8 c_{j,p}$. The normalized log amplitudes
+differ by $O_*(\sigma^2)$ on the small disk. Cauchy's formula
+at degree five then costs $g^{-8}R^{-10}\sigma^2=P L^4/\beta$
+up to log powers. This is at most $L^{-7/20}$ before those
+powers since $\beta^3 N^{20}/L^{16}\le L^{72/5+20/16-16}$.
+After subtracting through degree four the terms beyond the
+fifth cost $O_*(g^2)$ in the scaled classical series and
+$O_*(P/R^2)$ in the scaled log amplitude. The power series
+bounds apply also after any fixed number of derivatives on
+compact intervals.
+
+For clarity, we never differentiate an unspecified real
+truncation error. On a slightly larger real thermal interval
+differentiate the exact last peak before removing any tails.
+Each fixed angular derivative in $t$ costs $C_k g^{-3}$ as
+in Lemma~\ref{lem:growing-insert}. Evenness gives polynomial
+bounds on fixed energy derivatives at zero and throughout
+the interval. The real density has a polynomial lower bound
+there by \eqref{eq:physical-disk}, so this applies to its log
+as well. The comparison functions have polynomial derivative
+bounds by analyticity. For any fixed derivative take forward
+differences with step $L^{-b}$ at the left endpoint or on a
+compact subinterval. The next derivative costs a fixed power,
+so choose $b$ large enough for any desired accuracy and then
+use negligibility of the real error. This proves the claimed
+Taylor and profile assertions and finishes the proof of
+Theorem~\ref{thm:physical-source}.
+
+\subsection{The measured change and the retained source}
+\label{sec:physical-meaning}
+
+\begin{corollary}[Intervened profile]\label{cor:physical-changed}
+Use the same physical history in the two components of
+\eqref{eq:stationary-centered}. Under the hypotheses of
+Theorem~\ref{thm:growing}, uniformly over all its choices of
+marks and strengths, the pre-change log at level $j$ satisfies
+\begin{align}
+ g^{-8}[x^5]a_{j,p}
+   &=c_{j,p}+P b_{L,\beta,j,p}+d_{j,p}
+       + O_*(P L^4/\beta+48^{2-j}L^{-1/40}),\notag\\
+ g^{-8}R_{j,p}(x)
+   &=(c_{j,p}+P b_{L,\beta,j,p}+d_{j,p})x^5\notag\\
+   &\quad+O_*(P L^4/\beta+g^2+P/R^2+48^{2-j}L^{-1/40}).
+ \label{eq:physical-changed}
+\end{align}
+The intervals and derivative conventions are as in
+Theorem~\ref{thm:physical-source}. On $N\le L^{1/32}$ one
+may omit $P b_{L,\beta,j,p}$ at additional cost
+$O_*(L^{-7/40})$.
+\end{corollary}
+
+\begin{proof}
+The unmodified log is independent of every mark, so its
+contribution to every first-mark difference is zero. Its
+value occurs once. Add \eqref{eq:growing-response} and its
+profile version to \eqref{eq:physical-corrected}. The weighted
+bounds on the differences in Theorem~\ref{thm:growing} are
+unchanged.
+\end{proof}
+
+\paragraph{Interpretation.}
+Goertzel's extraction separates what must persist from what
+can be discarded. For the one-face observable in the
+AI-developed dimension-sixteen refinement, the physical fifth
+coefficient must be retained or paid as an inhomogeneous
+source if the discarded part is required to contract with
+$o(g^8)$ error. One can carry the unmodified density itself
+as the reference, so a separate scalar coordinate is optional.
+If the scalar is used, a stationary value alone is insufficient
+on the longer window. The correction comes from a field
+shared across the torus. Assigning independent copies of it to
+each face would change the joint law.
+
+This estimate uses the original kernel calibration at every
+level. The largest spacing in units of a box of side one is
+still at most $L^{-15/16}$. Neither the estimates for
+interactions on several supports nor the running kinetic
+coefficient follow from one-face logs. A weak-to-strong
+trajectory, the required observable transport to a physical
+stopping scale, a nontrivial continuum field and a continuum
+mass gap remain open.
+
+\paragraph{Formal and computational checks.}
+In \ymlean{WilsonPhysicalJet}, \path{residual_value} proves
+the distance and value comparison for a local fixed point map
+and action derivative under the stated norm bounds.
+\path{angular_order} checks the powers and \path{contact}
+proves equality of lower coefficients from analytic contact.
+\path{cubic_comparison} gives the weighted scalar inequality
+used with the real vacuum exponent. In
+\ymlean{WilsonPhysicalSource}, \path{tube_jacobian} checks
+the angular determinant, \path{radial_factor} the radial power
+and \path{tube_error} the integrated error bound.
+\path{moment_derivative}, \path{polar_step}, \path{moment_zero}
+and \path{period_coefficient} evaluate the negative fifth
+log coefficient of the integral \eqref{eq:physical-mixture},
+using \path{harmonic_cumulants} in
+\ymlean{WilsonConnectedResponse}. The Cauchy scaling,
+threshold powers and bounds from an input relative error
+are \path{disk_price}, \path{critical_depth},
+\path{corrected_price} and \path{period_band}.
+\path{measured} adds the two errors on the actual pair of
+marginal coefficients. The stationary field estimates,
+change of variables in the measure, convergence to the
+period law and the compact comparison in this appendix
+are analytic arguments.
+
+The
+\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills/averaged_physical.py}{finite diagnostics}
+give two checks on the scale calculations. On a periodic
+side-$12$ axial field with two steps and all links retained,
+halving the angle from $2$ to $1$ gives force orders
+$2.99,4.98,6.98,8.99,10.99$ for zero through four corrections.
+The adjoint and directional gradient discrepancies were below
+$2\cdot10^{-12}$ and $6\cdot10^{-11}$ respectively. On
+open stencils of lengths $4,8,16$, the first exact normalized
+mean in a noncommuting constant background followed by
+linear flux pullback gave ratios to the area times bracket
+within $5\cdot10^{-6}$ of one at scaled angle $.001$.
+These floating-point checks test the derivatives and
+orientation. They give no bound on a lattice supremum.
 
 \end{document}
