@@ -22,6 +22,7 @@ import Mettapedia.Combinatorics.WitnessRigidity.SharpSeven
 import Mettapedia.Combinatorics.WitnessRigidity.AllProbes
 import Mettapedia.Combinatorics.WitnessRigidity.PuncturedCopies
 import Mettapedia.Combinatorics.WitnessRigidity.ConnectedSigns
+import Mettapedia.Combinatorics.WitnessRigidity.FourSigns
 import Mettapedia.Combinatorics.WitnessRigidity.WitnessProfile
 import Mettapedia.Combinatorics.WitnessRigidity.FairCorners
 import Mettapedia.Combinatorics.WitnessRigidity.OppositeCorners
@@ -51,6 +52,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 412 do throwError "Expected 412 modules, found {modules}"
+  unless modules == 415 do throwError "Expected 415 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

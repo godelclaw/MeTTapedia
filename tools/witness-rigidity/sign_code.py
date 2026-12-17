@@ -49,11 +49,64 @@ class Obstruction(NamedTuple):
     points: tuple
 
 
+def dense(n, table, points):
+    """Derive slopes on edges, then check every sign in one pass.
+
+    The caller guarantees density strictly above 11/16. Every legal column
+    is binary affine. A failed interpolation yields a parallelogram of
+    witnesses with odd sign parity. Mask operations take one word here.
+    """
+    def negative(x):
+        return table[x] % 3 == 2
+
+    def delta(x, y):
+        return negative(x) ^ negative(y)
+
+    edges = {}
+    slope = 0
+    for i in range(n):
+        d = 1 << i
+        x = next(u for u in points if u ^ d in table)
+        edges[d] = x
+        if delta(x, x ^ d):
+            slope |= d
+
+    def wrong(x, y):
+        return delta(x, y) != (((x ^ y) & slope).bit_count() & 1)
+
+    base = points[0]
+    for y in points:
+        if not wrong(base, y):
+            continue
+        x = base
+        while True:
+            d = x ^ y
+            step = d & -d
+            if step == d:
+                u = edges[d]
+                return Obstruction((x, y, u, u ^ d))
+            # Three translates of a set of density > 2/3 always intersect.
+            u = next(t for t in points if t ^ d in table and t ^ step in table)
+            if delta(x, y) != delta(u, u ^ d):
+                return Obstruction((x, y, u, u ^ d))
+            if wrong(u, u ^ step):
+                v = edges[step]
+                return Obstruction((u, u ^ step, v, v ^ step))
+            x, y = u ^ step, u ^ d  # Still wrong, one fewer differing bit.
+
+    constant = negative(base) ^ ((base & slope).bit_count() & 1)
+    # The original bits are retained, so duplicate the unwanted directions.
+    indices = ([0] if constant else []) + [i+1 for i in range(n) if not slope >> i & 1]
+    return Extension(tuple(tuple(int(i == j) for j in range(n+1)) for i in indices))
+
+
 def synthesise(n, table, copies_only=False):
     """The signs are the desired parity-twisted masses on the original words."""
     points = tuple(sorted(table))
     if n < 0 or any(x < 0 or x >> n or not table[x] % 3 for x in points):
         raise ValueError("expected n-bit inputs and nonzero ternary signs")
+    if 16 * len(points) > 11 * (1 << n):
+        return dense(n, table, points)
     if copies_only:
         rows = [tuple(int(i == j) for j in range(n+1)) for i in range(n+1)]
     else:

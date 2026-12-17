@@ -86,17 +86,22 @@ theorem binary_add {w : Live g → B} (h : Binary v) (k : Binary w) : Binary (v+
     rw [Pi.add_apply,t,u,sum_add_distrib]
     ring⟩
 
-theorem span_binary (conn : Connected g) (e : v ∈ Submodule.span B (library g)) :
+omit [DecidableEq ι] in
+theorem span_binary_of (b : ∀ u ∈ library g, Binary u) (e : v ∈ Submodule.span B (library g)) :
     Binary v := by
   have z : Binary (0 : Live g → B) := ⟨0,fun _ => 0,by simp⟩
   induction e using Submodule.span_induction with
-  | mem _ l => exact legal_binary conn l
+  | mem u l => exact b u l
   | zero => exact z
   | add _ _ _ _ s t => exact binary_add s t
   | smul a _ _ s =>
     rcases bit_cases a with h|h
     · simpa only [h,zero_smul] using z
     simpa only [h,one_smul] using s
+
+theorem span_binary (conn : Connected g) (e : v ∈ Submodule.span B (library g)) :
+    Binary v :=
+  span_binary_of (fun _ => legal_binary conn) e
 
 variable [Fintype ι] [DecidableEq K]
 
