@@ -14,6 +14,7 @@ Fix a nonzero polynomial function on the Boolean cube, with multilinear degree a
 
 | Question | Principal result | Lean entry point |
 | --- | --- | --- |
+| [How large can a sound system be?](nonlinear/energy) | The exact maximum is $6^m$, with a unique maximizing set. Signed counts also give an exponential bound on the number of outputs. | `Energy.zeros`, `Energy.witness` |
 | [How many legal outputs can a quadratic map use?](nonlinear/colors) | Eight are necessary and sufficient on three sites. Four sites need at least ten, exceeding the capacity of two witness trits when no product mixes witnesses with inputs. | `Palette.through_three`, `Palette.beyond_half` |
 | [Which ternary indicators attain five quarters?](#classification-over-the-field-of-three-elements) | Four or five checked labels, with signed copies and pins | `Indicator.second_iff` |
 | [How much can a witness be compressed?](#sharp-stability-all-the-way-up-to-twice-minimum) | At weight (2−δ)M, an affine decoder needs at most 1 + log₂(1/δ) extra coordinates. Signed examples attain every step from rank two onward. | `Filtration.rank_weight` |

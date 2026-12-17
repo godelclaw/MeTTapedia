@@ -182,6 +182,8 @@ Run `python3 -B shared.py` here for independent checks. It tests every input and
 
 ## How many output values are needed?
 
+A single sound quadratic system accepts at most $6^m$ legal inputs, with a unique extremizer. The [signed count](energy) bounds the number of legal outputs of any separating quadratic map below by $(49/36)^m$ and prices the mixed terms in a projection.
+
 A quadratic map whose output determines whether every ternary pair is legal must use at least eight legal output values on three sites and at least ten on four. Eight is sharp for three. This excludes every half-size projection without input–witness products through five sites. The [proof and parallel-plane tests](colors) use a restriction on scalar output multiplicities and a degree drop when three divides the number of legal colors.
 
 ## Independent increments and sparse masks
