@@ -1,0 +1,51 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SparseProjection
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms QuadraticCut.Free.sub
+#print axioms QuadraticCut.Free.pivot
+#print axioms QuadraticCut.remove_self
+#print axioms QuadraticCut.erase_zero
+#print axioms QuadraticCut.Free.eliminate
+#print axioms QuadraticCut.only_one
+#print axioms QuadraticCut.Free.solutions
+#print axioms QuadraticCut.dot
+#print axioms QuadraticCut.Free.extend
+#print axioms QuadraticCut.maximal
+#print axioms QuadraticCut.Free.agreement
+#print axioms QuadraticCut.difference
+#print axioms QuadraticCut.step
+#print axioms QuadraticCut.linear_score
+#print axioms QuadraticCut.restricted_score
+#print axioms QuadraticCut.collision
+#print axioms QuadraticCut.Cross.row
+#print axioms QuadraticCut.Cross.average
+#print axioms QuadraticCut.Cross.total
+#print axioms QuadraticCut.cauchy
+#print axioms QuadraticCut.collision_sum
+#print axioms QuadraticCut.Cross.bias
+#print axioms QuadraticCut.Cross.compress
+#print axioms QuadraticCut.Cross.seven
+#print axioms QuadraticCut.image_bound
+#print axioms QuadraticCut.Cross.width
+#print axioms QuadraticCut.split_sum
+#print axioms QuadraticCut.signal
+#print axioms QuadraticCut.constant
+#print axioms QuadraticCut.law
+#print axioms QuadraticCut.bit_union
+#print axioms QuadraticCut.pair
+#print axioms QuadraticCut.separable
+#print axioms QuadraticCut.width
+#print axioms QuadraticCut.rank
+#print axioms QuadraticCut.lower
+#print axioms QuadraticCut.children
+#print axioms QuadraticCut.start
+#print axioms QuadraticCut.group
+#print axioms QuadraticCut.insert_mass
+#print axioms QuadraticCut.advance
+#print axioms QuadraticCut.finish
+#print axioms QuadraticCut.projected_models
+#print axioms QuadraticCut.projected_card
+#print axioms QuadraticCut.quadratic
+#print axioms QuadraticCut.projected_width
+#print axioms QuadraticCut.collected
