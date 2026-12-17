@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Exact local defect arithmetic for binary and centered ternary blocks.
+"""Exact local defect arithmetic for binary and odd centered blocks.
 
 The symbols are oriented link letters in a free group.  Integer linear
 combinations record the quaternion sums before taking polar directions. The binary
 box has one or two consecutive sites per coordinate and stays separated in
-each split coordinate. The ternary check uses ordered, signed connectors.
+each split coordinate. The centered checks use ordered, signed connectors.
 """
 
 from collections import Counter
@@ -147,62 +147,67 @@ def check_boxes():
     print(f"verified 81 corner boxes, {nout} exterior and {nshared} internal oriented rows")
 
 
-def ternary(i, sign, t, order):
+def centered(side, i, sign, t, order):
     """Path from the origin to the next center with displacement t."""
     x = (0,) * 4
     vertices = [x]
     for j in order:
-        if t[j]:
-            x = shift(x, j, t[j])
+        for _ in range(abs(t[j])):
+            x = shift(x, j, 1 if t[j] > 0 else -1)
             vertices.append(x)
     assert x == t
     start = len(vertices) - 1
-    for _ in range(3):
+    for _ in range(side):
         x = shift(x, i, sign)
         vertices.append(x)
     for j in reversed(order):
-        if t[j]:
-            x = shift(x, j, -t[j])
+        for _ in range(abs(t[j])):
+            x = shift(x, j, -1 if t[j] > 0 else 1)
             vertices.append(x)
-    assert x == tuple(3 * sign * (i == j) for j in axes)
+    assert x == tuple(side * sign * (i == j) for j in axes)
     return vertices, start
 
 
-def check_ternary():
+def check_centered(side):
+    radius = side // 2
+    assert side == 2 * radius + 1 and radius >= 1
+    baseline = (side ** 4 - 1) // 8
     origin = (0,) * 4
-    translations = tuple(product((-1, 0, 1), repeat=4))
+    translations = tuple(product(range(-radius, radius+1), repeat=4))
     orders = tuple(permutations(axes))
     count = len(translations) * len(orders)
     worst = 0
     for i, sign in steps:
         incidence, crossing, central = Counter(), Counter(), Counter()
         for t, order in product(translations, orders):
-            v, start = ternary(i, sign, t, order)
+            v, start = centered(side, i, sign, t, order)
             # Every visit to a noncentral vertex in the first cell is
             # internal to this path, giving two successive incident edges.
-            initial = [x for x in v if max(map(abs, x)) <= 1]
+            initial = [x for x in v if max(map(abs, x)) <= radius]
             assert initial == v[:len(initial)] and initial.count(origin) <= 2
             incidence.update(initial)
-            assert start <= len(initial) - 1 < start + 3
+            assert start <= len(initial) - 1 < start + side
             crossing[initial[-1]] += 1
             q = word(v, origin, None)
             assert len(q) == 1
             central.update(q)
         del incidence[origin]
         worst = max(worst, max(incidence.values()))
-        assert max(crossing.values()) == count // 27 and len(crossing) == 27
-        # The 80 nonzero connectors give ten copies of each departure.
+        assert max(crossing.values()) == count // side**3 and len(crossing) == side**3
+        # Each nonzero displacement contributes one initial departure.
         head = 2 * i + (1 if sign == 1 else 2)
         other = 2 * i + (2 if sign == 1 else 1)
         assert all(central[k] == len(orders) *
-                   (10 + 2 * (k == head) - (k == other)) for k in range(1, 9))
+                   (baseline + (radius+1) * (k == head) - radius * (k == other)) for k in range(1, 9))
     ratio = Fraction(worst, count)
-    assert ratio <= Fraction(1, 8) + Fraction(1, 27) < Fraction(1, 6)
-    print(f"verified {8 * count} ternary paths, worst noncentral visits {ratio}, "
-          "intercell crossing fraction 1/27, central weights 12, 9 and six tens")
+    assert ratio <= Fraction(1, 8) + Fraction(1, side**3) < Fraction(1, 6)
+    print(f"verified {8 * count} paths of side {side}, worst noncentral visits {ratio}, "
+          f"intercell crossing fraction 1/{side**3}, central weights "
+          f"{baseline + radius + 1}, {baseline - radius} and six copies of {baseline}")
 
 
 if __name__ == "__main__":
     check_stars()
     check_boxes()
-    check_ternary()
+    check_centered(3)
+    check_centered(5)
