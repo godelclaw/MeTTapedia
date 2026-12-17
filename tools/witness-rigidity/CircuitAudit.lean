@@ -1,0 +1,55 @@
+import Mettapedia.Combinatorics.WitnessRigidity.CircuitDepth
+
+open Mettapedia.Combinatorics.WitnessRigidity.Circuit
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.fits
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.law
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.congr
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.mul
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.prod
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.splice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.uses
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.reuse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.eliminate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.joint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.attach
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.boolean
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.finite
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.combined_unit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.collapse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.collection
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Runs.finite_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.priced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.advice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.rows_unit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.selected
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.direct
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.affine_limit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.deficit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.rows_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.survivors_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.capacity_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.block_advice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Fits.enlarge
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Sign.mul
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.accumulate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.signs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.gather
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.digit_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.row_eval
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.attain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.optimum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.Queries.transfer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.fix_all
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.probe_cost
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.paired
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.last
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.enough
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.depth
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Circuit.direct_advice

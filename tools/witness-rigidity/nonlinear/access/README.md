@@ -8,6 +8,8 @@ The statements below are proved in [Lean](../../../../lean/mettapedia/Mettapedia
 
 For readers that combine observations from different blocks by addition, the [exact direct product and equality theorem](parity/README.md) applies. It gives the optimal advice length for ternary affine predictions of parity from eight bits per block onward.
 
+The [joint cost theorem](circuits) lets each stored value feed all later gates and branches. It bounds success by charging excess degree across blocks against one common budget. The same analysis gives exact query depths and a separation of fixed from adaptive ternary affine measurements.
+
 ## 1. What must a witness preserve?
 
 Let $S\subseteq X$ be a promise. All inputs have a transcript $c(x)$ and targets $f_i(x)$. On $S$ there is some common $h\in H$ such that
