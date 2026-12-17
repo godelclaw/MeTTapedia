@@ -1136,6 +1136,51 @@ The implementation `affine_hull(n, top, lead, read, radius)` uses the least set 
 
 Even ordinary support **counting** requires at least J(2,r) adaptive probes, with the witness D supplied. Each exchange at distance 2 through r gives a different answer from the reference and changes only its own coefficient. At two-thirds success on every instance the lower bound is ⌈J(2,r)/2⌉. See `LocalMoments.count_budget` and `random_budget`. In particular for fixed r and growing d,m, the deterministic lower bound and both recovery budgets agree to leading order. These are oracle bounds for signed tables. Reading a coefficient can itself be costly in a different input representation.
 
+## Least fixed probes for the support and signed table
+
+Fix the leading monomial D and its nonzero value. Write d = |D|, m = n−d, M = 2ᵐ. The input is a ternary polynomial of degree d, with at most B nonzeros. A class (a,b) deletes a sites of D and adds b outside sites, so it has binom(d,a) binom(m,b) entries. Ignore empty classes.
+
+**The following sets suffice to recover every signed value. Each individual probe is indispensable even for distinguishing supports with supplied leading value one.** No restriction on processing time is imposed. The answers are to be read at a fixed set of indices, before looking at their values.
+
+| Budget | Read these classes |
+| --- | --- |
+| M ≤ B < 5M/4 | (1,0) and (1,1) |
+| 5M/4 ≤ B < 3M/2 | The preceding two and (2,2) |
+| 3M/2 ≤ B < 2M | (a,a) and (a,a−1) for 1 ≤ a ≤ min(r, max(3,m)), with r = 1 + ⌊log₂(M/(2M−B))⌋ |
+| B = 2ᵏM with integer k ≥ 1 | Every coefficient in degrees d through d−k except D, plus (k+1,0) |
+
+See `LocalMoments.least_below`, `least_dyadic`, `Least.support` and `Least.signed`. The two sides of `Least` are deliberately asymmetric. Sufficiency allows arbitrary nonzero leading values. Necessity uses only value one. The earlier theorem for affine equations concerns a different output.
+
+### The first fixed versus adaptive separation
+
+Let i,j be removed sites and y,z the two added sites, writing site names also for their bits. Put A = D ∩ T for this exchange T. Take
+
+    H = X(A) (i+y+z−1) (j+y+z−1).
+
+The two polynomials H + X(T) and H − X(T) differ at just T. Each has one witness on i,j for each of the first three patterns of y,z when X(A) = 1. On y=z=1 they select opposite diagonals. Both have weight 5M/4. There are binom(d,2) binom(m,2) such probes. Adaptive interpolation below 3M/2 can still inspect at most d−1 extra top coefficients after the first exchanges. Thus the fixed cost jumps at five quarters, before the adaptive lower bound at three halves.
+
+### A last free input can make a coefficient necessary
+
+Suppose T has degree d−1. Write a = |D ∖ T| ≥ 3. If m ≥ a, choose j outside D ∪ T and i in D ∖ T. Put A = D ∖ {i}. The two tables
+
+    X(A)(i+j−1) − i X(T),       X(A)(i+j−1) + (1−i) X(T)
+
+differ only at T. Each loses exactly twice the overlap on its cancelling faces, giving weight (2 − 2¹⁻ᵃ)M. At a = 3 and m = 2 there is no spare bit. The two inserted bits y,z still give a construction. Use X(A)(i+y+z−1) and add i X(T) to one table and (i−1) X(T) to the other. Each has seven nonzeros.
+
+When m ≥ 3 **all** degree-(d−1) terms deleting m+1 sites can be omitted simultaneously. This sufficiency argument works over every field. The moment tests give the difference order m+1 inside each pivot cell. Any changed cell therefore consumes at least 2M points of the total weight. Since both inputs weigh less than 2M and meet all M cells, a disagreement forces one changed cell, with M points of each support there, disjoint, and a common singleton in every other cell.
+
+Every affine prediction L must be Boolean on the remaining cell as well. Test L(L−1) against the original signed mass. Only this cell could contribute, its mass is nonzero and the test degree two is less than m. Map its whole fibre to the predicted point, leaving every other witness fixed. This is affine on the support. The difference from its pushforward has order at least m. If the point was missing, that difference would have M+1 hits, forbidden by the first gap for M ≥ 8. Both tables must therefore contain the same point. See `Window.saturated` and `must_hit`.
+
+### A single deeper fibre at a power of two
+
+For B = 2ᵏM, equality of the k+1 full coefficient layers puts the difference at order m+k+1. If nonzero, its weight must be exactly 2B, so the two supports are disjoint. Every pivot cell now contributes at least 2ᵏ⁺¹ hits. The pure deletions test the all-zero pivot cell at one higher order. This would give at least twice as many hits in that cell, exceeding the total. See `one_deeper` and `dyadic_recovery` over arbitrary fields.
+
+For necessity over the ternary field, split the face X(T) = 1 into its two parity classes on D ∖ T when T is a proper subset of D. The two signed tables come from adding or subtracting X(T) from X(T) times the product of 1+xᵢ on the removed sites. Each has exactly half the face. For a lower-degree T with an outside site use X(D) − i X(T) and X(D) + (1−i) X(T), choosing i in D ∖ T. The two added terms each cost at most half the budget.
+
+### What happens to indicators at twice minimum?
+
+On 2m+1 bits, m ≥ 1, use a selector bit to demand that either the left m bits are all one or the right m bits are all one, according to its value. This Boolean indicator has exact degree m+1 and weight 2M. Its support contains an edge along **every** direction, hence has full affine dimension. Even an arbitrary encoding followed by affine decoding needs 2m+1 ternary scalars. See `full_dimension_indicator` and `Filtration.readings_upper`. The same set is a disjoint union of two simple cubes. The obstruction is specific to the form of decoding.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1196,6 +1241,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_probe_optimal.py` independently transforms the two truth tables for each of 792 single-coefficient separations through eight bits, with D the first d bits by symmetry. It checks every exchange, both weights and all three randomized outcomes.
 * `python3 -B check_rank_scale.py` checks 107,389 choices of a four-bit support and order, including 21 maximal-dimension cases requiring bisection. Direct moment matrices test all 1,804 leading terms of the 469 quadratic orbit representatives, plus 350 unrestricted random tables through nine bits. The 33 exchange shapes reach equality through rank 12.
 * `python3 -B check_probe_budget.py` compares affine dimensions and all point values at 151 pivots of qualifying four-bit quadratic representatives for radius three, plus 30 shifted exchanges with signed copies through rank six. With d = 10, m = 12 and r = 4 the reference count forces 133,320 probes, the least affine set has 133,990, and the signed decoder uses 621 additional entries on the rank-four example. The radius-two test above also exercises the shared elimination routine.
+* `python3 -B check_probe_schedule.py` checks the schedule and independent truth-table transforms of 2,259 single-coefficient adversaries for 1,133 budgets through eight bits. It also checks uniqueness on 63,556 signed tables with leading value one, across all pivots through three bits and one four-bit quadratic pivot. The selector examples have full affine dimension through m = 9. `probe_schedule.py` enumerates the fixed indices and computes their exact number.
 
 ## Context and attribution
 
@@ -1208,7 +1254,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ProbeBudget
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.TwoFaces
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
