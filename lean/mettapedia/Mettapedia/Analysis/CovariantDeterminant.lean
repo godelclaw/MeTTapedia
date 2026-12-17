@@ -180,6 +180,47 @@ theorem finite_defect_le (h : Dominated A P) (hP : ∀ i j, 0 ≤ P i j)
   intro k _
   exact div_nonneg (sub_nonneg.mpr (h.power hP _).trace_le) (by positivity)
 
+lemma rescale_log {N : Type*} [Fintype N] [DecidableEq N] {B : Matrix N N ℝ}
+    {t : ℝ} (ht : 0 < t) (h : (t⁻¹ • B).IsHermitian) (he : ∀ i, |h.eigenvalues i| < 1) :
+    Real.log (t • (1 : Matrix N N ℝ) - B).det =
+      Fintype.card N * Real.log t + Real.log (1 - t⁻¹ • B).det := by
+  have hp : 0 < (1 - t⁻¹ • B).det := by
+    rw [det_one_sub h]
+    exact prod_pos fun i _ => sub_pos.mpr ((le_abs_self _).trans_lt (he i))
+  rw [show t • (1 : Matrix N N ℝ) - B = t • (1 - t⁻¹ • B) by
+        rw [smul_sub, smul_inv_smul₀ ht.ne'], det_smul,
+    Real.log_mul (pow_ne_zero _ ht.ne') hp.ne', Real.log_pow]
+
+/-- Every length gives a lower bound for the unnormalized log determinant
+difference at the same regulator. -/
+theorem length_le (h : Dominated A P) (hP : ∀ i j, 0 ≤ P i j)
+    {t : ℝ} (ht : 0 < t) (hr : ∀ i, ∑ j, P i j < t)
+    (hp : P.IsHermitian) (ha : A.IsHermitian) (k : ℕ) :
+    t⁻¹ ^ (k+1) * (Fintype.card ι * (P ^ (k+1)).trace - (A ^ (k+1)).trace) /
+      (k+1 : ℝ) ≤ Real.log (t • 1 - A).det -
+        Fintype.card ι * Real.log (t • 1 - P).det := by
+  have ha' := ha.smul (isSelfAdjoint_iff.mpr (star_trivial (t⁻¹)))
+  have hp' := hp.smul (isSelfAdjoint_iff.mpr (star_trivial (t⁻¹)))
+  have hh : Dominated (t⁻¹ • A) (t⁻¹ • P) := by
+    intro v x
+    rw [Matrix.smul_mulVec, Matrix.smul_mulVec]
+    change ‖t⁻¹ • (WithLp.toLp 2 (fun i => (A *ᵥ v) (x,i)) : EuclideanSpace ℝ ι)‖ ≤
+      t⁻¹ * ((P *ᵥ lengths v) x)
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr ht.le)]
+    exact mul_le_mul_of_nonneg_left (h v x) (inv_nonneg.mpr ht.le)
+  have hn : ∀ i j, 0 ≤ (t⁻¹ • P) i j :=
+    fun i j => mul_nonneg (inv_nonneg.mpr ht.le) (hP i j)
+  have hr' : ∀ i, ∑ j, (t⁻¹ • P) i j < 1 := by
+    intro i
+    simp only [Matrix.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+    rw [inv_mul_lt_iff₀ ht, mul_one]
+    exact hr i
+  have hd := finite_defect_le hh hn hr' hp' ha' {k}
+  rw [rescale_log ht ha' (hh.eigen_strict hn hr' ha'),
+    rescale_log ht hp' (eigen_strict hn hr' hp'), Fintype.card_prod, Nat.cast_mul]
+  rw [sum_singleton, smul_pow, smul_pow, trace_smul, trace_smul, smul_eq_mul, smul_eq_mul] at hd
+  convert hd using 1 <;> ring
+
 theorem diamagnetic (h : Dominated A P) (hP : ∀ i j, 0 ≤ P i j)
     (hr : ∀ i, ∑ j, P i j < 1) (hp : P.IsHermitian) (ha : A.IsHermitian) :
     Fintype.card ι * Real.log (1 - P).det ≤ Real.log (1 - A).det := by
