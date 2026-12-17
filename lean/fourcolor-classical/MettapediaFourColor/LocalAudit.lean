@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalCrownLaw
 import MettapediaFourColor.LocalShadowMove
 import MettapediaFourColor.LocalResidual
 import MettapediaFourColor.LocalCollar
@@ -35,6 +36,20 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``OneSide.turnover, [``OneSide.out]),
+    (``OneSide.residual, [``OneSide.out]),
+    (``Cover.descend, [``Cover.coarea]),
+    (``Crown.base_sharp, [``Crown.three_cost, ``Crown.interval, ``Crown.windows]),
+    (``Crown.six, [``Crown.shore, ``Cover.descend, ``Crown.base_sharp]),
+    (``Crown.spherical, [``Crown.face_bound, ``Crown.two_sided, ``Crown.connected]),
+    (``Crown.unique, [``Crown.price]),
+    (``Crown.total, [``OneSide.turnover, ``Crown.unique]),
+    (``Crown.sharp, [``OneSide.residual, ``StrictPath.keep, ``StrictPath.star, ``NeutralPath.keep]),
+    (``Crown.spread, [``Crown.touches, ``Crown.travel]),
+    (``Crown.schedules, [``Crown.around, ``Crown.strictTour, ``Crown.neutralTour,
+      ``Crown.singleTour]),
+    (``Crown.exact_steps, [``Crown.spherical, ``Crown.six, ``Crown.colour, ``Crown.schedules,
+      ``Crown.total, ``Crown.spread, ``Crown.sharp, ``FourColor.Augment.terminal]),
     (``Rails.Trace.gone, []),
     (``Rails.Weave.echo, []),
     (``Rails.virtual, [``Rails.Weave.echo, ``Rails.Trace.gone]),

@@ -155,6 +155,150 @@ already takes the state outside the class of bare maximum-cut starts,
 since those all have the same number of required pairs. Iterating
 this fraction would require an additional invariant.
 
+\subsection{Every sheet must change, three edits at a time suffice}
+\label{sec:crown}
+
+Consider a ring of $n\ge1$ copies of one patch. Even the best maximum
+cut has to give up four of its six pairs per copy \emph{on average}.
+Moreover, every copy must lose at least one pair. No bounded ball contains
+the full correction as $n$ grows. Nevertheless the following step costs are
+both necessary and sufficient on this family. The width and radius in
+each row can be attained together, from every maximum cut to the same
+specified terminal state.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Rule & Width & Radius & Steps in the construction\\
+\midrule
+Strict & 3 & 2 & $13n$\\
+Never increase & 2 & 1 & $17n$\\
+One spare pair & 1 & 1 & $31n$\\
+Unrestricted & 1 & 1 & $31n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The sheet.}
+Start with the 38-vertex cubic map in \path{LocalCrown}. Its 38
+rotation triples, found with Brinkmann and McKay's \texttt{plantri},
+specify the example. For each of $2\to0$, $7\to8$ and $23\to15$ take
+the head in the next copy, reading the copies cyclically. The cut runs
+across three edges between two hexagons in the dual picture. Nineteen
+faces per sheet close locally or after crossing and coming back. The
+two end hexagons give two faces of length $6n$. Hence
+$38n-57n+(19n+2)=2$. The proof checks the rotation and the two
+different incident faces of each edge.
+
+\paragraph{Why the starting pairs are forced.}
+Take sign word $216749620878$ in binary, with vertex zero at the
+least significant bit. The only equal-sign edges are
+\[
+  J=\{(2,7),(3,9),(11,19),(22,29),(25,26),(36,37)\}
+\]
+per sheet, all on the one side. To count the odd faces once each,
+temporarily group positions $0,1,3,4,8,9,15,16$ from the next copy
+with the remaining positions of the current one. This moves the cut
+off all twelve pentagons. Pair these faces in the order displayed in
+\path{LocalCrownPrice}. Give the members of pair $i$ weights $13-i$
+and $i$, for $1\le i\le6$. Each pentagon must see an equal-sign edge.
+The total weight is 78. Adding the incident weights at each edge gives
+13 on just the six designated edges and at most 12 elsewhere.
+Consequently every assignment costs at least six edges per regrouped
+sheet, with equality forcing all six. This also excludes extra pairs
+on the cut at a maximum. Undoing the regrouping recovers exactly the
+displayed initial matching.
+
+\paragraph{Why the whole ring changes.}
+The $17n$ zero sites form an independent set. A perfect matching
+must use $17n$ edges out of them, leaving $2n$ edges among the ones.
+All the latter belong to the initial $6n$. So exactly $4n$ edges are
+lost and $17n$ gained, even if all signs are changed. This argument
+works whenever the initial equal-sign edges all lie on one side,
+with the counts given by the two side sizes.
+
+In an individual sheet retain $(11,19),(25,26),(36,37)$.
+Now vertex 27, with neighbours $33,26,19$, can only use 33.
+Vertex 32, with neighbours $33,36,25$, has the very same demand.
+Thus every sheet loses a pair. A ball containing all changes must have
+radius at least $\lfloor n/2\rfloor$, since each edge advances by at
+most one sheet. For the lower bounds on steps, dropping a pair under
+strict improvement requires at least two additions. A radius-one
+ball is a star, allowing at most one old and one new pair. At constant
+rank a deletion needs at least one addition. Finally, radius zero
+cannot change an edge. These arguments apply to histories of any length.
+
+\paragraph{How to repair it.}
+Leave the six port signs fixed and never match along the three
+connecting edges. First add the nine pairs
+\[
+ (0,1),(6,12),(10,17),(13,21),(15,16),(23,30),(24,31),(27,33),(28,34).
+\]
+Then use four paths. Remove the middle edge and add the two outside
+edges. The sign word in each row is valid after this exchange.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Path & New word\\
+\midrule
+$8,3,9,4$ & 58124116156\\
+$32,25,26,18$ & 216699485326\\
+$20,19,11,5$ & 58057531580\\
+$14,22,29,35$ & 58057531580\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the second row of the cost table, slide the middle match to the
+first edge of each path, then add the last one. The new word already
+works after the slide. For width one a different order with temporary
+matches is needed in our construction. The 31 single edits are in
+\path{LocalCrownSchedules}. The running deficit above the best rank
+so far never exceeds two vertices. Complete one sheet before starting
+the next. Unchanged sheets contribute the same constant to both
+ranks throughout each tour, so one spare pair suffices for the
+\emph{entire} ring. The strict and neutral constructions change each
+of the $21n$ required edges just once.
+
+\paragraph{Why no short cut invalidates the example.}
+Three disjoint cycles wind around the ring, along the following lists
+with the last site joined to the first in the next sheet.
+\[
+\begin{gathered}
+  0,1,5,12,6,2 \qquad 15,16,24,31,30,23\\
+  8,3,9,4,10,18,11,19,20,28,21,13,14,7 .
+\end{gathered}
+\]
+Any cut of at most five edges leaves one cycle uncut. On the shore
+missing that cycle, let $a_x$ count the copies present at position
+$x$. At least six positions have count zero. Put $S_i=\{x:a_x\ge i\}$.
+Above each base edge $xy$ the wires are a bijection, so at least
+$|a_x-a_y|$ wires cross. In particular
+$|\partial S_1|+|\partial S_2|\le5$. Each nonempty proper base cut
+costs at least three. Thus $S_2$ is empty and the shore projects
+injectively onto $S_1$. The base short-cut bound gives at most five
+sites on this shore, at most two for cuts of size at most four.
+The opposite base shore cannot be the small one because it contains
+the missed positions.
+
+Here is the finite part of that last argument. Three Hamilton cycles
+in \path{LocalCrownCycles} cover every base edge twice. On a nontrivial
+cut each oriented cycle exits at least once. The total exits equal
+the cut size. At size at most five some cycle exits only once, so the
+smaller shore is an interval of at most 19 sites. Besides its two
+cycle edges, at least three chords leave an interval of length three
+through five and at least four leave one of length six through 19.
+\path{LocalCrownWindows} checks these inequalities in seven size
+ranges for each order and each last site. This is a finite machine
+check, as are the tour and rotation tables. All further repetitions,
+the short-cut argument and both kinds of lower bound are proved
+uniformly in Lean, culminating in \path{Crown.exact_steps}.
+Micromath separately checks the six-edge transversal and the conflict
+at 33. The example separates unbounded total support from bounded
+individual edits. The upper bounds depend on this geometry.
+
+
 \subsection{Which vacancies can we choose together?}
 
 Delete the ends of $J(p)$ and call the induced bipartite graph on

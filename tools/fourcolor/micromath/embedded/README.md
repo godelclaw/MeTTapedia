@@ -1233,3 +1233,34 @@ f62e48c971b40a9b9464c27602ac1fab01a71c112ffc58db5910efea81208852
 9b4da9d95bdb76c86cc0ccf4b7b02aa11298d35bfee898da20e082dfa99fb273
 2e77a8944ca56de8079bfa4832b56ac99c5606c2bc24c8bd9c5eaa3171f1ac20
 ```
+
+### Sharp thresholds on cyclic covers
+
+```sh
+python3 -B local_crown.py "$UM" "$bridge" "$DK" run-crown
+```
+
+[local_crown.py](local_crown.py) reads the 38-vertex rotations and three
+tours in the Lean sources. It recomputes the mates, sign requirements,
+six fixed port signs, radius and best rank to date, including the
+temporary setback in the single-edit tour. These are Python controls.
+All three tours end in the same complete state.
+
+Two Micromath results apply independently to each sheet. In the first,
+an arbitrary subset of 47 edges meeting every one of twelve odd faces
+and having size at most six must contain six specified edges. In the
+second, on nine edges, no matching that covers sites 27 and 32 retains
+three specified pairs. The first uses the seam displaced around the
+pentagons. The second uses the original seam. The readback tests 560
+inputs, including all 512 patterns on the nine edges of the second law.
+The proofs quantify over all inputs. The typed join is a conjunction.
+The incidence interpretation, arbitrary number of sheets, surface
+geometry, counting and legality of entire histories are proved in Lean
+through `Crown.exact_steps` in LocalCrownLaw.
+
+The two components use 85,070 and 3,861 instructions before export.
+With 11 more for export and linking the stream has 88,942 instructions
+before END, 843,257 bytes, or 650,339 bytes at Zstandard level 9.
+Median verification times by the same method are 5.1 and 4.7 ms.
+SHA-256 of `all.ump` is
+`5454b3417cf8b194d6e5a33a61a712e5f120eab92d5ab286896308b30d1223c7`.
