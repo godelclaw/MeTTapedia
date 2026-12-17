@@ -23,10 +23,10 @@ def SparseOnes (f : Finset ι → F) (n : ℕ) :=
   ∀ i, weight (cut F i true f) ≤ 2^n
 
 omit [DecidableEq ι] in
-theorem small_image {J : Type*} [Fintype J] [DecidableEq J]
+theorem image_le {J : Type*} [Fintype J] [DecidableEq J]
     {p : Finset ι → Finset J} (inj : Set.InjOn p {x | f x ≠ 0})
-    {i : J} (h : Piece f n g) (e : ∀ x, f x ≠ 0 → bit F i (p x) = g x) :
-    weight (cut F i true (transfer p f)) ≤ 2^n := by
+    {i : J} (e : ∀ x, f x ≠ 0 → bit F i (p x) = g x) :
+    weight (cut F i true (transfer p f)) ≤ weight (f*g) := by
   let S := univ.filter (fun x => (f*g) x ≠ 0)
   have w : weight (cut F i true (transfer p f)) ≤ (S.image p).card := by
     apply card_le_card
@@ -36,16 +36,27 @@ theorem small_image {J : Type*} [Fintype J] [DecidableEq J]
     obtain ⟨x,hx,rfl⟩ := (transfer_ne inj y).mp d.2
     refine mem_image.mpr ⟨x,mem_filter.mpr ⟨mem_univ _,?_⟩,rfl⟩
     simp [hx,← e x hx,bit,d.1]
-  exact w.trans (card_image_le.trans h.2.2)
+  exact w.trans card_image_le
 
-theorem First.recode {q : Finset ι → F} (h : First (twist q) n r)
-    (big : 3 ≤ n) (ind : Indicator q) :
+omit [DecidableEq ι] in
+theorem small_image {J : Type*} [Fintype J] [DecidableEq J]
+    {p : Finset ι → Finset J} (inj : Set.InjOn p {x | f x ≠ 0})
+    {i : J} (h : Piece f n g) (e : ∀ x, f x ≠ 0 → bit F i (p x) = g x) :
+    weight (cut F i true (transfer p f)) ≤ 2^n :=
+  (image_le inj e).trans h.2.2
+
+def Limited (f : Finset ι → F) (P : ℕ → Prop) (g : Finset ι → F) :=
+  LinearForm g ∧ (∀ x, f x ≠ 0 → g x = 0 ∨ g x = 1) ∧ P (weight (f*g))
+
+theorem limited_recode {q : Finset ι → F} (ind : Indicator q) (P : ℕ → Prop)
+    (down : ∀ a b, a ≤ b → P b → P a)
+    (pieces : ∀ i, ∃ b u v, Limited (twist q) P u ∧ Limited (twist q) P v ∧ side i b = u+v) :
     ∃ (g : Finset (ι × Bool) → F) (p : Finset ι → Finset (ι × Bool)) (k : Finset (ι × Bool) → Finset ι),
-      SignCode.Realizes g q p k ∧ SparseOnes g n := by
+      SignCode.Realizes g q p k ∧ ∀ j, P (weight (cut F j true g)) := by
   classical
-  choose b u v a d z using h.pieces big
+  choose b u v a d z using pieces
   let L (w : ι × Bool) := if w.2 then u w.1 else v w.1
-  have sm (w) : Piece (twist q) n (L w) := by
+  have sm (w) : Limited (twist q) P (L w) := by
     rcases w with ⟨i,_|_⟩
     · exact d i
     exact a i
@@ -72,7 +83,8 @@ theorem First.recode {q : Finset ι → F} (h : First (twist q) n r)
     ext i
     simp [k,inv i x hx,bit]
   have inj := inverse_injOn left
-  refine ⟨transfer p (twist q),p,k,⟨?_,?_,?_,?_,rfl⟩,fun w => small_image inj (sm w) (on w)⟩
+  refine ⟨transfer p (twist q),p,k,⟨?_,?_,?_,?_,rfl⟩,
+    fun w => down _ _ (image_le inj (on w)) (sm w).2.2⟩
   · intro y hy
     exact (ind y).resolve_left hy
   · exact fun w => ⟨_,(sm w).1,fun x hx => on w x ((twist_ne ..).mpr hx)⟩
@@ -82,6 +94,12 @@ theorem First.recode {q : Finset ι → F} (h : First (twist q) n r)
     obtain ⟨x,hx,rfl⟩ := (transfer_ne inj y).mp hy
     rw [left x hx,inv i x hx]
   exact fun x hx => left x ((twist_ne ..).mpr hx)
+
+theorem First.recode {q : Finset ι → F} (h : First (twist q) n r)
+    (big : 3 ≤ n) (ind : Indicator q) :
+    ∃ (g : Finset (ι × Bool) → F) (p : Finset ι → Finset (ι × Bool)) (k : Finset (ι × Bool) → Finset ι),
+      SignCode.Realizes g q p k ∧ SparseOnes g n := by
+  exact limited_recode ind (fun w => w ≤ 2^n) (fun _ _ h t => h.trans t) (h.pieces big)
 
 end BoundaryRank
 end Mettapedia.Combinatorics.WitnessRigidity

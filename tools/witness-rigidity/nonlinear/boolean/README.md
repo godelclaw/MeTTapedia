@@ -2,6 +2,8 @@
 
 **Exactly the first three.** Let $f$ be a nonzero Boolean indicator on $n$ bits, viewed as a polynomial over the field of three elements. Put $m=n-\deg f$, $M=2^m$, and let $w$ be its number of witnesses. Write $m+r$ for the affine dimension of those witnesses over the same field. This counts the minimum number of scalar coordinates needed by any affine decoder, even with arbitrary encoding. A projection onto physical bits attains this minimum.
 
+The [full interval theorem](interior) now gives the stronger uniform bound $r\le3$ below twice minimum. This page presents the earlier equality proof and its two-bit obstruction.
+
 For every $r\ge 4$ we prove
 
 $$ w > (2-2^{1-r}) M. $$
@@ -14,8 +16,8 @@ The [Lean proof](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRig
 | 3/2 | 2 | attainable |
 | 7/4 | 3 | attainable |
 | 15/8 | 4 | at most 3, attainable |
-| 31/16 | 5 | at most 4 |
-| $2-2^{1-r}$, $r\ge4$ | $r$ | at most $r-1$ |
+| 31/16 | 5 | at most 3 |
+| $2-2^{1-r}$, $r\ge4$ | $r$ | at most 3 |
 | 2 | unbounded | unbounded |
 
 The fourth row is a useful distinction. **Thirty** witnesses with $m=4$ occur for both kinds of polynomial. On eight bits two disjoint four-bit monomials subtracted from each other need all eight bits. For a Boolean indicator with the same $m$ and weight, seven always suffice. Take the six five-bit words with integer codes 4, 11, 14, 23, 24 and 30, and append four bits whose sum is zero modulo three. This gives an example requiring seven. The finite calculations are in [controls.py](controls.py). The upper bound holds for every ambient dimension.

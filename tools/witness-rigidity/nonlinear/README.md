@@ -83,6 +83,10 @@ The four-bit test for sum zero modulo three accepts five words. Take three indep
 
 A proposed $(7+t)$-bit code has only $3\cdot2^t$ holes. A decoded complemented physical bit extends to a Boolean quadratic on the full cube. Its weight must lie between $50\cdot2^t$ and $53\cdot2^t$. But the only weight fraction strictly between $3/8$ and $5/8$ for a ternary Boolean quadratic is $1/2$. This follows by splitting a changing bit, bounding the support of its affine difference and counting agreements of the two slices. The interval misses every possibility. See `Indicator.quadratic_bias`, `Five.counterexample` and `Five.amplify`, which allows a general second factor of relative weight strictly between $3/2$ and $8/5$.
 
+## A uniform answer for Boolean indicators
+
+When $f$ takes values in $\{0,1\}$, **three extra physical bits suffice throughout the interval below twice minimum**, even with affine decoding. The same projection admits affine writing and a nonvanishing test of degree at most three. This is optimal for affine reconstruction, including with arbitrary encoders. General signed supports behave differently. See [the full interval proof](boolean/interior) and the [boundary analysis](boolean).
+
 ## Reproduction and finite evidence
 
 From this directory use Python 3.10 or later with assertions enabled and a C++20 compiler.
