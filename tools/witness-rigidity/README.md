@@ -754,6 +754,33 @@ For each of the six symbols, give coefficient one to the ten triples avoiding it
 
 The larger error count for even r reflects both the extra degree of deficit and the sign. These are one-sided bounds requiring all good inputs to pass. In particular 2^r can be small compared with the 12^r good inputs.
 
+## Priority order, deletions and weighted solutions
+
+Suppose each constraint has a distinct name. Smaller names come first. At a state x in a domain D ask for the first k failed names in S, in order, or equivalently ask for the first failure after ignoring any set of fewer than k names. To recover the list by the second method, delete the answers already seen. Conversely at most k−1 answers can disappear.
+
+Write C(D,k,S) for the union of the lists over x in D. This is the unique least subfamily preserving the answers. In particular it preserves the solution set and every weighted sum over it after the deletions and any further restriction of D. The operation has exact laws
+
+    C(E,m,C(D,k,S)) = C(E,m,S)                          E ⊆ D, m ≤ k
+    C(D,k,C(D,k,S) ∪ C(D,k,T)) = C(D,k,S ∪ T).
+
+In the second law chunks can overlap. A repeated name denotes the same constraint with the same priority. See `Priority.condition`, `merge`, `preserves_reports` and `Preserves.weighted`.
+
+**Exact size in terms of chain length.** A chain has a witness for each name failing it and passing every earlier name. Each successive difference C(D,j+1,S) ∖ C(D,j,S) is a chain. At a witnessing state any earlier failure would itself be in C(D,j,S). Conversely, replace each member of a chain by k consecutive named copies. Every copy is then reported on some state. Thus when repetitions are allowed the worst size is exactly k times the maximum chain length. This observer is sensitive to order, which can separate chain length from ordinary non-redundancy. See [Carbonnel on chain length](https://www.lirmm.fr/~ccarbonnel/papers/chainlength.pdf) and [Brakensiek, Guruswami and Putterman](https://arxiv.org/abs/2609.17914).
+
+**Sharp bound for a prescribed solution set.** Let V be a finite-dimensional space of field-valued functions on the states. Assume that for each violation there is a function in V nonzero there and zero on every state in D passing that constraint. It may depend on the violation. Write H(A) for the dimension of V restricted to A. If the common solutions in D are E, then
+
+    |C(D,k,S)| ≤ k (H(D) − H(E)).
+
+Within a chain the certificates evaluated at the respective witnesses give a triangular matrix with nonzero diagonal. All certificates vanish on E. Rank-nullity now gives the bound (`Priority.Certifies.gap`). This generalizes the linear independence argument in polynomial sparsification, see [Chen, Jansen and Pieterse](https://arxiv.org/abs/1809.06171).
+
+For k positive, the bound is attainable for **each** realizable E if all single equations from V are allowed. The possible E are precisely the subsets of D relatively closed under these equations. On the space of readings on D vanishing on E, choose a basis of evaluations at actual points. Dualizing gives equations whose values there form the identity matrix. Each equation now has a private witness. Repeat each k times. Dropping even one name changes the solution set after deleting its k−1 siblings, so even preserving feasibility at every input under deletions requires all the names. This is `ClosedOn.private_eqs` and `ClosedOn.sharp`. The bound counts retained names. It does not bound the bits to encode each name or the cost of deciding membership in E.
+
+**Efficient summary for explicit rows.** Represent a state by a column of features, and a constraint by a block of rows required to vanish on the column. Relax the states to all linear functionals on the row space. For k = 1 the least summary on this larger domain selects a name exactly when its block increases the span of earlier rows. Run this greedy selection k times, each time on the remaining names. The result always includes C, has at most k times the feature dimension many names, and obeys the same merge law, even with overlaps. See `greedy_iff` and `Models.summary`. Two choice properties suffice for mergeability. A chosen name survives restriction to a menu still containing it. Deleting only rejected names leaves the choice unchanged. These properties persist under selecting again on the residual menu. This uses classical [path-independent choice](https://www.sciencedirect.com/science/article/abs/pii/S0165489604000770).
+
+`priority.ordered` interleaves the passes in one scan of a sorted stream. A block enters its first accepting pass, which processes **all** its rows. With dimension d the bases use O(kd²) field elements besides the current block. For arbitrary order, `priority.summary` sorts and deduplicates the names first. Merge by passing the union of local names to the same routine with their original blocks.
+
+There are two sources of slack. With feature column (1,x), testing the first coordinate against zero always fails. Adding tests of every other coordinate gives d greedy names against one actual first failure. Even over the entire ternary plane, take the four rows u, v, u+v, u−v in that order. Two passes select all four. The last row can never be in the first two failures, because on each nonzero column at most one row vanishes.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -800,6 +827,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B tribes_products.py 15 2 2` compares separate and joint compilation. Add `--show bits` to print the 61 subcubes. `python3 -B check_tribes_products.py` checks all 1,023 ordered compositions through ten groups, 72 physical products through 12 bits and 3,375,432 dual inequalities. At width 15 with eight two-group factors the formulas give 4,294,967,296 terms separately and 13,845,841 jointly. These are counts, with no need to materialize either list.
 * `python3 -B check_traces.py` recomputes the two local tests from the conference matrix, verifies separation degree on the full triple set and after each single-symbol omission, and checks all 33,824 diagonal words for one to three copies. Eliminating the full quadratic evaluation matrices on the good words, including mixed monomials, gives nullities 5, 10 and 15.
 * `python3 -B check_errors.py` checks the six moment certificates, all 729 unnormalized affine colorings, all 55,696 pairs of attainable two-equation histograms and the odd constructions through fifteen blocks. Eight of the histogram pairs achieve the minimum 24.
+* `python3 -B check_priority.py` compares the least summary with direct deletion on 149,796 cases, covering all ordered truth tables on three states with up to five constraints and k from zero through three. It checks 3,840 seeded block instances over four fields against explicit dual enumeration, overlapping merges and deletion counts. Another 1,020 cases test sharpness with private witnesses.
 
 ## Context and attribution
 
@@ -812,7 +840,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.PrioritySharp
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
