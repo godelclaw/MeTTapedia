@@ -46,13 +46,13 @@ theorem point_cross (t : Formula D) (x : D.Out) (r : 2 ≤ D.n) :
       (Cross.right v fun b => if b then w else z) a,?_⟩
     rintro (_|_) (_|_) <;> simp [node,d,e]
 
-theorem Tribes.rank (h : D.Tribes m P s) (r : 2 ≤ m) (K : Type*) [Field K] :
+theorem Tribes.rank_with_zero (h : D.Tribes m P s) (r : 2 ≤ m) (K : Type*) [Field K] :
     ∃ (I : Type) (_ : Fintype I) (f : I → I → D.Out), Fintype.card I = 2^s ∧ D.Cross f ∧
-      Independent K (fun x y => ¬P (f x y)) := by
+      Independent K (fun x y => ¬P (f x y)) ∧ ∃ i, (∀ j, ¬P (f i j)) ∧ ∀ j, ¬P (f j i) := by
   induction h with
   | @one D t e x =>
     obtain ⟨f,c,v⟩ := point_cross t x (r.trans e.ge)
-    refine ⟨Bool,inferInstance,f,by simp,c,?_⟩
+    refine ⟨Bool,inferInstance,f,by simp,c,?_,true,by simp [v]⟩
     intro g l i
     have a := l false
     have b := l true
@@ -61,13 +61,19 @@ theorem Tribes.rank (h : D.Tribes m P s) (r : 2 ≤ m) (K : Type*) [Field K] :
     · simpa [a] using b
     exact a
   | union a _ _ l v =>
-    obtain ⟨I,w,f,i,c,r⟩ := l
-    obtain ⟨J,u,g,j,d,k⟩ := v
+    obtain ⟨I,w,f,i,c,r,x,h,b⟩ := l
+    obtain ⟨J,u,g,j,d,k,y,z,p⟩ := v
     refine ⟨I × J,inferInstance,_,?_,(c.map Prod.fst Prod.fst).prod
-      (d.map Prod.snd Prod.snd) a,?_⟩
+      (d.map Prod.snd Prod.snd) a,?_,(x,y),fun j => not_or.mpr ⟨h _,z _⟩,fun j => not_or.mpr ⟨b _,p _⟩⟩
     · rw [Fintype.card_prod,i,j,pow_add]
     simp only [not_or]
     exact r.prod k
+
+theorem Tribes.rank (h : D.Tribes m P s) (r : 2 ≤ m) (K : Type*) [Field K] :
+    ∃ (I : Type) (_ : Fintype I) (f : I → I → D.Out), Fintype.card I = 2^s ∧ D.Cross f ∧
+      Independent K (fun x y => ¬P (f x y)) := by
+  obtain ⟨I,w,f,i,c,v,_⟩ := h.rank_with_zero r K
+  exact ⟨I,w,f,i,c,v⟩
 
 theorem Tribes.small (h : D.Tribes m P s) (K : Type*) [CommRing K] :
     D.Small K P s (2^s-1) := by

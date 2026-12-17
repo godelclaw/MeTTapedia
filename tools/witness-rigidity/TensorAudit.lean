@@ -1,0 +1,57 @@
+import Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms DeMorgan.Diagram.Recode.refl
+#print axioms DeMorgan.Diagram.Recode.symm
+#print axioms DeMorgan.Diagram.Recode.trans
+#print axioms DeMorgan.Diagram.Recode.prod
+#print axioms DeMorgan.Diagram.Recode.assoc
+#print axioms DeMorgan.Diagram.Basic.pull
+#print axioms DeMorgan.Diagram.Recode.tiles
+#print axioms DeMorgan.Diagram.Recode.positive
+#print axioms DeMorgan.Diagram.Recode.optimum
+#print axioms DeMorgan.Diagram.Tribes.tree
+#print axioms DeMorgan.Diagram.Tribes.unit
+#print axioms DeMorgan.Diagram.Tribes.split
+#print axioms DeMorgan.Diagram.Probe.Colors.splitOff
+#print axioms DeMorgan.Diagram.Probe.Triple.join
+#print axioms DeMorgan.Diagram.Probe.Triple.cross
+#print axioms DeMorgan.Diagram.Probe.Triple.prodRight
+#print axioms DeMorgan.Diagram.Probe.Triple.prodLeft
+#print axioms DeMorgan.Diagram.tilt_twice
+#print axioms DeMorgan.Diagram.Probe.Scalar.prod
+#print axioms DeMorgan.Diagram.Probe.Scalar.left
+#print axioms DeMorgan.Diagram.Probe.Tilted.left
+#print axioms DeMorgan.Diagram.Probe.Tilted.prod
+#print axioms DeMorgan.Diagram.scale_prod
+#print axioms DeMorgan.Diagram.scale_pair
+#print axioms DeMorgan.Diagram.Probe.Profile.prod
+#print axioms DeMorgan.Diagram.Probe.Profile.optimum
+#print axioms DeMorgan.Diagram.Presented.prod
+#print axioms DeMorgan.Diagram.Presented.optimum
+#print axioms DeMorgan.Diagram.Tribes.scalar
+#print axioms DeMorgan.Diagram.Tribes.tilted
+#print axioms DeMorgan.Diagram.Joint.congr
+#print axioms DeMorgan.Diagram.Joint.presented
+#print axioms DeMorgan.Diagram.Joint.optimum
+#print axioms DeMorgan.Diagram.Joint.queries
+#print axioms DeMorgan.Diagram.Joint.tiles_iff
+#print axioms DeMorgan.Diagram.Tribes.two
+#print axioms DeMorgan.Diagram.productCost_one
+#print axioms DeMorgan.Diagram.productCost_two
+#print axioms DeMorgan.Diagram.two_pairs
+#print axioms DeMorgan.Diagram.paired_cost
+#print axioms DeMorgan.Diagram.gain
+#print axioms DeMorgan.Diagram.joint_fiber
+#print axioms DeMorgan.Diagram.Independent.interior
+#print axioms DeMorgan.Diagram.Cross.direct
+#print axioms DeMorgan.Diagram.ExactSpan.iff
+#print axioms DeMorgan.Diagram.Tribes.exactSpan
+#print axioms DeMorgan.Diagram.ExactSpan.prod
+#print axioms DeMorgan.Diagram.Joint.linear
+#print axioms DeMorgan.Diagram.ExactCover.iff
+#print axioms DeMorgan.Diagram.Tribes.exactCover
+#print axioms DeMorgan.Diagram.ExactCover.prod
+#print axioms DeMorgan.Diagram.Joint.cover
+#print axioms DeMorgan.Diagram.Tribes.rank_with_zero

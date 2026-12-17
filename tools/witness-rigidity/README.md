@@ -670,6 +670,37 @@ Every subcube scores at most one. For one group a box missing the winning word k
 
 The interval shape and two-color idea come from the cited theorem. The compositional shift law, the matching two-sided certificate and the inference interpretation are the synthesis here. No priority claim is needed for the proofs.
 
+### When independent products save terms
+
+For each of several independent factors take a Tribes event, on disjoint variables with a common width m ≥ 2. Require all factors to hold. The group counts can differ. The cover and signed minima multiply exactly, by `ExactCover.prod` and `ExactSpan.prod`. The latter uses an invertible minor of the event itself, obtained by deleting the all-ones border from the complementary rank test.
+
+**The nonnegative and disjoint minima still agree, but can fall far below the product.** For a factor with s groups put
+
+* fₛ = Fₛ + 2mFₛ₋₁ if s is odd,
+* fₛ = Fₛ if s is even.
+
+Let E be the number of even factors. The exact joint minimum is
+
+    (product of fₛ over all factors) · (4m+1)^⌊E/2⌋ · (m+1)^(E mod 2).
+
+`Joint.optimum` proves both inequalities. `Joint.queries` applies to fixed nonnegative combinations on two-bias queries. The effect comes entirely from pairing even factors. Two factors of two groups each cost m+1 apiece, and exactly 4m+1 jointly. At m = 15 one can replace 256 terms by 61. The savings compound across independent pairs. `gain` gives a factor at least 4^k on k such pairs, `joint_fiber` realizes them as a single zero fiber.
+
+**Lower bound.** The previous certificate is a linear operator on solutions of the recurrence. An odd factor acts as fₛ times the identity, an even factor as fₛ times the operator T given by (Tu)(i) = 2u(i+1) − u(i). The recurrence gives T² = (4m+1)I. Evaluate on h at zero for even E or at one for odd E. This gives the displayed score while every box still scores at most one.
+
+**Upper bound.** Odd factors have a partition of shift zero. Split an even factor into an odd number of groups with colors R,B and a final win event W. Form three disjoint parts
+
+    A = B × ¬W
+    L = (R × ¬W) ∪ (¬B × W)
+    C = B × W.
+
+Here A,L have shift −1 and C has shift zero. A ∪ C and L ∪ C both have shift +1. For the latter use R × free and ¬R × W. Given a second such triple X,Y,Z, the joint event partitions into five regions
+
+    A × (X ∪ Z),   (A ∪ C) × Y,   L × (Y ∪ Z),   (L ∪ C) × X,   C × Z.
+
+Every region has shift zero. The unpaired final triple can be partitioned using A and L ∪ C. `Probe.Triple.cross` proves the key pairing step and `Recode` transports the result between different bracketings of the inputs.
+
+A related phenomenon for fractional biclique partition was studied by [Ghosal and Karrenbauer](https://arxiv.org/abs/2502.06730) and [Herrmann and Karrenbauer](https://arxiv.org/abs/2612.13174). There the allowable sets are arbitrary supported row-column rectangles, and the fractional objective is total coefficient mass. Here they are subcubes of the bit inputs. Our lower bound on mass is attained by disjoint boxes, so it also gives the exact number of terms. The formula above concerns the subcube model.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -713,6 +744,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_histograms.py` prints the full multiplicity tables on two, three and four block leaves and checks that the witness fibers are subcubes. It enumerates ordered tree shapes, gate labels and block positions, suppressing signs because they permute input rows. At c = 4 it finds 8,768 full trees among 46,126,080 and precisely six histograms. All attainable histograms agree with binary word generation through c = 4. Integer log and collision scores, including the stability gap, are checked for all 16,383 words of length through 13, and sorted partial sums through length nine.
 * `box_fibers.py` compiles explicit subcubes or computes a probability on the original tree. `python3 -B check_surplus.py --bench` checks 5,736 fibers on 710 trees against independent truth tables and rational weights. It checks sharp ranks in characteristics 2, 3 and 5, and the inclusion fooling sets, through s = 7. The optional benchmark times queries after compilation. With s = 8 the second family above used 58,975 satisfying rows, 255 signed terms or one tree traversal. In one run those took 81.4, 5.29 and 0.082 ms respectively. At s = 4 direct rows and signed terms both took about 0.19 ms. These timings depend on Python and the choice of arithmetic.
 * `python3 -B tribes.py 10 5` reports the exact partition size. Add `--show groups` for the symbolic intervals or `--show bits` for the disjoint bit patterns. `python3 -B check_tribes.py` verifies 6,177 intervals on all group patterns through s = 14 for three tree shapes, tests exact rational dual inequalities on all 152,802 physical boxes across 12 small instances and independently minimizes seven by exact cover search.
+* `python3 -B tribes_products.py 15 2 2` compares separate and joint compilation. Add `--show bits` to print the 61 subcubes. `python3 -B check_tribes_products.py` checks all 1,023 ordered compositions through ten groups, 72 physical products through 12 bits and 3,375,432 dual inequalities. At width 15 with eight two-group factors the formulas give 4,294,967,296 terms separately and 13,845,841 jointly. These are counts, with no need to materialize either list.
 
 ## Context and attribution
 
@@ -725,7 +757,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.TribesRank
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
