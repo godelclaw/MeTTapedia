@@ -188,6 +188,8 @@ A single sound quadratic system accepts at most $6^m$ legal inputs, with a uniqu
 
 [Opposite rows](twins) allow every mixed term. At half size, any legal input supported on fewer than half the first coordinates must exhibit at least $2\cdot3^k$ symmetric collision directions in the second input and witness.
 
+[Rank at sparse inputs](tangent) accounts jointly for second-input and witness directions. Every exact system needs rank strictly below $2k$ somewhere above each legal input with fewer than $m-k$ active first coordinates.
+
 A quadratic map whose output determines whether every ternary pair is legal must use at least eight legal output values on three sites and at least ten on four. Eight is sharp for three. This excludes every half-size projection without input–witness products through five sites. The [proof and parallel-plane tests](colors) use a restriction on scalar output multiplicities and a degree drop when three divides the number of legal colors.
 
 ## Independent increments and sparse masks

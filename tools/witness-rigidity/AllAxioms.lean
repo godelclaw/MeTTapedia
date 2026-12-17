@@ -1,3 +1,4 @@
+import Mettapedia.Combinatorics.WitnessRigidity.TangentDrop
 import Mettapedia.Combinatorics.WitnessRigidity.TwinPrice
 import Mettapedia.Combinatorics.WitnessRigidity.TwinSparse
 import Mettapedia.Combinatorics.WitnessRigidity.ClashCentral
@@ -76,6 +77,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 697 do throwError "Expected 697 modules, found {modules}"
+  unless modules == 704 do throwError "Expected 704 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
