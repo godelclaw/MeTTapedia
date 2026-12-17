@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Exact path arithmetic for a local defect under the sixteen-path block.
+"""Exact local defect arithmetic for binary and centered ternary blocks.
 
 The symbols are oriented link letters in a free group.  Integer linear
-combinations record the unnormalized quaternion sums before taking polar
-directions.  The corner box has one or two consecutive sites per coordinate
-and stays separated in each doubled coordinate during the step.
+combinations record the quaternion sums before taking polar directions. The binary
+box has one or two consecutive sites per coordinate and stays separated in
+each split coordinate. The ternary check uses ordered, signed connectors.
 """
 
 from collections import Counter
-from itertools import product
+from fractions import Fraction
+from itertools import permutations, product
 
 axes = range(4)
 steps = tuple(product(axes, (1, -1)))
@@ -146,6 +147,62 @@ def check_boxes():
     print(f"verified 81 corner boxes, {nout} exterior and {nshared} internal oriented rows")
 
 
+def ternary(i, sign, t, order):
+    """Path from the origin to the next center with displacement t."""
+    x = (0,) * 4
+    vertices = [x]
+    for j in order:
+        if t[j]:
+            x = shift(x, j, t[j])
+            vertices.append(x)
+    assert x == t
+    start = len(vertices) - 1
+    for _ in range(3):
+        x = shift(x, i, sign)
+        vertices.append(x)
+    for j in reversed(order):
+        if t[j]:
+            x = shift(x, j, -t[j])
+            vertices.append(x)
+    assert x == tuple(3 * sign * (i == j) for j in axes)
+    return vertices, start
+
+
+def check_ternary():
+    origin = (0,) * 4
+    translations = tuple(product((-1, 0, 1), repeat=4))
+    orders = tuple(permutations(axes))
+    count = len(translations) * len(orders)
+    worst = 0
+    for i, sign in steps:
+        incidence, crossing, central = Counter(), Counter(), Counter()
+        for t, order in product(translations, orders):
+            v, start = ternary(i, sign, t, order)
+            # Every visit to a noncentral vertex in the first cell is
+            # internal to this path, giving two successive incident edges.
+            initial = [x for x in v if max(map(abs, x)) <= 1]
+            assert initial == v[:len(initial)] and initial.count(origin) <= 2
+            incidence.update(initial)
+            assert start <= len(initial) - 1 < start + 3
+            crossing[initial[-1]] += 1
+            q = word(v, origin, None)
+            assert len(q) == 1
+            central.update(q)
+        del incidence[origin]
+        worst = max(worst, max(incidence.values()))
+        assert max(crossing.values()) == count // 27 and len(crossing) == 27
+        # The 80 nonzero connectors give ten copies of each departure.
+        head = 2 * i + (1 if sign == 1 else 2)
+        other = 2 * i + (2 if sign == 1 else 1)
+        assert all(central[k] == len(orders) *
+                   (10 + 2 * (k == head) - (k == other)) for k in range(1, 9))
+    ratio = Fraction(worst, count)
+    assert ratio <= Fraction(1, 8) + Fraction(1, 27) < Fraction(1, 6)
+    print(f"verified {8 * count} ternary paths, worst noncentral visits {ratio}, "
+          "intercell crossing fraction 1/27, central weights 12, 9 and six tens")
+
+
 if __name__ == "__main__":
     check_stars()
     check_boxes()
+    check_ternary()
