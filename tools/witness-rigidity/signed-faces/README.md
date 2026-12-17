@@ -10,6 +10,8 @@ There are exactly **600,240** size-23 supports on six sites for legal shifts, in
 
 This is an exhaustive computer-assisted argument. A [short incidence proof](#a-second-proof-using-only-word-widths) replaces the final pair search using only word widths. Lean checks the incidence implication and now proves the [six-site lower bound of 23](#unconditional-six-site-lower-bound-in-lean) independently of the catalogue. The catalogue itself is computed separately in C++. A second verification uses exact rational Python.
 
+A separate [paper proof](#seven-sites-from-the-gap-alone) now uses only the six-site floor and the gap in widths. It reduces a hypothetical 35-set to a decomposition of the pairs of seven sites into triples.
+
 ## Reproduce
 
 Use a C++17 compiler with unsigned 128-bit integers and Python 3.10 or later. Run in this directory with assertions enabled.
@@ -252,3 +254,66 @@ Suppose there are sixteen. The seven lower words have a budget of two incidences
 This proves the part of the zero-shift condition needed for the seven-site argument. The separate assertion about *all* optimal six-site sets at zero shift is stronger. The two small-layer tests remain computational here.
 
 To check the new implication, extend the modular build after `SixMinimum` with `FullCap FullWidths FullConstant SevenFromWidths` and use `leanchecker --fresh --verbose SevenFromWidths`. The two four-site statements can also be exported separately by adding `--result regular` or `--result balanced` to the bundle command. Their statements correspond to [regularity](https://opengoat.com/c/pnp/t/76134ff0ebbb2517e977cec212be3793a0efebccc414d9e66ea00695aa8edc5a) and [balance](https://opengoat.com/c/pnp/t/bc18d6783cbc6ba5b478841f3547388ead8e115180ee8d6f0f45c932dc765afd).
+
+## Seven sites from the gap alone
+
+Here is a separate **paper proof** of 36. It uses the six-site floor and the absence of widths four and five on minimum six-site sets. The floor is proved in Lean. The gap is still a hypothesis, supported by the catalogue. This argument dispenses with *all* six-site layer counts and the constant-word condition. It gives a second use for the study of simultaneous parity approximation in [nonlinear witness rigidity](../nonlinear/access/parity).
+
+### From missing words to a cubic
+
+Assume a spanning family of size at most 35. The deletion bound forces size 35 and the three symbol counts at every site are 12, 12, 11. All coefficients are nonzero by minimality. At each site every word survives at least one minimum deletion, without collisions. A width-four word would survive with width four at an inactive site. Widths five and six would survive with width four or five at an active site. This is the only use of the gap.
+
+Work on the sign cube. Subtract the shift from the sum of the terms of width at most three, obtaining a multilinear cubic $L$. It agrees with parity outside the $F$ sign corners named by the full words. At every site at most $24-F$ lower words are active. In particular $F\le24$, with equality impossible because all 11 lower words would have to be constant.
+
+Write $D_i$ for the coefficient of $X_i$ as a polynomial of the other bits, or equivalently half the difference between the two restrictions. On projecting the exceptional corners, $D_i L$ agrees with six-bit parity except at at most $F$ inputs. Likewise the affine reading $D_i D_j L$ agrees with five-bit parity on at least $32-F$ inputs. These statements allow arbitrary overlaps between projections.
+
+1. If $F<16$, every pair reading must use all five remaining bits. Ignoring even one would limit agreement to 16. Thus all 35 cubic monomials occur, requiring all 35 words to be triples. There would be no full terms to supply the degree-seven coefficient.
+2. If $19\le F\le23$, a pair needs a double on that pair or at least two triples containing it. A single triple gives a multiple of $1\pm X_k$, with at most eight agreements. Fixing $i$, assign two units to each double at $i$, and one to each of the two other sites of every triple at $i$. The six partners need twelve units and at most five lower words supply at most ten.
+
+Thus $16\le F\le18$.
+
+### Why the cubic uses seven triples
+
+A pair reading ignoring a bit must take values in $\{-1,1\}$ everywhere. Otherwise its square minus one is a nonzero quadratic, supported on at least a quarter of the cube. Agreement would be at most $32\cdot(3/4)/2=12$ since the ignored bit balances parity. The minimum support bound follows by fixing all but the variables of a highest monomial, which survives every fixing. An affine function taking just sign values is a signed literal or a constant sign, by squaring.
+
+Fix $i$. Draw the graph of the quadratic monomials in $D_i L$ on its six variables. Every vertex has degree zero, one or five by the pair reading test. There are at most eight edges since $24-F\le8$. Two vertices of degree five would already require nine edges. One such vertex forces a star. Each leaf then has a signed literal as its derivative. Fixing the center leaves a sum of five signed variables plus a constant. This agrees with either sign of five-bit parity on at most 20 inputs, so a star gives at most 40 agreements, below $64-F\ge46$.
+
+In the remaining graph each isolated vertex gives a signed variable and each edge a signed product, with no linear terms at its ends. Their $q$ signs are independent, their product equals parity up to sign, and $D_i L$ is their sum plus a constant. With $j$ negative signs the sum is $q-2j$. Agreement can hold only on two adjacent layers, since the two target values differ by two. The largest combined binomial counts for $q=3,4,5,6$ are $6,10,20,35$. Only $q=3$ permits agreement on at least 46 of 64 inputs. The two middle layers force the constant to vanish.
+
+Consequently $D_i L$ is a sum of three signed products on disjoint pairs, for every $i$. The cubic monomials of $L$ partition the 21 pairs into seven triples. Each site belongs to three triples. A given triple meets six other triples, two through each site, so every two triples intersect. This is the Fano plane.
+
+### A local cost of three disjoint pairs
+
+A sum of three signed products on disjoint pairs needs at least **seven** signed faces of width at most two. Without a constant face it needs at least **eight**. If exactly eight are used and all are doubles, one of the three required pairs must occur at least four times.
+
+Here is a direct proof. Merge identical faces and discard zeros. The three required pairs must each occur. Let $r$ be the number occurring just once. Such a face leaves both its linear coefficients to be cancelled. Call any other pair a cross pair. Each cross pair used must occur at least twice to cancel its quadratic coefficient. Thus at least $2r$ faces outside the three required pairs are needed to meet the $2r$ exposed endpoints, counting a singleton as one. In all we need at least $6+r$ nonconstant faces.
+
+Two facts about a single pair will be useful.
+
+* If the mixed coefficient is a sign, both linear coefficients vanish and fewer than four faces are used, a missing corner forces the constant coefficient to be a sign.
+* With two faces, mixed coefficient a sign and a linear coefficient zero at one endpoint, the other linear coefficient and the constant are zero and a sign in some order. For $a+bX\pm XY$, each value of $X$ has at least one nonzero corner because the mixed coefficient is nonzero. There are only two faces. Thus each value of $X$ also has a missing corner, so both $a+b$ and $a-b$ are signs.
+
+For a representation with at most seven faces and no constant, $r\le1$. If $r=1$, the two exposed endpoints require two singletons, since one cross pair cannot join them. Both singletons have coefficients of magnitude one. Both untouched pairs contribute constant signs, as does the lone face. Five signs cannot sum to zero. If $r=0$, there is room for at most one singleton and no cross pair. Without the singleton each pair contributes a constant sign. With it, its pair has two faces and a nonzero linear term, so the pair contributes zero constant and the singleton contributes a sign. Again an odd number of signs would have to sum to zero. This also proves the seven-face minimum when a constant is allowed, since at least six nonconstant faces are necessary.
+
+Finally suppose all eight faces are doubles and no required pair occurs four times. Let $p$ count the cross pairs. Then $r\le p$ and $6-r+2p\le8$.
+
+* For $p=0$, all three required pairs contribute constant signs.
+* For $p=2$, we have $r=2$. The cross pairs meet the four exposed endpoints exactly once each. Their two faces on each cross pair must cancel the mixed coefficient while supplying two nonzero linear coefficients. They occupy opposite corners with opposite weights, so contribute zero constant. Three constant signs remain.
+* For $p=1$, we have $r=0$ since one cross pair cannot cover a whole required pair. All four pairs occur twice. The cross pair has either two nonzero linear coefficients and zero constant, or one nonzero linear coefficient and a constant of the same magnitude. This follows by comparing opposite and adjacent corners. Each required pair meeting a nonzero linear coefficient there must supply a linear sign and zero constant. Each remaining required pair supplies a constant sign. The total constant is again an odd sum of signs.
+
+This proves the local claim. In the case of previously merged faces, fewer than eight remaining doubles were already excluded.
+
+### Counting the original words
+
+Let $s,d$ count the singletons and doubles among the $35-F$ lower words. Differentiating a singleton supplies a constant at its own site. Each other incident word supplies one face of width one or two. The local claim and the total incidence budget give
+
+$$
+56-s \le \sum_{\text{lower }z}\operatorname{width}(z)
+       \le 3(35-F)-2s-d.
+$$
+
+Hence $F=16$ and $s+d\le1$. At least five sites are untouched by a singleton or double. At each such site the derivative uses exactly eight doubles, so a required pair occurs at least four times. Thus at least four original words live on a common Fano triple through that site. Two such triples would meet at a site with at least eight words on them and still need a word for the third triple through that site. The limit is eight. A single triple cannot cover five sites, a contradiction.
+
+### Independent local checks
+
+Run `python3 -B derivative.py` here. The script tests the parity layer bounds, the incidence inequality and all 30 labelled decompositions of the pairs into triples. It also checks the local assertion by integer elimination, separately from the sign argument. Disjointness permits reflecting one variable per required pair to make each target coefficient positive. The search needs only independent supports with all six linear columns covered at least twice and every cross pair covered at least twice. A dependence permits discarding a face. It checks 4,968 candidates through size seven without a constant, and 37,224 through size eight with only doubles and no required pair used four times. Both searches are empty of solutions. A six-double representation plus a constant and an eight-double representation using all four corners of one pair are positive controls.
