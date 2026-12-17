@@ -184,6 +184,8 @@ Run `python3 -B shared.py` here for independent checks. It tests every input and
 
 A single sound quadratic system accepts at most $6^m$ legal inputs, with a unique extremizer. The [signed count](energy) bounds the number of legal outputs of any separating quadratic map below by $(49/36)^m$ and prices the mixed terms in a projection.
 
+[Vertical collisions](clashes) improve the general color bound to $(3/2)^m$. A single full-rank derivative at a sparse row rules out half-size witnesses even with arbitrary first-input and witness products. The equality argument works for direct factorizations of finite abelian groups.
+
 A quadratic map whose output determines whether every ternary pair is legal must use at least eight legal output values on three sites and at least ten on four. Eight is sharp for three. This excludes every half-size projection without input–witness products through five sites. The [proof and parallel-plane tests](colors) use a restriction on scalar output multiplicities and a degree drop when three divides the number of legal colors.
 
 ## Independent increments and sparse masks
