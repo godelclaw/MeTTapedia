@@ -6,6 +6,8 @@ Two cases give different lower bounds. For membership in a sparse set, preserve 
 
 The statements below are proved in [Lean](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) unless described as comparisons, examples or consequences. Names beginning with `Access` and `Graded` refer to modules there. Computations use [checks.py](checks.py).
 
+For readers that combine observations from different blocks by addition, the [exact direct product and equality theorem](parity/README.md) applies. It gives the optimal advice length for ternary affine predictions of parity from eight bits per block onward.
+
 ## 1. What must a witness preserve?
 
 Let $S\subseteq X$ be a promise. All inputs have a transcript $c(x)$ and targets $f_i(x)$. On $S$ there is some common $h\in H$ such that
