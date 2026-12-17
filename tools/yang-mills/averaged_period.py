@@ -72,17 +72,23 @@ def rotation(q):
 
 def stencil(theta, weights):
     """Left-exponential Hessian and gauge columns, grouped by offset."""
+    links = [np.r_[np.cos(theta*w), np.sin(theta*w)*v]
+             for w, v in zip(weights, np.eye(4, 3))]
+    return link_stencil(links)
+
+
+def link_stencil(links):
+    """Saddle matrix for homogeneous links, with the gauge adjoint below."""
+    dtype = np.result_type(*links)
     unit = np.eye(4)[0]
     origin = np.zeros(4, dtype=int)
     step = np.eye(4, dtype=int)
-    links = [np.r_[np.cos(theta*w), np.sin(theta*w)*v]
-             for w, v in zip(weights, np.eye(4, 3))]
     out = {}
 
     def add(x, i, j, m):
         key = tuple(x)
         if key not in out:
-            out[key] = np.zeros((15, 15))
+            out[key] = np.zeros((15, 15), dtype=dtype)
         out[key][3*i:3*i+3, 3*j:3*j+3] += m
 
     for i, q in enumerate(links):
