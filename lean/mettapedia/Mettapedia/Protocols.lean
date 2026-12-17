@@ -51,3 +51,4 @@ import Mettapedia.Protocols.Symbolic.Destructors
 import Mettapedia.Protocols.Symbolic.SealedMessage
 import Mettapedia.Protocols.Symbolic.Reading
 import Mettapedia.Protocols.PollRecovery
+import Mettapedia.Protocols.ProviderFallback
