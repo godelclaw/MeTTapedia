@@ -1025,6 +1025,28 @@ In fact this case needs **no density hypothesis**. Any nonempty quadratic suppor
 
 The Python entry point `affine_inference.compile_support(q, outputs)` takes the quadratic on the retained inputs and the affine formulas for the other bits. It can use the three-sum construction even if a formula with two nonzero coefficients happens to simplify on the accepted set. Output legality is a promise. The structural existence proof and counting identities are in Lean. The circuit size follows by counting transitions. The bounds concern semiring operations and exclude the costs of recovering input formulas, reading dense coefficient arrays and arithmetic on growing numbers.
 
+## Learning the affine equations and the entire signed table
+
+Let D be the index of a given nonzero coefficient at degree d, Y its complement, |Y| = m. Assume the value of the coefficient at D is supplied. Under the same strict seven-quarters promise a **fixed** set of coefficient queries suffices. Read all other coefficients at degrees d and d−1 that delete at most two sites of D. The exact number of queries is
+
+    d(m+1) + binom(d,2) binom(m+1,2).
+
+The sum counts the one- and two-deletion grids, respectively. See `LocalMoments.requested_card` and `LocalMoments.interpolate`. The latter determines the function over F₃, including signs, even though no values at points are supplied.
+
+### Why these readings suffice
+
+Write f for the parity twist and h for an unknown affine equation. Test the zero faces of f·h on sets of size m−1 and m containing at most one site outside Y. Smaller sizes already vanish. These tests are linear in the coefficients of h. A bit column j in row T reads the zero-face mass at T minus the mass at T ∪ {j}. Complementing the face sets and changing signs gives exactly the available coefficient data.
+
+1. For each projection to Y or Y plus one site, passing the tests gives order at least m+1, with weight below 2ᵐ⁺¹. Thus each projection vanishes. Within **each cell** the mass and first moments of f·h are now zero.
+2. A nonzero restriction of f·h in a cell would need at least four points. The cell has at most four, so h would be nonzero everywhere on its support. Then h² = 1 there. Pairing f·h against h would give the nonzero mass of the cell and also zero, a contradiction. Thus the kernel consists exactly of the affine equations. More generally, over any field a cell of size at most 2ᵏ⁺¹ and nonzero mass works with moments through k if the reciprocal of h on the nonzeros can be represented there in degree k. See `LocalMoments.detect`.
+3. Take a column basis extending the constant and pivot bits. At most two more columns are needed. The projection to these bits is injective on the support. All nonconstant coefficients of its parity-adjusted table are known by the signed expansion. Only with two extra bits can the constant be missing. Two different constants would give supports together covering all 4·2ᵐ projected inputs, more than the weight budgets allow.
+
+### From the oracle to independent weights
+
+`probe_recovery.recover(n, top, lead, read)` uses integer bit masks. It eliminates the pivot columns explicitly, then row-reduces on the d remaining columns with a basis of at most two rows. With two extra columns it counts the three values of the quadratic with constant zero. The unique value occurring on more than 9/16 of inputs is shifted to zero. A constant shift preserves continuation widths, so this also takes polynomial time. `value(mask)` restores both parity signs and checks the affine equations. `partition(weights)` counts the support with the original physical bit order. The code assumes the degree and weight promises.
+
+The probe budget counts individual squarefree coefficients. It excludes the cost of locating a nonzero leading term and of evaluating the oracle itself. The Lean results establish determination, the moment tests and the counting identities. The Python implementation of elimination and circuit construction is independently tested.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1081,6 +1103,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_bias.py` checks 442,865 cuts of 88,573 nonzero four-bit quadratics up to scaling. Among the 4,348 passing the density threshold the largest width is six. It also checks 352 tables up to ten bits with exact rational weights. A 512-bit dense square minus one uses three states at peak and 1,533 nonterminal states. The sum of twelve independent products reaches 4,096 states with all left endpoints first. In general the latter width is at least 2ᵏ for k products because the remaining linear coefficients reveal every prefix bit.
 * `python3 -B check_syndrome.py` enumerates all admissible affine outputs for 169 nonempty one-sum instances (3,526 readings) and 855 nonempty two-sum instances (140,052 readings). The latter run includes all five-column multisets of zero and four normalized ternary directions with every single target. The test compares the mixed derivative on every assignment, the output on every word and weighted counts with and without control trimming. It also checks 128 random predicates and both selector optima through three components.
 * `python3 -B check_affine_inference.py` tests both inference procedures on all 4,348 sparse four-bit tables up to scaling, including 89,384 admissible affine readings. It also checks 210 unrestricted random tables through five bits. A product of two affine factors on 512 inputs with two additional residue outputs uses two fixed bits and ten branches. Independent one-dimensional scans confirm its 817-bit weighted count.
+* `python3 -B check_probe_recovery.py` checks the exact query set, every point value and a weighted count for all 8,265 leading terms of the 2,361 qualifying four-bit tables up to scaling, and all 208,960 leading terms of 32,160 five-bit quadratics of weight 13 up to scaling. On 76 bits with degree 32 it recovers a product with 29,320,310,074,030 witnesses from 492,480 additional coefficients and verifies the biased count by a binomial sum.
 
 ## Context and attribution
 
@@ -1093,7 +1116,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.QuadraticInference
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ProbeRecovery
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
