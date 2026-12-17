@@ -416,4 +416,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalJet
 import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalSource
 import Mettapedia.QuantumTheory.YangMills.WilsonTwoPin
 import Mettapedia.QuantumTheory.YangMills.WilsonPeriodCovariance
+import Mettapedia.ProbabilityTheory.Moments.GaussianTriangle
+import Mettapedia.QuantumTheory.YangMills.SpatialGraphSum
+import Mettapedia.QuantumTheory.YangMills.WilsonThreePin
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
