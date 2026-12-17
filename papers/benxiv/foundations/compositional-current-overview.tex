@@ -43,6 +43,10 @@ Section~\ref{sec:matching-repair} changes the induction measure to
 unmatched vertices of a cubic map. It proves a uniform improvement
 above a density threshold and exhibits arbitrarily many forced
 phase changes handled by one repeating augmentation.
+Section~\ref{sec:locality} proves that twelve edge changes per move
+connect all legal states if rank may rise freely. A pentagon argument
+reduces the remaining existence problem in a minimal map to one
+unmatched pair. It is still open how to remove that pair in general.
 The separate complete classical endpoint remains
 \path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
 \[
@@ -3159,6 +3163,8 @@ contradiction. It does not import the Lean induction. The encoding
 comparisons and graph searches are program checks. The code and
 measurements are in \path{tools/fourcolor/micromath/embedded}.
 The classical counts are unchanged.
+
+\input{foundations/compositional-locality}
 
 \section{The remaining universal gap}
 

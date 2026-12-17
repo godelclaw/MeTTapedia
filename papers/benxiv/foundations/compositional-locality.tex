@@ -1,0 +1,441 @@
+\clearpage
+\section{How far must one change reach?}
+\label{sec:locality}
+
+Imagine leaving two vertices unmatched at opposite ends of a long tube.
+Both ends have to change if the next move must finish. If one vacancy
+can travel along the tube, however, the same construction takes a series
+of tiny steps. There is a third possibility. A move can change very few
+edges at points very far apart. These distinctions matter even on cubic
+spheres satisfying the small-cut restrictions of the classical proof.
+
+A state consists of a matching $M$ and signs on all vertices alternating
+off $M$. Its rank counts unmatched vertices. A perfect matching in such
+a state leaves even cycles, hence a Tait colouring. Conversely take one
+colour of a Tait colouring as the matching and alternate signs on the
+other two colours' cycles. In what follows a move can choose all signs
+anew. Its \emph{width} is $|M\mathbin{\triangle}M'|$. Its \emph{radius}
+is that of a smallest graph ball containing both ends of every changed
+edge. A maximum-cut start uses precisely the same-sign edges of a maximum
+cut's bipartition. Flipping one vertex proves these form a matching.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.17\linewidth}p{.72\linewidth}@{}}
+\toprule
+Move rule & Results on the normalized cubic class\\
+\midrule
+Strict decrease & No uniform width or radius from arbitrary starts.
+Every maximum-cut start has a bounded first improvement if unfinished.\\
+Never increase & One 32-vertex example excludes every radius-two path
+and every width-three path. This gives fixed thresholds only.\\
+Buffered & Allow $s$ extra pairs of unmatched vertices above the best rank
+so far. One pair breaks the radius-two obstruction. A sweep with cut
+width $w$ needs at most $3w$ pairs.\\
+Unrestricted & Any two states communicate with at most twelve edge changes
+per move. The radius of these changes is uncontrolled.\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last result settles the unrestricted width question even for the
+worst starting state, given any terminal witness. Reaching an unknown
+terminal still requires proving one exists.
+
+\subsection{Twelve changes suffice with unrestricted ranks}
+
+Write $J(p)$ for all same-sign edges under $p$. A field is admissible
+when $J(p)$ is a matching. All states above one admissible field communicate
+by dropping optional edges one at a time and adding them back. Between
+fields $p,q$, mark every required edge of either field meeting a
+\emph{different} required edge of the other. Every marked edge must
+change. The bound is attained simultaneously. On each side include all
+its own requirements and borrow every unmarked requirement of the other.
+The two padded matchings differ exactly on the marked set. Thus one may
+contract the fields for unrestricted walks with any permitted supports
+closed under subsets and allowing singletons. Rank bounds require more
+information. Compare the contracted solution graphs of
+\href{https://arxiv.org/abs/1509.06357}{Bonsma and Paulusma}.
+
+Here is why those contracted states communicate. Allow intermediate
+signs that need not be admissible, solely in the proof. Turn over any
+vertex with at least two same-sign edges. Each turn decreases their
+total, so cooling ends at an admissible field. Against \emph{any}
+fixed matching $P$, the number of same-sign edges outside $P$ never
+increases. A turn loses at least one such edge and creates at most one.
+
+Label admissible fields by their connected components under width twelve.
+Suppose a field cools to two different labels and choose such a field
+with fewest same-sign edges. Two first turns giving different labels
+must disable each other. Indeed if the second remains possible, the
+two-turn field and both one-turn fields have lower energy. All three
+have the same label since flipping one cubic vertex changes the energy
+strictly in one direction. Partition first turns by one label against
+the rest. Every pair across the partition is joined by a same-sign edge.
+There are no squares, so one part is a singleton. Its vertex has exactly
+two same-sign edges, since losing one disables it. Delete these two edges
+from the same-sign set. What remains is a matching $P$, as every other
+unstable vertex was disabled by turning the singleton.
+
+Each cooled outcome now has at most two requirements outside $P$.
+Consequently all conflicts lie among at most four such edges and their
+at most eight partners in $P$. The two labels agree after all. Finally
+any single sign flip is downhill in one direction, and the Boolean cube
+is connected. This proves \path{connected} in \path{LocalConnectivity} without
+any colouring or planarity assumption beyond the stated graph conditions.
+
+\subsection{A genuine separation and two ways around it}
+
+If only $x,y$ are free, strict improvement must finish. Every cut
+separating them has a changed edge. Otherwise splicing the two
+matchings there leaves exactly one vacancy on an even graph. Distance
+layers therefore cost at least $d(x,y)$ changes, and touching both ends
+requires radius at least $d(x,y)/2$.
+
+For every $k\geq0$, take two six-cycle caps and $k+1$ intermediate
+twelve-cycles. A meridian has levels $0,\ldots,2k+3$. Inside each
+intermediate row the two consecutive levels interleave, and the six
+columns are cyclically staggered. The edges between rows form a perfect
+matching. Offset the matching on column zero by one step, freeing its
+two ends. Alternating row signs, with the appropriate phase on each
+row, witness legality. The two vacancies are $2k+3$ levels apart.
+
+The small-cut check has a useful short argument. A cut of at most five
+edges misses a meridian. On the shore missing that column each occupied
+row costs at least two horizontal exits. If no inter-row wire is internal
+the shore vertices each cost a wire exit. Otherwise there are exactly
+two occupied rows and at most one wire exit. One row is intermediate.
+There, the forward neighbour of every internal wire endpoint leads
+away from the other occupied row. It costs a horizontal exit in the
+forward direction or a wire exit. The two horizontal exits on that
+row include only one forward exit. So there are at most two internal
+wires and at most five vertices on the shore. With four cuts there is
+at most one internal wire and no wire exit in this case.
+The spherical rotation and cut bounds are proved in Lean.
+
+On these very graphs, sliding the vacancy home uses width two and
+radius one with unchanged rank until the finish. Even strict descent
+works from \emph{every} maximum-cut start with width 1032 and radius
+6278 independent of $k$ (loose upper bounds).
+See \path{Barrel.separation} in \path{LocalSeparation}.
+
+The latter statement comes from a general construction. Sweep a supplied
+terminal state over an old one, adding at most $b$ vertices per block
+with at most $w$ edges across any section. Keep the two internal
+matchings and cool the spliced signs. Only crossing edges initially
+violate the combined matching, at most $w$ of them. At the end,
+insert the remaining requirements and drop their conflicting partners,
+changing at most $3w$ edges from the splice. If the unprocessed part
+had $l$ old vacancies, rank lies between $l-2w$ and $l+4w$.
+As $l$ decreases weakly, this proves a buffer of $3w$ pairs and
+width $6w+2b$.
+
+From a maximum cut even the strict version works at width $78w+8b$.
+Three consecutive matched vertices on an alternating path would let
+one improve the cut by turning the middle and then its two neighbours.
+Thus every matched vertex has a free neighbour. Wait until the old
+vacancy count drops by more than $6w$, skipping to the finish if
+necessary. The vertices passed can be charged to those vacancies,
+their three neighbours and the two boundary cuts. If all section
+edges belong to the terminal matching, the processed side stays
+stable. Comparing with the original maximum cut bounds the number
+of turns on the unprocessed side by $2w$. Each turn there needs a
+preceding change next door or at the seam. This localizes the repair.
+In particular arbitrary even cyclic rows of length at most $b$ with
+one wire per vertex to a neighbouring row admit the wire matching
+and a strict path of width $86b$ and radius $3b+40b(b+1)+2$.
+The construction requires no periodicity.
+
+On general maps there is a uniform opening. Around a free centre of
+a maximum cut, find adjacent free vertices or use the three-arm
+operation of the preceding section. Each repair costs at most seven
+edges in radius four. Centres at mutual distance at least nine can
+all be used. A maximal selection covers the old free set by balls of
+radius eight, each containing at most $1+3(2^8-1)=766$ vertices.
+Thus at most $382/383$ of the vacancies remain. Any strict decrease
+already takes the state outside the class of bare maximum-cut starts,
+since those all have the same number of required pairs. Iterating
+this fraction would require an additional invariant.
+
+\subsection{Which vacancies can we choose together?}
+
+Delete the ends of $J(p)$ and call the induced bipartite graph on
+loose vertices $L_p$. The least possible rank is
+$d(p)=|L_p|-2\nu(L_p)$, where $\nu$ is maximum matching size and
+$|L_p|$ counts vertices. To change to $q$, let $K$ be the common
+induced graph, and put
+\[
+ A_p=|J(p)\setminus J(q)|+\nu(L_p)-\nu(K).
+ \qquad
+ d(q)-d(p)=2(A_p-A_q).
+\]
+Here $A_q$ interchanges $p,q$. Subtracting the same common capacity
+counts released edges, lost optional matches and new opportunities once
+each. A common optimum is available on either side as a starting point.
+Augmentations may reroute its edges. The proof constructs a whole final
+matching.
+
+In $L_p$ write $N$ for open neighbourhood, and $D$ for the least set
+tight in $|S|\le |N(S)|+d(p)$. Intersections of tight sets are tight
+by neighbourhood submodularity. The set $D$ consists exactly of vertices
+which some optimum exposes. This is the bipartite form of
+\href{https://math.mit.edu/~goemans/18438F09/lec3.pdf}{Edmonds--Gallai
+decomposition}. A set $X$ can be exposed \emph{together} precisely when
+\[
+ X\subseteq D,\qquad |S|+|X|\le |N(S)|+d(p)
+ \quad(S\subseteq D\setminus X).
+\]
+Indeed apply the matching deficiency formula after deleting $X$.
+Within $D$ no neighbour is lost because $D$ is independent. The
+restriction to $D$ follows by intersecting with the tight set and
+applying the original inequality to the union, with the two
+bipartition classes handled separately.
+
+At rank two the entire test for distinct $x,y$ is
+$x,y\in D$ and $p(x)\ne p(y)$. Exposures on opposite sides can
+always be joined. For necessity, count residual edges from either side:
+twice the side size plus the free count is the same on both sides.
+Total size is even, so there is one free vertex of each sign and the
+two sides have equal size. Thus positions of either sign may be chosen
+independently here. Two individually feasible requests on the same side cannot be
+met together.
+
+\subsection{Why only one pair remains in a minimal obstruction}
+
+This step uses structural minimality. At each edge $xy$ delete its
+ends and smooth their two pairs of remaining arms. A colouring of the
+smaller map gives an $\FF^2$ flow, zero just at $xy$. Each end has two
+equal arms. In the absence of a full colouring we can arrange the same
+nonzero value $a$ on all four arms. The reason is a useful exchange
+rule. Choose a nonzero $b$ missing at both ends. Follow edges of the
+two other nonzero colours. If the ends communicate, add $b$ on a
+connecting walk and on $xy$. Every vertex still balances and no edge
+is zero. Otherwise the two colours can be exchanged on just one
+component. Repeated edges of a walk cancel in pairs.
+
+For equal arms take as matching all $a$-edges except one arm $xu$ and
+one $yv$. The uncovered vertices are $u,v$. Off the matching the
+two other colours form alternating cycles away from $x,y$, joined by
+$u,x,y,v$. Their bipartition extends if $u,v$ get opposite signs.
+Here is a test with actual signs. Integrate the flow into face potentials
+on the sphere, and reduce them modulo $\{0,a\}$. At a vertex of a cycle
+take the face bit on the chosen side of an outgoing cycle edge, plus
+the bit naming its colour among the two cycle colours. Changing the
+outgoing edge changes both bits. Reversing it changes just the face bit.
+The four arms see the same face bit near the gap. Thus the sign comparison
+reduces to comparing the next edge colours in cyclic order at their tips.
+If the construction never works, those four colours must always agree.
+
+Euler supplies a pentagon $i,j,k,l,m$. With gap $lm$ the rim and spoke
+colours are forced up to names:
+\[
+\begin{array}{c|ccccc}
+ &i&j&k&l&m\\\hline
+\text{edge to next}&c&b&a&0&a\\
+\text{spoke}&b&a&c&a&a
+\end{array}
+\]
+Here are the pivot details behind \path{LocalPentagon}. Hold the
+$b$-edges together with the gap fixed as one perfect matching.
+The $a,c$ components through $l,k$ and through $m,i,j$ are distinct.
+The zero can be moved to any matching edge between them. Add $b$
+on a walk in each component and on the two gap edges, then equalize
+the arms on the $l$ side as needed. The far end of the spoke at $i$
+cannot belong to the $l$ component. Otherwise pivot onto that spoke.
+At the two tips $j,m$ the retained $b$ lies on opposite sides, violating
+agreement. So pivoting onto $jk$ along $lk$ and $mij$ preserves the
+tip at the far end of the $i$ spoke. The arm colour is still $a$,
+as seen on the $j$ spoke.
+
+Agreement after this pivot forces the old tip beyond $k$ to be $b$.
+Indeed its new comparison at $i$ reads the retained $b$ spoke and
+the set of $b$-edges including the gap was fixed. Reading this same
+argument in reverse cyclic order forces the old tip beyond $i$ to be
+$a$. Apply the first conclusion again on the rotated rim with gap $jk$.
+The preserved tip beyond $i$ must have the new colour of $mi$. But $ij$
+already has colour $a$. This is impossible at $i$. Some choice therefore
+gives a legal state with just two vacancies. A fixed starting matching
+can defeat all twenty direct surgeries in the 36-vertex example in
+\path{local_partner.py}. The change of matching matters.
+
+\paragraph{The unresolved step.}
+Minimize $d$, breaking ties by minimizing $|J|$. A noncolourable minimal
+map must now have minimum $d=2$. In particular $G-J$ is connected,
+since reversing a component would release requirements with no new ones.
+It remains connected after removing any two opposite exposable sites
+whose neighbours are all loose, by the cut argument in \path{LocalPuncture}.
+For each edge there are two perfect matchings with precisely that edge
+in common. Given the first matching, the common edge joins the two odd
+cycles of its complement, and any matching edge linking those cycles
+can serve instead. Two disjoint perfect matchings would finish at once.
+The missing implication, \path{ResidualGain}, asks the geometry for
+$q$ with $A_q>A_p$, or equality and fewer compulsory edges, under
+these and the further restrictions below. \path{fourColor_of_residual}
+and \path{drawing_of_residual} prove the conditional consequences using
+the Gonthier--Werner minimal-map reduction in Chris Emery's Lean port.
+They do not supply $q$.
+
+\subsection{A short law for a long band}
+
+A rung consists of two cubic vertices joined by an edge. Draw the
+two routes across the rung so each input continues through the other
+vertex's output. With three edge colours there are exactly two rules:
+\begin{itemize}
+\item Different input colours follow their routes unchanged.
+\item Equal inputs both change to the same one of the other two colours.
+\end{itemize}
+At each vertex the bridge colour is the missing third colour.
+This verifies necessity, sufficiency and reversibility.
+
+Divide $2m$ cut edges into two ordered banks of size $m$. A word is
+balanced when every colour occurs equally often in both banks.
+Any coloured cap can be made balanced. All three differences of counts
+are even, by counting incidences of one colour on the cap.
+Choose $a$ in excess on the left and $b$ in excess on the right.
+There are more positive ports ($a$ on the left or $b$ on the right)
+than negative ports of these colours. The alternating paths in the cap
+pair those ports. One path therefore joins two positive ports.
+Switching it lowers the total absolute imbalance by four. Repeat.
+
+Now alternate two pairings $P,Q$ between the banks, taking the crossed
+routes at each layer. Suppose the relative permutation consists of a
+single cycle. Every left route meets every right route in $m$ layers.
+\emph{Any two balanced boundary words communicate through any such
+band of at least $4m(m+2)$ layers.} Here is a construction.
+
+\begin{enumerate}
+\item Avoid producing colour 2 at equal inputs for $m$ layers. A surviving
+2 would need another 2 on the opposite bank by balance. Both would
+have followed their routes unchanged and met. Hence only 0 and 1 remain.
+\item On a binary layer one can complement each physical socket.
+Unequal inputs cross and equal ones change together. After a wipe as
+in step one, do this once and undo the wipe in reverse with names 0
+and 1 interchanged. Alternation makes the reversed schedule available.
+This complements 0 and 1 while leaving every 2 in place.
+\item Simulate a binary layer allowing equal pairs to become two zeros
+even when already zero. First send equal pairs to two 2s and cross
+unequal ones. Perform step two, then apply the original pairing again.
+The 2s become zeros. Two crossings and a complement on unequal inputs
+have the effect of one crossing. This costs $2m+3$ physical layers,
+an odd number, so the next simulated layer has the other pairing.
+\item In $m$ simulated layers all ones disappear by the meeting
+argument. From either end the cost to reach all zeros is
+$m+m(2m+3)$. Pass through any extra
+layers first, since every legal choice preserves balance. Then
+join the two trips to the constant word by reversal.
+\end{enumerate}
+
+In an actual
+minimal map put the one zero on an internal rung. Restriction then gives
+two independently coloured caps. Balance them, run the construction,
+and join with one common colour on every cut edge. This excludes the
+entire geometry at once. More generally, repeated passes in which
+every opposite pair meets in any order mix the balanced words after
+at most their number minus one passes. At a meeting the cyclic change
+on equal pairs is a permutation, so the reachable set never shrinks.
+With no growth the second choice makes the set closed under all
+changes of that pair and leaves the set itself unchanged.
+A full pass without growth therefore permits arbitrary opposite equal
+pairs to be changed together. Every balanced word connects to a
+constant by these changes. The proof carries actual cap colourings,
+including the shared edges. A band need not exist in every map.
+
+\subsection{The pentagon can keep turning}
+
+On the dual triangulation leave the central vertex uncoloured.
+A nonextending rim has four colours. Label them so that the five
+neighbours read $0,3,2,1,3$ in order. If 0 and 1 belong to different
+components of their two-colour graph, a switch frees one of them
+for the centre. Otherwise their connecting path separates the last
+3 from the adjacent 3 and 2 on the long side. Exchange 2 and 3 on
+the short side's component. Relabel and advance three positions.
+This restores the same rim pattern. The two possible permutations
+on any exterior triangle, in image order $0,1,2,3$, are
+\[
+ (2,0,1,3)\quad\hbox{and}\quad (2,0,3,1).
+\]
+The first bit of the former field is retained as the second bit of
+the new one, so one can recover the switched component and reverse
+the operation. In a hypothetical failure with no colouring, the
+operation must run periodically. Five steps bring the rim frame back.
+On the edge initially coloured $0,3$ the successive ordered pairs
+force the permutation choices for a full lap. They exchange the two
+other colours on the triangle across that edge. Thus a returning
+number of laps is even.
+
+\paragraph{Why two laps cannot suffice.}
+Suppose the ten steps repeat. Give each exterior vertex the ten-bit
+mask of its visits to zero, with time zero the units bit. Mark an
+edge if the two masks, in either order and after a common cyclic shift
+by an even number of bits, appear in this list:
+\[
+\begin{array}{rrrrr}
+(1,146)&(2,145)&(9,144)&(9,290)&(9,292)\\
+(17,132)&(17,136)&(17,290)&(33,132)&(33,146)\\
+(33,580)&(34,145)&(73,274)&(73,548)&(137,290).
+\end{array}
+\]
+Every exterior triangle has an even number of marks. To check this by
+hand, track its three vertices and the unused fourth colour as a fourth
+object. Three fixed colours at the return force the fourth to return.
+Write the name of the object showing zero at successive times. No
+object repeats within the next two ticks. Name the first three objects
+$0,1,2$ and then name the fourth 3. Continue by either of the two
+legal letters, checking the wrap at the end. There are 50 cyclically
+legal strings before identifying even rotations and renaming. Here
+are representatives, with a set of objects whose cut gives precisely
+the marked pairs among the four.
+\[
+\begin{array}{cc@{\qquad}cc}
+0120120123&\{2\}&0120120132&\{2\}\\
+0120123013&\{0,3\}&0120123023&\varnothing\\
+0120130123&\varnothing&0120130132&\varnothing\\
+0120130213&\{1\}&0120132013&\{0,3\}\\
+0120310213&\{3\}&0120312013&\{0,3\}
+\end{array}
+\]
+Every cut meets a triangle evenly. But the rim masks in order are
+$33,132,528,66,264$, giving five marked edges. Summing over the disk
+counts every interior edge twice, a contradiction.
+Lean checks the parity directly over the $2^{10}$ possible choices
+of triangle permutations in \path{LocalClockParity}.
+The rule can return after twenty steps. The triangulation in
+\path{local_clock.py} has 28 vertices and does exactly this, yet
+two different component exchanges suffice to finish. A historical
+twenty-exchange cycle on the Errera map is discussed by
+\href{https://doi.org/10.61091/jcmcc129-09}{Xie and Bowling,
+Proposition 2.1}. The broader question of resolving an arbitrary
+starting colouring by a choice of exchanges is discussed by
+\href{https://doi.org/10.7155/jgaa.00433}{Tilley}.
+
+\paragraph{A stronger obstruction to remembering one bit.}
+In another example, remove vertex zero of a 17-vertex triangulation.
+The exterior colouring on vertices $1$ to $16$ is
+$2303101212032301$. For every proper completion after arbitrary
+recolouring, each old colour class splits. One can verify this by
+identifying the vertices of a proposed unsplit class, repeatedly
+identifying vertices adjacent to a common triangle, and obtaining
+a loop. The short lists are in \path{LocalShadow}.
+
+In fact no nonconstant function of the old colour can be read from
+the final colour on all sixteen sites. It suffices to rule out one
+bit. Each value needs two final colours because of splitting. Each
+value can cover at most two old colours, since any three old colours
+contain a triangle. Thus both partitions have type $2+2$. For each
+pair of old colours an odd path of those colours links two neighbours
+of zero. Taking the pair assigned the bit of the centre gives an odd
+cycle with only two available final colours, impossible. Even allowing
+a global palette permutation for free, two pairwise exchanges preserve
+a nonconstant bit: their colour pairs either miss a colour or partition
+the palette. Three actual Kempe switches suffice. This tests what must
+be retained through a particular repair. It gives no lower bound for
+unlimited sequences of matching moves.
+
+\paragraph{Evidence.}
+\path{LocalAudit} checks the unbounded graph arguments and the
+conditional endpoints. The exact numerical move thresholds on the
+dodecahedron, physical examples, planar rotation checks on the small
+fixtures and searches for short Kempe paths are program checks.
+Micromath separately proves the local Boolean rules, the 32-vertex
+first-move obstruction and the 17-vertex colour obstruction.
+The bridge from the finite formulas to the intended graphs is checked
+by the generators. Complete geometric induction remains on the Lean
+side. These results leave the classical ledger unchanged.

@@ -158,13 +158,9 @@ def Clear (G M : SimpleGraph V) (c : V) :=
   ∀ x y, G.Adj c x → M.Adj x y →
     (∀ a, G.Adj x a → a ≠ y → Free M a) ∧ (∀ b, G.Adj y b → b ≠ x → Free M b)
 
-theorem supply (g : Geometry G) (s : State G M q) (c : V) (f : Free M c)
-    (clear : Clear G M c) :
-    ∃ N r, State G N r ∧ rank N < rank M := by
-  by_cases hit : ∃ v, G.Adj c v ∧ Free M v
-  · obtain ⟨v,e,h⟩ := hit
-    obtain ⟨N,m,t⟩ := adjacent s f h e
-    exact ⟨N,q,t,descent m.keep m.gain⟩
+theorem star_of_clear (g : Geometry G) (s : State G M q) (c : V) (f : Free M c)
+    (clear : Clear G M c) (hit : ¬∃ v, G.Adj c v ∧ Free M v) :
+    Nonempty (Star G M c (Fin 3)) := by
   let label : Fin 3 ≃ G.neighborSet c :=
     Fintype.equivOfCardEq (by rw [card_neighborSet_eq_degree,g.cubic,Fintype.card_fin])
   let x := fun i => (label i).val
@@ -205,6 +201,21 @@ theorem supply (g : Geometry G) (s : State G M q) (c : V) (f : Free M c)
     by_contra z0
     exact h ⟨i,z,e,freeB i z e b,fun j eq => z0 ⟨j,eq.symm⟩⟩
   let star : Star G M c (Fin 3) := ⟨x,a,y,f,xi,ai,near,nb,freeA,ac,old,apart,escape⟩
+  exact ⟨star⟩
+
+theorem supply (g : Geometry G) (s : State G M q) (c : V) (f : Free M c)
+    (clear : Clear G M c) :
+    ∃ N r, State G N r ∧ rank N < rank M := by
+  by_cases hit : ∃ v, G.Adj c v ∧ Free M v
+  · obtain ⟨v,e,h⟩ := hit
+    obtain ⟨N,m,t⟩ := adjacent s f h e
+    exact ⟨N,q,t,descent m.keep m.gain⟩
+  obtain ⟨star⟩ := star_of_clear g s c f clear hit
+  let x := star.mid
+  let y := star.mate
+  have atX (i) := (star.atHub (x i)).mpr ⟨i,rfl⟩
+  have old := star.old
+  have freeB (i) := (clear _ _ (atX i) (old i)).2
   by_cases all : ∀ i, q (x i) = q (y i)
   · exact star.reduce s all
   push Not at all

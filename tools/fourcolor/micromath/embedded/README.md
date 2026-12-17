@@ -1108,3 +1108,128 @@ LRAT lifting. The serialization comparison, physical examples and
 cut enumeration are program checks. The unbounded tube embedding and
 path trace are hand arguments. No unbounded graph induction is asserted
 by the Boolean streams.
+
+## Local moves, one remaining pair and exact boundary transfer
+
+[Hand proofs](../../../../papers/benxiv/goertzel_4cp.pdf#page=51)
+· [Lean audit](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalAudit.lean)
+· [Conditional endpoint](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalResidual.lean)
+
+A state gives a matching and signs alternating off it. Rank counts
+vacancies. A transition charges the symmetric difference of the
+matchings. Radius counts the smallest ball containing every endpoint
+of a change. Reassigning signs is free.
+
+* With arbitrary setbacks, all states communicate in steps of at most
+  twelve edges. There is no radius bound in this theorem.
+* With strict descent, neither a uniform radius nor a uniform number of
+  edits works from arbitrary starts. On the very same normalized
+  spheres, allowing ties permits slides within radius one. Every
+  maximum-cut start also has a bounded strict solution there.
+* A pentagon in a minimal obstruction supplies a state with two vacancies.
+  A candidate change can be evaluated by matching twice on the loose
+  vertices and cancelling common capacity. The missing geometric
+  implication is `ResidualGain`. Connectivity alone cannot create a
+  terminal witness.
+* On two banks of m strands, a staggered band of at least 4m(m+2)
+  layers with cyclic relative permutation communicates between any two
+  balanced words. The proof carries both complete cap witnesses. It
+  excludes these bands from a minimal obstruction.
+
+The Lean target is `MettapediaFourColor.LocalAudit` in the classical
+package. The audit checks 125 roots and 41,140 transitive declarations
+for the standard axioms and required internal dependencies. The
+classical configuration certificates, discharging and finished theorem
+are excluded. Structural minimality occurs only in the reduction to
+the conditional endpoints. The extracted colouring and matching
+theorems do not assume noncolourability as a source of favourable
+matching or crossing choices.
+
+### Small graph controls
+
+Use the [same tool versions](#reproduce) and fresh output directories.
+
+```sh
+python3 -B local_reach.py
+python3 -B local_ribbon.py
+python3 -B local_partner.py
+python3 -B local_clock.py
+bridge=upstream/MettaKernel/Curriculum/Micromath
+python3 -B local_laws.py "$UM" "$bridge" "$DK" run-local
+python3 -B local_trap.py "$UM" "$bridge" "$DK" run-trap
+python3 -B local_shadow.py "$UM" "$bridge" "$DK" run-shadow
+```
+
+[local_reach.py](local_reach.py) keeps the full matching, the signs up
+to common reversal and the best rank to date when required. On the
+dodecahedron there are 2,155 states, 2,095 distinct matching masks,
+125 admissible fields and 7,750 unordered pairs of different fields.
+The predicted minimal conflict support is simultaneously attained
+for every pair. In 60 fields, two individually attainable vacancy
+requests can be incompatible. The following thresholds are separate
+optimizations for width and radius. Each triple gives the best
+maximum-cut start, the worst maximum-cut start and the worst legal start.
+
+| Model on this graph | Width | Radius |
+|---|---|---|
+| Strict | 1, 6, 7 | 1, 3, 3 |
+| Non-increasing | 1, 6, 6 | 1, 2, 2 |
+| One or two spare pairs | 1, 6, 6 | 1, 2, 2 |
+| Unrestricted | 1, 6, 6 | 1, 2, 2 |
+
+[local_trap.py](local_trap.py) has a 32-vertex rank-two start.
+With non-increasing rank there is no other legal matching within
+radius two, even allowing every possible new sign assignment. No
+move of width three changes the matching either. With one spare pair,
+three radius-two edits finish. [local_ribbon.py](local_ribbon.py)
+computes the joint two-site exchange on this example and on a
+28-vertex graph. [local_partner.py](local_partner.py) gives two odd
+cycles on 36 vertices. All twenty direct surgeries fail and two
+changes to a partner matching finish.
+
+[local_clock.py](local_clock.py) replays a 20-step periodic choice
+on an actual triangulated disk and a two-exchange escape.
+[local_shadow.py](local_shadow.py) tests a different disk. Every
+extension after arbitrary recolouring splits all four old colour
+classes. No nonconstant observation of the old colour can be recovered
+from the new one at every exterior vertex. Two Kempe switches cannot
+suffice and three do. Planar rotation and cut checks on the fixtures
+and breadth-first searches are program checks. The graph-theoretic
+claims on the explicit 17-vertex adjacency also have direct Lean
+proofs in LocalShadow, LocalShadowBit and LocalShadowMove.
+
+### Micromath checks
+
+The [thirteen laws](local_laws.py) check conflict necessity, padding,
+uniqueness, cooling, persistence, the square at a disputed turn, the
+local cancellation behind the cost comparison, two shared-phase
+identities, both directions of the crossing rule, preservation of a
+colour excess and the exterior clock step. The layer reader compares
+all constraints with their meanings on all 1,024 assignments. The two
+larger streams check the obstructions by quantifying all new matching
+and sign bits or all new vertex colours and both observation maps.
+Each stream has a shared formula dictionary and a typed Dedukti join.
+These are conjunctions of separately proved facts. The unbounded
+induction, graph-to-formula interpretation and searches are outside
+the Micromath claims. Changed conclusions, a missing premise on the
+first law and a broken typed join are negative controls.
+
+| MiPROOF measurement | Thirteen laws | Matching obstruction | Colour obstruction |
+|---|---:|---:|---:|
+| Component instructions | 197,718 | 502,199 | 831,394 |
+| Link and export instructions | 33 | 11 | 11 |
+| Total instructions before END | 197,751 | 502,210 | 831,405 |
+| Proof bytes | 1,922,037 | 5,196,067 | 8,715,141 |
+| Zstandard level 9 bytes | 1,249,235 | 3,684,383 | 6,550,103 |
+| Stock checker, ms | 10.3 | 26.5 | 44.6 |
+| Alternate checker, ms | 9.6 | 25.4 | 43.1 |
+
+Times are medians of seven local warm runs including process startup
+and excluding generation. In table order the SHA-256 values of
+`all.ump` are
+
+```text
+f62e48c971b40a9b9464c27602ac1fab01a71c112ffc58db5910efea81208852
+9b4da9d95bdb76c86cc0ccf4b7b02aa11298d35bfee898da20e082dfa99fb273
+2e77a8944ca56de8079bfa4832b56ac99c5606c2bc24c8bd9c5eaa3171f1ac20
+```
