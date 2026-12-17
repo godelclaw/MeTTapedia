@@ -412,4 +412,6 @@ import Mettapedia.QuantumTheory.YangMills.WilsonRegeneratedResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonStationarySource
 import Mettapedia.QuantumTheory.YangMills.WilsonStationaryExtraction
 import Mettapedia.QuantumTheory.YangMills.WilsonGrowingDepth
+import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalJet
+import Mettapedia.QuantumTheory.YangMills.WilsonPhysicalSource
 import Mettapedia.QuantumTheory.YangMills.WilsonHistoryHessianUpper
