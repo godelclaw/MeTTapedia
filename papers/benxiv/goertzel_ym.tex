@@ -45,9 +45,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{17 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3d63640f2fb19b26b8796a453da41be9e9f65559/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -66,18 +66,18 @@ An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
 At $L^{9/2}\le\beta\le L^{24/5}$ and $2^j\le L^{1/16}$ the physical
-Wilson law regenerates a one-face source. Two faces share a
-period field. Their energy covariance decays as the inverse
-eighth power on a transverse cone. Oriented readings retain
-a fourth-power term. In a common gauge, subtracting linear
-predictions leaves a summable pair remainder. These comparisons
-are analytic, with the Haar moments and row inequalities checked
-in Lean. The full trajectory and a continuum mass gap remain open.
+Wilson law regenerates a one-face source. Plaquettes share
+periods and a propagating color response. Fitting the linear
+response leaves summable two- and three-face remainders.
+Four colored readings can require a fit of pairs. At higher
+orders, summing absolute values of cycles loses a factorial.
+The Gaussian determinant keeps them together. The comparisons
+are analytic. Running coupling and a continuum gap remain open.
 
 \end{abstract}
 
-\vspace{.5em}
 \begin{center}
+\renewcommand{\arraystretch}{.95}
 \begin{tabular}{@{}lr@{}}
 \toprule
 \textbf{Reading paths} & \textbf{Page}\\
@@ -91,6 +91,7 @@ in Lean. The full trajectory and a continuum mass gap remain open.
 \hyperref[app:growing]{The centered response through logarithmically many scales} & \pageref{app:growing}\\
 \hyperref[app:physical-source]{The physical source and the scale of the periods} & \pageref{app:physical-source}\\
 \hyperref[app:two-pin]{Two plaquettes and one shared period field} & \pageref{app:two-pin}\\
+\hyperref[app:three-pin]{Three plaquettes and the first exchange between pairs} & \pageref{app:three-pin}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -102,7 +103,7 @@ in Lean. The full trajectory and a continuum mass gap remain open.
 
 \clearpage
 \setcounter{tocdepth}{1}
-{\small\linespread{.80}\selectfont\tableofcontents\par}
+{\small\linespread{.77}\selectfont\tableofcontents\par}
 \newpage
 
 \section{The mechanism and the present proof target}\label{sec:mechanism}
@@ -212,8 +213,8 @@ the direction and size of the coupling drift to be proved. The
 stopping-scale argument needs actual entry into
 \eqref{eq:spatial-norm} at radius $1/2$ and spatial control of the
 discarded terms \eqref{eq:missing-scale}. Section~\ref{sec:physical}
-gives the rate. See \eqref{eq:physical-changed} for one face and
-\eqref{eq:two-regrow} for a summable two-face remainder.
+gives the rate. See \eqref{eq:two-regrow} and \eqref{eq:three-colored}
+for summable remainders at two and three faces.
 
 \paragraph{3. Is the long-distance signal already visible in a box?}
 A complementary test uses only original Wilson partition functions.
@@ -70862,8 +70863,8 @@ tags see \eqref{eq:connected-missing}. In \eqref{eq:bulk-window}
 the unmodified bound \eqref{eq:bulk-missing} fails by
 Theorem~\ref{thm:collective-wedge}. Theorem~\ref{thm:stationary-floor}
 also rules out negligible forcing in \eqref{eq:regen-missing}.
-Equations~\eqref{eq:physical-changed} and~\eqref{eq:two-regrow} cover one and two faces.
-Higher connected supports and other coupling windows remain open.
+Theorem~\ref{thm:three-fixed} treats fixed orders in a restricted window.
+After \eqref{eq:three-det}, summation in \eqref{eq:three-target} and a controlled update remain open.
 The dimension-$16$ branch still needs its coupled physical quotient,
 conditioned dual coordinates and comparison with the Wilson norm.
 
@@ -70896,11 +70897,11 @@ still require proof.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{21de28e219}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5a594abc4b199f662b013a8b0237c4477010239b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a594abc4b}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 See Sections~\ref{sec:collective-scope}, \ref{sec:regen-scope}
-and~\ref{sec:two-check} for the extraction tests.
+and~\ref{sec:three-check} for the extraction tests.
 
 \begin{description}
 \raggedright
@@ -91070,7 +91071,7 @@ of Appendix~\ref{app:history-extraction}. In particular the
 full projected theorems are not kernel-checked Lean statements.
 
 \paragraph{Independent finite calculations.}
-The \href{https://github.com/godelclaw/MeTTapedia/tree/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills}{calculation sources}
+The \href{https://github.com/godelclaw/MeTTapedia/tree/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills}{calculation sources}
 include their invocation instructions.
 \path{averaged_antipode.py}, \path{averaged_cube.py},
 \path{averaged_split.py}, \path{averaged_sector.py},
@@ -93187,7 +93188,7 @@ and weighted heat comparisons under their stated interval and
 moment hypotheses.
 
 \paragraph{Reproducing the finite bounds.}
-In the \href{https://github.com/godelclaw/MeTTapedia/tree/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills}{calculation directory}
+In the \href{https://github.com/godelclaw/MeTTapedia/tree/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills}{calculation directory}
 run the following commands with Python, NumPy and SciPy.
 \begin{lstlisting}
 python3 averaged_regeneration.py
@@ -94140,9 +94141,9 @@ with the first collective change of
 \path{shared_reserve} the terminal level is $j+2$.
 
 \paragraph{Finite checks and analysis.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
 and its
-\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
+\href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
 are separate from Lean. The heat trial is checked through its
 residual. The infinite-lattice operators, reductions to finite
 bounds, stationary convergence, compact asymptotics and
@@ -94886,7 +94887,7 @@ In units where the original box has side one, the corresponding
 spacing is at most $L^{-15/16}$. The theorem tracks a difference
 from the physical law, at fixed bare kernel calibration. It
 does not by itself control the source. Appendix~\ref{app:physical-source}
-compares the two on the same tori. Higher correlations, the running
+compares the two on the same tori. The full trajectory, the running
 coupling, strong-coupling entrance and a continuum mass gap
 remain open.
 
@@ -95992,7 +95993,7 @@ period law and the compact comparison in this appendix
 are analytic arguments.
 
 The
-\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_physical.py}{finite diagnostics}
+\href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills/averaged_physical.py}{finite diagnostics}
 give two checks on the scale calculations. On a periodic
 side-$12$ axial field with two steps and all links retained,
 halving the angle from $2$ to $1$ gives force orders
@@ -97428,17 +97429,14 @@ in a same-level cross covariance. The small error in
 \eqref{eq:two-regrow} is a comparison with an explicitly
 retained Gaussian interaction. It supplies neither a factor
 $139/512$ relative to an incoming interaction nor an estimate
-for the full action from its pair marginals. A repeatable
-step would need to evolve the linear predictions and
-their covariance with controlled errors and extend the
-summable bound to connected sets of more marks, including
-the cost of frame changes. The first open test is a third
-mark. Removing all single separating lines still allows
-a cycle joining all three marks. Its two independent
-position sums have to be controlled together. Running of
-the kinetic coefficient, weak-to-strong entrance and a
-continuum theory with a gap in physical units are separate
-questions.
+for the full action from its pair marginals. Appendix~\ref{app:three-pin}
+extends the calculation to a cycle joining three marks and
+both independent position sums. It also shows how to
+transport the predictions using functions of several copies
+of the current field. The strength of these functions under
+repeated updates and the cost of changing frames remain
+open. At four marks a separate fit of each reading can
+already miss a nonsummable contribution.
 
 \subsection{Verification of the two-face calculations}
 \label{sec:two-check}
@@ -97474,7 +97472,7 @@ The asymptotics of the physical period measure, the finite
 expansion of the interacting law, its graph estimates, the
 correspondence between cuts and covariance inversion and
 the sharpness arguments are analytic. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_two_pin.py}{two-face calculations}
+\href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills/averaged_two_pin.py}{two-face calculations}
 also check the six-plane matrix by fractions and sum
 the cuts for 127 ordered products of two noncommuting
 matrices. In a separate floating-point check of the Maxwell
@@ -97487,5 +97485,1308 @@ to six decimals. Halving the log-time step from $.16$ to
 $.08$ changed the scaled values by less than $3\cdot10^{-10}$
 in those tests. The numerical comparisons are checks of
 the linear kernel only.
+
+\clearpage
+\section{Three plaquettes and the first exchange between pairs}
+\label{app:three-pin}
+
+There are two ways for a disturbance to get from one group of
+plaquettes to another. It can cross on a single line, or there
+can be a second route even after that line is cut. In four
+dimensions the absolute sum of a single color propagator can
+grow logarithmically. A second route changes the answer. We
+prove the corresponding summation inequality, then show how
+to use it in the nonlinear history.
+
+At three marks, fitting each reading separately suffices.
+At four marks, a pair can emit a signal which neither member
+emits alone. We give an example in the Wilson law and calculate
+the additional subtraction. It comes from varying the fit while
+keeping the mean of the retained field fixed.
+
+\subsection{The law and its two conditionings}
+\label{sec:three-law}
+
+Use the physical history of Section~\ref{sec:two-law}, with no
+source added. Thus $Z=\int W_0=\int W_j^0$, and each new
+link has its own normalized kernel at $4\beta$ with all
+sixteen paths and their ordered connectors. The kernel
+at zero mean is probability Haar. First choose paths to a
+common base as in \eqref{eq:two-haar}. For three distinct
+faces $p,q,r$ the joint density of their three readings against
+probability Haar cubed is
+\begin{equation}\label{eq:three-haar}
+  d_{pqr}(u,v,w)=Z^{-1}\int W_j^0(I_p(u) I_q(v) I_r(w)V)\,dV .
+\end{equation}
+Indeed, each face has at most two sides shared with the
+others. Choose one exclusive edge per face. The paths can
+avoid all three edges. Each deleted edge has six detours
+around incident squares with disjoint remaining sides, so
+some detour avoids the other two. Now impose the readings
+from right to left. At each step the earlier values are
+unchanged. For each fixed starting field, integration in
+a prescribed value gives Haar integration in the edge
+multiplier, including for a backwards edge. Applying this
+three times with an arbitrary continuous test proves
+\eqref{eq:three-haar} and its normalization. Overlap changes
+the law, but requires no extra determinant. For repetitions
+use a common frame for each repeated face and duplicate the
+appropriate reading in the one- or two-face law. Different
+paths to the same face require also their relative holonomy.
+
+For three scalar tests $F_i$ let $\kappa$ denote the joint
+cumulant under the physical history. Use the single label of
+Section~\ref{sec:two-law}, with law $\pi$, including the
+exceptional label, and write $m_i=\mathbb E_X F_i$ and
+$V_{ik}^F=\operatorname{Cov}_X(F_i,F_k)$. Then
+\begin{align}
+ \kappa(F_1,F_2,F_3)
+ &=\pi\big(\kappa_X(F_1,F_2,F_3)\big)+\kappa_\pi(m_1,m_2,m_3)
+ \notag\\
+ &\quad+\operatorname{Cov}_\pi(m_1,V_{23}^F)
+       +\operatorname{Cov}_\pi(m_2,V_{13}^F)
+       +\operatorname{Cov}_\pi(m_3,V_{12}^F).
+ \label{eq:three-tower}
+\end{align}
+Expand each centered test about its conditional mean.
+This proves the formula, also with conditioning on the
+current link field instead of the period label. In that
+case the inner moments are posterior moments along the
+normalized chain and the outer law has density $W_j^0/Z$.
+These are different decompositions. For densities the
+connected quantity here is the third cumulant measure, with
+the three products of one- and two-point laws subtracted
+and twice the product of the three marginals added.
+A logarithm of a density ratio would be a different observable.
+
+\paragraph{Projection at the true covariance.}
+On an ordinary label retain the twelve components of $X$ and
+work in the inherited frames of Section~\ref{sec:two-regression}.
+For the fine log fluctuation $A$ of \eqref{eq:two-fine} put
+\[
+ \eta=H_X^{1/2}A,\quad \Sigma=\operatorname{Cov}_X(\eta,\eta),
+ \quad T=\Sigma^{-1/2}(\eta-\mathbb E_X\eta),\quad
+ a_i=\mathbb E_X[T F_i],\quad R_i=F_i-m_i-a_i^t T .
+\]
+In particular $\mathbb E_X[T R_i]=0$. All inverses are on
+the actual fine slice, with the entire matrix retained.
+Put $A_i=a_i^tT$. With $\kappa_X(F)$ denoting the three
+arguments, exactly
+\begin{equation}\label{eq:three-residual}
+ \kappa_X(F)=\kappa_X(R)+
+ \sum_{\varnothing\ne B\subseteq\{1,2,3\}}(-1)^{|B|+1}
+ \kappa_X\big((A_i)_{i\in B},(F_i)_{i\notin B}\big).
+\end{equation}
+On the exceptional label set all predictions to zero.
+The seven terms are part of the retained answer. The
+orthogonality of $R_i$ to one linear test says nothing about
+its covariance with a product. In particular it would be
+incorrect to replace the sum by the cumulant of three
+predictions. For energy readings, all frame choices and
+central signs disappear. For colored readings the tests
+below use the fixed representative, or its simultaneous
+rotation with the test tensors. A path rotation in
+\eqref{eq:three-haar} is an additional random observable.
+
+\subsection{The triangle in the physical law}
+\label{sec:three-result}
+
+Let $\tau$ be the minimum total length of a spanning tree
+on the listed base sites, in periodic output sup distance,
+allowing zero lengths. Write $r_{ik}=1+|p_i-p_k|_\infty$.
+For an array of $m$ readings write
+\[
+ \|D\|_{s,m}=\sup_{p_1}\sum_{p_2,\ldots,p_m}
+       (1+\tau)^s |D(p_1,\ldots,p_m)|.
+\]
+All six planes occur in each sum. In a conditional estimate
+take the supremum over ordinary $X$ \emph{inside} this sum.
+For vector arguments on compact sets use the supremum of
+the indicated derivatives there as well.
+
+Recall $M=L/N$, $\epsilon=M^{-2}$ and the shifted Gaussian
+$b_i+Z_i$ of Section~\ref{sec:two-result}. Split $Z_i$ into
+its fine part and its independent noise part $Z_i^w$,
+where $w$ includes every level. Write
+\[
+ C_{ik}=\mathbb E[Z_i Z_k^t],\qquad
+ D_{ik}=\mathbb E[Z_i^w (Z_k^w)^t],\qquad
+ \mathcal T(B)=\Tr(C_{12} C_{23} C_{31})+
+       \sum_{\rm cyc} b_1^t B_{12} B_{23} b_3.
+\]
+Only the open paths use $B$. Even for coincident faces
+the diagonal blocks in these formulas use the very same
+linear noise coordinates. Put $Y_i=\beta(1-\Re U_{p_i})$.
+
+\begin{theorem}[Three Wilson readings, analytic]
+\label{thm:three-pin}
+For every $0\le s<4$ there are $C_s,L_s$ such that for
+all $L\ge L_s$, $L^{9/2}\le\beta\le L^{24/5}$,
+$N=2^j\mid L$, $2\le j$ and $N\le L^{1/16}$, the energy
+readings and their residuals satisfy
+\begin{align}
+ \|\kappa_X(Y)-\mathcal T(C)\|_{s,3}
+ +\|\kappa_X(R)-\mathcal T(D)\|_{s,3}
+       &\le C_s L^{-1/32} M^{s-4},\label{eq:three-comparison}\\
+ \|\kappa(Y)-3c_{12}c_{23}c_{31}\|_{s,3}
+       &\le C_s M^{s-4}(1+\log L)^{C_s}.
+       \label{eq:three-physical}
+\end{align}
+Here $c_{ik}I=C_{ik}(0)$. All three cumulants have uniformly
+bounded norms, including at $s=1/8$. The fourth spatial
+moment of the physical energy cumulant is unbounded.
+
+In the inherited frames one may also take fixed polynomials
+of the thermal logs $\log U_{p_i}/g$, with a smooth angle
+cutoff equal to one near zero and supported inside the
+principal ball. Write $B_3=\kappa_X(R)$, and $B_3^0$ for
+the same construction on $b+Z$ using the polynomials
+without cutoff and fitting against the standard fine Gaussian.
+Then
+\begin{equation}\label{eq:three-colored}
+ \|B_3^0\|_{s,3}\le C_s,\qquad
+ \|B_3-B_3^0\|_{s,3}\le C_s L^{-1/32}.
+\end{equation}
+The same holds for the density of this trilinear functional
+in the three thermal vectors on fixed compact sets with
+any fixed number of derivatives, restricted to distinct faces.
+Constants and onset here may depend on the readings or
+compact set and derivative order.
+\end{theorem}
+
+The right side of \eqref{eq:three-physical} permits terms
+of leading size at distances of order $M$. The comparison
+to the shifted tensor in \eqref{eq:three-comparison} and
+the exact restoration in \eqref{eq:three-tower} keep this
+information separate.
+
+\paragraph{Ordered Gaussian calculation.}
+At leading order $Y_i$ becomes $|b_i+Z_i|^2/2$. Centering
+leaves the centered half-square of $Z_i$ and $b_i^t Z_i$.
+The latter becomes $b_i^t Z_i^w$ under the fine projection.
+In the product of the three half-squares the eight connected
+pairings cancel the three halves. Their common contraction is
+\[
+ \sum_{a,b,c}(C_{12})_{ab}(C_{23})_{bc}(C_{31})_{ca}.
+\]
+One half-square and two linear terms give the two pairings
+through the middle site, hence the three open paths. All
+other terms have odd degree. This gives $\mathcal T(C)$ or
+$\mathcal T(D)$ as appropriate. For a change of frames by
+fixed rotations $O_i$, each matrix changes to $O_i B_{ik}O_k^t$
+and the shifts rotate too. This proves invariance of the
+scalar formula without commuting any matrices.
+
+\subsection{Summing graphs with two routes across every cut}
+\label{sec:three-graph}
+
+\begin{theorem}[Spatial sum after one deletion]
+\label{thm:three-graph}
+Let a connected multigraph on $n\ge2$ vertices with $l$
+edges remain connected after deletion of any one edge.
+Use sites with $r=1+\mathrm{dist}$, allowing a pseudometric.
+For $d>0$, $0\le s<d$, set $\delta=(d-s)/(l-1)$ and
+$B_\delta=\sup_x\sum_y r(x,y)^{-d-\delta}$. Fix one
+vertex and sum all others. Then
+\begin{equation}\label{eq:three-graph}
+ \sum (1+\tau)^s\prod_{e=uv}r(x_u,x_v)^{-d}
+       \le l(n-1)^s B_\delta^{n-1}.
+\end{equation}
+Here $\tau$ spans the $n$ placements. If balls of radius
+$R\ge1$ contain at most $bR^d$ sites, then
+$B_\delta\le 2^d b/(1-2^{-\delta})$. With maximum degree
+$\Delta$ one can increase $l$ in both bounds to
+$n\Delta/2$, loops counted twice in the degree.
+\end{theorem}
+
+\begin{proof}
+A tree in the graph costs at most $(n-1)(R-1)$ for
+$R=\max_e r_e$. Delete an edge attaining $R$.
+Its remaining factor $R^{s-d}$ is at most
+$\prod_{e\ {\rm left}}r_e^{-\delta}$. Keep a spanning
+tree in the remaining graph and bound every other factor
+by one. Summing from leaves to root costs $B_\delta$ per
+free vertex. Sum over the at most $l$ possible deletions.
+The ball estimate follows by grouping $2^a\le r<2^{a+1}$.
+The same proof by nonnegative sums works on countable sets.
+\end{proof}
+
+The longest edge depends on the placement. This gives
+one bound even for nested or overlapping groups of short
+edges. A graph with a bridge need not satisfy such a bound.
+For the positive kernel $r^{-d}$ on integer $d$-tori,
+collapse each of the two sides to one site and sum their
+relative displacement. Even the unweighted sum grows at
+least logarithmically. The claim concerns absolute bounds
+from the given majorant. A particular tensor can cancel.
+
+For the triangle, \eqref{eq:two-row} gives explicitly
+\begin{equation}\label{eq:three-row}
+ \sup_{p_1}\sum_{p_2,p_3}(1+\tau)^s
+      (r_{12}r_{23}r_{31})^{-4}
+   \le 3\cdot 2^s\mathcal S_{4-(4-s)/2}^2 .
+\end{equation}
+For an operator norm bound $C r^{-4}$ multiply by $3C^3$
+for the trace. Both $C_{ik}$ and $D_{ik}$ satisfy this
+bound by \eqref{eq:two-cross} and the finite noise range.
+Open paths cost $O_*(M^{s-4})$ in the row, since each
+shift costs $O_*(M^{-2})$ and each unweighted line sums
+to $O(1+\log M)$. This proves the claimed Gaussian
+energy bounds.
+
+\subsection{Which lines are removed by a fit?}
+\label{sec:three-cuts}
+
+A convenient way to vary many readings is to keep the fine
+mean fixed. At an ordinary label define
+\[
+ K(t,z)=\log\mathbb E_X\exp\big(\textstyle\sum_i t_i F_i+z^tT\big),
+ \qquad K_z(t,z(t))=0,\quad z(0)=0 .
+\]
+Write $B_m$ for the mixed derivative once in each of $m$
+labeled sources of $K(t,z(t))$ at zero. At finite volume on
+the conditional box these functions exist locally by the
+implicit function theorem, since $K_{zz}(0,0)=I$. We require
+no uniform source disk. For Gaussian polynomial tests one
+uses formal moment series through the requested degree, so
+no exponential integrability of a cubic is needed.
+
+At any nearby point use the current law and let
+$R_i'=F_i+(\partial_i z)^t T$. The normal equations give
+$\operatorname{Cov}(T,R_i')=0$. Differentiation of a mean
+in direction $i$ inserts $R_i'$ by covariance in addition
+to differentiating the observable. Thus the second derivative
+is $\operatorname{Cov}(R_1',R_2')$, and the third is
+$\kappa(R_1',R_2',R_3')$, since derivatives of the fitted
+observables are linear in $T$. At zero the primes differ
+from $R_i$ only by constants. Differentiating orthogonality
+itself at zero gives
+$\partial_j\partial_i z=-\kappa_X(T,R_i,R_j)$.
+Consequently
+\begin{equation}\label{eq:three-exchange}
+ B_4=\kappa_X(R_1,R_2,R_3,R_4)
+   -\sum_{ij\mid kl}
+    \kappa_X(T,R_i,R_j)^t\kappa_X(T,R_k,R_l),
+\end{equation}
+where the sum is over the three unordered pair partitions.
+In the original $\eta$ coordinates the inner product between
+the two responses uses $\Sigma^{-1}$.
+
+\paragraph{Finite expansion.}
+We record the extension of Section~\ref{sec:two-expansion}
+used in the proof. Fix the number of sources and polynomial
+degrees first. Expand to a finite total order $K_0$ in $g$
+holding $X$, the deterministic history and the $b_i$ fixed.
+The zeroth order
+$B_m^0$ uses $b+Z$ and the reference fine Gaussian mean
+constraint. For energy use $|b+Z|^2/2$. Use
+\eqref{eq:two-noise} for each distinct noise coordinate once
+in the union of the stencils, even if several marks use it.
+Leading $Z$ factors are kept intact. At positive order $k$
+a mark is a sum of products of $b$, linear $Z$ factors and
+polynomials in raw slots of $A,w$ of coefficient first norm
+$O_*(N^{2k})$. This follows from \eqref{eq:two-observable}
+since $k_i+1\le 2k_i$ for each corrected factor. For energy
+also expand the even cosine series, whose explicit positive
+orders are even. At $b=0$ the energy coefficient has parity
+$k$. The complement of regular boxes costs less than any
+fixed inverse power in these moments. Indeed all readings
+grow at most polynomially in $L$, and the fine and noise
+box bounds of Section~\ref{sec:two-expansion} apply to
+the union of the fixed number of stencils.
+
+Use the same translated action, Haar, determinant and seam
+vertices and normalized division as in that section. At
+any fixed order the moment estimates there extend to
+products of these readings and any fixed number of unit
+linear tests of $\eta$, by H\"older and bounded single-test
+Gaussian moments. More explicitly, on the boxes the pin
+expansion has ratio bounded by $O_*(gN^2)$ per order,
+and its leading terms have bounded moments. The fine
+density expansion has ratio $O_*(gL^2)$ in each fixed
+moment norm. Truncate noise replacement far enough to
+absorb also the polynomial test bound and the number
+of coordinates. The integrated error after order $K_0$
+is $O_*(L^{-(K_0+1)/4})$. This bound is uniform on unit
+vectors for all the external fine tests.
+
+For the expansion of the mean constraint use $\eta$ in
+place of $T$, subtracting the linear term $z^t\mathbb E_X\eta$
+from the log generating function. This preserves $B_m$ by
+a change of variables. Denote the resulting function by
+$\widetilde K$. The covariance is now $\Sigma$,
+with $\|\Sigma-I\|_{\rm op}=O_*(gL^2)$. Recursively use
+\begin{equation}\label{eq:three-recursion}
+ z=-\Sigma^{-1}\big(\widetilde K_z(t,z)-\Sigma z\big).
+\end{equation}
+The new $z$ is in $\eta$ coordinates. Evaluate the first
+marked derivative $\widetilde K_{t_1}(t,z(t))$ and apply
+this recursion at each free argument. The resulting trees
+have $m$ marked labels distributed among their vertices.
+A vertex without marks has at least three incident edges,
+since the constant and linear terms in the zero-source
+equation have been taken out. Thus at fixed $m$ there
+are only finitely many trees. A contraction along a tree
+is bounded by the product of the multilinear norms on unit
+vectors and the inverse operator norms. Remove leaves first
+and use Euclidean duality at the one open index. There is
+no dimension factor. Expanding each inverse geometrically
+therefore preserves the error just obtained. For example
+$K_0=64(m+1)$ more than absorbs the sum over at most
+$(6M^4)^{m-1}$ placements and a weight of order $M^4$.
+
+\paragraph{The sign of a cut.}
+Use Wick contractions with all interaction copies and slots
+labeled before dividing by their factorials. As in
+Section~\ref{sec:two-count}, division cancels vacuum pieces.
+A cumulant keeps the connected graphs. Indeed the partition
+of a diagram into connected components factors its weight,
+and the exponential generating function of unordered
+components exponentiates that of connected ones. A determinant
+cycle stays together. Draw separate edges for the fine and
+noise parts of a contraction, expanding the sum into choices.
+Call a fine Gaussian line eligible if deleting it leaves two
+components each containing a mark.
+
+At each retained order $B_m$ keeps exactly the connected
+graphs with no eligible line. To prove this, select any
+subset of eligible lines in a connected graph and cut them.
+After contracting each remaining piece to a vertex the
+selected edges form a tree, since each is a bridge. Root it
+at the piece with label 1. Each free cut end is represented
+by inserting a coordinate of the reference white Gaussian
+$\eta$. On gluing, summation of equal coordinates restores
+the fine line, including for a differentiated row. A piece
+without marks cannot be a leaf, by eligibility. Each
+unmarked vertex of degree two is a connected term of
+$\Sigma-I$, since the bare coordinate pairing contains
+no vertices to cut out. Contract such chains temporarily.
+The remaining rooted tree occurs in \eqref{eq:three-recursion},
+with all its outgoing branches distinguishable by their
+disjoint nonempty sets of descendant labels. The factorial
+for the Taylor power of $z$ cancels the permutations of
+these branches. The multinomial assignment of labeled
+interaction copies to pieces converts the original factorials
+to the piece factorials. A chain with $l$ bivalent pieces
+is then restored by $(-1)^{l+1}(\Sigma-I)^l$ on its edge.
+Conversely this construction only makes eligible joins
+and recovers the selected cuts uniquely. The sign is
+therefore minus one per selected line. Summing selections
+gives zero if any line is eligible and one otherwise.
+
+This argument allows an unmarked branching vertex, two
+marks at the same site, and interaction vertices carrying
+distant seam offsets. The sign is determined by the graph
+before assigning lengths. In particular at three marks every
+eligible cut separates a singleton, and the calculation is
+exactly the residual cumulant in \eqref{eq:three-residual}.
+At four marks the pair terms in \eqref{eq:three-exchange}
+become indispensable.
+
+\paragraph{Leading polynomial tests.}
+At zeroth order contract each component connected by
+noise edges. Every choice of the relative placements
+within such a component costs a fixed constant in output
+units. The remaining graph on the components has no
+bridge, since all its vertices carry marks. Its fine
+lines are bounded by $C_m r^{-4}$ between representative
+sites, allowing the bounded offsets. Self contractions
+cost a constant. For a single component there is nothing
+to sum further. Otherwise apply \eqref{eq:three-graph},
+noting that the tree length for all marks is at most the
+representative tree length plus a constant depending on $m$.
+This proves the first bound of \eqref{eq:three-colored}
+for polynomial tests and its counterpart at each fixed $m$.
+
+\subsection{The nonlinear position sums}
+\label{sec:three-scales}
+
+We next prove the following fixed-order result. All
+positions except one are summed. This changes the counting
+at distances below one output spacing.
+
+\begin{theorem}[Fixed number of marks, analytic]
+\label{thm:three-fixed}
+Fix $m\ge2$ and $0\le s<4$ before the constants and
+onset. With the window and suprema of
+Theorem~\ref{thm:three-pin}, for the polynomial readings
+there, or the energies, one has
+\[
+ \|B_m^0\|_{s,m}\le C_{m,s},\qquad
+ \|B_m-B_m^0\|_{s,m}\le C_{m,s} L^{-1/32}.
+\]
+For energies alone, both for $B_m$ and for the ordinary
+conditional cumulant, the error from the corresponding
+shifted Gaussian answer is at most
+$C_{m,s}L^{-1/32} M^{s-4}$.
+\end{theorem}
+
+\begin{proof}
+Fix a connected graph of positive total order $k$ from
+the finite expansion. For the fitted answer assume there
+are no eligible lines. For the ordinary energy answer allow
+all lines. Count a determinant cycle by its individual
+translated vertices and cycle edges. A seam term is a
+single translated vertex with prescribed, possibly distant,
+offsets. Pin the first mark and sum the other mark positions
+on the grid $N\mathbb Z^4$ modulo $L$, in fine units.
+Translated vertices have the full fine grid. The bounded
+choices of plane are understood.
+
+\paragraph{Bounds assigned to endpoints.}
+Let $u$ be one plus the fine distance of the indicated
+endpoints, with offsets fixed. A raw fine contraction
+costs $C u^{-2}$ by \eqref{eq:two-green}. The same bound
+suffices for a determinant edge. For a leading $Z$ slot
+use its mark base, keeping the linear row summed. The
+bounds for the fine parts are
+\begin{equation}\label{eq:three-ends}
+ \big|\mathbb E[Z_p A_x]\big|
+       \le \frac{C}{N+u}\left(\frac{N}{N+u}\right)^2,
+ \qquad
+ \big|\mathbb E[Z_p^A(Z_q^A)^t]\big|
+       \le C\left(\frac{N}{N+u}\right)^4 ,
+\end{equation}
+where $Z^A=Z-Z^w$. For the first bound, within $CN$ use
+the tile coefficient bound $N^{-2}$ and sum the inverse
+cube from the differentiated kernel over a ball of radius
+$C'N$. This costs $C/N$. The raw row change costs
+$C N^2/L\le C/N$. Farther away use
+$C N^2(u^{-3}+L^{-1}u^{-2})$ from
+\eqref{eq:two-d}. The second bound is \eqref{eq:two-cross}
+away from overlap, and bounded variance otherwise.
+A contraction involving an independent noise is bounded
+and forces the bases of its two marks to be within $CN$,
+since the noise stencils have bounded output radius.
+This includes a raw noise paired to a $Z$. There are
+no noises on translated vertices.
+
+Take dyadic length classes, assigning noise edges length
+one for the placement count, with a bounded number of
+relative grid choices. Allow absolute constant factors in
+the lengths. At a doubling of scale $h$ up to the length
+of an edge, an ordinary end supplies one inverse power
+of two. A $Z$ end supplies two such powers only above
+$h_0$, the first dyadic size above $CN$. This follows
+by multiplying these bounds over the scales in
+\eqref{eq:three-ends}, with the ordinary end measured
+from scale one. Short-range changes in convention cost
+a constant per edge.
+
+\paragraph{Translations.}
+Join the components in order of increasing edge length,
+breaking ties in a fixed order. Only edges that merge
+components need be counted for translations. At size $u$
+one has at most $C u^4$ relative choices if either
+component has no mark. If both have marks one has at
+most $C(1+u/N)^4$. Indeed, with the placements internal
+to the two components fixed, their relative translation
+lies in a specified coset of the output grid in the second
+case, and the distance constraint cuts out a translated
+ball. A noise edge uses the bounded grid count. This
+argument permits any seam offset. Finish by fixing the
+overall translation at the first mark.
+
+Equivalently, at scale $h$ form the components of edges
+shorter than $h$. For $h\le h_0$ charge four powers per
+unmarked component. Above $h_0$ charge four powers per
+component less four in total. To see the first assertion,
+each future merge involving an unmarked component lowers
+their number by one. For the second, count all future
+merges. Multiplying over scales gives precisely the
+preceding bounds up to constants per merge. There are
+only powers of $1+\log L$ choices of length classes at
+fixed graph size.
+
+\paragraph{Positive orders.}
+Use $g^k\le L^{-k/4}L^{-2k}$, reserving $L^{-k/4}$.
+At each doubling up to $L$ an ordinary translated vertex
+of order $a$ therefore supplies $2a$ powers. A seam of
+order $a\ge2$ supplies $a+4$ by its $O_*(L^{a-4})$
+offset sum. A mark of order $a$ supplies $2a$ above
+$h_0$ only, using $N^{2a}$ below. All estimates hold
+also for the sum of the suprema of the offset coefficients
+over the retained backgrounds. For seams, count the
+differentiated word placements of Section~\ref{sec:two-expansion}
+with each undifferentiated group letter of norm one.
+For positive pin orders take Cauchy coefficients on
+a polydisc of radii $c/N$ in the twelve $X$ components
+in the first-norm estimate of \eqref{eq:two-observable}.
+On $|X|\le C/L$ their absolute series sums are bounded
+by geometric series, also after taking the supremum
+coefficient by coefficient. Factors of $b$ use their
+separate uniform bound. This justifies summing the offset
+bounds after counting positions.
+
+An unmarked component with at least two orders already
+pays four. At order one it is a single Wick ordered cubic
+or one site of a longer determinant cycle. The cubic has
+three long ends, the cycle site at least its two cycle
+ends. The vanished linear terms of the normalized expansion
+are removed before taking absolute values.
+
+\paragraph{Marked components after subtraction.}
+Above $h_0$, every component carrying a proper nonempty
+subset of the marks has at least two outgoing edges.
+A single exit would be an eligible fine line, since
+noise edges are short and a determinant cycle cannot
+cross a cut just once. At order zero these ends each
+supply two powers. At order one, the order itself and
+two ordinary ends suffice. Higher orders pay four directly.
+Thus if there are at least two marked components, we have
+four powers more than the translation count requires.
+If all marks lie in the same component, its cost is
+already covered without charging it.
+
+For the weight we need the extra four only through
+$h\le c_m N(1+\tau)$, with the small constant also
+depending on the truncation and the readings. When
+$\tau$ is large, all marks cannot have been joined
+at such a scale without a seam. Indeed a path of short
+edges then spans at most a fixed multiple of $h+N$
+without the seam, including the end offsets. Bound the
+tree length by $m-1$ times the diameter. With a seam
+in that component we have at least six extra powers.
+For bounded $\tau$ the weight is bounded. This proves
+an $O_*(L^{-k/4})$ bound in the weighted sum for each
+positive order of the fitted answer.
+
+\paragraph{Energy, with or without subtraction.}
+We show that every marked component above $h_0$ can
+supply four powers all the way to $L$. This will leave
+$M^{-4}$ in the unweighted sum. Count internal long
+ends as well as exits. An explicit factor of $b$ supplies
+two powers above $h_0$ by \eqref{eq:two-b}.
+
+At order zero in a marked component, two ends suffice.
+One end needs a factor of $b$ by parity of the leading
+squares. No ends would imply that this is the whole
+graph, contrary to $k>0$. At order one a differentiated
+end, two ordinary ends or a factor of $b$ suffices.
+With no ends and no $b$ the full graph would have odd
+Gaussian degree. The only possible order-one terms here
+are a cubic or the first correction of a mark. A single
+site in a determinant cycle would have both cycle ends
+long.
+
+It remains to pay one power when there is exactly one
+long ordinary end at order one and no $b$. There is
+just one exit, at the unique positive-order vertex,
+and all internal edges are short. Cut off the external
+covariance and leave its color index open. At $X=0$
+the tensor on this side is invariant under every common
+rotation and therefore zero. This uses the scalar energy
+at \emph{every} mark on this side. It applies at fixed
+spatial offsets, summing the color indices, with the
+original order of all group letters.
+
+Let $D$ be the maximum of $h_0$ and all the internal
+lengths. The difference of this tensor from its value
+at zero costs an additional factor
+\begin{equation}\label{eq:three-single}
+                       O_*(N^2 D/L)
+\end{equation}
+in the bounds just used. Here are details for the
+extension of \eqref{eq:two-single} to several marks.
+The pin coefficients use $O_*(N/L)$ of their allowance
+by the same Cauchy series with the constant term removed.
+Local coefficients and raw contractions use $O(D/L)$
+by \eqref{eq:two-green}. A $Z$ to raw fine contraction
+changes by $O(N^2/L)$ at $u\le CN$, by summing the
+differentiated difference against the tile and bounding
+the changed row. Relative to $C/N$ this costs $O(N^3/L)$.
+Farther out it changes by $O(N^2/(Lu^2))$. For two
+$Z$ ends at bounded output distance use the
+$O(N/L)$ resolvent comparison of \eqref{eq:two-odd}
+and the $O(N^2/L)$ row changes. At greater distance
+the lost difference estimate in \eqref{eq:two-cross}
+costs $O(u/L)$ relative to its majorant. Noise
+covariances use the row change alone. Telescoping
+these finite products proves \eqref{eq:three-single}.
+
+The missing power is required only from $D$ to the
+length of the exit. The factor $D/L$ covers that entire
+interval. Distinct deficient components in the successive
+partitions are disjoint. Indeed components are nested
+or disjoint. A strict enlargement must use the unique
+exit, after which all incidences of the old positive
+vertex are internal and short. A new ordinary exit
+would require another positive vertex. Thus at most
+$k$ subtractions are needed, each taken once. A common
+crossing covariance stays outside both tensors. The
+remaining price $N^{2k}$ consumes at most $L^{k/8}$.
+This proves an unweighted sum $O_*(L^{-k/8}M^{-4})$.
+Multiplication by $O_m(M^s)$, summation of the finitely
+many orders and absorption of logarithms give the stated
+error. The uniform expansion error already fits this
+bound even if summed over all placements.
+\end{proof}
+
+\paragraph{Local changes of frame.}
+The polynomial assertion of Theorem~\ref{thm:three-fixed}
+also holds if each thermal log is conjugated by an ordered
+path of at most $b_0$ final links, read in the inherited
+frames. Choose the paths geometrically, independently of
+the fields. Fix $b_0$ before the constants. In the Gaussian
+answer rotate $b+Z$ by the deterministic path. Indeed the
+order-$a$ coefficient of the path rotation, for $a>0$, has
+raw coefficient first norm $O_{*,b_0}(N^a)$ by the link
+expansion preceding \eqref{eq:two-observable} and the ordered
+product rule. The zeroth coefficient is an isometry.
+Thus the same leading linear factors and positive-order
+allowances work. All new offsets are $O_{b_0}(N)$ and the
+relative path patterns range over a fixed finite set.
+This includes the correlations of the path with the
+plaquette it rotates. It gives no uniform upper bound
+for arbitrarily long paths.
+
+\subsection{Densities, periods and the sharp exponent}
+\label{sec:three-physical}
+
+We finish the proof of Theorem~\ref{thm:three-pin}.
+The energy comparison at fixed $X$ now follows from
+Theorem~\ref{thm:three-fixed} and the ordered Gaussian
+calculation. Two issues remain. The first is inversion
+for the three vector densities. The second is what survives
+in the physical energy cumulant when the period is integrated.
+
+\paragraph{Vector densities.}
+Use the angle cutoffs of Section~\ref{sec:two-expansion}
+and place a Fourier exponential at each of three distinct
+marks. The three exclusive last noises give a uniform
+covariance floor in nine dimensions for the joint linear
+tests, by the argument of Section~\ref{sec:two-linear}.
+The same exclusive edges give the scaled derivative
+first-norm bounds for the actual densities, also with
+finitely many unit fine tests inserted. Indeed the
+insertions involve no last noise. In each term of
+\eqref{eq:three-residual} use this bound on the marginal
+containing the differentiated pin, bounding its open
+fine indices on unit vectors as before. Thus one may
+restrict all frequencies to $|\xi_i|\le L^{1/64}$ with
+arbitrarily small inverse-power error after a fixed
+number of derivatives, increasing the integration by
+parts order. The finite expansion applies as before,
+with an extra $1+\sum|\xi_i|$ per positive pin order.
+Increase $K_0$ to absorb Fourier volume and derivatives.
+
+When the diameter is bounded in output units there are
+only boundedly many relative positions. Here each
+positive-order coefficient before inversion is a polynomial
+times the phase and the Gaussian exponential for a partition
+of the pins. For each moment tensor in that partition the
+polynomial has bounded degree and coefficients
+$O_*(L^{-k/4})$ at order $k$, by the unit-test bounds on
+a fixed Fourier ball and finite-dimensional polynomial
+norm equivalence. The covariance floor therefore gives
+the error directly.
+
+Otherwise expand each of the three off-diagonal Gaussian
+exponentials through the linear term with integral
+remainder. Represent the remainder by two explicit edges
+and the exponential with that covariance multiplied by
+a number in $[0,1]$. This is safe even though multiplying
+three different blocks independently need not preserve
+positivity in general. For large diameter at most one pair
+can be within a sufficiently large fixed distance. With
+only that block present one interpolates between the block
+diagonal matrix and a true two-pin matrix plus a singleton.
+The other blocks are arbitrarily small in norm by
+\eqref{eq:two-cross}. Thus a uniform Gaussian floor remains
+throughout, also for every subcollection. Split each explicit
+edge into its noise and fine choices.
+
+A doubled edge cannot be cut singly. Its residual exponential
+stays inside the piece containing both endpoints throughout
+the selection argument. A cut at a simple exponential edge
+has exactly the two linear source factors, by differentiating
+the self exponentials with auxiliary Gaussian coordinates.
+The selections and their coefficients therefore agree before
+estimating the integral remainders. The preceding position
+count applies with the same end estimates, multiplied by a
+fixed polynomial in the frequencies times a decaying Gaussian.
+This is integrable with any stated fixed derivatives and
+proves \eqref{eq:three-colored} for the thermal densities.
+If desired one can divide by the three marginal densities
+on compact sets, with the corresponding division in the
+Gaussian answer. Their lower bounds and single-mark errors
+follow from the exclusive noise and the same bounded-frequency
+argument. This statement concerns the cumulant density.
+Coincidences are handled by test moments, without dividing
+a singular measure by product Haar.
+
+\paragraph{Closed chains and the common label.}
+For a cycle of $t=2$ or $3$ faces write
+$Q_X=\Tr(C_{12}\cdots C_{t1})$. We claim
+\begin{equation}\label{eq:three-cycle}
+                  \|Q_X-Q_0\|_{0,t}=O_*(M^{-4}).
+\end{equation}
+In particular the bound is on the sum of suprema.
+The small size of a \emph{single} period derivative of
+an untraced covariance cannot be assumed.
+
+First let $a=LX$ be commuting. Use the charged and neutral
+frames of the diagonal comparison \eqref{eq:two-self}.
+When each displacement has output length at most $c_t M$
+with $c_t$ sufficiently small, lift the cycle to a closed
+cycle on the cover. In these endpoint frames each entry
+equals the flat entry up to $O(M^{-4})$, including the
+first two derivatives of the error along the commuting
+parameters. Indeed the offset $z$ in the shifted-grid
+argument of Section~\ref{sec:two-linear} now includes the
+base displacement. It still has $|z|_\infty<L/2$.
+The nonzero aliases have the same bound there since
+$|Lk-z|_\infty\ge L|k|_\infty/2$ for $k\ne0$, and the
+central grid uses bounded $z/L$. The unshifted integral
+is independent of the shift. The total tile cost is $N^4$.
+When the noise stencils meet they also lift coherently,
+so their covariance in those frames is unchanged.
+The endpoint rotations cancel in the cyclic trace.
+Delete one error edge, at cost $O(M^{-4})$, and sum the
+other edges as a tree at logarithmic cost. If some edge
+has length at least $c_t M$, delete that edge directly.
+The needed derivative bound for such an edge follows
+below. No cancellation of a winding phase was used.
+
+For precision, in base frames for $0\le i\le3$ the bounds
+on the elliptic segments of Section~\ref{sec:two-linear} are
+\[
+ |\partial_a^i C_{pq}|\le
+ \begin{cases}
+  C_i r^{-4}(r/M)^i & r\text{ above a fixed constant},\\
+  O_*(N^{i+4}L^{-i}) & r\text{ bounded},\ i>0,\\
+  C & r\text{ bounded},\ i=0 .
+ \end{cases}
+\]
+The bounded case uses the two-row symbol estimate following
+\eqref{eq:two-self}, with distinct rows allowed. To see the
+first line use the two rows in \eqref{eq:two-d}. A frequency
+annulus $w\gtrsim 1/L$ for the inverse kernel differentiated
+$l$ times in $a$ and $b$ times by spatial differences costs
+\[
+ C L^{-l}w^{2+b-l}(1+wNr)^{-10}.
+\]
+This follows by the same rescaled resolvent derivatives
+as in \eqref{eq:two-green}, with a factor $1/(Lw)$ per
+parameter derivative. The innermost grid uses ellipticity
+directly. The endpoint offsets are $O(N)$. An undifferentiated
+row thus contributes at most $C N^2 w$, including the
+raw $D_p$ term since $1/L\le Cw$. A row differentiated
+$h\ge1$ times costs $C_h N^{h+1}/L^h$, bounded by
+$C_h N^2w(Lw)^{-h}(1+Nw)^{h-1}$. Summing the annuli
+gives the first line since $4-i>0$. In particular up to
+two derivatives of a long edge cost $O(M^{-4})$ at
+$r\ge c_t M$, and the other edges have logarithmic
+absolute rows. This finishes the commuting comparison,
+including derivatives along a fixed color axis.
+
+For general $a$, the linear term of the scalar trace
+at zero vanishes by simultaneous rotations. Each quadratic
+term in the four color vectors uses a dot product, so its
+coefficients are determined by the commuting derivatives
+just bounded. This is a fixed-dimensional polarization.
+For the third derivatives of the product the row is
+$O_*(N^{12} M^{-3})$. Indeed bound each differentiated
+edge by $O_*(N^4 r^{-4}(r/M)^i)$, using at most three
+such edges. Put all three distance powers on a longest
+edge, delete it with $r^3 r^{-4}\le1$ and sum the
+remaining tree. Subtract the quadratic Taylor polynomial
+and compare its remainder at $a$ with that at the rank-one
+truncation $a_0$. The change costs at most
+\[
+ O_*(|a|^2|a-a_0| N^{12} M^{-3})
+       =O_*(gN^{12}M^{-3})=O_*(M^{-4}),
+\]
+by the minor bound used for \eqref{eq:two-self} and
+$gN^{12}M\le L^{-1/2}$. All these estimates used
+pointwise envelopes before summing. This proves
+\eqref{eq:three-cycle}.
+
+\paragraph{Restoring the physical law.}
+In \eqref{eq:three-tower} subtract the constants $3v/2$
+from the means and the flat covariances $3c_{ik}^2/2$
+from the conditional covariances in the outer cumulants.
+Their errors are respectively $O_*(M^{-4})$ pointwise and
+$O_*(M^{-4})$ in unweighted row by \eqref{eq:two-mean},
+\eqref{eq:three-cycle}, the two shifts and
+Theorem~\ref{thm:three-fixed}. Thus the outer third cumulant
+costs $O_*(M^8 M^{-12})$ after both sums. Each outer
+covariance costs $O_*(M^4 M^{-8})$, with one freely
+placed block and the pair displacement summed. The same
+bounds hold on averaging, with negligible additional error
+from the exceptional label by $Y_i\le 2\beta$ and its
+superpolynomially small probability. The inner cumulant
+uses \eqref{eq:three-comparison}, the open-path bound and
+\eqref{eq:three-cycle}. Multiplying by $O(M^s)$ proves
+\eqref{eq:three-physical}.
+
+To see sharpness take two identical $01$ faces and a
+third parallel face at distance $d$ on the transverse
+cone of \eqref{eq:two-cone}. The flat term is $3v c^2$
+with $v$ bounded below. Even on distinct faces one may
+instead separate the first two by a sufficiently large
+fixed transverse displacement. Their mutual $c$ is bounded
+below and both other entries are positive of order $d^{-4}$
+on a smaller cone. Through $d\le L^{1/32}$ the unweighted
+error from \eqref{eq:three-physical} is $o(d^{-8})$ even
+if all of it is assigned to one placement. Each dyadic
+shell therefore contributes a fixed positive amount with
+weight $(1+\tau)^4$. This completes the proof.
+
+\subsection{Two pairs can send a single color signal}
+\label{sec:three-obstruction}
+
+The ordinary fourth cumulant of separately fitted residuals
+can have a divergent absolute row, even with no spatial
+weight. This happens for colored readings in the very
+same coupling window.
+
+Take parallel $01$ faces in the inherited frames at
+$p,p+z,q,q+z$, where $z$ is a sufficiently large fixed
+transverse displacement. Use a common unit color $e$
+and $y=e^t D_p^{\rm log}$ at the appropriate face.
+Alternate the two tests
+\[
+             \frac{y^2-v}{2},\qquad \frac{y^3-3vy}{6},
+\]
+with the angle cutoff of Theorem~\ref{thm:three-pin}.
+Here $v$ is the flat variance at the given depth and
+side. It is uniformly bounded, so the polynomial estimates
+apply uniformly to these tests. Equivalently consider the
+tensor of tests and integrate the contracted answer over
+a common $e$. Independent rotations would change the test.
+
+In the centered flat Gaussian calculation these are normal
+powers divided by their factorials. Both are orthogonal
+to every linear test. A connected pairing with only one
+line between the two pairs must have two internal lines
+in each pair and must join the two cubic vertices. Its
+coefficient is $(3\cdot 2)^2/(2!\,3!)^2=1/4$.
+Every other connected pairing crosses at least three times,
+by odd parity of the five slots on either side. Hence for
+$d=|p-q|_2$ large and $c_z=c_{p,p+z}$,
+\begin{equation}\label{eq:three-obstruction}
+ \kappa_X(R_1,R_2,R_3,R_4)
+      =\tfrac14 c_z^4 c_{p+z,q+z}+O(d^{-12})+O_*(L^{-1/4}).
+\end{equation}
+To verify the last error under the true fit, use the
+zeroth-order moment comparison of Section~\ref{sec:three-cuts}
+with one arbitrary unit coordinate test. The Gaussian
+linear prediction of the quadratic uses the shift $b$.
+For the cubic the coefficient against the Gaussian linear
+part is $(e^t V_p e-v+(e^t b_p)^2)/2$. Both are
+$O_*(M^{-2})$ by \eqref{eq:two-self}. Thus the actual
+prediction has norm $O_*(L^{-1/4})$ in each fixed moment
+norm, using $\Sigma^{-1}$ and the unit-test bound. For
+the remaining polynomial moments use
+the uniform comparison of the covariance
+blocks with the flat blocks from \eqref{eq:two-odd} and the pairing
+formula, which requires no joint inverse. The same
+pointwise error holds on mixing the labels, since every
+moment through order four has this comparison to a common
+flat moment and the exceptional label is negligible.
+
+On the transverse cone through $L^{1/32}$ the errors are
+smaller than half the leading term after fixing the lower
+distance cutoff large enough. The absolute row thus costs
+at least $c_0\log L$ for some $c_0>0$. This also rules
+out the unweighted triple sum of absolute values over
+all three free marks being uniformly bounded. The example
+uses the common color and does not give a corresponding
+obstruction for scalar energies. Four is the first possible
+number of marks for an eligible line with no singleton side.
+The missing exchange is precisely the response of a
+\emph{pair} to the retained field, as in
+\eqref{eq:three-exchange}. For instance, in the flat example
+the two internal lines leave one free linear slot with
+coefficient $c_z^2/2$ on each side. At large separation
+the fine line between those slots is the entire cross
+covariance. Their product removes the displayed term.
+
+For the obstruction one may even carry the four readings
+to $p$ along prescribed Wilson paths of length $O(1+d)$
+before fitting. On the cone through $L^{1/32}$ each path
+rotation differs from identity by
+$O_*((1+d)N(L^{-1}+g))$ in every fixed moment norm. Sum
+the single-link estimates on the regular boxes as for
+\eqref{eq:two-odd}, using the boundedness of rotations on
+the complement. Central signs disappear. H\"older gives
+the same error for the polynomial readings. For the fitted
+coefficient vector use duality against unit tests of $T$,
+which have variance one. Inserting that coefficient back
+into the fit uses the bounded higher moments of the same
+unit tests. The total change in the cumulant is therefore
+within the last error of \eqref{eq:three-obstruction}.
+This lower bound needs no comparison at larger distances.
+
+\subsection{Transporting predictions without a fine configuration}
+\label{sec:three-transport}
+
+Keep the ordinary label fixed. Let $\mu_i$ denote the current
+conditional law of the whole link field and $k_i(v\mid u)$
+the next product of normalized Haar kernels. Write
+\[
+ w_{i+1}(v)=\int k_i(v\mid u)\,d\mu_i(u),\qquad
+ P_i f(v)=\frac{\int f(u) k_i(v\mid u)\,d\mu_i(u)}{w_{i+1}(v)} .
+\]
+Thus $d\mu_{i+1}=w_{i+1}\,dv$, with $dv$ probability Haar.
+These formulas also start from the fine slice by using
+its link representative in the kernel. For $i\ge1$ the
+density is continuous and strictly positive. The fine
+coordinate $T$ is fixed once at the given ordinary label.
+Write
+\[
+ a(u)=\mathbb E_X[T\mid U_i=u],\qquad
+ b(u)=\mathbb E_X[TT^t\mid U_i=u],\qquad C_*=\mathbb E_X[T^{\otimes3}].
+\]
+Here $b(u)$ is a conditional second moment, distinct from
+the deterministic shift $b_p$. Both functions advance by
+$P_i$ entry by entry, including the second moment within
+one realization. The identity
+$b-aa^t=\operatorname{Cov}_X(T,T\mid U_i)$ explains why
+replacing $b$ by $aa^t$ loses information.
+
+One can eliminate even the coordinate labels from the
+update for three readings. Store functions of independent
+copies of the current field,
+\begin{align}
+ G(x,y)&=a(x)^t a(y),&
+ H(x,y,z)&=a(x)^t b(z)a(y),\notag\\
+ J(x,y,z)&=C_*[a(x),a(y),a(z)] .
+ \label{eq:three-copy}
+\end{align}
+For centered tests $f_i$ of the current field, let brackets
+denote integration in the indicated independent copies
+$x,y,z$ with law $\mu_i$. Then
+\begin{align*}
+ \kappa_X(R_1,R_2,R_3)
+ &=\langle f_1(x)f_2(x)f_3(x)\rangle\\
+ &\quad-\sum_{\rm cyc}\langle G(x,y)f_1(x)f_2(y)f_3(y)\rangle\\
+ &\quad+\sum_{\rm cyc}\langle H(x,y,z)f_1(x)f_2(y)f_3(z)\rangle\\
+ &\quad-\langle J(x,y,z)f_1(x)f_2(y)f_3(z)\rangle .
+\end{align*}
+Indeed integrate out the copies supplying the coefficients
+$\mathbb E_X[T f_i]$ in \eqref{eq:three-residual}. At
+the next level each kernel in \eqref{eq:three-copy} advances
+by applying $P_i$ independently in every argument. This is
+Fubini on the posterior products. Starting at the first
+posterior, the kernels are finite sums of products of
+continuous functions. Induction is exact at any finite
+depth, with the current law advanced at the same time.
+It stores no original sample. It does store functions of
+two and three \emph{whole} current fields. No bound on a
+local approximation of those functions follows from Fubini.
+
+\paragraph{How many directions can suffice?}
+There is a quantitative obstruction to compression into a
+bounded list of global linear coordinates. Take one scalar
+component of the odd test of \eqref{eq:two-odd}, in inherited
+frames, on every $01$ face. At fixed ordinary $X$ form
+the Gram matrix $D_{pq}=a_p^t a_q$ of its actual fitted
+coefficients. Theorem~\ref{thm:two-regression} integrated
+against the two compact tests gives $|D_{pq}|\le C r^{-4}$
+off the diagonal. The diagonal is bounded by the test
+variance. At a sufficiently large fixed transverse
+displacement the Gaussian answer is $d_v^2 c_{pq}+o(1)$,
+since the noise stencils are disjoint and the two
+single-test response vectors converge to their flat
+values. The actual answer has the same limit difference
+by \eqref{eq:two-regression} and the marginal comparison.
+This gives a uniform positive lower bound there by
+\eqref{eq:two-cone}. Cauchy--Schwarz and the diagonal
+upper bound give $D_{pp}\ge c>0$ for every $p$.
+
+Any realization of this Gram matrix by vectors in
+$\mathbb R^h$ satisfies
+\begin{equation}\label{eq:three-rank}
+       (c M^4)^2\le(\Tr D)^2
+            \le h\sum_{p,q}D_{pq}^2\le h C' M^4 .
+\end{equation}
+Indeed move the trace to the $h$ by $h$ matrix of
+coordinate products and apply Cauchy--Schwarz there.
+The last inequality is \eqref{eq:two-row}. Thus the
+number of directions is at least proportional to output
+volume. This leaves room for a fixed number of fields
+per site. The bound is stable under Gram errors with
+uniformly bounded square rows and diagonal errors below
+$c/2$, by applying \eqref{eq:three-rank} to the approximant
+with the adjusted constants.
+
+\paragraph{Implication for extraction.}
+Goertzel's separation of collective variables from local
+corrections works here with the common period and a
+propagating response. The AI-developed refinement through
+canonical dimension sixteen concerns the degrees of
+local operators. That dimension is unrelated to the
+linear rank in \eqref{eq:three-rank}. Neither a list of
+scalar powers nor the period alone records the ordered
+kinetic triangle. At three readings the fit gives a
+summable remainder. From four on, keeping the mean fixed
+also changes the fitted coefficients. This gives a
+systematic subtraction for each fixed number of marks.
+
+The estimates concern responses of marginal laws within
+the stated window. To obtain a repeated scale estimate
+for an interaction one still needs quantitative spatial
+control of the updated kernels, of any new gauge fixing
+beyond bounded paths, and of the growth in
+order. In particular a summable series in the number
+of marks would require order bounds including the number
+of graphs and their coefficients. Here even the finite
+truncation depends on that number. We next test such a series.
+The fixed-order bounds give no $139/512$ step gain or
+evolution estimate for the running kinetic coefficient. Weak-to-strong entrance and
+continuum reconstruction remain separate problems.
+
+\subsection{The cycles must be retained together}
+\label{sec:three-cycles}
+
+There is an obstruction even for scalar energies if one
+tries to sum the fixed-order bounds directly. In this
+subsection the source at a face couples to its actual
+energy $Y_p$. Keep one $01$ face fixed. Use the same
+plane at all other marks.
+
+\begin{theorem}[Growth of the absolute rows, analytic]
+\label{thm:three-growth}
+There is a constant $a>0$ such that for every $m\ge3$,
+for all sufficiently large compatible sides depending on
+$m$, uniformly in the coupling window, admissible depth
+and ordinary label,
+\begin{equation}\label{eq:three-growth}
+ \sum_{p_2,\ldots,p_m}^{\rm distinct}
+       |B_m(p_1,\ldots,p_m)|
+             \ \ge\ a^m ((m-1)!)^2 .
+\end{equation}
+All $m$ faces in this sum are distinct. The same lower
+bound holds for the ordinary physical energy cumulant.
+Consequently no positive radius gives a volume-uniform
+absolute sum with coefficients weighted by
+$\rho^{m-1}/(m-1)!$, even at spatial exponent zero.
+\end{theorem}
+
+\begin{proof}
+First work at zero background in the Gaussian comparison.
+A source for the half-squares preserves centered symmetry,
+so the mean constraint costs nothing. Each connected
+pairing has degree two at each vertex and is a single
+cycle. Its ordered value gives
+\begin{equation}\label{eq:three-permutations}
+ \frac32\sum_{\sigma}\prod_{i=1}^{m} c_{\sigma_i,\sigma_{i+1}},
+ \qquad \sigma_1=\sigma_{m+1}=1 ,
+\end{equation}
+where $\sigma_2,\ldots,\sigma_m$ permute the other labels.
+The $2^m$ assignments of half-edges cancel the halves,
+the two traversals account for the divisor two, and
+the trace contributes three. This also follows by
+expanding the determinant below.
+
+Choose a sufficiently large fixed integer $D_0$ divisible
+by 16. For $1\le h\le m-1$ put $D_h=2^hD_0$ and use
+the integer displacements
+\[
+  D_h\le x_2\le 5D_h/4,\qquad
+  |x_i|\le D_h/16\quad(i\ne2).
+\]
+There are at least $b D_h^4$ choices with $b>0$
+independent of $h$. For each traversal in
+\eqref{eq:three-permutations} assign these $m-1$ boxes
+in any order to the first $m-1$ steps. Starting from
+$p_1$, take a step from each assigned box in succession
+and then close the cycle. Take $M$ sufficiently large
+compared with $D_{m-1}$, so no ambiguity of lifts occurs.
+
+All differences between the visited sites, up to sign,
+are sums of consecutive forward steps. They lie in the
+same transverse cone and have length between $D_1$
+and $C D_{m-1}$. By \eqref{eq:two-cone} every covariance
+between distinct sites is positive. Each forward step
+in box $h$ gives at least $b' D_h^{-4}$, and the closing
+step at least $b'' D_{m-1}^{-4}$. The constants here do
+not depend on $m$. For a fixed traversal the placements
+recover all forward displacements and hence their box
+assignment uniquely. Across different traversals a
+placement can recur, but then all its cyclic terms have
+the same sign. We can sum over the union of placements
+and keep each selected traversal term separately.
+Thus we obtain at least
+\[
+ \tfrac32 ((m-1)!)^2 (bb')^{m-1} b'' D_{m-1}^{-4}.
+\]
+One factorial counts traversals, the other counts orders
+of scales. Only an exponential in $m$ is lost at closure.
+
+Fix $m$ now. This union is finite independently of $L$.
+Each entry of the shifted comparison tends uniformly to
+its flat counterpart in the sense that their difference
+tends to zero. Indeed $b_p=o(1)$ and the covariance
+differences are $o(1)$ by the fixed-distance estimates
+used for \eqref{eq:two-odd}. At zero shift the Gaussian
+fit has no effect, and at fixed $m$ the derivatives with
+the fit are polynomials in the bounded covariance blocks
+and shifts, as also seen below. Theorem~\ref{thm:three-fixed}
+transfers the bound to $B_m$. For the physical cumulant
+use the uniform zeroth-order comparison of each moment
+through order $m$ before averaging over the common label,
+with negligible exceptional contribution. This gives
+the same flat expression up to $o_m(1)$ on the finite
+union. Absorb half the lower bound by taking $L$ large
+after $m$, and decrease $a$ once for all $m$. A single
+order of the proposed positive series now exceeds any
+fixed bound at sufficiently large $m$ and then $L$.
+\end{proof}
+
+\paragraph{Summation before absolute values.}
+The obstruction belongs already to the Gaussian response.
+There is an exact way to retain it. On the full output
+color space let $\Theta$ have diagonal blocks $\theta_p I$.
+Write $C,D$ for the full arrays of covariance and noise
+covariance and $b$ for the stacked shifts. The Gaussian
+log generating function with the fine mean kept fixed is
+\begin{equation}\label{eq:three-det}
+ -\tfrac12\Tr\log(I-C\Theta)
+       +\tfrac12 b^t\Theta(I-D\Theta)^{-1}b .
+\end{equation}
+For the ordinary Gaussian cumulants replace $D$ by $C$.
+To verify the formula write $Z=A\eta+Ew$ for independent
+standard Gaussian coordinates, so $D=EE^t$ and
+$C=AA^t+D$. With $U=\Theta(I-C\Theta)^{-1}$, completing
+the square for the extra source $z^t\eta$ gives the same
+trace term plus
+\[
+        \tfrac12(b+Az)^t U(b+Az)+\tfrac12 z^t z .
+\]
+Stationarity gives $z=-(I+A^t U A)^{-1}A^t U b$.
+Substitution yields \eqref{eq:three-det}, by multiplying
+the resulting matrix on the right by $I-D\Theta$.
+This also checks the placement of $D$ in the open paths
+of the triangle.
+
+There is a uniform disk for this combined expression.
+At zero background the fine part has bounded operator norm
+by the tile row and column estimates of \eqref{eq:stationary-tail},
+also on the periodic grids. The noises have bounded variance
+and finite output range. At ordinary $X$ the change at large
+$r$ costs $C(r/M)r^{-4}$ by the lost difference estimate
+in \eqref{eq:two-cross}, since $|X|\le C/L$. This has
+bounded absolute rows and columns. At bounded $r$ use
+bounded variance. Thus $\|D\|\le\|C\|\le C_0$ uniformly.
+For $C_0\sup_p|\theta_p|\le 1/2$ the trace series and the
+inverse series converge in the indicated order, and the
+absolute value of \eqref{eq:three-det} divided by output
+volume is bounded, using $18 M^4$ color coordinates and
+$\|b\|^2=O_*(1)$. This uses the matrix product before the
+absolute bound on the trace. Expanding it into individually
+priced spatial cycles loses the disk by
+\eqref{eq:three-growth}.
+
+The lower bound concerns $B_m$ itself. It gives no such
+lower bound on $B_m-B_m^0$. A concrete remaining question
+for the energy sources is whether there are $\rho>0$,
+$C$ and a common onset, all chosen before the volume,
+such that throughout this window
+\begin{equation}\label{eq:three-target}
+ \sum_{m\ge2}\frac{\rho^{m-1}}{(m-1)!}
+       \|B_m-B_m^0\|_{1/8,m}\le C .
+\end{equation}
+This question retains the whole shifted determinant and
+open response. A positive answer would still require an
+update estimate and a connection to the interaction of
+the generated law.
+
+\subsection{Verification of the three-face calculation}
+\label{sec:three-check}
+
+In \ymlean{WilsonThreePin}, \path{law_physical} identifies
+the probability pushforward and its partition after $j+1$
+normalized Haar steps for the stated edge independence
+conditions. The geometric choice of the edges is given
+above. \path{law_repeat} gives the diagonal map.
+\path{physical_tower} conditions fine observables on the
+generated field. The moment identity \path{shared} combines
+the two linear expectation maps with all seven signed
+terms of \eqref{eq:three-residual}. The period disintegration
+itself is analytic. \path{fixed_mean_fourth} differentiates
+the orthogonal fit for a smooth tilt and moving residuals
+satisfying the normal equations. The implicit construction
+of this tilt is the argument of Section~\ref{sec:three-cuts}.
+\path{gram_step} and \path{tensor_step} verify the posterior
+updates on finite products of continuous marks.
+\path{extensive} proves the rank inequality from the diagonal
+and square-row bounds.
+
+In \ymprob{Moments/GaussianTriangle}, \path{moment_step}
+proves the centered Gaussian moment recurrence and
+\path{vector_triangle} evaluates the energy product for
+arbitrary continuous linear tests on a centered Gaussian
+space, including arbitrary remaining linear parts.
+In \ymlean{SpatialGraphSum}, the theorem \path{bridgeless}
+proves the finite sum when every component after each
+deletion meets a pin, under
+a weight bound by a constant times the longest radius to
+power $s$ and the single-row hypothesis.
+\path{triangle} proves \eqref{eq:three-row} for the actual
+periodic face metric. The finite expansion, graph selection,
+scale count, period comparison, factorial lower bound,
+determinant calculation and applications to the nonlinear
+law are analytic.
+
+\newpage
+\paragraph{Independent calculations.}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/5a594abc4b199f662b013a8b0237c4477010239b/tools/yang-mills/averaged_triangle.py}{three-face calculations}
+enumerate the labeled connected Wick multigraphs of
+factorially normalized normal powers of orders one through
+three. Of 13 graphs on three marks, none with a bridge
+escapes singleton subtraction. Of 116 on four marks, 12
+do. For a test with two components and six Gaussian
+coordinates the ordered trace is 408. Interchanging the
+last two matrices gives 436. Exact pairing gives totals
+1470 without projection, 331 after fitting the first four
+coordinates and 408 after fitting all six. In a separate
+rational Markov example both posterior products compose
+exactly. Squaring the intermediate conditional mean in
+place of propagating its second moment loses up to
+$5853/1690$ in the unscaled second moment.
+
+\paragraph{A test for logarithmic losses.}
+Take one plane and the unit-mesh Maxwell projection of
+\eqref{eq:two-cone} with zero mode omitted. On a periodic
+grid of side $l$ use
+\[
+ a(x)=\left|\frac{1}{l^4}\sum_{k\ne0}
+   e^{2\pi i k\cdot x/l}
+   \frac{\sin^2(\pi k_0/l)+\sin^2(\pi k_1/l)}
+        {\sum_{j=0}^3\sin^2(\pi k_j/l)}\right|,\qquad
+ T_s=\sum_x(1+|x|_\infty)^s a(x)(a*a)(x)
+\]
+with periodic sup distance and counting convolution.
+A Fourier convolution computes the double sum with the
+weight on just one side of the triangle. By symmetry,
+$T_s$ bounds the full triangle row from below and
+$3\cdot2^s T_s$ from above for $s\ge0$. Indeed the
+tree spans the longest displacement, and its length
+is at most twice that displacement.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Side & $\sum a$ & $T_0$ & $T_{1/8}$ & $T_4$\\
+\midrule
+ 4 & 2.02009 & .218316 & .225299 & 1.99684\\
+ 8 & 2.61765 & .201621 & .206978 & 1.79693\\
+16 & 3.28136 & .200435 & .205618 & 1.91078\\
+32 & 3.96712 & .200339 & .205503 & 2.09638\\
+48 & 4.37112 & .200333 & .205494 & 2.22265\\
+\bottomrule
+\end{tabular}
+\end{center}
+The absolute line sum more than doubles on this range.
+The row at exponent $1/8$ changes by less than $0.00001$
+from side 32 to 48. At exponent four the initial decrease
+reverses, illustrating why short runs at the endpoint can
+be misleading. The Fourier convolution agrees with direct summation at
+every displacement for side four and at zero on all tested
+sides to within $2\cdot10^{-16}$. These residuals test the
+numerical identity only. The divergence at the endpoint
+and the uniform bounds below it follow from the estimates.
 
 \end{document}

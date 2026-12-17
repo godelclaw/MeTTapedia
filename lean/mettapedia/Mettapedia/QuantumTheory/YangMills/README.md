@@ -362,9 +362,53 @@ transport and the inherited frame are different observables.
   check the moment matrix, ordered cuts and the periodic Maxwell kernel.
   The compact expansion and its spatial and graph estimates are analytic.
 
-The retained linear predictor uses the full fine field. Its evolution,
-higher connected interactions, running coupling, weak-to-strong
-entrance and continuum construction remain open.
+### Three plaquettes and the exchange between pairs
+
+[Theorem 87](../../../../../papers/benxiv/goertzel_ym.pdf#page=1170)
+uses the same physical Wilson history and its actual conditional
+covariance inverse. The residual third cumulant has a bounded double
+row with weight (1 + tree length)^s for 0 ≤ s < 4. For energies its
+row error from the shifted Gaussian triangle and the three remaining
+open paths is O(L^(−1/32) M^(s−4)), with M the output side. The
+physical energy cumulant also has a bounded row below four and
+an unbounded fourth spatial moment.
+
+[Theorem 88](../../../../../papers/benxiv/goertzel_ym.pdf#page=1171)
+sums graphs that stay connected after deletion of any single edge.
+[Theorem 89](../../../../../papers/benxiv/goertzel_ym.pdf#page=1173)
+uses a fixed-mean derivative at each fixed number of polynomial
+readings. At four marks a separate fit of each reading can miss
+[a nonsummable exchange between two pairs](../../../../../papers/benxiv/goertzel_ym.pdf#page=1178).
+The extra subtraction uses the response of each pair. The three-mark
+prediction can be [updated on independent copies](../../../../../papers/benxiv/goertzel_ym.pdf#page=1179)
+of the current field. Exact linear coordinates for the tested Gram
+matrix must grow at least proportionally to output volume.
+
+[Theorem 90](../../../../../papers/benxiv/goertzel_ym.pdf#page=1181)
+gives a lower bound of a^m ((m−1)!)² for the absolute spatial row
+of order m energy responses, for a fixed a > 0 and volume large
+after m. One factorial counts cycles and the other counts distance
+scales. The [Gaussian log determinant](../../../../../papers/benxiv/goertzel_ym.pdf#page=1182)
+has a volume-uniform source disk when kept intact. The bound leaves
+[the series after Gaussian subtraction](../../../../../papers/benxiv/goertzel_ym.pdf#page=1183)
+open.
+
+- [WilsonThreePin](WilsonThreePin.lean) proves the triple pushforward
+  and partition for the normalized chain, the cumulant identities,
+  the differentiated fit under its normal equations, posterior product
+  updates and a dimension bound from a Gram matrix.
+- [GaussianTriangle](../../ProbabilityTheory/Moments/GaussianTriangle.lean)
+  evaluates the ordered matrix contraction with arbitrary linear parts.
+- [SpatialGraphSum](SpatialGraphSum.lean) gives the finite graph bound
+  with pins and the explicit periodic triangle sum.
+- The [calculations](../../../../../tools/yang-mills/averaged_triangle.py)
+  check labeled pairings, matrix order, posterior composition and
+  absolute Maxwell sums. The nonlinear expansion, spatial comparison,
+  period restoration, growth estimate and determinant are analytic.
+
+The bounds depend on the number of marks. Control of the updated
+kernels in a local norm, summation over orders, running coupling,
+weak-to-strong entrance and continuum construction remain open.
 
 ### Relation to the physical box test
 

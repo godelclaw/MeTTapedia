@@ -646,8 +646,23 @@ The [extraction test](goertzel_ym.pdf#page=1167) explains why
 averaging away color first leaves a mixed sixth-degree term.
 The spatial arguments are analytic. The [Lean results](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#two-plaquettes-and-one-period-field)
 cover pinning, moments, regression and summation.
-Higher connected interactions, running coupling, strong-coupling
-entrance and a continuum mass gap remain open.
+
+[Appendix T](goertzel_ym.pdf#page=1169) treats three plaquettes in
+the same physical history. The [weighted double sum](goertzel_ym.pdf#page=1170)
+is uniformly bounded for each 0 ≤ s < 4 after fitting the
+propagating response. At four plaquettes, [two pairs can exchange
+a signal](goertzel_ym.pdf#page=1178) invisible to separate fits.
+Keeping the fine mean fixed supplies the extra subtraction.
+[Theorem 90](goertzel_ym.pdf#page=1181) explains why the remaining
+cycles can still defeat summation over the number of faces.
+The [Gaussian determinant](goertzel_ym.pdf#page=1182) keeps them
+together with a uniform source radius.
+[Lean](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#three-plaquettes-and-the-exchange-between-pairs)
+checks the joint Haar law, the ordered Gaussian triangle, spatial
+graph summation and the differentiated fit. The nonlinear Wilson
+bounds are analytic at each fixed order. Summation of the corrections,
+control through repeated scale changes, running coupling,
+strong-coupling entrance and a continuum mass gap remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It
