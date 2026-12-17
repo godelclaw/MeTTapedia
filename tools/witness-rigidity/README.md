@@ -1106,6 +1106,36 @@ This is `Filtration.Family.uniform`. The case j = 0 applied to the full space gi
 
 The shape of the extremal example has a close precedent in the binary theory of trades. [On the volumes and affine types of trades, Proposition 17](https://arxiv.org/pdf/1810.02296#page=9) relates volume to **binary** affine rank via the Kasami–Tokura classification. The theorem here concerns ternary affine dimension and arbitrary ternary coefficients with moment constraints modulo three. The two problems share a numerical envelope on the difference-of-faces examples. A binary classification cannot simply be applied to the ternary indicator of weight five, for instance.
 
+## The least fixed observations of the affine hull
+
+Let r ≥ 2 and suppose w < (2 − 2⁻ʳ)M. Supply the degree-d monomial D and its nonzero coefficient. Define J(a,r) = ∑ᵢ₌ₐʳ binom(d,i) binom(m,i). Indices at distance i exchange i sites of D for i outside sites.
+
+**The affine equations have a unique least fixed query set.** Its size is
+
+    J(1,r) + d + binom(d,2)m.
+
+Read all top-degree exchanges through distance r. At degree d−1 delete one site, or delete two and insert one. This lower-layer radius stays at **two**, even as r grows. Each query is necessary on the promise, in the sense that omitting any one from a fixed set defeats even a decoder given every other coefficient of the entire polynomial. See `LocalMoments.least_affine` and `affine_card`.
+
+### How the lower layer stops growing
+
+The first two deletion grids give the mass and first-moment tests of f·h within every pivot cell, for f the parity twist and h any affine candidate. If the tests vanish, then the mass of f·h² in each cell is zero. Since nonzero ternary values square to one, each cell must contain a zero of h on the support. Thus f·h has weight at most w−M, **strictly below M**.
+
+Test now at order m on all sets using at most r−1 coordinates outside the pivot. This uses only the top coefficients through distance r. Every such projection is zero by the improved weight bound. Each cell restriction of f·h therefore has order at least r. The cell has at most 2ʳ witnesses by stability, including at least one zero of h. The minimum weight rules out any nonzero restriction. The converse follows by multiplication. See `LocalMoments.two_tests`.
+
+For necessity, every exchange or single deletion breaks a pin of the reference monomial. In the two-deletion, one-insertion example, equality of the two removed bits holds on exactly one of the two supports as a universal equation. These examples separate the affine hulls themselves.
+
+### Signed recovery and adaptive counting
+
+For **the entire signed table**, reading both highest layers through radius r suffices. Their joint cost, excluding the supplied coefficient, is
+
+    ∑ᵢ₌₁ʳ binom(d,i) binom(m+1,i).
+
+The readings force a common affine decoder. The difference of any two candidate tables has projected order at least m+2 and weight below 4M. It must vanish. `LocalMoments.signed_budget` produces a query tree with unrestricted processing of the answers.
+
+The implementation `affine_hull(n, top, lead, read, radius)` uses the least set for the affine equations. `recover_signed` takes a second batch on the selected projection to recover its coefficients directly. With t ≤ r extra retained bits it reads at most ∑ᵢ₌₀ᵗ⁻¹ binom(m+t,i) additional entries, possibly below degree d−1. This gives deterministic polynomial time for each fixed r. The radius-two `recover` uses the constant shift method to stay within the least set and also compiles support counts.
+
+Even ordinary support **counting** requires at least J(2,r) adaptive probes, with the witness D supplied. Each exchange at distance 2 through r gives a different answer from the reference and changes only its own coefficient. At two-thirds success on every instance the lower bound is ⌈J(2,r)/2⌉. See `LocalMoments.count_budget` and `random_budget`. In particular for fixed r and growing d,m, the deterministic lower bound and both recovery budgets agree to leading order. These are oracle bounds for signed tables. Reading a coefficient can itself be costly in a different input representation.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1165,6 +1195,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_probe_recovery.py` checks the exact query set, every point value and a weighted count for all 8,265 leading terms of the 2,361 qualifying four-bit tables up to scaling, and all 208,960 leading terms of 32,160 five-bit quadratics of weight 13 up to scaling. On 76 bits with degree 32 it recovers a product with 29,320,310,074,030 witnesses from 492,480 additional coefficients and verifies the biased count by a binomial sum.
 * `python3 -B check_probe_optimal.py` independently transforms the two truth tables for each of 792 single-coefficient separations through eight bits, with D the first d bits by symmetry. It checks every exchange, both weights and all three randomized outcomes.
 * `python3 -B check_rank_scale.py` checks 107,389 choices of a four-bit support and order, including 21 maximal-dimension cases requiring bisection. Direct moment matrices test all 1,804 leading terms of the 469 quadratic orbit representatives, plus 350 unrestricted random tables through nine bits. The 33 exchange shapes reach equality through rank 12.
+* `python3 -B check_probe_budget.py` compares affine dimensions and all point values at 151 pivots of qualifying four-bit quadratic representatives for radius three, plus 30 shifted exchanges with signed copies through rank six. With d = 10, m = 12 and r = 4 the reference count forces 133,320 probes, the least affine set has 133,990, and the signed decoder uses 621 additional entries on the rank-four example. The radius-two test above also exercises the shared elimination routine.
 
 ## Context and attribution
 
@@ -1177,7 +1208,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ExchangeScale
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ProbeBudget
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```

@@ -2,7 +2,8 @@
 
 Supply n, a maximum-degree monomial mask D, its nonzero coefficient
 and a function from masks to coefficients mod 3. Promise: the degree
-is d=|D| and the weight is strictly below 7/4 times 2**(n-d).
+is d=|D| and the weight is strictly below (2-2**(-radius))*2**(n-d).
+The default recover() uses radius two and also compiles support counts.
 The code assumes this promise. It does not certify black-box inputs.
 """
 from dataclasses import dataclass
@@ -34,8 +35,8 @@ class Recovery:
         return self.program.partition([weights[i] for i in order])
 
 
-def extend(rows, row):
-    """Update a reduced basis of the residual rows. Rank is at most two."""
+def extend(rows, row, radius=2):
+    """Update a reduced basis of the residual rows. Rank is at most the radius."""
     def eliminate(v, j, u):
         return [(x-v[j]*a) % 3 for x, a in zip(v, u)] if v[j] else v
 
@@ -44,7 +45,7 @@ def extend(rows, row):
     j = next((i for i, a in enumerate(row) if a), None)
     if j is None:
         return
-    if len(rows) >= 2:
+    if len(rows) >= radius:
         raise ValueError("affine dimension exceeds the promise")
     row = [a*row[j] % 3 for a in row]
     for k, v in rows.items():
@@ -52,7 +53,35 @@ def extend(rows, row):
     rows[j] = row
 
 
-def recover(n, top, lead, read):
+@dataclass(frozen=True)
+class AffineHull:
+    inputs: tuple
+    rest: tuple
+    outputs: tuple
+    extra: int
+
+    def contains(self, mask):
+        bits = tuple(mask >> i & 1 for i in self.inputs)
+        return all((mask >> i & 1) == (b+sum(a*x for a, x in zip(d, bits))) % 3
+                   for i, (b, d) in zip(self.rest, self.outputs))
+
+
+@dataclass(frozen=True)
+class Signed:
+    hull: AffineHull
+    terms: tuple
+
+    def value(self, mask):
+        if not self.hull.contains(mask):
+            return 0
+        neg = sum(mask >> i & 1 for i in self.hull.rest) % 2
+        q = sum(c for t, c in self.terms if mask & t == t)
+        return (-q if neg else q) % 3
+
+
+def _basis(n, top, lead, read, radius):
+    if radius < 2:
+        raise ValueError("radius must be at least two")
     if not 0 <= top < 1 << n or not lead % 3:
         raise ValueError("invalid leading monomial")
     all_bits = (1 << n)-1
@@ -76,18 +105,20 @@ def recover(n, top, lead, read):
     offset = [(1-p*face(y | 1 << a)) % 3 for a in sites]
     slope = [[p*face((y ^ 1 << i) | 1 << a) % 3 for a in sites] for i in free]
     rows = {}
-    for size in (1, 2):
+    # The long rows have m-1 fixed bits. Only rows with at most
+    # one outside site also need m fixed bits.
+    for size in range(1, min(m, radius)+1):
         for omit in combinations(range(m), size):
             u = y ^ sum(1 << free[k] for k in omit)
-            for a in sites:
-                t = u | 1 << a
+            for added in combinations(sites, max(size-1, 1)):
+                t = u | sum(1 << i for i in added)
                 b = face(t)
                 row = [b*(1-offset[j])-face(t | 1 << i) for j, i in enumerate(sites)]
                 for k in omit:
                     v = b-face(t | 1 << free[k])
                     if v:
                         row = [x-v*s for x, s in zip(row, slope[k])]
-                extend(rows, [x % 3 for x in row])
+                extend(rows, [x % 3 for x in row], radius)
 
     inputs = free+tuple(sites[j] for j in rows)
     rest, outputs = [], []
@@ -101,12 +132,41 @@ def recover(n, top, lead, read):
         rest.append(a)
         outputs.append((adjust(offset), tuple(map(adjust, slope))+tuple(r[j] for r in rows.values())))
 
+    return AffineHull(inputs, tuple(rest), tuple(outputs), len(rows)), face
+
+
+def affine_hull(n, top, lead, read, radius):
+    """Use exactly the least fixed query set for the affine equations."""
+    return _basis(n, top, lead, read, radius)[0]
+
+
+def recover_signed(n, top, lead, read, radius):
+    """Take a second batch on the chosen projection for direct evaluation.
+
+    The additional coefficients can be below the two highest layers.
+    The two-layer uniqueness theorem is independent of this decoder.
+    """
+    hull, face = _basis(n, top, lead, read, radius)
+    s = sum(1 << i for i in hull.inputs)
+    terms = []
+    for k in range(hull.extra+1):
+        for sites in combinations(hull.inputs, k):
+            t = sum(1 << i for i in sites)
+            c = (-1)**k*face(s ^ t) % 3
+            if c:
+                terms.append((t, c))
+    return Signed(hull, tuple(terms))
+
+
+def recover(n, top, lead, read):
+    hull, face = _basis(n, top, lead, read, 2)
+    inputs, rest, outputs = hull.inputs, hull.rest, hull.outputs
     # Parity-adjust the projection. Only the constant may be missing.
     s = sum(1 << i for i in inputs)
     linear = tuple(-face(s ^ 1 << i) % 3 for i in inputs)
     pairs = tuple(tuple(face(s ^ 1 << i ^ 1 << j) for j in inputs[k+1:])
                   for k, i in enumerate(inputs))
-    if len(rows) < 2:
+    if hull.extra < 2:
         c = face(s)
     else:
         # A constant shift permutes the final answers, preserving width.
@@ -116,4 +176,4 @@ def recover(n, top, lead, read):
             raise ValueError("no sufficiently sparse constant shift")
         c = -t % 3
     q = Quadratic(c, linear, pairs)
-    return Recovery(inputs, tuple(rest), q, tuple(outputs), compile_support(q, outputs))
+    return Recovery(inputs, rest, q, outputs, compile_support(q, outputs))
