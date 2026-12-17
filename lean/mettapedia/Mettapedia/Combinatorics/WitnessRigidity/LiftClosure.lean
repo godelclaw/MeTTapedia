@@ -74,7 +74,7 @@ theorem quadratic_rank (X : Type*) [AddCommGroup X] [Module F X] [Fintype X] [Mo
       ext x
       have u := congrArg l (B.sum_repr x)
       simp only [map_sum,map_smul,smul_eq_mul] at u
-      simp only [sum_apply,Pi.mul_apply,Pi.smul_apply,smul_eq_mul,coord]
+      simp only [Finset.sum_apply,Pi.mul_apply,Pi.smul_apply,smul_eq_mul,coord]
       rw [← u,sum_mul]
       exact sum_congr rfl fun i _ => by change B.coord i x * l (B i) * z x = _; ring
     exact e.symm ▸ U.sum_mem fun i _ => U.smul_mem _ (g i)

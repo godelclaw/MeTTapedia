@@ -180,6 +180,10 @@ Record just two additional trits $\theta-t_a\sum_{j\text{ in class }a}p_j$. When
 
 Run `python3 -B shared.py` here for independent checks. It tests every input and witness through three sites, the four-letter identity on a basis of quadratics, and all proportional test matrices through six sites. At four sites the augmented matrix can have rank three. This only tests the linear algebra. Realizing such a matrix by an exact projection is a separate question. From `lean/mettapedia` run `lake env python3 -B ../../tools/witness-rigidity/replay.py LiftAudit` for the kernel replay.
 
+## How many output values are needed?
+
+A quadratic map whose output determines whether every ternary pair is legal must use at least eight legal output values on three sites and at least ten on four. Eight is sharp for three. This excludes every half-size projection without input–witness products through five sites. The [proof and parallel-plane tests](colors) use a restriction on scalar output multiplicities and a degree drop when three divides the number of legal colors.
+
 ## Independent increments and sparse masks
 
 The [mask study](masks/README.md) proves that a sound half-rate system passes every valid mask of weight at most $m/288$ in an infinite family. It excludes exact half-rate for spanning, coordinate-separable baselines. The same matching construction gives binary codes for Hamming balls with bounded local reads and a linear lower bound on writer degree at fixed compression and decoder degree. A separate finite calculation classifies the 45-input optima at two ternary sites.
