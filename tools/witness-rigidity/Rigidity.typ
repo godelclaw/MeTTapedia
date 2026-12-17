@@ -13,7 +13,7 @@
 #let note(t) = block(width:100%,above:8pt,below:8pt,inset:(x:11pt,y:9pt),stroke:(left:2.4pt+sea),fill:wash, t)
 #let key(t) = block(above:9pt,below:5pt,text(font:face,size:9pt,fill:slate,t))
 #let ref(a,b) = text(fill:sea,link(a,underline(stroke:.4pt + sea,offset:1.6pt,b)))
-#let repo = "https://github.com/godelclaw/MeTTapedia/tree/a76c6ab78898c545bf774d0c714872e1c2d375bf/"
+#let repo = "https://github.com/godelclaw/MeTTapedia/tree/8711025fa12c3c17925164c530ad5b13a9c205fd/"
 #let topic = repo+"tools/witness-rigidity"
 #let module(name) = ref(repo.replace("/tree/", "/blob/")+"lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/"+name+".lean",raw(name))
 #let claim(t) = text(font:face,weight:800,fill:sea,t)
@@ -62,7 +62,7 @@ For example, take $m=40$ and $w=(3 M) slash 2$. The ambient dimension can be arb
 The proof turns local extension counts into global dimension bounds. A second result identifies exactly when a pattern of signed masses can come from an indicator after an affine change of coordinates. Both results give concrete tests for proposed representations.
 
 #sec[How to read this report]
-Pages 2–6 develop the proofs and separate signed from Boolean examples. Pages 7–10 cover inference and observation costs. Pages 11–14 give applications to constraints, polynomial closure and formulas. Pages 15–17 discuss lower bounds, a seven-site parity calculation for OpenGoat, and verification. The principal mathematical statements have Lean proofs. Circuit sizes are arithmetic cost analyses. Finite tests are identified separately.
+Pages 2–6 develop the proofs and separate signed from Boolean examples. Pages 7–10 cover inference and observation costs. Pages 11–14 give applications to constraints, polynomial closure and formulas. Pages 15–18 discuss lower bounds, a seven-site parity calculation for OpenGoat, and verification. The principal mathematical statements have Lean proofs. Circuit sizes are arithmetic cost analyses. Finite tests are identified separately.
 
 #key[This work establishes structural and model-specific bounds. P versus NP remains outside the conclusions.]
 
@@ -491,7 +491,35 @@ Test the surviving candidates by elimination on monomial coefficients modulo $2^
 #sec[Compare coefficients on the overlap]
 With 35 words each site must have frequencies 12, 12, 11. The two length-23 deletions have no repetitions and unique coefficients by minimality. Each of the 11 words with the third symbol $h$ survives deletion of $a$ and of $b$. Its coefficients are scaled by $h-a$ and $h-b$. Their ratio must therefore be $-1$ or $2$ up to order. The catalogue has 50 orbits under signed permutations. Testing a representative on the left against every labelled set on the right gives maxima 10 and 9. Even granting a free match at the constant word and ignoring shift compatibility gives these same upper bounds. At shift zero the exact maxima are 9 and 8.
 
-#key[Computer-assisted proof  ·  #ref(topic+"/signed-faces")[Search, rank bounds, 50 certificates and two independent pair checks]  ·  C++ and exact rational Python. This calculation is separate from the Lean proofs.]
+#key[Computer-assisted proof  ·  #ref(topic+"/signed-faces")[Search, rank bounds, 50 certificates and two independent pair checks]  ·  C++ and exact rational Python. The next page gives a different final step in Lean.]
+
+#pagebreak()
+#head[The same obstruction by counting twice]
+The 50 six-site representatives on page 16 let us finish with a count that avoids every pair comparison. Call a deletion #emph[tight] if it leaves 23 words. A projection collision would give a shorter representation, so the resulting set belongs to the six-site catalogue. The width of a word is its number of nonzero symbols.
+
+#gridtab((1.1fr,.9fr,.9fr,1.3fr),
+ cap[Six-site orbits],cap[Width 6],cap[Width 3],cap[Width 4 or 5],
+ [47],[8],[8],[0],
+ [3],[16],[0],[0])
+One more fact is needed. Every minimum six-site support for shift zero includes the constant word. In particular this holds on every tight deletion of symbol zero, because that deletion kills the shift.
+
+#sec[Which widths survive?]
+Suppose at most 35 words suffice at seven sites. Each site has two tight deletions. Every word survives at least one of them. A width-four word would still have width four if we removed a zero site. A width-five or width-six word would project to width four or five on removing a nonzero site. Thus each word has width at most three or is full, of width seven.
+
+Let $F$ count the full words and $T$ the words of width three. At every site, some deletion of a nonzero symbol is tight. Its full projections must come from full words carrying the opposite symbol at the site. There are at most twelve of those. So the first row of the table applies. Its eight triples come from the original triples avoiding this site. Each triple avoids four sites. Therefore $4 T <= 7 dot 8$.
+
+Also $F<=16$. Take one site. If deleting zero there is tight, its projections include all the full words. Otherwise the two deletions of nonzero symbols are both tight, and the full words split between them.
+
+#sec[One extra count at a singleton]
+Count nonzero entries of the seven-site array, counting the lone nonzero of a width-one word twice. Every column contributes at least 24. Indeed it contains at least 23 nonzeros. If there are exactly 23, deleting zero is tight, so the constant word is among the projections. This can only arise from a width-one word supported at the column.
+
+#note[
+#claim[Count by rows instead.] Each row now costs at most two, plus one more for a triple or five more for a full word. This is incompatible with the column count.
+$ 168 = 7 dot 24 <= "total" <= 2 dot 35 + T + 5 F <= 70 + 14 + 80 = 164. $
+]
+The extra count is decisive. Without it the column lower bound would only be 161. It costs nothing on the upper side because a singleton still fits the budget of two per row.
+
+#key[Lean  ·  #ref(topic.replace("/tree/","/blob/")+"/signed-faces/SevenSites.lean")[SignedFaces.seven_sites] proves the implication from the projection conditions. The #ref(topic+"/signed-faces")[finite enumeration and certificate checks] establish those conditions separately.]
 
 #pagebreak()
 #head[Provenance, verification and open questions]
@@ -512,7 +540,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
 This rebuilds the audited sources in isolation, checks named declarations against an axiom allowlist of propositional extensionality, classical choice and quotient soundness, and invokes a fresh kernel replay. The first gap also has a standalone export for the #ref("https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9")[OpenGoat certificate statement]. That task already had a verified proof by hansontang.
 
-There are 412 proof modules and 47 audit files with 2,368 named checks on 2,367 distinct declarations. The scan in `AllAxioms.lean` checks all 8,842 constant entries in those 412 modules, including auxiliary proofs and generated declarations.
+The main theory has 412 proof modules and 47 audit files with 2,368 named checks on 2,367 distinct declarations. The scan in `AllAxioms.lean` checks all 8,842 constant entries in those 412 modules, including generated declarations. The incidence argument on page 17 has a separate Lean file and fresh kernel replay.
 
 The 44 Python checks recompute small instances by independent methods. On 6,650 nonzero signed ternary tables through three bits, 3,154 worked with pins and copies, 144 needed extra affine readings, and 3,352 admitted no realization. On four-bit quadratics of weight seven, 2,160 of 2,800 tables up to scale had an obstruction. The general theorems do not depend on these counts.
 
