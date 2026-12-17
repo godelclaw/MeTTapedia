@@ -1228,6 +1228,30 @@ But a Boolean quadratic on four or more bits cannot have weight half plus or min
 
 Each nonempty set has at least one quarter of the smaller cube. If both are nonempty and the restrictions differ, both sets must have exactly that size. If either is empty the other would be a singleton, also impossible. Coincident restrictions give even weight. See `agree_gap`, `half_partition` and `Window.below_three`.
 
+## A signed extremizer that no affine indicator lift can preserve
+
+The two punctured faces attaining the dimension bound above expose a sharp distinction. Complement their moving bits, fix the shared free coordinates, and delete constant coordinates. The result consists of all nonempty subsets of one of two disjoint r-element blocks.
+
+**For r ≥ 3, in any field of characteristic different from two, an affinely equivalent Boolean indicator on N bits has degree at least N−1.** This includes adjoining arbitrarily many output bits specified by affine formulas on the support. Over F₃ the degree N−1 is attainable in a suitable realization. The signed difference on the original 2r bits has degree r. Thus this extremizer cannot supply high-rank indicators by affine recoding. Other support shapes remain possible.
+
+Here affine equivalence means each set of bits can be read by affine formulas from the other on the allowed words. If a cost-c selector cuts a larger indicator down to such a configuration, the original degree is at least N−1−c. Use this with c = m−r for the shared free bits of the exchange example. See `Petals.Chart.two_cubes`, `section_penalty` and `sharp_pair`.
+
+### A complete degree test for any number of disjoint blocks
+
+Use t pairwise disjoint nonempty blocks. At least one must have size three or larger. Take the nonempty subsets of one block at a time, omitting the common origin. Call an input direction active if an odd number of physical output formulas have nonzero slope on it. Let R be the set of active directions.
+
+* Degree at most N−1 holds exactly when the sum of 2^|A| over blocks A disjoint from R equals t in the field.
+* For m ≥ 2, degree at most N−m holds exactly when t is zero in the field and **each** block has at least m active directions.
+* Every profile is realized by keeping each input bit and duplicating each inactive bit once. Pins can fill unused positions. In particular three disjoint triples over F₃ attain order three without any copies, while two triples cannot attain order two even after arbitrary affine recoding.
+
+See `Petals.Chart.first`, `higher`, `replicate` and `realize_high`. The assertions concern N minus the degree, so the number N of output positions may change.
+
+For a proof let h be a physical output. Its affine extension has h(h−1) zero on the punctured block of dimension at least three. A quadratic cannot hit the missing point alone, so h is Boolean at the origin too. Every step in a direction with nonzero slope toggles the output. The parity of the output word therefore has one common initial sign and changes precisely in active directions. The parity sum over a full block is zero when it has any active direction. Otherwise it is 2^|A| times the initial sign. Remove the initial sign once per block to get the first test.
+
+For order at least two, fix one private bit to zero. This changes only the sum on its own block. The total must stay zero. A block with no active bit would lose half its nonzero mass, so all block sums must vanish. This forces t to be zero in the field. Fixing every active bit of one block to zero detects that block, proving necessity of the active count. Fewer fixings leave an active bit in each block, proving sufficiency. Affine maps in both directions preserve vanishing order on the projected masses.
+
+The size condition matters. On two pairs of bits let a and b count the selected bits in the respective blocks. Adjoin a+b−1 and a−b−1 modulo three. On the allowed points these are Boolean. At the missing origin both give 2. The resulting six-point indicator on six bits has order two after twisting, as the finite check below verifies.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1289,6 +1313,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_rank_scale.py` checks 107,389 choices of a four-bit support and order, including 21 maximal-dimension cases requiring bisection. Direct moment matrices test all 1,804 leading terms of the 469 quadratic orbit representatives, plus 350 unrestricted random tables through nine bits. The 33 exchange shapes reach equality through rank 12.
 * `python3 -B check_probe_budget.py` compares affine dimensions and all point values at 151 pivots of qualifying four-bit quadratic representatives for radius three, plus 30 shifted exchanges with signed copies through rank six. With d = 10, m = 12 and r = 4 the reference count forces 133,320 probes, the least affine set has 133,990, and the signed decoder uses 621 additional entries on the rank-four example. The radius-two test above also exercises the shared elimination routine.
 * `python3 -B check_probe_schedule.py` checks all 3,129 admissible integer budgets up to the cube size through eight bits, and truth-table transforms of 2,259 single-coefficient adversaries. It checks uniqueness on 63,556 signed tables with leading value one, across all pivots through three bits and one four-bit quadratic pivot. It checks twelve last-class prices through fifteen bits, exhausts 177,147 four-bit quadratics, and verifies the selector dimension through m = 9.
+* `python3 -B check_petals.py` measures physical parity moments for 7,632 duplication profiles over three primes. It exhausts the affine readings on two triples over F₃ and F₅ and a pair and triple over F₃. The two-pair example has order two, beyond every duplication profile on that input.
 
 ## Context and attribution
 
@@ -1301,7 +1326,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.AllProbes
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.AllProbes Mettapedia.Combinatorics.WitnessRigidity.PuncturedCopies
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
