@@ -51,6 +51,7 @@ int main() {
     vector<Row> reps;
 
     int c;
+    int types[2] = {};
     while (cin >> c) {
         Row r;
         for (auto &[w, a] : r) {
@@ -77,9 +78,24 @@ int main() {
             assert(total == 16 * (parity + c));
         }
         assert((c == 0) == (r[0].first == 0));
+        // Width data for the alternative seven-site incidence proof.
+        // Width and the presence of the constant word are orbit invariants.
+        int counts[7] = {};
+        for (auto [w, a] : r) {
+            int width = 0;
+            for (int j = 0; j < 6; ++j)
+                width += (w / power[j] % 3 != 0);
+            ++counts[width];
+        }
+        assert(!counts[4] && !counts[5]);
+        assert((counts[6] == 8 && counts[3] == 8) ||
+               (counts[6] == 16 && counts[3] == 0));
+        ++types[counts[6] == 16];
         reps.push_back(r);
     }
     assert(cin.eof() && reps.size() == 50);
+    assert(types[0] == 47 && types[1] == 3);
+    cerr << "Width profiles (8,8) and (16,0): " << types[0] << " " << types[1] << endl;
     set<Support> catalogue;
     int allNeg = 0, allDouble = 0;
     int paraNeg = 0, paraDouble = 0;
@@ -117,7 +133,6 @@ int main() {
                 // The constant word counts as an automatic match.
                 // No compatibility of the shifts is required in this upper bound.
                 for (size_t i = 0; i < reps.size(); ++i) {
-
                     int neg = 0, dbl = 0;
                     for (auto [w, y] : v) {
                         int x = lookup[i][w];

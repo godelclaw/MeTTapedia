@@ -8,7 +8,7 @@ Write χₙ = X₁⋯Xₙ and P(z) = ∏ᵢ(1+zᵢXᵢ), with z ∈ {0,1,−1}�
 
 There are exactly **600,240** size-23 supports on six sites for legal shifts, in 50 orbits. Of these, 52,320 work for every shift. The others have unique shifts, with 187,560 for each of ±5, 80,640 for each of ±7, and 5,760 for each of ±9. The [50 representatives with coefficients](orbits.txt) encode the whole list.
 
-This is an exhaustive computer-assisted argument. The enumeration is C++ and the final rational check is Python. Both are separate from the [Lean development](..).
+This is an exhaustive computer-assisted argument. A [short incidence proof](#a-second-proof-using-only-word-widths) replaces the final pair search using only word widths. Lean checks the incidence implication. The catalogue itself is computed separately in C++. A second verification uses exact rational Python.
 
 ## Reproduce
 
@@ -86,6 +86,35 @@ Each row of `orbits.txt` begins with the shift and continues with 23 pairs of in
 `verify.cpp` checks the claimed identity on all 64 inputs. After dropping the constant word if present, it checks that the remaining columns are independent even with their constant coefficients removed. It suffices to find full column rank modulo 1009. Thus all nonconstant word coefficients are fixed independently of the shift. A constant word lets the shift vary freely. Its absence fixes the shift.
 
 Now relax the matching test. Count the constant word as an automatic match whenever common, and ignore all shift compatibility requirements. At every other common word, require the coefficients to be negatives for (−1,1) or in ratio two to one for (−1,0). Enumerate all 720 permutations and 64 sign patterns to expand the right supports. Even the relaxed maxima are **10 and 9**. Restricting to the supports with the constant word gives relaxed maxima **9 and 9**. This second check uses only small integer computations.
+
+## A second proof using only word widths
+
+The final comparison of pairs can be removed entirely. This proof needs only the six-site minimum and three coarse properties of the minimum supports. [SevenSites.lean](SevenSites.lean) proves the implication from those properties to the lower bound. The enumeration establishing the hypotheses remains a separate finite computation.
+
+Write the **width** of a word for its number of nonzero letters. A tight deletion has length 23. Its projected support belongs to the catalogue by the deletion law and minimality. The following facts hold on each of the 50 representatives and are unchanged by signed permutations.
+
+* No width is 4 or 5.
+* The counts of words of widths 6 and 3 are respectively (8,8) in 47 orbits and (16,0) in three orbits.
+* At shift zero the constant word is present. In particular every tight deletion of the symbol 0 has that word, whatever the original shift.
+
+The first two facts use only the words in `orbits.txt`. For the third, `verify.cpp` checks the shift, the presence of the constant word and independence on nonempty moments. Thus a representative with no constant word cannot change its nonzero shift. The program checks the profiles before expanding any orbits.
+
+Suppose N ≤ 35. Every site has two tight deletions and each word survives at least one of them. A width-4 word would project to width 4 on deleting a site where it is zero. A width-5 or width-6 word would project to width 4 or 5 on deleting a nonzero site. Thus all widths are at most three or equal to seven.
+
+Write F for the number of full words and T for the number of triples. A tight deletion of a nonzero letter sees at most 12 full projections, since every full projection comes from a full word carrying the opposite letter. Hence it sees at most eight full projections and eight triples. Every site has such a deletion. Its projected triples are exactly the original triples avoiding that site. Each triple avoids four sites, so 4T ≤ 7·8. Also F ≤ 16. Indeed if the deletion of 0 is tight it sees all full words. Otherwise both nonzero deletions are tight and split the full words between them.
+
+**Count each nonzero incidence once and count a singleton's incidence twice.** At every site the count is at least 24. If there are only 23 nonzeros, deletion of 0 is tight and its constant projection supplies a singleton there. Counting by words gives the incompatible bounds
+
+    168 = 7·24 ≤ total ≤ 2N + T + 5F ≤ 70 + 14 + 80 = 164.
+
+The Lean hypotheses `SignedFaces.Profile` refer to the unmerged projection counts. At length 23 no collision is possible by minimality. To check the incidence theorem alone, run the following in a Lean 4.34.0-rc2 project with the pinned Mathlib dependency and `SevenSites.lean` copied to its root.
+
+```sh
+lake env lean -o SevenSites.olean SevenSites.lean
+lake env bash -c 'LEAN_PATH="$PWD:$LEAN_PATH" leanchecker --fresh --verbose SevenSites'
+```
+
+The theorem is `SignedFaces.seven_sites`. Its axiom list consists of propositional extensionality, classical choice and quotient soundness.
 
 ## What the literature supplies at shift zero
 
