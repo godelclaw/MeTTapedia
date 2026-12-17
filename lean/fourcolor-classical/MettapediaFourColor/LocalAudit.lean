@@ -1,3 +1,5 @@
+import MettapediaFourColor.LocalPolarEndpoint
+import MettapediaFourColor.LocalPaletteExit
 import MettapediaFourColor.LocalEscort
 import MettapediaFourColor.LocalMirrorRead
 import MettapediaFourColor.LocalSixSharp
@@ -39,6 +41,17 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``Polar.spherical, [``Polar.two_sided, ``Polar.face_bound]),
+    (``Polar.six, [``Polar.Bound.step, ``Polar.Border.blank]),
+    (``Polar.impossible, [``Polar.north, ``Polar.south, ``NeutralPath.fixed]),
+    (``Polar.immobile, [``Polar.must_release, ``edit_count]),
+    (``Polar.traverse, [``Polar.handoff, ``Polar.patch_ball, ``Polar.vacancies]),
+    (``Polar.local_launch, [``Polar.bridge_rank, ``Polar.north_only, ``Polar.south_only]),
+    (``Polar.separation, [``Polar.spherical, ``Polar.six, ``Polar.impossible, ``Polar.immobile,
+      ``Polar.four, ``Polar.traverse, ``Polar.local_launch, ``FourColor.Augment.terminal]),
+    (``Palette.Disk.single, []),
+    (``Palette.Disk.every_shift, [``Palette.Disk.meets, ``Palette.exclude]),
+    (``Palette.Disk.story, [``Palette.Disk.legal, ``Palette.Disk.meets, ``Palette.Spans.step]),
     (``Route.iff_even, [``Route.fill, ``Route.path, ``Route.Runs.even]),
     (``Route.joint_iff, [``Route.fill, ``Route.graph_of_odd, ``Route.difference]),
     (``Route.chords.colour, [``Route.joint_of_pairs, ``Route.joint_iff, ``duet_finish]),

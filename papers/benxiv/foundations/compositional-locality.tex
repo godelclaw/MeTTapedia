@@ -26,10 +26,10 @@ Move rule & Results on the normalized cubic class\\
 \midrule
 Strict decrease & No uniform width or radius from arbitrary starts.
 Given a colouring, every bare maximum cut finishes at width at most 30.\\
-Never increase & One 32-vertex example excludes every radius-two path
-and every width-three path. This gives fixed thresholds only.\\
-Buffered & Allow $s$ extra pairs of unmatched vertices above the best rank
-so far. One pair breaks the radius-two obstruction. A sweep with cut
+Never increase & No uniform single-ball radius from arbitrary starts.
+Four scattered edits open a neutral repair on a family requiring both poles.\\
+Buffered & Allow $s$ spare pairs above the lowest rank so far.
+One pair restores bounded radius on the polar family. A sweep with cut
 width $w$ needs at most $3w$ pairs.\\
 Unrestricted & Any two states communicate with six edits per move in
 two balls of radius two. Six is sharp even from a maximum cut.\\
@@ -412,6 +412,141 @@ Thus at most $382/383$ of the vacancies remain. Any strict decrease
 already takes the state outside the class of bare maximum-cut starts,
 since those all have the same number of required pairs. Iterating
 this fraction would require an additional invariant.
+
+\subsection{Neutral repair can require both poles at once}
+\label{sec:polar}
+
+\textbf{Theorem.} There are normalized spherical cubic graphs with a
+legal rank-two start on which no bounded-radius neutral strategy
+works, even with unlimited moves and completely free sign reassignment.
+On these same examples, four scattered edits can start a neutral
+repair. Every subsequent move fits inside one ball of radius twelve.
+Allowing one spare pair brings \emph{every} move inside such a ball.
+Both repairs use at most 24 edits per move. The starting matching here
+is dense. This obstruction leaves maximum-cut starts open.
+
+\paragraph{The tube.}
+Choose $n=12k+1$, $k\ge1$. In each row $i=0,\ldots,n$ put three
+rungs $L_{ij}R_{ij}$, with $j$ taken modulo three. Run wires
+\[
+ R_{ij}L_{i+1,j},\qquad L_{i,j+1}R_{i+1,j}.
+\]
+At either end put a pole with three arms. The north arm $j$ touches
+$L_{0j}$ and $R_{0,j-1}$, the south arm $j$ touches $R_{nj}$ and
+$L_{n,j+1}$. The first wire in the display and the first contact of
+each arm constitute the initial matching. Both poles are vacant.
+Give the north pole sign zero, its arms sign one, every $L$ one,
+every $R$ zero, and use reversed signs at the south cap.
+
+\paragraph{Why one fixed end freezes everything.}
+In any legal state the two sign classes have the same total degree
+off the matching, since every edge there contributes to each.
+A matched vertex contributes two, an unmatched vertex three.
+Two free vertices of the same sign would therefore force the two
+class sizes to differ by one on a graph of even order. Suppose the three
+original north contacts remain. Then the pole is free and the rank
+is still two by parity. Normalize its sign to zero.
+\[
+\begin{array}{c@{\quad}c@{\quad}c}
+ \text{incoming match} & &\text{unmatched input from sign one}\\
+ \Vert && \vert\\[-2pt]
+ L_{ij} & \text{---} & R_{ij}\\[-2pt]
+ 1 && 0
+\end{array}
+\]
+The right endpoint is forced to zero and the left to one. The
+right endpoint cannot be free, since the free zero is accounted
+for. Its only possible match is forward. Thus the same two inputs
+arrive at all three rungs of the next row. This forces the entire
+matching. Turning the tube over gives the other direction.
+
+Any first genuine change must therefore remove a contact at
+\emph{each} end. At least two additions are needed to maintain rank.
+Also, the two sets of arms are at levels $1$ and $n+3$, with at
+most one level traversed by an edge. A single ball of radius $r$
+cannot work if $2r<n+2$. These bounds apply after any number of
+sign changes.
+
+\paragraph{An explicit escape.}
+Replace contact zero at both caps by the edge from its arm to its
+pole. This is the four-edit move. Both poles and arm zero now have
+the same sign within a cap. Read a row in the order $L_0,L_1,L_2,
+R_0,R_1,R_2$. Use the following two periodic strings of rows.
+\[
+\begin{array}{c|cccc}
+  &0&1&2&3\\ \hline
+  F &110001&101010&111100&011000\\
+  S &110001&101010&011100&\text{repeat from 0}
+\end{array}
+\]
+The cap words (pole first) are $0011$ north and $1100$ south.
+Choose $d=0,12,24,\ldots,12k$. In the first $d$ rows use $F$,
+matching rung zero instead of using the wires of column zero.
+Use $S$ in the rest. The two gaps are $L_{d,0}$ and $R_{n,0}$.
+The only new join is $F_3$ followed by $S_0$, the same at every
+advance. There is no match across this join in column zero.
+One can check each join by comparing the three rungs and the six
+wires. Advancing $d$ by twelve changes alternate edges of a path
+of length 24, contained in the radius-twelve ball at its midpoint.
+At $d=12k$ the last two rows already agree with $F$. Three edits
+on the remaining path finish. Alternating the other two edge colours
+on the remaining cycles gives the promised Tait colouring.
+
+\paragraph{Spending one spare pair.}
+There is also a way to enter that same construction by doing all
+the north work and all the south work separately. Write $P$ for
+the north pole and $A_j$ for its arms. Toggle the edges of
+\[
+ A_0,L_{00},R_{12},L_{22},R_{22},L_{32}
+ \quad\text{and}\quad P,A_1,L_{01}.
+\]
+The new north word is $0101$. Use $011100$ in row zero and
+$111000$ throughout the rest. The south cap is unchanged.
+Now make the ordinary two-edit switch at the south end only.
+Use $0011$ there, retain the north word, and use
+$011100,110001,100010$ followed by the bitwise complement of the
+repeating $S$ starting in phase zero. Both intermediate ranks are
+four. Replace the temporary north changes by the ordinary north
+switch. This gives exactly the state at $d=0$. All temporary
+changes lie within five edges of their respective poles.
+
+\paragraph{Why the cuts are legitimate.}
+The rotation in \path{LocalPolarMap} takes the ports in cyclic
+order (initial match, rung, other wire) at a row endpoint, and
+(pole, initial contact, other contact) at an arm. The north pole
+takes the arm indices in reverse, the south in forward order.
+The face labels in \path{LocalPolarFaces} realize $3(n+3)$ faces
+on $6n+14$ vertices, with no edge using the same face twice.
+
+Of six disjoint pairs of consecutive rows at least one contains
+no cut edge if there are at most five cuts. Each such pair contains
+a spanning twelve-cycle. Mark the shore absent there. Grow the
+marked set from each pole towards an empty row. Charge the cuts
+already seen, plus one per marked outgoing wire end, as if the next
+row were empty. The charge increases by twice the number of new
+marks whose incoming wire was unmarked, plus the number of split
+rungs in the new row. In particular it never decreases.
+
+When the charge is at most five, the following bounds suffice. A
+pair here means two marked incoming wires on the same next rung.
+\[
+\begin{array}{c|ccccc}
+ \text{charge} &0&3&4&5&5\\
+ \text{marks at most} &0&1&2&3&5\\
+ \text{pairs at most} &0&0&0&1&0
+\end{array}
+\]
+For the initial star check the pole bit and the number of marked
+arms. From zero, a first marked endpoint costs three and a whole
+rung four. Without an incoming pair each marked endpoint costs
+at least one on average over its rung. Thus at charges three and
+four at most two and one more marks respectively can be afforded.
+At charge five with one pair, only that rung can be marked and
+its outgoing wires immediately separate. This proves the table.
+At the empty row the two charges count disjoint cuts, so at most
+one half contains marks. The shore has at most five vertices, or
+at most two with four cuts. See \path{Polar.separation} in
+\path{LocalPolarEndpoint} for the full statements.
 
 \subsection{Every sheet must change, three edits at a time suffice}
 \label{sec:crown}
@@ -916,6 +1051,28 @@ the palette. Three actual Kempe switches suffice. This tests what must
 be retained through a particular repair. It gives no lower bound for
 unlimited sequences of matching moves.
 
+\paragraph{A palette test with no fixed choice of labels.}
+In a second example, remove vertex 28 of a 31-vertex triangulation.
+Write $p$ for the given colouring outside the hole and $q$ for
+\emph{any} complete colouring. Label the old and new colours by
+elements of a group of order four, using arbitrary bijections $r,s$.
+Then the exterior differences
+\[
+               s(q(i))-r(p(i)),\qquad i\ne28,
+\]
+use all four elements. Indeed, a missing difference $d$ would make
+$q(i)$ avoid the prescribed colour $s^{-1}(d+r(p(i)))$ everywhere.
+This prescription permutes the four old labels, so relabel the
+solution and forbid the old colour at each exterior vertex. The
+finite list-colouring argument in \path{LocalPaletteDisk} branches
+at 32 sites of its decision tree and propagates forced colours.
+This is a computer-assisted step. On the other hand switching
+the $01$ component at 23, the $02$ component at 11, and the $23$
+component at 3, in that order, permits colour 3 at the hole.
+Lean verifies the actual components. Thus an approach that chooses
+only three distinct translations globally can fail even where three
+successive component switches suffice.
+
 \paragraph{Evidence.}
 \path{LocalAudit} checks the unbounded graph arguments and the
 conditional endpoints. The dodecahedral lower bound, an alternative
@@ -924,7 +1081,7 @@ full state counts and other numerical move thresholds, additional
 physical fixtures and searches for short Kempe paths are program checks.
 Micromath separately proves Boolean rules including the transfer and
 reflection checks, the cube costs, the 32-vertex
-first-move obstruction and the 17-vertex colour obstruction.
+first-move obstruction, polar propagation and both finite palette tests.
 The bridge from the finite formulas to the intended graphs is checked
 by the generators. Complete geometric induction remains on the Lean
 side. These results leave the classical ledger unchanged.

@@ -1128,6 +1128,13 @@ of a change. Reassigning signs is free.
   edits works from arbitrary starts. On the very same normalized
   spheres, allowing ties permits slides within radius one. Every
   maximum-cut start also has a bounded strict solution there.
+  More generally, given a terminal witness, every bare maximum
+  cut admits strict descent with at most thirty edits per step.
+* Even with ties, [polar tubes](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPolarEndpoint.lean)
+  can require unbounded radius from a dense initial matching.
+  The first change must release one edge near each pole. Four
+  scattered edits suffice to start a width-24 repair. One spare
+  pair restores locality at radius twelve on this family.
 * A pentagon in a minimal obstruction supplies a state with two vacancies.
   A candidate change can be evaluated by matching twice on the loose
   vertices and cancelling common capacity. The missing geometric
@@ -1139,7 +1146,7 @@ of a change. Reassigning signs is free.
   excludes these bands from a minimal obstruction.
 
 The Lean target is `MettapediaFourColor.LocalAudit` in the classical
-package. The audit checks 148 roots and 42,029 transitive declarations
+package. The audit checks 175 roots and 43,132 transitive declarations
 for the standard axioms and required internal dependencies. The
 classical configuration certificates, discharging and finished theorem
 are excluded. Structural minimality occurs only in the reduction to
@@ -1318,6 +1325,8 @@ density argument and the invariant that makes the steps strict.
 
 ```sh
 python3 -B local_escort.py "$UM" "$bridge" "$DK" run-escort
+python3 -B local_palette.py "$UM" "$bridge" "$DK" run-palette
+python3 -B local_polar.py "$UM" "$bridge" "$DK" run-polar
 python3 -B local_strict.py
 ```
 
@@ -1349,3 +1358,44 @@ It checks all 9,150 eligible state–target pairs against the full
 dodecahedron state graph, including 295 steps that cool a field.
 It also constructs four two-spine examples of 50 to 194 vertices.
 The largest observed steps change seven and nine edges respectively.
+
+[local_palette.py](local_palette.py) reads the 31-vertex triangulation
+and the old exterior colours from `LocalPaletteDisk`. A common two-bit
+translation preserves a proper edge. In every complete solution each
+of the four translations occurs on some exterior vertex. The second
+claim has a free variable for the proposed missing translation. The
+script checks the graph, reads back every individual circuit constraint
+on its full input space and finds a shortest three-switch repair. Lean
+also proves the obstruction for arbitrary renamings of the old colours
+and verifies three actual connected-component switches.
+
+The linked proof uses 16,994 and 350,861 instructions plus 11 for
+exports and joins, hence 367,866 before END. It occupies 3,773,418 bytes
+or 2,830,164 with Zstandard level 9. Median verification times by the
+same method are 20.12 and 18.95 ms. Both checkers accept the complete
+join and reject a weakened one. The SHA-256 of `all.ump` is
+`7e1fc59554c92eb70902ef5bff8c6837754202a960fce1bd73cb3732ecce2a9f`.
+
+[local_polar.py](local_polar.py) proves four local steps for the
+three-rung tube. A held input propagates through a rung when a second
+vacancy of the pole sign is forbidden. A split in the incoming marks
+costs a split or a wire change. One marked rung alone cannot feed an
+intact pair at the next row. Finally, the four-phase and three-phase
+sign patterns satisfy the rung and wire checks, including the switch
+of period. All ten-bit inputs to the combined statement are read
+back. Dropping the vacancy restriction and corrupting a join are
+negative controls. The global geometry, repetition and vacancy
+accounting are proved in Lean in `LocalPolarEndpoint` and its imports.
+
+The four proofs use 9,736, 8,460, 9,027 and 34,875 instructions plus
+15 for exports and joins, hence 62,113 before END. The proof occupies
+588,739 bytes or 399,240 with Zstandard level 9. Median verification
+times by the same method are 3.77 and 3.36 ms. Both checkers accept
+the linked result. SHA-256 of `all.ump` is
+`e6d1bf7285a437d719848c32fa7a8e17ca9949f9f66628bd636284f81331b2e8`.
+
+The program separately checks all continuations fixing one pole with
+two to four rows (7, 13 and 22 candidate matchings per pole, one
+eligible in each case). It also plays both schedules on graphs with
+92, 164 and 524 vertices. Use the same four arguments as for the
+other local Boolean proofs.
