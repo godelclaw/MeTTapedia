@@ -1069,6 +1069,43 @@ For the randomized bound keep only seeds answering the reference correctly. On e
 
 This exhibits a change at **three halves**, assuming a known leading term. Below it, the earlier adaptive method learns the entire signed table in O(dm+d) probes. Including equality forces Ω(d²m²) probes even for the count when both dimensions grow. The obstruction uses signed outputs. A Boolean indicator is a more restrictive promise.
 
+## Sharp stability all the way up to twice minimum
+
+For a nonzero ternary table of order m let M = 2ᵐ and write m+r for the affine dimension of its support over F₃. Equivalently r is the minimum number of extra bits needed in addition to any prescribed pivot for affine recovery. Even an arbitrary encoding into ternary scalars followed by an affine decoder needs m+r scalars.
+
+**If r ≥ 2 the weight is at least (2 − 2¹⁻ʳ)M. Every step is sharp for signed tables.** At r = 1 the sharp factor is 5/4, attained by the four-site example. This gives a logarithmic dependence on the distance from twice minimum. With δ = 2 − w/M > 0, the bound is r ≤ 1 + log₂(1/δ).
+
+| Weight strictly below | Extra coordinates at most | Degree after projection at most |
+| --- | ---: | ---: |
+| 5M/4 | 0 | 0 |
+| 3M/2 | 1 | 1 |
+| 7M/4 | 2 | 2 |
+| 15M/8 | 3 | 3 |
+| 31M/16 | 4 | 4 |
+| (2 − 2⁻ᵏ)M, k ≥ 1 | k | k |
+
+See `Filtration.rank_weight`, `Pivot.stability`, `Vanishes.stability_iff` and `DegreeLE.stability`. For degree d on d+m bits the description consists of affine reconstruction equations and a polynomial nonzero test on m+k or fewer retained bits. The test has degree at most k, and hence at most ∑ᵢ₌₀ᵏ binom(m+k,i) monomials. The representation theorem also applies to indicators. This bound alone says nothing about the time to count a general high-degree test.
+
+### A family attaining every step
+
+Exchange r coordinates of D for r new coordinates to form T. Use X(D) − X(T) and change signs by parity for the order formulation. The two faces each have M points and meet in M/2ʳ points. Their intersection disappears. For r ≥ 2 the remaining points still include an edge along **every coordinate outside D ∩ T**. An affine equation valid on the support must have zero slope in each such direction. The affine dimension is exactly m+r. This construction works for every d,m ≥ r. See `LocalMoments.sharp_scale`. The construction uses signs, leaving open which higher steps can be attained by indicators.
+
+### Proof of the general inequality
+
+Put L(0) = 0, L(1) = 1/4 and L(r) = 1 − 2¹⁻ʳ for r ≥ 2. More generally, if a space of r independent weighted centered readings consists of tables of order at least m+j−1, then
+
+    w − M ≥ 2ʲ M L(r).
+
+This is `Filtration.Family.uniform`. The case j = 0 applied to the full space gives the result. Orders below zero impose no conditions.
+
+1. For r ≤ 3 and j ≤ 2 use the three-dimensional filtered estimate. At j ≥ r and r ≥ 2 the joint support bound alone suffices. For r = 1 and j ≥ 3 the ordinary minimum distance suffices.
+2. At m = 0 it remains to exclude w ≤ 2ʲ when 3 ≤ j < r. Over **any field**, a space of order j−1 on at most 2ʲ points has dimension at most j+1. If dimension j+1 ≥ 4 is attained then every varying coordinate bisects the support, with each half the support of a minimum word in the space. For the proof, a side smaller than half has image dimension at most j−1 by the joint support estimate. The opposite side thus supports at least two directions of full order. Its size must be at least three quarters of 2ʲ, forcing the small side to have dimension at most one by the same estimate. With at least three full-order directions on the other side the small side is now below minimum, forcing its image to be zero. All j+1 or more directions would live on fewer than 2ʲ points, contradicting the joint support estimate. For balanced halves use induction at order j−2 on each image. Each rank is at most j, so a nonzero kernel word fills the opposite half. See `Carries.twice` and `Carries.half_word`.
+3. Return to F₃. On either half the full word f·g has order at least two. Pair with g, which is affine. Every nonzero g squares to one, so the mass of f on that half is zero. This contradicts the nonzero mass required by the empty pivot.
+4. Split on a pivot bit. Take the smaller **rank** s of the two images, and write a = r−s. The other side contains the kernel of dimension a at one higher relative order, since these readings live entirely on that side. The two branches use M/2 as unit. No loss gives the estimate immediately. For a ≥ 3 the induction works because L(s) + 2L(a) ≥ 2L(r).
+5. Losing one or two directions is where the filtered estimate matters. In units of 2ʲM/2 the other side needs at most (3+a)/4. At j = 0 or 1 include the lost directions in any three-dimensional subspace on that side and apply the filtered bound. If both ranks are two, both kernels have dimension two and the induction suffices. At j ≥ 2 a single lost direction has zero self-pairing in every cell, so at least one point there lies outside its support. Two lost directions use the joint support bound instead.
+
+The shape of the extremal example has a close precedent in the binary theory of trades. [On the volumes and affine types of trades, Proposition 17](https://arxiv.org/pdf/1810.02296#page=9) relates volume to **binary** affine rank via the Kasami–Tokura classification. The theorem here concerns ternary affine dimension and arbitrary ternary coefficients with moment constraints modulo three. The two problems share a numerical envelope on the difference-of-faces examples. A binary classification cannot simply be applied to the ternary indicator of weight five, for instance.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1127,6 +1164,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_affine_inference.py` tests both inference procedures on all 4,348 sparse four-bit tables up to scaling, including 89,384 admissible affine readings. It also checks 210 unrestricted random tables through five bits. A product of two affine factors on 512 inputs with two additional residue outputs uses two fixed bits and ten branches. Independent one-dimensional scans confirm its 817-bit weighted count.
 * `python3 -B check_probe_recovery.py` checks the exact query set, every point value and a weighted count for all 8,265 leading terms of the 2,361 qualifying four-bit tables up to scaling, and all 208,960 leading terms of 32,160 five-bit quadratics of weight 13 up to scaling. On 76 bits with degree 32 it recovers a product with 29,320,310,074,030 witnesses from 492,480 additional coefficients and verifies the biased count by a binomial sum.
 * `python3 -B check_probe_optimal.py` independently transforms the two truth tables for each of 792 single-coefficient separations through eight bits, with D the first d bits by symmetry. It checks every exchange, both weights and all three randomized outcomes.
+* `python3 -B check_rank_scale.py` checks 107,389 choices of a four-bit support and order, including 21 maximal-dimension cases requiring bisection. Direct moment matrices test all 1,804 leading terms of the 469 quadratic orbit representatives, plus 350 unrestricted random tables through nine bits. The 33 exchange shapes reach equality through rank 12.
 
 ## Context and attribution
 
@@ -1139,7 +1177,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ProbeCount
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ExchangeScale
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
