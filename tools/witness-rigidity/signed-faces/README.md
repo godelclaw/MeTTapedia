@@ -20,6 +20,7 @@ g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic catalogue.cpp -o catalogue
 g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic verify.cpp -o verify
 ./verify < orbits.txt > expanded.txt
 cmp six.txt expanded.txt
+python3 -B profiles.py six.txt
 python3 -B pairs.py six.txt
 sha256sum six.txt
 ```
@@ -107,14 +108,29 @@ Write F for the number of full words and T for the number of triples. A tight de
 
     168 = 7·24 ≤ total ≤ 2N + T + 5F ≤ 70 + 14 + 80 = 164.
 
-The Lean hypotheses `SignedFaces.Profile` refer to the unmerged projection counts. At length 23 no collision is possible by minimality. To check the incidence theorem alone, run the following in a Lean 4.34.0-rc2 project with the pinned Mathlib dependency and `SevenSites.lean` copied to its root.
+The exact rational check in [profiles.py](profiles.py) solves each representative on the 64 sign inputs. The following counts are indexed by line in [orbits.txt](orbits.txt), starting at 1.
+
+| Rows | Width counts (6,3) | Admissible shifts within the family | Labelled sets |
+| --- | --- | --- | ---: |
+| 1–7 | (8,8) | All | 51,840 |
+| 8–9 | (16,0) | All | 480 |
+| 32 | (16,0) | Unique, magnitude 5 | 720 |
+| 10–31, 33–50 | (8,8) | Unique, magnitude 5, 7 or 9 | 547,200 |
+
+Among permutations of sites and independent permutations of their alphabets, preserving the zero word forces each local permutation to fix zero. These are precisely site permutations and local sign changes. They preserve all widths. Normalizing the top coefficient multiplies the shift by the product of those signs. Thus the test at shift zero is invariant even though a nonzero shift may change sign. The script checks that the 50 orbits partition the supplied catalogue. The proof of coverage of all possible supports uses the separate exhaustive search above.
+
+### The conditional theorem over the rationals
+
+[Incidence.lean](Incidence.lean) proves [the conditional six-to-seven-site statement](https://opengoat.com/c/pnp/t/29af1bccb6268c9e0d43b5b5d5b1931b196966fac1fca9cdcfccc497e8c454df) from the six-site floor and profiles. The contraction identity holds at every rational input. It adds weights within a fibre, then invokes minimality to rule out collisions at length 23. The proof relabels the neutral letter from 1 in slope order to 0 for the counting argument.
+
+Copy both Lean sources to the root of a Lean 4.34.0-rc2 project with the pinned Mathlib dependency and run
 
 ```sh
 lake env lean -o SevenSites.olean SevenSites.lean
-lake env bash -c 'LEAN_PATH="$PWD:$LEAN_PATH" leanchecker --fresh --verbose SevenSites'
+lake env bash -c 'export LEAN_PATH="$PWD:$LEAN_PATH" && lean -o Incidence.olean Incidence.lean && leanchecker --fresh --verbose Incidence'
 ```
 
-The theorem is `SignedFaces.seven_sites`. Its axiom list consists of propositional extensionality, classical choice and quotient soundness.
+The theorem is `SignedFaces.conditional_bound`. Its axiom list consists of propositional extensionality, classical choice and quotient soundness. The six-site floor and profiles are explicit hypotheses. Their computational verification remains outside this Lean theorem.
 
 ## What the literature supplies at shift zero
 
