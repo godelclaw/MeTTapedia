@@ -832,6 +832,43 @@ With certificates in their linear span, E is realizable on D exactly when each x
 
 This gives both the realizability criterion and the exact maximum at every realizable pair D,E. For signed instances of the predicates above take all terms up to degree q. Pinning unused arguments of the negative clause realizes every required test. See `rank_faces`, `Captures.relative` and `Clause.sharp`. Downward closure is used here for exact attainment on prescribed solution sets. The general upper bound by restriction ranks holds without it.
 
+## A mixed-characteristic obstruction at seven quarters
+
+Read integers as bit sets with coordinate 0 in the low bit. Take the seven words
+
+    A = 127, B = 112, C = 76, D = 62, E = 61, G = 43, H = 23.
+
+Their ternary indicator has exact degree five (`Seven.degree`, `Seven.tight`). Its normalized weight is 7/4. The twisted mass and all seven twisted first moments vanish. No single field supplies a system of affine equations for this support.
+
+* In characteristic two the missing word 1 is B+C+E.
+* In every other characteristic the missing word 0 is (B+C+G+H−2A)/2.
+
+Both are affine combinations in their respective fields (`Seven.hole`). Yet the conjunction of the following three affine tests is exact (`Seven.system`).
+
+| Field | Equation |
+|---|---|
+| binary | x₀ + x₁ + x₄ + x₅ + x₆ = 1 |
+| ternary | x₂ − x₃ − x₄ + x₅ = 0 |
+| ternary | x₀ + x₁ + x₃ + x₄ − x₆ = 0 |
+
+Every such conjunction excludes NAND as a signed substitution. On two inputs an affine equation satisfied at 00, 01 and 10 also holds at 11 in every field. Thus the previous single-field dichotomy fails at 7/4. This alone leaves the interval between 3/2 and 7/4 open.
+
+### The logarithmic term in a linear bound
+
+On n Boolean variables suppose every constraint can be defined by affine equations using a common list of r fields. The choice of field can vary from one rejected point to another within a single constraint. Write ℓ = ⌈log₂(n+1)⌉. For r ≥ 1 and a common solution, **at most k(rn − (r−1)ℓ)** names suffice for exact first-k reporting. With no promise add k. See `Priority.Explained.upper`. This is a chain bound for arbitrary mixtures of such predicates.
+
+Here is why the sum of ranks overcounts. Fix a solution a and orient every variable column to take value zero there. Include the zero column. For a set D of rows containing a, let c count distinct oriented columns on D. Consider the sum of the r affine evaluation ranks on D, minus (r−1)⌈log₂ c⌉.
+
+1. One new row at most doubles c. If it distinguishes two previous equals, **all r ranks increase**. The equality between oriented columns is an affine equation over every field. So the expression never falls, and increases by at least one whenever the row violates any affine test holding on the old rows.
+2. Starting at a, add chain witnesses in reverse order. Each is separated from all the previous rows by some equation. Extend the resulting domain to the whole cube, where c = n+1 and every rank is n+1. Subtract the initial value r. When no solution is given, remove the last chain member and use its witness as a common solution for the others.
+3. Apply the chain bound to the successive layers of the least summary. Repetition of each name k times attains the factor k.
+
+**Sharp for two fields.** The seven-word predicate realizes z = x XOR y by the signed inputs (¬z,¬z,y,¬x,x,¬y,z) in increasing coordinate order. Inputs (x,x,¬y,¬y,z,z,1) impose z = x+y as ordinary integers. For **any** two-field predicate with both of these substitutions the upper bounds are exact for each n and k (`mixed_maximum`, `Seven.maximum`).
+
+For the construction, take p = ⌊n/2⌋ old bits, a new bit b and s = n−p−1 links zᵢ with distinct old endpoints xᵢ. Test all s parity sums first, then all s ordinary sums, then pin b to zero. A single link set to one witnesses a parity failure. To witness an ordinary sum failure set just its endpoint and b to one among the input bits, and use all the prescribed parity outputs. To witness the pin failure take b and all links equal to one, all old bits zero. Every old assignment extends through this block with b zero and the links equal to their endpoints. Recurse on p. The length satisfies L(0) = 0 and L(n) = 2s+1+L(p), giving L(n) = 2n−ℓ. A constant contradiction supplies the optional final test.
+
+In the terminology of [Chen, Jansen and Pieterse](https://arxiv.org/abs/1809.06171), joint affine presentations give balanced relations. Linear sparsifiability of balanced languages is established there. [Brakensiek, Guruswami and Putterman](https://arxiv.org/abs/2609.17914) distinguish chain length from non-redundancy. The calculation here concerns the exact chain length with signed substitutions, and hence the sharp size for reporting ordered violations. It gives no matching lower bound for preserving only the conjunction.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -881,6 +918,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_priority.py` compares the least summary with direct deletion on 149,796 cases, covering all ordered truth tables on three states with up to five constraints and k from zero through three. It checks 3,840 seeded block instances over four fields against explicit dual enumeration, overlapping merges and deletion counts. Another 1,020 cases test sharpness with private witnesses.
 * `python3 -B check_corners.py` enumerates affine equations, admissible readings and signed two-variable substitutions on all eleven homogeneous endpoint representatives and 58 choices of reference sign. It checks 1,136 distinct intersections of surviving holes counted separately by chart and verifies both exceptional pairs of rectangles.
 * `python3 -B check_priority_degree.py` tests all 43,008 combinations of allowed monomials and nested downward sets on three variables. Of these 19,360 are realizable. It also checks all 4,096 signed substitutions from a four-bit residue test and all 32,768 from the five-bit boundary example into three variables, giving 38 and 128 distinct relations respectively.
+* `python3 -B check_mixed.py` enumerates all domains reachable from the cube by intersecting homogeneous binary and ternary equations through six variables. Translation by a common solution suffices, and one violated equation per step suffices. The exact maxima for n = 0,…,6 are 0,1,2,4,5,7,9. At n = 6 there are 77,613 domains. A separate construction evaluates the actual seven-bit constraints on all their chain witnesses through n = 128.
 
 ## Context and attribution
 
@@ -893,7 +931,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.PriorityMaximum
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
