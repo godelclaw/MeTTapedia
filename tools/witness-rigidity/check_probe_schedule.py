@@ -1,5 +1,7 @@
 """Audit fixed signed-table probes against full ternary truth tables."""
 from collections import Counter
+from functools import lru_cache
+from math import comb
 from itertools import product
 
 from check_filtration import rank
@@ -13,7 +15,17 @@ def bit(mask):
 
 def budgets(n, d):
     base = 1 << (n-d)
-    return list(range(base, 2*base)) + [base << j for j in range(1, d+1)]
+    return range(base, (1 << n)+1)
+
+
+@lru_cache(maxsize=None)
+def almost_half(bits):
+    """Orient an ordinary Hamming sum and find two adjacent class sizes."""
+    counts = [sum(comb(bits, k) for k in range(t, bits+1, 3)) for t in range(3)]
+    for small, big in product(range(3), repeat=2):
+        if counts[small]+1 == counts[big]:
+            return small, big, (bits % 3 == small)
+    raise AssertionError(bits)
 
 
 def attack(n, top, t, bound):
@@ -42,13 +54,19 @@ def attack(n, top, t, bound):
                 s = hit(top & t)*(u+w)*(hit(lost ^ i)+w)
                 return s+c, s-c
             return h, h-c
-        if bound >= 2*base:
+        if bound >= base+(base << (a-b-1)):
             s = h-c*u
             return s, s+c
         if spare:
             s = hit(top ^ i)*(u+hit(bit(spare))-1)-c*u
             return s, s+c
-        assert b in (1, 2)
+        if b >= 3:
+            assert a-b >= 3
+            mask = lost ^ i
+            small, big, flip = almost_half(a-1)
+            level = ((z ^ (bit(mask) if flip else 0)) & mask).bit_count() % 3
+            s = h + c*int(level == small if u else level != big)
+            return s, s-c
         w = hit(x) if b == 1 else hit(x)+hit(y)-1
         s = hit(top ^ i)*(u+w)+c*u
         return s, s-c
@@ -62,6 +80,41 @@ def attack(n, top, t, bound):
     right = {s for s, v in enumerate(g) if v % 3}
     assert left != right and max(len(left), len(right)) <= bound, (n, d, t, bound)
     return a, b
+
+
+def saturation():
+    """Check both sides of the one-unit delay and the higher cubic cases."""
+    cases = 0
+    for m in range(3, 6):
+        for k in range(1, 5):
+            d = m+k+1
+            n = d+m
+            top = (1 << d)-1
+            t = ((1 << m)-1) << d
+            price = (1 << (m+k))+(1 << m)-1+int(k == 1)
+            assert t not in set(probes(n, top, price-1))
+            assert t in set(probes(n, top, price))
+            attack(n, top, t, price)
+            cases += 1
+    return cases
+
+
+def quadratic_boolean():
+    """Exhaust every quadratic on four inputs over F3."""
+    mons = [t for t in range(16) if t.bit_count() <= 2]
+    selected = [[j for j, t in enumerate(mons) if x & t == t] for x in range(16)]
+    hist = Counter()
+    for c in product(range(3), repeat=len(mons)):
+        total = 0
+        for js in selected:
+            v = sum(c[j] for j in js) % 3
+            if v == 2:
+                break
+            total += v
+        else:
+            hist[total] += 1
+    assert {7, 9}.isdisjoint(hist) and {5, 6, 8, 10, 11} <= hist.keys()
+    return dict(sorted(hist.items()))
 
 
 def exhaustive(n, d, top, stats):
@@ -119,6 +172,7 @@ if __name__ == "__main__":
             exhaustive(n, top.bit_count(), top, stats)
     exhaustive(4, 2, 5, stats)
     print("Exhaustive", dict(stats))
+    print("Saturated prices", saturation(), "Boolean quadratics by weight", quadratic_boolean())
     for m in range(1, 10):
         selector(m)
     print("Full-dimension indicators through m = 9")

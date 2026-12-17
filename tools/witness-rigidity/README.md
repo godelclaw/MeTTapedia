@@ -4,6 +4,21 @@ Fix a nonzero polynomial function on the Boolean cube, with multilinear degree a
 
 **The first two gaps.** Either ρ = 1, ρ = 5/4, or ρ ≥ 21/16. Both thresholds are sharp even for a single equation modulo three. On four bits the equation with sum zero has five solutions. On six bits the equation with sum one has 21 solutions. Both equations have indicator degree at most two.
 
+## A route through the results
+
+| Question | Principal result | Lean entry point |
+| --- | --- | --- |
+| [Which ternary indicators attain five quarters?](#classification-over-the-field-of-three-elements) | Four or five checked labels, with signed copies and pins | `Indicator.second_iff` |
+| [How much can a witness be compressed?](#sharp-stability-all-the-way-up-to-twice-minimum) | At weight (2−δ)M, an affine decoder needs at most 1 + log₂(1/δ) extra coordinates. Signed examples attain every step from rank two onward. | `Filtration.rank_weight` |
+| [What survives at three halves?](#what-survives-at-exactly-three-halves) | Up to 24 parallel cubes. Two quadratic equations suffice and can be necessary. | `DegreeLE.parallel_cubes` |
+| [Can every independent bias be evaluated?](#weighted-inference-throughout-the-open-seven-quarters-interval) | Linear-size semiring circuits for ternary supports below seven quarters after compilation | `Syndrome.degree_inference` |
+| [Which coefficients suffice?](#every-integer-budget) | A unique least fixed set for each budget, given one leading term | `LocalMoments.least_all` |
+| [Which weight layers force polynomial identities?](#polynomial-closure-of-arbitrary-unions-of-hamming-layers) | An algorithm in every prime characteristic, including boundary layers | `LayerClosure.correct` |
+| [What does a formula expose?](#sharp-costs-for-observing-every-subfunction) | Sharp control, multiplicity and restriction bounds for read-once blocks | `SharpBand`, `CollisionGap`, `BlockRank` modules |
+| [Which named constraints must be retained?](#priority-order-deletions-and-weighted-solutions) | Least summaries preserving the first k failures, with sharp rank bounds | `PrioritySharp`, `SevenMaximum` modules |
+
+The [finite checks](#independent-finite-checks) and [reproduction commands](#reproduction) are at the end. The query and circuit bounds specify an access model. They do not imply a separation of general complexity classes.
+
 ## How to read the proof
 
 Import `Mettapedia.Combinatorics.WitnessRigidity.Spectrum`. In that namespace's parent, `DegreeLE.second_gap` gives the field-independent statement and `system_second_gap` specializes it to affine systems over the ternary field. `second_attained` and `third_attained` check the two examples. All comparisons of weights are in the natural numbers.
@@ -1181,6 +1196,38 @@ For necessity over the ternary field, split the face X(T) = 1 into its two parit
 
 On 2m+1 bits, m ≥ 1, use a selector bit to demand that either the left m bits are all one or the right m bits are all one, according to its value. This Boolean indicator has exact degree m+1 and weight 2M. Its support contains an edge along **every** direction, hence has full affine dimension. Even an arbitrary encoding followed by affine decoding needs 2m+1 ternary scalars. See `full_dimension_indicator` and `Filtration.readings_upper`. The same set is a disjoint union of two simple cubes. The obstruction is specific to the form of decoding.
 
+## Every integer budget
+
+The previous table extends to **all** budgets. Write 2ᵏM ≤ B < 2ᵏ⁺¹M with k ≥ 1. Read the full coefficient layers from d through d−k, excluding the supplied entry D. Of the terms T of degree d−k−1 read exactly those for which
+
+    B ≥ (2ᵏ + 1)M − M/2ᵇ + ε,     b = |T ∖ D|.
+
+Here ε is one if k = 1 and b = m ≥ 3, and zero otherwise. Ignore negative degrees. Below M the promise is empty. The Python functions `probes` and `size` implement the full schedule.
+
+In Lean `LocalMoments.least_all D B` proves that this is the unique least fixed set. Apply `.support` or `.signed` to test any proposed query family by set inclusion. Sufficiency is for arbitrary nonzero leading values and necessity already holds at one.
+
+### Why there is a threshold
+
+Take two admissible tables agreeing in the full layers, with difference of weight W. If they differ, some term on the next layer differs, since the following distance is 2ᵏ⁺²M > 2B. Take such a term minimizing b. After the parity change, the order bound gives W ≥ 2ᵏ⁺¹M. The earlier local moment argument gives at least L = 2ᵏ⁺ᵇ⁺¹ hits of the difference in each changed cell. Each unchanged cell still costs at least two points across the two supports. Thus
+
+    2B ≥ W + 2(M − W/L) ≥ 2ᵏ⁺¹M + 2M − 2M/2ᵇ.
+
+This part works over any field. See `first_change` and `Window.price`.
+
+Over F₃, pure deletions are forced by the parity pair. With b positive, an unused pivot site allows the same two polynomials as in the one-free-input construction above. Their weights are exactly (2ᵏ + 1)M − M/2ᵇ. With b = m ≤ 2 use the tilted sum, repeating the inserted site when m = 1. In all cases the pair X(D) − i X(T), X(D) + (1−i) X(T) works at (2ᵏ + 1)M.
+
+### When the last unit matters
+
+Now b = m ≥ 3 and the two faces meet only at the all-ones word. To remove the last unit, put a Boolean function q on the m+k+1 removed bits. It must take value zero on the all-ones word and accept exactly half the words less one. For k ≥ 2 a cubic suffices. Use one selector and a ternary sum of signed bits on the others. Two residue classes have counts differing by one. Orient the sum to put the all-ones word outside the smaller class. Select the smaller class on selector one and the complement of the larger on selector zero. The residue checks are quadratic. Then X(D) + X(T)q and X(D) + X(T)(q−1) split the T face evenly, since X(D) supplies the missing corner. See `off_by_one` and `cubic_pair`.
+
+For k = 1 a different construction cannot win that unit either. At B = 3M−1 the bounds force one changed pivot cell. It has disjoint sets of 2M points on each side. All other cells are common singletons. The twisted difference is a minimum word of order m+2. Its projection onto a pivot of that size gives a bijection with the cube and alternating mass. Correct one side of the changed cell by subtracting its mass at the affine prediction from the other cells. The corrected table has order m. Project, undo parity and normalize. This gives a quadratic agreeing with a half-cube indicator except at one point where the value changes. It is Boolean everywhere, since q(q−1) has degree at most four on m+2 ≥ 5 bits and cannot have a single hit.
+
+But a Boolean quadratic on four or more bits cannot have weight half plus or minus one. Split off a bit, calling the restrictions u and v. The difference is affine, so either the restrictions coincide or they disagree on at least half the smaller cube. The counts of common zeros and common ones must differ by one. The two sets are supports of the quadratics
+
+    1 − (u−v)² ± (1−u−v).
+
+Each nonempty set has at least one quarter of the smaller cube. If both are nonempty and the restrictions differ, both sets must have exactly that size. If either is empty the other would be a singleton, also impossible. Coincident restrictions give even weight. See `agree_gap`, `half_partition` and `Window.below_three`.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1241,7 +1288,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_probe_optimal.py` independently transforms the two truth tables for each of 792 single-coefficient separations through eight bits, with D the first d bits by symmetry. It checks every exchange, both weights and all three randomized outcomes.
 * `python3 -B check_rank_scale.py` checks 107,389 choices of a four-bit support and order, including 21 maximal-dimension cases requiring bisection. Direct moment matrices test all 1,804 leading terms of the 469 quadratic orbit representatives, plus 350 unrestricted random tables through nine bits. The 33 exchange shapes reach equality through rank 12.
 * `python3 -B check_probe_budget.py` compares affine dimensions and all point values at 151 pivots of qualifying four-bit quadratic representatives for radius three, plus 30 shifted exchanges with signed copies through rank six. With d = 10, m = 12 and r = 4 the reference count forces 133,320 probes, the least affine set has 133,990, and the signed decoder uses 621 additional entries on the rank-four example. The radius-two test above also exercises the shared elimination routine.
-* `python3 -B check_probe_schedule.py` checks the schedule and independent truth-table transforms of 2,259 single-coefficient adversaries for 1,133 budgets through eight bits. It also checks uniqueness on 63,556 signed tables with leading value one, across all pivots through three bits and one four-bit quadratic pivot. The selector examples have full affine dimension through m = 9. `probe_schedule.py` enumerates the fixed indices and computes their exact number.
+* `python3 -B check_probe_schedule.py` checks all 3,129 admissible integer budgets up to the cube size through eight bits, and truth-table transforms of 2,259 single-coefficient adversaries. It checks uniqueness on 63,556 signed tables with leading value one, across all pivots through three bits and one four-bit quadratic pivot. It checks twelve last-class prices through fifteen bits, exhausts 177,147 four-bit quadratics, and verifies the selector dimension through m = 9.
 
 ## Context and attribution
 
@@ -1254,7 +1301,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.TwoFaces
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.AllProbes
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```

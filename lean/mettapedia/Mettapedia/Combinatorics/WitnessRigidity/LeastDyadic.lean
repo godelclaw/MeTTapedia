@@ -19,9 +19,10 @@ variable {D : Finset ι} {a b : ℕ}
 variable {r : ℕ}
 variable {B : ℕ}
 
-theorem shifted_pair (lt : T.card < D.card) (out : ¬T ⊆ D)
-    (room : D.card ≤ T.card + k) :
-    Separates D T (2^(Dᶜ.card+k)) := by
+theorem shifted_price (lt : T.card < D.card) (out : ¬T ⊆ D)
+    (room : D.card ≤ T.card + k + 1)
+    (bound : 2^Dᶜ.card + 2^(Dᶜ.card+k) ≤ B) :
+    Separates D T B := by
   obtain ⟨i,hi⟩ := sdiff_nonempty.mpr (show ¬D ⊆ T from
     fun h => lt.not_ge (card_le_card h))
   have nt := (mem_sdiff.mp hi).2
@@ -37,14 +38,11 @@ theorem shifted_pair (lt : T.card < D.card) (out : ¬T ⊆ D)
   have h := swap_volume (insert i T) T
   rw [union_eq_left.mpr (subset_insert ..)] at h
   have v := twice_compl nt
-  have e : (insert i T)ᶜ.card + 1 ≤ Dᶜ.card + k := by
+  have e : (insert i T)ᶜ.card ≤ Dᶜ.card + k := by
     have := card_le_univ D
     rw [card_compl,card_compl,card_insert_of_notMem nt]
     omega
   have p := Nat.pow_le_pow_right (by decide : 0 < 2) e
-  have q := Nat.pow_le_pow_right (by decide : 0 < 2)
-    (show Dᶜ.card+1 ≤ Dᶜ.card+k by omega)
-  rw [pow_succ] at p q
   rw [monomial_weight,monomial_weight] at a
   rw [monomial_weight] at b
   have miss := missing (D := D) (T := T) rfl (card_pos.mpr ⟨i,hi⟩)
@@ -59,6 +57,15 @@ theorem shifted_pair (lt : T.card < D.card) (out : ¬T ⊆ D)
     mem_filter.mpr ⟨mem_univ _,by simp [g,swapped,monomial,miss,insert_subset_iff,nt]⟩
   rw [← eq] at m
   exact (mem_filter.mp m).2 (by simp [f,monomial,miss,insert_subset_iff,nt])
+
+theorem shifted_pair (lt : T.card < D.card) (out : ¬T ⊆ D)
+    (room : D.card ≤ T.card + k) :
+    Separates D T (2^(Dᶜ.card+k)) := by
+  apply shifted_price (k := k-1) lt out (by omega)
+  have := Nat.pow_le_pow_right (by decide : 0 < 2)
+    (show Dᶜ.card ≤ Dᶜ.card+(k-1) by omega)
+  rw [show Dᶜ.card+k = Dᶜ.card+(k-1)+1 by omega,pow_succ]
+  omega
 
 theorem top_pair (ne : T ≠ D) (eq : T.card = D.card) (pos : 1 ≤ k) :
     Separates D T (2^(Dᶜ.card+k)) := by

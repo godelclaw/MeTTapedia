@@ -28,13 +28,14 @@ def rows(n, d, bound):
             yield i, i
             yield i, i-1
         return
-    if bound & (bound-1):
-        raise ValueError("above twice minimum use a power-of-two budget")
     k = bound.bit_length()-1-m
     for i in range(1, d+1):
         for j in range(max(0, i-k), min(i, m)+1):
             yield i, j
-    yield k+1, 0
+    for b in range(min(m, d-k-1)+1):
+        exception = k == 1 and b == m and m >= 3
+        if bound >= (base << k) + base - (base >> b) + int(exception):
+            yield k+1+b, b
 
 
 def size(n, d, bound):

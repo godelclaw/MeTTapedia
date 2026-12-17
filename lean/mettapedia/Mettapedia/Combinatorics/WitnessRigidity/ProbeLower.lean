@@ -54,14 +54,14 @@ theorem line_bound (na : i ∉ A) (sz : T.card = A.card)
   have pos : 0 < 2^(insert i A)ᶜ.card := by positivity
   linarith [congrArg (2^r * ·) h,congrArg (2^r * ·) a]
 
-theorem line_pair (na : i ∉ A) (nt : i ∉ T) (sz : T.card = A.card)
-    (large : 2 ≤ (T \ A).card) (le : (T \ A).card + 1 ≤ r)
-    (floor : FloorBound (insert i A)ᶜ.card B r)
-    (room : (A ∪ T)ᶜ.card ≥ 2 ∨ (T \ A).card = 2) :
+theorem oriented_pair (na : i ∉ A) (nt : i ∉ T) (sz : T.card ≤ A.card)
+    (large : 1 ≤ (T \ A).card)
+    (bound : ∀ n : ℕ, 2 * n + 2^(A ∪ T)ᶜ.card = 2^Aᶜ.card + 2^Tᶜ.card → n ≤ B)
+    (room : (A ∪ T)ᶜ.card ≥ 2 ∨ (T \ A).card ≤ 2) :
     Separates (insert i A) T B := by
   have miss : ¬ A ⊆ T := by
     intro sub
-    have := eq_of_subset_of_card_le sub sz.le
+    have := eq_of_subset_of_card_le sub sz
     subst T
     simp at large
   have ntD : T ≠ insert i A := fun u => nt (u.symm ▸ mem_insert_self ..)
@@ -87,15 +87,15 @@ theorem line_pair (na : i ∉ A) (nt : i ∉ T) (sz : T.card = A.card)
       (e : ∀ S, T ≠ S → coefficient f S = coefficient g S) :
       Separates (insert i A) T B := by
     have lead' := (e _ ntD).symm.trans lead
-    refine ⟨f,g,⟨c.degree,lead,line_bound na sz le floor p.1⟩,
-      ⟨d.degree,lead',line_bound na sz le floor p.2⟩,?_,e⟩
+    refine ⟨f,g,⟨c.degree,lead,bound _ p.1⟩,
+      ⟨d.degree,lead',bound _ p.2⟩,?_,e⟩
     intro eq
     have m : T ∈ models g := mem_filter.mpr ⟨mem_univ _,live⟩
     rw [← eq] at m
     exact (mem_filter.mp m).2 zero
   have ca := term (S := A) (by omega)
   have ct := term (S := T) (by omega)
-  have ci := term (S := insert i T) (by rw [card_insert_of_notMem nt,sz])
+  have ci := term (S := insert i T) (by rw [card_insert_of_notMem nt]; omega)
   have cj (j : ι) := term (card_insert_le j A)
   rcases room with big|two
   · have extra := Finset.exists_mem_ne (s := (A ∪ T)ᶜ) (by omega : 1 < (A ∪ T)ᶜ.card) i
@@ -107,7 +107,12 @@ theorem line_pair (na : i ∉ A) (nt : i ∉ T) (sz : T.card = A.card)
     · simp [move,coefficient_sub,coefficient_add,coefficient_monomial,side j nj,no,off]
     intro S ne
     simp [coefficient_add,coefficient_monomial,ne]
-  obtain ⟨j,l,_,e⟩ := card_eq_two.mp two
+  obtain ⟨j,l,e⟩ : ∃ j l, T \ A = {j,l} := by
+    rcases (show (T \ A).card = 1 ∨ (T \ A).card = 2 by omega) with a|a
+    · obtain ⟨j,e⟩ := card_eq_one.mp a
+      exact ⟨j,j,by simpa using e⟩
+    obtain ⟨j,l,_,e⟩ := card_eq_two.mp a
+    exact ⟨j,l,e⟩
   have nj : j ≠ i := fun t => nt (t ▸ (mem_sdiff.mp (show j ∈ T \ A by rw [e]; simp)).1)
   have nl : l ≠ i := fun t => nt (t ▸ (mem_sdiff.mp (show l ∈ T \ A by rw [e]; simp)).1)
   have c := ((((cj i).add (cj j)).add (cj l)).sub ca).add ci
@@ -116,6 +121,13 @@ theorem line_pair (na : i ∉ A) (nt : i ∉ T) (sz : T.card = A.card)
   · simp [tilt,coefficient_sub,coefficient_add,coefficient_monomial,side j nj,side l nl,no,off]
   intro S ne
   simp [coefficient_sub,coefficient_monomial,ne]
+
+theorem line_pair (na : i ∉ A) (nt : i ∉ T) (sz : T.card = A.card)
+    (large : 2 ≤ (T \ A).card) (le : (T \ A).card + 1 ≤ r)
+    (floor : FloorBound (insert i A)ᶜ.card B r)
+    (room : (A ∪ T)ᶜ.card ≥ 2 ∨ (T \ A).card = 2) :
+    Separates (insert i A) T B :=
+  oriented_pair na nt sz.le (by omega) (fun _ h => line_bound na sz le floor h) (by omega)
 
 theorem late_pair (sz : D.card = T.card + 1) (big : 3 ≤ (D \ T).card)
     (le : (D \ T).card ≤ r) (floor : FloorBound Dᶜ.card B r)
