@@ -1,6 +1,6 @@
 # Witness sets near minimum support
 
-[How many bits describe a witness?](Rigidity.pdf) is an 18-page guide to the main arguments, worked examples and open questions. The [Typst source](Rigidity.typ) links to the proof and experiment revision used for the report.
+[How many bits describe a witness?](Rigidity.pdf) is a 19-page guide to the main arguments, worked examples and open questions. The [Typst source](Rigidity.typ) links to the proof and experiment revision used for the report.
 
 A separate [computer-assisted proof for seven-site parity](signed-faces) excludes every signed sum of at most 35 faces at rational shifts outside {−3,−1,1,3}. It includes the 50 six-site orbit representatives with coefficients, an alternative incidence proof checked in Lean from the projection conditions, and instructions for independent checks.
 

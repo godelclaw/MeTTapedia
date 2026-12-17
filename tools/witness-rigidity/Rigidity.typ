@@ -13,7 +13,7 @@
 #let note(t) = block(width:100%,above:8pt,below:8pt,inset:(x:11pt,y:9pt),stroke:(left:2.4pt+sea),fill:wash, t)
 #let key(t) = block(above:9pt,below:5pt,text(font:face,size:9pt,fill:slate,t))
 #let ref(a,b) = text(fill:sea,link(a,underline(stroke:.4pt + sea,offset:1.6pt,b)))
-#let repo = "https://github.com/godelclaw/MeTTapedia/tree/8711025fa12c3c17925164c530ad5b13a9c205fd/"
+#let repo = "https://github.com/godelclaw/MeTTapedia/tree/7847cee74d625618e973a0b5d0271fba067cfef5/"
 #let topic = repo+"tools/witness-rigidity"
 #let module(name) = ref(repo.replace("/tree/", "/blob/")+"lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/"+name+".lean",raw(name))
 #let claim(t) = text(font:face,weight:800,fill:sea,t)
@@ -49,12 +49,12 @@ Take five independent fair bits. Accept when the sum of the first four equals on
 The last two columns give conditional acceptance probabilities. Only the first rule lets us flip the fifth bit without ever changing the answer. This rules out describing every extremizer by one four-bit check. Both shapes are necessary. Under a degree bound, these two shapes turn out to be sufficient.
 
 #sec[The extension question]
-#ref("https://arxiv.org/pdf/2301.12987#page=4")[Michael Timothy Bennett] measures weakness by the size of an extension. #ref("https://arxiv.org/abs/2510.08814")[Ben Goertzel] asks how much information an observer can recover about witnesses in a proposed approach to P versus NP. Here the observation is a partial assignment. Its extension is the set of compatible witnesses. We retain the whole family of extensions. On page 8, this lets us detect when counting them changes a probability.
+#ref("https://arxiv.org/pdf/2301.12987#page=4")[Michael Timothy Bennett] measures weakness by the size of an extension. #ref("https://arxiv.org/abs/2510.08814")[Ben Goertzel] asks how much information an observer can recover about witnesses in a proposed approach to P versus NP. Here the observation is a partial assignment. Its extension is the set of compatible witnesses. We retain the whole family of extensions. On page 9, this lets us detect when counting them changes a probability.
 
 #note[
 #claim[Main result.] Let a nonzero ternary multilinear polynomial of degree $d$ on $n$ Boolean inputs be nonzero on $w$ words. Put $m=n-d$ and $M=2^m$. If $w=(2-delta)M$ with $delta>0$, then every witness is recovered by affine formulas from at most
 $ m + 1 + floor(log_2(1/delta)) $
-of its physical bits. The extra-bit bound is sharp for signed tables. At $w=2M$ even a Boolean indicator can force every input bit to be retained.
+of its physical bits. Signed examples attain every step from two extra bits onward. At $w=2M$ even a Boolean indicator can force every input bit to be retained.
 ]
 
 For example, take $m=40$ and $w=(3 M) slash 2$. The ambient dimension can be arbitrarily large. A suitable choice of 42 bits suffices to reconstruct every accepted word, even if some of the unused input bits are essential to the definition of the predicate.
@@ -62,7 +62,7 @@ For example, take $m=40$ and $w=(3 M) slash 2$. The ambient dimension can be arb
 The proof turns local extension counts into global dimension bounds. A second result identifies exactly when a pattern of signed masses can come from an indicator after an affine change of coordinates. Both results give concrete tests for proposed representations.
 
 #sec[How to read this report]
-Pages 2–6 develop the proofs and separate signed from Boolean examples. Pages 7–10 cover inference and observation costs. Pages 11–14 give applications to constraints, polynomial closure and formulas. Pages 15–18 discuss lower bounds, a seven-site parity calculation for OpenGoat, and verification. The principal mathematical statements have Lean proofs. Circuit sizes are arithmetic cost analyses. Finite tests are identified separately.
+Pages 2–7 develop the proofs and separate signed from Boolean examples. Pages 8–11 cover inference and observation costs. Pages 12–15 give applications to constraints, polynomial closure and formulas. Pages 16–19 discuss lower bounds, a seven-site parity calculation for OpenGoat, and verification. The principal mathematical statements have Lean proofs. Circuit sizes are arithmetic cost analyses. Finite tests are identified separately.
 
 #key[This work establishes structural and model-specific bounds. P versus NP remains outside the conclusions.]
 
@@ -87,7 +87,7 @@ $ M/2 <= "residual weight" <= 2(w-M). $
 If all residuals vanish, every cell is a singleton. This proves the first gap.
 
 #sec[Why the next gap is larger]
-Below $(21 M)/16$ the first gap forces every nonzero residual to have minimum weight $M/2$. It must meet a double, since larger cells contribute at most $3 (w-M) slash 2$. Pair the residual with its own bit and project. The resulting covariance is nonzero on that double. Order $m-2$ requires at least $M/4$ active cells, each using two hits. This exhausts the residual budget. On these cells the two hits exhaust the cell as well. Two active residuals must meet, and their mixed covariance synchronizes all their doubles. Every nonsingleton has a varying bit. Hence there are exactly $M/4$ doubles.
+For $M<w<(21 M)/16$ the first gap forces every nonzero residual to have minimum weight $M/2$. It must meet a double, since larger cells contribute at most $3 (w-M) slash 2$. Pair the residual with its own bit and project. The resulting covariance is nonzero on that double. Order $m-2$ requires at least $M/4$ active cells, each using two hits. This exhausts the residual budget. On these cells the two hits exhaust the cell as well. Two active residuals must meet, and their mixed covariance synchronizes all their doubles. Every nonsingleton has a varying bit. Hence there are exactly $M/4$ doubles.
 
 #sec[Where the argument comes from]
 The ordinary minimum is a special case of a finite-grid nonvanishing bound. In the linked OpenGoat discussion, anItalianGeek treated the ternary gap and TheLarkInn used a first-moment residual over every field. The next step here is to reuse the first gap on the residual itself, then compare second moments across different readings. No division by two enters either gap.
@@ -214,6 +214,34 @@ The dimension condition is sharp. For two blocks of size two, let $a,b$ count th
 #key[Lean  ·  #module("SignGraph")  /  #module("ConnectedSigns")  /  #module("PuncturedDegree")  /  #module("PuncturedCopies")]
 
 #pagebreak()
+#head[Four witnesses can settle the sign question]
+#note[
+#claim[Sharp density threshold.] Suppose $K$ has characteristic different from two and more than $11/16$ of the words are witnesses. Then a sign pattern is realizable precisely when every four witnesses with bitwise XOR zero have an even number of negative signs. One failing quadruple rules out every affine recoding.
+]
+
+#sec[Why the coefficient field disappears]
+For a legal affine reading $h$, the support of $h(h-1)$ consists of its errors, the words where its value ceases to be Boolean. This set has density below $5/16$. The first gap for degree two forces density at most $1/4$.
+
+Call a direction active when its slope is nonzero. On a square with both directions active at least one vertex is an error. Indeed, four good vertices would require parallel edges to toggle in opposite senses, contradicting their identical nonzero slope. By averaging, every such square therefore has #emph[exactly one] error.
+
+At a good vertex subtract the parity of the active inputs from the output bit, modulo two. This difference is constant along good edges. Choose an active direction $i$ and group vertices in pairs along $i$. Use the difference at either good endpoint of a pair. An active move in another direction always has a good edge joining the two pairs. An inactive move leaves both values unchanged. Thus the difference is constant across the cube. With at most one active direction the conclusion is immediate.
+
+Every legal reading is therefore binary affine on the witnesses, and so is any realizable sign column. The converse follows by keeping or duplicating each bit and adjusting the constant with a pin.
+
+#sec[Why four suffice]
+For a binary affine column, equal displacements give equal differences. Conversely suppose the four-word test holds. The difference on any witness pair then depends only on the XOR of its endpoints. Any two displacements $a,b$ can be walked consecutively inside the witnesses. Indeed, the witness set and its translates by $a$ and $b$ have a common point since each has density above $2/3$. The path proves that differences add. The sign column is binary affine. The four-word test is the #ref("https://arxiv.org/pdf/2002.11667#page=2")[Freiman homomorphism condition] on this dense set.
+
+The solver reads one edge per direction. A wrong difference can be split along a two-step path until two pairs with equal displacement disagree. Tests on all 2,517 four-bit supports above the cutoff returned 80,693 realizations and 51,043 four-word certificates across the tested sign patterns.
+
+#sec[Where the shortcut fails]
+Take $g(x)=|x| mod 3$ on four bits. Its eleven witnesses have weights one, two or four, and $g-1$ is a legal reading of the negative sign. Yet $1111,1100,0010,0001$ have XOR zero and exactly one negative sign. At equality the four-word shortcut would reject a realizable table.
+
+#sec[Two pieces can force a missing sign]
+On any affine cube with more than $3/4$ witnesses, every legal reading remains Boolean everywhere by the degree-two minimum. For a realizable sign column, extend each reading in its binary sum by the bit indicating a nonzero value. The sum is affine on every such cube. A binary affine guess matching live signs on more than half of #emph[all] parameter words is therefore forced throughout its cube. Predictions must agree even if every point where the cubes intersect is missing. The two punctured pairs on page 6 show why $3/4$ itself fails.
+
+#key[Lean  ·  #module("DenseReadings")  /  #module("FourSigns")  /  #module("DenseSigns")  ·  #ref(topic.replace("/tree/","/blob/")+"/sign_code.py")[Constructive solver]]
+
+#pagebreak()
 #head[From extension sets to weighted inference]
 Give position $i$ two weights $w_i (0), w_i (1)$ in a commutative semiring. The weight of a word is their product and the mass of a set is the sum of its word weights. For independent biases $p_i$, use $(1-p_i,p_i)$. A fixed observation sets the incompatible weight to zero. Dividing by a positive evidence mass gives a conditional probability. In the zero-mass case a posterior has no probabilistic meaning.
 
@@ -245,7 +273,7 @@ The Lean development proves the decompositions and the counting identities. The 
 
 #pagebreak()
 #head[When does counting witnesses change the answer?]
-A world is an assignment to the pivot. Each world $y$ has a positive number $k(y)$ of extensions. Give the world one vote or give each of its witnesses a vote. In either case multiply by the world's prior weight. Can this choice change the probability of a Boolean query $q(y)$?
+For a ternary table as on page 4, call an assignment to the pivot a world. Each world $y$ has a positive number $k(y)$ of extensions. Give the world one vote or give each of its witnesses a vote. In either case multiply by the world's prior weight. Can this choice change the probability of a Boolean query $q(y)$?
 
 #note[
 #claim[Two fair coins suffice below three halves.] If the answers ever differ for independent priors on the pivot, fix all but one or two of the pivot bits and make the rest fair. Some such test changes the probability by exactly $1 slash 6$ or $1 slash 20$.
@@ -385,7 +413,7 @@ The executable Lean solver and an independent truth-table elimination agreed on 
 
 #pagebreak()
 #head[What a read-once formula can expose]
-Keep $c$ leaves of a binary AND/OR tree as a distinguished block. Assign the other $n$ variables and observe the resulting Boolean function on the block. Each distinct function has a fibre of outside assignments producing it. The #ref("https://opengoat.com/c/pnp/t/782a146ba5721e332e9f5c584f51e03604e2fa309eca9459f665410c782e2e7c")[Nečiporuk block bound] is $2^c+1$. Here we ask when every outcome is attainable under additional restrictions.
+Keep $c>=2$ leaves of a binary AND/OR tree as a distinguished block. Assign the other $n$ variables and observe the resulting Boolean function on the block. Each distinct function has a fibre of outside assignments producing it. The #ref("https://opengoat.com/c/pnp/t/782a146ba5721e332e9f5c584f51e03604e2fa309eca9459f665410c782e2e7c")[Nečiporuk block bound] is $2^c+1$. Here we ask when every outcome is attainable under additional restrictions.
 
 #sec[How expensive is a single layer?]
 Give every leaf its own variable with either polarity. Count the raw outside ones before negation. Some tree reaches the full bound inside some interval of weights $k,...,k+w$ exactly when
@@ -461,7 +489,7 @@ Single exchanges read off the copy blocks. In the membership model, the all-ones
 #sec[What is still needed for a general lower bound]
 An argument about arbitrary algorithms would need to simulate the target computations by the permitted observations with a controlled cost. It must account for preprocessing, discovering a pivot, adaptive choices, shared intermediate results and outputs assembled across many observations. For an average-case claim it would also need a distributional argument that survives these transformations.
 
-The sharp cut example on page 9 is a test of such a simulation. An ordering chosen by the algorithm can bring exponential width down to six. Any claim that charges the bad cut to every algorithm must explain why the good order is unavailable. The same issue arises for local versus joint readings.
+The sharp cut example on page 10 is a test of such a simulation. An ordering chosen by the algorithm can bring exponential width down to six. Any claim that charges the bad cut to every algorithm must explain why the good order is unavailable. The same issue arises for local versus joint readings.
 
 #key[Lean  ·  #module("ObservationDegree")  /  #module("ObservationDual")  /  #module("ObservationTensor")  /  #module("OneBias")]
 
@@ -495,7 +523,7 @@ With 35 words each site must have frequencies 12, 12, 11. The two length-23 dele
 
 #pagebreak()
 #head[The same obstruction by counting twice]
-The 50 six-site representatives on page 16 let us finish with a count that avoids every pair comparison. Call a deletion #emph[tight] if it leaves 23 words. A projection collision would give a shorter representation, so the resulting set belongs to the six-site catalogue. The width of a word is its number of nonzero symbols.
+The 50 six-site representatives on page 17 let us finish with a count that avoids every pair comparison. Call a deletion #emph[tight] if it leaves 23 words. A projection collision would give a shorter representation, so the resulting set belongs to the six-site catalogue. The width of a word is its number of nonzero symbols.
 
 #gridtab((1.1fr,.9fr,.9fr,1.3fr),
  cap[Six-site orbits],cap[Width 6],cap[Width 3],cap[Width 4 or 5],
@@ -540,9 +568,9 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
 This rebuilds the audited sources in isolation, checks named declarations against an axiom allowlist of propositional extensionality, classical choice and quotient soundness, and invokes a fresh kernel replay. The first gap also has a standalone export for the #ref("https://opengoat.com/c/pnp/t/96314042c9e2aab61a32c6fe84261a1b03228a0f87b6e612ff97993d0d3156a9")[OpenGoat certificate statement]. That task already had a verified proof by hansontang.
 
-The main theory has 412 proof modules and 47 audit files with 2,368 named checks on 2,367 distinct declarations. The scan in `AllAxioms.lean` checks all 8,842 constant entries in those 412 modules, including generated declarations. The incidence argument on page 17 has a separate Lean file and fresh kernel replay.
+The main theory has 415 proof modules and 48 audit files with 2,386 named checks on 2,385 distinct declarations. The scan in `AllAxioms.lean` checks all 8,936 constant entries in those 415 modules, including generated declarations. The incidence argument on page 18 has a separate Lean file and fresh kernel replay.
 
-The 44 Python checks recompute small instances by independent methods. On 6,650 nonzero signed ternary tables through three bits, 3,154 worked with pins and copies, 144 needed extra affine readings, and 3,352 admitted no realization. On four-bit quadratics of weight seven, 2,160 of 2,800 tables up to scale had an obstruction. The general theorems do not depend on these counts.
+The 45 Python checks recompute small instances by independent methods. On 6,650 nonzero signed ternary tables through three bits, 3,154 worked with pins and copies, 144 needed extra affine readings, and 3,352 admitted no realization. On four-bit quadratics of weight seven, 2,160 of 2,800 tables up to scale had an obstruction. The general theorems do not depend on these counts.
 
 #sec[Three questions left open]
 Can Boolean indicators attain every higher step of the affine dimension bound with a different support? Does efficient weighted inference extend above seven quarters under a useful structural promise? For even numbers of copies greater than two, what is the least one-sided error with one fewer quadratic equation?
