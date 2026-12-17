@@ -179,3 +179,7 @@ Run `python3 -B shared.py` here for independent checks. It tests every input and
 ## Independent increments and sparse masks
 
 The [mask study](masks/README.md) proves that a sound half-rate system passes every valid mask of weight at most $m/288$ in an infinite family. It excludes exact half-rate for spanning, coordinate-separable baselines. The same matching construction gives binary codes for Hamming balls with bounded local reads and a linear lower bound on writer degree at fixed compression and decoder degree. A separate finite calculation classifies the 45-input optima at two ternary sites.
+
+## Extending compatible answers and accounting for shared computation
+
+The [observation bounds](access/README.md) treat adaptive membership with arbitrary shared advice, sharp response costs for polynomial readers and simultaneous agreement with access to all public bits. A graded form of Shearer's inequality combines overlapping families of observations and allows zero prices.

@@ -1,0 +1,63 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AccessExceptions
+import Mettapedia.Combinatorics.WitnessRigidity.AccessGroups
+
+open Mettapedia.Combinatorics.WitnessRigidity.Access
+
+#print axioms Complete.realize
+#print axioms Local.mono
+#print axioms Local.post
+#print axioms Local.joint
+#print axioms Local.fixed
+#print axioms Local.family
+#print axioms Local.binary
+#print axioms Local.ternary
+#print axioms complete_ball
+#print axioms bit_local
+#print axioms Costs.realize
+#print axioms Costs.extend
+#print axioms Costs.copy
+#print axioms Answered.abundant
+#print axioms Costs.weakness
+#print axioms packets_count
+#print axioms unique
+#print axioms mass
+#print axioms capacity
+#print axioms Costs.capacity
+#print axioms Costs.transcript
+#print axioms Costs.packs
+#print axioms Costs.sauer
+#print axioms score_mono
+#print axioms score_uniform
+#print axioms Costs.score
+#print axioms Packs.price
+#print axioms Packs.abundant
+#print axioms Packs.threshold
+#print axioms Packs.scarce
+#print axioms volume_bound
+#print axioms volume_small
+#print axioms Costs.tradeoff
+#print axioms Costs.bits
+#print axioms Tree.visits_le
+#print axioms Tree.chart
+#print axioms Tree.fixed
+#print axioms lookup_local
+#print axioms writer_extends
+#print axioms adaptive
+#print axioms membership
+#print axioms index_tree
+#print axioms isolate_top
+#print axioms index_sharp
+#print axioms expansion_law
+#print axioms expand
+#print axioms charge_two
+#print axioms polynomial_chart
+#print axioms advice
+#print axioms exceptions
+#print axioms quadratic_exceptions
+#print axioms Groups.size
+#print axioms Groups.raw_size
+#print axioms Groups.value_zero
+#print axioms Groups.decoder_degree
+#print axioms Groups.all_zero
+#print axioms Groups.cheap
+#print axioms Groups.sharp
