@@ -809,6 +809,29 @@ It remains to check the eleven homogeneous orbits of density three eighths. Coor
 
 All six entries in each row are accepted. Pointwise over the field, y = a+b−c = u+v−w and x = a+c+u+w. The latter is affine since four equals one. If a valid reading vanishes at y, its values on a and c cancel, as do the values on u and w. It must vanish at x. This proves x ⇒ y without enumerating the possible extra coordinates. See `Survives.two`, `certified` and `stable_frame`.
 
+### Exact priority costs for each nonconstant predicate
+
+Fix a nonconstant P in this dichotomy. Use arbitrarily many named constraints on N variables, each one a signed substitution into P. At each assignment report the first k failures. In the first case set q = 1, in the second q = 2. The exact worst number of original names that must be retained for k ≥ 1 is
+
+| P | Unrestricted | At least one common solution |
+|---|---:|---:|
+| Affine equations | k(1+N) | kN |
+| Realizes NAND | k(1+N+binom(N,2)) | k(N+binom(N,2)) |
+
+These are maxima, with both upper bounds and attaining constructions in `Priority.maximum_dichotomy`. The two expressions agree for N below two. The strict indicator case always uses the first row (`maximum_strict`). Repetitions have different names.
+
+The proof works more generally. Suppose degree-q equations capture all violations and a single signed substitution realizes the negative clause on q variables, which forbids all ones. Then the answer is k times the number of squarefree monomials of degree at most q, omitting the constant with a satisfiability promise. In our application, two quadratic equations together with affine equations suffice in the NAND case. Every nonconstant predicate realizes the unary negative clause by switching between an accepted and a rejected input. The constant false constraint follows by pinning. For general q use `ExactDegree.maximum`.
+
+### A prescribed domain and a prescribed solution set
+
+Let D be a downward closed collection of subsets of the variables, interpreted as the positions set to one. Let E ⊆ D be downward closed too. For any family A of monomials over any field, the rank of their evaluations on D is exactly |A ∩ D|. Terms outside D vanish, and the remaining evaluation matrix contains a triangular matrix with diagonal one. The family A need not be downward closed.
+
+With certificates in their linear span, E is realizable on D exactly when each x in D outside E contains a term from A outside E. Indeed, restrict the rank bound to all subsets of x. If no such term occurs, there is no rank drop and hence no possible first failure there. Conversely, forbid every term in (A ∩ D) ∖ E. In decreasing cardinality order each forbidden term is itself a witness against the preceding terms. Taking k consecutive copies forces the full count
+
+    k |(A ∩ D) ∖ E|.
+
+This gives both the realizability criterion and the exact maximum at every realizable pair D,E. For signed instances of the predicates above take all terms up to degree q. Pinning unused arguments of the negative clause realizes every required test. See `rank_faces`, `Captures.relative` and `Clause.sharp`. Downward closure is used here for exact attainment on prescribed solution sets. The general upper bound by restriction ranks holds without it.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -857,6 +880,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_errors.py` checks the six moment certificates, all 729 unnormalized affine colorings, all 55,696 pairs of attainable two-equation histograms and the odd constructions through fifteen blocks. Eight of the histogram pairs achieve the minimum 24.
 * `python3 -B check_priority.py` compares the least summary with direct deletion on 149,796 cases, covering all ordered truth tables on three states with up to five constraints and k from zero through three. It checks 3,840 seeded block instances over four fields against explicit dual enumeration, overlapping merges and deletion counts. Another 1,020 cases test sharpness with private witnesses.
 * `python3 -B check_corners.py` enumerates affine equations, admissible readings and signed two-variable substitutions on all eleven homogeneous endpoint representatives and 58 choices of reference sign. It checks 1,136 distinct intersections of surviving holes counted separately by chart and verifies both exceptional pairs of rectangles.
+* `python3 -B check_priority_degree.py` tests all 43,008 combinations of allowed monomials and nested downward sets on three variables. Of these 19,360 are realizable. It also checks all 4,096 signed substitutions from a four-bit residue test and all 32,768 from the five-bit boundary example into three variables, giving 38 and 128 distinct relations respectively.
 
 ## Context and attribution
 
@@ -869,7 +893,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.PrioritySharp Mettapedia.Combinatorics.WitnessRigidity.CornerMinor
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.PriorityMaximum
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
