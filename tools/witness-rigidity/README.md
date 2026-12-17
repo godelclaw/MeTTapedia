@@ -228,6 +228,51 @@ Duplicate each of the five bits to obtain an indicator on ten physical bits. Its
 
 To attain the lower bound, take the color one on three positions and zero on the others. Exactly the chosen triple and its complement give false positives. A second choice avoiding this pair removes both, with affine equations enforcing the double copies. See `ConferenceSection.sharp`, `two_extra`, `best_single`, `both` and `degree_exact`. The finite geometry of twelve points related to the ternary Golay code has a classical literature, including [Havlicek on the Witt design](https://arxiv.org/abs/1210.1926). The interpolation and zero-count arguments here can be verified without using the identification with a named code.
 
+## Sharp affine recovery below seven quarters
+
+Let f be a nonzero signed ternary table of order m, M = 2ᵐ. For a polynomial apply the statement after multiplying by parity. **Whenever 4w < 7M, any prescribed pivot extends to a set of at most m+2 physical bits from which every bit is recovered by an affine formula.** The support is given by the affine reconstruction equations and one inequation of degree at most two. The projected signed masses, after a parity change on the retained bits, have degree at most the number of bits added. Every pivot cell has at most four extensions.
+
+The seven words in the mixed-characteristic example below have order two after twisting. At exactly 7M/4 they require five parameters, even allowing **arbitrary ternary values**. The first five bits work. Complementing these five bits gives five linearly independent readings modulo constants, as seen successively at A, D, E, H, C and G. This proves sharpness for indicators and signed tables. See `Pivot.seven_quarters`, `Vanishes.seven_quarters_iff`, `DegreeLE.seven_quarters`, `Seven.affine_lower` and `Seven.first_five`.
+
+### The exact parameter count at every weight
+
+Work with tables u = f·g where g is an affine reading. Two readings give the same u exactly when they agree on the support. Centering means that u sums to zero over each cell of a fixed pivot Y. Let R be the dimension of this centered subspace.
+
+* All weighted readings together have dimension 1+m+R. The constant and the m pivot readings are independent modulo centered readings, by testing the empty and singleton cells. Conversely, selecting R independent point evaluations of centered readings and interpolating adds at most R physical bits to Y, enabling affine recovery.
+* Every parametrization using s ternary scalars and an affine output map gives at most s+1 independent affine readings on the support. Therefore **m+R is optimal**, for arbitrary encoders as well as coordinate projections preserving Y. In particular R is independent of the pivot.
+
+These are `Filtration.dimension`, `minimum_parameters` and `minimum_coordinates`.
+
+### The dimension inequality behind stability
+
+Choose any subspace V of weighted centered readings with dimension r₀ ≤ 3. Every element has order at least m−1. For j = 1,2,3 let rⱼ be the dimension of the subspace with order at least m−1+j. The stronger estimate is
+
+    (r₀ + r₁ + 2r₂ + 4r₃) M ≤ 4(w − M).
+
+This is `Filtration.Family.bound`. A basis adapted to the filtration costs 1, 2, 4 or 8 per direction, depending on how much cancellation it exhibits. Just taking three independent directions proves the seven-quarters threshold.
+
+**Joint support.** Over any field, r independent tables of order at least b jointly use at least (2 − 2¹⁻ʳ)·2ᵇ points (`Carries.generalized`). This initial geometric bound is consistent with the generalized Hamming weights of [Beelen and Datta](https://arxiv.org/abs/1706.02114) for affine Cartesian codes. Here is a short way to get the inequality without enumerating monomials. Split the support into two smaller parts along any varying bit. If both restrictions are injective, apply induction at order b−1. If one loses t ≥ 1 dimensions, its image gives the bound at rank r−t and order b−1, while its kernel lives wholly on the other side at rank t and **full order** b. The surplus in the resulting inequality has sign (2ᵗ−2)(2ʳ⁻ᵗ−1) ≥ 0. At order zero use dimension alone.
+
+**High orders.** For a centered g write B(g,h) for the cell sums of f·g·h. If B(g,g) vanishes everywhere, each cell has at least one zero of g, since every nonzero ternary scalar squares to one. So the weight of f·g is at most w−M. For one direction at order m+2 this self-test vanishes and w−M ≥ 4M. For two or three directions at that order the joint support bound gives w ≥ 6M or w ≥ 7M. These pay the entire inequality whenever r₃ is positive.
+
+**Splitting the filtration.** Now r₃ = 0. Restrict on a pivot bit. Each side is again a pivot problem of order one less. Every direction lost on one branch keeps its full order on the other, gaining a level there. At a given level j ≥ 1 let aⱼ and bⱼ be the two kernel dimensions. If every level is preserved under taking pieces that still belong to V, the first branch has at least
+
+    rⱼ − aⱼ + bⱼ₋₁ − bⱼ
+
+dimensions at level j. The second branch has the exchanged bound. Add with the indicated costs. All losses cancel (`cost_split`). At the empty pivot at most w−1 independent centered readings are possible, which suffices since r₃ = 0.
+
+**Where the dimension argument needs help.** A weighted direction f·g may split into two pieces both belonging to V, each of strictly lower order. Then the kernel contributions just counted can overlap. This is a real obstruction. On four bits take signed masses +1 at words 0,4,11 and −1 at 1,6,9, with bit 0 as pivot. The sum of bits 2 and 3 gives an order-two weighted reading. Each piece has order one and is supplied by one of the two bits. The profile is (3,3,1,0) and the displayed inequality is tight.
+
+Here is how the extra cancellation pays in this case. All estimates below count excess in units of the minimum for the problem at hand.
+
+1. If B(g,g) and B(g,h) vanish and f·g is nonzero of order at least b, the excess in points is at least ¾·2ᵇ plus the number of cells with B(h,h) nonzero (`orthogonal`). Write k for the number of nonzero g values on the support in a cell. It has at least k+1 points. When B(h,h) is nonzero, equality is impossible at k = 2. Indeed the two masses are opposite, the g values coincide, and so do the h values by orthogonality. Centering forces h zero at the remaining point. Thus one may charge ⅔ of k plus the test, or ¾ of k when k ≠ 3. A minimum table has only powers of two as nonzero cell sizes, by repeated restriction. In the nonminimum case use the 5/4 gap.
+2. With both weighted directions independent of order at least b and B(g,g) = B(g,h) = 0, the excess is at least 5·2ᵇ/4 (`isotropic_pair`). A nonzero self-test of h costs at least half the minimum 2ᵇ. If it vanishes too, each of g,h,g+h,g−h has weight after multiplication by f bounded by the excess. Their weights sum to a multiple of three, so they cannot all be minimum.
+3. Suppose first that g loses order m+1 on splitting. Every test B(g,h) for h of that same order after weighting vanishes. Indeed, multiplying f·h by either affine representative of the pieces of g still gives order m, and the result vanishes on an entire branch. Thus its projection is zero by alternation. A single such g gives two units of excess. If two directions exist at this level, step 2 gives 5/2 units. These suffice since the level losing cancellation is proper.
+4. Suppose instead that g loses order m. On each branch B(g,h) has constant signed mass for every weighted h of order at least m, by the same multiplication argument. The restricted g is live and costs at least one unit there, by its self-test or its weight. A second independent direction on the branch raises this to at least 5/4. For a nonzero self-test subtract a multiple of g from h to obtain orthogonality, then use step 1 or count the two nonzero self-tests separately. For a zero self-test use step 2 or the mixed test, which requires at least three points per cell. If the second direction becomes dependent on one branch, adjust it to vanish there. It now has one more relative order on the other branch and raises that branch's bound to 3/2.
+5. In step 4, if a direction h has order m+1 after weighting, B(g,h) vanishes. A zero self-test of h costs two units. Otherwise its self-test is active everywhere, so step 1 or the two-test count gives at least 7/4 units on each branch. If there are two such directions, g itself also has that order and step 3 applies.
+
+The formal treatment of the overlapping case is in `SplitDirections`, `SplitCosts` and `ExceptionalOrders`. The filtered inequality and its application are the synthesis here. The argument does not require enumeration of small supports, a classification of cubic polynomials or a conjecture on computational hardness.
+
 ## Exact weights at fixed rank
 
 Keep n and the row rank r fixed, and vary the system and target. Let M = 2^max(n − 2r, 0). For positive rank the first three distinct **positive** numbers of solutions are
@@ -972,6 +1017,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_mixed.py` enumerates all domains reachable from the cube by intersecting homogeneous binary and ternary equations through six variables. Translation by a common solution suffices, and one violated equation per step suffices. The exact maxima for n = 0,…,6 are 0,1,2,4,5,7,9. At n = 6 there are 77,613 domains. A separate construction evaluates the actual seven-bit constraints on all their chain witnesses through n = 128.
 * `python3 -B check_block_trees.py` compares the charge rule with an independent search over available constants on every ordered branching tree through eight leaves. It also checks the two mixed examples and rectangle closure for 2,883 selections across 145 assemblies and demands through three leaves, modulo outside order and signs.
 * `python3 -B check_block_tradeoff.py` tests 55 boundary constructions through ten block leaves, with 161,304 source assignments and affine ranks in characteristics 2, 3 and 5. Splitting a guard and tying inputs with either sign gives 268 tight cases with two identifications. All 672 further ties tried where the information bound still permits equality lose outcomes.
+* `python3 -B check_filtration.py` checks all 88,573 nonzero degree-at-most-two tables on four bits up to scaling and all 32,160 weight-13 degree-at-most-two tables on five bits up to scaling. It recomputes all pivot profiles for 469 and 20 orbits under bit flips and permutations (1,804 and 136 pivots). All 19 pivots of the sharp seven-word example attain equality at rank three. The split example tests tightness with lost cancellation. The five-bit family includes cells of size four at 13/8.
 
 ## Context and attribution
 
@@ -984,7 +1030,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
