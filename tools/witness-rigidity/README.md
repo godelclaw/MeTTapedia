@@ -1047,6 +1047,28 @@ Write f for the parity twist and h for an unknown affine equation. Test the zero
 
 The probe budget counts individual squarefree coefficients. It excludes the cost of locating a nonzero leading term and of evaluating the oracle itself. The Lean results establish determination, the moment tests and the counting identities. The Python implementation of elimination and circuit construction is independently tested.
 
+## Which coefficient probes are indispensable?
+
+The answer is **every one** of the fixed probes above, even to determine only the support. In `LocalMoments.probes_iff`, a set works exactly when it contains the whole requested set. `LocalMoments.optimal` shows that distinguishing supports with leading value one and weight at most 3·2ᵐ/2 already forces the full set. Adaptive procedures need a separate analysis.
+
+Write X(T) for a squarefree monomial, M = 2ᵐ. For each requested index T the following two tables differ in exactly that one coefficient.
+
+* Delete one site from D, optionally inserting one outside site. Compare X(D) with X(D) − X(T). Both have weight M and their supports differ.
+* Exchange two sites of D for two outside sites. Use the same comparison. The overlap of the two monomials has size M/4, so the second table has weight 3M/2.
+* Delete two sites i and j and insert just one outside site. Set g = X(D) + (xᵢ+xⱼ)X(T). Compare g and g − X(T). When X(T) is one, the restrictions are the two opposite diagonals on i,j, up to sign. Off that face both equal X(D). Both have weight 3M/2.
+
+### An adaptive lower bound even for ordinary counting
+
+Restrict the inputs to the reference X(D) and just its double exchanges. They all take value one at the supplied witness D. The **exact** deterministic query cost of finding the support size in this family is
+
+    N = binom(d,2) binom(m,2).
+
+This allows adaptive inspection of any individual coefficient. The reference transcript must see every double exchange. With finite uniform coins and success at least two thirds on every input the exact worst-case depth is ⌈N/2⌉. These are `LocalMoments.exact_count`, `count_randomized` and `randomized_count`. The lower bounds apply also to the larger signed class. The matching counting upper bounds here concern the restricted family.
+
+For the randomized bound keep only seeds answering the reference correctly. On each, at most k alternatives can change the answer in k queries. Summing over the good seeds gives at least (N−k) times their number of errors across the alternatives, with the subtraction truncated at zero. At most a third of all seeds err on any given alternative. Hence k ≥ N/2. For equality partition the indices into two balanced pools. With three equally likely seeds, either guess the larger weight or search one of the two pools and answer according to whether it contains a nonzero. The general argument with separate reference and alternative errors is `QueryTree.star`.
+
+This exhibits a change at **three halves**, assuming a known leading term. Below it, the earlier adaptive method learns the entire signed table in O(dm+d) probes. Including equality forces Ω(d²m²) probes even for the count when both dimensions grow. The obstruction uses signed outputs. A Boolean indicator is a more restrictive promise.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1104,6 +1126,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_syndrome.py` enumerates all admissible affine outputs for 169 nonempty one-sum instances (3,526 readings) and 855 nonempty two-sum instances (140,052 readings). The latter run includes all five-column multisets of zero and four normalized ternary directions with every single target. The test compares the mixed derivative on every assignment, the output on every word and weighted counts with and without control trimming. It also checks 128 random predicates and both selector optima through three components.
 * `python3 -B check_affine_inference.py` tests both inference procedures on all 4,348 sparse four-bit tables up to scaling, including 89,384 admissible affine readings. It also checks 210 unrestricted random tables through five bits. A product of two affine factors on 512 inputs with two additional residue outputs uses two fixed bits and ten branches. Independent one-dimensional scans confirm its 817-bit weighted count.
 * `python3 -B check_probe_recovery.py` checks the exact query set, every point value and a weighted count for all 8,265 leading terms of the 2,361 qualifying four-bit tables up to scaling, and all 208,960 leading terms of 32,160 five-bit quadratics of weight 13 up to scaling. On 76 bits with degree 32 it recovers a product with 29,320,310,074,030 witnesses from 492,480 additional coefficients and verifies the biased count by a binomial sum.
+* `python3 -B check_probe_optimal.py` independently transforms the two truth tables for each of 792 single-coefficient separations through eight bits, with D the first d bits by symmetry. It checks every exchange, both weights and all three randomized outcomes.
 
 ## Context and attribution
 
@@ -1116,7 +1139,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ProbeRecovery
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.ProbeCount
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
