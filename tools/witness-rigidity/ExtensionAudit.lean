@@ -1,0 +1,66 @@
+import Mettapedia.Combinatorics.WitnessRigidity.WitnessProfile
+import Mettapedia.Combinatorics.WitnessRigidity.FairCorners
+
+open Mettapedia.Combinatorics.WitnessRigidity
+
+#print axioms ExtensionCount.total_split
+#print axioms ExtensionCount.Changes.low
+#print axioms ExtensionCount.Changes.high
+#print axioms ExtensionCount.Conflict.low
+#print axioms ExtensionCount.Conflict.high
+#print axioms ExtensionCount.total_same
+#print axioms ExtensionCount.error_split
+#print axioms ExtensionCount.zero
+#print axioms ExtensionCount.Minimal.swap
+#print axioms ExtensionCount.Changes.down
+#print axioms ExtensionCount.Changes.up
+#print axioms ExtensionCount.Minimal.opposite
+#print axioms ExtensionCount.Minimal.unique
+#print axioms ExtensionCount.Conflict.minimal
+#print axioms ExtensionCount.OneEdge.nonzero
+#print axioms ExtensionCount.OneEdge.agree
+#print axioms ExtensionCount.OneEdge.sum_eq
+#print axioms ExtensionCount.Minimal.error_eq
+#print axioms ExtensionCount.Minimal.witness
+#print axioms ExtensionCount.Minimal.nonzero
+#print axioms ExtensionCount.OneEdge.coeff
+#print axioms ExtensionCount.OneEdge.degree
+#print axioms ExtensionCount.Conflict.enlarge
+#print axioms ExtensionCount.fair_iff
+#print axioms ExtensionCount.Smooth.triple
+#print axioms ExtensionCount.two_diffs
+#print axioms ExtensionCount.cyclic
+#print axioms ExtensionCount.constant_mod
+#print axioms ExtensionCount.moment_step
+#print axioms ExtensionCount.moment_dvd
+#print axioms ExtensionCount.evaluate_exists
+#print axioms ExtensionCount.residue_dvd
+#print axioms ExtensionCount.projected_count
+#print axioms ExtensionCount.count_sum
+#print axioms ExtensionCount.counts_dvd
+#print axioms ExtensionCount.OneEdge.dvd
+#print axioms ExtensionCount.Minimal.error_dvd
+#print axioms ExtensionCount.OneEdge.size
+#print axioms ExtensionCount.detected
+#print axioms ExtensionCount.stable_test
+#print axioms ExtensionCount.endpoint_test
+#print axioms ExtensionCount.thin_test
+#print axioms ExtensionCount.active
+#print axioms ExtensionCount.OneEdge.sum_thin
+#print axioms ExtensionCount.OneEdge.unit
+#print axioms ExtensionCount.thin_error
+#print axioms ExtensionCount.corner_pivot
+#print axioms ExtensionCount.corner_thin
+#print axioms ExtensionCount.corner_counts
+#print axioms ExtensionCount.corner_error
+#print axioms ExtensionCount.corner_sharp
+#print axioms ExtensionCount.view_mem
+#print axioms ExtensionCount.fromCells_eq
+#print axioms ExtensionCount.quiet_iff
+#print axioms ExtensionCount.unsafe_iff
+#print axioms ExtensionCount.preserves_iff
+#print axioms ExtensionCount.cell_conflict
+#print axioms ExtensionCount.detected_unsafe
+#print axioms ExtensionCount.stable_iff
+#print axioms ExtensionCount.endpoint_iff
+#print axioms ExtensionCount.thin_iff

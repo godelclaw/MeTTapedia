@@ -1272,6 +1272,58 @@ Consequently any successful realization can now be replaced by pins and copies a
 
 `sign_code.synthesise(n, table)` takes the desired signed masses over F₃ as a dictionary from n-bit masks to nonzero values. It returns affine rows (constant first) or an inconsistent subset of the support. Set `copies_only=True` to test only the coordinate and constant columns. The implementation branches on each independent affine input row and prunes non-Boolean values on dependent rows. Thus a support of affine dimension r needs at most 2^(r+1) candidate columns. The library search can be exponential. Binary elimination is polynomial in the size of the library.
 
+## When extension counts bias a query
+
+Fix a pivot Y of m visible bits. Every visible world has at least one witness extending it. Write k(y) for the number of such extensions and let q be any Boolean query on the visible bits. Compare one vote per world with one vote per witness. The same independent bias on each visible coordinate applies in both calculations. A witness inherits its visible world's prior weight.
+
+`ExtensionCount.fromCells` passes the actual finite sets of extensions to [the witness probability theory](../witness-weights). It uses `QuantaleWeakness.bennettWeakness`, the cardinality of an extension, once per observation. Counting ordered pairs in the extension would square the count. Here the prior weights are summed over distinct witnesses.
+
+**Whenever these two answers can differ under a full-support product prior, a discrepancy can already be seen by fixing some visible bits and making the others fair and independent.** For the following table take a nonzero signed ternary table with pivot Y, M = 2ᵐ and weight w. The number of fair bits needed is bounded independently of m at any fixed ratio below two.
+
+| Condition | Fair bits sufficient to expose a discrepancy |
+| --- | ---: |
+| w = M | No discrepancy is possible |
+| w < 3M/2 | 2, sharp |
+| w ≤ 3M/2 | 4 |
+| w < (2 − 2⁻ʳ)M, r ≥ 1 | 2jr, where j is the least integer with 3ʲ ≥ 2ʳ |
+| w = 2M | All m can be necessary even for indicators |
+
+The bounds apply to a discrepancy when one exists. A face with a discrepancy conversely implies one for some strictly interior prior. It suffices to approximate every pin by a sufficiently large finite odds ratio. See `ExtensionCount.preserves_iff`, `stable_iff`, `endpoint_iff`, `thin_iff` and `twice_global`. The table limits how many bits have to stay free in a certificate. Finding the right pins may still require an exponential search in m.
+
+### Why fair coins suffice
+
+The earlier `WitnessWeights.safe_iff_quiet` says that on full support the averages agree under every independent prior precisely when no coordinate can influence both q and k. The input witnessing influence can differ between the two functions. Take a face of minimum dimension with a common influence i. Let N be its size and form the integer
+
+    E = N ∑ qk − (∑ q)(∑ k).
+
+The change in probability is E divided by N ∑ k. With no common influence, E is zero by splitting on a bit and applying induction. In the minimal conflicting face both halves along i have zero error. Each function changes on exactly **one** edge parallel to i. Indeed a changing q-edge and a changing k-edge must be opposite in every other bit. Any agreement would allow one more pin. Fixing either edge now determines the other one.
+
+Write Δq, Δk for the values at the zero end minus the values at the one end of those respective edges. Expanding E across the split gives E = Δq Δk, which is nonzero. Moreover the top multilinear coefficient of k on this face is ±Δk. See `FairTest` and `FairError`. This reasoning applies to arbitrary positive counts. The field only enters the dimension bound.
+
+### How many digits of the count matter?
+
+Retain r extra bits by affine recovery. On the projected support membership is the nonzero test on a ternary polynomial g of degree at most r. Therefore k(y) is the sum of those tests over the extra bits. If the count is between 1 and 3ʲ, a nonzero difference between two counts cannot be divisible by 3ʲ.
+
+Every integer-valued test of a degree-r ternary polynomial has multilinear degree at most 2jr modulo 3ʲ. The underlying cyclic difference bound is a special case of [Clark and Schauz, Theorem 4.7](https://arxiv.org/pdf/2201.02763#page=16). In this case two successive differences of a function on three residues yield a constant plus three times another function. After 2j+1 differences the result is zero modulo 3ʲ. To compose the test with g, add its monomials one at a time. Each new difference can require at most r more input bits. A bit left unused cancels the alternating sum. Summing over the extra bits preserves divisibility. See `cyclic`, `residue_dvd`, `counts_dvd` and `Minimal.error_dvd`.
+
+Consequently a minimal face has dimension at most 2jr. In particular at w ≤ 3M/2 we have r ≤ 2 and k ≤ 3, so one digit suffices. Ignoring higher digits in general fails. With two visible bits y and two extra bits z, the polynomial y₁y₂ + z₁z₂ has counts 1,1,1,4. The first ternary digit is constant.
+
+### Exact changes below three halves
+
+Here the counts are one or two. The doubles are the level set of an affine ternary prediction. Along a direction that changes the count, the slope is nonzero and both ends of a parallel edge cannot be doubles. At the minimal face all the unchanged edges therefore have counts one and one. The changed edge has counts one and two. Thus ∑ k = N+1 and |E| = 1. The absolute probability change is **1/6 on an edge or 1/20 on a square**.
+
+For the sharp example, require four bits to sum to zero modulo three, observe the first two bits, and ask whether both are zero. The counts in binary order are 1,1,1,2. Every edge is unbiased. The full square gives probabilities 1/4 and 1/5. Lean checks the example directly in `FairCorners`.
+
+### Failure at twice minimum
+
+Use one selector to require either all m visible bits or all m hidden bits to be one. This indicator has degree m+1 on 2m+1 bits, and 2M witnesses. Each visible world has one witness except the all-ones world, which has M+1. The query singles out the all-zero world. On every proper face the query or the count is constant. On the full cube the probability changes from 1/M to 1/(2M). This proves the claimed obstruction in all positive dimensions.
+
+For the signed difference of two disjoint m-site monomials with m ≥ 2, the exceptional count is M−1 and the weight is 2M−2. Again every bit must be left free. Thus linear growth in r is necessary along the sharp dimension steps. Whether the quadratic upper bound in r can be improved remains open here. See `OppositeCorners`.
+
+### Finding a smallest certificate
+
+`fair_faces.smallest(answer, counts)` returns a minimum-dimensional face or `None` if every product prior is safe. For each coordinate, mark the parallel edges where the query changes and run a multi-source breadth-first search in the cube of these edge positions. Stop at an edge where the count changes. Two edges at distance h fit in a face of dimension h+1, and every conflict arises this way. The minimum over all directions gives a face to which the proof applies. This costs O(m² 2ᵐ) mask operations on the explicit tables and O(2ᵐ) storage. `interior` replaces its pins by finite odds and verifies the sign of the change with exact rational arithmetic.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -1335,6 +1387,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_probe_schedule.py` checks all 3,129 admissible integer budgets up to the cube size through eight bits, and truth-table transforms of 2,259 single-coefficient adversaries. It checks uniqueness on 63,556 signed tables with leading value one, across all pivots through three bits and one four-bit quadratic pivot. It checks twelve last-class prices through fifteen bits, exhausts 177,147 four-bit quadratics, and verifies the selector dimension through m = 9.
 * `python3 -B check_petals.py` measures physical parity moments for 7,632 duplication profiles over three primes. It exhausts the affine readings on two triples over F₃ and F₅ and a pair and triple over F₃. The two-pair example has order two, beyond every duplication profile on that input.
 * `python3 -B check_sign_code.py` checks all 6,650 nonzero signed tables through three bits, including 144 that require more than copies. Among four-bit ternary quadratics up to scale, all 1,548 tables of weight four through six admit indicator realizations. Of 2,800 tables of weight seven, 2,160 have a parity obstruction. The program checks the inconsistent subsets against a separate affine enumeration and recomputes physical parity moments after successful synthesis.
+* `python3 -B check_fair_faces.py` compares all 1,679,616 three-bit Boolean query and positive count profiles with counts at most three. It checks all 27 fair faces, all 27 interior odds choices from {1,2,3}, and the minimum dimension from the graph search. It finds 14,532 safe profiles. The other minimum dimensions are one for 1,656,876 profiles, two for 8,112, and three for 96. It also checks the cyclic digit bound at and one block above the degree threshold on 18 examples, plus both opposite-corner families through twelve bits.
 
 ## Context and attribution
 
@@ -1347,7 +1400,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.AllProbes Mettapedia.Combinatorics.WitnessRigidity.PuncturedCopies Mettapedia.Combinatorics.WitnessRigidity.ConnectedSigns
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockRank Mettapedia.Combinatorics.WitnessRigidity.SharpSeven Mettapedia.Combinatorics.WitnessRigidity.AllProbes Mettapedia.Combinatorics.WitnessRigidity.PuncturedCopies Mettapedia.Combinatorics.WitnessRigidity.ConnectedSigns Mettapedia.Combinatorics.WitnessRigidity.WitnessProfile Mettapedia.Combinatorics.WitnessRigidity.FairCorners Mettapedia.Combinatorics.WitnessRigidity.OppositeCorners
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```

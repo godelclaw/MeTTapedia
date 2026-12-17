@@ -14,11 +14,18 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1] / "lean/mettapedia"
 PREFIX = "Mettapedia.Combinatorics.WitnessRigidity."
+PRIOR = {
+    "Mettapedia.Algebra.QuantaleWeakness",
+    "Mettapedia.ProbabilityTheory.WitnessWeights",
+    "Mettapedia.ProbabilityTheory.WitnessWeightsBounds",
+    "Mettapedia.ProbabilityTheory.WitnessWeightsCounts",
+    "Mettapedia.ProbabilityTheory.WitnessWeightsPrior",
+}
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 
 
 def source(name):
-    if name.startswith(PREFIX):
+    if name.startswith(PREFIX) or name in PRIOR:
         return PROJECT / (name.replace(".", "/") + ".lean")
     if name.endswith("Audit") and "." not in name:
         return HERE / (name + ".lean")
@@ -58,6 +65,13 @@ def replay(roots, out):
     env = dict(os.environ, LEAN_PATH=os.pathsep.join(paths))
     shutil.copyfile(PROJECT / "lean-toolchain", out / "lean-toolchain")
     modules = order(roots)
+    if set(roots) == {p.stem for p in HERE.glob("*Audit.lean")}:
+        base = PROJECT / PREFIX.rstrip(".").replace(".", "/")
+        expected = {PREFIX + p.stem for p in base.glob("*.lean")}
+        actual = {name for name in modules if name.startswith(PREFIX)}
+        if actual != expected:
+            raise ValueError(f"Audit coverage mismatch: {sorted(actual ^ expected)}")
+        modules["AllAxioms"] = (HERE / "AllAxioms.lean").read_text(encoding="utf-8")
     modules["CheckedWitnessResults"] = "".join(f"import {root}\n" for root in roots)
     checks = 0
     for name, body in modules.items():

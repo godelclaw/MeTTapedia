@@ -1,0 +1,56 @@
+import Mettapedia.Combinatorics.WitnessRigidity.Boundary
+import Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight
+import Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum
+import Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery
+import Mettapedia.Combinatorics.WitnessRigidity.Anchored
+import Mettapedia.Combinatorics.WitnessRigidity.OneBias
+import Mettapedia.Combinatorics.WitnessRigidity.SharedSupports
+import Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction
+import Mettapedia.Combinatorics.WitnessRigidity.SharpStates
+import Mettapedia.Combinatorics.WitnessRigidity.Triplicate
+import Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions
+import Mettapedia.Combinatorics.WitnessRigidity.Differences
+import Mettapedia.Combinatorics.WitnessRigidity.TwoCopies
+import Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm
+import Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks
+import Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights
+import Mettapedia.Combinatorics.WitnessRigidity.CollisionGap
+import Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
+import Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum
+import Mettapedia.Combinatorics.WitnessRigidity.BlockRank
+import Mettapedia.Combinatorics.WitnessRigidity.SharpSeven
+import Mettapedia.Combinatorics.WitnessRigidity.AllProbes
+import Mettapedia.Combinatorics.WitnessRigidity.PuncturedCopies
+import Mettapedia.Combinatorics.WitnessRigidity.ConnectedSigns
+import Mettapedia.Combinatorics.WitnessRigidity.WitnessProfile
+import Mettapedia.Combinatorics.WitnessRigidity.FairCorners
+import Mettapedia.Combinatorics.WitnessRigidity.OppositeCorners
+
+/-!
+Audit the axiom dependencies of every constant in the imported witness modules,
+including private proofs and compiler-generated declarations. The accompanying
+replay checks the list of modules independently against the source tree.
+-/
+
+open Lean
+
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env ← getEnv
+  let mut modules : Nat := 0
+  let mut constants : Nat := 0
+  let mut theorems : Nat := 0
+  let mut used : NameSet := {}
+  for mod in env.header.modules, data in env.header.moduleData do
+    if !(`Mettapedia.Combinatorics.WitnessRigidity).isPrefixOf mod.module then continue
+    modules := modules + 1
+    for c in data.constants do
+      constants := constants + 1
+      if let .thmInfo _ := c then theorems := theorems + 1
+      for ax in ← collectAxioms c.name do
+        unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+          throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
+        used := used.insert ax
+  unless modules == 412 do throwError "Expected 412 modules, found {modules}"
+  logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
+  logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
