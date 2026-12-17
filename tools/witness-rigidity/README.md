@@ -781,6 +781,34 @@ For k positive, the bound is attainable for **each** realizable E if all single 
 
 There are two sources of slack. With feature column (1,x), testing the first coordinate against zero always fails. Adding tests of every other coordinate gives d greedy names against one actual first failure. Even over the entire ternary plane, take the four rows u, v, u+v, u−v in that order. Two passes select all four. The last row can never be in the first two failures, because on each nonzero column at most one row vanishes.
 
+## From small support to a dichotomy for Boolean constraints
+
+Take **any** ternary-valued function f on n bits of degree at most d, n = d + m. Let P accept exactly its nonzero values. If the weight is at most 3·2ᵐ/2, exactly one of these alternatives holds.
+
+1. P is the solution set on the Boolean cube of a system of affine equations over the three-element field.
+2. One instance of P realizes binary NAND by plugging in constants, either variable, or their negations, allowing repetitions.
+
+See `Corner.dichotomy`. There is no bound on arity. The function can be signed. In the strict interval an indicator is always in the first case, while a signed function may already be in the second. For instance the complement of the middle layer on four inputs is the nonzero set of the sum of the bits minus two. Pinning two inputs to zero gives NAND. This form has degree one and weight ten, giving ratio 5/4.
+
+**Why corners matter.** Call a rejected Boolean point in the ternary affine hull a hole. A corner is a rejected point y with y = a + b − c coordinatewise for three accepted points. Such a point is always a hole. These identities are the same in bit and sign coordinates. For the four points c,a,b,y in order, each coordinate must be constant or a signed copy of one of the two input bits. Conversely every NAND substitution gives such a corner (`nand_iff`). This uses the signed substitutions of [Chen, Jansen and Pieterse](https://arxiv.org/abs/1809.06171), where the corresponding notion for OR is cone-definability. The operation a + b − c restricted to Boolean results is a partial Mal'tsev operation. The result here uses the small weight hypothesis and **one fixed field**.
+
+**Why a single corner is insufficient for the proof.** Write the bits as signs ±1. After adjoining an affine reading L as a new sign, a hole can still be represented only when L is nonzero there. A corner can disappear in this way too. For a relation P write x ⇒ y if every affine reading nonzero on P and at x is also nonzero at y. Call P stable when every hole x implies some corner y.
+
+`Corner.stable_iff` gives a characterization for arbitrary Boolean relations. P is stable exactly when, on the graph of **every** finite set of affine readings nonzero on P, the absence of corners implies affine definability. For necessity, if one hole implies no corner, adjoin one reading per corner killing it and preserving the hole. The extended hole still lies in the affine hull. Any corner upstairs would project to a surviving corner downstairs. For sufficiency, any corner implied by the projected hole survives all the new readings at once. In fact stability itself passes to the graph and through lossless affine projections with unused coordinates (`Extension.stable`).
+
+**Proof for small supports.** Below the endpoint a lossless projection gives the nonzero set of an affine form. At a rejected point x consider the increments of the form when one bit is flipped. If two nonzero increments have nonzero sum, these flips and their union witness a corner at x. Otherwise every accepted point changes exactly one active coordinate. That count is affine, so x is outside the hull.
+
+At the endpoint use the quadratic projection and adjoin a reference sign. Normalizing a rectangle by this sign preserves the pattern of two plus coefficients and one minus coefficient, possibly permuting the three points. Multiplying an affine reading by the reference sign makes it affine in the enlarged coordinates and preserves its zeros. Thus stability descends.
+
+It remains to check the eleven homogeneous orbits of density three eighths. Coordinates outside the frame can be held fixed at the proposed hole. Of 266 holes on the active frames, 264 are corners. The remaining two, words 2 and 29 of the five-sign orbit `0x8898d9daa2e3`, both imply corner 4. In the following table integers denote bit patterns with the first coordinate in the low bit.
+
+| x | (a,b,c) | (u,v,w) |
+|---|---|---|
+| 2 | (5,22,23) | (20,1,17) |
+| 29 | (5,8,9) | (1,20,17) |
+
+All six entries in each row are accepted. Pointwise over the field, y = a+b−c = u+v−w and x = a+c+u+w. The latter is affine since four equals one. If a valid reading vanishes at y, its values on a and c cancel, as do the values on u and w. It must vanish at x. This proves x ⇒ y without enumerating the possible extra coordinates. See `Survives.two`, `certified` and `stable_frame`.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -828,6 +856,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_traces.py` recomputes the two local tests from the conference matrix, verifies separation degree on the full triple set and after each single-symbol omission, and checks all 33,824 diagonal words for one to three copies. Eliminating the full quadratic evaluation matrices on the good words, including mixed monomials, gives nullities 5, 10 and 15.
 * `python3 -B check_errors.py` checks the six moment certificates, all 729 unnormalized affine colorings, all 55,696 pairs of attainable two-equation histograms and the odd constructions through fifteen blocks. Eight of the histogram pairs achieve the minimum 24.
 * `python3 -B check_priority.py` compares the least summary with direct deletion on 149,796 cases, covering all ordered truth tables on three states with up to five constraints and k from zero through three. It checks 3,840 seeded block instances over four fields against explicit dual enumeration, overlapping merges and deletion counts. Another 1,020 cases test sharpness with private witnesses.
+* `python3 -B check_corners.py` enumerates affine equations, admissible readings and signed two-variable substitutions on all eleven homogeneous endpoint representatives and 58 choices of reference sign. It checks 1,136 distinct intersections of surviving holes counted separately by chart and verifies both exceptional pairs of rectangles.
 
 ## Context and attribution
 
@@ -840,7 +869,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.PrioritySharp
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.PrioritySharp Mettapedia.Combinatorics.WitnessRigidity.CornerMinor
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
