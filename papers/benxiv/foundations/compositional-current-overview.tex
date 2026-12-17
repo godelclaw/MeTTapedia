@@ -39,6 +39,10 @@ supply reductions on several unbounded classes without further refining
 the input, as detailed below. Universal unrefined supply remains open.
 Sections~\ref{sec:layer-law}--\ref{sec:layer-results} give a two-bit
 test and a geometric source rule for every straight capped cylinder.
+Section~\ref{sec:matching-repair} changes the induction measure to
+unmatched vertices of a cubic map. It proves a uniform improvement
+above a density threshold and exhibits arbitrarily many forced
+phase changes handled by one repeating augmentation.
 The separate complete classical endpoint remains
 \path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
 \[
@@ -2702,6 +2706,459 @@ must still supply a section. In particular, a palette permutation cannot
 replace the integer flux or the shared physical component data. The
 current constructions use their existing joint-witness interfaces; no
 new upstream theory import is required for the audited results.
+
+\section{Matching repair on arbitrary cubic spheres}
+\label{sec:matching-repair}
+
+\paragraph{The question.}
+At a junction three edge colours must meet. Reserve one colour for
+a matching. The other two can alternate along the cycles left over,
+provided all those cycles are even. Can we build the matching a little
+at a time while keeping the remainder bipartite?
+
+There is an initial state on every cubic graph, and there is a uniform
+improvement whenever more than three eighths of the vertices are free
+under the geometric hypotheses below. We can also determine exactly
+which joint exchanges work. The hard step is to find one when few
+vertices remain free. Even with just two free vertices, the change
+can have to reach arbitrarily far along a single strand. We give
+an example where an explicit repeating operation does precisely that.
+
+\subsection{One sign choice for a whole component}
+
+Work on a finite simple cubic graph $G$. A state consists of a matching
+$M$ and signs $q:V\to\mathbb F_2$ opposite across each edge of $H=G-M$.
+A free vertex misses $M$. Write $f$ for the number of free vertices.
+A maximum cut gives a state. Indeed, a vertex with at least two neighbours
+on its own side could switch sides to increase the cut. Thus all
+same-side edges together form a matching. At $f=0$, $H$ is a union of
+even cycles, giving a Tait colouring by the preceding construction.
+The graph stays fixed throughout this induction. Petersen's
+perfect matching theorem alone leaves the parity of the complementary
+cycles undecided.
+
+What does Euler supply? In any component of $H$ with free vertices,
+suppress the degree-two chains, retaining loops and parallel edges.
+This is a cubic plane multigraph. With $v$ vertices it has $3v/2$ edges
+and $2+v/2$ faces. Its mean face length is below six, counting a bridge
+twice. But a short facial walk here counts whole strands. In the example
+of Section~\ref{sec:matching-tube} the suppressed graph has only two
+vertices, each with a loop, and a single edge between them. The work
+hidden in that one edge can be arbitrarily large.
+
+For any proposed new matching $N$, erase both matchings and put
+$K=G-(M\cup N)$. Give each connected component $C$ of $K$ one bit
+$t_C$, including isolated vertices. The \emph{whole} test is
+\[
+ t_{C(x)}+t_{C(y)}=1+q(x)+q(y)\qquad(xy\in M\setminus N).
+\]
+Indeed, two alternating signings of $K$ differ by a constant on
+each component. The displayed equations say exactly that
+$r(x)=q(x)+t_{C(x)}$ also alternates on the released edges. If the
+equations fail, an odd closed walk in $G-N$ witnesses the failure.
+Conversely summing around that walk gives $0=1$. The Lean proof
+\path{Augment.exact_repair} uses the joint GSLT query semantics
+of \path{Layer.joint}. Every visit to a component uses the same bit.
+
+A set of disjoint new edges gives a particularly simple descent rule.
+Require its endpoints to include the old mate of every matched vertex
+they contain. Replace all old pairs touched by this set. Every previously
+covered vertex stays covered, so hitting even one free vertex strictly
+decreases $f$. An alternating augmenting path hits two. An alternating
+cycle can accompany the paths at zero additional gain.
+
+\paragraph{Two joint constructions.}
+For a bit mask on vertices, consider the edges of $H$ crossing its cut.
+Suppose these edges are disjoint, each goes from a free tip to a matched
+vertex, and these matched vertices are paired amongst themselves by
+$M$. If each such pair has equal old signs and opposite masks, take
+all the crossing edges at once. The changed signs solve every released
+equation, and the gain in covered vertices is the number of tips.
+This is \path{Crossing.advance}.
+
+More generally, divide the new remainder into locally signed pieces
+arranged in a rooted forest. All edges between different pieces go
+between parent and child. If the XOR of the two local endpoint signs
+is the same $b$ across every edge of a given seam, pass phase
+$t+1+b$ to the child of a parent with phase $t$. This works at every
+depth and branching degree. The proof \path{Relay.close} requires actual
+local signings and the stated agreement across the whole seam.
+
+\subsection{Geometric supply with no restriction on face sizes}
+
+Assume $G$ is connected, has girth at least five and has more than ten
+vertices. Call a free centre $c$ clear if, for every neighbour $x$ with
+mate $y$, all neighbours of $x$ and $y$ other than each other are free.
+
+\paragraph{A clear centre supplies an improvement.}
+First take an edge between free vertices if available. Otherwise the three
+neighbours $x_i$ of $c$ have mates $y_i$ and other free neighbours $a_i$.
+If $q(x_i)\ne q(y_i)$, release $x_i y_i$ and take $cx_i,y_i z$ for
+another neighbour $z$ of $y_i$. No change of signs is needed.
+Otherwise use all three arms together:
+\[
+ \{x_i y_i\}_{i=1}^3 \longmapsto \{x_i a_i\}_{i=1}^3,
+ \qquad \text{flip precisely } c,x_1,x_2,x_3 .
+\]
+The three tips $a_i$ are distinct by the absence of four-cycles.
+No mate is a neighbour of $c$, by the absence of triangles. Each released
+pair now has opposite signs. The only other edges crossing the flipped
+set are the new pairs. The free count stays fixed, with $y_i$ now
+free in place of $a_i$. Some $y_i$ has a free neighbour outside the
+three tips. Otherwise the six remaining incidences at the $y_i$ fill
+the six remaining slots at the tips. The ten vertices are closed
+under adjacency, contrary to connectedness and size. Add this last
+edge to decrease $f$ by two. This move can relocate free vertices.
+
+In particular, when the remainder is a cubic graph with every edge
+subdivided once, every free centre is clear. One step always works
+under the hypotheses above. The new state need not have this form.
+
+\paragraph{Counting blocked centres.}
+Let $n=|V|$ and suppose there are no adjacent free vertices. At the
+$n-f$ matched vertices there are $2(n-f)$ incident slots in $H$.
+Exactly $3f$ go to free vertices. Each of the remaining $2n-5f$
+slots marks an old pair with at most three free contacts. If no centre
+is clear, every free vertex touches a marked pair. Therefore
+\[
+ f\leq 3(2n-5f),\qquad 8f\leq3n .
+\]
+This proves \path{above_threshold}. In particular, repeated improvements
+reach the stated bound. Below that threshold, the existence of an
+improvement is a separate question.
+
+\subsection{The paths that fail}
+
+On the dodecahedron there is a state whose remainder is the subdivided
+cube. The old matching pairs the twelve subdivision points.
+Every augmenting path goes from a free cube vertex through a matched
+pair to another free vertex. Its two new edges break only two cube
+edges. Deleting any two edges of the cube leaves it connected, so the
+released pair still belongs to one component and has equal signs.
+Every one of the 24 paths fails. Two paths taken together succeed.
+
+\paragraph{Computer checks.}
+The reproducible inputs in \path{augment.py} give stronger controls.
+On a cubic sphere with 80 vertices, 24 pentagons, six hexagons and
+twelve heptagons, all 96 single paths and all 4,038 disjoint pairs
+fail. Each failed exchange has an explicit odd circuit. Three paths
+succeed, as does a paired cut with nine paths. Every cyclic cut of
+size at most five isolates a pentagon. The program checks this by
+traversing dual cycles and testing the actual shores. A nonempty cut
+of this size gives an even subgraph of a simple dual, hence one cycle.
+The starting matching is specified directly.
+
+For comparison, the stored triangulation on twenty vertices has twelve
+odd vertices and just one pairing of them by edges. The corresponding
+six dual edges are compulsory at the minimum cut defect. Four disjoint
+pairs of leaves compete for four individual neighbours among the loose
+vertices. Four free vertices are necessary and attainable there.
+Two successive exchanges with changed signs reduce four to two to zero.
+On a different dodecahedral state reached from a maximum cut, every
+one of the 30 compatible perfect matchings takes at least one new edge
+outside the phase cut. The distinction between choosing a start and
+improving an arbitrary state matters in each example.
+
+\subsection{Why any fixed allowance of auxiliary cycles fails}
+
+Here is a hand-checkable construction on general cubic spheres. Start
+three parallel wires $0,1,2$ between two triangular caps. Insert a square
+on a pair of wires by replacing their continuations with two vertical
+edges and adding a horizontal bar at each end. In cyclic order any
+two of three wires are consecutive. Repeat the three squares
+$01,02,12$ in this order for $k\geq1$ blocks. This gives a simple
+bridgeless cubic sphere on $12k+6$ vertices.
+
+Select both verticals of every square and the edge $02$ on each cap.
+The old remainder consists of two four-cycles joined at their free
+vertices by a path on $12k$ vertices. It is bipartite. Since just two
+vertices are free, every strict improvement is a completion.
+
+\paragraph{A complete boundary description.}
+Write a star on a selected edge and otherwise write the sign at its
+arriving end. At a vertex there is one star and the other readings
+agree. Reading from the opposite end reverses a sign. On a triangular
+cap exactly one outgoing wire is selected. Three would leave an odd
+cycle, and the other two wires have equal arriving signs because their
+cap vertices are joined by a two-edge path in the remainder.
+
+For a square with these inputs, two equal signs force the first bar
+to be selected, then the second. With one star and one sign the
+vertical on the side opposite the star is selected. In each case the
+outgoing pair read at the next vertices is the original ordered pair.
+Thus one and the same wire is selected throughout. All three choices
+work. Exactly one square per block uses both horizontal bars.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\small
+\begin{picture}(360,92)
+\newcommand{\sqframe}{%
+  \put(0,0){\line(0,1){70}}\put(36,0){\line(0,1){70}}
+  \put(0,17){\line(1,0){36}}\put(0,53){\line(1,0){36}}
+  \put(0,17){\circle*{4}}\put(36,17){\circle*{4}}
+  \put(0,53){\circle*{4}}\put(36,53){\circle*{4}}}
+\put(42,0){\sqframe\linethickness{2pt}
+  \put(0,17){\line(0,1){36}}\put(36,17){\line(0,1){36}}}
+\put(162,0){\sqframe\linethickness{2pt}
+  \put(0,0){\line(0,1){17}}\put(0,53){\line(0,1){17}}
+  \put(36,17){\line(0,1){36}}}
+\put(282,0){\sqframe\linethickness{2pt}
+  \put(0,17){\line(1,0){36}}\put(0,53){\line(1,0){36}}}
+\put(60,83){\makebox(0,0){Old matching}}
+\put(180,83){\makebox(0,0){One selected input}}
+\put(300,83){\makebox(0,0){Two equal signs}}
+\end{picture}
+
+Thick edges are selected. The right-hand change contributes a whole
+alternating cycle on its own.
+\end{center}
+The square on the right is an isolated alternating four-cycle of the symmetric difference,
+as neither matching uses its incident external edges. Consequently
+no number of disjoint augmenting paths supplemented by a fixed
+allowance of alternating cycles suffices on this class.
+
+The change-of-sign mask must also vary along the old path. Up to
+complement its successive twelve-bit words are
+\[
+\begin{array}{c|c|c}
+\text{selected wire}&\text{mask on each block}&\text{changes per block}\\\hline
+0&\mathtt{011111100000}&2\\
+1&\mathtt{000111111000}&2\\
+2&\mathtt{111110000001}&2
+\end{array}
+\]
+To read a block, take the bottom of the preceding $12$ square, the
+top of $02$ in reverse, the bottom of $01$, the top of $12$, the bottom
+of $02$ in reverse and the top of the next $01$. At the ends use cap
+vertices $1,2$ and $0,1$ respectively. The selected internal wire
+between two squares in each block has opposite final signs. Its old
+signs were opposite as well, so it lies outside the mask cut.
+These counts hold for \emph{every} solution, yet the construction of
+a solution requires only a single wire choice.
+
+\paragraph{Reachability from a maximum cut.}
+For even $k\geq2$, change the two initial cap edges to $12$ on the
+left and $01$ on the right. This changes only the first and last
+vertices of the path, now numbered $w_0,\ldots,w_{12k-1}$. The square
+argument still applies. Select these cap edges and the links
+$w_{i-1}w_i$ at every internal multiple $i$ of eight.
+The two cap triangles and the paths $w_{i-6},\ldots,w_i$ closed
+by a vertical are edge-disjoint odd cycles, one per selection.
+
+To see equality with the maximum-cut bound, alternate signs around
+the end loops and along the path, skipping the sign change at each
+selected link. The verticals on the path have index pairs $(j,j+6)$
+with $j\equiv2,3\pmod4$. Each spans exactly one skipped change.
+The two verticals at either end have opposite signs by the four-cycle
+labelling. Thus only the selected edges are uncut. Add all verticals
+except those incident to the selected links, one at a time. Then for
+each $i$ augment along $w_{i-6},w_i,w_{i-1},w_{i+5}$. Restore the sign
+change at that link by reversing the suffix, including its end loop.
+The verticals still outside the matching span their own distinct skipped
+changes. This reaches the asserted state by strict improvements.
+The small cyclic cuts in this example are essential to its scope.
+
+\subsection{Unbounded changes along one strand even after small cuts are excluded}
+\label{sec:matching-tube}
+
+Build a tube from two hexagonal caps, a twelve-cycle adapter at each
+end and $n\geq1$ blocks of five twelve-cycles each. Number the vertices
+consecutively from zero, going around each ring before continuing to
+the next. Each gap has six wires in cyclic order. Join outgoing port
+$j$ to incoming port $j$ in the next ring. On a cap use $0,\ldots,5$.
+On each adapter take even vertices as inputs and odd vertices as outputs,
+in increasing order. In each ordinary row use the local lists
+\[
+ A=(0,1,4,6,8,10),\qquad B=(9,11,2,3,5,7)
+\]
+for inputs and outputs. The rotation of $B$ is intentional.
+
+\paragraph{Small cuts.}
+The cyclic orders give a simple cubic sphere. It has girth at least
+five. A cycle using wires needs a ring edge between successive wires.
+A four-cycle would require two consecutive outputs going to consecutive
+inputs, which the lists exclude.
+
+Consider an edge cut of size at most five. At most two rings split,
+each costing at least two ring edges. An arc in an ordinary row has
+an imbalance between inputs and outputs of at most two, by the list
+$A$ above. The same bound holds for a union of arcs by adding two per
+arc. Adapters satisfy the same estimate. Across a gap, the change in
+the number of ports on one shore is at most the number of cut wires.
+Thus two unsplit rings on opposite shores would cost at least six edges
+by summing along the tube. All unsplit rings are on the same shore.
+
+A cycle on the other shore requires two adjacent split rings, one
+arc in each, and at least two wires between them. There is room for
+at most one arc vertex whose wire leaves this shore. Three or more
+internal wires would require at least one such extra vertex in each
+arc, since no ordinary ring has three consecutive ports of one kind.
+At a cap the neighbouring adapter alone would need at least two extra
+vertices. So there are exactly two internal wires and at most five
+vertices. Girth forces an isolated pentagon. This proves the claimed
+cyclic-cut property at every length.
+
+\paragraph{An initial state with two free vertices.}
+The table specifies signs around each twelve-cycle and two lists of
+matching edges. The last column gives the local
+starts of selected ring edges $i(i+1)$ modulo twelve.
+\[
+\begin{array}{c|c|c|c}
+ &\text{signs}&\text{incoming wires}&\text{ring starts}\\\hline
+\text{first adapter}&\mathtt{+-+-+-+-+-+-}&12345&0\\
+X&\mathtt{+-++-+-+-+-+}&12345&2,11\\
+Y&\mathtt{+--+-+--+-+-}&045&1,3,6\\
+Z&\mathtt{+-+-+--+-++-}&014&3,5,9\\
+W&\mathtt{-+-+-++-+-+-}&125&5,8,11\\
+V&\mathtt{++-+-+-+--+-}&235&0,8\\
+\text{last adapter}&\mathtt{+-+-+-+-+-+-}&12345&11
+\end{array}
+\]
+Repeat $XYZWV$. Both caps have signs $\mathtt{-+-+-+}$ and no
+selected ring edges. The final cap takes wires $0$ through $4$.
+Checking adjacent rows gives one matching edge at every vertex except
+the first and last, and opposite signs along every unselected edge.
+
+The remainder is two cap cycles joined by a single strand. Here is a
+short way to check the strand. Use offsets $0$ through $59$ in each
+block. A dash in the following list includes every intermediate integer
+in the indicated direction:
+\begin{center}
+\small\ttfamily
+0--2, 16--18, 3--11, 13--12, 23--19, 34--35, 24--27, 42--44,\\
+29--28, 14--15, 30--33, 36--41, 56--49, 47--45, 48, 59--57.
+\end{center}
+Exit $57$ goes to $0$ of the next block. The adapters each contribute
+a path on twelve vertices. The two free cap vertices complete a strand
+on $60n+26$ vertices.
+
+\paragraph{Why every completion changes phase in each block.}
+Take the shore ending just after $X$. It has even order, yet three of
+its six outgoing wires are selected, namely $0,4,5$. The remaining
+three upper ends are pinned by the two ring edges starting at $11$
+and $2$ of $X$. All five selected pairs have equal old signs and both
+ends in the first 22 vertices of the displayed strand segment.
+
+If the phase were constant there, all five pairs would still have
+equal signs and so would have to remain selected. This fixes exactly
+three matching edges across the shore. A perfect matching crosses
+an even shore evenly, a contradiction. The shores are nested, but the
+22-vertex intervals are disjoint. Since the old state has only two
+free vertices, every strict improvement is a completion. Consequently
+\emph{every} improvement changes phase at least $n$ times on one old
+strand, even allowing arbitrary extra cycles and reroutings.
+This argument imposes no upper bound on the complexity of the new
+matching.
+
+\paragraph{A stronger finite obstruction, checked by computer.}
+A pure cut would take only new edges across which the phase changes.
+For an edge outside $M$, this means selection is exactly equality of
+the new endpoint signs. On an old pair we may instead retain the pair
+at will, but must retain it if the signs agree. Require exactly one
+selection at each of the first 66 vertices, leaving the neighbouring
+vertices of the next row unrestricted beyond their incident edges
+to this patch. Even this subsystem is inconsistent. Thus at least one
+edge outside the phase cut must be added near the first cap.
+\path{Prefix.beyond} proves this in Lean for any surrounding graph
+with the listed neighbourhoods. Another proof checks the local equations
+in Micromath. The phase-change lower bound above is independent of
+this finite computation. Reachability of this particular six-wire
+state from a maximum cut has not been established.
+
+\paragraph{A short operation that nevertheless succeeds.}
+Taking every wire gives an immediate completion, since the remaining
+rings are even. More instructively, a single simple augmenting path
+works with the following fixed instructions. Concatenate the three
+lines, repeating the middle one with the indicated offsets.
+\[
+\begin{array}{ll}
+\text{start}&0,1,8,7,6,17\\
+\text{block}&10,9,12,13,14,15,16,17,32,31,46,45,44,43,58,57,56,55\\
+\text{end}&10,9,16,15,7,6,-9,-10,4,3,13,12,1,0,11,17
+\end{array}
+\]
+The block offsets are $18+60i$ for $0\le i<n$ and the end offset is
+$18+60n$. The two negative offsets use previously unvisited vertices
+of the last block. Each line alternates, starting and ending on an
+unselected edge. The joins are selected edges on wire 5. Thus the
+exchange covers both free vertices.
+
+To verify compatibility, follow the two unselected edges per vertex
+after the exchange. Retain the last block with its adapter and cap.
+The following table gives local endpoint pairs, with lengths measured
+in vertices. Each row can be checked just once from the edge lists.
+\[
+\begin{array}{l|c|c}
+\text{piece}&\text{paths}&\text{separate cycle}\\ \hline
+\text{initial 18 vertices}&7\to17\ (18)&--\\
+\text{ordinary block}&0\to55\ (16),\quad 10\to57\ (44)&--\\
+\text{terminal 78 vertices}&0\to10\ (66)&12
+\end{array}
+\]
+Only wires $0,5$ join these pieces in the new remainder. Each ordinary
+block interchanges the two paths. The end pieces join them into one
+cycle of length $18+60(n-1)+66=60n+24$. Both cycles are even.
+The same short operation works for arbitrary $n$ although the number
+of forced changes on the original strand is unbounded.
+
+\subsection{What is left to choose}
+\label{sec:matching-choice}
+
+For proposed new signs $r$, let $J$ be the set of equal-sign edges.
+Reject $r$ if $J$ fails to be a matching. All its edges are compulsory.
+Call the vertices outside its endpoints loose, and write $N_L(S)$ for
+the loose neighbours of a set of loose vertices. Then
+\[
+\boxed{\text{At most }d\text{ free vertices are attainable with }r
+\quad\Longleftrightarrow\quad
+ |S|\leq |N_L(S)|+d\text{ for every such }S.}
+\]
+Necessity follows by sending each matched vertex to its mate.
+For sufficiency apply Hall's marriage theorem to two copies of the
+loose vertices, with $d$ extra common targets. Of the real assignments,
+keep the larger group according to the sign of the source. Its targets
+have the opposite sign. These assignments form disjoint edges covering
+at least as many vertices as there were real assignments. Together
+with $J$ they give the required state. This proof retains actual mates.
+
+To lower $f>0$ take $d=f-1$. If the bound fails, a smallest violating
+set $S$ is independent. Indeed, removing $S\cap N_L(S)$ from $S$
+removes at least that many vertices from its neighbourhood. Deleting
+a single vertex now shows that the excess is exactly $f$ and that
+each loose neighbour touches $S$ at least twice. Cubicity gives at
+least $3f$ edges from $S$ to endpoints of compulsory pairs, since
+at most $3|N_L(S)|$ of its $3|S|$ incidences can go to loose neighbours.
+
+\paragraph{The open geometric assertion.}
+On the bridgeless cubic spheres with the small-cut property above and
+at least twenty vertices, consider a state with $0<8f\le3|V|$.
+The free vertices are independent, every matched pair with free exits
+at both ends has equal signs, no free centre is clear, and no paired
+cut as defined above exists. Here these four conditions are hypotheses
+on the remaining states. Supply signs $r$ whose compulsory edges form
+a matching and exclude the independent shortages just described.
+
+This is the selection required by \path{Augment.Remaining}. The Hall criterion is exact, so
+the problem of choosing signs still carries the essential existence
+question. A solution would complete the induction on $f$. Lean proves
+the implication through the structural minimal-map reduction of
+Gonthier--Werner as ported by Chris Emery, ending at
+\path{Augment.drawing_of_remaining}. No unconditional geometric
+selection theorem is claimed. In particular, short faces of the
+suppressed remainder may hide long strands and repeated visits to
+the same physical component.
+
+\paragraph{Evidence and scope.}
+The component equations, star supply, counting bound, Hall argument,
+phase transport, conditional induction, signed three-wire laws, even-shore
+obstruction and finite prefix theorem have Lean proofs. The six-wire
+embedding, path traces, cut argument and maximum-cut entry sequence
+are hand arguments with executable checks at specified lengths.
+The Micromath stream proves the finite Boolean laws and the prefix
+contradiction. It does not import the Lean induction. The encoding
+comparisons and graph searches are program checks. The code and
+measurements are in \path{tools/fourcolor/micromath/embedded}.
+The classical counts are unchanged.
 
 \section{The remaining universal gap}
 
