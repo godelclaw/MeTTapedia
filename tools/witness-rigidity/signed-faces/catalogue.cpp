@@ -7,6 +7,7 @@
 #include <iostream>
 #include <map>
 #include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -392,7 +393,12 @@ struct Search {
     }
 };
 
-int main() {
+int main(int argc, char **argv) {
+    const bool five = argc == 2 && string(argv[1]) == "--five";
+    if (argc != 1 && !five) {
+        cerr << "usage: catalogue [--five]\n";
+        return 2;
+    }
     // Lucas-Lehmer check for the Mersenne prime with prime exponent 61.
     U x = 4;
     for (int j = 0; j < 59; ++j)
@@ -400,10 +406,10 @@ int main() {
     assert(x == 0);
     Family supports = base3();
     describe(supports);
-    for (int n = 3; n <= 6; ++n) {
+    for (int n = 3; n <= (five ? 5 : 6); ++n) {
         if (n > 3) {
             Search search(n, supports);
-            for (int k = (3 * floor_size[n - 1] + 1) / 2; k <= floor_size[n] + int(n < 6);
+            for (int k = (3 * floor_size[n - 1] + 1) / 2; k <= floor_size[n] + int(!five && n < 6);
                  ++k)
                 search.run(k);
             supports = move(search.solutions);

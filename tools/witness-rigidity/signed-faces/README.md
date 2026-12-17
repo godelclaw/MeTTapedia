@@ -139,3 +139,43 @@ On the sign cube each P(z) is 2ᵗ times the indicator of a face. Faces may over
 The 2ⁿ bound for a single choice of literal orientation does not transfer. Nor does a partition into monochromatic faces. Already on two sites χ₂ = −1 + 2[++] + 2[−−] uses three overlapping faces. A partition into constant faces would require four singletons.
 
 The [six-site discussion](https://opengoat.com/c/pnp/t/60e811ed83389019610b26fc62c68c9b05822d703b60eecbee7611f7a374bc2e) includes Nithuya's tight-deletion method and small counts. The [seven-site question](https://opengoat.com/c/pnp/t/41b74bf04ce1ef622e53f5925c67f2441f66765811487ee94dcc18b600f8fb2f) asks how to go beyond the resulting count bound. This calculation recomputes the smaller levels, keeps the full extra layer of projection multisets and tests the actual coefficients of pairs of minimum supports.
+
+## A shorter route to the six-site floor
+
+The lower bound of 23 needs only the seven minimum **five-site** orbits. This argument handles all rational shifts outside {−3,−1,1,3}. It gives no classification of the 23-word sets. The catalogue above still serves that purpose.
+
+[FiveMinimum.lean](FiveMinimum.lean) proves the five-site lower bound of 14 without enumeration. The only algebraic base case beyond one site is the following. On two sites a spanning triple uses each letter once per column. If the neutral entries are in different rows, sign changes give (0,+), (+,0), (−,−). On the sign cube the values at (−,+), (+,−) sum to that at (+,+), forcing shift 3 in these coordinates.
+
+At three sites with five words and at four sites with eight, each site admits two minimum deletions. Every word survives one of them. To compare two columns, delete a third. Inductively the two columns agree about which rows are neutral. Thus at four sites there is room for at most one neutral row and at most three rows of each sign in the first column. This rules out eight. The four-site floor of nine gives 14 on five sites.
+
+[DistinctFive.lean](DistinctFive.lean) proves `SignedFaces.Six.floor_of_minima` from two explicit conditions on sets of 14 **distinct** five-site words. The first describes the columns for all legal shifts. The second describes the zero-shift weights. [FiveProfiles.lean](FiveProfiles.lean) uses labelled rows with one inactive site so that contraction need not assume distinct projections. The floor of 14 justifies removing the labels at equality.
+
+* [OptimalLetters.lean](OptimalLetters.lean) proves that a putative family of at most 22 admits a minimum neutral deletion at every site. Every site has some minimum deletion. A neutral one forces neutral ones elsewhere. A signed deletion at another site could keep only four of the required eight full projections, as no row can be missing just that other site.
+* If only signs are deleted, a row missing exactly one site fixes the optimal letters at all other sites. Hence there is at most one such row per missing site. At least seven full words carry the opposite sign at every site. A shorter word carrying it too would make that sign optimal as well, while forcing one row missing this site. This fixes the optimal signs elsewhere, forcing rows missing those other sites, which preclude the original tie. The resulting absence of opposite signs among shorter words contradicts the five-site column condition.
+* [WidthBudget.lean](WidthBudget.lean) now counts 84 nonzero entries. Eight full words contribute 48. Each neutral deletion sees four doubles, so there are eight original triples, contributing 24. All remaining words have width at most two. To get the final 12 entries requires six doubles and no other words.
+* [SixFloor.lean](SixFloor.lean) uses the coefficients. Projecting twice, at different sites, shows that each pair of lower words with the same support has opposite signs everywhere on it. The two triples in each such pair have cancelling coefficients. The two doubles in each such pair have coefficients summing to one sign. The full coefficients are proportional to a product of two sign columns by one projection, and these columns are orthogonal by a third-site projection. At the all-zero input only the three signs remain. Their sum is one of the excluded shifts.
+
+### Smaller finite check
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Wpedantic catalogue.cpp -o catalogue
+./catalogue --five > minimum.txt
+python3 -B five.py minimum.txt
+sha256sum minimum.txt
+```
+
+The SHA-256 is `576373977b48f9951ce1928f66fff0d99763caa2f81a8dfc1592c3d628f8c7dd`. The search ends at size nine on four sites and size 14 on five. These bounds suffice because a most frequent deletion has length at most six and nine respectively. The same multiset join and rank bounds apply. A run used 5,720 span tests at size nine and 2,853 at size 14. It did not enumerate any five-site supersets of size 15.
+
+[five.py](five.py) partitions all 1,360 rows into orbits by adjacent swaps and independent sign changes. Five orbits with 720 labelled rows admit all shifts, including two orbits without a constant word. The remaining 640 rows are in two orbits with shift magnitude five. The check solves for both terms of the affine dependence on the shift at all 32 sign inputs. Full column rank gives uniqueness. Signed permutations preserve the two conditions, since they permute supports, change each sign column by one sign, and multiply the normalized coefficients at shift zero by a common sign. The search and rational checks are external to Lean.
+
+For the proof, put the eight Lean files in a Mathlib project root. With Lean 4.34.0-rc2 or 4.36.0, run
+
+```sh
+lake env bash -ec '
+export LEAN_PATH="$PWD:$LEAN_PATH"
+for n in SevenSites Incidence FiveMinimum FiveProfiles OptimalLetters WidthBudget SixFloor DistinctFive
+do
+  lean -o "$n.olean" "$n.lean"
+done
+leanchecker --fresh --verbose DistinctFive'
+```
