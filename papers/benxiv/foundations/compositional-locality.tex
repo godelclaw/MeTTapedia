@@ -31,8 +31,8 @@ and every width-three path. This gives fixed thresholds only.\\
 Buffered & Allow $s$ extra pairs of unmatched vertices above the best rank
 so far. One pair breaks the radius-two obstruction. A sweep with cut
 width $w$ needs at most $3w$ pairs.\\
-Unrestricted & Any two states communicate with at most twelve edge changes
-per move. The radius of these changes is uncontrolled.\\
+Unrestricted & Any two states communicate with six edits per move in
+two balls of radius two. Six is sharp even from a maximum cut.\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -40,7 +40,7 @@ The last result settles the unrestricted width question even for the
 worst starting state, given any terminal witness. Reaching an unknown
 terminal still requires proving one exists.
 
-\subsection{Twelve changes suffice with unrestricted ranks}
+\subsection{Six changes suffice with unrestricted ranks}
 
 Write $J(p)$ for all same-sign edges under $p$. A field is admissible
 when $J(p)$ is a matching. All states above one admissible field communicate
@@ -62,25 +62,172 @@ total, so cooling ends at an admissible field. Against \emph{any}
 fixed matching $P$, the number of same-sign edges outside $P$ never
 increases. A turn loses at least one such edge and creates at most one.
 
-Label admissible fields by their connected components under width twelve.
-Suppose a field cools to two different labels and choose such a field
-with fewest same-sign edges. Two first turns giving different labels
-must disable each other. Indeed if the second remains possible, the
-two-turn field and both one-turn fields have lower energy. All three
-have the same label since flipping one cubic vertex changes the energy
-strictly in one direction. Partition first turns by one label against
-the rest. Every pair across the partition is joined by a same-sign edge.
-There are no squares, so one part is a singleton. Its vertex has exactly
-two same-sign edges, since losing one disables it. Delete these two edges
-from the same-sign set. What remains is a matching $P$, as every other
-unstable vertex was disabled by turning the singleton.
+Label stable fields by their connected components using steps of width
+six supported in the union of two balls of radius two. Each edited
+edge must lie wholly in one ball. The following argument uses only
+cubicity and the absence of triangles and squares in the ambient graph.
 
-Each cooled outcome now has at most two requirements outside $P$.
-Consequently all conflicts lie among at most four such edges and their
-at most eight partners in $P$. The two labels agree after all. Finally
-any single sign flip is downhill in one direction, and the Boolean cube
-is connected. This proves \path{connected} in \path{LocalConnectivity} without
-any colouring or planarity assumption beyond the stated graph conditions.
+Suppose a field cools to two labels. Choose one minimizing the energy
+$n$, the number of same-sign edges. Every field of lower energy has a
+unique label. Two such fields differing at one site have the same
+label, since the single turn is downhill in one direction. Write $s^x$
+for the field obtained by turning $x$ in $s$. Take two differently
+labelled first outcomes $s,t$ of the chosen field. They are low
+(energy below $n$), and $t=s^{xy}$ for distinct $x,y$.
+
+\paragraph{The two intermediates.}
+For \emph{any} differently labelled low pair $s,t=s^{xy}$, neither
+$s^x$ nor $s^y$ can be low. Hence both $x,y$ can turn downhill in
+each intermediate. Call such sites hot. Neither is hot at $s$ or $t$.
+Thus turning one disables the other, so $xy$ is an edge, same-sign at
+both intermediates. Each turned site had exactly two same-sign edges
+there, since losing one disabled it. Both intermediates therefore
+have energy exactly $n$ and $x,y$ each have one same-sign edge at $s$.
+
+If $s$ is stable, take $P=J(s)$. At $s^x$ there are just two
+requirements outside $P$, so cooling via $t$ leaves at most two.
+Each conflicts with at most two edges of $P$. The resulting support
+has size at most six and each group of at most three edges fits in one
+ball of radius two. Padding gives a legal walk, contradicting the labels.
+The same reasoning applies if $t$ is stable.
+
+\paragraph{When both sides can cool.}
+Let $b$ be hot at $s$. If $by$ is absent or has opposite signs, $b$
+is still hot at $s^y$. The field $v=s^{by}$ is therefore low and has
+the label of $s$ via $s^b$. Comparing $v$ and $t$, which differ at
+$b,x$, forces $bx$ to be an edge. Thus $b$ meets $x$ or $y$, and
+triangles exclude both. Exchange names to have $b$ meet $x$. Now the
+comparison of $v,t$ applies.
+
+Let $z$ be hot at $t$. It must meet $x$ or $y$ and also $x$ or $b$.
+A square is forbidden, so it meets $x$. Also $z\ne b$ because $b$
+cannot be hot at $t$ in the comparison with $v$. Reversing the argument
+confines every hot site on either side to the neighbours of $x$.
+This leaves just $b$ on one side and $z$ on the other, since the third
+neighbour is $y$.
+
+Turning $b$ stabilizes $s$. Indeed $bx$ has equal signs at $s$, since
+otherwise the argument producing $v$ with $x,y$ interchanged would
+force $by$. So $x$ cannot become hot. Any new hot site $w$ would meet
+$b$ and be distinct from $x,y,b$. A square excludes $wy$. Hence $w$
+is hot also at $v$. Applying the preceding argument to $v,t$, using
+$z$ on the $t$ side, forces $wx$, a triangle. Similarly $t^z$ is
+stable. The two stable fields differ on the star $x,y,b,z$, so only
+the six edges leaving the star change. These lie in a single ball of
+radius two. Again the labels agree.
+
+Every field thus cools to one label. It is the same label everywhere
+because the Boolean cube is connected and each single flip has a
+downhill direction. This proves \path{twin_connected} in
+\path{LocalSixEdits}. The possibly inadmissible fields occurred only
+in the argument about labels. The resulting walk uses legal states
+throughout.
+
+\subsection{Why five changes can fail forever}
+
+Subdivide each edge of a cube once. On each square join two opposite
+subdivision sites, choosing the six pairs so each site is used once.
+For example choose the edges parallel to the second axis on the two
+faces normal to the first axis, and cycle the axes. This draws a
+dodecahedron. Give the eight corners one sign and all twelve sites
+the other. The six added edges are exactly the compulsory matching.
+This is a maximum cut. Each of the twelve pentagons needs an uncut
+edge and each edge serves two faces.
+
+\begin{center}
+\begin{minipage}{.31\linewidth}
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(124,82)
+\linethickness{.6pt}
+\put(16,12){\line(1,0){92}}
+\put(16,70){\line(1,0){92}}
+\put(16,12){\line(0,1){58}}
+\put(108,12){\line(0,1){58}}
+\linethickness{1.8pt}
+\put(62,12){\line(0,1){58}}
+\multiput(16,12)(92,0){2}{\circle*{5}}
+\multiput(16,70)(92,0){2}{\circle*{5}}
+\multiput(62,12)(0,58){2}{\circle*{5}}
+\multiput(16,41)(92,0){2}{\circle*{5}}
+\small
+\put(16,78){\makebox(0,0){0}}
+\put(62,78){\makebox(0,0){1}}
+\put(108,78){\makebox(0,0){8}}
+\put(6,41){\makebox(0,0){19}}
+\put(118,41){\makebox(0,0){7}}
+\put(16,3){\makebox(0,0){3}}
+\put(62,3){\makebox(0,0){2}}
+\put(108,3){\makebox(0,0){6}}
+\end{picture}
+\end{minipage}\hfill
+\begin{minipage}{.63\linewidth}\small
+One cube face becomes two pentagons. Its five charged edges are
+the top and bottom paths and the bold middle edge. The side paths
+are counted on other faces. Different signs at $0,8$ force a match
+at $1$ along the top, displacing $(1,2)$. A second split at $3,6$
+costs just one more edit since the two requests share that loss.
+\end{minipage}
+\end{center}
+
+Consider any new legal state. If its corners are all alike, a subdivision
+site must be opposite them, since it cannot match both its corners.
+All six middle edges are again compulsory and no other edge can be
+added. Otherwise the two corner signs cut $r$ edges of the original
+cube. Each such split demands a new matching edge on that subdivided
+edge and releases its middle edge. So the cost is at least $r$ plus
+the number of distinct pairs hit. For $r\geq4$ this is at least
+$4+2$. A smaller nonempty cube cut isolates one corner and splits three
+different pairs, costing $3+3$. To see this, take the side with $k\leq4$
+corners and $e$ internal edges. Then $r=3k-2e$ and the maxima of $e$
+for $k=1,2,3,4$ are $0,1,2,4$. No sequence with width five can change
+this matching, even with arbitrary setbacks.
+
+\paragraph{The small cuts of the drawing.}
+Here is also a way to check normalization by hand. On one square let
+$i,j$ count the selected corners on the two paired cube edges, with
+$i\leq j$. Count only the five edges of their subdivided paths and
+middle link. The least cut cost $c$ and greatest number $t$ of selected
+internal sites at that cost are
+\[
+\begin{array}{c|rrrrrr}
+ij&00&01&02&11&12&22\\ \hline
+c&0&1&1&2&1&0\\
+t&0&0&1&2&2&2
+\end{array}
+\]
+Trying the four internal choices shows each extra site above $t$ costs
+at least one extra cut edge. For $00$, each site costs at least two.
+Summing $c$ gives $r$ plus one per $02$ pair. With three corners a
+cut of size five in the cube requires a two-edge path. At least one
+of its edges is paired with an edge missing the path, since the two
+path edges cannot both be paired in their common face. With four
+corners only a full square can have $r<6$, and two edges are then
+paired off that square. Thus both cases cost at least six. Two corners
+must be adjacent to cost at most five. Their common edge gives one
+$02$, the other face at that edge gives one $11$, and the
+total minimum is five with at most three internal sites. One corner
+costs three before extra sites, and zero corners cost at least twice
+the number of sites. Thus a cut of size at most five has a side with
+at most five vertices, and at size at most four a side with at most two.
+
+\paragraph{A different start on the very same map.}
+Use the following rows $(a,b,c,d;x,y)$, where the five edges are
+$ax,bx,cy,dy,xy$:
+\[
+\begin{array}{rrrr|rr@{\qquad}rrrr|rr}
+0&8&3&6&1&2 &3&17&6&15&4&5\\
+6&8&13&15&7&14 &8&13&0&11&9&10\\
+11&13&15&17&12&16 &11&17&0&3&18&19
+\end{array}
+\]
+Give sign one to $1,3,6,9,10,12,14,15,17,19$ only. The six uncut
+edges are again disjoint. Adding $(0,1),(2,6),(12,13),(16,17)$ one
+at a time finishes strictly at width and radius one.
+Theorem \path{threshold} in \path{LocalSixSharp} gives the exact universal width six
+for arbitrary starts, even if restricted to \emph{all} maximum cuts,
+given terminal existence. Choosing the most convenient maximum cut is a
+different question.
 
 \subsection{A genuine separation and two ways around it}
 
@@ -575,10 +722,11 @@ unlimited sequences of matching moves.
 
 \paragraph{Evidence.}
 \path{LocalAudit} checks the unbounded graph arguments and the
-conditional endpoints. The exact numerical move thresholds on the
-dodecahedron, physical examples, planar rotation checks on the small
-fixtures and searches for short Kempe paths are program checks.
-Micromath separately proves the local Boolean rules, the 32-vertex
+conditional endpoints. The dodecahedral lower bound, an alternative
+start and the spherical small-cut test are proved in Lean. The
+full state counts and other numerical move thresholds, additional
+physical fixtures and searches for short Kempe paths are program checks.
+Micromath separately proves the Boolean rules, the cube costs, the 32-vertex
 first-move obstruction and the 17-vertex colour obstruction.
 The bridge from the finite formulas to the intended graphs is checked
 by the generators. Complete geometric induction remains on the Lean

@@ -1121,7 +1121,9 @@ matchings. Radius counts the smallest ball containing every endpoint
 of a change. Reassigning signs is free.
 
 * With arbitrary setbacks, all states communicate in steps of at most
-  twelve edges. There is no radius bound in this theorem.
+  six edges in the union of two balls of radius two. Six is optimal
+  even if only maximum-cut starts must be handled. The balls can be
+  far apart. This leaves the uniform single-ball question open.
 * With strict descent, neither a uniform radius nor a uniform number of
   edits works from arbitrary starts. On the very same normalized
   spheres, allowing ties permits slides within radius one. Every
@@ -1137,7 +1139,7 @@ of a change. Reassigning signs is free.
   excludes these bands from a minimal obstruction.
 
 The Lean target is `MettapediaFourColor.LocalAudit` in the classical
-package. The audit checks 125 roots and 41,140 transitive declarations
+package. The audit checks 148 roots and 42,029 transitive declarations
 for the standard axioms and required internal dependencies. The
 classical configuration certificates, discharging and finished theorem
 are excluded. Structural minimality occurs only in the reduction to
@@ -1264,3 +1266,44 @@ before END, 843,257 bytes, or 650,339 bytes at Zstandard level 9.
 Median verification times by the same method are 5.1 and 4.7 ms.
 SHA-256 of `all.ump` is
 `5454b3417cf8b194d6e5a33a61a712e5f120eab92d5ab286896308b30d1223c7`.
+
+### Six edits and the two starts on the dodecahedron
+
+[LocalSixEdits](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalSixEdits.lean)
+proves unrestricted connectivity. [LocalSixSharp](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalSixSharp.lean)
+proves the exact universal threshold for reaching a terminal state
+given that the input admits a Tait colouring. At one maximum cut of
+the dodecahedron even unlimited width-five histories leave the
+initial matching unchanged. Another maximum cut admits strict
+single-edge additions. The proofs use the same embedded graph.
+
+```sh
+python3 -B local_six.py "$UM" "$bridge" "$DK" run-six
+```
+
+[local_six.py](local_six.py) takes the six paired paths from
+[LocalCubeTile](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalCubeTile.lean).
+A Python check compares their edges with the labelled dodecahedron.
+Each pair sees four corners of a cube. The stream proves four Boolean
+laws joined by conjunction.
+
+* A split at a tip requires a new edge there and displaces the
+  middle edge. Two equal corners force the opposite sign at their tip.
+* A tile with positive minimum cost has at least that many uncut
+  edges. The zero case follows by nonnegativity.
+* Nonconstant corner signs cost at least six edits across the tiles.
+* Nonconstant corner signs cost at least six uncut edges. For constant
+  corners each tile costs at least one.
+
+The last two use the same corner ordering and share subexpressions
+for the twelve splits. All constraints are read back on the full
+ten-bit input space. Dropping nonconstancy in the edit bound gives a
+rejected challenge. The implication for arbitrary walks, the cut
+and embedding checks and the unbounded upper bound are proved in Lean.
+
+The components use 11,088, 15,950, 51,313 and 68,319 instructions.
+The linked stream adds 15 for export and linking, giving 146,685
+before END, 1,398,291 bytes, or 1,052,301 bytes at Zstandard level 9.
+Median verification times by the same method are 7.9 and 7.5 ms.
+SHA-256 of `all.ump` is
+`d7a4afdff587691160307b4b810a0dc60c41d2edab04a50acf4a35b160cc4a88`.

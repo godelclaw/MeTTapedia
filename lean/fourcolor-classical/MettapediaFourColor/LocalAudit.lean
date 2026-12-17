@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalSixSharp
 import MettapediaFourColor.LocalCrownLaw
 import MettapediaFourColor.LocalShadowMove
 import MettapediaFourColor.LocalResidual
@@ -36,6 +37,19 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``Pass.resolved, [``Pass.same_hub, ``Pass.shift, ``Pass.only]),
+    (``Pass.join, [``Pass.resolved, ``Pass.star]),
+    (``Tests.invariant, [``Pass.join]),
+    (``twin_connected, [``Tests.invariant, ``twin_release, ``twin_conflict,
+      ``close_fields, ``cool_hold]),
+    (``six_connected, [``twin_connected]),
+    (``six_iff, [``six_connected, ``state_of_tait, ``FourColor.Augment.terminal]),
+    (``Dod.embedded, [``Dod.both, ``Dod.inj]),
+    (``Dod.six, [``Dod.shore, ``Dod.classify, ``Dod.vertex_count]),
+    (``Dod.fixed, [``Dod.fixed_tile, ``Dod.classify, ``Dod.losses, ``Dod.arm]),
+    (``Dod.contrast, [``Dod.embedded, ``Dod.six, ``Dod.colour, ``Dod.cheap, ``grow,
+      ``Dod.isolated, ``Dod.fixed, ``twin_connected, ``Dod.min_edges]),
+    (``threshold, [``Dod.embedded, ``Dod.six, ``Dod.colour, ``Dod.missed, ``six_iff]),
     (``OneSide.turnover, [``OneSide.out]),
     (``OneSide.residual, [``OneSide.out]),
     (``Cover.descend, [``Cover.coarea]),
