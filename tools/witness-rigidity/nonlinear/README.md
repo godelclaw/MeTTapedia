@@ -184,6 +184,8 @@ Run `python3 -B shared.py` here for independent checks. It tests every input and
 
 The [six-mark construction](correction) shows that the preceding local bound breaks down even with a binary scalar. A single shared bit repairs all doubles on any number of six-site blocks, with five storage trits per block. A second mode covers every valid mask of weight at most $n$ on $12672n$ sites with $11616n+2$ trits overall. Soundness holds for every input. Some dense valid inputs are necessarily missed. See `Hexagon.savings`.
 
+The [triangle argument](triples) gives $m\le k+18$ if all triples can use the same direction with arbitrary scalars. In an exact projection with savings above 18, at least $2(m-k-18)^2/27$ unordered triples of sites require witnesses off the correcting line on some letters. The six-mark systems attain this quadratic order under sparse completeness. See `Triad.escapes`.
+
 ## How many output values are needed?
 
 A single sound quadratic system accepts at most $6^m$ legal inputs, with a unique extremizer. The [signed count](energy) bounds the number of legal outputs of any separating quadratic map below by $(49/36)^m$ and prices the mixed terms in a projection.
