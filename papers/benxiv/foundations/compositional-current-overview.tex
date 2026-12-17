@@ -37,6 +37,8 @@ spherical degree-five/six triangulation, for $m\geq2$, including bends and
 interacting corridor boundaries. Arbitrary polygon fillings now also
 supply reductions on several unbounded classes without further refining
 the input, as detailed below. Universal unrefined supply remains open.
+Sections~\ref{sec:layer-law}--\ref{sec:layer-results} give a two-bit
+test and a geometric source rule for every straight capped cylinder.
 The separate complete classical endpoint remains
 \path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
 \[
@@ -2136,6 +2138,266 @@ band is necessary and sufficient for this prescribed packing.
 Lean checks the hand arguments, rotations and witnesses. Micromath
 checks finite colour laws. Minima for six stored packings, disk matching
 and full replays use computers. Universal coverage remains open.
+
+\clearpage
+\subsection{When can we finish one bit of a colouring?}
+\label{sec:layer-law}
+
+Write the four colours as pairs of bits. Suppose a drawing already
+suggests how to choose the first bit $p$. Erase every edge whose ends
+have different first bits. The remaining graph $H$ retains all vertices,
+including isolated ones. Only its edges still need attention.
+
+\paragraph{The component test.}
+On a finite connected simple spherical triangulation, a proper colouring
+$(p,q)$ exists exactly when
+\begin{enumerate}
+\item each face has both values of $p$, and
+\item each component of $H$ contains an even number of vertices of odd
+degree in the \emph{original} graph.
+\end{enumerate}
+For instance, take a pentagonal bipyramid and put its poles in one
+part and its rim in the other. The poles contribute two odd degrees
+in total. Each pole is isolated in $H$, so each fails the test. The
+five-cycle left on the rim cannot alternate.
+
+\paragraph{Why the test suffices.}
+Draw a simple cycle of $H$. Its vertices have one first bit, say zero.
+Look in either disk it bounds. Every component of ones meeting the
+interior lies wholly inside. Sum the original degrees of its vertices.
+Edges joining two ones count twice. Thus each such component sends an
+even number of edges to zeros. Together these count all crossing edges
+in the disk, once each, including edges ending on its boundary.
+
+Every triangle has two crossing edges. Each crossing edge meets two
+triangles of the disk, since every boundary edge is horizontal. The
+number of triangles therefore equals the number of crossing edges
+and is even. Counting three sides per triangle and discarding interior
+edges in pairs gives even perimeter. This holds for every simple cycle
+of $H$. Starting anywhere in each component and alternating the second
+bit along paths now works. Two paths cannot disagree without creating
+an odd cycle.
+
+\paragraph{Why the test is necessary.}
+A triangle needs three colours, so both first bits occur. Orient each
+face consistently on the sphere. On either crossing dart $u\to v$ of
+a face read
+\[
+             t=q(u)+q(v)+p(u)\qquad\text{in }\FF .
+\]
+The two readings agree. The two sources have opposite first bits and
+the horizontal edge has opposite second bits. Across a crossing edge
+the face value flips because the dart reverses. Take the boundary of
+the faces marked one. It has even degree at every vertex and includes
+all crossing edges. The edges omitted from it are horizontal and have
+odd incidence precisely at the original odd vertices. The handshake
+lemma in each component of $H$ finishes the proof.
+
+\paragraph{How Lean builds the same parity witness.}
+Pair odd vertices inside each horizontal component and take the
+symmetric difference of connecting paths. Deleting these edges from
+the whole graph leaves even degrees. The formal proof obtains this
+edge set by incidence duality. On the sphere it bounds a set of faces.
+Their indicator $t$ flips at crossings. Give a horizontal edge second
+difference one and a crossing dart $u\to v$ difference $t+p(u)$.
+Reversing the dart leaves the difference unchanged. The three
+differences of each triangle sum to zero, so integration along paths
+gives $q$.
+
+\clearpage
+\subsection{Pick the starts before picking the colours}
+\label{sec:layer-choices}
+
+Start with a nonempty vertex set $S$. Let $d$ be distance from $S$ and
+take $p=d\bmod 2$. Adjacent heights differ by at most one, so $H$
+consists exactly of the within-layer edges. To check a proposed distance
+labelling, verify this unit bound and a downhill neighbour at every
+positive height. Each downhill walk attains the lower bound on distance.
+
+\paragraph{A landmark on nineteen vertices.}
+Keep only vertices of degree six and their mutual edges on the stored
+sphere \texttt{turn19}. The resulting graph and the layer counts from
+its middle vertex are
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(145,58)(-6,-6)
+\put(0,0){\line(0,1){42}}
+\put(0,0){\line(3,2){32}}
+\put(0,42){\line(3,-2){32}}
+\put(32,21){\line(1,0){64}}
+\put(128,0){\line(0,1){42}}
+\put(128,0){\line(-3,2){32}}
+\put(128,42){\line(-3,-2){32}}
+\put(0,0){\circle*{3}}\put(-4,0){\makebox(0,0)[r]{8}}
+\put(0,42){\circle*{3}}\put(-4,42){\makebox(0,0)[r]{7}}
+\put(128,0){\circle*{3}}\put(132,0){\makebox(0,0)[l]{18}}
+\put(128,42){\circle*{3}}\put(132,42){\makebox(0,0)[l]{11}}
+\put(32,21){\circle*{3}}\put(32,26){\makebox(0,0)[b]{1}}
+\put(64,21){\circle*{5}}\put(64,26){\makebox(0,0)[b]{\textbf{2}}}
+\put(96,21){\circle*{3}}\put(96,26){\makebox(0,0)[b]{9}}
+\end{picture}
+\qquad
+\raisebox{16pt}{$\begin{array}{c|rrrr}
+d&0&1&2&3\\ \hline
+\text{vertices}&1&6&8&4\\
+\text{odd degrees}&0&4&4&4
+\end{array}$}
+\end{center}
+Vertex 2 is the only six adjacent to two branch vertices of this
+contact graph. A half-turn fixes it and pairs all other vertices.
+Every layer is connected and no triangle is flat. These last two facts
+use the full map. In general take all sixes adjacent to two sixes that
+each have at least three six-neighbours. Every symmetry preserves this
+set. If it is nonempty, its layers are connected, no triangle is flat
+and an involution moves every odd vertex, each layer passes the parity
+test. This is a geometric sufficient condition.
+
+\paragraph{One decision shared by two hinges.}
+For a sharper look at the interface, start instead at edge $14$--$15$.
+Once a base alternation $q$ is chosen, every other completion is precisely
+$q(v)+f(C_v)$ with one freely chosen bit per component $C_v$.
+Matching the colours of $x$ and $y$ requires equal first bits and
+\[
+                  f(C_x)+f(C_y)=q(x)+q(y).
+\]
+All requests use the same $f$. In this example the following paths are
+horizontal, both in odd-numbered layers.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(142,51)(-7,-7)
+\put(4,38){\line(1,0){55}}\put(69,38){\line(1,0){53}}
+\put(4,0){\line(1,0){31}}\put(49,0){\line(1,0){28}}
+\put(91,0){\line(1,0){31}}
+\put(0,38){\makebox(0,0){0}}\put(64,38){\makebox(0,0){2}}
+\put(128,38){\makebox(0,0){10}}
+\put(0,0){\makebox(0,0){7}}\put(42,0){\makebox(0,0){12}}
+\put(84,0){\makebox(0,0){11}}\put(128,0){\makebox(0,0){18}}
+\put(0,19){\makebox(0,0){$\updownarrow$}}
+\put(128,19){\makebox(0,0){$\updownarrow$}}
+\end{picture}
+\end{center}
+The vertical marks request equal colours across the tips of the hinges
+on edges $1$--$5$ and $9$--$17$. The top path has two edges, the bottom
+three. Exactly one request succeeds. Flipping one layer exchanges the
+answers. Recording the two possible answers separately would admit a
+spurious joint solution. The GSLT steps keep one assignment through
+the entire list. Equality of single-query reports is equivalent to
+equality of reports on all lists for a fixed assignment.
+
+\clearpage
+\subsection{A cylinder that forces the starting set to grow}
+\label{sec:layer-cylinder}
+
+Use $m\geq2$ cyclic rows of width $w\geq5$, cap each end by a pole,
+and join column $i$ of each new row to columns $i,i+1$ of the preceding
+one. The rotation test tries the image of one directed edge in both
+orientations. Crossing an edge or turning at a vertex then forces every
+further match. A match carries the following constructions back to the
+input. For even $w$, start at the north pole. Each row alternates in
+column parity. The two poles lie in singleton layers.
+
+\paragraph{Why short starts fail.}
+At width five, four steps towards either end allow every possible
+change of column. If a row is at least four levels from every start,
+each start reaches every vertex of that row in exactly the vertical
+gap. The same holds for a pole. The whole row would have one distance,
+leaving an odd horizontal cycle. Thus every row must lie within three
+levels of a start. Two starts can cover at most fourteen rows. Starts
+of diameter at most four can cover at most eleven. With fifteen or
+more rows both fail. Midpoint coarsening fails too. Adjacent vertices
+of degree five on the end ring would both have to be old corners,
+which must be independent.
+
+\paragraph{A geometric repair at every odd width.}
+Number rows and columns from zero. Mark column zero. On even rows
+start everywhere except the mark. On odd rows start only at the mark.
+Give each pole the opposite first bit to the ordinary columns of the
+adjacent row. Include poles of bit zero among the starts. Every other
+vertex is one step from a start. With $a_r=\lfloor r/2\rfloor\bmod 2$,
+use the following two bits, with arithmetic modulo two.
+\[
+\begin{array}{lcc}
+ &p&q\\ \hline
+ (r,i),\ i>0 & r & a_r+i\\
+ (r,0) & r+1 & a_{r+1}+1\\
+ \text{pole next to row }r & r+1 & a_{r+1}
+\end{array}
+\]
+Ordinary columns alternate along each row. Vertical edges change
+first bit. Only two slants at the mark need a second-bit check.
+Column 1 of row $r$ has $a_r+1$, while the next mark has
+$a_{r+2}+1=a_r$. The last column is even, so there the next row has
+$a_{r+1}$, opposite the present mark. Each pole differs from its mark
+as well. The same two-step phase rule works at every height.
+These cylinders already admit a block construction. The new comparison
+explains how the geometry of the starts controls this particular method.
+
+\paragraph{The precise limit.}
+An unrestricted source set is as hard to supply as a colouring in the
+sense of logical equivalence. Given a colouring, start at all vertices
+of first bit zero. Each remaining vertex lies on a mixed face and has
+distance one. The open task is to find source rules from geometry on
+other maps. The cylinder settles one restricted choice and supplies
+its own replacement.
+
+\clearpage
+\subsection{Six applications and the checking boundary}
+\label{sec:layer-results}
+
+The six saved rotations escaped the preceding straight-strip test.
+Numbers below identify the input vertices. For each indicated start
+we minimize equal turns on the prescribed hinge pairs over all component
+flips. The last column allows all proper colourings of that same map.
+\begin{center}
+\small
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Map & Starts & Layer sizes & Parts & Flips & All\\
+\midrule
+19 & $14,15$ & $2,6,8,3$ &4&11&3\\
+20 (twos) & $1,5$ & $2,8,8,2$ &4&2&2\\
+20 (threes) & $4,12$ & $2,8,8,2$ &4&9&3\\
+32 & $3,17,18,9,22$ & $5,12,11,4$ &4&20&4\\
+42 & $12,38$ & $2,12,20,8$ &9&13&3\\
+162 & lift from 42 & coarse layers &9&120&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+The single start at vertex 2 on the first map lowers 11 to 8. A good
+start for existence can be expensive for a prescribed sequence of turns.
+
+\paragraph{Two growth laws.}
+On the 32-vertex child the face $0,28,24$ has heights $2,3,2$.
+Insert the missing apex at height 3, opposite vertex 28 in the second
+bit. This restores the 33-vertex parent. The rule works simultaneously
+on any chosen faces with a unique higher corner. Old colours stay
+fixed, new vertices are independent, and each adds six darts. With
+two higher corners the same seeds force a flat triangle at the apex.
+
+The 162-vertex example has no successful point, pair or shortest path
+of at most four edges. Following opposite neighbours of the midpoints
+recovers a 42-vertex sphere, reducing 960 darts to 240. Colour the
+coarse sphere. Give all old vertices zero and each midpoint the XOR
+of the previous endpoint colours. The three differences of a properly
+coloured triangle are nonzero and distinct. This lifts a complete
+colouring through any finite sequence of recognized midpoint steps.
+
+\paragraph{Evidence and attribution.}
+The hand argument uses spherical cycle parity and the two-bit
+description of colouring. Goertzel and Fable's compositional programme
+motivates the shared interface. Lean checks the general laws, the
+spherical consumers and the indicated profiles under exact adjacency
+and degree readings. Matching the saved files to those inputs, locating
+the ear, recovering the subdivision, the bounded search for starts and
+the cost comparisons are program checks. This covers the stored
+examples individually. Coverage of all order-19 maps remains open.
+
+The separate Micromath replay uses Ol\v{s}\'{a}k's Boolean foundation and
+the Dedukti join. It checks local identities and all edge comparisons
+for every phase choice in these applications. It costs 630,729
+instructions and 4,297,862 bytes with Zstandard at level 9. The
+spherical parity proof and arbitrary-length induction are in Lean.
+This replay leaves the complete classical proof unchanged.
 
 \clearpage
 \subsection{One repair inside a complete Micromath proof}

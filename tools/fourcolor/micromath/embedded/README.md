@@ -851,3 +851,135 @@ opposite edge also finds no straight pentagon or hexagon in these six
 examples. The straight-cycle check recovers all interior rings of test
 cylinders of widths five and six in either orientation. No conclusion about
 other decompositions follows.
+
+## Distance layers and shared choices
+
+[Hand proof and diagrams](../../../../papers/benxiv/goertzel_4cp.pdf#page=36)
+· [Lean audit](../../../../lean/fourcolor-classical/MettapediaFourColor/LayerAudit.lean)
+· [Rotation tests](layers.py) · [Micromath replay](layer_laws.py)
+
+Choose one bit at every vertex of a spherical triangulation. Keep
+each edge whose ends agree. A second bit completes the colouring
+exactly when every face sees both first bits and every retained
+component contains an even number of vertices of odd **original**
+degree. Count isolated vertices too. On a pentagonal bipyramid the
+two poles alone as starts give two isolated odd vertices. Counting
+them together would miss the failure on the rim.
+
+Take the first bit to be distance parity from a set of starts.
+Every edge within a layer must alternate in the second bit. Each
+connected part of a layer gets one shared flip. Every choice works
+for colouring, but matching two ports may constrain their flips.
+The GSLT proof keeps a single assignment through every query.
+
+For example, on turn19 with starts 14 and 15, one horizontal path
+is 0–2–10 and another is 7–12–11–18. Both are in odd layers. Matching
+0 with 7 forces 10 and 18 to differ, and conversely. Either pair can
+match by itself. The Lean theorem `turn19_joint` proves that the two
+matches cannot coexist. Micromath checks that the two comparisons
+are complementary for every assignment.
+
+### What selects the starts?
+
+At width five, four steps towards either end of a straight cylinder
+allow any change of column. Any row further than three levels from
+all starts is equidistant from them and would have to alternate on
+a five-cycle. For 15 or more rows this rules out every pair and every
+set of diameter at most four. The neighbouring fives at the end rule
+out midpoint coarsening on the same maps.
+
+At all odd widths at least five, start at all ordinary columns of
+even rows and at column zero of odd rows. Give a pole the opposite
+first bit to the ordinary columns of its incident row. Set
+`a(r) = floor(r/2) mod 2`. The ordinary second bits are `a(r) XOR (i mod 2)`.
+Column zero takes `1 XOR a(r+1)` and the adjacent pole takes `a(r+1)`.
+At even widths, use distance from one pole and column parity instead.
+This gives a second construction on a family already covered by
+[the block argument](#two-blocks-grow-a-sphere).
+
+The Lean proof covers arbitrary heights with at least two rows and
+includes recognition up to rotation isomorphism and reflection.
+The theorem `FourColor.Layer.unrestricted` proves
+that allowing arbitrary starts makes existence equivalent to colouring,
+even with heights zero and one. Geometrically selecting starts on
+general spheres remains open.
+
+### Six fixed rotations
+
+The five counts correspond to points, unordered pairs, then shortest
+paths with two, three and four edges up to reversal. The costs count
+equal turns in the stored packings. They minimize over the component
+flips for the displayed source, then over all proper colourings.
+
+| Input | Passing starts | Displayed source | Parts | Costs |
+|---|---|---|---:|---:|
+| turn19 | 1,1,2,8,3 | 14–15 | 4 | 11 / 3 |
+| left20_22222222 | 0,4,0,0,0 | 1–5 | 4 | 2 / 2 |
+| left20_33333333 | 0,2,0,0,0 | 4–12 | 4 | 9 / 3 |
+| oneEar | 0,0,0,0,2 | 3–17–18–9–22 | 4 | 20 / 4 |
+| refine42 | 0,15,0,0,0 | 12 and 38 | 9 | 13 / 3 |
+| refine162 | 0,0,0,0,0 | lift from 42 | 9 on 42 | 120 / 6 |
+
+The contact graph of the seven sixes on turn19 singles out vertex 2.
+It is the common neighbour of its two branches. A half-turn pairs the
+odd vertices within connected layers and lowers the restricted cost
+to 8. On oneEar the cost refers to the child. Inserting a vertex in
+face (0,28,24) reconstructs the original 33-vertex parent. The
+subdivision check recovers the 42-vertex rotation from 162, verifies
+each cyclic link by rebuilding, then lifts the whole colouring.
+
+### Replay the layer proof
+
+Use the [pinned tools](#reproduce) and a fresh output directory.
+The geometry and the generator comparison need only Python and diff.
+
+```sh
+python3 -B layers.py
+python3 -B layer_profiles.py > profiles.txt
+sed -n '/^def turn19/,$p' ../../../../lean/fourcolor-classical/MettapediaFourColor/LayerExamples.lean | sed '$d' | diff -u profiles.txt -
+python3 -B hinge_cost.py "$UM/sat/cadical/build/cadical"
+python3 -B layer_laws.py "$UM" upstream/MettaKernel/Curriculum/Micromath "$DK" run-layers
+"$UM/check-solution" run-layers/challenge.umd run-layers/all.ump
+(cd run-layers && "$UM/build/four-color/independent-check" < all.ump)
+zstd -q -c -9 run-layers/all.ump | wc -c
+```
+
+The Boolean challenge checks seven local laws and seven applications
+(two starts on turn19). The local laws cover triangle integration,
+reversal, face readings, ear insertion, periodic seams, phase transport
+and port matching. The applications compare all actual edges for
+each symbolic choice of component flips and a global first-bit flip.
+The reader evaluates all 1,024 possible input assignments against the
+serialized circuit. The two stock checkers verify each subproof and
+the linked result. Both reject a changed conclusion and dropping
+alternation of the second completion from the transport premises.
+
+| Joint Boolean replay | Measurement |
+|---|---:|
+| MiPROOF instructions before END | 630,729 |
+| Raw proof bytes | 6,556,381 |
+| Zstandard level 9 bytes | 4,297,862 |
+| Stock checker, single local run | 0.03 s |
+| Independent checker, single local run | 0.03 s |
+
+Lean proves the general sphere test, the phase description, the ear
+and midpoint laws and the cylinder geometry. It checks the profiles
+for spheres with the indicated adjacency and degree readings.
+Reading the literal saved rotations, identifying the parent and
+midpoint marks, counting starts, translating circuits and measuring
+costs are program checks. The Boolean proof does not formalize the
+spherical cycle-space argument or an unbounded geometric induction.
+This work removes no classical coverage or certificate dependency.
+
+For the above revision, the joint challenge SHA-256 is
+`5e1e83e393ef089f146e17ea61cb894859b748a6973a9096bafb893c7fa91e4d`.
+The corresponding proof SHA-256 is
+`781922e10db130432aba579806b969066a263a11d73624e5855c1a4b64e6d6b6`.
+The proof stream is regenerated locally. The two timings exclude
+search, generation and linking.
+
+The Lean target is `MettapediaFourColor.LayerAudit` in
+[the classical package](../../../../lean/fourcolor-classical/).
+Its dependency walk checks 29 roots against the standard axiom list
+and excludes the complete theorem, the configuration certificates and
+the discharging assembly.

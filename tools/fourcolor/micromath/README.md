@@ -38,6 +38,13 @@ Projection reuses the successful choices. Direct application of the
 triangle theorem removes the individual cf027 repair moves altogether.
 It takes more instructions to verify in the current encoding.
 
+[Distance layers and shared choices](embedded/README.md#distance-layers-and-shared-choices)
+give an exact test for completing one bit of a colouring. At width
+five, any pair of starting vertices fails on sufficiently long tubes.
+One marked column and a repeating rule supply the starts instead.
+The [hand argument](../../../papers/benxiv/goertzel_4cp.pdf#page=36)
+also explains the six saved applications and their verification boundaries.
+
 ## Try the constructive proof
 
 From this directory, with Python 3 and the standard library, run
