@@ -701,6 +701,31 @@ Every region has shift zero. The unpaired final triple can be partitioned using 
 
 A related phenomenon for fractional biclique partition was studied by [Ghosal and Karrenbauer](https://arxiv.org/abs/2502.06730) and [Herrmann and Karrenbauer](https://arxiv.org/abs/2612.13174). There the allowable sets are arbitrary supported row-column rectangles, and the fractional objective is total coefficient mass. Here they are subcubes of the bit inputs. Our lower bound on mass is attained by disjoint boxes, so it also gives the exact number of terms. The formula above concerns the subcube model.
 
+### Which equations can be shared across copies?
+
+Consider a product P of nonempty predicates Pⱼ on independent state spaces. Each block comes with any family of readings over a field. Global readings are the union of the local families, with no restriction on products between blocks. The degree-d closure Hⱼ consists of states satisfying all local equations of degree at most d valid on Pⱼ. For coordinate readings this is the [finite degree Zariski closure of Nie and Wang](https://www.sciencedirect.com/science/article/pii/S0097316515000473).
+
+**On the product of Hⱼ, every valid equation of degree at most d+1 is a sum of valid local equations of that degree.** Fix any b ∈ P. The value at x is exactly
+
+    f(x) = ∑ⱼ f(b with block j replaced by xⱼ).
+
+For the proof subtract the right side. The remainder vanishes on P. In each one-block section it has degree at most d, since a monomial of degree d+1 in that block alone cancels and all mixed terms lose at least one degree. One can thus extend the zeros to Hⱼ one block at a time. This also proves that the global degree-d closure is the product of the local ones. Every sum of valid local equations is available, so the description of restrictions is exact. See `Observation.hull_product`, `split_on_hull` and `traces_product`.
+
+A consequence concerns representing P over a finite field of size q by equations of degree at most d+1. Allow arbitrarily many equations of degree at most d for free. Choose any family of probes in each Hⱼ, and new signals on these probes such that each valid local equation of degree d+1 costs at most e in signal degree. If the local indicators on the probes have signal degrees kⱼ and are nonzero there, then the number t of paid equations satisfies
+
+    ∑ⱼ kⱼ ≤ t(q−1)e.
+
+Indeed the defining equations restrict to signal degree at most e. Interpolate each zero test and multiply. The opposite inequality on the resulting degree comes from tensoring local witnesses. This is `Observation.equation_lower`. The polynomial method has a close relative in [Bishnoi and Clark on restricted-variable Chevalley–Warning theorems](https://arxiv.org/abs/2201.11236). The use here of the next degree on the closure lets us change readings for the lower bound without charging for mixed monomials or lower-degree equations.
+
+### Conference sections cost three equations per pair
+
+For r copies of the ten-bit example, the **exact** minimum number of quadratic equations with free affine equations is ⌈3r/2⌉. This is about equations on the original bits, without auxiliary variables. Unrestricted Boolean circuits lie outside the model.
+
+* Each block has a probe at one good point and one at each bad diagonal point. Valid quadratics read as sums of colors over the corresponding triples. Good maps to the empty set. All probes satisfy the affine equations. The signal degree separating the empty set from all triples is three by the Hamming layer theorem. Hence 3r ≤ 2t even if the quadratics mix arbitrary pairs of input bits.
+* Enforce the duplicate bits by equalities. Use one equation per block to count hits in the first half of the six positions modulo three. On survivors, each bad triple is an entire half. A second quadratic counting hits at positions 0 and 3 then takes value one on either bad half and zero on good inputs. Sum these tests in pairs, using a final single test if needed. No two ones can cancel. More generally, `Observation.pack_boolean` allows p−1 conditional Boolean tests per equation in characteristic p.
+
+See `ConferenceSection.copies_lower` and `copies_exact`. Directly using the degree-seven indicator on each block would give no such bound with the affine equations free. The local change of readings is essential to this proof.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -745,6 +770,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `box_fibers.py` compiles explicit subcubes or computes a probability on the original tree. `python3 -B check_surplus.py --bench` checks 5,736 fibers on 710 trees against independent truth tables and rational weights. It checks sharp ranks in characteristics 2, 3 and 5, and the inclusion fooling sets, through s = 7. The optional benchmark times queries after compilation. With s = 8 the second family above used 58,975 satisfying rows, 255 signed terms or one tree traversal. In one run those took 81.4, 5.29 and 0.082 ms respectively. At s = 4 direct rows and signed terms both took about 0.19 ms. These timings depend on Python and the choice of arithmetic.
 * `python3 -B tribes.py 10 5` reports the exact partition size. Add `--show groups` for the symbolic intervals or `--show bits` for the disjoint bit patterns. `python3 -B check_tribes.py` verifies 6,177 intervals on all group patterns through s = 14 for three tree shapes, tests exact rational dual inequalities on all 152,802 physical boxes across 12 small instances and independently minimizes seven by exact cover search.
 * `python3 -B tribes_products.py 15 2 2` compares separate and joint compilation. Add `--show bits` to print the 61 subcubes. `python3 -B check_tribes_products.py` checks all 1,023 ordered compositions through ten groups, 72 physical products through 12 bits and 3,375,432 dual inequalities. At width 15 with eight two-group factors the formulas give 4,294,967,296 terms separately and 13,845,841 jointly. These are counts, with no need to materialize either list.
+* `python3 -B check_traces.py` recomputes the two local tests from the conference matrix, verifies separation degree on the full triple set and after each single-symbol omission, and checks all 33,824 diagonal words for one to three copies. Eliminating the full quadratic evaluation matrices on the good words, including mixed monomials, gives nullities 5, 10 and 15.
 
 ## Context and attribution
 
@@ -757,7 +783,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TightZeros Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.ConferencePowers Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
