@@ -186,6 +186,8 @@ A single sound quadratic system accepts at most $6^m$ legal inputs, with a uniqu
 
 [Vertical collisions](clashes) improve the general color bound to $(3/2)^m$. A single full-rank derivative at a sparse row rules out half-size witnesses even with arbitrary first-input and witness products. The equality argument works for direct factorizations of finite abelian groups.
 
+[Opposite rows](twins) allow every mixed term. At half size, any legal input supported on fewer than half the first coordinates must exhibit at least $2\cdot3^k$ symmetric collision directions in the second input and witness.
+
 A quadratic map whose output determines whether every ternary pair is legal must use at least eight legal output values on three sites and at least ten on four. Eight is sharp for three. This excludes every half-size projection without input–witness products through five sites. The [proof and parallel-plane tests](colors) use a restriction on scalar output multiplicities and a degree drop when three divides the number of legal colors.
 
 ## Independent increments and sparse masks
