@@ -2,6 +2,8 @@
 
 [How many bits describe a witness?](Rigidity.pdf) is a 19-page guide to the main arguments, worked examples and open questions. The [Typst source](Rigidity.typ) links to the proof and experiment revision used for the report.
 
+[What does a short witness cost to read and to write?](nonlinear) gives the exact threshold for quadratic decoding with one extra bit, a complete classification at the threshold and a sharp separation of encoding, decoding and validation costs.
+
 A separate [computer-assisted proof for seven-site parity](signed-faces) excludes every signed sum of at most 35 faces at rational shifts outside {−3,−1,1,3}. It includes the 50 six-site orbit representatives with coefficients, an alternative incidence proof checked in Lean from the projection conditions, and instructions for independent checks.
 
 Fix a nonzero polynomial function on the Boolean cube, with multilinear degree at most d over any field. Let w count the inputs where it is nonzero. Its weight relative to the minimum is ρ = 2ᵈw / 2ⁿ. For an indicator, w counts satisfying assignments.
