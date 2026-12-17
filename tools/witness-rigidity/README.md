@@ -726,6 +726,34 @@ For r copies of the ten-bit example, the **exact** minimum number of quadratic e
 
 See `ConferenceSection.copies_lower` and `copies_exact`. Directly using the degree-seven indicator on each block would give no such bound with the affine equations free. The local change of readings is essential to this proof.
 
+### How many false positives does one fewer equation force?
+
+Keep all good inputs, allow any number of valid affine equations and take t valid quadratic equations. Count every accepted **physical** word that should be rejected. Whenever 2t < 3r, there are at least
+
+    2^r           for odd r,
+    6 · 2^r       for even r.
+
+`ConferenceSection.extra_lower` proves both inequalities. The odd bound is sharp for every odd r when t = ⌈3r/2⌉ − 1. The even bound is sharp at r = 2. Sharpness for larger even powers is open here.
+
+For odd r, keep all ties and the r local first-half tests. There are now twelve good choices per block with second signal zero and two bad choices with second signal one. Take one reference block and pair the remaining blocks. On each pair, set the sum of its two signals and the reference signal to zero. Three bits sum to zero modulo three exactly when all agree. This accepts the good product and precisely the 2^r all-bad choices. For r = 2, count hits across both blocks at positions {0,3} in one equation and {1,2} in another. No lone bad triple passes. The two count vectors for two bad triples cancel in exactly 24 ordered pairs. See `one_short` and `totals_sharp`.
+
+**A general amplification inequality.** Let v be a target on a finite alphabet over a field, measured using readings V and point weights w. Charge a discrepancy z a nonnegative integer N(z) with N(0) = 0, N(1) ≤ 1 and subadditive and submultiplicative costs. The score of a discrepancy is ∑ₓ w(x)N(z(x)). Hamming cost works. Over a prime field the least nonnegative residue is often stronger because it distinguishes the two signs.
+
+Suppose M > 0 tests μ annihilate every function below degree D, all have pairing σ with v, and at every x their total cost is at most a w(x). Suppose all degree-at-most-d functions differ from σ^(r−1) v by score at least b. On r ≥ 1 independent copies with product weights, every f of degree at most (r−1)D+d satisfies
+
+    a^(r−1) score(f − v^⊗r) ≥ M^(r−1) b.
+
+Contract all but one block against independently chosen tests. The result has degree at most d, as any contrary separating functional on the remaining block would tensor to a contradiction. Each contraction of the target equals σ^(r−1) v. Bound the score by bringing the cost inside the sums and products, and sum over all test choices. This proves `Observation.contract_power` and `ValueCost.amplify`. The tests can overlap. No distance or transitivity assumption on the alphabet is needed.
+
+**In the application**, one compressed symbol stands for the twelve good words and twenty others stand for the twenty bad triples. Valid affine equations vanish on every diagonal word. Every valid quadratic is insensitive to the choice among the twelve good representatives by the section formula. Its cost on the triple signals is one. The joint zero test therefore has degree at most 2t in those signals. Its difference from the target is exactly zero or one, so residue cost gives the number of false positives with weights 12 at the origin and 1 elsewhere.
+
+For each of the six symbols, give coefficient one to the ten triples avoiding it, minus one to the origin and zero elsewhere. These tests have order three, by the layer identity. Each triple appears three times, so a = 3, M = 6 and σ = −1.
+
+* For odd r the last block has degree at most two and the target has sign +1. Getting the origin wrong costs at least twelve. Otherwise the ten terms of every test must sum to one on the triples. Summing the resulting six lower bounds and dividing by the overlap three gives b = 2.
+* For even r the last block has degree at most one and the target has sign −1. With the origin correct, on each triple T the discrepancy is −1 + ∑ᵢ∈T aᵢ. The least nonnegative residues sum to at least twelve. After subtracting the last color from all six, there are only 243 possibilities. The kernel checks them in `burden_ge`. Thus b = 12.
+
+The larger error count for even r reflects both the extra degree of deficit and the sign. These are one-sided bounds requiring all good inputs to pass. In particular 2^r can be small compared with the 12^r good inputs.
+
 ## Independent finite checks
 
 Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this directory with Python 3.10 or later. No third-party libraries are used.
@@ -771,6 +799,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B tribes.py 10 5` reports the exact partition size. Add `--show groups` for the symbolic intervals or `--show bits` for the disjoint bit patterns. `python3 -B check_tribes.py` verifies 6,177 intervals on all group patterns through s = 14 for three tree shapes, tests exact rational dual inequalities on all 152,802 physical boxes across 12 small instances and independently minimizes seven by exact cover search.
 * `python3 -B tribes_products.py 15 2 2` compares separate and joint compilation. Add `--show bits` to print the 61 subcubes. `python3 -B check_tribes_products.py` checks all 1,023 ordered compositions through ten groups, 72 physical products through 12 bits and 3,375,432 dual inequalities. At width 15 with eight two-group factors the formulas give 4,294,967,296 terms separately and 13,845,841 jointly. These are counts, with no need to materialize either list.
 * `python3 -B check_traces.py` recomputes the two local tests from the conference matrix, verifies separation degree on the full triple set and after each single-symbol omission, and checks all 33,824 diagonal words for one to three copies. Eliminating the full quadratic evaluation matrices on the good words, including mixed monomials, gives nullities 5, 10 and 15.
+* `python3 -B check_errors.py` checks the six moment certificates, all 729 unnormalized affine colorings, all 55,696 pairs of attainable two-equation histograms and the odd constructions through fifteen blocks. Eight of the histogram pairs achieve the minimum 24.
 
 ## Context and attribution
 
@@ -783,7 +812,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.ConferencePowers Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
