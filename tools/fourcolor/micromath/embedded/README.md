@@ -1307,3 +1307,45 @@ before END, 1,398,291 bytes, or 1,052,301 bytes at Zstandard level 9.
 Median verification times by the same method are 7.9 and 7.5 ms.
 SHA-256 of `all.ump` is
 `d7a4afdff587691160307b4b810a0dc60c41d2edab04a50acf4a35b160cc4a88`.
+
+### Strict repair with a supplied target
+
+[LocalEscort](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalEscort.lean)
+constructs a path with strictly decreasing rank from any bare
+maximum cut, given a Tait colouring. At most thirty matching edges
+change per step. Signs can change globally. See the article for the
+density argument and the invariant that makes the steps strict.
+
+```sh
+python3 -B local_escort.py "$UM" "$bridge" "$DK" run-escort
+python3 -B local_strict.py
+```
+
+[local_escort.py](local_escort.py) links five Boolean laws.
+
+* Net receipts at a vacant vertex respect the capacity of three,
+  given the local restrictions on double payments and transfers.
+* Complementing a path changes the equal-sign test precisely at
+  its two end cuts on the target complement.
+* Cooling a vertex never increases the count of compulsory edges
+  outside a fixed matching. One proof serves both matching bounds.
+* Toggling incident edges by a parity correction fills a vacancy
+  and preserves a matched vertex on a degree-two complement.
+* A marked seam vertex with two adjacent spine neighbours forces
+  a mark on the opposite triple of the two-spine construction.
+
+The Boolean circuit for each law is read back on all ten-bit inputs.
+Removing spine adjacency and corrupting a join are rejected. The
+geometric hypotheses, the counting arguments and the unbounded
+inductions use Lean. The five components use 16,965, 17,159, 11,754,
+19,916 and 15,786 instructions. Exports and joins add 17, giving
+81,597 before END, 774,825 bytes or 515,733 bytes at Zstandard
+level 9. Median verification times by the same method are 4.75
+and 4.25 ms. SHA-256 of `all.ump` is
+`b738c1f9a651377ff3a8e0fbb2c1e69d0de70687b7a84eccf6fdc0f07704276c`.
+
+[local_strict.py](local_strict.py) is a separate executable control.
+It checks all 9,150 eligible state–target pairs against the full
+dodecahedron state graph, including 295 steps that cool a field.
+It also constructs four two-spine examples of 50 to 194 vertices.
+The largest observed steps change seven and nine edges respectively.

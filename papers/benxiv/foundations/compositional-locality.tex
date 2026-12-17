@@ -25,7 +25,7 @@ cut's bipartition. Flipping one vertex proves these form a matching.
 Move rule & Results on the normalized cubic class\\
 \midrule
 Strict decrease & No uniform width or radius from arbitrary starts.
-Every maximum-cut start has a bounded first improvement if unfinished.\\
+Given a colouring, every bare maximum cut finishes at width at most 30.\\
 Never increase & One 32-vertex example excludes every radius-two path
 and every width-three path. This gives fixed thresholds only.\\
 Buffered & Allow $s$ extra pairs of unmatched vertices above the best rank
@@ -226,8 +226,119 @@ edges are again disjoint. Adding $(0,1),(2,6),(12,13),(16,17)$ one
 at a time finishes strictly at width and radius one.
 Theorem \path{threshold} in \path{LocalSixSharp} gives the exact universal width six
 for arbitrary starts, even if restricted to \emph{all} maximum cuts,
-given terminal existence. Choosing the most convenient maximum cut is a
-different question.
+given terminal existence. The sharp lower bound uses one specific maximum cut.
+
+\subsection{Strict progress from every maximum cut}
+\label{sec:escort}
+
+\textbf{Theorem.} In a finite connected cubic graph of girth at least
+five with more than ten vertices, suppose a Tait colouring is given.
+From every legal matching of size at most $3|V|/10$ one can reach a
+terminal state with strictly decreasing rank and at most thirty
+edge changes per move. This includes \emph{every} bare maximum cut.
+The proof never uses an embedding.
+
+Think of a long path between two mistakes. Reversing all its signs
+may look expensive. Yet along the path each neighbour still sees
+the opposite sign. We only pay for contacts with the rest of the
+graph, and even there an edge already in the matching is free to
+change its sign relation. The key is to choose a path with few
+\emph{unprotected} contacts.
+
+\paragraph{Choose a target.}
+Put $W=|V|/2$. Of the three Tait colours choose the one containing
+the most edges of the initial matching. Its edges form a perfect
+matching $N$ and the cycles of $C=G-N$ are even. For the current
+matching $M$ put $B=M\setminus N$, $b=|B|$ and $m=|M|$. Preserve
+\[
+                          m+b\le W .
+\]
+This holds initially since $b\le 2m/3$. At most $2b$ target edges
+are blocked, so we can enlarge $M$ along $N$ to size at least $W-b$.
+Make single additions until equality. If $b=0$ we are done. If a
+$B$-edge is optional, remove it and add two available target edges
+in one move. Otherwise every $B$-edge has equal signs at its ends.
+
+\paragraph{Choose a path.}
+The number of mistakes on each cycle of $C$ is even. Cutting the
+cycles at all mistakes gives exactly $b$ paths, plus any untouched
+cycles. The ends of each path are on distinct mistakes. Now
+$|M\cap N|=W-2b$, so the $2b$ missing target edges have $4b$ ends
+in all. Some path contains at most four of these ends. Reverse
+the signs on it. Two mistakes disappear. The only possible new
+same-sign edges lie among the at most four missing target contacts
+at this path.
+
+If a vertex sees two or three same-sign edges, reverse it. This
+removes at least two such edges and creates at most one. For
+\emph{any} fixed matching at least one of the removed edges is
+outside that matching. Thus the count outside it never increases.
+Use this observation simultaneously with $M$ and $N$. After the
+reversals terminate, the new same-sign set $J$ is a matching and
+\[
+                    |J\setminus N|\le b-2,\qquad
+                    |J\setminus M|\le4.
+\]
+Only the final legal state will be used as the next step.
+
+\paragraph{Keep the strict inequality.}
+Retain $J$ and every compatible old edge. At most eight old edges
+are lost. There are at most $b+4$ edges outside $N$. Drop at most
+six optional ones to bring their number $b'$ down to at most $b-2$.
+The target part has size at most $W-2b+4\le W-2b'$.
+The resulting matching therefore has size at most $W-b'$, and at most
+$(W-2b+4)+(b-2)=m+2$. If needed, add compatible target edges up to
+size $m+1$, possible since $W-b'\ge m+2$. We have preserved the
+invariant and gained one or two edges. At most fourteen deletions
+and sixteen additions occurred. This proves termination and the
+claimed bound, with arbitrary global reassignments of signs.
+
+\paragraph{Why maximum cuts qualify.}
+This is the cubic girth-five case of the
+\href{https://doi.org/10.1002/jgt.3190100407}{Bondy--Locke
+four-fifths theorem}. Here is the local count formalized for this
+application. Call vertices incident to an uncut edge occupied.
+Each has at least one vacant neighbour. Otherwise switching it costs
+at most one uncut edge, and switching its two cut neighbours saves
+at least two, since those neighbours are nonadjacent. Send two units
+from each occupied vertex to its vacant neighbours, divided equally.
+An occupied vertex paying double has an occupied neighbour across
+a cut edge, and conversely.
+
+Suppose vacant $x$ sees occupied $y,z$, and $y$ pays double. Let
+$v$ be its occupied cut neighbour. Switch $x,y,z,v$ in order.
+The first switch costs three and each later one saves at least one.
+Indeed $v$ is neither equal nor adjacent to $z$ by girth. Thus
+the result is another maximum cut. The remaining neighbour $r$ of
+$x$ must have been vacant, as $xr$ is now uncut and no other edge
+at $r$ changed. So the only excess over three is at a vertex
+receiving two doubles. Send one unit from each such $x$ to $r$.
+
+To check these transfers, suppose $z$ also pays double and write
+$w$ for its occupied cut neighbour. After the four switches $zw$
+is uncut, so $w$ lost its original partner. That partner must be
+$v$ by girth and signs. Every originally occupied neighbour $s$ of
+$r$ stays occupied. Indeed $s$ has the old sign of $x$, cannot be
+$v$ or $w$ by girth, and cannot have been paired to any switched
+site. Since $r$ is now paired to $x$ and needs a vacant neighbour,
+there was at most one such $s$. If $s$ paid double, its occupied
+cut neighbour $t$ must now be vacant, since $s$ needs an exit.
+Here $t$ is distinct from $y,z$ by girth and from $v$ by signs.
+It must have lost its old partner $y$ or $z$. That partner has
+$x$ as its only vacant neighbour in the original cut. This identifies
+the sender uniquely. Thus a receiver with a double payment gets
+at most one transfer, one with a single payment at most two, and
+one with no payment at most three. The bound follows from
+$4m\le 3(|V|-2m)$.
+
+\paragraph{What this settles.}
+The argument rules out unbounded strict edit cost from maximum
+cuts. A long reversal may involve distant sites. The theorem leaves
+the single-ball question open. It also needs the global witness to
+choose $N$. The full statement is \path{Escort.strict_spherical}
+in \path{LocalEscort}. As a separate program check,
+\path{local_strict.py} follows all 9,150 eligible start--target
+pairs on the dodecahedron through its uncompressed state graph.
 
 \subsection{A genuine separation and two ways around it}
 
@@ -489,6 +600,91 @@ two sides have equal size. Thus positions of either sign may be chosen
 independently here. Two individually feasible requests on the same side cannot be
 met together.
 
+\subsection{Two reflections and one four-symbol rule}
+\label{sec:two-spines}
+
+How large a coordinated change can a short formula describe?
+Take a cycle of length $k=2m+3$ and put a path of $m$ vertices
+in each complementary disc. A path at offset $s$ joins its site
+$j=0,\ldots,m-1$ to the four rim positions
+\[
+             s+j+2,\quad s+j+3,\quad s-j,\quad s-j+1
+             \pmod k .
+\]
+Join its last site also to $s+m+3$. These are triangulated discs.
+Start by coning the arc from $s$ to $s+3$ to site zero. Each
+next site fills two triangles on the old frontier and takes one
+new rim edge at either end. The final site fills the remaining
+two rim edges. The offsets are $0,d$, where $3\le d\le m-2$.
+
+\paragraph{A lower bound for all solutions.}
+Fix any pair of colours and mark every rim vertex coloured outside
+it. At least one mark exists since the rim is odd. At offset $s$
+a mark at $x$ forces a mark within two positions of $2s+3-x$.
+Away from the ends, the two successive path vertices seeing $x$
+also see two consecutive rim edges meeting at the reflected position.
+If all three opposite sites used just the chosen pair, both path
+vertices would be forced to the fourth colour, though adjacent.
+At the two tips the marked position itself is within two of its
+reflection.
+
+Compose the reflections on the integer cover. Each mark forces a
+later one at distance between $2d-4$ and $2d+4$. Hence every
+$2d+4$ consecutive rim sites use at least three colours. In particular
+at $d=3$ every solution leaves every fixed two-colour palette at least
+$\lfloor k/10\rfloor$ times. This bound concerns the final assignment.
+It puts no lower bound on the size of an individual move.
+
+\paragraph{An explicit solution.}
+For even $m$, every allowed offset works. Use the same origin
+$a=-1$ if $d$ is even and $a=m-d$ otherwise. In the translated
+coordinate $i=a+x$ use the cyclic word
+\[
+                        3\,(0102)^{m/2}\,01 .
+\]
+The two translated offsets $s=a,a+d$ are each either $m$ or
+odd in $[-1,m-3]$. Read the periodic word $R=(3,1,3,2)$, numbered
+from zero, at the following index for site $j$:
+\[
+  \begin{cases}
+     j-m & s=m,\\
+     j-s+1 & s\ne m,\ j\le s,\\
+     j-s+2 & s\ne m,\ j>s .
+  \end{cases}
+\]
+The only skip is from index 1 to 3, giving distinct colours.
+For the contact check reduce each rim index $z$ to $0\le z<k$,
+adding $k$ once if negative and replacing $k$ by zero. The exceptional
+$z=0$ sees an odd index of $R$. Otherwise an even index of $R$
+always works. For an odd index, residue 1 excludes $z\equiv2$
+and residue 3 excludes $z\equiv0$ modulo four, by substitution of
+the four contacts above and $s+m+3$ at the last site. This is
+\path{Mirror.solution} in \path{LocalMirrorGraph}.
+The necessity statement \path{Mirror.unavoidable} in
+\path{LocalMirrorRead} applies also to odd $m$. No geometric
+supply of these two specific discs in a general sphere is assumed.
+
+\subsection{Joint routing in a prescribed part of the graph}
+
+Here is a separate way to use path interactions. Suppose we have
+two perfect matchings $B,H$ in a cubic graph. Keep $B$, erase
+$B\cap H$ from $H$ and mark the exposed ends. Allow changes only
+along a subgraph $A$ of the two-factor $G-B$. Then a disjoint
+perfect replacement for $H$ agreeing with $H-B$ off $A$ exists
+exactly when every component of $A$ has an even number of marks.
+
+Necessity follows by counting changed incidences modulo two.
+For sufficiency pair up the marks in each component and join each
+pair by a walk. Toggle every traversed edge modulo two. Overlapping
+walks cause no difficulty since two traversals cancel. Every vertex
+now has odd degree in a graph of maximum degree two, hence exactly
+one partner. Colouring with the two disjoint matchings and their
+complement finishes. In particular one may repair all shared edges
+simultaneously if each has both ends on one cycle of $G-B$.
+Different shared edges may also supply partners for one another.
+The exact relation is \path{Route.joint_iff} in \path{LocalJointChords}.
+The unresolved choice is how to obtain $B$ with the required parity.
+
 \subsection{Why only one pair remains in a minimal obstruction}
 
 This step uses structural minimality. At each edge $xy$ delete its
@@ -726,7 +922,8 @@ conditional endpoints. The dodecahedral lower bound, an alternative
 start and the spherical small-cut test are proved in Lean. The
 full state counts and other numerical move thresholds, additional
 physical fixtures and searches for short Kempe paths are program checks.
-Micromath separately proves the Boolean rules, the cube costs, the 32-vertex
+Micromath separately proves Boolean rules including the transfer and
+reflection checks, the cube costs, the 32-vertex
 first-move obstruction and the 17-vertex colour obstruction.
 The bridge from the finite formulas to the intended graphs is checked
 by the generators. Complete geometric induction remains on the Lean

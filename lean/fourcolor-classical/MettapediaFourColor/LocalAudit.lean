@@ -1,3 +1,5 @@
+import MettapediaFourColor.LocalEscort
+import MettapediaFourColor.LocalMirrorRead
 import MettapediaFourColor.LocalSixSharp
 import MettapediaFourColor.LocalCrownLaw
 import MettapediaFourColor.LocalShadowMove
@@ -37,6 +39,25 @@ run_cmd do
     `FourColor.reducibility, `FourColor.reducible_all]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mustUse : List (Name × List Name) := [
+    (``Route.iff_even, [``Route.fill, ``Route.path, ``Route.Runs.even]),
+    (``Route.joint_iff, [``Route.fill, ``Route.graph_of_odd, ``Route.difference]),
+    (``Route.chords.colour, [``Route.joint_of_pairs, ``Route.joint_iff, ``duet_finish]),
+    (``Mirror.Cap.reflects, [``Mirror.corner]),
+    (``Mirror.solution, [``Mirror.touches, ``Mirror.stripe_ok, ``Mirror.both_angles]),
+    (``Mirror.unavoidable, [``Mirror.read, ``Mirror.Cap.reflects, ``Mirror.stride]),
+    (``Mirror.separation, [``Mirror.solution, ``Mirror.read, ``Mirror.many]),
+    (``Density.Fork.peak, [``initial_cost, ``drop]),
+    (``Density.four_fifths, [``Density.Fork.peak, ``Density.bad.unique, ``Density.bad.room,
+      ``Density.relay, ``Density.export_two]),
+    (``Escort.cheap, [``Escort.path_ends, ``Escort.all_ends]),
+    (``Escort.turn_offer, [``Escort.cheap, ``Escort.phase, ``Escort.reverse_wrong,
+      ``Escort.reverse_old, ``cool_hold]),
+    (``Escort.improve, [``Escort.turn_offer, ``Escort.trim, ``Escort.fill, ``Escort.leg]),
+    (``Escort.follow, [``Escort.improve]),
+    (``Escort.target, [``state_of_disjoint, ``Escort.coverage, ``Escort.third]),
+    (``Escort.sparse, [``Escort.follow, ``Escort.target, ``FourColor.Augment.terminal]),
+    (``Escort.peak_iff, [``Escort.sparse, ``Density.four_fifths]),
+    (``Escort.strict_spherical, [``Escort.sparse, ``Density.four_fifths, ``NeutralPath.paid]),
     (``Pass.resolved, [``Pass.same_hub, ``Pass.shift, ``Pass.only]),
     (``Pass.join, [``Pass.resolved, ``Pass.star]),
     (``Tests.invariant, [``Pass.join]),
