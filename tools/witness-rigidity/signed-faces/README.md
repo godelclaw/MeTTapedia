@@ -232,3 +232,23 @@ leanchecker --fresh --verbose Closed'
 ```
 
 With a full Mathlib installation, `python3 -B bundle.py --mathlib` emits the same proof with the single import `Mathlib`. For the modular build, compile the files in the order of `MODULES` in the script and run `leanchecker --fresh --verbose SixMinimum`. The four-site catalogue above remains an independent computational check.
+
+## Seven sites without a constant-word premise
+
+[SevenFromWidths.lean](SevenFromWidths.lean) gives two further implications. `Six.seven_of_widths` uses just the [gap in widths](https://opengoat.com/c/pnp/t/17800d1ee23bec2b01325fee2f43e1b656fc8c57b7562f09783ff4242ee184e5) and the [counts of full words and triples](https://opengoat.com/c/pnp/t/8e703bf03066117dbe35d3132105ff9efedd9cec2fa8c103858ec6c2e08811a6). The sharper `Six.seven_of_small` uses these two weaker tests on each six-site minimum, with F full words.
+
+* For F ≤ 15, every lower word has width at most three.
+* For F ≤ 12, both F and the number of triples are at most eight.
+
+Why does this suffice? On seven sites a putative 35-set still needs at least 161 incidences before any singleton bonus. The usual count of at most 14 triples bounds the charge by 70 + 14 + 5 times the number of full words. Fifteen full words would give only 159. Thus the singleton bonus is needed only when there are at least sixteen full words. In a tight neutral deletion they survive as distinct full words.
+
+[FullCap.lean](FullCap.lean) proves that a size-23 support has at most sixteen full words. The five-site floor bounds the number of occurrences of each sign by nine. With seventeen or more full words, take a column in which a lower word is active. Both signs then occur nine times. Both signed deletions are optimal and each sees eight full projections, which cannot cover seventeen full words.
+
+Suppose there are sixteen. The seven lower words have a budget of two incidences per column. Each column used by a lower word admits a signed deletion at equality on five sites.
+
+* [FullWidths.lean](FullWidths.lean) removes a lower word and counts the remaining six. They require at least five incidences. If the word had width five it would share a column with a lower word. Both signs would be optimal there, exposing a forbidden width four. A word of width at most four must leave some active lower column outside its support. A signed deletion there preserves its width. This rules out width four at every shift, and width three at shift zero.
+* [FullConstant.lean](FullConstant.lean) now works at shift zero. In each active lower column the optimal signed deletion sees exactly four doubles. They are precisely the original doubles missing that column. If there were at most five doubles, each site would meet at most one. That gives at most six double incidences, although even four doubles need eight. Thus at least six doubles use the full budget of twelve incidences, forcing the seventh lower word to be constant.
+
+This proves the part of the zero-shift condition needed for the seven-site argument. The separate assertion about *all* optimal six-site sets at zero shift is stronger. The two small-layer tests remain computational here.
+
+To check the new implication, extend the modular build after `SixMinimum` with `FullCap FullWidths FullConstant SevenFromWidths` and use `leanchecker --fresh --verbose SevenFromWidths`. The two four-site statements can also be exported separately by adding `--result regular` or `--result balanced` to the bundle command. Their statements correspond to [regularity](https://opengoat.com/c/pnp/t/76134ff0ebbb2517e977cec212be3793a0efebccc414d9e66ea00695aa8edc5a) and [balance](https://opengoat.com/c/pnp/t/bc18d6783cbc6ba5b478841f3547388ead8e115180ee8d6f0f45c932dc765afd).

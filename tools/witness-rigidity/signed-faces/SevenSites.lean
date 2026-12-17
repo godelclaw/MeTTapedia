@@ -32,13 +32,15 @@ def projected (S : Finset Word) (i : Site) (a : Letter) (k : ℕ) : ℕ :=
   ∑ w ∈ S, if w i ≠ a ∧ away w i = k then 1 else 0
 
 /-- Hypotheses on all deletions, with finer data only for minimum ones. -/
-structure Profile (S : Finset Word) : Prop where
+structure WidthProfile (S : Finset Word) (extra : Site → Prop) : Prop where
   lower : ∀ i a, 23 ≤ length S i a
   widths : ∀ i a, length S i a = 23 → ∀ w ∈ S, w i ≠ a → away w i ≤ 3 ∨ away w i = 6
   full : ∀ i a, length S i a = 23 → projected S i a 6 ≤ 16
   split : ∀ i a, length S i a = 23 → projected S i a 6 ≤ 12 →
     projected S i a 6 ≤ 8 ∧ projected S i a 3 ≤ 8
-  constant : ∀ i, length S i 0 = 23 → 1 ≤ projected S i 0 0
+  constant : ∀ i, length S i 0 = 23 → extra i
+
+abbrev Profile (S : Finset Word) := WidthProfile S fun i => 1 ≤ projected S i 0 0
 
 variable {S : Finset Word}
 
@@ -58,7 +60,7 @@ structure Tight (S : Finset Word) : Prop where
   both : ∀ i, length S i 0 ≠ 23 → length S i 1 = 23 ∧ length S i 2 = 23
   covers : ∀ i (z : Letter), ∃ a, length S i a = 23 ∧ z ≠ a
 
-theorem tight (h : Profile S) (small : S.card ≤ 35) : Tight S := by
+theorem tight {extra : Site → Prop} (h : WidthProfile S extra) (small : S.card ≤ 35) : Tight S := by
   have aux (i : Site) :
       (length S i 0 = 23 ∧ length S i 1 = 23 ∧ length S i 2 ≤ 24) ∨
       (length S i 0 = 23 ∧ length S i 2 = 23 ∧ length S i 1 ≤ 24) ∨
@@ -95,7 +97,7 @@ theorem tight (h : Profile S) (small : S.card ≤ 35) : Tight S := by
     · exact pick 0 2 a b (by decide)
     · exact pick 1 2 a b (by decide)
 
-theorem sparse (h : Profile S) (t : Tight S) (w : Word) (hw : w ∈ S) :
+theorem sparse {extra : Site → Prop} (h : WidthProfile S extra) (t : Tight S) (w : Word) (hw : w ∈ S) :
     width w ≤ 3 ∨ width w = 7 := by
   have each (i : Site) : width w - bit w i ≤ 3 ∨ width w - bit w i = 6 := by
     obtain ⟨a, ha, nz⟩ := t.covers i (w i)
@@ -118,7 +120,7 @@ theorem sparse (h : Profile S) (t : Tight S) (w : Word) (hw : w ∈ S) :
 
 /-- A nonzero letter has at most twelve occurrences. A projected full word
 must have come from a full word, so lies in the third letter class. -/
-theorem sign_small (h : Profile S) (t : Tight S) (small : S.card ≤ 35)
+theorem sign_small {extra : Site → Prop} (h : WidthProfile S extra) (t : Tight S) (small : S.card ≤ 35)
     (i : Site) (a : Letter) (nz : a ≠ 0) (ha : length S i a = 23) :
     projected S i a 6 ≤ 8 ∧ projected S i a 3 ≤ 8 := by
   apply h.split i a ha
@@ -154,7 +156,7 @@ def number (S : Finset Word) (k : ℕ) : ℕ :=
   ∑ w ∈ S, if width w = k then 1 else 0
 
 /-- At each site, at most eight triples avoid the site. -/
-theorem triples (h : Profile S) (t : Tight S) (small : S.card ≤ 35) :
+theorem triples {extra : Site → Prop} (h : WidthProfile S extra) (t : Tight S) (small : S.card ≤ 35) :
     number S 3 ≤ 14 := by
   let f (w : Word) (i : Site) : ℕ := if width w = 3 ∧ w i = 0 then 1 else 0
   have col (i : Site) : ∑ w ∈ S, f w i ≤ 8 := by
@@ -189,32 +191,36 @@ theorem triples (h : Profile S) (t : Tight S) (small : S.card ≤ 35) :
     exact (sum_le_sum (s := univ) (fun i _ => col i)).trans (by simp)
   omega
 
-theorem full_words (h : Profile S) (t : Tight S) (small : S.card ≤ 35) :
+theorem full_entry (i : Site) (w : Word) (e : width w = 7) : w i ≠ 0 ∧ away w i = 6 := by
+  have cap : width w ≤ (if w i = 0 then 6 else 7) := by
+    have aux : ∑ j : Site, (bit w j + if w j = 0 then 1 else 0) = 7 := by
+      apply Eq.trans (sum_const_nat (m := 1) ?_) (by simp)
+      intro j _
+      by_cases z : w j = 0 <;> simp [bit, z]
+    rw [sum_add_distrib] at aux
+    have b := single_le_sum (f := fun j => if w j = 0 then 1 else 0)
+      (fun _ _ => Nat.zero_le _) (mem_univ i)
+    unfold width
+    split <;> split at b <;> omega
+  by_cases z : w i = 0
+  · simp [e, z] at cap
+  · simp [away, e, bit, z]
+
+theorem full_projected (S : Finset Word) (i : Site) :
+    number S 7 ≤ projected S i 0 6 := by
+  unfold number projected
+  apply sum_le_sum
+  intro w _
+  split
+  · rename_i e
+    rw [ite_eq_left (full_entry i w e)]
+  · exact Nat.zero_le _
+
+theorem full_words {extra : Site → Prop} (h : WidthProfile S extra) (t : Tight S) (small : S.card ≤ 35) :
     number S 7 ≤ 16 := by
   let i : Site := 0
-  have every (w : Word) (e : width w = 7) : w i ≠ 0 ∧ away w i = 6 := by
-    have cap : width w ≤ (if w i = 0 then 6 else 7) := by
-      have aux : ∑ j : Site, (bit w j + if w j = 0 then 1 else 0) = 7 := by
-        apply Eq.trans (sum_const_nat (m := 1) ?_) (by simp)
-        intro j _
-        by_cases z : w j = 0 <;> simp [bit, z]
-      rw [sum_add_distrib] at aux
-      have b := single_le_sum (f := fun j => if w j = 0 then 1 else 0)
-        (fun _ _ => Nat.zero_le _) (mem_univ i)
-      unfold width
-      split <;> split at b <;> omega
-    by_cases z : w i = 0
-    · simp [e, z] at cap
-    · simp [away, e, bit, z]
   by_cases z : length S i 0 = 23
-  · apply le_trans _ (h.full i 0 z)
-    unfold number projected
-    apply sum_le_sum
-    intro w _
-    split
-    · rename_i e
-      rw [ite_eq_left (every w e)]
-    · exact Nat.zero_le _
+  · exact (full_projected S i).trans (h.full i 0 z)
   obtain ⟨a,b⟩ := t.both i z
   have one := (sign_small h t small i 1 (by decide) a).1
   have two := (sign_small h t small i 2 (by decide) b).1
@@ -225,7 +231,7 @@ theorem full_words (h : Profile S) (t : Tight S) (small : S.card ≤ 35) :
   intro w _
   split
   · rename_i e
-    rw [(every w e).2]
+    rw [(full_entry i w e).2]
     by_cases k : w i = 1
     · simp [k]
     · simp [k]
@@ -262,7 +268,7 @@ theorem charge_lower (h : Profile S) (i : Site) :
   · omega
 
 /-- The extra charge costs nothing on rows of width at most two. -/
-theorem charge_upper (h : Profile S) (t : Tight S) :
+theorem charge_upper {extra : Site → Prop} (h : WidthProfile S extra) (t : Tight S) :
     (∑ w ∈ S, ∑ i, charge w i) ≤ 2*S.card + number S 3 + 5*number S 7 := by
   have two : 2 * S.card = ∑ _w ∈ S, 2 := by simp [Nat.mul_comm]
   unfold number
@@ -288,6 +294,29 @@ theorem seven_sites (h : Profile S) : 36 ≤ S.card := by
     simp
   rw [sum_comm] at lo
   omega
+
+/-- The extra charge is needed only in the extremal full layer.
+Without the bonus the lower bound is 161. A full layer of size at
+most fifteen gives an upper bound of 159. -/
+theorem seven_saturated (h : WidthProfile S (fun i =>
+    projected S i 0 6 = 16 → 1 ≤ projected S i 0 0)) : 36 ≤ S.card := by
+  by_contra! p
+  have le : S.card ≤ 35 := by omega
+  have t := tight h le
+  have r := triples h t le
+  have hi := charge_upper h t
+  have lo : 161 ≤ ∑ i, ∑ w ∈ S, charge w i := by
+    have q (i : Site) : 23 ≤ ∑ w ∈ S, charge w i := by
+      unfold charge
+      rw [sum_add_distrib]
+      exact le_trans (h.lower i 0) (Nat.le_add_right _ _)
+    apply le_trans _ (sum_le_sum (s := univ) (fun i _ => q i))
+    simp
+  rw [sum_comm] at lo
+  have need : 16 ≤ number S 7 := by omega
+  apply p.not_ge
+  refine seven_sites ⟨h.lower,h.widths,h.full,h.split,fun i e => h.constant i e ?_⟩
+  exact le_antisymm (h.full i 0 e) (need.trans (full_projected S i))
 
 end SignedFaces
 

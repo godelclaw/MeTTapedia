@@ -136,8 +136,18 @@ def Profiles : Prop :=
        ((U.filter fun z => wt z = 6).card = 16 ∧ (U.filter fun z => wt z = 3).card = 0)) ∧
       (d = 0 → (fun _ => 1) ∈ U))
 
-theorem profiles_imply (p : Profiles) (hc : allowed c) (h : Span T c) :
-    Profile (T.image flip) := by
+/-- Only bounds on the full and triple layers are needed, and the
+triple bound applies only in the smaller full layers. -/
+def SizeBounds : Prop :=
+  ∀ (d : ℚ) (U : Finset (Words 6)), allowed d → Span U d → 23 ≤ U.card ∧
+    (U.card = 23 → (∀ z ∈ U, wt z ≠ 4 ∧ wt z ≠ 5) ∧
+      (U.filter fun z => wt z = 6).card ≤ 16 ∧
+      ((U.filter fun z => wt z = 6).card ≤ 12 →
+        (U.filter fun z => wt z = 6).card ≤ 8 ∧ (U.filter fun z => wt z = 3).card ≤ 8))
+
+theorem sizes_imply {extra : Site → Prop} (p : SizeBounds) (hc : allowed c) (h : Span T c)
+    (cert : ∀ i, (drop T i 1).card = 23 → (keep T i 1).card ≤ (drop T i 1).card → extra i) :
+    WidthProfile (T.image flip) extra := by
   have six (i : Site) (a : Letter) := p _ _ (shift hc a) (contraction h i a)
   have size (i : Site) (a : Letter)
       (e : length (T.image flip) i (Equiv.swap 0 1 a) = 23) :
@@ -163,20 +173,30 @@ theorem profiles_imply (p : Profiles) (hc : allowed c) (h : Span T c) :
   · intro i b e
     obtain ⟨a,rfl⟩ := (Equiv.swap (0 : Letter) 1).surjective b
     obtain ⟨eq,le⟩ := size i a e
-    have := ((six i a).2 eq).2.1
     rw [projected_count i a 6 le]
-    omega
+    exact ((six i a).2 eq).2.1
   · intro i b e
     obtain ⟨a,rfl⟩ := (Equiv.swap (0 : Letter) 1).surjective b
     obtain ⟨eq,le⟩ := size i a e
-    have := ((six i a).2 eq).2.1
     rw [projected_count i a 6 le, projected_count i a 3 le]
-    omega
+    exact ((six i a).2 eq).2.2
   · intro i e
     have z : Equiv.swap (0 : Letter) 1 1 = 0 := by simp
-    rw [← z] at e ⊢
-    obtain ⟨eq,le⟩ := size i 1 e
-    have u := ((six i 1).2 eq).2.2 (by norm_num [slope])
+    rw [← z] at e
+    exact cert i (size i 1 e).1 (size i 1 e).2
+
+theorem profiles_imply (p : Profiles) (hc : allowed c) (h : Span T c) :
+    Profile (T.image flip) := by
+  refine sizes_imply ?_ hc h ?_
+  · intro d U hd hu
+    obtain ⟨floor,g⟩ := p _ _ hd hu
+    refine ⟨floor,fun e => ⟨(g e).1,?_⟩⟩
+    have := (g e).2.1
+    omega
+  · intro i eq le
+    have z : Equiv.swap (0 : Letter) 1 1 = 0 := by simp
+    rw [← z]
+    have u := ((p _ _ (shift hc 1) (contraction h i 1)).2 eq).2.2 (by norm_num [slope])
     rw [projected_count i 1 0 le]
     exact card_pos.mpr ⟨_,mem_filter.mpr ⟨u,by simp [wt]⟩⟩
 
