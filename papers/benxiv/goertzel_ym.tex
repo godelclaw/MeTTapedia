@@ -45,9 +45,9 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{17 December 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
-\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymanalysis}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/Analysis/#1.lean}{\path{#1}}}
 \newcommand{\ymcomb}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3d63640f2fb19b26b8796a453da41be9e9f65559/lean/mettapedia/Mettapedia/Combinatorics/#1.lean}{\path{#1}}}
 
 \begin{document}
@@ -65,16 +65,14 @@ at flat retention and a transfer gap at strong coupling.
 An analytic expansion at small $\beta$ controls a generated
 interaction through arbitrary finite depth and compares two volumes.
 
-At $L^{9/2}\le\beta\le L^{24/5}$ we follow the fifth coefficient
-of a plaquette log through $2^j\le L^{1/16}$ on compatible tori.
-The response to earlier changes decays. The physical law keeps
-regenerating a positive source. At the upper coupling endpoint,
-noncommuting periods give a correction comparable to this source
-at $2^j=L^{1/25}$. Lean verifies the moment calculation and
-scale estimates. The compact integral comparison is analytic.
-
-Control of the full trajectory, entry into strong coupling and
-a continuum mass gap remain open.
+At $L^{9/2}\le\beta\le L^{24/5}$ and $2^j\le L^{1/16}$ the physical
+Wilson law regenerates a one-face source. Two faces share a
+period field. Their energy covariance decays as the inverse
+eighth power on a transverse cone. Oriented readings retain
+a fourth-power term. In a common gauge, subtracting linear
+predictions leaves a summable pair remainder. These comparisons
+are analytic, with the Haar moments and row inequalities checked
+in Lean. The full trajectory and a continuum mass gap remain open.
 
 \end{abstract}
 
@@ -92,6 +90,7 @@ a continuum mass gap remain open.
 \hyperref[app:stationary]{The persistent source and the response to earlier changes} & \pageref{app:stationary}\\
 \hyperref[app:growing]{The centered response through logarithmically many scales} & \pageref{app:growing}\\
 \hyperref[app:physical-source]{The physical source and the scale of the periods} & \pageref{app:physical-source}\\
+\hyperref[app:two-pin]{Two plaquettes and one shared period field} & \pageref{app:two-pin}\\
 \hyperref[sec:construction-map]{Comparison with recent constructions} & \pageref{sec:construction-map}\\
 \hyperref[sec:physical]{Decay in physical units} & \pageref{sec:physical}\\
 \hyperref[app:box-route]{The one-cube test and its proof} & \pageref{app:box-route}\\
@@ -103,7 +102,7 @@ a continuum mass gap remain open.
 
 \clearpage
 \setcounter{tocdepth}{1}
-{\small\linespread{.84}\selectfont\tableofcontents\par}
+{\small\linespread{.80}\selectfont\tableofcontents\par}
 \newpage
 
 \section{The mechanism and the present proof target}\label{sec:mechanism}
@@ -213,8 +212,8 @@ the direction and size of the coupling drift to be proved. The
 stopping-scale argument needs actual entry into
 \eqref{eq:spatial-norm} at radius $1/2$ and spatial control of the
 discarded terms \eqref{eq:missing-scale}. Section~\ref{sec:physical}
-gives the decay rate. Equation~\eqref{eq:physical-changed} separates
-the stationary, period and response terms at one face.
+gives the rate. See \eqref{eq:physical-changed} for one face and
+\eqref{eq:two-regrow} for a summable two-face remainder.
 
 \paragraph{3. Is the long-distance signal already visible in a box?}
 A complementary test uses only original Wilson partition functions.
@@ -70863,8 +70862,8 @@ tags see \eqref{eq:connected-missing}. In \eqref{eq:bulk-window}
 the unmodified bound \eqref{eq:bulk-missing} fails by
 Theorem~\ref{thm:collective-wedge}. Theorem~\ref{thm:stationary-floor}
 also rules out negligible forcing in \eqref{eq:regen-missing}.
-Equation~\eqref{eq:physical-changed} covers the source and response at one face.
-Mixed supports and estimates outside this window remain open.
+Equations~\eqref{eq:physical-changed} and~\eqref{eq:two-regrow} cover one and two faces.
+Higher connected supports and other coupling windows remain open.
 The dimension-$16$ branch still needs its coupled physical quotient,
 conditioned dual coordinates and comparison with the Wilson norm.
 
@@ -70897,11 +70896,11 @@ still require proof.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e42f0315fc}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/21de28e21993ef5a46aca9ec44d146f8601286ce/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{21de28e219}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 See Sections~\ref{sec:collective-scope}, \ref{sec:regen-scope}
-and~\ref{sec:physical-meaning} for the extraction tests.
+and~\ref{sec:two-check} for the extraction tests.
 
 \begin{description}
 \raggedright
@@ -91071,7 +91070,7 @@ of Appendix~\ref{app:history-extraction}. In particular the
 full projected theorems are not kernel-checked Lean statements.
 
 \paragraph{Independent finite calculations.}
-The \href{https://github.com/godelclaw/MeTTapedia/tree/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills}{calculation sources}
+The \href{https://github.com/godelclaw/MeTTapedia/tree/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills}{calculation sources}
 include their invocation instructions.
 \path{averaged_antipode.py}, \path{averaged_cube.py},
 \path{averaged_split.py}, \path{averaged_sector.py},
@@ -93188,7 +93187,7 @@ and weighted heat comparisons under their stated interval and
 moment hypotheses.
 
 \paragraph{Reproducing the finite bounds.}
-In the \href{https://github.com/godelclaw/MeTTapedia/tree/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills}{calculation directory}
+In the \href{https://github.com/godelclaw/MeTTapedia/tree/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills}{calculation directory}
 run the following commands with Python, NumPy and SciPy.
 \begin{lstlisting}
 python3 averaged_regeneration.py
@@ -94141,9 +94140,9 @@ with the first collective change of
 \path{shared_reserve} the terminal level is $j+2$.
 
 \paragraph{Finite checks and analysis.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_stationary.py}{projection and variation calculation}
 and its
-\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
+\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_stationary_results.json}{rational enclosures}
 are separate from Lean. The heat trial is checked through its
 residual. The infinite-lattice operators, reductions to finite
 bounds, stationary convergence, compact asymptotics and
@@ -94171,7 +94170,7 @@ This is only a sufficient test for the linear cap in
 the differentiated profile errors. Appendix~\ref{app:growing}
 controls both errors for $2^J\le L^{1/16}$.
 Appendix~\ref{app:physical-source} treats the physical source at one
-face. Other interactions and multi-link observables remain.
+face. Appendix~\ref{app:two-pin} treats a pair of faces.
 Neither the running coupling nor entrance into strong
 coupling follows from a contraction of differences. Continuum
 construction and a gap in physical units remain open.
@@ -94887,7 +94886,7 @@ In units where the original box has side one, the corresponding
 spacing is at most $L^{-15/16}$. The theorem tracks a difference
 from the physical law, at fixed bare kernel calibration. It
 does not by itself control the source. Appendix~\ref{app:physical-source}
-compares the two on the same tori. Mixed supports, the running
+compares the two on the same tori. Higher correlations, the running
 coupling, strong-coupling entrance and a continuum mass gap
 remain open.
 
@@ -95956,7 +95955,7 @@ as the reference, so a separate scalar coordinate is optional.
 If the scalar is used, a stationary value alone is insufficient
 on the longer window. The correction comes from a field
 shared across the torus. Assigning independent copies of it to
-each face would change the joint law.
+each face loses the term computed in \eqref{eq:two-period}.
 
 This estimate uses the original kernel calibration at every
 level. The largest spacing in units of a box of side one is
@@ -95993,7 +95992,7 @@ period law and the compact comparison in this appendix
 are analytic arguments.
 
 The
-\href{https://github.com/godelclaw/MeTTapedia/blob/e42f0315fce0eda1d13e72b82b71a9cba17a4fcb/tools/yang-mills/averaged_physical.py}{finite diagnostics}
+\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_physical.py}{finite diagnostics}
 give two checks on the scale calculations. On a periodic
 side-$12$ axial field with two steps and all links retained,
 halving the angle from $2$ to $1$ gives force orders
@@ -96006,5 +96005,1487 @@ linear flux pullback gave ratios to the area times bracket
 within $5\cdot10^{-6}$ of one at scaled angle $.001$.
 These floating-point checks test the derivatives and
 orientation. They give no bound on a lattice supremum.
+
+\clearpage
+\section{Two plaquettes and one shared period field}
+\label{app:two-pin}
+
+A plaquette energy measures the square of a small flux. Two
+parallel fluxes can also be compared directly after one has
+been carried into the frame of the other. The difference matters
+in four dimensions. Squaring a propagation kernel of order
+$|x|^{-4}$ gives a summable row. Taking its absolute value
+before the square can cost a logarithm. We show both effects
+in the physical Wilson history. The period term survives even
+in the comparison of the squares.
+
+\subsection{Which law is being compared?}
+\label{sec:two-law}
+
+Use the tori, coupling and depths of
+Theorem~\ref{thm:physical-source} and write
+\[
+  M=L/N,\qquad \epsilon=M^{-2},\qquad
+  r=1+|p-q|_\infty,\qquad Y_p=\beta(1-\Re U_p).
+\]
+Here $p,q$ range over the six positively oriented faces per
+output site. Use the periodic distance of their base sites, in
+output units. The groups are unit quaternions, $U_p$ is the
+ordered plaquette product and $\Re$ is the real part.
+The physical measure on the final links has density
+$W^0_j/Z$ against product probability Haar, with $Z=\int W_0$.
+In particular its history density before marginalization is
+\[
+ \frac{e^{-S(U_0)/g^2}}{Z}
+ \prod_{i=1}^j\prod_e
+ \frac{\exp(4\langle U_{i,e},M_{i,e}\rangle/g^2)}
+ {\int\exp(4\langle w,M_{i,e}\rangle/g^2)\,dw}.
+\]
+Each $M_{i,e}$ is the arithmetic mean of the sixteen ordered
+paths with the endpoint connectors in $U_{i-1}$.
+All factors including the denominator at a vanishing mean are
+kept. Integrating unrelated links backwards costs one.
+
+\paragraph{Exact pins.}
+Read $P=c_p U_p c_p^{-1}$ and $Q=c_q U_q c_q^{-1}$ with
+path products to a common base. Under a gauge change both
+are conjugated at this base. For distinct faces choose one
+exclusive edge of each and avoid both on the paths. This is
+possible also for faces sharing one link. Two distinct unit
+faces on these tori share at most one edge, by their coordinate
+directions and offsets. A path can bypass either deleted edge
+by three sides of a square, choosing a transverse direction
+which avoids the other deleted edge.
+
+For the first face write $B$ for $c_p$ times the prefix
+ending at the start of the directed edge. For a backwards
+traversal this prefix includes the inverse letter. Left
+multiplication on the edge by $a$ changes $P$ to
+$Ba^{\pm1}B^{-1}P$. Hence to impose $P=z$ use
+$a=(B^{-1}zP^{-1}B)^{\pm1}$, with the traversal sign.
+Write $I_p(z)$ for this map on fields. The joint density is
+\begin{equation}\label{eq:two-haar}
+ d_{pq}(z,w)=Z^{-1}\int W^0_j(I_p(z)I_q(w)V)\,dV .
+\end{equation}
+For fixed $V$, integrating over a pin amounts to integrating
+the multiplier with Haar law. Interchanging the integrals and
+using invariance under the multiplier recovers the original
+integral, also with any continuous test of the two readings.
+The same formula applies to intermediate conditional final-link
+densities in a fixed gauge. A repeated face with the same
+transport gives the diagonal pushforward of its one-face law.
+There is no product Haar density in that case.
+
+\paragraph{Conditioning.}
+The latent variable will be the twelve coordinates $X$ of
+\eqref{eq:bulk-chart}, including a common color frame.
+Here are exact conventions for this conditioning. For each
+direction take $v_i$ to be the spatial average of the real parts
+of the straight periods in that direction. Reweight by
+\[
+                  \prod_i(1+\tanh(\lambda^2 v_i)).
+\]
+Under a central seam flip the corresponding sign changes,
+and the two choices of that factor sum to two. Equivalently
+randomize the four flips with probabilities proportional to
+these products. The induced flat signs at all coarser levels
+cancel in each face and in conjugation by a path. Thus the
+joint observations are unchanged. The new positive weights
+permit division even near a seam. In the coverage argument of
+Section~\ref{sec:bulk-periodic} all the period real parts
+in a direction differ by $O_*(gL^2)$ by the strip estimate.
+One can therefore exclude $v_i<-0.09$ at negligible cost
+and use the same chart. Use a uniform overall rotation of
+the representative, so conditional tensors are in that frame.
+For a gauge-invariant test the frame is immaterial. For the
+unconditional common-frame density include the uniform
+conjugation at the reading base, as follows also by averaging
+the original law over gauges.
+
+Keep the bounds on $X$ of Section~\ref{sec:physical-background}
+and $\|A\|_\infty\le\lambda^k$ for a sufficiently large fixed
+$k$. Assign the rest to a single exceptional label. These
+restrictions concern the fine field alone. Its discarded mass
+is negligible by the real vacuum estimates there and in
+Section~\ref{sec:bulk-periodic}, with the new weights bounded
+by 16. Conditional on an ordinary label the fine law on the box
+is exactly proportional to
+\begin{equation}\label{eq:two-fine}
+ J(X+gA)\exp(-S(X+gA)/g^2)
+       \prod_i(1+\tanh(\lambda^2 v_i(X+gA)))\,dA.
+\end{equation}
+The higher kernels are unchanged. Write $\pi$ for the resulting
+probability on labels. Spatial means and the log slice are
+translation invariant. Any estimate averaged over ordinary
+labels below is stated with the actual mass, without assigning
+a regular estimate to every possible background.
+
+For conditional densities $d^X$ write
+$\mathcal L_X=\log(d^X_{pq}/(d^X_p d^X_q))$, and similarly
+$\mathcal L$ after integration. Then exactly
+\begin{equation}\label{eq:two-connected}
+ \mathcal L=
+ \log\frac{\pi(d^X_p d^X_q)}{\pi(d^X_p)\pi(d^X_q)}
+ +\log\frac{\pi(d^X_p d^X_q e^{\mathcal L_X})}
+                {\pi(d^X_p d^X_q)} .
+\end{equation}
+All conditional densities used here are strictly positive
+on the support of the conditioning law, by the last kernels.
+Use the same identity for the radial version, averaging each
+pin over its sphere \emph{before} forming the ratios.
+For energies the corresponding formula is
+\begin{equation}\label{eq:two-tower}
+ \operatorname{Cov}(Y_p,Y_q)=
+ \pi(\operatorname{Cov}_X(Y_p,Y_q))+
+ \operatorname{Cov}_\pi(\mathbb E_X Y_p,\mathbb E_X Y_q).
+\end{equation}
+These identities specify exactly what is lost by giving each
+face an independent period correction.
+
+\subsection{The spatial estimate}
+\label{sec:two-result}
+
+Use a deterministic background obtained by starting every fine
+link with $\exp X_\mu$ and taking the unit direction of each
+path mean at every step. Write $b_p$ for its output plaquette
+log divided by $g$. Linearize the plaquette log along this
+history. Start with $A$ Gaussian of precision $H_X$ on the
+slice, and at each new link multiply the unit direction on
+the right by the exponential of an independent infinitesimal
+noise with covariance $I/(4|M_{i,e}|)$, using the deterministic
+length. Use a single noise for each link. Write $Z_p$ for
+the resulting linear variation, and put
+\[
+ V_p=\mathbb E Z_p Z_p^t,\quad
+ C_{pq}=\mathbb E Z_p Z_q^t,\quad
+ V_p(0)=vI,\qquad C_{pq}(0)=c_{pq}I .
+\]
+The superscript $t$ on matrices denotes transpose. At zero this
+is the periodic version of \eqref{eq:stationary-tangent}.
+In particular $v=\nu_j+O(\epsilon^2)$. The cross entry includes
+the projection between the two fine tiles and the common
+noise terms at \emph{every} scale.
+
+For distinct faces let $\mathcal G_X$ be the connected log of
+the angularly averaged Gaussian densities of
+$(b_p+Z_p,b_q+Z_q)$ at radii $t,t'$. Thus each density is
+averaged over directions separately using probability area,
+without the radial volume elements, which cancel in the ratio.
+Use $\mathcal L_X^{\rm rad}$ for the physical version at
+angles $gt,gt'$. All compact thermal estimates below allow
+any fixed number of derivatives on fixed compact intervals,
+including at zero. Write $a(p)$ for the oriented plane and
+$H_p=H_{a(p)}$ as in Appendix~\ref{app:physical-source}.
+
+\begin{theorem}[Physical two-face estimate, analytic]
+\label{thm:two-pin}
+In the window of Theorem~\ref{thm:physical-source} the following estimates hold simultaneously
+in volume, coupling, compatible depth and face labels, with
+constants and onset fixed first. For ordinary labels,
+\begin{align}
+ |C_{pq}|&\le C r^{-4},\qquad |b_p|\le C\epsilon |H|,\notag\\
+ \operatorname{Cov}_X(Y_p,Y_q)&=
+ \tfrac12\|C_{pq}\|_{\rm F}^2+b_p^t C_{pq} b_q+
+             O(L^{-1/32}r^{-8}),\label{eq:two-energy}\\
+ \mathcal L_X^{\rm rad}&=\mathcal G_X+
+             O(L^{-1/32}r^{-8})\qquad(p\ne q).
+ \label{eq:two-log}
+\end{align}
+The energy result includes coincident faces. The constants for
+the logs may depend on the compact set and differentiation order.
+In the physical law, with $c=c_{pq}$, one has
+\begin{align}
+ \pi(\operatorname{Cov}_X(Y_p,Y_q))
+ &=\tfrac32 c^2+\epsilon^2 c\,{\bf1}_{a(p)=a(q)}
+             +O(r^{-8}/\lambda),\label{eq:two-local}\\
+ \operatorname{Cov}_\pi(\mathbb E_X Y_p,\mathbb E_X Y_q)
+ &=\epsilon^4\big(K_{a(p),a(q)}+O(1/\lambda)\big),\notag\\
+ K_{ab}&=
+ \begin{cases}
+ 5/12 & a=b,\\
+ 1/24 & \text{one common axis},\\
+ -1/12 & \text{disjoint axes}.
+ \end{cases}\label{eq:two-period}
+\end{align}
+For every $0\le s<4$ the two conditional quantities
+on the left of \eqref{eq:two-energy} and \eqref{eq:two-log}
+have bounded absolute rows with weight $r^s$, averaged
+over ordinary labels. The same row bounds hold for the
+unconditional energy covariance and radial connected log.
+\end{theorem}
+
+For example, at a fixed fraction of the output side,
+$r^{-8}$ and $\epsilon^4$ have the same size. Giving each
+pin a separate period variable loses a term at leading order.
+The other mixed term, linear in $c$ in \eqref{eq:two-local},
+is present even with the period held fixed before taking
+the covariance. Its coefficient is small enough because
+$r\le M$. We give the proof below. In particular a comparison
+with an error small at each fixed distance would be insufficient
+to identify \eqref{eq:two-period} in the full covariance.
+
+\subsection{Translation and the tensor at two pins}
+\label{sec:two-linear}
+
+We use the thermal scale. On this scale one can translate the
+linear stationary point exactly and keep finitely many
+perturbative orders. The larger one-pin disk in
+\eqref{eq:physical-disk} is unnecessary here.
+
+\paragraph{The moving constant.}
+At spacing $h$ the deterministic log equals
+$hX_\mu+O(h^2 B)$ with $B=\max|[X_i,X_k]|$. Indeed at the
+input $hX$ each word differs from the straight product by
+$O(h^2B)$ by commuting its letters, and taking the unit
+direction is smooth here. On spatial constants the derivative
+at zero is twice identity. Its change is $O(h/L)$, so
+iteration sums a geometric series with a bounded product
+of $1+Ch/L$. The commutator formula for the output loop gives
+\begin{equation}\label{eq:two-b}
+                 b_p=\epsilon H_p+O((N/L)\epsilon |H|).
+\end{equation}
+
+The analytic word maps in log coordinates have bounded
+derivatives of each fixed order in fixed neighborhoods.
+At the origin the linear step on links is $T$ of
+\eqref{eq:growing-fourth}. The products of the varying
+linear steps from spacing $h$ to spacing $l$ have absolute
+row sums at most $Cl/h$. Their differences from $T^{\log_2(l/h)}$
+are bounded by $C(l/h) l|X|$. Indeed expand at the changed
+steps, using the bound $C2^k$ for each intervening power
+of $T$. After division by $l/h$, the terms with a change
+sum to at most $C(\exp(C\sum_{d<l}d|X|)-1)$, with dyadic
+spacings $d$. This also works for complex $|X|\le c_0/N$
+with $c_0$ small, using the analytic square root at one.
+The actual retained $X$ are well inside that ball.
+Consequently the fine part of a linear pin equals
+\begin{equation}\label{eq:two-d}
+                    F_j^* d + D_p,\qquad
+ \|F_j\|_1=N^2,\quad \|D_p\|_1\le C N^2 |X|.
+\end{equation}
+The corresponding change on all noises combined has the same
+bound, summing $1/h$ over dyadic spacings. The logarithm of
+the loop and the inverse square root of the mean length are
+included in these comparisons. All offsets are within $CN$
+in fine units, with the corresponding bound $CN/h$ for the
+noises. Cauchy's estimate bounds derivatives of positive
+order $m$ in $a=LX$ of the pin rows by
+$C_m N^{m+1}/L^m$ in first norm.
+
+\paragraph{Translation.}
+Whiten the Gaussian inputs and let $D$ be the resulting
+six-row test for the two linear pins. For distinct faces
+$DD^t$ lies between fixed positive multiples of identity.
+Indeed each face has an exclusive last noise with derivative
+a rotation times a scalar bounded below, up to $O(N/L)$.
+The upper bound follows from \eqref{eq:growing-cov},
+\eqref{eq:two-d} and the bounded fine Green diagonal.
+The stationary translation for vector pins $y$ in these
+coordinates is
+\[
+ z_*=D^t(DD^t)^{-1}(y-b),\qquad
+ \tfrac12\|z_*\|^2=\tfrac12(y-b)^t(DD^t)^{-1}(y-b).
+\]
+Orthogonal splitting into the kernel and its complement
+leaves a standard Gaussian on $\ker D$. The density relative
+to Lebesgue measure has prefactor
+$(2\pi)^{-3}(\det DD^t)^{-1/2}$. The off-diagonal blocks of
+the inverse enter the stationary action. For a repeated pin
+use the three-row formula once.
+
+\paragraph{Kernel estimates.}
+Write $G_X$ for the fine Gaussian covariance on the slice.
+At distance $s=1+|x-y|_\infty$, for $0\le i\le2$ differences
+in either endpoint,
+\begin{align}
+ |\partial^i G_X(x,y)|&\le C s^{-2-i},&
+ |\partial^i(G_X-G_0)(x,y)|&\le C |X| s^{-1-i}.
+ \label{eq:two-green}
+\end{align}
+The kernel $M_X^{-1}d^*$ of the gauge calculation is
+$O(s^{-3})$. To verify the first two estimates extend the
+symbol on the transverse space by adding the longitudinal
+Laplacian on its complement, projecting before and after
+inversion. On frequency annuli of radius $w\gg1/L$ the
+rescaled derivatives of the projections are bounded.
+Those of the extended Hessian are $O(w^2)$ and those of
+the difference are $O(|X|w)$ by the local word formula,
+as in \eqref{eq:growing-cov}. Invert and apply the
+resolvent identity, using the same bounds on smooth annuli
+by choosing their lower cutoff $C_0/L$ large enough.
+After $i$ differences the inverse transforms on each
+annulus are bounded by
+$C w^{2+i}(1+ws)^{-8}$ and
+$C |X| w^{1+i}(1+ws)^{-8}$ by integration by parts and
+summing periodic translates. The bounded number of grid
+points below the cutoff satisfy the corresponding estimates
+at $w=1/L$ by ellipticity off zero. The zero label is omitted.
+Summation proves \eqref{eq:two-green}. The gauge bound uses
+one numerator difference as in Section~\ref{sec:bulk-periodic}.
+
+When $r$ exceeds a fixed constant there is no shared noise,
+and the two fine tests are separated by distances comparable
+to $Nr$. Equations \eqref{eq:two-d} and \eqref{eq:two-green}
+give
+\begin{equation}\label{eq:two-cross}
+ |C_{pq}|\le C r^{-4},\qquad
+ |C_{pq}-c_{pq} I|\le C u r^{-4},\qquad u=|a|.
+\end{equation}
+Indeed a lost difference costs at most $C |X|Nr$.
+At bounded $r$ use the uniform covariance bound and
+the resolvent estimate $O(u)$ in relative norm from
+\eqref{eq:growing-cov}, together with the row changes
+$O(N^2|X|)$.
+
+\paragraph{The accuracy needed on the diagonal.}
+An $O(N/L)$ error in the variance could generate a spurious
+shared covariance. We need the stronger estimate
+\begin{equation}\label{eq:two-self}
+       V_p=v I+ O\big(\epsilon^2 (u+L^{-1/16})\big).
+\end{equation}
+First take commuting $a$. The neutral color is unchanged.
+In charged colors the expression for the fine contribution
+is the ordinary projection between tiles with frequencies
+shifted by $\pm2a/L$ in scalar angular coordinates, still
+omitting the original zero label. To see this, on the
+covering lattice gauge the flat field to identity, retaining
+the shifted boundary conditions. The right tangent change
+is invertible. On each nonzero label the image of the
+log slice is complementary to the shifted gradients
+by Section~\ref{sec:bulk-periodic}. Pushing a Gaussian with
+cost half the squared linear curl to its curl gives the
+standard Gaussian on the curl image, independently of this
+complement. Differentiating the covariant path products in
+these endpoint frames gives precisely the translated tiles.
+The output base contributes only a common rotation. Noise
+terms are local, with identical covariance by the same frame
+change on the stencil. The omitted zero grid label is important
+even when the shifted curl there would be nonzero.
+
+For clarity, the first two derivatives of this shifted
+diagonal covariance in the shift parameter before division
+by $L$ are bounded by $C N^4 L^{-4}$. Expand the tile
+pair into offsets $z$ with $|z|\le CN$, absolute coefficient
+sum $N^4$. For each offset the summand is the projection
+entry times $e^{i z\cdot \xi}$, both evaluated at the shifted
+frequency. Its periodic integral is unchanged. For the
+annular pieces in the proof of \eqref{eq:growing-cov}, each
+nonzero alias $k\in\mathbb Z^4$ in the shifted grid sum
+costs at most
+\[
+ C w^4(1+w|Lk-z|)^{-10}(1+|k|)^2
+\]
+including the derivatives of the alias phase. On the central
+piece of radius $C_0/L$ bound the grid terms directly.
+The nonzero labels stay at distance at least $c/L$ from
+the pole, and $|z|/L$ is bounded. The omitted label lies
+in this piece. Summing proves the claim. In particular
+\eqref{eq:two-self} holds on commuting tuples with just $u$
+on the right.
+
+Here is the extension off those tuples. The linear Taylor
+term at zero vanishes by color equivariance, since a
+symmetric color matrix linear in a vector and equivariant
+under rotations is zero. The quadratic term is bounded
+by $C\epsilon^2 u^2$ on all tuples. Indeed its coefficients
+for axes $i,k$ are symmetric in their two color inputs.
+A rotation-equivariant bilinear map to symmetric matrices
+has zero antisymmetric part, since that part would factor
+through the cross product and the preceding linear map.
+Polarize first in spatial and then in color variables,
+using the commuting derivative bound.
+
+For $m=3,4$ the derivatives of $V_p$ in $a$ are bounded by
+$O_*(N^{m+4}/L^m)$ on the retained segments and on the
+segments to the nearest rank-one truncations. The more
+precise bound $O_*(N^{m+2}/L^m)$ for terms with derivatives
+on both rows is immediate from the row estimates. In general
+the inverse symbol differentiated $k$ times costs
+$C L^{-k}\omega^{-2-k}$ by ellipticity and the differentiated
+local symbol, where $\omega$ is as in \eqref{eq:growing-cov}.
+Each undifferentiated fine row costs $C N^2\omega$ by
+\eqref{eq:two-d} off zero. With zero, one or two such
+rows the averaged singularity left is at worst
+$\omega^{-m}$, of average $O(\lambda)$ for $m\le4$.
+Noise rows are bounded directly. These segments stay in
+the elliptic tube by the rank-one approximation in
+Section~\ref{sec:physical-periods}.
+
+Write $a_0$ for the rank-one truncation. Then
+$u|a-a_0|\le C g |H|$ by the minor formula preceding
+\eqref{eq:physical-normal}. After subtracting the Taylor
+polynomial of degree two, the gradient at size at most $u$
+costs $O_*(u^2 N^7/L^3)$ by the third derivative bound.
+The change of this remainder from $a_0$ to $a$ is therefore
+$O_*(g N^7/L^3)=O(\epsilon^2 L^{-1/16})$.
+This proves \eqref{eq:two-self}.
+
+\subsection{A finite expansion of the normalized law}
+\label{sec:two-expansion}
+
+We prove the comparison at fixed ordinary $X$.
+In this proof a term of order $k$ carries $g^k$, with the
+background, $b$ and the leading linear tests kept fixed.
+Only a finite expansion is used. It is important to cancel
+disconnected terms before taking absolute values in space.
+
+\paragraph{Noise coordinates.}
+The normalized kernel about its mean direction has the local
+form $U=\widehat M\exp(g\,m)$, with $\ell=|M|$. On the regular
+stencils $\ell>1/2$. For any fixed order the variable $m$
+can be represented, up to that order, by
+\begin{equation}\label{eq:two-noise}
+ \ell^{-1/2}\left(w+\sum_{l\ge1}(g^2/\ell)^l P_l(w)\right),
+             \qquad w\sim\mathcal N(0,I/4).
+\end{equation}
+The $P_l$ are odd polynomials. Here and below restrict the
+independent coordinates to powers of $\lambda$ and take
+orders as large as needed. For a justification use
+$y=\sqrt\ell\,m$ and $\delta=g^2/\ell$. Its density relative
+to the reference Gaussian, up to normalization, is
+\[
+  \left(\frac{\sin(\sqrt\delta |y|)}{\sqrt\delta |y|}\right)^2
+ \exp\left(4\frac{\cos(\sqrt\delta |y|)-1}{\delta}
+                         +2|y|^2\right).
+\]
+Its Taylor coefficients on the box are even polynomials.
+The tail in the original measure is negligible by the
+quadratic chord bound up to the principal angle $\pi$.
+Integrating the expansion and dividing includes the entire
+radial normalizer. At each order the outstanding even
+polynomial has zero Gaussian mean. Adding a vector field $P$
+to the change of variables at that order changes the density
+coefficient by $4w\cdot P-\operatorname{div} P$.
+Take $P$ to be the gradient of an even polynomial. The
+operator $4w\cdot\nabla-\Delta$ is invertible modulo constants
+on polynomials of bounded degree with zero mean, by its
+triangular form on homogeneous terms and integration by parts.
+The unique
+zero-mean polynomial solution respects rotations, since
+the datum and the operator do. This constructs
+\eqref{eq:two-noise} successively. On the box
+the derivative is close to identity and the image contains
+the half box by contraction. Taylor remainders in density
+after order $l$ have first norm $O_*(g^{2l+2})$.
+Thus for bounded tests the errors add over at most $CN^4$
+links by successive replacement of probability kernels.
+There is no product of unnormalized peak estimates.
+
+\paragraph{Pin expansion.}
+Write $Y$ for the scalar energy and $D_p^{\rm log}$ for
+the vector $\log U_p/g$ in the fixed chart. On the regular
+boxes one obtains
+\begin{equation}\label{eq:two-observable}
+ D_p^{\rm log}=b_p+Z_p+\sum_{k\ge1} g^k P_{p,k}(A,w).
+\end{equation}
+The polynomial of order $k$ has parity $k+1$ under simultaneous
+negation of Gaussian coordinates. It has coefficient first norm
+$O_*(N^{k+1})$, with differences from the coefficients at zero
+background bounded by $O_*(N^{k+1} N/L)$.
+To check the bounds in detail, use at each link its log
+variation from the deterministic log, in group units.
+The linear products were estimated before \eqref{eq:two-d}.
+At order $m=k+1\ge2$ in group units the local inhomogeneous
+terms at spacing $h$ have first norm $O_*(h^m)$ by induction,
+since products multiply coefficient first norms and the
+noise polynomials at that order have fixed degrees. The
+propagated cost is at most
+$C\sum_{h\le N}(N/h)O_*(h^m)=O_*(N^m)$. The same estimate
+on the small complex background ball gives the difference
+bound by Cauchy's formula. These bounds give Taylor remainder
+estimates as well. For example, on Gaussian boxes of fixed
+polylogarithmic size the nonlinear recursion is analytic on
+$|g|\le c N^{-1}\lambda^{-b_0}$ for sufficiently large
+$b_0$. Variation of constants bounds the linear variation at
+$h$ by $C h|g|\lambda^{b_0}$ with slack in the logarithm.
+The sum of propagated quadratic errors up to $h$ is bounded
+by a constant times $(h|g|\lambda^{b_0})^2$, so induction
+gives the claimed disk. Here one uses a fixed truncation of
+\eqref{eq:two-noise}. Parity follows from invariance of the
+link construction under changing both $g$ and the signs of
+the Gaussian variables.
+
+For the energy use the even cosine series in this vector.
+For densities use the characteristic function, with a
+smooth radial cutoff in the group angle equal to one near
+zero and supported strictly inside the principal ball.
+For the radial tests average the Fourier variable over its
+directions in each pin separately. At order zero the
+exponential is $e^{i\xi\cdot(b_p+Z_p)}$. At positive order
+$k$ it has an additional polynomial factor with coefficient
+first norm $O_*(N^{2k})$ times a polynomial in $1+|\xi|$.
+Only finiteness of the degree at fixed order is needed.
+The energy
+coefficients have first norm $O_*(N^{k+2})$, allowing bounded
+$b_p$. No Taylor approximation is needed for $e^{i\xi\cdot b_p}$.
+
+Here are details allowing inversion with derivatives.
+For an exclusive last edge the $a$-th scaled derivatives
+of its density have bounded first norm, uniformly even
+when $\ell$ vanishes. A first derivative of the logarithm in
+group units costs $4\ell\sin\theta/g^2$ in absolute value
+at angle $\theta$ from the mean. Higher derivatives cost
+$C_a\ell/g^2$. Multiplication by $g$ per derivative suffices
+since $(\sqrt\ell/g)\sin\theta$ has all bounded moments by
+the one-link radial formula (use the trivial bound for
+$\ell\le g^2$). The product rule, bounded chart derivatives
+and Haar Jacobian on the cutoff give the assertion. Left
+and right translations and inversion preserve this estimate.
+For the present calculation take the plaquette logs in their
+own bases. The exclusive edge changes are separate, so the
+same proof applies to the joint density. Integration by parts
+gives Fourier tails of every fixed order uniformly in all
+inputs. In particular for any desired fixed number of derivatives
+we can restrict the inversion to $|\xi|,|\xi'|\le L^{1/64}$
+with error $O(L^{-12})$, raising the integration by parts
+order. A chart Lebesgue density for $\log U/g$ includes the
+factor $g^3(\sin(gt)/(gt))^2/(2\pi^2)$ relative to probability
+Haar. These factors cancel in all connected logs.
+The bounds also allow us to ignore the exceptional label
+after integration, since its probability is negligible.
+For energy moments use $0\le Y\le2\beta$.
+
+\paragraph{Expansion at the fine level.}
+In \eqref{eq:two-fine} remove the value of the factors at
+the constant and take the normalized fine Gaussian as
+reference. Expand the log of the remaining factor, omitting
+the Gaussian quadratic part. Its terms are as follows.
+
+\begin{itemize}
+\item From the action at order $k\ge1$ there is a translated
+local vertex with $k+2$ fine slots. Coefficients and range
+are bounded at fixed order. The order-one cubic can be
+Wick ordered, that is, all pairings within this one
+vertex can be discarded. Indeed each such contraction
+summed over the translation is a constant linear combination
+of the zero spatial means.
+\item The local Haar logarithm gives vertices of order
+$k\ge2$ with $k$ slots. Its linear term sums to zero.
+For the determinant in \eqref{eq:bulk-fp} expand
+$\operatorname{Tr}\log(I+M_X^{-1}(M_{X+gA}-M_X))$.
+It gives cycles of vertices, each of order $k_i\ge1$
+with $k_i$ slots. Consecutive sites are joined by
+$M_X^{-1}d^*$, with bounded local offsets from the
+endpoints of a link. This follows by cycling the trace
+and expanding $Y_b$ in the gauge derivative of
+Section~\ref{sec:bulk-periodic}. The single linear trace
+vanishes by translation invariance. A vertex of order one
+in a longer cycle thus has two incident cycle edges.
+\item The log of each seam factor has derivatives of
+positive order bounded by powers of $\lambda$ on the
+real interval. The linear variation of $v_i$ is zero by
+translation invariance. At order $k\ge2$ there is a
+translated vertex with $k$ slots, possibly at widely
+separated offsets. With one translation summed in counting
+measure the absolute coefficient sum over relative offsets
+is $O_*(L^{k-4})$. Indeed each averaged line product has
+total cost $O_*(L^k)$ on differentiating $k$ times,
+and the same count holds for products of such averages.
+The coefficient array is invariant under simultaneous
+translation by cyclic invariance of the real part. Root
+it at its first slot and divide by $L^4$.
+\end{itemize}
+
+For each fixed $k$ the sum of order $k$ in this logarithm
+has Gaussian $L^a$ norm $O_*((gL^2)^k)$ for every fixed
+finite $a$, including the power of $g$. For the cubic use
+the squared tensor bound following \eqref{eq:physical-disk}
+and Gaussian pairing at any even order. For clarity, each
+index in such an absolute tensor contraction occurs in two
+different tensors, so successive Cauchy--Schwarz in each
+index bounds it by the product of their Euclidean norms.
+For the higher local terms use $L^4\le L^{2k}$ and bounded
+single-site moments. On the box the logarithmic determinant
+series has the same bounds. The linear perturbation between
+inverse square roots has Hilbert--Schmidt norm $O_*(gL^2)$
+and the higher terms have trace norm $O_*(g^kL^4)$ by
+the argument of \eqref{eq:bulk-logjac}. Outside the box
+the fixed polynomial coefficients have at most polynomial
+moment growth by the finite sums and the Green bounds. The
+seam terms use the count just given. These estimates also
+bound the remainders of the log series on the box beyond
+any fixed order at least two by the next power of $gL^2$,
+up to logarithms, by the local Taylor formulas, trace
+series and bounded real derivatives of the seam logarithm.
+
+The exponential of the real log on the box has bounded
+moments of each fixed positive order by the vacuum estimate
+used in Section~\ref{sec:physical-periods} and
+\eqref{eq:physical-disk}. The change of seam logarithms from
+the constant is $O_*((gL)^2)$. In particular the conditional
+normalizing divisor relative to the constant and Gaussian
+factors is $1+O_*(gL^2)$. Taylor's inequality for the real
+exponential with remainder bounded by the next absolute
+power times $1+e^x$, and H\"older's inequality, now
+justify exponentiation and ordinary series division.
+
+More explicitly, a truncation at total order $K$ costs
+$O_*(L^{-(K+1)/4})$ for bounded tests independent of the
+perturbation, since $gL^2\le L^{-1/4}$. In the oscillatory
+tests the new series per order costs at most
+$O_*(g N^2(1+|\xi|+|\xi'|))$ per power, by the real
+exponential remainder for imaginary arguments and
+\eqref{eq:two-observable}. This is smaller than the same
+budget on the Fourier cutoff. Take $K$ large enough to
+leave $O(L^{-12})$ after inversion and all desired derivatives,
+and truncate the noise transports still later to absorb
+the stencil count. The same choice works for energy products.
+The polynomial Gaussian integrals extend off the boxes
+with negligible error. In each coefficient the characteristic
+functions become polynomials times Gaussians with a uniform
+lower covariance bound, by the two-pin translation. Hence
+their inversions can again be extended to all frequencies.
+All series cancellations below concern these finite coefficients.
+
+\subsection{Two powers per color line and the single free index}
+\label{sec:two-count}
+
+We give the spatial estimate for the actual expansion.
+The target for every positive order after division by the
+vacuum factor is $O(L^{-1/32}r^{-8})$ for the connected
+radial density difference (joint minus product), relative
+to the corresponding Gaussian calculation. For a single
+density the target is $O(L^{-1/32}\epsilon^2)$.
+Here densities are in thermal Lebesgue coordinates, averaged
+over directions. We first work with their characteristic
+functions. The bounds for finite coefficients allow a fixed
+polynomial in the Fourier variables times a decaying Gaussian.
+For bounded Fourier variables one may also differentiate any
+fixed number of times.
+
+\paragraph{Contractions.}
+For a polynomial times an exponential of a linear Gaussian
+functional, pair polynomial slots or attach them to the
+exponential with the corresponding covariance and factor
+$i\xi$. This is the Gaussian generating formula obtained
+by differentiating in auxiliary sources at zero.
+Keep the two self exponentials. Expand the cross exponential
+$e^{-\xi^t C_{pq}\xi'}$ through one term of positive degree,
+using the integral remainder with two explicit cross factors.
+The remaining exponentials in this last case are bounded
+together by a decaying Gaussian, since multiplying the
+off-diagonal covariance by a number in $[0,1]$ interpolates
+between two uniformly positive matrices.
+
+Draw a vertex for each translated term described above,
+with a separate vertex at each site of a determinant cycle.
+Also draw one fixed vertex per mark, including its polynomial
+and exponential. Draw the contractions, the cycle edges
+and the explicit cross factors. After division by the vacuum
+series, only graphs with every component meeting a mark
+survive. After subtracting the product, the two marks must
+be connected. Indeed label the copies from the exponential
+of each log term. Selecting the copies in the mark-free
+components factors off the vacuum series, with the binomial
+choices canceling the corresponding factorials. Apply the
+same partition into two components for the product of means.
+Cycles stay intact under this partition. For the cross
+remainder the marks are already joined. These are polynomial
+identities at each retained order.
+
+For bounded $r$ the two-mark estimate follows directly from
+the $O_*(gL^2)$ comparison of Section~\ref{sec:two-expansion}.
+For instance the polynomial times Gaussian coefficients at
+each fixed order have that bound on a fixed Fourier ball by
+the moment estimates. After factoring out the joint Gaussian
+and the constant phase, their polynomial coefficients obey
+the same bound by finite-dimensional norm equivalence, hence
+so do their inversions. For energy moments one can use the
+same argument with repeated linear tests even if the covariance
+is singular, evaluating at bounded frequencies only. For
+large $r$ take the two stencils disjoint in all noise layers.
+We give details of the graph bound also for one mark.
+
+\paragraph{Edge bounds and offsets.}
+Put $s=1+\text{distance}$ in fine units for each edge,
+using the actual translated slots. Sum absolute coefficients
+over stencil offsets \emph{after} counting translations, with
+those offsets fixed during the count. Keep color tensors intact
+until the cancellation below. Ordinary fine and cycle edges
+cost at most $C s^{-2}$. Independent noise contractions are
+internal to a single mark and bounded. A positive-order
+mark polynomial of order $k$ costs $O_*(N^{2k})$ in addition
+to $g^k$. For the linear exponentials use these rules.
+
+\begin{enumerate}
+\item An explicit cross factor costs $C N^4 s^{-4}$ with
+$s=1+N|p-q|_\infty$. Count it as a differentiated edge
+at both ends. Two such edges already pay the distance cost,
+so in the integral remainder only the translation costs of
+unmarked components need to be covered.
+\item An attachment from the exponential to a fine slot can
+be estimated as a differentiated edge at its exponential
+end, at price $C N^2 s^{-3}$. Use \eqref{eq:two-d} and fix
+the offset at that end too. For the $D_p$ part use
+$1/L\le C/s$ after extracting the coefficient first norm.
+For an attachment within its own mark one may instead use
+the uniform covariance bound, leaving this edge internal.
+\item Additional attachments to a translated fine vertex
+can be counted as ordinary edges for $C N s^{-2}$, now
+measuring from the mark base. Indeed the tile coefficients
+are at most $N^{-2}$ by the formula before
+\eqref{eq:regen-source-floor}. Within $CN$ the convolution
+with $(1+|x|)^{-3}$ costs $C/N$ and the raw row change
+costs $C N^2/L\le C/N$. Farther out use
+$C N^2(s^{-3}+L^{-1}s^{-2})$. An additional attachment
+to a polynomial slot on the \emph{other} mark needs only
+$s^{-1}$ for that polynomial end, with no price in $N$,
+since $s$ is comparable to $Nr$.
+\end{enumerate}
+
+At a mark count the explicit cross edges first, then
+attachments to the opposite mark, then attachments to
+translated vertices, using differentiated estimates on the
+first two incidences in this list. Each explicit cross uses
+one incidence at each end. Any additional direct attachment
+for which we counted only the polynomial end already has
+two direct differentiated incidences at its exponential
+end. The self phase $e^{i\xi\cdot b_p}$ can be split into
+one and a difference of cost $O_*(N^2/L^2)$ when needed
+below. With zero phase, at order zero of a mark polynomial
+an odd number of attachments vanishes on directional averaging,
+by parity of the self exponential. Thus for a single
+incidence use the difference, with room in the two
+$N^2$ allowances. In the case of the two-cross remainder
+no parity argument is needed.
+
+\paragraph{Counting translations.}
+Give each edge a dyadic length class, using length one for
+bounded internal contractions. There are $O_*(1)$ class
+assignments at fixed total order. At a scale $h=2^l$,
+join all edges of length at most $h$ and call the others
+long. This includes long edges whose endpoints already belong
+to the same component. Per doubling charge four powers of
+length for each component containing no mark. To verify the
+count, identify the fixed roots for counting only. In
+increasing length order take an edge whenever it joins two
+different components. The selected forest rooted at the marks
+costs at most $C s^4$ choices for a new translation along
+an edge of size $s$, even with arbitrary fixed offsets.
+The number of selected lengths still above $h$ is precisely
+the number of unmarked components at $h$. This proves the
+count up to fixed factors, including ties. Components for
+all other estimates use the original graph without identifying
+the marks.
+
+Here is the exponent balance at a single scale. Each ordinary
+long edge gives one power at each end. Each differentiated
+end gives a further power. In particular
+$s^{-3}$ gives one at the ordinary end and two at the
+differentiated end. An extra direct attachment estimated
+only by $s^{-1}$ gives just the polynomial end. Use $g^k\le L^{-2k}L^{-k/4}$,
+keeping $L^{-k/4}$ in reserve. Thus an order $k$ vertex
+supplies $2k$ powers at every scale up to $L$. A seam
+vertex instead supplies $k+4$, by its offset count
+$L^{k-4}$. A phase difference gives two powers.
+Lengths up to constant multiples of $L$ change only fixed
+factors. The following cases explain the balance.
+
+\begin{itemize}
+\item An unmarked component pays four. If its total order
+is one, it is a single cubic without internal pairings or
+a site of a longer cycle, so it has at least two long ends.
+Higher orders pay four directly.
+\item Up to $h<c_1 Nr$ we require four further powers for
+each mark, with $c_1$ sufficiently small depending only on
+the fixed truncation. For a one-mark graph require four up
+to $L$. A component with one mark and no positive order
+has at least two differentiated long ends, or one and a
+phase difference. Indeed if there were no incident edges
+the graph would be disconnected, or would have order zero
+in the one-mark problem. A component of order at least two
+pays directly. At order one, two ordinary long ends suffice,
+as does one differentiated end. A single ordinary long end
+is treated below. If there are no long ends, the only case
+at issue is a full one-mark graph of order one. At zero
+phase this vanishes by simultaneous negation of the Gaussian
+variables and the Fourier direction. The cubic is odd, and
+the first pin correction is even with one Fourier factor.
+We handle this case directly below.
+\item Both marks in one component below $c_1 Nr$ require
+eight powers. This can only happen via a seam. Without a
+seam, summing the bounded number of short lengths and the
+$O(N)$ end offsets cannot span the distance, taking $r$
+large enough. Two seams, a seam of order at least four, or
+a seam and any further positive order already suffice.
+For a lone seam of order two or three, a phase difference
+also suffices. Otherwise the two leading marks have at
+least four incidences between them. There is no short
+direct edge. The seam has at most its order in available
+slots, leaving at least the missing number of long ends.
+\end{itemize}
+
+In the one-mark order-one case just mentioned it is simplest
+to omit the graph count altogether. By parity the entire
+coefficient is multiplied by the phase difference. Its
+cost by the cubic moment and first pin bounds is
+$O_*((gL^2+gN^2)\epsilon)$. This bound alone is too large
+at the required accuracy. For the cubic use instead that
+all three slots must attach to the mark, by Wick ordering.
+The sum of the product of those three kernels is bounded by
+$C N$, using the $C/N$ bound inside radius $CN$ and
+$C N^2 s^{-3}$ outside. Thus the whole coefficient costs
+$O_*(g(N+N^2)\epsilon)=O_*(L^{-1/4}\epsilon^2)$.
+
+\paragraph{The exceptional single end.}
+Consider an order-one marked component with precisely
+one ordinary long end. It consists of the first polynomial
+correction alone or the leading mark and a cubic. A lone
+order-one cycle site cannot occur here because the two
+cycle ends would both be long. If the end were an additional
+direct attachment charged only at its opposite end, two
+differentiated direct edges would already suffice. We may
+therefore assume that exactly one line exits, that all
+internal lines are short and the phase is zero. At $X=0$
+the tensor on this side of the cut has one free color
+index and is zero. Indeed average the Fourier direction
+first. Every coefficient at fixed sites, axes and offsets
+is equivariant for simultaneous conjugation, and each
+internal contraction at zero is invariant. A vector
+invariant under all rotations vanishes. This argument
+does not discard a commutator or require commutation
+of the ordered words.
+
+Here are quantitative details of making this subtraction.
+Use the same choices of sites and offsets and cut off the
+external covariance itself, leaving a free index. Let $d$
+be the maximum internal edge size, at least one. Compared
+with the preceding absolute bounds the subtracted tensor
+costs an additional factor at most
+\begin{equation}\label{eq:two-single}
+                       C_* N^2 d/L ,
+\end{equation}
+where $C_*$ allows powers of $\lambda$.
+A nonzero phase costs at most this much without any
+subtraction. Local coefficient differences cost $O(1/L)$,
+and the change of a pin polynomial costs $O_*(N/L)$
+relative to its coefficient budget, by
+\eqref{eq:two-observable}. Internal ordinary or differentiated
+fine lines use \eqref{eq:two-green}. In the differentiated
+row the raw correction is zero at the origin and uses
+$s/L$ of the differentiated allowance. For an additional
+undifferentiated attachment within the component use the
+same convolution as above. At $s\le CN$ the difference
+is at most $C(1+N^2)/L$, which divided by $N s^{-2}$
+costs at most $C N^2 s/L$. Farther out use
+$C N^2 s^{-2}/L$. Self contractions against the exponential,
+including the noises, change by at most $C N^2/L$ by the
+row change and \eqref{eq:two-green} with the differentiated
+tile, or the noise row change alone. The self exponential
+uses \eqref{eq:two-self}. These estimates apply by telescoping
+the finite products. Coefficient bounds in first norm mean
+one takes the sum of the changed coefficients in place of
+the original sum. Length classes and translations can be
+counted at fixed offsets in either sum.
+
+The missing power occurs only between $d$ and the length
+of the exit. For each marked component of this kind
+\eqref{eq:two-single} supplies $d/L$, enough for the
+entire interval. There can be only one such component
+per mark as the scale grows. It already includes the
+unique positive-order vertex in that component and cannot
+gain another vertex without increasing the order or meeting
+the other mark. For fixed graph and length classes these
+subtractions are taken once, independently on disjoint
+sides of a long line. The crossing covariance is kept
+outside both tensors. If the cut is at an exponential
+attachment, its Fourier component is left on the mark
+side, with the color index open. Directional integration
+still kills the tensor at zero. In the two-cross integral
+remainder the phases of the marks need not separate.
+The two explicit edges already pay eight powers at all
+required scales and no such subtraction is used.
+
+\paragraph{The reserve in $N$.}
+Each mark uses at most $N^4$ for the two selected incidences
+or a selected incidence and a phase difference. At each
+positive order $k$ of a mark polynomial use $N^{2k}$,
+and at each translated vertex use at most $N^{3k}$ for
+additional attachments since it has at most $3k$ slots.
+In a component requiring \eqref{eq:two-single} the extra
+$N^2$ fits as follows. A cubic in it must have at least
+two of its three slots attached to the leading mark,
+since it has no internal pairing and there is only one
+exit. If there are only two attached, both are selected.
+If all three are attached at most one is additional.
+Thus it uses at most $N^3$ including the subtraction.
+For a first-order polynomial mark alone all its exponential
+attachments except possibly the single exit are internal
+to the mark. An exponential exit would be differentiated.
+So the $N^2$ for the subtraction fits in the unused mark
+allowance. This count also applies when the small phase
+itself is used to pay the deficient power.
+
+It follows that for total order $k>0$ the two-mark estimate
+is at most
+\[
+ O_*\big(N^8 (Nr)^{-8} N^{3k} L^{-k/4}\big)
+                  = O_*(r^{-8}L^{-k/16}).
+\]
+For one mark replace $N^8(Nr)^{-8}$ by $N^4 L^{-4}$.
+A single choice of sufficiently large onset absorbs all
+logarithms with exponent $1/32$ left over. The estimates
+hold under bounded radial Fourier differentiation too.
+In particular the parity and color cancellations are
+identities at each radius, preserved by differentiation.
+Inversion of the angular averages uses only the angularly
+averaged characteristic functions, by rotation invariance
+of the Fourier transform. This proves the claimed density
+estimates. The same proof gives the characteristic estimates
+on bounded frequencies without cutting off the actual
+log except on a negligible event, by the real box estimates.
+
+\paragraph{Passage to the two observables.}
+The Gaussian one-pin densities are bounded below on thermal
+compact sets, as are the two-pin densities for distinct
+faces. The joint minus product in the angular Gaussian law
+is $O((1+|H|^2)r^{-8})$ with derivatives. Indeed Taylor
+expand in the cross covariance at zero. The first term
+costs $C|b_p||b_q|\,|C_{pq}|$ since each angular density
+is even in its mean. The rest costs $C|C_{pq}|^2$ by
+uniform invertibility along the segment. Since
+$\epsilon\le r^{-2}$, taking log ratios using the proved
+one- and two-mark errors gives \eqref{eq:two-log}, absorbing
+fixed logarithms from $H$ in the power reserve. In fact
+the single-density error carries $\epsilon^2$ as well.
+
+For energy use
+\[
+ (1+z\partial_z)\int_{S^2}e^{iz n\cdot D}\,dn
+                          =\cos(z|D|)
+\]
+with probability area. Apply the difference of this
+operator at zero and at $g$, divided by $g^2$, at each
+mark. On even functions this operation is bounded by a
+constant times the second derivative supremum, by Taylor's
+formula. Its replacement by $-3\partial_z^2/2$ at zero
+costs $O(g^2)$ times a fourth derivative bound. Apply the
+replacement only to the Gaussian comparison, whose connected
+derivatives have the same $O((1+|H|^2)r^{-8})$ bound by
+the cross exponential expansion. Thus the comparison is
+with the covariance of $|b+Z|^2/2$ at the two faces.
+The Gaussian pairing formula gives precisely
+\eqref{eq:two-energy}, also for a repeated pin. The same
+calculation with one mark gives
+\begin{equation}\label{eq:two-mean}
+ \mathbb E_X Y_p=\tfrac32 v+
+       \tfrac12\epsilon^2 |H_p|^2+
+       O\big(\epsilon^2(u+L^{-1/32})\big)
+\end{equation}
+by \eqref{eq:two-b} and \eqref{eq:two-self}. Here
+$g^2=O(L^{-1/2}\epsilon^2)$. This completes the fixed-label
+comparison.
+
+\subsection{The common contribution and the row}
+\label{sec:two-periods}
+
+The comparison of the period measure in
+Section~\ref{sec:physical-periods} applies with the present
+positive weights. The only changes are the uniform relative
+factor $1+O_*(gL^2)$ from the normalized fluctuations and
+the bounded seam factors at the constant. Their product is
+16 up to negligible error in the central radial range of
+that proof. Thus $\pi(e^{C|H|})$ is bounded and
+$\pi(u e^{C|H|})=O(1/\lambda)$ on ordinary labels.
+For every fixed polynomial in the $H$'s use
+\eqref{eq:physical-normal} with error $O(1/\lambda)$.
+The proof for exponentials there works directly with
+polynomials by the same Gaussian domination.
+
+Use $v_*$ for the uniform spatial direction in $S^3$, to
+distinguish it from the variance $v$. Put
+\[
+  w_{ik}=v_{*,i} e_k-v_{*,k}e_i,\qquad
+  U_a=|w_a|^2,\qquad T_{ab}=w_a\cdot w_b .
+\]
+The two independent normal rows in $v_*^\perp$ give two
+color coordinates after the common rotation by $n\times$.
+Their within-row covariance is $T_{ab}$. Consequently
+\begin{align*}
+ \mathbb E H_a\cdot H_b&=2\mathbb E T_{ab}={\bf1}_{a=b},\\
+ \tfrac14\operatorname{Cov}(|H_a|^2,|H_b|^2)
+  &=\mathbb E T_{ab}^2+\operatorname{Cov}(U_a,U_b)
+\end{align*}
+in the limiting normal integral. The first term on the
+second line uses the square covariance of each row. The
+second uses its conditional mean. On $S^3$ each coordinate
+has second moment $1/4$, fourth moment $1/8$ and mixed
+square moment $1/24$ for distinct indices. Indeed polarization
+along the sum and difference of two axes makes the fourth
+moment three times the mixed one, and summing the squares
+of the coordinates gives the normalization. For identical
+planes the two terms are $1/3,1/12$. For one common axis
+they are $1/24,0$ and for disjoint planes $0,-1/12$.
+The sum of all 36 entries is three, also the variance of
+half the squared length of six independent standard normals.
+
+Substitution in \eqref{eq:two-mean} proves
+\eqref{eq:two-period}. For \eqref{eq:two-local} use
+\eqref{eq:two-b} and \eqref{eq:two-cross} inside
+\eqref{eq:two-energy}, keeping the same period field at
+both ends. For radial densities the shared term in
+\eqref{eq:two-connected} is, more precisely,
+\begin{equation}\label{eq:two-radial-period}
+ \epsilon^4\left(K_{a(p),a(q)}
+             A_v(t)A_v(t')+O(1/\lambda)\right),\qquad
+       A_v(t)=\frac{t^2}{3v^2}-\frac1v .
+\end{equation}
+Indeed, relative to the centered isotropic Gaussian density,
+the one-mark angular density is
+\[
+ 1+\tfrac12\epsilon^2 |H_p|^2 A_v(t)
+                +O(\epsilon^2(u+L^{-1/32})).
+\]
+Average the quadratic term in the displaced Gaussian
+using $\int_{S^2} n n^t\,dn=I/3$, and apply
+\eqref{eq:two-self} and the one-mark bound.
+In the product covariance, constant terms cancel before
+any absolute error is charged. The second logarithm in
+\eqref{eq:two-connected} is $O(r^{-8})$ on the same
+compact sets by the density difference estimate,
+the moment bounds and the positive lower bounds.
+On ordinary labels the absolute conditional bounds for
+energies and radial logs are $C(1+|H|^2)r^{-8}$.
+
+For any array $|f(q)|\le D r^{-8}$ we have the explicit
+bound
+\begin{equation}\label{eq:two-row}
+ \sum_q r^s |f(q)|\le
+ D\,\mathcal S_s,\qquad
+ \mathcal S_s=6\left(\sum_{m\in\mathbb Z}
+                 (1+|m|)^{(s-8)/4}\right)^4,\quad s<4 .
+\end{equation}
+Use the centered representative on each circle and bound the
+power of the maximum by the product of four coordinate
+powers. This also pays the six planes at distance zero.
+The exceptional label has negligible integrated density and
+energy costs as before. This proves Theorem~\ref{thm:two-pin}.
+In particular the weighted absolute row of the difference
+in \eqref{eq:two-log} on distinct faces is at most
+$C\mathcal S_s L^{-1/32}$ even before integration in $X$.
+
+\subsection{Which color response must be retained?}
+\label{sec:two-regression}
+
+There is a way to keep vector information and still obtain
+the eighth power for a remainder. It requires a spatially
+extended variable in addition to the twelve periods.
+We specify the frame carefully.
+
+Use the representative of \eqref{eq:two-fine}. All frames
+at coarser sites are inherited from the fine gauge fixing
+at their endpoints. Read each plaquette in those frames.
+Equivalently, on the original orbit use the pure gauge
+transport obtained by comparing these site frames, up to one
+common rotation. This is a nonlocal gauge choice. It is
+different from carrying a color vector along a Wilson line.
+The gauge fixing is unique up to a common conjugation on the
+chart. Products or tests invariant under that conjugation
+thus have an orbit interpretation for each chosen seam.
+The pins in this subsection are not averaged separately
+over directions.
+
+Let $u_p(y),u_q(y'),w(y,y')$ denote the two marginal
+densities and the joint density of the thermal vector logs
+on fixed compact sets at fixed ordinary $X$, for $p\ne q$.
+Write $\eta=H_X^{1/2} A$ in orthonormal coordinates on
+the fine slice. Use the actual conditional history to form
+\[
+ \Sigma=\operatorname{Cov}_X(\eta,\eta),\qquad
+ h_p(y)\,dy=\mathbb E_X[(\eta-\mathbb E_X\eta)
+                   {\bf1}_{D_p^{\rm log}\in dy}].
+\]
+The two normalized channels to compare are
+\begin{equation}\label{eq:two-regress}
+ x=\frac{w-u_p u_q}{u_p u_q},\qquad
+ a=\frac{h_p^t\Sigma^{-1}h_q}{u_p u_q}.
+\end{equation}
+The second is the covariance of the linear predictions
+divided by the marginal product. For instance, integrate
+$h_p$ against a test to obtain its vector of covariances
+with $\eta$. Solve the normal equations with matrix
+$\Sigma$. The residual is orthogonal to every linear
+coordinate under the very same law. Centering the predictor
+is optional for covariance. Changing the basis of the fine
+variables by an invertible linear map has no effect.
+Use $x_0,a_0$ for the comparison with $b+Z$ and the
+reference Gaussian. Thus $u_p,u_q,w,h_p,h_q$ and $\Sigma$
+are all replaced together. The subscript here keeps $X$ fixed.
+The Gaussian predictor uses only the fine part of $Z$.
+For disjoint stencils it gives
+\[
+ a_0=(y-b_p)^t V_p^{-1}C_{pq}V_q^{-1}(y'-b_q).
+\]
+At short distances replace $C_{pq}$ here by the covariance
+of the two fine parts, leaving the full $V_p,V_q$.
+These formulas follow by Gaussian regression, or by
+differentiating the translated density in the mean.
+
+\begin{theorem}[Linear prediction and the oriented pair, analytic]
+\label{thm:two-regression}
+With the uniformity of Theorem~\ref{thm:two-pin}, in the
+specified frames and on fixed thermal compact sets,
+\begin{align}
+ |x|+|a|&\le C r^{-4},&
+ |x-a|&\le C r^{-8},\notag\\
+ |x-x_0|&\le C L^{-1/32}r^{-4},&
+ |(x-a)-(x_0-a_0)|&\le C L^{-1/32}r^{-8}.
+ \label{eq:two-regression}
+\end{align}
+In particular for $s<4$, in the supremum norm on the compact set,
+\begin{align}
+ \sum_{q\ne p}r^s\|\log(1+x)-a\|_\infty
+      &\le C\mathcal S_s,\notag\\
+ \sum_{q\ne p}r^s
+ \|(\log(1+x)-a)-(\log(1+x_0)-a_0)\|_\infty
+      &\le C\mathcal S_s L^{-1/32}.
+ \label{eq:two-regrow}
+\end{align}
+The bounds hold also with any fixed number of compact
+derivatives. The full linear channel is retained, with
+no sparsity or finite-range assertion about $\Sigma^{-1}$.
+\end{theorem}
+
+\begin{proof}
+\emph{The inverse under the physical law.}
+In Section~\ref{sec:two-expansion} insert one or two arbitrary
+unit linear tests of $\eta$. All Gaussian moment bounds used
+there are uniform for these insertions by H\"older, since
+each reference test has variance one. The Fourier tail
+estimate for a mixed density uses the last-edge bound times
+the bounded first absolute moment of a test. It follows that
+$\|\Sigma-I\|_{\rm op}=O_*(gL^2)$ and $\|h_p\|\le C$, with
+expansions to any fixed order in operator and vector norms.
+This argument takes a supremum over unit tests after the
+integration bounds. It never sums an entrywise error over
+the dimension. Thus the inverse has a finite geometric
+expansion with remainder bounded by the next power of
+$O_*(gL^2)$. In particular all comparisons at bounded $r$
+follow directly at cost $O_*(gL^2)$. Keep shared noises
+in those comparisons.
+
+\emph{Which contractions remain.}
+At separated stencils consider first the unnormalized
+differences $w-u_pu_q$ and $w-u_pu_q-h_p^t\Sigma^{-1}h_q$.
+Here unnormalized means before dividing by $u_pu_q$. Use
+the connected expansion of Section~\ref{sec:two-count}
+without the separate angular averages. In the first
+difference two powers at each mark up to $c_1 Nr$ suffice.
+An isolated leading mark has at least one differentiated
+edge, and a positive order alone pays two powers. Select
+just the first incidence as in that count. At most $N^2$
+is used per mark apart from the $N^{3k}$ budget.
+A component containing both marks at these scales requires
+a seam, which pays at least four. Thus the positive orders
+cost $O_*(L^{-1/16}r^{-4})$.
+
+Call a line separating if deleting it disconnects the
+two marks. The second difference deletes exactly the
+graphs having any separating line. Here are details, since
+using just the free inverse in \eqref{eq:two-regress}
+would spoil this cancellation. When the stencils are
+disjoint such a line is always a fine Gaussian contraction.
+A cycle edge has an alternate route around its cycle, and
+the thermal noises contract only within a mark.
+A direct cross contraction of the two exponentials is
+eligible. The integral remainder with two direct edges
+has no separating line, and can be kept as a whole.
+
+Temporarily use the identity-covariance coordinates $\eta$
+and label every polynomial slot. In a connected graph
+select a nonempty subset of its separating lines. They
+are ordered uniquely from $p$ to $q$, since the components
+on the $p$ side of the cuts are nested. Cutting these lines
+gives two end pieces with one external Gaussian slot each
+and intervening pieces with two. Each piece is connected.
+Attach one coordinate test to each cut end. Each end piece
+is then a term of $h$, and each intervening piece is a
+term of $\Sigma-I$. Indeed the two inserted coordinate
+tests have valence one. The only connected graph between
+them with no interaction is the bare pairing, of value
+$I$. Conversely, glue any such chain by summing the
+equal coordinate labels at a join. This restores the
+original covariance contraction, including when a pin
+exponential was differentiated. In the case of two
+fine slots this identity is just
+$\sum_i (H_X^{-1/2})_{ei}(H_X^{-1/2})_{fi}=G_X(e,f)$
+with the inclusion of the slice in the link coordinates
+understood. All joins are separating.
+Vacuum components are absent in every piece by the same
+division as before. Distributing the labeled interaction
+copies among ordered pieces gives exactly the multinomial
+factor converting the global factorials to the piece
+factorials. For the exponential slots there is just the
+linear source factor for each attachment, by differentiation
+of the Gaussian exponential. A direct crossing between
+the two exponentials can be separating only if it is
+their sole connection, when its coefficient is one.
+Thus a selection of $m\ge1$ cuts occurs once with sign
+$(-1)^{m-1}$ in
+\[
+                h_p^t\sum_{l\ge0}(-1)^l(\Sigma-I)^l h_q .
+\]
+This is a finite identity at each order since each
+intervening piece has positive order. In the difference
+including the empty selection the multiplier is
+$(1-1)^{\#\text{separating lines}}$. All these cancellations
+precede the absolute translation estimates, so no sum over
+free whitened coordinates is charged to those estimates.
+
+\emph{The second spatial bound.}
+In a surviving graph each component containing just one
+mark has at least two edges leaving it. Otherwise there
+would be a separating line. Hence at order zero of such
+a component there are two differentiated ends. At order
+one the two ordinary ends suffice. The incidence convention
+for extra direct attachments is harmless, since if an end
+is uncharged at the exponential there are already two
+direct differentiated ends there. In the joint seam case
+the two leading marks again have at least four incidences.
+The proof of Section~\ref{sec:two-count} now gives
+$O_*(L^{-1/16} r^{-8})$ for the positive orders, without
+the single-index cancellation or parity. At order zero
+the translated Gaussian density minus product has size
+$O(r^{-4})$. Its term linear in the cross covariance is
+exactly the numerator of $a_0$ at separated stencils,
+by differentiating the density. The remaining terms cost
+$O(r^{-8})$.
+
+Finally each marginal is bounded below and differs from
+its Gaussian by $O_*(gL^2)$ on the compact set, by the
+unaveraged one-mark moment estimate without spatial gain.
+Thus division preserves the two error estimates.
+For the logs use $f(t)=\log(1+t)-t$ with
+$f'(t)=-t/(1+t)$. The ratios $1+x,1+x_0$ are bounded
+below uniformly by a positive constant on this set. Hence
+$|f(x)-f(x_0)|\le C(|x|+|x_0|)|x-x_0|$.
+The same power count holds under fixed compact derivatives
+by the product rule applied to the integral of $f'$ on
+the segment. Equation~\eqref{eq:two-row} finishes the proof.
+\end{proof}
+
+\subsection{Sharpness and the extraction test}
+\label{sec:two-extract}
+
+\paragraph{The transverse cone.}
+Take parallel $01$ faces separated by the output vector $z$
+and put $d=|z|_2$. For $1\ll d\ll M$ one has
+\begin{equation}\label{eq:two-cone}
+ c_{pq}=\frac{1-2(z_0^2+z_1^2)/d^2}{\pi^2 d^4}
+                      +O(d^{-5}+M^{-4}).
+\end{equation}
+Indeed, the infinite fine projection entry has symbol
+$(|\xi_0|^2+|\xi_1|^2)/\sum|\xi_i|^2$ with
+$\xi_i=e^{it_i}-1$. At large displacement $x$ its leading
+kernel is
+$-(\partial_0^2+\partial_1^2)(4\pi^2|x|_2^2)^{-1}$.
+For a direct derivation subtract
+$(t_0^2+t_1^2)e^{-|t|^2}/|t|^2$ with a smooth cutoff
+equal to one near zero. The difference on each small annulus
+of radius $w$ has rescaled derivatives $O(w^2)$, so the
+summed inverse-transform error is $O(|x|^{-6})$ by the
+annular estimate in Section~\ref{sec:two-linear}.
+Removing the cutoff on the Euclidean term changes rapid
+tails only. Write $e^{-|t|^2}/|t|^2$ as the time integral
+of $e^{-s|t|^2}$ from one to infinity. Its inverse transform
+is $(1-e^{-|x|^2/4})/(4\pi^2|x|^2)$ by the Gaussian integral.
+Apply the two negative second derivatives. The periodic
+kernel differs by $O(L^{-4})$ on the contributing offsets
+by the proof of \eqref{eq:growing-cov}. The two tiles
+have mass $N^2$ each and displace $Nz$ by $O(N)$.
+This gives \eqref{eq:two-cone}, since the last noises have
+disjoint support at these distances.
+
+On a fixed cone around axis 2 the coefficient of $d^{-4}$
+is positive. On the axis itself, as $d\to\infty$ with
+$d/M\to0$, \eqref{eq:two-tower} gives
+\[
+             d^8\operatorname{Cov}(Y_p,Y_q)
+                       \longrightarrow \frac{3}{2\pi^4}.
+\]
+Thus the power eight is attained by the physical energies.
+In particular the fourth spatial moment of the absolute
+row is unbounded, already for distances from a large
+constant to $L^{1/32}$. Each dyadic shell in the cone
+contains at least a constant times $d^4$ points, by
+inscribing a box of proportional side. The same lower
+bound holds for the absolute row of the averaged conditional
+covariance. This cone argument uses distances growing with
+$L$ inside the specified window, so it says nothing about
+the large-distance limit at fixed bare coupling.
+
+\paragraph{A path test of the missing fourth power.}
+Take a nonnegative smooth radial cutoff $\chi$ of compact
+support, positive near zero, and let $F(y)=y\chi(|y|^2)$.
+Read $F$ at each thermal log, carrying the second vector
+back to the first by conjugation along a path of at most
+$C r$ final links, chosen as in \eqref{eq:two-haar}.
+Take the scalar product. This is a gauge-invariant test.
+It has mean in the physical law
+\begin{equation}\label{eq:two-odd}
+         3 d_v^2 c_{pq}+O(c_{pq}^2)+O_*(L^{-1/4}),
+ \qquad d_v=\mathbb E[G_1^2\chi(|G|^2)]/v,\quad
+ G\sim\mathcal N(0,vI),
+\end{equation}
+on the same distance range through $L^{1/32}$.
+In particular $d_v$ is bounded below. Here are the
+comparison details. In the regular frames the path rotation
+differs from identity by $O_*(rN(1/L+g))$ in first mean,
+using the one-link word bounds on boxes and the telescoping
+product. For its expectation one can sum the individual
+bounds along the path. Central seam signs have no effect.
+At fixed $X$ the untransported two-test expectation differs
+from its centered flat Gaussian calculation by
+$O_*(gL^2+N^2/L+\epsilon)$. Indeed apply the bounded-test
+comparison before the graph count and remove $b$ by
+\eqref{eq:two-b}. For the linear covariance use
+\eqref{eq:two-d} and the $O(N/L)$ resolvent comparison
+between two tile tests in the proof of \eqref{eq:growing-cov}.
+This last comparison works also at equal levels, by the
+same two Fourier norms. These errors are $O_*(L^{-1/4})$.
+Differentiate the Gaussian product expectation at cross
+covariance zero using the linear density term in
+\eqref{eq:two-regress}. The mean of a single test is zero
+there and its first response matrix is $d_v I$ by rotations.
+Uniform second derivatives give \eqref{eq:two-odd}.
+
+The product of one-test means in the common frame vanishes by
+the uniform overall rotation. Even with that rotation fixed,
+each conditional mean is of the comparison error size,
+including transport on this range. Thus subtracting the
+period covariance of the means cannot remove the displayed
+term. On the cone the absolute sum grows at least as
+$c_0\log L$ with $c_0>0$. In particular a summable common
+supremum bound for the full oriented connected log on all
+thermal compact sets would be impossible. Such a bound would
+control this test by integrating the ratio minus one against
+the product of the marginals, using
+$|e^u-1|\le e^{|u|}|u|$. Theorem~\ref{thm:two-regression}
+controls a remainder in the inherited frames. It does not
+give the same remainder estimate for arbitrary path lengths
+or for the additional Wilson line.
+
+\paragraph{Why the kinetic tensor comes first.}
+Consider radialization of the centered zero-background
+Gaussian pair, writing $D=v^2-c^2$. For distinct faces the
+connected log in this reference law is
+\begin{equation}\label{eq:two-sinh}
+ -\tfrac32\log(1-c^2/v^2)
+ -\frac{c^2(t^2+t'^2)}{2vD}
+ +\log\frac{\sinh z_*}{z_*},\qquad z_*=\frac{c\,t t'}{D}.
+\end{equation}
+The last factor comes from integrating the relative direction
+cosine uniformly on $[-1,1]$. Its logarithm starts with
+$z_*^2/6-z_*^4/180+z_*^6/2835$. By contrast the mixed
+part in the oriented Gaussian log is simply
+$c\, y\cdot y'/D$.
+
+This gives a specific obstruction to a scalar truncation.
+Take a sufficiently large \emph{fixed} transverse separation,
+so $c$ is bounded away from zero uniformly for large sides
+by \eqref{eq:two-cone}. Put $x_i=\beta(1-\cos(gt_i))$ at
+the two pins. Remove all terms of total degree through four
+in these two energy variables, the scalar degree count
+corresponding to canonical dimension sixteen. The mixed
+coefficient that follows from the sixth power in
+\eqref{eq:two-sinh} is
+\begin{equation}\label{eq:two-sixth}
+ [x_1^3 x_2^3]\mathcal L_X^{\rm rad}
+        =\frac{64}{2835}\left(\frac{c}{D}\right)^6+o(1).
+\end{equation}
+Indeed $t_i^2=2x_i+O(g^2 x_i^2)$ with regular inverse
+series on compact sets. The lower powers in the logarithm
+give $o(1)$ in this coefficient. At this separation the
+full linear tensors converge uniformly to the flat comparison
+by the estimate used in \eqref{eq:two-odd}.
+Apply \eqref{eq:two-log} with derivatives through twelve.
+Evenness in each thermal radius gives the coefficients at
+zero. The same conclusion holds after integrating $X$
+before taking the log, by the uniform compact density
+comparisons. The $o(1)$ is uniform also in the compatible
+depth. Thus even a bounded $g^{-8}$ price on this coefficient
+fails after scalar subtraction alone. The comparison concerns
+the log of the ratio in \eqref{eq:two-connected}, with the
+opposite sign for a negative log convention.
+
+\paragraph{Consequence for the mechanism.}
+Goertzel's proposal to separate persistent variables from
+local errors has two distinct uses here. The shared periods
+account for \eqref{eq:two-period}. For oriented readings
+one must also keep a propagating color response. The
+subtraction \eqref{eq:two-regress} gives a sufficient choice
+at two pins. Averaging the relative color first creates
+\eqref{eq:two-sixth} even for a purely quadratic field.
+This rules out charging that whole scalar term to a small
+nonlinear input. It leaves open the AI-developed
+dimension-sixteen scheme with kinetic tensors retained.
+
+The spatial moment $s=1/8$ used in \eqref{eq:stationary-row}
+is available here, with six planes and the supremum taken
+before summation. The tenth power there measures a response
+to an earlier mark. Here the leading energy term is quadratic
+in a same-level cross covariance. The small error in
+\eqref{eq:two-regrow} is a comparison with an explicitly
+retained Gaussian interaction. It supplies neither a factor
+$139/512$ relative to an incoming interaction nor an estimate
+for the full action from its pair marginals. A repeatable
+step would need to evolve the linear predictions and
+their covariance with controlled errors and extend the
+summable bound to connected sets of more marks, including
+the cost of frame changes. The first open test is a third
+mark. Removing all single separating lines still allows
+a cycle joining all three marks. Its two independent
+position sums have to be controlled together. Running of
+the kinetic coefficient, weak-to-strong entrance and a
+continuum theory with a gap in physical units are separate
+questions.
+
+\subsection{Verification of the two-face calculations}
+\label{sec:two-check}
+
+In \ymlean{WilsonTwoPin}, \path{loop_shift}, \path{read_gauge}
+and \path{law_joint} prove the pin construction for continuous
+frames with the specified edge independence and a positive
+continuous density. The last theorem identifies a pushforward
+of probability measures. \path{law_repeat} handles the
+diagonal. \path{connected_mixture} and
+\path{connected_difference} check the integral identities.
+\path{fitted} solves the normal equations for positive
+definite predictor covariance, \path{residual_covariance}
+checks the exact subtraction and \path{cut_cancellation}
+proves the signed subset sum for a fixed set of cuts.
+
+In \ymlean{WilsonPeriodCovariance}, \path{square_covariance}
+allows correlated linear tests with arbitrary shifts under
+a centered Gaussian projection. The Haar calculation uses
+unit quaternions for the spatial direction, with the
+surface normalization of \ymlean{SU2WilsonCoordinates}.
+\path{coord_fourth} and \path{mixed_second} give its
+moments. \path{period_same}, \path{period_adjacent} and
+\path{period_disjoint} evaluate the three cases after
+integration of the normal rows. \path{weighted_row} proves
+\eqref{eq:two-row} on the periodic plaquette geometry.
+\path{extracted_row} proves the difference estimate for the
+log row from the pointwise density estimates and a positive
+floor. For the latter application set all diagonal differences
+to zero and decrease the floor to at most one.
+
+The asymptotics of the physical period measure, the finite
+expansion of the interacting law, its graph estimates, the
+correspondence between cuts and covariance inversion and
+the sharpness arguments are analytic. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/21de28e21993ef5a46aca9ec44d146f8601286ce/tools/yang-mills/averaged_two_pin.py}{two-face calculations}
+also check the six-plane matrix by fractions and sum
+the cuts for 127 ordered products of two noncommuting
+matrices. In a separate floating-point check of the Maxwell
+term, the direct side-24 Fourier sum at $N=2$ agreed with
+the separated heat integral to within $2\cdot10^{-15}$
+at transverse distances three through six. For $N=4,8,16$
+at $M=512$ and distance 64 the values of $d^4c_{pq}$ were
+$.101188,.101181,.101179$, compared with $1/\pi^2=.101321$
+to six decimals. Halving the log-time step from $.16$ to
+$.08$ changed the scaled values by less than $3\cdot10^{-10}$
+in those tests. The numerical comparisons are checks of
+the linear kernel only.
 
 \end{document}

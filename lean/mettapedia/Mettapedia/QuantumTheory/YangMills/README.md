@@ -332,8 +332,39 @@ approximation alone fails already at N = L^(1/25).
   [numerical checks](../../../../../tools/yang-mills/averaged_physical.py)
   test the predicted orders and the oriented area factor.
 
-These one-face estimates leave mixed interactions, the running kinetic
-coefficient, weak-to-strong entrance and continuum construction open.
+### Two plaquettes and one period field
+
+In the same window, [Theorem 85](../../../../../papers/benxiv/goertzel_ym.pdf#page=1153)
+treats the unmodified Wilson law at two output faces. Their energy
+covariance attains inverse eighth-power decay in a transverse cone.
+The shared period term is of order (2^j/L)^8. Its coefficient is
+5/12 on equal planes, 1/24 for one shared axis and −1/12 on disjoint
+planes. The conditional radial connected log has a summable row
+on fixed thermal compact sets.
+
+[Theorem 86](../../../../../papers/benxiv/goertzel_ym.pdf#page=1164)
+keeps the relative color in the frames inherited from the fine log
+slice. Subtracting linear predictions with the full conditional
+covariance inverse leaves a summable remainder. For every s < 4
+its weighted row differs from the corresponding Gaussian remainder
+by O(L^(−1/32)). The [Wilson path test](../../../../../papers/benxiv/goertzel_ym.pdf#page=1166)
+detects an inverse fourth-power channel before subtraction. Path
+transport and the inherited frame are different observables.
+
+- [WilsonTwoPin](WilsonTwoPin.lean) proves the joint Haar law
+  for two framed pins, the diagonal case, the integral split, the
+  regression identities and the signed sum over subsets of cuts.
+- [WilsonPeriodCovariance](WilsonPeriodCovariance.lean) proves the
+  shifted Gaussian square formula, the unit quaternion moments, the
+  three period coefficients after the normal integration and the
+  weighted row bounds from pointwise estimates.
+- The [diagnostics](../../../../../tools/yang-mills/averaged_two_pin.py)
+  check the moment matrix, ordered cuts and the periodic Maxwell kernel.
+  The compact expansion and its spatial and graph estimates are analytic.
+
+The retained linear predictor uses the full fine field. Its evolution,
+higher connected interactions, running coupling, weak-to-strong
+entrance and continuum construction remain open.
 
 ### Relation to the physical box test
 

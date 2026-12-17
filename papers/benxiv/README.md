@@ -633,8 +633,21 @@ Keeping a [period integral](goertzel_ym.pdf#page=1147) gives the
 [combined profile](goertzel_ym.pdf#page=1149) through 2^j ≤ L^(1/16).
 The [Lean proofs](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#physical-source-at-growing-depth)
 verify the limiting moment and scale calculations. The comparison
-to the Wilson law is analytic. Mixed interactions, running coupling,
-entry into strong coupling and a continuum mass gap remain open.
+to the Wilson law is analytic.
+
+[Appendix S](goertzel_ym.pdf#page=1151) asks what two plaquettes
+share. [Theorem 85](goertzel_ym.pdf#page=1153) gives the energy
+covariance through the same range of depths. Independent one-face
+corrections lose a leading contribution at box-scale separation.
+For oriented readings, [Theorem 86](goertzel_ym.pdf#page=1164)
+subtracts the linear response in a common gauge and bounds the
+remaining pair log by an inverse eighth power on thermal compact sets.
+The [extraction test](goertzel_ym.pdf#page=1167) explains why
+averaging away color first leaves a mixed sixth-degree term.
+The spatial arguments are analytic. The [Lean results](../../lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md#two-plaquettes-and-one-period-field)
+cover pinning, moments, regression and summation.
+Higher connected interactions, running coupling, strong-coupling
+entrance and a continuum mass gap remain open.
 
 An analytic two-replica argument gives full-Haar covariance decay at
 fixed history depth, for flat retained fields with thermal pins. It
