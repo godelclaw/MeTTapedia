@@ -564,6 +564,30 @@ Full coverage in a band implies U(b) ≤ n + w, proving the third inequality. Th
 
 `Diagram.fiber_iff` also proves that every fiber realizes every weight between its endpoints. A live or neutral fiber is a product. For an absorber it is a union of cylinders which intersect whenever both are nonempty. This gives a six-integer summary per tree for deciding full coverage in any prescribed band, with infinity allowed. `Diagram.band_iff` proves the threshold test and `Diagram.spread` bounds the distance between two full bands. When 5c = 3n + 2w, there is at most one possible band position in any fixed tree.
 
+### Prescribing every branching gate
+
+Keep the block leaves and suppress gates whose block leaves lie entirely on one side. The remaining ordered tree T has AND or OR on each internal node. Outside leaves are counted by **occurrence**, including repeated variables. The [question about mixing both kinds of gate](https://opengoat.com/c/pnp/t/a4363345cf7b36cc44f8d4c55368b329308159a9e3e0ef559d4f7ba7a0195acc) has a smallest example with neither sharing nor negation.
+
+    (((a ∨ x) ∧ (b ∨ y)) ∧ c) ∨ (d ∧ z)
+
+The induced tree is (x ∧ y) ∨ z. In increasing binary order of abcd from 0000 to 1111 the hexadecimal residuals, with bit x+2y+4z storing the corresponding value, are
+
+    00 f0 88 f8   00 f0 aa fa   00 f0 cc fc   00 f0 ff ff
+
+These are nine functions. Two branching gates require three block leaves, and nine functions require at least four outside variables.
+
+**Exact minimum for each T.** Write c for the number of block leaves. Charge one for an edge changing gate type when the entire child subtree is monochromatic and has a gate. If there are no charges, charge one for the whole tree, including a one-leaf tree. Let q be the resulting number. Then the minimum is c+q (`BlockTree.optimum`). For c ≥ 2 every integer from 1 to ⌊c/2⌋ occurs as q (`BlockTree.spectrum`). The upper bound uses disjointness of charged subtrees, and attaching opposite-colored pairs attains it.
+
+For a child below a parent of type b, require all live outcomes and the parent's neutral constant. Count extra occurrences by a fee. A leaf has fee zero. At a node of type a, sum the children's fees under a. If a differs from b, raise a zero sum to one. At the top also raise a zero sum to one. This recurrence is equivalent to the charge rule. The live outcomes already require both child demands. If a positive fee was paid, that child can also supply the absorber. Otherwise an extra outside literal supplies it when needed. The information bound forbids supplying all outcomes with only c occurrences. This proves both optimality and a construction with fresh outside variables. The lower bound survives any identification of outside variables, since freeing them can only increase the set of outcomes.
+
+**Every sample spans.** At the minimum, select any one outside assignment per outcome. Whenever three vertices of a coordinate rectangle are present, add the fourth. This generates the whole outside cube. A rectangle has diagonals with the same unordered bit pair in every coordinate. As a result no proper system of affine constraints over any field can retain all the outcomes. In particular any identification of two outside occurrences, with either relative sign, loses at least one outcome. The same holds for fixing even one occurrence. See `Induces.completion`, `Induces.wires` and `Induces.span`. The last theorem allows sums of arbitrary one-bit readings into an abelian group.
+
+The stronger induction (`Least.rigid`) requires all live outcomes and any chosen set of constants, minimizing occurrences for that demand. It also finds a live outcome with just one representative. A block-free sibling must be a single essential guard. Its neutral setting gives the entire smaller cube by induction and its other setting must occur at least once. At a fork, fix each child's unique representative in turn to generate two perpendicular slices. At most one child can be the sole supplier of a required absorber. Fill the other slice first and complete a rectangle to transfer the absorber witness to the desired slice. Two complete perpendicular slices generate their product.
+
+**One extra occurrence can change the answer.** For (x ∧ y) ∨ (u ∧ v) the minimum is six outside occurrences. Five distinct variables cannot suffice at that minimum. Seven occurrences can use just five variables and give all 17 outcomes. Replace the last factor of the right pair by a test on its own two selectors.
+
+    ((a ∨ x) ∧ (b ∨ y) ∧ c) ∨ ((d ∨ u) ∧ (e ∨ v) ∧ (¬d ∨ ¬e))
+
 ### Which weights work?
 
 For c ≥ 3 the same method gives an exact inverse theorem for the two prices. Suppose every code must have a witness costing at most P ones, and also a witness costing at most Q zeros. These witnesses can differ. `DeMorgan.thresholds_iff` says such a tree exists exactly in this region, where s = min(P,Q).
@@ -919,6 +943,7 @@ Run `python3 -B check_small.py` and `python3 -B check_systems.py` in this direct
 * `python3 -B check_corners.py` enumerates affine equations, admissible readings and signed two-variable substitutions on all eleven homogeneous endpoint representatives and 58 choices of reference sign. It checks 1,136 distinct intersections of surviving holes counted separately by chart and verifies both exceptional pairs of rectangles.
 * `python3 -B check_priority_degree.py` tests all 43,008 combinations of allowed monomials and nested downward sets on three variables. Of these 19,360 are realizable. It also checks all 4,096 signed substitutions from a four-bit residue test and all 32,768 from the five-bit boundary example into three variables, giving 38 and 128 distinct relations respectively.
 * `python3 -B check_mixed.py` enumerates all domains reachable from the cube by intersecting homogeneous binary and ternary equations through six variables. Translation by a common solution suffices, and one violated equation per step suffices. The exact maxima for n = 0,…,6 are 0,1,2,4,5,7,9. At n = 6 there are 77,613 domains. A separate construction evaluates the actual seven-bit constraints on all their chain witnesses through n = 128.
+* `python3 -B check_block_trees.py` compares the charge rule with an independent search over available constants on every ordered branching tree through eight leaves. It also checks the two mixed examples and rectangle closure for 2,883 selections across 145 assemblies and demands through three leaves, modulo outside order and signs.
 
 ## Context and attribution
 
@@ -931,7 +956,7 @@ The distinction between two weights of one code and the union of supports of a t
 The modules use Lean 4.34.0-rc2 with Mathlib at `85e3a25e006c35636f0e53b0e9296caca2685bc0`. In the configured `lean/mettapedia` workspace run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum
+lake build Mettapedia.Combinatorics.WitnessRigidity.Boundary Mettapedia.Combinatorics.WitnessRigidity.ThirdWeight Mettapedia.Combinatorics.WitnessRigidity.TernarySpectrum Mettapedia.Combinatorics.WitnessRigidity.MarginalQuery Mettapedia.Combinatorics.WitnessRigidity.Anchored Mettapedia.Combinatorics.WitnessRigidity.OneBias Mettapedia.Combinatorics.WitnessRigidity.SharedSupports Mettapedia.Combinatorics.WitnessRigidity.BernoulliReduction Mettapedia.Combinatorics.WitnessRigidity.SharpStates Mettapedia.Combinatorics.WitnessRigidity.Triplicate Mettapedia.Combinatorics.WitnessRigidity.ThreeExtensions Mettapedia.Combinatorics.WitnessRigidity.Differences Mettapedia.Combinatorics.WitnessRigidity.TwoCopies Mettapedia.Combinatorics.WitnessRigidity.ClosureAlgorithm Mettapedia.Combinatorics.WitnessRigidity.ClosureRanks Mettapedia.Combinatorics.WitnessRigidity.PrescribedWeights Mettapedia.Combinatorics.WitnessRigidity.CollisionGap Mettapedia.Combinatorics.WitnessRigidity.LinearProducts Mettapedia.Combinatorics.WitnessRigidity.SevenMaximum Mettapedia.Combinatorics.WitnessRigidity.BlockSharing
 lake env lean ../../tools/witness-rigidity/GapStatement.lean
 lake env python3 -B ../../tools/witness-rigidity/replay.py
 ```
