@@ -10,6 +10,9 @@ The output sigma-algebras may vary without nesting. The reference law is
 fixed on a common history, so a change of weight is made before projecting
 to each new observation. The norm exponent decreases by a prescribed
 increment in its reciprocal.
+
+The second argument uses a partial change of variables at each step.
+Here the probability space can change and the exponent stays fixed.
 -/
 
 noncomputable section
@@ -137,5 +140,161 @@ theorem prefix_bound (m : ℕ → MeasurableSpace Ω) (F : ℕ → Ω → ℝ)
     ← ENNReal.ofReal_add zero_le_one lpNorm_nonneg,
     ENNReal.ofReal_le_ofReal_iff (Real.exp_pos _).le] at ht
   exact le_sub_iff_add_le'.mpr ht
+
+section Changes
+
+variable {Ξ : Type*} [mΞ : MeasurableSpace Ξ] {ν : Measure Ξ} [IsProbabilityMeasure ν]
+
+/-- Regular joint density after a partial change of variables. Only the
+values of the inverse on the image of the regular branch matter. -/
+def pull (s : Set Ξ) (T : Ξ → Ω) (b : Ξ → ℝ) (D : Ω → ℝ) : Ξ → ℝ :=
+  s.indicator (fun x => b x * D (T x))
+
+omit [IsProbabilityMeasure μ] in
+/-- The pullback need only be dominated on the regular branch. There is
+a separate cost for the missing part of the image. -/
+theorem pull_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : Measurable T)
+    {b : Ξ → ℝ} (hb : Measurable b) {ε : ℝ} (he : 0 ≤ ε)
+    (hε : ∀ x ∈ s, ‖b x - 1‖ ≤ ε)
+    {c : ℝ≥0∞} (hc : (ν.restrict s).map T ≤ c • μ)
+    {D : Ω → ℝ} (hd : Measurable D)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) (hfin : p ≠ ⊤) :
+    eLpNorm (pull s T b D - 1) p ν ≤
+      ENNReal.ofReal (1 + ε) * c ^ (1 / p.toReal) * eLpNorm (D - 1) p μ +
+        ENNReal.ofReal ε + ν sᶜ ^ (1 / p.toReal) := by
+  let f := s.indicator (fun x => b x * (D (T x) - 1))
+  let g := s.indicator (fun x => b x - 1)
+  let a := sᶜ.indicator (fun _ => (1 : ℝ))
+  have hf : Measurable f := (hb.mul ((hd.comp ht).sub measurable_const)).indicator hs
+  have hg : Measurable g := (hb.sub measurable_const).indicator hs
+  have ha : Measurable a := measurable_const.indicator hs.compl
+  have hid : pull s T b D - 1 = (f + g) - a := by
+    funext x
+    by_cases h : x ∈ s <;> simp [pull, f, g, a, h]
+    ring
+  have ha' : eLpNorm a p ν = ν sᶜ ^ (1 / p.toReal) := by
+    dsimp only [a]
+    rw [eLpNorm_indicator_const hs.compl
+      (zero_lt_one.trans_le hp).ne' hfin]
+    simp
+  have hg' : eLpNorm g p ν ≤ ENNReal.ofReal ε := by
+    have hu : ∀ᵐ x ∂ν, ‖g x‖ ≤ ε := by
+      refine .of_forall fun x => ?_
+      by_cases h : x ∈ s
+      · simpa [g, h] using hε x h
+      · simpa [g, h] using he
+    simpa using eLpNorm_le_of_ae_bound (p := p) hu
+  have hf' : eLpNorm f p ν ≤
+      ENNReal.ofReal (1 + ε) * c ^ (1 / p.toReal) * eLpNorm (D - 1) p μ := by
+    have hmul : ∀ᵐ x ∂ν.restrict s, ‖b x * (D (T x) - 1)‖ ≤
+        (1 + ε) * ‖((D - 1) ∘ T) x‖ := by
+      filter_upwards [ae_restrict_mem hs] with x hx
+      rw [norm_mul]
+      have h := (norm_sub_le (1 : ℝ) (1 - b x))
+      rw [sub_sub_cancel, Real.norm_eq_abs (1 : ℝ), abs_one, norm_sub_rev] at h
+      exact mul_le_mul_of_nonneg_right (h.trans (add_le_add le_rfl (hε x hx))) (norm_nonneg _)
+    have hm : Measurable (D - 1) := hd.sub measurable_const
+    dsimp only [f]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs, mul_assoc]
+    refine (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hmul p).trans (mul_le_mul' le_rfl ?_)
+    rw [← eLpNorm_map_measure hm.aestronglyMeasurable ht.aemeasurable]
+    refine (eLpNorm_mono_measure _ hc).trans ?_
+    rw [eLpNorm_smul_measure_of_ne_top hfin, smul_eq_mul]
+    simp
+  rw [hid]
+  refine (eLpNorm_sub_le (hf.add hg).aestronglyMeasurable ha.aestronglyMeasurable hp).trans ?_
+  exact add_le_add ((eLpNorm_add_le hf.aestronglyMeasurable hg.aestronglyMeasurable hp).trans
+    (add_le_add hf' hg')) ha'.le
+
+/-- Project the changed joint density, allowing both the reference space
+and the dimension to change. The laws of the retained and discarded
+coordinates need not agree between successive scales. -/
+theorem project_error {s : Set Ξ} (hs : MeasurableSet s) {T : Ξ → Ω} (ht : Measurable T)
+    {b : Ξ → ℝ} (hb : Measurable b) {ε : ℝ} (he : 0 ≤ ε)
+    (hε : ∀ x ∈ s, ‖b x - 1‖ ≤ ε)
+    (hc : (ν.restrict s).map T ≤ ENNReal.ofReal (1 + ε) • μ)
+    {D : Ω → ℝ} (hd : Measurable D)
+    {p : ℝ≥0∞} (hp : 1 ≤ p) (hfin : p ≠ ⊤) (hdp : MemLp D p μ)
+    {Ω' : Type*} [MeasurableSpace Ω'] {μ' : Measure Ω'} {Y : Ξ → Ω'}
+    (hY : MeasurePreserving Y ν μ') {m : MeasurableSpace Ξ} (hm : m ≤ mΞ)
+    {D' : Ω' → ℝ} (hd' : Measurable D')
+    (hproj : D' ∘ Y =ᵐ[ν] ν[pull s T b D | m]) :
+    MemLp D' p μ' ∧
+    1 + eLpNorm (D' - 1) p μ' ≤ (1 + eLpNorm (D - 1) p μ) *
+      ((1 + ENNReal.ofReal ε)^2 + ν sᶜ ^ (1 / p.toReal)) := by
+  let : MeasurableSpace Ξ := mΞ
+  have hh := pull_error hs ht hb he hε hc hd hp hfin
+  have hpow : ENNReal.ofReal (1 + ε) ^ (1 / p.toReal) ≤ 1 + ENNReal.ofReal ε := by
+    rw [ENNReal.ofReal_add zero_le_one he, ENNReal.ofReal_one]
+    have hpt : 1 ≤ p.toReal := by simpa using ENNReal.toReal_mono hfin hp
+    exact (ENNReal.rpow_le_rpow_of_exponent_le (le_self_add)
+      (one_div_le_one_div_of_le zero_lt_one hpt)).trans (by simp)
+  have hc' : MemLp (1 : Ω → ℝ) p μ := memLp_const _
+  have hb' : Measurable (pull s T b D) := (hb.mul (hd.comp ht)).indicator hs
+  have hf : MemLp (pull s T b D - 1) p ν := by
+    refine ⟨(hb'.sub measurable_const).aestronglyMeasurable, hh.trans_lt ?_⟩
+    have hlt : ENNReal.ofReal (1 + ε) ^ (1 / p.toReal) < ⊤ :=
+      hpow.trans_lt (ENNReal.add_lt_top.mpr ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩)
+    exact ENNReal.add_lt_top.mpr ⟨ENNReal.add_lt_top.mpr
+      ⟨ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hlt) (hdp.sub hc').2,
+      ENNReal.ofReal_lt_top⟩, ENNReal.rpow_lt_top_of_nonneg (by positivity) (measure_ne_top _ _)⟩
+  have hcν : MemLp (1 : Ξ → ℝ) p ν := memLp_const _
+  have hi : MemLp (pull s T b D) p ν := by simpa using hf.add hcν
+  have hdiff : (D' - 1) ∘ Y =ᵐ[ν] ν[pull s T b D - 1 | m] := by
+    have hh' := condExp_sub (hi.integrable hp) (hcν.integrable hp) m
+    rw [show ν[(1 : Ξ → ℝ) | m] = 1 from condExp_const hm (1 : ℝ)] at hh'
+    exact (hproj.sub (Filter.EventuallyEq.rfl : (1 : Ξ → ℝ) =ᵐ[ν] 1)).trans hh'.symm
+  have hbound : eLpNorm (D' - 1) p μ' ≤ eLpNorm (pull s T b D - 1) p ν := by
+    rw [← hY.map_eq, eLpNorm_map_measure
+      (show Measurable (D' - 1) from hd'.sub measurable_const).aestronglyMeasurable
+      hY.measurable.aemeasurable, eLpNorm_congr_ae hdiff]
+    exact eLpNorm_condExp_le_eLpNorm _ hp
+  refine ⟨⟨hd'.aestronglyMeasurable, ?_⟩, ?_⟩
+  · rw [← hY.map_eq, eLpNorm_map_measure hd'.aestronglyMeasurable hY.measurable.aemeasurable,
+      eLpNorm_congr_ae hproj]
+    exact (hi.condExp hp).2
+  · have hu := add_le_add (le_refl (1 : ℝ≥0∞)) (hbound.trans (hh.trans
+      (add_le_add (add_le_add (mul_le_mul' (mul_le_mul' le_rfl hpow) le_rfl) le_rfl) le_rfl)))
+    rw [ENNReal.ofReal_add zero_le_one he, ENNReal.ofReal_one] at hu
+    refine hu.trans ?_
+    generalize eLpNorm (D - 1) p μ = r
+    generalize ENNReal.ofReal ε = a
+    generalize ν sᶜ ^ (1 / p.toReal) = t
+    calc
+      _ ≤ 1 + ((1 + a) * (1 + a) * r + a + t) + (a + a^2 + r*t) := le_self_add
+      _ = _ := by ring
+
+/-- Iterate on different spaces at a single fixed finite exponent.
+The inverse T may read only the old state and forget any fresh randomness.
+A joint space Z may include all the saved discarded coordinates. -/
+theorem project_chain {X Z : ℕ → Type*} [mX : ∀ i, MeasurableSpace (X i)]
+    [∀ i, MeasurableSpace (Z i)] (μ : ∀ i, Measure (X i))
+    (ν : ∀ i, Measure (Z i)) [∀ i, IsProbabilityMeasure (μ i)]
+    [∀ i, IsProbabilityMeasure (ν i)] (D : ∀ i, X i → ℝ)
+    (s : ∀ i, Set (Z i)) (T : ∀ i, Z i → X i) (b : ∀ i, Z i → ℝ)
+    (Y : ∀ i, Z i → X (i+1))
+    (ε : ℕ → ℝ) {p : ℝ≥0∞} (hp : 1 ≤ p) (hfin : p ≠ ⊤)
+    (hd : ∀ i, Measurable (D i)) (h0 : MemLp (D 0) p (μ 0))
+    (n : ℕ)
+    (hstep : ∀ i < n, MeasurableSet (s i) ∧ Measurable (T i) ∧ Measurable (b i) ∧
+      0 ≤ ε i ∧ (∀ x ∈ s i, ‖b i x - 1‖ ≤ ε i) ∧
+      ((ν i).restrict (s i)).map (T i) ≤ ENNReal.ofReal (1 + ε i) • μ i ∧
+      MeasurePreserving (Y i) (ν i) (μ (i+1)) ∧
+      (D (i+1) ∘ Y i =ᵐ[ν i] (ν i)[pull (s i) (T i) (b i) (D i) |
+        MeasurableSpace.comap (Y i) (mX (i+1))])) :
+    MemLp (D n) p (μ n) ∧
+    1 + eLpNorm (D n - 1) p (μ n) ≤ (1 + eLpNorm (D 0 - 1) p (μ 0)) *
+      ∏ i ∈ range n, ((1 + ENNReal.ofReal (ε i))^2 + ν i (s i)ᶜ ^ (1 / p.toReal)) := by
+  induction n with
+  | zero => exact ⟨h0, by simp⟩
+  | succ n ih =>
+    obtain ⟨hf,hu⟩ := ih (fun i hi => hstep i (Nat.lt_succ_of_lt hi))
+    obtain ⟨hs,ht,hb,he,hε,hc,hy,hd'⟩ := hstep n n.lt_succ_self
+    obtain ⟨hf',hu'⟩ := project_error hs ht hb he hε hc (hd n) hp hfin hf hy hy.measurable.comap_le
+      (hd (n+1)) hd'
+    rw [prod_range_succ, ← mul_assoc]
+    exact ⟨hf',hu'.trans (mul_le_mul' hu le_rfl)⟩
+
+end Changes
 
 end Mettapedia.ProbabilityTheory.LikelihoodIteration
