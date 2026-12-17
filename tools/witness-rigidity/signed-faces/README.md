@@ -8,7 +8,7 @@ Write χₙ = X₁⋯Xₙ and P(z) = ∏ᵢ(1+zᵢXᵢ), with z ∈ {0,1,−1}�
 
 There are exactly **600,240** size-23 supports on six sites for legal shifts, in 50 orbits. Of these, 52,320 work for every shift. The others have unique shifts, with 187,560 for each of ±5, 80,640 for each of ±7, and 5,760 for each of ±9. The [50 representatives with coefficients](orbits.txt) encode the whole list.
 
-This is an exhaustive computer-assisted argument. A [short incidence proof](#a-second-proof-using-only-word-widths) replaces the final pair search using only word widths. Lean checks the incidence implication. The catalogue itself is computed separately in C++. A second verification uses exact rational Python.
+This is an exhaustive computer-assisted argument. A [short incidence proof](#a-second-proof-using-only-word-widths) replaces the final pair search using only word widths. Lean checks the incidence implication and now proves the [six-site lower bound of 23](#unconditional-six-site-lower-bound-in-lean) independently of the catalogue. The catalogue itself is computed separately in C++. A second verification uses exact rational Python.
 
 ## Reproduce
 
@@ -130,7 +130,7 @@ lake env lean -o SevenSites.olean SevenSites.lean
 lake env bash -c 'export LEAN_PATH="$PWD:$LEAN_PATH" && lean -o Incidence.olean Incidence.lean && leanchecker --fresh --verbose Incidence'
 ```
 
-The theorem is `SignedFaces.conditional_bound`. Its axiom list consists of propositional extensionality, classical choice and quotient soundness. The six-site floor and profiles are explicit hypotheses. Their computational verification remains outside this Lean theorem.
+The theorem is `SignedFaces.conditional_bound`. Its axiom list consists of propositional extensionality, classical choice and quotient soundness. The six-site floor and profiles are explicit hypotheses of that theorem. The floor is discharged below. The profile verification remains computational.
 
 ## What the literature supplies at shift zero
 
@@ -204,3 +204,31 @@ sha256sum four.txt
 All **690 labelled sets** are checked by exact rational elimination at the 16 sign inputs. There are 13 orbits under the signed permutations. The 482 sets allowing arbitrary shift include both eight-full sets. The other 208 sets have a unique shift of magnitude five. The SHA-256 is `c347d07fceca96be775641789553e356fc4711bc5af83eee6107baedc000f52c`. The unformalized completeness step now ends with the lifts from three to four sites. The equality checks and completeness of that search remain separate from the kernel-checked reduction.
 
 To check the additional Lean sources, extend the previous file list after `DistinctFive` with `FourProfiles FullScore FiveColumns ZeroColumns ZeroPairs FourToSix`, then use `leanchecker --fresh --verbose FourToSix`.
+
+## Unconditional six-site lower bound in Lean
+
+[SixMinimum.lean](SixMinimum.lean) proves `SignedFaces.Cube.floor`. For every legal rational shift, **at least 23 distinct words** are necessary on six sites. The proof uses no enumeration or certificates. It closes the two four-site predicates above and then calls `Five.floor_of_four`. The seven-site bound of 36 continues to use the classification at equality on six sites. The lower bound alone gives 35 by three deletions at one site.
+
+Here is the argument for the [first four-site predicate](RegularFour.lean). Write *score* for coefficient times the product of the signs on a full word. A tight deletion at four sites leaves five words at three sites, each full or constant. The same principle at three sites leaves three words at two sites. In both cases the nonzero full scores of the projection are forced by evaluating at an absent corner.
+
+1. **A sign occurs four times.** The decomposition on the other five rows has the forced scores above. Their signs imply that the four majority rows strictly separate parity on the remaining three sites after a threshold shift. At that price all four must be full on those three sites. An essential detail in [SmallThreshold.lean](SmallThreshold.lean) is that a nonconstant two-site face can have the correct strict sign at only one corner. A three-term strict separator therefore has a constant, and each other term has full width. Applying this to differences gives the three-site threshold statement. Each other column now has at most one neutral entry, hence both its signs are majorities. This gives eight full words, each of score 1/8, and a constant.
+2. **No sign occurs four times.** Each column has either four neutrals or three of each letter. Four neutrals give four full scores of 1/4 at once, by the optimal neutral contraction. For a column with equal counts, [FullSigns.lean](FullSigns.lean) proves the necessary sign rule on three sites. In a representation of length at most six every full score is nonnegative. A negative score could be removed from a coordinate difference while keeping strict separation. Each short difference would then require a singleton on that axis and a neighbouring full word. A singleton forces all other axes to be short, so seven words would be necessary. When no difference is short, the full and constant shape already determines the signs.
+3. **Collisions.** A word missing only an equal-count column would project to full words of opposite scores in the two signed deletions. If it merged with a signed word, replace the neutral factor by the average of the two signs. Minimality at nine forbids any loss of support. The new signed majority forces eight full words although only seven words are active at that column. [NeutralCollision.lean](NeutralCollision.lean) and [RegularColumns.lean](RegularColumns.lean) therefore exclude the word even after allowing grouping and cancellation.
+4. **Marginals.** When every column has equal counts, lower words have width at most two. If every lower word misses a site outside a chosen set of columns, the full scores have uniform marginals on those columns. [DualFaces.lean](DualFaces.lean) proves the homogeneous polynomial identity underlying this observation. Singleton marginals and the incidence count leave four or five full words. With five, every column lies in some pair with uniform marginal. Each such pair has exactly one duplicated answer. Its two rows are precisely the two with scores different from 1/4. The rows would agree in every column. With four, one free pair suffices for uniform scores. Finally, three binary words of length four have two words agreeing in two positions, by pigeonholing the three pairs. This forces a lower word active at two sites. Those sites have equal counts and both low signs.
+
+The [second four-site predicate](ZeroStructure.lean) uses an extra parity constraint at zero shift. Evaluated at a corner, the low sum is χ or −3χ according as the corner is absent or present among the four full words. Consequently it changes along every edge. At most two lower words are active at each site. Their projections must cover every edge parallel to that axis, so they include a singleton or form opposite doubles.
+
+Suppose a wide lower word lacked a partner. On two active axes its companions would both be singletons. The other two lower words can be killed simultaneously by fixing the two remaining signs. To see this, choose one site missing from the wide word. On the other remaining site a low word must cover the edge even when a sign is set against the wide word. At the missing site a different word must cover the edge even when the first is killed. Now vary the original two axes. On the three corners where the wide word vanishes the two singleton values add. This would make the sum of two odd integers odd. [ZeroPartners.lean](ZeroPartners.lean) rules this out. Thus every wide lower word is a paired double and the top columns balance. A full-to-absent edge fixes the difference of two singleton coefficients. Without a constant the five lower words include at most three doubles, so the two sites of any double have a uniform top marginal. Fix the two outside signs to avoid the two possible matching full words. Flipping both inside signs preserves parity, which proves that the two double coefficients agree.
+
+### Check the exact six-site statement
+
+The source [bundle.py](bundle.py) assembles the proof of [the closed six-site statement](https://opengoat.com/c/pnp/t/9ae62fc9c353b39010a5db2cbc0690f1582f949338ffff163ff3a5e24282cd43) in one file. It keeps the unused width definition in the statement, so Lean can issue a warning about `wt`. The only axioms are propositional extensionality, classical choice and quotient soundness.
+
+```sh
+python3 -B bundle.py --axioms > Closed.lean
+lake env lean -o Closed.olean Closed.lean
+lake env bash -ec 'export LEAN_PATH="$PWD:$LEAN_PATH"
+leanchecker --fresh --verbose Closed'
+```
+
+With a full Mathlib installation, `python3 -B bundle.py --mathlib` emits the same proof with the single import `Mathlib`. For the modular build, compile the files in the order of `MODULES` in the script and run `leanchecker --fresh --verbose SixMinimum`. The four-site catalogue above remains an independent computational check.

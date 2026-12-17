@@ -48,12 +48,12 @@ variable {n : ℕ} {S : Finset (Words (n+1))} {c : ℚ}
 
 /-- Extract the coefficient of Xᵢ, then subtract the omitted slope times
 the constant term. Sum coefficients over each fibre before taking the span. -/
-theorem contraction (h : Span S c) (i : Fin (n+1)) (a : Letter) :
-    Span (drop S i a) (-(slope a)*c) := by
-  obtain ⟨b,hb⟩ := h
+theorem grouped {b : Words (n+1) → ℚ}
+    (hb : ∀ X, (∑ z ∈ S, b z * face z X) = (∏ j, X j) + c)
+    (i : Fin (n+1)) (a : Letter) (X : Fin n → ℚ) :
+    (∑ u ∈ drop S i a, (∑ z ∈ keep S i a with eraseSite i z = u,
+      b z * (slope (z i) - slope a)) * face u X) = (∏ j, X j) + -(slope a)*c := by
   let f (z : Words (n+1)) := b z * (slope (z i) - slope a)
-  refine ⟨fun u => ∑ z ∈ keep S i a with eraseSite i z = u, f z, ?_⟩
-  intro X
   let insertAt (v : ℚ) := Fin.insertNth (α := fun _ => ℚ) i v X
   have eval (v : ℚ) :
       ∑ z ∈ S, b z * ((1 + slope (z i) * v) * face (eraseSite i z) X) =
@@ -80,6 +80,12 @@ theorem contraction (h : Span S c) (i : Fin (n+1)) (a : Letter) :
       intro z _
       by_cases e : z i = a <;> simp [e, f] <;> ring
     _ = _ := by rw [eval 1, eval 0]; ring
+
+theorem contraction (h : Span S c) (i : Fin (n+1)) (a : Letter) :
+    Span (drop S i a) (-(slope a)*c) := by
+  obtain ⟨b,hb⟩ := h
+  exact ⟨fun u => ∑ z ∈ keep S i a with eraseSite i z = u, b z * (slope (z i) - slope a),
+    grouped hb i a⟩
 
 /-- If the lower bound is attained before merging, no two surviving
 words can coalesce. -/
