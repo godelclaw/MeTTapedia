@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic
 
 /-!
 # Goals as ordinary nodes of the attention graph
@@ -60,6 +62,8 @@ activation through a self-loop (`ofWeights_edge`).
   (`iterate_seed_lt_of_path`). In particular two rounds started at the stimulus rank every
   goal within two positive links of stimulated work above every such isolated goal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

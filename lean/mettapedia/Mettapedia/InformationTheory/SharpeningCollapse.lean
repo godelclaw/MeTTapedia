@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Tactic
 
 /-!
 # Semantic collapse: sharpening, exogenous floors, and memory
@@ -58,6 +60,8 @@ computable or not, so neither unbounded memory nor Turing completeness enters ei
 conclusion. What decides between collapse and a floor is the update applied to the
 distribution: sharpening of its own output, or a fixed share of information from outside.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

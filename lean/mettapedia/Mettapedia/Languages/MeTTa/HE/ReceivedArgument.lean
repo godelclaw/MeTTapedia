@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MeTTa.HE.DependentTyping
+module
+
+public import Mettapedia.Languages.MeTTa.HE.DependentTyping
 
 /-!
 # A dependent binder names what the function receives
@@ -71,13 +73,16 @@ function receives.
   evaluated, while HE evaluates it along both.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.ReceivedArgument
 
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.Languages.MeTTa.HE.Spec.Type.RuntimeRefinement (applyTypeValuation)
-open Mettapedia.Languages.MeTTa.HE.DependentTyping (Equation RootStep applyTypeValuation_comp)
+open Mettapedia.Languages.MeTTa.HE.DependentTyping (Equation RootStep)
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation (applyTypeValuation_comp)
 
 /-- The positions which a symbol head holds as written: `held head position` for the argument
 at `position`, counted from 0. -/

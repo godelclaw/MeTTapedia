@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Nat.Count
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Nat.Count
+public import Mathlib.Tactic
 
 /-!
 # Falling back between model providers
@@ -135,6 +137,8 @@ as fast fails fewer calls.
   §2.5: the retransmission timer doubles after each timeout, optionally up to a maximum.
   `backoff` doubles the cooldown in the same way.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

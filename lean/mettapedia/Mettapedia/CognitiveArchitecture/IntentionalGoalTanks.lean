@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.GoalAttention
+module
+
+public import Mettapedia.CognitiveArchitecture.GoalAttention
 
 /-!
 # Intentional goal tanks
@@ -47,6 +49,8 @@ every tank and refills the rest from the credit, `ℓ ↦ d • ℓ + (1 - d) �
 * Idle passes. A pass over an interval in which no turn did work is pure decay `ℓ ↦ d • ℓ`
   (`tankStep_idle`, `godelclaw_idle_pass`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

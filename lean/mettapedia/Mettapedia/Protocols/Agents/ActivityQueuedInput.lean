@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # `/activity` with input waiting: never "idle"
@@ -30,6 +32,8 @@ Proved here:
 This is an abstract contract, not a refinement proof of `rh:held` in
 `src/runtime_health_cetta.metta`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

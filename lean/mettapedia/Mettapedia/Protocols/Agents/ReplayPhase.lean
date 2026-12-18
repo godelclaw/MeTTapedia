@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Replaying a model's messages: the phase must travel with them
@@ -36,6 +38,8 @@ Results:
   from them it is the least correct replay. It adds exactly one field to the
   old replay (`chatReplay_eq_fst`), and no replay with less is correct.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Agents.ReplayPhase
 

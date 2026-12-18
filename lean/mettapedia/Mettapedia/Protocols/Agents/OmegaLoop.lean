@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Omega's main loop: input, budget, wake-ups and tool-call accounting
@@ -26,6 +28,8 @@ Proved here:
 Boundaries: messages are strings and time is a natural number of seconds; the
 prompt, history, memory and the effects of commands are outside the model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

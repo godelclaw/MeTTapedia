@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.MemoryCollection
+module
+
+public import Mettapedia.Algebra.MemoryCollection
 
 /-! # Atomic replacement of a group in a revision-bound store
 
@@ -7,6 +9,8 @@ must publish the row edits, head, and receipt in one durable batch, reject ID
 collisions, and bind its fingerprint to the complete command. Row IDs in
 different logical groups are disjoint. A captured view can run any selector.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.MemoryGroupPublication
 

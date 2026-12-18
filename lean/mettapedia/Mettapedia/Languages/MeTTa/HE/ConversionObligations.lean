@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Evaluation and typing obligations in HE conversion
@@ -18,6 +20,8 @@ explains why rewrites need an account of effects
 discharging pending equalities follows the constraint-based organization of
 OutsideIn(X) (<https://simon.peytonjones.org/assets/pdfs/outsideinx.pdf>).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.ConversionObligations
 
@@ -110,8 +114,8 @@ theorem preservation_exactly_once {required residual : List Demand} {demand : De
     (residual.map Demand.occurrence).count demand.occurrence = 1 := by
   simpa using List.all_eq_true.mp preserved demand member
 
-private def firstChoice : Demand := ⟨0, "Choice"⟩
-private def secondChoice : Demand := ⟨1, "Choice"⟩
+def firstChoice : Demand := ⟨0, "Choice"⟩
+def secondChoice : Demand := ⟨1, "Choice"⟩
 
 theorem spelling_can_hide_a_discarded_evaluation :
     coveredBySpelling [firstChoice, secondChoice] [firstChoice] = true ∧
@@ -292,10 +296,10 @@ theorem argument_constraints_permute {left right : List Argument} (order : left.
   · exact check argument (order.mem_iff.mpr member)
   · exact check argument (order.mem_iff.mp member)
 
-private def leftArgument : Argument := ⟨[(0, true)], [⟨1, not⟩]⟩
-private def rightArgument : Argument := ⟨[(1, false)], [⟨0, id⟩]⟩
+def leftArgument : Argument := ⟨[(0, true)], [⟨1, not⟩]⟩
+def rightArgument : Argument := ⟨[(1, false)], [⟨0, id⟩]⟩
 
-private def inferredPair (arguments : List Argument) : Option (Option Bool × Option Bool) :=
+def inferredPair (arguments : List Argument) : Option (Option Bool × Option Bool) :=
   (solveArguments arguments).map fun env => (env 0, env 1)
 
 theorem jointly_blocked_arguments_solve_in_both_orders :

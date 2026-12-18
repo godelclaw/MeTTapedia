@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
 # Consent as the shape of an approach
@@ -46,6 +48,8 @@ stays present until the other answers again or a step closer spends it. An
 invitation needs an opening or a present yes; it asks and leaves the answer to
 the other.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

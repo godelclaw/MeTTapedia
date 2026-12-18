@@ -1,13 +1,17 @@
-import Mettapedia.Algorithms.Retrieval.RetrievalContract
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import Mettapedia.Algorithms.Retrieval.RetrievalContract
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-! # Metric choice over one eligible record set
 
 A query supplies the score and the eligibility predicate. The ordering results concern
 mathematical scores; floating-point evaluation and any indexing shortcut have separate obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Retrieval.MetricSelection
 

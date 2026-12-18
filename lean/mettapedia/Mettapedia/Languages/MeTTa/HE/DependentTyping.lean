@@ -1,4 +1,7 @@
-import Mettapedia.Languages.MeTTa.HE.HOLContract.DependentChecker
+module
+
+public import Mettapedia.Languages.MeTTa.HE.HOLContract.DependentChecker
+public import Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation
 
 /-!
 # Dependently typed HE MeTTa
@@ -52,6 +55,8 @@ The soundness claims concern this strict fragment: HE's `%Undefined%` and `Atom`
 match anything, and its nondeterministic types are outside `Confluent`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MeTTa.HE.DependentTyping
@@ -60,6 +65,7 @@ open Mettapedia.Languages.MeTTa.HE
 open Mettapedia.Languages.MeTTa.HE.HOLContract
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Spec.Type.RuntimeRefinement
+open Mettapedia.Languages.MeTTa.HE.Spec.Bindings.ScopeObservation (applyTypeValuation_comp)
 
 /-! ## Substitution -/
 
@@ -75,36 +81,6 @@ private theorem atom_size_lt_of_mem {atom : Atom} :
       · have hlt := atom_size_lt_of_mem htail
         simp
         omega
-
-/-- Substituting after substituting is substituting the composite. -/
-theorem applyTypeValuation_comp (outer inner : String → Atom) (atom : Atom) :
-    applyTypeValuation outer (applyTypeValuation inner atom) =
-      applyTypeValuation (fun name => applyTypeValuation outer (inner name)) atom := by
-  suffices key : ∀ n (current : Atom), sizeOf current ≤ n →
-      applyTypeValuation outer (applyTypeValuation inner current) =
-        applyTypeValuation (fun name => applyTypeValuation outer (inner name)) current by
-    exact key (sizeOf atom) atom le_rfl
-  intro n
-  induction n with
-  | zero =>
-      intro current hsize
-      exact absurd hsize (by have := atom_size_pos current; omega)
-  | succ n ih =>
-      intro current hsize
-      cases current with
-      | symbol name => simp [applyTypeValuation]
-      | var name => simp [applyTypeValuation]
-      | grounded value => simp [applyTypeValuation]
-      | expression atoms =>
-          simp only [applyTypeValuation, List.map_map, Atom.expression.injEq]
-          apply List.map_congr_left
-          intro child hchild
-          apply ih child
-          have hlt := atom_size_lt_of_mem hchild
-          have hatoms : sizeOf atoms ≤ n := by
-            simp at hsize
-            omega
-          omega
 
 /-- The valuation of a telescope applied to arguments: each binder names its argument, and
 every other variable of the declaration is instantiated by `implicit`. -/
@@ -692,11 +668,6 @@ theorem step_preserves_types
 
 /-! ## The probe programs -/
 
-private def sym (name : String) : Atom := .symbol name
-
-private def app (head : String) (arguments : List Atom) : Atom :=
-  .expression (.symbol head :: arguments)
-
 /-- `(: Refl (-> (: $x $a) (Equal $x $x)))` and `(: fact Fact)`. -/
 def reflDeclarations : String → Option DependentDeclaration
   | "fact" => some (.plain (sym "Fact"))
@@ -1251,10 +1222,10 @@ theorem destructuring_let_hides_field_values :
       app "Equal" [Atom.undefinedType, Atom.undefinedType] := by
   simp [hidePatternVariables, app, applyTypeValuation]
 
-private def destructuringType : Atom := .expression [sym "A", sym "A"]
-private def destructuringPattern : Atom := .expression [.var "u", .var "v"]
-private def destructuringValue : Atom := .expression [sym "a", sym "a"]
-private def destructuringEquation : Equation := (app "local" [destructuringPattern], .var "u")
+def destructuringType : Atom := .expression [sym "A", sym "A"]
+def destructuringPattern : Atom := .expression [.var "u", .var "v"]
+def destructuringValue : Atom := .expression [sym "a", sym "a"]
+def destructuringEquation : Equation := (app "local" [destructuringPattern], .var "u")
 
 /-- `(let ($u $v) (a a) $u)` has type `A` and its matched body is `a`. -/
 theorem destructuring_let_example :
@@ -1283,7 +1254,7 @@ theorem destructuring_let_example :
     (by simp [destructuringPattern, destructuringValue, applyTypeValuation])
   simpa [destructuringEquation, applyTypeValuation, sym] using lifted.2
 
-private def expressionRows : Declarations :=
+def expressionRows : Declarations :=
   ⟨fun _ => none,
     [([sym "Box", .var "x"], app "Tagged" [.var "x"]),
      ([sym "@kind", sym "function"], sym "DocKindFunction")]⟩
@@ -1397,7 +1368,7 @@ theorem dep_pattern_principal :
       · simp [extend, closed, same] at lookup)
   simpa [app, telescopeValuation, applyTypeValuation] using principal
 
-private def ambiguousResult : Declarations :=
+def ambiguousResult : Declarations :=
   ⟨fun name => if name = "f" then some (.telescope [] (.var "t")) else none, []⟩
 
 /-- A single fixed pattern type cannot cover an unconstrained polymorphic
@@ -1460,10 +1431,10 @@ theorem hold_free_opens_at_every_binder (hold : String → Atom) (binder : Strin
           (underTypeBinder hold binder name)) result] := by
   simp [holdFreeAtBinder, telescope, openIndexedArrow, applyTypeValuation_comp]
 
-private def equalityArrow (binder : String) (domain : Atom) : Atom :=
+def equalityArrow (binder : String) (domain : Atom) : Atom :=
   telescope [(binder, domain)] (app "Equal" [.var binder, .var binder])
 
-private def rigidName (name : String) : Atom := .symbol ("held:" ++ name)
+def rigidName (name : String) : Atom := .symbol ("held:" ++ name)
 
 /-- The old equation check froze the binder markers of both the argument and
 result types of `id-dep-fn`. Alpha-equivalent arrows then compared differently. -/
@@ -1554,7 +1525,7 @@ theorem instantiateArrow_applies (valuation : String → Atom) (x : String) (res
   funext name
   by_cases same : name = x
   · subst same; simp [applyTypeValuation, bindValue]
-  · simp only [same, if_false]; exact avoids name same
+  · simp only [same, ite_false]; exact avoids name same
 
 /-- Where the valuation leaves the binder alone, instantiating under the binder is substitution. -/
 theorem instantiateArrow_eq_substitution (valuation : String → Atom) (x : String) (domain result : Atom)
@@ -1656,8 +1627,8 @@ theorem join_contexts_supports_both {left right : VariableContext}
     | none => exact ⟨type, by simp [joinContexts, before, lookup], .refl _⟩
     | some chosen => exact ⟨chosen, by simp [joinContexts, before], compatible _ _ _ before lookup⟩
 
-private def aliasType : Atom := app "AliasNat" []
-private def aliasEquations : List Equation := [(aliasType, sym "Nat")]
+def aliasType : Atom := app "AliasNat" []
+def aliasEquations : List Equation := [(aliasType, sym "Nat")]
 
 private theorem alias_converts : Conv aliasEquations aliasType (sym "Nat") :=
   .step (.root ⟨(aliasType, sym "Nat"), by simp [aliasEquations], Atom.var,
@@ -1682,7 +1653,7 @@ private theorem alias_context_compatible :
     exact alias_converts
   · simp [extend, same, closed] at left
 
-private def aliasDeclarations : Declarations :=
+def aliasDeclarations : Declarations :=
   ⟨fun name =>
       if name = "idNat" then some (.telescope [("n", sym "Nat")] (sym "Nat"))
       else if name = "forward" then some (.telescope [("n", aliasType)] (sym "Nat"))
@@ -1761,7 +1732,7 @@ private theorem alias_argument_typing :
       exact .var (by simp [extend, domainValuation, telescopeValuation, aliasType, app]))
   simpa [app, sym, applyTypeValuation] using argument
 
-private def aliasArguments : List Atom := [app "forward" [.var "x"], app "idNat" [.var "x"]]
+def aliasArguments : List Atom := [app "forward" [.var "x"], app "idNat" [.var "x"]]
 
 /-- A syntactic meet rejects these sibling contexts. Their common context makes
 both arguments of `pair2` typeable at `Nat`. -/

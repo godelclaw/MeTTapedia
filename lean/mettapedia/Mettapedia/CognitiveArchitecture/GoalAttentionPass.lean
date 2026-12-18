@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.GoalAttention
-import Mettapedia.CognitiveArchitecture.GoalAttentionSpreading
+module
+
+public import Mettapedia.CognitiveArchitecture.GoalAttention
+public import Mettapedia.CognitiveArchitecture.GoalAttentionSpreading
 
 /-!
 # A goal kernel fed by attention spreading
@@ -55,6 +57,8 @@ spreading from the memories used since the last pass, plus the focus if it was w
   goal leaves it positive (`godelclaw_reached_pos`), and a goal the work keeps reaching along
   the same links keeps a positive floor (`godelclaw_reached_floor`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

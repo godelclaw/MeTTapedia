@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Omega's episodic recall: the history around a time
@@ -20,6 +22,8 @@ Boundaries: times are integers (seconds since a fixed day); which lines carry
 a timestamp, the parsing of times and the rendering of the window are outside
 the model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

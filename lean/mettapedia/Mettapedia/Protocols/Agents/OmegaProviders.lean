@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Omega's provider answers: validation and the commands the loop runs
@@ -22,6 +24,8 @@ Boundaries: names, ids and texts are strings and argument values are text or
 not; the S-expression's characters, its escaping and the JSON of a failed
 call's arguments are outside the model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -108,7 +112,7 @@ theorem validate_ids (tools : List Tool) (a : Answer)
     (h : ¬ (a.calls = [] ∧ a.error = none ∧ a.limitReached = false)) :
     (validate tools a).calls.map Call.id = a.calls.map Call.id := by
   unfold validate
-  rw [if_neg h]
+  rw [ite_eq_right h]
   simp [List.map_map, Function.comp_def]
 
 /-- The first failure among the parameters is none exactly when every

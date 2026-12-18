@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic
 
 /-!
 # Goal attention that cannot see the work
@@ -39,6 +41,8 @@ such evidence (`none`) only decays and scales. Then
 `godelclawFocusStep` is the repaired rule with godelclaw's constants (decay `19/20`,
 stimulus `1/5`, its budget scaling).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

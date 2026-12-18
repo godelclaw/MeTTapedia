@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Long-poll intake: retrying over a stuck transport stalls, rebuilding recovers
@@ -52,6 +54,8 @@ Results:
   the general bound gives 312 s (`repair30_recovers_within_127`,
   `repair30_bound_attained`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
