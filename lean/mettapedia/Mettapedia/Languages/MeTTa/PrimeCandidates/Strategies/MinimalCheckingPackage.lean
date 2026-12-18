@@ -60,18 +60,18 @@ private theorem symbol_ne_long (value first second : Char)
 
 @[simp] private theorem symbol_ne_zip (value : Char) :
     symbol value ≠ Pattern.zipHead := by
-  change symbol value ≠ String.ofList ['$', 'z', 'i', 'p']
-  exact symbol_ne_long value '$' 'z' ['i', 'p']
+  change symbol value ≠ String.ofList ['$', '$', 'z', 'i', 'p']
+  exact symbol_ne_long value '$' '$' ['z', 'i', 'p']
 
 @[simp] private theorem symbol_ne_map (value : Char) :
     symbol value ≠ Pattern.mapHead := by
-  change symbol value ≠ String.ofList ['$', 'm', 'a', 'p']
-  exact symbol_ne_long value '$' 'm' ['a', 'p']
+  change symbol value ≠ String.ofList ['$', '$', 'm', 'a', 'p']
+  exact symbol_ne_long value '$' '$' ['m', 'a', 'p']
 
 @[simp] private theorem symbol_ne_eval (value : Char) :
     symbol value ≠ Pattern.evalHead := by
-  change symbol value ≠ String.ofList ['$', 'e', 'v', 'a', 'l']
-  exact symbol_ne_long value '$' 'e' ['v', 'a', 'l']
+  change symbol value ≠ String.ofList ['$', '$', 'e', 'v', 'a', 'l']
+  exact symbol_ne_long value '$' '$' ['e', 'v', 'a', 'l']
 
 /-- The named profile of these candidate calibration specimens. It is not a
 default for the reusable projector. -/

@@ -26,7 +26,7 @@ namespace Mettapedia.OSLF.NativeTypes.Semantics.Sorted.LambdaControls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
-open Mettapedia.OSLF.MeTTaIL.RuleBinding
+open Mettapedia.OSLF.MeTTaIL.RuleBinding hiding supplied
 open Mettapedia.OSLF.MeTTaIL.Substitution
 open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.GSLT.LanguageDef.WellSorted
