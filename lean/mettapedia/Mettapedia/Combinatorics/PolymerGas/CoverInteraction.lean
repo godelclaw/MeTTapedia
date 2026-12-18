@@ -10,7 +10,8 @@ interaction can occur once if its footprint meets some primary
 object. Optional interactions may overlap each other and may touch
 several primary objects. Grouping by connected components produces a
 new cover gas. The identity keeps an arbitrary function of the full
-primary configuration outside the component weights.
+primary configuration outside the component weights. A weight may also
+depend on the primary choices meeting its own footprint.
 -/
 
 open Finset
@@ -181,10 +182,11 @@ private theorem separate {S : Finset A} {B : Finset X} {I J : Finset V}
     exact ⟨fun h => h.1.elim (fun e => (h.2 (hp e)).elim) id,
       fun h => ⟨Or.inr h, hq v h⟩⟩
 
-private theorem expand_valid (S : Finset A) (B : Finset X) (F : Finset V → ℝ) :
+private theorem expand_valid (S : Finset A) (B : Finset X) (F : Finset V → ℝ)
+    (w : V → Finset V → ℝ) :
     ∑ I ∈ G.covers S B,
-      F I * (∏ i ∈ I, G.weight i) * ∏ v ∈ G.interactions I B, (1 + G.weight v) =
-    ∑ U ∈ univ.filter (G.valid S B), F (G.primary U) * ∏ v ∈ U, G.weight v := by
+      F I * (∏ i ∈ I, w i I) * ∏ v ∈ G.interactions I B, (1 + w v I) =
+    ∑ U ∈ univ.filter (G.valid S B), F (G.primary U) * ∏ v ∈ U, w v (G.primary U) := by
   simp_rw [prod_one_add, mul_sum]
   rw [sum_sigma']
   apply sum_bij (fun p _ => p.1 ∪ p.2)
@@ -211,15 +213,36 @@ private theorem expand_valid (S : Finset A) (B : Finset X) (F : Finset V → ℝ
     obtain ⟨hi', -, hd⟩ := G.separate hi (mem_powerset.mp hj)
     rw [hi', prod_union hd, mul_assoc]
 
-/-- Exact regrouping with obstacles and an unrestricted observable of
-the primary objects. No factorization or sign assumption on the observable
-or positivity of the activities is needed. -/
-theorem sum_dressed [Fintype X] (hne : ∀ i, (G.foot i).Nonempty)
-    (S : Finset A) (B : Finset X) (F : Finset V → ℝ) :
+omit [DecidableEq V] [Fintype V] in
+/-- Primary choices may alter a factor only through intersecting footprints. -/
+def LocalChoice (w : V → Finset V → ℝ) : Prop :=
+  ∀ v I J, (∀ i, ¬Disjoint (G.foot v) (G.foot i) → (i ∈ I ↔ i ∈ J)) → w v I = w v J
+
+omit [DecidableEq V] [Fintype V] in
+/-- The factor may query an arbitrary function of a mask written by
+selected objects, provided all reads and writes are covered by footprints. -/
+theorem local_of_mask {Y : Type*} [DecidableEq Y] (read write : V → Finset Y)
+    (h : ∀ v i, ¬Disjoint (read v) (write i) → ¬Disjoint (G.foot v) (G.foot i))
+    (f : V → Finset Y → ℝ) :
+    G.LocalChoice (fun v I => f v (read v ∩ I.biUnion write)) := by
+  intro v I J he
+  refine congrArg (f v) ?_
+  ext y
+  simp only [mem_inter, mem_biUnion]
+  exact ⟨fun ⟨hy, i, hi, hi'⟩ =>
+    ⟨hy, i, (he i (h v i (not_disjoint_iff.mpr ⟨y, hy, hi'⟩))).mp hi, hi'⟩,
+    fun ⟨hy, i, hi, hi'⟩ =>
+    ⟨hy, i, (he i (h v i (not_disjoint_iff.mpr ⟨y, hy, hi'⟩))).mpr hi, hi'⟩⟩
+
+/-- A component can compute its own weights before the other components
+are chosen. This includes factors depending jointly on several primaries. -/
+theorem sum_dressed_local [Fintype X] (hne : ∀ i, (G.foot i).Nonempty)
+    (S : Finset A) (B : Finset X) (F : Finset V → ℝ)
+    (w : V → Finset V → ℝ) (hw : G.LocalChoice w) :
     ∑ Γ ∈ G.dress.covers S B,
-      F (G.primary (Γ.biUnion id)) * ∏ U ∈ Γ, G.dress.weight U =
+      F (G.primary (Γ.biUnion id)) * ∏ U ∈ Γ, ∏ v ∈ U, w v (G.primary U) =
     ∑ I ∈ G.covers S B,
-      F I * (∏ i ∈ I, G.weight i) * ∏ v ∈ G.interactions I B, (1 + G.weight v) := by
+      F I * (∏ i ∈ I, w i I) * ∏ v ∈ G.interactions I B, (1 + w v I) := by
   rw [expand_valid]
   apply sum_bij (fun Γ _ => Γ.biUnion id)
   · intro Γ hΓ
@@ -233,8 +256,73 @@ theorem sum_dressed [Fintype X] (hne : ∀ i, (G.foot i).Nonempty)
     rw [biUnion_componentFamily]
     exact (mem_filter.mp hU).2
   · intro Γ hΓ
-    rw [prod_biUnion ((G.mem_dressed_iff hne).mp hΓ).1.2.1]
-    rfl
+    have hc := ((G.mem_dressed_iff hne).mp hΓ).1
+    rw [prod_biUnion hc.2.1]
+    refine congrArg (_ * ·) (prod_congr rfl fun U hU => prod_congr rfl fun v hv => ?_)
+    apply hw
+    intro i hi
+    refine ⟨fun h => G.primary_subset hU h, fun h => ?_⟩
+    obtain ⟨hi', hip⟩ := mem_inter.mp h
+    refine mem_inter.mpr ⟨?_, hip⟩
+    by_cases hvi : v = i
+    · exact hvi ▸ hv
+    · exact hc.mem_of_adj hU hv hi' ⟨hvi, hi⟩
+
+/-- Exact regrouping with obstacles and an unrestricted observable of
+the primary objects. No factorization or sign assumption on the observable
+or positivity of the activities is needed. -/
+theorem sum_dressed [Fintype X] (hne : ∀ i, (G.foot i).Nonempty)
+    (S : Finset A) (B : Finset X) (F : Finset V → ℝ) :
+    ∑ Γ ∈ G.dress.covers S B,
+      F (G.primary (Γ.biUnion id)) * ∏ U ∈ Γ, G.dress.weight U =
+    ∑ I ∈ G.covers S B,
+      F I * (∏ i ∈ I, G.weight i) * ∏ v ∈ G.interactions I B, (1 + G.weight v) := by
+  exact G.sum_dressed_local hne S B F (fun v _ => G.weight v) (fun _ _ _ _ => rfl)
+
+/-- Attach additive exponent corrections as signed optional activities. -/
+def correctedWeight (a : V → Finset V → ℝ) (v : V) (I : Finset V) : ℝ :=
+  if v ∈ G.pool then G.weight v else Real.exp (a v I) - 1
+
+/-- Exponent corrections can be regrouped on their full read supports.
+The vanishing condition concerns only actual covers with nonzero weight.
+The unrestricted observable can in particular include a new base density. -/
+theorem sum_dressed_correction [Fintype X] (hne : ∀ i, (G.foot i).Nonempty)
+    (S : Finset A) (B : Finset X) (F : Finset V → ℝ)
+    (a : V → Finset V → ℝ) (ha : G.LocalChoice a)
+    (hz : ∀ I ∈ G.covers S B, F I * (∏ i ∈ I, G.weight i) ≠ 0 →
+      ∀ v ∉ G.pool, Disjoint (G.foot v) B → ¬G.touches v I → a v I = 0) :
+    ∑ Γ ∈ G.dress.covers S B,
+      F (G.primary (Γ.biUnion id)) *
+        ∏ U ∈ Γ, ∏ v ∈ U, G.correctedWeight a v (G.primary U) =
+    ∑ I ∈ G.covers S B,
+      F I * (∏ i ∈ I, G.weight i) *
+        Real.exp (∑ v : V with v ∉ G.pool ∧ Disjoint (G.foot v) B, a v I) := by
+  have hw : G.LocalChoice (G.correctedWeight a) := by
+    intro v I J h
+    simp only [correctedWeight, ha v I J h]
+  rw [G.sum_dressed_local hne S B F _ hw]
+  apply sum_congr rfl
+  intro I hI
+  have he : (∏ i ∈ I, G.correctedWeight a i I) = ∏ i ∈ I, G.weight i :=
+    prod_congr rfl fun i hi => ite_eq_left ((G.mem_covers.mp hI).1 hi)
+  rw [he]
+  by_cases hn : F I * (∏ i ∈ I, G.weight i) = 0
+  · rw [hn, zero_mul, zero_mul]
+  refine congrArg (F I * (∏ i ∈ I, G.weight i) * ·) ?_
+  have hsum : (∑ v ∈ G.interactions I B, a v I) =
+      ∑ v : V with v ∉ G.pool ∧ Disjoint (G.foot v) B, a v I := by
+    apply sum_subset
+    · intro v hv
+      obtain ⟨-, h, hd, -⟩ := mem_filter.mp hv
+      exact mem_filter.mpr ⟨mem_univ _, h, hd⟩
+    · intro v hv h
+      obtain ⟨hu, hp, hd⟩ := mem_filter.mp hv
+      exact hz I hI hn v hp hd (fun ht => h (mem_filter.mpr ⟨hu, hp, hd, ht⟩))
+  rw [← hsum, Real.exp_sum]
+  apply prod_congr rfl
+  intro v hv
+  rw [correctedWeight, ite_eq_right (G.mem_interactions.mp hv).1]
+  ring
 
 end Mettapedia.Combinatorics.PolymerGas.CoverGas
 

@@ -108,6 +108,58 @@ private theorem mixed_hit {σ d p : ℝ} (hs : 0 ≤ σ)
       exact le_of_eq (by ring)
     · simp [h]
 
+section
+variable {V : Type*} [DecidableEq V] [Fintype V] (H : CoverGas A X V)
+
+include hw hu in
+/-- Uniform envelope for attachments. The hit test can distinguish
+individual roots even when several roots have identical footprints. -/
+theorem local_hit {ε σ : ℝ} (he : 0 ≤ ε) (he' : ε ≤ 1) (hs : 0 ≤ σ)
+    (b : V → ℝ) (hb : ∀ i, 0 ≤ b i)
+    (hit : ∀ x, ∑ i : V with x ∈ H.foot i,
+      W (H.foot i) * b i * Real.exp ((H.foot i).card * σ) ≤ ε * σ)
+    (T : Finset V) (r : Finset V → Prop) [DecidablePred r]
+    (hr : ∀ U ∈ H.dress.pool, r U → ∃ i ∈ T, i ∈ U) :
+    ∑ U ∈ H.dress.pool with r U ∧ 1 < U.card,
+      W (H.dress.foot U) * (∏ i ∈ U, b i) ≤
+      ε * ∑ i ∈ T, W (H.foot i) * b i * Real.exp ((H.foot i).card * σ) := by
+  have hn (Y) : 0 ≤ W Y := zero_le_one.trans (hw _)
+  let price := fun U => W (H.dress.foot U) * (∏ i ∈ U, b i)
+  have hh (U) : 0 ≤ price U := mul_nonneg (hn _) (prod_nonneg fun i _ => hb i)
+  have heq : ∀ U, |price U| = price U := fun U => abs_of_nonneg (hh U)
+  have hw0 (i) : 0 ≤ W (H.foot i) * b i := mul_nonneg (hn _) (hb i)
+  have hp' : ∀ U ∈ H.dress.pool, 1 < U.card →
+      1 * |price U| ≤ ∏ i ∈ U, W (H.foot i) * b i := by
+    intro U hU _
+    rw [one_mul, heq, prod_mul_distrib]
+    exact mul_le_mul_of_nonneg_right (connected_footprint_le W H.foot hw hu U (mem_filter.mp hU).1)
+      (prod_nonneg fun i _ => hb i)
+  have h := connected_remainder_small H.foot zero_le_one hw0 he he' hs
+    (a := fun i => (H.foot i).card * σ) hit (fun _ => le_rfl)
+    (fun _ hU => (mem_filter.mp hU).1) hp'
+    T r hr
+  simp only [one_mul, heq] at h
+  exact h
+
+omit [Fintype V] in
+/-- Each component may use its own maximizing background. Only
+corrections on the component's primary choices must be bounded. -/
+theorem correction_bound (a : V → Finset V → ℝ) (b : V → ℝ)
+    (hp : ∀ i ∈ H.pool, |H.weight i| ≤ b i) (U : Finset V)
+    (ha : ∀ v ∈ U, v ∉ H.pool →
+      |a v (H.primary U)| ≤ 1 ∧ 2 * |a v (H.primary U)| ≤ b v) :
+    |∏ i ∈ U, H.correctedWeight a i (H.primary U)| ≤ ∏ i ∈ U, b i := by
+  rw [abs_prod]
+  apply prod_le_prod (fun _ _ => abs_nonneg _)
+  intro v hv
+  by_cases h : v ∈ H.pool
+  · rw [correctedWeight, ite_eq_left h]
+    exact hp v h
+  · rw [correctedWeight, ite_eq_right h]
+    exact (Real.abs_exp_sub_one_le (ha v hv h).1).trans (ha v hv h).2
+
+end
+
 include hw hu in
 private theorem component_hit {ε σ : ℝ} (he : 0 ≤ ε) (he' : ε ≤ 1) (hs : 0 ≤ σ)
     (hp : ∀ i ∈ G.pool, 0 ≤ P i)
@@ -121,28 +173,14 @@ private theorem component_hit {ε σ : ℝ} (he : 0 ≤ ε) (he' : ε ≤ 1) (hs
       W (H.dress.foot U) * componentBound supp G P ρ U ≤
       ε * ∑ i ∈ T, W (G.foot i.1) * P i.1 * Real.exp ((G.foot i.1).card * σ) := by
   let H := withRegular supp w G
-  let b := mixedBound supp G P ρ
-  have hb : ∀ i, 0 ≤ b i := mixedBound_nonneg supp G P ρ hp
-  have hn (Y) : 0 ≤ W Y := zero_le_one.trans (hw _)
-  let price := fun U => W (H.dress.foot U) * componentBound supp G P ρ U
-  have hh (U) : 0 ≤ price U := mul_nonneg (hn _) (prod_nonneg fun i _ => hb i)
-  have heq : ∀ U, |price U| = price U := fun U => abs_of_nonneg (hh U)
-  have hw0 (i) : 0 ≤ W (H.foot i) * b i := mul_nonneg (hn _) (hb i)
-  have hp' : ∀ U ∈ H.dress.pool, 1 < U.card →
-      1 * |price U| ≤ ∏ i ∈ U, W (H.foot i) * b i := by
-    intro U hU _
-    rw [one_mul, heq, prod_mul_distrib]
-    exact mul_le_mul_of_nonneg_right (connected_footprint_le W H.foot hw hu U (mem_filter.mp hU).1)
-      (prod_nonneg fun i _ => hb i)
   have hr : ∀ U ∈ H.dress.pool, (∃ i ∈ T, Sum.inl i ∈ U) →
       ∃ v ∈ T.image (Sum.inl : ↥G.pool → Mixed supp G), v ∈ U := by
     rintro U _ ⟨i, hi, hi'⟩
     exact ⟨_, mem_image_of_mem _ hi, hi'⟩
-  have h := connected_remainder_small H.foot zero_le_one hw0 he he' hs
-    (a := fun i => (H.foot i).card * σ) hit (fun _ => le_rfl)
-    (fun _ hU => (mem_filter.mp hU).1) hp'
+  have h := local_hit W hw hu H he he' hs (mixedBound supp G P ρ)
+    (mixedBound_nonneg supp G P ρ hp) hit
     (T.image Sum.inl) (fun U => ∃ i ∈ T, Sum.inl i ∈ U) hr
-  simp only [one_mul, heq, sum_image (Sum.inl_injective.injOn)] at h
+  rw [sum_image Sum.inl_injective.injOn] at h
   exact h
 
 include hu in
