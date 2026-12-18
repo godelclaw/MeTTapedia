@@ -89,8 +89,8 @@ structure Sector (Z : ℕ → G → ℝ) : Prop where
   upper : ∀ q g, Z q g ≤ Z q 0
   periodic : Moments (fun q => Z q 0)
   invariant : Moments (neutral Z)
-  signed : ∀ χ : G → ℝ, (∀ g h, χ (g + h) = χ g * χ h) → χ 0 = 1 →
-    0 ≤ ∑ g, χ g * Z 1 g
+  spectrum : ∀ χ : G → ℝ, (∀ g h, χ (g + h) = χ g * χ h) → χ 0 = 1 →
+    Moments (fun q => (∑ g, χ g * Z q g) / Fintype.card G)
   fold : ∀ g, 2 * Z 2 0 ≤ Z 1 0 ^ 2 + Z 1 g ^ 2
 
 namespace Sector
@@ -113,9 +113,9 @@ theorem of_kernel {X : Type} [TopologicalSpace X] [MeasurableSpace X] [CompactSp
     simp_rw [he]
     simpa only [one_mul] using Moments.scale
       (S.character_spectrum (χ := fun _ => 1) (by simp) rfl hs hK) ht
-  signed χ hc h0 := by
+  spectrum χ hc h0 := by
     simp_rw [he]
-    exact S.character_nonneg hc h0 hs hK _
+    exact Moments.scale (S.character_spectrum hc h0 hs hK) ht
   fold g := by
     have hu := (Moments.scale (S.binary_spectrum g (s := 1) (by norm_num) hs hK)
       ht).power_le (n := 2) (by decide)
@@ -125,6 +125,12 @@ theorem of_kernel {X : Type} [TopologicalSpace X] [MeasurableSpace X] [CompactSp
     linarith
 
 variable {Z : ℕ → G → ℝ}
+
+theorem signed (h : Sector Z) (χ : G → ℝ)
+    (hc : ∀ g k, χ (g + k) = χ g * χ k) (h0 : χ 0 = 1) :
+    0 ≤ ∑ g, χ g * Z 1 g := by
+  have he := (h.spectrum χ hc h0).nonneg (n := 1) (by decide)
+  rwa [le_div_iff₀ (by positivity),zero_mul] at he
 
 theorem neutral_le (h : Sector Z) (q : ℕ) : neutral Z q ≤ Z q 0 := by
   rw [neutral,div_le_iff₀ (by positivity),mul_comm]
