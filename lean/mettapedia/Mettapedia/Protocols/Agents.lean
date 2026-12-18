@@ -71,11 +71,12 @@ too early.
 * **Who is heard** (one policy for every chat channel, and commands given to a
   whole group): `ChannelAccess`, `BareGroupCommand`;
 * **A call to a model, from its claim to its answer** (who may submit it, how
-  often, what it answers with, and what is kept of a failure):
+  often, what it answers with, which result belongs to which of its requests,
+  and what is kept of a failure):
   `CallBoundaryGate`, `NativeCallOwner`, `NativeCallAnswers`,
   `CallFailureFacts`, `CompletionPublication`, `CommentaryObserver`,
   `DisplayRecords`, `ModelObservations`, `SingleReplyObservation`,
-  `TransportObservation`;
+  `TransportObservation`, `CallResults`;
 * **After a failed turn** (who decides that a turn failed, and how long to
   wait): `TurnHealth`, `LoopRetryWait`, `RejectionGateFastPath`;
 * **Writing a request** (the encoding of a conversation, its bytes, and the
