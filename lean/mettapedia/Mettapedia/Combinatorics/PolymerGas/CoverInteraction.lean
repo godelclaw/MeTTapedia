@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.Combinatorics.PolymerGas.CoverGas
 
-variable {A X V : Type*} (G : CoverGas A X V)
+variable {A X V : Type*} [DecidableEq V] (G : CoverGas A X V)
 
 /-- Primary objects in a mixed configuration. -/
 def primary (U : Finset V) : Finset V := U ∩ G.pool
@@ -93,6 +93,12 @@ variable [Fintype V]
 /-- The optional factors available at a fixed primary configuration. -/
 def interactions (I : Finset V) (B : Finset X) : Finset V :=
   univ.filter fun v => v ∉ G.pool ∧ Disjoint (G.foot v) B ∧ G.touches v I
+
+@[simp] theorem mem_interactions {v : V} {I : Finset V} {B : Finset X} :
+    v ∈ G.interactions I B ↔
+      v ∉ G.pool ∧ Disjoint (G.foot v) B ∧ ¬Disjoint (G.foot v) (I.biUnion G.foot) := by
+  rw [interactions, mem_filter]
+  simp [touches, disjoint_biUnion_right]
 
 /-- Group objects by connected components of their *full* footprints. -/
 def dress : CoverGas A X (Finset V) where
@@ -252,9 +258,9 @@ theorem sum_le_of_hits {I J : Type*} (s : Finset I) (t : Finset J)
     _ ≤ _ := single_le_sum (f := fun k => if r i k then f i else 0)
       (fun _ _ => by split <;> simp [hf i hi]) hj
 
-variable [Fintype V] (supp : V → Finset X)
+variable [Fintype V] [DecidableEq V] (supp : V → Finset X)
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 private theorem connected_singleton (i : V) :
     ((plaquetteGraph supp).induce (({i} : Finset V) : Set V)).Connected := by
   rw [coe_singleton]
@@ -283,15 +289,16 @@ theorem neighbor_le_of_hits {w a : V → ℝ} {δ : ℝ} (hw : ∀ v, 0 ≤ w v)
 /-- The non-singleton part of an arbitrary family of connected selections.
 The factor c can include a reward for each mandatory type that occurs.
 The subtraction of one keeps the full smallness of the second factor. -/
-theorem connected_hit_remainder {w a : V → ℝ} {c : ℝ} {H : Finset (Finset V)}
+theorem connected_remainder {w a : V → ℝ} {c : ℝ} {H : Finset (Finset V)}
     {price : Finset V → ℝ} (hc : 0 ≤ c) (hw : ∀ v, 0 ≤ w v)
     (ha : ∀ i, ∑ j ∈ (plaquetteGraph supp).neighborFinset i, w j * Real.exp (a j) ≤ a i)
     (hH : H ⊆ connectedPlaquettes supp)
-    (hp : ∀ U ∈ H, 1 < U.card → c * |price U| ≤ ∏ i ∈ U, w i) (x : X) :
-    c * (∑ U ∈ H with x ∈ U.biUnion supp ∧ 1 < U.card, |price U|) ≤
-      ∑ i : V with x ∈ supp i, w i * (Real.exp (a i) - 1) := by
+    (hp : ∀ U ∈ H, 1 < U.card → c * |price U| ≤ ∏ i ∈ U, w i) (T : Finset V)
+    (r : Finset V → Prop) [DecidablePred r] (hr : ∀ U ∈ H, r U → ∃ i ∈ T, i ∈ U) :
+    c * (∑ U ∈ H with r U ∧ 1 < U.card, |price U|) ≤
+      ∑ i ∈ T, w i * (Real.exp (a i) - 1) := by
   rw [mul_sum]
-  apply (sum_le_of_hits _ (univ.filter (fun i => x ∈ supp i)) (fun U i => i ∈ U)
+  apply (sum_le_of_hits _ T (fun U i => i ∈ U)
     (fun U _ => mul_nonneg hc (abs_nonneg (price U))) ?_).trans
   · apply sum_le_sum
     intro i _
@@ -318,8 +325,54 @@ theorem connected_hit_remainder {w a : V → ℝ} {c : ℝ} {H : Finset (Finset 
         rw [← sum_erase_add _ _ hi, prod_singleton] at h
         linarith
   · intro U hU
-    obtain ⟨i, hi, hix⟩ := mem_biUnion.mp (mem_filter.mp hU).2.1
-    exact ⟨i, mem_filter.mpr ⟨mem_univ _, hix⟩, hi⟩
+    exact hr U (mem_filter.mp hU).1 (mem_filter.mp hU).2.1
+
+/-- At a prescribed site, charge each hit to a constituent. -/
+theorem connected_hit_remainder {w a : V → ℝ} {c : ℝ} {H : Finset (Finset V)}
+    {price : Finset V → ℝ} (hc : 0 ≤ c) (hw : ∀ v, 0 ≤ w v)
+    (ha : ∀ i, ∑ j ∈ (plaquetteGraph supp).neighborFinset i, w j * Real.exp (a j) ≤ a i)
+    (hH : H ⊆ connectedPlaquettes supp)
+    (hp : ∀ U ∈ H, 1 < U.card → c * |price U| ≤ ∏ i ∈ U, w i) (x : X) :
+    c * (∑ U ∈ H with x ∈ U.biUnion supp ∧ 1 < U.card, |price U|) ≤
+      ∑ i : V with x ∈ supp i, w i * (Real.exp (a i) - 1) := by
+  apply connected_remainder supp hc hw ha hH hp
+  intro U _ hU
+  obtain ⟨i, hi, hix⟩ := mem_biUnion.mp hU
+  exact ⟨i, mem_filter.mpr ⟨mem_univ _, hix⟩, hi⟩
+
+private theorem exp_sub_le_scaled {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) (x : ℝ) :
+    Real.exp (t * x) - 1 ≤ t * Real.exp x := by
+  have h₀ := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-(t*x))) (Real.exp_pos (t*x)).le
+  have h₁ := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (x-t*x)) (Real.exp_pos (t*x)).le
+  rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h₀
+  rw [← Real.exp_add, sub_add_cancel] at h₁
+  linarith [mul_le_mul_of_nonneg_left h₀ (sub_nonneg.mpr ht'),
+    mul_le_mul_of_nonneg_left h₁ ht]
+
+/-- A small total budget per site makes the cost of all attachments
+small relative to the selected roots alone. Root positions can be much
+sparser than the footprints used for the site estimate. -/
+theorem connected_remainder_small {w a : V → ℝ} {c : ℝ} {H : Finset (Finset V)}
+    {price : Finset V → ℝ} (hc : 0 ≤ c) (hw : ∀ v, 0 ≤ w v)
+    {ε σ : ℝ} (he : 0 ≤ ε) (he' : ε ≤ 1) (hs : 0 ≤ σ)
+    (hit : ∀ x, ∑ i : V with x ∈ supp i, w i * Real.exp (a i) ≤ ε * σ)
+    (hsize : ∀ i, (supp i).card * σ ≤ a i)
+    (hH : H ⊆ connectedPlaquettes supp)
+    (hp : ∀ U ∈ H, 1 < U.card → c * |price U| ≤ ∏ i ∈ U, w i) (T : Finset V)
+    (r : Finset V → Prop) [DecidablePred r] (hr : ∀ U ∈ H, r U → ∃ i ∈ T, i ∈ U) :
+    c * (∑ U ∈ H with r U ∧ 1 < U.card, |price U|) ≤
+      ε * ∑ i ∈ T, w i * Real.exp (a i) := by
+  have hn := neighbor_le_of_hits supp hw (a := fun i => ε * a i) (δ := ε * σ)
+    (fun x => le_trans (sum_le_sum (fun i _ =>
+      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (mul_le_of_le_one_left
+        ((mul_nonneg (Nat.cast_nonneg _) hs).trans (hsize i)) he')) (hw i))) (hit x))
+    (fun i => by rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left (hsize i) he)
+  apply (connected_remainder supp hc hw hn hH hp T r hr).trans
+  rw [mul_sum]
+  apply sum_le_sum
+  intro i _
+  rw [mul_left_comm ε]
+  exact mul_le_mul_of_nonneg_left (exp_sub_le_scaled he he' _) (hw i)
 
 namespace CoverGas
 
