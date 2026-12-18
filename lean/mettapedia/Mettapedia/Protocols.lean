@@ -54,6 +54,7 @@ public import Mettapedia.Protocols.Symbolic.SealedMessage
 public import Mettapedia.Protocols.Symbolic.Reading
 public import Mettapedia.Protocols.PollRecovery
 public import Mettapedia.Protocols.ProviderFallback
+public import Mettapedia.Protocols.MaskedRetry
 public import Mettapedia.Protocols.Agents
 
 @[expose] public section
