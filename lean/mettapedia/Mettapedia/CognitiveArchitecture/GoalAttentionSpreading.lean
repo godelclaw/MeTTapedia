@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.MarkovChain.Restart
 
 /-!
 # Goals as ordinary nodes of the attention graph
@@ -19,9 +20,10 @@ activation `x` to
 
   `step s x v = α * s v + (1 - α) * ∑ u, x u * P u v`
 
-(`step_apply`). This is personalized PageRank, a random walk with restart. `normalize` turns
-raw link weights into such shares; by convention a node without outgoing links keeps its
-activation through a self-loop (`ofWeights_edge`).
+(`step_apply`). This is personalized PageRank, a random walk with restart: `walk` is the
+`RestartWalk` whose columns are the rows of `P`, and the contraction and fixed-point facts
+below are its theorems. `normalize` turns raw link weights into such shares; by convention a
+node without outgoing links keeps its activation through a self-loop (`ofWeights_edge`).
 
 * Rounds and limit. A round contracts the ℓ¹ distance by `1 - α` (`l1_step_sub_le`); with
   `α = 1` it returns the stimulus whatever its input (`step_of_α_eq_one`). `limit s` is the
@@ -69,32 +71,11 @@ set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.GoalAttentionSpreading
 
-open Filter Topology
+open Filter Topology Matrix
+open Mettapedia.ProbabilityTheory.MarkovChain.Restart
+  (RestartWalk l1 mass l1_nonneg abs_coordinate_le_l1)
 
 variable {ι : Type*} [Fintype ι]
-
-/-! ## ℓ¹ norm and total mass -/
-
-/-- The ℓ¹ norm: total absolute activation. The ℓ¹ distance of `x` and `y` is `l1 (x - y)`. -/
-def l1 (x : ι → ℝ) : ℝ := ∑ v, |x v|
-
-/-- Total activation. -/
-def mass (x : ι → ℝ) : ℝ := ∑ v, x v
-
-theorem l1_nonneg (x : ι → ℝ) : 0 ≤ l1 x :=
-  Finset.sum_nonneg fun v _ => abs_nonneg (x v)
-
-theorem abs_le_l1 (x : ι → ℝ) (v : ι) : |x v| ≤ l1 x :=
-  Finset.single_le_sum (f := fun w => |x w|) (fun w _ => abs_nonneg (x w)) (Finset.mem_univ v)
-
-theorem eq_zero_of_l1_eq_zero {x : ι → ℝ} (h : l1 x = 0) : x = 0 := by
-  funext v
-  have hv := abs_le_l1 x v
-  rw [h] at hv
-  exact abs_eq_zero.mp (le_antisymm hv (abs_nonneg _))
-
-theorem l1_smul (c : ℝ) (x : ι → ℝ) : l1 (c • x) = |c| * l1 x := by
-  simp [l1, abs_mul, Finset.mul_sum]
 
 /-! ## The model -/
 
@@ -133,48 +114,51 @@ theorem step_apply (s x : ι → ℝ) (v : ι) :
 /-- A positive edge: a round passes a positive share of `u`'s activation to `v`. -/
 def Edge (u v : ι) : Prop := 0 < S.P u v
 
+/-- The restarting walk of the rounds: a step of the walk goes from a column to a row, so its
+matrix is `P` transposed. -/
+def walk : RestartWalk ι where
+  P := Matrix.of fun v u => S.P u v
+  nonneg v u := S.P_nonneg u v
+  col_le u := (S.P_row u).le
+  α := S.α
+  α_pos := S.α_pos
+  α_le := S.α_le_one
+
+theorem walk_mulVec (x : ι → ℝ) : S.walk.P *ᵥ x = S.push x := by
+  funext v
+  rw [RestartWalk.mulVec_apply]
+  exact Finset.sum_congr rfl fun u _ => mul_comm (S.P u v) (x u)
+
+theorem walk_step (s x : ι → ℝ) : S.walk.step s x = S.step s x := by
+  funext v
+  simp only [RestartWalk.step, walk_mulVec, step, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  rfl
+
 theorem push_nonneg {x : ι → ℝ} (hx : ∀ u, 0 ≤ x u) (v : ι) : 0 ≤ S.push x v :=
   Finset.sum_nonneg fun u _ => mul_nonneg (hx u) (S.P_nonneg u v)
 
 /-- Propagation does not increase the ℓ¹ norm. -/
 theorem l1_push_le (x : ι → ℝ) : l1 (S.push x) ≤ l1 x := by
-  unfold l1 push
-  calc ∑ v, |∑ u, x u * S.P u v| ≤ ∑ v, ∑ u, |x u| * S.P u v := by
-        refine Finset.sum_le_sum fun v _ => ?_
-        calc |∑ u, x u * S.P u v| ≤ ∑ u, |x u * S.P u v| := Finset.abs_sum_le_sum_abs _ _
-          _ = ∑ u, |x u| * S.P u v := by
-            refine Finset.sum_congr rfl fun u _ => ?_
-            rw [abs_mul, abs_of_nonneg (S.P_nonneg u v)]
-    _ = ∑ u, |x u| * ∑ v, S.P u v := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun u _ => ?_
-        rw [Finset.mul_sum]
-    _ = ∑ u, |x u| := by simp [S.P_row]
+  rw [← walk_mulVec]
+  exact S.walk.l1_mulVec_le x
 
 /-- Propagation conserves total mass. -/
 theorem mass_push (x : ι → ℝ) : mass (S.push x) = mass x := by
-  simp only [mass, push]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  rw [← Finset.mul_sum, S.P_row, mul_one]
+  rw [← walk_mulVec]
+  exact S.walk.mass_mulVec_of_stochastic S.P_row x
 
 /-! ## Rounds: contraction -/
 
 theorem step_sub (s x y : ι → ℝ) (v : ι) :
     S.step s x v - S.step s y v = (1 - S.α) * S.push (x - y) v := by
-  simp only [step, push, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-  ring
+  simp only [← walk_step, ← walk_mulVec]
+  exact congrFun (S.walk.step_sub s x y) v
 
 /-- **Contraction.** One round contracts the ℓ¹ distance by the factor `1 - α`. -/
 theorem l1_step_sub_le (s x y : ι → ℝ) :
     l1 (S.step s x - S.step s y) ≤ (1 - S.α) * l1 (x - y) := by
-  have h : l1 (S.step s x - S.step s y) = (1 - S.α) * l1 (S.push (x - y)) := by
-    unfold l1
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v _ => ?_
-    rw [Pi.sub_apply, S.step_sub, abs_mul, abs_of_nonneg S.one_sub_α_nonneg]
-  rw [h]
-  exact mul_le_mul_of_nonneg_left (S.l1_push_le _) S.one_sub_α_nonneg
+  simp only [← walk_step]
+  exact S.walk.step_contract s x y
 
 /-- With `α = 1` a round forgets its input: it returns the stimulus. -/
 theorem step_of_α_eq_one (h : S.α = 1) (s x : ι → ℝ) : S.step s x = s := by
@@ -184,81 +168,22 @@ theorem step_of_α_eq_one (h : S.α = 1) (s x : ι → ℝ) : S.step s x = s := 
 /-- `n` rounds contract the ℓ¹ distance by `(1 - α)^n`. -/
 theorem l1_iterate_sub_le (s x y : ι → ℝ) (n : ℕ) :
     l1 ((S.step s)^[n] x - (S.step s)^[n] y) ≤ (1 - S.α) ^ n * l1 (x - y) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    calc l1 (S.step s ((S.step s)^[n] x) - S.step s ((S.step s)^[n] y))
-        ≤ (1 - S.α) * l1 ((S.step s)^[n] x - (S.step s)^[n] y) := S.l1_step_sub_le s _ _
-      _ ≤ (1 - S.α) * ((1 - S.α) ^ n * l1 (x - y)) :=
-          mul_le_mul_of_nonneg_left ih S.one_sub_α_nonneg
-      _ = (1 - S.α) ^ (n + 1) * l1 (x - y) := by ring
+  rw [← funext (S.walk_step s)]
+  exact S.walk.iterate_contract s n x y
 
 /-! ## The limit: the unique fixed point -/
 
-/-- Propagation as a linear map. -/
-def pushLinear : (ι → ℝ) →ₗ[ℝ] (ι → ℝ) where
-  toFun := S.push
-  map_add' x y := by
-    funext v
-    simp only [push, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-  map_smul' c x := by
-    funext v
-    simp only [push, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum, mul_assoc]
-
-/-- `x ↦ x - (1 - α) push x`. The fixed points of `step s` are its solutions for `α s`. -/
-def resolvent : (ι → ℝ) →ₗ[ℝ] (ι → ℝ) := LinearMap.id - (1 - S.α) • S.pushLinear
-
-theorem resolvent_apply (x : ι → ℝ) : S.resolvent x = x - (1 - S.α) • S.push x := rfl
-
-theorem resolvent_injective : Function.Injective S.resolvent := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-  intro x hx
-  rw [resolvent_apply, sub_eq_zero] at hx
-  have hle : l1 x ≤ (1 - S.α) * l1 x := by
-    calc l1 x = l1 ((1 - S.α) • S.push x) := by rw [← hx]
-      _ = (1 - S.α) * l1 (S.push x) := by rw [l1_smul, abs_of_nonneg S.one_sub_α_nonneg]
-      _ ≤ (1 - S.α) * l1 x := mul_le_mul_of_nonneg_left (S.l1_push_le x) S.one_sub_α_nonneg
-  have h0 : l1 x = 0 := by
-    by_contra hne
-    have hpos : 0 < l1 x := lt_of_le_of_ne (l1_nonneg x) (Ne.symm hne)
-    have := mul_pos S.α_pos hpos
-    linarith
-  exact eq_zero_of_l1_eq_zero h0
-
-/-- The resolvent is invertible: activations form a finite-dimensional space. -/
-noncomputable def resolventEquiv : (ι → ℝ) ≃ₗ[ℝ] (ι → ℝ) :=
-  LinearEquiv.ofInjectiveEndo S.resolvent S.resolvent_injective
-
 /-- The limit of the rounds, `x*`: the unique fixed point of `step s`. -/
-noncomputable def limit (s : ι → ℝ) : ι → ℝ := S.resolventEquiv.symm (S.α • s)
-
-theorem resolvent_limit (s : ι → ℝ) : S.resolvent (S.limit s) = S.α • s :=
-  S.resolventEquiv.apply_symm_apply (S.α • s)
-
-theorem step_eq_self_iff (s x : ι → ℝ) : S.step s x = x ↔ S.resolvent x = S.α • s := by
-  rw [resolvent_apply]
-  constructor
-  · intro h
-    funext v
-    have hv := congrFun h v
-    simp only [step] at hv
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    linarith
-  · intro h
-    funext v
-    have hv := congrFun h v
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hv
-    simp only [step]
-    linarith
+noncomputable def limit (s : ι → ℝ) : ι → ℝ := S.walk.ppr s
 
 /-- **Fixed point.** The limit is a fixed point of a round. -/
-theorem step_limit (s : ι → ℝ) : S.step s (S.limit s) = S.limit s :=
-  (S.step_eq_self_iff s _).mpr (S.resolvent_limit s)
+theorem step_limit (s : ι → ℝ) : S.step s (S.limit s) = S.limit s := by
+  rw [← walk_step]
+  exact S.walk.ppr_fixed s
 
 /-- **Uniqueness.** Every fixed point of a round is the limit. -/
 theorem eq_limit_of_step_eq {s x : ι → ℝ} (h : S.step s x = x) : x = S.limit s :=
-  S.resolvent_injective (((S.step_eq_self_iff s x).mp h).trans (S.resolvent_limit s).symm)
+  S.walk.ppr_unique ((S.walk_step s x).trans h)
 
 /-- A round has exactly one fixed point. -/
 theorem existsUnique_fixed (s : ι → ℝ) : ∃! x, S.step s x = x :=
@@ -284,7 +209,7 @@ theorem tendsto_iterate (s x0 : ι → ℝ) :
   have h : Tendsto (fun n => (S.step s)^[n] x0 v - S.limit s v) atTop (𝓝 0) := by
     refine squeeze_zero_norm (fun n => ?_) hpow
     rw [Real.norm_eq_abs]
-    exact (abs_le_l1 ((S.step s)^[n] x0 - S.limit s) v).trans
+    exact (abs_coordinate_le_l1 ((S.step s)^[n] x0 - S.limit s) v).trans
       (S.l1_iterate_sub_limit_le s x0 n)
   exact tendsto_sub_nhds_zero_iff.1 h
 
@@ -338,7 +263,7 @@ theorem hasSum_limit (s : ι → ℝ) (v : ι) :
     refine Summable.of_norm_bounded (g := fun k => S.α * l1 s * (1 - S.α) ^ k)
       ((summable_geometric_of_lt_one S.one_sub_α_nonneg (by linarith [S.α_pos])).mul_left _)
       fun k => ?_
-    have h1 : |S.push^[k] s v| ≤ l1 s := (abs_le_l1 _ v).trans (S.l1_push_iterate_le s k)
+    have h1 : |S.push^[k] s v| ≤ l1 s := (abs_coordinate_le_l1 _ v).trans (S.l1_push_iterate_le s k)
     have h2 : 0 ≤ S.α * (1 - S.α) ^ k := mul_nonneg S.α_pos.le (pow_nonneg S.one_sub_α_nonneg k)
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg h2]
     calc S.α * (1 - S.α) ^ k * |S.push^[k] s v| ≤ S.α * (1 - S.α) ^ k * l1 s :=
@@ -369,13 +294,8 @@ theorem mass_iterate_eq_one {s x0 : ι → ℝ} (hs : mass s = 1) (hx0 : mass x0
   ring
 
 /-- **Conservation at the limit.** The limit carries the stimulus's total. -/
-theorem mass_limit (s : ι → ℝ) : mass (S.limit s) = mass s := by
-  have h := S.mass_step s (S.limit s)
-  rw [S.step_limit] at h
-  have h2 : S.α * (mass (S.limit s) - mass s) = 0 := by linarith
-  rcases mul_eq_zero.1 h2 with h3 | h3
-  · exact absurd h3 S.α_pos.ne'
-  · linarith
+theorem mass_limit (s : ι → ℝ) : mass (S.limit s) = mass s :=
+  S.walk.ppr_mass S.P_row s
 
 /-- **Conservation at the limit** for a unit stimulus. -/
 theorem mass_limit_eq_one {s : ι → ℝ} (hs : mass s = 1) : mass (S.limit s) = 1 :=
@@ -397,8 +317,7 @@ theorem iterate_nonneg {s x0 : ι → ℝ} (hs : ∀ v, 0 ≤ s v) (hx0 : ∀ v,
 
 /-- **Nonnegativity** at the limit. -/
 theorem limit_nonneg {s : ι → ℝ} (hs : ∀ v, 0 ≤ s v) (v : ι) : 0 ≤ S.limit s v :=
-  ge_of_tendsto' (S.tendsto_iterate_apply s 0 v)
-    fun n => S.iterate_nonneg hs (fun _ => le_rfl) n v
+  S.walk.ppr_nonneg hs v
 
 /-! ## Monotonicity and linearity -/
 
@@ -424,16 +343,15 @@ theorem iterate_mono {s s' x0 x0' : ι → ℝ} (hs : ∀ v, s v ≤ s' v) (hx :
 /-- **Monotonicity of the limit.** -/
 theorem limit_mono {s s' : ι → ℝ} (h : ∀ v, s v ≤ s' v) (v : ι) :
     S.limit s v ≤ S.limit s' v :=
-  le_of_tendsto_of_tendsto' (S.tendsto_iterate_apply s 0 v) (S.tendsto_iterate_apply s' 0 v)
-    fun n => S.iterate_mono h (fun _ => le_rfl) n v
+  S.walk.ppr_mono h v
 
 /-- **Linearity**: stimuli add. -/
-theorem limit_add (s t : ι → ℝ) : S.limit (s + t) = S.limit s + S.limit t := by
-  simp [limit, smul_add]
+theorem limit_add (s t : ι → ℝ) : S.limit (s + t) = S.limit s + S.limit t :=
+  S.walk.ppr_add s t
 
 /-- **Linearity**: stimuli scale. -/
-theorem limit_smul (c : ℝ) (s : ι → ℝ) : S.limit (c • s) = c • S.limit s := by
-  simp [limit, smul_comm S.α c s]
+theorem limit_smul (c : ℝ) (s : ι → ℝ) : S.limit (c • s) = c • S.limit s :=
+  S.walk.ppr_smul c s
 
 /-- The limit as a linear map of the stimulus. -/
 noncomputable def limitLinear : (ι → ℝ) →ₗ[ℝ] (ι → ℝ) where
