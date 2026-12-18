@@ -149,10 +149,10 @@ theorem declared_algebras_unit_rename (old new : String) (language : LanguageDef
     | cons => rfl
     | nil =>
       cases algebra : rule.algebra? with
-      | none => simp [renameUnitReferences, algebra]
+      | none => simp [renameUnitReferences, SignatureInterpretation.renameUnitInAlgebra, algebra]
       | some value =>
         cases flatten : value.flatten <;>
-          simp [renameUnitReferences, StructuralMorphism.mapCollectionAlgebra, algebra, flatten]
+          simp [renameUnitReferences, SignatureInterpretation.renameUnitInAlgebra, algebra, flatten]
 
 namespace RenamingControls
 
