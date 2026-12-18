@@ -157,8 +157,12 @@ private lemma weight_line (n : ℕ) :
     simp only [div_eq_mul_inv] at h ih ⊢
     linarith
 
-theorem weight_squared {ζ : Type*} [Fintype ζ] (z : ζ → Fin 4 → ℤ)
-    (hz : Function.Injective z) : ∑ i, weight (z i) ^ 2 ≤ 81 := by
+/-- Product weights on distinct four-dimensional alias labels, without
+a bound on the number of labels or a choice of tie convention. -/
+theorem sum_alias_product {ζ : Type*} [Fintype ζ] (z : ζ → Fin 4 → ℤ)
+    (hz : Function.Injective z) (v : ℤ → ℝ) (hv : ∀ i, 0 ≤ v i)
+    {a : ℝ} (ha : ∀ n : ℕ, ∑ i ∈ Icc (-(n : ℤ)) n, v i ≤ a) :
+    ∑ i, ∏ d, v (z i d) ≤ a ^ 4 := by
   classical
   let n := univ.sup fun i => univ.sup fun d => (z i d).natAbs
   let s := Icc (-(n : ℤ)) n
@@ -172,16 +176,20 @@ theorem weight_squared {ζ : Type*} [Fintype ζ] (z : ζ → Fin 4 → ℤ)
         (f := fun j => univ.sup fun e => (z j e).natAbs) hi)
     apply mem_Icc.mpr
     omega
-  let f (z : Fin 4 → ℤ) := weight z ^ 2
+  let f (z : Fin 4 → ℤ) := ∏ d, v (z d)
   change (∑ i, f (z i)) ≤ _
   rw [← sum_image hz.injOn]
-  apply (sum_le_sum_of_subset_of_nonneg hs (fun i _ _ => sq_nonneg (weight i))).trans
+  apply (sum_le_sum_of_subset_of_nonneg hs (fun i _ _ => prod_nonneg fun d _ => hv (i d))).trans
+  change (∑ i ∈ Fintype.piFinset (fun _ : Fin 4 => s), ∏ d, v (i d)) ≤ _
+  rw [sum_prod_piFinset s (fun (_ : Fin 4) i => v i), prod_const, card_univ, Fintype.card_fin]
+  exact pow_le_pow_left₀ (sum_nonneg fun _ _ => hv _) (ha n) _
+
+theorem weight_squared {ζ : Type*} [Fintype ζ] (z : ζ → Fin 4 → ℤ)
+    (hz : Function.Injective z) : ∑ i, weight (z i) ^ 2 ≤ 81 := by
   simp only [weight, ← Finset.prod_pow]
-  rw [sum_prod_piFinset s (fun (_ : Fin 4) k => ((1 + |(k : ℝ)|)⁻¹)^2), prod_const,
-    card_univ, Fintype.card_fin]
   apply le_trans _ (show (3:ℝ)^4 ≤ 81 by norm_num)
-  exact pow_le_pow_left₀ (sum_nonneg fun _ _ => sq_nonneg _)
-    ((weight_line n).trans (sub_le_self _ (by positivity))) _
+  exact sum_alias_product z hz (fun i => ((1 + |(i : ℝ)|)⁻¹)^2) (fun _ => sq_nonneg _)
+    (fun n => (weight_line n).trans (sub_le_self _ (by positivity)))
 
 variable {ζ σ κ : Type*} [Fintype ζ] [Fintype σ] [Fintype κ] [DecidableEq ζ]
   [DecidableEq σ] [DecidableEq κ]
