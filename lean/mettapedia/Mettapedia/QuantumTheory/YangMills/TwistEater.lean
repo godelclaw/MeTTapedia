@@ -4,7 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# Twist eaters: in `SU(2)` a centre twist costs no classical action
+# A zero-action field for a single SU(2) centre twist
 
 The matrices `iσ₁` and `iσ₂` lie in `SU(2)` and anticommute, so their group
 commutator is the centre element `-1` (`commutator_eaterA_eaterB`).  Put `iσ₁` on
@@ -13,12 +13,12 @@ the links of direction `0` in the last column and `iσ₂` on the links of direc
 `(0,1)`-plaquette is `1`, except the plaquette `(-1, -1)` of every plane, which is
 `-1` (`plaquette_twistEater`).  With the Wilson sign flipped at exactly those
 plaquettes, the twisted action vanishes (`twistedActionSU2_twistEater`).  It is
-nonnegative for every `SU(2)` configuration (`twistedActionSU2_nonneg`), so a
-centre twist costs `SU(2)` no classical action at all.  In `U(1)` every twisted
-configuration costs at least `2 |Y| / L²` (`TwistCost.twistedAction_ge`).
+nonnegative for every `SU(2)` configuration (`twistedActionSU2_nonneg`). In `U(1)`
+the same stack costs at least `2 |Y| / L²` (`TwistCost.twistedAction_ge`).
 
-So the twist free energy of `SU(2)` is not a classical energy proportional to the
-coupling: it is set by fluctuations around configurations of this kind.
+With several stacks the commutation signs must be compatible. In four
+dimensions `WilsonTwistEnergy.cube_action` gives a positive uniform lower
+bound when the four sign columns and the all-positive column are distinct.
 -/
 
 set_option autoImplicit false
