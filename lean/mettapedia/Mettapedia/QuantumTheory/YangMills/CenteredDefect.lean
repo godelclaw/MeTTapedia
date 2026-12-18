@@ -384,15 +384,82 @@ theorem kernel_survival {ι : Type*} [Fintype ι] (k B N K : ℕ) (w : Site)
   intro v hv hu
   by_contra hf
   apply hu.not_ge
-  apply (H v).any_tail D (hU v hv)
-  intro u h
-  have hn : ¬∀ i ∈ D, square ((H v).mean i u) (u i) ≤ t^2 :=
-    fun hu' => hf (hh v hv u h hu')
-  push Not at hn
-  obtain ⟨i,hi,hu'⟩ := hn
-  refine ⟨i,hi,?_⟩
-  have hl := mul_le_mul (hp v hv i hi u) hu'.le (sq_nonneg t)
-    ((show 0 ≤ 2*β by positivity).trans (hp v hv i hi u))
-  linarith
+  exact (H v).discrepancy_tail D hβ t (hp v hv) (hU v hv)
+    (fun u h hu' => hf (hh v hv u h hu'))
+
+open Mettapedia.ProbabilityTheory.BoundaryPropagation
+
+/-- After any number of steps of the boundary comparison, sum first
+over all labels of one ancestor. A common allowance on the individual
+site sums pays for every possible surviving location. Individual labels
+can use different terminal boundary data and tests. -/
+theorem sum_after_transport {I E X : Type*} [MeasurableSpace X] (k B N K : ℕ)
+    (w : Site) (S : Finset Site) (T : Site → Finset I)
+    (μ : Site → I → E → Measure X) [∀ v l e, IsFiniteMeasure (μ v l e)]
+    (R : Site → I → E → X → X → Prop) (U : Site → I → E → Set X)
+    (e : Site → I → E) (f : Site → I → X → ℝ)
+    (m : Site → I → ℝ) {M p : ℝ} (hM : 0 ≤ M) (hp : p ∈ Set.Icc (0:ℝ) 1)
+    (hm : ∀ v ∈ S, ∑ l ∈ T v, m v l ≤ M)
+    (hb : ∀ v ∈ S, ∀ l ∈ T v, Bound (μ v l) (R v l) (U v l) (m v l) p)
+    (ht : ∀ v ∈ S, ∀ l ∈ T v, Test (R v l (e v l)) (f v l))
+    (hw : ∀ v ∈ S, ∀ l ∈ T v, ∀ u ∈ U v l (e v l), 0 < f v l u →
+      ∃ (x y z : ℕ → Site) (d h : ℕ → ℝ) (C A δ ε : ℝ),
+      Evolution k B N x y z d h C A ε ∧ Margin A δ ε K ∧
+      δ*A^4 < size C (d N) (h N) ∧ z 0 = v ∧ z N = w) :
+    (∑ v ∈ S, ∑ l ∈ T v, ∫ u, f v l u ∂μ v l (e v l)) ≤
+      M * (p * allowance k B K + (1-p) * #S) := by
+  let Q (v : Site) := ∃ l ∈ T v, ∃ u ∈ U v l (e v l), 0 < f v l u
+  have hc : #(S.filter Q) ≤ allowance k B K := by
+    refine location_bound k B N K w _ ?_
+    intro v hv
+    obtain ⟨h, l, hl, u, hu, hu'⟩ := mem_filter.mp hv
+    exact hw v h l hl u hu hu'
+  have hv (v : Site) (h : v ∈ S) :
+      (∑ l ∈ T v, ∫ u, f v l u ∂μ v l (e v l)) ≤ M * ((if Q v then p else 0) + (1-p)) := by
+    by_cases hq : Q v
+    · simp [hq]
+      refine le_trans (sum_le_sum (fun l hl => ?_)) (hm v h)
+      simpa using hb v h l hl (e v l) _ (ht v h l hl) 0 ⟨le_rfl, zero_le_one⟩
+        (fun u _ => by simpa using (ht v h l hl).le u)
+    · rw [ite_eq_right hq, zero_add]
+      refine le_trans ?_ (mul_le_mul_of_nonneg_right (hm v h) (sub_nonneg.mpr hp.2))
+      rw [sum_mul]
+      refine sum_le_sum (fun l hl => ?_)
+      have hz (u : X) (hu : u ∈ U v l (e v l)) : f v l u ≤ 1-1 := by
+        rw [sub_self]
+        exact le_of_not_gt (fun he => hq ⟨l,hl,u,hu,he⟩)
+      simpa using hb v h l hl (e v l) _ (ht v h l hl) 1 ⟨zero_le_one, le_rfl⟩ hz
+  refine (sum_le_sum hv).trans ?_
+  rw [← mul_sum, sum_add_distrib, ← sum_filter, sum_const, sum_const, nsmul_eq_mul,
+    nsmul_eq_mul, mul_comm _ p, mul_comm _ (1-p)]
+  gcongr
+  exact hp.1
+
+/-- For any positive net discount, choose the window before bounding
+the noise on its inverse patch. The product p of good step fractions
+need only leave one additional site in the preceding estimate. -/
+theorem window (k B K : ℕ) {C r q : ℝ} (hc : 0 < C) (hr : 0 ≤ r)
+    (hq : r < q) (hu : q < 1) :
+    ∃ H : ℕ, 0 < H ∧ q^H < 1/4 ∧
+      ∀ (S : Finset Site) (p : ℝ), p ≤ 1 → (1-p)*#S ≤ 1 →
+        C * r^H * (p * allowance k B K + (1-p) * #S) ≤ q^H := by
+  let L : ℝ := allowance k B K
+  have hl : 0 ≤ L := by unfold L; positivity
+  have hp := hr.trans_lt hq
+  have hdiv : r/q < 1 := (div_lt_one hp).mpr hq
+  obtain ⟨j,hj⟩ := exists_pow_lt_of_lt_one (show 0 < 1/(C*(L+1)) by positivity) hdiv
+  obtain ⟨l,hlt⟩ := exists_pow_lt_of_lt_one (by norm_num : (0:ℝ) < 1/4) hu
+  let H := j+l+1
+  have hleft := pow_le_pow_of_le_one (by positivity : 0 ≤ r/q) hdiv.le
+    (show j ≤ H by unfold H; omega)
+  have hright := pow_le_pow_of_le_one hp.le hu.le (show l ≤ H by unfold H; omega)
+  refine ⟨H, by unfold H; omega, hright.trans_lt hlt, ?_⟩
+  intro S p hpu hS
+  have he := (lt_div_iff₀ (by positivity : 0 < C*(L+1))).mp (hleft.trans_lt hj)
+  rw [div_pow, div_mul_eq_mul_div, div_lt_iff₀ (by positivity)] at he
+  refine le_trans (b := C * r^H * (L+1)) ?_ ?_
+  · apply mul_le_mul_of_nonneg_left _ (by positivity)
+    exact add_le_add (mul_le_of_le_one_left hl hpu) hS
+  · linarith
 
 end Mettapedia.QuantumTheory.YangMills.CenteredDefect

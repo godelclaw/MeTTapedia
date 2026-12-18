@@ -1,3 +1,4 @@
+import Mettapedia.ProbabilityTheory.BoundaryPropagation
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonCouplingOrder
 import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 import Mathlib.MeasureTheory.Integral.Pi
@@ -287,6 +288,95 @@ theorem any_tail (H : History ι) (S : Finset ι) {U : Set (ι → SU2)}
   unfold f
   rw [integral_finsetSum _ hg']
   simp [normalized, a, mul_comm]
+
+theorem discrepancy_tail (H : History ι) (D : Finset ι) {β : ℝ} (hβ : 0 ≤ β) (t : ℝ)
+    (hp : ∀ i ∈ D, ∀ u, 2*β ≤ H.precision i u) {U : Set (ι → SU2)} (hU : MeasurableSet U)
+    (hs : ∀ u ∈ U, ¬∀ i ∈ D, square (H.mean i u) (u i) ≤ t^2) :
+    (∫ u in U, H.density u ∂haar ι) ≤ #D * Real.exp (3/2 * Real.log 2 - β*t^2/2) := by
+  apply H.any_tail D hU
+  intro u hu
+  have hh := hs u hu
+  push Not at hh
+  obtain ⟨i,hi,he⟩ := hh
+  refine ⟨i,hi,?_⟩
+  linarith [mul_le_mul (hp i hi u) he.le (sq_nonneg t)
+    ((show 0 ≤ 2*β by positivity).trans (hp i hi u))]
+
+section
+
+open Mettapedia.ProbabilityTheory.BoundaryPropagation
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (G : X → History ι) (out : X × (ι → SU2) → Y)
+    (hq : ∀ i, Measurable (fun p : X × (ι → SU2) => (G p.1).mean i p.2))
+    (hs : ∀ i, Measurable (fun p : X × (ι → SU2) => (G p.1).precision i p.2))
+    (ho : Measurable out)
+
+/-- A full group of steps, retaining the actual predicted means and
+precisions at every draw. -/
+def draw : Draw X Y (haar ι) where
+  weight p := (G p.1).density p.2
+  out := out
+  density := by
+    change Measurable (fun p : X × (ι → SU2) => ∏ i, (G p.1).factor i p.2)
+    apply Finset.measurable_prod
+    intro i _
+    exact continuous_rho.measurable.comp
+      (((hs i).prodMk (hq i)).prodMk ((measurable_pi_apply i).comp measurable_snd))
+  endpoint := ho
+  nonneg p := ((G p.1).density_pos p.2).le
+  one x := (G x).normalized
+
+def rotate (a b u : ι → SU2) : ι → SU2 := fun i => a i * u i * (b i)⁻¹
+
+/-- Two-sided changes of frame at every link carry invariant terminal
+tests to invariant initial tests. -/
+theorem draw_respects (R : X → X → Prop) (S : Y → Y → Prop)
+    (h : ∀ x y, R x y → ∃ a b : ι → SU2, ∀ u,
+      S (out (x,u)) (out (y,rotate a b u)) ∧ ∀ i,
+        (G y).mean i (rotate a b u) = frame (a i) (b i) ((G x).mean i u) ∧
+        (G y).precision i (rotate a b u) = (G x).precision i u) :
+    (draw G out hq hs ho).Respects R S := by
+  apply Draw.respects_of_map
+  intro x y he
+  obtain ⟨a,b,hu⟩ := h x y he
+  refine ⟨rotate a b, ?_, fun u => ⟨?_,(hu u).1⟩⟩
+  · exact measurePreserving_pi (fun _ : ι => (volume : Measure SU2))
+      (fun _ : ι => volume)
+      (fun i => (measurePreserving_mul_right volume (b i)⁻¹).comp
+        (measurePreserving_mul_left volume (a i)))
+  · change (∏ i, (G y).factor i (rotate a b u)) = ∏ i, (G x).factor i u
+    refine prod_congr rfl fun i _ => ?_
+    rw [factor, (hu u).2 i |>.1, (hu u).2 i |>.2]
+    exact rho_frame _ _ _ _ _
+
+/-- Only the deterministic effect of small discrepancies is needed to
+check propagation. The success fraction is uniform in the starting point. -/
+theorem draw_preserves (U : Set X) (V : Set Y) (D : Finset ι) {β t : ℝ} (hβ : 0 ≤ β)
+    (hp : ∀ x ∈ U, ∀ i ∈ D, ∀ u, 2*β ≤ (G x).precision i u)
+    (hstep : ∀ x ∈ U, ∀ u, (∀ i ∈ D, square ((G x).mean i u) (u i) ≤ t^2) →
+      out (x,u) ∈ V) :
+    (draw G out hq hs ho).Preserves U V
+      (1 - #D * Real.exp (3/2 * Real.log 2 - β*t^2/2)) := by
+  intro x hx
+  let S : Set (ι → SU2) := {u | ∀ i ∈ D, square ((G x).mean i u) (u i) ≤ t^2}
+  have hm : MeasurableSet S := by
+    simp only [S, Set.ofPred_forall]
+    refine MeasurableSet.iInter fun i => MeasurableSet.iInter fun hi => ?_
+    exact measurableSet_le (show Continuous (fun u : ι → SU2 =>
+      square ((G x).mean i u) (u i)) by unfold square pairing; fun_prop).measurable
+      measurable_const
+  refine ⟨S,hm,?_,hstep x hx⟩
+  have hh : (∫ u in Sᶜ, (G x).density u ∂haar ι) ≤
+      #D * Real.exp (3/2 * Real.log 2 - β*t^2/2) := by
+    exact (G x).discrepancy_tail D hβ t (hp x hx) hm.compl (fun _ hu => hu)
+  have he := integral_add_compl hm
+    (integrable_continuous_fun (haar ι) (G x).density.continuous)
+  rw [(G x).normalized] at he
+  change _ ≤ ∫ u in S, (G x).density u ∂haar ι
+  linarith
+
+end
 
 end History
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonForwardNoise
