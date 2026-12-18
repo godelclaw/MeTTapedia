@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.Algorithms.Retrieval.BatchedQueryMerge
 public import Mettapedia.Machines.Resources.CappedAdmission
+public import Mettapedia.Machines.Resources.KeptDerivations
 public import Mettapedia.Languages.GuardedAtomRule
 public import Mettapedia.Languages.MeTTa.PrimeComparisons.StudyBuild
 public import Mettapedia.Languages.FiniteChoice
