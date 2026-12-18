@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Tactic
+public import Mettapedia.Machines.Order.RentOrBuy
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -29,7 +29,8 @@ future (`patient_le_two_mul_best`, `patient_total`), and two cannot be improved
 for this rule (`patient_two_sharp`). Where reading a fact again is two
 hundred times cheaper than deriving it, the rule holds it for two hundred steps
 without use. This is the rent-or-buy argument of Karlin,
-Manasse, Rudolph and Sleator (*Competitive snoopy caching*, 1988).
+Manasse, Rudolph and Sleator (*Competitive snoopy caching*, 1988), as it stands
+in `Machines.Order.RentOrBuy`, with the rent paid by the step.
 
 **What can be reached.** Let one step allow `b` derivations. Keeping for `t`
 steps reaches exactly what a single thought of `t * b` derivations reaches
@@ -184,23 +185,23 @@ and `g` the number of steps until it is next used. -/
 
 section Patience
 
+open Order.RentOrBuy
+
 /-- The cheaper of holding a fact until its next use and deriving it again. -/
-def best (w r g : ℕ) : ℕ := min (r * g) w
+abbrev best (w r g : ℕ) : ℕ := opt (r * g) w
 
 /-- Hold a fact for at most `T` steps without use, then let it go. -/
-def patient (w r T g : ℕ) : ℕ := if g ≤ T then r * g else r * T + w
+abbrev patient (w r T g : ℕ) : ℕ := breakEven (r * g) (r * T) w
 
 /-- Waiting `w / r` steps costs at most twice the best choice. -/
 theorem patient_le_two_mul_best (w r g : ℕ) (costs : 0 < r) :
     patient w r (w / r) g ≤ 2 * best w r g := by
+  refine le_trans ?_ (breakEven_le_two_opt (r * g) w)
   have low : r * (w / r) ≤ w := Nat.mul_div_le w r
-  have high : w < r * (w / r + 1) := Nat.lt_mul_div_succ w costs
-  unfold patient best
-  split_ifs with soon
-  · have : r * g ≤ w := (Nat.mul_le_mul_left r soon).trans low
-    rw [min_eq_left this]; omega
-  · have : w ≤ r * g := high.le.trans (Nat.mul_le_mul_left r (by omega))
-    rw [min_eq_right this]; omega
+  have same : r * g ≤ r * (w / r) ↔ r * g ≤ w := by
+    rw [Nat.mul_le_mul_left_iff costs, Nat.le_div_iff_mul_le costs, Nat.mul_comm]
+  simp only [patient, breakEven, same]
+  split_ifs <;> omega
 
 /-- The same over a whole history of uses, with the gaps between them. -/
 theorem patient_total (w r : ℕ) (costs : 0 < r) (gaps : List ℕ) :
@@ -216,9 +217,8 @@ theorem patient_total (w r : ℕ) (costs : 0 < r) (gaps : List ℕ) :
 theorem patient_two_sharp (r k : ℕ) (costs : 0 < r) :
     patient (r * k) r (r * k / r) (k + 1) = 2 * best (r * k) r (k + 1) := by
   have : r * k / r = k := Nat.mul_div_cancel_left k costs
-  have bigger : r * k ≤ r * (k + 1) := Nat.mul_le_mul_left r (Nat.le_succ k)
-  simp only [patient, best, this, min_eq_right bigger]
-  simp only [show ¬ k + 1 ≤ k by omega, ite_false]; ring
+  have more : r * k < r * (k + 1) := Nat.mul_lt_mul_of_pos_left (Nat.lt_succ_self k) costs
+  rw [patient, best, this, breakEven, opt, ite_eq_right (not_le.mpr more), min_eq_right more.le, two_mul]
 
 /-- Holding every fact for ever exceeds the best choice by any factor. -/
 theorem always_unbounded (w r m : ℕ) (costs : 0 < r) (worth : 0 < w) :
