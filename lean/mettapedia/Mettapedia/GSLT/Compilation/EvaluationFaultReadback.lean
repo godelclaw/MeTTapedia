@@ -1,4 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LinearCongruence
+
+public import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+import all Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # Terminal outcomes of a qualified evaluator
 
@@ -7,10 +12,14 @@ terminal precisely when its redex has no contraction. The latter reports
 the entire plugged guest term. A blocked traversal cannot arise from an
 invariant loaded state because each reachable scan has a represented move.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep Report sourceReport sourceResult_eq)
@@ -162,6 +171,20 @@ theorem reachable_report (decode : Pattern → Option Pattern)
     have valid := preserves_path run good path
     refine ⟨view.wire q,(run.reaches_iff good _).mpr ⟨q,path,valid,rfl⟩,?_⟩
     exact (terminal_reading run decode reads q valid r).mpr observed
+
+/-- Both the path and the absence of an outgoing transition require
+agreement with the scoped reading. -/
+theorem reachable_report_schematic (check : ReferenceStep.LinearCongruence.enabled l)
+    (decode : Pattern → Option Pattern)
+    (reads : ∀ q : Node m, decode (view.wire q) = some (Node.readback m q))
+    (start : Pattern) (good : run.Invariant (initial m start)) (r : Report) :
+    (∃ w, Relation.ReflTransGen (ReferenceStep.Step targetEnv l) (load layout sort start) w ∧
+      terminalAt layout sort decode (ReferenceStep.Step targetEnv l) w r) ↔
+    ∃ t, Relation.ReflTransGen (SourceStep env m.language m.spec) start t ∧ sourceReport env m.language m.spec t = some r := by
+  rw [← ReferenceStep.LinearCongruence.steps_eq targetEnv check]
+  exact reachable_report run decode reads start good r
+
+#print axioms reachable_report_schematic
 
 /-- A state on an infinite path remains active there even when a sibling
 branch has a terminal report. -/

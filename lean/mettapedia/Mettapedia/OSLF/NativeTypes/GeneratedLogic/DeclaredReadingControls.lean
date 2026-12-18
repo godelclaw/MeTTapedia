@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModuloControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.DeclaredReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModuloControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModuloControls
 /-!
 # Controls: set languages under three declared readings
 
@@ -52,6 +57,9 @@ asked at `{A}`:
 | keep | saturated, `{A, A}` | `{A}`, written `{A, A}` again: no derivation ends | no |
 | either | `{A, A}` among its presentations | `{A}`, which steps by `{y} ⇒ C` | yes |
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,6 +135,8 @@ theorem memberSteps_modulo : ModuloSetLanguage RelationEnv.empty memberSteps hfR
         subst inside
         exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
+  service := .empty
+  sites := by decide +kernel
   byCapture := SetReadings.memberSteps_language.byCapture
   leftByCapture := SetReadings.memberSteps_language.leftByCapture
 

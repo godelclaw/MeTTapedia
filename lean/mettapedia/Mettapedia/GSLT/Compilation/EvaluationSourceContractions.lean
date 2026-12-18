@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSourceTraversal
+public import Mettapedia.GSLT.Compilation.EvaluationApplications
 
 /-! # Exact raw contraction rows from a source presentation
 
@@ -7,6 +10,9 @@ must occur among the source rule's candidate sorts. Erasing duplicate sorts
 installs one wrapper at that sort. Duplicate guest rules remain distinct
 occurrences, in source order. The proof also excludes outgoing final rows.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -144,24 +150,27 @@ theorem contraction_candidates {l : LanguageDef} {s : Spec} {c : Code} (em : emi
   exact wrapped_at heads inLang ri.1 (List.fst_mem_of_mem_zipIdx inside) ri.2
 
 /-- Source syntax for ordinary heterogeneous operands and direct, directional
-contractions. An arbitrary right side is checked by the existing guest sort
-theory; these inventory statements concern which physical rows are emitted. -/
+contractions. This literal inventory concerns constructor terms with no
+pending formal applications. The higher-order reader resolves those before
+it presents a tree to a consumer of this fragment. -/
 structure OrdinarySource (l : LanguageDef) : Prop where
   ordinary : ∀ g ∈ l.terms, SortedExecution.ordinaryParams g = true ∧ LanguageDef.WellSorted.usesBareCollection? g = false
   headed : ∀ r ∈ l.rewrites, ∃ g ∈ l.terms, ∃ args, r.left = .apply g.label args
   direct : ∀ r ∈ l.rewrites, r.premises = [] ∧ r.bindings = none ∧ binderFree r.left = true
+  scopes : ResolvedSource l
 
 private theorem readable (n : Layout) (r : RewriteRule) (i : Nat) (sort : String)
     (prem : r.premises = []) (plain : r.bindings = none) (free : binderFree r.left = true) :
     ScopedContraction.reads n r i sort = true := by
-  have capture (q : RewriteRule) (h : q.bindings = none) (f : binderFree q.left = true) :
-      Uniform.StepPremises.captureCompatible q = true := by
-    simp [Uniform.StepPremises.captureCompatible,Uniform.DirectLeftMatching.admits,readsByCapture,h,leftByCapture_of_binderFree h f]
+  have capture (q : RewriteRule) (h : q.bindings = none) (p : q.premises = []) (f : binderFree q.left = true) :
+      (Uniform.StepPremises.captureCompatible q && readsByCapture q) = true := by
+    simp [Uniform.StepPremises.captureCompatible,Uniform.DirectLeftMatching.admits,readsByCapture,h,leftByCapture_of_binderFree h f,
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_premiseFree p f]
   let q := contractionRule n r i sort (n.wrapperName r)
   have noBind : q.bindings = none := by simp [q,contractionRule,wrapRule,plain]
   have noLambda : binderFree q.left = true := by simp [q,contractionRule,wrapRule,binderFree,binderFreeList,free]
-  exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨List.isEmpty_iff.mpr prem,capture r plain free⟩,
-    capture q noBind noLambda⟩
+  exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨List.isEmpty_iff.mpr prem,capture r plain prem free⟩,
+    capture q noBind prem noLambda⟩
 
 private theorem table {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false = .ok c)
     (src : OrdinarySource l) {g : GrammarRule} (inLang : g ∈ l.terms) :

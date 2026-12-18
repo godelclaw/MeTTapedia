@@ -15,7 +15,11 @@ Main exports: tokenize, tokenizeSExpr, parseFloat?, parseAtomToken, parseTokens,
 Open obligations: float literals are IEEE 64-bit doubles, so values like `0.1` carry the usual binary
   rounding.
 -/
-import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+module
+
+public import Mettapedia.Languages.MeTTa.PLeaTTa.Source.Atom
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PLeaTTa.Source.Runtime
 open Mettapedia.Languages.MeTTa.PLeaTTa.Source
@@ -186,6 +190,30 @@ def parseTokens : List (List Atom) → List String → Except String (List Atom)
   | top :: more, tok :: rest =>
       parseTokens ((parseTokenAt rest.length tok :: top) :: more) rest
   | [], _ :: _ => Except.error "unexpected token at top level"
+
+/-- Count the remaining tokens once for the stream. Each recursive step
+consumes one token, so the predecessor is the position used by
+`parseTokenAt`, including for each anonymous variable. -/
+def parseTokensRemaining : Nat → List (List Atom) → List String → Except String (List Atom)
+  | _, [top], [] => .ok top.reverse
+  | _, _, [] => .error "unterminated expression"
+  | n, stack, "(" :: rest => parseTokensRemaining (n-1) ([] :: stack) rest
+  | n, inner :: outer :: more, ")" :: rest =>
+      parseTokensRemaining (n-1) ((Atom.expr inner.reverse :: outer) :: more) rest
+  | _, _, ")" :: _ => .error "unexpected )"
+  | n, top :: more, tok :: rest =>
+      parseTokensRemaining (n-1) ((parseTokenAt (n-1) tok :: top) :: more) rest
+  | _, [], _ :: _ => .error "unexpected token at top level"
+
+def parseTokensLinear (stack : List (List Atom)) (tokens : List String) : Except String (List Atom) :=
+  parseTokensRemaining tokens.length stack tokens
+
+/-- Equality at every initial stack, including unsuccessful parses. -/
+@[csimp] theorem parseTokens_eq_linear : parseTokens = parseTokensLinear := by
+  funext stack tokens
+  unfold parseTokensLinear
+  induction stack,tokens using parseTokens.induct <;>
+    simp_all [parseTokens,parseTokensRemaining]
 
 /-- Parse a whole program: a sequence of top-level atoms. -/
 def parseProgram (s : String) : Except String (List Atom) := do

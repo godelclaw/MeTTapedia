@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ClosedExploration
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
 
 /-!
 # Context labels: the steps of a term placed in a context
@@ -26,6 +28,9 @@ labelled transitions of reactive systems, whose labels are what the environment 
   (`equationFreeSuccessors`), and with sorted bags (`BagForms.congruentOn`, `bagSuccessors`), so context-labelled
   modalities are decided at the front door (`modalDecider`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -669,7 +674,7 @@ theorem BagForms.congruentOn (noEquations : language.equations = [])
 variable (fuel : ℕ) in
 /-- **The successors of a language with sorted bags**, context labels included. -/
 def bagSuccessors (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true) :
+    (guarded : language.rewrites.all BagForms.guardedRule = true) :
     Successors relEnv language .syntax :=
   canonicalSuccessors fuel List.singleton (BagForms.canonical noEquations noAlgebra)
     (BagForms.coherent noEquations noAlgebra guarded fuel) (BagForms.congruentOn noEquations noAlgebra)

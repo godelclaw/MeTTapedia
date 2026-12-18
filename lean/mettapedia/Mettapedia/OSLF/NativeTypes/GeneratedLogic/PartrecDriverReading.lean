@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
-import Mettapedia.OSLF.Framework.GeneralCanonicalAgreementControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Partrec.Driver
+public import Mettapedia.OSLF.Framework.GeneralCanonicalAgreementControls
 
 /-!
 # The partial-recursive machine, read at the front door
@@ -14,6 +16,9 @@ faithfully in its reference structure:
   machine through the local profile;
 - **the machine's own driver** (`driverReading`), whose constructor tests are those of the configuration category.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -39,6 +44,15 @@ theorem profile : FirstOrderProfile partrecMachine provider :=
 theorem aligned : ReferenceStep.ReferenceProfile partrecMachine := by
   have checked : partrecMachine.rewrites.all ReferenceStep.ruleAligned = true := by decide +kernel
   exact fun rule member => List.all_eq_true.mp checked rule member
+
+theorem calls : AlignedCalls RelationEnv.empty partrecMachine := by
+  apply ReferenceStep.LocalReading.direct aligned
+  intro r m
+  have checked : partrecMachine.rewrites.all (fun r =>
+      r.premises.isEmpty && r.bindings.isNone && Match.binderFree r.left) = true := by decide +kernel
+  have yes := List.all_eq_true.mp checked r m
+  simp only [Bool.and_eq_true, List.isEmpty_iff, Option.isNone_iff_eq_none] at yes
+  exact ⟨yes.1.1,.inl ⟨yes.1.2,ReferenceStep.keepsCaptures_of_binderFree yes.2 _⟩⟩
 
 theorem declarations_represented : ∀ rule ∈ partrecMachine.terms, RepresentedDeclaration rule := by
   have checked : partrecMachine.terms.all isRepresentedDeclaration = true := by decide +kernel
@@ -102,13 +116,13 @@ theorem generated_maskAdmits : MaskAdmits generated mask :=
 
 /-- **The local driver of the machine, read faithfully.** -/
 def localReading :=
-  reading profile aligned RelationEnv.empty (ReadsProvider.empty _) generated samePlan (.base "Cfg") foundation
+  reading profile aligned RelationEnv.empty (ReadsProvider.empty _) calls generated samePlan (.base "Cfg") foundation
     equationFree generic mask generated_maskAdmits (by decide)
 
 theorem localReading_covered :
     ∀ name leaf, (Mettapedia.OSLF.NativeTypes.Instances.Local.Driver.driver generated [] (.base "Cfg") foundation
       equationFree generic mask).lookup name = some leaf → localReading.covers leaf :=
-  lookup_covered profile aligned RelationEnv.empty (ReadsProvider.empty _) generated samePlan (.base "Cfg") foundation
+  lookup_covered profile aligned RelationEnv.empty (ReadsProvider.empty _) calls generated samePlan (.base "Cfg") foundation
     equationFree generic mask generated_maskAdmits (by decide)
     (represented_of_language (snapshot_language_of_plan samePlan))
 
@@ -133,7 +147,7 @@ def driverReading (configuration : Configuration)
   structure_ := referenceStructure RelationEnv.empty partrecMachine
   region := Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend.Source []
   steps source inside target :=
-    rootStep_iff_reference profile aligned RelationEnv.empty (ReadsProvider.empty _) (.base "Cfg") inside
+    rootStep_iff_reference profile aligned RelationEnv.empty (ReadsProvider.empty _) calls (.base "Cfg") inside
   closed _ _ _ step := step_target_typed Mettapedia.OSLF.NativeTypes.Instances.Partrec.Backend.plan_equations step
   rendering := (BoundedMorphism.identity _).toSplit
   renders := rfl

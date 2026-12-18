@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootMust
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootMust
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
 
 /-! # Universal eventual observations on the returned Transform move relation
 
@@ -8,12 +10,15 @@ The directional declared-binding backend preserves data. These invariants
 allow an entire all-path observation to be transported through the place-row
 encoding, including the absence of a move at a terminal.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.GSLT.InevitableObservation (Inevitable)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)

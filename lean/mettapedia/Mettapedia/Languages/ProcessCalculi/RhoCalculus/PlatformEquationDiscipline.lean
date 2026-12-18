@@ -1,8 +1,10 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.OSLF.Framework.SortedEquationFrame
-import Mettapedia.OSLF.Framework.SourceGenerator
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.OSLF.Framework.SortedEquationFrame
+public import Mettapedia.OSLF.Framework.SourceGenerator
 
 /-!
 # What the generated equation theory does with an equation's type context
@@ -31,6 +33,9 @@ declares for it.  That is a change to the equation layer rather than to any
 presentation, and it is not made here; what is made here is the evidence that it
 is needed.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -235,7 +240,8 @@ are compositions, unit constants or processes, and none of those is a quote. -/
 theorem derived_not_quoteHeaded {source target : Pattern}
     (derived : DerivedInstance platform source target) :
     ¬ QuoteHeaded source ∧ ¬ QuoteHeaded target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare
+      (algebra_bare_of_check (language := platform) (by decide +kernel)) with
   | bagPerm _ _ _ =>
       exact ⟨by rintro ⟨_, shape⟩; exact Pattern.noConfusion shape,
         by rintro ⟨_, shape⟩; exact Pattern.noConfusion shape⟩

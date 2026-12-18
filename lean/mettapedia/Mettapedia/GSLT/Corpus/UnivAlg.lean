@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+import all Init.Data.Repr
 
 /-!
 # The view of `UnivAlg.module`
@@ -11,6 +15,9 @@ presentation (`univAlg_canonical`).
 
 The kernel checks the quoted language and its inferred relation signatures by evaluating the elaboration equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -45,10 +52,10 @@ private def univAlgRows : LanguageDef :=
   module_language_view% ((withEntry UnivAlg.library UnivAlg.module CheckedViews.rows).toOption)
 
 private theorem univAlgRows_read :
-    (withEntry UnivAlg.library UnivAlg.module CheckedViews.rows).toOption = some univAlgRows := by decide_cbv
+    (withEntry UnivAlg.library UnivAlg.module CheckedViews.rows).toOption = some univAlgRows := by decide +kernel
 
 private theorem univAlgRows_sorted :
-    CheckedViews.inferOutput univAlgRows = some (univAlg,univAlgSignatures) := by decide_cbv
+    CheckedViews.readOutput univAlgRows = some (univAlg,univAlgSignatures) := by decide_cbv
 
 theorem univAlg_loaded : UnivAlg.language.toOption = some univAlg :=
   (CheckedViews.of_rows univAlgRows_read univAlgRows_sorted).1

@@ -1,7 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
-import Mettapedia.GSLT.Compilation.EvaluationFreshGrammarKeys
-import Mettapedia.GSLT.Compilation.EvaluationFreshRuleKeys
-import Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBlockProvenance
+public import Mettapedia.GSLT.Compilation.EvaluationFreshGrammarKeys
+public import Mettapedia.GSLT.Compilation.EvaluationFreshRuleKeys
+public import Mettapedia.GSLT.Compilation.EvaluationInsertionHygiene
+import all Mettapedia.GSLT.Compilation.EvaluationSourceInventory
 
 /-! # Source provenance for the emitted evaluator's public module
 
@@ -9,6 +12,9 @@ The constructor signatures, ordered controls, and contraction wrappers enter
 the public module interpreter in a single fresh theory. Its source value
 retains these blocks, including the actual variables in every rule.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -53,7 +59,7 @@ theorem inserted {l : LanguageDef} {s : Spec} {c : Code} (em : emitFor l s false
     split at eq
     · exact List.mem_map.mpr ⟨g,mem,Option.some.inj eq⟩
     · cases eq
-  have hygiene := InsertionHygiene.resolved_rows em valid plain _ sub
+  have hygiene := Lexical.read_fixed_list _ _ (InsertionHygiene.resolved_rows em valid plain _ sub)
   have names := BlockProvenance.uniqueHeaders_of_names (DeclarationKeys.distinct_type_headers l valid)
     (DeclarationKeys.distinct_term_headers l s valid) (DeclarationKeys.distinct_rewrite_headers l s valid)
   rw [prog,BlockProvenance.read_rows _ _ _ _ _ names,←emitted_rows em,hygiene]

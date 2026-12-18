@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
 
 /-! # Whole-run agreement for nested strict evaluation
 
@@ -8,10 +10,13 @@ licensed stack. For completeness, the existing independent decomposition of
 the plugged term is reached by in-place refocusing. Each chosen contractum
 continues in that same stack. The sole extra final move publishes the root value.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern TypeExpr)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)

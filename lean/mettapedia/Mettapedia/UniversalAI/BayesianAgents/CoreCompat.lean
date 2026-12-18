@@ -1,4 +1,8 @@
-import Mettapedia.UniversalAI.BayesianAgents
+module
+
+public import Mettapedia.UniversalAI.BayesianAgents
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents
 

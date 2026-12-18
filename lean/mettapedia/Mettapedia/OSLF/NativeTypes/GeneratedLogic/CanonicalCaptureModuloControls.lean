@@ -1,6 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureModulo
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureControls
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
 /-!
 # Controls: premises of every shape, modulo the set laws at every boundary
 
@@ -30,6 +36,9 @@ without bound, so these are listed by one table of the region reached from the a
   `{x, ...rest} ⇒ x if every y in rest steps`. At `{A, {B}}` the rest `{{B}}` steps, so `A` is reached
   (`allStep_reaches`); `{B}` is not (`allStep_not_B`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -92,6 +101,8 @@ theorem twice_modulo : ModuloSetLanguage RelationEnv.empty twice hfRule [2] true
         subst inside
         exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
+  service := .empty
+  sites := by decide +kernel
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -140,6 +151,8 @@ theorem drain_modulo : ModuloSetLanguage RelationEnv.empty drain hfRule [2] true
       subst inside
       exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
+  service := .empty
+  sites := by decide +kernel
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -183,6 +196,8 @@ theorem scopedDrain_modulo : ModuloSetLanguage RelationEnv.empty scopedDrain hfR
       subst inside
       exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
+  service := .empty
+  sites := by decide +kernel
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -250,6 +265,14 @@ theorem guarded_modulo : ModuloSetLanguage smallEnv guarded hfRule [2] true wher
       · exact (by decide : substFree (Pattern.fvar "rest") = true)
       · exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_small
+  sites := by decide +kernel
+  service := .echo (by
+    intro rel args tuple served
+    simp only [smallEnv] at served
+    split at served <;> try contradiction
+    split at served <;> try contradiction
+    split at served <;> try contradiction
+    exact List.mem_singleton.mp served)
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -353,6 +376,23 @@ theorem relabelling_modulo : ModuloSetLanguage nextEnv relabelling hfRule [2] tr
     subst inside
     exact (by decide : [Pattern.fvar "x", Pattern.fvar "y"].all BagForms.isMetavariable = true)
   answers := answersAlike_next
+  sites := by decide +kernel
+  service := by
+    intro rel args tuple served u v inside
+    simp only [nextEnv] at served
+    split at served <;> try contradiction
+    split at served <;> try contradiction
+    rename_i atom _ result step
+    rw [List.mem_singleton.mp served] at inside
+    simp only [List.zip_cons_cons,List.zip_nil_left,List.mem_cons,List.mem_nil_iff,or_false] at inside
+    rcases inside with pair | pair
+    · cases pair
+      apply PresentedColumns.Aligned.copy
+      rw [BagForms.sortBags_eq_canon]
+      exact (canon_idempotent _).symm
+    · cases pair
+      unfold nextAtom at step
+      split at step <;> cases step <;> exact PresentedColumns.Aligned.atom _ _
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
@@ -418,6 +458,8 @@ theorem allStep_modulo : ModuloSetLanguage RelationEnv.empty allStep hfRule [2] 
       subst inside
       exact ⟨by decide, ⟨by decide, .var _ _, by decide⟩, fun deep => by cases deep⟩
   answers := answersAlike_empty
+  service := .empty
+  sites := by decide +kernel
   byCapture := List.all_eq_true.mp (by decide +kernel)
   leftByCapture := List.all_eq_true.mp (by decide +kernel)
 

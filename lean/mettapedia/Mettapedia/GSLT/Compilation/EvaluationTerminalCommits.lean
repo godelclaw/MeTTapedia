@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationFaultReadback
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFaultReadback
 
 /-! # Terminal evaluator reports on a physical Transform store
 
@@ -6,11 +8,14 @@ A complete observation may contain zero further commits while internal demand
 firings are still available. A represented typed state has such an observation
 exactly when no transition of the emitted evaluator is possible.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DerivedEvaluator
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting
 open RuleSyntax.Presentation.Schematic (SState)
 open RuleSyntax.Machines (ReadsBag)

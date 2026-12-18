@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
-import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Invertible
+public import Mettapedia.GSLT.LanguageDef.Contexts.Controls.OverObservation
 
 /-!
 # A hosting and exhausting morphism that is not the identity
@@ -14,6 +16,9 @@ neither hosting nor exhausting, and the inclusion into the theory with an
 observing constructor is hosting and not exhausting.  The exchange is the
 positive example beside those two.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -81,17 +86,11 @@ def swapStructural : StructuralMorphism bareValidated bareValidated where
 theorem swap_inverse : Inverse swapStructural swapStructural :=
   ⟨swap_involutive, swap_involutive⟩
 
-/-- The contact theory declares no collection algebra, so the exchange has no
-declared unit to fix. -/
-theorem swap_fixesUnits :
-    EquationSimulation.FixesDeclaredUnits swapStructural.symbols bareValidated.language :=
-  EquationSimulation.fixesDeclaredUnits_of_no_algebra _ (by decide)
-
 theorem swap_preservesEquations : PreservesEquations base swapStructural :=
-  preservesEquations_default swapStructural rfl swap_fixesUnits
+  preservesEquations_transport_default swapStructural rfl
 
 theorem swap_preservesSteps : PreservesSteps base swapStructural :=
-  preservesSteps_default swapStructural rfl swap_fixesUnits
+  preservesSteps_transport_default swapStructural rfl
 
 /-- **The exchange is a morphism of theories.** -/
 def swapMorphism :

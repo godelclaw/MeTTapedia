@@ -1,7 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
-import Mathlib.Data.Multiset.Defs
+module
+
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormSection
+public import Mathlib.Data.Multiset.Defs
 
 /-! The extensional mathematical interface of the declared bag laws. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.BagNormalForm
@@ -49,7 +54,7 @@ theorem equationEquiv_iff_normalForm_eq (laws : BareBagTheory language bag unit)
     (collectionless : collectionFree type = true) :
     EquationEquiv base language left right ↔ normalForm unit left = normalForm unit right := by
   constructor
-  · exact normalForm_eq_of_equationEquiv laws.toBagTheory
+  · exact normalForm_eq_of_equationEquiv laws
   · intro equal
     exact .trans _ _ _ (equationEquiv_normalForm laws base leftAdmissible collectionless)
       (equal ▸ (equationEquiv_normalForm laws base rightAdmissible collectionless).symm)

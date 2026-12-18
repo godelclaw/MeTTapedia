@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalControlSorts
-import Mettapedia.GSLT.Compilation.EvaluationLocalControlRepresentation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalControlSorts
+public import Mettapedia.GSLT.Compilation.EvaluationLocalControlRepresentation
+import all Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
 
 /-! # Total public reading from mixed source constructors and rule declarations
 
@@ -9,6 +13,9 @@ reduction, retaining its open body. The guest rules have explicit source
 position typings and stable representation. All public row checks are
 consequences of these conditions on the source.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -18,9 +25,10 @@ open SourceInventory
 open LanguageDef.ModuleSource
 open LanguageDef.WellSorted (parameterType?)
 open LanguageDef.SchemaSortInference
-open private rawInputFor represented_for from Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
-open private operand continuation from Mettapedia.GSLT.Compilation.EvaluationArrowValue
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open ValueSorts (rawInputFor)
+open private represented_for from Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+open Administration (operand continuation)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 
 /-- Constructor condition independent of the generated rules. -/
 def ReadableConstructor (g : GrammarRule) : Prop :=
@@ -37,6 +45,26 @@ structure ReadableRule (l : LanguageDef) (r : RewriteRule) : Prop where
   roots : ∀ root, .base root ∈ Uniform.WellFormedCheck.ruleSorts l r → root ∈ l.typeNames ∧ SuppliedSorts l r root
   binding : (r.bindings = none ∧ Match.binderFree r.left = true ∧ Match.binderFree r.right = true) ∨
     ∃ d, r.bindings = some d ∧ admittedFor r d = true ∧ dependencySortsDeclared l d = true ∧ r.eraseBinderMetadata = r
+
+theorem LocatedSyntax.unapplied {l : LanguageDef} {p : Pattern}
+    (located : LocatedSyntax l p) (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead) :
+    ContextualApplications.Unapplied p := by
+  induction located with
+  | fvar x => exact .free x
+  | bvar i => exact .bound i
+  | app g decl xs _ ih => exact .app _ _ (regular g decl) ih
+  | lam b _ ih => exact .lam b ih
+  | multi a bs _ ih => exact .group a bs ih
+  | subst _ _ left right => exact .subst left right
+
+theorem readable_scopes {l : LanguageDef}
+    (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
+    (rules : ∀ r ∈ l.rewrites, ReadableRule l r) : SourceInventory.ResolvedSource l := by
+  refine ⟨regular,fun r h => ?_⟩
+  have g := rules r h
+  rcases g.binding with ⟨none,_,_⟩ | ⟨spec,given,proper,_,_⟩
+  · exact .implicit none (g.left.unapplied regular) (g.right.unapplied regular)
+  · exact .declared given proper
 
 theorem premise_free_contraction {l : LanguageDef} (s : Spec) (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (regular : ∀ g ∈ l.terms, g.label ≠ Pattern.evalHead)
@@ -86,7 +114,7 @@ theorem unary_control_shape (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec
   rw [unary_raw_only exit base source field depth selected mem]
   exact represented_for exit s valid source field depth regular
 
-private theorem unary_control_read (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (valid : l.validate = [])
+protected theorem unary_control_read (exit : ValueSorts.Exit) {l : LanguageDef} {s : Spec} (valid : l.validate = [])
     (params : ∀ g ∈ l.terms, ∀ p ∈ g.params, BindingParameter p) (base : BaseSlotsFor l s)
     {g : GrammarRule} (source : g ∈ l.terms) {p : TermParam} (field : g.params = [p]) (depth : slotDepth p = 1)
     (regular : g.label ≠ Pattern.evalHead) (selected : exit.applies s g.label)
@@ -101,6 +129,7 @@ private theorem unary_control_read (exit : ValueSorts.Exit) {l : LanguageDef} {s
   unfold readInstruction? Reader.readRule?
   rw [shape,ValueSorts.infer_emitted_for exit s valid rfl source field arrow]
   exact congrArg Except.toOption read
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (unary_control_read)
 
 theorem simple_control_result {m : Machine} {c : Code} (em : emit m = .ok c)
     (params : ∀ g ∈ m.language.terms, ∀ p ∈ g.params, BindingParameter p) {g : GrammarRule} (source : g ∈ m.language.terms)
@@ -153,6 +182,7 @@ theorem always_reads_mixed {m : Machine} (quiet : ∀ r ∈ m.language.rewrites,
     ∃ c entry, emit m = .ok c ∧ ModuleProgram.read [] c.module_ = .ok entry := by
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
   obtain ⟨c,em,iff⟩ := by_source_component m.admitted.valid empty quiet arity params base located
+    (readable_scopes regular rules)
   have accepted := iff.mpr (And.intro (fun g inside r mem => control_read (m := m) em params inside (regular g inside) (constructors g inside) mem) (by
     rintro ⟨r,idx⟩ inside w member
     have old := List.fst_mem_of_mem_zipIdx inside

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingOrdinaryValidation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingOrdinaryValidation
 
 /-! # Formation of the emitted unary binder and empty-continuation rows
 
@@ -6,6 +8,9 @@ The body register is declared at the abstraction's codomain; the outer
 continuation has its generated sort. The anonymous binder introduces no
 display name and both output registers occur on the matched side.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -14,10 +19,10 @@ open Control.AuthoredEvaluation (Spec Machine)
 open LanguageDef.WellSorted
 open LanguageDef.RewriteValidationCertificate
 open SourceInventory
-open private outer_refs from Mettapedia.GSLT.Compilation.EvaluationBindingWrapperValidation
-open private parameter_names valid_ordered_row from Mettapedia.GSLT.Compilation.EvaluationBindingOrdinaryValidation
-open private ref_head from Mettapedia.GSLT.Compilation.EvaluationTypedFormation
-open private control_member from Mettapedia.GSLT.Compilation.EvaluationBindingValueSorts
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (outer_refs)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource (parameter_names valid_ordered_row)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_head)
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueSorts (control_member)
 
 theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : emit m = .ok c)
     {g : GrammarRule} (source : g ∈ m.language.terms) {p : TermParam} (field : g.params = [p])
@@ -33,7 +38,7 @@ theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : 
   have knownK := continuation_sort_declared m.spec home
   have inParams : p ∈ g.params := field ▸ List.mem_cons_self
   have declared : cod.baseNames ⊆ sig.typeNames := fun v mem =>
-    parameter_declared (s := m.spec) (original_member source) inParams (parameter_names arrow (List.mem_append_right _ mem))
+    parameter_declared (s := m.spec) m.admitted.valid (original_member source) inParams (parameter_names arrow (List.mem_append_right _ mem))
   have codHead : (g.label,1) ∈ constructorSignatures sig :=
     List.mem_map.mpr ⟨g,original_member source,by simp [field]⟩
   have control (h) (inside : h ∈ [n.eval g.category,exit.target n g.category]) : (h,2) ∈ constructorSignatures sig :=
@@ -66,13 +71,13 @@ theorem unary_row_valid (exit : ValueSorts.Exit) {m : Machine} {c : Code} (em : 
   · exact outer_refs (control _ (List.mem_cons_of_mem _ List.mem_cons_self)) inner
   · intro _ empty; cases empty
   · rfl
-  · intro a mem
+  · intro a mem _
     change a ∈ ((LanguageDef.patternFvarNames [] (ValueDeclaration.side (n.eval g.category) g.label x k) ++
       LanguageDef.patternFvarNames [] (ValueDeclaration.side (exit.target n g.category) g.label x k)) ++ []).eraseDups at mem
     simp [ValueDeclaration.side,LanguageDef.patternFvarNames,Pattern.freeFvarNames] at mem
     rcases mem with h | h | h | h <;> subst a <;> assumption
   · intro a mem; cases mem
-  · intro e mem
+  · intro e mem _
     change e ∈ [(k,TypeExpr.base (n.kont g.category)),(x,cod)] at mem
     simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
     rcases mem with rfl | rfl

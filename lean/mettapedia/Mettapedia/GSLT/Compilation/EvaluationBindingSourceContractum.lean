@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceWrapper
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceWrapper
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceContractions
+import all Mettapedia.GSLT.Compilation.EvaluationScopedContraction
 
 /-! # Exact declared contraction under a continuation
 
@@ -8,6 +12,9 @@ occurrence in the generated rule. A continuation with loose indices can
 enlarge the ambient context. Admitted guest declarations give the same
 reduct throughout that enlargement.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 
@@ -195,7 +202,7 @@ theorem emitted_typed_contraction (m : Control.AuthoredEvaluation.Machine) (base
   intro free bound s k out input
   rw [directional_fires_iff _ _ _ _ _ specified admitted quiet direct different]
   exact ⟨fun ⟨t,fire,eq⟩ => ⟨t,fire,reference_preserves typed Engine.RelationEnv.empty input
-    (fire.step _ (List.mem_of_getElem? member)),eq⟩,fun ⟨t,fire,_,eq⟩ => ⟨t,fire,eq⟩⟩
+    ((step_reading typed _ input).mp (fire.step _ (List.mem_of_getElem? member))),eq⟩,fun ⟨t,fire,_,eq⟩ => ⟨t,fire,eq⟩⟩
 
 #print axioms emitted_typed_contraction
 #print axioms directional_reduct

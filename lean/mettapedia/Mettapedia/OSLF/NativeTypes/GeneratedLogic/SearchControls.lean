@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateControls
 
 /-!
 # Controls: asking, with evidence from both sides
@@ -20,10 +22,14 @@ grade: every checked number has a longer code or a higher cost (`twelve_rounds_b
   answer bounds every certificate that would decide it (`growing_bound`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.SearchControls
 
+open Mettapedia.Machines.LevinSearch
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.NativeTypes.Executable.FiniteModelControls

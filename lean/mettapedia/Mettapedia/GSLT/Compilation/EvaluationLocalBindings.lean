@@ -1,5 +1,9 @@
-import Mettapedia.GSLT.Compilation.EvaluationLocalInference
-import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationLocalInference
+import all Mettapedia.GSLT.Compilation.EvaluationLocalInference
+public import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+import all Mettapedia.GSLT.LanguageDef.LogicExtension
 
 /-! # Characterizing the public reader by individual rule occurrences
 
@@ -8,6 +12,9 @@ its sort context and checked binding from one fixed grammar. Successful
 results retain the entire ordered table. An unsuccessful row suffices to
 refuse the whole entry, regardless of its position.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Reader
@@ -15,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL
 open Syntax CoreReduction
 open LanguageDef.ModuleSource
 open private no_queries reads_of_views from Mettapedia.GSLT.Compilation.EvaluationLocalInference
-open private premiseRelationsAdmitted from Mettapedia.GSLT.LanguageDef.LogicExtension
+open Mettapedia.GSLT.LanguageDef.LogicExtension.LogicProgram (premiseRelationsAdmitted)
 
 private theorem toOption_mapM {α β ε : Type} (f : α → Except ε β) (xs : List α) :
     (xs.mapM f).toOption = xs.mapM (fun x => (f x).toOption) := by
@@ -123,6 +130,7 @@ theorem all_read {α β : Type} (f : α → Option β) (xs : List α) :
 /-- At each input position both stages read their own rule. An accepted
 module has the checked row at that same position in its final program. -/
 theorem public_table {src : Module} {l : LanguageDef} (stage : withEntry [] src CheckedViews.rows = .ok l)
+    (resolved : ContextualApplications.language l = .ok l)
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     ((ModuleProgram.read [] src).toOption.map (fun entry => (entry.language,entry.signatures))) =
       (l.rewrites.mapM (readRule? l)).map (fun rs => ({l with «rewrites» := rs},[])) := by
@@ -130,13 +138,14 @@ theorem public_table {src : Module} {l : LanguageDef} (stage : withEntry [] src 
     unfold CheckedViews.views
     rw [←ModuleProgram.read_total [] src]
     cases ModuleProgram.read [] src <;> rfl
-  rw [views,CheckedViews.stages,stage]
+  rw [views,CheckedViews.stages,stage,Except.toOption,Option.bind_some,CheckedViews.ordinary resolved]
   exact table_exact l empty quiet
 
 theorem public_admits {src : Module} {l : LanguageDef} (stage : withEntry [] src CheckedViews.rows = .ok l)
+    (resolved : ContextualApplications.language l = .ok l)
     (empty : l.equations = []) (quiet : ∀ r ∈ l.rewrites, r.premises = []) :
     (ModuleProgram.read [] src).toOption.isSome ↔ ∀ r ∈ l.rewrites, (readRule? l r).isSome := by
-  have agree := congrArg Option.isSome (public_table stage empty quiet)
+  have agree := congrArg Option.isSome (public_table stage resolved empty quiet)
   simp only [Option.isSome_map] at agree
   exact agree ▸ all_read ..
 

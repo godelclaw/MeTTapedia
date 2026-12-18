@@ -1,6 +1,19 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mathlib.Data.List.Sublists
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetReadings
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+import all Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mathlib.Data.List.Sublists
+import all Mathlib.Data.List.Nodup
+import all Init.Data.List.Pairwise
+import all Init.Data.List.Find
+import all Mathlib.Data.List.Dedup
+import all Init.Control.Basic
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all MeTTailCore.MeTTaIL.Syntax
 
 /-!
 # The three readings of ground set rules
@@ -20,6 +33,9 @@ Consequences:
 - consume encodes the other two, by giving back what it takes: keep is consume with each rule giving back all it
   takes, and either is consume with each rule giving back each part of it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -143,8 +159,10 @@ theorem ground_fires {index : ℕ} {rule : RewriteRule} {takes gives : List Stri
       [(rest, .collection .hashSet residual none)] ∈ matchRule rule (.collection .hashSet values none) := by
     rw [matchRule_eq_matchPattern ground.leftByCapture, ground.left]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag)
-  have fired := StepValid.rule (relEnv := relEnv) found matched (by rw [ground.noPremises]; exact .nil _)
-    (ruleReduct?_of_readsByCapture ground.byCapture _)
+  have admitted := (Fixed.included ground.leftByCapture _).subset matched
+  have fired := StepValid.rule (relEnv := relEnv) (witnesses := []) found admitted
+    (by rw [ground.noPremises]; exact .nil _)
+    (CapturedResult.collection_emit ground.right ground.noPremises ground.byCapture residual)
   rw [ground.right] at fired
   simpa only [applyBindingsScoped, restSplice_keeps (by simp : List.find? (·.1 == rest)
       [(rest, Pattern.collection .hashSet residual none)] = some (rest, .collection .hashSet residual none)),
@@ -163,9 +181,11 @@ theorem ground_step {witness : Witness} {values : List Pattern} {target : Patter
     obtain ⟨takes, gives, rest, ground⟩ := rules rule (List.mem_of_getElem? found)
     rw [ground.noPremises] at premises
     cases premises
-    rw [ruleReduct?_of_readsByCapture ground.byCapture, Option.some.injEq] at reduced
-    subst reduced
-    rw [matchRule_eq_matchPattern ground.leftByCapture, ground.left] at matched
+    have obtained := CapturedResult.result ground.byCapture (CapturedResult.empty ground.noPremises) reduced
+    subst target
+    rw [MatchedOccurrences.identical (.inr ground.leftByCapture)
+      (.inr (CapturedResult.collection_linear ground.left)),matchRule_eq_matchPattern ground.leftByCapture,
+      ground.left] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -954,7 +974,9 @@ theorem GroundSetRule.binderFree_left {rule : RewriteRule} {takes gives : List S
 theorem giveBack_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
     (ground : GroundSetRule rule takes gives rest) : GroundSetRule (giveBack rule) takes (gives ++ takes) rest := by
   rw [giveBack_eq ground]
-  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl,
+  exact ⟨ground.left, rfl, ground.noPremises, ground.distinct,
+    readsByCapture_of_binderFree rfl (by simp [captureSites, captureSitesOf, ground.noPremises, binderFree,
+      binderFreeList, ground.binderFree_left]),
     leftByCapture_of_binderFree rfl ground.binderFree_left⟩
 
 theorem keepParts_ground {rule : RewriteRule} {takes gives : List String} {rest : String}
@@ -969,7 +991,9 @@ theorem keepPart_ground {rule : RewriteRule} {takes gives part : List String} {r
     (ground : GroundSetRule rule takes gives rest) :
     GroundSetRule { rule with right := .collection .hashSet ((gives ++ part).map token) (some rest), bindings := none }
       takes (gives ++ part) rest :=
-  ⟨ground.left, rfl, ground.noPremises, ground.distinct, rfl,
+  ⟨ground.left, rfl, ground.noPremises, ground.distinct,
+    readsByCapture_of_binderFree rfl (by simp [captureSites, captureSitesOf, ground.noPremises, binderFree,
+      binderFreeList, ground.binderFree_left]),
     leftByCapture_of_binderFree rfl ground.binderFree_left⟩
 
 theorem giveBack_language (lang : GroundSetLanguage language carrier sort) :

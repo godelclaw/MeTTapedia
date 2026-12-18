@@ -1,9 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
-import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
-import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+public import Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+public import Mettapedia.GSLT.LanguageDef.WellSortedOccurrenceReplacement
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
 
 /-!
 # Equation disciplines of the reference relation
@@ -46,6 +48,9 @@ captures at each occurrence the contextual value of the reference match's bindin
 place and the support of the bindings (`scopedFiring_of_declaredTyping`). Its theory of closed terms is contained in
 the reference equivalence (`equivalent_of_sortedEquationEquiv`), declared equations included.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -260,7 +265,7 @@ inductive DisciplinedEquation (discipline : EquationDiscipline) : Pattern → Pa
   | forward {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
       equation ∈ language.equations → readsOriented equation .forward = true →
       initial ∈ matchPattern equation.left source →
-      PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
+      Fixed.PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
         witnesses final →
       BindingsAdmitted language discipline equation.typeContext final →
       DisciplinedEquation discipline source
@@ -268,7 +273,7 @@ inductive DisciplinedEquation (discipline : EquationDiscipline) : Pattern → Pa
   | reverse {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
       equation ∈ language.equations → readsOriented equation .reverse = true →
       initial ∈ matchPattern equation.right source →
-      PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
+      Fixed.PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
         witnesses final →
       BindingsAdmitted language discipline equation.typeContext final →
       DisciplinedEquation discipline source
@@ -305,7 +310,7 @@ def DisciplinedEquivalent (discipline : EquationDiscipline) : Pattern → Patter
 /-- **The reference relation modulo the equations under a discipline.** -/
 def DisciplinedStepModulo (discipline : EquationDiscipline) (source target : Pattern) : Prop :=
   ∃ redex contractum, DisciplinedEquivalent relEnv language discipline source redex ∧
-    Step relEnv language redex contractum ∧ DisciplinedEquivalent relEnv language discipline contractum target
+    Fixed.Step relEnv language redex contractum ∧ DisciplinedEquivalent relEnv language discipline contractum target
 
 variable {relEnv language}
 
@@ -371,14 +376,14 @@ theorem disciplinedStep_raw_iff {source target : Pattern} :
       exact .inContext context (generator.imp disciplinedEquation_raw_iff.mpr id)
 
 theorem disciplinedEquivalent_raw_iff {source target : Pattern} :
-    DisciplinedEquivalent relEnv language .raw source target ↔ Equivalent relEnv language source target :=
+    DisciplinedEquivalent relEnv language .raw source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun equivalent => Relation.EqvGen.mono (fun _ _ step => disciplinedStep_raw_iff.mp step) _ _ equivalent,
     fun equivalent => Relation.EqvGen.mono (fun _ _ step => disciplinedStep_raw_iff.mpr step) _ _ equivalent⟩
 
 /-- **Every disciplined equivalence is contained in the syntax theory.** -/
 theorem DisciplinedEquivalent.toEquivalent {discipline : EquationDiscipline} {source target : Pattern}
     (equivalent : DisciplinedEquivalent relEnv language discipline source target) :
-    Equivalent relEnv language source target :=
+    OnePass.Equivalent relEnv language source target :=
   disciplinedEquivalent_raw_iff.mp (equivalent.mono (by cases discipline <;> decide))
 
 /-- **In an equation-free language every discipline is equality.** -/
@@ -597,27 +602,46 @@ theorem forall_orientation {property : Orientation → Prop} :
     (∀ orientation, property orientation) ↔ property .forward ∧ property .reverse :=
   ⟨fun all => ⟨all _, all _⟩, fun both orientation => by cases orientation <;> simp [both.1, both.2]⟩
 
-/-- **Equations whose orientations the ordinary matcher reads are aligned rules**: each orientation of an equation
-read by the ordinary matcher, read as a rule, is interpreted alike by the reference relation and by the least
-contextual relation (`ruleAligned`). Unlike `EquationsAligned`, an orientation may lift a matched value across a
-binder. -/
+/-- **Equations whose typed orientations the ordinary matcher reads are aligned rules**: each orientation of an
+equation read by the ordinary matcher that is typed at some scope and type, read as a rule, is interpreted alike by the
+reference relation and by the least contextual relation (`ruleAligned`). An orientation typed nowhere, as one that moves
+a value out from under its capture binders is, has no sorted instance, so its alignment is not asked. Unlike
+`EquationsAligned`, an orientation may lift a matched value across a binder. -/
 def OrientationsAligned (language : LanguageDef) : Prop :=
-  ∀ equation ∈ language.equations, readsRaw equation = true → ∀ orientation,
-    ruleAligned (orientedRule equation orientation) = true
+  ∀ equation ∈ language.equations, readsRaw equation = true → ∀ orientation scope type,
+    Mettapedia.GSLT.LanguageDef.SortedRewriting.RuleTyping language (orientedRule equation orientation) scope type →
+      ruleAligned (orientedRule equation orientation) = true
 
-/-- `OrientationsAligned` is decided equation by equation, in both orientations. -/
-theorem orientationsAligned_iff {language : LanguageDef} :
-    OrientationsAligned language ↔
-      language.equations.all (fun equation => !readsRaw equation ||
-        [Orientation.forward, .reverse].all fun orientation => ruleAligned (orientedRule equation orientation)) =
-        true := by
-  simp only [OrientationsAligned, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', List.mem_cons,
-    List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-  refine forall₂_congr fun equation _ => ?_
-  rw [forall_orientation]
-  cases readsRaw equation <;> simp
+/-- **A decided sufficient condition for `OrientationsAligned`**: each orientation of an equation the ordinary matcher
+reads is aligned, or is premise-free and uses a value under fewer binders than it was captured under, which no typing
+allows (`RuleTyping.keepsCaptures`). -/
+def orientationsAlignedCheck (language : LanguageDef) : Bool :=
+  language.equations.all fun equation => !readsRaw equation ||
+    [Orientation.forward, .reverse].all fun orientation =>
+      ruleAligned (orientedRule equation orientation) ||
+        ((orientedRule equation orientation).premises.isEmpty &&
+          !keepsCaptures (captureSites (orientedRule equation orientation)) (orientedRule equation orientation).right)
 
-instance : DecidablePred OrientationsAligned := fun _ => decidable_of_iff _ orientationsAligned_iff.symm
+/-- The check is sound. -/
+theorem orientationsAligned_of_check {language : LanguageDef} (checked : orientationsAlignedCheck language = true) :
+    OrientationsAligned language := by
+  intro equation member raw orientation scope type typed
+  simp only [orientationsAlignedCheck, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_true,
+    List.isEmpty_iff, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at checked
+  rcases checked equation member with notRaw | both
+  · rw [raw] at notRaw
+    cases notRaw
+  · have pick : ruleAligned (orientedRule equation orientation) = true ∨
+        ((orientedRule equation orientation).premises = [] ∧
+          keepsCaptures (captureSites (orientedRule equation orientation))
+            (orientedRule equation orientation).right = false) := by
+      cases orientation
+      · exact both.1
+      · exact both.2
+    rcases pick with aligned | ⟨quiet, moves⟩
+    · exact aligned
+    · rw [typed.keepsCaptures quiet] at moves
+      cases moves
 
 /-- **Declared equations the reference relation reads as the sorted theory does**: every orientation of an equation
 with binders declaring its binding dependencies has an admitted declaration. -/
@@ -769,7 +793,7 @@ theorem authoredEquation_of_sortedEquationInstance (profile : ReferenceProfile l
   obtain ⟨fuel, instance'⟩ := sorted
   cases instance' with
   | @oriented equation orientation _ _ _ _ final member raw _ matched premises typed _ _ applied =>
-      have ruleIs := aligned equation member raw orientation
+      have ruleIs := aligned equation member raw orientation _ _ typed
       have read := readsOriented_of_ruleTyping raw (ruleAligned_leftByCapture ruleIs) typed
       have instantiated := instantiate_right language final ruleIs
       rw [applied] at instantiated
@@ -815,7 +839,7 @@ theorem equivalent_of_sortedEquationEquiv (profile : ReferenceProfile language)
     (aligned : OrientationsAligned language) (read : DeclaredEquationsRead language)
     {left right : Pattern}
     (equivalent : SortedEquationEquiv (ContextualStep.engineBasePremises relEnv) language left right) :
-    Equivalent relEnv language left right := by
+    OnePass.Equivalent relEnv language left right := by
   induction equivalent with
   | rel _ _ step =>
       obtain ⟨_, step⟩ := step

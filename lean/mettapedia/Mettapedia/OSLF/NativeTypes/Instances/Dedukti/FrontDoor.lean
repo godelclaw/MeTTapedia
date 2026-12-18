@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dedukti.StepScope
-import Mettapedia.GSLT.Dedukti.Evaluator
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+module
+
+public import Mettapedia.GSLT.Dedukti.StepScope
+public import Mettapedia.GSLT.Dedukti.Evaluator
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+public import Mettapedia.OSLF.MeTTaIL.CanonicalCongruence
 
 /-!
 # Theories of the λΠ-calculus modulo at the front door
@@ -21,6 +23,9 @@ terms, through the front door.
   agree with it (`ask_normal_proved`, `ask_normal_refuted`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.Instances.Dedukti
@@ -29,7 +34,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.Match (captureDepth captureDepthList)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleAligned readsByCapture ReferenceProfile extraNotDeeper
-  extraNotDeeperList extraSites premiseAligned captureSites contextualStep_iff_step)
+  extraNotDeeperList extraSites premiseAligned captureSites)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (Covered accepts canonical_iff)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.GSLT.Dedukti
 open Mettapedia.GSLT.Dedukti.Language (dkLanguage fixedRules declaredRule Presents encode step_encode_iff nameRule)
@@ -80,7 +86,10 @@ theorem ruleAligned_of_premises_nil {rule : Mettapedia.OSLF.MeTTaIL.Syntax.Rewri
     (undeclared : rule.bindings = Option.none) (free : Mettapedia.OSLF.MeTTaIL.Match.binderFree rule.left = true) :
     ruleAligned rule = true := by
   have sites : extraSites rule = [] := by simp [extraSites, none]
-  have reads : readsByCapture rule = true := by simp [readsByCapture, undeclared]
+  have reads : readsByCapture rule = true :=
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture_of_binderFree undeclared (by
+      simp [Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSites, Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf,
+        none, Mettapedia.OSLF.MeTTaIL.Match.binderFree, Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, free])
   have plain := Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree undeclared free
   simp only [ruleAligned, reads, none, List.all_nil, sites, extraNotDeeper_nil, plain, Bool.and_true]
 
@@ -145,11 +154,27 @@ abbrev Dk (names : List String) (rules : List DkRule) : NativeStructure Pattern 
 
 variable {theory : Theory} {names : List String} {rules : List DkRule}
 
+/-- Congruence descends through a fixed context. User-supplied equations of
+reduction have no premises and may duplicate their pattern variables. -/
+theorem covered (names : List String) (rules : List DkRule) : Covered (dkLanguage names rules) := by
+  have contexts : fixedRules.all accepts := by decide +kernel
+  intro r m
+  rcases List.mem_append.mp m with fixed | declared
+  · exact .inr (List.all_eq_true.mp contexts r fixed)
+  · obtain ⟨index,bound,rfl⟩ := List.mem_mapIdx.mp declared
+    exact .inl ⟨rfl,rfl⟩
+
+theorem encode_canonical (term : Term) : (encode term).hasCanonicalBinderMetadata := by
+  induction term with
+  | srt sort => cases sort <;> rfl
+  | _ => simp_all [encode, Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList]
+
 /-- **A reference step from an encoding is the encoding of a step of the theory.** -/
 theorem referenceStep_encode_iff (presents : Presents theory rules) {source : Term} {target : Pattern} :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty (dkLanguage names rules) (encode source) target ↔
       ∃ next, target = encode next ∧ DkStep theory source next := by
-  rw [← contextualStep_iff_step RelationEnv.empty _ (profile names rules presents.leftAlgebraic)]
+  rw [← canonical_iff RelationEnv.empty (profile names rules presents.leftAlgebraic)
+    (covered names rules) (encode_canonical source)]
   exact step_encode_iff presents
 
 /-- **A step of the front door's structure from the encoding of a closed term is the encoding of a step of the

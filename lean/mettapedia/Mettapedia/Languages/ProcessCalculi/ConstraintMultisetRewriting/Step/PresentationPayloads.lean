@@ -1,8 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Presentation
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.BindingTrees
-import Mettapedia.GSLT.Parsing.ExactPresentation
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.Presentation
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.BindingTrees
+public import Mettapedia.GSLT.Parsing.ExactPresentation
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCompiler
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCore
+public meta import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Step.PresentationCore
 
 /-! # Canonical payload syntax from the authored transform module
 
@@ -16,6 +20,9 @@ Scope and field-depth conformance are checked against an explicit signature
 and ambient depth. The exact presentation here is the structural AST boundary;
 raw source parsing and operational interpretation remain separate obligations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +41,10 @@ def dataLanguage : LanguageDef :=
 
 set_option maxRecDepth 4096 in
 theorem data_elaborates : elaborateTheory Tcalc.library Tcalc.module ["Syntax"] =
-    .ok dataLanguage := rfl
+    .ok dataLanguage := by
+  have reading : (elaborateTheory Tcalc.library Tcalc.module ["Syntax"]).toOption =
+      some dataLanguage := by decide +kernel
+  cases h : elaborateTheory Tcalc.library Tcalc.module ["Syntax"] <;> simp_all [Except.toOption]
 
 def binding : LanguageDefSyntaxCompiler.Binding where
   literalRef token := some token

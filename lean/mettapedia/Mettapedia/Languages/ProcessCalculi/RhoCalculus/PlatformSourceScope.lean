@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Framework.SourceGenerator
-import Mettapedia.OSLF.Framework.ScopeComparison
-import Mettapedia.OSLF.Framework.SortedEquationFrame
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
+module
+
+public import Mettapedia.OSLF.Framework.SourceGenerator
+public import Mettapedia.OSLF.Framework.ScopeComparison
+public import Mettapedia.OSLF.Framework.SortedEquationFrame
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquationDiscipline
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformEquations
 
 /-!
 # The source's generator on the platform presentation
@@ -25,6 +27,9 @@ its base case: a part is a one-element composition and a composition is not an
 application, so the recursive disjunct is unreachable there.  The singleton law
 is the only thing that changes hands between the two readings.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -380,7 +385,7 @@ theorem sorted_singleton {element : Pattern}
     (langSortedGSLTUsing relEnv platform).Equiv
       (.collection .hashBag [element] none) element :=
   sortedDerivedInstance_equivalent
-    (SortedDerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl rfl typed)
+    (SortedDerivedInstance.singleton (parDeclaration_isAlgebra [2]) rfl typed)
     (HasType.collectionConstructor (parDeclaration_mem [2]) rfl (.cons typed (.nil _ _)))
 
 /-- **The singleton law, in the disciplined theory**, at every link of the

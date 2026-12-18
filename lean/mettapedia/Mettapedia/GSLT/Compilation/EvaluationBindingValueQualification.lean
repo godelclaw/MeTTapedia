@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueCore
-import Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueCore
+public import Mettapedia.GSLT.Compilation.EvaluationBindingValueInventory
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadRepresentation
 
 /-! # Binding installation from the guest signature
 
@@ -9,6 +13,9 @@ evidence required by the named-row reader follows from the generated
 signature. Its proof works on the grammar actually passed to installation
 after sort inference.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -50,7 +57,7 @@ theorem install_for (exit : ValueSorts.Exit) {l target : LanguageDef} (s : Spec)
   have domainDeclared (v : String) (hv : v ∈ dom.baseNames) : v ∈ grammar.typeNames := by
     change v ∈ target.types.map TypeDecl.name
     rw [types]
-    exact parameter_declared (s := s) (original_member original) here (domain_names (params _ original _ here) arrow hv)
+    exact parameter_declared (s := s) valid (original_member original) here (domain_names (params _ original _ here) arrow hv)
   have readL := ValueSorts.control_lookup_for exit s valid ts decl (h := n.eval g.category) List.mem_cons_self
   have readR := ValueSorts.control_lookup_for exit s valid ts decl (h := exit.target n g.category) (List.mem_cons_of_mem _ List.mem_cons_self)
   have readG := guest_lookup s valid ts original

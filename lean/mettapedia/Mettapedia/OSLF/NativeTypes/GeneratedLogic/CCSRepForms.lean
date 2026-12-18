@@ -1,8 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
-import Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+module
+
+public import Mettapedia.OSLF.MeTTaIL.RigidSorts
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+public import Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationObjects
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
 
 /-!
 # Canonical forms for CCS with replication
@@ -23,6 +26,9 @@ the name sort):
   (`ReplicatedSteps.presented`). Every presentation is a process with that canonical form.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRepForms
@@ -40,7 +46,7 @@ open Mettapedia.Languages.ProcessCalculi.CCS.Replicated (ccsRepCalc ccsRepBlock 
 open Mettapedia.Languages.ProcessCalculi.CCS.Blocks (ccsBlock)
 open Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps (typed_of_raw)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (BaseContext SortedEquiv ProcEquiv canonR canonR_sound
-  canonR_complete metadata_of_typed equationStep_iff_replication restrictionsBind_of_typed isObject_canonR
+  canonR_complete equationStep_iff_replication restrictionsBind_of_typed isObject_canonR
   replicationPresentations replicationPresentations_admitted ObjectChain objectChain_of_equationEquiv)
 
 /-- **The reading of CCS with replication**: the typed reading, each law between two object terms of one sort whose
@@ -54,9 +60,10 @@ theorem names_context : BaseContext names [] :=
   ⟨fun _ _ found => ⟨"Name", by simpa [names, EquationReading.nameContext] using found.symm⟩,
     fun _ member => by simp at member⟩
 
-/-- **Object processes with no free bound variable**, their free variables names. -/
+/-- **Object processes with no free bound variable**, their free variables names. Typing reads no binder display
+name, and neither does the domain. -/
 def domain (term : Pattern) : Bool :=
-  Mettapedia.GSLT.LanguageDef.WellSorted.checkOpenPatternWellSorted ccsRepCalc names [] (.base "Proc") term
+  checkHasType ccsRepCalc names [] term (.base "Proc") && isObjectPattern term && checkScopeSafeAt 0 term
 
 /-- **The canonical form**: the canonical form with replication on the domain, the term itself elsewhere. -/
 def canon (term : Pattern) : Pattern :=
@@ -68,16 +75,13 @@ def presentations (state : Pattern) : List Pattern := replicationPresentations c
 
 theorem typed_of_domain {term : Pattern} (admitted : domain term = true) :
     HasType ccsRepCalc names [] term (.base "Proc") ∧ isObjectPattern term = true := by
-  unfold domain at admitted
-  rw [checkOpenPatternWellSorted_eq_true_iff] at admitted
-  exact ⟨admitted.1, admitted.2.2.1⟩
+  simp only [domain, Bool.and_eq_true] at admitted
+  exact ⟨(checkHasType_eq_true_iff admitted.1.2).mp admitted.1.1, admitted.1.2⟩
 
 theorem domain_of_typed {term : Pattern} (typed : HasType ccsRepCalc names [] term (.base "Proc"))
     (object : isObjectPattern term = true) : domain term = true := by
-  unfold domain
-  rw [checkOpenPatternWellSorted_eq_true_iff]
-  exact ⟨typed, (metadata_of_typed (block := ccsBlock) _ typed object).1 ⟨_, rfl⟩, object,
-    by simpa [ScopeSafeAt] using typed.isWellScopedAt⟩
+  simp only [domain, Bool.and_eq_true]
+  exact ⟨⟨(checkHasType_eq_true_iff object).mpr typed, object⟩, by simpa [checkScopeSafeAt] using typed.isWellScopedAt⟩
 
 /-- **A typed object has one sort**: a free name has the name sort, and a constructor makes terms of its own sort. -/
 theorem sort_unique {term : Pattern} {first second : String} (firstTyped : HasType ccsRepCalc names [] term (.base first))
@@ -134,15 +138,27 @@ theorem equationEquiv_of_objectEquivalent {relEnv : RelationEnv} {anyReading : L
 
 theorem profile : ReferenceProfile ccsRepCalc := profile_of_aligned (by decide)
 
-/-- The reference steps of `ccsRepCalc` are the steps of its occurrence specification. -/
-theorem step_iff_raw {source target : Pattern} :
-    (∃ witness, StepValid RelationEnv.empty ccsRepCalc source witness target) ↔ CCSRawStep source target :=
+private theorem rigidChannels : RigidArguments.supported ccsRepCalc ["Name"] := by decide
+
+private theorem fixed_iff_raw {source target : Pattern} :
+    Fixed.Step RelationEnv.empty ccsRepCalc source target ↔ CCSRawStep source target :=
   (contextualStep_iff_step RelationEnv.empty ccsRepCalc profile).symm.trans
     (Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps.step_iff_raw source target)
 
+theorem of_raw {source target : Pattern} (step : CCSRawStep source target) :
+    (∃ witness, StepValid RelationEnv.empty ccsRepCalc source witness target) :=
+  RigidArguments.includedStep profile rigidChannels (fixed_iff_raw.mpr step)
+
+/-- On object processes, the reference steps of `ccsRepCalc` are the steps of its occurrence specification. -/
+theorem step_iff_raw {source target : Pattern} (admitted : domain source = true) :
+    (∃ witness, StepValid RelationEnv.empty ccsRepCalc source witness target) ↔ CCSRawStep source target :=
+  (RigidArguments.step_iff RelationEnv.empty profile rigidChannels
+    (typed_of_domain admitted).1 (typed_of_domain admitted).2).symm.trans fixed_iff_raw
+
 theorem admissible_of_typed {term : Pattern} (typed : HasType ccsRepCalc names [] term (.base "Proc"))
-    (object : isObjectPattern term = true) : Admissible ccsRepCalc names [] (.base "Proc") term :=
-  ⟨typed, (metadata_of_typed (block := ccsBlock) _ typed object).1 ⟨_, rfl⟩, object⟩
+    (canonical : term.hasCanonicalBinderMetadata = true) (object : isObjectPattern term = true) :
+    Admissible ccsRepCalc names [] (.base "Proc") term :=
+  ⟨typed, canonical, object⟩
 
 /-- **The canonical form with replication gives canonical forms** on closed object processes, in the typed
 reading. -/
@@ -157,7 +173,7 @@ theorem canonical : Canonical RelationEnv.empty ccsRepCalc canon domain reading 
   invariant admitted equivalent := (domain_iff_of_equivalent equivalent).mp admitted
   stepsAdmitted {redex witness contractum} admitted _ valid _ := by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
-    have raw := (step_iff_raw (source := redex) (target := contractum)).mp ⟨witness, valid⟩
+    have raw := (step_iff_raw (target := contractum) admitted).mp ⟨witness, valid⟩
     obtain ⟨steppedTyped, steppedObject⟩ := typed_of_raw raw typed object
     exact domain_of_typed steppedTyped steppedObject
   equivalent {term} admitted := by
@@ -207,10 +223,10 @@ theorem coherentPlain (fuel : ℕ) :
     CoherentPlain RelationEnv.empty ccsRepCalc fuel canon domain presentations reading :=
   coherentPlain_of_presented_simulation canonical fun {redex witness contractum} _ admitted valid => by
     obtain ⟨typed, object⟩ := typed_of_domain admitted
-    have raw := step_iff_raw.mp ⟨witness, valid⟩
+    have raw := (step_iff_raw admitted).mp ⟨witness, valid⟩
     obtain ⟨shown, presented, contractum', raw', equivalent⟩ :=
       Mettapedia.Languages.ProcessCalculi.CCS.ReplicatedSteps.presented names_context raw typed object
-    obtain ⟨witness', valid'⟩ := step_iff_raw.mpr raw'
+    obtain ⟨witness', valid'⟩ := of_raw raw'
     obtain ⟨shownTyped, shownObject, -⟩ :=
       replicationPresentations_admitted (block := ccsRepBlock) names_context
         (canonR_sound (block := ccsRepBlock) names_context typed).1 (isObject_canonR (block := ccsRepBlock) object) 2 shown

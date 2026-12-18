@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
-import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.OSLF.MeTTaIL.BinderReading
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionRepresentation
+public import Mettapedia.GSLT.LanguageDef.SortedStepCompleteness
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.BinderReading
 
 /-!
 # The applied spelling of a bare collection
@@ -47,6 +49,9 @@ that types its redexes, where the reference step is the sorted step (`SortedRewr
 reference step is one of the unwrapping (`step_unwrapLanguage`); a rule whose left side applies a bare constructor
 types its redexes vacuously (`ruleTypesRedexes_of_appliesBare`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -536,13 +541,17 @@ theorem unwrapLanguage_flatten (name : String) (value : Value) :
 
 /-- **The language a module value denotes is in the representation of its terms**: eta-long slots, bound names,
 explicit substitutions and the kinds of literals keep it there. -/
-theorem unwrapLanguage_represent (name : String) (value : Value) :
-    unwrapLanguage (represent name value) = represent name value :=
+theorem unwrapLanguage_normalized (l : LanguageDef) :
+    unwrapLanguage (normalizeSyntax (unwrapLanguage l)) = normalizeSyntax (unwrapLanguage l) :=
   CollectionLiteralKinds.unwrapLanguage_rekindLanguage
     (Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution.unwrapLanguage_explicitSubstLanguage
       (Mettapedia.OSLF.MeTTaIL.BinderReading.unwrapLanguage_bindNamesLanguage
         (Mettapedia.OSLF.MeTTaIL.BinderReading.unwrapLanguage_etaLongLanguage
-          (Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage_canonicalGrammar (unwrapLanguage_flatten name value)))))
+          (Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage_canonicalGrammar (unwrapLanguage_unwrapLanguage l)))))
+
+theorem unwrapLanguage_represent (name : String) (value : Value) :
+    unwrapLanguage (represent name value) = represent name value :=
+  unwrapLanguage_normalized (presented name value)
 
 private theorem forall₂_unwrapEquation {language : LanguageDef} {signatures : List LogicRelationDecl}
     {bare : List (String × CollType)} :
@@ -629,8 +638,10 @@ theorem unwrapLanguage_elaborate {library : List (String × Module)} {module : M
           | error failure => simp [entry, applied, bind, Except.bind] at logic
           | ok result =>
               simp only [entry, applied, bind, Except.bind] at logic
-              obtain ⟨sortedTotal,sorted,installed,_⟩ := elaborateValue_ok logic
-              have fixed := unwrapLanguage_inferSorts sorted (unwrapLanguage_represent _ _)
+              obtain ⟨addressed,sortedTotal,_,sorted,installed,_⟩ := elaborateValue_ok logic
+              obtain ⟨basis,represented⟩ := interpreted_source result.1 result.2 addressed
+              rw [represented] at sorted
+              have fixed := unwrapLanguage_inferSorts sorted (unwrapLanguage_normalized basis)
               have rules : sortedTotal.1.rewrites.map (unwrapRule (bareLabels sortedTotal.1)) =
                   sortedTotal.1.rewrites := congrArg LanguageDef.rewrites fixed
               have equations : sortedTotal.1.equations.map (unwrapEquation (bareLabels sortedTotal.1)) =
@@ -653,15 +664,15 @@ theorem matchesParameterRepresentation_unwrap {bare : List (String × CollType)}
   cases parameter with
   | simple => trivial
   | abstractionNamed binder name type =>
-      obtain ⟨body, rfl⟩ :=
+      obtain ⟨_, body, rfl⟩ :=
         (WellSorted.matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
       rw [unwrap_lambda]
-      exact (WellSorted.matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, rfl⟩
+      exact (WellSorted.matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mpr ⟨_, _, rfl⟩
   | multiAbstractionNamed binders name type =>
-      obtain ⟨arity, body, rfl⟩ :=
+      obtain ⟨arity, _, body, rfl⟩ :=
         (WellSorted.matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
       rw [unwrap_multiLambda]
-      exact (WellSorted.matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mpr ⟨_, _, rfl⟩
+      exact (WellSorted.matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mpr ⟨_, _, _, rfl⟩
 
 mutual
   /-- **Unwrapped patterns are typed where the applied spelling is**: a pattern typed in the applied reading of a
@@ -879,8 +890,11 @@ mutual
     | .forAll found elements => .forAll found (sortedForAllAt_unwrapLanguage valid separated independent elements)
     | .congruence step matched merged =>
         .congruence (sortedStepAt_unwrapLanguage valid separated independent step) matched merged
-    | .scopedRoot unscoped step matched merged =>
-        .scopedRoot unscoped (sortedStepAt_unwrapLanguage valid separated independent step) matched merged
+    | .scopedRoot unscoped formed step matched merged =>
+        .scopedRoot unscoped
+          ⟨WellSorted.HasType.of_terms_subset (source := language) (target := unwrapLanguage language)
+            (fun _ inside => inside) formed.1, formed.2⟩
+          (sortedStepAt_unwrapLanguage valid separated independent step) matched merged
 
   theorem sortedForAllAt_unwrapLanguage (valid : language.validate = []) (separated : SpellingSeparated language)
       (independent : ∀ bindings premise,

@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionProgramItems
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionProgramItems
 
 /-! Whole structural program projection agrees in both directions with the
 actual authored rules. Unsupported shapes cannot acquire a successful result.
 This theorem does not interpret literals or grant full Datalog admission. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -22,6 +27,11 @@ def childSource : Pattern := .apply "ProjectItemsInto" [.fvar "items",Reference.
 def premise : Premise := .congruence childSource (.fvar "out")
 
 theorem rule_at : language.rewrites[2]? = some rule := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites rule) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? rule_at)
 theorem rule_left : rule.left = .apply "ProjectProgram" [.apply "dl-src:program" [.fvar "leading",.fvar "items"]] := by
   decide +kernel
 theorem rule_right : rule.right = .fvar "out" := by decide +kernel
@@ -46,18 +56,18 @@ theorem result_instantiated (sites leading items target : Pattern) :
 theorem step (environment : Engine.RelationEnv) (leading items : Pattern) (statements : List Pattern)
     (projected : Reference.itemsInto? items [] = some statements) :
     ReferenceStep.Step environment language (call (source leading items)) (Reference.program statements) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨2,rule,rule_at,initial leading items,?_,extended leading items (Reference.program statements),?_,
     result_instantiated _ _ _ _⟩
   · rw [match_source]
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended leading items (Reference.program statements),?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root]
+    rotate_left
+    · rfl
     refine ⟨Reference.program statements,[("out",Reference.program statements)],?_,by simp [matchPattern],?_⟩
-    · change ReferenceStep.Step environment language
-        (applyBindingsScoped _ (initial leading items) 0 childSource) _
-      rw [child_instantiated,ProgramItems.reference_exact,projected]
+    · rw [child_instantiated,ProgramItems.reference_exact,projected]
       rfl
     · simp [initial,extended,mergeBindings]
 
@@ -65,7 +75,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input) target) :
     Reference.projectProgram? input = some target := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,output⟩ :=
-    (step_candidates_iff environment "ProjectProgram" [input] target).mp stepped
+    (step_candidates_iff environment "ProjectProgram" [input] target (by decide +kernel)).mp stepped
   rw [program_candidates] at candidate
   have same : index = 2 := List.mem_singleton.mp candidate
   subst index
@@ -82,7 +92,9 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff] at child
+  rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ rule_sites_root] at child
+  rotate_left
+  · rfl
   obtain ⟨result,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial leading items) 0 childSource) result at childStep

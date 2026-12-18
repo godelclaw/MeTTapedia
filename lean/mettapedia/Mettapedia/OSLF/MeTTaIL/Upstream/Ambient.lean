@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public meta import Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public meta import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # Upstream MeTTaIL's ambient calculus, as authored
@@ -13,7 +17,7 @@ upstream's text for conformance runs against upstream's own outputs.
 
 Controls:
 
-- every rule and equation reduces and passes the core predicate;
+- the presentation retains the binder labels and the core uses indices;
 - `NewComm` swaps the occurrence arguments of its body, following the binder names;
 - `ScopeExtrusion`'s `x # ...rest` is absorbed: the rest does not depend on `x`;
 - `InNew`'s `x # N` is absorbed: `N` sits outside the binder, so it cannot use `x`;
@@ -21,6 +25,9 @@ Controls:
 - `NewCong`'s premise is a step under one `Name` binder;
 - negative: a body that names a binder outside its scope is refused.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,6 +81,12 @@ def reduced : LanguageDef :=
 
 #guard language.toCore.toOption.isSome
 #guard CoreReduction.isCore reduced
+#guard reduced.equations[0]?.any fun eq => eq.left == eq.right
+#guard (CoreReduction.present language).toOption.any fun named => named.equations[0]?.any fun eq =>
+  match eq.left, eq.right with
+  | .apply "PNew" [.lambda (some "x") (.apply "PNew" [.lambda (some "y") _])],
+      .apply "PNew" [.lambda (some "y") (.apply "PNew" [.lambda (some "x") _])] => true
+  | _, _ => false
 
 -- `NewComm`: the body's arguments follow the binder names across the swap.
 #guard (reduced.equations[0]?.bind (·.bindings)).map (·.occurrences.map (·.arguments)) ==

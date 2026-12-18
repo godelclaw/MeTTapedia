@@ -1,12 +1,18 @@
-import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRealizationMust
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+import all Mettapedia.GSLT.Compilation.EvaluationRootMust
 
 /-! # Universal value queries for checked typed evaluator profiles -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.InevitableObservation (Inevitable)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (SourceStep)

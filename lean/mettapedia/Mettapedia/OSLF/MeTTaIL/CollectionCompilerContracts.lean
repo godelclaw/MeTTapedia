@@ -1,12 +1,14 @@
-import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
-import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
-import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
-import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
-import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
-import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
-import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
+module
+
+public import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherCompatibility
+public import Mettapedia.OSLF.MeTTaIL.CollectionMatcherBackend
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootSearch
+public import Mettapedia.OSLF.MeTTaIL.CollectionRootCoverage
+public import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceAdmission
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.BinaryCollectionInterpretation
+public import Mettapedia.OSLF.MeTTaIL.EquationalScopedMatching
+public import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.ScopedCollectionCodec
 
 /-!
 # Collection compiler contract inventory
@@ -82,7 +84,7 @@ nonzero scoped-step transport or the declared equational boundary policy.
 `ReferenceStep` now indexes its existing source family by an explicit internal
 boundary policy. The presentation policy preserves the original witnesses,
 checker and literal provider-output and child-target matching. The declared
-equational policy uses the language's actual `ReferenceStep.Equivalent` and
+equational policy uses the language's actual `ReferenceStep.OnePass.Equivalent` and
 ordinary matches at related presentations. Its child boundary closes both
 step endpoints and the target match. The initial declared-policy selector
 requires unconditional authored equations. Equation-free languages have the same
@@ -127,6 +129,9 @@ under flattening and compatible declared units. These are interpretation
 results; source-theory reflection, firing coverage and independent
 collection-data observations remain separate obligations.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.MeTTaIL.CollectionCompilerContracts
 

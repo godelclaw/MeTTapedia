@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictRuns
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictRuns
 
 /-! # Administrative progress of nested strict evaluation
 
@@ -7,10 +9,13 @@ licensed configuration the source traversal supplies a finite decreasing
 rank. Consequently an infinite physical execution from a loaded term must
 visit contraction controls after every prefix.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)
 open RootExecution (alphabet Ground)

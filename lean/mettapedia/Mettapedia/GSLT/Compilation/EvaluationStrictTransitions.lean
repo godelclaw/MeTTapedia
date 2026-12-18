@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictTraversal
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictTraversal
 
 /-! # Local correspondence for nested, branching evaluation
 
@@ -6,10 +8,13 @@ One physical contraction joins two abstract transitions: selecting a
 candidate and firing it. Inspection and resumption are the declaration's
 own traversal. A final halt only publishes an already returned root value.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep Root contract_iff)

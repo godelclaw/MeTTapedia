@@ -1,7 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.GSLT.LanguageDef.CalculusAsLanguage
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTStepAdequacyGeneral
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.FixedInputAgreement
 
 /-!
 # Proof calculi as goal-stack rewriting
@@ -30,6 +33,9 @@ A rule with a premise metavariable that is not in its conclusion has infinitely 
 (the middle term of transitivity, for example), so it is not a rewrite, and the presentation leaves it
 out.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -219,6 +225,24 @@ theorem presentationRule_leftByCapture : leftByCapture (presentationRule rule) =
     split at captured
     · exact captured.symm
     · cases captured
+
+/-- **A moded rule's presentation keeps its captures**: its metavariables are captured at depth 0, so every use is at
+least as deep as its capture. -/
+theorem presentationRule_keepsCaptures :
+    keepsCaptures (captureSites (presentationRule rule)) (presentationRule rule).right = true := by
+  have hole := (parts isModed).2.2.2.1
+  refine keepsCaptures_of_captureDepth_zero (fun name depth captured => ?_) _
+  have sitesIs : captureSites (presentationRule rule) =
+      .apply "" [.collection .vec [rule.conclusion] (some restName)] := rfl
+  rw [sitesIs] at captured
+  cases inConclusion : captureDepth name 0 rule.conclusion with
+  | some found =>
+    simp only [captureDepth, captureDepthList, inConclusion, Option.some.injEq] at captured
+    rw [← captured, captureDepth_of_holeSkeleton hole _ 0 found inConclusion]
+  | none =>
+    simp only [captureDepth, captureDepthList, inConclusion] at captured
+    repeat' split at captured
+    all_goals simp_all
 
 theorem rest_not_in_premises : restName ∉ patternsOccurrenceNames rule.premises := fun inside =>
   rest_not_in_conclusion isModed ((parts isModed).2.2.2.2.2.2.2.2.2.2.2 _ inside)
@@ -554,6 +578,15 @@ theorem moded_step_proper {goals goals' : List Pattern} (proper : ∀ goal ∈ g
     exact objects name (premiseNames name (mem_patternsOccurrenceNames.mpr ⟨premise, premiseMember, occurs⟩)) value found
   · exact proper goal (List.mem_cons_of_mem _ inside)
 
+theorem stack_match {rule : RuleSchema} {goals : List Pattern} (isModed : moded rule = true)
+    (proper : ∀ goal ∈ goals, ProperGoal goal) :
+    Inputs.schematic.matchLeft (presentationRule rule) (stack goals) =
+      matchPattern (presentationRule rule).left (stack goals) := by
+  have clean : (stack goals).hasCanonicalBinderMetadata :=
+    (Pattern.hasCanonicalBinderMetadataList_eq_true_iff goals).mpr fun g h => (proper g h).2.1
+  have left := presentationRule_leftByCapture isModed
+  exact (Fixed.left (.inr left) clean).trans (matchRule_eq_matchPattern left _)
+
 /-- **Soundness**: a step of the presentation from a proper goal stack is a resolution step by a moded
 rule, to a proper goal stack. -/
 theorem step_sound {goals : List Pattern} {witness : Witness} {target : Pattern}
@@ -565,8 +598,11 @@ theorem step_sound {goals : List Pattern} {witness : Witness} {target : Pattern}
     rename_i index rewrite initial final witnesses
     obtain ⟨rule, inRules, isModed, rfl⟩ := presentation_rule found
     cases premises
+    rw [← Fixed.reduct (by intro x; rfl : Fixed.SameDepths (captureSites (presentationRule rule))
+      (Inputs.schematic.sites (presentationRule rule))) (by intro spec h; cases h),
+      ruleReduct?_of_undeclared rfl (presentationRule_keepsCaptures isModed), Option.some.injEq] at reduced
     cases reduced
-    rw [matchRule_eq_matchPattern (presentationRule_leftByCapture isModed)] at matched
+    rw [stack_match isModed proper] at matched
     obtain ⟨goal, rest, conclusionBindings, rfl, conclusionMatched, merged⟩ := match_stack matched
     obtain ⟨instantiated, fresh, _, _⟩ :=
       instance_of_match inRules isModed (proper goal List.mem_cons_self) conclusionMatched
@@ -597,8 +633,8 @@ theorem step_complete {goals goals' : List Pattern} (proper : ∀ goal ∈ goals
     refine matchPattern_iff_matchRel.mpr (MatchRel.vectorRest (prefixBindings := bindings) ?_ (merge_rest fresh))
     exact .cons (matchPattern_iff_matchRel.mp matched) .nil (by simp [mergeBindings])
   have fired := StepValid.rule (relEnv := relEnv) found
-    (by rw [matchRule_eq_matchPattern (presentationRule_leftByCapture isModed)]; exact stackMatched)
-    (PremisesValid.nil _) rfl
+    (by rw [stack_match isModed proper]; exact stackMatched)
+    (PremisesValid.nil _) (ruleReduct?_of_undeclared rfl (presentationRule_keepsCaptures isModed) _)
   rw [fire_stack isModed] at fired
   have samePremises : rule.premises.map (applyBindings bindings) = premises := by
     rw [premisesShape]

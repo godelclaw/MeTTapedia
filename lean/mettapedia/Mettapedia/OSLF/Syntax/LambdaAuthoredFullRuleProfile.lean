@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
+module
+
+public import Mettapedia.OSLF.Syntax.LambdaAuthoredLamCongExecutionComparison
 
 /-!
 # The complete authored four-rule lambda profile
@@ -10,6 +12,9 @@ own empty local binder context and result sort; the lambda premise in the
 existing profile retains its nonempty local context.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Binding.LambdaAuthoredFullRuleProfile
@@ -20,7 +25,7 @@ open Mettapedia.OSLF.MeTTaIL.ScopedPremiseExecution
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.GSLT.LanguageDef.CanonicalScopedPremise
 
-private def termType : TypeExpr := .base "Term"
+def termType : TypeExpr := .base "Term"
 
 /-- Empty-dependency occurrence contexts for application-left congruence. -/
 def appCongLSpec : RuleBindingSpec :=
@@ -106,31 +111,6 @@ theorem appCongR_binding_admitted :
 /-- The complete four-rule declaration passes the same authored-language
 validator as the two-rule prefix. -/
 theorem authored_language_valid : language.validate = [] := by
-  simp [LanguageDef.validate, language,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.language,
-    Mettapedia.GSLT.Examples.ScopedPremiseAuthoring.lambdaScoped,
-    LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-    LanguageDef.nullaryLabels, LanguageDef.ofCore,
-    RewriteRule.resolveNullary, Premise.resolveNullary,
-    Pattern.resolveNullary, Pattern.resolveNullaryList,
-    Pattern.eraseBinderMetadata,
-    LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-    LanguageDef.duplicateErrors, LanguageDef.duplicateErrorsAux,
-    LanguageDef.validateTypeExpr_eq_nil_iff,
-    LanguageDef.validatePatternConstructors, LanguageDef.premisePatterns,
-    LanguageDef.premiseLocallyScoped, LanguageDef.premiseStepTypeExprs,
-    LanguageDef.premiseFvarNames, LanguageDef.premiseProducedFvarNames,
-    LanguageDef.premiseForAllParams, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, Pattern.constructorRefs,
-    Pattern.constructorRefsList, Pattern.freeFvarNames,
-    Pattern.isWellScoped, Pattern.isWellScopedAt,
-    Pattern.isWellScopedListAt, LanguageDef.typeNames,
-    TypeExpr.baseNames, TermParam.bodyName, TermParam.binderNames,
-    TermParam.typeExpr,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.betaRule,
-    Mettapedia.GSLT.Examples.ScopedLamCongExecution.lamCongRule,
-    appCongLRule, appCongRRule,
-    appCongLStep, appCongRStep, termType]
   decide +kernel
 
 theorem authored_binding_declarations_valid :

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.ModuleMoveQuery
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
+module
+
+public import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredTripleInstances
 
 /-! # Forward declared rewrite clauses
 
@@ -10,6 +12,9 @@ same table use their ordinary clauses. This entry handles premise-free,
 equation-free presentations and requires each ordinary output to have no
 collection splices.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.Uniform.DeclaredRewriteRules
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -38,7 +43,7 @@ inductive Reading (rule : RewriteRule) (c : Clause) : Prop where
       Reading rule c
 
 def lower? (rule : RewriteRule) : Option Clause :=
-  if StepPremises.captureCompatible rule then
+  if StepPremises.captureReadable rule then
     if rule.premises.isEmpty && (kindedRests rule.right).isEmpty then
       (DemandRules.ruleClause rule).toOption else none
   else match rule.bindings with
@@ -68,12 +73,12 @@ theorem lower_spec {r : RewriteRule} {c : Clause} (ok : lower? r = some c) : Rea
 
 theorem Reading.relation {r c} (h : Reading r c) : c.relation = stepRelation := by
   cases h with
-  | capture checked _ _ => exact DemandRules.tripleClause_relation (DemandRules.ruleClause_spec checked).2.2
+  | capture checked _ _ => exact DemandRules.readTriple_relation (DemandRules.ruleClause_spec checked).2.2
   | declared _ _ _ _ _ lowered => exact DeclaredTriples.declaredTriple_relation lowered
 
-private def helpers : List Clause :=
-  EquationRules.collectionClauses ++ ScopeClauses.scopeClauses ++ RenamingClauses.renamingClauses ++
-    [EquationRules.stepMoveClause]
+def helpers : List Clause :=
+  EquationRules.collectionClauses ++ ScopeClauses.scopeClauses ++ ScopeClauses.lowerClauses ++
+    RenamingClauses.renamingClauses ++ [EquationRules.stepMoveClause]
 
 private def ExactRows (table : List Clause) (select : Nat → Bool) (rows : List Clause) :=
   (∀ c ∈ rows, c ∈ table) ∧ (∀ c ∈ table, select c.relation = true → c ∈ rows)
@@ -105,6 +110,12 @@ private theorem scope {roots : List Clause} (hs : ∀ c ∈ roots, c.relation = 
   let sel := fun r => decide (ScopeClauses.atMostRelation ≤ r ∧ r ≤ ScopeClauses.instantiateListRelation)
   have keep := selected hs sel rfl (rows := ScopeClauses.scopeClauses) rfl
   exact ⟨keep.1,fun c inside lo hi => keep.2 c inside (decide_eq_true ⟨lo,hi⟩)⟩
+
+private theorem lowers {roots : List Clause} (hs : ∀ c ∈ roots, c.relation = stepRelation) :
+    ScopeClauses.LowerProgram (roots ++ helpers) := by
+  let sel := fun r => decide (ScopeClauses.subtractRelation ≤ r ∧ r ≤ ScopeClauses.lowerListRelation)
+  have keep := selected hs sel rfl (rows := ScopeClauses.lowerClauses) rfl
+  exact ⟨scope hs, keep.1, fun c inside lo hi => keep.2 c inside (decide_eq_true ⟨lo, hi⟩)⟩
 
 private theorem renames {roots : List Clause} (hs : ∀ c ∈ roots, c.relation = stepRelation) :
     RenamingClauses.RenamingProgram (roots ++ helpers) := by
@@ -147,7 +158,7 @@ not emit an inverse root step. -/
 def compile? (language : LanguageDef) : Option (List Clause) :=
   if language.isEquationFree then (language.rewrites.mapM lower?).map (· ++ helpers) else none
 
-private structure Installed (language : LanguageDef) (program : List Clause) : Prop where
+structure Installed (language : LanguageDef) (program : List Clause) : Prop where
   collection : CollectionProgram program
   build : Instantiation.BuildClauses program
   renameRows : RenamingClauses.RenamingProgram program
@@ -159,13 +170,14 @@ private structure Installed (language : LanguageDef) (program : List Clause) : P
 private theorem helper_moded : ∀ c ∈ helpers, Moded c := by
   intro c h
   simp only [helpers, List.mem_append, List.mem_singleton] at h
-  rcases h with ((inside | inside) | inside) | rfl
+  rcases h with (((inside | inside) | inside) | inside) | rfl
   · exact EquationRules.collectionClauses_moded c inside
   · exact ScopeClauses.scopeClauses_moded c inside
+  · exact ScopeClauses.lowerClauses_moded c inside
   · exact RenamingClauses.renamingClauses_moded c inside
   · exact EquationRules.moveClauses_moded _ List.mem_cons_self
 
-private theorem installed {language : LanguageDef} {program} (accepted : compile? language = some program) :
+theorem installed {language : LanguageDef} {program} (accepted : compile? language = some program) :
     Installed language program := by
   unfold compile? at accepted
   split at accepted
@@ -176,7 +188,7 @@ private theorem installed {language : LanguageDef} {program} (accepted : compile
       obtain ⟨_,_,read⟩ := fromRoots c inside
       exact read.relation
     let col := collections heads
-    refine ⟨col, ⟨scope heads,col.unwraps,col.onlyUnwraps⟩,renames heads,⟨?_⟩,?_,?_,?_⟩
+    refine ⟨col, ⟨lowers heads,col.unwraps,col.onlyUnwraps⟩,renames heads,⟨?_⟩,?_,?_,?_⟩
     · intro c member h
       rcases List.mem_append.mp member with top | aux
       · have := heads c top
@@ -195,7 +207,7 @@ private theorem installed {language : LanguageDef} {program} (accepted : compile
         cases read with
         | capture checked _ _ =>
           obtain ⟨_,shape,lowered⟩ := DemandRules.ruleClause_spec checked
-          exact DemandRules.tripleClause_moded shape lowered
+          exact DemandRules.readTriple_moded shape lowered
         | declared _ _ _ _ reads lowered => exact DeclaredTriples.declaredTriple_moded reads lowered
       · exact helper_moded _ aux
   · contradiction
@@ -212,7 +224,7 @@ private theorem declared_reduct {rule : RewriteRule} {spec : RuleBindingSpec}
 private theorem soundAt {language : LanguageDef} {env : RelationEnv} {program : List Clause}
     (rows : Installed language program) :
     ∀ (n : Nat) {s : Pattern} {w : Expr}, DerivesAt (premiseRelations env language) program n
-      stepRelation (encode s) w → ∃ t, w = encode t ∧ Step env language s t
+      stepRelation (encode s) w → ∃ t, w = encode t ∧ Fixed.Step env language s t
   | 0, _, _, h => h.elim
   | n+1, s, w, h => by
     obtain ⟨c,member,rel,θ,input,output,goals⟩ := h
@@ -222,26 +234,26 @@ private theorem soundAt {language : LanguageDef} {env : RelationEnv} {program : 
     | capture checked _ _ =>
       obtain ⟨capture,shape,lowered⟩ := DemandRules.ruleClause_spec checked
       obtain ⟨t,code,b,final,ws,matched,passed,reduct,_⟩ :=
-        DemandRules.triple_sound rows.collection rows.build rows.quantified shape lowered
+        DemandRules.readTriple_sound rows.collection rows.build rows.quantified shape
+          (StepPremises.restsAtCapture_of_captureReadable capture) lowered
           (fun _ _ _ asked => ⟨n,asked⟩) (DemandRules.derivesAt_unfolds n)
           (fun _ _ asked => soundAt rows n asked) input goals
       exact ⟨t,output.symm.trans code,_,.rule found
-        (by rw [StepPremises.captureCompatible_match capture]; exact matchPattern_iff_matchRel.mpr matched)
-        passed ((ruleReduct?_of_readsByCapture (StepPremises.captureCompatible_reduct capture) final).trans
-          (congrArg some reduct))⟩
+        (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, StepPremises.matchRule_of_captureReadable capture]; exact matched)
+        passed ((StepPremises.ruleReduct?_of_captureReadable capture final).trans reduct)⟩
     | declared spec decl direct different reads lowered =>
       obtain ⟨t,code,b,matched,built⟩ := DeclaredTripleInstances.declaredTriple_sound
         rows.collection rows.build rows.renameRows reads lowered input
         fun g inside => DemandTransformation.goalHolds_mono (fun _ _ _ h => ⟨n,h⟩) (goals g inside)
-      have passed : PremisesValid env language (captureSites rule) b rule.premises [] b := by
+      have passed : Fixed.PremisesValid env language (captureSites rule) b rule.premises [] b := by
         rw [(DeclaredTriples.declaredReads_parts reads).1]; exact .nil _
       exact ⟨t,output.symm.trans code,_,.rule found
-        (by rw [DirectLeftMatching.matchRule_eq_matchPattern direct]; exact matchPattern_iff_matchRel.mpr matched)
+        (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, DirectLeftMatching.matchRule_eq_matchPattern direct]; exact matchPattern_iff_matchRel.mpr matched)
         passed ((declared_reduct decl different reads b).trans built)⟩
 
 private theorem complete {language : LanguageDef} {env : RelationEnv} {program s t}
     (rows : Installed language program) (dataRows : DataRows env language) (data : isData s = true)
-    (step : Step env language s t) :
+    (step : Fixed.Step env language s t) :
     Derives (premiseRelations env language) program stepRelation (encode s) (encode t) := by
   obtain ⟨_,valid⟩ := step
   cases valid with
@@ -258,9 +270,8 @@ private theorem complete {language : LanguageDef} {env : RelationEnv} {program s
     cases read with
     | capture checked empty rests =>
       obtain ⟨capture,shape,lowered⟩ := DemandRules.ruleClause_spec checked
-      rw [StepPremises.captureCompatible_match capture] at matched
-      rw [ruleReduct?_of_readsByCapture (StepPremises.captureCompatible_reduct capture), Option.some.injEq] at reduced
-      subst t
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, StepPremises.matchRule_of_captureReadable capture] at matched
+      rw [StepPremises.ruleReduct?_of_captureReadable capture] at reduced
       have openRows : StepPremises.OpenRows env language (names rule.left) rule.premises := by
         apply StepPremises.openRows_of_closed; simp [empty, StepPremises.openQueries]
       have present : DemandRules.QuantifiedPresent program (DemandRules.premisesQuantified
@@ -270,11 +281,13 @@ private theorem complete {language : LanguageDef} {env : RelationEnv} {program s
         rw [empty] at passed
         cases passed; rfl
       subst ws
-      exact DemandRules.triple_complete rows.collection rows.build rows.quantified dataRows shape openRows
+      exact DemandRules.readTriple_complete rows.collection rows.build rows.quantified dataRows shape
+        (StepPremises.restsAtCapture_of_captureReadable capture) openRows
         present lowered (S := fun _ _ => False) (fun _ _ _ h => h.elim) (fun _ _ _ h => h.elim) data
-        (fun _ h => by simp at h) (matchPattern_sound matched) passed (by simp [rests, MatchesAndInstances.BagSettled])
+        (fun _ h => by simp at h) matched passed (by simp [rests, MatchesAndInstances.BagSettled])
+        reduced
     | declared spec decl direct different reads lowered =>
-      rw [DirectLeftMatching.matchRule_eq_matchPattern direct] at matched
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, DirectLeftMatching.matchRule_eq_matchPattern direct] at matched
       rw [(DeclaredTriples.declaredReads_parts reads).1] at passed
       cases passed
       exact DeclaredTripleInstances.declaredTriple_complete rows.collection rows.build rows.renameRows reads lowered
@@ -299,7 +312,7 @@ private theorem from_empty_table (env : RelationEnv) (language : LanguageDef) (p
     | ask rel a b => exact from_empty_table env language program n _ _ _ (goals _ inside)
 
 private theorem empty_reference {language : LanguageDef} {env : RelationEnv} {program s t}
-    (rows : Installed language program) (step : Step env language s t) : Step RelationEnv.empty language s t := by
+    (rows : Installed language program) (step : Fixed.Step env language s t) : Fixed.Step RelationEnv.empty language s t := by
   obtain ⟨_,valid⟩ := step
   cases valid with
   | rule found matched passed reduced =>
@@ -316,7 +329,7 @@ private theorem empty_reference {language : LanguageDef} {env : RelationEnv} {pr
 environment. No admitted rule consults the environment. -/
 theorem derives_step_iff {language : LanguageDef} {env : RelationEnv} {program s t}
     (accepted : compile? language = some program) (data : isData s = true) :
-    Derives (premiseRelations env language) program stepRelation (encode s) (encode t) ↔ Step env language s t := by
+    Derives (premiseRelations env language) program stepRelation (encode s) (encode t) ↔ Fixed.Step env language s t := by
   constructor
   · rintro ⟨n,h⟩
     obtain ⟨u,wire,step⟩ := soundAt (installed accepted) n h
@@ -330,7 +343,7 @@ theorem typed_step_iff {language : LanguageDef} {env : RelationEnv} {program s t
     {free : FreeTypeContext} {bound : List TypeExpr} {type : TypeExpr}
     (accepted : compile? language = some program)
     (typed : OpenPatternWellSorted language free bound type s) :
-    Derives (premiseRelations env language) program stepRelation (encode s) (encode t) ↔ Step env language s t :=
+    Derives (premiseRelations env language) program stepRelation (encode s) (encode t) ↔ Fixed.Step env language s t :=
   derives_step_iff accepted (TypedCorrespondence.isData_of_wellSorted typed)
 
 open Mettapedia.GSLT.LanguageDef.ContextSubstitution (renameAmbientBVarsAt)
@@ -372,7 +385,7 @@ private theorem extended_data {initial : Bindings} (data : DataOn initial) (rena
 the occurrence-specific copies of matched terms and checks the scope-correct
 instantiation of the renamed result. -/
 theorem step_preserves_data {language : LanguageDef} {env : RelationEnv} {program s t}
-    (accepted : compile? language = some program) (data : isData s = true) (step : Step env language s t) :
+    (accepted : compile? language = some program) (data : isData s = true) (step : Fixed.Step env language s t) :
     isData t = true := by
   obtain ⟨_,valid⟩ := step
   cases valid with
@@ -382,17 +395,18 @@ theorem step_preserves_data {language : LanguageDef} {env : RelationEnv} {progra
     cases read with
     | capture checked empty rests =>
       obtain ⟨capture,shape,_⟩ := DemandRules.ruleClause_spec checked
-      rw [StepPremises.captureCompatible_match capture] at matched
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, StepPremises.matchRule_of_captureReadable capture] at matched
       rw [empty] at passed; cases passed
-      rw [ruleReduct?_of_readsByCapture (StepPremises.captureCompatible_reduct capture),Option.some.injEq] at reduced
-      subst t
-      have values := MatchesAndInstances.match_data rule.left data (matchPattern_sound matched)
+      rw [StepPremises.ruleReduct?_of_captureReadable capture] at reduced
+      have values : OrderedMatching.DataOn initial := fun name value found =>
+        ((StepPremises.reading_facts (StepPremises.captureReading_keeps rule.left) rule.left s [] 0 initial
+          matched).2 name value (List.mem_of_find?_eq_some found)).2 data
       have covered : MatchesAndInstances.BagSettled initial (kindedRests rule.right) := by simp [rests,MatchesAndInstances.BagSettled]
       obtain ⟨vs,bs⟩ := StepPremises.bagSettled_kindedRests.mp covered
-      exact Instantiation.scoped_data values _ _ _ shape.rightCanonical vs bs
+      exact Instantiation.moved_instance_data values _ _ _ shape.rightCanonical vs bs reduced
     | declared spec decl direct different reads lowered =>
       obtain ⟨empty,_,_,_,_,canonical,_,_,renamed,hm⟩ := DeclaredTriples.declaredReads_parts reads
-      rw [DirectLeftMatching.matchRule_eq_matchPattern direct] at matched
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal, DirectLeftMatching.matchRule_eq_matchPattern direct] at matched
       rw [empty] at passed; cases passed
       have matchRel := matchPattern_sound matched
       rw [declared_reduct decl different reads,
@@ -426,7 +440,7 @@ theorem move_iff {language : LanguageDef} {env : RelationEnv} {program : List Cl
     (accepted : compile? language = some program) (bound : List TypeExpr)
     (type : TypeExpr) {s t : Pattern} (data : isData s = true) :
     Derives (premiseRelations env language) program moveRelation (placeRow bound type s) (placeRow bound type t) ↔
-      Step env language s t := by
+      Fixed.Step env language s t := by
   rw [← derives_step_iff accepted data]
   obtain ⟨hasMove,unique⟩ := onlyMove accepted
   constructor
@@ -451,7 +465,7 @@ theorem move_decodes {language : LanguageDef} {env : RelationEnv} {program : Lis
     (accepted : compile? language = some program) (bound : List TypeExpr) (type : TypeExpr)
     {s : Pattern} {wire : Expr} (move : DemandTransformation.Moves (premiseRelations env language)
       program EquationRules.moves (placeRow bound type s) wire) :
-    ∃ t, wire = placeRow bound type t ∧ Step env language s t := by
+    ∃ t, wire = placeRow bound type t ∧ Fixed.Step env language s t := by
   obtain ⟨r,selected,⟨n,derived⟩⟩ := move
   obtain rfl : r = moveRelation := List.mem_singleton.mp selected
   cases n with
@@ -500,7 +514,7 @@ theorem eventual_move_iff {entry : ModuleProgram.Entry} {type : TypeExpr} {out :
     (bound : List TypeExpr)
     {free : FreeTypeContext} {s t : Pattern}
     (typed : OpenPatternWellSorted entry.language.eraseBinderMetadata free bound type s) :
-    (∃ budget, out.askMove env bound s t budget = .yes) ↔ Step env entry.language.eraseBinderMetadata s t := by
+    (∃ budget, out.askMove env bound s t budget = .yes) ↔ Fixed.Step env entry.language.eraseBinderMetadata s t := by
   obtain ⟨he,accepted⟩ := compileAt_spec emitted
   have observed (budget : Nat) :
       out.askMove env bound s t budget = .yes ↔ placeRow bound type t ∈ DemandRunner.successors
@@ -526,7 +540,7 @@ theorem move_no_sound {entry : ModuleProgram.Entry} {type : TypeExpr} {out : Mod
     {free : FreeTypeContext} {s t : Pattern}
     (typed : OpenPatternWellSorted entry.language.eraseBinderMetadata free bound type s)
     {fuel : Nat} (negative : out.askMove env bound s t fuel = .no) :
-    ¬ Step env entry.language.eraseBinderMetadata s t := by
+    ¬ Fixed.Step env entry.language.eraseBinderMetadata s t := by
   obtain ⟨he,accepted⟩ := compileAt_spec emitted
   intro step
   unfold ModuleProgram.Output.askMove at negative

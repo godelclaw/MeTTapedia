@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
-import Mettapedia.GSLT.LanguageDef.BindingSignature
-import Mettapedia.GSLT.LanguageDef.EquationOccurrence
-import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+module
+
+public import Mettapedia.OSLF.MeTTaIL.LawNormalTyping
+public import Mettapedia.GSLT.LanguageDef.BindingSignature
+public import Mettapedia.GSLT.LanguageDef.EquationOccurrence
+public import Mettapedia.OSLF.Syntax.BindingEquationFamilyModel
+
+@[expose] public section
 
 /-!
 # Collection equations from actual authored declaration witnesses
@@ -197,6 +201,11 @@ def setDeduplication {language : LanguageDef} (rule : GrammarRule)
       collection_receipt_node rule parameter .hashSet shape (value :: value :: rest))
   sameCategory := rfl
 
+private theorem bare_value {rule : GrammarRule} {kind : CollType} {param : String}
+    (shape : rule.bareParams = [.simple param (.collection kind (.base rule.category))])
+    (xs : List Pattern) : collectionValue rule kind xs = .collection kind xs none :=
+  collectionValue_bare ((GrammarRule.bareParams_cons_iff _ _ _).mp shape).1 _ _
+
 def flattening {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
     (algebra : CollectionAlgebra) (declaration : AlgebraRule language rule kind algebra)
     (parameter : String)
@@ -209,13 +218,13 @@ def flattening {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
   left := node rule declaration.authored parameter kind shape
     (pre ++ node rule declaration.authored parameter kind shape inner :: post)
   right := node rule declaration.authored parameter kind shape (pre ++ inner ++ post)
-  source := .collection kind
-    (pre.map erase ++ .collection kind (inner.map erase) none :: post.map erase) none
-  target := .collection kind (pre.map erase ++ inner.map erase ++ post.map erase) none
-  leftErases := by simp only [erase_node, List.map_append, List.map_cons]
-  rightErases := by simp only [erase_node, List.map_append]
+  source := collectionValue rule kind
+    (pre.map erase ++ collectionValue rule kind (inner.map erase) :: post.map erase)
+  target := collectionValue rule kind (pre.map erase ++ inner.map erase ++ post.map erase)
+  leftErases := by simp only [erase_node, bare_value shape, List.map_append, List.map_cons]
+  rightErases := by simp only [erase_node, bare_value shape, List.map_append]
   witness := .flatten rule kind algebra _ _ _ declaration enabled
-    (by simpa only [List.map_append, List.map_cons, erase_node] using
+    (by simpa only [bare_value shape, List.map_append, List.map_cons, erase_node] using
       (sorted_node rule declaration.authored parameter kind shape
         (pre ++ node rule declaration.authored parameter kind shape inner :: post)))
   sameCategory := rfl
@@ -230,12 +239,12 @@ def singletonCollapse {language : LanguageDef} (rule : GrammarRule) (kind : Coll
   category := rule.category
   left := node rule declaration.authored parameter kind shape [value]
   right := value
-  source := .collection kind [erase value] none
+  source := collectionValue rule kind [erase value]
   target := erase value
-  leftErases := by rw [erase_node]; rfl
+  leftErases := by rw [erase_node, bare_value shape]; rfl
   rightErases := rfl
   witness := .singleton rule kind algebra _ declaration enabled
-    (by simpa only [List.map_cons, List.map_nil] using
+    (by simpa only [bare_value shape, List.map_cons, List.map_nil] using
       sorted_node rule declaration.authored parameter kind shape [value])
   sameCategory := rfl
 
@@ -245,7 +254,7 @@ def nullary {language : LanguageDef} (rule : GrammarRule) (member : rule ∈ lan
     Term (signatureOf language) Γ (.base rule.category) :=
   .op (.constructor rule member
     (by simp only [UsesBareCollection, GrammarRule.bareParams_cons_iff, empty]; simp)
-    (by rw [empty]; exact ParameterScopes.nil)) .nil
+    (arity := []) (by rw [empty]; exact ParameterScopes.nil)) .nil
 
 theorem eraseConstructorArguments_empty {language : LanguageDef} {Γ : List TypeExpr}
     {parameters : List TermParam} (scopes : ParameterScopes parameters []) :
@@ -577,12 +586,12 @@ def unitEliminationWith {language : LanguageDef} (rule : GrammarRule) (kind : Co
   left := node rule declaration.authored parameter kind shape
     (pre ++ selected.term :: post)
   right := node rule declaration.authored parameter kind shape (pre ++ post)
-  source := .collection kind (pre.map erase ++ .apply unit [] :: post.map erase) none
-  target := .collection kind (pre.map erase ++ post.map erase) none
-  leftErases := by simp only [erase_node, List.map_append, List.map_cons, SelectedUnit.erase_term]
-  rightErases := by simp only [erase_node, List.map_append]
+  source := collectionValue rule kind (pre.map erase ++ .apply unit [] :: post.map erase)
+  target := collectionValue rule kind (pre.map erase ++ post.map erase)
+  leftErases := by simp only [erase_node, bare_value shape, List.map_append, List.map_cons, SelectedUnit.erase_term]
+  rightErases := by simp only [erase_node, bare_value shape, List.map_append]
   witness := .unitElim rule kind algebra unit _ _ declaration isUnit
-    (by simpa only [List.map_append, List.map_cons, SelectedUnit.erase_term] using
+    (by simpa only [bare_value shape, List.map_append, List.map_cons, SelectedUnit.erase_term] using
       (sorted_node rule declaration.authored parameter kind shape
         (pre ++ selected.term :: post)))
   sameCategory := rfl
@@ -598,12 +607,13 @@ def emptyUnitWith {language : LanguageDef} (rule : GrammarRule) (kind : CollType
   category := rule.category
   left := node rule declaration.authored parameter kind shape []
   right := selected.term
-  source := .collection kind [] none
+  source := collectionValue rule kind []
   target := .apply unit []
-  leftErases := by rw [erase_node]; rfl
+  leftErases := by rw [erase_node, bare_value shape]; rfl
   rightErases := SelectedUnit.erase_term selected
   witness := .emptyUnit rule kind algebra unit declaration isUnit
-    (sorted_node (Γ := Γ) rule declaration.authored parameter kind shape [])
+    (by rw [bare_value shape]
+        exact sorted_node (Γ := Γ) rule declaration.authored parameter kind shape [])
   sameCategory := rfl
 
 noncomputable def unitElimination {language : LanguageDef} (rule : GrammarRule) (kind : CollType)
@@ -646,26 +656,24 @@ open _root_.Mettapedia.OSLF.MeTTaIL.Syntax
 open CollectionLaws CanonicalBags.RoleAware
 open Mettapedia.GSLT.LanguageDef.WellSorted EquationSemantics
 
-private def checkSourceAlgebraRow (laws : List Laws) (language : LanguageDef) (rule : GrammarRule) : Bool :=
-  match rule.bareParams with
-  | [.simple parameter (.collection kind (.base category))] =>
-      if category = rule.category then
-        match lawFor laws kind with
-        | none => true
-        | some law => (checkedAlgebra? language rule kind ⟨true, law.unit⟩ parameter).isSome
-      else true
-  | _ => true
-
 /-- Check all actual base-result algebra choices of the role-aware traversal.
 Each nonempty request is discharged by the existing literal-row and unit checker. -/
 def checkSourceAlgebras (laws : List Laws) (language : LanguageDef) : Bool :=
-  language.terms.all (checkSourceAlgebraRow laws language)
+  language.terms.all fun rule =>
+    match rule.bareParams with
+    | [.simple parameter (.collection kind (.base category))] =>
+        if category = rule.category then
+          match lawFor laws kind with
+          | none => true
+          | some law => (checkedAlgebra? language rule kind ⟨true, law.unit⟩ parameter).isSome
+        else true
+    | _ => true
 
 theorem checkSourceAlgebras_sound {laws : List Laws} {language : LanguageDef}
     (accepted : checkSourceAlgebras laws language = true) : SourceAlgebras laws language := by
   intro rule member kind parameter law shape found
   have rowChecked := List.all_eq_true.mp accepted rule member
-  simp only [checkSourceAlgebraRow, shape, ite_true, found] at rowChecked
+  simp only [shape, ite_true, found] at rowChecked
   obtain ⟨receipt, _⟩ := Option.isSome_iff_exists.mp rowChecked
   exact receipt.down
 
@@ -673,7 +681,6 @@ theorem checkSourceAlgebras_complete {laws : List Laws} {language : LanguageDef}
     (authorized : SourceAlgebras laws language) : checkSourceAlgebras laws language = true := by
   apply List.all_eq_true.mpr
   intro rule member
-  unfold checkSourceAlgebraRow
   split
   next parameter kind category shape =>
     by_cases same : category = rule.category

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
-import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.LocalDriverReading
+public import Mettapedia.OSLF.NativeTypes.Instances.Normalized.Meaning
 
 /-!
 # The normalized driver, read at the front door
@@ -22,6 +24,9 @@ observations are predicates of normal forms. The front door reads a language thr
   semantics is the reference relation (`FirstOrderProfile.general_step_iff_reference`). Other profiles prove their
   agreement from their own semantics (`NormalizedAuthoredReading`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -127,6 +132,7 @@ identity. -/
 theorem agreement_rootPlan (profile : Profile generated [] expected) (authored : profile.policy = .authored)
     (firstOrder : FirstOrderProfile language provider) (aligned : ReferenceStep.ReferenceProfile language)
     (relEnv : RelationEnv) (reads : ReadsProvider relEnv provider)
+    (calls : LocalReading.AlignedCalls relEnv language)
     (samePlan : generated.plan = rootPlan language provider) :
     Agreement profile relEnv language .syntax (Source generated [] expected) := by
   have empty : generated.plan.equations = [] := by rw [samePlan]; exact firstOrder.equations
@@ -146,7 +152,7 @@ theorem agreement_rootPlan (profile : Profile generated [] expected) (authored :
       rw [samePlan] at inside
       exact inside
     rw [samePlan]
-    exact LocalReading.rootStep_iff_reference firstOrder aligned relEnv reads expected typed'
+    exact LocalReading.rootStep_iff_reference firstOrder aligned relEnv reads calls expected typed'
   · exact LocalReading.step_target_typed empty ((system source target).mp step)
   · rw [objectEquivalent_iff_eq_of_isEquationFree firstOrder.equationFree, ← profile.equality_exact, authored]
     exact (authored_equal_iff empty).symm

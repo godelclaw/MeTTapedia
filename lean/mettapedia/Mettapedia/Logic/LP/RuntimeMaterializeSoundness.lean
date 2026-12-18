@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.RuntimeRestoration
+module
+
+public import Mettapedia.Logic.LP.RuntimeRestoration
 
 /-!
 # Materialization soundness
@@ -8,6 +10,9 @@ structure reads back verbatim), identity-injectivity establishment under
 the scope discipline, and generic transport of heap invariants along
 materialization.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 namespace RuntimeUnificationSoundness
@@ -1009,7 +1014,7 @@ theorem runChecked_ok {σ : LPSignature} {α : Type _}
       case pos =>
       rw [ite_eq_left hWS'] at h
       cases h
-      exact ⟨hWF, hWS, by first | exact hrun | rfl, hWF', hWS'⟩
+      exact ⟨hWF, hWS, rfl, hWF', hWS'⟩
 
 /-- **Public term round-trip**: materializing one finite term extends the
 canonical memory by real allocations only, and reading the returned root from

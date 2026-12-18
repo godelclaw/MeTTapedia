@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
-import Mettapedia.TypeTheory.ContextualKleisliAdjunction
-import Mettapedia.TypeTheory.ContextualThunkStrategy
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDependentComputation
+public import Mettapedia.TypeTheory.ContextualKleisliAdjunction
+public import Mettapedia.TypeTheory.ContextualThunkStrategy
 
 /-!
 # Suspended native dependent computations
@@ -18,6 +20,8 @@ The source, heap and machine contracts for such cells remain separate.
 Substitution here reindexes native answers of semantic programs; it is not
 substitution through a newly reified object-language thunk syntax.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 
@@ -74,9 +78,7 @@ theorem runWorldsAt_force (packets : Program State (RawThunk Head State Intent n
             state := suffix.state, intents := prior.intents ++ suffix.intents } := by
   rw [force, runWorldsAt_bind]
   simp only [runWorldsAt_map, List.map_map, Function.comp_def,
-    WorldResult.prependIntents, WorldResult.mapAnswer,
-    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.prependIntents,
-    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer]
+    WorldResult.prependIntents, WorldResult.mapAnswer]
 
 /-- Qualification is separate from the executable packet. It retains the
 actual selected native index in every continuation's result family. -/

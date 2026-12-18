@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.GSLT.Parsing.LanguageDefSyntaxCorrespondence
 
 /-! An authored source grammar and its explicit scalar-profile port. The
 grammar, profile, source selection and binding interpretation remain distinct.
 This reader shares the same module interfaces across source languages. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -18,7 +23,7 @@ def replyAt? (library : List (String × ModuleSource.Module))
     (module : ModuleSource.Module) (theory port : String) (request : Pattern) :
     Option (ModuleSource.Item × Pattern) := do
   let (_, fragment) ← (ModuleSource.applyTheory library module [theory] []).toOption
-  match fragment.entries.filter (fun entry => entry.label == (.rewrite, port)) with
+  match fragment.entries.filter (fun entry => entry.label == (.rewrite entry.origin.inst, port)) with
   | [entry] =>
       match entry.body with
       | .rewrite rule =>

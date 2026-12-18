@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TierZero.Adequacy.MM0Complete
+module
+
+public import Mettapedia.Logic.TierZero.Adequacy.MM0Complete
 
 /-!
 # MM0 adequacy of the tier-0 kernel on thinned terms
@@ -20,6 +22,8 @@ independent of `x`) is accepted for a `ψ` that does not depend on `x`, and refu
 does (the independence check asks whether the formula's value mentions `x`'s name).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Logic.TierZero.Adequacy.MM0
@@ -28,7 +32,7 @@ open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 open Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings
 open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Sources
 open Mettapedia.Logic.TierZero
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.MM0.Kernel
 
 /-! ## Variables of patterns -/
@@ -551,9 +555,9 @@ theorem hypPats_mm0 : (mm0Claim id Γ H e proof root).hypPats = ctxPats Γ ++ H.
   simp only [Claim.hypPats, mm0Claim, List.map_nil, List.append_nil]
   rw [List.append_assoc, judgPats_append, judgPats_judg, judgPats_sides, List.append_nil]
 
-theorem mm0Claim_cbHyps (hH : ∀ h ∈ H, Preterm.VarsBelow Γ.length h) :
-    (mm0Claim id Γ H e proof root).cbHyps = some (hypsOf Γ H) := by
-  rw [Claim.cbHyps_eq, hypPats_mm0, Claim.instAll_append, instAll_ctx, instAll_hyps hH]
+theorem mm0Claim_citedHypotheses (hH : ∀ h ∈ H, Preterm.VarsBelow Γ.length h) :
+    (mm0Claim id Γ H e proof root).citedHypotheses = some (hypsOf Γ H) := by
+  rw [Claim.citedHypotheses_eq, hypPats_mm0, Claim.instAll_append, instAll_ctx, instAll_hyps hH]
   rfl
 
 theorem mm0Claim_goal (he : Preterm.VarsBelow Γ.length e) :
@@ -649,7 +653,7 @@ theorem mm0Claim_stmtOk (deps : DepsBound Γ) (hH : ∀ h ∈ H, Preterm.VarsBel
         obtain ⟨i, hi⟩ := List.mem_iff_getElem?.mp mb
         simp only [kindOf, Claim.kindOk, List.all_eq_true, beq_iff_eq]
         intro d md
-        have mdD : d ∈ D := by simpa [depList] using md
+        have mdD : d ∈ D := by simpa [mem_depList] using md
         obtain ⟨s', hs'⟩ := deps i s D hi d mdD
         simp [Claim.kindOf, mm0Claim, List.getElem?_map, hs', kindOf]
   simp only [Claim.stmtOk, Bool.and_eq_true, decide_eq_true_eq]
@@ -669,14 +673,14 @@ theorem kernel_accepts_iff_derives {E : MM0Env} (wf : E.WF) (deps : DepsBound Γ
   constructor
   · rintro ⟨proof, root, h⟩
     obtain ⟨hs, g, hh, hg, d⟩ := verdictR_sound (rules_determined wf) h
-    rw [mm0Claim_cbHyps hH] at hh
+    rw [mm0Claim_citedHypotheses hH] at hh
     rw [mm0Claim_goal he] at hg
     cases hh; cases hg
     exact derivable_pf_derives _ d
   · intro d
     have c0 := mm0Claim id Γ H e [] (.node 0)
     obtain ⟨proof, root, h⟩ := verdictR_complete (rules_determined wf) (c := mm0Claim id Γ H e [] (.node 0))
-      (mm0Claim_stmtOk deps hH he) (mm0Claim_cbHyps hH) (mm0Claim_goal he) (pf_derivable d)
+      (mm0Claim_stmtOk deps hH he) (mm0Claim_citedHypotheses hH) (mm0Claim_goal he) (pf_derivable d)
     exact ⟨proof, root, h⟩
 
 /-! ## Controls -/

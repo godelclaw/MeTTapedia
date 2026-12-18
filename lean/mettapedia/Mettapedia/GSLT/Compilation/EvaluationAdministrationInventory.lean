@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationContraction
-import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContraction
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticInterfaceCertificates.Blocks
 
 /-! # Execution rows of the emitted evaluator module
 
@@ -8,6 +10,9 @@ block from the emitted module. A separate finite comparison can certify that
 the ordinary elaborator preserved its rules' operational fields in order,
 while inferring additional types in the rule contexts.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace Administration
@@ -126,7 +131,9 @@ theorem same_firing {r s : RewriteRule} (same : operationalRow r = operationalRo
   change r.right = s.right at u
   change r.bindings = s.bindings at d
   have sites : captureSites r = captureSites s := by simp [captureSites,l,p]
-  simp only [Fires,p,matchRule_congr l u p d,ruleReduct?_congr l u sites d]
+  have sameOutput (bs : Mettapedia.OSLF.MeTTaIL.Match.Bindings) : ruleReduct? r bs = ruleReduct? s bs :=
+    congrFun (ruleReduct?_congr l u sites d) bs
+  simp only [Fires,p,matchRule_congr l u p d,sameOutput]
 
 theorem fires_ignores_context (rule : RewriteRule) (a b : Pattern) :
     Fires {rule with typeContext := []} a b ↔ Fires rule a b :=
@@ -173,7 +180,7 @@ theorem reread_index {code : Code} {entry : ModuleProgram.Entry} (checked : read
 
 theorem Fires.reread_step {code : Code} {entry : ModuleProgram.Entry} (check : readerPreserves code entry = true)
     (env : RelationEnv) {r : RewriteRule} (mem : r ∈ rawRows code) {a b : Pattern} (fired : Fires r a b) :
-    Step env entry.language.eraseBinderMetadata a b := by
+    Fixed.Step env entry.language.eraseBinderMetadata a b := by
   obtain ⟨i,at_⟩ := List.getElem?_of_mem mem
   obtain ⟨row,atRow,_,agree⟩ := reread_index check at_
   exact ((agree a b).mpr fired).step env (List.mem_of_getElem? atRow)

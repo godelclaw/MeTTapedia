@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
 
 /-! # A finite proof-depth bound for the compiled premise machine
 
@@ -7,6 +9,9 @@ the bindings. Consequently every recursive question issued by the admitted
 instructions has smaller constructor height. Once the source height has been
 reached, more search depth cannot change the ordered proof word.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationPremiseMachine
 open Mettapedia.OSLF.MeTTaIL
@@ -143,7 +148,7 @@ theorem clause_word (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitte
 /-- Every returned witness is valid and every finite reference derivation
 appears. Two witnesses with the same target remain distinct list occurrences. -/
 theorem run_iff (l : LanguageDef) (env : Engine.RelationEnv) (good : Admitted l) (s t : Pattern) (w : Witness) :
-    (w,t) ∈ run (table l) s ↔ StepValid env l s w t := by
+    (w,t) ∈ run (table l) s ↔ Fixed.StepValid env l s w t := by
   let fuel := max (sourceHeight s) w.depth
   rw [run_word l env good s fuel (Nat.le_max_left ..)]
   exact ⟨fun h => stepValid_of_mem_stepsAt env l h, fun h => mem_stepsAt_of_stepValid env l h (Nat.le_max_right ..)⟩

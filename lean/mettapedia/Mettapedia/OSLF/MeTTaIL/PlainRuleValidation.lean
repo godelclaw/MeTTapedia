@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
-import Mettapedia.OSLF.MeTTaIL.Match
+module
+
+public import Mettapedia.OSLF.MeTTaIL.GeneratedRuleValidation
+public import Mettapedia.OSLF.MeTTaIL.Match
 
 /-!
 # Validating premise-free binder-free rules by evaluation
@@ -16,6 +18,8 @@ of the declaration gate.  A third test covers the ordered binding-flow gate.
 A language whose rules are generated from a table can then be validated by
 evaluating the tests on the generated list, with no rule-by-rule argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -99,11 +103,11 @@ theorem validateRulePatterns_eq_nil_of_plainRulePatternsOk
     simp at membership
   · rintro ⟨name, type⟩ membership
     have clean := contextClean (name, type) membership
-    simp only [clean, Bool.false_eq_true, ite_false]
+    simp only [clean, Bool.false_and, Bool.false_eq_true, ite_false]
   · intro name membership
     have listed := List.mem_eraseDups.mp membership
     have inLeft := bound name listed
-    simp only [inLeft, Bool.true_or, ite_true]
+    simp only [inLeft, ite_true]
 
 /-- The declaration-gate row of a premise-free equation between binder-free
 sides, as a test the kernel evaluates. -/

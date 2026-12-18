@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-! # Transporting a reference step along inclusion of rewrite rows
 
@@ -7,6 +9,9 @@ for every language. A copied rewrite can occupy a new index. Rebuild the
 witness at that index and transport every recursive premise with the same
 source, endpoints and bindings. External queries retain their environment.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Syntax
@@ -30,7 +35,7 @@ theorem liftStepWitness (includeRows : small.rewrites ⊆ large.rewrites) :
   | .forAll _, _, _, valid => by cases valid
 
 theorem liftPremiseWitness (includeRows : small.rewrites ⊆ large.rewrites) :
-    ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
+    ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
       PremiseValid env small sites initial premise witness final →
         ∃ w, PremiseValid env large sites initial premise w final
   | .base _, _, _, _, premise, valid => by
@@ -41,9 +46,9 @@ theorem liftPremiseWitness (includeRows : small.rewrites ⊆ large.rewrites) :
       | _ => cases baseCase
   | .premiseStep step _ _ _, _, _, _, _, valid => by
     cases valid with
-    | step endpoints below matched merged =>
+    | step endpoints moved below matched merged =>
       obtain ⟨w,performs⟩ := liftStepWitness includeRows step below
-      exact ⟨_, .step endpoints performs matched merged⟩
+      exact ⟨_, .step endpoints moved performs matched merged⟩
   | .forAll ws, _, _, _, _, valid => by
     cases valid with
     | forAll lookup checked =>
@@ -52,7 +57,7 @@ theorem liftPremiseWitness (includeRows : small.rewrites ⊆ large.rewrites) :
   | .rule .., _, _, _, _, valid => by cases valid
 
 theorem liftPremiseList (includeRows : small.rewrites ⊆ large.rewrites) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings} {premises : List Premise},
+    ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings} {premises : List Premise},
       PremisesValid env small sites initial premises witnesses final →
         ∃ ws, PremisesValid env large sites initial premises ws final
   | [], _, _, _, _, valid => by cases valid; exact ⟨[], .nil _⟩
@@ -64,7 +69,7 @@ theorem liftPremiseList (includeRows : small.rewrites ⊆ large.rewrites) :
       exact ⟨_, .cons h t⟩
 
 theorem liftQuantifiedList (includeRows : small.rewrites ⊆ large.rewrites) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings} {param : String}
+    ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings} {param : String}
       {body : Premise} {elements : List Pattern},
       ForAllValid env small sites bindings param body elements witnesses →
         ∃ ws, ForAllValid env large sites bindings param body elements ws

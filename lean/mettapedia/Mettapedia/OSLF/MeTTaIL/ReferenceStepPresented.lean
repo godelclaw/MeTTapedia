@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mathlib.Data.List.Sections
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mathlib.Data.List.Sections
 
 /-!
 # Executing the reference relation through a presentation
@@ -18,6 +20,9 @@ witnesses, every derivation at most `fuel` rule layers deep, as `stepsAt` does f
   (`presentedEnough`, `mem_presentedStepsAt_of_enough`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
@@ -29,9 +34,12 @@ variable (relEnv : RelationEnv) (language : LanguageDef) (present : Pattern → 
 /-! ## The executor -/
 
 /-- The bindings a freshness or relation premise produces through a presentation. -/
-def presentedBaseStep (bindings : Bindings) : Premise → List Bindings
-  | .relationQuery relation arguments => presentedQueryStep present relEnv language bindings relation arguments
-  | premise => premiseStepWithEnv relEnv language bindings premise
+def observePresented (scope : Option Frame) (bindings : Bindings) : Premise → List Bindings
+  | .relationQuery relation arguments => presentedQueryStep present relEnv language bindings relation arguments scope
+  | premise => Guard.observe scope relEnv language bindings premise
+
+/-- Fixed requests are the empty-frame specialization. -/
+abbrev presentedBaseStep := observePresented relEnv language present none
 
 /-- Evaluate a premise through a presentation, with a given recursive stepper for presented children. -/
 def presentedPremiseAt (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern) :
@@ -53,12 +61,13 @@ def presentedPremiseAt (recursive : Pattern → List (Witness × Pattern)) (site
         match stepEndpoints premise with
         | none => []
         | some (source, target) =>
-            (present (applyBindingsScoped sites bindings (stepDepth sites premise) source)).flatMap fun redex =>
-              (recursive redex).flatMap fun entry =>
-                (present entry.2).flatMap fun candidate =>
-                  (matchPattern target candidate).filterMap fun matched =>
-                    (mergeBindings bindings matched).map fun result =>
-                      (.premiseStep entry.1 candidate matched result, result)
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).toList.flatMap fun instantiated =>
+              (present instantiated).flatMap fun redex =>
+                (recursive redex).flatMap fun entry =>
+                  (present entry.2).flatMap fun candidate =>
+                    (matchPattern target candidate).filterMap fun matched =>
+                      (mergeBindings bindings matched).map fun result =>
+                        (.premiseStep entry.1 candidate matched result, result)
 
 /-- Evaluate a list of premises through a presentation. -/
 def presentedPremisesAt (recursive : Pattern → List (Witness × Pattern)) (sites : Pattern) :
@@ -88,7 +97,7 @@ variable {relEnv language present}
 
 theorem presentedPremiseValid_of_base {sites : Pattern} {bindings result : Bindings} {premise : Premise}
     (base : isBase premise = true) (member : result ∈ presentedBaseStep relEnv language present bindings premise) :
-    PremiseValid relEnv language sites bindings premise (.base result) result (.presented present) := by
+    Fixed.PremiseValid relEnv language sites bindings premise (.base result) result (.presented present) := by
   cases premise with
   | freshness condition => exact .presentedFreshness member
   | relationQuery relation arguments => exact .presentedQuery member
@@ -97,10 +106,10 @@ theorem presentedPremiseValid_of_base {sites : Pattern} {bindings result : Bindi
 /-- **Every listed premise witness is valid**, when the recursive stepper lists only valid steps. -/
 theorem presentedPremiseValid_of_mem {recursive : Pattern → List (Witness × Pattern)}
     (recursiveSound : ∀ {source witness target}, (witness, target) ∈ recursive source →
-      StepValid relEnv language source witness target (.presented present)) :
+      Fixed.StepValid relEnv language source witness target (.presented present)) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
       (witness, result) ∈ presentedPremiseAt relEnv language present recursive sites bindings premise →
-        PremiseValid relEnv language sites bindings premise witness result (.presented present)
+        Fixed.PremiseValid relEnv language sites bindings premise witness result (.presented present)
   | .forAll collection parameter body, sites, bindings, result, witness, member => by
     simp only [presentedPremiseAt] at member
     split at member
@@ -127,23 +136,23 @@ theorem presentedPremiseValid_of_mem {recursive : Pattern → List (Witness × P
     exact presentedPremiseValid_of_base rfl producedMember
   | .congruence source target, sites, bindings, result, witness, member => by
     simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at member
-    obtain ⟨redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched, matchedMember,
-      merged, mergedEq, rfl, rfl⟩ := member
-    exact .presentedStep rfl redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
+      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList] at member
+    obtain ⟨instantiated, moved, redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched,
+      matchedMember, merged, mergedEq, rfl, rfl⟩ := member
+    exact .presentedStep rfl moved redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
   | .scopedStep premise, sites, bindings, result, witness, member => by
     simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq] at member
-    obtain ⟨redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched, matchedMember,
-      merged, mergedEq, rfl, rfl⟩ := member
-    exact .presentedStep rfl redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
+      List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList] at member
+    obtain ⟨instantiated, moved, redex, redexMember, ⟨step, contractum⟩, stepMember, candidate, candidateMember, matched,
+      matchedMember, merged, mergedEq, rfl, rfl⟩ := member
+    exact .presentedStep rfl moved redexMember (recursiveSound stepMember) candidateMember matchedMember mergedEq
 
 theorem presentedPremisesValid_of_mem {recursive : Pattern → List (Witness × Pattern)}
     (recursiveSound : ∀ {source witness target}, (witness, target) ∈ recursive source →
-      StepValid relEnv language source witness target (.presented present)) {sites : Pattern} :
+      Fixed.StepValid relEnv language source witness target (.presented present)) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
       (witnesses, final) ∈ presentedPremisesAt relEnv language present recursive sites bindings premises →
-        PremisesValid relEnv language sites bindings premises witnesses final (.presented present)
+        Fixed.PremisesValid relEnv language sites bindings premises witnesses final (.presented present)
   | [], bindings, final, witnesses, member => by
     simp only [presentedPremisesAt, List.mem_singleton, Prod.mk.injEq] at member
     obtain ⟨rfl, rfl⟩ := member
@@ -157,7 +166,7 @@ theorem presentedPremisesValid_of_mem {recursive : Pattern → List (Witness × 
 /-- **Sound**: every listed step comes with a valid witness. -/
 theorem stepValid_of_mem_presentedStepsAt : ∀ {fuel : ℕ} {source target : Pattern} {witness : Witness},
     (witness, target) ∈ presentedStepsAt relEnv language present fuel source →
-      StepValid relEnv language source witness target (.presented present)
+      Fixed.StepValid relEnv language source witness target (.presented present)
   | 0, _, _, _, member => by simp [presentedStepsAt] at member
   | fuel + 1, source, target, witness, member => by
     simp only [presentedStepsAt, List.mem_flatMap, List.mem_range] at member
@@ -175,11 +184,11 @@ theorem stepValid_of_mem_presentedStepsAt : ∀ {fuel : ℕ} {source target : Pa
 theorem presentedForall₂_of_forAllValid {sites : Pattern} {bindings : Bindings} {parameter : String}
     {body : Premise} {bound : ℕ} {choices : Pattern → List (Witness × Bindings)}
     (listed : ∀ {element : Pattern} {witness : Witness} {result : Bindings},
-      PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result
+      Fixed.PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result
           (.presented present) →
         witness.depth ≤ bound → (witness, result) ∈ choices element) :
     ∀ {elements : List Pattern} {bodies : List Witness},
-      ForAllValid relEnv language sites bindings parameter body elements bodies (.presented present) →
+      Fixed.ForAllValid relEnv language sites bindings parameter body elements bodies (.presented present) →
       (∀ witness ∈ bodies, witness.depth ≤ bound) →
         List.Forall₂ (fun element choice => ∃ other, (choice, other) ∈ choices element) elements bodies
   | [], [], _, _ => .nil
@@ -194,14 +203,14 @@ theorem presentedForall₂_of_forAllValid {sites : Pattern} {bindings : Bindings
 /-- **Every valid premise witness is listed**, when the recursive stepper lists every valid step no deeper
 than the witness. -/
 theorem mem_presentedPremiseAt_of_valid {recursive : Pattern → List (Witness × Pattern)} {bound : ℕ}
-    (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target (.presented present) →
+    (recursiveComplete : ∀ {source witness target}, Fixed.StepValid relEnv language source witness target (.presented present) →
       witness.depth ≤ bound → (witness, target) ∈ recursive source) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
-      PremiseValid relEnv language sites bindings premise witness result (.presented present) → witness.depth ≤ bound →
+      Fixed.PremiseValid relEnv language sites bindings premise witness result (.presented present) → witness.depth ≤ bound →
         (witness, result) ∈ presentedPremiseAt relEnv language present recursive sites bindings premise
   | .forAll collection parameter body, sites, bindings, result, witness, valid, bounded => by
     cases valid with
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [presentedPremiseAt, found]
       refine List.mem_map.mpr ⟨bodies, ?_, rfl⟩
@@ -214,37 +223,37 @@ theorem mem_presentedPremiseAt_of_valid {recursive : Pattern → List (Witness �
     | presentedFreshness member =>
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery relation arguments, sites, bindings, result, witness, valid, _ => by
     cases valid with
     | presentedQuery member =>
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, valid, bounded => by
     cases valid with
-    | presentedStep endpoints redexMember stepped candidateMember matchedMember merged =>
+    | presentedStep endpoints moved redexMember stepped candidateMember matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _, merged, rfl,
-        rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _,
+        merged, rfl, rfl⟩
   | .scopedStep premise, sites, bindings, result, witness, valid, bounded => by
     cases valid with
-    | presentedStep endpoints redexMember stepped candidateMember matchedMember merged =>
+    | presentedStep endpoints moved redexMember stepped candidateMember matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _, merged, rfl,
-        rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, recursiveComplete stepped bounded, _, candidateMember, _, matchedMember, _,
+        merged, rfl, rfl⟩
 
 theorem mem_presentedPremisesAt_of_valid {recursive : Pattern → List (Witness × Pattern)} {bound : ℕ}
-    (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target (.presented present) →
+    (recursiveComplete : ∀ {source witness target}, Fixed.StepValid relEnv language source witness target (.presented present) →
       witness.depth ≤ bound → (witness, target) ∈ recursive source) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
-      PremisesValid relEnv language sites bindings premises witnesses final (.presented present) →
+      Fixed.PremisesValid relEnv language sites bindings premises witnesses final (.presented present) →
       (∀ witness ∈ witnesses, witness.depth ≤ bound) →
         (witnesses, final) ∈ presentedPremisesAt relEnv language present recursive sites bindings premises
   | [], _, _, _, valid, _ => by
@@ -260,7 +269,7 @@ theorem mem_presentedPremisesAt_of_valid {recursive : Pattern → List (Witness 
 
 /-- **Complete**: a valid witness is listed once the fuel reaches its depth. -/
 theorem mem_presentedStepsAt_of_stepValid : ∀ {fuel : ℕ} {source target : Pattern} {witness : Witness},
-    StepValid relEnv language source witness target (.presented present) → witness.depth ≤ fuel →
+    Fixed.StepValid relEnv language source witness target (.presented present) → witness.depth ≤ fuel →
       (witness, target) ∈ presentedStepsAt relEnv language present fuel source
   | fuel, source, target, witness, valid, bounded => by
     cases valid with
@@ -299,7 +308,8 @@ def presentedPremiseEnough (check : Pattern → Bool) (sites : Pattern) : Bindin
         match stepEndpoints premise with
         | none => true
         | some (source, _) =>
-            (present (applyBindingsScoped sites bindings (stepDepth sites premise) source)).all check
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).all fun instantiated =>
+              (present instantiated).all check
 
 /-- Whether every premise's presented step source is completely listed, under every bindings the listing
 produces for the premises before it. -/
@@ -326,11 +336,11 @@ theorem presentedDepthList_le_of_forAllValid {check : Pattern → Bool} {bound :
     {bindings : Bindings} {parameter : String} {body : Premise}
     (bodyBound : ∀ {bindings' : Bindings} {result : Bindings} {witness : Witness},
       presentedPremiseEnough present check sites bindings' body = true →
-        PremiseValid relEnv language sites bindings' body witness result (.presented present) → witness.depth ≤ bound) :
+        Fixed.PremiseValid relEnv language sites bindings' body witness result (.presented present) → witness.depth ≤ bound) :
     ∀ {elements : List Pattern} {bodies : List Witness},
       (∀ element ∈ elements,
         presentedPremiseEnough present check sites (bindParameter bindings parameter element) body = true) →
-        ForAllValid relEnv language sites bindings parameter body elements bodies (.presented present) →
+        Fixed.ForAllValid relEnv language sites bindings parameter body elements bodies (.presented present) →
           ∀ witness ∈ bodies, witness.depth ≤ bound
   | [], [], _, _ => by simp
   | [], _ :: _, _, valid => by cases valid
@@ -346,13 +356,13 @@ theorem presentedDepthList_le_of_forAllValid {check : Pattern → Bool} {bound :
 
 theorem presentedDepth_le_of_premiseEnough {check : Pattern → Bool} {bound : ℕ}
     (checkBound : ∀ {source witness target}, check source = true →
-      StepValid relEnv language source witness target (.presented present) → witness.depth ≤ bound) :
+      Fixed.StepValid relEnv language source witness target (.presented present) → witness.depth ≤ bound) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
       presentedPremiseEnough present check sites bindings premise = true →
-        PremiseValid relEnv language sites bindings premise witness result (.presented present) → witness.depth ≤ bound
+        Fixed.PremiseValid relEnv language sites bindings premise witness result (.presented present) → witness.depth ≤ bound
   | .forAll collection parameter body, sites, bindings, result, witness, checked, valid => by
     cases valid with
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [presentedPremiseEnough, found, List.all_eq_true] at checked
       simp only [Witness.depth]
@@ -362,37 +372,43 @@ theorem presentedDepth_le_of_premiseEnough {check : Pattern → Bool} {bound : �
   | .freshness _, _, _, _, _, _, valid => by
     cases valid with
     | presentedFreshness _ => simp [Witness.depth]
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery _ _, _, _, _, _, _, valid => by
     cases valid with
     | presentedQuery _ => simp [Witness.depth]
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, checked, valid => by
     cases valid with
-    | presentedStep endpoints redexMember stepped _ _ _ =>
+    | presentedStep endpoints moved redexMember stepped _ _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.all_eq_true] at checked
+      simp only [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Option.bind_eq_bind,
+        Option.bind_some] at moved
+      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.all_some,
+        List.all_eq_true] at checked
       simp only [Witness.depth]
       exact checkBound (checked _ redexMember) stepped
   | .scopedStep premise, sites, bindings, result, witness, checked, valid => by
     cases valid with
-    | presentedStep endpoints redexMember stepped _ _ _ =>
+    | presentedStep endpoints moved redexMember stepped _ _ _ =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.all_eq_true] at checked
+      simp only [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Option.bind_eq_bind,
+        Option.bind_some] at moved
+      simp only [presentedPremiseEnough, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.all_some,
+        List.all_eq_true] at checked
       simp only [Witness.depth]
       exact checkBound (checked _ redexMember) stepped
 
 theorem presentedDepth_le_of_premisesEnough {recursive : Pattern → List (Witness × Pattern)}
     {check : Pattern → Bool} {bound : ℕ}
-    (recursiveComplete : ∀ {source witness target}, StepValid relEnv language source witness target (.presented present) →
+    (recursiveComplete : ∀ {source witness target}, Fixed.StepValid relEnv language source witness target (.presented present) →
       witness.depth ≤ bound → (witness, target) ∈ recursive source)
     (checkBound : ∀ {source witness target}, check source = true →
-      StepValid relEnv language source witness target (.presented present) → witness.depth ≤ bound) {sites : Pattern} :
+      Fixed.StepValid relEnv language source witness target (.presented present) → witness.depth ≤ bound) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
       presentedPremisesEnough relEnv language present recursive check sites bindings premises = true →
-        PremisesValid relEnv language sites bindings premises witnesses final (.presented present) →
+        Fixed.PremisesValid relEnv language sites bindings premises witnesses final (.presented present) →
           ∀ witness ∈ witnesses, witness.depth ≤ bound
   | [], _, _, _, _, valid => by
     cases valid
@@ -412,12 +428,12 @@ theorem presentedDepth_le_of_premisesEnough {recursive : Pattern → List (Witne
 /-- **When the fuel is enough, no derivation is cut off.** -/
 theorem presentedDepth_le_of_enough : ∀ {fuel : ℕ} {source target : Pattern} {witness : Witness},
     presentedEnough relEnv language present fuel source = true →
-      StepValid relEnv language source witness target (.presented present) → witness.depth ≤ fuel
+      Fixed.StepValid relEnv language source witness target (.presented present) → witness.depth ≤ fuel
   | 0, source, target, witness, checked, valid => by
     cases valid with
     | @presentedRule _ _ _ index rule initial final witnesses found matched premises =>
       simp only [presentedEnough, List.all_eq_true, List.isEmpty_iff] at checked
-      rw [checked rule (List.mem_of_getElem? found)] at matched
+      rw [Inputs.left_literal, checked rule (List.mem_of_getElem? found)] at matched
       cases matched
   | fuel + 1, source, target, witness, checked, valid => by
     cases valid with
@@ -434,7 +450,7 @@ theorem presentedDepth_le_of_enough : ∀ {fuel : ℕ} {source target : Pattern}
 /-- **When the fuel is enough, the listing holds every step.** -/
 theorem mem_presentedStepsAt_of_enough {fuel : ℕ} {source target : Pattern} {witness : Witness}
     (checked : presentedEnough relEnv language present fuel source = true)
-    (valid : StepValid relEnv language source witness target (.presented present)) :
+    (valid : Fixed.StepValid relEnv language source witness target (.presented present)) :
     (witness, target) ∈ presentedStepsAt relEnv language present fuel source :=
   mem_presentedStepsAt_of_stepValid valid (presentedDepth_le_of_enough checked valid)
 
@@ -442,10 +458,10 @@ theorem mem_presentedStepsAt_of_enough {fuel : ℕ} {source target : Pattern} {w
 
 /-- **Rules without premises step alike under every presented policy**: a presentation reads only the
 boundaries of premises. -/
-theorem stepValid_presented_iff_of_premises_nil (noPremises : ∀ rule ∈ language.rewrites, rule.premises = [])
+theorem stepValid_presented_iff_of_premises_nil {input : Inputs} (noPremises : ∀ rule ∈ language.rewrites, rule.premises = [])
     {source target : Pattern} {witness : Witness} :
-    StepValid relEnv language source witness target (.presented present) ↔
-      StepValid relEnv language source witness target := by
+    input.StepValid relEnv language source witness target (.presented present) ↔
+      input.StepValid relEnv language source witness target := by
   constructor
   · intro valid
     cases valid with
@@ -464,10 +480,10 @@ theorem stepValid_presented_iff_of_premises_nil (noPremises : ∀ rule ∈ langu
 
 /-- **Rules without premises step alike under every equational policy**: a theory reads only the boundaries of
 premises. -/
-theorem stepValid_equational_iff_of_premises_nil {theory : Setoid Pattern}
+theorem stepValid_equational_iff_of_premises_nil {input : Inputs} {theory : Setoid Pattern}
     (noPremises : ∀ rule ∈ language.rewrites, rule.premises = []) {source target : Pattern} {witness : Witness} :
-    StepValid relEnv language source witness target (.equational theory) ↔
-      StepValid relEnv language source witness target := by
+    input.StepValid relEnv language source witness target (.equational theory) ↔
+      input.StepValid relEnv language source witness target := by
   constructor
   · intro valid
     cases valid with
@@ -500,14 +516,16 @@ theorem forall₂_related_of_mem_sections {theory : Setoid Pattern}
     | cons head tail =>
       exact .cons (related _ _ head) (forall₂_related_of_mem_sections related (List.mem_sections.mpr tail))
 
+variable {input : Inputs}
+
 mutual
 /-- **A step through listed presentations is a step modulo a theory** that relates each term to its listed
 presentations: each listed presentation of a child is an equivalent presentation of it. -/
 theorem stepValid_equational_of_presented {theory : Setoid Pattern}
     (related : ∀ term shown, shown ∈ present term → theory.r term shown) :
     ∀ (witness : Witness) {source target : Pattern},
-      StepValid relEnv language source witness target (.presented present) →
-        StepValid relEnv language source witness target (.equational theory)
+      Inputs.StepValid input relEnv language source witness target (.presented present) →
+        Inputs.StepValid input relEnv language source witness target (.equational theory)
   | .rule _ _ witnesses, _, _, valid => by
     cases valid with
     | presentedRule found matched premises reduced =>
@@ -518,9 +536,9 @@ theorem stepValid_equational_of_presented {theory : Setoid Pattern}
 
 theorem premiseValid_equational_of_presented {theory : Setoid Pattern}
     (related : ∀ term shown, shown ∈ present term → theory.r term shown) :
-    ∀ (witness : Witness) {sites : Pattern} {initial final : Bindings} {premise : Premise},
-      PremiseValid relEnv language sites initial premise witness final (.presented present) →
-        PremiseValid relEnv language sites initial premise witness final (.equational theory)
+    ∀ (witness : Witness) {sites : Frame} {initial final : Bindings} {premise : Premise},
+      Inputs.PremiseValid input relEnv language sites initial premise witness final (.presented present) →
+        Inputs.PremiseValid input relEnv language sites initial premise witness final (.equational theory)
   | .base _, _, _, _, _, valid => by
     cases valid with
     | presentedFreshness member => exact .equationalFreshness member
@@ -531,10 +549,10 @@ theorem premiseValid_equational_of_presented {theory : Setoid Pattern}
         matched, merged⟩
   | .premiseStep step candidate _ _, _, _, _, _, valid => by
     cases valid with
-    | presentedStep endpoints redexMember stepped candidateMember matched merged =>
-      exact .equationalStep endpoints (related _ _ redexMember)
+    | presentedStep endpoints moved redexMember stepped candidateMember matched merged =>
+      exact .equationalStep endpoints moved (related _ _ redexMember)
         (stepValid_equational_of_presented related step stepped) (related _ _ candidateMember)
-        (PresentedMatch.of_literal theory matched) merged
+        ⟨candidate, theory.iseqv.refl _, matched⟩ merged
   | .forAll bodies, _, _, _, _, valid => by
     cases valid with
     | presentedForAll selected body =>
@@ -543,9 +561,9 @@ theorem premiseValid_equational_of_presented {theory : Setoid Pattern}
 
 theorem premisesValid_equational_of_presented {theory : Setoid Pattern}
     (related : ∀ term shown, shown ∈ present term → theory.r term shown) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {initial final : Bindings} {premises : List Premise},
-      PremisesValid relEnv language sites initial premises witnesses final (.presented present) →
-        PremisesValid relEnv language sites initial premises witnesses final (.equational theory)
+    ∀ (witnesses : List Witness) {sites : Frame} {initial final : Bindings} {premises : List Premise},
+      Inputs.PremisesValid input relEnv language sites initial premises witnesses final (.presented present) →
+        Inputs.PremisesValid input relEnv language sites initial premises witnesses final (.equational theory)
   | [], _, _, _, _, valid => by
     cases valid
     exact .equationalNil _
@@ -557,10 +575,10 @@ theorem premisesValid_equational_of_presented {theory : Setoid Pattern}
 
 theorem forAllValid_equational_of_presented {theory : Setoid Pattern}
     (related : ∀ term shown, shown ∈ present term → theory.r term shown) :
-    ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings} {parameter : String}
+    ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings} {parameter : String}
       {body : Premise} {elements : List Pattern},
-      ForAllValid relEnv language sites bindings parameter body elements witnesses (.presented present) →
-        ForAllValid relEnv language sites bindings parameter body elements witnesses (.equational theory)
+      Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses (.presented present) →
+        Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses (.equational theory)
   | [], _, _, _, _, _, valid => by
     cases valid
     exact .equationalNil
@@ -573,7 +591,7 @@ end
 
 /-! ## Checking a witness through presentations -/
 
-variable (relEnv language present)
+variable (relEnv language present) (input : Inputs)
 
 mutual
 /-- **Check a step witness through presentations** at a source, computing its target. A step premise's witness does not
@@ -583,46 +601,51 @@ def checkPresentedStep (source : Pattern) : Witness → Option Pattern
       match language.rewrites[index]? with
       | none => none
       | some rule =>
-          if initial ∈ matchRule rule source then
-            (checkPresentedPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
+          if initial ∈ input.matchLeft rule source then
+            (checkPresentedPremises (input.start rule) initial rule.premises witnesses).bind
+              (fun final => ruleReduct? rule final input)
           else none
   | _ => none
 
 /-- Check the witnesses of a list of premises through presentations. -/
-def checkPresentedPremises (sites : Pattern) (bindings : Bindings) : List Premise → List Witness → Option Bindings
+def checkPresentedPremises (sites : Frame) (bindings : Bindings) : List Premise → List Witness → Option Bindings
   | [], [] => some bindings
   | premise :: premises, witness :: witnesses =>
       match checkPresentedPremise sites bindings premise witness with
       | none => none
-      | some middle => checkPresentedPremises sites middle premises witnesses
+      | some middle => checkPresentedPremises (input.next sites) middle premises witnesses
   | _, _ => none
 
 /-- Check a premise witness through presentations. -/
-def checkPresentedPremise (sites : Pattern) (bindings : Bindings) : Premise → Witness → Option Bindings
+def checkPresentedPremise (sites : Frame) (bindings : Bindings) : Premise → Witness → Option Bindings
   | premise, .base result =>
-      if isBase premise = true ∧ result ∈ presentedBaseStep relEnv language present bindings premise then some result
+      if isBase premise = true ∧ result ∈ observePresented relEnv language present (input.scope sites) bindings premise then some result
       else none
   | premise, .premiseStep step candidate matched result =>
       match stepEndpoints premise with
       | none => none
       | some (source, target) =>
-          if ((present (applyBindingsScoped sites bindings (stepDepth sites premise) source)).any fun redex =>
-                match checkPresentedStep redex step with
-                | some contractum => decide (candidate ∈ present contractum)
-                | none => false) = true ∧
-              matched ∈ matchPattern target candidate ∧ mergeBindings bindings matched = some result then
-            some result
-          else none
+          match input.request? sites bindings (input.level sites premise) source result with
+          | none => none
+          | some instantiated =>
+              if ((present instantiated).any fun redex =>
+                    match checkPresentedStep redex step with
+                    | some contractum => decide (candidate ∈ present contractum)
+                    | none => false) = true ∧
+                  matched ∈ input.outputs sites (input.level sites premise) target candidate
+                    (input.enter? bindings source result) ∧ input.resolve? bindings source matched result = some result then
+                some result
+              else none
   | .forAll collection parameter body, .forAll bodies =>
       match bindings.lookup collection with
       | some (.collection _ elements none) =>
-          if checkPresentedForAll (bodySites sites collection parameter) bindings parameter body elements bodies = true
+          if checkPresentedForAll (input.localSites sites collection parameter body) bindings parameter body elements bodies = true
           then some bindings else none
       | _ => none
   | _, _ => none
 
 /-- Check the evidence for a quantified body at each element, through presentations. -/
-def checkPresentedForAll (sites : Pattern) (bindings : Bindings) (parameter : String) (body : Premise) :
+def checkPresentedForAll (sites : Frame) (bindings : Bindings) (parameter : String) (body : Premise) :
     List Pattern → List Witness → Bool
   | [], [] => true
   | element :: elements, witness :: witnesses =>
@@ -631,13 +654,13 @@ def checkPresentedForAll (sites : Pattern) (bindings : Bindings) (parameter : St
   | _, _ => false
 end
 
-variable {relEnv language present}
+variable {relEnv language present input}
 
 mutual
 /-- **A checked witness through presentations is valid.** -/
 theorem stepValid_of_checkPresentedStep : ∀ (witness : Witness) {source target : Pattern},
-    checkPresentedStep relEnv language present source witness = some target →
-      StepValid relEnv language source witness target (.presented present)
+    checkPresentedStep relEnv language present input source witness = some target →
+      Inputs.StepValid input relEnv language source witness target (.presented present)
   | .rule index initial witnesses, source, target, checked => by
     simp only [checkPresentedStep] at checked
     split at checked
@@ -652,10 +675,10 @@ theorem stepValid_of_checkPresentedStep : ∀ (witness : Witness) {source target
   | .premiseStep _ _ _ _, _, _, checked => by simp [checkPresentedStep] at checked
   | .forAll _, _, _, checked => by simp [checkPresentedStep] at checked
 
-theorem premisesValid_of_checkPresentedPremises : ∀ (witnesses : List Witness) {sites : Pattern}
+theorem premisesValid_of_checkPresentedPremises : ∀ (witnesses : List Witness) {sites : Frame}
     {bindings final : Bindings} {premises : List Premise},
-    checkPresentedPremises relEnv language present sites bindings premises witnesses = some final →
-      PremisesValid relEnv language sites bindings premises witnesses final (.presented present)
+    checkPresentedPremises relEnv language present input sites bindings premises witnesses = some final →
+      Inputs.PremisesValid input relEnv language sites bindings premises witnesses final (.presented present)
   | [], _, _, _, [], checked => by
     simp only [checkPresentedPremises, Option.some.injEq] at checked
     subst checked
@@ -670,15 +693,19 @@ theorem premisesValid_of_checkPresentedPremises : ∀ (witnesses : List Witness)
       exact .presentedCons (premiseValid_of_checkPresentedPremise witness headChecked)
         (premisesValid_of_checkPresentedPremises witnesses checked)
 
-theorem premiseValid_of_checkPresentedPremise : ∀ (witness : Witness) {sites : Pattern} {bindings result : Bindings}
-    {premise : Premise}, checkPresentedPremise relEnv language present sites bindings premise witness = some result →
-      PremiseValid relEnv language sites bindings premise witness result (.presented present)
+theorem premiseValid_of_checkPresentedPremise : ∀ (witness : Witness) {sites : Frame} {bindings result : Bindings}
+    {premise : Premise}, checkPresentedPremise relEnv language present input sites bindings premise witness = some result →
+      Inputs.PremiseValid input relEnv language sites bindings premise witness result (.presented present)
   | .base produced, sites, bindings, result, premise, checked => by
     simp only [checkPresentedPremise] at checked
     split at checked
     · rename_i holds
       cases checked
-      exact presentedPremiseValid_of_base holds.1 holds.2
+      have basic := holds.1
+      cases premise with
+      | freshness => exact .presentedFreshness holds.2
+      | relationQuery => exact .presentedQuery holds.2
+      | _ => simp [isBase] at basic
     · cases checked
   | .premiseStep step candidate matched produced, sites, bindings, result, premise, checked => by
     simp only [checkPresentedPremise] at checked
@@ -686,16 +713,19 @@ theorem premiseValid_of_checkPresentedPremise : ∀ (witness : Witness) {sites :
     · cases checked
     · rename_i source target endpoints
       split at checked
-      · rename_i holds
-        cases checked
-        obtain ⟨tried, matchedMember, merged⟩ := holds
-        obtain ⟨redex, redexMember, succeeded⟩ := List.any_eq_true.mp tried
-        split at succeeded
-        · rename_i contractum stepped
-          exact .presentedStep endpoints redexMember (stepValid_of_checkPresentedStep step stepped)
-            (of_decide_eq_true succeeded) matchedMember merged
-        · cases succeeded
       · cases checked
+      · rename_i instantiated moved
+        split at checked
+        · rename_i holds
+          cases checked
+          obtain ⟨tried, matchedMember, merged⟩ := holds
+          obtain ⟨redex, redexMember, succeeded⟩ := List.any_eq_true.mp tried
+          split at succeeded
+          · rename_i contractum stepped
+            exact .presentedStep endpoints moved redexMember (stepValid_of_checkPresentedStep step stepped)
+              (of_decide_eq_true succeeded) matchedMember merged
+          · cases succeeded
+        · cases checked
   | .forAll bodies, sites, bindings, result, premise, checked => by
     cases premise with
     | forAll collection parameter body =>
@@ -712,10 +742,10 @@ theorem premiseValid_of_checkPresentedPremise : ∀ (witness : Witness) {sites :
   | .rule _ _ _, _, _, _, premise, checked => by
     cases premise <;> simp [checkPresentedPremise] at checked
 
-theorem forAllValid_of_checkPresentedForAll : ∀ (witnesses : List Witness) {sites : Pattern} {bindings : Bindings}
+theorem forAllValid_of_checkPresentedForAll : ∀ (witnesses : List Witness) {sites : Frame} {bindings : Bindings}
     {parameter : String} {body : Premise} {elements : List Pattern},
-    checkPresentedForAll relEnv language present sites bindings parameter body elements witnesses = true →
-      ForAllValid relEnv language sites bindings parameter body elements witnesses (.presented present)
+    checkPresentedForAll relEnv language present input sites bindings parameter body elements witnesses = true →
+      Inputs.ForAllValid input relEnv language sites bindings parameter body elements witnesses (.presented present)
   | [], _, _, _, _, [], _ => .presentedNil
   | [], _, _, _, _, _ :: _, checked => by simp [checkPresentedForAll] at checked
   | _ :: _, _, _, _, _, [], checked => by simp [checkPresentedForAll] at checked

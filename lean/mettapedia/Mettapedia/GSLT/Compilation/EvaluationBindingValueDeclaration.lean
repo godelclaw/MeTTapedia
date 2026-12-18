@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceReadQualification
 
 /-! # The declaration read for an administrative binding value
 
@@ -6,6 +8,9 @@ The body register lies below one anonymous binder on both sides. The
 continuation lies at the outer scope. Their occurrence addresses therefore
 carry distinct dependency spines, preserved when a value returns.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.ValueDeclaration
 open Mettapedia.OSLF.MeTTaIL
@@ -33,7 +38,7 @@ theorem admitted {x k : String} (apart : x ≠ k) (label source target head : St
 theorem capture {x k : String} (apart : x ≠ k) (label source target head : String) (dom cod kont : TypeExpr) :
     isCaptureConvention (row label source target head x k cod kont) (spec x k dom) = true := by
   have reverse := Ne.symm apart
-  simp [isCaptureConvention,row,side,context,spec,controlRule,apart,reverse,spineOccurrences,
+  simp [isCaptureConvention,endpointsOnly,row,side,context,spec,controlRule,apart,reverse,spineOccurrences,
     spineOccurrencesList,dependencies?,arguments?,occurrenceDeclared,sitePattern?,RuleBinding.occurrenceAt?,
     captureSpine,bind,Option.bind,guard]
 

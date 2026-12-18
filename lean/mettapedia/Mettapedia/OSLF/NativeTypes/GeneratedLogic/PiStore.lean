@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartnerAdequacy
 
 /-!
 # A store for π-processes: canonical blocks and a communication index
@@ -19,6 +21,9 @@ Both hold when every replicated component of the store copies one component (`fl
 input and output does; otherwise the store lists the front door's successors (`storeSuccessors`). π's modal decider
 runs on the store (`decider`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -359,7 +364,7 @@ theorem reduces_commSuccessors {term target : Pattern} (termIn : processes term)
       ObjectEquivalent RelationEnv.empty piCalc reading target next := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp termIn
-  have raw := step_iff_raw.mp ⟨witness, valid⟩
+  have raw := (step_iff_raw redexIn).mp ⟨witness, valid⟩
   have fresh := replicate_not_emptyUnit (block := piRepBlock) (language := piCalc)
   have restrictFresh := replicate_ne_restrict (block := piRepBlock) (language := piCalc)
   obtain ⟨typed, object⟩ := typed_of_domain redexIn

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionPredicates
-import Mettapedia.GSLT.Topos.ConstructivePresheafFamilies
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeDependentFunctionPredicates
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFamilies
 
 /-!
 # Dependent application over local Agda annotations
@@ -13,6 +15,9 @@ Typing implies the internal, future-arrow application predicate over this
 base. This remains an implication about raw syntax and native typing support,
 not an identification of conversion classes or a converse typing criterion.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 

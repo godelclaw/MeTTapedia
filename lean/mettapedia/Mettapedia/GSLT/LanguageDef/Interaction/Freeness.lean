@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.InteractionCut
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # A free constructor keeps its position
@@ -24,6 +26,9 @@ nowhere in an authored equation.  It is neither weaker nor stronger: it does
 not exclude a collapsing equation or a collection law, and it does exclude
 equations that mention the constructor below their head.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,32 +140,6 @@ theorem not_equationInstance_of_headed_target
           rw [show (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation .reverse).right = equation.left from rfl, left] at applied
           simp only [applyBindingsScoped, Pattern.apply.injEq] at applied
           exact leftDifferent applied.1
-
-/-- Without a declared collection algebra, a presentation-derived law relates
-collections to collections: it neither consumes nor produces a constructor
-application. -/
-theorem not_derivedInstance_apply
-    (noAlgebra : language.hasAlgebraDeclarations = false)
-    {head : String} {arguments : List Pattern} {other : Pattern} :
-    ¬ DerivedInstance language (.apply head arguments) other ∧
-      ¬ DerivedInstance language other (.apply head arguments) := by
-  constructor
-  · intro derived
-    cases derived
-  · intro derived
-    generalize target : Pattern.apply head arguments = produced at derived
-    cases derived with
-    | bagPerm _ _ _ => cases target
-    | setPerm _ _ _ => cases target
-    | setDedup _ _ => cases target
-    | flatten algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-    | singleton algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-    | unitElim algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
-    | emptyUnit algebraRule _ _ =>
-        exact no_algebraRule_of_hasAlgebraDeclarations_eq_false noAlgebra algebraRule
 
 /-- One equation step out of a term headed by `label` changes one operand and
 leaves the head and the other operands in place. -/

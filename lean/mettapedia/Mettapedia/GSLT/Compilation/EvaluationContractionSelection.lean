@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationControlSelection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationControlSelection
+import Mathlib.Data.List.Nodup
 
 /-! # Exact contraction from all applicable rule rows
 
@@ -8,6 +11,9 @@ match the corresponding Reduce control. Equal ordered tables of operational
 fields certify the result for every operand vector and every continuation.
 Multiple rules can produce the same result.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.Administration
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -16,7 +22,7 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.Substitution (freeVars)
 
-private def checkFlat (r : RewriteRule) :=
+def checkFlat (r : RewriteRule) :=
   r.bindings.isNone && r.premises.isEmpty && isMatchCorrectAux r.left && isMatchCorrectAux r.right &&
     (freeVars r.right).all (fun x => (freeVars r.left).contains x)
 
@@ -26,13 +32,13 @@ private theorem flat_of_check {r : RewriteRule} (ok : checkFlat r = true) : Flat
   obtain ⟨⟨⟨⟨decl,ps⟩,left⟩,right⟩,names⟩ := ok
   exact ⟨decl,ps,left,right,fun {_} mem => names _ mem⟩
 
-private def guestRows (guest : LanguageDef) (head : String) : List (RewriteRule × Nat) :=
+def guestRows (guest : LanguageDef) (head : String) : List (RewriteRule × Nat) :=
   guest.rewrites.zipIdx.filter (fun row => possibleHead head row.1.left)
 
-private def targetRows (target : LanguageDef) (n : Layout) (sort head : String) :=
+def targetRows (target : LanguageDef) (n : Layout) (sort head : String) :=
   target.rewrites.filter (fun r => (ControlShape.first (n.reduce sort) head).admits r.left)
 
-private def liftRow (n : Layout) (sort : String) (p : RewriteRule × Nat) :=
+def liftRow (n : Layout) (sort : String) (p : RewriteRule × Nat) :=
   contractionRule n p.1 p.2 sort (n.wrapperName p.1)
 
 /-- The comparison keeps rule order, duplicate rows and the direction of
@@ -64,8 +70,8 @@ theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef} {sort he
       Fires (contractionRule n r i sort (n.wrapperName r)) (.apply (n.reduce sort) [s,k]) out ↔
       ∃ t, Fires r s t ∧ out = .apply (n.eval sort) [t,k])
     (targetEnv guestEnv : RelationEnv) (fields : List Pattern) (k out : Pattern) :
-    Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
-      ∃ t, Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
+    Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
+      ∃ t, Fixed.Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
   simp only [checkedTable,Bool.and_eq_true,List.all_eq_true,beq_iff_eq] at checked
   obtain ⟨flat,table⟩ := checked
   constructor
@@ -105,8 +111,8 @@ theorem checkedTable_step_iff {n : Layout} {guest target : LanguageDef} {sort he
 theorem step_contract_iff {n : Layout} {guest target : LanguageDef} {sort head : String}
     (checked : contractionTable n guest target sort head = true) (targetEnv guestEnv : RelationEnv)
     (fields : List Pattern) (k out : Pattern) :
-    Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
-      ∃ t, Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
+    Fixed.Step targetEnv target (.apply (n.reduce sort) [.apply head fields,k]) out ↔
+      ∃ t, Fixed.Step guestEnv guest (.apply head fields) t ∧ out = .apply (n.eval sort) [t,k] := by
   exact checkedTable_step_iff checked (fun r i ok =>
     ⟨(flat_of_check ok).plain,contraction_fires_iff n (flat_of_check ok) i sort⟩) targetEnv guestEnv fields k out
 

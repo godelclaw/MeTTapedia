@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationInvariant
-import Mettapedia.OSLF.MeTTaIL.PatternCode
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationInvariant
+public import Mettapedia.OSLF.MeTTaIL.PatternCode
 
 /-!
 # Normal forms for a bag contact
@@ -26,6 +28,9 @@ through sorted patterns only, also requires the explicit `BareBagTheory`
 representation license and typing along contexts; it is the subject
 of `BagNormalFormTyping` and `BagNormalFormSection`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -212,6 +217,13 @@ theorem BagPresentation.asBare {language : LanguageDef} {bag : GrammarRule} {uni
 theorem BagTheory.asBare {language : LanguageDef} {bag : GrammarRule} {unit : Option String}
     (laws : BagTheory language bag unit) (bare : bag.collectionRepresentation = .bare) :
     BareBagTheory language bag unit := ⟨laws, bare⟩
+
+theorem BareBagPresentation.algebra_bare {language : LanguageDef} {bag : GrammarRule}
+    {unit : Option String} (laws : BareBagPresentation language bag unit)
+    {r : GrammarRule} {k : CollType} {a : CollectionAlgebra} (h : AlgebraRule language r k a) :
+    r.collectionRepresentation = .bare := by
+  rw [(laws.algebraRule h).1]
+  exact laws.representedBare
 
 /-- The bare parameter shape combines algebra and representation at the same bag. -/
 theorem BareBagPresentation.bareShape {language : LanguageDef} {bag : GrammarRule}
@@ -537,7 +549,7 @@ theorem normalizeBag_contents_perm (unit : String) {first second : List Pattern}
 /-- Every law the presentation derives from its bag preserves the normal
 form. -/
 theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
-    {unit : Option String} (laws : BagTheory language bag unit)
+    {unit : Option String} (laws : BareBagTheory language bag unit)
     {source target : Pattern} (derived : DerivedInstance language source target) :
     normalForm unit source = normalForm unit target := by
   cases derived with
@@ -549,6 +561,7 @@ theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
   | setDedup declaration typed =>
       exact absurd (laws.collectionTyped declaration typed).2 (by decide)
   | @flatten rule kind algebra before inner after algebraRule _ _ =>
+      simp only [collectionValue_bare (laws.toBareBagPresentation.algebra_bare algebraRule)]
       obtain ⟨-, rfl, name, rfl, -⟩ := laws.algebraRule algebraRule
       rw [normalForm_bag, normalForm_bag]
       apply normalizeBag_contents_perm
@@ -566,6 +579,7 @@ theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
           exact rootNormal_normalForm name original
         · exact mem_sortPatterns.mp membership
   | @singleton rule kind algebra _ algebraRule _ _ =>
+      simp only [collectionValue_bare (laws.toBareBagPresentation.algebra_bare algebraRule)]
       obtain ⟨-, rfl, name, rfl, -⟩ := laws.algebraRule algebraRule
       rw [normalForm_bag]
       simp only [List.map_cons, List.map_nil, normalizeBag]
@@ -592,6 +606,7 @@ theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
           rw [contents, sortPatterns_singleton]
           rfl
   | @unitElim rule kind algebra unitName before after algebraRule declaredUnit _ =>
+      simp only [collectionValue_bare (laws.toBareBagPresentation.algebra_bare algebraRule)]
       obtain ⟨-, rfl, name, rfl, rfl⟩ := laws.algebraRule algebraRule
       simp only [Option.some.injEq] at declaredUnit
       subst declaredUnit
@@ -604,6 +619,7 @@ theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
         simp [normalForm, normalFormList, bagContents, splice]
       rw [unitContents, List.nil_append]
   | @emptyUnit rule kind algebra unitName algebraRule declaredUnit _ =>
+      simp only [collectionValue_bare (laws.toBareBagPresentation.algebra_bare algebraRule)]
       obtain ⟨-, rfl, name, rfl, rfl⟩ := laws.algebraRule algebraRule
       simp only [Option.some.injEq] at declaredUnit
       subst declaredUnit
@@ -613,7 +629,7 @@ theorem normalForm_derived {language : LanguageDef} {bag : GrammarRule}
 /-- **Completeness.**  Patterns identified by the static equivalence of a bag
 theory have the same normal form. -/
 theorem normalForm_eq_of_equationEquiv {language : LanguageDef} {bag : GrammarRule}
-    {unit : Option String} (laws : BagTheory language bag unit)
+    {unit : Option String} (laws : BareBagTheory language bag unit)
     {base : BasePremiseEvaluator} {left right : Pattern}
     (equivalent : EquationEquiv base language left right) :
     normalForm unit left = normalForm unit right := by

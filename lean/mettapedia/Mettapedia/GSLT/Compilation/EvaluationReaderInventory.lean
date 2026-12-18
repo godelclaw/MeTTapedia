@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
-import Mettapedia.Data.List.ExceptMapM
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationAdministrationInventory
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public import Mettapedia.Data.List.ExceptMapM
 
 /-! # What sort inference and binding installation preserve
 
@@ -9,6 +11,9 @@ In that case a successful ordinary inference and installation changes only
 rule type contexts. The order and all operational fields survive, including
 the declaration itself. This result is independent of the installed evaluator.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL.Syntax
@@ -97,6 +102,7 @@ the represented source, before any sort inference or target installation. -/
 theorem module_reader_preserves {lib : ModuleProgram.Library} {src : Module} {policy : ApplicationPolicy}
     {represented : LanguageDef} {entry : ModuleProgram.Entry}
     (staged : (withEntry lib src CheckedViews.rows policy).toOption = some represented)
+    (resolved : ContextualApplications.language represented = .ok represented)
     (source : represented.rewrites.all CheckedBindingRead.alreadySpecified = true)
     (read : ModuleProgram.read lib src policy = .ok entry) :
     entry.language.eraseBinderMetadata.rewrites.map operationalRow = represented.rewrites.map operationalRow := by
@@ -104,7 +110,7 @@ theorem module_reader_preserves {lib : ModuleProgram.Library} {src : Module} {po
     unfold CheckedViews.views
     rw [←ModuleProgram.read_total lib src policy,read]
     rfl
-  rw [CheckedViews.stages lib src policy,staged,Option.bind_some] at pair
+  rw [CheckedViews.stages lib src policy,staged,Option.bind_some,CheckedViews.ordinary resolved] at pair
   exact inference_preserves_rows source pair
 
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory

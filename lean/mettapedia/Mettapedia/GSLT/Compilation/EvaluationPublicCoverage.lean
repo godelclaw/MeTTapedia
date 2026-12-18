@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationTypedFormation
-import Mettapedia.GSLT.Compilation.EvaluationPublicInventory
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationTypedFormation
+public import Mettapedia.GSLT.Compilation.EvaluationPublicInventory
+import all Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
 
 /-! # Public preparation for many-sorted ordinary evaluator presentations
 
@@ -8,6 +11,9 @@ type its generated rows through the ordinary source pipeline, and install the
 actual Transform program. Constructor arities, the number of sorts and the
 length and order of each list of strict positions are unrestricted.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -19,17 +25,20 @@ open LanguageDef.RewriteValidationCertificate (constructorLabels)
 open Administration (rawRows)
 open private same_guest from Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
 
-private theorem resolved_variables (labels : List String) {p : Pattern} (ordinary : FirstOrder p) :
-    ∀ x ∈ (p.resolveNullary labels []).freeFvarNames, x ∉ labels := by
+protected theorem resolved_variables (labels bound : List String) {p : Pattern} (ordinary : FirstOrder p) :
+    ∀ x ∈ (p.resolveNullary labels bound).freeFvarNames, x ∉ bound → x ∉ labels := by
   induction ordinary with
   | metavariable n =>
-    intro x h
+    intro x h free
+    by_cases localName : n ∈ bound
+    · simp [Pattern.resolveNullary,localName,Pattern.freeFvarNames] at h
+      exact (free (h.symm ▸ localName)).elim
     by_cases inside : n ∈ labels
-    · simp [Pattern.resolveNullary,inside,Pattern.freeFvarNames] at h
+    · simp [Pattern.resolveNullary,inside,localName,Pattern.freeFvarNames] at h
     · have eq : x = n := by simpa [Pattern.resolveNullary,inside,Pattern.freeFvarNames] using h
       exact eq ▸ inside
   | constructor h xs children ih =>
-    change ∀ x ∈ Pattern.freeFvarNamesList (Pattern.resolveNullaryList labels [] xs), x ∉ labels
+    change ∀ x ∈ Pattern.freeFvarNamesList (Pattern.resolveNullaryList labels bound xs), x ∉ bound → x ∉ labels
     clear children
     induction xs with
     | nil => intro _ mem; cases mem
@@ -38,6 +47,7 @@ private theorem resolved_variables (labels : List String) {p : Pattern} (ordinar
       rcases List.mem_append.mp mem with left | right
       · exact ih x List.mem_cons_self z left
       · exact rec_ (fun y mem => ih y (List.mem_cons_of_mem _ mem)) z right
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (resolved_variables)
 
 theorem validates_emission {m : Machine} {guest : ModuleProgram.Entry} {supply : List String}
     (admission : SortedExecution.guestChecks m guest supply = true) (canonical : guest.language.eraseBinderMetadata = m.language)
@@ -53,7 +63,6 @@ theorem validates_emission {m : Machine} {guest : ModuleProgram.Entry} {supply :
     rw [emitted_program em eqs]
     simp [BlockProvenance.program,LanguageDef.ModuleSource.StaticInterface.Blocks.blockList,l,s]
   have contained : labels ⊆ (constructors c).map GrammarRule.label := by rw [ct]; exact fun _ h => h
-  have clean := InsertionHygiene.resolved_rows em m.admitted.valid (fun r mem => (fo r mem).1) labels contained
   have original := emitted_rows (show emitFor l s false = .ok c from em)
   have stated : (TypeExpr.base (layout l).state).baseNames ⊆ sig.typeNames := by
     simp [sig,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.typeNames,TypeDecl.plain,
@@ -61,12 +70,13 @@ theorem validates_emission {m : Machine} {guest : ModuleProgram.Entry} {supply :
   apply valid_of_rule_formation _ _ m.admitted.valid
   intro r inside
   obtain ⟨q,a,b⟩ := rows_first_order em fo r (original.symm ▸ inside)
-  apply valid_row_of_typing (l := sig) (emitted_base_params l s ordinary) (fun _ mem _ field => parameter_declared mem field)
+  apply valid_row_of_typing (l := sig) (emitted_base_params l s ordinary) (fun _ mem _ field => parameter_declared m.admitted.valid mem field)
     (DeclarationKeys.distinct_term_headers l s m.admitted.valid) stated (row_witnesses admission canonical ordinary fo em r inside) q a b
   intro x mem
-  have here : r ∈ (rawRows c).map (RewriteRule.resolveNullary labels) := by rw [clean,original]; exact inside
-  obtain ⟨old,found,rfl⟩ := List.mem_map.mp here
-  exact resolved_variables labels (rows_first_order em fo old found).2.1 x mem
+  have fixed := InsertionHygiene.emitted_left_resolves em m.admitted.valid (fun _ h => (fo _ h).1) labels contained r (original.symm ▸ inside)
+  apply resolved_variables labels (r.typeContext.map Prod.fst) a x
+  rw [fixed]
+  exact mem
 
 /-- A constructor-headed first-order guest accepted at its original result
 sorts always prepares through the public compiler at any declared root.

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
-import Mettapedia.OSLF.Syntax.LambdaFiniteRulePremiseComparison
-import Mettapedia.OSLF.Syntax.TermClone
+module
+
+public import Mettapedia.GSLT.Examples.ScopedPremiseAuthoring
+public import Mettapedia.OSLF.Syntax.LambdaFiniteRulePremiseComparison
+public import Mettapedia.OSLF.Syntax.TermClone
 
 /-!
 # From a scoped authored premise to the intrinsic lambda rule
@@ -11,6 +13,9 @@ authored DSL declaration and the established beta and LamCong derivations.
 The result concerns this concrete rule instance; a general compiler from
 arbitrary authored declarations to intrinsic rule polynomials is separate.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,7 +55,7 @@ def openTarget : Term sig [Srt.term] .term := .var .zero
 
 /-- The DSL premise's source is the open beta redex under its one binder. -/
 theorem source_is_encoded_open_beta :
-    dslBodyStep.source = encodeTerm openRedex := by
+    dslBodyStep.source.eraseBinderMetadata = encodeTerm openRedex := by
   rfl
 
 /-- The DSL premise's target is precisely the same local variable. -/
@@ -65,14 +70,7 @@ theorem authored_endpoints_encode :
         encodeTerm (lamT openRedex) ∧
       authoredRule.right.eraseBinderMetadata =
         encodeTerm (lamT openTarget) := by
-  constructor <;>
-    simp [authoredRule, lambdaScoped,
-      LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith,
-      LanguageDef.nullaryLabels, LanguageDef.ofCore,
-      RewriteRule.resolveNullary, Pattern.resolveNullary,
-      Pattern.resolveNullaryList, Pattern.eraseBinderMetadata,
-      lamT, appT, encodeTerm, encodeArgs, wrapBinders,
-      varIdx, openRedex, openTarget]
+  exact ⟨rfl,rfl⟩
 
 /-- The source declaration corresponds to a genuine binder-local reduction
 and the enclosing LamCong step, retaining the open beta witness. -/
@@ -96,7 +94,7 @@ theorem authored_lamCong_corresponds :
     lambdaScoped.validate = [] ∧
     (compileRulePremises? lambdaScoped authoredRule =
       some [.step dslBodyStep]) ∧
-    dslBodyStep.source = encodeTerm openRedex ∧
+    dslBodyStep.source.eraseBinderMetadata = encodeTerm openRedex ∧
     dslBodyStep.target = encodeTerm openTarget ∧
     authoredRule.left.eraseBinderMetadata =
       encodeTerm (lamT openRedex) ∧

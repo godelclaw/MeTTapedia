@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingValidation
-import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingValidation
+public import Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
+import Mettapedia.GSLT.Compilation.EvaluationReadPolicies
+
+@[expose] public section
 
 /-! # Static gates of the read mixed-source evaluator
 
@@ -15,9 +20,8 @@ open Control.AuthoredEvaluation (Spec Machine)
 open SourceInventory
 open LanguageDef.ModuleSource
 open DeclarationKeys (allTerms)
-open private parameter_of_constructor from Mettapedia.GSLT.Compilation.EvaluationMixedReaderCheck
-open private no_algebras from Mettapedia.GSLT.Compilation.EvaluationReadPolicies
-open private sortCtors from Mettapedia.GSLT.Compilation.EvaluationMachineLowering
+open EvaluationMachineLowering.BindingSource (parameter_of_constructor)
+open EvaluationMachineLowering.SourceInventory (no_algebras)
 
 private theorem collection_free_extends {l : LanguageDef} (s : Spec) (kind : CollType)
     (source : l.usesCollection kind = false) {g : GrammarRule} (inside : g ∈ allTerms l s) :
@@ -50,7 +54,11 @@ theorem mixed_static_gates {m : Machine} (check : mixedSourceCheck m.language m.
   have params := fun g mem => parameter_of_constructor (ok.constructors g mem)
   have valid := mixed_entry_valid ok.quiet ok.arity params ok.base ok.located ok.regular ok.constructors ok.rules em read
   have empty := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
-  obtain ⟨c',em',table⟩ := rows_of_source m.admitted.valid empty ok.quiet ok.arity params ok.base ok.located
+  have scopes : SourceInventory.ResolvedSource l := ⟨ok.regular, fun r mem => by
+    rcases (ok.rules r mem).binding with ⟨bare, _, _⟩ | ⟨d, dec, okd, _, _⟩
+    · exact .implicit bare ((ok.rules r mem).left.unapplied ok.regular) ((ok.rules r mem).right.unapplied ok.regular)
+    · exact .declared dec okd⟩
+  obtain ⟨c',em',table⟩ := rows_of_source m.admitted.valid empty ok.quiet ok.arity params ok.base ok.located scopes
   obtain rfl := Except.ok.inj (em'.symm.trans em)
   rw [read] at table
   obtain ⟨rs,_,fields⟩ := Option.map_eq_some_iff.mp (show _ = some (e.language,e.signatures) from table.symm)

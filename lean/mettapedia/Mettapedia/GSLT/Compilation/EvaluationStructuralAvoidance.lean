@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence
-import Mettapedia.GSLT.Compilation.EvaluationStructuralValueMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralConvergence
+public import Mettapedia.GSLT.Compilation.EvaluationStructuralValueMust
 
 /-! # Source witnesses of infinite avoidance on the emitted evaluator
 
@@ -7,6 +9,9 @@ A finite set of undemanded redexes can witness failure of a must query even
 when some of its members also have successful derivations. The test only
 requires one successor inside the set for each member.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Physical
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -34,8 +39,8 @@ private theorem avoiding_set {A : Type} {step : A → A → Prop} {hit safe : A 
 private theorem avoiding_step {p : Program} {n : Layout} {l : LanguageDef} (guest target : Engine.RelationEnv)
     (ok : executionCheck p n l = true) {sort : String} {ts : List Pattern} (checked : avoids p sort ts = true)
     {t : Pattern} (inSet : t ∈ ts) (k : Pattern) :
-    Step target l (.apply (n.eval sort) [t,k]) (.apply (n.reduce sort) [t,k]) ∧
-      ∃ u ∈ ts, Step target l (.apply (n.reduce sort) [t,k]) (.apply (n.eval sort) [u,k]) := by
+    Fixed.Step target l (.apply (n.eval sort) [t,k]) (.apply (n.reduce sort) [t,k]) ∧
+      ∃ u ∈ ts, Fixed.Step target l (.apply (n.reduce sort) [t,k]) (.apply (n.eval sort) [u,k]) := by
   have observed := List.all_eq_true.mp checked t inSet
   cases t with
   | apply h xs =>
@@ -49,14 +54,15 @@ private theorem avoiding_step {p : Program} {n : Layout} {l : LanguageDef} (gues
       wholeMove n l g (n.eval g.category) (n.reduce g.category) = true ∧
         ScopedContraction.table n p.language l g.category g.label = true)
     obtain ⟨⟨proof,u⟩,output,kept⟩ := List.any_eq_true.mp next
-    exact ⟨((whole_only enter target args k).one_iff _).mpr rfl,u,List.contains_iff_mem.mp kept,
+    exact ⟨((whole_only_reading (mode := .literal) enter target args (checkOpenPatternWellSorted_sound typed).2.1 k).one_iff _).mpr rfl,
+      u, List.contains_iff_mem.mp kept,
       (ScopedContraction.step_iff table target guest xs k _).mpr ⟨u,⟨proof,(p.accurate guest ..).mp output⟩,rfl⟩⟩
   | _ => contradiction
 
 theorem not_must_of_avoids {p : Program} {n : Layout} {l : LanguageDef} (guest target : Engine.RelationEnv)
     (ok : executionCheck p n l = true) {sort : String} {ts : List Pattern} (checked : avoids p sort ts = true)
     {t : Pattern} (start : t ∈ ts) (k : Pattern) :
-    ¬ Inevitable (Step target l) (fun x => ∃ v, x = value n sort v) (.apply (n.eval sort) [t,k]) := by
+    ¬ Inevitable (Fixed.Step target l) (fun x => ∃ v, x = value n sort v) (.apply (n.eval sort) [t,k]) := by
   let safe (x : Pattern) := ∃ a ∈ ts, x = .apply (n.eval sort) [a,k] ∨ x = .apply (n.reduce sort) [a,k]
   apply avoiding_set (safe := safe) _ _ ⟨t,start,Or.inl rfl⟩
   · rintro x ⟨a,_,rfl | rfl⟩ ⟨v,published⟩ <;> simp [value] at published

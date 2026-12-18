@@ -3,11 +3,41 @@
 
 import hashlib
 import json
+import shlex
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+
+
+class BootstrapTests(unittest.TestCase):
+    def test_pinned_checkouts_replay_every_recorded_overlay(self):
+        """A clean upstream base can still need a module overlay."""
+        bundle = Path(__file__).resolve().parent
+        repositories = json.loads((bundle / "externals.json").read_text())["repositories"]
+        script = (bundle.parents[1] / "bootstrap_local_repos.sh").read_text()
+        calls = {}
+        for line in script.replace("\\\n", "").splitlines():
+            if line.lstrip().startswith("clone_or_sync_repo "):
+                _, name, _, revision, _, _, _, mode = shlex.split(line)
+                self.assertNotIn(name, calls)
+                calls[name] = revision, mode
+        for name, entry in repositories.items():
+            with self.subTest(repository=name):
+                revision, mode = calls[name]
+                self.assertEqual(revision, entry["base"])
+                overlay = entry.get("overlay")
+                patches = overlay.get("patches", [overlay]) if overlay else []
+                for record in [entry, *patches]:
+                    path = bundle / record["patch"]
+                    self.assertTrue(path.is_file(), record["patch"])
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                     record["patch_sha256"], record["patch"])
+                if patches or (bundle / entry["patch"]).stat().st_size:
+                    self.assertEqual(mode, "--apply")
+                else:
+                    self.assertIn(mode, ("--apply", "--verify"))
 
 
 class ReplayTests(unittest.TestCase):
@@ -87,6 +117,29 @@ class ReplayTests(unittest.TestCase):
         before = self.source.read_bytes()
         self.assertNotEqual(self.replay("--prepare").returncode, 0)
         self.assertEqual(self.source.read_bytes(), before)
+
+    def test_ordered_overlay_checks_every_patch_before_writing(self):
+        overlay = self.entry["overlay"]
+        first = {key: overlay.pop(key) for key in ("patch", "patch_sha256")}
+        second = self.bundle / "second.patch"
+        overlay["patches"] = [first, {"patch": second.name}]
+        result = b"def example := 3\n"
+        overlay["files"]["Example.lean"] = hashlib.sha256(result).hexdigest()
+        before = self.source.read_bytes()
+        for predecessor in (b"0", b"2"):
+            patch = (b"--- a/Example.lean\n+++ b/Example.lean\n@@ -1 +1 @@\n"
+                     b"-def example := " + predecessor + b"\n+" + result)
+            second.write_bytes(patch)
+            overlay["patches"][1]["patch_sha256"] = hashlib.sha256(patch).hexdigest()
+            self.save_manifest()
+            run = self.replay("--prepare")
+            if predecessor == b"0":
+                self.assertNotEqual(run.returncode, 0)
+                self.assertEqual(self.source.read_bytes(), before)
+            else:
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(self.source.read_bytes(), result)
+                self.assertEqual(self.replay("--verify").returncode, 0)
 
     def test_unpatched_published_sources_do_not_pass_effective_verification(self):
         self.assertNotEqual(self.replay("--verify").returncode, 0)

@@ -1,8 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-! Rule-index transport on a domain closed under congruence children.
 Every selected target row is the original row. Witness transport preserves
 bindings, candidates and premise order while changing only rule indices. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,7 +39,9 @@ mutual
       simp only [Witness.mapRules, Witness.mapRulesList_comp first second premises, Function.comp_apply]
     | forAll bodies => simp only [Witness.mapRules, Witness.mapRulesList_comp first second bodies]
   termination_by sizeOf witness
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 
   theorem Witness.mapRulesList_comp (first second : Nat → Nat) (witnesses : List Witness) :
       Witness.mapRulesList second (Witness.mapRulesList first witnesses) =
@@ -45,7 +52,9 @@ mutual
       simp only [Witness.mapRulesList, Witness.mapRules_comp first second witness,
         Witness.mapRulesList_comp first second rest]
   termination_by sizeOf witnesses
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 end
 
 mutual
@@ -56,14 +65,18 @@ mutual
     | rule index initial premises => simp only [Witness.mapRules, Witness.mapRulesList_id premises, id_eq]
     | forAll bodies => simp only [Witness.mapRules, Witness.mapRulesList_id bodies]
   termination_by sizeOf witness
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 
   theorem Witness.mapRulesList_id (witnesses : List Witness) : Witness.mapRulesList id witnesses = witnesses := by
     cases witnesses with
     | nil => rfl
     | cons witness rest => simp only [Witness.mapRulesList, Witness.mapRules_id witness, Witness.mapRulesList_id rest]
   termination_by sizeOf witnesses
-  decreasing_by all_goals simp_all <;> omega
+  decreasing_by
+    all_goals simp_all
+    omega
 end
 
 theorem Witness.mapRules_add_sub (offset : Nat) (witness : Witness) :
@@ -80,20 +93,34 @@ theorem Witness.mapRules_add_injective (offset : Nat) : Function.Injective (Witn
   simpa only [Witness.mapRules_add_sub] using reversed
 
 /-- Congruence children stay in the domain at their actual capture depth. -/
-def CongruenceClosed (domain : Pattern → Prop) (sites : Pattern) (premise : Premise) : Prop :=
+def CongruenceClosed (domain : Pattern → Prop) (sites : Frame) (premise : Premise) : Prop :=
   ∃ source target, premise = .congruence source target ∧
-    ∀ bindings, domain (applyBindingsScoped sites bindings (stepDepth sites premise) source)
+    ∀ bindings instantiated, Inputs.schematic.send sites bindings (Inputs.schematic.level sites premise) source = some instantiated →
+      domain instantiated
 
-/-- A rule selection with unchanged rows and a checked child-closed domain. -/
+/-- Each child is read at its own position in the declaration. -/
+def ChildrenClosed (domain : Pattern → Prop) : Frame → List Premise → Prop
+  | _, [] => True
+  | f, p :: ps => CongruenceClosed domain f p ∧ ChildrenClosed domain (Inputs.schematic.next f) ps
+
+theorem childrenClosed_of_all {domain : Pattern → Prop} {ps : List Premise}
+    (all : ∀ f, ∀ p ∈ ps, CongruenceClosed domain f p) (f : Frame) :
+    ChildrenClosed domain f ps := by
+  induction ps generalizing f with
+  | nil => exact True.intro
+  | cons p ps ih => exact ⟨all f p List.mem_cons_self,
+      ih (fun g q h => all g q (List.mem_cons_of_mem _ h)) _⟩
+
+/-- A rule selection preserving each declaration and its child requests. -/
 structure RuleTranslation (source target : LanguageDef) (domain : Pattern → Prop) where
   indices : Nat → Nat
   selected : ∀ redex, domain redex → ∀ (index : Nat) (rule : RewriteRule),
     source.rewrites[index]? = some rule → ∀ initial,
-      initial ∈ matchRule rule redex → target.rewrites[indices index]? = some rule
+      initial ∈ Inputs.schematic.matchLeft rule redex → target.rewrites[indices index]? = some rule
   children : ∀ redex, domain redex → ∀ (index : Nat) (rule : RewriteRule),
     source.rewrites[index]? = some rule → ∀ initial,
-      initial ∈ matchRule rule redex →
-        ∀ premise ∈ rule.premises, CongruenceClosed domain (captureSites rule) premise
+      initial ∈ Inputs.schematic.matchLeft rule redex →
+        ChildrenClosed domain (Inputs.schematic.start rule) rule.premises
 
 variable {source target : LanguageDef} {domain : Pattern → Prop}
 
@@ -110,13 +137,13 @@ mutual
           (translation.children redex inside index rule found initial matched) premises) reduced
   termination_by sizeOf witness
   decreasing_by
-    all_goals subst_vars
-    all_goals simp only [Witness.rule.sizeOf_spec]
-    all_goals omega
+    subst_vars
+    simp only [Witness.rule.sizeOf_spec]
+    omega
 
   theorem premisesValid_mapRules (translation : RuleTranslation source target domain)
-      (environment : RelationEnv) (sites : Pattern) (initial final : Bindings) (premises : List Premise)
-      (closed : ∀ premise ∈ premises, CongruenceClosed domain sites premise)
+      (environment : RelationEnv) (sites : Frame) (initial final : Bindings) (premises : List Premise)
+      (closed : ChildrenClosed domain sites premises)
       {witnesses : List Witness}
       (valid : PremisesValid environment source sites initial premises witnesses final) :
       PremisesValid environment target sites initial premises
@@ -124,20 +151,22 @@ mutual
     cases valid with
     | nil => exact .nil _
     | @cons _ initial middle final premise premises witness witnesses first rest =>
-      obtain ⟨childSource,childTarget,premiseEqual,childClosed⟩ := closed premise List.mem_cons_self
+      obtain ⟨childSource,childTarget,premiseEqual,childClosed⟩ := closed.1
       subst premise
       have translated : PremiseValid environment target sites initial (.congruence childSource childTarget)
           (witness.mapRules translation.indices) middle := by
         cases first with
         | base base _ => cases base
-        | step endpoints child matched merged =>
+        | step endpoints moved child matched merged =>
           simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
           obtain ⟨rfl,rfl⟩ := endpoints
-          exact .step rfl
-            (stepValid_mapRules translation environment _ (childClosed initial) child) matched merged
+          refine .step rfl moved
+            (stepValid_mapRules translation environment _ ?_ child) matched merged
+          simp only [Inputs.request?, Option.bind_eq_bind, Option.bind_eq_some_iff] at moved
+          obtain ⟨known,_,requested⟩ := moved
+          exact childClosed known _ requested
       exact .cons translated
-        (premisesValid_mapRules translation environment sites middle final premises
-          (fun premise member => closed premise (List.mem_cons_of_mem _ member)) rest)
+        (premisesValid_mapRules translation environment _ middle final premises closed.2 rest)
   termination_by sizeOf witnesses
   decreasing_by
     all_goals subst_vars

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
+module
+
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.StructuralRenamingSemantics
 
 /-!
 # Mapping symbols keeps the places of an equation
@@ -8,6 +10,9 @@ A structural map of symbols renames constructors and moves no metavariable and n
 binds its metavariables (`captureSitesOf_map_alike`), which orientations of an equation are read
 (`readsOriented_mapEquation`), and whether an equation keeps its places (`keepsPlace_mapEquation`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -45,7 +50,8 @@ end
 theorem readsRaw_mapEquation (symbols : LanguageDefSymbolMap) (equation : Equation) :
     readsRaw (mapEquation symbols equation) = readsRaw equation := by
   cases bindings : equation.bindings <;>
-    simp [readsRaw, mapEquation, bindings, binderFree_mapPattern]
+    simp [readsRaw, EquationSemantics.nullary, mapEquation, bindings, binderFree_mapPattern,
+      mapRuleBindingSpec, mapMetavariableOccurrence, List.all_map, Function.comp_def]
 
 
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsOriented keepsCaptures captureSitesOf premiseSites stepDepth

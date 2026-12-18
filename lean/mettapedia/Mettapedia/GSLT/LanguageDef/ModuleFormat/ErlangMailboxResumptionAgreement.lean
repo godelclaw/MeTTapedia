@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxRunnerAgreement
 
 /-! Whole-machine mailbox resumption retains the original source path.
 The public actor adapter resumes this machine, rather than replaying a
 trace-only entry or restarting a pending mailbox operation. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -42,7 +47,7 @@ theorem advance_done_value {source answer : Pattern} (settles : Settles base sou
   have further := Mettapedia.Machines.ResumableSearchRunner.advance_reached
     (Complete.Normalized.search_lawful plan [] (.base "ErMailboxConfig") .canonical) ticks quantum reached
   have noStep := Complete.Normalized.done_no_step plan [] (.base "ErMailboxConfig") equations_checked further done
-  exact settles.exact _ path (fun target step => noStep target ((step_iff_reference sorted).mpr step))
+  exact settles.exact _ path (fun target step => noStep target ((step_iff_contextual sorted).mpr step))
 
 theorem resume_exact (machine : Complete.Classes.Machine plan) (first extra quantum : Nat) :
     Machine.advance search extra quantum (Machine.advance search first quantum machine) =

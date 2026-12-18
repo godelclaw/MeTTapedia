@@ -1,5 +1,7 @@
-import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
-import Mettapedia.Machines.RevisionDependencySet
+module
+
+public import Mettapedia.Machines.BranchLocalNeed.FrontierLaws
+public import Mettapedia.Machines.RevisionDependencySet
 
 /-!
 # reference Need cell lifecycle laws
@@ -64,6 +66,9 @@ single case analysis:
   Non-deterministic Programming"*, ICFP 2009, 11–22 (call-time choice and
   branch-local memoization).
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Machines.BranchLocalNeed.NeedCacheLaws
 
@@ -487,6 +492,30 @@ theorem step_cellMove
         · exact .commit o owner v
         · exact .commitFault o owner f
       · rw [Heap.setKnownCache_preserves_other _ _ _ hSame]; exact .untouched _
+
+/-- Pointwise lifecycle legality does not by itself imply this bound:
+a single transition cannot alter two distinct current entries. -/
+theorem step_write_unique
+    (spec : Spec Origin Local Resume Rule Value StableFault RetryableFault Effect)
+    {machine next : Machine Origin Local Resume Rule Value StableFault RetryableFault Effect}
+    (hNext : next ∈ step spec machine) {i j : CellId}
+    (left : next.world.heap.lookup i ≠ machine.world.heap.lookup i)
+    (right : next.world.heap.lookup j ≠ machine.world.heap.lookup j) : i = j := by
+  have unique (c : CellId) (other : ∀ k, k ≠ c →
+      next.world.heap.lookup k = machine.world.heap.lookup k) : i = j :=
+    (show i = c from Decidable.byContradiction fun ne => left (other i ne)).trans
+      (show j = c from Decidable.byContradiction fun ne => right (other j ne)).symm
+  cases step_world_transition spec hNext with
+  | noop same _ => exact (left (by rw [same])).elim
+  | forkBeginEval forced _ _ _ _ _ _ other => exact unique forced other
+  | allocate _ _ _ fresh allocated same _ =>
+    apply unique fresh
+    intro k ne
+    rw [same, World.allocate?_preserves_other allocated ne]
+  | commitUpdate target _ _ _ _ _ same _ =>
+    apply unique target
+    intro k ne
+    rw [same, Heap.setKnownCache_preserves_other _ _ _ ne]
 
 /-! ## The four laws -/
 
@@ -1335,9 +1364,9 @@ theorem production_not_repeated_on_path
 
 namespace CompletedReceiptControls
 
-private def cell : CellId := ⟨1, [], 0, 0⟩
+def cell : CellId := ⟨1, [], 0, 0⟩
 
-private def world (cache : Cache Nat Unit) : World Unit Unit Nat Unit Unit Unit :=
+def world (cache : Cache Nat Unit) : World Unit Unit Nat Unit Unit Unit :=
   { lineage := 1
     path := []
     heap := {
@@ -1356,20 +1385,20 @@ def spec : Spec Unit Nat Nat Unit Nat Unit Unit Unit where
 def start : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   ⟨world (.evaluating 3), .returned (.value 21) [.commit cell 3, .resume 0], {}⟩
 
-private def withControl (control : Control Nat Nat Nat Unit Unit) :
+def withControl (control : Control Nat Nat Nat Unit Unit) :
     Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with control := control }
 
-private def suspendedDemand : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def suspendedDemand : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with world := world .suspended, control := .force cell [] }
 
-private def lateDelivery : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def lateDelivery : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with world := world (.value 21), control := .force cell [] }
 
-private def siblingProduction (branch : Nat) : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
+def siblingProduction (branch : Nat) : Machine Unit Nat Nat Unit Nat Unit Unit Unit :=
   { start with world := start.world.fork branch }
 
-private def receiptAt (fuel : Nat) : Option (CompletedReceipt Nat Unit Unit) :=
+def receiptAt (fuel : Nat) : Option (CompletedReceipt Nat Unit Unit) :=
   ((runFrontier spec fuel [start])[0]?).bind completedReceipt?
 
 /-- One actual commit followed by two actual cache demands. Equal values

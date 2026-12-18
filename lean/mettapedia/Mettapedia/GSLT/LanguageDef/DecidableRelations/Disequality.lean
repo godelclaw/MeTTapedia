@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Std.Data.String.ToNat
 
 /-!
 # Disequality derived by the language's own rules
@@ -16,9 +18,13 @@ first-order ground terms of the signature, the language then derives `Equal(a, b
 (`derives_equal_iff`), and `Unequal(a, b)` exactly when `a ≠ b` (`derives_unequal_iff`). So the pair is complemented there
 (`equality_complemented`): the failure of equality is witnessed by a derivation of disequality, by the language's own rules.
 
-The derivations are steps of the reference semantics (`ReferenceStep.StepValid`), the meaning the native types of the
-language are stated over.
+Literal equality requires the fixed reading. The schematic reading of
+`Equal(λx.x, λy.y)` accepts distinct binder labels. In particular its
+answer does not imply equality of the two raw patterns.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,6 +35,12 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
+
+/-- The judgment at fixed inputs, using the same literal comparison as
+`matchRule`. The schematic judgment `Derives` also allows contextual inputs. -/
+def DerivesFixed (relEnv : RelationEnv) (language : LanguageDef)
+    (judgment : String) (arguments : List Pattern) : Prop :=
+  Fixed.Step relEnv language (.apply judgment arguments) yes
 
 /-! ## Variables -/
 
@@ -300,6 +312,49 @@ theorem applyBindingsScoped_fvar {lhs : Pattern} {bindings : Bindings} {depth : 
     cases first
     cases applied
 
+/-- Lowering leaves a first-order term unchanged. -/
+theorem lowerBVars?_firstOrder (cutoff shift : Nat) {term : Pattern} (first : FirstOrder term) :
+    Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift term = some term := by
+  induction first with
+  | @apply constructor arguments _ unchanged =>
+      have listed : ∀ (items : List Pattern), (∀ item ∈ items,
+          Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift item = some item) →
+          Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList? cutoff shift items = some items := by
+        intro items
+        induction items with
+        | nil => intro _; rfl
+        | cons item items ih =>
+            intro each
+            simp [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList?, each item List.mem_cons_self,
+              ih fun other inside => each other (List.mem_cons_of_mem _ inside)]
+      simp [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, listed arguments unchanged]
+
+/-- A first-order value moves between depths unchanged. -/
+theorem moveBVars_firstOrder (capture use : Nat) {value : Pattern} (first : FirstOrder value) :
+    moveBVars capture use value = some value := by
+  simp only [moveBVars]
+  split
+  · rw [liftBVars_firstOrder _ _ first]
+  · exact lowerBVars?_firstOrder _ _ first
+
+/-- The capture convention gives back the first-order value plain application gives a variable. -/
+theorem applyBindingsMoved?_fvar {lhs : Pattern} {bindings : Bindings} {depth : Nat} {name : String}
+    {value : Pattern} (first : FirstOrder value) (applied : applyBindings bindings (.fvar name) = value) :
+    applyBindingsMoved? lhs bindings depth (.fvar name) = some value := by
+  simp only [applyBindings] at applied
+  simp only [applyBindingsMoved?]
+  cases found : bindings.find? (fun entry => entry.1 == name) with
+  | none =>
+      simp only [found] at applied
+      subst applied
+      cases first
+  | some entry =>
+      simp only [found] at applied
+      subst applied
+      cases captured : captureDepth name 0 lhs with
+      | none => rfl
+      | some dc => exact moveBVars_firstOrder dc depth first
+
 /-- The variables of a constructor pattern are match-correct. -/
 theorem isMatchCorrectList_variablesFrom (family : String) : ∀ start count,
     isMatchCorrectListAux (variablesFrom family start count) = true
@@ -318,24 +373,25 @@ theorem isMatchCorrect_unequal (first second : String × Nat) :
 theorem stepValid_of_rule {relEnv : RelationEnv} {language : LanguageDef} {rule : RewriteRule} {term : Pattern}
     {initial final : Bindings} {witnesses : List Witness} (member : rule ∈ language.rewrites)
     (plain : leftByCapture rule = true) (matched : initial ∈ matchPattern rule.left term)
-    (premises : PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final)
-    (right : rule.right = yes) : ∃ witness, StepValid relEnv language term witness yes := by
+    (premises : Fixed.PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final)
+    (right : rule.right = yes) : ∃ witness, Fixed.StepValid relEnv language term witness yes := by
   obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
   have reduced : ruleReduct? rule final = some yes := by
     unfold ruleReduct? Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.declaredReduct?
       Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.reduct? Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching.instantiateAt?
     rw [right]
+    dsimp only
     split
     · split <;> rfl
     · rfl
-  exact ⟨_, StepValid.rule (relEnv := relEnv) (language := language) found
-    (by rw [matchRule_eq_matchPattern plain]; exact matched) premises reduced⟩
+  exact ⟨_, Inputs.StepValid.rule (input := .literal) (relEnv := relEnv) (language := language) found
+    (by rw [Inputs.left_literal,matchRule_eq_matchPattern plain]; exact matched) premises reduced⟩
 
 /-- **The data of a step to the verdict**: a rule of the language matched the term, and its premises held. -/
 theorem stepValid_yes_cases {relEnv : RelationEnv} {language : LanguageDef} {term : Pattern} {witness : Witness}
-    (step : StepValid relEnv language term witness yes) :
+    (step : Fixed.StepValid relEnv language term witness yes) :
     ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchRule rule term ∧
-      PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final := by
+      Fixed.PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final := by
   generalize target : yes = verdict at step
   cases step with
   | rule found matched premises => exact ⟨_, List.mem_of_getElem? found, _, _, _, matched, premises⟩
@@ -358,7 +414,7 @@ theorem matchPattern_equal_eq_nil {rule : RewriteRule} (member : rule ∈ disequ
 /-- **Equality holds exactly between equal terms.** -/
 theorem derives_equal_iff (rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites)
     (privacy : Private language signature) {first second : Pattern} :
-    Derives relEnv language equalJudgment [first, second] ↔ first = second := by
+    DerivesFixed relEnv language equalJudgment [first, second] ↔ first = second := by
   constructor
   · rintro ⟨witness, step⟩
     obtain ⟨rule, member, initial, final, witnesses, matched, _⟩ := stepValid_yes_cases step
@@ -424,7 +480,7 @@ theorem mem_map_variablesFrom (bindings : Bindings) (family : String) {count pos
 
 /-- **Disequality holds only between different terms.** -/
 theorem ne_of_derives_unequal (privacy : Private language signature) {first : Pattern} (firstOrder : FirstOrder first) :
-    ∀ {second : Pattern}, FirstOrder second → Derives relEnv language unequalJudgment [first, second] →
+    ∀ {second : Pattern}, FirstOrder second → DerivesFixed relEnv language unequalJudgment [first, second] →
       first ≠ second := by
   induction firstOrder with
   | @apply constructor arguments members inner =>
@@ -463,15 +519,17 @@ theorem ne_of_derives_unequal (privacy : Private language signature) {first : Pa
       | cons premise rest =>
           cases premise with
           | base isBaseTrue _ => simp [isBase] at isBaseTrue
-          | step endpoints stepped matchedYes _ =>
+          | step endpoints moved stepped matchedYes _ =>
               simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
               obtain ⟨rfl, rfl⟩ := endpoints
               have candidateYes := eq_yes_of_mem_matchPattern matchedYes
               subst candidateYes
-              rw [applyBindingsScoped_apply] at stepped
-              simp only [List.map_cons, List.map_nil] at stepped
-              rw [applyBindingsScoped_fvar (members _ leftMember) leftValueDef.symm,
-                applyBindingsScoped_fvar rightFirst rightValueDef.symm] at stepped
+              simp only [Inputs.request?, Inputs.enter?, Inputs.send, Option.bind_eq_bind, Option.bind_some] at moved
+              rw [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_cons,
+                applyBindingsMovedList?_nil, applyBindingsMoved?_fvar (members _ leftMember) leftValueDef.symm,
+                applyBindingsMoved?_fvar rightFirst rightValueDef.symm] at moved
+              simp only [Option.bind_some, Option.map_some, Option.some.injEq] at moved
+              subst moved
               have apart := inner leftValue leftMember rightFirst ⟨_, stepped⟩
               intro same
               rw [← same] at secondEq
@@ -488,7 +546,7 @@ theorem ne_of_derives_unequal (privacy : Private language signature) {first : Pa
 theorem derives_unequal_of_ne (rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites)
     (names : (signature.map Prod.fst).Nodup) {first : Pattern} (over : TermOf signature first) :
     ∀ {second : Pattern}, TermOf signature second → first ≠ second →
-      Derives relEnv language unequalJudgment [first, second] := by
+      DerivesFixed relEnv language unequalJudgment [first, second] := by
   induction over with
   | @apply constructor arguments signed members inner =>
   intro second secondOver different
@@ -522,16 +580,17 @@ theorem derives_unequal_of_ne (rules : ∀ rule ∈ disequalityRules signature, 
     have rightAt : applyBindings initial (.fvar (variableName "y" position)) = values[position]'(arity ▸ inside) := by
       rw [← getElem_map_variablesFrom initial "y" inside]
       exact List.getElem_of_eq (Pattern.apply.inj secondEq).2 _
-    have premises : PremisesValid relEnv language (captureSites (argumentRule (constructor, arguments.length) position))
+    have premises : Fixed.PremisesValid relEnv language (captureSites (argumentRule (constructor, arguments.length) position))
         initial (argumentRule (constructor, arguments.length) position).premises
         [.premiseStep premiseWitness yes [] initial] initial := by
-      refine .cons (.step rfl ?_ ?_ (mergeBindings_nil_right initial)) (.nil initial)
-      · rw [applyBindingsScoped_apply]
-        simp only [List.map_cons, List.map_nil]
-        rw [applyBindingsScoped_fvar (members _ (List.getElem_mem inside)).firstOrder leftAt,
-          applyBindingsScoped_fvar (valueMembers _ (List.getElem_mem _)).firstOrder rightAt]
-        exact premiseStep
-      · rw [matchPattern_firstOrder yes_firstOrder yes]
+      refine .cons (.step rfl (by
+          simp only [Inputs.request?, Inputs.enter?, Inputs.send, Option.bind_eq_bind, Option.bind_some]
+          rw [applyBindingsMoved?_apply, applyBindingsMovedList?_cons, applyBindingsMovedList?_cons,
+            applyBindingsMovedList?_nil,
+            applyBindingsMoved?_fvar (members _ (List.getElem_mem inside)).firstOrder leftAt,
+            applyBindingsMoved?_fvar (valueMembers _ (List.getElem_mem _)).firstOrder rightAt]
+          rfl) premiseStep ?_ (mergeBindings_nil_right initial)) (.nil initial)
+      · rw [Inputs.outputs, matchPattern_firstOrder yes_firstOrder yes]
         simp
     exact stepValid_of_rule (rules _ ruleMember) (leftByCapture_of_mem_disequalityRules ruleMember) matchedInitial
       premises rfl
@@ -548,7 +607,7 @@ theorem derives_unequal_of_ne (rules : ∀ rule ∈ disequalityRules signature, 
 theorem derives_unequal_iff (rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites)
     (privacy : Private language signature) (names : (signature.map Prod.fst).Nodup) {first second : Pattern}
     (firstOver : TermOf signature first) (secondOver : TermOf signature second) :
-    Derives relEnv language unequalJudgment [first, second] ↔ first ≠ second :=
+    DerivesFixed relEnv language unequalJudgment [first, second] ↔ first ≠ second :=
   ⟨ne_of_derives_unequal privacy firstOver.firstOrder secondOver.firstOrder,
     derives_unequal_of_ne rules names firstOver secondOver⟩
 
@@ -556,8 +615,8 @@ theorem derives_unequal_iff (rules : ∀ rule ∈ disequalityRules signature, ru
 equality is witnessed by a derivation of disequality. -/
 theorem equality_complemented (rules : ∀ rule ∈ disequalityRules signature, rule ∈ language.rewrites)
     (privacy : Private language signature) (names : (signature.map Prod.fst).Nodup) :
-    Complemented (fun pair : Pattern × Pattern => Derives relEnv language equalJudgment [pair.1, pair.2])
-      (fun pair => Derives relEnv language unequalJudgment [pair.1, pair.2])
+    Complemented (fun pair : Pattern × Pattern => DerivesFixed relEnv language equalJudgment [pair.1, pair.2])
+      (fun pair => DerivesFixed relEnv language unequalJudgment [pair.1, pair.2])
       (fun pair => TermOf signature pair.1 ∧ TermOf signature pair.2) where
   disjoint pair inside equal unequal :=
     ne_of_derives_unequal privacy inside.1.firstOrder inside.2.firstOrder unequal

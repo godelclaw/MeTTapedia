@@ -1,8 +1,14 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogQueryKernel
 
 /-! The lowered operation uses the established finite-provider profile.
 These controls distinguish absent premises, repeated kept facts and an
 incorrect provider snapshot. They do not qualify an ordinary-source frontend. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -49,7 +55,7 @@ theorem missing_fact_refused :
     ¬ ReferenceStep.Step (environment known) language (source [.fvar "c"]) (result [.fvar "c"]) := by
   unfold source result
   rw [application_step_exact]
-  simp [known]
+  simp [known,Kernel.Member,Pattern.AlphaEquiv,Pattern.eraseBinderMetadata]
 
 theorem empty_body_still_applies :
     ReferenceStep.Step (environment known) language (source []) (result []) := by
@@ -67,7 +73,7 @@ theorem provider_does_not_justify_unavailable_fact :
       (Kernel.groundApplication (.fvar "id") (.fvar "env") (.fvar "c") [.fvar "a"] [])
       (Kernel.groundResult (.fvar "id") (.fvar "env") (.fvar "c") [.fvar "a"] []) := by
   rw [application_step_exact]
-  simp
+  simp [Kernel.Member]
 
 #print axioms two_kept_facts
 #print axioms duplicate_premises_need_one_fact

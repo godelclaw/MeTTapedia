@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.SemanticCategory
-import Mettapedia.GSLT.LanguageDef.ReflectiveSemanticCategory
-import Mettapedia.GSLT.Core.StructuralIsomorphism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ClosedCarrierAgreement
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
-import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
+module
+
+public import Mettapedia.GSLT.LanguageDef.SemanticCategory
+public import Mettapedia.GSLT.LanguageDef.ReflectiveSemanticCategory
+public import Mettapedia.GSLT.Core.StructuralIsomorphism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalMatch
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.ClosedCarrierAgreement
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefGSLT
+public import Mettapedia.OSLF.Framework.GSLTQuotientCoherence
 
 /-!
 # Agreement of generic LanguageDef semantics with established rho semantics
@@ -15,6 +17,9 @@ their process carrier, static equations, and reduction from the exact
 retains each raw pattern verbatim; only independently derived admission
 witnesses are transported.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefSemanticAgreement
 
@@ -196,7 +201,8 @@ private theorem rhoDerivedInstance_canonicalize_eq
     {source target : Pattern}
     (derived : DerivedInstance rhoCalc source target) :
     Canonical.canonicalize source = Canonical.canonicalize target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare
+      (algebra_bare_of_check (language := rhoCalc) (by decide +kernel)) with
   | bagPerm _ _ permutation =>
       exact canonicalize_bag_perm permutation
   | setPerm declaration typed _ =>

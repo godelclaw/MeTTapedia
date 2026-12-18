@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
 
 /-!
 # Every completed answer bag at the front door, by naming its answers
@@ -20,6 +22,9 @@ only through equality with the values a formula names. So the answers can be nam
   (`holds_iff_frontDoor`), and the generated front door's decided answers about it are sound (`answer_sound`), with the
   bag parts decider over the canonical forms of the bags of numerals.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -262,7 +267,7 @@ theorem no_equations : (answers numerals).equations = [] := rfl
 theorem no_algebra : (answers numerals).hasAlgebraDeclarations = false := answers_algebra payload
 
 theorem guarded :
-    (answers numerals).rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true :=
+    (answers numerals).rewrites.all BagForms.guardedRule = true :=
   rfl
 
 /-- The canonical forms of the bags of names. -/

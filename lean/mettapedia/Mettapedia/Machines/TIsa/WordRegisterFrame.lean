@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.WordScalar
+module
+
+public import Mettapedia.Machines.TIsa.WordScalar
 
 /-! # Register frames for structured t-ISA execution
 
@@ -7,6 +9,9 @@ early return, and loop control as well as to scalar instructions. In
 particular, a loop body with a locked index and bound preserves them
 regardless of the chosen branch or the body's outcome.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -57,28 +62,27 @@ theorem instruction_keeps (code : Instr) (before after : State) (register : Reg)
       · exact update _ _ rfl ran
       · cases ran
   | load ty width region dst pointer offset =>
-    cases width
+    simp only [instruction] at ran
+    split at ran
     · cases ran
-    · cases ran
-    · simp only [instruction] at ran
-      split at ran
-      · cases ran
+    · split at ran
       · split at ran
-        · split at ran
-          · exact update _ _ rfl ran
-          · cases ran
+        · exact update _ _ rfl ran
         · cases ran
+      · cases ran
   | store width region pointer offset source =>
-    cases width
+    simp only [instruction] at ran
+    split at ran
     · cases ran
-    · cases ran
-    · simp only [instruction] at ran
-      split at ran
+    · split at ran
+      · rw [← Except.ok.inj ran]
+        rfl
       · cases ran
-      · split at ran
-        · rw [← Except.ok.inj ran]
-          rfl
-        · cases ran
+  | checked operation dst left right =>
+    simp only [instruction] at ran
+    split at ran
+    · cases ran
+    · exact update _ _ rfl ran
   | _ => exact scalar_keeps _ _ _ _ outside ran
 
 private theorem then_keeps (register : Reg) (before : State) (first : Flow) (next : State → Flow)

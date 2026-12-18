@@ -4,40 +4,30 @@ Mettapedia hosts formalizations across probability theory, information theory, l
 
 ## High-level structure
 
-The package layout is:
+The library's top-level areas are the directories of `Mettapedia/`:
 
 ```
-Mettapedia/
-├── Algebra/
-├── Bridge/
-├── CategoricalLogic/
-├── CategoryTheory/
-├── CognitiveArchitecture/
-├── Computability/
-├── Examples/
-├── GraphTheory/
-├── GSLT/
-├── Implementation/
-├── InformationTheory/
-├── Languages/
-├── Logic/
-├── MeasureTheory/
-├── Metatheory/
-├── OSLF/
-├── ProbabilityTheory/
-├── QuantumTheory/
-├── SetTheory/
-├── UniversalAI/
-└── externals/
+Algebra/  Algorithms/  Analysis/  AutoBooks/  Bridge/  CategoricalLogic/  CategoryTheory/
+Coalgebra/  CognitiveArchitecture/  Combinatorics/  Computability/  Conformance/  Cybernetics/
+Data/  DecisionTheory/  DocText/  Documentation/  Enactive/  Ethics/  Evidence/  Examples/
+Exploratory/  FluidDynamics/  FoundationalMeaning/  GSLT/  GraphTheory/  GroupTheory/  Hyperseed/
+Implementation/  InformationTheory/  KR/  Languages/  LearningTheory/  Linguistics/  Lists/
+Logic/  MachineLearning/  Machines/  MeasureTheory/  MettaKernel/  NARS/  OSLF/  Order/
+Ownership/  PLN/  ProbabilityTheory/  Problems/  Protocols/  QuantumTheory/  Sequences/
+SetTheory/  Tools/  Topology/  TypeTheory/  UniversalAI/  UniversalAlgebra/  Util/  Validation/
+external/
 ```
 
 ## Toolchain
 
 - The toolchain uses Lean 4.36.0 (see `lean-toolchain`).
 - The Mathlib revision is recorded in `lake-manifest.json`.
-- The default local developer configuration is `lakefile.lean`, which uses
-  local repos in `../externals/` for Foundation, exchangeability, provenance,
-  OrderedSemigroups, Metatheory, CertifyingDatalog, and `mm-lean4`.
+- The default local developer configuration is `lakefile.lean`. It uses local
+  repos in `../externals/` (TauCeti, ordered_semigroups, Foundation, cslib, PolyFun,
+  exchangeability, provenance, Metatheory, certifyingDatalog, lean4lean and
+  spectral-books), in `../standalone/` (`mm-lean4` and the Knuth-Skilling
+  foundations), and the sibling packages `../algorithms`,
+  `../batteries/mettail-core` and `../batteries/gf-core`.
 - `../bootstrap_local_repos.sh` records published dependency revisions;
   `../upgrades/4.36.0/externals.json` records migration source fingerprints
   and the migration patches applied to fresh checkouts.
@@ -82,6 +72,39 @@ The complete inventory, coverage lists and current source hashes are written to
 different output file. Run the tooling's regression tests with
 `python3 scripts/test_library_sanity.py`.
 
+## Lean modules
+
+Every file under `Mettapedia/` is a module of Lean's module system. An edit
+rebuilds only the files whose imports see a changed interface, rather than
+everything above the edited file.
+
+- A file starts with `module`, imports with `public import`, and puts its
+  declarations in `@[expose] public section`, so that importers can unfold its
+  definitions in `rfl` and `decide`.
+- Public statements and exposed bodies can name only public declarations. A
+  helper they use is public, or `protected` with qualified uses when its short
+  name would collide; helpers used only in proofs stay `private`. When a private
+  helper becomes public, check that no reference to its short name now resolves
+  to a same-named public declaration of an opened namespace instead.
+- A `@[simp] private` lemma is not a simp lemma in importing files.
+- Commands that run imported code (`#eval`, `#guard`, kernel replays) need
+  `public meta import M` beside `public import M`.
+- Kernel evaluation of core functions whose bodies Lean does not expose (for
+  example `Nat.repr` or the string prefix tests) needs an `import all` of exactly
+  those core modules, with a comment, in the file that evaluates them. Do not
+  `import all` Mettapedia modules.
+- A `def main` must be `public` for a `lean_exe` to link.
+
+### Optional integrations
+
+Three integrations build only on request: LeaTTa (`-Kleatta`), the transform
+engine's Lean specification (`-Ktcalc`) and the con-leche set model
+(`-Kconleche`). The comments in `lakefile.lean` give the exact commands.
+
+The [Lean core guide](Mettapedia/Languages/Lean/README.md) maps lean4lean's
+thirteen rules to the authored GSLT and shows how to interpret a Transform
+answer in the con-leche set model.
+
 ## Notable subprojects
 
 - `Examples/PLN/`
@@ -89,8 +112,8 @@ different output file. Run the tooling's regression tests with
     raven induction, disease abduction, multi-source evidence, estimator
     envelopes, WM-4 introspection, and the LC/BinaryEvidence logic tower.
 
-- `ProbabilityTheory/KnuthSkilling/`
-  - ProbabilityTheory/KnuthSkilling hosts Knuth-Skilling Foundations of Inference proofs
+- `../standalone/ks-foundations-of-inference/`
+  - Standalone package hosting the Knuth-Skilling Foundations of Inference proofs
 
 - `ProbabilityTheory/Cox/`
   - ProbabilityTheory/Cox hosts Cox-style probability calculus formalization
@@ -110,6 +133,12 @@ different output file. Run the tooling's regression tests with
 - `GSLT/`
   - GSLT hosts the categorical specification layer for OSLF
 
+- `GSLT/Compilation/`
+  - GSLT/Compilation hosts the compiler from GSLT language definitions to the
+    transform calculus and its correctness proofs: for every language
+    definition, reachability under the compiled rules coincides with the
+    language's multi-step reduction followed by its equivalence
+
 - `Languages/GF/`
   - Languages/GF hosts GF abstract syntax, Czech morphology, English clause construction, and an NTT semantic bridge
 
@@ -122,49 +151,48 @@ different output file. Run the tooling's regression tests with
 - `CognitiveArchitecture/`
   - CognitiveArchitecture hosts MetaMo, OpenPsi, MicroPsi, and value-system models
 
-- `Algebra/OrderedSemigroups/`
-  - Algebra/OrderedSemigroups hosts ordered semigroup formalization
+- `../externals/ordered_semigroups/`
+  - External package hosting the ordered semigroup formalization
 
 - `UniversalAI/`
-  - UniversalAI hosts Hutter (2005) Chapters 4–7: AIXI agents, value functions, intelligence measure, time-bounded AIXI, problem classes, multi-agent extensions, self-modification, Gödel machines (~27K lines, 71 files)
+  - UniversalAI hosts Hutter (2005) Chapters 4–7: AIXI agents, value functions, intelligence measure, time-bounded AIXI, problem classes, multi-agent extensions, self-modification, Gödel machines (~68K lines, 164 files)
 
 - `Logic/HOL/`
-  - Logic/HOL hosts Church-style higher-order logic: Henkin semantics, classical + intuitionistic soundness, Lindenbaum quotients, Henkinization, logical induction, probabilistic semantics (54 files)
+  - Logic/HOL hosts Church-style higher-order logic: Henkin semantics, classical + intuitionistic soundness, Lindenbaum quotients, Henkinization, logical induction, probabilistic semantics (604 files)
 
-- `Logic/UniversalPrediction/`
-  - Logic/UniversalPrediction hosts Solomonoff–Hutter universal prediction theory (Chapters 2–3): prefix measures, enumeration, convergence, loss/error bounds, optimality (37 files, ~12.9K lines)
+- `UniversalAI/UniversalPrediction/`
+  - UniversalAI/UniversalPrediction hosts Solomonoff–Hutter universal prediction theory (Chapters 2–3): prefix measures, enumeration, convergence, loss/error bounds, optimality (47 files, ~13.9K lines)
 
-- `Languages/MeTTa/TwoSortKernel/`
-  - Languages/MeTTa/TwoSortKernel hosts the trusted proof kernel for dependently-typed MeTTa Pure: Pi/Sigma/Id/universes, general declaration mechanism, pilot families (Bool, Nat, Unit)
+- `TypeTheory/Calculi/TwoSortPiSigmaId/`
+  - TypeTheory/Calculi/TwoSortPiSigmaId hosts the two-sort Pi/Sigma/Id kernel and general declaration mechanism (with a MeTTa fragment bridge in `Languages/MeTTa/Experimental/TwoSortPiSigmaId/`)
 
 - `Ethics/`
   - Ethics hosts Gewirth PGC formalization (port of Fuenmayor & Benzmüller AFP Isabelle/HOL work into Lean 4; drops 5 of 8 axioms as unnecessary)
 
 - `Conformance/`
-  - Conformance hosts runtime/spec boundary testing: kernel-checked I→O derivation proofs matching unit test expectations (6 files, ~2.7K lines)
+  - Conformance hosts runtime/spec boundary testing: kernel-checked I→O derivation proofs matching unit test expectations (9 files, ~4.5K lines)
 
 - `CategoricalLogic/`
   - CategoricalLogic hosts categorical logic formalization
 
 ## Lean to mettail-rust example
 
-The roundtrip and benchmark scripts live in the companion ai-agents workspace
-(`hyperon/mettail-rust`), outside this repository.
+The roundtrip and benchmark scripts live in the companion `mettail-rust`
+repository, outside this repository.
 
 ```bash
-# in the ai-agents workspace:
-cd hyperon/mettail-rust
+# in a mettail-rust checkout:
 ./scripts/roundtrip_mettaminimal.sh
 ./scripts/bench_mettaminimal_roundtrip.sh
 ```
 
-- the exporter is hyperon/mettail-rust/scripts/lean/ExportMeTTaMinimalRoundTrip.lean (same workspace).
+- the exporter is `scripts/lean/ExportMeTTaMinimalRoundTrip.lean` in that repository.
 
 ## Status review
 
 - Proof completeness varies by subproject.
 - Use `rg -n "s[o]rry" Mettapedia/` to find proof gaps.
-- `Mettapedia/ProbabilityTheory/KnuthSkilling/README.md` contains the
+- `../standalone/ks-foundations-of-inference/README.md` contains the
   Knuth-Skilling structure and build targets.
 
 ```bash

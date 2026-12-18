@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
-import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+import all Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
+public import Mettapedia.GSLT.Compilation.EvaluationControlRowTyping
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
 
 /-! # First-order instructions in a grammar with binding constructors
 
@@ -7,6 +12,9 @@ A typing derivation records the representation required at each operand.
 Consequently a first-order operand tree can visit only simple fields. The
 surrounding grammar may have abstraction fields in other constructors.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -20,7 +28,7 @@ open SourceInventory
 open private Unchanged Unchanged.mk Unchanged.slots Unchanged.eta Unchanged.names
   Unchanged.explicit Unchanged.kind slots_children scope_children kind_children node_unchanged
   from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
-open private ordinary_controls from Mettapedia.GSLT.Compilation.EvaluationFirstOrderInventory
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ordinary_controls)
 open private params_found from Mettapedia.GSLT.Compilation.EvaluationBindingSourceFrames
 
 private theorem argument_forms {sig : LanguageDef} {mc : MetaContext} {bound : List TypeExpr}
@@ -57,12 +65,11 @@ private theorem typed_form {sig : LanguageDef} (unique : (sig.terms.map GrammarR
     | constructor mem _ args =>
       have lookup := params_found unique mem
       obtain ⟨all,sl,eta⟩ := argument_forms args children ih
-      have ls := (slots_children xs fun x m => (Unchanged.slots (all x m))).1
       have scope := scope_children xs fun x m => (Unchanged.eta (all x m))
       have names : xs.map (bindNames []) = xs := List.map_eq_self_iff.mpr (fun x mem => (Unchanged.names (all x mem)))
       have exp : xs.map explicitSubst = xs := List.map_eq_self_iff.mpr (fun x mem => (Unchanged.explicit (all x mem)))
       refine Unchanged.mk (FirstOrder.constructor _ xs children).binderFree ?_ ?_ ?_ ?_ ?_
-      · simp [slotDepths,lookup,ls,sl]
+      · simp [slotDepths,lookup,sl]; intro _ x m; exact Unchanged.slots (all x m)
       · simp [etaLong,lookup,scope,eta]
       · simp [bindNames,names]
       · simp [explicitSubst,exp,node_unchanged _ xs children]

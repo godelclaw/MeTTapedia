@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
-import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+public import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
 
 /-!
 # Frame monotonicity: non-membership needs a premise over the rest
@@ -18,6 +20,9 @@ So no language of local rules has its steps (`Copying.nonMembership_needs_premis
 rules that leave the rest of the bag alone: it needs a premise over the rest, such as `forAll` with a complemented
 disequality.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -673,6 +678,12 @@ private theorem not_rest_of_avoids {rest : String} {pattern : Pattern} (avoids :
       obtain ⟨argument, member, named⟩ := inside
       exact inner argument member name named
 
+/-- A local rule's binding sites have no binder, so it uses every value where it is captured or deeper. -/
+theorem LocalRule.keepsCaptures {rule : RewriteRule} {kind : CollType} {rest : String}
+    (local_ : LocalRule rule kind rest) : ReferenceStep.keepsCaptures (captureSites rule) rule.right = true :=
+  keepsCaptures_of_binderFree (by
+    simp [captureSites, captureSitesOf, local_.noPremises, binderFree, binderFreeList, local_.left_binderFree]) _
+
 /-- The frame action commutes with the actual reduct, including refusal by a declaration. -/
 theorem ruleReduct?_local_frame {rule : RewriteRule} {kind : CollType} {rest : String}
     (local_ : LocalRule rule kind rest) {bindings : Bindings} {remaining frame : List Pattern}
@@ -696,7 +707,8 @@ theorem ruleReduct?_local_frame {rule : RewriteRule} {kind : CollType} {rest : S
     rw [equal]
   cases declared : rule.bindings with
   | none =>
-      rw [ruleReduct?_of_undeclared declared, ruleReduct?_of_undeclared declared, Option.map_some, applied]
+      rw [ruleReduct?_of_undeclared declared local_.keepsCaptures,
+        ruleReduct?_of_undeclared declared local_.keepsCaptures, Option.map_some, applied]
   | some spec =>
       cases reads : readsByCapture rule with
       | true =>
@@ -807,7 +819,7 @@ theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : Rewri
     {stored frame : List Pattern} (storedFirst : ∀ x ∈ stored, FirstOrder x) (frameFirst : ∀ x ∈ frame, FirstOrder x)
     {initial : Bindings} (matched : initial ∈ matchRule rule (.collection kind stored none))
     {target : Pattern} (reduced : ruleReduct? rule initial = some target) :
-    ∃ witness, StepValid relEnv language (.collection kind (stored ++ frame) none) witness
+    ∃ witness, Fixed.StepValid relEnv language (.collection kind (stored ++ frame) none) witness
       (appendFrame frame target) := by
   have plain := local_.matchRule_eq matched
   rw [plain] at matched
@@ -821,7 +833,7 @@ theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : Rewri
         matchPattern rule.left (.collection kind (stored ++ frame) none) := by
       rw [leftShape]
       exact matchRel_complete (.collection local_.notVector frameRelated)
-    have premises : PremisesValid relEnv language (captureSites rule) (extendRest rest frame initial) rule.premises []
+    have premises : Fixed.PremisesValid relEnv language (captureSites rule) (extendRest rest frame initial) rule.premises []
         (extendRest rest frame initial) := by
       rw [local_.noPremises]
       exact .nil _
@@ -829,14 +841,14 @@ theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : Rewri
     have remainingFirst : ∀ x ∈ remaining, FirstOrder x := fun x inRemaining => storedFirst x (remainingIn x inRemaining)
     have framed := ruleReduct?_local_frame local_ (frame := frame) found remainingFirst frameFirst
     rw [reduced] at framed
-    exact ⟨_, .rule rulePosition (by rw [plain]; exact frameMatched) premises framed⟩
+    exact ⟨_, .rule rulePosition (by rw [Inputs.left_literal,plain]; exact frameMatched) premises framed⟩
   | vectorRest _ _ => exact absurd rfl local_.notVector
 
 /-- The data of a step: a rule of the language matched the term, its premises held, and the target is its right side. -/
 theorem stepValid_rule_cases {relEnv : RelationEnv} {language : LanguageDef} {term target : Pattern}
-    {witness : Witness} (step : StepValid relEnv language term witness target) :
+    {witness : Witness} (step : Fixed.StepValid relEnv language term witness target) :
     ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchRule rule term ∧
-      PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final ∧
+      Fixed.PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final ∧
       ruleReduct? rule final = some target := by
   cases step with
   | rule found matched premises reduced =>
@@ -847,8 +859,8 @@ step from the bag with extra first-order elements to the result with them. -/
 theorem frame_monotone {relEnv : RelationEnv} {language : LanguageDef} {kind : CollType}
     (locals : ∀ rule ∈ language.rewrites, ∃ rest, LocalRule rule kind rest) {stored frame : List Pattern}
     (storedFirst : ∀ x ∈ stored, FirstOrder x) (frameFirst : ∀ x ∈ frame, FirstOrder x) {witness : Witness}
-    {target : Pattern} (step : StepValid relEnv language (.collection kind stored none) witness target) :
-    ∃ witness', StepValid relEnv language (.collection kind (stored ++ frame) none) witness'
+    {target : Pattern} (step : Fixed.StepValid relEnv language (.collection kind stored none) witness target) :
+    ∃ witness', Fixed.StepValid relEnv language (.collection kind (stored ++ frame) none) witness'
       (appendFrame frame target) := by
   obtain ⟨rule, member, initial, final, witnesses, matched, premises, reduced⟩ := stepValid_rule_cases step
   obtain ⟨rest, local_⟩ := locals rule member
@@ -906,25 +918,26 @@ theorem copy_result {lhs element : Pattern} {elements : List Pattern} (elementFi
 
 /-- **The copying rule steps from `{a}` to `{a, a}`**: the rest is empty, so `a` occurs once. -/
 theorem copy_step (relEnv : RelationEnv) :
-    ∃ witness, StepValid relEnv language (.collection .hashBag [a] none) witness (.collection .hashBag [a, a] none) := by
+    ∃ witness, Fixed.StepValid relEnv language (.collection .hashBag [a] none) witness (.collection .hashBag [a, a] none) := by
   have matched : nonMemberBindings a (.collection .hashBag [] none) ∈
       matchPattern copyRule.left (.collection .hashBag [a] none) := by
     simp [copyRule, matchPattern, matchBag, mergeBindings]
-  have premises : PremisesValid relEnv language (captureSites copyRule)
+  have premises : Fixed.PremisesValid relEnv language (captureSites copyRule)
       (nonMemberBindings a (.collection .hashBag [] none)) copyRule.premises [.forAll []]
       (nonMemberBindings a (.collection .hashBag [] none)) :=
     .cons (.forAll (kind := .hashBag) (elements := []) (by simp [Bindings.lookup, List.find?]) .nil) (.nil _)
   obtain ⟨index, position⟩ := List.mem_iff_getElem?.mp (show copyRule ∈ language.rewrites by simp [language])
   have reduced : ruleReduct? copyRule (nonMemberBindings a (.collection .hashBag [] none)) =
       some (.collection .hashBag [a, a] none) := by
-    rw [ruleReduct?_of_undeclared (rfl : copyRule.bindings = none), copy_result a_firstOrder (by simp)]
-  exact ⟨_, .rule position (by rw [matchRule_eq_matchPattern copyRule_leftByCapture]; exact matched) premises
+    rw [ruleReduct?_of_undeclared (rfl : copyRule.bindings = none) (keepsCaptures_of_binderFree rfl _),
+      copy_result a_firstOrder (by simp)]
+  exact ⟨_, .rule position (by rw [Inputs.left_literal,matchRule_eq_matchPattern copyRule_leftByCapture]; exact matched) premises
     reduced⟩
 
 /-- **Nothing steps from `{a, a}`**: the copying rule binds the rest to `{a}`, where `a` is a member, and the
 disequality rules do not match a bag. -/
 theorem no_step_from_pair (relEnv : RelationEnv) {witness : Witness} {target : Pattern} :
-    ¬ StepValid relEnv language (.collection .hashBag [a, a] none) witness target := by
+    ¬ Fixed.StepValid relEnv language (.collection .hashBag [a, a] none) witness target := by
   intro step
   obtain ⟨rule, member, initial, final, witnesses, matched, premises, -⟩ := stepValid_rule_cases step
   simp only [language, List.mem_append, List.mem_singleton] at member
@@ -952,8 +965,8 @@ theorem no_step_from_pair (relEnv : RelationEnv) {witness : Witness} {target : P
 /-- **The copying rule is not frame monotone**: it steps from `{a}` to `{a, a}`, but with a frame `{a}` there is no
 step to `{a, a, a}`. -/
 theorem not_frame_monotone (relEnv : RelationEnv) :
-    (∃ witness, StepValid relEnv language (.collection .hashBag [a] none) witness (.collection .hashBag [a, a] none)) ∧
-      ¬ ∃ witness, StepValid relEnv language (.collection .hashBag ([a] ++ [a]) none) witness
+    (∃ witness, Fixed.StepValid relEnv language (.collection .hashBag [a] none) witness (.collection .hashBag [a, a] none)) ∧
+      ¬ ∃ witness, Fixed.StepValid relEnv language (.collection .hashBag ([a] ++ [a]) none) witness
         (appendFrame [a] (.collection .hashBag [a, a] none)) :=
   ⟨copy_step relEnv, fun ⟨_, step⟩ => no_step_from_pair relEnv step⟩
 
@@ -962,8 +975,8 @@ bags of first-order terms. -/
 theorem nonMembership_needs_premise (relEnv : RelationEnv) :
     ¬ ∃ other : LanguageDef, (∀ rule ∈ other.rewrites, ∃ rest, LocalRule rule .hashBag rest) ∧
       ∀ stored : List Pattern, (∀ x ∈ stored, FirstOrder x) → ∀ target : Pattern,
-        ((∃ witness, StepValid relEnv other (.collection .hashBag stored none) witness target) ↔
-          (∃ witness, StepValid relEnv language (.collection .hashBag stored none) witness target)) := by
+        ((∃ witness, Fixed.StepValid relEnv other (.collection .hashBag stored none) witness target) ↔
+          (∃ witness, Fixed.StepValid relEnv language (.collection .hashBag stored none) witness target)) := by
   rintro ⟨other, locals, same⟩
   have single : ∀ x ∈ [a], FirstOrder x := by simp [a_firstOrder]
   obtain ⟨_, step⟩ := (same [a] single _).mpr (copy_step relEnv)

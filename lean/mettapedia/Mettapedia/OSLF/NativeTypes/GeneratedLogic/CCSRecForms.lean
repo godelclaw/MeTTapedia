@@ -1,7 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
-import Mettapedia.Languages.ProcessCalculi.CCS.RecursiveSteps
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.TypedReadingDomain
+public import Mettapedia.Languages.ProcessCalculi.CCS.ScopedDefinitions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Certificates
 
 /-!
 # Canonical forms for CCS with recursion
@@ -19,6 +21,9 @@ canonical forms the front door takes, in the typed reading, for any admitted def
   matched by a step of its canonical form, to a contractum with the same canonical form (`simulation`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSRecForms
@@ -33,7 +38,7 @@ open Mettapedia.GSLT.LanguageDef.BagNormalForm (Admissible)
 open Mettapedia.Languages.ProcessCalculi.CCS.Recursive (ccsRecCalc ccsRecBlockLanguage Definition admits definitionsEnv
   RecRawStep step_iff_raw typed_of_raw simulation)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (BaseContext SortedEquiv ProcEquiv canon_sound canon_complete
-  metadata_of_typed equationEquiv_isObject equationStep_iff step_isObject)
+  equationEquiv_isObject equationStep_iff step_isObject)
 open Mettapedia.Languages.ProcessCalculi.CCS.Blocks (ccsBlock)
 
 /-- **The reading of CCS with recursion**: the typed reading, each law between two object terms of one sort whose free variables are names
@@ -47,9 +52,10 @@ theorem names_context : BaseContext names [] :=
   ⟨fun _ _ found => ⟨"Name", by simpa [names, EquationReading.nameContext] using found.symm⟩,
     fun _ member => by simp at member⟩
 
-/-- **Object processes with no free bound variable**, their free variables names. -/
+/-- **Object processes with no free bound variable**, their free variables names. Typing reads no binder display
+name, and neither does the domain. -/
 def domain (term : Pattern) : Bool :=
-  Mettapedia.GSLT.LanguageDef.WellSorted.checkOpenPatternWellSorted ccsRecCalc names [] (.base "Proc") term
+  checkHasType ccsRecCalc names [] term (.base "Proc") && isObjectPattern term && checkScopeSafeAt 0 term
 
 /-- **The canonical form**: the block canonical form on the domain, the term itself elsewhere. -/
 def canon (term : Pattern) : Pattern :=
@@ -57,16 +63,13 @@ def canon (term : Pattern) : Pattern :=
 
 theorem typed_of_domain {term : Pattern} (admitted : domain term = true) :
     HasType ccsRecCalc names [] term (.base "Proc") ∧ isObjectPattern term = true := by
-  unfold domain at admitted
-  rw [checkOpenPatternWellSorted_eq_true_iff] at admitted
-  exact ⟨admitted.1, admitted.2.2.1⟩
+  simp only [domain, Bool.and_eq_true] at admitted
+  exact ⟨(checkHasType_eq_true_iff admitted.1.2).mp admitted.1.1, admitted.1.2⟩
 
 theorem domain_of_typed {term : Pattern} (typed : HasType ccsRecCalc names [] term (.base "Proc"))
     (object : isObjectPattern term = true) : domain term = true := by
-  unfold domain
-  rw [checkOpenPatternWellSorted_eq_true_iff]
-  exact ⟨typed, (metadata_of_typed (block := ccsBlock) _ typed object).1 ⟨_, rfl⟩, object,
-    by simpa [ScopeSafeAt] using typed.isWellScopedAt⟩
+  simp only [domain, Bool.and_eq_true]
+  exact ⟨⟨(checkHasType_eq_true_iff object).mpr typed, object⟩, by simpa [checkScopeSafeAt] using typed.isWellScopedAt⟩
 
 /-- **A typed object has one sort**: a free name has the name sort, a constructor's label determines its sort, and a
 bag is a process. -/
@@ -123,16 +126,25 @@ section Forms
 
 variable {definitions : List Definition}
 
-/-- The reference steps of `ccsRecCalc` in the environment of the definitions are the steps of its occurrence
-specification. -/
-theorem reference_iff_raw {source target : Pattern} :
+/-- For a typed process with admitted definitions, the reference steps are
+exactly the steps of the occurrence specification. -/
+theorem reference_iff_raw {source target : Pattern} (admitted : admits definitions)
+    (inside : domain source) :
     (∃ witness, StepValid (definitionsEnv definitions) ccsRecCalc source witness target) ↔
-      RecRawStep definitions source target :=
-  (contextualStep_iff_step (definitionsEnv definitions) ccsRecCalc profile).symm.trans (step_iff_raw source target)
+      RecRawStep definitions source target := by
+  have process : Mettapedia.Languages.ProcessCalculi.CCS.Recursive.Scoped.Process source :=
+    ⟨names,[],typed_of_domain inside⟩
+  refine Iff.trans (exists_congr fun _ =>
+    (Mettapedia.Languages.ProcessCalculi.CCS.Recursive.Scoped.witness_iff profile admitted process).symm) ?_
+  exact (contextualStep_iff_step (definitionsEnv definitions) ccsRecCalc profile).symm.trans
+    (step_iff_raw source target)
+
+#print axioms reference_iff_raw
 
 theorem admissible_of_typed {term : Pattern} (typed : HasType ccsRecCalc names [] term (.base "Proc"))
-    (object : isObjectPattern term = true) : Admissible ccsRecCalc names [] (.base "Proc") term :=
-  ⟨typed, (metadata_of_typed (block := ccsBlock) _ typed object).1 ⟨_, rfl⟩, object⟩
+    (canonical : term.hasCanonicalBinderMetadata = true) (object : isObjectPattern term = true) :
+    Admissible ccsRecCalc names [] (.base "Proc") term :=
+  ⟨typed, canonical, object⟩
 
 variable (admitted : admits definitions = true)
 include admitted
@@ -150,7 +162,7 @@ theorem canonical : Canonical (definitionsEnv definitions) ccsRecCalc canon doma
   invariant admitted equivalent := (domain_iff_of_equivalent equivalent).mp admitted
   stepsAdmitted {redex witness contractum} inDomain _ valid _ := by
     obtain ⟨typed, object⟩ := typed_of_domain inDomain
-    have raw := (reference_iff_raw (source := redex) (target := contractum)).mp ⟨witness, valid⟩
+    have raw := (reference_iff_raw admitted inDomain).mp ⟨witness, valid⟩
     obtain ⟨steppedTyped, steppedObject⟩ := typed_of_raw admitted raw typed object
     exact domain_of_typed steppedTyped steppedObject
   equivalent {term} admitted := by
@@ -179,13 +191,13 @@ theorem coherentPlain (fuel : ℕ) :
     CoherentPlain (definitionsEnv definitions) ccsRecCalc fuel canon domain List.singleton reading :=
   coherentPlain_of_simulation (canonical admitted) fun {redex witness contractum} _ inDomain valid => by
     obtain ⟨typed, object⟩ := typed_of_domain inDomain
-    have raw := reference_iff_raw.mp ⟨witness, valid⟩
+    have raw := (reference_iff_raw admitted inDomain).mp ⟨witness, valid⟩
     obtain ⟨contractum', raw', same⟩ := simulation admitted names_context raw typed object
-    obtain ⟨witness', valid'⟩ := reference_iff_raw.mpr raw'
     obtain ⟨canonTyped, canonEquivalent⟩ := canon_sound (block := ccsBlock) names_context typed
     have canonObject : isObjectPattern (Mettapedia.GSLT.LanguageDef.RestrictionBlocks.canon ccsBlock redex) = true := by
       rw [← equationEquiv_isObject (block := ccsBlock) canonEquivalent.toEquationEquiv]
       exact object
+    obtain ⟨witness', valid'⟩ := (reference_iff_raw admitted (domain_of_typed canonTyped canonObject)).mpr raw'
     have contractumAdmitted : domain contractum = true := by
       obtain ⟨steppedTyped, steppedObject⟩ := typed_of_raw admitted raw typed object
       exact domain_of_typed steppedTyped steppedObject

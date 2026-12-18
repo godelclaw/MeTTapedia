@@ -1,5 +1,7 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
-import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
+public import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
 
 /-!
 # A prepared symbolic firing on t-ISA
@@ -8,6 +10,9 @@ Preparing a rule chooses its opening and occurrence ports, not
 an answer to the equations. The t-ISA prefix reconstructs the selected
 ports and their equations from the current occurrence store.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,6 +163,6 @@ theorem execute_prefix (a : Prepared (rules := rules) (before := before))
         SymbolicExecution.execute before.state.knowledge entry
           (SymbolicPortCode.emit before.live .take 0 (takes a)
             (SymbolicPortCode.emit before.live .read (takes a).length (reads a) next))) = _
-    rw [ranOpen, Flow.thenContinue, ranTakes, ranReads]
+    rw [ranOpen, Structured.Flow.thenContinue, ranTakes, ranReads]
 
 end Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPrepared

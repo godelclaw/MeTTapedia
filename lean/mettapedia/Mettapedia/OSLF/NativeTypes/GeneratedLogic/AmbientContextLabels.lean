@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
-import Mettapedia.Languages.ProcessCalculi.Ambient.CommSuccessors
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms
+public import Mettapedia.Languages.ProcessCalculi.Ambient.CommSuccessors
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CCSPartnerAdequacy
 
 /-!
 # Two-level context labels for mobile ambients
@@ -27,6 +29,9 @@ At the front door of `ambientCommCalc`:
   (`agree_iff_saturated`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientContextLabels
@@ -43,7 +48,7 @@ open Mettapedia.Languages.ProcessCalculi.Ambient.Comm (AmbCommRawStep commSucces
   ambientCommCalc comm_objectChain amb_typed commSignature)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.AmbientCommForms (reading domain canon canonical typed_of_domain
   domain_of_typed names names_context domain_iff_of_equivalent objectChain_of_objectEquivalent
-  objectEquivalent_of_objectChain presentations presented_simulation step_iff_raw core_typed comm_typed)
+  objectEquivalent_of_objectChain presentations presented_simulation step_iff_raw of_raw core_typed comm_typed)
 
 /-! ## The contexts -/
 
@@ -280,7 +285,7 @@ theorem reduces_process {source target : Pattern} (sourceIn : processes source) 
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := reduces
   have redexIn : processes redex := (domain_iff_of_equivalent before).mp sourceIn
   obtain ⟨contractumTyped, contractumObject⟩ :=
-    Mettapedia.Languages.ProcessCalculi.Ambient.Comm.commStep_typed (step_iff_raw.mp ⟨witness, valid⟩)
+    Mettapedia.Languages.ProcessCalculi.Ambient.Comm.commStep_typed ((step_iff_raw redexIn).mp ⟨witness, valid⟩)
       (core_typed (typed_of_domain redexIn).1) (typed_of_domain redexIn).2
   exact (domain_iff_of_equivalent after).mp (domain_of_typed (comm_typed contractumTyped) contractumObject)
 
@@ -337,7 +342,7 @@ theorem finiteUpTo : frontDoor.FiniteUpTo isContextLabel processes
     have targetIn := reduces_process filledIn reduction
     obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := reduction
     have redexIn : processes redex := (domain_iff_of_equivalent before).mp filledIn
-    have raw := step_iff_raw.mp ⟨witness, valid⟩
+    have raw := (step_iff_raw redexIn).mp ⟨witness, valid⟩
     obtain ⟨shown, shownIn, contractum', raw', same⟩ := presented_simulation redexIn raw
     rw [← (canonical RelationEnv.empty).same filledIn before] at shownIn
     have listed : contractum' ∈ (presentations (canon (context.hole.fill source))).flatMap commSuccessors :=
@@ -457,7 +462,7 @@ theorem reduces_of_listed {source next : Pattern} (sourceIn : processes source)
     Mettapedia.Languages.ProcessCalculi.Ambient.Comm.commStep_typed raw (core_typed (typed_of_domain shownIn').1)
       (typed_of_domain shownIn').2
   have nextIn : processes next := domain_of_typed (comm_typed contractumTyped) contractumObject
-  obtain ⟨witness, valid⟩ := step_iff_raw.mpr raw
+  obtain ⟨witness, valid⟩ := of_raw raw
   exact ⟨isState_of_process sourceIn, isState_of_process nextIn, shown, next, witness,
     .trans _ _ _ ((canonical RelationEnv.empty).equivalent sourceIn) shownEquivalent, isState_of_process shownIn',
     valid, isState_of_process nextIn, .refl _, rfl⟩
@@ -469,7 +474,7 @@ theorem reduces_matched {source target : Pattern} (sourceIn : processes source)
       ObjectEquivalent RelationEnv.empty ambientCommCalc reading next target := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := reduces
   have redexIn : processes redex := (domain_iff_of_equivalent before).mp sourceIn
-  have raw := step_iff_raw.mp ⟨witness, valid⟩
+  have raw := (step_iff_raw redexIn).mp ⟨witness, valid⟩
   obtain ⟨shown, shownIn, contractum', raw', same⟩ := presented_simulation redexIn raw
   rw [← (canonical RelationEnv.empty).same sourceIn before] at shownIn
   obtain ⟨contractumTyped, contractumObject⟩ :=

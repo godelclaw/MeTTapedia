@@ -1,10 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
-import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+public import Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
 
 /-!
 # The native structure of a language
@@ -45,6 +47,9 @@ modalities range over states only: a schema pattern is not a predecessor.
 Every relation is read through the equivalence, so native types do not depend on the representative
 chosen (`Invariance`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -294,10 +299,17 @@ theorem ObjectEquivalent.toSyntax {first second : Pattern}
     ObjectEquivalent relEnv language .syntax first second :=
   Relation.EqvGen.mono (fun _ _ step => ⟨step.1, step.2.1, readingStep_toSyntax step.2.2⟩) _ _ equivalent
 
-/-- Equivalence through object terms is equivalence. -/
+/-- Project to the same single-pass instance reading on arbitrary terms. -/
 theorem ObjectEquivalent.equivalent {first second : Pattern}
-    (equivalent : ObjectEquivalent relEnv language reading first second) : Equivalent relEnv language first second :=
+    (equivalent : ObjectEquivalent relEnv language reading first second) : OnePass.Equivalent relEnv language first second :=
   Relation.EqvGen.mono (fun _ _ step => readingStep_toSyntax step.2.2) _ _ equivalent
+
+/-- For unconditional laws every such conversion is available in the
+least equation theory, including its scope-correct capture comparison. -/
+theorem ObjectEquivalent.declared {first second : Pattern}
+    (equivalent : ObjectEquivalent relEnv language reading first second)
+    (plain : UnconditionalEquations language) : Equivalent relEnv language first second :=
+  literal_inclusion relEnv language plain equivalent.equivalent
 
 /-- **In an equation-free language, equivalence of object terms is equality**, in every reading. -/
 theorem objectEquivalent_iff_eq_of_isEquationFree (free : language.isEquationFree = true) {first second : Pattern} :

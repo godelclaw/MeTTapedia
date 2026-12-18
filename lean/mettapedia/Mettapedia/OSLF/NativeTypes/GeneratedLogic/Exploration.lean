@@ -1,7 +1,11 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.GSLT.Compilation.Correctness.ScopedDecisions
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 
 /-!
 # Explorations as evidence
@@ -20,6 +24,9 @@ A region is any list of terms; a strategy chooses it, for instance by listing wh
 (`reachable`), and the check alone carries the proof.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
@@ -27,6 +34,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.GSLT.LanguageDef.WellSorted
   (isObjectPattern FreeTypeContext)
 
@@ -70,7 +78,7 @@ def exploration : FiniteStructure (Fin region.length) where
   elements := List.finRange region.length
   complete := List.mem_finRange
   step source label target := isStateBool region[source] && isStateBool region[target] &&
-    (stepsAt relEnv language fuel region[source]).any fun entry => entry.2 == region[target] && label.admits entry.1
+    (ScopedSearch.steps relEnv language fuel region[source]).any fun entry => entry.2 == region[target] && label.admits entry.1
   built element constructor parts := isObjectPattern region[element] &&
     region[element] == .apply constructor (parts.map (region[·]))
   split element kind first second := isObjectPattern region[element] &&
@@ -107,7 +115,7 @@ def explorationHom (reading : LanguageReading := .syntax) (reference : reading.r
       isState_of_bool sourceState, ?_, isState_of_bool targetState, Relation.EqvGen.refl _,
       StepLabel.base_admits admitted⟩
     rw [reference]
-    exact stepValid_of_mem_stepsAt relEnv language member
+    exact ScopedSearch.steps_sound relEnv language member
   built := by
     intro element constructor parts checked
     change (_ && _) = true at checked
@@ -241,7 +249,7 @@ def reachable (term : Pattern) : ℕ → List Pattern
   | 0 => [term]
   | rounds + 1 =>
     let earlier := reachable term rounds
-    addNew earlier (earlier.flatMap fun state => (stepsAt relEnv language fuel state).map (·.2))
+    addNew earlier (earlier.flatMap fun state => (ScopedSearch.steps relEnv language fuel state).map (·.2))
 
 theorem reachable_first (term : Pattern) : ∀ rounds, ∃ rest, reachable relEnv language fuel term rounds = term :: rest
   | 0 => ⟨[], rfl⟩
@@ -249,7 +257,7 @@ theorem reachable_first (term : Pattern) : ∀ rounds, ∃ rest, reachable relEn
     obtain ⟨rest, same⟩ := reachable_first term rounds
     obtain ⟨extra, extended⟩ := addNew_extends (reachable relEnv language fuel term rounds)
       ((reachable relEnv language fuel term rounds).flatMap fun state =>
-        (stepsAt relEnv language fuel state).map (·.2))
+        (ScopedSearch.steps relEnv language fuel state).map (·.2))
     refine ⟨rest ++ extra, ?_⟩
     simp only [reachable]
     rw [extended, same, List.cons_append]

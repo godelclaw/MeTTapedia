@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.Compilation.Uniform.DemandRules
-import Mettapedia.GSLT.Compilation.Uniform.CollectionLaws
-import Mettapedia.GSLT.Compilation.Uniform.ObjectClauses
-import Mettapedia.GSLT.Compilation.Uniform.EquationSorts
-import Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.DemandRules
+public import Mettapedia.GSLT.Compilation.Uniform.CollectionLaws
+public import Mettapedia.GSLT.Compilation.Uniform.ObjectClauses
+public import Mettapedia.GSLT.Compilation.Uniform.EquationSorts
+public import Mettapedia.GSLT.Compilation.Uniform.DeclaredTriples
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
 
 /-!
 # Equations as clauses at typed places
@@ -14,14 +16,15 @@ Many-sorted equational logic replaces only at a position of the equation's sort.
 step reads a **place** — a binder context, a type, and a term at them (`placeRow`) — beside the relation of steps:
 
 * **congruence** (`congruenceClauses`): one clause per typed parameter of each constructor carries an equation step into
-  that argument at the parameter's type and the application's binder context (`argumentClause`); a bare collection's
-  elements are at its rule's element type (`carrierClause`); the body of a binder is at the binder's domain before the
-  context, and the elements of a collection of a collection type at its element type (`frameClauses`). There is no
+  that argument at the parameter's type and the application's binder context (`argumentClause`). A bare collection
+  clause asks for a move at the selected element's type (`carrierClause`). Readback of this erased row relies on
+  the unique element sort at its kind and category. The body of a binder is at the binder's domain before the
+  context, and an element of a collection of a collection type is at its element type (`frameClauses`). There is no
   clause for an explicit substitution: object terms have none. The congruence reads the encoding of terms, so it is the
   grammar's, for every language;
 * **generators at sorts** (`equationClauses`): each orientation of an equation is a triple, like a rule, which
-  instantiates the produced side scope-correctly, lifting a value captured outside a binder to its use under it, and
-  has its converse, which reads an instance of the produced side back, lowering what the triple lifted. Each orientation
+  instantiates the produced side by the capture convention, lifting a value captured outside a binder to its use under
+  it, and has its converse, which reads an instance of the produced side back, lowering what the triple lifted. Each orientation
   is read only at the sorts at which it, read as a rule, is typed (`EquationSorts.orientationSorts`), and only when it
   binds every variable of its instances (`EquationSorts.bindsDeclared`): an orientation that leaves one unbound has no
   instance whose values are object terms. An orientation that would move a value out from under a binder is typed
@@ -54,7 +57,7 @@ the reference for unsorted presentations, but no compiled program implements it:
 terms (`TypedEquationsControls`), and an equation of an untyped presentation has no sort, so the compiler refuses
 it. The correspondence on data of the permissive theory is restated on the typed carrier, in `TypedEquations`.
 
-Rules and equations may hold binders, their premises and other sides instantiated scope-correctly, and quantified
+Rules and equations may hold binders, their other sides instantiated by the capture convention, and quantified
 premises, whose clauses the program holds beside them (`quantifiedPremiseClauses`, `equationQuantifiedClauses`).
 Premises are read as the source reads them, at the names bound before each: a name nothing has bound yet stands for
 itself, in a step premise's source, a freshness condition, a query's request and a quantified premise's collection, and
@@ -65,6 +68,9 @@ in any order; a step premise's target is matched so against what its source step
 `calling_steps`, `calling_needs_the_guard`, `bounding_steps`, `stripping_steps`, `unboundEq_unlawful`, `taking_steps`,
 `taking_needs_the_element`. Controls of laws at a place: `souping_reorders`, `parallel_absorbs`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,8 +90,9 @@ open RuleSyntax.Presentation.Schematic
 open RuleSyntax.Machines (unknowns)
 open RuleSyntax.ComputedConditions (Relations RuleWithCondition Condition relationGraph programSystem specialized
   rows relationCorrespondence)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step StepValid PremisesValid PremiseValid Witness EquationStep
-  AuthoredEquation Generator captureSitesOf stepDepth stepEndpoints)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step StepValid PremisesValid PremiseValid)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Witness EquationStep
+  AuthoredEquation Generator captureSitesOf stepDepth stepEndpoints applyBindingsMoved? bodySites)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.MeTTaIL.PatternCode (collectionCode)
 open Mettapedia.OSLF.Framework.GSLTTypeSynthesis (equalityGSLT)
@@ -224,8 +231,9 @@ def argumentClauses (rule : GrammarRule) : List Clause :=
     rule.params[index]?.bind fun parameter =>
       (parameterType? parameter).map (argumentClause rule.label rule.category rule.params.length index parameter)
 
-/-- **The clause of one equation step in an element of a bare collection**: the collection has the rule's category,
-and its elements have the rule's element type. -/
+/-- Ask for an equation step at the selected element's type. The collection
+row supplies its category and kind. Typing of the other elements comes from
+the placement proof's assumption about the unique element type. -/
 def carrierClause (kind : CollType) (element : TypeExpr) (category : String) : Clause :=
   { relation := equationRelation,
     input := placeTerm (.var 0) (constRowTerm category)
@@ -379,7 +387,7 @@ def orientationClauses (language : LanguageDef) (equation : Equation) (orientati
   else .ok []
 
 /-- **The clauses of an equation**: each orientation is a triple, matching one side and instantiating the other
-scope-correctly, with its converse, which reads the instance back; both are read at each sort at which the orientation
+by the capture convention, with its converse, which reads the instance back; both are read at each sort at which the orientation
 is typed. Read by the capture convention, a value captured outside a binder is lifted under it, and the converse lowers
 what the triple lifted and chooses over the supply what the instance does not determine; an orientation that would move
 a value out from under a binder is typed nowhere, and the other orientation's converse reads it, through the lowering,
@@ -1466,7 +1474,7 @@ theorem clausesOf_spec {language : LanguageDef} {supply : List String} {program 
   obtain ⟨equationsChecked, equationsOnly⟩ := allEquationClauses_spec equationsComputed
   have ruleRelation : ∀ c ∈ ruleCs, c.relation = 0 := fun c inside => by
     obtain ⟨rule, -, lowered⟩ := rulesOnly c inside
-    exact tripleClause_relation lowered
+    exact DemandRules.readTriple_relation lowered
   have equationRelationOf : ∀ c ∈ equationCs, c.relation = 1 := fun c inside => by
     obtain ⟨e, eIn, isOf⟩ := equationsOnly c inside
     exact GeneratorClause.relation (.inl ⟨e, eIn, isOf⟩)
@@ -1552,7 +1560,7 @@ theorem clausesOf_spec {language : LanguageDef} {supply : List String} {program 
   have quantifiedIn : ∀ c ∈ quantifiedPremiseClauses language.rewrites ++
       equationQuantifiedClauses language language.equations, c ∈ programOf language supply ruleCs equationCs :=
     fun c inside => prefixIn c (by simp only [List.mem_append] at inside ⊢; tauto)
-  refine ⟨⟨collections, ⟨scope, collections.unwraps, collections.onlyUnwraps⟩,
+  refine ⟨⟨collections, ⟨lowers, collections.unwraps, collections.onlyUnwraps⟩,
       fun rule inside => (rulesShape rule inside).1, fun rule inside => (rulesShape rule inside).2.1,
       fun rule inside => ?_, fun c inside isStep => ?_, forAlls,
       fun rule ruleIn => quantifiedClauses_present fun c inside =>
@@ -1662,7 +1670,7 @@ theorem clausesOf_spec {language : LanguageDef} {supply : List String} {program 
   · rcases classify inside with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ |
       ⟨-, ⟨h, -⟩ | ⟨h, -⟩ | ⟨rfl, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩⟩
     · obtain ⟨rule, ruleIn, lowered⟩ := rulesOnly c h
-      exact DemandRules.tripleClause_moded (rulesShape rule ruleIn).2.1 lowered
+      exact DemandRules.readTriple_moded (rulesShape rule ruleIn).2.1 lowered
     · exact collectionClauses_moded c h
     · exact ScopeClauses.scopeClauses_moded c h
     · rcases List.mem_append.mp h with inLowering | inAbstracting
@@ -1721,7 +1729,9 @@ theorem ruleClauses_canonical : ∀ {rules : List RewriteRule},
         unfold DemandRules.ruleClause
         split
         · exact tripleChecked_canonical (canonical rule List.mem_cons_self) other
-        · split <;> simp
+        · split
+          · exact tripleChecked_canonical (canonical rule List.mem_cons_self) other
+          · split <;> simp
       have later := ruleClauses_canonical (fun r inside => canonical r (List.mem_cons_of_mem _ inside)) other
       simp only [ruleClauses]
       generalize DemandRules.ruleClause rule = first at here
@@ -1892,19 +1902,26 @@ theorem representation_of_inst {θ : ℕ → Expr} {parameter : TermParam} {arit
       | nil => trivial
       | cons _ _ => simp [namesRow] at bindersIs
 
-/-- An argument of a parameter's representation is an instance of the parameter's row pattern. -/
+/-- An argument of a parameter's representation is an instance of the parameter's row pattern. The row pattern
+reads binders without labels, so the argument is one without labels. -/
 theorem representation_row {parameter : TermParam} {argument : Pattern}
-    (represented : MatchesParameterRepresentation parameter argument) :
+    (represented : MatchesParameterRepresentation parameter argument)
+    (canonical : argument.hasCanonicalBinderMetadata = true) :
     ∃ arityRow bodyRow : Expr, ∀ (θ : ℕ → Expr) (arity body : ℕ), θ arity = arityRow → θ body = bodyRow →
       inst θ (representationTerm parameter (.var arity) (.var body)) = encode argument := by
   cases parameter with
   | simple => exact ⟨.sym 0, encode argument, fun θ _ _ _ bodyIs => by simpa [representationTerm] using bodyIs⟩
   | abstractionNamed binderName bodyName type =>
-      obtain ⟨inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨label, inner, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff _ _ _ _).mp represented
+      simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, Option.isNone_iff_eq_none] at canonical
+      obtain ⟨rfl, -⟩ := canonical
       exact ⟨.sym 0, encode inner, fun θ _ _ _ bodyIs => by
         simp [representationTerm, bodyIs, encode, optionRow]⟩
   | multiAbstractionNamed binderNames bodyName type =>
-      obtain ⟨count, inner, rfl⟩ := (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+      obtain ⟨count, labels, inner, rfl⟩ :=
+        (matchesParameterRepresentation_multiAbstractionNamed_iff _ _ _ _).mp represented
+      simp only [Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true, List.isEmpty_iff] at canonical
+      obtain ⟨rfl, -⟩ := canonical
       exact ⟨numeral count, encode inner, fun θ _ _ arityIs bodyIs => by
         simp [representationTerm, arityIs, bodyIs, encode, namesRow]⟩
 
@@ -1929,13 +1946,7 @@ theorem elementsHaveType_replace {language : LanguageDef} {free : FreeTypeContex
     (typed : ElementsHaveType language free bound (before ++ old :: after) element)
     (newTyped : HasType language free bound new element) :
     ElementsHaveType language free bound (before ++ new :: after) element := by
-  refine Mettapedia.GSLT.LanguageDef.BagNormalForm.elementsHaveType_iff.mpr fun other member => ?_
-  have all := Mettapedia.GSLT.LanguageDef.BagNormalForm.elementsHaveType_iff.mp typed
-  simp only [List.mem_append, List.mem_cons] at member
-  rcases member with inBefore | rfl | inAfter
-  · exact all other (by simp [inBefore])
-  · exact newTyped
-  · exact all other (by simp [inAfter])
+  simpa only [set_middle] using typed.set before.length newTyped
 
 /-! ## Equation steps at typed places -/
 
@@ -2245,6 +2256,23 @@ theorem elements_complete (equations : EquationClauses language program) (notFre
           simpa [goalHolds, pick, placeListRow] using elements_complete equations notFree derived before after)
       simpa [tailClause, pick, placeListRow, encodeList] using clause
 
+/-- A carrier clause lifts an element-relation derivation at its declared element type. -/
+theorem derives_carrierClause {kind : CollType} {element : TypeExpr} {category : String}
+    {bound : List TypeExpr} {before after : List Pattern} {rest : Option String}
+    (member : carrierClause kind element category ∈ program)
+    (listed : Derives (premiseRelations relEnv language) program elementRelation
+      (placeListRow bound element before) (encodeList after)) :
+    Derives (premiseRelations relEnv language) program equationRelation
+      (placeRow bound (.base category) (.collection kind before rest))
+      (encode (.collection kind after rest)) := by
+  have clause := derives_of_clause member
+    (pick [contextRow bound, encodeList before, optionRow rest, encodeList after]) (fun g inside => by
+      simp only [carrierClause, List.mem_singleton] at inside
+      subst inside
+      simpa [goalHolds, pick, placeListRow, TypingClauses.typeRow] using listed)
+  simpa [carrierClause, pick, placeRow, encode, TypingClauses.typeRow,
+    TypingUnknowns.typeTerm, TypingClauses.termRow_const] using clause
+
 /-! ### Typing descents through one frame -/
 
 theorem typedAt_apply_inv {free : FreeTypeContext} {focus : Pattern} {label : String} {before after : List Pattern}
@@ -2283,6 +2311,17 @@ theorem typedAt_collection_inv {free : FreeTypeContext} {focus : Pattern} {kind 
   cases selected with
   | collection _ innerSelected => exact innerSelected
 
+/-- Read the element type used by a particular collection descent. -/
+theorem typedAt_collection_child {free : FreeTypeContext} {focus : Pattern} {kind : CollType}
+    {before after : List Pattern} {inner : OneHoleContext} {rest : Option String}
+    {bound focusBound : List TypeExpr} {type result : TypeExpr}
+    (selected : TypedAt language free focus (.collection kind before inner after rest)
+      bound type focusBound result) :
+    ∃ element, TypedAt language free focus inner bound element focusBound result := by
+  cases selected with
+  | collection _ child => exact ⟨_, child⟩
+  | collectionConstructor _ _ _ child => exact ⟨_, child⟩
+
 theorem typedAt_carrier_inv (choice : CollectionChoiceDeterministic language) {free : FreeTypeContext}
     {focus : Pattern} {rule : GrammarRule} {parameter : String} {kind : CollType} {element : TypeExpr}
     (member : rule ∈ language.terms) (shape : rule.bareParams = [.simple parameter (.collection kind element)])
@@ -2296,38 +2335,44 @@ theorem typedAt_carrier_inv (choice : CollectionChoiceDeterministic language) {f
   | collectionConstructor otherMember otherShape _ innerSelected =>
       exact (choice otherMember member otherShape shape (TypeExpr.base.inj typeIs)) ▸ innerSelected
 
-/-- **An equation step derived at a typed place is derived at every place above it**: given the descents of an
-object term and of its replacement through the same context, each frame of the descent is a congruence clause. -/
-theorem complete_inContext (valid : language.validate = []) (choice : CollectionChoiceDeterministic language)
+/-- The source descent selects each congruence clause. The replacement
+descent supplies the binding representation of the new arguments. -/
+theorem complete_inContext (valid : language.validate = [])
     (equations : EquationClauses language program) (notFree : language.isEquationFree = false)
     {redex contractum : Pattern} {holeBound : List TypeExpr} {holeType : TypeExpr}
     (derived : Derives (premiseRelations relEnv language) program equationRelation (placeRow holeBound holeType redex)
       (encode contractum)) :
     ∀ {context : OneHoleContext} {bound : List TypeExpr} {type : TypeExpr},
       TypedAt language FreeTypeContext.empty redex context bound type holeBound holeType →
-      TypedAt language FreeTypeContext.empty contractum context bound type holeBound holeType →
-      isObjectPattern (context.fill redex) = true →
-      Derives (premiseRelations relEnv language) program equationRelation
-        (placeRow bound type (context.fill redex)) (encode (context.fill contractum)) := by
+      ∀ {targetBound targetFocusBound : List TypeExpr} {targetType targetFocusType : TypeExpr},
+        TypedAt language FreeTypeContext.empty contractum context targetBound targetType
+          targetFocusBound targetFocusType →
+        isObjectPattern (context.fill redex) = true →
+        (context.fill contractum).hasCanonicalBinderMetadata = true →
+        Derives (premiseRelations relEnv language) program equationRelation
+          (placeRow bound type (context.fill redex)) (encode (context.fill contractum)) := by
   intro context bound type selected
   induction selected with
-  | here _ => exact fun _ _ => derived
+  | here _ =>
+      intro _ _ _ _ _ _ _
+      exact derived
   | @application rule before after inner bound focusBound expected result beforeParams afterParams parameter
       member ordinary arguments shape length parameterType innerSelected ih =>
-      intro replaced object
-      obtain ⟨rule', beforeParams', parameter', afterParams', expected', member', -, labelIs, -,
-        replacedArguments, shape', length', parameterType', innerReplaced⟩ := typedAt_apply_inv replaced
+      intro _ _ _ _ replaced object canonical
+      have innerCanonical : (inner.fill contractum).hasCanonicalBinderMetadata = true := by
+        simp only [OneHoleContext.fill, Pattern.hasCanonicalBinderMetadata] at canonical
+        exact (Pattern.hasCanonicalBinderMetadataList_eq_true_iff _).mp canonical _ (by simp)
+      obtain ⟨rule', beforeParams', parameter', afterParams', _, member', -, labelIs, -,
+        replacedArguments, shape', length', -, innerReplaced⟩ := typedAt_apply_inv replaced
       obtain rfl : rule = rule' := (List.inj_on_of_nodup_map
         (LanguageDef.constructorLabels_nodup_of_validate_eq_nil language valid) member' member labelIs.symm).symm
       obtain ⟨sameBefore, sameTail⟩ := List.append_inj (shape.symm.trans shape') (length.trans length'.symm)
       obtain ⟨sameParameter, sameAfter⟩ := List.cons.inj sameTail
       subst beforeParams' parameter' afterParams'
-      have sameExpected : expected = expected' := Option.some.inj (parameterType.symm.trans parameterType')
-      subst expected'
       have innerObject : isObjectPattern (inner.fill redex) = true := by
         simp only [OneHoleContext.fill, isObjectPattern] at object
         exact (Mettapedia.OSLF.MeTTaIL.GeneralPremise.objectList_iff _).mp object _ (by simp)
-      have innerDerived := ih derived innerReplaced innerObject
+      have innerDerived := ih derived innerReplaced innerObject innerCanonical
       obtain ⟨splitBefore, splitParameter, splitAfter, -, splitShape, splitLength, -, represented, -, -, -⟩ :=
         replacedArguments.append_cons_split
       obtain ⟨-, splitTail⟩ := List.append_inj (splitShape.symm.trans shape) (splitLength.trans length.symm)
@@ -2344,7 +2389,7 @@ theorem complete_inContext (valid : language.validate = []) (choice : Collection
           unfold ruleCongruenceClauses
           rw [TypingClauses.bareCarrier_none ordinary]
           exact mem_argumentClauses.mpr ⟨before.length, parameter, expected, found, parameterType, rfl⟩⟩))
-      obtain ⟨arityRow, bodyRow, rowIs⟩ := representation_row represented
+      obtain ⟨arityRow, bodyRow, rowIs⟩ := representation_row represented innerCanonical
       let arguments := before ++ inner.fill redex :: after
       let θ : ℕ → Expr := fun position =>
         if below : position < arguments.length then encode arguments[position]
@@ -2382,48 +2427,59 @@ theorem complete_inContext (valid : language.validate = []) (choice : Collection
       rw [inputIs, outputIs, set_middle] at clause
       exact clause
   | @lambda binder inner bound focusBound domain codomain result innerSelected ih =>
-      intro replaced object
-      have innerDerived := ih derived (typedAt_lambda_inv replaced) (by simpa [OneHoleContext.fill, isObjectPattern] using object)
-      have clause := derives_of_clause (equations.congruence notFree lambdaClause
-        (by simp [congruenceClauses, frameClauses]))
-        (pick [contextRow bound, typeRow domain, typeRow codomain, optionRow binder, encode (inner.fill redex),
-          encode (inner.fill contractum)]) (fun g inside => by
-          simp only [lambdaClause, List.mem_cons, List.not_mem_nil, or_false] at inside
-          subst inside
-          simpa [goalHolds, pick, placeRow] using innerDerived)
-      simpa [lambdaClause, pick, placeRow, encode, OneHoleContext.fill, TypingClauses.typeRow, TypingUnknowns.typeTerm,
-        TypingClauses.termRow_arrowTerm] using clause
+      intro _ _ _ _ replaced object canonical
+      cases replaced with
+      | lambda innerReplaced =>
+          simp only [OneHoleContext.fill, Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+          have innerDerived := ih derived innerReplaced
+            (by simpa [OneHoleContext.fill, isObjectPattern] using object) canonical.2
+          have clause := derives_of_clause (equations.congruence notFree lambdaClause
+            (by simp [congruenceClauses, frameClauses]))
+            (pick [contextRow bound, typeRow domain, typeRow codomain, optionRow binder, encode (inner.fill redex),
+              encode (inner.fill contractum)]) (fun g inside => by
+              simp only [lambdaClause, List.mem_cons, List.not_mem_nil, or_false] at inside
+              subst inside
+              simpa [goalHolds, pick, placeRow] using innerDerived)
+          simpa [lambdaClause, pick, placeRow, encode, OneHoleContext.fill, TypingClauses.typeRow, TypingUnknowns.typeTerm,
+            TypingClauses.termRow_arrowTerm] using clause
   | @multiLambda arity binders inner bound focusBound domain codomain result innerSelected ih =>
-      intro replaced object
-      have innerDerived := ih derived (typedAt_multiLambda_inv replaced)
-        (by simpa [OneHoleContext.fill, isObjectPattern] using object)
-      have replicated : Derives (premiseRelations relEnv language) program replicateRelation
-          (.app (.app (numeral arity) (typeRow domain)) (contextRow bound))
-          (contextRow (List.replicate arity domain ++ bound)) := by
-        have extended := TypingClauses.replicate_complete (typingProgram_of equations notFree
-          (premiseRelations relEnv language)) (TypingUnknowns.typeTerm domain) (bound.map TypingUnknowns.typeTerm) arity
-        rw [TypingClauses.contextRow_append_replicate, ← TypingClauses.contextRow_eq] at extended
-        exact extended
-      have clause := derives_of_clause (equations.congruence notFree multiLambdaClause
-        (by simp [congruenceClauses, frameClauses]))
-        (pick [contextRow bound, typeRow domain, typeRow codomain, numeral arity, namesRow binders,
-          encode (inner.fill redex), contextRow (List.replicate arity domain ++ bound),
-          encode (inner.fill contractum)]) (fun g inside => by
-          simp only [multiLambdaClause, List.mem_cons, List.not_mem_nil, or_false] at inside
-          rcases inside with rfl | rfl
-          · simpa [goalHolds, pick, UnificationClauses.triple] using replicated
-          · simpa [goalHolds, pick, placeRow] using innerDerived)
-      simpa [multiLambdaClause, pick, placeRow, encode, OneHoleContext.fill, TypingClauses.typeRow,
-        TypingUnknowns.typeTerm, TypingClauses.termRow_arrowTerm, TypingClauses.termRow_binderTerm] using clause
-  | substBody _ _ _ => intro _ object; simp [OneHoleContext.fill, isObjectPattern] at object
-  | substReplacement _ _ _ => intro _ object; simp [OneHoleContext.fill, isObjectPattern] at object
+      intro _ _ _ _ replaced object canonical
+      cases replaced with
+      | multiLambda innerReplaced =>
+          simp only [OneHoleContext.fill, Pattern.hasCanonicalBinderMetadata, Bool.and_eq_true] at canonical
+          have innerDerived := ih derived innerReplaced
+            (by simpa [OneHoleContext.fill, isObjectPattern] using object) canonical.2
+          have replicated : Derives (premiseRelations relEnv language) program replicateRelation
+              (.app (.app (numeral arity) (typeRow domain)) (contextRow bound))
+              (contextRow (List.replicate arity domain ++ bound)) := by
+            have extended := TypingClauses.replicate_complete (typingProgram_of equations notFree
+              (premiseRelations relEnv language)) (TypingUnknowns.typeTerm domain) (bound.map TypingUnknowns.typeTerm) arity
+            rw [TypingClauses.contextRow_append_replicate, ← TypingClauses.contextRow_eq] at extended
+            exact extended
+          have clause := derives_of_clause (equations.congruence notFree multiLambdaClause
+            (by simp [congruenceClauses, frameClauses]))
+            (pick [contextRow bound, typeRow domain, typeRow codomain, numeral arity, namesRow binders,
+              encode (inner.fill redex), contextRow (List.replicate arity domain ++ bound),
+              encode (inner.fill contractum)]) (fun g inside => by
+              simp only [multiLambdaClause, List.mem_cons, List.not_mem_nil, or_false] at inside
+              rcases inside with rfl | rfl
+              · simpa [goalHolds, pick, UnificationClauses.triple] using replicated
+              · simpa [goalHolds, pick, placeRow] using innerDerived)
+          simpa [multiLambdaClause, pick, placeRow, encode, OneHoleContext.fill, TypingClauses.typeRow,
+            TypingUnknowns.typeTerm, TypingClauses.termRow_arrowTerm, TypingClauses.termRow_binderTerm] using clause
+  | substBody _ _ _ => intro _ _ _ _ _ object _; simp [OneHoleContext.fill, isObjectPattern] at object
+  | substReplacement _ _ _ => intro _ _ _ _ _ object _; simp [OneHoleContext.fill, isObjectPattern] at object
   | @collection kind before after inner rest bound focusBound element result elements innerSelected ih =>
-      intro replaced object
+      intro _ _ _ _ replaced object canonical
       have innerObject : isObjectPattern (inner.fill redex) = true := by
         simp only [OneHoleContext.fill, isObjectPattern, Bool.and_eq_true] at object
         exact (Mettapedia.OSLF.MeTTaIL.GeneralPremise.objectList_iff _).mp object.2 _ (by simp)
-      have listed := elements_complete equations notFree (ih derived (typedAt_collection_inv replaced) innerObject)
-        before after
+      have innerCanonical : (inner.fill contractum).hasCanonicalBinderMetadata = true := by
+        simp only [OneHoleContext.fill, Pattern.hasCanonicalBinderMetadata] at canonical
+        exact (Pattern.hasCanonicalBinderMetadataList_eq_true_iff _).mp canonical _ (by simp)
+      obtain ⟨_, innerReplaced⟩ := typedAt_collection_child replaced
+      have listed := elements_complete equations notFree
+        (ih derived innerReplaced innerObject innerCanonical) before after
       have clause := derives_of_clause (equations.congruence notFree collectionClause
         (by simp [congruenceClauses, frameClauses]))
         (pick [contextRow bound, .sym (collectionCode kind), typeRow element,
@@ -2436,25 +2492,22 @@ theorem complete_inContext (valid : language.validate = []) (choice : Collection
         TypingUnknowns.typeTerm, TypingClauses.termRow_collectionTerm] using clause
   | @collectionConstructor rule parameter kind before after inner rest bound focusBound element result member shape
       elements innerSelected ih =>
-      intro replaced object
+      intro _ _ _ _ replaced object canonical
       have innerObject : isObjectPattern (inner.fill redex) = true := by
         simp only [OneHoleContext.fill, isObjectPattern, Bool.and_eq_true] at object
         exact (Mettapedia.OSLF.MeTTaIL.GeneralPremise.objectList_iff _).mp object.2 _ (by simp)
+      have innerCanonical : (inner.fill contractum).hasCanonicalBinderMetadata = true := by
+        simp only [OneHoleContext.fill, Pattern.hasCanonicalBinderMetadata] at canonical
+        exact (Pattern.hasCanonicalBinderMetadataList_eq_true_iff _).mp canonical _ (by simp)
+      obtain ⟨_, innerReplaced⟩ := typedAt_collection_child replaced
       have listed := elements_complete equations notFree
-        (ih derived (typedAt_carrier_inv choice member shape replaced rfl) innerObject) before after
+        (ih derived innerReplaced innerObject innerCanonical) before after
       have clauseIn : carrierClause kind element rule.category ∈ program :=
         equations.congruence notFree _ (List.mem_append_right _ (List.mem_flatMap.mpr ⟨rule, member, by
           unfold ruleCongruenceClauses
           rw [TypingClauses.bareCarrier_of_shape shape]
           exact List.mem_singleton_self _⟩))
-      have clause := derives_of_clause clauseIn
-        (pick [contextRow bound, encodeList (before ++ inner.fill redex :: after), optionRow rest,
-          encodeList (before ++ inner.fill contractum :: after)]) (fun g inside => by
-          simp only [carrierClause, List.mem_cons, List.not_mem_nil, or_false] at inside
-          subst inside
-          simpa [goalHolds, pick, placeListRow, TypingClauses.typeRow] using listed)
-      simpa [carrierClause, pick, placeRow, encode, OneHoleContext.fill, TypingClauses.typeRow,
-        TypingUnknowns.typeTerm, TypingClauses.termRow_const] using clause
+      exact derives_carrierClause clauseIn listed
 
 /-! ## Clauses read at a sort -/
 
@@ -2800,11 +2853,14 @@ theorem literalStep_needs_the_name {program : List Clause} (computed : clausesOf
   subst found
   cases passed with
   | cons here _ =>
-    obtain ⟨stepWitness, candidate, -, -, stepped, -, -⟩ := StepPremises.premiseValid_step rfl here
-    have sourceIs : applyBindingsScoped (captureSitesOf literalStep.left literalStep.premises) [("x", .apply "a" [])]
+    obtain ⟨stepWitness, candidate, -, instantiated, -, moved, stepped, -, -⟩ :=
+      StepPremises.premiseValid_step rfl here
+    have sourceIs : applyBindingsMoved? (captureSitesOf literalStep.left literalStep.premises) [("x", .apply "a" [])]
         (stepDepth (captureSitesOf literalStep.left literalStep.premises) (.congruence (.fvar "z") (.fvar "y")))
-        (.fvar "z") = .fvar "z" := by decide +kernel
-    exact stuck candidate ⟨stepWitness, sourceIs ▸ stepped⟩
+        (.fvar "z") = some (.fvar "z") := by decide +kernel
+    rw [sourceIs, Option.some.injEq] at moved
+    subst moved
+    exact stuck candidate ⟨stepWitness, stepped⟩
 
 /-- A restriction drops its name when the name does not occur in the body. -/
 def dropUnused : RewriteRule where
@@ -2841,7 +2897,7 @@ theorem unboundFresh_steps : ∃ program, clausesOf unboundFresh [] = .ok progra
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 0 [("p", .fvar "q"), ("x", .apply "a" [])]
       [.base [("p", .fvar "q"), ("x", .apply "a" [])]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty unboundFresh _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty unboundFresh _).mp
     (by decide +kernel)
 
 /-- **Negative**: it does not drop a restriction whose body mentions the name `y` itself. -/
@@ -2951,7 +3007,7 @@ theorem beta_steps : ∃ program, clausesOf lambdaCalculus [] = .ok program ∧
   refine ⟨program, computed, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 0 [("A", .apply "c" []), ("B", .apply "f" [.bvar 0])] [], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty lambdaCalculus _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty lambdaCalculus _).mp
     (by decide +kernel)
 
 /-- **Negative**: the compiled program does not step an application whose function is not an abstraction. -/
@@ -3118,7 +3174,7 @@ theorem everyPart_steps : ∃ program, clausesOf quantifiers [] = .ok program �
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 1 [("xs", partsOf 2)]
       [.forAll [partWitness [("xs", partsOf 2)], partWitness [("xs", partsOf 2)]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
     (by decide +kernel)
 
 /-- The bindings of a grid's rows. -/
@@ -3136,7 +3192,7 @@ theorem everyCell_steps : ∃ program, clausesOf quantifiers [] = .ok program �
           (partsOf 1))],
         .forAll [partWitness (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter gridBindings "row" (partsOf 2)),
           partWitness (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter gridBindings "row" (partsOf 2))]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
     (by decide +kernel)
 
 /-- **Positive**: the compiled program steps a spread whose elements after its head step; its head need not. -/
@@ -3150,7 +3206,7 @@ theorem everyRest_steps : ∃ program, clausesOf quantifiers [] = .ok program �
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 3 [("t", partsOf 2), ("h", .apply "c" [])]
       [.forAll [partWitness [("t", partsOf 2), ("h", .apply "c" [])],
         partWitness [("t", partsOf 2), ("h", .apply "c" [])]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty quantifiers _).mp
     (by decide +kernel)
 
 /-- **Negative**: the compiled program does not step a whole with a part that does not step. -/
@@ -3186,13 +3242,16 @@ theorem everyPart_needs_every {program : List Clause} (computed : clausesOf quan
       obtain ⟨-, elementsIs⟩ := looked
       obtain ⟨bodyWitness, -, result, bodyValid⟩ :=
         StepPremises.forAllValid_mem forAllValid (.apply "c" []) (by rw [← elementsIs]; simp)
-      obtain ⟨stepWitness, candidate, -, -, stepped, -, -⟩ := StepPremises.premiseValid_step rfl bodyValid
-      have sourceIs : applyBindingsScoped (captureSitesOf everyPart.left everyPart.premises)
+      obtain ⟨stepWitness, candidate, -, instantiated, -, moved, stepped, -, -⟩ :=
+        StepPremises.premiseValid_step rfl bodyValid
+      have sourceIs : applyBindingsMoved? (bodySites (captureSitesOf everyPart.left everyPart.premises) "xs" "x")
           (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter
             [("xs", .collection .vec [.apply "a" [], .apply "c" []] none)] "x" (.apply "c" []))
-          (stepDepth (captureSitesOf everyPart.left everyPart.premises)
-            (.congruence (.fvar "x") (.fvar "y"))) (.fvar "x") = .apply "c" [] := by decide +kernel
-      exact stuck candidate ⟨stepWitness, sourceIs ▸ stepped⟩
+          (stepDepth (bodySites (captureSitesOf everyPart.left everyPart.premises) "xs" "x")
+            (.congruence (.fvar "x") (.fvar "y"))) (.fvar "x") = some (.apply "c" []) := by decide +kernel
+      rw [sourceIs, Option.some.injEq] at moved
+      subst moved
+      exact stuck candidate ⟨stepWitness, stepped⟩
   · have unmatched : matchPattern everyCell.left
         (.apply "all" [.collection .vec [.apply "a" [], .apply "c" []] none]) = [] := by decide +kernel
     rw [unmatched] at found
@@ -3234,7 +3293,7 @@ theorem shadowRest_steps : ∃ program, clausesOf shadowing [] = .ok program ∧
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, .rule 1 [("t", partsOf 2), ("h", .apply "c" [])]
       [.forAll [shadowWitness [("t", partsOf 2), ("h", .apply "c" [])],
         shadowWitness [("t", partsOf 2), ("h", .apply "c" [])]]], ?_⟩⟩
-  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty shadowing _).mp
+  exact (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty shadowing _).mp
     (by decide +kernel)
 
 /-- **Negative**: the compiled program does not step `spread([c, a, c])`: the element `c` does not step. -/
@@ -3273,14 +3332,17 @@ theorem shadowRest_needs_every {program : List Clause} (computed : clausesOf sha
       obtain ⟨-, elementsIs⟩ := looked
       obtain ⟨bodyWitness, -, result, bodyValid⟩ :=
         StepPremises.forAllValid_mem forAllValid (.apply "c" []) (by rw [← elementsIs]; simp)
-      obtain ⟨stepWitness, candidate, -, -, stepped, -, -⟩ := StepPremises.premiseValid_step rfl bodyValid
-      have sourceIs : applyBindingsScoped (captureSitesOf shadowRest.left shadowRest.premises)
+      obtain ⟨stepWitness, candidate, -, instantiated, -, moved, stepped, -, -⟩ :=
+        StepPremises.premiseValid_step rfl bodyValid
+      have sourceIs : applyBindingsMoved? (bodySites (captureSitesOf shadowRest.left shadowRest.premises) "t" "t")
           (Mettapedia.OSLF.MeTTaIL.ReferenceStep.bindParameter
             [("t", .collection .vec [.apply "a" [], .apply "c" []] none), ("h", .apply "c" [])] "t"
             (.apply "c" []))
-          (stepDepth (captureSitesOf shadowRest.left shadowRest.premises)
-            (.congruence (.fvar "t") (.fvar "y"))) (.fvar "t") = .apply "c" [] := by decide +kernel
-      exact stuck candidate ⟨stepWitness, sourceIs ▸ stepped⟩
+          (stepDepth (bodySites (captureSitesOf shadowRest.left shadowRest.premises) "t" "t")
+            (.congruence (.fvar "t") (.fvar "y"))) (.fvar "t") = some (.apply "c" []) := by decide +kernel
+      rw [sourceIs, Option.some.injEq] at moved
+      subst moved
+      exact stuck candidate ⟨stepWitness, stepped⟩
 
 /-- A quantified premise over a collection no name of the rule binds. -/
 def everyUnbound : RewriteRule where
@@ -3353,7 +3415,7 @@ theorem souping_reorders (relEnv : RelationEnv) : ∃ program, clausesOf souping
       FreeTypeContext.empty, [], .collection (.cons (constant_typed (by simp [souping]))
         (.cons (constant_typed (by simp [souping])) (.nil _ _)))⟩
   exact ⟨program, computed, lawStep_complete equations notFree (CollectionLaws.law_complete (bound := [])
-    (equations.laws notFree _ (premiseRelations_names relEnv souping))
+    (equations.laws notFree _ (premiseRelations_names relEnv souping)) (by decide)
     (.inl (.bagPerm (by simp [souping]) typed (.swap _ _ _))))⟩
 
 /-- No rule of the soup declares an algebra. -/
@@ -3416,8 +3478,8 @@ theorem parallel_absorbs (relEnv : RelationEnv) : ∃ program, clausesOf paralle
     ⟨by simp [parallel], rfl, ⟨"ps", rfl⟩, fun unit unitIs =>
       ⟨constant "zero" "Proc", by simp [parallel], Option.some.inj unitIs, rfl, rfl⟩⟩
   exact ⟨program, computed, lawStep_complete equations notFree (CollectionLaws.law_complete (bound := [])
-    (equations.laws notFree _ (premiseRelations_names relEnv parallel))
-    (.inl (.unitElim (pre := []) (post := [.apply "out" []]) algebraRule rfl rfl
+    (equations.laws notFree _ (premiseRelations_names relEnv parallel)) (by decide)
+    (.inl (.unitElim (pre := []) (post := [.apply "out" []]) algebraRule rfl
       (.cons (constant_typed (by simp [parallel, parRule])) (.nil _ _)))))⟩
 
 /-- An algebra declared on a collection of another category. -/
@@ -3505,7 +3567,7 @@ theorem calling_steps : ∃ program, clausesOf calling [] = .ok program ∧
     ⟨.rule 0 [("A", .apply "CArgNil" []), ("K", .apply "CZ" [])]
       [.base [("p", .apply "done" []), ("m", .collection .hashBag actionGuard none), ("A", .apply "CArgNil" []),
         ("K", .apply "CZ" [])]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff (bodies bothGuards) calling _).mp
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff (bodies bothGuards) calling _).mp
         (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (bodies_dataRows (by decide) _)
     (bodies_openRows (by decide)).rules (clausesOf_spec computed).1 (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr
@@ -3577,7 +3639,7 @@ theorem taking_steps : ∃ program, clausesOf taking [] = .ok program ∧
     ⟨.rule 2 [("S", .apply "Go" [])] [.premiseStep (.rule 0 [] [])
         (.collection .hashBag [.apply "b" [], .apply "a" []] none) [("r", .collection .hashBag [.apply "b" []] none)]
         [("r", .collection .hashBag [.apply "b" []] none), ("S", .apply "Go" [])]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty taking _).mp
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty taking _).mp
         (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr
@@ -3586,7 +3648,8 @@ theorem taking_steps : ∃ program, clausesOf taking [] = .ok program ∧
 /-- `Gone` steps only to the bag without `a`. -/
 theorem gone_steps {t : Pattern} (stepped : Step RelationEnv.empty taking (.apply "Gone" []) t) :
     t = .collection .hashBag [.apply "b" []] none := by
-  obtain ⟨rule, member, initial, final, witnesses, matched, passed, rfl⟩ := (StepPremises.step_iff (by decide)).mp stepped
+  obtain ⟨rule, member, initial, final, witnesses, matched, passed, reduced⟩ :=
+    (StepPremises.step_iff (by decide)).mp stepped
   have found := matchPattern_iff_matchRel.mpr matched
   simp only [taking, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl
@@ -3597,7 +3660,7 @@ theorem gone_steps {t : Pattern} (stepped : Step RelationEnv.empty taking (.appl
     rw [one, List.mem_singleton] at found
     subst found
     cases passed
-    rfl
+    exact Option.some.inj (reduced.symm.trans rfl)
   · have none_ : matchPattern take.left (.apply "Gone" []) = [] := by decide +kernel
     rw [none_] at found
     exact absurd found List.not_mem_nil
@@ -3626,11 +3689,14 @@ theorem taking_needs_the_element {program : List Clause} (computed : clausesOf t
     subst found
     cases passed with
     | cons here _ =>
-      obtain ⟨inner, candidate, picked, -, innerValid, pickedIn, -⟩ := StepPremises.premiseValid_step rfl here
-      have sourceIs : applyBindingsScoped (captureSitesOf take.left take.premises) [("S", .apply "Gone" [])]
+      obtain ⟨inner, candidate, picked, instantiated, -, moved, innerValid, pickedIn, -⟩ :=
+        StepPremises.premiseValid_step rfl here
+      have sourceIs : applyBindingsMoved? (captureSitesOf take.left take.premises) [("S", .apply "Gone" [])]
           (stepDepth (captureSitesOf take.left take.premises) (.congruence (.fvar "S")
-            (.collection .hashBag [.apply "a" []] (some "r")))) (.fvar "S") = .apply "Gone" [] := by decide +kernel
-      rw [sourceIs] at innerValid
+            (.collection .hashBag [.apply "a" []] (some "r")))) (.fvar "S") = some (.apply "Gone" []) := by
+        decide +kernel
+      rw [sourceIs, Option.some.injEq] at moved
+      subst moved
       obtain rfl := gone_steps ⟨inner, innerValid⟩
       have none_ : matchPattern (.collection .hashBag [.apply "a" []] (some "r"))
           (.collection .hashBag [.apply "b" []] none) = [] := by decide +kernel
@@ -3684,7 +3750,7 @@ theorem bounding_steps : ∃ program, clausesOf bounding [] = .ok program ∧
       (.apply "Ask" [.collection .hashBag [.apply "a" [], .apply "b" []] none]) (.apply "c" []) :=
     ⟨.rule 0 [("m", .collection .hashBag [.apply "a" [], .apply "b" []] none)]
       [.base [("p", .apply "c" []), ("m", .collection .hashBag [.apply "a" [], .apply "b" []] none)]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ bounding _).mp (by decide +kernel)⟩
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ bounding _).mp (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (holding_dataRows (by decide) _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
@@ -3724,7 +3790,7 @@ theorem stripping_steps : ∃ program, clausesOf stripping [] = .ok program ∧
     ⟨.rule 0 [("x", .collection .hashBag [.apply "b" [], .apply "a" []] none)]
       [.base [("m", .collection .hashBag [.apply "b" []] none),
         ("x", .collection .hashBag [.apply "b" [], .apply "a" []] none)]],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ stripping _).mp (by decide +kernel)⟩
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ stripping _).mp (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (stripping_openRows _ fun _ _ inside => absurd inside List.not_mem_nil).rules (clausesOf_spec computed).1
     (StepPremises.splicesClose_of_within (by decide) _) (by decide)).mpr ⟨_, rfl, stepped⟩⟩
@@ -3814,7 +3880,8 @@ theorem putBag_closes : SplicesClose RelationEnv.empty splicing putBag := by
           subst found
           have one : matchPattern spliceWhole.left putBag =
               [[("r", .collection .hashBag [.apply "b" []] none), ("x", .apply "a" [])]] := by decide +kernel
-          rw [StepPremises.captureCompatible_match (rule := spliceWhole) (by decide +kernel), one, List.mem_singleton] at matched
+          rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.Inputs.left_literal,
+            StepPremises.captureCompatible_match (rule := spliceWhole) (by decide +kernel), one, List.mem_singleton] at matched
           subst matched
           cases passed
           decide +kernel
@@ -3829,7 +3896,7 @@ theorem splicing_steps : ∃ program, clausesOf splicing [] = .ok program ∧
   have stepped : Step RelationEnv.empty splicing putBag
       (.apply "Got" [.collection .hashBag [.apply "a" [], .apply "b" []] none]) :=
     ⟨.rule 0 [("r", .collection .hashBag [.apply "b" []] none), ("x", .apply "a" [])] [],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)⟩
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)⟩
   exact ⟨program, computed, stepped, (derives_step_iff (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1
     putBag_closes (by decide)).mpr ⟨_, rfl, stepped⟩⟩
@@ -3844,14 +3911,16 @@ theorem splicing_needs_a_collection {program : List Clause} (computed : clausesO
   have valid : StepValid RelationEnv.empty splicing putName
       (.rule 0 [("r", .apply "b" []), ("x", .apply "a" [])] [])
       (.apply "Got" [.collection .hashBag [.apply "a" []] (some "r")]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ splicing _).mp (by decide +kernel)
   refine ⟨⟨_, valid⟩, by decide, fun closing => absurd (closing _ _ valid) (by decide +kernel), ?_⟩
   rintro w ⟨depth, derived⟩
   obtain ⟨t, -, rule, member, initial, final, witnesses, matched, passed, -, closesHere⟩ :=
     DemandRules.closedInstance_of_derivesAt (clausesOf_spec computed).1 depth derived
   simp only [splicing, List.mem_singleton] at member
   subst member
-  have found := matchPattern_iff_matchRel.mpr matched
+  have found : initial ∈ matchPattern spliceWhole.left putName := by
+    rw [← StepPremises.captureCompatible_match (rule := spliceWhole) (by decide +kernel)]
+    exact matched
   have one : matchPattern spliceWhole.left putName = [[("r", .apply "b" []), ("x", .apply "a" [])]] := by
     decide +kernel
   rw [one, List.mem_singleton] at found
@@ -3909,7 +3978,7 @@ theorem restoring_steps : ∃ program, clausesOf restoring [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf restoring [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty restoring restoreSource restoreWitness
       (.apply "Restored" [.apply "Store" [.collection .hashBag [.apply "a" [], .apply "b" []] none]]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ restoring _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ restoring _).mp (by decide +kernel)
   have closed : StepPremises.closes restoring restoreWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -3963,7 +4032,7 @@ theorem inferring_steps : ∃ program, clausesOf inferring [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf inferring [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty inferring inferSource inferWitness
       (.apply "Applied" [.apply "Store" [.collection .hashSet [.apply "g" [], .apply "f" []] none]]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ inferring _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ inferring _).mp (by decide +kernel)
   have closed : StepPremises.closes inferring inferWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4004,7 +4073,7 @@ theorem reading_steps : ∃ program, clausesOf reading [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf reading [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty reading readSource readWitness
       (.apply "Value" [.apply "c" [], .apply "Foot" [.collection .hashSet [.apply "u" [], .apply "w" []] none]]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ reading _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ reading _).mp (by decide +kernel)
   have closed : StepPremises.closes reading readWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4064,7 +4133,7 @@ theorem lowering_steps : ∃ program, clausesOf lowering [] = .ok program ∧
   obtain ⟨program, computed⟩ : ∃ program, clausesOf lowering [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty lowering lowerSource lowerWitness
       (.apply "Program" [.collection .vec [.apply "Declaration" [.apply "a" []]] none]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
   have closed : StepPremises.closes lowering lowerWitness = true := by decide +kernel
   exact ⟨program, computed, valid, closed, DemandRules.derives_of_stepValid (empty_dataRows _)
     (LanguageOpenRows.of_closed (by decide) (by decide) (by decide)).rules (clausesOf_spec computed).1 _
@@ -4076,7 +4145,8 @@ def lowerOddSource : Pattern := .apply "Lower" [.apply "More" [.apply "a" [], .a
 /-- `Lower(Odd)` steps only to `Program(b)`. -/
 theorem odd_steps {t : Pattern} (stepped : Step RelationEnv.empty lowering (.apply "Lower" [.apply "Odd" []]) t) :
     t = .apply "Program" [.apply "b" []] := by
-  obtain ⟨rule, member, initial, final, witnesses, matched, passed, rfl⟩ := (StepPremises.step_iff (by decide)).mp stepped
+  obtain ⟨rule, member, initial, final, witnesses, matched, passed, reduced⟩ :=
+    (StepPremises.step_iff (by decide)).mp stepped
   have found := matchPattern_iff_matchRel.mpr matched
   simp only [lowering, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl
@@ -4087,7 +4157,7 @@ theorem odd_steps {t : Pattern} (stepped : Step RelationEnv.empty lowering (.app
     rw [one, List.mem_singleton] at found
     subst found
     cases passed
-    rfl
+    exact Option.some.inj (reduced.symm.trans rfl)
   · have none_ : matchPattern lowerMore.left (.apply "Lower" [.apply "Odd" []]) = [] := by decide +kernel
     rw [none_] at found
     exact absurd found List.not_mem_nil
@@ -4106,12 +4176,15 @@ theorem lowering_needs_a_vector {program : List Clause} (computed : clausesOf lo
         [.premiseStep (.rule 1 [] []) (.apply "Program" [.apply "b" []]) [("rest", .apply "b" [])]
           [("rest", .apply "b" []), ("relations", .apply "Odd" []), ("identifier", .apply "a" [])]])
       (.apply "Program" [.collection .vec [.apply "Declaration" [.apply "a" []]] (some "rest")]) :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ lowering _).mp (by decide +kernel)
   refine ⟨⟨_, valid⟩, by decide, fun closing => absurd (closing _ _ valid) (by decide +kernel), ?_⟩
   rintro w ⟨depth, derived⟩
   obtain ⟨t, -, rule, member, initial, final, witnesses, matched, passed, -, closesHere⟩ :=
     DemandRules.closedInstance_of_derivesAt (clausesOf_spec computed).1 depth derived
-  have found := matchPattern_iff_matchRel.mpr matched
+  have found : initial ∈ matchPattern rule.left lowerOddSource := by
+    rw [← StepPremises.captureCompatible_match
+      (List.all_eq_true.mp (by decide +kernel : lowering.rewrites.all StepPremises.captureCompatible = true) rule member)]
+    exact matched
   simp only [lowering, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl
   · have none_ : matchPattern lowerNone.left lowerOddSource = [] := by decide +kernel
@@ -4126,13 +4199,15 @@ theorem lowering_needs_a_vector {program : List Clause} (computed : clausesOf lo
     subst found
     cases passed with
     | cons here rest =>
-      obtain ⟨inner, candidate, picked, -, innerValid, pickedIn, merged⟩ := StepPremises.premiseValid_step rfl here
-      have sourceIs : applyBindingsScoped (captureSitesOf lowerMore.left lowerMore.premises)
+      obtain ⟨inner, candidate, picked, instantiated, -, moved, innerValid, pickedIn, merged⟩ :=
+        StepPremises.premiseValid_step rfl here
+      have sourceIs : applyBindingsMoved? (captureSitesOf lowerMore.left lowerMore.premises)
           [("relations", .apply "Odd" []), ("identifier", .apply "a" [])]
           (stepDepth (captureSitesOf lowerMore.left lowerMore.premises)
             (.congruence (.apply "Lower" [.fvar "relations"]) (.apply "Program" [.fvar "rest"])))
-          (.apply "Lower" [.fvar "relations"]) = .apply "Lower" [.apply "Odd" []] := by decide +kernel
-      rw [sourceIs] at innerValid
+          (.apply "Lower" [.fvar "relations"]) = some (.apply "Lower" [.apply "Odd" []]) := by decide +kernel
+      rw [sourceIs, Option.some.injEq] at moved
+      subst moved
       obtain rfl := odd_steps ⟨inner, innerValid⟩
       have one' : matchPattern (.apply "Program" [.fvar "rest"]) (.apply "Program" [.apply "b" []]) =
           [[("rest", .apply "b" [])]] := by decide +kernel

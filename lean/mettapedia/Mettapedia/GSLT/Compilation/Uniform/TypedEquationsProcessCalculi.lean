@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
-import Mettapedia.GSLT.Compilation.Uniform.TotalityControls
-import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
+public import Mettapedia.GSLT.Compilation.Uniform.TotalityControls
+public import Mettapedia.GSLT.Compilation.Uniform.CompiledGSLT
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+public import Mettapedia.GSLT.Corpus.CCS
+public meta import Mettapedia.GSLT.Corpus.CCS
 
 /-!
 # The compiled run modulo the equations: the ρ-calculus and CCS
@@ -52,6 +56,9 @@ equations, whose binders carry display names, at the exchange (`ccs_refused`). *
 the exchange itself are in `DeclaredCalculiControls`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -65,7 +72,8 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises rewriteAt applyR
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises_language_independent)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile ruleAligned contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile ruleAligned contextualStep_iff_step)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.MeTTaIL.Substitution (noExplicitSubst)

@@ -1,11 +1,16 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxModelAgreement
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCanonical
-import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
-import Mettapedia.OSLF.MeTTaIL.Complete.Explore
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxModelAgreement
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailboxCanonical
+public import Mettapedia.OSLF.MeTTaIL.Complete.Normalized
+public import Mettapedia.OSLF.MeTTaIL.Complete.Explore
 
 /-! Readback of every finite shared-runner prefix and every completed
 mailbox answer. The canonical commit mode is the emitted kernel's actual
 mode. A finite budget remains pending unless the runner proves completion. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -87,7 +92,7 @@ theorem source_step_discovered {source target : Pattern} (typed : Sorted source)
     ∃ work receipt, receipt ∈ (Complete.Classes.runAt plan [] (.base "ErMailboxConfig") source work).log ∧
       receipt.target = target := by
   obtain ⟨work, receipt, member, after⟩ := Complete.Classes.complete_in_limit plan [] (.base "ErMailboxConfig")
-    source equations_checked ((step_iff_reference typed).mpr step)
+    source equations_checked ((step_iff_contextual typed).mpr step)
   exact ⟨work, receipt, member, Complete.Classes.equivalent_eq_of_no_equations plan [] (.base "ErMailboxConfig")
     equations_empty after⟩
 
@@ -100,7 +105,7 @@ theorem source_path_explored {source target : Pattern}
   induction path with
   | refl => exact ⟨Complete.Explore.explored_source _, canonical, typed⟩
   | @tail middle target _ step ih =>
-      have semantic := (step_iff_reference ih.2.2).mpr step
+      have semantic := (step_iff_contextual ih.2.2).mpr step
       obtain ⟨_, targetTyped⟩ := step_readback semantic
       have fixed := step_preserves_canonical base ih.2.1 step
       obtain ⟨work, receipt, member, endpoint⟩ := source_step_discovered ih.2.2 step
@@ -124,6 +129,6 @@ theorem done_value {source answer : Pattern} (settles : Settles base source answ
     (Complete.Normalized.search_lawful plan [] (.base "ErMailboxConfig") .canonical)
     (Complete.Normalized.commit plan .canonical source) ticks quantum
   have noStep := Complete.Normalized.done_no_step plan [] (.base "ErMailboxConfig") equations_checked reached done
-  exact settles.exact _ path (fun target step => noStep target ((step_iff_reference sorted).mpr step))
+  exact settles.exact _ path (fun target step => noStep target ((step_iff_contextual sorted).mpr step))
 
 end Mettapedia.GSLT.LanguageDef.ModuleFormat.ErlangMailbox.Execution.Runner

@@ -1,15 +1,22 @@
-import Std.Data.String.ToNat
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Binding
-import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Substitution
+module
+
+public import Std.Data.String.ToNat
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Binding
+public import Mettapedia.Logic.TierZero.Adequacy.HOLOpenTheory.Substitution
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! The article reader expands general beta conversion into a variable BETA and
 one simultaneous, capture-avoiding INST. Its fresh-name test uses typed
 variables, including cases with a namesake at a different type. -/
 
+
+@[expose] public section
+
 namespace Mettapedia.Logic.TierZero.Adequacy.HOL.ArticleBinding
 
 open Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-open Mettapedia.Logic.TierZero.Kernel2
+open Mettapedia.Logic.TierZero.LogicalFramework
 open Mettapedia.Languages.OpenTheory
 open Mettapedia.Languages.HOLLight.PrimitiveTransport
 open OpenTheorySubstitution
@@ -70,7 +77,7 @@ private theorem empty_apply (t : DBTerm) :
     (TermSubst.mk TypeSubst.empty []).applyDB t = t := by
   induction t <;> simp_all [TermSubst.applyDB,TypeSubst.applyVar,TermSubst.lookup]
 
-private def variableTerm (v : SourceVar) : CanonicalTerm := ⟨.free v,v.ty,by simp⟩
+def variableTerm (v : SourceVar) : CanonicalTerm := ⟨.free v,v.ty,by simp⟩
 
 /-- The ordinary OpenTheory beta theorem at a typed redex. -/
 def betaTheorem (a b : Ty) (body : DBTerm) (checked : body.inferType [a] = some b)
@@ -250,7 +257,7 @@ theorem beta_from_counter {fr : Frame} {lib : List Tm} (start : Nat) (op : Strin
       (∀ j, start ≤ j → j < n → occursIn (encVar (readerVariable a j))
         (encCT (betaRedex a body b checked arg ht)) = true) ∧
       occursIn (encVar (readerVariable a n)) (encCT (betaRedex a body b checked arg ht)) = false ∧
-      (∃ proof root, ChildBound.checkCB (matcherOf (articleEnv 4) fr article_rules_determined)
+      (∃ proof root, ProofReconstruction.checkImplicit (matcherOf (articleEnv 4) fr article_rules_determined)
         (betaData (readerVariable a n) arg ++ lib) proof root
         (jd "hol.thm" [setT [],encCT out.sequent.concl]) = true) ∧ out.sequent.hyp = ∅ ∧ out.axioms = ∅ := by
   let red := betaRedex a body b checked arg ht
@@ -286,18 +293,18 @@ private theorem discharge_mapped (fr : Frame) (f : Kid → Option Tm) :
 
 private theorem read_atom {fr : Frame} {name : String} {ru : Rule} {args ps : List Tm}
     {c : Tm} {lib done : List Tm} {kids : List Kid}
-    {rest : List (ChildBound.CNode (presOf (articleEnv 4) fr))}
+    {rest : List (ProofReconstruction.ImplicitNode (presOf (articleEnv 4) fr))}
     (he : articleEnv 4 name = some ru) (hinst : ru.instance fr args = some (ps,c))
     (reads : kids.mapM (lookup (P := presOf (articleEnv 4) fr) lib done) = some ps) :
-    ChildBound.runCB (matcherOf (articleEnv 4) fr article_rules_determined) lib done ((name,kids) :: rest) =
-    ChildBound.runCB (matcherOf (articleEnv 4) fr article_rules_determined) lib (done ++ [c]) rest := by
+    ProofReconstruction.replayImplicit (matcherOf (articleEnv 4) fr article_rules_determined) lib done ((name,kids) :: rest) =
+    ProofReconstruction.replayImplicit (matcherOf (articleEnv 4) fr article_rules_determined) lib (done ++ [c]) rest := by
   have solved := solve_instance fr (article_rules_determined _ _ he) hinst
   have ok := discharge_mapped fr _ _ _ reads
-  simp only [ChildBound.runCB,reads,matcherOf,solveEnv,he,solved,presOf,hinst,ok,ite_true]
+  simp only [ProofReconstruction.replayImplicit,reads,matcherOf,solveEnv,he,solved,presOf,hinst,ok,ite_true]
 
 /-- With the three formation handles addressable, these three proof instructions
 are the reader's compound-beta block. The lookup indices retain child order. -/
-def betaProgram (fr : Frame) : List (ChildBound.CNode (presOf (articleEnv 4) fr)) :=
+def betaProgram (fr : Frame) : List (ProofReconstruction.ImplicitNode (presOf (articleEnv 4) fr)) :=
   [("hol:BETA",[.hyp 0]), ("hol:inst-pair",[.hyp 1,.hyp 2]),
    ("hol:INST",[.node 0,.hyp 3,.node 1,.hyp 4])]
 
@@ -314,7 +321,7 @@ theorem beta_program_iff (fr : Frame) (op : String → TypeOp) (v : SourceVar) (
     (hv : VarOverSig op v) (hb : FreeOverSig op body) (fresh : ¬ DBTerm.FreeOccurrence v body)
     {out : Theorem} (pinned : PrimitiveStep (.binding (.betaConv (betaRedex v.ty body b checked arg ht))) out)
     (claim : Tm) :
-    ChildBound.checkCB (matcherOf (articleEnv 4) fr article_rules_determined)
+    ProofReconstruction.checkImplicit (matcherOf (articleEnv 4) fr article_rules_determined)
       (betaChildren v b body arg) (betaProgram fr) (.node 2) claim = true ↔
       claim = jd "hol.thm" [setT [],encCT out.sequent.concl] := by
   obtain rfl := (betaTheorem_step v.ty b body checked arg ht).deterministic pinned
@@ -345,7 +352,7 @@ theorem beta_program_iff (fr : Frame) (op : String → TypeOp) (v : SourceVar) (
     exact congrArg some (actual_term_subst v b body checked arg ht op hv hb fresh)
   have si := term_instance_of_checks fr ps _ _ _ _ hi hc
   change instRule.instance fr _ = some ([eq,givenTm (pairsValue ps),pair,givenTm (setT [])],j) at si
-  unfold ChildBound.checkCB betaProgram
+  unfold ProofReconstruction.checkImplicit betaProgram
   rw [read_atom (name := "hol:BETA") rfl bi (by rfl)]
   rw [read_atom (name := "hol:inst-pair") rfl pi (by rfl)]
   rw [read_atom (name := "hol:INST") rfl si (by rfl)]
@@ -359,12 +366,12 @@ theorem abs_instruction_iff (fr : Frame) (op : String → TypeOp) {v : SourceVar
     (hyps : List CanonicalTerm) (members : ∀ t, t ∈ hyps ↔ t ∈ p.sequent.hyp)
     (hypSig : ∀ t ∈ hyps, FreeOverSig op t.term)
     (pinned : PrimitiveStep (.binding (.abs v p)) out) (claim : Tm) :
-    ChildBound.checkCB (matcherOf (articleEnv 4) fr article_rules_determined)
+    ProofReconstruction.checkImplicit (matcherOf (articleEnv 4) fr article_rules_determined)
       [jd "hol.thm" [setT (hyps.map encCT),encCT p.sequent.concl], jd "hol.tm" [encVar v,encTy v.ty]]
       [("hol:ABS",[.hyp 0,.hyp 1])] (.node 0) claim = true ↔
       claim = jd "hol.thm" [setT (hyps.map encCT),encCT out.sequent.concl] := by
   obtain ⟨⟨args,h⟩,_,_⟩ := abs_instance_of_source (fr := fr) op hv sig hyps members hypSig pinned
-  unfold ChildBound.checkCB
+  unfold ProofReconstruction.checkImplicit
   rw [read_atom (name := "hol:ABS") rfl h (by rfl)]
   change decide (some (jd "hol.thm" [setT (hyps.map encCT),encCT out.sequent.concl]) = some claim) = true ↔ _
   simp [eq_comm]
@@ -383,27 +390,27 @@ theorem different_typed_namesake_allowed :
     occursIn (encVar (readerVariable Ty.bool 0))
       (encDB (.free (readerVariable (Ty.function Ty.bool Ty.bool) 0))) = false := by decide +kernel
 
-private def x : SourceVar := ⟨Name.global "x",Ty.bool⟩
-private def xt : CanonicalTerm := variableTerm x
-private def reflexive (t : CanonicalTerm) := CanonicalTerm.equalityOfSameType t t rfl
-private def sourceRefl := Theorem.emptyResult ∅ (reflexive xt)
-private def sourceAbs := Theorem.emptyResult ∅ (reflexive (xt.abstractFree x))
+def x : SourceVar := ⟨Name.global "x",Ty.bool⟩
+def xt : CanonicalTerm := variableTerm x
+def reflexive (t : CanonicalTerm) := CanonicalTerm.equalityOfSameType t t rfl
+def sourceRefl := Theorem.emptyResult ∅ (reflexive xt)
+def sourceAbs := Theorem.emptyResult ∅ (reflexive (xt.abstractFree x))
 
 private theorem absStep : PrimitiveStep (.binding (.abs x sourceRefl)) sourceAbs :=
   ⟨.binding (.abs (by rintro ⟨t,ht,_⟩; change t ∈ (∅ : Finset CanonicalTerm) at ht; simp at ht)
     xt xt (xt.abstractFree x) (xt.abstractFree x) _ ⟨rfl,rfl⟩ rfl rfl ⟨rfl,rfl⟩ ⟨rfl,rfl,rfl⟩)⟩
 
-/-- The receiving checker and Kernel2 recognize abstraction of a reflexivity
+/-- The receiving checker and LogicalFramework recognize abstraction of a reflexivity
 theorem. The walk constructs its premise and the variable type itself. -/
 theorem abs_both_checkers :
     checkPrimitive (.binding (.abs x sourceRefl)) = some sourceAbs ∧
-    ChildBound.checkCB (matcherOf (articleEnv 4) ⟨0,[]⟩ article_rules_determined) [givenTm (str "x")]
+    ProofReconstruction.checkImplicit (matcherOf (articleEnv 4) ⟨0,[]⟩ article_rules_determined) [givenTm (str "x")]
       [("hol:ty.bool",[]),("hol:tm.var",[.hyp 0,.node 0]),("hol:REFL",[.node 1]),
        ("hol:ABS",[.node 2,.node 1])] (.node 3)
       (jd "hol.thm" [setT [],encCT sourceAbs.sequent.concl]) = true :=
   ⟨(checkPrimitive_eq_some_iff _ _).mpr absStep, by decide +kernel⟩
 
-private noncomputable def withHyp := Theorem.emptyResult {xt} (reflexive xt)
+noncomputable def withHyp := Theorem.emptyResult {xt} (reflexive xt)
 
 /-- Adding x as a hypothesis makes both checkers refuse abstraction at x. -/
 theorem abs_both_refuse :

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
-import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
-import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
-import Mettapedia.GSLT.LanguageDef.MappedPresentationMorphism
+module
+
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+public import Mettapedia.GSLT.LanguageDef.Interaction.Controls.EquationalContact
+public import Mettapedia.GSLT.LanguageDef.ClosedTermChecker
+public import Mettapedia.GSLT.LanguageDef.MappedPresentationMorphism
 
 /-!
 # Complete collection metadata and equation transport
@@ -17,6 +19,9 @@ The negative incomplete image distinguishes a bag from a constant under all
 contextual equations and admits no structural map with that symbol action.
 Constructor injectivity alone cannot repair incomplete metadata.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -74,20 +79,14 @@ def addCommutativity : StructuralMorphism associative associativeCommutative whe
     rw [mapRewriteRule_id]
     exact membership
 
-/-- The contact theories declare no collection algebra, so there is no unit
-to fix. -/
-theorem addCommutativity_fixesUnits :
-    FixesDeclaredUnits addCommutativity.symbols associative.language :=
-  fixesDeclaredUnits_of_constructor_id _ _ fun _ => rfl
-
 /-- **Adding a law preserves the static equivalence**, between two
 presentations with authored equations. -/
 theorem addCommutativity_preservesEquations : PreservesEquations base addCommutativity :=
-  preservesEquations_default addCommutativity rfl addCommutativity_fixesUnits
+  preservesEquations_transport_default addCommutativity rfl
 
 /-- Adding a law preserves reduction at every interface. -/
 theorem addCommutativity_preservesSteps : PreservesSteps base addCommutativity :=
-  preservesSteps_default addCommutativity rfl addCommutativity_fixesUnits
+  preservesSteps_transport_default addCommutativity rfl
 
 /-! ## A bag with a declared unit -/
 
@@ -300,7 +299,7 @@ theorem renameConstant_fixesUnits :
 /-- **Renaming the constant preserves the static equivalence**: the laws of
 the unit are carried. -/
 theorem renameConstant_preservesEquations : PreservesEquations base renameConstant :=
-  preservesEquations_default renameConstant rfl renameConstant_fixesUnits
+  preservesEquations_transport_default renameConstant rfl
 
 /-- In the image the bag of the unit and the renamed constant is equivalent
 to the renamed constant. -/
@@ -329,6 +328,15 @@ theorem renameUnit_not_fixesUnits :
   have fixed := fixes bagRule (List.Mem.head _) _ rfl "Z" rfl
   revert fixed
   decide
+
+/-- The received algebra names Z2, whose declaration has the original
+process sort and no arguments. -/
+theorem renameUnit_received :
+    (mapGrammarRule renameUnit.symbols bagRule).algebra?.bind CollectionAlgebra.unit = some "Z2" ∧
+    ∃ r ∈ renamedUnitBag.language.terms, r.label = "Z2" ∧ r.category = "P" ∧ r.params = [] :=
+  unit_transport renameUnit bagZA_algebraRule (u := "Z") rfl
+
+#print axioms renameUnit_received
 
 /-- A pattern that is a collection at its root. -/
 def IsCollection : Pattern → Prop

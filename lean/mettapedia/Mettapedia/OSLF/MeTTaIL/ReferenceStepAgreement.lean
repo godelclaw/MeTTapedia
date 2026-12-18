@@ -1,18 +1,21 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
 /-!
 # The least contextual relation is the reference relation on aligned languages
 
 `ContextualStep` instantiates premise sources without shifting and reads capture depths from a rule's
-left side only, and it never satisfies a premise with local binders. The reference relation shifts
-every value to the depth where it is used (`ReferenceStep`). The two agree exactly when shifting
-changes nothing (`contextualStep_iff_step`). Both read a quantified premise alike: its body holds at
+left side only, and it never satisfies a premise with local binders. The reference relation moves
+every value from the depth where it was captured to the depth where it is used, lifting it or lowering it
+(`ReferenceStep`). The two agree exactly when moving changes nothing (`contextualStep_iff_step`). Both read a quantified premise alike: its body holds at
 each element of the collection, with the parameter bound to the element by the same `bindParameter`.
 The reference reads the body at its binding sites, where the parameter is captured at its collection's
 depth (`bodySites`). A language is aligned (`ReferenceProfile`) when each of its rules has
 - a reading by the capture convention (`readsByCapture`), as the least contextual relation reads every rule;
 - no premise with local binders, a quantified premise's body included;
-- no compound step source with a metavariable deeper than its capture depth;
+- every metavariable of a compound step source used exactly at its capture depth: deeper, the reference would lift it;
+  shallower, it would lower it, where the least contextual relation copies it (`sourceAligned`);
 - no metavariable bound by a premise used in the right side deeper than where the premise bound it;
 - a left side read by the capture convention at every occurrence (`leftByCapture`), where the reference match is the
   plain match (`matchRule_eq_matchPattern`).
@@ -20,11 +23,15 @@ depth (`bodySites`). A language is aligned (`ReferenceProfile`) when each of its
 The instantiation lemmas behind it:
 - a step source that is a metavariable is stepped where it was captured, so its instantiation is the
   plain one (`applyBindingsScoped_inPlace_fvar`);
-- a pattern whose metavariables sit no deeper than their capture depths is instantiated plainly
-  (`applyBindingsScoped_eq_applyBindings_of_notDeeper`);
+- a pattern whose metavariables sit no deeper than their capture depths is instantiated plainly by the
+  scope-correct applier (`applyBindingsScoped_eq_applyBindings_of_notDeeper`), and where they also sit no shallower,
+  the capture convention moves nothing (`instantiate_inPlace`);
 - adding binding sites after the left side changes nothing where the added names are used no deeper
   than they were bound (`applyBindingsScoped_sites_eq`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -300,11 +307,11 @@ end
 
 /-! ## Aligned languages -/
 
-/-- A step source that both relations instantiate alike: a metavariable, or a pattern no deeper than
-its capture depths. -/
+/-- A step source that both relations instantiate alike: a metavariable, stepped where it was captured, or a pattern
+whose metavariables sit exactly at their capture depths, no deeper and no shallower. -/
 def sourceAligned (sites : Pattern) : Pattern → Bool
   | .fvar _ => true
-  | source => notDeeper sites 0 source
+  | source => notDeeper sites 0 source && keepsCaptures sites source
 
 /-- A premise that both relations interpret alike: a quantified premise when its body is, at the body's
 binding sites. -/
@@ -355,27 +362,42 @@ theorem inPlaceDepth_of_not_fvar (sites : Pattern) {source : Pattern} (notVar : 
   | _ => rfl
 
 theorem sourceAligned_of_not_fvar {sites source : Pattern} (notVar : ∀ x, source ≠ .fvar x)
-    (aligned : sourceAligned sites source = true) : notDeeper sites 0 source = true := by
+    (aligned : sourceAligned sites source = true) :
+    notDeeper sites 0 source = true ∧ keepsCaptures sites source = true := by
   cases source with
   | fvar x => exact absurd rfl (notVar x)
-  | _ => exact aligned
+  | _ => exact Bool.and_eq_true_iff.mp aligned
 
-/-- An aligned source is instantiated plainly at its in-place depth. -/
+/-- A metavariable is used at its in-place depth no shallower than where it was captured. -/
+theorem keeps_inPlace_fvar (sites : Pattern) (x : String) :
+    ∀ entry ∈ CaptureBindingSpec.spineOccurrences (fun _ => 0) .right [] (inPlaceDepth sites (.fvar x)) (.fvar x),
+      (captureDepth entry.occurrence.name 0 sites).all (fun captured => decide (captured ≤ entry.depth)) = true := by
+  intro entry inside
+  simp only [CaptureBindingSpec.spineOccurrences, List.mem_singleton] at inside
+  subst inside
+  simp only [inPlaceDepth]
+  have reflexive : ∀ found : Option ℕ, found.all (fun captured => decide (captured ≤ found.getD 0)) = true := by
+    intro found
+    cases found <;> simp
+  exact reflexive _
+
+/-- **An aligned source is instantiated plainly at its in-place depth**: the capture convention moves none of its
+values. -/
 theorem instantiate_inPlace (sites : Pattern) (bindings : Bindings) {source : Pattern}
     (aligned : sourceAligned sites source = true) :
-    applyBindingsScoped sites bindings (inPlaceDepth sites source) source = applyBindings bindings source := by
+    applyBindingsMoved? sites bindings (inPlaceDepth sites source) source = some (applyBindings bindings source) := by
   by_cases isVar : ∃ x, source = .fvar x
   · obtain ⟨x, rfl⟩ := isVar
-    exact applyBindingsScoped_inPlace_fvar sites bindings x
+    rw [applyBindingsMoved?_of_keeps [] _ _ (keeps_inPlace_fvar sites x), applyBindingsScoped_inPlace_fvar]
   · have notVar : ∀ x, source ≠ .fvar x := fun x equal => isVar ⟨x, equal⟩
-    rw [inPlaceDepth_of_not_fvar sites notVar]
-    exact applyBindingsScoped_eq_applyBindings_of_notDeeper sites bindings 0 source
-      (sourceAligned_of_not_fvar notVar aligned)
+    obtain ⟨notDeep, keeps⟩ := sourceAligned_of_not_fvar notVar aligned
+    rw [inPlaceDepth_of_not_fvar sites notVar, applyBindingsMoved?_of_keepsCaptures keeps,
+      applyBindingsScoped_eq_applyBindings_of_notDeeper sites bindings 0 source notDeep]
 
 /-- **An aligned step premise's source is instantiated plainly.** -/
 theorem instantiate_source (sites : Pattern) (bindings : Bindings) {premise : Premise} {source target : Pattern}
     (aligned : premiseAligned sites premise = true) (endpoints : stepEndpoints premise = some (source, target)) :
-    applyBindingsScoped sites bindings (stepDepth sites premise) source = applyBindings bindings source := by
+    applyBindingsMoved? sites bindings (stepDepth sites premise) source = some (applyBindings bindings source) := by
   cases premise with
   | congruence premiseSource premiseTarget =>
     simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
@@ -407,7 +429,7 @@ mutual
 /-- **On an aligned language, a derivation of bounded depth has a witness.** -/
 theorem stepValid_of_stepAt (profile : ReferenceProfile language) : ∀ {fuel : ℕ} {source target : Pattern},
     StepAt (engineBasePremises relEnv) language fuel source target →
-      ∃ witness, StepValid relEnv language source witness target
+      ∃ witness, Fixed.StepValid relEnv language source witness target
   | 0, _, _, step => by cases step
   | fuel + 1, _, _, step => by
     cases step with
@@ -419,7 +441,7 @@ theorem stepValid_of_stepAt (profile : ReferenceProfile language) : ∀ {fuel : 
       subst targetEq
       rw [← instantiate_right language _ ruleOk]
       rw [← matchRule_eq_matchPatternForRule language ruleOk] at matched
-      exact ⟨.rule index _ witnesses, StepValid.rule found matched valid (ruleReduct?_of_readsByCapture byCapture _)⟩
+      exact ⟨.rule index _ witnesses, Inputs.StepValid.rule (input := .literal) found matched valid (ruleReduct?_of_readsByCapture byCapture _)⟩
 termination_by fuel => (fuel, 0)
 
 /-- **On an aligned language, premise derivations of bounded depth have witnesses**, at any binding
@@ -428,7 +450,7 @@ theorem premisesValid_of_premisesAt (profile : ReferenceProfile language) {fuel 
     ∀ {premises : List Premise} {initial final : Bindings},
       (∀ premise ∈ premises, premiseAligned sites premise = true) →
       PremisesAt (engineBasePremises relEnv) language fuel initial premises final →
-        ∃ witnesses, PremisesValid relEnv language sites initial premises witnesses final
+        ∃ witnesses, Fixed.PremisesValid relEnv language sites initial premises witnesses final
   | [], _, _, _, evidence => by
     cases evidence
     exact ⟨[], .nil _⟩
@@ -445,7 +467,7 @@ termination_by premises => (fuel, sizeOf premises + 1)
 theorem premiseValid_of_premiseAt (profile : ReferenceProfile language) {fuel : ℕ} {sites : Pattern}
     {initial final : Bindings} {premise : Premise} (aligned : premiseAligned sites premise = true)
     (evidence : PremiseAt (engineBasePremises relEnv) language fuel initial premise final) :
-    ∃ witness, PremiseValid relEnv language sites initial premise witness final := by
+    ∃ witness, Fixed.PremiseValid relEnv language sites initial premise witness final := by
   cases evidence with
   | freshness member => exact ⟨.base _, .base rfl member⟩
   | relationQuery member => exact ⟨.base _, .base rfl member⟩
@@ -453,7 +475,7 @@ theorem premiseValid_of_premiseAt (profile : ReferenceProfile language) {fuel : 
     have bodyAligned : premiseAligned (bodySites sites collection parameter) body = true := aligned
     have valid : ∀ {elements : List Pattern},
         ForAllAt (engineBasePremises relEnv) language fuel initial parameter body elements →
-          ∃ witnesses, ForAllValid relEnv language (bodySites sites collection parameter) initial parameter body
+          ∃ witnesses, Fixed.ForAllValid relEnv language (bodySites sites collection parameter) initial parameter body
             elements witnesses := by
       intro elements
       induction elements with
@@ -468,20 +490,20 @@ theorem premiseValid_of_premiseAt (profile : ReferenceProfile language) {fuel : 
     obtain ⟨witnesses, bodiesValid⟩ := valid bodies
     exact ⟨.forAll witnesses, .forAll found bodiesValid⟩
   | congruence stepped matchedMember merged =>
-    rw [← instantiate_source sites initial aligned rfl] at stepped
     obtain ⟨witness, valid⟩ := stepValid_of_stepAt profile stepped
-    exact ⟨.premiseStep witness _ _ _, .step rfl valid matchedMember merged⟩
+    exact ⟨.premiseStep witness _ _ _, .step rfl (instantiate_source sites initial aligned rfl) valid matchedMember
+      merged⟩
   | scopedRoot empty stepped matchedMember merged =>
-    rw [← instantiate_source sites initial aligned rfl] at stepped
     obtain ⟨witness, valid⟩ := stepValid_of_stepAt profile stepped
-    exact ⟨.premiseStep witness _ _ _, .step rfl valid matchedMember merged⟩
+    exact ⟨.premiseStep witness _ _ _, .step rfl (instantiate_source sites initial aligned rfl) valid matchedMember
+      merged⟩
 termination_by (fuel, sizeOf premise + 1)
 end
 
 mutual
 /-- **On an aligned language, a witness is a derivation of bounded depth.** -/
 theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness : Witness) {source target : Pattern},
-    StepValid relEnv language source witness target →
+    Fixed.StepValid relEnv language source witness target →
       ∃ fuel, StepAt (engineBasePremises relEnv) language fuel source target
   | .rule _ _ witnesses, _, _, valid => by
     cases valid with
@@ -493,7 +515,7 @@ theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness
       rw [ruleReduct?_of_readsByCapture byCapture] at reduced
       cases reduced
       rw [instantiate_right language _ ruleOk]
-      rw [matchRule_eq_matchPatternForRule language ruleOk] at matched
+      rw [Inputs.left_literal, matchRule_eq_matchPatternForRule language ruleOk] at matched
       exact ⟨fuel + 1, .rule member matched evidence rfl⟩
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
@@ -502,7 +524,7 @@ theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness
 theorem premisesAt_of_premisesValid (profile : ReferenceProfile language) : ∀ (witnesses : List Witness)
     {sites : Pattern} {initial final : Bindings} {premises : List Premise},
     (∀ premise ∈ premises, premiseAligned sites premise = true) →
-    PremisesValid relEnv language sites initial premises witnesses final →
+    Fixed.PremisesValid relEnv language sites initial premises witnesses final →
       ∃ fuel, PremisesAt (engineBasePremises relEnv) language fuel initial premises final
   | [], _, _, _, _, _, valid => by
     cases valid
@@ -517,7 +539,7 @@ theorem premisesAt_of_premisesValid (profile : ReferenceProfile language) : ∀ 
 
 theorem premiseAt_of_premiseValid (profile : ReferenceProfile language) : ∀ (witness : Witness)
     {sites : Pattern} {initial final : Bindings} {premise : Premise},
-    premiseAligned sites premise = true → PremiseValid relEnv language sites initial premise witness final →
+    premiseAligned sites premise = true → Fixed.PremiseValid relEnv language sites initial premise witness final →
       ∃ fuel, PremiseAt (engineBasePremises relEnv) language fuel initial premise final
   | .base _, _, _, _, premise, _, valid => by
     cases valid with
@@ -530,8 +552,10 @@ theorem premiseAt_of_premiseValid (profile : ReferenceProfile language) : ∀ (w
       | forAll _ _ _ => simp [isBase] at baseCase
   | .premiseStep step _ _ _, sites, initial, _, premise, aligned, valid => by
     cases valid with
-    | step endpoints stepped matchedMember merged =>
-      rw [instantiate_source sites initial aligned endpoints] at stepped
+    | step endpoints moved stepped matchedMember merged =>
+      simp only [Inputs.request?, Inputs.send, Inputs.enter?, Inputs.level, Option.bind_eq_bind, Option.bind_some,
+        instantiate_source sites initial aligned endpoints, Option.some.injEq] at moved
+      subst moved
       obtain ⟨fuel, evidence⟩ := stepAt_of_stepValid profile step stepped
       cases premise with
       | congruence premiseSource premiseTarget =>
@@ -558,7 +582,7 @@ theorem forAllAt_of_forAllValid (profile : ReferenceProfile language) : ∀ (wit
     {sites : Pattern} {bindings : Bindings} {parameter : String} {body : Premise}
     {elements : List Pattern},
     premiseAligned sites body = true →
-    ForAllValid relEnv language sites bindings parameter body elements witnesses →
+    Fixed.ForAllValid relEnv language sites bindings parameter body elements witnesses →
       ∃ fuel, ForAllAt (engineBasePremises relEnv) language fuel bindings parameter body elements
   | [], _, _, _, _, _, _, valid => by
     cases valid
@@ -576,7 +600,7 @@ end
 
 /-- **On an aligned language the least contextual relation is the reference relation.** -/
 theorem contextualStep_iff_step (profile : ReferenceProfile language) {source target : Pattern} :
-    ContextualStep.Step (engineBasePremises relEnv) language source target ↔ Step relEnv language source target := by
+    ContextualStep.Step (engineBasePremises relEnv) language source target ↔ Fixed.Step relEnv language source target := by
   constructor
   · rintro ⟨_, evidence⟩
     exact stepValid_of_stepAt relEnv language profile evidence

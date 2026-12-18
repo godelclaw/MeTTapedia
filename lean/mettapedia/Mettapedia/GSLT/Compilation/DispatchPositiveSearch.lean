@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchSourceResolution
-import Mettapedia.GSLT.Control.ApproximatingSearch
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchSourceResolution
+public import Mettapedia.GSLT.Control.ApproximatingSearch
 
 /-! # Fair positive search through authored guard and trial rules
 
@@ -8,11 +10,15 @@ service grow with the query budget. Replies are combined along the declared
 arm order. Each answer has a finite witness even if another execution of the
 same guard, or an earlier private trial, can continue forever.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchPositiveSearch
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Correctness
 open Control.FairOccurrenceEnumeration
 open DeterministicSegments (firstReply)
 open DispatchSourceResolution (Source Result Resolves)
@@ -20,7 +26,7 @@ open PrefixVerdicts (Verdict)
 variable {A : Type}
 
 def silentSteps (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (b : Nat) (x : Pattern) : List Pattern :=
-  if (read x).isNone then (stepsAt env lang b x).map Prod.snd else []
+  if (read x).isNone then (ScopedSearch.steps env lang b x).map Prod.snd else []
 
 private theorem silent_exact (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (x : Pattern) :
     Enumerates (fun b => silentSteps env lang read b x) (fun y => (read x).isNone = true ∧ Step env lang x y) := by
@@ -30,12 +36,16 @@ private theorem silent_exact (env : RelationEnv) (lang : LanguageDef) (read : Pa
     split at h
     next quiet =>
       obtain ⟨⟨w,z⟩,member,rfl⟩ := List.mem_map.mp h
-      exact ⟨quiet,w,stepValid_of_mem_stepsAt env lang member⟩
+      exact ⟨quiet,w,ScopedSearch.steps_sound env lang member⟩
     next => contradiction
   · rintro y ⟨quiet,w,legal⟩
-    refine ⟨w.depth,fun b hb => ?_⟩
+    have returned := (CallConversion.returns_iff_checked env lang .schematic x y w).mpr
+      ((checkStep_eq_some_iff env lang w).mpr legal)
+    obtain ⟨n,later⟩ := (ScopedSearch.answers_with ScopedSearch.unchanged_exact
+      (ScopedPremiseCorrespondence.RequestInputs.translate .schematic env lang) [] (.inl x)).complete _ returned
+    refine ⟨n,fun b hb => ?_⟩
     simp only [silentSteps,quiet,↓reduceIte,List.mem_map]
-    exact ⟨(w,y),mem_stepsAt_of_stepValid env lang legal hb,rfl⟩
+    exact ⟨(w,y),(ScopedSearch.mem_witnesses ..).mpr (later (2 * b) (by omega)),rfl⟩
 
 def replies (env : RelationEnv) (lang : LanguageDef) (read : Pattern → Option A) (x : Pattern) (b : Nat) :=
   (boundedEndpoints (silentSteps env lang read) b x).filterMap read

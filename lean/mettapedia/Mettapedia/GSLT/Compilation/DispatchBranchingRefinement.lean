@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.DispatchRunRefinement
-import Mettapedia.GSLT.Compilation.DispatchMustResolution
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchRunRefinement
+public import Mettapedia.GSLT.Compilation.DispatchMustResolution
 
 /-! # Dispatch with several legal guard or trial replies
 
@@ -9,10 +11,14 @@ is checked up to that boundary, including every child of every internal
 choice. The source and target checks compose across arms. Terminality and
 the published store are tested at each reached leaf.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.DispatchBranchingRefinement
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open DerivedEvaluator (Output)
 open AuthoredDispatchMachine (Derived)
@@ -30,31 +36,31 @@ structure Reading where
   budget : Budget
 
 def Reading.source (c : Reading) := guest c.dispatch c.env
-private abbrev Reading.next (c : Reading) := successors c.env c.out.entry.language.eraseBinderMetadata c.budget.premiseDepth
+abbrev Reading.next (c : Reading) := successors c.env c.out.entry.language.eraseBinderMetadata c.budget.premiseDepth
 private abbrev Reading.reaches (c : Reading) := Relation.ReflTransGen (Step c.env c.out.entry.language.eraseBinderMetadata)
 
-private def finish (c : Reading) (r : Result) : Option (List Result) :=
+def finish (c : Reading) (r : Result) : Option (List Result) :=
   if stopped c.next (publish c.out c.dispatch r) then some [r] else none
 
-private def branch {A : Type} (c : Reading) (start : Pattern) (alts : List A) (port : A → Pattern)
+def branch {A : Type} (c : Reading) (start : Pattern) (alts : List A) (port : A → Pattern)
     (child : A → Option (List Result)) : Option (List Result) :=
   if block c.next (visible c.out c.dispatch) c.budget.machineSteps start (alts.map port) then
     (alts.mapM child).map List.flatten
   else none
 
-private def replies {A : Type} (c : Reading) (read : Pattern → Option A) (x : Pattern) : Option (List A) :=
+def replies {A : Type} (c : Reading) (read : Pattern → Option A) (x : Pattern) : Option (List A) :=
   collect (successors c.env c.source.language c.budget.premiseDepth) read (fun _ => true) c.budget.serviceSteps x
 
-private def trialPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Option Pattern × Pattern → Pattern
+def trialPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Option Pattern × Pattern → Pattern
   | (none,v) => checkpoint c.out c.dispatch (.scan (i+1) (c.source.mode.isolation.afterFailure w v))
   | (some a,v) => publish c.out c.dispatch (.commit arm a,c.source.mode.afterSuccess w v)
 
-private def guardPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Verdict → Pattern
+def guardPort (c : Reading) (i : Nat) (arm : String) (w : Pattern) : Verdict → Pattern
   | .yes => checkpoint c.out c.dispatch (.trial i arm w)
   | .no => checkpoint c.out c.dispatch (.scan (i+1) w)
   | .pending => publish c.out c.dispatch (.pending arm,w)
 
-private def tryArm (c : Reading) (i : Nat) (arm : String) (w : Pattern) (nextArm : Pattern → Option (List Result)) :=
+def tryArm (c : Reading) (i : Nat) (arm : String) (w : Pattern) (nextArm : Pattern → Option (List Result)) :=
   (replies c c.source.trialReply (c.source.trialTerm arm w)).bind fun results =>
     branch c (checkpoint c.out c.dispatch (.trial i arm w)) results (trialPort c i arm w) fun
       | (none,v) => nextArm (c.source.mode.isolation.afterFailure w v)
@@ -284,11 +290,12 @@ theorem checked_must (out : Output) (env : RelationEnv) (budget : Budget) (w : P
   have spec := inspect_exact ⟨out,d,env,budget⟩ d.declaration.arms 0 w ok
   exact ⟨spec.allGuest p,spec.allPhysical p⟩
 
-/-- On an equation-free installed target, every returned alternative (and
-only those alternatives) has a physical compiled reach witness. -/
+/-- When the emitted declarations pass the agreement test, the compiled
+reach query finds exactly the returned alternatives. -/
 theorem public_exact (out : Output) (env : RelationEnv) (budget : Budget) (w : Pattern) (d : Derived)
     (port : out.boundary = .dispatch d) {as : List Result} (ok : check out env budget w = some as)
     (free : out.entry.language.eraseBinderMetadata.isEquationFree = true) (provider : out.Provider env)
+    (reading : enabled out.entry.language.eraseBinderMetadata)
     (r : Result) (startTyped : LanguageDef.WellSorted.OpenPatternWellSorted out.entry.language.eraseBinderMetadata
       LanguageDef.WellSorted.FreeTypeContext.empty [] (.base out.code.sort) (checkpoint out d (.scan 0 w)))
     (goalTyped : LanguageDef.WellSorted.OpenPatternWellSorted out.entry.language.eraseBinderMetadata
@@ -298,7 +305,7 @@ theorem public_exact (out : Output) (env : RelationEnv) (budget : Budget) (w : P
     (∀ fuel depth, out.target.reach env [] (checkpoint out d (.scan 0 w)) (publish out d r) fuel depth = .no →
       ¬ Resolves (guest d env) d.declaration.arms w r) := by
   obtain ⟨src,dst⟩ := checked out env budget w d port ok r
-  rw [src,← dst]
+  rw [src,← dst,← steps_eq env reading]
   exact DerivedEvaluator.equationFree_reach_exact out env provider free []
     (fun _ => LanguageDef.SortedRewriting.nil_mem_collectionFreeContexts_empty) ⟨_,startTyped⟩ ⟨_,goalTyped⟩
 

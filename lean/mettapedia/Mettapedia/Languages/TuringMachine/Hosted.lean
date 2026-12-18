@@ -1,6 +1,8 @@
-import Mettapedia.Languages.TuringMachine.OneSort
-import Mettapedia.Languages.TuringMachine.Steps
-import Mettapedia.GSLT.LanguageDef.Contexts.Structural
+module
+
+public import Mettapedia.Languages.TuringMachine.OneSort
+public import Mettapedia.Languages.TuringMachine.Steps
+public import Mettapedia.GSLT.LanguageDef.Contexts.Structural
 
 /-!
 # Presentation versus encoding, for a Turing machine
@@ -21,6 +23,9 @@ sites of the host: a fact about them is a fact about the one-sort theory,
 and the machine itself still has no site at which two things of one sort
 meet.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -58,21 +63,21 @@ def hostingMorphism (machine : Machine) :
     ContextMorphism (contextTheory base (naive machine))
       (contextTheory base (oneSorted machine)) :=
   structuralContextMorphism_of_reflects (toOneSort machine) rfl
-    (mergeSorts_fixesDeclaredUnits _ _) (toOneSort_reflectsSteps machine)
+    (toOneSort_reflectsSteps machine)
 
 /-- The morphism preserves the transitions that contexts label. -/
 theorem hostingMorphism_preservesTransitions (machine : Machine) :
     (hostingMorphism machine).toContextMap.PreservesTransitions :=
   structuralContextMap_preservesTransitions base (toOneSort machine)
-    (preservesEquations_default (toOneSort machine) rfl (mergeSorts_fixesDeclaredUnits _ _))
-    (preservesSteps_default (toOneSort machine) rfl (mergeSorts_fixesDeclaredUnits _ _))
+    (preservesEquations_transport_default (toOneSort machine) rfl)
+    (preservesSteps_transport_default (toOneSort machine) rfl)
 
 /-- The morphism reflects the transitions of images along images of
 contexts. -/
 theorem hostingMorphism_reflectsTransitions (machine : Machine) :
     (hostingMorphism machine).toContextMap.ReflectsTransitions :=
   structuralContextMap_reflectsTransitions base (toOneSort machine)
-    (preservesEquations_default (toOneSort machine) rfl (mergeSorts_fixesDeclaredUnits _ _))
+    (preservesEquations_transport_default (toOneSort machine) rfl)
     (toOneSort_reflectsSteps machine)
 
 /-! ## Hosting -/

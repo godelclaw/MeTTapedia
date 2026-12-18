@@ -1,11 +1,23 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardBackend
-import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
+module
 
-/-! # Exact public reachability for the source-checked directional evaluator -/
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardBackend
+public import Mettapedia.GSLT.Compilation.EvaluationMixedBindingStatic
+
+/-! # Exact public reachability for the source-checked directional evaluator
+
+`mixedForwardCheck` certifies the directional `DeclaredRewriteRules` table on
+`ReferenceStep.Fixed.Step` without checking `linearInstructions`; when
+`mixedRunCheck` also holds, `deployed_steps` equates `Fixed.Step` with
+schematic `ReferenceStep.Step` (see `mixed_forward_reach_schematic` in
+`EvaluationMixedPublicRuns`). -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
-open Syntax ReferenceStep
+open Syntax
+open ReferenceStep.Fixed (Step)
 open Control.AuthoredEvaluation (Machine)
 open LanguageDef.WellSorted (OpenPatternWellSorted FreeTypeContext)
 open Uniform.DeclaredRewriteRules (compileAt? reach_exact)
@@ -30,7 +42,7 @@ theorem mixed_forward_reach {m : Machine} (check : mixedForwardCheck m.language 
   have sort : (layout m.language).state ∈ e.language.eraseBinderMetadata.typeNames :=
     (Administration.emitted_rows_for (show emitFor m.language m.spec false = .ok c from em)).2.1 ▸ present
   obtain ⟨each,yes⟩ := mixed_forward_table src (fun r mem => (directionalRowCheck_iff r).mp (List.all_eq_true.mp directions r mem))
-    (by simpa only [List.any_eq_true,Bool.not_eq_true'] using genuine) em read
+    (by simpa only [List.any_eq_true,Bool.and_eq_true,Bool.not_eq_true'] using genuine) em read
   obtain ⟨installed,selected,back,forward⟩ := selects_directional e _ supply valid free sort each yes
   exact ⟨c,e,installed,em,read,selected,back,forward,fun env Γ _ _ _ typed => reach_exact forward env Γ typed⟩
 

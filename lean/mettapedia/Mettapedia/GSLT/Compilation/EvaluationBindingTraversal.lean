@@ -1,17 +1,22 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingProfile
-import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingProfile
+public import Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # Closed typed operands in nested continuations
 
-A strict frame comes from an ordinary constructor and keeps independently
+In the fixed-input control table, a strict frame comes from an ordinary constructor and keeps independently
 typed siblings. A unary abstraction constructor is a value: the reader's
 expanded binder is matched and returned intact, without descending into
 the abstraction or treating its open body as a closed operand.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration TermView)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)
@@ -139,8 +144,11 @@ theorem search_exact {m : Machine} {n target sort} (checked : check m n target s
           cases rest with
           | nil => exact ⟨arg,rfl⟩
           | cons a tail => simp at one
-      obtain ⟨body,rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp
+      obtain ⟨display, body, rfl⟩ := (matchesParameterRepresentation_abstractionNamed_iff ..).mp
         (typed_arrow_argument m.admitted.valid inTerms params rfl obj.1)
+      have canonical := obj.2.1
+      simp only [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList, Bool.and_true] at canonical
+      obtain rfl := (lambda_canonical_iff.mp canonical).1
       let term := Pattern.apply g.label [.lambda none body]
       have val : m.spec.declaration.isValue term = true := by
         simp [term,Declaration.isValue,Mettapedia.GSLT.Control.AuthoredEvaluation.Spec.declaration,TermView.ofPattern,valued]

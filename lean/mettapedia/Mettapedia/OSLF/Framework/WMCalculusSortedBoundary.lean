@@ -1,8 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
-import Mettapedia.OSLF.Framework.ConstructorCategory
-import Mettapedia.OSLF.Framework.WMCalculusContextClosure
-import Mettapedia.OSLF.Framework.WMCalculusEncoding
-import Mettapedia.OSLF.Framework.RedexPosition
+module
+
+public import Mettapedia.GSLT.LanguageDef.AuthoredRuleSorting
+public import Mettapedia.OSLF.Framework.ConstructorCategory
+public import Mettapedia.OSLF.Framework.WMCalculusContextClosure
+public import Mettapedia.OSLF.Framework.WMCalculusEncoding
+public import Mettapedia.OSLF.Framework.RedexPosition
+import all Init.Data.Repr
 
 /-!
 # Authored WM sorting and its representation boundaries
@@ -13,6 +16,9 @@ grammar is a negative control. Two independent boundaries remain: raw atom names
 can collide across sorts, and the unary constructor-path category does not
 represent the binary WM operations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -151,7 +157,7 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
   (if [left, right, first, second].all Pattern.isWellScoped then [] else
     [{ context := ctx, message := "rule contains an out-of-scope de Bruijn index" }]) ++
   ((left.freeFvarNames ++ right.freeFvarNames ++ (first.freeFvarNames ++ second.freeFvarNames)).eraseDups.flatMap
-    fun n => if constructors.contains n then
+    fun n => if constructors.contains n && !(typeCtx.map Prod.fst).contains n then
       [{ context := ctx, message := s!"pattern variable `{n}` collides with declared constructor label `{n}` (silent wildcard)" }]
     else []) ++
   ((LanguageDef.patternBinderNames left ++ LanguageDef.patternBinderNames right ++
@@ -159,11 +165,12 @@ def congruencePatternChecks (ctx : String) (constructors : List String)
     fun n => if constructors.contains n then
       [{ context := ctx, message := s!"binder `{n}` shadows declared constructor label `{n}`" }]
     else []) ++
-  (typeCtx.filterMap fun (n, _) => if constructors.contains n then
-    some { context := ctx, message := s!"typeContext declares `{n}` which is also a constructor label" }
+  (typeCtx.filterMap fun (n, _) => if constructors.contains n &&
+      !(left.freeFvarNames ++ right.freeFvarNames ++ (first.freeFvarNames ++ second.freeFvarNames)).eraseDups.contains n then
+    some { context := ctx, message := s!"unused variable `{n}` shadows a constructor label" }
     else none) ++
   ((right.freeFvarNames).eraseDups.flatMap fun n =>
-    if (left.freeFvarNames ++ second.freeFvarNames).contains n || constructors.contains n then []
+    if (left.freeFvarNames ++ second.freeFvarNames).contains n then []
     else [{ context := ctx, message := s!"right-hand side variable `{n}` is bound neither on the left nor by a premise" }])
 
 /-- Replace only the validator's well-founded traversals, before supplying
@@ -280,13 +287,13 @@ theorem same_name_not_both_sorted (lang : LanguageDef)
 
 /-- An independent probe with an actual declared binary constructor.
 It is not a replacement or extension of the authored WM language. -/
-private def binaryConstructorRule : GrammarRule :=
+def binaryConstructorRule : GrammarRule :=
   { label := "Pair"
     category := "B"
     params := [.simple "left" (.base "A"), .simple "right" (.base "A")]
     syntaxPattern := [] }
 
-private def binaryConstructorProbe : LanguageDef :=
+def binaryConstructorProbe : LanguageDef :=
   LanguageDef.ofCore "BinaryProbe"
     [TypeDecl.plain "A", TypeDecl.plain "B"]
     [binaryConstructorRule] [] []
@@ -298,7 +305,7 @@ theorem binary_probe_has_constructor :
       rule.params.length = 2 ∧ rule.category = "B" := by
   exact ⟨binaryConstructorRule, by decide, by decide, rfl⟩
 
-private def probeFree : FreeTypeContext :=
+def probeFree : FreeTypeContext :=
   fun variableName =>
     if variableName = "x" then some (.base "A")
     else if variableName = "y" then some (.base "A") else none
@@ -328,8 +335,8 @@ theorem binary_probe_unary_crossings_empty :
     unaryCrossings binaryConstructorProbe = [] := by
   decide +kernel
 
-private def probeA : LangSort binaryConstructorProbe := ⟨"A", by decide⟩
-private def probeB : LangSort binaryConstructorProbe := ⟨"B", by decide⟩
+def probeA : LangSort binaryConstructorProbe := ⟨"A", by decide⟩
+def probeB : LangSort binaryConstructorProbe := ⟨"B", by decide⟩
 
 /-- Even a repaired WM grammar containing its binary Extract/Revise/Combine
 formers would not, by itself, make the present unary-crossing constructor

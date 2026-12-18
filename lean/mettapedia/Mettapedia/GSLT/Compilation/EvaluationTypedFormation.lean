@@ -1,8 +1,14 @@
-import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
-import Mettapedia.GSLT.Compilation.EvaluationPublicSourceTyping
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationFormationSignature
+public import Mettapedia.GSLT.Compilation.EvaluationPublicSourceTyping
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+import all Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
 
 /-! # Formation of first-order rewrite rows from their typing and name hygiene -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
 open Mettapedia.OSLF.MeTTaIL
@@ -11,15 +17,16 @@ open GeneralFirstOrderProjection (FirstOrder)
 open LanguageDef.WellSorted
 open LanguageDef.SortedRewriting
 open LanguageDef.RewriteValidationCertificate
-open private BaseParams from Mettapedia.GSLT.Compilation.EvaluationFirstOrderRepresentation
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (BaseParams)
 
-private theorem ref_head (h : String) (ps : List Pattern) :
+protected theorem ref_head (h : String) (ps : List Pattern) :
     (Pattern.apply h ps).constructorRefs ⊆ (h,ps.length) :: Pattern.constructorRefsList ps := by
   intro ref mem
   unfold Pattern.constructorRefs at mem
   split at mem <;> first | exact mem | exact List.mem_cons_of_mem _ mem
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (ref_head)
 
-private theorem no_binders {p : Pattern} (ordinary : FirstOrder p) : LanguageDef.patternBinderNames p = [] := by
+protected theorem no_binders {p : Pattern} (ordinary : FirstOrder p) : LanguageDef.patternBinderNames p = [] := by
   induction ordinary with
   | metavariable x => rfl
   | constructor h xs children ih =>
@@ -28,6 +35,7 @@ private theorem no_binders {p : Pattern} (ordinary : FirstOrder p) : LanguageDef
     induction xs with
     | nil => rfl
     | cons x xs rec_ => rw [LanguageDef.patternBinderNamesList,ih _ List.mem_cons_self,rec_ (fun y mem => ih y (List.mem_cons_of_mem _ mem))]; rfl
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory (no_binders)
 
 private structure Formation (l : LanguageDef) (free : FreeTypeContext) (p : Pattern) : Prop where
   heads : p.constructorRefs ⊆ constructorSignatures l
@@ -79,7 +87,7 @@ theorem valid_row_of_typing {l : LanguageDef} (base : BaseGrammar l)
     (unique : (l.terms.map GrammarRule.label).Nodup) {r : RewriteRule} {ty : TypeExpr}
     (tyOk : ty.baseNames ⊆ l.typeNames) (w : RowWitness l ty r) (quiet : r.premises = [])
     (left : FirstOrder r.left) (right : FirstOrder r.right)
-    (hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ constructorLabels l) : LanguageDef.validateRewrite l r = [] := by
+    (hygiene : ∀ x ∈ r.left.freeFvarNames, x ∉ r.typeContext.map Prod.fst → x ∉ constructorLabels l) : LanguageDef.validateRewrite l r = [] := by
   obtain ⟨ctx,keeps,typed⟩ := w.typable
   have context : instanceContext {r with typeContext := ctx} = ctx := by simp [instanceContext,premiseContext,bodyLocalNames,quiet]
   have a := (typed.left.forget captureContext_sound).forget
@@ -104,7 +112,11 @@ theorem valid_row_of_typing {l : LanguageDef} (base : BaseGrammar l)
     simp [LanguageDef.patternFvarNames,quiet] at mem
     exact hygiene x (mem.elim id (fun hit => w.uses hit))
   · simp [quiet,no_binders left,no_binders right]
-  · intro e mem; exact hygiene _ (w.declared (List.mem_map_of_mem (f := Prod.fst) mem))
+  · intro e mem unused
+    apply False.elim
+    apply unused
+    have occurs := w.declared (List.mem_map_of_mem (f := Prod.fst) mem)
+    simp [LanguageDef.patternFvarNames,occurs]
   · intro x mem
     simp [LanguageDef.patternFvarNames,quiet] at mem ⊢
     exact w.uses mem

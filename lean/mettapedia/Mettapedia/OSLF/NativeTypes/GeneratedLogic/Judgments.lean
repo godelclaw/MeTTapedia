@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.OpenTerms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.OpenTerms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # Judgments at the front door: `Γ ⊢ t : φ`, `φ ⊑ ψ`, inhabitation, Σ and Π
@@ -21,6 +23,9 @@ Each judgment has a front-door entry whose answers carry evidence, and a soundne
   fibre, the disjunction and the conjunction of the family (`sigmaHolds_iff`, `piHolds_iff`), decided by the front
   door; otherwise proved by a witness, or refuted by a counter-value (`askSigma_*`, `askPi_*`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -441,7 +446,7 @@ variable {A : Type} [DecidableEq A] {relEnv : RelationEnv} {language : LanguageD
 existential, the conclusion universal, and at every value of the certificate where the premise holds the conclusion
 holds. -/
 def entailsBy (certificate : Certificate A) (language : LanguageDef) (premise conclusion : Formula 0) : Bool :=
-  certificate.contextualValid language && Certificate.equationsValid certificate language && aligned language &&
+  certificate.contextualValid language && Certificate.equationsValid certificate language && aligned language && Mettapedia.OSLF.MeTTaIL.ReferenceStep.MatchProjection.checked language &&
     premise.existential && conclusion.universal &&
       (certificateStructure certificate).elements.all fun element =>
         !(certificateStructure certificate).check premise element || (certificateStructure certificate).check conclusion element
@@ -452,8 +457,8 @@ theorem entailsBy_sound {certificate : Certificate A} {premise conclusion : Form
     (term : Pattern) (holds : (referenceStructure relEnv language reading).sat Env.closed premise term) :
     (referenceStructure relEnv language reading).sat Env.closed conclusion term := by
   simp only [entailsBy, Bool.and_eq_true] at checked
-  obtain ⟨⟨⟨⟨⟨valid, equations⟩, isAligned⟩, existential⟩, universal⟩, all⟩ := checked
-  let hom := certificateHom (relEnv := relEnv) certificate valid (profile_of_aligned isAligned)
+  obtain ⟨⟨⟨⟨⟨⟨valid, equations⟩, isAligned⟩,projectable⟩, existential⟩, universal⟩, all⟩ := checked
+  let hom := certificateHom (relEnv := relEnv) certificate valid (profile_of_aligned isAligned) projectable
     ((respectsEquations_of_equationsValid valid equations).reading reading) reference
   have image := hom.sat_of_hom premise existential (sourceEnv := Env.closed) (targetEnv := Env.closed)
     (fun index => index.elim0) term holds

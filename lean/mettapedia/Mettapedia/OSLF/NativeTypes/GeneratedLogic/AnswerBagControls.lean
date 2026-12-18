@@ -1,6 +1,10 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagReading
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBagReading
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorAgreement
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.FrontDoorParts
+-- decide reads generated answers whose bags are ordered by List.insertionSort (not exposed upstream)
+import all Mathlib.Data.List.Sort
 
 /-!
 # Controls: the answer-bag driver through both front doors
@@ -23,6 +27,8 @@ proved at every budget (`agreesOn_of_frontDoorOn`):
 | exactly nothing | `{}` | yes |
 | exactly `a, b` | `{b, a}` | yes |
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -72,7 +78,7 @@ theorem no_equations : (answers payloadCalc).equations = [] := rfl
 theorem no_algebra : (answers payloadCalc).hasAlgebraDeclarations = false := answers_algebra payload
 
 theorem guarded :
-    (answers payloadCalc).rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true :=
+    (answers payloadCalc).rewrites.all BagForms.guardedRule = true :=
   rfl
 
 /-- The bags' canonical forms. -/

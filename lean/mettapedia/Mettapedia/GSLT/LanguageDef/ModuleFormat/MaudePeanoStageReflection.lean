@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageSimulation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeContextReadback
-import Mettapedia.GSLT.LanguageDef.ReactiveArgumentInversion
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageSimulation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeContextReadback
+public import Mettapedia.GSLT.LanguageDef.ReactiveArgumentInversion
 
 /-! Every normalization-stage step from a sorted encoded Peano term reads
 back to a forward source equation step. This includes the context rules and
 does not assume the target remains in the source image. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -103,7 +108,7 @@ theorem reference_reflect (relEnv : Engine.RelationEnv) {context : Maude.Variabl
     (step : ReferenceStep.Step relEnv (language peano) (encode source) target) :
     ∃ result, target = encode result ∧ Maude.EquationReduction Maude.Examples.peano context "Nat" source result :=
   contextual_reflect relEnv typed
-    ((ReferenceStep.contextualStep_iff_step relEnv (language peano) aligned).mpr step)
+    ((ReferenceStep.LinearCongruence.contextual_iff relEnv aligned linear).mpr step)
 
 theorem reference_step_iff (relEnv : Engine.RelationEnv) {context : Maude.VariableContext}
     {source target : Maude.Term} (typed : Maude.HasSort Maude.Examples.peano.signature context source "Nat") :

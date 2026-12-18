@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.Ambient.Core
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
+module
+
+public import Mettapedia.Languages.ProcessCalculi.Ambient.Core
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ReplicationReference
 
 /-!
 # The laws of mobile ambients with restriction and replication
@@ -10,6 +12,9 @@ theory (`coreSignature`). Each instance of the boundary law relates explicit sha
 `boundary_reverse_shape`): the ambient `m[(νx) P]` and the restriction `(νx) m↑[P]`, the ambient's name lifted past
 the binder.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -326,7 +331,7 @@ theorem ambient_instance_shape {base : BasePremiseEvaluator} {fuel : Nat} {sourc
 /-- **Every law of the bag has a shape.** -/
 theorem ambient_derived_shape {source target : Pattern} (derived : DerivedInstance ambientCoreCalc source target) :
     LawShape ambientRepBlock source target := by
-  cases derived with
+  cases source, target, derived using DerivedInstance.casesBare coreSignature.algebra_bare with
   | bagPerm _ _ permutation => exact .bagPerm permutation
   | setPerm member typed => exact absurd typed (coreSignature.no_set_rule member)
   | setDedup member typed => exact absurd typed (coreSignature.no_set_rule member)

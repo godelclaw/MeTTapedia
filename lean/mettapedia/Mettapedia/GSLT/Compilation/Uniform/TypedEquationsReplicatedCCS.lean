@@ -1,5 +1,10 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-import Mettapedia.GSLT.Corpus.CCSRep
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+public import Mettapedia.GSLT.Corpus.CCSRep
+public meta import Mettapedia.GSLT.Corpus.CCSRep
+
+@[expose] public section
 
 /-!
 # The compiled run modulo the equations: CCS with replication
@@ -27,7 +32,8 @@ namespace Mettapedia.GSLT.Compilation.Uniform.TypedEquationsReplicatedCCS
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (readsRaw)

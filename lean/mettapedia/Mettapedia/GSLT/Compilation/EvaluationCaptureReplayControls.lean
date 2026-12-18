@@ -1,8 +1,20 @@
-import Mettapedia.GSLT.Compilation.EvaluationCaptureQueries
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
-import Mettapedia.GSLT.Compilation.ModuleReachability
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCaptureQueries
+public meta import Mettapedia.GSLT.Compilation.EvaluationCaptureQueries
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public meta import Mettapedia.GSLT.LanguageDef.ModuleSource.Loader
+public import Mettapedia.GSLT.Compilation.ModuleReachability
+public meta import Mettapedia.GSLT.Compilation.ModuleReachability
+public import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public meta import Mettapedia.GSLT.Control.EvaluationAnswerDemand
+public import Mettapedia.GSLT.Core.PrefixVerdicts
+public meta import Mettapedia.GSLT.Core.PrefixVerdicts
 
 /-! # Replaying open and repeated captures across two authored presentations -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues.Relayout.Captures.Controls
 open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
@@ -77,6 +89,37 @@ private def replayedBindings := do
     (replayAt info.layout info.source.language info.target.language env t t w).isNone)
 
 #guard replayedBindings == some (["y","x"],["x","y"],true,true,true,true)
+
+/-- Two occurrences of the same abstraction may have different
+display names. The permutation exchanges their order. The scoped rule
+accepts both and may return different spellings. A literal rematch
+requires canonical input for this repeated variable. -/
+private def namedPair (other : Pattern) := do
+  let info ← tr.toOption
+  let left := Pattern.apply "Lam" [.lambda (some "u") (.bvar 0)]
+  let right := Pattern.apply "Lam" [other]
+  let t := request "Same" left right
+  let u ← Layout.image (V := Control.TermView.ofPattern) info.layout t
+  let a := info.source.language
+  let b := info.target.language
+  let r ← a.rewrites[2]?
+  let s ← b.rewrites[2]?
+  let [bs] := ReferenceStep.Inputs.schematic.matchLeft r t | return (false,false,false,false)
+  let [ds] := ReferenceStep.Inputs.schematic.matchLeft s u | none
+  let w := Witness.rule 2 bs []
+  let w' := Witness.rule 2 ds []
+  let out ← checkStep env a t w
+  let result ← checkStep env b u w'
+  let project := Correctness.BinderProjection.witness
+  let (seen,z) ← replayAt info.layout a b env t.eraseBinderMetadata u.eraseBinderMetadata (project w)
+  return (true, (replayAt info.layout a b env t u w).isNone,
+    evidence [([seen],z)] == evidence [([project w'],result.eraseBinderMetadata)],
+    !Layout.aligned (V := Control.TermView.ofPattern) info.layout out result &&
+      Layout.aligned (V := Control.TermView.ofPattern) info.layout out.eraseBinderMetadata result.eraseBinderMetadata)
+
+#guard namedPair (.lambda (some "v") (.bvar 0)) == some (true,true,true,true)
+#guard namedPair (.lambda (some "u") (.bvar 0)) == some (true,false,true,false)
+#guard namedPair (.lambda (some "u") (.fvar "u")) == some (false,false,false,false)
 
 private def physical (side : String) := do
   let info ← tr.toOption

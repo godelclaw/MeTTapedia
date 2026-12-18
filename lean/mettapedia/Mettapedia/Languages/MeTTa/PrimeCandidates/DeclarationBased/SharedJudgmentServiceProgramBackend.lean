@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceProgramAdmission
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationEffectTree
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceProgramAdmission
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.ScopedComputationEffectTree
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # An authored composition backend for repeated judgment services
@@ -17,6 +19,9 @@ for complete service programs, a raw HOL proof-byte checker, or an unrestricted
 OSLF decision procedure. Intrinsic HOL proof objects retain their disclosed
 guest-calculus boundary. Matching requests retain their existing closed data.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -414,7 +419,6 @@ private theorem localStep_preserves {assembly : Assembly} {task : Task m} {trans
         runWorldsAt_bind, runWorldsAt_map, runWorldsAt_embed, List.flatMap_map, List.map_flatMap,
         List.map_map, Function.comp_def, Result.mapAnswer, Result.prepend, Context.afterWorld,
         Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
-        Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer,
         List.nil_append, List.append_nil]
       congr 1
       funext world

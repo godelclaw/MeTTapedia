@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
-import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
-import Mettapedia.GSLT.LanguageDef.InteractionCut
+module
+
+public import Mettapedia.GSLT.LanguageDef.Interaction.Presentability
+public import Mettapedia.GSLT.LanguageDef.Interaction.HeterogeneousCut
+public import Mettapedia.GSLT.LanguageDef.InteractionCut
 
 /-!
 # Three strengths of "interactive"
@@ -25,6 +27,9 @@ The third is also read "up to the equations".  When the contact is a bag with
 a unit, every sorted term is equal to a cut of itself with the unit, so that
 reading holds of every rule and distinguishes nothing.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -196,12 +201,12 @@ theorem equationEquiv_cut_with_unit {base : BasePremiseEvaluator} {language : La
       (.cons typed (.cons unitTyped (.nil _ _)))⟩
   have toSingleton : EquationEquiv base language (.collection kind [pattern] none) pattern :=
     derivedInstance_equivalent
-      (DerivedInstance.singleton algebraRule flatten singletonSorted)
+      (DerivedInstance.singleton_bare algebraRule representation flatten singletonSorted)
   have dropUnit : EquationEquiv base language
       (.collection kind ([pattern] ++ (.apply unit []) :: []) none)
       (.collection kind ([pattern] ++ []) none) :=
     derivedInstance_equivalent
-      (DerivedInstance.unitElim algebraRule declaredUnit pairSorted)
+      (DerivedInstance.unitElim_bare algebraRule representation declaredUnit pairSorted)
   have dropUnit' : EquationEquiv base language
       (.collection kind [pattern, .apply unit []] none) (.collection kind [pattern] none) := by
     simpa using dropUnit

@@ -1,7 +1,12 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
-import Mettapedia.OSLF.MeTTaIL.CanonicalBags
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
-import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+public import Mettapedia.OSLF.MeTTaIL.CanonicalBags
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
+public import Mettapedia.OSLF.MeTTaIL.RuleComparison
+public import Mettapedia.OSLF.MeTTaIL.CapturedResult
+public import Mettapedia.GSLT.LanguageDef.WellSortedChecker
+public import Mettapedia.Data.List.OptionMapM
 
 /-!
 # Canonical forms for bags
@@ -26,7 +31,7 @@ coherent with them. The front door computes them by structural recursion (`sortB
   forms give right sides with the same canonical form. A rule read by the capture convention has the
   scope-correct applier's reduct (`ReferenceStep.ruleReduct?_of_readsByCapture`), so the rules below are
   read so.
-- **Coherence** (`coherent`): when every premise is a guard, a relation query with no arguments, a step
+- **Coherence** (`coherent`): when the comparison checks succeed and every premise is a guard, a relation query with no arguments, a step
   from an admitted term is matched by a step of the same rule from its canonical form (`simulates`). A
   guard reads no binding, so it holds at canonical captures whenever it holds (`guards_canon`), in every
   relation environment.
@@ -40,6 +45,9 @@ coherent with them. The front door computes them by structural recursion (`sortB
 Sets are left out of the domain. The matcher selects a set's elements by position, as it does a
 bag's, so `{A, A}` and `{A}` have different matches although the set laws identify them.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -55,7 +63,8 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags
   (canon Same BagStep arrange Presents canon_collection canon_apply canon_idempotent to_canon setFree
     setFreeList setFreeList_iff setFree_collection arrange_bag arrange_vec same_refl same_of_bagStep same_map
     same_apply_congr same_collection_congr same_lambda_congr same_multiLambda_congr instantiateBVar_same
-    same_collection same_splice select_partner arrange_eq arrange_eq_of_presents arrange_mem)
+    same_collection same_splice select_partner arrange_eq arrange_eq_of_presents arrange_mem eqvGen_reflTransGen
+    canon_iff)
 open Mettapedia.OSLF.MeTTaIL.PatternLexOrder (sortLex PatternLe sortLex_perm sortLex_pairwise)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -256,8 +265,8 @@ theorem equivalent_canon : ∀ term : Pattern, isObjectPattern term = true → s
         IsObject argument ∧ ObjectEquivalent relEnv language .syntax argument (canon argument) := fun argument member =>
       have : sizeOf argument < sizeOf (Pattern.apply label arguments) := by
         have := List.sizeOf_lt_of_mem member; simp only [Pattern.apply.sizeOf_spec]; omega
-      ⟨objects argument member, equivalent_canon argument (objects argument member) (frees argument member)
-        (sorteds _ (List.mem_map_of_mem member))⟩
+      And.intro (objects argument member) (equivalent_canon argument (objects argument member) (frees argument member)
+        (sorteds _ (List.mem_map_of_mem member)))
     have congr := ObjectEquivalent.list_congr canon (fun pattern object => (canon_object pattern).trans object)
       (.apply label) (.apply label · .hole ·) (fun _ _ _ => rfl)
       (fun patterns all => (objectList_iff patterns).mpr all) arguments [] (fun _ member => nomatch member) each
@@ -291,8 +300,8 @@ theorem equivalent_canon : ∀ term : Pattern, isObjectPattern term = true → s
           IsObject element ∧ ObjectEquivalent relEnv language .syntax element (canon element) := fun element member =>
         have : sizeOf element < sizeOf (Pattern.collection kind elements none) := by
           have := List.sizeOf_lt_of_mem member; simp only [Pattern.collection.sizeOf_spec]; omega
-        ⟨objects element member, equivalent_canon element (objects element member) (frees element member)
-          (sortedElements element member)⟩
+        And.intro (objects element member) (equivalent_canon element (objects element member) (frees element member)
+          (sortedElements element member))
       have collectionObject : ∀ patterns : List Pattern, (∀ pattern ∈ patterns, IsObject pattern) →
           IsObject (.collection kind patterns none) := fun patterns all => by
         show isObjectPattern (.collection kind patterns none) = true
@@ -571,6 +580,11 @@ end
 def BindingsSame (left right : Bindings) : Prop :=
   List.Forall₂ (fun first second => first.1 = second.1 ∧ Same first.2 second.2) left right
 
+theorem BindingsSame.symm {left right : Bindings} (same : BindingsSame left right) : BindingsSame right left := by
+  induction same with
+  | nil => exact .nil
+  | cons head _ ih => exact .cons ⟨head.1.symm, head.2.symm⟩ ih
+
 theorem bindingsSame_canon (bindings : Bindings) : BindingsSame (canonBindings bindings) bindings := by
   induction bindings with
   | nil => exact .nil
@@ -634,6 +648,37 @@ theorem shape_same {first second : Pattern} (same : Same first second) :
     subst equal
     obtain ⟨_, impossible, _⟩ := same_collection same.symm
     cases impossible
+
+/-- Re-presenting a captured value preserves the kind of a splice and
+the existence of each successful declared result. -/
+theorem BindingsSame.cover {a b : Bindings} {r : RewriteRule} (same : BindingsSame a b)
+    (sufficient : CoverRight r a) : CoverRight r b := by
+  intro o inside
+  obtain ⟨v,f,k⟩ := sufficient o inside
+  unfold Bindings.lookup at f
+  rcases find?_same same o.occurrence.name with ⟨none,_⟩ | ⟨x,y,h,g,_,alike⟩
+  · rw [none] at f; cases f
+  rw [h] at f
+  cases Option.some.inj f
+  refine ⟨y.2,by simp [Bindings.lookup,g],?_⟩
+  intro kind present
+  obtain ⟨xs,eq⟩ := k kind present
+  change x.2 = _ at eq
+  rw [eq] at alike
+  obtain ⟨ys,other,_⟩ := same_collection alike
+  exact ⟨ys,other⟩
+
+theorem BindingsSame.complete {a b : Bindings} {r : RewriteRule} (same : BindingsSame a b)
+    (enough : Fixed.CompleteRight r a) : Fixed.CompleteRight r b :=
+  fun spec named => ⟨(enough spec named).1,fun reads => same.cover ((enough spec named).2 reads)⟩
+
+/-- A proof at an equivalent presentation is listed as soon as the
+scoped search certifies coverage at that very subject. -/
+theorem listed {l : LanguageDef} {n : ℕ} {s t : Pattern} {w : Witness}
+    (complete : ruleEnough relEnv l n LanguageReading.syntax.rules s)
+    (valid : StepValid relEnv l s w t) :
+    (w,t) ∈ ruleSteps relEnv l n LanguageReading.syntax.rules s :=
+  Mettapedia.GSLT.Compilation.Correctness.ScopedSearch.steps_complete relEnv l complete valid
 
 theorem forall₂_map_of {f g : Pattern → Pattern} {relation : Pattern → Pattern → Prop} :
     ∀ {items : List Pattern}, (∀ item ∈ items, relation (f item) (g item)) →
@@ -729,6 +774,466 @@ theorem applyBindingsScoped_same (lhs : Pattern) {left right : Bindings} (same :
           exact same_collection_congr kind (some name) pointwise
 termination_by _ pattern => sizeOf pattern
 
+/-! ## The capture convention respects sorting
+
+Moving a value between depths lifts it or lowers it (`ReferenceStep.moveBVars`). A permutation inside a bag or a
+re-presentation of a set renames no bound variable, so it lowers exactly when its source does, to a step of the same kind
+(`lowerBVars?_bagStep`); permutation-equal values move to permutation-equal values (`moveBVars_same`), and the capture
+convention gives permutation-equal instances at permutation-equal captures (`applyBindingsMoved?_same`). -/
+
+section Moving
+
+theorem lowerBVarsList?_eq_some_iff {cutoff shift : ℕ} : ∀ (patterns lowered : List Pattern),
+    Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList? cutoff shift patterns = some lowered ↔
+      List.Forall₂ (fun pattern image => Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift pattern =
+        some image) patterns lowered
+  | [], lowered => by
+      cases lowered <;> simp [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList?]
+  | pattern :: patterns, lowered => by
+      constructor
+      · intro found
+        simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+        obtain ⟨image, imageFound, rest, restFound, rfl⟩ := found
+        exact .cons imageFound ((lowerBVarsList?_eq_some_iff patterns rest).mp restFound)
+      · intro found
+        cases found with
+        | cons head tail =>
+            simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVarsList?, head, Option.bind_some,
+              (lowerBVarsList?_eq_some_iff patterns _).mpr tail, Option.map_some]
+
+/-- What a list a function maps to holds: the images of the list's patterns. -/
+theorem mem_of_forall₂_some {g : Pattern → Option Pattern} :
+    ∀ {inputs outputs : List Pattern}, List.Forall₂ (fun value image => g value = some image) inputs outputs →
+      ∀ image, image ∈ outputs ↔ ∃ value ∈ inputs, g value = some image
+  | _, _, .nil, image => by simp
+  | _, _, .cons head tail, image => by
+      simp only [List.mem_cons, mem_of_forall₂_some tail image, exists_eq_or_imp]
+      constructor
+      · rintro (rfl | inner)
+        · exact .inl head
+        · exact .inr inner
+      · rintro (here | inner)
+        · exact .inl (Option.some.inj (here.symm.trans head))
+        · exact .inr inner
+
+/-- A pattern of a list a function maps has an image. -/
+theorem exists_of_mem_forall₂ {g : Pattern → Option Pattern} :
+    ∀ {inputs outputs : List Pattern}, List.Forall₂ (fun value image => g value = some image) inputs outputs →
+      ∀ {value : Pattern}, value ∈ inputs → ∃ image, g value = some image
+  | _, _, .nil, _, inside => absurd inside List.not_mem_nil
+  | _, _, .cons head tail, _, inside => by
+      rcases List.mem_cons.mp inside with rfl | later
+      · exact ⟨_, head⟩
+      · exact exists_of_mem_forall₂ tail later
+
+/-- A list every pattern of which lowers is lowered. -/
+theorem forall₂_lower_of_forall {cutoff shift : ℕ} : ∀ {patterns : List Pattern},
+    (∀ pattern ∈ patterns, ∃ image, Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift pattern =
+      some image) →
+      ∃ lowered, List.Forall₂ (fun pattern image => Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift
+        pattern = some image) patterns lowered
+  | [], _ => ⟨[], .nil⟩
+  | pattern :: patterns, each => by
+      obtain ⟨image, found⟩ := each pattern List.mem_cons_self
+      obtain ⟨rest, restFound⟩ := forall₂_lower_of_forall fun other inside => each other (List.mem_cons_of_mem _ inside)
+      exact ⟨image :: rest, .cons found restFound⟩
+
+theorem forall₂_append_of {R : Pattern → Pattern → Prop} :
+    ∀ {first firstImages second secondImages : List Pattern}, List.Forall₂ R first firstImages →
+      List.Forall₂ R second secondImages → List.Forall₂ R (first ++ second) (firstImages ++ secondImages)
+  | _, _, _, _, .nil, rest => rest
+  | _, _, _, _, .cons head tail, rest => .cons head (forall₂_append_of tail rest)
+
+/-- Lowering a list with one pattern changed. -/
+theorem forall₂_lower_middle {cutoff shift : ℕ} {argument : Pattern} {after : List Pattern} :
+    ∀ {before lowered : List Pattern},
+      List.Forall₂ (fun pattern image => Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift pattern = some image) (before ++ argument :: after)
+        lowered →
+      ∃ before' image after', lowered = before' ++ image :: after' ∧
+        List.Forall₂ (fun pattern image => Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift pattern = some image) before before' ∧
+        Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift argument = some image ∧
+        List.Forall₂ (fun pattern image => Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift pattern = some image) after after'
+  | [], _, found => by
+      cases found with
+      | cons head tail => exact ⟨[], _, _, rfl, .nil, head, tail⟩
+  | first :: before, _, found => by
+      cases found with
+      | cons head tail =>
+          obtain ⟨before', image, after', rfl, beforeFound, argumentFound, afterFound⟩ := forall₂_lower_middle tail
+          exact ⟨_ :: before', image, after', rfl, .cons head beforeFound, argumentFound, afterFound⟩
+
+/-- **A bag step lowers with its source**: lowering renames no binder a permutation moves, so the lowered terms are
+related by a step of the same kind. -/
+theorem lowerBVars?_bagStep {left right : Pattern} (step : BagStep left right) (shift : ℕ) :
+    ∀ (cutoff : ℕ) {lowered : Pattern}, Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift left = some lowered →
+      ∃ other, Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift right = some other ∧ BagStep lowered other := by
+  induction step with
+  | @permute kind elements permuted rest unordered permutation =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨images, imagesFound, rfl⟩ := found
+      rw [lowerBVarsList?_eq_some_iff] at imagesFound
+      obtain ⟨others, othersFound, othersPerm⟩ := List.perm_comp_forall₂ permutation.symm imagesFound
+      refine ⟨.collection kind others rest, ?_, .permute unordered othersPerm.symm⟩
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff]
+      exact ⟨others, (lowerBVarsList?_eq_some_iff _ _).mpr othersFound, rfl⟩
+  | @members elements others rest same =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨images, imagesFound, rfl⟩ := found
+      rw [lowerBVarsList?_eq_some_iff] at imagesFound
+      obtain ⟨otherImages, otherFound⟩ := forall₂_lower_of_forall fun other inside =>
+        exists_of_mem_forall₂ imagesFound ((same other).mpr inside)
+      refine ⟨.collection .hashSet otherImages rest, ?_, .members fun image => ?_⟩
+      · simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff]
+        exact ⟨otherImages, (lowerBVarsList?_eq_some_iff _ _).mpr otherFound, rfl⟩
+      · rw [mem_of_forall₂_some imagesFound, mem_of_forall₂_some otherFound]
+        exact ⟨fun ⟨pattern, inside, image⟩ => ⟨pattern, (same pattern).mp inside, image⟩,
+          fun ⟨pattern, inside, image⟩ => ⟨pattern, (same pattern).mpr inside, image⟩⟩
+  | @apply label before after argument changed _ ih =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨images, imagesFound, rfl⟩ := found
+      rw [lowerBVarsList?_eq_some_iff] at imagesFound
+      obtain ⟨before', image, after', rfl, beforeFound, argumentFound, afterFound⟩ := forall₂_lower_middle imagesFound
+      obtain ⟨changedImage, changedFound, stepped⟩ := ih cutoff argumentFound
+      refine ⟨.apply label (before' ++ changedImage :: after'), ?_, .apply stepped⟩
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff]
+      exact ⟨_, (lowerBVarsList?_eq_some_iff _ _).mpr (forall₂_append_of beforeFound (.cons changedFound afterFound)),
+        rfl⟩
+  | @lambda binder body changed _ ih =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨body', bodyFound, rfl⟩ := found
+      obtain ⟨changed', changedFound, stepped⟩ := ih (cutoff + 1) bodyFound
+      exact ⟨_, by simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, changedFound, Option.map_some], .lambda stepped⟩
+  | @multiLambda arity binders body changed _ ih =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨body', bodyFound, rfl⟩ := found
+      obtain ⟨changed', changedFound, stepped⟩ := ih (cutoff + arity) bodyFound
+      exact ⟨_, by simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, changedFound, Option.map_some], .multiLambda stepped⟩
+  | @substBody body changed replacement _ ih =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨body', bodyFound, replacement', replacementFound, rfl⟩ := found
+      obtain ⟨changed', changedFound, stepped⟩ := ih (cutoff + 1) bodyFound
+      exact ⟨.subst changed' replacement', by
+        simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, changedFound, replacementFound, Option.bind_some, Option.map_some], .substBody stepped⟩
+  | @substReplacement body replacement changed _ ih =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨body', bodyFound, replacement', replacementFound, rfl⟩ := found
+      obtain ⟨changed', changedFound, stepped⟩ := ih cutoff replacementFound
+      exact ⟨.subst body' changed', by
+        simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, bodyFound, changedFound, Option.bind_some, Option.map_some], .substReplacement stepped⟩
+  | @element kind before after element changed rest _ ih =>
+      intro cutoff lowered found
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨images, imagesFound, rfl⟩ := found
+      rw [lowerBVarsList?_eq_some_iff] at imagesFound
+      obtain ⟨before', image, after', rfl, beforeFound, elementFound, afterFound⟩ := forall₂_lower_middle imagesFound
+      obtain ⟨changedImage, changedFound, stepped⟩ := ih cutoff elementFound
+      refine ⟨.collection kind (before' ++ changedImage :: after') rest, ?_, .element stepped⟩
+      simp only [Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?, Option.map_eq_some_iff]
+      exact ⟨_, (lowerBVarsList?_eq_some_iff _ _).mpr (forall₂_append_of beforeFound (.cons changedFound afterFound)),
+        rfl⟩
+
+/-- **Permutation-equal terms lower alike.** -/
+theorem lowerBVars?_same {left right : Pattern} (same : Same left right) (cutoff shift : ℕ) {lowered : Pattern}
+    (found : Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift left = some lowered) :
+    ∃ other, Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars? cutoff shift right = some other ∧ Same lowered other := by
+  have chain := eqvGen_reflTransGen ((canon_iff _ _).mp same)
+  clear same
+  induction chain with
+  | refl => exact ⟨lowered, found, rfl⟩
+  | tail _ step ih =>
+      obtain ⟨middle, middleFound, sameMiddle⟩ := ih
+      obtain ⟨other, otherFound, stepped⟩ := lowerBVars?_bagStep step shift cutoff middleFound
+      exact ⟨other, otherFound, sameMiddle.trans (same_of_bagStep stepped)⟩
+
+/-- **Permutation-equal values move alike.** -/
+theorem moveBVars_same {left right : Pattern} (same : Same left right) (capture use : ℕ) {moved : Pattern}
+    (found : moveBVars capture use left = some moved) :
+    ∃ other, moveBVars capture use right = some other ∧ Same moved other := by
+  unfold moveBVars at found ⊢
+  split at found
+  · rename_i below
+    cases found
+    exact ⟨_, by simp only [below, ↓reduceIte], lift_same same 0 (use - capture)⟩
+  · rename_i above
+    simp only [above, ↓reduceIte]
+    exact lowerBVars?_same same 0 (capture - use) found
+
+/-- A traversal whose every step succeeds succeeds, with those results. -/
+theorem mapM_of_forall₂ {f : Pattern → Option Pattern} :
+    ∀ {inputs outputs : List Pattern}, List.Forall₂ (fun input output => f input = some output) inputs outputs →
+      inputs.mapM f = some outputs
+  | _, _, .nil => rfl
+  | _, _, .cons head tail => by simp [List.mapM_cons, head, mapM_of_forall₂ tail]
+
+/-- **The canonical form of a moved value** is that of its canonical form moved. -/
+theorem canon_moveBVars {capture use : ℕ} {value moved : Pattern} (found : moveBVars capture use value = some moved) :
+    (moveBVars capture use (canon value)).map canon = some (canon moved) := by
+  obtain ⟨other, otherFound, same⟩ :=
+    moveBVars_same ((canon_idempotent value).symm : Same value (canon value)) capture use found
+  rw [otherFound, Option.map_some, Option.some.injEq]
+  exact same.symm
+
+/-- Moving values, read through their canonical forms. -/
+theorem forall₂_canonMove {capture use : ℕ} :
+    ∀ {values moved : List Pattern}, List.Forall₂ (fun value image => moveBVars capture use value = some image)
+      values moved →
+      List.Forall₂ (fun value image => (moveBVars capture use value).map canon = some image) (values.map canon)
+        (moved.map canon)
+  | _, _, .nil => .nil
+  | _, _, .cons head tail => .cons (canon_moveBVars head) (forall₂_canonMove tail)
+
+/-- Values whose canonical forms move, move to values with the canonical forms they moved to. -/
+theorem lift_canonMove {capture use : ℕ} :
+    ∀ {values : List Pattern} {images : List Pattern},
+      List.Forall₂ (fun value image => (moveBVars capture use value).map canon = some image) (values.map canon)
+        images →
+      ∃ moved, List.Forall₂ (fun value image => moveBVars capture use value = some image) values moved ∧
+        moved.map canon = images
+  | [], _, found => by
+      cases found
+      exact ⟨[], .nil, rfl⟩
+  | value :: values, _, found => by
+      cases found with
+      | cons head tail =>
+          rename_i image images
+          obtain ⟨canonMoved, canonFound, rfl⟩ := Option.map_eq_some_iff.mp head
+          obtain ⟨other, otherFound, same⟩ :=
+            moveBVars_same (canon_idempotent value : Same (canon value) value) capture use canonFound
+          obtain ⟨moved, movedFound, movedCanon⟩ := lift_canonMove tail
+          exact ⟨other :: moved, .cons otherFound movedFound, by rw [List.map_cons, movedCanon, ← same]⟩
+
+/-- A deterministic step along collections presenting the same collection gives results presenting the same
+collection. -/
+theorem presents_forall₂ {g : Pattern → Option Pattern} :
+    ∀ (kind : CollType) {first second images : List Pattern}, Presents kind first second →
+      List.Forall₂ (fun value image => g value = some image) first images →
+      ∃ others, List.Forall₂ (fun value image => g value = some image) second others ∧ Presents kind images others
+  | .vec, _, _, images, presents, found => by
+      cases presents
+      exact ⟨images, found, rfl⟩
+  | .hashBag, _, _, _, presents, found => by
+      obtain ⟨others, othersFound, othersPerm⟩ := List.perm_comp_forall₂ (presents : List.Perm _ _).symm found
+      exact ⟨others, othersFound, othersPerm.symm⟩
+  | .hashSet, first, second, images, presents, found => by
+      have members : ∀ value ∈ first, ∃ image, g value = some image :=
+        fun _ inside => exists_of_mem_forall₂ found inside
+      obtain ⟨others, othersFound⟩ : ∃ others, List.Forall₂ (fun value image => g value = some image) second others := by
+        obtain ⟨others, computed⟩ := Mettapedia.Data.List.option_mapM_exists g second fun value inside =>
+          members value (((presents : ∀ a, a ∈ first ↔ a ∈ second) value).mpr inside)
+        exact ⟨others, Mettapedia.Data.List.option_mapM_forall₂ g second others computed⟩
+      refine ⟨others, othersFound, fun image => ?_⟩
+      rw [mem_of_forall₂_some found, mem_of_forall₂_some othersFound]
+      exact ⟨fun ⟨value, inside, image⟩ => ⟨value, ((presents : ∀ a, a ∈ first ↔ a ∈ second) value).mp inside, image⟩,
+        fun ⟨value, inside, image⟩ => ⟨value, ((presents : ∀ a, a ∈ first ↔ a ∈ second) value).mpr inside, image⟩⟩
+
+/-- **Moved elements of collections presenting the same collection present the same collection.** -/
+theorem mapM_moveBVars_presents (kind : CollType) (capture use : ℕ) {elements others moved : List Pattern}
+    (arranged : arrange kind (elements.map canon) = arrange kind (others.map canon))
+    (found : elements.mapM (moveBVars capture use) = some moved) :
+    ∃ otherMoved, others.mapM (moveBVars capture use) = some otherMoved ∧
+      arrange kind (moved.map canon) = arrange kind (otherMoved.map canon) := by
+  have canonFound := forall₂_canonMove (Mettapedia.Data.List.option_mapM_forall₂ _ _ _ found)
+  obtain ⟨images, imagesFound, imagesPresent⟩ := presents_forall₂ kind (arrange_eq arranged) canonFound
+  obtain ⟨otherMoved, otherFound, rfl⟩ := lift_canonMove imagesFound
+  exact ⟨otherMoved, mapM_of_forall₂ otherFound, arrange_eq_of_presents imagesPresent⟩
+
+/-- **What a rest splices, by the capture convention, at permutation-equal captures**: elements presenting the same
+collection, and the same unresolved rest. -/
+theorem restSpliceMoved?_same (lhs : Pattern) {left right : Bindings} (same : BindingsSame left right) (depth : ℕ)
+    (kind : CollType) (rest : Option String) {spliced : List Pattern × Option String}
+    (found : restSpliceMoved? lhs left depth kind rest = some spliced) :
+    ∃ other, restSpliceMoved? lhs right depth kind rest = some other ∧
+      arrange kind (spliced.1.map canon) = arrange kind (other.1.map canon) ∧ spliced.2 = other.2 := by
+  cases rest with
+  | none =>
+      simp only [restSpliceMoved?, Option.some.injEq] at found
+      subst found
+      exact ⟨([], none), rfl, rfl, rfl⟩
+  | some name =>
+      rcases find?_same same name with ⟨leftNone, rightNone⟩ |
+          ⟨⟨firstName, firstValue⟩, ⟨secondName, secondValue⟩, leftFound, rightFound, _, sameValue⟩
+      · simp only [restSpliceMoved?, leftNone, Option.some.injEq] at found
+        subst found
+        exact ⟨([], some name), by simp only [restSpliceMoved?, rightNone], rfl, rfl⟩
+      · rcases shape_same sameValue with ⟨boundKind, firstElements, secondElements, rfl, rfl, arranged⟩ |
+            ⟨firstOther, secondOther⟩
+        · by_cases sameKind : boundKind = kind
+          · subst sameKind
+            cases captured : captureDepth name 0 lhs with
+            | none =>
+                simp only [restSpliceMoved?, leftFound, beq_self_eq_true, ↓reduceIte, captured,
+                  Option.some.injEq] at found
+                subst found
+                exact ⟨(secondElements, none), by
+                  simp only [restSpliceMoved?, rightFound, beq_self_eq_true, ↓reduceIte, captured], arranged, rfl⟩
+            | some capture =>
+                simp only [restSpliceMoved?, leftFound, beq_self_eq_true, ↓reduceIte, captured,
+                  Option.map_eq_some_iff] at found
+                obtain ⟨moved, movedFound, rfl⟩ := found
+                obtain ⟨otherMoved, otherFound, otherArranged⟩ :=
+                  mapM_moveBVars_presents boundKind capture depth arranged movedFound
+                exact ⟨(otherMoved, none), by
+                  simp only [restSpliceMoved?, rightFound, beq_self_eq_true, ↓reduceIte, captured, otherFound,
+                    Option.map_some], otherArranged, rfl⟩
+          · have different : (boundKind == kind) = false := by simpa using sameKind
+            simp only [restSpliceMoved?, leftFound, different, Bool.false_eq_true, ↓reduceIte,
+              Option.some.injEq] at found
+            subst found
+            exact ⟨([], some name), by
+              simp only [restSpliceMoved?, rightFound, different, Bool.false_eq_true, ↓reduceIte], rfl, rfl⟩
+        · have leftSplice : restSpliceMoved? lhs left depth kind (some name) = some ([], some name) := by
+            simp only [restSpliceMoved?, leftFound]
+            split
+            · rename_i heq
+              simp only [Option.some.injEq, Prod.mk.injEq] at heq
+              exact absurd heq.2 (firstOther _ _)
+            · rfl
+          have rightSplice : restSpliceMoved? lhs right depth kind (some name) = some ([], some name) := by
+            simp only [restSpliceMoved?, rightFound]
+            split
+            · rename_i heq
+              simp only [Option.some.injEq, Prod.mk.injEq] at heq
+              exact absurd heq.2 (secondOther _ _)
+            · rfl
+          rw [leftSplice, Option.some.injEq] at found
+          subst found
+          exact ⟨([], some name), rightSplice, rfl, rfl⟩
+
+mutual
+/-- **The capture convention gives permutation-equal instances at permutation-equal captures**: an instance at one
+exists exactly when one at the other does. -/
+theorem applyBindingsMoved?_same (lhs : Pattern) {left right : Bindings} (same : BindingsSame left right) :
+    ∀ (depth : ℕ) (pattern : Pattern) {instance_ : Pattern}, applyBindingsMoved? lhs left depth pattern = some instance_ →
+      ∃ other, applyBindingsMoved? lhs right depth pattern = some other ∧ Same instance_ other
+  | depth, .fvar name, instance_, found => by
+      simp only [applyBindingsMoved?] at found ⊢
+      rcases find?_same same name with ⟨leftNone, rightNone⟩ |
+          ⟨⟨firstName, firstValue⟩, ⟨secondName, secondValue⟩, leftFound, rightFound, _, sameValue⟩
+      · rw [leftNone, Option.some.injEq] at found
+        subst found
+        exact ⟨_, by rw [rightNone], rfl⟩
+      · rw [leftFound] at found
+        rw [rightFound]
+        cases captured : captureDepth name 0 lhs with
+        | none =>
+            simp only [captured, Option.some.injEq] at found ⊢
+            subst found
+            exact ⟨_, rfl, sameValue⟩
+        | some capture =>
+            simp only [captured] at found ⊢
+            exact moveBVars_same sameValue capture depth found
+  | _, .bvar index, instance_, found => by
+      simp only [applyBindingsMoved?, Option.some.injEq] at found
+      subst found
+      exact ⟨_, rfl, rfl⟩
+  | depth, .apply label arguments, instance_, found => by
+      simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+      obtain ⟨images, imagesFound, rfl⟩ := found
+      obtain ⟨others, othersFound, pointwise⟩ := applyBindingsMovedList?_same lhs same depth arguments imagesFound
+      exact ⟨.apply label others, by simp only [applyBindingsMoved?, othersFound, Option.map_some],
+        same_apply_congr label pointwise⟩
+  | depth, .lambda binder body, instance_, found => by
+      simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+      obtain ⟨image, imageFound, rfl⟩ := found
+      obtain ⟨other, otherFound, sameBody⟩ := applyBindingsMoved?_same lhs same (depth + 1) body imageFound
+      exact ⟨.lambda binder other, by simp only [applyBindingsMoved?, otherFound, Option.map_some],
+        same_lambda_congr binder sameBody⟩
+  | depth, .multiLambda arity binders body, instance_, found => by
+      simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+      obtain ⟨image, imageFound, rfl⟩ := found
+      obtain ⟨other, otherFound, sameBody⟩ := applyBindingsMoved?_same lhs same (depth + arity) body imageFound
+      exact ⟨.multiLambda arity binders other, by simp only [applyBindingsMoved?, otherFound, Option.map_some],
+        same_multiLambda_congr arity binders sameBody⟩
+  | depth, .subst body replacement, instance_, found => by
+      simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨replacementImage, replacementFound, bodyImage, bodyFound, rfl⟩ := found
+      obtain ⟨replacementOther, replacementOtherFound, sameReplacement⟩ :=
+        applyBindingsMoved?_same lhs same depth replacement replacementFound
+      obtain ⟨bodyOther, bodyOtherFound, sameBody⟩ := applyBindingsMoved?_same lhs same (depth + 1) body bodyFound
+      exact ⟨_, by simp only [applyBindingsMoved?, replacementOtherFound, bodyOtherFound, Option.bind_some,
+        Option.map_some], instantiateBVar_same sameReplacement sameBody⟩
+  | depth, .collection kind elements rest, instance_, found => by
+      simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨images, imagesFound, spliced, splicedFound, rfl⟩ := found
+      obtain ⟨others, othersFound, pointwise⟩ := applyBindingsMovedList?_same lhs same depth elements imagesFound
+      obtain ⟨otherSpliced, otherSplicedFound, arranged, sameRest⟩ :=
+        restSpliceMoved?_same lhs same depth kind rest splicedFound
+      refine ⟨.collection kind (others ++ otherSpliced.1) otherSpliced.2, by
+        simp only [applyBindingsMoved?, othersFound, otherSplicedFound, Option.bind_some, Option.map_some], ?_⟩
+      rw [sameRest]
+      cases otherRest : otherSpliced.2 with
+      | none => exact same_splice kind pointwise arranged
+      | some name =>
+          have splicedEmpty : spliced.1 = [] := by
+            cases rest with
+            | none =>
+                simp only [restSpliceMoved?, Option.some.injEq] at splicedFound
+                subst splicedFound
+                rfl
+            | some restName =>
+                simp only [restSpliceMoved?] at splicedFound
+                split at splicedFound
+                · split at splicedFound
+                  · split at splicedFound
+                    · simp only [Option.map_eq_some_iff] at splicedFound
+                      obtain ⟨_, _, rfl⟩ := splicedFound
+                      simp [← sameRest] at otherRest
+                    · simp only [Option.some.injEq] at splicedFound
+                      subst splicedFound
+                      simp [← sameRest] at otherRest
+                  · simp only [Option.some.injEq] at splicedFound
+                    subst splicedFound
+                    rfl
+                · simp only [Option.some.injEq] at splicedFound
+                  subst splicedFound
+                  rfl
+          have otherEmpty : otherSpliced.1 = [] := by
+            have length := arrange_eq arranged
+            rw [splicedEmpty] at length
+            cases kind with
+            | vec => simpa using length.symm
+            | hashBag => simpa using (length : List.Perm _ _).symm.length_eq
+            | hashSet =>
+                cases found : otherSpliced.1 with
+                | nil => rfl
+                | cons head tail =>
+                    have inside := (length (canon head)).mpr (by simp [found])
+                    simp at inside
+          rw [splicedEmpty, otherEmpty]
+          simp only [List.append_nil]
+          exact same_collection_congr kind (some name) pointwise
+termination_by _ pattern => sizeOf pattern
+
+/-- The capture convention gives pointwise permutation-equal instances of a list at permutation-equal captures. -/
+theorem applyBindingsMovedList?_same (lhs : Pattern) {left right : Bindings} (same : BindingsSame left right) :
+    ∀ (depth : ℕ) (patterns : List Pattern) {instances : List Pattern},
+      applyBindingsMovedList? lhs left depth patterns = some instances →
+      ∃ others, applyBindingsMovedList? lhs right depth patterns = some others ∧ List.Forall₂ Same instances others
+  | _, [], instances, found => by
+      simp only [applyBindingsMovedList?, Option.some.injEq] at found
+      subst found
+      exact ⟨[], rfl, .nil⟩
+  | depth, pattern :: patterns, instances, found => by
+      simp only [applyBindingsMovedList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨image, imageFound, images, imagesFound, rfl⟩ := found
+      obtain ⟨other, otherFound, sameHead⟩ := applyBindingsMoved?_same lhs same depth pattern imageFound
+      obtain ⟨others, othersFound, sameTail⟩ := applyBindingsMovedList?_same lhs same depth patterns imagesFound
+      exact ⟨other :: others, by simp only [applyBindingsMovedList?, otherFound, othersFound, Option.bind_some,
+        Option.map_some], .cons sameHead sameTail⟩
+termination_by _ patterns => sizeOf patterns
+end
+
+end Moving
+
+
+
 /-! ## Coherence -/
 
 /-- A label reads only a rule witness's rule and the steps among its premises. -/
@@ -738,9 +1243,19 @@ theorem admits_rule (label : StepLabel) (index : ℕ) (first second : Bindings) 
   cases label <;> simp only [StepLabel.admits, ruleOf, steps]
 
 /-- **A guard**: a relation query with no arguments. It reads no binding. -/
-def guard : Premise → Bool
-  | .relationQuery _ [] => true
-  | _ => false
+abbrev guard := RuleComparison.guard
+
+/-- Sorting by a fixed-input calculation is licensed here by checking
+the captures of each rule and every declared port of each guard. -/
+def guardedRule (r : RewriteRule) : Bool :=
+  RuleComparison.accepts RuleComparison.query r && r.premises.all guard
+
+theorem guarded_reading (ok : language.rewrites.all guardedRule) (source : Pattern) :
+    LocalReading relEnv language source := by
+  apply RuleComparison.reading
+  intro r m
+  have ⟨valid,guards⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok r m)
+  exact ⟨valid,.inl guards⟩
 
 /-- A guard holds or fails whatever the bindings, and adds none. -/
 theorem guard_result {bindings result : Bindings} {relation : String}
@@ -762,9 +1277,9 @@ theorem guard_result {bindings result : Bindings} {relation : String}
 /-- **Guards hold at canonical captures** when they hold, and contribute no step. -/
 theorem guards_canon : ∀ (premises : List Premise) {sites : Pattern} {initial final : Bindings}
     {witnesses : List Witness}, premises.all guard = true →
-    PremisesValid relEnv language sites initial premises witnesses final →
+    Fixed.PremisesValid relEnv language sites initial premises witnesses final →
     final = initial ∧ premiseStepsList witnesses = [] ∧ ∃ witnesses',
-      PremisesValid relEnv language sites (canonBindings initial) premises witnesses' (canonBindings initial) ∧
+      Fixed.PremisesValid relEnv language sites (canonBindings initial) premises witnesses' (canonBindings initial) ∧
         premiseStepsList witnesses' = []
   | [], _, _, _, _, _, valid => by
     cases valid
@@ -778,7 +1293,7 @@ theorem guards_canon : ∀ (premises : List Premise) {sites : Pattern} {initial 
       cases premise with
       | relationQuery relation arguments =>
         cases arguments with
-        | cons _ _ => simp [guard] at isGuard
+        | cons _ _ => cases isGuard
         | nil =>
           cases head with
           | base _ member =>
@@ -788,40 +1303,41 @@ theorem guards_canon : ∀ (premises : List Premise) {sites : Pattern} {initial 
             exact ⟨finalSame, by simpa [premiseStepsList, premiseSteps] using noSteps, .base _ :: witnesses',
               .cons (.base rfl (holds _)) canonValid, by simpa [premiseStepsList, premiseSteps] using canonNoSteps⟩
           | step endpoints _ _ _ => simp [stepEndpoints] at endpoints
-      | freshness _ => simp [guard] at isGuard
-      | congruence _ _ => simp [guard] at isGuard
-      | scopedStep _ => simp [guard] at isGuard
-      | forAll _ _ _ => simp [guard] at isGuard
+      | freshness _ => cases isGuard
+      | congruence _ _ => cases isGuard
+      | scopedStep _ => cases isGuard
+      | forAll _ _ _ => cases isGuard
 
 /-- **A step of a guarded rule from a term with no set is matched by a step of the same rule from its
 canonical form**, to a term with the same canonical form. -/
 theorem simulates
-    (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all guard) = true)
+    (guarded : language.rewrites.all guardedRule = true)
     {redex : Pattern} {witness : Witness} {contractum : Pattern} (free : setFree redex = true)
     (valid : StepValid relEnv language redex witness contractum) :
     ∃ witness' contractum', StepValid relEnv language (canon redex) witness' contractum' ∧
       (∀ label : StepLabel, label.admits witness = label.admits witness') ∧ canon contractum' = canon contractum := by
-  cases valid with
+  have fixed := ((guarded_reading guarded redex).iff).mpr valid
+  cases fixed with
   | rule found matched premises reduced =>
     rename_i index rule initial final witnesses
-    obtain ⟨⟨reads, plain⟩, guards⟩ := by
-      simpa only [Bool.and_eq_true] using List.all_eq_true.mp guarded rule (List.mem_of_getElem? found)
+    have ⟨checked,guards⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp guarded rule (List.mem_of_getElem? found))
+    have ⟨reads,plain⟩ := RuleComparison.reads checked
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     obtain ⟨finalSame, noSteps, witnesses', canonValid, canonNoSteps⟩ := guards_canon rule.premises guards premises
     subst finalSame
-    rw [matchRule_eq_matchPattern plain, matchPattern_iff_matchRel] at matched
+    rw [Inputs.left_literal,matchRule_eq_matchPattern plain, matchPattern_iff_matchRel] at matched
     refine ⟨.rule index (canonBindings final) witnesses',
       applyBindingsScoped (captureSites rule) (canonBindings final) 0 rule.right,
-      .rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _),
+      ((guarded_reading guarded _).iff).mp (.rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _)),
       fun label => admits_rule label index _ _ (noSteps.trans canonNoSteps.symm), ?_⟩
-    · rw [matchRule_eq_matchPattern plain, matchPattern_iff_matchRel]
+    · rw [Inputs.left_literal,matchRule_eq_matchPattern plain, matchPattern_iff_matchRel]
       exact matchRel_canon rule.left redex final free matched
     · exact applyBindingsScoped_same _ (bindingsSame_canon final) 0 rule.right
 
 /-- **Guarded rules read by the capture convention are coherent with sorted bags.** -/
 theorem coherent (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all guard) = true)
+    (guarded : language.rewrites.all guardedRule = true)
     (fuel : ℕ) :
     Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ admitted valid => by
@@ -832,7 +1348,7 @@ theorem coherent (noEquations : language.equations = []) (noAlgebra : language.h
 /-- **Canonical forms for a bag language** with no authored equations, no collection algebra, and rules read by the
 capture convention whose premises are guards, for the front door. -/
 def forms (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all guard) = true)
+    (guarded : language.rewrites.all guardedRule = true)
     (fuel : ℕ) :
     CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherent noEquations noAlgebra guarded fuel)
@@ -855,9 +1371,28 @@ def RespectsCanon (relEnv : RelationEnv) : Prop :=
   ∀ relation arguments tuple, tuple ∈ relEnv.tuples relation arguments →
     tuple.map canon ∈ relEnv.tuples relation (arguments.map canon)
 
+/-- An observation through fixed table inputs also requires the service
+to distinguish the written values of its input columns. A provider may
+freely choose its outputs, including differently named binders. -/
+structure RespectsQueries (env : RelationEnv) : Prop where
+  sorted : RespectsCanon env
+  inputs : RootQueries.Echoes env
+
+def queriedRule (r : RewriteRule) : Bool :=
+  RuleComparison.accepts RuleComparison.query r && r.premises.all query
+
+theorem queried_reading (ok : language.rewrites.all queriedRule) (respects : RespectsQueries relEnv)
+    (source : Pattern) : LocalReading relEnv language source := by
+  apply RuleComparison.reading
+  intro r m
+  exact ⟨(Bool.and_eq_true_iff.mp (List.all_eq_true.mp ok r m)).1,.inr respects.inputs⟩
+
 /-- The empty relation environment respects canonical forms. -/
 theorem respectsCanon_empty : RespectsCanon RelationEnv.empty := fun _ _ _ member => by
   simp [RelationEnv.empty] at member
+
+theorem respectsQueries_empty : RespectsQueries RelationEnv.empty :=
+  ⟨respectsCanon_empty,RootQueries.Echoes.empty⟩
 
 /-- The builtin relations respect canonical forms. -/
 theorem builtin_canon {relation : String} {arguments tuple : List Pattern}
@@ -970,9 +1505,9 @@ theorem query_canon (respects : RespectsCanon relEnv) {bindings result : Binding
 /-- **Queries over metavariables hold at canonical captures** when they hold, and contribute no step. -/
 theorem queries_canon (respects : RespectsCanon relEnv) : ∀ (premises : List Premise) {sites : Pattern}
     {initial final : Bindings} {witnesses : List Witness}, premises.all query = true →
-    PremisesValid relEnv language sites initial premises witnesses final →
+    Fixed.PremisesValid relEnv language sites initial premises witnesses final →
     premiseStepsList witnesses = [] ∧ ∃ witnesses',
-      PremisesValid relEnv language sites (canonBindings initial) premises witnesses' (canonBindings final) ∧
+      Fixed.PremisesValid relEnv language sites (canonBindings initial) premises witnesses' (canonBindings final) ∧
         premiseStepsList witnesses' = []
   | [], _, _, _, _, _, valid => by
     cases valid
@@ -999,34 +1534,35 @@ theorem queries_canon (respects : RespectsCanon relEnv) : ∀ (premises : List P
 
 /-- **A step of a rule whose premises are queries over metavariables is matched by a step of the same rule
 from the canonical form**, when the relation environment respects canonical forms. -/
-theorem simulatesQueries (respects : RespectsCanon relEnv)
-    (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all query) = true)
+theorem simulatesQueries (respects : RespectsQueries relEnv)
+    (queried : language.rewrites.all queriedRule = true)
     {redex : Pattern} {witness : Witness} {contractum : Pattern} (free : setFree redex = true)
     (valid : StepValid relEnv language redex witness contractum) :
     ∃ witness' contractum', StepValid relEnv language (canon redex) witness' contractum' ∧
       (∀ label : StepLabel, label.admits witness = label.admits witness') ∧ canon contractum' = canon contractum := by
-  cases valid with
+  have fixed := ((queried_reading queried respects redex).iff).mpr valid
+  cases fixed with
   | rule found matched premises reduced =>
     rename_i index rule initial final witnesses
-    obtain ⟨⟨reads, plain⟩, queries⟩ := by
-      simpa only [Bool.and_eq_true] using List.all_eq_true.mp queried rule (List.mem_of_getElem? found)
+    have ⟨checked,queries⟩ := Bool.and_eq_true_iff.mp (List.all_eq_true.mp queried rule (List.mem_of_getElem? found))
+    have ⟨reads,plain⟩ := RuleComparison.reads checked
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
-    obtain ⟨noSteps, witnesses', canonValid, canonNoSteps⟩ := queries_canon respects rule.premises queries premises
-    rw [matchRule_eq_matchPattern plain, matchPattern_iff_matchRel] at matched
+    obtain ⟨noSteps, witnesses', canonValid, canonNoSteps⟩ := queries_canon respects.sorted rule.premises queries premises
+    rw [Inputs.left_literal,matchRule_eq_matchPattern plain, matchPattern_iff_matchRel] at matched
     refine ⟨.rule index (canonBindings initial) witnesses',
       applyBindingsScoped (captureSites rule) (canonBindings final) 0 rule.right,
-      .rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _),
+      ((queried_reading queried respects _).iff).mp (.rule found ?_ canonValid (ruleReduct?_of_readsByCapture reads _)),
       fun label => admits_rule label index _ _ (noSteps.trans canonNoSteps.symm), ?_⟩
-    · rw [matchRule_eq_matchPattern plain, matchPattern_iff_matchRel]
+    · rw [Inputs.left_literal,matchRule_eq_matchPattern plain, matchPattern_iff_matchRel]
       exact matchRel_canon rule.left redex initial free matched
     · exact applyBindingsScoped_same _ (bindingsSame_canon final) 0 rule.right
 
 /-- **Rules read by the capture convention whose premises are queries over metavariables are coherent with sorted
 bags**, in a relation environment that respects canonical forms. -/
 theorem coherentQueries (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all query) = true)
-    (respects : RespectsCanon relEnv)
+    (queried : language.rewrites.all queriedRule = true)
+    (respects : RespectsQueries relEnv)
     (fuel : ℕ) : Coherent relEnv language fuel sortBags (domain language) List.singleton :=
   coherent_of_simulation (canonical noEquations noAlgebra) fun {redex _ _} _ admitted valid => by
     simp only [domain, sortBags_eq_canon, Bool.and_eq_true] at admitted
@@ -1036,8 +1572,8 @@ theorem coherentQueries (noEquations : language.equations = []) (noAlgebra : lan
 /-- **Canonical forms for a bag language whose rules query captured values**, in a relation environment that
 respects canonical forms. -/
 def formsQueries (noEquations : language.equations = []) (noAlgebra : language.hasAlgebraDeclarations = false)
-    (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all query) = true)
-    (respects : RespectsCanon relEnv)
+    (queried : language.rewrites.all queriedRule = true)
+    (respects : RespectsQueries relEnv)
     (fuel : ℕ) : CanonicalForms relEnv language fuel :=
   .ofCoherent (canonical noEquations noAlgebra) (coherentQueries noEquations noAlgebra queried respects fuel)
 

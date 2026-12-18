@@ -1,10 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageReflection
-import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
-import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePeanoStageReflection
+public import Mettapedia.OSLF.Framework.GeneralReferenceAgreement
+public import Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
+import all Init.Data.Repr
+import all Init.Data.String.Basic
 
 /-! The compiled stage's independently defined typed root firings agree
 with Peano source equation steps. The checked directed profile supplies
 child-witness eligibility; it does not grant backend admission authority. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 32768
@@ -69,11 +76,12 @@ theorem roots_iff_reference {context : Maude.VariableContext} {source : Maude.Te
       ReferenceStep.Step Engine.RelationEnv.empty (language peano) (encode source) target :=
   ((uniform_profile context).roots_iff_reference Engine.RelationEnv.empty
     (ReadsProvider.empty _) (by simp) (source_typed context source typed)).trans
-    (reference_step_same_core_iff (same_core context)
+    ((reference_step_same_core_iff (same_core context)
       ((uniform_profile context).forward (type := .base "Nat") (by simp)).byCapture aligned.byCapture
       ((uniform_profile context).forward (type := .base "Nat") (by simp)).leftByCapture
       (fun rule member => ReferenceStep.ruleAligned_leftByCapture (aligned rule member))
-      Engine.RelationEnv.empty)
+      Engine.RelationEnv.empty).trans
+      (exists_congr fun _ => ReferenceStep.LinearCongruence.witness_iff _ aligned linear))
 
 theorem roots_iff_source {context : Maude.VariableContext} {source target : Maude.Term}
     (typed : Maude.HasSort Maude.Examples.peano.signature context source "Nat") :

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutMemory
 
 /-!
 # Placing a new choice in a segment
@@ -7,6 +9,9 @@ A prepared opening names one unused handle slot and one reusable arena
 slot. The payload is written before either extent is published. Older
 handles and records need not be copied.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,6 +39,13 @@ theorem distinct_words (bank : WordRegion.Region n) {i j : Fin n} (different : i
   apply different
   apply Fin.ext
   unfold address WordRegion.offset at same
+  omega
+
+/-- Two different words of a bank share no byte. -/
+theorem apart_words (bank : WordRegion.Region n) {i j : Fin n} (different : i ≠ j) :
+    address bank i + 8 ≤ address bank j ∨ address bank j + 8 ≤ address bank i := by
+  have values : i.val ≠ j.val := fun same => different (Fin.ext same)
+  unfold address WordRegion.offset
   omega
 
 theorem Represents.after_open {read nextRead : Reader} {codec : Codes Frame}

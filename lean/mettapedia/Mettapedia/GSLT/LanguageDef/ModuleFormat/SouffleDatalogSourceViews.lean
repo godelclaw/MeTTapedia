@@ -1,9 +1,18 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public meta import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import all Init.Data.Repr
+import Std.Data.String.ToNat
+import all Init.Data.String.Basic
 
 /-! Source-certified closed views of the authored Datalog grammar and lexical
 profile. Quotation proposes data; kernel equalities link the source packet,
 its existing decoder and the original reply interface. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -22,7 +31,7 @@ theorem grammar_exact : grammar? = some grammar := by decide +kernel
 
 def lexicalPayload? : Option Pattern := do
   let (_, fragment) ← lexicalFragment.toOption
-  match fragment.entries.filter (fun entry => entry.label == (.rewrite,"ReturnLexicalProfile")) with
+  match fragment.entries.filter (fun entry => entry.label == (.rewrite entry.origin.inst,"ReturnLexicalProfile")) with
   | [entry] => match entry.body with
       | .rewrite rule =>
           if rule.left == profileRequest && rule.premises.isEmpty && rule.bindings.isNone
@@ -44,7 +53,7 @@ private theorem reply_payload_bridge :
   | some pair =>
     rcases pair with ⟨name, fragment⟩
     cases selected : fragment.entries.filter
-        (fun entry => entry.label == (.rewrite,"ReturnLexicalProfile")) with
+        (fun entry => entry.label == (.rewrite entry.origin.inst,"ReturnLexicalProfile")) with
     | nil => simp [selected]
     | cons entry rest =>
       cases rest with

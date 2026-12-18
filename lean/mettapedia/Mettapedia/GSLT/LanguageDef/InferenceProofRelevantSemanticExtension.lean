@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.InferenceSemanticExtension
 
 /-!
 # Proof-relevant semantics of calculus-language extensions
@@ -15,6 +17,8 @@ of premise meanings.  A semantic extension separately interprets retained base
 rules and genuinely added rules.  The target definition then receives one
 compositional proof-relevant semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.InferenceProofRelevantSemanticExtension
 
@@ -190,6 +194,39 @@ noncomputable def interpretTransported
     {goal : Pattern} (derivation : Derivation base goal) :
     (extension.transport derivation).erase = derivation.erase :=
   Derivation.erase_transport extension.refines derivation
+
+theorem retained_rule (self : SemanticExtension base extension Meaning)
+    {inst : RuleInstance} {premises : List Pattern} {goal : Pattern}
+    (app : RuleApplication base inst premises goal)
+    (xs : EvidenceList Meaning premises) :
+    self.targetSemantics.ruleMeaning (app.transport extension.refines) xs =
+      self.baseSemantics.ruleMeaning app xs := by
+  simp [targetSemantics, targetRuleMeaning, app]
+
+mutual
+
+/-- The extension preserves the evidence itself, not just its type or
+the erasure of the checked derivation. -/
+theorem interpret_transport (self : SemanticExtension base extension Meaning)
+    {goal : Pattern} (d : Derivation base goal) :
+    self.interpretTransported d = self.baseSemantics.interpret d := by
+  cases d with
+  | byRule inst app children =>
+    simp only [interpretTransported, interpret, ValidatedCalculusLanguageExtension.transport,
+      Derivation.transport, CalculusLanguageSemantics.interpret]
+    rw [interpretList_transport self children]
+    exact self.retained_rule app _
+
+theorem interpretList_transport (self : SemanticExtension base extension Meaning)
+    {goals : List Pattern} (ds : DerivationList base goals) :
+    self.targetSemantics.interpretList (ds.transport extension.refines) =
+      self.baseSemantics.interpretList ds := by
+  cases ds with
+  | nil => rfl
+  | cons d ds =>
+    exact congrArg₂ EvidenceList.cons (interpret_transport self d) (interpretList_transport self ds)
+
+end
 
 /-- Negative control: if one checked target derivation lands in an empty
 semantic fibre, no proof-relevant semantic extension can exist.  Structural

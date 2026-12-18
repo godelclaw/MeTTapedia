@@ -1,7 +1,9 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
-import Mettapedia.GSLT.LanguageDef.WellSortedClosing
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.AuthoredCommunication
+public import Mettapedia.GSLT.LanguageDef.WellSortedClosing
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
 
 /-!
 # Named pi terms in the authored GSLT
@@ -18,6 +20,8 @@ closed process-valued channel with a textbook atomic pi name. The laws of
 restriction and of replication are authored equations: a replicated server
 receives through the copy its unfolding puts beside it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
@@ -132,19 +136,19 @@ theorem piPar_equivalent_bag {free : FreeTypeContext} {bound : List TypeExpr}
   unfold piPar
   split
   · rename_i first second
-    have firstStep := DerivedInstance.flatten piBagPresentation.bagAlgebraRule rfl
+    have firstStep := DerivedInstance.flatten_bare piBagPresentation.bagAlgebraRule rfl rfl
       (pre := []) (inner := first) (post := [.collection .hashBag second none]) sorted
     have intermediate := derived_hasType (piBagPresentation.asBare rfl) firstStep initial rfl
-    have secondStep := DerivedInstance.flatten piBagPresentation.bagAlgebraRule rfl
+    have secondStep := DerivedInstance.flatten_bare piBagPresentation.bagAlgebraRule rfl rfl
       (pre := first) (inner := second) (post := []) ⟨free, bound, intermediate⟩
     exact .trans _ _ _ (derivedInstance_equivalent firstStep)
       (by simpa only [EquationEquiv, List.append_nil, List.nil_append] using derivedInstance_equivalent secondStep)
   · rename_i first _
     exact derivedInstance_equivalent
-      (.flatten piBagPresentation.bagAlgebraRule rfl (pre := []) (inner := first) (post := [Q]) sorted)
+      (.flatten_bare piBagPresentation.bagAlgebraRule rfl rfl (pre := []) (inner := first) (post := [Q]) sorted)
   · rename_i second _
     simpa only [List.append_nil, List.cons_append, List.nil_append] using derivedInstance_equivalent
-      (DerivedInstance.flatten piBagPresentation.bagAlgebraRule rfl
+      (DerivedInstance.flatten_bare piBagPresentation.bagAlgebraRule rfl rfl
         (pre := [P]) (inner := second) (post := []) sorted)
   · exact .refl _
 
@@ -302,7 +306,7 @@ theorem piPar_equivalent_assoc {free : FreeTypeContext} {bound : List TypeExpr}
   have leftInner := equationEquiv_fill (.collection .hashBag [] .hole [R] none)
     (.symm _ _ (piPar_equivalent_bag hP hQ))
   have leftFlat := derivedInstance_equivalent (base := engineBasePremises RelationEnv.empty)
-    (DerivedInstance.flatten piBagPresentation.bagAlgebraRule rfl
+    (DerivedInstance.flatten_bare piBagPresentation.bagAlgebraRule rfl rfl
       (pre := []) (inner := [P,Q]) (post := [R])
       ⟨free, bound, bag_hasType (piBagPresentation.asBare rfl) (.cons
         (bag_hasType (piBagPresentation.asBare rfl) (.cons hP (.cons hQ (.nil _ _)))) (.cons hR (.nil _ _)))⟩)
@@ -310,7 +314,7 @@ theorem piPar_equivalent_assoc {free : FreeTypeContext} {bound : List TypeExpr}
   have rightInner := equationEquiv_fill (.collection .hashBag [P] .hole [] none)
     (.symm _ _ (piPar_equivalent_bag hQ hR))
   have rightFlat := derivedInstance_equivalent (base := engineBasePremises RelationEnv.empty)
-    (DerivedInstance.flatten piBagPresentation.bagAlgebraRule rfl
+    (DerivedInstance.flatten_bare piBagPresentation.bagAlgebraRule rfl rfl
       (pre := [P]) (inner := [Q,R]) (post := [])
       ⟨free, bound, bag_hasType (piBagPresentation.asBare rfl) (.cons hP (.cons
         (bag_hasType (piBagPresentation.asBare rfl) (.cons hQ (.cons hR (.nil _ _)))) (.nil _ _)))⟩)

@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.Corpus.Aliased
-import Mettapedia.GSLT.Corpus.Rho
-import Mettapedia.GSLT.Corpus.UnivAlg
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquations
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.Corpus.Aliased
+public import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.Corpus.UnivAlg
 
 /-!
 # Controls: the compiled equation steps at typed places
@@ -32,6 +34,9 @@ theorems (`TypedEquations.derives_equation_typed`, `TypedEquations.compiledMove_
 Equations that move a value across a binder, scope extrusion among them, are controlled in `ScopeExtrusionControls`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -41,7 +46,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises PremisesAt)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step StepValid ReferenceProfile captureSitesOf EquationStep
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step StepValid)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile captureSitesOf EquationStep
   contextualStep_iff_step)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -148,7 +154,7 @@ theorem fire_step :
   ((aliased_typesRedexes.typesRedexesAt termSort).step_iff_sortedStep aliased_valid aliased_choice
     (engineBasePremises_sorted (empty_rows _ _) (empty_builtinRows _ _)) (Set.mem_univ []) bObject.2).mp
     ((contextualStep_iff_step RelationEnv.empty aliased aliased_aligned).mpr
-      ⟨_, (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ aliased (.rule 0 [] [])).mp
+      ⟨_, (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ aliased (.rule 0 [] [])).mp
         (by decide +kernel)⟩)
 
 /-- **Positive, a real presentation with an equation.** The presentation compiles, the moves of its compiled run from

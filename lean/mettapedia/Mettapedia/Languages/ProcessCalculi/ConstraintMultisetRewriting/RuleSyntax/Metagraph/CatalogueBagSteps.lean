@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinWitnesses
-import Mathlib.Data.Multiset.Filter
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.BagJoinWitnesses
+public import Mathlib.Data.Multiset.Filter
 
 /-! # A bag firing can select the next catalogue
 The state has one selected catalogue and an ordinary data bag. A finite
@@ -7,6 +9,9 @@ rule entry names its source and target catalogue and a literal take/make
 rule. A permission may thus be acquired or consumed in the data. A
 single marked token gives an equivalent *mathematical encoding* for
 reusing the bag solver; no such token is added to the guest space. -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.CatalogueBag
 open GroundBagConfluence (Bag)
@@ -35,19 +40,19 @@ private def controls (s : Bag (P ⊕ A)) := s.filterMap control
 private def data_ (s : Bag (P ⊕ A)) := s.filterMap datum
 
 private theorem controls_pack (p : P) (s : Bag A) : controls (pack p s)={p} := by
-  change Multiset.filterMap control (Sum.inl p ::ₘ s.map Sum.inr) = {p}
-  rw [Multiset.filterMap_cons_some control _ _ rfl, Multiset.filterMap_map]
-  change p ::ₘ Multiset.filterMap (fun _ : A => (none : Option P)) s = {p}
-  induction s using Multiset.induction_on with
-  | empty => rfl
-  | cons a rest ih =>
-    rw [Multiset.filterMap_cons_none a rest rfl]
-    exact ih
+  change Multiset.filterMap control (Sum.inl p ::ₘ s.map Sum.inr)={p}
+  rw [Multiset.filterMap_cons_some control _ _ rfl,Multiset.filterMap_map]
+  have zero : ∀ t : Bag A, Multiset.filterMap (fun _ => (none : Option P)) t=0 := by
+    intro t; induction t using Multiset.induction_on with
+    | empty => rfl
+    | cons a t ih => rw [Multiset.filterMap_cons_none a t rfl]; exact ih
+  change p ::ₘ Multiset.filterMap (fun _ => none) s={p}
+  rw [zero]; rfl
 
 private theorem data_pack (p : P) (s : Bag A) : data_ (pack p s)=s := by
-  change Multiset.filterMap datum (Sum.inl p ::ₘ s.map Sum.inr) = s
-  rw [Multiset.filterMap_cons_none _ _ rfl, Multiset.filterMap_map]
-  exact Multiset.filterMap_some s
+  change Multiset.filterMap datum (Sum.inl p ::ₘ s.map Sum.inr)=s
+  rw [Multiset.filterMap_cons_none _ _ rfl,Multiset.filterMap_map]
+  exact Multiset.filterMap_some _
 
 theorem pack_injective {p q : P} {x y : Bag A} (h : pack p x=pack q y) : p=q ∧ x=y := by
   exact ⟨by simpa only [controls_pack,Multiset.singleton_inj] using congrArg controls h,
@@ -61,27 +66,29 @@ private theorem split_bag (s : Bag (P ⊕ A)) :
     unfold controls data_ at ih ⊢
     cases x with
     | inl p =>
-      rw [Multiset.filterMap_cons_some control _ _ rfl, Multiset.filterMap_cons_none _ _ rfl,
-        Multiset.map_cons, Multiset.cons_add]
+      rw [Multiset.filterMap_cons_some control _ _ rfl,Multiset.filterMap_cons_none _ _ rfl,
+        Multiset.map_cons,Multiset.cons_add]
       exact congrArg (Sum.inl p ::ₘ ·) ih
     | inr a =>
-      rw [Multiset.filterMap_cons_none _ _ rfl, Multiset.filterMap_cons_some datum _ _ rfl,
-        Multiset.map_cons, Multiset.add_cons]
+      rw [Multiset.filterMap_cons_none _ _ rfl,Multiset.filterMap_cons_some datum _ _ rfl,
+        Multiset.map_cons,Multiset.add_cons]
       exact congrArg (Sum.inr a ::ₘ ·) ih
 
 private theorem residue {p q : P} {s input : Bag A} {rest : Bag (P ⊕ A)}
     (h : pack p s=pack q input+rest) : p=q ∧ s=input+data_ rest ∧ rest=(data_ rest).map Sum.inr := by
-  have hc : controls (pack p s) = controls (pack q input) + controls rest := by
-    simpa only [controls, Multiset.filterMap_add] using congrArg controls h
+  have hc := congrArg controls h
+  simp only [controls,Multiset.filterMap_add] at hc
+  change controls (pack p s)=controls (pack q input)+controls rest at hc
   rw [controls_pack,controls_pack] at hc
   have sizes := congrArg Multiset.card hc
   simp only [Multiset.card_singleton,Multiset.card_add] at sizes
   have empty : controls rest=0 := Multiset.card_eq_zero.mp (by omega)
   rw [empty,add_zero] at hc
-  have hd : data_ (pack p s) = data_ (pack q input) + data_ rest := by
-    simpa only [data_, Multiset.filterMap_add] using congrArg data_ h
-  rw [data_pack, data_pack] at hd
-  exact ⟨Multiset.singleton_inj.mp hc, hd, by simpa [empty] using split_bag rest⟩
+  have hd := congrArg data_ h
+  simp only [data_,Multiset.filterMap_add] at hd
+  change data_ (pack p s)=data_ (pack q input)+data_ rest at hd
+  rw [data_pack,data_pack] at hd
+  exact ⟨Multiset.singleton_inj.mp hc,hd,by simpa [empty] using split_bag rest⟩
 
 private theorem input_ (e : Entry P A) : ((toRule e).1 : Bag (P ⊕ A))=pack e.src e.body.1 := rfl
 private theorem output_ (e : Entry P A) : ((toRule e).2 : Bag (P ⊕ A))=pack e.dst e.body.2 := rfl

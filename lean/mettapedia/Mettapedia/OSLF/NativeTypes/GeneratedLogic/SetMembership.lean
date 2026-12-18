@@ -1,5 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HereditarySets
+public import Mathlib.SetTheory.ZFC.Basic
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetForms
 
 /-!
 # The membership language: hereditarily finite sets
@@ -15,6 +19,9 @@ laws, its states are the hereditarily finite sets and its steps are membership.
 - **The front door decides them**, since a set's canonical region is its transitive closure: the members of `3`, that
   `0 ∈ 2` and `3 ∉ 3`, that every descent from `3` ends, and that `{0, 0}` is `1`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -105,8 +112,8 @@ theorem member_fires (values : List Pattern) (index : ℕ) (bound : index < valu
     rw [matchRule_eq_matchPattern memberRule_leftByCapture]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons index bound .fvar .nilRest
       (member_bindings _ _)))
-  have fired := StepValid.rule (relEnv := relEnv) (language := membership) (index := 0) rfl matched (.nil _) rfl
-  rwa [member_instance] at fired
+  refine .rule (rule := memberRule) rfl ((Fixed.included memberRule_leftByCapture _).subset matched) (.nil _) ?_
+  rw [capturedResult (by decide +kernel) (by decide +kernel) (by rfl),member_instance]
 
 /-- **Every step of a presentation of a set leads to one of its members.** -/
 theorem member_of_step {values : List Pattern} {witness : Witness} {contractum : Pattern}
@@ -116,8 +123,11 @@ theorem member_of_step {values : List Pattern} {witness : Witness} {contractum :
     have isMember : rule = memberRule := List.mem_singleton.mp (List.mem_of_getElem? found)
     subst isMember
     cases premises
-    cases reduced
-    rw [matchRule_eq_matchPattern memberRule_leftByCapture] at matched
+    have value := CapturedResult.result (by decide +kernel : readsByCapture memberRule)
+      (CapturedResult.empty rfl) reduced
+    subst contractum
+    rw [MatchedOccurrences.identical (.inr memberRule_leftByCapture) (.inr (by decide +kernel)),
+      matchRule_eq_matchPattern memberRule_leftByCapture] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>

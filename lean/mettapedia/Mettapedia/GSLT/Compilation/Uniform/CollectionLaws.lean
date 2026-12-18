@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
-import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypingClauses
+public import Mettapedia.GSLT.Compilation.Uniform.CollectionMatching
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.SortedEquationInstance
 
 /-!
 # The laws of collections, as clauses
@@ -11,11 +13,14 @@ unordered, sets drop duplicates, and an algebra flattens nested collections, rea
 absorbs its unit. Read at a typed place (`SortedDerivedInstance`), the laws of bags and sets hold at every type, and the
 laws of an algebra only at the algebra's category, for a rule that represents its collections bare.
 
-The relation of the laws reads the row of the place's type and of a term. From a term of the place, its clauses derive
-exactly the laws at the place, in both directions (`law_sound`, `law_complete`): a law of bags and sets is guarded by a
-collection type found in the parameters, decided by the typing clauses; a law of an algebra is guarded by the type of
-its place alone, since the term's own typing types the elements it rearranges.
+The relation of the laws reads the row of the place's type and of a term. Derivations give laws at the place
+(`law_sound`), and the clauses derive all such laws from a label-free input (`law_complete`). A law of bags and sets
+is guarded by a collection type found in the parameters, decided by the typing clauses. A law of an algebra is guarded
+by the type of its place, since the term's own typing types the elements it rearranges.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -33,10 +38,10 @@ open DemandTransformation (Goal Clause Moded goalHolds goalInputs goalUnknowns D
   moded_of_inputsBound InputsBound)
 open Mettapedia.GSLT.LanguageDef.WellSorted (HasType ElementsHaveType CollectionTypedAt CollectionTypeOccurs
   FreeTypeContext CollectionChoiceDeterministic)
-open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedDerivedInstance)
+open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance AlgebraRule SortedDerivedInstance collectionValue)
 open OrderedMatching (isData isDataList isDataList_iff)
 open CollectionMatching (pickRelation pickClauses pick_sound pick_complete)
-open TypingClauses (typedRelation typeRowTerm typeCodes TypedProgram typed_iff)
+open TypingClauses (typedRelation typeRowTerm typeCodes TypedProgram typed_iff typed_sound)
 open PatternRows (encodeList_nil_inv encodeList_cons_inv encode_closed_inv)
 open UnificationClauses (unit)
 
@@ -68,6 +73,48 @@ def constantTerm (label : String) : Tm := appTerm (symTerm 2) (appTerm (symTerm 
 theorem encode_closed (kind : CollType) (elements : List Pattern) :
     encode (.collection kind elements none) =
       .app (.sym 6) (.app (.sym (collectionCode kind)) (.app (encodeList elements) (.sym 0))) := rfl
+
+/-- Reuse the collection parameter's encoding, keeping the operator
+where the declaration has a head. -/
+def operationTerm (r : GrammarRule) (k : CollType) (xs : Tm) : Tm :=
+  let field := closedTerm k xs
+  match r.collectionRepresentation with
+  | .bare => field
+  | .wrapped => appTerm (symTerm 2) (appTerm (symTerm (labelCode r.label)) (appTerm field (symTerm 0)))
+
+def operationExpr (r : GrammarRule) (k : CollType) (xs : Expr) : Expr :=
+  let field := Expr.app (.sym 6) (.app (.sym (collectionCode k)) (.app xs (.sym 0)))
+  match r.collectionRepresentation with
+  | .bare => field
+  | .wrapped => Expr.app (.sym 2) (.app (.sym (labelCode r.label)) (.app field (.sym 0)))
+
+@[simp] theorem inst_operationTerm (θ : ℕ → Expr) (r : GrammarRule) (k : CollType) (xs : Tm) :
+    inst θ (operationTerm r k xs) = operationExpr r k (inst θ xs) := by
+  cases h : r.collectionRepresentation <;> simp [operationTerm,operationExpr,h]
+
+@[simp] theorem unknowns_operationTerm (r : GrammarRule) (k : CollType) (xs : Tm) :
+    unknowns (operationTerm r k xs) = unknowns xs := by
+  cases h : r.collectionRepresentation <;> simp [operationTerm,h]
+
+theorem encode_value (r : GrammarRule) (k : CollType) (xs : List Pattern) :
+    encode (collectionValue r k xs) = operationExpr r k (encodeList xs) := by
+  cases h : r.collectionRepresentation <;> simp [operationExpr,collectionValue,h,encode,encodeList,optionRow]
+
+theorem encode_value_inv {r : GrammarRule} {k : CollType} {fields : Expr} {p : Pattern}
+    (h : operationExpr r k fields = encode p) :
+    ∃ xs, p = collectionValue r k xs ∧ fields = encodeList xs := by
+  cases mode : r.collectionRepresentation with
+  | bare =>
+    simp only [operationExpr,collectionValue,mode] at h ⊢
+    exact encode_closed_inv h
+  | wrapped =>
+    simp only [operationExpr,collectionValue,mode] at h ⊢
+    obtain ⟨f,ys,rfl,label,args⟩ := PatternRows.encode_apply_inv h
+    obtain rfl := RootRewritesOnTheStep.labelCode_injective (Expr.sym.inj label)
+    obtain ⟨y,rest,rfl,field,tail⟩ := encodeList_cons_inv args
+    obtain rfl := encodeList_nil_inv tail
+    obtain ⟨xs,rfl,same⟩ := encode_closed_inv field
+    exact ⟨xs,rfl,same⟩
 
 /-! ## Lists: permuting, appending, splitting -/
 
@@ -341,6 +388,10 @@ theorem collectionTypedAt_perm {language : LanguageDef} {rule : GrammarRule} {ki
       exact .collection (elementsHaveType_iff.mpr fun x inside =>
         elementsHaveType_iff.mp elementsTyped x (perm.mem_iff.mpr inside))
 
+theorem isData_value (r : GrammarRule) (k : CollType) (xs : List Pattern) :
+    isData (collectionValue r k xs) = isDataList xs := by
+  cases h : r.collectionRepresentation <;> simp [collectionValue,h,isData,isDataList]
+
 /-- **The laws relate data to data only.** -/
 theorem derivedInstance_data {language : LanguageDef} {s t : Pattern} (derived : DerivedInstance language s t) :
     isData s = true ↔ isData t = true := by
@@ -353,21 +404,21 @@ theorem derivedInstance_data {language : LanguageDef} {s t : Pattern} (derived :
       exact ⟨fun all x inside => all x (perm.mem_iff.mpr inside), fun all x inside => all x (perm.mem_iff.mp inside)⟩
   | setDedup _ _ => simp [isData, isDataList]
   | flatten _ _ _ =>
-      simp only [isData, Option.isNone_none, Bool.true_and, isDataList_iff, List.mem_append, List.mem_cons]
+      simp only [isData_value, isDataList_iff, List.mem_append, List.mem_cons]
       constructor
       · intro all x inside
         rcases inside with (before | nested) | after
         · exact all x (.inl before)
-        · exact (isDataList_iff.mp (by simpa [isData] using all _ (.inr (.inl rfl)))) x nested
+        · exact (isDataList_iff.mp (by simpa [isData_value] using all _ (.inr (.inl rfl)))) x nested
         · exact all x (.inr (.inr after))
       · intro all x inside
         rcases inside with before | rfl | after
         · exact all x (.inl (.inl before))
-        · simpa [isData, isDataList_iff] using fun y inside => all y (.inl (.inr inside))
+        · simpa [isData_value, isDataList_iff] using fun y inside => all y (.inl (.inr inside))
         · exact all x (.inr after)
-  | singleton _ _ _ => simp [isData, isDataList]
+  | singleton _ _ _ => simp [isData_value, isDataList]
   | unitElim _ _ _ =>
-      simp only [isData, Option.isNone_none, Bool.true_and, isDataList_iff, List.mem_append, List.mem_cons]
+      simp only [isData_value, isDataList_iff, List.mem_append, List.mem_cons]
       constructor
       · intro all x inside
         rcases inside with before | after
@@ -378,7 +429,7 @@ theorem derivedInstance_data {language : LanguageDef} {s t : Pattern} (derived :
         · exact all x (.inl before)
         · simp [isData, isDataList]
         · exact all x (.inr after)
-  | emptyUnit _ _ _ => simp [isData, isDataList]
+  | emptyUnit _ _ _ => simp [isData_value, isData, isDataList]
 
 /-! ## Lawful algebras -/
 
@@ -476,72 +527,71 @@ def kindLaws : List Clause := [permuteLaw .hashBag, permuteLaw .hashSet, dedupFo
 def atCategory (category : String) (term : Tm) : Tm := appTerm (typeRowTerm (.base category)) term
 
 /-- **An algebra that flattens** puts the elements of a nested collection of its kind in its place, at its category. -/
-def flattenForward (kind : CollType) (category : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (closedTerm kind (.var 0)),
-    output := closedTerm kind (.var 5),
-    body := [.ask splitRelation (.var 0) (appTerm (.var 1) (appTerm (closedTerm kind (.var 2)) (.var 3))),
+def flattenForward (kind : CollType) (rule : GrammarRule) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (operationTerm rule kind (.var 0)),
+    output := operationTerm rule kind (.var 5),
+    body := [.ask splitRelation (.var 0) (appTerm (.var 1) (appTerm (operationTerm rule kind (.var 2)) (.var 3))),
       .ask appendRelation (appTerm (.var 2) (.var 3)) (.var 4),
       .ask appendRelation (appTerm (.var 1) (.var 4)) (.var 5)] }
 
 /-- Flattening read backwards: some consecutive elements are nested in a collection of the kind. -/
-def flattenBackward (kind : CollType) (category : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (closedTerm kind (.var 0)),
-    output := closedTerm kind (.var 5),
+def flattenBackward (kind : CollType) (rule : GrammarRule) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (operationTerm rule kind (.var 0)),
+    output := operationTerm rule kind (.var 5),
     body := [.ask splitRelation (.var 0) (appTerm (.var 1) (.var 2)),
       .ask splitRelation (.var 2) (appTerm (.var 3) (.var 4)),
-      .ask appendRelation (appTerm (.var 1) (appTerm (closedTerm kind (.var 3)) (.var 4))) (.var 5)] }
+      .ask appendRelation (appTerm (.var 1) (appTerm (operationTerm rule kind (.var 3)) (.var 4))) (.var 5)] }
 
 /-- **An algebra that flattens reads a singleton as its element**, at its category. -/
-def singletonForward (kind : CollType) (category : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (closedTerm kind (appTerm (.var 0) (symTerm 0))),
+def singletonForward (kind : CollType) (rule : GrammarRule) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (operationTerm rule kind (appTerm (.var 0) (symTerm 0))),
     output := .var 0, body := [] }
 
 /-- A singleton read backwards: a term of the category is its own singleton. -/
-def singletonBackward (kind : CollType) (category : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (.var 0),
-    output := closedTerm kind (appTerm (.var 0) (symTerm 0)), body := [] }
+def singletonBackward (kind : CollType) (rule : GrammarRule) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (.var 0),
+    output := operationTerm rule kind (appTerm (.var 0) (symTerm 0)), body := [] }
 
 /-- **The unit of an algebra is absorbed** where it stands among the elements, at its category. -/
-def unitElimForward (kind : CollType) (category label : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (closedTerm kind (.var 0)),
-    output := closedTerm kind (.var 3),
+def unitElimForward (kind : CollType) (rule : GrammarRule) (label : String) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (operationTerm rule kind (.var 0)),
+    output := operationTerm rule kind (.var 3),
     body := [.ask splitRelation (.var 0) (appTerm (.var 1) (appTerm (constantTerm label) (.var 2))),
       .ask appendRelation (appTerm (.var 1) (.var 2)) (.var 3)] }
 
 /-- Absorbing read backwards: the unit is put among the elements. -/
-def unitElimBackward (kind : CollType) (category label : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (closedTerm kind (.var 0)),
-    output := closedTerm kind (.var 3),
+def unitElimBackward (kind : CollType) (rule : GrammarRule) (label : String) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (operationTerm rule kind (.var 0)),
+    output := operationTerm rule kind (.var 3),
     body := [.ask splitRelation (.var 0) (appTerm (.var 1) (.var 2)),
       .ask appendRelation (appTerm (.var 1) (appTerm (constantTerm label) (.var 2))) (.var 3)] }
 
 /-- **The empty collection of an algebra with a unit is the unit**, at its category. -/
-def emptyUnitForward (kind : CollType) (category label : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (closedTerm kind (symTerm 0)),
+def emptyUnitForward (kind : CollType) (rule : GrammarRule) (label : String) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (operationTerm rule kind (symTerm 0)),
     output := constantTerm label, body := [] }
 
 /-- The unit is the empty collection. -/
-def emptyUnitBackward (kind : CollType) (category label : String) : Clause :=
-  { relation := lawRelation, input := atCategory category (constantTerm label),
-    output := closedTerm kind (symTerm 0), body := [] }
+def emptyUnitBackward (kind : CollType) (rule : GrammarRule) (label : String) : Clause :=
+  { relation := lawRelation, input := atCategory rule.category (constantTerm label),
+    output := operationTerm rule kind (symTerm 0), body := [] }
 
 /-- The laws of an algebra of a kind at a category. -/
-def algebraLaws (kind : CollType) (category : String) (algebra : CollectionAlgebra) : List Clause :=
+def algebraLaws (kind : CollType) (rule : GrammarRule) (algebra : CollectionAlgebra) : List Clause :=
   (if algebra.flatten then
-    [flattenForward kind category, flattenBackward kind category, singletonForward kind category,
-      singletonBackward kind category] else []) ++
+    [flattenForward kind rule, flattenBackward kind rule, singletonForward kind rule,
+      singletonBackward kind rule] else []) ++
   match algebra.unit with
-  | some label => [unitElimForward kind category label, unitElimBackward kind category label,
-      emptyUnitForward kind category label, emptyUnitBackward kind category label]
+  | some label => [unitElimForward kind rule label, unitElimBackward kind rule label,
+      emptyUnitForward kind rule label, emptyUnitBackward kind rule label]
   | none => []
 
-/-- **The clauses of the laws of a language**: those of bags and sets, and those of each lawful algebra whose rule
-represents its collections bare. -/
+/-- **The clauses of the laws of a language**: those of bags and sets, and those of each declared algebra at its own operation. -/
 def lawClauses (language : LanguageDef) : List Clause :=
   kindLaws ++ language.terms.flatMap fun rule =>
     match algebraOf? language rule with
     | some (kind, algebra) =>
-        if rule.collectionRepresentation = .bare then algebraLaws kind rule.category algebra else []
+        algebraLaws kind rule algebra
     | none => []
 
 /-! ## Modes and relations of the clauses -/
@@ -554,8 +604,8 @@ theorem kindLaws_moded : ∀ c ∈ kindLaws, Moded c := by
   simp only [kindLaws, List.mem_cons, List.not_mem_nil, or_false] at inside
   rcases inside with rfl | rfl | rfl | rfl <;> exact DemandTransformation.moded_of_check (by decide)
 
-theorem algebraLaws_moded (kind : CollType) (category : String) (algebra : CollectionAlgebra) :
-    ∀ c ∈ algebraLaws kind category algebra, Moded c := by
+theorem algebraLaws_moded (kind : CollType) (rule : GrammarRule) (algebra : CollectionAlgebra) :
+    ∀ c ∈ algebraLaws kind rule algebra, Moded c := by
   intro c inside
   simp only [algebraLaws, List.mem_append] at inside
   rcases inside with inFlatten | inUnit
@@ -589,8 +639,8 @@ theorem algebraLaws_moded (kind : CollType) (category : String) (algebra : Colle
 /-- A clause of the laws of an algebra is a clause of the laws of a language whose rule it is. -/
 theorem mem_lawClauses_of_algebra {language : LanguageDef} {c : Clause}
     (inside : c ∈ lawClauses language) : c ∈ kindLaws ∨ ∃ rule ∈ language.terms, ∃ kind algebra,
-      algebraOf? language rule = some (kind, algebra) ∧ rule.collectionRepresentation = .bare ∧
-        c ∈ algebraLaws kind rule.category algebra := by
+      algebraOf? language rule = some (kind, algebra) ∧
+        c ∈ algebraLaws kind rule algebra := by
   simp only [lawClauses, List.mem_append, List.mem_flatMap] at inside
   rcases inside with inKind | ⟨rule, ruleIn, inAlgebra⟩
   · exact .inl inKind
@@ -599,16 +649,13 @@ theorem mem_lawClauses_of_algebra {language : LanguageDef} {c : Clause}
     | some pair =>
         obtain ⟨kind, algebra⟩ := pair
         simp only [found] at inAlgebra
-        split at inAlgebra
-        · rename_i bare
-          exact .inr ⟨rule, ruleIn, kind, algebra, found, bare, inAlgebra⟩
-        · simp at inAlgebra
+        exact .inr ⟨rule, ruleIn, kind, algebra, found, inAlgebra⟩
 
 theorem lawClauses_moded (language : LanguageDef) : ∀ c ∈ lawClauses language, Moded c := by
   intro c inside
-  rcases mem_lawClauses_of_algebra inside with inKind | ⟨rule, -, kind, algebra, -, -, inAlgebra⟩
+  rcases mem_lawClauses_of_algebra inside with inKind | ⟨rule, -, kind, algebra, -, inAlgebra⟩
   · exact kindLaws_moded c inKind
-  · exact algebraLaws_moded kind rule.category algebra c inAlgebra
+  · exact algebraLaws_moded kind rule algebra c inAlgebra
 
 theorem guardClauses_moded (language : LanguageDef) : ∀ c ∈ guardClauses language, Moded c := by
   intro c inside
@@ -617,7 +664,7 @@ theorem guardClauses_moded (language : LanguageDef) : ∀ c ∈ guardClauses lan
 
 theorem lawClauses_relation {language : LanguageDef} {c : Clause} (inside : c ∈ lawClauses language) :
     c.relation = lawRelation := by
-  rcases mem_lawClauses_of_algebra inside with inKind | ⟨rule, -, kind, algebra, -, -, inAlgebra⟩
+  rcases mem_lawClauses_of_algebra inside with inKind | ⟨rule, -, kind, algebra, -, inAlgebra⟩
   · simp only [kindLaws, List.mem_cons, List.not_mem_nil, or_false] at inKind
     rcases inKind with rfl | rfl | rfl | rfl <;> rfl
   · simp only [algebraLaws, List.mem_append] at inAlgebra
@@ -654,33 +701,42 @@ section Laws
 
 variable {language : LanguageDef} {R : Relations} {program : List Clause}
 
-/-- **The guard derives exactly the collections whose collection type is found in a parameter.** -/
-theorem guard_iff (laws : LawProgram language R program) (kind : CollType) (elements : List Pattern) :
+/-- A derived guard gives a typing of the collection at a parameter. -/
+theorem guard_sound (laws : LawProgram language R program) {kind : CollType} {elements : List Pattern} :
+    Derives R program guardRelation (encode (.collection kind elements none)) (.sym 0) →
+      ∃ rule ∈ language.terms, CollectionTypedAt language rule kind elements := by
+  rintro ⟨depth, derived⟩
+  cases depth with
+  | zero => exact derived.elim
+  | succ depth =>
+      obtain ⟨c, member, isGuard, θ, input, -, goals⟩ := derived
+      obtain ⟨⟨kind', element⟩, found, rfl⟩ := List.mem_map.mp (laws.onlyGuards c member isGuard)
+      simp only [guardClause, inst_closedTerm, DemandTransformation.inst_unknown] at input
+      obtain ⟨elements', same, elementsIs⟩ := encode_closed_inv input
+      simp only [Pattern.collection.injEq, and_true] at same
+      obtain ⟨rfl, rfl⟩ := same
+      have asked := goals _ List.mem_cons_self
+      simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm, DemandTransformation.inst_unknown,
+        TypingClauses.inst_typeRowTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs] at asked
+      rw [← encode_closed] at asked
+      obtain ⟨free, bound, typed⟩ := typed_sound laws.typed (bound := [])
+        (p := .collection _ _ none) (T := .collection _ element) ⟨depth, asked⟩
+      obtain ⟨rule, ruleIn, parameter, parameterIn, occurs⟩ := mem_languageCollectionTypes.mp found
+      exact ⟨rule, ruleIn, parameter, parameterIn, element, occurs, free, bound, by simpa using typed⟩
+
+/-- On label-free collections, the guard derives exactly the collections typed at a parameter. -/
+theorem guard_iff (laws : LawProgram language R program) (kind : CollType) (elements : List Pattern)
+    (canonical : Pattern.hasCanonicalBinderMetadataList elements = true) :
     Derives R program guardRelation (encode (.collection kind elements none)) (.sym 0) ↔
       ∃ rule ∈ language.terms, CollectionTypedAt language rule kind elements := by
   constructor
-  · rintro ⟨depth, derived⟩
-    cases depth with
-    | zero => exact derived.elim
-    | succ depth =>
-        obtain ⟨c, member, isGuard, θ, input, -, goals⟩ := derived
-        obtain ⟨⟨kind', element⟩, found, rfl⟩ := List.mem_map.mp (laws.onlyGuards c member isGuard)
-        simp only [guardClause, inst_closedTerm, DemandTransformation.inst_unknown] at input
-        obtain ⟨elements', same, elementsIs⟩ := encode_closed_inv input
-        simp only [Pattern.collection.injEq, and_true] at same
-        obtain ⟨rfl, rfl⟩ := same
-        have asked := goals _ List.mem_cons_self
-        simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm, DemandTransformation.inst_unknown,
-          TypingClauses.inst_typeRowTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs] at asked
-        rw [← encode_closed] at asked
-        obtain ⟨free, bound, typed⟩ := (typed_iff laws.typed [] _ _).mp ⟨depth, asked⟩
-        obtain ⟨rule, ruleIn, parameter, parameterIn, occurs⟩ := mem_languageCollectionTypes.mp found
-        exact ⟨rule, ruleIn, parameter, parameterIn, element, occurs, free, bound, by simpa using typed⟩
+  · exact guard_sound laws
   · rintro ⟨rule, ruleIn, parameter, parameterIn, element, occurs, free, bound, typed⟩
     have found : (kind, element) ∈ languageCollectionTypes language :=
       mem_languageCollectionTypes.mpr ⟨rule, ruleIn, parameter, parameterIn, occurs⟩
-    have typedDerived := (typed_iff laws.typed [] (.collection kind elements none) (.collection kind element)).mpr
-      ⟨free, bound, by simpa using typed⟩
+    have typedDerived :=
+      (typed_iff laws.typed [] (.collection kind elements none) (.collection kind element) canonical).mpr
+        ⟨free, bound, by simpa using typed⟩
     have clause := derives_of_clause (R := R) (laws.guards (guardClause kind element) (List.mem_map.mpr ⟨_, found, rfl⟩))
       (pick [encodeList elements]) (fun g inside => by
         simp only [guardClause, List.mem_cons, List.not_mem_nil, or_false] at inside
@@ -696,20 +752,22 @@ theorem typedAt_of_goal (laws : LawProgram language R program) {depth : ℕ} {θ
     ∃ rule ∈ language.terms, CollectionTypedAt language rule kind xs := by
   simp only [guardGoal, goalHolds, inst_closedTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs] at holds
   rw [← encode_closed] at holds
-  exact (guard_iff laws kind xs).mp ⟨depth, holds⟩
+  exact guard_sound laws ⟨depth, holds⟩
 
 theorem goal_of_typedAt (laws : LawProgram language R program) {θ : ℕ → Expr} {kind : CollType} {elements : Tm}
     {xs : List Pattern} (elementsIs : inst θ elements = encodeList xs)
+    (canonical : Pattern.hasCanonicalBinderMetadataList xs = true)
     (typed : ∃ rule ∈ language.terms, CollectionTypedAt language rule kind xs) :
     goalHolds R (Derives R program) θ (guardGoal kind elements) := by
   simp only [guardGoal, goalHolds, inst_closedTerm, unit, RootRewritesOnTheStep.inst_symTerm, elementsIs]
   rw [← encode_closed]
-  exact (guard_iff laws kind xs).mpr typed
+  exact (guard_iff laws kind xs canonical).mpr typed
 
 /-- **What the law clauses derive from a term of a typed place is a law at the place, in one direction or the
 other.** The laws of bags and sets hold at every type; the laws of an algebra are read only at its category, where the
 term's own typing types the elements they rearrange. -/
 theorem law_sound (laws : LawProgram language R program) (choice : CollectionChoiceDeterministic language)
+    (valid : language.validate = [])
     {bound : List TypeExpr} {type : TypeExpr} {s : Pattern} {w : Expr}
     (sourceTyped : HasType language FreeTypeContext.empty bound s type)
     (derived : Derives R program lawRelation (.app (TypingClauses.typeRow type) (encode s)) w) :
@@ -721,7 +779,7 @@ theorem law_sound (laws : LawProgram language R program) (choice : CollectionCho
   | succ depth =>
     obtain ⟨c, member, isLaw, θ, input, output, goals⟩ := derived
     rcases mem_lawClauses_of_algebra (laws.onlyLaws c member isLaw) with inKind |
-      ⟨rule, ruleIn, kind, algebra, found, bare, inAlgebra⟩
+      ⟨rule, ruleIn, kind, algebra, found, inAlgebra⟩
     · simp only [kindLaws, List.mem_cons, List.not_mem_nil, or_false] at inKind
       rcases inKind with rfl | rfl | rfl | rfl
       · simp only [permuteLaw, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm, DemandTransformation.inst_unknown,
@@ -776,40 +834,39 @@ theorem law_sound (laws : LawProgram language R program) (choice : CollectionCho
           simp only [List.mem_cons, List.not_mem_nil, or_false] at inFlatten
           rcases inFlatten with rfl | rfl | rfl | rfl
           · have placed : type = .base rule.category ∧
-                inst θ (closedTerm kind (.var 0)) = encode s := atCategoryIs input
+                inst θ (operationTerm rule kind (.var 0)) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
-            simp only [inst_closedTerm, DemandTransformation.inst_unknown] at input
-            simp only [flattenForward, inst_closedTerm, DemandTransformation.inst_unknown] at output
-            obtain ⟨elements, rfl, elementsIs⟩ := encode_closed_inv input
+            simp only [inst_operationTerm, DemandTransformation.inst_unknown] at input
+            simp only [flattenForward, inst_operationTerm, DemandTransformation.inst_unknown] at output
+            obtain ⟨elements, rfl, elementsIs⟩ := encode_value_inv input
             have first := goals _ List.mem_cons_self
             have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
             have third := goals _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
-            simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm,
+            simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_operationTerm,
               DemandTransformation.inst_unknown, elementsIs] at first
             obtain ⟨before, rest, rfl, splitIs⟩ := split_sound laws.onlyLists depth elements _ first
             simp only [Expr.app.injEq] at splitIs
             obtain ⟨beforeIs, restIs⟩ := splitIs
             obtain ⟨nested, after, rfl, nestedIs, afterIs⟩ := encodeList_cons_inv restIs
-            obtain ⟨inner, rfl, innerIs⟩ := encode_closed_inv nestedIs
+            obtain ⟨inner, rfl, innerIs⟩ := encode_value_inv nestedIs
             simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown, innerIs,
               afterIs] at second
             have appended := append_sound laws.onlyLists depth inner after _ second
             simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown, beforeIs,
               appended] at third
             have result := append_sound laws.onlyLists depth before (inner ++ after) _ third
-            refine ⟨.collection kind (before ++ inner ++ after) none, ?_,
-              .inl (SortedDerivedInstance.flatten_of_hasType choice algebraRule flat bare sourceTyped)⟩
-            rw [← output, result, List.append_assoc]
-            rfl
+            refine ⟨collectionValue rule kind (before ++ inner ++ after), ?_,
+              .inl (SortedDerivedInstance.flatten_of_hasType valid choice algebraRule flat sourceTyped)⟩
+            rw [← output, result, List.append_assoc, encode_value]
           · have placed : type = .base rule.category ∧
-                inst θ (closedTerm kind (.var 0)) = encode s := atCategoryIs input
+                inst θ (operationTerm rule kind (.var 0)) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
-            simp only [inst_closedTerm, DemandTransformation.inst_unknown] at input
-            simp only [flattenBackward, inst_closedTerm, DemandTransformation.inst_unknown] at output
-            obtain ⟨elements, rfl, elementsIs⟩ := encode_closed_inv input
-            have elementsTyped := algebraRule.elements_of_hasType choice bare sourceTyped
+            simp only [inst_operationTerm, DemandTransformation.inst_unknown] at input
+            simp only [flattenBackward, inst_operationTerm, DemandTransformation.inst_unknown] at output
+            obtain ⟨elements, rfl, elementsIs⟩ := encode_value_inv input
+            have elementsTyped := algebraRule.value_elements valid (fun _ => choice) sourceTyped
             have first := goals _ List.mem_cons_self
             have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
             have third := goals _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
@@ -821,50 +878,49 @@ theorem law_sound (laws : LawProgram language R program) (choice : CollectionCho
               firstIs.2] at second
             obtain ⟨inner, after, rfl, secondIs⟩ := split_sound laws.onlyLists depth rest _ second
             simp only [Expr.app.injEq] at secondIs
-            simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_closedTerm,
+            simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_operationTerm,
               DemandTransformation.inst_unknown, firstIs.1, secondIs.1, secondIs.2] at third
-            rw [← encode_closed, show Expr.app (encode (.collection kind inner none)) (encodeList after) =
-              encodeList (.collection kind inner none :: after) from rfl] at third
+            rw [← encode_value, show Expr.app (encode (collectionValue rule kind inner)) (encodeList after) =
+              encodeList (collectionValue rule kind inner :: after) from rfl] at third
             have result := append_sound laws.onlyLists depth before _ _ third
-            refine ⟨.collection kind (before ++ .collection kind inner none :: after) none, ?_, .inr ?_⟩
-            · rw [← output, result]
-              rfl
-            · have flattened := SortedDerivedInstance.flatten (bound := bound) algebraRule flat bare
+            refine ⟨collectionValue rule kind (before ++ collectionValue rule kind inner :: after), ?_, .inr ?_⟩
+            · rw [← output, result, encode_value]
+            · have flattened := SortedDerivedInstance.flatten (bound := bound) algebraRule flat
                 (pre := before) (inner := inner) (post := after) (by rwa [List.append_assoc])
               rwa [List.append_assoc] at flattened
           · have placed : type = .base rule.category ∧
-                inst θ (closedTerm kind (appTerm (.var 0) (symTerm 0))) = encode s := atCategoryIs input
+                inst θ (operationTerm rule kind (appTerm (.var 0) (symTerm 0))) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
-            simp only [inst_closedTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
+            simp only [inst_operationTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
               DemandTransformation.inst_unknown] at input
             simp only [singletonForward, DemandTransformation.inst_unknown] at output
-            obtain ⟨elements, rfl, elementsIs⟩ := encode_closed_inv input
+            obtain ⟨elements, rfl, elementsIs⟩ := encode_value_inv input
             obtain ⟨x, rest, rfl, xIs, restIs⟩ := encodeList_cons_inv elementsIs
             obtain rfl := encodeList_nil_inv restIs
             exact ⟨x, by rw [← output, xIs],
-              .inl (SortedDerivedInstance.singleton_of_hasType choice algebraRule flat bare sourceTyped)⟩
+              .inl (SortedDerivedInstance.singleton_of_hasType valid choice algebraRule flat sourceTyped)⟩
           · have placed : type = .base rule.category ∧
                 inst θ (.var 0) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
             simp only [DemandTransformation.inst_unknown] at input
-            simp only [singletonBackward, inst_closedTerm, RootRewritesOnTheStep.inst_appTerm,
+            simp only [singletonBackward, inst_operationTerm, RootRewritesOnTheStep.inst_appTerm,
               RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown] at output
-            exact ⟨.collection kind [s] none, by rw [← output, input]; rfl,
-              .inr (.singleton algebraRule flat bare sourceTyped)⟩
+            exact ⟨collectionValue rule kind [s], by rw [← output, input, encode_value]; rfl,
+              .inr (.singleton algebraRule flat sourceTyped)⟩
         · simp at inFlatten
       · split at inUnit
         · rename_i label unitIs
           simp only [List.mem_cons, List.not_mem_nil, or_false] at inUnit
           rcases inUnit with rfl | rfl | rfl | rfl
           · have placed : type = .base rule.category ∧
-                inst θ (closedTerm kind (.var 0)) = encode s := atCategoryIs input
+                inst θ (operationTerm rule kind (.var 0)) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
-            simp only [inst_closedTerm, DemandTransformation.inst_unknown] at input
-            simp only [unitElimForward, inst_closedTerm, DemandTransformation.inst_unknown] at output
-            obtain ⟨elements, rfl, elementsIs⟩ := encode_closed_inv input
+            simp only [inst_operationTerm, DemandTransformation.inst_unknown] at input
+            simp only [unitElimForward, inst_operationTerm, DemandTransformation.inst_unknown] at output
+            obtain ⟨elements, rfl, elementsIs⟩ := encode_value_inv input
             have first := goals _ List.mem_cons_self
             have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
             simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, inst_constantTerm,
@@ -877,16 +933,16 @@ theorem law_sound (laws : LawProgram language R program) (choice : CollectionCho
             simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown, beforeIs,
               afterIs] at second
             have result := append_sound laws.onlyLists depth before after _ second
-            exact ⟨.collection kind (before ++ after) none, by rw [← output, result]; rfl,
-              .inl (SortedDerivedInstance.unitElim_of_hasType choice algebraRule unitIs bare sourceTyped)⟩
+            exact ⟨collectionValue rule kind (before ++ after), by rw [← output, result, encode_value],
+              .inl (SortedDerivedInstance.unitElim_of_hasType valid choice algebraRule unitIs sourceTyped)⟩
           · have placed : type = .base rule.category ∧
-                inst θ (closedTerm kind (.var 0)) = encode s := atCategoryIs input
+                inst θ (operationTerm rule kind (.var 0)) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
-            simp only [inst_closedTerm, DemandTransformation.inst_unknown] at input
-            simp only [unitElimBackward, inst_closedTerm, DemandTransformation.inst_unknown] at output
-            obtain ⟨elements, rfl, elementsIs⟩ := encode_closed_inv input
-            have elementsTyped := algebraRule.elements_of_hasType choice bare sourceTyped
+            simp only [inst_operationTerm, DemandTransformation.inst_unknown] at input
+            simp only [unitElimBackward, inst_operationTerm, DemandTransformation.inst_unknown] at output
+            obtain ⟨elements, rfl, elementsIs⟩ := encode_value_inv input
+            have elementsTyped := algebraRule.value_elements valid (fun _ => choice) sourceTyped
             have first := goals _ List.mem_cons_self
             have second := goals _ (List.mem_cons_of_mem _ List.mem_cons_self)
             simp only [goalHolds, RootRewritesOnTheStep.inst_appTerm, DemandTransformation.inst_unknown,
@@ -898,37 +954,37 @@ theorem law_sound (laws : LawProgram language R program) (choice : CollectionCho
             rw [show Expr.app (encode (.apply label [])) (encodeList after) =
               encodeList (.apply label [] :: after) from rfl] at second
             have result := append_sound laws.onlyLists depth before _ _ second
-            exact ⟨.collection kind (before ++ .apply label [] :: after) none, by rw [← output, result]; rfl,
-              .inr (.unitElim algebraRule unitIs bare elementsTyped)⟩
+            exact ⟨collectionValue rule kind (before ++ .apply label [] :: after), by rw [← output, result, encode_value],
+              .inr (.unitElim algebraRule unitIs elementsTyped)⟩
           · have placed : type = .base rule.category ∧
-                inst θ (closedTerm kind (symTerm 0)) = encode s := atCategoryIs input
+                inst θ (operationTerm rule kind (symTerm 0)) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
-            simp only [inst_closedTerm, RootRewritesOnTheStep.inst_symTerm] at input
+            simp only [inst_operationTerm, RootRewritesOnTheStep.inst_symTerm] at input
             simp only [emptyUnitForward, inst_constantTerm] at output
-            obtain ⟨elements, rfl, elementsIs⟩ := encode_closed_inv input
+            obtain ⟨elements, rfl, elementsIs⟩ := encode_value_inv input
             obtain rfl := encodeList_nil_inv elementsIs
-            exact ⟨.apply label [], output.symm, .inl (.emptyUnit algebraRule unitIs bare)⟩
+            exact ⟨.apply label [], output.symm, .inl (.emptyUnit algebraRule unitIs)⟩
           · have placed : type = .base rule.category ∧
                 inst θ (constantTerm label) = encode s := atCategoryIs input
             clear input
             obtain ⟨rfl, input⟩ := placed
             simp only [inst_constantTerm] at input
-            simp only [emptyUnitBackward, inst_closedTerm, RootRewritesOnTheStep.inst_symTerm] at output
+            simp only [emptyUnitBackward, inst_operationTerm, RootRewritesOnTheStep.inst_symTerm] at output
             obtain rfl := encode_injective input
-            exact ⟨.collection kind [] none, by rw [← output]; rfl, .inr (.emptyUnit algebraRule unitIs bare)⟩
+            exact ⟨collectionValue rule kind [], by rw [← output, encode_value]; rfl, .inr (.emptyUnit algebraRule unitIs)⟩
         · simp at inUnit
 
 theorem algebra_member {rule : GrammarRule} {kind : CollType} {algebra : CollectionAlgebra}
-    (algebraRule : AlgebraRule language rule kind algebra) (bare : rule.collectionRepresentation = .bare)
-    {c : Clause} (inside : c ∈ algebraLaws kind rule.category algebra) : c ∈ lawClauses language := by
+    (algebraRule : AlgebraRule language rule kind algebra)
+    {c : Clause} (inside : c ∈ algebraLaws kind rule algebra) : c ∈ lawClauses language := by
   have found := (algebraOf?_iff algebraRule.authored).mpr algebraRule
   simp only [lawClauses, List.mem_append, List.mem_flatMap]
-  exact .inr ⟨rule, algebraRule.authored, by simpa [found, bare] using inside⟩
+  exact .inr ⟨rule, algebraRule.authored, by simpa [found] using inside⟩
 
-/-- **Every law at a typed place is derived by the law clauses**, from the row of its type and either of its terms. -/
+/-- Every law at a typed place is derived by the law clauses from the row of its type and a label-free input. -/
 theorem law_complete (laws : LawProgram language R program) {bound : List TypeExpr} {type : TypeExpr}
-    {s t : Pattern}
+    {s t : Pattern} (canonical : s.hasCanonicalBinderMetadata = true)
     (derived : SortedDerivedInstance language bound type s t ∨ SortedDerivedInstance language bound type t s) :
     Derives R program lawRelation (.app (TypingClauses.typeRow type) (encode s)) (encode t) := by
   rcases derived with forward | backward
@@ -938,7 +994,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements, encodeList elements', TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, typed⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, typed⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements' elements perm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setPerm _ rule elements elements' ruleIn typed perm =>
@@ -946,7 +1002,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements, encodeList elements', TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, typed⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, typed⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements' elements perm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setDedup _ rule x rest ruleIn typed =>
@@ -954,30 +1010,31 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encode x, encodeList rest, TypingClauses.typeRow type]) (fun g inside => by
             simp only [dedupForward, List.mem_cons, List.not_mem_nil, or_false] at inside
             subst inside
-            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList]) ⟨rule, ruleIn, typed⟩)
+            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList])
+              canonical ⟨rule, ruleIn, typed⟩)
         simpa [dedupForward, pick, encode_closed, encodeList] using clause
-    | @flatten rule kind algebra before inner after algebraRule flat bare _ =>
-        have member := algebra_member algebraRule bare (c := flattenForward kind rule.category)
+    | @flatten rule kind algebra before inner after algebraRule flat _ =>
+        have member := algebra_member algebraRule (c := flattenForward kind rule)
           (by simp [algebraLaws, flat])
         have clause := derives_of_clause (R := R) (laws.laws _ member)
-          (pick [encodeList (before ++ .collection kind inner none :: after), encodeList before, encodeList inner,
+          (pick [encodeList (before ++ collectionValue rule kind inner :: after), encodeList before, encodeList inner,
             encodeList after, encodeList (inner ++ after), encodeList (before ++ (inner ++ after))])
           (fun g inside => by
             simp only [flattenForward, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl | rfl
-            · simpa [goalHolds, pick, encodeList, encode_closed] using
-                split_complete (R := R) laws.lists before (.collection kind inner none :: after)
+            · simpa [goalHolds, pick, encodeList, encode_value] using
+                split_complete (R := R) laws.lists before (collectionValue rule kind inner :: after)
             · simpa [goalHolds, pick] using append_complete (R := R) laws.lists inner after
             · simpa [goalHolds, pick] using append_complete (R := R) laws.lists before (inner ++ after))
-        simpa [flattenForward, atCategory, pick, encode_closed, List.append_assoc, TypingClauses.typeRow] using clause
-    | @singleton rule kind algebra _ algebraRule flat bare _ =>
-        have member := algebra_member algebraRule bare (c := singletonForward kind rule.category)
+        simpa [flattenForward, atCategory, pick, encode_value, List.append_assoc, TypingClauses.typeRow] using clause
+    | @singleton rule kind algebra _ algebraRule flat _ =>
+        have member := algebra_member algebraRule (c := singletonForward kind rule)
           (by simp [algebraLaws, flat])
         have clause := derives_of_clause (R := R) (laws.laws _ member) (pick [encode t])
           (fun g inside => by simp [singletonForward] at inside)
-        simpa [singletonForward, atCategory, pick, encode_closed, encodeList, TypingClauses.typeRow] using clause
-    | @unitElim rule kind algebra label before after algebraRule unitIs bare _ =>
-        have member := algebra_member algebraRule bare (c := unitElimForward kind rule.category label)
+        simpa [singletonForward, atCategory, pick, encode_value, encodeList, TypingClauses.typeRow] using clause
+    | @unitElim rule kind algebra label before after algebraRule unitIs _ =>
+        have member := algebra_member algebraRule (c := unitElimForward kind rule label)
           (by simp [algebraLaws, unitIs])
         have clause := derives_of_clause (R := R) (laws.laws _ member)
           (pick [encodeList (before ++ .apply label [] :: after), encodeList before, encodeList after,
@@ -987,20 +1044,20 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
             · simpa [goalHolds, pick, encodeList] using
                 split_complete (R := R) laws.lists before (.apply label [] :: after)
             · simpa [goalHolds, pick] using append_complete (R := R) laws.lists before after)
-        simpa [unitElimForward, atCategory, pick, encode_closed, TypingClauses.typeRow] using clause
-    | @emptyUnit rule kind algebra label algebraRule unitIs bare =>
-        have member := algebra_member algebraRule bare (c := emptyUnitForward kind rule.category label)
+        simpa [unitElimForward, atCategory, pick, encode_value, TypingClauses.typeRow] using clause
+    | @emptyUnit rule kind algebra label algebraRule unitIs =>
+        have member := algebra_member algebraRule (c := emptyUnitForward kind rule label)
           (by simp [algebraLaws, unitIs])
         have clause := derives_of_clause (R := R) (laws.laws _ member) (pick [])
           (fun g inside => by simp [emptyUnitForward] at inside)
-        simpa [emptyUnitForward, atCategory, pick, encode_closed, encodeList, TypingClauses.typeRow] using clause
+        simpa [emptyUnitForward, atCategory, pick, encode_value, encodeList, TypingClauses.typeRow] using clause
   · cases backward with
     | @bagPerm _ rule elements elements' ruleIn typed perm =>
         have clause := derives_of_clause (R := R) (laws.laws (permuteLaw .hashBag) (by simp [lawClauses, kindLaws]))
           (pick [encodeList elements', encodeList elements, TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements elements' perm.symm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setPerm _ rule elements elements' ruleIn typed perm =>
@@ -1008,7 +1065,7 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encodeList elements', encodeList elements, TypingClauses.typeRow type]) (fun g inside => by
             simp only [permuteLaw, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl
-            · exact goal_of_typedAt laws rfl ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
+            · exact goal_of_typedAt laws rfl canonical ⟨rule, ruleIn, collectionTypedAt_perm typed perm⟩
             · simpa [goalHolds, pick] using permute_complete laws.lists laws.picks elements elements' perm.symm)
         simpa [permuteLaw, pick, encode_closed] using clause
     | @setDedup _ rule x rest ruleIn typed =>
@@ -1016,30 +1073,32 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
           (pick [encode x, encodeList rest, TypingClauses.typeRow type]) (fun g inside => by
             simp only [dedupBackward, List.mem_cons, List.not_mem_nil, or_false] at inside
             subst inside
-            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList]) ⟨rule, ruleIn, typed⟩)
+            exact goal_of_typedAt laws (xs := x :: x :: rest) (by simp [pick, encodeList])
+              (by simpa [Pattern.hasCanonicalBinderMetadata, Pattern.hasCanonicalBinderMetadataList,
+                Bool.and_eq_true, ← and_assoc] using canonical) ⟨rule, ruleIn, typed⟩)
         simpa [dedupBackward, pick, encode_closed, encodeList] using clause
-    | @flatten rule kind algebra before inner after algebraRule flat bare _ =>
-        have member := algebra_member algebraRule bare (c := flattenBackward kind rule.category)
+    | @flatten rule kind algebra before inner after algebraRule flat _ =>
+        have member := algebra_member algebraRule (c := flattenBackward kind rule)
           (by simp [algebraLaws, flat])
         have clause := derives_of_clause (R := R) (laws.laws _ member)
           (pick [encodeList (before ++ (inner ++ after)), encodeList before, encodeList (inner ++ after),
-            encodeList inner, encodeList after, encodeList (before ++ .collection kind inner none :: after)])
+            encodeList inner, encodeList after, encodeList (before ++ collectionValue rule kind inner :: after)])
           (fun g inside => by
             simp only [flattenBackward, List.mem_cons, List.not_mem_nil, or_false] at inside
             rcases inside with rfl | rfl | rfl
             · simpa [goalHolds, pick] using split_complete (R := R) laws.lists before (inner ++ after)
             · simpa [goalHolds, pick] using split_complete (R := R) laws.lists inner after
-            · simpa [goalHolds, pick, encodeList, encode_closed] using
-                append_complete (R := R) laws.lists before (.collection kind inner none :: after))
-        simpa [flattenBackward, atCategory, pick, encode_closed, List.append_assoc, TypingClauses.typeRow] using clause
-    | @singleton rule kind algebra _ algebraRule flat bare _ =>
-        have member := algebra_member algebraRule bare (c := singletonBackward kind rule.category)
+            · simpa [goalHolds, pick, encodeList, encode_value] using
+                append_complete (R := R) laws.lists before (collectionValue rule kind inner :: after))
+        simpa [flattenBackward, atCategory, pick, encode_value, List.append_assoc, TypingClauses.typeRow] using clause
+    | @singleton rule kind algebra _ algebraRule flat _ =>
+        have member := algebra_member algebraRule (c := singletonBackward kind rule)
           (by simp [algebraLaws, flat])
         have clause := derives_of_clause (R := R) (laws.laws _ member) (pick [encode s])
           (fun g inside => by simp [singletonBackward] at inside)
-        simpa [singletonBackward, atCategory, pick, encode_closed, encodeList, TypingClauses.typeRow] using clause
-    | @unitElim rule kind algebra label before after algebraRule unitIs bare _ =>
-        have member := algebra_member algebraRule bare (c := unitElimBackward kind rule.category label)
+        simpa [singletonBackward, atCategory, pick, encode_value, encodeList, TypingClauses.typeRow] using clause
+    | @unitElim rule kind algebra label before after algebraRule unitIs _ =>
+        have member := algebra_member algebraRule (c := unitElimBackward kind rule label)
           (by simp [algebraLaws, unitIs])
         have clause := derives_of_clause (R := R) (laws.laws _ member)
           (pick [encodeList (before ++ after), encodeList before, encodeList after,
@@ -1049,13 +1108,13 @@ theorem law_complete (laws : LawProgram language R program) {bound : List TypeEx
             · simpa [goalHolds, pick] using split_complete (R := R) laws.lists before after
             · simpa [goalHolds, pick, encodeList] using
                 append_complete (R := R) laws.lists before (.apply label [] :: after))
-        simpa [unitElimBackward, atCategory, pick, encode_closed, TypingClauses.typeRow] using clause
-    | @emptyUnit rule kind algebra label algebraRule unitIs bare =>
-        have member := algebra_member algebraRule bare (c := emptyUnitBackward kind rule.category label)
+        simpa [unitElimBackward, atCategory, pick, encode_value, TypingClauses.typeRow] using clause
+    | @emptyUnit rule kind algebra label algebraRule unitIs =>
+        have member := algebra_member algebraRule (c := emptyUnitBackward kind rule label)
           (by simp [algebraLaws, unitIs])
         have clause := derives_of_clause (R := R) (laws.laws _ member) (pick [])
           (fun g inside => by simp [emptyUnitBackward] at inside)
-        simpa [emptyUnitBackward, atCategory, pick, encode_closed, encodeList, TypingClauses.typeRow] using clause
+        simpa [emptyUnitBackward, atCategory, pick, encode_value, encodeList, TypingClauses.typeRow] using clause
 
 end Laws
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootProfile
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootProfile
 
 /-! # Checks on the real evaluator rules for strict single-sort contexts
 
@@ -7,6 +9,9 @@ Each inspected position is a simple operand of the evaluation sort. Each
 completed resume stage goes to Reduce or to the actual next operand of
 the same constructor. The guest contraction checks retain all candidates.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace StrictExecution
@@ -126,7 +131,7 @@ theorem find_head {m : Machine} {sort head : String} {arity : Nat} (mem : (head,
 
 theorem root_preserves {m n target sort} (checked : check m n target sort = true) (env : RelationEnv)
     {s t : Pattern} (ground : Ground (alphabet m.language sort) s) (nonvalue : m.spec.declaration.isValue s = false)
-    (step : Step env m.language s t) : Ground (alphabet m.language sort) t := by
+    (step : Fixed.Step env m.language s t) : Ground (alphabet m.language sort) t := by
   obtain ⟨head,xs,rfl,decl⟩ := RootExecution.ground_root ground
   obtain ⟨g,inTerms,category,label,_⟩ := find_head decl
   subst head

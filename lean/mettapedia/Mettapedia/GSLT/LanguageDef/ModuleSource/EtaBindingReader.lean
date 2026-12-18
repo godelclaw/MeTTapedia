@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingInstances
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.EtaBindingInstances
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
 
 /-! # The public reader boundary for an eta-relocated declaration
 
@@ -8,6 +10,9 @@ eta-long row. To retain a named reading, its independently reconstructed
 dependency declaration must agree, and the reader's canonicalization must
 be retained. Both conclusions concern the existing public row operation.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.EtaOccurrenceAddresses
 open Mettapedia.OSLF.MeTTaIL
@@ -52,7 +57,9 @@ theorem named_agreement (grammar : LanguageDef) (sigs : List LogicRelationDecl) 
       CheckedBindingRead.rewrite sigs grammar row ∧
     CheckedBindingRead.rewrite sigs grammar row = .ok {row with bindings := canonicalDeclaration core} := by
   have base : CheckedBindingRead.declaration .rewrite sigs grammar row = .ok (canonicalDeclaration core) := by
-    simp [CheckedBindingRead.declaration,requiresNames,read,coreValid,unwritten,valid,bind,Except.bind,pure,Except.pure]
+    simp [CheckedBindingRead.declaration,requiresNames,read,coreValid,unwritten,
+      CheckedBindingRead.fromCore_admitted valid (by rw [requiresNames]; decide),valid,bind,
+      Except.bind,pure,Except.pure]
   have outcome : CheckedBindingRead.rewrite sigs grammar row = .ok {row with bindings := canonicalDeclaration core} := by
     simp [CheckedBindingRead.rewrite,base,bind,Except.bind,pure,Except.pure]
   refine ⟨?_,outcome⟩
@@ -73,8 +80,11 @@ theorem named_agreement (grammar : LanguageDef) (sigs : List LogicRelationDecl) 
       cases mode : CheckedBindingRead.alreadySpecified annotated with
       | true => exact .canonical mode approved
       | false =>
-        rw [←selected]
-        exact .named core (by rw [mode]; decide) computed coreValid (by simp [saved,agrees]) (selected ▸ approved)
+        have agree : CheckedBindingRead.valid grammar annotated (canonicalDeclaration core) := by
+          rwa [selected]
+        rw [←selected,←CheckedBindingRead.fromCore_admitted agree (by rw [mode]; decide)]
+        exact .named core (by rw [mode]; decide) computed coreValid (by simp [saved,agrees])
+          (by rwa [CheckedBindingRead.fromCore_admitted agree (by rw [mode]; decide)])
     simp only [CheckedBindingRead.rewrite,decl,bind,Except.bind,pure,Except.pure]
     rfl
 

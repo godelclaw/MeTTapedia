@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
-import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
-import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
+public import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
+public import Mettapedia.Machines.TIsa.Derivation.Conditions.GroundAtomFiring
 
 /-! The mixed tape rejects once, succeeds twice, then exhausts. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -14,7 +19,7 @@ open Derivation.Conditions (PointedMatch Answers)
 open Derivation.Conditions.GroundAtomFiring (matcher)
 open ConditionCursorProgram (WordState headerRegion tapeRegion Ready offered)
 
-private def codec : PackedOccurrences.Codes (Unit × Word) where
+def codec : PackedOccurrences.Codes (Unit × Word) where
   encode := fun result => some result.2
   decode := fun word => some ((), word)
   reads := by
@@ -22,28 +27,33 @@ private def codec : PackedOccurrences.Codes (Unit × Word) where
     cases equal
     rfl
 
-private def service : Answers Unit Word Word Unit :=
+def service : Answers Unit Word Word Unit :=
   ⟨⟨fun _ _ point => point⟩, fun _ _ => [3, 7, 7]⟩
 
-private def condition : Condition Unit Word := ⟨7, (), []⟩
+def condition : Condition Unit Word := ⟨7, (), []⟩
 
 theorem compiled_reject_and_duplicate :
     (ConditionAnswerTape.enter codec (matcher Word) service condition (PointedMatch.start (matcher Word))).map
       (·.words) = some [0, 7, 7] := by
   decide +kernel
 
-private def exampleState (pos : Nat) : WordState :=
-  ⟨fun reg => if reg = 0 then 4096 else 0,
-    fun reg => if reg = headerRegion then ⟨4096, 24, .readWrite⟩ else ⟨8192, 24, .readWrite⟩,
-    fun _ => 0,
-    fun address =>
-      if address = 4096 then some (BitVec.ofNat 64 pos)
-      else if address = 4104 then some 3
-      else if address = 4112 then some 8192
-      else if address = 8192 then some 0
-      else if address = 8200 || address = 8208 then some 7
-      else none,
-    100, 4⟩
+/-- The header words at `4096` and the reply words at `8192`. The third header word is the tape
+base, which the t-ISA program reads from the tape's capability instead. -/
+def cells (pos : Nat) : Nat → Option Word := fun address =>
+  if address = 4096 then some (BitVec.ofNat 64 pos)
+  else if address = 4104 then some 3
+  else if address = 4112 then some 8192
+  else if address = 8192 then some 0
+  else if address = 8200 || address = 8208 then some 7
+  else none
+
+/-- The header at `4096` and the reply tape at `8192`. -/
+def regions : SourceSyntax.Region → WordExecution.Capability := fun reg =>
+  if reg = headerRegion then ⟨4096, 24, .readWrite⟩ else ⟨8192, 24, .readWrite⟩
+
+def exampleState (pos : Nat) : WordState :=
+  ⟨fun reg => if reg = ConditionCursorProgram.headerReg then 4096 else 0,
+    regions, FrameWords.record regions (fun _ => 0), WordExecution.alignedWords (cells pos), 100, 4⟩
 
 theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
     Ready [0, 7, 7] pos (exampleState pos) := by
@@ -51,14 +61,21 @@ theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
     show WordExecution.Usable ⟨4096, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
   have tape : WordExecution.Usable ((exampleState pos).regions tapeRegion) 24 :=
     show WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
-  refine ⟨header, tape, rfl, rfl, rfl, rfl, ?_, bound, Or.inl (by change 4096 + 24 ≤ 8192; decide)⟩
+  have read (address : Nat) (word : Word) (aligned : address % 8 = 0) (placed : cells pos address = some word) :
+      (exampleState pos).word address = some word :=
+    WordExecution.readNumber_alignedWords _ address word aligned placed
+  refine ⟨header, tape, rfl, read 4096 _ (by decide) rfl, read 4104 _ (by decide) rfl,
+    rfl, ?_, bound, Or.inl (by change 4096 + 24 ≤ 8192; decide)⟩
   intro i inside
   have slots : i = 0 ∨ i = 1 ∨ i = 2 := by
     change i < 3 at inside
     omega
-  rcases slots with rfl | rfl | rfl <;> rfl
+  rcases slots with rfl | rfl | rfl
+  · exact read 8192 _ (by decide) rfl
+  · exact read 8200 _ (by decide) rfl
+  · exact read 8208 _ (by decide) rfl
 
-private def run : Nat → WordState → Option (List (Word × Option Word))
+def run : Nat → WordState → Option (List (Word × Option Word))
   | 0, _ => some []
   | n + 1, state =>
     match WordExecution.execute state ConditionCursorProgram.program with
@@ -74,7 +91,7 @@ theorem tisa_does_not_deduplicate :
     run 3 (exampleState 0) ≠ some [(1, some 0), (2, some 7), (0, none)] := by
   decide +kernel
 
-private def overlap : WordState :=
+def overlap : WordState :=
   { exampleState 0 with regions := fun _ => ⟨4096, 24, .readWrite⟩ }
 
 theorem overlapping_tape_and_header_refused : ¬ Ready [0, 7, 7] 0 overlap := by
@@ -83,7 +100,7 @@ theorem overlapping_tape_and_header_refused : ¬ Ready [0, 7, 7] 0 overlap := by
   change 4096 + 24 ≤ 4096 ∨ 4096 + 8 * 3 ≤ 4096 at impossible
   omega
 
-private def image : NativeImage.View :=
+def image : NativeImage.View :=
   NativeImage.View.ofArray
     (((NativeConditionCandidate.emit 0 65 64) ++ [0x90, 0x90, 0x90]).map (BitVec.ofNat 8)).toArray
 

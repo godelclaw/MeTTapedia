@@ -1,7 +1,162 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
-import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+public import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import all Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+import all Mettapedia.OSLF.MeTTaIL.CanonicalBags
+import all Mettapedia.OSLF.MeTTaIL.MatchSpec
+import all Mettapedia.GSLT.LanguageDef.WellSortedChecker
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.Printer
+import all Mettapedia.OSLF.MeTTaIL.LanguageDefDSL
+import all Mettapedia.GSLT.LanguageDef.LanguageSortInference
+import all Mettapedia.OSLF.MeTTaIL.InterpretedContextualStep
+import all Mettapedia.OSLF.MeTTaIL.DerivedContexts
+import all Mettapedia.OSLF.MeTTaIL.PatternLexOrder
+import all Mettapedia.OSLF.MeTTaIL.CollectionLaws
+import all Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching
+import all Mettapedia.OSLF.MeTTaIL.SetFree
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+import all Mettapedia.OSLF.MeTTaIL.Substitution
+import all Mettapedia.GSLT.LanguageDef.ModuleSource.CollectionLiteralKinds
+import all Mettapedia.OSLF.MeTTaIL.Syntax
+import all Mettapedia.OSLF.MeTTaIL.ContextSubstitution
+import all Mettapedia.OSLF.MeTTaIL.ScopedPattern
+import all Mettapedia.GSLT.LanguageDef.SchemaSortInference
+import all Mettapedia.Data.List.EraseDups
+import all Mettapedia.GSLT.LanguageDef.ContextSubstitution
+import all Mettapedia.GSLT.LanguageDef.TypedBoundSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+import all Mettapedia.OSLF.MeTTaIL.ContextualStep
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+import all Mettapedia.OSLF.MeTTaIL.PatternTreeSize
+import all Mettapedia.OSLF.MeTTaIL.Engine
+import all Mettapedia.GSLT.LanguageDef.StructuralCategory
+import all Mettapedia.GSLT.LanguageDef.CarrierExtension
+import all Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+import all Mettapedia.GSLT.Core.Composition
+import all Mettapedia.GSLT.LanguageDef.Extension
+import all Mettapedia.GSLT.LanguageDef.EquationSortInference
+import all Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
+import all Mettapedia.OSLF.MeTTaIL.Syntax.Surface
+import all Mettapedia.Util.LinearHash
+import all Mettapedia.Tools.ExposedRepr
+import all Mettapedia.Tools.ConstructorMatcher
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Finite
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Transfer
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepExecution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
+import all Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution
+import all Mettapedia.GSLT.LanguageDef.CarrierWellSorted
+import all Mettapedia.GSLT.LanguageDef.SortedStep
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Semantics
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+import all Mettapedia.OSLF.MeTTaIL.PatternCode
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.SemanticSubstitution
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateEquations
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.HigherOrder
+import all Mettapedia.OSLF.Framework.HerbrandBridge
+import all Mettapedia.OSLF.Framework.FiniteModelContextual
+import all Mettapedia.GSLT.LanguageDef.SortedEquationInstance
+import all Mettapedia.GSLT.LanguageDef.RestAwareChecker
+import all Mettapedia.GSLT.LanguageDef.ContextSupport
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseCanonicalProjection
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Formula
+import all Mettapedia.OSLF.MeTTaIL.ReferenceMatching
+import all Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplines
+import all Mettapedia.GSLT.LanguageDef.ReflectiveWellSorted
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.CarrierTyping
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.RhoOpening
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Canonical
+import all Mettapedia.OSLF.Framework.FiniteModels
+import all Mettapedia.GSLT.LanguageDef.EquationSemantics
+import all Mettapedia.GSLT.LanguageDef.ScopedSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
+import all Mettapedia.GSLT.LanguageDef.RestAwareTyping
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationTyping
+import all Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import all Mettapedia.OSLF.MeTTaIL.DeclaredMatching
+import all Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement
+import all Mettapedia.GSLT.LanguageDef.ReflectionExtension
+import all Mettapedia.Logic.LP.TotalUnification
+import all Mettapedia.GSLT.LanguageDef.BagNormalForm
+import all Mettapedia.GSLT.LanguageDef.DeclaredOccurrences
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaProjection
+import all Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
+import all Mettapedia.OSLF.MeTTaIL.CanonicalMatching
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseSemantics
+import all Mettapedia.GSLT.LanguageDef.CaptureScope
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderTyping
+import all Mettapedia.Logic.LP.UnificationComplete
+import all Mettapedia.OSLF.MeTTaIL.LogicSemantics
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderProfile
+import all Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineComparison
+import all Mettapedia.OSLF.MeTTaIL.GeneralOccurrenceLocalWork
+import all Mettapedia.GSLT.LanguageDef.EquationInvariant
+import all Mettapedia.GSLT.LanguageDef.ContextRenamingTyping
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseProjectionTotality
+import all Mettapedia.OSLF.MeTTaIL.CanonicalRenaming
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderMatch
+import all Mettapedia.OSLF.Formula
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderScopedInstance
+import all Mettapedia.OSLF.MeTTaIL.GeneralFirstOrderSubstitution
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleJobFiniteWork
+import all Mettapedia.OSLF.MeTTaIL.GeneralRuleJobCoverage
+import all Mettapedia.GSLT.LanguageDef.InferenceChecker.Core
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseFlow
+import all Mettapedia.OSLF.MeTTaIL.GeneralPremiseTyping
+import all Init.WF
+import all Init.Core
+import all Init.Prelude
+import all Init.Control.Basic
+import all Init.Control.Except
+import all Init.Control.State
+import all Init.Data.Option.Basic
+import all Init.Data.Option.Lemmas
+import all Init.Data.List.Basic
+import all Init.Data.List.Impl
+import all Init.Data.List.Attach
+import all Init.Data.List.Find
+import all Init.Data.List.Lemmas
+import all Init.Data.Array.Basic
+import all Init.Data.Array.Lemmas
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.Fin.Basic
+import all Init.Data.Fin.Fold
+import all Init.Data.Nat.Basic
+import all Init.Data.Nat.Div.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.UInt.Basic
+import all Init.Data.Repr
+@[expose] public section
 
 /-!
 # Controls: Petri nets modulo their bag laws
@@ -97,7 +252,7 @@ section Deciding
 
 variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
-  (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true)
+  (guarded : language.rewrites.all BagForms.guardedRule = true)
 include noEquations noAlgebra guarded
 
 theorem decided_true {formula : Formula 0} {term : Pattern} (rounds : ℕ) (behavioural : formula.behaviouralForward = true)
@@ -122,8 +277,8 @@ section DecidingQueries
 
 variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
-  (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true)
-  (respects : BagForms.RespectsCanon relEnv)
+  (queried : language.rewrites.all BagForms.queriedRule = true)
+  (respects : BagForms.RespectsQueries relEnv)
 include noEquations noAlgebra queried respects
 
 theorem decided_true_queries {formula : Formula 0} {term : Pattern} (rounds : ℕ)
@@ -174,7 +329,7 @@ theorem petri_no_equations : petriCore.equations = [] := rfl
 theorem petri_no_algebra : petriCore.hasAlgebraDeclarations = false := by decide
 
 theorem petri_guarded :
-    petriCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true := by
+    petriCore.rewrites.all BagForms.guardedRule = true := by
   decide
 
 /-- Every bag sorted, with its contract, as the front door takes it. -/
@@ -293,7 +448,7 @@ theorem guarded_no_equations : guardedCore.equations = [] := rfl
 theorem guarded_no_algebra : guardedCore.hasAlgebraDeclarations = false := by decide
 
 theorem guarded_guarded :
-    guardedCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true := by
+    guardedCore.rewrites.all BagForms.guardedRule = true := by
   decide
 
 /-- `permit()` holds. -/
@@ -367,7 +522,7 @@ theorem inspected_no_equations : inspectedCore.equations = [] := rfl
 theorem inspected_no_algebra : inspectedCore.hasAlgebraDeclarations = false := by decide
 
 theorem inspected_queried :
-    inspectedCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true := by
+    inspectedCore.rewrites.all BagForms.queriedRule = true := by
   decide
 
 /-- Whether a bag holds a `B`. -/
@@ -396,21 +551,31 @@ theorem inspecting_respects : BagForms.RespectsCanon inspecting := by
     · simp [holds] at member
   · simp at member
 
+theorem inspecting_reads : BagForms.RespectsQueries inspecting := by
+  refine ⟨inspecting_respects,?_⟩
+  intro rel args tuple emitted
+  simp only [inspecting] at emitted
+  split at emitted
+  all_goals try exact False.elim (List.not_mem_nil emitted)
+  split at emitted <;> try exact False.elim (List.not_mem_nil emitted)
+  cases List.mem_singleton.mp emitted
+  exact RootQueries.Preserves.copy (by simp [RootQueries.Preserves])
+
 abbrev Inspected := referenceStructure inspecting inspectedCore
 
 /-- **`workflow {A, B}` steps**: the rest `{B}` holds a `B`. -/
 theorem ab_inspected_steps : Inspected.sat Env.closed steps (workflow [token "A", token "B"]) :=
-  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_respects 4 rfl
+  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_reads 4 rfl
     (by decide +kernel)
 
 /-- **`workflow {A, A}` does not**: the rest `{A}` holds no `B`. -/
 theorem aa_inspected_stuck : ¬ Inspected.sat Env.closed steps (workflow [token "A", token "A"]) :=
-  decided_false_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_respects 4 rfl
+  decided_false_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_reads 4 rfl
     (by decide +kernel)
 
 /-- **Every run from `workflow {A, B, A}` reaches `workflow {B, B, B}`.** -/
 theorem aba_inspected_reaches_bbb : Inspected.sat Env.closed reachesBBB aba :=
-  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_respects 4 rfl
+  decided_true_queries inspected_no_equations inspected_no_algebra inspected_queried inspecting_reads 4 rfl
     (by decide +kernel)
 
 /-! ## The relabelled workflow -/
@@ -434,7 +599,7 @@ theorem relabelled_no_equations : relabelledCore.equations = [] := rfl
 
 theorem relabelled_no_algebra : relabelledCore.hasAlgebraDeclarations = false := by decide
 
-theorem relabelled_queried : relabelledCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true := by
+theorem relabelled_queried : relabelledCore.rewrites.all BagForms.queriedRule = true := by
   decide
 
 /-- The place a place is relabelled to. -/
@@ -475,6 +640,33 @@ theorem nexting_respects : BagForms.RespectsCanon nexting := by
     · simp at member
   · simp at member
 
+private theorem token_input {v : Pattern} {label : String} (agree : Inputs.schematic.equality (token label) v) :
+    Inputs.literal.equality (token label) v := by
+  cases v <;> simp [Inputs.equality,Frame.agrees,Pattern.eraseBinderMetadata,token] at agree ⊢
+  obtain ⟨rfl,h⟩ := agree
+  exact ⟨rfl,h⟩
+
+theorem nexting_reads : BagForms.RespectsQueries nexting := by
+  refine ⟨nexting_respects,?_⟩
+  intro rel args tuple emitted
+  simp only [nexting] at emitted
+  split at emitted
+  all_goals try exact False.elim (List.not_mem_nil emitted)
+  split at emitted <;> try exact False.elim (List.not_mem_nil emitted)
+  cases List.mem_singleton.mp emitted
+  rename_i place output _ next found
+  intro u v m
+  have tokens : (∃ n, BagForms.sortBags place = token n) ∧ (∃ n, next = token n) := by
+    unfold nextPlace at found
+    split at found <;> cases found
+    · exact ⟨⟨"A",by exact ‹_ = Pattern.apply _ []›⟩,⟨"B",rfl⟩⟩
+    · exact ⟨⟨"B",by exact ‹_ = Pattern.apply _ []›⟩,⟨"C",rfl⟩⟩
+  obtain ⟨⟨_,first⟩,⟨_,last⟩⟩ := tokens
+  rw [first,last] at m
+  simp only [List.zip_cons_cons,List.zip_nil_left,List.mem_cons,List.not_mem_nil,
+    or_false,Prod.mk.injEq] at m
+  rcases m with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ <;> exact token_input
+
 abbrev Relabelled := referenceStructure nexting relabelledCore
 
 /-- Some run reaches the term. -/
@@ -487,24 +679,24 @@ def everyRunReaches (target : Pattern) : Formula 0 :=
 /-- **Some run from `workflow {A, B}` reaches `workflow {C, C}`**: each answer binds the output `y`. -/
 theorem ab_relabelled_reaches_cc :
     Relabelled.sat Env.closed (someRunReaches (workflow [token "C", token "C"])) (workflow [token "A", token "B"]) :=
-  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 4 rfl
+  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 4 rfl
     (by decide +kernel)
 
 /-- **Every run from `workflow {A, A}` reaches `workflow {C, C}`.** -/
 theorem aa_relabelled_reaches_cc :
     Relabelled.sat Env.closed (everyRunReaches (workflow [token "C", token "C"])) (workflow [token "A", token "A"]) :=
-  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 5 rfl
+  decided_true_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 5 rfl
     (by decide +kernel)
 
 /-- **`workflow {C}` does not step**: `next` answers nothing for `C`. -/
 theorem c_relabelled_stuck : ¬ Relabelled.sat Env.closed steps (workflow [token "C"]) :=
-  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 4 rfl
+  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 4 rfl
     (by decide +kernel)
 
 /-- **No run from `workflow {B}` reaches `workflow {A}`.** -/
 theorem b_relabelled_not_a :
     ¬ Relabelled.sat Env.closed (someRunReaches (workflow [token "A"])) (workflow [token "B"]) :=
-  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_respects 4 rfl
+  decided_false_queries relabelled_no_equations relabelled_no_algebra relabelled_queried nexting_reads 4 rfl
     (by decide +kernel)
 
 /-! ## Sets -/
@@ -544,3 +736,5 @@ theorem guarded_core : core CollectionNestedGuardedPetri.language = guardedCore 
 theorem inspected_core : core CollectionNestedInputPetri.language = inspectedCore := by cbv
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.PetriControls
+
+end

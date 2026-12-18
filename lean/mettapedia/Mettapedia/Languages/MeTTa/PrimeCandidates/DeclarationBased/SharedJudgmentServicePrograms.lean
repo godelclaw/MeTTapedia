@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceSubstitution
-import Mettapedia.GSLT.Dynamics.ServiceResumption
+module
+
+public import Mettapedia.Languages.MeTTa.PrimeCandidates.DeclarationBased.SharedJudgmentServiceSubstitution
+public import Mettapedia.GSLT.Dynamics.ServiceResumption
 
 /-!
 # Scoped programs with repeatable judgment-service calls
@@ -14,6 +16,9 @@ This candidate composition does not adopt an evaluation strategy, add a
 proof-byte format, or identify a formed HOL proposition with a native proof
 of it. A declined service must remain an observable stopped response.
 -/
+
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 open Mettapedia.TypeTheory.UniverseLevel
@@ -259,8 +264,7 @@ theorem interpret_worlds (assembly : Assembly) (execution : ExecutionQualified a
         ScopedComputation.ImplementationStudy.qualified_worlds
           (assembly.execution m) (execution m)]
       simp only [worlds, List.map_map, Function.comp_def, Result.mapAnswer,
-        Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
-        Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer]
+        Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer]
   | request input =>
       simp only [interpret, requestProgram, runWorldsAt_request, runWorldsAt_pure,
         worlds, List.map_cons, List.map_nil, Result.prepend, List.append_nil]
@@ -381,8 +385,7 @@ theorem ofSource_success {n : Nat} (assembly : Assembly) (source : Source n)
     List.map_cons, List.map_nil, List.flatMap_cons, List.flatMap_nil, List.append_nil,
     Result.prepend, List.nil_append, runWorldsAt_map, runWorldsAt_embed, List.map_map,
     Function.comp_def, Result.mapAnswer,
-    Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
-    Mettapedia.GSLT.Dynamics.ContextualWorldSequencing.WorldResult.mapAnswer]
+    Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer]
 
 namespace Examples
 

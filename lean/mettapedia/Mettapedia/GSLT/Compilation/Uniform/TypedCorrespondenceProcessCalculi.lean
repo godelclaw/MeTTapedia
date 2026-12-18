@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceModules
-import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
-import Mettapedia.GSLT.Corpus.Pi
-import Mettapedia.GSLT.Corpus.CCS
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceModules
+public import Mettapedia.GSLT.Compilation.Uniform.TypesRedexesCheck
+public import Mettapedia.GSLT.Corpus.Pi
+public import Mettapedia.GSLT.Corpus.CCS
 
 /-!
 # The compiled step at the processes: ρ, π and CCS with their congruences
@@ -32,6 +34,9 @@ from its authored `.module` source, the sorts of its variables inferred, and typ
   sorted step at a sort binds each variable at its declared sort.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -44,7 +49,8 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises rewriteAt applyR
   premiseStepUsing mem_rewriteAt_iff_stepAt)
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (mergeBindings_subsumed_left)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope)

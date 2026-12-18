@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Reference
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BoundedMorphism
 
 /-!
 # Readings without relations
@@ -17,6 +19,9 @@ environment.
 - **Languages without premises read alike in every relation environment** (`referenceStructure_withRelations`): in two
   environments their structures differ only in their relations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -234,10 +239,10 @@ section Environments
 
 variable {relEnv relEnv' : RelationEnv} {language : LanguageDef}
 
-theorem premisesValid_transfer {sites : Pattern} {initial final : Bindings} {premises : List Premise}
+theorem premisesValid_transfer {mode : Inputs} {sites : Frame} {initial final : Bindings} {premises : List Premise}
     {witnesses : List Witness} {policy : InternalBoundaryPolicy} (none : premises = [])
-    (valid : PremisesValid relEnv language sites initial premises witnesses final policy) :
-    PremisesValid relEnv' language sites initial premises witnesses final policy := by
+    (valid : mode.PremisesValid relEnv language sites initial premises witnesses final policy) :
+    mode.PremisesValid relEnv' language sites initial premises witnesses final policy := by
   subst none
   cases valid with
   | nil => exact .nil _

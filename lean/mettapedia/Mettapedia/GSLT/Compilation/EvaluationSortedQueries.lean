@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationSortedRuns
-import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationSortedRuns
+public import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
 
 /-! # Public reachability for an evaluator with many-sorted strict operands
 
@@ -7,10 +9,13 @@ An ordinary module read is shared by the independent checks at each occurring
 guest result sort. The root sort remains fixed for the user query while the
 active object may switch sorts at every nested strict position.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep Report deriveModule)
 open Mettapedia.Machines.Refocusing (State Context Configuration)

@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondence
-import Mettapedia.GSLT.Compilation.Uniform.EquationRules
-import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondence
+public import Mettapedia.GSLT.Compilation.Uniform.EquationRules
+public import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
 
 /-!
 # Controls: the compiled step on object terms
@@ -19,6 +21,9 @@ typing, its alignment and the empty relation environment.
   the reference step, to an object term of the source's sort.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -28,7 +33,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step StepValid ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step StepValid)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.SortedRewritingControls (base base_sorted growLanguage growLanguage_valid
@@ -93,7 +99,7 @@ theorem atom_not_compiled : ∃ program, clausesOf growLanguage [] = .ok program
       (encode atomSource) w := by
   obtain ⟨program, computed⟩ : ∃ program, clausesOf growLanguage [] = .ok program := ⟨_, rfl⟩
   have valid : StepValid RelationEnv.empty growLanguage atomSource (.rule 0 [("r", .fvar "s")] []) atomTarget :=
-    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff _ growLanguage _).mp (by decide +kernel)
+    (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff _ growLanguage _).mp (by decide +kernel)
   refine ⟨program, computed, checkOpenPatternWellSorted_sound (by decide +kernel), ⟨_, valid⟩,
     fun closing => absurd (closing _ _ valid) (by decide +kernel), ?_⟩
   rintro w ⟨depth, derived⟩
@@ -101,7 +107,10 @@ theorem atom_not_compiled : ∃ program, clausesOf growLanguage [] = .ok program
     DemandRules.closedInstance_of_derivesAt (clausesOf_spec computed).1 depth derived
   simp only [growLanguage, List.mem_singleton] at member
   subst member
-  have found := Mettapedia.OSLF.MeTTaIL.MatchSpec.matchPattern_iff_matchRel.mpr matched
+  have found : initial ∈ matchPattern growRule.left atomSource := by
+    rw [← Mettapedia.GSLT.Compilation.Uniform.StepPremises.captureCompatible_match (rule := growRule)
+      (by decide +kernel)]
+    exact matched
   have one : matchPattern growRule.left atomSource = [[("r", .fvar "s")]] := by decide +kernel
   rw [one, List.mem_singleton] at found
   subst found
@@ -180,7 +189,8 @@ theorem apply_compiled : ∃ program, clausesOf applyLanguage [] = .ok program �
     (type := inferenceSort) (s := applySource) (collectionFree_ofList (by decide +kernel))
     (checkOpenPatternWellSorted_sound (by decide +kernel)) (w := w)
   refine ⟨program, computed, correspondence,
-    (correspondence _).mpr ⟨_, rfl, apply_reference_step, sortedStep_preserves apply_raw_step_sorted⟩⟩
+    (correspondence _).mpr ⟨_, rfl, ?_, sortedStep_preserves apply_raw_step_sorted⟩⟩
+  exact (contextualStep_iff_step RelationEnv.empty applyLanguage applyLanguage_aligned).mp apply_raw_step
 
 /-- **Negative, Soufflé.** An instance with a premise fact that is not known derives nothing: the compiled
 relation of steps is the reference one there too, and the reference takes no step. -/
@@ -195,7 +205,8 @@ theorem unknown_premise_not_compiled : ∃ program, clausesOf applyLanguage [] =
     (clausesOf_spec computed).1
     (type := inferenceSort) (s := unknownSource) (collectionFree_ofList (by decide +kernel))
     (checkOpenPatternWellSorted_sound (by decide +kernel))).mp derived
-  exact unknown_premise_no_reference_step t stepped
+  exact unknown_premise_no_step t
+    ((contextualStep_iff_step RelationEnv.empty applyLanguage applyLanguage_aligned).mpr stepped)
 
 /-- **The splices of the authored steps close, by typing alone.** -/
 theorem authored_splicesClose :

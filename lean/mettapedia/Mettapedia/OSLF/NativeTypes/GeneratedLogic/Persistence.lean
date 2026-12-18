@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Resumption
 
 /-!
 # Decided answers stay decided
@@ -20,6 +22,9 @@ no strategy: the region a term reaches (`ask_settled_of_explored`), a closed reg
 (`ask_settled_of_backward`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
@@ -27,8 +32,9 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.OSLF.Framework.FiniteModels (Signature)
-open Mettapedia.Machines.LevinSearch (Family)
+open Mettapedia.Machines.LevinSearch (Family explain explanations)
 
 /-! ## Rounds extend -/
 
@@ -211,7 +217,7 @@ theorem exploresFrom_persists {formula : Formula 0} {term : Pattern} {rounds mor
     (explored : exploresFrom relEnv language fuel formula term rounds = true) (le : rounds ≤ more) :
     exploresFrom relEnv language fuel formula term more = true := by
   rw [exploresFrom_eq, reachable_eq_iterate] at explored ⊢
-  obtain ⟨tail, same⟩ := iterate_prefix (next := fun state => (stepsAt relEnv language fuel state).map (·.2))
+  obtain ⟨tail, same⟩ := iterate_prefix (next := fun state => (ScopedSearch.steps relEnv language fuel state).map (·.2))
     (start := [term]) le
   rw [← same]
   exact exploresIn_append tail explored

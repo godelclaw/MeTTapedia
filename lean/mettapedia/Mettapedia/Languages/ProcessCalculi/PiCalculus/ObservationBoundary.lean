@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
+module
+
+public import Mettapedia.Languages.ProcessCalculi.PiCalculus.EquationAdequacy
 
 /-!
 # Equation-respecting observations of the authored pi fragment
@@ -12,6 +14,9 @@ is a native predicate of `piCalc`'s static quotient, restriction laws included
 (`atomicNativeType`). In the parallel fragment, testing the bag normal form
 decides it (`parallelAtomicType`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance
@@ -88,7 +93,7 @@ quotient. -/
 def parallelAtomicType (depth : Nat) : EquationPredicate (langGSLT piParallelFragment) :=
   ⟨fun process => AtomicPi depth (normalForm (some "PiNil") process), by
     intro left right equivalent
-    have same := normalForm_eq_of_equationEquiv piParallelBagTheory equivalent
+    have same := normalForm_eq_of_equationEquiv (piParallelBagTheory.asBare rfl) equivalent
     simp only [same]⟩
 
 /-- A fragment step is a step of `piCalc`: the fragment keeps every rule. -/

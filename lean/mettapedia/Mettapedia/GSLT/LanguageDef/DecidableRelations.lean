@@ -1,14 +1,17 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Tables
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Disequality
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Observers
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Composition
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Controls
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Frame
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Snapshots
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Counting
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Core
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Stores
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Tables
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Disequality
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Observers
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Composition
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Controls
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Frame
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Snapshots
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Counting
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Canonical
 
 /-!
 # Complemented relations for GSLT languages
@@ -35,5 +38,9 @@ certified complement, and such relations are decidable there:
 - `Snapshots`: a store at a vantage of a construction base is closed inside the snapshot; its counterexamples persist,
   and its universal verdicts hold in the full world exactly where "that's all" holds at the vantage;
 - `Counting`: the number of occurrences in a closed collection, derived element by element with the language's own
-  disequality; the count zero is non-membership, and a count is complemented by the other counts.
+  disequality. The count zero is non-membership, and a count is complemented by the other counts.
+- `Canonical` transports these fixed-input decisions to the schematic reading on canonical subjects.
+  An explicit pair of labelled abstractions separates the two readings on raw syntax.
 -/
+
+@[expose] public section

@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
-import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
-import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationWireInstallation
+public import Mettapedia.GSLT.Compilation.EvaluationSourcePortTyping
+public import Mettapedia.GSLT.Compilation.EvaluationPreparedMust
+
+@[expose] public section
 
 /-! # Public queries on live stored equation occurrences
 
@@ -13,7 +17,6 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationWirePaths
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
 open Control.AuthoredEvaluation (Machine SourceStep deriveModule)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph (World)
 open EvaluationMachineLowering (load value)
@@ -116,3 +119,5 @@ theorem stored_must_commits {lib src text sort supply pol} (p : Prepared lib src
       input seed reads).symm
 
 end Mettapedia.GSLT.Compilation.EvaluationWirePaths
+
+end

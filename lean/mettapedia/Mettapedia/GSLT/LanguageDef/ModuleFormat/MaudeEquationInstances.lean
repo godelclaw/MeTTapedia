@@ -1,10 +1,15 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudeMatching
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.MaudePreparation
 
 /-! A source valuation produces an actual shared sorted equation instance.
 The equation must be output by the row compiler and belong to the prepared
 language. This constructs matching, substitution and sorting evidence; it
 does not supply equation normalization or conditional-premise decisions. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -47,7 +52,7 @@ theorem unconditional_sorted_instance (base : BasePremiseEvaluator) (prepared : 
   refine ⟨0, OpenSortedEquationInstanceAt.forward (initialBindings := bindings) (finalBindings := bindings)
     declared (readsRaw_of_none raw) ?_ ?_ ?_ ?_
     (keepsPlace_of_binderFree (by rw [left]; exact (encode_firstOrder row.left).binderFree)
-      (by rw [right]; exact (encode_firstOrder row.right).binderFree))⟩
+      (by rw [right]; exact (encode_firstOrder row.right).binderFree) (nullary_of_none raw))⟩
   · rw [left]
     exact matched
   · rw [premises]

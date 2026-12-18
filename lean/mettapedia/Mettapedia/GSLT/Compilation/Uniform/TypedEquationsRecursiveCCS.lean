@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
-import Mettapedia.GSLT.Corpus.CCSRec
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsProcessCalculi
+public import Mettapedia.GSLT.Corpus.CCSRec
+public meta import Mettapedia.GSLT.Corpus.CCSRec
 
 /-!
 # The compiled run modulo the equations: CCS with recursion
@@ -23,6 +26,9 @@ of `Body`.
   `DeclaredCalculiControls`.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -31,7 +37,8 @@ namespace Mettapedia.GSLT.Compilation.Uniform.TypedEquationsRecursiveCCS
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope readsRaw)

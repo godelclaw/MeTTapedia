@@ -1,7 +1,13 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepPresented
 
 /-!
-# Executing the reference relation through presentations, by table
+# Tabulating the fixed-input fragment through presentations
+
+This table asks for the values of fully supplied requests. Its stability
+result is relative to the fixed-input semantics. A schematic caller must
+justify that restriction before interpreting a stable miss as absence.
 
 Through listed presentations a premise may step a child of the same class as the term it belongs to: the
 child `{x, x}` of `{x}`, or the rest of a set written with a copy of a member. Derivations then nest without
@@ -20,6 +26,9 @@ its presentation, its rule and its contractum.
   one round for stability. A certified table is sound (`TableCertified.valid`) and complete up to witnesses
   (`TableCertified.complete`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -70,7 +79,8 @@ def premiseRequests (sites : Pattern) : Bindings → Premise → List Pattern
       else
         match stepEndpoints premise with
         | none => []
-        | some (source, _) => present (applyBindingsScoped sites bindings (stepDepth sites premise) source)
+        | some (source, _) =>
+            (applyBindingsMoved? sites bindings (stepDepth sites premise) source).toList.flatMap present
 
 /-- The children a list of premises asks about, under every bindings the table's listing reaches. -/
 def premisesRequests (table : List Entry) (sites : Pattern) : Bindings → List Premise → List Pattern
@@ -163,12 +173,12 @@ variable {relEnv language present}
 
 /-- A table of valid entries. -/
 def TableValid (table : List Entry) : Prop :=
-  ∀ entry ∈ table, StepValid relEnv language entry.1 entry.2.1 entry.2.2 (.presented present)
+  ∀ entry ∈ table, Fixed.StepValid relEnv language entry.1 entry.2.1 entry.2.2 (.presented present)
 
 theorem tableStepper_sound {table : List Entry} (valid : TableValid (relEnv := relEnv) (language := language)
     (present := present) table) :
     ∀ {source witness target}, (witness, target) ∈ tableStepper table source →
-      StepValid relEnv language source witness target (.presented present) := by
+      Fixed.StepValid relEnv language source witness target (.presented present) := by
   intro source witness target member
   simp only [tableStepper, List.mem_map, List.mem_filter, beq_iff_eq] at member
   obtain ⟨entry, ⟨inside, sameRedex⟩, sameStep⟩ := member
@@ -179,7 +189,7 @@ theorem tableStepper_sound {table : List Entry} (valid : TableValid (relEnv := r
 theorem tableStepsAt_sound {table : List Entry}
     (valid : TableValid (relEnv := relEnv) (language := language) (present := present) table) {redex : Pattern}
     {witness : Witness} {target : Pattern} (member : (witness, target) ∈ tableStepsAt relEnv language present table redex) :
-    StepValid relEnv language redex witness target (.presented present) := by
+    Fixed.StepValid relEnv language redex witness target (.presented present) := by
   simp only [tableStepsAt, List.mem_flatMap, List.mem_range] at member
   obtain ⟨index, _, rest⟩ := member
   split at rest
@@ -229,7 +239,7 @@ theorem tabulate_sound : ∀ (fuel : ℕ) (todo : List Pattern) {table : List En
 
 theorem tabledSteps_sound {fuel : ℕ} {redex target : Pattern} {witness : Witness}
     (member : (witness, target) ∈ tabledSteps relEnv language present fuel redex) :
-    StepValid relEnv language redex witness target (.presented present) :=
+    Fixed.StepValid relEnv language redex witness target (.presented present) :=
   tableStepper_sound (tabulate_sound fuel [redex] fun _ member => absurd member List.not_mem_nil) member
 
 theorem addPresentations_mem : ∀ (more : List Pattern) {accumulated : List Pattern} {redex : Pattern},
@@ -293,20 +303,20 @@ theorem successors_visited {todo : List Pattern} {table : List Entry}
 /-- **A stable table lists, up to its witness, every step whose children it lists.** -/
 theorem premise_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
     (children : ∀ (witness : Witness), sizeOf witness < size → ∀ {redex target : Pattern}, redex ∈ todo →
-      StepValid relEnv language redex witness target (.presented present) →
+      Fixed.StepValid relEnv language redex witness target (.presented present) →
         ∃ witness', (witness', target) ∈ tableStepper table redex) :
     ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
-      PremiseValid relEnv language sites bindings premise witness result (.presented present) → sizeOf witness < size →
+      Fixed.PremiseValid relEnv language sites bindings premise witness result (.presented present) → sizeOf witness < size →
         (∀ child ∈ premiseRequests present sites bindings premise, child ∈ todo) →
           ∃ witness', (witness', result) ∈ presentedPremiseAt relEnv language present (tableStepper table) sites bindings
             premise
   | .forAll collection parameter body, sites, bindings, result, witness, valid, small, asked => by
     cases valid with
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
     | @presentedForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
       simp only [premiseRequests, found, List.mem_flatMap] at asked
       have each : ∀ {elements' : List Pattern} {bodies' : List Witness},
-          ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements' bodies' (.presented present) →
+          Fixed.ForAllValid relEnv language (bodySites sites collection parameter) bindings parameter body elements' bodies' (.presented present) →
           (∀ witness ∈ bodies', sizeOf witness < size) → (∀ element ∈ elements', element ∈ elements) →
           ∃ chosen, List.Forall₂ (fun element choice => ∃ other, (choice, other) ∈
             presentedPremiseAt relEnv language present (tableStepper table) (bodySites sites collection parameter)
@@ -338,51 +348,55 @@ theorem premise_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
       refine ⟨.base result, ?_⟩
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .relationQuery relation arguments, sites, bindings, result, witness, valid, _, _ => by
     cases valid with
     | presentedQuery member =>
       refine ⟨.base result, ?_⟩
       simp only [presentedPremiseAt, isBase, ↓reduceIte, List.mem_map, Prod.mk.injEq]
       exact ⟨_, member, rfl, rfl⟩
-    | presentedStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
+    | presentedStep endpoints _ _ _ _ _ _ => simp [stepEndpoints] at endpoints
   | .congruence source target, sites, bindings, result, witness, valid, small, asked => by
     cases valid with
-    | @presentedStep _ _ _ matched _ _ _ _ _ _ candidate step endpoints redexMember stepped candidateMember matchedMember
-        merged =>
+    | @presentedStep _ _ _ matched _ _ _ _ _ _ _ candidate step endpoints moved redexMember stepped candidateMember
+        matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints] at asked
+      simp only [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Option.bind_eq_bind, Option.bind] at moved
+      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.toList_some,
+        List.flatMap_singleton] at asked
       have stepSmall : sizeOf step < size := by
         simp only [Witness.premiseStep.sizeOf_spec] at small
         omega
       obtain ⟨witness', listed⟩ := children _ stepSmall (asked _ redexMember) stepped
       refine ⟨.premiseStep witness' candidate matched result, ?_⟩
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
   | .scopedStep premise, sites, bindings, result, witness, valid, small, asked => by
     cases valid with
-    | @presentedStep _ _ _ matched _ _ _ _ _ _ candidate step endpoints redexMember stepped candidateMember matchedMember
-        merged =>
+    | @presentedStep _ _ _ matched _ _ _ _ _ _ _ candidate step endpoints moved redexMember stepped candidateMember
+        matchedMember merged =>
       simp only [stepEndpoints, Option.some.injEq, Prod.mk.injEq] at endpoints
       obtain ⟨rfl, rfl⟩ := endpoints
-      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints] at asked
+      simp only [Inputs.request?, Inputs.enter?, Inputs.send, Inputs.level, Option.bind_eq_bind, Option.bind] at moved
+      simp only [premiseRequests, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, moved, Option.toList_some,
+        List.flatMap_singleton] at asked
       have stepSmall : sizeOf step < size := by
         simp only [Witness.premiseStep.sizeOf_spec] at small
         omega
       obtain ⟨witness', listed⟩ := children _ stepSmall (asked _ redexMember) stepped
       refine ⟨.premiseStep witness' candidate matched result, ?_⟩
       simp only [presentedPremiseAt, isBase, Bool.false_eq_true, ↓reduceIte, stepEndpoints, List.mem_flatMap,
-        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
-      exact ⟨_, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
+        List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq, Option.mem_toList]
+      exact ⟨_, moved, _, redexMember, _, listed, _, candidateMember, _, matchedMember, _, merged, rfl, rfl⟩
 
 theorem premises_tabled {table : List Entry} {todo : List Pattern} {size : ℕ}
     (children : ∀ (witness : Witness), sizeOf witness < size → ∀ {redex target : Pattern}, redex ∈ todo →
-      StepValid relEnv language redex witness target (.presented present) →
+      Fixed.StepValid relEnv language redex witness target (.presented present) →
         ∃ witness', (witness', target) ∈ tableStepper table redex) {sites : Pattern} :
     ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
-      PremisesValid relEnv language sites bindings premises witnesses final (.presented present) →
+      Fixed.PremisesValid relEnv language sites bindings premises witnesses final (.presented present) →
       (∀ witness ∈ witnesses, sizeOf witness < size) →
       (∀ child ∈ premisesRequests relEnv language present table sites bindings premises, child ∈ todo) →
         ∃ witnesses', (witnesses', final) ∈
@@ -413,7 +427,7 @@ presentation, rule and contractum. -/
 theorem table_complete {table : List Entry} {todo : List Pattern}
     (stable : Stable relEnv language present todo table = true) :
     ∀ (size : ℕ) (witness : Witness), sizeOf witness < size → ∀ {redex target : Pattern}, redex ∈ todo →
-      StepValid relEnv language redex witness target (.presented present) →
+      Fixed.StepValid relEnv language redex witness target (.presented present) →
         ∃ entry ∈ table, entry.1 = redex ∧ entry.2.1.ruleIndex = witness.ruleIndex ∧ entry.2.2 = target
   | 0, _, small, _, _, _, _ => absurd small (Nat.not_lt_zero _)
   | size + 1, witness, small, redex, target, visited, valid => by
@@ -422,7 +436,7 @@ theorem table_complete {table : List Entry} {todo : List Pattern}
     cases valid with
     | @presentedRule _ _ _ index rule initial final witnesses found matched premises reduct =>
       have children : ∀ (witness : Witness), sizeOf witness < size → ∀ {redex target : Pattern}, redex ∈ todo →
-          StepValid relEnv language redex witness target (.presented present) →
+          Fixed.StepValid relEnv language redex witness target (.presented present) →
             ∃ witness', (witness', target) ∈ tableStepper table redex := by
         intro child childSmall childRedex childTarget childVisited childValid
         obtain ⟨entry, inside, sameRedex, -, sameTarget⟩ :=
@@ -483,7 +497,7 @@ theorem mem_tabulate_first : ∀ (fuel : ℕ) {todo : List Pattern} {table : Lis
 /-- **When tabulating is stable, the tabulated steps at a presentation are all its steps up to witnesses.** -/
 theorem tabledSteps_complete {fuel : ℕ} {redex target : Pattern} {witness : Witness}
     (enough : tabledEnough relEnv language present fuel redex = true)
-    (valid : StepValid relEnv language redex witness target (.presented present)) :
+    (valid : Fixed.StepValid relEnv language redex witness target (.presented present)) :
     ∃ witness', (witness', target) ∈ tabledSteps relEnv language present fuel redex ∧
       witness'.ruleIndex = witness.ruleIndex := by
   obtain ⟨entry, inside, sameRedex, sameRule, sameTarget⟩ :=
@@ -498,7 +512,7 @@ variable (relEnv language present) in
 /-- **A certified table**: every entry checks, and a round over the visited presentations asks about none not visited
 and adds no presentation, rule and contractum. -/
 def TableCertified (todo : List Pattern) (table : List Entry) : Bool :=
-  (table.all fun entry => checkPresentedStep relEnv language present entry.1 entry.2.1 == some entry.2.2) &&
+  (table.all fun entry => checkPresentedStep relEnv language present .literal entry.1 entry.2.1 == some entry.2.2) &&
     RegionStable relEnv language present todo table
 
 /-- **A certified table's entries are valid steps.** -/
@@ -512,7 +526,7 @@ theorem TableCertified.valid {todo : List Pattern} {table : List Entry}
 /-- **A certified table is complete up to witnesses** at the presentations it visits. -/
 theorem TableCertified.complete {todo : List Pattern} {table : List Entry}
     (certified : TableCertified relEnv language present todo table = true) {redex target : Pattern} {witness : Witness}
-    (visited : redex ∈ todo) (valid : StepValid relEnv language redex witness target (.presented present)) :
+    (visited : redex ∈ todo) (valid : Fixed.StepValid relEnv language redex witness target (.presented present)) :
     ∃ entry ∈ table, entry.1 = redex ∧ entry.2.1.ruleIndex = witness.ruleIndex ∧ entry.2.2 = target := by
   simp only [TableCertified, Bool.and_eq_true] at certified
   exact table_complete (stable_of_regionStable certified.2) _ witness (Nat.lt_succ_self _) visited valid

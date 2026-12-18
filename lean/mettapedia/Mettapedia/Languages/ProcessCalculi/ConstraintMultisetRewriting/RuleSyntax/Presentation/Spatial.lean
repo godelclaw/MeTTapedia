@@ -1,8 +1,11 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation.Possibility
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NullsOnTheStep.AbsenceNotCompositional
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Invariance
+public import Mettapedia.OSLF.MeTTaIL.StructuredQueries
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Generated
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.BagCanonicalForms
 
 /-!
 # The spatial type the union of stores generates
@@ -32,11 +35,16 @@ a bag, so `split .hashBag A B` is generated (`split_generated`): **"A beside B"*
   (`spawn_presentation_control`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Presentation
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (LocalReading)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.StructuredQueries (ClosedAt checked reading_on checkedRule_of_queries argument)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (engineBasePremises)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
@@ -94,6 +102,16 @@ theorem isState_storeCode (rows : List Expr) : IsState (storeCode rows) :=
     rw [objectList_rows rows]
     rfl⟩
 
+/-- Store rows carry no binders. Apply the query argument lemma with
+the empty assignment, which acts identically on closed rows. -/
+theorem store_metadata (rows : List Expr) : (storeCode rows).hasCanonicalBinderMetadata := by
+  apply (Pattern.hasCanonicalBinderMetadataList_eq_true_iff _).mpr
+  intro p member
+  obtain ⟨e,_,rfl⟩ := List.mem_map.mp member
+  have result := (argument (seed := []) (sites := .bvar 0) 0 rfl [] _ (binderFree_rowCode e)).2
+    (fun _ m => by cases m)
+  rwa [applyBindings_rowCode] at result
+
 /-! ## In every language of rows and stores without authored equations
 
 The equivalence, the split former and the step of the generated logic at stores depend only on the language's
@@ -127,6 +145,8 @@ reach stores: a step of the language from an arrangement of the rows, to a store
 theorem refStep_storeCode_iff_in (noEquations : L.equations = []) (noAlgebra : L.hasAlgebraDeclarations = false)
     (formersIn : rowFormers ⊆ L.terms) (storeIn : storeFormer ∈ L.terms)
     (profile : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfile L)
+    (queries : checked L)
+    (services : ∀ r ∈ L.rewrites, ∀ n args, Premise.relationQuery n args ∈ r.premises → ClosedAt relEnv n)
     (storesToStores : ∀ {rows : List Expr} {next : Pattern},
       Mettapedia.OSLF.MeTTaIL.ContextualStep.Step (engineBasePremises relEnv) L (storeCode rows) next →
         ∃ others : List Expr, next = storeCode others)
@@ -136,19 +156,22 @@ theorem refStep_storeCode_iff_in (noEquations : L.equations = []) (noAlgebra : L
         Mettapedia.OSLF.MeTTaIL.ContextualStep.Step (engineBasePremises relEnv) L (storeCode arranged)
           (storeCode next) ∧
         ObjectEquivalent relEnv L .syntax (storeCode next) target := by
+  have localReading (rows : List Expr) : LocalReading relEnv L (storeCode rows) :=
+    reading_on queries services (store_metadata rows)
   constructor
   · rintro ⟨-, targetState, redex, contractum, witness, placed, -, valid, -, toTarget, -⟩
     have placed : ObjectEquivalent relEnv L .syntax (storeCode rows) redex := placed
     obtain ⟨arranged, rfl, perm⟩ := storeCode_of_objectEquivalent_in noEquations noAlgebra placed
     have step := (Mettapedia.OSLF.MeTTaIL.ReferenceStep.contextualStep_iff_step relEnv L profile).mpr
-      ⟨witness, valid⟩
+      ⟨witness, (localReading arranged).iff.mpr valid⟩
     obtain ⟨next, rfl⟩ := storesToStores step
     exact ⟨targetState, arranged, next, perm, step, toTarget⟩
   · rintro ⟨targetState, arranged, next, perm, step, toTarget⟩
     obtain ⟨witness, valid⟩ := (Mettapedia.OSLF.MeTTaIL.ReferenceStep.contextualStep_iff_step relEnv L
       profile).mp step
     exact ⟨isState_storeCode rows, targetState, storeCode arranged, storeCode next, witness,
-      objectEquivalent_of_perm_in formersIn storeIn perm, isState_storeCode _, valid, isState_storeCode _, toTarget,
+      objectEquivalent_of_perm_in formersIn storeIn perm, isState_storeCode _,
+      (localReading arranged).iff.mp valid, isState_storeCode _, toTarget,
       rfl⟩
 
 /-- **The union of stores generates the spatial former** in every language whose constructors use a bag. -/
@@ -229,10 +252,14 @@ theorem referenceProfile : Mettapedia.OSLF.MeTTaIL.ReferenceStep.ReferenceProfil
   obtain ⟨r, -, -, index, rfl⟩ := of_mem_rewrites member
   have plain := Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree (rule := namedRewrite R index r) rfl
     (binderFree_besideRest _)
-  show (((true && ([] : List Premise).all _) &&
+  have reads : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture (namedRewrite R index r) = true := by
+    unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture
+    exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsCaptures_of_premiseFree rfl (binderFree_besideRest _)
+  show (((Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture (namedRewrite R index r) &&
+    ([] : List Premise).all _) &&
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper (besideRest (R.consumed r)) [] 0
       (besideRest (R.yielded r))) && Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture (namedRewrite R index r)) = true
-  rw [plain, Bool.and_true]
+  rw [reads, plain, Bool.and_true]
   simp only [List.all_nil, Bool.true_and, besideRest, Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeper,
     extraNotDeeperList_rows]
   split <;> rfl
@@ -243,19 +270,24 @@ theorem refStep_storeCode_iff {rows : List Expr} {target : Pattern} :
     (referenceStructure relEnv (presentWith R rules)).step (storeCode rows) .any target ↔
       IsState target ∧ ∃ r ∈ rules, guardsHold r = true ∧ ∃ rest : List Expr, (R.consumed r ++ rest).Perm rows ∧
         ObjectEquivalent relEnv (presentWith R rules) .syntax (storeCode (R.yielded r ++ rest)) target := by
+  have checkedRules : checked (presentWith R rules) := by
+    refine List.all_eq_true.mpr (fun rule member => ?_)
+    obtain ⟨r, -, -, index, rfl⟩ := of_mem_rewrites member
+    exact checkedRule_of_queries rfl (binderFree_besideRest _) rfl
+  rw [refStep_storeCode_iff_in presentWith_equations presentWith_noAlgebra presentWith_formers
+    presentWith_store referenceProfile checkedRules (by
+      intro rule member n args h
+      obtain ⟨r, -, -, index, rfl⟩ := of_mem_rewrites member
+      cases h) (fun step => by
+      obtain ⟨_, -, -, _, -, rfl⟩ := step_storeCode step
+      exact ⟨_, rfl⟩)]
   constructor
-  · rintro ⟨-, targetState, redex, contractum, witness, placed, -, valid, -, toTarget, -⟩
-    have placed : ObjectEquivalent relEnv (presentWith R rules) .syntax (storeCode rows) redex := placed
-    obtain ⟨arranged, rfl, perm⟩ := storeCode_of_objectEquivalent placed
-    have step := (Mettapedia.OSLF.MeTTaIL.ReferenceStep.contextualStep_iff_step relEnv (presentWith R rules)
-      referenceProfile).mpr ⟨witness, valid⟩
-    obtain ⟨r, member, holds, rest, split, rfl⟩ := step_storeCode step
+  · rintro ⟨targetState, arranged, next, perm, step, toTarget⟩
+    obtain ⟨r, member, holds, rest, split, same⟩ := step_storeCode step
+    obtain rfl := storeCode_injective same
     exact ⟨targetState, r, member, holds, rest, split.trans perm.symm, toTarget⟩
   · rintro ⟨targetState, r, member, holds, rest, split, toTarget⟩
-    obtain ⟨witness, valid⟩ := (Mettapedia.OSLF.MeTTaIL.ReferenceStep.contextualStep_iff_step relEnv
-      (presentWith R rules) referenceProfile).mp (step_prefix member holds rest)
-    exact ⟨isState_storeCode rows, targetState, storeCode (R.consumed r ++ rest), storeCode (R.yielded r ++ rest),
-      witness, objectEquivalent_of_perm split.symm, isState_storeCode _, valid, isState_storeCode _, toTarget, rfl⟩
+    exact ⟨targetState, _, _, split.symm, step_prefix member holds rest, toTarget⟩
 
 /-- **The generated logic's possibility at a store**: some rule whose consumed rows are part of the store leads
 to the store of its yielded rows beside the rest, of the type. -/
@@ -354,9 +386,9 @@ def elevenConf : Conf := ⟨[], {(.sym 11, 0)}⟩
 
 /-- **Absence fires alone**: `spawn` (make `12` where `11` is absent) fires on the empty store. -/
 theorem spawn_fires_alone :
-    ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]})) Examples.emptyConf C' := by
+    ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn]))) Examples.emptyConf C' := by
   refine ⟨_, (program_succ_iff ground Prod.fst _ _ _).mpr ⟨Examples.spawn.body, ⟨[], [], [(.sym 12, 0)]⟩,
-    ⟨Examples.spawn, List.mem_cons_self, rfl⟩, ?_, rfl⟩⟩
+    ⟨Examples.spawn, Program.mem_ofList.mpr List.mem_cons_self, rfl⟩, ?_, rfl⟩⟩
   exact {
     take_distinct := List.nodup_nil
     output_distinct := List.nodup_singleton _
@@ -376,11 +408,11 @@ theorem spawn_fires_alone :
 
 /-- **Absence is refused beside the row `11`**: no firing of `spawn` from the empty store beside `11`. -/
 theorem spawn_refused_beside :
-    ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]}))
+    ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn])))
       (unionOf Examples.emptyConf elevenConf) C' := by
   rintro ⟨C', step⟩
   obtain ⟨_, sel, ⟨r, inRules, rfl⟩, valid, -⟩ := (program_succ_iff ground Prod.fst _ _ _).mp step
-  obtain rfl : r = Examples.spawn := List.mem_singleton.mp inRules
+  obtain rfl : r = Examples.spawn := List.mem_singleton.mp (Program.mem_ofList.mp inRules)
   obtain ⟨σ, solved⟩ := valid.consistent
   have absent := valid.checks (.predicate .none (.sym 11)) List.mem_cons_self σ solved
   exact absent (.sym 11, 0) (by simp [unionOf, Examples.emptyConf, elevenConf]) rfl
@@ -393,7 +425,7 @@ absence check is not a rewrite), steps at the store `{11}`, where the step of th
 theorem spawn_presentation_control :
     (langDiamondUsing relEnv (present [Examples.spawn]) (Examples.everything relEnv _)).1
         (storeOf Prod.fst (unionOf Examples.emptyConf elevenConf)) ∧
-      ¬ ∃ C', Succ (program ground Prod.fst (bodies {r | r ∈ [Examples.spawn]}))
+      ¬ ∃ C', Succ (program ground Prod.fst (bodies (Program.ofList [Examples.spawn])))
         (unionOf Examples.emptyConf elevenConf) C' := by
   refine ⟨?_, spawn_refused_beside⟩
   rw [storeOf_union_eleven]

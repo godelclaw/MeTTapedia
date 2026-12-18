@@ -1,7 +1,44 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySupport
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
-import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTyping
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySupport
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+public import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTyping
+
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySupport
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventorySupport
+public meta import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+import all Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.FiniteWhole
+public meta import Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+import all Mettapedia.GSLT.LanguageDef.CanonicalConstructorSupport
+public meta import Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTyping
+import all Mettapedia.GSLT.LanguageDef.Cost.FiniteStaticTyping
+import all Batteries.Data.List.Basic
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.Substring
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.String.Pattern.Pred
+import all Init.Data.String.ToSlice
+import all Init.Data.String.Subslice
+import all Init.Data.String.FindPos
+import all Init.Data.Char.Basic
+import all Init.Data.ByteArray.Basic
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Array.Lex.Basic
+import all Init.Data.UInt.Basic
+import all Init.Data.String.Compare
+import all Init.Data.String.OrderInstances
+import all Init.Data.Repr
+import all Init.Control.Except
+@[expose] public section
 
 /-!
 # Executable contextual sections for the rho declaration inventory
@@ -135,7 +172,12 @@ theorem derivedInstance_canonicalize_eq (inventory : CanonicalInventory language
     {source target : Pattern}
     (derived : DerivedInstance language source target) :
     Canonical.canonicalize source = Canonical.canonicalize target := by
-  cases derived with
+  have bare : ∀ {r k a}, AlgebraRule language r k a → r.collectionRepresentation = .bare := by
+    intro r k a declared
+    obtain ⟨_, params⟩ := declared.selfSorted
+    rw [inventory.collection_parameter_row declared.authored params]
+    rfl
+  cases source, target, derived using DerivedInstance.casesBare bare with
   | bagPerm _ _ permutation =>
       exact canonicalize_bag_perm permutation
   | setPerm declaration typed _ =>
@@ -205,7 +247,7 @@ theorem equationContextStep_canonicalize_eq (inventory : CanonicalInventory lang
         rhoReflectivePresentation context representatives
       simpa only [derivedCanonicalize_eq] using contextual
 
-private theorem canonicalize_metadata {pattern : Pattern}
+theorem canonicalize_metadata {pattern : Pattern}
     (metadata : pattern.hasCanonicalBinderMetadata = true) :
     (Canonical.canonicalize pattern).hasCanonicalBinderMetadata = true := by
   simpa only [canonicalizeByAt_const, canonicalizeBy_patternCode, derivedCanonicalize_eq] using
@@ -401,3 +443,5 @@ theorem raw_collection_type_boundary :
 
 end Controls
 end Mettapedia.Languages.ProcessCalculi.RhoCalculus.CanonicalInventory
+
+end

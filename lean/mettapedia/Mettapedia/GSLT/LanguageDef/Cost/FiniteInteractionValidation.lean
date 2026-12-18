@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
-import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
+module
+
+public import Mettapedia.GSLT.LanguageDef.Cost.FiniteInteraction
+public import Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate
 
 /-!
 # Validation of the finite selected-cut Cost language
@@ -13,6 +15,9 @@ The result validates the selected operational fragment.  It does not install
 the source's static equations or reflective rule annotations, prove coverage
 of its other rules, or supply a canonical section for another Cost iteration.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -227,8 +232,8 @@ theorem costWholeRedexRewrite_certificate (profile : ContinuationDecorationProfi
       profile.costWholeRedexTarget.isWellScoped && true) = true
     rw [left, right]
     rfl
-  fvarsAvoidConstructors := by
-    intro name member
+  unboundAvoidConstructors := by
+    intro name member _
     apply generatedName_not_constructor profile name
     apply fvars_generated profile name
     simpa only [costWholeRedexRewrite, List.flatMap_nil, List.append_nil] using member
@@ -238,7 +243,7 @@ theorem costWholeRedexRewrite_certificate (profile : ContinuationDecorationProfi
     apply Or.inl
     apply binders_generated profile name
     simpa only [costWholeRedexRewrite, List.flatMap_nil, List.append_nil] using member
-  contextAvoidsConstructors := fun entry member =>
+  unusedAvoidConstructors := fun entry member _ =>
     generatedName_not_constructor profile entry.1 (contextName_generated profile entry member)
   rightBound := by
     intro name member

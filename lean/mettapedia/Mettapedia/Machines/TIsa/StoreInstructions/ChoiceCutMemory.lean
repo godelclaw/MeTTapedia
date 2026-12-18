@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceSegment
-import Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer
-import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceSegment
+public import Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer
+public import Mettapedia.Machines.TIsa.StoreInstructions.PackedOccurrences
 
 /-!
 # Word layout of a scoped cut
@@ -10,6 +12,9 @@ The operand record contains the retained depth and two independently
 computed physical bounds. The instruction takes their maximum; it
 does not reclaim memory merely because its logical choice was pruned.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -29,6 +34,14 @@ def Aside (a : WordRegion.Region n) (b : WordRegion.Region m) : Prop :=
 
 theorem Aside.words {a : WordRegion.Region n} {b : WordRegion.Region m} (disjoint : Aside a b)
     (i : Fin n) (j : Fin m) : address a i ≠ address b j := by
+  have iLt := i.isLt
+  have jLt := j.isLt
+  unfold address WordRegion.offset
+  rcases disjoint with first | second <;> omega
+
+/-- A word of the second bank shares no byte with a word of the first. -/
+theorem Aside.apart {a : WordRegion.Region n} {b : WordRegion.Region m} (disjoint : Aside a b)
+    (i : Fin n) (j : Fin m) : address b j + 8 ≤ address a i ∨ address a i + 8 ≤ address b j := by
   have iLt := i.isLt
   have jLt := j.isLt
   unfold address WordRegion.offset

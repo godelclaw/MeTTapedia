@@ -1,10 +1,13 @@
-import Mettapedia.Algebra.HyperstructureQuantale
-import Mettapedia.GSLT.Core.RelationPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
-import Mettapedia.OSLF.MeTTaIL.ContextualStep
-import Mathlib.Data.List.Range
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.Algebra.HyperstructureQuantale
+public import Mettapedia.GSLT.Core.RelationPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.UpstreamTheoryQuotation
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.Portable
+public import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import Mettapedia.OSLF.MeTTaIL.UnaryNumerals
+public import Mathlib.Data.List.Range
+public import Std.Data.String.ToNat
 
 /-!+# Finite multivalued operations as occurrence-preserving modules
 
@@ -20,6 +23,9 @@ transport use the established canonical module envelope and presentation
 codec; no equivalence with another `.module` grammar or external runtime is
 asserted by these constructions.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -271,24 +277,31 @@ theorem numeral_valid (context : String) (value : Nat) :
   induction value with
   | zero => rfl
   | succ value ih =>
-    simpa [LanguageDef.validatePatternConstructors, numeral, Pattern.constructorRefs,
-      Pattern.constructorRefsList, signature, ofCore, LanguageDef.ofCore,
-      LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith] using ih
+    unfold LanguageDef.validatePatternConstructors at ih ⊢
+    rw [numeral, Pattern.constructorRefs_apply_singleton, List.flatMap_cons, ih]
+    rfl
 
 theorem row_validates (table : Table n) (index : Nat) (row : Row n) :
     LanguageDef.validateRewrite (language table) (rowRule index row) = [] := by
   have requestValid (context : String) :
       LanguageDef.validatePatternConstructors context signature.terms
         (request row.left row.right) = [] := by
-    simpa [LanguageDef.validatePatternConstructors, request, Pattern.constructorRefs,
-      Pattern.constructorRefsList, signature, ofCore, LanguageDef.ofCore,
-      LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith] using
-      congrArg₂ List.append (numeral_valid context row.left.val) (numeral_valid context row.right.val)
+    have refs : (request row.left row.right).constructorRefs =
+        ("Request",2) :: ((numeral row.left.val).constructorRefs ++ (numeral row.right.val).constructorRefs) := by
+      change ("Request",2) :: ((numeral row.left.val).constructorRefs ++
+        ((numeral row.right.val).constructorRefs ++ [])) = _
+      rw [List.append_nil]
+    have left := numeral_valid context row.left.val
+    have right := numeral_valid context row.right.val
+    unfold LanguageDef.validatePatternConstructors at left right ⊢
+    rw [refs, List.flatMap_cons, List.flatMap_append, left, right]
+    rfl
   have returnedValid (context : String) :
       LanguageDef.validatePatternConstructors context signature.terms (returned row.result) = [] := by
-    simpa [LanguageDef.validatePatternConstructors, returned, Pattern.constructorRefs,
-      Pattern.constructorRefsList, signature, ofCore, LanguageDef.ofCore,
-      LanguageDef.resolveNullaryPatterns, LanguageDef.resolveNullaryWith] using numeral_valid context row.result.val
+    have value := numeral_valid context row.result.val
+    unfold LanguageDef.validatePatternConstructors at value ⊢
+    rw [returned, Pattern.constructorRefs_apply_singleton, List.flatMap_cons, value]
+    rfl
   simp only [LanguageDef.validateRewrite, rowRule, language, List.flatMap_nil,
     List.nil_append, List.append_nil, requestValid, returnedValid]
   simp [LanguageDef.validateRulePatterns, request, returned,

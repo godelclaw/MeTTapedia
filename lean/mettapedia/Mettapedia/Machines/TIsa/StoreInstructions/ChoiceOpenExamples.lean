@@ -1,8 +1,13 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutExamples
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenTIsa
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenX86
+module
+
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutExamples
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenTIsa
+public import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceOpenX86
 
 /-! Real opening instructions with a pinned frame above the cut. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -15,7 +20,7 @@ def afterCut := cut (sample true) 1
 theorem site : OpenSite layout afterCut :=
   ⟨by decide +kernel, by decide +kernel, Or.inl (by decide)⟩
 
-private def prepareOpen (cutState : WordExecution.State) : WordExecution.State :=
+def prepareOpen (cutState : WordExecution.State) : WordExecution.State :=
   { cutState with
     registers := fun r =>
       if r = 2 then handles.pointer else if r = 3 then arena.pointer else
@@ -32,7 +37,7 @@ def cutState : WordExecution.State :=
 
 theorem open_ready : TIsa.OpenReady site 99 (prepareOpen cutState) := by
   refine ⟨rfl, rfl, rfl, ?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl⟩
-  all_goals exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
+  all_goals exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 theorem open_resident : Represents (TIsa.read (prepareOpen cutState)) layout codec afterCut := by
   obtain ⟨previous, ran, _, stores⟩ := TIsa.cut_exact layout (sample true) (sample_valid true) 1
@@ -42,14 +47,14 @@ theorem open_resident : Represents (TIsa.read (prepareOpen cutState)) layout cod
   rw [ran]
   exact stores
 
-private def runOpened : Option (Option Word × Option Word × Option Word × Option Word × Option Word) := do
+def runOpened : Option (Option Word × Option Word × Option Word × Option Word × Option Word) := do
   match WordExecution.execute (machine true) TIsa.program with
   | .returned .. => none
   | .continuing after =>
     match WordExecution.execute (prepareOpen after) (TIsa.openProgram site) with
     | .returned .. => none
     | .continuing next =>
-      some (next.memory 4096, next.memory 4104, next.memory 12296, next.memory 16424, next.memory 16432)
+      some (next.word 4096, next.word 4104, next.word 12296, next.word 16424, next.word 16432)
 
 theorem opening_after_cut_writes_a_safe_slot :
     runOpened = some (some 2, some 7, some 6, some 22, some 99) := by decide +kernel

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationScopedContraction
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
 
 /-! # Closed objects for evaluation over unary binding signatures
 
@@ -8,11 +10,14 @@ a unary abstraction parameter is represented by an unnamed lambda. A
 well-sorted reference reduct remains a closed object through ordinary
 rule-typing and subject reduction. Its body may mention its binder.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace BindingExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine)

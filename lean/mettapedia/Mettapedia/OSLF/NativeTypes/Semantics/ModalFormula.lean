@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPoints
-import Mettapedia.Logic.ModalQuantaleSemantics
-import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
+module
+
+public import Mettapedia.OSLF.NativeTypes.Semantics.ObservedFixedPoints
+public import Mettapedia.Logic.ModalQuantaleSemantics
+public import Mettapedia.GSLT.LanguageDef.CertificateGSLTMuCalculusBoundary
 
 /-!
 # Existing modal fixed-point formulas over operational spans
@@ -11,6 +13,9 @@ box as OSLF's right adjoint. The forward universal box remains a different
 observation. Complete endpoint lifting transports all positive fixed-point
 formulas, including nested least/greatest fixed points.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -89,6 +94,20 @@ def CoversFormula (observation : SpanMap A B) : {n : Nat} → Formula Traversal 
       CoversFormula observation left ∧ CoversFormula observation right
   | _, .diamond direction inner | _, .box direction inner =>
       CoversDirection observation direction ∧ CoversFormula observation inner
+
+/-- Observations lifting both endpoints cover every traversal in a formula. -/
+theorem CoversFormula.of_lifts {observation : SpanMap A B}
+    (outgoing : observation.SourceLifts) (incoming : observation.TargetLifts)
+    {n : Nat} (formula : Formula Traversal n) : CoversFormula observation formula := by
+  induction formula with
+  | tt | ff | var _ => trivial
+  | neg _ ih | mu _ ih | nu _ ih => exact ih
+  | conj _ _ l r | disj _ _ l r => exact ⟨l, r⟩
+  | diamond d _ ih | box d _ ih =>
+    refine ⟨?_, ih⟩
+    cases d with
+    | future => exact outgoing
+    | past => exact incoming
 
 theorem transition_lifted (observation : SpanMap A B)
     (source : X) (direction : Traversal) (covered : CoversDirection observation direction) {target : Y}

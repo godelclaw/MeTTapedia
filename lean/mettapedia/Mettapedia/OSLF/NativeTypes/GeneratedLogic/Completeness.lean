@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 
 /-!
 # The front door is complete on finite regions
@@ -16,6 +18,9 @@ state's steps completely. Then:
   never open (`ask_decides`). With `ask_proved` and `ask_refuted`, the answer is the truth.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
@@ -23,6 +28,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open Mettapedia.GSLT.Compilation.Correctness
 
 /-! ## Adding new terms -/
 
@@ -70,7 +76,7 @@ variable {relEnv : RelationEnv} {language : LanguageDef} {fuel : ℕ}
 
 /-- What a term adds to a region: its listed successors when it is a state, and its parts. -/
 abbrev nextTerms (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (state : Pattern) : List Pattern :=
-  (if isStateBool state then (stepsAt relEnv language fuel state).map (·.2) else []) ++ shapeParts state
+  (if isStateBool state then (ScopedSearch.steps relEnv language fuel state).map (·.2) else []) ++ shapeParts state
 
 theorem grow_succ (term : Pattern) (rounds : ℕ) :
     grow relEnv language fuel term (rounds + 1) =
@@ -90,7 +96,7 @@ structure Closure (relEnv : RelationEnv) (language : LanguageDef) (fuel : ℕ) (
     (closure : List Pattern) : Prop where
   start : term ∈ closure
   closed : ∀ state ∈ closure, ∀ other ∈ nextTerms relEnv language fuel state, other ∈ closure
-  listed : ∀ state ∈ closure, isStateBool state = true → enough relEnv language fuel state = true
+  listed : ∀ state ∈ closure, isStateBool state = true → ScopedSearch.completeAt relEnv language fuel state = true
 
 variable {term : Pattern} {closure : List Pattern}
 

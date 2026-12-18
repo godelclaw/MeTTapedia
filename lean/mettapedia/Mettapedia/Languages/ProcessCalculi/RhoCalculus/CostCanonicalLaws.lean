@@ -1,11 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.CostRegionTree
-import Mettapedia.GSLT.LanguageDef.CostRegionNormalization
-import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.EquationSubstitution
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
-import Mettapedia.OSLF.MeTTaIL.MatchSpec
+module
+
+public import Mettapedia.GSLT.LanguageDef.CostRegionTree
+public import Mettapedia.GSLT.LanguageDef.CostRegionNormalization
+public import Mettapedia.GSLT.LanguageDef.CostElaborationTransport
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostFillDeterminism
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.EquationSubstitution
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.LanguageDefContinuedInteraction
+public import Mettapedia.OSLF.MeTTaIL.MatchSpec
 
 /-!
 # Exact Cost canonical laws for pure rho
@@ -17,6 +19,9 @@ properties are kept separate from the remaining contextual open-section
 laws: finite candidate uniqueness is a decidable sufficient criterion, while
 normalization soundness is stated through the authored equation relation.
 -/
+
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.CostCanonicalLaws
 
@@ -47,7 +52,7 @@ private theorem rhoCIGSLT_reflectionProfile_eq :
     rhoCIGSLT.reflection.1 = rhoReflectionProfile := by
   rfl
 
-private theorem rhoReflectivePresentation_mem_source :
+theorem rhoReflectivePresentation_mem_source :
     rhoReflectivePresentation.toReflectivePresentationDecl ∈
       rhoCIGSLT.reflection.1.presentations := by
   rw [rhoCIGSLT_reflectionProfile_eq]
@@ -2346,7 +2351,7 @@ private theorem rho_sourceBareRule_eq_parallel
 
 /-- The generated result sort determines the colour of a declared parallel
 algebra. This computation is used only with the declaration evidence below. -/
-private def rhoCostAlgebraColor (rule : GrammarRule) : CostStaticColor :=
+def rhoCostAlgebraColor (rule : GrammarRule) : CostStaticColor :=
   if rule.category = costBaseSortName "Proc" then .base else .wrapped
 
 /-- Generated collection metadata retains rho's bag algebra and transports
@@ -2549,18 +2554,24 @@ theorem rho_costDerivedGenerator_canonicalize_eq
       exact absurd (EquationSemantics.usesCollection_eq_true_of_collectionTypedAt member receipt.erase)
         (by rw [rho_costWholeLanguage_usesCollection_hashSet]; decide)
   | flatten rule kind algebra pre inner post algebraRule _ _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, _⟩ := rho_costAlgebraRule_shape algebraRule
       simpa only [rhoCostDerivedGeneratorColor, rho_costParallelCollection] using
         canonicalize_parallel_flatten_middle
           (costStaticReflectivePresentationDecl rhoCIGSLT (rhoCostAlgebraColor rule)
             rhoReflectivePresentation.toReflectivePresentationDecl) pre inner post
   | singleton rule kind algebra element algebraRule _ _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, _⟩ := rho_costAlgebraRule_shape algebraRule
       simpa only [rhoCostDerivedGeneratorColor, rho_costParallelCollection] using
         canonicalize_parallel_singleton
           (costStaticReflectivePresentationDecl rhoCIGSLT (rhoCostAlgebraColor rule)
             rhoReflectivePresentation.toReflectivePresentationDecl) _
   | unitElim rule kind algebra unit pre post algebraRule unitEq _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, unitShape⟩ := rho_costAlgebraRule_shape algebraRule
       have unitEquality := Option.some.inj (unitEq.symm.trans unitShape)
       subst unit
@@ -2569,6 +2580,8 @@ theorem rho_costDerivedGenerator_canonicalize_eq
           (costStaticReflectivePresentationDecl rhoCIGSLT (rhoCostAlgebraColor rule)
             rhoReflectivePresentation.toReflectivePresentationDecl) pre post
   | emptyUnit rule kind algebra unit algebraRule unitEq _ =>
+      simp only [EquationSemantics.collectionValue_bare
+        (EquationSemantics.algebra_bare_of_check (by decide +kernel) algebraRule)]
       obtain ⟨rfl, unitShape⟩ := rho_costAlgebraRule_shape algebraRule
       have unitEquality := Option.some.inj (unitEq.symm.trans unitShape)
       subst unit

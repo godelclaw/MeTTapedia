@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
-import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
-import Mettapedia.GSLT.Corpus.CollectionPetri
-import Mettapedia.GSLT.Corpus.FullLambda
-import Mettapedia.GSLT.Corpus.Rho
+module
+
+public import Mettapedia.GSLT.Compilation.Uniform.TypedCorrespondenceControls
+public import Mettapedia.GSLT.Compilation.Uniform.WellFormedCheck
+public import Mettapedia.GSLT.Corpus.CollectionPetri
+public import Mettapedia.GSLT.Corpus.FullLambda
+public import Mettapedia.GSLT.Corpus.Rho
+public meta import Mettapedia.GSLT.Corpus.Rho
+public import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
+public meta import Mettapedia.GSLT.LanguageDef.SortedStepModuleControls
 
 /-!
 # The compiled step on object terms of authored modules, typed by inference
@@ -35,6 +40,9 @@ every sort reaches `Comm` but not `ParCong`. A step relation lives at a sort, an
 types its redexes: `TypedCorrespondenceProcessCalculi` reads ρ, π and CCS there.
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 set_option maxRecDepth 16384
 
@@ -44,7 +52,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel)
 open Mettapedia.OSLF.MeTTaIL.Engine
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step ReferenceProfile contextualStep_iff_step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ReferenceProfile contextualStep_iff_step captureSites premiseStepDepth?)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope)
@@ -169,7 +178,7 @@ theorem petri_fires : ∃ program, clausesOf petri [] = .ok program ∧
     checkOpenPatternWellSorted_sound (by decide +kernel)
   refine ⟨program, computed, (compiled nil_mem_collectionFreeContexts_empty object _).mpr ⟨_, rfl, ?_, ?_⟩⟩
   · exact ⟨.rule 0 [("rest", .collection .hashBag [] none)] [],
-      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.checkStep_eq_some_iff RelationEnv.empty petri _).mp
+      (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.checkStep_eq_some_iff RelationEnv.empty petri _).mp
         (by decide +kernel)⟩
   · exact checkOpenPatternWellSorted_sound (by decide +kernel)
 
@@ -198,8 +207,8 @@ def premiseBinders (language : LanguageDef) (rule : RewriteRule) (type : TypeExp
   | .congruence (.fvar key) _ => ruleScope language rule type key
   | _ => []
 
-/-- **Every rule is match-sorted** at `Term`, its premise typed under the binders of its source: none for the
-congruences of an application, the bound term for the one under `Lam`. -/
+/-- **Every rule is match-sorted** at `Term`, its premise typed under the binders of its source, as many as the
+depth at which it steps: none for the congruences of an application, the bound term for the one under `Lam`. -/
 theorem fullLambda_matchSorted : ∀ rule ∈ fullLambda.rewrites,
     MatchSorted [] fullLambda FreeTypeContext.empty (collectionFreeContexts FreeTypeContext.empty) rule
       (ruleScope fullLambda rule termSort) termSort := by
@@ -208,7 +217,9 @@ theorem fullLambda_matchSorted : ∀ rule ∈ fullLambda.rewrites,
       (∀ premise ∈ rule.premises,
         checkPremiseTyping fullLambda [] (ruleScope fullLambda rule termSort) (premiseContext rule)
             (premiseBinders fullLambda rule termSort premise) termSort premise = true ∧
-          ∀ binder ∈ premiseBinders fullLambda rule termSort premise, isCollectionType binder = false) ∧
+          (∀ binder ∈ premiseBinders fullLambda rule termSort premise, isCollectionType binder = false) ∧
+          (premiseStepDepth? (captureSites rule) premise).all
+            ((premiseBinders fullLambda rule termSort premise).length == ·) = true) ∧
       ((instanceContext rule).map Prod.fst).Nodup ∧ restNames rule.right = [] := by
     decide +kernel
   have flows : ∀ rule ∈ fullLambda.rewrites,
@@ -223,7 +234,8 @@ theorem fullLambda_matchSorted : ∀ rule ∈ fullLambda.rewrites,
     { typed := ruleTyping_of_check checked
       premisesTyped := fun premise inside => ⟨premiseBinders fullLambda rule termSort premise,
         premiseTyping_of_check (premises premise inside).1,
-        collectionFreeContexts_append (premises premise inside).2⟩
+        collectionFreeContexts_append (premises premise inside).2.1,
+        atStepDepth_of_check (premises premise inside).2.2⟩
       distinct := distinct
       flows := flows rule member
       declaredBound := bound rule member

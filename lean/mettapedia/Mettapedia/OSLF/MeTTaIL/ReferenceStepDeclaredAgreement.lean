@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
+module
+
+public import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-!
 # Declared equations, with and without premises, read alike by both relations
@@ -12,6 +14,9 @@ So on a language whose raw equations are aligned and whose declared equations ha
 captures (`EquationsReadAlike`), the authored instances are the canonical ones (`authoredEquation_iff_readAlike`), and
 the reference relation modulo equations is the canonical one (`stepModuloEquations_iff_readAlike`).
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -135,7 +140,7 @@ theorem equationStep_iff_readAlike (profile : ReferenceProfile language) (equati
 /-- **On equations read alike, equivalence is the canonical equivalence.** -/
 theorem equivalent_iff_readAlike (profile : ReferenceProfile language) (equations : EquationsReadAlike language)
     {source target : Pattern} :
-    EquationEquiv (engineBasePremises relEnv) language source target ↔ Equivalent relEnv language source target :=
+    EquationEquiv (engineBasePremises relEnv) language source target ↔ OnePass.Equivalent relEnv language source target :=
   ⟨fun equivalent =>
       Relation.EqvGen.mono (fun _ _ step => (equationStep_iff_readAlike profile equations).mp step) _ _ equivalent,
     fun equivalent =>
@@ -146,7 +151,7 @@ one**, declared equations with premises included. -/
 theorem stepModuloEquations_iff_readAlike (profile : ReferenceProfile language)
     (equations : EquationsReadAlike language) {source target : Pattern} :
     StepModuloEquations (engineBasePremises relEnv) language source target ↔
-      StepModulo relEnv language source target := by
+      OnePass.StepModulo relEnv language source target := by
   constructor
   · rintro ⟨redex, contractum, before, step, after⟩
     exact ⟨redex, contractum, (equivalent_iff_readAlike profile equations).mp before,

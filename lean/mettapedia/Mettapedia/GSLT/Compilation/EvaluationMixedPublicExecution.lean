@@ -1,22 +1,31 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardExecution
-import Mettapedia.GSLT.Compilation.EvaluationMixedPorts
-import Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardExecution
+public import Mettapedia.GSLT.Compilation.EvaluationMixedPorts
+public import Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
 
 /-! # Authored evaluation declarations and the public directional output
 
 An ordinary evaluation strategy carries the caller's term and its guest
 sort into the emitted evaluator. The reference observation here is a path
-from that loaded term to a final value in the generated state space.
+from that loaded term to a final value in the generated state space under
+`ReferenceStep.Fixed.Step` (matching `DeclaredRewriteRules.reach_exact`); when
+`mixedRunCheck` also holds, `TermOutput.value_query_schematic` in
+`EvaluationMixedPublicRuns` upgrades this to schematic `ReferenceStep.Step`.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
-open Syntax ReferenceStep
+open Syntax
+open ReferenceStep.Fixed (Step)
 open Control.AuthoredEvaluation (Machine deriveModule deriveModule_iff)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)
 open LanguageDef.WellSorted (FreeTypeContext OpenPatternWellSorted)
 open Uniform.DeclaredRewriteRules (compileAt? reach_exact)
-open private quiet_emit from Mettapedia.GSLT.Compilation.EvaluationPreparationCoverage
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SortedExecution (quiet_emit)
 
 /-- Only the original module and evaluation declaration are read by this
 admission check. No candidate evaluator is emitted or compiled. -/

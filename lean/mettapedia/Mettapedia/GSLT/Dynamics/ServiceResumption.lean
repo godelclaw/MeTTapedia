@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualDependentSequencing
+module
+
+public import Mettapedia.TypeTheory.ContextualDependentSequencing
 
 /-!
 # Request-indexed resumptions of contextual effect programs
@@ -16,6 +18,8 @@ intents. No second state/choice evaluator is introduced. Declines may be
 represented by consumer-chosen reply or answer sums; they are not silently
 converted to empty result lists.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -242,7 +246,7 @@ def runWorlds (invoke : (input : Request) → Reply input)
   simp only [runWorldsAt, lower, Mettapedia.TypeTheory.ContextualDependentSequencing.runWorldsAt_map,
     List.map_map, Function.comp_def, Result.ofWorld, Result.prepend,
     Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
-    ContextualWorldSequencing.WorldResult.mapAnswer, List.cons_append, List.nil_append]
+    List.cons_append, List.nil_append]
 
 /-- Exact ordered sequencing, including both chronological traces. Each
 continuation starts at its own prefix's private state and branch history. -/
@@ -313,8 +317,7 @@ theorem runWorldsAt_embed (invoke : (input : Request) → Reply input)
   simp only [runWorldsAt, lower_embed,
     Mettapedia.TypeTheory.ContextualDependentSequencing.runWorldsAt_map,
     List.map_map, Function.comp_def, Result.ofWorld,
-    Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer,
-    ContextualWorldSequencing.WorldResult.mapAnswer]
+    Mettapedia.TypeTheory.ContextualDependentSequencing.WorldResult.mapAnswer]
 
 theorem runWorldsAt_embed_worlds (invoke : (input : Request) → Reply input)
     (program : Program State Answer Intent) (state : State) (branch : BranchTrace) :

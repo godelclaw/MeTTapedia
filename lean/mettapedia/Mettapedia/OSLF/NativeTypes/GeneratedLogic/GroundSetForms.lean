@@ -1,6 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+module
 
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.GroundSetReadings
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
+import all Mettapedia.OSLF.NativeTypes.GeneratedLogic.Search
 /-!
 # Canonical forms for ground set languages, read with either
 
@@ -17,6 +20,9 @@ with canonical forms whose regions list each set's steps at presentations with s
 - **For the front door** (`forms`). On the pool from `{A}` it proves that some run reaches `{B}` and refutes that
   every run does, as the language's semantics has it.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -132,7 +138,7 @@ theorem coherent (lang : GroundSetLanguage language carrier sort) (fuel : ℕ) :
     (distinct.filter _) (copies := copies) fun value member => (List.mem_filter.mp member).1
   have shown := mem_setPresentations (copies := copies) List.filter_sublist
   refine ⟨(.rule index [(rest, set copied)] [], set (gives.map token ++ copied)),
-    mem_listedAt.mpr ⟨_, shown, mem_stepsAt_of_enough (enoughAt_iff.mp complete _ shown) fired⟩,
+    mem_listedAt.mpr ⟨_, shown, BagForms.listed (enoughAt_iff.mp complete _ shown) fired⟩,
     fun label => by cases label <;> rfl, ?_⟩
   apply sortBags_set_congr
   · intro value member

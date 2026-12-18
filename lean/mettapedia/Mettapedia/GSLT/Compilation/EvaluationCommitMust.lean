@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationCompiledMust
-import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationCompiledMust
+public import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
 
 /-! # Universal eventual values on visible firings of the installed Transform program
 
@@ -8,6 +10,9 @@ row; internal work may still be enabled. An infinite observation follows
 one actual firing run with infinitely many commits. The initial row and
 the last row of a finite run both count.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationCommitMust
 open FiniteTemporalEnds (Execution)
@@ -129,7 +134,7 @@ theorem equationFree (out : DerivedEvaluator.Output) (env : RelationEnv) (provid
     (∀ w, MaximalCommitExecutions.Physical (Uniform.DemandRules.premiseRelations env out.entry.language.eraseBinderMetadata)
       out.target.clauses moves initial (placeRow bound (.base out.code.sort) start) w →
       Hits (fun row => ∃ u, row = placeRow bound (.base out.code.sort) u ∧ hit u) w) ↔
-      Inevitable (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step env out.entry.language.eraseBinderMetadata) hit start :=
+      Inevitable (Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed.Step env out.entry.language.eraseBinderMetadata) hit start :=
   (committed_iff _ _ _ out.moded initial reads (CommittedStopping.initialized ..) _).trans
     (DerivedEvaluator.equationFree_must out env provider free bound legal hit typed)
 

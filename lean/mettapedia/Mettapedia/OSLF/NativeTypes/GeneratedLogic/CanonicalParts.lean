@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalRegions
 
 /-!
 # Splits at the front door, for languages with canonical forms
@@ -22,6 +24,9 @@ must also hold the parts of its collections. This works through one more contrac
 - **Equation-free languages** list the cuts of a collection (`identityParts`): with no equations, the splits of
   `{a₁, …, aₙ}` are its ways of being written `left ++ right`.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -359,7 +364,7 @@ def partsRegionMorphism (canonical : Canonical relEnv language canon domain read
       (canonicalPartsStructure relEnv language canon domain reading) where
   toStepMorphism :=
     let regionSide := regionMorphism canonical coherent (partsRegion_parts closed).1
-    ⟨regionSide.map, regionSide.step, regionSide.stepBack, regionSide.sameIff, regionSide.namedIff⟩
+    StepMorphism.mk regionSide.map regionSide.step regionSide.stepBack regionSide.sameIff regionSide.namedIff
   split := by
     intro element kind first second listed
     change ((listing.splits region[element] kind).any fun pair => pair.1 == region[first] && pair.2 == region[second])

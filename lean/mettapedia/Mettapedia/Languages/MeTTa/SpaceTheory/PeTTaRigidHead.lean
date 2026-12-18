@@ -1,6 +1,8 @@
-import Mettapedia.Languages.MeTTa.PeTTa.Eval
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
-import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
+module
+
+public import Mettapedia.Languages.MeTTa.PeTTa.Eval
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingPatternDecides
+public import Mettapedia.Languages.MeTTa.PeTTa.UnifyingTransform
 
 /-!
 # Compiling rigid tests for PeTTa heads
@@ -9,6 +11,8 @@ Compile ordinary constructor structure and written symbols once per equation.
 Surviving hits use the exact matcher, including the list view and repeated
 variables. Selection preserves the ordered list of entered bodies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -246,6 +250,88 @@ theorem rejected_arguments_clash {bindings : Subst} {patterns values : List Atom
       rw [rejected] at admitted
       cases admitted
 
+/-- Inspect an argument in the activation that owns its syntax. Only a
+variable consults the substitution. A value obtained there is already in
+the caller's coordinates, so it must not be renamed a second time. -/
+def probeInFrame (bindings : Subst) (owner : Nat) : RigidShape → Atom → Bool
+  | shape, .var x => mayAdmit shape (resolve bindings (.var (freshName owner x)))
+  | .tuple shapes, .expression values => fields shapes values
+  | shape, value => mayAdmit shape value
+where
+  fields : List RigidShape → List Atom → Bool
+    | [], [] => true
+    | p :: ps, v :: vs => probeInFrame bindings owner p v && fields ps vs
+    | _, _ => false
+
+open Mettapedia.Languages.ProcessCalculi.MORK (applySubst)
+
+mutual
+  /-- Following just the tested fields gives the same decision as renaming
+  and resolving the whole argument before testing it. -/
+  theorem probeInFrame_exact (bindings : Subst) (owner : Nat) (shape : RigidShape) (value : Atom) :
+      probeInFrame bindings owner shape value =
+        mayAdmit shape (resolve bindings (rename owner value)) := by
+    cases shape <;> cases value <;> try rfl
+    exact probeFields_exact bindings owner _ _
+  termination_by sizeOf shape
+
+  theorem probeFields_exact (bindings : Subst) (owner : Nat)
+      (shapes : List RigidShape) (values : List Atom) :
+      probeInFrame.fields bindings owner shapes values =
+        mayAdmit.mayAdmitFields shapes (applySubst.applySubstList bindings (rename.renameList owner values)) := by
+    cases shapes with
+    | nil => cases values <;> rfl
+    | cons p ps =>
+        cases values with
+        | nil => rfl
+        | cons v vs =>
+            simp only [probeInFrame.fields, rename.renameList, applySubst.applySubstList,
+              mayAdmit.mayAdmitFields, probeInFrame_exact bindings owner p v,
+              probeFields_exact bindings owner ps vs]
+  termination_by sizeOf shapes
+end
+
+/-- The tested arguments belong to the caller. The candidate's own use
+number is irrelevant to its rigid shape. -/
+theorem probeArguments_exact (bindings : Subst) (owner use : Nat) (patterns arguments : List Atom) :
+    probeInFrame.fields bindings owner (compile.compileFields patterns) arguments =
+      admitsArguments (patterns.map (rename use)) (arguments.map (rename owner)) bindings := by
+  rw [admitsArguments_rename, ← renameList_eq_map, probeFields_exact]
+  rfl
+
+/-- A scoped rejection is a clash, even when the candidate equation is
+freshened in a different activation from the caller. -/
+theorem rejected_in_frame_clash {bindings : Subst} (valid : Idempotent bindings)
+    (owner use : Nat) (patterns arguments : List Atom)
+    (rejected : probeInFrame.fields bindings owner (compile.compileFields patterns) arguments = false) :
+    unifyArguments bindings (patterns.map (rename use)) (arguments.map (rename owner)) = .clash := by
+  rw [probeArguments_exact bindings owner use] at rejected
+  exact rejected_arguments_clash valid rejected
+
+/-- The caller's x is unrelated to x in the forwarded argument. Consulting
+the former rejects a candidate that the actual unifier accepts. -/
+theorem unscoped_probe_loses_answer (owner : Nat) :
+    let box := Atom.expression [.symbol "Box", .symbol "ok"]
+    let bindings : Subst := [("x", .symbol "other"), (freshName owner "x", box)]
+    admitsArguments [box] [.var "x"] bindings = false ∧
+      probeInFrame bindings owner (compile box) (.var "x") = true ∧
+      unifyArguments bindings [box] [rename owner (.var "x")] = .ok bindings := by
+  have distinct : ("x" == freshName owner "x") = false := by
+    refine beq_eq_false_iff_ne.mpr fun eq => ?_
+    have h := congrArg String.length eq
+    simp [freshName] at h
+    change 1 = 2 + _ at h
+    omega
+  dsimp only
+  refine ⟨rfl, ?_, ?_⟩
+  · rw [probeInFrame]
+    simp only [resolve, applySubst, Subst.lookup, List.find?_cons, distinct, beq_self_eq_true]
+    rfl
+  · simp only [unifyArguments, unifyLists, rename, fuelFor, unifyPattern, resolve,
+      applySubst, applySubst.applySubstList, Subst.lookup, List.find?_cons, distinct,
+      beq_self_eq_true, Option.map_some, Option.getD_some]
+    rfl
+
 end Open
 
 mutual
@@ -411,7 +497,7 @@ theorem reuse_compiled_head (initial current : SpaceSemantics.Program)
     simp only [compileHead, compileProgram, same]
   rw [currentHead, compileHead_exact]
 
-private def choiceBody (body : String) : SpaceSemantics.Equation :=
+def choiceBody (body : String) : SpaceSemantics.Equation :=
   ⟨"pick", [], .symbol body⟩
 
 /-- A permutation of a selected head's clauses changes its first answer. -/
@@ -427,7 +513,7 @@ theorem reordered_head_changes_first :
   simp [compileHead, compileProgram, run, Clause.run, compileClause, matchExact, choiceBody,
     compile.compileFields, admits.admitsFields, SpaceSemantics.matchValue.matchValues]
 
-private def nestedPattern : Atom := .expression [.symbol "Pair", .expression [.symbol "Left", .var "value"]]
+def nestedPattern : Atom := .expression [.symbol "Pair", .expression [.symbol "Left", .var "value"]]
 
 theorem nested_prefix_accepts :
     admits (compile nestedPattern) (.expression [.symbol "Pair", .expression [.symbol "Left", .symbol "seed"]]) = true := rfl
@@ -458,12 +544,12 @@ def referenceMatcherCalls (program : SpaceSemantics.Program) (head : String) : N
 def compiledMatcherCalls (clauses : List Clause) (head : String) (values : List Atom) : Nat :=
   (clauses.filter (fun clause => clause.source.head == head && admits.admitsFields clause.patterns values)).length
 
-private def rigidFamily (size : Nat) : SpaceSemantics.Program :=
+def rigidFamily (size : Nat) : SpaceSemantics.Program :=
   let rejected := Atom.expression [.symbol "Pair", .expression [.symbol "Right", .var "value"]]
   { equations := List.replicate size ⟨"pick", [rejected], .symbol "wrong"⟩ ++
       [⟨"pick", [nestedPattern], .var "value"⟩], declarations := [] }
 
-private def rigidInput : List Atom := [.expression [.symbol "Pair", .expression [.symbol "Left", .symbol "seed"]]]
+def rigidInput : List Atom := [.expression [.symbol "Pair", .expression [.symbol "Left", .symbol "seed"]]]
 
 /-- A growing run of disjoint nested heads uses one exact matcher call. The
 cheap shape tests still run on the rejected clauses. -/

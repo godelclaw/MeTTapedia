@@ -1,9 +1,14 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import MeTTailCore.Tools.ReprMatchers
+public import Mathlib.Data.List.Basic
 
 /-! Set-valued output into an occurrence-preserving destination. Publication
 adds absent values without deduplicating or reordering the existing store.
 This is a sequential value model; it grants no native transaction or lifetime
 guarantee. Each budget unit considers one output, including an existing one. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,7 +52,7 @@ theorem publish_existing (store outputs : List α) (present : ∀ value ∈ outp
   induction outputs with
   | nil => rfl
   | cons head tail ih =>
-    simp only [publish, insertFresh, if_pos (present head List.mem_cons_self)]
+    simp only [publish, insertFresh, ite_eq_left (present head List.mem_cons_self)]
     exact ih (fun value member => present value (List.mem_cons_of_mem _ member))
 
 theorem publish_idempotent (store outputs : List α) :
@@ -79,7 +84,8 @@ theorem publish_existing_count (store outputs : List α) (value : α) (present :
 structure State (α : Type*) where
   store : List α
   pending : List α
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.SetOutputPublication.State
+deriving instance DecidableEq for _root_.Mettapedia.Machines.SetOutputPublication.State
 
 def advance : Nat → State α → State α
   | 0, state => state

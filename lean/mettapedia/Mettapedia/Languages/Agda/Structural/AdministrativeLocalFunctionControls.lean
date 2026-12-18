@@ -1,6 +1,8 @@
-import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionPredicates
-import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
-import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionControls
+module
+
+public import Mettapedia.Languages.Agda.Structural.AdministrativeLocalFunctionPredicates
+public import Mettapedia.Languages.Agda.Structural.AdministrativePresheafControls
+public import Mettapedia.Languages.Agda.Structural.AdministrativeFunctionControls
 
 /-!
 # Local dependent families with free type variables
@@ -10,6 +12,9 @@ actual typed substitutions, so it cannot be supplied by a global section.
 The category-of-elements construction accepts it. Extending its context by
 an inhabitant gives an actual typed identity application at that local type.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,13 +71,13 @@ theorem genuinely_local_identity_internal :
   local_typed_function_internal openFrame
     ⟨identityTyped openParameter AdministrativeStatics.Controls.administrativeFormation⟩
 
-noncomputable def restrictFrame {X : FunctionBase} {Y : Base} (substitution : X.1 ⟶ Y) :
-    X ⟶ functionParameters.elementsMk Y (functionParameters.map substitution X.2) :=
+noncomputable def restrictFrame {X : FunctionBase} {Y : Base} (substitution : X.obj ⟶ Y) :
+    X ⟶ functionParameters.elementsMk Y (functionParameters.map substitution X.val) :=
   Functor.Elements.homMk substitution rfl
 
 theorem free_parameter_changes_with_substitution :
-    functionParameters.map Controls.replaceWithRedex openFrame.2 ≠
-      functionParameters.map Controls.replaceWithContractum openFrame.2 := by
+    functionParameters.map Controls.replaceWithRedex openFrame.val ≠
+      functionParameters.map Controls.replaceWithContractum openFrame.val := by
   intro same
   have codes := congrArg
     (fun pair : functionParameters.obj Controls.closedWorld => pair.1.code) same
@@ -81,11 +86,11 @@ theorem free_parameter_changes_with_substitution :
 theorem substituted_local_identity_internal :
     localApplicationFunction.app
         (functionParameters.elementsMk Controls.closedWorld
-          (functionParameters.map Controls.replaceWithRedex openFrame.2))
+          (functionParameters.map Controls.replaceWithRedex openFrame.val))
         (lam (.var .zero)) ∈
       (dependentFunctionPredicate localArguments localResults).obj
         (functionParameters.elementsMk Controls.closedWorld
-          (functionParameters.map Controls.replaceWithRedex openFrame.2)) :=
+          (functionParameters.map Controls.replaceWithRedex openFrame.val)) :=
   (dependentFunctionPredicate localArguments localResults).map
     (restrictFrame (X := openFrame) Controls.replaceWithRedex) genuinely_local_identity_internal
 

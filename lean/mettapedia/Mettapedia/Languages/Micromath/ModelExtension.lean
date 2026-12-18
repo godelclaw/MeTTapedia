@@ -1,4 +1,6 @@
-import Mettapedia.Languages.Micromath.Kernel
+module
+
+public import Mettapedia.Languages.Micromath.Kernel
 
 /-!
 # Fresh definition and the allocated interpretation frontier
@@ -11,6 +13,8 @@ does not require every earlier claim to avoid the fresh symbol syntactically.
 These laws specify semantic extension and conservativity on the old vocabulary.
 They do not verify UInt64 arithmetic, mutable C storage or binary loading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.ModelExtension
@@ -41,11 +45,11 @@ def update (frontier : Nat) (base : Assignment D) (operation : BinaryOperation D
   fun symbol => if symbol = frontier + 1 then operation else base symbol
 
 theorem update_fresh (frontier : Nat) (base : Assignment D) (operation : BinaryOperation D) :
-    update frontier base operation (frontier + 1) = operation := if_pos rfl
+    update frontier base operation (frontier + 1) = operation := ite_eq_left rfl
 
 theorem update_old (frontier : Nat) (base : Assignment D) (operation : BinaryOperation D)
     (symbol : Symbol) (old : symbol ≤ frontier) : update frontier base operation symbol = base symbol := by
-  exact if_neg (Nat.ne_of_lt (Nat.lt_succ_of_le old))
+  exact ite_eq_right (Nat.ne_of_lt (Nat.lt_succ_of_le old))
 
 theorem agrees_old (frontier : Nat) (base candidate : Assignment D) (operation : BinaryOperation D)
     (agrees : AgreesThrough (frontier + 1) (update frontier base operation) candidate) :

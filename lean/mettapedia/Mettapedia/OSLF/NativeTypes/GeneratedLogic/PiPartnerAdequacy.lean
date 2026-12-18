@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ForwardEquivalence
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.ContextLabels
 
 /-!
 # π's parallel partners at the front door
@@ -23,6 +25,9 @@ there:
   types of π therefore characterize it (`agree_iff_saturated`).
 -/
 
+
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPartners
@@ -38,7 +43,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationEquiv equationEquiv_
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance (piCalc PiRawStep)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic.PiPrenexForms (reading domain canon presentations typed_of_domain
-  domain_of_typed canonical step_iff_raw admissible_of_typed names names_context domain_iff_of_equivalent
+  domain_of_typed canonical step_iff_raw of_raw names names_context domain_iff_of_equivalent
   equationEquiv_of_objectEquivalent presentation_process)
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (canonR canonR_complete restrictionsBind_of_typed)
 open Mettapedia.Languages.ProcessCalculi.PiCalculus.Blocks (piRepBlock)
@@ -213,15 +218,15 @@ def Reduces (source target : Pattern) : Prop := frontDoor.step source .any targe
 
 theorem process_of_raw {source target : Pattern} (sourceIn : processes source) (step : PiRawStep source target) :
     processes target := by
-  have stepped := PiForms.admissible_of_raw step (admissible_of_typed (typed_of_domain sourceIn).1
-    (typed_of_domain sourceIn).2)
-  exact domain_of_typed stepped.typed stepped.object
+  obtain ⟨steppedTyped, steppedObject⟩ := Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm.typed_of_raw step
+    (typed_of_domain sourceIn).1 (typed_of_domain sourceIn).2
+  exact domain_of_typed steppedTyped steppedObject
 
 theorem reduces_process {source target : Pattern} (sourceIn : processes source) (step : Reduces source target) :
     processes target := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp sourceIn
-  have contractumIn := process_of_raw redexIn (step_iff_raw.mp ⟨witness, valid⟩)
+  have contractumIn := process_of_raw redexIn ((step_iff_raw redexIn).mp ⟨witness, valid⟩)
   exact (domain_iff_of_equivalent after).mp contractumIn
 
 /-- **A communication of a presentation of the canonical form is a reduction.** -/
@@ -229,7 +234,7 @@ theorem reduces_of_presented {source shown next : Pattern} (sourceIn : processes
     (presented : shown ∈ presentations (canon source)) (raw : PiRawStep shown next) : Reduces source next := by
   obtain ⟨shownIn, shownCanon⟩ := presentation_process sourceIn presented
   have nextIn := process_of_raw shownIn raw
-  obtain ⟨witness, valid⟩ := step_iff_raw.mpr raw
+  obtain ⟨witness, valid⟩ := of_raw raw
   exact ⟨isState_of_process sourceIn, isState_of_process nextIn, shown, next, witness,
     equivalent_of_canon_eq sourceIn shownIn shownCanon.symm, isState_of_process shownIn, valid,
     isState_of_process nextIn, .refl _, rfl⟩
@@ -241,7 +246,7 @@ theorem reduces_canonical {source target : Pattern} (sourceIn : processes source
       ObjectEquivalent RelationEnv.empty piCalc reading target next := by
   obtain ⟨-, -, redex, contractum, witness, before, -, valid, -, after, -⟩ := step
   have redexIn := (domain_iff_of_equivalent before).mp sourceIn
-  have raw := step_iff_raw.mp ⟨witness, valid⟩
+  have raw := (step_iff_raw redexIn).mp ⟨witness, valid⟩
   obtain ⟨shown, presented, next, raw', same⟩ :=
     Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexForm.presented names_context raw (typed_of_domain redexIn).1
       (typed_of_domain redexIn).2

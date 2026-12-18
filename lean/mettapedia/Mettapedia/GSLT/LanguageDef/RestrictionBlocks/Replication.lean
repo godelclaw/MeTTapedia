@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Signature
 
 /-!
 # The laws of replication, over any calculus with restriction
@@ -19,6 +21,9 @@ commute with replication: `!(νx) P` gives every copy its own name, while `(νx)
 `ReplicationLanguage` says what the theory needs of a language: the restriction-block signature with these laws
 besides those of restriction, and a replication constructor taking one process to a process.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -129,7 +134,7 @@ theorem replicationLaws_keepPlace (block : ReplicationBlock) :
       (by simp [replicationUnfoldOf, replicationNilOf, replicationTwiceOf, replicationParOf, replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
         Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
       (by simp [replicationUnfoldOf, replicationNilOf, replicationTwiceOf, replicationParOf, replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
-        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
+        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]) rfl
 
 /-- A law of a calculus with restriction and replication is a law of its blocks or of replication. -/
 theorem mem_replicationBlockLaws {block : ReplicationBlock} {law : Equation} :

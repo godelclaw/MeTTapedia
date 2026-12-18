@@ -1,6 +1,8 @@
-import Mettapedia.Machines.TIsa.SourceSyntax
-import Mettapedia.Machines.TIsa.Typing
-import Mettapedia.Machines.TIsa.Continuation
+module
+
+public import Mettapedia.Machines.TIsa.SourceSyntax
+public import Mettapedia.Machines.TIsa.Typing
+public import Mettapedia.Machines.TIsa.Continuation
 
 /-!
 # t-ISA scalar instructions as finite transform effects
@@ -8,13 +10,17 @@ import Mettapedia.Machines.TIsa.Continuation
 Instruction data comes from the actual t-ISA source vocabulary. This module
 supplies only its pure word algebra and register recipes. BOOL operands are
 checked; narrow shifts and comparisons operate at 32 bits before extension.
-Memory operations need their byte/capability recipes and are not scalar calls.
+Memory operations need their byte/capability recipes and are not scalar calls;
+neither are checked signed operations, which end the run on overflow.
 
 Successful recipes take/replace the destination and share repeated reads.
 Invalid-input recipes preserve every data cell and transfer the existing
 control token to the supplied invalid-input handler. The handler's status
 writes, static admission and concrete native templates have separate proofs.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -60,7 +66,7 @@ def evaluate : Instr → List Word → Option Word
   | _, _ => none
 
 def supported : Instr → Bool
-  | .address .. | .load .. | .loadFrame .. | .store .. => false
+  | .address .. | .load .. | .loadFrame .. | .store .. | .checked .. => false
   | _ => true
 
 def recipe (instruction : Instr) (destination : Reg) : Recipe Reg where
@@ -239,7 +245,7 @@ theorem alias_fires :
 theorem memory_needs_its_resource_lowering :
     (lower? (.load .u64 .word64 0 1 2 0)).isNone = true := by decide
 
-private def invalidBooleanState : Control.Location Reg → Word
+def invalidBooleanState : Control.Location Reg → Word
   | .inl _ => 11
   | .inr register => if register = 2 then 2 else 77
 

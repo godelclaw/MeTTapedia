@@ -1,13 +1,19 @@
-import Mettapedia.GSLT.Compilation.EvaluationStackDecoder
-import Mettapedia.GSLT.Compilation.EvaluationFaultReadback
-import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
-import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStackDecoder
+public import Mettapedia.GSLT.Compilation.EvaluationFaultReadback
+public import Mettapedia.GSLT.Compilation.EvaluationSortedQueries
+public import Mettapedia.GSLT.Compilation.EvaluationBindingQueries
+import all Mettapedia.GSLT.Compilation.EvaluationRefocusingKernel
 
 /-! # Closed typed evaluator outcomes read at the generated presentation -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Report SourceStep sourceReport)
 open LanguageDef.ModuleSource (Module ApplicationPolicy)

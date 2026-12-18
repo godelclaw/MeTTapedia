@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationContractionSelection
 
 /-! # Checks for root-only evaluation of ranked ground terms
 
@@ -8,6 +10,9 @@ A rewrite can return a matched variable, including a properly nested
 subtree. Its result schema must use constructors in the alphabet, and
 its variables must be supplied by the input match.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering
 namespace RootExecution
@@ -37,11 +42,12 @@ end
 
 abbrev Ground (names : Alphabet) (p : Pattern) := ranked names false p = true
 
-private theorem rankedList_iff {a : Alphabet} {allow : Bool} (xs : List Pattern) :
+protected theorem rankedList_iff {a : Alphabet} {allow : Bool} (xs : List Pattern) :
     rankedList a allow xs = true ↔ ∀ x ∈ xs, ranked a allow x = true := by
   induction xs with
   | nil => simp [rankedList]
   | cons x xs ih => simp [rankedList,ih]
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution (rankedList_iff)
 
 theorem ground_root {a : Alphabet} {p : Pattern} (ground : Ground a p) :
     ∃ head args, p = .apply head args ∧ (head,args.length) ∈ a := by
@@ -120,12 +126,12 @@ private theorem trivial_order {V : TermView} [DecidableEq V.Con] {d : Declaratio
 /-- The existing authored strategy congruence specializes to root firing
 when the complete order declaration has no strict positions. -/
 theorem source_step_iff {m : Machine} (rootOnly : onlyRoots m.spec = true) (env : RelationEnv) {s t : Pattern} :
-    SourceStep env m.language m.spec s t ↔ m.spec.declaration.isValue s = false ∧ Step env m.language s t := by
+    SourceStep env m.language m.spec s t ↔ m.spec.declaration.isValue s = false ∧ Fixed.Step env m.language s t := by
   unfold SourceStep
   rw [trivial_order (d := m.spec.declaration) (empty := order_nil rootOnly)]
   exact and_congr_right' (Mettapedia.GSLT.LanguageClasses.stepModulo_iff_step m.admitted.equationFree)
 
-private def closedRight (guest : LanguageDef) (a : Alphabet) (head : String) :=
+def closedRight (guest : LanguageDef) (a : Alphabet) (head : String) :=
   guest.rewrites.all fun r => if possibleHead head r.left then ranked a true r.right else true
 
 def headCheck (m : Machine) (n : Layout) (target : LanguageDef) (sort head : String) (arity : Nat) : Bool :=

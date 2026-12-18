@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
-import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourceCapture
+public import Mettapedia.GSLT.Compilation.EvaluationSelectedReading
+public import Mettapedia.GSLT.Compilation.EvaluationSourceContractions
 
 /-! # Complete raw contraction tables for directional source rows
 
@@ -7,6 +10,9 @@ Every competitor at the requested constructor comes from the ordered source
 inventory. A declared non-capture row can coexist with ordinary capture
 rows at the same constructor, and with arbitrary rows at other heads.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -28,15 +34,12 @@ private theorem contraction_law (n : Layout) (sort : String) (r : RewriteRule) (
   let w := contractionRule n r i sort (n.wrapperName r)
   have byCapture (read : ReferenceStep.readsByCapture r = true) (lhs : Uniform.DirectLeftMatching.admits w = true)
       (rhs : ReferenceStep.readsByCapture w = true) : ScopedContraction.reads n r i sort = true := by
-    change (r.premises.isEmpty && Uniform.StepPremises.captureCompatible r && Uniform.StepPremises.captureCompatible w) = true
+    change (r.premises.isEmpty && (Uniform.StepPremises.captureCompatible r && ReferenceStep.readsByCapture r) &&
+      (Uniform.StepPremises.captureCompatible w && ReferenceStep.readsByCapture w)) = true
     simp [Uniform.StepPremises.captureCompatible,empty,direct,read,lhs,rhs]
   refine ⟨empty,?_⟩
   cases given : r.bindings with
-  | none =>
-    have plain : w.bindings = none := by simp [w,contractionRule,given]
-    apply ScopedContraction.fires_iff
-    exact byCapture (by simp [ReferenceStep.readsByCapture,given]) (wrapped_undeclared_direct n r i sort given direct)
-      (by simp [ReferenceStep.readsByCapture,plain])
+  | none => exact undeclared_fires_iff n r i sort given empty direct
   | some d =>
     cases reading : ReferenceStep.readsByCapture r with
     | true => exact ScopedContraction.fires_iff n r i sort (byCapture reading
@@ -53,7 +56,8 @@ theorem raw_contractions_iff {l : LanguageDef} {s : Control.AuthoredEvaluation.S
     (base : BaseSlotsFor l s) (located : LocatedRootsFor l)
     (heads : ∀ r ∈ l.rewrites, ∃ h args, r.left = .apply h args)
     {g : GrammarRule} (inLang : g ∈ l.terms)
-    (source : ∀ r ∈ l.rewrites, possibleHead g.label r.left = true → contractionClass r = true) :
+    (source : ∀ r ∈ l.rewrites, possibleHead g.label r.left = true → contractionClass r = true)
+    (aligned : Administration.Selected.check (layout l) l g.category g.label) :
     let n := layout l
     ∃ c, emitFor l s false = .ok c ∧ ∀ (src dst : Engine.RelationEnv) (xs : List Pattern) (k out : Pattern),
       ReferenceStep.Step dst {l with «rewrites» := rawRows c} (.apply (n.reduce g.category) [.apply g.label xs,k]) out ↔
@@ -75,8 +79,8 @@ theorem raw_contractions_iff {l : LanguageDef} {s : Control.AuthoredEvaluation.S
       dsimp only at selected
       rw [selected]
       simp [rows,wrap,n,List.map_map,Function.comp_def]
-  exact ⟨c,em,fun src dst xs k out => Administration.checkedTable_step_iff checked
-    (contraction_law n g.category) dst src xs k out⟩
+  exact ⟨c,em,fun src dst xs k out => Administration.Selected.contracts checked
+    (contraction_law n g.category) aligned dst src xs k out (by simp) (by simp)⟩
 
 #print axioms raw_contractions_iff
 end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource

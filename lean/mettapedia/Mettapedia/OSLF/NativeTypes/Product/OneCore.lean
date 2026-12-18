@@ -1,12 +1,16 @@
-import Mettapedia.OSLF.NativeTypes.Product.Query
-import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+module
+
+public import Mettapedia.OSLF.NativeTypes.Product.Query
+public import Mettapedia.OSLF.MeTTaIL.CoreReductionRows
+
+@[expose] public section
 
 /-!
 # One core for every reading of a file
 
 The executable reads a `.module` file in one of two ways (`readingOf`):
 - as the certified language its rows as written (`directReading`) present (`certifiedPresentation`);
-- otherwise as its core (`LanguageDef.toCore`).
+- otherwise as its checked core.
 
 Both readings have the file's core:
 - the direct reading reduces the rows with named binders as the core reduction does, and keeps the others, which the
@@ -100,7 +104,7 @@ theorem reduce_directReading {language direct : LanguageDef} (read : directReadi
   have sameEquations := mapM_images_eq _ (reduceEquation (canonicalGrammar language))
     (reduceEquation_directRow (canonicalGrammar language)) _ _ equated
   rw [sameRewrites, sameEquations]
-  rfl
+  exact (reduce_eq language).symm
 
 /-- Whether sorting the variables of a language's rows, as elaboration does (`ModuleSource.inferSorts`), keeps its
 core. -/
@@ -169,3 +173,5 @@ theorem readingOf_core {language reading : LanguageDef} (read : readingOf (.ok l
   · exact ofCore read
 
 end Mettapedia.OSLF.NativeTypes.Product
+
+end

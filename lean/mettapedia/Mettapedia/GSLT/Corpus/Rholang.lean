@@ -1,7 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
-import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
-import Mettapedia.GSLT.Corpus.UnivAlg
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+public import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
+public import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
+public import Mettapedia.GSLT.Corpus.UnivAlg
+public meta import Mettapedia.GSLT.Corpus.UnivAlg
+import all Init.Data.Repr
 
 /-!
 # The view of `Rholang.module`
@@ -12,6 +16,9 @@ elaboration infers for its queries (`rholangSignatures`); its canonical presenta
 
 The kernel checks the quoted language and its inferred relation signatures by evaluating the elaboration equations.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -48,10 +55,10 @@ private def rholangRows : LanguageDef :=
   module_language_view% ((withEntry Rholang.library Rholang.module CheckedViews.rows).toOption)
 
 private theorem rholangRows_read :
-    (withEntry Rholang.library Rholang.module CheckedViews.rows).toOption = some rholangRows := by decide_cbv
+    (withEntry Rholang.library Rholang.module CheckedViews.rows).toOption = some rholangRows := by decide +kernel
 
 private theorem rholangRows_sorted :
-    CheckedViews.inferOutput rholangRows = some (rholang,rholangSignatures) := by decide_cbv
+    CheckedViews.readOutput rholangRows = some (rholang,rholangSignatures) := by decide_cbv
 
 theorem rholang_loaded : Rholang.language.toOption = some rholang :=
   (CheckedViews.of_rows rholangRows_read rholangRows_sorted).1

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationRootSteps
-import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationRootSteps
+public import Mettapedia.GSLT.Compilation.EquationFreeModuleReach
 
 /-! # Whole-run agreement for a root-only generated evaluator
 
@@ -8,10 +10,13 @@ licensed control phase. A source contraction takes two target steps.
 A value takes two administrative steps to reach the final state.
 The endpoint theorem uses the actual public compiled query.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.RootExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)
 
@@ -105,7 +110,7 @@ def decode (n : Layout) (sort : String) : Pattern → Option (Phase × Pattern)
     decode n sort (wire n sort p t) = some (p,t) := by
   cases p <;> simp [wire,decode,load,value,Layout.eval,Layout.reduce,Layout.ret,Layout.done_]
 
-private def phaseRank : Phase → Nat
+def phaseRank : Phase → Nat
   | .eval => 2
   | .returning => 1
   | .reduce | .done => 0

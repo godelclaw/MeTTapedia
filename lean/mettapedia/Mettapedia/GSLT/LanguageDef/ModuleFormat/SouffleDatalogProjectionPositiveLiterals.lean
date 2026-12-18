@@ -1,8 +1,13 @@
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAtoms
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionComparisons
+module
+
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionAtoms
+public import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogProjectionComparisons
 
 /-! The two positive-literal rules retain the actual atom or comparison child.
 The atom result is returned unchanged; a comparison receives its declared wrapper. -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxRecDepth 16384
@@ -33,6 +38,11 @@ def childSource (kind : Fin 2) : Pattern := childCall kind (.fvar (key kind))
 def premise (kind : Fin 2) : Premise := .congruence (childSource kind) (.fvar "result")
 
 theorem rule_at (kind : Fin 2) : language.rewrites[24 + kind.val]? = some (rule kind) := by simp [rule]
+
+/-- The rule captures every metavariable at the root. -/
+theorem rule_sites_root (kind : Fin 2) :
+    ∀ name depth, captureDepth name 0 (ReferenceStep.Inputs.schematic.sites (rule kind)) = some depth → depth = 0 :=
+  captures (List.mem_of_getElem? (rule_at kind))
 theorem rule_left (kind : Fin 2) : (rule kind).left = call (source kind (.fvar (key kind))) := by
   fin_cases kind <;> decide +kernel
 theorem rule_right (kind : Fin 2) : (rule kind).right = output kind (.fvar "result") := by
@@ -77,17 +87,17 @@ theorem meaning (kind : Fin 2) (input : Pattern) :
 theorem step (environment : Engine.RelationEnv) (kind : Fin 2) (input result : Pattern)
     (projected : childMeaning kind input = some result) :
     ReferenceStep.Step environment language (call (source kind input)) (output kind result) := by
-  apply (step_applier_iff environment _ _).mpr
+  apply step_of_applier
   refine ⟨24 + kind.val,rule kind,rule_at kind,initial kind input,?_,extended kind input result,?_,
     result_instantiated _ _ _ _⟩
   · rw [match_call]
     exact List.mem_singleton_self _
   · rw [rule_premises,ReferenceStep.premises_cons_iff]
     refine ⟨extended kind input result,?_,⟨[],.nil _⟩⟩
-    rw [premise,ReferenceStep.congruence_iff]
+    rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ (rule_sites_root _)]
+    rotate_left
+    · fin_cases kind <;> rfl
     refine ⟨result,[("result",result)],?_,by simp [matchPattern],merge_result _ _ _⟩
-    change ReferenceStep.Step environment language
-      (applyBindingsScoped _ (initial kind input) 0 (childSource kind)) result
     rw [child_instantiated,child_exact]
     exact projected
 
@@ -95,7 +105,7 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
     (stepped : ReferenceStep.Step environment language (call input) target) :
     Reference.positiveLiteral? input = some target := by
   obtain ⟨index,candidate,selected,found,bindings,matched,final,holds,outputEqual⟩ :=
-    (step_candidates_iff environment "ProjectPositiveLiteral" [input] target).mp stepped
+    (step_candidates_iff environment "ProjectPositiveLiteral" [input] target (by decide +kernel)).mp stepped
   rw [positive_literal_candidates] at candidate
   have represented : ∃ kind : Fin 2, index = 24 + kind.val := by
     simp only [List.mem_cons,List.not_mem_nil,or_false] at candidate
@@ -117,7 +127,9 @@ theorem reference_of_step (environment : Engine.RelationEnv) (input target : Pat
   obtain ⟨middle,child,remaining⟩ := holds
   have finalEqual := (ReferenceStep.premises_nil_iff environment language _ _ _).mp remaining
   subst final
-  rw [premise,ReferenceStep.congruence_iff] at child
+  rw [premise,ReferenceStep.RootCalls.call environment language _ _ _ _ _ (rule_sites_root _)] at child
+  rotate_left
+  · fin_cases kind <;> rfl
   obtain ⟨result,extension,childStep,resultMatched,merged⟩ := child
   change ReferenceStep.Step environment language
     (applyBindingsScoped _ (initial kind childInput) 0 (childSource kind)) result at childStep

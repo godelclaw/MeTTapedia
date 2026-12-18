@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
-import Mettapedia.GSLT.LanguageDef.EquationSimulation
+module
+
+public import Mettapedia.Languages.MeTTa.SpaceTheory.Presentation
+public import Mettapedia.GSLT.LanguageDef.EquationSimulation
 
 /-!
 # When a space extends its base theory
@@ -8,6 +10,9 @@ Extension includes the original grammar, equations and directed rewrites.
 It is a structural map between validated presentations, not a promise
 that the new definitions cannot distinguish previously inert terms.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -62,11 +67,7 @@ theorem base_steps_in_snapshot (core : ValidatedLanguageDef) (order : Order) (at
     (localTheory.theory (engineBasePremises RelationEnv.empty)).Step input output := by
   obtain ⟨inclusion, symbols⟩ := snapshot_extends core order atoms presented valid
   have builtIn : inclusion.symbols.relation "eq" = "eq" := by rw [symbols]; rfl
-  have units : FixesDeclaredUnits inclusion.symbols core.language := by
-    rw [symbols]
-    intro _ _ _ _ _ _
-    rfl
-  have mapped := stepModuloEquations_map_default inclusion builtIn units source
+  have mapped := stepModuloEquations_transport_default inclusion builtIn source
   change StepModuloEquations (engineBasePremises RelationEnv.empty) localTheory.language input output
   simpa only [symbols, mapPattern_id] using mapped
 

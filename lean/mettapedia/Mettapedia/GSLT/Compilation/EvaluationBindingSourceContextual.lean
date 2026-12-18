@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
-import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationBindingSourcePreservation
+public import Mettapedia.GSLT.Compilation.EvaluationStrictQueries
 
 /-! # Subject reduction under the authored demand positions
 
@@ -7,6 +9,9 @@ The selected input sort and each sort reachable as a strict ordinary
 operand are checked on the guest grammar. A step at any depth in the
 evaluation context therefore preserves the full open-object judgment.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource
 open Mettapedia.OSLF.MeTTaIL
@@ -78,7 +83,7 @@ theorem evaluation_preserves {l : LanguageDef} {spec : Spec} (eqs : l.isEquation
     (motive := fun s t _ => ∀ {ty}, subjectReductionCheck l ty = true →
       OpenPatternWellSorted l free Γ ty s → OpenPatternWellSorted l free Γ ty t) ?_ ?_ step
   · intro s t ready contraction ty root input
-    exact reference_preserves root env input ((LanguageClasses.stepModulo_iff_step eqs).mp contraction.2)
+    exact fixed_reference_preserves root env input ((LanguageClasses.stepModulo_iff_step eqs).mp contraction.2)
   · intro head xs i q x y order _ pick inner ih ty root input
     obtain ⟨g,member,label,wrapped,rfl,typedArgs⟩ := hasType_apply_inversion input.1
     change (spec.order head)[i]? = some q at order

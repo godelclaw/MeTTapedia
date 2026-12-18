@@ -1,4 +1,9 @@
-import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
+module
+
+public import Mettapedia.OSLF.NativeTypes.Structural.SpatialDeclarations
+
+
+@[expose] public section
 
 open Mettapedia.OSLF.Framework
 
@@ -67,7 +72,7 @@ private theorem spatial_pair_associative {base : BasePremiseEvaluator} {language
     have witness : DerivedInstance language
         (.collection .hashBag ([first] ++ [.collection .hashBag [second, third] none]) none)
         (.collection .hashBag ([first] ++ [second, third] ++ []) none) :=
-      .flatten (pre := [first]) (inner := [second, third]) (post := []) algebra flatten
+      .flatten_bare (pre := [first]) (inner := [second, third]) (post := []) algebra (spatialShape?_bare checked) flatten
         ⟨free, bound, spatial_pair_typed member checked firstTyped
           (spatial_pair_typed member checked secondTyped thirdTyped)⟩
     exact derivedInstance_equivalent witness
@@ -77,7 +82,7 @@ private theorem spatial_pair_associative {base : BasePremiseEvaluator} {language
     have witness : DerivedInstance language
         (.collection .hashBag ([] ++ .collection .hashBag [first, second] none :: [third]) none)
         (.collection .hashBag ([] ++ [first, second] ++ [third]) none) :=
-      .flatten (pre := []) (inner := [first, second]) (post := [third]) algebra flatten
+      .flatten_bare (pre := []) (inner := [first, second]) (post := [third]) algebra (spatialShape?_bare checked) flatten
         ⟨free, bound, spatial_pair_typed member checked
           (spatial_pair_typed member checked firstTyped secondTyped) thirdTyped⟩
     exact derivedInstance_equivalent witness

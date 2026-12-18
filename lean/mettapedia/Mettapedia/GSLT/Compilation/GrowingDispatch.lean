@@ -1,7 +1,25 @@
-import Mettapedia.GSLT.Compilation.DispatchInstructionFiring
-import Mettapedia.GSLT.Compilation.DispatchMayMustSemantics
-import Mettapedia.GSLT.Compilation.DispatchRunControls
-import Batteries.Tactic.OpenPrivate
+module
+
+public import Mettapedia.GSLT.Compilation.DispatchInstructionFiring
+public import Mettapedia.GSLT.Compilation.DispatchMayMustSemantics
+public import Mettapedia.GSLT.Compilation.DispatchRunControls
+public import Batteries.Tactic.OpenPrivate
+import Mettapedia.Tools.KernelReflexivity
+meta import Mettapedia.Tools.KernelReflexivity
+import all Init.Data.String.Basic
+import all Init.Data.String.Defs
+import all Init.Data.String.Slice
+import all Init.Data.String.TakeDrop
+import all Init.Data.String.Search
+import all Init.Data.String.Modify
+import all Init.Data.String.Legacy
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.Pattern.Char
+import all Init.Data.Repr
+import all Mettapedia.GSLT.Compilation.DispatchInstructionFiring
+import all Mettapedia.GSLT.Compilation.DispatchMayMustSemantics
+import all Mettapedia.GSLT.Compilation.DispatchRunControls
 
 /-! # An authored service with infinitely many different publications
 
@@ -9,11 +27,15 @@ Each trial can publish its present store or wrap it in another Next and
 continue. An independent infinite path never publishes. Both phenomena
 occur from the very same closed, well-formed input.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.GrowingDispatch
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern RewriteRule)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.LinearCongruence (enabled steps_eq)
 open Mettapedia.OSLF.MeTTaIL.Match (applyBindings)
 open DispatchSourceResolution (Result Source Resolves MustResolve)
 open DeterministicSegments (firstReply)
@@ -28,9 +50,9 @@ def source : Source := ⟨language,RelationEnv.empty,{},.immediate⟩
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 6000000 in
-theorem loaded : (LanguageDef.ModuleSource.elaborate [] input).toOption = some language := by decide +kernel
+theorem loaded : (LanguageDef.ModuleSource.elaborate [] input).toOption = some language := by kernel_reflexivity
 
-private def atom (op : String) : Pattern := .apply op []
+def atom (op : String) : Pattern := .apply op []
 def clean := atom "Clean"
 def next (w : Pattern) := Pattern.apply "Next" [w]
 def store : Nat → Pattern
@@ -52,14 +74,16 @@ theorem store_injective : Function.Injective store := by
       have less : store n = store k := by simpa [store,next] using h
       exact congrArg Nat.succ (ih less)
 
-private def active (w : Pattern) := source.trialTerm "Offer" w
-private def hit (w : Pattern) := Pattern.apply "Hit" [atom "ReadWritten",w]
+def active (w : Pattern) := source.trialTerm "Offer" w
+def hit (w : Pattern) := Pattern.apply "Hit" [atom "ReadWritten",w]
 private def advanceRule := controlRule "Advance" [] (active (.fvar "w")) (active (next (.fvar "w")))
 private def publishRule := controlRule "PublishHere" [] (active (.fvar "w")) (hit (.fvar "w"))
 
 private theorem actual {r : RewriteRule} {s t : Pattern} (present : operationalRow r ∈ language.rewrites.map operationalRow)
     (fired : Fires r s t) : Step source.env source.language s t := by
   obtain ⟨entry,member,equal⟩ := List.mem_map.mp present
+  have linear : enabled source.language := by decide +kernel
+  rw [← steps_eq source.env linear]
   exact ((same_firing equal _ _).mpr fired).step _ member
 
 theorem advances (w : Pattern) : Step source.env source.language (active w) (active (next w)) := by

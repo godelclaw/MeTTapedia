@@ -1,6 +1,21 @@
-import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
-import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
-import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
+public import Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+public import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationBindingReaderControls
+public meta import Mettapedia.GSLT.Compilation.EvaluationMixedRuns
+
+import all Init.Data.ByteArray.Lex
+import all Init.Data.Nat.Bitwise.Basic
+import all Init.Data.Order.Factories
+import all Init.Data.String.Defs
+import all Init.Data.String.Pattern.String
+import all Init.Data.String.TakeDrop
+import all Init.Data.Repr
+import all Init.Data.String.Bootstrap
+import all Init.Data.String.Pattern.Basic
+import all Init.Data.String.Slice
 
 /-! # Source-side conditions for complete traversal and contraction
 
@@ -8,12 +23,15 @@ The exchange uses both binder orders. The separate sorted box example
 exercises an enclosing frame whose result and child sorts differ from
 the bound key. A crossed output sort cannot supply subject reduction.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.RunControls
 open Mettapedia.OSLF.MeTTaIL
 open Syntax
 open Control.AuthoredEvaluation (derive deriveModule)
-open private guest strategy from Mettapedia.GSLT.Compilation.EvaluationMixedForwardControls
+open Mettapedia.GSLT.Compilation.EvaluationMachineLowering.BindingSource.MixedForwardControls (guest strategy)
 
 set_option maxHeartbeats 1500000 in
 theorem exchange_gates : mixedRunCheck guest strategy = true ∧ mixedForwardCheck guest strategy = true := by decide_cbv

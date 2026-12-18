@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Compilation.EvaluationStrictTransitions
+module
+
+public import Mettapedia.GSLT.Compilation.EvaluationStrictTransitions
 
 /-! # Common path induction for checked evaluator realizations
 
@@ -6,10 +8,13 @@ A verified evaluator profile supplies a reachable-state invariant and proves
 its local control, contraction and progress laws. This path construction is
 shared by profiles with different object formation and binding disciplines.
 -/
+
+@[expose] public section
+
 set_option autoImplicit false
 namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.StrictExecution
 open Mettapedia.OSLF.MeTTaIL.Syntax (LanguageDef Pattern)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (Step)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep.Fixed (Step)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.GSLT.Control (Declaration)
 open Mettapedia.GSLT.Control.AuthoredEvaluation (Machine SourceStep)

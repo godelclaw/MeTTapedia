@@ -1,5 +1,6 @@
-"""Measure the dependency closure after one ordered Lean import is dropped or replaced."""
+"""Measure Lean import edits and locate readers affected by stale providers."""
 
+from collections import defaultdict, deque
 from functools import cache
 
 
@@ -22,6 +23,36 @@ def ordered_import_headers(rows):
             raise ValueError(f"{name} has no consistent ordered import header")
         graph[name] = row
     return graph
+
+
+def reverse_import_graph(rows):
+    """Index which modules import each provider, regardless of import mode.
+
+    The occurrence list remains intact in the source snapshot. Collapsing
+    repeated edges here only answers module reachability, not visibility.
+    """
+    reverse = defaultdict(set)
+    for name, row in ordered_import_headers(rows).items():
+        for edge in row["importEdges"]:
+            reverse[edge["module"]].add(name)
+    return dict(reverse)
+
+
+def import_cone(reverse, providers):
+    """Return each reached module and one of its nearest input providers.
+
+    This is planning evidence. Absence from the cone is not a freshness proof.
+    A caller still needs to check the retained targets with Lake.
+    """
+    pending = deque(sorted(set(providers)))
+    reached = {name: name for name in pending}
+    while pending:
+        name = pending.popleft()
+        for reader in sorted(reverse.get(name, ())):
+            if reader not in reached:
+                reached[reader] = reached[name]
+                pending.append(reader)
+    return reached
 
 
 def import_impact(header, root, owner, position, replacement=None, limit=20):

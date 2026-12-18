@@ -1,5 +1,8 @@
-import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
-import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+module
+
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CanonicalCaptureSteps
+public import Mettapedia.OSLF.MeTTaIL.GeneralPremiseSchemaInstantiationObjects
+public import Mettapedia.OSLF.NativeTypes.GeneratedLogic.PresentedColumns
 
 /-!
 # Set rules modulo the set laws at every boundary
@@ -28,13 +31,16 @@ premises.
 - **Coherence** (`modulo_coherent`, `moduloForms`): the front door's canonical forms for the reading.
 - **Listing by table** (`tabledFormsAt`): where a premise's child has the class of its term (`{x, x}` of `{x}`),
   derivations nest without bound and no fuel lists them all. A table of the region reached from the asked term lists
-  them; it is certified once (`TableCertified`: every entry checks, and a round adds nothing), and its forms keep the
+  them; it is certified once (`PresentedCalls.certified`: every entry checks, and a round adds nothing), and its forms keep the
   rule labels (`tabled_coherent`).
 
 A quantified premise whose body steps has one witness per element, and the copies of a member may step differently:
 labels that look under a rule's premises can tell the copies apart, rule labels cannot. The forms keep every label when
 no quantified premise's body steps (`deep`), and the rule labels otherwise.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -47,6 +53,8 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv premiseStepWithEnv builtinRelationTuples matchRelationArgs
   matchRelationArgument)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
+open PresentedColumns
+open Mettapedia.GSLT.Compilation.Correctness
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 
@@ -215,6 +223,123 @@ theorem applyBindingsScoped_object {lhs : Pattern} {bindings : Bindings} {rests 
         · obtain ⟨original, inside, rfl⟩ := List.mem_map.mp inRest
           simp only [IsObject, Mettapedia.GSLT.LanguageDef.WellSorted.isObjectPattern_liftBVars]
           exact restMembers original inside
+        · exact restMembers element inRest
+
+/-- A value moved between depths stays an object term. -/
+theorem object_moveBVars {capture use : ℕ} {value moved : Pattern} (object : IsObject value)
+    (found : moveBVars capture use value = some moved) : IsObject moved := by
+  unfold moveBVars at found
+  split at found
+  · cases found
+    simpa only [IsObject, Mettapedia.GSLT.LanguageDef.WellSorted.isObjectPattern_liftBVars] using object
+  · rw [← Mettapedia.OSLF.MeTTaIL.Substitution.lowerBVars?_eq_some_iff.mp found] at object
+    simpa only [IsObject, Mettapedia.GSLT.LanguageDef.WellSorted.isObjectPattern_liftBVars] using object
+
+/-- What a list instantiates to by the capture convention: instances of its patterns. -/
+theorem mem_of_applyBindingsMovedList? {lhs : Pattern} {bindings : Bindings} {depth : ℕ} :
+    ∀ {patterns images : List Pattern}, applyBindingsMovedList? lhs bindings depth patterns = some images →
+      ∀ image ∈ images, ∃ pattern ∈ patterns, applyBindingsMoved? lhs bindings depth pattern = some image
+  | [], images, found, image, member => by
+      simp only [applyBindingsMovedList?, Option.some.injEq] at found
+      subst found
+      cases member
+  | pattern :: patterns, images, found, image, member => by
+      simp only [applyBindingsMovedList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨head, headFound, tail, tailFound, rfl⟩ := found
+      rcases List.mem_cons.mp member with rfl | later
+      · exact ⟨pattern, List.mem_cons_self, headFound⟩
+      · obtain ⟨other, inside, otherFound⟩ := mem_of_applyBindingsMovedList? tailFound image later
+        exact ⟨other, List.mem_cons_of_mem _ inside, otherFound⟩
+
+/-- **A schema of kept captures instantiates, by the capture convention, to an object term.** -/
+theorem applyBindingsMoved?_object {lhs : Pattern} {bindings : Bindings} {rests : List String}
+    (kept : Kept rests bindings) :
+    ∀ (pattern : Pattern) (depth : ℕ) {instance_ : Pattern}, objectSchema rests pattern = true →
+      applyBindingsMoved? lhs bindings depth pattern = some instance_ → IsObject instance_ := by
+  intro pattern
+  induction pattern using Pattern.inductionOn with
+  | hbvar index =>
+    intro depth instance_ _ found
+    simp only [applyBindingsMoved?, Option.some.injEq] at found
+    subst found
+    rfl
+  | hfvar name =>
+    intro depth instance_ _ found
+    simp only [applyBindingsMoved?] at found
+    split at found
+    · rename_i entryName value entryFound
+      have object := kept.1 _ (List.mem_of_find?_eq_some entryFound)
+      split at found
+      · exact object_moveBVars object found
+      · cases found
+        exact object
+    · cases found
+      rfl
+  | happly label arguments recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema, objectSchemaList_iff] at schema
+    simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+    obtain ⟨images, imagesFound, rfl⟩ := found
+    refine object_apply_iff.mpr fun image member => ?_
+    obtain ⟨argument, inside, argumentFound⟩ := mem_of_applyBindingsMovedList? imagesFound image member
+    exact recurse argument inside depth (schema argument inside) argumentFound
+  | hlambda binder body recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema] at schema
+    simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+    obtain ⟨image, imageFound, rfl⟩ := found
+    simpa [IsObject, isObjectPattern] using recurse (depth + 1) schema imageFound
+  | hmultiLambda arity binders body recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema] at schema
+    simp only [applyBindingsMoved?, Option.map_eq_some_iff] at found
+    obtain ⟨image, imageFound, rfl⟩ := found
+    simpa [IsObject, isObjectPattern] using recurse (depth + arity) schema imageFound
+  | hsubst body replacement recurseBody recurseReplacement =>
+    intro depth instance_ schema found
+    simp only [objectSchema, Bool.and_eq_true] at schema
+    simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+    obtain ⟨replacementImage, replacementFound, bodyImage, bodyFound, rfl⟩ := found
+    exact Mettapedia.OSLF.MeTTaIL.GeneralPremise.instantiateBVarAt_objects 0
+      (recurseBody (depth + 1) schema.1 bodyFound) (recurseReplacement depth schema.2 replacementFound)
+  | hcollection kind elements rest recurse =>
+    intro depth instance_ schema found
+    simp only [objectSchema, Bool.and_eq_true, objectSchemaList_iff] at schema
+    obtain ⟨restSchema, elementsSchema⟩ := schema
+    simp only [applyBindingsMoved?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+    obtain ⟨images, imagesFound, spliced, splicedFound, rfl⟩ := found
+    have imagesObject : ∀ image ∈ images, IsObject image := by
+      intro image member
+      obtain ⟨element, inside, elementFound⟩ := mem_of_applyBindingsMovedList? imagesFound image member
+      exact recurse element inside depth (elementsSchema element inside) elementFound
+    cases rest with
+    | none =>
+      simp only [restSpliceMoved?, Option.some.injEq] at splicedFound
+      subst splicedFound
+      simp only [List.append_nil]
+      exact object_collection_iff.mpr ⟨rfl, imagesObject⟩
+    | some name =>
+      simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at restSchema
+      obtain ⟨rfl, inRests⟩ := restSchema
+      obtain ⟨restElements, restFound⟩ := kept.2 name inRests
+      have restObject := kept.1 _ (List.mem_of_find?_eq_some restFound)
+      have restMembers := (object_collection_iff.mp restObject).2
+      simp only [restSpliceMoved?, restFound, beq_self_eq_true, ↓reduceIte] at splicedFound
+      split at splicedFound
+      · rename_i capture _
+        simp only [Option.map_eq_some_iff] at splicedFound
+        obtain ⟨moved, movedFound, rfl⟩ := splicedFound
+        have movedRelated := Mettapedia.Data.List.option_mapM_forall₂ _ _ _ movedFound
+        refine object_collection_iff.mpr ⟨rfl, fun element member => ?_⟩
+        rcases List.mem_append.mp member with inImages | inMoved
+        · exact imagesObject element inImages
+        · obtain ⟨original, inside, originalMoved⟩ := (BagForms.mem_of_forall₂_some movedRelated element).mp inMoved
+          exact object_moveBVars (restMembers original inside) originalMoved
+      · simp only [Option.some.injEq] at splicedFound
+        subst splicedFound
+        refine object_collection_iff.mpr ⟨rfl, fun element member => ?_⟩
+        rcases List.mem_append.mp member with inImages | inRest
+        · exact imagesObject element inImages
         · exact restMembers element inRest
 
 /-! ## Captures stay put -/
@@ -503,6 +628,24 @@ theorem answersAlike_empty : AnswersAlike RelationEnv.empty language := by
           rcases inside with rfl | rfl <;> exact objects _ (List.mem_cons_of_mem _ List.mem_cons_self)
   · cases member
 
+/-- A call has its own source and response sites. Quantified premises
+use the member's local environment and keep their new bindings there. -/
+def validAt : Frame → List String → Premise → Bool
+  | f, _, .freshness c => freshnessSpines f c
+  | f, _, .relationQuery n ps => QueryColumns.check f n ps
+  | f, keys, .forAll c x p => validAt (Inputs.schematic.localSites f c x p) (x :: keys) p
+  | f, keys, p => stepPorts f keys p
+
+def flow : Frame → List String → List Premise → Bool
+  | _, _, [] => true
+  | f, keys, p :: ps =>
+    validAt f keys p && flow (Inputs.schematic.next f) (keys ++ introduced p) ps
+
+def checkedSites (r : RewriteRule) : Bool :=
+  decide r.left.freeFvarNames.Nodup &&
+    coincidentDepths (captureSites r) (Inputs.schematic.sites r) &&
+    flow (Inputs.schematic.start r) r.left.freeFvarNames r.premises
+
 /-- **A hereditary set language read modulo the set laws**, under bounds by depth, keeping every label when `deep`, both
 sides of each rule read by the capture convention. -/
 structure ModuloSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule) (bounds : List ℕ)
@@ -510,6 +653,8 @@ structure ModuloSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (car
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ModuloRule language carrier.category bounds deep rule
   answers : AnswersAlike relEnv language
+  service : Serves relEnv
+  sites : language.rewrites.all checkedSites
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
   leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
@@ -575,7 +720,7 @@ theorem capture_transfer_object {bounds : List ℕ} {pattern : Pattern} (element
 mutual
 /-- **A premise that does not step contributes no step**, under any policy. -/
 theorem premiseSteps_of_stepsInside {relEnv : RelationEnv} {policy : InternalBoundaryPolicy} :
-    ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
+    ∀ (premise : Premise) {sites : Frame} {bindings result : Bindings} {witness : Witness},
       stepsInside premise = false → PremiseValid relEnv language sites bindings premise witness result policy →
         premiseSteps witness = []
   | .freshness _, _, _, _, _, _, valid => by cases valid <;> first | rfl | (simp [stepEndpoints] at *)
@@ -595,7 +740,7 @@ theorem premiseSteps_of_stepsInside {relEnv : RelationEnv} {policy : InternalBou
 
 theorem forAllSteps_of_stepsInside {relEnv : RelationEnv} {policy : InternalBoundaryPolicy} (body : Premise)
     (quiet : stepsInside body = false) :
-    ∀ {sites : Pattern} {bindings : Bindings} {parameter : String} {elements : List Pattern} {bodies : List Witness},
+    ∀ {sites : Frame} {bindings : Bindings} {parameter : String} {elements : List Pattern} {bodies : List Witness},
       ForAllValid relEnv language sites bindings parameter body elements bodies policy →
         premiseSteps (.forAll bodies) = []
   | _, _, _, [], [], _ => rfl
@@ -620,7 +765,7 @@ end
 
 /-! ## Quantified premises -/
 
-theorem forAll_members {relEnv : RelationEnv} {theory : Setoid Pattern} {sites : Pattern} {bindings : Bindings}
+theorem forAll_members {relEnv : RelationEnv} {theory : Setoid Pattern} {sites : Frame} {bindings : Bindings}
     {parameter : String} {body : Premise} :
     ∀ {elements : List Pattern} {bodies : List Witness},
       ForAllValid relEnv language sites bindings parameter body elements bodies (.equational theory) →
@@ -637,7 +782,7 @@ theorem forAll_members {relEnv : RelationEnv} {theory : Setoid Pattern} {sites :
       · obtain ⟨found, inside, result, valid⟩ := forAll_members tail other inTail
         exact ⟨found, List.mem_cons_of_mem _ inside, result, valid⟩
 
-theorem presentedForAllValid_of_each {relEnv : RelationEnv} {present : Pattern → List Pattern} {sites : Pattern}
+theorem presentedForAllValid_of_each {relEnv : RelationEnv} {present : Pattern → List Pattern} {sites : Frame}
     {bindings : Bindings} {parameter : String} {body : Premise} :
     ∀ (elements : List Pattern), (∀ element ∈ elements, ∃ witness result,
       PremiseValid relEnv language sites (bindParameter bindings parameter element) body witness result
@@ -649,45 +794,6 @@ theorem presentedForAllValid_of_each {relEnv : RelationEnv} {present : Pattern �
     obtain ⟨bodies, rest⟩ :=
       presentedForAllValid_of_each elements fun other member => each other (List.mem_cons_of_mem _ member)
     exact ⟨witness :: bodies, .presentedCons valid rest⟩
-
-/-! ## Relation queries -/
-
-theorem matchRelationArgs_values : ∀ (arguments : List Pattern) {seed : Bindings} {tuple : List Pattern}
-    {extension : Bindings}, arguments.all BagForms.isMetavariable = true →
-    extension ∈ matchRelationArgs seed arguments tuple → ∀ entry ∈ extension, entry.2 ∈ tuple
-  | [], seed, tuple, extension, _, matched, entry, member => by
-    cases tuple with
-    | nil =>
-      simp only [matchRelationArgs, List.mem_singleton] at matched
-      subst matched
-      exact absurd member List.not_mem_nil
-    | cons _ _ => simp [matchRelationArgs] at matched
-  | argument :: arguments, seed, tuple, extension, metavariables, matched, entry, member => by
-    simp only [List.all_cons, Bool.and_eq_true] at metavariables
-    cases tuple with
-    | nil => simp [matchRelationArgs] at matched
-    | cons value values =>
-      cases argument with
-      | fvar name =>
-        simp only [matchRelationArgs, List.mem_flatMap] at matched
-        obtain ⟨head, headMember, rest⟩ := matched
-        split at rest
-        · cases rest
-        · rename_i extended _
-          obtain ⟨tail, tailMember, merged⟩ := List.mem_filterMap.mp rest
-          rcases mem_of_mergeBindings _ _ merged entry member with inHead | inTail
-          · simp only [matchRelationArgument] at headMember
-            split at headMember
-            · split at headMember
-              · rw [List.mem_singleton.mp headMember] at inHead
-                exact absurd inHead List.not_mem_nil
-              · exact absurd headMember List.not_mem_nil
-            · rw [List.mem_singleton.mp headMember, List.mem_singleton] at inHead
-              rw [inHead]
-              exact List.mem_cons_self
-          · exact List.mem_cons_of_mem _ (matchRelationArgs_values arguments metavariables.2 tailMember entry inTail)
-      | _ => simp [BagForms.isMetavariable] at metavariables
-termination_by arguments => arguments.length
 
 /-! ## Every step modulo the set laws is listed -/
 
@@ -741,34 +847,37 @@ listed presentation of it, and the target's match moves to a listed presentation
 theorem stepPremise_listed {size : ℕ} (below : ListedBelow relEnv language bounds deep size) {rests : List String} {premise : Premise}
     {source target : Pattern} (endpoints : stepEndpoints premise = some (source, target))
     (schema : objectSchema rests source = true) (targetElement : NestedElement language carrier.category bounds target)
-    (targetDistinct : (patternNames target).Nodup) {sites : Pattern} {bindings result : Bindings} {witness : Witness}
+    (targetDistinct : (patternNames target).Nodup) {sites : Frame} {bindings result : Bindings} {witness : Witness}
     (valid : PremiseValid relEnv language sites bindings premise witness result (.equational setLaws))
+    {keys : List String} (known : Named bindings keys) (ready : stepPorts sites keys premise)
     (small : sizeOf witness < size) (kept : Kept rests bindings) :
-    Kept rests result ∧ ∃ witness', PremiseValid relEnv language sites (BagForms.canonBindings bindings) premise
+    Kept rests result ∧ Named result (keys ++ introduced premise) ∧ ∃ witness', PremiseValid relEnv language sites (BagForms.canonBindings bindings) premise
       witness' (BagForms.canonBindings result) (.presented (listed bounds)) ∧
       (deep = true → List.Forall₂ AgreeAll (premiseSteps witness) (premiseSteps witness')) := by
   cases valid with
-  | @equationalStep _ _ _ matched _ _ source' target' redex contractum candidate step endpoints' before stepped after
-      presentedMatch merged =>
+  | @equationalStep _ _ _ matched _ _ source' target' instantiated redex contractum candidate step endpoints' moved
+      before stepped after presentedMatch merged =>
     rw [endpoints] at endpoints'
     simp only [Option.some.injEq, Prod.mk.injEq] at endpoints'
     obtain ⟨rfl, rfl⟩ := endpoints'
-    have childObject := applyBindingsScoped_object (lhs := sites) kept source (stepDepth sites premise) schema
-    have sameChild : BagForms.sortBags (applyBindingsScoped sites (BagForms.canonBindings bindings)
-        (stepDepth sites premise) source) = BagForms.sortBags (applyBindingsScoped sites bindings (stepDepth sites premise)
-          source) := by
+    obtain ⟨sent, reply, done⟩ := PresentedColumns.call endpoints ready known result
+    rw [sent] at moved
+    have childObject : IsObject instantiated :=
+      applyBindingsMoved?_object (lhs := sites.sites) kept source (Inputs.schematic.level sites premise) schema moved
+    obtain ⟨canonInstance, canonMoved, sameInstance⟩ :=
+      BagForms.applyBindingsMoved?_same sites.sites (BagForms.bindingsSame_canon bindings).symm (Inputs.schematic.level sites premise)
+        source moved
+    have sameChild : BagForms.sortBags canonInstance = BagForms.sortBags instantiated := by
       rw [BagForms.sortBags_eq_canon]
-      exact BagForms.applyBindingsScoped_same sites (BagForms.bindingsSame_canon bindings) _ source
-    have redexClass : BagForms.sortBags (applyBindingsScoped sites bindings (stepDepth sites premise) source) =
-        BagForms.sortBags redex := before
+      exact sameInstance.symm
+    have redexClass : BagForms.sortBags instantiated = BagForms.sortBags redex := before
     have redexObject : IsObject redex := object_of_sortBags redexClass childObject
     have stepSmall : sizeOf step < size := by
       simp only [Witness.premiseStep.sizeOf_spec] at small
       omega
     obtain ⟨contractumObject, shown, shownListed, step', contractum', stepped', agree, sameContractum⟩ :=
       below step stepSmall stepped redexObject
-    have shownMember : shown ∈ listed bounds
-        (applyBindingsScoped sites (BagForms.canonBindings bindings) (stepDepth sites premise) source) := by
+    have shownMember : shown ∈ listed bounds canonInstance := by
       apply mem_listed
       rw [sameChild, redexClass]
       exact shownListed
@@ -776,6 +885,9 @@ theorem stepPremise_listed {size : ℕ} (below : ListedBelow relEnv language bou
     have afterClass : BagForms.sortBags contractum = BagForms.sortBags candidate := after
     have presentedClass : BagForms.sortBags candidate = BagForms.sortBags presented := candidatePresented
     have presentedObject : IsObject presented := object_of_sortBags (afterClass.trans presentedClass) contractumObject
+    rw [reply] at presentedMatched
+    rw [done _ _ presentedMatched] at merged
+    have assigned := resultNames endpoints ready known presentedMatched merged
     have matchedRel := matchPattern_iff_matchRel.mp presentedMatched
     obtain ⟨partner, partnerListed, partnerMatched⟩ :=
       capture_transfer_object targetElement presentedObject matchedRel targetDistinct
@@ -783,10 +895,13 @@ theorem stepPremise_listed {size : ℕ} (below : ListedBelow relEnv language bou
       apply mem_listed
       rw [sameContractum, afterClass, presentedClass]
       exact partnerListed
-    refine ⟨kept_merge kept (captures_object matchedRel presentedObject) merged,
+    obtain ⟨again, reply', done'⟩ :=
+      PresentedColumns.call endpoints ready known.canon (BagForms.canonBindings result)
+    have found := matchPattern_iff_matchRel.mpr partnerMatched
+    refine ⟨kept_merge kept (captures_object matchedRel presentedObject) merged, assigned,
       .premiseStep step' partner (BagForms.canonBindings matched) (BagForms.canonBindings result),
-      .presentedStep endpoints shownMember stepped' partnerMember (matchPattern_iff_matchRel.mpr partnerMatched)
-        (BagForms.mergeBindings_canon matched merged), fun isDeep => ?_⟩
+      .presentedStep endpoints (again.trans canonMoved) shownMember stepped' partnerMember
+        (by rw [reply']; exact found) ((done' _ _ found).trans (BagForms.mergeBindings_canon matched merged)), fun isDeep => ?_⟩
     exact .cons (agreeAll_of_kept isDeep agree) .nil
   | equationalFreshness _ => simp [stepEndpoints] at endpoints
   | equationalQuery _ => simp [stepEndpoints] at endpoints
@@ -795,22 +910,34 @@ theorem stepPremise_listed {size : ℕ} (below : ListedBelow relEnv language bou
 /-- **A premise moves to canonical captures**, its steps matched at listed presentations. -/
 theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds deep) {size : ℕ}
     (below : ListedBelow relEnv language bounds deep size) {rests : List String} :
-    ∀ (premise : Premise) {sites : Pattern} {bindings result : Bindings} {witness : Witness},
+    ∀ (premise : Premise) {sites : Frame} {bindings result : Bindings} {witness : Witness},
+      ∀ {keys : List String}, Named bindings keys → validAt sites keys premise →
       PremiseValid relEnv language sites bindings premise witness result (.equational setLaws) →
       sizeOf witness < size → ModuloPremise language carrier.category bounds rests deep premise → Kept rests bindings →
-      Kept rests result ∧ ∃ witness', PremiseValid relEnv language sites (BagForms.canonBindings bindings) premise
+      Kept rests result ∧ Named result (keys ++ introduced premise) ∧ ∃ witness', PremiseValid relEnv language sites (BagForms.canonBindings bindings) premise
         witness' (BagForms.canonBindings result) (.presented (listed bounds)) ∧
         (deep = true → List.Forall₂ AgreeAll (premiseSteps witness) (premiseSteps witness'))
-  | .freshness condition, sites, bindings, result, witness, valid, _, admitted, kept => by
+  | .freshness condition, sites, bindings, result, witness, _, known, ready, valid, _, _, kept => by
     cases valid with
     | equationalFreshness member =>
-      obtain ⟨rfl, canonical⟩ := freshness_canon admitted member
-      exact ⟨kept, .base _, .presentedFreshness canonical, fun _ => .nil⟩
+      rw [Inputs.scope,Guard.read_fresh] at member
+      obtain ⟨rfl, canonical⟩ := fresh_at_canon ready member
+      exact ⟨kept, by simpa [introduced] using known, .base _,
+        .presentedFreshness (by rw [Inputs.scope,Guard.read_fresh]; exact canonical), fun _ => .nil⟩
     | equationalStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
-  | .relationQuery relation arguments, sites, bindings, result, witness, valid, _, admitted, kept => by
+  | .relationQuery relation arguments, sites, bindings, result, witness, _, known, ready, valid, _, admitted, kept => by
     cases valid with
     | equationalQuery query =>
       obtain ⟨tuple, provided, presented, related, extension, matched, merged⟩ := query
+      change QueryColumns.check sites relation arguments = true at ready
+      have view : List.Forall₂ Same tuple presented := by
+        refine List.Forall₂.imp (fun a b h => ?_) related
+        change BagForms.sortBags a = BagForms.sortBags b at h
+        rw [BagForms.sortBags_eq_canon] at h
+        exact h
+      obtain ⟨accept, values, names⟩ :=
+        answer_at ready lang.service provided view matched merged known
+      rw [Inputs.scope,ask_at ready] at provided
       have requestCanon : arguments.map (applyBindings (BagForms.canonBindings bindings)) =
           (arguments.map (applyBindings bindings)).map canon := by
         rw [List.map_map]
@@ -837,18 +964,17 @@ theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds 
         intro value member
         obtain ⟨original, originalMember, related'⟩ := exists_left_of_forall₂ related value member
         exact object_of_sortBags related' (tupleObjects original originalMember)
-      refine ⟨kept_merge kept (fun entry member => presentedObjects _
-          (matchRelationArgs_values arguments admitted matched entry member)) merged, .base _, .presentedQuery ?_,
-        fun _ => .nil⟩
-      simp only [presentedQueryStep, List.mem_flatMap, List.mem_filterMap]
+      refine ⟨kept_merge kept (fun entry member => presentedObjects _ (values entry member)) merged, names,
+        .base _, .presentedQuery ?_, fun _ => .nil⟩
+      simp only [presentedQueryStep, Inputs.scope, ask_at ready, List.mem_flatMap, List.mem_filterMap]
       exact ⟨tuple', provided', presented.map canon, sections_canon bounds related sameTuple, _,
-        BagForms.matchRelationArgs_canon arguments admitted matched, BagForms.mergeBindings_canon extension merged⟩
+        accept, BagForms.mergeBindings_canon extension merged⟩
     | equationalStep endpoints _ _ _ _ _ => simp [stepEndpoints] at endpoints
-  | .congruence source target, _, _, _, _, valid, small, admitted, kept =>
-    stepPremise_listed below rfl admitted.1 admitted.2.1 admitted.2.2 valid small kept
-  | .scopedStep premise, _, _, _, _, valid, small, admitted, kept =>
-    stepPremise_listed below rfl admitted.1 admitted.2.1 admitted.2.2 valid small kept
-  | .forAll collection parameter body, sites, bindings, result, witness, valid, small, admitted, kept => by
+  | .congruence source target, _, _, _, _, _, known, ready, valid, small, admitted, kept =>
+    stepPremise_listed below rfl admitted.1 admitted.2.1 admitted.2.2 valid known ready small kept
+  | .scopedStep premise, _, _, _, _, _, known, ready, valid, small, admitted, kept =>
+    stepPremise_listed below rfl admitted.1 admitted.2.1 admitted.2.2 valid known ready small kept
+  | .forAll collection parameter body, sites, bindings, result, witness, _, known, ready, valid, small, admitted, kept => by
     obtain ⟨fresh, bodyAdmitted, quiet⟩ := admitted
     cases valid with
     | @equationalForAll _ _ _ _ _ _ kind elements bodies found bodiesValid =>
@@ -856,7 +982,7 @@ theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds 
       have valueObject : IsObject (.collection kind elements none) := entryValue ▸ kept.1 entry entryMember
       have elementsObject := (object_collection_iff.mp valueObject).2
       have each : ∀ element ∈ arrange kind (elements.map canon), ∃ witness result,
-          PremiseValid relEnv language (bodySites sites collection parameter)
+          PremiseValid relEnv language (Inputs.schematic.localSites sites collection parameter body)
             (bindParameter (BagForms.canonBindings bindings) parameter element) body
             witness result (.presented (listed bounds)) := by
         intro element member
@@ -866,7 +992,8 @@ theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds 
           have := List.sizeOf_lt_of_mem bodyMember
           simp only [Witness.forAll.sizeOf_spec] at small
           omega
-        obtain ⟨-, bodyWitness', bodyValid', -⟩ := premise_listed lang below body bodyValid bodySmall bodyAdmitted
+        obtain ⟨-, -, bodyWitness', bodyValid', -⟩ := premise_listed lang below body
+          (known.member parameter original) ready bodyValid bodySmall bodyAdmitted
           (kept_bindParameter kept (elementsObject original originalMember) fresh)
         rw [canonBindings_bindParameter] at bodyValid'
         exact ⟨bodyWitness', _, bodyValid'⟩
@@ -875,7 +1002,7 @@ theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds 
           some (.collection kind (arrange kind (elements.map canon)) none) := by
         rw [BagForms.lookup_canonBindings, found]
         simp [canon_collection]
-      refine ⟨kept, .forAll bodies', .presentedForAll found' bodiesValid', fun isDeep => ?_⟩
+      refine ⟨kept, by simpa [introduced] using known, .forAll bodies', .presentedForAll found' bodiesValid', fun isDeep => ?_⟩
       rw [forAllSteps_of_stepsInside body (quiet isDeep) bodiesValid,
         forAllSteps_of_stepsInside body (quiet isDeep) bodiesValid']
       exact .nil
@@ -883,24 +1010,26 @@ theorem premise_listed (lang : ModuloSetLanguage relEnv language carrier bounds 
 
 /-- **A rule's premises move to canonical captures.** -/
 theorem premises_listed (lang : ModuloSetLanguage relEnv language carrier bounds deep) {size : ℕ}
-    (below : ListedBelow relEnv language bounds deep size) {rests : List String} {sites : Pattern} :
-    ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness},
+    (below : ListedBelow relEnv language bounds deep size) {rests : List String} :
+    ∀ {premises : List Premise} {bindings final : Bindings} {witnesses : List Witness} {sites : Frame}
+      {keys : List String}, Named bindings keys → flow sites keys premises →
       PremisesValid relEnv language sites bindings premises witnesses final (.equational setLaws) →
       (∀ witness ∈ witnesses, sizeOf witness < size) →
       (∀ premise ∈ premises, ModuloPremise language carrier.category bounds rests deep premise) → Kept rests bindings →
       Kept rests final ∧ ∃ witnesses', PremisesValid relEnv language sites (BagForms.canonBindings bindings) premises
         witnesses' (BagForms.canonBindings final) (.presented (listed bounds)) ∧
         (deep = true → List.Forall₂ AgreeAll (premiseStepsList witnesses) (premiseStepsList witnesses'))
-  | [], _, _, _, valid, _, _, kept => by
+  | [], _, _, _, _, _, _, _, valid, _, _, kept => by
     cases valid
     exact ⟨kept, [], .presentedNil _, fun _ => .nil⟩
-  | premise :: premises, _, _, _, valid, small, admitted, kept => by
+  | premise :: premises, _, _, _, _, _, known, ready, valid, small, admitted, kept => by
+    obtain ⟨first, rest⟩ := Bool.and_eq_true_iff.mp ready
     cases valid with
     | equationalCons head tail =>
-      obtain ⟨middleKept, witness', head', headAgree⟩ :=
-        premise_listed lang below premise head (small _ List.mem_cons_self) (admitted premise List.mem_cons_self) kept
+      obtain ⟨middleKept, middleNamed, witness', head', headAgree⟩ :=
+        premise_listed lang below premise known first head (small _ List.mem_cons_self) (admitted premise List.mem_cons_self) kept
       obtain ⟨finalKept, rest', tail', tailAgree⟩ :=
-        premises_listed lang below tail (fun other member => small other (List.mem_cons_of_mem _ member))
+        premises_listed lang below middleNamed rest tail (fun other member => small other (List.mem_cons_of_mem _ member))
           (fun other member => admitted other (List.mem_cons_of_mem _ member)) middleKept
       exact ⟨finalKept, witness' :: rest', .presentedCons head' tail', fun isDeep =>
         List.rel_append (headAgree isDeep) (tailAgree isDeep)⟩
@@ -918,9 +1047,15 @@ theorem modulo_listed (lang : ModuloSetLanguage relEnv language carrier bounds d
       have admittedRule := lang.rules rule (List.mem_of_getElem? found)
       have reads := lang.byCapture rule (List.mem_of_getElem? found)
       have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
-      rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
-      subst reduced
-      rw [matchRule_eq_matchPattern plain] at matched
+      have shape := List.all_eq_true.mp lang.sites _ (List.mem_of_getElem? found)
+      simp only [checkedSites,Bool.and_eq_true,decide_eq_true_eq] at shape
+      obtain ⟨⟨linear,same⟩,ready⟩ := shape
+      have sites := sameDepths same
+      have coverage := CapturedResult.complete reads sites reduced
+      have result := CapturedResult.result reads sites reduced
+      subst result
+      rw [MatchedOccurrences.identical (.inr plain) (.inr linear),matchRule_eq_matchPattern plain] at matched
+      have known := Named.of_match linear matched
       have matchedRel := matchPattern_iff_matchRel.mp matched
       have keptInitial : Kept (restNames rule.left) initial := by
         refine ⟨captures_object matchedRel object, fun name inRests => ?_⟩
@@ -933,14 +1068,15 @@ theorem modulo_listed (lang : ModuloSetLanguage relEnv language carrier bounds d
         simp only [Witness.rule.sizeOf_spec] at small
         omega
       obtain ⟨finalKept, witnesses', premises', agree⟩ :=
-        premises_listed lang below premises premisesSmall admittedRule.premises keptInitial
+        premises_listed lang below known ready premises premisesSmall admittedRule.premises keptInitial
       obtain ⟨partner, partnerListed, partnerMatched⟩ :=
         capture_transfer_object admittedRule.left object matchedRel admittedRule.distinct
       have matchedFinal : BagForms.canonBindings initial ∈ matchRule rule partner := by
         rw [matchRule_eq_matchPattern plain]
         exact matchPattern_iff_matchRel.mpr partnerMatched
       refine ⟨applyBindingsScoped_object finalKept rule.right 0 admittedRule.right, partner, partnerListed, _, _,
-        .presentedRule found matchedFinal premises' (ruleReduct?_of_readsByCapture reads _),
+        .presentedRule found ((Fixed.included plain _).subset matchedFinal) premises'
+          (CapturedResult.emit reads sites ((BagForms.bindingsSame_canon final).symm.complete coverage)),
         admits_rule_agree deep agree, ?_⟩
       rw [BagForms.sortBags_eq_canon]
       exact BagForms.applyBindingsScoped_same _ (BagForms.bindingsSame_canon final) 0 rule.right
@@ -972,7 +1108,7 @@ theorem modulo_coherent (lang : ModuloSetLanguage relEnv language carrier bounds
     modulo_listed lang _ witness (Nat.lt_succ_self _) valid redexState.2
   rw [redexCanon] at listedShown
   exact ⟨(witness', contractum'), mem_listedAt.mpr ⟨shown, listedShown,
-    mem_presentedStepsAt_of_enough (enoughAt_iff.mp complete _ listedShown) fired⟩, agree, same⟩
+    PresentedCalls.explore_complete _ _ _ _ (enoughAt_iff.mp complete _ listedShown) fired⟩, agree, same⟩
 
 /-- **The forms read the either structure**: the listed presentations do not change what a step is. -/
 theorem moduloReading_structure (bounds : List ℕ) :
@@ -1011,7 +1147,7 @@ matched, with the rule labels and up to canonical form, by a step the table list
 table is certified and visits the presentation. -/
 theorem tabled_coherent (lang : ModuloSetLanguage relEnv language carrier bounds deep) (fuel : ℕ) (todo : List Pattern)
     (table : List Entry) {complete : Bool}
-    (certified : complete = true → TableCertified relEnv language (listed bounds) todo table = true) :
+    (certified : complete = true → PresentedCalls.certified (listed bounds) [] relEnv language todo table = true) :
     CoherentOn relEnv language fuel BagForms.sortBags (hereditary language carrier.category) (capturePresentations bounds)
       (keptLabel false) (tabledReading bounds todo table complete) := by
   intro state redex witness contractum _ admitted canonState complete' before redexState valid
@@ -1022,20 +1158,11 @@ theorem tabled_coherent (lang : ModuloSetLanguage relEnv language carrier bounds
   rw [redexCanon] at listedShown
   have enough := enoughAt_iff.mp complete' _ listedShown
   simp only [ruleEnough, Bool.and_eq_true, decide_eq_true_eq] at enough
-  obtain ⟨isComplete, visited⟩ := enough
-  have checkedAll := certified isComplete
-  simp only [TableCertified, Bool.and_eq_true, List.all_eq_true] at checkedAll
-  obtain ⟨checked, stable⟩ := checkedAll
-  obtain ⟨entry, inside, sameRedex, sameRule, sameTarget⟩ :=
-    table_complete (stable_of_regionStable stable) _ _ (Nat.lt_succ_self _) visited fired
-  refine ⟨(entry.2.1, contractum'), mem_listedAt.mpr ⟨shown, listedShown, ?_⟩, fun label kept => ?_, same⟩
-  · show (entry.2.1, contractum') ∈ (tableStepper table shown).filter _
-    refine List.mem_filter.mpr ⟨?_, ?_⟩
-    · simp only [tableStepper, List.mem_map, List.mem_filter, beq_iff_eq]
-      exact ⟨entry, ⟨inside, sameRedex⟩, by rw [← sameTarget]⟩
-    · have entryChecked := checked entry inside
-      rw [sameRedex, sameTarget] at entryChecked
-      exact entryChecked
+  obtain ⟨⟨isComplete, visited⟩, checked⟩ := enough
+  obtain ⟨other,inside,sameRule⟩ :=
+    PresentedCalls.covers (Bool.and_eq_true_iff.mp (certified isComplete)).2 visited fired
+  refine ⟨(other, contractum'), mem_listedAt.mpr ⟨shown, listedShown, ?_⟩, fun label kept => ?_, same⟩
+  · exact List.mem_filter.mpr ⟨inside,List.all_eq_true.mp checked _ inside⟩
   · have shallow : keptLabel deep label = true := by cases label <;> simp_all [keptLabel]
     exact (agree label shallow).trans (admits_of_ruleIndex sameRule.symm label kept)
 
@@ -1043,7 +1170,7 @@ theorem tabled_coherent (lang : ModuloSetLanguage relEnv language carrier bounds
 certified once. -/
 def tabledFormsWith (lang : ModuloSetLanguage relEnv language carrier bounds deep) (fuel : ℕ) (todo : List Pattern)
     (table : List Entry) (complete : Bool)
-    (certified : complete = true → TableCertified relEnv language (listed bounds) todo table = true) :
+    (certified : complete = true → PresentedCalls.certified (listed bounds) [] relEnv language todo table = true) :
     CanonicalForms relEnv language fuel where
   reading := tabledReading bounds todo table complete
   canon := BagForms.sortBags
@@ -1060,7 +1187,7 @@ def tabledFormsWith (lang : ModuloSetLanguage relEnv language carrier bounds dee
 /-- Tabled forms from a table, certified once. -/
 def tabledForms (lang : ModuloSetLanguage relEnv language carrier bounds deep) (fuel : ℕ) (todo : List Pattern)
     (table : List Entry) : CanonicalForms relEnv language fuel :=
-  tabledFormsWith lang fuel todo table (TableCertified relEnv language (listed bounds) todo table) id
+  tabledFormsWith lang fuel todo table (PresentedCalls.certified (listed bounds) [] relEnv language todo table) id
 
 /-- Tabled forms from a tabulated region. -/
 def tabledFormsOf (lang : ModuloSetLanguage relEnv language carrier bounds deep) (fuel : ℕ)
@@ -1071,7 +1198,7 @@ def tabledFormsOf (lang : ModuloSetLanguage relEnv language carrier bounds deep)
 tabulated within `rounds`, certified once. -/
 def tabledFormsAt (lang : ModuloSetLanguage relEnv language carrier bounds deep) (fuel : ℕ) (term : Pattern)
     (rounds : ℕ) : CanonicalForms relEnv language fuel :=
-  tabledFormsOf lang fuel (regionTabulate relEnv language (listed bounds) rounds
+  tabledFormsOf lang fuel (PresentedCalls.grow (PresentedCalls.code relEnv language) (listed bounds) [] rounds
     (capturePresentations bounds (BagForms.sortBags term)) [])
 
 /-- **The tabled forms read the either structure.** -/

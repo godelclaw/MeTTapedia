@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+module
+
+public import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
 
 /-!
 # Composing complemented relations
@@ -15,6 +17,9 @@ derive neither `Equal(A, B)` nor `Unequal(A, B)`, so equality is not complemente
 generated for the joined signature `[A, B]` decide it (`whole_unequal`). Complements are generated over the final
 signature: composition is a join followed by a closure.
 -/
+
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -50,8 +55,8 @@ theorem equality_complemented_join {relEnv : RelationEnv} {first second : Langua
       matchRule rule (.apply equalJudgment arguments) = [] ∧
         matchRule rule (.apply unequalJudgment arguments) = [])
     (names : (signature.map Prod.fst).Nodup) :
-    Complemented (fun pair : Pattern × Pattern => Derives relEnv (join first second) equalJudgment [pair.1, pair.2])
-      (fun pair => Derives relEnv (join first second) unequalJudgment [pair.1, pair.2])
+    Complemented (fun pair : Pattern × Pattern => DerivesFixed relEnv (join first second) equalJudgment [pair.1, pair.2])
+      (fun pair => DerivesFixed relEnv (join first second) unequalJudgment [pair.1, pair.2])
       (fun pair => TermOf signature pair.1 ∧ TermOf signature pair.2) :=
   equality_complemented (fun rule generated => List.mem_append_left _ (rules rule generated)) (private_join privacy apart)
     names
@@ -86,7 +91,7 @@ theorem joined_rules : joined.rewrites = [equalRule, equalRule] := by
   simp [joined, disequalityRules]
 
 /-- **The joined parts do not derive `Unequal(A, B)`**: no rule of theirs applies to it. -/
-theorem not_unequal : ¬ Derives RelationEnv.empty joined unequalJudgment [a, b] := by
+theorem not_unequal : ¬ DerivesFixed RelationEnv.empty joined unequalJudgment [a, b] := by
   rintro ⟨witness, step⟩
   obtain ⟨rule, member, _, _, _, matched, _⟩ := stepValid_yes_cases step
   rw [joined_rules] at member
@@ -96,7 +101,7 @@ theorem not_unequal : ¬ Derives RelationEnv.empty joined unequalJudgment [a, b]
   simp [equalRule, matchPattern, equalJudgment, unequalJudgment] at matched
 
 /-- The joined parts do not derive `Equal(A, B)` either. -/
-theorem not_equal : ¬ Derives RelationEnv.empty joined equalJudgment [a, b] := by
+theorem not_equal : ¬ DerivesFixed RelationEnv.empty joined equalJudgment [a, b] := by
   rintro ⟨witness, step⟩
   obtain ⟨rule, member, _, _, _, matched, _⟩ := stepValid_yes_cases step
   rw [joined_rules] at member
@@ -111,8 +116,8 @@ theorem not_equal : ¬ Derives RelationEnv.empty joined equalJudgment [a, b] := 
 
 /-- **So equality is not complemented by the joined parts**, on the joined signature's terms. -/
 theorem parts_not_complemented :
-    ¬ Complemented (fun pair : Pattern × Pattern => Derives RelationEnv.empty joined equalJudgment [pair.1, pair.2])
-      (fun pair => Derives RelationEnv.empty joined unequalJudgment [pair.1, pair.2])
+    ¬ Complemented (fun pair : Pattern × Pattern => DerivesFixed RelationEnv.empty joined equalJudgment [pair.1, pair.2])
+      (fun pair => DerivesFixed RelationEnv.empty joined unequalJudgment [pair.1, pair.2])
       (fun pair => TermOf [("A", 0), ("B", 0)] pair.1 ∧ TermOf [("A", 0), ("B", 0)] pair.2) := by
   intro complemented
   rcases complemented.exhaustive (a, b) ⟨.apply (by simp) (by simp), .apply (by simp) (by simp)⟩ with equal | unequal
@@ -120,7 +125,7 @@ theorem parts_not_complemented :
   · exact not_unequal unequal
 
 /-- **The rules generated for the joined signature derive `Unequal(A, B)`.** -/
-theorem whole_unequal : Derives RelationEnv.empty whole unequalJudgment [a, b] :=
+theorem whole_unequal : DerivesFixed RelationEnv.empty whole unequalJudgment [a, b] :=
   (derives_unequal_iff (fun _ member => member) (fun _ member notGenerated => absurd member notGenerated)
     (by decide) (.apply (by simp) (by simp)) (.apply (by simp) (by simp))).mpr (by simp)
 

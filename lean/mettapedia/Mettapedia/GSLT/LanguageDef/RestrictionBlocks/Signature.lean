@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
-import Mettapedia.GSLT.LanguageDef.BagNormalForm
-import Mettapedia.GSLT.LanguageDef.WellSorted
-import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
-import Mettapedia.GSLT.LanguageDef.EquationSemantics
-import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
-import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ParallelBag
+module
+
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.Form
+public import Mettapedia.GSLT.LanguageDef.BagNormalForm
+public import Mettapedia.GSLT.LanguageDef.WellSorted
+public import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
+public import Mettapedia.GSLT.LanguageDef.EquationSemantics
+public import Mettapedia.GSLT.LanguageDef.WellSortedFillInversion
+public import Mettapedia.GSLT.LanguageDef.RestrictionBlocks.ParallelBag
 
 /-!
 # The laws of restriction, over any calculus
@@ -22,6 +24,8 @@ abstractions of one sort over a bound name of another, and these laws among its 
 more, so it holds for a calculus that declares further laws, as one with replication does. `BlockLanguage` adds
 that these laws are exactly the declared ones, which completeness needs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -170,6 +174,13 @@ theorem algebra (laws : BlockSignature language block) :
   obtain ⟨bag, presented, category⟩ := laws.bag
   exact ⟨bag, presented.bagAlgebraRule, category⟩
 
+/-- Only the parallel bag can carry an algebra. -/
+theorem algebra_bare (laws : BlockSignature language block) {rule : GrammarRule} {kind : CollType}
+    {algebra : CollectionAlgebra} (declared : AlgebraRule language rule kind algebra) :
+    rule.collectionRepresentation = .bare := by
+  obtain ⟨_, presented, _⟩ := laws.bag
+  exact presented.algebra_bare declared
+
 /-- The unit is a process. -/
 theorem unit_typed (laws : BlockSignature language block) {free : FreeTypeContext} {bound : List TypeExpr} :
     HasType language free bound (.apply block.unit []) (.base block.proc) := by
@@ -181,25 +192,26 @@ theorem unit_typed (laws : BlockSignature language block) {free : FreeTypeContex
         split <;> simp) (by rw [params]; exact .nil)
   rwa [labelIs, unitCategory, category] at typed
 
-/-- **A restriction of a process is a process.** -/
+/-- **A restriction of a process is a process**, whatever display name its binder carries. -/
 theorem restrict_typed (laws : BlockSignature language block) {free : FreeTypeContext} {bound : List TypeExpr}
-    {body : Pattern} (typed : HasType language free (.base block.name :: bound) body (.base block.proc)) :
-    HasType language free bound (.apply block.restrict [.lambda none body]) (.base block.proc) := by
+    {binder : Option String} {body : Pattern}
+    (typed : HasType language free (.base block.name :: bound) body (.base block.proc)) :
+    HasType language free bound (.apply block.restrict [.lambda binder body]) (.base block.proc) := by
   obtain ⟨rule, member, labelIs⟩ := laws.restrictAuthored
   obtain ⟨category, parameterName, params⟩ := laws.restrictShape rule member labelIs
-  have built : HasType language free bound (.apply rule.label [.lambda none body]) (.base rule.category) :=
+  have built : HasType language free bound (.apply rule.label [.lambda binder body]) (.base rule.category) :=
     .constructor member (by
         simp only [UsesBareCollection, GrammarRule.bareParams, params]
         split <;> simp)
       (by rw [params]; exact .cons trivial rfl (.lambda typed) .nil)
   rwa [labelIs, category] at built
 
-/-- **A typed restriction binds a name over a process, without a display name**, and is a process. -/
+/-- **A typed restriction binds a name over a process**, and is a process. Its binder's display name is not
+read. -/
 theorem restriction_typed (laws : BlockSignature language block) {free : FreeTypeContext} {bound : List TypeExpr}
     {binder : Option String} {body : Pattern} {type : TypeExpr}
     (typed : HasType language free bound (.apply block.restrict [.lambda binder body]) type) :
-    HasType language free (.base block.name :: bound) body (.base block.proc) ∧ type = .base block.proc ∧
-      binder = none := by
+    HasType language free (.base block.name :: bound) body (.base block.proc) ∧ type = .base block.proc := by
   obtain ⟨rule, member, labelIs, -, typeIs, arguments⟩ := hasType_apply_inversion typed
   obtain ⟨category, parameterName, params⟩ := laws.restrictShape rule member labelIs.symm
   rw [params] at arguments
@@ -208,11 +220,7 @@ theorem restriction_typed (laws : BlockSignature language block) {free : FreeTyp
     simp only [parameterType?, Option.some.injEq] at bodyType
     subst bodyType
     cases bodyTyped with
-    | lambda inner =>
-        refine ⟨inner, by rw [typeIs, category], ?_⟩
-        cases binder with
-        | none => rfl
-        | some name => simp [MatchesParameterRepresentation] at representation
+    | lambda inner => exact ⟨inner, by rw [typeIs, category]⟩
 
 /-- A bag of processes is a process. -/
 theorem bag_typed (laws : BlockSignature language block) {free : FreeTypeContext} {bound : List TypeExpr}
@@ -237,7 +245,7 @@ theorem bag_members (laws : BlockSignature language block) {free : FreeTypeConte
 theorem emptyUnit (laws : BlockSignature language block) :
     DerivedInstance language (.collection .hashBag [] none) (.apply block.unit []) := by
   obtain ⟨rule, algebraRule, category⟩ := laws.algebra
-  exact .emptyUnit algebraRule rfl ⟨fun _ => none, [], by
+  exact .emptyUnit_bare algebraRule (laws.algebra_bare algebraRule) rfl ⟨fun _ => none, [], by
     rw [category]; exact laws.bag_typed (Mettapedia.GSLT.LanguageDef.BagNormalForm.elementsHaveType_iff.mpr (by simp))⟩
 
 /-- A one-member bag is its member. -/
@@ -245,7 +253,7 @@ theorem singleton (laws : BlockSignature language block) {free : FreeTypeContext
     {element : Pattern} (typed : HasType language free bound element (.base block.proc)) :
     DerivedInstance language (.collection .hashBag [element] none) element := by
   obtain ⟨rule, algebraRule, category⟩ := laws.algebra
-  exact .singleton algebraRule rfl ⟨free, bound, by
+  exact .singleton_bare algebraRule (laws.algebra_bare algebraRule) rfl ⟨free, bound, by
     rw [category]; exact laws.bag_typed (Mettapedia.GSLT.LanguageDef.BagNormalForm.elementsHaveType_iff.mpr
       (by simpa using typed))⟩
 
@@ -257,7 +265,7 @@ theorem unitElim (laws : BlockSignature language block) {free : FreeTypeContext}
     DerivedInstance language (.collection .hashBag (pre ++ .apply block.unit [] :: post) none)
       (.collection .hashBag (pre ++ post) none) := by
   obtain ⟨rule, algebraRule, category⟩ := laws.algebra
-  exact .unitElim algebraRule rfl ⟨free, bound, by rw [category]; exact typed⟩
+  exact .unitElim_bare algebraRule (laws.algebra_bare algebraRule) rfl ⟨free, bound, by rw [category]; exact typed⟩
 
 /-- A bag inside a bag is flattened. -/
 theorem flatten (laws : BlockSignature language block) {free : FreeTypeContext} {bound : List TypeExpr}
@@ -267,7 +275,7 @@ theorem flatten (laws : BlockSignature language block) {free : FreeTypeContext} 
     DerivedInstance language (.collection .hashBag (pre ++ .collection .hashBag inner none :: post) none)
       (.collection .hashBag (pre ++ inner ++ post) none) := by
   obtain ⟨rule, algebraRule, category⟩ := laws.algebra
-  exact .flatten algebraRule rfl ⟨free, bound, by rw [category]; exact typed⟩
+  exact .flatten_bare algebraRule (laws.algebra_bare algebraRule) rfl ⟨free, bound, by rw [category]; exact typed⟩
 
 /-- **The bag is the only bare collection constructor**: a bag of processes, which is a process. -/
 theorem bare_shape (laws : BlockSignature language block) {rule : GrammarRule} (member : rule ∈ language.terms)
