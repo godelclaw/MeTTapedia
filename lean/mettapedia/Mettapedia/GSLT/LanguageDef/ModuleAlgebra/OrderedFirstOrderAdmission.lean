@@ -818,8 +818,7 @@ def noProvider : GeneralPremise.ProviderSnapshot := ⟨[], [], []⟩
 
 theorem duplicate_outputs_admitted : (admit? source noProvider).isSome = true := by
   rw [admit_isSome_iff]
-  cbv
-  decide
+  decide +kernel
 
 def checkedSource : Admitted source noProvider :=
   (admit? source noProvider).get duplicate_outputs_admitted
@@ -832,8 +831,7 @@ def reversed : Source := {source with order := entries.reverse, core := reversed
 
 theorem reversed_order_admitted : (admit? reversed noProvider).isSome = true := by
   rw [admit_isSome_iff]
-  cbv
-  decide
+  decide +kernel
 
 theorem reversed_origin_order :
     reversed.originAt? 0 = source.originAt? 1 ∧ reversed.originAt? 1 = source.originAt? 0 := by decide
