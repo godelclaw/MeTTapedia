@@ -115,6 +115,24 @@ def check_stars():
     print("verified 16 site residues x 8 orientations x 16 ordered paths")
 
 
+def check_critical_rows():
+    """Keep arbitrary link letters in the tail. Each coefficient acts on the right."""
+    for x in ((0, 0, 0, 0), (1, 0, 0, 0)):
+        for i in (1, 2, 3):
+            counts = Counter()
+            for e in bits:
+                vertices = list(path((0,) * 4, i, 1, e))
+                if x[0]:
+                    # Prepend the head rotation and cancel the immediate reversal.
+                    vertices = ([x] + vertices if not e[0] else vertices[1:])
+                assert vertices[0] == x and x not in vertices[1:]
+                j = next(j for j in axes if x[j] != vertices[1][j])
+                assert vertices[1] == shift(x, j, -1 if j == 0 and x[0] else 1)
+                counts[j] += 1
+            assert counts == Counter({0: 8, 1: 4, 2: 2, 3: 1}) + Counter({i: 1})
+    print("verified critical transverse rows with all exterior letters retained")
+
+
 def check_boxes():
     # State 2 is the split at -1,0.  State 0 or 1 is the residue of a singleton.
     nout, nshared = 0, 0
@@ -208,6 +226,7 @@ def check_centered(side):
 
 if __name__ == "__main__":
     check_stars()
+    check_critical_rows()
     check_boxes()
     check_centered(3)
     check_centered(5)
