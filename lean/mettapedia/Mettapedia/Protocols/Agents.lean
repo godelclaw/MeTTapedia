@@ -7,6 +7,7 @@ public import Mettapedia.Protocols.Agents.BareGroupCommand
 public import Mettapedia.Protocols.Agents.ByteFragments
 public import Mettapedia.Protocols.Agents.CallBoundaryGate
 public import Mettapedia.Protocols.Agents.CallFailureFacts
+public import Mettapedia.Protocols.Agents.CallResults
 public import Mettapedia.Protocols.Agents.CapturedInputScope
 public import Mettapedia.Protocols.Agents.ChannelAccess
 public import Mettapedia.Protocols.Agents.ChatSpoolDelivery

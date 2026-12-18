@@ -23,6 +23,11 @@ Nothing has to be repeated in between. Two of the three conditions are easily fo
   show, and where they are said once it means that nothing has changed. A layout that is silent in
   both cases can be read by nobody.
 
+A long fact, such as the instructions an agent works by, is said by its differences. Saying every
+part that has changed, whole and under its heading, can be read (`parts_readable`), and is silent
+exactly if nothing has changed (`parts_silent_iff`). Saying which lines are new and which are gone
+cannot: a line that was moved, or is said twice, goes unnoticed (`lines_not_readable`).
+
 **What it costs.** `SameWork` is one piece of work under both layouts, with the same answers and
 the same events between them; every piece of work has both (`exists_sameWork`). With the prices
 `hit` for an item that is served and `miss` for one that is read again:
@@ -144,6 +149,42 @@ theorem one_silence {β : Type u} {ω : Type v} {say : β → β → Option ω}
     {read : β → Option ω → β} (h : ∀ v v', read v (say v v') = v') {v a b : β}
     (ha : say v a = none) (hb : say v b = none) : a = b := by
   rw [← h v a, ha, ← hb, h v b]
+
+/-! ### Long facts, said by their differences -/
+
+/-- What changed in a fact that consists of parts, each under its heading: every part that differs,
+as it is now. -/
+def parts {κ : Type u} {γ : Type v} [DecidableEq γ] (v v' : κ → γ) : κ → Option γ :=
+  fun h => if v' h = v h then none else some (v' h)
+
+/-- **Whoever knows the old parts and is told those that changed knows the new ones.** -/
+theorem parts_readable {κ : Type u} {γ : Type v} [DecidableEq γ] (v v' : κ → γ) :
+    (fun h => (parts v v' h).getD (v h)) = v' := by
+  funext h
+  by_cases hh : v' h = v h <;> simp [parts, hh]
+
+/-- Nothing is told exactly if nothing has changed. -/
+theorem parts_silent_iff {κ : Type u} {γ : Type v} [DecidableEq γ] (v v' : κ → γ) :
+    (∀ h, parts v v' h = none) ↔ v' = v := by
+  simp [parts, funext_iff]
+
+/-- What changed in a text if it is compared by the lines that occur in it: the new ones, and those
+that are gone. -/
+def lines {γ : Type u} [DecidableEq γ] (v v' : List γ) : List γ × List γ :=
+  (v'.filter (· ∉ v), v.filter (· ∉ v'))
+
+/-- **The new text cannot be read from that**: where a text has two different lines, exchanging them
+is told like no change at all. -/
+theorem lines_not_readable {γ : Type u} [DecidableEq γ] [Nontrivial γ]
+    (read : List γ → List γ × List γ → List γ) : ∃ v v', read v (lines v v') ≠ v' := by
+  obtain ⟨a, b, hab⟩ := exists_pair_ne γ
+  by_contra h
+  push Not at h
+  have same := h [a, b] [a, b]
+  have moved := h [a, b] [b, a]
+  have : lines [a, b] [a, b] = lines [a, b] [b, a] := by simp [lines]
+  rw [this, moved] at same
+  simp [hab.symm] at same
 
 end Saying
 
