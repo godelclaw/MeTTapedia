@@ -46,7 +46,7 @@ theorem missed {b : Actual graph} (w : Walk (Width 5) hard b) : Free b.val.1 0 :
   exact n d r ((congrArg seed r).trans (m.trans (congrArg seed e.symm)))
 
 theorem colour : TaitColorable graph :=
-  Augment.terminal (hasCubicIncidentEdgeTriples_of_degree_eq_three geometry.cubic) path done
+  Augment.terminal geometry.triples path done
 
 theorem contrast :
     BridgelessSphericalCubicMapData data.toRotationSystem ∧

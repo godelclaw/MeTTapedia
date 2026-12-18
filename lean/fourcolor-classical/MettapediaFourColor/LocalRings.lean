@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentTait
 import MettapediaFourColor.LocalLevels
 
 /-!
@@ -107,7 +108,7 @@ theorem strict (g : Geometry G) {p : V → F2} (peak : Peak G p) :
 include b in
 theorem colour (g : Geometry G) : TaitColorable G := by
   classical
-  exact terminal (hasCubicIncidentEdgeTriples_of_degree_eq_three g.cubic) b.state b.finished
+  exact terminal g.triples b.state b.finished
 
 end Rings
 end

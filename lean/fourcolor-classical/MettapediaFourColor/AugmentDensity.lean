@@ -1,4 +1,5 @@
 import MettapediaFourColor.AugmentSupply
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Counting the crowded stars

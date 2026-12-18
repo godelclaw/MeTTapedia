@@ -1,4 +1,4 @@
-import MettapediaFourColor.AugmentBatch
+import MettapediaFourColor.AugmentMatching
 
 /-!
 # Opening a star in a subdivided cubic remainder

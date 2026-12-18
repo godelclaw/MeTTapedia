@@ -1,4 +1,5 @@
-import MettapediaFourColor.LocalPrice
+import MettapediaFourColor.LocalAccounting
+import MettapediaFourColor.AugmentBudget
 
 /-! # Exact simultaneous exposure via the neighbourhood inequalities -/
 

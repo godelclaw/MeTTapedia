@@ -1,4 +1,4 @@
-import MettapediaFourColor.AugmentHall
+import MettapediaFourColor.AugmentState
 
 /-!
 # The irreducible support of one change of signs

@@ -96,7 +96,7 @@ theorem optimize (s : State G M p) :
   have n := best_legal (good s)
   generalize eq : size (N \ M) = k
   induction k using Nat.strong_induction_on generalizing M with
-  | h k ih =>
+  | _ k ih =>
     rcases (minimum s).eq_or_lt with h|h
     · exact ⟨M,s,h.symm,.refl⟩
     obtain ⟨x,y,f,e⟩ := available h

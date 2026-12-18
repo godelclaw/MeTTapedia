@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentTait
 import MettapediaFourColor.LocalMix
 import MettapediaFourColor.LocalThread
 
@@ -56,7 +57,7 @@ variable [Fintype V] [DecidableRel G.Adj]
 theorem Proper.one (g : Geometry G) (h : Proper G S f) (a : Dye) (i) (d : S i) :
     ∃! j, G.Adj i j ∧ f s(i, j) = shade a := by
   obtain ⟨j,k,l,jk,jl,kl,t⟩ := Finset.card_eq_three.mp
-    ((G.card_neighborFinset_eq_degree i).trans (g.cubic i))
+    ((G.card_neighborFinset_eq_degree i).trans (g.incidentDegree i))
   have b : G.Adj i j := by rw [← mem_neighborFinset,t]; simp
   have c : G.Adj i k := by rw [← mem_neighborFinset,t]; simp
   have e : G.Adj i l := by rw [← mem_neighborFinset,t]; simp

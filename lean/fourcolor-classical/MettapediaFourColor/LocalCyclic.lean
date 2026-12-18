@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentTait
 import MettapediaFourColor.LocalContacts
 
 /-!
@@ -105,7 +106,7 @@ theorem around_rho (g : Geometry G) : Rho G (around D) := by
       (Dart.ext _ _ (Prod.ext (D.vertexRotation_fst d) ((around_eq D h).symm.trans e)))
   intro i j k l ij ik il jk jl kl e
   have c := Data.vertexRotation_three_cycle_of_eq_second G D (first := ⟨(i,j),ij⟩)
-    (second := ⟨(i,k),ik⟩) (third := ⟨(i,l),il⟩) g.cubic (cyclic_data D sphere)
+    (second := ⟨(i,k),ik⟩) (third := ⟨(i,l),il⟩) g.incidentDegree (cyclic_data D sphere)
     rfl rfl (fun b => jk (congrArg (fun z : G.Dart => z.snd) b))
     (fun b => jl (congrArg (fun z : G.Dart => z.snd) b))
     (fun b => kl (congrArg (fun z : G.Dart => z.snd) b))

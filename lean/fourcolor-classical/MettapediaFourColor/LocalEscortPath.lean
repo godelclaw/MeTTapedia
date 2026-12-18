@@ -1,6 +1,7 @@
 import MettapediaFourColor.LocalDensity
 import MettapediaFourColor.LocalPad
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import Mettapedia.GraphTheory.FiniteDegree
 
 /-!
 # A cheap interval on the alternating target cycles
@@ -60,7 +61,7 @@ theorem path_ends (h : B ≤ H) (two : ∀ i, H.degree i = 2)
     have row : c.toSimpleGraph.degree i = (H \ B).degree i.val := by
       convert degree_induce_of_neighborSet_subset (G := H \ B) (s := c.supp)
         (v := i) (fun j a => (c.mem_supp_congr_adj a).mp i.property) using 1
-      all_goals exact degree_instance_independent _ _ _
+      exact degree_instance_independent _ _ _
     exact congrArg (· + B.degree i.val) ((degree_instance_independent i _ _).trans row) |>.trans
       ((split h _).trans (two _))
   have v := c.connected_toSimpleGraph.card_vert_le_card_edgeSet_add_one

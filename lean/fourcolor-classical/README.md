@@ -3,6 +3,10 @@
 The current complete theorem is [TriangleChainComplete](MettapediaFourColor/TriangleChainComplete.lean),
 with **633 coverage entries / 473 original repair certificates / 32 rules**.
 
+The [Lean 4.36 compositional package](compositional/README.md) builds the
+shared matching, sign and boundary repair laws with `lake build LocalRepair`.
+The complete classical assembly still uses the Lean 4.34 development.
+
 The [contact argument](MettapediaFourColor/FiveSixSeventeen.lean) independently
 colours all connected simple spherical triangulations of degrees five and six
 through **17 vertices**. [One 18-vertex sphere](MettapediaFourColor/EighteenContact.lean)

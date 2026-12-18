@@ -48,7 +48,6 @@ theorem count (h : PairingChange G M) :
   apply Finset.sum_congr rfl
   intro x _
   congr 1
-  exact Subsingleton.elim _ _
 
 def Inside (G : SimpleGraph V) (U : Finset V) (M : SimpleGraph V) :=
   PairingChange G M ∧ ∀ ⦃x y⦄, M.Adj x y → x ∈ U

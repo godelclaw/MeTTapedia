@@ -1,4 +1,6 @@
 import MettapediaFourColor.LocalConflict
+import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
 # Contracting the states with the same signs
@@ -65,7 +67,7 @@ theorem peel (t : State G N p) (h : State G M p) (sub : N ≤ M) :
   let _ := Fintype.ofFinite V
   generalize eq : M.edgeFinset.card = n
   induction n using Nat.strong_induction_on generalizing M with
-  | h n ih =>
+  | _ n ih =>
     by_cases same : M ≤ N
     · obtain rfl := le_antisymm same sub
       exact .refl

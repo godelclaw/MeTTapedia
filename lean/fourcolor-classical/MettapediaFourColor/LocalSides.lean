@@ -24,7 +24,7 @@ theorem out_degree [DecidableRel G.Adj] (g : Geometry G)
   let L := Finset.univ.filter (G.Adj x)
   have size : L.card = 3 := by
     have e : L = G.neighborFinset x := by ext; simp [L]
-    rw [e,card_neighborFinset_eq_degree,g.cubic]
+    rw [e,card_neighborFinset_eq_degree,g.incidentDegree]
   have k : (L.filter (M.Adj x)).card = if Free M x then 0 else 1 := by
     split
     · rename_i h

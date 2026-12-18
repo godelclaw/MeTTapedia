@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalFlow
+import MettapediaFourColor.LocalSingle
 import MettapediaFourColor.LocalOrient
 import MettapediaFourColor.LocalPad
 
@@ -68,14 +68,6 @@ theorem Single.full (g : Geometry G) (s : Single G x y f) {a : Ink} (z : a ≠ 0
   · exact ⟨_,ik,.inr e⟩
   exact ⟨_,it,.inr e⟩
 
-private theorem incident {H : SimpleGraph V} {e : Sym2 V} {i : V}
-    (h : e ∈ H.incidenceFinset i) : ∃ j, H.Adj i j ∧ e = s(i, j) := by
-  obtain ⟨u,v⟩ := e
-  have t := (H.mem_incidenceFinset _ _).mp h
-  rcases Sym2.mem_iff.mp t.2 with rfl|rfl
-  · exact ⟨_,t.1,rfl⟩
-  exact ⟨_,t.1.symm,Sym2.eq_swap⟩
-
 theorem Single.four (g : Geometry G) (s : Single G x y f) :
     ∃ r, Good G r ∧ deficit G r ≤ 4 := by
   obtain ⟨a,z,h⟩ := s.missing g
@@ -86,16 +78,14 @@ theorem Single.four (g : Geometry G) (s : Single G x y f) :
       (if u = b then (1 : F2) else 0) = (if v = b then 1 else 0) → u = v
     by decide +kernel) a z
   let label := fun e => if f e = b then (1 : F2) else 0
-  have unique : ∀ i, i ∉ ({x,y} : Finset V) → ∀ e t,
-      e ∈ (G \ P).incidenceFinset i → t ∈ (G \ P).incidenceFinset i →
-      label e = label t → e = t := by
-    intro i n e t he ht eq
-    obtain ⟨j,l,rfl⟩ := incident he
-    obtain ⟨k,u,rfl⟩ := incident ht
+  have unique : ∀ i, i ∉ ({x,y} : Finset V) → ∀ j k,
+      (G \ P).Adj i j → (G \ P).Adj i k → label s(i,j) = label s(i,k) → j = k := by
+    intro i n j k l u eq
     have r := key _ _ (fun h => l.2 ⟨l.1,.inl h⟩) (fun h => l.2 ⟨l.1,.inr h⟩)
       (fun h => u.2 ⟨u.1,.inl h⟩) (fun h => u.2 ⟨u.1,.inr h⟩) eq
-    rw [s.distinct g (by simpa using n) l.1 u.1 r]
-  obtain ⟨q,E,card,ok⟩ := signs_of_edges (m.two g) label {x,y} unique
+    exact s.distinct g (by simpa using n) l.1 u.1 r
+  obtain ⟨q,E,card,ok⟩ := signs_of_neighbours (H := G \ P)
+    (fun i => (SimpleGraph.degree_instance_independent i _ _).trans (m.two g i)) label {x,y} unique
   have a0 : Exceptions P E G q := by
     intro i j e
     exact or_iff_not_imp_left.mpr fun k => ok _ _ ⟨e.1,k⟩ e.2

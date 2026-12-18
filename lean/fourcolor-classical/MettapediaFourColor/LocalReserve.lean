@@ -20,7 +20,7 @@ theorem optimal_route (s : State G M p) (t : State G N p)
     Relation.ReflTransGen (Paid (Touching G) 1) (now s,rank N) (now t,rank N) := by
   generalize eq : 2 * size (N \ M) + (if rank M = rank N then 1 else 0) = k
   induction k using Nat.strong_induction_on generalizing M with
-  | h k ih =>
+  | _ k ih =>
     have low : rank N ≤ rank M := opt.trans_le (minimum s)
     by_cases same : M = N
     · subst M; exact .refl

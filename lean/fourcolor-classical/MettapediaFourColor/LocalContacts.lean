@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentTait
 import MettapediaFourColor.LocalBalance
 
 /-!
@@ -57,7 +58,7 @@ theorem EqualArms.other (g : Geometry G) (s : EqualArms G x y f a)
 theorem EqualArms.hit (g : Geometry G) (s : EqualArms G x y f a)
     (out : ¬(i = x ∨ i = y)) : ∃ j, G.Adj i j ∧ f s(i,j) = a := by
   obtain ⟨j,k,l,jk,jl,kl,t⟩ := Finset.card_eq_three.mp
-    ((G.card_neighborFinset_eq_degree i).trans (g.cubic i))
+    ((G.card_neighborFinset_eq_degree i).trans (g.incidentDegree i))
   have ij : G.Adj i j := by rw [← mem_neighborFinset,t]; simp
   have ik : G.Adj i k := by rw [← mem_neighborFinset,t]; simp
   have il : G.Adj i l := by rw [← mem_neighborFinset,t]; simp

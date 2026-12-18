@@ -74,7 +74,8 @@ theorem joint_iff (g : Geometry G) (b : Full G B) (h : Full G H) (a : A ≤ G \ 
     joint A B H ↔ ∃ K, Full (G \ B) K ∧ fixes A (H \ B) K := by
   have p : PairingChange (G \ B) (H \ B) :=
     ⟨fun _ _ e => ⟨h.sub e.1,e.2⟩,fun _ _ _ e d => h.unique e.1 d.1⟩
-  exact (parity_iff h).symm.trans (repair_iff (b.two g) p a).symm
+  exact (parity_iff h).symm.trans (repair_iff
+    (fun i => (SimpleGraph.degree_instance_independent i _ _).trans (b.two g i)) p a).symm
 
 theorem joint.colour (g : Geometry G) (b : Full G B) (h : Full G H) (a : A ≤ G \ B)
     (j : joint A B H) : TaitColorable G := by

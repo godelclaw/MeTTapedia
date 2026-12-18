@@ -152,7 +152,7 @@ theorem cool_hold (g : Geometry G) (m : PairingChange G P)
 theorem settle (g : Geometry G) (p : V → F2) : ∃ u : Field G, Cool G p u.val := by
   generalize eq : (edges G p).card = n
   induction n using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | _ n ih =>
     by_cases b : Good G p
     · exact ⟨⟨p,b⟩,.refl⟩
     obtain ⟨x,h⟩ := not_forall.mp (mt stable.mpr b)

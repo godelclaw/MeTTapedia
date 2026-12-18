@@ -52,7 +52,7 @@ theorem Chart.colour (c : Chart G R H) (g : Geometry G) (r : Rho G R)
   obtain ⟨p⟩ := h
   let f i j := ink (p (c.loc i j))
   have b := cut_conserved g r f (fun _ _ a => congrArg (fun w => ink (p w)) (c.trace a))
-  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.cubic).mpr
+  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.incidentDegree).mpr
   refine ⟨_,graph_boundary g b,?_⟩
   rintro ⟨⟨i,j⟩,e⟩ u
   exact p.valid (c.across e) (ink_inj ((ink_zero (f i j) (f j i)).mp u))

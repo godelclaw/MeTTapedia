@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentTait
 import MettapediaFourColor.LocalRung
 import MettapediaFourColor.LocalShoreBalance
 import MettapediaFourColor.LocalShift
@@ -83,7 +84,7 @@ theorem seam (g : Geometry G) (a : Supplies C w) (b : Supplies C.flip w) :
     rw [read_far q e r s,read_far q d r s,read_far q c r s]
     exact j.sum _ q _ _ _ e d c n m p
   have flow : Boundary G v 0 := fun x => (good x).2
-  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.cubic).mpr
+  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.incidentDegree).mpr
   refine ⟨_,graph_boundary g flow,?_⟩
   rintro ⟨⟨x,y⟩,e⟩
   exact (good x).1 _ e

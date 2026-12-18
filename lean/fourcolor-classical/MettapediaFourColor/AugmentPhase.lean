@@ -22,14 +22,6 @@ def common : SimpleGraph V where
   symm := ⟨fun _ _ h => ⟨h.1.symm,fun e => h.2.1 e.symm,fun e => h.2.2 e.symm⟩⟩
   loopless := ⟨fun _ h => h.1.ne rfl⟩
 
-structure PairingChange : Prop where
-  sub : N ≤ G
-  unique : ∀ ⦃x y z⦄, N.Adj x y → N.Adj x z → y = z
-
-structure Move : Prop extends PairingChange G N where
-  keep : ∀ x, Free N x → Free M x
-  gain : ∃ x, Free M x ∧ ¬Free N x
-
 variable [Fintype V]
 
 def releases : List (Layer.Query V) :=

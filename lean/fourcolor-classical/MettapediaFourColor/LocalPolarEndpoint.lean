@@ -36,8 +36,7 @@ theorem contrast (g : 12 ≤ n) (a : n % 12 = 1) :
   have old : value (launch a).play = 2 := active a (Ready.zero n) (Nat.zero_le _)
   have done : value z = 0 := finished a
   have t : TaitColorable (graph n) := by
-    refine Augment.terminal (hasCubicIncidentEdgeTriples_of_degree_eq_three
-      (geometry g).cubic) z.property ?_
+    refine Augment.terminal (geometry g).triples z.property ?_
     intro x h
     classical
     exact (Finset.card_pos.mpr

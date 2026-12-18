@@ -72,7 +72,7 @@ theorem target (g : Geometry G) (a : TaitColorable G) (m : M ≤ G)
     ∃ N q, Full G N ∧ State G N q ∧ size M + size (M \ N) ≤ size N := by
   classical
   obtain ⟨p,q,u,v,t⟩ := (taitColorable_iff_hasTwoDisjointSupportedPairings
-    (hasCubicIncidentEdgeTriples_of_degree_eq_three g.cubic)).mp a
+    g.triples).mp a
   let R := fromPair p
   let S := fromPair q
   let T := G \ (R ⊔ S)

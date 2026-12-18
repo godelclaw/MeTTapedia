@@ -1,4 +1,5 @@
 import MettapediaFourColor.AugmentStar
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Geometric supply when each strand has one subdivision

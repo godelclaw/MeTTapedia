@@ -37,7 +37,7 @@ theorem invariant (g : Geometry G) (p : V → F2) (x : V) (hot : Hot G p x) :
     Basin u p ↔ Basin u (turn p x) := by
   generalize eq : (edges G p).card = n
   induction n using Nat.strong_induction_on generalizing p x with
-  | h n ih =>
+  | _ n ih =>
     refine ⟨fun b => ?_,enter u hot⟩
     by_contra outside
     obtain ⟨y,hy,inside⟩ := descend u hot b
@@ -65,7 +65,7 @@ theorem all_signs (g : Geometry G) (p : V → F2) : Basin u p := by
   let d (r : V → F2) := Finset.univ.filter (fun i => r i ≠ u.val i)
   generalize eq : (d p).card = n
   induction n using Nat.strong_induction_on generalizing p with
-  | h n ih =>
+  | _ n ih =>
     by_cases e : p = u.val
     · subst p
       exact ⟨u,.refl,.refl⟩

@@ -25,7 +25,7 @@ theorem sparse (g : Geometry G) (a : State G M p)
       TaitColorable G := by
   constructor
   · rintro ⟨b,_,h⟩
-    exact Augment.terminal (hasCubicIncidentEdgeTriples_of_degree_eq_three g.cubic) b.property h
+    exact Augment.terminal g.triples b.property h
   intro t
   obtain ⟨N,q,n,e,d⟩ := target g t a.sub few
   obtain ⟨b,w,r⟩ := follow g a e n d

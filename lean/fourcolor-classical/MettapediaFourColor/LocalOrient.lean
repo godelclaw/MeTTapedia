@@ -1,5 +1,8 @@
+import Mettapedia.GraphTheory.FiniteDegree
 import MettapediaFourColor.LocalCooling
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Combinatorics.Hall.Basic
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Orient a two-factor and read the colour of the incoming edge
@@ -32,7 +35,7 @@ theorem orient (two : ∀ i, H.degree i = 2) :
       refine (Finset.card_le_card (t := e.toFinset) ?_).trans ?_
       · intro i h
         have a : e ∈ H.incidenceFinset i := (Finset.mem_filter.mp h).2
-        exact Sym2.mem_toFinset.mpr ((H.mem_incidenceFinset _ _).mp a).2
+        exact Sym2.mem_toFinset.mpr ((H.mem_incidenceFinset (v := _) (e := _)).mp a).2
       rw [Sym2.card_toFinset]; split <;> decide
     exact Nat.le_of_mul_le_mul_right (Finset.card_mul_le_card_mul R low high) (by decide)
   obtain ⟨f,inj,ok⟩ := (Fintype.all_card_le_filter_rel_iff_exists_injective R).mp hall
@@ -50,7 +53,7 @@ theorem orient (two : ∀ i, H.degree i = 2) :
   intro i j h
   obtain ⟨x,_,e⟩ := onto (show s(i,j) ∈ H.edgeFinset from mem_edgeFinset.mpr h)
   have a : f x ∈ H.incidenceFinset x := ok x
-  have b := ((H.mem_incidenceFinset _ _).mp a).2
+  have b := ((H.mem_incidenceFinset (v := _) (e := _)).mp a).2
   rw [e,Sym2.mem_iff] at b
   rcases b with rfl|rfl
   · exact .inl e
@@ -82,6 +85,28 @@ theorem signs_of_edges (two : ∀ i, H.degree i = 2)
   · rw [Sym2.eq_swap]
     exact force j i a.symm (e.trans (Sym2.eq_swap)) k.symm
   exact force i j a e k
+
+private theorem read_incident {e : Sym2 V} {i : V}
+    (h : e ∈ H.incidenceFinset i) : ∃ j, H.Adj i j ∧ e = s(i, j) := by
+  obtain ⟨u,v⟩ := e
+  have t := (H.mem_incidenceFinset (v := _) (e := _)).mp h
+  rcases Sym2.mem_iff.mp t.2 with rfl|rfl
+  · exact ⟨_,t.1,rfl⟩
+  exact ⟨_,t.1.symm,Sym2.eq_swap⟩
+
+/-- Use adjacent vertices to state the local condition independently
+of the particular finite enumeration of the incident edges. -/
+theorem signs_of_neighbours (two : ∀ i, H.degree i = 2)
+    (label : Sym2 V → F2) (D : Finset V)
+    (ok : ∀ i, i ∉ D → ∀ j k, H.Adj i j → H.Adj i k →
+      label s(i, j) = label s(i, k) → j = k) :
+    ∃ (q : V → F2) (E : Finset (Sym2 V)), E.card ≤ D.card ∧
+      ∀ i j, H.Adj i j → q i = q j → s(i,j) ∈ E := by
+  apply signs_of_edges two label D
+  intro i n e t he ht eq
+  obtain ⟨j,l,rfl⟩ := read_incident he
+  obtain ⟨k,u,rfl⟩ := read_incident ht
+  rw [ok i n j k l u eq]
 
 end
 end FourColor.Augment.Local

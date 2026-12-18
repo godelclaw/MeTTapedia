@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentTait
 import MettapediaFourColor.AugmentDensity
 import MettapediaFourColor.AugmentShortage
 
@@ -75,7 +76,7 @@ def Selection (G : SimpleGraph V) [DecidableRel G.Adj] :=
 theorem finish (g : Geometry G) (chooseSigns : Selection G)
     (s : State G M q) : TaitColorable G := by
   classical
-  have triples := hasCubicIncidentEdgeTriples_of_degree_eq_three g.cubic
+  have triples := g.triples
   generalize eq : rank M = n
   induction n using Nat.strong_induction_on generalizing M q with
   | h n ih =>
@@ -85,7 +86,8 @@ theorem finish (g : Geometry G) (chooseSigns : Selection G)
         · have pos : 0 < rank M := by
             obtain ⟨x,h⟩ := e
             exact Finset.card_pos.mpr ⟨x,Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩⟩
-          obtain ⟨N,r,t,_,lt⟩ := (supply_iff g.cubic s pos).mp (chooseSigns M q o (o.bound g))
+          obtain ⟨N,r,t,_,lt⟩ := (supply_iff g.incidentDegree s pos).mp
+            (chooseSigns M q o (o.bound g))
           exact ⟨N,r,t,lt⟩
         exact success
       obtain ⟨N,r,t,lt⟩ := step
@@ -93,7 +95,7 @@ theorem finish (g : Geometry G) (chooseSigns : Selection G)
     exact terminal triples s (not_exists.mp e)
 
 theorem from_cut (g : Geometry G) (h : Selection G) : TaitColorable G := by
-  obtain ⟨_,s,_⟩ := start G fun v => (g.cubic v).le
+  obtain ⟨_,s,_⟩ := start G fun v => (g.incidentDegree v).le
   exact finish g h s
 
 end

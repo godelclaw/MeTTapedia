@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentState
 import MettapediaFourColor.LayerParity
 
 /-! # The component test and the freedom in a layer colouring -/
@@ -12,11 +13,6 @@ attribute [-instance]
   GoertzelV24SeamFaceArcPartition.hitPointFintype
 
 variable {V : Type} (G : SimpleGraph V) (p : V → F2)
-
-def horizontal : SimpleGraph V where
-  Adj u v := G.Adj u v ∧ p u = p v
-  symm := ⟨fun _ _ h => ⟨h.1.symm,h.2.symm⟩⟩
-  loopless := ⟨fun _ h => h.1.ne rfl⟩
 
 abbrev Part := (horizontal G p).ConnectedComponent
 abbrev part := (horizontal G p).connectedComponentMk

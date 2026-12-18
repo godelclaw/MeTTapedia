@@ -6,6 +6,7 @@ Thresholds count changed undirected edges or use the least common ball.
 """
 
 from collections import defaultdict, deque
+from functools import lru_cache
 from itertools import combinations, product
 
 import networkx as nx
@@ -109,10 +110,11 @@ def comparison(edges, p, q, rows):
     a, b = compulsory(edges, p), compulsory(edges, q)
     diff = clash(edges, a, b)
     least = (1 << len(edges)) - 1
-    attained = False
+    attained = set()
     for m, n in product(rows[p], rows[q]):
         least &= m ^ n
-        attained |= (m ^ n) == diff
+        if m ^ n == diff:
+            attained.add((m.bit_count(), n.bit_count()))
     check(least == diff and attained)
     # Optional edges on the common loose set have to be jointly attainable.
     left = {m & ~a for m in rows[p]}
@@ -121,7 +123,132 @@ def comparison(edges, p, q, rows):
     old, new = max(map(int.bit_count, left)), max(map(int.bit_count, right))
     gain = (b & ~a).bit_count() - (a & ~b).bit_count() - (old-cap) + (new-cap)
     check(gain == max(map(int.bit_count, rows[q])) - max(map(int.bit_count, rows[p])))
-    return diff
+    # Among switches with this exact support, the same witnesses
+    # maximize both matching sizes. Requiring one more edge on either
+    # side must fail, even if the other size is left unconstrained.
+    padded = ((a | (b & ~diff)).bit_count() + cap,
+              (b | (a & ~diff)).bit_count() + cap)
+    check(padded in attained)
+    check(all(i <= padded[0] and j <= padded[1] for i, j in attained))
+    return diff, min(padded)
+
+
+def buffered_fields(best, target, switches, test, spare):
+    """Reverse paths through optimal sign fields. Values count matched pairs."""
+    incoming = defaultdict(list)
+    for (p, q), (delta, floor) in switches.items():
+        if test(delta):
+            for src, dst in ((p, q), (q, p)):
+                if best[src] <= best[dst] and best[src] <= floor + spare:
+                    incoming[dst].append(src)
+    ready = {p for p, n in best.items() if n == target}
+    todo = list(ready)
+    for q in todo:
+        for p in incoming[q]:
+            if p not in ready:
+                ready.add(p)
+                todo.append(p)
+    return ready
+
+
+def regional_costs(edges, rows, switches, balls):
+    """Compare common exteriors with the full graph of actual witness pairs.
+
+    All scores here count matching edges, so a larger value means a lower
+    rank. Keep one exterior fixed before maximizing the interior on each side.
+    """
+    full = (1 << len(edges)) - 1
+    incident = [sum(1 << j for j, f in enumerate(edges) if set(e) & set(f))
+                for e in edges]
+
+    @lru_cache(None)
+    def busy(mask):
+        if not mask:
+            return 0
+        return incident[(mask & -mask).bit_length() - 1] | busy(mask & (mask - 1))
+
+    @lru_cache(None)
+    def capacity(mask):
+        if not mask:
+            return 0
+        first = (mask & -mask).bit_length() - 1
+        return max(capacity(mask & (mask - 1)), 1 + capacity(mask & ~incident[first]))
+
+    def matchings(mask):
+        if not mask:
+            yield 0
+            return
+        first = (mask & -mask).bit_length() - 1
+        yield from matchings(mask & (mask - 1))
+        for m in matchings(mask & ~incident[first]):
+            yield m | (1 << first)
+
+    def complete(req, outer, region):
+        return (req | outer).bit_count() + capacity(region & ~busy(req | outer))
+
+    @lru_cache(None)
+    def ends(mask):
+        return sum(1 << v for v in {v for i in members(mask) for v in edges[i]})
+
+    incompatible = 0
+    witnesses = profiles = 0
+    costs = {}
+    for (p, q), (delta, narrow) in switches.items():
+        a, b = compulsory(edges, p), compulsory(edges, q)
+        for region in balls:
+            if delta & ~region:
+                continue
+            fixed = (a | b) & ~region
+            ports = ends(region) & ends(full & ~region)
+            # Store a shared witness before either side fills its interior.
+            table = {}
+            for extra in matchings(full & ~region & ~busy(a | b)):
+                w = fixed | extra
+                key = ports & ~ends(w)
+                witnesses += 1
+                if key not in table or w.bit_count() > table[key].bit_count():
+                    table[key] = w
+            profiles += len(table)
+            scores = {(complete(a, w, region), complete(b, w, region))
+                      for w in table.values()}
+            score = max(min(pair) for pair in scores)
+            # Direct comparison uses every matching and checks frozen edges
+            # by identity, with no compulsory-edge or capacity shortcut.
+            actual = {(m.bit_count(), n.bit_count()) for m in rows[p] for n in rows[q]
+                      if not (m ^ n) & ~region}
+            check(scores <= actual)
+            check(all(any(x >= i and y >= j for x, y in scores) for i, j in actual))
+            check(score >= narrow)
+            separate = tuple(map(max, zip(*scores)))
+            incompatible += separate not in scores
+            costs[p, q] = (delta, max(score, costs.get((p, q), (0, 0))[1]))
+    better = sum(k > switches[pair][1] for pair, (_, k) in costs.items())
+    print(witnesses, "exterior choices reduced to", profiles, "occupied-port patterns")
+    return costs, better, incompatible
+
+
+def frozen_path():
+    """The middle edge of an eight-vertex path cannot serve both optima."""
+    g = nx.path_graph(8)
+    edges = [(i, i + 1) for i in range(7)]
+    p, q = (int(s[::-1], 2) for s in ("01010101", "01101001"))
+    rows = {p: [], q: []}
+    for m in all_matchings(g, edges):
+        for field in signs(g, edges, m):
+            if field in rows:
+                rows[field].append(m)
+    middle = 1 << 3
+    region = ((1 << len(edges)) - 1) ^ middle
+    switch = comparison(edges, p, q, rows)
+    costs, _, incompatible = regional_costs(edges, rows, {(p, q): switch}, [region])
+    check(incompatible == 1 and costs[p, q][1] == 3)
+    # With the middle edge forbidden we get (4,2). With it required
+    # we get (3,3). Combining the two marginal maxima invents (4,3).
+    def sizes(used):
+        return tuple(max(m.bit_count() for m in rows[field] if bool(m & middle) == used)
+                     for field in (p, q))
+    check((sizes(False), sizes(True)) == ((4, 2), (3, 3)))
+    print("Path control rejected the incompatible pair (4, 3)")
 
 
 def reachable(adj, sizes, target, spare):
@@ -206,13 +333,18 @@ def replay():
           == (125, 2155, 2095, 125))
     blocked = [p for p in rows if exposure(g, edges, p, rows[p])]
     check(blocked)
-    links = {(p, q): comparison(edges, p, q, rows) for p, q in combinations(rows, 2)}
+    switches = {(p, q): comparison(edges, p, q, rows) for p, q in combinations(rows, 2)}
+    links = {pair: delta for pair, (delta, _) in switches.items()}
+    best = {p: max(map(int.bit_count, masks)) for p, masks in rows.items()}
     print("125 fields, 2155 full states, 2095 matchings, 125 maximum-cut starts")
     print(len(blocked), "fields with incompatible individual exposure requests")
-    print(len(links), "field pairs with exact attained edit supports")
+    print(len(links), "field pairs with simultaneous best ranks at minimum support")
     dist = dict(nx.all_pairs_shortest_path_length(g))
     balls = {r: {sum(1 << i for i, (u, v) in enumerate(edges)
                      if max(d[u], d[v]) <= r) for d in dist.values()} for r in (1, 2, 3)}
+    regional, better, incompatible = regional_costs(edges, rows, switches, balls[2])
+    check((len(regional), better, incompatible) == (1180, 660, 0))
+    print(len(regional), "radius-two pairs,", better, "improved by additional interior edits")
     policies = ("strict", 0, 1, 2, target)
     first = {}
     for metric, tests in (("edits", range(1, 8)), ("radius", range(1, 4))):
@@ -243,6 +375,20 @@ def replay():
             for s in policies:
                 good = reachable(adj, sizes, target, s)
                 check(good == layered(adj, sizes, target, s))
+                if s in (1, 2) and (metric == "radius" or k >= 2):
+                    # Every field path certified by the sufficient condition
+                    # must work from every legal initial matching in its field.
+                    ready = buffered_fields(best, target, switches, test, s)
+                    check(all(i in good for i, (p, _) in enumerate(vertices) if p in ready))
+                    if s == 1 and (metric, k) in (("edits", 6), ("radius", 2)):
+                        print(metric, k, "one spare pair,", len(ready), "fields certified")
+                        if metric == "radius":
+                            wider = buffered_fields(best, target, regional, test, s)
+                            check(ready <= wider and len(ready) == 100)
+                            check(len(wider) == len(rows) and len(good) == len(vertices))
+                            print("Shared exterior recovers", len(wider - ready), "more fields")
+                        else:
+                            check(len(ready) == len(rows))
                 if s == target:
                     check(good == {i for i, (p, _) in enumerate(vertices) if p in route})
                 if good & peaks:
@@ -264,4 +410,5 @@ def replay():
 
 
 if __name__ == "__main__":
+    frozen_path()
     replay()

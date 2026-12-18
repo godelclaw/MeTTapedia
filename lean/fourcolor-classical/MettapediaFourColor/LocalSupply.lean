@@ -65,7 +65,7 @@ theorem cone_size (g : Geometry G) (k : ℕ) (e : G.Adj x y) :
         ⟨z,Finset.mem_erase.mpr ⟨d,(G.mem_neighborFinset _ _).mpr l⟩,
           Finset.mem_filter.mpr ⟨Finset.mem_univ _,by omega,b⟩⟩)
     have t := (Finset.card_le_card sub).trans (Finset.card_insert_le _ _)
-    have z : 0 < 2 ^ (k + 1) := by positivity
+    have z : 0 < 2 ^ (k + 1) := Nat.pow_pos (by decide)
     rw [pow_succ 2 (k + 1)]
     omega
 

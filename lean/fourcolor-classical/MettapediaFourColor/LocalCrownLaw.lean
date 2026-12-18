@@ -21,8 +21,7 @@ def peakStart {n : ℕ} {p : Space n → F2} (h : Peak (wheel n) p) : Actual (wh
 theorem colour (n : ℕ) : TaitColorable (wheel n) := by
   classical
   let t := finalState (finRotate (n+1))
-  refine Augment.terminal (hasCubicIncidentEdgeTriples_of_degree_eq_three
-    (geometry (rotate n)).cubic) t.property ?_
+  refine Augment.terminal (geometry (rotate n)).triples t.property ?_
   intro v m
   have pos : 0 < value t := Finset.card_pos.mpr
     ⟨v,Finset.mem_filter.mpr ⟨Finset.mem_univ _,m⟩⟩

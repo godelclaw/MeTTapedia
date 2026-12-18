@@ -17,16 +17,18 @@ theorem rim_mem : s(x,y) ∈ rim c D ↔ D.Adj x y ∧ (x ∈ c.supp ∨ y ∈ c
   constructor
   · intro h
     obtain ⟨i,_,e⟩ := Finset.mem_biUnion.mp h
-    obtain ⟨d,k⟩ := (D.mem_incidenceFinset _ _).mp e
+    obtain ⟨d,k⟩ := (D.mem_incidenceFinset (v := _) (e := _)).mp e
     refine ⟨d,?_⟩
     rw [Sym2.mem_iff] at k
     rcases k with h|h
     · exact .inl (h ▸ i.property)
     exact .inr (h ▸ i.property)
   · rintro ⟨e,h|h⟩
-    · exact Finset.mem_biUnion.mpr ⟨⟨x,h⟩,Finset.mem_univ _,(D.mem_incidenceFinset _ _).mpr
+    · exact Finset.mem_biUnion.mpr ⟨⟨x,h⟩,Finset.mem_univ _,
+        (D.mem_incidenceFinset (v := _) (e := _)).mpr
         ⟨e,Sym2.mem_mk_left _ _⟩⟩
-    exact Finset.mem_biUnion.mpr ⟨⟨y,h⟩,Finset.mem_univ _,(D.mem_incidenceFinset _ _).mpr
+    exact Finset.mem_biUnion.mpr ⟨⟨y,h⟩,Finset.mem_univ _,
+      (D.mem_incidenceFinset (v := _) (e := _)).mpr
         ⟨e,Sym2.mem_mk_right _ _⟩⟩
 
 theorem rim_le (c : H.ConnectedComponent) (D : SimpleGraph V) :
@@ -45,8 +47,8 @@ theorem rim_eq (c : H.ConnectedComponent) (D : SimpleGraph V)
   intro i _ j _ ne
   refine Finset.disjoint_left.mpr ?_
   rintro ⟨a,b⟩ k l
-  obtain ⟨e,t⟩ := (D.mem_incidenceFinset _ _).mp k
-  have t' := ((D.mem_incidenceFinset _ _).mp l).2
+  obtain ⟨e,t⟩ := (D.mem_incidenceFinset (v := _) (e := _)).mp k
+  have t' := ((D.mem_incidenceFinset (v := _) (e := _)).mp l).2
   rw [Sym2.mem_iff] at t t'
   have d : D.Adj a b := e
   rcases t with t|t <;> rcases t' with t'|t'

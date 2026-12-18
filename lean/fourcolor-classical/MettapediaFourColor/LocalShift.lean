@@ -1,3 +1,5 @@
+import MettapediaFourColor.AugmentTait
+import MettapediaFourColor.LocalFlow
 import MettapediaFourColor.LocalThread
 
 /-!
@@ -45,7 +47,7 @@ theorem graph_boundary [DecidableEq V] (g : Geometry G) (b : Boundary G f 0) :
     IsGraphFlow G (fun e => f e.val) := by
   intro i
   obtain ⟨j,k,l,jk,jl,kl,t⟩ := Finset.card_eq_three.mp
-    ((G.card_neighborFinset_eq_degree i).trans (g.cubic i))
+    ((G.card_neighborFinset_eq_degree i).trans (g.incidentDegree i))
   have ij : G.Adj i j := by rw [← mem_neighborFinset,t]; simp
   have ik : G.Adj i k := by rw [← mem_neighborFinset,t]; simp
   have il : G.Adj i l := by rw [← mem_neighborFinset,t]; simp
@@ -61,7 +63,7 @@ theorem graph_boundary [DecidableEq V] (g : Geometry G) (b : Boundary G f 0) :
     · intro z hz
       simp only [Finset.mem_insert, Finset.mem_singleton] at hz
       rcases hz with rfl|rfl|rfl <;> simp [incidentEdgeFinset,r,s,w]
-    · rw [incidentEdgeFinset_card_eq_degree,g.cubic]
+    · rw [incidentEdgeFinset_card_eq_degree,g.incidentDegree]
       simp [rs,rw',sw]
   rw [vertexKirchhoffSum,hs,Finset.sum_insert (by simp [rs,rw']),Finset.sum_pair sw]
   exact b i j k l ij ik il jk jl kl
@@ -73,7 +75,7 @@ theorem Single.apart (g : Geometry G) (s : Single G x y f)
   obtain ⟨k,t⟩ := thread_of_reachable (H := tracks G f a) g (fun _ _ h => h.1) a p
   have c := closed_add s ((pulse_boundary g s.edge a).next (t.rev p).ends)
   apply nt
-  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.cubic).mpr
+  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.incidentDegree).mpr
   refine ⟨_,graph_boundary g c,?_⟩
   rintro ⟨⟨i,j⟩,h⟩
   change G.Adj i j at h
