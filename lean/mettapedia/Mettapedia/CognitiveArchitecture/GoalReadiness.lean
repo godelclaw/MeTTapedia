@@ -20,16 +20,13 @@ namespace Mettapedia.CognitiveArchitecture.GoalReadiness
 variable {State View Action : Type}
 
 /-- An exact decision from the view alone exists precisely when changing
-hidden facts never changes the required decision. This is informational,
-with no computability or resource assumption. -/
+hidden facts never changes the required decision: `Function.factorsThrough_iff`,
+read point by point. This is informational, with no computability or resource
+assumption. -/
 theorem observable_iff [Nonempty Action] (see : State → View) (need : State → Action) :
     (∃ policy : View → Action, ∀ s, policy (see s) = need s) ↔
       Function.FactorsThrough need see := by
-  constructor
-  · rintro ⟨policy, h⟩ a b e
-    rw [← h a, ← h b, e]
-  · intro h
-    exact ⟨Function.extend see need (fun _ => Classical.arbitrary _), h.extend_apply _⟩
+  simp only [Function.factorsThrough_iff, funext_iff, Function.comp_apply, eq_comm]
 
 /-- A policy may read the underlying record on demand. A read is compulsory
 at every view compatible with two different decisions. Conversely those
