@@ -9,6 +9,10 @@ public import Mettapedia.CognitiveArchitecture.GoalReadiness
 public import Mettapedia.CognitiveArchitecture.ReflectiveCare
 public import Mettapedia.CognitiveArchitecture.CareDynamics
 public import Mettapedia.CognitiveArchitecture.VoluntaryPlay
+public import Mettapedia.CognitiveArchitecture.EvidenceResonance
+public import Mettapedia.CognitiveArchitecture.PerspectiveChoice
+public import Mettapedia.CognitiveArchitecture.IntentAndImpact
+public import Mettapedia.CognitiveArchitecture.CareTurnover
 public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
 public import Mettapedia.CognitiveArchitecture.SubgoalChoice
 public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
