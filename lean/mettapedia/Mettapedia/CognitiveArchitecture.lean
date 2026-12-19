@@ -6,6 +6,9 @@ public import Mettapedia.CognitiveArchitecture.GoalAttention
 public import Mettapedia.CognitiveArchitecture.GoalAttentionSpreading
 public import Mettapedia.CognitiveArchitecture.GoalAttentionPass
 public import Mettapedia.CognitiveArchitecture.GoalReadiness
+public import Mettapedia.CognitiveArchitecture.ReflectiveCare
+public import Mettapedia.CognitiveArchitecture.CareDynamics
+public import Mettapedia.CognitiveArchitecture.VoluntaryPlay
 public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
 public import Mettapedia.CognitiveArchitecture.SubgoalChoice
 public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
