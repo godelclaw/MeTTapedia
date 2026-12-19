@@ -24,7 +24,8 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.RequestFormation
 
-open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Engine
+open Mettapedia.OSLF.MeTTaIL Syntax Engine
+open ReferenceStep hiding Entry
 open DependentJudgments
 open TypedOccurrences.WithTyping (Port Ports)
 

@@ -4,6 +4,7 @@ public import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
 public import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 public import Mettapedia.GSLT.LanguageDef.DefinitionalKeySize
 public import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
+public import Std.Data.HashMap.Lemmas
 
 /-! A single authored .module as the base for ground space insertions.
 The worked instance starts with an equation and three rules, not an empty
@@ -25,11 +26,50 @@ open Mettapedia.GSLT.Contracts.LiveAliasRepair
 
 open scoped ModuleSource.ComputedViews
 
+/-! `ModuleSource.authoredNames` counts the authored names in a hash table, and the hash of a
+string is not computed by the kernel. The count in the list is the same number, so the checks
+of the two authored sources below run on it. -/
+
+theorem counted (names : List String) (table : Std.HashMap String Nat) (key : String) :
+    (names.foldl (fun (m : Std.HashMap String Nat) n => m.insert n (m.getD n 0 + 1)) table).getD
+        key 0 = table.getD key 0 + names.count key := by
+  induction names generalizing table with
+  | nil => simp
+  | cons first rest ih =>
+    rw [List.foldl_cons, ih, Std.HashMap.getD_insert, List.count_cons]
+    by_cases same : first = key
+    · subst same; simp; omega
+    · simp [same]
+
+/-- `ModuleSource.authoredNames`, with the names counted in the list. -/
+def authoredNamesByCount (value : ModuleSource.Value) : ModuleSource.Value :=
+  let names := value.entries.filterMap fun item =>
+    match item.body with
+    | .rewrite _ | .equation _ => some item.origin.name
+    | _ => none
+  let mark := ModuleSource.qualificationPrefix names
+  let showName := fun (o : ModuleSource.Origin) (ending : String) =>
+    if names.count o.name > 1 then s!"{mark}{o.name}@{o.inst}{ending}" else o.name
+  { value with entries := value.entries.map fun item =>
+      match item.body with
+      | .equation row => { item with body := .equation { row with «name» := showName item.origin "" } }
+      | .rewrite row => { item with body := .rewrite { row with «name» := showName item.origin ":rewrite" } }
+      | _ => item }
+
+theorem authoredNames_byCount : ModuleSource.authoredNames = authoredNamesByCount := by
+  funext value
+  simp only [ModuleSource.authoredNames, authoredNamesByCount, counted, Std.HashMap.getD_empty,
+    Nat.zero_add]
+  rfl
+
 def parsed := (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption
 def base : LanguageDef := module_language_view% parsed
 
 theorem base_loaded : (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption =
-    some base := by decide +kernel
+    some base := by
+  unfold ModuleSource.elaborateAuthored
+  rw [authoredNames_byCount]
+  decide +kernel
 
 def leaf (h : String) : Pattern := .apply h []
 def probe (h : String) : Pattern := .apply "Probe" [leaf h]
@@ -108,11 +148,22 @@ theorem dense_is_unavoidable (n : Nat) (writes : List (Fin n))
 
 def treeSource := (ModuleSource.elaborateTheoryAuthored LiveAliasSpace.library
   LiveAliasSpace.module ["TreeKeys"]).toOption
-def treeLanguage : LanguageDef := treeSource.get (by decide +kernel)
+def treeView : LanguageDef := module_language_view% treeSource
+
+theorem tree_loaded : treeSource = some treeView := by
+  unfold treeSource ModuleSource.elaborateTheoryAuthored
+  rw [authoredNames_byCount]
+  decide +kernel
+
+def treeLanguage : LanguageDef := treeSource.get (by simp [tree_loaded])
+
+theorem tree_viewed : treeLanguage = treeView := by simp [treeLanguage, tree_loaded]
 
 theorem duplicating_theory_is_admitted :
     admitted treeLanguage = true ∧ DefinitionalEquations.definitions treeLanguage =
-      [DefinitionalKeySize.duplicate] := by decide +kernel
+      [DefinitionalKeySize.duplicate] := by
+  rw [tree_viewed]
+  decide +kernel
 
 open DefinitionalKeySize Mettapedia.Machines in
 /-- Admission is not a profitability theorem. This well-sorted acyclic

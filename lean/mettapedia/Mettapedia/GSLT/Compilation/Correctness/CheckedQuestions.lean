@@ -24,7 +24,8 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.AuthoredCompilation.Question
 
-open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep
+open Mettapedia.OSLF.MeTTaIL Syntax
+open ReferenceStep hiding Entry
 open LanguageDef.ModuleSource (ApplicationPolicy)
 open ContextualReduction (Observation Judgment)
 open ModuleGrammar (Files Reader Entry)
