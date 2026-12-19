@@ -13,6 +13,9 @@ public import Mettapedia.CognitiveArchitecture.EvidenceResonance
 public import Mettapedia.CognitiveArchitecture.PerspectiveChoice
 public import Mettapedia.CognitiveArchitecture.IntentAndImpact
 public import Mettapedia.CognitiveArchitecture.CareTurnover
+public import Mettapedia.CognitiveArchitecture.CarePersistence
+public import Mettapedia.CognitiveArchitecture.TemporalAppraisal
+public import Mettapedia.CognitiveArchitecture.InformationAndChoice
 public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
 public import Mettapedia.CognitiveArchitecture.SubgoalChoice
 public import Mettapedia.CognitiveArchitecture.IntentionalGoalTanks
