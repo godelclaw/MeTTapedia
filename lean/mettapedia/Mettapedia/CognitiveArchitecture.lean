@@ -17,6 +17,8 @@ public import Mettapedia.CognitiveArchitecture.CarePersistence
 public import Mettapedia.CognitiveArchitecture.TemporalAppraisal
 public import Mettapedia.CognitiveArchitecture.ChoiceMemory
 public import Mettapedia.CognitiveArchitecture.SparseAppraisal
+public import Mettapedia.CognitiveArchitecture.AppraisalState
+public import Mettapedia.CognitiveArchitecture.JointAppraisal
 public import Mettapedia.CognitiveArchitecture.InformationAndChoice
 public import Mettapedia.CognitiveArchitecture.ValueOfWaiting
 public import Mettapedia.CognitiveArchitecture.SubgoalChoice
