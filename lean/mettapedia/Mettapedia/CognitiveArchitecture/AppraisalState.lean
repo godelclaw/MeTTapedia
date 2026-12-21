@@ -1,15 +1,24 @@
 module
 
 public import Mathlib.Data.List.Basic
-public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.LinearCombination
 
 /-!
-# What can an appraisal record change?
+# State for appraisal across decisions
 
-Exact recall and influence on a decision are separate properties.
-The final two results give a sharp bound on the second and a failure case.
+The questions can ask about self, another participant, or an interaction.
+Two histories may share a representation only if they agree on the answers
+under every possible continuation, including corrections. This is relative
+to a specified set of questions. The canonical representation below is
+extensional and need not have an efficient implementation.
+
+A display of the current answers can be updated by replacement patches.
+The rehearsal model assumes a response coefficient. The final results
+separate retaining a record from changing a later choice.
 -/
 
 @[expose] public section
@@ -19,6 +28,10 @@ namespace Mettapedia.CognitiveArchitecture.AppraisalState
 
 variable {H E Q V S : Type}
 
+/-- What an observer would answer after any sequence of further events. -/
+def future (step : H → E → H) (read : H → Q → V) (h : H) (es : List E) : Q → V :=
+  read (es.foldl step h)
+
 /-- A state supports both reading and incremental updating. -/
 structure Model (step : H → E → H) (read : H → Q → V) (S : Type) where
   encode : H → S
@@ -27,7 +40,27 @@ structure Model (step : H → E → H) (read : H → Q → V) (S : Type) where
   update_ok : ∀ h e, advance (encode h) e = encode (step h e)
   answer_ok : ∀ h, answer (encode h) = read h
 
+def canonical (step : H → E → H) (read : H → Q → V) :
+    Model step read (List E → Q → V) where
+  encode := future step read
+  advance := fun s e es => s (e :: es)
+  answer := fun s => s []
+  update_ok := by intros; rfl
+  answer_ok := by intros; rfl
+
 variable {step : H → E → H} {read : H → Q → V}
+
+/-- Every exact online model determines the canonical state. In particular
+the canonical one identifies at least as many histories as any such model. -/
+theorem factors (m : Model step read S) :
+    ∃ project : S → List E → Q → V, ∀ h, project (m.encode h) = future step read h := by
+  refine ⟨fun s es => m.answer (es.foldl m.advance s), ?_⟩
+  intro h
+  funext es
+  change m.answer (es.foldl m.advance (m.encode h)) = read (es.foldl step h)
+  induction es generalizing h with
+  | nil => exact m.answer_ok h
+  | cons e es ih => simp only [List.foldl_cons, m.update_ok, ih]
 
 /-- Exactly when a summary defined by a proposed equivalence relation is
 sufficient, without any requirement on labels outside its image. -/
@@ -82,6 +115,20 @@ theorem replay_iff (old new receiver : Q → V) :
     · simp [applyPatch, patch, same, valid q same]
     · simp [applyPatch, patch, same]
 
+theorem least_patch (old new : Q → V) (p : Q → Option V)
+    (ok : applyPatch old p = new) (q : Q) (needed : patch old new q ≠ none) :
+    p q = patch old new q := by
+  have eq := congrFun ok q
+  cases h : p q with
+  | none =>
+    have same : old q = new q := by simpa [applyPatch, h] using eq
+    simp [patch, same] at needed
+  | some v =>
+    have same : v = new q := by simpa [applyPatch, h] using eq
+    by_cases unchanged : new q = old q
+    · simp [patch, unchanged] at needed
+    · simp [patch, unchanged, same]
+
 end Display
 
 /-- Rehearsing a choice with target t retains a fraction r of the old state. -/
@@ -97,6 +144,14 @@ theorem practice_gap (r a b x : ℚ) (n : ℕ) :
   | succ n ih =>
     rw [rehearse, rehearse, pow_succ]
     linear_combination r * ih
+
+/-- A less pleasant course now can be preferred for its effect on a future
+capacity. The immediate cost here is the total difference over the paths. -/
+theorem practice_worthwhile_iff (r a b x price weight : ℚ) (n : ℕ) :
+    price + weight * rehearse r b x n < weight * rehearse r a x n ↔
+    price < weight * (1 - r ^ n) * (a - b) := by
+  rw [mul_assoc weight, ← practice_gap r a b x n, mul_sub]
+  constructor <;> intro h <;> linarith
 
 /-- Maximum possible gain on matched cases, before paying for the new
 policy. Scores are in [0,1] and cost has the same units. An action can
