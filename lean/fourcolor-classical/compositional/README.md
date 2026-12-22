@@ -30,6 +30,30 @@ conditional conclusions for maps and
 [selection principle](../MettapediaFourColor/AugmentReference.lean)
 and the narrower one-pair hypothesis each suffice.
 
+The other default target, [EmbeddedRepair](EmbeddedRepair.lean), checks
+a different use of the same witness discipline. For configuration 4,
+[the joint diamond argument](../MettapediaFourColor/DiamondJointRepair.lean)
+supplies reducibility. It needs no generated bulk certificate. The
+[embedded consumer](../MettapediaFourColor/Config4Reconstruction.lean)
+takes a contract colouring and returns a colouring of the whole map.
+Its `repair_history` theorem traces the actual selected disk through
+two insertions. One common colour shift aligns the disk with the chosen
+exterior. Every exterior dart reads back that same exterior assignment,
+which may differ from the input before recolouring.
+
+The [general reconstruction](../MettapediaFourColor/EmbeddedReconstruction.lean)
+can attach any construction relation reaching every complete colouring
+of a patch. The audit checks the joint repair and both readback laws.
+For the general classical argument, the configuration checks and seven
+arity exclusions are explicit inputs to `fourColorTheorem_of_checks`.
+The configuration 4 substitution makes an existing repair available to
+this consumer. It changes no count in the complete classical proof.
+
+The geometric target also runs the
+[intrinsic induction](../MettapediaFourColor/IntrinsicReductionAudit.lean)
+and [minimum-degree-five](../MettapediaFourColor/MinimumFiveFanAudit.lean)
+audits. These cover the stated classes of spherical triangulations.
+
 [MinimalRepair](MinimalRepair.lean) checks the
 [conditional theorem for spherical graphs](../MettapediaFourColor/LocalSphericalSelection.lean).
 It includes [GeometricRepair](GeometricRepair.lean), the [one-pair
@@ -150,6 +174,44 @@ At each selected contact a starting pair exists and **every** starting
 pair has the four alternatives. Different contacts need not have the same
 pair. The missing step is to show that some sequence of these or more
 general exchanges finishes. A branching process can still cycle.
+
+## How far a failed contact must reach
+
+Hold F fixed. Circle all its edges that can be the sole common edge of
+F and a new partner. If F is unfinished these are exactly the edges
+joining the two odd complementary cycles. The following test allows a
+fresh partner at **any** of the circled edges.
+
+On a pentagon or hexagon touched by a circled edge, either the
+short-arc construction finishes or all its vertices are on those two
+cycles. In the latter case the circled edges are exactly the changes
+of a bit around the face. Hence there are evenly many.
+
+Delete the circled edges and try to join the ends of the original
+mark. If no exchange finishes, there are two possibilities.
+
+* If the ends are separated, the [circled edges form a cut](../MettapediaFourColor/LocalSiteCut.lean).
+  Each one joins the same two cycles, so restoring any one reconnects
+  the ends. Both shores have odd size. Counting endpoints of F on one
+  shore makes the number of crossing edges odd. In a least obstruction
+  it is at least five. [Internal six-connectivity](../MettapediaFourColor/LocalBeltCount.lean)
+  forces a shore of at most five vertices in the equality case.
+* If the ends are connected, close a simple connecting path with the
+  original mark. This separates the two incident faces in the dual
+  graph of circled edges once the original dual edge is removed.
+  Each side has odd total degree in the original dual subgraph, so
+  each reaches a face with an odd number of circled edges. These
+  [two distinct faces](../MettapediaFourColor/LocalDualBypass.lean)
+  must each have at least seven sides. The formal separation argument
+  [sums face labels](../MettapediaFourColor/LocalFaceSeparation.lean)
+  on the spherical rotation.
+
+Thus a single exceptional face of any length cannot explain a failed
+bypass. With all faces of size five or six, apply the first case to
+each starting matching. The two cuts meet only at the original mark.
+[At least nine distinct choices](../MettapediaFourColor/LocalBeltSupply.lean)
+are reachable in one exchange class. This does not yet show that the
+class contains a successful colouring.
 
 ## Why the choice of face matters
 
@@ -433,3 +495,20 @@ cover all vertices by a matching. The two parity tests can each pass
 on those five edges with different allocations. Neither admits a
 common allocation there. Completing with a valid sign field takes a
 minimum of 13 and 11 edits respectively.
+
+## Two different costs of long cylinders
+
+With five columns and k + 2 rows, the
+[sharp construction](../MettapediaFourColor/FiveCylinderOptimalReduction.lean)
+needs exactly ⌊(k + 2)/2⌋ + 2 centres in the simultaneous hole operation.
+Each removes six darts. The smaller sphere is even and its three-colouring
+lifts to the specified four-colouring. No fixed number of
+[closed stars](../MettapediaFourColor/FiveCylinderLocality.lean) covers
+the centres as the number of rows grows.
+
+With six columns, one can colour using a fixed alternating rule. But
+testing arbitrary joins of the prescribed left and right halves requires
+at least 2^(k + 2) different messages from the left. The
+[cut theorem](../MettapediaFourColor/CylinderCut.lean) makes each row
+carry one independent bit and proves that a join works precisely when
+the two words agree. A construction need only produce one agreed word.

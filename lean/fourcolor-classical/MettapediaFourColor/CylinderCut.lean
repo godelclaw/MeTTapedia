@@ -60,15 +60,18 @@ theorem proper (x : Word k) : ∀ ⦃v w⦄, (graph k).Adj v w → field x v ≠
   rw [reverse_source_target]
   rcases d with ⟨⟨b,t⟩,i⟩
   rcases b with b|⟨b,r⟩ <;> cases b <;> fin_cases t
-  all_goals first
-    | exact around _ _ _
-    | exact (around _ _ _).symm
-    | exact band _ _ _ _ _
-    | exact (band _ _ _ _ _).symm
-    | exact north _ _
-    | exact (north _ _).symm
-    | exact south _ _
-    | exact (south _ _).symm
+  · exact north (x 0) i
+  · exact around 0 (x 0) i
+  · exact (north (x 0) (cycle i)).symm
+  · exact south (x _) (cycle i)
+  · exact (around (Fin.last (k+1)) (x _) i).symm
+  · exact (south (x _) i).symm
+  · exact (around (lower r) (x _) i).symm
+  · exact band r (x _) (x _) i i
+  · exact (band r (x _) (x _) (cycle i) i).symm
+  · exact band r (x _) (x _) (cycle i) i
+  · exact around (upper r) (x _) i
+  · exact (band r (x _) (x _) (cycle i) (cycle i)).symm
 
 lemma seam (r : Row k) :
     (graph k).Adj (.inl (r,3)) (.inl (r,2)) := by

@@ -32,7 +32,8 @@ Buffered & Allow $s$ spare pairs above the lowest rank so far.
 One pair restores bounded radius on the polar family. A sweep with cut
 width $w$ needs at most $3w$ pairs.\\
 Unrestricted & Any two states communicate with six edits per move in
-two balls of radius two. Six is sharp even from a maximum cut.\\
+two balls of radius two. Six is sharp even from a maximum cut.
+One ball of any fixed radius can fail from an arbitrary start.\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -412,6 +413,59 @@ Thus at most $382/383$ of the vacancies remain. Any strict decrease
 already takes the state outside the class of bare maximum-cut starts,
 since those all have the same number of required pairs. Iterating
 this fraction would require an additional invariant.
+
+\subsection{A frozen start and an easy start on the same sphere}
+\label{sec:folded-starts}
+
+There is a stronger obstruction than a high price for the first move.
+For each radius $k$, one legal start on a bridgeless cubic sphere
+cannot change its matching at all, even if the radius-$k$ ball can
+move between steps and the rank can rise arbitrarily. On exactly the
+same graph a maximum cut can be completed one edge at a time.
+
+\paragraph{The construction.}
+Put $m=6k+24$ and $h=2k+12$. Use $2m$ columns of vertical paths
+with levels $0,\ldots,h$. At level $t$ join column $j$ to $j+1$
+modulo $2m$ when $j$ and $t$ have opposite parity. Fold the two ends
+into rails as in \path{LocalLadderEndpoint}. There are two rails of
+$m$ slots at each end. The second fold reflects the column labels
+by $j\mapsto5-j$. Each rail has $m-2$ posts. Slots $0,1$ attach
+to the first post, the last two to the last post, and each other
+slot to its own post. A tie vertex sits between consecutive posts.
+Join opposite ties by crossbars. The resulting sphere has no cyclic
+cut of fewer than five edges. A cyclic cut of size five isolates at
+most five vertices on one side.
+
+\paragraph{Why one ball fails.}
+Give successive levels opposite signs, put the posts opposite their
+end levels and put the ties opposite the posts. Match the horizontal
+rungs and the crossbars. This leaves $4(m-2)$ free posts.
+Outside a proposed move, every edge off the matching forces its ends
+to agree on whether their signs changed. A radius-$k$ ball misses an
+end and leaves a route between the far rails intact. Propagating the
+resulting agreement along the columns and then the rails forces the
+original matching. The geometric separation and propagation are
+proved in \path{LocalLadderRelay} and \path{LocalLadderLocked}.
+Induct on the number of moves. At every step the matching is the
+original one, so even an entirely different sign assignment cannot
+start a repair. Two balls of radius two suffice with six edits per step.
+
+\paragraph{Why a different start works.}
+Alternate signs along columns and across rungs. On each rail the
+posts take the sign of the even slots, and ties take the other sign.
+Exactly the even slot attachments are compulsory. Pair successive
+slots starting with $0,1$. For each pair, go down one level, cross
+a rung and return. Closing through a post or through two posts and
+a tie gives vertex-disjoint odd cycles, each of length five or seven.
+Every cut misses at least one edge per cycle. Our signs meet the
+bound exactly. A perfect matching can retain all compulsory edges,
+using the crossbars, the remaining rungs and a single correction at
+the fold. On an eight-vertex path choose four vertical edges in place
+of three rungs. This describes the target in advance. Starting with
+just the compulsory edges, add each missing target edge separately.
+Each addition covers two more vertices. The exact schedule is
+\path{Ladder.Best.finish}. A radius bound from a suitably chosen
+maximum cut on every sphere remains open.
 
 \subsection{Neutral repair can require both poles at once}
 \label{sec:polar}
@@ -1048,6 +1102,184 @@ these and the further restrictions below. \path{fourColor_of_residual}
 and \path{drawing_of_residual} prove the conditional consequences using
 the Gonthier--Werner minimal-map reduction in Chris Emery's Lean port.
 They do not supply $q$.
+
+\subsection{How the geometry supplies four choices}
+\label{sec:short-contacts}
+
+A mark is the unique common edge of two perfect matchings $F,H$.
+The operation keeps one matching and changes its partner. A step
+may reassign edges far from the mark. The following two observations
+explain why the choice of face matters.
+
+\paragraph{Counting useful contacts.}
+Take a spherical cubic map with vertex rotations and face sizes at
+least five. Count incidences on facial walks, with multiplicity.
+At least twelve distinct pentagons either border a pentagon or
+have at least three incidences with hexagons.
+
+To see this, let $p$ count pentagons and put
+$Q=\sum_{|f|\geq7}(|f|-6)$. Euler and cubicity give $p=12+Q$.
+Each pentagon failing the stated test sends a unit across every
+edge bordering a larger face of size at least seven. It sends at
+least three. No face receives two consecutive units. At the common
+corner of consecutive edges the two sending faces meet across the
+third edge, contradicting the test for sending. Thus a face of
+size $n\geq7$ receives at most
+$\lfloor n/2\rfloor\leq3(n-6)$. At most $Q$ pentagons can send.
+This proves the claim (\path{ShortFaces.twelve}).
+
+\paragraph{A common choice on a whole cycle.}
+Removing $F$ leaves cycles. Away from the ends of the mark,
+$H$ must alternate on each cycle. Either alternating phase works.
+If both ends lie on one cycle, all cycles are even and alternating
+two colours on them completes a Tait colouring with $F$.
+Otherwise the two marked cycles are odd. Their phases are forced.
+To make a path avoid a new partner, reverse the phase on each
+unmarked cycle where the path uses an $H$-edge. This succeeds exactly
+when no marked cycle requires reversal and no cycle is asked both
+to reverse and to keep its old phase. All visits to a given cycle
+have to agree. The two directions are \path{Partner.avoid_iff}.
+
+\paragraph{Four ways out.}
+On one of the twelve pentagons choose a mark $xy$ bordering another
+pentagon or a hexagon. In a least counterexample a starting pair
+exists at every edge. Retain $F$ and write $L,R$ for the distinct
+cycles of $G-F$ through $x,y$. Every $F$-edge joining $L$ to $R$
+can become the mark. Use it in the new partner and alternate along
+the paths left on both odd cycles after removing its endpoints.
+\[
+\begin{array}{ll}
+\text{Pentagon} & x-a-b-c-y\\
+\text{Hexagon}  & x-a-b-c-d-y
+\end{array}
+\]
+On each alternate arc the first and last edges are off $F$.
+On the pentagon exactly one of $ab,bc$ must belong to $F$ and it
+joins $L$ to $R$. On the hexagon, if $bc$ lies in $F$, it is
+such a link. Otherwise $b,c$ are on the same cycle. If that cycle
+is $L$ or $R$, one outer edge is a link. On a third cycle, both
+outer edges belong to $F$. Choose the phase that avoids $bc$.
+The new partner now misses the whole alternate arc. This would
+finish, which is impossible in a counterexample.
+
+The two new marks found while keeping $F$ are distinct. The one
+on the pentagon has an endpoint next to $x$ or $y$ on that side.
+Every candidate endpoint across the other face is one of its two
+arms or adjacent to one of them. Equality would repeat the same
+arm in the vertex rotation or give a triangle or quadrangle.
+Repeat with $H$ retained. Neither new choice can coincide with
+either earlier choice, since $F\cap H=\{xy\}$. This proves
+\path{Contact.of_minimal}. The four alternatives need not be
+taken simultaneously. Each keeps one of the two complete witnesses.
+
+\paragraph{A face on which the exchange never succeeds.}
+In a 52-vertex cubic sphere the edge $37$--$38$ borders faces with
+nine and five sides. Allow the mark to be any edge of the nonagon.
+From the specified starting matching the graph of all reachable
+perfect matchings is a six-cycle. None admits alternating signs
+on its complement. For each of the six, an exchange using the
+adjacent pentagon instead gives a full Tait colouring.
+\path{LocalNonagonMap} checks the rotation and the two incident
+walks. \path{Nonagon.exact_class} proves closure and reachability,
+including arbitrary choices of partner. \path{Nonagon.trapped} and
+\path{Nonagon.escape} prove the two outcomes. The finite input
+checks are computer-assisted. These six perfect matchings are
+auxiliary objects. They are not legal signed states.
+
+\paragraph{What a failed exchange forces on the sphere.}
+Keep $F$ fixed for the moment. Draw a dot on every edge that could
+be the unique common edge of $F$ and a partner. Write $S$ for the
+dotted edges. Ask whether \emph{some} such partner has an even-cycle
+complement. If the answer is no and $F$ itself is unfinished,
+the dots have a simple geometric constraint.
+
+The two odd cycles $L,R$ of $G-F$ are fixed. The dots are exactly
+the edges joining them. On every pentagon or hexagon touched by
+a dot, the short-arc argument above puts \emph{all} the vertices
+on $L$ or $R$. Write zero on one cycle and one on the other.
+A boundary edge is dotted precisely when its endpoint bits differ.
+Hence these faces have evenly many dots.
+
+Now remove the dotted edges in the original graph and try to walk
+from $x$ to $y$.
+\begin{itemize}
+\item If the walk is impossible, $S$ is a cut. Every dot joins
+the two shores, so restoring any one edge repairs the connection.
+Both shores have odd size, each containing one odd cycle and
+possibly some even cycles. Counting vertices modulo two with the
+perfect matching $F$ shows that $|S|$ is odd. Each shore contains
+a cycle, so cyclic five-edge connectivity gives $|S|\geq5$.
+With internal six-connectivity, either $|S|\geq7$ or one shore
+has at most five vertices.
+\item If the walk exists, take a simple path and close it with $xy$.
+The resulting curve crosses the dual dotted edges just once, at
+the dual of $xy$. Delete that dual edge. Its ends are now in
+distinct components of the dual dotted graph. Each component
+has an odd number of incidences with the deleted edge, namely one.
+The sum of the old degrees in each component is therefore odd.
+Each side contains a face with oddly many dots, hence a face
+of length at least seven. These two faces are distinct.
+\end{itemize}
+Thus one arbitrarily large face cannot account for this second
+case. The formal proof uses sums of face labels on the sphere in
+place of a drawn curve. The proofs are \texttt{FaceCut.jump\_field}
+and \texttt{FaceCut.end\_face}. The resulting alternative,
+\path{Belt.of_minimal_general}, holds at every edge of a least
+counterexample, for every starting pair.
+
+When all faces have size five or six, only the cut remains.
+Repeating the argument with $H$ retained yields another odd cut.
+Their only common edge is $xy$, since their edges belong to
+$F$ and $H$ respectively. This supplies at least $5+5-1=9$
+different choices in one exchange class (\path{Belt.of_minimal}).
+The argument gives no strict progress from one such cut to another.
+
+\paragraph{A common choice for two matchings.}
+There is also a direct way to check a proposed repair region $A$.
+Lock the edges $P$ of the current matching outside $A$. Mark the
+vertices uncovered by $P$, including those made free by unlocking
+$A$. Seek one set $T\subseteq A$ with two properties. Every component
+of $T$ has evenly many marked vertices. Every component of
+$G-(T\cup P)$ has even order. Both tests include isolated vertices.
+
+Pair marks by paths in $T$, taking edges modulo two, and add $P$.
+Every vertex now has odd incidence. In the spare graph
+$G-(T\cup P)$ pair all vertices by paths in the same way. The two
+odd edge sets are disjoint. Since $G$ is cubic their degrees must
+both be one, leaving one more perfect matching. The three
+matchings give a Tait colouring respecting $P$. Conversely, take
+$T$ to be the editable part of a successful matching and alternate
+on its even complementary cycles to get the second matching.
+At two unmatched vertices any strictly improving step must finish,
+so this tests strict reachability as well
+(\path{LocalSplitFinish}). Finding the common $T$ is essential.
+Separate choices passing the two tests can be incompatible.
+
+\paragraph{Checking which witness was glued.}
+A related distinction matters when reconstructing a patch.
+A proof that some construction succeeds and a proof that some
+colouring fits the exterior may choose different colourings.
+For the fourth classical configuration, the coupled diamond
+repair supplies a compatible disk and exterior. Remember the
+full configuration colouring from which this disk was read.
+The two boundary insertions describe every such colouring, so
+apply their inverse to this very choice. Its history now ends
+at the disk used in the map. One additive colour shift fits
+all disk darts to the outside, and every exterior dart retains
+its selected colour. The chosen exterior may already have been
+recoloured. The Lean theorem \texttt{repair\_history} in
+\path{Config4Reconstruction} checks both readings. This example
+reuses a repair already counted in the complete proof.
+
+\paragraph{What remains.}
+The contact count supplies choices. To finish the general proof,
+one must force an exchange sequence that succeeds or derive another
+contradiction to optimality. Branching alone is compatible with a
+closed orbit. The Lean 4.36 package \path{compositional/PlanarRepair.lean}
+checks the conditional plane-map endpoints. The separate Micromath
+proof \path{contact_laws.py} checks the Boolean arc decision,
+compatibility of cycle phases and the seven-sided capacity bound.
+The sphere argument and reconstruction remain in Lean.
 
 \subsection{A short law for a long band}
 

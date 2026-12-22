@@ -59,7 +59,7 @@ theorem exists_saturated (C : G.Coloring (Fin 4)) :
     ∃ D : G.Coloring (Fin 4), Saturated G D := by
   generalize size : (fourth G C).card = n
   induction n using Nat.strong_induction_on generalizing C with
-  | h n ih =>
+  | _ n ih =>
     by_cases done : Saturated G C
     · exact ⟨C,done⟩
     · simp only [Saturated] at done
@@ -79,7 +79,7 @@ theorem exists_saturated_preserving (C : G.Coloring (Fin 4)) :
       ∀ v, C v ≠ 3 → D v = C v := by
   generalize size : (fourth G C).card = n
   induction n using Nat.strong_induction_on generalizing C with
-  | h n ih =>
+  | _ n ih =>
     by_cases done : Saturated G C
     · exact ⟨C,done,fun _ _ => rfl⟩
     · simp only [Saturated] at done

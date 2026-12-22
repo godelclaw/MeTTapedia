@@ -9,7 +9,11 @@ The default `lake build` checks `PlanarRepair`, including the matching and
 locality audits, geometric selection of a least cubic map, the
 [conditional spherical theorem](MettapediaFourColor/LocalSphericalSelection.lean)
 and its [transfer to plane drawings](MettapediaFourColor/LocalReference.lean).
-The GSLT interpretation keeps a common colouring witness across each join.
+It also checks the intrinsic parity and fan inductions. A second default
+target, [EmbeddedRepair](compositional/EmbeddedRepair.lean), reconstructs
+configuration 4 using the joint diamond law. The
+[history theorem](MettapediaFourColor/Config4Reconstruction.lean) identifies
+the two insertions behind the actual disk glued into the ambient map.
 The open premise is a geometric improvement for one exposed pair. The
 complete classical assembly still uses Lean 4.34.
 

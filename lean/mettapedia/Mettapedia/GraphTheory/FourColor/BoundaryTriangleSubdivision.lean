@@ -1,7 +1,7 @@
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.SetTheory.Cardinal.Finite
-import Mettapedia.GSLT.Core.RelationalRouteSemantics
-import Mettapedia.GSLT.Core.ProofRelevantPresentation
+import Mettapedia.GSLT.Core.RouteWitness
+import Mettapedia.GSLT.Core.StepPresentation
 
 /-!
 # Colouring witnesses for a boundary-triangle subdivision

@@ -1,6 +1,6 @@
 import MettapediaFourColor.CompatibleTraces
 import MettapediaFourColor.PatchWitness
-import Mettapedia.GSLT.Core.RelationalRouteSemantics
+import Mettapedia.GSLT.Core.RouteWitness
 
 /-!
 # Classical reconstruction with retained colouring witnesses
@@ -70,8 +70,10 @@ theorem patch : Patch Gm
 
 /-- C-reducibility produces a nonempty interface of compatible assignments.
 The reversal and rotation in the classical ring convention are discharged here. -/
-theorem matches_nonempty (k : ContractColor (Gc := Gc) (Gm := Gm)
-    (rc := rc) (cc := cc) (h := h)) : Nonempty R.Matches := by
+theorem matches_with_source (k : ContractColor (Gc := Gc) (Gm := Gm)
+    (rc := rc) (cc := cc) (h := h)) :
+    ∃ m : R.Matches, ∃ c : {c : Dc → Color // Gc.Coloring c},
+      ∀ x, m.disk x = c.val (embd rc x) := by
   obtain ⟨et, ⟨kc, hkc, hetceq⟩, ⟨kr, hkr, hetreq⟩⟩ :=
     compatibleTraces_of_contractColoring R.embeddable R.planar R.plain R.bridgeless
       R.connected R.cubic R.birkhoff R.pentagonal R.preembedding R.injection
@@ -81,7 +83,7 @@ theorem matches_nonempty (k : ContractColor (Gc := Gc) (Gm := Gm)
     remainder := kr
     disk_valid := ⟨?_, ?_⟩
     remainder_valid := hkr
-    boundary := ?_ }⟩
+    boundary := ?_ }, ⟨kc, hkc⟩, fun _ => rfl⟩
   · intro x
     change kc (embdEdge Gc rc x.1) ≠ kc x.1
     by_cases hx : Gc.edge x.1 ∈ rc
@@ -103,10 +105,19 @@ theorem matches_nonempty (k : ContractColor (Gc := Gc) (Gm := Gm)
       length_embr_ring R.embeddable R.injection] at hetreq
     exact List.rotate_injective (rc.length - 1) (hetceq.symm.trans hetreq)
 
-/-- One selected pair; both colour functions remain visible in the result. -/
+theorem matches_nonempty (k : ContractColor (Gc := Gc) (Gm := Gm)
+    (rc := rc) (cc := cc) (h := h)) : Nonempty R.Matches :=
+  ⟨(R.matches_with_source k).choose⟩
+
+/-- Select the matching pair together with its origin on the whole configuration. -/
 noncomputable def chooseMatch (k : ContractColor (Gc := Gc) (Gm := Gm)
     (rc := rc) (cc := cc) (h := h)) : R.Matches :=
-  Classical.choice (R.matches_nonempty k)
+  (R.matches_with_source k).choose
+
+theorem chooseMatch_source (k : ContractColor (Gc := Gc) (Gm := Gm)
+    (rc := rc) (cc := cc) (h := h)) :
+    ∃ c : {c : Dc → Color // Gc.Coloring c}, ∀ x, (R.chooseMatch k).disk x = c.val (embd rc x) :=
+  (R.matches_with_source k).choose_spec
 
 noncomputable def glue (m : R.Matches) : {k : Dm → Color // Gm.Coloring k} :=
   m.glue R.patch
@@ -129,6 +140,26 @@ theorem reconstruct_disk (k : ContractColor (Gc := Gc) (Gm := Gm)
         (embrRing Gc Gm rc h R.embeddable R.injection)
         (R.chooseMatch k).disk (R.chooseMatch k).remainder + (R.chooseMatch k).disk x :=
   (R.chooseMatch k).glue_disk R.patch x
+
+/-- Attach any complete family of construction histories to the *selected*
+disk. The same shift works at every dart. The exterior assignment comes
+from the same pair, even when the contract colouring required recolouring. -/
+theorem reconstruct_history (k : ContractColor (Gc := Gc) (Gm := Gm)
+    (rc := rc) (cc := cc) (h := h))
+    {A : Type*} (build : A → {c : Dc → Color // Gc.Coloring c} → Prop)
+    (all : ∀ c, ∃ a, build a c) :
+    ∃ a c shift, build a c ∧
+      (∀ x, (R.chooseMatch k).disk x = c.val (embd rc x)) ∧
+      (∀ x, (R.reconstruct k).val (embdd Gc Gm rc h x) = shift + c.val (embd rc x)) ∧
+      (∀ x, (R.reconstruct k).val (embr Gc Gm rc h R.embeddable x) =
+        (R.chooseMatch k).remainder x) := by
+  obtain ⟨c, eq⟩ := R.chooseMatch_source k
+  obtain ⟨a, route⟩ := all c
+  refine ⟨a, c, Patch.ringShift (embdRing Gc rc R.embeddable)
+    (embrRing Gc Gm rc h R.embeddable R.injection)
+    (R.chooseMatch k).disk (R.chooseMatch k).remainder, route, eq, ?_, R.reconstruct_remainder k⟩
+  intro x
+  exact (R.reconstruct_disk k x).trans (congrArg (_ + ·) (eq x))
 
 inductive Phase where
   | contract | matched | colored

@@ -1573,3 +1573,25 @@ before END, 419,733 bytes or 275,256 bytes at Zstandard level 9.
 Median warm replays over seven runs including startup took 2.91 ms and
 2.63 ms. SHA-256 of `all.ump` is
 `1c39d1c3d496c4f8f1962385c3e15dd2d80a4c1a7b330879a8ec7a2698643d8e`.
+
+### Testing both sides of the matching cut
+
+Run `python3 site_belt.py` to compare the
+[dual separation argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalDualBypass.lean)
+with the graph of whole partner exchanges on the same two spherical maps.
+The input here is an unfinished perfect matching with at least one partner.
+Any edge that can be shared with a partner is an available mark. A bypass
+connects the original endpoints after all available marks are removed.
+In the dual keep just the available marks and delete the original link.
+
+| Geometry | First map | Nonagon map |
+| --- | ---: | ---: |
+| No bypass, one exchange succeeds | 942 | 644 |
+| A bypass, one side cannot reach a large face, one exchange succeeds | 512 | 505 |
+| Both sides reach large faces for every mark, one exchange succeeds | 35 | 74 |
+| Both sides reach large faces for every mark, two exchanges required | 6 | 0 |
+
+All six failures of a single exchange have exactly the mark 47–48, between
+a heptagon and an octagon. Large faces by themselves do not force failure.
+These are finite Python controls. They count whole matching exchanges
+and do not bound the number of changed edges in a legal signed-state move.

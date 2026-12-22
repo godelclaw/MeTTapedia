@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.Core.RouteViability
 import MettapediaFourColor.DiamondInsertion
 
 /-!

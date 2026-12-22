@@ -52,7 +52,7 @@ theorem program_exists (simple : SimpleAt R hub) (large : 5 ≤ degree R hub) :
     Nonempty (Program R geometry hub) := by
   generalize count : degree R hub = n
   induction n using Nat.strong_induction_on generalizing R with
-  | h n ih =>
+  | _ n ih =>
     have positive : 0 < (R.dartsAt hub).card := by change 0 < degree R hub; omega
     obtain ⟨d,hd⟩ := Finset.card_pos.mp positive
     have atHub : R.vertOf d = hub := (Finset.mem_filter.mp hd).2

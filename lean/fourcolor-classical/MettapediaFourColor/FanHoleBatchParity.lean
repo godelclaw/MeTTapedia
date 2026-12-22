@@ -51,7 +51,7 @@ theorem parity_output_exists (geometry : Geometry R) (independent : Independent 
     Nonempty (ParityOutput R sites) := by
   generalize count : Fintype.card I = k
   induction k using Nat.strong_induction_on generalizing V E I with
-  | h k ih =>
+  | _ k ih =>
     rcases isEmpty_or_nonempty I with empty | inhabited
     · letI : IsEmpty I := empty
       refine ⟨{

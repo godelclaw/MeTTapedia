@@ -1,5 +1,5 @@
 name = "FourColorCompositional"
-defaultTargets = ["PlanarRepair"]
+defaultTargets = ["PlanarRepair", "EmbeddedRepair"]
 
 [[require]]
 name = "FourColor"
@@ -41,3 +41,6 @@ name = "MinimalRepair"
 
 [[lean_lib]]
 name = "PlanarRepair"
+
+[[lean_lib]]
+name = "EmbeddedRepair"
