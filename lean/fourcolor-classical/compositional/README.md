@@ -30,7 +30,37 @@ conditional conclusions for maps and
 [selection principle](../MettapediaFourColor/AugmentReference.lean)
 and the narrower one-pair hypothesis each suffice.
 
-The other default target, [EmbeddedRepair](EmbeddedRepair.lean), checks
+[FamilyRepair](FamilyRepair.lean) checks the geometric and repair
+audits in the same default build. The counts name roots within each
+audit. Their dependency closures overlap.
+
+| Audit | Roots | Content |
+| --- | ---: | --- |
+| [Near-linear diamonds](../MettapediaFourColor/NearLinearDiamondAudit.lean) | 23 | Two exact source presentations and their shared repair |
+| [Diamond profiles](../MettapediaFourColor/DiamondProfileAudit.lean) | 25 | Reconstruction without the original 1, 2 and 4 certificates |
+| [Five-ring transport](../MettapediaFourColor/FiveRingAudit.lean) | 58 | Pentagonal boundary transport |
+| [Hinges](../MettapediaFourColor/HingeAudit.lean) | 42 | Joint choices at a hinge |
+| [Joint wheels](../MettapediaFourColor/JointWheelConstructiveAudit.lean) | 24 | Separated stars, one smaller map and simultaneous repair |
+| [Five/six operations](../MettapediaFourColor/NativeFiveSixOperationAudit.lean) | 8 + 6 | Geometric supply and consumers, with a retained diamond profile |
+| [Five/six induction](../MettapediaFourColor/FiveSixJointAudit.lean) | 179 | Unconditional colouring through 18 vertices and the conditional joint induction |
+| [Distance layers](../MettapediaFourColor/LayerAudit.lean) | 29 | Layer recognition and geometric consumers |
+| [Wheel supply](../MettapediaFourColor/JointWheelSupplyAudit.lean) | 15 | Separation of the regions used by simultaneous reductions |
+| [Wheel examples](../MettapediaFourColor/JointWheelExamplesAudit.lean) | 20 | Two actual colourable consumers |
+| [Geometric constructions](../MettapediaFourColor/GeometricCoreCheckpointAudit.lean) | 50 | Boundary corners, palette layers and strip joins |
+| [Joint boundary](../MettapediaFourColor/JointBoundaryAudit.lean) | 30 + 26 + 4 | An arbitrary collar length with a fixed cap colouring and an obstruction to prescribed transport |
+| [Branching junction](../MettapediaFourColor/BranchingJunctionAudit.lean) | 32 + 19 | Geometry and phase compatibility |
+| [Branching closure](../MettapediaFourColor/BranchingClosureAudit.lean) | 20 + 19 | Ternary choices and loop components |
+| [Loop history](../MettapediaFourColor/LoopHistoryAudit.lean) | 5 | The switches produce the actual field used to reconstruct the junction |
+
+The [bounded theorem](../MettapediaFourColor/FiveSixEighteen.lean) covers
+every finite connected simple spherical triangulation with degrees five and
+six through 18 vertices. At order 18 the six vertices of degree six can
+form a belt, which has its own colouring argument. The
+[joint induction](../MettapediaFourColor/FiveSixJointInduction.lean) at
+arbitrary size still needs a proof for residual sources of orders 19–72
+and for auxiliary maps that escape the existing reductions.
+
+The third default target, [EmbeddedRepair](EmbeddedRepair.lean), checks
 a different use of the same witness discipline. For configuration 4,
 [the joint diamond argument](../MettapediaFourColor/DiamondJointRepair.lean)
 supplies reducibility. It needs no generated bulk certificate. The
@@ -40,6 +70,10 @@ Its `repair_history` theorem traces the actual selected disk through
 two insertions. One common colour shift aligns the disk with the chosen
 exterior. Every exterior dart reads back that same exterior assignment,
 which may differ from the input before recolouring.
+This target also checks the [transfer](../MettapediaFourColor/TriangleChainTransferAudit.lean)
+and [minimum cost](../MettapediaFourColor/TriangleChainMinPlusAudit.lean)
+laws along boundary triangles and an [obstruction to extending a
+contract](../MettapediaFourColor/TriangleChainContractObstructionAudit.lean).
 
 The [general reconstruction](../MettapediaFourColor/EmbeddedReconstruction.lean)
 can attach any construction relation reaching every complete colouring
@@ -213,6 +247,60 @@ each starting matching. The two cuts meet only at the original mark.
 are reachable in one exchange class. This does not yet show that the
 class contains a successful colouring.
 
+## A pentagon can protect a long return
+
+Suppose perfect matchings F and H share just xy. Around a pentagon
+write the vertices in order x, r, s, a, y. When both matchings are
+unfinished, interchange the direction if necessary so that rs is in F
+and sa is in H. Write C for the cycle of x in G − F and Z for the cycle
+of y in G − H.
+
+If C and Z miss each other we can move the mark from xy to rs.
+[Paste the new matching](../MettapediaFourColor/LocalCapExchange.lean)
+only on C and the three vertices y, a, s. The new partner takes ya and
+rs. The **long** path in Z from y back to a stays intact. The complement
+now joins r to s through x, y, that path and a. This supplies a colouring
+even when the path is arbitrarily long.
+
+[All spokes](../MettapediaFourColor/LocalCapShore.lean) gives one way
+geometry ensures this works. If every F edge from C goes to the other
+marked cycle of G − F, the sector facing away from that cycle follows C
+all the way around. The sphere then keeps Z off C. The formal theorem
+[AllSpokes.exchange](../MettapediaFourColor/LocalCapPentagon.lean)
+allows any other face sizes. An independent [cap argument](../MettapediaFourColor/LocalCapDisk.lean)
+uses the order of the exterior ports and the noncrossing of actual paths.
+One return can enclose arbitrarily many consecutive hexagonal gaps.
+
+At a five-edge cut with a five-vertex shore every matching edge from
+that shore is a spoke. This rules out that case at a pentagon of a
+least obstruction. When both sets of marks are cuts, each must have at
+least seven edges. Together they supply **at least thirteen** choices.
+
+There is a further constraint on the cuts. Give a vertex two bits
+according to which side of each cut contains it. Put x at 11 and y at
+00. Failure of the protected return in both directions forces vertices
+at 10 and 01. The [boundary of region 10](../MettapediaFourColor/LocalCapMeeting.lean)
+has some edges from each cut. The part from the first cut is nonempty
+and omits xy, so cannot itself disconnect the graph. Some face therefore
+sees an odd number of those edges. On that same face it sees an odd
+number from the second part as well. Repeat for 01.
+
+We can choose the odd-incidence face for each region while omitting
+one prescribed face. Omit the face across xy from the pentagon. On
+the pentagon the neighbours of x and y have labels 11 and 00, leaving
+only one vertex for the two off-diagonal regions. One witness must
+therefore lie on a **third face**. On this face each cut has an edge
+on each side of the other cut. These four marked edges are distinct.
+
+[The supply theorem](../MettapediaFourColor/LocalCapTurn.lean) applies
+at twelve or more distinct pentagons of a hypothetical least obstruction,
+to every pair at the chosen contact of each. If a set of marks fails
+to separate, the alternative involving two distinct large faces still
+applies. With at most one large face, [absence of the third face
+forces improvement](../MettapediaFourColor/LocalCapRemote.lean) in the
+specified deficient state. When the third face exists, finding a
+successful exchange remains open.
+
 ## Why the choice of face matters
 
 There is a [52-vertex example](../MettapediaFourColor/LocalNonagonChoice.lean).
@@ -232,6 +320,32 @@ example gives no lower bound for arbitrary walks through legal states.
 
 The [replay and Boolean proofs](../../../tools/fourcolor/micromath/embedded/README.md#choosing-an-incident-face)
 separate the numerical search from the reusable decisions.
+
+## A second change of partner can be necessary
+
+On [another 52-vertex sphere](../MettapediaFourColor/LocalTwinMap.lean)
+the common edge 6–17 lies between two pentagons. Removing the first
+matching leaves cycles of lengths 17 and 35. Removing the second leaves
+cycles of lengths 21 and 31. Each has nine possible marks.
+
+[One mark fixes the entire partner](../MettapediaFourColor/LocalPairRigidity.lean).
+Take one endpoint out of each odd cycle. On the two even paths left over,
+each endpoint forces its next edge. Repeat until both paths are empty.
+This exhausts the choices, even if a partner may change anywhere.
+
+* Keeping 6–17 forever alternates between the same two matchings.
+* Starting on either side, all nine choices fail to finish in one change.
+* Moving the mark in any of the sixteen other ways permits a finish on
+  the very next change.
+
+[The proof](../MettapediaFourColor/LocalTwinCut.lean) checks separation
+of the ends after every first choice and a path outside the final matching
+after each second choice. [The third face](../MettapediaFourColor/LocalTwinReturn.lean)
+is present. Its existence alone cannot guarantee an immediate finish.
+The finite data are [reproducible](../../../tools/fourcolor/micromath/embedded/twin_cut.py).
+The lower bound concerns this starting pair and the partner operation.
+A legal signed state has a bipartite complement. The two starting
+matchings here have odd cycles in their complements.
 
 ## Finite geometry
 
@@ -349,6 +463,142 @@ The exterior must still be identical on both sides. A path with vertices
 | Present | 3 | 3 |
 
 The separate optima suggest (4, 3). No choice of the frozen edge realizes it.
+
+## Choosing once for a whole network
+
+Suppose each node of a diagram carries signs on the **same** graph.
+Each link specifies which matching edges may change. The diagram can
+branch and rejoin, and returning to a node requires returning to its
+actual matching. Different visits may have different matchings if they
+are represented by distinct nodes.
+
+1. For each graph edge, keep the links that forbid changing it. Copy a
+   demand for this edge to its whole connected component of those links.
+   Include any prescribed matching edges, for instance at the start.
+2. Reject a prescribed absence that now has a demand, or two demands
+   giving one vertex different partners. Otherwise the propagated edges
+   already give a legal matching at every node.
+3. Choose a destination. An extra edge is available there if both ends
+   are free and the edge is allowed at **every** node to which it must
+   be copied. Take one maximum matching of these available edges.
+   Copy each selected edge to its own component.
+
+The last step is exact. Every extra edge in any solution passes this
+test. Conversely the copies can never collide because they all come
+from one matching. Thus the best final rank is the number of free
+vertices after propagation minus twice this maximum size. There is
+no intermediate rank bound. [Propagation](../MettapediaFourColor/LocalLockedNetwork.lean)
+and [reconstruction](../MettapediaFourColor/LocalLockedFinish.lean)
+prove the test and return an actual walk from the specified start.
+Finding the signs and permitted regions from the geometry is still open.
+
+For **exact minimum edits on each link**, lock every edge except the
+compulsory conflicts. The [demand theorem](../MettapediaFourColor/LocalDemandNetwork.lean)
+then characterizes realizability. On a connected diagram all extra
+edges are common to every node and touch no compulsory edge anywhere.
+[One matching](../MettapediaFourColor/LocalNetworkRank.lean) optimizes
+every rank together. This stronger simultaneous conclusion uses the
+exact conflict sets.
+
+### A difference between existence and rank
+
+For a single branching point, [pairwise compatibility](../MettapediaFourColor/LocalSharedDeparture.lean)
+of exact departures suffices for one shared start when rank is free.
+Each conflicting demand involves at most two branches.
+[Capacity](../MettapediaFourColor/LocalDepartureCapacity.lean) can still
+depend on every branch.
+
+Take two paths, each alternating between n + 1 ports and n intervening
+vertices. Join corresponding ports by paths of five edges. Start with
+opposite signs across each edge. Request i reverses the two middle
+vertices of rung i, forcing its second and fourth edges. Zero edits
+then require these edges in the starting matching. If any request j
+is missing, match rung j on edges one, three and five. Each rail can
+now cover its remaining ports. With all requests present no port can
+use a rung. Each rail must miss at least one port, and missing one on
+each suffices. The [construction](../MettapediaFourColor/LocalDepartureRail.lean)
+and [sharp bound](../MettapediaFourColor/LocalDepartureRank.lean) work
+for every n. These graphs test the matching abstraction. They are
+subcubic and do not supply a lower bound for normalized cubic maps.
+
+### Paying for a closed schedule
+
+For a prescribed cyclic list of admissible sign fields, keep each old
+edge compatible with the new compulsory edges and insert all compulsory
+edges. Start empty and run the list once. The result is a fixed starting
+matching for the next lap. Each edge bit has either kept its value or
+been set to a constant during the first lap.
+
+[The second lap](../MettapediaFourColor/LocalGreedyLoop.lean) minimizes
+the number of changes on **each edge simultaneously** over all closed
+histories with these signs. To see why, track one edge. Whenever the
+greedy bit changes, every legal new matching agrees with the new bit.
+So the change can be charged either to a change in a competing history
+or to the disappearance of a disagreement with that history. Summing
+around a loop cancels the initial and final disagreements. This minimizes
+total edits at any nonnegative edge prices. It gives no bound on the
+largest single move, its radius or the intermediate ranks.
+
+[Finite tests](../../../tools/fourcolor/micromath/embedded/departure_network.py)
+include a dodecahedral loop costing 38 changes even though its separate
+links suggest 36. They also exhibit a two-ball plan that reaches rank
+zero and another whose best possible rank is two.
+
+### Which edges ever have to change?
+
+For prescribed visits an edge must take both values exactly when some
+visit requires it and another disallows it, possibly by requiring a
+different partner. To attain this bound on all edges at once, keep
+everywhere all edges required somewhere and allowed everywhere, then
+add the requirements of each visit. The [proof](../MettapediaFourColor/LocalDiagramFootprint.lean)
+also shows why inserting arbitrarily many intermediate steps cannot
+remove an unavoidable change. This counts distinct edges across a tour.
+A bound on simultaneous edits needs a separate argument.
+
+### How to minimize the total cost on a branching diagram
+
+Fix the signs at each node. A node may also prescribe a legal starting
+matching or forbid individual edges. Give each link a nonnegative
+integer price per change, the same for all graph edges. In this problem
+changes are allowed on every link.
+
+Solve one binary cut problem per graph edge. Put a node on the selected
+side when its matching uses that edge. Include every node where the edge
+is required and exclude every node where it is forbidden or a different
+partner is forced. Minimize the price of the links crossing the cut.
+**Break ties by taking the fewest nodes.**
+
+Why can the answers be used together? If two edges meet at a vertex,
+call their selected sets A and B. Neither requires any node in the
+overlap. Delete the overlap from both sets. On each link the total
+number of cut crossings can only stay the same or fall. The original
+sets were each optimal. Both smaller sets would therefore be optimal
+too, contrary to the tie rule. Thus the original sets are disjoint.
+At every node they describe one legal matching.
+
+The [cut proof](../MettapediaFourColor/LocalDiagramCut.lean) works for
+any common cost satisfying this inequality. In particular one may
+[charge only once](../MettapediaFourColor/LocalDiagramBlocks.lean) for
+an edge that changes within a block of nodes. Blocks may overlap.
+For ordinary link prices the [sum of the minima](../MettapediaFourColor/LocalDiagramPrice.lean)
+also certifies a forced wide move whenever it exceeds the proposed
+width times the sum of link prices.
+
+If the final matching is unknown, price both values of each edge at
+the destination. Keep the two prices separately. A candidate matching
+pays the selected price for every edge in it and the unselected price
+for each remaining edge. [The terminal theorem](../MettapediaFourColor/LocalDiagramTerminal.lean)
+proves that this sum is attainable for every legal destination matching.
+Thus optimizing the final rank subject to a budget leaves a single
+weighted matching problem, with all earlier choices reconstructed.
+
+The common price assumption matters. Suppose two incident edges must
+exchange places in two steps, with either edge allowed at the middle
+node. Charge the first edge 3 then 1 for changes and the second 1 then 3.
+Each separately prefers to be present in the middle, costing one each.
+Together the minimum is four. The finite controls check this failure
+and compare the price formula against every destination matching on a
+cube and a dodecahedron.
 
 ## One witness per boundary pattern
 

@@ -4,6 +4,9 @@ import MettapediaFourColor.LocalAudit
 import MettapediaFourColor.LocalNonagonChoice
 import MettapediaFourColor.LocalContactSupply
 import MettapediaFourColor.LocalDualBypass
+import MettapediaFourColor.LocalCapDisk
+import MettapediaFourColor.LocalCapRemote
+import MettapediaFourColor.LocalTwinReturn
 
 /-! Conditional transfer to plane maps through the reference minimality argument. -/
 
@@ -29,3 +32,29 @@ run_cmd do
      ``Belt.travel, ``Belt.test, ``Belt.paired, ``Belt.gain, ``Belt.of_minimal,
      ``FaceCut.jump, ``FaceCut.jump_field, ``FaceCut.cancelOn, ``FaceCut.disjoint, ``FaceCut.end_face,
      ``Belt.span, ``Belt.one_large, ``Belt.dichotomy, ``Belt.of_minimal_general]
+
+run_cmd do
+  checkRepairRoots "Cap and pentagon"
+    [``Cap.Cell.phase, ``Cap.Strip.propagate, ``Cap.Strip.finish, ``Cap.retain,
+     ``Cap.Ports.Matching.shortest, ``Cap.Rim.exchange, ``Cap.other_leaf, ``Cap.leaf_port,
+     ``Cap.Ends.pair, ``Cap.circuit, ``Cap.Circuit.carry, ``Cap.Disk.noncrossing,
+     ``Cap.Disk.pairing, ``Cap.supplied, ``Cap.one_side, ``Cap.detour, ``Cap.Bend.splice,
+     ``Cap.Bend.return_path, ``Cap.Bend.finish, ``Cap.Bend.facial, ``Cap.corners,
+     ``Cap.AllSpokes.avoid, ``Cap.AllSpokes.exchange, ``Cap.saturated, ``Cap.seven_or_finish,
+     ``Cap.facial_five, ``Cap.choices, ``Cap.gain, ``Cap.of_minimal, ``Cap.twelve]
+
+run_cmd do
+  checkRepairRoots "Interaction of two cuts"
+    [``Cap.Five.exchange_of_disjoint, ``Cap.Five.touch, ``Cap.lower_edge, ``Cap.separates_except, ``Cap.failed_bit,
+     ``Cap.corner, ``Cap.other_bit, ``Cap.crossing_face, ``Cap.Crossing.sector,
+     ``Cap.nonadjacent, ``Cap.middle, ``Cap.one_sector, ``Cap.return_of_failure,
+     ``Cap.exchange_or_return, ``Cap.constrained_twelve, ``Cap.constant_other, ``Cap.Crossing.both,
+     ``Cap.Return.remote, ``Cap.finish_or_remote, ``Cap.improve]
+
+run_cmd do
+  checkRepairRoots "Two changes of partner"
+    [``TwoCycles.move, ``TwoCycles.rigid, ``TwoCycles.pinned, ``TwoCycles.classify, ``TwoCycles.two,
+     ``TwinCut.geometry, ``TwinCut.spherical, ``TwinCut.incident, ``TwinCut.input,
+     ``TwinCut.twoCycles, ``TwinCut.nine, ``TwinCut.exact_two, ``TwinCut.fixed,
+     ``TwinCut.fixed_unfinished, ``TwinCut.finish_after_change, ``TwinCut.colourable,
+     ``TwoCycles.separates, ``TwinCut.pentagon, ``TwinCut.opposite, ``TwinCut.remote]

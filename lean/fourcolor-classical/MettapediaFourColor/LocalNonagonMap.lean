@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalNonagon
-import MettapediaFourColor.LocalSlotRotation
+import MettapediaFourColor.LocalChartTest
 
 /-!
 # The two incident faces of the blocked mark
@@ -57,33 +57,14 @@ def chart : Chart graph where
 
 theorem connected : graph.Connected := by
   have drop : ∀ i, i = 0 ∨ ∃ t, home (slot i t) < home i := by decide +kernel
-  have all (i : V) : graph.Reachable i 0 := by
-    induction i using WellFounded.induction (measure home).wf with
-    | _ i ih =>
-      rcases drop i with rfl | ⟨t,lt⟩
-      · exact .rfl
-      have e : graph.Adj i (slot i t) := ⟨t,rfl⟩
-      exact e.reachable.trans (ih _ lt)
-  exact ⟨fun i j => (all i).trans (all j).symm⟩
+  exact chart.connected_by home drop
 
 theorem geometry : Geometry graph := by
   have tri : ∀ i a b c, slot (slot (slot i a) b) c ≠ i := by decide +kernel
   have quad : ∀ i a b c d,
       slot (slot i a) b = slot (slot i c) d → i ≠ slot (slot i a) b →
       slot i a = slot i c := by decide +kernel
-  refine ⟨fun i => (degree_instance_independent i _ _).trans (chart.cubic i),?_,?_,
-    connected,by simp [V]⟩
-  · intro i j k ij jk ki
-    obtain ⟨a,rfl⟩ := cover ij
-    obtain ⟨b,rfl⟩ := cover jk
-    obtain ⟨c,e⟩ := cover ki
-    exact tri i a b c e
-  intro i j k l ij jk kl li ne
-  obtain ⟨a,rfl⟩ := cover ij
-  obtain ⟨b,rfl⟩ := cover jk
-  obtain ⟨c,rfl⟩ := cover li.symm
-  obtain ⟨d,e⟩ := cover kl.symm
-  exact quad i a b c d e.symm ne
+  exact chart.geometry_of_slots connected (by simp [V]) tri quad
 
 theorem spherical : BridgelessSphericalCubicMapData chart.data.toRotationSystem := by
   have passes : ∀ i t, label (chart.spin (chart.flip (i,t))) = label (i,t) := by
@@ -96,23 +77,11 @@ theorem spherical : BridgelessSphericalCubicMapData chart.data.toRotationSystem 
   obtain ⟨i,t,e⟩ := seen k
   exact ⟨(i,t),e⟩
 
-def Around {n : ℕ} [NeZero n] (a : Fin n → V) : Prop :=
-  ∃ d : Fin n → graph.Dart, ∀ i, (d i).fst = a i ∧ (d i).snd = a (i+1) ∧
-    chart.data.toRotationSystem.phi (d i) = d (i+1)
-
-private def path {n : ℕ} (a : Fin n → V) (ports : ℕ) (i : Fin n) : Chart.D V :=
-  (a i,⟨((ports >>> (2 * i.val)) % 4) % 3,Nat.mod_lt _ (by decide)⟩)
-
-private theorem follows {n : ℕ} [NeZero n] (a : Fin n → V) (ports : ℕ)
-    (test : ∀ i, chart.spin (chart.flip (path a ports i)) = path a ports (i+1)) :
-    Around a := by
-  refine ⟨fun i => chart.number (path a ports i),fun i => ⟨rfl,?_,?_⟩⟩
-  · exact congrArg Prod.fst (test i)
-  exact (chart.face_step _).trans (congrArg chart.number (test i))
+abbrev Around {n : ℕ} [NeZero n] (a : Fin n → V) := chart.Around a
 
 /-- The nonagon and the pentagon traverse the common edge in opposite directions. -/
 theorem incident : Around arc ∧ Around (fun i => side (-i)) :=
-  ⟨follows arc wide (by decide +kernel),
-   follows (fun i => side (-i)) small (by decide +kernel)⟩
+  ⟨chart.follows arc wide (by decide +kernel),
+   chart.follows (fun i => side (-i)) small (by decide +kernel)⟩
 
 end FourColor.Augment.Local.Nonagon

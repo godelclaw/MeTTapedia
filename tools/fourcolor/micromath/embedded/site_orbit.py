@@ -256,12 +256,12 @@ def encode(g, data, order, exits):
     return columns, list(zip(*rows))
 
 
-def rotation_code(g):
-    """Orient the nonagon from 37 to 34. Label every directed edge by its face."""
+def rotation_fields(g, arcs):
+    """Orient the first arc and label all darts by face."""
     plane, emb = nx.check_planarity(g)
     check(plane)
     slots = [sorted(g[i]) for i in range(len(g))]
-    rev = len(emb.traverse_face(37, 34)) != 9
+    rev = tuple(emb.traverse_face(*arcs[0][:2])) != arcs[0]
     signs, labels, backs = [], {}, {}
     for i, row in enumerate(slots):
         nxt = emb.next_face_half_edge(row[0], i)[1]
@@ -288,11 +288,16 @@ def rotation_code(g):
     fields = [packed(signs, 1), packed((height[i] for i in order), 4)]
     fields += [packed((backs[i, t] for i in order)) for t in range(3)]
     fields += [packed((labels[i, t] for i in order), 5) for t in range(3)]
-    for arc in ((37, 34, 36, 48, 49, 40, 24, 22, 38), (37, 38, 18, 15, 16)):
+    for arc in arcs:
         ports = [slots[i].index(j) for i, j in pairwise(arc + arc[:1])]
         check(len({labels[i, t] for i, t in zip(arc, ports)}) == 1)
         fields.append(packed(ports))
     return fields
+
+
+def rotation_code(g):
+    return rotation_fields(g, ((37, 34, 36, 48, 49, 40, 24, 22, 38),
+                               (37, 38, 18, 15, 16)))
 
 
 def compare_lean(stem, values):

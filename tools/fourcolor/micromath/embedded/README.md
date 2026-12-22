@@ -1595,3 +1595,140 @@ All six failures of a single exchange have exactly the mark 47–48, between
 a heptagon and an octagon. Large faces by themselves do not force failure.
 These are finite Python controls. They count whole matching exchanges
 and do not bound the number of changed edges in a legal signed-state move.
+
+### A protected return at a pentagon
+
+```sh
+python3 -B cap_exchange.py
+python3 -B cap_return.py
+python3 -B cap_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+Use a fresh output directory for each proof. The
+[graph control](cap_exchange.py) constructs four concentric cycles.
+The three examples have 34, 42 and 86 vertices and largest face sizes
+6, 8 and 18. For the chosen mark on each, two of the four exterior
+phases finish directly. In the other two the script deletes the short
+edge, finds the surviving long path, checks the entire new matching,
+and checks the actual bipartite complement. The examples test the
+[Lean exchange](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalCapExchange.lean).
+
+[Four Micromath proofs](cap_laws.py) check propagation of the phase
+through a hexagon, agreement of two labels at a turn, the contradiction
+from one change around a closed wire, and preservation of the common
+edge condition on pasting. Lean supplies the incidence hypotheses,
+the path argument, planarity and induction over arbitrarily many cells.
+
+The four parts use 9,194, 8,761, 8,236 and 8,469 instructions. The join
+adds 15. The combined stream has 34,675 instructions before END and
+328,129 bytes, or 210,834 bytes at Zstandard level 9. Median warm replay
+times including startup over seven checks were 2.45 and 2.15 ms. The
+input readback covers all 1,024 assignments. Both checkers reject the
+missing label agreement and the broken join. SHA-256 of `all.ump` is
+`500c4fd6d405fea9f47de03913a57e07eecaba7d01867f821ab15d9146f67585`.
+
+[Testing the choice of face](cap_return.py) uses the two 52-vertex
+spheres from the site tests. Each row is an unordered pair of unfinished
+perfect matchings sharing just one pentagon edge, with both sets of marks
+forming cuts. The test seeks a partner with an even-cycle complement,
+retaining either matching. Incident choices use either face on the common
+edge. A remote choice uses a third face with marks of each cut on both
+sides of the other.
+
+| Sphere | No such third face | Both choices succeed | Only remote succeeds | Only incident succeeds |
+| --- | ---: | ---: | ---: | ---: |
+| Upper | 567 | 331 | 28 | 5 |
+| Nonagon | 488 | 229 | 7 | 13 |
+
+In the first column an incident choice always succeeds. The script prints
+a matching pair for each failure of a fixed preference. These are finite
+Python tests. Lean proves the necessary third-face condition under the
+stated hypotheses. The next example defeats the combined choice.
+
+### Two changes of partner
+
+```sh
+python3 -B twin_cut.py
+```
+
+[The test](twin_cut.py) changes five edges of the triangulation in
+`local_clock.py` and uses its 52-vertex cubic dual. It regenerates the
+13 graph and rotation fields and the 158 matching, side and path fields
+used by Lean. It also checks the short separators and enumerates 2,681
+perfect matchings. Of these, 953 have two-colourable complements.
+
+The two distinguished matchings share the edge 6–17 between pentagons.
+Either choice of retained matching has nine possible marks, each with
+exactly one partner. None of the eighteen choices finishes immediately.
+Every one of the sixteen changes of mark admits a finish after one more
+exchange. The exhibited final detours have at most eleven edges.
+
+The [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalTwinCut.lean)
+uses propagation along paths to establish exhaustiveness. It checks
+the separating bits and final detours directly. The Python enumeration
+is a separate test. No Micromath certificate for this sphere is included.
+
+## Sharing a departure and closing a loop
+
+```sh
+python3 -B departure_network.py
+python3 -B departure_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[Ten Boolean laws](departure_laws.py) cover exact arrival, two
+colliding requests, a forbidden departure, a spare edge, copying it,
+the one-step cost inequality, stability of a bit update, and the
+impossibility of a single change around a four-link loop. Two further
+checks establish the link inequality and preservation of required
+edges when trimming intersecting cuts. The
+[Lean development](../../../../lean/fourcolor-classical/compositional/README.md#choosing-once-for-a-whole-network)
+handles graph incidence and induction over histories.
+
+The parts use 17,088, 2,795, 3,032, 3,957, 17,390, 14,703, 11,257,
+8,129, 12,603 and 9,259 instructions. The join adds 27. The stream has
+100,240 instructions before END, 950,146 bytes raw and 628,629 bytes at
+Zstandard level 9. Median warm replay times including startup over seven
+checks were 5.51 and 5.06 ms. Readback tests all 1,024 inputs to each part.
+Both checkers reject removing the common matching constraint and a
+broken final join. SHA-256 of `all.ump` is
+`b9c02829d7d7e1e25c69a677c366519a2c252f80bc687449bc921e19b29f2f99`.
+
+[The Python control](departure_network.py) enumerates legal matchings
+directly. Sign mask bit i is the sign at vertex i, using NetworkX
+numbering. The four fields in each row repeat cyclically on the
+dodecahedron.
+
+| Sign masks | Sum of separate minima | Minimum closed cost | Histories attaining all link minima |
+| --- | ---: | ---: | ---: |
+| 824982, 634006, 694994, 608950 | 36 | 38 | 0 |
+| 701606, 861366, 701610, 694950 | 30 | 30 | 2 |
+
+On the octagonal prism each pair of three requests admits a common
+start of rank four. All three require rank at least six. A separate
+test uses dodecahedral signs 824982, 825042, 832722 with the first
+matching fixed to the compulsory edges. Allow changes in a radius-two
+ball at vertex 2 followed by one at 13. Exactly one of the 16 histories
+finishes. Moving the second centre to 9 leaves 30 histories, ten final
+matchings and a best rank of two. Both plans allow every compulsory
+conflict. Propagation and the residual matching calculation reproduce
+the full set of possible final matchings for each plan.
+
+The diagram test branches from node 0 to nodes 1, 2 and 3. All three
+branches reach node 4 and a link joins 1 to 2. Each edge of the spatial
+graph receives a separate binary cut in this diagram. For **every** legal
+matching at node 4, the test compares the sum of the cut prices with
+the cheapest full history ending there. It checks the reconstructed
+intermediate matchings as well.
+
+| Graph | Destination matchings | Best price | Best price for rank zero |
+| --- | ---: | ---: | ---: |
+| Cube | 108 | 40 | 40 |
+| Dodecahedron | 25 | 95 | 114 |
+| Cube with three overlapping block charges | 108 | 100 | 104 |
+| Dodecahedron with the same block charges | 25 | 232 | 277 |
+
+In the last two rows each block charges an edge once if its bit varies
+in that block. Charging only for distinct edges changed anywhere on the
+dodecahedral diagram gives 18 for a free destination and 20 for rank
+zero. These are Python controls for the fixed sign masks and prices.
+The graph theorems are in Lean.

@@ -14,15 +14,23 @@ target, [EmbeddedRepair](compositional/EmbeddedRepair.lean), reconstructs
 configuration 4 using the joint diamond law. The
 [history theorem](MettapediaFourColor/Config4Reconstruction.lean) identifies
 the two insertions behind the actual disk glued into the ambient map.
-The open premise is a geometric improvement for one exposed pair. The
-complete classical assembly still uses Lean 4.34.
+A third target, [FamilyRepair](compositional/FamilyRepair.lean), checks
+the near-linear diamond bridge, diamond profiles, five-ring transport,
+hinges, simultaneous wheels, five/six operations, distance layers,
+branching junctions and loop histories. [One matching per junction](compositional/README.md#choosing-once-for-a-whole-network)
+explains how to coordinate the choices in a whole diagram. It gives
+an exact terminal test when the signs and permitted edits are specified.
+The [two-exchange example](MettapediaFourColor/LocalTwinCut.lean)
+explains why a pentagon may require a change of mark before a finishing
+exchange. The open premise is a geometric improvement for one exposed
+pair. The complete classical assembly still uses Lean 4.34.
 
 The [contact argument](MettapediaFourColor/FiveSixSeventeen.lean) independently
 colours all connected simple spherical triangulations of degrees five and six
-through **17 vertices**. [One 18-vertex sphere](MettapediaFourColor/EighteenContact.lean)
-defeats this selection test and admits a periodic colouring by shared roles.
-The [audit](MettapediaFourColor/FiveSixJointAudit.lean) separates unconditional
-results from the remaining one-to-three-ear and 18–72 source obligations.
+through 17 vertices. At order 18, [a contact belt](MettapediaFourColor/FiveSixEighteen.lean)
+handles the remaining geometry. The [joint induction audit](MettapediaFourColor/FiveSixJointAudit.lean)
+checks the unconditional bound of **18 vertices** separately from the
+remaining auxiliary and 19–72 vertex source obligations.
 See the [hand argument](../../papers/benxiv/goertzel_4cp.pdf) on pages 4–5 and
 [Micromath comparison](../../tools/fourcolor/micromath/selection/README.md).
 

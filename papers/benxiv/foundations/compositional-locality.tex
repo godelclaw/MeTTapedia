@@ -1007,6 +1007,181 @@ once for $4860,13671,13671,32472$ cases respectively. These
 $64\,674$ checks of reduced inputs are a separate computational
 part of the argument. They are unnecessary for equal spacing.
 
+\subsection{One matching per junction}
+
+A diagram can branch, rejoin and go around a loop. At a junction we
+must use the \emph{same} matching on all incident links. Comparing the
+cheapest possibilities on each link separately can underestimate the
+cost, even if each consecutive pair of links works.
+
+\paragraph{Prescribed regions.}
+Give every node $i$ of a diagram signs $p_i$ on one finite graph $G$.
+Give every link a region of $G$ in which edits are allowed. We may
+also require specific matching edges to be present or absent at a node.
+In particular we can fix the entire start. The following test optimizes
+the rank at any \emph{one} destination $t$, with no restriction on
+intermediate ranks.
+
+For a spatial edge $e$ erase from the diagram all links that allow
+changing $e$. In each remaining connected component, $e$ has just one
+bit. If any node demands $e$, either explicitly or through its signs,
+put it everywhere in that component. Repeat independently for all
+edges. If a node now has a forbidden edge or two different partners
+for one vertex, realization is impossible. Otherwise the resulting
+sets $B_i$ already give a legal history. Indeed, each is a matching,
+contains $J(p_i)$, and agrees across every link on every frozen edge.
+
+Build a graph $R_t$ of possible additions. Include $e=uv$ if at
+\emph{every} node in the component of $t$ for $e$, the edge is
+allowed and both $u$ and $v$ are free in the corresponding $B_i$.
+The best possible rank at $t$ is exactly
+\[
+ |V(G)|-2|B_t|-2\nu(R_t).
+\]
+Every addition at $t$ must pass this test. Conversely take one
+maximum matching of $R_t$ and copy each of its edges through its
+own component. Where components overlap the copies are still parts
+of one matching. This proves sufficiency and recovers all intermediate
+states. Following a path through the diagram gives a walk from the
+actual start (\path{Plan.finish_iff} and \path{Plan.finish_walk}).
+The missing step for universal supply is choosing the signs and
+regions from the embedding.
+
+\paragraph{Minimum changes on every link.}
+Now prescribe only the signs. Allow changes on a link precisely on the
+compulsory conflicts for that link. Each such change is unavoidable,
+so every realization attains all the separate minima. In a connected
+diagram every extra edge above the propagated solution occurs
+everywhere. Indeed if it ever reaches a link where it can change, one
+side requires it and the other forbids it. On the required side it
+was already propagated, and on the forbidden side it cannot appear.
+Thus extra edges use only vertices left loose by \emph{all} the fields.
+Conversely any matching there can be added throughout the diagram.
+One maximum matching optimizes every rank together
+(\path{LocalDemandNetwork}, \path{LocalNetworkRank}).
+
+At a single branch point it even suffices to realize all pairs of
+branches when rank is unrestricted. A demand from one branch can reach
+a different branch only through the centre. Any two demands that meet
+in conflict therefore use at most two branches. A prescribed rank
+changes the answer.
+
+Take two rails, each with $n+1$ ports separated by $n$ intermediate
+vertices. Join corresponding ports by paths of five edges. Start with
+opposite signs at the ends of every edge, possible by reversing the
+sign pattern on the second rail. A request at rung $i$ flips its two
+middle vertices. It forces the second and fourth edges of that rung.
+The separate minimum is zero changes, so all requested edges must
+already belong to the common start.
+If request $j$ is missing, use edges one, three and five on rung $j$
+and two and four on the other rungs. On each rail match each intermediate
+vertex to its adjacent port farther from $j$. This covers everything.
+With every request present, no port can use a rung. At least one port
+per rail must remain free, and leaving the two ports at $j$ free
+attains that bound. Thus no fixed number of branches tests a perfect
+common start (\path{Rail.sharp}). These are subcubic examples for the
+compatibility law.
+
+\paragraph{Minimum total edits around a loop.}
+For a cyclic list of admissible sign fields there is an exact answer
+even when the separate minima cannot coexist. At each step insert
+the new compulsory edges and keep every old edge that they permit.
+Run once around the list starting empty. The result is a fixed point
+of a lap, since every edge bit was either left alone or last set to
+a constant. Start the next lap there.
+
+This second lap minimizes the total number of changes on \emph{each
+edge simultaneously}, among all closed histories of these signs,
+allowing competitors to choose their own start. Fix one edge and let
+$d$ be zero for agreement of two bits and one otherwise. Write $a,a'$
+for our consecutive bits and $b,b'$ for a competitor's. Whenever we
+change a bit, the new signs force the answer so $a'=b'$. Hence
+\[
+ d(a,a')+d(a',b')=d(a,b')\le d(a,b)+d(b,b').
+\]
+Sum around the loop. The disagreement terms cancel, proving the claim
+(\path{Departure.closed_optimum}). This also minimizes any nonnegative
+weighted sum. The largest single edit and the intermediate ranks are
+different objectives.
+
+\paragraph{Finite controls.}
+On the dodecahedral graph in NetworkX numbering use four sign masks
+$824982,634006,694994,608950$, with bit $i$ the sign of vertex $i$.
+The separate minima total $36$. Edges $8$--$9$ and $15$--$16$ each
+change once among the compulsory conflicts. A closed history must
+change each an even number of times, so it costs at least $38$.
+The second lap achieves $38$. With masks $701606,861366,701610,694950$
+the separate sum $30$ is attained.
+
+For another test start with just the compulsory edges of mask $824982$
+and visit $825042$ and $832722$. Permit edits in radius-two balls
+centred first at vertex $2$, then at $13$. One of the $16$ histories
+reaches rank zero. Moving the second centre to $9$ gives $30$ histories
+but none below rank two. Both plans allow all compulsory conflicts.
+The script \path{departure_network.py} checks these numbers by
+enumeration and compares the possible final matchings with the formula.
+These counts are computer checks. Ten Micromath laws check individual
+bit and incidence arguments. Lean proves the graph and history theorems.
+
+\subsection{Why separate cuts can give a joint matching}
+
+Take any finite diagram of prescribed signs, with branches and loops
+allowed. At each node prescribe a matching of required edges, including
+all same-sign edges. One may also forbid edges, keeping the required
+matching legal. In particular one may fix a starting matching exactly.
+An edge is \emph{allowed} at a node if it is permitted and neither end
+is required to take a different partner. These three tests describe
+exactly when that edge can be used there. Add it to the required
+matching to see sufficiency.
+
+\paragraph{Which edges have to change at all?}
+An edge required somewhere and disallowed elsewhere must take both
+values, even if extra intermediate steps may be inserted. All other
+edges can stay constant simultaneously. Keep everywhere the edges
+required somewhere and allowed everywhere, adding only the local
+requirements at each node. The kept edges form a matching since each is
+allowed where any other is required. This proves an exact result for
+the union of edits along a tour of the nodes
+(\path{Diagram.exact_changes}, \path{Diagram.unavoidable}).
+It does not bound how many edits occur in a single step.
+
+\paragraph{What if we pay every time?}
+Give each link a nonnegative integer price for changing a graph edge,
+the same price for all edges on that link. For each graph edge $e$
+choose the set $A_e$ of nodes where it is used. It must include its
+required nodes and exclude its disallowed nodes. Minimize the price
+$c(A_e)$ of links crossing this cut. Among minimizers, take a set with
+as few nodes as possible.
+
+Here is the key point. Suppose two distinct incident edges chose sets
+$A,B$ that overlap. Both edges are allowed in the overlap, so neither
+is required there. Delete the overlap from both sets. We have
+\[
+ c(A\setminus B)+c(B\setminus A)\leq c(A)+c(B).
+\]
+Indeed, a link crossing either new cut crossed at least one old cut.
+A link crossing both new cuts runs from one difference to the other
+and crossed both old cuts. Thus both smaller sets would still be
+optimal, contrary to the tie rule. The chosen edges at each node
+therefore form a single legal matching. The sum of the separate
+minimum prices is attained (\path{Diagram.attained}).
+
+The same proof permits an additional charge per edge for taking both
+values within a specified block of nodes, even for overlapping blocks.
+A block meeting both differences already saw both old cuts. A block
+seeing just one new cut saw at least one old cut.
+
+\paragraph{Choosing the last matching.}
+Price the two possible values of each edge at the destination separately,
+omitting impossible values. For any legal final matching, the sum of its
+bit prices is exact by the same proof with that matching fixed.
+After collecting the constant terms, the remaining problem is a single
+weighted matching with a size requirement (\path{Diagram.budget_iff}).
+This leaves the choice of signs and any intermediate rank constraints
+open. For the dodecahedral branching example in
+\path{departure_network.py}, exhaustive comparison gives a minimum link
+price of $95$, rising to $114$ if the last matching must be perfect.
+
 \subsection{Joint routing in a prescribed part of the graph}
 
 Here is a separate way to use path interactions. Suppose we have
@@ -1233,6 +1408,142 @@ Their only common edge is $xy$, since their edges belong to
 $F$ and $H$ respectively. This supplies at least $5+5-1=9$
 different choices in one exchange class (\path{Belt.of_minimal}).
 The argument gives no strict progress from one such cut to another.
+
+\paragraph{A long path protected by a pentagon.}
+Let the mark $xy$ lie on a pentagon $x,r,s,a,y$ in that order.
+Suppose both matchings are unfinished. Let $C$ be the cycle
+through $x$ in $G-F$ and $Z$ the cycle through $y$ in $G-H$.
+Here is a useful sufficient condition: $C$ and $Z$ are disjoint.
+
+The edge $rs$ must belong to $F$. Otherwise $s$ lies on $C$.
+Then $sa$ must be in $F$, since $x$ and $y$ lie on different
+cycles of $G-F$. But $sa$ would then be outside $H$, putting $s$
+on $Z$ as well. This proves the claim. Consequently $sa$ and $ay$
+are consecutive edges of $G-F$ on the other marked cycle. The
+forced phase of $H$ uses $sa$.
+
+Move the mark to $rs$, keeping $F$. The new partner takes $ay$.
+Change $H$ only on $C$ and the three vertices $s,a,y$. Both the old
+and new choices match this set internally, so the rest of $H$ can
+stay unchanged. Delete $ya$ from $Z$. Its remaining path from $y$
+to $a$ avoids $C$ and misses $s$ because the old $H$ uses $sa$
+and $sr$ leads back to $C$ in $G-H$. Thus the entire path survives
+outside the new partner. Follow
+\[
+  r\longrightarrow x\longrightarrow y
+    \xrightarrow{\ \text{rest of } Z\ }a\longrightarrow s .
+\]
+This joins the new marked ends. The argument
+(\path{Five.exchange_of_disjoint}) works at every path length.
+
+One geometric condition supplies disjointness. Suppose every
+$F$-edge from $C$ goes to the other marked cycle of $G-F$.
+On the sphere these spokes all leave on the same side of $C$:
+their other ends lie on a single connected cycle disjoint from $C$.
+The opposite side is a single face, since no edge enters it and
+the map is connected. The cycle of $x$ in $G-H$ follows both
+edges of $C$ at $x$. It separates this face from the spoke $xy$
+leading to $y$. The cycle $Z$ misses the separating cycle and is
+on the side of $y$. It cannot touch a vertex of $C$, since each
+such vertex is incident to the face on the other side. The Lean proof
+\path{AllSpokes.exchange} uses face labels to implement this separation.
+
+If a cut of five dots has a shore of at most five vertices, its five
+matching edges use up the entire shore. Orient $xy$ from that shore.
+The preceding argument applies. Hence in a least obstruction, when
+both dot sets are cuts at a pentagon, they have at least seven edges
+each. Their union supplies at least $7+7-1=13$ choices.
+
+\paragraph{A third face forced by failure.}
+Assume both dot sets are cuts, and neither matching can finish
+directly or by a change of partner. Give each vertex one bit for the
+$F$-cut and another for the $H$-cut, with $x$ labelled $11$ and $y$
+labelled $00$. Only $xy$ changes both bits. The preceding argument
+forces $C$ to meet $Z$. Walking from $y$ along $Z$ to this intersection,
+the first bit must change while the second stays zero. Thus some
+$F$-dot joins $00$ to $10$. Interchanging $F$ and $H$ gives an
+$H$-dot from $00$ to $01$.
+
+Let $A$ be all the $F$-dots from $00$ to $10$. This is a nonempty
+proper subset of the $F$-cut. Removing $A$ leaves its edge ends
+connected, since the two shores remain connected through $xy$.
+Consequently some face sees an odd number of edges of $A$.
+Indeed, otherwise every cycle would meet $A$ evenly, since facial
+walks generate the cycle space on the sphere. A bypass closed by one
+edge of $A$ contradicts this. The witness face can avoid any prescribed
+face, since the total count over all faces is even.
+
+Omit the face across $xy$ from the pentagon. On the witness face the
+boundary of region $10$ is crossed evenly. Its two types of edges
+are $A$ and the $H$-dots from $10$ to $11$, so both types occur.
+The two full cuts are crossed evenly as well. Away from $xy$ this
+forces each cut to occur on both sides of the other. Repeat the
+argument for region $01$, omitting the same face. At most one of the
+two witness faces can be the pentagon. The neighbours of $x,y$ on
+the pentagon other than each other have labels $11,00$ respectively,
+leaving only one place for the two different labels $10,01$.
+Thus a third face has at least four distinct marked edges.
+
+The Lean proofs \path{Cap.constrained_twelve} and
+\path{Cap.finish_or_remote} give the scope. At each of the twelve
+or more useful pentagons of a least obstruction there is a contact
+where every starting pair forces either the two large faces described
+above or the two large cuts and a third face. The pair may depend on
+the contact. The theorem supplies a place to try an exchange. It does
+not prove that this exchange must finish.
+
+\paragraph{Checks of the choice of face.}
+On the two 52-vertex examples in \path{cap_return.py}, test every
+unfinished partner pair at a pentagon whose two sets of dots are cuts.
+Allow either matching to be retained. In 35 cases only the third-face
+search finds a finishing partner, and in 18 only the incident-face
+search does. The union succeeds in all 1,668 cases. This last assertion
+is a finite program check. The separate Micromath stream
+\path{cap_laws.py} proves four Boolean steps concerning phase propagation,
+a turn, a closed path and pasting. Its 34,675 instructions include the
+joins. The spherical geometry and induction are checked in Lean.
+
+\paragraph{Why a second exchange can be essential.}
+The two successful finite tests suggest trying an incident face or
+a third face. A different 52-vertex sphere defeats the stronger rule
+that one exchange \emph{anywhere} must suffice. The initial mark
+$6$--$17$ lies between two pentagons. Its two matchings have the
+following complements.
+\[
+\begin{array}{c|c|c|c}
+\text{retained}&\text{cycle lengths}&\text{possible marks}&
+ \text{finishes in one exchange}\\ \hline
+ F&17,\ 35&9&0\\
+ H&21,\ 31&9&0
+\end{array}
+\]
+
+Here is the reason a short list checks \emph{all} first choices.
+Deleting the retained matching leaves just two odd cycles. The partner
+has to leave exactly one vertex on each cycle for the shared edge.
+After these two vertices are chosen, each remaining path has an even
+number of vertices. Match its first two, then its next two, and so on.
+There is just one way. Thus choosing a joining edge determines the
+entire partner, including every choice far from the edge.
+
+For each of the nine joining edges on each side, a bit constant off
+the resulting partner separates the two ends. None can finish.
+Keeping the same mark for any number of steps merely alternates the
+two original matchings. But change the mark in \emph{any} of the
+other sixteen ways. Retain the new partner, choose a second mark and
+change partner again. In every case there is a second choice with a
+path between the two new ends outside the final matching. The longest
+of the exhibited paths has eleven edges. This supplies a Tait colouring.
+
+The general uniqueness argument is \path{TwoCycles.rigid}. The finite
+rotation, nine-edge lists, separating bits and sixteen detours are
+computer-assisted. The Lean results \path{TwinCut.exact_two},
+\path{TwinCut.fixed_unfinished} and \path{TwinCut.remote} include the
+third face and quantify over all partners in the original graph.
+The input data can be regenerated with \path{twin_cut.py}.
+These are auxiliary perfect matchings. The result gives no lower
+bound against arbitrary walks of legal signed states or against a
+different choice of starting pair.
 
 \paragraph{A common choice for two matchings.}
 There is also a direct way to check a proposed repair region $A$.
