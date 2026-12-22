@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalSixEdits
-import Mettapedia.GraphTheory.FourColor.TwoCellCycleObstruction
+import Mettapedia.GraphTheory.FourColor.DodecahedronSource
 
 /-!
 # Four-terminal pieces of the dodecahedron

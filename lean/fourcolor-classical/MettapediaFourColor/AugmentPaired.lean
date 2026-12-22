@@ -1,5 +1,6 @@
 import MettapediaFourColor.AugmentBatch
 import MettapediaFourColor.AugmentCrossing
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-! # Phase compatibility of simultaneous crossings -/
 
@@ -26,7 +27,10 @@ theorem failed_iff [Fintype V] (s : State G M q) (m : PairingChange G N) :
     rintro ⟨c⟩
     exact ⟨fun v => e.symm (c v),m.sub,m.unique,fun {x y} g h eq =>
       c.valid (show (residual G N).Adj x y from ⟨g,h⟩) (e.symm.injective eq)⟩
-  rw [exact_repair s m,f,two_colorable_iff_forall_loop_even]
+  have even : (residual G N).Colorable 2 ↔
+      ∀ x, ∀ w : (residual G N).Walk x x, Even w.length :=
+    two_colorable_iff_forall_loop_even (G := residual G N)
+  rw [exact_repair s m,f,even]
   simp only [not_forall,Nat.not_even_iff_odd]
 
 namespace Crossing

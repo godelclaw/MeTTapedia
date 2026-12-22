@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Data.Fintype.Option
 
 /-!
 # Exact matching and sign semantics of a three-wire strip

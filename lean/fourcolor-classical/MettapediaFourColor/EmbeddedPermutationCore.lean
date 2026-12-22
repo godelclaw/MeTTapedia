@@ -57,19 +57,19 @@ theorem product_preserves (e : A ↪ D) (edges : List (A × A)) (x : D) :
     exact Set.mem_range_self _
 
 def returnCode (p : Perm D) (e : A ↪ D) : Perm A :=
-  e.toEquivRange.symm.permCongr (nextHitPerm p (Set.range e))
+  e.toEquivRange.symm.permCongr (nextHitPerm p (fun x => x ∈ Set.range e))
 
 theorem returnCode_apply (p : Perm D) (e : A ↪ D) (i : A) :
-    e (returnCode p e i) = (nextHitPerm p (Set.range e) (e.toEquivRange i)).val := by
+    e (returnCode p e i) = (nextHitPerm p (fun x => x ∈ Set.range e) (e.toEquivRange i)).val := by
   exact congrArg Subtype.val
-    (e.toEquivRange.apply_symm_apply (nextHitPerm p (Set.range e) (e.toEquivRange i)))
+    (e.toEquivRange.apply_symm_apply (nextHitPerm p (fun x => x ∈ Set.range e) (e.toEquivRange i)))
 
 theorem returnCode_sameCycle (p : Perm D) (e : A ↪ D) (i j : A) :
     (returnCode p e).SameCycle i j ↔ p.SameCycle (e i) (e j) := by
   have congruence := permCongr_sameCycle_iff e.toEquivRange.symm
-    (nextHitPerm p (Set.range e)) (e.toEquivRange i) (e.toEquivRange j)
+    (nextHitPerm p (fun x => x ∈ Set.range e)) (e.toEquivRange i) (e.toEquivRange j)
   simp only [Equiv.symm_apply_apply] at congruence
-  exact congruence.trans (nextHitPerm_sameCycle_iff p (Set.range e) _ _)
+  exact congruence.trans (nextHitPerm_sameCycle_iff p (fun x => x ∈ Set.range e) _ _)
 
 theorem returnCode_edges (p : Perm D) (e : A ↪ D) (edges : List (A × A)) :
     returnCode (p * swapProduct (mapEdges e edges)) e =
@@ -78,7 +78,7 @@ theorem returnCode_edges (p : Perm D) (e : A ↪ D) (edges : List (A × A)) :
   intro i
   apply e.injective
   rw [returnCode_apply]
-  rw [PermutationFirstReturnSupported.nextHit_mul p _ (Set.range e)
+  rw [PermutationFirstReturnSupported.nextHit_mul p _ (fun x => x ∈ Set.range e)
     (product_preserves e edges) (product_outside e edges)]
   have point : (swapProduct (mapEdges e edges)).subtypePerm (product_preserves e edges)
       (e.toEquivRange i) = e.toEquivRange (swapProduct edges i) := by
@@ -90,7 +90,7 @@ theorem returnCode_edges (p : Perm D) (e : A ↪ D) (edges : List (A × A)) :
 theorem returnCode_step (p : Perm D) (e : A ↪ D) (i j : A)
     (step : p (e i) = e j) : returnCode p e i = j := by
   apply e.injective
-  rw [returnCode_apply,nextHit_apply_of_step p (Set.range e) _
+  rw [returnCode_apply,nextHit_apply_of_step p (fun x => x ∈ Set.range e) _
     (by rw [Function.Embedding.toEquivRange_apply,step]; exact Set.mem_range_self _)]
   exact step
 

@@ -48,9 +48,15 @@ theorem legal : openMap p ∧ openMap q ∧ openMap f ∧ Valid g finish := by
 
 theorem switches :
     Switch g 28 old p 0 1 23 ∧ Switch g 28 p q 0 2 11 ∧ Switch g 28 q f 2 3 3 := by
-  have a : Spans g 28 old 0 1 first := by unfold Spans link allowed; decide +kernel
-  have b : Spans g 28 p 0 2 second := by unfold Spans link allowed; decide +kernel
-  have c : Spans g 28 q 2 3 third := by unfold Spans link allowed; decide +kernel
+  have a : Spans g 28 old 0 1 first := by
+    unfold Spans link allowed arc
+    refine ⟨?_,?_,?_,?_⟩ <;> decide +kernel
+  have b : Spans g 28 p 0 2 second := by
+    unfold Spans link allowed arc
+    refine ⟨?_,?_,?_,?_⟩ <;> decide +kernel
+  have c : Spans g 28 q 2 3 third := by
+    unfold Spans link allowed arc
+    refine ⟨?_,?_,?_,?_⟩ <;> decide +kernel
   exact ⟨a.step,b.step,c.step⟩
 
 theorem story :

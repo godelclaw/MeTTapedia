@@ -1,8 +1,8 @@
 import MettapediaFourColor.LocalCylinderMap
 import MettapediaFourColor.LocalSixCut
 import MettapediaFourColor.LocalMeridian
-import Mettapedia.GraphTheory.FourColor.PartialCubicDartNormalForm
-import Mettapedia.GraphTheory.FourColor.DualTruncateMapGeometry
+import Mettapedia.GraphTheory.FourColor.CubicGirth
+import Mettapedia.GraphTheory.FourColor.TwoSidedBridge
 
 /-!
 # Strict locality depends on the initial matching

@@ -1,3 +1,4 @@
+import Mettapedia.GraphTheory.FourColor.CubicGirth
 import Mettapedia.GraphTheory.FourColor.PentagonalCoronaImmersion
 import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalTriangleFree
 
@@ -27,21 +28,6 @@ local instance coronaNoncollisionEdgeFintype : Fintype G.edgeSet := SimpleGraph.
 local instance coronaNoncollisionEdgeDecidableEq : DecidableEq G.edgeSet := Subtype.instDecidableEq
 
 variable (rotation : Data G)
-
-include rotation in
-/-- The only cubic cyclically five-edge-connected simple graph that can
-contain a triangle has four vertices. -/
-theorem triangleFree_of_cyclicallyFive_of_four_lt_card
-    (hcubic : G.IsRegularOfDegree 3)
-    (hcyclic : CyclicallyFiveEdgeConnected G)
-    (hsize : 4 < Fintype.card V) : Realization.TriangleFree (G := G) := by
-  intro a b c hab hbc hca
-  have hcomplement := natCard_complement_triangle_eq_one_of_cyclicallyFive
-    rotation (fun v => (degree_instance_independent v _ _).trans (hcubic v))
-    hcyclic hab hca.symm hbc
-  have hfour := fintype_card_eq_four_of_triangle_complement_natCard_eq_one
-    hab.ne hca.symm.ne hbc.ne hcomplement
-  omega
 
 variable (root : G.Dart)
 

@@ -129,10 +129,8 @@ theorem boundaryEdge_crosses
   change EdgeCrossesVertexSide G keep
     (⟨dart.edge, dart.edge_mem⟩ : G.edgeSet)
   refine ⟨dart.fst, dart.snd, ?_, ?_, ?_, ?_⟩
-  · change dart.fst ∈ s(dart.fst, dart.snd)
-    simp
-  · change dart.snd ∈ s(dart.fst, dart.snd)
-    simp
+  · exact Sym2.mem_mk_left dart.fst dart.snd
+  · exact Sym2.mem_mk_right dart.fst dart.snd
   · simpa [dart, Data.toRotationSystem_vertOf] using
       (data.order port).1.2
   · simpa [dart, Data.toRotationSystem_vertOf,

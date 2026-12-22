@@ -1,4 +1,4 @@
-import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalTriangleFree
+import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalPairDeletion
 import Mettapedia.GraphTheory.FourColor.GoertzelV24CubicFaceBoundaryCycleRigidity
 import Mettapedia.GraphTheory.FourColor.GoertzelV24SixVertexFourCycle
 import Mettapedia.GraphTheory.FourColor.GoertzelV24WeightedOrbitFaceCorridor

@@ -32,11 +32,16 @@ theorem replay {p : Policy} {a b : Code} {l : ℕ} (u : Valid (read a)) (v : Val
     Relation.ReflTransGen (advance p) (⟨read a,u⟩,l) (⟨read b,v⟩,cost (read b)) := by
   induction ts generalizing a l with
   | nil =>
-    rw [check,decide_eq_true_eq] at h
+    change decide (a = b ∧ l = cost (read a)) = true at h
+    rw [decide_eq_true_eq] at h
     obtain ⟨rfl,rfl⟩ := h
     exact .refl
   | cons t ts ih =>
-    rw [check,Bool.and_eq_true,decide_eq_true_eq] at h
+    change (decide (Valid (read t.next) ∧ edit p (read a) (read t.next) t.center t.touched ∧
+      cost (read t.next) ≤ l + 2 * p.spare ∧
+      (p.strict = true → cost (read t.next) < cost (read a))) &&
+      check p b t.next (min l (cost (read t.next))) ts) = true at h
+    rw [Bool.and_eq_true,decide_eq_true_eq] at h
     obtain ⟨⟨w,e,s,z⟩,r⟩ := h
     exact .head ⟨⟨t.center,t.touched,e⟩,rfl,s,z⟩ (ih w r)
 

@@ -18,25 +18,25 @@ theorem spin_free (x : Colour) (h : x ≠ 3) : x ≠ spin x :=
 
 theorem Tape.pin (t : Tape l r v) (p : 0 < l) (i : ℕ) (e : i % l = r) :
     v i ≠ 3 ∧ ∀ j, j ≤ l → j%2 = 1 → v (i+j) ≠ v i := by
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
-    by_cases b : i < l
-    · rw [Nat.mod_eq_of_lt b] at e
-      subst i
-      refine ⟨t.final,fun j h a => ?_⟩
-      rcases h.eq_or_lt with g|g
-      · rw [g,t.twist]
-        exact (spin_free _ t.final).symm
-      exact t.south j g a
-    have q : i-l+l = i := by omega
-    have x : (i-l)%l = r := by rw [← Nat.add_mod_right _ l,q,e]
-    obtain ⟨z,k⟩ := ih (i-l) (by omega) x
-    have shift : v i = spin (v (i-l)) := by
-      simpa only [q] using t.twist (i-l)
-    rw [shift]
-    refine ⟨spin_inj.ne z, fun j h a => ?_⟩
-    rw [show i+j=i-l+j+l by omega,t.twist]
-    exact spin_inj.ne (k j h a)
+  induction i using Nat.strong_induction_on
+  rename_i i ih
+  by_cases b : i < l
+  · rw [Nat.mod_eq_of_lt b] at e
+    subst i
+    refine ⟨t.final,fun j h a => ?_⟩
+    rcases h.eq_or_lt with g|g
+    · rw [g,t.twist]
+      exact (spin_free _ t.final).symm
+    exact t.south j g a
+  have q : i-l+l = i := by omega
+  have x : (i-l)%l = r := by rw [← Nat.add_mod_right _ l,q,e]
+  obtain ⟨z,k⟩ := ih (i-l) (by omega) x
+  have shift : v i = spin (v (i-l)) := by
+    simpa only [q] using t.twist (i-l)
+  rw [shift]
+  refine ⟨spin_inj.ne z, fun j h a => ?_⟩
+  rw [show i+j=i-l+j+l by omega,t.twist]
+  exact spin_inj.ne (k j h a)
 
 def Contact (n d i j : ℕ) : Prop :=
   (j = 0 ∧ i ≤ d) ∨ (i = n ∧ n ≤ j+d) ∨ i = j+d ∨ i = j+d+1

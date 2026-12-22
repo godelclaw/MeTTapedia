@@ -150,12 +150,13 @@ def embedding (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) : Index b c ↪ R.D :=
   ⟨fun i => raw R d a f i.val,raw_injective R d geometry four minimum b c a f zero one⟩
 
+set_option maxHeartbeats 800000 in
 theorem embedding_edges (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) (i : Index b c) :
     R.alpha (embedding R d geometry four minimum b c a f zero one i) =
       embedding R d geometry four minimum b c a f zero one (swapProduct (edgesIndex b c) i) := by
   change R.alpha (raw R d a f i.val) = raw R d a f (swapProduct (edgesIndex b c) i).val
-  rw [raw_alpha,edgesIndex_flip]
+  exact (raw_alpha R d a f i.val).trans (congrArg (raw R d a f) (edgesIndex_flip b c i).symm)
 
 theorem embedding_rotation (minimum : ∀ v, 3 ≤ degree R v) (b c : Bool) (a f : R.D)
     (zero : Connection R d b 0 2 a) (one : Connection R d c 1 3 f) :

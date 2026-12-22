@@ -5,10 +5,13 @@ with **633 coverage entries / 473 original repair certificates / 32 rules**.
 
 The [Lean 4.36 compositional package](compositional/README.md) builds the
 shared matching, sign and boundary repair laws with `lake build LocalRepair`.
-Its default target, `GeometricRepair`, includes the spherical ladder
-family, two parity tests for simultaneous repairs, and the conditional
-reduction to one unmatched pair. The geometric choice needed to resolve
-that pair is open. The complete classical assembly still uses Lean 4.34.
+The default `lake build` checks `PlanarRepair`, including the matching and
+locality audits, geometric selection of a least cubic map, the
+[conditional spherical theorem](MettapediaFourColor/LocalSphericalSelection.lean)
+and its [transfer to plane drawings](MettapediaFourColor/LocalReference.lean).
+The GSLT interpretation keeps a common colouring witness across each join.
+The open premise is a geometric improvement for one exposed pair. The
+complete classical assembly still uses Lean 4.34.
 
 The [contact argument](MettapediaFourColor/FiveSixSeventeen.lean) independently
 colours all connected simple spherical triangulations of degrees five and six

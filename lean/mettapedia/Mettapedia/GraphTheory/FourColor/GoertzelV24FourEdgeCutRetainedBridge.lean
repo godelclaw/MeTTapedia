@@ -147,10 +147,8 @@ theorem retainedDeleteComponentSide_crossingEdge
   · right
     apply (cut.edge_mem_iff edge).2
     refine ⟨dart.1.snd, dart.1.fst, ?_, ?_, hfinishDeleted, ?_⟩
-    · change dart.1.snd ∈ s(dart.1.fst, dart.1.snd)
-      simp
-    · change dart.1.fst ∈ s(dart.1.fst, dart.1.snd)
-      simp
+    · exact Sym2.mem_mk_right dart.1.fst dart.1.snd
+    · exact Sym2.mem_mk_left dart.1.fst dart.1.snd
     · exact retainedDeleteComponentSide_retained cut removed component
         dart.2.1
   · by_cases hedge : edge = retainedDartAmbientEdge cut removed
@@ -168,7 +166,7 @@ theorem retainedDeleteComponentSide_crossingEdge
         have hvalue := congrArg
           (Sym2.map (fun vertex : {point : V // ¬ cut.side point} =>
             vertex.1)) heq
-        simpa [edge, start, finish, retainedDartAmbientEdge,
+        simpa only [edge, start, finish, retainedDartAmbientEdge,
           SimpleGraph.Dart.edge, Sym2.map_mk] using hvalue
       have hadj :
           ((retainedCutGraph G cut).deleteEdges {removed.edge}).Adj
@@ -381,12 +379,13 @@ theorem retainedDeleteComponentSide_hasCycle
             cut removed component right).resolve_left hrightSpecial
         have hleftIncident : leftEdge ∈
             incidentEdgeFinset G left.1.fst := by
-          simp [incidentEdgeFinset, leftEdge,
-            SimpleGraph.Dart.edge]
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+            Sym2.mem_mk_left left.1.fst left.1.snd⟩
         have hrightIncident : rightEdge ∈
             incidentEdgeFinset G left.1.fst := by
-          simp [incidentEdgeFinset, rightEdge,
-            SimpleGraph.Dart.edge, hvertices]
+          rw [hvertices]
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+            Sym2.mem_mk_left right.1.fst right.1.snd⟩
         have hedges : leftEdge = rightEdge := by
           by_contra hedges
           exact no_two_cut_edges_share_side_vertex hcubic hcyclic
@@ -907,8 +906,7 @@ theorem retainedCutDeleteAdj_mapsToClosure
     rw [Set.mem_singleton_iff]
     apply Sym2.map.injective Subtype.val_injective
     have hvalues := congrArg Subtype.val hedges
-    simpa [dart, internal, retainedCutDartOfInternal,
-      SimpleGraph.Dart.edge, Sym2.map_mk] using hvalues
+    exact hvalues
   · apply Subtype.ext
     rfl
   · apply Subtype.ext

@@ -1,6 +1,7 @@
+import Mettapedia.GraphTheory.FourColor.TwoSidedBridge
 import MettapediaFourColor.LocalCubeCut
 import Mettapedia.GraphTheory.FourColor.CubicDualInternalSixCondition
-import Mettapedia.GraphTheory.FourColor.PartialCubicDartNormalForm
+import Mettapedia.GraphTheory.FourColor.CubicGirth
 import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalGraphBackedPresentation
 
 /-! # The short-cut estimates hold on the graph of the supplied spherical rotation. -/
@@ -28,8 +29,8 @@ theorem inj : Function.Injective source.endpoints := by
   rw [← source.mem_dartsOn.mp p,← source.mem_dartsOn.mp q]
   rcases x with x|x <;> rcases y with y|y
   · exact (source.no_self_loops a (x.trans y.symm)).elim
-  · exact congrArg source.edgeOf (simple_source a b x y)
-  · have u := simple_source a (source.alpha b) x (by rw [source.alpha_involutive]; exact y)
+  · exact congrArg source.edgeOf (source_dart_unique a b x y)
+  · have u := source_dart_unique a (source.alpha b) x (by rw [source.alpha_involutive]; exact y)
     exact (congrArg source.edgeOf u).trans (source.edge_alpha b)
   exact (source.no_self_loops a (x.trans y.symm)).elim
 

@@ -44,12 +44,12 @@ namespace PlaneDrawing
 variable {G} (D : PlaneDrawing G)
 
 /-- Truncated outgoing edges, with the centre retained even at isolated vertices. -/
-def star (J : Set ℝ) (v : V) : Set Point :=
+noncomputable def star (J : Set ℝ) (v : V) : Set Point :=
   {D.position v} ∪ ⋃ d : {d : G.Dart // d.fst = v}, (D.path d).extend '' J
 
-def site (v : V) : Set Point := D.star (Icc 0 (1 / 2)) v
+noncomputable def site (v : V) : Set Point := D.star (Icc 0 (1 / 2)) v
 
-def openStar (v : V) : Set Point := D.star (Ico 0 (1 / 2)) v
+noncomputable def openStar (v : V) : Set Point := D.star (Ico 0 (1 / 2)) v
 
 theorem position_mem_star (J : Set ℝ) (v : V) : D.position v ∈ D.star J v :=
   Or.inl rfl
@@ -212,7 +212,7 @@ theorem isCompact_site [Finite V] (v : V) : IsCompact (D.site v) := by
 
 /-- The geometric sites are constructed from the drawing, with every required
 property proved from the arc conditions. -/
-def toSites [Finite V] : CompactPlaneMap.Sites V where
+noncomputable def toSites [Finite V] : CompactPlaneMap.Sites V where
   site := D.site
   compact := D.isCompact_site
   nonempty v := ⟨D.position v, D.position_mem_star _ _⟩

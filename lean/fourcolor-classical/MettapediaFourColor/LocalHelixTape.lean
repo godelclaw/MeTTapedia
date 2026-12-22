@@ -40,13 +40,13 @@ theorem unwind_first (a : u l = turn (u 0)) {i : ℕ} (h : i ≤ l) (p : 0 < l) 
 theorem unwind_step (p : 0 < l) (a : u l = turn (u 0))
     (h : ∀ i, i < l → Step (u i) (u (i + 1))) (i : ℕ) :
     Step (unwind l u i) (unwind l u (i+1)) := by
-  induction i using Nat.strong_induction_on with
-  | h i ih =>
-    by_cases b : i < l
-    · rw [unwind_first a b.le p,unwind_first a b p]
-      exact h i b
-    simpa only [← unwind_next p,show i-l+l = i by omega,
-      show i-l+1+l = i+1 by omega] using (ih (i-l) (by omega)).turn
+  induction i using Nat.strong_induction_on
+  rename_i i ih
+  by_cases b : i < l
+  · rw [unwind_first a b.le p,unwind_first a b p]
+    exact h i b
+  simpa only [← unwind_next p,show i-l+l = i by omega,
+    show i-l+1+l = i+1 by omega] using (ih (i-l) (by omega)).turn
 
 structure Tape (l r : ℕ) (v : ℕ → Colour) : Prop where
   twist : ∀ i, v (i+l) = spin (v i)

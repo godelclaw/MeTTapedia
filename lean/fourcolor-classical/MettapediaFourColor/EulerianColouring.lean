@@ -34,7 +34,7 @@ theorem three_colourable (R : RotationSystem V E) (geometry : Geometry R)
     (even : EvenDegrees R) : (rotationPrimalGraph R).Colorable 3 := by
   generalize size : Fintype.card R.D = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     by_cases base : Fintype.card V ≤ 3
     · exact SimpleGraph.Colorable.mono base (rotationPrimalGraph R).colorable_of_fintype
     · have nonbase : 3 < Fintype.card V := by omega

@@ -11,8 +11,8 @@ circle.  Reflections `i ↦ c - i` carry the retained successor pin to the
 cap convention, so the caps of one shore ride the five reflections of the
 shore's pinned coordinates; rotations `i ↦ i + k` preserve the cap
 convention, so the complementary shore's caps ride the five rotations of
-its anti-pinned coordinates.  All finite facts are checked by `decide`;
-all word transfers are constructive.
+its anti-pinned coordinates.  Noncrossing follows from the same
+order argument at arbitrary width.
 -/
 
 namespace Mettapedia.GraphTheory.FourColor
@@ -231,20 +231,41 @@ theorem extendsAcrossCycle_rotate (k : Fin 5) (w : CAP5BoundaryWord)
 
 /-! ## The boundary language under reflection -/
 
-/-- Noncrossing survives conjugation by a reflection of the boundary
-circle. -/
+/-- A reflection is order reversal followed by a rotation. Reversing all
+four endpoints preserves the strict interleaving test, including ties. -/
+theorem cross_reflect {n : ℕ} [NeZero n] (a b c d k : Fin n) :
+    ChordsCross (k-a) (k-b) (k-c) (k-d) ↔ ChordsCross a b c d := by
+  have reflect (x : Fin n) : k - x = x.rev + (k - (0 : Fin n).rev) := by
+    have e : x.rev = (0 : Fin n).rev - x := by rw [← Fin.rev_add, zero_add]
+    rw [e]
+    abel
+  rw [reflect a, reflect b, reflect c, reflect d, cross_rotate]
+  simp only [ChordsCross, Fin.val_rev]
+  omega
+
+theorem noncrossing_reflect {n : ℕ} [NeZero n] (c : Fin n) (mate : Fin n → Fin n)
+    (h : IsNoncrossingMatching mate) :
+    IsNoncrossingMatching (fun i => c - mate (c - i)) := by
+  intro i j
+  have t := (cross_reflect (c-i) (mate (c-i)) (c-j) (mate (c-j)) c).not.mpr (h _ _)
+  simpa only [sub_sub_cancel] using t
+
 theorem isNoncrossingMatching_of_reflection_conj :
     ∀ (c : Fin 5) (mate : Fin 5 → Fin 5),
       IsNoncrossingMatching mate →
-      IsNoncrossingMatching (fun i => c - mate (c - i)) := by
-  decide
+      IsNoncrossingMatching (fun i => c - mate (c - i)) :=
+  noncrossing_reflect
 
 /-- Colour counts are invariant under reflection of the positions. -/
 theorem cap5BoundaryColorCount_reflect :
     ∀ (c : Fin 5) (w : CAP5BoundaryWord) (color : Color),
       cap5BoundaryColorCount (fun i => w (c - i)) color =
         cap5BoundaryColorCount w color := by
-  decide
+  intro c w color
+  unfold cap5BoundaryColorCount
+  apply Finset.card_equiv (Equiv.subLeft c)
+  intro i
+  simp
 
 /-- The boundary-language closure properties survive reflection of the
 boundary circle. -/

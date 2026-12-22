@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalSingle
-import MettapediaFourColor.MinimalSingletonContract
+import MettapediaFourColor.GraphSingletonFlow
 
 /-!
 # The local form of a one-zero flow

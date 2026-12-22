@@ -35,12 +35,16 @@ def checkRepairRoots (title : String) (roots : List Name) : CommandElabM Unit :=
       todo := todo.tail!
       unless seen.contains n do
         seen := seen.insert n
-        if [`FourColor.fourColorTheorem, `FourColor.BasicFourColor, `FourColor.CompositionalComplete,
+        let plane := [`FourColor.Augment.Local.no_minimal_one,
+          `FourColor.Augment.Local.fourColor_of_onePair, `FourColor.Augment.Local.drawing_of_onePair,
+          `FourColor.Augment.Local.fourColor_of_residual, `FourColor.Augment.Local.drawing_of_residual]
+        if (!plane.contains root && Name.isPrefixOf `FourColor.Hypermap.MinimalCounterExample n) ||
+          [`FourColor.fourColorTheorem, `FourColor.BasicFourColor, `FourColor.CompositionalComplete,
              `FourColor.Bulk, `FourColor.Discharge,
             `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
             `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
             `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
-            `FourColor.Hypermap.MinimalCounterExample].any (·.isPrefixOf n) then
+            `FourColor.theRedpart, `FourColor.redpartSound_theRedpart].any (·.isPrefixOf n) then
           throwError m!"Unexpected dependency in {root}: {n}"
         if let some d := env.find? n then
           todo := d.getUsedConstantsAsSet.toList ++ todo

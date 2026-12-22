@@ -30,7 +30,7 @@ theorem finish (g : Geometry G) (chooseSigns : Selection G)
   have triples := g.triples
   generalize eq : rank M = n
   induction n using Nat.strong_induction_on generalizing M q with
-  | h n ih =>
+  | _ n ih =>
     by_cases e : ∃ c, Free M c
     · have step : ∃ N r, State G N r ∧ rank N < rank M := by
         rcases classify g s e with o | success

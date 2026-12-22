@@ -1,4 +1,4 @@
-import MettapediaFourColor.SourceTaitInverse
+import MettapediaFourColor.ReferenceFacePotential
 import FourColor.Birkhoff
 
 /-! # Realizing a reference map on its original darts

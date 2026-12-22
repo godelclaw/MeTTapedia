@@ -1,8 +1,7 @@
+import Mettapedia.GraphTheory.FourColor.GoertzelV24PrimalGraphInvariants
 import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalParallelExclusion
 import Mettapedia.GraphTheory.FourColor.GoertzelV24RotationSystemPrimalColorTransport
 import Mettapedia.GraphTheory.FourColor.GoertzelV24RotationSystemPrimalGeometryTransport
-import Mettapedia.GraphTheory.FourColor.GoertzelV24ClosedWebSpliceGraphBoundaryWellFormed
-import Mettapedia.GraphTheory.FourColor.GoertzelV24ClosedWebSpliceGraphAnnularCellulation
 import Mettapedia.GraphTheory.FourColor.GoertzelV24SimpleGraphRotationBridge
 
 /-!
@@ -164,7 +163,8 @@ theorem graphData_edgeBridgeFree
     rw [← primalDartEquiv_fst RS hinjective, halpha]
     rfl
   apply (SimpleGraph.isBridge_iff.mp hbridge)
-  simpa [SimpleGraph.Dart.edge, hsource, htarget] using hreach
+  rw [hsource, htarget] at hreach
+  exact hreach
 
 /-- Cubicity is invariant under the canonical graph backing. -/
 theorem graphData_isCubic

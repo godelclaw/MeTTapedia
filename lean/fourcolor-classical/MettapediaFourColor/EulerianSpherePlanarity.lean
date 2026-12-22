@@ -110,7 +110,7 @@ theorem embedded {A : Type*} [Fintype A] [DecidableEq A] (e : A ↪ R.D)
     (count : 2 * edges.length = Fintype.card A)
     (distinct : ∀ p ∈ edges, p.1 ≠ p.2) :
     PlaneEdges R.rho (EmbeddedPermutationCore.mapEdges e edges) := by
-  let keep := Set.range e
+  let keep := fun x => x ∈ Set.range e
   have invariant (x : R.D) : keep (R.alpha x) ↔ keep x := by
     constructor
     · rintro ⟨i,eq⟩
@@ -130,7 +130,8 @@ theorem embedded {A : Type*} [Fintype A] [DecidableEq A] (e : A ↪ R.D)
       exact (EmbeddedPermutationCore.product_image e edges i).trans (flip i).symm
     · rw [if_neg inside,EmbeddedPermutationCore.product_outside e edges x inside]
   · rw [EmbeddedPermutationCore.mapEdges,List.length_map,count]
-    exact Fintype.card_congr e.toEquivRange
+    exact @Fintype.card_congr _ _ _
+      (GoertzelV24RetainedVertexRotationSplice.retainedVertexFintype keep) e.toEquivRange
   · intro pair member
     obtain ⟨source,hsource,rfl⟩ := List.mem_map.mp member
     exact fun eq => distinct source hsource (e.injective eq)

@@ -59,7 +59,7 @@ theorem retained_three_colourable (cancel : Cancel sites) :
     ((rotationPrimalGraph R).induce (Kept sites)).Colorable 3 := by
   generalize count : Fintype.card I = k
   induction k using Nat.strong_induction_on generalizing V E I with
-  | h k ih =>
+  | _ k ih =>
     rcases isEmpty_or_nonempty I with empty | inhabited
     · letI : IsEmpty I := empty
       have even : EvenDegrees R := by

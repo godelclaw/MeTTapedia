@@ -1524,3 +1524,52 @@ support, all single-edge deletions from that support, and a five-edge
 choice that passes both parity tests separately but fails them jointly.
 The minimum terminal supports have sizes 13 and 11. These counts come
 from direct enumeration and are separate from the Boolean proofs.
+
+## Choosing an incident face
+
+```sh
+cd tools/fourcolor/micromath/embedded
+python3 -B site_orbit.py
+python3 -B contact_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[Graph replay](site_orbit.py) uses NetworkX on two 52-vertex graphs.
+A node is one perfect matching. An exchange goes to a matching that
+shares just one edge, the mark, with the current one. The starting
+graph comes from the plantri-derived [clock example](local_clock.py).
+Three diagonal flips in the dual give the second graph. The script
+compares all 51 matching and 10 rotation fields with the Lean input.
+
+The second graph has 2,538 perfect matchings, including 960 with
+bipartite complement, and 12,733 pairs meeting in one edge. One
+nonagon confines six starting matchings to a cycle. Every one has
+a successful exchange through the pentagon on the other side. Lean
+checks the [closed class and exits](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalNonagonChoice.lean).
+The larger population counts here are Python results.
+
+For each pentagon and each contact with another pentagon or hexagon,
+try all matchings that have a partner at the contact edge. The search
+permits a different mark at each step. On the first graph the greatest
+distance to a bipartite complement falls from five using the pentagon
+to three using both faces. On the second graph both maxima are two.
+These distances count exchanges of whole matchings. They say nothing
+about the number of edges changed by one exchange.
+
+[Contact laws](contact_laws.py) gives four Boolean proofs. One common
+arc test covers pentagons and hexagons. For the shorter arc identify the
+last two positions and switch off the disappearing edge. With the ends
+in separate components the test finds exactly one link or a middle
+edge on a spare cycle. Two directions of the phase test express when
+two pieces can choose the same alternating phase on a cycle. The last
+proof checks that a seven-sided face receives at most three pairwise
+nonconsecutive incidences. Lean supplies the graph interpretation, the
+arbitrary-length cycle operations and the Euler count.
+
+All 1,024 inputs to the joined challenge are read back. Both checkers
+reject the altered claim forcing a link without the spare-cycle option
+and the broken join. The proofs cost 16,257, 8,358, 7,426 and 12,279
+instructions plus 15 to link. The combined stream has 44,335 instructions
+before END, 419,733 bytes or 275,256 bytes at Zstandard level 9.
+Median warm replays over seven runs including startup took 2.91 ms and
+2.63 ms. SHA-256 of `all.ump` is
+`1c39d1c3d496c4f8f1962385c3e15dd2d80a4c1a7b330879a8ec7a2698643d8e`.

@@ -1,3 +1,4 @@
+import MettapediaFourColor.ReferenceFacePotential
 import MettapediaFourColor.ClassicalAssembly
 import MettapediaFourColor.HypermapDictionary
 import MettapediaFourColor.HypermapTransport
@@ -34,21 +35,6 @@ noncomputable section
 universe u
 variable {V E : Type u} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 variable (RS : RotationSystem.{u, u, u} V E)
-
-/-- The exact reference hypermap on the original dart carrier. -/
-def sourceMap : Hypermap RS.D :=
-  toReference (Mettapedia.GraphTheory.Hypermap.ofRotationSystem RS)
-
-/-- A fixed identification of the four reference colours with the source palette. -/
-def palette : Color ↪ Mettapedia.GraphTheory.FourColor.Color where
-  toFun
-    | .c0 => 0
-    | .c1 => red
-    | .c2 => blue
-    | .c3 => purple
-  inj' := by decide +kernel
-
-@[simp] theorem palette_zero : palette 0 = 0 := rfl
 
 /-- The unoriented difference of the two face colours at a dart. -/
 def dartTrace (k : RS.D → Color) (d : RS.D) : Color := k d + k (RS.alpha d)

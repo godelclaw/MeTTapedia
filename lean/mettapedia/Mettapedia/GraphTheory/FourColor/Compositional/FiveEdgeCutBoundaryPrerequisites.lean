@@ -120,8 +120,8 @@ theorem induce_both_sides_connected_of_card_eq_five
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 5)
     (cut : ExactSizedCyclicEdgeCut G 5) :
-    (G.induce cut.side).Connected ∧
-      (G.induce (fun vertex => ¬ cut.side vertex)).Connected :=
+    (G.induce {v | cut.side v}).Connected ∧
+      (G.induce {vertex | ¬ cut.side vertex}).Connected :=
   induce_both_sides_connected_of_exactSized hconnected hcyclic cut
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
@@ -130,9 +130,9 @@ graph connected.  Any one of the three remaining cut edges joins the two
 connected shores. -/
 theorem deleteEdges_pair_connected_of_exactCyclicFiveCut
     (cut : ExactSizedCyclicEdgeCut G 5)
-    (hsideConnected : (G.induce cut.side).Connected)
+    (hsideConnected : (G.induce {v | cut.side v}).Connected)
     (hcomplementConnected :
-      (G.induce (fun vertex ↦ ¬ cut.side vertex)).Connected)
+      (G.induce {vertex | ¬ cut.side vertex}).Connected)
     (first second : G.edgeSet) (hfirstCut : first ∈ cut.edgeCut)
     (hsecondCut : second ∈ cut.edgeCut) (hedgesNe : first ≠ second) :
     (G.deleteEdges ({first.1, second.1} : Set (Sym2 V))).Connected := by

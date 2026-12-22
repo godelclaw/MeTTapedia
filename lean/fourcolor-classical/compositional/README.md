@@ -2,8 +2,11 @@
 
 This Lake package checks the graph operations shared with the
 [Four Colour development](../README.md). It reads the same Lean sources
-as the larger development. The toolchain and Mathlib are pinned here so
-the operations can build independently of the classical map libraries.
+as the larger development. The manifest pins Mathlib and the
+[map library](https://github.com/corun1024/4ct/tree/3db71e0a786a1f19be04c5266fe3d06fed216885)
+from Chris Emery’s Lean port of the Gonthier–Werner formalization.
+The graph operations build independently. The final transfer to plane
+maps uses the library’s reduction to minimal counterexamples.
 
 From the repository root, with Elan installed, run
 
@@ -19,21 +22,172 @@ and quotient soundness as axioms, and rejects dependencies on the classical
 colouring theorem, discharging and configuration checks. The complete
 classical proof and the general spherical supply problem are separate.
 
-The default target [GeometricRepair](GeometricRepair.lean) checks the
-reduction to [one exposed pair](../MettapediaFourColor/LocalOnePair.lean)
-and the [remaining geometric hypotheses](../MettapediaFourColor/LocalGeometric.lean).
-It includes [SphericalRepair](SphericalRepair.lean), which checks the
-[ladder audit](../MettapediaFourColor/LocalLadderAudit.lean) and actual
-rotation systems. Use `lake build LocalRepair` for the graph argument alone.
+The default target [PlanarRepair](PlanarRepair.lean) runs the
+[matching](../MettapediaFourColor/AugmentAudit.lean) and
+[locality](../MettapediaFourColor/LocalAudit.lean) audits. It checks the
+conditional conclusions for maps and
+[plane drawings](../MettapediaFourColor/LocalReference.lean). The initial
+[selection principle](../MettapediaFourColor/AugmentReference.lean)
+and the narrower one-pair hypothesis each suffice.
 
-The geometric implication has a precise gap. On the specified cubic
-spheres, given a one-zero flow at each edge, a counterexample would
-supply an optimal matching with just two free vertices. It would also
-survive every disjoint choice of the second matching, satisfy the
-pentagonal constraints and lack several types of reducible bands.
-A sign change that reduces the number of free vertices, or leaves it
-unchanged and reduces the number of compulsory edges, would give a
-contradiction. The existence of such a change is open.
+[MinimalRepair](MinimalRepair.lean) checks the
+[conditional theorem for spherical graphs](../MettapediaFourColor/LocalSphericalSelection.lean).
+It includes [GeometricRepair](GeometricRepair.lean), the [one-pair
+argument](../MettapediaFourColor/LocalOnePair.lean), and
+[SphericalRepair](SphericalRepair.lean) with the
+[ladder audit](../MettapediaFourColor/LocalLadderAudit.lean).
+Use `lake build LocalRepair` for the graph argument alone.
+
+The [route interpretation](../../mettapedia/Mettapedia/GSLT/Core/RouteWitness.lean)
+is shared with the general GSLT library. Splitting a history keeps a
+single intermediate state and the witnesses on both sides. For a
+[phase query](../MettapediaFourColor/LayerQueries.lean), every new test
+reads the same complete assignment. This is what prevents two tests
+on the same cycle from silently choosing different phases.
+
+## Where the universal argument stops
+
+The input graph has finite vertices in Lean's `Type`. Each connected component
+on at least three vertices carries cyclic orders whose face orbits satisfy
+Euler's sphere equation. The stellar construction and cubic dual reduce
+this colouring problem to three-edge-colouring bridgeless cubic maps.
+
+Suppose a cubic map has no such colouring. Choose one with as few vertices
+as possible, allowing parallel edges in the comparison class. The existing
+[selection proof](../../mettapedia/Mettapedia/GraphTheory/FourColor/GoertzelV24SphericalMinimalCounterexampleSelection.lean)
+gives the least map a simple graph presentation. The
+[minimality argument](../MettapediaFourColor/LocalMinimalInput.lean)
+now supplies the inputs to the matching problem.
+
+* In a minimal obstruction every face has at least five darts. Thus
+  5F ≤ 3V, and substituting 2E = 3V in V − E + F = 2 gives V ≥ 20.
+  The same map has no triangles or quadrangles and satisfies the internal
+  connectivity condition.
+* Choose any edge, delete its two ends and colour the smaller capped map.
+  Lifting gives a conserved field with that edge as its only zero.
+  The edge can be specified freely. The resulting fields for different
+  edges need not agree.
+* In an optimal state, only one pair of vertices remains unmatched.
+  A [residual obstruction](../MettapediaFourColor/LocalGeometric.lean)
+  survives every disjoint choice of a second matching, satisfies the
+  pentagonal constraints and lacks several types of reducible bands.
+
+**Open step.** Supply a new sign field on this residual geometry that
+reduces the number of free vertices or ties that number with fewer
+compulsory edges. Either conclusion contradicts optimality. The theorem
+`spherical_four_of_residual` proves that this step would suffice.
+Conversely a Tait colouring gives zero deficiency, so the exchange
+proposition and universal spherical cubic Tait colourability are equivalent.
+This converse measures the strength of the open claim. The forward
+argument uses no such colouring as input.
+
+## Moving a single marked edge
+
+In a cubic graph take two perfect matchings F and H with just one common
+edge xy. Call xy the mark. Removing F leaves cycles. On a cycle missing
+x and y, H must take every second edge. The first choice fixes the rest.
+At x and y the choice is forced because H already uses xy.
+
+To clear a proposed detour from x to y, mark each cycle where the detour
+uses an H-edge. Such a cycle must switch its entire alternating choice.
+This works exactly when no switch touches x or y and the detour never
+asks the same cycle to keep the opposite choice elsewhere. If it works,
+the new partner avoids the detour. Its complement then puts x and y on
+one cycle. Every cycle is even and alternating two colours on them,
+with a third on the partner, finishes the colouring. The
+[phase theorem](../MettapediaFourColor/LocalPhaseChoice.lean) proves both
+directions of the detour test.
+
+The [short-cycle arguments](../MettapediaFourColor/LocalMarkTravel.lean)
+give another option when a detour fails. Keep one whole matching at
+each step and move the mark to another edge. In a hypothetical residual
+obstruction a pentagon supplies both interior edges of the other arc,
+a hexagon supplies two distinct choices, and seven- and eight-cycles
+supply at least one. On an [octagon](../MettapediaFourColor/LocalEightPivot.lean)
+at most two changes at the original mark are needed before finishing
+or finding a new mark. Moving the mark alone gives no decreasing measure.
+
+## How the geometry supplies a choice
+
+Consider a finite simple cubic map on a sphere with cyclic vertex
+rotations, no bridges and no cycles of length three or four. Face sizes
+count darts. At least twelve distinct pentagons each have a pentagonal
+neighbour or at least three incidences with hexagons.
+
+Here is the [count](../MettapediaFourColor/LocalTwelveFaces.lean).
+Call the other pentagons isolated for this argument. Each sends one
+unit across each edge bordering a face of size at least seven. It
+sends at least three. A face cannot receive two units in a row.
+At the common vertex the two sending pentagons would meet along
+the third edge. An n-sided face with n ≥ 7 therefore receives at
+most ⌊n/2⌋ ≤ 3(n−6). Euler gives twelve more pentagons than the sum
+of n−6 over these larger faces. At least twelve pentagons remain
+after accounting for all senders.
+
+Mark an edge of contact with one of those short neighbours. Try both
+initial matchings. A finish means the ends meet off the current
+matching, possibly after changing partners once at that same mark.
+Otherwise there are **four distinct alternative marks**. Each of the
+two original matchings can be kept while moving onto either face.
+
+* On the pentagon, walk round the other side. The two arms at the
+  marked edge are off the retained matching. Of the two edges between
+  the arms exactly one joins the two marked cycles.
+* On a hexagon there are three edges between the arms. The middle
+  edge itself can be a link. If both outer edges belong to the
+  matching and the middle edge lies on a third cycle, choose the
+  phase on that whole cycle that avoids the middle edge. The new
+  partner misses the full detour, giving a finish. In the remaining
+  cases an outer edge is a link.
+* [Girth and cyclic order](../MettapediaFourColor/LocalContactPivot.lean)
+  keep the two destinations on opposite faces distinct. A destination
+  from one matching cannot equal one from the other because only the
+  original mark is shared.
+
+[Contact.of_minimal](../MettapediaFourColor/LocalContactSupply.lean)
+proves that a least counterexample has at least twelve such faces.
+At each selected contact a starting pair exists and **every** starting
+pair has the four alternatives. Different contacts need not have the same
+pair. The missing step is to show that some sequence of these or more
+general exchanges finishes. A branching process can still cycle.
+
+## Why the choice of face matters
+
+There is a [52-vertex example](../MettapediaFourColor/LocalNonagonChoice.lean).
+Use whole perfect matchings as nodes. A step through a face is allowed
+when two matchings meet in exactly one edge on that face. The edge can
+change on every step. From the displayed start the nine-sided face gives
+a closed cycle of exactly six matchings. None leaves a bipartite graph
+after removal. From each of the six, one step through the neighbouring
+pentagon gives a matching with a two-colourable complement.
+
+Lean checks the [rotation and actual incident faces](../MettapediaFourColor/LocalNonagonMap.lean),
+the [closed set](../MettapediaFourColor/LocalNonagon.lean) against arbitrary
+partners and the full three-colour witnesses. The finite input checks
+are computer-assisted. The conclusion concerns this rule for changing
+partners. Its six matchings are **not** legal signed states. This
+example gives no lower bound for arbitrary walks through legal states.
+
+The [replay and Boolean proofs](../../../tools/fourcolor/micromath/embedded/README.md#choosing-an-incident-face)
+separate the numerical search from the reusable decisions.
+
+## Finite geometry
+
+The [dodecahedron](../../mettapedia/Mettapedia/GraphTheory/FourColor/DodecahedronSource.lean)
+has 60 darts. A finite check of the rotation verifies that five face steps
+return each dart and a single step fixes none. Each period divides the
+prime 5, so every face has five darts. There are exactly twelve faces.
+This avoids computing the set of all face orbits to verify its size.
+
+The cut coordinates in this argument may start anywhere and run in
+either direction. The [rotation](../../mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/CyclicMatchingRotation.lean)
+and [reflection](../../mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/FiveCutWordTransfers.lean)
+laws work at every positive boundary width. Measure clockwise from one
+endpoint of a chord. The second chord crosses precisely when its endpoints
+fall strictly on opposite sides of the first chord's other endpoint,
+with neither at the origin. A rotation preserves both offsets and a
+reflection reverses the order. The other five-cut word checks retain
+their finite computations.
 
 The [width-six theorem](../MettapediaFourColor/LocalSixEdits.lean) allows
 arbitrary intermediate ranks. [Thirty edits](../MettapediaFourColor/LocalEscortCore.lean)

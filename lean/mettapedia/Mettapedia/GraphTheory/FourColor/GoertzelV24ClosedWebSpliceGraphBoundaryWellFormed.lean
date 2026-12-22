@@ -1,3 +1,4 @@
+import Mettapedia.GraphTheory.FourColor.GoertzelV24PrimalGraphInvariants
 import Mettapedia.GraphTheory.FourColor.GoertzelV24ClosedWebSpliceGraphBoundaryData
 
 /-!
@@ -20,48 +21,6 @@ counterexample-preservation field of the final reductive system.
 -/
 
 namespace Mettapedia.GraphTheory.FourColor
-
-namespace GoertzelV24RotationSystemPrimalGraphBacking
-
-open GoertzelV24FaceDualConnectedness
-
-variable {V E : Type*} [Fintype V] [DecidableEq V]
-  [Fintype E] [DecidableEq E]
-
-noncomputable section
-
-local instance boundaryRotationPrimalGraphAdjDecidable
-    (RS : RotationSystem V E) :
-    DecidableRel (rotationPrimalGraph RS).Adj :=
-  Classical.decRel _
-
-/-- Restrict the canonical literal-dart equivalence to the darts based at one
-vertex. -/
-def primalDartsAtEquiv (RS : RotationSystem V E)
-    (hinjective : Function.Injective RS.endpoints) (vertex : V) :
-    { dart : RS.D // RS.vertOf dart = vertex } ≃
-      { dart : (rotationPrimalGraph RS).Dart // dart.fst = vertex } :=
-  (primalDartEquiv RS hinjective).subtypeEquiv (fun dart => by
-    simp only [primalDartEquiv_fst])
-
-/-- The computed primal graph has exactly the same local degree as its
-endpoint-simple rotation-system presentation. -/
-theorem incidentEdgeFinset_card_rotationPrimalGraph_eq_dartsAt_card
-    (RS : RotationSystem V E)
-    (hinjective : Function.Injective RS.endpoints) (vertex : V) :
-    (incidentEdgeFinset (rotationPrimalGraph RS) vertex).card =
-      (RS.dartsAt vertex).card := by
-  rw [GoertzelV24FramedBoundaryCounts.incidentEdgeFinset_card_eq_degree
-    (G := rotationPrimalGraph RS)]
-  rw [← (rotationPrimalGraph RS).dart_fst_fiber_card_eq_degree vertex]
-  unfold RotationSystem.dartsAt
-  rw [← Fintype.card_subtype, ← Fintype.card_subtype]
-  exact (Fintype.card_congr (primalDartsAtEquiv RS hinjective vertex)).symm
-
-end
-
-
-end GoertzelV24RotationSystemPrimalGraphBacking
 
 namespace GoertzelV24ClosedWebAtGoodWord.Instance
 

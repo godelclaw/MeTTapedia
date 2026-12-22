@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalHelixSpine
-import MettapediaFourColor.LocalResidual
+import MettapediaFourColor.LocalGeometric
 
 /-! # From the face coordinates of a cubic map to a strict gain
 

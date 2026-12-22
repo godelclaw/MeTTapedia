@@ -70,10 +70,8 @@ theorem crossingSideDart_edge_mem_triple_of_delete_component
   apply edge_mem_triple_of_crosses_delete_component first second third
     component
   refine ⟨dart.1.fst, dart.1.snd, ?_, ?_, dart.2.1, dart.2.2⟩
-  · change dart.1.fst ∈ s(dart.1.fst, dart.1.snd)
-    simp
-  · change dart.1.snd ∈ s(dart.1.fst, dart.1.snd)
-    simp
+  · exact Sym2.mem_mk_left dart.1.fst dart.1.snd
+  · exact Sym2.mem_mk_right dart.1.fst dart.1.snd
 
 /-- A component of a three-edge deletion remains connected inside the
 original graph. -/

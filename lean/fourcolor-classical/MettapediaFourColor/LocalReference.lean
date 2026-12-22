@@ -1,25 +1,17 @@
-import MettapediaFourColor.LocalOnePair
-import MettapediaFourColor.LocalPrice
-import MettapediaFourColor.LocalFlow
-import MettapediaFourColor.AugmentReference
+import MettapediaFourColor.LocalSphericalSelection
+import MettapediaFourColor.ReferenceRotationSphere
+import MettapediaFourColor.PlaneDrawing
+import FourColor.FourColorTheorem
 
 /-!
-# A one-pair target for the spherical geometric step
+# From a successful exchange to arbitrary plane drawings
 
-One-zero flows are supplied independently for *each* edge by the
-smaller-map argument. The exchange principle in `LocalOnePair` remains open.
-The reduction to a minimal map uses the Gonthier–Werner argument
-in Chris Emery's Lean port.
+The spherical argument supplies the Tait colouring on the actual darts.
+Chris Emery's port of the Gonthier–Werner map reduction transfers the
+conclusion to plane maps. The exchange premise is still open.
 -/
 namespace FourColor.Augment.Local
-open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
-open GoertzelV24TwoEdgeCutMinimality GoertzelV24SimpleGraphTaitBridge
-open GoertzelV24FaceDualConnectedness ReferenceRotationRealization
-open GoertzelV24CubicSmallBoundaryCycle
-
-noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxRecDepth 8192
+open SimpleGraph Mettapedia.GraphTheory.FourColor ReferenceRotationRealization
 
 theorem no_minimal_one (h : OnePair) {D : Type} [Finite D] (A : Hypermap D) :
     ¬ A.MinimalCounterExample := by
@@ -31,30 +23,7 @@ theorem no_minimal_one (h : OnePair) {D : Type} [Finite D] (A : Hypermap D) :
   | inr ne =>
     let := Fintype.ofFinite D
     let x := Classical.choice ne
-    let R := minimalRotation A small x
-    let G := rotationPrimalGraph R
-    let : DecidableRel G.Adj := Classical.decRel _
-    let data : Data G := minimalGraphData A small x
-    have minimal : GraphBackedVertexMinimalTaitCounterexample data :=
-      minimal_graphbacked A small x
-    have internal := cubicDualInternallySixConnected_of_vertexMinimalTaitCounterexample data minimal
-    have bound := minimal_twenty_vertices A small x
-    have cubic := data.toRotationSystem_isCubic_iff.mp minimal.spherical.cubic
-    have big := lt_of_lt_of_le (by decide : 10 < 20) bound
-    obtain ⟨tri,sq⟩ := PartialCubicDartSeparation.Realization.girth_of_cyclicallyFive
-      data (fun v => (degree_instance_independent v _ _).trans (cubic v))
-        internal.1 (lt_trans (by decide : 6 < 10) big)
-    have conn := minimal.primalConnected
-    rw [GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq] at conn
-    have g : Geometry G :=
-      ⟨fun v => (degree_instance_independent v _ _).trans (cubic v),
-        fun {a b d} => tri a b d,
-        fun {a b d e} ab bd de ea ne' => Classical.byContradiction
-          (sq a b d e ab bd de ea ne'),conn,big⟩
-    have all := fun i j (e : G.Adj i j) => single_of_minimal data minimal e
-    have sphere := minimal.toBridgelessSphericalCubicMapData
-    exact graphBackedVertexMinimalTaitCounterexample_not_graphTaitColorable data minimal
-      (spherical_of_onePair h data sphere internal bound g all)
+    exact minimal_not_tait A x small (tait_of_onePair h _ (minimal_mapClass A x small))
 
 theorem fourColor_of_onePair (h : OnePair) : FourColorTheorem :=
   fourColorTheorem_of_unavoidability (no_minimal_one h)
@@ -63,5 +32,11 @@ theorem drawing_of_onePair (h : OnePair) {V : Type*} [Finite V] {G : SimpleGraph
     (d : PlaneDrawing G) : G.Colorable 4 :=
   d.colorable (fourColor_of_onePair h)
 
-end
+theorem fourColor_of_residual (h : ResidualGain) : FourColorTheorem :=
+  fourColor_of_onePair (onePair_of_residual h)
+
+theorem drawing_of_residual (h : ResidualGain) {W : Type*} [Finite W] {H : SimpleGraph W}
+    (d : PlaneDrawing H) : H.Colorable 4 :=
+  d.colorable (fourColor_of_residual h)
+
 end FourColor.Augment.Local

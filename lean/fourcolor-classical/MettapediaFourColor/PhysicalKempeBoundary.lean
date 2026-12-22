@@ -1,3 +1,4 @@
+import MettapediaFourColor.ReferencePalette
 import MettapediaFourColor.KempeMatchingReconstruction
 import Mettapedia.GraphTheory.FourColor.GoertzelV24PhysicalKempeNoncrossingClosure
 
@@ -21,25 +22,6 @@ open GoertzelV24PhysicalKempeNoncrossingClosure
 open GoertzelV24PortTangleGluing GoertzelV24PortTangleGluing.PortTangle
 open GoertzelV24PortTangleCutParity GoertzelV24PortTanglePhysicalKempeClosure
 open KempeMatchingChromogram (Ports)
-
-/-- An exact identification of the reference and physical Klein palettes. -/
-def palette : Color ≃ Mettapedia.GraphTheory.FourColor.Color where
-  toFun
-    | .c0 => 0
-    | .c1 => red
-    | .c2 => blue
-    | .c3 => purple
-  invFun c := if c = 0 then .c0 else if c = red then .c1
-    else if c = blue then .c2 else .c3
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
-
-@[simp] theorem palette_zero : palette 0 = 0 := rfl
-@[simp] theorem palette_symm_zero : palette.symm 0 = 0 := rfl
-
-def paletteAdd : Color ≃+ Mettapedia.GraphTheory.FourColor.Color where
-  toEquiv := palette
-  map_add' := by decide +kernel
 
 def referenceWord (w : HexagonTaitWord) : Ports → Color :=
   fun i => palette.symm (w i).val

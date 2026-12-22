@@ -1,6 +1,6 @@
 import MettapediaFourColor.LocalCrownFaces
-import Mettapedia.GraphTheory.FourColor.PartialCubicDartNormalForm
-import Mettapedia.GraphTheory.FourColor.DualTruncateMapGeometry
+import Mettapedia.GraphTheory.FourColor.CubicGirth
+import Mettapedia.GraphTheory.FourColor.TwoSidedBridge
 
 /-! # Sphericity and internal six-connectivity for every number of sheets -/
 namespace FourColor.Augment.Local.Crown

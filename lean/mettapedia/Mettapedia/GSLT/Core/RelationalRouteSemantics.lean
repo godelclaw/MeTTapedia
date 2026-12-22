@@ -20,54 +20,12 @@ open Mettapedia.GSLT.LooseRelationEquipment
 
 universe uObj uStep u uCell
 
-/-- States at interfaces and a witness relation for each authored step. -/
-structure Semantics {Object : Type uObj} (Step : Object → Object → Type uStep) where
-  State : Object → Type u
-  step : {source target : Object} → Step source target →
-    Loose (State source) (State target)
-
 namespace Semantics
 
 noncomputable section
 
 variable {Object : Type uObj} {Step : Object → Object → Type uStep}
 variable (semantics : Semantics.{uObj, uStep, u} Step)
-
-/-- All the compatible choices along a specified route, retained as data. -/
-def Witness (semantics : Semantics.{uObj, uStep, u} Step) : {source target : Object} → Route Step source target →
-    Loose (semantics.State source) (semantics.State target)
-  | _, _, .refl _ => identity
-  | _, _, .cons event rest => comp (semantics.step event) (semantics.Witness rest)
-
-/-- Splitting a route at a chosen interface gives exactly one intermediate
-state and a witness for each side. This equivalence retains multiplicities. -/
-def appendEquiv {a b c : Object} (first : Route Step a b)
-    (second : Route Step b c) (x : semantics.State a) (z : semantics.State c) :
-    semantics.Witness (first.append second) x z ≃
-      comp (semantics.Witness first) (semantics.Witness second) x z := by
-  induction first with
-  | refl => exact (compIdentityLeft (semantics.Witness second) x z).symm
-  | @cons a middle b event rest ih =>
-      exact (Equiv.sigmaCongrRight fun y =>
-        Equiv.prodCongr (Equiv.refl _) (ih second y)).trans
-        (compAssoc (semantics.step event) (semantics.Witness rest)
-          (semantics.Witness second) x z).symm
-
-/-- The support of the witness relation forgets witnesses only at the end. -/
-def Supports {a b : Object} (route : Route Step a b)
-    (x : semantics.State a) (y : semantics.State b) : Prop :=
-  Nonempty (semantics.Witness route x y)
-
-theorem supports_append_iff {a b c : Object} (first : Route Step a b)
-    (second : Route Step b c) (x : semantics.State a) (z : semantics.State c) :
-    semantics.Supports (first.append second) x z ↔
-      ∃ y, semantics.Supports first x y ∧ semantics.Supports second y z := by
-  constructor
-  · rintro ⟨witness⟩
-    obtain ⟨y, left, right⟩ := semantics.appendEquiv first second x z witness
-    exact ⟨y, ⟨left⟩, ⟨right⟩⟩
-  · rintro ⟨y, ⟨left⟩, ⟨right⟩⟩
-    exact ⟨(semantics.appendEquiv first second x z).symm ⟨y, left, right⟩⟩
 
 /-- A route replacement which preserves its exterior states and transports
 actual witnesses. The direction of this map matters for reconstruction. -/

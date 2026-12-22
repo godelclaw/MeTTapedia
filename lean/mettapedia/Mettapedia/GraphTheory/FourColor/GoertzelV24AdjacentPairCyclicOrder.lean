@@ -853,39 +853,14 @@ theorem rotationBoundaryDart_edgeOf
         (data.rotationDeletedBoundaryHalfDart graphData hcubic hrotation port)).1.1) =
       (data.rotationOrderedData graphData hcubic hrotation).boundaryEdge port := by
   rw [deletedBoundaryHalfDartEquivBoundaryDart_edgeOf]
-  fin_cases port
-  · apply Subtype.ext
-    simp [rotationDeletedBoundaryHalfDart, rotationPortDart,
-      rotationOrderedData, boundaryEdge, rotationPortVertex,
-      rotationCentralDart, SimpleGraph.Dart.edge]
-    left
-    apply Prod.ext
-    · exact data.rotationPortDart_fst graphData 0
-    · rfl
-  · apply Subtype.ext
-    simp [rotationDeletedBoundaryHalfDart, rotationPortDart,
-      rotationOrderedData, boundaryEdge, rotationPortVertex,
-      rotationCentralDart, SimpleGraph.Dart.edge]
-    left
-    apply Prod.ext
-    · exact data.rotationPortDart_fst graphData 1
-    · rfl
-  · apply Subtype.ext
-    simp [rotationDeletedBoundaryHalfDart, rotationPortDart,
-      rotationOrderedData, boundaryEdge, rotationPortVertex,
-      rotationCentralDart, SimpleGraph.Dart.edge]
-    left
-    apply Prod.ext
-    · exact data.rotationPortDart_fst graphData 2
-    · rfl
-  · apply Subtype.ext
-    simp [rotationDeletedBoundaryHalfDart, rotationPortDart,
-      rotationOrderedData, boundaryEdge, rotationPortVertex,
-      rotationCentralDart, SimpleGraph.Dart.edge]
-    left
-    apply Prod.ext
-    · exact data.rotationPortDart_fst graphData 3
-    · rfl
+  apply Subtype.ext
+  change s((data.rotationPortDart graphData port).fst,
+    (data.rotationPortDart graphData port).snd) =
+    GoertzelV24AdjacentPairInsertion.AdjacentPairData.boundaryEdgeValue
+      (data.rotationOrderedData graphData hcubic hrotation) port
+  rw [GoertzelV24AdjacentPairInsertion.AdjacentPairData.boundaryEdgeValue_eq,
+    data.rotationPortDart_fst]
+  rfl
 
 /-- Reading the ports from the two local cubic rotations makes their cyclic
 deleted-region boundary order automatic. -/

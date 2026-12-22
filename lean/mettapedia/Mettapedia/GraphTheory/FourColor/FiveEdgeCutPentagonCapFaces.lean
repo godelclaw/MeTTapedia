@@ -249,7 +249,7 @@ theorem pentBoundaryCycle_apply (position : Fin 5) :
     data.pentBoundaryCycle (data.crossingBoundaryDartEquiv position) =
       data.crossingBoundaryDartEquiv (position + 1) := by
   unfold pentBoundaryCycle
-  simp [Equiv.permCongr_apply, finRotate_succ_apply]
+  simp [Equiv.permCongr_apply, finRotate_apply]
 
 /-- Eliminating the pentagon darts turns the cap face permutation into the
 retained capped face permutation followed by the sector shift. -/

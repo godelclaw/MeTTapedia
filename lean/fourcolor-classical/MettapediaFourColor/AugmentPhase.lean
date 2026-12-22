@@ -1,5 +1,5 @@
 import MettapediaFourColor.AugmentCut
-import MettapediaFourColor.LayerRoutes
+import MettapediaFourColor.LayerQueries
 
 /-!
 # Shared phases for an arbitrary simultaneous matching change

@@ -132,10 +132,10 @@ theorem card_crossingSideDart_majority_le_middle
     if edgeOf dart ∈ shore then dart.1.snd else dart.1.fst
   have hedge_vertex_fst (dart : CrossingSideDart G side) :
       dart.1.fst ∈ (edgeOf dart : Sym2 V) := by
-    simp [edgeOf, SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_left dart.1.fst dart.1.snd
   have hedge_vertex_snd (dart : CrossingSideDart G side) :
       dart.1.snd ∈ (edgeOf dart : Sym2 V) := by
-    simp [edgeOf, SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_right dart.1.fst dart.1.snd
   have hcharged (dart : CrossingSideDart G side) :
       chargedVertex dart ∈ edgeShoreMiddleVertices G shore := by
     by_cases hedge : edgeOf dart ∈ shore

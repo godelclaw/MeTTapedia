@@ -1,7 +1,5 @@
-import MettapediaFourColor.ConservedGraphFlow
+import MettapediaFourColor.GraphSingletonFlow
 import MettapediaFourColor.ConservedContract
-import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalTriangleFree
-import Mettapedia.GraphTheory.FourColor.GoertzelV24AdjacentPairAmbientOneZeroFlow
 
 /-!
 # Actual singleton contract colourings from vertex minimality
@@ -30,31 +28,6 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 variable (minimal : GraphBackedVertexMinimalTaitCounterexample original)
 include minimal
-
-/-- A smaller planar cap supplies a conserved field with the selected edge
-as its exact zero set. Every other original edge remains nonzero. -/
-theorem one_zero (d : G.Dart) :
-    ∃ field : G.edgeSet → Mettapedia.GraphTheory.FourColor.Color,
-      Conserved original.toRotationSystem field ∧
-      ∀ e, field e = 0 ↔ e = original.toRotationSystem.edgeOf d := by
-  obtain ⟨data, first, second, _, C, hC, _⟩ :=
-    exists_cyclicallyOrdered_deletedColoring_of_vertexMinimalTaitCounterexample
-      original minimal d.adj
-  have cubic := incidentEdgeFinset_card_eq_three_of_toRotationSystem_isCubic
-    original minimal.spherical.cubic
-  have noColour := graphBackedVertexMinimalTaitCounterexample_not_graphTaitColorable
-    original minimal
-  let field := oneZeroAmbientChain data C
-  have flow : IsGraphFlow G field :=
-    (oneZeroAmbientChain_isCDLGoodFlow_of_not_taitColorable data cubic noColour C hC).1
-  have central : centralEdge data = original.toRotationSystem.edgeOf d := by
-    apply Subtype.ext
-    change s(data.firstVertex, data.secondVertex) = d.edge
-    rw [first, second]
-    rfl
-  refine ⟨field, conserved_of_graph_flow original field flow, ?_⟩
-  intro e
-  exact (oneZeroAmbientChain_eq_zero_iff data cubic C hC e).trans (by rw [central])
 
 /-- Every selected original dart has an actual singleton contract colouring.
 This uses vertex minimality and its existing strict two-vertex reduction,

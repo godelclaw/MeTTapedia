@@ -23,9 +23,9 @@ two different crossing edges are deleted.  The theorem is independent of
 planarity and of the cardinality or provenance of the ambient cut. -/
 theorem deleteEdges_pair_connected_of_connected_shores
     (side : V → Prop)
-    (hsideConnected : (G.induce side).Connected)
+    (hsideConnected : (G.induce {v | side v}).Connected)
     (hcomplementConnected :
-      (G.induce (fun vertex ↦ ¬ side vertex)).Connected)
+      (G.induce {vertex | ¬ side vertex}).Connected)
     (first second third : G.edgeSet)
     (hfirstCross : EdgeCrossesVertexSide G side first)
     (hsecondCross : EdgeCrossesVertexSide G side second)
@@ -76,7 +76,7 @@ theorem deleteEdges_pair_connected_of_connected_shores
       exact hopposite
         ⟨fun hleftSide ↦ (hleft hleftSide).elim,
           fun hrightSide ↦ (hright hrightSide).elim⟩
-  let sideHom : G.induce side →g G.deleteEdges removed :=
+  let sideHom : G.induce {v | side v} →g G.deleteEdges removed :=
     { toFun := Subtype.val
       map_rel' := by
         intro left right hadj
@@ -84,7 +84,7 @@ theorem deleteEdges_pair_connected_of_connected_shores
         exact ⟨hadj,
           hsideEdgeAvoids left.2 right.2 hadj⟩ }
   let complementHom :
-      G.induce (fun vertex ↦ ¬ side vertex) →g
+      G.induce {vertex | ¬ side vertex} →g
         G.deleteEdges removed :=
     { toFun := Subtype.val
       map_rel' := by

@@ -1,3 +1,5 @@
+import MettapediaFourColor.LocalPrice
+import MettapediaFourColor.AugmentReference
 import MettapediaFourColor.LocalTerminal
 import MettapediaFourColor.LocalReference
 

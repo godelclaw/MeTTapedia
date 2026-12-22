@@ -1,5 +1,10 @@
 name = "FourColorCompositional"
-defaultTargets = ["GeometricRepair"]
+defaultTargets = ["PlanarRepair"]
+
+[[require]]
+name = "FourColor"
+git = "https://github.com/corun1024/4ct.git"
+rev = "3db71e0a786a1f19be04c5266fe3d06fed216885"
 
 [[require]]
 name = "mathlib"
@@ -9,7 +14,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "ColourAlgebra"
 srcDir = "../../mettapedia"
-roots = ["Mettapedia.GraphTheory"]
+roots = ["Mettapedia.GraphTheory", "Mettapedia.GSLT.Core"]
 
 [[lean_lib]]
 name = "MettapediaFourColor"
@@ -30,3 +35,9 @@ name = "SphericalRepair"
 
 [[lean_lib]]
 name = "GeometricRepair"
+
+[[lean_lib]]
+name = "MinimalRepair"
+
+[[lean_lib]]
+name = "PlanarRepair"
