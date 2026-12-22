@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Two new coordinates at a time](planes) extends ordered observations to planes and narrows the possible ideals in a smallest counterexample.
+
 [Serial observations](flags) gives a sharp subspace bound for ordered nonlinear readings and excludes invariant lines from minimal counterexamples.
 
 [Four ternary dimensions](four) gives the sharp bound and all equality cases by a Lean reduction and a finite enumeration.

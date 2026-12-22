@@ -1,0 +1,32 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PlaneObstruction
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.four
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.parallel
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.separate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Two.mixed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.expand
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Two.four
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.ranks
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.jump
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Stable.blind
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.refines
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.first
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.second
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Layers.stable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Layers.wide
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.finish
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Layers.sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.ideal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.square
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.affine_line
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.one
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Third.axes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Axes.nonzero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.same
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Axes.zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Axes.six
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.Axes.slice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.supplement
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.third_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Plane.obstruction
