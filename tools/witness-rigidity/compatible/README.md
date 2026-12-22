@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Consecutive fibre sizes](secant) lifts the Dawson–Sankoff count to simultaneous polynomial tests and proves the full minor condition for Jacobians of corank at most one.
+
 [Collision counts and triangular maps](triangular) proves a sharp weighted estimate for sparse collisions and extends the layer theorem to arbitrary four-dimensional layers by exact computation.
 
 [Jacobian minors](minors) gives a general transfer rule and proves the sharp bound for chains with arbitrary three-dimensional layers, using a finite calculation.

@@ -11,6 +11,8 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "secant": ("SecantQuadratic", ("Secant.price_at", "Secant.between", "Secant.certify",
+                                  "Secant.from_count", "Secant.sharp", "Secant.Small.good")),
     "triangular": ("TriangularReduction", ("Minor.weighted", "Minor.Good.full",
                                       "Minor.diagonal_expand", "Minor.extend", "Minor.triangular",
                                       "Minor.by_collisions", "Minor.collision_sum",
