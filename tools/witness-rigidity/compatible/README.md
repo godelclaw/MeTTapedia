@@ -1,36 +1,35 @@
 # Which distinctions can we afford to forget?
 
-[Which three points were merged?](triples) classifies all seven-output observations of two trits. The location of one triple can change the exact polynomial test cost by a factor exceeding four after 39 independent repetitions.
-
-[Consecutive fibre sizes](secant) lifts the Dawson–Sankoff count to simultaneous polynomial tests and proves the full minor condition for Jacobians of corank at most one.
-
-[Collision counts and triangular maps](triangular) proves a sharp weighted estimate for sparse collisions and extends the layer theorem to arbitrary four-dimensional layers by exact computation.
-
-[Jacobian minors](minors) gives a general transfer rule and proves the sharp bound for chains with arbitrary three-dimensional layers, using a finite calculation.
-
-[Polynomial tests on independent observations](tensor) gives an exact product law and a computer-assisted test for regular three-dimensional blocks.
-
-[One distribution for every test](mass) proves the sharp bound with arbitrary two-dimensional layers and arbitrary square-zero layers in a chain of ideals.
-
-[Simultaneous observations](blocks) uses polynomial multiplicities to handle arbitrarily large affine blocks, even when their kernels change from input to input.
-
-[Two new coordinates at a time](planes) extends ordered observations to planes and narrows the possible ideals in a smallest counterexample.
-
-[Serial observations](flags) gives a sharp subspace bound for ordered nonlinear readings and excludes invariant lines from minimal counterexamples.
-
-[Four ternary dimensions](four) gives the sharp bound and all equality cases by a Lean reduction and a finite enumeration.
-
-[Quadratic images and associative multiplication](products) proves the sharp bound under a commutation test, with a gap and an exact description of equality.
-
-[Counting inside polar kernels](kernels) gives a general finite-group image theorem and the unconditional lower bound $3^{(2-\sqrt{2})m}$ for the ternary quadratic question.
-
 Suppose a public record has to distinguish some pairs of inputs. A proposed change merges two records. Will a second change still be possible afterwards?
 
 Over a field, take two coordinates and forbid erasing the difference $(1,1)$. Forgetting either coordinate separately works. Each choice leaves **one** maximal completion. Repeating the first change is safe, while doing both loses the required distinction. The counts agree even though the next permissible operations differ.
 
-The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the namespace `Mettapedia.Combinatorics.WitnessRigidity.Choice`. [The audit](../ChoiceAudit.lean) lists the results. The model admits arbitrary fields, sets of forbidden differences and feature dimensions. Finiteness enters when we count.
+The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) of the basic theory use the namespace `Mettapedia.Combinatorics.WitnessRigidity.Choice`. [The audit](../ChoiceAudit.lean) lists the results. The model admits arbitrary fields, sets of forbidden differences and feature dimensions. Finiteness enters when we count.
 
-[The ternary quadratic application](quadratic) gives the exact structure of a minimum-rank derivative and a degree tradeoff for decoders. [Counting both coordinates of an output pair](pairs) adds a factor for independent squares invisible to the derivative.
+## Guide to the results
+
+The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b586deb91dd7569ff83447469f3768150f9851d2) asks whether a quadratic observation separating legal from illegal words on $m$ pairs of trits must give at least $2^m$ legal outputs. The general bound here is **$3^{(2-\sqrt2)m}$**, about $1.90323^m$. Several classes attain the sharp lower bound. The unrestricted $2^m$ question remains open here.
+
+| Start here for | Result |
+|---|---|
+| [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
+| [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
+| [Changing one sign centre](turn) | Sharp bound and disappearance of all mixed terms at minimum rank when mixed vertical terms are absent |
+| [The derivative and the decoder](quadratic) | A matching theorem at minimum rank and a degree tradeoff |
+| [Both coordinates of an output pair](pairs) | Independent squares invisible to the derivative can strengthen the count |
+| [Which three points were merged?](triples) | Two identical fibre histograms with a fourfold difference in test cost after 39 independent repetitions |
+
+On a suitable legal flat the problem reduces to bounding the image of $v\mapsto v+B(v,v)$. The following results concern that more general problem. Some apply to arbitrary observations.
+
+| Method | Scope of the result |
+|---|---|
+| [Associative multiplication](products) | Sharp count, gap and equality cases |
+| [Four ternary dimensions](four) | Sharp count and equality cases by Lean reduction and finite enumeration |
+| [Serial observations](flags) and [planes](planes) | Sharp bounds in subspaces and restrictions on ideals in a smallest counterexample |
+| [Affine blocks](blocks) and [one distribution for every test](mass) | Sharp bound for chains with two-dimensional and arbitrary square-zero layers |
+| [Polynomial tests on independent observations](tensor) | Exact product law under mixed tests |
+| [Jacobian minors](minors) and [triangular maps](triangular) | Transfer through layers and computer-assisted sharp results for layers of dimensions three and four |
+| [Consecutive fibre sizes](secant) | A simultaneous form of the Dawson–Sankoff inequality and the minor condition for Jacobians of corank at most one |
 
 ## From completions to an exact state
 
