@@ -16,6 +16,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
 | [Measurements on quadratic differences](measure) | Linear lower bounds on the number of readings needed to detect zero, allowing mixed witness terms |
 | [When labels have enough room](labels) | Exact cost of polynomial interpolation under arbitrary quotas, with a test for extending a prescribed choice |
+| [Which two words can be left out?](holes) | Sharp odd-cube sizes for polynomial, Boolean, private and shared tests, with a parity classification |
 | [Changing one sign centre](turn) | Sharp bound and disappearance of all mixed terms at minimum rank when mixed vertical terms are absent |
 | [The derivative and the decoder](quadratic) | A matching theorem at minimum rank and a degree tradeoff |
 | [Both coordinates of an output pair](pairs) | Independent squares invisible to the derivative can strengthen the count |
