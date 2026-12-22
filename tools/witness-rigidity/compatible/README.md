@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Which three points were merged?](triples) classifies all seven-output observations of two trits. The location of one triple can change the exact polynomial test cost by a factor exceeding four after 39 independent repetitions.
+
 [Consecutive fibre sizes](secant) lifts the Dawson–Sankoff count to simultaneous polynomial tests and proves the full minor condition for Jacobians of corank at most one.
 
 [Collision counts and triangular maps](triangular) proves a sharp weighted estimate for sparse collisions and extends the layer theorem to arbitrary four-dimensional layers by exact computation.
