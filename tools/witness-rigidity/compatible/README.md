@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Collision counts and triangular maps](triangular) proves a sharp weighted estimate for sparse collisions and extends the layer theorem to arbitrary four-dimensional layers by exact computation.
+
 [Jacobian minors](minors) gives a general transfer rule and proves the sharp bound for chains with arbitrary three-dimensional layers, using a finite calculation.
 
 [Polynomial tests on independent observations](tensor) gives an exact product law and a computer-assisted test for regular three-dimensional blocks.
