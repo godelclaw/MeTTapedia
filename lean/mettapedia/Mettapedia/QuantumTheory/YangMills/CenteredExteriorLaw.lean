@@ -78,19 +78,25 @@ def restricted (k : ℕ) (n : Axis → ℕ) (s : Box n × Axis → ℝ)
       ((continuous_center k n l).comp continuous_snd)).prodMk
         ((continuous_apply l).comp continuous_fst))⟩
 
-theorem integrate_links (s : Box n × Axis → ℝ) (P : Set (Box n)) (U : Config (dilate k n))
+theorem integrate_subset (s : Box n × Axis → ℝ) (S : Finset (Box n × Axis)) (U : Config (dilate k n))
     (v : Config n) :
-    (∫ V, restricted k n s univ (pin (kept P) v V, U)) =
-      restricted k n s (kept P) (v,U) := by
+    (∫ V, restricted k n s univ (pin S v V, U)) =
+      restricted k n s S (v,U) := by
   let f (l : Box n × Axis) (w : SU2) :=
-    rho (s l) ((rectangle k n).center U l) (if l ∈ kept P then v l else w)
+    rho (s l) ((rectangle k n).center U l) (if l ∈ S then v l else w)
   change (∫ V : Config n, ∏ l, f l (V l)) = _
   rw [volume_pi, integral_fintype_prod_eq_prod (μ := fun _ => (volume : Measure SU2))]
-  refine (Finset.prod_subset (subset_univ (kept P))
+  refine (Finset.prod_subset (subset_univ S)
     (f := fun i => ∫ w, f i w) ?_).symm.trans ?_
   · intro l _ hl
     simp only [f,ite_eq_right hl,integral_rho]
-  · exact prod_congr rfl fun l hl => by simp [f, -mem_kept, hl]
+  · exact prod_congr rfl fun l hl => by simp [f, hl]
+
+theorem integrate_links (s : Box n × Axis → ℝ) (P : Set (Box n)) (U : Config (dilate k n))
+    (v : Config n) :
+    (∫ V, restricted k n s univ (pin (kept P) v V, U)) =
+      restricted k n s (kept P) (v,U) :=
+  integrate_subset s (kept P) U v
 
 omit [∀ i, NeZero (n i)] in
 def Local (O : Set (Box (dilate k n))) (P : Set (Box n)) (A : C(Pair k n, ℝ)) : Prop :=
@@ -125,17 +131,21 @@ theorem pin_agree (P : Set (Box n)) (v V : Config n) : Agree P (pin (kept P) v V
   intro l hl
   simp [pin, hl]
 
-theorem mass_update (s : Box n × Axis → ℝ) (W : C(Config (dilate k n), ℝ))
-    (hA : Local O P A) (v : Config n) :
-    mass P (update s A W) v =
-      ∫ U, W U * A (v,U) * restricted k n s (kept P) (v,U) := by
+theorem average_update (S : Finset (Box n × Axis)) (s : Box n × Axis → ℝ)
+    (W : C(Config (dilate k n), ℝ)) (v : Config n)
+    (hA : ∀ V U, (∀ l ∈ S, V l = v l) → A (V,U) = A (v,U)) :
+    average volume S (update s A W) v =
+      ∫ U, W U * A (v,U) * restricted k n s S (v,U) := by
   let R := restricted k n s univ
-  let p : Config n → Config n := pin (kept P) v
+  let p : Config n → Config n := pin S v
   have hc : Continuous p :=
-    (WilsonPinnedIntegral.pinMap (kept P)).continuous.comp (continuous_const.prodMk continuous_id)
+    (WilsonPinnedIntegral.pinMap S).continuous.comp (continuous_const.prodMk continuous_id)
   have he (V : Config n) (U : Config (dilate k n)) :
-      A (p V,U) = A (v,U) := hA _ _ _ _ (pin_agree _ _ _) (fun _ _ => rfl)
-  rw [mass_apply]
+      A (p V,U) = A (v,U) := hA _ _ (fun l hl => by simp [p,pin,hl])
+  have hv : average volume S (update s A W) v = ∫ V, update s A W (pin S v V) := by
+    rw [volume_pi]
+    rfl
+  rw [hv]
   change (∫ V, ∫ U, W U * A (p V,U) * R (p V,U)) = _
   simp_rw [he]
   have hi : Continuous (fun z : Config n × Config (dilate k n) =>
@@ -145,7 +155,14 @@ theorem mass_update (s : Box n × Axis → ℝ) (W : C(Config (dilate k n), ℝ)
         (R.continuous.comp ((hc.comp continuous_fst).prodMk continuous_snd))
   rw [integral_integral_swap (integrable_continuous_fun _ hi)]
   simp_rw [integral_const_mul]
-  simp_rw [p,R,integrate_links]
+  simp_rw [p,R,integrate_subset]
+
+theorem mass_update (s : Box n × Axis → ℝ) (W : C(Config (dilate k n), ℝ))
+    (hA : Local O P A) (v : Config n) :
+    mass P (update s A W) v =
+      ∫ U, W U * A (v,U) * restricted k n s (kept P) (v,U) :=
+  average_update _ s W v (fun V U he =>
+    hA V v U U (fun l hl => he l (mem_kept.mpr hl)) (fun _ _ => rfl))
 
 private theorem collapse (P : Set (Box n)) (W F : C(Config n, ℝ))
     (hf : ∀ U V, Agree P U V → F U = F V) :
