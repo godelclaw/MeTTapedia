@@ -6,6 +6,8 @@ Over a field, take two coordinates and forbid erasing the difference $(1,1)$. Fo
 
 The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the namespace `Mettapedia.Combinatorics.WitnessRigidity.Choice`. [The audit](../ChoiceAudit.lean) lists the results. The model admits arbitrary fields, sets of forbidden differences and feature dimensions. Finiteness enters when we count.
 
+[The ternary quadratic application](quadratic) gives the exact structure of a minimum-rank derivative and a degree tradeoff for decoders.
+
 ## From completions to an exact state
 
 Write $V$ for a vector space, $K$ for a subspace we agree to erase, and $D$ for forbidden differences. Safety means $K\cap D=\varnothing$. For a feature map $\phi$ and required distinctions $R$, take
