@@ -1,9 +1,10 @@
+import Mettapedia.QuantumTheory.YangMills.SU2PlaquetteMoment
 import Mettapedia.QuantumTheory.YangMills.CenteredTileMoments
 
 /-!
 # Local curvature under the generated Wilson laws
 
-Use the full Wilson chessboard estimate on the initial even torus
+Use the transfer comparison on the initial rectangular even torus
 and normalized Haar kernels at each later step. The exponent in the
 moment has no attenuation with depth. Its logarithmic bound grows
 with the number of fine ancestors. The resulting range of useful
@@ -24,10 +25,7 @@ open Mettapedia.Combinatorics.PolymerGas.CoverBox (box)
 open MeasureTheory
 open StrongCouplingCrossing (Plane Plaquette)
 open WilsonDyadicGeometry (doubleIndex)
-open SU2WilsonAssembly.Periodic (partitionCost partitionCost_pos)
-open SU2WilsonAssembly.ScaleTwo (fineDensity fineDensity_pos fineLaw plaquetteAction)
-open SU2WilsonAssembly.ScaleTwo.TreeGauge (jointSourceScale thermalSourceScale)
-open SU2WilsonAssembly.ScaleTwo.FullSource (plaquette_set_source_le)
+open SU2WilsonAssembly.ScaleTwo (fineDensity fineDensity_pos plaquetteAction)
 open WilsonBlockElimination
 open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
 
@@ -50,50 +48,58 @@ theorem plaquettes (m : ℕ) (H : Finset (Box (evenPeriods m)))
 
 variable {n : Axis → ℕ} [∀ i, NeZero (n i)] {β t : ℝ} {k : ℕ}
 
-theorem wilson_source (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 32768*t ≤ β)
-    (H : Finset (Box n)) (k : ℕ) (he : ∃ m, n = evenPeriods m) :
-    moment k (scales k) t H (wilson (unit n) β) ≤ Real.exp (H.card * 6 * partitionCost) *
+/-- Cost per fine square at strength one quarter. -/
+def squarePrice : ℝ := 3/4 * Real.log 2
+
+lemma squarePrice_pos : 0 < squarePrice :=
+  mul_pos (by norm_num) (Real.log_pos (by norm_num))
+
+theorem wilson_source (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
+    (H : Finset (Box n)) (k : ℕ) (he : ∀ i, Even (n i)) :
+    moment k (scales k) t H (wilson (unit n) β) ≤ Real.exp (H.card * 6 * squarePrice) *
       ∫ U, wilson (unit n) β U := by
-  obtain ⟨m,rfl⟩ := he
-  let S : Finset (Plaquette 4 (doubleIndex m)) := H ×ˢ univ
-  let F : C(Field (Box (evenPeriods m)) SU2, ℝ) :=
-    ⟨fun U => Real.exp (jointSourceScale*β*∑ p ∈ S, plaquetteAction p U), by fun_prop⟩
-  have hh := plaquette_set_source_le m hβ S
-  change (∫ U, F U ∂fineLaw m β) ≤ _ at hh
+  let S : Finset (SU2RectangularTrace.Square n) := H ×ˢ univ
+  have hh := SU2RectangularTrace.subset_moment he hβ.le
+    (t := 1/4) (by norm_num) (by norm_num) S
   have hc : (S.card:ℝ) = H.card * 6 := by
     rw [show S.card = H.card * 6 from (card_product _ _).trans
       (congrArg (H.card * ·) (show (univ : Finset (Plane 4)).card = 6 by decide))]
     push_cast
     rfl
-  rw [fineLaw,integral_normalizedLaw _ _ (fineDensity_pos m β) F,expectation,hc] at hh
-  rw [cube_wilson]
-  refine le_trans ?_ ((div_le_iff₀ (partition_pos volume _ (fineDensity_pos m β))).mp hh)
-  refine integral_mono (integrable_continuous_fun _ ((fineDensity m β).continuous.mul
-      (continuous_const.mul (continuous_budget _ H k)).rexp))
-    (integrable_continuous_fun _ ((fineDensity m β).continuous.mul F.continuous)) ?_
+  have hp : -(3/4) * (S.card:ℝ) * Real.log (1-2*(1/4)) = H.card*6*squarePrice := by
+    rw [hc,show (1-2*(1/4):ℝ) = (2:ℝ)⁻¹ by norm_num,Real.log_inv,squarePrice]
+    ring
+  have heq (U : Field (Box n) SU2) :
+      1/4 * β * ∑ p ∈ S, SU2RectangularTrace.energy U p = β/16 * faces U H 2 := by
+    rw [local_action]
+    unfold S
+    rw [sum_product]
+    unfold SU2RectangularTrace.energy
+    ring
+  simp_rw [heq,hp] at hh
+  rw [mul_comm (Real.exp _)]
+  refine le_trans ?_ hh
+  unfold moment
+  refine integral_mono (integrable_continuous_fun _ (by fun_prop))
+    (integrable_continuous_fun _ (by unfold faces; fun_prop)) ?_
   intro U
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (fineDensity_pos m β U).le
-  have ht0 : t ≤ jointSourceScale*β/4 := by
-    unfold jointSourceScale thermalSourceScale
-    linarith
-  refine (mul_le_mul ht0 (budget_upper _ U H k) (budget_nn _ U H k) (ht.trans ht0)).trans_eq ?_
-  rw [plaquettes]
-  change jointSourceScale*β/4*(4*∑ p ∈ S, plaquetteAction p U) = jointSourceScale*β*_
-  ring
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le
+  have ht0 : t ≤ β/16 := by linarith
+  exact mul_le_mul ht0 (budget_upper _ U H k) (budget_nn _ U H k) (ht.trans ht0)
 
 
-def ancestry (k m : ℕ) := (1+6*partitionCost) * 12^4 * ((2*(k:ℝ)+1)^4)^m
+def ancestry (k m : ℕ) := (1+6*squarePrice) * 12^4 * ((2*(k:ℝ)+1)^4)^m
 
-def rate (k : ℕ) := ratio (scales k) / (32768 + 4*noisePrice k)
+def rate (k : ℕ) := ratio (scales k) / (4*noisePrice k)
 
 theorem rate_pos (k : ℕ) : 0 < rate k :=
   div_pos (scales_ratio k) (by have := price_pos k; positivity)
 
 variable (H : Finset (Box n)) (r : List ℝ)
 
-theorem marked_wilson (hk : 1 ≤ k) (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 32768*t ≤ β)
+theorem marked_wilson (hk : 1 ≤ k) (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
     (hs : ∀ s ∈ r, t * noisePrice k ≤ s/4)
-    (he : ∃ m, periods n (schedule k r) = evenPeriods m) :
+    (he : ∀ i, Even (periods n (schedule k r) i)) :
     moment k (scales k) t H (marked k β t n H r) ≤ Real.exp (ancestry k r.length * H.card) *
       ∫ V, evolve β n (schedule k r) V := by
   have hh := wilson_source hβ ht ht' (roots k n H r) k he
@@ -105,7 +111,7 @@ theorem marked_wilson (hk : 1 ≤ k) (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 32768*
     (integral_nonneg (fun _ => (Real.exp_pos _).le))
   obtain ⟨hc,hl⟩ := cost_bound H r hk
   unfold ancestry
-  linarith only [mul_le_mul_of_nonneg_right hc partitionCost_pos.le, hl,
+  linarith only [mul_le_mul_of_nonneg_right hc squarePrice_pos.le, hl,
     Nat.cast_nonneg (α := ℝ) H.card]
 
 def generatedLaw (β : ℝ) (k : ℕ) (n : Axis → ℕ) [∀ i, NeZero (n i)] (r : List ℝ) :=
@@ -115,32 +121,27 @@ instance probability (β : ℝ) (k : ℕ) (n : Axis → ℕ) [∀ i, NeZero (n i
     IsProbabilityMeasure (generatedLaw β k n r) :=
   isProbabilityMeasure_normalizedLaw _ _ (evolve_pos β _ _)
 
-/-- All the even coarse cubes of side at least six give admissible
-initial periods, for every list of precisions. -/
-theorem even_start (k : ℕ) (m : ℕ) (r : List ℝ) :
-    ∃ i, periods (evenPeriods m) (schedule k r) = evenPeriods i := by
-  induction r generalizing m with
-  | nil => exact ⟨m,rfl⟩
+/-- Odd blocking preserves even periods in all four axes. -/
+theorem even_start (k : ℕ) (r : List ℝ) (he : ∀ i, Even (n i)) :
+    ∀ i, Even (periods n (schedule k r) i) := by
+  induction r generalizing n with
+  | nil => exact he
   | cons s r ih =>
-    change ∃ i, periods (dilate k (evenPeriods m)) (schedule k r) = evenPeriods i
-    rw [show dilate k (evenPeriods m) = evenPeriods (m+2*k*m+6*k) by
-      funext i
-      unfold dilate evenPeriods doubleIndex
-      ring]
-    exact ih _
+    exact ih (n := dilate k n) (fun i => (he i).mul_left _)
 
 /-- A common lower bound for the inverse coupling and all the kernel
 precisions suffices. The periods restriction is only at the input. -/
 theorem generated_moment (hk : 1 ≤ k) {γ : ℝ} (hγ : 0 < γ) (hβ : γ ≤ β)
-    (hs : ∀ s ∈ r, γ ≤ s) (he : ∃ m, periods n (schedule k r) = evenPeriods m) :
+    (hs : ∀ s ∈ r, γ ≤ s) (he : ∀ i, Even (periods n (schedule k r) i)) :
     (∫ V, Real.exp (rate k * γ * faces V H 2) ∂generatedLaw β k n r) ≤
       Real.exp (ancestry k r.length * H.card) := by
-  let t := γ / (32768 + 4*noisePrice k)
+  let t := γ / (4*noisePrice k)
   have hn := price_pos k
   have ht : 0 ≤ t := by unfold t; positivity
-  have hu : (32768+4*noisePrice k)*t = γ := mul_div_cancel₀ _ (by positivity)
-  have h1 : 32768*t ≤ β := by linarith only [hu,mul_nonneg hn.le ht,hβ]
-  have h2 (s) (hz : s ∈ r) : t*noisePrice k ≤ s/4 := by linarith only [hu,ht,hs s hz]
+  have hu : (4*noisePrice k)*t = γ := mul_div_cancel₀ _ (by positivity)
+  have hp : 4 ≤ noisePrice k := by unfold noisePrice; linarith only [local_pos k]
+  have h1 : 16*t ≤ β := by linarith only [hu,mul_le_mul_of_nonneg_right hp ht,hβ]
+  have h2 (s) (hz : s ∈ r) : t*noisePrice k ≤ s/4 := by linarith only [hu,hs s hz]
   let F : C(Field (Box n) SU2,ℝ) := ⟨fun V => Real.exp (rate k * γ * faces V H 2),
     by unfold faces; fun_prop⟩
   let W := evolve β n (schedule k r)
@@ -159,7 +160,7 @@ theorem generated_moment (hk : 1 ≤ k) {γ : ℝ} (hγ : 0 < γ) (hβ : γ ≤ 
   exact le_trans (le_of_eq (by unfold rate t; ring)) hx
 
 theorem generated_tail (hk : 1 ≤ k) {γ : ℝ} (hγ : 0 < γ) (hβ : γ ≤ β)
-    (hs : ∀ s ∈ r, γ ≤ s) (he : ∃ m, periods n (schedule k r) = evenPeriods m)
+    (hs : ∀ s ∈ r, γ ≤ s) (he : ∀ i, Even (periods n (schedule k r) i))
     (u : ℝ) (hm : 2*ancestry k r.length ≤ rate k * γ * u) :
     (generatedLaw β k n r).real {V | H.card * u ≤ faces V H 2} ≤
       Real.exp (-(rate k/2) * γ * u * H.card) := by

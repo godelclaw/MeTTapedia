@@ -138,7 +138,7 @@ theorem squareSum_local {X U : Config n} (hu : ∀ l ∈ squares p H, X l = U l)
 
 theorem generated_squares (r : List ℝ)
     (hk : 1 ≤ k) (hγ : 0 < γ) (hβ : γ ≤ β) (hs : ∀ s ∈ r, γ ≤ s)
-    (he : ∃ m, periods n (schedule k r) = evenPeriods m)
+    (he : ∀ i, Even (periods n (schedule k r) i))
     (hi : 1 < n p.1.1) (hj : 1 < n p.1.2)
     (hd : ∀ x ∈ H, ∀ y ∈ H, ∀ z ∈ corners p x, z ∈ corners p y → x = y)
     (U : Config n) :

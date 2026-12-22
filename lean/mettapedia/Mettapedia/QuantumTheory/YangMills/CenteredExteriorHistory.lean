@@ -10,7 +10,7 @@ inserted, to a second evolution started with a local source and with
 reduced precision solely on the tested exterior links.
 
 The density comparison holds on all positive rectangular periods.
-The integrated bound uses the Wilson source estimate on an even cube.
+The integrated bound uses the Wilson source estimate with all input periods even.
 -/
 
 set_option autoImplicit false
@@ -24,7 +24,6 @@ namespace Mettapedia.QuantumTheory.YangMills.CenteredTileBound.Exchange.Test
 open CenteredConnectors CenteredWords SU2CenteredBlock SU2CenteredBlock.Exterior
 open SU2WilsonAveragedKernel (rho rho_pos integral_rho)
 open CompactTransferGap.IntegralKernel (integrable_continuous_fun)
-open SU2WilsonAssembly.Periodic (partitionCost)
 
 variable {n : Axis → ℕ} [∀ i, NeZero (n i)] {k : ℕ}
 
@@ -139,12 +138,12 @@ theorem softened_mass (k : ℕ) (ht : 0 ≤ t) :
 /-- The sum of the prices counts the observed links in the successive
 stencils. The initial term can still grow with the full set of fine
 ancestors. -/
-theorem exterior_moment (hk : 1 ≤ k) (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 32768*t ≤ β)
+theorem exterior_moment (hk : 1 ≤ k) (hβ : 0 < β) (ht : 0 ≤ t) (ht' : 16*t ≤ β)
     (hs : ∀ s ∈ r, 0 ≤ s ∧ 0 < a s ∧ a s ≤ 1 ∧ t*noisePrice k ≤ (1-a s)*s/2)
-    (he : ∃ m, periods n (schedule k r) = evenPeriods m) :
+    (he : ∀ i, Even (periods n (schedule k r) i)) :
     (∫ V, Real.exp (t * observedBudget k (scales k) (Exterior.kept B) H V) *
       mass B (collected k β t n H B r) V) ≤
-    Real.exp (totalPrice k a n H B r + (roots k n H r).card * 6 * partitionCost) *
+    Real.exp (totalPrice k a n H B r + (roots k n H r).card * 6 * squarePrice) *
        ∫ V, evolve β n (schedule k r) V := by
   refine (integral_mono (integrable_continuous_fun _ (by fun_prop))
     (integrable_continuous_fun _ (by fun_prop))

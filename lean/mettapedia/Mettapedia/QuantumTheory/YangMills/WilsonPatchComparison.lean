@@ -192,7 +192,7 @@ theorem evolved_pair (k : ℕ) (r : List ℝ) (hz : 0 ≤ patchPrice β r) :
 curvature. The additive cost grows with the number of fine ancestors. -/
 theorem generated_patch (H : Finset (Box n)) (r : List ℝ)
     (hk : 1 ≤ k) (hγ : 0 < γ) (hβ : γ ≤ β) (hs : ∀ s ∈ r, γ ≤ s)
-    (he : ∃ m, periods n (schedule k r) = evenPeriods m)
+    (he : ∀ i, Even (periods n (schedule k r) i))
     (hf : CanFix S) (hst : S ⊆ T) (hC : 0 ≤ C)
     (hD : ∀ V, (∀ l ∈ S, V l = 1) → freeCost (T \ S) V ≤ C * faces V H 2)
     (U : Config n) {e : ℝ} (hu : ∀ X : Config n, (∀ l ∈ T, X l = U l) → e ≤ faces X H 2) :
