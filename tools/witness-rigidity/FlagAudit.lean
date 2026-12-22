@@ -1,0 +1,36 @@
+import Mettapedia.Combinatorics.WitnessRigidity.FlagFlat
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Refines.count
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Refines.uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Refines.bonus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.cut
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.restrict
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.reveal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.direction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.start
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.lift
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Refines.mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Wide.double
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Wide.step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.in_tail
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.more
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.last
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Gain.refine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Ordered.blind
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Ordered.wide
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Ordered.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.scalar
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.affine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.variation
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.quadratic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Triangular.ordered
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Triangular.subspace
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Triangular.sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.section_space
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Smaller.project
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.dual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.quiet
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Smaller.line
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Smaller.rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.Smaller.four
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Flag.flat

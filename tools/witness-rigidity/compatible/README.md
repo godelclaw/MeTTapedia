@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Serial observations](flags) gives a sharp subspace bound for ordered nonlinear readings and excludes invariant lines from minimal counterexamples.
+
 [Four ternary dimensions](four) gives the sharp bound and all equality cases by a Lean reduction and a finite enumeration.
 
 [Quadratic images and associative multiplication](products) proves the sharp bound under a commutation test, with a gap and an exact description of equality.

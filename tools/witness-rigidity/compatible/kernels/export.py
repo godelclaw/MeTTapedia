@@ -11,6 +11,8 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "flags": ("FlagFlat", ("Flag.Ordered.bound", "Flag.Triangular.sharp",
+                         "Flag.Smaller.line", "Flag.Smaller.rank", "Flag.flat")),
     "products": ("PeirceFlat", ("Peirce.Laws.full", "Peirce.Laws.gap",
                                "Peirce.Laws.equality", "Peirce.sharp",
                                "Peirce.failure")),
