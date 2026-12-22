@@ -6,7 +6,7 @@ Over a field, take two coordinates and forbid erasing the difference $(1,1)$. Fo
 
 The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the namespace `Mettapedia.Combinatorics.WitnessRigidity.Choice`. [The audit](../ChoiceAudit.lean) lists the results. The model admits arbitrary fields, sets of forbidden differences and feature dimensions. Finiteness enters when we count.
 
-[The ternary quadratic application](quadratic) gives the exact structure of a minimum-rank derivative and a degree tradeoff for decoders.
+[The ternary quadratic application](quadratic) gives the exact structure of a minimum-rank derivative and a degree tradeoff for decoders. [Counting both coordinates of an output pair](pairs) adds a factor for independent squares invisible to the derivative.
 
 ## From completions to an exact state
 
