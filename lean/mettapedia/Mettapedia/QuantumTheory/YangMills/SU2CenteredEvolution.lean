@@ -102,26 +102,32 @@ theorem cube_action (n : ℕ) (U : StrongCouplingCrossing.Link 4 n → SU2) :
   rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply, Fintype.sum_prod_type, sum_comm]
   rfl
 
-
-private theorem two_action (e : Axis → X) (U : Field X SU2) :
-    2 * action e U = ∑ i : Axis, ∑ j : Axis, planeCost e U (i,false) (j,false) := by
-  let G (i j : Axis) := if i < j then planeCost e U (i,false) (j,false) else 0
-  have ht : action e U = ∑ i, ∑ j, G i j := by
-    have hh := Finset.sum_subtype (F := inferInstanceAs (Fintype (Plane 4))) (p := fun p : Axis × Axis => p.1 < p.2)
-      (univ.filter fun p : Axis × Axis => p.1 < p.2) (by simp)
-      (fun p => planeCost e U (p.1,false) (p.2,false))
-    unfold action
+/-- The factor two between geometric planes and ordered pairs. The
+identity applies to individual sites as well as a whole torus. -/
+theorem ordered_planes (f : Axis → Axis → ℝ)
+    (hs : ∀ i j, f j i = f i j) (hz : ∀ i, f i i = 0) :
+    2 * ∑ p : Plane 4, f p.1.1 p.1.2 = ∑ i, ∑ j, f i j := by
+  let G (i j : Axis) := if i < j then f i j else 0
+  have ht : (∑ p : Plane 4, f p.1.1 p.1.2) = ∑ i, ∑ j, G i j := by
+    have hh := Finset.sum_subtype (F := inferInstanceAs (Fintype (Plane 4)))
+      (p := fun p : Axis × Axis => p.1 < p.2)
+      (univ.filter fun p : Axis × Axis => p.1 < p.2) (by simp) (fun p => f p.1 p.2)
     rw [← hh, sum_filter, Fintype.sum_prod_type]
-  have hs : action e U = ∑ i, ∑ j, G j i := ht.trans sum_comm
-  rw [two_mul, show action e U + action e U =
-       (∑ i, ∑ j, G i j) + ∑ i, ∑ j, G j i from congrArg₂ (· + ·) ht hs, ← sum_add_distrib]
+  rw [ht, two_mul]
+  conv_lhs => rhs; rw [sum_comm]
+  rw [← sum_add_distrib]
   refine sum_congr rfl fun i _ => ?_
   rw [← sum_add_distrib]
   refine sum_congr rfl fun j _ => ?_
   rcases lt_trichotomy i j with hij|rfl|hji
   · simp [G, hij, hij.not_gt]
-  · simp [G, plane_zero]
-  · simp [G, hji, hji.not_gt, plane_swap e U (i,false) (j,false)]
+  · simp [G, hz]
+  · simp [G, hji, hji.not_gt, hs i j]
+
+theorem two_action (e : Axis → X) (U : Field X SU2) :
+    2 * action e U = ∑ i : Axis, ∑ j : Axis, planeCost e U (i,false) (j,false) :=
+  ordered_planes (fun i j => planeCost e U (i,false) (j,false))
+    (fun _ _ => plane_swap _ _ _ _) (fun _ => plane_zero _ _ _)
 
 theorem action_gauge (e : Axis → X) (U : Field X SU2) (g : X → SU2) :
     action e (gauge e g U) = action e U := by
