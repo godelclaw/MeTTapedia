@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Counting inside polar kernels](kernels) gives a general finite-group image theorem and the unconditional lower bound $3^{(2-\sqrt{2})m}$ for the ternary quadratic question.
+
 Suppose a public record has to distinguish some pairs of inputs. A proposed change merges two records. Will a second change still be possible afterwards?
 
 Over a field, take two coordinates and forbid erasing the difference $(1,1)$. Forgetting either coordinate separately works. Each choice leaves **one** maximal completion. Repeating the first change is safe, while doing both loses the required distinction. The counts agree even though the next permissible operations differ.

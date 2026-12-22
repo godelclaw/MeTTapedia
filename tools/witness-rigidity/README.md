@@ -1,5 +1,7 @@
 # Witness sets near minimum support
 
+[Counting inside polar kernels](compatible/kernels) gives a general finite-group image theorem and the unconditional lower bound $3^{(2-\sqrt{2})m}$ for the ternary quadratic question.
+
 [Which distinctions can we afford to forget?](compatible) gives an exact description of safe linear merges, a forest formulation of quadratic separation and an adaptive index coding theorem.
 
 [Nonlinear witness rigidity](Nonlinear.pdf) follows the change from affine to quadratic decoding, the Boolean three-bit bound and the cost of shared computations. It connects these results to [ternary projections](nonlinear/masks) and [signed faces](signed-faces). The [17-page report source](Nonlinear.typ) links each section to the mathematics and distinguishes formal proofs, finite searches and open questions.

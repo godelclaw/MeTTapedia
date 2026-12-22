@@ -1,0 +1,51 @@
+"""Print a standalone Mathlib proof, with selected axiom reports at the end."""
+
+import argparse
+from pathlib import Path
+
+
+PREFIX = "Mettapedia.Combinatorics.WitnessRigidity."
+BASE = Path(__file__).resolve().parents[4] / "lean/mettapedia"
+TARGETS = {
+    "group": ("OrbitExponent", ("Orbit.Regular.bound", "Orbit.Regular.second")),
+    "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
+                             "Orbit.measured_pairs", "Orbit.ternary",
+                             "Orbit.table", "Orbit.trits")),
+    "squares": ("TallyEstimate", ("Top.diagonal", "Tally.estimate")),
+    "matching": ("CrossSharp", ("Cross.normal", "Cross.Ternary.obstruction")),
+}
+
+
+def export(target):
+    external = {}
+    local = {}
+
+    def visit(name):
+        if name in local:
+            return
+        if name.startswith("Mathlib."):
+            external[name] = True
+            return
+        if not name.startswith(PREFIX):
+            raise ValueError(f"Unexpected dependency {name}")
+        path = BASE / (name.replace(".", "/") + ".lean")
+        body = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("import "):
+                visit(line.split()[1])
+            else:
+                body.append(line)
+        local[name] = "\n".join(body).strip()
+
+    root, reports = TARGETS[target]
+    visit(PREFIX + root)
+    print(*(f"import {name}" for name in external), sep="\n", end="\n\n")
+    print(*local.values(), sep="\n\n", end="\n\n")
+    for item in reports:
+        print(f"#print axioms {PREFIX}{item}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", choices=TARGETS, nargs="?", default="slice")
+    export(parser.parse_args().target)
