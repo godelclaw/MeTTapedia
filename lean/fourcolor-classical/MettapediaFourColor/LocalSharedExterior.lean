@@ -47,7 +47,7 @@ private theorem remainder (s : State G M p) (e : M \ H = W) :
   intro i j h
   exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,fun z a => h.2 ((s.unique (sub a) h.1) ▸ a)⟩
 
-private theorem rank_sum {A B : SimpleGraph V} (a : State G A p) (b : State G (A ⊔ B) p)
+theorem rank_sum {A B : SimpleGraph V} (a : State G A p) (b : State G (A ⊔ B) p)
     (h : Inside H (available A) B) : rank (A ⊔ B) + 2 * size B = rank A := by
   have d : Disjoint A.edgeFinset B.edgeFinset := by
     rw [Finset.disjoint_left]
