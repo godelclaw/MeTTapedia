@@ -4,6 +4,8 @@
 #include <cassert>
 #include <cstdint>
 #include <iostream>
+#include <map>
+#include <string>
 
 namespace {
 constexpr int size = 27;
@@ -63,6 +65,65 @@ bool associative(int a, int b, int c, int d, int e, int f) {
     return true;
 }
 
+// Optional fibre check. Each site of a bit mask represents one output.
+// Parallel binary counters record its number of preimages.
+using Profile = std::array<int, size+1>;
+
+Profile profile(int a, int b, int c, int d, int e, int f) {
+    std::array<Mask,5> bins{1,0,0,0,0};  // the input 0 contributes once
+    auto enter = [&](Mask word) {
+        for (auto &x:bins) {
+            Mask carry = x & word;
+            x ^= word;
+            word = carry;
+            if (!word) break;
+        }
+    };
+    enter(ends[1][a]);
+    enter(ends[3][b]);
+    enter(ends[9][c]);
+    auto both = [&](int i, int j, int diag, int cross) {
+        enter(ends[add(i,j)][add(diag,cross)]);
+        enter(ends[sub(i,j)][sub(diag,cross)]);
+    };
+    both(1,3,add(a,b),d);
+    both(1,9,add(a,c),e);
+    both(3,9,add(b,c),f);
+    int diag = add(add(a,b),c), u=add(d,e),v=sub(d,e);
+    enter(ends[13][add(add(diag, u), f)]);
+    enter(ends[22][sub(add(diag, v), f)]);
+    enter(ends[16][sub(sub(diag, v), f)]);
+    enter(ends[25][add(sub(diag, u), f)]);
+    Profile count{};
+    for (int p=0; p<size; ++p) {
+        int n=0;
+        for (int i=0; i<5; ++i) n += ((bins[i]>>p)&1)<<i;
+        assert(n<=size);
+        ++count[n];
+    }
+    return count;
+}
+
+// Three nonzero orthogonal idempotents give independent scalar squares.
+bool split(int a, int b, int c, int d, int e, int f) {
+    auto square = [&](int i) {
+        int x=i%3, y=i/3%3, z=i/9, result=0;
+        auto term = [&](int u, int v) {
+            if (u%3==1) result=add(result,v);
+            if (u%3==2) result=sub(result,v);
+        };
+        term(x*x,a); term(y*y,b); term(z*z,c);
+        term(x*y,d); term(x*z,e); term(y*z,f);
+        return result;
+    };
+    auto idem = [&](int i) { return square(i)==i; };
+    for (int i=1; i<size; ++i) if (idem(i))
+        for (int j=i+1; j<size; ++j) if (idem(j) && idem(add(i,j)))
+            for (int k=j+1; k<size; ++k)
+                if (idem(k) && idem(add(i,k)) && idem(add(j,k))) return true;
+    return false;
+}
+
 int bits(Mask x) {
     int n = 0;
     for (; x; x &= x-1) ++n;
@@ -70,7 +131,11 @@ int bits(Mask x) {
 }
 }
 
-int main() {
+int main(int argc, char **argv) {
+    const bool profiles = argc==2 && std::string(argv[1])=="--profiles";
+    if (argc>1 && !profiles) return 2;
+    std::map<Profile, std::uint64_t> counts;
+    int exceptional=0;
     tables();
     std::array<std::uint64_t, size+1> histogram{};
     for (int a = 0; a < size; ++a) {
@@ -87,6 +152,15 @@ int main() {
                             int key=bits(image);
                             if (key==8) assert(associative(a,b,c,d,e,f));
                             ++histogram[key];
+                            if (profiles && key<16) {
+                                Profile s=profile(a,b,c,d,e,f);
+                                assert(size-s[0]==key);
+                                if (key==8 && s[1]==1 && s[2]==3 && s[4]==3 && s[8]==1) {
+                                    assert(split(a,b,c,d,e,f));
+                                    ++exceptional;
+                                }
+                                ++counts[s];
+                            }
                         }
                     }
                 }
@@ -100,4 +174,14 @@ int main() {
     }
     assert(total == 387420489);
     assert(histogram[8] == 7488);
+    if (profiles) {
+        for (const auto &entry : counts) {
+            std::cout << "sizes " << entry.second;
+            for (int i=1; i<=size; ++i)
+                for (int j=0; j<entry.first[i]; ++j) std::cout << ' ' << i;
+            std::cout << '\n';
+        }
+        assert(exceptional==1872);
+        std::cout << "split " << exceptional << '\n';
+    }
 }

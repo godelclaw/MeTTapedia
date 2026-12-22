@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Polynomial tests on independent observations](tensor) gives an exact product law and a computer-assisted test for regular three-dimensional blocks.
+
 [One distribution for every test](mass) proves the sharp bound with arbitrary two-dimensional layers and arbitrary square-zero layers in a chain of ideals.
 
 [Simultaneous observations](blocks) uses polynomial multiplicities to handle arbitrarily large affine blocks, even when their kernels change from input to input.
