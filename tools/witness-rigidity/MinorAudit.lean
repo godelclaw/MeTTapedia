@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.MinorChain
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.Supports.weaken
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.transfer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.exchange_C
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.exchange_X
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.exchange_coeff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.extracted
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.expand_C
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.expand_X
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.index_degree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.product_input
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.assembled
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.determinant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.patch_mem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.coefficient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.Good.refine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.assemble
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.low
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.low_entry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.entry_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.expand_entry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.active
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.form_expand
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.represents
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.linear_family
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.layer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.advance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.Chain.stable
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.Chain.traced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.Chain.sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.obstruction
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Minor.flat
