@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Quadratic images and associative multiplication](products) proves the sharp bound under a commutation test, with a gap and an exact description of equality.
+
 [Counting inside polar kernels](kernels) gives a general finite-group image theorem and the unconditional lower bound $3^{(2-\sqrt{2})m}$ for the ternary quadratic question.
 
 Suppose a public record has to distinguish some pairs of inputs. A proposed change merges two records. Will a second change still be possible afterwards?

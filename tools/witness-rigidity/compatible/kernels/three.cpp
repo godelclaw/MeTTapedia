@@ -44,6 +44,25 @@ Mask two(int i, int j, int diag, int cross) {
     return ends[add(i, j)][add(diag, cross)] | ends[sub(i, j)][sub(diag, cross)];
 }
 
+// The commutative multiplication is recovered by polarization divided by two.
+bool associative(int a, int b, int c, int d, int e, int f) {
+    const int m[3][3] = {{a,opposite[d],opposite[e]}, {opposite[d],b,opposite[f]},
+                         {opposite[e],opposite[f],c}};
+    auto mul = [&](int v, int i) {
+        int w = 0;
+        for (int j=0; j<3; ++j,v/=3) {
+            if (v%3==1) w=add(w,m[i][j]);
+            if (v%3==2) w=sub(w,m[i][j]);
+        }
+        return w;
+    };
+    for (int i=0; i<3; ++i)
+        for (int j=0; j<3; ++j)
+            for (int k=i+1; k<3; ++k)
+                if (mul(m[i][j], k) != mul(m[j][k], i)) return false;
+    return true;
+}
+
 int bits(Mask x) {
     int n = 0;
     for (; x; x &= x-1) ++n;
@@ -65,7 +84,9 @@ int main() {
                         Mask xz = xy | two(1, 9, add(a, c), e);
                         for (int f = 0; f < size; ++f) {
                             Mask image = xz | two(3, 9, add(b, c), f) | all_three(diag, d, e, f);
-                            ++histogram[bits(image)];
+                            int key=bits(image);
+                            if (key==8) assert(associative(a,b,c,d,e,f));
+                            ++histogram[key];
                         }
                     }
                 }
@@ -78,4 +99,5 @@ int main() {
         total += histogram[i];
     }
     assert(total == 387420489);
+    assert(histogram[8] == 7488);
 }

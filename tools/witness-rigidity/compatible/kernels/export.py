@@ -11,6 +11,9 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "products": ("PeirceFlat", ("Peirce.Laws.full", "Peirce.Laws.gap",
+                               "Peirce.Laws.equality", "Peirce.sharp",
+                               "Peirce.failure")),
     "squares": ("TallyEstimate", ("Top.diagonal", "Tally.estimate")),
     "matching": ("CrossSharp", ("Cross.normal", "Cross.Ternary.obstruction")),
 }

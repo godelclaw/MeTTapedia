@@ -106,7 +106,7 @@ python3 -B export.py group > GroupBound.lean
 python3 -B export.py slice > SliceBound.lean
 ```
 
-The [three-variable check](three.cpp) counts all $3^{18}=387{,}420{,}489$ vector-valued homogeneous quadratics $Q$ on three trits with three output trits. It evaluates $x+Q(x)$ on all 27 inputs, grouping the nonzero inputs into 13 opposite pairs. The smallest image has eight elements and occurs 7,488 times. This finite check is independent of the group proof.
+The [three-variable check](three.cpp) counts all $3^{18}=387{,}420{,}489$ vector-valued homogeneous quadratics $Q$ on three trits with three output trits. It evaluates $x+Q(x)$ on all 27 inputs, grouping the nonzero inputs into 13 opposite pairs. The smallest image has eight elements and occurs 7,488 times. All 7,488 pass the [associative multiplication test](../products). This finite check is independent of the group proof.
 
 ```sh
 g++ -std=c++17 -Wall -Wextra -pedantic -O3 three.cpp -o three
