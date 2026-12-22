@@ -1492,6 +1492,54 @@ above or the two large cuts and a third face. The pair may depend on
 the contact. The theorem supplies a place to try an exchange. It does
 not prove that this exchange must finish.
 
+\paragraph{Removing the cut assumption.}
+There is a second way to draw the two bits. It works even when erasing
+all dots leaves the map connected. In $G\setminus F$ take the cycle
+containing $x$. Its vertices get first bit one. The cycle containing
+$y$ gets zero. If the cycles coincide we have finished already.
+Other cycles may join the one side in any combination that keeps
+that side connected in $G$. Set the second bit independently in the
+same way for $H$. The answers at $x,y$ are still $11,00$.
+Only the common edge can change both bits.
+
+Assume again that neither retained matching allows a finish directly
+or in one exchange. Follow the $y$-cycle of $G\setminus H$ to its
+first entry into the first bit's one side. Such an entry exists
+because that cycle meets the $x$-cycle of $G\setminus F$.
+We have crossed from $00$ to $10$. Close the walk by going inside
+the first bit's one side to $x$ and across $xy$ to $y$. This closed
+walk crosses the bottom side of the following square exactly once.
+\[
+ \begin{array}{ccc}
+ 01&\longleftrightarrow&11\\[-2pt]
+ \updownarrow&&\updownarrow\\[-2pt]
+ 00&\longleftrightarrow&10
+ \end{array}
+\]
+As before, some face other than the one opposite the pentagon
+detects this odd crossing. Interchanging the bits gives the second
+test. At most one test can use the pentagon, since the two tests
+would put different labels at its only free position.
+
+On the resulting third face the diagonal is absent. If the top side
+were missing, the first bit alone would detect all bottom transitions.
+If the left or right side were missing, the indicator of $00$ or
+$10$ respectively would do so. Each such bit changes evenly on a
+closed walk. Hence all four sides occur. Unlike the preceding cut
+argument, these four edges need not be dots.
+
+The conclusion holds for \emph{every} allowed choice of sides, with
+either end named $x$ (\path{Cap.oriented}, \path{Cap.windowed_twelve}).
+The face can vary with the choice. Conversely a single choice without
+such a face forces a finish. No bound on other face lengths enters.
+In three 52-vertex examples the program \path{cycle_window.py} tested
+3,589 unfinished pairs at pentagons for which at least one set of
+dots leaves a connected graph after deletion. Taking just the cycles
+at either end detects 1,504 finishes. Allowing connected unions detects
+705 more. These are counts of pairs on those examples. The three
+missing-side implications take 30,535 instructions together in
+\path{window_laws.py}. Lean supplies the geometry.
+
 \paragraph{Checks of the choice of face.}
 On the two 52-vertex examples in \path{cap_return.py}, test every
 unfinished partner pair at a pentagon whose two sets of dots are cuts.

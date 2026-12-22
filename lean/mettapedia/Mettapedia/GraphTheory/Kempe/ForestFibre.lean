@@ -137,7 +137,7 @@ theorem list_connected [Fintype V] (acyclic : G.IsAcyclic) (L : V → Set α)
       ReflTransGen Move C D from this _ V G rfl acyclic L C D
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     intro V inst G count acyclic L C D
     by_cases inhabited : Nonempty V
     · have := inhabited

@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalCapWindowSupply
 import MinimalRepair
 import MettapediaFourColor.AugmentAudit
 import MettapediaFourColor.LocalAudit
@@ -58,3 +59,10 @@ run_cmd do
      ``TwinCut.twoCycles, ``TwinCut.nine, ``TwinCut.exact_two, ``TwinCut.fixed,
      ``TwinCut.fixed_unfinished, ``TwinCut.finish_after_change, ``TwinCut.colourable,
      ``TwoCycles.separates, ``TwinCut.pentagon, ``TwinCut.opposite, ``TwinCut.remote]
+
+run_cmd do
+  checkRepairRoots "Cycle intersections"
+    [``Cap.far_index, ``Cap.Side.cycle, ``Cap.Side.agree, ``Cap.first_entry, ``Cap.third,
+     ``Cap.square_on, ``Cap.oriented, ``Cap.window, ``Cap.reverse_window,
+     ``Cap.cycles, ``Cap.improve_of_no_window,
+     ``Cap.windowed_twelve, ``TwinCut.actual_window]

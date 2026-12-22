@@ -59,20 +59,17 @@ theorem nonadjacent [Finite V] (p : Partner G F H x y) (a : ¬shore G F x y) (b 
   · exact l.2 (.refl _)
   exact r.2 (.refl _)
 
-theorem middle (d : G.Dart) {i : V} (p : Partner G F H x y)
-    (a : ¬shore G F x y) (b : ¬shore G H x y)
-    (orientation : (d.fst = x ∧ d.snd = y) ∨ (d.fst = y ∧ d.snd = x))
-    (short : ShortFaces.size D.toRotationSystem (face D d) ≤ 6)
-    (z : G.Dart) (inc : z ∈ orbitFaceDarts D.toRotationSystem (face D d))
-    (first : z.fst = i) (off : ¬(shore G F x i ↔ shore G H x i)) :
-    i = ((D.toRotationSystem.phi ^ 3) d).fst ∨
-    i = ((D.toRotationSystem.phi ^ 4) d).fst := by
+theorem far_index (d : G.Dart) {i : V} (z : G.Dart)
+    (inc : z ∈ orbitFaceDarts D.toRotationSystem (face D d)) (first : z.fst = i)
+    (far : ∀ u, u = d.fst ∨ u = d.snd → ¬G.Adj u i) :
+    ∃ k : ℕ, 3 ≤ k ∧ k+1 < ShortFaces.size D.toRotationSystem (face D d) ∧
+      ((D.toRotationSystem.phi ^ k) d).fst = i := by
   let R := D.toRotationSystem
   let v (k : ℕ) := ((R.phi ^ k) d).fst
   let n := (R.faceOrbit d).card
-  unfold ShortFaces.size face at short
-  unfold face at inc
-  rw [orbitFaceDarts_dartOrbitFace_eq_faceOrbit] at short inc
+  unfold ShortFaces.size
+  unfold face at inc ⊢
+  rw [orbitFaceDarts_dartOrbitFace_eq_faceOrbit] at inc ⊢
   obtain ⟨⟨k,hk⟩,eq⟩ := faceOrbitDartAt_surjective R d ⟨z,inc⟩
   have at_i : v k = i :=
     (congrArg (fun u : {u // u ∈ R.faceOrbit d} => u.val.fst) eq).trans first
@@ -83,11 +80,6 @@ theorem middle (d : G.Dart) {i : V} (p : Partner G F H x y)
     rw [pow_succ',Equiv.Perm.mul_apply]
     exact (next_corner D _).1
   have one : v 1 = d.snd := D.vertexRotation_fst _
-  have far (u : V) (e : u = d.fst ∨ u = d.snd) : ¬ G.Adj u i := by
-    intro w
-    apply off
-    apply agree_near p a b
-    rcases orientation with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> rcases e with rfl|rfl <;> tauto
   have begin' : 3 ≤ k := by
     by_contra! h
     interval_cases k
@@ -102,8 +94,22 @@ theorem middle (d : G.Dart) {i : V} (p : Partner G F H x y)
     have e := edge k
     rw [t,fin,at_i] at e
     exact far _ (.inl rfl) e.symm
-  change n ≤ 6 at short
-  change k < n at hk
+  exact ⟨k,begin',lt_of_le_of_ne hk last,at_i⟩
+
+theorem middle (d : G.Dart) {i : V} (p : Partner G F H x y)
+    (a : ¬shore G F x y) (b : ¬shore G H x y)
+    (orientation : (d.fst = x ∧ d.snd = y) ∨ (d.fst = y ∧ d.snd = x))
+    (short : ShortFaces.size D.toRotationSystem (face D d) ≤ 6)
+    (z : G.Dart) (inc : z ∈ orbitFaceDarts D.toRotationSystem (face D d))
+    (first : z.fst = i) (off : ¬(shore G F x i ↔ shore G H x i)) :
+    i = ((D.toRotationSystem.phi ^ 3) d).fst ∨
+    i = ((D.toRotationSystem.phi ^ 4) d).fst := by
+  have far (u : V) (e : u = d.fst ∨ u = d.snd) : ¬ G.Adj u i := by
+    intro w
+    apply off
+    apply agree_near p a b
+    rcases orientation with ⟨rfl,rfl⟩|⟨rfl,rfl⟩ <;> rcases e with rfl|rfl <;> tauto
+  obtain ⟨k,_,_,at_i⟩ := far_index D d z inc first far
   rcases (show k = 3 ∨ k = 4 by omega) with rfl|rfl
   · exact .inl at_i.symm
   exact .inr at_i.symm

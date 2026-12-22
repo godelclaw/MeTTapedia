@@ -11,6 +11,18 @@ import MettapediaFourColor.JointWheelExamplesAudit
 import MettapediaFourColor.GeometricCoreCheckpointAudit
 import MettapediaFourColor.JointBoundaryAudit
 import MettapediaFourColor.LoopHistoryAudit
+import MettapediaFourColor.StripSixBarrierAudit
+import MettapediaFourColor.StripSixConnectionAudit
+import MettapediaFourColor.StripSixDualAudit
+import MettapediaFourColor.StripSixJointAudit
+import MettapediaFourColor.StripSixMixedAudit
+import MettapediaFourColor.StripSixOrderAudit
+import MettapediaFourColor.StripSixPhaseAudit
+import MettapediaFourColor.StripSixReleaseAudit
+import MettapediaFourColor.StripSixSamePairAudit
+import MettapediaFourColor.NativeFiveSixDualAudit
+import MettapediaFourColor.NativeFiveSixSimpleAudit
+import MettapediaFourColor.PlanarGraphBoundaryAudit
 
 /-!
 # Geometric families and their reconstruction laws

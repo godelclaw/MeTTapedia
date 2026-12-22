@@ -48,7 +48,7 @@ theorem of_pointwise [Fintype V] (C D : G.Coloring α) (a b : α)
       Relation.ReflTransGen (Step a b) C D from this _ C rfl hpair
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     intro C hcard hpair
     by_cases heq : C = D
     · subst C

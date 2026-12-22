@@ -52,6 +52,17 @@ audit. Their dependency closures overlap.
 | [Branching closure](../MettapediaFourColor/BranchingClosureAudit.lean) | 20 + 19 | Ternary choices and loop components |
 | [Loop history](../MettapediaFourColor/LoopHistoryAudit.lean) | 5 | The switches produce the actual field used to reconstruct the junction |
 
+Two native audits cover [duality](../MettapediaFourColor/NativeFiveSixDualAudit.lean)
+and [simplicity](../MettapediaFourColor/NativeFiveSixSimpleAudit.lean).
+The [planar closure audit](../MettapediaFourColor/PlanarGraphBoundaryAudit.lean)
+checks how a disk supplies the exterior hypothesis. Nine strip audits
+then test the same principle on D0099. Here **port six** names a position
+on an eleven-port boundary. The [disk theorem](../MettapediaFourColor/StripSixJointReconstruction.lean)
+assumes the specified occurrence and initial colour pattern. It proves
+strict vertex descent and reconstructs a whole colouring agreeing with
+one recoloured exterior. The [mixed example](../MettapediaFourColor/StripSixMixedExample.lean)
+shows why arbitrarily many switches of one fixed colour pair can fail.
+
 The [bounded theorem](../MettapediaFourColor/FiveSixEighteen.lean) covers
 every finite connected simple spherical triangulation with degrees five and
 six through 18 vertices. At order 18 the six vertices of degree six can
@@ -300,6 +311,40 @@ applies. With at most one large face, [absence of the third face
 forces improvement](../MettapediaFourColor/LocalCapRemote.lean) in the
 specified deficient state. When the third face exists, finding a
 successful exchange remains open.
+
+### A third face even when deleting the marks leaves a path
+
+Label every vertex by two bits. The first is constant on each cycle
+outside F and the second on each cycle outside H. Put 11 at x and 00
+at y. For each bit require the vertices carrying one to be connected
+in the original graph. Taking just the two cycles at x always works
+when neither complementary graph connects x to y.
+
+If neither exchange succeeds, **every** such labelling must have a face
+away from the two faces at xy with all four transitions in the square
+
+```text
+01 ----- 11
+ |        |
+00 ----- 10
+```
+
+[Follow the second cycle](../MettapediaFourColor/LocalCapWindow.lean)
+from y to its first entry into the first bit's selected side. Close
+the walk within that side and across xy. The bottom transition occurs
+just once. As in the cut proof, a face detects it, and reversing the
+roles of the bits ensures that at least one witness misses both faces
+at xy. On that face the diagonal is impossible. If another side were
+missing, a single bit or a corner indicator would detect the bottom
+transition, contradicting [the face test](../MettapediaFourColor/LocalCapWindowFace.lean).
+
+The [selection theorem](../MettapediaFourColor/LocalCapWindowSupply.lean)
+allows either end as x, regardless of the other face lengths. A single
+allowed labelling without such a face forces a finish. The test gives a
+sufficient condition. These four edges need not be available marks.
+The [control](../../../tools/fourcolor/micromath/embedded/cycle_window.py)
+independently checks the predicted finishes. The two-change example
+below has the required face even though the first exchange fails.
 
 ## Why the choice of face matters
 

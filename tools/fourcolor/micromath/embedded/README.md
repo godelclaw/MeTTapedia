@@ -1732,3 +1732,46 @@ in that block. Charging only for distinct edges changed anywhere on the
 dodecahedral diagram gives 18 for a free destination and 20 for rank
 zero. These are Python controls for the fixed sign masks and prices.
 The graph theorems are in Lean.
+
+## Two cycle labels on a remote face
+
+Use a fresh output directory with the [existing tools](window_laws.py).
+
+```sh
+python3 -B cycle_window.py
+python3 -B window_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[The graph test](cycle_window.py) starts with two unfinished matchings
+sharing exactly one edge at a pentagon. Deleting the possible marks
+of at least one matching leaves the graph connected. Try the two
+complementary cycles through one end, then the other. Next allow each
+cycle to grow to any connected union of whole cycles still excluding
+the other end. When no remote face sees all four transitions for a
+choice, verify the predicted finish by searching actual partners.
+
+| 52-vertex graph | Pairs | Detected using cycles alone | Additional pairs from unions |
+| --- | ---: | ---: | ---: |
+| Upper | 1,244 | 605 | 269 |
+| Nonagon | 1,198 | 494 | 222 |
+| Twin cut | 1,147 | 405 | 214 |
+
+Counts are program checks. Each pair counts once. An undetected pair
+can still have a successful exchange.
+
+[Three Micromath laws](window_laws.py) explain the last step of
+[the face argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalCapWindowFace.lean).
+Without diagonals, missing the top, left or right side makes a
+bottom crossing the change of a single bit or a corner indicator.
+The proofs take 6,930, 11,624 and 11,968 instructions, with 13 more
+to link them. The 30,535-instruction stream occupies 289,375 bytes,
+193,528 with Zstandard level 9. Median warm checks over seven runs
+including startup were 2.15 and 2.14 ms. Both checkers accepted the
+linked proof. The controls reject allowing a diagonal and breaking the
+join. The stream proves the local truth laws. Lean proves the
+[geometric implications](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalCapWindowSupply.lean).
+
+```text
+challenge  7ab3bc945d9744cdd6f8aa845c5ab9851de3290f8daf3e4d282cdb2efd416330
+proof      1b47b762099216cea29c73aa634baee1b9eb0de982d6e4c0b56110d3a39efaf5
+```
