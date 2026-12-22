@@ -1,0 +1,90 @@
+# Which distinctions can we afford to forget?
+
+Suppose a public record has to distinguish some pairs of inputs. A proposed change merges two records. Will a second change still be possible afterwards?
+
+Over a field, take two coordinates and forbid erasing the difference $(1,1)$. Forgetting either coordinate separately works. Each choice leaves **one** maximal completion. Repeating the first change is safe, while doing both loses the required distinction. The counts agree even though the next permissible operations differ.
+
+The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the namespace `Mettapedia.Combinatorics.WitnessRigidity.Choice`. [The audit](../ChoiceAudit.lean) lists the results. The model admits arbitrary fields, sets of forbidden differences and feature dimensions. Finiteness enters when we count.
+
+## From completions to an exact state
+
+Write $V$ for a vector space, $K$ for a subspace we agree to erase, and $D$ for forbidden differences. Safety means $K\cap D=\varnothing$. For a feature map $\phi$ and required distinctions $R$, take
+
+$$
+D=\{\phi(x)-\phi(y):R(x,y)\}.
+$$
+
+An affine readout $b+L\phi$ satisfies the specification precisely when $\ker L$ is safe. Every safe $K$ is realizable by taking the quotient. Obligatory identifications $E$ generate the mandatory kernel $\operatorname{span}\{\phi(x)-\phi(y):E(x,y)\}$. Testing just that subspace decides whether any such simultaneous readout exists.
+
+Let $E(K)$ be the set of maximal safe subspaces containing $K$. Directed unions preserve safety, so every safe kernel extends even in infinite dimension. Three descriptions agree.
+
+* **Completions.** $E(K+L)=E(K)\cap E(L)$. In any join semilattice with a downward closed test and maximal extensions, $E(K)\subseteq E(L)$ exactly when every future request allowed at $K$ is also allowed at $L$.
+* **Canonical representative.** $C(K)=\bigcap E(K)$, taking the empty intersection to be $V$. This is the greatest subspace with the same future tests as $K$. It satisfies $C(C(K)+C(L))=C(K+L)$.
+* **Single directions.** Let $B_K=\{v:K+\langle v\rangle\text{ is unsafe}\}$. Then
+  $$
+  C(K)=\{u:B_K+u=B_K\}.
+  $$
+  Thus knowing which single requests would fail suffices to tell states apart. To grant several requests simultaneously, test their span.
+
+For the last identity, every unblocked vector lies in some maximal completion of $K$. An element of every completion translates that union to itself. Conversely suppose translation by $u$ preserves the union. For any maximal completion $M$, $x\in M$ and nonzero scalar $a$, the vector $a^{-1}x+u$ lies in some completion. Hence $x+au$ is safe. Maximality forces $u\in M$. This proof incorporates rescalings even for asymmetric $D$.
+
+There is an important limit on caching. $C(K)$ represents the *feasibility* of further merges. Saturating to it can erase more than $K$ did. A client reading the actual public values, or charging for them, may need the original kernel as well.
+
+## Counting the outputs
+
+Let $X$ be the finite population we charge for. Its features may be repeated and the obligations may involve other inputs. Each rooted forest on $X$ asks to erase all child–parent differences. Write $K_T$ for their span. Then
+
+$$
+\min_{K\text{ safe}} |\operatorname{im}(\phi\bmod K)|
+= |X|-\max_{T:\ K_T\text{ safe}} |\operatorname{edges}(T)|
+$$
+
+whenever a safe kernel exists. The Lean statement `forest_iff` uses equivalence of bounds and handles even an infeasible specification. Every tree lies in one fibre. Conversely stars formed inside the fibres realize equality. Linearly dependent edges count separately. It is the number of input records merged that matters here.
+
+**For [the ternary quadratic question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b586deb91dd7569ff83447469f3768150f9851d2)** use $\phi(v)=(v,v\otimes v)$. The universal property of the tensor product gives every affine plus bilinear-on-the-diagonal readout. Every resulting finite-dimensional quotient can be sent in field coordinates. The charged vertices are all $7^m$ legal words. Forbid a difference precisely when it joins a legal word to an illegal one, allowing all cross-site terms. By `Ternary.sharp_iff` the proposed $2^m$ bound is equivalent to requiring **at most $7^m-2^m$ edges** in every safe forest. This removes the quantifier over output dimensions. The extremal inequality still needs proof.
+
+## Weights and independent repetitions
+
+For an observer $f$ and probability $p$ on $X$, put $w_p(f)=\Pr[f(U)=f(U')]$ for two independent draws. This is the sum of squared fibre masses. Cauchy gives $1\le |f(X)|w_p(f)$. For nonempty $X$, equality is attained by choosing one representative from each fibre and giving them equal weight. Consequently a lower bound $n$ holds exactly when **for every maximal safe kernel** there **exists** a distribution with $n w_p\le 1$. Finding a small family of distributions with this property is a separate mathematical problem. An arbitrary choice of representatives already needs knowledge of the fibres.
+
+The event of pairs individually possible after $K$ is the union of the equivalence events over $E(K)$. Its mass bounds every further safe observer's collision probability from above. At maximality it is exact. The proof uses the additive probability calculation `probWeakness` from [QuantaleWeakness](../../../lean/mettapedia/Mettapedia/Algebra/QuantaleWeakness.lean). Taking a supremum of pair weights would answer a different question.
+
+For a family of independent obligations a difference is forbidden if **any** of its projections is forbidden, whatever the other entries. Every jointly safe kernel is then contained in the product of its projections, which is itself safe. Maximal kernels are exactly products of maximal kernels. Thus on the full product population the individual lower bounds multiply, even if a single linear readout acts on all coordinates. This hypothesis needs to be checked. For example, with two source symbols, each of two receivers knowing the other's symbol, broadcasting the sum needs only $|F|$ values. With no side information $|F|^2$ are necessary.
+
+Independent probabilities multiply under independent observations. A different theorem, `amplify_pairs`, allows arbitrary correlated weights on each repeated population. If for unboundedly many $k$ one can put a distribution $p_k$ on $X^k$ with
+
+$$
+n^k w_{p_k}(f^{\times k})\le C k^d,
+$$
+
+then $|f(X)|\ge n$. The exact identity $|f^{\times k}(X^k)|=|f(X)|^k$ absorbs the polynomial loss. This uses the repetition of a fixed observer and makes no assumption that an arbitrary joint quadratic observer is independent.
+
+## Two consequences for systems with shared information
+
+**Linear index coding.** Receiver $i$ knows $S_i v$ and wants $T_i v$, with both maps linear and the source ranging over the whole space. The forbidden changes satisfy $S_i u=0$ and $T_i u\ne0$ for some $i$. A safe kernel admits linear corrections $C_i$ with $T_i=C_i S_i$ on that kernel. Hence every maximal kernel is exactly the kernel of the stacked residual $(T_i-C_i S_i)_i$. Minimizing its rank recovers the full-source linear minrank criterion.
+
+Now let a sender pick each scalar linear probe after seeing the earlier answers and postprocess the transcript arbitrarily. Fix **any** input $v$ and freeze its path. Every perturbation in the common kernel of the probes follows that same path. A forbidden change there would make a receiver see the same message and side information and require a different answer. Thus the frozen probes themselves work for the whole space. In finite dimension, the minimum worst-case number of scalar probes equals minrank. The assumptions exclude restricted source promises, nonlinear probes and receiver-specific adaptive access. The cost here is the number of probes, which may exceed the size of the final public message.
+
+**Public agreement and hidden choices.** For public data $f$ and any joint demand $d$, the minimum alphabet for one unrestricted shared label is the maximum of $|d(f^{-1}(z))|$ over public values $z$ (zero for empty input). The lower bound is an injection within each fibre. The upper bound reuses labels between fibres. For mandatory linear merges take $f$ to be the quotient by their span. A demand can be an entire table of responses to future queries. Counting choices separately for each query loses the requirement that a single label support them all.
+
+This explains one boundary of the [audited public-syntax obstruction](../../../lean/mettapedia/Mettapedia/Computability/PNP/README.md). If public data must be identical and a designated demand differs, no processing of that public value can meet both requirements. Allowing extra labels changes the model and incurs the fibre cost above. Nothing here supplies such a label to the original observer or settles P versus NP.
+
+## Proof map and provenance
+
+| Modules prefixed by `Choice` | Main results |
+| --- | --- |
+| Completion, Period, Signals | `subset_iff`, `greatest`, `period`, `one_direction`, `compare_count`, `pair_bound` |
+| Observer, Forest, Quadratic, Ternary | `admissible`, `forest_iff`, `binary_quadratic`, `Ternary.sharp_iff` |
+| Probability, Product, Amplify | `adaptive`, `maximal_pi`, `direct_product`, `prob_product`, `amplify_pairs` |
+| Index, Adaptive | `Index.maximal_residual`, `Index.minrank`, `Index.path`, `Index.adaptive_minrank` |
+| Public, Control | `feasible`, `public_advice`, `Control.equal_counts`, `Control.coupled`, `Control.separate` |
+
+[Bennett's extension counts](https://arxiv.org/abs/2301.12987) and [Goertzel's quantale-weakness approach](https://arxiv.org/abs/2510.08814) motivate retaining which completions remain compatible and comparing pair events. The repository already treats [independent and coupled completions](../../../lean/mettapedia/Mettapedia/Enactive/CompletionComposition.lean) and [distribution-sensitive comparisons](../../../lean/mettapedia/Mettapedia/Enactive/CredalWeakness.lean). The finite count here instantiates `bennettWeakness`. The intersection law and the period characterization do not require a probability model.
+
+Comparison in every future context is familiar from [syntactic monoids](https://arxiv.org/abs/1504.02694). Translation stabilizers are standard in [additive combinatorics](https://arxiv.org/abs/1303.3539). The [coded side information literature](https://arxiv.org/abs/1506.00785) supplies the minrank setting. Affine path certificates are familiar from [parity decision trees](https://drops.dagstuhl.de/storage/00lipics/lipics-vol339-ccc2025/html/LIPIcs.CCC.2025.16/LIPIcs.CCC.2025.16.html). The synthesis here identifies the completion intersection with the period of the rejected requests, converts the exact output problem to simultaneous forests, and applies the same kernel test to every adaptive path. No priority claim is intended.
+
+To check the proofs from `lean/mettapedia` with the repository toolchain, run
+
+```sh
+lake env python3 -B ../../tools/witness-rigidity/replay.py ChoiceAudit
+```

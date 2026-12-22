@@ -1,5 +1,7 @@
 # Witness sets near minimum support
 
+[Which distinctions can we afford to forget?](compatible) gives an exact description of safe linear merges, a forest formulation of quadratic separation and an adaptive index coding theorem.
+
 [Nonlinear witness rigidity](Nonlinear.pdf) follows the change from affine to quadratic decoding, the Boolean three-bit bound and the cost of shared computations. It connects these results to [ternary projections](nonlinear/masks) and [signed faces](signed-faces). The [17-page report source](Nonlinear.typ) links each section to the mathematics and distinguishes formal proofs, finite searches and open questions.
 
 [How many bits describe a witness?](Rigidity.pdf) is a 19-page guide to the main arguments, worked examples and open questions. The [Typst source](Rigidity.typ) links to the proof and experiment revision used for the report.
