@@ -242,7 +242,7 @@ theorem induce_complement_connected_of_component_boundary_saturation
     (hsaturation : ∀ other :
       (G.deleteEdges (edgeFinsetValueSet removed)).ConnectedComponent,
       componentCrossingEdges removed other = removed) :
-    (G.induce (fun vertex => vertex ∉ component.supp)).Connected := by
+    (G.induce {vertex | vertex ∉ component.supp}).Connected := by
   rcases hremoved with ⟨edge, hedge⟩
   have hcrossComponent : EdgeCrossesVertexSide G
       (fun vertex => vertex ∈ component.supp) edge := by
@@ -287,9 +287,9 @@ theorem induce_complement_connected_of_component_boundary_saturation
         hinsideCandidate hinside
     · simpa [houtsideEq] using hendpointCandidate
   have hcomplement_eq_other :
-      (fun vertex => vertex ∉ component.supp) = otherComponent.supp := by
-    funext vertex
-    apply propext
+      {vertex | vertex ∉ component.supp} = otherComponent.supp := by
+    apply Set.ext
+    intro vertex
     constructor
     · intro hnotComponent
       let candidate :

@@ -140,8 +140,8 @@ theorem exists_component_exactBoundary_connectedSides_of_dualCycle
           (GoertzelV24FiniteDeletionCyclicCut.edgeFinsetValueSet removed)).ConnectedComponent,
       GoertzelV24FiniteDeletionCyclicCut.componentCrossingEdges
           removed component = removed ∧
-        (G.induce (fun vertex => vertex ∈ component.supp)).Connected ∧
-        (G.induce (fun vertex => vertex ∉ component.supp)).Connected := by
+        (G.induce {vertex | vertex ∈ component.supp}).Connected ∧
+        (G.induce {vertex | vertex ∉ component.supp}).Connected := by
   dsimp only
   let removed := dualWalkCrossingEdges
     (orbitFaceBoundary data.toRotationSystem)
@@ -231,8 +231,8 @@ theorem component_exactBoundary_connectedSides_of_dualCycle
       (Finset.univ : Finset (OrbitFace data.toRotationSystem)) hunique walk
     GoertzelV24FiniteDeletionCyclicCut.componentCrossingEdges
         removed component = removed ∧
-      (G.induce (fun vertex => vertex ∈ component.supp)).Connected ∧
-      (G.induce (fun vertex => vertex ∉ component.supp)).Connected := by
+      (G.induce {vertex | vertex ∈ component.supp}).Connected ∧
+      (G.induce {vertex | vertex ∉ component.supp}).Connected := by
   dsimp only
   let removed := dualWalkCrossingEdges
     (orbitFaceBoundary data.toRotationSystem)

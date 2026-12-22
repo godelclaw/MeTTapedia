@@ -238,7 +238,7 @@ theorem colourable_of_low (core : V) (geometry : Geometry R)
     (rotationPrimalGraph R).Colorable 4 := by
   generalize size : Nat.card R.D = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     rcases NativeBoundedNormalization.normalize R core geometry upper remote 6 (by decide) odd low
         with solved | pending
     · exact solved

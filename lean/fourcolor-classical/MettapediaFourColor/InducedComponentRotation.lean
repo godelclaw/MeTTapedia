@@ -50,8 +50,8 @@ theorem vertex_step (d : (G.induce (t : Set V)).Dart) :
         (includeDart G s t subset d)) := by
   let e := InducedSphericalRotation.dartEmbedding G s
   let f := InducedSphericalRotation.dartEmbedding G t
-  let big := Set.range e
-  let small := Set.range f
+  let big := fun q => q ∈ Set.range e
+  let small := fun q => q ∈ Set.range f
   let x := includeDart G s t subset d
   let y := (InducedSphericalRotation.data G rotation s outerS).vertexRotation x
   have source : y.fst.val = d.fst.val :=

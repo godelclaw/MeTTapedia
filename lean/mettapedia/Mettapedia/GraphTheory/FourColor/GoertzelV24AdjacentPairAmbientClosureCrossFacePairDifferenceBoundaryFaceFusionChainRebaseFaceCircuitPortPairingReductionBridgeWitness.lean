@@ -65,7 +65,7 @@ theorem reachable_deleteEdge_endpoint_or_endpoint
               simp
             have hcases : second = removed.fst ∨
                 second = removed.snd := by
-              simpa [SimpleGraph.Dart.edge, Sym2.mem_iff] using hsecondMem
+              simpa only [SimpleGraph.Dart.edge, Sym2.mem_iff] using hsecondMem
             rcases hcases with rfl | rfl
             · exact Or.inl SimpleGraph.Reachable.rfl
             · exact Or.inr SimpleGraph.Reachable.rfl

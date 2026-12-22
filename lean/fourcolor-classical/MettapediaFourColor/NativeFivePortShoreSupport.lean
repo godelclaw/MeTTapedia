@@ -43,7 +43,7 @@ theorem enough (cut : ExactSizedCyclicEdgeCut H 5)
         5 ≤ (FivePortSideSupport.kinds RS current.side order).card := by
     intro size
     induction size using Nat.strong_induction_on with
-    | h size induction =>
+    | _ size induction =>
       intro current count complement order
       have lower := ExactFivePeeling.shore_lower rotation sphere degrees current
       by_cases small : Nat.card {f // current.side f} = 5

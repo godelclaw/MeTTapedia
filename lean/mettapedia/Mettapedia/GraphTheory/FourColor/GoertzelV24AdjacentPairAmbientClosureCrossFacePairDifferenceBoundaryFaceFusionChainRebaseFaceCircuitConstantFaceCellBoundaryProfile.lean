@@ -302,7 +302,7 @@ theorem faceDart_snd_not_mem_centralEdgeValue
   have hedgeRetained : IsRetainedAmbientEdge data (RS.edgeOf dart) :=
     cell.faceEdge_isRetained (RS.edgeOf dart) hedgeFace
   have hsndEdge : dart.snd ∈ (RS.edgeOf dart).1 := by
-    simp [RS, SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_right _ _
   have hsndRetained : dart.snd ∈
       retainedVertexSet data.firstVertex data.secondVertex :=
     endpoints_mem_retainedVertexSet data (RS.edgeOf dart) hedgeRetained
@@ -338,13 +338,13 @@ theorem sourcePrefix_then_suffix_vertex_mem_sourceCross
   have hcycles := cell.closure_cycles
   have hprefixVertex : dart.snd ∈ cell.sourcePrefixClosure.support := by
     apply cell.sourcePrefixClosure.mem_support_of_mem_edges hprefix
-    simp [SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_right _ _
   have hphiFst : dart.snd = (RS.phi dart).fst := by
     exact dartAdj_phi graphData dart
   have hsuffixVertex : dart.snd ∈ cell.sourceSuffixClosure.support := by
     apply cell.sourceSuffixClosure.mem_support_of_mem_edges hsuffix
     rw [hphiFst]
-    simp [RS, SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_left _ _
   have hcommon :=
     (cell.source.2.mem_both_closure_support_iff minimal hcycles.1
       hcycles.2.1 dart.snd).1 ⟨hprefixVertex, hsuffixVertex⟩
@@ -375,13 +375,13 @@ theorem sourceSuffix_then_prefix_vertex_mem_sourceCross
   have hcycles := cell.closure_cycles
   have hsuffixVertex : dart.snd ∈ cell.sourceSuffixClosure.support := by
     apply cell.sourceSuffixClosure.mem_support_of_mem_edges hsuffix
-    simp [SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_right _ _
   have hphiFst : dart.snd = (RS.phi dart).fst := by
     exact dartAdj_phi graphData dart
   have hprefixVertex : dart.snd ∈ cell.sourcePrefixClosure.support := by
     apply cell.sourcePrefixClosure.mem_support_of_mem_edges hprefix
     rw [hphiFst]
-    simp [RS, SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_left _ _
   have hcommon :=
     (cell.source.2.mem_both_closure_support_iff minimal hcycles.1
       hcycles.2.1 dart.snd).1 ⟨hprefixVertex, hsuffixVertex⟩

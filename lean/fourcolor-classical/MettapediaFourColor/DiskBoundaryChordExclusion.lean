@@ -206,7 +206,7 @@ theorem boundary_edges (i j : Fin (n + 3)) (d : R.D)
       R.vertOf (R.alpha d) = C.port j → d = edge R C i ∨ d = finish R C i := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | _ k ih =>
       intro i j d distance source target
       by_cases atEdge : d = edge R C i
       · exact Or.inl atEdge

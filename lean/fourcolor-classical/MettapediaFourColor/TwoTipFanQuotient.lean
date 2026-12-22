@@ -23,9 +23,10 @@ variable {V : Type*} {m n : ℕ} {H : SimpleGraph V} (a b : V)
   (hatA : Fin (m + 1) → V) (freeA : Fin m → V)
   (hatB : Fin (n + 1) → V) (freeB : Fin n → V)
 
-def cluster : Set (TwoTipPairedFan.Vertex V m n)
-  | .inl v => v ∈ rigid hatA hatB
-  | .inr _ => True
+def cluster : Set (TwoTipPairedFan.Vertex V m n) :=
+  {x | match x with
+    | .inl v => v ∈ rigid hatA hatB
+    | .inr _ => True}
 
 abbrev quotient := SingleClusterQuotient.quotient (cluster hatA hatB)
 abbrev source := SingleClusterQuotient.source (cluster hatA hatB)

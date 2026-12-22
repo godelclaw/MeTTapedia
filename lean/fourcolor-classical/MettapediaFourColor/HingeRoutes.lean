@@ -1,6 +1,6 @@
 import MettapediaFourColor.HingeEmbedding
-import Mettapedia.GSLT.Core.RelationalRouteSemantics
-import Mettapedia.GSLT.Core.ProofRelevantPresentation
+import Mettapedia.GSLT.Core.RouteReplacement
+import Mettapedia.GSLT.Core.StepPresentation
 import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
 
 /-!

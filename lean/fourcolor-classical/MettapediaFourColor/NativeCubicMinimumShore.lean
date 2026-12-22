@@ -49,7 +49,7 @@ theorem incident_degree (v : V) : (incidentEdgeFinset G v).card = 3 :=
 theorem shore_paths (lower : CyclicEdgeConnectivityAtLeast G 3)
     (cut : SmallCyclicEdgeCut G)
     (minimum : ∀ other : SmallCyclicEdgeCut G, cut.edgeCut.card ≤ other.edgeCut.card) :
-    (G.induce cut.side).Connected ∧
+    (G.induce {v | cut.side v}).Connected ∧
       (G.induce {v | ¬ cut.side v}).Connected ∧
       (∀ d : (retainedCutGraph G cut).Dart,
         ((retainedCutGraph G cut).deleteEdges {d.edge}).Reachable d.fst d.snd) ∧

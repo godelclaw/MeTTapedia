@@ -26,7 +26,7 @@ theorem exclude (R : RotationSystem V E) (geometry : Geometry R)
     (small : degree R a + degree R b ≤ 6) : False := by
   generalize size : Fintype.card R.D = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     have lower := NativeTriangularMinimum.minimum_two R geometry
     by_cases two : degree R a = 2 ∨ degree R b = 2
     · obtain ⟨u,v,adjacent,profile',two',small'⟩ : ∃ u v : V,

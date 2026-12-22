@@ -234,10 +234,17 @@ theorem isEdgeConnected_two_of_connected_no_bridges
   rw [SimpleGraph.isEdgeConnected_two]
   intro edge
   by_cases hedge : edge ∈ G.edgeSet
-  · induction edge using Sym2.inductionOn with
-    | _ left right =>
-        exact (hconnected.connected_delete_edge_of_not_isBridge
-          (hnoBridge s(left, right) hedge)).preconnected
+  · intro u v
+    have avoiding (i j : V) (e : G.Adj i j) :
+        (G.deleteEdges {edge}).Reachable i j := by
+      by_cases same : s(i,j) = edge
+      · subst edge
+        exact Classical.byContradiction fun n => hnoBridge _ hedge (SimpleGraph.isBridge_iff.mpr n)
+      exact (SimpleGraph.deleteEdges_adj.mpr ⟨e, same⟩).reachable
+    have path := (SimpleGraph.reachable_iff_reflTransGen _ _).mp (hconnected u v)
+    induction path with
+    | refl => exact .refl _
+    | tail _ e ih => exact ih.trans (avoiding _ _ e)
   · rw [SimpleGraph.deleteEdges_eq_self.mpr
       (Set.disjoint_singleton_right.mpr hedge)]
     exact hconnected.preconnected

@@ -102,7 +102,7 @@ theorem ordered (k : ℕ) (i j : Fin (n + 3)) (d : R.D)
     (source : R.vertOf d = C.port i) (target : R.vertOf (R.alpha d) = C.port j) :
     d = edge R C i ∨ d = finish R C i := by
   induction k using Nat.strong_induction_on generalizing i j d with
-  | h k ih =>
+  | _ k ih =>
     by_cases atEdge : d = edge R C i
     · exact Or.inl atEdge
     by_cases atFinish : d = finish R C i

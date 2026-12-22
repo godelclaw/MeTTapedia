@@ -81,7 +81,7 @@ theorem interior_edges_ge_vertices (patch : Patch data.toRotationSystem)
   have boundary := PatchInteriorDensity.boundary_retained_balance data patch
   simp only [← Nat.card_eq_fintype_card] at conservation inside boundary lower outerEdges
   have samePorts : Nat.card (GoertzelV24RotationCutDartDecomposition.RetainedDart
-      data.toRotationSystem (boundaryVertices data.toRotationSystem : Set V)) =
+      data.toRotationSystem (· ∈ (boundaryVertices data.toRotationSystem : Set V))) =
       Nat.card (GoertzelV24RotationCutDartDecomposition.RetainedDart
         data.toRotationSystem (fun v => v ∈ boundaryVertices data.toRotationSystem)) :=
     Nat.card_congr (Equiv.refl _)

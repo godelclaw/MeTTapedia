@@ -1,6 +1,7 @@
 import Mettapedia.GraphTheory.FourColor.KempeChainCertificate
 import Mettapedia.GSLT.Core.NonFactorization
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Current boundary Kempe partitions do not determine their own evolution

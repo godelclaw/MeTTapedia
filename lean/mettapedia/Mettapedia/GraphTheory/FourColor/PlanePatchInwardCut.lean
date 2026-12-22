@@ -33,7 +33,7 @@ theorem interior_adj_stays {v w : V} (inner : interiorSide data side boundary v)
     (adj : G.Adj v w) : w ∈ side := by
   obtain ⟨inside, away⟩ := inner
   by_contra outside
-  let port : BoundaryDart data.toRotationSystem side :=
+  let port : BoundaryDart data.toRotationSystem (· ∈ side) :=
     ⟨⟨⟨(v, w), adj⟩, inside⟩, outside⟩
   exact away (port_base_mem_boundary data side boundary port)
 
@@ -74,7 +74,7 @@ theorem boundary_card_bound
   have count := GraphShoreIncidenceCount.edgeBoundary_card data
     {v | interiorSide data side boundary v}
   have same : Fintype.card (BoundaryDart data.toRotationSystem
-      {v | interiorSide data side boundary v}) =
+      (fun v => v ∈ ({w | interiorSide data side boundary w} : Set V))) =
       Fintype.card (BoundaryDart data.toRotationSystem (interiorSide data side boundary)) :=
     Fintype.card_congr (Equiv.refl _)
   omega

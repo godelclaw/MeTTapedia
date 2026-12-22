@@ -52,7 +52,7 @@ theorem minimum_port_boundaries
             ∃ p : ((rotationPrimalGraph (source O)).induce side).Walk root.fst root.fst,
               p.IsCycle ∧ p.darts = faceOrbitDarts
                 (InducedShoreRotation.inducedData (sourceData O simple) side outer) root ∧
-              (∀ port : BoundaryDart (sourceData O simple).toRotationSystem side,
+              (∀ port : BoundaryDart (sourceData O simple).toRotationSystem (· ∈ side),
                 ∃ d ∈ p.darts, d.fst.val = port.val.val.fst) ∧
               (∀ edge : ((rotationPrimalGraph (source O)).induce side).edgeSet,
                 edge.val ∈ p.edges ↔ edge ∈ orbitFaceBoundary

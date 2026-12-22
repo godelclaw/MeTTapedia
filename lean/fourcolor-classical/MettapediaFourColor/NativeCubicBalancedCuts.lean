@@ -31,7 +31,7 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 local instance graphEdges : Fintype G.edgeSet := G.fintypeEdgeSet
 
 theorem inner_lower (side : Set V) (boundary : BoundaryCycle data side)
-    (reference : BoundaryDart data.toRotationSystem side)
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side))
     (periods : ∀ d, 5 ≤ (data.toRotationSystem.faceOrbit d).card) :
     ∀ face ∈ PlanePatchCurvature.innerFaces (patchData data side boundary).toRotationSystem,
       5 ≤ (orbitFaceDarts (patchData data side boundary).toRotationSystem face).card := by

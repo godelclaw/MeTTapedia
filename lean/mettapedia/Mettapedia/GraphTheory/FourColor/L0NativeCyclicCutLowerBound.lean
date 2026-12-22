@@ -68,7 +68,7 @@ theorem three_cut_connected_shores
     (sphere : BridgelessSphericalCubicMapData (source O))
     (cut : SmallCyclicEdgeCut (rotationPrimalGraph (source O)))
     (card : cut.edgeCut.card = 3) :
-    ((rotationPrimalGraph (source O)).induce cut.side).Connected ∧
+    ((rotationPrimalGraph (source O)).induce {v | cut.side v}).Connected ∧
       ((rotationPrimalGraph (source O)).induce {v | ¬ cut.side v}).Connected :=
   ⟨induce_side_connected_of_card_eq sphere.primalConnected (cyclic_three O three) cut card,
    induce_complement_connected_of_card_eq sphere.primalConnected (cyclic_three O three) cut card⟩
@@ -86,7 +86,7 @@ theorem minimum_cut_geometry
       (∀ other : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
         cut.edgeCut.card ≤ other.edgeCut.card) ∧
       (cut.edgeCut.card = 3 ∨ cut.edgeCut.card = 4) ∧
-      ((rotationPrimalGraph (source O)).induce cut.side).Connected ∧
+      ((rotationPrimalGraph (source O)).induce {v | cut.side v}).Connected ∧
       ((rotationPrimalGraph (source O)).induce {v | ¬ cut.side v}).Connected ∧
       (∀ v, ∀ e ∈ cut.edgeCut, ∀ f ∈ cut.edgeCut,
         e ∈ incidentEdgeFinset (rotationPrimalGraph (source O)) v →

@@ -21,7 +21,7 @@ theorem connected {V : Type*} (G : SimpleGraph V) (root : V) (parent : V → V) 
   have all : ∀ n, ∀ v, rank v = n → G.Reachable v root := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | _ n ih =>
       intro v value
       by_cases same : v = root
       · subst v; exact .refl _

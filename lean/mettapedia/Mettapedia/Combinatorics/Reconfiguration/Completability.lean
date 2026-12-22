@@ -133,7 +133,7 @@ variable {L : Type v} {R : Type w} {stepL : L → L → Prop} {stepR : R → R �
 /-- A disjoint union of two completable systems is completable. -/
 theorem completable_sum {targetL : Set L} {targetR : Set R}
     (hL : Completable stepL targetL) (hR : Completable stepR targetR) :
-    Completable (Sum.LiftRel stepL stepR) (fun s => Sum.elim (· ∈ targetL) (· ∈ targetR) s) := by
+    Completable (Sum.LiftRel stepL stepR) {s | Sum.elim (· ∈ targetL) (· ∈ targetR) s} := by
   intro s
   cases s with
   | inl a =>

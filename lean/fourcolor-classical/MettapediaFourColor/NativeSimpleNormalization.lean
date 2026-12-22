@@ -75,7 +75,7 @@ theorem normalize (core : V) (geometry : Geometry R)
       ∃ F : NativeTwoNormalization.Form R, Away F.map F.core := by
   generalize size : Fintype.card R.D = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     by_cases small : Fintype.card V ≤ 4
     · exact Or.inl (SimpleGraph.Colorable.mono small
         (rotationPrimalGraph R).colorable_of_fintype)

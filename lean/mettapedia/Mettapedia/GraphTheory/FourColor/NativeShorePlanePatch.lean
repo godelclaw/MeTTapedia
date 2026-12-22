@@ -69,7 +69,7 @@ theorem outer_simple (boundary : BoundaryCycle data side) :
 
 /-- Every original port vertex lies on this very outer face. -/
 theorem port_vertex_on_outer (boundary : BoundaryCycle data side)
-    (port : BoundaryDart data.toRotationSystem side) :
+    (port : BoundaryDart data.toRotationSystem (· ∈ side)) :
     ∃ v ∈ boundaryVertices (patchMap data side boundary), v.val = port.val.val.fst := by
   obtain ⟨d, member, vertex⟩ := boundary.ports port
   let back := (dartEquiv data side).symm d
@@ -88,18 +88,18 @@ theorem exiting_mem (v : V) (d : G.Dart) :
 /-- Distinct actual port vertices bound the lost degree by one. -/
 theorem exiting_at_most_one
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
     (v : V) (inside : v ∈ side) :
     (exitingAt data side v).card ≤ 1 := by
   apply Finset.card_le_one.mpr
   intro d hd e he
   obtain ⟨hd, outsideD⟩ := (exiting_mem data side v d).mp hd
   obtain ⟨he, outsideE⟩ := (exiting_mem data side v e).mp he
-  let p : BoundaryDart data.toRotationSystem side :=
+  let p : BoundaryDart data.toRotationSystem (· ∈ side) :=
     ⟨⟨d, by change d.fst ∈ side; exact hd.symm ▸ inside⟩, outsideD⟩
-  let q : BoundaryDart data.toRotationSystem side :=
+  let q : BoundaryDart data.toRotationSystem (· ∈ side) :=
     ⟨⟨e, by change e.fst ∈ side; exact he.symm ▸ inside⟩, outsideE⟩
-  exact congrArg (fun a : BoundaryDart data.toRotationSystem side => a.val.val)
+  exact congrArg (fun a : BoundaryDart data.toRotationSystem (· ∈ side) => a.val.val)
     (unique (a₁ := p) (a₂ := q) (hd.trans he.symm))
 
 theorem kept_filter (v : V) (inside : v ∈ side) :
@@ -136,7 +136,7 @@ theorem degree_balance (boundary : BoundaryCycle data side)
 theorem degree_cases (boundary : BoundaryCycle data side)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
     (v : EdgeShoreRotation.Vertex data.toRotationSystem (keep side)) :
     ((patchMap data side boundary).dartsAt v).card = 2 ∨
       ((patchMap data side boundary).dartsAt v).card = 3 := by
@@ -155,7 +155,7 @@ theorem interior_degree (boundary : BoundaryCycle data side)
     by_contra notZero
     obtain ⟨d, member⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero notZero)
     obtain ⟨based, outside⟩ := (exiting_mem data side v.val d).mp member
-    let port : BoundaryDart data.toRotationSystem side :=
+    let port : BoundaryDart data.toRotationSystem (· ∈ side) :=
       ⟨⟨d, by change d.fst ∈ side
               exact based.symm ▸ retained_vertex_inside data side v⟩, outside⟩
     obtain ⟨w, onOuter, original⟩ := port_vertex_on_outer data side boundary port
@@ -170,7 +170,7 @@ theorem patch (boundary : BoundaryCycle data side)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (connected : (G.induce side).Connected)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst)) :
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst)) :
     Patch (patchMap data side boundary) where
   connected := EdgeShoreRotation.connected _ (shore_connected data side connected)
   rotationCyclic := EdgeShoreRotation.rotationCyclic _ sphere.vertexRotationCyclic
@@ -194,13 +194,13 @@ theorem cut_port_unique
       (⟨b.val.val.edge, b.val.val.edge_mem⟩ : G.edgeSet) ∈ cut.edgeCut := by
     apply (cut.hcut_eq _).mpr
     exact ⟨b.val.val.fst, b.val.val.snd,
-      by simp [SimpleGraph.Dart.edge], by simp [SimpleGraph.Dart.edge],
+      Sym2.mem_mk_left _ _, Sym2.mem_mk_right _ _,
       b.val.property, b.property⟩
   have incidentP : ep ∈ incidentEdgeFinset G p.val.val.fst := by
-    simp [ep, incidentEdgeFinset, SimpleGraph.Dart.edge]
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,Sym2.mem_mk_left _ _⟩
   have incidentQ : eq ∈ incidentEdgeFinset G p.val.val.fst := by
     have own : eq ∈ incidentEdgeFinset G q.val.val.fst := by
-      simp [eq, incidentEdgeFinset, SimpleGraph.Dart.edge]
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,Sym2.mem_mk_left _ _⟩
     exact (congrArg (fun v : V => eq ∈ incidentEdgeFinset G v) based).mpr own
   have cubic :=
     GoertzelV24SimpleGraphTaitBridge.incidentEdgeFinset_card_eq_three_of_toRotationSystem_isCubic
@@ -251,7 +251,7 @@ theorem inner_periods (boundary : BoundaryCycle data side)
 /-- The port vertex carries its original label exactly. Membership in the
 retained carrier is supplied by the actual port-bearing cycle. -/
 def portVertex (boundary : BoundaryCycle data side)
-    (port : BoundaryDart data.toRotationSystem side) :
+    (port : BoundaryDart data.toRotationSystem (· ∈ side)) :
     EdgeShoreRotation.Vertex data.toRotationSystem (keep side) :=
   ⟨port.val.val.fst, by
     obtain ⟨v, _onOuter, original⟩ := port_vertex_on_outer data side boundary port
@@ -260,8 +260,8 @@ def portVertex (boundary : BoundaryCycle data side)
 theorem portVertex_degree_two (boundary : BoundaryCycle data side)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
-    (port : BoundaryDart data.toRotationSystem side) :
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
+    (port : BoundaryDart data.toRotationSystem (· ∈ side)) :
     ((patchMap data side boundary).dartsAt (portVertex data side boundary port)).card = 2 := by
   have member : port.val.val ∈ exitingAt data side (portVertex data side boundary port).val :=
     (exiting_mem data side _ _).mpr ⟨rfl, port.property⟩
@@ -276,10 +276,10 @@ Neither a boundary degree count nor its equality with cut width is assumed. -/
 def portsEquivDegreeTwo (boundary : BoundaryCycle data side)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst)) :
-    BoundaryDart data.toRotationSystem side ≃
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst)) :
+    BoundaryDart data.toRotationSystem (· ∈ side) ≃
       {v // v ∈ degreeTwo (patchMap data side boundary)} := by
-  let map : BoundaryDart data.toRotationSystem side →
+  let map : BoundaryDart data.toRotationSystem (· ∈ side) →
       {v // v ∈ degreeTwo (patchMap data side boundary)} := fun port =>
     ⟨portVertex data side boundary port,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, portVertex_degree_two data side boundary sphere unique port⟩⟩
@@ -295,7 +295,7 @@ def portsEquivDegreeTwo (boundary : BoundaryCycle data side)
     have positive : 0 < (exitingAt data side v.val.val).card := by omega
     obtain ⟨d, member⟩ := Finset.card_pos.mp positive
     obtain ⟨based, outside⟩ := (exiting_mem data side v.val.val d).mp member
-    let port : BoundaryDart data.toRotationSystem side :=
+    let port : BoundaryDart data.toRotationSystem (· ∈ side) :=
       ⟨⟨d, by change d.fst ∈ side
               exact based.symm ▸ retained_vertex_inside data side v.val⟩, outside⟩
     refine ⟨port, Subtype.ext (Subtype.ext ?_)⟩
@@ -304,9 +304,9 @@ def portsEquivDegreeTwo (boundary : BoundaryCycle data side)
 theorem degreeTwo_card (boundary : BoundaryCycle data side)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst)) :
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst)) :
     (degreeTwo (patchMap data side boundary)).card =
-      Fintype.card (BoundaryDart data.toRotationSystem side) := by
+      Fintype.card (BoundaryDart data.toRotationSystem (· ∈ side)) := by
   have count := Fintype.card_congr (portsEquivDegreeTwo data side boundary sphere unique)
   simpa only [Fintype.card_coe] using count.symm
 

@@ -138,7 +138,9 @@ theorem one_edge_per_face (C : cycleGraph 5 ↪g G) (d : G.Dart) (e f : G.edgeSe
     intro v inside
     apply member e he ef v
     rw [← qe]
-    simpa [SimpleGraph.Dart.edge] using inside
+    rcases Finset.mem_insert.mp inside with eq | eq
+    · exact eq.symm ▸ Sym2.mem_mk_left _ _
+    · exact (Finset.mem_singleton.mp eq).symm ▸ Sym2.mem_mk_right _ _
   have selectedEq : selected = {q.fst,q.snd} := by
     symm
     apply Finset.eq_of_subset_of_card_le pair
@@ -214,7 +216,7 @@ theorem exists_cyclic_cut_of_cyclic_five (low : ∀ v, 3 ≤ G.degree v)
         (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
         (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) ∧
       5 ≤ Nat.card {f // cut.side f} ∧ 5 ≤ Nat.card {f // ¬ cut.side f} ∧
-      ((H).induce cut.side).Connected ∧ ((H).induce (fun f => ¬ cut.side f)).Connected := by
+      ((H).induce {v | cut.side v}).Connected ∧ ((H).induce {f | ¬ cut.side f}).Connected := by
   obtain ⟨side,width,separates,inside,outside⟩ :=
     NativeSphericalCycleCut.exists_cut rotation sphere low (walk C) (walk_cycle C)
   have width₅ : (crossingEdgeFinset H side).card = 5 := width.trans (walk_length C)
@@ -260,7 +262,7 @@ theorem exists_cyclic_cut (degrees : ∀ v, G.degree v = 5 ∨ G.degree v = 6)
         (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
         (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) ∧
       5 ≤ Nat.card {f // cut.side f} ∧ 5 ≤ Nat.card {f // ¬ cut.side f} ∧
-      ((H).induce cut.side).Connected ∧ ((H).induce (fun f => ¬ cut.side f)).Connected :=
+      ((H).induce {v | cut.side v}).Connected ∧ ((H).induce {f | ¬ cut.side f}).Connected :=
   exists_cyclic_cut_of_cyclic_five rotation sphere (NativeFiveSixDual.low degrees)
     (NativeFiveSixDual.cyclic_five rotation sphere degrees) C
 

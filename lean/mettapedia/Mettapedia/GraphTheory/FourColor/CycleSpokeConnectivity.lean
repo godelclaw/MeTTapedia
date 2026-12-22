@@ -77,7 +77,7 @@ theorem exterior_connected_of_spokes_in_connected_side (hk : 3 ≤ k)
   apply exterior_connected_of_spokes_reachable C hk hcubic hconnected
   intro i
   exact (houter.preconnected ⟨C.spoke 0, hspokes 0⟩ ⟨C.spoke i, hspokes i⟩).map
-    (G.induceHomOfLE houtside).toHom
+    (G.induceHomOfLE (show outer ⊆ {v | ¬ C.keep v} from fun {v} => houtside v)).toHom
 
 open SimpleGraphDartRotation CycleBoundaryOrientation
 open GoertzelV24OrbitFaceCurvatureBulk GoertzelV24OrbitFaceTwoSided

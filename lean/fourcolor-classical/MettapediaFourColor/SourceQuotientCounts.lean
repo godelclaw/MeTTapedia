@@ -62,20 +62,20 @@ variable [Fintype X] [DecidableEq X] [DecidableRel G.Adj]
 theorem region_degrees (rotation : Data G) (side : Set X) :
     Nat.card (G.induce side).edgeSet + Nat.card G.edgeSet =
       Nat.card (G.induce {v | v ∉ side}).edgeSet +
-        Nat.card (RetainedDart rotation.toRotationSystem side) := by
+        Nat.card (RetainedDart rotation.toRotationSystem (· ∈ side)) := by
   have total := G.dart_card_eq_twice_card_edges
   rw [SimpleGraph.edgeFinset_card] at total
   have split := GraphShoreIncidenceCount.retained_complement_card
     rotation.toRotationSystem (fun v => v ∈ side)
   have sides := GraphShoreIncidenceCount.degree_conservation rotation side
   simp only [← Nat.card_eq_fintype_card] at total split sides
-  change Nat.card (RetainedDart rotation.toRotationSystem side) +
+  change Nat.card (RetainedDart rotation.toRotationSystem (· ∈ side)) +
     Nat.card (RetainedDart rotation.toRotationSystem (fun v => v ∉ side)) =
       Nat.card rotation.toRotationSystem.D at split
   change 2*Nat.card (G.induce side).edgeSet +
     Nat.card (RetainedDart rotation.toRotationSystem (fun v => v ∉ side)) =
       2*Nat.card (G.induce {v | v ∉ side}).edgeSet +
-        Nat.card (RetainedDart rotation.toRotationSystem side) at sides
+        Nat.card (RetainedDart rotation.toRotationSystem (· ∈ side)) at sides
   have darts : Nat.card rotation.toRotationSystem.D = Nat.card G.Dart :=
     Nat.card_congr (Equiv.refl _)
   omega

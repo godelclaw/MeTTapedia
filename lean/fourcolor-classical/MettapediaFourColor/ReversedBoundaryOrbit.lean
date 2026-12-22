@@ -27,7 +27,7 @@ variable {V : Type} [Fintype V] [DecidableEq V]
   (old : BoundaryCycle data side)
   (noIsolated : ∀ v ∈ side, ∃ w ∈ side, G.Adj v w)
   (uniqueOld : Function.Injective
-    (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+    (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
 
 local notation "R" => data.toRotationSystem
 local notation "J" => exteriorSide data side old
@@ -35,10 +35,10 @@ local notation "J" => exteriorSide data side old
 include sphere noIsolated uniqueOld in
 theorem all (new : BoundaryCycle data J)
     (uniqueNew : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem J => p.val.val.fst))
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ J) => p.val.val.fst))
     (supply : ∀ (d : (G.induce side).Dart), d ∈ old.walk.darts →
-      (∀ p : BoundaryDart R side, p.val.val.fst ≠ d.fst.val) →
-        ∃ p : BoundaryDart R J, p.val.val.fst = d.fst.val)
+      (∀ p : BoundaryDart R (· ∈ side), p.val.val.fst ≠ d.fst.val) →
+        ∃ p : BoundaryDart R (· ∈ J), p.val.val.fst = d.fst.val)
     (seed : ∃ (d : (G.induce side).Dart),
       d ∈ old.walk.darts ∧ OnBoundary data J new (ambient side d).symm) :
     ∀ (d : (G.induce side).Dart), d ∈ old.walk.darts →

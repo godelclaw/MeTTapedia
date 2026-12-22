@@ -82,11 +82,10 @@ theorem glue
     · simp [field,hl]
   have cross {u v : V} (ul : u ∈ left) (ur : u ∉ right)
       (vr : v ∈ right) (vl : v ∉ left) : ¬ G.Adj u v := by
-    apply CycleFaceShores.no_cross rotation sphere (InducedFiveCycleShores.walk C)
-      side (FiveCycleNativeDisk.graph_cut rotation C side cut) ul
-    · rwa [right_shore_eq]
-    · rwa [right_shore_eq]
-    · exact vl
+    have separate := CycleFaceShores.no_cross rotation sphere (InducedFiveCycleShores.walk C)
+      side (FiveCycleNativeDisk.graph_cut rotation C side cut) (u := u) (v := v) ul
+    rw [right_shore_eq] at separate
+    exact separate ur vr vl
   have valid {u v : V} (edge : G.Adj u v) : field u ≠ field v := by
     by_cases ul : u ∈ left
     · by_cases vl : v ∈ left

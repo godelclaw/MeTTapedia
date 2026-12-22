@@ -86,12 +86,11 @@ theorem deletion_component_cycle
             cut removed component right).resolve_left hrightSpecial
         have hleftIncident : leftEdge ∈
             incidentEdgeFinset G left.1.fst := by
-          simp [incidentEdgeFinset, leftEdge,
-            SimpleGraph.Dart.edge]
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,Sym2.mem_mk_left _ _⟩
         have hrightIncident : rightEdge ∈
             incidentEdgeFinset G left.1.fst := by
-          simp [incidentEdgeFinset, rightEdge,
-            SimpleGraph.Dart.edge, hvertices]
+          rw [hvertices]
+          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,Sym2.mem_mk_left _ _⟩
         have hedges : leftEdge = rightEdge :=
           CyclicMinimumMatching.endpoint_unique hcubic cut minimum left.1.fst
             hleftCut hrightCut hleftIncident hrightIncident

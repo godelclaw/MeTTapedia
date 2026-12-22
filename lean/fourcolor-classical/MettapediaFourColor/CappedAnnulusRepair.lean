@@ -32,13 +32,15 @@ def Repairs (M : CapMap A B) (active : Set (Cap A)) : Prop :=
   ∀ side, ∀ field : B.graph.Coloring Color, ∃ full : A.graph.Coloring Color,
     ∀ v, v ∉ active → full v = field (M.value side v)
 
-def leftActive (active : Set (Cap A)) (right : CapData) (n : ℕ) : Set (Vertex A right n)
-  | .inl (.inl v) => v ∈ active
-  | _ => False
+def leftActive (active : Set (Cap A)) (right : CapData) (n : ℕ) : Set (Vertex A right n) :=
+  {x | match x with
+    | .inl (.inl v) => v ∈ active
+    | _ => False}
 
-def rightActive (active : Set (Cap A)) (left : CapData) (n : ℕ) : Set (Vertex left A n)
-  | .inl (.inr v) => v ∈ active
-  | _ => False
+def rightActive (active : Set (Cap A)) (left : CapData) (n : ℕ) : Set (Vertex left A n) :=
+  {x | match x with
+    | .inl (.inr v) => v ∈ active
+    | _ => False}
 
 @[simp] theorem mem_leftActive (active : Set (Cap A)) (right : CapData) (n : ℕ) (v : Cap A) :
     Sum.inl (Sum.inl v) ∈ leftActive active right n ↔ v ∈ active := Iff.rfl

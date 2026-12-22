@@ -193,7 +193,7 @@ theorem size_mod_ten (cut : ExactSizedCyclicEdgeCut G 5)
       ∃ n : ℕ, size = 5+10*n := by
     intro size
     induction size using Nat.strong_induction_on with
-    | h size induction =>
+    | _ size induction =>
       intro current count complement
       have lower := BalancedFiveShore.shore_lower data sphere cyclic current
       by_cases small : Nat.card {v // current.side v} = 5

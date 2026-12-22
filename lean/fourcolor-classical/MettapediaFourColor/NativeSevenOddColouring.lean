@@ -155,7 +155,7 @@ theorem colourable (core : V) (geometry : Geometry R)
     (rotationPrimalGraph R).Colorable 4 := by
   generalize size : Nat.card R.D = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     have low := NativeSixOdd.low_supplied R core geometry upper remote odd
     rcases NativeBoundedNormalization.normalize R core geometry upper remote 7 (by decide) odd low
         with solved | pending

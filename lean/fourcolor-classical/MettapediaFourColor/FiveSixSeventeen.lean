@@ -94,7 +94,7 @@ theorem jointly (ears : CloseFewEars) (finish : Finish) (n : ℕ) :
 
 theorem through_ninety (n : ℕ) : (n ≤ 90 → NativeAt n) ∧ (n ≤ 90 → SourceAt n) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     have native {U E : Type} [Fintype U] [DecidableEq U] [Fintype E] [DecidableEq E]
         (R : RotationSystem.{0, 0, 0} U E) (size : Nat.card R.D = n) (cap : n ≤ 90) :
         NativeTwoSeamContinuation.Smaller R := by

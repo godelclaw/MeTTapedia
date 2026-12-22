@@ -54,10 +54,10 @@ local instance graphEdges : Fintype G.edgeSet := G.fintypeEdgeSet
 the original source period. The proof compares complete facial cycles
 through an injective map commuting with every step on that cycle. -/
 theorem face_length_away (outer root : LiteralDart data side)
-    (reference : BoundaryDart data.toRotationSystem side)
-    (cofacial : ∀ port : BoundaryDart data.toRotationSystem side,
-      (retainedCappedFacePerm data.toRotationSystem side).SameCycle reference.val port.val)
-    (away : ¬ (retainedCappedFacePerm data.toRotationSystem side).SameCycle reference.val
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side))
+    (cofacial : ∀ port : BoundaryDart data.toRotationSystem (· ∈ side),
+      (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle reference.val port.val)
+    (away : ¬ (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle reference.val
       (RetainedShoreFaceReturn.internalEquiv data side root).val) :
     ((literal data side outer).faceOrbit root).card =
       (data.toRotationSystem.faceOrbit root.val).card := by
@@ -66,19 +66,19 @@ theorem face_length_away (outer root : LiteralDart data side)
     Subtype.val Subtype.val_injective root
   intro d onFace
   let current := (RetainedShoreFaceReturn.internalEquiv data side d).val
-  have capped : (retainedCappedFacePerm data.toRotationSystem side).SameCycle
+  have capped : (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle
       (RetainedShoreFaceReturn.internalEquiv data side root).val current :=
     (RetainedShoreFaceReturn.same_face_iff data side outer root d).mp onFace
-  have next : (retainedCappedFacePerm data.toRotationSystem side).SameCycle
+  have next : (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle
       (RetainedShoreFaceReturn.internalEquiv data side root).val
-      (retainedCappedFacePerm data.toRotationSystem side current) :=
+      (retainedCappedFacePerm data.toRotationSystem (· ∈ side) current) :=
     capped.trans ⟨1, by simp⟩
-  have inside := internal_away_from_ports data.toRotationSystem side reference cofacial
+  have inside := internal_away_from_ports data.toRotationSystem (· ∈ side) reference cofacial
     _ away _ next
   have kept := (mem_keep_dart side
-    (retainedCappedFacePerm data.toRotationSystem side current).val).mpr
-      ⟨(retainedCappedFacePerm data.toRotationSystem side current).property, inside⟩
-  have step := CappedPortFaceIncidence.internal_step data.toRotationSystem side current
+    (retainedCappedFacePerm data.toRotationSystem (· ∈ side) current).val).mpr
+      ⟨(retainedCappedFacePerm data.toRotationSystem (· ∈ side) current).property, inside⟩
+  have step := CappedPortFaceIncidence.internal_step data.toRotationSystem (· ∈ side) current
     (RetainedShoreFaceReturn.internalEquiv data side d).property
   rw [step] at kept
   exact EdgeShoreRotation.phi_step outer d kept
@@ -87,7 +87,7 @@ theorem face_length_away (outer root : LiteralDart data side)
 exclude. It supplies the common port orbit used by `face_length_away`. -/
 theorem boundary_literal_face_length
     (boundary : BoundaryCycle data side)
-    (reference : BoundaryDart data.toRotationSystem side)
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side))
     (d : LiteralDart data side)
     (different : ¬ (literal data side boundary.outer).phi.SameCycle
       ((dartEquiv data side).symm boundary.root) d) :
@@ -106,7 +106,7 @@ theorem boundary_literal_face_length
 corresponding original source face, with its literal dart representative. -/
 theorem boundary_induced_face_length
     (boundary : BoundaryCycle data side)
-    (reference : BoundaryDart data.toRotationSystem side)
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side))
     (d : (G.induce side).Dart)
     (different : dartOrbitFace (inducedData data side boundary.outer).toRotationSystem d ≠
       dartOrbitFace (inducedData data side boundary.outer).toRotationSystem boundary.root) :
@@ -138,7 +138,7 @@ def InnerPentaHex (boundary : BoundaryCycle data side) : Prop :=
 
 theorem inner_pentahex_of_source
     (boundary : BoundaryCycle data side)
-    (reference : BoundaryDart data.toRotationSystem side)
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side))
     (periods : ∀ d, (data.toRotationSystem.faceOrbit d).card = 5 ∨
       (data.toRotationSystem.faceOrbit d).card = 6) :
     InnerPentaHex data side boundary := by

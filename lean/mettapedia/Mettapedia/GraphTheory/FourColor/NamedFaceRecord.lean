@@ -105,7 +105,7 @@ theorem range_eq : Set.range (coordinate loc) = Set.range (coordinate other) := 
 merely equality of the two cardinalities. -/
 def matching : Point loc ≃ Point other :=
   (Equiv.ofInjective (coordinate loc) (coordinate loc).injective).trans
-    ((Equiv.setCongr (range_eq p loc q other heq)).trans
+    ((Equiv.subtypeEquivRight (fun i => Set.ext_iff.mp (range_eq p loc q other heq) i)).trans
       (Equiv.ofInjective (coordinate other) (coordinate other).injective).symm)
 
 theorem coordinate_matching (a : Point loc) :

@@ -40,7 +40,7 @@ theorem possible_of_matching (mate : ℕ → ℕ)
     (failed : ∀ i, lo ≤ i → i < lo + n → active i = true → bad i (mate i) = true) :
     possible active bad lo n = true := by
   induction n using Nat.strong_induction_on generalizing lo with
-  | h n ih =>
+  | _ n ih =>
     cases n with
     | zero => simp [possible]
     | succ n =>

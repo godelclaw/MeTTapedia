@@ -62,7 +62,7 @@ theorem reaches_five (cut : ExactSizedCyclicEdgeCut H 5)
         Nat.card {f // last.side f} = 5 ∧ size = 5+10*n := by
     intro size
     induction size using Nat.strong_induction_on with
-    | h size induction =>
+    | _ size induction =>
       intro current count complement
       have lower := ExactFivePeeling.shore_lower rotation sphere degrees current
       by_cases small : Nat.card {f // current.side f} = 5

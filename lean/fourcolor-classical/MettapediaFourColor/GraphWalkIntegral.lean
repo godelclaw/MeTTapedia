@@ -58,7 +58,7 @@ theorem closed_of_simple (reverse : ∀ d, w d.symm = -w d) (inside : V → Prop
       (∀ u, u ∈ p.support → inside u) → integral w p = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | _ n ih =>
       intro v p count supported
       cases p with
       | nil => simp only [integral,Walk.darts_nil,List.map_nil,List.sum_nil]

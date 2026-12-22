@@ -98,7 +98,7 @@ private theorem sourceDart_snd_not_mem_targetCross
     simp only [incidentEdgeFinset, Finset.mem_filter, Finset.mem_univ,
       true_and]
     rw [← hroot]
-    simp [SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_right _ _
   have htargetIncident' :
       cell.targetAmbientCross ∈ incidentEdgeFinset G root.snd := by
     simpa [incidentEdgeFinset] using htargetIncident
@@ -172,7 +172,7 @@ theorem targetCross_not_incident_root_fst
     cell.faceEdge_isRetained cell.sourceAmbientCross cell.crosses_mem_face.1
   have hrootFstSource : split.root.fst ∈ cell.sourceAmbientCross.1 := by
     rw [← split.root_edge_value]
-    simp [SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_left _ _
   have hrootFstRetained :
       split.root.fst ∈ retainedVertexSet data.firstVertex data.secondVertex :=
     endpoints_mem_retainedVertexSet data cell.sourceAmbientCross

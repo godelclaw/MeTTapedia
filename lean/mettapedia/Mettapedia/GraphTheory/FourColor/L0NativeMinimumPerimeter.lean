@@ -44,10 +44,10 @@ structure BoundaryCycle where
   walk : (G.induce side).Walk root.fst root.fst
   cycle : walk.IsCycle
   darts : walk.darts = faceOrbitDarts (inducedData data side outer) root
-  portFace : ∀ port : BoundaryDart data.toRotationSystem side,
-    (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val
+  portFace : ∀ port : BoundaryDart data.toRotationSystem (· ∈ side),
+    (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle port.val
       (RetainedShoreFaceReturn.internalEquiv data side ((dartEquiv data side).symm root)).val
-  ports : ∀ port : BoundaryDart data.toRotationSystem side,
+  ports : ∀ port : BoundaryDart data.toRotationSystem (· ∈ side),
     ∃ d ∈ walk.darts, d.fst.val = port.val.val.fst
   edges : ∀ edge : (G.induce side).edgeSet,
     edge.val ∈ walk.edges ↔ edge ∈ orbitFaceBoundary
@@ -61,7 +61,7 @@ theorem boundary_exists
     (cyclic : HasCycleOnSide G (fun v => v ∈ side))
     (paths : ∀ d : (G.induce side).Dart,
       ((G.induce side).deleteEdges {d.edge}).Reachable d.fst d.snd)
-    (reference : BoundaryDart data.toRotationSystem side) :
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side)) :
     Nonempty (BoundaryCycle data side) := by
   obtain ⟨outer⟩ := exists_outer_of_cycle data side cyclic
   obtain ⟨root, walk, cycle, darts, portFace, ports, edges⟩ :=
@@ -72,9 +72,9 @@ theorem boundary_exists
 /-- The length is the number of actual internal occurrences in this
 capped port face, not a projected edge count. -/
 theorem BoundaryCycle.length_eq (boundary : BoundaryCycle data side)
-    (port : BoundaryDart data.toRotationSystem side) :
+    (port : BoundaryDart data.toRotationSystem (· ∈ side)) :
     boundary.walk.length = Fintype.card
-      (CappedPortFaceIncidence.PortFaceInternal data.toRotationSystem side port) := by
+      (CappedPortFaceIncidence.PortFaceInternal data.toRotationSystem (· ∈ side) port) := by
   have length := congrArg List.length boundary.darts
   rw [SimpleGraph.Walk.length_darts, length_faceOrbitDarts] at length
   have transport := RotationSystemExactTransport.faceOrbit_card

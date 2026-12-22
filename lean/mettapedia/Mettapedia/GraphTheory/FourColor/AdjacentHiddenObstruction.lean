@@ -1,3 +1,4 @@
+import Mathlib.Data.Fin.VecNotation
 import Mettapedia.GraphTheory.Kempe.TwoVertexFibre
 import Mettapedia.GraphTheory.FourColor.KempeChainCertificate
 

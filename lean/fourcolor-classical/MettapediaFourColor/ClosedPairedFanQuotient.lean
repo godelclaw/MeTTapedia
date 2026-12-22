@@ -22,9 +22,10 @@ attribute [local instance] Classical.propDecidable
 variable {m : ℕ} {W : Type*} {H : SimpleGraph W}
   (many : 2 ≤ m) (port : Fin (Size m) → W)
 
-def cluster : Set (Vertex W m)
-  | .inl v => ∃ i : Fin (m + 1), v = port (hat i)
-  | .inr _ => True
+def cluster : Set (Vertex W m) :=
+  {x | match x with
+    | .inl v => ∃ i : Fin (m + 1), v = port (hat i)
+    | .inr _ => True}
 
 instance [DecidableEq W] : DecidablePred (· ∈ cluster port) := by
   rintro (v | p)

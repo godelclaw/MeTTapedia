@@ -88,8 +88,7 @@ theorem IsCycle.third_dart_edge_not_mem_of_two_darts_mem
     simp [hfirstSndSecondSnd, hfirstSndThirdSnd,
       hsecondSndThirdSnd]
   have hfirstSupport : first.fst ∈ cycle.support :=
-    cycle.mem_support_of_mem_edges hfirstMem (by
-      simp [SimpleGraph.Dart.edge])
+    cycle.mem_support_of_mem_edges hfirstMem (Sym2.mem_mk_left _ _)
   have hcycleCard :
       (cycle.toSubgraph.neighborSet first.fst).ncard = 2 :=
     hcycle.ncard_neighborSet_toSubgraph_eq_two hfirstSupport

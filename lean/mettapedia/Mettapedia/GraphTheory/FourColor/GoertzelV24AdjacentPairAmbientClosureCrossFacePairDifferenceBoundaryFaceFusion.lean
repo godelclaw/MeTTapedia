@@ -21,7 +21,7 @@ theorem IsCycle.exists_complementaryPath_at_dart
           edge ∈ cycle.edges ↔
             edge = root.edge ∨ edge ∈ complement.edges := by
   have hrootValue : s(root.fst, root.snd) ∈ cycle.edges := by
-    simpa [SimpleGraph.Dart.edge] using hroot
+    exact hroot
   rcases hcycle.exists_oriented_at_edge hrootValue with
     ⟨oriented, horientedCycle, horientedSnd, horientedEdges⟩
   let complement : G.Walk root.snd root.fst :=
@@ -32,7 +32,7 @@ theorem IsCycle.exists_complementaryPath_at_dart
   have horientedEdgesNe : oriented.edges ≠ [] :=
     SimpleGraph.Walk.edges_eq_nil.not.mpr horientedNotNil
   have hheadEdge : oriented.edges.head horientedEdgesNe = root.edge := by
-    simp [SimpleGraph.Dart.edge, horientedSnd,
+    simp only [SimpleGraph.Dart.edge, horientedSnd,
       oriented.head_edges_eq_mk_start_snd horientedEdgesNe]
   have hcomplementEdges : complement.edges = oriented.edges.tail := by
     simp [complement, SimpleGraph.Walk.tail,

@@ -192,21 +192,21 @@ local instance graphEdges : Fintype G.edgeSet := G.fintypeEdgeSet
 incidences of its actual capped port face. The root-face observation is
 retained explicitly; merely containing all port vertices would be weaker. -/
 theorem port_face_card (side : Set W) (outer root : LiteralDart data side)
-    (port : BoundaryDart data.toRotationSystem side)
-    (onPortFace : (retainedCappedFacePerm data.toRotationSystem side).SameCycle
+    (port : BoundaryDart data.toRotationSystem (· ∈ side))
+    (onPortFace : (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle
       port.val (RetainedShoreFaceReturn.internalEquiv data side root).val) :
     ((literal data side outer).faceOrbit root).card =
-      Fintype.card (PortFaceInternal data.toRotationSystem side port) := by
+      Fintype.card (PortFaceInternal data.toRotationSystem (· ∈ side) port) := by
   have marks (d : LiteralDart data side) :
       d ∈ (literal data side outer).faceOrbit root ↔
-        (retainedCappedFacePerm data.toRotationSystem side).SameCycle
+        (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle
           port.val (RetainedShoreFaceReturn.internalEquiv data side d).val := by
     rw [(literal data side outer).mem_faceOrbit,
       RetainedShoreFaceReturn.same_face_iff data side outer root d]
     exact ⟨fun h => onPortFace.trans h, fun h => onPortFace.symm.trans h⟩
   let e := (RetainedShoreFaceReturn.internalEquiv data side).subtypeEquiv
     (p := fun d => d ∈ (literal data side outer).faceOrbit root)
-    (q := fun i => (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val i.val)
+    (q := fun i => (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle port.val i.val)
     marks
   simpa only [Fintype.card_coe] using Fintype.card_congr e
 
@@ -227,7 +227,7 @@ are bounded by the already checked source-face excess. -/
 theorem cut_port_dart_budget
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (cut : SmallCyclicEdgeCut G)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected)
     (port : BoundaryDart data.toRotationSystem cut.side)
     (opposite : BoundaryDart data.toRotationSystem (fun v => ¬ cut.side v)) :

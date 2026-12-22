@@ -85,7 +85,7 @@ private theorem seven (t : Bool) : Run 7 (root t) (root t) := by
 
 theorem repeatable (t : Bool) {n : ℕ} (size : 4 ≤ n) : Run n (root t) (root t) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     by_cases small : n ≤ 7
     · interval_cases n
       · exact four t

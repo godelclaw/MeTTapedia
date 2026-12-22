@@ -54,7 +54,7 @@ theorem avoiding_of_pointwise_swap [Fintype V] (B : Set V)
       Relation.ReflTransGen (G.KempeStepAvoiding B) C D from this _ C rfl hpair fixed
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     intro C hcard hpair hfixed
     by_cases heq : C = D
     · subst C

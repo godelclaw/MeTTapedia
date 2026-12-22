@@ -64,21 +64,13 @@ theorem edgeCrosses_toRotationSystem_edgeOf_iff_transition
         intro hsecond
         apply hsides
         exact propext ⟨fun _ => hsecond, fun _ => hfirst⟩
-      exact ⟨dart.fst, dart.snd, by
-        change dart.fst ∈ s(dart.fst, dart.snd)
-        simp, by
-        change dart.snd ∈ s(dart.fst, dart.snd)
-        simp, hfirst, hsecond⟩
+      exact ⟨dart.fst, dart.snd, Sym2.mem_mk_left _ _, Sym2.mem_mk_right _ _, hfirst, hsecond⟩
     · have hsecond : side dart.snd := by
         by_contra hsecond
         apply hsides
         exact propext ⟨fun h => (hfirst h).elim,
           fun h => (hsecond h).elim⟩
-      exact ⟨dart.snd, dart.fst, by
-        change dart.snd ∈ s(dart.fst, dart.snd)
-        simp, by
-        change dart.fst ∈ s(dart.fst, dart.snd)
-        simp, hsecond, hfirst⟩
+      exact ⟨dart.snd, dart.fst, Sym2.mem_mk_right _ _, Sym2.mem_mk_left _ _, hsecond, hfirst⟩
 
 /-- Under facial two-sidedness, the edge map is injective on the darts of
 each quotient face. -/

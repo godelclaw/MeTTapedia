@@ -43,19 +43,19 @@ variable
   (old : BoundaryCycle data side)
   (noIsolated : ∀ v ∈ side, ∃ w ∈ side, G.Adj v w)
   (uniqueOld : Function.Injective
-    (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+    (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
 
 local notation "R" => data.toRotationSystem
 local notation "I" => PlanePatchInwardCut.interiorSide data side old
 
-def exteriorSide : Set V := fun v => ¬ PlanePatchInwardCut.interiorSide data side old v
+def exteriorSide : Set V := {v | ¬ PlanePatchInwardCut.interiorSide data side old v}
 
 local notation "J" => exteriorSide data side old
 
 include sphere noIsolated uniqueOld in
 theorem old_port (new : BoundaryCycle data J) (d : (G.induce side).Dart)
     (member : d ∈ old.walk.darts)
-    (p : BoundaryDart R side) (based : d.fst.val = p.val.val.fst)
+    (p : BoundaryDart R (· ∈ side)) (based : d.fst.val = p.val.val.fst)
     (entered : OnBoundary data J new (ambient side d).symm) :
     OnBoundary data J new (ambient side (predecessor data side old d)).symm := by
   obtain ⟨e,onNew,actual⟩ := entered
@@ -84,10 +84,10 @@ theorem old_port (new : BoundaryCycle data J) (d : (G.induce side).Dart)
 include sphere in
 theorem new_port (new : BoundaryCycle data J)
     (uniqueNew : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem J => p.val.val.fst)) (d : (G.induce side).Dart)
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ J) => p.val.val.fst)) (d : (G.induce side).Dart)
     (member : d ∈ old.walk.darts)
-    (noPort : ∀ p : BoundaryDart R side, p.val.val.fst ≠ d.fst.val)
-    (p : BoundaryDart R J) (based : p.val.val.fst = d.fst.val) :
+    (noPort : ∀ p : BoundaryDart R (· ∈ side), p.val.val.fst ≠ d.fst.val)
+    (p : BoundaryDart R (· ∈ J)) (based : p.val.val.fst = d.fst.val) :
     OnBoundary data J new (ambient side (predecessor data side old d)).symm := by
   let e := predecessor data side old d
   let b := (ambient side e).symm
@@ -127,17 +127,17 @@ theorem new_port (new : BoundaryCycle data J)
 include sphere noIsolated uniqueOld in
 theorem propagate (new : BoundaryCycle data J)
     (uniqueNew : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem J => p.val.val.fst))
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ J) => p.val.val.fst))
     (supply : ∀ d ∈ old.walk.darts,
-      (∀ p : BoundaryDart R side, p.val.val.fst ≠ d.fst.val) →
-        ∃ p : BoundaryDart R J, p.val.val.fst = d.fst.val)
+      (∀ p : BoundaryDart R (· ∈ side), p.val.val.fst ≠ d.fst.val) →
+        ∃ p : BoundaryDart R (· ∈ J), p.val.val.fst = d.fst.val)
     (d : (G.induce side).Dart) (member : d ∈ old.walk.darts)
     (entered : OnBoundary data J new (ambient side d).symm) :
     OnBoundary data J new (ambient side (predecessor data side old d)).symm := by
-  by_cases existsOld : ∃ p : BoundaryDart R side, d.fst.val = p.val.val.fst
+  by_cases existsOld : ∃ p : BoundaryDart R (· ∈ side), d.fst.val = p.val.val.fst
   · obtain ⟨p,based⟩ := existsOld
     exact old_port data side sphere old noIsolated uniqueOld new d member p based entered
-  · have noPort : ∀ p : BoundaryDart R side, p.val.val.fst ≠ d.fst.val :=
+  · have noPort : ∀ p : BoundaryDart R (· ∈ side), p.val.val.fst ≠ d.fst.val :=
       fun p same => existsOld ⟨p,same.symm⟩
     obtain ⟨p,based⟩ := supply d member noPort
     exact new_port data side sphere old new uniqueNew d member noPort p based

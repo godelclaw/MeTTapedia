@@ -70,9 +70,9 @@ theorem no_backtrack (boundary : BoundaryCycle data side) (d : (G.induce side).D
 theorem old_port_turn (cubic : data.toRotationSystem.IsCubic)
     (rotation : VertexRotationCyclic data.toRotationSystem)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
     (boundary : BoundaryCycle data side) (d : (G.induce side).Dart)
-    (member : d ∈ boundary.walk.darts) (p : BoundaryDart data.toRotationSystem side)
+    (member : d ∈ boundary.walk.darts) (p : BoundaryDart data.toRotationSystem (· ∈ side))
     (based : d.fst.val = p.val.val.fst) :
     data.toRotationSystem.rho (ambient side d) =
       (ambient side (predecessor data side boundary d)).symm := by
@@ -96,7 +96,7 @@ theorem old_port_turn (cubic : data.toRotationSystem.IsCubic)
   · exact (congrArg data.toRotationSystem.rho direction).trans same.symm
 
 theorem old_full_turn (boundary : BoundaryCycle data side) (d : (G.induce side).Dart)
-    (noPort : ∀ p : BoundaryDart data.toRotationSystem side, p.val.val.fst ≠ d.fst.val) :
+    (noPort : ∀ p : BoundaryDart data.toRotationSystem (· ∈ side), p.val.val.fst ≠ d.fst.val) :
     data.toRotationSystem.rho (ambient side (predecessor data side boundary d).symm) =
       ambient side d := by
   let e := predecessor data side boundary d
@@ -105,7 +105,7 @@ theorem old_full_turn (boundary : BoundaryCycle data side) (d : (G.induce side).
       (congrArg Subtype.val (predecessor_end data side boundary d))
   have hit : (data.toRotationSystem.rho (ambient side e.symm)).snd ∈ side := by
     by_contra outside
-    let p : BoundaryDart data.toRotationSystem side :=
+    let p : BoundaryDart data.toRotationSystem (· ∈ side) :=
       ⟨⟨data.toRotationSystem.rho (ambient side e.symm),by
         change (data.toRotationSystem.rho (ambient side e.symm)).fst ∈ side
         rw [source]

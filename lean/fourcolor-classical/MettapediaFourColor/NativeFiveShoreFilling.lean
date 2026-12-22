@@ -188,7 +188,7 @@ theorem unfilled_large_shores (C : cycleGraph 5 ↪g G)
         (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
         (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) ∧
       7 ≤ Nat.card {f // cut.side f} ∧ 7 ≤ Nat.card {f // ¬ cut.side f} ∧
-      ((H).induce cut.side).Connected ∧ ((H).induce (fun f => ¬ cut.side f)).Connected := by
+      ((H).induce {v | cut.side v}).Connected ∧ ((H).induce {f | ¬ cut.side f}).Connected := by
   obtain ⟨cut,separates,left,right,inside,outside⟩ :=
     NativeInducedFiveCut.exists_cyclic_cut rotation sphere degrees C
   have leftNe : Nat.card {f // cut.side f} ≠ 5 :=

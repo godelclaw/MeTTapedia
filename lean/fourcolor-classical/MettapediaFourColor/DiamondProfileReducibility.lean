@@ -1,5 +1,5 @@
 import MettapediaFourColor.DiamondProfileFamilyRepair
-import MettapediaFourColor.DiamondSplitRepair
+import MettapediaFourColor.DiamondSplitTransport
 import MettapediaFourColor.DiamondJointRepair
 
 /-!

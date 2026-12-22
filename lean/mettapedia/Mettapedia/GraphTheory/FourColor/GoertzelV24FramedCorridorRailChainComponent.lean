@@ -294,7 +294,7 @@ theorem alignedBoundaryOuterComponent_exactBoundary_connectedSides
         (alignedBoundaryOuterComponent chain).supp)).Connected ∧
       (G.induce (fun vertex => vertex ∉
         (alignedBoundaryOuterComponent chain).supp)).Connected := by
-  simpa only [alignedBoundaryCutEdges] using
+  exact
     (component_exactBoundary_connectedSides_of_dualCycle
       embedded.cellulation.rotation htwoSided
       embedded.cellulation.fullOrbitFaceInteriorDual_connected
@@ -559,7 +559,7 @@ theorem exists_alignedBoundary_component_exactBoundary_connectedSides
           alignedBoundaryCutEdges chain ∧
         (G.induce (fun vertex => vertex ∈ component.supp)).Connected ∧
         (G.induce (fun vertex => vertex ∉ component.supp)).Connected := by
-  simpa only [alignedBoundaryCutEdges] using
+  exact
     (exists_component_exactBoundary_connectedSides_of_dualCycle
       embedded.cellulation.rotation htwoSided
       embedded.cellulation.fullOrbitFaceInteriorDual_connected

@@ -22,16 +22,16 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 theorem next_of_arc (a b : (G.induce (keep : Set V)).Dart) {n : ℕ}
     (arc : ReturnArc rotation.vertexRotation
-      (Set.range (InducedSphericalRotation.dartEmbedding G keep))
+      (fun q => q ∈ Set.range (InducedSphericalRotation.dartEmbedding G keep))
       (InducedSphericalRotation.dartEmbedding G keep a)
       (InducedSphericalRotation.dartEmbedding G keep b) n) :
     (InducedSphericalRotation.data G rotation keep outer).vertexRotation a = b := by
   let embed := InducedSphericalRotation.dartEmbedding G keep
-  have next := nextHit_eq_of_returnArc rotation.vertexRotation (Set.range embed)
+  have next := nextHit_eq_of_returnArc rotation.vertexRotation (fun q => q ∈ Set.range embed)
     ⟨embed a,Set.mem_range_self a⟩ ⟨embed b,Set.mem_range_self b⟩ arc
   have same := returnCode_apply rotation.vertexRotation embed a
   change embed ((InducedSphericalRotation.data G rotation keep outer).vertexRotation a) =
-    (nextHitPerm rotation.vertexRotation (Set.range embed)
+    (nextHitPerm rotation.vertexRotation (fun q => q ∈ Set.range embed)
       ⟨embed a,Set.mem_range_self a⟩).val at same
   rw [next] at same
   exact embed.injective same

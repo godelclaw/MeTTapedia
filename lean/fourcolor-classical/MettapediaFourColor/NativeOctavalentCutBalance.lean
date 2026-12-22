@@ -89,7 +89,7 @@ theorem opposite_touched (cut : SmallCyclicEdgeCut (H)) (face : OrbitFace (S)) (
 
 include sphere eight degrees neighbours in
 theorem perimeter (cut : SmallCyclicEdgeCut (H))
-    (inside : ((H).induce cut.side).Connected)
+    (inside : ((H).induce {v | cut.side v}).Connected)
     (outside : ((H).induce {v | ¬ cut.side v}).Connected) :
     (∑ f ∈ CyclicCutFaceBudget.faces (D) cut, ((orbitFaceDarts (S) f).card - 2)) ≤
       4 * cut.edgeCut.card := by

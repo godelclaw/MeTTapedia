@@ -1,5 +1,5 @@
 name = "FourColorCompositional"
-defaultTargets = ["PlanarRepair", "EmbeddedRepair"]
+defaultTargets = ["PlanarRepair", "EmbeddedRepair", "FamilyRepair"]
 
 [[require]]
 name = "FourColor"
@@ -14,7 +14,8 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "ColourAlgebra"
 srcDir = "../../mettapedia"
-roots = ["Mettapedia.GraphTheory", "Mettapedia.GSLT.Core"]
+roots = ["Mettapedia.GraphTheory", "Mettapedia.GSLT.Core",
+  "Mettapedia.Combinatorics.Reconfiguration", "Mettapedia.Cybernetics.DistinctionCalculus"]
 
 [[lean_lib]]
 name = "MettapediaFourColor"
@@ -44,3 +45,6 @@ name = "PlanarRepair"
 
 [[lean_lib]]
 name = "EmbeddedRepair"
+
+[[lean_lib]]
+name = "FamilyRepair"

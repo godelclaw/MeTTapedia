@@ -41,7 +41,7 @@ theorem minimum_bridge_free_shores_of_minimum
     (minimum : ∀ other : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
       cut.edgeCut.card ≤ other.edgeCut.card) :
       (cut.edgeCut.card = 3 ∨ cut.edgeCut.card = 4) ∧
-      ((rotationPrimalGraph (source O)).induce cut.side).Connected ∧
+      ((rotationPrimalGraph (source O)).induce {v | cut.side v}).Connected ∧
       ((rotationPrimalGraph (source O)).induce {v | ¬ cut.side v}).Connected ∧
       (∀ d : (retainedCutGraph (rotationPrimalGraph (source O)) cut).Dart,
         ((retainedCutGraph (rotationPrimalGraph (source O)) cut).deleteEdges {d.edge}).Reachable
@@ -83,7 +83,7 @@ theorem minimum_bridge_free_shores
       (∀ other : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
         cut.edgeCut.card ≤ other.edgeCut.card) ∧
       (cut.edgeCut.card = 3 ∨ cut.edgeCut.card = 4) ∧
-      ((rotationPrimalGraph (source O)).induce cut.side).Connected ∧
+      ((rotationPrimalGraph (source O)).induce {v | cut.side v}).Connected ∧
       ((rotationPrimalGraph (source O)).induce {v | ¬ cut.side v}).Connected ∧
       (∀ d : (retainedCutGraph (rotationPrimalGraph (source O)) cut).Dart,
         ((retainedCutGraph (rotationPrimalGraph (source O)) cut).deleteEdges {d.edge}).Reachable

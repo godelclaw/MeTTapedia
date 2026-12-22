@@ -1,0 +1,21 @@
+import MettapediaFourColor.NearLinearDiamondAudit
+import MettapediaFourColor.DiamondProfileAudit
+import MettapediaFourColor.FiveRingAudit
+import MettapediaFourColor.HingeAudit
+import MettapediaFourColor.JointWheelConstructiveAudit
+import MettapediaFourColor.NativeFiveSixOperationAudit
+import MettapediaFourColor.FiveSixJointAudit
+import MettapediaFourColor.LayerAudit
+import MettapediaFourColor.JointWheelSupplyAudit
+import MettapediaFourColor.JointWheelExamplesAudit
+import MettapediaFourColor.GeometricCoreCheckpointAudit
+import MettapediaFourColor.JointBoundaryAudit
+import MettapediaFourColor.LoopHistoryAudit
+
+/-!
+# Geometric families and their reconstruction laws
+
+Each imported audit checks its own theorem roots and their dependencies.
+The reductions have different geometric hypotheses. Importing the family
+audits together makes no assertion of universal coverage.
+-/

@@ -107,11 +107,11 @@ theorem five_le_side (side : V → Prop)
     apply crossingSideDart_edge_injective side
     apply removed_matching original minimal C (v := d.val.fst)
     · rw [← boundary, mem_crossingEdgeFinset_iff]
-      exact ⟨d.val.fst, d.val.snd, by simp [SimpleGraph.Dart.edge],
-        by simp [SimpleGraph.Dart.edge], d.property.1, d.property.2⟩
+      exact ⟨d.val.fst, d.val.snd, Sym2.mem_mk_left _ _,
+        Sym2.mem_mk_right _ _, d.property.1, d.property.2⟩
     · rw [← boundary, mem_crossingEdgeFinset_iff]
-      exact ⟨e.val.fst, e.val.snd, by simp [SimpleGraph.Dart.edge],
-        by simp [SimpleGraph.Dart.edge], e.property.1, e.property.2⟩
+      exact ⟨e.val.fst, e.val.snd, Sym2.mem_mk_left _ _,
+        Sym2.mem_mk_right _ _, e.property.1, e.property.2⟩
     · exact Sym2.mem_mk_left _ _
     · rw [same]
       exact Sym2.mem_mk_left _ _

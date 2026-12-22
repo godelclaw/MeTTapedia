@@ -1,5 +1,5 @@
 import Mettapedia.GraphTheory.Kempe.Chain
-import Mettapedia.GSLT.Core.Ultrainfinite
+import Mettapedia.GSLT.Core.RouteWitness
 
 /-!
 # Proof-relevant physical Kempe histories

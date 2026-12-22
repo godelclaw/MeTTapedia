@@ -62,7 +62,7 @@ theorem injective_of_reversed_repeats {A : Type*} {n : ℕ} (word : Fin n → A)
       word i = word j → k = 0 := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | _ k ih =>
       intro i j distance same
       by_cases empty : k = 0
       · exact empty

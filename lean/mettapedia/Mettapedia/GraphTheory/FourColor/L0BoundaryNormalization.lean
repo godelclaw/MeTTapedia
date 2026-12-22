@@ -105,7 +105,7 @@ theorem physical_normalization (T : PortTangle V I P) (order : Fin 6 ≃ P)
         (Ready (orderedWord order current) ∨ Locked (orderedWord order current)) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | _ n ih =>
       intro c hc value
       by_cases zero : rank (orderedWord order c) = 0
       · let w := orderedProperBoundaryWord order c hc

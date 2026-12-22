@@ -35,7 +35,7 @@ theorem face_count (data : Data G)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (two : OrbitFacesTwoSided data.toRotationSystem)
     (cut : ExactSizedCyclicEdgeCut G n)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected) :
     (faces data cut).card = n := by
   have connected : G.Connected := by
@@ -66,7 +66,7 @@ theorem face_crossings (data : Data G)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (two : OrbitFacesTwoSided data.toRotationSystem)
     (cut : ExactSizedCyclicEdgeCut G n)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected)
     (face : OrbitFace data.toRotationSystem) (touched : face ∈ faces data cut) :
     (orbitFaceSideTransitionDarts data.toRotationSystem
@@ -90,7 +90,7 @@ theorem perimeter_budget (data : Data G)
     (two : OrbitFacesTwoSided data.toRotationSystem)
     (lengths : ∀ d, (data.toRotationSystem.faceOrbit d).card ≤ 6)
     (cut : ExactSizedCyclicEdgeCut G n)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected) :
     (faces data cut).card = n ∧
       (∑ face ∈ faces data cut, (orbitFaceDarts data.toRotationSystem face).card) ≤ 6*n ∧

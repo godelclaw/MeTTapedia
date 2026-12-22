@@ -75,8 +75,8 @@ theorem atFace (t : R.D → K) (f : OrbitFace R) :
 theorem transpose_at (q : V ⊕ OrbitFace R → K) (d : R.D) :
     (incidence R)ᵀ.mulVecLin q d =
       q (.inl (R.vertOf d)) - q (.inr (dartOrbitFace R (R.alpha d))) := by
-  simp [vecMul, dotProduct, Fintype.sum_sum_type,
-    incidence, mul_ite, sub_eq_add_neg]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVec]
+  simp [dotProduct, Fintype.sum_sum_type, incidence, ite_mul, sub_eq_add_neg]
 
 private theorem nullity {A B : Type*} [Finite A]
     (L : (A → K) →ₗ[K] (B → K)) (a : A)

@@ -44,7 +44,7 @@ theorem port_count (cut : ExactSizedCyclicEdgeCut G 5) :
     ext e
     exact (GraphShoreIncidenceCount.mem_edgeBoundary data _ e).trans (cut.hcut_eq e).symm
   rw [edges,cut.hcard_eq] at count
-  have same : Nat.card (BoundaryDart data.toRotationSystem {v | cut.side v}) =
+  have same : Nat.card (BoundaryDart data.toRotationSystem (· ∈ {v | cut.side v})) =
       Nat.card (BoundaryDart data.toRotationSystem cut.side) := Nat.card_congr (Equiv.refl _)
   simp only [← Nat.card_eq_fintype_card] at count
   omega
@@ -67,8 +67,8 @@ theorem port_unique (cut : ExactSizedCyclicEdgeCut G 5) :
   have inCut (b : BoundaryDart data.toRotationSystem cut.side) :
       (⟨b.val.val.edge,b.val.val.edge_mem⟩ : G.edgeSet) ∈ cut.edgeCut := by
     apply (cut.hcut_eq _).mpr
-    exact ⟨b.val.val.fst,b.val.val.snd,by simp [SimpleGraph.Dart.edge],
-      by simp [SimpleGraph.Dart.edge],b.val.property,b.property⟩
+    exact ⟨b.val.val.fst,b.val.val.snd,Sym2.mem_mk_left _ _,
+      Sym2.mem_mk_right _ _,b.val.property,b.property⟩
   have edges := matching data sphere cyclic cut _ (inCut p) _ (inCut q) p.val.val.fst
     (Sym2.mem_mk_left _ _) (by
       change p.val.val.fst ∈ q.val.val.edge
@@ -164,7 +164,7 @@ theorem patch_geometry (periods : ∀ d, 5 ≤ (data.toRotationSystem.faceOrbit 
   refine ⟨result,lower,?_⟩
   have ports := port_count data cut
   simp only [← Nat.card_eq_fintype_card] at count
-  have same : Nat.card (BoundaryDart data.toRotationSystem {v | cut.side v}) =
+  have same : Nat.card (BoundaryDart data.toRotationSystem (· ∈ {v | cut.side v})) =
       Nat.card (BoundaryDart data.toRotationSystem cut.side) := Nat.card_congr (Equiv.refl _)
   omega
 

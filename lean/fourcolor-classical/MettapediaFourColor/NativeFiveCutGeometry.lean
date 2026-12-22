@@ -44,7 +44,7 @@ theorem unfilled_geometry (C : cycleGraph 5 ↪g G)
         (cut.side (dartOrbitFace R d) ∧ ¬ cut.side (dartOrbitFace R d.symm)) ∨
         (cut.side (dartOrbitFace R d.symm) ∧ ¬ cut.side (dartOrbitFace R d))) ∧
       7 ≤ Nat.card {f // cut.side f} ∧ 7 ≤ Nat.card {f // ¬ cut.side f} ∧
-      ((H).induce cut.side).Connected ∧ ((H).induce (fun f => ¬ cut.side f)).Connected ∧
+      ((H).induce {v | cut.side v}).Connected ∧ ((H).induce {f | ¬ cut.side f}).Connected ∧
       (ExactCutFaceBudget.faces D cut).card = 5 ∧
       (∀ f ∈ ExactCutFaceBudget.faces D cut,
         (orbitFaceSideTransitionDarts (D).toRotationSystem

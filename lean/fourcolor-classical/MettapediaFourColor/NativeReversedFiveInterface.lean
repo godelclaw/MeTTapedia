@@ -48,7 +48,7 @@ theorem circuit (cut : ExactSizedCyclicEdgeCut H 5)
     rw [inside] at right
     exact right
   have uniqueNew : Function.Injective
-      (fun p : BoundaryDart (D).toRotationSystem (exteriorSide D {f | cut.side f} old) =>
+      (fun p : BoundaryDart (D).toRotationSystem (· ∈ exteriorSide D {f | cut.side f} old) =>
         p.val.val.fst) := by
     have unique := ExactFivePeeling.port_unique rotation sphere degrees next.compl
     change Function.Injective

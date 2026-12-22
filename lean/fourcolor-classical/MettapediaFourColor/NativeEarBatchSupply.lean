@@ -28,7 +28,7 @@ theorem supplied (selected : Finset V) (geometry : Geometry R)
     Nonempty (Form R selected) := by
   generalize size : selected.card = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     by_cases empty : selected = ∅
     · subst selected
       exact ⟨identity R geometry⟩

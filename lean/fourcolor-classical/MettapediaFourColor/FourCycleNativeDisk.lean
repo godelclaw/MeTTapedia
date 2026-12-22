@@ -108,25 +108,30 @@ theorem root_outside : ¬ side (dartOrbitFace (R) (root rotation C side separate
 
 abbrev raw := NativeFaceSideRotation.rotation (R) side (root rotation C side separates)
 
-set_option maxHeartbeats 1000000 in
--- The whole equivalence unfolds nested retained-vertex and dart subtypes.
+/-- The graph equivalence retains every original source vertex literally. -/
 def graphIso : rotationPrimalGraph (raw rotation C side separates) ≃g
-    G.induce (left : Set V) := by
-  have iso := NativeFaceSideShore.graphIso (R) boundary side (cut C)
-    separates (boundary_incident rotation C)
-    (EulerianSphere.ofSimple rotation sphere) (endpoints rotation C) (boundary_edges rotation C)
-    (root rotation C side separates)
-  let e : ↥(NativeFaceShores.left (R) boundary side : Set V) ≃ ↥(left : Set V) :=
-    Equiv.subtypeEquivRight (fun v => by
-      change v ∈ NativeFaceShores.left (R) boundary side ↔ v ∈ left
-      rw [shore_value rotation C side])
-  refine { toEquiv := iso.toEquiv.trans e, map_rel_iff' := ?_ }
-  intro a b
-  change G.Adj (iso a).val (iso b).val ↔
-    (rotationPrimalGraph (raw rotation C side separates)).Adj a b
-  have law : (rotationPrimalGraph (R)).Adj (iso a).val (iso b).val ↔
-      (rotationPrimalGraph (raw rotation C side separates)).Adj a b := iso.map_adj_iff
-  simpa only [EulerianSimpleColouring.primal] using law
+    G.induce (left : Set V) where
+  toEquiv := {
+    toFun v := ⟨v.val,by
+      have member := NativeFaceSideShore.member (R) boundary side v
+      rwa [shore_value rotation C side] at member⟩
+    invFun v := ⟨v.val,by
+      have member : v.val ∈ NativeFaceShores.left (R) boundary side := by
+        rw [shore_value rotation C side]
+        exact v.property
+      obtain ⟨d,label,kept⟩ := NativeFaceSideShore.incident (R) boundary side (cut C)
+        separates (boundary_incident rotation C) v.val member
+      exact ⟨d,kept,label⟩⟩
+    left_inv _ := rfl
+    right_inv _ := rfl }
+  map_rel_iff' := by
+    intro u v
+    change G.Adj u.val v.val ↔ (rotationPrimalGraph (raw rotation C side separates)).Adj u v
+    have original := NativeFaceSideShore.adjacency (R) boundary side (cut C)
+      separates (EulerianSphere.ofSimple rotation sphere) (endpoints rotation C)
+      (boundary_edges rotation C) (root rotation C side separates) u v
+    rw [EulerianSimpleColouring.primal] at original
+    exact original.symm
 
 include rotation C side sphere separates in
 theorem connected : (rotationPrimalGraph (raw rotation C side separates)).Connected :=

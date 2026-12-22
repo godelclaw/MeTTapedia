@@ -170,8 +170,8 @@ theorem hasCycleOnSide_or_card_eq_two_of_local_cubic_of_connected_of_boundary_ca
     intro dart
     apply (mem_crossingEdgeFinset_iff side _).2
     exact ⟨dart.1.fst, dart.1.snd,
-      (by change dart.1.fst ∈ s(dart.1.fst, dart.1.snd); simp),
-      (by change dart.1.snd ∈ s(dart.1.fst, dart.1.snd); simp),
+      Sym2.mem_mk_left _ _,
+      Sym2.mem_mk_right _ _,
       dart.2.1, dart.2.2⟩
   rcases hasCycleOnSide_or_card_le_two_mul_exception_add_removed_sub_two
       side (fun _ => False)
@@ -216,8 +216,8 @@ theorem card_eq_two_or_compl_card_eq_two_of_cubic_of_connected_sides_of_boundary
     intro dart
     apply (mem_crossingEdgeFinset_iff side _).2
     exact ⟨dart.1.fst, dart.1.snd,
-      (by change dart.1.fst ∈ s(dart.1.fst, dart.1.snd); simp),
-      (by change dart.1.snd ∈ s(dart.1.fst, dart.1.snd); simp),
+      Sym2.mem_mk_left _ _,
+      Sym2.mem_mk_right _ _,
       dart.2.1, dart.2.2⟩
   have hcomplCrossing : ∀ dart : CrossingSideDart G (fun vertex ↦ ¬ side vertex),
       (⟨dart.1.edge, dart.1.edge_mem⟩ : G.edgeSet) ∈ removed := by
@@ -226,8 +226,8 @@ theorem card_eq_two_or_compl_card_eq_two_of_cubic_of_connected_sides_of_boundary
         (fun vertex ↦ ¬ side vertex)
         (⟨dart.1.edge, dart.1.edge_mem⟩ : G.edgeSet) :=
       ⟨dart.1.fst, dart.1.snd,
-        (by change dart.1.fst ∈ s(dart.1.fst, dart.1.snd); simp),
-        (by change dart.1.snd ∈ s(dart.1.fst, dart.1.snd); simp),
+        Sym2.mem_mk_left _ _,
+        Sym2.mem_mk_right _ _,
         dart.2.1, dart.2.2⟩
     apply (mem_crossingEdgeFinset_iff side _).2
     exact (edgeCrossesVertexSide_compl G side _).mp hcrossCompl

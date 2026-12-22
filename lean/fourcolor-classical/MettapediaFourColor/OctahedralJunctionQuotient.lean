@@ -61,9 +61,10 @@ theorem cap_fixed (p : Port) (v : Fin (caps p).size) (outside : v ∉ active p) 
   · exact wheel_fixed v outside
   · exact wheel_fixed v outside
 
-def activeRegion : Set (Vertex M caps)
-  | .inl _ => False
-  | .inr ⟨p,v⟩ => v ∈ active p
+def activeRegion : Set (Vertex M caps) :=
+  {x | match x with
+    | .inl _ => False
+    | .inr ⟨p,v⟩ => v ∈ active p}
 
 theorem joint_reconstructs (v : Vertex M caps) (outside : v ∉ activeRegion) :
     OctahedralJunctionSelection.colouring v =

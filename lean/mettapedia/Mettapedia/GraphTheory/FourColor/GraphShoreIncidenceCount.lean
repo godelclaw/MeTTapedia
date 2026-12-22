@@ -95,7 +95,7 @@ theorem retained_complement_card :
 
 end Rotation
 
-def oppositeBoundary : BoundaryDart data.toRotationSystem side ≃
+def oppositeBoundary : BoundaryDart data.toRotationSystem (· ∈ side) ≃
     BoundaryDart data.toRotationSystem (fun v => v ∉ side) where
   toFun b := ⟨⟨b.val.val.symm, b.property⟩, by
     change ¬¬ (b.val.val.fst ∈ side)
@@ -112,7 +112,7 @@ def oppositeBoundary : BoundaryDart data.toRotationSystem side ≃
     apply Subtype.ext
     exact SimpleGraph.Dart.symm_symm _
 
-theorem internal_card : Fintype.card (InternalDart data.toRotationSystem side) =
+theorem internal_card : Fintype.card (InternalDart data.toRotationSystem (· ∈ side)) =
     2 * Fintype.card (G.induce side).edgeSet := by
   let e := (RetainedShoreFaceReturn.internalEquiv data side).symm.trans
     (InducedShoreRotation.dartEquiv data side)
@@ -124,8 +124,8 @@ theorem degree_conservation :
     2 * Fintype.card (G.induce side).edgeSet +
         Fintype.card (RetainedDart data.toRotationSystem (fun v => v ∉ side)) =
       2 * Fintype.card (G.induce {v | v ∉ side}).edgeSet +
-        Fintype.card (RetainedDart data.toRotationSystem side) := by
-  have first := Fintype.card_congr (retainedDartEquivInternalSumBoundary data.toRotationSystem side)
+        Fintype.card (RetainedDart data.toRotationSystem (· ∈ side)) := by
+  have first := Fintype.card_congr (retainedDartEquivInternalSumBoundary data.toRotationSystem (· ∈ side))
   have second := Fintype.card_congr
     (retainedDartEquivInternalSumBoundary data.toRotationSystem (fun v => v ∉ side))
   rw [Fintype.card_sum, internal_card data side] at first
@@ -149,7 +149,7 @@ theorem mem_edgeBoundary (edge : G.edgeSet) :
       data (Finset.univ.filter fun v => v ∈ side) edge
 
 theorem edgeBoundary_card :
-    (edgeBoundary data side).card = Fintype.card (BoundaryDart data.toRotationSystem side) := by
+    (edgeBoundary data side).card = Fintype.card (BoundaryDart data.toRotationSystem (· ∈ side)) := by
   have count := GoertzelV24DeletedRegionBoundaryOrder.card_boundaryDart_deletedRegionKeep
     data.toRotationSystem (Finset.univ.filter fun v => v ∈ side)
   have kept : GoertzelV24DeletedRegionRotationSplice.deletedRegionKeep

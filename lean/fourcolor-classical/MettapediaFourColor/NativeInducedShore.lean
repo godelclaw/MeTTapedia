@@ -46,7 +46,7 @@ theorem returnCode_subtype : returnCode R.rho (embedding R s) =
   let e := embedding R s
   let p := R.rho
   let mark := e.toEquivRange x
-  let n := firstPositiveHitTime p (Set.range e) mark.val mark.property
+  let n := firstPositiveHitTime p (· ∈ Set.range e) mark.val mark.property
   have range_iff (y : R.D) : y ∈ Set.range e ↔ keep R s y := by
     constructor
     · rintro ⟨z,rfl⟩
@@ -55,10 +55,10 @@ theorem returnCode_subtype : returnCode R.rho (embedding R s) =
       exact ⟨⟨y,hy⟩,rfl⟩
   symm
   apply nextHit_eq_of_returnArc p (keep R s) x (returnCode p e x)
-  refine ⟨firstPositiveHitTime_pos p (Set.range e) mark.val mark.property,?_,?_⟩
+  refine ⟨firstPositiveHitTime_pos p (· ∈ Set.range e) mark.val mark.property,?_,?_⟩
   · exact (returnCode_apply p e x).symm
   · intro i positive early member
-    exact not_hit_before_firstPositiveHitTime p (Set.range e) mark.val mark.property
+    exact not_hit_before_firstPositiveHitTime p (· ∈ Set.range e) mark.val mark.property
       positive early ((range_iff _).mpr member)
 
 abbrev rotation (outer : Dart R s) :=

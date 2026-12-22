@@ -2,6 +2,9 @@ import Mettapedia.GraphTheory.FourColor.BoundaryTriangleSubdivisionAudit
 import MettapediaFourColor.DiamondJointRepairAudit
 import MettapediaFourColor.Config4Reconstruction
 import MettapediaFourColor.GraphColoringBridge
+import MettapediaFourColor.TriangleChainTransferAudit
+import MettapediaFourColor.TriangleChainMinPlusAudit
+import MettapediaFourColor.TriangleChainContractObstructionAudit
 import Lean.Util.CollectAxioms
 
 /-!

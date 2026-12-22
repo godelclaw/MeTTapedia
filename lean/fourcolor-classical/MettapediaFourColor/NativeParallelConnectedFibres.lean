@@ -38,7 +38,7 @@ local notation "c" => core R a b geometry side separates F
 local notation "q" => NativeParallelCapQuotient.collapse R a b geometry side separates F
 local notation "A" => NativeFaceShores.left R (boundary R a) side
 local notation "B" => NativeFaceShores.right R (boundary R a) side
-def region : Set V := fun v => q v = c
+def region : Set V := {v | q v = c}
 local notation "K" => region R a b geometry side separates F
 
 include source target geometry separates in

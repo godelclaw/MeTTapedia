@@ -85,7 +85,7 @@ theorem iterate (A : CapData) (seeds : Seeds A) (n : ℕ) :
       ∀ v : CappedAnnulus.Cap A,
         full (.inl (.inl v)) = seeds ⟨n%2,Nat.mod_lt _ (by decide)⟩ (.inl (.inl v)) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     cases n with
     | zero => exact ⟨seeds 0,fun _ => rfl⟩
     | succ n =>

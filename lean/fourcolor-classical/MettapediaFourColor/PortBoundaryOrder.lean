@@ -27,23 +27,23 @@ variable {V : Type} [Fintype V] [DecidableEq V]
   (cubic : data.toRotationSystem.IsCubic)
   (rotation : VertexRotationCyclic data.toRotationSystem)
   (unique : Function.Injective
-    (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+    (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
 
 local notation "R" => data.toRotationSystem
 
 include cubic rotation unique in
-theorem after_port_inside (p : BoundaryDart R side) : ((R).rho p.val.val).snd ∈ side := by
+theorem after_port_inside (p : BoundaryDart R (· ∈ side)) : ((R).rho p.val.val).snd ∈ side := by
   have based : ((R).rho p.val.val).fst = p.val.val.fst := (R).vert_rho _
   by_contra outside
-  let q : BoundaryDart R side := ⟨⟨(R).rho p.val.val,by
+  let q : BoundaryDart R (· ∈ side) := ⟨⟨(R).rho p.val.val,by
     change ((R).rho p.val.val).fst ∈ side
     rw [based]
     exact p.val.property⟩,outside⟩
   have same : q = p := unique based
-  have actual := congrArg (fun p : BoundaryDart R side => p.val.val) same
+  have actual := congrArg (fun p : BoundaryDart R (· ∈ side) => p.val.val) same
   exact (cubic3_of R cubic rotation).moves p.val.val actual
 
-def afterPort (p : BoundaryDart R side) : LiteralDart data side :=
+def afterPort (p : BoundaryDart R (· ∈ side)) : LiteralDart data side :=
   ⟨(R).rho p.val.val,(mem_keep_dart side _).mpr
     ⟨by
       change (R).vertOf ((R).rho p.val.val) ∈ side
@@ -52,14 +52,14 @@ def afterPort (p : BoundaryDart R side) : LiteralDart data side :=
       after_port_inside data side cubic rotation unique p⟩⟩
 
 include cubic rotation unique in
-theorem after_port_mem (boundary : BoundaryCycle data side) (p : BoundaryDart R side) :
+theorem after_port_mem (boundary : BoundaryCycle data side) (p : BoundaryDart R (· ∈ side)) :
     dartEquiv data side (afterPort data side cubic rotation unique p) ∈ boundary.walk.darts := by
   let after := afterPort data side cubic rotation unique p
-  have step : retainedCappedFacePerm R side p.val = (internalEquiv data side after).val := by
+  have step : retainedCappedFacePerm R (· ∈ side) p.val = (internalEquiv data side after).val := by
     rw [retainedCappedFacePerm,Equiv.Perm.mul_apply,
-      retainedCappedAlpha_apply_boundary R side p.val p.property]
+      retainedCappedAlpha_apply_boundary R (· ∈ side) p.val p.property]
     rfl
-  have samePort : (retainedCappedFacePerm R side).SameCycle p.val
+  have samePort : (retainedCappedFacePerm R (· ∈ side)).SameCycle p.val
       (internalEquiv data side after).val := by
     rw [← step]
     exact ⟨1,by simp⟩
@@ -80,14 +80,14 @@ theorem after_port_mem (boundary : BoundaryCycle data side) (p : BoundaryDart R 
   exact induced
 
 include cubic rotation unique in
-theorem port_successor (boundary : BoundaryCycle data side) (p : BoundaryDart R side) :
+theorem port_successor (boundary : BoundaryCycle data side) (p : BoundaryDart R (· ∈ side)) :
     ∃ d ∈ boundary.walk.darts,
       (⟨(d.fst.val,d.snd.val),d.adj⟩ : G.Dart) = (R).rho p.val.val := by
   exact ⟨dartEquiv data side (afterPort data side cubic rotation unique p),
     after_port_mem data side cubic rotation unique boundary p,rfl⟩
 
 include cubic rotation unique in
-theorem port_direction (boundary : BoundaryCycle data side) (p : BoundaryDart R side)
+theorem port_direction (boundary : BoundaryCycle data side) (p : BoundaryDart R (· ∈ side))
     (d : (G.induce side).Dart) (member : d ∈ boundary.walk.darts)
     (based : d.fst.val = p.val.val.fst) :
     (⟨(d.fst.val,d.snd.val),d.adj⟩ : G.Dart) = (R).rho p.val.val := by

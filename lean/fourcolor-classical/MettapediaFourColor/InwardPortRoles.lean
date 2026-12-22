@@ -65,8 +65,8 @@ theorem port_degree_two (boundary : BoundaryCycle data side)
     (sphere : GoertzelV24TwoEdgeCutMinimality.BridgelessSphericalCubicMapData data.toRotationSystem)
     (noIsolated : ∀ v ∈ side, ∃ w ∈ side, G.Adj v w)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
-    (p : BoundaryDart data.toRotationSystem side) :
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
+    (p : BoundaryDart data.toRotationSystem (· ∈ side)) :
     (G.induce side).degree ⟨p.val.val.fst,p.val.property⟩ = 2 := by
   let v := portVertex data side boundary p
   have two := portVertex_degree_two data side boundary sphere unique p
@@ -93,9 +93,9 @@ theorem inward_target_ne_port (boundary : BoundaryCycle data side)
     (sphere : GoertzelV24TwoEdgeCutMinimality.BridgelessSphericalCubicMapData data.toRotationSystem)
     (noIsolated : ∀ v ∈ side, ∃ w ∈ side, G.Adj v w)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
     (p : BoundaryDart data.toRotationSystem (PlanePatchInwardCut.interiorSide data side boundary))
-    (q : BoundaryDart data.toRotationSystem side) : p.val.val.snd ≠ q.val.val.fst := by
+    (q : BoundaryDart data.toRotationSystem (· ∈ side)) : p.val.val.snd ≠ q.val.val.fst := by
   intro equal
   obtain ⟨d,member,based⟩ := boundary.ports q
   let old : side := ⟨q.val.val.fst,q.val.property⟩
@@ -133,8 +133,8 @@ theorem port_neighbour_not_interior (boundary : BoundaryCycle data side)
     (sphere : GoertzelV24TwoEdgeCutMinimality.BridgelessSphericalCubicMapData data.toRotationSystem)
     (noIsolated : ∀ v ∈ side, ∃ w ∈ side, G.Adj v w)
     (unique : Function.Injective
-      (fun p : BoundaryDart data.toRotationSystem side => p.val.val.fst))
-    (p : BoundaryDart data.toRotationSystem side) (w : V) (adjacent : G.Adj p.val.val.fst w) :
+      (fun p : BoundaryDart data.toRotationSystem (· ∈ side) => p.val.val.fst))
+    (p : BoundaryDart data.toRotationSystem (· ∈ side)) (w : V) (adjacent : G.Adj p.val.val.fst w) :
     ¬ PlanePatchInwardCut.interiorSide data side boundary w := by
   intro inner
   have portAway : ¬ PlanePatchInwardCut.interiorSide data side boundary p.val.val.fst :=

@@ -44,7 +44,7 @@ theorem supply (cut : ExactSizedCyclicEdgeCut H 5)
     (d : ((H).induce {f | cut.side f}).Dart) (member : d ∈ old.walk.darts)
     (noPort : ∀ p : BoundaryDart (D).toRotationSystem cut.side,
       p.val.val.fst ≠ d.fst.val) :
-    ∃ p : BoundaryDart (D).toRotationSystem (exteriorSide D {f | cut.side f} old),
+    ∃ p : BoundaryDart (D).toRotationSystem (· ∈ exteriorSide D {f | cut.side f} old),
       p.val.val.fst = d.fst.val := by
   have partition := InwardPortRoles.boundary_partition rotation sphere degrees cut old large ten
   have boundaryMember := BoundaryCycleNeighbours.support_boundary D _ old d.fst
@@ -67,7 +67,7 @@ theorem seed (cut : ExactSizedCyclicEdgeCut H 5)
     (large : 6 ≤ Nat.card {f // cut.side f}) (ten : old.walk.length = 10)
     (new : BoundaryCycle D (exteriorSide D {f | cut.side f} old))
     (uniqueNew : Function.Injective
-      (fun p : BoundaryDart (D).toRotationSystem (exteriorSide D {f | cut.side f} old) =>
+      (fun p : BoundaryDart (D).toRotationSystem (· ∈ exteriorSide D {f | cut.side f} old) =>
         p.val.val.fst)) :
     ∃ d ∈ old.walk.darts,
       OnBoundary D (exteriorSide D {f | cut.side f} old) new (ambient _ d).symm := by
@@ -94,7 +94,7 @@ theorem seed (cut : ExactSizedCyclicEdgeCut H 5)
     exact InwardPortRoles.target_ne_port rotation sphere degrees cut old p q
       (based.symm.trans same.symm)
   let reversed : BoundaryDart (D).toRotationSystem
-      (exteriorSide D {f | cut.side f} old) :=
+      (· ∈ exteriorSide D {f | cut.side f} old) :=
     ⟨⟨p.val.val.symm,p.property⟩,not_not_intro p.val.property⟩
   have entered := new_port D _
     (graph_geometry rotation sphere (NativeFiveSixDual.low degrees)) old new uniqueNew d onOld

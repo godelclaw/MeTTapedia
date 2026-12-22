@@ -49,13 +49,13 @@ theorem boundary_edges_eq (patch : Patch data.toRotationSystem)
       (boundaryVertices data.toRotationSystem).card := by
   have balance := PatchInteriorDensity.boundary_retained_balance data patch
   have partition := Fintype.card_congr (retainedDartEquivInternalSumBoundary
-    data.toRotationSystem (boundaryVertices data.toRotationSystem : Set V))
+    data.toRotationSystem (· ∈ (boundaryVertices data.toRotationSystem : Set V)))
   rw [Fintype.card_sum,GraphShoreIncidenceCount.internal_card data] at partition
   have opposite := Fintype.card_congr
     (GraphShoreIncidenceCount.oppositeBoundary data (boundaryVertices data.toRotationSystem : Set V))
   simp only [← Nat.card_eq_fintype_card] at partition opposite balance
   have retainedEq : Nat.card (RetainedDart data.toRotationSystem
-      (boundaryVertices data.toRotationSystem : Set V)) =
+      (· ∈ (boundaryVertices data.toRotationSystem : Set V))) =
       Nat.card (RetainedDart data.toRotationSystem
         (fun v => v ∈ boundaryVertices data.toRotationSystem)) := Nat.card_congr (Equiv.refl _)
   have boundaryEq : Nat.card (BoundaryDart data.toRotationSystem

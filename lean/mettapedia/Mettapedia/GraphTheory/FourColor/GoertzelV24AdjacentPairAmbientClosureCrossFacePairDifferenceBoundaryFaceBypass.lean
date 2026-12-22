@@ -96,11 +96,11 @@ theorem exists_retainedFaceBypass
   have hrootFstInSource : root.fst ∈
       ((retainedEdgeToAmbientEdge data cross).1 : Sym2 V) := by
     rw [← hrootEdge]
-    simp [SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_left _ _
   have hrootSndInSource : root.snd ∈
       ((retainedEdgeToAmbientEdge data cross).1 : Sym2 V) := by
     rw [← hrootEdge]
-    simp [SimpleGraph.Dart.edge]
+    exact Sym2.mem_mk_right _ _
   have hrootFst : root.fst ∈
       retainedVertexSet data.firstVertex data.secondVertex :=
     endpoints_mem_retainedVertexSet data

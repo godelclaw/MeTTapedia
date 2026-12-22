@@ -72,7 +72,7 @@ def SourceAt (n : ℕ) : Prop := ∀ {V : Type} [Fintype V] [DecidableEq V]
 theorem continueJointly (fewEars : CloseFewEars) (smallSources : ContinueSmallSources)
     (n : ℕ) : NativeAt n ∧ SourceAt n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     have native {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
         (R : RotationSystem.{0, 0, 0} V E) (size : Nat.card R.D = n) :
         NativeTwoSeamContinuation.Smaller R := by

@@ -77,7 +77,7 @@ theorem graph_outer_length (boundary : BoundaryCycle data side) :
 /-- Every original crossing incidence is based on the chosen boundary
 of the actual induced graph. No interior vertex can exit the shore. -/
 theorem port_base_mem_boundary (boundary : BoundaryCycle data side)
-    (port : BoundaryDart data.toRotationSystem side) :
+    (port : BoundaryDart data.toRotationSystem (· ∈ side)) :
     (⟨port.val.val.fst, port.val.property⟩ : side) ∈
       boundaryVertices (patchData data side boundary).toRotationSystem := by
   obtain ⟨d, member, based⟩ := boundary.ports port

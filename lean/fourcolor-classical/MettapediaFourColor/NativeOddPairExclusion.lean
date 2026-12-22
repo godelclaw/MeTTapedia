@@ -30,7 +30,7 @@ theorem exclude (R : RotationSystem V E) (geometry : Geometry R)
     (a b : V) (only : Only R a b) (edge : (rotationPrimalGraph R).Adj a b) : False := by
   generalize size : Fintype.card R.D = n
   induction n using Nat.strong_induction_on generalizing V E with
-  | h n ih =>
+  | _ n ih =>
     have oddA := (only a).mpr (Or.inl rfl)
     have nonbase := NativeOddPairSupply.nonbase R geometry a oddA
     by_cases hasTwo : ∃ v, degree R v = 2
@@ -97,12 +97,11 @@ theorem odd_outside_clique (R : RotationSystem V E) (geometry : Geometry R)
     (small : boundary.card ≤ 3) (h : V) (odd : Odd (degree R h)) :
     ∃ v, v ∉ boundary ∧ Odd (degree R v) := by
   by_contra absent
-  push Not at absent
   let all := Finset.univ.filter (fun v : V => Odd (degree R v))
   have subset : all ⊆ boundary := by
     intro v member
     by_contra outside
-    exact absent v outside (Finset.mem_filter.mp member).2
+    exact absent ⟨v,outside,(Finset.mem_filter.mp member).2⟩
   have bound := (Finset.card_le_card subset).trans small
   have positive : 0 < all.card := Finset.card_pos.mpr
     ⟨h,Finset.mem_filter.mpr ⟨Finset.mem_univ _,odd⟩⟩

@@ -56,7 +56,7 @@ theorem face_count (data : Data G)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (two : OrbitFacesTwoSided data.toRotationSystem)
     (cut : SmallCyclicEdgeCut G)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected) :
     (faces data cut).card = cut.edgeCut.card := by
   classical
@@ -91,7 +91,7 @@ theorem face_crossings (data : Data G)
     (sphere : BridgelessSphericalCubicMapData data.toRotationSystem)
     (two : OrbitFacesTwoSided data.toRotationSystem)
     (cut : SmallCyclicEdgeCut G)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected)
     (face : OrbitFace data.toRotationSystem) (touched : face ∈ faces data cut) :
     (orbitFaceSideTransitionDarts data.toRotationSystem
@@ -118,7 +118,7 @@ theorem perimeter_budget (data : Data G)
     (two : OrbitFacesTwoSided data.toRotationSystem)
     (lengths : ∀ d, (data.toRotationSystem.faceOrbit d).card ≤ 6)
     (cut : SmallCyclicEdgeCut G)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected) :
     (faces data cut).card = cut.edgeCut.card ∧
       (∑ face ∈ faces data cut, (orbitFaceDarts data.toRotationSystem face).card) ≤
@@ -157,7 +157,7 @@ theorem pentagon_balance (data : Data G)
     (lengths : ∀ d, (data.toRotationSystem.faceOrbit d).card = 5 ∨
       (data.toRotationSystem.faceOrbit d).card = 6)
     (cut : SmallCyclicEdgeCut G)
-    (inside : (G.induce cut.side).Connected)
+    (inside : (G.induce {v | cut.side v}).Connected)
     (outside : (G.induce {v | ¬ cut.side v}).Connected) :
     (∑ face ∈ faces data cut, (orbitFaceDarts data.toRotationSystem face).card) +
         (pentagons data cut).card = 6 * cut.edgeCut.card ∧

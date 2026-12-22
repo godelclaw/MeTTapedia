@@ -547,10 +547,8 @@ theorem Join12_30InternalBridgeWitness.component03Side_hasCycle
   apply witness.crossingEdge_mem_component03Support
     graphData minimal data
   refine ⟨dart.1.fst, dart.1.snd, ?_, ?_, dart.2.1, dart.2.2⟩
-  · change dart.1.fst ∈ s(dart.1.fst, dart.1.snd)
-    simp
-  · change dart.1.snd ∈ s(dart.1.fst, dart.1.snd)
-    simp
+  · exact Sym2.mem_mk_left _ _
+  · exact Sym2.mem_mk_right _ _
 
 /-- The second alternate component contains an ambient cycle. -/
 theorem Join12_30InternalBridgeWitness.component12Side_hasCycle
@@ -588,10 +586,8 @@ theorem Join12_30InternalBridgeWitness.component12Side_hasCycle
   apply witness.crossingEdge_mem_component12Support
     graphData minimal data
   refine ⟨dart.1.fst, dart.1.snd, ?_, ?_, dart.2.1, dart.2.2⟩
-  · change dart.1.fst ∈ s(dart.1.fst, dart.1.snd)
-    simp
-  · change dart.1.snd ∈ s(dart.1.fst, dart.1.snd)
-    simp
+  · exact Sym2.mem_mk_left _ _
+  · exact Sym2.mem_mk_right _ _
 
 /-- The two ambient component sides are disjoint. -/
 theorem Join12_30InternalBridgeWitness.component12Side_not_component03Side

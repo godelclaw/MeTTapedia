@@ -169,7 +169,7 @@ theorem interior_edges_gt_vertices
   by_contra tooFew
   simp only [← Nat.card_eq_fintype_card] at conservation inside boundary lower outerEdges tooFew ⊢
   have samePorts : Nat.card (GoertzelV24RotationCutDartDecomposition.RetainedDart
-      data.toRotationSystem (boundaryVertices data.toRotationSystem : Set V)) =
+      data.toRotationSystem (fun v => v ∈ (boundaryVertices data.toRotationSystem : Set V))) =
       Nat.card (GoertzelV24RotationCutDartDecomposition.RetainedDart
         data.toRotationSystem (fun v => v ∈ boundaryVertices data.toRotationSystem)) :=
     Nat.card_congr (Equiv.refl _)
@@ -240,7 +240,7 @@ theorem interior_port_bound
   have balance := boundary_retained_balance data patch
   have partition := Fintype.card_congr
     (GoertzelV24RotationCutDartDecomposition.retainedDartEquivInternalSumBoundary
-      data.toRotationSystem (boundaryVertices data.toRotationSystem : Set V))
+      data.toRotationSystem (fun v => v ∈ (boundaryVertices data.toRotationSystem : Set V)))
   rw [Fintype.card_sum, GraphShoreIncidenceCount.internal_card data] at partition
   have opposite := Fintype.card_congr
     (GraphShoreIncidenceCount.oppositeBoundary data (boundaryVertices data.toRotationSystem : Set V))
@@ -256,7 +256,7 @@ theorem interior_port_bound
     exact facial.trans (patch.outer_length.trans patch.boundary_partition.symm)
   simp only [← Nat.card_eq_fintype_card] at partition opposite balance outerEdges ⊢
   have retainedEq : Nat.card (GoertzelV24RotationCutDartDecomposition.RetainedDart
-      data.toRotationSystem (boundaryVertices data.toRotationSystem : Set V)) =
+      data.toRotationSystem (fun v => v ∈ (boundaryVertices data.toRotationSystem : Set V))) =
       Nat.card (GoertzelV24RotationCutDartDecomposition.RetainedDart
         data.toRotationSystem (fun v => v ∈ boundaryVertices data.toRotationSystem)) :=
     Nat.card_congr (Equiv.refl _)

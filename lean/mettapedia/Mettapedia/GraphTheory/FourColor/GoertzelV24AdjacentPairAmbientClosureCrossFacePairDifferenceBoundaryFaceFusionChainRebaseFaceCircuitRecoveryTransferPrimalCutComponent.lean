@@ -98,10 +98,8 @@ theorem crossingSideDart_edge_mem_removed
     (⟨dart.1.edge, dart.1.edge_mem⟩ : G.edgeSet) ∈ removed := by
   apply edge_mem_removed_of_crosses_delete_component removed component
   refine ⟨dart.1.fst, dart.1.snd, ?_, ?_, dart.2.1, dart.2.2⟩
-  · change dart.1.fst ∈ s(dart.1.fst, dart.1.snd)
-    simp
-  · change dart.1.snd ∈ s(dart.1.fst, dart.1.snd)
-    simp
+  · exact Sym2.mem_mk_left _ _
+  · exact Sym2.mem_mk_right _ _
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 /-- A component of a finite edge deletion remains connected when induced in

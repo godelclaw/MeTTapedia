@@ -79,7 +79,7 @@ theorem colourOut_eq (bA : Boundary RS.endpoints S) (bB : Boundary RS.endpoints 
         (fun v => lift RS.endpoints S bA v.1 ∪ lift RS.endpoints T bB v.1) := by
   funext k
   simp only [PhysicalForkCode.colourOut, labelState]
-  change PhysicalForkCode.valOf _ _ (keepFun hC hdisj ℓS ℓT ℓP k) ∪
+  change PhysicalForkCode.valOf (α := Finset (Fin 3)) _ _ (keepFun hC hdisj ℓS ℓT ℓP k) ∪
     PhysicalForkCode.valOf _ _ (physPair ℓS ℓT (keepFun hC hdisj ℓS ℓT ℓP k)) = _
   generalize hkk : keepFun hC hdisj ℓS ℓT ℓP k = a
   rcases a with i | j

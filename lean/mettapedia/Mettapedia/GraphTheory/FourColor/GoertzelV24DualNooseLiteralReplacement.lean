@@ -140,7 +140,7 @@ theorem exactBoundary_connectedSides
         noose.crossingEdges ∧
       (G.induce (fun vertex => vertex ∈ noose.component.supp)).Connected ∧
       (G.induce (fun vertex => vertex ∉ noose.component.supp)).Connected
-  simpa only [crossingEdges] using
+  exact
     (component_exactBoundary_connectedSides_of_dualCycle
       graphData minimal.facesTwoSided hdual
       (graph_connected (G := G) (graphData := graphData) (minimal := minimal))

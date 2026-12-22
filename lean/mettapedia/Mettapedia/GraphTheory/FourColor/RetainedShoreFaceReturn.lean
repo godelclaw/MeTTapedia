@@ -30,7 +30,7 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 local instance graphEdges : Fintype G.edgeSet := G.fintypeEdgeSet
 
 /-- The retained edge and internal vertex-shore dart coordinates agree. -/
-def internalEquiv : LiteralDart data side ≃ InternalDart data.toRotationSystem side where
+def internalEquiv : LiteralDart data side ≃ InternalDart data.toRotationSystem (· ∈ side) where
   toFun d :=
     ⟨⟨d.val, ((mem_keep_dart side d.val).mp d.property).1⟩,
       ((mem_keep_dart side d.val).mp d.property).2⟩
@@ -40,22 +40,22 @@ def internalEquiv : LiteralDart data side ≃ InternalDart data.toRotationSystem
 
 /-- The capped involution is the internal flip extended by fixed stubs. -/
 theorem capped_alpha_eq_extension :
-    retainedCappedAlpha data.toRotationSystem side =
-      Equiv.Perm.ofSubtype (internalAlpha data.toRotationSystem side) := by
+    retainedCappedAlpha data.toRotationSystem (· ∈ side) =
+      Equiv.Perm.ofSubtype (internalAlpha data.toRotationSystem (· ∈ side)) := by
   apply Equiv.ext
   intro a
   by_cases inside : a.val.snd ∈ side
-  · rw [Equiv.Perm.ofSubtype_apply_of_mem (internalAlpha data.toRotationSystem side) inside]
+  · rw [Equiv.Perm.ofSubtype_apply_of_mem (internalAlpha data.toRotationSystem (· ∈ side)) inside]
     apply Subtype.ext
-    exact retainedCappedAlpha_apply_internal data.toRotationSystem side a inside
-  · rw [Equiv.Perm.ofSubtype_apply_of_not_mem (internalAlpha data.toRotationSystem side) inside]
-    exact retainedCappedAlpha_apply_boundary data.toRotationSystem side a inside
+    exact retainedCappedAlpha_apply_internal data.toRotationSystem (· ∈ side) a inside
+  · rw [Equiv.Perm.ofSubtype_apply_of_not_mem (internalAlpha data.toRotationSystem (· ∈ side)) inside]
+    exact retainedCappedAlpha_apply_boundary data.toRotationSystem (· ∈ side) a inside
 
 variable (outer : LiteralDart data side)
 
 /-- Internal edge reversal uses the same actual darts in both coordinates. -/
 theorem alpha_eq :
-    internalAlpha data.toRotationSystem side =
+    internalAlpha data.toRotationSystem (· ∈ side) =
       (internalEquiv data side).permCongr (literal data side outer).alpha := by
   apply Equiv.ext
   intro a
@@ -68,23 +68,23 @@ theorem alpha_eq :
 
 /-- Vertex first return commutes with the exact internal-dart coordinates. -/
 theorem rho_return_eq :
-    nextHitPerm (retainedRho data.toRotationSystem side)
+    nextHitPerm (retainedRho data.toRotationSystem (· ∈ side))
         (fun a => a.val.snd ∈ side) =
       (internalEquiv data side).permCongr (literal data side outer).rho := by
   apply Equiv.ext
   intro a
-  have marks (x : RetainedDart data.toRotationSystem side) :
+  have marks (x : RetainedDart data.toRotationSystem (· ∈ side)) :
       data.toRotationSystem.edgeOf x.val ∈ keep side ↔ x.val.snd ∈ side := by
     change (⟨x.val.edge, x.val.edge_mem⟩ : G.edgeSet) ∈ keep side ↔ x.val.snd ∈ side
     rw [mem_keep_dart]
     exact ⟨And.right, fun h => ⟨x.property, h⟩⟩
-  have mapped := nextHit_map (retainedRho data.toRotationSystem side)
+  have mapped := nextHit_map (retainedRho data.toRotationSystem (· ∈ side))
     data.toRotationSystem.rho Subtype.val (fun _ => rfl)
     (fun a => a.val.snd ∈ side)
     (fun d => data.toRotationSystem.edgeOf d ∈ keep side) marks a
   apply Subtype.ext
   apply Subtype.ext
-  change ((nextHitPerm (retainedRho data.toRotationSystem side)
+  change ((nextHitPerm (retainedRho data.toRotationSystem (· ∈ side))
     (fun a => a.val.snd ∈ side) a).val).val =
       ((literal data side outer).rho ((internalEquiv data side).symm a)).val
   exact mapped.symm
@@ -92,21 +92,21 @@ theorem rho_return_eq :
 /-- Suppressing fixed boundary stubs gives precisely the retained face
 permutation, with its orientation fixed by the original rotations. -/
 theorem face_return_eq :
-    nextHitPerm (retainedCappedFacePerm data.toRotationSystem side)
+    nextHitPerm (retainedCappedFacePerm data.toRotationSystem (· ∈ side))
         (fun a => a.val.snd ∈ side) =
       (internalEquiv data side).permCongr (literal data side outer).phi := by
-  change nextHitPerm (retainedCappedFacePerm data.toRotationSystem side)
-    (fun a => side (data.toRotationSystem.vertOf (data.toRotationSystem.alpha a.val))) = _
+  change nextHitPerm (retainedCappedFacePerm data.toRotationSystem (· ∈ side))
+    (fun a => data.toRotationSystem.vertOf (data.toRotationSystem.alpha a.val) ∈ side) = _
   rw [retainedCappedFacePerm, capped_alpha_eq_extension]
   have product := nextHitPerm_mul_ofSubtype
-    (retainedRho data.toRotationSystem side)
-    (fun a => side (data.toRotationSystem.vertOf (data.toRotationSystem.alpha a.val)))
-    (internalAlpha data.toRotationSystem side)
+    (retainedRho data.toRotationSystem (· ∈ side))
+    (fun a => data.toRotationSystem.vertOf (data.toRotationSystem.alpha a.val) ∈ side)
+    (internalAlpha data.toRotationSystem (· ∈ side))
   rw [product]
   apply Equiv.ext
   intro a
-  change nextHitPerm (retainedRho data.toRotationSystem side)
-    (fun a => a.val.snd ∈ side) (internalAlpha data.toRotationSystem side a) = _
+  change nextHitPerm (retainedRho data.toRotationSystem (· ∈ side))
+    (fun a => a.val.snd ∈ side) (internalAlpha data.toRotationSystem (· ∈ side) a) = _
   rw [rho_return_eq data side outer, alpha_eq data side outer]
   change (internalEquiv data side)
     ((literal data side outer).rho
@@ -117,10 +117,10 @@ theorem face_return_eq :
 vertex-shore representatives shared one before stub suppression. -/
 theorem same_face_iff (d e : LiteralDart data side) :
     (literal data side outer).phi.SameCycle d e ↔
-      (retainedCappedFacePerm data.toRotationSystem side).SameCycle
+      (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle
         (internalEquiv data side d).val (internalEquiv data side e).val := by
   have restricted := nextHitPerm_sameCycle_iff
-    (retainedCappedFacePerm data.toRotationSystem side)
+    (retainedCappedFacePerm data.toRotationSystem (· ∈ side))
     (fun a => a.val.snd ∈ side) (internalEquiv data side d) (internalEquiv data side e)
   rw [face_return_eq data side outer] at restricted
   exact (permCongr_sameCycle_iff (internalEquiv data side)
@@ -132,50 +132,50 @@ supplied: cyclic stars and absence of isolated side vertices force one. -/
 theorem port_reaches_internal
     (rotation : VertexRotationCyclic data.toRotationSystem)
     (noIsolated : ∀ v ∈ side, ∃ w ∈ side, G.Adj v w)
-    (port : BoundaryDart data.toRotationSystem side) :
-    ∃ i : InternalDart data.toRotationSystem side,
-      (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val i.val ∧
+    (port : BoundaryDart data.toRotationSystem (· ∈ side)) :
+    ∃ i : InternalDart data.toRotationSystem (· ∈ side),
+      (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle port.val i.val ∧
       data.toRotationSystem.vertOf i.val.val =
         data.toRotationSystem.vertOf port.val.val := by
   let v := data.toRotationSystem.vertOf port.val.val
   obtain ⟨w, inSide, adjacent⟩ := noIsolated v port.val.property
-  let internal : InternalDart data.toRotationSystem side :=
+  let internal : InternalDart data.toRotationSystem (· ∈ side) :=
     ⟨⟨⟨(v, w), adjacent⟩, port.val.property⟩, inSide⟩
-  have star : (retainedRho data.toRotationSystem side).SameCycle port.val internal.val := by
+  have star : (retainedRho data.toRotationSystem (· ∈ side)).SameCycle port.val internal.val := by
     apply Equiv.Perm.sameCycle_subtypePerm.mpr
     exact rotation _ _ rfl
   by_contra absent
-  have boundaryOnly (x : RetainedDart data.toRotationSystem side)
-      (onFace : (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val x)
+  have boundaryOnly (x : RetainedDart data.toRotationSystem (· ∈ side))
+      (onFace : (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle port.val x)
       (sameVertex : data.toRotationSystem.vertOf x.val = v) :
-      ¬ side (data.toRotationSystem.vertOf (data.toRotationSystem.alpha x.val)) := by
+      data.toRotationSystem.vertOf (data.toRotationSystem.alpha x.val) ∉ side := by
     intro inside
     exact absent ⟨⟨x, inside⟩, onFace, sameVertex⟩
   have bases (n : Nat) : data.toRotationSystem.vertOf
-      (((retainedRho data.toRotationSystem side) ^ n) port.val).val = v := by
+      (((retainedRho data.toRotationSystem (· ∈ side)) ^ n) port.val).val = v := by
     induction n with
     | zero => rfl
     | succ n ih =>
       rw [pow_succ', Perm.mul_apply]
       change data.toRotationSystem.vertOf
         (data.toRotationSystem.rho
-          (((retainedRho data.toRotationSystem side) ^ n) port.val).val) = v
+          (((retainedRho data.toRotationSystem (· ∈ side)) ^ n) port.val).val) = v
       rw [data.toRotationSystem.vert_rho]
       exact ih
   have onFace (n : Nat) :
-      (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val
-        (((retainedRho data.toRotationSystem side) ^ n) port.val) := by
+      (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle port.val
+        (((retainedRho data.toRotationSystem (· ∈ side)) ^ n) port.val) := by
     induction n with
     | zero => exact .refl _ _
     | succ n ih =>
-      let x := ((retainedRho data.toRotationSystem side) ^ n) port.val
-      have fixed := retainedCappedAlpha_apply_boundary data.toRotationSystem side x
+      let x := ((retainedRho data.toRotationSystem (· ∈ side)) ^ n) port.val
+      have fixed := retainedCappedAlpha_apply_boundary data.toRotationSystem (· ∈ side) x
         (boundaryOnly x ih (bases n))
-      have step : retainedCappedFacePerm data.toRotationSystem side x =
-          retainedRho data.toRotationSystem side x := by
+      have step : retainedCappedFacePerm data.toRotationSystem (· ∈ side) x =
+          retainedRho data.toRotationSystem (· ∈ side) x := by
         rw [retainedCappedFacePerm, Perm.mul_apply, fixed]
-      have next : (retainedCappedFacePerm data.toRotationSystem side).SameCycle x
-          (retainedCappedFacePerm data.toRotationSystem side x) := ⟨1, by simp⟩
+      have next : (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle x
+          (retainedCappedFacePerm data.toRotationSystem (· ∈ side) x) := ⟨1, by simp⟩
       have reached := ih.trans next
       rw [step] at reached
       simpa only [pow_succ', Perm.mul_apply] using reached
@@ -191,11 +191,11 @@ theorem capped_ports_cofacial
     (sphere : GoertzelV24TwoEdgeCutMinimality.BridgelessSphericalCubicMapData data.toRotationSystem)
     (connected : (G.induce side).Connected)
     (complement : (G.induce {v | v ∉ side}).Connected)
-    (b c : BoundaryDart data.toRotationSystem side) :
-    (retainedCappedFacePerm data.toRotationSystem side).SameCycle b.val c.val := by
+    (b c : BoundaryDart data.toRotationSystem (· ∈ side)) :
+    (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle b.val c.val := by
   let deleted := Finset.univ.filter fun v : V => v ∉ side
   have keepEq : GoertzelV24DeletedRegionRotationSplice.deletedRegionKeep deleted =
-      (side : V → Prop) := by
+      (fun v => v ∈ side) := by
     funext v
     apply propext
     change v ∉ deleted ↔ v ∈ side
@@ -205,13 +205,11 @@ theorem capped_ports_cofacial
     ext v
     change GoertzelV24DeletedRegionRotationSplice.deletedRegionKeep deleted v ↔ v ∈ side
     rw [keepEq]
-    rfl
   have removedSet : {v | ¬ GoertzelV24DeletedRegionRotationSplice.deletedRegionKeep deleted v} =
       {v | v ∉ side} := by
     ext v
     change ¬ GoertzelV24DeletedRegionRotationSplice.deletedRegionKeep deleted v ↔ v ∉ side
     rw [keepEq]
-    rfl
   have two := GoertzelV24BridgelessFaceTwoSided.orbitFacesTwoSided_of_edgeBridgeFree
     data.toRotationSystem sphere.spherical sphere.primalConnected
     sphere.vertexRotationCyclic sphere.edgeBridgeFree
@@ -248,15 +246,15 @@ theorem port_boundary_cycle_on_face
     (cyclic : HasCycleOnSide G (fun v => v ∈ side))
     (paths : ∀ d : (G.induce side).Dart,
       ((G.induce side).deleteEdges {d.edge}).Reachable d.fst d.snd)
-    (reference : BoundaryDart data.toRotationSystem side) :
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side)) :
     ∃ root : (G.induce side).Dart,
       ∃ p : (G.induce side).Walk root.fst root.fst,
         p.IsCycle ∧ p.darts = GoertzelV24OrbitFaceWalk.faceOrbitDarts
           (inducedData data side outer) root ∧
-        (∀ port : BoundaryDart data.toRotationSystem side,
-          (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val
+        (∀ port : BoundaryDart data.toRotationSystem (· ∈ side),
+          (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle port.val
             (internalEquiv data side ((dartEquiv data side).symm root)).val) ∧
-        (∀ port : BoundaryDart data.toRotationSystem side,
+        (∀ port : BoundaryDart data.toRotationSystem (· ∈ side),
           ∃ d ∈ p.darts, d.fst.val = port.val.val.fst) ∧
         (∀ edge : (G.induce side).edgeSet,
           edge.val ∈ p.edges ↔ edge ∈ orbitFaceBoundary
@@ -278,7 +276,7 @@ theorem port_boundary_cycle_on_face
   obtain ⟨i, fromPort, vertex⟩ :=
     port_reaches_internal data side sphere.vertexRotationCyclic noIsolated port
   let last := (internalEquiv data side).symm i
-  have capped : (retainedCappedFacePerm data.toRotationSystem side).SameCycle
+  have capped : (retainedCappedFacePerm data.toRotationSystem (· ∈ side)).SameCycle
       i₀.val i.val := fromReference.symm.trans
         ((capped_ports_cofacial data side sphere connected complement reference port).trans fromPort)
   have literalFace : (literal data side outer).phi.SameCycle first last := by
@@ -303,12 +301,12 @@ theorem port_boundary_cycle
     (cyclic : HasCycleOnSide G (fun v => v ∈ side))
     (paths : ∀ d : (G.induce side).Dart,
       ((G.induce side).deleteEdges {d.edge}).Reachable d.fst d.snd)
-    (reference : BoundaryDart data.toRotationSystem side) :
+    (reference : BoundaryDart data.toRotationSystem (· ∈ side)) :
     ∃ root : (G.induce side).Dart,
       ∃ p : (G.induce side).Walk root.fst root.fst,
         p.IsCycle ∧ p.darts = GoertzelV24OrbitFaceWalk.faceOrbitDarts
           (inducedData data side outer) root ∧
-        (∀ port : BoundaryDart data.toRotationSystem side,
+        (∀ port : BoundaryDart data.toRotationSystem (· ∈ side),
           ∃ d ∈ p.darts, d.fst.val = port.val.val.fst) ∧
         (∀ edge : (G.induce side).edgeSet,
           edge.val ∈ p.edges ↔ edge ∈ orbitFaceBoundary
