@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[One distribution for every test](mass) proves the sharp bound with arbitrary two-dimensional layers and arbitrary square-zero layers in a chain of ideals.
+
 [Simultaneous observations](blocks) uses polynomial multiplicities to handle arbitrarily large affine blocks, even when their kernels change from input to input.
 
 [Two new coordinates at a time](planes) extends ordered observations to planes and narrows the possible ideals in a smallest counterexample.
