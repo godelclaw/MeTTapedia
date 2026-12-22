@@ -1,5 +1,7 @@
 # Which distinctions can we afford to forget?
 
+[Simultaneous observations](blocks) uses polynomial multiplicities to handle arbitrarily large affine blocks, even when their kernels change from input to input.
+
 [Two new coordinates at a time](planes) extends ordered observations to planes and narrows the possible ideals in a smallest counterexample.
 
 [Serial observations](flags) gives a sharp subspace bound for ordered nonlinear readings and excludes invariant lines from minimal counterexamples.
