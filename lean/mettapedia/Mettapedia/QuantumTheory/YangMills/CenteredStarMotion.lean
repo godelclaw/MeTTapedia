@@ -100,6 +100,40 @@ theorem motion (k : ℕ) {a b : Index → E} {r : Index → ℝ} {ε : ℝ}
   unfold square form at *
   linarith only [hc,hs]
 
+def variation (a : Index → E) : E →ₗ[ℝ] (Index → E) where
+  toFun e i := e - ⟪e,a i⟫ • a i
+  map_add' x y := by
+    funext i
+    simp only [inner_add_left,add_smul,Pi.add_apply]
+    abel
+  map_smul' t x := by
+    funext i
+    simp only [real_inner_smul_left,RingHom.id_apply,Pi.smul_apply,smul_sub,smul_smul]
+
+theorem variation_apply (a : Index → E) (e : E) (i : Index) :
+    variation a e i = e - ⟪e,a i⟫ • a i := rfl
+
+theorem variation_bound {a : Index → E} (ha : ∀ i, ‖a i‖ = 1) {e : E} (he₀ : ‖e‖ = 1) :
+    let v := variation a e
+    (∀ i, ⟪v i,a i⟫ = 0) ∧ 8 - (∑ i, ⟪e,a i⟫^2) ≤ square v ∧ square v ≤ ‖∑ i, v i‖ := by
+  let v := variation a e
+  have he (i) : ‖v i‖^2 = 1 - ⟪e,a i⟫^2 := by
+    simp only [v,variation_apply,norm_sub_sq_real,he₀,norm_smul,ha,Real.norm_eq_abs,
+      mul_one,sq_abs,real_inner_smul_right]
+    ring
+  change (∀ i, ⟪v i,a i⟫ = 0) ∧ 8 - (∑ i, ⟪e,a i⟫^2) ≤ square v ∧ square v ≤ ‖∑ i, v i‖
+  refine ⟨fun i => ?_,?_,?_⟩
+  · simp [v,variation_apply,inner_sub_left,real_inner_smul_left,ha]
+  · simp only [square,he,sum_sub_distrib,sum_const,card_univ,Index,Fintype.card_fin,
+      nsmul_eq_mul,Nat.cast_ofNat]
+    linarith
+  · have hh (i : Index) : ‖v i‖^2 = ⟪e,v i⟫ := by
+      rw [he]
+      simp only [v,variation_apply,inner_sub_right,real_inner_self_eq_norm_sq,he₀,real_inner_smul_right]
+      ring
+    simp only [square,hh,←inner_sum]
+    exact (real_inner_le_norm _ _).trans (by rw [he₀,one_mul])
+
 theorem tangent {a : Index → E} (ha : ∀ i, ‖a i‖ = 1)
     (b : OrthonormalBasis (Fin 4) ℝ E) :
     ∃ v : Index → E, (∀ i, ⟪v i,a i⟫ = 0) ∧ 6 ≤ square v ∧ square v ≤ ‖∑ i, v i‖ := by
@@ -110,22 +144,59 @@ theorem tangent {a : Index → E} (ha : ∀ i, ‖a i‖ = 1)
     simp only [b.sum_sq_inner_right,ha,sum_const,card_univ,Index,Fintype.card_fin,nsmul_eq_mul,
       Nat.cast_ofNat] at hs
     norm_num at hs
-  let v (i) := b j - ⟪b j,a i⟫ • a i
-  have he (i) : ‖v i‖^2 = 1 - ⟪b j,a i⟫^2 := by
-    simp only [v,norm_sub_sq_real,b.norm_eq_one,norm_smul,ha,Real.norm_eq_abs,
-      mul_one,sq_abs,real_inner_smul_right]
-    ring
-  refine ⟨v,fun i => ?_,?_,?_⟩
-  · simp [v,inner_sub_left,real_inner_smul_left,ha]
-  · simp only [square,he,sum_sub_distrib,sum_const,card_univ,Index,Fintype.card_fin,
-      nsmul_eq_mul,Nat.cast_ofNat]
+  obtain ⟨hv,hl,hr⟩ := variation_bound ha (b.norm_eq_one j)
+  exact ⟨_,hv,by linarith,hr⟩
+
+/-- Two arbitrary linear constraints on the tangent perturbation
+still leave a large component in the common direction. -/
+theorem tangent_constrained [FiniteDimensional ℝ E] (hd : Module.finrank ℝ E = 4)
+    {a : Index → E} (ha : ∀ i, ‖a i‖ = 1) (f : (Index → E) →ₗ[ℝ] (Fin 2 → ℝ)) :
+    ∃ v : Index → E, f v = 0 ∧ (∀ i, ⟪v i,a i⟫ = 0) ∧
+      4 ≤ square v ∧ square v ≤ ‖∑ i, v i‖ := by
+  let g := f.comp (variation a)
+  have he : 2 ≤ Module.finrank ℝ g.ker := by
+    have hh := g.finrank_range_add_finrank_ker
+    have hi := Submodule.finrank_le g.range
+    rw [Module.finrank_pi,Fintype.card_fin] at hi
+    omega
+  let m := Module.finrank ℝ g.ker
+  let b := stdOrthonormalBasis ℝ g.ker
+  let w : Fin m → E := g.ker.subtypeₗᵢ ∘ b
+  have hw : Orthonormal ℝ w := b.orthonormal.comp_linearIsometry _
+  have hx (i : Index) : ∑ j, ⟪w j,a i⟫^2 ≤ 1 := by
+    simpa only [Real.norm_eq_abs,sq_abs,ha,one_pow] using
+      hw.sum_inner_products_le (s := univ) (a i)
+  have hn : (2:ℝ) ≤ m := by exact_mod_cast he
+  let _ : NeZero m := ⟨ne_of_gt (show 0 < m from lt_of_lt_of_le (by decide : 0 < 2) he)⟩
+  obtain ⟨j,hj⟩ : ∃ j, ∑ i, ⟪w j,a i⟫^2 ≤ 4 := by
+    by_contra! h
+    have hs := sum_lt_sum_of_nonempty (s := univ) univ_nonempty (fun j _ => h j)
+    rw [sum_comm (f := fun j i => ⟪w j,a i⟫^2)] at hs
+    have hh := hs.trans_le (sum_le_sum (s := univ) (fun i _ => hx i))
+    simp only [sum_const,card_univ,Index,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at hh
     linarith
-  · have hh (i : Index) : ‖v i‖^2 = ⟪b j,v i⟫ := by
-      rw [he]
-      simp only [v,inner_sub_right,real_inner_self_eq_norm_sq,b.norm_eq_one,real_inner_smul_right]
-      ring
-    simp only [square,hh,←inner_sum]
-    exact (real_inner_le_norm _ _).trans (by rw [b.norm_eq_one,one_mul])
+  obtain ⟨hv,hl,hr⟩ := variation_bound ha (hw.1 j)
+  have hf : f (variation a (w j)) = 0 := LinearMap.mem_ker.mp (b j).property
+  exact ⟨_,hf,hv,by linarith,hr⟩
+
+private theorem Aligned.gain {k : ℕ} (hk : 1 ≤ k) {a : Index → E} {r : Index → ℝ}
+    (h : Aligned k a r) (ha : ∃ i j, a i ≠ a j) {v : Index → E} {d t : ℝ}
+    (ht₀ : 0 ≤ t) (hd : 0 < d) (hc₀ : t*(2*side k) ≤ common k*d)
+    (hl : d ≤ square v) (hr : square v ≤ ‖∑ i, v i‖) :
+    t * (∑ i, r i * ‖v i‖^2) < energy k v := by
+  have hh : ∑ i, r i * ‖v i‖^2 ≤ 2*side k * square v := by
+    rw [square,mul_sum]
+    exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (h.upper ha i) (sq_nonneg _)
+  have hc := common_large hk
+  have ht := side_pos k
+  have hp : 0 ≤ common k := by linarith
+  have hs : 0 ≤ square v := by linarith
+  have he : d*square v ≤ ‖∑ i, v i‖^2 := by
+    rw [sq]
+    exact mul_le_mul (hl.trans hr) hr hs (by positivity)
+  linarith only [hl,hd,lower k v,mul_le_mul_of_nonneg_right hc₀ hs,
+    mul_le_mul_of_nonneg_left hh ht₀,
+    mul_le_mul_of_nonneg_left he hp]
 
 /-- The polar differential at an aligned star is symmetric for the
 tangent metric with diagonal weights r. Its numerator on tangent
@@ -136,18 +207,29 @@ theorem Aligned.expanding {k : ℕ} (hk : 1 ≤ k) {a : Index → E} {r : Index 
       10 * (∑ i, r i * ‖v i‖^2) ≤ energy k v := by
   obtain ⟨v,hv,hl,hr⟩ := tangent h.unit b
   refine ⟨v,hv,hl,?_⟩
-  have hh : ∑ i, r i * ‖v i‖^2 ≤ 2*side k * square v := by
-    rw [square,mul_sum]
-    exact sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (h.upper ha i) (sq_nonneg _)
-  have hc := common_large hk
-  have ht := side_pos k
-  have hp : 0 ≤ common k := by linarith
-  have hs : 0 ≤ square v := by linarith
-  have he : 6*square v ≤ ‖∑ i, v i‖^2 := by
-    rw [sq]
-    exact mul_le_mul (hl.trans hr) hr hs (by positivity)
-  linarith only [hs,hh,lower k v,mul_le_mul_of_nonneg_right hc hs,
-    mul_le_mul_of_nonneg_left he hp]
+  exact (h.gain hk ha (by norm_num) (by norm_num : (0:ℝ) < 6)
+    (by linarith [common_large hk]) hl hr).le
+
+/-- A min-max bound uniform in two linear constraints. It forces at
+least three eigenvalues above the indicated threshold. -/
+theorem Aligned.three [FiniteDimensional ℝ E] (hd : Module.finrank ℝ E = 4)
+    {k : ℕ} (hk : 1 ≤ k) {a : Index → E} {r : Index → ℝ}
+    (h : Aligned k a r) (ha : ∃ i j, a i ≠ a j)
+    (f : (Index → E) →ₗ[ℝ] (Fin 2 → ℝ)) :
+    ∃ v : Index → E, f v = 0 ∧ (∀ i, ⟪v i,a i⟫ = 0) ∧ 4 ≤ square v ∧
+      (side k)^3 / 5 * (∑ i, r i * ‖v i‖^2) < energy k v := by
+  obtain ⟨v,hf,hv,hl,hr⟩ := tangent_constrained hd h.unit f
+  have ht : 3 ≤ side k := by unfold side; linarith [show (1:ℝ) ≤ k by exact_mod_cast hk]
+  refine ⟨v,hf,hv,hl,h.gain hk ha (by positivity) (by norm_num : (0:ℝ) < 4) ?_ hl hr⟩
+  unfold common
+  linarith [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 3) ht 4]
+
+theorem volume_gain {k : ℕ} (hk : 1 ≤ k) :
+    (11:ℝ)/10 * (side k)^4 < 3/5 * ((side k)^3/5)^3 := by
+  have ht : 3 ≤ side k := by unfold side; linarith [show (1:ℝ) ≤ k by exact_mod_cast hk]
+  have hh := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 3) ht 5
+  linarith only [mul_le_mul_of_nonneg_left hh (by positivity : 0 ≤ side k ^ 4),
+    show 0 < side k ^ 4 by positivity]
 
 theorem energy_unit (k : ℕ) {a : Index → E} (ha : ∀ i, ‖a i‖ = 1) :
     energy k a ≤ 8*((side k)^4+2*k) := by
