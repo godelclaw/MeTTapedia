@@ -71,10 +71,9 @@ theorem maximum_le (hw : ∀ U, 0 < W U) (hg : Invariant W) (hk : 0 ≤ K)
   unfold maximumChange integralChange difference
   linarith only [hl,he,ht]
 
-theorem integral_le (hw : ∀ U, 0 < W U) (hg : Invariant W) (hk : 0 ≤ K)
-    (hp : Variation univ W K) (h : ℝ) (ha : 0 ≤ a) :
-    integralChange W h ≤ maximumChange W (h+a) +
-      difference (Fintype.card (Box n)) a (4*K) := by
+theorem log_tilt_upper (hw : ∀ U, 0 < W U) (h : ℝ) (ha : 0 ≤ a) :
+    log (∫ U, tilt W h U) ≤ log ‖tilt W (h+a)‖ -
+      (3*(Fintype.card (Box n) : ℝ)-3) * kernelCorrection a := by
   let J := wilson (unit n) a
   have hu : (∫ U, tilt W h U) ≤ ‖tilt W (h+a)‖ * (∫ U, J U) := by
     rw [← integral_const_mul]
@@ -93,12 +92,18 @@ theorem integral_le (hw : ∀ U, 0 < W U) (hg : Invariant W) (hk : 0 ≤ K)
   have ht := log_le_log (partition_pos volume J hj) (upper n ha)
   rw [log_exp,Nat.cast_mul,Nat.cast_sub (Fintype.card_pos (α := Box n)),
     Nat.cast_one,Nat.cast_ofNat] at ht
+  linarith only [hx,ht]
+
+theorem integral_le (hw : ∀ U, 0 < W U) (hg : Invariant W) (hk : 0 ≤ K)
+    (hp : Variation univ W K) (h : ℝ) (ha : 0 ≤ a) :
+    integralChange W h ≤ maximumChange W (h+a) +
+      difference (Fintype.card (Box n)) a (4*K) := by
   obtain ⟨U,hU⟩ := norm_point hw
   have he : tilt W 0 = W := by ext V; simp [tilt_apply]
   have hl := lower hw hg hk hp (le_refl 0) U
   rw [he,hU,mul_zero,add_zero] at hl
   unfold maximumChange integralChange difference
-  linarith only [hx,ht,hl]
+  linarith only [log_tilt_upper hw h ha,hl]
 
 
 lemma correction_gap {s z : ℝ} (hs : 0 ≤ s) (hr : 1 ≤ R) (hu : z ≤ R*s) :
