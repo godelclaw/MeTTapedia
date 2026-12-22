@@ -1,3 +1,4 @@
+import MettapediaFourColor.ConservedGraphFlow
 import MettapediaFourColor.ConservedContract
 import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalTriangleFree
 import Mettapedia.GraphTheory.FourColor.GoertzelV24AdjacentPairAmbientOneZeroFlow
@@ -26,18 +27,6 @@ noncomputable section
 variable {V : Type*} [Fintype V] [DecidableEq V]
   {G : SimpleGraph V} [DecidableRel G.Adj]
   (original : Data G)
-
-/-- The graph and rotation conservation laws sum the same incident edges. -/
-theorem conserved_of_graph_flow (field : G.edgeSet → Mettapedia.GraphTheory.FourColor.Color)
-    (flow : IsGraphFlow G field) : Conserved original.toRotationSystem field := by
-  intro v
-  have incident : original.toRotationSystem.incidentEdges v = incidentEdgeFinset G v := by
-    ext e
-    rw [GoertzelV24OrbitFaceCycleSpace.mem_toRotationSystem_incidentEdges_iff]
-    simp [incidentEdgeFinset]
-  change ∑ e ∈ original.toRotationSystem.incidentEdges v, field e = 0
-  rw [incident]
-  exact flow v
 
 variable (minimal : GraphBackedVertexMinimalTaitCounterexample original)
 include minimal

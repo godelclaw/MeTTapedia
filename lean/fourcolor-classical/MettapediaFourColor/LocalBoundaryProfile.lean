@@ -136,5 +136,76 @@ theorem profile_iff (sub : H ≤ G) (l r : ℕ) :
   rintro ⟨U,_,h⟩
   exact ⟨_,h⟩
 
+/-- Force both exterior obligations, reserve the specified ports, and
+solve one ordinary matching problem on the remaining exterior vertices.
+A maximizing matching may leave additional ports free. -/
+def reserve (G H : SimpleGraph V) (p q : V → F2) (U : Finset V) :=
+  let A := (req G p \ H) ⊔ (req G q \ H)
+  A ⊔ optimum (G \ H) (available A \ U)
+
+private theorem add_sizes {A B : SimpleGraph V} (sub : A ≤ B) :
+    size B = size A + size (B \ A) := by
+  simpa only [inf_eq_right.mpr sub] using split_size B A
+
+/-- The selected matching can be replaced even when there are ties.
+The proof uses only feasibility and maximal cardinality. -/
+theorem reserve_dominates (w : candidate G H p q W) :
+    let T := reserve G H p q (pattern G H W)
+    candidate G H p q T ∧ pattern G H W ⊆ pattern G H T ∧ size W ≤ size T := by
+  let A := (req G p \ H) ⊔ (req G q \ H)
+  let U := pattern G H W
+  let B := optimum (G \ H) (available A \ U)
+  have sub : A ≤ W := sup_le w.2.1 w.2.2
+  have b : Inside (G \ H) (available A \ U) B := inside _ _
+  have f {x y} (e : B.Adj x y) : Free A x ∧ x ∉ U := by
+    obtain ⟨v,n⟩ := Finset.mem_sdiff.mp (b.2 e)
+    exact ⟨(Finset.mem_filter.mp v).2,n⟩
+  have old : Inside (G \ H) (available A \ U) (W \ A) := by
+    refine ⟨⟨sdiff_le.trans w.1.sub,fun _ _ _ l r => w.1.unique l.1 r.1⟩,?_⟩
+    intro x y e
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩,?_⟩
+    · exact fun z a => e.2 ((w.1.unique (sub a) e.1) ▸ a)
+    exact fun h => (Finset.mem_filter.mp h).2 y e.1
+  have c : candidate G H p q (A ⊔ B) := by
+    refine ⟨⟨sup_le (sub.trans w.1.sub) b.1.sub,?_⟩,
+      le_sup_left.trans le_sup_left,le_sup_right.trans le_sup_left⟩
+    rintro _ _ _ (u|u) (v|v)
+    · exact w.1.unique (sub u) (sub v)
+    · exact ((f v).1 _ u).elim
+    · exact ((f u).1 _ v).elim
+    exact b.1.unique u v
+  refine ⟨c,?_,?_⟩
+  · intro x h
+    obtain ⟨l,r⟩ := Finset.mem_filter.mp h
+    refine Finset.mem_filter.mpr ⟨l,?_⟩
+    rintro y (a|a)
+    · exact r y (sub a)
+    exact (f a).2 h
+  have rest : (A ⊔ B) \ A = B := by
+    ext x y
+    exact ⟨fun h => h.1.resolve_left h.2,fun e => ⟨.inr e,(f e).1 y⟩⟩
+  change size W ≤ size (A ⊔ B)
+  rw [add_sizes sub,add_sizes (show A ≤ A ⊔ B from le_sup_left),rest]
+  exact Nat.add_le_add_left (at_most old) _
+
+/-- A reservation and three ordinary matching problems suffice. The
+first is shared, and the two interior fillings can then be independent. -/
+theorem reserve_iff (sub : H ≤ G) (l r : ℕ) :
+    (∃ M N, State G M p ∧ State G N q ∧ M \ H = N \ H ∧ rank M ≤ l ∧ rank N ≤ r) ↔
+    ∃ U ∈ (ports G H).powerset,
+      let T := reserve G H p q U
+      Admits G H T p ∧ Admits G H T q ∧ cost G H T p ≤ l ∧ cost G H T q ≤ r := by
+  rw [joint_iff sub]
+  constructor
+  · rintro ⟨W,a,b,i,j⟩
+    obtain ⟨⟨t,c,d⟩,k,n⟩ := reserve_dominates (G := G) (H := H) (p := p) (q := q) (W := W)
+      ⟨(outer a).1,(outer a).2,(outer b).2⟩
+    obtain ⟨x,u⟩ := improve sub a t c k n
+    obtain ⟨y,v⟩ := improve sub b t d k n
+    exact ⟨pattern G H W,Finset.mem_powerset.mpr (Finset.filter_subset _ _),
+      x,y,u.trans i,v.trans j⟩
+  rintro ⟨U,_,h⟩
+  exact ⟨_,h⟩
+
 end
 end FourColor.Augment.Local.Exterior

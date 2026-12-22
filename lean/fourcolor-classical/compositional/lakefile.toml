@@ -1,5 +1,5 @@
 name = "FourColorCompositional"
-defaultTargets = ["LocalRepair"]
+defaultTargets = ["GeometricRepair"]
 
 [[require]]
 name = "mathlib"
@@ -9,7 +9,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "ColourAlgebra"
 srcDir = "../../mettapedia"
-roots = ["Mettapedia.GraphTheory.FourColor.ColorAlgebra", "Mettapedia.GraphTheory.FiniteDegree"]
+roots = ["Mettapedia.GraphTheory"]
 
 [[lean_lib]]
 name = "MettapediaFourColor"
@@ -24,3 +24,9 @@ weak.linter.mathlibStandardSet = true
 
 [[lean_lib]]
 name = "LocalRepair"
+
+[[lean_lib]]
+name = "SphericalRepair"
+
+[[lean_lib]]
+name = "GeometricRepair"

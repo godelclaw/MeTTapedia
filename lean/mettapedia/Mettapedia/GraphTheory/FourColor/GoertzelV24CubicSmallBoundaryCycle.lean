@@ -313,7 +313,7 @@ theorem hasCycleOnSide_or_card_eq_one_of_local_cubic_of_connected_induce_of_cros
     HasCycleOnSide G side ∨
       Fintype.card {vertex : V // side vertex} = 1 := by
   letI sideSetFintype : Fintype ↑({vertex | side vertex} : Set V) :=
-    Fintype.ofInjective (fun vertex => vertex.1) Subtype.val_injective
+    inferInstanceAs (Fintype {vertex : V // side vertex})
   by_cases hcycle : HasCycleOnSide G side
   · exact Or.inl hcycle
   · right
@@ -371,7 +371,7 @@ theorem hasCycleOnSide_or_card_le_two_mul_exception_add_removed_sub_two
           (fun vertex : {vertex : V // side vertex} => exception vertex.1)).card +
           removed.card - 2 := by
   letI sideSetFintype : Fintype ↑({vertex | side vertex} : Set V) :=
-    Fintype.ofInjective (fun vertex => vertex.1) Subtype.val_injective
+    inferInstanceAs (Fintype {vertex : V // side vertex})
   by_cases hcycle : HasCycleOnSide G side
   · exact Or.inl hcycle
   · right

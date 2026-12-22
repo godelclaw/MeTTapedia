@@ -105,8 +105,7 @@ private theorem cap5BoundaryColorCount_cast_eq_sum_indicator
 private theorem sum_fin5_expand (f : Fin 5 → F2) :
     (∑ i : Fin 5, f i) = f 0 + f 1 + f 2 + f 3 + f 4 := by
   rw [Finset.sum_fin_eq_sum_range]
-  norm_num [Finset.sum_range_succ, Finset.sum_range_one]
-  abel_nf
+  norm_num [Finset.sum_range_succ, Finset.sum_range_one] <;> abel_nf
 
 private theorem boundary_indicator_sum_eq_one_of_extendsWith
     {w : CAP5BoundaryWord} {x : CAP5InternalCycleColoring} {c : Color}

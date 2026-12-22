@@ -134,9 +134,9 @@ edge joins the two sides. -/
 theorem deleteEdges_pair_connected_of_fourEdgeBond
     (hconnected : G.Connected) (cut : SmallCyclicEdgeCut G)
     (hcard : cut.edgeCut.card = 4)
-    (hsideConnected : (G.induce cut.side).Connected)
+    (hsideConnected : (G.induce {v | cut.side v}).Connected)
     (hcomplementConnected :
-      (G.induce (fun vertex ↦ ¬ cut.side vertex)).Connected)
+      (G.induce {v | ¬ cut.side v}).Connected)
     (first second : G.edgeSet) (hfirstCut : first ∈ cut.edgeCut)
     (hsecondCut : second ∈ cut.edgeCut) (hedgesNe : first ≠ second) :
     (G.deleteEdges ({first.1, second.1} : Set (Sym2 V))).Connected := by
@@ -201,7 +201,7 @@ theorem deleteEdges_pair_connected_of_fourEdgeBond
       exact hopposite
         ⟨fun hleftSide ↦ (hleft hleftSide).elim,
           fun hrightSide ↦ (hright hrightSide).elim⟩
-  let sideHom : G.induce cut.side →g G.deleteEdges removed :=
+  let sideHom : G.induce {v | cut.side v} →g G.deleteEdges removed :=
     { toFun := Subtype.val
       map_rel' := by
         intro left right hadj
@@ -209,7 +209,7 @@ theorem deleteEdges_pair_connected_of_fourEdgeBond
         exact ⟨hadj,
           hsideEdgeAvoids left.2 right.2 hadj⟩ }
   let complementHom :
-      G.induce (fun vertex ↦ ¬ cut.side vertex) →g
+      G.induce {v | ¬ cut.side v} →g
         G.deleteEdges removed :=
     { toFun := Subtype.val
       map_rel' := by

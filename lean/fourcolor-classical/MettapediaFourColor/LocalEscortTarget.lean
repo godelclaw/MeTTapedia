@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalEscortWalk
-import MettapediaFourColor.LocalReversal
+import MettapediaFourColor.LocalTerminal
 
 /-!
 # Choosing the terminal matching, with no restriction on the maximum cut
@@ -15,7 +15,6 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 attribute [local instance] Classical.propDecidable
 variable {V : Type} {G M N A B D H : SimpleGraph V} {p q : V → F2} {x y : V}
-open MatchingParity GoertzelV24TaitMatchingPair
 
 variable [Fintype V] [DecidableRel G.Adj]
 
@@ -71,14 +70,8 @@ theorem target (g : Geometry G) (a : TaitColorable G) (m : M ≤ G)
     (few : 10 * size M ≤ 3 * Fintype.card V) :
     ∃ N q, Full G N ∧ State G N q ∧ size M + size (M \ N) ≤ size N := by
   classical
-  obtain ⟨p,q,u,v,t⟩ := (taitColorable_iff_hasTwoDisjointSupportedPairings
-    g.triples).mp a
-  let R := fromPair p
-  let S := fromPair q
+  obtain ⟨R,S,r,s,dis⟩ := two_of_tait g a
   let T := G \ (R ⊔ S)
-  have r : Full G R := cover_pair p u
-  have s : Full G S := cover_pair q v
-  have dis : ∀ i j, R.Adj i j → ¬ S.Adj i j := fun i j l h => t i (Eq.trans l (Eq.symm h))
   have z : Full G T := third g r s dis
   by_cases l : size M ≤ 3 * size (M ⊓ R)
   · obtain ⟨x,h,_⟩ := state_of_disjoint g r s dis

@@ -1,4 +1,6 @@
 import MettapediaFourColor.LocalCubeCut
+import Mettapedia.GraphTheory.FourColor.CubicDualInternalSixCondition
+import Mettapedia.GraphTheory.FourColor.PartialCubicDartNormalForm
 import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalGraphBackedPresentation
 
 /-! # The short-cut estimates hold on the graph of the supplied spherical rotation. -/

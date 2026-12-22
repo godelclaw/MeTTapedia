@@ -1,3 +1,4 @@
+import Mathlib.GroupTheory.Perm.Fin
 import MettapediaFourColor.LocalCrownFrame
 import MettapediaFourColor.LocalCoverCut
 

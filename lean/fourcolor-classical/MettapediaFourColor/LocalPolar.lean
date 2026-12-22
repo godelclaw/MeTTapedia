@@ -1,5 +1,5 @@
 import MettapediaFourColor.LocalCrownSphere
-import MettapediaFourColor.LocalExchange
+import MettapediaFourColor.LocalExchangeCore
 
 /-! # A tube with three arms at either end
 

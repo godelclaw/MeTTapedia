@@ -75,7 +75,9 @@ theorem exterior_even (g : Geometry G) (nt : ¬TaitColorable G)
   have r := around_rho D sphere g
   obtain ⟨y,e⟩ := (show ∃ y, G.Adj x y by
     obtain ⟨y,h⟩ := Finset.card_pos.mp (show 0 < (G.neighborFinset x).card by
-      rw [card_neighborFinset_eq_degree,g.incidentDegree]; decide)
+      rw [card_neighborFinset_eq_degree]
+      exact ((degree_instance_independent x _ _).trans (g.incidentDegree x)).symm ▸
+        (by decide : 0 < (3 : ℕ)))
     exact ⟨_,(mem_neighborFinset _ _ _).mp h⟩)
   have f := r.near e
   have h : G.Adj x (back R x y) := r.near f

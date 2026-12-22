@@ -39,6 +39,7 @@ noncomputable instance instFintypeEdge (data : RewiredDartSystem V D) :
     Fintype data.Edge := by
   classical
   apply Fintype.ofFinset
+    (p := {pair : Sym2 D | ∃ dart, pair = s(dart, data.alpha dart)})
     (Finset.univ.filter fun pair : Sym2 D =>
       ∃ dart, pair = s(dart, data.alpha dart))
   intro pair

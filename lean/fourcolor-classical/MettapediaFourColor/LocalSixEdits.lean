@@ -1,11 +1,10 @@
 import MettapediaFourColor.LocalSixConnectivity
-import MettapediaFourColor.LocalReversal
+import MettapediaFourColor.LocalTerminal
 
 /-! # Width-six completion is equivalent to existence of a Tait colouring -/
 
 namespace FourColor.Augment.Local
 open SimpleGraph Mettapedia.GraphTheory.FourColor
-open GoertzelV24TwoEdgeCutMinimality
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 attribute [local instance] Classical.propDecidable

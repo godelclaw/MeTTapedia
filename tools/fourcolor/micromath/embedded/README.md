@@ -1436,3 +1436,91 @@ Every repeat preserves two consecutive colours and the parity of
 the remaining arc. The program also checks a 17-position example
 where identifying all six pins with the corresponding interior
 positions fails. The manuscript gives the reduction to these cases.
+
+### Folded ladders and a shared exterior
+
+```sh
+python3 -B local_fold.py "$UM" "$bridge" "$DK" run-fold
+```
+
+[The local proof](local_fold.py) links three Boolean claims.
+
+* A five-edge path with alternating signs has opposite signs at its ends.
+  Closing by identifying its ends or by a two-edge detour forces an
+  equal-sign edge. This covers the pentagons and heptagons together.
+* On a path of eight vertices the three rungs and four vertical edges
+  give complementary matchings. Both contain every equal-sign edge
+  exactly when one phase bit determines the alternating signs.
+* If an exterior replacement keeps every previously free port free,
+  it preserves both interior occupancy requests at that port.
+  The two interiors share the replacement. Dropping the reservation
+  admits a collision, which the negative control tests.
+
+Dedukti checks the join. The two Micromath checkers accept the linked
+proof and reject the changed reservation statement and the broken
+target. The 10,103, 24,451 and 8,431 instructions and 13 linking
+instructions give 42,998 before END. The proof uses 406,995 bytes
+or 280,596 with Zstandard level 9. Median warm replay times over seven
+runs including startup were 3.16 ms and 2.62 ms. The SHA-256 of
+`all.ump` is
+`66473ce5998266ad4ebbc4e8b2ea5e003b09d6ed3f756ece64b7c4290dcdb5d7`.
+
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md)
+supplies the spherical embedding, disjoint cycles, proof for arbitrary
+lengths, matching-size comparison and the walk from the chosen cut.
+The Micromath instruction count covers only the three local statements.
+
+## The last pair and shared edges
+
+Run the following from the repository root, using the same inputs as
+the folded ladder checks and a fresh output directory for the proof.
+
+```sh
+cd tools/fourcolor/micromath/embedded
+python3 pair_complement.py
+python3 pair_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[The graph control](pair_complement.py) uses the same 36-vertex dual
+as [the original path exchanges](augment.py). It checks the embedding
+and short cuts, reconstructs the signs from each starting matching and
+checks uniqueness of the optimum for those signs. For each of the 108
+perfect matchings with bipartite complement it measures the overlap with
+the initial matching. The two minima are one and two. At each minimum it
+tests the permitted edit regions against explicit completions and repeats
+after removing each permitted edit in turn.
+
+[The Boolean proof](pair_laws.py) checks three local facts.
+
+1. Releasing a shared edge adds demand at its endpoints. At each vertex,
+   exactly one of the two remaining incidences is selected after toggling
+   precisely when the toggle parity equals the demand.
+2. On any closed side, two paths meeting at a common port compose by
+   adding their release parities modulo two.
+3. Given two separated endpoints and one release, the four demands are
+   even in each component exactly when the two new endpoints reach
+   opposite old endpoints. Two bits label the at most four components
+   meeting the demands. Dropping separation gives a false claim.
+
+The serialized claims are checked on all 1,024 inputs and the joined
+proof is checked by both Micromath checkers. They reject the altered
+bridge claim and the broken target. The three proofs cost 16,794, 13,638
+and 54,384 instructions, plus 13 to link, totalling 84,829 before END.
+The proof is 807,755 bytes, or 584,967 at Zstandard level 9. Median warm
+replays over seven runs including startup took 4.79 ms and 4.49 ms.
+SHA-256 of `all.ump` is
+`637662b8aa81e41ddfd5b5921e5edbce9da66d5dcb1b9b1b5bc09992c92e9991`.
+
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md)
+supplies the global matching, component and reconstruction arguments.
+The finite graph control is a separate Python calculation.
+
+[Joint parity selection](pair_split.py) is a Python control for the
+[Lean region theorem](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalSplitFinish.lean).
+Run `python3 -B pair_split.py` with NetworkX installed. Of 283 perfect
+matchings of the cubic dual, 108 leave a bipartite complement. For each
+of the two starting matchings the script checks a minimum terminal
+support, all single-edge deletions from that support, and a five-edge
+choice that passes both parity tests separately but fails them jointly.
+The minimum terminal supports have sizes 13 and 11. These counts come
+from direct enumeration and are separate from the Boolean proofs.

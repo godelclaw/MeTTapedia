@@ -107,7 +107,7 @@ theorem reachableCycleComponentCut_ssubset_of_not_connected
     (root : V) (hroot : realization.side root)
     (walk : G.Walk root root) (hcycle : walk.IsCycle)
     (hsupport : ∀ vertex, vertex ∈ walk.support → realization.side vertex)
-    (hnotConnected : ¬ (G.induce realization.side).Connected) :
+    (hnotConnected : ¬ (G.induce {v | realization.side v}).Connected) :
     realization.reachableCycleComponentCut root hroot ⊂ edgeCut := by
   classical
   apply Finset.ssubset_iff_subset_ne.mpr
@@ -121,7 +121,7 @@ theorem reachableCycleComponentCut_ssubset_of_not_connected
     refine ⟨⟨root, hroot⟩, ?_⟩
     intro vertex
     rcases hall vertex.1 vertex.2 with ⟨_hvertex, hreachable⟩
-    simpa [component] using hreachable
+    exact hreachable
   push Not at hnotAll
   rcases hnotAll with ⟨vertex, hvertex, hnotComponent⟩
   let otherComponent :=
@@ -188,9 +188,9 @@ theorem exists_connectedSides_subcut
     ∃ connectedCut : Finset G.edgeSet,
       ∃ connectedRealization : CyclicEdgeCutRealization G connectedCut,
         connectedCut ⊆ edgeCut ∧
-        (G.induce connectedRealization.side).Connected ∧
+        (G.induce {v | connectedRealization.side v}).Connected ∧
         (G.induce
-          (fun vertex => ¬ connectedRealization.side vertex)).Connected := by
+          {vertex | ¬ connectedRealization.side vertex}).Connected := by
   classical
   refine Finset.strongInduction
     (p := fun currentCut =>
@@ -198,15 +198,15 @@ theorem exists_connectedSides_subcut
         ∃ connectedCut : Finset G.edgeSet,
           ∃ connectedRealization : CyclicEdgeCutRealization G connectedCut,
             connectedCut ⊆ currentCut ∧
-            (G.induce connectedRealization.side).Connected ∧
+            (G.induce {v | connectedRealization.side v}).Connected ∧
             (G.induce
-              (fun vertex => ¬ connectedRealization.side vertex)).Connected)
+              {vertex | ¬ connectedRealization.side vertex}).Connected)
     ?_ edgeCut realization
   intro currentCut ih currentRealization
-  by_cases hside : (G.induce currentRealization.side).Connected
+  by_cases hside : (G.induce {v | currentRealization.side v}).Connected
   · by_cases hcomplement :
         (G.induce
-          (fun vertex => ¬ currentRealization.side vertex)).Connected
+          {vertex | ¬ currentRealization.side vertex}).Connected
     · exact ⟨currentCut, currentRealization, Finset.Subset.rfl,
         hside, hcomplement⟩
     · let complementRealization := currentRealization.compl
@@ -248,9 +248,9 @@ theorem exists_connectedSides_subcut_card_le
     ∃ connectedCut : Finset G.edgeSet,
       ∃ connectedRealization : CyclicEdgeCutRealization G connectedCut,
         connectedCut.card ≤ edgeCut.card ∧
-        (G.induce connectedRealization.side).Connected ∧
+        (G.induce {v | connectedRealization.side v}).Connected ∧
         (G.induce
-          (fun vertex => ¬ connectedRealization.side vertex)).Connected := by
+          {vertex | ¬ connectedRealization.side vertex}).Connected := by
   rcases realization.exists_connectedSides_subcut hconnected with
     ⟨connectedCut, connectedRealization, hsubset, hfirst, hsecond⟩
   exact ⟨connectedCut, connectedRealization,
@@ -264,9 +264,9 @@ structure ConnectedAtWidth (G : SimpleGraph V) [DecidableRel G.Adj]
   edgeCut : Finset G.edgeSet
   realization : CyclicEdgeCutRealization G edgeCut
   card_le : edgeCut.card ≤ bound
-  side_connected : (G.induce realization.side).Connected
+  side_connected : (G.induce {v | realization.side v}).Connected
   complement_connected :
-    (G.induce (fun vertex => ¬ realization.side vertex)).Connected
+    (G.induce {vertex | ¬ realization.side vertex}).Connected
 
 /-- A connected cut certified at one width remains certified at every larger
 width.  The underlying cut, realization, and connected sides are unchanged. -/

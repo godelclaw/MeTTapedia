@@ -54,7 +54,7 @@ theorem returnArc_nextHit (p : Perm D) (small big : D → Prop)
       ∃ j, ReturnArc (nextHitPerm p big) (fun d => small d.1) x y j := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | _ n ih =>
     intro x y hy hn
     let t := firstPositiveHitTime p big x.1 x.2
     have ht : 0 < t := firstPositiveHitTime_pos p big x.1 x.2

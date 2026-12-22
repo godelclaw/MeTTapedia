@@ -120,7 +120,7 @@ theorem induce_side_connected_of_exactSized
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 5)
     (cut : ExactSizedCyclicEdgeCut G 5) :
-    (G.induce cut.side).Connected := by
+    (G.induce {v | cut.side v}).Connected := by
   classical
   rcases cut.hinside_cycle with
     ⟨root, hroot, walk, hcycle, hsupport⟩
@@ -223,15 +223,15 @@ theorem induce_side_connected_of_exactSized
   refine ⟨⟨root, hroot⟩, ?_⟩
   intro vertex
   rcases hall vertex.1 vertex.2 with ⟨_hvertex, hreachable⟩
-  simpa using hreachable
+  exact hreachable
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem induce_complement_connected_of_exactSized
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 5)
     (cut : ExactSizedCyclicEdgeCut G 5) :
-    (G.induce (fun vertex => ¬ cut.side vertex)).Connected := by
-  change (G.induce cut.compl.side).Connected
+    (G.induce {v | ¬ cut.side v}).Connected := by
+  change (G.induce {v | cut.compl.side v}).Connected
   exact induce_side_connected_of_exactSized hconnected hcyclic cut.compl
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
@@ -241,8 +241,8 @@ theorem induce_both_sides_connected_of_exactSized
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 5)
     (cut : ExactSizedCyclicEdgeCut G 5) :
-    (G.induce cut.side).Connected ∧
-      (G.induce (fun vertex => ¬ cut.side vertex)).Connected :=
+    (G.induce {v | cut.side v}).Connected ∧
+      (G.induce {v | ¬ cut.side v}).Connected :=
   ⟨induce_side_connected_of_exactSized hconnected hcyclic cut,
     induce_complement_connected_of_exactSized hconnected hcyclic cut⟩
 

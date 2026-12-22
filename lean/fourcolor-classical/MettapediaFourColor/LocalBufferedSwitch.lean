@@ -83,12 +83,12 @@ def checkpoint (u : Field G) : HState G :=
   (now (best_legal u.property),deficit G u.val)
 
 /-- The editable region may contain additional edges. Both interior
-budgets use the same maximizing witness for the selected port pattern. -/
+budgets use the same maximizing witness with the selected ports reserved. -/
 def Regional (ok : Region V) (s : ℕ) (u v : Field G) : Prop :=
   deficit G v.val ≤ deficit G u.val ∧
   ∃ H, H ≤ G ∧ Fits ok H.Adj ∧
     ∃ U ∈ (Exterior.ports G H).powerset,
-      let W := Exterior.representative G H u.val v.val U
+      let W := Exterior.reserve G H u.val v.val U
       Exterior.Admits G H W u.val ∧ Exterior.Admits G H W v.val ∧
       Exterior.cost G H W u.val ≤ deficit G u.val + 2 * s ∧
       Exterior.cost G H W v.val ≤ deficit G u.val + 2 * s
@@ -99,7 +99,7 @@ theorem regional_iff {u v : Field G} :
         rank M ≤ deficit G u.val + 2 * s ∧ rank N ≤ deficit G u.val + 2 * s := by
   constructor
   · rintro ⟨le,H,h,⟨E,k,e⟩,w⟩
-    obtain ⟨M,N,a,b,eq,l,r⟩ := (Exterior.profile_iff h _ _).mpr w
+    obtain ⟨M,N,a,b,eq,l,r⟩ := (Exterior.reserve_iff h _ _).mpr w
     refine ⟨le,M,N,a,b,⟨E,k,fun i j d => e i j ?_⟩,l,r⟩
     by_contra n
     have same := congrArg (fun A : SimpleGraph V => A.Adj i j) eq
@@ -109,7 +109,7 @@ theorem regional_iff {u v : Field G} :
   rintro ⟨le,M,N,a,b,f,l,r⟩
   let H := (M \ N) ⊔ (N \ M)
   have h : H ≤ G := sup_le (sdiff_le.trans a.sub) (sdiff_le.trans b.sub)
-  refine ⟨le,H,h,f,(Exterior.profile_iff h _ _).mp ⟨M,N,a,b,?_,l,r⟩⟩
+  refine ⟨le,H,h,f,(Exterior.reserve_iff h _ _).mp ⟨M,N,a,b,?_,l,r⟩⟩
   ext i j
   simp only [H,sup_adj,sdiff_adj]
   tauto

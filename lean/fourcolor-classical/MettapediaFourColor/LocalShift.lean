@@ -1,5 +1,5 @@
 import MettapediaFourColor.AugmentTait
-import MettapediaFourColor.LocalFlow
+import MettapediaFourColor.LocalSingle
 import MettapediaFourColor.LocalThread
 
 /-!

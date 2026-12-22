@@ -214,10 +214,10 @@ def retainedInternalEdgeEquivAllOnSide
     let internal : InternalDart data.toRotationSystem side :=
       ⟨⟨dart, hallData.2 dart.fst (by
           rw [← hedgeValue]
-          simp [SimpleGraph.Dart.edge])⟩,
+          exact Sym2.mem_mk_left _ _)⟩,
         hallData.2 dart.snd (by
           rw [← hedgeValue]
-          simp [SimpleGraph.Dart.edge])⟩
+          exact Sym2.mem_mk_right _ _)⟩
     exact ⟨graphEdge, ⟨internal, hdartEdge⟩⟩
   left_inv edge := by
     apply Subtype.ext

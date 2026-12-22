@@ -168,11 +168,12 @@ def regional_costs(edges, rows, switches, balls):
         return incident[(mask & -mask).bit_length() - 1] | busy(mask & (mask - 1))
 
     @lru_cache(None)
-    def capacity(mask):
+    def maximum(mask):
         if not mask:
             return 0
         first = (mask & -mask).bit_length() - 1
-        return max(capacity(mask & (mask - 1)), 1 + capacity(mask & ~incident[first]))
+        return max(maximum(mask & (mask - 1)),
+                   (1 << first) | maximum(mask & ~incident[first]), key=int.bit_count)
 
     def matchings(mask):
         if not mask:
@@ -184,14 +185,31 @@ def regional_costs(edges, rows, switches, balls):
             yield m | (1 << first)
 
     def complete(req, outer, region):
-        return (req | outer).bit_count() + capacity(region & ~busy(req | outer))
+        return req | outer | maximum(region & ~busy(req | outer))
 
     @lru_cache(None)
     def ends(mask):
         return sum(1 << v for v in {v for i in members(mask) for v in edges[i]})
 
+    @lru_cache(None)
+    def avoiding(vertices):
+        return sum(1 << i for i in range(len(edges)) if not ends(1 << i) & vertices)
+
+    def reservations(ports, region, a, b):
+        fixed = (a | b) & ~region
+        # Compulsory interior edges already reserve their endpoints.
+        required = ports & ends((a | b) & region)
+        flexible = ports & ~ends(a | b)
+        mask = flexible
+        while True:
+            free = full & ~region & ~busy(fixed) & avoiding(mask | required)
+            yield fixed | maximum(free)
+            if not mask:
+                break
+            mask = (mask - 1) & flexible
+
     incompatible = 0
-    witnesses = profiles = 0
+    witnesses = profiles = saved = 0
     costs = {}
     for (p, q), (delta, narrow) in switches.items():
         a, b = compulsory(edges, p), compulsory(edges, q)
@@ -209,9 +227,18 @@ def regional_costs(edges, rows, switches, balls):
                 if key not in table or w.bit_count() > table[key].bit_count():
                     table[key] = w
             profiles += len(table)
-            scores = {(complete(a, w, region), complete(b, w, region))
-                      for w in table.values()}
+            reserved = set(reservations(ports, region, a, b))
+            saved += len(reserved)
+            scores = set()
+            for w in reserved:
+                m, n = complete(a, w, region), complete(b, w, region)
+                check(m in rows[p] and n in rows[q] and m & ~region == n & ~region == w)
+                scores.add((m.bit_count(), n.bit_count()))
             score = max(min(pair) for pair in scores)
+            for w in table.values():
+                i = complete(a, w, region).bit_count()
+                j = complete(b, w, region).bit_count()
+                check(any(x >= i and y >= j for x, y in scores))
             # Direct comparison uses every matching and checks frozen edges
             # by identity, with no compulsory-edge or capacity shortcut.
             actual = {(m.bit_count(), n.bit_count()) for m in rows[p] for n in rows[q]
@@ -224,6 +251,7 @@ def regional_costs(edges, rows, switches, balls):
             costs[p, q] = (delta, max(score, costs.get((p, q), (0, 0))[1]))
     better = sum(k > switches[pair][1] for pair, (_, k) in costs.items())
     print(witnesses, "exterior choices reduced to", profiles, "occupied-port patterns")
+    print(saved, "distinct shared witnesses after maximizing with reserved ports")
     return costs, better, incompatible
 
 

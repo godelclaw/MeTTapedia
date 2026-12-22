@@ -1,3 +1,4 @@
+import Mathlib.GroupTheory.Perm.Cycle.Basic
 import MettapediaFourColor.LocalWeave
 
 /-!

@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalFlow
+import MettapediaFourColor.LocalSingle
 
 /-!
 # Boundary words on two sets of rails

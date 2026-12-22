@@ -1,3 +1,4 @@
+import MettapediaFourColor.AugmentPhase
 import MettapediaFourColor.LocalRibbon
 import MettapediaFourColor.LocalStitch
 

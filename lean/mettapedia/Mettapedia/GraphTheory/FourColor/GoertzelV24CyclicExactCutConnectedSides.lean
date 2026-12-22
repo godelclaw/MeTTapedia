@@ -21,7 +21,7 @@ theorem induce_side_connected_of_card_eq
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G k)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = k) :
-    (G.induce cut.side).Connected := by
+    (G.induce {v | cut.side v}).Connected := by
   rcases cut.hinside_cycle with
     ⟨root, hroot, walk, hcycle, hsupport⟩
   let component := inducedReachableSide G cut.side root hroot
@@ -99,8 +99,8 @@ theorem induce_complement_connected_of_card_eq
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G k)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = k) :
-    (G.induce (fun vertex => ¬ cut.side vertex)).Connected := by
-  change (G.induce cut.compl.side).Connected
+    (G.induce {v | ¬ cut.side v}).Connected := by
+  change (G.induce {v | cut.compl.side v}).Connected
   exact induce_side_connected_of_card_eq
     hconnected hcyclic cut.compl hcard
 
@@ -109,8 +109,8 @@ theorem induce_both_sides_connected_of_card_eq
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G k)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = k) :
-    (G.induce cut.side).Connected ∧
-      (G.induce (fun vertex => ¬ cut.side vertex)).Connected :=
+    (G.induce {v | cut.side v}).Connected ∧
+      (G.induce {v | ¬ cut.side v}).Connected :=
   ⟨induce_side_connected_of_card_eq hconnected hcyclic cut hcard,
     induce_complement_connected_of_card_eq hconnected hcyclic cut hcard⟩
 
@@ -121,8 +121,8 @@ theorem induce_both_sides_connected_of_card_eq_four
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 4)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = 4) :
-    (G.induce cut.side).Connected ∧
-      (G.induce (fun vertex => ¬ cut.side vertex)).Connected :=
+    (G.induce {v | cut.side v}).Connected ∧
+      (G.induce {v | ¬ cut.side v}).Connected :=
   induce_both_sides_connected_of_card_eq hconnected hcyclic cut hcard
 
 end

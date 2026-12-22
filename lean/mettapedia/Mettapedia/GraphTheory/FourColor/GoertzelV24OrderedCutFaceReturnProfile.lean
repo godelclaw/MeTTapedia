@@ -115,7 +115,7 @@ theorem exists_nextHitPerm_pow_eq_of_sameCycle
       ∃ step : Nat, (nextHitPerm perm hit ^ step) first = second := by
     intro distance
     induction distance using Nat.strong_induction_on with
-    | h distance ih =>
+    | _ distance ih =>
         intro left right hpower
         by_cases hzero : distance = 0
         · subst distance

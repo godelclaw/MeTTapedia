@@ -193,7 +193,7 @@ theorem no_exactCyclicThreeEdgeCut
         {vertex |
           (pair.sideData.planarOrdered hsideTwoSided).keep vertex}).Connected
     rw [GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq]
-    change (G.induce pair.sideData.keep).Connected
+    change (G.induce {v | pair.sideData.keep v}).Connected
     rw [hsideKeep]
     exact hsides.1
   have hcomplementRetained :
@@ -210,7 +210,7 @@ theorem no_exactCyclicThreeEdgeCut
           (pair.complementData.planarOrdered hcomplementTwoSided).keep
             vertex}).Connected
     rw [GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq]
-    change (G.induce pair.complementData.keep).Connected
+    change (G.induce {v | pair.complementData.keep v}).Connected
     rw [hcomplementKeep]
     exact hsides.2
   have hsideSpherical : OrbitSphericalCubicMapData

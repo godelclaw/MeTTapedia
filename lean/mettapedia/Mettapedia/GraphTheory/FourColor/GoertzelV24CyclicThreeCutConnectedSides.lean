@@ -15,7 +15,7 @@ noncomputable section
 def inducedReachableSide (G : SimpleGraph V) (side : V → Prop)
     (root : V) (hroot : side root) (vertex : V) : Prop :=
   ∃ hvertex : side vertex,
-    (G.induce side).Reachable
+    (G.induce {v | side v}).Reachable
       ⟨root, hroot⟩ ⟨vertex, hvertex⟩
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
@@ -48,7 +48,8 @@ theorem hasCycleOnSide_inducedReachableSide
         ⟨root, walk.start_mem_support⟩ ⟨vertex, hvertex⟩ :=
     walk.connected_induce_support.preconnected _ _
   let inclusion :=
-    G.induceHomOfLE (fun point hpoint => hsupport point hpoint)
+    G.induceHomOfLE (show {v | v ∈ walk.support} ⊆ {v | side v} from
+      fun point hpoint => hsupport point hpoint)
   have hmapped := hsupportReachable.map inclusion.toHom
   convert hmapped using 1 <;> apply Subtype.ext <;> rfl
 
@@ -73,7 +74,7 @@ theorem edgeCrossesVertexSide_of_inducedReachableSide
     have hadj : G.Adj inner outer :=
       (SimpleGraph.mem_edgeSet G).1 (by simpa [hedge] using edge.2)
     have hinducedAdj :
-        (G.induce side).Adj
+        (G.induce {v | side v}).Adj
           ⟨inner, hinnerSide⟩ ⟨outer, houterSide⟩ :=
       hadj
     apply False.elim
@@ -138,7 +139,7 @@ theorem induce_side_connected_of_card_eq_three
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 3)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = 3) :
-    (G.induce cut.side).Connected := by
+    (G.induce {v | cut.side v}).Connected := by
   rcases cut.hinside_cycle with
     ⟨root, hroot, walk, hcycle, hsupport⟩
   let component := inducedReachableSide G cut.side root hroot
@@ -216,8 +217,8 @@ theorem induce_complement_connected_of_card_eq_three
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 3)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = 3) :
-    (G.induce (fun vertex => ¬ cut.side vertex)).Connected := by
-  change (G.induce cut.compl.side).Connected
+    (G.induce {v | ¬ cut.side v}).Connected := by
+  change (G.induce {v | cut.compl.side v}).Connected
   exact induce_side_connected_of_card_eq_three
     hconnected hcyclic cut.compl hcard
 
@@ -226,8 +227,8 @@ theorem induce_both_sides_connected_of_card_eq_three
     (hconnected : G.Connected)
     (hcyclic : CyclicEdgeConnectivityAtLeast G 3)
     (cut : SmallCyclicEdgeCut G) (hcard : cut.edgeCut.card = 3) :
-    (G.induce cut.side).Connected ∧
-      (G.induce (fun vertex => ¬ cut.side vertex)).Connected :=
+    (G.induce {v | cut.side v}).Connected ∧
+      (G.induce {v | ¬ cut.side v}).Connected :=
   ⟨induce_side_connected_of_card_eq_three hconnected hcyclic cut hcard,
     induce_complement_connected_of_card_eq_three
       hconnected hcyclic cut hcard⟩

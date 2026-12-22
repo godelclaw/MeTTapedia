@@ -1,3 +1,4 @@
+import Mathlib.Order.Interval.Finset.Fin
 import MettapediaFourColor.LocalCrownWindows
 
 /-!

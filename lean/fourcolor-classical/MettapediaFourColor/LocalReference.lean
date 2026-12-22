@@ -1,12 +1,13 @@
-import MettapediaFourColor.LocalMinimum
-import MettapediaFourColor.LocalEuler
+import MettapediaFourColor.LocalOnePair
+import MettapediaFourColor.LocalPrice
+import MettapediaFourColor.LocalFlow
 import MettapediaFourColor.AugmentReference
 
 /-!
 # A one-pair target for the spherical geometric step
 
 One-zero flows are supplied independently for *each* edge by the
-smaller-map argument. The exchange principle below remains open.
+smaller-map argument. The exchange principle in `LocalOnePair` remains open.
 The reduction to a minimal map uses the Gonthier–Werner argument
 in Chris Emery's Lean port.
 -/
@@ -19,22 +20,6 @@ open GoertzelV24CubicSmallBoundaryCycle
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 8192
-
-/-- New compulsory edges and rematches must pay for deletions and
-losses. Equality is useful only when fewer compulsory edges remain. -/
-def Better {V : Type} (G : SimpleGraph V) [Fintype V] (p q : V → F2) :=
-  Good G q ∧ (released G p q + loss G p q < released G q p + loss G q p ∨
-    (released G p q + loss G p q = released G q p + loss G q p ∧
-     released G q p < released G p q))
-
-/-- The outstanding geometric implication, with no noncolourability
-or optimality assumption. Only deficiency two enters. -/
-def OnePair : Prop :=
-  ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    (data : Data G), BridgelessSphericalCubicMapData data.toRotationSystem →
-    CubicDualInternallySixConnected G → 20 ≤ Fintype.card V → Geometry G →
-    (∀ i j, G.Adj i j → ∃ f, Single G i j f) →
-    ∀ p D, Narrow G p D → ∃ q, Better G p q
 
 theorem no_minimal_one (h : OnePair) {D : Type} [Finite D] (A : Hypermap D) :
     ¬ A.MinimalCounterExample := by
@@ -68,13 +53,8 @@ theorem no_minimal_one (h : OnePair) {D : Type} [Finite D] (A : Hypermap D) :
           (sq a b d e ab bd de ea ne'),conn,big⟩
     have all := fun i j (e : G.Adj i j) => single_of_minimal data minimal e
     have sphere := minimal.toBridgelessSphericalCubicMapData
-    obtain ⟨i,j,k,l,m,rim⟩ := has_rim data sphere g
-    obtain ⟨f,s⟩ := all l m rim.lm
-    have nt := graphBackedVertexMinimalTaitCounterexample_not_graphTaitColorable data minimal
-    obtain ⟨p,D,n,l⟩ := narrow g nt (one_pair g data sphere rim s nt)
-    obtain ⟨q,a,b⟩ := h G data minimal.toBridgelessSphericalCubicMapData internal bound g all p D n
-    obtain ⟨price,tie⟩ := l.block a
-    exact b.elim price.not_gt fun r => (tie r.1.symm).not_gt r.2
+    exact graphBackedVertexMinimalTaitCounterexample_not_graphTaitColorable data minimal
+      (spherical_of_onePair h data sphere internal bound g all)
 
 theorem fourColor_of_onePair (h : OnePair) : FourColorTheorem :=
   fourColorTheorem_of_unavoidability (no_minimal_one h)

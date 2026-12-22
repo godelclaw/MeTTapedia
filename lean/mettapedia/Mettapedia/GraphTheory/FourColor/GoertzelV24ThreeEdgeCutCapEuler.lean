@@ -376,13 +376,10 @@ def planarOrdered_cap_orbitSphericalCubicMapData_of_exactCyclicThreeCut
   have hretained :
       (G.induce {vertex | sideData.keep vertex}).Connected := by
     rw [hside]
-    rw [show ({vertex | cut.side vertex} : Set V) = cut.side by rfl]
     exact hsides.1
   have hdeleted :
       (G.induce {vertex | ¬ sideData.keep vertex}).Connected := by
     rw [hside]
-    rw [show ({vertex | ¬ cut.side vertex} : Set V) =
-      (fun vertex => ¬ cut.side vertex) by rfl]
     exact hsides.2
   exact sideData.planarOrdered_cap_orbitSphericalCubicMapData rotation
     hsphere htwoSided hconnected hrotation hretained hdeleted

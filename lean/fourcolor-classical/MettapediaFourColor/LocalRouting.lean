@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalPivotSites
+import MettapediaFourColor.LocalPad
 
 /-!
 # Routing a set of defects on a prescribed graph
@@ -18,6 +18,13 @@ variable {V : Type} {A : SimpleGraph V} {x y : V}
 
 def stays (A : SimpleGraph V) (S : V → Prop) : Prop :=
   ∀ ⦃i j⦄, S i → A.Adj i j → S j
+
+theorem stays.walk {S : V → Prop} (c : stays A S) {i j} (u : S i) (e : A.Reachable i j) :
+    S j := by
+  rw [reachable_iff_reflTransGen] at e
+  induction e with
+  | refl => exact u
+  | tail _ a ih => exact c ih a
 
 def dot (i j : V) : F2 := if j = i then 1 else 0
 

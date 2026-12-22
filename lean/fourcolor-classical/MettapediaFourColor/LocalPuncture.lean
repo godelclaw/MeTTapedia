@@ -38,7 +38,8 @@ theorem outside_fork (g : Geometry G) (s : Good G p) (h : ClearPorts G p X)
     · exact ((h _ x.2 _ v b).1 _ u).elim
     exact s.unique u v
   obtain ⟨i,j,k,ij,ik,jk,t⟩ := Finset.card_eq_three.mp
-    ((G.card_neighborFinset_eq_degree x).trans (g.incidentDegree x))
+    ((G.card_neighborFinset_eq_degree x).trans
+      ((degree_instance_independent (x : V) _ _).trans (g.incidentDegree x)))
   have a : G.Adj x i := by rw [← mem_neighborFinset,t]; simp
   have b : G.Adj x j := by rw [← mem_neighborFinset,t]; simp
   have c : G.Adj x k := by rw [← mem_neighborFinset,t]; simp

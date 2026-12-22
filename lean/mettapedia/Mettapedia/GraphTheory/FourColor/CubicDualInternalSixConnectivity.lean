@@ -1,3 +1,4 @@
+import Mettapedia.GraphTheory.FourColor.CubicDualInternalSixCondition
 import Mettapedia.GraphTheory.FourColor.FiveCutSplice
 import Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalFaceSize
 
@@ -144,15 +145,6 @@ theorem hasPentagonalCycleShore_of_hasCycleOnSide_of_card_le_five
     rw [← hget]
     exact cycle.getVert_mem_support index.val
   · exact hcycleSide vertex
-
-/-- The cubic-graph formulation corresponding to internal six-connectivity
-of the planar dual.  We keep the name explicitly dual-facing until a formal
-planar-duality bridge identifies it with the standard triangulation notion. -/
-def CubicDualInternallySixConnected (G : SimpleGraph V) : Prop :=
-  CyclicallyFiveEdgeConnected G ∧
-    ∀ cut : ExactSizedCyclicEdgeCut G 5,
-      (exactCutVertexSide cut).card ≤ 5 ∨
-        (exactCutVertexSide cut.compl).card ≤ 5
 
 /-- A graph-backed vertex-minimal Tait counterexample satisfies the full
 cubic-dual internal-six normal form. -/

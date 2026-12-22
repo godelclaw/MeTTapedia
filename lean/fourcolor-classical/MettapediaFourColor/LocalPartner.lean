@@ -86,7 +86,8 @@ theorem duet_conserved (g : Geometry G) (t : Full G F) (r : Full G H) :
 theorem duet_finish (g : Geometry G) (t : Full G F) (r : Full G H)
     (b : ∀ i j, F.Adj i j → ¬H.Adj i j) : TaitColorable G := by
   classical
-  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three g.incidentDegree).mpr
+  apply (exists_taitEdgeColoring_iff_exists_nowhereZeroFlow_of_degree_eq_three
+    (fun i => (degree_instance_independent i _ _).trans (g.incidentDegree i))).mpr
   refine ⟨_,graph_boundary g (duet_conserved g t r),?_⟩
   rintro ⟨⟨i,j⟩,e⟩ h
   exact ((duet_zero F H i j).mp h).elim (b i j)

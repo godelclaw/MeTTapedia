@@ -59,7 +59,7 @@ theorem induce_filledCycleSide_connected
       exact cut.mem_filledCycleSide_of_mem_support data cycle selected
         (cycle.support_takeUntil_subset_support hvertex hpoint)
     let insidePath := path.induce side hpathSupport
-    exact ⟨by simpa [insidePath, path] using insidePath⟩
+    exact ⟨insidePath⟩
   have hall : ∀ vertex, side vertex → component vertex := by
     intro vertex hvertex
     by_contra hnotComponent
@@ -115,7 +115,7 @@ theorem induce_filledCycleSide_connected
   refine ⟨⟨base, hbase⟩, ?_⟩
   intro vertex
   rcases hall vertex.1 vertex.2 with ⟨_hvertex, hreachable⟩
-  simpa [component] using hreachable
+  exact hreachable
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Choose the binary face label opposite a specified disjoint cycle, while

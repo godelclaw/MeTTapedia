@@ -31,8 +31,8 @@ omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 /-- An induced reachable component is connected. -/
 theorem induce_inducedReachableSide_connected
     (side : V → Prop) (root : V) (hroot : side root) :
-    (G.induce (inducedReachableSide G side root hroot)).Connected := by
-  let sideGraph := G.induce side
+    (G.induce {v | inducedReachableSide G side root hroot v}).Connected := by
+  let sideGraph := G.induce {v | side v}
   let component := sideGraph.connectedComponentMk ⟨root, hroot⟩
   let componentEquiv :
       {vertex // inducedReachableSide G side root hroot vertex} ≃
@@ -46,7 +46,7 @@ theorem induce_inducedReachableSide_connected
       left_inv := by intro vertex; apply Subtype.ext; rfl
       right_inv := by intro vertex; apply Subtype.ext; apply Subtype.ext; rfl }
   let componentIso :
-      G.induce (inducedReachableSide G side root hroot) ≃g
+      G.induce {v | inducedReachableSide G side root hroot v} ≃g
         component.toSimpleGraph :=
     { toEquiv := componentEquiv
       map_rel_iff' := Iff.rfl }
@@ -62,9 +62,10 @@ theorem inducedReachableSide_mono
     inducedReachableSide G larger root (hsub root hroot) vertex := by
   rcases hvertex with ⟨hsmall, hreachable⟩
   refine ⟨hsub vertex hsmall, ?_⟩
-  let inclusion := G.induceHomOfLE hsub
-  have hmapped := hreachable.map inclusion.toHom
-  convert hmapped using 1 <;> apply Subtype.ext <;> rfl
+  have subset : {v | smaller v} ≤ {v | larger v} := by
+    intro v h
+    exact hsub v h
+  exact hreachable.map (G.induceHomOfLE subset).toHom
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 /-- A vertex of `side` never belongs to a component induced in its
@@ -83,12 +84,12 @@ complementary component into `side` preserves connectedness. -/
 theorem induce_complement_component_complement_connected
     (hconnected : G.Connected)
     (side : V → Prop)
-    (hsideConnected : (G.induce side).Connected)
+    (hsideConnected : (G.induce {v | side v}).Connected)
     (sideRoot outsideRoot : V) (hsideRoot : side sideRoot)
     (houtsideRoot : ¬ side outsideRoot) :
-    (G.induce (fun vertex =>
+    (G.induce {vertex |
       ¬ inducedReachableSide G (fun point => ¬ side point)
-        outsideRoot houtsideRoot vertex)).Connected := by
+        outsideRoot houtsideRoot vertex}).Connected := by
   let outsideComponent :=
     inducedReachableSide G (fun point => ¬ side point)
       outsideRoot houtsideRoot
@@ -133,7 +134,7 @@ theorem induce_complement_component_complement_connected
     have hinnerClosure : closure inner := inducedReachableSide_mem hinnerOther
     have houterNotClosure : ¬ closure outer := by
       intro houterClosure
-      have hinducedAdj : (G.induce closure).Adj
+      have hinducedAdj : (G.induce {v | closure v}).Adj
           ⟨inner, hinnerClosure⟩ ⟨outer, houterClosure⟩ := hadj
       exact houterOther
         ⟨houterClosure, hinnerOther.choose_spec.trans hinducedAdj.reachable⟩
@@ -150,7 +151,7 @@ theorem induce_complement_component_complement_connected
     · apply hinnerClosure
       rcases houterOutsideComponent with ⟨houterNotSide, hrootOuter⟩
       refine ⟨hinnerSide, ?_⟩
-      have hinducedAdj : (G.induce (fun point => ¬ side point)).Adj
+      have hinducedAdj : (G.induce {point | ¬ side point}).Adj
           ⟨outer, houterNotSide⟩ ⟨inner, hinnerSide⟩ := hadj.symm
       exact hrootOuter.trans hinducedAdj.reachable
   rw [SimpleGraph.connected_iff_exists_forall_reachable]
@@ -165,7 +166,7 @@ of the vertex predicate. -/
 theorem induce_connected_congr
     {first second : V → Prop}
     (heq : ∀ vertex, first vertex ↔ second vertex) :
-    (G.induce first).Connected ↔ (G.induce second).Connected := by
+    (G.induce {v | first v}).Connected ↔ (G.induce {v | second v}).Connected := by
   have hpred : first = second := funext fun vertex => propext (heq vertex)
   subst second
   exact Iff.rfl
@@ -257,10 +258,10 @@ theorem edgeCut_subset
 theorem induce_closureSide_connected
     (hconnected : G.Connected)
     (side : V → Prop)
-    (hsideConnected : (G.induce side).Connected)
+    (hsideConnected : (G.induce {v | side v}).Connected)
     (sideRoot outsideRoot : V) (hsideRoot : side sideRoot)
     (houtsideRoot : ¬ side outsideRoot) :
-    (G.induce (closureSide (G := G) side outsideRoot houtsideRoot)).Connected := by
+    (G.induce {v | closureSide (G := G) side outsideRoot houtsideRoot v}).Connected := by
   apply (induce_connected_congr (G := G)
     (first := fun vertex =>
       ¬ inducedReachableSide G (fun point => ¬ side point)
@@ -274,8 +275,8 @@ theorem induce_closureSide_connected
 theorem induce_complement_closureSide_connected
     (side : V → Prop) (outsideRoot : V)
     (houtsideRoot : ¬ side outsideRoot) :
-    (G.induce (fun vertex =>
-      ¬ closureSide (G := G) side outsideRoot houtsideRoot vertex)).Connected := by
+    (G.induce {vertex |
+      ¬ closureSide (G := G) side outsideRoot houtsideRoot vertex}).Connected := by
   have hcomponent := induce_inducedReachableSide_connected
     (G := G) (fun vertex => ¬ side vertex) outsideRoot houtsideRoot
   exact (induce_connected_congr (G := G)
@@ -296,7 +297,7 @@ theorem exists_connectedAtWidth
     (hconnected : G.Connected)
     {oldEdgeCut : Finset G.edgeSet}
     (old : CyclicEdgeCutRealization G oldEdgeCut)
-    (hsideConnected : (G.induce old.side).Connected)
+    (hsideConnected : (G.induce {v | old.side v}).Connected)
     (outsideRoot : V) (houtsideRoot : ¬ old.side outsideRoot)
     (outsideCycle : G.Walk outsideRoot outsideRoot)
     (hcycle : outsideCycle.IsCycle)
@@ -318,11 +319,11 @@ theorem exists_connectedAtWidth
       side_connected := ?_
       complement_connected := ?_ }, rfl, fun _ => Iff.rfl⟩
   · change (G.induce
-      (closureSide (G := G) old.side outsideRoot houtsideRoot)).Connected
+      {vertex | closureSide (G := G) old.side outsideRoot houtsideRoot vertex}).Connected
     exact induce_closureSide_connected hconnected old.side hsideConnected
       sideRoot outsideRoot hsideRoot houtsideRoot
-  · change (G.induce (fun vertex =>
-      ¬ closureSide (G := G) old.side outsideRoot houtsideRoot vertex)).Connected
+  · change (G.induce {vertex |
+      ¬ closureSide (G := G) old.side outsideRoot houtsideRoot vertex}).Connected
     exact induce_complement_closureSide_connected
       old.side outsideRoot houtsideRoot
 

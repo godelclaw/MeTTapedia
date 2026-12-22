@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPivotSites
 import MettapediaFourColor.LocalParityRoute
 
 /-!
@@ -16,13 +17,6 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 attribute [local instance] Classical.propDecidable
 variable {V : Type} {G B H A : SimpleGraph V}
-
-theorem stays.walk {S : V → Prop} (c : stays A S) {i j} (u : S i) (e : A.Reachable i j) :
-    S j := by
-  rw [reachable_iff_reflTransGen] at e
-  induction e with
-  | refl => exact u
-  | tail _ a ih => exact c ih a
 
 def marked (B H : SimpleGraph V) (i : V) : Prop := ∃ j, B.Adj i j ∧ H.Adj i j
 

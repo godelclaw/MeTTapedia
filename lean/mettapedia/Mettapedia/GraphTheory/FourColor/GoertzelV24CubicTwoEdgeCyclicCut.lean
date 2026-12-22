@@ -61,10 +61,8 @@ theorem crossingSideDart_edge_mem_pair_of_delete_component
       ({first, second} : Finset G.edgeSet) := by
   apply edge_mem_pair_of_crosses_delete_component first second component
   refine ⟨dart.1.fst, dart.1.snd, ?_, ?_, dart.2.1, dart.2.2⟩
-  · change dart.1.fst ∈ s(dart.1.fst, dart.1.snd)
-    simp
-  · change dart.1.snd ∈ s(dart.1.fst, dart.1.snd)
-    simp
+  · exact Sym2.mem_mk_left _ _
+  · exact Sym2.mem_mk_right _ _
 
 /-- A component of a two-edge deletion remains connected when it is induced
 inside the original graph. -/

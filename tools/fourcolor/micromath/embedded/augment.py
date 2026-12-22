@@ -133,7 +133,7 @@ def perfect(g, left):
             yield rest | {edge(u, v)}
 
 
-def twenty():
+def twenty_graph():
     data = json.loads(Path(__file__).with_name("hinge_packings.json").read_text())
     rows = data["left20_22222222"]["rows"]
     p = nx.Graph((i, j) for i, row in enumerate(rows) for j in row)
@@ -149,6 +149,11 @@ def twenty():
     d = geometry(g)
     check(len(g) == 36 and nx.is_isomorphic(p, d))
     check(short_separators(g, d) == {(5, (5, 31)): 12})
+    return g, p, shared
+
+
+def twenty():
+    g, p, shared = twenty_graph()
     odd = {v for v in p if p.degree[v] % 2}
     (selection,) = perfect(p, odd)
     check(len(odd) == 12 and len(selection) == 6)

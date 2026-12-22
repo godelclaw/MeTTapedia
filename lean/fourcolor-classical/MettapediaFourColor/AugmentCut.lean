@@ -1,17 +1,21 @@
-import MettapediaFourColor.LayerRoutes
-import Mettapedia.GraphTheory.FourColor.GoertzelV24ResidualTwoFactor
+import MettapediaFourColor.AugmentState
+import MettapediaFourColor.LocalPairComplement
+import MettapediaFourColor.LocalThreeMatchings
+import Mettapedia.GraphTheory.FourColor.CDLFlow
+import Mettapedia.GraphTheory.FourColor.Goal
+import Mathlib.Tactic.FinCases
 
 /-!
 # Partial matchings with a bipartite remainder
 
 The matched edges need no sign condition. A maximum cut supplies a first
 state on every subcubic graph. The rank counts actual unmatched vertices.
-A terminal state feeds the residual two-factor theorem.
+At rank zero, the same Hall bound used at rank two gives the second
+matching. The remaining edges form the third colour class.
 -/
 namespace FourColor.Augment
 
-open SimpleGraph Mettapedia.GraphTheory.FourColor MatchingParity
-open GoertzelV24ResidualTwoFactor
+open SimpleGraph Mettapedia.GraphTheory.FourColor
 
 noncomputable section
 attribute [local instance] Classical.propDecidable
@@ -88,12 +92,46 @@ theorem terminal [DecidableEq V] [DecidableRel G.Adj] {q : V → F2}
     (done : ∀ v, ¬ Free M v) : TaitColorable G := by
   have hit : ∀ v, ∃ w, M.Adj v w := fun v => Classical.byContradiction
     fun h => done v fun w e => h ⟨w,e⟩
-  choose t ht using hit
-  let pair : Pairing V := ⟨t, fun v => s.unique (ht _) (ht v).symm, fun v => (ht v).ne.symm⟩
-  apply taitColorable_of_residualGraph_isBipartite cubic pair (fun v => s.sub (ht v))
-  let e : F2 ≃ Fin 2 := Fintype.equivOfCardEq (by decide +kernel)
-  exact ⟨Coloring.mk (fun v => e (q v)) fun {x y} h eq =>
-    s.signs h.1 (fun m => h.2 (s.unique (ht x) m)) (e.injective eq)⟩
+  classical
+  have degree (i : V) : G.degree i = 3 :=
+    (incidentEdgeFinset_card_eq_degree i).symm.trans
+      (incidentEdgeFinset_card_eq_three_of_hasCubicIncidentEdgeTriples cubic i)
+  obtain ⟨B,b⟩ := Local.complementary_of_cap degree s (by
+    intro a
+    have e : Finset.univ.filter (Free M) = ∅ :=
+      Finset.eq_empty_iff_forall_notMem.mpr fun i h => done i (Finset.mem_filter.mp h).2
+    simp [e])
+  let K := (G \ M) \ B
+  have third : PairingChange G K := by
+    refine ⟨fun _ _ e => e.1.1,?_⟩
+    intro i j k ij ik
+    obtain ⟨u,hu⟩ := hit i
+    obtain ⟨v,hv⟩ := b.hit i
+    have uv : u ≠ v := fun e => (b.sub hv).2 (e ▸ hu)
+    have uj : u ≠ j := fun e => ij.1.2 (e ▸ hu)
+    have vj : v ≠ j := fun e => ij.2 (e ▸ hv)
+    have sub : ({u,v,j} : Finset V) ⊆ G.neighborFinset i := by
+      simp only [Finset.insert_subset_iff,Finset.singleton_subset_iff,mem_neighborFinset]
+      exact ⟨s.sub hu,(b.sub hv).1,ij.1.1⟩
+    have eq := Finset.eq_of_subset_of_card_le sub (by
+      rw [card_neighborFinset_eq_degree,degree,Finset.card_insert_of_notMem
+        (by simp [uv,uj]),Finset.card_pair vj])
+    have m := (G.mem_neighborFinset i k).mpr ik.1.1
+    rw [← eq,Finset.mem_insert,Finset.mem_insert,Finset.mem_singleton] at m
+    exact ((m.resolve_left (fun e => ik.1.2 (e.symm ▸ hu))).resolve_left
+      (fun e => ik.2 (e.symm ▸ hv))).symm
+  apply Local.colour_of_three (G := G) ![M,B,K]
+  · intro i
+    fin_cases i
+    · exact ⟨s.sub,s.unique⟩
+    · exact ⟨b.sub.trans sdiff_le,b.unique⟩
+    exact third
+  intro i j e
+  by_cases a : M.Adj i j
+  · exact ⟨0,a⟩
+  by_cases c : B.Adj i j
+  · exact ⟨1,c⟩
+  exact ⟨2,⟨e,a⟩,c⟩
 
 end
 end FourColor.Augment

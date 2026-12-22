@@ -123,8 +123,8 @@ theorem edgeBridgeFree_toRotationSystem_iff
   · intro hfree dart hbridge
     have hreach := hfree dart
     rw [edgeDeletedPrimalGraph_toRotationSystem_eq] at hreach
-    apply (SimpleGraph.isBridge_iff.mp (by
-      simpa [SimpleGraph.Dart.edge] using hbridge)) hreach
+    exact (SimpleGraph.isBridge_iff (G := G) (u := dart.fst) (v := dart.snd)).mp
+      hbridge hreach
   · intro hfree dart
     rw [edgeDeletedPrimalGraph_toRotationSystem_eq]
     apply Classical.byContradiction

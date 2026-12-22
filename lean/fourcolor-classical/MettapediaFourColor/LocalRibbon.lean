@@ -79,7 +79,8 @@ variable [DecidableRel G.Adj]
 
 theorem Ribbon.other (w : Ribbon G p S x y) (g : Geometry G) : Fork G (fun i => ¬ S i) := by
   obtain ⟨i,j,k,ij,ik,jk,t⟩ := Finset.card_eq_three.mp
-    ((G.card_neighborFinset_eq_degree x).trans (g.incidentDegree x))
+    ((G.card_neighborFinset_eq_degree x).trans
+      ((degree_instance_independent x _ _).trans (g.incidentDegree x)))
   have a : G.Adj x i := by rw [← mem_neighborFinset,t]; simp
   have b : G.Adj x j := by rw [← mem_neighborFinset,t]; simp
   have r : G.Adj x k := by rw [← mem_neighborFinset,t]; simp

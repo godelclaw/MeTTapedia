@@ -1,8 +1,7 @@
 import MettapediaFourColor.LocalLeast
-import MettapediaFourColor.LocalPrice
 import MettapediaFourColor.LocalSingular
 import MettapediaFourColor.LocalContacts
-import MettapediaFourColor.AugmentFrontier
+import MettapediaFourColor.AugmentClassify
 
 /-! # The obstruction of least deficiency and then fewest compulsory edges -/
 namespace FourColor.Augment.Local
@@ -20,7 +19,7 @@ theorem Least.front [DecidableRel G.Adj] (g : Geometry G)
   have hit : ∃ i, Free M i := by
     obtain ⟨i,h⟩ := Finset.card_pos.mp (pos.trans_eq k.symm)
     exact ⟨i,(Finset.mem_filter.mp h).2⟩
-  rcases classify g s hit with f|⟨N,r,t,l⟩
+  rcases classify_state g s hit with f|⟨N,r,t,l⟩
   · exact f
   exact (l.not_ge (k.trans_le ((a.lower r (Local.good t)).trans (minimum t)))).elim
 

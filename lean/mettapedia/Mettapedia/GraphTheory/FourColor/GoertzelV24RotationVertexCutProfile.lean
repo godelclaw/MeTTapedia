@@ -110,7 +110,7 @@ vocabulary this is a regional edge which is not a crossing edge. -/
 theorem exists_mem_vertexSetRegionEdges_not_mem_crossing_of_connected_card_eq_two
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (data : SimpleGraphDartRotation.Data G) (inside : Finset V)
-    (hconnected : (G.induce fun vertex => vertex ∈ inside).Connected)
+    (hconnected : (G.induce (inside : Set V)).Connected)
     (hcard : inside.card = 2) :
     ∃ edge : G.edgeSet,
       edge ∈ vertexSetRegionEdges data.toRotationSystem inside ∧
@@ -124,15 +124,11 @@ theorem exists_mem_vertexSetRegionEdges_not_mem_crossing_of_connected_card_eq_tw
   have hsecondMem : second ∈ inside := by
     rw [hins]
     simp
-  let support : Set V := fun vertex => vertex ∈ inside
+  let support : Set V := inside
   have hconnectedSupport : (G.induce support).Connected := by
     exact hconnected
   have hsupportCard : support.ncard = 2 := by
-    have hsupportEq : support = (inside : Set V) := by
-      ext vertex
-      rfl
-    rw [hsupportEq, Set.ncard_coe_finset]
-    exact hcard
+    exact (Set.ncard_coe_finset inside).trans hcard
   let firstVertex : support := ⟨first, hfirstMem⟩
   let secondVertex : support := ⟨second, hsecondMem⟩
   have hverticesNe : firstVertex ≠ secondVertex := by

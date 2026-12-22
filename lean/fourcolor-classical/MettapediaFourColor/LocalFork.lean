@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalExchange
+import MettapediaFourColor.LocalExchangeCore
 import Mettapedia.GraphTheory.FourColor.RootedCutSaturation
 
 /-!
@@ -30,8 +30,8 @@ theorem Fork.cycle [DecidableEq V] [DecidableRel G.Adj] (h : Fork G S)
   have t := induce_inducedReachableSide_connected (G := G) S x a
   have count : 3 ≤ Fintype.card {i // T i} := by
     let A : {i // T i} := ⟨x,a,.rfl⟩
-    let B : {i // T i} := ⟨y,b,Adj.reachable (G := G.induce S) xy⟩
-    let C : {i // T i} := ⟨z,c,Adj.reachable (G := G.induce S) xz⟩
+    let B : {i // T i} := ⟨y,b,Adj.reachable (G := G.induce {v | S v}) xy⟩
+    let C : {i // T i} := ⟨z,c,Adj.reachable (G := G.induce {v | S v}) xz⟩
     have d : A ≠ B := fun i => xy.ne (congrArg Subtype.val i)
     have e : A ≠ C := fun i => xz.ne (congrArg Subtype.val i)
     have f : B ≠ C := fun i => n (congrArg Subtype.val i)

@@ -302,7 +302,7 @@ theorem shallow_ambientPath_outside_deep_closureSide
   have hreachComplement := hreachSupport.map inclusion.toHom
   apply hclosure
   refine ⟨hsupportSubset vertex hvertexMem, ?_⟩
-  convert hreachComplement using 1 <;> apply Subtype.ext <;> rfl
+  exact hreachComplement
 
 /-- A nonempty path contained in a larger vertex side and disjoint from a
 smaller one witnesses strict inclusion of their incident-edge shores. -/

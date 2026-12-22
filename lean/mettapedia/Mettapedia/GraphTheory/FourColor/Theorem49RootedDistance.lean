@@ -1,5 +1,5 @@
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Combinatorics.SimpleGraph.Walks.Subwalks
+import Mathlib.Combinatorics.SimpleGraph.Walk.Subwalks
 import Mettapedia.GraphTheory.FourColor.Theorem49CertificateBuilder
 
 namespace Mettapedia.GraphTheory.FourColor
