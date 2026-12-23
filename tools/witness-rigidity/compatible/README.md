@@ -48,6 +48,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Trading temporary error for simultaneous edits](batch-repair) | An exact formula for every error allowance and replication factor. In the interior one extra error unit divides the smallest batch size by four. |
 | [Recovering from an arbitrary legal state](connected-repair) | A successful endpoint path can coexist with exponentially many disconnected components. Exact threshold for recovery from every legal checkpoint under local edits. |
 | [One observer at every scale](hierarchical-choice) | Exactly when choice has small countercertificates and which acceptance tests a selector can omit. Matching upper and lower certificates for the least preservation allowance. |
+| [When small tests miss a joint failure](random-choice) | In a growing family of random tables, the probability of separate success and joint failure tends to one. Bounds on the fewest pairs that can witness failure. |
 | [Which machine fields must a bounded observer inspect?](halt) | A held clock recovers exact Mathlib output witnesses. Certified runs permit a strictly simpler observation at every deadline. |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
