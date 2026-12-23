@@ -567,6 +567,33 @@ theorem taylorCost_of_envelope {R C : ℝ} {M : V → ℕ → ℝ} {ρ : V → �
     simp only [truncate_eq ((card_le_card hu).trans hs'), corners]
   exact he ▸ hh S
 
+omit [DecidableEq V] in
+/-- Use a continuous comparison defined in a neighborhood of the
+activity budget to include equality and vanishing activities. -/
+theorem taylorSize_of_envelope {R : ℝ} {ρ : V → ℝ}
+    (Φ Ψ : (V → ℝ) → ℝ) (hR : 0 < R)
+    (hf : ∀ i, ContDiffAt ℝ n (f i) x) (hb : ∀ i, taylorSize n R (f i) x ≤ ρ i)
+    (hs : ContDiffAt ℝ n (fun y => Φ (fun i => f i y)) x) (hΨ : ContinuousAt Ψ ρ)
+    (hmap : ∀ᶠ u in 𝓝 ρ, ∀ (N : ℕ) (r : V → Finset (Fin N) → ℝ),
+      (∀ i T, 0 ≤ coefficient (r i) T) → (∀ i, r i univ ≤ u i) →
+      ∃ g : Finset (Fin N) → ℝ, g univ ≤ Ψ u ∧
+        ∀ (w : UnionWeight (Fin N)) (a : V → Finset (Fin N) → ℝ),
+        (∀ i, Majorizes w (a i) (r i)) → Majorizes w (fun T => Φ (fun i => a i T)) g) :
+    taylorSize n R (fun y => Φ (fun i => f i y)) x ≤ Ψ ρ := by
+  let d := taylorCost n R (fun _ => 1) + 1
+  let r (t : ℝ) (i : V) := ρ i + t * d
+  have hr : Tendsto r (𝓝[>] 0) (𝓝 ρ) := by
+    have hu : Continuous r := by unfold r; fun_prop
+    simpa [r] using hu.continuousWithinAt (x := 0) (s := Set.Ioi 0) |>.tendsto
+  refine ge_of_tendsto (hΨ.tendsto.comp hr) ?_
+  filter_upwards [hr.eventually hmap, self_mem_nhdsWithin] with t ht ht'
+  have ht0 : 0 < t := ht'
+  refine taylorCost_of_envelope (n := n) (ρ := r t)
+    (M := fun i k => ‖iteratedFDeriv ℝ k (f i) x‖ + t) Φ hR hf hs
+    (fun _ _ _ => lt_add_of_pos_right _ ht0) (fun i => ?_) ht
+  rw [taylorCost_add_const]
+  exact add_lt_add_of_le_of_lt (hb i) (mul_lt_mul_of_pos_left
+    (lt_add_of_pos_right _ zero_lt_one) ht0)
 
 end SubsetExpansion
 
@@ -589,30 +616,16 @@ theorem regularLog_taylorSize {R : ℝ} {a ρ : V → ℝ} (hR : 0 < R)
       simpa only [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg
         ((abs_nonneg _).trans (ha i))] using ha i)) S
   refine ⟨hs, ?_⟩
-  let d := taylorCost n R (fun _ => 1) + 1
-  let r (t : ℝ) (i : V) := ρ i + t * d
-  have hr : Tendsto (fun t => fun i => ((-r t i : ℝ) : ℂ)) (𝓝[>] 0)
-      (𝓝 (fun i => ((-ρ i : ℝ) : ℂ))) := by
-    have hu : Continuous (fun t => fun i => ((-r t i : ℝ) : ℂ)) := by unfold r; fun_prop
-    simpa [r] using hu.continuousWithinAt (x := 0) (s := Set.Ioi 0) |>.tendsto
-  have hg : Tendsto (fun t => |regularLog supp (-(r t)) S|) (𝓝[>] 0)
-      (𝓝 |regularLog supp (-ρ) S|) := by
-    have hu := smooth_regularLog (n := 0) (x := (0:ℝ)) (f := fun i t => -r t i) supp
-      (fun i => by unfold r; fun_prop) (by simpa [r] using hpos) S
-    simpa [r, Pi.neg_def] using hu.continuousAt.abs.continuousWithinAt
-      (s := Set.Ioi 0) |>.tendsto
-  refine ge_of_tendsto hg ?_
-  filter_upwards [hr.eventually hc, self_mem_nhdsWithin] with t ht ht'
-  have ht0 : 0 < t := ht'
-  refine taylorCost_of_envelope (n := n) (ρ := r t)
-    (M := fun i k => ‖iteratedFDeriv ℝ k (f i) x‖ + t)
-    (fun w => regularLog supp w S) hR hf hs
-    (fun _ _ _ => lt_add_of_pos_right _ ht0) (fun i => ?_)
-    (fun N u hu hr' => source_log_envelope _ u hu hr' ht univ S)
-  rw [taylorCost_add_const]
-  exact add_lt_add_of_le_of_lt (hb i) (mul_lt_mul_of_pos_left
-    (lt_add_of_pos_right _ zero_lt_one) ht0)
-
+  refine taylorSize_of_envelope (fun w => regularLog supp w S)
+    (fun u => |regularLog supp (-u) S|) hR hf hb hs ?_ ?_
+  · have hcont (i : V) : ContDiffAt ℝ (0 : ℕ) (fun u : V → ℝ => -u i) ρ :=
+      ((ContinuousLinearMap.proj i : (V → ℝ) →L[ℝ] ℝ).contDiff.contDiffAt).neg
+    have hu := smooth_regularLog (n := 0) (x := ρ)
+      (f := fun i (u : V → ℝ) => -u i) supp hcont hpos S
+    simpa only [Pi.neg_def] using hu.continuousAt.abs
+  · have hi : Continuous (fun u : V → ℝ => fun i => ((-u i : ℝ) : ℂ)) := by fun_prop
+    filter_upwards [(hi.continuousAt (x := ρ)).eventually hc] with u hu
+    exact fun N r hr hr' => source_log_envelope _ r hr hr' hu univ S
 
 /-- The order-independent comparison controls a convergent sum of
 operator norms with an explicit spatial budget. The input bounds here
