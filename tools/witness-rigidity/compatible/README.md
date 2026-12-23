@@ -23,6 +23,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [When one fewer observation reveals nothing](inspections) | Sharp inspection costs, logarithmic witnesses for perfect agreement and parity obstructions in v13 |
 | [What does finding a certificate cost?](certificates) | Exact leaf relabeling criterion, two-sided bias bounds and sharp read costs even for unnamed votes |
 | [When one safe bit costs the whole verdict](parity) | Complete equality spectrum for parity errors, shortest mask partitions and an exact savings identity |
+| [Which positions can be saved together?](adaptive) | When one fixed mask always suffices, and an unbounded adaptive advantage at identical Bennett counts |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
