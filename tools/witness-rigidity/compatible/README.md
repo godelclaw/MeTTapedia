@@ -41,6 +41,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Stability and repetition](atom-transport) | Near-maximal penalties force geometric weights up to small total variation. Logarithmic support suffices while repetition caps give a sharp leading loss on dyadic examples. |
 | [Indispensable population pairs](rational-transport) | The least suite testing all common and individual real transport prices consists exactly of laws forced by categorical agreements. A single exponential list bound suffices at fixed observer count. |
 | [Cost of committing early](commitment) | When the common cost is the sum, precisely the nontrivial pinned pairs are indispensable. Equal splitting of a unit charge exposes each one with sharp finite-list resolution. |
+| [Exact agreement by deletion](agreement-repair) | The sharp constant is witnessed by pinned pairs admitting no positive retention. Two readings give a sharp linear bound. Three can require an exponential factor. |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
