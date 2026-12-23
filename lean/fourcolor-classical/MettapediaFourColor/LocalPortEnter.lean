@@ -14,7 +14,7 @@ open SimpleGraph Mettapedia.GraphTheory.FourColor RimWord
 
 def name (a x : Ink) := if a = 0 then x else exchangeInk a x
 
-private theorem paint {W : Type} [Finite W] {H : SimpleGraph W} {p : W → Ink}
+theorem paint {W : Type} [Finite W] {H : SimpleGraph W} {p : W → Ink}
     (ok : Vertex.Proper H p) (a c : Ink) :
     Vertex.Route H p (fun v => name a (p v + c)) := by
   have t : Vertex.Route H p (fun v => p v + c) := by

@@ -150,12 +150,23 @@ theorem shared_petal_not_five (i j : Index n) (kept_i : i ∉ pairs) (kept_j : j
       exact kept_j (before ▸ second))
     exact different (hi.symm.trans hj)
 
-/-- The degree profile and native five-cycle theorem exclude all extra
-edges among retained hats, at every hub degree at least five. -/
-theorem independent (i j : Index n) (kept_i : i ∉ pairs) (kept_j : j ∉ pairs) :
-    ¬ G.Adj (hat R₀ geometry d degree pairs profile i)
-      (hat R₀ geometry d degree pairs profile j) := by
-  intro edge
+/-- The actual outer vertex shared across this petal seam, for
+arbitrary petal degrees at least five. -/
+abbrev seam := WheelHatReading.hat R₀ d geometry.cyclic degree geometry.triangular
+  (fun _ => geometry.minimum_degree _)
+
+theorem petal_seam_iff (k i : Index n) :
+    G.Adj (petal R₀ d k) (seam R₀ geometry d degree i) ↔ k = i ∨ k = i + 1 :=
+  WheelHatReading.petal_hat_iff _ d geometry.cyclic degree geometry.triangular _
+    geometry.triangle_facial geometry.four_cycle_chord k i
+
+/-- An edge between two hats forces them to flank the very same
+degree-five petal. No assumptions on the other degrees are needed. -/
+theorem adjacent_seams (i j : Index n)
+    (edge : G.Adj (seam R₀ geometry d degree i) (seam R₀ geometry d degree j)) :
+    ∃ k : Index n, G.degree (petal R₀ d k) = 5 ∧
+      G.Adj (petal R₀ d k) (seam R₀ geometry d degree i) ∧
+      G.Adj (petal R₀ d k) (seam R₀ geometry d degree j) := by
   let R := R₀
   let cyc := geometry.cyclic
   let tri := geometry.triangular
@@ -171,17 +182,17 @@ theorem independent (i j : Index n) (kept_i : i ∉ pairs) (kept_j : j ∉ pairs
   have b_out := endpoint_exclusion ab.symm (fun h => apart (Or.symm h)) member_a
   let pa := petal R₀ d a
   let pb := petal R₀ d b
-  let x := hat R₀ geometry d degree pairs profile i
-  let y := hat R₀ geometry d degree pairs profile j
+  let x := seam R₀ geometry d degree i
+  let y := seam R₀ geometry d degree j
   have xy : G.Adj x y := edge
   have hpa : G.Adj d.fst pa :=
     EvenWheelBoundaryReading.petal_adjacent R d a
   have hpb : G.Adj d.fst pb :=
     EvenWheelBoundaryReading.petal_adjacent R d b
   have pax : G.Adj pa x :=
-    (petal_hat_iff R₀ geometry d degree pairs profile a i).mpr member_a
+    (petal_seam_iff R₀ geometry d degree a i).mpr member_a
   have pby : G.Adj pb y :=
-    (petal_hat_iff R₀ geometry d degree pairs profile b j).mpr member_b
+    (petal_seam_iff R₀ geometry d degree b j).mpr member_b
   have nxy : x ≠ y := (WheelHatReading.hat_injective R d cyc degree tri _
     facial chord).ne distinct
   have nhx : ¬ G.Adj d.fst x :=
@@ -189,9 +200,9 @@ theorem independent (i j : Index n) (kept_i : i ∉ pairs) (kept_j : j ∉ pairs
   have nhy : ¬ G.Adj d.fst y :=
     WheelHatReading.hub_not_adj_hat R d cyc degree tri _ facial j
   have napy : ¬ G.Adj pa y := fun h => a_out
-    ((petal_hat_iff R₀ geometry d degree pairs profile a j).mp h)
+    ((petal_seam_iff R₀ geometry d degree a j).mp h)
   have nbpx : ¬ G.Adj pb x := fun h => b_out
-    ((petal_hat_iff R₀ geometry d degree pairs profile b i).mp h)
+    ((petal_seam_iff R₀ geometry d degree b i).mp h)
   have napb : ¬ G.Adj pa pb := fun h => apart
     ((EvenWheelBoundaryReading.petal_edge_iff R d cyc degree tri facial a b).mp h)
   have nxh : x ≠ d.fst := WheelHatReading.hat_ne_hub R d cyc degree tri _ i
@@ -220,11 +231,22 @@ theorem independent (i j : Index n) (kept_i : i ∉ pairs) (kept_j : j ∉ pairs
     change G.Adj (WheelNeighborhood.neighbor R d k) y
     rw [hk]
     exact edge
-  apply shared_petal_not_five R₀ geometry d degree pairs profile i j kept_i kept_j
-    distinct k left right
+  refine ⟨k,?_,left,right⟩
   change G.degree (WheelNeighborhood.neighbor R d k) = 5
   rw [hk]
   exact five
+
+/-- The degree profile and native five-cycle theorem exclude all extra
+edges among retained hats, at every hub degree at least five. -/
+theorem independent (i j : Index n) (kept_i : i ∉ pairs) (kept_j : j ∉ pairs) :
+    ¬ G.Adj (hat R₀ geometry d degree pairs profile i)
+      (hat R₀ geometry d degree pairs profile j) := by
+  intro edge
+  obtain ⟨k,h,l,r⟩ := adjacent_seams R₀ geometry d degree i j edge
+  have ne : i ≠ j := by
+    rintro rfl
+    exact G.irrefl edge
+  exact shared_petal_not_five R₀ geometry d degree pairs profile i j kept_i kept_j ne k l r h
 
 /-- The retained set contains the actual shared hat vertices, with their
 native identities preserved. -/

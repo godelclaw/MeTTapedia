@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortCharge
 import MettapediaFourColor.LocalPortCrownSupply
 import MettapediaFourColor.LocalPortMatching
 import MettapediaFourColor.LocalPortRescue
@@ -158,6 +159,21 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Mixed wheel construction"
+    [``Port.Dual.break_chain, ``Port.Wheel.install, ``Port.Wheel.varied, ``Port.Wheel.released,
+     ``Port.Wheel.repair, ``Port.Wheel.Native.crossing, ``Port.Wheel.Native.reconstruct,
+     ``Port.Wheel.Native.smaller, ``Port.Wheel.Layer.outside, ``Port.Wheel.Layer.inside,
+     ``Port.Wheel.Supply.paint, ``Port.Wheel.smaller, ``Port.Wheel.Layout.layer,
+     ``Port.Wheel.Layout.furnish, ``Port.Wheel.Layout.forward, ``Port.Wheel.Layout.backward,
+     ``Port.Wheel.Layout.restore, ``Port.Wheel.Layout.deploy, ``Port.Wheel.Native.divides,
+     ``Port.Wheel.Native.finish, ``Port.Wheel.Layout.normalized, ``Port.Wheel.Rim56666.solve,
+     ``Port.Wheel.Rim56566.solve, ``Port.Wheel.Rim55566.solve, ``Port.Wheel.Rim56556.solve,
+     ``Port.Wheel.Rim55555.solve, ``Port.Wheel.shift, ``Port.Wheel.necklaces, ``Port.Wheel.Thread.path,
+     ``Port.Wheel.Thread.ring, ``Port.Wheel.Thread.solve, ``Port.Wheel.charge]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 /- Reference exclusion explicitly uses smaller-map induction. Require
 the descent and the new exchange in the dependency closure of each
 endpoint. The repair roots above remain independent of this induction. -/
@@ -170,6 +186,22 @@ run_cmd do
   let required := [``Port.Dual.Crown.Native.smaller, ``Port.Dual.Crown.Native.restore,
     ``Port.Dual.Crown.alternating, ``Port.Dual.realize, ``EvenWheelCarrierRepair.smaller_admissible,
     ``ReferenceEvenWheelExclusion.dart_count, ``Hypermap.MinimalCounterExample.minimal]
+  let mixed := [``Port.Wheel.high_neighbour, ``Port.Wheel.size]
+  let floor := [``Port.Wheel.three_high, ``Port.Wheel.curvature_floor, ``Port.Wheel.no_low_sphere]
+  let base := [``ReferenceEvenWheelExclusion.dart_count, ``Hypermap.MinimalCounterExample.minimal]
+  let shell := [``Port.Wheel.smaller, ``Port.Wheel.Layout.deploy, ``Port.Wheel.Native.divides,
+    ``Port.Wheel.Native.finish]
+  let pair := [``Port.Wheel.Native.smaller, ``Port.Wheel.Native.reconstruct,
+    ``Port.Wheel.Native.crossing, ``Port.Wheel.repair]
+  let low := required ++ shell ++ pair ++ [``Port.Wheel.necklaces, ``Port.Wheel.Rim56666.solve,
+    ``Port.Wheel.Rim56566.solve, ``Port.Wheel.Rim55566.solve, ``Port.Wheel.Rim56556.solve,
+    ``Port.Wheel.Rim55555.solve, ``Port.Dual.singleCut]
+  let outer := shell ++ [``Port.Wheel.Thread.path, ``Port.Wheel.Thread.solve]
+  let checks :=
+    roots.map (·,required) ++ mixed.map (·,low) ++
+    floor.map (·,low ++ outer ++ [``Port.Wheel.charge]) ++
+    [(``Port.Wheel.other_neighbour,outer), (``Port.Wheel.exclude,pair),
+      (``Port.Wheel.supply,[``Port.Wheel.smaller]), (``Port.Wheel.rule,shell)]
   let forbidden := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
     `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
     `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
@@ -180,7 +212,7 @@ run_cmd do
     `FourColor.check_reducible_valid, `FourColor.check_reducible_valid_num,
     `FourColor.check_reducible_valid_at]
   let mut all : NameSet := {}
-  for root in roots do
+  for (root,deps) in checks do
     for ax in (← liftCoreM <| collectAxioms root) do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
         throwError m!"Unexpected axiom in {root}: {ax}"
@@ -196,8 +228,8 @@ run_cmd do
         all := all.insert n
         if let some d := env.find? n then
           todo := d.getUsedConstantsAsSet.toList ++ todo
-    for n in required do
+    for n in base ++ deps do
       unless seen.contains n do
         throwError m!"Missing dependency in {root}: {n}"
-  logInfo m!"Crown exclusion audit passed for {roots.length} roots and \
+  logInfo m!"Wheel exclusion audit passed for {checks.length} roots and \
     {all.toList.length} declarations."

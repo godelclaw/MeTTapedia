@@ -1111,30 +1111,109 @@ one matching covering all ten ports gives improvement directly. The
 works without that matching condition. It uses the reference minimality
 argument from Chris Emery's Lean port of the Gonthier–Werner proof.
 
-### What remains after this reduction
+### When the neighbours can have degree five too
 
-Write Q for the sum of degree minus six over the h dual vertices of
-degree at least seven. Write a for the number of fives adjacent to at
-least one such vertex. Euler gives 12 + Q fives. With the earlier
-all-six exclusion, these fives and the high vertices cover the graph
-by their closed neighbourhoods. Adjacent stars share their two centres
-and the two vertices across their common edge. A five adjoining a
-previous star therefore adds at most two vertices.
+The stronger conclusion is that **every five touches a vertex of
+degree at least seven**. It follows by combining three repairs, all
+using full planar minimality. Here is how to choose between them.
 
-Start with the high vertices. Add adjoining fives until no more can be
-added. Every remaining five must touch another remaining five. Each
-new component therefore uses at least two of them and costs at most
-four extra vertices for its first star. The resulting
-[bound](../MettapediaFourColor/LocalPortCrownSupply.lean) on the number
-N of dual vertices is
+Read the five neighbours in cyclic order. Call them petals. The
+outside positions seen by one petal run from its starting seam to the
+next seam. A five sees just the two seams. A six sees one extra
+position between them. The [rotation proof](../MettapediaFourColor/LocalPortLayout.lean)
+constructs those positions in order. A seam belongs to both adjacent
+petals. The five-cycle condition on the native map ensures that two
+seams joined by an edge flank a petal of degree five.
+
+* With five sixes, use the ten-position argument above.
+* If the fives form disjoint adjacent pairs, omit the seam inside
+  each pair and contract the other seams with the wheel. The omitted
+  seam plays the role of one free position shared by both fives.
+  The next paragraph explains the repair at **any hub degree at
+  least five**.
+* Otherwise rotate the starting dart to one of the five rows below.
+  The [necklace check](../MettapediaFourColor/LocalPortNecklace.lean)
+  covers all 32 binary readings, including the previous two cases.
+
+For a nonempty collection of pairs, give the retained seams their
+common quotient colour b. If the free colours vary, Franklin's
+argument applies. Otherwise they all have colour a. Partition the
+palette into two pairs with a and b on opposite sides. Take the
+retained seam just before one paired petal. If the free positions
+flanking this seam are disconnected in their two colours, switch the
+component of one. The free colours now vary. If connected, the
+[separation argument](../MettapediaFourColor/LocalPortBypass.lean)
+keeps the complementary two-colour component of the seam away from
+every other retained seam. Switch that component, give the hub
+colour a and the chosen petal colour b. The remaining petals can
+alternate the other two colours, starting next to the changed seam.
+This [one-exchange law](../MettapediaFourColor/LocalPortPaired.lean)
+works with an arbitrary exterior, including components that meet
+many positions.
+
+In the five remaining rows, number positions clockwise from zero,
+starting at the first petal's initial seam. Contract the indicated
+positions. They are independent by the [seam lemma](../MettapediaFourColor/LocalPortLayers.lean).
+The [quotient proof](../MettapediaFourColor/LocalPortCluster.lean)
+keeps the exterior connected, supplies a planar map with fewer darts
+and reads a single boundary colouring from it. Its contracted colour
+occurs exactly in those positions. Name that colour 0 and the next
+two colours 1 and 2. They are distinct since the next two positions
+are adjacent and neither was contracted.
+
+| Petals | Contracted positions | Normalized words | Words needing exchanges |
+| --- | --- | ---: | --- |
+| 56666 | 0, 3, 5, 7 | 27 | 012010101, 012010303, 012020201 |
+| 56566 | 0, 4, 6 | 18 | 01210303, 01230301 |
+| 55566 | 0, 3, 5 | 9 | 0120201 |
+| 56556 | 0, 3, 5 | 9 | 0120101, 0120201 |
+| 55555 | 0, 3 | 3 | none |
+
+For example, the first row is 0120x0y0z with x, y, z independently
+in {1,2,3}. The [finite checks](../MettapediaFourColor/LocalPortShort.lean)
+give direct fillings for 58 of the 66 entries. For the other eight
+they use 15 single-cut rules including intermediate words. Each rule
+lists a colour difference, one turn and the permitted outcomes. The
+kernel checks every possible return, each filling and the finite
+classification. [Reconstruction](../MettapediaFourColor/LocalPortDeploy.lean)
+retains one complete colouring throughout.
+
+### What the high vertices must supply
+
+An independent [path argument](../MettapediaFourColor/LocalPortThread.lean)
+works for **arbitrarily many pentagonal petals**. Select alternate
+seams, yielding one consecutive pair of unselected seams when the
+length is odd. Reserve the first and last petals at the wrap. Between
+selected seams each intervening pair of petals has the same list of
+at least two colours. Enter with a colour different from the one
+reserved for the exit. If the incoming colour belongs to the list,
+put it second. Otherwise choose the second colour to avoid the
+reservation and use a different list colour first. This keeps the
+reservation through the whole chain. For odd length reserve the
+colour needed on the last unpaired petal. The [ring proof](../MettapediaFourColor/LocalPortAllFive.lean)
+handles both parities without a single exterior switch.
+
+Consequently every high vertex spends at least one place on a
+neighbour other than a five. Let Q be the sum of degree minus six
+over the h vertices of degree at least seven. Euler gives 12 + Q
+fives. Each needs a high neighbour. Counting available places gives
 
 ```
-N <= 24 + 3Q + 7h + 4 floor((12 + Q - a) / 2)
-N + 2a <= 48 + 5Q + 7h <= 48 + 12Q.
+12 + Q <= sum over high vertices of (degree - 1) = Q + 5h
+h >= 3,    Q >= 3.
 ```
 
-With degrees five and six only, every five touches a five and N is at
-most 48. With one seven and all others five or six, N is at most 58.
-These are restrictions on a least counterexample in the full planar
-induction. A quotient can leave the five/six class, so the independent
-joint induction for that class still has its own residual.
+All sixes touch a five or a high vertex by the all-six wheel law.
+The closed stars of the high vertices contain at most Q + 7h vertices.
+Adding each five's star costs at most two more vertices, since it
+already shares the two ends of an edge and the two vertices opposite
+that edge. The resulting [bound](../MettapediaFourColor/LocalPortCharge.lean)
+on the dual vertex count is N <= 24 + 3Q + 7h.
+
+This rules out a reference least counterexample with only fives and
+sixes, or even with at most two high vertices. The induction ranges
+over all smaller planar maps. A quotient can leave the five/six
+class, so the separate induction confined to that class keeps its
+own residual. The general selection problem is open when the high
+vertices can meet all these requirements. No classical configuration
+or discharging rule is removed by these results.
