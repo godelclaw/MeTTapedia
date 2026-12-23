@@ -15,6 +15,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
 | [All minimum-dimensional separators](minimum) | Exactly the independent single-site marks, up to local shears and an affine output change |
+| [All nonzero vertical squares](curved) | Minimum derivative rank and a nonzero square at every site force the complete classification in any output dimension |
 | [Common derivative directions](normal) | At minimum derivative rank the vertical squares and specified mixed coefficients belong to every derivative image at sign centres |
 | [Distinct nonzero squares](twins) | At minimum derivative rank, pairwise distinct nonzero squares force independence and the exact classification |
 | [A test at the origin](anisotropic) | At minimum derivative rank, vanishing of the linear term on vertical directions alone forces the complete classification |

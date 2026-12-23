@@ -31,3 +31,7 @@ import Mettapedia.Combinatorics.WitnessRigidity.AnisotropicPairs
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.equivalence
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.criterion
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.ternary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.class_sum_of_closed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.detect_class_of_closed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.witness_of_chart
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.no_witness

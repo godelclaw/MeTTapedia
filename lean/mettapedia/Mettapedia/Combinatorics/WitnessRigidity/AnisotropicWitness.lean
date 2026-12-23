@@ -23,17 +23,21 @@ structure Witness (L : Word I →ₗ[F] Y) (B : Word I →ₗ[F] Word I →ₗ[F
   active : μ (A L B c k) ≠ 0
   only : ∀ l, l ≠ k → μ (A L B c l) = 0
 
-theorem witness (r : Regular B) (h : Chart d L B c i j e α β) :
+theorem witness_of_chart (h : Chart d L B c i j e α β) (nz : E B i i ≠ 0)
+    (closed : ∀ ⦃x⦄, signs x → ∀ ⦃k l⦄, Link (D L B x) k l →
+      E B k k = E B i i → E B l l = E B i i)
+    (charts : ∀ ⦃k l⦄, Link (D L B c) k l → E B k k = E B i i →
+      ∃ s u w, Chart d L B c k l s u w) :
     ∃ k μ, Witness L B c i j k μ := by
-  have n : E B i i ∉ VSpace L B c := fun x => r.nz i
+  have n : E B i i ∉ VSpace L B c := fun x => nz
     (Submodule.disjoint_def.mp (NormalSpace.disjoint h.test h.signs) _ h.member x)
   obtain ⟨f,v,nf,best⟩ := reduce (A L B c) _ n
-  obtain ⟨k,eq,hk⟩ := detect_class r h.test h.signs nf v
+  obtain ⟨k,eq,hk⟩ := detect_class_of_closed h.test h.signs closed nf v
   have z : D L B c k = 0 := by
     by_contra x
     have a : A L B c k ≠ 0 := fun t => hk (by rw [t,map_zero])
     obtain ⟨l,m⟩ := (h.test.pattern h.signs).match_of_both k x a
-    obtain ⟨s,u,w,q⟩ := chart r h.test h.signs m
+    obtain ⟨s,u,w,q⟩ := charts m eq
     have y : u (E B k k) = 0 := congrArg Prod.fst q.zero.1
     rw [eq] at y
     refine best u q.ker k q.x hk (fun t o => q.u t ?_ ?_) y
@@ -55,5 +59,10 @@ theorem witness (r : Regular B) (h : Chart d L B c i j e α β) :
   · simp [x,o,q]
   intro t w
   simp [u t w]
+
+theorem witness (r : Regular B) (h : Chart d L B c i j e α β) :
+    ∃ k μ, Witness L B c i j k μ :=
+  witness_of_chart h (r.nz i) (fun _ s _ _ l g => (r.same h.test s l).symm.trans g)
+    (fun _ _ l _ => chart r h.test h.signs l)
 
 end Mettapedia.Combinatorics.WitnessRigidity.Anisotropic

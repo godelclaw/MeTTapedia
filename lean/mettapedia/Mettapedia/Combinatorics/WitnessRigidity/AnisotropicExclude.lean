@@ -14,15 +14,19 @@ variable {I Y : Type*} [AddCommGroup Y] [Module F Y] [DecidableEq I]
 
 variable [Fintype I]
 
-theorem exclude (r : Regular B) (p : Test d L B) (s : signs c) (l : Link (D L B c) i j) :
-    False := by
-  obtain ⟨e,α,β,h⟩ := chart r p s l
-  obtain ⟨k,μ,g⟩ := witness r h
+theorem no_witness {k : I} (h : Chart d L B c i j e α β)
+    (g : Witness L B c i j k μ) : False := by
   apply impossible (β (E B i k)) (e*β (E B j k))
   intro y
   have t := activity y _ _ _ _ _ _ g.active (evaluate h g y 0) (evaluate h g y 1)
   simp only [zero_smul,add_zero,step_polar,one_mul] at t
   rwa [mul_comm e y,mul_assoc] at t
+
+theorem exclude (r : Regular B) (p : Test d L B) (s : signs c) (l : Link (D L B c) i j) :
+    False := by
+  obtain ⟨e,α,β,h⟩ := chart r p s l
+  obtain ⟨k,μ,g⟩ := witness r h
+  exact no_witness h g
 
 theorem independence (r : Regular B) (p : Test d L B) :
     LinearIndependent F (Chord.square B) := by
