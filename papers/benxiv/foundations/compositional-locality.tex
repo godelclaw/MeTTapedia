@@ -1540,6 +1540,119 @@ at either end detects 1,504 finishes. Allowing connected unions detects
 missing-side implications take 30,535 instructions together in
 \path{window_laws.py}. Lean supplies the geometry.
 
+\paragraph{Two intersections replace the search over sides.}
+Write $X_F,Y_F$ for the components of $x,y$ in $G\setminus F$, and
+likewise for $H$. For a fixed pair sharing just $xy$ on a pentagon,
+every allowed labelling has a remote face showing the four transitions
+if and only if
+\[
+ X_F\cap Y_H\ne\varnothing
+ \qquad\text{and}\qquad
+ X_H\cap Y_F\ne\varnothing .
+\]
+Indeed these are the only two contacts the first-entry argument used.
+Conversely suppose $X_F$ misses $Y_H$. For the first side take $X_F$.
+For the second, delete the vertices of $Y_H$ from $G$ and take everything
+still connected to $x$. This contains the entire first side. It is
+connected and contains whole cycles outside $H$, since none of those
+cycles can cross into $Y_H$. The label $10$ has disappeared everywhere.
+Exchanging $F,H$ proves the other case. If the ends are together in
+either complement, both intersections hold and no labelling separates
+them (\path{Cap.allWindows_iff}).
+
+A missing contact supplies a finish retaining $F$ and also a finish
+retaining $H$. For the second, interchange the matchings and reverse
+the mark in the disjoint-cycle argument. The new marks may differ.
+Consequently if $F$ has no finish, changing its partner while retaining
+$F$ cannot remove either contact at any pentagonal mark. This explains
+why the next operation changes the retained matching.
+
+\paragraph{One choice for many pieces.}\label{para:joint-partner}
+Fix a perfect matching $F$, a mark $xy$ and one partner $H$.
+A request is a subgraph whose edges must all be left out of the new
+partner. The pieces making requests may overlap.
+\begin{proposition}
+A single partner at $xy$ can meet all the requests if and only if
+every pair of requests can be met together. Include a request paired
+with itself. Where a complementary cycle avoids both marked ends,
+even two vertex-disjoint edges can defeat the individual tests.
+\end{proposition}
+\begin{proof}
+On $G\setminus F$ the marked components have forced decisions.
+On each remaining cycle there are two alternating choices.
+The edge $xy$ can never be spared. All other edges of $F$ are
+automatically spared. A request on a free cycle specifies which
+alternating choice to use. A conflict therefore has a witness of size
+one (a forbidden edge or a forced choice) or two (opposite demands on
+the same cycle). If the pair tests pass, make each required choice once,
+keeping the old choice on every untouched cycle. Their union with the
+fixed part is a single perfect matching sharing only $xy$ with $F$.
+The converse follows by using the same partner for each pair.
+
+For sharpness take four consecutive edges $ab,bc,cd,de$ on a free
+cycle. There are no triangles or quadrilaterals, so $ab$ and $de$
+are disjoint. They have opposite parity. Either can be spared alone
+and exactly one must be taken. When the marked ends are separate and
+there is no free cycle, the partner is unique.
+\end{proof}
+Lean proves \path{Partner.family_iff}, \path{Partner.clash_at} and
+\path{Partner.no_clash_iff}. The two phase lemmas of
+\path{contact_laws.py} check the Boolean conflict test on one cycle
+in Micromath. The graph interpretation and assembly are in Lean.
+
+\paragraph{A loop that keeps the two ends apart.}
+Find a circuit through $y$ outside $X_F$. Ask that the partner spare
+its edges. If the pair tests pass, the circuit uses both remaining
+edges at each of its vertices. The new $y$-component is trapped there,
+so we have removed a contact. Conversely a missing contact gives such
+a circuit by taking the new $y$-component itself. The test assumes
+no length bound (\path{Cap.isolate_pairs_iff}).
+
+Here is a way for geometry to supply the circuit. Suppose $xy$ lies on
+one pentagon and another, $yabcdy$, uses the two other edges at
+$y$. Suppose only that $b$ lies on a cycle of $G\setminus F$ containing
+neither marked end. If $x,y$ are already connected outside $F$ there
+is nothing to do. Otherwise $a,d$ lie on $Y_F$, so $ab$ must be in $F$.
+Then $bc$ lies on the free cycle and $cd$ must also be in $F$.
+\[
+   y \xrightarrow{\text{at }y} a
+    \xrightarrow{F} b
+    \xrightarrow{\text{choose phase}} c
+    \xrightarrow{F} d
+    \xrightarrow{\text{at }y} y
+\]
+Every partner spares $ya,ab,cd,dy$. Choose the phase on the free
+cycle to spare $bc$. This proves the claim without guessing a finishing
+partner (\path{Cap.Five.free_pentagon}).
+
+In the two-exchange example below with common edge $6$--$17$, first change
+partners at $10$--$27$ or $19$--$20$, respectively, for the two starts.
+Retain the new matching. The two applications use
+\[
+\begin{array}{c|c|c}
+ xy & y,a,b,c,d & \text{free vertex}\\ \hline
+ 7\text{--}6 &6,5,15,18,17&15\\
+ 22\text{--}24 &24,23,40,42,41&40
+\end{array}
+\]
+The walks to the new mark and the free-cycle membership checks use
+finite graph data. The dependency audit of \path{TwinCut.finish_by_corner}
+excludes the previous tables of finishing partners and paths.
+
+\paragraph{Computer checks and the remaining gap.}
+On the three examples, \path{circuit_selection.py} compares the two
+intersections with the full labelling test on all 6,041 unfinished
+pairs at pentagons. Exactly 3,683 pairs miss a contact. Another
+2,343 pairs allow both finishes despite having both contacts.
+For circuits of at most nine edges, 1,862 requests pass edge by edge
+and fail jointly, including 207 with all vertices except $y$ paired
+internally by $F$. Of the nine unfinished matchings admitting a mark but no
+one-exchange finish, seven admit a five-edge isolating circuit
+after one change of retained matching. The other two first admit
+one at nine edges. These minima concern this circuit test on the
+three examples. A proof that a suitable operation must be reachable
+on every remaining map is still missing.
+
 \paragraph{Checks of the choice of face.}
 On the two 52-vertex examples in \path{cap_return.py}, test every
 unfinished partner pair at a pentagon whose two sets of dots are cuts.

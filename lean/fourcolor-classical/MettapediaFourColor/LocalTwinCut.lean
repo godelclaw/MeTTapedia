@@ -167,7 +167,7 @@ theorem twoCycles (b : Side) : TwoCycles graph (field b) 6 17 := by
     have e : (graph \ field b).Adj i (slot i k) := ⟨⟨k,rfl⟩,fun h => off h.1.symm⟩
     exact (ih _ lt).imp (·.trans e.symm.reachable) (·.trans e.symm.reachable)
 
-private theorem paired (b : Side) (u : Row) :
+theorem paired (b : Side) (u : Row) :
     Partner graph (field b) (nextField b u) (first b u) (last b u) := by
   have legal : ∀ c v, Valid graph (other c v) := by unfold Valid graph; decide +kernel
   have atEdge : ∀ c v, initial c (first c v) = last c v := by decide +kernel

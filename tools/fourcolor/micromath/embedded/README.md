@@ -1759,6 +1759,39 @@ choice, verify the predicted finish by searching actual partners.
 Counts are program checks. Each pair counts once. An undetected pair
 can still have a successful exchange.
 
+Run `python3 -B circuit_selection.py` for the
+[intersection and circuit tests](circuit_selection.py). This includes
+all unfinished pairs at pentagons on the same three graphs, even when
+both sets of marks are cuts. Each of the two orientations is checked
+against all connected choices. Missing either intersection predicts a
+finish retaining either matching. Here are the pair counts.
+
+| Graph | Pairs | Missing contact | Both contacts and both finishes |
+| --- | ---: | ---: | ---: |
+| Upper | 2,175 | 1,441 | 734 |
+| Nonagon | 1,935 | 1,204 | 731 |
+| Twin cut | 1,931 | 1,038 | 878 |
+
+The unit for the next test is a retained matching, an oriented
+pentagonal mark and a simple circuit of length at most nine through
+the second end avoiding the first end's complementary component.
+For each such request, the phase test and the pair test agree with
+exhaustive search over whole partners. Of 1,862 requests possible
+one edge at a time but impossible together, 207 have the retained
+matching already pairing all circuit vertices except the second end
+along circuit edges. The three graphs contribute 98, 54 and 55 of
+these respectively. This is a finite control of the
+[shared partner law](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalCapJoint.lean).
+The existing phase and consistency proofs in [contact_laws.py](contact_laws.py)
+cover the two-piece Boolean test on one cycle. The arbitrary family
+theorem and graph interpretation are proved in Lean.
+
+Nine unfinished matchings in these graphs admit a partner but no
+one-exchange finish. After one partner change, retaining the new
+matching and allowing any pentagonal mark, the shortest isolating
+circuits have lengths five (seven starts) or nine (two starts).
+These are minima for that test, with no universal length bound inferred.
+
 [Three Micromath laws](window_laws.py) explain the last step of
 [the face argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalCapWindowFace.lean).
 Without diagonals, missing the top, left or right side makes a

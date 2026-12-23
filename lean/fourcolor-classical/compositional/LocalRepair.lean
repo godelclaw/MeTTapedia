@@ -30,7 +30,8 @@ import Lean.Util.CollectAxioms
 open Lean Elab Command
 open FourColor.Augment FourColor.Augment.Local
 
-def checkRepairRoots (title : String) (roots : List Name) : CommandElabM Unit := do
+def checkRepairRoots (title : String) (roots : List Name)
+    (exclude : List Name := []) : CommandElabM Unit := do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}
@@ -47,7 +48,8 @@ def checkRepairRoots (title : String) (roots : List Name) : CommandElabM Unit :=
         let plane := [`FourColor.Augment.Local.no_minimal_one,
           `FourColor.Augment.Local.fourColor_of_onePair, `FourColor.Augment.Local.drawing_of_onePair,
           `FourColor.Augment.Local.fourColor_of_residual, `FourColor.Augment.Local.drawing_of_residual]
-        if (!plane.contains root && Name.isPrefixOf `FourColor.Hypermap.MinimalCounterExample n) ||
+        if exclude.contains (privateToUserName n) ||
+          (!plane.contains root && Name.isPrefixOf `FourColor.Hypermap.MinimalCounterExample n) ||
           [`FourColor.fourColorTheorem, `FourColor.BasicFourColor, `FourColor.CompositionalComplete,
              `FourColor.Bulk, `FourColor.Discharge,
             `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,

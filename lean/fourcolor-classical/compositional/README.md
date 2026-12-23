@@ -346,6 +346,49 @@ The [control](../../../tools/fourcolor/micromath/embedded/cycle_window.py)
 independently checks the predicted finishes. The two-change example
 below has the required face even though the first exchange fails.
 
+### Two intersections and one partner
+
+The [exact test](../MettapediaFourColor/LocalCapIntersection.lean)
+eliminates the search over connected sides. Let X and Y denote the
+components at x and y, with a subscript for the matching removed.
+All allowed labellings show the four transitions on some remote face
+if and only if X_F meets Y_H and X_H meets Y_F.
+
+The two contacts supply the first-entry walks above. If X_F misses
+Y_H, keep X_F as the first side. Delete Y_H and take everything still
+connected to x as the second side. It contains the first side, so
+label 10 disappears. The other failure is symmetric. A missed contact
+allows a finish retaining **either** matching, possibly at different
+marks. If F has no one-exchange finish, varying H while retaining F
+cannot make the test succeed at any pentagonal mark.
+
+A [joint choice law](../MettapediaFourColor/LocalCapJoint.lean)
+applies once F and xy are fixed and a partner exists. Each piece
+names edges the partner must spare. For an arbitrary family of
+overlapping pieces a single partner exists exactly when every pair of
+pieces can be served together, including each piece with itself.
+A forbidden request on a marked cycle fails alone. Opposite choices
+on one free cycle fail in a pair. With no conflict, use the requested
+choice on each cycle, retaining the old choice elsewhere. The first
+and fourth edges along a free cycle show why checking single requests
+alone can fail even for vertex-disjoint edges.
+
+Apply this to a [circuit](../MettapediaFourColor/LocalCapCircuit.lean)
+through y avoiding X_F. If one partner spares the circuit, its two
+edges at each vertex exhaust the complement there. Hence the new
+Y-component misses X_F. Conversely every missing contact supplies
+such a circuit. For a pentagon y-a-b-c-d-y avoiding xy, it is enough
+that b lies outside both marked cycles. Edges ab and cd are forced
+into F, and sparing bc takes just one choice on its free cycle.
+
+The [two starts](../MettapediaFourColor/LocalTwinOpening.lean) on
+the 52-vertex sphere use this last rule after changing the retained
+matching. Lean checks the walks and components. The audit excludes
+the previous table of finishing partners and their detours. The
+[program checks](../../../tools/fourcolor/micromath/embedded/circuit_selection.py)
+compare the tests with actual partners. Universal supply of a
+successful change remains open.
+
 ## Why the choice of face matters
 
 There is a [52-vertex example](../MettapediaFourColor/LocalNonagonChoice.lean).

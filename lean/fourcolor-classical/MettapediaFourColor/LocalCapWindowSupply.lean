@@ -25,6 +25,24 @@ def Window (d : G.Dart) (S T : V → Prop) :=
   ∃ f, f ≠ face D d ∧ f ≠ face D d.symm ∧ SquareOn D S T f
 
 include sphere in
+theorem oriented_of_touch {x y : V} (g : Geometry G) (p : Partner G F H x y)
+    (ends : (d.fst = x ∧ d.snd = y) ∨ (d.fst = y ∧ d.snd = x))
+    (len : ShortFaces.size D.toRotationSystem (face D d) = 5)
+    (a : ∃ i, (G \ F).Reachable x i ∧ (G \ H).Reachable y i)
+    (b : ∃ i, (G \ H).Reachable x i ∧ (G \ F).Reachable y i)
+    (s : Side G F x y S) (t : Side G H x y T) :
+    Window D d S T := by
+  obtain ⟨f,r,w⟩ := first_entry_of_touch D sphere g p a s t (face D d.symm)
+  by_cases l : f = face D d
+  · subst f
+    obtain ⟨h,u,z⟩ := first_entry_of_touch D sphere g p.symm b t s (face D d.symm)
+    have v : h ≠ face D d := by
+      rintro rfl
+      exact (third D p s t len ends w).2 (third D p.symm t s len ends z).1
+    exact ⟨h,v,u,(square_on D p.symm ends t s v u z).swap D⟩
+  exact ⟨f,l,r,square_on D p ends s t l r w⟩
+
+include sphere in
 theorem oriented {x y : V} (g : Geometry G) (p : Partner G F H x y)
     (ends : (d.fst = x ∧ d.snd = y) ∨ (d.fst = y ∧ d.snd = x))
     (len : ShortFaces.size D.toRotationSystem (face D d) = 5)
@@ -35,15 +53,7 @@ theorem oriented {x y : V} (g : Geometry G) (p : Partner G F H x y)
     rcases ends with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
     · exact facial_five D d len
     exact (facial_five D d len).rev
-  obtain ⟨f,r,w⟩ := first_entry D sphere g p five a s t (face D d.symm)
-  by_cases l : f = face D d
-  · subst f
-    obtain ⟨h,u,z⟩ := first_entry D sphere g p.symm five b t s (face D d.symm)
-    have v : h ≠ face D d := by
-      rintro rfl
-      exact (third D p s t len ends w).2 (third D p.symm t s len ends z).1
-    exact ⟨h,v,u,(square_on D p.symm ends t s v u z).swap D⟩
-  exact ⟨f,l,r,square_on D p ends s t l r w⟩
+  exact oriented_of_touch D sphere g p ends len (five.touch g p a) (five.touch g p.symm b) s t
 
 include sphere in
 theorem window (g : Geometry G) (p : Partner G F H d.fst d.snd)

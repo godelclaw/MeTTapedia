@@ -65,12 +65,12 @@ variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (D : Data G)
 include sphere in
 /-- Follow the y-cycle of the second matching to its first entry into
 S. This edge has a detour via the initial mark and the inside of S. -/
-theorem first_entry (g : Geometry G) (p : Partner G F H x y)
-    (five : Five G x y) (no : ¬Success G F)
+theorem first_entry_of_touch (g : Geometry G) (p : Partner G F H x y)
+    (hit : ∃ i, (G \ F).Reachable x i ∧ (G \ H).Reachable y i)
     (s : Side G F x y S) (t : Side G H x y T)
     (omitFace : OrbitFace D.toRotationSystem) :
     ∃ f, f ≠ omitFace ∧ ¬bitOn D (band G S T) f := by
-  obtain ⟨z,u,v⟩ := five.touch g p no
+  obtain ⟨z,u,v⟩ := hit
   by_contra! h
   let A := G \ band G S T
   have within : inside G S ≤ A := fun _ _ e =>
@@ -95,6 +95,14 @@ theorem first_entry (g : Geometry G) (p : Partner G F H x y)
   induction u with
   | refl => exact s.start
   | tail _ e ih => exact (s.holds e).mp ih
+
+include sphere in
+theorem first_entry (g : Geometry G) (p : Partner G F H x y)
+    (five : Five G x y) (no : ¬Success G F)
+    (s : Side G F x y S) (t : Side G H x y T)
+    (omitFace : OrbitFace D.toRotationSystem) :
+    ∃ f, f ≠ omitFace ∧ ¬bitOn D (band G S T) f :=
+  first_entry_of_touch D sphere g p (five.touch g p no) s t omitFace
 
 end
 end FourColor.Augment.Local.Cap

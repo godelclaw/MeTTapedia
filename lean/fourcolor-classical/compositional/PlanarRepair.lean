@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalCapWindowSupply
+import MettapediaFourColor.LocalTwinOpening
 import MinimalRepair
 import MettapediaFourColor.AugmentAudit
 import MettapediaFourColor.LocalAudit
@@ -66,3 +66,19 @@ run_cmd do
      ``Cap.square_on, ``Cap.oriented, ``Cap.window, ``Cap.reverse_window,
      ``Cap.cycles, ``Cap.improve_of_no_window,
      ``Cap.windowed_twelve, ``TwinCut.actual_window]
+
+run_cmd do
+  checkRepairRoots "Intersections and circuit selection"
+    [``Cap.first_entry_of_touch, ``Cap.oriented_of_touch,
+     ``Cap.Side.closed, ``Cap.Side.sub_largest, ``Cap.Side.largest, ``Cap.nested_of_miss,
+     ``Cap.touch_iff_no_nesting, ``Cap.SquareOn.not_nested,
+     ``Cap.AllWindows.crossed, ``Cap.allWindows_iff, ``Cap.Five.crossed_of_failure,
+     ``Cap.Five.both_finish, ``Cap.finish_of_missing_window,
+     ``Cap.Encloses.traps, ``Cap.isolate_iff, ``Cap.Five.circuit_finish,
+     ``Cap.Five.free_pentagon, ``Cap.Opening.finish, ``Cap.corner_forced, ``Cap.Opening.gain,
+     ``Partner.joint_iff, ``Partner.family_iff, ``Partner.clash_at, ``Partner.no_clash_iff,
+     ``Cap.Opening.clash, ``Cap.isolate_pairs_iff, ``Cap.Five.gain_of_pairs,
+     ``TwinCut.separate_choices_fail, ``TwinCut.left_open, ``TwinCut.right_open, ``TwinCut.openings,
+     ``TwinCut.finish_by_corner, ``TwinCut.colour_by_corner]
+    [`FourColor.Augment.Local.TwinCut.finishCode, `FourColor.Augment.Local.TwinCut.walkCode,
+     ``TwinCut.finish_after_change, ``TwinCut.colourable, ``TwinCut.exact_two]
