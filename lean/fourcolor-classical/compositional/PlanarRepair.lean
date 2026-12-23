@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortSharedEnd
 import MettapediaFourColor.LocalPortPentagonSites
 import MettapediaFourColor.LocalPortOctagon
 import MettapediaFourColor.LocalPortNonagon
@@ -254,6 +255,26 @@ run_cmd do
      ``PlanarCuts.reverse, ``PlanarCuts.oriented, ``Insertion.oriented, ``PlanarCuts.crossing_forced,
      ``PlanarCuts.omit_four, ``Nine.reach, ``Nine.project, ``PlanarCuts.alternative,
      ``Port.Dual.Cycle.second_opening, ``Port.Dual.Cycle.nine_iff]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+
+open Port.Dual in
+run_cmd do
+  checkRepairRoots "Simultaneous pentagon fillings and actual opening counts"
+    [``Ten.rule, ``Ten.filling, ``Ten.injective, ``Ten.read, ``Ten.pulse,
+     ``PlanarCuts.Pentagon.shield, ``PlanarCuts.Pentagon.confined,
+     ``PlanarCuts.Pentagon.footprint, ``PlanarCuts.Pentagon.tick_twice,
+     ``PlanarCuts.Pentagon.effect, ``PlanarCuts.Pentagon.advance,
+     ``PlanarCuts.Pentagon.replay, ``PlanarCuts.Pentagon.refill, ``PlanarCuts.Pentagon.uniform,
+     ``PlanarCuts.Windows.frame, ``PlanarCuts.Windows.change_one, ``PlanarCuts.Windows.program,
+     ``PlanarCuts.Windows.realize, ``PlanarCuts.Windows.uniform, ``PlanarCuts.Windows.decoded,
+     ``PlanarCuts.Windows.tally, ``PlanarCuts.Windows.size, ``PlanarCuts.Windows.positive,
+     ``PlanarCuts.Windows.test, ``PlanarCuts.Windows.first, ``PlanarCuts.Windows.both,
+     ``Port.Dual.Cycle.ready_iff, ``Port.Dual.Cycle.eight_pair, ``Port.Dual.Cycle.nine_pair,
+     ``Port.Dual.Cycle.eight_count, ``Port.Dual.Cycle.eight_joint,
+     ``Port.Dual.Cycle.nine_count, ``Port.Dual.Cycle.eight_choice]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]

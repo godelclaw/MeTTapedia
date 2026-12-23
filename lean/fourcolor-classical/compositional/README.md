@@ -1793,3 +1793,61 @@ No independent choices of exterior colourings are made.
 These results describe where a defect can travel. To finish one
 still needs a class that omits a colour on the entire rim, or a
 different reduction. The virtual edges alone give no smaller map.
+
+## Filling many pentagons in one exterior
+
+Consider one virtual pentagon. Protect its two ends and all rim
+positions on the arc from the last end back to the first, outside
+the other three selected sites. Name the end colours 0 and 1. There
+are [ten possible words](../MettapediaFourColor/LocalPortTen.lean).
+The following five moves, then the same moves with 2 and 3
+interchanged, visit all ten. The interval ends are zero-based.
+
+    word      ends    exchange strictly between the ends
+    01231     0,3     1 and 2
+    02131     1,3     0 and 1
+    02031     1,4     0 and 3
+    02301     2,4     0 and 2
+    02321     0,2     1 and 2
+    01321
+
+**Why one component suffices.** The two interval ends have singleton
+colours on the pentagon. They must be linked by their two colours
+or flipping one component would erase a colour. The inner site or
+sites use the complementary pair. When there are two, their forced
+edge puts them in one component. This component cannot meet any
+protected site or selected site outside the interval by
+[noncrossing](../MettapediaFourColor/LocalPortShield.lean).
+Flip it. The selected readings advance by one step, even when
+the five sites have gaps. Other interior colours can change.
+
+**Why the counts multiply.** For a given step the root and colour
+difference are prescribed. Applying that very operation twice is
+the identity. The step therefore injects the set of whole reachable
+colourings with one reading into the set with the next reading,
+with the protected readings fixed. Ten injections around a cycle
+give [equal counts](../MettapediaFourColor/LocalPortRefill.lean)
+by finiteness. Only the readings need to return after ten steps.
+
+Now take any finite collection of these windows, each protecting all
+selected sites of the others. Shared ends are allowed. Prescribe
+a legal word at each window, retaining the initial end colours.
+[Fill one window at a time](../MettapediaFourColor/LocalPortWindows.lean).
+Every prescription is realized in the same exterior class. With the
+jointly protected readings fixed, the number of complete named
+colourings is [a positive multiple](../MettapediaFourColor/LocalPortWindowCount.lean)
+of `10^m` for `m` windows. Each vector of words has equal weight.
+This is a statement about joint witnesses, independent of how many
+sequences lead to a witness.
+
+**Two applications.** In the confined eight- and nine-site cases
+above the two windows cover the rim. A centre can be inserted at
+opening 0 exactly when its colour occurs just once in each window.
+Six of the ten words pass at a specified end. Thus 36 of every
+100 colourings with the protected readings fixed
+[admit that opening](../MettapediaFourColor/LocalPortSharedEnd.lean).
+On the octagon two words per window pass at both ends, so four of
+every 100 admit both choices, 0 and 4, using the very same exterior.
+These give alternative four-port fields. The counts supply choices
+inside the class, while an extension with no opening remains excluded
+by the four colours on either pentagon.
