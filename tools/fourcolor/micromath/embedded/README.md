@@ -1919,3 +1919,57 @@ challenge  a6e4ad2dc59e641cc0070fd48970cf410cefc241b7b3f8766890fbfb5791e74b
 direct     3b09e6424edd79c3649ac085b22e930084aa040595254b08645ecf65a73272bc
 shared     11f73b5d61d2bba42da136fa37cec56227b15af4b58882046b833d5b9b446ac5
 ```
+
+### Two exchanges generate the ten fillings
+
+```sh
+python3 -B pentagon_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[The disk proof](../../../../lean/fourcolor-classical/compositional/README.md#filling-many-pentagons-in-one-exterior)
+uses two kinds of interval. Read cyclically from the left bound.
+Call the bounding colours X and Y, the first interior colour Z and
+the fourth colour W. The two changes are
+
+    X Z Y Z W   ->   X W Y Z W
+    X Z W Y Z   ->   X W Z Y Z
+
+The difference X + Y interchanges Z with W. A single component
+can implement each change because of the singleton bounds. In
+[the Boolean proof](pentagon_laws.py) the ten inputs are the bits
+of four arbitrary Klein colours and a proposed difference. Each
+of the ten implications assumes that the palette is injective and
+the difference equals the sum at the bounds. It checks uniqueness
+of the bounds, the interior run and the next five readings. The
+readback checks every constraint on all 1,024 inputs and checks the
+list of words against the proper surjective words with ends 0 and 1.
+The latter list check is external to Micromath. Lean proves
+[exhaustion](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortTen.lean),
+the component geometry and the equal counts on complete witnesses.
+
+[Reindexing](reindex.py) lets a later circuit use a proof on a
+different tuple of wires. Pack the new inputs in two trees. Prove
+each old projection reads the requested wire, carry the equations
+for the gates to the new inputs, and apply the original theorem.
+All of this lowers from Dedukti to ordinary Micromath instructions.
+The shared stream uses the first two producers unchanged and
+derives eight further applications. It spends 2,518 instructions
+on the substitutions and final join.
+
+| Proof | Instructions | Bytes | Compressed bytes | Median stock check |
+| --- | ---: | ---: | ---: | ---: |
+| Ten separate producers | 447,530 | 4,423,121 | 3,160,056 | 23.84 ms |
+| Two producers and eight applications | 93,124 | 887,823 | 658,847 | 5.28 ms |
+
+Both versions use the identical challenge, ten reserved module
+slots, `zstd -3 -T1` and five warm checks including process startup.
+This saves 79.19% of the instructions on this local statement.
+Both checkers reject the target missing the difference condition
+and a proof with a wrong projection. Dedukti rejects a repeated
+branch and a use of the wrong interval length.
+
+```text
+challenge  f2368c4653f38f6f6a605287acd5727bfaca3d1ea9b749ab61e17b22b157e45b
+direct     b12b338a4a9cb21941c2f8ac06ab844edd8cf05a855a692a5adabc336ea1b513
+shared     5beaab919086ba9a4ab199b9bf67de6922a639fd551fd398a8ef927d4f08f3c7
+```
