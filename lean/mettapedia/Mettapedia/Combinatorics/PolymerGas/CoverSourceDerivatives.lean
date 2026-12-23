@@ -1,6 +1,8 @@
+import Mettapedia.Analysis.TaylorMajorant
 import Mettapedia.Combinatorics.PolymerGas.CoverSource
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.ContDiff.Comp
+import Mathlib.Probability.Distributions.Poisson.PoissonLimitThm
 
 /-!
 # Real source derivatives of regular log coefficients
@@ -8,12 +10,16 @@ import Mathlib.Analysis.Calculus.ContDiff.Comp
 A mixed difference quotient is an ordinary directional tensor evaluated
 at a nearby point. This relates weighted finite switches to derivatives
 of the logarithm on real neighborhoods.
+
+Increasing the number of switches while keeping only subsets up to a
+fixed degree gives factorial weights for the operator norms of the
+derivatives. The number of switches may exceed the degree of smoothness.
 -/
 
 noncomputable section
 set_option autoImplicit false
 
-open Filter Finset Topology
+open Filter Finset Topology Mettapedia.Analysis
 open scoped Classical
 
 namespace Mettapedia.Combinatorics.PolymerGas
@@ -59,7 +65,6 @@ theorem coefficient_deriv {f : ℝ → Finset K → ℝ} {a : Finset K → ℝ} 
     have hs := mem_powerset.mp hu.2
     exact ih U.val (Finset.ssubset_iff_subset_ne.mpr ⟨hs,hu.1⟩) fun S hS => h S (hS.trans hs)
 
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Values at the vertices of a parallelepiped, allowing repeated
@@ -86,7 +91,6 @@ theorem corners_deriv (v : K → E) (f : E → ℝ) (x : E) (h : ℝ) (T : Finse
     simpa using (((hasDerivAt_id' s).smul_const u).const_add x).add_const
       (h • ∑ i ∈ S, v i)
   exact (hf S hS).hasFDerivAt.comp_hasDerivAt s hd
-
 
 private theorem intermediate (v : K → E) (f : E → ℝ) (T : Finset K)
     {i : K} (hi : i ∉ T) (x : E) {h : ℝ} (hh : 0 < h)
@@ -141,7 +145,6 @@ private theorem moving_interval [Fintype K] (v : K → E) (u : E)
   apply (dist_triangle _ (y a + h a • ∑ j ∈ S, v j) _).trans
   rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.1, add_comm]
   exact add_le_add_right (mul_le_mul_of_nonneg_right ht.2 (norm_nonneg _)) _
-
 
 /-- The base point may move with the difference length. In particular
 this argument does not require a bound on a derivative of order n+1. -/
@@ -200,8 +203,6 @@ theorem tendsto_coefficient [Fintype K] (v : K → E) {f : E → ℝ} {n : ℕ}
     unfold T
     field_simp
 
-
-
 def radius (K : Type*) [DecidableEq K] (h : ℝ) : UnionWeight K where
   toFun S := (max 1 h⁻¹)^S.card
   one_le _ := one_le_pow₀ (le_max_left _ _)
@@ -229,6 +230,20 @@ theorem tendsto_weighted (v : K → E) {f : E → ℝ} {n : ℕ} (m : Fin n → 
     card_univ, Fintype.card_fin, max_eq_right (one_le_inv₀ hpos |>.mpr hone.le), inv_pow,
     div_eq_mul_inv, mul_comm]
 
+private def enumeration (S : Finset K) (j : Fin S.card) := (S.equivFin.symm j).val
+
+omit [Fintype K] [DecidableEq K] in
+private lemma enumeration_injective (S : Finset K) : Function.Injective (enumeration S) :=
+  Subtype.val_injective.comp S.equivFin.symm.injective
+
+omit [Fintype K] in
+private lemma image_enumeration (S : Finset K) : univ.image (enumeration S) = S := by
+  ext i
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨j,_,rfl⟩ := mem_image.mp h
+    exact (S.equivFin.symm j).2
+  exact mem_image.mpr ⟨S.equivFin ⟨i,h⟩, mem_univ _, by simp [enumeration]⟩
+
 /-- Sum over all sublists of the given directions including the empty
 list. The order used to enumerate each sublist is immaterial for smooth
 functions. -/
@@ -243,16 +258,9 @@ theorem tendsto_sourceNorm (v : K → E) {f : E → ℝ}
   unfold sourceNorm jetMass
   apply tendsto_finsetSum
   intro S _
-  let m (j : Fin S.card) := (S.equivFin.symm j).val
-  have hm : Function.Injective m := Subtype.val_injective.comp S.equivFin.symm.injective
-  have hi : univ.image m = S := by
-    ext i
-    refine ⟨fun h => ?_, fun h => ?_⟩
-    · obtain ⟨j,_,rfl⟩ := mem_image.mp h
-      exact (S.equivFin.symm j).2
-    exact mem_image.mpr ⟨S.equivFin ⟨i,h⟩, mem_univ _, by simp [m]⟩
-  have hh := tendsto_weighted v m hm (hf.of_le (by exact_mod_cast S.card_le_univ))
-  rw [hi] at hh
+  have hh := tendsto_weighted v _ (enumeration_injective S)
+    (hf.of_le (by exact_mod_cast S.card_le_univ))
+  rw [image_enumeration] at hh
   exact hh
 
 omit [DecidableEq K] in
@@ -270,7 +278,6 @@ theorem jetMass_le {v : K → E} {C : ℝ} {f : E → ℝ} (hv : ∀ j, ‖v j�
   · simp [Fintype.card_finset]
 
 end SubsetExpansion
-
 
 open SubsetExpansion
 
@@ -336,7 +343,6 @@ theorem regularLog_jetMass (W : UnionWeight V) {a ρ : V → ℝ} {δ : ℝ}
   filter_upwards [hh] with h ht
   exact (he _ _ ht).2 S
 
-
 theorem iterated_le_jetMass {f : E → ℝ} (hf : ContDiffAt ℝ n f x) (v : Fin n → E) :
     |iteratedFDeriv ℝ n f x v| ≤ jetMass v f x := by
   have hh := tendsto_weighted v id Function.injective_id hf
@@ -396,5 +402,288 @@ theorem regularLog_derivatives (W : UnionWeight V) {a ρ C : V → ℝ} {δ : �
   intro v hv
   obtain ⟨hs,hj⟩ := h k hk v hv
   exact (iterated_le_jetMass hs v).trans hj
+
+namespace SubsetExpansion
+
+/-- Entries above order n need no interpretation as derivatives. -/
+def truncate (n : ℕ) (f : Finset K → ℝ) :=
+  zeta (fun T => if T.card ≤ n then coefficient f T else 0)
+
+omit [Fintype K] in
+lemma truncate_eq {f : Finset K → ℝ} {S : Finset K} (h : S.card ≤ n) :
+    truncate n f S = f S := by
+  refine Eq.trans ?_ (zeta_coefficient f S)
+  exact sum_congr rfl fun _ ht => ite_eq_left ((card_le_card (mem_powerset.mp ht)).trans h)
+
+def localBudget (n : ℕ) (r : ℝ) (M : ℕ → ℝ) (T : Finset K) :=
+  if T.card ≤ n then r^T.card * M T.card else 0
+
+def switchCost (N n : ℕ) (r : ℝ) (M : ℕ → ℝ) :=
+  ∑ k ∈ range (n+1), (N.choose k : ℝ) * (r/N)^k * M k
+
+lemma zeta_budget {N : ℕ} (hN : n ≤ N) (r : ℝ) (M : ℕ → ℝ) :
+    zeta (localBudget n (r/N) M) (univ : Finset (Fin N)) = switchCost N n r M := by
+  unfold zeta localBudget switchCost
+  rw [sum_powerset, card_univ, Fintype.card_fin]
+  symm
+  have he (k : ℕ) :
+      ∑ S ∈ powersetCard k (univ : Finset (Fin N)),
+        (if S.card ≤ n then (r/N)^S.card * M S.card else 0) =
+      if k ≤ n then (N.choose k : ℝ) * (r/N)^k * M k else 0 := by
+    have hu := sum_powersetCard k (univ : Finset (Fin N))
+      (fun z => if z ≤ n then (r/N)^z * M z else 0)
+    simpa [nsmul_eq_mul, mul_ite, mul_assoc] using hu
+  simp_rw [he]
+  rw [← sum_filter]
+  congr 1
+  ext i
+  simp [mem_range]
+  omega
+
+lemma switchCost_limit (n : ℕ) (r : ℝ) (M : ℕ → ℝ) :
+    Tendsto (fun N => switchCost N n r M) atTop (𝓝 (taylorCost n r M)) := by
+  have hh : Tendsto (fun N : ℕ => (N:ℝ) * (r / N)) atTop (𝓝 r) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with N hN
+    exact (mul_div_cancel₀ _ (by positivity)).symm
+  exact tendsto_finsetSum _ fun k _ =>
+    (ProbabilityTheory.tendsto_choose_mul_pow_atTop k (p := fun N => r / N) hh).mul_const _
+
+lemma tendsto_dilated (v : K → E) {f : E → ℝ} {r : ℝ} (hr : 0 < r)
+    (m : Fin n → K) (hm : Function.Injective m) (hf : ContDiffAt ℝ n f x) :
+    Tendsto (fun h => radius K h (univ.image m) *
+      |coefficient (corners v f x (h*r)) (univ.image m)|) (𝓝[>] (0:ℝ))
+      (𝓝 (r^n * |iteratedFDeriv ℝ n f x (v ∘ m)|)) := by
+  have hu := tendsto_weighted (fun i => r • v i) m hm hf
+  have hc (h) : corners (fun i => r • v i) f x h = corners v f x (h*r) := by
+    funext S
+    rw [corners, corners, ← smul_sum, mul_smul]
+  have he : (fun i => r • v i) ∘ m = (fun j => r • (v ∘ m) j) := rfl
+  simpa only [hc, he, ContinuousMultilinearMap.map_smul_univ, prod_const,
+    card_univ, Fintype.card_fin, smul_eq_mul, abs_mul, abs_pow, abs_of_pos hr] using hu
+
+private lemma tendsto_on (v : K → E) {f : E → ℝ} {r : ℝ} (hr : 0 < r)
+    (S : Finset K) (hf : ContDiffAt ℝ S.card f x) :
+    Tendsto (fun h => radius K h S * |coefficient (corners v f x (h*r)) S|)
+      (𝓝[>] (0:ℝ)) (𝓝 (r^S.card * |iteratedFDeriv ℝ S.card f x (v ∘ enumeration S)|)) := by
+  have he := tendsto_dilated v hr _ (enumeration_injective S) hf
+  rw [image_enumeration] at he
+  exact he
+
+private theorem truncate_majorizes {v : K → E} {f : E → ℝ} {M : ℕ → ℝ} {r : ℝ}
+    (hr : 0 < r) (hv : ∀ i, ‖v i‖ ≤ 1) (hf : ContDiffAt ℝ n f x)
+    (hM : ∀ k : ℕ, k ≤ n → ‖iteratedFDeriv ℝ k f x‖ < M k) :
+    ∀ᶠ h : ℝ in 𝓝[>] 0, Majorizes (radius K h)
+      (truncate n (corners v f x (h*r))) (zeta (localBudget n r M)) := by
+  apply eventually_all.mpr
+  intro S
+  by_cases hs : S.card ≤ n
+  · have hh := tendsto_on v hr S (hf.of_le (by exact_mod_cast hs))
+    have hb : |iteratedFDeriv ℝ S.card f x (v ∘ enumeration S)| < M S.card := by
+      rw [← Real.norm_eq_abs]
+      refine lt_of_le_of_lt ((iteratedFDeriv ℝ S.card f x).le_opNorm _) ?_
+      refine lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) ?_) (hM _ hs)
+      exact prod_le_one (fun _ _ => norm_nonneg _) (fun _ _ => hv _)
+    filter_upwards [hh.eventually
+      (gt_mem_nhds (mul_lt_mul_of_pos_left hb (pow_pos hr S.card)))] with h ht
+    simpa only [truncate, coefficient_zeta, localBudget, hs, ite_true] using ht.le
+  · exact Eventually.of_forall fun h => by simp [truncate, coefficient_zeta, localBudget, hs]
+
+private theorem budget_of_switches {g : Finset K → ℝ} {f : E → ℝ} {r : ℝ}
+    (hr : 0 < r) (hf : ContDiffAt ℝ n f x)
+    (hg : ∀ v : K → E, (∀ i, ‖v i‖ ≤ 1) → ∀ᶠ h : ℝ in 𝓝[>] 0, ∀ S : Finset K,
+      S.card ≤ n → radius K h S * |coefficient (corners v f x (h*r)) S| ≤ coefficient g S)
+    (h0 : ∀ S, 0 ≤ coefficient g S) (S : Finset K) :
+    localBudget n r (fun k => ‖iteratedFDeriv ℝ k f x‖) S ≤ coefficient g S := by
+  unfold localBudget
+  split_ifs with hs
+  · rw [← le_div_iff₀' (pow_pos hr _)]
+    refine multilinear_unit (div_nonneg (h0 _) (by positivity)) fun u hu => ?_
+    let v := fun i : K => if h : i ∈ S then u (S.equivFin ⟨i,h⟩) else 0
+    have hv (i) : ‖v i‖ ≤ 1 := by
+      unfold v
+      split_ifs
+      · exact hu _
+      · simp
+    have he : v ∘ enumeration S = u := by
+      funext j
+      simp [v, enumeration, (S.equivFin.symm j).property]
+    rw [le_div_iff₀' (pow_pos hr _), ← he]
+    exact le_of_tendsto (tendsto_on v hr S (hf.of_le (by exact_mod_cast hs)))
+      ((hg v hv).mono fun _ ht => ht S hs)
+  exact h0 S
+
+omit [DecidableEq V] in
+/-- A common comparison for all input switches bounds the full
+factorially weighted sum of operator norms. The comparison can be
+chosen separately for each switch count. -/
+theorem taylorCost_of_envelope {R C : ℝ} {M : V → ℕ → ℝ} {ρ : V → ℝ}
+    (Φ : (V → ℝ) → ℝ) (hR : 0 < R)
+    (hf : ∀ i, ContDiffAt ℝ n (f i) x)
+    (hs : ContDiffAt ℝ n (fun y => Φ (fun i => f i y)) x)
+    (hM : ∀ i, ∀ k : ℕ, k ≤ n → ‖iteratedFDeriv ℝ k (f i) x‖ < M i k)
+    (hρ : ∀ i, taylorCost n R (M i) < ρ i)
+    (hmap : ∀ (N : ℕ) (r : V → Finset (Fin N) → ℝ),
+      (∀ i T, 0 ≤ coefficient (r i) T) → (∀ i, r i univ ≤ ρ i) →
+      ∃ g : Finset (Fin N) → ℝ, g univ ≤ C ∧
+        ∀ (w : UnionWeight (Fin N)) (a : V → Finset (Fin N) → ℝ),
+        (∀ i, Majorizes w (a i) (r i)) → Majorizes w (fun T => Φ (fun i => a i T)) g) :
+    taylorCost n R (fun k => ‖iteratedFDeriv ℝ k (fun y => Φ (fun i => f i y)) x‖) ≤ C := by
+  refine le_of_tendsto (switchCost_limit _ _ _) ?_
+  have hlarge : ∀ᶠ N in atTop, ∀ i, switchCost N n R (M i) < ρ i :=
+    eventually_all.mpr fun i => (switchCost_limit _ _ _).eventually (gt_mem_nhds (hρ i))
+  filter_upwards [hlarge, eventually_ge_atTop n, eventually_gt_atTop 0] with N hN hnn hp
+  let L : ℝ := R / N
+  have hL : 0 < L := by unfold L; positivity
+  let r (i : V) := zeta (localBudget n L (M i) (K := Fin N))
+  have hr (i T) : 0 ≤ coefficient (r i) T := by
+    unfold r
+    rw [coefficient_zeta, localBudget]
+    split_ifs with h
+    · exact mul_nonneg (by positivity) ((norm_nonneg _).trans (hM _ _ h).le)
+    exact le_rfl
+  have hle (i) : r i univ ≤ ρ i :=
+    (zeta_budget hnn R _).le.trans (hN i).le
+  obtain ⟨g,hg,hmajor⟩ := hmap N r hr hle
+  have hupper (v : Fin N → E) (hv : ∀ j, ‖v j‖ ≤ 1) :
+      ∀ᶠ h : ℝ in 𝓝[>] 0, Majorizes (radius (Fin N) h)
+        (fun T => Φ (fun i => truncate n (corners v (f i) x (h*L)) T)) g := by
+    have hu := eventually_all.mpr fun i => truncate_majorizes hL hv (hf i) (hM i)
+    exact hu.mono fun h hh => hmajor _ _ hh
+  have hg0 : ∀ S, 0 ≤ coefficient g S := (hupper 0 (by simp)).exists.choose_spec.nonneg
+  rw [← zeta_budget hnn]
+  refine le_trans ?_ hg
+  rw [← zeta_coefficient g univ]
+  apply sum_le_sum
+  intro T _
+  refine budget_of_switches hL hs ?_ hg0 T
+  intro v hv
+  filter_upwards [hupper v hv] with h hh
+  intro S hs'
+  have he : coefficient (fun T => Φ (fun i => truncate n (corners v (f i) x (h*L)) T)) S =
+      coefficient (corners v (fun y => Φ (fun i => f i y)) x (h*L)) S := by
+    apply coefficient_eq_of_subset
+    intro U hu
+    simp only [truncate_eq ((card_le_card hu).trans hs'), corners]
+  exact he ▸ hh S
+
+
+end SubsetExpansion
+
+/-- Kotecký–Preiss control of the signed regular logarithm in the real
+Taylor norm. No extra source radius or derivative is used. -/
+theorem regularLog_taylorSize {R : ℝ} {a ρ : V → ℝ} (hR : 0 < R)
+    (hf : ∀ i, ContDiffAt ℝ n (f i) x) (hb : ∀ i, taylorSize n R (f i) x ≤ ρ i)
+    (hkp : KoteckyPreissCondition (plaquetteGraph supp) (fun i => ((-ρ i : ℝ) : ℂ)) a)
+    (S : Finset V) :
+    ContDiffAt ℝ n (fun y => regularLog supp (fun i => f i y) S) x ∧
+    taylorSize n R (fun y => regularLog supp (fun i => f i y) S) x ≤
+      |regularLog supp (-ρ) S| := by
+  obtain ⟨c,hc⟩ := hkp.dobrushin_nhds
+  have hpos := partitionFunction_pos_of_dobrushin hc.self_of_nhds
+  have ha (i) : |f i x| ≤ ρ i := by
+    rw [← Real.norm_eq_abs]
+    exact (value_le_taylorSize hR.le _ _ _).trans (hb i)
+  have hs := smooth_regularLog supp hf
+    (partitionFunction_pos_of_dobrushin (hc.self_of_nhds.mono_activity fun i => by
+      simpa only [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg
+        ((abs_nonneg _).trans (ha i))] using ha i)) S
+  refine ⟨hs, ?_⟩
+  let d := taylorCost n R (fun _ => 1) + 1
+  let r (t : ℝ) (i : V) := ρ i + t * d
+  have hr : Tendsto (fun t => fun i => ((-r t i : ℝ) : ℂ)) (𝓝[>] 0)
+      (𝓝 (fun i => ((-ρ i : ℝ) : ℂ))) := by
+    have hu : Continuous (fun t => fun i => ((-r t i : ℝ) : ℂ)) := by unfold r; fun_prop
+    simpa [r] using hu.continuousWithinAt (x := 0) (s := Set.Ioi 0) |>.tendsto
+  have hg : Tendsto (fun t => |regularLog supp (-(r t)) S|) (𝓝[>] 0)
+      (𝓝 |regularLog supp (-ρ) S|) := by
+    have hu := smooth_regularLog (n := 0) (x := (0:ℝ)) (f := fun i t => -r t i) supp
+      (fun i => by unfold r; fun_prop) (by simpa [r] using hpos) S
+    simpa [r, Pi.neg_def] using hu.continuousAt.abs.continuousWithinAt
+      (s := Set.Ioi 0) |>.tendsto
+  refine ge_of_tendsto hg ?_
+  filter_upwards [hr.eventually hc, self_mem_nhdsWithin] with t ht ht'
+  have ht0 : 0 < t := ht'
+  refine taylorCost_of_envelope (n := n) (ρ := r t)
+    (M := fun i k => ‖iteratedFDeriv ℝ k (f i) x‖ + t)
+    (fun w => regularLog supp w S) hR hf hs
+    (fun _ _ _ => lt_add_of_pos_right _ ht0) (fun i => ?_)
+    (fun N u hu hr' => source_log_envelope _ u hu hr' ht univ S)
+  rw [taylorCost_add_const]
+  exact add_lt_add_of_le_of_lt (hb i) (mul_lt_mul_of_pos_left
+    (lt_add_of_pos_right _ zero_lt_one) ht0)
+
+
+/-- The order-independent comparison controls a convergent sum of
+operator norms with an explicit spatial budget. The input bounds here
+are required for every order. A bound at a single point alone says
+nothing about Taylor reconstruction away from that point. -/
+theorem regularLog_all_orders (W : UnionWeight V) {R : ℝ} {a ρ : V → ℝ} {δ : ℝ}
+    (hne : ∀ i, (supp i).Nonempty) (hR : 0 < R)
+    (hδ : 0 ≤ δ) (hit : ∀ z, ∑ i : V with z ∈ supp i, W {i} * ρ i * Real.exp (a i) ≤ δ)
+    (hsize : ∀ i, (supp i).card * δ ≤ a i)
+    (hf : ∀ i, ∀ n : ℕ, ContDiffAt ℝ n (f i) x)
+    (hb : ∀ i n, taylorSize n R (f i) x ≤ ρ i) :
+    (∀ z, ∑ S ∈ connectedPlaquettes supp with z ∈ plaquetteSupport supp S,
+      W S * |regularLog supp (-ρ) S| ≤ δ) ∧
+    ∀ S, let F := fun y => regularLog supp (fun i => f i y) S
+         (∀ n : ℕ, ContDiffAt ℝ n F x) ∧
+         Summable (fun k : ℕ => R^k / k.factorial * ‖iteratedFDeriv ℝ k F x‖) ∧
+         ∑' k : ℕ, R^k / k.factorial * ‖iteratedFDeriv ℝ k F x‖ ≤
+           |regularLog supp (-ρ) S| := by
+  have hρ (i) := (norm_nonneg _).trans ((value_le_taylorSize hR.le _ _ _).trans (hb i 0))
+  have hk := kp_of_weighted_hits supp W hne hρ hδ hit hsize
+  refine ⟨(regularLog_hit supp (-ρ) W hne hδ (a := a)
+    (by simpa only [Pi.neg_apply, abs_neg, abs_of_nonneg (hρ _)] using hit) hsize).2,
+    fun S => ?_⟩
+  let F := fun y => regularLog supp (fun i => f i y) S
+  have hout (n : ℕ) := regularLog_taylorSize supp hR
+    (fun i => hf i n) (fun i => hb i n) hk S
+  have hh (n : ℕ) : ∑ k ∈ range n, R^k / k.factorial * ‖iteratedFDeriv ℝ k F x‖ ≤
+      |regularLog supp (-ρ) S| := by
+    cases n with
+    | zero => simp
+    | succ n => exact (hout n).2
+  exact ⟨fun n => (hout n).1, summable_of_sum_range_le (fun _ => by positivity) hh,
+    Real.tsum_le_of_sum_range_le (fun _ => by positivity) hh⟩
+
+/-- Uniform input bounds throughout the source ball give reconstruction
+with an error summable over all spatial labels at a site. -/
+theorem regularLog_series (W : UnionWeight V) {R : ℝ} {a ρ : V → ℝ} {δ : ℝ}
+    (hne : ∀ i, (supp i).Nonempty) (hR : 0 < R)
+    (hδ : 0 ≤ δ) (hit : ∀ z, ∑ i : V with z ∈ supp i, W {i} * ρ i * Real.exp (a i) ≤ δ)
+    (hsize : ∀ i, (supp i).card * δ ≤ a i)
+    (hf : ∀ y ∈ Metric.ball x R, ∀ i, ∀ n : ℕ, ContDiffAt ℝ n (f i) y)
+    (hb : ∀ y ∈ Metric.ball x R, ∀ i n, taylorSize n R (f i) y ≤ ρ i) :
+    let F := fun S y => regularLog supp (fun i => f i y) S
+    (∀ S, HasFPowerSeriesOnBall (F S) (taylorSeries (F S) x) x (ENNReal.ofReal R)) ∧
+    ∀ z (y : E), ‖y‖ < R → ∀ n : ℕ,
+      ∑ S ∈ connectedPlaquettes supp with z ∈ plaquetteSupport supp S,
+        W S * ‖F S (x + y) - ∑ k ∈ range (n+1), taylorSeries (F S) x k (fun _ => y)‖ ≤
+      δ * (‖y‖ / R)^(n+1) := by
+  let F := fun S y => regularLog supp (fun i => f i y) S
+  have hx := Metric.mem_ball_self (x := x) hR
+  have hρ (i) := (norm_nonneg _).trans ((value_le_taylorSize hR.le _ _ _).trans (hb x hx i 0))
+  have hk := kp_of_weighted_hits supp W hne hρ hδ hit hsize
+  have hu (S) (y) (hy : y ∈ Metric.ball x R) (n : ℕ) :=
+    regularLog_taylorSize supp hR (fun i => hf y hy i n) (fun i => hb y hy i n) hk S
+  refine ⟨fun S => hasFPowerSeriesOnBall_of_taylorSize hR
+    (fun y hy n => (hu S y hy n).1) (fun y hy n => (hu S y hy n).2), ?_⟩
+  intro z y hy n
+  have hsum := (regularLog_hit supp (-ρ) W hne hδ (a := a)
+    (by simpa only [Pi.neg_apply, abs_neg, abs_of_nonneg (hρ _)] using hit) hsize).2 z
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right hsum (by positivity))
+  rw [sum_mul]
+  apply sum_le_sum
+  intro S _
+  rw [mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (zero_le_one.trans (W.one_le S))
+  have ht (t : ℝ) (ht : t ∈ Set.Icc (0:ℝ) 1) : x + t • y ∈ Metric.ball x R := by
+    rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+      abs_of_nonneg ht.1]
+    exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) ht.2) hy
+  exact geometric_remainder hR
+    (fun t h => by simpa using (hu S _ (ht t h) (n+1)).1)
+    (fun t h => (term_le_taylorSize hR.le le_rfl _ _).trans (hu S _ (ht t h) (n+1)).2)
 
 end Mettapedia.Combinatorics.PolymerGas
