@@ -11,6 +11,12 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "universal": ("UniversalProbeStencil", (
+        "UniversalProbe.flags", "UniversalProbe.frame_spans", "UniversalProbe.determine",
+        "UniversalProbe.criterion", "UniversalProbe.adaptive", "UniversalProbe.value_blind",
+        "UniversalProbe.measurements", "UniversalProbe.sufficient.decides_all",
+        "UniversalProbe.lower", "UniversalProbe.value_lower", "UniversalProbe.differences",
+        "UniversalProbe.values", "UniversalProbe.sizes")),
     "probe": ("LocalProbeSharp", ("LocalProbe.cover", "LocalProbe.density",
                                   "LocalProbe.global_iff", "LocalProbe.dichotomy",
                                   "LocalProbe.example_sep", "LocalProbe.example_density")),
