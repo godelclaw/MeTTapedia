@@ -1863,6 +1863,7 @@ proof      6dbc28f1ef4b029c63e7ceb6a1f05bb7d790fe0e3d8c3a5b3002467d92796f6a
 python3 -B four_port.py
 python3 -B port_dual.py
 python3 -B port_disk.py
+python3 -B port_heptagon.py
 python3 -B port_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
 ```
 
@@ -1891,7 +1892,29 @@ on whole named colourings.
   three finishing switches. It also checks the limit of the single
   common opening lemma. On a seven-sided disk a single component swap
   takes 0120323 to 1020323. The only possible opening moves from
-  position 1 to position 0. This leaves longer routes undecided.
+  position 1 to position 0.
+* [Two heptagons](port_heptagon.py) have only one possible undirected
+  mark throughout a whole trajectory allowing switches, slides and
+  reversals. In the triangulation dual to the 1–3 example, insert a
+  vertex in each of two triangles at each endpoint of the deleted
+  diagonal. Keep all old edges. At each new vertex attach a coloured
+  icosahedron along the new triangle away from the endpoint. This
+  raises the minimum degree to five. There are 68 vertices, or 132
+  vertices on the cubic side. The two opposite vertices at the
+  diagonal have the same colour, giving a uniform four-port start.
+
+  The program checks the old exterior class of 144 labelled vertex
+  colourings. Every switch in the enlargement restricts to a union
+  of whole components in the old exterior. Hence the endpoints stay
+  equal. On each side the other six neighbours now form two disjoint
+  triangles. Both use all three other colours, so no first slide can
+  change the mark. The [Lean theorem](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortSevenClosed.lean)
+  explains why changing sides cannot help. In contrast, if one centre
+  is removed, five whole vertex swaps on components of sizes
+  13, 25, 24, 9 and 6 give a proper colouring after reinsertion.
+  Both tests start with the same colouring. The example is program
+  checked. Its separating triangles and its 7–7 contact keep it
+  outside the target of selection at short contacts.
 
 [Micromath](port_laws.py) proves the four Boolean laws for completion,
 stalling, composition of two switches on a triple, and the rim arithmetic

@@ -238,6 +238,7 @@ map. All statements below start from one complete four-port field.
 | 5 | 5 | Exchanges at a fixed opening and slides of the opening |
 | 6 | At least 5 | The same two operations |
 | 7 | At least 4 | Exchanges with the centre temporarily absent |
+| 7 | One or at least four | [Exchanges at a fixed opening and slides](#when-an-opening-cannot-move) |
 
 The [interval rule](../MettapediaFourColor/LocalPortInterval.lean)
 works at any size. Divide the four colours into two pairs using a
@@ -1965,3 +1966,109 @@ steps are a loop of boundary counts. They give no bound of eight
 on the number of physical exchanges. The argument does not assume
 that every one-edge opening supplies the three tied neighbours.
 Classical coverage and certificate counts are unchanged.
+
+### When an opening cannot move
+
+Imagine walking the one uncoloured edge around a face. A slide
+keeps the punctured disk colouring. A switch may change this whole
+colouring, with the mark staying put. A disk colouring admits a
+mark at i if a colour is absent from all positions other than i.
+When the rim uses four colours, the marks are exactly the positions
+whose colour occurs once.
+
+The [disk description](../MettapediaFourColor/LocalPortTourProjection.lean)
+is exact at **every** rim length. A stage is a pair of proper disk
+colourings with three properties.
+
+1. For some nonzero difference a the same disk edges have difference a.
+2. On the rim only one of the pairs of colours differing by a changes.
+3. At least one position can be used as the mark at both ends.
+
+To see why these suffice, choose a shared mark. If a centre colour
+from the untouched pair works at either end, use it at both ends.
+Otherwise both required centre colours are in the changed pair.
+In both cases the spokes of difference a stay the same. The
+[fixed matching walk](../MettapediaFourColor/LocalPortCommonOpening.lean)
+therefore realizes this stage. Slide between stages. In the other
+direction integrate the edge field at a fixed mark and decompose
+the walk into whole vertex switches. Each switch gives such a stage
+on restriction. The statement includes the exact initial and final
+fields and allows different numbers of steps in the two descriptions.
+
+**Seven sides.** Starting at any legal opening, either that is the only
+position a tour can visit, or it can visit at least four positions.
+The alternate destinations can require different continuations.
+
+Here is a short check. Suppose at most three positions are visited.
+Every reachable rim then uses four colours. Seek the closest two
+simultaneously available positions among all reachable words. Start
+the numbering at the first one, so their distance is 1, 2 or 3.
+Name the first three colours 0,1,2. They are distinct since 0
+occurs once. The last four positions each have two choices.
+[Keeping only words with the indicated singleton](../MettapediaFourColor/LocalPortSevenWords.lean)
+leaves the five rows below.
+
+A request `a/i` takes gap i (just after position i) for the split
+{0,a} against the remaining two colours. Its partner is an oppositely
+directed crossing of that split. In the interval between the two gaps
+choose **one** of the pairs and swap its colours. The
+[half-interval lemma](../MettapediaFourColor/LocalPortHalf.lean)
+implements this on whole components if the old and new marks have a
+common choice. The table gives the choice for each possible partner.
+For example `3x` means that when the partner is gap 3, swap the pair
+excluding 0. The suffix `o` swaps the pair containing 0.
+
+    dist  word     request   response     new position
+     1   0123232     2/0     1x 3x 5o       3 or 6
+                     3/0     2x 4o 6o       2 or 5
+     2   0121313     1/1     2x 4x 6o       4
+         0123131     3/0     2x 4o 6o       5
+     3   0123121     2/2     1o 4x 6o       4
+         0123212     2/0     1x 3x 5o       6
+
+Each response either gives the indicated option, omits a colour
+altogether, or gives a closer pair. For instance, for 0123232 with
+2/0, return 3 changes the word to 0321232, with positions 0 and 3
+available. At distance two, request 2/2 with responses 1o 6x interchanges
+the two rows or omits a colour. At distance three, use 3/3 with
+2o 6x. So in each case there are four reachable positions, contradicting
+the supposition. With no simultaneous pair a slide can never change
+the mark. These [small tests](../MettapediaFourColor/LocalPortSevenMoves.lean)
+are checked by kernel reduction and combined in
+[one or four](../MettapediaFourColor/LocalPortSevenVisits.lean).
+
+**What the exceptional case means.** Of the five possible words with
+a lone singleton at 0, the two 0121323 and 0123123 admit 2/0 with
+responses 1x 4x 6o, which give a pair or omit a colour. This leaves
+
+    0123132  <-- 3/6 -->  0123231  <-- 2/6 -->  0123213
+
+The left exchange uses 0o 3x 5x, the right uses 0o 2x 4x. Every
+response which stays in the three words traverses the indicated
+link. Thus all three words are realized in the same class. Each
+of the triples 123 and 456 of *positions* uses all three remaining
+colours. Equivalently, on the triangulation with just the marked
+edge deleted, its ends stay equal and the two pairs 13 and 46
+stay unequal under all Kempe changes. The converse follows because
+each triple must then be rainbow, leaving no first slide off 0.
+The [two-chord criterion](../MettapediaFourColor/LocalPortSevenChords.lean)
+allows virtual chords as well as actual edges.
+
+When this occurs at **both** incident heptagons, every trajectory
+combining switches, slides and reversals stays at the same undirected
+edge and retains exactly its fixed-mark class. A
+[68-vertex example](../../../tools/fourcolor/micromath/embedded/port_heptagon.py)
+demonstrates the distinction between such trajectories and moves
+which open the entire disk. It has separating triangles.
+
+**Choosing a start.** At a seven-sided face of a reference minimum,
+pick any adjacent positions and number them 6 and 0.
+[Contract the centre with neighbours 1,3,5](../MettapediaFourColor/LocalPortSevenNative.lean).
+These are independent by faciality of triangles. Full minimality
+colours the smaller planar map. On the resulting disk, either a colour
+is missing or sites 0,2,4,6 use three colours, repeating one. Since
+6 and 0 differ, at least one of them is a singleton. There is also
+another singleton. Thus at least one of the prescribed
+positions supplies a start with at least four destinations. The argument can be used
+for every adjacent pair. The starting field may depend on the pair.
+Reaching a destination does not guarantee completion there.

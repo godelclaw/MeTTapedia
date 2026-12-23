@@ -1,5 +1,7 @@
 import MettapediaFourColor.LocalPortSharedEnd
 import MettapediaFourColor.LocalPortBridgeNative
+import MettapediaFourColor.LocalPortSevenClosed
+import MettapediaFourColor.LocalPortSevenNative
 import MettapediaFourColor.LocalPortPentagonSites
 import MettapediaFourColor.LocalPortOctagon
 import MettapediaFourColor.LocalPortNonagon
@@ -335,6 +337,25 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+open Port.Dual.Cycle in
+run_cmd do
+  checkRepairRoots "Common openings and seven-sided tours"
+    [``Port.Dual.Cycle.compatible, ``Port.Dual.Cycle.guard_of_free, ``Port.Dual.Cycle.lift_pair, ``Port.Dual.Cycle.Here.following, ``Port.Dual.Cycle.Here.visit, ``Port.Dual.Cycle.Here.swap,
+     ``Port.Dual.Cycle.project_walk, ``Port.Dual.Cycle.stages_iff, ``Port.Dual.Cycle.Here.half_step, ``Port.Dual.Cycle.Here.ask, ``Port.Dual.Seven.classify,
+     ``Port.Dual.Cycle.Few.no_one, ``Port.Dual.Cycle.Few.no_two, ``Port.Dual.Cycle.Few.no_three, ``Port.Dual.Cycle.Few.unique, ``Port.Dual.Cycle.Few.stays, ``Port.Dual.Cycle.few_iff,
+     ``Port.Dual.Cycle.one_or_four, ``Port.Dual.Cycle.four_of_pair, ``Port.Dual.Cycle.Few.rigid, ``Port.Dual.Cycle.Few.three, ``Port.Dual.Cycle.Few.triples, ``Port.Dual.Cycle.Few.conditions,
+     ``Port.Dual.Cycle.repeated, ``Port.Dual.Cycle.Chords.forbid, ``Port.Dual.Cycle.Chords.still, ``Port.Dual.Cycle.few_iff_chords, ``Port.Dual.Cycle.Few.still,
+     ``Port.Dual.Cycle.Still.roam, ``Port.Dual.Cycle.Still.exact, ``Port.Dual.Cycle.both, ``Port.Dual.Cycle.possible, ``Port.Dual.Cycle.mobile_of_pair, ``Port.Dual.Cycle.mobile_of_pin]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Cycle.Native in
+run_cmd do
+  checkRepairRoots "Native heptagon entrances" [``backwards, ``choose, ``cover]
+    [``Port.Dual.Moment.Native.impossible, ``single_of_minimal,
+     ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
 open Port.Dual.Moment.Native in
 run_cmd do
   checkRepairRoots "Native opening counts"
@@ -425,6 +446,10 @@ run_cmd do
   let path := short ++ [``Port.Dual.via, ``Port.Dual.pentagon, ``Port.Dual.branches,
     ``Port.Dual.Sealed.pair, ``Port.Dual.detour, ``Port.Dual.turn_relay, ``Port.Dual.common_fixed]
   let checks :=
+    [(``Port.Wheel.mobile_entry,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
+      ``Port.Dual.PlanarCuts.Bridge.pin, ``Port.Dual.Cycle.Native.backwards,
+      ``Port.Dual.Cycle.mobile_of_pin, ``Port.Dual.Cycle.four_of_pair,
+      ``Port.Dual.Cycle.Here.ask, ``Port.Dual.Cycle.lift_pair])] ++
     [(``Port.Wheel.no_bridge,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
       ``Port.Dual.PlanarCuts.Bridge.alternating, ``Port.Dual.PlanarCuts.Bridge.Rows.escape,
       ``Port.Dual.PlanarCuts.Bridge.Rows.restore, ``Port.Dual.PlanarCuts.Bridge.Native.disk,
