@@ -25,6 +25,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Testing the rank condition](probe) | Two moves from one centre suffice for an exact local test, and a random centre detects a failure with sharp probability at least one quarter |
 | [Exact deletion](detach) | A site with no simultaneous radial and vertical activity contributes exactly two or four legal values |
 | [Equal squares at matched sites](mixed) | At minimum derivative rank every site with nonzero vertical square splits off at a cost of two |
+| [Which changes can a reading hide?](resampling) | Exact prediction costs with identical polar forms, resampling bounds and a rank obstruction near the lower exponent |
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
 | [All minimum-dimensional separators](minimum) | Exactly the independent single-site marks, up to local shears and an affine output change |
 | [All nonzero vertical squares](curved) | Minimum derivative rank and a nonzero square at every site force the complete classification in any output dimension |
