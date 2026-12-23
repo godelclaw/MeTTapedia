@@ -1,3 +1,6 @@
+import MettapediaFourColor.LocalPortPentagonSites
+import MettapediaFourColor.LocalPortOctagon
+import MettapediaFourColor.LocalPortNonagon
 import MettapediaFourColor.LocalPortFaceClass
 import MettapediaFourColor.LocalPortMomentApply
 import MettapediaFourColor.LocalPortPassage
@@ -235,6 +238,26 @@ run_cmd do
      ``Port.Wheel.Tile.read, ``Port.Wheel.Tile.orient]
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+open Port.Dual in
+run_cmd do
+  checkRepairRoots "Forced chords and virtual pentagons"
+    [``Port.Vertex.forced_chain, ``Port.Vertex.same_chains, ``Port.Vertex.same_flip,
+     ``Port.Vertex.same_class, ``Port.Vertex.maximal, ``Port.Vertex.closed,
+     ``Port.Vertex.Covers.partner, ``Port.Vertex.Covers.four, ``PlanarCuts.distinguish,
+     ``PlanarCuts.connected_iff, ``PlanarCuts.no_cross, ``PlanarCuts.ordered_join,
+     ``PlanarCuts.virtual_side, ``PlanarCuts.Pentagon.shift, ``PlanarCuts.Pentagon.diagonal,
+     ``PlanarCuts.Pentagon.induced, ``PlanarCuts.Pentagon.distinct, ``PlanarCuts.Pentagon.ring,
+     ``PlanarCuts.Pentagon.flip, ``PlanarCuts.Pentagon.exact_class, ``PlanarCuts.Pentagon.no_extension,
+     ``Port.Dual.Cycle.cover_iff, ``Port.Dual.Cycle.virtual, ``Port.Dual.Cycle.six_iff,
+     ``Port.Dual.Cycle.seven_iff, ``Eight.reach, ``Port.Dual.Cycle.eight_iff,
+     ``PlanarCuts.reverse, ``PlanarCuts.oriented, ``Insertion.oriented, ``PlanarCuts.crossing_forced,
+     ``PlanarCuts.omit_four, ``Nine.reach, ``Nine.project, ``PlanarCuts.alternative,
+     ``Port.Dual.Cycle.second_opening, ``Port.Dual.Cycle.nine_iff]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
 
 open Port.Dual in
 run_cmd do

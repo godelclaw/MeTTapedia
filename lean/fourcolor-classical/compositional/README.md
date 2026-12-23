@@ -1725,3 +1725,71 @@ mark by opening the face. Up to six sides this is also equivalent to
 escape by a tour of single openings. The resulting colouring gives
 strict progress in the original order. Finding such a word in some
 supplied class on every residual map is open.
+
+## When five sites act like a pentagon
+
+Fix one colouring of a disk. Call an edge *forced* if its ends
+differ throughout the reachable class. It can safely be drawn in
+the abstract graph. Indeed, in each colouring the two ends lie on
+the same two-colour component, since otherwise flipping one would
+make them agree. Adding any collection of these edges leaves
+every component and every flip at every reachable colouring
+[unchanged](../MettapediaFourColor/LocalPortForced.lean).
+The added edges need not be edges of the original drawing.
+
+Suppose five sites in circular order see all four colours in
+every reachable colouring. If the word were A A B C D, B and D
+would have to be linked. The chain through C would also have to
+reach an A. These two paths would cross. So all successive sites
+differ, even across a gap in the original rim. This gives five
+forced edges.
+
+The resulting pentagon has no forced diagonals. In A B A C D the
+chain B–D keeps the first A disconnected from C. Flip that A's
+component to bring the two C's together in colour. This shifts
+the repeated pair by three places modulo five. Within four flips
+any specified diagonal can carry equal colours. In particular
+the five sites are distinct, and the graph of forced edges on
+them is [exactly the five-cycle](../MettapediaFourColor/LocalPortPentagonClose.lean).
+A centre joined to all five cannot be coloured from this class.
+
+Here a virtual pentagon means precisely five sites in circular
+order using all four colours throughout one class. Label positions
+from zero. Access allows exchanges on the disk with the central
+vertex removed, then reinsertion at the indicated opening.
+
+| Rim size | Restriction on access | Equivalent virtual pentagons |
+| --- | --- | --- |
+| [6](../MettapediaFourColor/LocalPortPentagonSites.lean) | 5 inaccessible | 01234 |
+| [7](../MettapediaFourColor/LocalPortPentagonSites.lean) | 5 and 6 inaccessible | 01234 |
+| [8](../MettapediaFourColor/LocalPortOctagon.lean) | confined to 0 and 4 | 01234 and 45670 |
+| [9](../MettapediaFourColor/LocalPortNonagon.lean) | confined to 0 | 01234 and 56780 |
+
+The first two rows follow since the omitted sites form a clique.
+The last two use finite word checks in Lean's kernel. For eight
+sites a colour absent from the first window must occur at 5 and 7
+if no other opening is available. The [two-cut rule](../MettapediaFourColor/LocalPortEight.lean)
+checks the remaining choices. For nine sites name the first two
+colours 0 and A and name the omitted colour C. The first window
+has eight possible walks on 0, A, B. The [three-gap test](../MettapediaFourColor/LocalPortNine.lean)
+checks the proper continuations of those walks. Choose a difference
+and a gap after 0, 4 or 8. Allow every return crossing the layers
+in the opposite direction. At most three interval exchanges
+suffice to free a colour away from site zero. Each exchange can
+require several whole-component flips. These bounded word checks
+are the computer-assisted part of the argument.
+
+There is always an [alternative opening](../MettapediaFourColor/LocalPortAlternative.lean)
+away from any one site on rims of size four through eight. First
+free a colour on the first four sites by uncrossing opposite pairs.
+Insert one site after the fourth, and the rest at the end, to make
+nine sites without using that colour on the new ones. The longer
+strategy [projects](../MettapediaFourColor/LocalPortProjectTurn.lean)
+to the original disk. A pair within one inserted block changes
+nothing on the original rim. Otherwise use the original disk's
+return and find the corresponding turn in its expanded block.
+No independent choices of exterior colourings are made.
+
+These results describe where a defect can travel. To finish one
+still needs a class that omits a colour on the entire rim, or a
+different reduction. The virtual edges alone give no smaller map.
