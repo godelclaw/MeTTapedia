@@ -1,5 +1,6 @@
 import MettapediaFourColor.LocalPortSharedEnd
 import MettapediaFourColor.LocalPortTieRule
+import MettapediaFourColor.LocalPortDoubleRule
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -393,6 +394,21 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Double end ties and directed exchanges"
+    [``Port.Dual.directed, ``Port.Wheel.Fan.Tie.Double.direct,
+     ``Port.Wheel.Fan.Tie.Double.second, ``Port.Wheel.Fan.Tie.Double.both,
+     ``Port.Wheel.Fan.Tie.Double.neither, ``Port.Wheel.Fan.Tie.Double.across,
+     ``Port.Wheel.Fan.Tie.Double.solve,
+     ``Port.Wheel.Fan.Tie.Double.star,
+     ``Port.Wheel.Fan.Tie.Double.apart, ``Port.Wheel.Fan.Tie.Double.stock,
+     ``Port.Wheel.Fan.Tie.Double.retained, ``Port.Wheel.Fan.Tie.Double.exterior,
+     ``Port.Wheel.Fan.Tie.Double.read, ``Port.Wheel.Fan.Tie.Double.restore,
+     ``Port.Wheel.Fan.Tie.Double.colour]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
 open Port.Dual.Moment.Native in
 run_cmd do
   checkRepairRoots "Native opening counts"
@@ -483,6 +499,10 @@ run_cmd do
   let path := short ++ [``Port.Dual.via, ``Port.Dual.pentagon, ``Port.Dual.branches,
     ``Port.Dual.Sealed.pair, ``Port.Dual.detour, ``Port.Dual.turn_relay, ``Port.Dual.common_fixed]
   let checks :=
+    [(``Port.Wheel.four_on_seven,
+      [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family, ``Port.Region.balance,
+       ``Port.Wheel.Fan.Tie.disk, ``Port.Wheel.Fan.Tie.Row.restore, ``Port.Dual.directed,
+       ``Port.Wheel.Fan.Tie.Double.solve, ``Port.Wheel.Fan.Tie.Double.stock, ``Port.Dual.realize])] ++
     [``Port.Wheel.odd_fan, ``Port.Wheel.fan_limit, ``Port.Wheel.miss_pair,
       ``Port.Wheel.separated_neighbours].map (fun r => (r,
       [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair, ``Port.Region.balance,

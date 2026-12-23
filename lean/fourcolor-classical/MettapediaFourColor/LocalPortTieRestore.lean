@@ -76,7 +76,7 @@ theorem restore {q : V → Ink} (ok : Vertex.Proper H q) (cap : Ready (q ∘ rin
       · exact consecutive i j l t eq
       exact (consecutive j i t l eq).symm
     rw [put i l,keep v inRow]
-    rcases b.contacts (by omega) e inRow with rfl|rfl|rfl|⟨eq,rfl⟩
+    rcases b.contacts (by omega) (b.five i l) e inRow with rfl|rfl|rfl|⟨eq,rfl⟩
     · exact (run i l).2.2.1
     · exact (run i l).2.2.2
     · have ge : n + 2 ≤ (i + 1).val :=
@@ -110,10 +110,10 @@ theorem install [Finite V] {p : V → Ink} (ok : Vertex.Proper H p)
 
 theorem colour [Finite V] [G.LocallyFinite] {R : Data G}
     (geo : WheelGeometricDomain.Data R) (con : G.Connected) (smaller : Region.Supply G)
-    (disk : PlanarCuts H (ring P Y)) (even : n % 2 = 0) :
+    (disk : PlanarCuts H (ring P Y)) (even : n % 2 = 0) (skin : Thin G x P Y (hinge n)) :
     ∃ c : V → Ink, Vertex.Proper G c := by
   obtain ⟨_,J⟩ := b.joint geo con smaller
-  obtain ⟨p,ok,t⟩ := b.expose J disk
+  obtain ⟨p,ok,t⟩ := b.expose J skin disk
   obtain ⟨_,c,_,hc,_⟩ := b.install ok disk.divides even t
   exact ⟨c,hc⟩
 

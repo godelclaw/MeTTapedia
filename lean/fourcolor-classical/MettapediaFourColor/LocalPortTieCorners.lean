@@ -30,7 +30,7 @@ structure Ordered (R : Data G) (x : V) (P Y : Index n → V) : Prop where
 
 theorem ordered [Finite V] [G.LocallyFinite] (geo : WheelGeometricDomain.Data R)
     (d : G.Dart) (deg : G.degree d.fst = n + 5)
-    (five : ∀ i : Index n, i.val < n + 3 → G.degree (petal R d i) = 5) :
+    (five : ∀ i : Index n, i.val < n + 2 → G.degree (petal R d i) = 5) :
     Ordered R d.fst (petal R d) (before geo d deg) := by
   let edge := EvenWheelBoundaryReading.base R d geo.cyclic deg geo.triangular
   let r (i) (t : ℕ) := (WheelNeighborhood.around R (edge i) t).snd

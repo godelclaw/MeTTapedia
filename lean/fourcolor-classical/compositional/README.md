@@ -1394,6 +1394,63 @@ impossible on an induced cycle of length at least five. Thus there
 are two nonadjacent neighbours of degree at least six at every
 vertex. This still allows separated runs and high neighbours.
 
+### A seven with four consecutive fives
+
+One fewer five suffices at degree seven. Label the neighbours in
+order P₀,P₁,P₂,P₃,R,M,L. Only the four P's must have degree five.
+Let Yᵢ be the seam just before Pᵢ and Y₄ the seam just before R.
+The [three regions](../MettapediaFourColor/LocalPortDoublePatch.lean)
+contracted at once are
+
+    L P₀ Y₁         P₁ hub P₂ Y₂         R P₃ Y₃
+
+Each fits inside a star. The common quotient is planar, has fewer
+darts and receives one colouring by minimality. Retain everything
+except the hub and the P's. In each end region the two surviving
+vertices are nonadjacent. The central region retains only Y₂.
+Name the central colour 0, the colour of L 1 and that of M 2.
+All three differ by the edges of the original triangle hub–L–M.
+The [exterior](../MettapediaFourColor/LocalPortDoubleRead.lean)
+reads as follows.
+
+    Y₀ Y₁ Y₂ Y₃ Y₄ R M L
+     x  1  0  r  y r 2 1     r = 1 or 3,  x ≠ 1,  y ≠ r
+
+To fill a word, choose a hub colour absent from R,M,L. Colour
+the four petals in order from L to R. Each must avoid the hub,
+its two seams and both its neighbours on this path. Write the hub
+and petals as a five-digit string. Of the 18 inputs, 15 take one of
+02312, 02321, 02323, 03212 or 03232. Here are all remaining moves.
+
+    word      XOR   gap     return → new word / filling
+    21012121   2     0      1 → 01230303 / 12302    3 → 01210303 / 12302
+                            5 → 01012101 / below    7 → 01012121 / 02323
+    01012101   3     1      0 → 01021202 / 13230    2 → 01312101 / 32020
+                            6 → 01321231 / 03213
+    31013121   3     0      1 → 01320212 / 03213    3 → 01010121 / 02323
+                            7 → 01013121 / 03232
+    21032321   2     5      0 → 01032303 / 12320    2 → 01212101 / 23030
+                            4 → 01230101 / 32012    6 → 01230321 / 02312
+
+Number gaps from zero, just after the corresponding position. Group
+colours into the two pairs exchanged by the XOR. A turn changes
+pairs. The [directed return](../MettapediaFourColor/LocalPortDirected.lean)
+at a turn goes the other way across the pairs. For each reply,
+the XOR is applied uniformly on each colour pair on each shore.
+The shores are the arc between the gaps and its complement. Thus
+each reply lifts to whole exterior components. At most two cuts
+are needed, with no bound here on the number of components.
+
+The small [input check](../MettapediaFourColor/LocalPortDoubleSeed.lean)
+and [reply checks](../MettapediaFourColor/LocalPortDoubleAnswers.lean)
+use kernel computation and can also be done by hand. The
+[native theorem](../MettapediaFourColor/LocalPortDoubleRule.lean)
+reuses the row's rotation and reconstruction proofs. The shape
+is R024 in the Robertson–Sanders–Seymour–Thomas catalogue. An
+[earlier native proof](../../../tools/fourcolor/classical/README.md)
+already removed its separate certificate. This derivation gives
+a short alternative and earns no further removal.
+
 ### How three consecutive fives constrain the whole map
 
 Take three consecutive fives on the rim of a high vertex H. The

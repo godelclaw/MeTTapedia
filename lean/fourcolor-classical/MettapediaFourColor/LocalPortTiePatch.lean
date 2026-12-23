@@ -91,7 +91,8 @@ theorem short {i j : Index n} (a : i.val < n + 3) (e : G.Adj (P i) (P j)) (s : �
   have eq : j = root n := Fin.ext (by dsimp [root]; omega)
   exact ⟨by rw [p,eq,wrap],eq⟩
 
-theorem contacts {i : Index n} (a : i.val < n + 3) {v} (e : G.Adj (P i) v) (off : ¬cut x P v) :
+theorem contacts {i : Index n} (a : i.val < n + 3) (skin : Thin G x P Y i)
+    {v} (e : G.Adj (P i) v) (off : ¬cut x P v) :
     v = Y i ∨ v = Y (i + 1) ∨ v = P (i + 1) ∨ i = 0 ∧ v = P (root n) := by
   by_cases h : v ∈ core G x
   · rcases h with f|l
@@ -100,7 +101,7 @@ theorem contacts {i : Index n} (a : i.val < n + 3) {v} (e : G.Adj (P i) v) (off 
     rcases b.short a e off with k|⟨m,k⟩
     · exact .inr (.inr (.inl (congrArg _ k.symm)))
     exact .inr (.inr (.inr ⟨m,congrArg _ k⟩))
-  exact (b.five i a v h e).imp_right Or.inl
+  exact (skin v h e).imp_right Or.inl
 
 end Row
 end

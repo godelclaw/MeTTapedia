@@ -27,7 +27,8 @@ local notation "H" => Moment.erase G (cut x P)
 local notation "U" => P (hinge n)
 local notation "M" => P (tip n)
 local notation "L" => P (root n)
-include b J
+variable (skin : Thin G x P Y (hinge n))
+include b J skin
 
 theorem reopen :
     ∃ q, Vertex.Proper H q ∧ (∀ v, v ≠ U → q v = p v) ∧ q U ≠ p x := by
@@ -37,7 +38,7 @@ theorem reopen :
   have atU : q U = r := ite_eq_left rfl
   have edge {v} (e : (H).Adj U v) : q U ≠ q v := by
     rw [atU,paint _ e.2.2.symm.ne]
-    rcases b.contacts (i := hinge n) (by simp [hinge]) e.2.2 e.2.1 with f|f|f|⟨g,_⟩
+    rcases b.contacts (i := hinge n) (by simp [hinge]) skin e.2.2 e.2.1 with f|f|f|⟨g,_⟩
     · rw [f,J.right _ (.inr (.inr rfl)) _ (.inr (.inl rfl))]
       exact hb
     · rwa [f,turnTip]
@@ -72,7 +73,7 @@ theorem reopen :
 
 theorem expose [Finite V] (disk : PlanarCuts H (ring P Y)) :
     ∃ q, Vertex.Proper H q ∧ Tied (q ∘ ring P Y) := by
-  obtain ⟨q,ok,paint,diff⟩ := b.reopen J
+  obtain ⟨q,ok,paint,diff⟩ := b.reopen J skin
   have ml : M ≠ U := b.petals.ne (by intro h; have := congrArg Fin.val h; simp [tip,hinge] at this)
   have ll : L ≠ U := b.petals.ne (by intro h; have := congrArg Fin.val h; simp [root,hinge] at this)
   have hub (i : Index n) (le : n + 2 ≤ i.val) : p (P i) ≠ p x :=

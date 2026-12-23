@@ -43,10 +43,11 @@ theorem odd_fan {n : ℕ} (d : (dualGraph A small pt).Dart)
       (petal (rotation (original A small pt) (native A small pt)) d i) = 5) : False := by
   let D := original A small pt
   let sm := native A small pt
-  have b := Fan.Tie.ordered (Native.geometry D sm) d degree run
+  have b := Fan.Tie.ordered (Native.geometry D sm) d degree (fun i l => run i (by omega))
   obtain ⟨c,ok⟩ := b.row.colour (Native.geometry D sm)
     (EvenWheelExteriorConnected.ambient_connected D sm) (Region.supply A small pt)
     (Fan.Tie.disk D sm b) odd
+    (Fan.thin (Native.geometry D sm) d degree _ (run _ (by simp [Fan.Tie.hinge])))
   let C := PhysicalKempeBoundary.palette.symm ∘ c
   apply ActualDualContract.not_colorable D sm
   refine ⟨fun e => C e.fst,fun e same => ?_,

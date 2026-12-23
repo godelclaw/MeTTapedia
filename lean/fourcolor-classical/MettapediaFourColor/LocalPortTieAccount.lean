@@ -67,7 +67,7 @@ theorem account (v s t : V) (a : cut x P v) (off : ¬cut x P s) (out : ¬cut x P
     · exact ⟨slot n (n + 4),atB P Y,by rw [step,atL,tips]⟩
     rw [wrap] at out
     exact False.elim (out (.inr ⟨0,by simp,rfl⟩))
-  rcases b.row.contacts (by omega) c.1 off with rfl|rfl|rfl|⟨eq,rfl⟩
+  rcases b.row.contacts (by omega) (b.row.five j l) c.1 off with rfl|rfl|rfl|⟨eq,rfl⟩
   · have f := corner_right_unique (b.pass j l) c
     subst t
     exact ⟨_,seamEdge j l⟩

@@ -53,7 +53,7 @@ structure Row (G : SimpleGraph V) (x : V) (P Y : Index n → V) : Prop
     extends Frame G x P Y where
   cover : ∀ ⦃v⦄, G.Adj x v → ∃ i, P i = v
   chord : ∀ {i j}, G.Adj (P i) (P j) → j = i + 1 ∨ i = j + 1
-  five : ∀ i : Index n, i.val < n + 3 → Thin G x P Y i
+  five : ∀ i : Index n, i.val < n + 2 → Thin G x P Y i
 
 namespace Row
 variable (b : Row G x P Y)
@@ -101,7 +101,7 @@ end Row
 
 theorem fromDegrees [Finite V] [G.LocallyFinite] {R : Data G}
     (geo : WheelGeometricDomain.Data R) (d : G.Dart) (deg : G.degree d.fst = n + 5)
-    (five : ∀ i : Index n, i.val < n + 3 → G.degree (petal R d i) = 5) :
+    (five : ∀ i : Index n, i.val < n + 2 → G.degree (petal R d i) = 5) :
     Row G d.fst (petal R d) (before geo d deg) :=
   ⟨read geo d deg,fun {_} e => WheelNeighborhood.covers R d geo.cyclic deg e,
     fun {_ _} a => (petal_edge_iff R d geo.cyclic deg geo.triangular geo.triangle_facial _ _).mp a,
