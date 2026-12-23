@@ -1,3 +1,4 @@
+import Mettapedia.Combinatorics.WitnessRigidity.LayerTransportCells
 import Mettapedia.Combinatorics.WitnessRigidity.PairedTransportStructure
 import Mettapedia.Combinatorics.WitnessRigidity.ForestTransportObstruction
 import Mettapedia.Combinatorics.WitnessRigidity.UniformTransportApproximation
@@ -158,6 +159,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 1580 do throwError "Expected 1580 modules, found {modules}"
+  unless modules == 1595 do throwError "Expected 1595 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
