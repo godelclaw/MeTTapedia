@@ -1327,6 +1327,73 @@ k ≥ 2 contributes at most 2(k − 1). Thus
 12h − 24. This selects a place to try a repair. It leaves open
 whether every selected neighbourhood can be repaired.
 
+### Two nonadjacent neighbours of degree at least six
+
+The [tied row argument](../MettapediaFourColor/LocalPortTieRule.lean)
+removes the extra tip condition above. At **any** degree d at least
+five, a run of d − 2 consecutive neighbours of degree five suffices.
+Here is the odd case, written with d = n + 5 and n even.
+
+Keep the final five R of the run and its two successors M and L.
+Remove the hub and the first n + 2 petals. The exposed edge sequence
+runs along the seams and returns through R, M and L.
+
+```
+external cycle     Y0 Y1 ... Yn  T  X  R  M  L  (Y0)
+petals removed         one on each step from Y0 to X
+```
+
+[Contract two regions together](../MettapediaFourColor/LocalPortTiePatch.lean).
+The hub region includes the removed petals and the even seams through
+Yn. The other region is the path X–R–M. Each has connected complement
+and the quotient has strictly fewer darts. Use the complete colouring
+of this smaller planar map. Name the hub colour 0, the colour of L
+A and the colour of M B. These are distinct. Call the fourth colour C.
+Reopen R, avoiding 0, B and the colour of its one remaining exterior
+neighbour. This works because X and M both have colour B. Now the
+[exposed cycle](../MettapediaFourColor/LocalPortTieAccount.lean) reads
+
+```
+0  *  0  *  ...  0  T  B  R  B  A        T and R each A or C.
+```
+
+Try 0 at the hub. Between two zero seams the pair of petals has
+the same two choices. If the preceding colour differs from a
+reserved colour, order the pair to leave its last colour different
+from the reserve too. This [threads](../MettapediaFourColor/LocalPortTieSpan.lean)
+any number of pairs. If a middle seam is A, the pair can be B,C
+after reserving B on the prefix, so one can restart reserving A.
+
+1. **Look at T and R.** If equal, reserve B on the prefix, then use
+   B and the other side colour on the last two petals. Otherwise
+   [start a cut](../MettapediaFourColor/LocalPortTieTurn.lean) at T–X
+   for the split AC versus 0B. If it separates T and R, exchange
+   A,C on one shore to make them agree. The left end is still A or C.
+   The only other return isolates X. Switching B to 0 there extends
+   the stripe to the end. Failure now requires R = A and no earlier
+   occurrence of A. In particular T = C.
+2. **Use the original tied colouring.** If no earlier seam has
+   colour B, use C at the hub, alternate B,A through the first n
+   petals and finish with B,0. Otherwise [start a cut](../MettapediaFourColor/LocalPortTieSolve.lean)
+   just after the last earlier B, for the split AB versus 0C.
+   A return just before X lets us exchange 0,C on the whole tail.
+   Reserve C up to that B seam, cross it with C,A, alternate B,A
+   and finish with B,C. Every other return separates that earlier
+   B from the terminal block X,R,M,L. Exchange A,B on its shore.
+   This creates the earlier A which guarantees success in step 1.
+
+Each cut lifts to whole components of the current exterior. The
+[reconstruction](../MettapediaFourColor/LocalPortTieRestore.lean)
+keeps the entire final exterior colouring. The bound of two cuts
+allows many component switches. This is a uniform family argument
+with no search over rows. The induction uses full planar minimality.
+
+Consequently, no single rim edge contains all the neighbours of
+degree above five. Three mutually adjacent rim vertices are
+impossible on an induced cycle of length at least five. Thus there
+are two nonadjacent neighbours of degree at least six at every
+vertex. This still allows separated runs and high neighbours.
+
 ### How three consecutive fives constrain the whole map
 
 Take three consecutive fives on the rim of a high vertex H. The

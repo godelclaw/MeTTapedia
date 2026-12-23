@@ -1,4 +1,5 @@
 import MettapediaFourColor.LocalPortSharedEnd
+import MettapediaFourColor.LocalPortTieRule
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -375,6 +376,23 @@ run_cmd do
     [``FourColor.ReferenceEvenWheelExclusion.dart_count, ``Port.Dual.Cycle.Native.choose,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
+open Port.Wheel.Fan.Tie in
+run_cmd do
+  checkRepairRoots "Tied odd row and joint reconstruction"
+    [``Span.thenSpan, ``stripe, ``loosen, ``zig, ``same, ``otherHub, ``tail,
+     ``Port.Wheel.Fan.Tie.hold, ``moves, ``Tied.released, ``Tied.absent, ``Tied.latest, ``location,
+     ``solve, ``Row.unique, ``fromDegrees, ``Row.upper, ``Row.lower, ``Row.apart, ``Row.joint,
+     ``Row.contacts, ``Row.reopen, ``Row.expose, ``Row.restore, ``Row.install, ``Row.colour,
+     ``ordered, ``Ordered.list, ``Ordered.account]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+run_cmd do
+  checkRepairRoots "Native tied row" [``Port.Wheel.Fan.Tie.disk]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 open Port.Dual.Moment.Native in
 run_cmd do
   checkRepairRoots "Native opening counts"
@@ -465,6 +483,12 @@ run_cmd do
   let path := short ++ [``Port.Dual.via, ``Port.Dual.pentagon, ``Port.Dual.branches,
     ``Port.Dual.Sealed.pair, ``Port.Dual.detour, ``Port.Dual.turn_relay, ``Port.Dual.common_fixed]
   let checks :=
+    [``Port.Wheel.odd_fan, ``Port.Wheel.fan_limit, ``Port.Wheel.miss_pair,
+      ``Port.Wheel.separated_neighbours].map (fun r => (r,
+      [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair, ``Port.Region.balance,
+       ``Port.Wheel.Fan.Tie.disk, ``Port.Wheel.Fan.Tie.Row.reopen, ``Port.Wheel.Fan.Tie.Row.restore,
+       ``Port.Wheel.Fan.Tie.solve, ``Port.Wheel.Fan.Tie.Tied.released, ``Port.Wheel.Fan.Tie.tail,
+       ``Port.Dual.realize, ``Port.Wheel.Thread.path])) ++
     [(``Port.Wheel.mobile_entry,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
       ``Port.Dual.PlanarCuts.Bridge.pin, ``Port.Dual.Cycle.Native.backwards,
       ``Port.Dual.Cycle.mobile_of_pin, ``Port.Dual.Cycle.four_of_pair,
