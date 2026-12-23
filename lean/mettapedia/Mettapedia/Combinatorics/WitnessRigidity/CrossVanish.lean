@@ -40,8 +40,8 @@ theorem test_zero (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x �
   intro z
   exact sep _ a _ n (by rw [expand,t,z,add_zero,add_zero])
 
-theorem line (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ eval d L B y)
-    (q : quiet L B) (a : background p i) (b : background (p+w) i) (g : legal (p-w)) :
+theorem line_of (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ eval d L B y)
+    (q : quietAt L B i) (a : background p i) (b : background (p+w) i) (g : legal (p-w)) :
     crossTerm B w (horizontal i) = 0 ∧ crossTerm B w (upright i) = 0 := by
   have h : B (upright i) (upright i) = 0 →
       jacobian L B p (upright i) ≠ 0 ∧ jacobian L B (p+w) (upright i) ≠ 0 ∧
@@ -55,7 +55,7 @@ theorem line (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ ev
     rw [sub_eq_add_neg,jac_add]
     simp only [crossTerm,map_neg,LinearMap.neg_apply] at l ⊢
     linear_combination (norm := abel) third (jacobian L B p (upright i)) - l
-  obtain ⟨r,s⟩ := Local.agree (local_test q a) (local_test q b) h
+  obtain ⟨r,s⟩ := Local.agree (local_test_of q a) (local_test_of q b) h
   rw [jac_add] at r s
   exact ⟨(add_left_cancel (r.symm.trans (add_zero _).symm)),
     (add_left_cancel (s.symm.trans (add_zero _).symm))⟩
@@ -63,8 +63,8 @@ theorem line (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ ev
 def axis (i : I) (b : Bool) : Word I := if b then horizontal i else upright i
 
 /-- Only three backgrounds are needed per direction. -/
-theorem axes (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ eval d L B y)
-    (q : quiet L B) (ne : j ≠ i) (b c : Bool) :
+theorem axes_of (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ eval d L B y)
+    (q : quietAt L B i) (ne : j ≠ i) (b c : Bool) :
     crossTerm B (axis j b) (axis i c) = 0 := by
   let p : Word I := fun k => if k = i then 0 else (0,1)
   have a : background p i := ⟨by simp [p],fun k n => by simp [p,n]⟩
@@ -83,9 +83,19 @@ theorem axes (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ ev
     · subst k
       cases b <;> simp [p,axis,horizontal,upright,ne] <;> decide
     cases b <;> simpa [axis,horizontal,upright,h] using a.legal k
-  have u := line sep q a t g
+  have u := line_of sep q a t g
   cases c
   · exact u.2
   · exact u.1
+
+theorem line (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ eval d L B y)
+    (q : quiet L B) (a : background p i) (b : background (p+w) i) (g : legal (p-w)) :
+    crossTerm B w (horizontal i) = 0 ∧ crossTerm B w (upright i) = 0 :=
+  line_of sep (fun c t => q c t i) a b g
+
+theorem axes (sep : ∀ x, legal x → ∀ y, ¬ legal y → eval d L B x ≠ eval d L B y)
+    (q : quiet L B) (ne : j ≠ i) (b c : Bool) :
+    crossTerm B (axis j b) (axis i c) = 0 :=
+  axes_of sep (fun x t => q x t i) ne b c
 
 end Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary

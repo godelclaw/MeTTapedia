@@ -42,12 +42,16 @@ import Mettapedia.Combinatorics.WitnessRigidity.CrossSharp
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.Local.flat
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.Local.agree
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.jac_add
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.at_letter_of
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.at_letter
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.local_test_of
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.local_test
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.background.legal
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.expand
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.test_zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.line_of
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.line
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.axes_of
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.axes
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.diagonal
 #print axioms Mettapedia.Combinatorics.WitnessRigidity.Cross.Ternary.cube

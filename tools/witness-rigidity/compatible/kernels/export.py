@@ -11,6 +11,8 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "detach": ("DetachPairs", ("Detach.model", "Detach.many", "Detach.exact_count",
+                               "Detach.reduced", "Detach.counterexample", "Detach.ternary")),
     "factors": ("SumFactorPacking", ("SumFactor.reads_iff", "SumFactor.factor_iff",
                                     "SumFactor.decoder_iff", "SumFactor.covered.count",
                                     "SumFactor.maximal_iff", "SumFactor.packing")),

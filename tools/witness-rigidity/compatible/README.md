@@ -14,6 +14,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 |---|---|
 | [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
+| [Exact deletion](detach) | A site with no simultaneous radial and vertical activity contributes exactly two or four legal values |
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
 | [All minimum-dimensional separators](minimum) | Exactly the independent single-site marks, up to local shears and an affine output change |
 | [All nonzero vertical squares](curved) | Minimum derivative rank and a nonzero square at every site force the complete classification in any output dimension |
