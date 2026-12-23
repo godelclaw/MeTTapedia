@@ -1,4 +1,5 @@
-import MettapediaFourColor.LocalTwinOpening
+import MettapediaFourColor.LocalTwinTrace
+import MettapediaFourColor.LocalPhaseSquareDecision
 import MinimalRepair
 import MettapediaFourColor.AugmentAudit
 import MettapediaFourColor.LocalAudit
@@ -82,3 +83,23 @@ run_cmd do
      ``TwinCut.finish_by_corner, ``TwinCut.colour_by_corner]
     [`FourColor.Augment.Local.TwinCut.finishCode, `FourColor.Augment.Local.TwinCut.walkCode,
      ``TwinCut.finish_after_change, ``TwinCut.colourable, ``TwinCut.exact_two]
+
+run_cmd do
+  checkRepairRoots "Conflict and return"
+    [``Partner.equal_of_seeds, ``Partner.one_spare, ``Cap.touch_iff_return,
+     ``ReturnSite.transfer, ``Confined.fixed, ``Cap.Trace.spread, ``Cap.Trace.read,
+     ``Cap.safe_iff, ``Cap.safe_eq, ``Cap.return_decision, ``Slots.testBitAt_sound,
+     ``Cap.same_region, ``Cap.pullback, ``Cap.recut_eq, ``Cap.retarget, ``Cap.retarget_iff,
+     ``Cap.changed_site, ``Partner.square_iff, ``Partner.square_finish,
+     ``TwinCut.Switch.facial, ``TwinCut.Switch.only, ``TwinCut.Switch.circuits,
+     ``TwinCut.Switch.individual, ``TwinCut.Switch.clash, ``TwinCut.Switch.other_mark,
+     ``TwinCut.Switch.closure, ``TwinCut.Switch.stuck, ``TwinCut.Switch.no_descent,
+     ``TwinCut.Switch.identical, ``TwinCut.Switch.returns, ``TwinCut.Switch.table,
+     ``TwinCut.Switch.one_beyond, ``TwinCut.Switch.colour,
+     ``PhaseSquare.geometry, ``PhaseSquare.spherical, ``PhaseSquare.facial,
+     ``PhaseSquare.spare_cycles, ``PhaseSquare.requests, ``PhaseSquare.no_pinned_finish,
+     ``PhaseSquare.marks_iff, ``PhaseSquare.no_direct, ``PhaseSquare.detour,
+     ``PhaseSquare.finish, ``PhaseSquare.square, ``PhaseSquare.invisible,
+     ``PhaseSquare.three, ``PhaseSquare.same_view, ``PhaseSquare.no_view_descent, ``PhaseSquare.gain]
+    [``TwinCut.finish_after_change, ``TwinCut.colourable, ``TwinCut.exact_two,
+     ``TwinCut.finish_by_corner, ``TwinCut.colour_by_corner]

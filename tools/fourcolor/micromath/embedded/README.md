@@ -1808,3 +1808,51 @@ join. The stream proves the local truth laws. Lean proves the
 challenge  7ab3bc945d9744cdd6f8aa845c5ab9851de3290f8daf3e4d282cdb2efd416330
 proof      1b47b762099216cea29c73aa634baee1b9eb0de982d6e4c0b56110d3a39efaf5
 ```
+
+### Switching both matchings
+
+Run the [three graph checks](conflict_switch.py) in this directory.
+Use a fresh output directory for the [Micromath proof](switch_laws.py).
+
+```sh
+python3 -B conflict_switch.py
+python3 -B switch_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+All three graphs are cubic spheres with 52 vertices. The input
+triangulations use diagonal changes from the plantri-derived seed
+in [local_clock.py](local_clock.py). The program checks the short
+separating cuts and enumerates whole perfect matchings, including
+both phases of the spare cycle. A direct finish allows a mark to be
+chosen and at most one exchange from the retained matching.
+
+| Mark | Conflict circuit | What happens after the first exchange |
+| --- | ---: | --- |
+| 25–27 | 17 | No new mark touches the spare eight-cycle. Mark 12–16 works on either branch. |
+| 7–0 | 7 | Both original marked cycles offer marks, but only marks on the spare 22-cycle win. |
+| 9–21 | 13 | Neither branch has a direct finish. Another exchange at 9–21 opens the exit at 1–6. |
+
+The middle row is a program control. The first and last examples
+also have Lean proofs. At 9–21 the complete matching changes on a
+second eight-cycle outside the original circuit and its conflicting
+cycle. The program regenerates the [42 cuts](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPhaseSquareDecision.lean)
+from whole partners. Lean verifies them by tracing forced choices
+and reading the old spare phase. The exact length of three exchanges
+requires that first mark. In the program, all six other initial
+marks give a two-exchange finish.
+
+Micromath checks both directions of the
+[local square rule](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPhaseTransfer.lean).
+Two separately legal edits at a fixed mark fit together exactly when
+at each vertex one of the edits keeps its old mate. Two bits encode
+one of three neighbours. The fourth code is forbidden. Readback tests
+all 1,024 assignments to the underlying Boolean inputs. Both proof
+checkers accept the joined stream of 48,626 instructions (459,823 bytes).
+The controls reject dropping the degree restriction and changing the
+joined conclusion. The Lean proof handles graph interpretation, the
+arbitrary-length walks and the obstruction to strict descent.
+
+```text
+challenge  e78954390af8082f91f1287d79e4ffa5b36bfb25551dbe2a72be6c327b9bb450
+proof      6dbc28f1ef4b029c63e7ceb6a1f05bb7d790fe0e3d8c3a5b3002467d92796f6a
+```

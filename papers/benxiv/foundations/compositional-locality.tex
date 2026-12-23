@@ -1653,6 +1653,108 @@ one at nine edges. These minima concern this circuit test on the
 three examples. A proof that a suitable operation must be reachable
 on every remaining map is still missing.
 
+\paragraph{A repair can become available while a conflict persists.}
+Suppose two parts of a proposed circuit ask for opposite choices on
+the same even cycle. Does switching the retained matching have to
+reduce the conflict before we can finish? The following square gives
+a reason to allow a sideways move.
+
+Write $F\sim H$ when the perfect matchings have just the marked edge
+$xy$ in common. Suppose $F\sim H$, $J\sim H$ and $F\sim K$. The two
+edits replace $F$ by $J$ and $H$ by $K$. Then
+\[
+  J\sim K \quad\Longleftrightarrow\quad
+  \text{at every vertex at least one edit keeps its old mate.}
+\]
+Indeed, at a vertex away from the mark, name the three edges $f,h,t$,
+with $f$ chosen by $F$ and $h$ by $H$. Changing $f$ while keeping
+$h$ forces $t$. Changing $h$ while keeping $f$ also forces $t$.
+Both changes together therefore collide. If one choice stays, the
+other avoids it by hypothesis. At the two marked vertices all four
+matchings agree. This proves the rule for whole matchings, regardless
+of the number or length of the cycles changed.
+
+\paragraph{How to read the next move.}
+Suppose $x,y$ lie on different cycles off $F$. Choose a legal new mark $ij$. To find which edges the next
+partner must spare, start with the two edges off $F$ leaving $i$ and
+the two leaving $j$. Mark them free. Walk along each cycle, alternating
+free and taken, stopping at a marked end. All edges of $F$ except $ij$
+are also free. This is exact. Each turn away from the mark offers
+exactly two choices off $F$, and on an untouched cycle either phase
+is possible.
+
+To recover the whole complement of one partner at $ij$, add the
+edges spared inside the untouched cycles by a single old partner.
+Every new partner arises this way. The old and new marks join the
+same two odd cycles. Pasting the restrictions on these cycles from one
+partner and the remaining cycles from the other works in both
+directions. Thus a path from $i$ to $j$ in the resulting graph tests
+one joint choice. The union over incompatible choices would be unsafe.
+
+There is also a way to find new marks. Suppose removing $H$ leaves
+just two cycles. If the old $x$-cycle meets the new $y$-cycle, walk
+from $x$ on the old cycle until the first change of side. That edge
+joins the two new cycles, so it is a legal mark with $H$ retained.
+Conversely such a mark on the old cycle witnesses the intersection.
+This supplies an opportunity. Its success still depends on the order
+of the edges.
+
+\paragraph{Two switches on a sphere.}
+In the 52-vertex example of \path{LocalPhaseSquare}, the edge
+$9$--$21$ borders a pentagon. With $F$ retained the circuit
+\[
+ 21,20,29,43,45,47,46,32,31,26,25,27,28,21
+\]
+misses the component at $9$. Its requests at $25$--$27$ and $32$--$46$
+are incompatible. The only two partners $A,B$ each obstruct exactly
+one of them. They differ around an eight-cycle $Z$. With either of
+them retained, the possible partners are $F,J$, differing around
+another eight-cycle $T$, disjoint from $Z$ and the displayed circuit.
+All four arrows below represent reversible exchanges at $9$--$21$.
+\[
+ \begin{array}{ccc}
+       & A &\\[-2pt]
+ \nearrow && \searrow\\[-2pt]
+ F && J\\[-2pt]
+ \searrow && \nearrow\\[-2pt]
+       & B &
+ \end{array}
+ \qquad
+ \begin{array}{c|c|c|c}
+  \text{retained}&\text{cycle lengths}&\text{legal marks}&
+       \text{winning marks in one exchange}\\ \hline
+  F&9,35,8&7&0\\
+  A,B&15,29,8&7&0\\
+  J&9,35,8&7&1
+ \end{array}
+\]
+At $J$, move to $1$--$6$ and use the phase of $A$ on $Z$. A path
+of length 25 now joins the new ends. The original conflict persists.
+Even the component vertex sets, the set of legal marks, the partners
+at $9$--$21$ and the actual mates on the circuit and on $Z$ agree
+between $F$ and $J$.
+
+Consequently no well-founded rank determined by these observations
+can always decrease at the old mark until a one-exchange finish
+becomes available. A decrease from $F$ leads to $A$ or $B$.
+Neither can finish next. Both can only return at this mark to a state
+with the original rank. The argument allows the best phase at each
+step. Changing the first mark or retaining more information is outside
+this lower bound.
+
+\paragraph{Finite checks.}
+Lean verifies the rotations, the four states, the square and the path.
+For the three states without a direct finish, the computer checks
+$3\cdot7\cdot2=42$ cuts. Every crossing edge of each cut is forced
+into the corresponding partner. \path{conflict_switch.py} reconstructs
+these inputs independently and checks that choosing any of the other
+six initial marks instead permits two exchanges. The separate
+\path{switch_laws.py} proof in Micromath checks the local cubic rule
+in 48,626 instructions including the join. The geometry and the
+argument about ranks are in Lean. What remains is a geometric reason
+why every outstanding case supplies successful moves, possibly through
+several switches that leave a visible conflict unchanged.
+
 \paragraph{Checks of the choice of face.}
 On the two 52-vertex examples in \path{cap_return.py}, test every
 unfinished partner pair at a pentagon whose two sets of dots are cuts.

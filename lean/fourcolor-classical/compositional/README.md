@@ -389,6 +389,55 @@ the previous table of finishing partners and their detours. The
 compare the tests with actual partners. Universal supply of a
 successful change remains open.
 
+### What a successful switch must remember
+
+At a mark xy, F and H are perfect matchings sharing exactly xy.
+Suppose replacing F by J alone works, and replacing H by K alone
+works. The [square rule](../MettapediaFourColor/LocalPhaseTransfer.lean)
+says both replacements work together exactly when they change
+disjoint sets of vertices. At an unmarked vertex the two old mates
+occupy two edges. Each change would require the one remaining edge.
+This short argument is independent of the number and length of the
+cycles changed.
+
+A [new mark](../MettapediaFourColor/LocalConflictSwitch.lean) is
+available on the old x-cycle when that cycle crosses between the
+two new cycles, assuming there are just two. To test a mark,
+[trace the forced decisions](../MettapediaFourColor/LocalReturnTrace.lean)
+out from both ends, alternating spare and take. This gives exactly
+the edges spared by every partner. With additional cycles, copy the
+decisions there from one old partner. Every old choice gives exactly
+one new partner, and this accounts for all new partners. A path
+joining the new ends in that complement finishes the exchange.
+
+Two examples separate the questions of moving and finishing.
+
+* At 25–27 on the [first sphere](../MettapediaFourColor/LocalTwinConflict.lean)
+  a circuit of length 17 asks for opposite choices on an eight-cycle.
+  Even unlimited exchanges using the old mark, any mark within the
+  union of the two loops or any edge touching the eight-cycle stay
+  in three states. No such move finishes. The two branches have
+  identical partitions, yet 36–37 works only on one branch and
+  28–29 only on the other. The [common exit](../MettapediaFourColor/LocalTwinTrace.lean)
+  12–16 works on both. The initial matching itself has other exits.
+* At 9–21 on the [second sphere](../MettapediaFourColor/LocalPhaseSquare.lean)
+  the initial matching has no direct finish, even if the mark can
+  be chosen freely. The four states at the fixed mark form a square.
+  Replacing the retained matching twice can reach its opposite corner.
+  There the original conflict on the thirteen-edge loop persists,
+  together with the entire component partition, every legal mark,
+  every partner at 9–21 and the actual mates on both loops.
+  Nevertheless, 1–6 now works. [The lower bound](../MettapediaFourColor/LocalPhaseSquareDecision.lean)
+  rules out guaranteed strict descent at 9–21 by any well-founded
+  rank reading only those observations until a direct finish appears.
+  A different first mark or additional information can change the answer.
+
+The [replay](../../../tools/fourcolor/micromath/embedded/conflict_switch.py)
+checks the finite inputs and includes a third sphere where the successful
+marks have to lie on the spare cycle. The local composition rule is also
+checked in [Micromath](../../../tools/fourcolor/micromath/embedded/switch_laws.py).
+Universal supply of a successful sequence is open.
+
 ## Why the choice of face matters
 
 There is a [52-vertex example](../MettapediaFourColor/LocalNonagonChoice.lean).
