@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortDominates
 import MettapediaFourColor.LocalPortTileExclusion
 import MettapediaFourColor.LocalPortArcDensity
 import MettapediaFourColor.LocalPortFanSelect
@@ -232,6 +233,22 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Simultaneous regions and hexagon supply"
+    [``Port.Region.equivalent, ``Port.Region.family, ``Port.Region.attached,
+     ``Port.Wheel.Partition.unique, ``Port.Wheel.Partition.layer, ``Port.Wheel.Partition.central,
+     ``Port.Wheel.Partition.connected, ``Port.Wheel.Partition.complement,
+     ``Port.Wheel.Partition.regions, ``Port.Wheel.Partition.supply, ``Port.Wheel.Partition.read,
+     ``Port.Wheel.Partition.run, ``Port.Wheel.Partition.palette, ``Port.Wheel.Partition.options,
+     ``Port.Wheel.Partition.Rim565666.valid, ``Port.Wheel.Partition.Rim565666.solve,
+     ``Port.Wheel.Partition.Rim565556.valid, ``Port.Wheel.Partition.Rim565556.solve,
+     ``Port.Wheel.Partition.Rim566566.valid, ``Port.Wheel.Partition.Rim566566.solve,
+     ``Port.Wheel.Partition.Rim565656.valid, ``Port.Wheel.Partition.Rim565656.solve,
+     ``Port.Wheel.Partition.select, ``Port.Wheel.Budget.footprint, ``Port.Wheel.Budget.classes,
+     ``Port.Wheel.Budget.balance]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 /- Reference exclusion explicitly uses smaller-map induction. Require
 the descent and the new exchange in the dependency closure of each
 endpoint. The repair roots above remain independent of this induction. -/
@@ -271,7 +288,19 @@ run_cmd do
     ``Port.Wheel.Ribbon.back, ``Port.Wheel.Ribbon.adjusted, ``Port.Dual.realize]
   let long := parity ++ pair ++ arcFull ++ [``Port.Wheel.Tile.read, ``Port.Wheel.Tile.orient,
     ``Port.Wheel.Tile.matched, ``Port.Wheel.second_high, ``Port.Wheel.ribbon_rule, ``Port.Wheel.exclude]
+  let regions := [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
+    ``Port.Wheel.Partition.run, ``Port.Wheel.Partition.supply, ``Port.Wheel.Partition.complement,
+    ``Port.Wheel.Layout.restore, ``Port.Wheel.Native.divides]
+  let six := parity ++ regions ++ [``Port.Wheel.Partition.select, ``Port.Wheel.partition_rule,
+    ``Port.Wheel.Partition.Rim565666.solve, ``Port.Wheel.Partition.Rim565556.solve,
+    ``Port.Wheel.Partition.Rim566566.solve, ``Port.Wheel.Partition.Rim565656.solve,
+    ``Port.Dual.singleCut, ``Port.Wheel.ribbon_rule, ``ReferenceEvenWheelExclusion.exclude]
+  let stars := six ++ low ++ [``Port.Wheel.six_high_neighbour, ``Port.Wheel.high_neighbour]
   let checks :=
+    [(``Port.Wheel.partition_rule,regions), (``Port.Wheel.six_high_neighbour,six),
+      (``Port.Wheel.dominates,stars), (``Port.Wheel.six_account,stars ++ [``Port.Wheel.Budget.balance]),
+      (``Port.Wheel.star_density,stars ++ total ++ [``Port.Wheel.Budget.footprint,
+        ``Port.Wheel.curvature_limit])] ++
     [(``Port.Wheel.ribbon_rule,parity), (``Port.Wheel.long_rim,long),
       (``Port.Wheel.thirteen,long ++ tally ++ [``Port.Wheel.Budget.select_fee,
         ``Port.Wheel.Budget.only_extra, ``Port.Wheel.long_rim])] ++

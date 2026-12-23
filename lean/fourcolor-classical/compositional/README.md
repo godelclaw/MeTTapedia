@@ -1483,3 +1483,55 @@ Both cases contradict minimality. Consequently
 selects a high vertex of degree **7 through 13** with score at most
 eleven. This conclusion uses smaller planar maps. It leaves the
 repair of the remaining short rims open.
+
+### Every five and every six has a high neighbour
+
+We can now [contract several regions](../MettapediaFourColor/LocalPortRegionFamily.lean)
+in a single smaller map. Divide a wheel into a hub region and
+disjoint intervals of petals. Assign boundary positions to the
+regions they touch. Two positions assigned to the same region
+cannot be consecutive. The [disk argument](../MettapediaFourColor/LocalPortPartitionDisk.lean)
+proves that each region and its complement are connected. One
+colouring of the quotient gives a common colour to the positions
+assigned to each region. We retain that whole exterior through
+each exchange. The [reconstruction](../MettapediaFourColor/LocalPortPartitionRun.lean)
+returns its final colouring everywhere outside the wheel.
+
+Suppose all six neighbours of a six have degree five or six. Pair
+the fives within each run. Even runs use the matched wheel. One
+odd run uses the ribbon. At least two odd runs leave just the four
+rows below up to rotation. Each digit on the boundary is a colour,
+and each letter can take any colour different from its two equal
+neighbours. In the first three rows name the first two colours 0
+and 1, then choose the remaining names so `a` differs from 3.
+In the last row the three regions touch pairwise, fixing all names.
+
+| Petal degrees | Boundary | Starts | Needing exchange | Cuts along a branch, at most |
+|---|---|---:|---:|---:|
+| [565666](../MettapediaFourColor/LocalPortPartitionDirect.lean) | `01a10b0c0d` | 54 | 0 | 0 |
+| [565556](../MettapediaFourColor/LocalPortPartitionDirect.lean) | `01a10b0c` | 18 | 0 | 0 |
+| [566566](../MettapediaFourColor/LocalPortPartitionOpposite.lean) | `01a1b10c0d` | 54 | 3 | 4 |
+| [565656](../MettapediaFourColor/LocalPortPartitionAlternating.lean) | `01a12b20c` | 27 | 2 | 1 |
+
+The finite checks in Lean cover the six positions, permitted starts,
+direct fillings and every return of each chosen cut. A cut may
+require several whole-component moves. The proof does not give a
+constant bound on the number of edges changed. The starts include
+all required words and may include words with no physical exterior.
+
+Thus [each six](../MettapediaFourColor/LocalPortSixHigh.lean), like
+each five, needs a neighbour of degree at least seven. In a least
+counterexample the closed stars of the high vertices cover the map.
+Write `h` for their number, `Q` for their total degree excess above
+six, and `r` for the extra copies when each vertex is counted once
+for every high star containing it. The stars count `7h + Q` vertices
+with multiplicity. There are `12 + Q` fives by Euler. Hence the
+[exact constraints](../MettapediaFourColor/LocalPortDominates.lean)
+on the number of sixes and the total size are
+
+    number of sixes + r + 12 = 6h
+    number of vertices + r + 36 ≤ 19h
+
+The second bound uses the earlier inequality `Q + 36 ≤ 12h`.
+These constraints still allow high vertices to meet each other,
+and leave the general selection problem open.
