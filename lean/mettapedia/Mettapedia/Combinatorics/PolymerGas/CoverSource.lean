@@ -133,6 +133,43 @@ theorem source_majorizes {w : UnionWeight K} {a r : V → Finset K → ℝ} {c :
       fun T => negativeActivatedLogPartition_insert G (hD T) hp, Pi.add_apply]
     exact ih.add hlog
 
+/-- The comparison function of the source switches can be fixed before
+the actual activities, provided their coefficient bounds are fixed. -/
+theorem source_log_envelope (r : V → Finset K → ℝ)
+    {ρ c : V → ℝ} (hr : ∀ i T, 0 ≤ coefficient (r i) T) (hr' : ∀ i, r i univ ≤ ρ i)
+    (hD : DobrushinCondition G (fun p => ((-ρ p : ℝ) : ℂ)) c)
+    (Λ S : Finset V) :
+    ∃ g : Finset K → ℝ, g univ ≤ |coefficient (activatedLogPartition G (-ρ) Λ) S| ∧
+      ∀ (w : UnionWeight K) (a : V → Finset K → ℝ), (∀ i, Majorizes w (a i) (r i)) →
+      Majorizes w (fun T => coefficient (activatedLogPartition G (fun p => a p T) Λ) S) g := by
+  have hn (p T) : 0 ≤ r p T := by
+    rw [← zeta_coefficient (r p) T]
+    exact sum_nonneg fun U _ => hr _ _
+  have hle (p T) : r p T ≤ ρ p := by
+    apply le_trans _ (hr' p)
+    rw [← zeta_coefficient (r p) T, ← zeta_coefficient (r p) univ]
+    exact sum_le_sum_of_subset_of_nonneg (powerset_mono.mpr (subset_univ _))
+      (fun U _ _ => hr _ _)
+  have hρ (p) : 0 ≤ ρ p := (hn p univ).trans (hr' p)
+  refine ⟨fun T => coefficient (negativeActivatedLogPartition G (fun p => r p T) Λ) S, ?_,
+    fun w a hh T => ?_⟩
+  · let W := supportCardinalityWeight (fun _ : V => (∅ : Finset Unit)) 0 le_rfl
+    have hbase := activatedLogPartition_majorizes G W hρ hD
+      (a := fun p => -r p univ) (fun p => by
+        simpa [W, abs_of_nonneg (hn p univ)] using hle p univ) Λ S
+    simp only [W, supportCardinalityWeight_apply, zero_mul, Real.exp_zero, one_mul,
+      negativeActivatedLogPartition, coefficient_neg, Pi.neg_apply] at hbase ⊢
+    exact (neg_le_abs _).trans (hbase.trans (neg_le_abs _))
+  have hd (T) : DobrushinCondition G (fun p => ((-r p T : ℝ) : ℂ)) c := by
+    refine hD.mono_activity fun p => ?_
+    simp only [Complex.norm_real, Real.norm_eq_abs, abs_neg]
+    exact (abs_of_nonneg (hn p T)).le.trans ((hle p T).trans (le_abs_self _))
+  have hjoint := source_majorizes G hh hd Λ
+  have hx := hjoint (S.disjSum T)
+  rw [coefficient_pair (fun B => activatedLogPartition G (fun p => a p B) Λ),
+    coefficient_pair (fun B => negativeActivatedLogPartition G (fun p => r p B) Λ)] at hx
+  simpa only [UnionWeight.right, toLeft_disjSum, toRight_disjSum] using hx
+
 /-- At each spatial support, the entire weighted difference sum is
 bounded by one scalar coefficient with negative activities. -/
 theorem source_log_bound (w : UnionWeight K) (a : V → Finset K → ℝ)
@@ -145,33 +182,77 @@ theorem source_log_bound (w : UnionWeight K) (a : V → Finset K → ℝ)
   have hh (p) : Majorizes w (a p) (r p) := by
     intro T
     simp [r, coefficient_zeta]
-  have hle (p T) : r p T ≤ ρ p := by
-    apply le_trans _ (h p)
-    exact sum_le_sum_of_subset_of_nonneg (subset_univ _)
-      (fun T _ _ => mul_nonneg (zero_le_one.trans (w.one_le T)) (abs_nonneg _))
-  have hd (T) : DobrushinCondition G (fun p => ((-r p T : ℝ) : ℂ)) c := by
-    refine hD.mono_activity fun p => ?_
-    simp only [Complex.norm_real, Real.norm_eq_abs, abs_neg]
-    exact (abs_of_nonneg ((hh p).eval_nonneg T)).le.trans ((hle p T).trans (le_abs_self _))
-  have hjoint := source_majorizes G hh hd Λ
-  have hj : Majorizes w
-      (fun T => coefficient (activatedLogPartition G (fun p => a p T) Λ) S)
-      (fun T => coefficient (negativeActivatedLogPartition G (fun p => r p T) Λ) S) := by
-    intro T
-    have hx := hjoint (S.disjSum T)
-    rw [coefficient_pair (fun B => activatedLogPartition G (fun p => a p B) Λ),
-      coefficient_pair (fun B => negativeActivatedLogPartition G (fun p => r p B) Λ)] at hx
-    simpa only [UnionWeight.right, toLeft_disjSum, toRight_disjSum] using hx
-  refine hj.sourceNorm_le.trans ?_
-  have hρ (p) : 0 ≤ ρ p := ((hh p).eval_nonneg univ).trans (hle p univ)
-  let W := supportCardinalityWeight (fun _ : V => (∅ : Finset Unit)) 0 le_rfl
-  have hbase := activatedLogPartition_majorizes G W hρ hD
-    (a := fun p => -r p univ) (fun p => by
-      simpa [W, abs_of_nonneg ((hh p).eval_nonneg univ)] using hle p univ) Λ S
-  simp only [W, supportCardinalityWeight_apply, zero_mul, Real.exp_zero, one_mul,
-    negativeActivatedLogPartition, coefficient_neg, Pi.neg_apply] at hbase ⊢
-  exact (neg_le_abs _).trans (hbase.trans (neg_le_abs _))
+  have hr (p) : r p univ ≤ ρ p := by simpa [r, zeta, sourceNorm] using h p
+  obtain ⟨g,hg,hmajor⟩ := source_log_envelope G r (fun i => (hh i).nonneg) hr hD Λ S
+  exact (hmajor _ _ hh).sourceNorm_le.trans hg
 
+
+open Filter Topology
+
+omit [DecidableEq V] [DecidableRel G.Adj] in
+/-- The non-strict Kotecký–Preiss test leaves an open neighborhood for
+the Dobrushin test, including when some of the activities are zero. No
+lower bound on the size of that neighborhood is needed. -/
+theorem KoteckyPreissCondition.dobrushin_nhds {G : SimpleGraph V} {z : V → ℂ} {a : V → ℝ}
+    (h : KoteckyPreissCondition G z a) :
+    ∃ c, ∀ᶠ y in 𝓝 z, DobrushinCondition G y c := by
+  let b := fun i => ‖z i‖ * Real.exp (a i)
+  let c := fun t i => b i + t
+  let R := fun t i (S : Finset V) => (1 - Real.exp (-c t i)) * Real.exp (-∑ j ∈ S, c t j)
+  have hb (i) : 0 ≤ b i := mul_nonneg (norm_nonneg _) (Real.exp_pos _).le
+  have ht (i S) : ∀ᶠ t : ℝ in 𝓝[>] 0,
+      (∀ j ∈ S, G.Adj i j) → ‖z i‖ < R t i S := by
+    by_cases hS : ∀ j ∈ S, G.Adj i j
+    case neg => exact Eventually.of_forall fun _ h => (hS h).elim
+    by_cases hi : z i = 0
+    · filter_upwards [self_mem_nhdsWithin] with t hp
+      intro _
+      have hp' : 0 < c t i := add_pos_of_nonneg_of_pos (hb i) hp
+      rw [hi, norm_zero]
+      exact mul_pos (sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hp')))
+        (Real.exp_pos _)
+    have hi' : 0 < b i := mul_pos (norm_pos_iff.mpr hi) (Real.exp_pos _)
+    have hlt : ‖z i‖ < R 0 i S := by
+      simp only [R, c, add_zero]
+      calc
+        ‖z i‖ = b i * Real.exp (-a i) := by
+          simp [b, mul_assoc, ← Real.exp_add]
+        _ ≤ b i * Real.exp (-(b i + ∑ j ∈ S, b j)) :=
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg (h.bound i S hS))) hi'.le
+        _ = b i * Real.exp (-b i) * Real.exp (-∑ j ∈ S, b j) := by
+          rw [neg_add, Real.exp_add, ← mul_assoc (b i)]
+        _ < _ := by
+          apply mul_lt_mul_of_pos_right _ (Real.exp_pos _)
+          have hh := mul_lt_mul_of_pos_right (Real.add_one_lt_exp hi'.ne') (Real.exp_pos (-b i))
+          rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, add_mul, one_mul] at hh
+          exact lt_sub_iff_add_lt.mpr hh
+    have hc : Continuous (fun t => R t i S) := by
+      unfold R c
+      fun_prop
+    exact ((hc.continuousWithinAt (x := 0)).eventually (lt_mem_nhds hlt)).mono fun _ ht _ => ht
+  obtain ⟨t,ht',he⟩ := ((show ∀ᶠ t : ℝ in 𝓝[>] 0, 0 < t from
+    self_mem_nhdsWithin).and (eventually_all.mpr fun i => eventually_all.mpr (ht i))).exists
+  refine ⟨c t, ?_⟩
+  have hy (i S) : ∀ᶠ y in 𝓝 z, (∀ j ∈ S, G.Adj i j) → ‖y i‖ < R t i S := by
+    by_cases hS : ∀ j ∈ S, G.Adj i j
+    · exact (((continuous_apply i).norm.continuousAt (x := z)).eventually
+        (gt_mem_nhds (he i S hS))).mono fun _ h _ => h
+    exact Eventually.of_forall fun _ h => (hS h).elim
+  filter_upwards [eventually_all.mpr fun i => eventually_all.mpr (hy i)] with y h
+  exact ⟨fun i => (add_pos_of_nonneg_of_pos (hb i) ht').le, fun i S hS => (h i S hS).le⟩
+
+theorem kp_of_weighted_hits {X : Type*} (supp : V → Finset X) (W : UnionWeight V)
+    {a ρ : V → ℝ} {δ : ℝ} (hne : ∀ i, (supp i).Nonempty) (hρ : ∀ i, 0 ≤ ρ i)
+    (hδ : 0 ≤ δ) (hit : ∀ x, ∑ i : V with x ∈ supp i, W {i} * ρ i * Real.exp (a i) ≤ δ)
+    (hsize : ∀ i, (supp i).card * δ ≤ a i) :
+    KoteckyPreissCondition (plaquetteGraph supp) (fun i => ((-ρ i : ℝ) : ℂ)) a := by
+  apply koteckyPreissCondition_of_hits supp _ hne hδ _ hsize
+  intro x
+  apply le_trans _ (hit x)
+  apply sum_le_sum
+  intro i _
+  simp only [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg (hρ i)]
+  exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_left (hρ i) (W.one_le _)) (Real.exp_pos _).le
 
 /-- Uniform envelope for source-dependent regular activities. One may
 choose the source family and the fields separately at each measurement
@@ -186,21 +267,14 @@ theorem regularLog_source_envelope {X : Type*} (supp : V → Finset X) (W : Unio
       (∀ T L, 0 < partitionFunction (plaquetteGraph supp) (fun i => f i T) L) ∧
       ∀ S, sourceNorm w (fun T => regularLog supp (fun i => f i T) S) ≤
         |regularLog supp (-ρ) S| := by
-  let z := fun i => ((-ρ i : ℝ) : ℂ)
-  have hz (i) : ‖z i‖ = ρ i := by
-    simp only [z, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg (hρ _)]
   have hD := dobrushinCondition_of_koteckyPreiss
-    (koteckyPreissCondition_of_hits supp z hne hδ (a := a)
-      (fun x => le_trans (sum_le_sum (fun i _ => by
-        rw [hz]
-        exact mul_le_mul_of_nonneg_right
-          (le_mul_of_one_le_left (hρ i) (W.one_le _)) (Real.exp_pos _).le)) (hit x)) hsize)
+    (kp_of_weighted_hits supp W hne hρ hδ hit hsize)
   refine ⟨(regularLog_hit supp (-ρ) W hne hδ
     (by simpa only [Pi.neg_apply, abs_neg, abs_of_nonneg (hρ _)] using hit) hsize).2,
     fun w f hf => ⟨fun T => partitionFunction_pos_of_dobrushin (hD.mono_activity ?_),
       source_log_bound _ w f hf hD univ⟩⟩
   intro i
-  rw [hz, Complex.norm_real, Real.norm_eq_abs]
+  simp only [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg (hρ i)]
   rw [← zeta_coefficient (f i) T]
   refine (abs_sum_le_sum_abs _ _).trans (le_trans ?_ (hf i))
   refine le_trans (sum_le_sum fun U _ => le_mul_of_one_le_left
