@@ -8,12 +8,13 @@ The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigid
 
 ## Guide to the results
 
-The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b586deb91dd7569ff83447469f3768150f9851d2) asks whether a quadratic observation separating legal from illegal words on $m$ pairs of trits must give at least $2^m$ legal outputs. The general bound here is **$3^{(2-\sqrt2)m}$**, about $1.90323^m$. Several classes attain the sharp lower bound. The unrestricted $2^m$ question remains open here.
+The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b586deb91dd7569ff83447469f3768150f9851d2) asks whether a quadratic observation separating legal from illegal words on $m$ pairs of trits must give at least $2^m$ legal outputs. The general bound here is **$3^{(2-\sqrt2)m}$**, about $1.90323^m$. At most $m$ output trits force a [complete classification](minimum) and exactly $2^m$ legal outputs. The unrestricted $2^m$ question remains open here.
 
 | Start here for | Result |
 |---|---|
 | [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
+| [All minimum-dimensional separators](minimum) | Exactly the independent single-site marks, up to local shears and an affine output change |
 | [Symmetry at minimum dimension](trace) | At most one output trit per site forces zero linear part, surjectivity and equal fibre counts modulo three |
 | [Measurements on quadratic differences](measure) | Linear lower bounds on the number of readings needed to detect zero, allowing mixed witness terms |
 | [When labels have enough room](labels) | Exact cost of polynomial interpolation under arbitrary quotas, with a test for extending a prescribed choice |

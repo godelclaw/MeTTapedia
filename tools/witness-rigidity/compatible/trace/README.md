@@ -10,7 +10,7 @@ separates legal from illegal words. The map $B$ can have arbitrary cross terms.
 
 [Trace.pairs](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TracePairs.lean) uses the original coordinates and separation hypothesis. The [counts](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TraceCounts.lean) and [first moments](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TraceBalanced.lean) are stated after an invertible linear change at each site.
 
-The symmetry is a restriction on the encoder itself. A quadratic map that permits the required decoding cannot even use a nonzero linear term at this dimension. The number of legal outputs remains a separate question, including when all terms are homogeneous apart from the constant. The [unconditional bound](../kernels) still applies with any output dimension.
+The symmetry is a restriction on the encoder itself. A quadratic map that permits the required decoding cannot even use a nonzero linear term at this dimension. The subsequent [classification](../minimum) uses this symmetry to prove that exactly $2^m$ legal outputs occur at minimum dimension. The [unconditional bound](../kernels) still applies with any output dimension.
 
 ## A general summation rule
 
