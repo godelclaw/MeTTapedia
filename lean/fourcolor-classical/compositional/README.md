@@ -225,6 +225,80 @@ the escape. The [replay and proof sizes](../../../tools/fourcolor/micromath/embe
 separate finite checks from the general theorems. Existence of a
 successful class somewhere on every residual sphere remains open.
 
+## How far can one opening travel?
+
+Delete a dual vertex and read the colours of its neighbours in cyclic
+order. A missing colour restores the vertex outright. A colour that
+occurs once lets us put the vertex back with exactly one conflict, at
+the unique occurrence. This is a new choice of opening on the same
+map. All statements below start from one complete four-port field.
+
+| Rim | Guaranteed accessible positions | Allowed operations |
+| --- | ---: | --- |
+| 5 | 5 | Exchanges at a fixed opening and slides of the opening |
+| 6 | At least 5 | The same two operations |
+| 7 | At least 4 | Exchanges with the centre temporarily absent |
+
+The [interval rule](../MettapediaFourColor/LocalPortInterval.lean)
+works at any size. Divide the four colours into two pairs using a
+nonzero Klein difference. Put a bit on each face to say which pair
+it belongs to. Start where the bit changes on the rim. Edges between
+bits lead through the cubic exterior to a second change. Close this
+path along the rim. On the sphere the resulting circuit gives a cut
+of the dual. No link within one pair crosses the cut in the disk.
+Exchange the two colours in each pair on one side, a whole component
+at a time. On the rim this changes exactly the interval between the
+two ends. The exterior determines the second end.
+
+For example, number positions from zero. On the pentagon with word
+`01023`, target the first position. Use pairs 03 and 12 and start
+after position zero. The other end is after position 1, 2 or 3.
+The three possible words are `02023`, `02323` and `02313`.
+The first two free a colour. In the last, zero occurs just once at
+the target. Renaming and reversal give every repeated target case.
+
+For a [hexagon](../MettapediaFourColor/LocalPortTravel.lean) name two
+targets. If neither works and all four colours occur, the multiplicities
+are 3,1,1,1 or 2,2,1,1. A triple occupies alternate sites. For two
+doubles count the opposite repeats. The [rank check](../MettapediaFourColor/LocalPortWord.lean)
+uses these cases. Put a target at zero. Rank a triple 2, no opposite
+repeat 5, and two opposite repeats 4. With one opposite repeat use 3
+if both targets carry the non-opposite repeat and 1 otherwise. A free
+colour or usable target has rank zero. For each positive rank some
+partition has at least three changes and lowers the rank for any
+switch confined to part of one pair and constant along each run.
+[Alternation](../MettapediaFourColor/LocalPortAlternation.lean) supplies
+such a switch on the actual disk.
+
+For a [heptagon](../MettapediaFourColor/LocalPortHeptagon.lean), try
+to confine the opening to three named positions. If there is a
+conflict, the first colour occurs only at the opening. The next two
+colours are distinct and different from the first. Name the first
+three colours 0,1,2. Each remaining position has two choices. For
+each of these sixteen words the [short check](../MettapediaFourColor/LocalPortSeven.lean)
+tries the three partitions and each possible first change, allowing
+every possible second change. Within two interval exchanges a colour
+is absent or occurs once outside the nominated three, with no other
+occurrence. After each individual Kempe step some colour occurs at
+most once by counting. This [allows reinsertion](../MettapediaFourColor/LocalPortRelay.lean)
+even when the two sides of a step require different openings.
+The two finite word checks use Lean kernel computation. Connectivity,
+transport and reconstruction are proved for arbitrary exteriors in
+the stated spherical setting.
+
+The [global consequence](../MettapediaFourColor/LocalPortSurround.lean)
+uses only the first two rows. Follow all possible finite trajectories
+from the chosen field. Either one reaches a face of another size or
+every missed face is surrounded by reachable hexagons. Indeed, a
+reached neighbour of a missed face has used up its one exception.
+It can send the opening across the third edge at the corner to the
+next neighbour. Continue around the missed face, then use dual
+connectivity. In particular every edge of a pentagon touching another
+pentagon can be reached on a five/six sphere. If no trajectory finishes,
+[the same trajectory can be continued](../MettapediaFourColor/LocalPortMatching.lean)
+to a locked pair of perfect matchings at any reached opening.
+The remaining selection problem is to force an actual finish.
+
 ## Moving a single marked edge
 
 In a cubic graph take two perfect matchings F and H with just one common

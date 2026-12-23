@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortMatching
 import MettapediaFourColor.LocalPortRescue
 import MettapediaFourColor.LocalPortDiagonal
 import MettapediaFourColor.LocalPortExamples
@@ -128,3 +129,15 @@ run_cmd do
   checkRepairRoots "Four-port obstruction"
     [``ReturnMap.trapped]
     [``ReturnMap.shifted, ``ReturnMap.escape, ``ReturnMap.coloured, ``ReturnMap.rescued]
+
+run_cmd do
+  checkRepairRoots "Opening transport"
+    [``Port.Dual.rim_amount, ``Port.Dual.second_source, ``Port.Dual.close, ``Port.Dual.split_pair,
+     ``Port.Dual.index, ``Port.RimWord.choose, ``Port.Dual.Cycle.lower, ``Port.Dual.Cycle.expose,
+     ``Port.Dual.pentagon, ``Port.Dual.hexagon, ``Port.Dual.travel_valid, ``Port.Dual.spread,
+     ``Port.Dual.surround, ``Port.Dual.everywhere_or_long, ``Port.Dual.arc, ``Port.Dual.Cycle.interval,
+     ``Port.Dual.Relay.trans, ``Port.Dual.relay_iff, ``Port.Dual.returning, ``Port.Dual.Seven.reach,
+     ``Port.Dual.Cycle.beyond, ``Port.Dual.heptagon, ``Port.Dual.name_pair, ``Port.Dual.Sealed.pair,
+     ``Port.Dual.pentagon_target, ``Port.Dual.Sealed.target, ``Port.Dual.finish_of_not_sealed]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``TwinCut.Switch.colour, ``TwinCut.colourable]
