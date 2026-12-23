@@ -11,6 +11,8 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "pencil": ("PencilPairs", ("Pencil.Tally.bound", "Pencil.fixed", "Pencil.bound",
+                             "Pencil.units_bound", "Pencil.signs_bound", "Pencil.ternary")),
     "minimum": ("ChordClassification", ("Chord.Full.isolate", "Chord.Blind.mixed",
                                         "Chord.Frame.line", "Chord.confined",
                                         "Chord.Moment.conditional", "Chord.symmetric_square",
