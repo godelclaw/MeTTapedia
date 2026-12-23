@@ -1325,3 +1325,67 @@ k ≥ 2 contributes at most 2(k − 1). Thus
 **2o(y) + s(y) ≤ 11**, since the sum of those scores is at most
 12h − 24. This selects a place to try a repair. It leaves open
 whether every selected neighbourhood can be repaired.
+
+### How three consecutive fives constrain the whole map
+
+Take three consecutive fives on the rim of a high vertex H. The
+middle five x must have a second high neighbour. Otherwise its
+neighbours in order would be
+
+```
+H    5    a    b    5       a,b in {5,6}.
+```
+
+[Keep H in the exterior](../MettapediaFourColor/LocalPortArcRead.lean)
+and expose the other four petals around x. The boundary starts at H
+and follows the path across the exposed petals. Each five contributes
+one edge to the path, each six contributes two. Keep all the exterior
+edges at H, regardless of its degree. A smaller spherical quotient
+gives the [initial colouring](../MettapediaFourColor/LocalPortArcSupply.lean).
+The [reconstruction](../MettapediaFourColor/LocalPortArcRestore.lean)
+respects the final colour of H even if an exchange changed it.
+
+For a = b = 5 the preceding fan argument already suffices. Here are
+the other three cases after fixing the first two colours to 0 and 1.
+Positions start at 0. Listed zeroes are *all* the initial zeroes.
+
+| Petals | Zeroes | Starts | Fill directly | Exceptions up to swapping 2 and 3 |
+|---|---|---:|---:|---|
+| 5565 | 0,2 | 24 | 22 | 0101232 |
+| 5655 | 0,5 | 24 | 22 | 0121303 |
+| 5665 | 0,2,4,6 | 27 | 23 | 01010202, 01020201 |
+
+The [finite checks](../MettapediaFourColor/LocalPortArcShort.lean)
+give an explicit filling or pick a turn for a separating path.
+For each possible return they give a filling or an earlier step.
+The longest branch uses four such choices. One choice can move several
+whole Kempe components. The conclusion about the
+[middle five](../MettapediaFourColor/LocalPortArcRun.lean) uses full
+planar minimality only in supplying and consuming the smaller map.
+
+Each five touching just one high vertex must therefore be beside a
+non-five on that rim. Each non-five has only two sides. With d, o, s
+measured at the same high vertex, this gives
+
+```
+d ≤ o + 2o + s ≤ 3(2o + s)/2.
+```
+
+The [selected vertex](../MettapediaFourColor/LocalPortArcRange.lean)
+has 7 ≤ d ≤ 16. Summing instead gives Q + 36 ≤ 12h, where Q is
+the sum of d − 6 over the high vertices. Since Q ≥ h, at least
+four high vertices are needed.
+
+Finally every vertex is a defect or touches a defect, by the all-six
+wheel law. Every five touches a high vertex. A high vertex and its
+rim cover the five itself. Its two further neighbours outside that
+wheel lie across the adjacent rim edges. All those exterior positions
+together [cost at most d](../MettapediaFourColor/LocalPortArcDensity.lean).
+Writing N for the number of dual vertices gives
+
+```
+N ≤ sum over high vertices of (1 + 2d) = 13h + 2Q ≤ 37h − 72.
+```
+
+These are restrictions on a least counterexample. A repair at one
+of the remaining neighbourhoods is still needed.

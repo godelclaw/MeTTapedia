@@ -23,9 +23,10 @@ variable {W : Type} {H : SimpleGraph W} {p q : W → Ink} {n : ℕ}
 def Fill (sites : Fin (n + 2) → Set W) (p : W → Ink) (c : Ink) (x : Fin (n + 2) → Ink) :=
   ∀ j, x j ≠ c ∧ x j ≠ x (j+1) ∧ ∀ v ∈ sites j, x j ≠ p v
 
-theorem install {x : Fin (n + 2) → Ink} (ok : Vertex.Proper H p) (done : Fill sites p a x) :
+theorem install_all {x : Fin (n + 2) → Ink} (ok : Vertex.Proper H p) (done : Fill sites p a x) :
     ∃ C : (EvenWheelJointRepair.target H sites).Coloring Color,
-      (∀ v, palette (C (.inl v)) = p v) ∧ palette (C (.inr none)) = a := by
+      (∀ v, palette (C (.inl v)) = p v) ∧ palette (C (.inr none)) = a ∧
+      ∀ j, palette (C (.inr (some j))) = x j := by
   let c : EvenWheelJointRepair.Vertex W n → Ink
     | .inl v => p v
     | .inr none => a
@@ -50,7 +51,13 @@ theorem install {x : Fin (n + 2) → Ink} (ok : Vertex.Proper H p) (done : Fill 
     exact (done j).2.1
   refine ⟨SimpleGraph.Coloring.mk (palette.symm ∘ c)
     (fun e => palette.symm.injective.ne (proper e)),fun _ => palette.apply_symm_apply _,?_⟩
-  exact palette.apply_symm_apply _
+  exact ⟨palette.apply_symm_apply _,fun _ => palette.apply_symm_apply _⟩
+
+theorem install {x : Fin (n + 2) → Ink} (ok : Vertex.Proper H p) (done : Fill sites p a x) :
+    ∃ C : (EvenWheelJointRepair.target H sites).Coloring Color,
+      (∀ v, palette (C (.inl v)) = p v) ∧ palette (C (.inr none)) = a := by
+  obtain ⟨C,h,k,_⟩ := install_all ok done
+  exact ⟨C,h,k⟩
 
 theorem varied (same : ∀ v ∈ hats, p v = b) (other : ∀ j, p (free j) ≠ b)
     (port : ∀ j v, v ∈ sites j → v ∈ hats ∨ v = free j)

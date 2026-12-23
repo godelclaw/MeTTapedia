@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortArcDensity
 import MettapediaFourColor.LocalPortFanSelect
 import MettapediaFourColor.LocalPortSpacedRule
 import MettapediaFourColor.LocalPortCharge
@@ -202,6 +203,19 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Open wheel reconstruction and neighbourhood count"
+    [``Port.Wheel.install_all, ``Port.Wheel.Arc.Align.order, ``Port.Wheel.Arc.distinct,
+     ``Port.Wheel.Arc.read, ``Port.Wheel.Arc.end_cases, ``Port.Wheel.Arc.forward, ``Port.Wheel.Arc.backward,
+     ``Port.Wheel.Arc.supply, ``Port.Wheel.Arc.proper, ``Port.Wheel.Arc.restore, ``Port.Wheel.Arc.run,
+     ``Port.Wheel.Native.arc_divides, ``Port.Wheel.Native.arc_finish, ``Port.Wheel.Arc.fit,
+     ``Port.Wheel.Arc.normalized, ``Port.Wheel.Arc.flip, ``Port.Wheel.Arc.options,
+     ``Port.Wheel.Arc.Arc5565.solve, ``Port.Wheel.Arc.Arc5655.solve, ``Port.Wheel.Arc.Arc5665.solve,
+     ``Port.Wheel.Budget.sides, ``Port.Wheel.Budget.twice, ``Port.Wheel.Budget.limit,
+     ``Port.Wheel.Budget.cover_high, ``Port.Wheel.Budget.two_rows, ``Port.Wheel.Budget.cover_size]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 /- Reference exclusion explicitly uses smaller-map induction. Require
 the descent and the new exchange in the dependency closure of each
 endpoint. The repair roots above remain independent of this induction. -/
@@ -230,7 +244,19 @@ run_cmd do
   let fanRoots := [``Port.Wheel.fan_rule, ``Port.Wheel.fan_gap, ``Port.Wheel.two_other,
     ``Port.Wheel.reserve]
   let tally := fan ++ low ++ [``Port.Wheel.two_other, ``Port.Wheel.Budget.account]
+  let openRow := [``Port.Wheel.Native.arc_divides, ``Port.Wheel.Native.arc_finish,
+    ``Port.Wheel.Arc.run, ``Port.Wheel.install_all, ``Port.Wheel.smaller]
+  let arcFull := openRow ++ fan ++ [``Port.Wheel.fan_gap, ``Port.Wheel.Arc.Arc5565.solve,
+    ``Port.Wheel.Arc.Arc5655.solve, ``Port.Wheel.Arc.Arc5665.solve, ``Port.Dual.singleCut]
+  let degree := arcFull ++ [``Port.Wheel.second_high, ``Port.Wheel.Budget.limit]
+  let total := degree ++ tally ++ [``Port.Wheel.Budget.charges]
   let checks :=
+    [(``Port.Wheel.arc_rule,openRow), (``Port.Wheel.facing,arcFull),
+      (``Port.Wheel.second_high,arcFull), (``Port.Wheel.range_high,degree),
+      (``Port.Wheel.short_high,total ++ [``Port.Wheel.Budget.select]),
+      (``Port.Wheel.curvature_limit,total), (``Port.Wheel.four_high,total),
+      (``Port.Wheel.density,total ++ [``Port.Wheel.Budget.cover_size,
+        ``ReferenceSixStarSupply.no_all_six_star])] ++
     fanRoots.map (·,fan) ++
     [(``Port.Region.supply,[``Port.Region.contract]),
       (``Port.Wheel.spaced_rule,[``Port.Wheel.Layout.run, ``Port.Wheel.Native.divides]),
