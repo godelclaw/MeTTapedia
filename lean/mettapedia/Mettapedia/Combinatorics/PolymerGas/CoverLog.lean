@@ -82,7 +82,8 @@ theorem regularPartition_union (hpos : ∀ L, 0 < partitionFunction (plaquetteGr
   rw [← Real.exp_log (h (B ∪ E)), he, Real.exp_add, Real.exp_log (h B), Real.exp_sum]
   exact congrArg (_ * ·) (prod_congr rfl (fun S _ => by unfold logCorrection; ring))
 
-private theorem site_kp {a : R → ℝ} {δ : ℝ} (z : R → ℂ)
+/-- The site bound includes the activity itself in the exclusion sum. -/
+theorem koteckyPreissCondition_of_hits {a : R → ℝ} {δ : ℝ} (z : R → ℂ)
     (hne : ∀ i, (supp i).Nonempty) (hδ : 0 ≤ δ)
     (hit : ∀ x, ∑ i : R with x ∈ supp i, ‖z i‖ * Real.exp (a i) ≤ δ)
     (hsize : ∀ i, (supp i).card * δ ≤ a i) :
@@ -121,7 +122,7 @@ theorem regularLog_hit (W : UnionWeight R) {a : R → ℝ} {δ : ℝ}
   let z := fun i => ((-ρ i : ℝ) : ℂ)
   have hz (i) : ‖z i‖ = ρ i := by
     simp only [z, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg (hρ i)]
-  have hD := dobrushinCondition_of_koteckyPreiss (site_kp supp z hne hδ
+  have hD := dobrushinCondition_of_koteckyPreiss (koteckyPreissCondition_of_hits supp z hne hδ
     (by simpa only [hz] using (show ∀ x, ∑ i : R with x ∈ supp i,
       ρ i * Real.exp (a i) ≤ δ from hit)) hsize)
   refine ⟨partitionFunction_pos_of_dobrushin (hD.mono_activity ?_), ?_⟩
@@ -335,7 +336,7 @@ theorem regularLog_envelope (W : UnionWeight R) {a ρ : R → ℝ} {δ : ℝ}
   let z := fun i => ((-ρ i : ℝ) : ℂ)
   have hz (i) : ‖z i‖ = ρ i := by
     simp only [z, Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg (hρ i)]
-  have hD := dobrushinCondition_of_koteckyPreiss (site_kp supp z hne hδ (a := a)
+  have hD := dobrushinCondition_of_koteckyPreiss (koteckyPreissCondition_of_hits supp z hne hδ (a := a)
     (fun x => le_trans (sum_le_sum (fun i _ => by
       rw [hz]
       exact mul_le_mul_of_nonneg_right
