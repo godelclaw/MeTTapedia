@@ -14,6 +14,8 @@ functions and a common upper bound on the Rayleigh quotients suffice
 to control the overlap of their approximate ground vectors.
 A second estimate rounds a mixture of conditional projections to one
 direction using the pointwise root of the sum of squares.
+For signed inputs at two observations, keeping the sum of products
+inside the positive part yields a bound linear in the projection loss.
 -/
 
 noncomputable section
@@ -170,5 +172,107 @@ theorem round_mixture (w : H) {u : H} {x : ι → H} (hu : 0 ≤ u) (hx : ∀ i,
   simp_rw [wedge_value, ← Finset.mul_sum] at est
   linarith only [est]
 end Rounding
+
+section Joint
+variable {ι : Type*} [Fintype ι]
+
+private lemma cross_point {x y : ι → ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hx : a^2 = ∑ i, x i ^ 2) (hy : b^2 = ∑ i, y i ^ 2) :
+    2 * max 0 (∑ i, x i * y i) ^ 2 ≤
+      (a*a)*(b*b) + ∑ i, (a*x i)*(b*y i) := by
+  let c := ∑ i, x i * y i
+  have hh : c^2 ≤ (a*b)^2 := by
+    rw [mul_pow, hx, hy]
+    exact Finset.sum_mul_sq_le_sq_mul_sq _ x y
+  have he : c ≤ a*b := le_of_sq_le_sq hh (mul_nonneg ha hb)
+  have he' : -c ≤ a*b := le_of_sq_le_sq ((neg_sq c).trans_le hh) (mul_nonneg ha hb)
+  have eq : ∑ i, (a*x i)*(b*y i) = a*b*c := by
+    unfold c
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  rw [eq]
+  change 2 * max 0 c ^ 2 ≤ _
+  rcases le_total 0 c with h | h
+  · rw [max_eq_right h]
+    nlinarith only [hh, mul_le_mul_of_nonneg_right he h]
+  · rw [max_eq_left h]
+    nlinarith only [mul_le_mul_of_nonneg_right he' (mul_nonneg ha hb)]
+
+private lemma cross_sums {a b : ℝ} {x y : ι → ℝ}
+    (hx : ∑ i, x i ^ 2 ≤ a^2) (hy : ∑ i, y i ^ 2 ≤ b^2) :
+    a^2*b^2 + ∑ i, (a*x i)*(b*y i) ≤
+      2 * ((3*a^2 + ∑ i, x i ^ 2)/4) * ((3*b^2 + ∑ i, y i ^ 2)/4) := by
+  have h : 2 * (∑ i, (a*x i)*(b*y i)) ≤
+      b^2 * (∑ i, x i ^ 2) + a^2 * (∑ i, y i ^ 2) := by
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_le_sum
+    intro i _
+    nlinarith only [sq_nonneg (b*x i-a*y i)]
+  nlinarith only [h, mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hy)]
+
+private lemma sum_projections {u z : H} {x : ι → H}
+    (hz : ‖z‖ = 1) (hx : ∀ᵐ a ∂μ, u a ^ 2 = ∑ i, (x i) a ^ 2) :
+    ∑ i, ⟪z,x i⟫_ℝ^2 ≤ ‖u‖^2 := by
+  calc
+    _ ≤ ∑ i, ‖x i‖^2 := Finset.sum_le_sum fun i _ => by
+      have h := abs_real_inner_le_norm z (x i)
+      rw [hz, one_mul] at h
+      simpa only [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) h 2
+    _ = _ := by
+      simp_rw [← real_inner_self_eq_norm_sq, L2.inner_def, Real.inner_apply]
+      rw [← integral_finsetSum _ (fun i _ => iprod (x i) (x i))]
+      exact integral_congr_ae (hx.mono fun a h => by simpa only [sq] using h.symm)
+
+/-- Suppose the pointwise lengths of two vector-valued tests are
+multiples of the conditional unit vectors z and w. The positive part
+of their signed pairing retains at most the product of their energies
+after subtracting one quarter of each projection loss. The two
+conditional measures can be different. -/
+theorem signed_pair [SFinite μ] {Y : Type*} [MeasurableSpace Y]
+    {ν : Measure Y} [SFinite ν]
+    {x : ι → H} {y : ι → Lp ℝ 2 ν}
+    {u z : H} {v w : Lp ℝ 2 ν}
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hz : ‖z‖ = 1) (hw : ‖w‖ = 1)
+    (ez : u = ‖u‖ • z) (ew : v = ‖v‖ • w)
+    (hx : ∀ᵐ a ∂μ, u a ^ 2 = ∑ i, (x i) a ^ 2)
+    (hy : ∀ᵐ b ∂ν, v b ^ 2 = ∑ i, (y i) b ^ 2) :
+    (∫ p, max 0 (∑ i, (x i) p.1 * (y i) p.2) ^ 2 ∂μ.prod ν) ≤
+      ((3*‖u‖^2 + ∑ i, ⟪z,x i⟫_ℝ^2)/4) * ((3*‖v‖^2 + ∑ i, ⟪w,y i⟫_ℝ^2)/4) := by
+  have est : (∫ p, 2 * max 0 (∑ i, (x i) p.1 * (y i) p.2) ^ 2 ∂μ.prod ν) ≤
+      ∫ p, (u p.1*u p.1)*(v p.2*v p.2) +
+        ∑ i, (u p.1*(x i) p.1)*(v p.2*(y i) p.2) ∂μ.prod ν := by
+    refine integral_mono_of_nonneg
+      (Filter.Eventually.of_forall fun _ => mul_nonneg (by norm_num) (sq_nonneg _))
+      ((Integrable.mul_prod (iprod u u) (iprod v v)).add
+        (integrable_finsetSum _ fun i _ =>
+          Integrable.mul_prod (iprod u (x i)) (iprod v (y i)))) ?_
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hx,
+      Measure.quasiMeasurePreserving_snd.ae hy,
+      Measure.quasiMeasurePreserving_fst.ae ((Lp.coeFn_nonneg u).mpr hu),
+      Measure.quasiMeasurePreserving_snd.ae ((Lp.coeFn_nonneg v).mpr hv)]
+      with p hp hq ha hb
+    exact cross_point (x := fun i => x i p.1) (y := fun i => y i p.2) ha hb hp hq
+  rw [integral_const_mul, integral_add (Integrable.mul_prod (iprod u u) (iprod v v))
+    (integrable_finsetSum _ fun i _ => Integrable.mul_prod (iprod u (x i)) (iprod v (y i))),
+    integral_finsetSum _ (fun i _ => Integrable.mul_prod (iprod u (x i)) (iprod v (y i))),
+    integral_prod_mul (fun a => u a*u a) (fun b => v b*v b)] at est
+  have idu (r : H) : (∫ a, u a*r a ∂μ) = ⟪u,r⟫_ℝ := by
+    rw [real_inner_comm, L2.inner_def]
+    rfl
+  have idv (r : Lp ℝ 2 ν) : (∫ b, v b*r b ∂ν) = ⟪v,r⟫_ℝ := by
+    rw [real_inner_comm, L2.inner_def]
+    rfl
+  have eq (i : ι) :
+      (∫ p, (u p.1*x i p.1)*(v p.2*y i p.2) ∂μ.prod ν) =
+      (‖u‖ * ⟪z,x i⟫_ℝ)*(‖v‖ * ⟪w,y i⟫_ℝ) := by
+    rw [integral_prod_mul (fun a => u a*x i a) (fun b => v b*y i b), idu, idv]
+    congr 1
+    · rw [← real_inner_smul_left, ← ez]
+    · rw [← real_inner_smul_left, ← ew]
+  simp_rw [idu, idv, real_inner_self_eq_norm_sq, eq] at est
+  have key := cross_sums (sum_projections hz hx) (sum_projections hw hy)
+  linarith only [est, key]
+
+end Joint
 
 end Mettapedia.QuantumTheory.YangMills.BandResolution
