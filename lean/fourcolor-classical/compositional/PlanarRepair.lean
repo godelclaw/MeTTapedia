@@ -1,6 +1,7 @@
 import MettapediaFourColor.LocalPortSharedEnd
 import MettapediaFourColor.LocalPortTieRule
 import MettapediaFourColor.LocalPortDoubleRule
+import MettapediaFourColor.LocalPortTripleNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -408,6 +409,29 @@ run_cmd do
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment.Triple in
+run_cmd do
+  checkRepairRoots "Opening growth and geometric return"
+    [``escape_route, ``tests_valid, ``reflected_valid, ``pointwise, ``triple, ``Frame.budget,
+     ``Seven.offer, ``Seven.unique, ``Seven.single, ``Seven.grow, ``read_row, ``Rows.seven,
+     ``Rows.sectors, ``Rows.account, ``Blocked.pentagon, ``Blocked.balance, ``Blocked.flanks,
+     ``Blocked.across, ``Blocked.both, ``Fork.grow, ``Lead.compare, ``Feeds.entry, ``Feeds.grow,
+     ``Returns.zero, ``Returns.colour, ``Port.Dual.Moment.Triple.increase, ``Port.Dual.Moment.Triple.cycle,
+     ``Port.Dual.Moment.Triple.move, ``Port.Dual.Moment.Triple.same,
+     ``Port.Dual.Moment.Triple.opposite, ``Passage.link,
+     ``Port.Dual.Moment.Triple.route, ``linked, ``Sends.feed, ``Port.Dual.Moment.Triple.select, ``all_send,
+     ``entry_at, ``Port.Dual.Moment.Triple.gain, ``select_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment.Native in
+run_cmd do
+  checkRepairRoots "Native geometric return"
+    [``triple_disk, ``atlas, ``network_gain, ``terminal, ``separated]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
 open Port.Dual.Moment.Native in
 run_cmd do

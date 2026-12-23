@@ -1799,6 +1799,125 @@ eight and the triangle 24 plus their reflections. These last
 identities currently use kernel computation. Which contacts force
 a finish on arbitrary spherical maps remains open.
 
+## A loop of blocked contacts cannot amplify forever
+
+There is a way to combine the counts even when the next opening is
+not specified in advance. Isolate a chosen set of centres S and keep
+one actual Kempe class on the remaining graph. A switch on a less
+punctured graph restricts to switches of whole components here. All
+counts below use this **same class**, including when regions overlap.
+Write X(e) for the number of complete named assignments in the class
+with just one conflict, at e. Suppose the class gives no full colouring.
+
+* At a five, all spokes have equal counts.
+* At a six, X₀ + X₁ = X₃ + X₄. In particular if X₀ ≤ X₁ and X₄ ≤ X₃,
+  then X₀ ≤ X₃. This lets a comparison pass between two opposite
+  pairs of fives even when the pairs do not touch.
+* At a six with fives at 0 and 1, the two flanking spokes together
+  have count 3X₀. Each has count at least X₀.
+* At a seven with fives at 0,1,2, the **opposite** spokes at 4 and 5
+  together have count **at least 3X₁**. The other four degrees are free.
+
+In the last two rules at least one exit has strictly larger count if
+the input has positive count. An opening at the input gives positivity.
+[Follow comparisons](../MettapediaFourColor/LocalPortTripleLead.lean)
+to such a split. If both branches lead back to the active set and this
+works from every active edge, take an edge of maximum count in that
+finite set. Its count would have to increase. Thus the original class
+contains a complete colouring. This argument works for an arbitrary
+[network](../MettapediaFourColor/LocalPortTripleNetwork.lean), with
+no bound on the number of centres or the length of the exchanges.
+
+For example, read `555*55*` around a seven, where each star denotes
+one unrestricted degree. From an opening at the middle of the triple,
+a path from the opposite pair back to the triple suffices. It may
+follow edges between fives and cross sixes with two opposite pairs
+as above. [The path theorem](../MettapediaFourColor/LocalPortTriplePathways.lean)
+gives a complete colouring reachable with those centres isolated.
+Alternatively select a set of fives. Let each travel to a triple with
+both opposite petals in the selected set. They can go to different
+sevens. The [selection theorem](../MettapediaFourColor/LocalPortTripleSelect.lean)
+gives a colouring or points to a selected vertex for which that
+geometric condition fails, with a reachable opening there.
+The [strict gain](../MettapediaFourColor/LocalPortTripleGain.lean)
+uses a single zero on the initial edge. The [native application](../MettapediaFourColor/LocalPortTripleNative.lean)
+supplies all the disks and separates the two groups in a minimal
+counterexample. The existence of such a returning network on an
+arbitrary remaining sphere is open.
+
+### Why the seven amplifies
+
+Write the neighbours of H in order as u,y,x,U,V,W,Z. Erase x,y,u
+of degree five, keeping H. The seven boundary sites are H,U, four
+seams, Z in that order. Write their colours as w₀ through w₆.
+Fill the path x,y,u with a,b,c. Consecutive colours must differ,
+a avoids w₁,w₂,w₃, b avoids w₃,w₄ and c avoids w₄,w₅,w₆.
+Count two things for each word.
+
+* D counts fillings with b = w₀. These open just the middle spoke.
+* O counts fillings together with a new hub colour avoiding
+  w₁,w₆,a,b,c. If the old hub colour works we are already done.
+
+Summing over the same exterior class gives ΣO ≥ 3ΣD by the test
+below. When using assignments to all vertices the three free labels
+give the same factor 64 on both sides. Each offer now conflicts with
+exactly one of V,W. Otherwise the colouring is complete, since V and
+W are adjacent. There is no double counting. The new hub colour is
+different from U,Z and occurs at V or W. If U and Z differ this
+exhibits three colours. If they agree, U,V,W already use three.
+Thus the [old hub colour](../MettapediaFourColor/LocalPortTripleCount.lean)
+is forced as the missing fourth. This proves the claimed bound.
+
+### Finite check for the seven
+
+The [kernel check](../MettapediaFourColor/LocalPortTripleWeigh.lean)
+currently uses computation. Here is a small arithmetic reproduction.
+Name the four colours 0,1,2,3 in order of first use. Of 91 proper
+cyclic words, 60 have no immediate filling. For each of the three
+splits of the palette into pairs put a mark at every site whose
+layer differs from that at the preceding site, cyclically. In the
+following tests `1` and `.` both require a mark, `-` requires no
+mark. Read positions from 0 to 6.
+
+```
+1..11-1    7     1---111  -12     -.1111.    4     1111---   12
+1111..-    2     -11--11   -6     111-..1   -4     .11-11.   -3
+-11-11-   -6     1--1-11  -12     11-11..    4     .1-111.    4
+..-1111   -2     1-111..    3     1-11..1    1     1-..111    6
+1-111--   -6     --1111-  -12     --1-111    4
+```
+
+For each matching test take the four sites marked `1`. Multiply
+the coefficient by +1 if the first and third colours agree and by
+−1 otherwise. Do the same for the second and fourth. Sum over
+tests and splits, then add the score of the reversed word starting
+at the same hub. Each summand cancels by the four-position
+involution above. Subtract this total score from 4(O − 3D).
+The remainder vanishes except for +4 at 0101231 and 0123101,
++8 at 0120321 and 0123021, and six negative cases.
+
+These six [have an immediate exchange](../MettapediaFourColor/LocalPortTripleExit.lean).
+A request a/i starts just after site i in the split into layer 1
+with colours 0,a and layer 0 with the other two. The actual return
+gap j crosses in the opposite direction. For the listed j/layer
+add a by bitwise XOR on that layer **outside** the interval
+(min(i,j), max(i,j)]. This switches whole components. The new
+word admits a direct filling in each case.
+
+```
+word       a/i       j/layer
+0101201    2/3       0/0  2/0  5/1
+0101212    2/3       0/0  2/0  4/1
+0102101    2/0       1/0  4/1  6/1
+0120312    1/4       1/0  3/0  5/1
+0121202    1/1       2/0  4/1  6/1
+0123012    2/0       1/0  3/1  5/1
+```
+
+Thus no negative remainder occurs in a class without a finish.
+The cancellation on assignments uses actual component involutions.
+It would not follow from a list of possible boundary colours alone.
+
 ## What a disk tells its neighbour
 
 Fix a proper four-colouring of a triangulated disk and a nonzero
