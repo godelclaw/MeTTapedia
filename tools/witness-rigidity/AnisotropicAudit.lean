@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.AnisotropicPairs
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.aligned
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.radial
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.bal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.passes
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.onV
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.onR
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.contra
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.zero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.member
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.equal
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Regular.same
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.class_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.detect_class
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.single
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.reduce
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.chart
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.Chart.ker
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.witness
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.activity
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.impossible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.three
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.evaluate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.exclude
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.independence
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.iff_independent
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.vertical
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.equivalence
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.criterion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.Anisotropic.ternary

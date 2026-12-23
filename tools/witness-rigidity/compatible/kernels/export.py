@@ -11,6 +11,8 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "anisotropic": ("AnisotropicPairs", ("Anisotropic.exclude", "Anisotropic.criterion",
+                                        "Anisotropic.equivalence", "Anisotropic.ternary")),
     "twins": ("TwinsPairs", ("Twins.table", "Twins.plane", "Twins.twins",
                             "Twins.independence", "Twins.ternary")),
     "normal": ("NormalSpacePairs", ("NormalSpace.law", "NormalSpace.square",
