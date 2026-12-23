@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortTileExclusion
 import MettapediaFourColor.LocalPortArcDensity
 import MettapediaFourColor.LocalPortFanSelect
 import MettapediaFourColor.LocalPortSpacedRule
@@ -216,6 +217,21 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Parity repair and rim coverage"
+    [``Port.Wheel.Ribbon.forced, ``Port.Wheel.Ribbon.back, ``Port.Wheel.Ribbon.rejoin,
+     ``Port.Wheel.Ribbon.adjusted, ``Port.Wheel.Ribbon.lift, ``Port.Wheel.Ribbon.install,
+     ``Port.Wheel.Ribbon.change_end, ``Port.Wheel.Ribbon.solve, ``Port.Wheel.Ribbon.read_band,
+     ``Port.Wheel.Ribbon.strategy, ``Port.Wheel.Budget.only_extra, ``Port.Wheel.Budget.fee_bound,
+     ``Port.Wheel.Budget.budget, ``Port.Wheel.Budget.select_fee, ``Port.Wheel.Tile.tight,
+     ``Port.Wheel.Tile.overlap, ``Port.Wheel.Tile.flanks, ``Port.Wheel.Tile.six,
+     ``Port.Wheel.Tile.singleton, ``Port.Wheel.Tile.disjoint, ``Port.Wheel.Tile.matched,
+     ``Port.Wheel.Tile.used, ``Port.Wheel.Tile.cut, ``Port.Wheel.Tile.parity, ``Port.Wheel.Tile.stem,
+     ``Port.Wheel.Tile.ribbon, ``Port.Wheel.Tile.cover, ``Port.Wheel.Tile.pay,
+     ``Port.Wheel.Tile.read, ``Port.Wheel.Tile.orient]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 /- Reference exclusion explicitly uses smaller-map induction. Require
 the descent and the new exchange in the dependency closure of each
 endpoint. The repair roots above remain independent of this induction. -/
@@ -250,7 +266,15 @@ run_cmd do
     ``Port.Wheel.Arc.Arc5655.solve, ``Port.Wheel.Arc.Arc5665.solve, ``Port.Dual.singleCut]
   let degree := arcFull ++ [``Port.Wheel.second_high, ``Port.Wheel.Budget.limit]
   let total := degree ++ tally ++ [``Port.Wheel.Budget.charges]
+  let parity := [``Port.Wheel.spaced_rule, ``Port.Wheel.Layout.run, ``Port.Wheel.Native.divides,
+    ``Port.Wheel.Ribbon.strategy, ``Port.Wheel.Ribbon.read_band, ``Port.Wheel.Ribbon.forced,
+    ``Port.Wheel.Ribbon.back, ``Port.Wheel.Ribbon.adjusted, ``Port.Dual.realize]
+  let long := parity ++ pair ++ arcFull ++ [``Port.Wheel.Tile.read, ``Port.Wheel.Tile.orient,
+    ``Port.Wheel.Tile.matched, ``Port.Wheel.second_high, ``Port.Wheel.ribbon_rule, ``Port.Wheel.exclude]
   let checks :=
+    [(``Port.Wheel.ribbon_rule,parity), (``Port.Wheel.long_rim,long),
+      (``Port.Wheel.thirteen,long ++ tally ++ [``Port.Wheel.Budget.select_fee,
+        ``Port.Wheel.Budget.only_extra, ``Port.Wheel.long_rim])] ++
     [(``Port.Wheel.arc_rule,openRow), (``Port.Wheel.facing,arcFull),
       (``Port.Wheel.second_high,arcFull), (``Port.Wheel.range_high,degree),
       (``Port.Wheel.short_high,total ++ [``Port.Wheel.Budget.select]),

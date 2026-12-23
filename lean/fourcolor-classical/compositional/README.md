@@ -1389,3 +1389,97 @@ N ≤ sum over high vertices of (1 + 2d) = 13h + 2Q ≤ 37h − 72.
 
 These are restrictions on a least counterexample. A repair at one
 of the remaining neighbourhoods is still needed.
+
+### One unmatched five on an even rim
+
+Read a wheel of even degree in reverse rotation order. Start with
+a five and a six, then concatenate any sequence of the blocks
+`6` and `55` to complete the rim. For example,
+`56 55 6 55 6` has degree eight and qualifies.
+
+A five advances one step along the second row, a six two steps.
+Contract the core together with position 0 and the odd positions
+from 3 onwards. They are spaced. From a colouring of the smaller
+map, rename the colours to read
+
+```
+0 1 2 0 a 0 b 0 c 0 ...  (back to position 0).
+```
+
+All free letters are nonzero. Each remaining block sees a triple
+`0 a 0`. In a block of two fives, the first sees `0 a` and the second
+sees `a 0`. Give the hub colour 0 and the initial five and six
+colours 2 and 3. Along the remaining path we have the nonzero
+colours except the indicated letter, repeated twice in a double
+block. The last colour must differ from 2.
+
+* If a step has two choices, both colours of the next list remain
+  possible, and so on to the last list. Hence failure
+  [forces the whole path](../MettapediaFourColor/LocalPortRibbonPath.lean)
+  from 3 to 2. At each step the old colour, the letter and the
+  new colour are the three different nonzero colours.
+* Separate colours {0,1} from {2,3} at the first 1 to 2 transition.
+  The exterior supplies a return. On the arc containing the initial
+  0 and 1 we can interchange 2 and 3, or interchange 0 and 1.
+  [Both alternatives](../MettapediaFourColor/LocalPortRibbonCut.lean)
+  come from whole components of the same exterior colouring.
+* Suppose interchanging 2 and 3 also fails. Read both forced paths
+  backwards from 2 on the affected suffix. The letter must be 1,
+  since otherwise one of the two letters would equal the current
+  path colour. Thus on that suffix both paths alternate 2 and 3.
+  Number the path starting at step 0 with colour 3. The length is
+  even, so the suffix has 2 at even steps and 3 at odd steps. Before
+  the first 2, the original path has 3 at even steps and 1 at odd
+  steps. These descriptions disagree at **both** parities.
+* Choose the 0 and 1 interchange instead. The preceding argument
+  ensures that position 3 stays zero and that the path has already
+  reached 2 when it has to avoid changed zeroes. Give the first
+  two petals colours 3 and 1. Exchange 1 and 3 along the original
+  path up to its first 2. The earlier letters are 2, and the step
+  into 2 is still legal. Keep the rest of the path. On the changed
+  suffix its colours avoid both 0 and 1. It ends in 2 beside 3.
+
+The [parity argument](../MettapediaFourColor/LocalPortRibbonParity.lean)
+and [reconstruction](../MettapediaFourColor/LocalPortRibbonRepair.lean)
+work even when one letter serves two petals or the cut crosses a
+block. The [wheel law](../MettapediaFourColor/LocalPortRibbonRule.lean)
+has no length bound.
+
+### Why some high vertex has degree at most thirteen
+
+Refine the earlier score. Start with 2o + s. A five touching at
+least three high vertices pays one extra to a high neighbour if
+its two flanks there are fives. There is
+[at most one extra](../MettapediaFourColor/LocalPortTileCharge.lean)
+per five. Indeed, the other high neighbours of an isolated high
+position on a pentagon must occupy the two adjacent positions
+opposite it. Hence a five touching k high vertices still pays at
+most 2(k − 1). Again some high vertex has score at most eleven.
+
+On this rim draw two kinds of tiles.
+
+* A non-five covers itself and both flanks.
+* If two consecutive fives have a high vertex opposite their edge
+  outside the wheel, mark the edge and cover its two ends.
+
+The [middle-five rule](../MettapediaFourColor/LocalPortTileGeometry.lean)
+ensures coverage. Each two-position tile is paid by its endpoints.
+A five on two marked edges pays twice by the extra rule. Thus
+there are at most five tiles. If the rim length is at least 14,
+there is [at most one unit of overlap](../MettapediaFourColor/LocalPortTileCount.lean).
+An overlap requires five triples on a rim of length 14.
+
+Adjacent non-fives would overlap twice. A high petal would have
+a five on each flank, costing two more units. Neither flank can
+pay for a marked edge, since any overlap excludes two-position
+tiles. Thus all the non-fives are sixes.
+
+Pair consecutive fives across every unmarked edge. A five covered
+once has exactly one such partner. With no overlap the paired
+wheel law applies. With one overlap, just one five is left between
+two sixes. Start at that five and apply the even-rim law above.
+Both cases contradict minimality. Consequently
+[`thirteen`](../MettapediaFourColor/LocalPortTileExclusion.lean)
+selects a high vertex of degree **7 through 13** with score at most
+eleven. This conclusion uses smaller planar maps. It leaves the
+repair of the remaining short rims open.
