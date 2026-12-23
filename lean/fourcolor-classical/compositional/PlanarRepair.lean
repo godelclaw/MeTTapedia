@@ -174,6 +174,17 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Boundary expansion"
+    [``Port.Dual.Insertion.only_jump, ``Port.Dual.Insertion.divides, ``Port.Dual.Divides.traced,
+     ``Port.Vertex.restrict, ``Port.Dual.Insertion.reach, ``Port.Dual.Insertion.prolong_avoiding,
+     ``Port.Dual.Insertion.shorter, ``Port.Wheel.Row.ordered, ``Port.Wheel.Row.insertion,
+     ``Port.Wheel.Row.sector, ``Port.Wheel.Row.erase, ``Port.Wheel.Row.descend,
+     ``Port.Wheel.Row.solves_descend, ``Port.Wheel.Row.realize, ``Port.Wheel.transition,
+     ``Port.Wheel.position]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 /- Reference exclusion explicitly uses smaller-map induction. Require
 the descent and the new exchange in the dependency closure of each
 endpoint. The repair roots above remain independent of this induction. -/
@@ -193,16 +204,17 @@ run_cmd do
     ``Port.Wheel.Native.finish]
   let pair := [``Port.Wheel.Native.smaller, ``Port.Wheel.Native.reconstruct,
     ``Port.Wheel.Native.crossing, ``Port.Wheel.repair]
-  let low := required ++ shell ++ pair ++ [``Port.Wheel.necklaces, ``Port.Wheel.Rim56666.solve,
-    ``Port.Wheel.Rim56566.solve, ``Port.Wheel.Rim55566.solve, ``Port.Wheel.Rim56556.solve,
-    ``Port.Wheel.Rim55555.solve, ``Port.Dual.singleCut]
   let outer := shell ++ [``Port.Wheel.Thread.path, ``Port.Wheel.Thread.solve]
+  let low := required ++ outer ++ [``Port.Wheel.necklaces, ``Port.Wheel.Rim56666.solve,
+    ``Port.Wheel.Rim56566.solve, ``Port.Wheel.Rim56556.solve, ``Port.Dual.singleCut,
+    ``Port.Wheel.Row.solves_descend, ``Port.Dual.Insertion.divides, ``Port.Vertex.restrict]
   let checks :=
     roots.map (·,required) ++ mixed.map (·,low) ++
-    floor.map (·,low ++ outer ++ [``Port.Wheel.charge]) ++
+    floor.map (·,low ++ [``Port.Wheel.charge]) ++
     [(``Port.Wheel.other_neighbour,outer), (``Port.Wheel.exclude,pair),
       (``Port.Wheel.supply,[``Port.Wheel.smaller]), (``Port.Wheel.rule,shell)]
-  let forbidden := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+  let forbidden := [`FourColor.Augment.Local.Port.Wheel.Rim55555,
+    `FourColor.Augment.Local.Port.Wheel.Rim55566, `FourColor.fourColorTheorem, `FourColor.BasicFourColor,
     `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
     `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
     `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,

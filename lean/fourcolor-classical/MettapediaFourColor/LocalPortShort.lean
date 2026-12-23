@@ -1,12 +1,14 @@
 import MettapediaFourColor.LocalPortOptions
+import MettapediaFourColor.LocalPortUpper
 
 /-!
 # Mixed pentagonal wheels
 
 Number the perimeter from the seam before the first pentagonal petal.
 Contract that position and alternate seams after the initial gap.
-The following two free positions serve to name the palette. Eight
-normalized entries require cuts, the others have direct fillings.
+The following two free positions serve to name the palette. Three
+upper rows suffice for all mixed cases. Seven normalized entries
+need cuts. A shorter row is exhibited by restriction.
 -/
 namespace FourColor.Augment.Local.Port.Wheel
 open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
@@ -25,15 +27,16 @@ namespace Rim56666
 def shell : Layout 0 9 := ⟨![1, 2, 2, 2, 2], ![0, 1, 3, 5, 7]⟩
 def pick : Set (Index 0) := {i | i = 0 ∨ i = 2 ∨ i = 3 ∨ i = 4}
 
-private theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 2 ∨ i = 3 ∨ i = 4 := Iff.rfl
+theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 2 ∨ i = 3 ∨ i = 4 := Iff.rfl
+
+theorem numbered : Row.Numbered shell := by
+  refine ⟨⟨by decide +kernel,by decide +kernel⟩,?_⟩
+  intro i
+  fin_cases i <;> decide +kernel
 
 theorem order : shell.Ordered := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
-  constructor
-  · have inj : ∀ i j : shell.Owner, shell.place i = shell.place j → i = j := by decide +kernel
-    exact fun {i j} => inj i j
-  · unfold Function.Surjective
-    decide +kernel
+  have h := Row.ordered numbered.fits
+  rwa [numbered.eq] at h
 
 theorem allowed : shell.Allowed pick := by
   unfold Layout.Allowed
@@ -155,15 +158,16 @@ namespace Rim56566
 def shell : Layout 0 8 := ⟨![1, 2, 1, 2, 2], ![0, 1, 3, 4, 6]⟩
 def pick : Set (Index 0) := {i | i = 0 ∨ i = 3 ∨ i = 4}
 
-private theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 3 ∨ i = 4 := Iff.rfl
+theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 3 ∨ i = 4 := Iff.rfl
+
+theorem numbered : Row.Numbered shell := by
+  refine ⟨⟨by decide +kernel,by decide +kernel⟩,?_⟩
+  intro i
+  fin_cases i <;> decide +kernel
 
 theorem order : shell.Ordered := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
-  constructor
-  · have inj : ∀ i j : shell.Owner, shell.place i = shell.place j → i = j := by decide +kernel
-    exact fun {i j} => inj i j
-  · unfold Function.Surjective
-    decide +kernel
+  have h := Row.ordered numbered.fits
+  rwa [numbered.eq] at h
 
 theorem allowed : shell.Allowed pick := by
   unfold Layout.Allowed
@@ -265,114 +269,21 @@ theorem solve : shell.Solves pick := by
 
 end Rim56566
 
-namespace Rim55566
-
-def shell : Layout 0 7 := ⟨![1, 1, 1, 2, 2], ![0, 1, 2, 3, 5]⟩
-def pick : Set (Index 0) := {i | i = 0 ∨ i = 3 ∨ i = 4}
-
-private theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 3 ∨ i = 4 := Iff.rfl
-
-theorem order : shell.Ordered := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
-  constructor
-  · have inj : ∀ i j : shell.Owner, shell.place i = shell.place j → i = j := by decide +kernel
-    exact fun {i j} => inj i j
-  · unfold Function.Surjective
-    decide +kernel
-
-theorem allowed : shell.Allowed pick := by
-  unfold Layout.Allowed
-  simp only [chosen]
-  decide +kernel
-
-private theorem stage0121202 : Reaches shell.Ready (digits 0121202) := by
-  refine singleCut (a := ink 1) (i := 3)
-    (choices := [digits 0120202, digits 0121212, digits 0121302])
-    ?_ ?_ ?_ ?_
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  intro v hv
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl | rfl | rfl
-  · exact stop ⟨ink 0,band 23131,by decide +kernel⟩
-  · exact stop ⟨ink 1,band 20303,by decide +kernel⟩
-  · exact stop ⟨ink 1,band 20323,by decide +kernel⟩
-
-private theorem stage0121201 : Reaches shell.Ready (digits 0121201) := by
-  refine singleCut (a := ink 3) (i := 0)
-    (choices := [digits 0121231, digits 0121202])
-    ?_ ?_ ?_ ?_
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  intro v hv
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl | rfl
-  · exact stop ⟨ink 1,band 30302,by decide +kernel⟩
-  · exact stage0121202
-
-private theorem stage0120201 : Reaches shell.Ready (digits 0120201) := by
-  refine singleCut (a := ink 1) (i := 1)
-    (choices := [digits 0120301, digits 0121201])
-    ?_ ?_ ?_ ?_
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  intro v hv
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl | rfl
-  · exact stop ⟨ink 1,band 20323,by decide +kernel⟩
-  · exact stage0121201
-
-theorem solve : shell.Solves pick := by
-  apply shell.normalized pick
-  · unfold Layout.Mark
-    simp only [chosen]
-    decide +kernel
-  · unfold Layout.Mark
-    simp only [chosen]
-    decide +kernel
-  intro w _ok e one two
-  have shape : w = ![0, ink 1, ink 2, 0, w 4, 0, w 6] := by
-    funext j
-    fin_cases j
-    · exact (e 0).mpr (by simp only [chosen]; decide +kernel)
-    · exact one
-    · exact two
-    · exact (e 3).mpr (by simp only [chosen]; decide +kernel)
-    · rfl
-    · exact (e 5).mpr (by simp only [chosen]; decide +kernel)
-    · rfl
-  have check : ∀ x y : Ink, x ≠ 0 → y ≠ 0 →
-      shell.Options ![0, ink 1, ink 2, 0, x, 0, y]
-        [120323, 023131, 023121] [0120201] := by
-    decide +kernel
-  rw [shape]
-  refine @Layout.options _ _ shell _ _ _ (check (w 4) (w 6) ?_ ?_) ?_
-  · exact mt (e 4).mp (by simp only [chosen]; decide +kernel)
-  · exact mt (e 6).mp (by simp only [chosen]; decide +kernel)
-  intro d hd
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
-  rcases hd with rfl
-  · exact stage0120201
-
-end Rim55566
-
 namespace Rim56556
 
 def shell : Layout 0 7 := ⟨![1, 2, 1, 1, 2], ![0, 1, 3, 4, 5]⟩
 def pick : Set (Index 0) := {i | i = 0 ∨ i = 2 ∨ i = 4}
 
-private theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 2 ∨ i = 4 := Iff.rfl
+theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 2 ∨ i = 4 := Iff.rfl
+
+theorem numbered : Row.Numbered shell := by
+  refine ⟨⟨by decide +kernel,by decide +kernel⟩,?_⟩
+  intro i
+  fin_cases i <;> decide +kernel
 
 theorem order : shell.Ordered := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
-  constructor
-  · have inj : ∀ i j : shell.Owner, shell.place i = shell.place j → i = j := by decide +kernel
-    exact fun {i j} => inj i j
-  · unfold Function.Surjective
-    decide +kernel
+  have h := Row.ordered numbered.fits
+  rwa [numbered.eq] at h
 
 theorem allowed : shell.Allowed pick := by
   unfold Layout.Allowed
@@ -455,20 +366,52 @@ theorem solve : shell.Solves pick := by
 
 end Rim56556
 
+namespace Rim55566
+
+def shell : Layout 0 7 := ⟨![1, 1, 1, 2, 2], ![0, 1, 2, 3, 5]⟩
+def pick : Set (Index 0) := {i | i = 0 ∨ i = 3 ∨ i = 4}
+
+theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 3 ∨ i = 4 := Iff.rfl
+
+theorem numbered : Row.Numbered shell := by
+  refine ⟨⟨by decide +kernel,by decide +kernel⟩,?_⟩
+  intro i
+  fin_cases i <;> decide +kernel
+
+theorem order : shell.Ordered := by
+  have h := Row.ordered numbered.fits
+  rwa [numbered.eq] at h
+
+theorem allowed : shell.Allowed pick := by
+  unfold Layout.Allowed
+  simp only [chosen]
+  decide +kernel
+
+theorem solve : shell.Solves pick := by
+  have h : (Row.shell shell.width 7).Solves pick := by
+    have d : ∀ i, shell.width i ≤ Rim56566.shell.width i := by decide +kernel
+    apply Row.solves_descend numbered.fits Rim56566.numbered.fits d
+    rw [Rim56566.numbered.eq]
+    exact Rim56566.solve
+  rwa [numbered.eq] at h
+
+end Rim55566
+
 namespace Rim55555
 
 def shell : Layout 0 5 := ⟨![1, 1, 1, 1, 1], ![0, 1, 2, 3, 4]⟩
 def pick : Set (Index 0) := {i | i = 0 ∨ i = 3}
 
-private theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 3 := Iff.rfl
+theorem chosen (i) : i ∈ pick ↔ i = 0 ∨ i = 3 := Iff.rfl
+
+theorem numbered : Row.Numbered shell := by
+  refine ⟨⟨by decide +kernel,by decide +kernel⟩,?_⟩
+  intro i
+  fin_cases i <;> decide +kernel
 
 theorem order : shell.Ordered := by
-  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
-  constructor
-  · have inj : ∀ i j : shell.Owner, shell.place i = shell.place j → i = j := by decide +kernel
-    exact fun {i j} => inj i j
-  · unfold Function.Surjective
-    decide +kernel
+  have h := Row.ordered numbered.fits
+  rwa [numbered.eq] at h
 
 theorem allowed : shell.Allowed pick := by
   unfold Layout.Allowed

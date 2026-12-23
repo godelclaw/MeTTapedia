@@ -1126,14 +1126,85 @@ petals. The five-cycle condition on the native map ensures that two
 seams joined by an edge flank a petal of degree five.
 
 * With five sixes, use the ten-position argument above.
-* If the fives form disjoint adjacent pairs, omit the seam inside
-  each pair and contract the other seams with the wheel. The omitted
-  seam plays the role of one free position shared by both fives.
-  The next paragraph explains the repair at **any hub degree at
-  least five**.
-* Otherwise rotate the starting dart to one of the five rows below.
-  The [necklace check](../MettapediaFourColor/LocalPortNecklace.lean)
-  covers all 32 binary readings, including the previous two cases.
+* With five fives, use the alternating path construction below.
+* Otherwise start at a five immediately following a six. Number the
+  petals from zero. If positions 2 and 3 read 6, 5, start again at
+  position 3. Its predecessor is a six, and its new position 2 is
+  the original five. Thus positions 2 and 3 read 66, 56 or 55.
+  [This choice](../MettapediaFourColor/LocalPortNecklace.lean)
+  works without inspecting position 1.
+
+### Why a longer boundary can solve a shorter one
+
+Keep each seam and allow a petal to see more positions between its
+two seams. The exterior graph keeps all its edges. Add temporary
+vertices for the new positions and join consecutive positions in the
+longer boundary. A triangle on an old boundary edge is the simplest
+example. The old exterior has the following useful property for each
+division of the palette into two pairs. Each change of pair around
+the boundary can be matched to another change by a cut which
+separates no two adjacent vertices of the same pair.
+
+[The property survives insertion](../MettapediaFourColor/LocalPortStretch.lean).
+If a stretch between old positions changes pair twice or more, match
+a change to another within that stretch. Cut off the intervening new
+vertices. If there is a single change, the old ends belong to
+different pairs. Use the old cut and place its other crossing at
+any change along the second stretch it supplies. Each extra edge
+crossed at a change joins different pairs.
+
+[Prolong the starting colours](../MettapediaFourColor/LocalPortProlong.lean)
+without repeating the contracted colour on any new position. Avoid
+both old ends at the first new vertex, then alternate two colours
+avoiding the reserved colour and the far end. Execute the longer
+repair. On restriction, a switched component can split into several
+smaller ones. [Switch all of them](../MettapediaFourColor/LocalPortRestrict.lean).
+Every old edge is still present in the larger graph. No switch cuts
+through a component of the old graph. At the end, each petal sees
+a subset of its longer list of neighbours, so the very same filling
+works. The [comparison theorem](../MettapediaFourColor/LocalPortProfile.lean)
+allows any number of petals to shorten by any amount down to degree
+five. For a prescribed contraction its seams must remain independent
+on the shorter wheel.
+
+Apply this to position 1. Treat it as a six even if it is a five.
+The upper rows below all contract the seam before petal 0 and leave
+the seam before petal 1 uncontracted. Thus shortening petal 1 never
+puts two contracted seams next to each other. In each row number
+outside positions from zero, starting at the first petal's initial
+seam. The [seam lemma](../MettapediaFourColor/LocalPortLayers.lean)
+proves independence. The [quotient proof](../MettapediaFourColor/LocalPortCluster.lean)
+keeps the exterior connected, supplies a planar map with fewer darts
+and reads a single boundary colouring from it. Its contracted colour
+occurs exactly in those positions. After prolongation name that
+colour 0 and the next two colours 1 and 2. They are distinct since
+the next two positions are adjacent and neither was contracted.
+
+| Upper degrees | Contracted positions | Normalized words | Words needing exchanges |
+| --- | --- | ---: | --- |
+| 56666 | 0, 3, 5, 7 | 27 | 012010101, 012010303, 012020201 |
+| 56566 | 0, 4, 6 | 18 | 01210303, 01230301 |
+| 56556 | 0, 3, 5 | 9 | 0120101, 0120201 |
+
+For example, the first row is 0120x0y0z with x, y, z independently
+in {1,2,3}. The [finite checks](../MettapediaFourColor/LocalPortShort.lean)
+give direct fillings for 47 of the 54 entries. For the other seven
+they use 12 single-cut rules including intermediate words. Each rule
+lists a colour difference, one turn and the permitted outcomes. The
+kernel checks every possible return, each filling and the finite
+classification. [Reconstruction](../MettapediaFourColor/LocalPortDeploy.lean)
+retains one complete colouring throughout. The dependency audit
+requires the restriction theorem in this proof and excludes the
+separate 55566 and 55555 checks. The former follows from 56566 and
+the latter is covered by the general path argument.
+
+### An alternative for paired petals at any hub degree
+
+If the fives form disjoint adjacent pairs, omit the seam inside
+each pair and contract the other seams with the wheel. The omitted
+seam plays the role of one free position shared by both fives.
+This works for **any hub degree at least five** when the other
+petals have degree six.
 
 For a nonempty collection of pairs, give the retained seams their
 common quotient colour b. If the free colours vary, Franklin's
@@ -1150,33 +1221,6 @@ alternate the other two colours, starting next to the changed seam.
 This [one-exchange law](../MettapediaFourColor/LocalPortPaired.lean)
 works with an arbitrary exterior, including components that meet
 many positions.
-
-In the five remaining rows, number positions clockwise from zero,
-starting at the first petal's initial seam. Contract the indicated
-positions. They are independent by the [seam lemma](../MettapediaFourColor/LocalPortLayers.lean).
-The [quotient proof](../MettapediaFourColor/LocalPortCluster.lean)
-keeps the exterior connected, supplies a planar map with fewer darts
-and reads a single boundary colouring from it. Its contracted colour
-occurs exactly in those positions. Name that colour 0 and the next
-two colours 1 and 2. They are distinct since the next two positions
-are adjacent and neither was contracted.
-
-| Petals | Contracted positions | Normalized words | Words needing exchanges |
-| --- | --- | ---: | --- |
-| 56666 | 0, 3, 5, 7 | 27 | 012010101, 012010303, 012020201 |
-| 56566 | 0, 4, 6 | 18 | 01210303, 01230301 |
-| 55566 | 0, 3, 5 | 9 | 0120201 |
-| 56556 | 0, 3, 5 | 9 | 0120101, 0120201 |
-| 55555 | 0, 3 | 3 | none |
-
-For example, the first row is 0120x0y0z with x, y, z independently
-in {1,2,3}. The [finite checks](../MettapediaFourColor/LocalPortShort.lean)
-give direct fillings for 58 of the 66 entries. For the other eight
-they use 15 single-cut rules including intermediate words. Each rule
-lists a colour difference, one turn and the permitted outcomes. The
-kernel checks every possible return, each filling and the finite
-classification. [Reconstruction](../MettapediaFourColor/LocalPortDeploy.lean)
-retains one complete colouring throughout.
 
 ### What the high vertices must supply
 

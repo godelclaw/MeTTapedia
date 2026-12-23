@@ -1,4 +1,5 @@
 import MettapediaFourColor.LocalPortWheelRule
+import MettapediaFourColor.LocalPortAllFive
 import MettapediaFourColor.LocalPortJointExclusion
 import MettapediaFourColor.LocalPortNecklace
 import MettapediaFourColor.LocalPortCrownSupply
@@ -49,35 +50,36 @@ theorem high_neighbour (v : OrbitFace (original A small pt).toRotationSystem)
       ReferenceCurvatureLocalization.minimum_degree A small pt _
     simp only [b,decide_eq_true_eq]
     split <;> omega
-  obtain ⟨j,h⟩ := necklaces b
+  have start : b 0 = true := by
+    have a := read 0
+    rw [neg_zero] at a
+    cases e : b 0
+    · rw [e] at a
+      exact False.elim (ne a)
+    rfl
+  by_cases all : ∀ i, b i = true
+  · refine rule A small pt _ (Thread.order 0) (Thread.allowed 0) (Thread.solve 0) d size ?_
+    intro i
+    rw [read,all]
+    rfl
+  obtain ⟨j,h⟩ := necklaces b start all
   let e := WheelNeighborhood.around R d (-j).val
   have es : G.degree e.fst = 0 + 5 := by rw [WheelNeighborhood.around_fst]; exact size
   have deg (i : Index 0) : G.degree (petal R e (-i)) = if b (i+j) then 5 else 6 := by
     rw [shift R (MinimalExceptionalEmbedding.cyclic _ _) d size, read]
-  have pair (S : Finset (Index 0)) (match_ : Pairing (fun i => b (i+j)) S)
-      (disj : ∀ i ∈ S, i+1 ∉ S) (used : S.Nonempty) : False := by
-    refine exclude A small pt e es S ?_ disj used
+  have close {k : ℕ} [NeZero k] {L : Layout 0 k} (numbered : Row.Numbered L)
+      {T : Set (Index 0)} (solve : L.Solves T)
+      (shape : Row.Under L T (widths (fun i => b (i+j)))) : False := by
+    obtain ⟨r,nz,E,eq,ord,allow,repair⟩ := Row.realize numbered solve shape
+    refine rule A small pt E ord allow repair e es ?_
     intro i
-    change G.degree (petal R e i) = _
-    have a := deg (-i)
-    rw [neg_neg] at a
-    simpa only [match_ i] using a
-  have close {k : ℕ} [NeZero k] (L : Layout 0 k) (ord : L.Ordered)
-      {T : Set (Index 0)} (allow : L.Allowed T) (solve : L.Solves T)
-      (eq : Acts (fun i => b (i+j)) L) : False :=
-    rule A small pt L ord allow solve e es (fun i => (deg i).trans (eq i))
-  rcases h with h | h | h | h | h | h | h | h
-  · have a := read 0
-    have start : b 0 = false := by simpa only [neg_add_cancel] using h (-j)
-    rw [start,neg_zero] at a
-    exact ne a
-  · exact pair _ h (by decide +kernel) (by decide +kernel)
-  · exact pair _ h (by decide +kernel) (by decide +kernel)
-  · exact close _ Rim56666.order Rim56666.allowed Rim56666.solve h
-  · exact close _ Rim56566.order Rim56566.allowed Rim56566.solve h
-  · exact close _ Rim55566.order Rim55566.allowed Rim55566.solve h
-  · exact close _ Rim56556.order Rim56556.allowed Rim56556.solve h
-  · exact close _ Rim55555.order Rim55555.allowed Rim55555.solve h
+    rw [deg,eq]
+    unfold widths
+    split <;> rfl
+  rcases h with h | h | h
+  · exact close Rim56666.numbered Rim56666.solve h
+  · exact close Rim56566.numbered Rim56566.solve h
+  exact close Rim56556.numbered Rim56556.solve h
 
 end
 end FourColor.Augment.Local.Port.Wheel
