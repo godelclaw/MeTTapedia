@@ -29,6 +29,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [How much ambiguity survives moment agreement?](approximation) | Exact minimax estimation of every statistic on a finite spectrum, extremal laws and sharp cover tests |
 | [Which joint laws can verifiers realize?](inspections-lift) | An exact representation by deletions, total variation on every region and sharp intersection costs for adaptive traces |
 | [Which count laws can verifiers realize?](realization) | Complete equivalence with moment agreement, exact maximal differences and minimum costs at equality |
+| [Can almost every choice work while selection is expensive?](selection) | Sublinear verification, near-linear guaranteed selection, and a necessary range of success counts within each verdict |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
