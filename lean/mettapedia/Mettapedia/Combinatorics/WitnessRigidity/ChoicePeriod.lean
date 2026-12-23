@@ -77,12 +77,12 @@ theorem canonical :
   · exact fun h => congrArg sInf h
 
 theorem safe_close : Safe D (close D K) ↔ Safe D K := by
-  rw [← extend_iff (down D),extend_close,extend_iff (down D)]
+  rw [← extend_iff (ok := Safe D) (a := close D K) (down D),extend_close,extend_iff (down D)]
 
 theorem unblocked {x : V} :
     x ∉ blocked D K ↔ ∃ M ∈ extensions (Safe D) K, x ∈ M := by
   change ¬¬ Safe D (K ⊔ F ∙ x) ↔ _
-  rw [not_not,← extend_iff (down D)]
+  rw [not_not,← extend_iff (ok := Safe D) (a := K ⊔ F ∙ x) (down D)]
   simp only [Set.Nonempty, extensions, Set.mem_ofPred_eq, sup_le_iff, span_singleton_le_iff_mem]
   simp [and_assoc]
 
