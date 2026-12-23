@@ -1916,6 +1916,16 @@ on whole named colourings.
   checked. Its separating triangles and its 7–7 contact keep it
   outside the target of selection at short contacts.
 
+  [Handoffs](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortSevenHandoff.lean)
+  also repair this particular example. The replay starts from the
+  same field for all four choices of endpoint and direction. One
+  ordinary vertex switch gives a rigid word. A single seven-vertex
+  component switch with the two edges open moves the gap to the chosen
+  neighbour. The program checks preservation of the entire colour
+  class together with the gap. Ordinary switches with only the new
+  edge open then finish in 3, 4, 5 and 2 moves respectively. These
+  lengths are upper bounds. The general Lean theorem gives mobility.
+
 [Micromath](port_laws.py) proves the four Boolean laws for completion,
 stalling, composition of two switches on a triple, and the rim arithmetic
 of a pentagon pivot, each in both orientations. Lean proves which

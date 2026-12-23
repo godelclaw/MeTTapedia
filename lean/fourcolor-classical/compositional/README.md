@@ -2072,3 +2072,54 @@ another singleton. Thus at least one of the prescribed
 positions supplies a start with at least four destinations. The argument can be used
 for every adjacent pair. The starting field may depend on the pair.
 Reaching a destination does not guarantee completion there.
+
+### Leaving a confined heptagon
+
+Suppose ordinary tours cannot move the opening at 0. Choose either
+neighbour in advance. The following extra operation suffices to
+reach a field at that neighbour from which ordinary tours visit
+at least four positions.
+
+**Handoff.** Temporarily omit both edges. In the triangulation swap
+the colours of the whole two-colour component through the centre,
+then restore the old edge. Only the new edge stays open. The
+[support test](../MettapediaFourColor/LocalPortMoveGap.lean) is simple.
+Write a for the nonzero difference of the two colours. The edges of
+difference a together with the gap are exactly the edges whose two
+ends belong to the same half of the split. This entire set is
+preserved. It can branch at the gap. The
+[two-opening theorem](../MettapediaFourColor/LocalPortCarry.lean)
+allows fixed-support exchanges at the new mark to obtain the
+specified field. A handoff enlarges the moves available on a tour.
+
+**Choose position 6.** Fixed-mark exchanges give 0123132 by the
+three-word argument above. Use split 2 and gap 0. Return 1 would
+permit 0323132, with both 0 and 4 open. Hence the return is 5.
+The interval 1 through 5 contains just one member of the pair
+{0,2}, at site 2. Its [whole component](../MettapediaFourColor/LocalPortSpot.lean)
+in the disk therefore meets no other rim site. Change that 2 to
+0 and the centre from 0 to 2. This gives 0103132 with mark 6
+while preserving the whole support.
+
+Now request split 3 at gap 6. Return 0 gives 0130102 with 2 and 6
+open. Return 5 gives 0103131 with a missing colour. Return 3 is
+especially useful. First swap the half containing 0 to get 0103102
+with 3 and 6 open. Slide to 3. The [same separator](../MettapediaFourColor/LocalPortTwiceAt.lean)
+still works, so swap the other half to get 0103201 with 3 and 4
+open. Thus the new class hits {2,3} and {2,4}. It has at least
+four positions by the earlier dichotomy. Reflection gives the
+[other choice](../MettapediaFourColor/LocalPortSevenHandoff.lean).
+Both conclusions use the original field, with different continuations.
+
+**Supply.** Call a position mobile if some start there can tour at
+least four positions. Tours are reversible, so every position visited
+from such a start is mobile. Suppose each edge has an opening. A
+nonmobile position then has two mobile neighbours. Three nonmobile
+positions would have cyclic spacings 2,2,3. Start at the first of
+the two successive spacings of size two. The handoff to position 6
+reaches 2 or 4, a contradiction. Thus
+[at least five positions are mobile](../MettapediaFourColor/LocalPortFiveEntries.lean).
+The [native application](../MettapediaFourColor/LocalPortFiveMobile.lean)
+uses just the one-defect supply from minimality. It needs no
+contraction to choose the entries. The five starts can have different
+fields. A general proof that some such route finishes is still missing.

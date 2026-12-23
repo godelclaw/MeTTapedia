@@ -2,6 +2,7 @@ import MettapediaFourColor.LocalPortSharedEnd
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
+import MettapediaFourColor.LocalPortFiveMobile
 import MettapediaFourColor.LocalPortPentagonSites
 import MettapediaFourColor.LocalPortOctagon
 import MettapediaFourColor.LocalPortNonagon
@@ -355,6 +356,24 @@ run_cmd do
   checkRepairRoots "Native heptagon entrances" [``backwards, ``choose, ``cover]
     [``Port.Dual.Moment.Native.impossible, ``single_of_minimal,
      ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Cycle in
+run_cmd do
+  checkRepairRoots "Handoffs and heptagon supply"
+    [``Port.Dual.Reads.support_bit, ``Port.Dual.support_of_bits, ``mark_at, ``shift_marks,
+     ``spot_step, ``flip_bits, ``Here.half_keep, ``Here.twiceAt,
+     ``Port.Dual.Seven.backwards, ``Port.Dual.Seven.forwards, ``Few.retain, ``Few.isolate,
+     ``Few.leave, ``Few.exits, ``Port.Dual.return_tour, ``Port.Dual.visits_equal,
+     ``Exit.mobile_sites, ``neighbours, ``five_positions, ``five_entries]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Cycle in
+run_cmd do
+  checkRepairRoots "Graph-backed heptagon supply" [``five_mobile]
+    [``FourColor.ReferenceEvenWheelExclusion.dart_count, ``Port.Dual.Cycle.Native.choose,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
 open Port.Dual.Moment.Native in
 run_cmd do

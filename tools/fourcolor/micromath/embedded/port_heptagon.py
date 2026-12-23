@@ -90,6 +90,32 @@ def swap(g, p, a, r):
     return len(part)
 
 
+def handoff(g, start, row, u, i, pre, tail):
+    # The first switch prepares one of the rigid patterns. Only the
+    # centre and a single further rim position change on the boundary.
+    p = bytearray(start)
+    outside = g.copy()
+    outside.remove_edge(u, row[0])
+    swap(outside, p, pre, 0)
+    check(p[u] == p[row[0]])
+    palette = list(dict.fromkeys(p[x] for x in row))
+    word = "".join(str(palette.index(p[x])) for x in row)
+    check(word == ("0123213" if i == 1 else "0123132"))
+    a = p[u] ^ p[row[i]]
+    before = bytes(p)
+    outside.remove_edge(u, row[i])
+    check(swap(outside, p, a, u) == 7)
+    outside.add_edge(u, row[0])
+    check(all(p[j] != p[k] for j, k in outside.edges) and p[u] == p[row[i]])
+    check([k for k in range(7) if p[row[k]] != before[row[k]]] == [5 if i == 1 else 2])
+    for j, k in g.edges:
+        check(((before[j] ^ before[k]) in (0, a)) == ((p[j] ^ p[k]) in (0, a)))
+    for difference, root in tail:
+        swap(outside, p, difference, root)
+    check(all(p[j] != p[k] for j, k in g.edges))
+    print("handoff at", u, "to", row[i], "then complete in", len(tail), "vertex switches")
+
+
 def main():
     source = dual(RETURN)
     op = Opening(source, (1, 3))
@@ -115,6 +141,13 @@ def main():
     check(all(not (set(cubic[i]) & set(cubic[j])) for i, j in cubic.edges))
     check(all(len(set(cubic[i]) & set(cubic[j])) <= 1 for i in cubic for j in cubic if i < j))
     print("two confined heptagons", a, b, "on", len(g), "vertices,", len(cubic), "dual vertices")
+
+    # Each repair starts afresh. The two sides and both directions
+    # use a swap on seven vertices and preserve the chosen support.
+    handoff(g, p, a, u, 1, 2, [(3, 2), (2, 0), (3, 0)])
+    handoff(g, p, a, u, 6, 1, [(1, 2), (3, 0), (1, 1), (2, 1)])
+    handoff(g, p, b, v, 1, 1, [(1, 1), (2, 1), (3, 1), (1, 1), (2, 0)])
+    handoff(g, p, b, v, 6, 2, [(1, 0), (3, 0)])
 
     # Open only u. Every step uses the full component in the enlarged disk.
     disk = g.copy()

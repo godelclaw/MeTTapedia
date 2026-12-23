@@ -40,10 +40,11 @@ abbrev ask (w : Word k) (a : Ink) (i : Fin k) (P : Word k → Prop) :=
 open PlanarCuts
 
 include sphere in
-theorem Here.half_step (g : Geometry G) (c : Cycle D u d) (r : Here D u m f p)
+theorem Here.half_keep (g : Geometry G) (c : Cycle D u d) (r : Here D u m f p)
     (nz : a ≠ 0) (sep : Separates (disk D u) p a (outer D ∘ d) i j) {t : F2}
     (can : offer (word D d p) (half (word D d p) a i j t)) :
-    ∃ q, Here D u m f q ∧ word D d q = half (word D d p) a i j t := by
+    ∃ q, Here D u m f q ∧ word D d q = half (word D d p) a i j t ∧
+      Separates (disk D u) q a (outer D ∘ d) i j := by
   obtain ⟨b,hb,read⟩ := sep
   let l (x : Face D) := if bit a (p x) = t then b x else 0
   have flat : Flat (disk D u) p a l := by
@@ -71,8 +72,19 @@ theorem Here.half_step (g : Geometry G) (c : Cycle D u d) (r : Here D u m f p)
     next ht => exact .inr ⟨ht.2,rfl⟩
     exact .inl rfl
   rw [← eq] at can
-  exact ⟨q,Here.following sphere g c r (.single ⟨Vertex.route_proper r.proper
-    (sweep.route nz (flat.run r.proper nz)),a,nz,fun _ _ h => same h,⟨t,change⟩,can⟩),eq⟩
+  refine ⟨q,Here.following sphere g c r (.single ⟨Vertex.route_proper r.proper
+    (sweep.route nz (flat.run r.proper nz)),a,nz,fun _ _ h => same h,⟨t,change⟩,can⟩),eq,b,?_,read⟩
+  intro x y e v
+  apply hb e
+  simpa only [q,paint_bit] using v
+
+include sphere in
+theorem Here.half_step (g : Geometry G) (c : Cycle D u d) (r : Here D u m f p)
+    (nz : a ≠ 0) (sep : Separates (disk D u) p a (outer D ∘ d) i j) {t : F2}
+    (can : offer (word D d p) (half (word D d p) a i j t)) :
+    ∃ q, Here D u m f q ∧ word D d q = half (word D d p) a i j t := by
+  obtain ⟨q,h,eq,_⟩ := Here.half_keep sphere g c r nz sep can
+  exact ⟨q,h,eq⟩
 
 include sphere in
 theorem Here.ask (g : Geometry G) (c : Cycle D u d) (r : Here D u m f p)
