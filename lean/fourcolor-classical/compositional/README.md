@@ -1851,3 +1851,117 @@ every 100 admit both choices, 0 and 4, using the very same exterior.
 These give alternative four-port fields. The counts supply choices
 inside the class, while an extension with no opening remains excluded
 by the four colours on either pentagon.
+
+
+### An eight-step loop with an extra entrance
+
+Consider adjacent sixes `h,j` whose common neighbours `x,y` are fives.
+This is the two-triangle capped strip R004 of Robertson, Sanders, Seymour
+and Thomas. The [earlier strip audit](../../../tools/fourcolor/classical/capped-triangle-strip-audit.json)
+checks the catalogue correspondence by program. Here is a different
+way to repair this shape. It illustrates how a conflict between two
+routes can force a successful colouring.
+
+**Geometry.** Write positions 0 through 7 in order on the outside.
+The four inner vertices see the following positions and each other.
+
+    vertex    outside    inside
+       h        012       x j y
+       x        234       j h
+       j        456       y h x
+       y        670       h j
+
+In particular x and y may share a colour. The
+[rotation proof](../MettapediaFourColor/LocalPortBridgeRows.lean)
+starts at any six with consecutive neighbours of degrees 5,6,5.
+Facial triangles and the four-cycle chord condition give
+[eight distinct positions](../MettapediaFourColor/LocalPortBridgeDistinct.lean).
+Contract h to its alternate neighbours j,0,2. These neighbours
+are independent. The [smaller map](../MettapediaFourColor/LocalPortBridgePin.lean)
+is supplied by the disk contraction theorem. Its colouring gives a
+colouring off h with all three neighbours tied. If the remaining three
+neighbours have a repeated colour, give h a missing colour. Otherwise
+name the common colour 0 and the colours at 1,x,y respectively 1,3,2.
+
+**The counting argument.** Remove the four centres, preserving every
+other edge. Stay in the Kempe class of this one exterior colouring.
+Suppose no reachable word can be filled. Write m(w) for the number of
+actual labelled colourings in this class reading w. At a fixed nonzero
+XOR difference, subdivide m(w) by the matching of return gaps.
+A mask which the matching permits can be exchanged reversibly within
+that subdivision. If every matching present at w permits the mask
+sending w to v, then m(w) ≤ m(v). Around a loop all inequalities
+are equalities. Thus **each return matching occurring at the end of
+a step already occurs at its beginning**, for that step's difference.
+This is the [one-way entrance lemma](../MettapediaFourColor/LocalPortOneWay.lean).
+
+Here are the first four steps. Apply XOR to the indicated positions.
+The second half is the same rule with position i replaced by 2−i
+modulo 8 and colours 0 and 2 interchanged. This interchanges
+differences 1 and 3. It fixes difference 2. A gap i becomes gap 1−i
+modulo 8.
+
+    word      XOR    positions    result     extra checks
+    01203121   1         35       01213021   36/1 41/2
+    01213021   2          7       01213023   61/0 72/0
+    01213023   1       4567       01212132   32/1 34/1
+    01212132   2          4       01210132   46/0
+
+The last step of the reflected half takes `01203101` to `01203121`
+by XOR 2 at position 6. An extra entrance to the same word is
+
+    01023101   2        236       01203121   10/3
+
+If the entrance occurred, its return matching would also occur at
+`01203101`. So that word could use the entrance mask 236 too. The
+result `01023121` fills with `(h,j,x,y) = (2,0,1,3)`. This contradicts
+the assumed failure. The [loop proof](../MettapediaFourColor/LocalPortBridgeLoop.lean)
+checks both halves explicitly.
+
+**How to check a row.** Gap i follows position i. Split the four
+colours into the two pairs interchanged by the XOR. A turn is a gap
+between pairs. The proposed mask changes only at turns. To forbid
+the mask a return must pair a change i to a non-change j. Test
+only opposite turn directions. Flip the interval between these gaps,
+excluding its lower endpoint and including its upper endpoint.
+It fills immediately except for the annotated cases `ij/l`.
+For these, consider every possible partner of turn l, with the opposite
+direction, disjoint from i,j and without crossing ij. Either the
+second interval alone or both intervals together fill. To test a
+filling, list colours absent on 012 and 456, choose distinct h and j
+from those lists and check that 234 and 670 each miss a colour
+outside that pair. The [two-return test](../MettapediaFourColor/LocalPortChallenge.lean)
+allows all components away from the boundary to vary.
+
+**Getting to the entrance.** The short lists forced by the tied
+neighbours leave [five starting words](../MettapediaFourColor/LocalPortBridgeSeeds.lean).
+Two lead to the extra entrance.
+
+    01012313   1       4567       01013202
+    01013202   3        357       01023101   30/1 50/1 61/0 70/1
+    01021231   1          4       01020231
+    01020231   3        456       01023101   30/1 61/0 67/5
+
+For the remaining three, ask for a partner of just one turn i.
+Use the same interval test, accepting the next word in the table
+where one is shown, as well as an immediate filling.
+
+    word      XOR    ask i    next word    extra checks
+    01012131   1       3      01012031     36/4
+    01012031   2       0      01032031     01/2 03/1 07/2
+    01032031   1       2      01023031
+    01023031   3       0      fill         01/2 03/1 07/1
+    01021213   1       2      fill         25/3
+    01021313   1       2      fill         25/3
+
+The finite return and colour tests use Lean kernel computation.
+The [escape theorem](../MettapediaFourColor/LocalPortBridgeEscape.lean)
+lifts the positive count to a route from the same starting colouring.
+The [refilling proof](../MettapediaFourColor/LocalPortBridgeRestore.lean)
+leaves the resulting exterior untouched. The
+[native exclusion](../MettapediaFourColor/LocalPortBridgeNative.lean)
+uses full planar minimality for the smaller colouring. The eight
+steps are a loop of boundary counts. They give no bound of eight
+on the number of physical exchanges. The argument does not assume
+that every one-edge opening supplies the three tied neighbours.
+Classical coverage and certificate counts are unchanged.

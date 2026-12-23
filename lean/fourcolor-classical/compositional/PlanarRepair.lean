@@ -1,4 +1,5 @@
 import MettapediaFourColor.LocalPortSharedEnd
+import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortPentagonSites
 import MettapediaFourColor.LocalPortOctagon
 import MettapediaFourColor.LocalPortNonagon
@@ -313,6 +314,27 @@ run_cmd do
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
+open Port.Dual.PlanarCuts in
+run_cmd do
+  checkRepairRoots "Forced masks and the eight-step loop"
+    [``Measure.Push.part_le, ``Measure.Push.mass_le, ``Measure.enter, ``Diagram.arc,
+     ``Selects.sum_masks, ``Measure.can, ``Measure.push, ``Measure.forbid, ``Bridge.one_way,
+     ``Bridge.solve, ``Bridge.glue, ``Bridge.Rows.sector, ``Bridge.Rows.account,
+     ``Bridge.Rows.distinct, ``Bridge.Rows.restore, ``Bridge.Rows.escape,
+     ``Bridge.pin, ``Bridge.alternating, ``Bridge.Rows.finish]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+
+open Port.Dual in
+run_cmd do
+  checkRepairRoots "Native eight-position disk"
+    [``Port.Dual.Moment.Native.planar_disk, ``PlanarCuts.Bridge.Native.disk,
+     ``PlanarCuts.Bridge.Native.colour]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 open Port.Dual.Moment.Native in
 run_cmd do
   checkRepairRoots "Native opening counts"
@@ -403,6 +425,11 @@ run_cmd do
   let path := short ++ [``Port.Dual.via, ``Port.Dual.pentagon, ``Port.Dual.branches,
     ``Port.Dual.Sealed.pair, ``Port.Dual.detour, ``Port.Dual.turn_relay, ``Port.Dual.common_fixed]
   let checks :=
+    [(``Port.Wheel.no_bridge,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
+      ``Port.Dual.PlanarCuts.Bridge.alternating, ``Port.Dual.PlanarCuts.Bridge.Rows.escape,
+      ``Port.Dual.PlanarCuts.Bridge.Rows.restore, ``Port.Dual.PlanarCuts.Bridge.Native.disk,
+      ``Port.Dual.PlanarCuts.Bridge.one_way, ``Port.Dual.PlanarCuts.Measure.enter,
+      ``Port.Dual.PlanarCuts.Measure.ofClass, ``Port.Dual.PlanarCuts.balanced])] ++
     [(``Port.Wheel.entry_count,gates), (``Port.Wheel.entry_exit,long),
       (``Port.Wheel.entry_passage,path), (``Port.Wheel.fifteen_passages,gates ++ path),
       (``Port.Wheel.any_to_large,short ++ gates ++ [``Port.Dual.to_large, ``Port.Dual.surround])] ++
