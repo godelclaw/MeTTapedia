@@ -26,10 +26,10 @@ def declarations():
                 imports.add(line)
             elif line.startswith("#print axioms "):
                 checks.append(line)
-    if len(links) != 43 or len(set(links)) != 43:
-        raise ValueError("The index must refer to 36 core and seven interface audits")
-    if len(checks) != 2681 or len(set(checks)) != 2681:
-        raise ValueError("Expected 2681 distinct audited declarations")
+    if len(links) != 44 or len(set(links)) != 44:
+        raise ValueError("The index must refer to 37 core and seven interface audits")
+    if len(checks) != 2734 or len(set(checks)) != 2734:
+        raise ValueError("Expected 2734 distinct audited declarations")
     return sorted(imports), checks
 
 

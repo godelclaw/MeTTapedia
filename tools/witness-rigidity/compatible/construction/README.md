@@ -37,6 +37,8 @@ For a concrete example, group four labels 00, 01, 10 and 11 by their first bit. 
 
 This is a theorem about the [distinction calculus](../../../../lean/mettapedia/Mettapedia/Cybernetics/DistinctionCalculus/GradedQueries.lean). With [group reports](../graded), a map's one-sided preservation allowance describes the sensor threshold shift needed for transfer over an entire finite interaction. There are separate costs for finding that map and for using it. When a minimum preservation allowance is positive on finite hierarchies with an answer per row, a single rejecting map certifies that every smaller allowance fails. This separates checking the quality of a candidate from establishing optimality.
 
+The failure can persist even when every small test passes. In a [random table](../random-choice) of 20,480 requests and as many answers, each acceptance bit is independently fair. Pair the requests and group the answers in twenties. Require agreement within each pair and membership in a single answer group across pairs. With probability greater than $1-2^{-36}$, each requirement can be met separately on the whole table, both can be met on **every** subset of at most 170 pairs, and they cannot be met together on the whole table. Lean proves the finite inequality. An exact integer calculation evaluates the bound.
+
 ### 2. Finding one of many successful checks
 
 In the [binary tree example](../selection), a 20-bit name fixes a sequence of priorities for inspecting a tree with 1,048,576 input bits. For **every** input, at least 524,289 names work within 76,543 probes. Returning just one working name with a deterministic guarantee requires at least 972,033 distinct probes somewhere. Random sampling followed by checking takes under two attempts in expectation.
@@ -113,10 +115,11 @@ Each result links to its assumptions, controls and source files. The revisions l
 | [Recovering from arbitrary legal checkpoints](../connected-repair) | [ConnectedRepair](../../ConnectedRepairAudit.lean) | — | [c641c813b3](https://github.com/godelclaw/MeTTapedia/commit/c641c813b30300384e875349bf4974e15ae851b2) |
 | [Choosing an observer at a prescribed grade](../hierarchical-choice) | [HierarchicalChoice](../../HierarchicalChoiceAudit.lean) | [Audit](../hierarchical-choice/Bridge.lean) | [f5ad4fec71](https://github.com/godelclaw/MeTTapedia/commit/f5ad4fec718879e67d1304ba5ac8c34cde1d7d0f) |
 | [The output test for clocked machines](../halt) | — | [Audit](../halt/Bridge.lean) | [2d609114aa](https://github.com/godelclaw/MeTTapedia/commit/2d609114aac0b9f0719e058c8a60900a6517dc3e) |
+| [Random tables with local success and global failure](../random-choice) | [RandomChoice](../../RandomChoiceAudit.lean) | — | [7eb5bc98ce](https://github.com/godelclaw/MeTTapedia/commit/7eb5bc98cee65b52fd190b3008ea205655a63683) |
 
 ## Reproducing the results
 
-[The combined audit](audit.py) checks 2,681 distinct declarations from the 36 core audits and seven interface audits in one Lean environment. It checks the axiom lists of the indexed exports, including definitions. From the Lean project with the pinned dependencies available, run
+[The combined audit](audit.py) checks 2,734 distinct declarations from the 37 core audits and seven interface audits in one Lean environment. It checks the axiom lists of the indexed exports, including definitions. From the Lean project with the pinned dependencies available, run
 
 ```sh
 index=../../tools/witness-rigidity/compatible/construction/audit.py
