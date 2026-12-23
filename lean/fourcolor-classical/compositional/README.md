@@ -1048,3 +1048,93 @@ at least 2^(k + 2) different messages from the left. The
 [cut theorem](../MettapediaFourColor/CylinderCut.lean) makes each row
 carry one independent bit and proves that a join works precisely when
 the two words agree. A construction need only produce one agreed word.
+
+## A pentagon with five hexagonal neighbours
+
+In a **reference least counterexample**, every pentagon touches another
+pentagon or a face of size at least seven. This statement uses induction
+over smaller planar maps. It places no new hypothesis on OnePair.
+
+Read the picture in the dual triangulation. A vertex of degree five has
+five neighbours of degree six. Between consecutive neighbours sits an
+exterior vertex called a hat. Each neighbour has one more exterior
+vertex, its free position. The
+[ordered star calculation](../MettapediaFourColor/LocalPortOccurrence.lean)
+gives the ten distinct exterior positions in alternating order. Contract
+the centre, its five neighbours and the five hats. The
+[existing wheel geometry](../MettapediaFourColor/EvenWheelCarrierRepair.lean)
+proves planarity and strict dart descent for this quotient regardless of
+the parity of the rim. Minimality supplies **one** quotient colouring.
+
+Give the centre its quotient colour. Every hat has this colour and each
+free position has a different colour from it. Each rim vertex has two
+available colours. If the free colours vary, start immediately after a
+change, using the previous free colour, and continue greedily. The last
+list already excludes the first choice. This is the nonconstant part of
+Philip Franklin's wheel argument (*The Four Color Problem*, 1922,
+pp. 231–232).
+
+If the free colours coincide, the ten positions alternate 0 and 1 after
+renaming. Direct filling is impossible. The five rim vertices would have
+to alternate 2 and 3. Here is how exterior exchanges break the tie.
+
+1. Choose a nonzero two-bit difference. Pair each colour with its XOR by
+   this difference. Mark each place on the ten-cycle where the pair
+   changes.
+2. Follow the separating edges from a chosen mark. There is a second
+   mark in the same component by parity. Close the path through the
+   removed patch. On the sphere the resulting closed field gives a
+   binary side labelling. On the ring its value changes only at these
+   two marks. Every exterior Kempe component stays on one side.
+   The [cut proof](../MettapediaFourColor/LocalPortDivide.lean)
+   works for a connected patch with any number of ports under the
+   [stated incidence and order conditions](../MettapediaFourColor/LocalPortWindow.lean).
+3. Make one or two such cuts for the **same** exterior colouring.
+   The colour pair and the two side labels give three bits per position.
+   Flip whole components meeting selected triples. The
+   [realization proof](../MettapediaFourColor/LocalPortJoint.lean)
+   shows why these changes can be made together.
+4. The [eleven boundary rules](../MettapediaFourColor/LocalPortCrown.lean)
+   start at 0101010101. Each names the difference, the starting marks,
+   and possible new words. For every choice of return marks at least
+   one new word respects the three bits. Each word has an explicit
+   filling or leads to an earlier rule. The finite checks of return
+   marks, bit comparisons and final colours use Lean kernel computation.
+   They put no bound on the number of vertices in a switched component.
+
+The [installation](../MettapediaFourColor/LocalPortInstall.lean) keeps
+the entire recoloured exterior and fills the six inner vertices. There
+are two ways to enter this argument. A
+[matching pair](../MettapediaFourColor/LocalPortCrownGain.lean) with
+one matching covering all ten ports gives improvement directly. The
+[smaller-map proof](../MettapediaFourColor/LocalPortCrownExclusion.lean)
+works without that matching condition. It uses the reference minimality
+argument from Chris Emery's Lean port of the Gonthier–Werner proof.
+
+### What remains after this reduction
+
+Write Q for the sum of degree minus six over the h dual vertices of
+degree at least seven. Write a for the number of fives adjacent to at
+least one such vertex. Euler gives 12 + Q fives. With the earlier
+all-six exclusion, these fives and the high vertices cover the graph
+by their closed neighbourhoods. Adjacent stars share their two centres
+and the two vertices across their common edge. A five adjoining a
+previous star therefore adds at most two vertices.
+
+Start with the high vertices. Add adjoining fives until no more can be
+added. Every remaining five must touch another remaining five. Each
+new component therefore uses at least two of them and costs at most
+four extra vertices for its first star. The resulting
+[bound](../MettapediaFourColor/LocalPortCrownSupply.lean) on the number
+N of dual vertices is
+
+```
+N <= 24 + 3Q + 7h + 4 floor((12 + Q - a) / 2)
+N + 2a <= 48 + 5Q + 7h <= 48 + 12Q.
+```
+
+With degrees five and six only, every five touches a five and N is at
+most 48. With one seven and all others five or six, N is at most 58.
+These are restrictions on a least counterexample in the full planar
+induction. A quotient can leave the five/six class, so the independent
+joint induction for that class still has its own residual.

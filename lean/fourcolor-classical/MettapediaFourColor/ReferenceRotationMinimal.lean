@@ -1,6 +1,7 @@
 import MettapediaFourColor.ReferenceRotationGeometry
 import Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicity
-import Mettapedia.GraphTheory.FourColor.RotationGraphKempeTransport
+import Mettapedia.GraphTheory.FourColor.RotationSystemExactTransport
+import Mettapedia.GraphTheory.FourColor.GoertzelV24RotationSystemPrimalColorTransport
 import Mettapedia.GraphTheory.FourColor.GoertzelV24FourEdgeCutGluing
 
 /-! # Reference minimality supplies the geometric counterexample class
@@ -90,8 +91,11 @@ def minimal_graphbacked :
   notColorable := by
     rintro ⟨c, tait⟩
     apply minimal_not_tait G point minimal
-    let e := RotationGraphKempeTransport.adjacencyIso (minimalRotation G minimal point)
-      (minimal_simple G minimal point)
+    let e : (minimalRotation G minimal point).edgeAdjacencyGraph ≃g
+        (minimalGraphData G minimal point).toRotationSystem.edgeAdjacencyGraph := by
+      rw [GoertzelV24SimpleGraphTaitBridge.toRotationSystem_edgeAdjacencyGraph_eq_lineGraph]
+      exact GoertzelV24RotationSystemPrimalColorTransport.edgeAdjacencyIso _
+        (minimal_simple G minimal point)
     exact ⟨c.comp e.toHom, fun edge => tait (e edge)⟩
   smallerColorable candidate strict sphere :=
     minimal_smaller_tait G candidate minimal point sphere strict

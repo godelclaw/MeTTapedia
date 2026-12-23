@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortCrownSupply
 import MettapediaFourColor.LocalPortMatching
 import MettapediaFourColor.LocalPortRescue
 import MettapediaFourColor.LocalPortDiagonal
@@ -141,3 +142,62 @@ run_cmd do
      ``Port.Dual.pentagon_target, ``Port.Dual.Sealed.target, ``Port.Dual.finish_of_not_sealed]
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+run_cmd do
+  checkRepairRoots "Five hexagons around a pentagon"
+    [``Port.Dual.PortRing.at_port, ``Port.Dual.PortRing.separate, ``Port.Dual.PortRing.divides,
+     ``Port.Dual.realize, ``Port.Dual.composeCuts, ``Port.Dual.singleCut,
+     ``Port.Dual.Crown.no_direct, ``Port.Dual.Crown.alternating, ``Port.Dual.Crown.equal_cut,
+     ``Port.Dual.Crown.Frame.reconstruct, ``Port.Dual.Crown.Frame.colour,
+     ``Port.Dual.Crown.Frame.partner, ``Port.Dual.Crown.Frame.gain, ``Port.Dual.Crown.hats,
+     ``Port.Dual.zone_ring, ``Port.Dual.Crown.Rosette.frame,
+     ``Port.Dual.Crown.Native.boundary_separate, ``Port.Dual.Crown.Native.opening,
+     ``Port.Dual.Crown.Native.restore, ``Port.Dual.Crown.Native.smaller,
+     ``Port.Dual.Crown.overlap_bound,
+     ``Port.Dual.Crown.components]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+/- Reference exclusion explicitly uses smaller-map induction. Require
+the descent and the new exchange in the dependency closure of each
+endpoint. The repair roots above remain independent of this induction. -/
+open Lean Elab Command FourColor
+run_cmd do
+  let env ← getEnv
+  let roots := [``Port.Dual.Crown.exclude, ``Port.Dual.Crown.contact, ``Port.Dual.Crown.residual,
+    ``Port.Dual.Crown.overlap, ``Port.Dual.Crown.coarse, ``Port.Dual.Crown.five_six,
+    ``Port.Dual.Crown.one_seven]
+  let required := [``Port.Dual.Crown.Native.smaller, ``Port.Dual.Crown.Native.restore,
+    ``Port.Dual.Crown.alternating, ``Port.Dual.realize, ``EvenWheelCarrierRepair.smaller_admissible,
+    ``ReferenceEvenWheelExclusion.dart_count, ``Hypermap.MinimalCounterExample.minimal]
+  let forbidden := [`FourColor.fourColorTheorem, `FourColor.BasicFourColor,
+    `FourColor.CompositionalComplete, `FourColor.Bulk, `FourColor.Discharge,
+    `FourColor.Present, `FourColor.Configurations, `FourColor.Reduce,
+    `FourColor.ClassicalAssembly, `FourColor.TriangleChainComplete,
+    `FourColor.theConfigs, `FourColor.theDrules, `FourColor.reducible_all,
+    `FourColor.theRedpart, `FourColor.redpartSound_theRedpart, `FourColor.P2Replay62,
+    `FourColor.WheelRepairData, `FourColor.ExceptionalRepairData, `FourColor.DiamondProfileData,
+    `FourColor.check_reducible_valid, `FourColor.check_reducible_valid_num,
+    `FourColor.check_reducible_valid_at]
+  let mut all : NameSet := {}
+  for root in roots do
+    for ax in (← liftCoreM <| collectAxioms root) do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError m!"Unexpected axiom in {root}: {ax}"
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let n := todo.head!
+      todo := todo.tail!
+      unless seen.contains n do
+        if forbidden.any (·.isPrefixOf (privateToUserName n)) then
+          throwError m!"Unexpected dependency in {root}: {n}"
+        seen := seen.insert n
+        all := all.insert n
+        if let some d := env.find? n then
+          todo := d.getUsedConstantsAsSet.toList ++ todo
+    for n in required do
+      unless seen.contains n do
+        throwError m!"Missing dependency in {root}: {n}"
+  logInfo m!"Crown exclusion audit passed for {roots.length} roots and \
+    {all.toList.length} declarations."
