@@ -1,6 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.RegularBlockEstimate
 import Mettapedia.Combinatorics.PolymerGas.CoverAnchor
-import Mettapedia.Combinatorics.PolymerGas.CoverChart
+import Mettapedia.Combinatorics.PolymerGas.CoverMarked
 
 /-!
 # Regular block integration with a change of spatial anchor
@@ -13,6 +13,10 @@ evaluated at different fields and in different local coordinates.
 This concerns product noise on a regular domain. It takes the chart
 estimates as hypotheses. Exceptional events and the restoration of
 affine cancellation after extraction require separate estimates.
+
+The marked version compares with the integral obtained by deleting
+only the incoming remainder. The other log weights need not enjoy any
+affine cancellation.
 -/
 
 noncomputable section
@@ -123,6 +127,28 @@ private theorem site_test [inst : DecidableEq X] (W : Finset X → ℝ)
   apply le_trans _ (hit z)
   exact le_of_eq (sum_congr (by congr 1) (fun _ _ => rfl))
 
+private theorem selected_test [inst : DecidableEq X] (W : Finset X → ℝ)
+    (hw : ∀ S, 1 ≤ W S) (hu : ∀ S T, ¬Disjoint S T → W (S ∪ T) ≤ W S * W T)
+    (M : Finset V) {σ δ ε : ℝ} {m : V → ℝ} (hne : ∀ i, (Y i).Nonempty)
+    (hs : 0 < σ) (he : 0 ≤ ε) (hd : ε ≤ δ) (hsmall : 6 * δ ≤ σ) (hm : ∀ i, 0 ≤ m i)
+    (hit : ∀ z, ∑ i : V with z ∈ Y i,
+      W (Y i) * m i * Real.exp ((Y i).card * σ) ≤ δ)
+    (hsel : ∀ z, ∑ i ∈ M with z ∈ Y i,
+      W (Y i) * m i * Real.exp ((Y i).card * σ) ≤ ε) (z : X) :
+    ∑ S ∈ clusters Y with z ∈ footprint Y S ∧ ¬Disjoint (Packet.factors Y S) M,
+      W (footprint Y S) * Packet.remainder Y m S ≤ 12 * δ / σ * ε := by
+  have hh : inst = Classical.typeDecidableEq X := Subsingleton.elim _ _
+  subst inst
+  refine Packet.marked_hit Y W hw hu M hne hs he hd hsmall hm ?_ ?_ z
+  · intro y
+    simp only [mul_comm σ]
+    apply le_trans _ (hit y)
+    exact le_of_eq (sum_congr (by congr 1) (fun _ _ => rfl))
+  · intro y
+    simp only [mul_comm σ]
+    apply le_trans _ (hsel y)
+    exact le_of_eq (sum_congr (by congr 1) (fun _ _ => rfl))
+
 end
 
 /-- The extra spatial allowance is on a connected output support. -/
@@ -177,29 +203,23 @@ def JointChart (Y : V → Finset (Torus n)) (μ : Measure Ω) (ν : Measure Λ)
 and in its own chart. Each packet has a common representative for
 all its factors. -/
 theorem nonlinear_sum (Y : V → Finset (Torus n)) (f : V → Ω → Θ → ℝ)
-    (hm : ∀ i, 0 ≤ m i) {A : Packet.Label Y → ℝ} {K : ℝ}
+    (hm : ∀ i, 0 ≤ m i) {A : Packet.Label Y → ℝ} {L : ℝ}
     (hk : KoteckyPreissCondition (plaquetteGraph (Packet.reads Y))
       (fun p => ((-Packet.budget Y m p : ℝ) : ℂ)) A)
     (hn : ∀ S, 0 ≤ Packet.remainder Y m S)
-    (z : Torus n)
-    (hit : ∑ S ∈ clusters Y with z ∈ footprint Y S,
-      weight t (a+1) (footprint Y S) * Packet.remainder Y m S ≤
-        3 * (K * R) / siteReserve 4 t * (K * R))
-    (J : Finset (Finset (Packet.Label Y))) (hJ : ∀ S ∈ J, S ∈ clusters Y ∧ z ∈ footprint Y S)
+    {T : Finset (Finset (Packet.Label Y))}
+    (hit : ∑ S ∈ T, weight t (a+1) (footprint Y S) * Packet.remainder Y m S ≤ L)
+    (J : Finset (Finset (Packet.Label Y))) (hJ : J ⊆ T)
     (e : Finset (Packet.Label Y) → E → Θ)
     (v : Finset (Packet.Label Y) → E) (l : Finset (Packet.Label Y) → ℕ)
     (test : ∀ S ∈ J, l S ≤ 5 ∧ JointChart Y μ ν f m t S (e S) (v S)) :
     ∑ S ∈ J, weight t a (footprint Y S) *
       ‖iteratedFDeriv ℝ (l S) (Packet.nonlinear Y μ f S ∘ e S) (v S)‖ ≤
-      secondCost t K * R^2 := by
-  have hc := changeCost_pos t
-  have hh : ∑ S ∈ J, weight t (a+1) (footprint Y S) * Packet.remainder Y m S ≤
-      3 * (K * R) / siteReserve 4 t * (K * R) :=
-    (sum_le_sum_of_subset_of_nonneg (fun S h => mem_filter.mpr (hJ S h))
+      changeCost t * L := by
+  have hh : ∑ S ∈ J, weight t (a+1) (footprint Y S) * Packet.remainder Y m S ≤ L :=
+    (sum_le_sum_of_subset_of_nonneg hJ
       (fun S _ _ => mul_nonneg (Real.exp_pos _).le (hn S))).trans hit
-  apply le_trans _ (le_trans (mul_le_mul_of_nonneg_left hh hc.le)
-    (show changeCost t * (3 * (K * R) / siteReserve 4 t * (K * R)) ≤ secondCost t K * R^2
-      from le_of_eq (by unfold secondCost; ring)))
+  apply le_trans _ (mul_le_mul_of_nonneg_left hh (changeCost_pos t).le)
   rw [mul_sum]
   apply sum_le_sum
   intro S hS
@@ -209,6 +229,40 @@ theorem nonlinear_sum (Y : V → Finset (Torus n)) (f : V → Ω → Θ → ℝ)
     (show 0 ≤ weight t a (footprint Y S) from (Real.exp_pos _).le))
   rw [weight, weight, add_mul, one_mul, Real.exp_add]
   exact le_of_eq (by ring)
+
+omit [FiniteDimensional ℝ E] [Fintype V] in
+private theorem means (o : Fine b n) (root : V → Fine b n)
+    (X : V → Finset (Fine b n)) (Y : V → Finset (Torus n))
+    (hr : 0 < r) (ht : 0 < t) (hu : 3*r+u ≤ 2^j*t) (ha : 0 ≤ a)
+    (hb : 8*(a+3)*(16:ℝ)^j ≤ b)
+    (c : V → ℝ) (hR : 0 ≤ R)
+    (hin : ∀ z J, (∀ i ∈ J, root i = z) →
+      ∑ i ∈ J, Real.exp (coverSize (box r) (X i)) * c i ≤ R)
+    (hc : ∀ i, 0 ≤ c i) (hD : 1 ≤ D) (hDb : D ≤ b)
+    (P : Measure (Torus n → H)) (U : V → (Torus n → H) → Θ → ℝ)
+    (z : Torus n) (I : Finset V) (hI : ∀ i ∈ I, cell o (root i) = z)
+    (q : V → Measure Ω) [∀ i, IsFiniteMeasure (q i)]
+    (f : V → Ω → F → ℝ) (g : V → Ω → E → F) (e : V → E → Θ)
+    (x : V → E) (k : V → ℕ) (s : V → Set E) (B : V → Ω → ℝ)
+    (h : ∀ i ∈ I, Y i ⊆ project o u (X i) ∧ (q i).real Set.univ ≤ 1 ∧ s i ∈ 𝓝 (x i) ∧ k i ≤ 5 ∧
+      DominatedJets (q i) (fun w => f i w ∘ g i w) (s i) 5 (B i) ∧
+      Chart (q i) (f i) (g i) (x i) (c i) D b p (coverSize (box r) (X i)) ∧
+      Packet.mean P U i ∘ e i =ᶠ[𝓝 (x i)]
+        fun y => ∫ w, f i w (g i w y) ∂q i) :
+    ∑ i ∈ I, weight t a (Y i) *
+      ‖iteratedFDeriv ℝ (k i) (Packet.mean P U i ∘ e i) (x i)‖ ≤ gain D p a j b * R := by
+  have hb' : 4*a*(16:ℝ)^j ≤ b :=
+    le_trans (mul_le_mul_of_nonneg_right (by linarith : 4*a ≤ 8*(a+3)) (by positivity)) hb
+  apply le_trans _ (grouped (p := p) root o X Y ha hr ht hu hb' hD hDb c hR hin z I hI
+    q f g x k s B ?_)
+  · apply sum_le_sum
+    intro i hi
+    have heq := (h i hi).2.2.2.2.2.2
+    rw [(heq.iteratedFDeriv ℝ (k i)).eq_of_nhds]
+    exact le_rfl
+  · intro i hi
+    obtain ⟨hy,hq,hx',hi',hd,hc',-⟩ := h i hi
+    exact ⟨hy,hc i,hq,hx',hi',hd,hc'⟩
 
 /-- The spatial norm estimate for a full regular integration. The
 identity of the log integral is pointwise and does not depend on
@@ -264,19 +318,104 @@ theorem integrate (o : Fine b n) (root : V → Fine b n)
   obtain ⟨hk,hn,hh⟩ := packets o root X hr ht hu ha hb hx c m hR hC hin hm hp hs
   obtain ⟨hpos,he,-⟩ := Packet.integrate_point Y ρ U base v₀
     (fun i => project_nonempty o ⟨_,hx i⟩) hk hρ hlocal hval
-  refine ⟨hpos,he,add_le_add ?_ (nonlinear_sum Y U hm hk hn z (hh z) J hJ e' v l test)⟩
-  have hb' : 4*a*(16:ℝ)^j ≤ b :=
-    le_trans (mul_le_mul_of_nonneg_right (by linarith : 4*a ≤ 8*(a+3)) (by positivity)) hb
-  apply le_trans _ (grouped (p := p) root o X Y ha hr ht hu hb' hD hDb c hR hin z I hI
-    q f g x k s B ?_)
-  · apply sum_le_sum
-    intro i hi
-    have heq := (h i hi).2.2.2.2.2
-    rw [(heq.iteratedFDeriv ℝ (k i)).eq_of_nhds]
-    exact le_rfl
-  · intro i hi
-    obtain ⟨hq,hx',hi',hd,hc',-⟩ := h i hi
-    exact ⟨Subset.rfl,hc i,hq,hx',hi',hd,hc'⟩
+  have hd := nonlinear_sum Y U hm hk hn (hh z) J
+    (fun S h => mem_filter.mpr (hJ S h)) e' v l test
+  refine ⟨hpos,he,add_le_add ?_ (hd.trans_eq (by unfold secondCost; ring))⟩
+  exact means o root X Y hr ht hu ha hb c hR hin hc hD hDb _ U z I hI q f g e x k s B
+    (p := p) (fun i hi => ⟨Subset.rfl,h i hi⟩)
+
+/-- Insert the selected family M into a nonzero background. Only
+this family needs a linear chart estimate and an incoming anchored
+bound. All labels, including the background, enter the full hit
+test and the joint packet integrals. Take c zero off M. -/
+theorem integrate_marked (M : Finset V) {δ : ℝ} (o : Fine b n) (root : V → Fine b n)
+    (X : V → Finset (Fine b n)) (Y : V → Finset (Torus n))
+    (hY : ∀ i ∈ M, Y i = project o u (X i)) (hne : ∀ i, (Y i).Nonempty)
+    (hr : 0 < r) (ht : 0 < t) (hu : 3*r+u ≤ 2^j*t) (ha : 0 ≤ a)
+    (hb : 8*(a+3)*(16:ℝ)^j ≤ b) (hx : ∀ i ∈ M, root i ∈ X i)
+    (c m : V → ℝ) (hR : 0 ≤ R) (hC : 0 ≤ C)
+    (hin : ∀ z J, (∀ i ∈ J, root i = z) →
+      ∑ i ∈ J, Real.exp (coverSize (box r) (X i)) * c i ≤ R)
+    (hc : ∀ i, 0 ≤ c i) (hm : ∀ i, 0 ≤ m i)
+    (hp : ∀ i ∈ M, m i ≤ C * Real.exp ((coverSize (box r) (X i):ℝ)/2) * c i)
+    (hδ : price b r u j a C * R ≤ δ) (hs : 6 * δ ≤ siteReserve 4 t)
+    (hit : ∀ y, ∑ i : V with y ∈ Y i,
+      weight t (a+1) (Y i) * m i * Real.exp ((Y i).card * siteReserve 4 t) ≤ δ)
+    (ρ : Measure H) [IsProbabilityMeasure ρ] (base : H)
+    (U : V → (Torus n → H) → Θ → ℝ) (v₀ : Θ)
+    (hρ : ∀ i, Measurable fun w => U i w v₀)
+    (hlocal : ∀ i w w', (∀ z ∈ Y i, w z = w' z) → U i w v₀ = U i w' v₀)
+    (hval : ∀ i w, |U i w v₀| ≤ m i)
+    (hD : 1 ≤ D) (hDb : D ≤ b)
+    (z : Torus n) (I : Finset V) (hM : I ⊆ M) (hI : ∀ i ∈ I, cell o (root i) = z)
+    (q : V → Measure Ω) [∀ i, IsFiniteMeasure (q i)]
+    (f : V → Ω → F → ℝ) (g : V → Ω → E → F) (e : V → E → Θ)
+    (x : V → E) (k : V → ℕ) (s : V → Set E) (B : V → Ω → ℝ)
+    (h : ∀ i ∈ I, (q i).real Set.univ ≤ 1 ∧ s i ∈ 𝓝 (x i) ∧ k i ≤ 5 ∧
+      DominatedJets (q i) (fun w => f i w ∘ g i w) (s i) 5 (B i) ∧
+      Chart (q i) (f i) (g i) (x i) (c i) D b p (coverSize (box r) (X i)) ∧
+      Packet.mean (Measure.pi fun _ : Torus n => ρ) U i ∘ e i =ᶠ[𝓝 (x i)]
+        fun y => ∫ w, f i w (g i w y) ∂q i)
+    (J : Finset (Finset (Packet.Label Y)))
+    (hJ : ∀ S ∈ J, S ∈ clusters Y ∧ z ∈ footprint Y S ∧ ¬Disjoint (Packet.factors Y S) M)
+    (e' : Finset (Packet.Label Y) → E → Θ)
+    (v : Finset (Packet.Label Y) → E) (l : Finset (Packet.Label Y) → ℕ)
+    (test : ∀ S ∈ J, l S ≤ 5 ∧
+      JointChart Y (Measure.pi fun _ : Torus n => ρ) ν U m t S (e' S) (v S)) :
+    let P := Measure.pi fun _ : Torus n => ρ
+    Real.log ((∫ w, Real.exp (∑ i, U i w v₀) ∂P) /
+      (∫ w, Real.exp (∑ i, Packet.remove U M i w v₀) ∂P)) =
+      (∑ i ∈ M, Packet.mean P U i v₀) +
+        ∑ S ∈ clusters Y with ¬Disjoint (Packet.factors Y S) M, Packet.nonlinear Y P U S v₀ ∧
+    (∑ i ∈ I, weight t a (Y i) *
+      ‖iteratedFDeriv ℝ (k i) (Packet.mean P U i ∘ e i) (x i)‖) +
+    (∑ S ∈ J, weight t a (footprint Y S) *
+      ‖iteratedFDeriv ℝ (l S) (Packet.nonlinear Y P U S ∘ e' S) (v S)‖) ≤
+      (gain D p a j b + 12 * changeCost t * δ * price b r u j a C / siteReserve 4 t) * R := by
+  have ha' : 0 ≤ a+1 := by positivity
+  have hb' : 8*(a+1+2)*((2:ℝ)^4)^j ≤ b := by norm_num; linarith
+  have hw (S : Finset (Torus n)) : 1 ≤ weight t (a+1) S :=
+    Real.one_le_exp (mul_nonneg ha' (Nat.cast_nonneg _))
+  have hK : 0 ≤ price b r u j a C := anchorCost_nonneg _ _ _ _ _ _ hC
+  have he := mul_nonneg hK hR
+  have hsel (y) : ∑ i ∈ M with y ∈ Y i,
+      weight t (a+1) (Y i) * m i * Real.exp ((Y i).card * siteReserve 4 t) ≤
+      price b r u j a C * R := by
+    refine le_trans ?_ (anchored_project o hr ht hu ha' hb' M root X hx c m hR hC hin
+      (fun i _ => hm i) hp y)
+    apply le_of_eq
+    refine sum_congr (filter_congr ?_) ?_
+    · intro i hi
+      rw [hY i hi]
+    · intro i hi
+      rw [hY i (mem_filter.mp hi).1]
+  have hδ' := he.trans hδ
+  obtain ⟨hk,hn,-⟩ := site_test Y _ hw ((covers ht).exp_weight ha') hne
+    (siteReserve_pos 4 t) hδ' (by linarith) hm hit
+  have hh := selected_test Y _ hw ((covers ht).exp_weight ha') M hne
+    (siteReserve_pos 4 t) he hδ hs hm hit hsel z
+  have hd := nonlinear_sum Y U hm hk hn hh J
+    (fun S h => mem_filter.mpr (hJ S h)) e' v l test
+  refine ⟨Packet.log_ratio Y ρ M U base v₀ hne hk hρ hlocal hval, ?_⟩
+  rw [add_mul]
+  refine add_le_add ?_ (hd.trans_eq (by ring))
+  exact means o root X Y hr ht hu ha hb c hR hin hc hD hDb _ U z I hI q f g e x k s B
+    (p := p) (fun i hi => ⟨(hY i (hM hi)).subset,h i hi⟩)
+
+/-- An explicit sufficient smallness threshold for the full input
+when estimating the response to a marked part. -/
+theorem marked_threshold {q K δ : ℝ} (hq : q ≤ 1/4) (hK : 0 ≤ K) (hδ : 0 ≤ δ)
+    (h : δ ≤ siteReserve 4 t / (6 + 48 * changeCost t * K)) :
+    6 * δ ≤ siteReserve 4 t ∧
+      q + 12 * changeCost t * δ * K / siteReserve 4 t ≤ 1/2 := by
+  have hc := changeCost_pos t
+  have hv := siteReserve_pos 4 t
+  have hh := (le_div_iff₀' (by positivity : 0 < 6 + 48 * changeCost t * K)).mp h
+  have h₁ : 6*δ ≤ siteReserve 4 t := by
+    linarith only [hh,show 0 ≤ changeCost t * K * δ by positivity]
+  have h₂ : 12 * changeCost t * δ * K / siteReserve 4 t ≤ 1/4 :=
+    (div_le_iff₀ hv).mpr (by linarith only [hh,hδ])
+  exact ⟨h₁,by linarith only [h₂,hq]⟩
 
 /-- A positive threshold even when the nonlinear price vanishes. -/
 def threshold (t : ℕ) (K : ℝ) :=
