@@ -44,6 +44,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Exact agreement by deletion](agreement-repair) | The sharp constant is witnessed by pinned pairs admitting no positive retention. Two readings give a sharp linear bound. Three can require an exponential factor. |
 | [Revising an exact agreement](diagonal-repair) | Keeping all shared mass can be the unique worst maximal choice. A sharp edit budget and deadline govern every exactly agreeing history to the optimum. |
 | [Choosing compatible answers along a history](path-repair) | Separate requests cost one less unit of error than a coherent history. Six edits per step attain the sharp peak and deadline with each label off by at most one. |
+| [Trading temporary error for simultaneous edits](batch-repair) | An exact formula for every error allowance and replication factor. In the interior one extra error unit divides the smallest batch size by four. |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
