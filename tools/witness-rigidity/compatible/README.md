@@ -21,6 +21,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [How much does a consistent answer cost?](reversible) | Coset criterion, classification of optimal selection machines, and exact memory versus Bennett weakness |
 | [Can one coupling serve every observer?](couplings) | Sharp size of a conflicting family of binary tests, conditional price certificates and the exact v13 coupling criterion |
 | [When one fewer observation reveals nothing](inspections) | Sharp inspection costs, logarithmic witnesses for perfect agreement and parity obstructions in v13 |
+| [What does finding a certificate cost?](certificates) | Exact leaf relabeling criterion, two-sided bias bounds and sharp read costs even for unnamed votes |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
