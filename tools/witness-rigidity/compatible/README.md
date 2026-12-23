@@ -36,6 +36,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [When one transport plan works for every tree](tree-transport) | Pairwise four-point tests, exact optimizer transfer, and a sharp cost of choosing before a random tree is revealed |
 | [Uniform transport witnesses](uniform-transport) | Two observers admit uniform witnesses and sharp additive error 1/m on tests of size m. |
 | [Three observations](forest-transport) | A full saving of 2 can coexist with saving below 4/3 on every prescribed small support. |
+| [Sharp threshold for pair observations](paired-transport) | Uniform and weighted tests both guarantee exactly the levels below 2(k−1)/k when full saving is attainable. |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
