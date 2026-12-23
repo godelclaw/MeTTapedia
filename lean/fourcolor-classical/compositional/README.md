@@ -1673,3 +1673,55 @@ using these scores. The pentagon uses three tests, the hexagon
 eight and the triangle 24 plus their reflections. These last
 identities currently use kernel computation. Which contacts force
 a finish on arbitrary spherical maps remains open.
+
+## What a disk tells its neighbour
+
+Fix a proper four-colouring of a triangulated disk and a nonzero
+difference `a` in the Klein group. The two pairs of colours differing
+by `a` are the two layers. Mark the gaps on the rim at transitions
+between layers. As in the noncrossing matching method of Robertson,
+Sanders, Seymour and Thomas, the gaps are paired. Here the pairing is
+read directly from the spherical map and the named colouring.
+
+A pair cuts off a rim interval. Its indicator extends over the disk
+with a constant value along every edge staying in one layer. To see
+what returns at the other end, give each vertex one more bit, also
+constant along those edges. Read the two extra bits on each crossing
+edge in shore order. In each triangle the two readings cancel, since
+vertices in the same layer have both bits in common. Thus the same
+two readings return at the paired gap, in reverse rim order. Taking
+the extra bit to mark a component proves that the very same two
+components return. Taking it from another interval proves uniqueness
+and noncrossing.
+
+* A switch mask on the rim is legal exactly when its changes occur
+  at paired gaps, at both ends or neither. Remove pairs of changes by
+  adding their interval indicators modulo two. What remains is constant.
+  This constructs an extension of every legal mask.
+* Flip all components touched by ones in the mask. This preserves the
+  layers, so repeating the construction undoes it. It even preserves
+  the number of named exterior colourings in each class with the
+  specified diagram before and after the change.
+* Two disks can share a seam. A mask works on their union exactly
+  when it works on both sides, provided the seam lists every vertex
+  incident on both. The lifts agree on the seam and together select
+  whole components, including those crossing it many times.
+
+[Exactness](../MettapediaFourColor/LocalPortExact.lean),
+[gluing](../MettapediaFourColor/LocalPortJoin.lean) and
+[counting](../MettapediaFourColor/LocalPortBalance.lean) apply at a
+fixed difference. Changing the difference requires reading the new
+diagram on the current witness. The three partitions of the
+colourings by diagram must give the same total at each word. These
+equations are necessary conditions. An abstract solution need not
+come from a map.
+
+For [an actual open face](../MettapediaFourColor/LocalPortFaceClass.lean)
+of arbitrary size, give a word weight equal to its number of witnesses
+in the starting Kempe class. An opening is accessible exactly when
+some positive word omits a colour away from that position. Omitting
+a colour on the whole rim is equivalent to finishing at the original
+mark by opening the face. Up to six sides this is also equivalent to
+escape by a tour of single openings. The resulting colouring gives
+strict progress in the original order. Finding such a word in some
+supplied class on every residual map is open.

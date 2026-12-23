@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortFaceClass
 import MettapediaFourColor.LocalPortMomentApply
 import MettapediaFourColor.LocalPortPassage
 import MettapediaFourColor.LocalPortDominates
@@ -234,6 +235,23 @@ run_cmd do
      ``Port.Wheel.Tile.read, ``Port.Wheel.Tile.orient]
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+open Port.Dual in
+run_cmd do
+  checkRepairRoots "Noncrossing return diagrams"
+    [``PortRing.field_pair, ``PortRing.reflect, ``PortRing.planar, ``PlanarCuts.strands,
+     ``PlanarCuts.paired, ``PlanarCuts.unique, ``PlanarCuts.direction, ``PlanarCuts.noncrossing,
+     ``PlanarCuts.matching, ``PlanarCuts.restrict, ``PlanarCuts.lift, ``PlanarCuts.allows_iff,
+     ``PlanarCuts.Flat.run, ``PlanarCuts.sweep.read, ``PlanarCuts.read, ``PlanarCuts.Reads.unique,
+     ``PlanarCuts.exact_mask, ``PlanarCuts.exact_word, ``PlanarCuts.Admits.join,
+     ``PlanarCuts.join, ``PlanarCuts.keep, ``PlanarCuts.spread_rim, ``PlanarCuts.undo,
+     ``PlanarCuts.transport, ``PlanarCuts.balanced, ``PlanarCuts.partition,
+     ``PlanarCuts.Measure.respond, ``PlanarCuts.Measure.positive, ``Port.Dual.Cycle.planar,
+     ``Port.Dual.Cycle.available, ``Port.Dual.Cycle.access_iff, ``Port.Dual.Cycle.finish_iff,
+     ``Port.Dual.Cycle.tour_iff, ``Port.Dual.Cycle.gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
 open Port.Dual.Moment in
 run_cmd do
