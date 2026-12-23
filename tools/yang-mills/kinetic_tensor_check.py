@@ -1,11 +1,12 @@
-"""Check the anisotropic derivative of the Wilson one-loop logarithm.
+"""Check the first two plane variations of the Wilson one-loop logarithm.
 
 This evaluates the homogeneous covariant-gauge trace with exact integer
-matrix arithmetic. Its spherical quadrature is exact to degree seven.
+matrix arithmetic. Its spherical quadrature is exact to degree nine.
 The comparison with the lattice transverse determinant is analytic.
 """
 from fractions import Fraction as Q
-from itertools import combinations, product
+from itertools import combinations, permutations, product
+from math import prod
 
 import numpy as np
 
@@ -20,20 +21,31 @@ AD_J = np.array([[0, 0, 2], [0, 0, 0], [-2, 0, 0]], dtype=object)
 
 def directions():
     # Coordinates are p/sqrt(r). Each orbit is uniform in signs and positions.
-    for p in product((-1, 0, 1), repeat=4):
-        r = sum(x*x for x in p)
-        if r in (1, 2, 4):
-            yield p, r, Q(1, 48)
+    for seed, mass in [
+        ((1, 0, 0, 0), Q(-53, 960)),
+        ((1, 1, 0, 0), Q(-1, 15)),
+        ((1, 1, 1, 0), Q(27, 80)),
+        ((1, 1, 1, 1), Q(2, 15)),
+        ((2, 1, 0, 0), Q(125, 192)),
+    ]:
+        orbit = sorted(set(permutations(seed)))
+        for v in orbit:
+            choices = [(-x, x) if x else (0,) for x in v]
+            for p in product(*choices):
+                yield p, sum(x*x for x in p), mass / (len(orbit)*prod(map(len, choices)))
 
 
 def check_moments():
-    # Sign and permutation symmetry reduce the tests to even partitions.
-    for powers, value in [
-        ([], 1), ([1], Q(1, 4)), ([2], Q(1, 8)), ([1, 1], Q(1, 24)),
-        ([3], Q(5, 64)), ([2, 1], Q(1, 64)), ([1, 1, 1], Q(1, 192)),
-    ]:
-        got = sum(weight / r**sum(powers) for p, r, weight in directions()
-                  if all(p[:len(powers)]))
+    # Test every even monomial through degree eight. Odd moments vanish by signs.
+    grid = list(directions())
+    for powers in product(range(5), repeat=4):
+        n = sum(powers)
+        if n > 4:
+            continue
+        value = Q(prod(prod(range(1, 2*k, 2)) for k in powers),
+                  prod(range(4, 4+2*n, 2)))
+        got = sum(w * Q(prod(x**(2*k) for x, k in zip(p, powers)), r**n)
+                  for p, r, w in grid)
         assert got == value, (powers, value, got)
 
 
@@ -63,7 +75,8 @@ def symbol(p, a, h, varied):
 def coefficients(plane):
     a = [ZERO] * 4
     a[plane[0]], a[plane[1]] = AD_I, AD_J
-    sums = [Q(0) for _ in PLANES]
+    linear = np.zeros(6, dtype=object)
+    quadratic = np.zeros((6, 6), dtype=object)
     for p, r, weight in directions():
         h0, h1, h2 = symbol(p, a, None, False)
         ident = np.eye(12, dtype=object)
@@ -72,25 +85,42 @@ def coefficients(plane):
         c = [ident, -h1]
         for k in range(2, 5):
             c.append(-c[k-1] @ h1 - r * c[k-2] @ h2)
+        # The same scaling for H^(-1) times the variation in one plane.
+        blocks = []
         for j, kind in enumerate(PLANES):
             delta = symbol(p, a, kind, True)
-            tr = sum(r**k * np.trace(c[4-k] @ delta[k]) for k in range(3))
+            blocks.append([sum(r**s * (c[k-s] @ delta[s])
+                               for s in range(min(2, k)+1)) for k in range(5)])
             # The quartic coefficient is homogeneous of degree -4 in p.
-            sums[j] += weight * Q(int(tr), 2*r**3)
+            linear[j] += weight * Q(int(np.trace(blocks[j][4])), 2*r**3)
+        for i, j in product(range(6), repeat=2):
+            # Tr(A B) = sum(A * B.T), preserving the order of the factors.
+            tr = sum(np.sum(blocks[i][k] * blocks[j][4-k].T) for k in range(5))
+            quadratic[i, j] -= weight * Q(int(tr), 4*r**4)
     # Divide by the unperturbed angular coefficient for this test.
-    return [cost / Q(-176, 3) for cost in sums]
+    return linear / Q(-176, 3), quadratic / Q(-176, 3)
 
 
 def main():
     check_moments()
-    matrix = [coefficients(plane) for plane in PLANES]
+    mean = np.zeros((6, 6), dtype=object)
     print('Planes', PLANES)
-    for plane, row in zip(PLANES, matrix):
+    for plane in PLANES:
+        row, form = coefficients(plane)
         print(plane, ' '.join(map(str, row)))
         for kind, slope in zip(PLANES, row):
             expected = (Q(18, 11) * (plane == kind)
                         - Q(7, 22) * len(set(plane) & set(kind)) + Q(1, 22))
             assert slope == expected, (plane, kind, slope, expected)
+        assert np.array_equal(form, form.T)
+        assert np.array_equal(2 * form.sum(axis=1), -row)
+        mean += form * Q(1, 6)
+    print('Quadratic term averaged over probes')
+    for i, plane in enumerate(PLANES):
+        print(plane, ' '.join(map(str, mean[i])))
+        for j, kind in enumerate(PLANES):
+            expected = [Q(1, 66), Q(-5, 176), Q(13, 132)][len(set(plane) & set(kind))]
+            assert mean[i, j] == expected, (plane, kind, mean[i, j], expected)
 
 
 if __name__ == '__main__':
