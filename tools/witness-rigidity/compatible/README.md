@@ -39,6 +39,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Sharp threshold for pair observations](paired-transport) | Uniform and weighted tests both guarantee exactly the levels below 2(k−1)/k when full saving is attainable. |
 | [Precision of empirical populations](layer-transport) | Three readings with two- and three-state cells force a geometric law. Exact sample lengths and truncation prices. |
 | [Stability and repetition](atom-transport) | Near-maximal penalties force geometric weights up to small total variation. Logarithmic support suffices while repetition caps give a sharp leading loss on dyadic examples. |
+| [Indispensable population pairs](rational-transport) | The least suite testing all common and individual real transport prices consists exactly of laws forced by categorical agreements. A single exponential list bound suffices at fixed observer count. |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
