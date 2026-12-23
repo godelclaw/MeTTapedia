@@ -1535,3 +1535,69 @@ on the number of sixes and the total size are
 The second bound uses the earlier inequality `Q + 36 ≤ 12h`.
 These constraints still allow high vertices to meet each other,
 and leave the general selection problem open.
+
+### Moving one gap and keeping one matching
+
+A gap is a deleted edge of the triangulation. Its endpoints have the
+same colour at a stalled opening. Fix a nonzero Klein difference
+`a`. Mark the gap and every edge with difference `a`. For a pair of
+perfect matchings one of the two matchings gives precisely these marks.
+
+Pick a second marked edge. [Delete both](../MettapediaFourColor/LocalPortDoubleGap.lean)
+and follow the remaining edges of difference `a`. Can one still walk
+between the endpoints of the first gap?
+
+* **Yes.** Along this path every step adds `a`. Any colouring keeping
+  the marks and moving the gap would still give equal colours to the
+  old endpoints, even though their edge must now be proper.
+* **No.** Add `a` on the component of just one old endpoint. Its edge
+  is now proper, with difference `a`. Every surviving edge stays
+  proper and keeps its marked or unmarked status. Leave the second
+  edge out and read the complete four-port field there.
+
+This is an [equivalence](../MettapediaFourColor/LocalPortCarry.lean)
+for opened fields. A split at the new gap finishes the colouring.
+Any prescribed field there with these marks is reachable by further
+whole edge exchanges fixing `a`. The two-gap step itself is a vertex
+exchange on the common exterior. On a shared face of size five or
+six the [transport](../MettapediaFourColor/LocalPortSiteCut.lean)
+also admits a tour with only one opening at a time. At a short
+contact the four alternative marks supplied by the two matchings
+give [four reversible detours](../MettapediaFourColor/LocalPortDetour.lean)
+from one named colouring. Each can return to that very colouring.
+
+### Fifteen pentagons with a route to a large face
+
+Work in the reference least counterexample. An entrance is a five
+touching a high vertex with score at most eleven and also touching
+either a five or at least three sixes. Count each entrance once.
+
+Here is the [count](../MettapediaFourColor/LocalPortEntryCount.lean).
+At a high vertex of score at least twelve, triple the score. At a
+high vertex of smaller score keep these tripled charges, raising the
+charge from each adjacent five to at least four, or to at least five
+if it is an entrance. Each non-five contributes six. An adjacent
+pair of rim vertices contributes at least ten, since two neighbouring
+fives here are both entrances. Take one non-five followed by three
+disjoint pairs to get at least 36. Subtract twelve per high vertex.
+
+A five with `k` high neighbours contributes at most `6(k−1)` plus
+five if it is an entrance. To [check the allowance](../MettapediaFourColor/LocalPortEntryBound.lean),
+a five without a short contact has `k ≥ 3` and pays at most four per
+neighbour. One with only high scores uses the old bound. At an
+entrance each charge is at most five, except that for `k ≥ 3` one
+incidence can cost six. Summing and applying the earlier Euler
+identity gives
+
+    24h ≤ 6(4h − 12) + 5 × number of entrances.
+
+Thus there are at least fifteen. The low score forces the selected
+high face to have size seven through thirteen. At each entrance
+there is a legal start. From any trajectory reaching it one can
+[visit the short contact and continue to the chosen high face](../MettapediaFourColor/LocalPortPassage.lean)
+with a compatible pair throughout the two stops. The intermediate
+moves may use more general opened fields. A start anywhere can reach
+some large face, since a missed large face surrounded by reachable
+hexagons could not border an entrance. This latter argument gives
+no prescribed destination. The remaining question is which of these
+passages must supply a finish.

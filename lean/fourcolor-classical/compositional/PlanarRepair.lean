@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortPassage
 import MettapediaFourColor.LocalPortDominates
 import MettapediaFourColor.LocalPortTileExclusion
 import MettapediaFourColor.LocalPortArcDensity
@@ -234,6 +235,19 @@ run_cmd do
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
 run_cmd do
+  checkRepairRoots "Common gap and pentagonal passages"
+    [``Port.Dual.common_fixed, ``Port.Dual.necessary_break, ``Port.Dual.cross_mark,
+     ``Port.Dual.cross_proper, ``Port.Dual.cross_fixed, ``Port.Dual.break_iff,
+     ``Port.Dual.carry, ``Port.Dual.site_iff, ``Port.Dual.link_iff,
+     ``Port.Dual.turn_relay, ``Port.Dual.turn_tour, ``Port.Dual.detour,
+     ``Port.Dual.branches, ``Port.Dual.Via.arrival, ``Port.Dual.via, ``Port.Dual.to_large,
+     ``Port.Wheel.Budget.pair_share, ``Port.Wheel.Budget.seven, ``Port.Wheel.Budget.cheap_share,
+     ``Port.Wheel.Budget.exceptional_rate, ``Port.Wheel.Budget.no_short, ``Port.Wheel.Budget.rates,
+     ``Port.Wheel.Budget.bill_eq, ``Port.Wheel.Budget.bill_bound, ``Port.Wheel.Budget.fifteen]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+run_cmd do
   checkRepairRoots "Simultaneous regions and hexagon supply"
     [``Port.Region.equivalent, ``Port.Region.family, ``Port.Region.attached,
      ``Port.Wheel.Partition.unique, ``Port.Wheel.Partition.layer, ``Port.Wheel.Partition.central,
@@ -296,7 +310,15 @@ run_cmd do
     ``Port.Wheel.Partition.Rim566566.solve, ``Port.Wheel.Partition.Rim565656.solve,
     ``Port.Dual.singleCut, ``Port.Wheel.ribbon_rule, ``ReferenceEvenWheelExclusion.exclude]
   let stars := six ++ low ++ [``Port.Wheel.six_high_neighbour, ``Port.Wheel.high_neighbour]
+  let gates := tally ++ [``Port.Wheel.Budget.fifteen, ``Port.Wheel.Budget.bill_bound,
+    ``Port.Wheel.Budget.rates, ``Port.Wheel.Budget.cheap_share, ``Port.Wheel.Budget.seven]
+  let short := long ++ [``Port.Wheel.long_rim, ``Port.Wheel.entry_good, ``Port.Wheel.entry_exit]
+  let path := short ++ [``Port.Dual.via, ``Port.Dual.pentagon, ``Port.Dual.branches,
+    ``Port.Dual.Sealed.pair, ``Port.Dual.detour, ``Port.Dual.turn_relay, ``Port.Dual.common_fixed]
   let checks :=
+    [(``Port.Wheel.entry_count,gates), (``Port.Wheel.entry_exit,long),
+      (``Port.Wheel.entry_passage,path), (``Port.Wheel.fifteen_passages,gates ++ path),
+      (``Port.Wheel.any_to_large,short ++ gates ++ [``Port.Dual.to_large, ``Port.Dual.surround])] ++
     [(``Port.Wheel.partition_rule,regions), (``Port.Wheel.six_high_neighbour,six),
       (``Port.Wheel.dominates,stars), (``Port.Wheel.six_account,stars ++ [``Port.Wheel.Budget.balance]),
       (``Port.Wheel.star_density,stars ++ total ++ [``Port.Wheel.Budget.footprint,
