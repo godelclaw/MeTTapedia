@@ -32,6 +32,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Can almost every choice work while selection is expensive?](selection) | Sublinear verification, near-linear guaranteed selection, and a necessary range of success counts within each verdict |
 | [How much does a shortlist save?](shortlists) | Exact prices for checking and listing, with one successful read order sufficient on every input |
 | [Can standalone tests predict joint decisions?](interleaving) | Sharp implementation bounds, exact lattice models and arbitrary interaction tables on three outcomes |
+| [How many public moves can three outcomes hide?](public-depth) | Sharp growth rates for interaction depth with arbitrary finite or binary branching |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
