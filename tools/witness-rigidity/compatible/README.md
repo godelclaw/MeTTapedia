@@ -15,6 +15,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
 | [All minimum-dimensional separators](minimum) | Exactly the independent single-site marks, up to local shears and an affine output change |
+| [Affine along a graph](graphs) | A common quadratic zero subspace with a chosen sum or first entry free at each site gives $2^m$, allowing arbitrary linear coupling |
 | [Affine dependence on the first entries](pencil) | At least $2^m$ legal outputs in unrestricted dimension when the letter sums are the parameters |
 | [Symmetry at minimum dimension](trace) | At most one output trit per site forces zero linear part, surjectivity and equal fibre counts modulo three |
 | [Measurements on quadratic differences](measure) | Linear lower bounds on the number of readings needed to detect zero, allowing mixed witness terms |

@@ -1,0 +1,33 @@
+import Mettapedia.Combinatorics.WitnessRigidity.GraphFlatPairs
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.slice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.Closed.cut
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.alphabet
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.repeated
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.closed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.relation_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.signs_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.both_injective
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.readings
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.pairs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.extract
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.order
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.unique
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.difference
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.section_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.energy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.vertical_affine
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.vertical_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.sum_directions
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.shift
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.symmetric
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.kernel
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.source_good
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.legal_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.sums
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.midpoint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.split
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.separates
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.sharp
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GraphFlat.ternary
