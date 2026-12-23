@@ -41,7 +41,7 @@ theorem Transverse.member {t : F} (n : t ≠ 0) : E B i i ∈ VSpace L B (rise c
     contains x ((Submodule.smul_mem_iff _ h.ne).mp y)
   exact (Submodule.smul_mem_iff _ n).mp a
 
-theorem Transverse.inactive (nz : Nonzero B) (p : Test d L B) {t : F} (n : t ≠ 0) :
+theorem Transverse.inactive_of (nz : E B i i ≠ 0) (p : Test d L B) {t : F} (n : t ≠ 0) :
     A L B (rise c i t) i = 0 := by
   have a : μ (t • E B i i) = 0 := by rw [map_smul,h.kill,smul_zero]
   have live : D L B (rise c i t) i ≠ 0 := by
@@ -55,7 +55,7 @@ theorem Transverse.inactive (nz : Nonzero B) (p : Test d L B) {t : F} (n : t ≠
   have s := rise_signs h.sign i t
   obtain ⟨k,l⟩ := (p.pattern s).match_of_both i live v
   obtain ⟨u,b,r⟩ := l.rel
-  have q := vertical nz p s l b r (h.member n)
+  have q := Mixed.orientation p s l nz (Mixed.equal p s l) b r (h.member n)
   have f : D L B (rise c i (-t)) k = u • D L B c i := by
     have w : rise c i (-t) = rise (rise c i t) i t := by
       unfold rise
@@ -66,7 +66,11 @@ theorem Transverse.inactive (nz : Nonzero B) (p : Test d L B) {t : F} (n : t ≠
     rw [rise_D,neg_smul,sub_eq_add_neg];rfl
   have y := h.shift (-t)
   rw [neg_smul,sub_neg_eq_add] at y
-  exact three_lines (probes p (rise_signs h.sign i (-t))) a h.read (smul_ne_zero n (nz i))
+  exact three_lines (probes p (rise_signs h.sign i (-t))) a h.read (smul_ne_zero n nz)
     (i := j) (j := i) (k := k) ⟨e,h.ne,y⟩ ⟨1,one_ne_zero,by rw [one_smul,d]⟩ ⟨u,b,f⟩
+
+theorem Transverse.inactive (nz : Nonzero B) (p : Test d L B) {t : F} (n : t ≠ 0) :
+    A L B (rise c i t) i = 0 :=
+  h.inactive_of (nz i) p n
 
 end Mettapedia.Combinatorics.WitnessRigidity.Curved

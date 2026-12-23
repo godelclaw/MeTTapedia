@@ -1,4 +1,5 @@
 import Mettapedia.Combinatorics.WitnessRigidity.CurvedLines
+import Mettapedia.Combinatorics.WitnessRigidity.MixedEqual
 
 /-!
 # Matched columns with the common square in the vertical span
@@ -22,22 +23,13 @@ theorem same (nz : Nonzero B) (p : Test d L B) (s : signs c) (l : Link (D L B c)
 
 theorem orientation (nz : Nonzero B) (p : Test d L B) (s : signs c)
     (l : Link (D L B c) i j) (ne : e ≠ 0) (o : D L B c j = e • D L B c i)
-    (g : E B i j ≠ -(e • E B i i)) : ∃ α β, Chart d L B c i j e α β := by
-  obtain ⟨a,x,y,u,v⟩ := anchors p s l 1 0
-  obtain ⟨b,z,w,m,t⟩ := anchors p s l 0 1
-  refine ⟨a,b,p,s,l,ne,o,same nz p s l,?_,x,y,u,v,z,w,m,t⟩
-  intro h
-  have ee : e * e = 1 := (by decide : ∀ t : F, t ≠ 0 → t*t = 1) _ ne
-  have a := congrArg (fun w : Y => e • w) h
-  simp only [smul_add,smul_smul,ee,one_smul,smul_zero] at a
-  exact g (eq_neg_of_add_eq_zero_right a)
+    (g : E B i j ≠ -(e • E B i i)) : ∃ α β, Chart d L B c i j e α β :=
+  Mixed.chart p s l (same nz p s l) ne o g
 
 theorem vertical (nz : Nonzero B) (p : Test d L B) (s : signs c)
     (l : Link (D L B c) i j) (ne : e ≠ 0) (o : D L B c j = e • D L B c i)
-    (h : E B i i ∈ VSpace L B c) : E B i j = -(e • E B i i) := by
-  by_contra g
-  obtain ⟨_,_,u⟩ := orientation nz p s l ne o g
-  exact nz i (Submodule.disjoint_def.mp (NormalSpace.disjoint p s) _ u.member h)
+    (h : E B i i ∈ VSpace L B c) : E B i j = -(e • E B i i) :=
+  Mixed.orientation p s l (nz i) (same nz p s l) ne o h
 
 omit [Fintype I] in
 theorem move (B : Word I →ₗ[F] Word I →ₗ[F] Y) (L : Word I →ₗ[F] Y)

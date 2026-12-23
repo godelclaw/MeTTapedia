@@ -11,6 +11,8 @@ TARGETS = {
     "slice": ("OrbitTable", ("Orbit.Regular.bound", "Orbit.Regular.second",
                              "Orbit.measured_pairs", "Orbit.ternary",
                              "Orbit.table", "Orbit.trits")),
+    "mixed": ("MixedPairs", ("Mixed.Frame.polar_zero", "Mixed.equal", "Mixed.quiet",
+                              "Mixed.shorten", "Mixed.residue", "Mixed.ternary")),
     "detach": ("DetachPairs", ("Detach.model", "Detach.many", "Detach.exact_count",
                                "Detach.reduced", "Detach.counterexample", "Detach.ternary")),
     "factors": ("SumFactorPacking", ("SumFactor.reads_iff", "SumFactor.factor_iff",
@@ -106,6 +108,9 @@ def export(target):
             if line.startswith("import "):
                 visit(line.split()[1])
             else:
+                # Flattening brings the topological NormalSpace into scope too.
+                if line.startswith("open "):
+                    line = line.replace(" NormalSpace", f" {PREFIX}NormalSpace")
                 body.append(line)
         local[name] = "\n".join(body).strip()
 
