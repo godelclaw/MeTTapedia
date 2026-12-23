@@ -56,6 +56,32 @@ theorem DominatedJets.taylorSize_le {μ : Measure Ω} {h : Ω → E → F} {s : 
     exact (H.integrable_jet (Nat.le_of_lt_succ (mem_range.mp hk))
       (mem_of_mem_nhds hs)).norm.const_mul _
 
+/-- On a finite-dimensional open parameter domain, a common Taylor
+bound on the integrands passes through probability averaging. The
+auxiliary domination constant does not enter the conclusion. -/
+theorem taylorSize_integral [FiniteDimensional ℝ E] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {s : Set E} {h : Ω → E → F} (hs : IsOpen s) (hx : x ∈ s) (hR : 0 < R)
+    (hm : ∀ y ∈ s, StronglyMeasurable fun w => h w y)
+    (hf : ∀ w, ∀ y ∈ s, ContDiffAt ℝ n (h w) y)
+    (hb : ∀ w, ∀ y ∈ s, taylorSize n R (h w) y ≤ C) :
+    ContDiffAt ℝ n (fun y => ∫ w, h w y ∂μ) x ∧
+    taylorSize n R (fun y => ∫ w, h w y ∂μ) x ≤ C := by
+  let B := ∑ k ∈ range (n+1), |C| / (R^k / k.factorial)
+  have H : DominatedJets μ h s n (fun _ => B) := by
+    refine ⟨ae_of_all _ hf, fun k hk y hy =>
+      (DominatedJets.stronglyMeasurable_jet hs hm hf hk hy).aestronglyMeasurable,
+      ae_of_all _ fun w y hy k hk => ?_, integrable_const _⟩
+    refine le_trans ?_ (single_le_sum
+      (f := fun i => |C| / (R^i / i.factorial)) (fun _ _ => by positivity)
+      (mem_range.mpr (Nat.lt_succ_of_le hk)))
+    rw [le_div_iff₀' (by positivity)]
+    exact ((term_le_taylorSize hR.le hk (h w) y).trans (hb w y hy)).trans (le_abs_self _)
+  refine ⟨(H.contDiffOn hs).contDiffAt (hs.mem_nhds hx), (H.taylorSize_le
+    (hs.mem_nhds hx) hR.le).trans ?_⟩
+  have hn (w) := (norm_nonneg _).trans (value_le_taylorSize hR.le n (h w) x)
+  simpa using integral_mono_of_nonneg (μ := μ) (ae_of_all _ hn) (integrable_const C)
+    (ae_of_all _ fun w => hb w x hx)
+
 def taylorSeries (f : E → F) (x : E) : FormalMultilinearSeries ℝ E F :=
   fun k => (k.factorial : ℝ)⁻¹ • iteratedFDeriv ℝ k f x
 
