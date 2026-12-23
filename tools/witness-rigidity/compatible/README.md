@@ -15,6 +15,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
 | [Choosing after disclosure](disclosure) | Exact cost of early and late constraints, joint deadlines, adaptive reads and a conditional ternary bound |
 | [Which distinctions can a strategy use?](contingent) | Exact comparison of repeated sensors by deadline and sharp action costs for overlapping reports |
+| [How much does a pairwise observer lose?](graded) | Exact error from discarding higher-order groups and imposing the triangle inequality |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
