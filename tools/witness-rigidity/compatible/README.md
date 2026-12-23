@@ -16,6 +16,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |
 | [All minimum-dimensional separators](minimum) | Exactly the independent single-site marks, up to local shears and an affine output change |
 | [Common derivative directions](normal) | At minimum derivative rank the vertical squares and specified mixed coefficients belong to every derivative image at sign centres |
+| [Distinct nonzero squares](twins) | At minimum derivative rank, pairwise distinct nonzero squares force independence and the exact classification |
 | [Affine along a graph](graphs) | A common quadratic zero subspace with a chosen sum or first entry free at each site gives $2^m$, allowing arbitrary linear coupling |
 | [Affine dependence on the first entries](pencil) | At least $2^m$ legal outputs in unrestricted dimension when the letter sums are the parameters |
 | [Symmetry at minimum dimension](trace) | At most one output trit per site forces zero linear part, surjectivity and equal fibre counts modulo three |
