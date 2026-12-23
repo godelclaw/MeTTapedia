@@ -1856,3 +1856,66 @@ arbitrary-length walks and the obstruction to strict descent.
 challenge  e78954390af8082f91f1287d79e4ffa5b36bfb25551dbe2a72be6c327b9bb450
 proof      6dbc28f1ef4b029c63e7ceb6a1f05bb7d790fe0e3d8c3a5b3002467d92796f6a
 ```
+
+### Four-port repair
+
+```sh
+python3 -B four_port.py
+python3 -B port_dual.py
+python3 -B port_disk.py
+python3 -B port_laws.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+Use a new output directory. [The geometric argument](../../../../lean/fourcolor-classical/compositional/README.md#moving-the-opening-with-the-colouring)
+uses two distinct models of the same exchange. The programs test them
+on whole named colourings.
+
+* [Four leaves](four_port.py) checks switches independently on a graph
+  with the four ports separated. The three earlier examples at 9–21,
+  25–27 and 0–7 have 212, 97 and 192 starts up to swapping the two
+  matchings. Exactly 295, 135, 67 and 4 need one, two, three and four
+  switches. The first mark borders faces of size five and eight.
+  Separate five/six examples at 24–41 and 14–34 each need five switches
+  for the indicated pair. These minimum distances are program results.
+* On a different sphere at 1–3 there are 81 starts. Two are trapped,
+  with 36 named fields and 168 directed moves in the closed class.
+  [Lean checks closure](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortClass.lean)
+  with six representatives and actual component partitions. This
+  covers walks of arbitrary length. A deterministic pentagon pivot
+  solves these starts but on another sphere it repeats after 40 steps.
+  A choice of two ordinary switches at that initial mark suffices.
+* [Duality](port_dual.py) checks both lifts. Of 229 individual edge
+  switches, 27 lifted to more than one vertex switch. Of 361 vertex
+  switches, 86 lifted to more than one edge switch. [Disk transport](port_disk.py)
+  replays one centre change and a 17-edge exchange, followed by the
+  three finishing switches. It also checks the limit of the single
+  common opening lemma. On a seven-sided disk a single component swap
+  takes 0120323 to 1020323. The only possible opening moves from
+  position 1 to position 0. This leaves longer routes undecided.
+
+[Micromath](port_laws.py) proves the four Boolean laws for completion,
+stalling, composition of two switches on a triple, and the rim arithmetic
+of a pentagon pivot, each in both orientations. Lean proves which
+incidences change together and the geometric reachability statements.
+The direct stream proves eight cases separately. The shared stream
+reuses the first four producers verbatim and proves the remaining
+four by [reflection](mirror.py), with a checked substitution at each gate.
+Both use identical challenge bytes, eight reserved module slots and
+the same compression command (`zstd -3 -T1`).
+
+| Proof | Instructions | Bytes | Compressed bytes | Median stock check |
+| --- | ---: | ---: | ---: | ---: |
+| Direct | 306,064 | 3,011,635 | 2,255,733 | 15.70 ms |
+| Reflected | 153,802 | 1,475,937 | 1,136,235 | 8.43 ms |
+
+Times include startup over five warm runs. The 49.75% instruction
+saving applies to this local challenge. Both checkers accept both
+streams. Readback tests every constraint on all 1,024 inputs.
+Controls reject a wrong orientation, a broken join and the target
+obtained by omitting the common sum condition.
+
+```text
+challenge  a6e4ad2dc59e641cc0070fd48970cf410cefc241b7b3f8766890fbfb5791e74b
+direct     3b09e6424edd79c3649ac085b22e930084aa040595254b08645ecf65a73272bc
+shared     11f73b5d61d2bba42da136fa37cec56227b15af4b58882046b833d5b9b446ac5
+```

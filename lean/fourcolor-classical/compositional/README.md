@@ -150,6 +150,81 @@ proposition and universal spherical cubic Tait colourability are equivalent.
 This converse measures the strength of the open claim. The forward
 argument uses no such colouring as input.
 
+## Moving the opening with the colouring
+
+Delete the two ends of a marked cubic edge. Keep its four other
+incidences as **separate** dangling edges. Write the two colours on
+one side, then the two on the other. The colours are the nonzero
+elements of the Klein four-group. At every remaining cubic vertex
+they sum to zero. Summing over vertices cancels interior edges in
+pairs, so both sides have the same sum. If this sum is nonzero,
+it is the unique [colour for the missing edge](../MettapediaFourColor/LocalFourPort.lean).
+Otherwise each pair is monochrome. The two sides may disagree.
+
+Exchange two colours on a whole component of those colours, including
+any dangling edges it reaches. Recompute the components after each step.
+For instance [one actual route](../MettapediaFourColor/LocalPortExamples.lean) is
+
+```text
+CC|CC  ->  BB|CC  ->  BB|AA  ->  BB|BB  ->  CB|CB
+```
+
+With the third colour fixed, the [reachable fields](../MettapediaFourColor/LocalPortFreedom.lean)
+are exactly the proper fields that agree on which edges have that colour.
+On each path or cycle the other two colours have only two possible orders.
+Thus one can correct every component on which the orders differ.
+
+### Why changing the opening helps
+
+In the dual put a colour on each face of the cubic map. Read the
+difference across each edge. At the opening complete the differences
+using the common sum. On a sphere this field
+[integrates uniquely up to translation](../MettapediaFourColor/LocalPortDual.lean).
+Around the hole with corners u,w,v,z the two sides read
+`u+w, w+v | u+z, z+v`. The last pair runs against the facial traversal.
+The missing edge can be restored exactly when u and v have different
+colours. Four equal arms require both u=v and w=z in colour.
+
+The [two notions of reachability](../MettapediaFourColor/LocalPortRoutes.lean)
+agree. For a fixed difference a, the links of difference a form two
+complementary bichromatic graphs. Moving one such component by a
+preserves the set of those links. Conversely the discrepancy between
+any two assignments with that same set can be resolved componentwise,
+allowing a common translation. One component on one side can require
+several on the other. This gives a [single exchange test](../MettapediaFourColor/LocalPortPath.lean)
+at a stalled edge. Its ends in the dual must be disconnected along
+links of the chosen difference for the exchange to finish.
+
+Now remove the dual vertex u and allow any incident edge to be the
+opening. A move of the opening adds one colour difference all the way
+around u. The [disk theorem](../MettapediaFourColor/LocalPortEscape.lean)
+says that on a face of size at most six these moves and ordinary exchanges
+can finish exactly when Kempe swaps on the disk can free a boundary colour.
+Here is the key [counting step](../MettapediaFourColor/LocalPortSix.lean).
+For a swap of two colours, an untouched colour that occurs at most once
+can be used at u with its sole possible conflict opened. Otherwise
+both untouched colours occur at least twice. At most two positions
+remain. Open one and put the opposite active colour at u from the
+other, before and after the swap. This keeps the same fixed-difference
+links away from the opening. The component argument now applies.
+
+In particular, two starting pairs with one matching in common at
+different marks on this face are [connected](../MettapediaFourColor/LocalPortTransfer.lean).
+All links away from u agree on that matching. On a
+[52-vertex sphere](../MettapediaFourColor/LocalPortReturnMap.lean),
+[no sequence](../MettapediaFourColor/LocalPortReturn.lean) at the original
+mark 1–3 finishes from a specified pair. Keeping its first matching
+and moving to 0–2 on the same pentagon gives an
+[escape from that very start](../MettapediaFourColor/LocalPortRescue.lean).
+The obstruction concerns one class. Other pairs work even at 1–3.
+This is weaker than a lock for every equal-endpoint colouring in
+[Tilley's sense](https://www.mdpi.com/2227-7390/6/12/309).
+
+The [audit](PlanarRepair.lean) checks the obstruction separately from
+the escape. The [replay and proof sizes](../../../tools/fourcolor/micromath/embedded/README.md#four-port-repair)
+separate finite checks from the general theorems. Existence of a
+successful class somewhere on every residual sphere remains open.
+
 ## Moving a single marked edge
 
 In a cubic graph take two perfect matchings F and H with just one common

@@ -1,3 +1,6 @@
+import MettapediaFourColor.LocalPortRescue
+import MettapediaFourColor.LocalPortDiagonal
+import MettapediaFourColor.LocalPortExamples
 import MettapediaFourColor.LocalTwinTrace
 import MettapediaFourColor.LocalPhaseSquareDecision
 import MinimalRepair
@@ -103,3 +106,25 @@ run_cmd do
      ``PhaseSquare.three, ``PhaseSquare.same_view, ``PhaseSquare.no_view_descent, ``PhaseSquare.gain]
     [``TwinCut.finish_after_change, ``TwinCut.colourable, ``TwinCut.exact_two,
      ``TwinCut.finish_by_corner, ``TwinCut.colour_by_corner]
+
+run_cmd do
+  checkRepairRoots "Four-port exchange"
+    [``Port.entry, ``Port.Opened.split, ``Port.Opened.stalled, ``Port.Opened.fill_unique,
+     ``Port.Opened.colour, ``Port.gain, ``Port.turn_change, ``Port.Change.undo,
+     ``Port.returns_iff_locked, ``Port.return_disjoint, ``Port.Locked.exchange,
+     ``Port.Locked.normalize, ``Port.pivot, ``Port.fixed_iff, ``Port.partners_lock,
+     ``Port.Vertex.two_colours, ``Port.Vertex.from_support,
+     ``Port.Dual.integrate, ``Port.Dual.unique, ``Port.Dual.project, ``Port.Dual.arms_read,
+     ``Port.Dual.uniform_iff, ``Port.Dual.reachability, ``Port.Dual.lock_iff, ``Port.path_test,
+     ``Port.shelter, ``Port.Dual.lift_step, ``Port.Dual.slide_iff, ``Port.Dual.tour_iff,
+     ``Port.Dual.escape_iff, ``Port.Dual.Escape.colour, ``Port.Dual.transfer, ``Port.Dual.partners,
+     ``Port.Partition.exact, ``Port.trace, ``Port.ClosedTable.locked,
+     ``PhaseSquare.port_finish, ``TwinCut.Switch.port_finish, ``ReturnMap.geometry, ``ReturnMap.spherical,
+     ``ReturnMap.first_facial, ``ReturnMap.second_facial, ``ReturnMap.paired, ``ReturnMap.shifted,
+     ``ReturnMap.transport, ``ReturnMap.rescued, ``ReturnMap.disk_escape, ``ReturnMap.coloured]
+    [``TwinCut.Switch.colour, ``PhaseSquare.finish, ``TwinCut.finish_after_change, ``TwinCut.colourable]
+
+run_cmd do
+  checkRepairRoots "Four-port obstruction"
+    [``ReturnMap.trapped]
+    [``ReturnMap.shifted, ``ReturnMap.escape, ``ReturnMap.coloured, ``ReturnMap.rescued]

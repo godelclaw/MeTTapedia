@@ -73,13 +73,24 @@ int main(int argc,char **argv) {
     if(argc<6) return 1;
     frontier=strtoull(argv[1],NULL,10);
     count=strtoull(argv[2],NULL,10);
-    first=count+(uint64_t)argc+128;
+    /* Reserve the same output positions when comparing two derivations
+       of the same leaves, even when some leaves follow by substitution. */
+    int begin=4;
+    uint64_t slots=(uint64_t)argc-4;
+    if(argc>=8 && !strcmp(argv[4],"--reserve")) {
+        char *end=NULL;
+        slots=strtoull(argv[5],&end,10);
+        begin=6;
+        check(end && !*end && slots>=(uint64_t)(argc-begin));
+    }
+    check(count<=UINT64_MAX-132 && slots<=UINT64_MAX-132-count);
+    first=count+slots+132;
     out=fopen(argv[3],"wb");
     check(out && proof_stream_header(out,true));
     emit(PROOF_REFL,(uint64_t[]){0,count});
     emit(PROOF_REFL,(uint64_t[]){1,count+1});
     emit(PROOF_REFL,(uint64_t[]){8,count+2});
-    for(int i=4;i<argc;i++) module(argv[i],count+3+i-4);
+    for(int i=begin;i<argc;i++) module(argv[i],count+3+(i-begin));
     /* Dedukti-lowered proof over the exported results follows here. */
     int byte;
     while((byte=getchar())!=EOF) check(fputc(byte,out)!=EOF);

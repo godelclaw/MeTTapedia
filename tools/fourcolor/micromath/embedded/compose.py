@@ -72,7 +72,7 @@ def true_meet(step, subst, constant, complement, identity):
     subst("both", (TRUE, AND, TRUE, TRUE), "sub1", identity, "first", "yes", "first")
 
 
-def link(bridge, dk, folder, orders, root):
+def link(bridge, dk, folder, orders, root, *, derived=None):
     sys.path.insert(0, str(bridge / "recipes"))
     from lower_dedukti import decode_source
     from repack_micromath import write_proof
@@ -94,8 +94,17 @@ def link(bridge, dk, folder, orders, root):
     definitions = []
     by_id = {h[0]: h for h in snapshot if h[0] > 18}
 
+    leaves = set(children)
+    declarations = [NOT, AND, FALSE, TRUE, *children]
+    if derived is not None:
+        leaves.update(derived.goals)
+        extra = derived.premises(by_id)
+        imports.extend(extra)
+        labels.extend(slots[h] for h in extra)
+        declarations = sorted({s for h in imports for s in h if s > 1})
+
     def split(k):
-        if k in children:
+        if k in leaves:
             return
         h = by_id[k]
         if h[1] != AND:
@@ -107,12 +116,14 @@ def link(bridge, dk, folder, orders, root):
     split(root)
     labels.extend(slots[h] for h in definitions)
     imports.extend(definitions)
-    interface(case, [NOT, AND, FALSE, TRUE, *children], imports, definitions)
+    interface(case, declarations, imports, definitions)
     source = case / "Solution.dk"
     with source.open("w") as f:
         step, subst = rules(f, imports)
         true_meet(step, subst, "Challenge.h0", "Challenge.h1", "Challenge.h2")
         names = {k: f"Challenge.h{i + 3}" for i, k in enumerate(children)}
+        if derived is not None:
+            derived.prove(step, subst, names, imports)
         for i, h in enumerate(definitions):
             k, _, left, right = h
             names[k] = f"join{i}"
@@ -151,7 +162,7 @@ def link(bridge, dk, folder, orders, root):
             values = fields[:-1]
         if fields[-1] != len(labels):
             raise ValueError("unexpected Dedukti allocator")
-        dest = count + 3 + len(orders) + len(tail)
+        dest = count + 3 + max(len(orders), len(leaves)) + len(tail)
         labels.append(dest)
         tail.append((op, (*values, dest)))
     suffix = write_proof(b"MiPROOF\1", tail)[8:]
@@ -161,6 +172,7 @@ def link(bridge, dk, folder, orders, root):
             str(frontier),
             str(count),
             folder / "all.ump",
+            *(["--reserve", str(len(leaves))] if derived is not None else []),
             *(folder / str(o.n) / "proof.ump" for o in orders),
         ],
         input=suffix,
