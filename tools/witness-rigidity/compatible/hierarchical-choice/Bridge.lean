@@ -1,0 +1,16 @@
+import Mettapedia.Cybernetics.DistinctionCalculus.GradedQueries
+
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.allowance_sym
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.allowance_hierarchy
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.rule_grade
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.grade_alternative
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.grade_complete
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.whole_history
+
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.GradeCertificate.optimal
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.finite_scale
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.optimal_grade
+
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.finds_iff
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.graded_price
+#print axioms Mettapedia.Cybernetics.DistinctionCalculus.Tolerance.graded_reads

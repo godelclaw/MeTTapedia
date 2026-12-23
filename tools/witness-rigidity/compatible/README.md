@@ -46,6 +46,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [Choosing compatible answers along a history](path-repair) | Separate requests cost one less unit of error than a coherent history. Six edits per step attain the sharp peak and deadline with each label off by at most one. |
 | [Trading temporary error for simultaneous edits](batch-repair) | An exact formula for every error allowance and replication factor. In the interior one extra error unit divides the smallest batch size by four. |
 | [Recovering from an arbitrary legal state](connected-repair) | A successful endpoint path can coexist with exponentially many disconnected components. Exact threshold for recovery from every legal checkpoint under local edits. |
+| [One observer at every scale](hierarchical-choice) | Exactly when choice has small countercertificates and which acceptance tests a selector can omit. Matching upper and lower certificates for the least preservation allowance. |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |

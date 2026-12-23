@@ -1,0 +1,80 @@
+import Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoicePrice
+import Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoiceScales
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.alternatives
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.dichotomy
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.restrict_outputs
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.assemble
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.excluded
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.swap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.flip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.same_block
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.same_cell
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.own
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.self
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.proper
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.unique_crossing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.crossing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.no_counter
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.small_test
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.cuts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.joint
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.opposite_full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.join_full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.join_value
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.split_dual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.pair_test
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.extend
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.graph_sparse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.omission_graph
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.formula
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.once
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.sufficient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.necessary
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.omit_iff
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.Once.change
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.pack
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.evasive
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.present
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.price
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.complement
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.exact_price
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.recorded
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.schedule
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.column
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.narrow
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.refute
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.two_hierarchy
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.subproblem
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.one_scale
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.no_joint
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.choices
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.obligations
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.requests
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.answers
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.complete_iff
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.mem_graph
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.verify_spec
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.forced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.HierarchicalChoice.reuse
