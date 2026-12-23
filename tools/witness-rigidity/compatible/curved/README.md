@@ -12,7 +12,7 @@ P(x)=d+\sum_i \big((y_i-s_i t_i)^2-t_i^2\big)w_i .
 $$
 There are exactly $2^m$ legal values. Conversely, $L=0$ implies every $w_i$ is nonzero by comparison of $v_i$ with zero.
 
-See the [equivalence](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CurvedOrigin.lean) and [full statement](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CurvedPairs.lean). A hypothetical counterexample to the lower bound must therefore have excess derivative rank somewhere or at least one zero vertical square. The theorem leaves the general lower bound open.
+See the [equivalence](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CurvedOrigin.lean) and [full statement](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CurvedPairs.lean). The [classification with zero squares allowed](../rank) shows that a counterexample would require excess rank at some sign centre.
 
 ## Why a shift in the opposite direction matters
 

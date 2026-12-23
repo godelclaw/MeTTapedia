@@ -22,7 +22,7 @@ $$
 $$
 Thus the legal image has **exactly $2^m$ values**. The mixed coefficient test can also rule out a proposed separator. If the squares are dependent but including the indicated mixed coefficients gives dimension at least $m$, the separation and rank assumptions cannot both hold.
 
-See [the equivalences](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NormalSpaceRank.lean) and [the theorem in the original coordinates](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NormalSpacePairs.lean). The derivative rank assumption alone allows changing images. For instance $(t^2+t,(1+t)y)$ separates at one site, has rank one at all six sign centres, visits four distinct derivative lines and gives four legal values. Its vertical square is zero. The open case at minimum rank is the lower bound for varying derivative images.
+See [the equivalences](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NormalSpaceRank.lean) and [the theorem in the original coordinates](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/NormalSpacePairs.lean). The derivative rank assumption alone allows changing images. For instance $(t^2+t,(1+t)y)$ separates at one site, has rank one at all six sign centres, visits four distinct derivative lines and gives four legal values. Its vertical square is zero. The [classification at minimum rank](../rank) also treats varying derivative images.
 
 ## A parity calculation with two independent readings
 

@@ -8,12 +8,13 @@ The [Lean proofs](../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigid
 
 ## Guide to the results
 
-The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b586deb91dd7569ff83447469f3768150f9851d2) asks whether a quadratic observation separating legal from illegal words on $m$ pairs of trits must give at least $2^m$ legal outputs. The general bound here is **$3^{(2-\sqrt2)m}$**, about $1.90323^m$. At most $m$ output trits force a [complete classification](minimum) and exactly $2^m$ legal outputs. The unrestricted $2^m$ question remains open here.
+The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b586deb91dd7569ff83447469f3768150f9851d2) asks whether a quadratic observation separating legal from illegal words on $m$ pairs of trits must give at least $2^m$ legal outputs. The general bound here is **$3^{(2-\sqrt2)m}$**, about $1.90323^m$. At [minimum derivative rank](rank) the count is exactly $2^{m+s}$ in any output dimension, where $s$ counts zero vertical squares. At most $m$ output trits [force $s=0$](minimum). The unrestricted $2^m$ question remains open here.
 
 | Start here for | Result |
 |---|---|
 | [Completions and observers](#from-completions-to-an-exact-state) | Maximal compatible extensions, translation periods, simultaneous forests, adaptive probes and shared labels |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
+| [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Exact deletion](detach) | A site with no simultaneous radial and vertical activity contributes exactly two or four legal values |
 | [Equal squares at matched sites](mixed) | At minimum derivative rank every site with nonzero vertical square splits off at a cost of two |
 | [Counting inside polar kernels](kernels) | The unconditional finite-group theorem, measured slices and a witness length bound |

@@ -18,7 +18,7 @@ for some trits $s_i$. Thus the classification applies to every homogeneous quadr
 
 To see why 1 implies 5, compare zero with the illegal words $v_i$ and $v_i\pm v_j$. For these inputs the linear terms vanish. The [distinct square theorem](../twins) gives the equivalence of 3 and 4 and the [classification](../normal) from 3. The main step here is 5 implies 3.
 
-**Boundary.** Failure of condition 1 is possible under both standing assumptions. For one letter $(t^2+t,(1+t)y)$ separates with four legal outputs and has derivative rank one at every sign centre. The criterion leaves open the general lower bound with nonzero vertical linear term or excess rank.
+**Boundary.** Failure of condition 1 is possible under both standing assumptions. For one letter $(t^2+t,(1+t)y)$ separates with four legal outputs and has derivative rank one at every sign centre. The [classification at minimum rank](../rank) includes nonzero vertical linear terms. The question with excess rank remains open in general.
 
 ## Eliminating matched pairs
 

@@ -10,7 +10,7 @@ N=2^{m-s}R.
 $$
 The restricted separator still has minimum rank at its sign centres. Every mixed term involving a site outside $S$ vanishes. If $E_{ij}=0$ for all distinct $i,j$ in $S$, then $N=2^{m+s}$.
 
-The [previous classification](../curved) assumed $S$ empty. The new assertion allows any mixture of the two kinds of square. It reduces the lower bound at minimum rank to maps with all vertical squares zero. The case where interactions remain among those sites is left open by this argument.
+The [previous classification](../curved) assumed $S$ empty. The new assertion allows any mixture of the two kinds of square. It reduces the lower bound at minimum rank to maps with all vertical squares zero. The [three-site argument](../rank) now rules out interactions among those sites too.
 
 ## Why mixed pairs are impossible
 
