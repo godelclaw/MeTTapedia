@@ -160,6 +160,42 @@ theorem petal_seam_iff (k i : Index n) :
   WheelHatReading.petal_hat_iff _ d geometry.cyclic degree geometry.triangular _
     geometry.triangle_facial geometry.four_cycle_chord k i
 
+omit [Finite V] in
+include geometry in
+private theorem bridge {h a b x y : V}
+    (ha : G.Adj h a) (hb : G.Adj h b) (ax : G.Adj a x) (by_ : G.Adj b y)
+    (xy : G.Adj x y) (hx : ¬ G.Adj h x) (hy : ¬ G.Adj h y)
+    (ay : ¬ G.Adj a y) (bx : ¬ G.Adj b x) (ab : ¬ G.Adj a b) :
+    ∃ f, G.degree f = 5 ∧ G.Adj h f ∧ G.Adj f x ∧ G.Adj f y := by
+  let cycle := induced_five G h a x y b
+    ⟨ha.ne, (fun e => bx (e ▸ hb.symm)), (fun e => ay (e ▸ ha.symm)), hb.ne, ax.ne,
+      (fun e => hy (e ▸ ha)), (fun e => bx (e ▸ ax)), xy.ne,
+      (fun e => hx (e.symm ▸ hb)), by_.ne.symm⟩
+    ⟨ha,ax,xy,by_.symm,hb.symm⟩ ⟨hx,hy,ay,ab,fun e => bx e.symm⟩
+  obtain ⟨f,hf,all⟩ := geometry.five_filling cycle
+  exact ⟨f,hf,(all 0).symm,all 2,all 3⟩
+
+omit [Finite V] in
+include geometry in
+/-- Each edge between vertices at distance two from the hub is
+supported on a single neighbour of the hub. -/
+theorem shared_neighbour {h a b x y : V}
+    (ha : G.Adj h a) (hb : G.Adj h b) (ax : G.Adj a x) (by_ : G.Adj b y)
+    (xy : G.Adj x y) (hx : ¬ G.Adj h x) (hy : ¬ G.Adj h y) :
+    ∃ f, G.Adj h f ∧ G.Adj f x ∧ G.Adj f y := by
+  by_cases ay : G.Adj a y
+  · exact ⟨_,ha,ax,ay⟩
+  by_cases bx : G.Adj b x
+  · exact ⟨_,hb,bx,by_⟩
+  have ab : ¬ G.Adj a b := by
+    intro e
+    rcases geometry.four_cycle_chord a x y b ax xy by_.symm e.symm
+        (fun eq => hy (eq ▸ ha)) (fun eq => hx (eq.symm ▸ hb)) with t|t
+    · exact ay t
+    exact bx t.symm
+  obtain ⟨f,_,out⟩ := bridge R₀ geometry ha hb ax by_ xy hx hy ay bx ab
+  exact ⟨f,out⟩
+
 /-- An edge between two hats forces them to flank the very same
 degree-five petal. No assumptions on the other degrees are needed. -/
 theorem adjacent_seams (i j : Index n)
@@ -193,8 +229,6 @@ theorem adjacent_seams (i j : Index n)
     (petal_seam_iff R₀ geometry d degree a i).mpr member_a
   have pby : G.Adj pb y :=
     (petal_seam_iff R₀ geometry d degree b j).mpr member_b
-  have nxy : x ≠ y := (WheelHatReading.hat_injective R d cyc degree tri _
-    facial chord).ne distinct
   have nhx : ¬ G.Adj d.fst x :=
     WheelHatReading.hub_not_adj_hat R d cyc degree tri _ facial i
   have nhy : ¬ G.Adj d.fst y :=
@@ -205,36 +239,10 @@ theorem adjacent_seams (i j : Index n)
     ((petal_seam_iff R₀ geometry d degree b i).mp h)
   have napb : ¬ G.Adj pa pb := fun h => apart
     ((EvenWheelBoundaryReading.petal_edge_iff R d cyc degree tri facial a b).mp h)
-  have nxh : x ≠ d.fst := WheelHatReading.hat_ne_hub R d cyc degree tri _ i
-  have nyh : y ≠ d.fst := WheelHatReading.hat_ne_hub R d cyc degree tri _ j
-  have nxa : x ≠ pa := WheelHatReading.hat_ne_petal R d cyc degree tri _ facial i a
-  have nxb : x ≠ pb := WheelHatReading.hat_ne_petal R d cyc degree tri _ facial i b
-  have nya : y ≠ pa := WheelHatReading.hat_ne_petal R d cyc degree tri _ facial j a
-  have nyb : y ≠ pb := WheelHatReading.hat_ne_petal R d cyc degree tri _ facial j b
-  have npab : pa ≠ pb := (EvenWheelBoundaryReading.petal_injective R d cyc degree).ne ab
-  let cycle := induced_five G d.fst pa x y pb
-    ⟨hpa.ne, nxh.symm, nyh.symm, hpb.ne, nxa.symm, nya.symm, npab, nxy, nxb, nyb⟩
-    ⟨hpa, pax, xy, pby.symm, hpb.symm⟩
-    ⟨nhx, nhy, napy, napb, fun h => nbpx h.symm⟩
-  obtain ⟨f, five, all⟩ := geometry.five_filling cycle
-  have to_hub : G.Adj d.fst f := (all 0).symm
+  obtain ⟨f,five,to_hub,fx,fy⟩ := bridge R₀ geometry hpa hpb pax pby xy nhx nhy napy nbpx napb
   obtain ⟨k, hk⟩ := WheelNeighborhood.covers R d cyc degree to_hub
-  have left : G.Adj (petal R₀ d k) x := by
-    have edge := all 2
-    change G.Adj f x at edge
-    change G.Adj (WheelNeighborhood.neighbor R d k) x
-    rw [hk]
-    exact edge
-  have right : G.Adj (petal R₀ d k) y := by
-    have edge := all 3
-    change G.Adj f y at edge
-    change G.Adj (WheelNeighborhood.neighbor R d k) y
-    rw [hk]
-    exact edge
-  refine ⟨k,?_,left,right⟩
-  change G.degree (WheelNeighborhood.neighbor R d k) = 5
-  rw [hk]
-  exact five
+  exact ⟨k,by rw [← hk] at five; exact five,
+    by rw [← hk] at fx; exact fx,by rw [← hk] at fy; exact fy⟩
 
 /-- The degree profile and native five-cycle theorem exclude all extra
 edges among retained hats, at every hub degree at least five. -/

@@ -1,3 +1,5 @@
+import MettapediaFourColor.LocalPortFanSelect
+import MettapediaFourColor.LocalPortSpacedRule
 import MettapediaFourColor.LocalPortCharge
 import MettapediaFourColor.LocalPortCrownSupply
 import MettapediaFourColor.LocalPortMatching
@@ -185,6 +187,21 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Touching disk contractions and fan reconstruction"
+    [``Port.Wheel.Layout.consecutive, ``Port.Wheel.Layout.spaced_layer, ``Port.Wheel.Layout.run,
+     ``Port.Region.step, ``Port.Region.uniform, ``Port.Region.connected, ``Port.Region.onto,
+     ``Port.Region.lost_in_one, ``Port.Region.edges, ``Port.Region.ranks, ``Port.Region.balance,
+     ``Port.Region.faithful, ``Port.Region.contract, ``Port.Region.Patch.connected,
+     ``Port.Region.Patch.complement, ``Port.Region.pair, ``Port.Wheel.Fan.read, ``Port.Wheel.Fan.thin,
+     ``Port.Wheel.Fan.body_patch, ``Port.Wheel.Fan.end_patch, ``Port.Wheel.Fan.separate,
+     ``Port.Wheel.Fan.joint, ``Port.Wheel.Fan.keep_root, ``Port.Wheel.Fan.ends,
+     ``Port.Wheel.Fan.thread, ``Port.Wheel.Fan.restore, ``Port.Wheel.Fan.extend,
+     ``Port.Wheel.Fan.colour, ``Port.Wheel.Budget.account, ``Port.Wheel.Budget.charges,
+     ``Port.Wheel.Budget.select]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 /- Reference exclusion explicitly uses smaller-map induction. Require
 the descent and the new exchange in the dependency closure of each
 endpoint. The repair roots above remain independent of this induction. -/
@@ -208,7 +225,17 @@ run_cmd do
   let low := required ++ outer ++ [``Port.Wheel.necklaces, ``Port.Wheel.Rim56666.solve,
     ``Port.Wheel.Rim56566.solve, ``Port.Wheel.Rim56556.solve, ``Port.Dual.singleCut,
     ``Port.Wheel.Row.solves_descend, ``Port.Dual.Insertion.divides, ``Port.Vertex.restrict]
+  let fan := [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair, ``Port.Region.balance,
+    ``Port.Wheel.Fan.joint, ``Port.Wheel.Fan.extend, ``Port.Wheel.Thread.path]
+  let fanRoots := [``Port.Wheel.fan_rule, ``Port.Wheel.fan_gap, ``Port.Wheel.two_other,
+    ``Port.Wheel.reserve]
+  let tally := fan ++ low ++ [``Port.Wheel.two_other, ``Port.Wheel.Budget.account]
   let checks :=
+    fanRoots.map (·,fan) ++
+    [(``Port.Region.supply,[``Port.Region.contract]),
+      (``Port.Wheel.spaced_rule,[``Port.Wheel.Layout.run, ``Port.Wheel.Native.divides]),
+      (``Port.Wheel.incidence,tally),
+      (``Port.Wheel.concentrate,tally ++ [``Port.Wheel.Budget.select])] ++
     roots.map (·,required) ++ mixed.map (·,low) ++
     floor.map (·,low ++ [``Port.Wheel.charge]) ++
     [(``Port.Wheel.other_neighbour,outer), (``Port.Wheel.exclude,pair),

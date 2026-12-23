@@ -1261,3 +1261,67 @@ class, so the separate induction confined to that class keeps its
 own residual. The general selection problem is open when the high
 vertices can meet all these requirements. No classical configuration
 or discharging rule is removed by these results.
+
+### Two adjacent regions can shrink together
+
+A [joint contraction](../MettapediaFourColor/LocalPortRegionContract.lean)
+partitions the triangulation into any number of nonempty connected
+pieces with connected complements. Two pieces may touch along several
+edges. In the rotation at each contracted piece the surviving darts
+follow the [same order](../MettapediaFourColor/LocalPortRegionStep.lean)
+as when that piece alone is shrunk. To check Euler's inequality, sum
+the single-piece counts. Each deleted edge has one owner. A lost
+triangle contains a deleted edge and can be
+[assigned to one piece](../MettapediaFourColor/LocalPortRegionCounts.lean).
+The quotient is planar, and losing even one edge strictly decreases
+the dart count. A single colouring of that smaller map gives one
+colour per piece and distinct colours across every surviving edge.
+
+For a concrete use, take a hub of degree d at least five. In rim
+order suppose its first m = d − 2 neighbours have degree five.
+Call the last two the tip and the root. When m is odd require the
+tip also to have degree five. There is no upper bound on the root
+degree, or on the tip degree when m is even.
+
+```
+root     P0     P1     ...     P(m−1)     tip
+     Y0     Y1     Y2      ...         Ym
+```
+
+Here Yi is the outside vertex shared across the corresponding rim
+edge. Shrink the hub, the m petals and the even-indexed Yi together.
+The selected Yi are independent. The [patch proof](../MettapediaFourColor/LocalPortRegionPatch.lean)
+shows both shores are connected even for this partial star. For odd
+m also shrink the tip, root and Ym together. All other pieces are
+singletons. The surviving hub–root edge
+forces different colours.
+
+Keep the root colour. Keep the tip colour for even m. For odd m the
+tip sees the root colour twice, at the root and at Ym. Avoid that
+colour, the hub colour and the colour on its one further outside
+contact. This gives a [choice for the tip](../MettapediaFourColor/LocalPortFanEnds.lean).
+Thread pairs as above, reserving the tip colour in the even case.
+In the odd case reserve the colour different from the hub, root
+and new tip for the last unpaired petal. The [extension](../MettapediaFourColor/LocalPortFanRestore.lean)
+keeps the complete exterior colouring.
+
+As a result, [every vertex](../MettapediaFourColor/LocalPortFanRule.lean)
+of a reference least counterexample needs at least two neighbours
+of degree different from five. In even degree two such neighbours
+cannot be the endpoints of just one rim edge if all others are fives.
+Write o(y) for the number of neighbours of high vertex y which are
+not fives and k(x) for the number of high neighbours of a five x.
+Counting incidences between fives and high vertices gives the
+[exact balance](../MettapediaFourColor/LocalPortFanBudget.lean)
+
+```
+12 + sum over fives of (k(x) − 1) + sum over high vertices of (o(y) − 2) = 4h.
+```
+
+Both sums are nonnegative. Let s(y) count neighbouring fives that
+also touch a different high vertex. A five counted k times with
+k ≥ 2 contributes at most 2(k − 1). Thus
+[at some high vertex](../MettapediaFourColor/LocalPortFanSelect.lean)
+**2o(y) + s(y) ≤ 11**, since the sum of those scores is at most
+12h − 24. This selects a place to try a repair. It leaves open
+whether every selected neighbourhood can be repaired.
