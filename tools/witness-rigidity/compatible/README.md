@@ -33,6 +33,7 @@ The [OpenGoat question](https://opengoat.com/c/pnp/t/504d4db14d4f3e3b9124c840b58
 | [How much does a shortlist save?](shortlists) | Exact prices for checking and listing, with one successful read order sufficient on every input |
 | [Can standalone tests predict joint decisions?](interleaving) | Sharp implementation bounds, exact lattice models and arbitrary interaction tables on three outcomes |
 | [How many public moves can three outcomes hide?](public-depth) | Sharp growth rates for interaction depth with arbitrary finite or binary branching |
+| [When one transport plan works for every tree](tree-transport) | Pairwise four-point tests, exact optimizer transfer, and a sharp cost of choosing before a random tree is revealed |
 | [What survives addition](factors) | Exactly which readings survive every compatible sum, via two values or maximal ternary extensions |
 | [Minimum derivative rank](rank) | Complete classification in any output dimension, exact legal count and minimum dimension for linear recoding |
 | [Cost of testing rank](universal) | Exact counts for fixed values, fixed linear measurements and adaptive derivative queries, plus a linear number of flag tests |
