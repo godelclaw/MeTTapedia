@@ -1601,3 +1601,75 @@ some large face, since a missed large face surrounded by reachable
 hexagons could not border an entrance. This latter argument gives
 no prescribed destination. The remaining question is which of these
 passages must supply a finish.
+
+### Choosing an exit by counting actual colourings
+
+Take an edge of the dual triangulation. An *opening* is a labelled
+colouring with exactly one conflict, at that edge. Count these
+colourings, keeping the labels even when a permutation would identify
+them. The count can also be taken inside **one Kempe class of a common
+exterior**. This restriction lets us steer a particular witness.
+
+Take a six with two consecutive neighbours of degree five. Remove
+those three vertices, leaving their colour coordinates free. Keep all
+other edges, including any chords. Start with a conflict between the
+two fives. Choose either spoke immediately flanking them. Then
+[whole-component exchanges on this exterior](../MettapediaFourColor/LocalPortMomentEscape.lean)
+and refilling the triangle give a proper colouring or move the conflict
+to the chosen spoke. Here is why.
+
+Suppose the class admits no proper filling. Write the numbers of
+openings at the spokes of the six in cyclic order as
+
+    neighbour      five   five    2    3    4    5
+    openings         T      T     U    V    W    Z
+
+The [pentagon identity](../MettapediaFourColor/LocalPortMomentShort.lean)
+makes the count constant around each five. In particular T also counts
+openings on their shared edge. Compare the constancy of Kászonyi numbers
+on a pentagon in [Bradley, Theorem 4.5](https://arxiv.org/pdf/1302.2655#page=19).
+Here the counts refer to actual vertex colourings in the stated class.
+The hexagon identity and the
+[seven-position triangle identity](../MettapediaFourColor/LocalPortMomentFlanks.lean)
+give respectively
+
+    T − V = U − Z = W − T       U + Z = 3T.
+
+Consequently `2U = 2T + W` and `2Z = 2T + V`. Since we started with
+an opening counted by T, **both** exits are available. In a least
+counterexample every edge has an opening by the one-zero flow theorem,
+so in the unrestricted count both exits strictly increase the count.
+
+Now suppose neighbour 2 is a third five. Isolate that vertex too.
+An opening at spoke 4 forces W positive in its own exterior class.
+The third five gives U = T, contradicting `2U = 2T + W`. Thus
+[every such start can be repaired](../MettapediaFourColor/LocalPortMomentApply.lean).
+The native application obtains the opening from a one-zero flow,
+integrates it on the sphere and recovers strict progress for a
+deficient sign assignment. The exchange theorem itself uses no
+minimality. These are exchanges on a common exterior with three
+or four vertices removed. They give no length bound for walks
+at a fixed four-port opening.
+
+**Why the counts compose.** A switch with fewer removed centres
+restricts to a sequence of whole-component switches on the common
+exterior. Thus [the same class](../MettapediaFourColor/LocalPortMomentClass.lean)
+works for each identity. Filling a free coordinate averages over
+exactly four choices. This accounts for a factor of 64 when the
+triangle is filled. The [native disk proof](../MettapediaFourColor/LocalPortMomentDisk.lean)
+checks cyclic order, the boundary and the surviving exterior graph.
+
+**Finite checks.** Split the colours into two pairs by a fixed
+nonzero Klein difference. Select two positions from each side of
+the split and score each pair +1 for agreement or −1 for disagreement.
+For each specified binary boundary pattern, planarity separates at
+least one of the selected pairs. Switching the component through its
+first position reverses the product of the two scores. This
+[involution](../MettapediaFourColor/LocalPortMoment.lean) preserves
+the split, the component partition and the chosen pair. The sum
+therefore vanishes within the class. Lean checks the finite linear
+identities expressing the required differences of filling counts
+using these scores. The pentagon uses three tests, the hexagon
+eight and the triangle 24 plus their reflections. These last
+identities currently use kernel computation. Which contacts force
+a finish on arbitrary spherical maps remains open.

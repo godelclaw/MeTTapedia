@@ -1,3 +1,4 @@
+import MettapediaFourColor.LocalPortMomentApply
 import MettapediaFourColor.LocalPortPassage
 import MettapediaFourColor.LocalPortDominates
 import MettapediaFourColor.LocalPortTileExclusion
@@ -231,6 +232,30 @@ run_cmd do
      ``Port.Wheel.Tile.used, ``Port.Wheel.Tile.cut, ``Port.Wheel.Tile.parity, ``Port.Wheel.Tile.stem,
      ``Port.Wheel.Tile.ribbon, ``Port.Wheel.Tile.cover, ``Port.Wheel.Tile.pay,
      ``Port.Wheel.Tile.read, ``Port.Wheel.Tile.orient]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+open Port.Dual.Moment in
+run_cmd do
+  checkRepairRoots "Kempe orbit steering and repair"
+    [``Port.Dual.Moment.twice, ``Port.Dual.Moment.negate, ``Port.Dual.Moment.cancel,
+     ``Port.Dual.Moment.sum_zero, ``Port.Dual.Moment.five_eq, ``Port.Dual.Moment.six_eq,
+     ``Port.Dual.Moment.pentagon, ``Port.Dual.Moment.hexagon,
+     ``Triangle.pointwise, ``Triangle.flanks, ``Triangle.Frame.read, ``Triangle.Frame.update,
+     ``Port.Dual.Moment.fourfold, ``Stable.orbit, ``Stable.larger, ``RimAt.opening_count,
+     ``Triangle.Frame.class_identity, ``Triangle.Frame.growth, ``RimAt.around,
+     ``Triangle.glue, ``Triangle.Rows.frame, ``Triangle.doubles, ``Triangle.escape,
+     ``Triangle.opposite, ``Triangle.three, ``ReadsGraph.defect, ``ReadsGraph.colour,
+     ``Port.Dual.Moment.gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment.Native in
+run_cmd do
+  checkRepairRoots "Native opening counts"
+    [``divides, ``rim_disk, ``triangle_disk, ``supply, ``steer, ``constant, ``doubles, ``increase,
+     ``no_third, ``three_gain]
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
