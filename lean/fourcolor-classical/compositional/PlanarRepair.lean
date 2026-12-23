@@ -2,6 +2,7 @@ import MettapediaFourColor.LocalPortSharedEnd
 import MettapediaFourColor.LocalPortTieRule
 import MettapediaFourColor.LocalPortDoubleRule
 import MettapediaFourColor.LocalPortTripleNative
+import MettapediaFourColor.LocalPortHingeNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -409,6 +410,28 @@ run_cmd do
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment in
+run_cmd do
+  checkRepairRoots "Joint neighbourhood and exterior relay"
+    [``Hinge.isolated_middle, ``Hinge.Sides.separate, ``Hinge.painted, ``Hinge.legal, ``Hinge.undo,
+     ``Hinge.write, ``Hinge.assign, ``Hinge.swap_twice, ``Hinge.pair_weight,
+     ``Hinge.over_middle, ``Hinge.uniform, ``Hinge.limit, ``Triple.Seven.repeated_exit,
+     ``Triple.Seven.restricted, ``Triple.Seven.strong, ``Triple.read_order,
+     ``Triple.Turn.amplify, ``Triple.Turn.pair, ``Triple.Bend.read,
+     ``Triple.Turn.before, ``Triple.Turn.after, ``Triple.Bend.upper, ``Triple.Turn.outside,
+     ``Triple.Relay.back, ``Triple.Relay.grow, ``Triple.Relay.advance, ``Triple.Relay.escape,
+     ``Triple.Relay.colour, ``Triple.read_relay, ``Triple.relay_colour, ``Triple.relay_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment.Native in
+run_cmd do
+  checkRepairRoots "Native outer seam"
+    [``outer_seam]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
 open Port.Dual.Moment.Triple in
 run_cmd do

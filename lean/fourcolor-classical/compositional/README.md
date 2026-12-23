@@ -1918,6 +1918,61 @@ Thus no negative remainder occurs in a class without a finish.
 The cancellation on assignments uses actual component involutions.
 It would not follow from a list of possible boundary colours alone.
 
+### A forced repair one step outside the seven
+
+The factor 3 above can be improved to **9/2**. This changes which
+patterns force a repair. In the following diagram list the seven
+neighbours of H in cyclic order. The extra five Y sits across the
+edge xU from H. The question mark is completely unrestricted.
+
+```
+               Y(5)
+               /  \
+    u(5) y(5) x(5) U(6) V(5) W(5) Z(?)
+                   H(7)
+```
+
+With a single opening at Hy, the [eight-centre theorem](../MettapediaFourColor/LocalPortHingeRead.lean)
+gives a sequence of whole component exchanges on the exterior
+isolating H,u,y,x,U,V,W,Y and a complete proper colouring at the end.
+The reflected case uses a six at Z and a five across Zu instead.
+Here is the argument.
+
+1. Open at HV and suppose the class cannot finish. Write A for
+   the common colour of H,V. In the graph with H isolated, no
+   component on a pair of colours avoiding A can join U to W.
+   Such a connection would separate V from all other rim vertices
+   of its complementary colour pair. Switching that component at V
+   would remove A from the rim and finish.
+2. Keep the **entire closed neighbourhood of W** fixed. Switch U
+   to the colour of W and then to any prescribed colour other
+   than A. Each switch uses the colour of W. Touching a neighbour
+   of W would put W in the same component, which step 1 forbids.
+   Either switch can be the identity. The first step together with
+   the old colour of U is reversible. Hence for each fixed reading
+   at W and all its neighbours, the three choices for U occur
+   [equally often](../MettapediaFourColor/LocalPortHingeUniform.lean).
+3. An offer landing at HV must have U equal to W or Z. Indeed
+   U,W,Z all avoid the old and new hub colours, and W differs from Z.
+   Both W and Z were fixed in step 2. At most two thirds of the HV
+   openings can therefore arise this way. The same holds at HW.
+   Thus 3T ≤ 2(X(HV) + X(HW))/3 for T = X(Hy). The two counts
+   agree because V,W are adjacent fives. Each is at least 9T/4.
+4. At U the consecutive neighbours Y,x,H,V give
+   X(UY) + X(Ux) ≥ X(UV) by the opposite sums for a six.
+   Now X(Ux) = T and X(UV) = X(HV). So **X(UY) ≥ 5T/4**.
+   This [strict increase](../MettapediaFourColor/LocalPortHingeBend.lean)
+   holds before the degree of Y is known. When Y is a five,
+   X(UY) = X(Yx) = T, impossible because we started with T positive.
+
+With an arbitrary Y, the [same argument](../MettapediaFourColor/LocalPortHingeEscape.lean)
+either finishes or supplies a reachable opening at UY. Any proved
+comparison back to Hy is enough. In the [native geometry](../MettapediaFourColor/LocalPortHingeNative.lean)
+a minimal counterexample must therefore have degree at least six
+at Y. The calculation uses the seven-site check above. It adds
+no search over exterior colourings. Whether every remaining map
+supplies a successful pattern is still open.
+
 ## What a disk tells its neighbour
 
 Fix a proper four-colouring of a triangulated disk and a nonzero
