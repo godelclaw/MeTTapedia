@@ -2031,3 +2031,86 @@ candidate can now be deleted. This disproves universal supply by
 these offers alone under those geometric tests. It says nothing about
 the absence of other repairs. The same test retains 9 fives on
 `SPARE`, 15 on `RETURN` and none on `SQUARE` or `ORBIT`.
+
+## Three fillings with pairwise compatible choices
+
+A boundary can support each pair of three fillings, yet support no
+single colouring that works for all three. This remains true when the
+three pairwise witnesses come from **one Kempe class of the exterior**.
+
+Take a ten-cycle numbered 0 through 9. On its outside add edges
+1–3, 4–6 and 7–9. Connect vertex 10 to the resulting seven-cycle
+0,1,3,4,6,7,9. On the other side put a wheel of degree seven. Vertex
+0 is the retained petal. The six other petals see successive intervals
+along 1 through 9. A five spans one edge, a six spans two, and
+consecutive intervals share one endpoint. Use these three orders.
+
+```
+A   5 5 6 6 5 5          B   5 5 6 5 5 6          C   6 5 5 6 5 5
+```
+
+These are alternative interiors of a disk. We ask for **one** exterior
+colouring that extends separately over each requested interior. The
+private vertices of different interiors may have different colours.
+
+Start with `01020212013` on 0 through 10. The following switches start
+afresh in each row. The listed sets are whole two-colour components.
+
+| Fillings | Switches in order | Exterior choices up to palette |
+|---|---|---:|
+| A and C | none | 3 |
+| A and B | 0 and 1 on {0,1,2,8,9} | 3 |
+| B and C | 1 and 2 on {1,3}, then 0 and 2 on {4,5} | 2 |
+| A, B and C | impossible | 0 |
+
+**How to check the obstruction.** Fix the colours of 0,1,10 to
+0,1,3. There are 21 ways to complete the seven-cycle in three colours
+and two choices at each of 2,5,8. For each of these 168 words, try a
+hub colour different from 0. Start with the possible petal set {0}.
+For each interval, discard the hub colour and the colours on that
+interval. Of the remaining colours keep those differing from at least
+one possible predecessor. Finish by requiring a colour different from
+0. For B and C together only the ten-cycle words `0102102102` and
+`0102132102` work. Neither passes A. The enumeration is a computer
+check. The short list rule explains what it tests.
+
+**Larger spheres.** Insert a copy of the icosahedron along each of
+the triangles (1,2,3), (4,5,6), (7,8,9) and (0,1,10), identifying
+one face with the triangle. Each attachment adds nine vertices.
+In each completion there are now 54 vertices and minimum degree
+five. Any common colouring would restrict to a common colouring
+before insertion. Conversely a colouring of a triangle extends by
+renaming a proper colouring of the icosahedron. An attached piece
+cannot connect two previously separate components of a colour
+pair, since the interface vertices of those colours are already
+adjacent. The examples have separating triangles. They do not
+settle selection under internal six-connectivity.
+
+Run the [replay](port_triple.py) in a fresh output directory with
+the same Micromath checkout as above and NetworkX installed.
+
+```sh
+python3 -B port_triple.py "$UM" "$OUTPUT"
+```
+
+The program checks planarity and degrees, all pair witnesses and
+switches on both sizes, and the 168 exterior choices. Micromath
+checks the negative statement directly on 32 vertices with 104
+edges, sharing the 11 exterior vertices across three separate sets
+of seven interior vertices. This union is a constraint graph. Only
+the individual spheres are asserted planar. The encoded statement
+uses two bits per vertex, with no palette restriction. Readback
+checks each edge formula on its four input bits. Both checkers also
+reject the proof against the false target obtained by dropping C.
+
+| Instructions | Raw bytes | Zstandard bytes (`-3 -T1`) |
+|---:|---:|---:|
+| 389,168 | 3,871,690 | 3,071,534 |
+
+```text
+challenge  751acdab36561c8af7a29035283a38b24058d4458c631449b0e5f2a80aa9154e
+proof      46ddddd033d1e0bd64310e113fee6c20d08382a6bb81331a38a237a292818877
+```
+
+A common proof can still branch on the requested interior or stop
+at different times. The obstruction concerns a common final colouring.
