@@ -20,6 +20,8 @@ the ones that every later look of the rule still found. This file compares the t
   goes, the choice ends and holds once more; the history refuses it for ever, the memory of what holds
   lets it fire again. `Controls.unseen_flicker`: without a look in between it does not fire again.
   `Controls.reading_fires_once`: the same run without the absence, where neither lets it.
+* `remembered_antitone`: a look left out can only withhold a firing. So with an absence what a rule does
+  depends on when it looks, unless its memory is brought up to date at every state.
 
 So "once each time it becomes applicable" is a conservative extension of the propagation history: it
 is the same law for rules without absence, and gives absence a meaning.
@@ -84,6 +86,13 @@ theorem ever_of_remembered {n : ℕ} {choice : Choice} (remembered : Remembered 
     Ever fired n choice := by
   obtain ⟨m, before, fires, _⟩ := (remembered_iff n choice).mp remembered
   exact ⟨m, before, fires⟩
+
+/-- **A look left out can only withhold a firing**: who looks more often remembers less. The least memory looks
+at every state, and drops a choice as soon as it has ended. -/
+theorem remembered_antitone {more : ℕ → Prop} (often : ∀ n, looks n → more n) {n : ℕ} {choice : Choice}
+    (remembered : Remembered holds fired more n choice) : Remembered holds fired looks n choice := by
+  obtain ⟨m, before, fires, found⟩ := (remembered_iff n choice).mp remembered
+  exact (remembered_iff n choice).mpr ⟨m, before, fires, fun j after upTo look => found j after upTo (often j look)⟩
 
 /-- **The two memories agree on every choice that holds, whatever fires and whenever the rule looks,
 exactly when no choice that has ended ever holds again.** -/
@@ -524,6 +533,13 @@ theorem unseen_flicker : Remembered (holdsIn (run true) 0 (body true)) (firedIn 
   rintro j _ _ rfl
   exact ((valid_iff_satisfied (picked := StandingRuleRows.selection 0 ⟨[], [1], [4]⟩) rfl).mp (valid_at_three true)).1
 
+/-- **One run, one state, two answers**: the rule may fire again if it has looked at every state, and may not if
+it has looked only now. -/
+theorem absence_depends_on_the_looks :
+    ¬ Remembered (holdsIn (run true) 0 (body true)) (firedIn (run true) 0) (fun _ => True) 3 [1] ∧
+      Remembered (holdsIn (run true) 0 (body true)) (firedIn (run true) 0) (· = 3) 3 [1] :=
+  ⟨absence_fires_again.2.2, unseen_flicker⟩
+
 /-- **Without the absence neither memory lets it fire again**, whenever the rule looks. -/
 theorem reading_fires_once (looks : ℕ → Prop) :
     ¬ StandingRuleRows.Fresh 0 .perSelection ⟨[], [1], [4]⟩ ((run false).state 3).history ∧
@@ -541,6 +557,8 @@ end Controls
 #print axioms forgetting_is_exact
 #print axioms Controls.absence_fires_again
 #print axioms Controls.unseen_flicker
+#print axioms remembered_antitone
+#print axioms Controls.absence_depends_on_the_looks
 #print axioms Controls.reading_fires_once
 
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.StandingRuleMemory
