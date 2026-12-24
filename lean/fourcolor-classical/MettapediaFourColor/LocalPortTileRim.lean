@@ -36,7 +36,7 @@ theorem different (i : Index n) : i - 1 ≠ i + 1 := by
     Nat.mod_eq_of_lt (by omega)] at eq
   omega
 
-variable (b : Cover p t w) (big : 14 ≤ n + 5)
+variable {m : ℕ} (b : Tiling p t w) (big : Tight p w m)
 include b big
 
 theorem separate (i : Index n) (h : p i ≠ 5) : p (i + 1) = 5 := by

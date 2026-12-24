@@ -85,7 +85,7 @@ theorem six_high_neighbour (v : OrbitFace (original A small pt).toRotationSystem
       contradiction⟩
     have pos (i) : 0 < u i := by unfold u; split <;> decide
     exact ribbon_rule A small pt (u := u) (k := ∑ i, u i)
-      ⟨⟨pos,rfl⟩,rfl,c.2.2.1,c.1,c.2.1,c.2.2.2⟩ e es read
+      ⟨⟨⟨pos,rfl⟩,c.2.2.1,c.1,c.2.1,c.2.2.2⟩,rfl⟩ e es read
   · exact partition_rule A small pt Rim565666.order Rim565666.valid Rim565666.solve
       e es (fun i => (read i).trans (congrArg (· + 4) (c i)))
   · exact partition_rule A small pt Rim565556.order Rim565556.valid Rim565556.solve

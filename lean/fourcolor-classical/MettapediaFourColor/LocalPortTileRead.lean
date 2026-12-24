@@ -22,7 +22,7 @@ variable {n : ℕ} {p t w : Index n → ℕ}
 
 def widths (p : Index n → ℕ) (i : Index n) := p (-i) - 4
 
-variable (b : Cover p t w) (big : 14 ≤ n + 5)
+variable {m : ℕ} (b : Tiling p t w) (big : Tight p w m)
 include b big
 
 theorem stem (hit : 2 ≤ mult p t 0) : Stem (widths p) := by
@@ -50,7 +50,7 @@ theorem stem (hit : 2 ≤ mult p t 0) : Stem (widths p) := by
   have hi := b.low (-i-1)
   split_ifs at yes bound <;> omega
 
-theorem ribbon (hit : 2 ≤ mult p t 0) :
+theorem ribbon (odd : m % 2 = 1) (hit : 2 ≤ mult p t 0) :
     Ribbon.Profile (widths p) (∑ i, widths p i) := by
   have even := (overlap b big 0 hit).1
   exact profile (stem b big hit) (by omega)

@@ -8,6 +8,7 @@ import MettapediaFourColor.LocalPortSixHubs
 import MettapediaFourColor.LocalPortEntryOrder
 import MettapediaFourColor.LocalPortBeltGain
 import MettapediaFourColor.LocalPortShareSupply
+import MettapediaFourColor.LocalPortShortSupply
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -453,6 +454,17 @@ run_cmd do
 
 open Port.Wheel in
 run_cmd do
+  checkRepairRoots "A single break and a periodic rim"
+    [``Ribbon.suffix, ``Ribbon.splice, ``Ribbon.change_regular, ``Ribbon.solve_regular,
+     ``Ribbon.read_arch, ``Ribbon.strategy_break, ``Layout.request, ``Ribbon.Eleven.shape,
+     ``Ribbon.Eleven.read, ``Ribbon.Eleven.form, ``Ribbon.Eleven.solve, ``Tile.periodic,
+     ``Budget.lengths]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Wheel in
+run_cmd do
   checkRepairRoots "Two gaps and one third per edge"
     [``Arc.Seven.Run556655.span, ``Arc.Seven.Run556655.allowed, ``Arc.Seven.Run556655.solve,
      ``Tile.separated_heat, ``Tile.two_hot, ``Tile.central_six, ``Budget.transfer_sum,
@@ -643,7 +655,17 @@ run_cmd do
     ``Port.Wheel.Arc.Seven.Run655655.solve, ``Port.Dual.singleCut, ``Port.Dual.realize]
   let eight := orders ++ gap ++ [``Port.Wheel.tight_open, ``Port.Wheel.score_bound,
     ``Port.Wheel.Tile.read_seven, ``Port.Wheel.Tile.exact_help, ``Port.Wheel.Tile.sole_high]
+  let eleven := [``Port.Wheel.Ribbon.Eleven.solve, ``Port.Wheel.Ribbon.Eleven.form,
+    ``Port.Wheel.Layout.request, ``Port.Wheel.Ribbon.splice, ``Port.Wheel.Ribbon.suffix,
+    ``Port.Wheel.Ribbon.strategy_break, ``Port.Wheel.Ribbon.read_arch, ``Port.Dual.realize,
+    ``Port.Wheel.spaced_rule, ``Port.Wheel.Layout.run, ``Port.Wheel.Native.divides]
+  let limit := eleven ++ long ++ [``Port.Wheel.eleven_rule, ``Port.Wheel.odd_limit,
+    ``Port.Wheel.Tile.periodic, ``Port.Wheel.Tile.tight, ``Port.Wheel.Tile.singleton]
   let checks :=
+    [(``Port.Wheel.eleven_rule,eleven), (``Port.Wheel.near_limit,limit),
+     (``Port.Wheel.short_supply,limit ++ [``Port.Wheel.near_limit, ``Port.Wheel.length_score,
+       ``Port.Wheel.low_score_short, ``Port.Wheel.Budget.lengths, ``Port.Wheel.floor_eight,
+       ``Port.Wheel.Budget.total_score])] ++
     [(``Port.Wheel.two_gaps,retained ++
       [``Port.Wheel.open_rule, ``Port.Wheel.Arc.Seven.Run556655.solve,
        ``Port.Wheel.Arc.Seven.Run556556.solve, ``Port.Wheel.Arc.Seven.Run655655.solve]),

@@ -25,7 +25,7 @@ def pairs (p t : Index n → ℕ) : Finset (Index n) :=
 theorem mem (i : Index n) : i ∈ pairs p t ↔ p i = 5 ∧ p (i+1) = 5 ∧ t i = 0 := by
   simp [pairs]
 
-variable (b : Cover p t w) (big : 14 ≤ n + 5)
+variable {m : ℕ} (b : Tiling p t w) (big : Tight p w m)
 include b in
 theorem disjoint (i : Index n) (a : i ∈ pairs p t) : i+1 ∉ pairs p t := by
   obtain ⟨x,y,z⟩ := mem i |>.mp a
@@ -61,6 +61,7 @@ theorem used (once : ∀ i, mult p t i < 2) : (pairs p t).Nonempty := by
     simp [c,d]
   have sum : (∑ i, c p i) = n+5 := by simp [all,Index]
   have := (tight b big).1
+  have := big.long
   omega
 
 end Tile

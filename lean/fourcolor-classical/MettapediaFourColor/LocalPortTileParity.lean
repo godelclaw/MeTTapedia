@@ -70,7 +70,7 @@ theorem parity : (∑ i, u i) % 2 = 1 := by
   simpa using h
 
 theorem profile (even : (n + 3) % 2 = 0) : Ribbon.Profile u (∑ i, u i) := by
-  refine ⟨⟨fun i => by have := a.short i; omega,rfl⟩,even,parity a,a.start,a.next,?_⟩
+  refine ⟨⟨⟨fun i => by have := a.short i; omega,rfl⟩,parity a,a.start,a.next,?_⟩,even⟩
   intro i hi
   rcases a.short i with h|h
   · exact .inl h

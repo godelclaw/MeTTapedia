@@ -22,9 +22,8 @@ open EvenWheelBoundaryReading (Index)
 
 abbrev index (i : ℕ) (hi : i < n + 3) : Index n := ⟨i + 2, by omega⟩
 
-structure Band (L : Layout n k) (T : Set (Fin k)) (r : ℕ → Fin k) : Prop where
+structure Arch (L : Layout n k) (T : Set (Fin k)) (r : ℕ → Fin k) : Prop where
   length : 4 ≤ k
-  even : (n + 3) % 2 = 0
   marks : (0 : Fin k) ∈ T ∧ (1 : Fin k) ∉ T ∧ (2 : Fin k) ∉ T ∧ (3 : Fin k) ∈ T
   first : ∀ l, L.Joined 0 l → l = 0 ∨ l = 1
   second : ∀ l, L.Joined 1 l → l = 1 ∨ l = 2 ∨ l = 3
@@ -34,10 +33,14 @@ structure Band (L : Layout n k) (T : Set (Fin k)) (r : ℕ → Fin k) : Prop whe
   order : ∀ (i) (hi : i < n + 3) l, L.Joined (index i hi) l →
     ∀ t, i < t → t < n + 3 → 1 < l ∧ l ≤ r t
 
+structure Band (L : Layout n k) (T : Set (Fin k)) (r : ℕ → Fin k) : Prop
+    extends Arch L T r where
+  even : (n + 3) % 2 = 0
+
 variable {L : Layout n k} {T : Set (Fin k)} {r : ℕ → Fin k} {w : Word k}
   {a x : ℕ → Ink} {u v : Ink}
 
-theorem install (b : Band L T r) (path : Run (n + 3) a x)
+theorem install (b : Arch L T r) (path : Run (n + 3) a x)
     (link : u ≠ x 0) (last : x (n + 3) ≠ u) (live : u ≠ 0)
     (small : u ≠ w 0 ∧ u ≠ w 1)
     (large : x 0 ≠ w 1 ∧ x 0 ≠ w 2 ∧ x 0 ≠ w 3)

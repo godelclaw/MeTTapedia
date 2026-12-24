@@ -1929,6 +1929,81 @@ uses only the degrees. The smaller planar quotient and the common
 colouring come from the retained-petal construction. Other exposed
 rims and the case of many high vertices remain open.
 
+### A long rim forces a periodic word
+
+Let a high vertex have degree d and score s. Set m to the integer
+part of s/2. In a reference least counterexample the [length
+bound](../MettapediaFourColor/LocalPortNearLimit.lean) is
+
+    d + 2 ≤ 3m
+
+with just one possible exception. The exception has d = 3m − 1,
+m even and at least six. Its rim, up to rotation, reads 56 followed
+by m − 1 copies of 556. This is a necessary condition, with no
+claim that an exceptional hub exists.
+
+**Why the period is forced.** Suppose d ≥ 3m − 1. Each non-five
+covers three positions and each marked edge covers two. Both
+cost two units. [Covering the rim](../MettapediaFourColor/LocalPortTileCount.lean)
+needs exactly m tiles. At most one position can be covered twice,
+and then all tiles must have length three. Two adjacent non-fives
+would already give two overlaps. A petal of degree at least seven
+would have a five on each side. Both would need a fee, and neither
+fee can belong to a marked edge without creating an overlap in
+the presence of a two-position tile. Only one spare unit remains.
+
+An exact tiling gives the matched wheel. In the remaining case,
+the double cover is a five between two sixes. Write 0 for a five
+and 1 for a six. Away from this five every three consecutive
+bits sum to one. Starting at the overlap the first two bits are
+01, so the next bit must be 0. Continue to obtain
+[010010...01](../MettapediaFourColor/LocalPortTilePeriodic.lean).
+Odd m gives an even wheel and the earlier ribbon repair.
+
+**What changes for odd wheels.** Read the free colours of the
+remaining petals after the initial 56. Two consecutive fives in a
+pair see the same free colour. Suppose direct filling and exchanging
+2 and 3 beyond the cut both fail. Reading backwards forces the free
+colours there to be 1. The path alternates between 2 and 3. Reading
+forwards from 3, the adjusted path can rejoin as soon as the original
+path hits 2. Until that hit, it alternates between 3 and 1 and every
+free colour is 2. Thus failure to rejoin leaves just one possible
+[form at any length](../MettapediaFourColor/LocalPortRibbonParity.lean),
+an even number of twos followed by an odd number of ones.
+
+For m = 4 the rim reads 56556556556. In the nine free colours a
+break at four would split a pair. This leaves four words, written
+here with the pinned slots included.
+
+| Twos before the break | Boundary | First difference | Turn after slot | Maximum requests |
+|---:|---|---:|---:|---:|
+| 0 | 012010101010101 | 2 | 1 | 1 |
+| 2 | 012020101010101 | 2 | 10 | 3 |
+| 6 | 012020202020101 | 2 | 12 | 4 |
+| 8 | 012020202020201 | 1 | 2 | 2 |
+
+**Finite computer check.** Lean verifies the [18 requests and 73
+filling entries](../MettapediaFourColor/LocalPortElevenBreaks.lean),
+including every possible return at each request. The entries are
+explicit witnesses. One request may involve several whole-component
+exchanges in the same exterior. This covers the odd eleven-wheel.
+The other near-limit possibility at degree eleven, three sixes
+and a marked edge, already has an exact tiling.
+
+**Consequence for supply.** Let M count high hubs of score at most
+eleven and S count those of score at most nine. These sets lie in
+degrees 7 through 13 and 7 through 10 respectively. The second is
+a subset of the first. Each step of three degrees starting at
+eighteen forces another two points above twelve. The [Euler
+bound](../MettapediaFourColor/LocalPortShortSupply.lean) gives
+
+    12 + sum over high hubs of max(0, floor(d/3) − 5) ≤ M + S.
+
+For instance, if M is seven, at least five of the seven have
+degree at most ten. The argument uses full minimality to colour
+smaller maps. Selecting a successful exchange on an arbitrary
+residual sphere remains open.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

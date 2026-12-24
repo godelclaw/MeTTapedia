@@ -39,18 +39,20 @@ local instance tileRefF : Fintype (OrbitFace (original A small pt).toRotationSys
   Fintype.ofFinite _
 open ReferenceCurvatureLocalization
 
-theorem long_rim {n : ℕ} (d : (dualGraph A small pt).Dart)
+theorem odd_limit {n m : ℕ} (d : (dualGraph A small pt).Dart)
     (deg : (dualGraph A small pt).degree d.fst = n + 5)
-    (cheap : Budget.score (dualGraph A small pt) d.fst ≤ 11)
-    (big : 14 ≤ n + 5) : False := by
+    (cheap : Budget.score (dualGraph A small pt) d.fst ≤ 2 * m + 1)
+    (large : 7 ≤ n + 5) (room : 3 * m ≤ n + 6) (odd : m % 2 = 1) : False := by
   let G := dualGraph A small pt
   let R := rotation (original A small pt) (native A small pt)
   let geo := Native.geometry (original A small pt) (native A small pt)
   have high : 7 ≤ G.degree d.fst := deg ▸ (by omega : 7 ≤ n + 5)
   have need : Tile.Middle G d.fst := fun x f e => second_high A small pt f e
-  have b := Tile.read geo d deg high need cheap
+  obtain ⟨b,h⟩ := Tile.read geo d deg high need
   let p := Tile.degrees (n := n) R d
   let t := Tile.mark G (petal R d) (Fan.before geo d deg)
+  have big : Tile.Tight p (fun i => Budget.fee G d.fst (petal R d i)) m :=
+    ⟨room,h.le.trans cheap⟩
   by_cases once : ∀ i, Tile.mult p t i < 2
   · exact exclude A small pt d deg (Tile.pairs p t) (Tile.matched b big once)
       (Tile.disjoint b) (Tile.used b big once)
@@ -58,14 +60,20 @@ theorem long_rim {n : ℕ} (d : (dualGraph A small pt).Dart)
   obtain ⟨i,hit⟩ := once
   obtain ⟨_,l,r⟩ := Tile.singleton b big i hit
   let e : G.Dart := ⟨(d.fst,petal R d i),EvenWheelBoundaryReading.petal_adjacent R d i⟩
-  have next := Tile.orient geo e deg high need cheap big (Tile.neighbours geo d deg i 6 l r)
+  have next := Tile.orient geo e deg high need cheap room odd (Tile.neighbours geo d deg i 6 l r)
   let u := Tile.widths (Tile.degrees (n := n) R e)
-  have wide : 4 ≤ ∑ j, u j := (Ribbon.starts next).2.2
+  have wide : 4 ≤ ∑ j, u j := (Ribbon.starts next.toShape).2.2
   let _ : NeZero (∑ j, u j) := ⟨by omega⟩
   apply ribbon_rule A small pt (u := u) (k := ∑ j, u j) next e deg
   intro j
   exact (Nat.sub_add_cancel (le_trans (by decide : 4 ≤ 5)
     (geo.minimum_degree (petal R e (-j))))).symm
+
+theorem long_rim {n : ℕ} (d : (dualGraph A small pt).Dart)
+    (deg : (dualGraph A small pt).degree d.fst = n + 5)
+    (cheap : Budget.score (dualGraph A small pt) d.fst ≤ 11)
+    (big : 14 ≤ n + 5) : False :=
+  odd_limit A small pt (m := 5) d deg cheap (by omega) (by omega) (by decide)
 
 theorem thirteen :
     ∃ y ∈ high A small pt, (dualGraph A small pt).degree y ≤ 13 ∧

@@ -40,12 +40,13 @@ theorem sum_spokes [Finite V] (f : V → ℕ) :
     ((G.mem_neighborFinset _ _).mp hv)
   exact ⟨i,Finset.mem_univ _,hi⟩
 
-theorem read (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst)
-    (cheap : Budget.score G d.fst ≤ 11) :
-    Cover (degrees R d) (mark G (petal R d) (Fan.before geo d deg))
-      (fun i => fee G d.fst (petal R d i)) := by
+theorem read (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst) :
+    let p := degrees (n := n) R d
+    let w := fun i : Index n => fee G d.fst (petal R d i)
+    Tiling p (mark G (petal R d) (Fan.before geo d deg)) w ∧
+      2 * (∑ i, c p i) + (∑ i, w i) = Budget.score G d.fst := by
   have b := Fan.read geo d deg
-  refine ⟨fun i => geo.minimum_degree _,?_,cover geo d deg need,pay geo d deg high,?_,?_⟩
+  refine ⟨⟨fun i => geo.minimum_degree _,?_,cover geo d deg need,pay geo d deg high,?_⟩,?_⟩
   · intro i h
     unfold mark at h
     split at h
@@ -64,15 +65,22 @@ theorem read (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst)
     rw [sum_spokes geo d deg f,Budget.row,Finset.card_filter]
     simp only [f,ite_not]
   rw [eq,sum_spokes geo d deg (fee G d.fst)]
-  exact cheap
+  rfl
+
+theorem read_cheap (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst)
+    (cheap : Budget.score G d.fst ≤ 11) :
+    Cover (degrees R d) (mark G (petal R d) (Fan.before geo d deg))
+      (fun i => fee G d.fst (petal R d i)) := by
+  obtain ⟨b,e⟩ := read geo d deg high need
+  exact ⟨b,e.le.trans cheap⟩
 
 include geo deg in
-theorem orient (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst)
-    (cheap : Budget.score G d.fst ≤ 11)
-    (big : 14 ≤ n + 5)
+theorem orient {m : ℕ} (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst)
+    (cheap : Budget.score G d.fst ≤ 2 * m + 1)
+    (big : 3 * m ≤ n + 6) (odd : m % 2 = 1)
     (sides : ∀ z, G.Adj d.snd z → G.Adj d.fst z → G.degree z = 6) :
     Ribbon.Profile (widths (degrees (n := n) R d)) (∑ i : Index n, widths (degrees R d) i) := by
-  have b := read geo d deg high need cheap
+  obtain ⟨b,e⟩ := read geo d deg high need
   have f := Fan.read geo d deg
   have at0 : petal R d (0 : Index n) = d.snd := by
     change (WheelNeighborhood.around R d 0).snd = _
@@ -86,7 +94,7 @@ theorem orient (high : 7 ≤ G.degree d.fst) (need : Middle G d.fst)
   have r : degrees R d ((0 : Index n)+1) = 6 := by
     apply sides _ _ (f.spoke _)
     exact at0 ▸ f.next 0
-  apply ribbon b big
+  apply ribbon b ⟨big,e.le.trans cheap⟩ odd
   simp only [mult,c,l,r,show (6 : ℕ) ≠ 5 by decide,↓reduceIte]
   omega
 

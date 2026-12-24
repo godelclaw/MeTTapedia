@@ -53,7 +53,7 @@ theorem score_row {n : ℕ} (d : (G).Dart) (deg : (G).degree d.fst = n + 5)
       (∑ i, Tile.c p i) = Budget.other G d.fst := by
   let geo := Native.geometry (original A small pt) (native A small pt)
   have need : Tile.Middle G d.fst := fun x f e => second_high A small pt f e
-  have b := Tile.read geo d deg big need low
+  have b := Tile.read_cheap geo d deg big need low
   have eq := (read_row A small pt d deg big low).2.1
   refine ⟨_,b,?_,?_,eq⟩
   · rw [eq,Tile.sum_spokes geo d deg (Budget.fee G d.fst)]

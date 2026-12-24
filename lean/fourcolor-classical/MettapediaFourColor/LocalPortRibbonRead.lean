@@ -35,15 +35,17 @@ theorem spaced (wide : 4 ≤ k) (odd : k % 2 = 1) : Layout.Spaced (marks k) := b
   rw [Nat.mod_eq_of_lt (by omega)] at h
   omega
 
-structure Profile (u : Index n → ℕ) (k : ℕ) : Prop where
+structure Shape (u : Index n → ℕ) (k : ℕ) : Prop where
   fits : Row.Fits u k
-  even : (n + 3) % 2 = 0
   odd : k % 2 = 1
   five : u 0 = 1
   six : u 1 = 2
   blocks : ∀ i : Index n, 2 ≤ i.val → (u i = 1 ∨ (u i = 2 ∧ Row.count u i.val % 2 = 1))
 
-variable {u : Index n → ℕ} (p : Profile u k)
+structure Profile (u : Index n → ℕ) (k : ℕ) : Prop extends Shape u k where
+  even : (n + 3) % 2 = 0
+
+variable {u : Index n → ℕ} (p : Shape u k)
 
 def pick (u : Index n → ℕ) (k : ℕ) [NeZero k] (i : ℕ) : Fin k :=
   if hi : i < n + 3 then
@@ -104,12 +106,12 @@ theorem mark_slots (i : ℕ) (hi : i < n + 3) (l : Fin k)
   exact Or.inr (by rw [atSlot]; omega)
 
 include p in
-theorem read_band : Band (shell u k) (marks k) (pick u k) := by
+theorem read_arch : Arch (shell u k) (marks k) (pick u k) := by
   obtain ⟨one,_,len⟩ := starts p
   have val1 : (1 : Fin k).val = 1 := by rw [Fin.val_one',Nat.mod_eq_of_lt (by omega)]
   have val2 : (2 : Fin k).val = 2 := Nat.mod_eq_of_lt (show 2 < k by omega)
   have val3 : (3 : Fin k).val = 3 := Nat.mod_eq_of_lt (show 3 < k by omega)
-  refine ⟨len,p.even,?_,?_,?_,?_,?_,mark_slots p,?_⟩
+  refine ⟨len,?_,?_,?_,?_,?_,mark_slots p,?_⟩
   · have atMark (i : Fin k) : i ∈ marks k ↔ i.val = 0 ∨ (3 ≤ i.val ∧ i.val % 2 = 1) := Iff.rfl
     simp only [atMark, Fin.val_zero,val1,val2,val3]
     decide +kernel
@@ -147,6 +149,9 @@ theorem read_band : Band (shell u k) (marks k) (pick u k) := by
   have eq : (((Row.count u (index i hi).val + a.val : ℕ) : Fin k)).val =
       Row.count u (index i hi).val + a.val := Nat.mod_eq_of_lt (by omega)
   omega
+
+theorem read_band (q : Profile u k) : Band (shell u k) (marks k) (pick u k) :=
+  ⟨read_arch q.toShape,q.even⟩
 
 end
 end FourColor.Augment.Local.Port.Wheel.Ribbon

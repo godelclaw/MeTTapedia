@@ -29,29 +29,41 @@ def near (i : ℕ) := if i % 2 = 0 then ink 3 else ink 1
 
 variable {b : ℕ → Ink}
 
-theorem back (p : Forced n a x) (q : Forced n b y) (even : n % 2 = 0)
+theorem suffix (p : Forced n a x) (q : Forced n b y)
     (last : x n = ink 2) (endpt : y n = ink 2)
     (i : ℕ) (hi : i ≤ n) (tail : ∀ l, i ≤ l → l < n → b l = swap (a l)) :
-    x i = far i ∧ y i = far i := by
+    x i = far (n-i) ∧ y i = far (n-i) ∧ ∀ l, i ≤ l → l < n → a l = ink 1 := by
   induction hi using Nat.decreasingInduction with
-  | self => simp [far,even,last,endpt]
+  | self => exact ⟨by simp [far,last],by simp [far,endpt],fun _ _ _ => by omega⟩
   | of_succ j hj ih =>
-    obtain ⟨left,right⟩ := ih (fun l h => tail l (by omega))
+    obtain ⟨left,right,ones⟩ := ih (fun l h => tail l (by omega))
     rw [p.law j hj] at left
     rw [q.law j hj,tail j le_rfl hj] at right
     have read : ∀ z l r c : Ink, (z = ink 2 ∨ z = ink 3) → l ≠ 0 → r ≠ 0 →
-        l + c = z → r + swap c = z → c ≠ 0 → l = z + ink 1 ∧ r = z + ink 1 := by
+        l + c = z → r + swap c = z → c ≠ 0 → l = z + ink 1 ∧ r = z + ink 1 ∧ c = ink 1 := by
       decide +kernel
     have active : a j ≠ 0 := by
       intro zero
       apply p.next j hj
       rw [p.law j hj,zero,add_zero]
-    have change : far (j+1) + ink 1 = far j := by
+    have change : far (n-(j+1)) + ink 1 = far (n-j) := by
       unfold far
       split <;> split <;> first | omega | decide +kernel
-    rw [← change]
-    exact read _ _ _ _ (by unfold far; split <;> simp)
+    obtain ⟨le,ri,c⟩ := read (far (n-(j+1))) _ _ _ (by unfold far; split <;> simp)
       (p.live j (by omega)) (q.live j (by omega)) left right active
+    refine ⟨le.trans change,ri.trans change,?_⟩
+    intro l lo hi
+    rcases lo.eq_or_lt with rfl|lt
+    · exact c
+    exact ones l lt hi
+
+theorem back (p : Forced n a x) (q : Forced n b y) (even : n % 2 = 0)
+    (last : x n = ink 2) (endpt : y n = ink 2)
+    (i : ℕ) (hi : i ≤ n) (tail : ∀ l, i ≤ l → l < n → b l = swap (a l)) :
+    x i = far i ∧ y i = far i := by
+  obtain ⟨left,right,_⟩ := suffix p q last endpt i hi tail
+  have eq : far (n-i) = far i := by unfold far; rw [show (n-i)%2 = i%2 by omega]
+  exact ⟨left.trans eq,right.trans eq⟩
 
 def adjust (x : ℕ → Ink) (i : ℕ) :=
   if ∃ m ≤ i, x m = ink 2 then x i else x i + ink 2
@@ -83,6 +95,40 @@ theorem rejoin (p : Forced n a x) (start : x 0 = ink 3)
   rw [tail]
   unfold far
   split <;> decide +kernel
+
+/-- The only possible obstruction to splicing the two paths is an
+even run of twos followed by an odd run of ones. -/
+def SingleBreak (n : ℕ) (a : ℕ → Ink) : Prop :=
+  n % 2 = 1 ∧ ∃ i ≤ n, i % 2 = 0 ∧
+    ∀ l < n, a l = if l < i then ink 2 else ink 1
+
+theorem splice (p : Forced n a x) (q : Forced n b y) (start : x 0 = ink 3)
+    (last : x n = ink 2) (endpt : y n = ink 2) (regular : ¬ SingleBreak n a)
+    (i : ℕ) (hi : i ≤ n) (tail : ∀ l, i ≤ l → l < n → b l = swap (a l)) :
+    adjust x i = x i ∧ x i ≠ ink 1 := by
+  by_cases even : n % 2 = 0
+  · exact rejoin p start hi (back p q even last endpt i hi tail).1
+  obtain ⟨eq,_,ones⟩ := suffix p q last endpt i hi tail
+  have far_ne : x i ≠ ink 1 := by rw [eq]; unfold far; split <;> decide +kernel
+  refine ⟨?_,far_ne⟩
+  suffices hit : ∃ m ≤ i, x m = ink 2 from ite_eq_left hit
+  by_contra miss
+  have prefix_at (l) (hl : l ≤ i) : x l = near l :=
+    front p start (hl.trans hi) fun ⟨m,hm,e⟩ => miss ⟨m,hm.trans hl,e⟩
+  apply regular
+  refine ⟨by omega,i,hi,?_,?_⟩
+  · by_contra h
+    exact far_ne ((prefix_at i le_rfl).trans (ite_eq_right h))
+  intro l hl
+  split
+  next lt =>
+    have step := p.law l hl
+    rw [prefix_at _ lt,prefix_at _ lt.le] at step
+    have force : ∀ c : Ink, near (l+1) = near l + c → c = ink 2 := by
+      unfold near
+      split <;> split <;> first | omega | decide +kernel
+    exact force _ step
+  next ge => exact ones l (by omega) hl
 
 theorem adjusted (p : Forced n a x) : Run n a (adjust x) := by
   have live (i) (hi : i ≤ n) : adjust x i ≠ 0 := by

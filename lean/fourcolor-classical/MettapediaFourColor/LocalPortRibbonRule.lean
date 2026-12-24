@@ -19,8 +19,9 @@ variable {n k : ℕ} [NeZero k]
 open Fin.NatCast
 open EvenWheelBoundaryReading (Index)
 
-theorem strategy {L : Layout n k} {T : Set (Fin k)} {r : ℕ → Fin k}
-    (b : Band L T r) : L.Strategy T := by
+theorem strategy_from {L : Layout n k} {T : Set (Fin k)} {r : ℕ → Fin k}
+    (b : Arch L T r) (repair : ∀ w, Named w → Layout.Takes T w 0 → Reaches L.Ready w) :
+    L.Strategy T := by
   intro w ok a entry W _ H z ring p good e
   have ab : w 1 ≠ a := mt (entry 1).mp b.marks.2.1
   have ac : w 2 ≠ a := mt (entry 2).mp b.marks.2.2.1
@@ -32,9 +33,23 @@ theorem strategy {L : Layout n k} {T : Set (Fin k)} {r : ℕ → Fin k}
   have read : Named (f ∘ w) :=
     ⟨b.length,(ports 0).mpr b.marks.1,one,two,(ports 3).mpr b.marks.2.2.2⟩
   have path := naming good a (w 1) (w 2)
-  obtain ⟨q,last,h⟩ := solve b read ports ring _ (Vertex.route_proper good path)
+  obtain ⟨q,last,h⟩ := repair _ read ports ring _ (Vertex.route_proper good path)
     (congrArg (f ∘ ·) e)
   exact ⟨q,path.trans last,h⟩
+
+theorem strategy {L : Layout n k} {T : Set (Fin k)} {r : ℕ → Fin k}
+    (b : Band L T r) : L.Strategy T :=
+  strategy_from b.toArch fun _ => solve b
+
+theorem strategy_break {L : Layout n k} {T : Set (Fin k)} {r : ℕ → Fin k}
+    (b : Arch L T r)
+    (escape : ∀ w, Named w → Layout.Takes T w 0 → SingleBreak (n + 3) (w ∘ r) →
+      Reaches L.Ready w) : L.Strategy T := by
+  apply strategy_from b
+  intro w p e
+  by_cases h : SingleBreak (n + 3) (w ∘ r)
+  · exact escape w p e h
+  exact solve_regular b p e h
 
 end
 end FourColor.Augment.Local.Port.Wheel.Ribbon
@@ -73,7 +88,7 @@ theorem ribbon_rule {n k : ℕ} [NeZero k] {u : Index n → ℕ} (p : Ribbon.Pro
       (petal (rotation (original A small pt) (native A small pt)) d (-i)) = u i + 4) :
     False :=
   spaced_rule A small pt (Row.shell u k) (Row.ordered p.fits)
-    (Ribbon.spaced (Ribbon.starts p).2.2 p.odd) (Ribbon.strategy (Ribbon.read_band p))
+    (Ribbon.spaced (Ribbon.starts p.toShape).2.2 p.odd) (Ribbon.strategy (Ribbon.read_band p))
     d degree profile
 
 end

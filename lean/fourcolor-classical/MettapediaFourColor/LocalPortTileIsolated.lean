@@ -45,7 +45,7 @@ theorem read_row {n : ℕ} (d : (G).Dart) (deg : (G).degree d.fst = n + 5)
       ∃ t w, Tile.Cover p t w ∧ Budget.score G d.fst = 2 * Budget.other G d.fst + ∑ i, w i := by
   let geo := Native.geometry (original A small pt) (native A small pt)
   have need : Tile.Middle G d.fst := fun x f e => second_high A small pt f e
-  have b := Tile.read geo d deg big need cheap
+  have b := Tile.read_cheap geo d deg big need cheap
   let f := fun v => if (G).degree v = 5 then 0 else 1
   refine ⟨?_,?_,⟨_,_,b,?_⟩⟩
   · change (G).degree (WheelNeighborhood.around R d 0).snd = _
