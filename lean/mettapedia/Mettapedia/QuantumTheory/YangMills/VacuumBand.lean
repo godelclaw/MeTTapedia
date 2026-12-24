@@ -234,6 +234,39 @@ private lemma window (hx : 0 < x) (hg : Ground E x (a/x^4)) (ha : 0 ≤ a)
   constructor <;> linarith only [he,hp,h₁,h₂,show 0 ≤ t*b*c*d*(a/x^4) by positivity,
     show 0 ≤ x*x*x*x*(a/x^4) by positivity]
 
+/-- The diagonal trace and a vanishing bound for the magnitude of the
+negative ground energy in units of the inverse side suffice for every
+bounded aspect ratio used by the transfer argument. -/
+theorem close_of_limit {N : ℕ} {A : ℝ → ℝ}
+    (hn : Tendsto (diagonal Z) atTop (𝓝 (N:ℝ)))
+    (h₀ : Tendsto A atTop (𝓝 0))
+    (he : ∀ᶠ x in atTop, Ground E x (A x/x^4)) :
+    ∃ s : ℝ, 0 < s ∧ Close Z N s (1/(2*10^18)) := by
+  have hl := hn.comp (tendsto_id.const_mul_atTop (by norm_num : (0:ℝ) < 16))
+  have hi := h₀.const_mul (16^4)
+  have h₁ : Tendsto (fun x => diagonal Z (16*x)*exp (-(16^4*(A x)))) atTop
+      (𝓝 (N:ℝ)) := by simpa [Function.comp_def] using hl.mul (continuous_exp.continuousAt.tendsto.comp hi.neg)
+  have h₂ : Tendsto (fun x => diagonal Z x * exp (16^4*(A x))) atTop
+      (𝓝 (N:ℝ)) := by simpa [Function.comp_def] using hn.mul (continuous_exp.continuousAt.tendsto.comp hi)
+  let δ : ℝ := 1/(2*10^18)
+  have hδ : 0 < δ := by unfold δ; positivity
+  obtain ⟨s,hs⟩ := eventually_atTop.1 ((eventually_gt_atTop (1:ℝ)).and
+    (he.and ((h₁.eventually (lt_mem_nhds (sub_lt_self _ hδ))).and
+      (h₂.eventually (gt_mem_nhds (lt_add_of_pos_right _ hδ))))))
+  refine ⟨s,zero_lt_one.trans (hs s le_rfl).1,?_⟩
+  intro x hx t b c d ht hb hc hd
+  obtain ⟨hx',hg',hl',hu'⟩ := hs x hx
+  have hx0 := zero_lt_one.trans hx'
+  obtain ⟨i,hi⟩ := h.cube x hx0
+  have ha : 0 ≤ A x := by
+    have hu := mul_le_mul_of_nonneg_left (hg' _ _ _ le_rfl le_rfl le_rfl i) hx0.le
+    rw [show x*(x*x*x*(A x/x^4))=A x by field_simp] at hu
+    exact (mul_nonneg hx0.le (neg_nonneg.mpr hi)).trans hu
+  have hp := h.window hx0 hg' ha ht hb hc hd
+  change |Z t b c d - N| ≤ δ
+  exact abs_le.2 ⟨by linarith only [hl'.le.trans hp.1],by linarith only [hp.2.trans hu'.le]⟩
+
+
 /-- A bound at the bottom of the spatial cube spectra suffices to
 start the uniform band contraction. -/
 theorem enter (ha : 0 < a) (ha' : a < 1/4)
@@ -246,26 +279,10 @@ theorem enter (ha : 0 < a) (ha' : a < 1/4)
     rw [show x*(x^3*(a/log x/x^4))=a/log x by field_simp]
     linarith only [hx i]
   obtain ⟨N,hN,hn⟩ := h.integer ha ha' he
-  have hl := hn.comp (tendsto_id.const_mul_atTop (by norm_num : (0:ℝ) < 16))
   have h₀ : Tendsto (fun x => a / log x) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop tendsto_log_atTop
-  have hi := h₀.const_mul (16^4)
-  have h₁ : Tendsto (fun x => diagonal Z (16*x)*exp (-(16^4*(a/log x)))) atTop
-      (𝓝 (N:ℝ)) := by simpa [Function.comp_def] using hl.mul (continuous_exp.continuousAt.tendsto.comp hi.neg)
-  have h₂ : Tendsto (fun x => diagonal Z x * exp (16^4*(a/log x))) atTop
-      (𝓝 (N:ℝ)) := by simpa [Function.comp_def] using hn.mul (continuous_exp.continuousAt.tendsto.comp hi)
-  let δ : ℝ := 1/(2*10^18)
-  have hδ : 0 < δ := by unfold δ; positivity
-  obtain ⟨s,hs⟩ := eventually_atTop.1 ((eventually_gt_atTop (1:ℝ)).and
-    (he.and ((h₁.eventually (lt_mem_nhds (sub_lt_self _ hδ))).and
-      (h₂.eventually (gt_mem_nhds (lt_add_of_pos_right _ hδ))))))
-  refine ⟨N,s,hN,zero_lt_one.trans (hs s le_rfl).1,?_⟩
-  intro x hx t b c d ht hb hc hd
-  obtain ⟨hx',hg',hl',hu'⟩ := hs x hx
-  have hp := h.window (zero_lt_one.trans hx') hg' (div_pos ha (log_pos hx')).le ht hb hc hd
-  change |Z t b c d - N| ≤ δ
-  exact abs_le.2 ⟨by linarith only [hl'.le.trans hp.1],by linarith only [hp.2.trans hu'.le]⟩
-
+  obtain ⟨s,hs,hh⟩ := h.close_of_limit hn h₀ he
+  exact ⟨N,s,hN,hs,hh⟩
 
 /-- The gap and the number of low states are chosen before the spatial size.
 The large-size assumption is only a lower bound for energies on spatial cubes
