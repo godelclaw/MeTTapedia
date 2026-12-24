@@ -2747,6 +2747,83 @@ The result allows arbitrarily long lists on larger graphs, but supplies
 no bound on how many tests suffice to check every possible odd region.
 A newly missed test can depend on the matching just chosen.
 
+### Ten matchings with disjoint failures
+
+On a facial pentagon in the residual problem we can walk through
+complete matchings so that **each demand fails at most once in any
+ten consecutive matchings**. This gives one matching meeting any nine
+specified demands. The order of the quantifiers matters. We do not
+know how to meet every demand at once.
+
+Here is the argument. A demand labels the faces so that the sum of
+the labels on odd faces is nonzero. A matching misses it if the labels
+agree across every matching edge. Mark the one common edge of two
+perfect matchings. Suppose deleting the first matching leaves the
+marked ends on separate circuits. These are the only odd circuits.
+
+1. **Look at just two circuits.** The jump of a missed label is constant
+   along each complementary circuit. Its sum over the odd faces is
+   the sum of the two jumps at the marked ends. One jump must be
+   nonzero. Any matching missing this same demand must therefore keep
+   every matching edge incident to that circuit. Conversely, put a
+   bit on one side of the circuit and zero on the other. The matching
+   misses this boundary precisely when it keeps all those edges.
+   Thus a whole family sharing a failure with the first matching
+   shares one of its [two circuit tests](../MettapediaFourColor/LocalPortRegionCommon.lean).
+   The two [corner tests](../MettapediaFourColor/LocalPortRegionSites.lean)
+   also recognize all possible new marks for it.
+
+2. **Move the mark two positions.** Write the rim as i j k l m. If
+   the first matching takes ij and kl, both can serve as marks.
+   Keeping that matching, replace its partner at ij with one at kl.
+   The new partner cannot take ij. Unless it finishes it must take mi.
+   This advances the pair of positions by two, visiting all five
+   possibilities before returning. Any missed demand forces both
+   possible marks. Two different positions therefore cannot miss
+   the same demand, since their forced edges would conflict.
+
+3. **Protect the exterior choice.** Let z be the other end of the
+   spoke at m. The circuit through lm separates z from the circuit
+   through jk. Paste the new partner only on the latter circuit and
+   the three vertices i, l, m. The [splice](../MettapediaFourColor/LocalPortRegionSplice.lean)
+   preserves the old partner's choice at z. This uses spherical
+   geometry and keeps one actual matching.
+
+4. **Check the first return.** At the outside end of the spoke at i,
+   the six successive matching choices have the following form, with
+   A and B the two alternatives to taking the spoke.
+
+       time        0  1  2  3  4  5
+       spoke at i  A  B  A  *  A  B
+       spoke at j  C  *  C  D  C  D
+
+   The star means the spoke itself. Consecutive choices off the
+   spoke differ, because the two matchings share only their rim mark.
+   The two choices bracketing the star agree by the splice. Hence both
+   outside choices reverse. Each old odd circuit contains one of
+   those exterior vertices. By step 1 no old failure survives the
+   [first lap](../MettapediaFourColor/LocalPortRegionAlternation.lean).
+
+The [walk](../MettapediaFourColor/LocalPortRegionRun.lean) can start
+at any position in the residual setting. The argument works from
+every time in it, proving the [ten-term bound](../MettapediaFourColor/LocalPortRegionWindow.lean).
+There is a second [simultaneous choice](../MettapediaFourColor/LocalPortRegionShield.lean).
+Give four arbitrary old perfect matchings and one extra demand.
+Each old matching can occupy at most one of the five positions.
+At a spare position every test missed by any of the four must be hit.
+That position occurs twice in the window, so at least one of the
+two also meets the extra demand.
+
+The limit is real. A [replay on 54 vertices](../../../tools/fourcolor/micromath/embedded/phase_pivots.py)
+has a legal periodic walk of length ten. Four alternative choices
+at three of its steps give a complete colouring. This example rules
+out automatic progress on every walk of this kind. The earlier
+[ten-step obstruction](../MettapediaFourColor/LocalClockParity.lean)
+concerns a more restrictive, deterministic choice of components.
+The open question is whether a closed collection of failed states
+can withstand **all** the available choices. The classical proof
+and its configuration counts are unchanged.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

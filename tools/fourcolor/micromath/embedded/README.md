@@ -2323,6 +2323,61 @@ and reject the miswired stream. Dedukti rejects a duplicate branch.
 Lean supplies the matching geometry and the global propagation.
 These savings concern the three implications only.
 
+## A protected turn around a pentagon
+
+```sh
+python3 -B phase_pivots.py
+python3 -B phase_lap.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[The graph theorem in Lean](../../../../lean/fourcolor-classical/compositional/README.md#ten-matchings-with-disjoint-failures)
+constructs a walk of perfect matchings on a facial pentagon in the
+residual geometry. Each demand can fail at most once per ten terms.
+The next two checks have different scopes.
+
+[The Boolean challenge](phase_lap.py) checks the first return for
+each of the five starting times in one ten-term window. At the two
+exterior vertices, record the choice between the two non-spoke edges
+whenever the spoke itself is absent. Consecutive bits differ, except
+across a skipped time when the protected choice is retained. The
+conclusion is that both choices reverse after five steps.
+The five implications share 35 inputs indexed by vertex and time.
+The readback checks their conjunction, each factor on its ten inputs
+and the absence of dependencies on other inputs. Each factor has
+four assignments satisfying all of its hypotheses.
+
+| Proof of the identical challenge | Instructions | Bytes | Zstandard bytes | Median of five checks |
+| --- | ---: | ---: | ---: | ---: |
+| Five separate proofs | 54,161 | 512,152 | 150,937 | 3.54 ms |
+| One proof and four substitutions | 11,501 | 108,400 | 75,100 | 1.55 ms |
+
+The stock and independent checkers accepted both streams for challenge
+`4dcc210f04274bba2a40347016a320a2cdacf0d0a01eaec201681a6f01abbf1b`.
+The controls drop one protection hypothesis and miswire a projection.
+The 78.77% instruction saving and 50.24% compressed saving concern
+these five Boolean implications. Geometry, existence of a splice and
+the ten-term theorem are proved in Lean. The [full Micromath
+proof](../full/) has a separate measurement.
+
+[The graph replay](phase_pivots.py) checks a periodic example on 54
+vertices. Each of the ten matchings leaves two odd circuits, all twenty
+different before the return. Enumerating all choices at each turn
+gives four immediate exits, one at step 6, two at step 7 and one at
+step 9, counting from zero. The same script checks the earlier three
+maps by backward search from successful choices. Count ordered
+pairs of unfinished matchings meeting on a pentagonal edge once
+per incident pentagon. Each step keeps the current matching and the
+specified exterior choice while moving to the other occupied rim edge.
+
+| Cubic vertices | Ordered starts | Starts without a finish | Maximum shortest distance |
+| ---: | ---: | ---: | ---: |
+| 52 | 5,192 | 0 | 8 |
+| 54 | 9,208 | 0 | 10 |
+| 62 | 25,230 | 0 | 8 |
+
+These are finite Python checks. They do not prove a universal distance
+bound or a universal escape theorem.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

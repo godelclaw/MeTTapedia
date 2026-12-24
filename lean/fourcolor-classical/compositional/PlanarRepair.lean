@@ -21,6 +21,7 @@ import MettapediaFourColor.LocalPortPhasePorts
 import MettapediaFourColor.LocalPortRegionSupport
 import MettapediaFourColor.LocalPortRegionFour
 import MettapediaFourColor.LocalPortRegionEntries
+import MettapediaFourColor.LocalPortRegionShield
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -580,6 +581,24 @@ run_cmd do
      ``ShortFaces.toll, ``ShortFaces.count_local, ``ShortFaces.consecutive_bound,
      ``ShortFaces.short_darts, ``Region.robust_bound, ``Region.contact_bound,
      ``Region.seven, ``Region.entries, ``Region.seven_entries]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Keep old boundary failures apart during a pentagon walk"
+    [``Region.loop_exists, ``Region.Loop.iff_spokes, ``Region.Loop.demand,
+     ``Region.two_loops, ``Region.site_iff, ``Region.primitive, ``Region.common_failure,
+     ``Region.clears_iff, ``Region.breaks_both, ``Region.Five.Active.pin,
+     ``Region.Five.Active.clears, ``Region.Five.step, ``Region.Five.supply,
+     ``Region.Five.outside, ``Region.Five.protected_step, ``Region.Five.three_changes,
+     ``Region.Five.first_lap, ``Region.Five.progress, ``Region.Five.run_from,
+     ``Region.Five.Run.lap, ``Region.Five.Run.window, ``Region.Five.Run.sparse,
+     ``Region.Five.Run.nine, ``Region.Five.Run.shield, ``Region.Five.Run.four,
+     ``Region.Five.supplied]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
