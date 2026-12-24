@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Coordination.Notification.LeastWakePolicy
 public import Mettapedia.GSLT.Coordination.Notification.BagQuestions
+public import Mettapedia.GSLT.Coordination.Notification.HandingOn
 public import Mettapedia.GSLT.Coordination.Notification.WaitingLine
 
 /-!
@@ -17,8 +18,10 @@ These modules ask how little has to be told and how little has to be known for i
   patterns, absences, alternatives; an index by heads; and why a notifier that must not only hint but
   say for certain needs unbounded memory.
 * `WaitingLine`: those who have been told stand in a line, sharers look together and takers alone, and
-  nobody passes who has waited longer. On any number of workers they decide as on one, exactly under
-  which changes from outside, and nobody starves.
+  nobody passes who has waited longer. When any number of workers decide as one, and why nobody starves.
+* `HandingOn`: a message is handed along the line and stops at the rule that takes it. What this saves,
+  why no wake-up is lost by it, and in which order the looks must be made so that the outcome depends on
+  the order of arrival alone.
 
 ## Neighbours
 
