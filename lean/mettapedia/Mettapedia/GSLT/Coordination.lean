@@ -32,6 +32,7 @@ public import Mettapedia.GSLT.Coordination.ConsensusNumbers
 public import Mettapedia.GSLT.Coordination.CrashAmbiguity
 public import Mettapedia.GSLT.Coordination.Notification
 public import Mettapedia.GSLT.Coordination.InteractionLaws
+public import Mettapedia.GSLT.Coordination.StandingAnswers
 
 /-!
 # Coordination across locations
@@ -48,6 +49,9 @@ and how a region declares the coordination it needs.
   wanted keeps its place, two that exclude each other never both go, a new name is private until it is
   told. Each law from the conditions it needs, for `await` and `transform`, Rholang, the rho calculus,
   Constraint Handling Rules and Erlang's receive.
+* `StandingAnswers`: a rule whose condition asks a question, a program that reads and changes the store. When its
+  answers still stand at the firing, how that is judged in steps, and when it is as if the question had been
+  asked at one moment.
 
 ## What cannot be avoided
 
