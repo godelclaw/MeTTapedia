@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Coordination.Notification.LeastWakePolicy
 public import Mettapedia.GSLT.Coordination.Notification.BagQuestions
+public import Mettapedia.GSLT.Coordination.Notification.WaitingLine
 
 /-!
 # Telling those who wait
@@ -15,6 +16,9 @@ These modules ask how little has to be told and how little has to be known for i
 * `BagQuestions`: the least policy computed for questions to a bag of atoms: one pattern, several
   patterns, absences, alternatives; an index by heads; and why a notifier that must not only hint but
   say for certain needs unbounded memory.
+* `WaitingLine`: those who have been told stand in a line, sharers look together and takers alone, and
+  nobody passes who has waited longer. On any number of workers they decide as on one, exactly under
+  which changes from outside, and nobody starves.
 
 ## Neighbours
 
