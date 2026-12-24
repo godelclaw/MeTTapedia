@@ -3069,6 +3069,62 @@ the new mark is the chord of a nine-cycle. These tests choose the
 pair afresh. They do not transport the previous pair to the chord.
 It remains to show that some opening must admit a successful choice.
 
+### Two paths can absorb two odd circuits
+
+Consider a six-cycle in a cubic graph. Label it in cyclic order
+`x a b c d y`. Delete x and y, cover the remaining vertices by disjoint
+circuits Z and require ab and cd to be present and bc absent.
+The two removed vertices are recorded as isolated vertices of Z.
+
+```
+    a --- b               a     b
+   /       \             /       \
+  x         c   ---->   x         c
+   \       /             \
+    y --- d               y --- d
+```
+
+The left drawing shows the six-cycle of the host. Of these six edges
+Z uses only ab and cd. Cut both. Insert the path a-x-y-d and the edge
+bc. In the right drawing those are the only four edges of the new
+circuit cover on the hexagon.
+
+**Exact test before insertion.** Every untouched circuit must be
+even. If b and c are ends of the same cut path, count its vertices,
+including both ends. That number must also be even. No further test
+is needed.
+
+Each cut path has two ends. If b and c belong to different paths,
+the insertion closes one circuit from both paths and x and y. If b
+and c belong to one path, bc closes it on its own. In either case
+only the circuit through x remains to be tested. The graph has even
+order since its edges outside the new cover form a perfect matching.
+Subtracting the orders of the other circuits proves the last one
+even. Alternate two colours on every circuit and use the third on
+the matching. Conversely an odd circuit cannot be alternated.
+
+In particular, cutting **different** circuits removes any need for
+either to have even order. The order of their union is what counts.
+The criterion is exact for extending this particular matching.
+Another matching could work even if this one fails.
+
+* [Last component](../MettapediaFourColor/LocalPortRegionLastComponent.lean)
+  proves the parity and matching argument.
+* [Insertion](../MettapediaFourColor/LocalPortRegionInsert.lean)
+  proves the degree equations and pairing of ends.
+* [Closing the paths](../MettapediaFourColor/LocalPortRegionJoinCircuits.lean)
+  proves the equivalence and derives `Better` for the supplied narrow
+  state. The proof uses no favourable initial colouring or choice of
+  component phases.
+
+[Finite replays](../../../tools/fourcolor/micromath/embedded/README.md#choosing-the-phases-of-two-paths)
+include two 30-vertex spheres differing by one diagonal flip in the
+dual. At one contact two odd circuits succeed where all even covers
+keep the arms together. At the other, every separated cover fails,
+but one long circuit splits successfully. It remains open whether
+an appropriate cover or other repair can always be found somewhere
+in the residual geometry. Some cubic spheres have no hexagons.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

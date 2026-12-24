@@ -2671,6 +2671,71 @@ seven crossing choices of either of the two previous matchings.
 These are Python checks. [Lean proves the general exchange](../../../../lean/fourcolor-classical/compositional/README.md#when-an-exchange-on-a-whole-loop-clears-a-hexagon)
 with no assumption that the pair came from the earlier walk.
 
+## Choosing the phases of two paths
+
+Cutting two edges of a circuit cover leaves two paths and possibly
+some untouched circuits. Give each path a trial alternating colouring.
+At each end write down the colour needed on the next edge. Reversing
+a path's phase toggles both its end bits together.
+
+Pair the ends a-d and b-c. Each pair needs equal bits. A necessary
+condition is even total bit parity, since flipping a path changes two
+bits. If a and d belong to the same path, their bits must already
+agree. These two conditions suffice. If the a and d bits differ,
+flip the whole path containing a. Now a and d agree, and total parity
+forces b and c to agree as well. In the hexagon use the common a-d
+colour on ax and dy and its opposite on xy. The b-c colour goes on bc.
+
+[Micromath](phase_splice_law.py) proves the necessity for arbitrary
+path flips and the sufficiency of this explicit choice for all three
+pairings of four ends. The readback tests 1,024 bit assignments,
+including 384 with two ends of each path label. Dropping the
+same-path condition gives 32 failures on the first pairing. Both
+checkers reject that weakened test and a damaged projection.
+
+| Same three closures | Instructions | Bytes | Zstandard bytes | Median of five checks |
+| --- | ---: | ---: | ---: | ---: |
+| Independent | 172,819 | 1,667,391 | 913,358 | 9.25 ms |
+| One proof and two substitutions | 58,157 | 559,045 | 425,382 | 3.65 ms |
+
+Both streams passed the stock and independent checkers on challenge
+`8da2ce3397024d9cccba12e25914c655369eb7568b547d843c57ab692a71efc5`.
+Run `python3 -B phase_splice_law.py UM BRIDGE DK OUTPUT` with the
+same inputs as the nine-cycle test and a new output directory.
+This measures local Boolean proof reuse. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#two-paths-can-absorb-two-odd-circuits)
+proves the graph criterion separately. There is no certified translation
+between the two proofs.
+
+### Where a join works and where a split is needed
+
+Run `python3 -B phase_splice.py` with NetworkX. On the first sphere
+mark 4–13 on the six-cycle 4, 2, 8, 14, 15, 13. After deleting the two
+ends of the mark, every vertex with two neighbours must use both edges.
+Each other vertex omits one edge. The omitted edges therefore form
+a perfect matching of the latter vertices, giving a short exhaustive
+test. Six of the eleven covers are even, each a single 28-cycle.
+Exactly three of the eleven have the two arms on separate circuits.
+
+| Separated cover orders | New orders | Extends this matching |
+| --- | --- | --- |
+| 5, 23 | 30 | Yes |
+| 5, 8, 15 | 15, 15 | No |
+| 5, 5, 18 | 5, 25 | No |
+
+Across the 26 pentagon-hexagon contacts of this sphere, 14 permit
+a separated even cover. The remaining 12 all permit a join of odd
+circuits. A 62-vertex sphere illustrates the same operation with
+untouched circuits. Joining 5 and 21 gives 28 while 16 and 18 remain.
+
+Flip the diagonal 5–14 to 6–13 in the first triangulation. At 7–6
+on the new cubic sphere, four of nine covers use the forbidden
+middle edge. Both separated choices leave an odd circuit untouched.
+The three remaining covers each have one 28-cycle. Two split into
+8 and 22, and one splits into 15 and 15. The script constructs and
+checks actual edge colours on successes. These are program checks
+on specified contacts, with no claim that either sphere satisfies
+the unproved residual hypotheses.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
