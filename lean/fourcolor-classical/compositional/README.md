@@ -2684,6 +2684,69 @@ among five. The game theorem uses a successful target for the forward
 direction. Neither argument supplies a matching meeting all demands
 on every sphere.
 
+### How many tests can one opening satisfy?
+
+The same two-partner geometry gives a stronger bound when many
+openings are available. Choose any list of `n` demands in advance.
+Among any set of edges, **at most n(n−1)/2 edges** admit a pair of
+partners both of which miss something on the list. At every other
+edge, even if someone else chooses the pair, one of the two matchings
+meets the entire list.
+
+For each demand take the intersection of all perfect matchings
+missing it. Call these the edges forced by the miss. Suppose that
+at an opening the first partner misses test A and the second misses
+test B. Then A and B are distinct. By the opposite-corner argument,
+every matching missing A must contain the opening edge. The same
+holds for B. But any edge forced by both misses belongs to both
+partners, so it can only be the opening edge.
+
+```text
+edges forced by missing A  ----\
+                                +---- intersection = the opening edge
+edges forced by missing B  ----/
+```
+
+[The unordered pair identifies the edge](../MettapediaFourColor/LocalPortRegionIdentify.lean).
+Counting the possible pairs proves the bound. There are two uses.
+
+* [All edges](../MettapediaFourColor/LocalPortRegionMany.lean). A cubic
+  graph on `v` vertices has `3v/2` openings if partners exist everywhere.
+  We can meet any list with `n(n−1) < 3v`. In particular eight tests
+  fit as soon as the graph has at least twenty vertices.
+* [Short contacts](../MettapediaFourColor/LocalPortRegionContacts.lean).
+  A short contact joins a pentagon to a pentagon or a hexagon in the
+  dual. There are at least 24 distinct such edges on the sphere under
+  the standing assumptions. Thus seven tests leave at least three
+  contacts available, since seven tests have only 21 pairs.
+  [In the residual problem](../MettapediaFourColor/LocalPortRegionEntries.lean)
+  we obtain strict improvement or three such contacts, each with a
+  matching meeting all seven tests, its actual partner and the four
+  destinations from the two short faces.
+
+**Why 24?** Euler gives `sum(6 − face length) = 12`. Multiply by 35.
+Each pentagon now has 35 units. Send seven along every side facing a
+face of size at least seven. Keep seven for every other side.
+
+Around a receiving face of size `k`, suppose `r` sides receive a
+payment and `t` consecutive pairs both receive one. Then `2r ≤ k+t`
+by counting adjacent pairs cyclically. Together with `r ≤ k` this gives
+
+```text
+7r = 3r + 2(2r) ≤ 5k + 2t ≤ 35(k−6) + 2t.
+```
+
+Each of the `t` pairs puts two pentagons across the third edge at a
+vertex. That gives a directed short contact. [The map is injective](../MettapediaFourColor/LocalPortContactDarts.lean)
+because it is a composition of dart permutations. Thus each directed
+short contact accounts for at most nine of the 420 units left by Euler.
+There are at least 47 directed contacts, hence at least 24 edges.
+
+The quantifier matters. The list is fixed before the opening is chosen.
+The result allows arbitrarily long lists on larger graphs, but supplies
+no bound on how many tests suffice to check every possible odd region.
+A newly missed test can depend on the matching just chosen.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

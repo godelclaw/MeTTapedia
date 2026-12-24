@@ -20,6 +20,7 @@ import MettapediaFourColor.LocalPortPhaseParity
 import MettapediaFourColor.LocalPortPhasePorts
 import MettapediaFourColor.LocalPortRegionSupport
 import MettapediaFourColor.LocalPortRegionFour
+import MettapediaFourColor.LocalPortRegionEntries
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -565,6 +566,20 @@ run_cmd do
      ``Region.Exceptional.required, ``Region.clears, ``Region.together,
      ``Region.FourTests.cost, ``Region.FourTests.locked, ``Region.FourTests.constant,
      ``Region.FourTests.colour, ``Region.FourTests.simultaneous]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Supply short contacts meeting a common list of demands"
+    [``Region.force, ``Region.Identifies.unique, ``Region.identify, ``Region.alternative,
+     ``Region.bound_pairs, ``Region.choose_opening, ``Region.many, ``Region.eight,
+     ``ShortFaces.toll, ``ShortFaces.count_local, ``ShortFaces.consecutive_bound,
+     ``ShortFaces.short_darts, ``Region.robust_bound, ``Region.contact_bound,
+     ``Region.seven, ``Region.entries, ``Region.seven_entries]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

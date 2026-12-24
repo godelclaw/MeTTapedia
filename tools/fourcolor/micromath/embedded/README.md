@@ -2283,6 +2283,46 @@ on four demands](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalP
 concerns four prescribed boundaries, a different quantity from the
 number of surviving cells.
 
+## Propagating the widest edge
+
+```sh
+python3 -B phase_width.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[This challenge](phase_width.py) checks the local step of the
+[four-demand argument](../../../../lean/fourcolor-classical/compositional/README.md#meeting-four-demands-in-one-matching).
+Label each vertex of a triangle and each of the three opposite vertices
+across its sides by four bits. XOR the first label into all six labels
+to make it zero. This preserves all differences, leaving 20 free bits.
+
+For each side suppose two or more coordinates agree along that side
+and differ between its opposite vertices. Suppose also that no edge
+of the two triangles at that side has greater Hamming distance. The
+five distances must all equal two. The two relative bits obtained by
+XOR of the first bit with the second and third give different colours
+at the ends of every one of these edges.
+
+The three implications share their triangle. The third application
+changes the origin of the differences. One producer plus two checked
+substitutions proves all three implications on the same inputs.
+The readback evaluates the serialized definitions on all 1,048,576
+assignments using parallel bit masks and independent Hamming counts.
+It checks that the hypotheses occur and that requiring just one
+exceptional coordinate can fail.
+
+| Proof of the three implications | Instructions | Bytes | Zstandard bytes | Median check |
+|---|---:|---:|---:|---:|
+| Separate producers | 266,676 | 2,614,869 | 2,018,096 | 13.55 ms |
+| One proof and two substitutions | 94,045 | 904,216 | 713,317 | 5.53 ms |
+
+The shared join takes 973 instructions. With the same challenge and
+`zstd -3 -T1`, sharing saves 64.73% of instructions and 64.65% of
+compressed bytes. Timings include startup over five warm checks.
+Both checkers reject the weaker hypothesis as a universal implication
+and reject the miswired stream. Dedukti rejects a duplicate branch.
+Lean supplies the matching geometry and the global propagation.
+These savings concern the three implications only.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
