@@ -12,6 +12,7 @@ import MettapediaFourColor.LocalPortShortSupply
 import MettapediaFourColor.LocalPortTenDestinations
 import MettapediaFourColor.LocalPortCrossEleven
 import MettapediaFourColor.LocalPortRingNative
+import MettapediaFourColor.LocalPortRingBundle
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -454,6 +455,16 @@ run_cmd do
     [``Port.Dual.Moment.Native.order, ``separate_pairs]
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+run_cmd do
+  checkRepairRoots "Joint endpoint relations on paths with shared tips"
+    [``Port.Ring.Wire.start, ``Port.Ring.Wire.extend, ``Port.Ring.Wire.next, ``Port.Ring.Wire.other_end, ``Port.Ring.Wire.valid,
+     ``Port.Ring.Wire.different, ``Port.Ring.Wire.exact_end, ``Port.Ring.Wire.third, ``Port.Ring.Wire.persist, ``Port.Ring.Wire.rigid, ``Port.Ring.Wire.forced, ``Port.Ring.Wire.two_left,
+     ``Port.Ring.Wire.one_ban, ``Port.Ring.Wire.alternating, ``Port.Ring.Wire.constant, ``Port.Ring.Wire.close_from, ``Port.Ring.Wire.cycle_iff, ``Port.Ring.Wire.Bundle.shared_iff,
+     ``Port.Ring.Wire.Bundle.pair_options, ``Port.Ring.Wire.Bundle.three, ``Port.Ring.Wire.blocked, ``Port.Ring.Wire.sharp]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

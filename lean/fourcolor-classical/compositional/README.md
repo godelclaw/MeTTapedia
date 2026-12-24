@@ -2203,6 +2203,56 @@ may meet. Reaching a triangle still leaves the problem of
 repairing it. These geometric routes do not prescribe Kempe
 switches.
 
+### When paths share both ends
+
+Suppose each site of a path must avoid zero and one nonzero
+anchor name. There are exactly two choices at each site. Fix
+one legal colour at the first site. What may the last site wear?
+
+[Send a single message](../MettapediaFourColor/LocalPortRingWire.lean)
+along the path. A nonzero message means that colour is forced.
+Zero means that either legal colour is possible. It never means
+to colour the site zero. For the next anchor b the update is
+
+    free      -> free
+    forced p  -> p + b
+
+Addition is bitwise exclusive or. If p differs from b, the next
+site must avoid both and the third name is p + b. If p equals b,
+either remaining name works. From two available predecessors,
+at least one differs from any requested next colour. This proves
+both directions of the update and recovers a whole path for each
+accepted end colour.
+
+Try both starts. If both remain forced, their current colours
+are the two distinct legal names. For both to stay forced the
+next anchor has to be the third name again. Consequently a
+[change of anchor](../MettapediaFourColor/LocalPortRingJoint.lean)
+leaves at most one forbidden **pair** of tip colours. With a
+constant anchor the path alternates. Closing a ring therefore
+fails exactly for odd length with a constant anchor.
+
+Now join [three paths](../MettapediaFourColor/LocalPortRingBundle.lean)
+at both tips. Their interiors are disjoint, and the paths have
+the same anchor at each shared tip. If every path has an anchor
+change, at most three of the four possible pairs are excluded.
+Choose a surviving pair once, then recover all three interiors.
+
+Four paths can fail. Give both tips anchor B and use one path
+for each pair of legal names s,t. Its four anchors are
+
+    B    B+s    B+t    B
+
+At the choice s,t both interior sites must wear B, so their
+edge fails. This obstruction concerns fixed anchor names. It
+does not exclude changing the exterior or choosing different
+paths. Geometric supply is a separate question.
+
+The finite palette identities use at most three two-bit inputs
+in the kernel checks. The length and the two-way reconstruction
+are proved by induction. A [Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#passing-a-colour-constraint-along-two-paths)
+tests sharing the update across two paths with common inputs.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

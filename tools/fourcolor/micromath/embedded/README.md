@@ -2007,6 +2007,49 @@ direct     b12b338a4a9cb21941c2f8ac06ab844edd8cf05a855a692a5adabc336ea1b513
 shared     5beaab919086ba9a4ab199b9bf67de6922a639fd551fd398a8ef927d4f08f3c7
 ```
 
+### Passing a colour constraint along two paths
+
+```sh
+python3 -B ring_paths.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[The path argument](../../../../lean/fourcolor-classical/compositional/README.md#when-paths-share-both-ends)
+stores either a forced nonzero end colour or permission to use
+both legal colours. Read the five input words as a starting
+colour, three anchor names A, B, C and a proposed end colour.
+Use the anchor rows A B C and C B A B C.
+
+[The challenge](ring_paths.py) checks initialization and every
+extension on these rows. Each extension consumes the message
+computed at the preceding site. For legal inputs it asserts that
+the new message is valid and accepts the proposed end exactly
+when some legal predecessor accepted by the old message differs
+from the proposed end. The predecessor quantifier ranges over
+the three nonzero colours. The same A, B, C wires are used at
+every occurrence. Dedukti checks the substitutions, including
+substitution of computed signals for the first message.
+
+| Proof of the eight prefix equations | Instructions | Bytes | Zstandard bytes |
+|---|---:|---:|---:|
+| Separate producers | 208,331 | 2,020,533 | 906,790 |
+| One initialization, one update and six applications | 43,720 | 414,748 | 301,282 |
+
+The measurements use the same challenge and `zstd -3 -T1`.
+The join uses 1,243 instructions. Sharing saves 79.01% of the
+instructions and 66.77% of compressed bytes for these equations.
+The stock and independent checkers accept both streams and reject
+a missing nonzero condition and a wrong projection. Readback tests
+all 1,024 binary inputs against explicit sets of reachable names.
+The induction for arbitrary lengths, the three-path theorem and
+its four-path obstruction are in Lean. The full Four Colour proof
+stream is unchanged.
+
+```text
+challenge  db3c678089076bb7548e99275d6e9480f571e9c4c7171ebde355bf8d531b5ca0
+direct     cd42ededd7950a34086d8cf93ac68d7b9ff7c781816a584bd1b77d055bb18736
+shared     cc81725b7630b558f9202d2932a60902313c8c3074af4d518a95503bf2f46468
+```
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
