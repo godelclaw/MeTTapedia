@@ -3,6 +3,7 @@ import MettapediaFourColor.LocalPortTieRule
 import MettapediaFourColor.LocalPortDoubleRule
 import MettapediaFourColor.LocalPortTripleNative
 import MettapediaFourColor.LocalPortHingeNative
+import MettapediaFourColor.LocalPortFiveHubs
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -411,6 +412,22 @@ run_cmd do
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
+open Port.Wheel in
+run_cmd do
+  checkRepairRoots "Pair paths and the short rims"
+    [``TwoRuns.Link.join, ``TwoRuns.pairs, ``TwoRuns.close, ``TwoRuns.stretch,
+     ``TwoRuns.through_six, ``TwoRuns.through_pairs, ``TwoRuns.orient, ``TwoRuns.Shape.paint,
+     ``TwoRuns.fits, ``TwoRuns.ready, ``TwoRuns.supportA, ``TwoRuns.supportB,
+     ``TwoRuns.valid, ``TwoRuns.solve, ``TwoRuns.choose, ``TwoRuns.matching,
+     ``TwoRuns.backward, ``TwoRuns.forward, ``TwoRuns.align,
+     ``Partition.Rim5656556.order, ``Partition.Rim5656556.valid, ``Partition.Rim5656556.solve,
+     ``Tile.service, ``Tile.contact, ``Tile.no_middle, ``Tile.identify, ``Tile.seven,
+     ``Tile.eight, ``Tile.nine, ``Tile.seven_pairs, ``Tile.eight_single, ``Tile.nine_pairs,
+     ``Budget.total_score, ``Budget.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
 open Port.Dual.Moment in
 run_cmd do
   checkRepairRoots "Joint neighbourhood and exterior relay"
@@ -545,7 +562,20 @@ run_cmd do
   let short := long ++ [``Port.Wheel.long_rim, ``Port.Wheel.entry_good, ``Port.Wheel.entry_exit]
   let path := short ++ [``Port.Dual.via, ``Port.Dual.pentagon, ``Port.Dual.branches,
     ``Port.Dual.Sealed.pair, ``Port.Dual.detour, ``Port.Dual.turn_relay, ``Port.Dual.common_fixed]
+  let runs := regions ++ [``Port.Wheel.partition_rule, ``Port.Wheel.TwoRuns.align,
+    ``Port.Wheel.TwoRuns.valid, ``Port.Wheel.TwoRuns.solve, ``Port.Wheel.TwoRuns.Shape.paint,
+    ``Port.Wheel.TwoRuns.Link.join, ``Port.Wheel.Thread.path, ``ReferenceEvenWheelExclusion.exclude]
+  let isolated := regions ++ pair ++ parity ++ [``Port.Wheel.short_matched,
+    ``Port.Wheel.Tile.seven, ``Port.Wheel.Tile.eight, ``Port.Wheel.Tile.nine,
+    ``Port.Wheel.Partition.Rim5656556.solve, ``Port.Dual.singleCut, ``Port.Wheel.ribbon_rule]
+  let gap := runs ++ isolated ++ [``Port.Wheel.Tile.no_middle, ``Port.Wheel.separated_neighbours,
+    ``Port.Wheel.three_sixes, ``Port.Wheel.short_row, ``Port.Wheel.read_row]
   let checks :=
+    [(``Port.Wheel.two_runs,runs), (``Port.Wheel.three_sixes,runs ++ [``Port.Wheel.separated_neighbours]),
+      (``Port.Wheel.short_matched,pair), (``Port.Wheel.short_row,isolated),
+      (``Port.Wheel.isolated_score,gap), (``Port.Wheel.score_bound,gap ++ [``Port.Wheel.Tile.contact]),
+      (``Port.Wheel.five_hubs,gap ++ long ++ [``Port.Wheel.score_bound, ``Port.Wheel.long_rim,
+        ``Port.Wheel.Budget.total_score, ``Port.Wheel.Budget.many])] ++
     [(``Port.Wheel.four_on_seven,
       [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family, ``Port.Region.balance,
        ``Port.Wheel.Fan.Tie.disk, ``Port.Wheel.Fan.Tie.Row.restore, ``Port.Dual.directed,

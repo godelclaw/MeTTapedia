@@ -1661,6 +1661,109 @@ The second bound uses the earlier inequality `Q + 36 ≤ 12h`.
 These constraints still allow high vertices to meet each other,
 and leave the general selection problem open.
 
+### Five distinct high vertices of degree seven through thirteen
+
+Use the same score as in the thirteen-degree bound. A high vertex
+touching no other high vertex has score at least **eight**. All high
+vertices have score at least **seven**. In the equality case the
+vertex has degree seven and touches another high vertex.
+
+**The two-run repair.** First suppose only fives and sixes surround
+the hub. There must already be two nonadjacent sixes, by the fan
+argument. Suppose there are exactly two. Count the fives on the two
+arcs between them. The lengths can be arbitrarily large.
+
+* Two even runs pair off. Use the matched wheel.
+* Two odd runs give an initial 565, then pairs, a six and more pairs.
+* With one odd run of length at least three, start with 5556 at its
+  end. Again pairs, a six and pairs remain.
+* With one odd run of length one, start with 656. Only pairs remain.
+
+The [rotation proof](../MettapediaFourColor/LocalPortTwoAlign.lean)
+makes the choice before a smaller map is coloured. In the last
+three cases use two [connected regions](../MettapediaFourColor/LocalPortTwoRegions.lean).
+Call the hub region A. The other region B takes the middle six
+of 565, the last three petals of 5556, or all of 656. Pin the
+indicated slots to their regions. The last A is also the first
+slot of the tail. Pin every second slot from there back to slot zero.
+
+| Initial petals | Exterior slots | Petal colours |
+|---|---|---|
+| 565 | A B c B A | u v u |
+| 5556 | A B c d B A | v u B v |
+| 656 | A B c d B A | u B v |
+
+Read A and B now as their colours. They differ by adjacency.
+Take u,v to be the other two colours. In the first row choose v
+different from c. In the last two rows take u different from c and
+v different from d. This is possible because c and d differ. A
+five reads the two slots it spans, a six reads three. This verifies
+each [initial segment](../MettapediaFourColor/LocalPortTwoHeads.lean)
+by hand.
+
+Each remaining pair sees a common list of two available colours.
+Between different prescribed endpoints, colour the pair from left
+to right. If possible use the far endpoint colour on the first
+petal. Otherwise neither petal needs it. The second petal can
+therefore stay different from the far endpoint. Repeat for as
+many pairs as needed. When the initial segment ends agree, there
+is a six between the two strings of pairs. Give it a colour
+avoiding A, its middle slot and the common end colour. This makes
+the endpoints different on each string, even when a string is
+empty. [Both strings](../MettapediaFourColor/LocalPortTwoTails.lean)
+use that same choice. Thus [at least three sixes](../MettapediaFourColor/LocalPortTwoExclusion.lean)
+are necessary.
+
+**Low score.** With no high neighbour, a score at most seven now
+means exactly three sixes and at most one unit left for fees. Three
+consecutive fives would require a marked edge and two fees. So the
+three runs have lengths at most two and sum to at least four.
+The [four possibilities](../MettapediaFourColor/LocalPortTileShort.lean)
+up to rotation are 220, 112, 122 and 222. The first and last pair
+off. The third uses the ribbon. For 112 read 5656556, pin the
+initial 565 as above, and pin alternating tail slots to A.
+The [short check](../MettapediaFourColor/LocalPortTwinSingleton.lean)
+uses eleven direct fillings and four exceptional words after
+renaming colours. With slots zero and one named 0 and 1, each
+exception needs just one request. The word and request positions
+start at zero.
+
+| Word | Klein difference | Turn after slot | Filling choices across returns |
+|---|---:|---:|---:|
+| 0101010101 | 2 | 0 | 5 |
+| 0121010201 | 3 | 5 | 4 |
+| 0121030203 | 1 | 5 | 4 |
+| 0121030303 | 2 | 1 | 5 |
+
+The count in the last column is of changed boundary words. One
+request can change several whole components. The finite work is
+checking the fillings, the legal returns and the four short shapes.
+
+Now suppose the hub touches a high vertex. Write d for the degree,
+o for the number of non-fives and F for the fees. Set aside the high
+petal. Each unpaid five must touch one of the other non-fives on
+the rim. Each such non-five has two sides. At least max(0, 2 − F)
+of the sides are spent on the set-aside petal, since either flank
+that is a five pays. Hence the [bound](../MettapediaFourColor/LocalPortTileService.lean)
+
+    d + 2 + max(0, 2 − F) ≤ 3o + F.
+
+With d ≥ 7, o ≥ 2 and score 2o + F ≤ 7 this forces d = 7 and
+score seven.
+
+**Global consequence.** The sum of the scores over h high vertices
+is at most 12h − 24 by the earlier Euler count. Take the m vertices
+with score at most eleven and let t of them have score seven.
+Counting the shortfall below twelve gives
+
+    24 ≤ 4m + t ≤ 5m.
+
+Thus [at least five distinct hubs qualify](../MettapediaFourColor/LocalPortFiveHubs.lean).
+Each has degree seven through thirteen. If exactly five qualify,
+at least four are sevens touching another high vertex. This is a
+supply theorem under reference minimality. Whether some qualifying
+hub must supply a successful repair remains open.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
