@@ -2433,6 +2433,74 @@ primal path `19 27 43 45 47 49 50 44 22` is available only in the
 union. Neither partner finishes at this opening. Other openings and
 further exchanges remain available. These are finite Python checks.
 
+## The outer fork and a three-change example
+
+```sh
+python3 -B phase_barriers.py
+python3 -B phase_forks.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[Lean proves the geometric alternative](../../../../lean/fourcolor-classical/compositional/README.md#two-matching-changes-or-four-long-circuits).
+The local reconnection has a small exact test. On the pentagon
+i j k l m, the two outside neighbours a of i and b of m have
+a common neighbour x. Restrict a matching to the nine edges of this
+patch. It takes kl and omits ij and ax. In the remaining patch k
+and l are connected exactly when **im or bx is omitted**. If im is
+available use k j i m l. Otherwise the spokes ia and mb are free
+and the detour through a x b needs bx. The unique blocked local
+assignment takes kl, im and bx. The Lean proof rules that assignment
+out by transporting the old partner choice at b.
+
+[The Micromath certificate](phase_forks.py) checks this equivalence
+in five positions and both orientations. The twenty input bits name
+five rim edges, five spokes and two outer legs per spoke. Each
+application uses nine bits. The theorem is conditional at each
+position. It does not assert that all ten forks occur in one graph.
+Readback checks the formula from its root and compares each orientation
+with graph connectivity on all 512 local assignments. Eight satisfy
+the hypotheses. Both checkers reject the claim with the last-leg
+test removed and a damaged projection.
+
+| Same Boolean challenge | Instructions | Bytes | Zstandard bytes | Median of five checks |
+| --- | ---: | ---: | ---: | ---: |
+| Ten separate proofs | 97,427 | 924,685 | 208,821 | 5.63 ms |
+| One proof and nine substitutions | 11,207 | 105,118 | 74,900 | 1.45 ms |
+
+Both checkers accepted both streams for challenge
+`a5f9788cf24dc04741e52939bffa74cb15ad64dc27d34ab532ca4dae3c6024b9`.
+The shared version saves 88.50% of instructions and 64.13% of
+compressed bytes on this local problem. The [full proof](../full/)
+is unchanged.
+
+[The separate Python replay](phase_barriers.py) concerns a 62-vertex
+cubic sphere. It checks the embedding, girth, connectivity, nineteen
+cyclic cuts of size five with five vertices on the small side and
+no smaller cyclic cut. It constructs and checks a conserved field
+with a single zero at each of the 93 edges in turn.
+
+Starting from the specified matching, try every common edge and
+every partner. Removing the two endpoints from the complementary
+circuits leaves paths and cycles. Odd order kills a component,
+an even path forces its matching, and an even cycle has two choices.
+These counts agree with the explicit enumeration.
+
+| Distance | New matchings | Ready |
+| --- | ---: | ---: |
+| 0 | 1 | 0 |
+| 1 | 2 | 0 |
+| 2 | 14 | 0 |
+
+Only edge 32–33 is available for either of the first two changes.
+It lies between **two octagons**. The first partners both cut off
+the same five vertices. On the next change, the union of available
+edges reconnects the ends, but no single partner does. A third
+change at 34–35 succeeds. The replay checks the complete matchings
+and a disjoint final matching. This disproves a bound of two changes
+from every start in this geometry. The case starting on a pentagon
+and the choice of a successful opening elsewhere remain open.
+A change of matching is a different operation from one switch of a
+two-colour component.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

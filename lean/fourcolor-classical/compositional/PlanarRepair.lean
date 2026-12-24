@@ -23,6 +23,7 @@ import MettapediaFourColor.LocalPortRegionFour
 import MettapediaFourColor.LocalPortRegionEntries
 import MettapediaFourColor.LocalPortRegionShield
 import MettapediaFourColor.LocalPortRegionFork
+import MettapediaFourColor.LocalPortRegionTwo
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -621,6 +622,25 @@ run_cmd do
      ``Region.Bank.Largest.finish, ``Region.Bank.pooled_iff, ``Region.Bank.Separate.simple,
      ``Region.Bank.Facial.separate, ``Region.Bank.Separate.facial, ``Region.Bank.facial_iff,
      ``Region.Bank.pooled_edge, ``Region.Bank.open_iff, ``Region.Bank.pentagon, ``Region.Bank.improve]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Two changes of matching or four long circuits at a pentagon"
+    [``Region.Wall.blocked_iff, ``Region.Wall.forced_iff, ``Region.Wall.facial_iff,
+     ``Region.Wall.six, ``Region.Wall.Isolated.five, ``Region.Wall.no_ear, ``Region.Wall.meet,
+     ``Region.Wall.supplied, ``Region.Wall.turn_back, ``Region.Wall.turn,
+     ``Region.Wall.Isolated.odd, ``Region.Wall.Isolated.odd_width, ``Region.Wall.Isolated.alternative,
+     ``Region.Wall.escape, ``Region.Wall.gain, ``Region.Wall.residual,
+     ``Region.Wall.transport, ``Region.Wall.avoid, ``Region.Wall.ConstantOutside.sum,
+     ``Region.Wall.ConstantOutside.five, ``Region.Wall.uniform_outside, ``Region.Wall.uniform,
+     ``Region.Wall.chord_cost, ``Region.Wall.obstruction, ``Region.Wall.both,
+     ``Region.Wall.Twice.actual, ``Region.Wall.Twice.colour, ``Region.Wall.two_or_long,
+     ``Region.Wall.two_gain, ``Region.Wall.four_long]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

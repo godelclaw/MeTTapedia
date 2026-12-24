@@ -2824,6 +2824,103 @@ The open question is whether a closed collection of failed states
 can withstand **all** the available choices. The classical proof
 and its configuration counts are unchanged.
 
+### Two matching changes or four long circuits
+
+Choose an edge ij on a facial pentagon of an internally six-connected
+cubic sphere satisfying the [local geometry](../MettapediaFourColor/AugmentSupply.lean)
+and having at least thirteen vertices. Take two perfect matchings F
+and H whose only common edge is ij. A change replaces a matching
+by another that intersects it in exactly one edge. The next change
+may use a different edge. A matching is **ready** if a disjoint
+perfect matching exists. The remaining edges give the third colour.
+
+[Two changes or four long circuits](../MettapediaFourColor/LocalPortRegionTwo.lean)
+gives the following alternative, starting at F. If no ready matching
+can be reached in at most two changes, look at the circuits through
+i and j after deleting F, and again after deleting H. In each complement
+i and j lie on distinct odd circuits. All four circuits, counted with
+their matching, must satisfy three restrictions.
+
+* At least **seven** edges leave the circuit's vertex set.
+* Its length is at least **nine**.
+* Either the matching has a chord joining two circuit vertices,
+  or at least **thirteen** edges leave.
+
+Here is a hand argument. Failure in two changes from F implies failure
+in one from both F and H. Readiness would follow if i and j were
+on the same complementary circuit. When they are apart the partner
+pairs all vertices on either marked circuit except the endpoint of
+the mark. This gives odd length. Any union of complementary circuits
+separating the two ends has odd order. Its boundary is odd by
+summing degrees. The same applies when a cut is
+[common to every partner](../MettapediaFourColor/LocalPortRegionWall.lean).
+
+**Five exits.** Suppose a union of circuits of the complement of H
+separates i from j by fewer than seven edges. Every crossing belongs
+to H. Both sides contain cycles, so the boundary has size five and
+one side has five vertices by internal connectivity. Write the pentagon
+as i j k l m with i on that small side, reversing the walk if necessary.
+Then m is inside and k is outside. If l were inside, adjoining j and k
+would absorb two exits and add at most two. This would give a
+[forbidden cut](../MettapediaFourColor/LocalPortRegionEar.lean)
+with at least six vertices on each side.
+
+Thus H takes ml. The only possible second rim edge of F is kl, and
+F must take it since otherwise the other arc connects i to j off F.
+The exterior neighbours a of i and b of m are on the small side.
+The [fifth vertex x](../MettapediaFourColor/LocalPortRegionMeet.lean)
+is both the F-mate of a and the next neighbour of b off H.
+Triangles and squares would be needed to identify any of these
+vertices earlier.
+
+```text
+          i ---- j
+        / |       \
+       a  |        k
+       |  |       /
+       x  m ---- l
+        \ |
+          b
+```
+
+[Move the mark to kl](../MettapediaFourColor/LocalPortRegionTurnBack.lean)
+while retaining the partner choice at b. In the new complement one
+can walk k j i m l if im is open. If im is taken, use k j i a x b m l.
+The edge ax stays open since F takes it. The edge bx stays open by
+the retained choice. This reconnects the new endpoints, so the
+[marked-edge criterion](../MettapediaFourColor/LocalPortRegionUndirected.lean)
+gives readiness. The other end uses the inverse transfer of the same
+exterior choices. Applying this argument in both orders proves the
+seven-exit bound.
+
+**Why thirteen?** Consider the circuit through i off F. Label the
+two sides of this circuit differently. The labels are constant along
+edges away from the circuit. Outside it, the group on j's side sends
+at least seven edges to the circuit by the previous argument. Any
+nonempty group on the other side contains an entire complementary
+circuit and sends at least five. These
+[disjoint sets of exits](../MettapediaFourColor/LocalPortRegionGroups.lean)
+cost at least twelve, hence thirteen by parity.
+
+With fewer exits and no chord, every matching spoke points to j's
+side. There is a unique sector facing the other way at every circuit
+vertex. [Transport a second face labelling](../MettapediaFourColor/LocalPortRegionSectors.lean)
+along these sectors, using the circuit through i off H for its wall.
+The label stays different from that seen at j. Thus the circuit through
+j off H misses the circuit through i off F. The
+[pentagon exchange](../MettapediaFourColor/LocalCapPentagon.lean)
+then succeeds. Finally, a chord consumes two distinct vertices in
+addition to the seven exits. This proves the length bound.
+
+`Wall.two_gain` turns a violation of the four restrictions into a
+strict improvement of a narrow state. `Wall.four_long` applies to
+**every** partner pair on **every** pentagon of a residual state.
+The missing step is to force a violation somewhere or find an escape
+with all four circuits long. The
+[computer checks](../../../tools/fourcolor/micromath/embedded/README.md#the-outer-fork-and-a-three-change-example)
+cover the local fork and a separate example between two octagons.
+The universal supply problem remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
