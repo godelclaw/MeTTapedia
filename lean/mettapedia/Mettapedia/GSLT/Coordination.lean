@@ -8,6 +8,7 @@ public import Mettapedia.GSLT.Coordination.InvariantConfluence
 public import Mettapedia.GSLT.Coordination.HomeLocation
 public import Mettapedia.GSLT.Coordination.FencedLeases
 public import Mettapedia.GSLT.Coordination.Escrow
+public import Mettapedia.GSLT.Coordination.DelegatedBudgets
 public import Mettapedia.GSLT.Coordination.Deduplication
 public import Mettapedia.GSLT.Coordination.MajorityEpochs
 public import Mettapedia.GSLT.Coordination.AtomicCommitBlocking
@@ -67,6 +68,8 @@ and how a region declares the coordination it needs.
 * `FencedLeases`: claim, lease expiry and fenced effect at the owner refine the atomic take; each
   owner step is a commit; no stuck claims; a timely worker completes.
 * `Escrow`: shares spent locally refine the central budget; rebalancing by deduplicated transfers.
+* `DelegatedBudgets`: a budget handed down a tree of holders that is made during the run: what all
+  below a holder can spend, also after the holder has been cut off.
 * `Deduplication`: at-least-once delivery with identifiers is exactly once; unknown activities are
   never rerun; content identity is not occurrence identity.
 * `AuthorityRoles`: escrow shares are counting permissions, the owner holds the consume right, a
