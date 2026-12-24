@@ -26,6 +26,7 @@ public import Mettapedia.GSLT.Coordination.Sagas
 public import Mettapedia.GSLT.Coordination.Liveness.EscrowProgress
 public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
 public import Mettapedia.GSLT.Coordination.ConsensusNumbers
+public import Mettapedia.GSLT.Coordination.CrashAmbiguity
 public import Mettapedia.GSLT.Coordination.Notification
 
 /-!
@@ -90,6 +91,11 @@ and how a region declares the coordination it needs.
 ## Telling those who wait
 
 * `Notification`: the least that must be told, and the least that must be known of a waiter for it.
+
+## Acting on the world outside
+
+* `CrashAmbiguity`: what must be on record before something is done outside: a mark before the call,
+  an outcome with three values, a token of one's own; and what a world that knows the token changes.
 
 The refinements here end in an `Executable` sequence of `OccurrenceCommits.Waves`, or for leases
 in an atomic take; `OccurrenceCommits.CommitProtocol` lists the runtime models that do.
