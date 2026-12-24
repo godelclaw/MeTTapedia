@@ -6,7 +6,7 @@ import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sigma
 
 /-!
-# Exclusion in a signed polymer expansion with prescribed labels
+# Exclusion in a real or complex polymer expansion with prescribed labels
 
 Each component covers a nonempty set of labels and excludes its own
 footprint of sites. Distinct components must have disjoint footprints
@@ -14,7 +14,7 @@ and the labels must be covered exactly once. Removing one site from an
 obstacle either changes nothing or exposes a unique component.
 
 The absolute bound below takes absolute values only on components
-reached from the obstacle. The unrestricted sums retain their signs.
+reached from the obstacle. The unrestricted sums retain their signs or phases.
 This permits extensive cancellations away from the observations.
 -/
 
@@ -27,16 +27,16 @@ namespace Mettapedia.Combinatorics.PolymerGas
 
 /-- Labels, sites and component types are distinct. A finite list can
 also index weights already summed over internal realizations. -/
-structure CoverGas (A X C : Type*) where
+structure CoverGas (A X C : Type*) (𝕜 : Type := ℝ) where
   pool : Finset C
   tags : C → Finset A
   foot : C → Finset X
-  weight : C → ℝ
+  weight : C → 𝕜
   occupied : ∀ c ∈ pool, (tags c).Nonempty
 
 namespace CoverGas
 
-variable {A X C : Type*} (G : CoverGas A X C)
+variable {A X C : Type*} {𝕜 : Type} (G : CoverGas A X C 𝕜)
 
 /-- Exact covers avoiding the obstacle, without a positivity requirement. -/
 def covers (S : Finset A) (B : Finset X) : Finset (Finset C) :=
@@ -44,7 +44,7 @@ def covers (S : Finset A) (B : Finset X) : Finset (Finset C) :=
     I.biUnion G.tags = S ∧ Disjoint (I.biUnion G.foot) B ∧
     (I : Set C).PairwiseDisjoint G.tags ∧ (I : Set C).PairwiseDisjoint G.foot
 
-def total (S : Finset A) (B : Finset X) : ℝ :=
+def total [CommSemiring 𝕜] (S : Finset A) (B : Finset X) : 𝕜 :=
   ∑ I ∈ G.covers S B, ∏ c ∈ I, G.weight c
 
 /-- Candidates for the component exposed at a site. -/
@@ -109,7 +109,7 @@ theorem erase_cover (hi : I ∈ G.covers S B) (hc : c ∈ I) (hx : x ∈ G.foot 
   · intro i h j k
     exact hf (mem_of_mem_erase h) (mem_of_mem_erase k)
 
-theorem occupied_sum (S : Finset A) (B : Finset X) (x : X) :
+theorem occupied_sum [CommSemiring 𝕜] (S : Finset A) (B : Finset X) (x : X) :
     (∑ c ∈ G.contacts S B x, G.weight c * G.total (S \ G.tags c) (B ∪ G.foot c)) =
     ∑ I ∈ G.covers S B with x ∈ I.biUnion G.foot, ∏ c ∈ I, G.weight c := by
   simp only [total, mul_sum]
@@ -142,7 +142,7 @@ theorem occupied_sum (S : Finset A) (B : Finset X) (x : X) :
     exact (prod_insert (G.contact_notMem hc hi)).symm
 
 /-- Relax a single site, keeping all other components in the signed sum. -/
-theorem exclusion (S : Finset A) (B : Finset X) (x : X) :
+theorem exclusion [CommRing 𝕜] (S : Finset A) (B : Finset X) (x : X) :
     G.total S (insert x B) = G.total S B -
       ∑ c ∈ G.contacts S B x, G.weight c * G.total (S \ G.tags c) (B ∪ G.foot c) := by
   have he : G.covers S (insert x B) =
@@ -158,17 +158,21 @@ theorem exclusion (S : Finset A) (B : Finset X) (x : X) :
 /-- The state consists of the uncovered labels, all sites reached so far,
 and the accumulated cost. Every new component touches the reached sites.
 The unrestricted signed sum at this state is the only boundary data needed. -/
-inductive Reached (G : CoverGas A X C) (cost : C → ℝ) (start : Finset A) (root : Finset X) :
+inductive Reached (G : CoverGas A X C 𝕜) (cost : C → ℝ) (start : Finset A) (root : Finset X) :
     Finset A → Finset X → ℝ → Prop where
   | init : Reached G cost start root start root 0
   | step {S Y t c} : Reached G cost start root S Y t → c ∈ G.pool →
       G.tags c ⊆ S → ¬ Disjoint (G.foot c) Y →
       Reached G cost start root (S \ G.tags c) (Y ∪ G.foot c) (t + cost c)
 
+section Estimates
+
+variable [NormedField 𝕜]
+
 /-- A site estimate on activities discounted by their costs. -/
 def HitBound (cost : C → ℝ) (ε : ℝ) : Prop :=
   ∀ x : X, (∑ c ∈ G.pool with x ∈ G.foot c,
-    |G.weight c| * Real.exp (-cost c) * Real.exp (ε * (G.foot c).card)) ≤ ε
+    ‖G.weight c‖ * Real.exp (-cost c) * Real.exp (ε * (G.foot c).card)) ≤ ε
 
 /-- Only boundary values on connected removals appear. In particular
 the cost may be large and of either sign. No iteration through a
@@ -176,11 +180,11 @@ disconnected exterior is required. -/
 theorem exclusion_bound (start : Finset A) (root : Finset X)
     {cost : C → ℝ} {ε R : ℝ} (hR : 0 ≤ R) (hit : G.HitBound cost ε)
     (leaf : ∀ S Y t, G.Reached cost start root S Y t →
-      Real.exp t * |G.total S ∅| ≤ R) :
-    |G.total start root| ≤ R * Real.exp (ε * root.card) := by
+      Real.exp t * ‖G.total S ∅‖ ≤ R) :
+    ‖G.total start root‖ ≤ R * Real.exp (ε * root.card) := by
   suffices h : ∀ (S : Finset A) (B Y : Finset X) (t : ℝ), B ⊆ Y →
       G.Reached cost start root S Y t →
-      Real.exp t * |G.total S B| ≤ R * Real.exp (ε * B.card) by
+      Real.exp t * ‖G.total S B‖ ≤ R * Real.exp (ε * B.card) by
     simpa using h start root root 0 (Subset.rfl) .init
   intro S
   induction S using Finset.strongInductionOn with
@@ -193,7 +197,7 @@ theorem exclusion_bound (start : Finset A) (root : Finset X)
     | @insert x B hx ih =>
       intro Y t hB hr
       obtain ⟨hxy, hby⟩ := insert_subset_iff.mp hB
-      let f (c : C) := |G.weight c| * Real.exp (-cost c) * Real.exp (ε * (G.foot c).card)
+      let f (c : C) := ‖G.weight c‖ * Real.exp (-cost c) * Real.exp (ε * (G.foot c).card)
       have hd : (∑ c ∈ G.contacts S B x, f c) ≤ ε := by
         refine le_trans (sum_le_sum_of_subset_of_nonneg ?_ ?_) (hit x)
         · intro c hc
@@ -203,17 +207,17 @@ theorem exclusion_bound (start : Finset A) (root : Finset X)
           unfold f
           positivity
       have per (c : C) (hc : c ∈ G.contacts S B x) :
-          Real.exp t * |G.weight c * G.total (S \ G.tags c) (B ∪ G.foot c)| ≤
+          Real.exp t * ‖G.weight c * G.total (S \ G.tags c) (B ∪ G.foot c)‖ ≤
             R * Real.exp (ε * B.card) * f c := by
         obtain ⟨hp, hs, hdis, hcx⟩ := G.mem_contacts.mp hc
         have hnext := hr.step hp hs (fun h => disjoint_left.mp h hcx hxy)
         have hchild := smaller _ (sdiff_ssubset hs (G.occupied c hp))
           (B ∪ G.foot c) _ _ (union_subset_union hby Subset.rfl) hnext
         rw [card_union_of_disjoint hdis.symm, Nat.cast_add, mul_add, Real.exp_add (ε * ↑B.card)] at hchild
-        rw [abs_mul]
+        rw [norm_mul]
         calc
-          _ = |G.weight c| * Real.exp (-cost c) *
-              (Real.exp (t + cost c) * |G.total (S \ G.tags c) (B ∪ G.foot c)|) := by
+          _ = ‖G.weight c‖ * Real.exp (-cost c) *
+              (Real.exp (t + cost c) * ‖G.total (S \ G.tags c) (B ∪ G.foot c)‖) := by
             rw [show Real.exp t = Real.exp (-cost c) * Real.exp (t + cost c) by rw [← Real.exp_add]; ring_nf]
             ring
           _ ≤ _ := by
@@ -222,10 +226,10 @@ theorem exclusion_bound (start : Finset A) (root : Finset X)
             exact le_of_eq (by ring)
       rw [G.exclusion, card_insert_of_notMem hx, Nat.cast_add, Nat.cast_one, mul_add,
         mul_one, Real.exp_add]
-      refine le_trans (mul_le_mul_of_nonneg_left (abs_sub _ _) (Real.exp_pos _).le) ?_
+      refine le_trans (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (Real.exp_pos _).le) ?_
       rw [mul_add]
       refine le_trans (add_le_add (ih _ _ hby hr)
-        (mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs ..) (Real.exp_pos _).le)) ?_
+        (mul_le_mul_of_nonneg_left (norm_sum_le ..) (Real.exp_pos _).le)) ?_
       rw [mul_sum]
       refine le_trans (add_le_add le_rfl (sum_le_sum per)) ?_
       rw [← mul_sum, ← mul_one_add, ← mul_assoc]
@@ -234,13 +238,13 @@ theorem exclusion_bound (start : Finset A) (root : Finset X)
 
 /-- A root can have a vector-valued insertion. Its cost also contributes
 to the bound at the unrestricted leaf. -/
-theorem response_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem response_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     (start : Finset A) (J : Finset C) (D : C → E)
     {cost : C → ℝ} {ε R : ℝ} (hR : 0 ≤ R) (hit : G.HitBound cost ε)
     (root : (∑ c ∈ J, ‖D c‖ * Real.exp (-cost c) * Real.exp (ε * (G.foot c).card)) ≤ 1)
     (leaf : ∀ c ∈ J, ∀ S Y t,
       G.Reached cost (start \ G.tags c) (G.foot c) S Y t →
-      Real.exp (t + cost c) * |G.total S ∅| ≤ R) :
+      Real.exp (t + cost c) * ‖G.total S ∅‖ ≤ R) :
     ‖∑ c ∈ J, G.total (start \ G.tags c) (G.foot c) • D c‖ ≤ R := by
   refine le_trans (norm_sum_le _ _) ?_
   refine le_trans ?_ (show R * (∑ c ∈ J, ‖D c‖ * Real.exp (-cost c) *
@@ -249,19 +253,21 @@ theorem response_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   apply sum_le_sum
   intro c hc
   have hb : ∀ S Y t, G.Reached cost (start \ G.tags c) (G.foot c) S Y t →
-      Real.exp t * |G.total S ∅| ≤ R * Real.exp (-cost c) := by
+      Real.exp t * ‖G.total S ∅‖ ≤ R * Real.exp (-cost c) := by
     intro S Y t hr
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right
       (leaf c hc S Y t hr) (Real.exp_pos _).le)
     rw [mul_right_comm, ← Real.exp_add, add_neg_cancel_right]
   have h := G.exclusion_bound _ _ (by positivity) hit hb
-  rw [norm_smul, Real.norm_eq_abs]
+  rw [norm_smul]
   exact le_trans (mul_le_mul_of_nonneg_right h (norm_nonneg _)) (le_of_eq (by ring))
 
-/-- Replace the weights while retaining the same covers. -/
-def reweight (w : C → ℝ) : CoverGas A X C := { G with weight := w }
+end Estimates
 
-theorem total_reweight (S : Finset A) (B : Finset X) (w : C → ℝ)
+/-- Replace the weights while retaining the same covers. -/
+def reweight (w : C → 𝕜) : CoverGas A X C 𝕜 := { G with weight := w }
+
+theorem total_reweight [CommSemiring 𝕜] (S : Finset A) (B : Finset X) (w : C → 𝕜)
     (hag : ∀ c ∈ G.pool, Disjoint (G.foot c) B → w c = G.weight c) :
     (G.reweight w).total S B = G.total S B := by
   refine sum_congr rfl ?_
@@ -272,7 +278,7 @@ theorem total_reweight (S : Finset A) (B : Finset X) (w : C → ℝ)
 /-- After the two copies have been summed inside each component, only
 the difference of the root weights is needed. The exterior is unchanged
 even if many other components have nonzero weight. -/
-theorem change_at (S : Finset A) (x : X) (w : C → ℝ)
+theorem change_at [CommRing 𝕜] (S : Finset A) (x : X) (w : C → 𝕜)
     (hag : ∀ c ∈ G.pool, x ∉ G.foot c → w c = G.weight c) :
     (G.reweight w).total S ∅ - G.total S ∅ =
     ∑ c ∈ G.contacts S ∅ x, G.total (S \ G.tags c) (G.foot c) • (w c - G.weight c) := by
@@ -290,15 +296,44 @@ theorem change_at (S : Finset A) (x : X) (w : C → ℝ)
     hag i hi (fun h => disjoint_left.mp hd h hx)), smul_eq_mul]
   ring
 
-theorem Reached.subset {G : CoverGas A X C} {cost : C → ℝ} {S S₀ : Finset A}
+theorem Reached.subset {G : CoverGas A X C 𝕜} {cost : C → ℝ} {S S₀ : Finset A}
     {B B₀ : Finset X} {t : ℝ} (h : G.Reached cost S₀ B₀ S B t) : S ⊆ S₀ := by
   induction h with
   | init => exact Subset.rfl
   | step _ _ _ _ ih => exact sdiff_subset.trans ih
 
 /-- Only changed components through the site are charged at the root. -/
-def changes (S : Finset A) (x : X) (w : C → ℝ) : Finset C :=
+def changes (S : Finset A) (x : X) (w : C → 𝕜) : Finset C :=
   (G.contacts S ∅ x).filter (fun c => w c ≠ G.weight c)
+
+/-- The change of an exact cover sum is bounded using only the free
+values reached from a changed component. This works over complex scalars. -/
+theorem change_bound [NormedField 𝕜] (S : Finset A) (x : X) (w : C → 𝕜)
+    {cost : C → ℝ} {ε R : ℝ} (hR : 0 ≤ R)
+    (hag : ∀ c ∈ G.pool, x ∉ G.foot c → w c = G.weight c)
+    (hit : G.HitBound cost ε)
+    (root : (∑ c ∈ G.changes S x w, ‖w c - G.weight c‖ * Real.exp (-cost c) *
+      Real.exp (ε * (G.foot c).card)) ≤ 1)
+    (leaf : ∀ c ∈ G.changes S x w, ∀ T Y t,
+      G.Reached cost (S \ G.tags c) (G.foot c) T Y t →
+      Real.exp (t + cost c) * ‖G.total T ∅‖ ≤ R) :
+    ‖(G.reweight w).total S ∅ - G.total S ∅‖ ≤ R := by
+  rw [G.change_at S x w hag]
+  have restrict : (∑ c ∈ G.contacts S ∅ x,
+      G.total (S \ G.tags c) (G.foot c) • (w c - G.weight c)) =
+      ∑ c ∈ G.changes S x w, G.total (S \ G.tags c) (G.foot c) • (w c - G.weight c) := by
+    symm
+    apply sum_subset (filter_subset _ _)
+    intro c hc h
+    have he : w c = G.weight c := by
+      by_contra hne
+      exact h (mem_filter.mpr ⟨hc, hne⟩)
+    rw [he, sub_self, smul_zero]
+  rw [restrict]
+  exact G.response_bound S (G.changes S x w) (fun c => w c - G.weight c)
+    hR hit root leaf
+
+variable (G : CoverGas A X C)
 
 private theorem log_bound {u v R : ℝ} (hu : 0 < u) (hv : 0 < v)
     (h : |u-v| ≤ min u v * R) : |Real.log u - Real.log v| ≤ R := by
@@ -335,20 +370,8 @@ theorem log_influence (S : Finset A) (x : X) (w : C → ℝ)
       t + cost c + a * (S.card - (T.card : ℝ)) ≤ -d) :
     |Real.log ((G.reweight w).total S ∅) - Real.log (G.total S ∅)| ≤ Real.exp (-d) := by
   apply log_bound hn ho
-  rw [G.change_at S x w hag, ← Real.norm_eq_abs]
-  have restrict : (∑ c ∈ G.contacts S ∅ x,
-      G.total (S \ G.tags c) (G.foot c) • (w c - G.weight c)) =
-      ∑ c ∈ G.changes S x w, G.total (S \ G.tags c) (G.foot c) • (w c - G.weight c) := by
-    symm
-    apply sum_subset (filter_subset _ _)
-    intro c hc h
-    have he : w c = G.weight c := by
-      by_contra hne
-      exact h (mem_filter.mpr ⟨hc, hne⟩)
-    rw [he, sub_self, smul_zero]
-  rw [restrict]
-  refine G.response_bound S (G.changes S x w) (fun c => w c - G.weight c)
-    (mul_nonneg (le_min hn.le ho.le) (Real.exp_pos _).le) hit ?_ ?_
+  rw [← Real.norm_eq_abs]
+  refine G.change_bound S x w (mul_nonneg (le_min hn.le ho.le) (Real.exp_pos _).le) hag hit ?_ ?_
   · simpa only [Real.norm_eq_abs] using root
   · intro c hc T Y t hr
     refine le_trans (mul_le_mul_of_nonneg_left (free T (hr.subset.trans sdiff_subset))
