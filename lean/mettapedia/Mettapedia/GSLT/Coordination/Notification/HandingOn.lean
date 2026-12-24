@@ -60,6 +60,14 @@ order must the rules be asked so that the outcome does not depend on how fast an
 * `Controls.reader_after_taker`, `Controls.later_message_first`: so does asking a taker before a reader that
   stands before it, and asking a rule that is done after one message about a later message first.
 
+## Nobody waits for those who come later
+
+* `older_suffice`, `outcome_older`: a look has to wait only for looks at rules and messages that are at least
+  as old, and only they decide it.
+* `older_can_go`, `older_le`: as long as the rule `r` has not been asked about the message `x`, one of these
+  looks can be made at once, and if nobody is asked twice about the same there are at most
+  `(r + 1) * (x + 1) - 1` of them before its own. So nobody starves, whatever arrives.
+
 ## Scope
 
 A look concerns one message. Rules that need several messages at once, or that wait for something to be
@@ -422,6 +430,68 @@ theorem same_outcome {one other : List (ℕ × ℕ)} (ordered : R.InOrder one) (
     (same : ∀ p, p ∈ one ↔ p ∈ other) : R.outcome one = R.outcome other := by
   ext ⟨r, x⟩
   rw [R.outcome_inOrder ordered, R.outcome_inOrder ordered', same]
+
+/-! ## Nobody waits for those who come later -/
+
+/-- **Without the looks at younger rules and at later messages a schedule is still in order**: no look has
+to wait for them. -/
+theorem older_suffice {schedule : List (ℕ × ℕ)} (ordered : R.InOrder schedule) (r x : ℕ) :
+    R.InOrder (schedule.filter fun p => p.1 ≤ r ∧ p.2 ≤ x) := by
+  induction schedule using List.reverseRecOn with
+  | nil => exact R.inOrder_nil
+  | append_singleton schedule last ih =>
+      obtain ⟨q, y⟩ := last
+      obtain ⟨earlier, prepared⟩ := R.inOrder_snoc.mp ordered
+      rw [List.filter_append]
+      by_cases older : q ≤ r ∧ y ≤ x
+      · rw [List.filter_singleton,
+          show decide ((q, y).1 ≤ r ∧ (q, y).2 ≤ x) = true from decide_eq_true older, Bool.cond_true]
+        refine R.inOrder_snoc.mpr ⟨ih earlier, fun once z less => ?_, fun p less takes => ?_⟩
+        · exact List.mem_filter.mpr ⟨prepared.1 once z less, by simpa using ⟨older.1, by omega⟩⟩
+        · exact List.mem_filter.mpr ⟨prepared.2 p less takes, by simpa using ⟨by omega, older.2⟩⟩
+      · rw [List.filter_singleton,
+          show decide ((q, y).1 ≤ r ∧ (q, y).2 ≤ x) = false from decide_eq_false older, Bool.cond_false,
+          List.append_nil]
+        exact ih earlier
+
+/-- And they change nothing for the older ones. -/
+theorem outcome_older {schedule : List (ℕ × ℕ)} (ordered : R.InOrder schedule) (r x : ℕ) :
+    (r, x) ∈ R.outcome (schedule.filter fun p => p.1 ≤ r ∧ p.2 ≤ x) ↔ (r, x) ∈ R.outcome schedule := by
+  rw [R.outcome_inOrder (R.older_suffice ordered r x), R.outcome_inOrder ordered]
+  simp
+
+/-- **Somebody who is not younger can always be asked now**: as long as a rule has not been asked about a
+message, there is a look at a rule and a message at least as old for which nothing is left to wait for. -/
+theorem older_can_go {schedule : List (ℕ × ℕ)} {r x : ℕ} (waits : (r, x) ∉ schedule) :
+    ∃ q ≤ r, ∃ y ≤ x, (q, y) ∉ schedule ∧ R.Prepared schedule q y := by
+  classical
+  have some : ∃ n, ∃ q ≤ r, ∃ y ≤ x, (q, y) ∉ schedule ∧ q + y = n :=
+    ⟨r + x, r, le_rfl, x, le_rfl, waits, rfl⟩
+  obtain ⟨q, qr, y, yx, missing, size⟩ := Nat.find_spec some
+  refine ⟨q, qr, y, yx, missing, fun _ z less => ?_, fun p less _ => ?_⟩
+  · by_contra absent
+    exact Nat.find_min some (m := q + z) (by omega) ⟨q, qr, z, by omega, absent, rfl⟩
+  · by_contra absent
+    exact Nat.find_min some (m := p + y) (by omega) ⟨p, by omega, y, yx, absent, rfl⟩
+
+/-- **And there are only so many of them**: whoever is not asked twice about the same message leaves at most
+`(r + 1) * (x + 1) - 1` looks to be made before that at the rule `r` and the message `x`, however many
+rules and messages come later. -/
+theorem older_le {schedule : List (ℕ × ℕ)} (single : schedule.Nodup) {r x : ℕ}
+    (waits : (r, x) ∉ schedule) :
+    (schedule.filter fun p => p.1 ≤ r ∧ p.2 ≤ x).length ≤ (r + 1) * (x + 1) - 1 := by
+  classical
+  have sub : (schedule.filter fun p => p.1 ≤ r ∧ p.2 ≤ x).toFinset ⊆
+      (Finset.range (r + 1) ×ˢ Finset.range (x + 1)).erase (r, x) := by
+    rintro ⟨q, y⟩ member
+    obtain ⟨looked, older⟩ := List.mem_filter.mp (List.mem_toFinset.mp member)
+    have older : q ≤ r ∧ y ≤ x := by simpa using older
+    refine Finset.mem_erase.mpr ⟨fun same => waits (same ▸ looked), ?_⟩
+    simp only [Finset.mem_product, Finset.mem_range]
+    omega
+  have count := Finset.card_le_card sub
+  rwa [List.toFinset_card_of_nodup (single.filter _), Finset.card_erase_of_mem (by simp),
+    Finset.card_product, Finset.card_range, Finset.card_range] at count
 
 /-- Each message goes along the line, one after the other: `m` rules and `n` messages. -/
 def byMessage (m n : ℕ) : List (ℕ × ℕ) :=

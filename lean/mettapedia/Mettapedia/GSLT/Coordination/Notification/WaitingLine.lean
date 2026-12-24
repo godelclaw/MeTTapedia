@@ -55,6 +55,8 @@ worker would, who gives one turn after the other?
   before it, although an older one that waits for it has just been told: no run of one worker does this.
 * `Controls.told_in_two_acts`: the same happens without any change during a turn if a change tells those
   whom it concerns one after the other and somebody starts in between.
+* `Controls.place_lost`: it happens also if somebody who is told while it looks in vain stands again with
+  a further number, behind those who came after it, instead of keeping its place.
 * `Controls.sharers_starve_taker`: if sharers may pass, a taker can wait through any number of turns of
   sharers that came after it, where in the line it waits for one.
 * `Controls.retold_starves`: if somebody who looks in vain is told again and keeps its place, whoever stands
@@ -886,6 +888,102 @@ theorem told_in_two_acts :
   · intro one single came valid took
     have none := oldest_takes (Line.of_idle _ _) (by simp [Line.of]) single valid
       (fun x member => ⟨{0, 1}, List.mem_singleton.mp (came ▸ member), by decide⟩) (by decide) took
+    simp [Line.of] at none
+
+/-- Two atoms, each there or not. Number `1` takes the first. Every other number takes both, and only if
+both are there. Each says whether it took something. -/
+def pair : Turns (Bool × Bool) Bool where
+  shares _ := False
+  turn t s :=
+    if t = 1 then (fun s => (false, s.2), s.1)
+    else if s.1 = true ∧ s.2 = true then (fun _ => (false, false), true)
+    else (id, false)
+  quiet _ _ impossible := impossible.elim
+
+/-- The first of the two atoms arrives and tells `told`. -/
+def firstArrives (told : Finset ℕ) : Label (Bool × Bool) :=
+  .change (fun _ => True) (fun s => (true, s.2)) told
+
+/-- One worker, and one arrival of the first atom, which tells number `0`: number `1` never takes it. -/
+theorem kept_place {m : Line (Bool × Bool) Bool} (idle : m.Idle) {one : List (Label (Bool × Bool))}
+    (single : OneByOne one) (valid : pair.Valid pair.First m one)
+    (due : (outside one = [] ∧ (m.state.1 = true → m.state.2 = true ∧ 0 ∈ m.ready)) ∨
+      (outside one = [firstArrives {0, 1}] ∧ m.state = (false, true)))
+    (took : (1, true) ∈ (pair.after m one).log) : (1, true) ∈ m.log := by
+  induction single generalizing m with
+  | nil => exact took
+  | @change may f who rest _ ih =>
+      rcases due with ⟨came, -⟩ | ⟨came, state⟩
+      · simp [outside] at came
+      · obtain ⟨same, over⟩ := List.cons.inj came
+        unfold firstArrives at same
+        injection same with sameMay sameFun sameWho
+        subst sameMay sameFun sameWho
+        exact ih (m := pair.step m (firstArrives {0, 1})) ⟨idle.begun, idle.looked, idle.resting⟩
+          valid.2 (.inl ⟨over, fun _ => ⟨by simp [firstArrives, step, state], by simp [firstArrives, step]⟩⟩)
+          took
+  | @tell who rest _ ih =>
+      rcases due with ⟨came, -⟩ | ⟨came, -⟩
+      · simp [outside] at came
+      · simp [outside, firstArrives] at came
+  | @turn u rest _ ih =>
+      obtain ⟨start, valid⟩ := (valid_append _).mp valid
+      obtain ⟨-, least, -, -⟩ := (valid_alone _ u).mp start
+      rw [after_append, after_alone pair idle u] at took
+      rw [after_alone pair idle u] at valid
+      rw [show outside (alone u ++ rest) = outside rest by simp [alone, outside]] at due
+      have before := ih (m := _) ⟨rfl, rfl, rfl⟩ valid ?_ took
+      · rcases List.mem_append.mp before with old | new
+        · exact old
+        · obtain ⟨rfl, value⟩ := Prod.mk.inj (List.mem_singleton.mp new)
+          have there : m.state.1 = true := value.symm
+          rcases due with ⟨-, keeps⟩ | ⟨-, state⟩
+          · exact absurd (least 0 (keeps there).2) (by decide)
+          · rw [state] at there
+            exact Bool.noConfusion there
+      · rcases due with ⟨over, keeps⟩ | ⟨comes, state⟩
+        · refine .inl ⟨over, fun there => ?_⟩
+          simp only [result, pair] at there
+          split_ifs at there with one both
+          exact absurd ⟨there, (keeps there).1⟩ both
+        · refine .inr ⟨comes, ?_⟩
+          simp only [result, pair, state]
+          split_ifs with one both
+          · rfl
+          · exact both.1.elim
+          · rfl
+
+/-- **A place that is lost by being told while looking.** Number `0` needs both atoms and looks when only
+the second is there. Meanwhile the first arrives and tells it. If it then stands with the further number
+`2`, it stands behind `1`, which has waited less long and takes the atom. If it keeps its number, no run of
+one worker does this. -/
+theorem place_lost :
+    let l : Line (Bool × Bool) Bool := .of (false, true) {0}
+    pair.turn 2 = pair.turn 0 ∧
+      (∃ labels, pair.Valid pair.First l labels ∧ pair.Calm l labels ∧
+        outside labels = [firstArrives {1, 2}] ∧ (1, true) ∈ (pair.after l labels).log) ∧
+      ∀ one, OneByOne one → outside one = [firstArrives {0, 1}] → pair.Valid pair.First l one →
+        (1, true) ∉ (pair.after l one).log := by
+  intro l
+  refine ⟨rfl, ?_, fun one single came valid took => ?_⟩
+  · refine ⟨[.start 0, .look 0, firstArrives {1, 2}, .commit 0, .finish 0, .start 1, .look 1],
+      ⟨?_, ?_, trivial, ?_, ?_, ?_, ?_, trivial⟩,
+      ⟨trivial, trivial, ⟨?_, ?_⟩, trivial, trivial, trivial, trivial, trivial⟩, rfl, ?_⟩
+    · simp [Can, First, l, Line.of, Line.inside]
+    · simp [Can, step]
+    · simp [Can, step, firstArrives]
+    · simp [Can, step]
+    · refine ⟨by simp [step, firstArrives, l, Line.of], fun r ready => ?_, ?_, .inl ?_⟩
+      · simp only [step, firstArrives, l, Line.of, Finset.mem_union, Finset.mem_erase,
+          Finset.mem_singleton, Finset.mem_insert] at ready
+        omega
+      · simp [step, firstArrives, l, Line.of, Line.inside]
+      · simp [step, firstArrives, l, Line.of, Line.inside]
+    · simp [Can, step]
+    · simp [step, l, Line.of]
+    · simp [step, l, Line.of, pair]
+    · simp [after, step, l, pair, Line.of, firstArrives]
+  · have none := kept_place (Line.of_idle _ _) single valid (.inr ⟨came, rfl⟩) took
     simp [Line.of] at none
 
 /-- Number `0` has its turn and is told again, `n` times. -/
