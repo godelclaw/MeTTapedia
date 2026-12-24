@@ -20,7 +20,7 @@ variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X]
     [BorelSpace X] [SecondCountableTopology X] (μ : Measure X) [IsProbabilityMeasure μ]
 
 omit [SecondCountableTopology X] in
-private theorem pos {u : X → ℝ} (hu : Continuous u) (hp : ∀ x, 0 < u x) :
+theorem positive_mass {u : X → ℝ} (hu : Continuous u) (hp : ∀ x, 0 < u x) :
     0 < ∫ x, u x ∂μ := by
   have := Measure.nonempty_of_neZero μ
   obtain ⟨x, _, hx⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty hu.continuousOn
@@ -29,15 +29,15 @@ private theorem pos {u : X → ℝ} (hu : Continuous u) (hp : ∀ x, 0 < u x) :
   exact lt_of_lt_of_le (b := ∫ _ : X, u x ∂μ) (by simpa using hp x) h
 
 omit [SecondCountableTopology X] in
-private theorem compare {u v F : X → ℝ} (hu : Continuous u) (hv : Continuous v)
+theorem log_ratio_le {u v F : X → ℝ} (hu : Continuous u) (hv : Continuous v)
     (hc : Continuous F) (hp : ∀ x, 0 < u x) (hq : ∀ x, 0 < v x)
     (he : ∀ x, F x = Real.log (v x) - Real.log (u x)) :
     (∫ x, u x * F x ∂μ) ≤
       (∫ x, u x ∂μ) * (Real.log (∫ x, v x ∂μ) - Real.log (∫ x, u x ∂μ)) := by
   let m := ∫ x, u x ∂μ
   let n := ∫ x, v x ∂μ
-  have hm : 0 < m := pos μ hu hp
-  have hn : 0 < n := pos μ hv hq
+  have hm : 0 < m := positive_mass μ hu hp
+  have hn : 0 < n := positive_mass μ hv hq
   have h : (∫ x, u x * F x ∂μ) ≤ ∫ x, (m / n) * v x -
       u x * (1 + (Real.log m - Real.log n)) ∂μ := by
     refine integral_mono (integrable_continuous_fun _ (hu.mul hc))
@@ -67,7 +67,7 @@ private def balance (f g : C(X × X, ℝ)) : ℝ :=
 private theorem balance_le (f g : C(X × X, ℝ)) (hf : ∀ x, 0 < f x) (hg : ∀ x, 0 < g x) :
     balance μ f g ≤ (∫ x, f x * g x ∂μ.prod μ) *
       (Real.log (∫ x, f x * f x ∂μ.prod μ) - Real.log (∫ x, f x * g x ∂μ.prod μ)) := by
-  refine compare _ (by fun_prop) (by fun_prop)
+  refine log_ratio_le _ (by fun_prop) (by fun_prop)
     ((f.continuous.log (fun x => (hf x).ne')).sub (g.continuous.log (fun x => (hg x).ne')))
     (fun x => mul_pos (hf x) (hg x)) (fun x => mul_pos (hf x) (hf x)) ?_
   intro x
@@ -129,7 +129,7 @@ private theorem edge_step (A f g b c : C(X × X, ℝ)) (hs : ∀ x z, A (x,z) = 
     (c.continuous.log (fun x => (hc x).ne'))
   have hr : Continuous R := (b.continuous.log (fun x => (hb x).ne')).sub
     (g.continuous.log (fun x => (hg x).ne'))
-  have h := compare (μ.prod (μ.prod μ)) (edge A f g).continuous (edge A c b).continuous
+  have h := log_ratio_le (μ.prod (μ.prod μ)) (edge A f g).continuous (edge A c b).continuous
     (show Continuous (fun p : X × X × X => R (p.2.2,p.1) - L (p.2.1,p.1)) by fun_prop)
     (fun p => mul_pos (hf _) (mul_pos (ha _) (hg _)))
     (fun p => mul_pos (hc _) (mul_pos (ha _) (hb _))) (by
@@ -192,7 +192,7 @@ private theorem telescope (A : C(X × X, ℝ)) (hs : ∀ x z, A (x,z) = A (z,x))
     simpa only [mul_comm] using h (2*n) 0 (by omega)
   rw [balance_neg, norm, he'] at h₁
   have hp : 0 < J := h 0 (2*n) (by omega) ▸
-    pos (μ.prod μ) (by fun_prop) (fun u => mul_pos (hf 0 u) (hg (2*n) u))
+    positive_mass (μ.prod μ) (by fun_prop) (fun u => mul_pos (hf 0 u) (hg (2*n) u))
   apply le_of_mul_le_mul_left _ hp
   linarith only [he, h₀, h₁]
 
@@ -237,7 +237,7 @@ theorem kernelPower_pos {K : C(X × X, ℝ)} (hp : ∀ u, 0 < K u) (n : ℕ) :
   | succ n ih =>
     rintro ⟨x,y⟩
     rw [kernelPower_succ]
-    exact pos μ (by fun_prop) (fun _ => mul_pos (hp _) (ih _))
+    exact positive_mass μ (by fun_prop) (fun _ => mul_pos (hp _) (ih _))
 
 /-- The short ordinary period is 2(a+1). The changes of length have size
 2(r+1). The seam can be any continuous measure-preserving map. -/
