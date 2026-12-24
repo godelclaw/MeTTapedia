@@ -2638,6 +2638,39 @@ it can satisfy the bit or the last mask separately. Combining the
 two answers would predict a walk even though the sides have no
 common record.
 
+## Exchanging alternating loops at the chord
+
+`python3 -B phase_hex_exchange.py` opens the chord in each of the
+three spheres above. The chord separates a pentagon and a hexagon
+in these examples. The replay starts afresh and generates all
+unordered pairs of perfect matchings meeting exactly at the chord.
+Give both arms at each end the third colour. At every other vertex
+complete a triple of distinct colours, trying every legal choice.
+The first two colour classes each acquire the chord, yielding the
+two matchings. Their order is immaterial.
+
+| Sphere | New mark | Pairs | Distinct matchings | Ready | Two each | Split | Newly successful |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0 | 11–15 | 209 | 209 | 82 | 40 | 20 | 2 |
+| 1 | 25–38 | 182 | 190 | 82 | 62 | 26 | 9 |
+| 2 | 47–48 | 229 | 253 | 143 | 103 | 39 | 4 |
+
+Ready counts individual matchings with a disjoint partner. The
+last three columns count pairs. On the long arc of the nine-cycle
+the four internal vertices each have one edge to the exterior.
+“Two each” means that each matching uses two of these four edges.
+“Split” means that the first and fourth internal vertices belong
+to different alternating components. In each split case interchange
+the matchings on the first component. One resulting matching now
+uses all four exterior edges and misses the detour. The replay
+constructs a disjoint partner. “Newly successful” counts only those
+split pairs for which neither original matching was ready.
+
+The calculation also checks that no fresh matching here keeps the
+seven crossing choices of either of the two previous matchings.
+These are Python checks. [Lean proves the general exchange](../../../../lean/fourcolor-classical/compositional/README.md#when-an-exchange-on-a-whole-loop-clears-a-hexagon)
+with no assumption that the pair came from the earlier walk.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

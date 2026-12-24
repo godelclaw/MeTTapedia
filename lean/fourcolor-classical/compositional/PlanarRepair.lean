@@ -26,6 +26,7 @@ import MettapediaFourColor.LocalPortRegionFork
 import MettapediaFourColor.LocalPortRegionTwo
 import MettapediaFourColor.LocalPortRegionNinePivot
 import MettapediaFourColor.LocalPortRegionCompact
+import MettapediaFourColor.LocalPortRegionHexExchange
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -685,6 +686,19 @@ run_cmd do
      ``Region.Cut.Covers.count, ``Region.Cut.Covers.parity_eq, ``Region.Cut.elsewhere,
      ``Region.Cut.recover, ``Region.Cut.unique_history, ``Region.Cut.fits_iff,
      ``Region.Cut.Fits.gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Alternating components at hexagonal openings"
+    [``Region.Cut.Whole.empty, ``Region.Cut.exchange, ``Region.Cut.avoid_iff,
+     ``Region.Cut.next_in, ``Region.Cut.spare, ``Region.Cut.detour,
+     ``Region.Cut.clear, ``Region.Cut.hexagon, ``Region.Cut.hexagon_gain,
+     ``Region.Cut.residual_hexagon]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

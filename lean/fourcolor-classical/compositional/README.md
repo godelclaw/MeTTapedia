@@ -3031,6 +3031,44 @@ show why the accounting bit and the final disjoint partner must
 stay together. The existence of a common history somewhere among
 the supplied contacts is still open.
 
+### When an exchange on a whole loop clears a hexagon
+
+Keep the mark xy fixed. The two perfect matchings F and H share just
+that edge. Their union consists of the isolated mark and alternating
+loops. Interchange F and H on any collection of the loops. Every
+vertex still has one edge of each matching. The common edge has
+not moved.
+
+To keep the new first matching off a specified path, circle each
+path edge of F and put a square on each path edge of H. A loop with a
+circle must be exchanged. A loop with a square must stay unchanged.
+Thus the path can be cleared exactly when **no component has both
+signs**. This includes the case where the path wrongly asks for the
+mark itself. [Exchange](../MettapediaFourColor/LocalPortRegionExchange.lean)
+proves the test for an arbitrary subgraph. If the cleared path joins
+x and y, the ready-matching criterion gives a colouring.
+
+On a hexagon take the path x–a–b–c–d–y around the other side. Neither
+end edge can be in either matching. At a and d the two matchings
+must use different edges, so ab and cd both belong to the union.
+Suppose they are on different components. Then bc is outside the
+union. On each component put the required edge into the second
+matching. This clears the whole path for the first. The proof uses
+the actual loop extending into the exterior, however far it goes.
+
+[Detour](../MettapediaFourColor/LocalPortRegionDetour.lean) proves
+the exchange. [HexExchange](../MettapediaFourColor/LocalPortRegionHexExchange.lean)
+reads the detour from the facial rotation and gives a strict
+improvement of a narrow state. Consequently in a residual state,
+at **every** marked hexagon and for **every** partner pair there,
+all four internal vertices are on a single component. A common
+component can still allow other repairs.
+
+In [three examples](../../../tools/fourcolor/micromath/embedded/phase_hex_exchange.py)
+the new mark is the chord of a nine-cycle. These tests choose the
+pair afresh. They do not transport the previous pair to the chord.
+It remains to show that some opening must admit a successful choice.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
