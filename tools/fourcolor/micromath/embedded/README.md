@@ -2183,6 +2183,28 @@ check the changes edge by edge. Ordinary four-port distance is four.
 These are finite Python checks. The general cost equivalence is proved
 in Lean. No Micromath certificate size is attributed to this replay.
 
+## Reconnecting the strands of several alternating circuits
+
+```sh
+python3 -B phase_turn.py
+```
+
+[The replay](phase_turn.py) uses the 54-vertex two-round obstruction
+and the 52-vertex four-port lock. Each specified pair of alternating
+circuits is vertex-disjoint. The script checks the different loop
+lengths for each individual exchange and the joint exchange. It
+starts from the surviving edges of the second matching, toggles
+actual paths modulo two, and checks a full Tait colouring.
+
+In each case two displaced edges have their ends on different loops.
+The four endpoints use the three possible pairings from
+[the four-terminal law](phase_pairs.py). Both examples require a
+pairing across the two displaced edges. The general
+[Lean criterion](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPhasePorts.lean)
+counts all displaced ends, regardless of how many circuits were
+exchanged. The Python script checks the two graphs. The Micromath
+law checks the Boolean pairing identity given component labels.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

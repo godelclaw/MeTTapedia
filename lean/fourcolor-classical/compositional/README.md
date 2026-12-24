@@ -2471,6 +2471,68 @@ The same initial field admits an ordinary four-port repair in
 four exchanges. The lower bound concerns two rounds from this
 particular start. The counts and the example are program checks.
 
+### When two alternating circuits work together
+
+Start with two perfect matchings `F,H` meeting only at the mark.
+Erase `F` for a moment. Every vertex has two edges left, so the
+remaining graph consists of loops. The edges of `H` pair all the
+vertices of these loops except the two ends of the mark. When
+these lie on distinct loops, both loops are odd. All other loops
+are even.
+
+Choose one or more vertex-disjoint circuits alternating between
+edges in `F` and edges outside it. Include the mark. Swap which
+edges belong to `F` on all these circuits to form `M`. Exactly one
+edge at every touched vertex leaves the matching and one enters.
+
+Here is a way to test this choice entirely on the old strands.
+
+1. Cut the old loops at the edges about to enter the matching.
+   Rejoin the strands along the edges about to leave it.
+2. Put a dot at each end of every cut edge belonging to `H`.
+3. Test whether every rejoined loop has an even number of dots.
+
+**Why this is exact.** The rejoined loops are precisely the
+complement of `M`. The old mark is now available to `H`.
+The uncut edges of `H`, including the mark, pair every undotted
+vertex within its own loop. Thus each loop has the parity of its
+dot count. An odd loop cannot alternate two colours. On each even
+loop we may alternate, or start with the remaining pairs of `H`
+and toggle paths joining pairs of dots. Add changes modulo two
+on shared edges. Every vertex has odd incidence after the toggles
+and at most two available edges, hence exactly one. This produces
+a second perfect matching disjoint from `M`. Colour those two
+matchings and the leftover edges with three distinct colours.
+
+A single loop through all the changed vertices suffices. That
+simplification has a limitation. When the original complement
+consists of just two odd loops, both are cut by the exchange at
+the mark. Then every strand meets a changed vertex, so demanding
+one rejoined loop through the changed vertices demands a
+Hamiltonian cycle. The dot test allows several loops.
+
+[Lean proves the exchange and the one-loop criterion](../MettapediaFourColor/LocalPortPhaseTurn.lean),
+[the exact dot test and strict gain](../MettapediaFourColor/LocalPortPhasePorts.lean).
+The test allows any number of circuits. A proof that the geometry
+of every remaining map supplies a successful choice is open.
+
+**Two checks on actual maps.** For these specified pairs of
+circuits, each individual exchange leaves odd loops. Both
+exchanges together allow all the ends to pair.
+
+| Vertices | First circuit only | Second circuit only | Both |
+|---:|---|---|---|
+| 54 | 5, 49 | 15, 39 | 18, 36 |
+| 52 | 23, 29 | 15, 37 | 8, 44 |
+
+On the 54-vertex map the ends of 13--20 and 51--52 each land on
+different loops. Pair 13 with 52 and 20 with 51. The other dots
+can pair within their original edges' respective loops.
+[The program](../../../tools/fourcolor/micromath/embedded/phase_turn.py)
+checks the paths and the full colouring. These particular circuits
+show the benefit of a joint choice. Other single circuits also
+succeed on both maps.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
