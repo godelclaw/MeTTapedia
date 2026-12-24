@@ -2921,6 +2921,70 @@ with all four circuits long. The
 cover the local fork and a separate example between two octagons.
 The universal supply problem remains open.
 
+### When the other circuit must come back inside
+
+Keep the same pentagon and shared edge xy. Call the circuit of x off F
+the rim A. Call the circuits of x and y off H the near and far circuits.
+If neither matching is ready or one change from ready, the near circuit
+must use an **inward F edge** from A. Inward means on the side opposite
+the edge xy. This holds at both endpoints and with F and H exchanged.
+
+To see why, shade one side of the near circuit. Walk round the inside
+of A, starting in the sector at x opposite xy. At each vertex, the
+two successive inside sectors either coincide or are separated by an
+inward F edge. If the near circuit uses none of these edges, the
+[shade stays constant](../MettapediaFourColor/LocalPortRegionFollow.lean).
+At x this shade differs from the one at y. The far circuit would
+therefore miss A. That gives the protected pentagon exchange above.
+
+Take such an inward edge. It is a chord, or the near circuit
+[comes back to a different vertex](../MettapediaFourColor/LocalPortRegionReturn.lean)
+of A through the interior. Indeed, delete the edge and follow the
+rest of that circuit until it first hits A. Returning to the original
+vertex would use a second F edge there. The first interior vertex
+lies on a whole spare circuit off F, separated from both marked ends.
+As in the count above, this requires at least thirteen edges leaving A.
+[The alternative](../MettapediaFourColor/LocalPortRegionCrossed.lean)
+uses one actual pair F,H throughout. Failure of any one of the four
+tests gives a colouring in at most two changes starting at F.
+
+#### The nine-vertex case supplies a new mark
+
+A pivot here means an H edge along A going directly from near to far.
+It [supplies a new partner](../MettapediaFourColor/LocalPortRegionSpareCost.lean)
+for H. The mark misses both x and y and the new matching differs from F.
+
+* The far circuit must touch A, by the protected pentagon exchange.
+  Its vertices on A have at least two exits along A. Both exits are
+  H edges, hence have distinct ends. The same holds for the near circuit.
+* If no pivot exists, these four edges must each end on a spare
+  circuit off H. Their four spare ends are distinct because H is
+  a matching. This proves a pivot exists on a rim of **any length**
+  meeting fewer than four spare vertices.
+* If A has nine vertices, the required inward edge is a chord. The
+  near circuit contains x and both neighbours along A, and also the
+  two ends of the chord. Neither end is x. Both cannot be neighbours
+  of x since that would make a triangle. Thus the near circuit takes
+  at least four positions. The far circuit takes at least two.
+  Only three are left for spare vertices.
+
+[Lean proves](../MettapediaFourColor/LocalPortRegionNinePivot.lean)
+that on a rim with at most nine vertices we either finish within
+two changes or have a pivot. In a residual state it constructs the
+two-step walk F to H to a different matching at the new mark.
+
+**How much does the rim tell us?** In two
+[computer-checked examples](../../../tools/fourcolor/micromath/embedded/README.md#choosing-on-a-nine-cycle)
+the nine positions read `XXXXYYXXX`, with X near and Y far. Number
+them 0 through 8 starting at x. The chord joins 2 and 6. The pivots
+are 3–4 and 5–6. On the first sphere only 5–6 allows a finish on the
+next change. On the second only 3–4 does. Even the exterior path
+pairings and their parities agree for each proposed new matching.
+On a third sphere neither pivot finishes that quickly. All three
+admit longer repairs. This rules out a selector using just the
+specified observations for that deadline. Universal selection with
+more information, a different opening or longer walks remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

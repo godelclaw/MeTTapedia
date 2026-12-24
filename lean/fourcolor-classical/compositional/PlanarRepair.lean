@@ -24,6 +24,7 @@ import MettapediaFourColor.LocalPortRegionEntries
 import MettapediaFourColor.LocalPortRegionShield
 import MettapediaFourColor.LocalPortRegionFork
 import MettapediaFourColor.LocalPortRegionTwo
+import MettapediaFourColor.LocalPortRegionNinePivot
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -641,6 +642,28 @@ run_cmd do
      ``Region.Wall.chord_cost, ``Region.Wall.obstruction, ``Region.Wall.both,
      ``Region.Wall.Twice.actual, ``Region.Wall.Twice.colour, ``Region.Wall.two_or_long,
      ``Region.Wall.two_gain, ``Region.Wall.four_long]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Inward returns and new marks on tight pentagon circuits"
+    [``Region.Wall.quiet_of_avoid, ``Region.Wall.toggle, ``Region.Wall.quiet_turn,
+     ``Region.Wall.same_inside, ``Region.Wall.follow, ``Region.Wall.disjoint,
+     ``Region.Wall.pierce, ``Region.Wall.enter, ``Region.Wall.Interior.step,
+     ``Region.Wall.Interior.spare, ``Region.Wall.Interior.excludes, ``Region.Wall.Pierces.chord,
+     ``Region.Wall.Journey.extend, ``Region.Wall.Pierces.returns, ``Region.Wall.crossed,
+     ``Region.Wall.ends, ``Region.Wall.two_or_interlocked, ``Region.Wall.crossing_gain,
+     ``Region.Wall.all_cross, ``Region.Wall.leave, ``Region.Wall.out_of_edge,
+     ``Region.Wall.two_exits, ``Region.Wall.split_count, ``Region.Wall.Out.source,
+     ``Region.Wall.two_sources, ``Region.Wall.far_source, ``Region.Wall.four_near,
+     ``Region.Wall.Out.pivot, ``Region.Wall.Out.separate, ``Region.Wall.Out.near_rest,
+     ``Region.Wall.Out.far_rest, ``Region.Wall.spare_cost, ``Region.Wall.pivot_of_few_spares,
+     ``Region.Wall.nine_pivot, ``Region.Wall.Pivot.new_mark, ``Region.Wall.Pivot.travel,
+     ``Region.Wall.two_or_pivot, ``Region.Wall.residual_pivot]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

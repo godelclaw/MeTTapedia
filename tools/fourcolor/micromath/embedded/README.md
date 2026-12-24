@@ -2524,6 +2524,80 @@ the edge 6–14 and blocks 5–7, so the detour
 path, the disjoint finishing matching, the cuts and the conserved
 fields. N explains the choice and costs no move in the route from F.
 
+## Choosing on a nine-cycle
+
+```sh
+python3 -B phase_nine_choice.py
+python3 -B phase_nine_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[Lean proves the geometric supply and change of partner](../../../../lean/fourcolor-classical/compositional/README.md#when-the-other-circuit-must-come-back-inside).
+The Boolean law isolates the choice on an ordered nine-cycle.
+Each vertex has one bit for each of the two marked circuits off H.
+Write X and Y for membership. A spare vertex has neither bit.
+The two flags cannot both hold. Position 0 is x and the tenth
+vertex is y. The two edges at x along the rim are off H, so
+positions 8, 0 and 1 carry X. H pairs the other eight positions
+along 1–2, 3–4, 5–6 and 7–8. The intervening pairs 2–3, 4–5,
+6–7 have constant flags. Geometry supplies another X and at least
+one Y among these three pairs.
+
+Thus at most one pair is spare. Starting from a Y pair, in at least
+one direction we see X immediately across an H edge. Dropping the
+extra X permits spare, Y, spare, with no such transition.
+[The Micromath check](phase_nine_law.py) proves the implication at
+each of nine positions in one labelling. Readback follows the
+serialized formula and checks each proposed crossing on every
+admissible labelling. It checks the guard on all 2^20 assignments.
+Twelve pass for each position. Both checkers reject the weakened
+guard and a broken projection.
+
+| Same local challenge | Instructions | Bytes | Zstandard bytes | Median of five checks |
+| --- | ---: | ---: | ---: | ---: |
+| Nine independent proofs | 90,868 | 860,865 | 211,323 | 5.14 ms |
+| One proof and eight substitutions | 12,191 | 114,791 | 83,382 | 1.49 ms |
+
+The stock and independent checkers accepted both streams for
+`35549290c2c6db252bea5b2aff89b5a4ff1f1c914aed874a903716fafbfe4b6b`.
+These costs cover only the Boolean implication. The [complete proof](../full/)
+is unchanged.
+
+### Three physical tests of the next choice
+
+[Python replay](phase_nine_choice.py) checks three 52-vertex cubic
+spheres. All three initial marks lie between a pentagon and a hexagon.
+For each, F and H share just the mark, and neither starts within one
+change of a ready matching. Each pivot determines a unique partner M
+of H. A finishing change replaces M by a matching meeting M in one
+edge and having a bipartite complement. The replay counts all such
+matchings, including changes at marks outside the rim. It constructs
+a disjoint matching on every success.
+
+| Initial mark | Pivot at 3–4 | Finishes | Pivot at 5–6 | Finishes |
+| --- | --- | ---: | --- | ---: |
+| 22–40 | 1–6 | 0 | 3–11 | 5 |
+| 20–26 | 24–43 | 1 | 37–38 | 0 |
+| 29–31 | 48–51 | 0 | 49–50 | 0 |
+
+For the first two rows the replay compares the following data
+position by position.
+
+* Rim rotation up to reflection, the induced graph on the rim and
+  its neighbours, F and H on these edges, and near and far membership.
+* The two incident face sizes, unordered, on each rim edge and spoke.
+* For F, H and each of the two new partners, the local matching,
+  exterior pairing of open ports off the matching, parity of the
+  number of exterior vertices of each return and the number of odd
+  closed exterior circuits.
+
+All agree. The two successful sets of pivots are disjoint. The data
+omit, for example, exact exterior lengths and the count of even closed
+circuits. The third row defeats even an informed choice between its
+two pivots at the same horizon. From each stalled M a different mark
+allows a two-change finish. In the third row six first marks from F
+and ten from H allow two-change finishes. These finite checks concern
+particular starts. They do not prove a universal bound on walk length.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
