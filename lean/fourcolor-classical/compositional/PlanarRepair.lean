@@ -10,6 +10,7 @@ import MettapediaFourColor.LocalPortBeltGain
 import MettapediaFourColor.LocalPortShareSupply
 import MettapediaFourColor.LocalPortShortSupply
 import MettapediaFourColor.LocalPortTenDestinations
+import MettapediaFourColor.LocalPortCrossEleven
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -455,6 +456,20 @@ run_cmd do
 
 open Port.Wheel in
 run_cmd do
+  checkRepairRoots "A paired five forces a second six at the receiving hub"
+    [``Arc.Tail.P6555.solve, ``Arc.Tail.P6565.solve, ``Arc.Tail.P5556.solve, ``Arc.Tail.P5656.solve,
+     ``Budget.Across.reverse, ``Budget.source_independent, ``Budget.incoming_bound,
+     ``Budget.Across.mate, ``Budget.Arrival.separate, ``Budget.Arrival.low, ``Budget.transfer,
+     ``Budget.paid_bound, ``Budget.total_claim, ``Budget.shared_edge, ``Budget.due_count,
+     ``Budget.edge_limit, ``Budget.capacity_cost, ``Budget.two_bounds, ``Budget.rounded,
+     ``Budget.floor_twelve, ``Budget.net_total, ``Budget.five_below, ``Budget.arrival_slot,
+     ``Budget.side_capacity, ``Budget.shared_capacity]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Wheel in
+run_cmd do
   checkRepairRoots "A second high neighbour across a six"
     [``Arc.facing_reopen, ``Arc.reflected, ``Arc.Flanked.P55555.solve, ``Arc.Flanked.P55565.solve,
      ``Arc.Flanked.P55655.solve, ``Arc.Flanked.P55665.solve, ``Arc.Flanked.P56555.solve,
@@ -683,7 +698,27 @@ run_cmd do
     ``Port.Wheel.open_rule, ``Port.Wheel.Native.arc_divides]
   let routes := flank ++ [``Port.Wheel.second_high_six, ``Port.Wheel.destination_count,
     ``Port.Wheel.Budget.count_destinations, ``Port.Wheel.Budget.Across.opposite]
+  let tails := [``Port.Wheel.tail_row, ``Port.Wheel.Arc.Tail.P6555.solve, ``Port.Wheel.Arc.Tail.P6565.solve,
+    ``Port.Wheel.Arc.Tail.P5556.solve, ``Port.Wheel.Arc.Tail.P5656.solve, ``Port.Wheel.Arc.mirror,
+    ``Port.Wheel.Arc.request, ``Port.Wheel.Arc.restore, ``Port.Wheel.open_rule, ``Port.Wheel.Native.arc_divides]
+  let crossing := tails ++ [``Port.Wheel.tail_six, ``Port.Wheel.paired_tail, ``Port.Wheel.crossing_bounds,
+    ``Port.Wheel.Budget.transfer, ``Port.Wheel.Budget.paid_bound, ``Port.Wheel.Budget.Across.mate,
+    ``Port.Wheel.Budget.two_bounds, ``Port.Wheel.Budget.due_count, ``Port.Wheel.Budget.edge_limit,
+    ``Port.Wheel.Budget.Arrival.separate, ``Port.Wheel.Budget.rounded]
+  let both := crossing ++ [``Port.Wheel.Budget.net_total, ``Port.Wheel.Budget.total_claim,
+    ``Port.Wheel.Budget.total_score, ``Port.Wheel.routes_for_claims, ``Port.Wheel.second_high_six]
+  let side := [``Port.Wheel.degree_net, ``Port.Wheel.single_side, ``Port.Wheel.tail_six,
+    ``Port.Wheel.Budget.shared_capacity, ``Port.Wheel.Budget.side_capacity, ``Port.Wheel.Budget.arrival_slot,
+    ``Port.Wheel.Budget.Across.mate, ``Port.Wheel.Budget.paid_bound]
   let checks :=
+    [(``Port.Wheel.degree_total,both ++ side),
+     (``Port.Wheel.eleven_supply,side ++ [``Port.Wheel.crossing_supply]),
+     (``Port.Wheel.tail_six,tails),
+     (``Port.Wheel.ten_paid,crossing ++ [``Port.Wheel.ten_other, ``Port.Wheel.no_fee_destinations,
+       ``Port.Wheel.Budget.clear_allowance]),
+     (``Port.Wheel.crossing_total,both),
+     (``Port.Wheel.crossing_supply,both ++ [``Port.Wheel.crossing_total, ``Port.Wheel.Budget.five_below,
+       ``Port.Wheel.floor_eight, ``Port.Wheel.Budget.floor_twelve, ``Port.Wheel.Budget.shared_edge])] ++
     [(``Port.Wheel.second_high_six,flank),
      (``Port.Wheel.destination_bound,routes ++ [``Port.Wheel.Tile.openings]),
      (``Port.Wheel.ten_destinations,routes ++ [``Port.Wheel.ten_other, ``Port.Wheel.Tile.ten_gaps,

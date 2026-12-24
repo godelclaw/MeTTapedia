@@ -2062,6 +2062,84 @@ are five pairwise nonadjacent high vertices. This proves a spacing
 condition. It leaves open how much charge each destination can spare
 and how many other hubs may need it.
 
+### Paying from the other side of a six
+
+The same rim has to serve two purposes. It supports the unpaid
+fives here, and it may have to pay the high vertex across a six.
+Keeping track of **which side** is used gives a sharper bound.
+In a reference minimum there would be at least five high vertices
+with
+
+    degree + number of high neighbours ≤ 11.
+
+**The local repair.** Say an unpaid five u at y is paired if it
+has another five beside it on that rim. Let the other neighbour
+beside u be a six x. In the triangle on xu away from y the third
+vertex must be a six. Indeed u has no other high neighbour. If
+that third vertex were a five, reading around u from y on the
+side of x would give
+
+    y   6   5   a   5       a in {5,6}.
+
+[Retain y](../MettapediaFourColor/LocalPortTailRule.lean) and use
+the smaller planar quotient for the four remaining neighbours.
+After naming colours, the two readings leave 12 and 18 boundary
+words respectively. In the first reading only 0102303 requires
+an exchange. In the second the two exceptions are 01020201 and
+01023203. The longest possible sequence of requests is
+
+    01020201 → 01020301 → 01202301 → 01203201 → fill.
+
+The [finite checks](../MettapediaFourColor/LocalPortTail.lean)
+include the fillings for every other return at every step.
+Reflection supplies both reversed readings. Each continuation
+uses the full colouring produced by the previous exchange.
+
+**The transfer.** At a six with two unpaid flanks, ask the high
+vertex opposite for one unit per paired flank. Count one unit
+as half a point of the earlier score. These requests have a
+[unique destination](../MettapediaFourColor/LocalPortCrossCharge.lean).
+Around the six x read y,u,v,z,v′,u′. The flank u at y uses the
+side v at z. The repair forces v to be a six whenever u makes a
+request. The reverse side uses v′. No second source can charge
+through the same x at z.
+
+**Why there is room.** At each high vertex, give each neighbouring
+six two places. An unpaid five with two sixes beside it uses one
+place at each. A paired unpaid five uses two at its single six.
+Every unpaid five has now taken two places. A six with two unpaid
+flanks can cover the excess exactly with its requests.
+
+What if that same six must pay an incoming request? An unpaid
+flank here cannot be paired. Otherwise the repair, read backwards,
+would require a six where the source has an unpaid five. So
+each side of an arriving six can support a single unpaid five
+or pay along an edge to another six. The two uses are disjoint.
+This [count](../MettapediaFourColor/LocalPortCrossJoint.lean)
+works for every rim length.
+
+Write C for units requested, P for units paid and s = 2o + F for
+the original score. There are o − h sixes and at least d − o − F
+unpaid fives. Therefore
+
+    2(d − o − F) + P ≤ 2(o − h) + C
+    2(d + h) ≤ 2s + C − P.
+
+Summing cancels the transfers. Euler gives a deficit of at least
+48 against the target of 24 per high vertex. Since d ≥ 7 each
+vertex contributes at most ten to the deficit. Thus at least
+[five vertices](../MettapediaFourColor/LocalPortCrossEleven.lean)
+have d + h ≤ 11. Their original scores can exceed eleven. At a
+deficit with s ≥ 12 an actual payment, hence a pair of adjacent
+sixes on the rim, is necessary.
+
+A separate calculation at **one whole point** per request pays
+the ten of score eight in full. It requests at least four units
+and pays none. The two prices give separate inequalities. Using
+the higher price for receipts and the lower price for payments
+would break cancellation. A successful repair at one of the
+remaining vertices is still needed.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
