@@ -2607,6 +2607,83 @@ used for two gaps decide success and give strict progress. The
 tests both arrangements. The remaining geometric question is why some
 available exchange at some supplied contact must succeed.
 
+### Meeting four demands in one matching
+
+Choose a set of faces containing an odd number of odd faces. Ask for
+a matching edge on its boundary. Call this a **demand**. A matching
+passes every such test precisely when its regions have even parity.
+For if a boundary is missed, the set is a union of whole regions.
+Conversely an odd region itself supplies a missed test.
+
+[The four-demand theorem](../MettapediaFourColor/LocalPortRegionFour.lean)
+uses a connected cubic sphere with the standing geometry assumptions
+and a pair of perfect matchings meeting just at each chosen edge.
+The pairs may vary with the edge. For **any four** demands, even
+overlapping ones, **one perfect matching meets them all**. Repetitions
+are allowed. Lean also permits two-bit labels with nonzero sum on
+the odd faces. Project to a coordinate where the sum is one.
+
+Here is the argument by hand.
+
+1. At each edge try the two partners. A missed test agrees across
+   the edge and distinguishes the two opposite corners by the parity
+   rule above. The partners cannot both miss the same test. Away from
+   the two ends of the edge they mark different sides of each dual
+   triangle, so all three labels there would agree. At either end the
+   other two edges lead to triangles of this kind, forcing agreement
+   there too. The test could have no boundary.
+2. Suppose no matching meets all four demands. Label each face by its
+   four membership bits. Give each edge a width equal to the number
+   of changing bits. Two different tests must fail at each opening,
+   one for each partner. Hence every width is at most two.
+3. At a widest edge of width `w`, sum the widths of its four neighbours.
+   Each changing bit contributes at least once on each side of the
+   edge. Each failed test contributes twice because the opposite
+   corners differ and the edge endpoints in the dual agree. Thus
+   `4w ≥ sum ≥ 2w + 4`. Equality forces width two throughout this
+   neighbourhood. [Connectedness propagates the equality](../MettapediaFourColor/LocalPortRegionSpread.lean).
+4. Write the four bits as `a,b,c,d`. Colour each face by the two bits
+   `a XOR b, a XOR c`. Equal colours would require the first three bits
+   to stay fixed or all three to change. Neither permits exactly two
+   changes in four positions. So the colouring is proper. Taking
+   differences across edges gives the three distinct nonzero colours
+   at every cubic vertex. Any one colour class gives a perfect matching
+   with even complementary loops, contradicting the supposed failure.
+
+**An unbounded collection at one opening.** Fix an edge and consider
+all old perfect matchings omitting it. Either partner at that edge meets
+every demand missed by any of these old matchings, simultaneously.
+Indeed, a test missed by the new matching agrees across the edge.
+If an old matching also missed it, that matching would force the
+opposite corner in each triangle to agree with the endpoints. This
+contradicts the opposite-corner rule. [One more arbitrary test](../MettapediaFourColor/LocalPortRegionFence.lean)
+can be met by choosing between the two partners. A previously met test
+can become a new miss.
+
+**How many times must a face change?** Allow changes only inside some
+fixed set of faces. At any stage a challenger may specify any missed
+demand. A reply takes an inclusion-minimal legal side through an edge
+of that boundary and retires its faces. A first reply on the whole
+sphere [always exists](../MettapediaFourColor/LocalPortRegionExit.lean).
+[The game theorem](../MettapediaFourColor/LocalPortRegionGame.lean)
+says that a winning strategy exists exactly when some successful change
+is possible in the allowed set. Given a target, choose a boundary edge
+it uses and minimize a side inside the remaining change. The difference
+is [still legal](../MettapediaFourColor/LocalPortRegionSplit.lean)
+because it leads to the same perfect matching. Every move retires at
+least one face. Conversely the disjoint moves compose by addition
+modulo two and give a single successful change.
+
+The [62-vertex example](../../../tools/fourcolor/micromath/embedded/phase_exit.py)
+separates a one-move bound on surviving intersections from the number
+of demands met. At its fixed opening even the better partner needs at
+least six intersections for a successful minimal side. Larger changes
+give two. **Universal selection remains open.** The four-demand proof
+uses the width bound two, which need not follow from two missed tests
+among five. The game theorem uses a successful target for the forward
+direction. Neither argument supplies a matching meeting all demands
+on every sphere.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

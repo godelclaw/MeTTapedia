@@ -19,6 +19,7 @@ import MettapediaFourColor.LocalPortPhaseReturn
 import MettapediaFourColor.LocalPortPhaseParity
 import MettapediaFourColor.LocalPortPhasePorts
 import MettapediaFourColor.LocalPortRegionSupport
+import MettapediaFourColor.LocalPortRegionFour
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -548,6 +549,22 @@ run_cmd do
      ``Region.parity, ``Region.two, ``Region.four, ``Region.relay, ``Region.Opens.minimize,
      ``Region.starts, ``Region.supplied, ``Region.Keeps.legal, ``Region.Legal.keep,
      ``Region.Small.forced]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Respond to odd regions and meet four demands simultaneously"
+    [``Region.Demand.forces, ``Region.Demand.edge, ``Region.clean_iff_hits,
+     ``Region.smaller_exit, ``Region.Exit.hits, ``Region.available,
+     ``Region.compose, ``Region.split_move, ``Region.Feasible.reply, ``Region.game,
+     ``Region.Win.gain, ``Region.either, ``Region.select, ``Region.pair,
+     ``Region.Exceptional.required, ``Region.clears, ``Region.together,
+     ``Region.FourTests.cost, ``Region.FourTests.locked, ``Region.FourTests.constant,
+     ``Region.FourTests.colour, ``Region.FourTests.simultaneous]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

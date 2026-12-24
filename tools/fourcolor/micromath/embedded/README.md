@@ -2249,6 +2249,40 @@ difference matters because two faces may still be together in both
 partitions after the route between them changes. The counts concern
 these two marked spheres only. No universal bound follows.
 
+## A fixed pair that needs more than four cells on a minimal side
+
+```sh
+python3 -B phase_exit.py
+```
+
+[The replay](phase_exit.py) starts from a 62-vertex cubic sphere with
+a marked edge between a pentagon and a hexagon. The pentagon also
+touches two pentagons. Both starting matchings have two odd complementary
+loops with one end of the mark in each. Fix this pair and allow both
+orientations. A minimal side must separate the two faces at the mark.
+It is minimal by inclusion with its chosen orientation before testing
+the parities.
+
+| Starting matching | Failed minimal sides | Success with 6 cells | 8 | 10 | 12 | Unrestricted two-cell matchings |
+|---|---:|---:|---:|---:|---:|---:|
+| First | 3 | 0 | 0 | 0 | 0 | 655 |
+| Second | 76 | 10 | 18 | 14 | 7 | 26 |
+
+No minimal side succeeds with two or four cells. The script constructs
+the minimal sides by triangle propagation and separately recovers them
+from all 7,600 perfect matchings avoiding the mark. It checks column
+parities against the complementary loops. For each start it then
+chooses a two-cell target, takes a minimal side through the mark and
+another through the boundary of an odd region. The two sides are
+disjoint. The script checks the new matching at each step and restores
+a full three-edge-colouring. The targets guide the choice of sides.
+
+These are finite Python checks. They rule out a single small relay at
+this pair, leaving other pairs and marks available. The [Lean theorem
+on four demands](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortRegionFour.lean)
+concerns four prescribed boundaries, a different quantity from the
+number of surviving cells.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
