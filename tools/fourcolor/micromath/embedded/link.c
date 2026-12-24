@@ -77,7 +77,9 @@ int main(int argc,char **argv) {
        of the same leaves, even when some leaves follow by substitution. */
     int begin=4;
     uint64_t slots=(uint64_t)argc-4;
-    if(argc>=8 && !strcmp(argv[4],"--reserve")) {
+    if(!strcmp(argv[4],"--reserve")) {
+        /* One producer suffices when every other leaf is a substitution. */
+        check(argc>=7);
         char *end=NULL;
         slots=strtoull(argv[5],&end,10);
         begin=6;

@@ -2094,6 +2094,62 @@ requiring three exchanges are intermediate fields. Allowing both
 fields to move changes the question. This test generates no
 Micromath certificate.
 
+### Pairing four ends in the same components
+
+```sh
+python3 -B phase_chord.py
+python3 -B phase_pairs.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[The graph replay](phase_chord.py) opens one more zero by a
+simple circuit, then tries each nonzero direction on the new
+field. It tests all three pairings and applies the walks to the
+same edge assignment, checking all incidences afterwards.
+On the locked 52-vertex example the switch uses a circuit of
+length 22 and two crossed walks. On the pivot and five-switch
+examples the selected circuits have lengths 8 and 16. In the
+last example the unique working simple return uses the repeated
+arm colour. Limiting the first direction to the two original
+perfect matchings would miss it.
+
+The six starts up to renaming in the locked class have 0, 1, 2,
+3, 3 and 3 successful choices of chord, simple return and second
+direction, in increasing order. The zero case has port word
+`1 1 3 3` and an ordinary switch takes it to a successful start.
+This is a program check. It rules out using one simple return with
+no preparation on every intermediate field. It leaves the equal-arm selection
+problem open.
+
+[The Boolean challenge](phase_pairs.py) uses four two-bit labels.
+Only the components meeting an endpoint need names. Every
+component has even multiplicity exactly when one of the three
+pairings joins equal labels in both pairs. Check this equation
+on the input and after each of the three possible arrangements
+of two optional links. Joining two components changes all their
+occurrences. Readback tests the 1,024 binary inputs against the
+transitive closure of the link relation. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-a-second-gap-helps)
+proves which walks are available and how their changes combine.
+
+| Proof of the four equations | Instructions | Bytes | Zstandard bytes | Median check |
+|---|---:|---:|---:|---:|
+| Separate producers | 251,849 | 2,469,819 | 1,449,755 | 12.88 ms |
+| One proof and three substitutions | 62,516 | 599,714 | 469,569 | 3.81 ms |
+
+The two streams use one identical challenge, four reserved slots
+and `zstd -3 -T1`. Times include startup over five warm checks.
+The shared join costs 836 instructions. Sharing saves 75.18% of
+the instructions and 67.61% of compressed bytes for this statement.
+Dedukti rejects duplication at the first join. The stock and
+independent checkers reject a target dropping the third pairing
+and a proof with a wrong projection. The full proof stream is
+unchanged.
+
+```text
+challenge  fa3336adde0e2bb03e7f5d0de310cdf0a359aaafe91030f182098d6637deb876
+direct     3cd779d3a4ed666f1c72fcdaf665b04a95995d7e237e18e2aa13ee22a40c0233
+shared     ba2f4f8b4b219b31397ddec3fdd4d286bd246daadaeddb7080b40ec85e1a02ae
+```
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

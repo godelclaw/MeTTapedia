@@ -15,6 +15,7 @@ import MettapediaFourColor.LocalPortRingNative
 import MettapediaFourColor.LocalPortRingBundle
 import MettapediaFourColor.LocalPortPushReturn
 import MettapediaFourColor.LocalPortPushSplice
+import MettapediaFourColor.LocalPortPhaseReturn
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -493,6 +494,22 @@ run_cmd do
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
      ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored]
+
+open Port.Dual.Moment in
+run_cmd do
+  checkRepairRoots "Joint routing and the second zero"
+    [``Phase.decrease, ``Phase.intact, ``Phase.sweep, ``Phase.restore,
+     ``Phase.obstruction, ``Phase.gain,
+     ``Phase.route_bits, ``Phase.route_iff,
+     ``Phase.completion, ``Phase.repair_iff, ``Phase.joint_gain, ``Phase.one_iff,
+     ``Phase.two_iff, ``Phase.route_holes, ``Phase.colour, ``Phase.open_two,
+     ``Phase.Two.close_iff, ``Phase.chord, ``Phase.chord_gain, ``ReturnMap.Chord.opened, ``ReturnMap.Chord.separated,
+     ``ReturnMap.Chord.crossed, ``ReturnMap.Chord.joint, ``ReturnMap.Chord.repaired]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

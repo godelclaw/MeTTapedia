@@ -2342,6 +2342,82 @@ distances before splicing on this one orbit. The geometric question
 is whether some such cut and pair of fields must exist across
 the supplied contacts of every remaining map.
 
+### When a second gap helps
+
+Imagine two railway loops and one broken link between them.
+Sending a signal round either loop cannot repair that link.
+Make a second break between the same loops. Now each loop has
+two ends to join. The two signals together repair both breaks.
+
+On a cubic graph, give the edges values in the Klein four group
+and require the three values at each vertex to sum to zero.
+A zero is a gap. With no gaps the three incident values are
+distinct, giving a Tait colouring.
+
+Here is a test for any number of gaps. Choose a nonzero value
+`b`. Mark the two ends of each gap, with multiplicity. On the
+graph of edges carrying either nonzero value other than `b`,
+each connected component must have an even number of marks.
+This is necessary and sufficient for filling all gaps with `b`
+and adding `b` only along those allowed edges.
+
+* Necessity follows by summing changes on one component.
+  Every allowed edge is counted twice.
+* For sufficiency, choose a vertex in each component and send
+  each mark to that vertex along a path. Add the signals on
+  shared edges before changing colours. Repeated traversals
+  cancel in pairs. The even total cancels at each chosen vertex,
+  and changing either allowed value gives the other one.
+
+[Routing](../MettapediaFourColor/LocalPortPhaseFlow.lean) and
+[gap filling](../MettapediaFourColor/LocalPortPhaseThread.lean)
+prove this for arbitrary finite cubic graphs in the stated
+geometry domain. There is also a [face version](../MettapediaFourColor/LocalPortPhaseCompare.lean).
+Fix the first bit of each face colour. Mark each edge where both
+bits agree. Second-bit comparisons must change on those edges.
+Additional changes are permitted only on a chosen subgraph of
+the edges across which the first bit differs. The same test is
+exact, and integration on the sphere gives one assignment of
+colours to all faces. A [bridge argument](../MettapediaFourColor/LocalPortPhaseForest.lean)
+suffices when each remaining conflict is individually reversible.
+
+**How to make a useful second gap.** Take an edge of value `a`
+whose endpoints are joined by a path of the other two nonzero
+values. Add `a` around that circuit. The first gap remains and
+the chosen edge becomes a second gap. Recompute the components
+for `b` on this new field. For gaps `xy` and `uv`, exactly three
+pairings need consideration.
+
+```text
+x--y   u--v          x--u   y--v          x--v   y--u
+```
+
+Each line means connectedness by an allowed path. One pairing
+suffices. [The equivalence](../MettapediaFourColor/LocalPortPhasePairs.lean)
+and [the resulting gain](../MettapediaFourColor/LocalPortPhaseChord.lean)
+require no bound on path length.
+
+On the [locked sphere](../MettapediaFourColor/LocalPortPhaseReturn.lean)
+the original gap is 1--3. Open 9--10 by a circuit of length 22.
+The resulting components separate 1 from 3 and 9 from 10.
+The following two walks repair both gaps together.
+
+```text
+1 -- 6 -- 14 -- 16 -- 37 -- 34 -- 35 -- 32 -- 31 -- 26 -- 20 -- 9
+3 -- 4 -- 2 -- 10
+```
+
+Lean checks these walks, the separation and the complete colouring.
+The four-port lock for ordinary switches remains valid. The new
+move deliberately passes through a field with two zeros.
+
+**Open supply problem.** A fixed opening can resist all simple
+single-chord attempts. The [finite replay](../../../tools/fourcolor/micromath/embedded/phase_chord.py)
+finds such an intermediate state on this same sphere. One prior
+ordinary switch repairs that failure. No general theorem yet forces
+a useful circuit, a prior switch or a balanced collection of gaps
+at one of the supplied contacts. The classical proof is unchanged.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

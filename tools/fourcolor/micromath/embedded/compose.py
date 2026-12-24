@@ -139,11 +139,14 @@ def link(bridge, dk, folder, orders, root, *, derived=None):
         print(f"thm delivered : {claim((TRUE, root, 0, 1))} := {names[root]}.", file=f)
     for name in ("MmEquality", "Challenge", "Solution"):
         subprocess.run([dk, "check", "-e", name + ".dk"], cwd=case, check=True)
-    broken = source.read_text().replace(
-        "Challenge.h3 Challenge.h4 both", "Challenge.h3 Challenge.h3 both"
-    )
-    if broken == source.read_text():
+    # The first join may use a transported theorem, even with just one producer.
+    if not definitions:
         raise ValueError("missing first join")
+    _, _, left, right = definitions[0]
+    pair = f"{names[left]} {names[right]} both"
+    broken = source.read_text().replace(pair, f"{names[left]} {names[left]} both", 1)
+    if broken == source.read_text():
+        raise ValueError("missing distinct branches in first join")
     (case / "Broken.dk").write_text(broken)
     check = subprocess.run([dk, "check", "Broken.dk"], cwd=case, capture_output=True)
     if not check.returncode:
