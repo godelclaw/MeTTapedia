@@ -2205,6 +2205,50 @@ counts all displaced ends, regardless of how many circuits were
 exchanged. The Python script checks the two graphs. The Micromath
 law checks the Boolean pairing identity given component labels.
 
+## Odd faces as four endpoints
+
+```sh
+python3 -B phase_region.py
+```
+
+[The replay](phase_region.py) uses the 52-vertex locked opening and the
+54-vertex example with no two-direction repair using at most one new
+gap. Both marks lie between pentagons. For each of the 2,595 and 3,901
+perfect matchings respectively it compares the parity of complementary
+loops with the parity of odd faces in each region. It checks the starting
+domain twice. A split start has a second perfect matching meeting the
+first only at the mark and an odd complementary loop. Equivalently here,
+there are exactly two odd loops and the mark has one end on each.
+
+For each start, vary the new matching over all those avoiding the mark.
+Group faces across old matching edges and separately across new ones.
+In the table of intersections, retain one entry per cell with an odd
+number of odd faces. The columns must all have even multiplicity.
+[The Lean law](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortRegionGrid.lean)
+works for arbitrary tables. The four-entry test uses the same three
+pairings as [the Micromath equations](phase_pairs.py). The map search,
+minimality checks and concrete colourings here are Python checks.
+
+| Fixed opening | Split starts | Need four entries | Need four on minimal sides | Pairs with both starts split | Such pairs needing four on minimal sides |
+|---|---:|---:|---:|---:|---:|
+| 52 vertices | 83 | 0 | 6 | 45 | 0 |
+| 54 vertices | 201 | 4 | 22 | 117 | 5 |
+
+Every other minimum in these columns is two. Minimality is by inclusion
+among **all** legal sides containing one chosen incident face and
+excluding the other. Either orientation is allowed. A pair allows
+either matching as the first one. Dropping minimality permits two entries
+for all 162 pairs. On minimal sides the five exceptional pairs can each
+use the two incident pentagons to connect the two odd rows through a
+third row. With the first matching fixed, two starts require other faces
+in that row for a four-entry repair on a minimal side.
+
+If the groups are formed using only edges retained in both matchings,
+43 fixed starts require six odd groups even without minimality. The
+difference matters because two faces may still be together in both
+partitions after the route between them changes. The counts concern
+these two marked spheres only. No universal bound follows.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -18,6 +18,7 @@ import MettapediaFourColor.LocalPortPushSplice
 import MettapediaFourColor.LocalPortPhaseReturn
 import MettapediaFourColor.LocalPortPhaseParity
 import MettapediaFourColor.LocalPortPhasePorts
+import MettapediaFourColor.LocalPortRegionSupport
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -532,6 +533,21 @@ run_cmd do
     [``Phase.Alternates.full, ``Phase.rejoin, ``Phase.Alternates.ready,
      ``Phase.Alternates.joined, ``Phase.Alternates.gain, ``Phase.Alternates.trace,
      ``Phase.endpoints, ``Phase.common_iff, ``Phase.Alternates.test, ``Phase.Alternates.progress]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Reconnect odd faces by the parities of region intersections"
+    [``Region.total, ``Region.corner_sum, ``Region.jump, ``Region.carry, ``Region.poles,
+     ``Region.test_iff, ``Region.clean_iff, ``Region.position, ``Region.connection,
+     ``Region.legal_iff, ``Region.reach, ``Region.Legal.gain, ``Region.pack, ``Region.rows,
+     ``Region.parity, ``Region.two, ``Region.four, ``Region.relay, ``Region.Opens.minimize,
+     ``Region.starts, ``Region.supplied, ``Region.Keeps.legal, ``Region.Legal.keep,
+     ``Region.Small.forced]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

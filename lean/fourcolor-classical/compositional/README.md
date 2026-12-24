@@ -2533,6 +2533,80 @@ checks the paths and the full colouring. These particular circuits
 show the benefit of a joint choice. Other single circuits also
 succeed on both maps.
 
+### Following odd faces through a change of matching
+
+On a cubic sphere with a perfect matching, join faces across the matching
+edges. Include isolated faces. Call the resulting components regions.
+
+**Parity rule.** A second disjoint perfect matching exists exactly when
+every region has evenly many odd faces. Face length here counts darts.
+To see the rule, remove the first matching. The remaining loops are
+disjoint. Each separates the sphere into two sides. The boundary length
+of any region has the parity of the sum of its face lengths, since
+internal edges count twice. In the other direction, sum over all
+regions on one side of a loop. The other boundary loops cancel in pairs,
+leaving that loop's length. Even loops can be coloured alternately.
+
+[Lean](../MettapediaFourColor/LocalPortRegionPoles.lean) implements the
+separation step by integrating a flow supported on the loop.
+When two matchings meet at a single edge, there is a further shortcut.
+In the two incident dual triangles look at the corners opposite the
+shared edge. These two corners name exactly the odd regions, cancelling
+if they lie in the same one. Indeed, label any region by one and all
+others by zero. The change across a complementary loop edge is the same
+at both ends. Pair vertices using the second matching. Away from the
+shared edge the changes cancel. At the two remaining vertices the common
+side cancels and the two opposite corners remain.
+[The exact test](../MettapediaFourColor/LocalPortRegionCharge.lean)
+also covers coincidence of the two regions.
+
+**Which switches are available?** Choose a set of faces. In each dual
+triangle the marked side corresponds to the matching edge. Whenever its
+two ends have the same membership, the third corner must agree. Exactly
+then toggling the boundary gives another perfect matching. Every perfect
+matching occurs this way by integrating the difference of the two
+matchings. See [the triangle rule](../MettapediaFourColor/LocalPortRegionCut.lean)
+and [its converse construction](../MettapediaFourColor/LocalPortRegionReach.lean).
+
+The residual hypothesis supplies matchings meeting on any prescribed
+edge. Choose a neighbour of the opening at one endpoint and use a
+matching containing that neighbour edge. It necessarily avoids the
+opening. Its difference with the original matching therefore separates
+the two incident faces. Orient the cut either way and minimize the
+selected set by inclusion **before testing parity**. See
+[existence](../MettapediaFourColor/LocalPortRegionRoot.lean).
+
+There is a useful restriction on such a minimal side. Keep any choice of
+edges outside the original matching which do not cross the cut and touch
+every vertex. Such a choice exists. In each dual triangle a kept edge
+joins the third corner to one end of the marked side. Any union of
+components joined across kept edges therefore satisfies the triangle
+rule. Taking just the component of the chosen incident face must give
+the entire selected side by minimality. [This holds for every choice of
+kept edges](../MettapediaFourColor/LocalPortRegionSupport.lean).
+
+**Which switches succeed?** Write an odd face in the row of its old
+region and the column of its new region. Cancel two entries in the same
+cell. Their old and new connecting paths may be entirely different.
+The two odd rows are known before switching. Every column must be even
+afterwards. Two examples of success are
+
+```text
+                  new region               new regions
+                      A                      A   B
+first odd row         x                      x   .
+old even row          .                      x   x
+second odd row        x                      .   x
+```
+
+[The intersection law](../MettapediaFourColor/LocalPortRegionGrid.lean)
+holds for any number of rows and columns. With four entries the same
+[three possible pairings](../MettapediaFourColor/LocalPortRegionRelay.lean)
+used for two gaps decide success and give strict progress. The
+[example replay](../../../tools/fourcolor/micromath/embedded/phase_region.py)
+tests both arrangements. The remaining geometric question is why some
+available exchange at some supplied contact must succeed.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
