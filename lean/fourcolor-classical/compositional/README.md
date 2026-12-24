@@ -1837,6 +1837,98 @@ The word counts summarize the initial equality patterns and are
 separate from the proof of coverage. One request may move several
 components. Universal selection from the remaining hubs is open.
 
+### When adjacent hubs compete for the same fives
+
+In the dual of a reference minimal counterexample, call a vertex
+**high** if its degree is at least seven. The score counts each
+non-five on its rim twice and adds the fees above. Two high vertices
+of score eight can be adjacent only if they form an isolated edge
+in the graph of high vertices.
+
+**The tight rim.** Write d for the degree, h for the number of high
+neighbours, o for the number of non-fives and F for the fees. Give
+one unit to each non-five, one to each position next to a six for
+each such six, and the fee to its own position. Every position gets
+at least one unit, hence
+
+    d + 2h ≤ 3o + F = score + o.
+
+At score eight with h ≥ 2, this forces h = 2 and o = 3 or 4.
+If o = 4, there are no fees, so neither high neighbour can be next
+to a five. Each is next to at least one six. That wastes at least
+two units, although at most one is spare. Thus o = 3, d = 7 and
+every position gets exactly one. The unique six has an unpaid five
+on each side. The next position out on either side cannot be high
+or six, so both are fives. This [determines the order](../MettapediaFourColor/LocalPortTwoHot.lean).
+
+    6  5  5  H  H  5  5
+
+The same argument excludes three high neighbours at score nine.
+They would force d = 7, o = 4 and equality, again leaving room
+for only two high neighbours.
+
+**Use both sides of an edge.** Suppose adjacent high vertices x
+and y both score eight and x has a second high neighbour. The
+order above puts x and y in a triangle with that neighbour. Thus
+y also has the same tight order. The other triangle on xy has a
+five p at its tip. Its neighbours in order are
+
+    y  x  a  t  b
+
+Here a and b are the unpaid fives from the two tight rims. The
+only high neighbour of a is x and the only one of b is y.
+The vertex t cannot see x or y because the rim has no chords.
+It cannot be high because it touches a. If t has degree five,
+its two neighbours beyond b, p, a each touch a or b. That leaves
+no place for the high neighbour required at every five.
+If t has degree six, the consecutive fives b, p, a give the
+[opposite-spoke repair](../MettapediaFourColor/LocalPortMomentApply.lean).
+The [collision proof](../MettapediaFourColor/LocalPortWingCollision.lean)
+uses the actual common faces.
+
+**A balanced transfer.** Every high vertex with the tight order
+requests one third of a point from each high neighbour. A payer y
+scores at least nine. One high neighbour of y, the third vertex of
+the triangle, cannot request anything. The five on the other side
+pays a fee. Thus m requests at y imply m < h and score ≥ 2h + 1.
+At score nine we also have h ≤ 2. Hence every payer retains at
+least 26/3 points. Each recipient reaches 26/3. Only a score-eight
+vertex with at most one high neighbour can remain below that level.
+Call these vertices exposed.
+
+Write N for the number of high vertices, E for the exposed ones,
+M for those scoring at most eleven before transfers, and X for
+payers initially scoring twelve or thirteen. The [sum of transfers](../MettapediaFourColor/LocalPortThirds.lean)
+is zero. A vertex in X loses at most four thirds more than its
+original surplus above twelve. A vertex scoring at least fourteen
+retains twelve. Counting the Euler deficit in thirds gives
+
+    72 ≤ 10N + 2E,       72 ≤ 10M + 2E + 4X.
+
+Thus [at least eight high vertices or an exposed hub](../MettapediaFourColor/LocalPortShareSupply.lean)
+are necessary. The first count concerns all high vertices. It does
+not supply eight vertices of score at most eleven.
+
+**A repair at an exposed seven.** Two runs of exactly two fives
+leave three other positions, at least two of which are sixes.
+Retain the remaining position. Depending on its location the six
+petals read 556556, its reverse, or [556655](../MettapediaFourColor/LocalPortArcCentral.lean).
+For the last order use the same short boundary `A.AB.B.BA.` and
+put the bracketed petals of 55[665]5 in B. Up to renaming colours,
+38 of 41 words fill directly. The finite check has three exceptions.
+
+| Word | First difference | Turn after slot | Maximum requests |
+|---|---:|---:|---:|
+| 0102020201 | 3 | 0 | 4 |
+| 0102321203 | 1 | 8 | 1 |
+| 0102323201 | 3 | 1 | 1 |
+
+The Lean proof checks the fillings and the replies to each request.
+[The choice of arc](../MettapediaFourColor/LocalPortTwoGaps.lean)
+uses only the degrees. The smaller planar quotient and the common
+colouring come from the retained-petal construction. Other exposed
+rims and the case of many high vertices remain open.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

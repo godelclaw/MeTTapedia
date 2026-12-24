@@ -7,6 +7,7 @@ import MettapediaFourColor.LocalPortFiveHubs
 import MettapediaFourColor.LocalPortSixHubs
 import MettapediaFourColor.LocalPortEntryOrder
 import MettapediaFourColor.LocalPortBeltGain
+import MettapediaFourColor.LocalPortShareSupply
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -452,6 +453,16 @@ run_cmd do
 
 open Port.Wheel in
 run_cmd do
+  checkRepairRoots "Two gaps and one third per edge"
+    [``Arc.Seven.Run556655.span, ``Arc.Seven.Run556655.allowed, ``Arc.Seven.Run556655.solve,
+     ``Tile.separated_heat, ``Tile.two_hot, ``Tile.central_six, ``Budget.transfer_sum,
+     ``Budget.contact_bound, ``Budget.debit_bound, ``Budget.local_balance, ``Budget.count_shares]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Wheel in
+run_cmd do
   checkRepairRoots "Connected regions with a retained petal"
     [``Arc.inner, ``Arc.pin_at, ``Arc.lift_pins, ``Arc.start, ``Arc.reopen, ``Arc.mirror,
      ``Arc.name_edge, ``Arc.answers, ``Arc.request, ``Arc.Seven.Run555655.allowed,
@@ -633,6 +644,18 @@ run_cmd do
   let eight := orders ++ gap ++ [``Port.Wheel.tight_open, ``Port.Wheel.score_bound,
     ``Port.Wheel.Tile.read_seven, ``Port.Wheel.Tile.exact_help, ``Port.Wheel.Tile.sole_high]
   let checks :=
+    [(``Port.Wheel.two_gaps,retained ++
+      [``Port.Wheel.open_rule, ``Port.Wheel.Arc.Seven.Run556655.solve,
+       ``Port.Wheel.Arc.Seven.Run556556.solve, ``Port.Wheel.Arc.Seven.Run655655.solve]),
+     (``Port.Wheel.single_edge,
+      [``Port.Wheel.eight_wing, ``Port.Wheel.Tile.two_hot, ``Port.Wheel.Tile.central_six,
+       ``Port.Dual.Moment.Triangle.three, ``Port.Dual.Moment.Native.supply,
+       ``Port.Wheel.high_neighbour]),
+     (``Port.Wheel.eight_or_exposed,eight ++
+      [``Port.Wheel.two_gaps, ``Port.Wheel.exposed_rim, ``Port.Wheel.share_count,
+       ``Port.Wheel.payer, ``Port.Wheel.single_edge, ``Port.Wheel.few_contacts,
+       ``Port.Wheel.Budget.transfer_sum, ``Port.Wheel.Budget.local_balance,
+       ``Port.Wheel.Budget.count_shares, ``Port.Wheel.Budget.total_score])] ++
     [(``Port.Wheel.entry_order,gates ++ path ++
       [``Port.Wheel.entry_count, ``Port.Wheel.entry_passage, ``Port.Dual.Moment.Native.order,
        ``Port.Dual.Moment.Native.supply, ``Port.Dual.Moment.Triple.order_or_source,
