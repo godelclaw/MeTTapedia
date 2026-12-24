@@ -16,6 +16,7 @@ import MettapediaFourColor.LocalPortRingBundle
 import MettapediaFourColor.LocalPortPushReturn
 import MettapediaFourColor.LocalPortPushSplice
 import MettapediaFourColor.LocalPortPhaseReturn
+import MettapediaFourColor.LocalPortPhaseParity
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -510,6 +511,19 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
      ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
      ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange]
+
+open Port.Dual.Moment in
+run_cmd do
+  checkRepairRoots "Exact cost of two successive changes of direction"
+    [``Phase.layer_edges, ``Phase.intermediate, ``Phase.project, ``Phase.Sound.full,
+     ``Phase.Sound.ready, ``Phase.build, ``Phase.realise_iff, ``Phase.fits_iff,
+     ``Phase.Ready.use, ``Phase.Fits.gain, ``Phase.balance_order, ``Phase.even_complement,
+     ``Phase.fit_components]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

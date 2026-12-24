@@ -2150,6 +2150,39 @@ direct     3cd779d3a4ed666f1c72fcdaf665b04a95995d7e237e18e2aa13ee22a40c0233
 shared     ba2f4f8b4b219b31397ddec3fdd4d286bd246daadaeddb7080b40ec85e1a02ae
 ```
 
+## Exactly two changes of direction
+
+```sh
+python3 -B phase_overlap.py
+```
+
+[The replay](phase_overlap.py) fixes a 54-vertex cubic sphere with
+a gap at 28--34 between two pentagons. It checks the embedding,
+short cyclic cuts and two actual perfect matchings giving the start.
+Each round may toggle any union of cycles by one nonzero value.
+
+The first check enumerates first moves creating at most one new
+gap. Once the changes on zero and `a` edges are fixed, paths on the
+other two colours pair their odd ends. Any further freedom is an
+independent flip of a whole remaining circuit. The 416 first choices
+include movement of the old gap. Neither possible second direction
+passes the component test for any of them.
+
+The second check uses the [Lean overlap criterion](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPhaseExact.lean).
+Among 3,901 perfect matchings it counts each once at its cheapest
+first direction. A match passes if its complement has only even cycles.
+
+| New gaps | Failing | Passing with old gap kept | Passing with old gap filled |
+|---|---:|---:|---:|
+| 0 | 7 | 0 | 0 |
+| 1 | 60 | 0 | 0 |
+| 2 | 88 | 14 | 17 |
+
+Both positive cases reconstruct the intermediate and final fields and
+check the changes edge by edge. Ordinary four-port distance is four.
+These are finite Python checks. The general cost equivalence is proved
+in Lean. No Micromath certificate size is attributed to this replay.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -2418,6 +2418,59 @@ ordinary switch repairs that failure. No general theorem yet forces
 a useful circuit, a prior switch or a balanced collection of gaps
 at one of the supplied contacts. The classical proof is unchanged.
 
+### What two rounds can accomplish
+
+In each round choose a nonzero Klein value and add it on any
+even subgraph. In a cubic graph this allows a whole collection of
+disjoint cycles anywhere. The second round may use different cycles
+and a different value. Fix the two distinct directions `a,b`.
+The initial field `f` must sum to zero around every vertex. Some
+edges can already be gaps.
+
+**Exact rule.** Pick a perfect matching `M`. Erase it temporarily
+and check that every remaining cycle has even length. If so, one
+can finish in the two rounds. The intermediate gaps are exactly
+
+* the old gaps belonging to `M`, and
+* the edges of `M` that previously carried `a`.
+
+Every successful pair of rounds arises this way as far as the
+gap set is concerned. In particular, a restriction on where new
+gaps can occur becomes a restriction on the overlap of `M` with
+the old `a` edges.
+
+**Proof by hand.** Write every edge value as two bits in the basis
+`a,b`. In a finished colouring the edges coloured `b` form a
+perfect matching. Outside it, the two other colours alternate.
+After round one the first bit must already be the final one,
+zero exactly on this matching. The second bit is still the old
+one, zero exactly where the old value was zero or `a`. This
+proves necessity.
+
+Conversely, use the alternating colouring outside the chosen
+matching, putting `b` on the matching. Replace the first bit of
+the old field by its final value, then do the same for the second
+bit. Each change has even incidence at every vertex because the
+old and final fields both sum to zero there. This is a legal pair
+of rounds and gives precisely the gaps above.
+
+Lean proves [the construction](../MettapediaFourColor/LocalPortPhaseLayer.lean),
+[exact gap sets and permitted regions](../MettapediaFourColor/LocalPortPhaseExact.lean)
+and [the component test](../MettapediaFourColor/LocalPortPhaseParity.lean).
+The test preserves complete edge assignments. Without an overlap
+restriction, finding such a matching is equivalent to finding a Tait
+colouring. The missing step is a geometric way to select it.
+
+**Why one additional gap can fail.** On a
+[54-vertex example](../../../tools/fourcolor/micromath/embedded/phase_overlap.py)
+all 67 perfect matchings costing zero or one new gap for some
+first direction leave an odd cycle. At cost two, 31 matchings pass.
+One repair keeps the gap 28--34 and opens 3--4 and 19--26.
+Another fills 28--34 immediately and opens 6--8 and 7--12.
+The same initial field admits an ordinary four-port repair in
+four exchanges. The lower bound concerns two rounds from this
+particular start. The counts and the example are program checks.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
