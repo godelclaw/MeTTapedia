@@ -2378,6 +2378,61 @@ specified exterior choice while moving to the other occupied rim edge.
 These are finite Python checks. They do not prove a universal distance
 bound or a universal escape theorem.
 
+## One choice per region
+
+```sh
+python3 -B phase_banks.py
+python3 -B phase_requests.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"
+```
+
+[Lean proves the geometric criterion](../../../../lean/fourcolor-classical/compositional/README.md#when-can-all-the-useful-choices-coexist).
+On a path of faces, all requests in the same region must use
+the same flip. A region can receive requests for zero, one,
+neither or both. To join two pieces, keep the union of their
+requests. A shared bit exists exactly when each part is consistent
+and neither part requests the opposite of a request in the other.
+Choose zero unless one is requested.
+
+[The Micromath proof](phase_requests.py) applies this rule to ten
+successive pieces in one region. Each input pair records by a zero
+bit the presence of the corresponding request. At each of the nine
+joins the test is equivalent to the chosen bit serving both pieces.
+The shared proof substitutes **expressions** for the accumulated
+requests in the first theorem. This is more general than renaming
+the inputs. Readback tests all 1,048,576 assignments to the twenty
+bits. Both checkers reject the weakened mixed test and a damaged
+projection.
+
+| Same Boolean challenge | Instructions | Bytes | Zstandard bytes | Median of five checks |
+| --- | ---: | ---: | ---: | ---: |
+| Nine separate proofs | 99,631 | 947,303 | 252,433 | 5.52 ms |
+| One proof and eight substitutions | 11,786 | 111,241 | 77,268 | 1.54 ms |
+
+Both checkers accepted both streams for challenge
+`34607a138c08be7ececebb84a8357d1577724514cc2adf20f3a63f8578ccee5b`.
+Savings were 88.17% of instructions and 69.39% of compressed bytes
+for this challenge. The [complete proof](../full/) is unchanged.
+
+[The graph replay](phase_banks.py) constructs every partner of four
+specified openings by face flips and independently by matching the
+remaining vertices. It checks equality of the complete witness sets
+and reconstructs a disjoint matching on success. An open path can
+use any edge omitted by at least one partner.
+
+| Cubic vertices | Mark | Facial spares | Open path | Ready partners |
+| ---: | --- | --- | --- | ---: |
+| 52 | 3, 11 | yes | yes | 1 of 2 |
+| 62 | 47, 59 | yes | yes | 2 of 4 |
+| 62 | 3, 4 | yes | no | 0 of 4 |
+| 52 | 19, 22 | no | yes | 0 of 2 |
+
+In the last example the proposed dual path is
+`14 18 19 27 21 17`. Faces 27 and 21 use the same free region.
+Each can be zero, but their bits must be opposite. Likewise the
+primal path `19 27 43 45 47 49 50 44 22` is available only in the
+union. Neither partner finishes at this opening. Other openings and
+further exchanges remain available. These are finite Python checks.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

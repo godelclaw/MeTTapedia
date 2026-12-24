@@ -2824,6 +2824,107 @@ The open question is whether a closed collection of failed states
 can withstand **all** the available choices. The classical proof
 and its configuration counts are unchanged.
 
+### When can all the useful choices coexist?
+
+Let F be a perfect matching of the cubic sphere. A partner N is a
+perfect matching with just one common edge d, the mark. A matching
+is ready when it has a disjoint perfect matching. The two disjoint
+matchings and the edges left over give the three edge colours.
+
+**Keeping every continuation.** Suppose F leaves the marked ends on
+different circuits. On each of these two odd circuits the partner is
+forced by alternation from the mark. On every other circuit it can
+choose either phase. Call those other circuits spare. Moving to a
+different possible mark of F and copying all spare phases gives a
+[bijection of complete partners](../MettapediaFourColor/LocalPortRegionBalance.lean).
+On a pentagon this holds separately for each choice at the protected
+exterior vertex. Include the partners that finish immediately.
+
+There is a useful consequence for a proposed perpetual failure. Take
+a finite set of unfinished ordered states closed under **all** allowed
+choices, with no successful continuation omitted. Copying all phases
+is injective on the set, hence [a permutation](../MettapediaFourColor/LocalPortRegionSaturation.lean).
+Any other predecessor of a member has the same options as its
+predecessor under this permutation. Its own copying step must therefore
+land inside the set. Injectivity places that predecessor inside too.
+Consequently [success propagates in both directions](../MettapediaFourColor/LocalPortRegionBoundary.lean)
+along every legal transition, although a single transition need not
+have a legal inverse. The successful walk itself goes forward.
+
+**A route with shared choices.** Fix any partner N at d. Give the
+faces a bit, equal across edges of N and opposite across all other
+edges. This is possible on the sphere because every cubic vertex has
+two other edges. Normalize the two faces at d to one. The third face
+at each end, called a tip, has bit zero. Group faces into regions
+by crossing only edges of F.
+
+* Two partners differ by a constant flip on each region. Regions
+  containing either tip or a face at d are pinned. Conversely every
+  selection of flips on the other regions gives a
+  [complete partner](../MettapediaFourColor/LocalPortRegionRepaint.lean).
+* A ready partner exists at this mark exactly when there is a dual
+  path between the tips that can be made entirely zero. Each visited
+  face requests its original bit as the flip of its region. Requests
+  in one region must agree and a pinned region must keep its bit.
+  This [path criterion](../MettapediaFourColor/LocalPortRegionRoute.lean)
+  allows arbitrarily many visits to the same region.
+
+**The geometric test.** Say a spare circuit is facial when the corners
+opposite F at consecutive vertices on it name the same face. A single
+partner realizes every individually possible zero face **if and only
+if every spare circuit is facial**. Here is a proof.
+
+1. Such a largest zero set exists exactly when every unpinned region
+   is a single face. Indeed, each unpinned face can individually be
+   zero. Two neighbouring faces joined across an F edge in that region
+   must have opposite bits, so they cannot both be zero. For singleton
+   regions just flip the ones.
+2. Suppose all spares are facial. Label the faces of one unpinned
+   region by one and all others by zero. The two labels next to each
+   matching edge agree. At each vertex record this common label.
+   Across a complementary edge the jump of the face labels is the
+   recorded bit plus the opposite corner bit, modulo two. It is
+   constant around the circuit. On each marked circuit the jump is
+   zero, since all faces at a marked end are pinned. Thus the recorded
+   bits agree along that circuit. They also agree on a spare circuit
+   by the common corner condition. They agree across F by definition.
+   Connectivity [forces them all to be zero](../MettapediaFourColor/LocalPortRegionFacial.lean).
+   No matching edge touches the chosen region.
+3. Conversely, each spare edge can be taken or omitted, so one of
+   its incident faces must be unpinned. If unpinned regions are
+   singletons that face touches no F edge. It is therefore the
+   [opposite corner at both ends](../MettapediaFourColor/LocalPortRegionSpares.lean).
+
+This gives an [ordinary path test from one pair](../MettapediaFourColor/LocalPortRegionOpen.lean).
+Keep the edges outside N and open every edge incident to a spare
+circuit of F. With facial spares, the marked ends are connected in
+this graph exactly when **some one complete partner** finishes.
+For the nontrivial direction choose the partner with the largest
+zero set. Label its zero component at the first tip. Any extra edge
+that this partner takes but another spares has two zero sides and
+two opposite corners of bit one. It preserves the jump of the
+component label, just as every omitted edge does. A path between
+the marked ends then forces the tips into the same zero component.
+
+There is also a short [two-pentagon exit](../MettapediaFourColor/LocalPortRegionFork.lean)
+that needs no facial assumption on spares. On the rim i j k l m
+take the two possible marks ij and kl of the unfinished F. Suppose
+the exterior neighbours of i and m have a common neighbour x. If
+the exterior neighbour of m is off the i-circuit, it lies on a
+spare circuit. Its spoke belongs to F. The edge from the exterior
+neighbour of i to x also belongs to F, since otherwise the i-circuit
+would reach the far end of that spoke. Choose the partner at kl
+that spares the edge from x to the exterior neighbour of m. This
+joins the ends and finishes. Thus in the residual geometry that
+spoke must return to the i-circuit and its outside choice is forced
+across the change of mark.
+
+The [replay and Boolean composition law](../../../tools/fourcolor/micromath/embedded/README.md#one-choice-per-region)
+include an example where two individually possible faces require
+opposite flips. Another example has facial spares but no open path.
+We still need a geometric argument supplying a successful mark or a
+different improvement somewhere on every residual map.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

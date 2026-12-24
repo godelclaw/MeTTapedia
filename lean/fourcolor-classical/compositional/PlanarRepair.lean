@@ -22,6 +22,7 @@ import MettapediaFourColor.LocalPortRegionSupport
 import MettapediaFourColor.LocalPortRegionFour
 import MettapediaFourColor.LocalPortRegionEntries
 import MettapediaFourColor.LocalPortRegionShield
+import MettapediaFourColor.LocalPortRegionFork
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -599,6 +600,27 @@ run_cmd do
      ``Region.Five.Run.lap, ``Region.Five.Run.window, ``Region.Five.Run.sparse,
      ``Region.Five.Run.nine, ``Region.Five.Run.shield, ``Region.Five.Run.four,
      ``Region.Five.supplied]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Recover all pentagon continuations and recognize facial spare circuits"
+    [``Region.Five.restore, ``Region.Five.transfer, ``Region.Five.balance,
+     ``Region.Five.equal_number, ``Region.Five.Follows.interchange, ``Region.Five.Follows.inject,
+     ``Region.Five.Closed.permutation, ``Region.Five.Closed.incoming, ``Region.Five.Closed.backward,
+     ``Region.Five.ready_iff, ``Region.Five.wins_iff, ``Region.Five.either_way,
+     ``Region.Five.Wins.actual, ``Region.Five.Wins.colour, ``Region.Five.Wins.improve,
+     ``Region.Five.at_exit, ``Region.Five.ends_iff, ``Region.Five.outer_exit,
+     ``Region.Five.fork, ``Region.Five.protected_fork, ``Region.Five.free_fork, ``Region.Five.locked_fork,
+     ``Region.Bank.sheet, ``Region.Bank.Sheet.difference, ``Region.Bank.Change.repaint,
+     ``Region.Bank.together, ``Region.Bank.route_iff, ``Region.Bank.largest_iff,
+     ``Region.Bank.Largest.finish, ``Region.Bank.pooled_iff, ``Region.Bank.Separate.simple,
+     ``Region.Bank.Facial.separate, ``Region.Bank.Separate.facial, ``Region.Bank.facial_iff,
+     ``Region.Bank.pooled_edge, ``Region.Bank.open_iff, ``Region.Bank.pentagon, ``Region.Bank.improve]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
