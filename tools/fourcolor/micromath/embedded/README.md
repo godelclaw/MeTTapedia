@@ -2501,6 +2501,29 @@ and the choice of a successful opening elsewhere remain open.
 A change of matching is a different operation from one switch of a
 two-colour component.
 
+### When the four circuit bounds hold with equality
+
+Run `python3 -B phase_nine.py` for a 52-vertex example. The edge 24–29
+lies between a pentagon and a hexagon. For the given pair F and H,
+the two odd circuits after deleting F have lengths 15 and 37, each
+with nine exits. After deleting H they have lengths 9 and 43, each
+with seven exits. The nine-vertex circuit has just one chord, 35–49.
+
+No single change from either matching reaches a ready matching.
+All nine partners of F and all seven partners of H still satisfy
+the circuit bounds, even allowing every possible mark. Thus the
+length-nine and seven-exit bounds are sharp for failure in **one
+change from both matchings**. This example does allow two changes.
+
+In fact choose 22–43 instead of 24–29 for the first change from F,
+obtaining M. At the mark 5–8, a partner N of M cuts off the five
+vertices 0, 1, 5, 6, 7. The pentagon is 5, 8, 18, 15, 7 in order.
+Keep M and replace N by the winning partner at 15–18. It preserves
+the edge 6–14 and blocks 5–7, so the detour
+`18 8 5 0 1 6 7 15` works. The [replay](phase_nine.py) verifies this
+path, the disjoint finishing matching, the cuts and the conserved
+fields. N explains the choice and costs no move in the route from F.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
