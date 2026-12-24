@@ -2140,6 +2140,69 @@ the higher price for receipts and the lower price for payments
 would break cancellation. A successful repair at one of the
 remaining vertices is still needed.
 
+### When all crossings stay inside
+
+A high hub has degree at least seven. Follow a six on its rim
+when both flanks are unpaid fives. Cross to the opposite high
+hub and repeat, allowing every possible continuation. There are
+two ways this can end.
+
+* At some reachable hub a six has a flank of degree at least
+  six, or a flank of degree five that touches another high hub.
+  This is a [boundary triangle](../MettapediaFourColor/LocalPortRingExit.lean).
+* Every such six at every reachable hub allows a crossing.
+  Then the whole sphere can be coloured using one smaller map.
+
+Here is the second argument. Every crossing can be read in
+reverse. The rule about an incoming request prevents a five
+beside that six from also sitting beside a five on the rim.
+It cannot sit beside another high either, since it is unpaid.
+So the rim [alternates](../MettapediaFourColor/LocalPortRingReturn.lean)
+between fives and sixes. At a six the two opposite hubs account
+for all its neighbours. At a five the two adjacent sixes
+account for both neighbours off the rim. Thus no edge leaves
+the union of these stars. By connectedness it
+[covers the sphere](../MettapediaFourColor/LocalPortRingSpread.lean).
+
+Reserve colour zero for all the sixes, which are independent.
+The high hubs are independent too. Each five touches just one
+hub, its anchor, and at most two other fives. Adjacent fives
+have distinct anchors. [Contract the spokes](../MettapediaFourColor/LocalPortRingHubs.lean)
+from every hub to its fives, all at once. The result is a
+planar quotient with strictly fewer darts. In one colouring
+of this smaller map each five reads the two bits at its anchor.
+The words at adjacent fives differ.
+
+Use the first bit to give each hub the name red or blue. Each
+five may use either of the other two nonzero colours. Why do
+these choices fit together around every ring?
+
+* A path fills greedily. On a cycle with unequal neighbouring
+  lists, start with a colour absent from the last list. Go
+  around the long way. The last vertex need only avoid the
+  previous colour, since its list already excludes the first.
+* If all lists agree, the first bits agree. The second bits
+  therefore differ across every edge. Use those bits to choose
+  between the two available colours.
+
+The [list proof](../MettapediaFourColor/LocalPortRingRigid.lean)
+uses the degree sum in a smallest failing subset and needs no
+enumeration of paths or cycles. The [palette](../MettapediaFourColor/LocalPortRingNames.lean)
+check in Lean is finite, with four words and sixteen ordered
+pairs. The argument works simultaneously for arbitrarily many
+rings sharing anchors. The smaller map supplies a single bit
+pair at each shared anchor.
+
+In a reference minimal counterexample the colouring alternative
+is impossible. Thus [every high hub touching a six reaches a
+boundary triangle](../MettapediaFourColor/LocalPortRingNative.lean).
+If it touches no six it has two nonadjacent high neighbours.
+In particular at least five hubs with d + h ≤ 11 satisfy this
+alternative. A route may have length zero and several routes
+may meet. Reaching a triangle still leaves the problem of
+repairing it. These geometric routes do not prescribe Kempe
+switches.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

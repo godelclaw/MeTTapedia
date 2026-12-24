@@ -11,6 +11,7 @@ import MettapediaFourColor.LocalPortShareSupply
 import MettapediaFourColor.LocalPortShortSupply
 import MettapediaFourColor.LocalPortTenDestinations
 import MettapediaFourColor.LocalPortCrossEleven
+import MettapediaFourColor.LocalPortRingNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -454,6 +455,18 @@ run_cmd do
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
+run_cmd do
+  checkRepairRoots "Colour all rings with one field of hub names"
+    [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
+     ``Port.Ring.Critical.agree, ``Port.Ring.fill, ``Port.Ring.palette, ``Port.Ring.restore,
+     ``Port.Ring.regions, ``Port.Ring.lift, ``Port.Ring.contract, ``Port.Ring.Circuit.alone,
+     ``Port.Ring.Circuit.rim, ``Port.Ring.Circuit.six_cover, ``Port.Ring.Circuit.cover,
+     ``Port.Ring.Circuit.spokes, ``Port.Ring.Circuit.colour, ``Port.Ring.route_or_circuit,
+     ``Port.Ring.route_or_colour, ``Port.Ring.Exit.boundary, ``Port.Ring.boundary_step]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
 open Port.Wheel in
 run_cmd do
   checkRepairRoots "A paired five forces a second six at the receiving hub"
@@ -710,7 +723,18 @@ run_cmd do
   let side := [``Port.Wheel.degree_net, ``Port.Wheel.single_side, ``Port.Wheel.tail_six,
     ``Port.Wheel.Budget.shared_capacity, ``Port.Wheel.Budget.side_capacity, ``Port.Wheel.Budget.arrival_slot,
     ``Port.Wheel.Budget.Across.mate, ``Port.Wheel.Budget.paid_bound]
+  let rings := [``Port.Ring.route_or_colour, ``Port.Ring.route_or_circuit,
+    ``Port.Ring.Exit.boundary, ``Port.Ring.Circuit.colour, ``Port.Ring.Circuit.spokes,
+    ``Port.Ring.Circuit.cover, ``Port.Ring.Circuit.six_cover, ``Port.Ring.Circuit.rim,
+    ``Port.Ring.Circuit.alone, ``Port.Ring.contract, ``Port.Ring.lift, ``Port.Ring.restore,
+    ``Port.Ring.palette, ``Port.Ring.fill, ``Port.Ring.Critical.agree, ``Port.Ring.even_sum,
+    ``Port.Region.family, ``Port.Region.Patch.complement, ``Port.Region.supply,
+    ``Port.Region.contract, ``Port.Wheel.single_side, ``Port.Wheel.routes_for_claims,
+    ``Port.Dual.Moment.Native.impossible]
   let checks :=
+    [(``Port.Wheel.reach_boundary,rings),
+     (``Port.Wheel.five_routes,rings ++ [``Port.Wheel.eleven_supply, ``Port.Wheel.crossing_or_fork,
+       ``Port.Wheel.reach_boundary, ``Port.Wheel.separated_neighbours])] ++
     [(``Port.Wheel.degree_total,both ++ side),
      (``Port.Wheel.eleven_supply,side ++ [``Port.Wheel.crossing_supply]),
      (``Port.Wheel.tail_six,tails),
