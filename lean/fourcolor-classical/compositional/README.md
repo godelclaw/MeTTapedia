@@ -2004,6 +2004,64 @@ degree at most ten. The argument uses full minimality to colour
 smaller maps. Selecting a successful exchange on an arbitrary
 residual sphere remains open.
 
+### Looking through a six
+
+Take a high hub y and a degree-six neighbour x. Suppose both
+triangles at the edge yx have third vertices of degree five. In a
+reference minimum, **x has another high neighbour**. Otherwise
+the neighbours of x read
+
+    y   5   a   b   c   5        a, b, c in {5,6}.
+
+[Eight cases](../MettapediaFourColor/LocalPortFlankedRule.lean)
+suffice, whatever the degree of y. Keep y when taking the smaller
+planar quotient. In the [longest case](../MettapediaFourColor/LocalPortFlankedLong.lean)
+keep its edge to the contracted region as well. After naming colours,
+the quotient gives a boundary of the form
+
+    0 1 2 a 2 b 2 c 2 d.
+
+Here the letters denote colours. The first three each avoid 2 and
+the last avoids both 0 and 2. That leaves 54 entries. Eleven explicit
+fillings handle 49 of them. Five need exchanges, two by reflection.
+Each request covers every possible return, and each continuation
+uses the resulting complete exterior colouring. The finite colour
+checks and the choice among eight degree patterns are part of the proof.
+
+**Why the exits are distinct.** Call a five unpaid if its fee at y
+is zero. Suppose the two fives at yx are unpaid. Neither can touch
+another high vertex. A second high neighbour z of x must lie
+opposite y in the cyclic list of six neighbours. A second common
+neighbour of y and z would create a four-cycle. Its diagonal must
+run to x and would make one of the unpaid fives touch z. Thus x
+is the only common neighbour. Two different such sixes lead to
+[different high vertices](../MettapediaFourColor/LocalPortAcross.lean).
+An edge between the destinations would require a common supporting
+neighbour of y, also impossible.
+
+**Count the exits.** Write d for the degree of y, h for its number of
+high neighbours, o for its number of non-fives and F for its total
+fees. At least d − o − F neighbours are unpaid fives. Each needs a
+six next to it on the rim. Count one more incidence for each of the
+D unpaid fives between two sixes. There are o − h sixes. Each
+supplies at most one incidence except when both sides are unpaid
+fives. Each such exception gives one distinct destination. Thus
+
+    d − o − F + D ≤ o − h + number of destinations
+    d + h + D ≤ score + number of destinations.
+
+This [bound](../MettapediaFourColor/LocalPortAcrossSupply.lean)
+works at arbitrary high degree. In the case d = 10 and score = 8,
+at most three non-fives would force exactly three sixes and one of
+[three ribbon readings](../MettapediaFourColor/LocalPortTenGaps.lean),
+all repairable. So o = 4 and F = 0. If two non-fives were consecutive,
+they would use both spare places in the tiling and force the matched
+wheel repair. Thus every six has two unpaid flanks. The hub and
+[its four destinations](../MettapediaFourColor/LocalPortTenDestinations.lean)
+are five pairwise nonadjacent high vertices. This proves a spacing
+condition. It leaves open how much charge each destination can spare
+and how many other hubs may need it.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

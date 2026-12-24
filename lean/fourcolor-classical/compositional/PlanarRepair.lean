@@ -9,6 +9,7 @@ import MettapediaFourColor.LocalPortEntryOrder
 import MettapediaFourColor.LocalPortBeltGain
 import MettapediaFourColor.LocalPortShareSupply
 import MettapediaFourColor.LocalPortShortSupply
+import MettapediaFourColor.LocalPortTenDestinations
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -454,6 +455,18 @@ run_cmd do
 
 open Port.Wheel in
 run_cmd do
+  checkRepairRoots "A second high neighbour across a six"
+    [``Arc.facing_reopen, ``Arc.reflected, ``Arc.Flanked.P55555.solve, ``Arc.Flanked.P55565.solve,
+     ``Arc.Flanked.P55655.solve, ``Arc.Flanked.P55665.solve, ``Arc.Flanked.P56555.solve,
+     ``Arc.Flanked.P56565.solve, ``Arc.Flanked.P56655.solve, ``Arc.Flanked.P56665.solve,
+     ``Tile.ten_gaps, ``Tile.openings, ``Tile.fork, ``Budget.Across.opposite,
+     ``Budget.independent, ``Budget.count_destinations]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Wheel in
+run_cmd do
   checkRepairRoots "A single break and a periodic rim"
     [``Ribbon.suffix, ``Ribbon.splice, ``Ribbon.change_regular, ``Ribbon.solve_regular,
      ``Ribbon.read_arch, ``Ribbon.strategy_break, ``Layout.request, ``Ribbon.Eleven.shape,
@@ -661,7 +674,21 @@ run_cmd do
     ``Port.Wheel.spaced_rule, ``Port.Wheel.Layout.run, ``Port.Wheel.Native.divides]
   let limit := eleven ++ long ++ [``Port.Wheel.eleven_rule, ``Port.Wheel.odd_limit,
     ``Port.Wheel.Tile.periodic, ``Port.Wheel.Tile.tight, ``Port.Wheel.Tile.singleton]
+  let flank := [``Port.Wheel.flanked, ``Port.Wheel.facing_rule, ``Port.Wheel.Arc.facing_reopen,
+    ``Port.Wheel.Arc.Flanked.P55555.solve, ``Port.Wheel.Arc.Flanked.P55565.solve,
+    ``Port.Wheel.Arc.Flanked.P55655.solve, ``Port.Wheel.Arc.Flanked.P55665.solve,
+    ``Port.Wheel.Arc.Flanked.P56555.solve, ``Port.Wheel.Arc.Flanked.P56565.solve,
+    ``Port.Wheel.Arc.Flanked.P56655.solve, ``Port.Wheel.Arc.Flanked.P56665.solve,
+    ``Port.Wheel.Arc.reflected, ``Port.Wheel.Arc.request, ``Port.Wheel.Arc.restore,
+    ``Port.Wheel.open_rule, ``Port.Wheel.Native.arc_divides]
+  let routes := flank ++ [``Port.Wheel.second_high_six, ``Port.Wheel.destination_count,
+    ``Port.Wheel.Budget.count_destinations, ``Port.Wheel.Budget.Across.opposite]
   let checks :=
+    [(``Port.Wheel.second_high_six,flank),
+     (``Port.Wheel.destination_bound,routes ++ [``Port.Wheel.Tile.openings]),
+     (``Port.Wheel.ten_destinations,routes ++ [``Port.Wheel.ten_other, ``Port.Wheel.Tile.ten_gaps,
+       ``Port.Wheel.ribbon_rule, ``Port.Wheel.no_fee_destinations, ``Port.Wheel.Tile.fork,
+       ``Port.Wheel.Budget.independent])] ++
     [(``Port.Wheel.eleven_rule,eleven), (``Port.Wheel.near_limit,limit),
      (``Port.Wheel.short_supply,limit ++ [``Port.Wheel.near_limit, ``Port.Wheel.length_score,
        ``Port.Wheel.low_score_short, ``Port.Wheel.Budget.lengths, ``Port.Wheel.floor_eight,
