@@ -6,22 +6,25 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws.TakenOnce
 public import Mettapedia.GSLT.Coordination.InteractionLaws.Uses
 public import Mettapedia.GSLT.Coordination.InteractionLaws.Absence
 public import Mettapedia.GSLT.Coordination.InteractionLaws.Order
+public import Mettapedia.GSLT.Coordination.InteractionLaws.PrivateNames
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingRules
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingRulesControls
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingInLine
 public import Mettapedia.GSLT.Coordination.InteractionLaws.FiringAgain
+public import Mettapedia.GSLT.Coordination.InteractionLaws.NewSpaces
 public import Mettapedia.GSLT.Coordination.InteractionLaws.RholangReceives
 public import Mettapedia.GSLT.Coordination.InteractionLaws.RhoCommunication
+public import Mettapedia.GSLT.Coordination.InteractionLaws.RhoNewNames
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ConstraintHandlingRules
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ErlangReceive
 
 /-!
 # Laws of interaction
 
-Messages, and those who wait for them, behave alike in systems that were made apart from each other: one message wakes one of
-two receivers, a join has all its messages or takes none, an answer and a cancellation exclude each other. These
-modules state such laws once, for any state that holds things and any step that says what it takes, reads and makes.
-A law asks only for the conditions that it needs, and each condition has a system that lacks it, meets the others, and
+Messages, and those who wait for them, behave alike in systems that were made apart from each other: one message wakes
+one of two receivers, a join has all its messages or takes none, an answer and a cancellation exclude each other. These
+modules state such laws once, for any state that holds things and any step that says what it takes, reads and makes. A
+law asks only for the conditions that it needs, and each condition has a system that lacks it, meets the others, and
 breaks the law.
 
 * `Accounts`: the notion (`Interaction`), the conditions, and the two halves of the state equation over a run.
@@ -31,6 +34,7 @@ breaks the law.
 * `Absence`: rules that go only if something isn't there: what comes instead, and two that exclude each other.
 * `Order`: what is passed over isn't in the way and keeps its place; first come, first served.
 * `FiringAgain`: when a rule that takes nothing fires again.
+* `PrivateNames`: who can get to know a name, and who notices what is done at it.
 
 | law | theorem | conditions |
 |---|---|---|
@@ -51,6 +55,9 @@ breaks the law.
 | of two that make a mark and exclude the mark of the other never both go; exactly one goes | `Interaction.AsksNow.never_both`, `Interaction.exactly_one_goes` | `AsksNow`, `Leaves`; and `Answers`, `Spends` |
 | a rule that takes nothing fires again with what has ended and holds again | `FiringAgain.fires_again` | `Prompt` |
 | and not with what was there at every look since | `FiringAgain.not_again`, `FiringAgain.unseen` | `Sparing` |
+| a name is private until it is told, and it is told by one who knew it | `Interaction.private_until_told`, `Interaction.told_by_one_who_knew` | `Finds`, `Spends`; who doesn't know the name is `Uninformed` |
+| a new name from the firing on that makes it | `Interaction.new_name_private` | the same, and `AsksNow` |
+| and nobody else notices what is done at it | `enabled_without` | he is `Uninformed`, and excludes only what he can see |
 
 ## The systems
 
@@ -58,36 +65,43 @@ Each uses the step relation of its own model, and says which conditions it meets
 
 | system | module | steps | conditions on what steps do | on what can happen |
 |---|---|---|---|---|
-| `await`, `whenever`, `choose` in a store | `WaitingRules`, with programs in `WaitingRulesControls` | `Equivalence.Agents.Fires` | all | `Open` |
+| `await`, `whenever`, `choose` in a store | `WaitingRules`, with programs in `WaitingRulesControls`, and new spaces in `NewSpaces` | `Equivalence.Agents.Fires` | all | `Open` |
 | the same, with atoms and rules in a line | `WaitingInLine` | those of `Equivalence.Agents.Fires` that the line prefers | all | `Answers` |
 | one firing of a `transform` | `WaitingRules` | `ConstraintMultisetRewriting.Step` | all but `FindsEach` | |
 | Rholang's receives | `RholangReceives` | `Equivalence.Rholang.RhoRule` | all | `Open` |
-| the rho calculus | `RhoCommunication` | `RhoChannelFragment.RhoStep` | all | `Open` |
+| the rho calculus | `RhoCommunication`, and new names in `RhoNewNames` | `RhoChannelFragment.RhoStep` | all | `Open` |
 | Constraint Handling Rules, refined semantics | `ConstraintHandlingRules` | `CHR.Step` | all | where a run ends no rule applies |
 | Erlang's `receive`, with a time limit or in a loop | `ErlangReceive` | `ReceiveTimeout`, `Mailbox.selectFirst` | all | `Answers` |
 
 ## Where they differ
 
 * Two reads of a `transform` may be met by one atom, two heads of a rule of CHR may not
-  (`WaitingRules.transform_reads_may_share`, `ConstraintHandlingRules.heads_are_apart`). This is the condition `FindsEach`.
+  (`WaitingRules.transform_reads_may_share`, `ConstraintHandlingRules.heads_are_apart`). This is the condition
+  `FindsEach`.
 * Which of several messages is received is open in the rho calculus, in Rholang, in CHR and for waiting rules in a store
   (`RhoCommunication.every_pair`, `RholangReceives.either_receive`, `ConstraintHandlingRules.either_item`,
   `WaitingRules.either_waiting`). In Erlang it is the oldest that is accepted (`ErlangReceive.receives_the_oldest`,
-  `ErlangReceive.not_open`). This is the condition `Open`. Where it holds, no order of the messages is the order in which
-  they are received (`Interaction.Open.no_order`), and a bag has no places (`Interaction.no_places_in_a_bag`). A space that
-  is kept and searched in a line serves in order, as Erlang's mailbox does (`WaitingInLine.takes_in_order`,
+  `ErlangReceive.not_open`). This is the condition `Open`. Where it holds, no order of the messages is the order in
+  which they are received (`Interaction.Open.no_order`), and a bag has no places (`Interaction.no_places_in_a_bag`). A
+  space that is kept and searched in a line serves in order, as Erlang's mailbox does (`WaitingInLine.takes_in_order`,
   `ErlangReceive.serving_inOrder`).
 * A default, something that comes instead if nothing is there now, needs a rule that asks for an absence. What a rule
-  without one can do it can do beside whatever else is there (`Interaction.Open.goes_beside_more`), so the rho calculus and
-  Rholang's receives have none (`RhoCommunication.goes_beside_more`, `RholangReceives.goes_beside_more`). Erlang has it
-  as the limit zero (`ErlangReceive.gives_up_only_where_none`, `ErlangReceive.decides_at_once`), a store of waiting rules
-  as `else` (`WaitingRules.else_only_if_none`, `WaitingRules.else_at_once`), and CHR by the order of its rules
+  without one can do it can do beside whatever else is there (`Interaction.Open.goes_beside_more`), so the rho calculus
+  and Rholang's receives have none (`RhoCommunication.goes_beside_more`, `RholangReceives.goes_beside_more`). Erlang has
+  it as the limit zero (`ErlangReceive.gives_up_only_where_none`, `ErlangReceive.decides_at_once`), a store of waiting
+  rules as `else` (`WaitingRules.else_only_if_none`, `WaitingRules.else_at_once`), and CHR by the order of its rules
   (`ConstraintHandlingRules.Controls.default_by_order`).
-* A rule that takes nothing must remember for what it fired. With a propagation history it never fires twice with the same
-  constraints, also if the absence that it asks for has ended and holds again (`FiringAgain.history_sparing`,
+* A rule that takes nothing must remember for what it fired. With a propagation history it never fires twice with the
+  same constraints, also if the absence that it asks for has ended and holds again (`FiringAgain.history_sparing`,
   `FiringAgain.standing_rule_refuses`). A `whenever` remembers only what its last look found, so then it fires again
   (`FiringAgain.whenever_fires_again`). The two agree exactly if no choice that has ended ever holds again
   (`FiringAgain.history_prompt_iff`).
+* What tells a name differs. In the rho calculus and among Rholang's receives nobody finds a receiver, so who waits with
+  a name in his text tells it to nobody (`RhoCommunication.private_until_told`,
+  `RholangReceives.name_private_until_told`). The rules that wait at a space can be listed, so there who waits in public
+  tells what is in his text (`WaitingRules.NewSpaceControls.listed`). And the closed names of the rho calculus are
+  quoted processes, which whoever is sent the process can make (`RhoCommunication.Controls.quoted_name_made_up`). A new
+  name must be a variable there.
 
 Everything here is about models of the languages. That a system's code keeps to its model is another question.
 -/

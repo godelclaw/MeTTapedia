@@ -2,6 +2,7 @@ module
 
 public import Mettapedia.GSLT.Coordination.InteractionLaws.Absence
 public import Mettapedia.GSLT.Coordination.InteractionLaws.Order
+public import Mettapedia.GSLT.Coordination.InteractionLaws.PrivateNames
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.RholangForms
 
 /-!
@@ -21,7 +22,10 @@ of its channels, and a `select` goes on with one arm. They are a set of rules on
 * a join has all its messages or takes none (`join_waits`);
 * a receive that stays serves each message once (`contract_serves_all`);
 * of a `select` only the arm whose messages are there goes on (`select_the_arm_there`);
-* what a receive can do it can do beside whatever else is there, so there is no default (`goes_beside_more`).
+* what a receive can do it can do beside whatever else is there, so there is no default (`goes_beside_more`);
+* a name that no message on another channel carries is private until one does (`name_private_until_told`): a receiver
+  without the name in its text isn't sent it, and goes on without it. The forms have no `new` of their own; a new name
+  is such a name.
 
 `Controls` has a small program for each, with a run that ends.
 
@@ -390,6 +394,106 @@ theorem select_the_arm_there {arms : List (Arm Ch Pat K)} {b : Ch × Pat} {bs : 
         exact ⟨m, by simpa [Rule.redex] using Or.inr need, missing⟩
       · exact absurd inside (none _ _)
 
+/-! ## A new name is private until it is told
+
+`new x in P` makes a channel that nobody else has. Others are the receivers that don't have it in their text. -/
+
+section NewNames
+
+variable (inVal : Val → Ch → Prop) (inCont : K → Ch → Prop)
+
+/-- The receiver has the name in its text: as one of its channels, or in a continuation. -/
+def InText : Recv Ch Pat K → Ch → Prop
+  | .receipt _ b bs k, n => (∃ bind ∈ b :: bs, bind.1 = n) ∨ inCont k n
+  | .select arms, n => ∃ arm ∈ arms, (∃ bind ∈ arm.1 :: arm.2.1, bind.1 = n) ∨ inCont arm.2.2 n
+
+/-- The message or receiver has the name: it is a message on this channel or with the name in it, or a receiver with the
+name in its text. -/
+def HasName (n : Ch) : RhoLbl Ch Val Pat K → Prop
+  | .msg c x => c = n ∨ inVal x n
+  | .recv r => InText inCont r n
+
+/-- It can be found without the name: a message on another channel. A receiver is found by nobody. -/
+def OnAnother (n : Ch) : RhoLbl Ch Val Pat K → Prop
+  | .msg c _ => c ≠ n
+  | .recv _ => False
+
+/-- What a continuation makes has only names that are in its text and names that it received. -/
+def GoesByText (body : K → List Val → Multiset (RhoLbl Ch Val Pat K)) : Prop :=
+  ∀ k vals n, ∀ x ∈ body k vals, HasName inVal inCont n x → inCont k n ∨ ∃ v ∈ vals, inVal v n
+
+omit [DecidableEq Ch] [DecidableEq Val] [DecidableEq Pat] [DecidableEq K] in
+/-- Each rule uses one receiver and messages on some of its channels, and makes one of its continuations. -/
+theorem one_receiver_uses {ρ : Rule (RhoLbl Ch Val Pat K)} (rule : RhoRule sat body ρ) :
+    ∃ r binds k vals, ρ.redex = .recv r ::ₘ msgs .msg binds vals ∧ ρ.make = body k vals ∧ Accepts sat binds vals ∧
+      (∀ bind ∈ binds, InText inCont r bind.1) ∧ ∀ n, inCont k n → InText inCont r n := by
+  cases rule with
+  | @linear b bs k vals accepts =>
+      exact ⟨.receipt .linear b bs k, b :: bs, k, vals, by simp [Rule.redex], rfl, accepts,
+        fun bind member => Or.inl ⟨bind, member, rfl⟩, fun _ => Or.inr⟩
+  | @repeated b bs k vals accepts =>
+      exact ⟨.receipt .repeated b bs k, b :: bs, k, vals, (add_comm _ _).trans (Multiset.singleton_add _ _), rfl,
+        accepts, fun bind member => Or.inl ⟨bind, member, rfl⟩, fun _ => Or.inr⟩
+  | @peek b bs k vals accepts =>
+      exact ⟨.receipt .peek b bs k, b :: bs, k, vals, by simp [Rule.redex], rfl, accepts,
+        fun bind member => Or.inl ⟨bind, member, rfl⟩, fun _ => Or.inr⟩
+  | @select arms b bs k vals member accepts =>
+      exact ⟨.select arms, b :: bs, k, vals, by simp [Rule.redex], rfl, accepts,
+        fun bind among => ⟨_, member, Or.inl ⟨bind, among, rfl⟩⟩, fun _ named => ⟨_, member, Or.inr named⟩⟩
+
+omit [DecidableEq Ch] [DecidableEq Val] [DecidableEq Pat] [DecidableEq K] in
+/-- Every value that is received is in a message that is used. -/
+theorem received_from {binds : List (Ch × Pat)} {vals : List Val} (accepts : Accepts sat binds vals) {v : Val}
+    (received : v ∈ vals) : ∃ bind ∈ binds, .msg bind.1 v ∈ msgs (RhoLbl.msg (Pat := Pat) (K := K)) binds vals := by
+  induction accepts with
+  | nil => exact absurd received List.not_mem_nil
+  | @cons b x binds vals _ _ ih =>
+      rcases List.mem_cons.mp received with rfl | later
+      · exact ⟨b, List.mem_cons_self, by simp [msgs]⟩
+      · obtain ⟨bind, member, sent⟩ := ih later
+        refine ⟨bind, List.mem_cons_of_mem _ member, ?_⟩
+        simp only [msgs, List.zip_cons_cons, List.map_cons, Multiset.mem_coe, List.mem_cons] at sent ⊢
+        exact Or.inr sent
+
+variable {inVal inCont} {n : Ch} {before after : List (Rule (RhoLbl Ch Val Pat K))} {ρ : Rule (RhoLbl Ch Val Pat K)}
+
+omit [DecidableEq Ch] [DecidableEq Val] [DecidableEq Pat] [DecidableEq K] in
+/-- **A receiver without the name** gets it only in a message on another channel. -/
+theorem stranger_uninformed (honest : GoesByText inVal inCont body) (rule : RhoRule sat body ρ)
+    (stranger : ∀ r, .recv r ∈ ρ.redex → ¬ InText inCont r n) :
+    Uninformed (HasName inVal inCont n) (OnAnother n) ρ := by
+  obtain ⟨r, binds, k, vals, redex, make, accepts, channels, text⟩ := one_receiver_uses inCont rule
+  have without : ¬ InText inCont r n := stranger r (redex ▸ Multiset.mem_cons_self _ _)
+  refine .of_seen (fun x uses has => ?_) fun none x makes has => ?_
+  · rcases Multiset.mem_cons.mp (redex ▸ uses) with rfl | message
+    · exact without has
+    · obtain ⟨⟨bind, v⟩, among, rfl⟩ := List.mem_map.mp (Multiset.mem_coe.mp message)
+      exact fun same => without (same ▸ channels bind (List.of_mem_zip among).1)
+  · rcases honest k vals n x (make ▸ makes) has with named | ⟨v, received, named⟩
+    · exact without (text n named)
+    · obtain ⟨bind, _, sent⟩ := received_from (K := K) accepts received
+      exact none (.msg bind.1 v) (redex ▸ Multiset.mem_cons_of_mem sent) (Or.inr named)
+
+/-- **A new name is private until it is told.** At the start no message on another channel has the name `n`, and no
+reduction before sent one. Then a receiver without the name isn't sent it, and goes on without it. A receiver that waits
+with the name in its text tells it to nobody. -/
+theorem name_private_until_told (honest : GoesByText inVal inCont body)
+    (run : (soups sat body).Run M (before ++ ρ :: after) N) (start : ∀ c x, .msg c x ∈ M → c ≠ n → ¬ inVal x n)
+    (silent : ∀ σ ∈ before, ∀ c x, .msg c x ∈ σ.make → c ≠ n → ¬ inVal x n)
+    (stranger : ∀ r, .recv r ∈ ρ.redex → ¬ InText inCont r n) :
+    (∀ x ∈ ρ.redex, ¬ HasName inVal inCont n x) ∧ ∀ x ∈ ρ.make, ¬ HasName inVal inCont n x := by
+  classical
+  have quiet : ∀ soup : Multiset (RhoLbl Ch Val Pat K), (∀ c x, .msg c x ∈ soup → c ≠ n → ¬ inVal x n) →
+      ∀ x ∈ soup, ¬ Told (HasName inVal inCont n) (OnAnother n) x := by
+    rintro soup none (⟨c, x⟩ | r) member ⟨has, other⟩
+    · exact none c x member other (has.resolve_left other)
+    · exact other
+  have rule : RhoRule sat body ρ := (ofRules_follows _).run run ρ (by simp)
+  exact private_until_told (rholang_exact sat body).finds ((rholang_exact sat body).spends _) run (quiet _ start)
+    (fun σ member ⟨x, makes, told⟩ => quiet _ (silent σ member) x makes told) (stranger_uninformed honest rule stranger)
+
+end NewNames
+
 /-! ## Runs that end
 
 Small programs: what every run that ends has done, and that such runs exist. Every pattern accepts every message, and
@@ -579,6 +683,46 @@ theorem select_of_the_one_there : let arms : List (Arm ℕ Unit ℕ) := [((0, ()
         obtain rfl : x = 8 := by simpa using there
         rfl
 
+/-- Sends the number `k` on the channel that was received. -/
+def answersOn (k : ℕ) (vals : List ℕ) : Multiset Item := {.msg (vals.headD k) k}
+
+theorem answersOn_byText : GoesByText (Pat := Unit) (fun v n => v = n) (fun k n => k = n) answersOn := by
+  intro k vals n x makes has
+  obtain rfl := Multiset.mem_singleton.mp makes
+  rcases has with rfl | rfl
+  · cases vals with
+    | nil => exact Or.inl rfl
+    | cons v _ => exact Or.inr ⟨v, List.mem_cons_self, rfl⟩
+  · exact Or.inl rfl
+
+/-- **Once the name `5` is told, the stranger has it and uses it**: he is sent it on `0`, and answers on it. -/
+theorem told_and_used : (soups any answersOn).Run {.msg 0 5, hears 0 1, hears 5 2}
+    [receives (body := answersOn) (0, ()) [] 1 [5], receives (body := answersOn) (5, ()) [] 2 [1]] {.msg 1 2} :=
+  .cons (m := {.msg 5 1, hears 5 2}) ⟨.linear (.cons trivial .nil), by decide, by decide⟩
+    (.cons ⟨.linear (.cons trivial .nil), by decide, by decide⟩ (.nil _))
+
+/-- **As long as it isn't told, he gets something else.** Somebody talks on `5` and then on `0`, and the stranger is
+sent `3`. That he doesn't get `5` is the law. -/
+theorem whispered : (soups any answersOn).Run {.msg 5 0, hears 5 3, hears 0 1}
+      ([receives (body := answersOn) (5, ()) [] 3 [0]] ++ receives (body := answersOn) (0, ()) [] 1 [3] :: [])
+        {.msg 3 1} ∧
+    ∀ x ∈ (receives (body := answersOn) (0, ()) [] 1 [3]).make,
+      ¬ HasName (fun v n => v = n) (fun k n => k = n) 5 x := by
+  have run : (soups any answersOn).Run {.msg 5 0, hears 5 3, hears 0 1}
+      ([receives (body := answersOn) (5, ()) [] 3 [0]] ++ receives (body := answersOn) (0, ()) [] 1 [3] :: [])
+        {.msg 3 1} :=
+    .cons (m := {.msg 0 3, hears 0 1}) ⟨.linear (.cons trivial .nil), by decide, by decide⟩
+      (.cons ⟨.linear (.cons trivial .nil), by decide, by decide⟩ (.nil _))
+  refine ⟨run, (name_private_until_told answersOn_byText run ?_ ?_ ?_).2⟩
+  · simp [hears]
+  · intro σ member c x makes _ named
+    obtain rfl := List.mem_singleton.mp member
+    obtain ⟨-, rfl⟩ := RhoLbl.msg.inj (Multiset.mem_singleton.mp makes)
+    exact absurd named (by decide)
+  · intro r member
+    obtain rfl : r = .receipt .linear (0, ()) [] 1 := by simpa [receives_one_needs] using member
+    simp [InText]
+
 end Controls
 
 #print axioms rholang_exact
@@ -594,11 +738,14 @@ end Controls
 #print axioms contract_serves_all
 #print axioms goes_beside_more
 #print axioms select_the_arm_there
+#print axioms name_private_until_told
 #print axioms Controls.one_message_two_receives
 #print axioms Controls.two_messages_one_receive
 #print axioms Controls.contract_serves_both
 #print axioms Controls.peek_first
 #print axioms Controls.join_holds_nothing
 #print axioms Controls.select_of_the_one_there
+#print axioms Controls.told_and_used
+#print axioms Controls.whispered
 
 end Mettapedia.GSLT.Coordination.InteractionLaws.RholangReceives

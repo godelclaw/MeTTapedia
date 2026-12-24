@@ -282,6 +282,18 @@ theorem spends_of_le (below : ∀ ⦃s : State⦄ ⦃ρ : Rule Thing⦄ ⦃t : S
   intro s ρ t step
   simpa only [Multiset.countP_add] using Multiset.countP_le_of_le p (below step)
 
+/-- **It is enough to count each thing alone.** If no thing of a kind comes without being made, then the kind as a whole
+doesn't grow either without being made. -/
+theorem spends_of_each {p : Thing → Prop} [DecidablePred p] (each : ∀ x, p x → S.Spends (x = ·)) : S.Spends p := by
+  intro s ρ t step
+  simp only [Multiset.countP_eq_card_filter, ← Multiset.card_add, ← Multiset.filter_add]
+  refine Multiset.card_le_card (Multiset.le_iff_count.mpr fun x => ?_)
+  by_cases kind : p x
+  · rw [Multiset.count_filter_of_pos kind, Multiset.count_filter_of_pos kind, Multiset.count_add, Multiset.count_add]
+    exact each x kind step
+  · rw [Multiset.count_filter_of_neg kind]
+    exact Nat.zero_le _
+
 omit [DecidableEq Thing] in
 theorem leaves_of_le (above : ∀ ⦃s : State⦄ ⦃ρ : Rule Thing⦄ ⦃t : State⦄, S.Step s ρ t →
     S.holds s + ρ.make ≤ S.holds t + ρ.take) (p : Thing → Prop) [DecidablePred p] : S.Leaves p := by

@@ -45,9 +45,9 @@ and how a region declares the coordination it needs.
 
 * `InteractionLaws`: what holds wherever messages meet those who wait for them: one message goes to one
   receiver, a join has all its messages or takes none, a read is in nobody's way, a message that isn't
-  wanted keeps its place, two that exclude each other never both go. Each law from the conditions it
-  needs, for `await` and `transform`, Rholang, the rho calculus, Constraint Handling Rules and Erlang's
-  receive.
+  wanted keeps its place, two that exclude each other never both go, a new name is private until it is
+  told. Each law from the conditions it needs, for `await` and `transform`, Rholang, the rho calculus,
+  Constraint Handling Rules and Erlang's receive.
 
 ## What cannot be avoided
 
