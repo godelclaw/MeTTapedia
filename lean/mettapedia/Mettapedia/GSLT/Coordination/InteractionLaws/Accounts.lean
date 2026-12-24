@@ -58,7 +58,7 @@ answers, though it isn't open; the oldest message first is such a choice.
 
 ## Literature
 
-T. Murata, *Petri nets: Properties, analysis and applications*, Proceedings of the IEEE 77(4), 1989, §IV.B (the
+T. Murata, *Petri nets: Properties, analysis and applications*, Proceedings of the IEEE 77(4), 1989, §V.B (the
 state equation); U. Montanari and F. Rossi, *Contextual nets*, Acta Informatica 32, 1995 (items read and not
 consumed); R. J. van Glabbeek, *The individual and collective token interpretations of Petri nets*, CONCUR 2005;
 G. Berry and G. Boudol, *The chemical abstract machine*, Theoretical Computer Science 96, 1992.
@@ -198,6 +198,9 @@ theorem Run.step_of_mem {s t : State} {rules : List (Rule Thing)} (run : S.Run s
 
 variable (S)
 
+/-- A run that ends where nothing is possible any more. -/
+def Ends (s : State) (rules : List (Rule Thing)) (t : State) : Prop := S.Run s rules t ∧ ∀ ρ u, ¬ S.Step t ρ u
+
 /-! ## The conditions -/
 
 section Counting
@@ -231,8 +234,8 @@ uses. -/
 def AsksNow : Prop := ∀ ⦃s : State⦄ ⦃ρ : Rule Thing⦄ ⦃t : State⦄, S.Step s ρ t →
   Avoids (S.holds s - ρ.redex) ρ.closed
 
-/-- **Somebody goes on**: where one of these rules is enabled, a step of one of them is possible. Which one, somebody else
-may have chosen. -/
+/-- **Somebody goes on**: where one of these rules is enabled, a step of one of them is possible. Which one, somebody
+else may have chosen. -/
 def Answers (rules : Rule Thing → Prop) : Prop := ∀ ⦃s : State⦄ ⦃ρ : Rule Thing⦄, rules ρ → ρ.Enabled (S.holds s) →
   ∃ σ t, rules σ ∧ S.Step s σ t
 

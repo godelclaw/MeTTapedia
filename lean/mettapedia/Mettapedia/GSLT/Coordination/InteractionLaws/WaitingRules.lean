@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Coordination.InteractionLaws.Uses
+public import Mettapedia.GSLT.Coordination.InteractionLaws.Absence
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.AgentLaws
 public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.GroundAtomEffects
 
@@ -20,12 +20,20 @@ the atoms, and a firing takes it or keeps it. The steps are those of a set of ru
 * a rule that wants several atoms has them all or takes none, and holds nothing in the meantime (`waits_for_all`,
   `overtaken_by_a_taker`);
 * a `whenever` is never taken, so it serves every atom once (`whenever_serves_all`);
-* of a `choose` only the alternative whose atoms are there goes on (`choose_the_one_there`).
+* of a `choose` only the alternative whose atoms are there goes on (`choose_the_one_there`);
+* somebody who takes the waiting rule itself cancels it. A rule that is there once is answered or cancelled, and never
+  both (`answered_or_cancelled`), and either can be the one (`either_answer_or_cancel`);
+* two rules that make a mark in the firing and exclude the mark of the other never both fire (`never_both_marks`);
+* a choice that is asked once and has something for the case that it can't go now is decided at once (`else_at_once`),
+  and what was said for that case comes only if no alternative can go (`else_only_if_none`).
 
-**One firing of a `transform`** on ground atoms (`ConstraintMultisetRewriting.Step`). It takes and reads occurrences, and
-two reads may be met by the same one. So it finds what it takes and reads (`transform_finds`), and two takes, or a take
-and a read, are never met by one atom (`transform_uses_once`); but two reads are (`transform_reads_may_share`), where
-Constraint Handling Rules want two constraints. It is a condition that it doesn't meet, `FindsEach`, and no fault.
+`WaitingRulesControls` has small programs for them. Which of two atoms or rules comes first when both stand in a line is
+in `WaitingInLine`, and what a `whenever` with an absence remembers in `FiringAgain`.
+
+**One firing of a `transform`** on ground atoms (`ConstraintMultisetRewriting.Step`). It takes and reads occurrences,
+and two reads may be met by the same one. So it finds what it takes and reads (`transform_finds`), and two takes, or a
+take and a read, are never met by one atom (`transform_uses_once`); but two reads are (`transform_reads_may_share`),
+where Constraint Handling Rules want two constraints. It is a condition that it doesn't meet, `FindsEach`, and no fault.
 An absence is asked of the store as it is before anything is taken (`transform_asksNow`), so a rule that takes an atom
 and wants it absent never fires (`transform_absence_sees_the_taken`).
 
@@ -119,13 +127,13 @@ theorem fires_cases {ρ : Rule (Lbl D T)} (fires : Fires rows ρ) :
   | @whenever t r row => exact Or.inr ⟨t, r, row, rfl⟩
   | @choose ts t r member row => exact Or.inl ⟨.choose ts, r, ⟨t, member, row⟩, rfl⟩
 
-/-- **As many atoms meet as many waiting rules.** `P` are the atoms and `Q` the `await`s and `choose`s in question. In the
-run each firing of one of them takes one such atom, no other firing takes any, and at the end nothing is possible any
-more, though beside such an atom each of them could fire. Then the meetings are as many as the smaller number. -/
+/-- **As many atoms meet as many waiting rules.** `P` are the atoms and `Q` the `await`s and `choose`s in question. In
+the run each firing of one of them takes one such atom, no other firing takes any, and at the end nothing is possible
+any more, though beside such an atom each of them could fire. Then the meetings are as many as the smaller number. -/
 theorem waiting_meetings (data : DataRows rows) {M N : Multiset (Lbl D T)} {steps : List (Rule (Lbl D T))}
     (run : (stores rows).Run M steps N) (rest : ∀ ρ L, ¬ (stores rows).Step N ρ L)
-    (single : ∀ a r, linearRule a r ∈ steps → r.take.countP (Atom P) = if Q a then 1 else 0)
-    (noServer : ∀ t r, wheneverRule t r ∈ steps → r.take.countP (Atom P) = 0)
+    (single : ∀ a r, LinRows rows a r → linearRule a r ∈ steps → r.take.countP (Atom P) = if Q a then 1 else 0)
+    (noServer : ∀ t r, rows t r → wheneverRule t r ∈ steps → r.take.countP (Atom P) = 0)
     (serves : ∀ a d, Q a → P d → .agent a ∈ N → .data d ∈ N → ∃ r, LinRows rows a r ∧ (linearRule a r).Enabled N) :
     (∀ ρ ∈ steps, ρ.take.countP (Atom P) = ρ.take.countP (Waiting Q)) ∧
       (N.countP (Atom P) = 0 ∨ N.countP (Waiting Q) = 0) ∧
@@ -134,8 +142,8 @@ theorem waiting_meetings (data : DataRows rows) {M N : Multiset (Lbl D T)} {step
   have pairs : ∀ ρ ∈ steps, ρ.take.countP (Atom P) = ρ.take.countP (Waiting Q) := by
     intro ρ member
     rcases fires_cases ((ofRules_follows _).run run ρ member) with ⟨a, r, row, rfl⟩ | ⟨t, r, row, rfl⟩
-    · rw [atoms_of_linearRule, agents_of_linearRule data row, single a r member]
-    · exact (noServer t r member).trans (no_agent_in_row data row).symm
+    · rw [atoms_of_linearRule, agents_of_linearRule data row, single a r row member]
+    · exact (noServer t r row member).trans (no_agent_in_row data row).symm
   have ends : N.countP (Atom P) = 0 ∨ N.countP (Waiting Q) = 0 := by
     refine (waiting_open rows).answers.at_rest (t := N) (fun ρ L _ => rest ρ L) fun m there message w there' waits => ?_
     cases m with
@@ -152,8 +160,8 @@ theorem waiting_meetings (data : DataRows rows) {M N : Multiset (Lbl D T)} {step
 /-- **One atom, and somebody who waits for it: exactly one gets it.** -/
 theorem one_atom (data : DataRows rows) {M N : Multiset (Lbl D T)} {steps : List (Rule (Lbl D T))}
     (run : (stores rows).Run M steps N) (rest : ∀ ρ L, ¬ (stores rows).Step N ρ L)
-    (single : ∀ a r, linearRule a r ∈ steps → r.take.countP (Atom P) = if Q a then 1 else 0)
-    (noServer : ∀ t r, wheneverRule t r ∈ steps → r.take.countP (Atom P) = 0)
+    (single : ∀ a r, LinRows rows a r → linearRule a r ∈ steps → r.take.countP (Atom P) = if Q a then 1 else 0)
+    (noServer : ∀ t r, rows t r → wheneverRule t r ∈ steps → r.take.countP (Atom P) = 0)
     (serves : ∀ a d, Q a → P d → .agent a ∈ N → .data d ∈ N → ∃ r, LinRows rows a r ∧ (linearRule a r).Enabled N)
     (one : M.countP (Atom P) + made (Atom P) steps = 1) (somebody : 1 ≤ M.countP (Waiting Q)) :
     taken (Atom P) steps = 1 ∧ taken (Waiting Q) steps = 1 := by
@@ -165,8 +173,8 @@ theorem one_atom (data : DataRows rows) {M N : Multiset (Lbl D T)} {steps : List
 /-- **One `await`, and something for it: it gets exactly one atom, and the others stay.** -/
 theorem one_await (data : DataRows rows) {M N : Multiset (Lbl D T)} {steps : List (Rule (Lbl D T))}
     (run : (stores rows).Run M steps N) (rest : ∀ ρ L, ¬ (stores rows).Step N ρ L)
-    (single : ∀ a r, linearRule a r ∈ steps → r.take.countP (Atom P) = if Q a then 1 else 0)
-    (noServer : ∀ t r, wheneverRule t r ∈ steps → r.take.countP (Atom P) = 0)
+    (single : ∀ a r, LinRows rows a r → linearRule a r ∈ steps → r.take.countP (Atom P) = if Q a then 1 else 0)
+    (noServer : ∀ t r, rows t r → wheneverRule t r ∈ steps → r.take.countP (Atom P) = 0)
     (serves : ∀ a d, Q a → P d → .agent a ∈ N → .data d ∈ N → ∃ r, LinRows rows a r ∧ (linearRule a r).Enabled N)
     (one : M.countP (Waiting Q) + made (Waiting Q) steps = 1) (something : 1 ≤ M.countP (Atom P)) :
     taken (Waiting Q) steps = 1 ∧ N.countP (Atom P) + 1 = M.countP (Atom P) + made (Atom P) steps := by
@@ -201,8 +209,8 @@ theorem either_waiting (data : DataRows rows) {a a' : Agent T} {r r' : Rule (Lbl
         exact agent_not_mem_row data row' a h
 
 omit [DecidablePred Q] in
-/-- **A `whenever` serves each atom once**: no firing takes it, so it is still there at the end, and as many of its atoms
-were taken as were there and came. -/
+/-- **A `whenever` serves each atom once**: no firing takes it, so it is still there at the end, and as many of its
+atoms were taken as were there and came. -/
 theorem whenever_serves_all (data : DataRows rows) {t : T} {M N : Multiset (Lbl D T)} {steps : List (Rule (Lbl D T))}
     (run : (stores rows).Run M steps N) (there : .agent (.whenever t) ∈ M) (rest : ∀ ρ L, ¬ (stores rows).Step N ρ L)
     (serves : ∀ d, P d → .agent (.whenever t) ∈ N → .data d ∈ N → ∃ r, rows t r ∧ (wheneverRule t r).Enabled N) :
@@ -258,12 +266,148 @@ theorem waits_for_all {a : Agent T} {r : Rule (Lbl D T)} {x : Lbl D T} (needs : 
     (missing : x ∉ M) : ∀ N, ¬ (stores rows).Step M (linearRule a r) N :=
   (waiting_exact rows).finds.waits (by rw [linearRule_redex]; exact Multiset.mem_cons_of_mem needs) missing
 
-/-- **So a join is in nobody's way**: a waiting rule that asks for no absence was ready, and after the run it is no longer
-possible. Then a firing of the run took one of the things that it needs. -/
+/-- **So a join is in nobody's way**: a waiting rule that asks for no absence was ready, and after the run it is no
+longer possible. Then a firing of the run took one of the things that it needs. -/
 theorem overtaken_by_a_taker {ρ : Rule (Lbl D T)} (fires : Fires rows ρ) (positive : ρ.Positive)
     {M N : Multiset (Lbl D T)} {steps : List (Rule (Lbl D T))} (run : (stores rows).Run M steps N) (ready : ρ.Enabled M)
     (stuck : ∀ L, ¬ (stores rows).Step N ρ L) : ∃ σ ∈ steps, ∃ x ∈ ρ.redex, x ∈ σ.take :=
   (waiting_open rows).overtaken fires positive (fun _ _ => (waiting_exact rows).leaves _) run ready stuck
+
+/-! ### Taking back what waits
+
+Who waits is in the store itself, so a rule can take it: `(transform (waiting q) (take (await $f)) (cancelled) o)` takes
+a waiting rule and says that it did. -/
+
+/-- The cancellation of the waiting rule `a`, which leaves the atom `d` as its answer. -/
+def cancels (d : D) (a : Agent T) : Rule (Lbl D T) := ⟨{.agent a}, 0, {.data d}, fun _ => false⟩
+
+variable (rows) in
+/-- The program and the cancellations that somebody may make, each with its answer. -/
+def OrCancels (may : D → Agent T → Prop) (ρ : Rule (Lbl D T)) : Prop := Fires rows ρ ∨ ∃ d a, may d a ∧ ρ = cancels d a
+
+omit [DecidablePred P] [DecidablePred Q] in
+/-- **An answer and a cancellation exclude each other.** The waiting rule is there once and nobody puts it in again.
+Then only one step takes it: it is answered once, or cancelled once, and never both. -/
+theorem answered_or_cancelled {may : D → Agent T → Prop} {a : Agent T} {M N : Multiset (Lbl D T)}
+    {steps : List (Rule (Lbl D T))} (run : (ofRules (OrCancels rows may)).Run M steps N) (one : M.count (.agent a) ≤ 1)
+    (notAgain : ∀ ρ ∈ steps, .agent a ∉ ρ.make) :
+    steps.Pairwise (fun ρ ρ' => ¬ (.agent a ∈ ρ.take ∧ .agent a ∈ ρ'.take)) ∧
+      ∀ d r, linearRule a r ≠ cancels d a → ¬ (linearRule a r ∈ steps ∧ cancels d a ∈ steps) := by
+  have spends := (ofRules_exact (OrCancels rows may)).spends (.agent a = ·)
+  have never : ∀ ρ ∈ steps, ¬ Makes (.agent a = ·) ρ := fun ρ member makes => notAgain ρ member (makes_eq_iff.mp makes)
+  have once := spends.one_taker run one never
+  simp only [takes_eq_iff] at once
+  exact ⟨once, fun d r differ ⟨answered, cancelled⟩ => spends.never_both run one never answered cancelled differ
+    (takes_eq_iff.mpr (Multiset.mem_cons_self (Lbl.agent a) r.take))
+    (takes_eq_iff.mpr (Multiset.mem_singleton_self (Lbl.agent a)))⟩
+
+omit [DecidablePred P] [DecidablePred Q] in
+/-- **Either can be the one**, if the atoms are there and the cancellation is allowed. -/
+theorem either_answer_or_cancel {may : D → Agent T → Prop} {a : Agent T} {r : Rule (Lbl D T)} (row : LinRows rows a r)
+    {d : D} (allowed : may d a) {M : Multiset (Lbl D T)} (ready : (linearRule a r).Enabled M) :
+    (∃ N, (ofRules (OrCancels rows may)).Step M (linearRule a r) N) ∧
+      ∃ N, (ofRules (OrCancels rows may)).Step M (cancels d a) N := by
+  have there : .agent a ∈ M := Multiset.mem_of_le ready.1 (by rw [linearRule_redex]; exact Multiset.mem_cons_self _ _)
+  have needs : (cancels d a : Rule (Lbl D T)).redex = {.agent a} := by simp [cancels, Rule.redex]
+  exact ⟨ofRules_open _ (.inl (fires_linearRule row)) ready,
+    ofRules_open _ (.inr ⟨d, a, allowed, rfl⟩) ⟨needs ▸ Multiset.singleton_le.mpr there, fun _ _ => rfl⟩⟩
+
+omit [DecidablePred P] [DecidablePred Q] in
+/-- **Too late**: where the waiting rule is no longer there, nothing cancels it, and nothing answers it. -/
+theorem too_late {may : D → Agent T → Prop} {a : Agent T} {M : Multiset (Lbl D T)} (gone : .agent a ∉ M) :
+    ∀ ρ N, .agent a ∈ ρ.take → ¬ (ofRules (OrCancels rows may)).Step M ρ N := fun _ N takes =>
+  (ofRules_exact _).finds.waits (Multiset.mem_of_le (Rule.take_le_redex _) takes) gone N
+
+/-! ### What must not be there -/
+
+omit [DecidableEq D] [DecidableEq T] [DecidablePred P] [DecidablePred Q] in
+/-- Whoever fires, an `await`, a `whenever` or a `choose`, excludes the atoms that its row excludes. -/
+theorem excludes_atom {ρ r : Rule (Lbl D T)} (fires : (∃ a, ρ = linearRule a r) ∨ ∃ t, ρ = wheneverRule t r) {d : D} :
+    Excludes ρ (.data d) ↔ Excludes r (.data d) := by
+  rcases fires with ⟨a, rfl⟩ | ⟨t, rfl⟩
+  · rw [Excludes, Excludes, linearRule_redex]
+    simp [linearRule]
+  · rw [Excludes, Excludes, wheneverRule_redex]
+    simp [wheneverRule]
+
+omit [DecidableEq D] [DecidableEq T] [DecidablePred Q] in
+/-- And it brings the atoms that its row brings. -/
+theorem brings_atom {ρ r : Rule (Lbl D T)} (fires : (∃ a, ρ = linearRule a r) ∨ ∃ t, ρ = wheneverRule t r) :
+    Brings (Atom P) ρ ↔ Brings (Atom P) r := by
+  rcases fires with ⟨a, rfl⟩ | ⟨t, rfl⟩
+  · rw [Brings, Brings, atoms_of_linearRule]
+    rfl
+  · rfl
+
+omit [DecidablePred Q] in
+/-- **Two rules that want to be alone.** The row of each makes a mark, in the firing itself, and excludes the marks of
+the other. As long as no firing takes more marks than it makes, never both fire. -/
+theorem never_both_marks {P' : D → Prop} [DecidablePred P'] {ρ ρ' r r' : Rule (Lbl D T)}
+    (fires : (∃ a, ρ = linearRule a r) ∨ ∃ t, ρ = wheneverRule t r)
+    (fires' : (∃ a, ρ' = linearRule a r') ∨ ∃ t, ρ' = wheneverRule t r') (brings : Brings (Atom P) r)
+    (brings' : Brings (Atom P') r') (excludes : ∀ d, P d → Excludes r' (.data d))
+    (excludes' : ∀ d, P' d → Excludes r (.data d)) (differ : ρ ≠ ρ') {M N : Multiset (Lbl D T)}
+    {steps : List (Rule (Lbl D T))} (run : (stores rows).Run M steps N)
+    (kept : ∀ σ ∈ steps, σ.take.countP (Atom P) ≤ σ.make.countP (Atom P) ∧
+      σ.take.countP (Atom P') ≤ σ.make.countP (Atom P')) : ¬ (ρ ∈ steps ∧ ρ' ∈ steps) := by
+  have exact := waiting_exact rows
+  refine exact.asksNow.never_both (exact.leaves _) (exact.leaves _) run kept ((brings_atom fires).mpr brings)
+    ((brings_atom fires').mpr brings') (fun x mark => ?_) (fun x mark => ?_) differ
+  · cases x with
+    | data d => exact (excludes_atom fires').mpr (excludes d mark)
+    | agent _ => exact mark.elim
+  · cases x with
+    | data d => exact (excludes_atom fires).mpr (excludes' d mark)
+    | agent _ => exact mark.elim
+
+/-! ### Now, or else
+
+`(else FIRING BODY)` asks once. The choice `ts` stands for its firing, and is there while it is asked. If it cannot fire
+now it is taken back, and `body` is what comes instead. -/
+
+/-- What comes instead, when the choice is taken back. -/
+def instead (ts : List T) (body : Multiset (Lbl D T)) : Rule (Lbl D T) :=
+    ⟨{.agent (.choose ts)}, 0, body, fun _ => false⟩
+
+variable (rows) in
+/-- The stores in which the choice `ts` is asked once, with `body` for the case that it cannot fire. -/
+abbrev storesOrElse (ts : List T) (body : Multiset (Lbl D T)) : Interaction (Multiset (Lbl D T)) (Lbl D T) :=
+  orElse (Fires rows) (fun ρ => ∃ r, LinRows rows (.choose ts) r ∧ ρ = linearRule (.choose ts) r) (instead ts body)
+
+omit [DecidablePred P] [DecidablePred Q] in
+/-- **It is decided at once**: the choice fires, or `body` comes instead. -/
+theorem else_at_once {ts : List T} (body : Multiset (Lbl D T)) {M : Multiset (Lbl D T)}
+    (asked : .agent (.choose ts) ∈ M) :
+    (∃ r N, LinRows rows (.choose ts) r ∧ (storesOrElse rows ts body).Step M (linearRule (.choose ts) r) N) ∨
+      ∃ N, (storesOrElse rows ts body).Step M (instead ts body) N := by
+  have ready : (instead ts body).Enabled M :=
+    ⟨by simpa [instead, Rule.redex] using asked, fun _ _ => rfl⟩
+  rcases orElse_decides (Fires rows) (fun ρ => ∃ r, LinRows rows (.choose ts) r ∧ ρ = linearRule (.choose ts) r)
+    (instead ts body) (fun ρ ⟨r, row, same⟩ => same ▸ fires_linearRule row) ready with
+        ⟨_, N, ⟨r, row, rfl⟩, step⟩ | step
+  · exact Or.inl ⟨r, N, row, step⟩
+  · exact Or.inr ⟨_, step⟩
+
+omit [DecidablePred P] [DecidablePred Q] in
+/-- **And `body` only if there is nothing now**: where it comes, no row of the choice is enabled. (No alternative gives
+`body` for nothing; it would be the same step.) -/
+theorem else_only_if_none (data : DataRows rows) {ts : List T} {body : Multiset (Lbl D T)}
+    (other : ¬ LinRows rows (.choose ts) ⟨0, 0, body, fun _ => false⟩) {M N : Multiset (Lbl D T)}
+    (step : (storesOrElse rows ts body).Step M (instead ts body) N) : ∀ t ∈ ts, ∀ r, rows t r → ¬ r.Enabled M := by
+  intro t member r row ready
+  obtain ⟨asked, _, own | ⟨_, none⟩⟩ := step
+  · obtain ⟨⟨take, keep, make, closed⟩, own, same⟩ :=
+      linear_mem_redex data own (a := .choose ts) trivial (by simp [instead, Rule.redex])
+    simp only [instead, linearRule, Rule.mk.injEq] at same
+    obtain ⟨takes, rfl, rfl, rfl⟩ := same
+    obtain rfl := (Multiset.cons_inj_right _).mp ((Multiset.cons_zero _).trans takes)
+    exact other own
+  · refine none _ ⟨r, ⟨t, member, row⟩, rfl⟩ ⟨?_, fun x there => ?_⟩
+    · rw [linearRule_redex]
+      exact cons_le_of_mem (by simpa [instead, Rule.redex] using asked.1) (agent_not_mem_row data row _) ready.1
+    · rw [linearRule_redex] at there
+      refine ready.2 x (Multiset.mem_of_le (tsub_le_tsub_left ?_ M) there)
+      exact Multiset.le_cons_self _ _
 
 end Store
 
@@ -320,8 +464,8 @@ theorem transform_spends (p : T → Prop) [DecidablePred p] : (transforms label)
 theorem transform_leaves (p : T → Prop) [DecidablePred p] : (transforms label).Leaves p :=
   leaves_of_le (fun _ _ _ step => (transform_balance step).ge) p
 
-/-- **What a `transform` takes is there, and beside it each atom it reads.** So one atom never meets two takes, nor a take
-and a read. -/
+/-- **What a `transform` takes is there, and beside it each atom it reads.** So one atom never meets two takes, nor a
+take and a read. -/
 theorem transform_finds : (transforms label).Finds := by
   rintro before _ after ⟨rule, rfl, picked, valid, _⟩
   exact ⟨(admits_of_valid valid).takes, fun x read => (admits_of_valid valid).reads x (Multiset.mem_coe.mp read)⟩
@@ -341,7 +485,8 @@ theorem transform_read_stays {before after : Configuration T O} {rule : RuleInst
     (Multiset.mem_coe.mpr read)
 
 /-- **A `transform` that lacks an atom doesn't fire**, and takes none of the others. -/
-theorem transform_waits {before : Configuration T O} {rule : RuleInstance T} {x : T} (needs : x ∈ rule.take ++ rule.read)
+theorem transform_waits {before : Configuration T O} {rule : RuleInstance T} {x : T}
+    (needs : x ∈ rule.take ++ rule.read)
     (missing : x ∉ labels label before.present) (after : Configuration T O) :
     ¬ ConstraintMultisetRewriting.Step (action T) label rule before after := fun step =>
   transform_finds.waits (S := transforms label) (ρ := said rule) (x := x)
@@ -377,7 +522,8 @@ theorem transform_reads_may_share : ¬ (transforms (fun _ : ℕ => ())).FindsEac
   have admitted : Admits rule (labels (fun _ : ℕ => ()) before.present) :=
     ⟨Multiset.zero_le _, fun a _ => by simp [labels, before, rule], fun _ member => by simp [rule] at member,
       fun _ member => by simp [rule] at member⟩
-  obtain ⟨picked, valid⟩ := valid_of_admits (fun _ : ℕ => ()) before rule ⟨(), fun _ member => by simp [before] at member⟩
+  obtain ⟨picked, valid⟩ :=
+      valid_of_admits (fun _ : ℕ => ()) before rule ⟨(), fun _ member => by simp [before] at member⟩
     (fun used _ => ⟨_, (Infinite.exists_notMem_finset used).choose_spec, rfl⟩) admitted
   have there := each ⟨rule, rfl, picked, valid, rfl⟩
   exact absurd (Multiset.card_le_card there) (by simp [said, Rule.redex, transforms, labels, before, rule])
@@ -395,6 +541,12 @@ end Transform
 #print axioms overtaken_by_a_taker
 #print axioms whenever_serves_all
 #print axioms choose_the_one_there
+#print axioms answered_or_cancelled
+#print axioms either_answer_or_cancel
+#print axioms too_late
+#print axioms never_both_marks
+#print axioms else_at_once
+#print axioms else_only_if_none
 #print axioms transform_balance
 #print axioms transform_finds
 #print axioms transform_uses_once

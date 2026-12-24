@@ -12,8 +12,8 @@ theoretical sense? None does (`final_exhausted`).
 
 The reason is an invariant of all runs (`Watched`): for each instance of a rule that applies, a walk of one of its
 constraints is pending, and has not gone beyond the place where it would find the instance. A new constraint starts its
-walk at the first occurrence; a walk leaves an occurrence only when no instance applies there; and a constraint whose walk
-is cut off is no longer in the store, so no instance has it.
+walk at the first occurrence; a walk leaves an occurrence only when no instance applies there; and a constraint whose
+walk is cut off is no longer in the store, so no instance has it.
 
 This is one half of the correctness of the refined semantics: G. J. Duck, P. J. Stuckey, M. García de la Banda and
 C. Holzbaur, *The refined operational semantics of Constraint Handling Rules*, ICLP 2004, LNCS 3132, Theorem 1 (a final
@@ -258,7 +258,8 @@ theorem unvisited_store_applies : ∃ (program : Program) (state : State) (index
       Applicable program state index rule environment selection := by
   let rule : Rule := ⟨"done", [], [⟨"job", []⟩], [], []⟩
   let job : Occurrence := ⟨0, ⟨"job", []⟩⟩
-  refine ⟨⟨[⟨"job", 0⟩], [rule]⟩, ⟨[], [job], [], 1, .running⟩, 0, rule, [], ⟨[], [job], []⟩, rfl, by simp [rule, Rule.heads],
+  refine ⟨⟨[⟨"job", 0⟩], [rule]⟩, ⟨[], [job], [], 1, .running⟩, 0, rule, [], ⟨[], [job], []⟩, rfl,
+      by simp [rule, Rule.heads],
     by simp [State.WellFormed, job], ⟨rfl, ?_, fun none => by simp [rule] at none, rfl⟩⟩
   exact ⟨List.Perm.refl _, by simp [Selection.heads], .nil, .cons rfl .nil, by simp, by simp⟩
 

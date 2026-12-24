@@ -113,8 +113,8 @@ theorem taken_le_of_forall {rules : List (Rule Thing)} (each : ∀ ρ ∈ rules,
       rw [taken_cons, taken_cons]
       exact Nat.add_le_add (each ρ List.mem_cons_self) (ih fun σ member => each σ (List.mem_cons_of_mem _ member))
 
-/-- **What is passed over stays.** If no step takes more messages (`p`) than receivers (`q`), then the messages that were
-there and were sent are still there, but for one for each receiver that was there or came. -/
+/-- **What is passed over stays.** If no step takes more messages (`p`) than receivers (`q`), then the messages that
+were there and were sent are still there, but for one for each receiver that was there or came. -/
 theorem passed_over_stay (leaves : S.Leaves p) (spends : S.Spends q) {s t : State} {rules : List (Rule Thing)}
     (run : S.Run s rules t) (oneEach : ∀ ρ ∈ rules, ρ.take.countP p ≤ ρ.take.countP q) :
     (S.holds s).countP p + made p rules ≤ (S.holds t).countP p + ((S.holds s).countP q + made q rules) := by
@@ -323,7 +323,8 @@ theorem meetings_need_leaves_receivers : ∃ S : Interaction (Multiset Item) Ite
     {gotFirst, late}, .cons ⟨trivial, by decide, by decide⟩ (.nil _), by decide, by decide, by decide⟩
 
 /-- **If a step takes a message for nobody**, more are taken than there are receivers. -/
-theorem meetings_need_pairs : ∃ s rules t, sound.Run s rules t ∧ AtRest (sound.holds t) ∧ ¬ Meet (sound.holds s) rules :=
+theorem meetings_need_pairs : ∃ s rules t, sound.Run s rules t ∧ AtRest (sound.holds t) ∧
+    ¬ Meet (sound.holds s) rules :=
   ⟨{early, late, first}, [byFirst, ⟨{late}, 0, 0, fun _ => false⟩], {gotFirst},
     .cons (m := {gotFirst, late}) ⟨trivial, by decide, by decide⟩ (.cons ⟨trivial, by decide, by decide⟩ (.nil _)),
     by decide, by decide⟩
@@ -334,7 +335,8 @@ theorem meetings_need_rest : ∃ s rules t, sound.Run s rules t ∧ Pairs rules 
 
 /-- **Without `Answers`** a system may stand still, with a message beside a receiver that could take it. -/
 theorem at_rest_needs_answers : ∃ S : Interaction (Multiset Item) Item, S.Exact ∧
-    (∀ ρ u, ¬ S.Step {early, first} ρ u) ∧ byFirst.Enabled (S.holds {early, first}) ∧ ¬ AtRest (S.holds {early, first}) :=
+    (∀ ρ u, ¬ S.Step {early, first} ρ u) ∧ byFirst.Enabled (S.holds {early, first}) ∧
+        ¬ AtRest (S.holds {early, first}) :=
   ⟨choosy (fun _ => True) fun _ _ => False, choosy_exact _, fun _ _ step => step.2.2.2, by decide, by decide⟩
 
 /-- **If a receiver has no rule for a message**, both stay, and nothing is possible. -/

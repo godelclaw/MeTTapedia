@@ -11,8 +11,10 @@ that needs one can be tested by the system that lacks it.
 
 | system | what goes wrong | what it lacks |
 |---|---|---|
-| `repeating` | with each step some things appear that nobody made: a message is delivered and stays under way | `Spends` |
-| `losing` | with each step some things disappear that nobody took: a network drops them, a mailbox is emptied | `Leaves` |
+| `repeating` | with each step some things appear that nobody made: a message is delivered and stays under way |
+`Spends` |
+| `losing` | with each step some things disappear that nobody took: a network drops them, a mailbox is emptied |
+`Leaves` |
 | `onCredit` | a step may take what it makes itself | `Finds`, for what is taken |
 | `fromMemory` | a step reads what it remembers, without a look whether it is still there | `Finds`, for what is read |
 | `sharing` | two reads of a step may find the same thing | `FindsEach` |

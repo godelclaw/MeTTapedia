@@ -1,6 +1,7 @@
 module
 
-public import Mettapedia.GSLT.Coordination.InteractionLaws.Uses
+public import Mettapedia.GSLT.Coordination.InteractionLaws.Absence
+public import Mettapedia.GSLT.Coordination.InteractionLaws.Order
 public import Mettapedia.Languages.Erlang.ReceiveTimeout
 
 /-!
@@ -18,17 +19,23 @@ What a step takes was there, what it doesn't take stays, and what came is there,
 steps do (`receiving_exact`, `serving_exact`), and wherever a message is accepted, one is received
 (`receiving_answers`, `serving_answers`). So
 
-* a receive is answered once, by one message or by its time, and never by both (`answered_once`): an answer and a timeout
-  that cancels the wait exclude each other;
+* a receive is answered once, by one message or by its time, and never by both (`answered_once`): an answer and a
+  timeout that cancels the wait exclude each other;
 * one receive takes one message and leaves the others (`takes_one`, `one_receive`);
 * of a receive with several patterns only the one whose message is there goes on (`receives_what_is_there`);
-* with the limit zero it gives up only if none of its messages is accepted (`gives_up_at_once_only_if_none`). With
-  another limit it may give up beside such a message (`may_give_up_beside_a_message`);
-* a server receives each message that it accepts once, and leaves the others (`server_receives_all`).
+* with the limit zero it gives up only if none of its messages is accepted (`gives_up_at_once_only_if_none`,
+  `gives_up_only_where_none`), and it never waits (`decides_at_once`). With another limit it may give up beside such a
+  message (`may_give_up_beside_a_message`);
+* a server receives each message that it accepts once, and leaves the others (`server_receives_all`);
+* messages that it doesn't accept don't hold it up (`server_not_held_up`), and they keep their places in the queue
+  (`server_passes_over`): no step moves a message (`serving_places`, `receiving_places`).
 
 **Where it differs**: which message is received isn't open. It is the oldest of those that are accepted
-(`receives_the_oldest`), so of two of them the younger can't be the first (`younger_waits`, `not_open`), whereas in the rho calculus and
-in Constraint Handling Rules either can be the one (`RhoCommunication.every_pair`, `ConstraintHandlingRules.either_item`).
+(`receives_the_oldest`), so of two of them the younger can't be the first (`younger_waits`, `not_open`), and over a run
+they are received in the order in which they came (`serving_inOrder`). In the rho calculus and in Constraint Handling
+Rules either can be the one (`RhoCommunication.every_pair`, `ConstraintHandlingRules.either_item`).
+
+`Controls` has a small program for each.
 
 Erlang/OTP reference manual, *Expressions*, section Receive. This is a model of the language and not of the runtime
 system's code.
@@ -64,7 +71,8 @@ def held (queue : List α) : Multiset (Held α) := (queue.map Held.message : Lis
 @[simp] theorem held_append (first second : List α) : held (first ++ second) = held first + held second := by
   simp [held, ← Multiset.coe_add]
 
-@[simp] theorem held_cons (value : α) (queue : List α) : held (value :: queue) = Held.message value ::ₘ held queue := rfl
+@[simp] theorem held_cons (value : α) (queue : List α) :
+    held (value :: queue) = Held.message value ::ₘ held queue := rfl
 
 @[simp] theorem held_nil : held ([] : List α) = 0 := rfl
 
@@ -171,7 +179,8 @@ inductive Goes : Process α β → Process α β → Prop
       Goes (.looks limit queue) (.done answer)
   | fallsAsleep {limit : ℕ} {queue : List α} {waiting : Waiting α} (look : first select limit queue = .inr waiting) :
       Goes (.looks limit queue) (.sleeps waiting)
-  | happens (waiting : Waiting α) (happening : Happening α) : Goes (.sleeps waiting) (.sleeps (waiting.happens happening))
+  | happens (waiting : Waiting α) (happening : Happening α) :
+      Goes (.sleeps waiting) (.sleeps (waiting.happens happening))
   | wakes {waiting : Waiting α} {answer : Answer α β} (awake : Awake select waiting answer) :
       Goes (.sleeps waiting) (.done answer)
 
@@ -316,7 +325,8 @@ theorem one_receive_held (process : Process α β) : ((receiving select).holds p
   | done answer => cases answer <;> exact (none _).le.trans (Nat.zero_le _)
 
 omit [DecidableEq α] in
-theorem no_new_receive {before after : Process α β} {ρ : Rule (Held α)} (step : (receiving select).Step before ρ after) :
+theorem no_new_receive {before after : Process α β} {ρ : Rule (Held α)}
+    (step : (receiving select).Step before ρ after) :
     ¬ Makes IsReceive ρ := by
   rintro ⟨x, member, receive⟩
   cases step with
@@ -333,7 +343,8 @@ theorem answered_once {before after : Process α β} {steps : List (Rule (Held �
     obtain ⟨_, _, step⟩ := run.step_of_mem member
     exact no_new_receive step
 
-/-- **It takes at most one message, and the others stay**: whatever was there and came is there afterwards, but for one. -/
+/-- **It takes at most one message, and the others stay**: whatever was there and came is there afterwards, but for one.
+-/
 theorem takes_one {before after : Process α β} {steps : List (Rule (Held α))}
     (run : (receiving select).Run before steps after) :
     taken IsMessage steps ≤ 1 ∧ ((receiving select).holds before).countP IsMessage + made IsMessage steps ≤
@@ -387,8 +398,8 @@ theorem receiving_answers : (receiving select).Answers (Receives select) := by
       exact ⟨_, _, ⟨value', by rw [accepts']; rfl, rfl⟩, .receives split skipped accepts'⟩
   | done answer => cases answer <;> exact absurd waits (receive_not_held _)
 
-/-- **One receive, and something that it accepts: it gets exactly one message, and the others stay.** Its time doesn't end
-the wait in this run, and at the end nothing is left to receive or nobody who receives. -/
+/-- **One receive, and something that it accepts: it gets exactly one message, and the others stay.** Its time doesn't
+end the wait in this run, and at the end nothing is left to receive or nobody who receives. -/
 theorem one_receive {before after : Process α β} {steps : List (Rule (Held α))}
     (run : (receiving select).Run before steps after) (waits : .receive ∈ (receiving select).holds before)
     (patient : ∀ ρ ∈ steps, ρ ≠ givesUp ∧ ρ ≠ givesUpAtOnce select)
@@ -430,9 +441,9 @@ theorem one_receive {before after : Process α β} {steps : List (Rule (Held α)
   exact one_receiver (receiving_exact.spends _) (receiving_exact.leaves _) (receiving_exact.spends _)
     (receiving_exact.leaves _) run pairs ends one something
 
-/-- **A receive with several patterns goes on with what is there.** `select` says which clause accepts a message, and what
-comes of it. If one message is there that some clause accepts, and every other message that some clause would accept is
-missing, then that one is received, and no other. -/
+/-- **A receive with several patterns goes on with what is there.** `select` says which clause accepts a message, and
+what comes of it. If one message is there that some clause accepts, and every other message that some clause would
+accept is missing, then that one is received, and no other. -/
 theorem receives_what_is_there {process : Process α β} {value : α} (waits : .receive ∈ (receiving select).holds process)
     (there : .message value ∈ (receiving select).holds process) (accepts : (select value).isSome)
     (others : ∀ value', (select value').isSome → value' ≠ value → .message value' ∉ (receiving select).holds process) :
@@ -464,6 +475,27 @@ theorem gives_up_at_once_only_if_none {queue : List α} {after : Process α β} 
   | givesUpAtOnce nothing => exact Or.inr ⟨rfl, nothing⟩
   | fallsAsleep later _ => exact absurd rfl later
 
+/-- **Giving up at once is for the case that there is nothing now**: where it is possible, no message that the receive
+accepts is there, and it can't receive any. -/
+theorem gives_up_only_where_none {process after : Process α β}
+    (step : (receiving select).Step process (givesUpAtOnce select) after) {value : α}
+    (accepts : (select value).isSome) :
+    .message value ∉ (receiving select).holds process ∧ ∀ u, ¬ (receiving select).Step process (receives value) u := by
+  have excludes : Excludes (givesUpAtOnce select) (.message value) :=
+    ⟨decide_eq_true (show Accepted select (.message value) from accepts), by simp [givesUpAtOnce, Rule.redex]⟩
+  exact ⟨receiving_exact.asksNow.absent step excludes, receiving_exact.asksNow.default_only_if_none
+    receiving_exact.finds step ⟨_, by simp [receives, Rule.redex], excludes⟩⟩
+
+omit [DecidableEq α] in
+/-- **And then at once**: with the limit zero the first look decides, whatever is there. -/
+theorem decides_at_once (queue : List α) : ∃ ρ after, (Receives select ρ ∨ ρ = givesUpAtOnce select) ∧
+    (receiving select).Step (.looks 0 queue) ρ after := by
+  cases selected : selectFirst select queue with
+  | none => exact ⟨_, _, .inr rfl, .givesUpAtOnce ((selectFirst_none_iff select queue).mp selected)⟩
+  | some pair =>
+      obtain ⟨before, value, after, split, accepts, skipped, _⟩ := selectFirst_some_iff.mp selected
+      exact ⟨_, _, .inl ⟨value, by rw [accepts]; rfl, rfl⟩, .receivesAtOnce split skipped accepts⟩
+
 omit [DecidableEq α] in
 /-- **With another limit it may give up beside a message that it accepts**: when both are there before the process runs
 again, either answer is permitted. -/
@@ -483,8 +515,8 @@ end Decided
 
 /-! ## A server -/
 
-/-- **A process that receives in a loop**: messages come, and the receive takes the first that it accepts and is there for
-the next. -/
+/-- **A process that receives in a loop**: messages come, and the receive takes the first that it accepts and is there
+for the next. -/
 inductive Serves (select : α → Option β) : List α → Rule (Held α) → List α → Prop
   | arrives (queue : List α) (value : α) : Serves select queue (arrives value) (queue ++ [value])
   | serves {before after : List α} {value : α} (skipped : ∀ prior ∈ before, select prior = none)
@@ -528,7 +560,8 @@ theorem serving_exact : (serving select).Exact := by
         rw [Multiset.sub_singleton, Multiset.erase_cons_head, add_zero]
 
 /-- The server gets a message that it accepts. -/
-def ServesSome (select : α → Option β) (ρ : Rule (Held α)) : Prop := ∃ value, (select value).isSome ∧ ρ = servesOne value
+def ServesSome (select : α → Option β) (ρ : Rule (Held α)) : Prop :=
+    ∃ value, (select value).isSome ∧ ρ = servesOne value
 
 theorem serving_answers : (serving select).Answers (ServesSome select) := by
   rintro queue _ ⟨value, accepts, rfl⟩ ready
@@ -542,8 +575,8 @@ theorem serving_answers : (serving select).Answers (ServesSome select) := by
       obtain ⟨before, value', after, rfl, accepts', skipped, _⟩ := selectFirst_some_iff.mp selected
       exact ⟨_, _, ⟨value', by rw [accepts']; rfl, rfl⟩, .serves skipped (by rw [accepts']; rfl)⟩
 
-/-- **A server receives every message that it accepts, each once**: in every run after which it cannot receive any more, it
-received as many as were there and came. No other message was taken. -/
+/-- **A server receives every message that it accepts, each once**: in every run after which it cannot receive any more,
+it received as many as were there and came. No other message was taken. -/
 theorem server_receives_all {before after : List α} {steps : List (Rule (Held α))}
     (run : (serving select).Run before steps after) (rest : selectFirst select after = none) :
     taken (Accepted select) steps =
@@ -570,9 +603,10 @@ theorem server_receives_all {before after : List α} {steps : List (Rule (Held �
 /-! ## The oldest first -/
 
 omit [DecidableEq α] in
-/-- **The message that is received is the oldest of those that are accepted**: all before it are not, and they keep their
-places. -/
-theorem receives_the_oldest {before after : List α} {value : α} (step : (serving select).Step before (servesOne value) after) :
+/-- **The message that is received is the oldest of those that are accepted**: all before it are not, and they keep
+their places. -/
+theorem receives_the_oldest {before after : List α} {value : α}
+    (step : (serving select).Step before (servesOne value) after) :
     ∃ front back, before = front ++ value :: back ∧ after = front ++ back ∧ (select value).isSome ∧
       ∀ prior ∈ front, select prior = none := by
   generalize shape : servesOne value = ρ at step
@@ -587,7 +621,8 @@ theorem receives_the_oldest {before after : List α} {value : α} (step : (servi
 
 omit [DecidableEq α] in
 /-- The younger of two messages that are accepted can't be the first. -/
-theorem younger_waits {older younger : α} (accepts : (select older).isSome) (differ : younger ≠ older) (after : List α) :
+theorem younger_waits {older younger : α} (accepts : (select older).isSome) (differ : younger ≠ older)
+    (after : List α) :
     ¬ (serving select).Step [older, younger] (servesOne younger) after := fun step => by
   obtain ⟨front, back, split, _, _, skipped⟩ := receives_the_oldest step
   cases front with
@@ -597,8 +632,8 @@ theorem younger_waits {older younger : α} (accepts : (select older).isSome) (di
       rw [← (List.cons.inj split).1] at this
       simp [this] at accepts
 
-/-- **So the choice isn't open** for a receive that accepts two different messages: it answers, but not each of the rules
-that are enabled has its step. -/
+/-- **So the choice isn't open** for a receive that accepts two different messages: it answers, but not each of the
+rules that are enabled has its step. -/
 theorem not_open {older younger : α} (accepts : (select older).isSome) (accepts' : (select younger).isSome)
     (differ : younger ≠ older) : ¬ (serving select).Open (ServesSome select) := by
   intro possible
@@ -611,6 +646,207 @@ theorem not_open {older younger : α} (accepts : (select older).isSome) (accepts
     tauto)
   exact younger_waits accepts differ after step
 
+/-! ## Places in the queue -/
+
+/-- The messages in the order in which they came. -/
+def queued (queue : List α) : List (Held α) := queue.map .message
+
+omit [DecidableEq α] in
+@[simp] theorem queued_append (first second : List α) : queued (first ++ second) = queued first ++ queued second := by
+  simp [queued]
+
+omit [DecidableEq α] in
+@[simp] theorem queued_cons (value : α) (queue : List α) :
+    queued (value :: queue) = .message value :: queued queue := rfl
+
+omit [DecidableEq α] in
+/-- **A server moves no message**: the one that it receives leaves the queue, and one that comes goes to its end. -/
+theorem serving_places : (serving select).KeepsPlaces queued := by
+  intro before ρ after step
+  cases step with
+  | arrives _ value => exact ⟨queued before, [.message value], List.Sublist.refl _, le_rfl, by simp [queued]⟩
+  | @serves front back value _ _ =>
+      refine ⟨queued (front ++ back), [], ?_, by simp, by simp⟩
+      rw [queued_append, queued_append, queued_cons]
+      exact (List.Sublist.refl _).append (List.sublist_cons_self _ _)
+
+omit [DecidableEq α] in
+/-- **First come, first served**, for the messages that the server accepts. -/
+theorem serving_inOrder : (serving select).InOrder queued (Accepted select) := by
+  intro before ρ after step
+  cases step with
+  | arrives _ value =>
+      refine ⟨[], [Held.message value].filter (Accepted select), by simp [arrives], ?_, ?_⟩
+      · rw [← Multiset.filter_coe]
+        rfl
+      · simp [queued]
+  | @serves front back value skipped accepts =>
+      have none : (queued front).filter (Accepted select) = [] := List.filter_eq_nil_iff.mpr fun x member => by
+        obtain ⟨prior, inside, rfl⟩ := List.mem_map.mp member
+        simp [Accepted, skipped prior inside]
+      have one : Accepted select (.message value) := accepts
+      refine ⟨[.message value], [], ?_, by simp [servesOne], ?_⟩
+      · change _ = Multiset.filter (Accepted select) {.message value}
+        rw [Multiset.filter_singleton, ite_eq_left one]
+        rfl
+      · rw [queued_append, queued_cons, queued_append, List.filter_append, List.filter_append, none,
+          List.filter_cons_of_pos (by simpa using one)]
+        simp
+
+omit [DecidableEq α] in
+theorem accepted_in_queue (queue : List α) :
+    ((serving select).holds queue).countP (Accepted select) = (queued queue).countP (Accepted select) := by
+  change Multiset.countP _ (Held.receive ::ₘ held queue) = _
+  rw [Multiset.countP_cons_of_neg _ id]
+  exact Multiset.coe_countP _ _
+
+/-- The held thing is a message that the receive passes over. -/
+def PassedOver (select : α → Option β) : Held α → Prop
+  | .message value => select value = none
+  | .receive => False
+
+instance (select : α → Option β) : DecidablePred (PassedOver select)
+  | .message value => decidable_of_iff ((select value).isNone = true) Option.isNone_iff_eq_none
+  | .receive => isFalse id
+
+/-- **The messages that a server doesn't accept keep their places**, whatever it receives and whatever comes. -/
+theorem server_passes_over {before after : List α} {steps : List (Rule (Held α))}
+    (run : (serving select).Run before steps after) : ∃ came : List (Held α),
+      (queued after).filter (PassedOver select) = (queued before).filter (PassedOver select) ++ came ∧
+        came.length = made (PassedOver select) steps := by
+  refine passed_over_in_place serving_places (fun queue => ?_) (serving_exact.leaves _) run fun ρ member => ?_
+  · change Multiset.countP _ (Held.receive ::ₘ held queue) = _
+    rw [Multiset.countP_cons_of_neg _ id]
+    exact Multiset.coe_countP _ _
+  · rintro ⟨x, inside, passed⟩
+    obtain ⟨_, _, step⟩ := run.step_of_mem member
+    cases step with
+    | arrives _ _ => exact Multiset.notMem_zero _ inside
+    | serves _ accepts =>
+        rw [Multiset.mem_singleton.mp inside] at passed
+        rw [show select _ = none from passed] at accepts
+        cases accepts
+
+/-- **It isn't held up by them**: if a message is there that it accepts, it receives one, whatever stands before it. -/
+theorem server_not_held_up {queue : List α} {value : α} (there : value ∈ queue) (accepts : (select value).isSome) :
+    ∃ value' after, (select value').isSome ∧ (serving select).Step queue (servesOne value') after := by
+  obtain ⟨_, after, ⟨value', accepts', rfl⟩, step⟩ :=
+    serving_answers.passes_over (S := serving select) (s := queue) ⟨value, accepts, rfl⟩ (fun _ => rfl) (by
+      change (Held.message value ::ₘ Held.receive ::ₘ 0) ≤ Held.receive ::ₘ held queue
+      rw [Multiset.cons_swap]
+      exact (Multiset.cons_le_cons_iff _).mpr (Multiset.singleton_le.mpr (message_mem_held.mpr there)))
+  exact ⟨value', after, accepts', step⟩
+
+/-- The messages that a process holds, in the order in which they came. -/
+def Process.queued : Process α β → List (Held α)
+  | .looks _ queue => ErlangReceive.queued queue
+  | .sleeps waiting => ErlangReceive.queued waiting.queue
+  | .done (.received _ queue) => ErlangReceive.queued queue
+  | .done (.timedOut queue) => ErlangReceive.queued queue
+
+omit [DecidableEq α] in
+/-- **A receive with a time limit moves no message either.** -/
+theorem receiving_places : (receiving select).KeepsPlaces Process.queued := by
+  have without : ∀ (front back : List α) (value : α),
+      (queued (front ++ back)).Sublist (queued (front ++ value :: back)) :=
+    fun front back value => by
+      rw [queued_append, queued_append, queued_cons]
+      exact (List.Sublist.refl _).append (List.sublist_cons_self _ _)
+  intro before ρ after step
+  cases step with
+  | receivesAtOnce split _ _ =>
+      subst split
+      exact ⟨_, [], without _ _ _, by simp, (List.append_nil _).symm⟩
+  | @receives waiting front back value result split _ _ =>
+      obtain ⟨queue, left⟩ := waiting
+      cases split
+      exact ⟨_, [], without _ _ _, by simp, (List.append_nil _).symm⟩
+  | arrives waiting value =>
+      exact ⟨queued waiting.queue, [.message value], List.Sublist.refl _, le_rfl, by
+        simp [Process.queued, Waiting.happens, queued]⟩
+  | givesUpAtOnce _ | fallsAsleep _ _ | time _ | givesUp _ =>
+      exact ⟨_, [], List.Sublist.refl _, by simp, (List.append_nil _).symm⟩
+
+/-! ## Runs that end
+
+The receive accepts the even numbers: `receive N when N rem 2 =:= 0 -> N div 2 after Limit -> timeout end`. -/
+
+namespace Controls
+
+def half (n : ℕ) : Option ℕ := if n % 2 = 0 then some (n / 2) else none
+
+theorem goes_on {select : ℕ → Option ℕ} {ρ : Rule (Held ℕ)} (other : Multiset.card ρ.take ≠ 1) :
+    ρ ≠ givesUp ∧ ρ ≠ givesUpAtOnce select :=
+  ⟨by rintro rfl; exact other rfl, by rintro rfl; exact other rfl⟩
+
+/-- **A message answers the receive.** `1` is passed over; then the process sleeps, `4` comes and is received, and `1`
+is still there. It is one run of the kind that `one_receive` speaks of. -/
+theorem answered_by_a_message :
+    (receiving half).Run (.looks 2 [1]) [silent, arrives 4, receives 4] (.done (.received 2 [1])) ∧
+      taken IsReceive [silent, arrives 4, receives 4] = 1 ∧
+      taken (Accepted half) [silent, arrives 4, receives 4] = 1 := by
+  have run : (receiving half).Run (.looks 2 [1]) [silent, arrives 4, receives 4] (.done (.received 2 [1])) :=
+    .cons (.fallsAsleep (by decide) (by decide)) (.cons (.arrives ⟨[1], 2⟩ 4)
+      (.cons (.receives (before := [1]) (after := []) rfl (by decide) rfl) (.nil _)))
+  have waits : Held.receive ∈ (receiving half).holds (.looks 2 [1]) :=
+    show Held.receive ∈ Held.receive ::ₘ held [1] from Multiset.mem_cons_self _ _
+  have patient : ∀ ρ ∈ [silent, arrives 4, receives 4], Multiset.card ρ.take ≠ 1 := by decide
+  refine ⟨run, (one_receive run waits (fun ρ member => goes_on (patient ρ member)) ?_ (by decide)).1, by decide⟩
+  rintro _ _ _ ⟨⟩
+
+/-- **Its time answers the receive.** Nobody sends anything that it accepts; the messages stay. -/
+theorem answered_by_its_time :
+    (receiving half).Run (.looks 1 [1]) [silent, silent, givesUp] (.done (.timedOut [1])) :=
+  .cons (.fallsAsleep (by decide) (by decide)) (.cons (.time ⟨[1], 1⟩) (.cons (.givesUp rfl) (.nil _)))
+
+/-- **Both are there when it runs again**: either answer, and each time only one. -/
+theorem either_answer :
+    (receiving half).Step (.sleeps ⟨[1, 4], 0⟩) (receives 4) (.done (.received 2 [1])) ∧
+      (receiving half).Step (.sleeps ⟨[1, 4], 0⟩) givesUp (.done (.timedOut [1, 4])) :=
+  ⟨.receives (before := [1]) (after := []) rfl (by decide) rfl, .givesUp rfl⟩
+
+/-- **The limit zero**: `4` is there and is received; where only `1` is there the receive gives up at once. -/
+theorem at_once :
+    (receiving half).Step (.looks 0 [1, 4]) (receives 4) (.done (.received 2 [1])) ∧
+      (∀ after, ¬ (receiving half).Step (.looks 0 [1, 4]) (givesUpAtOnce half) after) ∧
+      (receiving half).Step (.looks 0 [1]) (givesUpAtOnce half) (.done (.timedOut [1])) := by
+  refine ⟨.receivesAtOnce (before := [1]) (after := []) rfl (by decide) rfl, fun after step => ?_,
+    .givesUpAtOnce (by decide)⟩
+  rcases gives_up_at_once_only_if_none step with ⟨value, _, _, same⟩ | ⟨_, nothing⟩
+  · have := congrArg (fun ρ : Rule (Held ℕ) => Multiset.card ρ.take) same
+    exact absurd this (by simp [givesUpAtOnce, receives])
+  · exact absurd (nothing 4 (by decide)) (by decide)
+
+/-- **Two messages that it accepts**: it gets the older one, the other stays, and the younger can't be the first. -/
+theorem the_older_one :
+    (serving half).Step [4, 6] (servesOne 4) [6] ∧ ∀ after, ¬ (serving half).Step [4, 6] (servesOne 6) after :=
+  ⟨.serves (before := []) (by decide) (by decide), younger_waits (by decide) (by decide)⟩
+
+/-- **A server** receives both messages that it accepts, also the one that comes later, and passes over the others. -/
+theorem both_received :
+    (serving half).Run [1, 4] [servesOne 4, arrives 3, arrives 6, servesOne 6] [1, 3] ∧
+      taken (Accepted half) [servesOne 4, arrives 3, arrives 6, servesOne 6] = 2 := by
+  have run : (serving half).Run [1, 4] [servesOne 4, arrives 3, arrives 6, servesOne 6] [1, 3] :=
+    .cons (.serves (before := [1]) (after := []) (by decide) (by decide))
+        (.cons (.arrives [1] 3) (.cons (.arrives [1, 3] 6)
+      (.cons (.serves (before := [1, 3]) (after := []) (by decide) (by decide)) (.nil _))))
+  exact ⟨run, (server_receives_all run (by decide)).1.trans (by decide)⟩
+
+/-- **What it passes over stays where it stands.** `1` and `3` stand before `4`. It is received, they are still there in
+the same order, and `5`, which came in the meantime, is behind them. In every run of this server the odd numbers that
+were there stay in front of those that came. -/
+theorem passes_over :
+    (serving half).Run [1, 3, 4] [arrives 5, servesOne 4] [1, 3, 5] ∧
+      ∀ steps queue, (serving half).Run [1, 3, 4] steps queue → ∃ came : List (Held ℕ),
+        (queued queue).filter (PassedOver half) = [.message 1, .message 3] ++ came := by
+  refine ⟨.cons (.arrives [1, 3, 4] 5)
+      (.cons (.serves (before := [1, 3]) (after := [5]) (by decide) (by decide)) (.nil _)),
+    fun steps queue run => ?_⟩
+  obtain ⟨came, places, _⟩ := server_passes_over run
+  exact ⟨came, places.trans (congrArg (· ++ came) (by decide))⟩
+
+end Controls
+
 #print axioms receiving_step_iff
 #print axioms receiving_exact
 #print axioms receiving_answers
@@ -619,6 +855,8 @@ theorem not_open {older younger : α} (accepts : (select older).isSome) (accepts
 #print axioms one_receive
 #print axioms receives_what_is_there
 #print axioms gives_up_at_once_only_if_none
+#print axioms gives_up_only_where_none
+#print axioms decides_at_once
 #print axioms may_give_up_beside_a_message
 #print axioms serving_step_iff
 #print axioms serving_exact
@@ -626,5 +864,17 @@ theorem not_open {older younger : α} (accepts : (select older).isSome) (accepts
 #print axioms server_receives_all
 #print axioms receives_the_oldest
 #print axioms not_open
+#print axioms serving_places
+#print axioms serving_inOrder
+#print axioms server_passes_over
+#print axioms server_not_held_up
+#print axioms receiving_places
+#print axioms Controls.answered_by_a_message
+#print axioms Controls.answered_by_its_time
+#print axioms Controls.either_answer
+#print axioms Controls.at_once
+#print axioms Controls.the_older_one
+#print axioms Controls.both_received
+#print axioms Controls.passes_over
 
 end Mettapedia.GSLT.Coordination.InteractionLaws.ErlangReceive

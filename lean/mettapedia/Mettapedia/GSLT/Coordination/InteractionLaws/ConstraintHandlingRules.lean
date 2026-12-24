@@ -1,6 +1,6 @@
 module
 
-public import Mettapedia.GSLT.Coordination.InteractionLaws.Uses
+public import Mettapedia.GSLT.Coordination.InteractionLaws.Order
 public import Mettapedia.Languages.CHR.FinalStates
 public import Mettapedia.Languages.CHR.Declared
 public import Mettapedia.Languages.CHR.Examples
@@ -15,23 +15,27 @@ that is told adds one constraint, and every other step leaves the store and the 
 things are the constraints with their identities, so each is there once, and none ever comes again (`never_again`).
 
 The machine meets the conditions on what steps do (`machine_exact`): a constraint is removed by at most one firing
-(`removed_once`); a constraint that is kept stays (`kept_stays`); a rule that lacks one of its heads doesn't fire, and has
-removed nothing meanwhile (`waits_for_all_heads`); and two heads of a firing are two constraints, whether they are removed
-or kept (`heads_are_apart`). The last one is where CHR and `transform` differ: two reads of a `transform` may be met by one
-atom (`WaitingRules.transform_reads_may_share`).
+(`removed_once`); a constraint that is kept stays (`kept_stays`); a rule that lacks one of its heads doesn't fire, and
+has removed nothing meanwhile (`waits_for_all_heads`); and two heads of a firing are two constraints, whether they are
+removed or kept (`heads_are_apart`). The last one is where CHR and `transform` differ: two reads of a `transform` may be
+met by one atom (`WaitingRules.transform_reads_may_share`).
 
-It is not open: the constraint that is active and the order of the rules decide what fires first, and between two firings
-the machine works on its goals. But a run that ends has tried everything (`CHR.final_exhausted`). That is all that the
-laws on meetings ask for, and so in every run that ends:
+It is not open: the constraint that is active and the order of the rules decide what fires first, and between two
+firings the machine works on its goals. But a run that ends has tried everything (`CHR.final_exhausted`). That is all
+that the laws on meetings ask for, and so in every run that ends:
 
 * an instance of a rule that applied at some time has fired, or somebody removed one of its heads (`overtaken`);
-* the constraints of some names and those of some others, which the rules remove in pairs, meet as often as the smaller of
-  the two numbers says (`names_meet`): `gate, item(X) <=> chosen(X)` takes one item for each gate, as long as both last
-  (`gates_take_items`). Which item it is stays open, for the partner of the active constraint is any that matches
-  (`any_partner`, `either_item`);
-* one who waits for two kinds of constraints gets one of them (`reply_or_cancel`), and the one that is there, if the other
-  isn't (`only_the_reply`);
+* the constraints of some names and those of some others, which the rules remove in pairs, meet as often as the smaller
+  of the two numbers says (`names_meet`): `gate, item(X) <=> chosen(X)` takes one item for each gate, as long as both
+  last (`gates_take_items`). Which item it is stays open, for the partner of the active constraint is any that matches
+  (`any_partner`, `either_item`), and no order of the items is an order in which they are taken (`no_order`);
+* one who waits for two kinds of constraints gets one of them (`reply_or_cancel`), and the one that is there, if the
+  other isn't (`only_the_reply`);
 * a rule that removes every constraint of a name serves each once (`name_served`, `jobs_are_done`).
+
+No rule asks that a constraint is absent, but the order of the rules gives a default: the rule for the case that there
+is no message is written below the other (`Controls.default_by_order`). In a semantics without this order there is none,
+for the second rule applies beside a message too (`Controls.default_applies_too`).
 
 This is the abstract semantics of CHR and not the code of a system. Literature: T. Frühwirth, *Theory and practice of
 Constraint Handling Rules*, Journal of Logic Programming 37, 1998; G. J. Duck, P. J. Stuckey, M. García de la Banda and
@@ -52,8 +56,8 @@ open Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equival
 
 /-! ## The steps, with what they do to the store -/
 
-/-- A firing takes the constraints that the rule removes, and reads those that it keeps. What the body tells comes later,
-goal by goal. -/
+/-- A firing takes the constraints that the rule removes, and reads those that it keeps. What the body tells comes
+later, goal by goal. -/
 def firing (selection : Selection) : Rule Occurrence := ⟨selection.removed, selection.kept, 0, fun _ => false⟩
 
 /-- A goal that is told adds one constraint. -/
@@ -113,8 +117,8 @@ theorem machine_step_iff {state state' : State} :
 
 /-- **Each step does to the store what its rule says.** -/
 theorem machine_exact : (machine program).Exact := by
-  rintro state ρ state' ⟨_, ⟨constraint, rfl, store, _⟩ | ⟨index, rule, environment, selection, active, cursor, tail, rfl,
-    applicable, rfl⟩ | ⟨rfl, store, _⟩⟩
+  rintro state ρ state' ⟨_, ⟨constraint, rfl, store, _⟩ |
+    ⟨index, rule, environment, selection, active, cursor, tail, rfl, applicable, rfl⟩ | ⟨rfl, store, _⟩⟩
   · refine ⟨⟨Multiset.zero_le _, fun _ _ => rfl⟩, ?_⟩
     change (state'.store : Multiset Occurrence) = (state.store : Multiset Occurrence) - 0 + {_}
     rw [store, tsub_zero]
@@ -218,7 +222,8 @@ theorem heads_are_apart {state state' : State} (formed : state.WellFormed) {ρ :
 
 /-- **An instance that applies still does after a run that removes none of its heads**, unless its rule removes nothing
 and has fired on them meanwhile. -/
-theorem still_applies {state state' : State} {steps : List (Rule Occurrence)} (run : (machine program).Run state steps state')
+theorem still_applies {state state' : State} {steps : List (Rule Occurrence)}
+    (run : (machine program).Run state steps state')
     {index : ℕ} {rule : CHR.Rule} {environment : Environment} {selection : Selection}
     (applicable : Applicable program state index rule environment selection)
     (untaken : ∀ ρ ∈ steps, ∀ x ∈ selection.heads, x ∉ ρ.take)
@@ -235,9 +240,9 @@ theorem still_applies {state state' : State} {steps : List (Rule Occurrence)} (r
   rw [← Multiset.coe_eq_coe, ← Multiset.coe_add, Multiset.coe_toList]
   exact whole
 
-/-- **Who is overtaken.** An instance of a rule applied at some state of a run that ends. Then a later firing removed one of
-its heads; or the rule removes nothing, and has fired on them. So a rule that waits, or one that keeps its heads, is in
-nobody's way. -/
+/-- **Who is overtaken.** An instance of a rule applied at some state of a run that ends. Then a later firing removed
+one of its heads; or the rule removes nothing, and has fired on them. So a rule that waits, or one that keeps its heads,
+is in nobody's way. -/
 theorem overtaken {constraints : List Constraint} {state final : State} {steps : List (Rule Occurrence)}
     (reached : Relation.ReflTransGen (CHR.Step program) (initial constraints) state)
     (run : (machine program).Run state steps final) (done : final.tasks = []) {index : ℕ} {rule : CHR.Rule}
@@ -276,7 +281,8 @@ def howMany (names : List String) (constraints : List Constraint) : ℕ := const
 
 theorem name_of_instance {environment : Environment} {head : Head} {constraint : Constraint}
     (grounded : head.instantiate environment = some constraint) : constraint.name = head.name := by
-  simp only [Head.instantiate, Option.pure_def, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at grounded
+  simp only [Head.instantiate, Option.pure_def, Option.bind_eq_bind, Option.bind_eq_some_iff,
+      Option.some.injEq] at grounded
   obtain ⟨_, _, rfl⟩ := grounded
   rfl
 
@@ -299,9 +305,10 @@ theorem makes_told {state state' : State} {ρ : Rule Occurrence} (acts : (machin
   · exact absurd next (by simp [commit])
   · omega
 
-/-- **What the goals owe is told**: over a run, as many constraints of some names come as the goals of the first state tell
-and those of the last have not told yet, if no rule tells any. -/
-theorem told {names : List String} (untold : Untold program names) {state state' : State} {steps : List (Rule Occurrence)}
+/-- **What the goals owe is told**: over a run, as many constraints of some names come as the goals of the first state
+tell and those of the last have not told yet, if no rule tells any. -/
+theorem told {names : List String} (untold : Untold program names) {state state' : State}
+    {steps : List (Rule Occurrence)}
     (run : (machine program).Run state steps state') :
     made (Named names) steps + owed names state'.tasks = owed names state.tasks := by
   induction run with
@@ -361,10 +368,13 @@ theorem made_all {names : List String} (untold : Untold program names) {constrai
   rw [done, owed_initial] at this
   simpa [owed] using this
 
-/-- The constraints of these names that a firing removes are as many as the heads of these names that its rule removes. -/
-theorem removed_of_names (names : List String) {environment : Environment} {heads : List Head} {selected : List Occurrence}
-    (matched : List.Forall₂ (fun head occurrence => head.instantiate environment = some occurrence.constraint) heads
-      selected) : (selected : Multiset Occurrence).countP (Named names) = heads.countP fun head => head.name ∈ names := by
+/-- The constraints of these names that a firing removes are as many as the heads of these names that its rule removes.
+-/
+theorem removed_of_names (names : List String) {environment : Environment} {heads : List Head}
+    {selected : List Occurrence}
+    (matched : List.Forall₂ (fun head occurrence => head.instantiate environment = some occurrence.constraint)
+      heads selected) :
+    (selected : Multiset Occurrence).countP (Named names) = heads.countP fun head => head.name ∈ names := by
   induction matched with
   | nil => rfl
   | @cons head occurrence heads selected here _ ih =>
@@ -372,10 +382,10 @@ theorem removed_of_names (names : List String) {environment : Environment} {head
       have named : occurrence.constraint.name = head.name := name_of_instance here
       simp only [Named, named, decide_eq_true_eq]
 
-/-- **Constraints of two kinds meet in pairs.** `M` and `R` are lists of names. Each rule removes as many heads with a name
-in `M` as with one in `R`, and tells neither; and wherever one of each is left in the store, a rule applies. Then, in
-every run that ends, as many of them are removed as the smaller of the two numbers of constraints that were told, and the
-others are left. -/
+/-- **Constraints of two kinds meet in pairs.** `M` and `R` are lists of names. Each rule removes as many heads with a
+name in `M` as with one in `R`, and tells neither; and wherever one of each is left in the store, a rule applies. Then,
+in every run that ends, as many of them are removed as the smaller of the two numbers of constraints that were told, and
+the others are left. -/
 theorem names_meet {M R : List String} {constraints : List Constraint} {final : State} {steps : List (Rule Occurrence)}
     (run : (machine program).Run (initial constraints) steps final) (done : final.tasks = [])
     (untold : Untold program M) (untold' : Untold program R)
@@ -400,7 +410,8 @@ theorem names_meet {M R : List String} {constraints : List Constraint} {final : 
     push Not at both
     obtain ⟨x, there, named⟩ := Multiset.countP_pos.mp (Nat.pos_of_ne_zero both.1)
     obtain ⟨y, there', named'⟩ := Multiset.countP_pos.mp (Nat.pos_of_ne_zero both.2)
-    obtain ⟨_, _, _, _, headed, applicable⟩ := meet x (Multiset.mem_coe.mp there) named y (Multiset.mem_coe.mp there') named'
+    obtain ⟨_, _, _, _, headed, applicable⟩ :=
+        meet x (Multiset.mem_coe.mp there) named y (Multiset.mem_coe.mp there') named'
     exact CHR.final_exhausted (run_reaches run) done headed applicable
   have empty : ∀ names, ((machine program).holds (initial constraints)).countP (Named names) = 0 := fun _ => rfl
   have meetings := meetings (machine_exact.spends _) (machine_exact.leaves _) (machine_exact.spends _)
@@ -411,8 +422,8 @@ theorem names_meet {M R : List String} {constraints : List Constraint} {final : 
   rw [empty, made_all untold run done, Nat.zero_add] at spent left
   exact ⟨meetings, le_antisymm spent left⟩
 
-/-- **Rules that remove every constraint of these names serve each once.** The rules tell none of them, and wherever one is
-left, a rule applies. Then, in every run that ends, none is left, and as many were removed as were told. -/
+/-- **Rules that remove every constraint of these names serve each once.** The rules tell none of them, and wherever one
+is left, a rule applies. Then, in every run that ends, none is left, and as many were removed as were told. -/
 theorem name_served {M : List String} {constraints : List Constraint} {final : State} {steps : List (Rule Occurrence)}
     (run : (machine program).Run (initial constraints) steps final) (done : final.tasks = [])
     (untold : Untold program M) (serves : ∀ x ∈ final.store, Named M x → ∃ index rule environment selection,
@@ -430,7 +441,8 @@ theorem name_served {M : List String} {constraints : List Constraint} {final : S
   exact ⟨none, le_antisymm spent left⟩
 
 /-- **Of names that nobody tells no constraint is ever used**: a rule with such a head never fires. -/
-theorem never_used {names : List String} {constraints : List Constraint} {state : State} {steps : List (Rule Occurrence)}
+theorem never_used {names : List String} {constraints : List Constraint} {state : State}
+    {steps : List (Rule Occurrence)}
     (run : (machine program).Run (initial constraints) steps state) (untold : Untold program names)
     (none : howMany names constraints = 0) : ∀ ρ ∈ steps, ∀ x ∈ ρ.redex, ¬ Named names x := by
   have nothing : made (Named names) steps = 0 := by
@@ -442,8 +454,8 @@ theorem never_used {names : List String} {constraints : List Constraint} {state 
 
 /-! ## Which partner -/
 
-/-- **The partner of the active constraint is any that matches**: whichever selection the rule at the cursor matches, it can
-fire on it. -/
+/-- **The partner of the active constraint is any that matches**: whichever selection the rule at the cursor matches, it
+can fire on it. -/
 theorem any_partner {state : State} {active cursor : ℕ} {tail : List Task} {occurrence : RuleOccurrence}
     {rule : CHR.Rule} {environment : Environment} {selection : Selection}
     (tasks : state.tasks = .scan active cursor :: tail) (running : state.status = .running)
@@ -457,8 +469,8 @@ theorem any_partner {state : State} {active cursor : ℕ} {tail : List Task} {oc
 
 /-! ## Rules with two heads -/
 
-/-- **A rule that removes two constraints applies wherever both are there**: two different constraints that its two heads
-match, with no guard to refuse them. -/
+/-- **A rule that removes two constraints applies wherever both are there**: two different constraints that its two
+heads match, with no guard to refuse them. -/
 theorem pair_applies {state : State} (formed : state.WellFormed) {index : ℕ} {rule : CHR.Rule}
     (atRule : program.rules[index]? = some rule) {first second : Head} (kept : rule.kept = [])
     (removed : rule.removed = [first, second]) (guards : rule.guards = []) {x y : Occurrence} (there : x ∈ state.store)
@@ -527,8 +539,9 @@ theorem with_one_argument {name : String} (only : ∀ d ∈ program.declarations
 
 /-- In a run from declared constraints every constraint in the store is declared, if each rule tells only such. -/
 theorem all_declared (bodies : CHR.BodiesDeclared program) {constraints : List Constraint}
-    (seeds : ∀ constraint ∈ constraints, CHR.Declared program constraint.name constraint.arguments.length) {state : State}
-    {steps : List (Rule Occurrence)} (run : (machine program).Run (initial constraints) steps state) :
+    (seeds : ∀ constraint ∈ constraints, CHR.Declared program constraint.name constraint.arguments.length)
+    {state : State} {steps : List (Rule Occurrence)}
+    (run : (machine program).Run (initial constraints) steps state) :
     ∀ x ∈ state.store, CHR.Declared program x.constraint.name x.constraint.arguments.length :=
   (CHR.steps_declared bodies (run_reaches run) (CHR.initial_declared program constraints seeds)).store
 
@@ -564,9 +577,32 @@ theorem either_item {state : State} (formed : state.WellFormed) {gate item : Occ
   obtain ⟨rule, _, applicable⟩ := gate_and_item formed there there' isGate isItem
   exact ⟨_, _, rfl, any_partner (occurrence := ⟨0, 0⟩) tasks running rfl applicable ⟨gate, rfl, rfl⟩⟩
 
-/-- **Gates take items.** In every run that ends as many items are taken as there are gates, as long as both last, and the
-other items are left. With one item and two gates exactly one gate gets it; with two items and one gate, it gets one and
-the other stays. -/
+/-- **The items are in no order.** Where a gate is active and two items are there, they aren't taken in order, whatever
+line one makes of a store. -/
+theorem no_order {state : State} (formed : state.WellFormed) {gate item item' : Occurrence} {value value' : CHR.Value}
+    (differ : item ≠ item') (there : gate ∈ state.store) (there' : item ∈ state.store) (there'' : item' ∈ state.store)
+    (isGate : gate.constraint = ⟨"gate", []⟩) (isItem : item.constraint = ⟨"item", [value]⟩)
+    (isItem' : item'.constraint = ⟨"item", [value']⟩) {tail : List Task} (tasks : state.tasks = .scan gate.id 0 :: tail)
+    (running : state.status = .running) {line : State → List Occurrence}
+    (inLine : ∀ state, (state.store : Multiset Occurrence).countP (Named ["item"]) =
+      (line state).countP (Named ["item"])) : ¬ (machine gates).InOrder line (Named ["item"]) := by
+  intro order
+  obtain ⟨ρ, _, takes, step⟩ := either_item formed there there' isGate isItem tasks running
+  obtain ⟨σ, _, takes', step'⟩ := either_item formed there there'' isGate isItem' tasks running
+  have named : Named ["item"] item := by simp [Named, isItem]
+  have named' : Named ["item"] item' := by simp [Named, isItem']
+  obtain ⟨x, isNamed, here, here'⟩ := order.both_take_the_oldest inLine machine_exact.finds step step'
+    ⟨item, by simp [takes], named⟩ ⟨item', by simp [takes'], named'⟩
+  have other : x ≠ gate := by
+    rintro rfl
+    simp [Named, isGate] at isNamed
+  simp only [takes, takes', Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton, other, false_or]
+    at here here'
+  exact differ (here.symm.trans here')
+
+/-- **Gates take items.** In every run that ends as many items are taken as there are gates, as long as both last, and
+the other items are left. With one item and two gates exactly one gate gets it; with two items and one gate, it gets one
+and the other stays. -/
 theorem gates_take_items {constraints : List Constraint} {final : State} {steps : List (Rule Occurrence)}
     (run : (machine gates).Run (initial constraints) steps final) (done : final.tasks = [])
     (seeds : ∀ constraint ∈ constraints, CHR.Declared gates constraint.name constraint.arguments.length) :
@@ -590,7 +626,8 @@ theorem gates_take_items {constraints : List Constraint} {final : State} {steps 
     simp [tells]
   · rw [only rule member]
     simp
-  · have isGate := without_arguments (by simp [CHR.Examples.partnerChoice]) (declared y there') (List.mem_singleton.mp named')
+  · have isGate := without_arguments (by simp [CHR.Examples.partnerChoice]) (declared y there')
+      (List.mem_singleton.mp named')
     obtain ⟨value, isItem⟩ :=
       with_one_argument (by simp [CHR.Examples.partnerChoice]) (declared x there) (List.mem_singleton.mp named)
     obtain ⟨rule, headed, applicable⟩ := gate_and_item formed there' there isGate isItem
@@ -611,9 +648,9 @@ theorem waiter_rules {rule : CHR.Rule} (member : rule ∈ waiter.rules) :
       rule = ⟨"cancel", [], [h "waiting" [], h "cancel" []], [], [.tell (h "cancelled" [])]⟩ := by
   simpa [waiter] using member
 
-/-- **A reply or a cancellation, never both**: in every run that ends as many replies and cancellations are taken, together,
-as there are of those who wait, as long as both last. With one who waits, a reply and a cancellation, exactly one of the
-two is taken, and the other is left. -/
+/-- **A reply or a cancellation, never both**: in every run that ends as many replies and cancellations are taken,
+together, as there are of those who wait, as long as both last. With one who waits, a reply and a cancellation, exactly
+one of the two is taken, and the other is left. -/
 theorem reply_or_cancel {constraints : List Constraint} {final : State} {steps : List (Rule Occurrence)}
     (run : (machine waiter).Run (initial constraints) steps final) (done : final.tasks = [])
     (seeds : ∀ constraint ∈ constraints, CHR.Declared waiter constraint.name constraint.arguments.length) :
@@ -731,7 +768,24 @@ theorem run_that_ends (program : Program) (constraints : List Constraint) (budge
   rw [completed] at tasks
   exact List.forall₂_nil_left_iff.mp tasks
 
-namespace Runs
+/-- The same, with what the store holds at the end. -/
+theorem run_that_leaves (program : Program) (constraints : List Constraint) (budget : ℕ) (left : List Constraint)
+    (completed : (CHR.Machine.advance (CHR.Machine.table program) budget
+      (CHR.Machine.start (constraints.map Constraint.asHead))).tasks = [])
+    (running : (CHR.Machine.advance (CHR.Machine.table program) budget
+      (CHR.Machine.start (constraints.map Constraint.asHead))).status = .running)
+    (holds : ((CHR.Machine.contents (CHR.Machine.advance (CHR.Machine.table program) budget
+      (CHR.Machine.start (constraints.map Constraint.asHead))).store).map (·.constraint)).Perm left) :
+    ∃ steps final, (machine program).Run (initial constraints) steps final ∧ final.tasks = [] ∧
+      (final.store.map (·.constraint)).Perm left := by
+  obtain ⟨final, run, simulates, _⟩ := CHR.Machine.advance_refines program constraints budget
+  obtain ⟨steps, run⟩ := reaches_run run
+  refine ⟨steps, final, run, ?_, (simulates.store.map _).trans holds⟩
+  have tasks := simulates.tasks running
+  rw [completed] at tasks
+  exact List.forall₂_nil_left_iff.mp tasks
+
+namespace Controls
 
 open CHR.Examples (fact)
 
@@ -742,8 +796,8 @@ def reply (n : ℤ) : Constraint := fact "reply" [.integer n]
 def cancel : Constraint := fact "cancel" []
 def job (n : ℤ) : Constraint := fact "job" [.integer n]
 
-/-- **Two gates and one item**: a run ends, and one gate has the item. **One gate and two items**: a run ends, the gate has one
-and the other is left. -/
+/-- **Two gates and one item**: a run ends, and one gate has the item. **One gate and two items**: a run ends, the gate
+has one and the other is left. -/
 theorem gates_and_items :
     (∃ steps final, (machine gates).Run (initial [item 1, gate, gate]) steps final ∧ final.tasks = [] ∧
       taken (Named ["item"]) steps = 1 ∧ (final.store : Multiset Occurrence).countP (Named ["item"]) = 0) ∧
@@ -756,7 +810,8 @@ theorem gates_and_items :
     · exact ⟨⟨"gate", 0⟩, by simp [CHR.Examples.partnerChoice], rfl, rfl⟩
     · exact ⟨⟨"item", 1⟩, by simp [CHR.Examples.partnerChoice], rfl, rfl⟩
   constructor
-  · obtain ⟨steps, final, run, done⟩ := run_that_ends gates [item 1, gate, gate] 100 (by decide +kernel) (by decide +kernel)
+  · obtain ⟨steps, final, run, done⟩ :=
+      run_that_ends gates [item 1, gate, gate] 100 (by decide +kernel) (by decide +kernel)
     have law := gates_take_items run done (declared _ (by simp))
     have items : howMany ["item"] [item 1, gate, gate] = 1 := by decide +kernel
     have gates_ : howMany ["gate"] [item 1, gate, gate] = 2 := by decide +kernel
@@ -798,7 +853,37 @@ theorem two_jobs : ∃ steps final, (machine server).Run (initial [job 1, job 2]
     rcases member with rfl | rfl <;> exact ⟨⟨"job", 1⟩, by simp [server], rfl, rfl⟩)
   exact ⟨steps, final, run, done, law.2.trans (by decide +kernel)⟩
 
-end Runs
+/-- `asks, message(X) <=> got(X)`, and below it `asks <=> nothing`. -/
+def orNothing : Program :=
+  ⟨[⟨"asks", 0⟩, ⟨"message", 1⟩, ⟨"got", 1⟩, ⟨"nothing", 0⟩],
+    [⟨"take", [], [h "asks" [], h "message" [v 0]], [], [.tell (h "got" [v 0])]⟩,
+      ⟨"none", [], [h "asks" []], [], [.tell (h "nothing" [])]⟩]⟩
+
+def asks : Constraint := fact "asks" []
+def message (n : ℤ) : Constraint := fact "message" [.integer n]
+
+/-- **The order of the rules gives a default.** The refined semantics tries the rules for the active constraint one
+after the other. So whoever asks gets the message that is there, and goes on with nothing if there is none; a message
+that comes later stays. -/
+theorem default_by_order :
+    (∃ steps final, (machine orNothing).Run (initial [message 7, asks]) steps final ∧ final.tasks = [] ∧
+      (final.store.map (·.constraint)).Perm [fact "got" [.integer 7]]) ∧
+    (∃ steps final, (machine orNothing).Run (initial [asks]) steps final ∧ final.tasks = [] ∧
+      (final.store.map (·.constraint)).Perm [fact "nothing" []]) ∧
+    ∃ steps final, (machine orNothing).Run (initial [asks, message 7]) steps final ∧ final.tasks = [] ∧
+      (final.store.map (·.constraint)).Perm [fact "nothing" [], message 7] :=
+  ⟨run_that_leaves _ _ 100 _ (by decide +kernel) (by decide +kernel) (by decide +kernel),
+    run_that_leaves _ _ 100 _ (by decide +kernel) (by decide +kernel) (by decide +kernel),
+    run_that_leaves _ _ 100 _ (by decide +kernel) (by decide +kernel) (by decide +kernel)⟩
+
+/-- Nothing but the order does it: beside a message the second rule applies too. A semantics that lets any rule fire
+that applies has no such default. -/
+theorem default_applies_too {state : State} {x : Occurrence} (there : x ∈ state.store) (isAsks : x.constraint = asks) :
+    ∃ rule environment selection, Applicable orNothing state 1 rule environment selection ∧ selection.removed = [x] :=
+  ⟨_, [], _, single_applies (program := orNothing) (index := 1) (head := h "asks" []) rfl rfl rfl rfl there
+    (by rw [isAsks]; rfl) (by simp) (by simp), rfl⟩
+
+end Controls
 
 #print axioms machine_step_iff
 #print axioms machine_exact
@@ -817,8 +902,10 @@ end Runs
 #print axioms reply_or_cancel
 #print axioms only_the_reply
 #print axioms jobs_are_done
-#print axioms Runs.gates_and_items
-#print axioms Runs.one_answer
-#print axioms Runs.two_jobs
+#print axioms Controls.gates_and_items
+#print axioms Controls.one_answer
+#print axioms Controls.two_jobs
+#print axioms Controls.default_by_order
+#print axioms Controls.default_applies_too
 
 end Mettapedia.GSLT.Coordination.InteractionLaws.ConstraintHandlingRules

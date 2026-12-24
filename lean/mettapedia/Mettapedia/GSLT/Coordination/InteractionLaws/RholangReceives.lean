@@ -1,6 +1,7 @@
 module
 
-public import Mettapedia.GSLT.Coordination.InteractionLaws.Uses
+public import Mettapedia.GSLT.Coordination.InteractionLaws.Absence
+public import Mettapedia.GSLT.Coordination.InteractionLaws.Order
 public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Equivalence.RholangForms
 
 /-!
@@ -13,14 +14,19 @@ of its channels, and a `select` goes on with one arm. They are a set of rules on
 
 * where only plain receives `for (p <- c) P` take from the channel `c`, as many messages on `c` meet as many receives
   (`receives_meet_messages`): of two receives on one message exactly one gets it (`one_message`), and one receive on two
-  messages gets one, and the other stays (`one_receive`). Which of them is open (`either_receive`);
+  messages gets one, and the other stays (`one_receive`). Which of them is open (`either_receive`), and no order of the
+  messages is an order in which they are received (`no_order`);
+* a receive is not held up by messages that its pattern doesn't match (`either_receive` asks nothing of the others);
 * a peek leaves the message (`peek_leaves`), and is in the way of nobody (`after_a_peek`);
 * a join has all its messages or takes none (`join_waits`);
 * a receive that stays serves each message once (`contract_serves_all`);
-* of a `select` only the arm whose messages are there goes on (`select_the_arm_there`).
+* of a `select` only the arm whose messages are there goes on (`select_the_arm_there`);
+* what a receive can do it can do beside whatever else is there, so there is no default (`goes_beside_more`).
 
-These are laws of the settled forms, a model of the language and not of an interpreter's code. That a join on one channel
-twice takes two messages is what these rules say; an implementation may refuse such a join.
+`Controls` has a small program for each, with a run that ends.
+
+These are laws of the settled forms, a model of the language and not of an interpreter's code. That a join on one
+channel twice takes two messages is what these rules say; an implementation may refuse such a join.
 -/
 
 @[expose] public section
@@ -111,8 +117,8 @@ theorem no_receive_in_messages (c : Ch) (binds : List (Ch × Pat)) (vals : List 
   exact receive
 
 omit [DecidableEq Val] [DecidableEq Pat] [DecidableEq K] in
-/-- **A step takes as many messages on the channel as plain receives on it**, if whoever takes from the channel is a plain
-receive. -/
+/-- **A step takes as many messages on the channel as plain receives on it**, if whoever takes from the channel is a
+plain receive. -/
 theorem message_for_receive (c : Ch) {ρ : Rule (RhoLbl Ch Val Pat K)} (rule : RhoRule sat body ρ)
     (plain : ∀ r, .recv r ∈ ρ.redex → c ∈ takesFrom r → PlainOn c r) :
     ρ.take.countP (MessageOn c) = ρ.take.countP (ReceiveOn c) := by
@@ -157,8 +163,8 @@ theorem receives_one_needs (c : Ch) (p : Pat) (k : K) (x : Val) :
     (receives (body := body) (c, p) [] k [x]).redex = {.recv (.receipt .linear (c, p) [] k), .msg c x} := by
   simp [receives, Rule.redex, msgs]
 
-/-- What a run on the channel `c` is asked for: whoever takes from it is a plain receive, nothing is possible any more at
-the end, and the receives that are left would accept the messages that are left. -/
+/-- What a run on the channel `c` is asked for: whoever takes from it is a plain receive, nothing is possible any more
+at the end, and the receives that are left would accept the messages that are left. -/
 structure Settled (c : Ch) (steps : List (Rule (RhoLbl Ch Val Pat K))) (N : Multiset (RhoLbl Ch Val Pat K)) : Prop where
   plain : ∀ ρ ∈ steps, ∀ r, .recv r ∈ ρ.redex → c ∈ takesFrom r → PlainOn c r
   rest : ∀ ρ L, ¬ (soups sat body).Step N ρ L
@@ -228,13 +234,37 @@ theorem one_receive (settled : Settled (sat := sat) (body := body) c steps N) (r
   one_receiver (exact.spends _) (exact.leaves _) (exact.spends _) (exact.leaves _) run (settled.pairs run) settled.ends
     one something
 
-/-- **A message and a receive that are there can meet**, whichever they are: so each of two receives can get the message,
-and each of two messages can be the one that is received. -/
+/-- **A message and a receive that are there can meet**, whichever they are: so each of two receives can get the
+message, and each of two messages can be the one that is received. -/
 theorem either_receive {p : Pat} {k : K} {x : Val} (accepts : sat p x)
     (there : ({.recv (.receipt .linear (c, p) [] k), .msg c x} : Multiset (RhoLbl Ch Val Pat K)) ≤ M) :
     ∃ N, (soups sat body).Step M (receives (body := body) (c, p) [] k [x]) N :=
   rholang_open sat body (s := M) (RhoRule.linear (b := (c, p)) (bs := []) (k := k) (vals := [x])
     (.cons accepts .nil)) ⟨(receives_one_needs c p k x).le.trans there, fun _ _ => rfl⟩
+
+/-- **The messages on a channel are in no order.** Where two different messages are there, and a receive that accepts
+both, they aren't received in order, whatever line one makes of a soup. -/
+theorem no_order {p : Pat} {k : K} {x y : Val} (differ : x ≠ y) (accepts : sat p x) (accepts' : sat p y)
+    (there : ({.recv (.receipt .linear (c, p) [] k), .msg c x} : Multiset (RhoLbl Ch Val Pat K)) ≤ M)
+    (there' : ({.recv (.receipt .linear (c, p) [] k), .msg c y} : Multiset (RhoLbl Ch Val Pat K)) ≤ M)
+    {line : Multiset (RhoLbl Ch Val Pat K) → List (RhoLbl Ch Val Pat K)}
+    (inLine : ∀ soup, soup.countP (MessageOn c) = (line soup).countP fun x => MessageOn c x) :
+    ¬ (soups sat body).InOrder line (MessageOn c) := by
+  intro order
+  obtain ⟨_, step⟩ := either_receive (body := body) accepts there
+  obtain ⟨_, step'⟩ := either_receive (body := body) accepts' there'
+  have takes : ∀ z, Takes (MessageOn c) (receives (body := body) (c, p) [] k [z]) := fun z =>
+    ⟨.msg c z, by simp [receives, msgs], rfl⟩
+  obtain ⟨m, message, here, here'⟩ :=
+    order.both_take_the_oldest inLine (rholang_exact sat body).finds step step' (takes _) (takes _)
+  have only : ∀ z, m ∈ (receives (body := body) (c, p) [] k [z]).take → m = .msg c z := fun z member => by
+    change m ∈ RhoLbl.recv (.receipt .linear (c, p) [] k) ::ₘ msgs RhoLbl.msg [(c, p)] [z] at member
+    rcases Multiset.mem_cons.mp member with rfl | same
+    · exact message.elim
+    · exact List.mem_singleton.mp (Multiset.mem_coe.mp same)
+  have same := (only _ here).symm.trans (only _ here')
+  simp only [RhoLbl.msg.injEq, true_and] at same
+  exact differ same
 
 /-- **And never both**: a message that is there once and isn't sent again is taken by at most one step. -/
 theorem never_both {x : Val} (run : (soups sat body).Run M steps N) (one : M.count (.msg c x) ≤ 1)
@@ -254,7 +284,8 @@ theorem peek_leaves {b : Ch × Pat} {bs : List (Ch × Pat)} {k : K} {vals : List
   read_stays (rholang_exact sat body).finds ((rholang_exact sat body).leaves _) step peeked
 
 /-- **After a peek whoever was ready is still possible**: another peek, or the receive that takes the message. -/
-theorem after_a_peek {b : Ch × Pat} {bs : List (Ch × Pat)} {k : K} {vals : List Val} (accepts : Accepts sat (b :: bs) vals)
+theorem after_a_peek {b : Ch × Pat} {bs : List (Ch × Pat)} {k : K} {vals : List Val}
+    (accepts : Accepts sat (b :: bs) vals)
     {ρ : Rule (RhoLbl Ch Val Pat K)} (rule : RhoRule sat body ρ) (ready : ρ.Enabled M)
     (there : (⟨{.recv (.receipt .peek b bs k)}, msgs .msg (b :: bs) vals, body k vals, fun _ => false⟩ :
       Rule (RhoLbl Ch Val Pat K)).Enabled M) (other : .recv (.receipt .peek b bs k) ∉ ρ.redex) :
@@ -275,8 +306,8 @@ omit [DecidableEq Ch] [DecidableEq Val] [DecidableEq Pat] [DecidableEq K] in
 /-- No reduction takes a receive that stays. -/
 theorem contract_not_taken {ρ : Rule (RhoLbl Ch Val Pat K)} (rule : RhoRule sat body ρ) (b : Ch × Pat)
     (bs : List (Ch × Pat)) (k : K) : .recv (.receipt .repeated b bs k) ∉ ρ.take := by
-  have none : ∀ (binds : List (Ch × Pat)) (vals : List Val),
-      .recv (.receipt .repeated b bs k) ∉ msgs (RhoLbl.msg (Pat := Pat) (K := K)) binds vals := fun binds vals member => by
+  have none (binds : List (Ch × Pat)) (vals : List Val) :
+      .recv (.receipt .repeated b bs k) ∉ msgs (RhoLbl.msg (Pat := Pat) (K := K)) binds vals := fun member => by
     obtain ⟨_, _, same⟩ := List.mem_map.mp (Multiset.mem_coe.mp member)
     cases same
   cases rule with
@@ -285,8 +316,8 @@ theorem contract_not_taken {ρ : Rule (RhoLbl Ch Val Pat K)} (rule : RhoRule sat
   | peek _ => exact fun member => by cases Multiset.mem_singleton.mp member
   | select _ _ => exact fun member => (Multiset.mem_cons.mp member).elim (fun same => by cases same) (none _ _)
 
-/-- **A receive that stays serves each message once.** `for (p <= c) P` is there and accepts what comes on `c`. Where a run
-comes to rest, it is still there, and as many messages on `c` were taken as were there and were sent. -/
+/-- **A receive that stays serves each message once.** `for (p <= c) P` is there and accepts what comes on `c`. Where a
+run comes to rest, it is still there, and as many messages on `c` were taken as were there and were sent. -/
 theorem contract_serves_all {p : Pat} {k : K} (run : (soups sat body).Run M steps N)
     (there : .recv (.receipt .repeated (c, p) [] k) ∈ M) (rest : ∀ ρ L, ¬ (soups sat body).Step N ρ L)
     (accepts : ∀ x, .msg c x ∈ N → sat p x) :
@@ -315,14 +346,21 @@ theorem contract_serves_all {p : Pat} {k : K} (run : (soups sat body).Run M step
         ⟨needs.le.trans both, fun _ _ => rfl⟩
       exact rest _ L step
 
+/-- **There is no default**: what a receive can do it can do beside whatever else is there. So no arm of a `select` goes
+on only where a message isn't there. -/
+theorem goes_beside_more {ρ : Rule (RhoLbl Ch Val Pat K)} (rule : RhoRule sat body ρ) (ready : ρ.Enabled M)
+    {larger : Multiset (RhoLbl Ch Val Pat K)} (more : M ≤ larger) : ∃ L, (soups sat body).Step larger ρ L :=
+  (rholang_open sat body).goes_beside_more rule (rhoRule_positive ρ rule) ready more
+
 /-- The firing of an arm of a `select`. -/
 def selects (arms : List (Arm Ch Pat K)) (b : Ch × Pat) (bs : List (Ch × Pat)) (k : K) (vals : List Val) :
     Rule (RhoLbl Ch Val Pat K) :=
   ⟨.recv (.select arms) ::ₘ msgs .msg (b :: bs) vals, 0, body k vals, fun _ => false⟩
 
-/-- **A `select` goes on with the arm whose messages are there.** If one choice of messages for an arm is there, and each
-other lacks something, then it can go on with that one, and with no other. -/
-theorem select_the_arm_there {arms : List (Arm Ch Pat K)} {b : Ch × Pat} {bs : List (Ch × Pat)} {k : K} {vals : List Val}
+/-- **A `select` goes on with the arm whose messages are there.** If one choice of messages for an arm is there, and
+each other lacks something, then it can go on with that one, and with no other. -/
+theorem select_the_arm_there {arms : List (Arm Ch Pat K)} {b : Ch × Pat} {bs : List (Ch × Pat)} {k : K}
+    {vals : List Val}
     (member : (b, bs, k) ∈ arms) (accepts : Accepts sat (b :: bs) vals)
     (ready : (selects (body := body) arms b bs k vals).Enabled M)
     (others : ∀ b' bs' k' vals', (b', bs', k') ∈ arms → Accepts sat (b' :: bs') vals' →
@@ -337,7 +375,8 @@ theorem select_the_arm_there {arms : List (Arm Ch Pat K)} {b : Ch × Pat} {bs : 
     cases same
   have only := only_alternative (alternatives := fun σ => RhoRule sat body σ ∧ .recv (.select arms) ∈ σ.take)
     ((rholang_open sat body).of_le fun _ among => among.1).answers (rholang_exact sat body).finds
-    ⟨RhoRule.select member accepts, Multiset.mem_cons_self (RhoLbl.recv (.select arms)) (msgs .msg (b :: bs) vals)⟩ ready fun σ ⟨rule, chosen⟩ differ => ?_
+    ⟨RhoRule.select member accepts, Multiset.mem_cons_self (RhoLbl.recv (.select arms)) (msgs .msg (b :: bs) vals)⟩
+    ready fun σ ⟨rule, chosen⟩ differ => ?_
   · exact ⟨only.1, fun σ N step chosen => only.2 σ N ⟨step.1, chosen⟩ step⟩
   cases rule with
   | linear _ => exact absurd chosen fun h => (Multiset.mem_cons.mp h).elim (fun same => by cases same) (none _ _)
@@ -351,16 +390,215 @@ theorem select_the_arm_there {arms : List (Arm Ch Pat K)} {b : Ch × Pat} {bs : 
         exact ⟨m, by simpa [Rule.redex] using Or.inr need, missing⟩
       · exact absurd inside (none _ _)
 
+/-! ## Runs that end
+
+Small programs: what every run that ends has done, and that such runs exist. Every pattern accepts every message, and
+whoever has received something sends it on, on a channel of his own. -/
+
+namespace Controls
+
+abbrev Item : Type := RhoLbl ℕ ℕ Unit ℕ
+
+def any : Unit → ℕ → Prop := fun _ _ => True
+
+/-- What was received first is sent on, on the channel `k`. -/
+def sendsOn (k : ℕ) (vals : List ℕ) : Multiset Item := {.msg k (vals.headD 0)}
+
+abbrev system : Interaction (Multiset Item) Item := soups any sendsOn
+
+/-- `for (x <- c) k!(x)` -/
+def hears (c k : ℕ) : Item := .recv (.receipt .linear (c, ()) [] k)
+
+/-- The continuations of a receive. -/
+def continuations : Recv ℕ Unit ℕ → List ℕ
+  | .receipt _ _ _ k => [k]
+  | .select arms => arms.map fun arm => arm.2.2
+
+/-- Each reduction uses a receive, a message on one of the channels it listens to, and sends on one of the channels of
+its continuations. -/
+theorem rule_shape {ρ : Rule Item} (rule : RhoRule any sendsOn ρ) : ∃ r, .recv r ∈ ρ.redex ∧
+    (∃ k ∈ continuations r, ∃ x, ρ.make = {.msg k x}) ∧
+      ∃ c, (c ∈ takesFrom r ∨ ∃ b bs k, r = .receipt .peek b bs k ∧ c = b.1) ∧ ∃ x, .msg c x ∈ ρ.redex := by
+  cases rule with
+  | @linear b bs k vals accepts =>
+      cases accepts with
+      | @cons _ x _ vals _ _ =>
+          exact ⟨.receipt .linear b bs k, by simp [Rule.redex], ⟨k, by simp [continuations], _, rfl⟩, b.1,
+            .inl (by simp [takesFrom]), x, by simp [Rule.redex, msgs]⟩
+  | @repeated b bs k vals accepts =>
+      cases accepts with
+      | @cons _ x _ vals _ _ =>
+          exact ⟨.receipt .repeated b bs k, by simp [Rule.redex], ⟨k, by simp [continuations], _, rfl⟩, b.1,
+            .inl (by simp [takesFrom]), x, by simp [Rule.redex, msgs]⟩
+  | @peek b bs k vals accepts =>
+      cases accepts with
+      | @cons _ x _ vals _ _ =>
+          exact ⟨.receipt .peek b bs k, by simp [Rule.redex], ⟨k, by simp [continuations], _, rfl⟩, b.1,
+            .inr ⟨b, bs, k, rfl, rfl⟩, x, by simp [Rule.redex, msgs]⟩
+  | @select arms b bs k vals member accepts =>
+      cases accepts with
+      | @cons _ x _ vals _ _ =>
+          exact ⟨.select arms, by simp [Rule.redex], ⟨k, List.mem_map.mpr ⟨_, member, rfl⟩, _, rfl⟩, b.1,
+            .inl (List.mem_flatMap.mpr ⟨_, member, by simp⟩), x, by simp [Rule.redex, msgs]⟩
+
+variable {M N : Multiset Item} {steps : List (Rule Item)}
+
+/-- Nobody sends a receive, so whoever receives was there at the start. -/
+theorem receives_of_start (run : system.Run M steps N) : ∀ ρ ∈ steps, ∀ r, .recv r ∈ ρ.redex → .recv r ∈ M := by
+  intro ρ member r needs
+  by_contra missing
+  refine Spends.unused (S := system) (p := (· = .recv r)) (fun _ _ => (rholang_exact _ _).spends _)
+    (rholang_exact _ _).finds run (fun x there is => missing (is ▸ there))
+    (fun σ member' ⟨x, makes, is⟩ => ?_) ρ member _ needs rfl
+  obtain ⟨_, _, ⟨k, _, y, only⟩, _⟩ := rule_shape ((ofRules_follows _).run run σ member')
+  rw [only] at makes
+  exact absurd ((Multiset.mem_singleton.mp makes).symm.trans is) (by simp)
+
+/-- The channels that a receive listens to first. -/
+def Listens (r : Recv ℕ Unit ℕ) (c : ℕ) : Prop := c ∈ takesFrom r ∨ ∃ b bs k, r = .receipt .peek b bs k ∧ c = b.1
+
+/-- Where no message is on a channel that somebody listens to, nothing is possible. -/
+theorem quiet {N : Multiset Item} (apart : ∀ r, .recv r ∈ N → ∀ c, Listens r c → ∀ x, .msg c x ∉ N) :
+    ∀ ρ L, ¬ system.Step N ρ L := by
+  intro ρ L step
+  obtain ⟨r, needs, _, c, listens, x, message⟩ := rule_shape step.1
+  have finds := (rholang_exact any sendsOn).finds
+  exact apart r (finds.all_there step needs) c listens x (finds.all_there step message)
+
+/-- On the channel `0` nobody sends, if no continuation there at the start does. -/
+theorem nothing_sent (run : system.Run M steps N) (others : ∀ r, .recv r ∈ M → 0 ∉ continuations r) :
+    made (MessageOn 0) steps = 0 :=
+  made_eq_zero_iff.mpr fun ρ member ⟨x, makes, message⟩ => by
+    obtain ⟨r, needs, ⟨k, among, y, only⟩, _⟩ := rule_shape ((ofRules_follows _).run run ρ member)
+    rw [only] at makes
+    obtain rfl := Multiset.mem_singleton.mp makes
+    obtain rfl : k = 0 := message
+    exact others r (receives_of_start run ρ member r needs) among
+
+theorem nobody_comes (run : system.Run M steps N) (c : ℕ) : made (ReceiveOn c) steps = 0 :=
+  made_eq_zero_iff.mpr fun ρ member ⟨x, makes, receive⟩ => by
+    obtain ⟨_, _, ⟨k, _, y, only⟩, _⟩ := rule_shape ((ofRules_follows _).run run ρ member)
+    rw [only] at makes
+    obtain rfl := Multiset.mem_singleton.mp makes
+    exact receive
+
+/-- The end of a run of plain receives is settled. -/
+theorem settled (ends : system.Ends M steps N) (plain : ∀ r, .recv r ∈ M → 0 ∈ takesFrom r → PlainOn 0 r) :
+    Settled (sat := any) (body := sendsOn) 0 steps N :=
+  ⟨fun ρ member r needs takes => plain r (receives_of_start ends.1 ρ member r needs) takes, ends.2,
+    fun _ _ _ _ _ => trivial⟩
+
+/-- **One message and two receives**: a run ends, with the message for the second; and in every run that ends exactly
+one gets it. -/
+theorem one_message_two_receives :
+    system.Ends {.msg 0 7, hears 0 1, hears 0 2} [receives (body := sendsOn) (0, ()) [] 2 [7]] {.msg 2 7, hears 0 1} ∧
+      ∀ steps N, system.Ends {.msg 0 7, hears 0 1, hears 0 2} steps N →
+        taken (MessageOn 0) steps = 1 ∧ taken (ReceiveOn 0) steps = 1 := by
+  refine ⟨⟨.cons ⟨.linear (.cons trivial .nil), by decide, by decide⟩ (.nil _), quiet ?_⟩, fun steps N ends => ?_⟩
+  · simp [hears, Listens, takesFrom]
+  · have plain : ∀ r, .recv r ∈ ({.msg 0 7, hears 0 1, hears 0 2} : Multiset Item) → 0 ∈ takesFrom r → PlainOn 0 r := by
+      simp [hears, takesFrom, PlainOn]
+    refine one_message (settled ends plain) ends.1 ?_ ?_
+    · rw [nothing_sent ends.1 (by simp [hears, continuations])]; decide
+    · rw [nobody_comes ends.1]; decide
+
+/-- **Two messages and one receive**: a run ends, with the later message; and in every run that ends it has taken one,
+and the other is left. -/
+theorem two_messages_one_receive :
+    system.Ends {.msg 0 7, .msg 0 8, hears 0 1} [receives (body := sendsOn) (0, ()) [] 1 [8]] {.msg 1 8, .msg 0 7} ∧
+      ∀ steps N, system.Ends {.msg 0 7, .msg 0 8, hears 0 1} steps N →
+        taken (ReceiveOn 0) steps = 1 ∧ N.countP (MessageOn 0) = 1 := by
+  refine ⟨⟨.cons ⟨.linear (.cons trivial .nil), by decide, by decide⟩ (.nil _), quiet (by simp)⟩,
+    fun steps N ends => ?_⟩
+  have plain : ∀ r, .recv r ∈ ({.msg 0 7, .msg 0 8, hears 0 1} : Multiset Item) → 0 ∈ takesFrom r → PlainOn 0 r := by
+    simp [hears, takesFrom, PlainOn]
+  have sent := nothing_sent ends.1 (by simp [hears, continuations])
+  have came := nobody_comes ends.1 0
+  have both : Multiset.countP (MessageOn 0) ({.msg 0 7, .msg 0 8, hears 0 1} : Multiset Item) = 2 := by decide
+  have alone : Multiset.countP (ReceiveOn 0) ({.msg 0 7, .msg 0 8, hears 0 1} : Multiset Item) = 1 := by decide
+  obtain ⟨one, left⟩ := one_receive (settled ends plain) ends.1 (by omega) (by omega)
+  exact ⟨one, by omega⟩
+
+/-- `for (x <= c) k!(x)` -/
+def stays (c k : ℕ) : Item := .recv (.receipt .repeated (c, ()) [] k)
+
+/-- **Two messages and a receive that stays**: a run ends; and in every run that ends both were taken, and it still
+waits. -/
+theorem contract_serves_both : system.Ends {.msg 0 7, .msg 0 8, stays 0 1}
+      [⟨{.msg 0 7}, {stays 0 1}, {.msg 1 7}, fun _ => false⟩, ⟨{.msg 0 8}, {stays 0 1}, {.msg 1 8}, fun _ => false⟩]
+      {.msg 1 7, .msg 1 8, stays 0 1} ∧
+    ∀ steps N, system.Ends {.msg 0 7, .msg 0 8, stays 0 1} steps N →
+      stays 0 1 ∈ N ∧ taken (MessageOn 0) steps = 2 := by
+  refine ⟨⟨.cons (m := {.msg 1 7, .msg 0 8, stays 0 1}) ⟨.repeated (b := (0, ())) (bs := []) (k := 1) (vals := [7])
+      (.cons trivial .nil), by decide, by decide⟩ (.cons ⟨.repeated (b := (0, ())) (bs := []) (k := 1) (vals := [8])
+      (.cons trivial .nil), by decide, by decide⟩ (.nil _)), quiet ?_⟩, fun steps N ends => ?_⟩
+  · simp [stays, Listens, takesFrom]
+  · obtain ⟨still, all⟩ := contract_serves_all (c := 0) (p := ()) (k := 1) ends.1 (by simp [stays]) ends.2
+      fun _ _ => trivial
+    rw [nothing_sent ends.1 (by simp [stays, continuations])] at all
+    exact ⟨still, all.trans (by decide)⟩
+
+/-- `for (x <<- c) k!(x)` -/
+def peeks (c k : ℕ) : Item := .recv (.receipt .peek (c, ()) [] k)
+
+/-- **A peek and a receive**: if the peek comes first, both get the message. -/
+theorem peek_first : system.Run {.msg 0 7, peeks 0 1, hears 0 2}
+    [⟨{peeks 0 1}, {.msg 0 7}, {.msg 1 7}, fun _ => false⟩, receives (body := sendsOn) (0, ()) [] 2 [7]]
+    {.msg 1 7, .msg 2 7} :=
+  .cons (m := {.msg 1 7, .msg 0 7, hears 0 2}) ⟨.peek (b := (0, ())) (bs := []) (k := 1) (vals := [7])
+    (.cons trivial .nil), by decide, by decide⟩ (.cons ⟨.linear (.cons trivial .nil), by decide, by decide⟩ (.nil _))
+
+/-- `for (x <- 0 & y <- 1) k!(x)` -/
+def joins (k : ℕ) : Item := .recv (.receipt .linear (0, ()) [(1, ())] k)
+
+/-- **A join**: while a message on `1` is missing it takes none, and the message on `0` goes to who wants it alone. -/
+theorem join_holds_nothing :
+    (∀ x y N, ¬ system.Step {.msg 0 7, joins 2, hears 0 3} (receives (body := sendsOn) (0, ()) [(1, ())] 2 [x, y]) N) ∧
+      system.Step {.msg 0 7, joins 2, hears 0 3} (receives (body := sendsOn) (0, ()) [] 3 [7]) {.msg 3 7, joins 2} ∧
+      system.Step {.msg 0 7, .msg 1 8, joins 2} (receives (body := sendsOn) (0, ()) [(1, ())] 2 [7, 8]) {.msg 2 7} :=
+  ⟨fun x y => join_waits (m := .msg 1 y) (by simp [msgs]) (by simp [joins, hears]),
+    ⟨.linear (.cons trivial .nil), by decide, by decide⟩,
+    ⟨.linear (.cons trivial (.cons trivial .nil)), by decide, by decide⟩⟩
+
+/-- **A `select`** of a message on `0` or on `1`: only one on `1` is there, so it goes on with that arm. -/
+theorem select_of_the_one_there : let arms : List (Arm ℕ Unit ℕ) := [((0, ()), [], 2), ((1, ()), [], 3)]
+    (∃ N, system.Step {.msg 1 8, .recv (.select arms)} (selects (body := sendsOn) arms (1, ()) [] 3 [8]) N) ∧
+      ∀ σ N, system.Step {.msg 1 8, .recv (.select arms)} σ N → .recv (.select arms) ∈ σ.take →
+        σ = selects (body := sendsOn) arms (1, ()) [] 3 [8] := by
+  intro arms
+  refine select_the_arm_there (by simp [arms]) (.cons trivial .nil)
+      (by decide) fun b' bs' k' vals' member accepts differ => ?_
+  simp only [arms, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at member
+  rcases member with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+  · cases accepts with
+    | @cons _ x _ _ _ none => cases none; exact ⟨.msg 0 x, by simp [msgs], by simp⟩
+  · cases accepts with
+    | @cons _ x _ _ _ none =>
+        cases none
+        refine ⟨.msg 1 x, by simp [msgs], fun there => differ ?_⟩
+        obtain rfl : x = 8 := by simpa using there
+        rfl
+
+end Controls
+
 #print axioms rholang_exact
 #print axioms receives_meet_messages
 #print axioms one_message
 #print axioms one_receive
 #print axioms either_receive
+#print axioms no_order
 #print axioms never_both
 #print axioms peek_leaves
 #print axioms after_a_peek
 #print axioms join_waits
 #print axioms contract_serves_all
+#print axioms goes_beside_more
 #print axioms select_the_arm_there
+#print axioms Controls.one_message_two_receives
+#print axioms Controls.two_messages_one_receive
+#print axioms Controls.contract_serves_both
+#print axioms Controls.peek_first
+#print axioms Controls.join_holds_nothing
+#print axioms Controls.select_of_the_one_there
 
 end Mettapedia.GSLT.Coordination.InteractionLaws.RholangReceives

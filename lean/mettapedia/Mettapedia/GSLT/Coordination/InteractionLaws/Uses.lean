@@ -287,7 +287,8 @@ def seenBySecond : Rule Item := sees second early gotSecond
 /-- The first receiver takes both messages at once. -/
 def bothByFirst : Rule Item := joins first gotFirst
 
-/-- **With the conditions**: a join takes both messages, and while one is missing it leaves the other to whoever wants it. -/
+/-- **With the conditions**: a join takes both messages, and while one is missing it leaves the other to whoever wants
+it. -/
 theorem join_waits : sound.Step {early, late, first} bothByFirst {gotFirst} ∧
     (∀ t, ¬ sound.Step {early, first, second} bothByFirst t) ∧
       sound.Step {early, first, second} bySecond {first, gotSecond} :=
@@ -302,7 +303,8 @@ theorem reader_and_taker :
     sound.Run {early, first, second} [seenBySecond, byFirst] {gotSecond, gotFirst} ∧
       (∀ t, ¬ sound.Step {gotFirst, second} seenBySecond t) ∧
       sound.Step {early, first, second} byFirst {gotFirst, second} :=
-  ⟨.cons (m := {early, first, gotSecond}) ⟨trivial, by decide, by decide⟩ (.cons ⟨trivial, by decide, by decide⟩ (.nil _)),
+  ⟨.cons (m := {early, first, gotSecond}) ⟨trivial, by decide, by decide⟩
+      (.cons ⟨trivial, by decide, by decide⟩ (.nil _)),
     fun _ step => absurd step.2.1 (by decide), ⟨trivial, by decide, by decide⟩⟩
 
 /-- **Without `Finds`, for what is taken**: on credit, a join takes the message that isn't there. -/
@@ -325,8 +327,8 @@ theorem one_use_needs_finds : ∃ S : Interaction (Multiset Item) Item, (∀ x, 
 /-- Reads the early message twice. -/
 def readsTwice : Rule Item := ⟨{first}, {early, early}, {gotFirst}, fun _ => false⟩
 
-/-- **Two reads of one message**: a system in which reads may share does it, and it finds what it takes and reads. One in
-which each read finds a thing of its own doesn't. So the difference between the two is the condition `FindsEach`, and
+/-- **Two reads of one message**: a system in which reads may share does it, and it finds what it takes and reads. One
+in which each read finds a thing of its own doesn't. So the difference between the two is the condition `FindsEach`, and
 no law decides it. -/
 theorem two_reads_of_one_message : ∃ S : Interaction (Multiset Item) Item, S.Finds ∧ (∀ x, S.Spends (x = ·)) ∧
     (∀ x, S.Leaves (x = ·)) ∧ S.AsksNow ∧ S.Step {early, first} readsTwice {early, gotFirst} ∧
@@ -407,8 +409,8 @@ theorem overtaken_needs_open : ∃ S : Interaction (Multiset Item) Item, S.Exact
   ⟨choosy (fun _ => True) fun _ ρ => first ∉ ρ.take, choosy_exact _, {early, first}, [], {early, first}, .nil _,
     by decide, fun _ step => absurd step.2.2.2 (by decide), by decide⟩
 
-/-- **A rule that excludes something** can become impossible though nobody took what it needs: here an answer came that it
-does not want to see. -/
+/-- **A rule that excludes something** can become impossible though nobody took what it needs: here an answer came that
+it does not want to see. -/
 theorem overtaken_needs_positive : ∃ ρ : Rule Item, ∃ s steps t, sound.Run s steps t ∧ ρ.Enabled (sound.holds s) ∧
     (∀ u, ¬ sound.Step t ρ u) ∧ NobodyTook ρ steps :=
   ⟨ifAbsent gotSecond first gotFirst, {early, first, second}, [bySecond], {first, gotSecond},
@@ -469,8 +471,8 @@ theorem only_alternative_needs_others : lateByFirst.Enabled ((ofRules choiceRule
 
 /-! ### A join is one step -/
 
-/-- Two messages, two joins that need both of them, what each join holds when it has its first message, and what they say
-when they have both. -/
+/-- Two messages, two joins that need both of them, what each join holds when it has its first message, and what they
+say when they have both. -/
 inductive Join where
   | c
   | d
@@ -493,8 +495,8 @@ def grabs (ρ : Rule Join) : Prop :=
 def joinsAtOnce (ρ : Rule Join) : Prop :=
   ρ = ⟨{one, c, d}, 0, {oneDone}, fun _ => false⟩ ∨ ρ = ⟨{two, c, d}, 0, {twoDone}, fun _ => false⟩
 
-/-- **Receivers that hold what they have while they wait for the rest block each other**: both messages are taken, nobody
-is done, and nothing is possible any more. Each step of them keeps every condition. -/
+/-- **Receivers that hold what they have while they wait for the rest block each other**: both messages are taken,
+nobody is done, and nothing is possible any more. Each step of them keeps every condition. -/
 theorem grabbing_blocks : (∃ steps, (ofRules grabs).Run {one, two, c, d} steps {oneHoldsC, twoHoldsD}) ∧
     ∀ ρ t, ¬ (ofRules grabs).Step {oneHoldsC, twoHoldsD} ρ t := by
   refine ⟨⟨_, .cons (m := {oneHoldsC, two, d}) ⟨Or.inl rfl, by decide, by decide⟩
