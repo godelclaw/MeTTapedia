@@ -34,6 +34,8 @@ worker would, who gives one turn after the other?
   and the same numbers ready. The hypothesis is that changes from outside are `Calm`: none falls
   between the start of a turn and its look, and one that falls between a look and its commit could as
   well have come after the commit.
+* `same_order`: so of two such runs with the same starts and changes in the same order every turn decides
+  the same, however long each takes and whoever gives it.
 * `decides_by_order`: as long as nothing comes from outside, every decision is determined by the line:
   number `t` decides from the state that the turns of the smaller ready numbers leave, one after the
   other. No timing and no number of workers changes it.
@@ -45,7 +47,7 @@ worker would, who gives one turn after the other?
   smaller number is told since. If those who come later get larger numbers, there are thus no more turns
   before that of a ready number than there were smaller ones ready, however many come
   (`starts_le_older`).
-* `line_goes_on`: when nobody is under way and somebody is ready, somebody can start.
+* `line_goes_on`: as long as somebody is ready or under way, some turn can go on or start.
 
 ## What each condition is for
 
@@ -53,6 +55,9 @@ worker would, who gives one turn after the other?
   a taker, a turn decides what in the line it cannot.
 * `Controls.change_before_look`: a change that falls between start and look is seen by a turn that began
   before it, although an older one that waits for it has just been told: no run of one worker does this.
+* `Controls.stolen_during_turn`: if what a turn has seen is changed before it commits, so that its commit
+  could not have come first, its decision is one that no run of one worker makes.
+  `Controls.arrival_during_turn`: an arrival at that moment does no harm.
 * `Controls.told_in_two_acts`: the same happens without any change during a turn if a change tells those
   whom it concerns one after the other and somebody starts in between.
 * `Controls.place_lost`: it happens also if somebody who is told while it looks in vain stands again with
@@ -63,10 +68,12 @@ worker would, who gives one turn after the other?
   behind it can wait through any number of turns, even with one worker.
 
 The admission rule is that of a fair lock for readers and writers, with the line's order in the place of
-the order of arrival at the lock; that writers starve when readers may pass them is as old as the problem
-(Courtois, Heymans and Parnas, *Concurrent control with "readers" and "writers"*, 1971). The proof of
-`one_worker` lets each turn take effect at one moment between its beginning and its end, here at its
-start, which is the idea of linearizability (Herlihy and Wing, 1990).
+the order of arrival at the lock. Courtois, Heymans and Parnas (*Concurrent control with "readers" and
+"writers"*, 1971) gave the two rules under which one side may pass the other, one with the least delay for
+readers and one that writes as early as possible; under each of them the other side can starve. The proof
+of `one_worker` lets each turn take effect at one moment between its beginning and its end, here at its
+start, which is the idea of linearizability (Herlihy and Wing, *Linearizability: a correctness condition
+for concurrent objects*, 1990).
 
 ## Scope
 
@@ -256,6 +263,14 @@ theorem outline_serial : ∀ labels : List (Label State), outline (serial labels
   | .tell told :: rest => by simp only [serial, outline]; rw [outline_serial rest]
   | .look _ :: rest | .commit _ :: rest | .finish _ :: rest => by
       simp only [serial, outline]; exact outline_serial rest
+
+theorem serial_outline : ∀ labels : List (Label State), serial (outline labels) = serial labels
+  | [] => rfl
+  | .start t :: rest => by simp only [outline, serial]; rw [serial_outline rest]
+  | .change may f told :: rest => by simp only [serial, outline]; rw [serial_outline rest]
+  | .tell told :: rest => by simp only [serial, outline]; rw [serial_outline rest]
+  | .look _ :: rest | .commit _ :: rest | .finish _ :: rest => by
+      simp only [serial, outline]; exact serial_outline rest
 
 namespace Turns
 
@@ -542,6 +557,31 @@ theorem one_worker {l : Line State Answer} (idle : l.Idle) {labels : List (Label
     rw [over.1] at this
     simpa using this
 
+/-- **Only the order counts.** Two runs with the same starts and the same changes in the same order, both
+undisturbed and over, end with the same state, the same numbers ready and the same decisions, however
+many workers there are and however long each of them takes. -/
+theorem same_order {l : Line State Answer} (idle : l.Idle) {labels labels' : List (Label State)}
+    (same : outline labels = outline labels')
+    (valid : T.Valid T.First l labels) (calm : T.Calm l labels)
+    (over : (T.after l labels).begun = ∅ ∧ (T.after l labels).looked = ∅)
+    (valid' : T.Valid T.First l labels') (calm' : T.Calm l labels')
+    (over' : (T.after l labels').begun = ∅ ∧ (T.after l labels').looked = ∅) :
+    (T.after l labels).state = (T.after l labels').state ∧
+      (T.after l labels).ready = (T.after l labels').ready ∧
+      (T.after l labels).log.Perm (T.after l labels').log := by
+  have one := ((Follows.refl T idle).run valid calm).2
+  have other := ((Follows.refl T idle).run valid' calm').2
+  rw [← serial_outline labels', ← same, serial_outline] at other
+  have log := one.log
+  have log' := other.log
+  rw [over.1] at log
+  rw [over'.1] at log'
+  refine ⟨(one.shared fun t member => by simp [over.1, over.2] at member).symm.trans
+    (other.shared fun t member => by simp [over'.1, over'.2] at member), one.ready.symm.trans other.ready, ?_⟩
+  refine List.Perm.trans (l₂ := (T.after l (serial labels)).log) ?_ ?_
+  · exact List.Perm.symm (by simpa using log)
+  · simpa using log'
+
 /-- While a taker is under way nobody else is. -/
 theorem taker_alone {l : Line State Answer} (idle : l.Idle) {labels : List (Label State)}
     (valid : T.Valid T.First l labels) (calm : T.Calm l labels) {t : ℕ}
@@ -726,10 +766,19 @@ theorem starts_le_older {l : Line State Answer} {labels : List (Label State)}
     (starts labels).length ≤ (l.ready.filter (· < t)).card := by
   simpa [younger] using T.starts_le valid ready waits
 
-/-- **The line goes on**: when nobody is under way and somebody is ready, somebody can start. -/
-theorem line_goes_on {l : Line State Answer} (idle : l.Idle) (some : l.ready.Nonempty) :
-    ∃ t, T.First l t :=
-  ⟨l.ready.min' some, T.first_of_idle idle (l.ready.min'_mem some) fun r member => l.ready.min'_le r member⟩
+/-- **The line goes on**: as long as somebody is ready or under way, some turn can go on or start, and
+nothing from outside is needed for it. -/
+theorem line_goes_on {l : Line State Answer} (some : l.ready.Nonempty ∨ l.inside.Nonempty) :
+    ∃ x, Can T.First l x ∧ outside [x] = [] := by
+  rcases l.inside.eq_empty_or_nonempty with nobody | ⟨t, member⟩
+  · have ready : l.ready.Nonempty := some.resolve_right fun inside => by simp [nobody] at inside
+    exact ⟨.start (l.ready.min' ready), ⟨l.ready.min'_mem ready, fun r member => l.ready.min'_le r member,
+      by simp [nobody], .inl nobody⟩, rfl⟩
+  · simp only [Line.inside, Finset.mem_union] at member
+    rcases member with (begun | looked) | resting
+    · exact ⟨.look t, begun, rfl⟩
+    · exact ⟨.commit t, looked, rfl⟩
+    · exact ⟨.finish t, resting, rfl⟩
 
 end Turns
 
@@ -1089,10 +1138,88 @@ theorem arrival_during_turn :
     counter.Calm (.of 1 {0}) [.start 0, .look 0, .change (fun _ => True) (· + 1) ∅, .commit 0] := by
   simp [Calm, Undisturbed, step, counter, Line.of]
 
-/-- That somebody outside takes the only atom between the look and the commit is no calm change. -/
+/-- Somebody outside takes an atom. -/
+def steal : Label ℕ := .change (0 < ·) (· - 1) ∅
+
+/-- One worker, no atom: nobody can take one from outside. -/
+theorem nothing_to_steal {m : Line ℕ Bool} (idle : m.Idle) (empty : m.state = 0)
+    {one : List (Label ℕ)} (single : OneByOne one) (comes : outside one = [steal]) :
+    ¬ counter.Valid counter.First m one := by
+  induction single generalizing m with
+  | nil => simp [outside] at comes
+  | @change may f who rest _ ih =>
+      obtain ⟨same, -⟩ := List.cons.inj comes
+      unfold steal at same
+      injection same with sameMay
+      subst sameMay
+      intro valid
+      have some : 0 < m.state := valid.1
+      omega
+  | @tell who rest _ ih => simp [outside, steal] at comes
+  | @turn u rest _ ih =>
+      rw [valid_append, after_alone counter idle u]
+      rw [show outside (alone u ++ rest) = outside rest by simp [alone, outside]] at comes
+      exact fun valid => ih ⟨rfl, rfl, rfl⟩ (by simp [result, counter, empty]) comes valid.2
+
+/-- One worker, one atom, and somebody outside who takes it: then nobody in the line does. -/
+theorem stolen_or_taken {m : Line ℕ Bool} (idle : m.Idle) {one : List (Label ℕ)}
+    (single : OneByOne one) (valid : counter.Valid counter.First m one)
+    (due : (outside one = [] ∧ m.state = 0) ∨ (outside one = [steal] ∧ m.state ≤ 1)) {t : ℕ}
+    (took : (t, true) ∈ (counter.after m one).log) : (t, true) ∈ m.log := by
+  induction single generalizing m with
+  | nil => exact took
+  | @change may f who rest _ ih =>
+      rcases due with ⟨comes, -⟩ | ⟨comes, few⟩
+      · simp [outside] at comes
+      · obtain ⟨same, over⟩ := List.cons.inj comes
+        unfold steal at same
+        injection same with sameMay sameFun sameWho
+        subst sameMay sameFun sameWho
+        exact ih (m := counter.step m steal) ⟨idle.begun, idle.looked, idle.resting⟩ valid.2
+          (.inl ⟨over, by simp only [step, steal]; omega⟩) took
+  | @tell who rest _ ih =>
+      rcases due with ⟨comes, -⟩ | ⟨comes, -⟩
+      · simp [outside] at comes
+      · simp [outside, steal] at comes
+  | @turn u rest single ih =>
+      obtain ⟨-, valid⟩ := (valid_append _).mp valid
+      rw [after_append, after_alone counter idle u] at took
+      rw [after_alone counter idle u] at valid
+      rw [show outside (alone u ++ rest) = outside rest by simp [alone, outside]] at due
+      have empty : m.state = 0 := by
+        rcases due with ⟨-, empty⟩ | ⟨comes, few⟩
+        · exact empty
+        · by_contra some
+          have one : m.state = 1 := by omega
+          exact nothing_to_steal ⟨rfl, rfl, rfl⟩ (by simp [result, counter, one]) single comes valid
+      have before := ih (m := _) ⟨rfl, rfl, rfl⟩ valid
+        (due.imp (fun left => ⟨left.1, by simp [result, counter, empty]⟩)
+          fun right => ⟨right.1, by simp [result, counter, empty]⟩) took
+      rcases List.mem_append.mp before with old | new
+      · exact old
+      · obtain ⟨-, value⟩ := Prod.mk.inj (List.mem_singleton.mp new)
+        simp [counter, empty] at value
+
+/-- **A change between a look and its commit that cannot be moved behind the commit.** A turn has seen the
+only atom, somebody outside takes it, and the turn decides that it has it. No run of one worker with the
+same change does this. A turn must therefore keep the state until it commits, or look again. -/
 theorem stolen_during_turn :
-    ¬ counter.Calm (.of 1 {0}) [.start 0, .look 0, .change (0 < ·) (· - 1) ∅, .commit 0] := by
-  simp [Calm, Undisturbed, step, counter, Line.of]
+    let l : Line ℕ Bool := .of 1 {0}
+    (∃ labels, counter.Valid counter.First l labels ∧ outside labels = [steal] ∧
+        (0, true) ∈ (counter.after l labels).log) ∧
+      ∀ one, OneByOne one → outside one = [steal] → counter.Valid counter.First l one →
+        (0, true) ∉ (counter.after l one).log := by
+  intro l
+  constructor
+  · refine ⟨[.start 0, .look 0, steal, .commit 0], ⟨?_, ?_, ?_, ?_, trivial⟩, rfl, ?_⟩
+    · simp [Can, First, l, Line.of, Line.inside]
+    · simp [Can, step]
+    · simp [Can, step, steal, l, Line.of]
+    · simp [Can, step, steal]
+    · simp [after, step, steal, l, counter, Line.of]
+  · intro one single comes valid took
+    have none := stolen_or_taken (Line.of_idle _ _) single valid (.inr ⟨comes, le_rfl⟩) took
+    simp [Line.of] at none
 
 end Controls
 

@@ -39,6 +39,7 @@ order must the rules be asked so that the outcome does not depend on how fast an
 
 * `asks_le`: with rules that take, `n` messages need at most `n` looks and one more for each time that a
   rule declines.
+* `allTold_staying`: if `m` rules stay after a message, telling all costs `m * n` looks.
 * `allTold_receivers`, `asks_receivers`: if `n` rules each take one of `n` messages and accept every
   message, telling all that wait costs `n (n + 1) / 2` looks, and handing on costs `n`.
 
@@ -555,6 +556,10 @@ open scoped Classical in
 messages. -/
 noncomputable def allTold (m n : ℕ) : ℕ :=
   ∑ x ∈ Finset.range n, ((Finset.range m).filter fun r => R.once r = true → ∀ y < x, ¬ R.Serves r y).card
+
+/-- With `m` rules that stay after a message, telling all costs `m * n` looks for `n` messages. -/
+theorem allTold_staying (stays : ∀ r, R.once r = false) (m n : ℕ) : R.allTold m n = m * n := by
+  simp [allTold, stays, Nat.mul_comm]
 
 /-- Rules of which each takes one message and accepts every message. -/
 def receivers : Rules := ⟨fun _ _ => true, fun _ => true, fun _ => true⟩
