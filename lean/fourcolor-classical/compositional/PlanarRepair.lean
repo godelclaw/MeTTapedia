@@ -14,6 +14,7 @@ import MettapediaFourColor.LocalPortCrossEleven
 import MettapediaFourColor.LocalPortRingNative
 import MettapediaFourColor.LocalPortRingBundle
 import MettapediaFourColor.LocalPortPushReturn
+import MettapediaFourColor.LocalPortPushSplice
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -480,6 +481,18 @@ run_cmd do
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.shifted, ``ReturnMap.escape,
      ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment in
+run_cmd do
+  checkRepairRoots "Align the two fields across one cut"
+    [``Push.align, ``Push.cut_iff, ``Push.separation, ``Push.shared,
+     ``Push.move_table, ``Push.cut_gain, ``ReturnMap.Seam.exchange,
+     ``ReturnMap.Seam.gaps, ``ReturnMap.Seam.singleton, ``ReturnMap.Seam.fits,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

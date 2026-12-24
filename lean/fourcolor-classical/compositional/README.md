@@ -2303,6 +2303,45 @@ also checks that no single palette permutation on a subset
 repairs the original starting field and that deleting any one
 of the four selected faces spoils this particular repair.
 
+### Matching the four names across a cut
+
+There is a shorter way out of the same lock. Keep the first field
+p and obtain a second field q by one exchange. Paint a set S with
+a relabelled copy of q and leave p everywhere else. Put an end
+of p's gap inside S and an end of q's gap outside. This removes
+both possible internal conflicts. Only crossing edges need a test.
+
+Draw a four by four square. For each crossing edge ij with i inside
+and j outside, cross out column p(j) in row q(i). A permutation
+must select a clear cell in each row with no column repeated.
+[Hall's marriage theorem](../MettapediaFourColor/LocalPortPushHall.lean)
+says this is possible exactly when there is no completely crossed
+rectangle of size 1 by 4, 2 by 3, 3 by 2 or 4 by 1. Indeed, k rows
+without k available columns have at least 5 − k common forbidden
+columns. The converse follows by counting.
+
+For fixed p and q, different parts of a cut contribute to one
+square by union. They must use the same permutation. If S grows
+by one vertex, remove the incidences now internal and introduce
+the new crossings. The [update rule and strict gain](../MettapediaFourColor/LocalPortPushCut.lean)
+retain the witnesses behind the cells. Another edge can still
+forbid a cell after the first edge disappears.
+
+On the [locked example](../MettapediaFourColor/LocalPortPushSplice.lean)
+exchange the component through vertex 0 keeping name 1 fixed.
+The single face 0 crosses out an entire row. Taking faces
+0, 1, 2, 4, 5 and 6 instead permits the assignment
+`0,1,2,3 ↦ 3,0,1,2`. Lean checks the physical component, both
+fields, the obstruction on one face and the completed colouring
+on the original sphere. The splice is an additional operation
+beyond ordinary two-colour exchanges.
+
+The [program](../../../tools/fourcolor/micromath/embedded/face_splice.py)
+checks uniqueness for this cut and computes shortest exchange
+distances before splicing on this one orbit. The geometric question
+is whether some such cut and pair of fields must exist across
+the supplied contacts of every remaining map.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the

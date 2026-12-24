@@ -2064,6 +2064,36 @@ on four faces give distinct edge colours at every cubic vertex.
 It compares the packed inputs against the [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPushReturn.lean).
 This is a geometry replay. It generates no Micromath certificate.
 
+### One exchange and a splice
+
+```sh
+python3 -B face_splice.py
+```
+
+[The replay](face_splice.py) compares the two complete fields at
+the original mark with the [Lean construction](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPushSplice.lean).
+Ten pairs are forbidden by the six-face cut. Exactly one of the
+24 permutations fits.
+
+For each of the 36 named fields in the closed class, keep that
+field outside. Vary the second field by whole component exchanges.
+For each alignment and both orientations, start at one tip of
+the gap and include every neighbour forced by the proposed name.
+Reaching the opposite tip rules out that orientation. Otherwise
+the forced set itself works.
+
+| Fewest exchanges before a splice | Fields | Of those, fields with all four arms equal |
+|---:|---:|---:|
+| 0 | 12 | 0 |
+| 1 | 18 | 12 |
+| 3 | 6 | 0 |
+
+All 168 directed moves are checked against physical components.
+The distances and uniqueness are program results. The six cases
+requiring three exchanges are intermediate fields. Allowing both
+fields to move changes the question. This test generates no
+Micromath certificate.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
