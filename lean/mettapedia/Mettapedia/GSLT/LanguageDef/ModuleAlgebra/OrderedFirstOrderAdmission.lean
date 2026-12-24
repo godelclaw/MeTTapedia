@@ -336,7 +336,7 @@ theorem Admitted.relations_firstOrder {source : Source} {provider : GeneralPremi
     MeTTaILFirstOrderRuleCompilation.FirstOrderRelations (providerRelEnv provider) :=
   checkProviderFirstOrder_relations admitted.providerFirstOrder
 
-/-- Admission refines the selected original finite-fragment import contract. -/
+/-- Admission refines the selected original finite-fragment import policy. -/
 theorem Admitted.import_valid {source : Source} {provider : GeneralPremise.ProviderSnapshot}
     (admitted : Admitted source provider) :
     match source.contract with

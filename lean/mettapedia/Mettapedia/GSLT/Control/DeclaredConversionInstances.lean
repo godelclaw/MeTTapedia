@@ -99,8 +99,8 @@ namespace Theory
 
 variable (S : Theory)
 
-/-- **The laws an authored theory declares**: a reference step of a rewrite of the theory that
-computes, an instance of an equation, and a rewrite that asks a table of the space. -/
+/-- **The laws an authored theory declares**: a reference step at supplied inputs of a rewrite of the
+theory that computes, an instance of an equation, and a rewrite that asks a table of the space. -/
 def Law (t u : Pattern) : Prop :=
   (∃ w, Fixed.StepValid Engine.RelationEnv.empty S.program.presentation t w u) ∨
   (∃ (e : Equation) (b : Bindings), e ∈ S.extension.equations ∧ independent e = true ∧

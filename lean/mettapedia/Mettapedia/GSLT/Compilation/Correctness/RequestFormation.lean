@@ -24,12 +24,11 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.Correctness.RequestFormation
 
-open Mettapedia.OSLF.MeTTaIL Syntax Engine
-open ReferenceStep hiding Entry
+open Mettapedia.OSLF.MeTTaIL Syntax ReferenceStep Engine
 open DependentJudgments
 open TypedOccurrences.WithTyping (Port Ports)
 
-variable {n : Nat} (e : Entry) (Γ : Context n)
+variable {n : Nat} (e : DependentJudgments.Entry) (Γ : Context n)
 
 /-- Recover the telescope from the operation itself. -/
 def obligations : Pattern → Option (List Check)
