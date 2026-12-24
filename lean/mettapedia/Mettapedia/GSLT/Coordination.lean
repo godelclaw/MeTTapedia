@@ -31,6 +31,7 @@ public import Mettapedia.GSLT.Coordination.Liveness.FairLeaseService
 public import Mettapedia.GSLT.Coordination.ConsensusNumbers
 public import Mettapedia.GSLT.Coordination.CrashAmbiguity
 public import Mettapedia.GSLT.Coordination.Notification
+public import Mettapedia.GSLT.Coordination.InteractionLaws
 
 /-!
 # Coordination across locations
@@ -39,6 +40,13 @@ Occurrences live at locations; commits are the atomic commits of
 `Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits`. These modules say when coordination
 cannot be avoided, exactly when it is needed, which mechanisms provide it and what each refines,
 and how a region declares the coordination it needs.
+
+## Before any of it: one place, many who wait
+
+* `InteractionLaws`: what holds wherever messages meet those who wait for them: one message goes to one
+  receiver, a join has all its messages or takes none, a read is in nobody's way. Each law from the
+  conditions it needs, for `await` and `transform`, Rholang, the rho calculus, Constraint Handling Rules
+  and Erlang's receive.
 
 ## What cannot be avoided
 
