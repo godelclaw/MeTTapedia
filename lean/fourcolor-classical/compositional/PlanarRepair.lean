@@ -13,6 +13,7 @@ import MettapediaFourColor.LocalPortTenDestinations
 import MettapediaFourColor.LocalPortCrossEleven
 import MettapediaFourColor.LocalPortRingNative
 import MettapediaFourColor.LocalPortRingBundle
+import MettapediaFourColor.LocalPortPushReturn
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -465,6 +466,20 @@ run_cmd do
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment in
+run_cmd do
+  checkRepairRoots "Directed copying and rotation at a gap"
+    [``Push.forced, ``Push.necessary, ``Push.crosses, ``Push.restore,
+     ``Push.from_end, ``Push.mix_iff, ``Push.copy_iff, ``Push.reverse_path,
+     ``Push.relabel, ``Push.rotate, ``Push.rotate_iff, ``Push.inside, ``Push.region,
+     ``Push.rectangle, ``Push.gain, ``Push.rotation_gain, ``Push.obstruction,
+     ``Push.all_marks, ``Slots.Chart.paint_faces, ``ReturnMap.Turn.exchanges,
+     ``ReturnMap.Turn.marked, ``ReturnMap.Turn.restored, ``ReturnMap.Turn.from_locked]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

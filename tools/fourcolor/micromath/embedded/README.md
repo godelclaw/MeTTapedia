@@ -2050,6 +2050,20 @@ direct     cd42ededd7950a34086d8cf93ac68d7b9ff7c781816a584bd1b77d055bb18736
 shared     cc81725b7630b558f9202d2932a60902313c8c3074af4d518a95503bf2f46468
 ```
 
+### Rotating names on four faces
+
+```sh
+python3 -B face_rotation.py
+```
+
+[This program](face_rotation.py) uses the locked opening of
+[four_port.py](four_port.py). At this start it checks both
+directions of propagation for every permutation moving the gap
+colour. Two whole exchanges followed by one directed rotation
+on four faces give distinct edge colours at every cubic vertex.
+It compares the packed inputs against the [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortPushReturn.lean).
+This is a geometry replay. It generates no Micromath certificate.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -2253,6 +2253,56 @@ in the kernel checks. The length and the two-way reconstruction
 are proved by induction. A [Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#passing-a-colour-constraint-along-two-paths)
 tests sharing the update across two paths with common inputs.
 
+### Copying part of a second colouring
+
+Suppose p is proper except at the edge xy. At each vertex i we
+can either keep p(i) or take a proposed colour q(i). If we take
+q(i) and the old colour at a neighbour j is q(i), we must take
+q(j) too. Draw an arrow from i to j in this case.
+
+Start at x. Change every vertex reachable by arrows, including x.
+The [only possible failure](../MettapediaFourColor/LocalPortPush.lean)
+is an edge inside that set whose proposed colours agree. Indeed
+an edge leaving the set cannot fail, since it would be another
+arrow. Outside the set the old bad edge is gone. Conversely,
+any successful mixture using the proposal at x is forced to use
+it throughout the same set. This test is exact.
+
+Now suppose the proposal itself is proper except at uv. It fails
+from x exactly when x reaches **both** u and v. We can start at
+either x or y, since at least one must change. So any one missing
+arrow path among the four below suffices.
+
+    x -> u       x -> v
+    y -> u       y -> v
+
+We can freely permute the names of the second field before
+drawing arrows. In particular we can take a permutation of p
+itself and test whether the two ends of its gap still reach
+each other. The [strict improvement theorem](../MettapediaFourColor/LocalPortPushGain.lean)
+applies this test to actual integrated fields on the faces of
+a cubic sphere. It needs no colouring of a smaller map. It
+leaves open whether some pair and alignment must succeed.
+
+**A four-face change at the locked opening.** At the edge 1–3
+of the 52-vertex example the component exchanges alone are
+permanently locked. Keep the same mark and perform two of them,
+fixing names 3 then 1 on the components through vertex 0.
+The [resulting field](../MettapediaFourColor/LocalPortPushReturn.lean)
+is still locked under the old moves. Its dual gap has labels
+0 and 3. Rotate the names 0 to 2, 2 to 3 and 3 to 0 on faces
+0, 1, 2 and 6. These faces contain one end, omit the other
+and are closed under the requests. Thus this larger move
+succeeds. The [face differences](../MettapediaFourColor/LocalPortPushChart.lean)
+give a Tait colouring on the original rotation.
+
+The propagation argument is by hand. The finite checks in Lean
+verify the two whole components, the face field and the closure
+of the specified four faces. The [program replay](../../../tools/fourcolor/micromath/embedded/face_rotation.py)
+also checks that no single palette permutation on a subset
+repairs the original starting field and that deleting any one
+of the four selected faces spoils this particular repair.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
