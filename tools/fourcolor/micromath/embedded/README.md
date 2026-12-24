@@ -2006,3 +2006,28 @@ challenge  f2368c4653f38f6f6a605287acd5727bfaca3d1ea9b749ab61e17b22b157e45b
 direct     b12b338a4a9cb21941c2f8ac06ab844edd8cf05a855a692a5adabc336ea1b513
 shared     5beaab919086ba9a4ab199b9bf67de6922a639fd551fd398a8ef927d4f08f3c7
 ```
+
+## A returning set of contacts and a diagonal flip
+
+Run `python3 -B port_belt.py` with NetworkX. These are geometric
+controls for the [Lean argument](../../../../lean/fourcolor-classical/compositional/#an-alternating-rim-of-arbitrary-length).
+They use vertex colours on the triangulation. No new Micromath
+instructions or coverage entries are credited for these tests.
+
+On 42 and 52 vertices the rim alternates between fives and sixes.
+The opposite tips follow the second endpoint of each directed rim edge.
+Both examples start with a single colour clash on edge 2–5. Neither
+can be repaired by refilling the rim and tips while fixing the rest,
+even if the central colour is freed. The script checks this by a small
+exhaustive search. Changing one entire exterior component suffices in
+each case. The changed vertices are {12,13} and {12,39,40} respectively.
+The final checks inspect every edge of the original triangulation.
+
+For the geometric test allow all centres and begin with every five.
+The two spheres retain 8 and 10 fives under deletion. Flip diagonal
+4–2 to 3–5 on the first sphere. The minimum degree stays five and
+the short separator check still finds only trivial five cuts. Every
+candidate can now be deleted. This disproves universal supply by
+these offers alone under those geometric tests. It says nothing about
+the absence of other repairs. The same test retains 9 fives on
+`SPARE`, 15 on `RETURN` and none on `SQUARE` or `ORBIT`.

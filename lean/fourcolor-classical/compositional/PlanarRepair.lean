@@ -5,6 +5,8 @@ import MettapediaFourColor.LocalPortTripleNative
 import MettapediaFourColor.LocalPortHingeNative
 import MettapediaFourColor.LocalPortFiveHubs
 import MettapediaFourColor.LocalPortSixHubs
+import MettapediaFourColor.LocalPortEntryOrder
+import MettapediaFourColor.LocalPortBeltGain
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -413,6 +415,41 @@ run_cmd do
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
 
+open Port.Dual.Moment.Triple in
+run_cmd do
+  checkRepairRoots "Alternating rims with prescribed outer tips"
+    [``band.tip, ``Belt.outer, ``Belt.inner, ``Belt.read, ``Belt.transfer, ``Belt.constant,
+     ``Belt.retained, ``Belt.each, ``Belt.source, ``Belt.colour, ``Port.Dual.Moment.Triple.Belt.gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment.Native in
+run_cmd do
+  checkRepairRoots "Native alternating exclusion"
+    [``no_belt]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+open Port.Dual.Moment.Triple in
+run_cmd do
+  checkRepairRoots "Selecting a source for all starts"
+    [``Adjacent.next, ``Adjacent.prev, ``Second.sum, ``Adjacent.forward, ``Adjacent.backward,
+     ``Dispatch.touch, ``Dispatch.grow, ``Dispatch.tight, ``Dispatch.move, ``Circulates.core,
+     ``Core.flat, ``Core.zero, ``Core.colour, ``Circulates.choose, ``Offers.dispatch,
+     ``choose_source, ``return_next, ``circulation_gain, ``offer_gain, ``Offers.enlarge,
+     ``Removes.survives, ``deletion_order, ``order_iff, ``order_or_source]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured]
+
+open Port.Dual.Moment.Native in
+run_cmd do
+  checkRepairRoots "Native circulation"
+    [``Port.Dual.Moment.Native.order, ``separate_pairs]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
 open Port.Wheel in
 run_cmd do
   checkRepairRoots "Connected regions with a retained petal"
@@ -596,6 +633,12 @@ run_cmd do
   let eight := orders ++ gap ++ [``Port.Wheel.tight_open, ``Port.Wheel.score_bound,
     ``Port.Wheel.Tile.read_seven, ``Port.Wheel.Tile.exact_help, ``Port.Wheel.Tile.sole_high]
   let checks :=
+    [(``Port.Wheel.entry_order,gates ++ path ++
+      [``Port.Wheel.entry_count, ``Port.Wheel.entry_passage, ``Port.Dual.Moment.Native.order,
+       ``Port.Dual.Moment.Native.supply, ``Port.Dual.Moment.Triple.order_or_source,
+       ``Port.Dual.Moment.Triple.Circulates.choose, ``Port.Dual.Moment.Triple.Core.flat,
+       ``Port.Dual.Moment.Triple.Dispatch.grow, ``Port.Dual.Moment.Triple.Adjacent.forward,
+       ``Port.Dual.Moment.Triple.Adjacent.backward])] ++
     [(``Port.Wheel.open_rule,retained), (``Port.Wheel.tight_open,orders),
       (``Port.Wheel.floor_eight,eight), (``Port.Wheel.six_hubs,eight ++
         [``Port.Wheel.floor_eight, ``Port.Wheel.Budget.six, ``Port.Wheel.Budget.total_score])] ++

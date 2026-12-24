@@ -2149,6 +2149,78 @@ at Y. The calculation uses the seven-site check above. It adds
 no search over exterior colourings. Whether every remaining map
 supplies a successful pattern is still open.
 
+### Selecting one opening before seeing any colours
+
+Fix which vertices are isolated for exterior switches. In a class
+that cannot finish, X(e) counts complete labelled assignments that
+are proper except at e. Endpoints of e have the same colour. Keep
+the **same class** when comparing two edges.
+
+Read the neighbours of a six h as y,x,v,c,d,w, with y and x fives
+and v a six. Use the four centres y,x,h,v among the isolated vertices.
+Write T = X(hx) and Z = X(hd). At v let A and B be the counts on
+the two spokes opposite h and x. The [two sixes](../MettapediaFourColor/LocalPortTwoSixes.lean)
+give an exact equation.
+
+```
+2 X(hv) = 2T + Z                 at h, using the adjacent fives
+  A + B = X(hv) + T              at v, using X(xv) = T
+2(A + B) = 4T + Z
+```
+
+The same inequality 2(A + B) ≥ 4T + Z survives if we approach h
+and leave v by paths on which counts cannot decrease. The fork at
+a seven also gives this inequality with Z = T. Call the edge counted
+by Z the source. It may lie outside the set of inputs.
+
+Take a finite nonempty set of inputs, each with a rule whose two
+exits stay in the set. Choose a [minimal such subset](../MettapediaFourColor/LocalPortCirculation.lean)
+using geometry alone. Choose any rule internal to it. In a class
+that fails, the inputs having maximum count still form a closed set.
+Indeed both exits at a maximum must be maxima, and Z must vanish.
+By minimality every input is a maximum. So even the rule we chose
+**before** knowing the class has Z = 0. An actual opening at its
+source contributes at least one, a contradiction. This proves
+[repair from every start there](../MettapediaFourColor/LocalPortCirculationGain.lean).
+
+To test this on fives, allow travel along adjacent fives and across
+a six between opposite pairs of fives. Delete a candidate if it
+cannot reach a rule with both exits still among the candidates.
+Deletion removes destinations only. The paths used for travel remain
+available. A closed subset survives every such deletion. Its absence
+is [equivalent to a complete deletion order](../MettapediaFourColor/LocalPortDeletionOrder.lean).
+In a reference minimum the [at least fifteen entrances](../MettapediaFourColor/LocalPortEntryOrder.lean)
+must admit this order. The order alone gives no repair.
+
+### An alternating rim of arbitrary length
+
+Follow one rotation around o. Require the neighbours to alternate
+between degree five and degree six. Across each rim edge the vertex
+of the other triangle must have the degree of the **second** rim
+vertex in this orientation. Isolate the rim and those outer tips
+for the switches.
+
+```
+           h(6)       b(5)
+           /  \       /  \
+        x(5) -- v(6) -- u(5)
+           \     |     /
+                 o
+```
+
+The preceding outer five and x form the adjacent pair at h. Around
+v the order is h,x,o,u,b and one more neighbour. These orders
+[follow from the triangles](../MettapediaFourColor/LocalPortBelt.lean).
+Put T(x) = X(ox). Both exits at v have count T(u) because u and b
+are adjacent fives. Thus **4T(x) + X(hd) ≤ 4T(u)**, with d opposite
+x at h. Adding around the rim cancels every T, so each X(hd) is zero.
+An opening at any one of these sources must therefore admit a
+[complete repair](../MettapediaFourColor/LocalPortBeltColour.lean).
+The proof uses no bound on the number of switches. It gives
+[strict improvement](../MettapediaFourColor/LocalPortBeltGain.lean)
+in the graph with the stated dual geometry and one-zero flows.
+Universal supply of a successful opening remains open.
+
 ## What a disk tells its neighbour
 
 Fix a proper four-colouring of a triangulated disk and a nonzero
