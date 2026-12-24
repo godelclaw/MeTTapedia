@@ -44,17 +44,20 @@ private theorem rev_separates (h : Separates H p a z i j) :
   refine ⟨b,t,fun x => ?_⟩
   simpa only [neg_neg] using (r (-x)).trans (rev_side i j (-x)).symm
 
+theorem reverse_divides (c : Divides H z) : Divides H (fun x => z (-x)) := by
+  intro p a i turn
+  have act : Turn (p ∘ z) a i.rev := by
+    simpa only [Turn,Function.comp_apply,rev_next,rev_gap] using Ne.symm turn
+  obtain ⟨j,ne,other,s⟩ := c p a i.rev act
+  refine ⟨j.rev,fun e => ne (by rw [← e,Fin.rev_rev]),?_,?_⟩
+  · have h : -j.rev = j+1 := by rw [← rev_gap,neg_neg]
+    simpa only [Turn,Function.comp_apply,rev_next,h,neg_neg] using Ne.symm other
+  simpa only [Fin.rev_rev] using rev_separates s
+
 theorem reverse (c : PlanarCuts H z) : PlanarCuts H (fun x => z (-x)) where
   rim i := by
     simpa only [rev_next,rev_gap] using (c.rim i.rev).symm
-  divides p a i turn := by
-    have act : Turn (p ∘ z) a i.rev := by
-      simpa only [Turn,Function.comp_apply,rev_next,rev_gap] using Ne.symm turn
-    obtain ⟨j,ne,other,s⟩ := c.divides p a i.rev act
-    refine ⟨j.rev,fun e => ne (by rw [← e,Fin.rev_rev]),?_,?_⟩
-    · have h : -j.rev = j+1 := by rw [← rev_gap,neg_neg]
-      simpa only [Turn,Function.comp_apply,rev_next,h,neg_neg] using Ne.symm other
-    simpa only [Fin.rev_rev] using rev_separates s
+  divides := reverse_divides c.divides
   reflect := by
     intro p a i j ne s f flat
     have t : Separates H p a z i.rev j.rev := by

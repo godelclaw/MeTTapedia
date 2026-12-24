@@ -1764,6 +1764,79 @@ at least four are sevens touching another high vertex. This is a
 supply theorem under reference minimality. Whether some qualifying
 hub must supply a successful repair remains open.
 
+### Six hubs by keeping one neighbour in the exterior
+
+In a reference minimal counterexample, the score of every high
+vertex is at least **eight**. The Euler deficit of 24 therefore
+requires [at least six distinct hubs](../MettapediaFourColor/LocalPortSixHubs.lean)
+of degree seven through thirteen with score at most eleven.
+If exactly six qualify, all six have score eight.
+
+**Why only two shapes remain at seven.** The previous bound fixes
+the degree at seven and gives a high neighbour H. Write o for the
+number of non-fives on the rim, h for the number of high neighbours
+and F for the fees. Each unpaid five needs an adjacent six. A six
+has just two sides, so
+[the count](../MettapediaFourColor/LocalPortTileHeat.lean) gives
+
+    7 − o ≤ 2(o − h) + F,     2o + F = 7.
+
+It follows that h = 1 and o is two or three. With one six, both its
+sides must serve unpaid fives. Neither of those fives touches H.
+With two sixes there is only one fee, so at least one six touches H.
+Three consecutive fives would require two fees. This fixes the
+[remaining order](../MettapediaFourColor/LocalPortTileSeven.lean)
+up to reflection.
+
+**One quotient, two regions.** Keep H in the exterior. Read H at
+position zero and the remaining boundary in order. A five spans
+one edge of this boundary and a six spans two. Consecutive petals
+share the slot at their junction. Region A contains the hub, H and
+all petals outside B. The table gives the petals taken by B in
+brackets. Each letter in the last column belongs to the indicated
+region. A dot is free.
+
+| Six petals in order | Short boundary |
+|---|---|
+| 555[6]55 | `A.A.B.BA.` |
+| 55[655]6 | `A.AB.B.BA.` |
+
+Both regions are connected. The first and last slots beside H
+are free, so contracting the regions and lifting the colours leaves
+all exterior edges at H proper. The [full layout](../MettapediaFourColor/LocalPortArcRegions.lean)
+can have any number of further slots around H. One use of
+minimality supplies the [whole exterior colouring](../MettapediaFourColor/LocalPortArcQuotient.lean).
+The letters specify initial equalities. Exchanges may change them.
+
+**How to check a request.** For a nonzero Klein difference, split
+the four colours into its two pairs. Request a cut at a gap where
+the boundary passes between pairs. A return must occur at a
+different such gap. The cut gives two sides. Within each side and
+pair, change all the sites or none by the chosen difference.
+These changes lift to whole exterior components. For each possible
+return the [rule](../MettapediaFourColor/LocalPortArcRequest.lean)
+checks a direct answer or passes the resulting word to an earlier
+repair. A direct answer gives the centre colour followed by the
+seven petals, ending with the current colour of H. Check that the
+petals avoid the centre and each other cyclically, and that each
+of the first six avoids all slots it spans.
+
+| Order up to reflection | Proper words up to palette | Direct | Exceptions | Maximum requests in this proof |
+|---|---:|---:|---:|---:|
+| [555655](../MettapediaFourColor/LocalPortArcOneSix.lean) | 27 | 20 | 7 | 1 |
+| [556556](../MettapediaFourColor/LocalPortArcTwoSix.lean) | 41 | 39 | 2 | 5 |
+
+For example, the second row has exceptional words `0102020201`
+and `0102021201`. Both request the gap after position six, with
+differences 3 and 2 respectively. The second needs at most two
+requests. The short proofs give all replies, with the most
+significant digit first. [Reflection](../MettapediaFourColor/LocalPortArcMirror.lean)
+keeps position zero and uses exactly the same exterior route.
+Lean checks the finite case splits, fillings and possible returns.
+The word counts summarize the initial equality patterns and are
+separate from the proof of coverage. One request may move several
+components. Universal selection from the remaining hubs is open.
+
 ### Moving one gap and keeping one matching
 
 A gap is a deleted edge of the triangulation. Its endpoints have the
