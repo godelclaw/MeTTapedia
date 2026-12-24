@@ -2985,6 +2985,52 @@ admit longer repairs. This rules out a selector using just the
 specified observations for that deadline. Universal selection with
 more information, a different opening or longer walks remains open.
 
+### One boundary history for every change
+
+Split a graph into two sets of vertices. Start from a fixed perfect
+matching. Each move chooses another perfect matching with exactly
+one edge in common with the previous one. To finish, find a disjoint
+partner for the last matching. In a cubic graph this colours all the
+edges. Use one colour on each of the two matchings and the third
+colour on the remaining edges.
+
+Here is what the two sides have to agree on.
+
+1. For each new matching, specify which crossing edges it takes.
+2. Give the left side responsibility for all edges touching it,
+   including the crossing edges. The right side takes the rest.
+   One bit says which side accounts for the unique common edge.
+   That side must see exactly one among its own edges, the other
+   must see none.
+3. Specify the crossing edges of the final disjoint partner.
+   Each side checks disjointness on its own edges.
+
+Each side must realize the **whole history** with a single sequence
+of local matchings. If the records agree, glue at every time. Each
+vertex has precisely the edge selected on its side and the crossing
+edges agree. The responsibility rule counts a common edge just once.
+Conversely restricting any successful walk supplies both sequences.
+[History](../MettapediaFourColor/LocalPortRegionHistory.lean)
+proves this for a specified number of moves. [JointWalk](../MettapediaFourColor/LocalPortRegionJointWalk.lean)
+proves it for arbitrary finite walks and derives a Tait colouring
+and the improvement of a deficient state under the respective graph
+hypotheses.
+
+On a finite graph we can omit any one fixed crossing edge from every
+mask. Internal edges match two vertices at a time, so each side knows
+the parity of its crossing count from its vertex count. The starting
+matching guarantees the parities agree. Hence each side recovers
+the same missing bit. [Compact](../MettapediaFourColor/LocalPortRegionCompact.lean)
+proves that the shorter test is exact. For a known length `n` and
+cut size `w > 0`, a record takes `n*w + w - 1` bits. This counts
+one record. It bounds neither the number of records to consider
+nor the length of a shortest walk.
+
+[Three worked cuts](../../../tools/fourcolor/micromath/embedded/phase_joint_history.py)
+show why the accounting bit and the final disjoint partner must
+stay together. The existence of a common history somewhere among
+the supplied contacts is still open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

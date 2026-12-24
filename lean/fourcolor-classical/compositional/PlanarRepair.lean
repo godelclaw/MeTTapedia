@@ -25,6 +25,7 @@ import MettapediaFourColor.LocalPortRegionShield
 import MettapediaFourColor.LocalPortRegionFork
 import MettapediaFourColor.LocalPortRegionTwo
 import MettapediaFourColor.LocalPortRegionNinePivot
+import MettapediaFourColor.LocalPortRegionCompact
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -664,6 +665,26 @@ run_cmd do
      ``Region.Wall.Out.far_rest, ``Region.Wall.spare_cost, ``Region.Wall.pivot_of_few_spares,
      ``Region.Wall.nine_pivot, ``Region.Wall.Pivot.new_mark, ``Region.Wall.Pivot.travel,
      ``Region.Wall.two_or_pivot, ``Region.Wall.residual_pivot]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase in
+run_cmd do
+  checkRepairRoots "Exact boundary histories for finite matching walks"
+    [``Region.Cut.covers, ``Region.Cut.left, ``Region.Cut.right,
+     ``Region.Cut.Covers.transport, ``Region.Cut.join, ``Region.Cut.Agrees.owned,
+     ``Region.Cut.NoneOn.transport, ``Region.Cut.Pay.transport, ``Region.Cut.disjoint,
+     ``Region.Cut.paid, ``Region.Cut.settle, ``Region.Cut.receipt,
+     ``Region.Cut.Agrees.self, ``Region.Cut.Accept.transport, ``Region.Cut.assemble,
+     ``Region.Cut.record, ``Region.Cut.finish_iff, ``Region.Cut.Finish.travel,
+     ``Region.Cut.prepend, ``Region.Cut.travel_iff, ``Region.Cut.exact_two,
+     ``Region.Cut.Compatible.colour, ``Region.Cut.Compatible.gain, ``Region.Cut.flip,
+     ``Region.Cut.Covers.count, ``Region.Cut.Covers.parity_eq, ``Region.Cut.elsewhere,
+     ``Region.Cut.recover, ``Region.Cut.unique_history, ``Region.Cut.fits_iff,
+     ``Region.Cut.Fits.gain]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

@@ -2598,6 +2598,46 @@ allows a two-change finish. In the third row six first marks from F
 and ten from H allow two-change finishes. These finite checks concern
 particular starts. They do not prove a universal bound on walk length.
 
+## Matching choices across seven edges
+
+Run `python3 -B phase_nine_choice.py` and then
+`python3 -B phase_joint_history.py` here. These are Python checks.
+The [general composition law](../../../../lean/fourcolor-classical/compositional/README.md#one-boundary-history-for-every-change)
+is proved in Lean. The Micromath nine-rotation result concerns
+the local choice of a new mark.
+
+Cut around the nine-cycle in each example. From H change to M at
+the indicated pivot, then to N at any single common edge. Seek a
+matching T disjoint from N. Each side generates its own witnesses
+without the other side's answers. Off N the components on either side
+are paths or cycles. On a path try both alternating phases, including
+the two incident crossing edges. Reject an odd cycle. On an even cycle
+one phase suffices because neither touches the boundary.
+
+| Sphere | Pivot | Inside records | Outside records | Shared | Successful pairs (M, N) |
+|---|---|---:|---:|---:|---:|
+| 0 | 3–4 | 128 | 604 | 0 | 0 |
+| 0 | 5–6 | 150 | 604 | 6 | 5 |
+| 1 | 3–4 | 128 | 674 | 4 | 1 |
+| 1 | 5–6 | 150 | 674 | 0 | 0 |
+| 2 | 3–4 | 150 | 614 | 0 | 0 |
+| 2 | 5–6 | 128 | 614 | 0 | 0 |
+
+A record contains the crossing masks for M and N, the bit saying
+whether the second common edge is counted inside, and the mask for T.
+Number the ports in rim order from bit zero. The first pivot is
+fixed inside, so erasing any one port in all three masks leaves
+19 bits. The replay checks every such erasure, reconstructs actual
+matchings for every shared record and compares the set of pairs
+with a whole-graph search. It does not count all possible T.
+
+The first row gives a concrete test of lost information. The inside
+offers `(112, 1, 1, 62)`. The outside offers `(112, 1, 0, 62)` and
+also `(112, 1, 1, d)` for a different d. With those first two masks
+it can satisfy the bit or the last mask separately. Combining the
+two answers would predict a walk even though the sides have no
+common record.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
