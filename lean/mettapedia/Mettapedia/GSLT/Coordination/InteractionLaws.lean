@@ -11,6 +11,12 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingRules
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingRulesControls
 public import Mettapedia.GSLT.Coordination.InteractionLaws.WaitingInLine
 public import Mettapedia.GSLT.Coordination.InteractionLaws.FiringAgain
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.WhatEndsAChoice
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.EqualThings
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.OrderOfTurns
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.WithQuestions
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.Runs
 public import Mettapedia.GSLT.Coordination.InteractionLaws.NewSpaces
 public import Mettapedia.GSLT.Coordination.InteractionLaws.RholangReceives
 public import Mettapedia.GSLT.Coordination.InteractionLaws.RhoCommunication
@@ -35,6 +41,8 @@ breaks the law.
 * `Absence`: rules that go only if something isn't there: what comes instead, and two that exclude each other.
 * `Order`: what is passed over isn't in the way and keeps its place; first come, first served.
 * `FiringAgain`: when a rule that takes nothing fires again.
+* `HoldingAnew`: such a rule that fires once each time that its choice holds and is looked at, whatever the order of the
+  turns, and what it has to keep for that.
 * `PrivateNames`: who can get to know a name, and who notices what is done at it.
 
 | law | theorem | conditions |
@@ -56,6 +64,10 @@ breaks the law.
 | of two that make a mark and exclude the mark of the other never both go; exactly one goes | `Interaction.AsksNow.never_both`, `Interaction.exactly_one_goes` | `AsksNow`, `Leaves`; and `Answers`, `Spends` |
 | a rule that takes nothing fires again with what has ended and holds again | `FiringAgain.fires_again` | `Prompt` |
 | and not with what was there at every look since | `FiringAgain.not_again`, `FiringAgain.unseen` | `Sparing` |
+| if it goes by what has happened, and not by what its looks have found, it fires once each time that its choice holds and is looked at | `HoldingAnew.Anew.each_time`, `HoldingAnew.by_looks_anew_iff` | |
+| and equally often in every order of the turns | `HoldingAnew.same_firings_in_every_order` | each time that the choice holds has a look |
+| for that it keeps of each firing whether something has come since that has to be absent | `HoldingAnew.by_what_came` | equal things are told apart |
+| and nothing, if it takes something each time | `HoldingAnew.Journal.Fresh.takes_keeps_nothing` | the same |
 | a name is private until it is told, and it is told by one who knew it | `Interaction.private_until_told`, `Interaction.told_by_one_who_knew` | `Finds`, `Spends`; who doesn't know the name is `Uninformed` |
 | a new name from the firing on that makes it | `Interaction.new_name_private` | the same, and `AsksNow` |
 | and nobody else notices what is done at it | `enabled_without` | he is `Uninformed`, and excludes only what he can see |
@@ -97,7 +109,10 @@ Each uses the step relation of its own model, and says which conditions it meets
   same constraints, also if the absence that it asks for has ended and holds again (`FiringAgain.history_sparing`,
   `FiringAgain.standing_rule_refuses`). A `whenever` remembers only what its last look found, so then it fires again
   (`FiringAgain.whenever_fires_again`). The two agree exactly if no choice that has ended ever holds again
-  (`FiringAgain.history_prompt_iff`).
+  (`FiringAgain.history_prompt_iff`). What ends and holds again between two looks the second one misses, so how often it
+  fires depends on the order of the turns (`HoldingAnew.Controls.in_between`). A rule that goes by what has come since
+  its firing misses nothing that it looks at, as if each choice were removed from the history as soon as it has ended
+  (`HoldingAnew.by_what_came`, `HoldingAnew.anew_iff_removed`).
 * What tells a name differs. In the rho calculus and among Rholang's receives nobody finds a receiver, so who waits with
   a name in his text tells it to nobody (`RhoCommunication.private_until_told`,
   `RholangReceives.name_private_until_told`). The rules that wait at a space can be listed, so there who waits in public

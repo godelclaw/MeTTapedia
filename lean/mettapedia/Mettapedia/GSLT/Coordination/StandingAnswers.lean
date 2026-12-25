@@ -35,6 +35,9 @@ that these modules study: **what a question has read must still be so, except wh
 The rule doesn't promise that one moment explains a question: `Controls.lost_update`, `Controls.two_numbers` and
 `Controls.seen_half_done` are the three ways in which it can fail.
 
+A rule that takes nothing also has to know when it fires again with the same answers. That is in
+`InteractionLaws.HoldingAnew.WithQuestions`.
+
 Everything here is about a model. That a system's code keeps to it is another question.
 -/
 

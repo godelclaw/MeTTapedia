@@ -29,7 +29,8 @@ and the laws
   (`looks_always`; P. Van Weert, *Extension and optimising compilation of Constraint Handling Rules*, 2010, section
   6.3.1);
 * **who looks less often doesn't fire more often** (`looks_less_fires_less`). When a rule looks decides what it fires
-  with, so it belongs to the meaning of a program that asks for an absence.
+  with, so it belongs to the meaning of a program that asks for an absence. That is different for a rule that goes by
+  what has happened, and not by what its looks have found (`HoldingAnew`).
 
 ## Who keeps them
 
