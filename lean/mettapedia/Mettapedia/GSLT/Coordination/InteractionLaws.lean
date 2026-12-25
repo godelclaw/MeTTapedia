@@ -16,6 +16,7 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.WhatEndsA
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.EqualThings
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.OrderOfTurns
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.WithQuestions
+public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.MayRest
 public import Mettapedia.GSLT.Coordination.InteractionLaws.HoldingAnew.Runs
 public import Mettapedia.GSLT.Coordination.InteractionLaws.NewSpaces
 public import Mettapedia.GSLT.Coordination.InteractionLaws.RholangReceives
@@ -42,7 +43,7 @@ breaks the law.
 * `Order`: what is passed over isn't in the way and keeps its place; first come, first served.
 * `FiringAgain`: when a rule that takes nothing fires again.
 * `HoldingAnew`: such a rule that fires once each time that its choice holds and is looked at, whatever the order of the
-  turns, and what it has to keep for that.
+  turns, and what it has to keep for that. In `HoldingAnew.MayRest`: when a rule that waits may rest.
 * `PrivateNames`: who can get to know a name, and who notices what is done at it.
 
 | law | theorem | conditions |
@@ -68,6 +69,8 @@ breaks the law.
 | and equally often in every order of the turns | `HoldingAnew.same_firings_in_every_order` | each time that the choice holds has a look |
 | for that it keeps of each firing whether something has come since that has to be absent | `HoldingAnew.by_what_came` | equal things are told apart |
 | and nothing, if it takes something each time | `HoldingAnew.Journal.Fresh.takes_keeps_nothing` | the same |
+| a rule that waits may rest when all that kept it from firing still holds: then nothing is left to do, and if it looked again it would fail for the same reasons | `HoldingAnew.MayRest.done`, `HoldingAnew.MayRest.looks_again` | none of its own questions has changed what the question of a choice had read |
+| and rest is reached, if a round leaves nothing over of what a choice uses or excludes | `HoldingAnew.rest_is_reached` | nobody else has touched what a question reads, and no choice has ended with which the rule has fired |
 | a name is private until it is told, and it is told by one who knew it | `Interaction.private_until_told`, `Interaction.told_by_one_who_knew` | `Finds`, `Spends`; who doesn't know the name is `Uninformed` |
 | a new name from the firing on that makes it | `Interaction.new_name_private` | the same, and `AsksNow` |
 | and nobody else notices what is done at it | `enabled_without` | he is `Uninformed`, and excludes only what he can see |

@@ -6,30 +6,33 @@ public import Mettapedia.GSLT.Coordination.StandingAnswers.JudgedInSteps
 /-!
 # Choices with a question
 
-The condition of a rule can contain a question, a piece of program that reads the store and has answers. Then the
-answers belong to the choice, and it holds as long as the question has the same ones (`holdsWith`). What counts as the
-answers is for the rule to say: all of them, or only whether there is one that it wants (`Controls.what_counts`). In the
-journal one sees that somebody has touched what the question has read, but not what it would have answered then. So the
-rule asks when it looks (`AsksAtLooks`). If the answers are the same as at the firing, that counts as if they had been
+The condition of a rule can contain a question, a piece of program that reads the store and has answers. Only whether
+there is an answer that fits belongs to the choice. So the choice holds as long as the question still has one, and
+another answer, or one more, is no new choice. If the answers themselves belonged to it, a question that has another one
+each time would give the rule something new at each look (`Controls.what_counts`). The laws are stated for whatever of
+the answers belongs to the choice (`holdsWith`). For yes or no the main one is `AsksAtLooks.anew_iff_yes`.
+
+In the journal one sees that somebody has touched what the question has read, but not what it would have answered then.
+So the rule asks when it looks (`AsksAtLooks`). If the question answers as at the firing, that counts as if it had done
 so all the time.
 
 * **It never fires twice in one time** (`AsksAtLooks.fires_rightly`), but it can miss one (`Controls.nobody_asked`).
-* **It misses none exactly if this is so**: whenever two looks find the same answers, all else of the choice held in
-  between, and the question had other answers there, some look in between has found other ones (`AsksAtLooks.anew_iff`).
-  So it is if somebody looks whenever the question has other answers (`AsksAtLooks.anew_of_looks`).
+* **It misses none exactly if this is so**: whenever between two looks that find the choice its question had no answer
+  that fits for a while, and all else of the choice held, some look in between has found that (`AsksAtLooks.anew_iff`,
+  `AsksAtLooks.anew_iff_yes`). So it is if somebody looks whenever the question has none (`AsksAtLooks.anew_of_looks`).
 
 **When nobody has to look in between:**
 
 * as long as nobody has touched what the question reads, it has the same answers, and needn't be asked at all
   (`untouched`). All that it reads has to be watched (`Controls.reads_more`);
+* if more things don't change a yes (`Stays`), there is an answer that fits as long as nothing goes that the question
+  reads (`stays_while_none_goes`). When something has gone, nothing follows. For whether anything is there, it matters
+  if the one went before the other came, and which things came and went doesn't tell that (`Controls.order_decides`);
 * if the answers show all that the question has read (`Shows`), a touch is an end (`shown_ended_iff`), and the rule is
-  as exact as with exclusions alone (`by_touches`). Such a question is a collection (`shown_is_collection`). A question
-  that has one answer for each thing that fits is of this kind if it tells the things apart (`oneForEach_shows`), and in
-  any case when it has found nothing (`oneForEach_shows_none`). One that only counts them isn't
-  (`Controls.only_counted`);
-* if more things don't change the answers (`Stays`), they stand as long as nothing goes that the question reads
-  (`stays_while_none_goes`). When something has gone, nothing follows. For whether anything is there, it matters if the
-  one went before the other came, and which things came and went doesn't tell that (`Controls.order_decides`).
+  as exact as with exclusions alone (`by_touches`). Such a question is a collection (`shown_is_collection`). That there
+  is an answer doesn't show it in general, but that there is none does (`Controls.anything_stays`). All the answers
+  together show it if there is one for each thing that fits, and they tell the things apart (`oneForEach_shows`,
+  `oneForEach_shows_none`). Answers that only count the things don't (`Controls.only_counted`).
 
 **These are questions that only look.** One that changes the store does so again whenever it is asked, and can have
 other answers each time (`StandingAnswers.Controls.drawn_twice`).
@@ -57,13 +60,13 @@ section Asked
 
 variable {Choice : Type u} {Answers : Type v} (holds : ℕ → Choice → Prop) (answers : ℕ → Choice → Answers)
 
-/-- **A choice with a question**: a choice, and the answers with which the rule goes on. `answers n c` are those that
-the question of the choice `c` has at the moment `n`. -/
+/-- **A choice with a question**: a choice, and what of the answers belongs to it. At the moment `n` that is `answers n
+c` for the question of `c`. With yes or no, `(c, true)` says that this question has an answer that fits. -/
 def holdsWith (n : ℕ) (c : Choice × Answers) : Prop := holds n c.1 ∧ answers n c.1 = c.2
 
 /-- **The rule asks only when it looks.** Of what the choice uses and excludes it notices each end. That the question
-has other answers it notices only at a look. If it has the same ones as at the firing, that counts as if it had had them
-all the time. -/
+answers otherwise it notices only at a look. If it answers as at the firing, that counts as if it had done so all the
+time. -/
 def AsksAtLooks (fired looks : ℕ → Choice × Answers → Prop) : Prop :=
   ByNotice (holdsWith holds answers) (fun j c => ¬ holds j c.1 ∨ looks j c ∧ answers j c.1 ≠ c.2) fired looks
 
@@ -104,6 +107,22 @@ theorem AsksAtLooks.anew_iff (rule : AsksAtLooks holds answers fired looks) :
     · push Not at held
       obtain ⟨i, after', before', ends'⟩ := held
       exact ⟨i, after', before'.le, .inl ends'⟩
+
+/-- **With yes or no**, where the rule goes on only with a yes. It does the same exactly if this is so: whenever two
+looks find a yes, all else of the choice held in between, and the question had no answer that fits, some look in between
+has found that. -/
+theorem AsksAtLooks.anew_iff_yes {yes : ℕ → Choice → Bool} {fired looks : ℕ → Choice × Bool → Prop}
+    (rule : AsksAtLooks holds yes fired looks) (only_yes : ∀ n c, ¬ looks n (c, false)) :
+    Anew (holdsWith holds yes) fired looks ↔ ∀ m n c, m < n → looks m (c, true) → holds m c ∧ yes m c = true →
+      looks n (c, true) → holds n c ∧ yes n c = true → (∀ j, m < j → j < n → holds j c) →
+        (∃ j, m < j ∧ j < n ∧ yes j c = false) → ∃ j, m < j ∧ j < n ∧ looks j (c, true) ∧ yes j c = false := by
+  rw [rule.anew_iff]
+  constructor
+  · intro all m n c lt look here look' now held none_
+    simpa using all m n (c, true) lt look here look' now held (by simpa using none_)
+  · rintro all m n ⟨c, _ | _⟩ lt look here look' now held none_
+    · exact absurd look (only_yes m c)
+    · simpa using all m n c lt look here look' now held (by simpa using none_)
 
 /-- So it is if **somebody looks whenever the question has other answers**. -/
 theorem AsksAtLooks.anew_of_looks (rule : AsksAtLooks holds answers fired looks)
@@ -224,7 +243,8 @@ theorem oneForEach_shows {Answer : Type w} {tells : Thing → Answer}
 theorem oneForEach_shows_none {Answer : Type w} (tells : Thing → Answer) : Shows fits (oneForEach fits tells) 0 :=
   fun _ _ none none' => (Multiset.map_eq_zero.mp none).trans (Multiset.map_eq_zero.mp none').symm
 
-/-- **If more things don't change the answers**, they stand as long as nothing goes that the question has read. -/
+/-- **If more things don't change the answers**, they stand as long as nothing goes that the question has read. So a
+question that only needs something to be there still has an answer that fits. -/
 theorem stays_while_none_goes (reads : ReadsOnly fits asks) (stays : Stays asks a) (here : asks (J.store m) = a)
     (none : ∀ k, m ≤ k → k < n → (J.step k).take.filter (fits · = true) = 0) :
     ¬ EndedSince (fun n a => asks (J.store n) = a) m n a := by
@@ -416,8 +436,8 @@ theorem somebody_asked {fired : ℕ → Unit × Bool → Prop}
       · decide
       · exact absurd ((rule 1 ((), true)).mp fires).2.1.2 (by decide), by decide, .inr ⟨trivial, by decide⟩⟩⟩⟩
 
-/-- **A question that has another answer each time it is asked** gives the rule something new at each look, if the
-answer counts. If it only counts whether there is one, the rule fires once. -/
+/-- **A question that has another answer each time it is asked** would give the rule something new at each look if the
+answer belonged to the choice. If only this does, whether there is one, the rule fires once. -/
 theorem what_counts (n : ℕ) :
     firings (holdsWith (fun _ (_ : Unit) => True) fun n _ => n) (fun _ _ => True) n ((), n) ∧
       (firings (holdsWith (fun _ (_ : Unit) => True) fun n _ => (some n).isSome) (fun _ _ => True) n ((), true) ↔
@@ -434,6 +454,7 @@ end Controls
 
 #print axioms AsksAtLooks.fires_rightly
 #print axioms AsksAtLooks.anew_iff
+#print axioms AsksAtLooks.anew_iff_yes
 #print axioms AsksAtLooks.anew_of_looks
 #print axioms untouched
 #print axioms shown_ended_iff
