@@ -17,6 +17,7 @@ public import Mettapedia.GSLT.Coordination.InteractionLaws.RhoCommunication
 public import Mettapedia.GSLT.Coordination.InteractionLaws.RhoNewNames
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ConstraintHandlingRules
 public import Mettapedia.GSLT.Coordination.InteractionLaws.ErlangReceive
+public import Mettapedia.GSLT.Coordination.InteractionLaws.ErlangIdentities
 
 /-!
 # Laws of interaction
@@ -72,6 +73,7 @@ Each uses the step relation of its own model, and says which conditions it meets
 | the rho calculus | `RhoCommunication`, and new names in `RhoNewNames` | `RhoChannelFragment.RhoStep` | all | `Open` |
 | Constraint Handling Rules, refined semantics | `ConstraintHandlingRules` | `CHR.Step` | all | where a run ends no rule applies |
 | Erlang's `receive`, with a time limit or in a loop | `ErlangReceive` | `ReceiveTimeout`, `Mailbox.selectFirst` | all | `Answers` |
+| Erlang's processes, with the messages on their way | `ErlangIdentities` | `ActorSystem.step?` | all, from states that a program can reach | |
 
 ## Where they differ
 
@@ -101,7 +103,13 @@ Each uses the step relation of its own model, and says which conditions it meets
   `RholangReceives.name_private_until_told`). The rules that wait at a space can be listed, so there who waits in public
   tells what is in his text (`WaitingRules.NewSpaceControls.listed`). And the closed names of the rho calculus are
   quoted processes, which whoever is sent the process can make (`RhoCommunication.Controls.quoted_name_made_up`). A new
-  name must be a variable there.
+  name must be a variable there. In Erlang the name is the identity of a process, and only that process looks at what is
+  sent there. So a name can go round among some processes although everybody knows the way to them
+  (`ErlangIdentities.Controls.inside_is_not_told`).
+* What makes a name new differs. In the rho calculus it is a variable that `new` binds. The step that makes a new space
+  excludes all that names it (`WaitingRules.new_is_another`). An Erlang process is given the next number, which is new
+  because no step makes an identity up. Nobody looks whether some value has it already (`ErlangIdentities.Counted.step`,
+  `ErlangIdentities.Controls.new_needs_counted`).
 
 Everything here is about models of the languages. That a system's code keeps to its model is another question.
 -/
