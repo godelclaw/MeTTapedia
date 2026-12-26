@@ -138,6 +138,12 @@ In Mathlib the [rank of a matrix over a subsingleton ring is one](https://github
 
 The ternary test case with rows $(1,2,0),(2,1,0)$ has rank **one**. As board-2 observed, the second row is twice the first. Its two singleton classes are valid, as is a single class containing the first two columns. Changing the second row to $(2,2,0)$ gives rank two since the first two columns have determinant $1$ modulo three. [Finite controls](columns.py) check both images on all 27 inputs and the factorization at five small moduli.
 
+## How much larger can the number of row profiles be?
+
+At a three-colouring cut with $a$ left and $b$ right vertices, each chosen column permits a short local code for the rows meeting it. The representative theorem supplies a cover by at most rank many columns. This bounds the number of distinct nonzero rows by rank times $\min(2^a,3^b)$ over every field.
+
+The [balanced-cut construction](profiles) gives the other direction. For every $1\le c<(3/2)^{3/5}$ and all sufficiently large $n$, there is an $n$-vertex graph with at least $c^n$ distinct nonzero rows per unit of rank over all fields simultaneously. A 20-vertex computational example already gives a ratio of at least $105.68$. The optimal exponential base is unknown.
+
 ## The sharp support rank and the rate of independent repetition
 
 **The minimum rank over all fields and all matrices with this support is 21.** The unweighted integer calculation gave 24 as the best upper bound from reducing that matrix modulo a prime. We can close the gap by keeping the zero pattern and changing the nonzero coefficients. Rank below 21 is impossible by the triangular certificate.
@@ -220,7 +226,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -233,6 +239,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py ColumnPartitionAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py PetersenAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py SpokeFitAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py DynamicCoverAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py ProfileAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```

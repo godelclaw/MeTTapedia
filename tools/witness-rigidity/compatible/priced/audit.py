@@ -20,6 +20,7 @@ ADDITIONS = {
     "PetersenAudit.lean": 40,
     "SpokeFitAudit.lean": 35,
     "DynamicCoverAudit.lean": 71,
+    "ProfileAudit.lean": 121,
 }
 
 
