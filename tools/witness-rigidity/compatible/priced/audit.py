@@ -36,6 +36,8 @@ ADDITIONS = {
     "IntegralWidthAudit.lean": 27,
     "BezoutWidthAudit.lean": 19,
     "CutGapAudit.lean": 41,
+    "CentralTraceAudit.lean": 73,
+    "VertexFactorAudit.lean": 18,
 }
 
 
