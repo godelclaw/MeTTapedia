@@ -86,15 +86,15 @@ def prompt (p : Pace) (s : Signal) : Answer := prepare s p.burst p.post
 arbitrary intermediate layer states. The host supplies the two finish bits. -/
 theorem cycle_steps (limit cap : Nat) (p : Pace) (v : Cycle) (s t : Layers) :
     let q := next limit cap p v
-    (∃ d, step (.poll v.signal p.burst p.post) s =
-      some (.prepare d q.post (decide (v.signal = .user)), s)) ∧
+    step (.poll v.signal p.burst p.post) s = some (prompt p v.signal, s) ∧
+    (∃ d, prompt p v.signal = .prepare d q.post (decide (v.signal = .user))) ∧
     step (.finish (calledNop cap v.calls) (full limit p v)) t =
       some (.boundary (rest limit cap p v) q.burst (rest limit cap p v), t) ∧
     q.count = (if rest limit cap p v then 0 else used p v) := by
   cases v with
   | mk sig calls =>
     cases sig <;> cases p with
-    | mk n burst post => cases burst <;> cases post <;> simp [step, prepare, next, rest]
+    | mk n burst post => cases burst <;> cases post <;> simp [step, prompt, prepare, next, rest]
 
 theorem notices_preserve_direction (p : Pace) : prompt p .notice = prompt p .quiet := by
   simp [prompt, prepare]
@@ -115,6 +115,37 @@ theorem nop_selects_again (limit cap : Nat) (p : Pace) (v : Cycle)
     prompt (next limit cap p v) .quiet = .prepare .select true false ∧
     prompt (next limit cap p v) .notice = .prepare .select true false := by
   simp [rest, called, prompt, next, prepare]
+
+/-- On a stretch with no new user input, an autonomous cycle cannot
+restore a past task. The only way to leave focus is a retained nop. -/
+theorem continue_iff (limit cap : Nat) (p : Pace) (vs : List Cycle)
+    (quiet : ∀ v ∈ vs, v.signal ≠ .user) :
+    prompt (vs.foldl (next limit cap) p) .quiet = .prepare .continue false false ↔
+      prompt p .quiet = .prepare .continue false false ∧
+        ∀ v ∈ vs, calledNop cap v.calls = false := by
+  induction vs generalizing p with
+  | nil => simp
+  | cons v vs ih =>
+    have hv := quiet v (by simp)
+    have one : prompt (next limit cap p v) .quiet = .prepare .continue false false ↔
+        prompt p .quiet = .prepare .continue false false ∧ calledNop cap v.calls = false := by
+      cases p with
+      | mk n b a =>
+        cases b <;> cases a <;> cases h : calledNop cap v.calls <;>
+          simp [prompt, prepare, next, hv, h]
+    rw [List.foldl_cons, ih _ (fun j hj => quiet j (by simp [hj])), one]
+    simp [and_assoc]
+
+/-- Exact criterion after the most recent user task, including its own
+tool batch. It is independent of every preceding state and pace limit. -/
+theorem focus_since_task (limit cap : Nat) (p : Pace) (calls : List Call) (vs : List Cycle)
+    (quiet : ∀ v ∈ vs, v.signal ≠ .user) :
+    let turns := (⟨.user, calls⟩ : Cycle) :: vs
+    prompt (turns.foldl (next limit cap) p) .quiet = .prepare .continue false false ↔
+      ∀ v ∈ turns, calledNop cap v.calls = false := by
+  dsimp only
+  rw [List.foldl_cons, continue_iff _ _ _ _ quiet]
+  cases h : calledNop cap calls <;> simp [prompt, prepare, next, h]
 
 /-- At the cap, even a later nop cannot change the decision. -/
 theorem ignored_suffix (limit cap : Nat) (p : Pace) (sig : Signal) (xs ys : List Call)
@@ -186,6 +217,7 @@ theorem repeated_user (limit cap : Nat) (p : Pace) (calls : List Call)
 #print axioms transparent
 #print axioms trace
 #print axioms cycle_steps
+#print axioms focus_since_task
 #print axioms fast_bound
 #print axioms refused_nop
 #print axioms outcome_blind
