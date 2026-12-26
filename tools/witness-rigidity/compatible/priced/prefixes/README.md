@@ -99,6 +99,24 @@ There is a direct consequence for $e_k p_r$. A minimum-width program over the ra
 
 The [general descent theorem](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IntegralWidthExact.lean) treats position-dependent products of a fixed length. For the related weighted automaton result with words of arbitrary length see [Buna-Marginean, Cheval, Shirmohammadi and Worrell, Theorem 4.2](https://arxiv.org/pdf/2310.14725#page=12). Their procedure deals with rational automata and recognizes integrality. Here integrality of the output is a hypothesis, and the proof is an existence theorem for a fixed order. The [ring calculation](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IntegralWidthRings.lean) uses residue fields and one determinant. The [universal upper bound](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/IntegralWidthBound.lean) includes length zero, where the empty power sum is zero and two different states select a zero entry of the identity.
 
+## When independent cut factorizations compose
+
+The **inner rank** of a matrix $M$ is the least $w$ with $M=LG$ through $w$ coordinates. For every commutative Bézout ring, a finite table of positive word length has a width-$w$ product, $w>0$, **if and only if every prefix cut has inner rank at most $w$**. The cut factorizations need no compatibility data. This includes rings with zero divisors such as $\mathbb Z/m$.
+
+There is a stronger condition on an individual matrix. Require
+
+$$
+M=L(CM)
+$$
+
+through $w$ coordinates. Then the shared states are linear combinations of the actual rows. Over a commutative Bézout ring this is equivalent to inner rank at most $w$. To see why, take any factorization $M=AB$ of the stated width. The first coordinates of the rows of $A$ generate a principal ideal. Choose a row combination whose first coordinate generates that ideal, subtract its multiples to clear the first coordinate, and recurse on the remaining coordinates. This gives at most $w$ generators in the row module of $A$. Multiplying them by $B$ gives the required rows of $CM$.
+
+Conversely, if every finite single column has such a recovery at width one, every finitely generated ideal is principal. This gives a characterization of the **recovery property**. The assertion about joining cuts uses its sufficient direction. For a domain compare [Cohn, Free Ideal Rings and Localization in General Rings, Proposition 5.4.4](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/cohnfr.pdf#page=309). Here elimination uses only principality of finitely generated ideals and applies to the simultaneous ordered product.
+
+At each step retain the recovered rows after one more letter. The new family at a later cut is a left multiple of a submatrix of the original family. Both operations preserve the upper bound on inner rank. Induction supplies one common suffix product. The proof extends verbatim to coefficient tables of bounded individual degree, with arbitrary finite degree allowed in a representation.
+
+The [enumeration](bezout.py) compares independent cut factorizations against products directly for all three-bit width-one tables modulo 2 through 8. Modulo four, 1,486 tables pass the first cut and 1,486 pass the second. Exactly 460 pass both, the same set as the products. The matrix $2I_2$ over this ring has determinant zero and vanishes modulo two, yet direct enumeration gives inner rank two. Testing determinants alone would give a wrong answer.
+
 ## Boundaries and prior work
 
 * On the empty word, two is impossible over the rationals. A matrix product with no factors is the identity even though the one-entry cut has rank one.
@@ -123,13 +141,17 @@ The `PowerElementary` dependency chain is Shape → Coeff → Degrees → Append
 
 The `IntegralWidth` chain is Basis → Advance → Exact → Bound → Minor → Square → Rings → Controls. The [integer check](integers.py) reconstructs all 6,561 tables with three binary inputs and outputs in $\{-1,0,1\}$, plus 126 four-bit tables. It checks both changes of generators at each stage and compares the widths with independent rational elimination. The final control counts the images of the square minor modulo 2 through 9.
 
+The `BezoutWidth` chain is Rows → Factor → Cuts → Exact. See `bezout_iff` for the converse on single columns and `realizes` for the ordered product theorem.
+
 Run from `lean/mettapedia` with the project dependencies.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.IntegralWidthControls
+lake build Mettapedia.Combinatorics.WitnessRigidity.IntegralWidthControls Mettapedia.Combinatorics.WitnessRigidity.BezoutWidthExact
 lake env python3 -B ../../tools/witness-rigidity/replay.py PrefixRankAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py PowerElementaryAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py IntegralWidthAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py BezoutWidthAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/bezout.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/integers.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/powers.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/check.py

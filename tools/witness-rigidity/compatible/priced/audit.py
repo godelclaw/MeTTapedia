@@ -34,6 +34,7 @@ ADDITIONS = {
     "PrefixRankAudit.lean": 56,
     "PowerElementaryAudit.lean": 62,
     "IntegralWidthAudit.lean": 27,
+    "BezoutWidthAudit.lean": 19,
 }
 
 
