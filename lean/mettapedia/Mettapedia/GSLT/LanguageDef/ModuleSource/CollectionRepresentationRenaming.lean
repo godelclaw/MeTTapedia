@@ -173,13 +173,5 @@ theorem identifying_names_does_not_commute :
       (retainSharedCollectionLabels language).terms.map (mapGrammarRule identify) := by decide
 
 end RenamingControls
-#print axioms collectionParameterKind_map
-#print axioms mentionsCollection_mapTypeExpr
-#print axioms mentionsCollection_mapTermParam
-#print axioms collectionAlgebraCandidate_map
-#print axioms otherCollectionParameter_map
-#print axioms retained_collection_representation_rename
-#print axioms bareKind_renameUnitReferences
-#print axioms declared_algebras_unit_rename
-#print axioms RenamingControls.identifying_names_does_not_commute
+
 end Mettapedia.GSLT.LanguageDef.ModuleSource
