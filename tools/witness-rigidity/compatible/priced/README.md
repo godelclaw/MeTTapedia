@@ -76,6 +76,10 @@ Sufficiency follows by taking unions. For necessity, suppose no such old test ex
 
 For a finite branching transition $F$ from one witness type to another, pull back a new test $B$ to the predecessors having some successor in $B$. Apply the criterion to these preimages. The rule composes because branching twice amounts to taking the union of the second-stage choices. A monotone cost transform common to all accepted witnesses of a continuation suffices. A nonnegative surcharge depending on the particular history can reverse the ordering and invalidate a replacement. Restricting the reachable menus to those with at most one history removes that conflict.
 
+## What if the cut changes?
+
+[Changing cuts, shared gates and one-hot colourings](changing/) proves an exponential bound for stored actual witnesses even if the cut can be chosen after all bits have been seen. The same test distribution bounds the fraction of models from that distribution that a sound decomposable circuit can cover. The distinction between one fixed assignment and a function of the continuation is essential.
+
 ## What does it cost to use the information?
 
 Suppose an unknown input $S$ can be any subset of $T$. A query chooses an old test $A_i$ and receives one bit saying whether it meets $S$. Local computation is unrestricted. A target $B\subseteq T$ is given. The following three tasks have different answers.
@@ -198,6 +202,7 @@ python3 -B controls.py
 python3 -B reports.py
 python3 -B valuations.py
 python3 -B columns.py
+python3 -B changing.py
 python3 -B petersen.py
 python3 -B spoke_tables.py
 python3 -B smith.py
@@ -215,7 +220,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -227,6 +232,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessValuationAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ColumnPartitionAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py PetersenAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py SpokeFitAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py DynamicCoverAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```

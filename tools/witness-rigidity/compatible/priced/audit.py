@@ -19,6 +19,7 @@ ADDITIONS = {
     "ColumnPartitionAudit.lean": 12,
     "PetersenAudit.lean": 40,
     "SpokeFitAudit.lean": 35,
+    "DynamicCoverAudit.lean": 71,
 }
 
 
