@@ -45,6 +45,7 @@ def codeEntry : Entry → Pattern
   | .did c o => .apply "Did" [codeText c, codeText o]
   | .nagged t => .apply "Nagged" [codeText t]
   | .rested => .apply "Rested" []
+  | .refused c => .apply "Refused" [codeText c]
 
 def codeHistory : List Entry → Pattern
   | [] => .apply "Empty" []
@@ -81,7 +82,7 @@ theorem codeNumber_injective : Function.Injective codeNumber := by
       exact ih same
 
 theorem codeEntry_injective : Function.Injective codeEntry := by
-  rintro (_ | _ | _ | _) (_ | _ | _ | _) same <;> simp [codeEntry, codeText] at same ⊢ <;> exact same
+  rintro (_ | _ | _ | _ | _) (_ | _ | _ | _ | _) same <;> simp [codeEntry, codeText] at same ⊢ <;> exact same
 
 theorem codeHistory_injective : Function.Injective codeHistory := by
   intro h
@@ -133,6 +134,8 @@ def written : Name → RewriteRule
       [.apply "Past" [.apply "Add" [.apply "Rested" [], .fvar "h"]], .apply "Turn" [.apply "Think" []]]
   | .merge => bagRewrite "Merge" [.apply "Turn" [.fvar "m"], .apply "Turn" [.fvar "k"]] [.apply "Turn" [.apply "Think" []]]
   | .forget => bagRewrite "Forget" [.apply "Past" [.apply "Add" [.fvar "e", .fvar "h"]]] [.apply "Past" [.fvar "h"]]
+  | .refuse => bagRewrite "Refuse" [.apply "Answer" [.fvar "n", .apply "Wants" [.fvar "c"]], .apply "Past" [.fvar "h"]]
+      [.apply "Past" [.apply "Add" [.apply "Refused" [.fvar "c"], .fvar "h"]], .apply "Turn" [.apply "Think" []]]
   | .answers => bagRewrite "Answers" [.apply "AskModel" [.fvar "n", .fvar "h"]] [.apply "Answer" [.fvar "n", .fvar "r"]]
   | .returns => bagRewrite "Returns" [.apply "RunTool" [.fvar "n", .fvar "c"]]
       [.apply "Result" [.fvar "n", .fvar "c", .fvar "o"]]
@@ -367,6 +370,23 @@ theorem written_iff {r : Name} (own : r ∉ world) {s : Multiset Fact} {t' : Mul
     | forget e h =>
       refine ⟨[("e", codeEntry e), ("h", codeHistory h)], rest.map code, ?_, ?_⟩ <;>
         simp [applyBindings, code, codeHistory]
+
+  case refuse.mp =>
+    rintro ⟨b, rest', same, rfl⟩
+    obtain ⟨_, s₁, rfl, first, same₁⟩ := peel same
+    obtain ⟨_, s₂, rfl, second, rfl⟩ := peel same₁
+    obtain ⟨n, r, rfl, isN, isR⟩ := read_answer first
+    obtain ⟨h, rfl, isH⟩ := read_past second
+    cases r <;> simp [codeReply] at isR
+    case wants c =>
+      refine ⟨_, ?_, _, _, s₂, .refuse n c h, by simp, rfl⟩
+      simp [code, codeHistory, codeEntry, codeMode, isR, isH]
+  case refuse.mpr =>
+    rintro ⟨_, rfl, _, _, rest, row, rfl, rfl⟩
+    cases row with
+    | refuse n c h =>
+      refine ⟨[("n", codeNumber n), ("c", codeText c), ("h", codeHistory h)], rest.map code, ?_, ?_⟩ <;>
+        simp [applyBindings, code, codeHistory, codeEntry, codeMode, codeReply]
 
 /-! ## The four languages -/
 

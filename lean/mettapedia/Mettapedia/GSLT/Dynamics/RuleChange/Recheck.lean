@@ -37,7 +37,8 @@ happens in the end has a measure that says so (`eventually_iff_exists_measure`).
 The new theory does not start where the old one started, but where it had got to. An invariant which both keep covers
 this case, because the old theory is still inside when the change comes (`never_after_running`). Two proofs that have
 nothing to do with each other don't: `Controls` has two theories that are safe from the start, and a change from one to
-the other that is not. What is needed is that the old invariant lies within the new one (`never_after_running_iff`).
+the other that is not. What is needed is that the old invariant lies within the new one (`never_after_running_iff`). For
+an invariant that the new rules keep this says that the old theory never leaves it (`kept_whenever_iff`).
 
 No fairness is assumed. "In the end" speaks of every run, also of one that never lets some rule fire which always could.
 
@@ -163,6 +164,14 @@ theorem never_after_running_iff : (∀ m, fires.Reach A s m → fires.Never B P 
       exact safe m first t second
   · rintro ⟨I, J, start, keepsI, within, keepsJ, excludes⟩ m run
     exact never_of_keeps keepsJ (within m (keepsI.reach run start)) excludes
+
+/-- **If the new rules keep `J`**, then the new theory stays in `J`, whenever the change comes, exactly if the old theory
+never leaves `J`. So the old theory has to respect the invariant of the new one already, before the change. -/
+theorem kept_whenever_iff (new : fires.Keeps B J) :
+    (∀ m, fires.Reach A s m → fires.Never B (fun t => ¬ J t) m) ↔ fires.Never A (fun t => ¬ J t) s :=
+  ⟨fun safe m run => safe m run m .refl, fun never => never_after_running_iff.mpr
+    ⟨fires.Reach A s, J, .refl, fun r inA _ _ fired run => run.tail ⟨r, inA, fired⟩,
+      fun m run => not_not.mp (never m run), new, fun _ inside => not_not.mpr inside⟩⟩
 
 /-! ## In the end -/
 
@@ -422,6 +431,7 @@ theorem can_of_repaired (c : Change A B) (run : Relation.ReflTransGen
 #print axioms never_leaves_from_iff
 #print axioms keeps_of_unseen
 #print axioms never_after_running_iff
+#print axioms kept_whenever_iff
 #print axioms eventually_iff_exists_measure
 #print axioms eventually_after
 #print axioms goesOn_new_iff

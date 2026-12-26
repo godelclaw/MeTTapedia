@@ -25,6 +25,7 @@ The theories that come up:
 * `shared` loses the rule `nag`.
 * `calm` has the rule `hush` in the place of `nag`: when the model only says something, the loop writes "rested" and
   rests.
+* `toolless` has no tools. `act` and `note` are gone, and `refuse` tells the model so when it wants one (`HandOver`).
 
 ## Which changes are maps
 
@@ -32,7 +33,8 @@ The state is left alone. Then there is a map from `core` to `lazy`, from `shared
 There is none from `core` to `calm`, since nothing in `calm` does what `nag` did, not even a run; and none from `lazy` to
 `core`. So the change of `core` into `calm` is not a map, but it is a pair of maps out of `shared`.
 
-`Behaviour` says what has to be asked again after each change, and `Authored` writes the rules as a language.
+`Behaviour` says what has to be asked again after each change, `HandOver` what becomes of a tool that runs when the change
+comes, and `Log` what becomes of the loop's log. `Authored` writes the rules as a language.
 -/
 
 @[expose] public section
@@ -57,6 +59,8 @@ inductive Entry
   | nagged (text : String)
   /-- The loop went to rest. -/
   | rested
+  /-- The model wanted a tool and was told that there is none. -/
+  | refused (call : String)
   deriving DecidableEq
 
 /-- What the model can answer. -/
@@ -95,7 +99,7 @@ inductive Fact
 /-- The names of all rules that come up. -/
 inductive Name
   | hear | ask | act | note | nag | pause
-  | doze | hush | record | merge | forget
+  | doze | hush | record | merge | forget | refuse
   | answers | returns
   deriving DecidableEq
 
@@ -114,6 +118,7 @@ inductive Row : Name → Multiset Fact → Multiset Fact → Prop
   | record (n h) : Row .record {answer n .rests, past h} {past (.rested :: h), turn .think}
   | merge (m m') : Row .merge {turn m, turn m'} {turn .think}
   | forget (e h) : Row .forget {past (e :: h)} {past h}
+  | refuse (n c h) : Row .refuse {answer n (.wants c), past h} {past (.refused c :: h), turn .think}
   | answers (n h r) : Row .answers {askModel n h} {answer n r}
   | returns (n c o) : Row .returns {runTool n c} {result n c o}
 
