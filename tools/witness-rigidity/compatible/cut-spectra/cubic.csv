@@ -1,0 +1,44 @@
+graph,cut_size,units,nonunit_invariant_factors,multiplicity
+Cubic8,6,44,2 2 2 2 2 2 2 2 2 2,16
+Cubic8,6,44,2 4 4 4,8
+Cubic8,6,55,3 36,2
+Cubic8,8,46,,1
+Cubic8,8,55,,8
+Cubic8,8,62,2,8
+Cubic8,8,63,,8
+Cubic8,8,66,,8
+Cubic8,8,72,,56
+Cubic8,8,72,2 2 4,4
+Cubic8,8,78,,56
+Cubic8,10,72,,4
+Cubic8,10,84,,72
+Cubic8,10,90,,68
+Cubic8,10,102,,8
+Cubic8,12,96,,32
+Cubic8,12,102,,24
+Cubic8,12,108,,56
+Cubic8,14,111,,8
+Cubic8,14,118,,2
+Cubic8,14,120,,4
+Cubic8,14,126,,8
+Cubic8,16,114,,1
+Cubic9,6,44,,9
+Cubic9,6,44,2 2 2 2 2 2 2 2 2 2,18
+Cubic9,8,57,,9
+Cubic9,8,63,,9
+Cubic9,8,66,,36
+Cubic9,8,72,,54
+Cubic9,8,78,,36
+Cubic9,10,72,,9
+Cubic9,10,78,,36
+Cubic9,10,84,,99
+Cubic9,10,90,,18
+Cubic9,12,90,,27
+Cubic9,12,93,,3
+Cubic9,12,96,,72
+Cubic9,14,96,,18
+Cubic9,14,108,,9
+Petersen,5,24,5 5 10,6
+Petersen,7,39,,60
+Petersen,9,42,,30
+Petersen,11,54,,30
