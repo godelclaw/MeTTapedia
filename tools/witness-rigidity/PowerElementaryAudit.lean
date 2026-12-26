@@ -1,0 +1,75 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PowerElementaryExact
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.mass_append
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.plain_append
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.high_append
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.exponent_append
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.shape_unique
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.symmetric
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.coeff_site
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.coeff_sum_sites
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.count_plain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.count_high
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.count_other
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.coeff_target
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.box
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.entry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.actual_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.block_support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.compressed_entry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.compression
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.plain_degree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.high_degree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.Shape.feasible
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.Shape.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.plain_word
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.high_word
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.realizable
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.exact_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.border_width
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.all_orders
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.rank_formula
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.square_rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.two_variables
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.off_left
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.off_right
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.corner_nonzero
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.extra
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.piece_rank
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.larger
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.linear
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.small
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.constant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.profile
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.related_rank
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.mark_apply
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.mass_mark
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.fits_mark
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.recover_mark
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.mark_recover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.mark_eq_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.High.not_plain
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.Fits.bound
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.ticks
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.extra_total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.by_degree
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.tick_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.rank_pos_of_entry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.one_row
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.rank_two
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.two_formula
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.balanced_cap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.balance
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.endpoint
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PowerElementary.bounded

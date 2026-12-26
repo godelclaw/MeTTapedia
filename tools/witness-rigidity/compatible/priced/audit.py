@@ -32,6 +32,7 @@ ADDITIONS = {
     "WeightMinorAudit.lean": 56,
     "SwitchCutAudit.lean": 76,
     "PrefixRankAudit.lean": 56,
+    "PowerElementaryAudit.lean": 62,
 }
 
 

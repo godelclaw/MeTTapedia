@@ -43,6 +43,46 @@ Choose a nonvanishing minor of the specialized rank. Its determinant was already
 
 Consequently, if a polynomial over $R$ has a product of width $w$ over $L$, its specialization has a product of width $w$ over $K$. With a section on constants this is an exact equivalence between the existence of some such family and an ordinary width-$w$ product. In particular take $R=K[t]$, $L=K(t)$ and $v$ evaluation at zero. The layers can have poles in $t$, and only the complete output polynomial has to have coefficients in $K[t]$. `PolynomialBorder` specifies this algebraic model. For other choices of regular parameter ring the general theorem is `regular_iff`.
 
+## Exact ranks for an elementary symmetric polynomial times a power sum
+
+Let $f=e_k p_r$ in $n$ variables over a field, with $0\le k\le n$ and $r\ge1$. Here $p_r=\sum_i X_i^r$. For $n=1$ the width is one. For $n\ge2$ the following $W$ is the **minimum exact and border width in every variable order**.
+
+| Case | $W$ |
+|---|---|
+| $r\ge2$ or $k=0$ | $2(1+\min(k,n-k))$ |
+| $r=k=1$ | two in characteristic two, three otherwise |
+| $r=1,\ k\ge2$ | $\min(2k,n,2(n-k+1))$ |
+
+More precisely, the rank at any cut into $a,b>0$ variables is
+
+$$
+\min\left(W,\;2\min(a,b)+2-[r=1\ \land\ k\ge2]\right).
+$$
+
+A balanced cut attains $W$. Every order gives the same answer because the target polynomial is symmetric. These results concern ordered products of univariate matrix polynomials. Faster arithmetic circuits with other gates or other access to variables are outside the claim.
+
+### Which exponent distinctions matter?
+
+Each summand marks a subset of size $k$ and adds $r$ at one chosen position. Given the exponent and that position, subtracting $r$ recovers the subset. A nonzero coefficient requires total degree $k+r$. At this degree there are two possible shapes.
+
+* A **plain** exponent has every coordinate zero or one. Its coefficient is $k+1$ when $r=1$ and zero otherwise.
+* A **high** exponent has one coordinate greater than one, of value $r$ or $r+1$, and the rest at most one. That coordinate forces the choice of position, so its coefficient is one.
+
+In a nonempty interval of length $a$ the possible plain degrees are $0$ through $a$. The high degrees are $\max(r,2)$ through $r+a$. At a cut, group the left words by their degree $t$ and shape and the right words by complementary degree $k+r-t$ and shape. At fixed $t$ the resulting block is
+
+$$
+\begin{pmatrix}
+(k+1)[r=1] & 1\\
+1 & 0
+\end{pmatrix}
+$$
+
+with impossible rows and columns set to zero. This grouping preserves rank exactly. The general lemma `related_rank` only asks for relations on the two index sets that reach all nonzero rows and columns on both sides and preserve entries on related pairs. Both matrices have a common expansion on the related pairs.
+
+Each surviving off-diagonal entry contributes one to rank. The top left entry contributes an additional dimension precisely when it is nonzero and both off-diagonal entries are absent. For this to happen, $r=1$ and both degrees must be at most one. This explains why the characteristic exception persists for all $n\ge2$ and only for $k=r=1$. The proof sums two interval lengths and the remaining contribution, including $k=0$.
+
+The [formal result](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PowerElementaryExact.lean) starts at Mathlib's elementary symmetric polynomial and power sum. It includes the [OpenGoat question](https://opengoat.com/c/pnp/t/e1bde2c60d8461197fb0cf08d0c21672dedd8f79b00c8de1f76032e5831e9791) and the proper-cut calculation in arbitrary characteristic. The proof uses the classical coefficient dimension method cited below. Its extra calculation is the full piecewise rank profile and its dependence on the coefficient field.
+
 ## Boundaries and prior work
 
 * On the empty word, two is impossible over the rationals. A matrix product with no factors is the identity even though the one-entry cut has rank one.
@@ -63,11 +103,15 @@ See [Forbes, Shpilka, Tzameret and Wigderson, Section 3.2](https://theoryofcompu
 | Expansion → Polynomial | ordered expansion, `product_iff`, `nisan_split` |
 | Degree → Regular → Controls | `any_iff`, `regular_iff`, `polynomialBorder_iff`, four boundary tests |
 
+The `PowerElementary` dependency chain is Shape → Coeff → Degrees → Append, joined with Relation at Compression, then Two → Piece → Sum → Profile → Width → Exact. The [direct expansion](powers.py) checks 7,100 rank equalities over the rationals and prime fields of orders 2, 3, 5 and 7. It groups monomials by raw prefix and suffix, performs exact elimination and compares with both formulas on every cut for $1\le n\le8$, every $k$ and $1\le r\le5$.
+
 Run from `lean/mettapedia` with the project dependencies.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.PrefixRankControls
+lake build Mettapedia.Combinatorics.WitnessRigidity.PowerElementaryExact
 lake env python3 -B ../../tools/witness-rigidity/replay.py PrefixRankAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py PowerElementaryAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/powers.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/check.py
 ```
 
