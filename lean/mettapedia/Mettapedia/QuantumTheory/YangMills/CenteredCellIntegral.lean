@@ -26,29 +26,37 @@ variable {n : Axis → ℕ} [∀ i, NeZero (n i)] {k : ℕ}
 
 attribute [local instance] instIsInvInvariantSubtypeMatrixFinOfNatNatComplexMemSubmonoidSU2Volume
 
+/-- Product probability Haar for the unfixed links of any forest.
+Both full cell trees and sections with deleted vertices use this formula. -/
+theorem integral_forest {E I J : Type} [Fintype E] [Fintype I] [Fintype J] {D : Ends E I}
+    (T : Forest D J) (F : (E → SU2) → ℝ) (hc : Continuous F)
+    (hi : ∀ g U, F (D.act g U) = F U) :
+    (∫ U, F U) = ∫ y, F (T.fix y) := by
+  let μ : Measure (I → SU2) := volume
+  let ν : Measure (J → SU2) := volume
+  have ha : MeasurePreserving
+      (fun p : (I → SU2) × (J → SU2) =>
+        D.act p.1 (T.fix p.2)) (μ.prod ν) volume := by
+    unfold μ ν
+    rw [volume_pi,volume_pi,volume_pi]
+    exact T.chart volume
+  have hb := measurePreserving_snd (μ := μ) (ν := ν)
+  have he := integral_map_of_stronglyMeasurable (μ := μ.prod ν) ha.measurable hc.stronglyMeasurable
+  have hf := integral_map_of_stronglyMeasurable (μ := μ.prod ν) hb.measurable
+    (hc.stronglyMeasurable.comp_measurable (T.measurable_fix (G := SU2)))
+  rw [ha.map_eq] at he
+  rw [hb.map_eq] at hf
+  refine he.trans (Eq.trans ?_ hf.symm)
+  refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+  exact hi p.1 (T.fix p.2)
+
 theorem integral_fixed (k : ℕ) (r : Box n → Rank)
     (F : Field (Box (dilate k n)) SU2 → ℝ) (hc : Continuous F)
     (hi : ∀ (g : Box (dilate k n) → SU2), (∀ x, g (anchor k n x) = 1) →
       ∀ U, F (gauge (unit _) g U) = F U) :
     (∫ U, F U) = ∫ y, F ((forest k r).fix y) := by
-  let μ : Measure (Fixed k r → SU2) := volume
-  let ν : Measure (Free k r → SU2) := volume
-  have ha : MeasurePreserving
-      (fun p : (Fixed k r → SU2) × (Free k r → SU2) =>
-        (ends k r).act p.1 ((forest k r).fix p.2)) (μ.prod ν) volume := by
-    unfold μ ν
-    rw [volume_pi,volume_pi,volume_pi]
-    exact (forest k r).chart volume
-  have hb := measurePreserving_snd (μ := μ) (ν := ν)
-  have he := integral_map_of_stronglyMeasurable (μ := μ.prod ν) ha.measurable hc.stronglyMeasurable
-  have hf := integral_map_of_stronglyMeasurable (μ := μ.prod ν) hb.measurable
-    (hc.stronglyMeasurable.comp_measurable ((forest k r).measurable_fix (G := SU2)))
-  rw [ha.map_eq] at he
-  rw [hb.map_eq] at hf
-  refine he.trans (Eq.trans ?_ hf.symm)
-  refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
-  exact hi (fun y => site p.1 (index k r y)) (fun x => by rw [index_anchor]; rfl)
-    ((forest k r).fix p.2)
+  refine integral_forest (forest k r) F hc fun g U => ?_
+  exact hi (fun y => site g (index k r y)) (fun x => by rw [index_anchor]; rfl) U
 
 theorem evolve_fixed (k : ℕ) (r : Box n → Rank) (β s : ℝ) (a : Schedule)
     (V : Field (Box n) SU2) :

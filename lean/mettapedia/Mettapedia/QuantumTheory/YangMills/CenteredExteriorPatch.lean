@@ -16,7 +16,7 @@ noncomputable section
 open Finset
 open scoped Classical
 
-namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube
 
 open CenteredConnectors CenteredWords CenteredTileBound
 open SU2WilsonBlockPilot (SU2)
@@ -239,4 +239,4 @@ theorem Local.recover (h : Local k R D o x U V δ) (f : Forest R D k o U)
   unfold massPrice
   ring
 
-end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube

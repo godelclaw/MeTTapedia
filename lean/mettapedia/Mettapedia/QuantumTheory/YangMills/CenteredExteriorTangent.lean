@@ -16,7 +16,7 @@ noncomputable section
 open Filter Finset
 open scoped Classical Topology Quaternion
 
-namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube
 
 open CenteredConnectors CenteredWords CenteredTileBound
 open SU2WilsonBlockPilot (SU2)
@@ -41,8 +41,7 @@ theorem Trivial.flat (h : Trivial R o (U 0)) :
 variable [∀ i, NeZero (n i)]
 
 theorem member {l : Box n × Axis} (hl : l ∈ links R o) : ¬ touches (↑(box R o)) l := by
-  obtain ⟨hx,hy⟩ := (mem_filter.mp hl).2
-  exact not_or.mpr ⟨hx,hy⟩
+  exact mem_kept.mp hl
 
 theorem Trivial.mean {p : Box (dilate k n)} {X : Field (Box (dilate k n)) SU2}
     {V : Field (Box n) SU2} (hx : Trivial R p X) (hv : Trivial R (parent k n p) V) :
@@ -135,4 +134,4 @@ theorem Variation.direct (h : Variation k R D m o U N Q) {d σ : ℝ} (hd : 0 �
   exact add_le_add (mul_le_mul_of_nonneg_right (min_le_left _ _) he)
     (mul_le_mul_of_nonneg_right (min_le_right _ _) hn)
 
-end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube

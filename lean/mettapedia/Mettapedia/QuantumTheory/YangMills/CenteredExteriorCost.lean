@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.CenteredExteriorLaw
 import Mettapedia.QuantumTheory.YangMills.CenteredExteriorPatch
 
 /-!
@@ -15,7 +16,7 @@ noncomputable section
 open Finset
 open scoped Classical
 
-namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube
 
 open CenteredConnectors CenteredWords CenteredTileBound
 open SU2WilsonBlockPilot (SU2)
@@ -28,7 +29,12 @@ open SU2WilsonForwardNoise (square_nonneg)
 variable {n : Axis → ℕ} {R D k : ℕ}
 
 def links (R : ℕ) {n : Axis → ℕ} [∀ i, NeZero (n i)] (o : Box n) :=
-  univ.filter fun l : Box n × Axis => linkSet R o l.1 l.2
+  Exterior.kept (box R o : Set (Box n))
+
+theorem mem_links {n : Axis → ℕ} [∀ i, NeZero (n i)] {o : Box n} {l : Box n × Axis} :
+    l ∈ links R o ↔ linkSet R o l.1 l.2 := by
+  rw [links,mem_kept,touches,not_or]
+  rfl
 
 def linkPart (R : ℕ) {n : Axis → ℕ} (o : Box n) (w : Field (Box n) ℝ) (x : Box n) :=
   ∑ i, if linkSet R o x i then w (x,i) else 0
@@ -68,7 +74,9 @@ def mass (R : ℕ) {n : Axis → ℕ} [∀ i, NeZero (n i)] (o : Box n) (U : Fie
 
 theorem sum_links (R : ℕ) (o : Box n) (w : Field (Box n) ℝ) :
     (∑ x, linkPart R o w x) = ∑ l ∈ links R o, w l := by
-  rw [links,sum_filter,Fintype.sum_prod_type]
+  have hh : links R o = univ.filter (fun l : Box n × Axis => linkSet R o l.1 l.2) := by
+    ext; simp only [mem_links,mem_filter,mem_univ,true_and]
+  rw [hh,sum_filter,Fintype.sum_prod_type]
   rfl
 
 theorem sum_kernel (R : ℕ) (o : Box n) (U : Field (Box (dilate k n)) SU2)
@@ -227,4 +235,4 @@ theorem reverse (hn : Size k R D n) (hf : Forest R D k o U) (V : Field (Box n) S
   rw [mul_assoc]
   exact h₁.trans (mul_le_mul_of_nonneg_left (total_le R D o U V hw) (by positivity))
 
-end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube

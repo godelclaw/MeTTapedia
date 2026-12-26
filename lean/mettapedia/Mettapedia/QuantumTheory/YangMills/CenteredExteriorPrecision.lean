@@ -15,7 +15,7 @@ noncomputable section
 open Finset
 open scoped Classical
 
-namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+namespace Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube
 
 open CenteredConnectors CenteredWords CenteredTileBound
 open SU2WilsonBlockPilot (SU2)
@@ -104,4 +104,4 @@ theorem History.coercive [∀ i, NeZero (n i)] (h : History k R D m o U N H Q) :
     · exact (reverse hs hf V).trans
         (mul_le_mul_of_nonneg_left (add_le_add le_rfl h.first) (reverse_nonneg ..))
 
-end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior
+end Mettapedia.QuantumTheory.YangMills.SU2CenteredBlock.Exterior.Cube
