@@ -2736,6 +2736,36 @@ checks actual edge colours on successes. These are program checks
 on specified contacts, with no claim that either sphere satisfies
 the unproved residual hypotheses.
 
+## A connected change need not suffice for a fixed start
+
+Run `python3 -B phase_bridge.py` with NetworkX after
+`python3 -B phase_splice.py`. These are finite Python checks.
+A move changes one connected alternating circuit of a cover of the
+graph with x and y removed. The goal is an opening whose insertion
+has only even circuits. A move can pass through an unsuccessful cover.
+
+| Mark | Even starts | Openings | Goals | Minimum 0 / 1 / 2 moves |
+|---|---:|---:|---:|---:|
+| 4–13 | 6 | 7 | 1 | 0 / 4 / 2 |
+| 7–6 | 7 | 5 | 2 | 2 / 4 / 1 |
+
+The cover generator omits one edge at each remaining cubic vertex.
+Those edges form a perfect matching on the cubic vertices. All
+other edges are forced. For every start and every goal compare their
+edge sets. If they differ on more than one component a single move
+cannot suffice. For every start in the last column requiring two
+moves, the script flips both components, checks the intermediate
+cover and reconstructs a full colouring. At 7–6, either successful
+choice from that start gives loops of lengths 8 and 22. The
+intermediate odd lengths are 9 and 21 or 15 and 15.
+
+A second check intersects each starting cover with the final loops on
+the surviving vertices. A perfect matching there would preserve one
+alternation on every old circuit. At 4–13 none exists for any start.
+At 7–6 four start-goal pairs admit one. The script also checks that
+the lost matching endpoints give exactly the parity of each final
+loop. It makes no claim about the minimum number of Kempe moves.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

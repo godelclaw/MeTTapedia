@@ -3221,6 +3221,53 @@ failure on its hexagonal side. The count alone permits all contacts
 to be between pentagons. Neither a successful parity choice nor a
 universal alternative for those contacts follows from this theorem.
 
+### Opening one circuit and locating every parity failure
+
+Keep the same hexagon. Start with **any** two perfect matchings
+meeting only at xy. Their symmetric difference A leaves x and y
+isolated and covers the other vertices by even circuits. At a and d
+there are just two remaining edges, so A contains ab and cd.
+If bc is already absent, only the possible odd b-to-c return from the
+two-path test can fail.
+
+Otherwise compare A with any opening B from the preceding construction.
+At each changed vertex one edge disappears and one arrives. Indeed the
+two covers have the same degrees, and four distinct edges would exceed
+the available three. Their disagreement therefore consists of disjoint
+alternating circuits. Take just the one through bc. Copy B on that
+circuit and A elsewhere. Common edges agree at both ends and the result
+C is an opening. Choices on different circuits commute.
+
+Which new loops must we check after inserting x and y? Keep track of
+the original matching J containing bc. The insertion restores xy and
+bc, and neither ab nor cd belongs to J. Thus **every lost edge of J
+is on that single change circuit**. Mark the two ends of each lost
+edge. The other edges of J pair vertices within each new loop. As in
+the earlier dot test, a loop has even length exactly when it has an
+even number of marks. Each odd loop must even have a lost edge to
+a different loop, since a perfect matching cannot pair it internally.
+
+[Choice](../MettapediaFourColor/LocalPortBridgeChoice.lean) and
+[Cycle](../MettapediaFourColor/LocalPortBridgeCycle.lean) prove the
+exchange. [Partner](../MettapediaFourColor/LocalPortBridgePartner.lean),
+[Loss](../MettapediaFourColor/LocalPortBridgeLoss.lean) and
+[Parity](../MettapediaFourColor/LocalPortBridgeParity.lean) localize
+the tests. [Supply](../MettapediaFourColor/LocalPortBridgeSupply.lean)
+obtains the alternatives at an actual facial hexagon of a residual
+sphere. If the test succeeds, the resulting colouring gives strict
+progress. Circuit exchange here concerns two covers. It does not
+require or establish an edge-colouring Kempe sequence.
+
+**Why allow a second exchange?** On the first 30-vertex example,
+from two of the six even starts the only successful opening differs
+on two disjoint circuits. The first change, of length twelve, gives
+loops of lengths 8, 9 and 13 after insertion. A further change of
+length eight joins them into a single loop of length 30. Preserving
+a whole starting matching would miss every success at this mark.
+These are [finite program checks](../../../tools/fourcolor/micromath/embedded/phase_bridge.py).
+It remains open how to choose simultaneous changes that pass all the
+parity tests somewhere in every residual map.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
