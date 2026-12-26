@@ -34,6 +34,7 @@ import MettapediaFourColor.LocalPortBarrierContacts
 import MettapediaFourColor.LocalPortBridgeExample
 import MettapediaFourColor.LocalPortBarrierWindow
 import MettapediaFourColor.LocalPortSixSelection
+import MettapediaFourColor.LocalPortSixBoxes
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -827,6 +828,29 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
      ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
      ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual in
+run_cmd do
+  checkRepairRoots "Opening counts and exchanges with a retained exterior matching"
+    [``Moment.Six.linear, ``Moment.Six.read_openings, ``Moment.Six.load_eq, ``Moment.Six.exact_slack,
+     ``Moment.Six.sharp, ``Moment.Six.two_rectangles, ``Moment.Six.supports,
+     ``Clean.paired, ``Clean.avoids_move, ``Clean.ring_colour, ``Clean.end_colour,
+     ``Clean.fork_colour, ``Clean.shared, ``Clean.Split.retain, ``Clean.Split.switch, ``Clean.Split.offer,
+     ``Clean.Split.current, ``Clean.Split.partner, ``Clean.Hosts.apart, ``Clean.Split.paths,
+     ``Clean.Split.bracket, ``Cycle.gaps_for, ``Cycle.three_slices,
+     ``Moment.Native.Sharp.transfer, ``Moment.Native.Sharp.Box.common, ``Moment.Native.Sharp.separate]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Native.Sharp in
+run_cmd do
+  checkRepairRoots "Two pentagons force two distinct exterior pairings"
+    [``Port.Dual.Moment.Native.Sharp.read, ``laws, ``inputs, ``read_order, ``supply_split, ``supply_clean, ``four_forks, ``boxes]
+    [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
+     ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

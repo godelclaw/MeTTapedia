@@ -3616,6 +3616,82 @@ circuit, or that another operation succeeds. If there are no
 hexagons the double-pentagon alternative still needs its own
 parity argument.
 
+### When two pentagons touch the same hexagon
+
+An exposed pair records two gaps. It forgets *which matching of
+the exterior* let us make those gaps. Here is an instance where
+we can prove both sharing and a limit on sharing.
+
+Work in a graph-backed vertex-minimal Tait counterexample. Suppose
+a hexagon sees pentagons at consecutive **dual** positions 0 and 1.
+Count all proper colourings with the centre isolated. Write Oᵢ
+for the count in which neighbour i has a unique colour on the rim.
+The pentagon and triangle identities give
+
+    O₀ = O₁ = T,     O₂ + O₅ = 3T.
+
+The [six-position distribution](../MettapediaFourColor/LocalPortSixSlack.lean)
+above gives an exact identity
+
+    3(O₀ + O₁) − 2(O₂ + O₅) = 21b.
+
+Thus b vanishes. The two words 112121 and 121112 are absent.
+Substitution gives d = c, e = a, O₃ = 6c and O₄ = 6a.
+Both counts are positive because an opening exists on every
+edge. Hence [both remaining rectangles occur](../MettapediaFourColor/LocalPortSixFives.lean).
+Here we used all exterior colourings. Membership in one common
+Kempe class is not required.
+
+**What stays fixed?** Use the [primal order](../MettapediaFourColor/LocalPortSixRead.lean)
+in which corner i sees dual neighbour −i. The spoke corresponding
+to dual change i is at −i−1. In this order the two rectangles are
+
+    exterior matching B     {5,0} × {2,3}
+    exterior matching C     {1,2} × {4,5}
+
+Each row uses *one* perfect matching outside the six bases. For every
+pair in its row, that matching avoids a complete witness exposing
+exactly those two gaps. The rows have seven distinct pairs in all.
+The common pair is {2,5}. It can have different witnesses in the
+two rows.
+
+Here is the [path argument](../MettapediaFourColor/LocalPortSixRoutes.lean).
+Start with gaps 0 and 2. On the spokes one colour occurs four
+times, another twice and one is absent. Hold the absent colour's
+exterior matching B fixed. The first two colours give alternating
+paths between the six bases, plus possible cycles. If 0 reaches 2,
+switch the path and fill all gaps. Otherwise let 0 reach k and 2
+reach l. By switching neither path, either path or both we get
+
+    {0,2}     {k,2}     {0,l}     {k,l}.
+
+B still pairs every remote circuit, making it even. Adjacent gaps
+finish by adding the edge between them. To avoid a finish the first
+two single switches require k in {4,5} and l in {3,4}. The endpoints
+are distinct. Switching both rules out neighbouring endpoints, so
+**k = 5 and l = 3**. Start at 2 and 4 for the second row.
+
+**Why two different matchings?** If the same exterior matching
+worked for {0,2} and {1,5}, switch along the disagreement path
+from 5. This leaves either no gap or two adjacent gaps. The
+retained matching still pairs every remote circuit. That gives
+a colouring, a contradiction. Thus [B and C must differ](../MettapediaFourColor/LocalPortSixBoxes.lean).
+More generally there are [four forced positions](../MettapediaFourColor/LocalPortSixForced.lean)
+at this contact. For each, the neighbours of the middle position
+and the diameter through it are available. Every such exchange
+would have to create a mixed odd circuit in a counterexample.
+
+**Scope and computational steps.** The count uses the earlier finite
+word identities and Lean checks the six-position arithmetic. The
+path argument can be checked directly from the four displayed pairs.
+The [Micromath replay](../../../tools/fourcolor/micromath/embedded/phase_returns_law.py)
+checks the endpoint implications. A [separate graph test](../../../tools/fourcolor/micromath/embedded/phase_returns.py)
+shows that a successful exchange may require an exterior edge
+outside the union of both initial exterior matchings. The open
+selection problem is to avoid all remote odd circuits somewhere,
+allowing this exterior matching to change. These results place
+conditions on a hypothetical contact. They do not prove that
+every map has this contact or eliminate a classical certificate.
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

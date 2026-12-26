@@ -2908,6 +2908,38 @@ oriented choices. The 206 failures all have mixed odd circuits.
 The program verifies the original matching on each input, and on
 success also constructs a disjoint perfect matching.
 
+## Two path switches with one colour held fixed
+
+Run `python3 -B phase_returns_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+with a fresh directory. Number the gaps 0 and 2. Two groups of
+five bits each specify their possible partners on the alternating
+paths, omitting the start itself. The first implication restricts
+the partners after excluding direct and single-path completions.
+The second also excludes completion by switching both paths. Among
+twelve disjoint assignments, three survive the first test and only
+(5,3) survives both. The graph interpretation, existence of paths
+and preservation of the exterior matching are proved in
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortSixRoutes.lean).
+
+Readback checks the challenge on all 1,024 assignments. Omitting
+the joint test gives two counterexamples to the claimed unique
+outcome. Both checkers reject this stronger target. The broken
+Dedukti join is rejected as well. The accepted local proof has
+16,607 instructions, 157,215 bytes, 102,638 Zstd bytes and median
+check time 1.57 ms over five runs.
+
+Run `python3 -B phase_returns.py` for the separate 30-vertex example.
+The six neighbours of the chosen hexagon have degrees 5,5,6,5,5,6
+in the outward dual reading. The program finds all fourteen perfect
+matchings of the exterior and all clean inputs. In 96 directed
+bracket exchanges, 76 leave remote odd circuits. The twenty winners
+each leave two adjacent gaps and admit exactly one disjoint exterior
+pairing. This pairing needs at least one edge outside the union of
+any two initial pairings, one per input. The smallest number of
+edges replaced from either input pairing is four in every success.
+The program verifies an actual colouring on each success. This is
+an obstruction to retaining those edges at that opening, with no
+claim about other repairs or a minimal counterexample.
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
