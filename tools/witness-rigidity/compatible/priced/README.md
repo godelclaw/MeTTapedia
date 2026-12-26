@@ -142,6 +142,8 @@ The ternary test case with rows $(1,2,0),(2,1,0)$ has rank **one**. As board-2 o
 
 [Laurent monomial matrices](laurent) show why the description of a class matters. For a rank-$r$ matrix with at least $r+1$ projectively distinct columns and all entries coefficient-one monomials, at most $\lfloor(r+1)^2/4\rfloor$ classes suffice when each must supply two nonparallel columns with a constant ratio. At rank three, the sharp universal number is three for either requirement. The fixed-ratio proof also shows that a singular four-by-four matrix of these monomials always has a zero minor of order two. A pair of opposite leading signs identifies which of two unequal exponents occurs first. This forces the residual rows into at most two projective directions.
 
+[Permutation labels](permutations) give a finite test of which observations can be discarded. For a four-by-four array over $S_4$ with zero edge monomial determinant and nonsingular sign matrix, there are exactly 12 possible sign orbits and seven possible label counts. The same matching has to cancel all sixteen edge coordinates at once. Grouping by mixed differences works for the equality tests, then the partition constraints require the actual masks.
+
 ## How much larger can the number of row profiles be?
 
 At a three-colouring cut with $a$ left and $b$ right vertices, each chosen column permits a short local code for the rows meeting it. The representative theorem supplies a cover by at most rank many columns. This bounds the number of distinct nonzero rows by rank times $\min(2^a,3^b)$ over every field.
