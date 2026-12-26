@@ -56,12 +56,14 @@ theorem flip {P : Fin 5 → Prop} {s : Fin 5 → F2}
   exact (v four).elim
 
 include sphere g in
-theorem turn_back (seed : Seed D A a)
+theorem turn_at (hx : small D (left D m))
+    (meets : ∀ l : G.Dart, ¬A (left D l) → ¬A (outer D l) → A (outer D (advance D l)))
+    (ok : OnPart (dualGraph D) A a)
     (x0 : ¬A (left D m)) (y0 : ¬A (outer D m))
     (base : left D n = left D m) (z0 : ¬A (outer D n))
     (same : mark D a m = mark D a n) : n = m := by
   obtain ⟨d,cy,h⟩ := Dual.index (D := D) (m := m) (u := left D m) rfl
-    (show (Dual.rim D (left D m)).card = 5 from seed.small_rest _ x0)
+    (show (Dual.rim D (left D m)).card = 5 from hx)
   obtain ⟨j,rfl⟩ := cy.onto n ((on_rim _).mpr base)
   have eq : mark D a (d 0) = mark D a (d j) := by rwa [h]
   rw [read_cycle sphere g cy,read_cycle sphere g cy] at eq
@@ -69,13 +71,20 @@ theorem turn_back (seed : Seed D A a)
     refine flip (P := fun i => A (outer D (d i))) (s := fun i => a (outer D (d i)))
       ?_ ?_ (by simpa only [h] using y0) z0 eq
     · intro i off
-      have hi := seed.meets (d i) (by rwa [cy.mem]) off
+      have hi := meets (d i) (by rwa [cy.mem]) off
       rwa [cy.next] at hi
     intro i
     have hi := consecutive sphere g (d i)
     rw [cy.next] at hi
-    exact seed.proper hi
+    exact ok hi
   rwa [index]
+
+include sphere g in
+theorem turn_back (seed : Seed D A a)
+    (x0 : ¬A (left D m)) (y0 : ¬A (outer D m))
+    (base : left D n = left D m) (z0 : ¬A (outer D n))
+    (same : mark D a m = mark D a n) : n = m :=
+  turn_at sphere g (seed.small_rest _ x0) seed.meets seed.proper x0 y0 base z0 same
 
 end
 end FourColor.Augment.Local.Port.Dual.Moment.Chamber.SideBit

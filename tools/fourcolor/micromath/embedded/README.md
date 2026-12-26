@@ -3155,6 +3155,32 @@ and complete colourings. On the first map the assignment with
 centres 4 and 5 fails while centre 30 works. The second uses centres
 58 and 61. The examples are independent program checks.
 
+## Chain transport and the parity test
+
+Run `phase_junction_laws.py` with the four arguments of
+`phase_layer_bend.py`. The five local laws carry a bit along a
+chain, compare the two endpoint requests, reverse a common
+component, add consecutive equations and correct the sum at
+a cubic vertex. The first six bits in the ten-bit interface are
+x, y, u, v, p, q. For the request law x,y are junction colours,
+u,v are interior colours and p,q are side labels. Given
+u + p ≠ v + q, the condition x + p ≠ y + q says exactly that
+the two ends demand the same reversal. All sums are modulo two.
+
+Readback checks 1,024 inputs per law. Omitting label alternation
+gives 256 failures. The linked proof used 62,906 instructions,
+597,218 raw bytes, 404,952 Zstandard bytes and a median of 3.72 ms
+over five checks. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortJunctionCounts.lean)
+identifies the closed-walk test with the count on the actual
+sphere and proves reconstruction for arbitrary lengths.
+
+Run `python3 -B phase_junction_spheres.py` for two program checks
+on 94 and 132 vertices. The script tests the geometry, reserve,
+pairwise support, terminating arms and actual joint assignments,
+then reads both component counts and verifies the edge colours.
+A triangle of large faces in each input rules out the previous
+two-colour prescription on all large faces.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

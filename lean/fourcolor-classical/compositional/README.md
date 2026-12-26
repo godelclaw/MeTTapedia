@@ -4227,6 +4227,79 @@ The matching theorem is uniform. Finding a successful assignment
 without the spacing hypotheses remains open. A triangle of large
 faces itself requires a different allocation of the palettes.
 
+### When large faces use both pairs of colours
+
+A triangle of three large faces defeats any attempt to put
+all large faces in one pair. Here is a broader test. Assign
+the first pair to some faces, with different bits at neighbours,
+and touch every primal vertex. Call any remaining large faces
+junctions. The other unassigned faces are pentagons.
+
+**Eliminate chains.** On an edge between two remaining faces,
+read the first-pair bit at each end of the edge. The side bit
+is their sum modulo two. At a pentagon two such edges have
+opposite bits by the [turn rule](../MettapediaFourColor/LocalPortSideFlip.lean).
+Deleting the junctions leaves paths, isolated vertices and even
+circuits. Along a path both the edge bit and a tentative vertex
+colour alternate. For two distinct contacts with the same
+interior component, let s,t be the two side bits and x,y the
+requested colours of the junctions. The required equation is
+
+```text
+x + y = 1 + s + t   (mod 2).
+```
+
+This includes two contacts with the same junction. A direct
+junction edge requires x + y = 1. Each component can be
+[flipped once](../MettapediaFourColor/LocalPortJunctionFlip.lean)
+to meet all its requests exactly when the equations hold.
+Even the junction colours can be left open. The
+[exact test](../MettapediaFourColor/LocalPortJunctionDecision.lean)
+is that every closed walk of requests has sum zero. To solve
+it, transport a bit from one root in each connected component.
+
+**Count instead.** Draw just the edges bounding at least one
+first-pair face. Keep all primal vertices, even isolated ones.
+The second pair can finish exactly when every connected component
+of this drawing has even order. To see why, put a one on every
+primal edge. At a cubic vertex the sum is one. On the drawn
+edges we may correct it by sending a one along a path between
+paired vertices. Pairing is possible precisely in even components.
+Integrate the corrected field on the sphere. The untouched ones
+make adjacent second-pair faces different. Conversely the
+difference field of any successful second bit has zero sum at
+each vertex, and differs from the initial field only on drawn
+edges. This proves [necessity as well](../MettapediaFourColor/LocalPortJunctionTrace.lean).
+The count test works with no face-length restriction.
+
+In particular, take **two disjoint sets of faces**, each with
+even components in its drawing. Every allocation of the other
+faces to these two sets works. Adding edges only merges even
+components. Apply the test in both directions for that allocation
+and [assemble the colours](../MettapediaFourColor/LocalPortJunctionAllocation.lean).
+
+**A local supplier.** Reserve the first part around separate
+junctions, covering all triangles containing large faces. At each
+junction let all but at most one arm terminate without reaching
+another contact. For example, two pentagons in a row ending at a
+leaf suffice. On each remaining pentagon triangle keep a nonempty
+list of corners compatible with the reserve, each supported in
+every other list. The [joint matching](../MettapediaFourColor/LocalPortSideHall.lean)
+chooses the corners simultaneously. Deleting these corners from
+the unassigned part cannot create a return. Each junction now has
+at most one contact capable of carrying a request to another junction.
+[The supply theorem](../MettapediaFourColor/LocalPortJunctionSupply.lean)
+gives actual progress in the narrow state under the residual
+sphere hypotheses.
+
+[Two program examples](../../../tools/fourcolor/micromath/embedded/phase_junction_spheres.py)
+contain one and two triangles of large faces. Each junction
+starts with three arms, two of which terminate after two pentagons.
+The 94-vertex example has twelve pentagon triangles. The
+132-vertex example has sixteen. These are checks on specific
+maps. A universal way to select the two sets or supply the
+junction conditions remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
