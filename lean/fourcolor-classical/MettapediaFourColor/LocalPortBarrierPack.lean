@@ -1,0 +1,55 @@
+import MettapediaFourColor.LocalPortBarrierScore
+
+/-!
+# A large cut from a matching barrier
+
+Remove eight vertices with at most eight exits. A Tutte barrier of
+size s leaves at least s + 2 components. They have at most 3s + 8
+exits in total. The excess over three per component is at most two,
+so the component bound applies everywhere at once.
+-/
+namespace FourColor.Augment.Local.Port.Dual.Moment.Phase.Region.Splice.Barrier
+open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
+open GoertzelV24CubicSmallBoundaryCycle GoertzelV24FaceOrbitIncidence
+open GoertzelV24TwoEdgeCutMinimality
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option synthInstance.maxSize 4096
+attribute [local instance] Classical.propDecidable
+variable {V : Type} [Fintype V] [DecidableEq V] {K : SimpleGraph V} [DecidableRel K.Adj]
+  {A B C S W : Finset V} {x y z : V} {w : Fin 6 ↪ V} (g : Geometry K)
+
+include g in
+theorem barrier_cut (internal : CubicDualInternallySixConnected K)
+    (eight : W.card = 8) (width : cost K W ≤ 8)
+    {I : Type} [Fintype I] {f : I → Finset V}
+    (many : S.card + 2 ≤ Fintype.card I)
+    (all : Finset.univ.biUnion f = (W ∪ S)ᶜ)
+    (ne : ∀ i, (f i).Nonempty)
+    (sep : ∀ i j, i ≠ j → Apart K (f i) (f j)) :
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V ≤ 2 * cost K B + 22 := by
+  have cap : cost K (W ∪ S)ᶜ ≤ 8 + 3 * S.card := by
+    rw [flip]
+    exact (add_le K W S).trans (Nat.add_le_add width (upper g S))
+  have small : cost K (Finset.univ.biUnion f) ≤ 3 * Fintype.card I + 2 := by
+    rw [all]
+    omega
+  have out (i : I) : 6 ≤ ((f i)ᶜ).card := by
+    have sub : f i ⊆ (W ∪ S)ᶜ := by
+      rw [← all]
+      exact fun _ h => Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,h⟩
+    have incl : W ⊆ (f i)ᶜ := by
+      intro v h
+      exact Finset.mem_compl.mpr (fun x =>
+        Finset.mem_compl.mp (sub x) (Finset.mem_union_left _ h))
+    have := Finset.card_le_card incl
+    omega
+  obtain ⟨B,h,score⟩ := pack g internal ne out sep small
+  rw [all] at h score
+  refine ⟨B,h.trans (compl_le_compl Finset.subset_union_left),?_⟩
+  rw [Finset.card_compl] at score
+  have := Finset.card_union_le W S
+  omega
+
+end
+end FourColor.Augment.Local.Port.Dual.Moment.Phase.Region.Splice.Barrier

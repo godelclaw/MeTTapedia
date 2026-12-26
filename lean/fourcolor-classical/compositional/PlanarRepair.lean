@@ -28,6 +28,7 @@ import MettapediaFourColor.LocalPortRegionNinePivot
 import MettapediaFourColor.LocalPortRegionCompact
 import MettapediaFourColor.LocalPortRegionHexExchange
 import MettapediaFourColor.LocalPortRegionJoinCircuits
+import MettapediaFourColor.LocalPortBarrierSupply
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -715,6 +716,23 @@ run_cmd do
      ``Region.Splice.Opening.middle, ``Region.Splice.Opening.path_eq, ``Region.Splice.untouched,
      ``Region.Splice.Opening.separate, ``Region.Splice.spare_eq,
      ``Region.Splice.Opening.criterion, ``Region.Splice.Opening.gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase.Region.Splice in
+run_cmd do
+  checkRepairRoots "A matching and a pair of paths at every facial hexagon"
+    [``Barrier.flip, ``Barrier.add_le, ``Barrier.apart_add, ``Barrier.sum_exits,
+     ``Barrier.upper, ``Barrier.lower, ``Barrier.large, ``Barrier.select,
+     ``Barrier.union_cost, ``Barrier.pack, ``Barrier.barrier_cut, ``Barrier.tutte_cut,
+     ``Barrier.same_count, ``Barrier.pentagon, ``Barrier.surface_floor, ``Barrier.Hex.eight,
+     ``Barrier.Hex.four, ``Barrier.Hex.budget, ``Barrier.Marked.floor, ``Barrier.Marked.matching,
+     ``Barrier.lift_matching, ``Barrier.Exterior.one, ``Barrier.Exterior.deg,
+     ``Barrier.Exterior.opening, ``Barrier.Marked.supply, ``Barrier.frame,
+     ``Barrier.supply, ``Barrier.failure, ``Barrier.all_choices, ``Barrier.contact_alternative]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

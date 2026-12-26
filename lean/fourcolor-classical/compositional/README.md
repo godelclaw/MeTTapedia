@@ -3125,6 +3125,102 @@ but one long circuit splits successfully. It remains open whether
 an appropriate cover or other repair can always be found somewhere
 in the residual geometry. Some cubic spheres have no hexagons.
 
+### Geometry supplies the two paths at every hexagon
+
+Use a finite simple connected cubic graph with a bridgeless spherical
+rotation, no triangles or squares, more than ten vertices and the
+internal six-connectivity hypothesis of the residual theorem. Mark
+**any** facial hexagon and any edge yx on it. Write its vertices
+in order as x a b c d y.
+
+**Supply theorem.** Delete x and y. There is a cover of the remaining
+vertices by disjoint circuits that uses ab and cd and omits bc.
+Consequently the preceding two-path test has at least one actual
+input at every mark. No initial colouring or pair of matchings is
+required.
+
+Here is the counting argument. Write W for the neighbours of x and y
+together with b and c. The two neighbourhoods are disjoint, contain
+x and y between them and miss b and c. This uses the exclusions of
+triangles and squares. Thus W has eight vertices. At most eight edges
+leave W. The two marked vertices contribute none, the other four rim
+vertices at most one each, and the two extra vertices at most two each.
+
+Suppose the graph outside W has no perfect matching. By
+Tutte's matching theorem (Mathlib's `SimpleGraph.tutte`)
+some set of s more vertices leaves more than s odd components.
+The original order n is even by cubicity, so there are at least
+s + 2 odd components. Call the remaining vertex set B. Write k for
+the number of **all** its components. Write t(C) for the number of
+edges from a set C to its complement in the original graph.
+
+```
+|B| = n − 8 − s      k ≥ s + 2
+Σ t(C) = t(B) ≤ 8 + 3s ≤ 3k + 2
+```
+
+Every component has at least three exits. More precisely it has at
+least min(5, |C| + 2) exits by the small-cut bound. Thus none can have
+more than five. Internal six-connectivity now gives |C| ≤ 5, since
+at least eight vertices lie outside it.
+
+In each component choose vertices J(C) with
+
+```
+2 t(J(C)) + 2 t(C) ≥ 3 |C| + 9.
+```
+
+For one to three vertices take the whole component. Otherwise choose
+a vertex with an exit. It has at most two neighbours inside. For four
+vertices add one non-neighbour and for five add two. The chosen set
+then has at least six or seven exits respectively. This proves the
+inequality in all five cases.
+
+No edges run between components. Sum the inequalities for the union J
+of the choices. Substituting the bounds above gives
+
+```
+2 t(J) ≥ 3 |B| + 9k − 2 t(B) ≥ 3n − 22.
+```
+
+Paint J together with x and y black and all other vertices white.
+There is no edge from J to x or y. Adding this pair increases the
+cut by four edges, so at most **14 directed edges** have ends of the
+same colour. But the marked hexagon contributes four of these along
+ab, bc, cd and yx. Euler supplies at least twelve pentagons. Each
+needs at least one such directed edge because an odd circuit cannot
+alternate. These are disjoint facial incidences even where two faces
+share an edge. That requires **at least 16**, a contradiction.
+
+Take the exterior matching just proved to exist. Omit it and bc after
+deleting x and y. Every surviving vertex has lost exactly one edge,
+so the remaining edges give the required circuit cover.
+
+* [Small cuts](../MettapediaFourColor/LocalPortBarrierWidth.lean),
+  [component choices](../MettapediaFourColor/LocalPortBarrierScore.lean),
+  [summation](../MettapediaFourColor/LocalPortBarrierPack.lean) and
+  [Tutte's obstruction](../MettapediaFourColor/LocalPortBarrierTutte.lean)
+  prove the upper bound on same-colour incidences.
+* [Pentagons](../MettapediaFourColor/LocalPortBarrierPentagons.lean),
+  [the eight vertices](../MettapediaFourColor/LocalPortBarrierHex.lean),
+  [their exits](../MettapediaFourColor/LocalPortBarrierBudget.lean) and
+  [the contradiction](../MettapediaFourColor/LocalPortBarrierForce.lean)
+  prove the matching exists.
+* [Omitted edges](../MettapediaFourColor/LocalPortBarrierOmit.lean),
+  [the cover](../MettapediaFourColor/LocalPortBarrierFactor.lean),
+  [the facial rotation](../MettapediaFourColor/LocalPortBarrierFrame.lean)
+  and [the consumer](../MettapediaFourColor/LocalPortBarrierSupply.lean)
+  use one matching throughout.
+
+**What could still go wrong?** Without an improvement, every choice
+at every such mark leaves an odd untouched circuit or an odd path
+return from b to c. The inserted cover would have at least two odd
+components. Among the 47 or more directed short contacts supplied by
+the incidence count, each then either joins two pentagons or has this
+failure on its hexagonal side. The count alone permits all contacts
+to be between pentagons. Neither a successful parity choice nor a
+universal alternative for those contacts follows from this theorem.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
