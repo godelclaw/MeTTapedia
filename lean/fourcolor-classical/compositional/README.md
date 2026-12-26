@@ -4100,6 +4100,54 @@ gives both a successful new cover and an opening with this
 obstruction. This rules out demanding a cover at every opening.
 Finding a suitable opening or escaping the odd paths elsewhere
 remains open.
+### A common palette for every pentagon
+
+Work under the geometry and single-zero hypotheses of
+[ResidualGain](../MettapediaFourColor/LocalGeometric.lean), with
+or without hexagons. If every edge borders a pentagon we now
+[obtain a Tait colouring](../MettapediaFourColor/LocalPortLowReserve.lean).
+The proof uses the actual face orbits. It needs no choice of an
+opening with a successful exchange.
+
+1. If three consecutive neighbours of a pentagon are pentagons,
+   open the middle edge. Both [end faces](../MettapediaFourColor/LocalPortLowFaces.lean)
+   are pentagons. The overlap repair applies at once.
+2. Otherwise the pentagons have
+   [at most three pentagonal neighbours each](../MettapediaFourColor/LocalPortLowDegree.lean).
+   There is a gap and a second gap in the next three places.
+   Any mutual neighbour of two adjacent pentagons
+   [lies at an end of their common edge](../MettapediaFourColor/LocalPortLowTriangle.lean)
+   by the cyclic five-edge cut condition. Two distinct pentagonal
+   mutual neighbours would put us back in case 1.
+3. The pentagon graph thus has no four-clique. Apply the
+   [subcubic Brooks theorem](../../mettapedia/Mettapedia/GraphTheory/SubcubicThreeColouring.lean)
+   in the form derived from Zając's proof. This gives
+   [one three-colouring](../MettapediaFourColor/LocalPortLowColour.lean)
+   for the whole pentagon graph, including disconnected pieces.
+   Reserve the fourth colour for every other face. This works exactly
+   when no two of those faces touch along an edge. Take the difference
+   across each edge to recover the cubic edge colouring.
+
+Step 3 supplies the pentagon colouring even without the separation
+hypothesis. A residual failure must now contain an edge between
+faces of size at least six, or at least seven if hexagons are absent.
+Such an edge blocks the constant fourth-colour extension. Other
+choices for those faces remain possible.
+
+**A contrast with choosing openings.** Replace every face of a
+triangulated octahedron or icosahedron by a triangle of three new
+vertices, one incident to each old edge's two endpoints. Join the
+corresponding new vertices across each old edge and drop that edge.
+The old vertices are independent with twice their old degrees.
+The new ones have degree five. Each edge joining new vertices has
+at least one even corner. There the exterior neighbour path has
+odd length, blocking every overlap cover at that opening. The
+[replay](../../../tools/fourcolor/micromath/embedded/phase_low_spheres.py)
+checks all 36 and 90 undirected openings respectively, the small
+cuts, the single-zero witnesses and two complete colourings.
+These are program checks. The palette theorem is uniform and
+independent of these examples and of the classical catalogue.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

@@ -3105,6 +3105,31 @@ single component exchange gives the centre colours 2 and 0. The
 same sphere has another opening at 5 and 10 where an odd path of
 neighbours forces incompatible part assignments in every cover.
 The script checks all edges of the reconstructed full colouring.
+## A common pentagon palette
+
+Run `phase_low_faces.py` with the four arguments of
+`phase_layer_bend.py`. A five-bit circle with no three consecutive
+ones has at most three ones and at most one adjacent pair. At
+three ones the pair exists. The other law handles the two ends of
+an edge. Keep their nonzero colours at pentagons and set the rest
+to zero. Given distinct colours on adjacent pentagons, the outputs
+differ exactly when at least one endpoint represents a pentagon.
+
+Readback checks all 1,024 assignments to the joint input including
+unused bits. The stronger bound of two ones fails on five circles.
+The joined proof took 34,174 instructions, 322,942 bytes, 220,497
+Zstandard bytes and a median 2.38 ms over five checks.
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortLowReserve.lean)
+supplies the input geometry and the subcubic colouring.
+
+Run `python3 -B phase_low_spheres.py` to build two spherical examples
+from edge incidences. In the 56- and 140-vertex cubic maps an odd
+neighbour path rules out overlapping covers at every pentagon pair.
+The script checks the shared fourth-colour construction and each
+edge of the resulting Tait colouring. It also checks single-zero
+flows at all 84 and 210 edges respectively. This is separate
+finite evidence for the scope of the overlap obstruction.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

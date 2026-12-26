@@ -91,8 +91,8 @@ theorem colourable (hdeg : ∀ v, G.degree v ≤ 3) (hfree : G.CliqueFree 4) :
       (H : SimpleGraph W) [DecidableRel H.Adj], Fintype.card W = n →
       (∀ v, H.degree v ≤ 3) → H.CliqueFree 4 → H.Colorable 3 := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
       intro W _ _ H _ hn hd hf
       by_cases hsmall : n ≤ 3
       · exact Colorable.mono (hn ▸ hsmall) H.colorable_of_fintype

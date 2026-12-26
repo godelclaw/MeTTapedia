@@ -41,6 +41,7 @@ import MettapediaFourColor.LocalPortBendNative
 import MettapediaFourColor.LocalPortBendSurvivors
 import MettapediaFourColor.LocalPortSeamNative
 import MettapediaFourColor.LocalPortOverlapSites
+import MettapediaFourColor.LocalPortLowReserve
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1082,6 +1083,30 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.Layer.Overlap.both_ends,
      ``Port.Dual.Moment.Chamber.Layer.Overlap.one_end,
      ``Port.Dual.Moment.Chamber.Layer.Overlap.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.LowFaces in
+run_cmd do
+  checkRepairRoots "A common palette for the pentagons"
+    [``Port.Dual.Moment.Chamber.LowFaces.ends_read,
+     ``Port.Dual.Moment.Chamber.LowFaces.clear_of_failure,
+     ``Port.Dual.Moment.Chamber.LowFaces.gaps,
+     ``Port.Dual.Moment.Chamber.LowFaces.degree_bound,
+     ``Port.Dual.Moment.Chamber.LowFaces.incidence,
+     ``Port.Dual.Moment.Chamber.LowFaces.near,
+     ``Port.Dual.Moment.Chamber.LowFaces.cap,
+     ``Port.Dual.Moment.Chamber.LowFaces.unique,
+     ``Port.Dual.Moment.Chamber.LowFaces.free,
+     ``Port.Dual.Moment.Chamber.LowFaces.three,
+     ``Port.Dual.Moment.Chamber.LowFaces.distinct,
+     ``Port.Dual.Moment.Chamber.LowFaces.avoids_zero,
+     ``Port.Dual.Moment.Chamber.LowFaces.reserve_whole,
+     ``Port.Dual.Moment.Chamber.LowFaces.separated_tait,
+     ``Port.Dual.Moment.Chamber.LowFaces.alternative]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
