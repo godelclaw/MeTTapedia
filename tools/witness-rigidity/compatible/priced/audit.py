@@ -30,6 +30,7 @@ ADDITIONS = {
     "EdgeLayerAudit.lean": 47,
     "CubeVariationAudit.lean": 30,
     "WeightMinorAudit.lean": 56,
+    "SwitchCutAudit.lean": 76,
 }
 
 
