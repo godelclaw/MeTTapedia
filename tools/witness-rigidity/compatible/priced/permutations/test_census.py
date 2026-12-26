@@ -1,7 +1,7 @@
 """Direct checks of earlier examples and of incomplete observation rules."""
 
 from census import orbits, verify
-from layers import ALL, EVEN, ODD, det, layers, normalized
+from layers import P, ALL, parity, EVEN, ODD, det, layers, normalized
 
 
 def check(lookup, case):
@@ -42,6 +42,31 @@ def main():
     assert lookup[i] == 0x016A and lookup[j] == 0x0136
     assert normalized(i) == normalized(j)
     print(f"row switch {i:04x} to {j:04x}, orbits {lookup[i]:04x} to {lookup[j]:04x}")
+
+    # A single pair of disjoint transversals with the required sign
+    # discrepancy can occur even with 16 different labels.
+    grid = (
+        "1243 1234 1342 2413 2431 1324 1423 1432 "
+        "2143 3142 2134 2341 3124 2314 3214 3421"
+    ).split()
+    assert len(set(grid)) == 16
+    assert all(sorted(q) == list("1234") for q in grid)
+    s = sum(parity(q) << k for k, q in enumerate(grid))
+    assert det(s) == 8
+
+    def term(t):
+        values = [grid[4 * i + j] for i, j in enumerate(t)]
+        return (
+            tuple(tuple(sorted(col)) for col in zip(*values)),
+            sum(map(parity, values)) % 2,
+        )
+
+    diagonal, left = term((0, 1, 2, 3))
+    shifted, right = term((1, 2, 3, 0))
+    assert diagonal == shifted and left != right
+    assert any(
+        sum((-1) ** parity(p) for p in P if term(p)[0] == term(t)[0]) for t in P
+    )
 
     # Separate marginals can balance without a common coupling.
     def marg(m):

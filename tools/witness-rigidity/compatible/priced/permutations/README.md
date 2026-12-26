@@ -43,6 +43,33 @@ The four remaining nonsingular orbits have absolute determinant sixteen. All fou
 
 [The certificates](witnesses.csv) include a witness for each attainable triple of orbit, count and distinctness flag, 23 in total. The sign column is the actual sign mask before taking its orbit. For 14 labels in 16ac, both flags occur. All 15-label solutions satisfy the distinctness condition.
 
+## A small separate proof of the minimum
+
+There is a shorter way to exclude up to seven letters, without enumerating boards or testing polynomial identities at random points. It uses ChihweiLHBird's observation about a single cubic and the translation argument of [Emenowicz on three-letter permutations](https://opengoat.com/c/pnp/t/3e3568ea5b822687b832e13830e3d05cefd145dfa655a2fa423a7ec4f7f4aaae). It only needs relations in degree four.
+
+**Translation bound.** Let $A(y)$ be any square matrix of homogeneous linear forms and $w$ a direction. The degree in $t$ of $\det A(y+tw)$ is at most $\operatorname{rank} A(w)$. In the multilinear expansion any higher power must take too many columns from $A(w)$, so those columns are dependent. Consequently if a nonzero polynomial $H$ divides $\det A(y)$ and
+
+$$
+\deg_t H(y+tw) > \operatorname{rank} A(w),
+$$
+
+then $\det A(y)$ is identically zero. This uses additivity of degree for nonzero products over a domain and the invertibility of translation.
+
+**Finite input.** Enumerate the $\binom{27}{4}=17,550$ four-element multisets of permutations with repetitions allowed. Group by sum of the four permutation matrices. Inside each group compare every pair. Record the union of the letters used, the reduced pair after cancelling common letters, and whether the two products of signs differ. Discard unions exceeding seven.
+
+If $\det G=0$ and $\det S\ne0$, one such pair on the used alphabet must differ in sign product. Otherwise the determinant terms cancel on signs within each group. Take every union having this difference and all its supersets of size at most seven. [The direct enumeration](seven.py) finds **160 six-letter sets and 2,880 seven-letter sets**, with no smaller set. For each of these alphabets, **every** unequal pair of multisets with equal edge sums, even one whose signs agree, reduces to the same unordered pair of disjoint triples of distinct letters.
+
+Replace each letter by its own variable to form $A(y)$. The zero edge determinant pairs opposite terms of $\det A(y)$ within the same group. Identical terms vanish in pairs. All other differences are multiples of one cubic $H=y_a y_b y_c-y_d y_e y_f$. Translating all variables by $t$ gives degree exactly two for that cubic, with coefficient $y_a+y_b+y_c-y_d-y_e-y_f$. The all-ones direction gives a matrix of rank one. The translation bound forces $\det A(y)=0$, contrary to the specialization at signs. This proves the lower bound of eight.
+
+At the other end, the existence of just one pair of disjoint transversals with equal weights and opposite products of label signs cannot rule out sixteen. The following board has sixteen distinct labels and sign determinant eight. Its main diagonal and the cyclic shift by one column give such a pair, yet its edge determinant is nonzero. The controls verify each assertion.
+
+```text
+1243 1234 1342 2413
+2431 1324 1423 1432
+2143 3142 2134 2341
+3124 2314 3214 3421
+```
+
 ## Why the enumeration is exhaustive
 
 ### One pairing for every edge
@@ -110,6 +137,7 @@ Run in this directory with Python 3.10 or later and a C++17 compiler.
 
 ```sh
 python3 -B test_census.py
+python3 -B seven.py
 python3 -B census.py
 python3 -B census.py --independent
 ```
