@@ -39,6 +39,7 @@ import MettapediaFourColor.LocalPortChamberNative
 import MettapediaFourColor.LocalPortChamberBlock
 import MettapediaFourColor.LocalPortBendNative
 import MettapediaFourColor.LocalPortBendSurvivors
+import MettapediaFourColor.LocalPortSeamNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -995,6 +996,51 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.Layer.Bend.flanks,
      ``Port.Dual.Moment.Chamber.Layer.Bend.remaining,
      ``Port.Dual.Moment.Chamber.Layer.Bend.supply_survivors]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.Layer.Seam in
+run_cmd do
+  checkRepairRoots "Directed requirements and distant changes"
+    [``Port.Dual.Moment.Chamber.Layer.Seam.pick_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.force,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.missed,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.switch,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.match_three,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.together,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.change_free,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.inward,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.flip_tight,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.drive,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.drive_rev,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.step,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.pair,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.allowance,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.places,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.swap_remote,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.leads,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.same_place,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.room,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.pin_rev,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.turn_leads,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.pin,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.limit,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.pins,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.parity,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.full,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.ordered_pins,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.separate,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.steady,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.follow,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.crossing,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.unique_remote,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.localize,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.on_sphere,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.linked,
+     ``Port.Dual.Moment.Chamber.Layer.Seam.many]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

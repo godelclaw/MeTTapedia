@@ -3945,6 +3945,82 @@ one quadrilateral](../../../tools/fourcolor/micromath/embedded/phase_layer_disk.
 realizes that law. The spherical theorem does not count this as an
 additional occurrence.
 
+### How far can a change propagate?
+
+The nearest opposite partitions have a useful feature even when
+both directions change at many sites. Take **any** two proper
+colourings p,q lifting the partitions b,c. Draw an arrow from i
+to j if they are adjacent and q(i) equals p(j). Taking q at i
+then requires taking q at j. Conversely these are all the rules
+for taking q on a set and p elsewhere.
+
+Every site changing its low bit has a [directed path to every
+other such site](../MettapediaFourColor/LocalPortSeamRequire.lean).
+Otherwise take q on just the sites reachable from the first site.
+This gives a proper colouring whose low bit is strictly between
+the two chosen ones, contradicting minimal distance.
+
+Call an edge *common* if its two ends have equal low bits in b
+and also equal low bits in c. We can make p and q agree at all
+six terminals. The three odd terminals are separate in b, so
+reverse their components there as necessary. Do the same for
+the even terminals in c. [Agreement propagates](../MettapediaFourColor/LocalPortSeamAlign.lean)
+along every common edge. No arrow can even touch an agreement.
+Thus the changing sites stay [connected after removing all the
+common components meeting the terminals](../MettapediaFourColor/LocalPortSeamInward.lean).
+
+**A bound from two different disks.** Suppose x is the only
+forward change, from 0 to 1. Its degree is n. Call a reverse
+change distant if it is not adjacent to x.
+
+| n | Adjacent reverse changes if none are distant | If any are distant |
+| --- | --- | --- |
+| 7 | at most one | impossible |
+| 8 | at most two | one distant, none adjacent |
+| 9 | at most three | one distant, one adjacent |
+
+Here is the argument for the last column.
+
+1. Take a distant reverse change y. On an arrow path from x to y,
+   after the last departure from x and until y, only unchanged
+   vertices of bit 1 occur. Indeed an arrow takes the arriving
+   bit at its tail to the original bit at its head. After a reverse
+   change it would take another forward change to get back to 1.
+   Only x can do that. The interior sites have p different from q.
+2. Now reverse every high bit in p. The same argument supplies
+   a path whose interior sites have the original p **equal** to q.
+   These two paths therefore start through [distinct common
+   components](../MettapediaFourColor/LocalPortSeamCable.lean).
+   Exchanging the two fields gives two more paths in bit 0.
+3. In the first disk, the six terminals already require three
+   stable neighbours of each bit lying in three separate components
+   of the field where that triple is disconnected. For bit 1 this
+   field is b. The two paths just found join two bit-1 neighbours
+   in b through y, so there must be a fourth. Likewise for bit 0.
+   The eight stable neighbours exhaust an octagon. With nine
+   neighbours at least one must change, since otherwise the
+   neighbours would alternate all the way around an odd cycle.
+4. Four neighbours in at least three components allow [only one
+   pair in the same component](../MettapediaFourColor/LocalPortSeamRoom.lean).
+   Hence every distant change uses the same four positions,
+   two per bit. Each of the four common components meets the wheel
+   only at its [designated position](../MettapediaFourColor/LocalPortSeamPin.lean).
+5. In the second disk, delete just x. Read the four positions
+   in cyclic order. If there were two distant changes, use the
+   first to join positions one and three, and the second to join
+   two and four. The paths use disjoint common components, so they
+   cannot meet. This [contradicts the disk cut](../MettapediaFourColor/LocalPortSeamCross.lean).
+
+[Seam.on_sphere](../MettapediaFourColor/LocalPortSeamSphere.lean)
+constructs both disks in the original map.
+[Seam.many](../MettapediaFourColor/LocalPortSeamNative.lean)
+carries the restrictions into the 47-contact alternative.
+A [small example](../../../tools/fourcolor/micromath/embedded/phase_layer_remote.py)
+realizes one distant change. Its triangulation has vertices of
+degree four. It tests the disk argument only. Finding a successful
+recolouring in the residual cases, including arbitrarily many
+forward changes, is still open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

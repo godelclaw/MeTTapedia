@@ -3045,6 +3045,38 @@ Lean supplies the component argument and rules out the
 pentagonal boundary flank on a fully triangulated sphere under
 the exchange hypotheses.
 
+## Directed requirements in a joint colouring
+
+Run `phase_layer_seam.py` with the four arguments used by
+`phase_layer_bend.py`. The two joined laws give the following
+parts of the [graph argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortSeamRequire.lean).
+
+* Let the old and new colours be p,q at one endpoint and r,s at
+  the other. Assume p differs from r and q differs from s. The
+  selected colours clash exactly when q equals r and only the
+  first site switches, or s equals p and only the second switches.
+* Along two successive requirements, the new colour at the first
+  site equals the old colour at the second, and similarly from
+  second to third. If the middle site's low bit is stable, the
+  third old colour is the first new colour with high bit reversed.
+  Reversing all the old high bits destroys the first requirement.
+
+Readback checks the predicates on all 1,024 inputs to each law.
+Omitting the reverse direction gives 36 false instances.
+The joint proof used 39,965 instructions, 378,804 bytes and
+267,147 bytes under Zstandard. Median verification took 3.34 ms
+over five runs. These figures measure just the two local laws.
+Lean proves the reachability and planar conclusions.
+
+Run `python3 -B phase_layer_remote.py` for the separate disk test.
+In the first graph the two changes at 6 and 11 are not adjacent.
+Neither change alone can work, even with arbitrary new high bits.
+Changing instead the low bit at 9 and realigning high bits gives
+a complete colouring. Duplicating the distant change still passes
+the two-colouring tests for the endpoint partitions and defeats
+every strict intermediate. The resulting graph contains a
+K(3,4) minor. The script checks the contractions explicitly.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
