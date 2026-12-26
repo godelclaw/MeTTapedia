@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.CenteredInteriorDraw
 import Mettapedia.QuantumTheory.YangMills.CenteredExteriorForest
 import Mettapedia.QuantumTheory.YangMills.CenteredCellIntegral
 import Mettapedia.QuantumTheory.YangMills.CenteredWilsonPeak
@@ -118,12 +119,12 @@ theorem projection (R : ℕ) (z : Box n) :
     (fun _ : Box n × Axis => (volume : Measure SU2)) (links R z)
 
 omit A r in
-theorem integral_extend (R : ℕ) (z : Box n) (F : Config n → ℝ) (hc : Continuous F)
+theorem integral_extend (R : ℕ) (z : Box n) (F : Config n → ℝ) (hc : Measurable F)
     (hl : ∀ U V, Agree (region R z) U V → F U = F V) :
     (∫ U, F U) = ∫ x, F (extend R z x) := by
   have hp := projection R z
   have he := integral_map_of_stronglyMeasurable (μ := volume) hp.measurable
-    (hc.comp (continuous_extend (R := R) z)).stronglyMeasurable
+    (hc.comp (continuous_extend (R := R) z).measurable).stronglyMeasurable
   rw [hp.map_eq] at he
   refine Eq.trans ?_ he.symm
   apply integral_congr_ae
@@ -139,7 +140,7 @@ theorem agree_act (f : Mobile k R o → SU2) (U : ↥(links R o) → SU2) :
   have hm : l ∈ links R o := mem_kept.mpr ht
   simp only [extend,dite_eq_left hm,CenteredWords.gauge,GaugeIntegration.Ends.act,ends,tip]
 
-theorem integral_fixed (F : Config (dilate k n) → ℝ) (hc : Continuous F)
+theorem integral_fixed (F : Config (dilate k n) → ℝ) (hc : Measurable F)
     (hl : ∀ U V, Agree (region R o) U V → F U = F V)
     (hi : ∀ (g : Box (dilate k n) → SU2),
       (∀ u, u ∉ box R (parent k n o) → g (anchor k n u) = 1) →
@@ -147,7 +148,7 @@ theorem integral_fixed (F : Config (dilate k n) → ℝ) (hc : Continuous F)
     (∫ U, F U) = ∫ y, F (A.sectionMap r y) := by
   rw [integral_extend R o F hc hl]
   refine CellGauge.integral_forest (A.chart r) (F ∘ extend R o)
-    (hc.comp (continuous_extend o)) ?_
+    (hc.comp (continuous_extend o).measurable) ?_
   intro f U
   let g (x) := GaugeIntegration.site f (index k R o x)
   refine Eq.trans ?_ (hi g (fun u hu => by unfold g; rw [index_anchor hu]; rfl) (extend R o U))
@@ -160,23 +161,38 @@ omit A r in
 theorem mass_gauge (P : Set (Box n)) (W : C(Config n,ℝ))
     (hw : ∀ g U, W (gauge (unit n) g U) = W U) (g : Box n → SU2) (V : Config n) :
     Exterior.mass P W (gauge (unit n) g V) = Exterior.mass P W V := by
-  let T (U : Config n) := gauge (unit n) g U
-  have ht : MeasurePreserving T volume volume :=
-    measurePreserving_pi (fun _ => (volume : Measure SU2)) (fun _ => volume)
-      (fun l => (measurePreserving_mul_right volume _).comp (measurePreserving_mul_left volume _))
-  have hc : Continuous (pin (Exterior.kept P) (T V) : Config n → Config n) :=
-    (pinMap _).continuous.comp (continuous_const.prodMk continuous_id)
-  have he := integral_map_of_stronglyMeasurable (μ := volume) ht.measurable
-    (W.continuous.comp hc).stronglyMeasurable
-  rw [ht.map_eq] at he
   rw [mass_apply,mass_apply]
-  refine he.trans (integral_congr_ae (Filter.Eventually.of_forall fun U => ?_))
-  have hp : pin (Exterior.kept P) (T V) (T U) = T (pin (Exterior.kept P) V U) := by
-    funext l
-    by_cases h : touches P l <;> simp [pin,h,T,CenteredWords.gauge]
-  change W (pin _ (T V) (T U)) = _
-  rw [hp]
-  exact hw g _
+  exact pin_integral_gauge P W W.continuous.measurable g (hw g) V
+
+/-- Only the exterior gauges are fixed. Every interior link is still integrated
+against group Haar, even when the mark has a hard cutoff in that link. -/
+theorem integral_all (F : Config (dilate k n) → ℝ) (hm : Measurable F) (hf : Integrable F)
+    (hi : ∀ (g : Box (dilate k n) → SU2),
+      (∀ u, u ∉ box R (parent k n o) → g (anchor k n u) = 1) →
+      ∀ U, F (gauge (unit _) g U) = F U) :
+    (∫ U, F U) = ∫ y, ∫ X, F (pin (links R o) (A.sectionMap r y) X) := by
+  let L := links R o
+  let J (U : Config (dilate k n)) := ∫ X, F (pin L U X)
+  have hp : MeasurePreserving
+      (fun p : Config (dilate k n) × Config (dilate k n) => pin L p.1 p.2)
+      (volume.prod volume) volume := WilsonPinnedIntegral.measurePreserving_pin volume L
+  have he : (∫ U, F U) = ∫ U, J U := by
+    have hh := integral_map_of_stronglyMeasurable (μ := volume.prod volume) hp.measurable hm.stronglyMeasurable
+    rw [hp.map_eq] at hh
+    exact hh.trans (integral_prod _ (hp.integrable_comp_of_integrable hf))
+  have hj : Measurable J :=
+    (hm.comp hp.measurable).stronglyMeasurable.integral_prod_right'.measurable
+  rw [he]
+  refine A.integral_fixed r J hj ?_ ?_
+  · intro U V huv
+    have hpin (X) : pin L U X = pin L V X := by
+      funext l
+      by_cases hl : l ∈ L
+      · simp only [pin,ite_eq_left hl,huv l (mem_kept.mp hl)]
+      simp only [pin,ite_eq_right hl]
+    simp only [J,hpin]
+  · intro g hg U
+    exact pin_integral_gauge (region R o) F hm g (hi g hg) U
 
 omit A r in
 theorem restricted_gauge (s : Box n × Axis → ℝ) (g : Box (dilate k n) → SU2)
@@ -226,6 +242,66 @@ theorem evolve_fixed (β s : ℝ) (a : Schedule) (v : Config n) :
   rw [update_one] at he
   rw [evolve]
   simpa only [ContinuousMap.one_apply,mul_one] using he
+
+/-- The joint law at a prescribed output exterior, with an arbitrary
+integrable simultaneous gauge invariant mark. The exterior factor stays
+outside the normalized forward draw of all interior coordinates. -/
+theorem joint (s : Box n × Axis → ℝ) (v : Config n) (G : Pair k n → ℝ)
+    (hg : Measurable G)
+    (hi : ∀ (g : Box (dilate k n) → SU2),
+      (∀ u, u ∉ box R (parent k n o) → g (anchor k n u) = 1) →
+      ∀ V U, G (gauge (unit n) (g ∘ anchor k n) V, gauge (unit _) g U) = G (V,U))
+    (hf : Integrable (fun p : Pair k n =>
+      let q := (pin (links R (parent k n o)) v p.1,p.2)
+      restricted k n s univ q * G q) (volume.prod volume)) :
+    (∫ V, ∫ U, restricted k n s univ (pin (links R (parent k n o)) v V,U) *
+      G (pin (links R (parent k n o)) v V,U)) =
+    ∫ y, restricted k n s (links R (parent k n o)) (v,A.sectionMap r y) *
+      ∫ X, let U := pin (links R o) (A.sectionMap r y) X
+           (draw k s (region R (parent k n o)) v).pull (fun V => G (V,U)) U := by
+  let P := region R (parent k n o)
+  let L := links R (parent k n o)
+  let q (p : Pair k n) := (pin L v p.1,p.2)
+  let H (p : Pair k n) := restricted k n s univ (q p) * G (q p)
+  have hc : Continuous q :=
+    ((pinMap _).continuous.comp (continuous_const.prodMk continuous_fst)).prodMk continuous_snd
+  have hm : Measurable H :=
+    (((restricted k n s univ).continuous.measurable).mul hg).comp hc.measurable
+  let J (U : Config (dilate k n)) := ∫ V, H (V,U)
+  have hj : Measurable J := hm.stronglyMeasurable.integral_prod_left'.measurable
+  have hinv (g : Box (dilate k n) → SU2)
+      (ha : ∀ u, u ∉ box R (parent k n o) → g (anchor k n u) = 1)
+      (U : Config (dilate k n)) : J (gauge (unit _) g U) = J U := by
+    let a := g ∘ anchor k n
+    have hh : ∀ u ∉ P, a u = 1 := ha
+    have ht := gauge_preserving a
+    have hm' : Measurable (fun V => H (V,gauge (unit _) g U)) :=
+      hm.comp (measurable_id.prodMk measurable_const)
+    have he := integral_map_of_stronglyMeasurable (μ := volume) ht.measurable hm'.stronglyMeasurable
+    rw [ht.map_eq] at he
+    refine he.trans (integral_congr_ae (Filter.Eventually.of_forall fun V => ?_))
+    change restricted k n s univ (pin (Exterior.kept P) v (gauge (unit n) a V),gauge (unit _) g U) *
+      G (pin (Exterior.kept P) v (gauge (unit n) a V),gauge (unit _) g U) = _
+    rw [gauge_out hh, gauge_restricted s univ g, hi g ha]
+    rfl
+  change (∫ V, ∫ U, H (V,U)) = _
+  have hh : Integrable H (volume.prod volume) := hf
+  rw [integral_integral_swap hh]
+  refine (A.integral_all r J hj hh.integral_prod_right hinv).trans ?_
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  dsimp only
+  rw [← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun X => ?_)
+  let U := pin (links R o) (A.sectionMap r y) X
+  have he : restricted k n s L (v,U) = restricted k n s L (v,A.sectionMap r y) :=
+    restrict_local (region_map k R o) s _ _ _ _ (fun _ _ => rfl)
+      (pin_agree (region R o) _ _)
+  change J U = _ * (draw k s P v).pull (fun V => G (V,U)) U
+  rw [BoundaryPropagation.Draw.pull, ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+  change restricted k n s univ (pin L v V,U) * G (pin L v V,U) = _
+  rw [pin_factor, he, mul_assoc]
+  rfl
 
 open CenteredTileBound.Exchange (linkNoise)
 open CellGauge (turn turn_deriv driftOn kineticOn)

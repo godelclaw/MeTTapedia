@@ -27,9 +27,10 @@ variable {n : Axis → ℕ} [∀ i, NeZero (n i)] {k : ℕ}
 attribute [local instance] instIsInvInvariantSubtypeMatrixFinOfNatNatComplexMemSubmonoidSU2Volume
 
 /-- Product probability Haar for the unfixed links of any forest.
+Measurable marks include hard cutoffs and flag lists.
 Both full cell trees and sections with deleted vertices use this formula. -/
 theorem integral_forest {E I J : Type} [Fintype E] [Fintype I] [Fintype J] {D : Ends E I}
-    (T : Forest D J) (F : (E → SU2) → ℝ) (hc : Continuous F)
+    (T : Forest D J) (F : (E → SU2) → ℝ) (hc : Measurable F)
     (hi : ∀ g U, F (D.act g U) = F U) :
     (∫ U, F U) = ∫ y, F (T.fix y) := by
   let μ : Measure (I → SU2) := volume
@@ -51,7 +52,7 @@ theorem integral_forest {E I J : Type} [Fintype E] [Fintype I] [Fintype J] {D : 
   exact hi p.1 (T.fix p.2)
 
 theorem integral_fixed (k : ℕ) (r : Box n → Rank)
-    (F : Field (Box (dilate k n)) SU2 → ℝ) (hc : Continuous F)
+    (F : Field (Box (dilate k n)) SU2 → ℝ) (hc : Measurable F)
     (hi : ∀ (g : Box (dilate k n) → SU2), (∀ x, g (anchor k n x) = 1) →
       ∀ U, F (gauge (unit _) g U) = F U) :
     (∫ U, F U) = ∫ y, F ((forest k r).fix y) := by
