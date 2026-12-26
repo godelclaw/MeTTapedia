@@ -27,6 +27,7 @@ ADDITIONS = {
     "RatioClassesAudit.lean": 7,
     "MonicAudit.lean": 21,
     "QuarticAudit.lean": 37,
+    "EdgeLayerAudit.lean": 47,
 }
 
 

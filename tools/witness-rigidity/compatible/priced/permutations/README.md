@@ -138,9 +138,61 @@ Run in this directory with Python 3.10 or later and a C++17 compiler.
 ```sh
 python3 -B test_census.py
 python3 -B seven.py
+python3 -B check_width.py
 python3 -B census.py
 python3 -B census.py --independent
 ```
+
+## Sharp widths for one independent edge layer
+
+The [one-dimensional quotient question](https://opengoat.com/c/pnp/t/c4caafe46811f1f378e498be153ddbb6e55cc66d56edf761d8ff75732bd8fc12) has a stronger answer. Fix $n\ge4$. For each edge of a permutation of $n$ letters take the binary layer recording its presence on the board. Work over the rationals. Require the span of the layers modulo functions of the row and functions of the column to have dimension at most one.
+
+| Number of rows | Maximum width |
+|---|---:|
+| Two | $2(n-2)!$ |
+| Three | $3(n-3)!$ |
+
+Both bounds require only distinctness within each row and each column. Both constructions achieve global distinctness. In particular with four letters and at least three rows the width is at most three. No four-by-four array as in the question exists, regardless of either determinant.
+
+### From mixed differences to a line
+
+Let $B_{ij}$ be the permutation matrix in cell $(i,j)$, viewed as a vector over edge coordinates. At any anchor $(r,c)$ form the matrix whose row $(i,j)$ is
+
+$$
+B_{ij}-B_{rj}-B_{ic}+B_{rc}.
+$$
+
+The map on layers has precisely the row and column functions as its kernel, since vanishing means $B_{ij}=B_{ic}+B_{rj}-B_{rc}$. Thus its rank is the quotient dimension. Rank at most one is equivalent to $B_{ij}=a_i+b_j+t_{ij}d$. This is [mixed_small_iff](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EdgeLayerBound.lean). Subtracting two rows gives scores $D_j=P_j-Q_j$ lying on a single affine line. Here $P_j,Q_j$ denote the two permutation matrices in column $j$.
+
+A coordinate is tight at $j$ if its value is one. Let $S_j$ be the set of indices sharing every tight coordinate of $j$. For any finite family of scores bounded above by one on an affine line, if $|S_j|\le m$ for all $j$, the width is at most $|S_i|+m$ for **every** $i$. Indeed any sampled interior point can be tight only on coordinates constant at one, so its sharing set is the entire sample. Otherwise the two extreme parameter values cover the sample and each group shares all tight coordinates of its members. This argument allows repeated scores.
+
+If the permutations in column $j$ differ at $h_j$ inputs, all indices sharing its tight coordinates must agree with the first permutation on those inputs. Row distinctness gives $|S_j|\le(n-h_j)!$. Column distinctness gives $h_j\ge2$. This proves the two-row bound, with equality forcing $h_j=2$ everywhere. In particular every column then has opposite permutation signs in those two rows.
+
+### The triangle of rows
+
+For four letters, width four would force all three pairs of rows to be opposite in every column, an impossibility. Now take $n\ge5$, put $b=(n-3)!$ and suppose width exceeds $2b$. For each pair of rows some column moves just two inputs, by the preceding argument. Call the columns moving at least three inputs exceptional for the pair.
+
+**At most $b$ columns are exceptional for one pair.** If all exceptions move at least four inputs, apply the line bound just to them to get $2(n-4)!\le b$. Otherwise take a column moving three inputs. Its score parameter must be the same as that of every other exception.
+
+To see why, assume two distinct exceptional parameters, one moving three inputs. The column moving two inputs must lie strictly between them. Otherwise an exceptional column would share its tight coordinates with a column moving only two inputs. At an interior point both the coordinates tight at one and those tight at minus one persist to both ends. Thus both endpoint permutations agree with the respective middle permutations on the two moved inputs. Their relative permutation restricts there to the same transposition. It cannot move just one additional input. This contradicts the endpoint moving three. Consequently all exceptions in this case share the tight coordinates of the three-input column, giving at most $b$.
+
+In any column, three signs cannot all be pairwise opposite. Some pair is exceptional. The three exceptional sets therefore cover the columns, proving the bound $3b$.
+
+### Attaining the bounds
+
+Use zero-based notation in these two seeds.
+
+```text
+0123 2301           0123 3021 1023
+1023 3201           0132 3102 1032
+                    0231 3201 1203
+```
+
+The active inputs are 0,1 on the left and 1,2,3 on the right. Their images distinguish every cell. Each other input has image depending only on the column. With top left anchor the mixed differences are a fixed vector times the indicator of $0<j\le i$. Extend each permutation by fixed points, then replicate each column by precomposing every entry of that column with each permutation of the inactive inputs. This multiplies the width by $(n-2)!$ or $(n-3)!$ and preserves the mixed differences. Active images still recover the base cell. Cancelling its permutation recovers the copy.
+
+The [width theorems](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/EdgeLayerExact.lean) prove both directions for every width, including zero. The [audit](../../../EdgeLayerAudit.lean) includes the general affine bound, the support gap, the extension argument and the four-letter exclusion. For comparison, [Paffenholz](https://arxiv.org/abs/1304.3948) studies faces of the convex hull of permutation matrices. Here the dimension constraint applies to **mixed differences across cells**, with distinctness counted before the quotient. A line can thus coexist with factorially many distinguishable labels. Small observation dimension alone gives no estimate of the cost of returning an actual label.
+
+An independent [check](check_width.py) uses the four-mask partitions suggested in the question. With sixteen distinct labels each mask has at most six ones. Any two masks for different input letters intersect in at most two positions. Group the masks by primitive rational direction of the mixed differences, add the zero class to each group, and form partitions into four unordered parts. In a group, join partitions when every cross-intersection has size at most two. A repeated partition is impossible since some part has size at least four. Of 9,445 directions, just nine have triangles and none has a four-clique. The script also checks both constructions from four through eight letters, all distinct extensions by one column of the three-row seed on four letters, and failure when either distinctness hypothesis is dropped.
 
 ## Context and scope
 
