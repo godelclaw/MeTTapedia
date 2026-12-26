@@ -3,7 +3,7 @@ import MettapediaFourColor.LocalPortBarrierScore
 /-!
 # A large cut from a matching barrier
 
-Remove eight vertices with at most eight exits. A Tutte barrier of
+Remove at least six vertices with at most eight exits. A Tutte barrier of
 size s leaves at least s + 2 components. They have at most 3s + 8
 exits in total. The excess over three per component is at most two,
 so the component bound applies everywhere at once.
@@ -20,17 +20,17 @@ variable {V : Type} [Fintype V] [DecidableEq V] {K : SimpleGraph V} [DecidableRe
   {A B C S W : Finset V} {x y z : V} {w : Fin 6 ↪ V} (g : Geometry K)
 
 include g in
-theorem barrier_cut (internal : CubicDualInternallySixConnected K)
-    (eight : W.card = 8) (width : cost K W ≤ 8)
+theorem barrier_bound (internal : CubicDualInternallySixConnected K)
+    (large : 6 ≤ W.card) (width : cost K W ≤ 8)
     {I : Type} [Fintype I] {f : I → Finset V}
     (many : S.card + 2 ≤ Fintype.card I)
     (all : Finset.univ.biUnion f = (W ∪ S)ᶜ)
     (ne : ∀ i, (f i).Nonempty)
     (sep : ∀ i j, i ≠ j → Apart K (f i) (f j)) :
-    ∃ B ⊆ Wᶜ, 3 * Fintype.card V ≤ 2 * cost K B + 22 := by
-  have cap : cost K (W ∪ S)ᶜ ≤ 8 + 3 * S.card := by
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 18 ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
+  have cap : cost K (W ∪ S)ᶜ ≤ cost K W + 3 * S.card := by
     rw [flip]
-    exact (add_le K W S).trans (Nat.add_le_add width (upper g S))
+    exact (add_le K W S).trans (Nat.add_le_add_left (upper g S) _)
   have small : cost K (Finset.univ.biUnion f) ≤ 3 * Fintype.card I + 2 := by
     rw [all]
     omega
@@ -50,6 +50,18 @@ theorem barrier_cut (internal : CubicDualInternallySixConnected K)
   rw [Finset.card_compl] at score
   have := Finset.card_union_le W S
   omega
+
+include g in
+theorem barrier_cut (internal : CubicDualInternallySixConnected K)
+    (eight : W.card = 8) (width : cost K W ≤ 8)
+    {I : Type} [Fintype I] {f : I → Finset V}
+    (many : S.card + 2 ≤ Fintype.card I)
+    (all : Finset.univ.biUnion f = (W ∪ S)ᶜ)
+    (ne : ∀ i, (f i).Nonempty)
+    (sep : ∀ i j, i ≠ j → Apart K (f i) (f j)) :
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V ≤ 2 * cost K B + 22 := by
+  obtain ⟨B,h,t⟩ := barrier_bound g internal (by omega : 6 ≤ W.card) width many all ne sep
+  exact ⟨B,h,by omega⟩
 
 end
 end FourColor.Augment.Local.Port.Dual.Moment.Phase.Region.Splice.Barrier

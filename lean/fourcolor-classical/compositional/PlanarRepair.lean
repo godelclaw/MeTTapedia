@@ -30,6 +30,7 @@ import MettapediaFourColor.LocalPortRegionHexExchange
 import MettapediaFourColor.LocalPortRegionJoinCircuits
 import MettapediaFourColor.LocalPortBarrierSupply
 import MettapediaFourColor.LocalPortBridgeSupply
+import MettapediaFourColor.LocalPortBarrierContacts
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -748,6 +749,25 @@ run_cmd do
      ``Bridge.initial_even, ``Bridge.initial, ``Bridge.lost, ``Bridge.crosses,
      ``Bridge.links, ``Bridge.count, ``Bridge.support, ``Bridge.test, ``Bridge.along,
      ``Bridge.direct, ``Bridge.exchange, ``Bridge.all_exchanges, ``Bridge.gain, ``Bridge.at_face]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase.Region.Splice in
+run_cmd do
+  checkRepairRoots "Two fillings and opposite returns at every short contact"
+    [``Barrier.barrier_bound, ``Barrier.tutte_bound, ``Barrier.surface_bound,
+     ``Barrier.covered_by_gap, ``Barrier.six_exits, ``Barrier.rim_six, ``Barrier.Ringed.bound,
+     ``Barrier.face_five, ``Barrier.distinct_eight, ``Barrier.Covered.lift_pair,
+     ``Barrier.OutsidePair.complete, ``Barrier.Scheme.common, ``Barrier.Marked.bare,
+     ``Barrier.Joined.shield, ``Barrier.Joined.bare, ``Barrier.octagon,
+     ``Barrier.groups_six, ``Barrier.groups_eight, ``Barrier.Groups.connected,
+     ``Barrier.not_ready, ``Barrier.one_group, ``Barrier.agree, ``Barrier.opposed,
+     ``Barrier.Remote.transfer, ``Barrier.criterion, ``Barrier.choices_of,
+     ``Barrier.Marked.choices, ``Barrier.Joined.choices, ``Barrier.Choices.gain,
+     ``Barrier.at_contact, ``Barrier.geometry, ``Barrier.alternative]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

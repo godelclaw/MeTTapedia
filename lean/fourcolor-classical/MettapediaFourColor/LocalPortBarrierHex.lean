@@ -103,7 +103,7 @@ theorem Hex.eight (h : Hex K w) : (patch K w).card = 8 := by
     near,Finset.card_union_of_disjoint sep,degree g,degree g]
 
 include g in
-theorem Hex.four (h : Hex K w) : cost K (ends w) = 4 := by
+theorem edge_cost (e : K.Adj x y) : cost K {x,y} = 4 := by
   have atEnd {i j : V} (e : K.Adj i j) :
       (K.neighborFinset i \ {i,j}).card = 2 := by
     have eq : K.neighborFinset i \ {i,j} = (K.neighborFinset i).erase j := by
@@ -113,10 +113,13 @@ theorem Hex.four (h : Hex K w) : cost K (ends w) = 4 := by
       exact ⟨fun ⟨a,b⟩ => ⟨fun u => b (.inr u),a⟩,
         fun ⟨a,b⟩ => ⟨b,fun h => h.elim b.ne.symm a⟩⟩
     rw [eq,Finset.card_erase_of_mem ((K.mem_neighborFinset _ _).mpr e),degree g]
-  have rev : ({w 5,w 0} : Finset V) = {w 0,w 5} := Finset.pair_comm _ _
-  have last := atEnd h.yx
+  have rev : ({y,x} : Finset V) = {x,y} := Finset.pair_comm _ _
+  have last := atEnd e.symm
   rw [rev] at last
-  rw [sum_exits,ends,Finset.sum_pair h.yx.ne.symm,atEnd h.yx.symm,last]
+  rw [sum_exits,Finset.sum_pair e.ne,atEnd e,last]
+
+include g in
+theorem Hex.four (h : Hex K w) : cost K (ends w) = 4 := edge_cost g h.yx.symm
 
 end
 end FourColor.Augment.Local.Port.Dual.Moment.Phase.Region.Splice.Barrier

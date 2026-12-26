@@ -25,9 +25,15 @@ structure Exterior (K M : SimpleGraph V) (w : Fin 6 ↪ V) [DecidableRel K.Adj] 
   out : ∀ ⦃i j⦄, M.Adj i j → i ∉ patch K w
   meet : ∀ i, i ∉ patch K w → ∃ j, M.Adj i j
 
-theorem lift_matching (m : Covered K (patch K w)) : ∃ M, Exterior K M w := by
+structure OutsidePair (K M : SimpleGraph V) (W : Finset V) : Prop
+    extends PairingChange K M where
+  out : ∀ ⦃i j⦄, M.Adj i j → i ∉ W
+  meet : ∀ i, i ∉ W → ∃ j, M.Adj i j
+
+omit [Fintype V] [DecidableEq V] [DecidableRel K.Adj] in
+theorem Covered.lift_pair (m : Covered K W) : ∃ M, OutsidePair K M W := by
   obtain ⟨H,h⟩ := m
-  let e : {a : V // a ∉ patch K w} ↪ V := ⟨Subtype.val,Subtype.val_injective⟩
+  let e : {a : V // a ∉ W} ↪ V := ⟨Subtype.val,Subtype.val_injective⟩
   refine ⟨H.spanningCoe.map e,⟨⟨?_,?_⟩,?_,?_⟩⟩
   · intro i j a
     obtain ⟨p,q,d,rfl,rfl⟩ := (map_adj _ _ _ _).mp a
@@ -44,6 +50,10 @@ theorem lift_matching (m : Covered K (patch K w)) : ∃ M, Exterior K M w := by
   intro i hi
   obtain ⟨q,a,_⟩ := (Subgraph.isPerfectMatching_iff.mp h) ⟨i,hi⟩
   exact ⟨e q,(map_adj _ _ _ _).mpr ⟨⟨i,hi⟩,q,a,rfl,rfl⟩⟩
+
+theorem lift_matching (m : Covered K (patch K w)) : ∃ M, Exterior K M w := by
+  obtain ⟨M,h⟩ := m.lift_pair
+  exact ⟨M,h.toPairingChange,h.out,h.meet⟩
 
 def crosses (w : Fin 6 ↪ V) (i j : V) :=
   (i = w 2 ∧ j = w 3) ∨ (i = w 3 ∧ j = w 2)

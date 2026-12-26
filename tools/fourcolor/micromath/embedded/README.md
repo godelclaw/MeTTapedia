@@ -2766,6 +2766,53 @@ At 7–6 four start-goal pairs admit one. The script also checks that
 the lost matching endpoints give exactly the parity of each final
 loop. It makes no claim about the minimum number of Kempe moves.
 
+## Three paths and two fillings
+
+On six numbered ends the two choices join 01, 23, 45 or 12, 34, 50.
+A connection has odd length, so its two incident external stubs must
+agree. Each of the three outside paths has one switch that flips both
+its stubs. A solution exists exactly when the XOR of all six trial
+colours is zero and there are no opposite odd returns. An odd return
+here means that a connection joins the ends of the same path with
+different trial colours. Opposite connections are three positions apart.
+
+To construct the switches, take the three paths as vertices of a
+graph, with an edge for each required equality. Choose a root phase
+in each component and propagate the required differences down a
+spanning tree. A closing edge then checks the component parity.
+Try the second filling if the first fails. The
+[Lean argument](../../../lean/fourcolor-classical/compositional/README.md#two-fillings-at-every-short-contact)
+accounts separately for odd circuits that never touch a port.
+
+Run `python3 -B phase_opposite_law.py "$UM" "$BRIDGE" "$DK" "$OUT"`
+with a fresh output directory and the same inputs as the two-path
+test. Micromath checks sufficiency for the constructed switches and
+necessity for arbitrary switches and filling. All fifteen pairings
+occur, including ones an embedding may exclude. The readback compares
+the serialized gates with direct switch enumeration for 15 × 1,024
+inputs. Ignoring opposite returns gives 384 false positives in this
+encoding, including the arbitrary trial bits. A false target and a
+broken projection are rejected.
+
+| Same challenge | Instructions | Bytes | Zstd bytes | Median check, five runs |
+|---|---:|---:|---:|---:|
+| Fifteen separate derivations | 998,010 | 10,018,504 | 5,254,171 | 50.18 ms |
+| Five representatives and checked rotations | 353,486 | 3,504,153 | 2,665,100 | 19.02 ms |
+
+The measurements concern only this Boolean theorem. Both streams
+use the same challenge with SHA-256
+`92cdeeaed51a3238500d2759a1ed82130d2319967d483b15d5686b2102013f8d`.
+
+Run `python3 -B phase_opposite.py` with NetworkX for the graph check.
+On the second 30-vertex sphere from `phase_splice.py` each obstruction
+occurs both at a hexagon and at the octagon of two pentagons.
+Exchanging an exterior matching cycle of length 6 or 8 at the
+hexagon, or 10 or 6 at the octagon, respectively, gives exactly one
+successful choice in each case. The script applies the same switch
+construction, colours every edge and checks all three colours at
+every vertex. Geometry and these examples are outside the Boolean
+challenge. A matching exchange need not be a Kempe move.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -3268,6 +3268,76 @@ These are [finite program checks](../../../tools/fourcolor/micromath/embedded/ph
 It remains open how to choose simultaneous changes that pass all the
 parity tests somewhere in every residual map.
 
+### Two fillings at every short contact
+
+Under the same spherical and connectivity hypotheses we can work
+even when there are no hexagons. For a pentagon next to a hexagon
+take the hexagon. For two neighbouring pentagons take the outside
+octagon of their union, with central edge xy. Call the boundary
+vertex set W. In both cases **the graph outside W has a perfect
+matching**. Append either set of alternating boundary edges to the
+same exterior matching. This supplies two full matchings at each of
+at least 47 directed contacts. Contacts can overlap and several can
+use the same W.
+
+**Why a matching exists.** Write t for the edge cut size as above.
+The preceding Tutte argument with w = |W| even, w ≥ 6 and t(W) ≤ 8
+shows that failure would give a set J outside W with
+
+```
+2 t(J) ≥ 3n + 18 − 3w − 2 t(W).
+```
+
+Indeed the component count is still at least s + 2, the sum of exit
+counts is at most 3s + t(W), and at least six vertices are outside
+each component. The earlier component estimate applies unchanged.
+For the hexagon, w = 6 and t(W) ≤ 6. At most twelve directed edges
+have both ends on the same side of J. The pentagons need at least
+twelve and the hexagon contributes six more. For the octagon,
+w = 8 and t(W) ≤ 6. Add x and y to J. All their neighbours are in W,
+so this raises the cut size by four. At most ten directed edges now
+have both ends on the same side, again impossible.
+
+**Exactly how the two choices can fail.** Remove a full matching.
+The remaining circuits must all be even to alternate the other two
+colours. In the hexagon number its six ports in cyclic order. In
+the octagon x a b c y d e f use the order **a b c f e d**. In these
+coordinates the two fillings connect
+
+```
+0–1   2–3   4–5
+3–4   5–0   1–2
+```
+
+Each column gives opposite connections. An octagon connection through
+xy takes three edges. Every other connection takes one. For a fixed
+exterior matching **both choices fail exactly when** one of these
+events occurs.
+
+* An odd circuit misses the entire boundary.
+* In one column each connection closes an odd circuit using only
+  that connection and its outside return path.
+
+For the forward implication remove the first possibility. Each
+failed filling has at least two odd circuits since the total order is
+even. Only three connections are available, so some odd circuit uses
+just one. Choose one such return in each filling. If their connections
+belonged to different columns they would share a port. At least one
+would be a single edge. Going around its circuit the other way gives
+a path that survives the other filling. The second circuit would
+therefore also reach the far end of that edge and use a second
+connection, a contradiction. Conversely the stated odd circuits
+prevent alternation in both fillings.
+
+Lean proves [the criterion](../MettapediaFourColor/LocalPortBarrierCriterion.lean)
+and [the geometric alternative](../MettapediaFourColor/LocalPortBarrierContacts.lean).
+A successful choice yields strict progress for a narrow state.
+The remaining problem is to avoid both events at once for **some**
+matching at **some** supplied contact, or to obtain progress another
+way. A failure at a fixed matching cannot settle this. In
+[four explicit examples](../../../tools/fourcolor/micromath/embedded/phase_opposite.py)
+a single exterior alternating cycle changes the answer.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

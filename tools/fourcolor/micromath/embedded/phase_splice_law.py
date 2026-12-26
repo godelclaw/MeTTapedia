@@ -59,7 +59,7 @@ class Closure(Law):
             self.broken = terms.neg(terms.conjoin([self.sym(t) for t in (guard, even, -good)]))
 
 
-def readback(raw, cases):
+def decode(raw, cases):
     end = 24 + 32*unpack_from("<Q", raw, 16)[0]
     goal = unpack_from("<QQQ", raw, end)[2]
     definitions = {t: (op, x, y) for t, op, x, y in
@@ -84,7 +84,7 @@ def readback(raw, cases):
         joint(y, rows[mid:])
 
     joint(goal, cases)
-    require(len({c.goal for c in cases}) == 3, "distinct pairings")
+    require(len({c.goal for c in cases}) == len(cases), "distinct pairings")
     memo = {0: tree(bits[:5]), 1: tree(bits[5:]), TRUE: full, FALSE: 0}
 
     def read(t):
@@ -115,6 +115,12 @@ def readback(raw, cases):
         require(op == AND, "conjunction node")
         return x, y
 
+    return read, neg, parts, full
+
+
+def readback(raw, cases):
+    read, neg, parts, full = decode(raw, cases)
+    require(len(cases) == 3, "all pairings")
     for case, (a, b, c, d) in zip(cases, ORDERS, strict=True):
         expected = [0]*8
         broken = 0

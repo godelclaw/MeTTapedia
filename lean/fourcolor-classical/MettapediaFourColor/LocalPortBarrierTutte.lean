@@ -44,10 +44,11 @@ private theorem surplus {X : Type} [Finite X] (G : SimpleGraph X) (u : Set X)
     R.oddComponents.ncard_le_card
 
 include g in
-theorem tutte_cut (internal : CubicDualInternallySixConnected K)
-    (even : Even (Fintype.card V)) (eight : W.card = 8)
+theorem tutte_bound (internal : CubicDualInternallySixConnected K)
+    (even : Even (Fintype.card V)) (evenW : Even W.card)
+    (large : 6 ≤ W.card)
     (width : cost K W ≤ 8) (bad : ¬ Covered K W) :
-    ∃ B ⊆ Wᶜ, 3 * Fintype.card V ≤ 2 * cost K B + 22 := by
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 18 ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
   classical
   let X := {v : V // v ∉ W}
   let G : SimpleGraph X := outside K W
@@ -60,13 +61,13 @@ theorem tutte_cut (internal : CubicDualInternallySixConnected K)
   let S := u.toFinset.image (fun a : X => a.val)
   let f := fun i : R.ConnectedComponent => i.supp.toFinset.image v
   let : Fintype R.ConnectedComponent := Fintype.ofFinite _
-  apply barrier_cut g internal eight width (S := S) (f := f)
+  apply barrier_bound g internal large width (S := S) (f := f)
   · have even' : Even (Nat.card X) := by
       change Even (Nat.card (↥((W : Set V)ᶜ)))
       rw [Nat.card_coe_set_eq,Nat.even_iff]
       have h := Set.ncard_add_ncard_compl (W : Set V)
       rw [Set.ncard_coe_finset,Nat.card_eq_fintype_card] at h
-      rw [Nat.even_iff] at even
+      rw [Nat.even_iff] at even evenW
       omega
     have cnt : S.card = u.ncard := by
       unfold S
@@ -113,6 +114,14 @@ theorem tutte_cut (internal : CubicDualInternallySixConnected K)
   have ab : R.Adj a b := Subgraph.deleteVerts_adj.mpr
     ⟨a.property.1,a.property.2,b.property.1,b.property.2,edge⟩
   exact no p q (ConnectedComponent.connectedComponentMk_eq_of_adj ab)
+
+include g in
+theorem tutte_cut (internal : CubicDualInternallySixConnected K)
+    (even : Even (Fintype.card V)) (eight : W.card = 8)
+    (width : cost K W ≤ 8) (bad : ¬ Covered K W) :
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V ≤ 2 * cost K B + 22 := by
+  obtain ⟨B,h,t⟩ := tutte_bound g internal even (by rw [eight]; decide) (by omega) width bad
+  exact ⟨B,h,by omega⟩
 
 end
 end FourColor.Augment.Local.Port.Dual.Moment.Phase.Region.Splice.Barrier

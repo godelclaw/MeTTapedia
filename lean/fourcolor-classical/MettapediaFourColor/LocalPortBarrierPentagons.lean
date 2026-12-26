@@ -75,10 +75,10 @@ theorem pentagon (D : Data K) (S : Finset V)
   tauto
 
 include sphere g in
-theorem surface_floor (S : Finset V) {A : Finset K.Dart}
-    (four : 4 ≤ A.card) (sameSide : A ⊆ same K S)
+theorem surface_bound (S : Finset V) {A : Finset K.Dart}
+    (sameSide : A ⊆ same K S)
     (six : ∀ d ∈ A, ShortFaces.size D.toRotationSystem (dartOrbitFace D.toRotationSystem d) = 6) :
-    16 ≤ (same K S).card := by
+    12 + A.card ≤ (same K S).card := by
   let R := D.toRotationSystem
   let F := fun d : K.Dart => dartOrbitFace R d
   let T := (same K S).filter (fun d => ShortFaces.size R (F d) = 5)
@@ -96,6 +96,14 @@ theorem surface_floor (S : Finset V) {A : Finset K.Dart}
   have u := Finset.card_le_card (Finset.union_subset sameSide (Finset.filter_subset _ _ :
     T ⊆ same K S))
   rw [Finset.card_union_of_disjoint sep] at u
+  omega
+
+include sphere g in
+theorem surface_floor (S : Finset V) {A : Finset K.Dart}
+    (four : 4 ≤ A.card) (sameSide : A ⊆ same K S)
+    (six : ∀ d ∈ A, ShortFaces.size D.toRotationSystem (dartOrbitFace D.toRotationSystem d) = 6) :
+    16 ≤ (same K S).card := by
+  have := surface_bound g sphere S sameSide six
   omega
 
 end
