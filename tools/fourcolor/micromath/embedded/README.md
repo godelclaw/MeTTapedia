@@ -3186,6 +3186,39 @@ then reads both component counts and verifies the edge colours.
 A triangle of large faces in each input rules out the previous
 two-colour prescription on all large faces.
 
+## Moving the gap and combining returns
+
+Run `phase_odd_laws.py` with the four arguments of
+`phase_layer_bend.py`. The first six of ten inputs are x, y,
+u, v, p, q. For the union rule xy is the old two-bit value,
+u and v are requests, and p and q are the actual changes in
+direction 10. Requests are disjoint and occur only at 10.
+When y is zero each change must agree with its own request.
+The result is zero exactly at old zeros or requested edges.
+On all other edges p and q can overlap freely.
+
+The other four Boolean laws check cancellation at cubic vertices,
+endpoint parity after moving the gap, the second colour class
+in the basis 10, 01 and the change required to move a zero.
+Readback checks 1,024 assignments per law. Dropping disjointness
+gives 16 failing assignments. The linked proof used 50,869
+instructions, 482,727 raw bytes, 327,060 Zstandard bytes and
+a median of 3.18 ms over five checks. The graph statements
+and the arbitrary-subset induction are in
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortOddRequests.lean).
+
+Run `python3 -B phase_odd_moves.py` for the separate geometry checks.
+On the 52-vertex example at 9–21, all 112 + 112 + 4 labelled
+one-gap assignments in the three first directions fail the test
+for one further direction. These counts retain global translations.
+On the 54-vertex example at 28–34, with the original mark kept,
+the numbers of successful matchings using only chords for new
+openings are 77, 0 and 41 in the three directions. The three
+counts using only offers from pentagons away from the mark
+are all zero. Matchings are counted per direction. The replay
+constructs both fields and checks every incidence in each success.
+It makes no claim about all starts or longer sequences.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

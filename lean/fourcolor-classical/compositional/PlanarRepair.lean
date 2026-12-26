@@ -44,6 +44,7 @@ import MettapediaFourColor.LocalPortOverlapSites
 import MettapediaFourColor.LocalPortLowReserve
 import MettapediaFourColor.LocalPortSideCentres
 import MettapediaFourColor.LocalPortJunctionSupply
+import MettapediaFourColor.LocalPortOddGain
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1246,6 +1247,75 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.SideBit.Junction.subgraph,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.guarded,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.supplied]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Moving one gap and opening independent chords"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.painted_edge,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.near_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.near_count,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.closed,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.shift_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.boundary_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.allow,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.single_at,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.field_at,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.paint_at,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.retain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.normalize,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.prepare,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.all_projections,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.finish_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.away_of_paint,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.different,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.move_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.gaps,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.gaps',
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.lane_equal,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.apart,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.split_at,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.exchange_step,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.keeps_first,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.after,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.same_edge,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.cuts_of_across,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.mark_or_whole,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.on_cut,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.cut_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.third,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.clear_rim,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.clear_spoke,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.lone,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.offer,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.reserve_size,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.chosen,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.sponsor_bound,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.common_direction,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.switch_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.chord_mem,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Switch.insert,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.switch_all,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Switch.layer,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Switch.zeros,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.offered_switch,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.offered_chords,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.many_chords,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Requests.switch,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.arbitrary_subsets,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.supplied_subsets,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.success_exact,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.parity_order,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.success_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Success.gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.separated_of_stall,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.relocate,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.second_obstruction,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.after_move]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

@@ -4300,6 +4300,88 @@ The 94-vertex example has twelve pentagon triangles. The
 maps. A universal way to select the two sets or supply the
 junction conditions remains open.
 
+### Which gaps can we open together?
+
+Start with a conserved edge field on the cubic sphere, zero on
+one edge m and nonzero everywhere else. Read it on the dual as
+face colours, with just the two faces at m equal. A change in one
+direction adds a fixed nonzero two-bit value to selected faces.
+On the original edges this adds the value around closed curves.
+Keep one actual colouring throughout.
+
+**Moving m.** Translate the common face colour to zero and
+name the direction 10. Let A consist of the faces with second
+bit one. Keep their colours. On the primal graph draw the rims
+of all faces in A, including every vertex even if it is isolated.
+
+In the [component count](../MettapediaFourColor/LocalPortOddBoundary.lean),
+each component has the parity of the number of endpoints of m in it.
+If the two endpoints lie together the missing colour bit can be
+restored everywhere. Otherwise precisely two components are odd.
+We can move the zero to another edge n exactly when n joins
+these two components.
+
+Why does this give a real exchange? Suppress m and n on the dual,
+then follow the two colours 00 and 10 from one face of m.
+If we reach the other face, every recolouring retaining A and
+proper on these comparisons must still give both faces the same
+colour. Otherwise change the entire reached component. This
+separates the faces at m and leaves only n to check. The
+[cut equivalence](../MettapediaFourColor/LocalPortOddReturn.lean)
+proves that this test reads the same boundary. This operation
+changes the marked edge. It allows a different move from a
+fixed four-port exchange.
+
+**Opening more gaps.** Now keep m. Choose a nonzero direction t.
+The free edges carry the two values other than zero and t.
+Call a t-edge a chord when its endpoints are joined by free edges.
+A specified set of t-edges can be opened in **every subset**
+if and only if all its members are chords.
+
+* For one chord, toggle t on it and a free return path.
+* For many, add all these changes modulo two. Shared stretches
+  cancel. No return can interfere with a requested edge, and
+  toggling a free edge only exchanges its two possible values.
+* Conversely, request one edge alone. Its endpoints are the only
+  two places where the changed free edges have odd incidence.
+  They must lie in the same component.
+
+The [equivalence](../MettapediaFourColor/LocalPortOddRequests.lean)
+allows some non-chords to work together even though they fail alone.
+
+**Guaranteed supply.** Leave out the faces incident to either
+endpoint of m. This costs at most four of at least twelve
+pentagons. Each remaining pentagon has distinct consecutive
+edge colours, so the multiplicities are 2, 2, 1. Its unique
+edge of the third colour is a chord using the other four as
+its return. An edge belongs to at most two pentagons. Thus for
+P remaining pentagons some direction supplies at least P/6
+different chords, in particular at least two. The
+[supply proof](../MettapediaFourColor/LocalPortOddChords.lean)
+works on the new field after any allowed move of m.
+
+**Which subsets work?** Keep m and allow a second distinct
+direction. A [necessary and sufficient test](../MettapediaFourColor/LocalPortOddFinish.lean)
+is a perfect matching containing m whose complement has only
+even components and whose original t-edges are precisely the
+requested openings. The matching is the final second colour
+class. Conversely alternate the remaining colours on its
+complement, taking the first bit of the final field and the
+second bit of the old one in the basis of the two directions.
+The intermediate zeros are exactly the requested ones and m.
+
+[Four physical replays](../../../tools/fourcolor/micromath/embedded/phase_odd_moves.py)
+show the distinction. On the 54-vertex sphere marked 28–34,
+even allowing every first change opening only offered pentagon
+edges gives no finish in a second direction. Allowing all
+chords gives one using 3–4 and 19–26. On the locked four-port
+example we can instead move 1–3 to 39–40 and finish by changing
+direction. These finite checks supply examples. A proof that
+some choice always works remains open. Under failure the
+[residual consequence](../MettapediaFourColor/LocalPortOddGain.lean)
+forces nonzero demand on a component after every such move and
+every joint subset, for every possible second direction.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
