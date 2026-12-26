@@ -28,6 +28,8 @@ ADDITIONS = {
     "MonicAudit.lean": 21,
     "QuarticAudit.lean": 37,
     "EdgeLayerAudit.lean": 47,
+    "CubeVariationAudit.lean": 30,
+    "WeightMinorAudit.lean": 56,
 }
 
 
