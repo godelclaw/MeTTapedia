@@ -3816,6 +3816,82 @@ checks the table with the actual ordered centre colours. The
 open step is to supply an escape from the opposite obstructions
 somewhere on every residual sphere.
 
+### Turning the exchange through a pentagon
+
+Here is a situation where we can break both obstructions. Call a
+change from 0 to 1 *forward*. Take a left-blocked assignment b
+and a right-blocked assignment c. Suppose just one vertex x moves
+forward. Any number may move backwards. Suppose x is a heptagon,
+a neighbour y moves back, and the third face k at either endpoint
+of the shared edge is a pentagon off the six boundary positions.
+
+**Conclusion.** The opening can be filled. We may change just
+x and k in one of the two low-bit assignments, allowing the high
+bit to change throughout the exterior. The proof uses all viable
+assignments. It gives no bound on Kempe switches from a fixed start.
+
+**Count the paths.** The even triple 0,2,4 is connected in b and
+pairwise separated in c. Indeed, the connected odd triple 3,5,1
+in c separates the even positions by the disk cut property.
+The [cut argument](../MettapediaFourColor/LocalPortBendTriples.lean)
+also works with the roles interchanged. Follow the three even
+terminals towards each other in b. Until they reach x the paths
+also exist in c. Hence they must approach x at three different
+unchanged neighbours. The odd triple in c needs three more.
+This [count](../MettapediaFourColor/LocalPortBendCount.lean) rules
+out a pentagon as the only forward change and leaves precisely
+one changing neighbour at the heptagon. For a nearest pair we can
+[discard all remote changes](../MettapediaFourColor/LocalPortBendLocalize.lean)
+by aligning the three incoming components. Thus there were none.
+
+**Turn at the common edge.** Interchanging the roles of the
+assignments and the bits if necessary, take k to have bit 1. Read
+the two actual [face rotations](../MettapediaFourColor/LocalPortBendSupply.lean).
+
+```text
+around x     y   k   s   u   m   o   w
+in b         1   1   0   1   0   1   0
+in c         0   1   0   1   0   1   0
+
+around k     x   y   t   l   s
+in c         1   0   0   1   0
+```
+
+Consecutive unchanged neighbours of x must alternate, since
+a triangle of one bit cannot be two-coloured. The triangle k,y,t
+in b forces t to be zero. In c the sites s,m,w are in separate
+zero components and t reaches w by y. Thus s and t are separate,
+which forces l to be one. In b the sites k,u,o are in separate
+one components, and y reaches k.
+
+[Flip components](../MettapediaFourColor/LocalPortBendSync.lean)
+in c to make the colours at s and t equal, and in b to make those
+at y,u,o equal. Use c on the surviving zeros and b on the surviving
+ones. Give x the old colour of k in b. Give k the other zero colour
+from the one at s and t. These assignments respect every edge,
+including all edges outside the two wheels.
+
+**Why the centres can now be filled.** Relative to c the new
+zero layer gains k and loses vertices. Three separated terminals
+cannot all join through its two zero neighbours. For the other
+triple compare high bits along the three common paths ending at
+k,u,o. The difference is constant along each path. The three
+ends shared one colour in c, since they all saw x in that layer.
+In the aligned b colouring just k differs. Hence just one of the
+three paths carries a different phase to the boundary. The root
+cannot still differ from both leaves. [Neither obstruction survives](../MettapediaFourColor/LocalPortBendEscape.lean),
+so the alternating-boundary criterion supplies a complete lift.
+
+[Bend.gain and Bend.many](../MettapediaFourColor/LocalPortBendNative.lean)
+give strict improvement in the first case and the following
+necessary condition for failure on a residual sphere without
+hexagons. At least 47 directed contacts each admit a nearest
+pair with at least two forward changes, a crossing of size at
+least eight, or a heptagon exchange with no off-boundary pentagon
+at either endpoint. Excluding all these possibilities remains open.
+These contacts may overlap. The classical coverage and certificate
+counts are unchanged.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

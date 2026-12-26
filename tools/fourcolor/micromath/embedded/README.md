@@ -2988,6 +2988,36 @@ with new low bits against every edge of the complete triangulation.
 This measures one pair of witnesses, with no universal bound on
 the size of a repair.
 
+## Turning the exchange through a pentagon
+
+Run `python3 -B phase_layer_bend.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+with a fresh directory. The old high bits at three terminals have
+the root opposite to both leaves. Each terminal receives the XOR of
+its old and new bits along its path. Two paths carry the same phase
+and the exceptional one carries the other phase.
+
+| Exceptional path reaches | Root agrees with |
+| --- | --- |
+| Root | Both leaves |
+| First leaf | First leaf only |
+| Second leaf | Second leaf only |
+
+The three Micromath laws use the actual six terminal bits,
+the three phase differences and the ordinary phase. The challenge
+reader checks the order and meaning of each predicate on all 1,024
+inputs. Exchanging the leaf required in the second row gives four
+counterexamples. The joined proof has 44,596 instructions and
+419,911 bytes (251,832 with single-threaded Zstandard level 3).
+This measures the terminal argument. The geometric supply of the
+paths and the reconstruction theorem are in
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortBendNative.lean).
+
+Run `python3 -B phase_layer_turn.py` for the separate example.
+Starting from the saved 52-vertex graph, both pentagons 1 and 9
+give repairs. The script aligns whole components, checks the
+transported phases, chooses compatible pairs in the new partition
+and checks every edge of the complete dual colouring.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

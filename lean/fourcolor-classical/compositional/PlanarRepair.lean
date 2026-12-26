@@ -37,6 +37,7 @@ import MettapediaFourColor.LocalPortSixSelection
 import MettapediaFourColor.LocalPortSixBoxes
 import MettapediaFourColor.LocalPortChamberNative
 import MettapediaFourColor.LocalPortChamberBlock
+import MettapediaFourColor.LocalPortBendNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -900,6 +901,55 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.Layer.even_ring, ``Port.Dual.Moment.Chamber.Layer.Tight.one,
      ``Port.Dual.Moment.Chamber.Layer.avoids, ``Port.Dual.Moment.Chamber.Layer.even_face,
      ``Port.Dual.Moment.Chamber.Layer.block, ``Port.Dual.Moment.Chamber.Layer.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.Layer.Bend in
+run_cmd do
+  checkRepairRoots "Rerouting a heptagon exchange through a pentagon"
+    [``Port.Dual.Moment.Chamber.Layer.Bend.read,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.root,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.span,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.apart,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.assign,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.arms,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.Swap.rev,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.Corner.colours,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.incoming,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.outgoing,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.gap,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.far,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.align,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.sync,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.phase,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.rim,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.retained,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.assemble,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.two,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.fixed,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.reverse_block,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.escape,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.repair,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.extract,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.preceding,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.pair,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.either,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.supply,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.opening,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.Pivot.three,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.Pivot.bound,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.Pivot.exchange,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.triple,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.equalize,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.localize,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.no_tail,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.restrict,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.gain,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.hard,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.many]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
