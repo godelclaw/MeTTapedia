@@ -11,7 +11,7 @@ On the Petersen graph, consider the cut separating the outer cycle from the inne
 | 5 | 21 | 19,740 |
 | Unrestricted | 21 | 3,477,660 |
 
-The fourth level changes which offers can force 20 rows. The fifth raises the maximum. The price assignment can depend on the offer and stays fixed when the continuation arrives. The count in the last column counts sets once regardless of how many assignments work. Lean proves all the lower bounds, the unrestricted maximum of 21 and the independent repetition rate of 21. The smaller upper bounds and the multiplicities use two exhaustive computations.
+The fourth level changes which offers can force 20 rows. The fifth raises the maximum. The price assignment can depend on the offer and stays fixed when the continuation arrives. The count in the last column counts sets once regardless of how many assignments work. Lean proves every maximum in the table and the independent repetition rate of 21. The multiplicities come from two exhaustive computations.
 
 ## Representatives and private continuations
 
@@ -196,6 +196,19 @@ There are two different rank questions. For the **zero-one matrix**, [PetersenSm
 
 [The table generator](spoke_tables.py) packs colourings, inverse maps and diagonal certificates into natural numbers. [The integral generator](smith.py) updates a matrix, the two transformations and both inverses by elementary operations. Neither generator is trusted by Lean. The checkers read the resulting digits with integer division and remainder and use kernel reduction for the finite equalities.
 
+### How the upper certificates work
+
+[PeelSpectrum](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelSpectrum.lean) gives an equivalence for all sizes and level counts on the full $243\times243$ matrix. For $k>0$ the displayed maximum bounds the number needed on every menu with $k$ allowed prices. There is also one price assignment and a menu of exactly that size from which no row can be deleted.
+
+The proof shares three tests. A menu of size at least 13 must leave a row after one round. The thresholds for two and four rounds are 19 and 21. Three rounds inherit the four-round upper bound. The weighted rank obstruction handles all larger numbers of levels.
+
+1. A nonempty menu which eventually peels has an exposed edge. [Relabelling](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelSymmetry.lean) preserves an upper bound on the number of rounds. [Four generators](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelAlignment.lean) move the exposed column to zero by decreasing a finite distance. A reflection fixing that column leaves two possible owners.
+2. Exactly one of those two owners is present and the other two neighbours of column zero are absent. The 26 other rows are free. [The encoder](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelSpokes.lean) uses 27 bits, including the choice of owner. This reduces $2^{30}$ arbitrary masks to $2^{27}$ tests, with no claim that the tests are orbit representatives.
+3. [The generic checker](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelCertificate.lean) stores a truth table for each row. Each step retains a bit only if the previous bit was set and each incident column has a surviving rival. It suffices to check a subset of the rivals, since this can only undercount survivors. The [packed arithmetic](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelTable.lean) shares the threshold computation across all three tests. Each bit position implements one complete assignment.
+4. [The kernel calculation](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PeelBatches.lean) verifies 32 sections of $2^{22}$ assignments each. It uses ordinary natural-number reduction. The [table generator](peel_tables.py) is reproducibility material. Lean checks the generator actions, rival data and assignment coverage directly against the graph.
+
+### Independent enumerations
+
 [The histogram](peel.csv) records the exact number of rounds for every subset size. A value of $-1$ means a nonempty stopping set remains. For every finite entry the last field gives one subset mask, with bit zero for the first row. [The certificate reader](petersen.py) checks examples directly against the original relation and prints ordered diagonal entries for the four strict increases.
 
 * [Orbit enumeration](peel.cpp) constructs the two cycles separately. Index rotations and reflections paired with colour permutations preserve the two relations and every peeling round. The program checks incidence preservation, scans for least subset masks, weights by orbit size using the stabilizer, and counts 17,916,496 orbits covering $2^{30}$ subsets.
@@ -210,6 +223,7 @@ python3 -B valuations.py
 python3 -B columns.py
 python3 -B changing.py
 python3 -B petersen.py
+python3 -B peel_tables.py
 python3 -B spoke_tables.py
 python3 -B smith.py
 python3 -B smith.py --lean
@@ -226,7 +240,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -240,6 +254,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py PetersenAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py SpokeFitAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py DynamicCoverAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ProfileAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py PeelAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```

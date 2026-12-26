@@ -21,6 +21,7 @@ ADDITIONS = {
     "SpokeFitAudit.lean": 35,
     "DynamicCoverAudit.lean": 71,
     "ProfileAudit.lean": 121,
+    "PeelAudit.lean": 43,
 }
 
 
