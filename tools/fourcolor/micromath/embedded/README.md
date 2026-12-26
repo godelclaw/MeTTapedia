@@ -3174,6 +3174,11 @@ over five checks. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColo
 identifies the closed-walk test with the count on the actual
 sphere and proves reconstruction for arbitrary lengths.
 
+[A Lean linker](history/README.md) reproduces the same 62,906
+instructions from the five input streams. It proves that the
+combined proof preserves earlier claims when later modules
+reuse the same slots. The binary comparison is a program check.
+
 Run `python3 -B phase_junction_spheres.py` for two program checks
 on 94 and 132 vertices. The script tests the geometry, reserve,
 pairwise support, terminating arms and actual joint assignments,
