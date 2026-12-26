@@ -261,6 +261,52 @@ theorem independent_settlement (s : EventPump.Inbox) (first second : Nat) (b : S
       simp [EventPump.settle, EventPump.recover, h, Ne.symm different]
   rw [same]
 
+/-- Each address selects a whole independent account, including its
+history and grants. Two accounts backed by one physical purse must use
+the same address or synchronize before applying this model. -/
+def replaceAt {Key : Type} [DecidableEq Key] (bank : Key → Layers)
+    (k : Key) (value : Layers) : Key → Layers :=
+  fun j => if j = k then value else bank j
+
+def runAt {Key : Type} [DecidableEq Key] (bank : Key → Layers)
+    (k : Key) (work : List Instruction) : Option (Key → Layers) :=
+  (run work (bank k)).map (replaceAt bank k)
+
+/-- Disjoint visits commute with their full histories intact. This is
+also a statement about refusal when either local visit cannot reduce. -/
+theorem disjoint_visits {Key : Type} [DecidableEq Key] (bank : Key → Layers)
+    (a b : Key) (separate : a ≠ b) (xs ys : List Instruction) :
+    (runAt bank a xs).bind (fun s => runAt s b ys) =
+    (runAt bank b ys).bind (fun s => runAt s a xs) := by
+  cases left : run xs (bank a) with
+  | none =>
+    cases right : run ys (bank b) <;> simp [runAt, replaceAt, left, right, separate]
+  | some l =>
+    cases right : run ys (bank b) with
+    | none => simp [runAt, replaceAt, left, right, Ne.symm separate]
+    | some r =>
+      simp only [runAt, left, right, Option.map_some, Option.bind_some]
+      have one : replaceAt bank a l b = bank b := by simp [replaceAt, Ne.symm separate]
+      have two : replaceAt bank b r a = bank a := by simp [replaceAt, separate]
+      rw [one, two, right, left]
+      apply congrArg some
+      funext k
+      by_cases this : k = a
+      · subst k
+        simp [replaceAt, separate]
+      · simp [replaceAt, this]
+
+/-- Disjointness matters. Two observers of one outstanding tool can
+each close it, but a first report fixes which outcome survives. -/
+theorem competing_observations :
+    let s : Layers := {history := [.sent .tool]}
+    let yes := Instruction.report .tool .returned
+    let unsure := Instruction.report .tool .uncertain
+    run [yes] s ≠ run [unsure] s ∧ run [yes, unsure] s = none ∧ run [unsure, yes] s = none := by
+  decide
+
+#print axioms disjoint_visits
+#print axioms competing_observations
 #print axioms step_law
 #print axioms conservation
 #print axioms report_once
