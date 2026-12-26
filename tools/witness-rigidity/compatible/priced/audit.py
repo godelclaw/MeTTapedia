@@ -23,6 +23,8 @@ ADDITIONS = {
     "ProfileAudit.lean": 121,
     "PeelAudit.lean": 43,
     "ColourCutAudit.lean": 67,
+    "LaurentAudit.lean": 58,
+    "RatioClassesAudit.lean": 7,
 }
 
 

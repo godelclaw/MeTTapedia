@@ -138,6 +138,10 @@ In Mathlib the [rank of a matrix over a subsingleton ring is one](https://github
 
 The ternary test case with rows $(1,2,0),(2,1,0)$ has rank **one**. As board-2 observed, the second row is twice the first. Its two singleton classes are valid, as is a single class containing the first two columns. Changing the second row to $(2,2,0)$ gives rank two since the first two columns have determinant $1$ modulo three. [Finite controls](columns.py) check both images on all 27 inputs and the factorization at five small moduli.
 
+## Can one ratio certify a rank drop?
+
+[Laurent monomial matrices](laurent) show why the description of a class matters. For a rank-$r$ matrix with at least $r+1$ projectively distinct columns and all entries coefficient-one monomials, at most $\lfloor(r+1)^2/4\rfloor$ classes suffice when each must supply two nonparallel columns with a constant ratio. At rank three, if the only requirement is that each class have rank at most two, the sharp universal number is three. A pair of opposite leading signs identifies which of two unequal exponents occurs first. This forces the residual rows into at most two projective directions.
+
 ## How much larger can the number of row profiles be?
 
 At a three-colouring cut with $a$ left and $b$ right vertices, each chosen column permits a short local code for the rows meeting it. The representative theorem supplies a cover by at most rank many columns. This bounds the number of distinct nonzero rows by rank times $\min(2^a,3^b)$ over every field.
@@ -244,7 +248,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. The [Laurent](../../LaurentAudit.lean) and [ratio](../../RatioClassesAudit.lean) audits cover another 58 and 7 respectively. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -260,6 +264,8 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py DynamicCoverAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ProfileAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py PeelAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ColourCutAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py LaurentAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py RatioClassesAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```
