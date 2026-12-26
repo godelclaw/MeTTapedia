@@ -14,6 +14,9 @@ from construction.audit import declarations, verify
 ADDITIONS = {
     "PricedAudit.lean": 72,
     "BudgetTransportAudit.lean": 51,
+    "compatible/priced/Bridge.lean": 10,
+    "WitnessValuationAudit.lean": 19,
+    "ColumnPartitionAudit.lean": 12,
 }
 
 

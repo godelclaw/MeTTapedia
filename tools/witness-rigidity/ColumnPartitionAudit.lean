@@ -1,0 +1,14 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.sum_outer
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.shared_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.bilinear_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.decompose
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.class_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.nontrivial_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.prime_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.exact_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.empty_counterexample
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.triple_rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.triple_partition
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.ColumnPartition.tight_triple

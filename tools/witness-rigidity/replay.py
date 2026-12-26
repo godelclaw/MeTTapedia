@@ -60,10 +60,6 @@ def verify(name, body, output):
 
 
 def replay(roots, out):
-    paths = [str(out)] + [str(Path(p).resolve()) for p in os.environ["LEAN_PATH"].split(os.pathsep)
-                          if p and not (Path(p) / "Mettapedia").is_dir()]
-    env = dict(os.environ, LEAN_PATH=os.pathsep.join(paths))
-    shutil.copyfile(PROJECT / "lean-toolchain", out / "lean-toolchain")
     modules = order(roots)
     if set(roots) == {p.stem for p in HERE.glob("*Audit.lean")}:
         base = PROJECT / PREFIX.rstrip(".").replace(".", "/")
@@ -72,6 +68,16 @@ def replay(roots, out):
         if actual != expected:
             raise ValueError(f"Audit coverage mismatch: {sorted(actual ^ expected)}")
         modules["AllAxioms"] = (HERE / "AllAxioms.lean").read_text(encoding="utf-8")
+    replay_modules(roots, out, modules)
+
+
+def replay_modules(roots, out, modules):
+    """Rebuild an ordered mapping of local sources in an isolated project."""
+    paths = [str(out)] + [str(Path(p).resolve()) for p in os.environ["LEAN_PATH"].split(os.pathsep)
+                          if p and not (Path(p) / "Mettapedia").is_dir()]
+    env = dict(os.environ, LEAN_PATH=os.pathsep.join(paths))
+    shutil.copyfile(PROJECT / "lean-toolchain", out / "lean-toolchain")
+    modules = dict(modules)
     modules["CheckedWitnessResults"] = "".join(f"import {root}\n" for root in roots)
     checks = 0
     for name, body in modules.items():

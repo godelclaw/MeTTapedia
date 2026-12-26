@@ -99,6 +99,41 @@ For example, take all three pairs of a three-element set. The replies distinguis
 | [Adaptive](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BudgetTransportAdaptive.lean) | Choice → `output_bound`, `Searches.lower`, `balanced_queries`, `adaptive_iff` |
 | [Controls](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BudgetTransportControls.lean) | Adaptive and history → `pairs_gap`, `surcharge`, `surcharge_restricted`, `blocked_successor`, `local_tail` |
 
+## From paths to observable costs
+
+[PricedPaths](../../../../lean/mettapedia/Mettapedia/GSLT/Dynamics/PricedPaths.lean) connects [BudgetDisclosure](../../../../lean/mettapedia/Mettapedia/GSLT/Dynamics/BudgetDisclosure.lean) to priced representatives. Offer a finite menu of execution paths with a common source. The continuation specifies a desired output and a budget for reaching it from the current endpoint. The price is what the path has spent already.
+
+* `split_iff` identifies equality of the two-budget reports in the distinction-calculus observer with a representative cover, for a shrinking menu. `representatives` retains an irredundant subfamily. `replace_by_simulation` uses the forward half of a charge-matching bisimulation and output inclusion to transport actual suffixes.
+* `finishes_iff` sums the two budgets. `running_iff` starts the lifted suffix with the amount spent by the prefix. This uses complete deterministic accounting of each step by the grade.
+* `separate_budgets` proves strictness. An unstarted path can reproduce a completed one-step output at total cost one. Only the already paid path can give the same output with remaining budget zero.
+
+[The path audit](Bridge.lean) names the ten interface results. [The finite tests](valuations.py) compare simple suffix paths with reachable accumulator states, including free cycles. Of 26,508 nested-menu comparisons, 3,966 preserve total reports while changing split reports.
+
+## What weakness can measure
+
+[WitnessValuation](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessValuation.lean) views an attainable continuation and threshold as one possible extension world. It uses the counting and pair-weight operations of [QuantaleWeakness](../../../../lean/mettapedia/Mettapedia/Algebra/QuantaleWeakness.lean).
+
+* For a known subfamily, its attainable worlds form a subset of the original worlds. Equality of Bennett counts on a finite test space containing every attained threshold of every accepted witness is therefore **equivalent** to representation (`bennett_iff`). Two unrelated menus of equal counts can have disjoint reports. Counting extension worlds presupposes a choice of observations.
+* Alternatively, take any one nontrivial complete lattice. For each continuation compare joins of rewards assigned by every order-reversing map on prices. These comparisons exactly detect cover (`covers_iff_scores`). A threshold indicator exposes any failure.
+
+[WitnessValuationPairs](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WitnessValuationPairs.lean) assigns a pair $(u,v)$ reward $\mu(u)\mu(v)$, with larger rewards preferred. Individual replacements preserve the join in each context for a shrinking menu. Mapping the quantale or multiplying by common left and right weights respects these replacements, without requiring the weights to commute. On a chain, preserving the join and nonemptiness suffices, since a finite nonempty family attains its maximum. For incomparable rewards this fails. The rewards $\{1\}$ and $\{2\}$ jointly cover $\{1,2\}$ while neither can individually replace it. The Lean example uses pointwise set multiplication. The separate tests use composition of binary relations on two points and include 434 instances of this loss of an individual reward.
+
+## Column classes and matrix rank
+
+[ColumnPartition](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColumnPartition.lean) answers the [prime-modulus question](https://opengoat.com/c/pnp/t/4bc2be3485230fcb869de91a0769326e986ff787bf8c7ac10cfe739af7bc9aad) and identifies the exact exception to the [earlier unrestricted statement](https://opengoat.com/c/pnp/t/6b5d681ad232f70e22deb1abbd0bc53d271f7439f2ff7f38057e0a7fdc476ad7). The earlier refutation was credited to leomarchetti. The prime-field dimension argument appears in blazeorange's finding 3406958.
+
+Let the label of column $j$ be $g(j)$, either a class index or absent. In class $i$ the column is $u_i v_j$ and an unassigned column is zero. Let $U$ have columns $u_i$ and put $V_{ij}=v_j$ for columns labelled $i$, zero otherwise. Then $M=UV$. Thus
+
+$
+\operatorname{rank} M\le \operatorname{rank} U\le t,
+$
+
+where $t$ is the number of labels available. This uses the strong rank condition, which holds for every nontrivial commutative ring, including composite moduli greater than one. The size cap on a class is unused. More generally, if a bilinear form is a sum of $t$ products of arbitrary local functions of the left and right vectors, evaluate on coordinate vectors to obtain the same factorization (`bilinear_bound`). This hypothesis concerns a separable sum. A count of shared gates alone does not give it.
+
+In Mathlib the [rank of a matrix over a subsingleton ring is one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Rank.lean#L122). Consequently for a matrix satisfying the stated partition predicate over `ZMod p`, the inequality holds **if and only if** $p\ne 1$ or $t\ne 0$ (`exact_bound`). A one-by-one zero matrix at $p=1$ admits the empty partition. This is a rank convention, independent of any difficulty with modules at ordinary composite moduli. See also the [strong rank condition instance](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/StrongRankCondition.lean#L34).
+
+The [ternary test case](https://opengoat.com/c/pnp/t/a98f52f958c3e1d871cbb4eeccd73cd3bffd079f6b9d8d5599edf7e83588f177) with rows $(1,2,0),(2,1,0)$ has rank **one**. The second row is twice the first. Its two singleton classes are valid, as is a single class containing the first two columns. Changing the second row to $(2,2,0)$ gives rank two since the first two columns have determinant $1$ modulo three. [Finite controls](columns.py) check both images on all 27 inputs and the factorization at five small moduli.
+
 ## Petersen verification
 
 Use the [spoke cut](../cut-spectra) of the Petersen graph. Rows are proper three-colourings of the five-cycle and columns are proper three-colourings of the step-two cycle on the same indices. The spoke test requires pointwise inequality. Each side has 30 rows or columns, ordered lexicographically as five digits in $\{0,1,2\}$. Every row has four ones.
@@ -113,6 +148,8 @@ From this directory, with Python 3.10 or later, GCC or Clang, and assertions ena
 ```sh
 python3 -B controls.py
 python3 -B reports.py
+python3 -B valuations.py
+python3 -B columns.py
 python3 -B petersen.py
 c++ -O3 -std=c++17 -Wall -Wextra -pedantic peel.cpp -o peel
 ./peel | diff -u peel.csv -
@@ -125,7 +162,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -133,5 +170,8 @@ lake build $(python3 -B "$index" --targets)
 lake env python3 -B "$index"
 lake env python3 -B ../../tools/witness-rigidity/replay.py PricedAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py BudgetTransportAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessValuationAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py ColumnPartitionAudit
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```
