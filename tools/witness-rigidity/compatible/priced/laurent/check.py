@@ -95,8 +95,28 @@ def signs():
             assert a[i] * b[j] != a[j] * b[i]
 
 
+def rank_two_controls():
+    # Normalize row zero and column zero to ones by Laurent monomial scaling.
+    cases = 0
+    for a, b, c, d in product(range(-4, 5), repeat=4):
+        rows = [(0, 0, 0), (0, a, b), (0, c, d)]
+        terms = determinant(rows, range(3))
+        singular = len(set(rows)) < 3 or len(set(zip(*rows))) < 3
+        assert (not terms) == singular
+        for characteristic in (2, 3, 5):
+            assert all(v % characteristic == 0 for _, v in terms) == singular
+        cases += singular
+    assert cases == 409
+    print("Normalized triples in four characteristics, singular", cases)
+
+    border = [(0, 0, 0, 0), (0, 0, 1, 1), (0, 1, 0, 1), (0, 1, 1, 0)]
+    assert determinant(border, range(4)) == ((0, -2), (1, 6), (2, -6), (3, 2))
+    assert determinant(border[:3], range(3)) == ((0, -1), (1, 2), (2, -1))
+
+
 if __name__ == "__main__":
     five = [(0, 3, 1, 4), (0, 1, 3, 4), (0, 2, 4, 8), (0, 4, 2, 8), (0, 3, 2, 6)]
     assert sharp(five) == 40
     sharp([(0, *p) for p in permutations(range(3))])
     signs()
+    rank_two_controls()

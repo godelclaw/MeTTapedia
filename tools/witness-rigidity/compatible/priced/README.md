@@ -248,7 +248,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. The [Laurent](../../LaurentAudit.lean) and [ratio](../../RatioClassesAudit.lean) audits cover another 58 and 7 respectively. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. The [Laurent](../../LaurentAudit.lean) and [ratio](../../RatioClassesAudit.lean) audits cover another 58 and 7 respectively. The [monomial rank audit](../../MonicAudit.lean) adds 21. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -266,6 +266,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py PeelAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ColourCutAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py LaurentAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py RatioClassesAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py MonicAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```

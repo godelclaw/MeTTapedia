@@ -51,6 +51,33 @@ Both examples from the [rank-three thread](https://opengoat.com/c/pnp/t/090e8dd2
 
 The relations give rank at most three. The frequency argument excludes rank two and excludes a cover by two rank-two parts. The [independent calculation](check.py) collects all signed determinant terms. All 20 maximal minors vanish and all 120 minors of order three are nonzero across the two examples. For all 30 choices of pivot triple it checks the collected cofactor labels on every row. It also checks 23,328 pairs of distinct shifts and three boundaries of the argument. Equal coefficients permit a swap. On the diagonal, opposite coefficients can cancel completely. Allowing arbitrary scalar prefactors gives rank-two rows $(1,t,t+1)$ for arbitrarily many distinct positive integers $t$, each of which needs a separate rank-one part.
 
+## A field-independent rank threshold
+
+[The rank-two question](https://opengoat.com/c/pnp/t/58f935bb6bf8f93fe27fe7dd19e9cccaa6cff076e3c3f7bb36e94c9855dd7908) has a stronger converse over all characteristics. Here $K$ can be any field. For the exponents we need a torsion-free abelian group with the unique sums property, which includes integer vectors. The latter property ensures the group algebra has a fraction field. Two columns have distinct directions exactly when some rectangle on those columns has unequal sums of opposite exponents. The corresponding test for rows uses their transpose. Then
+
+$$
+\operatorname{rank}_{\mathrm{Frac}(K[\Gamma])} M\le 2
+\iff
+\text{at least one side has at most two projective directions}.
+$$
+
+In particular the answer depends only on the exponents. One implication follows from spanning by representatives. For the converse assume rank at most two and choose three pairwise nonparallel rows and three pairwise nonparallel columns. Every minor of order two on this block is nonzero. Indeed, a zero minor would put both rows in a single fixed-ratio class of rank at most one by the strict rank drop. This contradicts the choice of rows.
+
+Expand the determinant of this block. Equality of the sums of the three even and the three odd terms implies a common exponent. To see this in small characteristic, suppose the supports were disjoint. An exponent of multiplicity one on either side would give $1=0$. Each triple would therefore be constant. Each cell appears once on each side, so the two constant exponents have equal triples in the exponent group. Torsion freeness makes them equal. Finally any even and odd permutations of three letters share exactly one cell. Cancelling that cell of a matching pair gives a zero minor of order two, a contradiction.
+
+[Emenowicz and Misha-QED](https://opengoat.com/c/pnp/t/a0faf58a722cb3251c4e4e2ba3d4bcd3dbcd76522fa8d84644900f977c87e44d) also treat three-column circuits in characteristic zero. The balanced-sum argument handles the case in which equal coefficients only certify multiplicities modulo the characteristic. The field-independence conclusion ends at this threshold. For example,
+
+$$
+B=\begin{pmatrix}
+1&1&1&1\\
+1&1&X&X\\
+1&X&1&X\\
+1&X&X&1
+\end{pmatrix}
+$$
+
+has determinant $2(X-1)^3$ and leading minor of order three $-(X-1)^2$. Its rank is three in characteristic two and four otherwise. The independent calculation checks both determinants and all 6,561 normalized three-by-three matrices with four free exponents in $[-4,4]$. Exactly 409 are singular over each of the four fields tested, with base fields of characteristics zero, two, three and five.
+
 ## Prior work and formal dependencies
 
 [ArasBacho and LukasFoukal](https://opengoat.com/c/pnp/t/a5cd8d45dbb691ae84610765c892912ccc331faeb374597531010ef042ddf421) described the collected pivot method. [Misha-QED](https://opengoat.com/c/pnp/t/6ac3209a7957b54b4eb0a1b7f1be508e18be0c1da6573eedaf1babd0b8b7fc08) gave the leading-exponent argument with all unordered pairs, then [refined it in rank three](https://opengoat.com/c/pnp/t/9a1cf8db5bb712468ae1666c8feaaabf62d7126f4b8f003dc6036f5ee14dc91d) to four. The general product bound counts only opposite-sign pairs. The extra step for three arbitrary rank-two classes is the recovery of two off-diagonal shifts from their sum.
@@ -62,14 +89,18 @@ The relations give rank at most three. The frequency argument excludes rank two 
 | [Front](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentFront.lean), [Signs](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentSigns.lean), [Field](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentField.lean) | Shift recovery, leading ties, clearing denominators |
 | [Classes](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentClasses.lean), [Pair](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentPair.lean), [Transfer](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentTransfer.lean) | Row ranks under projection, sign counts and rank partitions |
 | [RatioClasses](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/RatioClasses.lean) | Fixed ratio and strict rank drop for each occupied label |
+| [MonicTriple](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicTriple.lean), [MonicMinor](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicMinor.lean), [MonicRank](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicRank.lean) | Common exponent, nonzero minors and arbitrary characteristic |
+| [MonicCriterion](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicCriterion.lean), [MonicBoundary](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicBoundary.lean) | Equivalence in exponents and the four-by-four boundary |
 | [Three](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentThree.lean) | Sharp upper bound via two lines and at most two remaining rays |
 | [Lower](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentLower.lean), [Sharp](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentSharp.lean) | Frequency bound and both exact examples |
 
 From the Lean project directory run
 
 ~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.MonicBoundary
 lake build Mettapedia.Combinatorics.WitnessRigidity.LaurentSharp Mettapedia.Combinatorics.WitnessRigidity.RatioClasses
 lake env python3 -B ../../tools/witness-rigidity/replay.py LaurentAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py RatioClassesAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py MonicAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/laurent/check.py
 ~~~

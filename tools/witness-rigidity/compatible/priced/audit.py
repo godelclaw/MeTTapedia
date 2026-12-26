@@ -25,6 +25,7 @@ ADDITIONS = {
     "ColourCutAudit.lean": 67,
     "LaurentAudit.lean": 58,
     "RatioClassesAudit.lean": 7,
+    "MonicAudit.lean": 21,
 }
 
 
