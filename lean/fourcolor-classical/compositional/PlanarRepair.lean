@@ -31,6 +31,7 @@ import MettapediaFourColor.LocalPortRegionJoinCircuits
 import MettapediaFourColor.LocalPortBarrierSupply
 import MettapediaFourColor.LocalPortBridgeSupply
 import MettapediaFourColor.LocalPortBarrierContacts
+import MettapediaFourColor.LocalPortBridgeExample
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -768,6 +769,20 @@ run_cmd do
      ``Barrier.Remote.transfer, ``Barrier.criterion, ``Barrier.choices_of,
      ``Barrier.Marked.choices, ``Barrier.Joined.choices, ``Barrier.Choices.gain,
      ``Barrier.at_contact, ``Barrier.geometry, ``Barrier.alternative]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase.Region.Splice.Bridge in
+run_cmd do
+  checkRepairRoots "Exact exchange distance from repeated exterior blocks"
+    [``second_exit, ``pair_gate, ``Column.forced, ``Double.separates, ``one_step, ``at_most_two,
+     ``Walk.budget, ``Track.cross, ``Track.chain, ``Track.valid, ``Track.initial, ``Track.interior,
+     ``Track.odd, ``Track.lower, ``Track.disjoint, ``Track.close, ``Track.finishes,
+     ``Track.inside, ``Track.connected, ``Track.change, ``Track.route, ``Track.distance,
+     ``Track.colour, ``Track.improve, ``Track.Example.exact_steps]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

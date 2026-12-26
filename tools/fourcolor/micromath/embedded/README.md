@@ -2813,6 +2813,38 @@ construction, colours every edge and checks all three colours at
 every vertex. Geometry and these examples are outside the Boolean
 challenge. A matching exchange need not be a Kempe move.
 
+## A two-column obstruction and one repeated repair
+
+The [strip theorem](../../../lean/fourcolor-classical/compositional/README.md#an-exact-distance-from-a-bad-start)
+gives an exact minimum for a specified starting matching and any
+number of blocks. Run `python3 -B phase_block.py` with NetworkX.
+The program constructs the dual directly from shared sides of triangles,
+checks the strip and cap adjacencies, reads the three local matchings
+from Lean and verifies each exchange and both final edge colourings.
+For one, two and five blocks the graphs have 44, 80 and 188 vertices.
+A separate 52-vertex example has 657 exterior matchings, including
+314 successful choices. From the specified start all 34 single
+changes fail. Two changes suffice.
+
+Run `python3 -B phase_block_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+with a fresh directory. On each column take five bits for the
+incoming edges at P, A and Q, the outgoing P edge and the internal
+A-B edge. Passage requires at least two edges at each of two cuts.
+One cut precedes the column. The second includes its matched P-A
+pair on the near side. At P and A the two possible new edges are
+mutually exclusive. These conditions force the incoming Q edge.
+Adjacent columns share a Q vertex which cannot take both required
+edges. This implication even allows independent readings of the P
+edge at the common seam. The readback checks every assignment of
+the ten bits against these conditions. Omitting uniqueness at Q
+admits four spurious assignments and the altered target is rejected.
+
+Both checkers accept the local proof of 12,618 instructions,
+117,997 raw bytes and 78,972 Zstd bytes. The median of five checks
+was 1.52 ms. The geometric cut hypotheses, induction over moves
+and the distance theorem are on the Lean side. These sizes concern
+only the local implications, with no change to the full proof count.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

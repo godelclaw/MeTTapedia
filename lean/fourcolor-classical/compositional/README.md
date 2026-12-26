@@ -3338,6 +3338,92 @@ way. A failure at a fixed matching cannot settle this. In
 [four explicit examples](../../../tools/fourcolor/micromath/embedded/phase_opposite.py)
 a single exterior alternating cycle changes the answer.
 
+### An exact distance from a bad start
+
+A matching can be easy to **choose** and expensive to **reach**.
+Keep one octagon fixed. A state is a perfect matching of the graph
+outside it. In one move the changed edges form a single alternating
+circuit of arbitrary length. A finish extends the final
+state to a perfect matching of the whole graph with a second, disjoint
+perfect matching. In a cubic graph this colours all edges.
+
+**Theorem.** For every positive n there is a graph on 36n + 8
+vertices and a starting exterior matching whose minimum distance to
+a finish is exactly n. Both boundary choices work after n moves.
+The lower bound allows arbitrary intermediate exterior matchings,
+including moves which undo earlier ones. It also allows **any** full
+extension at the end. The bound concerns this prescribed
+start and a fixed hole. Choosing a good start directly costs zero
+moves. General Kempe moves are a different operation.
+
+**Drawing the family.** Take two rings of length r = 9n + 2, with
+vertices uᵢ and vᵢ, and a distinct pole at each end. Cap each ring
+by joining it to its pole. Triangulate the band with triangles
+Aᵢ = (uᵢ,uᵢ₊₁,vᵢ) and Bᵢ = (uᵢ,vᵢ₋₁,vᵢ), reading indices modulo r.
+Write Pᵢ for the upper cap triangle on uᵢ,uᵢ₊₁, and Qᵢ for the lower
+one on vᵢ₋₁,vᵢ. Across each shared side join its two triangles.
+The pentagons around u₀ and v₀ have outside octagon
+
+```
+A₀  P₀  Pᵣ₋₁  Aᵣ₋₁  B₀  Q₀  Q₁  B₁
+```
+
+with central edge A₀B₀. Reading the remaining triangles gives
+9n columns (Pᵢ,Aᵢ,Bᵢ₊₁,Qᵢ₊₁), i = 1 through 9n. Each column
+is a path P-A-B-Q. Across a seam the three edges are P-P, B-A
+and Q-Q. The first column attaches to octagon positions 1, 7, 6
+at P, A, Q and the last to 2, 3, 5 at P, B, Q, numbering from zero.
+
+**A good choice by inspection.** Divide the strip into blocks of
+nine columns. In each block number vertices from 0 to 35 down
+successive columns. Three circuits partition its vertices.
+
+```
+ 0  1  2  3  7  6  5  4
+ 8 12 13 14 17 16 20 24 25 26 27 23 22 21 18 19 15 11 10  9
+28 29 30 31 35 34 33 32
+```
+
+Take consecutive pairs in each row. Shifting each row by one gives
+a disjoint second matching. Do the same on the octagon. Give all
+remaining edges the third colour. To obtain the difficult start
+exchange the first matching on the circuit 8 9 10 13 14 17 16 12 in
+every block. Reversing this once per block gives the upper bound.
+
+**Why n moves are necessary.** The start leaves the pentagon
+16 17 18 21 20 untouched by the matching. Its five vertices have
+partners outside the pentagon. If these partners persist, a disjoint
+second matching must pair all five vertices among themselves.
+
+Now look at two consecutive columns matched vertically by P-A and
+B-Q. A change crossing the cut just before one column has to enter
+at least twice. The old matching closes the entire prefix and the
+new one cannot leave just one prefix vertex unpaired inside.
+Entry is possible at P, A and Q. If the change misses Q it must
+enter at P and A. Those two are old partners, so the prefix enlarged
+by that pair is closed under both matchings. The change cannot
+continue. Thus passage requires the Q-Q edge. Two consecutive columns
+would require the shared Q to take two different new partners.
+
+Count two overlapping zones per block. One consists of the five
+central columns and the two on their left, the other of the same
+centre and the two on their right. Each intact zone has its own
+pair of vertical columns. A connected change cannot disturb three
+intact zones because the middle pair would separate the other two.
+The intact boundary of a zone can be lost even if its centre stays
+unchanged. Counting both zones handles that possibility. To finish,
+all 2n zones must differ from the start. At most two are lost per move.
+
+Lean proves the [arbitrary-length lower bound](../MettapediaFourColor/LocalPortBridgeObstruction.lean),
+[explicit route](../MettapediaFourColor/LocalPortBridgeRoute.lean),
+[distance and colouring consumer](../MettapediaFourColor/LocalPortBridgeDistance.lean)
+and [unconditional distance for the explicit adjacency](../MettapediaFourColor/LocalPortBridgeExample.lean).
+The spherical identification above is a hand argument. The
+[graph replay](../../../tools/fourcolor/micromath/embedded/phase_block.py)
+checks three instances against the triangle construction. Micromath
+checks the local crossing rule. The existence of a suitable layout
+or an alternative operation in **every** residual map remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
