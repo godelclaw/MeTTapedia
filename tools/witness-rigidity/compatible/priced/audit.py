@@ -17,6 +17,7 @@ ADDITIONS = {
     "compatible/priced/Bridge.lean": 10,
     "WitnessValuationAudit.lean": 19,
     "ColumnPartitionAudit.lean": 12,
+    "PetersenAudit.lean": 40,
 }
 
 

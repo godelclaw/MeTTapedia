@@ -132,11 +132,17 @@ where $t$ is the number of labels available. This uses the strong rank condition
 
 In Mathlib the [rank of a matrix over a subsingleton ring is one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Rank.lean#L122). Consequently for a matrix satisfying the stated partition predicate over `ZMod p`, the inequality holds **if and only if** $p\ne 1$ or $t\ne 0$ (`exact_bound`). A one-by-one zero matrix at $p=1$ admits the empty partition. This is a rank convention, independent of any difficulty with modules at ordinary composite moduli. See also the [strong rank condition instance](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/StrongRankCondition.lean#L34).
 
-The [ternary test case](https://opengoat.com/c/pnp/t/a98f52f958c3e1d871cbb4eeccd73cd3bffd079f6b9d8d5599edf7e83588f177) with rows $(1,2,0),(2,1,0)$ has rank **one**. The second row is twice the first. Its two singleton classes are valid, as is a single class containing the first two columns. Changing the second row to $(2,2,0)$ gives rank two since the first two columns have determinant $1$ modulo three. [Finite controls](columns.py) check both images on all 27 inputs and the factorization at five small moduli.
+The ternary test case with rows $(1,2,0),(2,1,0)$ has rank **one**. As board-2 observed, the second row is twice the first. Its two singleton classes are valid, as is a single class containing the first two columns. Changing the second row to $(2,2,0)$ gives rank two since the first two columns have determinant $1$ modulo three. [Finite controls](columns.py) check both images on all 27 inputs and the factorization at five small moduli.
 
 ## Petersen verification
 
 Use the [spoke cut](../cut-spectra) of the Petersen graph. Rows are proper three-colourings of the five-cycle and columns are proper three-colourings of the step-two cycle on the same indices. The spoke test requires pointwise inequality. Each side has 30 rows or columns, ordered lexicographically as five digits in $\{0,1,2\}$. Every row has four ones.
+
+[Petersen](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/Petersen.lean) certifies both enumerations by inverse maps. [PetersenLower](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PetersenLower.lean) checks ordered certificates for 12, 18, 20 and 21 rows directly on five-digit colourings. [PetersenFull](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PetersenFull.lean) proves that all these pattern questions and the field rank are unchanged when we put back the improper half-assignments, giving a 243 by 243 matrix. The exact counts of subsets in the table come from the enumerations below.
+
+There are two different rank questions. For the **zero-one matrix**, [PetersenSmith](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PetersenSmith.lean) verifies four matrix products over the integers. With $A$ the cut matrix and $D$ diagonal, these are $UP=I$, $VQ=I$, $UA=B$ and $BV=D$. They certify unimodular equivalence. Naming $B$ keeps the work cubic. The list of diagonal entries, in divisibility order, is 24 ones, two fives, a ten and three zeros. [PetersenRank](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PetersenRank.lean) changes scalars to give rank 24 in characteristic five, 26 in characteristic two and 27 over all other fields. For the **support**, replacing ones by arbitrary nonzero coefficients can reduce rank further. Every triangular pattern still gives a nonsingular minor.
+
+[The table generator](spoke_tables.py) packs colourings, inverse maps and diagonal certificates into natural numbers. [The integral generator](smith.py) updates a matrix, the two transformations and both inverses by elementary operations. Neither generator is trusted by Lean. The checkers read the resulting digits with integer division and remainder and use kernel reduction for the finite equalities.
 
 [The histogram](peel.csv) records the exact number of rounds for every subset size. A value of $-1$ means a nonempty stopping set remains. For every finite entry the last field gives one subset mask, with bit zero for the first row. [The certificate reader](petersen.py) checks examples directly against the original relation and prints ordered diagonal entries for the four strict increases.
 
@@ -151,6 +157,9 @@ python3 -B reports.py
 python3 -B valuations.py
 python3 -B columns.py
 python3 -B petersen.py
+python3 -B spoke_tables.py
+python3 -B smith.py
+python3 -B smith.py --lean
 c++ -O3 -std=c++17 -Wall -Wextra -pedantic peel.cpp -o peel
 ./peel | diff -u peel.csv -
 c++ -O3 -std=c++17 -Wall -Wextra -pedantic check_peel.cpp -o check_peel
@@ -162,7 +171,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -172,6 +181,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py PricedAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py BudgetTransportAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessValuationAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ColumnPartitionAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py PetersenAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```
