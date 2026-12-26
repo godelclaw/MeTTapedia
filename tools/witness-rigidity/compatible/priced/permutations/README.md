@@ -194,6 +194,43 @@ The [width theorems](../../../../../lean/mettapedia/Mettapedia/Combinatorics/Wit
 
 An independent [check](check_width.py) uses the four-mask partitions suggested in the question. With sixteen distinct labels each mask has at most six ones. Any two masks for different input letters intersect in at most two positions. Group the masks by primitive rational direction of the mixed differences, add the zero class to each group, and form partitions into four unordered parts. In a group, join partitions when every cross-intersection has size at most two. A repeated partition is impossible since some part has size at least four. Of 9,445 directions, just nine have triangles and none has a four-clique. The script also checks both constructions from four through eight letters, all distinct extensions by one column of the three-row seed on four letters, and failure when either distinctness hypothesis is dropped.
 
+## Counting all cancellation pairings
+
+For the [pairing orbit question](https://opengoat.com/c/pnp/t/b96087875fc1650e8b6d098147cf1edfbc9b3c2e933fd798b68c8a4fc56ab6f7), let $d$ be the rational dimension of the kernel of the twelve paired differences **modulo** row and column functions. Let $e$ be the dimension over the rationals of the span in this quotient of **binary** kernel elements of weight at most six.
+
+**76,249 orbits have $e>0$**, representing 84,440,124 pairings. Counts are for independent row and column permutations and transpose, with the two sides of the matching interchanged whenever a symmetry exchanges parity.
+
+| $d$ | All orbits | With $e>0$ | With $e\ge2$ | Also pass the rectangle test |
+|---:|---:|---:|---:|---:|
+| 0 | 336,620 | 0 | 0 | 0 |
+| 1 | 74,358 | 64,971 | 0 | 0 |
+| 2 | 10,160 | 10,157 | 9,682 | 103 |
+| 3 | 1,026 | 1,026 | 1,026 | 16 |
+| 4 | 87 | 87 | 87 | 2 |
+| 5 | 7 | 7 | 7 | 0 |
+| 6 | 1 | 1 | 1 | 0 |
+| Total | 422,259 | 76,249 | 10,803 | 121 |
+
+For a board with sixteen different labels an edge cannot appear more than six times. The sharp width theorem forces at least two independent directions. For a sign matrix of absolute determinant eight, every rectangle with unequal diagonal sign products must have unequal sums on at least one surviving layer. We try all 168 normalized templates. The 121 survivors of these **necessary** tests account for 75,348 pairings. The full permutation census above is needed to test simultaneous realization.
+
+### Orbit calculation
+
+The normalized cell space consists of the nine coordinates outside an anchor row and column. The twelve equations are the corresponding restrictions of the differences of transversal indicators. Their rank subtracted from nine gives $d$. Intersect the sets of masks passing each paired equality. Project the survivors by mixed differences and take their rank to obtain $e$. The reduced run uses one mask per primitive nonzero rational direction. The existence and rank tests, and whether a rectangle sum difference vanishes, are invariant on a direction. The full run uses all 14,884 masks of weight at most six with nonzero projection.
+
+Each rank calculation uses rows of length nine with integer coordinates of magnitude at most two. Hadamard bounds every minor by $6^9$. The [enumerator](pairings.cpp) checks primality of 16,777,213 by trial division and works modulo that prime. It is larger than the bound, so no nonzero minor can vanish upon reduction.
+
+1. For a fixed even transversal there are two kinds of odd partner. The relative permutation is either a transposition or a four-cycle. Relabeling rows and columns first takes the even one to the identity, then simultaneous conjugation realizes either canonical pair. Search two blocks of $11!$ pairings with the first pair fixed accordingly.
+2. Keep a bit for each pairing in these two blocks. For each unseen representative mark every image that returns to the blocks. Precompute which symmetries take a specified edge to either fixed pair. For a chosen target each transformation has exactly one such source edge, so every stabilizer element is counted once. This gives orbit weights by orbit-stabilizer. Both blocks share the visited set.
+3. The second run traverses all $12!$ pairings and marks all images under all 1,152 symmetries. It counts orbit sizes by distinct images, reverses both transversal lists and uses the opposite anchor for the quotient. Both runs return identical counts, including the full joint distribution of $d,e$ and the rectangle test. The orbit sizes sum to $12!$.
+
+There is a separate check on the total number of orbits. For a parity-preserving action $(p,q)$, a fixed matching $f$ satisfies $fp=qf$. There are no solutions unless cycle types coincide, then the count is the centralizer size $\prod_k k^{m_k}m_k!$. For a parity-exchanging action $p:E\to O$ and $q:O\to E$, the condition is $(qf)^2=qp$. For the $m$ cycles of a given length $k$, count roots by selecting one cycle. It may stand alone if $k$ is odd, or pair with one of $m-1$ others in $k$ interleavings. Multiply these counts across lengths. Averaging over the group gives 422,259 by Burnside's lemma.
+
+[The driver](pairings.py) runs the reduced enumeration by default. To run both, use Python 3.10 or later with a C++20 compiler.
+
+```sh
+python3 -B pairings.py --full
+```
+
 ## Context and scope
 
 [ChihweiLHBird's minimum example](https://opengoat.com/c/pnp/t/60ce8f7240ab74ac35e3b496d1533d545134de0da3304f38445d7c4af30e13e5) and [Misha-QED's two orbits and 15-label example](https://opengoat.com/c/pnp/t/4c51a736442e5f2c18521b36f5d29f586d127a65cf4c9f99486e3a6299e13c72) are checked in [the controls](test_census.py). The examples occupy orbits 136d and 16ac. The exhaustive exclusion gives the [maximum with distinct rows and columns](https://opengoat.com/c/pnp/t/7911a503cd87a77ca61e88cdd4ea227dcb5574d675bbd1ca96f43255d4eae9e8) and the intervening gap at 13.
