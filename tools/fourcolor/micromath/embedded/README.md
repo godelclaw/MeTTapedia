@@ -2845,6 +2845,34 @@ was 1.52 ms. The geometric cut hypotheses, induction over moves
 and the distance theorem are on the Lean side. These sizes concern
 only the local implications, with no change to the full proof count.
 
+## A consecutive pair among six ports
+
+Run `python3 -B phase_window_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+with a fresh directory. In the case where T cannot be matched alone,
+write a bit for each allowed pair of tips. Under the contrary
+assumption that none of the five consecutive pairs is allowed, ten
+bits remain. For an allowed i,j and a disjoint pair at i+1, the
+exchange law must give i+1,j since i,i+1 is absent. Micromath
+checks that this implies advancement whenever i+1 has a partner,
+then that advancement contradicts all six positions having partners.
+Readback compares each field with the pair definition on all 1,024
+tables. Omitting the advance condition allows 580 tables.
+The false target and broken join are rejected.
+
+Both checkers accept 26,218 instructions, 246,700 raw bytes and
+173,177 Zstd bytes, with a median stock check of 2.12 ms over five
+runs. These costs concern the two Boolean implications. Lean proves
+the matching exchange by changing a whole alternating path, supplies
+the pairs by contraction and proves the full boundary construction.
+
+Run `python3 -B phase_window.py` with NetworkX. On a dodecahedral
+octagon no two of the four exterior matchings are disjoint, yet all
+five consecutive pairs work. On the 30-vertex example the first
+consecutive pair admits both success and failure. For the second,
+the two exterior choices leave remote odd circuits of length nine
+and twenty-one respectively. The script checks the actual matching,
+connection along the rim and every edge colour on success.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

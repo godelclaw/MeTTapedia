@@ -3424,6 +3424,103 @@ checks three instances against the triangle construction. Micromath
 checks the local crossing rule. The existence of a suitable layout
 or an alternative operation in **every** residual map remains open.
 
+### One circuit through the entire boundary
+
+Choose a facial hexagon. If there are no hexagons, choose two
+pentagons sharing an edge and take their outer octagon. Such a choice
+always exists by the short-face count. For **every** permitted choice
+there is a perfect matching whose complement has all the chosen
+vertices on a single circuit. The circuit can leave the boundary.
+This holds for the cubic spheres of `ResidualGain` with internal
+six-connectivity, `Geometry` and at least twenty vertices. It needs
+neither a colouring nor even a starting pair of matchings.
+
+Here is the argument for
+[`window` and `Window.supply`](../MettapediaFourColor/LocalPortBarrierWindow.lean).
+Write W for the rim. It has six edges going out, called spokes. Indeed
+both shores have at least six vertices, so at least six edges cross,
+and the visible rim edges and possible chord leave room for just six.
+The six outside tips are distinct. Adding a repeated tip to W would
+give a cut of at most five edges with both shores still large.
+
+**Choose partners.** Set T aside by removing W and all six tips
+from the vertex set. For each tip z, contract W and the five *other*
+tips into one vertex. This contracts an odd set P. The resulting
+even graph has a perfect matching, by the cut argument below.
+Restore the one matching edge at the contracted vertex. If that
+edge runs from W to z, the rest matches T. Otherwise the lifted
+matching matches T together with z and one other tip, leaving the
+rest of P unused. This includes the case of an edge between tips.
+
+**Use exchange.** Suppose T alone cannot be matched. Call a pair
+allowed if it can be matched together with T. Every tip belongs to
+some allowed pair. Put the tips in a line, following the hexagon,
+or in the order a,b,c,f,e,d for octagon x,a,b,c,y,d,e,f with chord xy.
+Some consecutive pair must be allowed. Start with a pair i,j at
+the left end and assume i+1 < j. Take a pair at i+1. If this gives
+i or j we are done or can advance. Otherwise superpose the two
+matchings. A path from i+1 ends at i or j, since a path to its own
+partner would allow removal of that pair and match T alone. Exchange
+along a whole path to obtain a pair joining i+1 to i or j. Repeating
+towards j proves the claim. [The line argument](../MettapediaFourColor/LocalPortBarrierLine.lean)
+works for any finite length.
+
+**Close the rim.** If T is matched, add all spokes and the chord
+when present. Otherwise take the matching for the consecutive pair,
+the four unused spokes, the rim edge between the two bases and the
+chord when present. The exception is c,f on the octagon. Use cy and
+fx in place of that rim edge and chord. The complementary path then
+runs c,b,a,x,y,d,e,f. In all cases a connected part of the complementary
+two-factor visits W. [The finite checks](../MettapediaFourColor/LocalPortBarrierPlans.lean)
+just list the mates and distances to a root for these two rims.
+
+**Why contraction works.** Write d(U) for the number of edges leaving
+U. Each added tip increases the cut by at most one, so d(P) ≤ 11.
+If Tutte's condition fails, deleting s vertices leaves at least s+2
+odd components by parity. If the contracted vertex survives, at least
+s+1 components miss it. Each needs at least three exits to the s
+vertices, an impossibility. Thus the deleted set consists of the
+contracted vertex and, renaming the count, s ordinary vertices.
+The remaining components number at least s+3. Their exits total
+at most 3s+11. Each has at least three exits, hence at most five,
+so each has at most five vertices by internal six-connectivity.
+
+In each component C choose B inside it with
+`3|C| + 9 ≤ 2d(B) + 2d(C)`. Through size three take the whole
+component. For sizes four and five take a vertex with an exit
+and respectively one or two of its non-neighbours in C. The cut
+of B has size at least six or seven respectively, and d(C) ≥ 5.
+Summing, with U the union of the chosen sets, gives
+
+```
+3|V| + 27 ≤ 2d(U) + 3|P| + 2d(P).
+```
+
+Choose A in W avoiding the base of z. There are no edges between A
+and U. Cut the graph into A ∪ U and its complement. The number of
+directed edges staying on one side is at most
+`3|P| + 2d(P) − 27 − 2d(A)`. Each pentagonal face needs at least
+one such dart. Euler gives at least twelve. On a hexagon take three
+alternate vertices avoiding the base, giving d(A) = 9 and an upper
+bound of ten. On the octagon number the vertices 0 through 7 from x.
+For the six possible omitted tips in line order the sets of indices
+02357, 1357, 12467, 02356, 1357, 13467 give d(A) ≥ 11, hence an
+upper bound of twelve. A face longer than six forces at least
+thirteen pentagons. Otherwise all faces are pentagons. The third
+faces at x and y then join the tips at a,f and at c,d respectively.
+One of those edges survives among the five included tips, lowering
+d(P) to at most nine. This too gives a contradiction.
+
+**What remains.** For a matching obtained here the only possible
+obstruction is an odd circuit disjoint from W. If all such circuits
+are even, the circuit through W is even as well, since the total order
+is even. Alternating the other two colours gives a complete Tait
+colouring. [`Around.clear`, `Around.gain` and `remote_alternative`](../MettapediaFourColor/LocalPortBarrierWindow.lean)
+give the exact test and the improvement for any narrow state.
+The proof guarantees the common circuit. It does not yet select
+a matching with all the remote circuits even. The same hexagon
+can admit both outcomes.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

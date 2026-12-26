@@ -3,10 +3,10 @@ import MettapediaFourColor.LocalPortBarrierScore
 /-!
 # A large cut from a matching barrier
 
-Remove at least six vertices with at most eight exits. A Tutte barrier of
-size s leaves at least s + 2 components. They have at most 3s + 8
-exits in total. The excess over three per component is at most two,
-so the component bound applies everywhere at once.
+A barrier leaving k extra components has a budget of 3k + 2 exits
+from the removed region. This leaves an excess of at most two over
+three exits per component. Use k = 2 for perfect matchings and k = 3
+for an odd region that can use one boundary edge.
 -/
 namespace FourColor.Augment.Local.Port.Dual.Moment.Phase.Region.Splice.Barrier
 open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
@@ -20,14 +20,14 @@ variable {V : Type} [Fintype V] [DecidableEq V] {K : SimpleGraph V} [DecidableRe
   {A B C S W : Finset V} {x y z : V} {w : Fin 6 ↪ V} (g : Geometry K)
 
 include g in
-theorem barrier_bound (internal : CubicDualInternallySixConnected K)
-    (large : 6 ≤ W.card) (width : cost K W ≤ 8)
+theorem barrier_surplus {k : ℕ} (internal : CubicDualInternallySixConnected K)
+    (large : 6 ≤ W.card) (width : cost K W ≤ 3 * k + 2)
     {I : Type} [Fintype I] {f : I → Finset V}
-    (many : S.card + 2 ≤ Fintype.card I)
+    (many : S.card + k ≤ Fintype.card I)
     (all : Finset.univ.biUnion f = (W ∪ S)ᶜ)
     (ne : ∀ i, (f i).Nonempty)
     (sep : ∀ i j, i ≠ j → Apart K (f i) (f j)) :
-    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 18 ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 9 * k ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
   have cap : cost K (W ∪ S)ᶜ ≤ cost K W + 3 * S.card := by
     rw [flip]
     exact (add_le K W S).trans (Nat.add_le_add_left (upper g S) _)
@@ -50,6 +50,17 @@ theorem barrier_bound (internal : CubicDualInternallySixConnected K)
   rw [Finset.card_compl] at score
   have := Finset.card_union_le W S
   omega
+
+include g in
+theorem barrier_bound (internal : CubicDualInternallySixConnected K)
+    (large : 6 ≤ W.card) (width : cost K W ≤ 8)
+    {I : Type} [Fintype I] {f : I → Finset V}
+    (many : S.card + 2 ≤ Fintype.card I)
+    (all : Finset.univ.biUnion f = (W ∪ S)ᶜ)
+    (ne : ∀ i, (f i).Nonempty)
+    (sep : ∀ i j, i ≠ j → Apart K (f i) (f j)) :
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 18 ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
+  exact barrier_surplus (k := 2) g internal large width many all ne sep
 
 include g in
 theorem barrier_cut (internal : CubicDualInternallySixConnected K)

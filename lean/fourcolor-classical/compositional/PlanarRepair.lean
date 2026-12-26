@@ -32,6 +32,7 @@ import MettapediaFourColor.LocalPortBarrierSupply
 import MettapediaFourColor.LocalPortBridgeSupply
 import MettapediaFourColor.LocalPortBarrierContacts
 import MettapediaFourColor.LocalPortBridgeExample
+import MettapediaFourColor.LocalPortBarrierWindow
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -783,6 +784,27 @@ run_cmd do
      ``Track.odd, ``Track.lower, ``Track.disjoint, ``Track.close, ``Track.finishes,
      ``Track.inside, ``Track.connected, ``Track.change, ``Track.route, ``Track.distance,
      ``Track.colour, ``Track.improve, ``Track.Example.exact_steps]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Phase.Region.Splice in
+run_cmd do
+  checkRepairRoots "A single circuit through a supplied boundary"
+    [``Barrier.barrier_surplus, ``Barrier.obstruction, ``Barrier.pay_components,
+     ``Barrier.must_delete, ``Barrier.shrink_matching, ``Barrier.lift_crossing,
+     ``Barrier.OutsidePair.combine, ``Barrier.change_cap, ``Barrier.exchange, ``Barrier.move,
+     ``Barrier.consecutive, ``Barrier.insert_cost, ``Barrier.grow, ``Barrier.grow_edge,
+     ``Barrier.distinct_exit, ``Barrier.port_supply, ``Barrier.Spokes.cross,
+     ``Barrier.Spokes.interior, ``Barrier.Spokes.route, ``Barrier.figure, ``Barrier.Figure.read,
+     ``Barrier.cut6, ``Barrier.cut8, ``Barrier.Hex.shape, ``Barrier.Joined.shape,
+     ``Barrier.thirteen, ``Barrier.third_face, ``Barrier.octagon_edges, ``Barrier.Hex.select,
+     ``Barrier.Joined.select, ``Barrier.Plan.full, ``Barrier.Plan.around,
+     ``Barrier.Figure.collect, ``Barrier.plans6, ``Barrier.plans8, ``Barrier.Hex.gather,
+     ``Barrier.Joined.gather, ``Barrier.window, ``Barrier.Window.supply, ``Barrier.Around.clear,
+     ``Barrier.Around.gain, ``Barrier.remote_alternative]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

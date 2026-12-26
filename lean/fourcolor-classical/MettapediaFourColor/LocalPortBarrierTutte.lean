@@ -43,15 +43,17 @@ private theorem surplus {X : Type} [Finite X] (G : SimpleGraph X) (u : Set X)
   exact le_trans (show u.ncard + 2 ≤ R.oddComponents.ncard by omega)
     R.oddComponents.ncard_le_card
 
-include g in
-theorem tutte_bound (internal : CubicDualInternallySixConnected K)
+omit [DecidableRel K.Adj] in
+theorem obstruction (G : SimpleGraph {v : V // v ∉ W}) (sub : outside K W ≤ G)
     (even : Even (Fintype.card V)) (evenW : Even W.card)
-    (large : 6 ≤ W.card)
-    (width : cost K W ≤ 8) (bad : ¬ Covered K W) :
-    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 18 ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
+    (bad : ¬∃ M : G.Subgraph, M.IsPerfectMatching) :
+    ∃ S ⊆ Wᶜ, ∃ (I : Type) (_ : Fintype I) (f : I → Finset V),
+      S.card + 2 ≤ Fintype.card I ∧
+      Finset.univ.biUnion f = (W ∪ S)ᶜ ∧ (∀ i, (f i).Nonempty) ∧
+      (∀ i j, i ≠ j → Apart K (f i) (f j) ∧
+        ∀ x y : {v : V // v ∉ W}, x.val ∈ f i → y.val ∈ f j → ¬ G.Adj x y) := by
   classical
   let X := {v : V // v ∉ W}
-  let G : SimpleGraph X := outside K W
   obtain ⟨u,viol⟩ := not_forall.mp (mt (SimpleGraph.tutte (G := G)).mpr bad)
   let H := (⊤ : G.Subgraph).deleteVerts u
   let R := H.coe
@@ -61,7 +63,10 @@ theorem tutte_bound (internal : CubicDualInternallySixConnected K)
   let S := u.toFinset.image (fun a : X => a.val)
   let f := fun i : R.ConnectedComponent => i.supp.toFinset.image v
   let : Fintype R.ConnectedComponent := Fintype.ofFinite _
-  apply barrier_bound g internal large width (S := S) (f := f)
+  refine ⟨S,?_,R.ConnectedComponent,‹Fintype R.ConnectedComponent›,f,?_,?_,?_,?_⟩
+  · intro x h
+    obtain ⟨a,_,rfl⟩ := Finset.mem_image.mp h
+    exact Finset.mem_compl.mpr a.property
   · have even' : Even (Nat.card X) := by
       change Even (Nat.card (↥((W : Set V)ᶜ)))
       rw [Nat.card_coe_set_eq,Nat.even_iff]
@@ -102,7 +107,15 @@ theorem tutte_bound (internal : CubicDualInternallySixConnected K)
     have h : R.connectedComponentMk a = i := (i.mem_supp_iff a).mp (Set.mem_toFinset.mp p)
     have k : R.connectedComponentMk b = j := (j.mem_supp_iff b).mp (Set.mem_toFinset.mp q)
     exact ij (h.symm.trans (eq.trans k))
-  constructor
+  have apart (x y : X) (p : x.val ∈ f i) (q : y.val ∈ f j) (adj : G.Adj x y) : False := by
+    obtain ⟨a,h,e⟩ := Finset.mem_image.mp p
+    obtain ⟨b,k,d⟩ := Finset.mem_image.mp q
+    have ex : a.val = x := Subtype.ext e
+    have ey : b.val = y := Subtype.ext d
+    have ab : R.Adj a b := Subgraph.deleteVerts_adj.mpr
+      ⟨a.property.1,a.property.2,b.property.1,b.property.2,ex.symm ▸ ey.symm ▸ adj⟩
+    exact no h k (ConnectedComponent.connectedComponentMk_eq_of_adj ab)
+  refine ⟨⟨?_,?_⟩,apart⟩
   · apply Finset.disjoint_left.mpr
     intro x h k
     obtain ⟨a,p,rfl⟩ := Finset.mem_image.mp h
@@ -112,8 +125,18 @@ theorem tutte_bound (internal : CubicDualInternallySixConnected K)
   obtain ⟨a,p,rfl⟩ := Finset.mem_image.mp h
   obtain ⟨b,q,rfl⟩ := Finset.mem_image.mp k
   have ab : R.Adj a b := Subgraph.deleteVerts_adj.mpr
-    ⟨a.property.1,a.property.2,b.property.1,b.property.2,edge⟩
+    ⟨a.property.1,a.property.2,b.property.1,b.property.2,
+      sub (show (outside K W).Adj a.val b.val from edge)⟩
   exact no p q (ConnectedComponent.connectedComponentMk_eq_of_adj ab)
+
+include g in
+theorem tutte_bound (internal : CubicDualInternallySixConnected K)
+    (even : Even (Fintype.card V)) (evenW : Even W.card)
+    (large : 6 ≤ W.card)
+    (width : cost K W ≤ 8) (bad : ¬ Covered K W) :
+    ∃ B ⊆ Wᶜ, 3 * Fintype.card V + 18 ≤ 2 * cost K B + 3 * W.card + 2 * cost K W := by
+  obtain ⟨S,_,I,inst,f,many,all,ne,sep⟩ := obstruction (outside K W) le_rfl even evenW bad
+  exact barrier_bound g internal large width many all ne (fun i j e => (sep i j e).1)
 
 include g in
 theorem tutte_cut (internal : CubicDualInternallySixConnected K)
