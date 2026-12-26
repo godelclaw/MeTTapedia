@@ -43,6 +43,37 @@ The four remaining nonsingular orbits have absolute determinant sixteen. All fou
 
 [The certificates](witnesses.csv) include a witness for each attainable triple of orbit, count and distinctness flag, 23 in total. The sign column is the actual sign mask before taking its orbit. For 14 labels in 16ac, both flags occur. All 15-label solutions satisfy the distinctness condition.
 
+## A smaller certificate using the three partitions
+
+For the [seven exclusions](https://opengoat.com/c/pnp/t/ebedc3beeb6beac22b34ee0f0f0ee48a91bda68b6780d0ad252429aabd0c9d1d) the action of $S_4$ on the three partitions into two pairs is enough. Here is a **necessary** test for a fixed family. With the positive witnesses above it gives the exact answer for nonsingular signs after taking the union over families. A successful test supplies no lift of a particular quotient labeling.
+
+Write $F$ for the binary masks balanced on a common pairing of the determinant terms. Put $D=F\mathbin{\mathrm{xor}}F$ and $V=\operatorname{span}_{\mathbb F_2} F$. Both $F$ and $D$ are closed under complement. The indicator that a fixed input letter maps into a prescribed output pair belongs to $F$, by disjoint addition.
+
+1. Each label permutes the three partitions. This preserves sign because a transposition fixes one partition and swaps the others. The nine binary masks of the resulting permutation matrices all lie in $D$. Indeed, an input pair maps to a given output pair **or its complement** exactly when the two input letters agree on membership in that output pair. This is the complement of an XOR of two masks in $F$.
+2. Let $s$ be the minus mask. The images of the first partition give three disjoint masks $x,y,z$ covering the board. The other six masks are exactly $(a\cap s)\cup(b\setminus s)$, with $(a,b)$ running over the six orders of two distinct indices of the triple. At each cell fixing one image and a sign forces the permutation of three objects. Both cyclic orders occur in the test. Thus sorting the triple is safe, including when some parts are empty.
+3. Before testing triples, discard an $x$ if $s\setminus x$ lies outside $V$. Indeed $s\setminus x$ is the XOR of $y$ with $(z\cap s)\cup(y\setminus s)$. The same condition applies to $y$ and $z$.
+
+The [standalone verifier](quotient.py) includes the data for all nine family representatives. List even words and odd words separately in lexicographic order. Each hexadecimal digit in a matching gives the zero-based index of the odd partner. Intersect the twelve equal-count tests on all 65,536 masks. Close the certified families under the template stabilizer, verify the rectangle tests and incomparability, then check coverage by branching over unused odd partners. A branch stops as soon as its surviving masks fit inside a certified family or it fails a required rectangle. This verifies 25, 22 and 44 maximal families respectively.
+
+For **each** family representative and normalized template, restore all 64 sign choices with a positive corner. Bits 0 to 2 switch rows 1 to 3, bits 3 to 5 switch columns 1 to 3. Global complement accounts for a negative corner. The stabilizer can permute these choices, so the verifier takes the full sign orbit of every survivor. It verifies coverage of all 22,272 nonsingular masks by direct determinant comparison.
+
+After the span test, **6,740 triples** remain across the nine representatives and their switches, counting a triple once per switch. Only the size-164 and size-454 families leave any signs, with 22 and 40 switches respectively. The last column of the data records the complete 64-bit sets. The survivors give 14,976 masks in the twelve positive orbits of the table. The other seven orbits of absolute determinant eight and all four of absolute determinant sixteen are excluded.
+
+### Five letters suffice for every remaining orbit of absolute determinant eight
+
+The [five-letter certificates](five.py) cover all seven exclusions, including [0124](https://opengoat.com/c/pnp/t/6c7af4e2763663cb7d30d179904be4c7ff16d6f75547afa7ad62c06c482d32bf). Every row of the data gives a sign code followed by all sixteen images in row-major order. The check computes signs by cycle count and groups all 24 determinant terms by the **full** vector of 25 edge multiplicities. It prints each group with even words on the left and odd words on the right, using one-based columns.
+
+The search used the same families. For five letters choose images of three inputs from ordered partitions into five allowed masks apiece. Corresponding parts must be disjoint across the three partitions. The two unused outputs at each cell have a unique order giving its required sign. Test the final ten masks for membership. Verifying a witness only requires the much shorter direct computation.
+
+Consequently among alphabets of size at least four, every sign matrix of absolute determinant eight has minimum **four or five**, according to the table. Larger alphabets work by adjoining fixed points, which multiplies every entry by the same monomial. The quotient argument uses a special action of $S_4$ and supplies no exclusion above four letters.
+
+Both checks require only Python 3.10 or later.
+
+```sh
+python3 -B quotient.py
+python3 -B five.py
+```
+
 ## A small separate proof of the minimum
 
 There is a shorter way to exclude up to seven letters, without enumerating boards or testing polynomial identities at random points. It uses ChihweiLHBird's observation about a single cubic and the translation argument of [Emenowicz on three-letter permutations](https://opengoat.com/c/pnp/t/3e3568ea5b822687b832e13830e3d05cefd145dfa655a2fa423a7ec4f7f4aaae). It only needs relations in degree four.
