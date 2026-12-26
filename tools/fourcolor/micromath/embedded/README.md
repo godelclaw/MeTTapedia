@@ -3018,6 +3018,33 @@ give repairs. The script aligns whole components, checks the
 transported phases, chooses compatible pairs in the new partition
 and checks every edge of the complete dual colouring.
 
+## A leaf changing its bit
+
+Run `phase_layer_disk.py` for the ten-vertex disk. It has two
+opposite obstructions, and changing a boundary leaf together with
+its interior neighbour permits filling. Adding the missing diagonal
+on the boundary leaf side forces a triangle of a single low bit
+in the second assignment. The script checks actual proper
+colourings, including both restored centres.
+
+Run `phase_layer_leaf.py` with the same four arguments as
+`phase_layer_bend.py` for the local finishing proof. Flip
+the bit of corner 1, 2, 4 or 5. The opposite triple now shares
+its bit. Assume those three colours are identical and different
+from the changed leaf. The centre seeing the leaf must take
+the partner of the root of the leaf's original triple. The
+other centre takes the new leaf colour. These ordered choices
+are necessary and sufficient. The challenge reads back all
+1,024 assignments per corner, including the two centre colours.
+Swapping the centres fails on 16 inputs for corner 1.
+
+The linked proof took 90,148 instructions, 854,081 bytes and
+574,992 bytes under Zstandard. Median verification was 4.92 ms
+over five runs. This measures the local colour choice only.
+Lean supplies the component argument and rules out the
+pentagonal boundary flank on a fully triangulated sphere under
+the exchange hypotheses.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -38,6 +38,7 @@ import MettapediaFourColor.LocalPortSixBoxes
 import MettapediaFourColor.LocalPortChamberNative
 import MettapediaFourColor.LocalPortChamberBlock
 import MettapediaFourColor.LocalPortBendNative
+import MettapediaFourColor.LocalPortBendSurvivors
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -950,6 +951,50 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.Layer.Bend.gain,
      ``Port.Dual.Moment.Chamber.Layer.Bend.hard,
      ``Port.Dual.Moment.Chamber.Layer.Bend.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.Layer.Bend in
+run_cmd do
+  checkRepairRoots "Boundary pentagons and crossing flanks"
+    [``Port.Dual.Moment.Chamber.Layer.Bend.even_apart,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.terminals,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.index_split,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.boundary_inj,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.offY,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.one_colour,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.reserve,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.leaf,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.merged_tag,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.same_triple,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.on_triple,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.edge_check,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.peripheral,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.either_peripheral,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.four,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.hidden_mem,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.consumed,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.double,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.budget_outside,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.incident,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.seven_wheel,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.turn_at_boundary,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.bridge,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.equal_neighbours,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.paint,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.cannot_touch,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.inner,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.slot,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.near_edge,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.not_on_rim,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.exchange,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.progress,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.flanks,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.remaining,
+     ``Port.Dual.Moment.Chamber.Layer.Bend.supply_survivors]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

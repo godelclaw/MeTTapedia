@@ -3892,6 +3892,59 @@ at either endpoint. Excluding all these possibilities remains open.
 These contacts may overlap. The classical coverage and certificate
 counts are unchanged.
 
+### Why the pentagon needs no location test
+
+Now suppose the two assignments differ just at the adjacent
+vertices x and y, with x a heptagon. This is the exchange obtained
+in the nearest-pair argument above. A boundary pentagon might seem
+to be an exception. In fact **it cannot be a flank of this exchange**.
+
+Call the shared boundary positions 0 and 3 the roots of their
+respective triples. Look at one triple, say 0,2,4. The six stable
+neighbours of x alternate, so one common neighbour w of x and y
+has the bit of this triple. In the first assignment every terminal
+of this triple touching x has the colour of w. Both see x and
+have only two colours available between them and x.
+
+What if a terminal touches y? In the second assignment this
+connects it to w through y in its own layer. One terminal reaches
+w along a path common to the two assignments, by the three-path
+count. As all three terminals are now separate, this must be the
+very same terminal. It has the colour of w in the second assignment.
+The parity of the common path transfers that equality back to the
+first. Hence [the root and a leaf cannot both touch the pair](../MettapediaFourColor/LocalPortBendTouch.lean).
+Their colours were forced apart. Reverse the exchange for the
+other triple.
+
+A pentagonal flank on the boundary needs four surviving neighbours,
+namely x, y and the preceding and following corners. It cannot
+be a root, since deleting the two centres costs a root two edges.
+At a non-root it loses one edge. The [rotation of its five edges](../MettapediaFourColor/LocalPortBendIncident.lean)
+puts x and y in the two places away from the deleted edge. Each
+adjacent corner then touches x or y by triangular incidence. But
+these corners are a root and a leaf of the other triple, a
+[contradiction](../MettapediaFourColor/LocalPortBendBoundary.lean).
+
+Thus [Bend.progress](../MettapediaFourColor/LocalPortBendBoth.lean)
+uses the interior repair whenever either flank is a pentagon.
+[Bend.supply_survivors](../MettapediaFourColor/LocalPortBendSurvivors.lean)
+strengthens the last alternative at the 47 directed contacts.
+The two flanks have opposite bits, each has size at least seven,
+and in neither triple can both the root and a leaf touch the
+exchange. The alternatives with multiple forward changes or
+a crossing of size at least eight remain open.
+
+There is a useful distinction here. On a less constrained disk,
+a boundary leaf adjacent to x and y with all its remaining
+neighbours on the rim [can itself be changed](../MettapediaFourColor/LocalPortBendPeripheral.lean).
+Align the separated triple in the second assignment. In the
+first, align the other three arms, then reverse the component at
+the leaf. Give x the old leaf colour after alignment and give
+the leaf the partner of the aligned triple. This [example with
+one quadrilateral](../../../tools/fourcolor/micromath/embedded/phase_layer_disk.py)
+realizes that law. The spherical theorem does not count this as an
+additional occurrence.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
