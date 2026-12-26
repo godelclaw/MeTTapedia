@@ -33,6 +33,7 @@ import MettapediaFourColor.LocalPortBridgeSupply
 import MettapediaFourColor.LocalPortBarrierContacts
 import MettapediaFourColor.LocalPortBridgeExample
 import MettapediaFourColor.LocalPortBarrierWindow
+import MettapediaFourColor.LocalPortSixSelection
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -805,6 +806,22 @@ run_cmd do
      ``Barrier.Figure.collect, ``Barrier.plans6, ``Barrier.plans8, ``Barrier.Hex.gather,
      ``Barrier.Joined.gather, ``Barrier.window, ``Barrier.Window.supply, ``Barrier.Around.clear,
      ``Barrier.Around.gain, ``Barrier.remote_alternative]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual in
+run_cmd do
+  checkRepairRoots "Four related offers and the mixed circuit test"
+    [``Moment.Six.fixed_pair, ``Moment.Six.reduce, ``Moment.Six.cuts_valid,
+     ``Moment.Six.read, ``Moment.Six.balance, ``Moment.Six.solve, ``Moment.Six.distribution,
+     ``Moment.Six.read_cell, ``Moment.Six.dense, ``Moment.Six.rectangle, ``Moment.Six.routes,
+     ``Cycle.fields, ``Cycle.spokes, ``Cycle.slice_pair, ``Cycle.slice_outside, ``Cycle.clear_slice,
+     ``Cycle.clean, ``Clean.full, ``Clean.safe, ``Clean.gain, ``Cycle.offer_pairs, ``Cycle.test,
+     ``six_alternative, ``Clean.gaps, ``Clean.fork, ``Clean.EndSet.gain, ``Clean.lost_edge,
+     ``Clean.mixed, ``Clean.fork_gain, ``Clean.opposite, ``Clean.position, ``Clean.selection]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

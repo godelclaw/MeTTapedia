@@ -2873,6 +2873,41 @@ the two exterior choices leave remote odd circuits of length nine
 and twenty-one respectively. The script checks the actual matching,
 connection along the rim and every edge colour on success.
 
+## Four offers and an exchange at three consecutive positions
+
+Run `python3 -B phase_rectangle_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+with a fresh directory. Nine bits record which nonadjacent pairs
+are exposed by a clean matching. Adjacent pairs already finish.
+Micromath proves three implications.
+
+1. Four offers across two opposite sides supply two opposite
+   positions each bracketed by an exposed pair of neighbours.
+2. Given these brackets, either two opposite positions are unused
+   or one bracket has another matching exposing its middle.
+3. Switch from the fourth exposed position. Given exactly one
+   other endpoint among the three bracket positions, either no
+   position remains exposed or exactly two neighbours do.
+
+Readback checks the serialized implications and their operands on
+all 1,024 inputs, including a spare bit. Exactly three of the 512
+support tables contain a rectangle without a usable middle. Both
+checkers reject the stronger claim omitting that exception. The
+broken Dedukti join is rejected as well. The accepted proof takes
+26,740 instructions, 253,468 bytes and 169,464 Zstd bytes. Median
+check time over five runs was 2.37 ms. This measures the local laws
+alone. Lean proves the supply from a single Kempe class, the
+alternating path and the parity test on the actual graph.
+
+Run `python3 -B phase_rectangle.py` for the separate graph test.
+There are 108 ways to take disjoint clean inputs from one rectangle
+on the displayed 36-vertex sphere, allowing all three rectangles.
+In 74 cases no union of whole components leaves zero or two adjacent
+gaps. In the other 34 every eligible union leaves a remote odd
+circuit. The path rule with a bracket succeeds in 157 of 363
+oriented choices. The 206 failures all have mixed odd circuits.
+The program verifies the original matching on each input, and on
+success also constructs a disjoint perfect matching.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

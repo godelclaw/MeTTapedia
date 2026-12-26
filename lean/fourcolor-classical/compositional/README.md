@@ -3521,6 +3521,101 @@ The proof guarantees the common circuit. It does not yet select
 a matching with all the remote circuits even. The same hexagon
 can admit both outcomes.
 
+### Four exposed pairs from one opening
+
+Number the spokes of a hexagon cyclically from 0 to 5. Start from
+a single zero on any rim edge and integrate on the sphere. Work with
+one Kempe class of the dual with the centre isolated. If any rim
+colouring omits a colour, put it at the centre. Otherwise **two
+opposite sides of the hexagon of spoke positions give four choices**.
+Choose one end of each side. Some field reachable from this start
+has one common colour on the two chosen spokes and a different common
+colour on the other four. Each choice gets its own entire field.
+The opening may move along the rim.
+
+**Why four?** Write the colours as two bits. Record the six
+successive differences, naming the three nonzero values 1, 2 and 3
+in order of appearance. Successive partial sums recover the corners
+up to translation. Retain the words summing to zero that use all
+four corner colours. The multiplicities of these words among the
+named colourings of our class have the following form.
+
+```
+111212  112112  112121  112233  112323
+  a      a+b      b       d       d
+121112  121121  121211  121222  121233
+  b      b+c      c       a       d
+121323  121332  122122  122212  122313
+ b+c      e      a+c      c       e
+122331  123132  123213  123231  123312
+  e      a+c     a+b      e       d
+
+a+b+c = d+e,    size of the class = 10(a+b+c).
+```
+
+Here is a way to check the arithmetic by hand. Split the four
+colours into two pairs. For each choice of four change positions,
+take those colourings whose pair changes exactly there. Test the
+four corners just before the changes, in order. Score +1 for equality
+and −1 for inequality on each opposite pair of test corners, then
+multiply the scores. The sum is zero. Indeed, one opposite pair is
+disconnected in its two-colour subgraph by planarity. Choose the
+first disconnected pair, and swap the colours on the component of
+its first corner. Connectivity is unchanged and the score reverses.
+Use the same test at corners 0123 when the pair changes six times.
+
+Sum over the three splits. For example, changes 0123 require the
+last two differences to be alike and the first four different from
+that value. The surviving words are 112233 and 121233. Their signs
+are opposite, so their frequencies coincide. The
+[other fifteen rows](../MettapediaFourColor/LocalPortSixProbes.lean)
+give the [displayed distribution](../MettapediaFourColor/LocalPortSixProfile.lean)
+by elimination. Lean checks the finite identities after fixing the
+first two corner colours, then proves the integer equations for a
+class of arbitrary size.
+
+Take the largest of a, b and c. For a the sides are 50 and 23,
+for b they are 12 and 45, and for c they are 01 and 34.
+Each of the four entries occurs at least once per thirty class
+members. For example, for a the four multiplicities are a+b, a,
+a and a+c. [The class argument](../MettapediaFourColor/LocalPortSixClass.lean)
+and [transport to actual fields](../MettapediaFourColor/LocalPortSixField.lean)
+retain a whole route for every entry.
+
+**An exchange with a different choice of inputs.** Keep the
+matching in the colour of the four spokes, omitting all rim edges.
+It covers every vertex except the two chosen bases. Any complementary
+circuit missing the rim is even, since another colour pairs it.
+Call such an exposed pair clean. A clean adjacent pair can be
+[closed with one edge](../MettapediaFourColor/LocalPortSixJoin.lean).
+The other five rim edges still connect all six positions.
+
+The four choices supply two opposite middle positions whose two
+neighbours form a clean pair. Suppose another clean pair exposes
+one of those middle positions and some fourth position. In the
+symmetric difference start at the fourth position. Switch its entire
+path. If it ends in the middle, there are no gaps left. If it ends
+at a neighbour, that neighbour and the middle are the new gaps.
+Thus the [path exchange](../MettapediaFourColor/LocalPortSixSwitch.lean)
+always gives a matching that can be completed. The only possible
+obstruction to colouring by this matching is a remote odd circuit.
+Every such circuit uses a discarded edge of each input, one on the
+path and one off it. Otherwise it would already have been a remote
+odd circuit for one input. These are the
+[mixed circuit test](../MettapediaFourColor/LocalPortSixMixed.lean)
+and its [geometric consumer](../MettapediaFourColor/LocalPortSixSelection.lean).
+
+**Scope.** The two exposed pairs used in the path exchange need
+not belong to the same four choices. The
+[36-vertex replay](../../../tools/fourcolor/micromath/embedded/phase_rectangle.py)
+shows why this matters. Even arbitrary component mixing between
+disjoint entries within any one rectangle fails there. The second
+selection rule succeeds. The open implication is that some supplied
+position has a second input and an exchange avoiding the mixed odd
+circuit, or that another operation succeeds. If there are no
+hexagons the double-pentagon alternative still needs its own
+parity argument.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
