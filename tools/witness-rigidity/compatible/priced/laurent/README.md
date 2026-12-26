@@ -6,10 +6,10 @@ Suppose $M$ has rank $r$ and at least $r+1$ pairwise nonparallel columns. The tw
 
 | Required description of each row class | Theorem | At rank three |
 |---|---|---|
-| One equation $M_{ia}=qM_{ib}$ on globally nonparallel columns, specific to the class | At most $\lfloor(r+1)^2/4\rfloor\le r!$ classes | At most four |
+| One equation $M_{ia}=qM_{ib}$ on globally nonparallel columns, specific to the class | At most $\lfloor(r+1)^2/4\rfloor\le r!$ classes | Exactly three in the worst case |
 | Rank at most $r-1$ on the full rows | The same bound in general | Exactly three in the worst case |
 
-The second row does **not** assert that three fixed ratios suffice. A union of two rays has rank at most two even when it comes without a common ratio. This matters when an observer has to return an explanation of the rank drop. Neither result bounds the cost of constructing a partition in a general circuit model.
+At rank three the two worst cases coincide. A short proof for arbitrary rank-two classes leaves a union of two rays. Getting a single ratio shared by the remaining rows takes a separate determinant argument. Neither result bounds the cost of constructing a partition in a general circuit model.
 
 ## One equation per class
 
@@ -40,6 +40,46 @@ $$
 
 The first exponent on the left is $\min(u,v)$. Its coefficient tells us **which** exponent this is by its sign. Subtract that known summand. The other exponent is forced by cancellation in a domain. Thus the normalized row is unique. The case $w_b=w_s$ gives at most one more direction. All residual rows together have rank at most two. Assign rows on the first two lines to either incident line and put the rest in the third class.
 
+## Why three constant ratios suffice
+
+In fact **any four dependent pairwise nonparallel columns** admit a cover of the rows by three fixed-ratio tests using only the selected columns. Even if the selection does not span, each test cuts rank in the original matrix.
+
+Only the $2+2$ case above remains. Arrange the selected indices in alternating sign order $0,1,2,3$ and call the four tests $i$ for equality of entries $i,i+1$ cyclically, after the column shifts. If some test has no row satisfying it alone, delete it.
+
+Otherwise, choose an exclusive row for each test. In that row only the indicated pair can attain the minimum together. Divide by the common entry to obtain the following array of **exponents**.
+
+$$
+\begin{pmatrix}
+0&0&a&w\\
+x&0&0&b\\
+c&y&0&0\\
+0&d&z&0
+\end{pmatrix}
+$$
+
+Every letter is strictly positive. Also $a\ne w,b\ne x,c\ne y,d\ne z$ since the opposite test fails. The monomial determinant vanishes by the common column relation.
+
+**Claim.** Two adjacent rows agree on a ratio between distinct columns. Suppose otherwise. Comparing differences of exponents for rows zero and one gives four distinct values $-x,0,a,w-b$. Thus $w$ differs from $b$ and $a+b$, and $w+x\ne b$. Use these restrictions and their cyclic rotations throughout. For instance $x+y\ne c$.
+
+Expand the determinant and cancel the two constant terms. The remaining even and odd exponent lists have the same support because the base field has characteristic zero.
+
+| Sign | Single terms | Pairs | Triples | Total |
+|---|---|---|---|---|
+| Even | $a,b,c,d$ | $w+y,x+z$ | $a+x+y,b+y+z,c+w+z,d+w+x$ | $A=a+b+c+d$ |
+| Odd | $w,x,y,z$ | $a+c,b+d$ | $a+b+y,a+d+x,b+c+z,c+d+w$ | $W=w+x+y+z$ |
+
+1. **The totals coincide.** An odd triple matching $A$ would give a forbidden equality, such as $y=c+d$. Hence $A$ either matches $W$ or a single letter smaller than $W$. Apply the same reasoning to $W$ to get $A=W$.
+2. **Two strict inequalities.** We have $c<x+y$ and $w<a+b$. Otherwise $c+w+z$ or $c+d+w$ would exceed the common total, equality being forbidden. In the first case, a matching odd triple containing $c$ forces $w=b$ or $z=d$. One omitting $c$ is below the total since $c>x+y$. In the second case, an even triple containing $w$ forces $z=d$ or $x=c$. One omitting $w$ is below the total since $w>a+b$.
+3. **Fix a minimum.** The least letter on each side must be the same. A larger sum cannot be the least of all positive letters. Rotate to put a minimum at $a$. It cannot match $w$ or $z$. Reflecting the cycle if needed, take $a=x$.
+4. **The forced match.** The term $b+y+z$ exceeds all four odd singletons, since $w<a+b$, and exceeds $a+c$ since $c<x+y$. It cannot equal $b+d$, $a+b+y$ or $b+c+z$ by the ratio restrictions and the distinct off-cycle pairs. Equality with $c+d+w$ would give $2b=2w$ by the totals. The only possible match is $a+d+x$. Consequently $d=b+y+z-2a$ and $w=2b+c-2a$.
+5. **No next match.** The term $d+w+x$ exceeds every odd singleton and $a+c$, as $b>x=a$ and $w=2b+c-2a$. It exceeds $a+b+y$ by $w+z-2a>0$ and $b+c+z$ by $2b+y-3a>0$. Matching $b+d$, $a+d+x$, $c+d+w$ or $W$ gives respectively $w+x=b$, $w=a$, $x=c$ or $d=y+z$. All are forbidden.
+
+This proves the claim. Keep the two tests other than the adjacent pair. Outside those retained tests, a row passes one of the removed tests and fails its opposite. Shift recovery in the previous section identifies its direction on the four selected columns with that of the corresponding chosen row. Both chosen rows pass one common ratio test. This test therefore takes the place of both removed tests. Undoing the column shifts only changes the ratio constant.
+
+**Minor consequence.** Every singular four-by-four coefficient-one Laurent monomial matrix over this field has a zero minor of order two. If every such minor were nonzero, every column pair would be nonparallel and each fixed ratio could cover just one row. Three tests could not cover four rows.
+
+An independent check expands all 24 terms on 65,536 cyclic arrays with letters from 1 to 4. It finds 1,292 singular arrays. For the 316 cases with equal supports and distinct off-cycle pairs, it checks the adjacent ratio directly. In the strict cycle form even a nonsingular example has two minimum terms of opposite sign. Full support agreement supplies more information than the minimum test. For the distinction between tropical rank and ranks of lifts see [Develin, Santos and Sturmfels](https://arxiv.org/abs/math/0312114).
+
 ## Sharpness and controls
 
 For projectively distinct rows suppose each ratio on distinct column indices takes each value at most $b$ times. If there are at least three columns, every class of rank at most two contains at most $\max(2,b)$ rows. A larger class would retain three pairwise nonparallel columns and hence split into at most two classes of rank at most one. Each of these contains at most one row, a contradiction.
@@ -49,7 +89,7 @@ Both examples from the [rank-three thread](https://opengoat.com/c/pnp/t/090e8dd2
 * Emenowicz gave the six rows $(0,\pi(-1,0,1))$ with all permutations of the final triple. Adding one to the last three columns of exponents gives $(0,\pi(0,1,2))$ and preserves every row rank. The last three entries of each monomial row sum to $1+X+X^2$.
 * Misha-QED gave $(0,3,1,4),(0,1,3,4),(0,2,4,8),(0,4,2,8),(0,3,2,6)$. A relation has coefficients $(X^5(1+X+X^2),-X^3(1+X),-X^3(1+X),1)$.
 
-The relations give rank at most three. The frequency argument excludes rank two and excludes a cover by two rank-two parts. The [independent calculation](check.py) collects all signed determinant terms. All 20 maximal minors vanish and all 120 minors of order three are nonzero across the two examples. For all 30 choices of pivot triple it checks the collected cofactor labels on every row. It also checks 23,328 pairs of distinct shifts and three boundaries of the argument. Equal coefficients permit a swap. On the diagonal, opposite coefficients can cancel completely. Allowing arbitrary scalar prefactors gives rank-two rows $(1,t,t+1)$ for arbitrarily many distinct positive integers $t$, each of which needs a separate rank-one part.
+The relations give rank at most three. The frequency argument excludes rank two and excludes a cover by two rank-two parts. Each fixed ratio covers at most two rows and the three-ratio theorem applies, so both versions are sharp. The [independent calculation](check.py) collects all signed determinant terms. All 20 maximal minors vanish and all 120 minors of order three are nonzero across the two examples. For all 30 choices of pivot triple it checks the collected cofactor labels on every row. It also checks 23,328 pairs of distinct shifts and three boundaries of the argument. Equal coefficients permit a swap. On the diagonal, opposite coefficients can cancel completely. Allowing arbitrary scalar prefactors gives rank-two rows $(1,t,t+1)$ for arbitrarily many distinct positive integers $t$, each of which needs a separate rank-one part.
 
 ## A field-independent rank threshold
 
@@ -89,6 +129,8 @@ has determinant $2(X-1)^3$ and leading minor of order three $-(X-1)^2$. Its rank
 | [Front](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentFront.lean), [Signs](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentSigns.lean), [Field](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentField.lean) | Shift recovery, leading ties, clearing denominators |
 | [Classes](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentClasses.lean), [Pair](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentPair.lean), [Transfer](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentTransfer.lean) | Row ranks under projection, sign counts and rank partitions |
 | [RatioClasses](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/RatioClasses.lean) | Fixed ratio and strict rank drop for each occupied label |
+| [Cycle](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticCycle.lean), [Det](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticDet.lean), [Adjacency](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticAdjacency.lean) | Support obstruction and the adjacent-row claim |
+| [Cover](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticCover.lean), [Opposite](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticOpposite.lean), [Ratio](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticRatio.lean), [Sharp](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/QuarticSharp.lean) | Merge two tests, recover the original ratios and deduce the minor criterion |
 | [MonicTriple](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicTriple.lean), [MonicMinor](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicMinor.lean), [MonicRank](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicRank.lean) | Common exponent, nonzero minors and arbitrary characteristic |
 | [MonicCriterion](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicCriterion.lean), [MonicBoundary](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonicBoundary.lean) | Equivalence in exponents and the four-by-four boundary |
 | [Three](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaurentThree.lean) | Sharp upper bound via two lines and at most two remaining rays |
@@ -97,10 +139,12 @@ has determinant $2(X-1)^3$ and leading minor of order three $-(X-1)^2$. Its rank
 From the Lean project directory run
 
 ~~~sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.QuarticSharp
 lake build Mettapedia.Combinatorics.WitnessRigidity.MonicBoundary
 lake build Mettapedia.Combinatorics.WitnessRigidity.LaurentSharp Mettapedia.Combinatorics.WitnessRigidity.RatioClasses
 lake env python3 -B ../../tools/witness-rigidity/replay.py LaurentAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py RatioClassesAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py MonicAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py QuarticAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/laurent/check.py
 ~~~

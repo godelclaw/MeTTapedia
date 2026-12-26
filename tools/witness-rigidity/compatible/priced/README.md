@@ -140,7 +140,7 @@ The ternary test case with rows $(1,2,0),(2,1,0)$ has rank **one**. As board-2 o
 
 ## Can one ratio certify a rank drop?
 
-[Laurent monomial matrices](laurent) show why the description of a class matters. For a rank-$r$ matrix with at least $r+1$ projectively distinct columns and all entries coefficient-one monomials, at most $\lfloor(r+1)^2/4\rfloor$ classes suffice when each must supply two nonparallel columns with a constant ratio. At rank three, if the only requirement is that each class have rank at most two, the sharp universal number is three. A pair of opposite leading signs identifies which of two unequal exponents occurs first. This forces the residual rows into at most two projective directions.
+[Laurent monomial matrices](laurent) show why the description of a class matters. For a rank-$r$ matrix with at least $r+1$ projectively distinct columns and all entries coefficient-one monomials, at most $\lfloor(r+1)^2/4\rfloor$ classes suffice when each must supply two nonparallel columns with a constant ratio. At rank three, the sharp universal number is three for either requirement. The fixed-ratio proof also shows that a singular four-by-four matrix of these monomials always has a zero minor of order two. A pair of opposite leading signs identifies which of two unequal exponents occurs first. This forces the residual rows into at most two projective directions.
 
 ## How much larger can the number of row profiles be?
 
@@ -248,7 +248,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. The [Laurent](../../LaurentAudit.lean) and [ratio](../../RatioClassesAudit.lean) audits cover another 58 and 7 respectively. The [monomial rank audit](../../MonicAudit.lean) adds 21. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. The [Laurent](../../LaurentAudit.lean) and [ratio](../../RatioClassesAudit.lean) audits cover another 58 and 7 respectively. The [monomial rank audit](../../MonicAudit.lean) adds 21. The [four-column audit](../../QuarticAudit.lean) adds 37. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -267,6 +267,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py ColourCutAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py LaurentAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py RatioClassesAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py MonicAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py QuarticAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```

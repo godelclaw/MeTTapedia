@@ -26,6 +26,7 @@ ADDITIONS = {
     "LaurentAudit.lean": 58,
     "RatioClassesAudit.lean": 7,
     "MonicAudit.lean": 21,
+    "QuarticAudit.lean": 37,
 }
 
 

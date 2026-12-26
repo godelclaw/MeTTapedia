@@ -59,6 +59,7 @@ def sharp(rows):
     # Every class has at most two rows and arbitrary pairs suffice.
     assert (len(rows) + 1) // 2 == 3
     print(len(rows), "rows, nonzero minors of order three", count)
+    assert cover_number(rows) == 3
     ratio_cover(rows)
     return count
 
@@ -114,9 +115,65 @@ def rank_two_controls():
     assert determinant(border[:3], range(3)) == ((0, -1), (1, 2), (2, -1))
 
 
+def cover_number(rows):
+    # A test may use any distinct pair of globally nonparallel columns.
+    tests = set()
+    for j, k in combinations(range(4), 2):
+        groups = {}
+        for i, row in enumerate(rows):
+            ratio = row[j] - row[k]
+            groups[ratio] = groups.get(ratio, 0) | (1 << i)
+        if len(groups) > 1:
+            tests.update(groups.values())
+    full = (1 << len(rows)) - 1
+    seen = {0}
+    for size in range(1, len(rows) + 1):
+        seen = {u | t for u in seen for t in tests}
+        if full in seen:
+            return size
+    return None
+
+
+def cycle_controls():
+    # The first four and last four variables are ordered cyclically.
+    # These are exponent sums from the two lists in the cycle proof.
+    tested = same_support = singular = 0
+    for a, b, c, d, w, x, y, z in product(range(1, 5), repeat=8):
+        rows = [(0, 0, a, w), (x, 0, 0, b), (c, y, 0, 0), (0, d, z, 0)]
+        plus = [a, b, c, d, w + y, x + z, a + x + y, b + y + z, c + w + z, d + w + x, a + b + c + d]
+        minus = [w, x, y, z, a + c, b + d, a + b + y, a + d + x, b + c + z, c + d + w, w + x + y + z]
+        out = coefficients([(q, 1) for q in plus] + [(q, -1) for q in minus])
+        assert out == determinant(rows, range(4))
+        tested += 1
+        singular += not out
+        if set(plus) != set(minus):
+            continue
+        if not (a != w and b != x and c != y and d != z):
+            continue
+        same_support += 1
+        assert any(
+            len({s - t for s, t in zip(row, rows[(i + 1) % 4])}) < 4 for i, row in enumerate(rows)
+        )
+        if not out:
+            assert cover_number(rows) <= 3
+    assert (tested, singular, same_support) == (65536, 1292, 316)
+    print("Cyclic arrays, singular, equal supports with distinct pairs",
+          tested, singular, same_support)
+
+    # A tie for minimum weight alone cannot certify singularity.
+    rows = [(0, 0, 1, 2), (3, 0, 0, 4), (5, 6, 0, 0), (0, 7, 8, 0)]
+    assert determinant(rows, range(4))
+    # Permuting rows or translating individual rows and columns preserves ranks.
+    for sign in (-1, 1):
+        shifted = [[sign * r[j] + i - j**2 for j in range(4)]
+                   for i, r in enumerate(reversed(rows))]
+        assert determinant(shifted, range(4))
+
+
 if __name__ == "__main__":
     five = [(0, 3, 1, 4), (0, 1, 3, 4), (0, 2, 4, 8), (0, 4, 2, 8), (0, 3, 2, 6)]
     assert sharp(five) == 40
     sharp([(0, *p) for p in permutations(range(3))])
     signs()
     rank_two_controls()
+    cycle_controls()
