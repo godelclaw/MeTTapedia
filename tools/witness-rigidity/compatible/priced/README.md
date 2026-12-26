@@ -124,9 +124,9 @@ For example, take all three pairs of a three-element set. The replies distinguis
 
 Let the label of column $j$ be $g(j)$, either a class index or absent. In class $i$ the column is $u_i v_j$ and an unassigned column is zero. Let $U$ have columns $u_i$ and put $V_{ij}=v_j$ for columns labelled $i$, zero otherwise. Then $M=UV$. Thus
 
-$
+$$
 \operatorname{rank} M\le \operatorname{rank} U\le t,
-$
+$$
 
 where $t$ is the number of labels available. This uses the strong rank condition, which holds for every nontrivial commutative ring, including composite moduli greater than one. The size cap on a class is unused. More generally, if a bilinear form is a sum of $t$ products of arbitrary local functions of the left and right vectors, evaluate on coordinate vectors to obtain the same factorization (`bilinear_bound`). This hypothesis concerns a separable sum. A count of shared gates alone does not give it.
 
@@ -153,12 +153,12 @@ Take $\omega^2=\omega+1$, $a_+=\omega^2$, $a_-=\omega$. [The independent check](
 
 Here is a short way to see the cancellation behind this choice. Extend to $\mathbb F_{16}$ and act on functions of the form $z^i u^x b_s$, where $z^5=u^3=1$. Both orders are odd, so the 15 characters give a basis on the two cyclic coordinates by the Vandermonde determinant. The two orientations give the matrix
 
-$
+$$
 \begin{pmatrix}
 zu^{-1}+\omega^2 z^{-1}u & z^2u^{-1}+\omega^2 z^{-2}\\
 z^2u+\omega z^{-2} & zu+\omega z^{-1}u^{-1}
 \end{pmatrix}.
-$
+$$
 
 Its determinant is $z+z^{-1}+z^2+z^{-2}+u+u^{-1}$. The first four terms sum to the indicator of $z\ne1$, the last two to the indicator of $u\ne1$. In characteristic two their sum vanishes in $1+4\cdot2=9$ blocks. Each such block has rank one. At $(1,1)$ the top left entry is $\omega$, and when $z\ne1$ its vanishing would make $z^2$ both a fifth and a third root of unity. The six remaining blocks have full rank. Thus the rank is $9+2\cdot6=21$, unchanged by field extension.
 
@@ -168,9 +168,9 @@ Its determinant is $z+z^{-1}+z^2+z^{-2}+u+u^{-1}$. The first four terms sum to t
 
 Let $U_d$ denote the worst minimum representative size over all offers for $d$ independent copies, with prices tied. The [finite theorem](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitExact.lean) gives
 
-$
+$$
 U_d\le 21^d\le (4d+1)U_d.
-$
+$$
 
 With ordered prices the worst size is **exactly** $21^d$, attained using at most $4d+1$ levels. Tensor the two rectangular factors to get the upper bound. For the lower bound, take words in the 21 diagonal labels. Charge the sum of their levels from the five-level certificate. If a word is accepted by another word's private continuation, its level in each changed coordinate must increase strictly. Thus a replacement of no greater total price must be identical. Taking a largest equal-sum class yields the unpriced estimate. [The general product lemma](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitPower.lean) works with any ordered block certificate. [The limit proof](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitLimit.lean) gives $\lim_{d\to\infty} U_d^{1/d}=21$.
 
