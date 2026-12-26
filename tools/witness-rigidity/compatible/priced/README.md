@@ -144,6 +144,10 @@ At a three-colouring cut with $a$ left and $b$ right vertices, each chosen colum
 
 The [balanced-cut construction](profiles) gives the other direction. For every $1\le c<(3/2)^{3/5}$ and all sufficiently large $n$, there is an $n$-vertex graph with at least $c^n$ distinct nonzero rows per unit of rank over all fields simultaneously. A 20-vertex computational example already gives a ratio of at least $105.68$. The optimal exponential base is unknown.
 
+## A common order over every field
+
+For the three-colouring relation of the Heawood graph, the [least possible peak prefix rank](../cut-spectra#the-heawood-optimum-over-every-field) is 96 in characteristic 2, 99 in characteristic 3, 102 in characteristic 5, and 105 otherwise. A single order works in every field. The lower proof uses 18 triangular patterns of size 105 and an exceptional matrix with two complementary certificates. The same [guide](../cut-spectra) gives the zero result for all Grötzsch cuts.
+
 ## The sharp support rank and the rate of independent repetition
 
 **The minimum rank over all fields and all matrices with this support is 21.** The unweighted integer calculation gave 24 as the best upper bound from reducing that matrix modulo a prime. We can close the gap by keeping the zero pattern and changing the nonzero coefficients. Rank below 21 is impossible by the triangular certificate.
@@ -240,7 +244,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The changing-cut audit](../../DynamicCoverAudit.lean) adds 71. [The row profile audit](../../ProfileAudit.lean) lists 121. [The peeling audit](../../PeelAudit.lean) adds 43. [The colouring cut audit](../../ColourCutAudit.lean) adds 67. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -255,6 +259,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py SpokeFitAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py DynamicCoverAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ProfileAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py PeelAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py ColourCutAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```

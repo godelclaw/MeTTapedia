@@ -22,6 +22,7 @@ ADDITIONS = {
     "DynamicCoverAudit.lean": 71,
     "ProfileAudit.lean": 121,
     "PeelAudit.lean": 43,
+    "ColourCutAudit.lean": 67,
 }
 
 

@@ -37,6 +37,55 @@ Q         1 3 6 12 24 48 62 105 84 84 63 21 9 3 1
 
 **Grötzsch.** The Mycielski graph of the 5-cycle has the zero matrix on all 1,024 cuts over every field. Suppose the apex is red. Every shadow is nonred. Recolour each red original with its shadow's colour. The changed originals form an independent set and each shadow sees its original's two neighbours. This would give a two-colouring of the odd cycle.
 
+## The Heawood optimum over every field
+
+For a fixed vertex order take the maximum rank over all its prefix cuts. The [Lean theorem](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutOptimal.lean) gives the **minimum of this maximum** over all orders. One order attains it simultaneously in every field. The order used in this proof moves vertex 2 from twelfth to ninth place relative to the binary and rational computation above.
+
+| Characteristic | Minimum peak rank |
+|---|---:|
+| 2 | 96 |
+| 3 | 99 |
+| 5 | 102 |
+| 0 or any other prime | 105 |
+
+The order is $13,5,12,6,11,4,9,8,2,10,7,3,1,0$. The distinction between characteristics 3 and 5 arises even though the number of colours is three. For comparison, one edge has matrix $J-I$ with determinant 2. That single-edge matrix loses rank only in characteristic two.
+
+[The flattening definition](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCut.lean) allows full words on both sides, reading only the coordinates on the relevant half. Repeating rows and columns does not affect rank. The projection theorem proves that restriction to sample words retains exactly the same rank when each proper colouring agrees with a sample on each respective half. The [Grötzsch proof](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutMycielski.lean) treats every cut directly via the apex recolouring argument.
+
+**The lower bound.** Every order visits a set of seven vertices. [Six explicit maps](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutSymmetry.lean) act on the incidence graph. The [coverage test](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutBalanced.lean) proves that the images of 19 masks, also allowing side exchange, cover exactly the 3,432 labelled subsets of size seven. This tests a truth table indexed by all $2^{14}$ subsets against two independently calculated cardinality thresholds. On 18 seeds, [triangular minors](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutTriangles.lean) of order 105 work over every field. Each certificate lists 105 whole colourings. Taking a prefix from one and a suffix from another gives a failed edge below the diagonal and a proper colouring on the diagonal.
+
+**The upper bound.** For each unbalanced prefix of the displayed order, the [short side](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutOrder.lean) has at most 96 internally proper assignments. The [projection check](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutProjection.lean) covers even the internally proper assignments that might fail to extend. At the middle mask 14960, each side has 132 proper assignments. The [same test](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutMiddle.lean) reduces the full matrix to a $132\times132$ matrix $A$.
+
+**Why the middle rank changes.** The nonzero Smith factors computed over the integers are
+
+$$
+1^{[96]},\quad 2^{[3]},\quad 6^{[3]},\quad 120,\quad 360,\quad 1080.
+$$
+
+Exponents in brackets denote multiplicities. Append 27 zeros to get $d_0,\ldots,d_{131}$. In any field, the nonzero images form an initial segment of length $r$ given by the table. The [rank proof](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutRank.lean) uses two direct checks, so it needs no assumption about the software for Smith reduction.
+
+* The first $r$ [pivot combinations](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutPivots.lean) of rows of $A$ vanish before their pivot positions and have $d_i$ on the diagonal. This gives rank at least $r$.
+* From index $r$ onward the [relation combinations](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutRelations.lean) have coefficients forming a unit lower triangular matrix on the last $132-r$ coordinates. Every entry of product row $i$ is divisible by $d_i$, with exact zero required for $d_i=0$. These $132-r$ independent vectors annihilate the matrix in the field. Thus the rank is at most $r$.
+
+The [product](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutProduct.lean) packs 132 binary columns at intervals of 20 bits. Coefficients use 12 bits with a common bias of 2,048. Since $132\cdot2^{12}<2^{20}$, [ordinary integer arithmetic](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ColourCutDigits.lean) computes all dot products without carries between columns. Subtract the bias product only after extraction. Lean verifies the rank statements and the stated optimum. The Smith list as an integer classification and the census of all 80 orbits are computational results.
+
+**Context.** These are instances of the prefix matrices used in [Nisan's rank method](https://doi.org/10.1145/103418.103462) for noncommutative algebraic branching programs, with a colour letter per vertex in a prescribed order. [Work on counting colourings by cutwidth](https://arxiv.org/abs/2110.02730) relates compatibility ranks to the field and the number of colours. Here the internal edge constraints are retained, all orders of one graph are covered, and the proof is unconditional. An unrestricted circuit need not have a small factorization across a single vertex prefix.
+
+**Checking the data.** [The generator](heawood_proof.py) reconstructs the samples and the two triangular certificates. It chooses pivot columns by the gcd of their entries in the remaining Hermite rows. For the upper certificate it applies the same procedure to the transpose. Dividing each nonzero Hermite row by its diagonal and completing with identity rows gives a unit upper triangular matrix $Z$. The rows of $Z^{-T}$ give the needed relations after the corresponding row permutation. The generator checks the products directly. An independent elimination uses pairs of half assignments over eleven prime fields. Deleting a duplicate matrix row preserves rank while failing projection coverage, a control against conflating the two checks.
+
+From this directory with python-flint 0.9.0, run
+
+```sh
+python3 -B heawood_proof.py
+```
+
+From the Lean project directory, [the audit](../../ColourCutAudit.lean) and its isolated kernel check run with
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ColourCutOptimal Mettapedia.Combinatorics.WitnessRigidity.ColourCutMycielski
+lake env python3 -B ../../tools/witness-rigidity/replay.py ColourCutAudit
+```
+
 ## Petersen and the two cubic graphs on 12 vertices
 
 [OpenGoat question](https://opengoat.com/c/pnp/t/ca1af245f0cf6b8508638403aa7353194dfba7a25d4f5852a36a8cf12441ad22) · [joint Smith histogram](cubic.csv) · [computation](cut_spectra.py)
