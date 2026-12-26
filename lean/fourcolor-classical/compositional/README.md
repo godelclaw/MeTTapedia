@@ -4148,6 +4148,85 @@ cuts, the single-zero witnesses and two complete colourings.
 These are program checks. The palette theorem is uniform and
 independent of these examples and of the classical catalogue.
 
+### When large faces touch
+
+Call faces larger than pentagons large. Use the same hypotheses as
+[ResidualGain](../MettapediaFourColor/LocalGeometric.lean). If a
+pentagon has three consecutive pentagonal neighbours, use the
+overlap repair. Otherwise fix any prescription of two colours
+on **all** the large faces. The [decision theorem](../MettapediaFourColor/LocalPortSideDecision.lean)
+says exactly when it extends to the whole map with four colours.
+The pentagons can use any of the four. The proof does not assume
+that every map admits such a prescription.
+
+**One bit makes chains alternate.** Think of the four colours as
+two pairs. First colour some faces using the first pair, including
+all the large faces. The requirement for filling the rest with the
+second pair is simple. The first colouring must be proper and meet
+every vertex of the cubic map.
+
+To see why this suffices, look at any remaining pentagon. Two
+remaining neighbours cannot be consecutive. If there are two,
+the gaps between them consist of one assigned face and two assigned
+faces. Label each link between remaining pentagons by whether the
+assigned colours at its two ends differ. At the one-face gap the
+two links see the same colour. At the two-face gap they see
+opposite colours. Hence the [link bit flips](../MettapediaFourColor/LocalPortSideFlip.lean).
+Every closed chain is even, however long it is. Alternating the
+second pair works everywhere. Conversely three mutually touching
+faces cannot share just two colours. This proves the
+[exact extension criterion](../MettapediaFourColor/LocalPortSideSeed.lean).
+
+**Which pentagons should join the first pair?** The pentagon graph
+is subcubic and no edge lies in two triangles. Its
+[triangles are disjoint](../MettapediaFourColor/LocalPortSideTiles.lean).
+Each triangle needs one corner in the first pair. List a corner
+if at least one of the first two colours avoids all its large
+neighbours. Chosen corners on different triangles cannot touch.
+Their common neighbour on a side of that link would be large,
+[requiring three colours in the pair](../MettapediaFourColor/LocalPortSideNecessity.lean).
+Conversely a nonconflicting selection
+[installs the required first part](../MettapediaFourColor/LocalPortSideSufficiency.lean).
+
+* Reject an improper prescription. Repeatedly strike out any
+  corner with no compatible answer on some other triangle.
+  Each [strict pass](../MettapediaFourColor/LocalPortSidePrune.lean)
+  drops the total list size. An empty list means no extension.
+* When the lists stop changing, each singleton is forced.
+  No other surviving choice can touch it. Each other list
+  has at least two corners. Give a corner one slot, shared
+  with the opposite corner if an edge joins the two triangles.
+  Each corner has at most one edge leaving its triangle.
+* Any group of k nonforced lists has at least 2k corners and
+  [at least k slots](../MettapediaFourColor/LocalPortSideCount.lean).
+  Forced slots are private. Hall's marriage theorem gives
+  [one simultaneous choice](../MettapediaFourColor/LocalPortSideHall.lean).
+  This is why pairwise support suffices here. In general it need
+  not imply a joint choice.
+
+**A geometric supplier.** Take centres among the large faces
+meeting every large-large edge exactly once. Mark pentagons that
+touch a centre. Suppose every pentagon triangle has zero or two
+marked corners. In the latter case call the third corner a tip.
+In the graph of unmarked pentagons require that no two distinct
+tips be joined by a walk of length one or three. Assign centres
+one colour and other large faces the other. Retain the tips and
+on untouched triangles drop corners touching a tip. The
+[spacing rule](../MettapediaFourColor/LocalPortSideSpacing.lean)
+leaves at least two choices per untouched triangle and supplies
+the support condition. The [native theorem](../MettapediaFourColor/LocalPortSideCentres.lean)
+gives a Tait colouring, including when a single large face meets
+all large-large contacts and its shadow satisfies this test.
+
+A [program replay](../../../tools/fourcolor/micromath/embedded/phase_side_centres.py)
+splits one pole or both poles of two examples. It checks full
+colourings of the 62- and 124-vertex cubic maps. The first also
+has a proper prescription forcing two adjacent corners, 12 and 15,
+beside large faces 0 and 3. Changing the prescription matters.
+The matching theorem is uniform. Finding a successful assignment
+without the spacing hypotheses remains open. A triangle of large
+faces itself requires a different allocation of the palettes.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

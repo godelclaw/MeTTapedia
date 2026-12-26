@@ -3130,6 +3130,31 @@ edge of the resulting Tait colouring. It also checks single-zero
 flows at all 84 and 210 edges respectively. This is separate
 finite evidence for the scope of the overlap obstruction.
 
+## Side bits and the choice of a first pair of colours
+
+Run `phase_side_bits.py` with the four arguments of
+`phase_layer_bend.py`. Five membership bits and five colour bits
+specify a pentagonal rim. The two sides of an unassigned neighbour
+carry first-pair colours. Compare these colours to get a link bit.
+The challenge proves that no two unassigned positions have the same
+link bit when (i) every consecutive pair contains an assigned vertex
+and (ii) consecutive assigned colours differ. The other law proves
+that three pairwise different colours use both palettes.
+
+Readback checks all 1,024 assignments per law. Omitting the last
+properness condition admits 16 failures. The linked proof took
+48,515 instructions, 460,927 bytes, 331,822 Zstandard bytes and
+a median 3.26 ms for five checks. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortSideDecision.lean)
+handles geometry, arbitrary walks, pruning, Hall's theorem and
+extension of the same prescribed colours.
+
+Run `python3 -B phase_side_centres.py` for two maps with large faces
+touching along edges. The replay checks the short cuts, a single-zero
+flow on every edge, spacing, the selected corners, link alternation
+and complete colourings. On the first map the assignment with
+centres 4 and 5 fails while centre 30 works. The second uses centres
+58 and 61. The examples are independent program checks.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
