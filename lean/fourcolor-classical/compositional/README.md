@@ -3692,6 +3692,63 @@ selection problem is to avoid all remote odd circuits somewhere,
 allowing this exterior matching to change. These results place
 conditions on a hypothetical contact. They do not prove that
 every map has this contact or eliminate a classical certificate.
+### Two different interiors behind the same six colours
+
+Consider two pentagonal faces sharing an edge. In the dual, erase
+their two centres. Starting at an end of their common edge, read
+the six surrounding colours in order. To [restore both centres](../MettapediaFourColor/LocalPortChamberFill.lean),
+choose a colour absent from positions 0123 and one absent from
+3450. They must be **different**. The equivalence keeps the whole
+exterior fixed. It uses the actual [order of the spokes](../MettapediaFourColor/LocalPortChamberFrame.lean)
+in the spherical rotation.
+
+Suppose that every colouring reachable from a given exterior by
+vertex Kempe exchanges fails this test. Count colourings in this
+class by boundary word up to relabelling. The same sixteen
+four-point probes used at a hexagon give [linear equations](../MettapediaFourColor/LocalPortChamberBalance.lean)
+on the eighteen possible failing words. [Solving them](../MettapediaFourColor/LocalPortChamberProfile.lean)
+leaves two parameters, one the count of 010123. This count is zero.
+Indeed, in a word ABABCD the AC chain from 0 to 4 and the BD chain
+from 3 to 5 would cross. If the first is absent, switch AC at 0 and
+fill with D,A. If the second is absent, switch BD at 3 and fill with
+C,B. Consequently [sixteen types survive](../MettapediaFourColor/LocalPortChamberCross.lean).
+The words 012312 and 012321 each occur twice as often as any of
+the other fourteen. All occur.
+
+In particular, read the six differences between consecutive colours
+using bitwise XOR. There are [seven choices](../MettapediaFourColor/LocalPortChamberCells.lean)
+for a minority pair of equal differences with a second value on
+the other four spokes. Use 04 and 24. By [renaming colours](../MettapediaFourColor/LocalPortChamberNames.lean)
+these give 012123 and 030123. Start at spoke 0 in the first case
+and 2 in the second. Follow the return for difference 2. In each
+case toggle 2 on the interval strictly after the smaller endpoint
+through the larger endpoint. Both starts give the same three rows.
+
+| Return | Word | Possible ordered centre colours |
+| --- | --- | --- |
+| 1 | 032123 | none |
+| 3 | 030323 | 2,1 |
+| 5 | 030301 | 1,2 |
+
+Only [return 1](../MettapediaFourColor/LocalPortChamberReturn.lean) can
+persist. The two resulting colourings agree on all six corners.
+But one contains a chain joining 0 to 2 on the even colours and
+the other contains a chain joining 1 to 3 on the odd colours.
+Their endpoints alternate. The chains [meet strictly inside](../MettapediaFourColor/LocalPortChamberConflict.lean)
+the exterior disk at a vertex where the two colourings have
+different parity. Repeated exchanges with difference 2 alone
+cannot take one to the other.
+
+In the spherical residual problem with no hexagonal faces,
+[Chamber.many](../MettapediaFourColor/LocalPortChamberNative.lean)
+gives an improvement or at least 47 directed contacts with this
+property. For each initial single-edge matching overlap at such
+a contact the two witnesses belong to the same reachable class.
+The contacts may overlap. The finite word checks and the linear
+elimination are kernel checked. [Micromath](../../../tools/fourcolor/micromath/embedded/phase_chamber_law.py)
+checks the displayed switch and filling law. It remains to turn the
+forced interior disagreement into an improvement at some contact.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

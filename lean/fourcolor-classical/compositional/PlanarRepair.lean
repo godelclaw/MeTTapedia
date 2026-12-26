@@ -35,6 +35,7 @@ import MettapediaFourColor.LocalPortBridgeExample
 import MettapediaFourColor.LocalPortBarrierWindow
 import MettapediaFourColor.LocalPortSixSelection
 import MettapediaFourColor.LocalPortSixBoxes
+import MettapediaFourColor.LocalPortChamberNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -851,6 +852,35 @@ run_cmd do
     [``Port.Dual.Moment.Native.Sharp.read, ``laws, ``inputs, ``read_order, ``supply_split, ``supply_clean, ``four_forks, ``boxes]
     [``ReturnMap.trapped, ``ReturnMap.rescued, ``ReturnMap.coloured, ``PhaseSquare.finish,
      ``Port.Dual.Sealed.target, ``TwinCut.Switch.colour, ``TwinCut.colourable]
+
+open Port.Dual.Moment.Chamber in
+run_cmd do
+  checkRepairRoots "Interior conflict from two actual pentagons"
+    [``Port.Dual.Moment.Chamber.fixed_entry, ``Port.Dual.Moment.Chamber.reduce,
+     ``Port.Dual.Moment.Chamber.read, ``Port.Dual.Moment.Chamber.balance,
+     ``Port.Dual.Moment.Chamber.solve, ``Port.Dual.Moment.Chamber.total,
+     ``Port.Dual.Moment.Chamber.distribution, ``Port.Dual.Moment.Chamber.escape,
+     ``Port.Dual.Moment.Chamber.rigid, ``Port.Dual.Moment.Chamber.read_cell,
+     ``Port.Dual.Moment.Chamber.seven, ``Port.Dual.Moment.Chamber.routes,
+     ``Port.Dual.Moment.Chamber.turn, ``Port.Dual.Moment.Chamber.corner,
+     ``Port.Dual.Moment.Chamber.root, ``Port.Dual.Moment.Chamber.read_row,
+     ``Port.Dual.Moment.Chamber.order, ``Port.Dual.Moment.Chamber.connected,
+     ``Port.Dual.Moment.Chamber.third, ``Port.Dual.Moment.Chamber.tip,
+     ``Port.Dual.Moment.Chamber.ordered, ``Port.Dual.Moment.Chamber.exterior_choices,
+     ``Port.Dual.Moment.Chamber.initial, ``Port.Dual.Moment.Chamber.pentagon,
+     ``Port.Dual.Moment.Chamber.interior, ``Port.Dual.Moment.Chamber.internal,
+     ``Port.Dual.Moment.Chamber.line_iff, ``Port.Dual.Moment.Chamber.agree,
+     ``Port.Dual.Moment.Chamber.rebuild, ``Port.Dual.Moment.Chamber.same_seed,
+     ``Port.Dual.Moment.Chamber.start, ``Port.Dual.Moment.Chamber.force,
+     ``Port.Dual.Moment.Chamber.arrive, ``Port.Dual.Moment.Chamber.different,
+     ``Port.Dual.Moment.Chamber.intersect, ``Port.Dual.Moment.Chamber.point,
+     ``Port.Dual.Moment.Chamber.conflict, ``Port.Dual.Moment.Chamber.colour,
+     ``Port.Dual.Moment.Chamber.alternative, ``Port.Dual.Moment.Chamber.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

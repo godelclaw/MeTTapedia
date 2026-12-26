@@ -2940,6 +2940,27 @@ edges replaced from either input pairing is four in every success.
 The program verifies an actual colouring on each success. This is
 an obstruction to retaining those edges at that opening, with no
 claim about other repairs or a minimal counterexample.
+## Two pentagons and one common boundary
+
+Run `python3 -B phase_chamber_law.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+in a fresh output directory. Choose 012123 starting at spoke 0
+or 030123 starting at spoke 2. The remaining inputs are the
+return spoke, a candidate ordered pair of centre colours and a
+common XOR translation of the palette. For returns 1, 3 and 5,
+Micromath proves when the switched boundary equals the translate
+of 032123 and checks the exact relation on **both** centre colours.
+Return 1 has no extension. Returns 3 and 5 have just the translates
+of (2,1) and (1,2) respectively. Input readback checks all 1,024
+assignments. Omitting return 5 misses eight of them.
+
+The linked proof took 74,923 instructions, 710,327 raw bytes and
+527,456 Zstandard bytes. The local median of five checks was 4.3 ms.
+The replay also tests a false target and a broken join. The
+[Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortChamberNative.lean)
+supplies the two starting words under the no-improvement assumption
+and establishes the interior intersection. These geometric steps
+remain outside the Boolean challenge.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
