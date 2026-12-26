@@ -307,3 +307,76 @@ theorem focus_since_task (limit cap : Nat) (p : Pace) (calls : List Call) (vs : 
 #print axioms focus_since_task
 
 end Mettapedia.Machines.IterController.SuccessfulNop
+
+namespace Mettapedia.Machines.IterController.CheckedTask
+
+open Upstream SuccessfulNop
+
+/-- In a run with an external completion check, a returned nop requests
+the same pause as a full burst. This projects the host's two bits into
+Iter's existing finish rules. A failed or interrupted check resumes from
+the saved state. A passing check stops the runner outside this relation. -/
+def finish (nop full checked : Bool) : Instruction :=
+  if checked && nop then .finish false true else .finish nop full
+
+theorem pause_unchanged (nop full checked : Bool) (s : Layers) :
+    step (finish nop full checked) s =
+      some (.boundary (nop || full) (nop && !checked) (nop || full), s) := by
+  cases checked <;> cases nop <;> cases full <;> rfl
+
+/-- A completed batch saved just before checking the task. -/
+def saved (limit cap : Nat) (p : Pace) (v : Cycle) : Pace :=
+  { advance limit cap p v with burst := false }
+
+theorem saved_step (limit cap : Nat) (p : Pace) (v : Cycle) (s : Layers) :
+    let w := observed cap v
+    let q := saved limit cap p v
+    step (finish (calledNop cap w.calls) (full limit p w) true) s =
+      some (.boundary (rest limit cap p w) q.burst (rest limit cap p w), s) ∧
+    q.count = (if rest limit cap p w then 0 else used p v) ∧
+    q.post = (if v.signal = .user then false else p.burst || p.post) := by
+  dsimp only
+  rw [pause_unchanged]
+  exact ⟨by simp [rest, saved], rfl, rfl⟩
+
+theorem keeps_focus (limit cap : Nat) (turns : List Cycle) (p : Pace)
+    (fresh : p.burst = false) (busy : p.post = false) :
+    let q := turns.foldl (saved limit cap) p
+    q.burst = false ∧ q.post = false := by
+  induction turns generalizing p with
+  | nil => exact ⟨fresh, busy⟩
+  | cons v vs ih =>
+    apply ih (saved limit cap p v) rfl
+    simp [saved, advance, next, fresh, busy]
+
+/-- At every resume point after receiving a task, a quiet poll continues
+that task, independently of call outcomes, clock limits and pauses. -/
+theorem resume (limit cap : Nat) (p : Pace) (calls : List Call) (rest : List Cycle) :
+    let q := (⟨.user, calls⟩ :: rest).foldl (saved limit cap) p
+    prompt q .quiet = .prepare .continue false false := by
+  let first := saved limit cap p ⟨.user, calls⟩
+  obtain ⟨fresh, busy⟩ := keeps_focus limit cap rest first rfl rfl
+  change prepare .quiet (rest.foldl (saved limit cap) first).burst
+    (rest.foldl (saved limit cap) first).post = _
+  rw [fresh, busy]
+  rfl
+
+/-- The restarted owner may have new grants and a different tool purse.
+Only the recorded remaining model count must survive. Each admitted retry
+is an issue of its own, regardless of whether a reply ever arrives. -/
+theorem model_balance_across_restart (before after : List Instruction)
+    (s mid resumed last : Layers) (first : run before s = some mid)
+    (kept : resumed.funds.count .model = mid.funds.count .model)
+    (second : run after resumed = some last) :
+    s.funds.count .model = (before.flatMap charge).count .model +
+      (after.flatMap charge).count .model + last.funds.count .model := by
+  have a := (conservation before s mid first).2.1
+  have b := (conservation after resumed last second).2.1
+  rw [a, List.count_append, ← kept, b, List.count_append, Nat.add_assoc]
+
+#print axioms pause_unchanged
+#print axioms saved_step
+#print axioms resume
+#print axioms model_balance_across_restart
+
+end Mettapedia.Machines.IterController.CheckedTask
