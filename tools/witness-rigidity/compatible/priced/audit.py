@@ -35,6 +35,7 @@ ADDITIONS = {
     "PowerElementaryAudit.lean": 62,
     "IntegralWidthAudit.lean": 27,
     "BezoutWidthAudit.lean": 19,
+    "CutGapAudit.lean": 41,
 }
 
 

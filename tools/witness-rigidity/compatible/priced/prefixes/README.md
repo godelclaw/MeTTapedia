@@ -117,6 +117,8 @@ At each step retain the recovered rows after one more letter. The new family at 
 
 The [enumeration](bezout.py) compares independent cut factorizations against products directly for all three-bit width-one tables modulo 2 through 8. Modulo four, 1,486 tables pass the first cut and 1,486 pass the second. Exactly 460 pass both, the same set as the products. The matrix $2I_2$ over this ring has determinant zero and vanishes modulo two, yet direct enumeration gives inner rank two. Testing determinants alone would give a wrong answer.
 
+The hypothesis matters. On $4h$ letters of a $q$-symbol alphabet, the [sharp counterexample](../coherence) attains width $q^h$ in one fixed integral domain despite inner rank one on every bipartition. The same table has width one in the ambient polynomial ring.
+
 ## Boundaries and prior work
 
 * On the empty word, two is impossible over the rationals. A matrix product with no factors is the identity even though the one-entry cut has rank one.
