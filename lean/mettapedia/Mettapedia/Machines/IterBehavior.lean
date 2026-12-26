@@ -6,10 +6,9 @@ public import Mettapedia.Machines.IterController
 # Behavioral laws for upstream Iter control
 
 The Upstream fragment of Iter.module has four input forms. The host chooses
-the signal, validates transformations and classifies provider replies. It
-also reports whether the retained call names include nop and whether the
-fast counter reached its limit. This file connects those observations to
-the same step function used for the decorated controller.
+the signal, validates transformations, classifies provider replies and
+supplies the two finish bits. Upstream models the name test in Iter d207c43.
+SuccessfulNop supplies the same controller with evidence of a normal return.
 
 Pacing counts cycles that reach their finish decision. No bound on a
 network wait, retry sequence, failed step, or time to solve a task follows.
@@ -191,7 +190,7 @@ theorem fast_bound (limit cap : Nat) (p : Pace) (vs : List Cycle)
     omega
 
 /-- A proposed nop can change the next task even without a tool result.
-This is the name test of the pinned loop, including the native adapter. -/
+This is the name test of the pinned loop before the correction. -/
 theorem refused_nop (p : Pace) (limit cap : Nat) :
     let rejected : Cycle := ⟨.notice, [⟨"nop", none⟩]⟩
     prompt (next limit (cap+1) p rejected) .quiet = .prepare .select true false :=
@@ -224,3 +223,87 @@ theorem repeated_user (limit cap : Nat) (p : Pace) (calls : List Call)
 #print axioms selection_without_grant
 
 end Mettapedia.Machines.IterController.Upstream
+
+namespace Mettapedia.Machines.IterController.SuccessfulNop
+
+open Upstream
+
+/-- The effect log retains every result. Only the pacing observation projects
+successful calls. Apply the limit first, so refusal cannot free a position. -/
+def observed (cap : Nat) (v : Cycle) : Cycle :=
+  {v with calls := (v.calls.take cap).filter (fun c => c.result == some .returned)}
+
+def advance (limit cap : Nat) (p : Pace) (v : Cycle) : Pace :=
+  next limit cap p (observed cap v)
+
+/-- A successful return must belong to this very nop. A success on another
+tool cannot count, nor can a nop outside the retained prefix. -/
+theorem burst_iff (limit cap : Nat) (p : Pace) (v : Cycle) :
+    (advance limit cap p v).burst = true ↔ ⟨"nop", some .returned⟩ ∈ v.calls.take cap := by
+  have short : (observed cap v).calls.length ≤ cap :=
+    Nat.le_trans (List.length_filter_le _ _) (by rw [List.length_take]; exact Nat.min_le_left _ _)
+  change calledNop cap (observed cap v).calls = true ↔ _
+  rw [calledNop, List.take_of_length_le short, List.any_eq_true]
+  simp only [observed, List.mem_filter, beq_iff_eq]
+  constructor
+  · rintro ⟨⟨name, result⟩, ⟨mem, rfl⟩, rfl⟩
+    exact mem
+  · exact fun mem => ⟨⟨"nop", some .returned⟩, ⟨mem, rfl⟩, rfl⟩
+
+/-- The exact difference from the pinned implementation, for any starting
+clock, signal, call cap and batch. All other pacing states are identical. -/
+theorem changes_iff (limit cap : Nat) (p : Pace) (v : Cycle) :
+    advance limit cap p v ≠ next limit cap p v ↔
+      (∃ c ∈ v.calls.take cap, c.name = "nop") ∧
+      (⟨"nop", some .returned⟩ : Call) ∉ v.calls.take cap := by
+  have old : calledNop cap v.calls = true ↔ ∃ c ∈ v.calls.take cap, c.name = "nop" := by
+    simp [calledNop]
+  have new : calledNop cap (observed cap v).calls = true ↔
+      (⟨"nop", some .returned⟩ : Call) ∈ v.calls.take cap := burst_iff limit cap p v
+  have subset : calledNop cap (observed cap v).calls = true → calledNop cap v.calls = true :=
+    fun h => old.mpr ⟨_, new.mp h, rfl⟩
+  rw [← old, ← new]
+  have sameClock : full limit p (observed cap v) = full limit p v := rfl
+  have sameSignal : (observed cap v).signal = v.signal := rfl
+  cases a : calledNop cap v.calls <;> cases b : calledNop cap (observed cap v).calls <;>
+    simp_all [advance, next, rest, used]
+
+/-- Even at the pace limit, a failed nop alone cannot leave the user task.
+The pause is still due. -/
+theorem pause_only (limit cap : Nat) (p : Pace) (v : Cycle)
+    (due : full limit p v = true) (missing : (⟨"nop", some .returned⟩ : Call) ∉ v.calls.take cap) :
+    rest limit cap p (observed cap v) = true ∧ advance limit cap p v = next limit cap p ⟨v.signal, []⟩ := by
+  have no : calledNop cap (observed cap v).calls = false :=
+    Bool.eq_false_iff.mpr (mt (burst_iff limit cap p v).mp missing)
+  have due' : full limit p (observed cap v) = true := due
+  have due'' : full limit p ⟨v.signal, []⟩ = true := due
+  have empty : calledNop cap [] = false := by simp [calledNop]
+  simp [advance, next, rest, no, empty, due', due'', show (observed cap v).signal = v.signal from rfl]
+
+/-- Start at the most recent user task and include its own batch. The next
+quiet poll continues that task exactly when no retained nop returned. -/
+theorem focus_since_task (limit cap : Nat) (p : Pace) (calls : List Call) (vs : List Cycle)
+    (quiet : ∀ v ∈ vs, v.signal ≠ .user) :
+    let turns := (⟨.user, calls⟩ : Cycle) :: vs
+    prompt (turns.foldl (advance limit cap) p) .quiet = .prepare .continue false false ↔
+      ∀ v ∈ turns, (⟨"nop", some .returned⟩ : Call) ∉ v.calls.take cap := by
+  intro turns
+  have q : ∀ v ∈ vs.map (observed cap), v.signal ≠ .user := by
+    intro v hv
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hv
+    exact quiet w hw
+  have law := Upstream.focus_since_task limit cap p (observed cap ⟨.user, calls⟩).calls _ q
+  change prompt ((turns.map (observed cap)).foldl (next limit cap) p) .quiet =
+    .prepare .continue false false ↔ ∀ v ∈ turns.map (observed cap), calledNop cap v.calls = false at law
+  rw [List.foldl_map] at law
+  refine law.trans ?_
+  simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  exact forall_congr' fun v => forall_congr' fun _ =>
+    Bool.eq_false_iff.trans (not_congr (burst_iff limit cap p v))
+
+#print axioms burst_iff
+#print axioms changes_iff
+#print axioms pause_only
+#print axioms focus_since_task
+
+end Mettapedia.Machines.IterController.SuccessfulNop
