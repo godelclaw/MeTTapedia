@@ -18,6 +18,7 @@ ADDITIONS = {
     "WitnessValuationAudit.lean": 19,
     "ColumnPartitionAudit.lean": 12,
     "PetersenAudit.lean": 40,
+    "SpokeFitAudit.lean": 35,
 }
 
 

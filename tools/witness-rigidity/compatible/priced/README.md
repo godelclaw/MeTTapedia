@@ -11,7 +11,7 @@ On the Petersen graph, consider the cut separating the outer cycle from the inne
 | 5 | 21 | 19,740 |
 | Unrestricted | 21 | 3,477,660 |
 
-The fourth level changes which offers can force 20 rows. The fifth raises the maximum. The price assignment can depend on the offer and stays fixed when the continuation arrives. The count in the last column counts sets once regardless of how many assignments work. These are exhaustive computational results. The equivalence between the price question and the computation is proved in Lean for arbitrary relations.
+The fourth level changes which offers can force 20 rows. The fifth raises the maximum. The price assignment can depend on the offer and stays fixed when the continuation arrives. The count in the last column counts sets once regardless of how many assignments work. Lean proves all the lower bounds, the unrestricted maximum of 21 and the independent repetition rate of 21. The smaller upper bounds and the multiplicities use two exhaustive computations.
 
 ## Representatives and private continuations
 
@@ -134,6 +134,48 @@ In Mathlib the [rank of a matrix over a subsingleton ring is one](https://github
 
 The ternary test case with rows $(1,2,0),(2,1,0)$ has rank **one**. As board-2 observed, the second row is twice the first. Its two singleton classes are valid, as is a single class containing the first two columns. Changing the second row to $(2,2,0)$ gives rank two since the first two columns have determinant $1$ modulo three. [Finite controls](columns.py) check both images on all 27 inputs and the factorization at five small moduli.
 
+## The sharp support rank and the rate of independent repetition
+
+**The minimum rank over all fields and all matrices with this support is 21.** The unweighted integer calculation gave 24 as the best upper bound from reducing that matrix modulo a prime. We can close the gap by keeping the zero pattern and changing the nonzero coefficients. Rank below 21 is impossible by the triangular certificate.
+
+### Where the weights come from
+
+Identify the colours with $\mathbb Z/3$. For each proper cycle colouring, put its singleton first. The outer word is then a relabelling of $20101$ and the inner word a relabelling of $20011$. Record the singleton position $i$ and write the relabelling as $t\mapsto x+st$ where $s=\pm1$. The row $(i,x,s)$ sees exactly the following columns, with arithmetic modulo 5 and 3 in the first two positions.
+
+| Column | Weight in $\mathbb F_4$ |
+|---|---|
+| $(i+1,x-s,s)$ | $1$ |
+| $(i+2,x-s,-s)$ | $1$ |
+| $(i-2,x,-s)$ | $a_s$ |
+| $(i-1,x+s,s)$ | $a_s$ |
+
+Take $\omega^2=\omega+1$, $a_+=\omega^2$, $a_-=\omega$. [The independent check](four.py) compares the formula with the actual compatibility test on every entry.
+
+Here is a short way to see the cancellation behind this choice. Extend to $\mathbb F_{16}$ and act on functions of the form $z^i u^x b_s$, where $z^5=u^3=1$. Both orders are odd, so the 15 characters give a basis on the two cyclic coordinates by the Vandermonde determinant. The two orientations give the matrix
+
+$
+\begin{pmatrix}
+zu^{-1}+\omega^2 z^{-1}u & z^2u^{-1}+\omega^2 z^{-2}\\
+z^2u+\omega z^{-2} & zu+\omega z^{-1}u^{-1}
+\end{pmatrix}.
+$
+
+Its determinant is $z+z^{-1}+z^2+z^{-2}+u+u^{-1}$. The first four terms sum to the indicator of $z\ne1$, the last two to the indicator of $u\ne1$. In characteristic two their sum vanishes in $1+4\cdot2=9$ blocks. Each such block has rank one. At $(1,1)$ the top left entry is $\omega$, and when $z\ne1$ its vanishing would make $z^2$ both a fifth and a third root of unity. The six remaining blocks have full rank. Thus the rank is $9+2\cdot6=21$, unchanged by field extension.
+
+[The Lean certificate](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitCertificate.lean) checks a rectangular product through 21 coordinates over [four explicit scalars](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitQuad.lean). It checks every zero and nonzero directly against the two cycle colourings. [The lower bound](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitRank.lean) applies over any field. These arguments are independent of the character calculation. A separate binary expansion using two-by-two multiplication matrices gives rank 42, as expected by restriction of scalars. Assigning weight one everywhere on the support gives rank 26 over the very same four-element field.
+
+### Every tensor power
+
+Let $U_d$ denote the worst minimum representative size over all offers for $d$ independent copies, with prices tied. The [finite theorem](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitExact.lean) gives
+
+$
+U_d\le 21^d\le (4d+1)U_d.
+$
+
+With ordered prices the worst size is **exactly** $21^d$, attained using at most $4d+1$ levels. Tensor the two rectangular factors to get the upper bound. For the lower bound, take words in the 21 diagonal labels. Charge the sum of their levels from the five-level certificate. If a word is accepted by another word's private continuation, its level in each changed coordinate must increase strictly. Thus a replacement of no greater total price must be identical. Taking a largest equal-sum class yields the unpriced estimate. [The general product lemma](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitPower.lean) works with any ordered block certificate. [The limit proof](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitLimit.lean) gives $\lim_{d\to\infty} U_d^{1/d}=21$.
+
+This specializes the induced-matching rate of [Groenland et al., §§3 and 7](https://arxiv.org/abs/2312.03859). Their Lemma 7.1 takes words of a fixed balanced composition. Grouping by total level here gives a bound for every length. With one level per diagonal entry this estimate has denominator $20d+1$. Reusing levels changes it to $4d+1$. The [Helly capacity manuscript, Theorem 1.1](https://hexagonmath.org/pdf/2612.04737v1) treats the largest inclusion-minimal cover of a prescribed relation via a reduction of neighbourhoods. Here the adversary chooses the offer and the compressor minimizes the size of its representative. Changing the offer constraint or allowing the cut to move can change the problem.
+
 ## Petersen verification
 
 Use the [spoke cut](../cut-spectra) of the Petersen graph. Rows are proper three-colourings of the five-cycle and columns are proper three-colourings of the step-two cycle on the same indices. The spoke test requires pointwise inequality. Each side has 30 rows or columns, ordered lexicographically as five digits in $\{0,1,2\}$. Every row has four ones.
@@ -160,6 +202,8 @@ python3 -B petersen.py
 python3 -B spoke_tables.py
 python3 -B smith.py
 python3 -B smith.py --lean
+python3 -B four.py
+python3 -B four.py --lean
 c++ -O3 -std=c++17 -Wall -Wextra -pedantic peel.cpp -o peel
 ./peel | diff -u peel.csv -
 c++ -O3 -std=c++17 -Wall -Wextra -pedantic check_peel.cpp -o check_peel
@@ -171,7 +215,7 @@ cut -d, -f1-3 peel.csv | diff -u independent.csv -
 
 ## Lean verification
 
-[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
+[The core audit](../../PricedAudit.lean) lists 72 theorems. [The transport audit](../../BudgetTransportAudit.lean) lists 51 more. See also the [valuation audit](../../WitnessValuationAudit.lean) and [column audit](../../ColumnPartitionAudit.lean). [The Petersen audit](../../PetersenAudit.lean) names 40 results and [the support audit](../../SpokeFitAudit.lean) names 35. [The combined check](audit.py) adds these to the [construction index](../construction). Run from the Lean project directory with its pinned dependencies.
 
 ```sh
 index=../../tools/witness-rigidity/compatible/priced/audit.py
@@ -182,6 +226,7 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py BudgetTransportAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py WitnessValuationAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py ColumnPartitionAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py PetersenAudit
+lake env python3 -B ../../tools/witness-rigidity/replay.py SpokeFitAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/replay_paths.py
 lake env lean ../../tools/witness-rigidity/AllAxioms.lean
 ```
