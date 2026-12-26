@@ -1,0 +1,55 @@
+"""Audit priced witnesses and the earlier construction index in one Lean environment."""
+
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE.parent))
+from construction.audit import declarations, verify
+
+ADDITIONS = {
+    "PricedAudit.lean": 72,
+}
+
+
+def combined():
+    base, checks = declarations()
+    imports = set(base)
+    for name, count in ADDITIONS.items():
+        lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+        imports.update(line for line in lines if line.startswith("import "))
+        extra = [line for line in lines if line.startswith("#print axioms ")]
+        if len(extra) != count:
+            raise ValueError(f"{name} has {len(extra)} declarations, expected {count}")
+        checks.extend(extra)
+    if len(set(checks)) != len(checks):
+        raise ValueError("Duplicate declaration")
+    return sorted(imports), checks
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--targets", action="store_true", help="print the modules to build")
+    imports, checks = combined()
+    if parser.parse_args().targets:
+        print(" ".join(line.removeprefix("import ") for line in imports))
+        return
+    body = "\n".join(imports + checks) + "\n"
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / "CheckPriced.lean"
+        path.write_text(body, encoding="utf-8")
+        run = subprocess.run(["lean", str(path)], text=True, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT)
+        if run.returncode:
+            print(run.stdout, end="")
+            run.check_returncode()
+        n = verify(path.stem, body, run.stdout)
+    print(f"Checked {n} distinct declarations together across {len(imports)} imports.")
+
+
+if __name__ == "__main__":
+    main()
