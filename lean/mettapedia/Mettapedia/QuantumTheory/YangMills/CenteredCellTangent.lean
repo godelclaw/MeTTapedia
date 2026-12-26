@@ -97,6 +97,9 @@ theorem Smooth.mean (h : Smooth U) (k : ℕ) (x : Box n) (i : Axis) :
 
 variable [∀ i, NeZero (n i)]
 
+def kineticOn (S : Finset (Box n × Axis)) (U : ℝ → Field (Box n) SU2) :=
+  ∑ l ∈ S, ‖deriv (fun t => quaternion (U t l)) 0‖^2
+
 def kinetic (U : ℝ → Field (Box n) SU2) :=
   ∑ x, ∑ i, ‖deriv (fun t => quaternion (U t (x,i))) 0‖^2
 
@@ -104,13 +107,23 @@ def curvature (S : Mask n) (U : ℝ → Field (Box n) SU2) :=
   ∑ x, ∑ i, ∑ j, if S x i j then speed (fun t =>
     quaternion (face (unit n) (U t) x (i,false) (j,false))) else 0
 
+def driftOn (S : Finset (Box n × Axis)) (U : ℝ → Field (Box (dilate k n)) SU2)
+    (V : ℝ → Field (Box n) SU2) :=
+  ∑ l ∈ S, speed (fun t => quaternion (V t l) * star ((rectangle k n).center (U t) l))
+
 def drift (U : ℝ → Field (Box (dilate k n)) SU2) (V : ℝ → Field (Box n) SU2) :=
-  ∑ l, speed (fun t => quaternion (V t l) * star ((rectangle k n).center (U t) l))
+  driftOn univ U V
+
+omit [∀ i, NeZero (n i)] in
+theorem Smooth.mass_limit_on (h : Smooth U) (S : Finset (Box n × Axis)) :
+    Tendsto (fun t => (∑ l ∈ S, gap (U t l) (U 0 l)^2) / t^2)
+      (𝓝[≠] (0:ℝ)) (𝓝 (kineticOn S U)) := by
+  simp only [kineticOn,gap,sum_div]
+  exact tendsto_finsetSum _ fun l _ => slope_sq (h l)
 
 theorem Smooth.mass_limit (h : Smooth U) :
     Tendsto (fun t => mass (U t) (U 0) / t^2) (𝓝[≠] (0:ℝ)) (𝓝 (kinetic U)) := by
-  simp only [kinetic,mass,gap,sum_div]
-  exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun i _ => slope_sq (h (x,i))
+  simpa only [kinetic,mass,kineticOn,Fintype.sum_prod_type] using h.mass_limit_on univ
 
 theorem Smooth.energy_limit (h : Smooth U) {S : Mask n}
     (hs : ∀ x i j, S x i j → front (U 0) x i j = 0) :
@@ -130,23 +143,32 @@ theorem Smooth.energy_limit (h : Smooth U) {S : Mask n}
   · simpa only [hx,↓reduceIte,zero_div] using
       (tendsto_const_nhds (x := (0:ℝ)) (f := 𝓝[≠] (0:ℝ)))
 
-theorem Smooth.noise_limit {V : ℝ → Field (Box n) SU2}
+omit [∀ i, NeZero (n i)] in
+theorem Smooth.noise_limit_on {V : ℝ → Field (Box n) SU2}
     {X : ℝ → Field (Box (dilate k n)) SU2}
-    (h : Smooth V) (hx : Smooth X) (h0 : X 0 = copy k (V 0)) :
-    Tendsto (fun t => linkNoise (X t) (V t) univ / t^2)
-      (𝓝[≠] (0:ℝ)) (𝓝 (drift X V)) := by
-  simp only [drift,linkNoise,sum_div]
-  refine tendsto_finsetSum _ fun l _ => ?_
+    (h : Smooth V) (hx : Smooth X)
+    {S : Finset (Box n × Axis)} (h0 : ∀ l ∈ S, (rectangle k n).center (X 0) l = quaternion (V 0 l)) :
+    Tendsto (fun t => linkNoise (X t) (V t) S / t^2)
+      (𝓝[≠] (0:ℝ)) (𝓝 (driftOn S X V)) := by
+  simp only [driftOn,linkNoise,sum_div]
+  refine tendsto_finsetSum _ fun l hl => ?_
   let f := fun t => quaternion (V t l) * star ((rectangle k n).center (X t) l)
   have hc : DifferentiableAt ℝ f 0 :=
     (h l).mul (hx.mean k (anchor k n l.1) l.2).star
   have he : f 0 = 1 := by
     unfold f
-    rw [h0,center_copy,Quaternion.self_mul_star,normSq_quaternion]
+    rw [h0 l hl,Quaternion.self_mul_star,normSq_quaternion]
     simp
   refine (speed_limit hc he).congr' (Eventually.of_forall fun t => ?_)
   simp only [f, SU2WilsonForwardNoise.square, SU2WilsonAveragedKernel.pairing_eq_re,
     norm_mul, norm_quaternion, one_mul, norm_star]
+
+theorem Smooth.noise_limit {V : ℝ → Field (Box n) SU2}
+    {X : ℝ → Field (Box (dilate k n)) SU2}
+    (h : Smooth V) (hx : Smooth X) (h0 : X 0 = copy k (V 0)) :
+    Tendsto (fun t => linkNoise (X t) (V t) univ / t^2)
+      (𝓝[≠] (0:ℝ)) (𝓝 (drift X V)) := by
+  exact h.noise_limit_on hx (fun l _ => by rw [h0,center_copy])
 
 /-- Every variable is a curve in its own link space. Keeping any
 additional links constant is allowed. At zero each preceding field
