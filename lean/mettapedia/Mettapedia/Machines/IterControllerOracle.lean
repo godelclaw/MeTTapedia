@@ -35,6 +35,10 @@ def op : Operation → String
   | .model => node "Model"
   | .tool => node "Tool"
   | .turn => node "Turn"
+def verdict : Verdict → String
+  | .returned => node "Returned"
+  | .fault => node "Fault"
+  | .uncertain => node "Uncertain"
 def signal : Signal → String
   | .user => node "User"
   | .notice => node "Notice"
@@ -60,6 +64,7 @@ def instruction : Instruction → String
   | .response r => node "Response" [reply r]
   | .finish n f => node "Finish" [bit n, bit f]
   | .issue o => node "Issue" [op o]
+  | .report o v => node "Report" [op o, verdict v]
   | .complete m a f => node "Complete" [visit m, provider a, bit f]
   | .inspect b => node "Inspect" [source b]
 def answer : Answer → String
@@ -69,6 +74,7 @@ def answer : Answer → String
   | .handle r => node "Handle" [reaction r]
   | .boundary rest n z => node "Boundary" [node (if rest then "Rest" else "Fast"), bit n, bit z]
   | .issued o => node "Issued" [op o]
+  | .closed o v => node "Closed" [op o, verdict v]
   | .publish report tally => node "Publish" [bit report, bit tally]
   | .replay => node "Replay"
   | .offer b => node "Offer" [source b]
@@ -84,6 +90,7 @@ def purse : List Operation → String
 def mark (m : Mark) (rest : String) : String :=
   match m with
   | .sent o => node "Sent" [op o, rest]
+  | .result o v => node "Result" [op o, verdict v, rest]
   | .booked v p => node "Booked" [visit v, provider p, rest]
   | .edited b => node "Edited" [bit b, rest]
   | .pending b => node "Open" [source b, rest]
@@ -99,6 +106,7 @@ def row (i : Instruction) (s : Layers) : String :=
 
 def sources : List Source := [.job, .mail]
 def ops : List Operation := [.model, .tool, .turn]
+def verdicts : List Verdict := [.returned, .fault, .uncertain]
 def bits := [false, true]
 def simple : List Instruction :=
   ([Signal.user, .quiet, .notice].flatMap fun s =>
@@ -123,6 +131,12 @@ def cases (carry : Layers) : List String := Id.run do
       for b in sources do
         for hs in heads do
           result := row (.inspect b) {state with history := hs ++ state.history} :: result
+  let reports : List (List Mark) := [[], [.edited false]] ++
+    (ops.flatMap fun o => [.sent o] :: verdicts.map fun v => [.result o v])
+  for o in ops do
+    for v in verdicts do
+      for hs in reports do
+        result := row (.report o v) {carry with history := hs ++ carry.history} :: result
   return result.reverse
 
 end IterOracle

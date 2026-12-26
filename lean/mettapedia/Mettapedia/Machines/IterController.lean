@@ -28,6 +28,7 @@ namespace Mettapedia.Machines.IterController
 
 inductive Source | job | mail deriving DecidableEq
 inductive Operation | model | tool | turn deriving DecidableEq
+inductive Verdict | returned | fault | uncertain deriving DecidableEq
 inductive Signal | user | notice | quiet deriving DecidableEq
 inductive Direction | direct | select | «continue» | explore deriving DecidableEq
 inductive Reply | calls | empty | length | failed deriving DecidableEq
@@ -39,6 +40,7 @@ inductive Instruction where
   | response (result : Reply)
   | finish (nop full : Bool)
   | issue (kind : Operation)
+  | report (kind : Operation) (verdict : Verdict)
   | complete (maintenance anthropic fresh : Bool)
   | inspect (source : Source)
   deriving DecidableEq
@@ -49,6 +51,7 @@ inductive Answer where
   | handle (reaction : Reaction)
   | boundary (rest newBurst resetClock : Bool)
   | issued (kind : Operation)
+  | closed (kind : Operation) (verdict : Verdict)
   | publish (report tally : Bool)
   | replay
   | offer (source : Source) | retire (source : Source) | defer (source : Source)
@@ -61,6 +64,7 @@ inductive Grant where
 
 inductive Mark where
   | sent (op : Operation)
+  | result (op : Operation) (verdict : Verdict)
   | booked (maintenance anthropic : Bool)
   | edited (valid : Bool)
   | pending (source : Source)
@@ -93,6 +97,7 @@ def choices : Instruction → List Answer
   | .response r => [.handle (react r)]
   | .finish n f => [.boundary (n || f) n (n || f)]
   | .issue o => [.issued o]
+  | .report o v => [.closed o v]
   | .complete m a fresh => [if fresh then .publish (!m) a else .replay]
   | .inspect b => [.offer b, .retire b, .defer b]
 
@@ -106,6 +111,11 @@ def step (i : Instruction) (s : Layers) : Option (Answer × Layers) :=
     if s.grants.head? = some (.spend o) ∧ s.funds.head? = some o then
       some (.issued o, {s with funds := s.funds.tail, history := .sent o :: s.history})
     else none
+  | .report o v =>
+    match s.history with
+    | .sent kind :: rest =>
+      if kind = o then some (.closed o v, {s with history := .result o v :: rest}) else none
+    | _ => none
   | .complete m a fresh =>
     if fresh then some (.publish (!m) a, {s with history := .booked m a :: s.history})
     else some (.replay, s)
@@ -124,7 +134,7 @@ def charge : Instruction → List Operation
 
 def charged : List Mark → List Operation :=
   List.filterMap fun m => match m with
-    | .sent o => some o
+    | .sent o | .result o _ => some o
     | _ => none
 
 /-- Erasing a successful step gives a base step. Exactly the operation paid
@@ -146,6 +156,13 @@ theorem step_law {i : Instruction} {s t : Layers} {a : Answer} (h : step i s = s
         obtain ⟨rfl, rfl⟩ := h
         simp [choices, charge, charged, funds, funded]
     · contradiction
+  | report o v =>
+    simp only [step] at h
+    split at h <;> try contradiction
+    split at h <;> try contradiction
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    simp_all [choices, charge, charged]
   | inspect b =>
     simp only [step] at h
     split at h <;> try contradiction
@@ -186,6 +203,18 @@ theorem issue_iff (s : Layers) (o : Operation) :
     (step (.issue o) s).isSome ↔
       s.grants.head? = some (.spend o) ∧ s.funds.head? = some o := by
   simp [step]
+
+/-- The outstanding operation is closed even when its outcome is uncertain.
+Another observation cannot take its place or purchase another operation. -/
+theorem report_once (s : Layers) (o other : Operation) (v w : Verdict)
+    (t : Layers) (a : Answer) (h : step (.report o v) s = some (a,t)) :
+    step (.report other w) t = none ∧ t.funds = s.funds := by
+  simp only [step] at h
+  split at h <;> try contradiction
+  split at h <;> try contradiction
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  exact ⟨rfl, rfl⟩
 
 theorem replay (s : Layers) (m a : Bool) :
     step (.complete m a false) s = some (.replay, s) := rfl
@@ -234,6 +263,7 @@ theorem independent_settlement (s : EventPump.Inbox) (first second : Nat) (b : S
 
 #print axioms step_law
 #print axioms conservation
+#print axioms report_once
 #print axioms retire_iff
 #print axioms independent_settlement
 
