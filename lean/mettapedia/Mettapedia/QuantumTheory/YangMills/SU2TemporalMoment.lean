@@ -111,7 +111,7 @@ theorem temporal_moment (hT : Even T) {β : ℝ} {s : ZMod T → X × Fin 3 → 
   rw [← mul_div_assoc,le_div_iff₀ (Real.exp_pos _)]
   exact hh
 
-private theorem price {β a : ℝ} (hβ : 0 ≤ β) (ha : 0 < a) (hu : a ≤ 1) :
+theorem kernelCorrection_scaled {β a : ℝ} (hβ : 0 ≤ β) (ha : 0 < a) (hu : a ≤ 1) :
     kernelCorrection β - kernelCorrection (a*β) ≤ -(3/2)*Real.log a := by
   have hh := SU2WilsonForwardNoise.one_link ha hu hβ (1:ℍ) 1
   have hz : potential 1 = 0 := by
@@ -130,7 +130,7 @@ theorem temporal_moment_bound (hT : Even T) {β : ℝ} (hβ : 0 ≤ β)
   refine (temporal_moment e hT (fun t l => mul_nonneg (ha t l).le hβ)
     (fun t l => mul_le_of_le_one_left hβ (hu t l))).trans ?_
   refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hn
-  exact sum_le_sum fun t _ => sum_le_sum fun l _ => price hβ (ha t l) (hu t l)
+  exact sum_le_sum fun t _ => sum_le_sum fun l _ => kernelCorrection_scaled hβ (ha t l) (hu t l)
 
 
 
