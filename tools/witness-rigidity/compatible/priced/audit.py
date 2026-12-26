@@ -31,6 +31,7 @@ ADDITIONS = {
     "CubeVariationAudit.lean": 30,
     "WeightMinorAudit.lean": 56,
     "SwitchCutAudit.lean": 76,
+    "PrefixRankAudit.lean": 56,
 }
 
 

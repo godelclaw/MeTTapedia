@@ -1,0 +1,74 @@
+# Ordered products from prefix ranks
+
+For a fixed order, the exact width of a finite word observation $f:E^n\to K$ over a field is
+
+$$
+\max\left(1,\max_{0\le m\le n}\operatorname{rank}
+     \big(f(uv)\big)_{u\in E^m,\ v\in E^{n-m}}\right).
+$$
+
+Assume a finite nonempty alphabet, $n>0$, and positive width. A program has a fixed input state and output state. Its value is that entry of the ordered product $M_1(x_1)\cdots M_n(x_n)$. There is one matrix per position and symbol, with no restriction on the field. The positive-width convention includes the zero table.
+
+This is a formalization of the classical Nisan characterization. It also gives an exact width statement for limits of polynomial programs whose **output** specializes, with no prior bound on the degrees or the poles of the layers. The [network result](../networks) instead allows each layer to read both parties through an additive split. A prefix of the layer sequence and an arbitrary split of the inputs are different cuts.
+
+## Why these ranks suffice
+
+The forward direction is a matrix product. At the cut after $m$ symbols, the row vector computed from the left multiplies the column vector computed from the right. Their shared index is a program state.
+
+For the converse, keep actual residual observations. A residual is the function of the unread suffix after some fixed prefix. The proof handles a **family** of such observations sharing one suffix program.
+
+1. Form the matrix whose row is the pair of current observation and next symbol. The columns are all remaining suffixes.
+2. Select a basis of actual rows, padded by repetitions up to the permitted width. Express every current row in that basis. Those coordinates give the next transition matrix for each symbol.
+3. At every later cut the retained rows and their extensions are a sample of the original cut. No later rank increases. Repeat until a single symbol remains and write the answer into the requested column.
+
+Here a representation can take arbitrary linear combinations of residual observations. An actual witness at a specified price requires a separate condition. For [traces permitting exact splicing](../networks#when-a-state-is-exactly-a-distinction) both costs agree. A shared linear span alone does not provide a witness selector.
+
+## Polynomial coefficients and specialization
+
+Use one letter from $\{0,\ldots,D\}$ for each exponent. Every program for this coefficient table yields the polynomial matrix layers
+
+$$
+L_i=\sum_{e=0}^D X_i^e M_i(e).
+$$
+
+The formal expansion is over a commutative ring and retains the matrix order. Equality to a target polynomial $f$ requires every nonzero monomial in $f$ to have each exponent at most $D$. This condition appears as `InBox`. Any finite layer degree is allowed in `AnyDegree`. On a target in the box, truncating larger layers and padding smaller ones preserve the same width.
+
+For a commutative ring $R$, an injection $i:R\to L$ and a map $v:R\to K$ to fields, every matrix $A$ over $R$ satisfies
+
+$$
+\operatorname{rank} v(A) \le \operatorname{rank} i(A).
+$$
+
+Choose a nonvanishing minor of the specialized rank. Its determinant was already nonzero in the ring and stays nonzero under the injection. This argument puts no regularity condition on a factorization over $L$.
+
+Consequently, if a polynomial over $R$ has a product of width $w$ over $L$, its specialization has a product of width $w$ over $K$. With a section on constants this is an exact equivalence between the existence of some such family and an ordinary width-$w$ product. In particular take $R=K[t]$, $L=K(t)$ and $v$ evaluation at zero. The layers can have poles in $t$, and only the complete output polynomial has to have coefficients in $K[t]$. `PolynomialBorder` specifies this algebraic model. For other choices of regular parameter ring the general theorem is `regular_iff`.
+
+## Boundaries and prior work
+
+* On the empty word, two is impossible over the rationals. A matrix product with no factors is the identity even though the one-entry cut has rank one.
+* The zero observation passes every rank-zero test but has no program with a designated state at width zero.
+* $X_0^{D+1}$ is nonzero and has a zero table at cutoff $D$. Testing only that table misses it.
+* Specialization can strictly lower rank, already for the one-entry matrix $[t]$.
+* Changing the input order can change width. The four-bit equality predicate $[a=c][b=d]$ has width four in order $a,b,c,d$ and two in order $a,c,b,d$ over the tested fields. Neither a fixed order nor an arbitrary collection of layer matrices ensures uniform construction of a family of circuits.
+
+See [Forbes, Shpilka, Tzameret and Wigderson, Section 3.2](https://theoryofcomputing.org/articles/v017a010/v017a010.pdf#page=19) for the coefficient dimension method, and [the fixed-order characterization in the order-finding literature](https://drops.dagstuhl.de/storage/00lipics/lipics-vol360-fsttcs2025/html/LIPIcs.FSTTCS.2025.49/LIPIcs.FSTTCS.2025.49.html). [CslibFrontier's BorderROABP](https://www.cslib.io/cslib-frontier/CslibFrontier/Computability/Circuit/Arithmetic/BorderROABP.html) already documents exact reconstruction from Hankel rank and elimination of border approximations at the same width. This development gives a separate proof with actual-row sampling, general ring specializations and a finite word interface. It supplies the rank and specialization steps for the [OpenGoat symmetric polynomial question](https://opengoat.com/c/pnp/t/e1bde2c60d8461197fb0cf08d0c21672dedd8f79b00c8de1f76032e5831e9791). It gives no unrestricted circuit lower bound.
+
+## Verification
+
+| Modules in [WitnessRigidity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) with prefix `PrefixRank` | Main results |
+|---|---|
+| Rows → Specialize | `factor`, `minor`, `specialize`, `polynomial` |
+| Cuts → Lower | `cut_eq_split`, `split_le`, `Limit.bounded` |
+| Advance → Exact → Border | `step`, `Shared.program`, `realizes_iff`, `border_iff` |
+| Expansion → Polynomial | ordered expansion, `product_iff`, `nisan_split` |
+| Degree → Regular → Controls | `any_iff`, `regular_iff`, `polynomialBorder_iff`, four boundary tests |
+
+Run from `lean/mettapedia` with the project dependencies.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PrefixRankControls
+lake env python3 -B ../../tools/witness-rigidity/replay.py PrefixRankAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/prefixes/check.py
+```
+
+[Independent controls](check.py) reconstruct each table with reduced bases, test every word, and compare the dimensions against a separate enumeration of determinants. Among all 256 Boolean tables on three bits, 28 have positive width one and 228 have width two in each of $\mathbb Q,\mathbb F_2,\mathbb F_3,\mathbb F_5$. Other controls cover changes of order and characteristic, a one-letter computation, and a rational factor with a pole whose product is regular.
