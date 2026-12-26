@@ -13,6 +13,7 @@ from construction.audit import declarations, verify
 
 ADDITIONS = {
     "PricedAudit.lean": 72,
+    "BudgetTransportAudit.lean": 51,
 }
 
 
