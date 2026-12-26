@@ -40,6 +40,7 @@ import MettapediaFourColor.LocalPortChamberBlock
 import MettapediaFourColor.LocalPortBendNative
 import MettapediaFourColor.LocalPortBendSurvivors
 import MettapediaFourColor.LocalPortSeamNative
+import MettapediaFourColor.LocalPortOverlapSites
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1041,6 +1042,46 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.Layer.Seam.on_sphere,
      ``Port.Dual.Moment.Chamber.Layer.Seam.linked,
      ``Port.Dual.Moment.Chamber.Layer.Seam.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.Layer.Overlap in
+run_cmd do
+  checkRepairRoots "Overlapping bipartite covers and component reversals"
+    [``Port.Dual.Moment.Chamber.Layer.Overlap.shared,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.equal,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.implies_path,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.match_leaf,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.restore,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.obstruction,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.move_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.relabel,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.injective,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.extend_both,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.blocked,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.four,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.limits,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.low_roots,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.part_chain,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.stays,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.subpath,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.misses,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.source,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.drop,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.turnover_proper,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.transition,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.begin_left,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.unique,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.immediate,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.test_site,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.from_cover,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.small_end,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.both_ends,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.one_end,
+     ``Port.Dual.Moment.Chamber.Layer.Overlap.many]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

@@ -4021,6 +4021,85 @@ degree four. It tests the disk argument only. Finding a successful
 recolouring in the residual cases, including arbitrarily many
 forward changes, is still open.
 
+### Let the two pieces share the corners
+
+Open two adjacent pentagons as above. There is a sufficient condition
+for restoring them which mentions no colouring of the original map.
+Cover the exterior by **two induced bipartite graphs**. Require both
+graphs to include corners 0 and 3. Corners 2 and 4 belong only to
+the first graph, and 1 and 5 only to the second. Interior vertices
+can belong to both. The [Lean formulation](../MettapediaFourColor/LocalPortOverlapJoint.lean)
+uses two partitions. This is equivalent since the complement of
+either piece lies in the other, so is bipartite too.
+
+**Why it works.** Give the first piece the even palette and its
+complement the odd palette. The six bits read 010001. Try to make
+0 and 2 agree.
+
+* If that fails, an odd path joins 0 to 2 in the first piece.
+  The two odd-palette vertices 1 and 5 therefore lie in separate
+  components by [disk separation](../MettapediaFourColor/LocalPortOverlapCut.lean).
+  Reverse one component if necessary to make them different.
+  Along 234 the colours alternate, so 0 and 3 agree. Put the
+  colour at 5 on the first centre and the colour at 1 on the
+  second. This restores everything.
+* Otherwise save the whole first piece with 0 and 2 equal.
+  Do the same for the second piece using the odd palette. The
+  bits now read 110101. Require 3 and 5 equal, or finish early
+  using the colours at 4 and 2.
+
+When both equalities succeed, take 0 from the first piece and 3
+from the second. At each remaining shared vertex choose either
+piece. Edges within a chosen piece are proper and edges between
+choices have disjoint palettes. The equalities allow the two
+centres in the order even, odd. [The spherical consumer](../MettapediaFourColor/LocalPortOverlapNative.lean)
+returns a Tait colouring.
+
+**Supply and the exact local obstruction.** In a hypothetical failure,
+the earlier returns give 032123. Group 1 and 2 together and 0 and 3
+together, obtaining the bit pattern 110001. Now try adding each
+root to the other piece, starting both tests from this same partition.
+An addition fails [exactly when](../MettapediaFourColor/LocalPortOverlapMove.lean)
+two neighbours there are joined by an odd path. Otherwise every
+component touching the root can be oriented so those neighbours
+agree. This works even if the two neighbourhoods intersect.
+
+Such a path needs two different neighbours in addition to the two
+rim neighbours already on the root's own side. A pentagonal end
+has lost at least two incidences and has at most three left. Thus
+**two pentagonal ends always give a repair** under the spherical
+hypotheses and the initial single-edge witness. This recovers a
+small classical diamond case within the exchange argument. It
+removes no further certificate from the classical assembly.
+
+**One end suffices for a reversal.** Start with 032123 blocking
+on the left. Suppose just the addition of 0 succeeds. By the
+first-piece argument, unless we finish, we can colour the enlarged
+piece with 0 and 2 equal. Hence each old 1/2 component containing
+a neighbour of 0 coloured 2 [misses the rim](../MettapediaFourColor/LocalPortOverlapAvoid.lean).
+Indeed if it reached 2, the equal colours of the neighbour and
+corner 2 would remain equal, conflicting at 0. Positions 234
+are connected. The other three positions use a different palette.
+
+Exchange one such component. Every neighbour of 0 on it was
+coloured 2, so the [count strictly drops](../MettapediaFourColor/LocalPortOverlapDecrease.lean).
+While the left obstruction persists there is always a neighbour
+of colour 2. Hence [one step in this sequence](../MettapediaFourColor/LocalPortOverlapSwitch.lean)
+reverses the obstruction with all six colours fixed. For a pentagon
+at 0 there is room for only one such neighbour and the reversal
+is [immediate](../MettapediaFourColor/LocalPortOverlapChoice.lean).
+Without hexagons a failure then needs size at least seven at the
+other end. [Overlap.many](../MettapediaFourColor/LocalPortOverlapSites.lean)
+applies this test at the 47 directed contacts in the no-six case.
+
+**The choice of opening matters.** A neighbour path around a shared
+corner must alternate pieces since each edge makes a triangle
+with the corner. An odd path from 1 to 5 there forbids the cover.
+A [replay on the same 52-vertex sphere](../../../tools/fourcolor/micromath/embedded/phase_overlap_disk.py)
+gives both a successful new cover and an opening with this
+obstruction. This rules out demanding a cover at every opening.
+Finding a suitable opening or escaping the odd paths elsewhere
+remains open.
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

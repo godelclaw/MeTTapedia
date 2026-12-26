@@ -3077,6 +3077,34 @@ the two-colouring tests for the endpoint partitions and defeats
 every strict intermediate. The resulting graph contains a
 K(3,4) minor. The script checks the contractions explicitly.
 
+## Two bipartite pieces sharing both corners
+
+Run `phase_layer_overlap.py` with the four arguments of
+`phase_layer_bend.py`. Each law uses six free high bits and two
+ordered centre colours. The profiles are low bits in cyclic order.
+
+| Profile | Assumptions on the colours | Only possible centre pair |
+| --- | --- | --- |
+| 010001 | Proper rim, 0 differs from 2 and 1 differs from 5 | Colours at 5 and 1 |
+| 110101 | Proper rim, 3 differs from 5 and 2 differs from 4 | Colours at 4 and 2 |
+| 010101 | 0 agrees with 2, 3 agrees with 5, first centre even | High-bit partners of 0 and 3 |
+
+The challenge checks both directions of the centre test under each
+premise. Readback tests all 1,024 assignments per row. Reversing the
+first pair fails on eight inputs. The joined proof took 65,847
+instructions, 623,641 bytes, 435,334 Zstandard bytes and a median
+3.99 ms for five checks. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortOverlapJoint.lean)
+handles paths, planar separation, the choice of pieces and the
+assembly of full colourings. These are local instruction counts.
+
+Run `python3 -B phase_overlap_disk.py` for two openings in the
+52-vertex example. The two old opposite colourings both encounter
+a triangle blocking the proposed addition at vertex 8. A different
+partition supplies both pieces. In the second piece's partition a
+single component exchange gives the centre colours 2 and 0. The
+same sphere has another opening at 5 and 10 where an odd path of
+neighbours forces incompatible part assignments in every cover.
+The script checks all edges of the reconstructed full colouring.
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
