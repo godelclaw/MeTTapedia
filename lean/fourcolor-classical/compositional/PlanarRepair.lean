@@ -36,6 +36,7 @@ import MettapediaFourColor.LocalPortBarrierWindow
 import MettapediaFourColor.LocalPortSixSelection
 import MettapediaFourColor.LocalPortSixBoxes
 import MettapediaFourColor.LocalPortChamberNative
+import MettapediaFourColor.LocalPortChamberBlock
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -876,6 +877,29 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.intersect, ``Port.Dual.Moment.Chamber.point,
      ``Port.Dual.Moment.Chamber.conflict, ``Port.Dual.Moment.Chamber.colour,
      ``Port.Dual.Moment.Chamber.alternative, ``Port.Dual.Moment.Chamber.many]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.Layer in
+run_cmd do
+  checkRepairRoots "Opposite layer changes in a punctured sphere"
+    [``Port.Dual.Moment.Chamber.Layer.mono, ``Port.Dual.Moment.Chamber.Layer.bit_eq,
+     ``Port.Dual.Moment.Chamber.Layer.viable_iff, ``Port.Dual.Moment.Chamber.Layer.underlying,
+     ``Port.Dual.Moment.Chamber.Layer.forces_path, ``Port.Dual.Moment.Chamber.Layer.paste,
+     ``Port.Dual.Moment.Chamber.Layer.fill_iff, ``Port.Dual.Moment.Chamber.Layer.win_iff,
+     ``Port.Dual.Moment.Chamber.Layer.classify, ``Port.Dual.Moment.Chamber.Layer.alt_meet,
+     ``Port.Dual.Moment.Chamber.Layer.opposed, ``Port.Dual.Moment.Chamber.Layer.split,
+     ``Port.Dual.Moment.Chamber.Layer.both, ``Port.Dual.Moment.Chamber.Layer.same_rim,
+     ``Port.Dual.Moment.Chamber.Layer.inherit_rim, ``Port.Dual.Moment.Chamber.Layer.minimize,
+     ``Port.Dual.Moment.Chamber.Layer.odd_walk, ``Port.Dual.Moment.Chamber.Layer.support_same,
+     ``Port.Dual.Moment.Chamber.Layer.must_use, ``Port.Dual.Moment.Chamber.Layer.Tight.mixed,
+     ``Port.Dual.Moment.Chamber.Layer.no_triangle, ``Port.Dual.Moment.Chamber.Layer.alternating,
+     ``Port.Dual.Moment.Chamber.Layer.even_ring, ``Port.Dual.Moment.Chamber.Layer.Tight.one,
+     ``Port.Dual.Moment.Chamber.Layer.avoids, ``Port.Dual.Moment.Chamber.Layer.even_face,
+     ``Port.Dual.Moment.Chamber.Layer.block, ``Port.Dual.Moment.Chamber.Layer.many]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

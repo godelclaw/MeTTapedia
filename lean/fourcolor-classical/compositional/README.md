@@ -3749,6 +3749,73 @@ elimination are kernel checked. [Micromath](../../../tools/fourcolor/micromath/e
 checks the displayed switch and filling law. It remains to turn the
 forced interior disagreement into an improvement at some contact.
 
+### Let the second bit change everywhere
+
+Keep the same six corners. Write each of the four colours as a
+pair of bits. Fix the low bit on the whole exterior, alternating
+0,1,0,1,0,1 at the corners. The low bit is **viable** exactly when
+the edges joining equal low bits [form a bipartite graph](../MettapediaFourColor/LocalPortChamberLayer.lean).
+A two-colouring of this graph supplies the high bit.
+
+Say that a pair of like-bit corners is forced apart if every
+high-bit assignment gives them different colours. This happens
+exactly when an odd path joins them in their layer. Disconnected
+components can be reversed independently.
+
+There are [two ways to fill](../MettapediaFourColor/LocalPortChamberSides.lean).
+The first centre sees corners 0,1,2,3 and the second sees 3,4,5,0.
+Both see 0 and 3. Thus the only possible centre colours are the
+other two colours, one even and one odd.
+
+| First centre | Second centre | Equal colours required |
+| --- | --- | --- |
+| even | odd | 0 with 2, and 3 with 5 |
+| odd | even | 0 with 4, and 1 with 3 |
+
+Each row asks for one equality **in each layer**, so the two
+choices can be made together. If both rows fail, the obstructions
+must belong to the same layer. Paths forcing 02 and 13 apart
+would cross. So would paths forcing 04 and 35 apart. This leaves
+only a left obstruction (02 and 04) or a right one (13 and 35).
+
+Suppose the two centres can never be restored, even allowing a
+new exterior colouring. The two returns above [supply both kinds](../MettapediaFourColor/LocalPortChamberOpposite.lean).
+Choose opposite assignments differing at the [fewest low bits](../MettapediaFourColor/LocalPortChamberTight.lean).
+Change any nonempty proper subset of those differing sites.
+If the result were viable it would either permit filling or give
+an obstruction closer to the opposite one. Thus it has a
+[monochromatic odd closed walk](../MettapediaFourColor/LocalPortChamberOdd.lean)
+in the low bit. Every such walk must use both a changed site and
+a still unchanged site. Their intended changes have opposite signs.
+
+At the crossing, a vertex x changes from 0 to 1. If no neighbour
+changes from 1 to 0, consecutive neighbours must alternate bits.
+Indeed, two consecutive zeros would give a monochromatic triangle
+before the change and two consecutive ones would do so after it.
+The [rotation argument](../MettapediaFourColor/LocalPortChamberEven.lean)
+shows that x is an interior face of even size in the cubic map.
+Without hexagons this means size at least eight. Otherwise an edge
+at x has opposite changes. Trying either change alone produces
+an odd walk through the attempted site.
+
+[Layer.many](../MettapediaFourColor/LocalPortChamberBlock.lean)
+gives an improvement or at least 47 directed contacts carrying
+this alternative in the no-hexagon residual problem. The
+minimization uses **all** viable assignments. It does not assert
+that the minimizing assignments lie in one Kempe class.
+
+**Where to change the map.** A [52-vertex replay](../../../tools/fourcolor/micromath/embedded/phase_layer_pivot.py)
+has two witnesses differing by a single Kempe exchange on vertices
+2 and 5 of the dual. Even allowing every renaming of one palette,
+no pointwise mixture permits filling. Each single low-bit change
+in the interior fails even with every high bit free. Changing
+the pair 1,2 or 5,9 from the first witness works. Both choices
+reach beyond the original disagreement. This finite graph test
+uses Python. [Micromath](../../../tools/fourcolor/micromath/embedded/phase_layer_fill.py)
+checks the table with the actual ordered centre colours. The
+open step is to supply an escape from the opposite obstructions
+somewhere on every residual sphere.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

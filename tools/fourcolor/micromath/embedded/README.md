@@ -2961,6 +2961,33 @@ supplies the two starting words under the no-improvement assumption
 and establishes the interior intersection. These geometric steps
 remain outside the Boolean challenge.
 
+## Alternating bits at the two centres
+
+Run `python3 -B phase_layer_fill.py "$UM" "$CURRICULUM" "$DK" "$OUTPUT"`
+with a fresh directory. Six bits choose the high bits of the
+boundary colours, whose low bits alternate. Four more give the
+two ordered trial colours. If the first centre is even, the
+equalities are 02 and 35 and the centres must be the colours
+at 0 and 3 with high bits reversed. If the first is odd, use
+04 and 13 and reverse the centre order.
+
+The two linked proofs took 51,271 instructions, 485,801 raw bytes
+and 345,428 Zstandard bytes. Median check time over five trials
+was 3.46 ms. Readback tests all 1,024 assignments. Keeping the
+first order in the second case fails on 16. The replay also
+tests a broken join. The [Lean proof](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortChamberSides.lean)
+allows the high bit to vary over the whole exterior and uses
+planarity to identify the two possible obstructions.
+
+Run `python3 -B phase_layer_pivot.py` for the separate geometric
+control. The indicated pair of exterior colourings is connected
+by one Kempe exchange. The program checks the least set forced
+to change by each of 24 palette permutations and 12 centre
+assignments. All fail. It also checks the two successful repairs
+with new low bits against every edge of the complete triangulation.
+This measures one pair of witnesses, with no universal bound on
+the size of a repair.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
