@@ -46,7 +46,7 @@ These eight minimal cancellations form an inclusion-minimal incompatible family.
 
 The [OpenGoat eighth-root thread](https://opengoat.com/c/pnp/t/7cee2426f92c0d9e50cb4fa66ee1f6a580f2156adb8e56658ed2ddf519409592) records our eight conditions in E3483676 and chakalov’s independent nine-condition certificate in E3483845. [Lam and Leung](https://arxiv.org/abs/math/9511209) study possible lengths of vanishing sums of roots of unity. Here the coefficients can vary and the same prescriptions must work across all supports.
 
-For a Laurent relation, take $a_j$ to be the leading coefficients and $S$ the positions attaining the minimum weighted degree. The positive result gives one fixed homogeneous relation per pair covering all such rows. The obstruction rules out this particular proof strategy with eighth roots. It leaves open covers by other planes and gives no unrestricted circuit lower bound.
+For a Laurent relation, take $a_j$ to be the leading coefficients and $S$ the positions attaining the minimum weighted degree. The positive result gives one fixed homogeneous relation per pair covering all such rows. The obstruction rules out this particular proof strategy with eighth roots. The obstruction alone leaves open covers by other planes and gives no unrestricted circuit lower bound. For fourth-root phases at rank three, [four planes suffice and are necessary](planes). The proof reads both ends of a Laurent relation.
 
 ## Reproduction
 

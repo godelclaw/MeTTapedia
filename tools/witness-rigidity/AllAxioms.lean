@@ -1,3 +1,11 @@
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianSharpExact
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianCoverPlane
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianDualEight
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianRayCompare
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianStarEquality
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianTermCircle
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianTermBinomial
+import Mettapedia.Combinatorics.WitnessRigidity.GaussianTermRotation
 import Mettapedia.Combinatorics.WitnessRigidity.PhaseChoiceEven
 import Mettapedia.Combinatorics.WitnessRigidity.PriceResolutionControls
 import Mettapedia.Combinatorics.WitnessRigidity.PriceRegisterPrefix
@@ -277,6 +285,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 2472 do throwError "Expected 2472 modules, found {modules}"
+  unless modules == 2508 do throwError "Expected 2508 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

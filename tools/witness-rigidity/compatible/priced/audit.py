@@ -115,6 +115,12 @@ ADDITIONS = {
     "PriceRegisterAudit.lean": 10,
     "PriceResolutionAudit.lean": 25,
     "PhaseChoiceAudit.lean": 21,
+    "GaussianTermAudit.lean": 48,
+    "GaussianStarAudit.lean": 44,
+    "GaussianRayAudit.lean": 22,
+    "GaussianDualAudit.lean": 30,
+    "GaussianCoverAudit.lean": 13,
+    "GaussianSharpAudit.lean": 13,
 }
 
 
