@@ -163,6 +163,7 @@ ADDITIONS = {
     "MirrorPriceAudit.lean": 38,
     "ParityPriceAudit.lean": 70,
     "RepeatChainAudit.lean": 75,
+    "ComparisonAudit.lean": 43,
 }
 
 
