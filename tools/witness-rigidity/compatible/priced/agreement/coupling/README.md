@@ -81,3 +81,25 @@ From the Lean project directory run
 lake build Mettapedia.Combinatorics.WitnessRigidity.RectangleLawAgreement
 lake env python3 -B ../../tools/witness-rigidity/replay.py RectangleLawAudit
 ```
+
+## The v13 neutrality requirements
+
+At one fixed parameter, scale and target coordinate $j$, let $p$ and $q$ be the two laws conditioned on opposite target bits. Both conditioning events must have positive mass. Use the actual public input for $c$. The signature is the entire function sending each declared neutral primitive of the full public syntax to its Boolean value. No finiteness of the syntax or assumption that the ensemble's support flag recognizes positive mass is needed.
+
+[The catalogue](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointCatalogue.lean) contains five kinds of demands. The conclusions here are exact for the margins and **all** demands of kinds `same` and `full`. The two buffer and gauge mechanisms, comprising `buffer`, `left` and `right`, impose additional constraints.
+
+* [Guarded neutrality](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointGuard.lean) quantifies over every relation implying public equality. Taking equality itself and all the primitives yields exactly zero interior error. Conversely zero error gives all the guarded demands.
+* [The budget formula](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointCost.lean) measures the union of errors on a pair. It does not sum individual failure probabilities. The added change budget is a diagnostic parameter. D.48 does not impose this budget.
+* [Feasibility](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointSubcatalogue.lean) for the guarded demands is equivalent to $P_c\le1$ for every $c$. When Definition 7.4 requires agreement throughout the support, the correct criterion for the neutral demands is equality of the signature laws. Checking each primitive separately would lose correlations.
+* [Rigidity](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointRigidity.lean) says that two positive-mass worlds with the same public input have the same target bit. This holds **if and only if** the least probability of changing public input over all phase couplings is one. One direction uses disjointness. In the other direction, a shared public input with positive mass on both sides gets positive matched mass even in the independent coupling.
+* In that regime the guarded tests pass vacuously. With D.31 neutrality and complete public observability **every** phase coupling disagrees on the signature with probability one. [The proof](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointEscape.lean) and [the original impossibility theorem](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13NeutralSyntaxCouplingObstruction.lean) are checked together. The original D.8, D.31, D.48, Definition 7.4 and observability obligations remain incompatible. A change to guarded agreement alone would change the target.
+
+The control `python3 -B neutral.py` enumerates 62,577 pairs of phase histograms through four equiprobable atoms on each side, with two public inputs and four readings. Of these, 308 have both rigidity and complete public observability on the sampled support. A separate example uses neutral vectors $00,11$ on one side and $01,10$ on the other. The one-bit laws all match and the full vectors never match. These controls test the neutral subcatalogue in isolation.
+
+From the Lean project directory run
+
+```sh
+lake build Mettapedia.Computability.PNP.PNPv13JointRigidity
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/agreement/coupling/replay_neutral.py
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
+```

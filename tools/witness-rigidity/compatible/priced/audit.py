@@ -178,6 +178,7 @@ ADDITIONS = {
     "SignedMarginalAudit.lean": 128,
     "IntegralSectionAudit.lean": 87,
     "RectangleLawAudit.lean": 70,
+    "compatible/priced/agreement/coupling/Bridge.lean": 23,
 }
 
 
