@@ -177,6 +177,7 @@ ADDITIONS = {
     "LocalDistributionAudit.lean": 26,
     "SignedMarginalAudit.lean": 128,
     "IntegralSectionAudit.lean": 87,
+    "RectangleLawAudit.lean": 70,
 }
 
 
