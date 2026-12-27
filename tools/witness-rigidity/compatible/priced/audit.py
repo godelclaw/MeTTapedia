@@ -124,6 +124,7 @@ ADDITIONS = {
     "FixedWitnessAudit.lean": 73,
     "EdgePackingAudit.lean": 65,
     "EdgeRankAudit.lean": 31,
+    "SubsetTestAudit.lean": 59,
 }
 
 

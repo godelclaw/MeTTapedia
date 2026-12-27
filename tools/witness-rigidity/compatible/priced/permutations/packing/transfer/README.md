@@ -27,6 +27,8 @@ $\mathrm{per}(M)=\sum_j c_j\det(A_j\odot M)$ for every matrix $M$ is equivalent 
 
 [ChihweiLHBird's subset tests](https://opengoat.com/c/pnp/t/81e1b7305f6ec22b5cfbf6c7f3288d88ab83108a0c345541e7e827026b8b77e5) illustrate the additional power of arbitrary linear combinations within cells. [Joglekar, Theorem 1](https://arxiv.org/abs/2612.09083) proves exponential growth for read-once determinants with variable positions and arbitrary matrix sizes. A scalar multiple of a variable can be encoded by a constant-size Schur complement using an extra unit pivot. The contribution here is a direct finite inequality from a permutation array, together with the formal specialization and closure arguments. It says nothing about a circuit with arbitrary shared intermediate polynomials.
 
+[The subset test](../../subsets/) applies the linear transfer theorem to every uniform layer and gives exponential base $5/4$ in characteristic zero.
+
 ## Verification
 
 The [Lean modules](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `EdgeRank`.
