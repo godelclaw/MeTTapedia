@@ -5207,6 +5207,158 @@ an equal-arm start. Other openings, including pentagon–hexagon
 contacts, remain available. No assertion about a universal switch
 count or all possible local proof methods follows.
 
+### When a best cut must give way
+
+A **successful sign field** on the cubic graph has its same-sign
+edges inside a perfect matching. Off that matching all circuits
+alternate, so a successful field yields a Tait colouring. A maximum
+cut minimizes the number of same-sign edges without requiring a
+matching that contains them.
+
+**A distance penalty.** Take a bridgeless cubic sphere with the
+simple geometry of `Local.Geometry`. Suppose the same-sign edges of
+a field $p$ form a matching $C$. Measure distance between different
+edges of $C$ in the dual, taking the minimum over their incident
+faces. If this distance exceeds $2r$, then $p$ gives a maximum
+cut. With cyclic five-edge-connectivity and $r>0$, all maximum cuts
+have [the same compulsory edges](../MettapediaFourColor/LocalPortSpreadUnique.lean).
+For any successful $q$ witnessed by $M$, its same-sign edges $C_q$ satisfy
+
+$$
+ |C_q| \ge |C| + 2r |C \setminus M|.
+$$
+
+Here is the [counting argument](../MettapediaFourColor/LocalPortSpreadPrice.lean).
+Count directed edges by the face on the left. In any set of faces
+the parity of the number of marked darts is independent of the
+sign field. Each facial walk changes sign an even number of times.
+Consequently any set containing just one old marked dart has a new
+marked edge leaving it. Internal edges contribute twice. Apply this
+first to each incident face individually. They are all distinct.
+This proves maximality. At equality the same faces must be paired
+again. With distance greater than one the two ends of each old
+dual edge can only pair with each other, and uniqueness of the common
+edge gives the claim.
+
+Give faces a bit that stays fixed across $M$ and changes elsewhere.
+This integrates on the sphere since the complement of $M$ has
+degree two at each vertex. Around each end of a missed dual edge
+grow a ball of radius $r$, keeping just the faces with the centre's
+bit. At a retained edge use radius zero. These regions are disjoint.
+Different old edges are separated by distance, and opposite ends of
+a missed edge have different bits. At every radius a new marked edge
+must leave the region. It lies in $M$, so its far end joins the next
+ball. The next radius gains both the reverse dart and another exit.
+Thus a ball of radius $t$ accounts for at least $2t+1$ new marked
+darts. Add and divide by two.
+
+If exactly twelve pentagons are paired by six marks, the other faces
+are hexagons and all marks have the same sign, every perfect matching
+uses exactly two marks. Indeed, subtract the degree sums on the two
+signs. The difference is twelve, so the two vertex counts differ by
+four. In a perfect matching this difference counts twice the number
+of retained marks. The [lower bound is therefore $6+8r$](../MettapediaFourColor/LocalPortSpreadPole.lean).
+It applies even with the best starting maximum cut and arbitrarily
+many intermediate changes. It measures the final number of compulsory
+edges. It gives no lower bound on the size of an individual move.
+
+### Two partitions colour all the triangles together
+
+In the dual, select independent vertices to receive zero. Call them
+old. There are two purely geometric checks.
+
+* Every vertex sees an even number of incident edges touching old
+  vertices. At an old vertex this is its full degree.
+* At every other vertex the non-old neighbours form two short runs
+  in cyclic order. Each run has one or two entries, with a single
+  old neighbour between runs. The [formal test](../MettapediaFourColor/LocalPortSpreadRuns.lean)
+  only needs containment in the indicated two intervals.
+
+Typical cyclic lists, with a dot for each non-old neighbour, are
+`0 . 0 . .` and `0 . . 0 . .`. The two neighbours in a length-two run
+form a triangle with the centre. The following construction coordinates all
+these choices.
+
+Give triangles a bit that flips across each edge touching an old
+vertex and stays fixed elsewhere. The first check makes this
+consistent on the sphere. Each edge between two non-old vertices
+now has a well-defined bit. At a vertex all such edges of one bit
+lie in one run. If two meet, their other ends are consecutive and
+the third edge of that triangle has the same bit. Hence each bit
+gives a partition into singletons, pairs and triangles.
+[The partitions](../MettapediaFourColor/LocalPortSpreadCells.lean)
+share at most one vertex per pair of cells, since in our cyclically
+five-edge-connected setting a dual link has just one bit.
+
+Make a bipartite graph with one partition on the left and one on the
+right. Each non-old vertex gives one edge between its two cells.
+The degrees are at most three. Apply the bipartite edge-colouring
+theorem of Kőnig. Each vertex receives the colour of **its one edge**,
+so neighbours in either partition differ. The
+[matching proof](../MettapediaFourColor/LocalPortSpreadPaint.lean)
+uses Hall's theorem. For maximum degree $k$, take a reversed copy
+of the graph and join each vertex to its copy with as many edges
+as it lacks to reach $k$. A perfect matching of this regular
+bipartite graph hits every original vertex of degree $k$ using an
+original edge. Remove these matching edges and repeat at degree
+$k-1$.
+
+**Finding the old vertices.** Take the two triangle tips at each
+edge joining degree-five vertices. From any vertex already found,
+cross each neighbouring six-star to its opposite neighbour.
+[This closure](../MettapediaFourColor/LocalPortSpreadSupply.lean)
+is the unique marking in the aligned subclass. Alignment requires
+a seed, all seeds old, opposite old neighbours on any six-star
+meeting an old neighbour, and only seed neighbours among the old
+neighbours of any other star. To see completeness, every edge
+has a common old vertex in the closed neighbourhoods of its two
+ends. Otherwise an end has three consecutive non-old neighbours.
+All old vertices in any one closed neighbourhood are recovered as
+soon as one is found. Propagate across the connected dual.
+The weaker two-run test already suffices on the recovered set,
+even without alignment. Both routes give [strict gain](../MettapediaFourColor/LocalPortSpreadGain.lean)
+using a single complete field.
+
+**An unbounded construction.** In a simple spherical triangulation with simple cubic dual, give
+the triangles arbitrary signs. Refine each triangle into four at
+its side midpoints. Share a midpoint on a change of sign. On an
+unchanged sign, keep two midpoints and join them, filling the lens
+by a triangle at each end. Old vertices have even new degrees
+because the number of sign changes around them is even. Each
+ordinary midpoint has the six-star list above and each split one
+has the five-star list. There is also a [direct proof](../MettapediaFourColor/LocalPortSpreadFill.lean)
+without any connectivity assumption on the refined graph. Subdivide
+each same-sign edge of the old cubic graph once. This makes the
+graph bipartite. Apply the same matching argument and read the
+edge colours at the midpoints. The two halves of a subdivided
+edge receive different colours, precisely what the lens needs.
+
+Start with six one-sided marks pairing the pentagons and all other
+faces hexagonal. Repeat the refinement. Each old pentagon gains
+one neighbour, each old hexagon retains six, and only the twelve
+new split midpoints have degree five. Signs on the corner triangles
+are inherited. Flip them on each central triangle and on both
+triangles of each lens. This puts all six new marks on one side
+again. Starting from the 38-vertex crown, the cubic orders obey
+$N' = 4N+12$, hence $N_k=42\cdot 4^k-4$.
+
+The minimum dual distance between different marked edges grows
+by a factor of at least two. Fix the two ends of one old dual mark and give each old
+vertex twice its old distance to this pair. Give every midpoint
+the average of its endpoints' values. The difference along any
+new edge is at most one, including zero across each split. The new
+mark has value zero and every other new mark has at least twice
+the original separation. Thus the price of a successful sign field
+grows without bound even as one short colouring rule continues
+to work.
+
+The recursive geometry and distance estimate in the preceding
+two paragraphs are hand arguments. The [finite replays](../../../tools/fourcolor/micromath/embedded/README.md#two-partitions-and-split-midpoints)
+check rotations, contacts and short cuts on individual spheres.
+Lean proves the distance penalty from its stated separation, the
+refinement colouring, the intrinsic recognition and the native
+gain. General supply of a successful marking is open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

@@ -3501,6 +3501,39 @@ five runs was 4.81 ms. The global Hall argument, spherical potential,
 Euler count and weighted edit bound are Lean results. The sizes above
 measure only the four local statements.
 
+## Two partitions and split midpoints
+
+Run `python3 -B phase_spread.py` with NetworkX. The two sources are
+the 38-vertex crown with its six marks on one side and a dodecahedron
+with three marks of each sign. The script constructs two refinements
+of each, then reads a new embedding without the construction names.
+It recovers the old faces from pentagon pairs and opposite positions
+on hexagons. Both starting maps fail that test. Removing one recovered
+mark also fails. The reconstruction uses a matching on the two
+partitions of the remaining faces. It checks the resulting colours
+at every vertex and the [distance penalty](../../../../lean/fourcolor-classical/compositional/README.md#when-a-best-cut-must-give-way)
+on one successful field for each of the three matching colours.
+
+| Cubic vertices | Recovered old faces | Dual spacing | One-sided lower bound |
+| ---: | ---: | ---: | ---: |
+| 164 | 21 | 3 | 14 |
+| 668 | 84 | 7 | 30 |
+| 92 | 12 | 2 | inapplicable |
+| 380 | 48 | 6 | inapplicable |
+
+The short-cut checks on these four examples are program checks.
+The inequality for **every** successful field is proved in Lean.
+
+Run `phase_spread_laws.py` with the four arguments of `phase_layer_bend.py`.
+It proves the local lens and triangle rules, preservation of a bit
+at a three-way corner, and its change across one marked side
+between runs. The readback evaluates the actual challenges on all
+1,024 inputs. Omitting midpoint separation admits 192 counterexamples.
+Both checkers accepted the linked proof with 46,437 instructions,
+439,933 raw bytes and 299,072 Zstandard bytes. Median check time
+over five runs was 3.23 ms. The geometric recognition, matching
+existence and global counting are separate Lean proofs.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
