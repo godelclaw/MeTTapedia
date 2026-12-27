@@ -106,6 +106,36 @@ def fill(g, p, y):
     return None
 
 
+def tip_masks(g, y, e, p, near, far):
+    """Check all simultaneous requests on the original exterior."""
+    u, v = near
+    j, k = far
+    b = ROTATION[y][3]
+    c, d, a = p[u], p[j], p[b]
+    check(c == p[v] and d == p[k] and len({c, d, a}) == 3, "three colours")
+    tips = (u, v, j, k)
+    for diff, size in [(c ^ a, 16), (c ^ d, 4), (d ^ a, 8)]:
+        parts = [m for m in components(e, p) if m[0] ^ m[1] == diff]
+        check(len(parts) == (4 if diff == c ^ a else 3), "tight component count")
+        outcomes = set()
+        for subset in range(1 << len(parts)):
+            q = p
+            for i, move in enumerate(parts):
+                if subset >> i & 1:
+                    q = swap(e, q, move)
+            check(fill(g, q, y) is None, "one split cannot finish")
+            outcomes.add(tuple(q[t] != p[t] for t in tips))
+        expected = set()
+        for mask in range(16):
+            bits = tuple(bool(mask >> i & 1) for i in range(4))
+            if diff == c ^ d and bits[:2] != bits[2:]:
+                continue
+            if diff == d ^ a and bits[2] != bits[3]:
+                continue
+            expected.add(bits)
+        check(outcomes == expected and len(outcomes) == size, "exact tip masks")
+
+
 def distance(g, y, e, p, keep=None):
     """Shortest walk up to global palette permutations, retaining named witnesses."""
     todo = deque([(p, 0)])
@@ -136,6 +166,7 @@ def replay():
         p = {v: q[label[v]] for v in e}
         proper(e, p)
         check(fill(g, p, y) is None, "both centres demand the same colour")
+        tip_masks(g, y, e, p, near, far)
         if y == "c":
             first = swap(e, p, (0, 2, "bfh"))
             last = swap(e, first, (1, 2, "bg"))

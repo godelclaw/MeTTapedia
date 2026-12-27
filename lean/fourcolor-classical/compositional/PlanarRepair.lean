@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightTipControl
 import MettapediaFourColor.StraightAllContacts
 import MettapediaFourColor.StraightUnfold
 import MettapediaFourColor.LocalPortHaloSharp
@@ -3799,6 +3800,20 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
 
 run_cmd do
+  checkRepairRoots "Exact control on reopening a stationary quotient"
+    [``Straight.Rigid.crossing, ``Straight.Rigid.root_count, ``Straight.Rigid.distinct,
+     ``Straight.Rigid.sub, ``Straight.Rigid.budget, ``Straight.Rigid.Roots.remove,
+     ``Straight.Rigid.forced, ``Straight.Strip.surface_count, ``Straight.Strip.opening_count,
+     ``Straight.Strip.clear_pair, ``Straight.Strip.reach_roots, ``Straight.Strip.three_tints,
+     ``Straight.Strip.lists, ``Straight.Strip.unlock, ``Straight.Window.perform_walk,
+     ``Straight.Window.perform_graph, ``Straight.Window.schedule, ``Straight.Window.consistent_of_walk,
+     ``Straight.Window.prescribed, ``Straight.Window.necessary, ``Straight.Window.compatible,
+     ``Straight.Strip.control, ``Straight.Strip.on_sphere, ``Straight.Rigid.stationary,
+     ``Straight.Strip.alternatives, ``Straight.Strip.independent]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
+
+run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
     [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
      ``Port.Ring.Critical.agree, ``Port.Ring.fill, ``Port.Ring.palette, ``Port.Ring.restore,
@@ -4149,6 +4164,11 @@ run_cmd do
     [(``Straight.all_contacts,base ++ [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
       ``Straight.contact, ``Straight.Strip.obtain_colour, ``Straight.Strip.compress, ``Straight.Strip.lifts,
       ``Straight.Strip.recover, ``Straight.Window.decision, ``Straight.Window.sealed])] ++
+    [(``Straight.tip_control,base ++ [``Straight.all_contacts, ``Straight.Strip.independent,
+      ``Straight.Strip.alternatives, ``Straight.Rigid.stationary, ``Straight.Strip.on_sphere,
+      ``Straight.Strip.control, ``Straight.Strip.opening_count, ``Straight.Strip.surface_count,
+      ``Straight.Strip.unlock, ``Straight.Strip.lists, ``Straight.Rigid.budget, ``Straight.Rigid.root_count,
+      ``Straight.Window.compatible, ``Straight.Window.prescribed, ``Straight.Window.schedule])] ++
     [(``Port.Wheel.mobile_entry,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
       ``Port.Dual.PlanarCuts.Bridge.pin, ``Port.Dual.Cycle.Native.backwards,
       ``Port.Dual.Cycle.mobile_of_pin, ``Port.Dual.Cycle.four_of_pair,

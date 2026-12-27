@@ -162,6 +162,8 @@ now supplies the inputs to the matching problem.
   gives a joint contraction and a test for restoring a row of any length.
 * [Three paths at a five beside a six](#three-paths-at-a-five-beside-a-six)
   decide whether any sequence using one split of the palette can work.
+* [Four tips on reopening](#four-tips-on-reopening) gives all simultaneous
+  switch choices when the quotient colouring is stationary.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7394,6 +7396,67 @@ allows success in four. These last distances and the rotation
 check are program results. Both examples concern particular starts.
 The general problem of choosing a successful sequence when the
 split may change remains open.
+
+### Four tips on reopening
+
+Suppose a colouring of the contracted sphere above is **stationary**.
+By this we mean that no one whole-component switch changes whether
+any two vertices have the same colour. Equivalently, for each pair of
+colours all vertices in the pair are connected to one another within
+it. Otherwise we could switch the component of just one of two
+disconnected vertices. Conversely, an exchange on a connected pair
+acts as a palette permutation.
+
+Suppose also that the centres cannot be filled directly. Use the same
+boundary names and colours as above. Open both pairs. At each of the
+four tips u,v,j,k ask either to stay or to switch within a chosen
+split. Which requests can be met **together** by actual exchanges?
+
+| Split | Restrictions on the switches | Number of choices |
+| --- | --- | ---: |
+| 01 and 23 | None | 16 |
+| 02 and 13 | u agrees with j, v agrees with k | 4 |
+| 03 and 12 | j agrees with k | 8 |
+
+**Why the list is exact.** In the exterior keep only the edges whose
+ends belong to the same pair of the split. Count components, including
+isolated vertices. A component missing all the tips survives intact in
+the quotient. By stationarity it must contain its whole colour pair.
+The only pair missing both tip colours 0 and 2 is 13, represented by b.
+This gives short lists of representatives.
+
+* For 01 and 23 use u,v,j,k.
+* For 02 and 13 use u,v,b. The edges uj and vk already join the
+  other two tips to their representatives.
+* For 03 and 12 use u,v,j. The path jbk accounts for k.
+
+That gives at most 4 + 3 + 3 components. For the reverse inequality,
+write n for the number of exterior vertices. Removing two adjacent
+vertices of degrees five and six deletes ten distinct edges from a
+triangulated sphere. Thus the exterior has 3n − 10 edges. Each belongs
+to exactly one of the three splits. Each edge can reduce the component
+count by at most one, starting with n isolated vertices in each split.
+We get at least 3n − (3n − 10) = 10 components in total.
+
+All three bounds are tight. No two representatives in any list are
+connected. A switch keeps the graph of its split unchanged. Thus we
+can [schedule the switches](../MettapediaFourColor/StraightRequest.lean)
+once per requested component, in any order, with at most four moves.
+The same reasoning proves necessity even for arbitrarily long sequences.
+
+[The sphere theorem](../MettapediaFourColor/StraightControl.lean)
+uses the edge count with the two deleted sites retained as isolated
+vertices in each split, adding six to both totals. At every such contact
+in a [reference least counterexample](../MettapediaFourColor/StraightTipControl.lean),
+each smaller colouring either admits a change of equality pattern on
+the quotient or gives this exact control on reopening.
+
+**What the four tips leave out.** On each of the two starts in the
+[17-vertex replay](../../../tools/fourcolor/constructive/three_paths.py)
+all 16 choices in the first row work, yet none fills the centres.
+The switches also move colours at other sites. The table controls only
+the four tips. To restore the centres the next split has to use the
+new connections in the resulting exterior.
 
 ### When can all the useful choices coexist?
 

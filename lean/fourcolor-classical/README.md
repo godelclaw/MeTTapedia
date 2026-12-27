@@ -67,6 +67,9 @@ three paths decide an unbounded exchange question. For one fixed split
 of the palette, every successful sequence can be replaced by at most
 one exchange on the quotient. A 17-vertex sphere shows why it matters
 to reopen both pairs and change the split.
+For a stationary quotient where direct filling fails, reopening
+gives [independent control of all four tips](compositional/README.md#four-tips-on-reopening)
+under one split. The same moves can force changes away from the tips.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
