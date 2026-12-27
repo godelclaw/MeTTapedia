@@ -35,13 +35,17 @@ Ordering by this integer gives a triangular matrix with diagonal one. Equivalent
 
 The restriction matters even at size three. On permutations take a matrix with diagonal $-1$ and off-diagonal entries $1$, and add twice the contribution of the identity matrix. This represents the sign using only two arbitrary masks, against five in the prescribed family. The construction concerns permutation coefficients. It need not agree with the determinant expansion on non-bijective maps. None of the restricted optima is a lower bound for arbitrary masks or general circuits.
 
+## A statement using only Mathlib constants
+
+[`MaskOptimal.signed_copies`](../../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MaskOptimalInline.lean) gives a single `IsLeast` statement with the block family, row masks and admissible signed sums defined inline. Its proof identifies these expressions with the masks used in the triangular argument. The finite type indexing copies can be empty, and repeated masks are allowed. The statement includes dimensions zero and one.
+
 ## Verification
 
 ```sh
 python3 -B tools/witness-rigidity/compatible/priced/permutations/blocks/masks/unique/check.py
 cd lean/mettapedia
-lake build Mettapedia.Combinatorics.WitnessRigidity.MaskUniqueCopies
-lake env python3 -B ../../tools/witness-rigidity/replay.py MaskUniqueAudit
+lake build Mettapedia.Combinatorics.WitnessRigidity.MaskOptimalInline
+lake env python3 -B ../../tools/witness-rigidity/replay.py MaskUniqueAudit MaskOptimalAudit
 ```
 
 The script generates the triangular tests from cycles, reconstructs the weights by substitution, compares them with the closed formula through size seven and checks the unrestricted counterexample. In Lean, `MaskUnique.sample` → `greater` → `independent` → `forced` gives uniqueness. The scalar prices use `grouped`, `lower`, `upper`, `characteristic`, `prime` and `characteristic_zero`. The integer prices use `mass`, `copies` and `realize`.

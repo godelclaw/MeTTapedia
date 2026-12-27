@@ -1,0 +1,3 @@
+import Mettapedia.Combinatorics.WitnessRigidity.MaskOptimalInline
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.MaskOptimal.signed_copies

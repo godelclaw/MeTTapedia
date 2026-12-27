@@ -158,6 +158,7 @@ ADDITIONS = {
     "ClauseLiftAudit.lean": 44,
     "FractionalSearchAudit.lean": 8,
     "ProfileTilingAudit.lean": 20,
+    "MaskOptimalAudit.lean": 1,
 }
 
 
