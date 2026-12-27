@@ -143,6 +143,7 @@ ADDITIONS = {
     "CubePriceAudit.lean": 30,
     "BalancedCoverAudit.lean": 30,
     "IntegerThreeAudit.lean": 29,
+    "FrameCountAudit.lean": 34,
 }
 
 

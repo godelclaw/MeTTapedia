@@ -19,6 +19,8 @@ These are exact computational results. The exclusions use exhaustive finite enum
 
 [Integer decompositions](three/) give the exact rank of the three-by-three permanent at every scale, including the obstruction modulo four.
 
+[Linear tests on frames](frames/) give a sharp support formula over every finite field and a lower bound for covering all binary bases.
+
 ## The orbit table
 
 Number rows and columns from zero. Give a minus sign at $(i,j)$ weight $2^{4i+j}$. Use the least sum in the orbit, in hexadecimal. The group consists of row and column permutations, transpose and **global** negation. A common odd postcomposition of all labels realizes global negation by renaming variables. The table covers all 21,504 sign matrices of absolute determinant eight.
