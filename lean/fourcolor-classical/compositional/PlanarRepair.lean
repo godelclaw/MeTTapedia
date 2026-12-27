@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryDebt
 import MettapediaFourColor.ShortBoundaryQuarter
 import MettapediaFourColor.ShortBoundaryLoad
 import MettapediaFourColor.StraightPoleLoadRemaining
@@ -4903,6 +4904,92 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing incidence construction {n}"
   logInfo m!"low_seven_original verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Adjacent sevens and the weighted count"
+    [``Straight.Surround.AcrossSite.lone,
+     ``Straight.Surround.token_two,
+     ``Straight.Surround.token_one,
+     ``Straight.Surround.token_pos,
+     ``Straight.Surround.token_le,
+     ``Straight.Surround.shared_sides,
+     ``Straight.Surround.single_not_across,
+     ``Straight.Surround.shared_not_single,
+     ``Straight.Surround.shared_empty,
+     ``Straight.Surround.single_next_free,
+     ``Straight.Surround.adjacent_tokens,
+     ``Straight.Surround.one_has_zero,
+     ``Straight.Surround.rim_tokens,
+     ``Straight.Surround.sum_petals,
+     ``Straight.Surround.token_upper,
+     ``Straight.Surround.single_receives,
+     ``Straight.Surround.shared_receives,
+     ``Straight.Surround.consecutive_receives,
+     ``Straight.Surround.between_receives,
+     ``Straight.Surround.pay_run,
+     ``Straight.Surround.six_received,
+     ``Straight.Surround.six_budget,
+     ``Straight.Surround.six_at,
+     ``Straight.Surround.six_total,
+     ``Straight.Surround.debt_zero,
+     ``Straight.Surround.owing_map,
+     ``Straight.Surround.debt_map,
+     ``Straight.Sphere.debt_needed,
+     ``Straight.Sphere.debt_colour,
+     ``Straight.Sphere.debt_gain,
+     ``Straight.Sphere.seven_gain,
+     ``Straight.Sphere.debt_iff,
+     ``Straight.Sphere.onePair_of_debt,
+     ``FourColor.ShortBoundary.debt_original,
+     ``FourColor.ShortBoundary.adjacent_sevens_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.forest_gaps, ``FourColor.ShortBoundary.forest_seven_original,
+     ``FourColor.ShortBoundary.low_seven_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.adjacent_sevens_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.shared_empty,
+      ``Straight.Surround.rim_tokens,
+      ``Straight.Surround.six_received,
+      ``Straight.Surround.six_budget,
+      ``Straight.Surround.six_total,
+      ``Straight.Surround.one_bare,
+      ``Port.Wheel.Parallel.Ternary.soloSeven_repair,
+      ``Straight.Sphere.fits_tait,
+      ``Straight.Sphere.debt_colour,
+      ``Straight.Sphere.touching_tait,
+      ``Port.Wheel.Parallel.Wings.repair,
+      ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable,
+      ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing weighted incidence construction {n}"
+  for n in [``Straight.Sphere.quarter_colour, ``Straight.Sphere.cross_colour] do
+    if seen.contains n then
+      throwError m!"Unexpected earlier colouring criterion {n}"
+  logInfo m!"adjacent_sevens_original verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

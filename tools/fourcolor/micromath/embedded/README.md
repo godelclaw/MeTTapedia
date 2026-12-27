@@ -4538,3 +4538,22 @@ The second run took a median 1.91 ms per check over five checks.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#four-contacts-per-bare-pentagon)
 supplies the geometric hypotheses, arbitrary-degree bound and
 Euler comparison.
+
+### Weighted incidence
+
+Run `python3 -B weighted_incidence.py MICROMATH CURRICULUM DK OUTPUT`.
+The [first rule](weighted_incidence.py) combines a run of three
+free edges, payment at both internal positions of every such run,
+and payment where two marked edges meet. At least three of the
+five sites receive two units each. The second rule gives even
+central weight when both incident edges are saturated and a
+weight of one requires a neighbouring zero. Removing this last
+hypothesis fails on the constant triple of ones.
+
+Readback checked all 1,024 assignments including unused positions.
+Dedukti checked the join. Both runs emitted the same 22,568
+instructions, 212,804 bytes or 148,940 bytes with Zstandard.
+Both checkers accepted the stream. The second run took a median
+1.95 ms per check over five checks.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-adjacent-sevens-can-be-allowed)
+supplies the geometry and sums the weights on arbitrary rims.

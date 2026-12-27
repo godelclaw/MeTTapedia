@@ -144,6 +144,11 @@ It assumes no triangle of large vertices at pairwise distance
 at most three. The direct colouring also needs the absence of
 a crowded subset, while the residual improvement uses the
 given single-edge colourings.
+[A weighted count](compositional/README.md#why-adjacent-sevens-can-be-allowed)
+also handles adjacent sevens. Under the same triangle restriction
+the residual improvement holds for degrees 5–7 and at least 36.
+Direct colouring still requires the initial fields supplied by
+the uncrowded condition.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

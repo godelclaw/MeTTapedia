@@ -208,6 +208,8 @@ now supplies the inputs to the matching problem.
   with no contribution from degree seven.
 * [Four contacts per bare pentagon](#four-contacts-per-bare-pentagon)
   uses two-step incidence counts even when large stars overlap.
+* [Why adjacent sevens can be allowed](#why-adjacent-sevens-can-be-allowed)
+  uses an even bound on the weight paid by each large vertex.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9022,6 +9024,102 @@ The three successive calculations contain two, two and three
 sweeps. The short cyclic arguments above can be checked by hand.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#counting-contacts)
 checks the pentagon and heptagon bounds separately.
+
+### Why adjacent sevens can be allowed
+
+The [weighted count](../MettapediaFourColor/StraightPoleDebtGain.lean)
+removes the restriction on adjacent sevens. Keep the prohibition
+on triangles in the graph joining large vertices within three
+steps. On a reduced piece whose degrees are five, six or seven,
+the single-edge fields in the residual problem suffice for
+strict improvement. The same proof allows vertices of degree
+at least 36. For [direct colouring](../MettapediaFourColor/ShortBoundaryDebt.lean)
+we still exclude crowded subsets to supply the initial fields.
+
+#### Only large vertices with no large neighbour pay
+
+Keep the bare pentagons and free edges of the preceding argument.
+If two nonadjacent large vertices A and B have a common neighbour,
+neither can have a large neighbour. Indeed such a neighbour of A
+would be at most three steps from B, making a forbidden triangle.
+
+At each large vertex A with no large neighbour, give its rim
+positions the following weights. All other large vertices pay zero.
+
+* **Two** at a hexagon Z touching a bare pentagon P, if neither
+  adjacent position on the rim of A touches P. Call Z single.
+* **One** at a hexagon Z touching a bare pentagon P, if Z also
+  touches a large vertex B distinct from A and nonadjacent to A.
+  Call Z shared.
+* **Zero** elsewhere.
+
+#### The lower bound is six
+
+At every bare pentagon take three consecutive free edges. Label
+the five sites in order so that the free edges are 01, 12, 23.
+The previous opposite-position argument puts two units at each
+of 1 and 2. In detail, their large vertices are distinct, share
+the far neighbour across 12, and cannot be adjacent. That last
+edge would close an induced square, since either diagonal would
+mark 12. Thus both large vertices pay.
+
+    0 --- 1 --- 2 --- 3
+     \               /
+      \------ 4 ----/
+
+If 34 is free too, repeat with 12, 23, 34 to pay site 3.
+If 40 is free, pay site 0. Otherwise site 4 sees the two large
+vertices marking 34 and 40. They occupy positions two and four
+on its hexagonal link starting from P, hence are distinct and
+nonadjacent. Site 4 gets one unit from each. This proves
+[six units per pentagon](../MettapediaFourColor/StraightPoleSixReceived.lean)
+without selecting a preferred order or counting the same
+hexagon for two pentagons.
+
+#### The upper bound is even
+
+At a shared site Z the actual order around Z is, up to reflection,
+
+    P, D, A, R, B, E.
+
+Along the rim of A the neighbours of Z are D and R.
+D touches P. It cannot be single, and it cannot be shared.
+Another large vertex seen at D would have to be B by the
+triangle restriction, but D does not touch B. R sees both A
+and B, so if it touches a bare pentagon it too is shared.
+The [two cases](../MettapediaFourColor/StraightPoleSharedEmpty.lean)
+are disjoint. As before, two singles cannot be consecutive.
+
+Consequently adjacent weights sum to at most two and every
+one has a zero beside it. Add the inequalities around a rim of
+degree d. The total is at most d. Equality would force every
+edge sum to be two, ruling out all ones. Equality thus requires
+an even d. The [bound](../MettapediaFourColor/StraightPoleRimTokens.lean)
+is twice floor(d/2).
+
+#### Euler again
+
+For a large vertex touching another large vertex, the two-wing
+argument bounds its adjacent pentagons by d − 6 under failure.
+It pays no weight to bare pentagons. At an isolated seven,
+the single-pentagon wheel excludes all adjacent pentagons.
+Its rim pays at most six units, enough to account for at most
+one bare pentagon in the aggregate. Adding gives at most as
+many pentagons as sevens, contradicting Euler.
+
+For general degrees only isolated large vertices of degrees
+eight through 35 can contribute to the deficit. With f adjacent
+pentagons, the bound per such vertex in sixths is
+
+    min(36 − d, max(0, 6f + 2 floor(d/2) + 36 − 6d)).
+
+The first entry follows from 3f ≤ 2d. The second is the cost
+of f ordinary pentagons plus the weighted allowance less the
+curvature available. [Failure requires at least 72](../MettapediaFourColor/StraightPoleSixTotal.lean)
+in addition to the earlier necessary conditions. No new
+colouring search enters this strengthening. The earlier finite
+wheel and wing checks remain. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#weighted-incidence)
+checks the two local weight implications.
 
 ### When can all the useful choices coexist?
 
