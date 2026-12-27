@@ -210,6 +210,8 @@ now supplies the inputs to the matching problem.
   uses two-step incidence counts even when large stars overlap.
 * [Why adjacent sevens can be allowed](#why-adjacent-sevens-can-be-allowed)
   uses an even bound on the weight paid by each large vertex.
+* [Starting outside a hole](#starting-outside-a-hole)
+  supplies the exterior colouring even with cycles of sevens.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -9120,6 +9122,67 @@ in addition to the earlier necessary conditions. No new
 colouring search enters this strengthening. The earlier finite
 wheel and wing checks remain. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#weighted-incidence)
 checks the two local weight implications.
+
+### Starting outside a hole
+
+**Theorem.** Take a simple spherical triangulation with no
+separating triangle, no induced square and every induced
+pentagon capped by a degree-five vertex. Suppose all degrees
+are five, six or seven and at least one is seven. If no three
+distinct sevens are pairwise at distance at most three, the
+[triangulation is four-colourable](../MettapediaFourColor/ShortBoundaryLoop.lean).
+The earlier five/six theorem handles the case of no sevens.
+
+The main point is to supply an initial colouring for each
+wheel or exposed arc. Here is why the possible cycles among
+the sevens cause no trouble.
+
+1. Delete the requested patch. All its components have at
+   least three vertices. Under failure the earlier frontier
+   argument produces a stalled set U. Each vertex of U has
+   at least five neighbours in U. Write Y for U together with
+   the small missing components of size one or two. Vertices
+   outside Y are called losses. A vertex of Y touching two or
+   more losses is blocked. Such a vertex belongs to U and has
+   degree at least seven.
+2. Suppose A is blocked. The frontier argument supplies a loss I
+   adjacent to A and a different blocked vertex B touching I.
+   Any blocked vertex touching I other than A equals B. Otherwise
+   three large vertices are pairwise within two steps.
+3. [Walk around I](../MettapediaFourColor/StraightPoleTied.lean)
+   from a neighbouring loss to A, skipping B. This is possible
+   because the link is a cycle. The first surviving vertex
+   touches both I and the preceding loss, so it is blocked.
+   It must be A. Call its predecessor D.
+
+       B --- I --- A
+              \   /
+                D
+
+4. At degree seven, I and D [exhaust the losses](../MettapediaFourColor/StraightPoleEighth.lean)
+   at A. The earlier two-endpoint lemma forces another blocked
+   vertex C distinct from A and B, adjacent to A or reached
+   through a loss. Thus C is within two steps of A and three
+   of B, using the edge ID if necessary. This contradicts the
+   triangle restriction.
+5. The frontier therefore has no blocked vertices. The
+   [propagation argument](../MettapediaFourColor/StraightPoleBeyond.lean)
+   supplies a single proper colouring of the entire exterior.
+   Use it in the wheel and exposed-arc repairs. The weighted
+   count above now applies directly.
+
+For arbitrary degrees the same argument leaves only blocked
+vertices of degree at least eight. Each has two distinct others
+within two steps. The [stronger criterion](../MettapediaFourColor/StraightPoleLoopColour.lean)
+therefore allows larger degrees when the distance-two graph
+on vertices of degree at least eight is a forest, the triangle
+restriction on all large vertices holds and the weighted deficit
+above is less than 72. These hypotheses concern a reduced piece.
+Adding a diagonal during an earlier split can shorten distances.
+
+Lean checks the geometry, the joint exterior and the return
+to the original map. The finite wheel checks are inherited.
+This argument adds no finite repair table or Micromath premise.
 
 ### When can all the useful choices coexist?
 
