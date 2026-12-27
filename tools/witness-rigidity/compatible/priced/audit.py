@@ -38,6 +38,9 @@ ADDITIONS = {
     "CutGapAudit.lean": 41,
     "CentralTraceAudit.lean": 73,
     "VertexFactorAudit.lean": 18,
+    "ScalarAdviceAudit.lean": 25,
+    "PureAdviceAudit.lean": 24,
+    "AdviceAlgebraAudit.lean": 15,
 }
 
 
