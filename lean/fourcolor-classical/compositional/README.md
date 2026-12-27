@@ -5584,6 +5584,134 @@ catalogue or search over boundary words. A short belt, a merging
 front or a failure of the local hexagon condition can prevent this
 test from applying. No universal supply of these levels is known.
 
+### What changes when the two ends are free?
+
+There is a **constant** depth at which the zigzag ring construction
+works for every width. In contrast, if we fix the two end colourings
+beforehand, even an arbitrarily large constant can fail.
+
+**Statement.** Use the cubic geometry and alternating rings described
+above. For width $k\ge 5$, suppose the exterior including its wires
+has a proper three-edge-colouring. The banks can belong to the same
+exterior component. At least
+$\min\{k(k-1),17172\}$ rings suffice to colour the whole graph. The
+number is a convenient upper bound. [One internal zero suffices](../MettapediaFourColor/LocalPortLevelingGain.lean)
+to supply the exterior. In particular this gives strict gain on a
+[geometric level profile](../MettapediaFourColor/LocalPortZigzagFront.lean)
+in the domain of `ResidualGain`. We have no proof that an arbitrary
+residual graph contains these rings.
+
+**Why a fixed pair can take arbitrarily long.** Use cycles of size
+$8n+4$ as the caps. Consider the following wire colours, in the
+specified order, for positive $n$.
+
+```text
+left      A^(4n+2) C B^(4n) C
+right     (AABB)^n ACCA (AABB)^n
+```
+
+These words really are legal. On the left cycle begin with B on the
+edge entering the first vertex. At each vertex use the third colour
+on the outgoing edge. The A run returns to B, C leads to A, the B run
+returns to A and C restores B. On the right begin with C. Each AABB
+and the central ACCA return to C. Both words have the same counts
+and thus [can eventually be joined](../MettapediaFourColor/LocalPortLevelingCaps.lean).
+But a ring can [change the number of As](../MettapediaFourColor/LocalPortLevelingLimit.lean)
+in any prefix by at most one. Only the carry enters or leaves that
+prefix. On the first $4n$ wires the counts are $4n$ and $2n$. Hence
+at least $2n$ rings are necessary. If we choose both ends together,
+use A on every wire and alternate B and C on the cycles and rings.
+That works at every positive length. The lower bound concerns fixed
+words and their alignment. It gives no lower bound for free choices.
+
+**Step 1. Balance every prefix.** First equalize total colour counts
+on the two banks by the earlier path exchanges. List the first bank in
+order and the second in reverse, after applying any desired cyclic
+offset to the second. Give occurrences on the second bank negative
+weight. We will make the count of each colour in each ordinary prefix
+of either bank differ from one third of the prefix length by at most
+three. All prefixes must use the same colouring.
+
+Choose two colours A and B. Ignore all other positions. Record $+1$
+at A and $-1$ at B, reversing the signs on the second bank. Give each
+position the name of its two-colour component. Each name occurs an
+even number of times, by [incidence parity](../MettapediaFourColor/LocalPortLevelingRoots.lean).
+We can assign signs freely subject to preserving the parity of the
+number of negatives for each name. Indeed, for each changed position
+carry the difference of the two colours along a walk to a common
+vertex of that component. Add the changes modulo two. Ends there
+cancel, repeated edges cancel, and only the two chosen colours
+can be exchanged. This [constructs a full witness](../MettapediaFourColor/LocalPortLevelingField.lean).
+
+Here is the [sign rule](../MettapediaFourColor/LocalPortLevelingSign.lean).
+At the end of each consecutive pair keep the sum at zero or two.
+For equal names, meet their outstanding parity immediately. Use
+opposite signs for odd parity. For even parity use two plus signs
+at zero and two minus signs at two. For different names, combine
+the names in the remaining list and ask for their two parities added
+modulo two **plus one**. Both names occurred evenly often, so their
+combination still occurs at least twice. Solve the shorter list
+starting at the same sum. On return the two outstanding parities
+differ, so opposite signs restore both. This proves the running
+sum always lies between $-1$ and $3$, even halfway through a pair.
+
+At the end the sum is a multiple of four. In fact the two bank
+excesses are even and opposite. So the sum is zero, the totals still
+agree, and the same prefix bound applies on the second bank by reading
+the omitted suffix. To handle **all three** colours, define the
+deviation of C on a prefix as three times its signed count minus the
+signed length. The three deviations sum to zero. If C has absolute
+deviation at most $M$ everywhere, averaging A and B as above leaves C
+unchanged and makes both other bounds at most $\lfloor(M+9)/2\rfloor$.
+Choose one of those two as the next untouched colour. This decreases
+the integer bound whenever it exceeds nine. One last averaging step
+[puts all three within nine](../MettapediaFourColor/LocalPortLevelingSupply.lean)
+in these units.
+
+**Step 2. Stagger the cuts.** Build a common intermediate word.
+At column 18 take the left prefix counts, at 36 the right prefix
+counts, at 54 the left counts again, and continue alternating.
+Each colour gains an expected six places between cuts. Each endpoint
+can be off by three, so the count never decreases. Fill the intervening
+positions with exactly the differences. Finish with the shared total.
+The [precise stopping rule](../MettapediaFourColor/LocalPortLevelingWeave.lean)
+takes the next cut when the bank with the longer unprocessed suffix
+still has more than 54 positions. Thus the last two suffixes have
+length at least 19 when we started at width at least 19. Every block
+between cuts on one bank has length at most 54 and contains all three
+colours. Indeed an interval of length at least 19 has positive count
+of each, and a first prefix of length 18 already suffices. For widths
+10 through 18 just use the whole word.
+
+**Step 3. Sort in parallel.** In each block use adjacent exchanges.
+For each active block reserve the following untouched block as a
+buffer. A swap can start with the needed carry since we may choose
+the incoming carry to the segment. After the swap there are two
+possible carries. The buffer contains every colour, so we can end
+with any requested carry. Thus consecutive segments can
+[choose their joining colours consistently](../MettapediaFourColor/LocalPortLevelingFlexible.lean),
+including the last join back to the start. First sort alternate
+blocks, then the others, leaving the last block as a buffer. Finish
+that last block separately. This takes at most three passes, each of
+$\binom{54}{2}$ exchanges in parallel. Do this for both tilings,
+going to and from the intermediate word. Each exchange uses two
+rings including the known shift. This gives
+$2\cdot 2\cdot 3\binom{54}{2}=17172$ rings. Choose the initial offset
+to compensate for the shifts and pad with idle pairs. For odd depth
+use a legal first ring and apply the result to the enlarged exterior.
+
+At smaller widths the earlier quadratic schedule suffices. To add
+a missing colour when the banks interact, choose a colour occurring
+at least three times per bank. In the corresponding two-colour graph
+a path joining the banks permits one change on each. Otherwise use
+one returning path per bank and make two changes on each. The
+[simultaneous choice](../MettapediaFourColor/LocalPortLevelingPair.lean)
+keeps the existing palette and adds the missing colour.
+
+The argument above can be checked by hand. The general theorems use
+no table of words. [Executable constructions and local Micromath laws](../../../tools/fourcolor/micromath/embedded/README.md#balanced-prefixes)
+are separate checks.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

@@ -3594,6 +3594,38 @@ check time was 8.84 ms in five runs. This measures the five local
 laws. [Lean carries the counting, sorting and geometry](../../../../lean/fourcolor-classical/compositional/README.md#sorting-through-hexagonal-rings).
 There is no full-proof size comparison here.
 
+## Balanced prefixes
+
+Run `python3 -B phase_leveling.py`. The two cycle-cap examples start
+with the fixed runs and stripes in the [hand argument](../../../../lean/fourcolor-classical/compositional/README.md#what-changes-when-the-two-ends-are-free).
+The script changes whole two-colour paths, tracks both banks, and
+checks the colours at every cap vertex and both vertices of every
+ring cell, including the final alignment. It uses deterministic
+choices and pads the schedule to return to the original column labels.
+
+| Wires per bank | Path exchanges | Adjacent swaps | Active batches | Peak simultaneous swaps | Rings with padding |
+|---:|---:|---:|---:|---:|---:|
+| 140 | 254 | 990 | 853 | 2 | 1,960 |
+| 252 | 528 | 1,710 | 935 | 3 | 2,016 |
+
+These are construction costs. In these examples a different choice
+of cap colours also works through a single ring. The general theorem
+allows an arbitrary properly coloured exterior and needs no search
+for such a special choice.
+
+Run `phase_leveling_laws.py` with the four arguments of
+`phase_layer_bend.py`. The Micromath statements check restoration
+of two distinct component names, discharge of one repeated name,
+conversion of the two signed bank readings to physical changes,
+and the two-colour switch at a cubic vertex. The challenge reader
+checks each Boolean interpretation on all 1,024 inputs. Dropping
+the combined parity condition admits 128 failing inputs.
+The linked proof passed both checkers with 72,013 instructions,
+683,189 raw bytes and 469,042 Zstandard bytes. Median check time
+was 4.45 ms in five runs. These are local statements. The unbounded
+induction, graph geometry and common colouring are proved in Lean.
+No full-proof compression is claimed.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
