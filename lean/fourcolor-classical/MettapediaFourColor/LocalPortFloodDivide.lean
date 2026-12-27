@@ -89,8 +89,8 @@ theorem inside (x y : V) (s : zone D (region D sph d) x)
       .inr ⟨b,u,rfl⟩) hub').trans (zone_path hub u l))
 
 include g in
-theorem divides :
-    Divides (Wheel.puncture (dual D sph) d.fst) (L.z geo d degree profile ord) := by
+theorem disk :
+    PlanarCuts (Wheel.puncture (dual D sph) d.fst) (L.z geo d degree profile ord) := by
   let I := region D sph d
   let z := L.z geo d degree profile ord
   have sectors (j : Fin k) : sector D I (z j) (z (j+1)) := by
@@ -123,7 +123,12 @@ theorem divides :
     rintro ⟨_,e,t,rfl,rfl⟩
     exact ⟨(free_of_exit t).1,(free_of_exit t).2,e,rfl,rfl⟩
   rw [eq,← read]
-  exact ring.divides sph g
+  exact ring.planar sph g
+
+include g in
+theorem divides :
+    Divides (Wheel.puncture (dual D sph) d.fst) (L.z geo d degree profile ord) :=
+  (disk D sph uniq g geo L d degree profile ord).divides
 
 end Flood
 

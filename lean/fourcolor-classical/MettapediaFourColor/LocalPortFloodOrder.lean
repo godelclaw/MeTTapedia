@@ -26,8 +26,11 @@ def Order (T : Fin k → Prop) (h : Fin k → ℕ) :=
 def Sparse (H : SimpleGraph W) (z : Fin k → W) (T : Fin k → Prop) :=
   ∀ i, T i → ∀ j, T j → ¬H.Adj (z i) (z j)
 
+def Bridge (H : SimpleGraph W) (K : Set W) (z : Fin k → W) (i j : Fin k) :=
+  ∃ v ∉ K, H.Adj (z i) v ∧ H.Adj (z j) v
+
 def Short (H : SimpleGraph W) (K : Set W) (z : Fin k → W) (T : Fin k → Prop) :=
-  ∀ i, T i → ∀ j, T j → i ≠ j → Close H K z i j
+  ∀ i, T i → ∀ j, T j → i ≠ j → Bridge H K z i j → Close H K z i j
 
 variable [Fintype W]
 
@@ -57,7 +60,7 @@ theorem Band.rank (g : Band H K z) (sq : Square H) (ac : Across H)
     obtain ⟨b,n,rfl⟩ := unpin q
     have ne : b ≠ i := fun a => d (congrArg z a)
     obtain ⟨j,a,c,eq⟩ := g.shortcut sq ac (Ne.symm ne) (sep _ f _ n)
-      (short _ f _ n (Ne.symm ne)) (port_iff.mp m) e t.symm
+      (short _ f _ n (Ne.symm ne) ⟨_,port_iff.mp m,e,t.symm⟩) (port_iff.mp m) e t.symm
     rw [name,name] at l
     exact ⟨j,⟨a,b,n,ne,l,c⟩,eq⟩
   obtain ⟨j,t,rfl⟩ := one r

@@ -30,7 +30,7 @@ theorem oneRun_pattern : Pattern shell pick oneRun := by
     decide +kernel
   · unfold First Twin Layout.Joined oneRun Near
     decide +kernel
-  · unfold Paths Arc Near Layout.Joined oneRun
+  · unfold Paths Quick Arc Near Layout.Joined oneRun
     decide +kernel
   · refine ⟨fun i => if i = 0 then 9 else i.val,?_⟩
     unfold Order Forward oneRun Near
@@ -53,7 +53,7 @@ theorem threeRun_pattern : Pattern shell pick threeRun := by
     decide +kernel
   · unfold First Twin Layout.Joined threeRun Near
     decide +kernel
-  · unfold Paths Arc Near Layout.Joined threeRun
+  · unfold Paths Quick Arc Near Layout.Joined threeRun
     decide +kernel
   · refine ⟨fun i => if i = 0 then 7 else i.val,?_⟩
     unfold Order Forward threeRun Near

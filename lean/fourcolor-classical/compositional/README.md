@@ -5878,6 +5878,58 @@ must participate in a triple. The 55566 run is already excluded.
 An isolated pentagon meets neither test. Larger faces remain
 unrestricted.
 
+### Two neighbouring hexagons can expose a repair
+
+Stay in the same five/six geometry. Around a pentagon with only
+hexagonal neighbours, call a neighbour free if it meets no other
+pentagon. **Two consecutive free neighbours suffice for a complete
+colouring.** In particular one pentagon with at most one other
+pentagon at distance two suffices, provided it has none at distance
+one. Distance counts steps between faces across common edges.
+
+**Look out from a free hexagon.** Its petals have sizes 566666.
+The eleven boundary sites have seams 0, 1, 3, 5, 7, 9. Use the
+[ribbon repair](../MettapediaFourColor/LocalPortRibbonRule.lean)
+with the five anchors 3, 5, 7, 9, 0. Reflecting across the short
+sector replaces 0 by 1. In either orientation the short contacts
+follow the displayed arc around the perimeter, so the deletion
+argument works unless an extra contact joins opposite seams.
+A contact means one exterior vertex adjacent to both sites.
+
+| Choice | Possible extra contacts |
+| --- | --- |
+| Keep 0 | 3 to 9, or 0 to 5 |
+| Keep 1 | 3 to 9, or 1 to 7 |
+
+The paths from 0 to 5 and from 1 to 7 would cross. They can meet
+only at their middle vertex because the perimeter is induced.
+But that would also join 0 to 7 in two steps, forbidden by the
+short-path argument. Thus [either a repair works or 3 and 9 have a common neighbour](../MettapediaFourColor/LocalPortFloodHexBridge.lean).
+
+**Look out from the pentagon.** Its outer ring is a decagon with
+seams at even positions. Each odd position belongs to just one
+petal. Number the consecutive free petals 1 and 2, starting the
+numbering at petal 0. From petal 1 the two opposite sites just
+identified are positions 1 and 5 of the decagon. From petal 2
+they are 3 and 7. The [orientation-independent reading](../MettapediaFourColor/LocalPortFloodWing.lean)
+uses the two neighbours on each side of the short petal.
+
+If both tests fail, the paths across the decagon again have a
+common middle vertex. It sees 1, 3, 5, 7. For each consecutive
+pair in that list a four-cycle forces it to see the intervening
+site too. This gives [seven distinct neighbours](../MettapediaFourColor/LocalPortFloodCrowding.lean),
+contradicting the degree bound. We choose one entire successful
+repair. The two trials need never agree on a partial colouring.
+
+**What remains.** Without a free corner, take a neighbour meeting
+another pentagon. The two neighbours opposite it are consecutive,
+so one of them also meets another pentagon. These other pentagons
+are distinct, since otherwise the four-cycle through both would
+lack a diagonal. The [remaining strict improvement problem](../MettapediaFourColor/LocalPortFloodDense.lean)
+therefore allows only crowded isolated pentagons in the five/six
+case, alongside the earlier triple condition. It still includes
+maps with larger faces.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

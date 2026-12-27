@@ -62,6 +62,7 @@ import MettapediaFourColor.LocalPortLevelingCaps
 import MettapediaFourColor.LocalPortFloodGain
 import MettapediaFourColor.LocalPortFloodImprove
 import MettapediaFourColor.LocalPortFloodResidual
+import MettapediaFourColor.LocalPortFloodDense
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2567,6 +2568,61 @@ run_cmd do
      ``Port.Height.Flood.clustered,
      ``Port.Height.Flood.necessary,
      ``Port.Height.Flood.sufficient]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Excluding two neighbouring exterior obstructions"
+    [``Port.Height.Flood.close_of_quick,
+     ``Port.Height.Flood.disk,
+     ``Port.Height.Flood.crossing_paths,
+     ``Port.Height.Flood.Bridge.flip,
+     ``Port.Height.Flood.crossing_contacts,
+     ``Port.Height.Flood.noncrossing_contacts,
+     ``Port.Height.Flood.test_wheel,
+     ``Port.Height.Flood.mirror_side,
+     ``Port.Height.Flood.mirror_disk,
+     ``Port.Height.Flood.hex_profile,
+     ``Port.Height.Flood.hex_read,
+     ``Port.Height.Flood.hex_order,
+     ``Port.Height.Flood.hex_east,
+     ``Port.Height.Flood.hex_return,
+     ``Port.Height.Flood.hex_west,
+     ``Port.Height.Flood.east_test,
+     ``Port.Height.Flood.east_checks,
+     ``Port.Height.Flood.west_test,
+     ``Port.Height.Flood.west_checks,
+     ``Port.Height.Flood.opposed_bridge,
+     ``Port.Height.Flood.force_contact,
+     ``Port.Height.Flood.hex_bridge,
+     ``Port.Height.Flood.crowding,
+     ``Port.Height.Flood.two_jumps,
+     ``Port.Height.Flood.wing_slot,
+     ``Port.Height.Flood.wing_site,
+     ``Port.Height.Flood.hex_demand,
+     ``Port.Height.Flood.decagon_order,
+     ``Port.Height.Flood.decagon_band,
+     ``Port.Height.Flood.decagon_induced,
+     ``Port.Height.Flood.through,
+     ``Port.Height.Flood.disjoint_bridge,
+     ``Port.Height.Flood.decagon_wing,
+     ``Port.Height.Flood.neighbouring,
+     ``Port.Height.Flood.align_corner,
+     ``Port.Height.Flood.align,
+     ``Port.Height.Flood.plain_demand,
+     ``Port.Height.Flood.free_paint,
+     ``Port.Height.Flood.blocked_pair,
+     ``Port.Height.Flood.blocked_witness,
+     ``Port.Height.Flood.crowded,
+     ``Port.Height.Flood.free_colour,
+     ``Port.Height.Flood.sparse_colour,
+     ``Port.Height.Flood.sparse_gain,
+     ``Port.Height.Flood.dense_of_no_gain,
+     ``Port.Height.Flood.dense_sufficient]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

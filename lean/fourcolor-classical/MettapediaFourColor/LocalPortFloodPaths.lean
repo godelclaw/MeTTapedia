@@ -36,10 +36,12 @@ def First (L : Layout n k) (T : Fin k → Prop) :=
     (∃ j, Near i j ∧ ¬T j ∧ Twin L j) ∨
     (∃ a b, a ≠ b ∧ T a ∧ T b ∧ Near i a ∧ Near i b)
 
-def Paths (L : Layout n k) (T : Fin k → Prop) :=
-  ∀ a, T a → ∀ b, T b → a ≠ b →
+def Quick (L : Layout n k) (a b : Fin k) :=
     (∃ i, L.Joined i a ∧ L.Joined i b) ∨
     (¬Arc a b ∧ ∃ i j, L.Joined i a ∧ (-j = -i + 1 ∨ -i = -j + 1) ∧ L.Joined j b)
+
+def Paths (L : Layout n k) (T : Fin k → Prop) :=
+  ∀ a, T a → ∀ b, T b → a ≠ b → Quick L a b
 
 theorem joined {i : Index n} {v : Fin k} (h : L.Joined i v) :
     H.Adj (petal R d (-i)) (L.z geo d deg s ord v) := by
@@ -66,14 +68,17 @@ theorem launch {T : Fin k → Prop} (p : First L T) :
   · exact .inr (.inl ⟨j,h,n,twin geo d deg s ord w⟩)
   exact .inr (.inr t)
 
-theorem paths {T : Fin k → Prop} (p : Paths L T) :
-    Short H (Wheel.core H d.fst) (L.z geo d deg s ord) T := by
-  intro i a j b ne
-  rcases p i a j b ne with ⟨c,m,l⟩|⟨u,c,t,m,f,l⟩
+theorem close_of_quick {i j : Fin k} (p : Quick L i j) :
+    Close H (Wheel.core H d.fst) (L.z geo d deg s ord) i j := by
+  rcases p with ⟨c,m,l⟩|⟨u,c,t,m,f,l⟩
   · exact .inl ⟨_,.inr (petal_adjacent R d (-c)),joined geo d deg s ord m,joined geo d deg s ord l⟩
   exact .inr ⟨u,_,.inr (petal_adjacent R d (-c)),_,.inr (petal_adjacent R d (-t)),
     joined geo d deg s ord m,(petal_edge_iff R d geo.cyclic deg geo.triangular
       geo.triangle_facial _ _).mpr f,joined geo d deg s ord l⟩
+
+theorem paths {T : Fin k → Prop} (p : Paths L T) :
+    Short H (Wheel.core H d.fst) (L.z geo d deg s ord) T :=
+  fun i a j b ne _ => close_of_quick geo d deg s ord (p i a j b ne)
 
 end Flood
 

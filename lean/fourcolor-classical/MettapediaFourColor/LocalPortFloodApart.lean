@@ -42,7 +42,7 @@ theorem twoApart_pattern : Opening shell pick twoApart := by
       decide +kernel
   · unfold First Twin Layout.Joined twoApart Near
     decide +kernel
-  · unfold Paths Arc Near Layout.Joined twoApart
+  · unfold Paths Quick Arc Near Layout.Joined twoApart
     decide +kernel
   · refine ⟨fun i => if i = 0 then 8 else i.val,?_⟩
     unfold Order Forward twoApart Near

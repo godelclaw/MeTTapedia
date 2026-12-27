@@ -3644,6 +3644,34 @@ law gives 192 failing inputs. These are local Boolean proofs. The
 existence of a planar cut, the peeling argument, the geometric
 hypotheses and the whole-graph reconstruction are proved in Lean.
 
+## A decagon with no free corner
+
+Take the ten sites surrounding an isolated pentagon and mark each
+site whose face has size five. Sector i sees sites 2i through 2i+2,
+cyclically. A sector is free when all three are unmarked.
+
+`phase_decagon_laws.py` proves both directions of a small test.
+There are no consecutive free sectors exactly when the marks contain
+one of the sets {0,4}, {0,5}, {0,3,7}, {1,3,7}, up to rotation by
+an even number of sites. Extra marks are allowed.
+
+To check by hand, each five-site window beginning at an even site
+needs a mark. If a seam is marked, rotate it to 0. A mark at 4, 5
+or 6 suffices for a pair. Otherwise there must be a mark at 2 or 3
+and one at 7 or 8. Only 3 and 7 together avoid another such pair.
+With no marked seam, the odd sites must cover the edges of a
+five-cycle. They contain three sites whose two omitted sites are
+nonconsecutive. This is the fourth pattern. In reverse, each listed
+set meets all five windows.
+
+Run the script with the same four arguments as `phase_leveling_laws.py`.
+Both checkers accept 47,164 instructions, 445,026 bytes or 316,418
+bytes with Zstandard. The separate readback finds 903 blocked masks
+among 1,024. Omitting the fourth pattern misses 11. The Boolean test
+classifies the absence of this particular opportunity. The
+[geometric argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodFree.lean)
+in Lean supplies a colouring when the opportunity is present.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
