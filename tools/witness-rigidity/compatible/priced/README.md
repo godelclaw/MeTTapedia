@@ -31,6 +31,8 @@ A continuation is **private for** $w$ **in** $D$ if it accepts $w$ and no other 
 
 [Priced.lean](../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/Priced.lean) proves these statements by lifting the [disclosure relation](../disclosure) to pairs of continuations and thresholds. Only prices attained by accepted rows are needed for testing. Omitting such a threshold can change the answer.
 
+[Choosing a replacement early](selection) asks when one substitute works before the continuation is known. Its exact worst extra cost adds under independent composition even with correlated past charges and missing entries. Sharing just one input bit can break the formula. When the cost vanishes for every row, a separation condition gives a unique least subfamily and a chain characterization of the worst minimum size.
+
 [Grouping continuations by a tag](tags) gives a sharp composition law. If every nonempty restriction to one group occurs as a witness, the optimized widths add for any total preorder of prices. For arbitrary price orders the exact worst factor is the largest antichain size. Fixed integer prices can instead give an unbounded loss even when the ordinary rank adds over every field.
 
 ## Ordered prices, parallel peeling and stopping sets
