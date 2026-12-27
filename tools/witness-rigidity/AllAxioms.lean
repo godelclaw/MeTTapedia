@@ -1,3 +1,5 @@
+import Mettapedia.Combinatorics.WitnessRigidity.CoverChoicePetersen
+import Mettapedia.Combinatorics.WitnessRigidity.RoundCapacityControls
 import Mettapedia.Combinatorics.WitnessRigidity.AdviceAlgebraContrast
 import Mettapedia.Combinatorics.WitnessRigidity.PureAdviceSharp
 import Mettapedia.Combinatorics.WitnessRigidity.ScalarAdviceSharp
@@ -199,6 +201,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 1998 do throwError "Expected 1998 modules, found {modules}"
+  unless modules == 2014 do throwError "Expected 2014 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

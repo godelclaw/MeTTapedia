@@ -41,6 +41,8 @@ ADDITIONS = {
     "ScalarAdviceAudit.lean": 25,
     "PureAdviceAudit.lean": 24,
     "AdviceAlgebraAudit.lean": 15,
+    "RoundCapacityAudit.lean": 57,
+    "CoverChoiceAudit.lean": 27,
 }
 
 
