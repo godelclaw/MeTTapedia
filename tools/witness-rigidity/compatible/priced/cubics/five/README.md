@@ -1,0 +1,138 @@
+# Fourteen terms are necessary on five cubic cones
+
+Let $s_j$ be five nonzero rational target vectors. In each slot permit arbitrary nonzero vectors from a cone on which a homogeneous cubic $F_j$ vanishes with $F_j(s_j)\ne0$. Then a rational expansion of $\bigotimes_j s_j$ as a weighted sum of permitted products needs **at least fourteen terms**.
+
+In particular thirteen rational matrices cannot realize sign on five disjoint triples, even with zeros. In permutation order $123,231,312,132,213,321$, take $F(x)=x_1x_2x_3-x_4x_5x_6$. The six products of a three by three block satisfy $F=0$ since both monomials use every entry once. At sign, $F=2$. Only the diagonal blocks contribute. ChihweiLHBird's [fourteen-word identity](https://opengoat.com/c/pnp/t/55c08700798db32ebbe9d9b218d3377e2fbe2abab1b891e87e0c063690769aba) attains the bound. The proof uses the [nine-term theorem for four slots](..) and the five-term rigidity statement there. All ranks are over the rationals. A slot can be restricted to the finite span of its listed vectors.
+
+## Codes of a minimal dependence
+
+Assume a shortest expansion has $n\le13$ terms. Remove any terms with a zero factor or weight. Adjoin the target as column $o$ and write $N=n+1$. The $N$ product columns form a circuit, meaning a minimal dependent family. Indeed the original terms are independent by minimality, and the relation including the target uses every term.
+
+For each group $H$ of slots use the code on the $N$ positions obtained by evaluating all linear forms on the corresponding partial products. Use the same letter for this code and write $r_H=\dim H$. The product of codes denotes the span of coordinatewise products. Disjoint groups give the code of their union by this operation. Complementary codes are orthogonal with respect to the diagonal pairing weighted by the nonzero circuit coefficients, so their dimensions sum to at most $N$.
+
+A projected code is **connected** if it has no direct sum decomposition over a nontrivial partition of the positions. Every projected code here is connected. A splitting over a partition of the coordinates would be preserved by multiplication with the remaining codes, whereas the full code is a hyperplane with a relation nonzero everywhere. Equivalently, the only coordinatewise multipliers preserving a projected code are the constants. Indeed such multipliers preserve the full code, so multiplying its unique relation gives a proportional one. Thus [Mirandola and Zémor, Theorem 3.3](https://arxiv.org/abs/1501.06419), over arbitrary fields, gives
+
+$$r_{HK}\ge r_H+r_K-1$$
+
+for any disjoint groups. We use this also for circuits obtained by replacing disjoint subfamilies by their weighted sums when these sums are pure products. Such a replacement preserves minimal dependence, since a new relation expands to a relation among the original columns.
+
+For a set $S$ of positions let $r_H(S)$ be the dimension after restriction and let $\delta_H(S)$ be the dimension of words supported inside $S$. Thus $\delta_H(S)=r_H-r_H(S^c)$. For every proper nonempty $S$, connectedness gives $\delta_H(S)\le r_H(S)-1$.
+
+## Local restrictions
+
+For a single slot $C$, a projective hyperplane missing the target contains at most $n-9$ terms. Contract against its defining form and use the four-slot bound. In particular $n\ge10$. On a projective line through the target there are at most three different permitted directions by the cubic. If a slot had rank two, some direction would occur at least $\lceil n/3\rceil>n-9$ times. Thus every slot has rank at least three. In each slot some two directions span a projective line avoiding the target, so $n\ge11$.
+
+We use directions as projective points, so a projective line is the projectivization of a two-dimensional vector space. A direction of multiplicity $m$ can be killed together with any direction outside its line through the target. Hence $m\le n-10$, and multiplicities from different such lines sum to at most $n-9$. There are at least seven different nontarget directions in each slot. Indeed for $n=11$ they are all simple. For $n=12$, six directions could accommodate at most nine terms since doubled directions must share one target line. For $n=13$ six directions of multiplicity at most two give at most twelve terms. If a triple occurs, directions outside its target line are simple, again allowing at most twelve. A line through the target carries at most nine terms. Any projective line missing the target carries at most $n-9$, by extending it to a hyperplane.
+
+## A repeated direction in an equality case
+
+Let a slot $C$ of rank three be given. Let $H$ be a nonempty group of other slots, and $U$ a full-support code containing the remaining group (with no rescaling beyond the circuit pairing). Assume $CH$ and $U$ are orthogonal and
+
+$$r_H+r_U=N-2.$$
+
+Here $U$ can be the whole orthogonal complement of $CH$. It is connected because any multiplier preserving $U$ also preserves its orthogonal complement, which is $CH$ by the dimension bound above.
+
+Let $S$ be all positions at a single repeated $C$ direction, of multiplicity $m$. It omits $o$. We claim
+
+$$\delta_H(S)+\delta_U(S)=m-1,\qquad r_H(S)+r_U(S)=m+1.$$
+
+First contract by a linear form vanishing exactly on this direction among the listed points. Restricted to $S^c$ this gives a nondegenerate pairing under which the two punctured codes are orthogonal. Their rank sum is at most $N-m$. Equality would make them exact orthogonal complements. Then ratios of any other such vanishing form to the chosen form preserve the punctured $H$ code. Choose the numerator independent of the denominator. The level sets of the ratio are precisely the projective lines through the repeated point, with $S$ removed. By polynomial interpolation the mask of each group preserves the punctured code.
+
+As the slot has rank three, choose one such group on a line avoiding the target. It is nonempty and contains at most $n-9-m\le2$ points. The mask says that, after the contraction, these terms sum to zero on the four remaining slots. Indeed one can mask the restricted $H$ observation and pair it with the complementary observations contained in $U$. A singleton is impossible. With two points the other four factors are proportional block by block. The combined term is nonzero by minimality and has its $C$ factor at the repeated direction, the unique point of the chosen line killed by the contraction. It is therefore a permitted single term, a contradiction.
+
+So the punctured rank sum is at most $N-m-1$, giving $\delta_H+\delta_U\ge m-1$. Conversely $\delta_H+r_U(S)\le m$ by pairing inside $S$ with a form nonzero there, and similarly with the two roles interchanged. Connectedness now forces both claims, including $\delta_H=r_H(S)-1$ and $\delta_U=r_U(S)-1$.
+
+A useful further consequence is that the sum of the weighted outer products of the $H$ and $U$ columns on $S$, normalized to a common $C$ letter, has rank one. On $H|_S$ the pairing with $U|_S$ has kernel precisely the supported subcode, by the dimension equality. Its codimension is one.
+
+## A plane code cannot grow by only two
+
+Here is the only projective calculation needed. Suppose a rank-three slot $C$ has at least eight projectively distinct columns including the target, with no three of these collinear. Retain one copy per direction. Suppose $H$ has dimension $h\ge3$, full support and
+
+$$\dim CH=h+2.$$
+
+Assume $H$ contains no word of weight one or two and there are at least eight positions left after deleting $h-3$ of them. These assumptions are impossible.
+
+First every $h$ columns of $H$ are independent. If some hyperplane contains at least $h$ columns, extend their span if needed and take all columns on a hyperplane spanned by $h-1$ independent ones. Their $CH$ rank is at least $h$. Indeed the corresponding $h-1$ products are independent and an extra product cannot belong to their span. Expanding its $H$ vector in the basis would force its $C$ direction to coincide with a basis direction. Outside the hyperplane at least three indices remain by the weight assumption. Contracting by the defining functional gives three further independent directions in $C$. This contradicts $h+2$.
+
+Now shorten $H$ by imposing zeros at $h-3$ positions away from the target and deleting them. The resulting three-dimensional code $B$ has every three columns independent. The deleted product columns are independent as well, so $\dim CB\le5$ on the retained positions.
+
+On any $2d+1$ positions the $d$th product power of $C$ has rank $2d+1$. To isolate one position, pair the other $2d$ and multiply forms killing those pairs. No three columns are collinear.
+
+Choose **any two positions** on the shortened set. Take a nonzero word $f$ of $C$ and a nonzero word $g$ of $B$ vanishing on these two positions. Neither vanishes anywhere else. In $CB$ the space of words vanishing there has dimension at most three. It contains $f B$ and $g C$, each of dimension three. Hence the two coincide. Off the chosen positions, $B$ is a diagonal rescaling of $C$. The square $C^2$ therefore has rank at most five after deleting any two positions. It has rank at most five globally, since six independent columns could be retained while deleting two others.
+
+Now choose a basis $f,u,v$ of $C$ where $u,v$ restrict to the two coordinate units on the chosen pair. The subspace of $C^2$ vanishing at both positions equals $f C$ by dimension. In particular $uv\in f C$. Hence $C^3$ is spanned by $f C^2,u^3,v^3$, of total dimension at most seven. Any seven nontarget positions already have rank seven. Yet evaluating the separating cubic gives a word of $C^3$ supported exactly at the target. This is impossible.
+
+This is the dimension-three case of the mechanism behind [the code version of Vosper's theorem](https://arxiv.org/abs/1501.06419). The argument above uses rational coordinates directly.
+
+## Every pair has rank at least six
+
+Suppose $CB$ has rank five or less. By the product inequality both slots have rank three and the pair has rank five. Apply the repeated-direction argument with $H=B$ and $U=(CB)^\perp$ for the circuit pairing. No nonzero $B$ observation can be supported inside such a class. In fact if the support is contained in a repeated $C$ class of size $m\le n-10$, the other $n-m\ge10$ terms and the target would lie on a single $B$ line. Thus $B$ is constant projectively on each repeated $C$ class. The reverse holds as well.
+
+If three distinct $C$ directions lie on a line, let $S$ contain all positions of that line. The corresponding products have rank at least three since the $B$ directions are also distinct. Indeed a third pure product cannot lie in the span of two differing in both slots. Contracting by the line equation shows $r_B(S^c)\le2$. Thus the remaining $B$ points are collinear.
+
+If the $C$ line misses $o$, the remaining $B$ line contains the target and at least nine ordinary indices. It must have exactly nine, made up of three triples. The same three triples in $C$ must also lie on a common target line by the multiplicity constraint. If the $C$ line contains $o$, at least four distinct $B$ directions lie outside $S$, so their line misses the target. Then $S$ contains at least nine ordinary indices, forcing the same three triples in both slots. Either way $n=13$ and the remaining four indices lie outside the triple plane in each slot.
+
+In $C$ kill one triple together with an outsider. In $B$ kill a different triple together with a different outsider. Exactly five terms survive. Every surviving set therefore uses a single plane through the target in each of the other three slots, by five-term rigidity. One can retain any of the triples and any two outsiders. These sets cover the expansion and are linked by overlaps, forcing a whole slot into one plane, impossible.
+
+Consequently no three distinct directions in either slot are collinear. After keeping one representative per common direction class, at least eight positions remain including $o$. The preceding plane-code argument with $h=3$ rules this out.
+
+## The equality cases force one slot to be simple
+
+For any split $C,H,U$ into one slot and two pairs,
+
+$$N\ge r_{CH}+r_U\ge r_C-1+r_H+r_U\ge14.$$
+
+All inequalities are equalities. Thus $n=13$, each local rank is three, every pair has rank six and every triple has rank eight.
+
+A triple of identical directions in one slot $C$ is impossible. On its set $S$, the ranks of the two opposite pairs add to four in every pairing. Some pair has rank three on $S$. To see this, if a slot has three distinct values, pairing it with any nonconstant slot gives three independent products. If it alone varies, the full independence on $S$ gives the same conclusion. If all varying slots take two values, two of their binary partitions must differ to distinguish all three columns. These two slots give three different members of a product basis.
+
+Call that pair $AB$. The other two slots are constant on $S$. The weighted sum of the three products is pure, since splitting $A$ and $B$ across the other pairing gives rank one by the repeated-direction argument. Replace the three products by this single product. The $AB$ rank drops by two. Indeed the supported part has dimension two, and every supported test annihilates the replacement by the circuit relation, since the complementary factors are constant there. Both $A$ and $B$ still have rank three since there are ten untouched terms and the target. The product inequality for the new circuit requires pair rank at least five, contradicting the rank of four.
+
+Now any two terms coinciding in a slot differ in just one slot. Otherwise split two varying slots across the opposite pairs. Each pair would have rank at least two on those indices, contradicting the required sum of three. Two such coincidences on different pairs of indices cannot overlap, since that would give a triple in at least one slot.
+
+Even two disjoint coincidences are impossible. Choose a pair of slots $AB$ containing both varying slots, adding a spare slot if necessary. Replace each pair of terms by its sum, again pure. There are two independent supported tests on $AB$, one for each pair, annihilating the combined columns. Thus the new $AB$ rank is at most four. The nine untouched terms still span three dimensions in each slot since a target line now has at most six terms. This again contradicts the product inequality.
+
+Choose $C$ with all its directions distinct. If a pair coincides somewhere, choose the slot in which that pair differs. For a line through at least three $C$ points take all its positions $S$. There are at most four, by the cubic on a target line and by the four-slot lower bound otherwise. Contracting by the line equation shows that the two remaining pair codes on the complement have ranks adding to at most $14-|S|<12$. Hence one of these codes has a nonzero test supported on $S$.
+
+This gives a dependence on at most four columns of $C$ times the other pair. A relation with all coefficients nonzero on $k$ terms forces the two participating ranks to sum to at most $k$ by diagonal orthogonality. For $k=1,2$ this fails since the $C$ directions are distinct. For $k=3$ the other pair would have rank at most one. For $k=4$ it would have rank at most two. In the latter case each of its slots takes at least three directions, and there are three indices distinct in both slots since there is at most one repeated pair of positions anywhere. Their three products are independent. Hence no such line exists.
+
+Finally take any pair $H$ outside $C$. No word of $H$ has weight one or two since it would give a dependence among at most two columns in the complementary triple including $C$. Apply the plane-code argument with $h=6$ and $\dim CH=8$. Shortening leaves eleven positions. This final contradiction proves the bound.
+
+## The matching upper bound for sign
+
+For the specific [five-triple question](https://opengoat.com/c/pnp/t/42e9f4462688866159d0f40a7c7c6c3e1f1df2d30daba1888e01ef396e6008ba), Emenowicz E3422348 gives the reduction to the cubic. Only necessity of the cubic equation is needed for the lower bound. For the upper bound we use points with full support, where the [rational lift](..) is explicit.
+
+Set $a=w=(-5,-3,2,2,-3,-5)$, $b=s+w$, $c=s-w$ with $s=(1,1,1,-1,-1,-1)$. Write concatenation for tensor product. ChihweiLHBird's E3413609 identity is
+
+$$
+\begin{aligned}
+8s^{\otimes5}={}&-8aaaaa+8abaaa-4(aabba+aacca)+4(baaab+caaac)\\
+&+bbbcb+bbcbb+ccbbb+ccccb+bcbbc+cbbcc+cbcbc+bcccc .
+\end{aligned}
+$$
+
+To check it, view each of the last eight terms as a string of five signs using $b=s+w$ and $c=s-w$. They run once over the sign vectors with product $+1$ on positions $125$ and $-1$ on $234$. Averaging leaves the constant character and the three characters on $125,234,1345$ with coefficients $1,-1,-1$ respectively for those three supports. In the tensor expansion these supports mark the positions occupied by $w$. The first six terms cancel precisely the three extra words after division by eight. Each matrix is obtained by lifting its five letters and including its scalar in the first block. The test on the subgroup is independent of off-block entries.
+
+The lower bound concerns sums of products constrained separately in each slot. General circuits may reuse arbitrary linear combinations and intermediate products. No lower bound on those circuits or complexity-class separation follows.
+
+## Verification
+
+The [four-slot bound](..) and the [dimension inequality](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeKneser.lean) used here have Lean proofs. The five-slot argument above is a written proof. Its verification status is separate from the independent finite calculations.
+
+The dimension proof is a rational specialization of the linear transform method in Mirandola and Zémor. Given a full-support code $A$ and any code $B$, choose $x\in A$ with all entries nonzero such that each coordinate mask $p$ satisfying $pxB\subseteq AB$ stabilizes $AB$. Each bad mask excludes only a proper subspace of choices. Next maximize $\dim T$ subject to $x\in S$, $B\subseteq T$, $ST\subseteq AB$ and $\dim S+\dim T=\dim A+\dim B$. Whenever $yx\in T$, replacing $S$ by the subspace of $s\in S$ with $ys\in T$ and $T$ by $T+yS$ preserves these constraints. Thus $yS\subseteq T$. Taking $y=t/x$ for each $t\in T$ shows $S/x$ stabilizes $T$. Interpolation gives all its level masks, which stabilize $AB$ by choice of $x$. Hence $S/x$ stabilizes $AB$, while $xT\subseteq AB$.
+
+| Step | Lean source |
+|---|---|
+| Product and dimension | [Model](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeModel.lean), [rank transfer](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeRank.lean) |
+| Masks and simultaneous avoidance | [Interpolation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeMask.lean), [generic element](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeGeneric.lean) |
+| Maximization and conclusion | [Transform](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeTransform.lean), [lifting](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeLift.lean), [bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCodeKneser.lean) |
+
+The [finite checks](check.py) reconstruct the fourteen terms from rational blocks and test all 7,776 entries. They enumerate 16, 80 and 449 multiplicity profiles for 11, 12 and 13 terms, respectively. They check all local incidence patterns on two and three coincident positions, retaining 4 and 82 patterns respectively under the rank and independence conditions. These patterns are necessary local conditions only. The tests include a conic on eight points whose square and cube have dimensions five and seven, a perturbation whose square has dimension six, and a disconnected product of two dimension-three codes with product dimension four and stabilizer dimension two.
+
+The [product audit](../../../../SchurCodeAudit.lean) covers 38 results. Run from the Lean project directory.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SchurCodeKneser Mettapedia.Combinatorics.WitnessRigidity.SignProductDimensions
+lake env python3 -B ../../tools/witness-rigidity/replay.py SchurCodeAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/check.py
+```

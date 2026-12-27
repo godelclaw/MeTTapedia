@@ -91,6 +91,10 @@ It realizes the letter multiplied by $r$. In the first sum rewrite $s-ab\,w=-ab 
 
 [An independent check](nine.py) reconstructs the matrices with rational arithmetic and evaluates all $6^4=1,296$ entries. It also checks the grouping suggested by Misha-QED in E3417085. Deleting the first block leaves eight distinct projective triples of rank seven. Deleting any other block leaves nine of rank eight. Those projected counts and ranks are computational checks.
 
+## Five blocks
+
+The [five-block argument](five) uses the four-block lower bound after contraction. The dimension inequality for products of codes then forces equality in every split into a slot and two pairs, ruling out thirteen terms.
+
 ## Verification
 
 | Step | Lean source |
