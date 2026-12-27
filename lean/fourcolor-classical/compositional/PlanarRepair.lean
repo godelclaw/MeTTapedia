@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightAxisGain
 import MettapediaFourColor.StraightOppositeReadings
 import MettapediaFourColor.StraightTipControl
 import MettapediaFourColor.StraightAllContacts
@@ -3833,6 +3834,29 @@ run_cmd do
      ``Straight.window_supply, ``Straight.imbalance_gain]
     [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
+
+run_cmd do
+  checkRepairRoots "Three switches select an axis and five return two readings"
+    [``Port.Dual.Moment.Reflection.valid, ``Port.Dual.Moment.Reflection.pointwise,
+     ``Port.Dual.Moment.Reflection.identity, ``Port.Dual.Moment.Reflection.six,
+     ``Port.Dual.Moment.Triangle.sevenfold, ``Port.Dual.Moment.Triangle.sixfold,
+     ``Port.Dual.Moment.Triangle.reflect, ``Port.Dual.Moment.Axes.named,
+     ``Port.Dual.Moment.Axes.cost_fix, ``Port.Dual.Moment.Axes.unname,
+     ``Port.Dual.Moment.Axes.choose, ``Port.Dual.Moment.Axes.reach,
+     ``Port.Dual.Moment.Axes.perform, ``Port.Dual.Moment.Axes.descend,
+     ``Port.Dual.Moment.Axes.reach_zero, ``Port.Dual.Moment.Axes.three,
+     ``Port.Dual.Moment.Axes.order_eq, ``Port.Dual.Moment.Axes.fill,
+     ``Port.Dual.Moment.Axes.select, ``Port.Dual.Moment.Axes.at_six,
+     ``Straight.Sphere.connected, ``Straight.Sphere.planar_disk,
+     ``Straight.Sphere.at_hub, ``Straight.Sphere.at_triangle,
+     ``Straight.from_axis, ``Straight.Selected.quotient, ``Straight.Axial.only_once,
+     ``Straight.Axial.mark, ``Straight.Strip.return_pair, ``Straight.choice,
+     ``Straight.Sphere.play, ``Straight.Sphere.three_then_five, ``Straight.Sphere.prescribe,
+     ``Straight.Sphere.open_edge, ``Straight.Sphere.from_colour, ``Straight.Sphere.enter,
+     ``Straight.Sphere.aim]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

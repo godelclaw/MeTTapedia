@@ -166,6 +166,8 @@ now supplies the inputs to the matching problem.
   switch choices when the quotient colouring is stationary.
 * [Five switches and a count](#five-switches-and-a-count) restores the
   tips or finishes, and turns an imbalance into a short repair.
+* [Three switches to line up a six](#three-switches-to-line-up-a-six)
+  supplies a paired field directly and gives a count for a specified axis.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7549,6 +7551,100 @@ there can fill by direct lifting. Reopen the pairs and three switches
 suffice again. These distances are program checks. The
 [Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#five-switches)
 checks the ten colour rules separately from the geometry.
+
+### Three switches to line up a six
+
+Where does the starting colouring of the contracted map come from?
+Suppose a six h has two neighbours of degree five that are not
+opposite. Number its rim 0 through 5 in order so that one five is
+at 0 or 3 and another is at 1 or 4. Start with **any** colouring
+off h. In at most three switches there, either h can be filled or
+one of two axes lines up. An axis through i lines up if the two
+sites one step either way agree, and the two sites two steps away
+agree. The ends i and i+3 need not agree.
+
+With all four colours present, both ends are unique. So the
+**same** exterior gives a single conflict at either chosen end
+by copying its colour to h. Use the end of degree five. Opening
+that vertex too leaves the two equalities needed to contract the
+pairs. The [next five switches](#five-switches-and-a-count)
+can now be used. The [combined theorem](../MettapediaFourColor/StraightAxisPlay.lean)
+keeps the intervening fields. The [graph application](../MettapediaFourColor/StraightAxisGain.lean)
+can start at any spoke given a single defect on every edge.
+It gives a strict gain or two distinct readings on the quotient.
+A different reading alone gives no strict gain.
+
+**The three-switch rule.** Rank a proper rim zero if a colour is
+free or axis 0 or 1 lines up. Rank it three if the even sites
+agree, the odd sites agree, or both 0 and 1 agree with their
+opposites. Of the rest, rank it one if any four consecutive sites
+alternate between two colours, or if 2 agrees with 5 and either
+0 or 1 agrees with its opposite. All others have rank two.
+
+Name colours by two bits. A nonzero difference d pairs each colour
+with its bitwise XOR with d. Call the gap after i a turn if the
+pair changes there. For the indicated turn i, planarity supplies
+a second turn j that cuts the rim into two arcs with no component
+of either pair crossing between the arcs. Use the digit in column
+j as the root r. A dash means that j is not a possible second turn.
+
+```text
+rank    rim       d  i     root for j = 012345
+ 1      010123    2  3                  533-44
+ 1      010231    3  2                  22-334
+ 1      012032    2  0                  -1-00-
+ 2      010213    3  0                  -10-0-
+ 2      012103    2  0                  -11200
+ 2      012132    1  1                  --20-0
+ 3      010203    1  2                  ---311
+ 3      012013    1  1                  --2-00
+```
+
+For each digit mark the sites on the root's arc in the root's
+colour pair. Each is the root or a neighbour, so **exactly**
+those sites meet its component. Switch the whole component and
+read the lower rank. For example, in the first row with j = 1,
+the arc from gap 1 to gap 3 contains 2 and 3. Only 3 belongs
+to the pair 1,3. Its switch gives `010323`, aligned on axis 1.
+
+Up to renaming there are twenty proper full words. Two are
+already aligned, `010232` and `012321`. The table covers the
+rest using the identity, the half turn and the two reflections
+taking t to 1−t or 4−t modulo six. Lean checks
+[existence of a rule](../MettapediaFourColor/LocalPortAxes.lean)
+on normalized words and transports the choice back. The
+[Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#two-axes)
+checks the displayed strategy.
+
+**Can we prescribe the first axis?** Yes for consecutive fives
+at 0 and 1 if we start with a single conflict at spoke 3.
+Here the preliminary route may use the exterior of the triangle
+h,0,1. Its length is unbounded by this argument. Work in the one
+orbit of the starting field for that exterior. Suppose there is
+no complete colouring in it. Write Xᵢ for the number of fields
+with just the conflict at spoke i and S for their sum. Write B
+for the number proper off h with axis 0 aligned, counting all
+four possible labels at the isolated h.
+
+```text
+42 B + 4 S = 28 (X₀ + X₃)      six-site reflection identity
+         S = 7 X₀              consecutive fives
+       6 B = 4 X₃              substitute and cancel
+```
+
+The first equation follows by summing
+[thirteen signed tests](../MettapediaFourColor/LocalPortReflection.lean).
+Their weighted sum on a full word is 168 for alignment (zero
+otherwise), less 28 for each unique end, plus four for every
+unique site. Each test sums to zero by
+a component switch on alternating pairs. A unique site yields
+one opening for every four free hub labels. For the second
+equation the five-site counts give X₀ = X₁ and the triangle
+and hexagon identities give X₃ + X₄ = 2 X₀, 2 X₂ = 2 X₀ + X₄
+and 2 X₅ = 2 X₀ + X₃, hence X₂ + X₅ = 3 X₀.
+Thus the opening at 3 supplies an actual
+[aligned field in that orbit](../MettapediaFourColor/StraightAxisPrescribe.lean).
+Both arguments keep the shared colouring throughout.
 
 ### When can all the useful choices coexist?
 

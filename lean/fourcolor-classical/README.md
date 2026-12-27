@@ -74,6 +74,11 @@ At every five-six contact, [five switches](compositional/README.md#five-switches
 suffice to fill the centres or return to the smaller map with the four
 tips restored and a different boundary reading. Unequal counts of the
 two readings within a Kempe class guarantee a short completion.
+At a six with two nonopposite neighbours of degree five,
+[three preliminary switches](compositional/README.md#three-switches-to-line-up-a-six)
+supply the paired field or finish. At consecutive fives a separate
+count selects the first axis from an opening opposite it. Turning a
+return on the smaller map into strict progress remains open.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

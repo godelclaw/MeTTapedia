@@ -4170,3 +4170,24 @@ is the negative checker control. The proof uses 24,941 instructions
 and 230,308 bytes, or 105,055 bytes with Zstandard. Median replay
 over five runs took 1.85 ms. Planar separation, actual component
 switches, reversal and counting are proved in Lean.
+
+### Two axes
+
+Run `python3 -B two_axes.py MICROMATH CURRICULUM DK OUTPUT` here.
+The [two rules](two_axes.py) check the colour part of the
+[three-switch argument](../../../../lean/fourcolor-classical/compositional/README.md#three-switches-to-line-up-a-six).
+Fix adjacent colours 0 and 1, use eight bits for the other four
+sites and three for the second gap. Nine input bits are unused.
+A proper nonterminal rim selects a nonzero difference and a turn.
+For every other turn of that split, the selected root sees only
+itself and immediate neighbours on its shore in its colour pair.
+Interchanging that set decreases the rank.
+
+The reader compares each serialized premise to the set calculation
+on all 2,048 inputs, repeated across unused bits. Dropping the
+second-gap condition gives a false challenge. Both checkers accept
+the joined proof with 543,043 instructions and 5,994,019 bytes, or
+4,198,148 bytes with Zstandard. Median replay over five runs took
+31.54 ms. Lean supplies palette transport, the planar cut, the
+actual component and the iteration. The separate counting argument
+for a prescribed axis is proved in Lean.
