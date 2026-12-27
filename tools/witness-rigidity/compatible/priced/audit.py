@@ -162,6 +162,7 @@ ADDITIONS = {
     "VertexLiftAudit.lean": 23,
     "MirrorPriceAudit.lean": 38,
     "ParityPriceAudit.lean": 70,
+    "RepeatChainAudit.lean": 75,
 }
 
 
