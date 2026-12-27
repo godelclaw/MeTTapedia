@@ -36,7 +36,7 @@ variable {A : Set (Fin k)}
 
 theorem begin_wheel [Fintype W] (surf : Surface H)
     (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
-    (clear : Clear H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+    (clear : Access H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
       (Ports (Wheel.core H d.fst)))
     (gap : Layout.Spaced A) (early : First L (· ∈ A))
     (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
@@ -67,7 +67,7 @@ theorem begin_wheel [Fintype W] (surf : Surface H)
 
 theorem open_wheel [Fintype W] (surf : Surface H)
     (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
-    (clear : Clear H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+    (clear : Access H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
       (Ports (Wheel.core H d.fst)))
     (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
     (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
@@ -106,7 +106,7 @@ theorem seam_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
   classical
   let _ := Fintype.ofFinite W
   exact open_wheel geo d deg s ord surf (fun _ => low _)
-    (clear_low fun _ _ _ => low _) pick pins sides solve divide
+    (.inl (clear_low fun _ _ _ => low _)) pick pins sides solve divide
 
 end Flood
 

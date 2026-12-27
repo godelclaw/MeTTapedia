@@ -34,9 +34,9 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
-include g six thin in
+include g six space in
 theorem distant_pair {p : Face D} (small : SmallBall (dual D sph) 3 p) (h : Isolated (dual D sph) p)
     (pair : Paired (dual D sph) p) : TaitColorable G := by
   let u := unique_edges D sph g six.1
@@ -47,7 +47,7 @@ theorem distant_pair {p : Face D} (small : SmallBall (dual D sph) 3 p) (h : Isol
   have s (i : Index 0) : (dual D sph).degree (petal (turn D sph u) d (-i)) = 6 :=
     h.2 _ (petal_adjacent (turn D sph u) d (-i))
   obtain ⟨x,ev,five⟩ := seam_site geo d h.1 s pair
-  obtain ⟨c,_⟩ := distant_seam geo d h.1 s (actual D sph u g geo) thin small
+  obtain ⟨c,_⟩ := distant_seam geo d h.1 s (actual D sph u g geo) space small
     (disk D sph u g geo decagon d h.1 s decagon_order).divides x ev five.le
   apply Moment.Chamber.colour (D := D) (q := fun i => PhysicalKempeBoundary.palette (c i)) sph g
   exact fun l w => c.valid (show (dual D sph).Adj (left D l) (outer D l) from

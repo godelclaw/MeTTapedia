@@ -34,7 +34,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
 def CrownsClose : Prop :=
   ∀ p : Face D, ShortFaces.size D.toRotationSystem p = 5 →
@@ -53,7 +53,7 @@ theorem no_large_iff {p : Face D} {n : ℕ} :
   rintro h ⟨q,m,w⟩
   exact not_small_iff.mpr ⟨q,m.trans (dual_degree D sph u q).symm.le,w⟩ h
 
-include g six thin in
+include g six space in
 theorem close_crowns {r : V → F2} {U : Finset V} (state : Narrow G r U)
     (no : ¬∃ q, Better G r q) : CrownsClose D sph := by
   intro p five
@@ -69,13 +69,13 @@ theorem close_crowns {r : V → F2} {U : Finset V} (state : Narrow G r U)
     have off : (dual D sph).degree i ≠ 5 := by
       intro m
       obtain ⟨a,rfl,rfl⟩ := e
-      exact no (gain_of_tait g state (distant_touch D sph g six thin five center
+      exact no (gain_of_tait g state (distant_touch D sph g six space five center
         (e := a) rfl ((dual_degree D sph u _).symm.trans m)))
     omega
   refine .inr ⟨iso,?_⟩
   intro x e
   by_contra far
-  exact no (gain_of_tait g state (distant_isolated D sph g six thin iso e
+  exact no (gain_of_tait g state (distant_isolated D sph g six space iso e
     ((no_large_iff D sph g six).mp far) center))
 
 end Flood

@@ -34,14 +34,14 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
-include g six thin in
+include g six space in
 theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
     {x} (near : (dual D sph).Adj p x) (small : SmallBall (dual D sph) 3 x)
     (centre : SmallBall (dual D sph) 3 p) : TaitColorable G := by
   by_cases e : Paired (dual D sph) p
-  · exact distant_pair D sph g six thin centre h e
+  · exact distant_pair D sph g six space centre h e
   let u := unique_edges D sph g six.1
   let geo := geometry D sph u g six
   let d : (dual D sph).Dart := ⟨(x,p),near.symm⟩
@@ -57,7 +57,7 @@ theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
   have other (i : Index 1) (n : i ≠ 0) (m : i ≠ 3) : (dual D sph).degree (y i) = 6 :=
     away i (fun s => (only_opposite geo d size h e (i := i) s).elim n m)
   by_cases opposite : (dual D sph).degree (y 3) = 5
-  · refine distant_colour D sph u g six thin d small size ?_ Partition.Rim566566.order
+  · refine distant_colour D sph u g six space d small size ?_ Partition.Rim566566.order
       split_test split_pins split_flanks split_strategy
     intro i
     fin_cases i
@@ -67,7 +67,7 @@ theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
     · exact opposite
     · exact other 4 (by decide) (by decide)
     exact other 5 (by decide) (by decide)
-  refine distant_colour D sph u g six thin d small size ?_ hex_order east_test ?_ ?_ hex_east
+  refine distant_colour D sph u g six space d small size ?_ hex_order east_test ?_ ?_ hex_east
   · intro i
     fin_cases i
     · exact zero

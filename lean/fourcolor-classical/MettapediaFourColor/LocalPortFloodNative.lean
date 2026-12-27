@@ -34,9 +34,9 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
-include g six thin in
+include g six space in
 theorem distant_colour {n k : ℕ} [NeZero k] {L : Layout n k} {A : Set (Fin k)}
     (d : (dual D sph).Dart) (small : SmallBall (dual D sph) 3 d.fst)
     (hd : (dual D sph).degree d.fst = n + 5)
@@ -45,7 +45,7 @@ theorem distant_colour {n k : ℕ} [NeZero k] {L : Layout n k} {A : Set (Fin k)}
     (sides : Flanks (· ∈ A)) (solve : L.Strategy A) : TaitColorable G := by
   let geo := geometry D sph uniq g six
   obtain ⟨p,_⟩ := distant_wheel geo d hd shape ord (actual D sph uniq g geo)
-    thin small test pins sides solve (disk D sph uniq g geo L d hd shape ord).divides
+    space small test pins sides solve (disk D sph uniq g geo L d hd shape ord).divides
   apply Moment.Chamber.colour (D := D) (q := fun i => PhysicalKempeBoundary.palette (p i)) sph g
   exact fun l w => p.valid (show (dual D sph).Adj (left D l) (outer D l) from
     ⟨l,rfl,rfl⟩) (PhysicalKempeBoundary.palette.injective w)

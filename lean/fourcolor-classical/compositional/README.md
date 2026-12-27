@@ -6129,6 +6129,47 @@ a large face within three steps, or is surrounded by hexagons each
 of which has a large face within three steps. These are necessary
 alternatives for failure. Neither one proves that a repair fails.
 
+### When two gateways point to one face
+
+The distance test still works if any nonempty selection of large
+faces has a member with at most **one other member within two
+steps**. This includes two large faces in arbitrary positions,
+even if they touch. The [full condition](../MettapediaFourColor/LocalPortFloodCrowded.lean)
+allows either test, on shared neighbours or on other members,
+at each removal from the selection. For a failure, one and the
+same nonempty selection must fail both tests at every member.
+
+Why do the endpoints have to be different? For this argument
+ignore all components of the deleted set of size one **or two**
+when tracing the frontier. The hole of a wheel is larger and
+connected. The erased sites we trace still have their original
+surviving neighbours. A blocker has at least two erased
+neighbours and more than one live neighbour.
+
+Suppose a blocker A could reach only B. Walk round A from an
+erased neighbour I to a live neighbour J, taking I and J at the
+change. Skip B in this walk. There is still a start and an end.
+J is unwatched. Walking round I from another deletion to J while
+skipping A must encounter B. If A and B touch, we can skip both
+as they are consecutive round I. That is a contradiction.
+
+If they do not touch, find a second change with a different
+erased endpoint K by skipping I instead. Both I and K touch A
+and B. The four-cycle A, I, B, K must have a chord. That chord
+is IK. Around I skip the consecutive sites A, K, B. Any further
+deleted neighbour of I could still reach J, forcing a third
+watched site. The same holds at K. Thus I and K would be an
+isolated deleted pair, already ignored.
+
+[Skipping consecutive sites](../MettapediaFourColor/LocalPortFloodPassage.lean)
+uses just two facts. The link stays connected after skipping one
+site, and an edge has at most two common neighbours. After skipping
+one neighbour the next has at most one connection left in the link,
+so it is never needed to connect two other sites.
+[The two cases](../MettapediaFourColor/LocalPortFloodOppositeEscape.lean)
+and [their colouring consequences](../MettapediaFourColor/LocalPortFloodTwoContacts.lean)
+use no additional colouring tables.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

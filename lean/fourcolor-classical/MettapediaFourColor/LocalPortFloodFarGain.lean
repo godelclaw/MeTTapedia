@@ -34,9 +34,9 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
-include g six thin in
+include g six space in
 theorem distant_isolated_gain {p : Face D}
     (five : ShortFaces.size D.toRotationSystem p = 5)
     (alone : ∀ i, (dual D sph).Adj p i → ShortFaces.size D.toRotationSystem i ≠ 5)
@@ -47,7 +47,7 @@ theorem distant_isolated_gain {p : Face D}
   obtain ⟨x,l⟩ := (degree_pos_iff_exists_adj (G := dual D sph) (v := p)).mp
     (by rw [eq]; decide)
   apply gain_of_tait g state
-  refine distant_isolated D sph g six thin ⟨eq,?_⟩ l (near.step l) near.down
+  refine distant_isolated D sph g six space ⟨eq,?_⟩ l (near.step l) near.down
   intro i e
   have low : 5 ≤ (dual D sph).degree i := (geometry D sph u g six).minimum_degree i
   have off : (dual D sph).degree i ≠ 5 := (dual_degree D sph u i).symm ▸ alone i e

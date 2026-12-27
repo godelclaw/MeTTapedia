@@ -34,7 +34,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
 def NearLarge (p : Face D) (n : ℕ) :=
   ∃ q, 7 ≤ ShortFaces.size D.toRotationSystem q ∧
@@ -46,7 +46,7 @@ def Concentrated :=
       (∀ i, (dual D sph).Adj p i → ShortFaces.size D.toRotationSystem i = 5 →
         NearLarge D sph p 3)
 
-include g six thin in
+include g six space in
 theorem concentrated {r : V → F2} {U : Finset V} (state : Narrow G r U)
     (no : ¬∃ q, Better G r q) : Concentrated D sph := by
   intro p five
@@ -56,9 +56,9 @@ theorem concentrated {r : V → F2} {U : Finset V} (state : Narrow G r U)
       fun small => no (gain_of_tait g state (play small))
     obtain ⟨i,m,w⟩ := not_small_iff.mp fail
     exact ⟨i,m.trans (dual_degree D sph (unique_edges D sph g six.1) i).le,w⟩
-  refine ⟨force 4 (distant_five D sph g six thin five),?_⟩
+  refine ⟨force 4 (distant_five D sph g six space five),?_⟩
   rintro i ⟨e,rfl,rfl⟩ m
-  exact force 3 fun small => distant_touch D sph g six thin five small (e := e) rfl m
+  exact force 3 fun small => distant_touch D sph g six space five small (e := e) rfl m
 
 end Flood
 

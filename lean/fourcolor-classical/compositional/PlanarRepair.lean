@@ -69,6 +69,7 @@ import MettapediaFourColor.LocalPortFloodTriples
 import MettapediaFourColor.LocalPortFloodHigh
 import MettapediaFourColor.LocalPortFloodFarGain
 import MettapediaFourColor.LocalPortFloodRestriction
+import MettapediaFourColor.LocalPortFloodTwoContacts
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2856,6 +2857,47 @@ run_cmd do
      ``Port.Height.Flood.Band.tight,
      ``Port.Height.Flood.finish_gap,
      ``Port.Height.Flood.exact_field]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Two different large contacts to stop the frontier"
+    [``Port.Height.Flood.sides,
+     ``Port.Height.Flood.Around.first,
+     ``Port.Height.Flood.Passage.add,
+     ``Port.Height.Flood.Deep.move,
+     ``Port.Height.Flood.Broad.next,
+     ``Port.Height.Flood.Broad.third,
+     ``Port.Height.Flood.off_bank,
+     ``Port.Height.Flood.on_bank,
+     ``Port.Height.Flood.under_bank,
+     ``Port.Height.Flood.broad_bank,
+     ``Port.Height.Flood.bank_subset,
+     ``Port.Height.Flood.Block.change,
+     ``Port.Height.Flood.Block.bank_large,
+     ``Port.Height.Flood.Passage.cross,
+     ``Port.Height.Flood.Change.free,
+     ``Port.Height.Flood.Change.across,
+     ``Port.Height.Flood.adjacent_escape,
+     ``Port.Height.Flood.Change.lone,
+     ``Port.Height.Flood.two_endpoints,
+     ``Port.Height.Flood.land_twice,
+     ``Port.Height.Flood.loss_or_fort,
+     ``Port.Height.Flood.access_core,
+     ``Port.Height.Flood.Thin.uncrowded,
+     ``Port.Height.Flood.Loose.uncrowded,
+     ``Port.Height.Flood.loose_of_order,
+     ``Port.Height.Flood.loose_of_pair,
+     ``Port.Height.Flood.Fort.crowded,
+     ``Port.Height.Flood.broad_wheel,
+     ``Port.Height.Flood.pair_colour,
+     ``Port.Height.Flood.loose_contact,
+     ``Port.Height.Flood.large_contacts,
+     ``Port.Height.Flood.crowded_iff]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

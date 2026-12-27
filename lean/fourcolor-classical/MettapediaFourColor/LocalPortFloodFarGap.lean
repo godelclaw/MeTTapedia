@@ -30,7 +30,7 @@ variable [Finite W] [H.LocallyFinite] {R : Data H}
 
 local notation "ring" => shell.z geo d deg s order
 
-theorem distant_gap (surf : Surface H) (thin : Thin H) (small : SmallBall H 3 d.fst)
+theorem distant_gap (surf : Surface H) (space : ¬CrowdedHigh H) (small : SmallBall H 3 d.fst)
     (divide : Divides (Wheel.puncture H d.fst) ring) :
     ∃ full : H.Coloring Color, ∃ p q,
       Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, shell.Entry pick (p ∘ ring) c) ∧
@@ -51,7 +51,7 @@ theorem distant_gap (surf : Surface H) (thin : Thin H) (small : SmallBall H 3 d.
   have low (i) := (rim_small geo d deg s order small i).here
   obtain ⟨_,f⟩ := twoApart_pattern.order
   obtain ⟨p,old⟩ := begin_wheel geo d deg s order surf low
-    (clear_rim geo d deg s order thin small _)
+    (clear_rim geo d deg s order space small _)
     gap twoApart_pattern.early pins sides (fun _ m _ => m) f
   exact finish_gap geo d deg s order surf low twoApart_pattern old solve divide
 

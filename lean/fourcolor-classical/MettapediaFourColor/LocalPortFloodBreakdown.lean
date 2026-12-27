@@ -63,7 +63,7 @@ include g six in
 theorem breakdown {r : V → F2} {U : Finset V} (state : Narrow G r U)
     (no : ¬∃ q, Better G r q) : DenseHigh (dual D sph) ∨ Concentrated D sph :=
   or_iff_not_imp_left.mpr fun h =>
-    concentrated D sph g six (not_not.mp (mt dense_iff.mpr h)) state no
+    concentrated D sph g six (not_not.mp (mt dense_iff.mpr h)).uncrowded state no
 
 end Flood
 

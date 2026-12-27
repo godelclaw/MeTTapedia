@@ -34,9 +34,9 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (thin : Thin (dual D sph))
+variable (space : ¬CrowdedHigh (dual D sph))
 
-include g six thin in
+include g six space in
 theorem distant_touch {p : Face D} (five : ShortFaces.size D.toRotationSystem p = 5)
     (small : SmallBall (dual D sph) 3 p) {e : G.Dart} (at_p : left D e = p)
     (touch : ShortFaces.across D.toRotationSystem e = 5) : TaitColorable G := by
@@ -64,7 +64,7 @@ theorem distant_touch {p : Face D} (five : ShortFaces.size D.toRotationSystem p 
   have finish {k : ℕ} [NeZero k] {L : Layout 0 k} (ord : L.Ordered) {A : Set (Fin k)}
       (test : ChainTest L A) (play : L.Strategy A) (width : ∀ i, L.width i = 1 ∨ L.width i = 2)
       {a} (read : ReadsFlags L (flags D d) a) : TaitColorable G :=
-    distant_colour D sph u g six thin (w a) (near a) (size a) (shape width read)
+    distant_colour D sph u g six space (w a) (near a) (size a) (shape width read)
       ord test.test test.pins test.sides play
   obtain ⟨a,t|t|t|t|t|t|t⟩ := touched_flags _ one
   · exact finish arcEight_order rim8_test tri_strategy (by decide +kernel) t
@@ -75,7 +75,7 @@ theorem distant_touch {p : Face D} (five : ShortFaces.size D.toRotationSystem p 
   · exact finish Rim56666.order one_run_test one_run_strategy (by decide +kernel) t
   let geo := geometry D sph u g six
   have s := shape (L := Rim56566.shell) (by decide +kernel) t
-  obtain ⟨c,_⟩ := distant_gap geo (w a) (size a) s (actual D sph u g geo) thin (near a)
+  obtain ⟨c,_⟩ := distant_gap geo (w a) (size a) s (actual D sph u g geo) space (near a)
     (divides D sph u g geo Rim56566.shell (w a) (size a) s Rim56566.order)
   apply Moment.Chamber.colour (D := D) (q := fun i => PhysicalKempeBoundary.palette (c i)) sph g
   exact fun l j => c.valid (show (dual D sph).Adj (left D l) (outer D l) from

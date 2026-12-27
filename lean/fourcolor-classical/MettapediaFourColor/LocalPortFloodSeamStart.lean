@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalPortFloodGuard
+import MettapediaFourColor.LocalPortFloodAccess
 
 /-!
 # A single exterior colouring from the order on the rim
@@ -35,7 +35,7 @@ theorem Band.tight (g : Band H K z) (dual : Twice H)
   exact ⟨v,mt port_iff.mp (not_not.mpr q),r⟩
 
 theorem Band.open_seam (g : Band H K z) (surf : Surface H)
-    (low : ∀ i, H.degree (z i) ≤ 6) (clear : Clear H (Support K z T) (Ports K))
+    (low : ∀ i, H.degree (z i) ≤ 6) (clear : Access H (Support K z T) (Ports K))
     (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
     (pins : ∀ i, T i → Double H K (z i)) (sides : Flanks T)
     (net : Linked H K) (inside : ∀ i, ∃ t ∈ K, H.Adj (z i) t)
@@ -50,7 +50,7 @@ theorem Band.open_seam (g : Band H K z) (surf : Surface H)
   have back (i) (m : i ∉ Ports K) : ∃ j, j ∉ Ports K ∧ H.Adj i j := by
     obtain ⟨j,n,e⟩ := pair i (not_not.mp (mt port_iff.mpr m))
     exact ⟨j,mt port_iff.mp (not_not.mpr n),e⟩
-  obtain ⟨U,sub,live,single,q⟩ := clear_core surf (extend_link net inside T) apart
+  obtain ⟨U,sub,live,single,q⟩ := access_core surf (extend_link net inside T) apart
     back (g.launch_rim start (fun i _ => low i)) clear (g.tight surf.twice low pins sides inside) no
   have up {i} (m : Pin S U i) : Pin S (Ports K) i := ⟨sub m.1,m.2⟩
   have safe : Apart H S U := fun _ _ i j => apart (up i) (up j)
@@ -81,7 +81,7 @@ theorem Band.seam_start (g : Band H K z) (surf : Surface H)
     (sep : Sparse H z T) (start : Release H K z T)
     {h : Fin k → ℕ} (rank : Order T h) :
     ∃ p, Holds H (Support K z T) (Ports K) p :=
-  g.open_seam surf (fun _ => low _) (clear_low fun _ _ _ => low _) ind pins sides
+  g.open_seam surf (fun _ => low _) (.inl (clear_low fun _ _ _ => low _)) ind pins sides
     net inside pair sep start (fun _ m _ => m) rank
 
 end Flood

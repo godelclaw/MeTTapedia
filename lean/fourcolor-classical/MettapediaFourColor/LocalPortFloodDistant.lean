@@ -1,7 +1,7 @@
-import MettapediaFourColor.LocalPortFloodVicinity
+import MettapediaFourColor.LocalPortFloodFortClose
 
 /-!
-# A thin arrangement of large faces allows any distant chain repair
+# A sparse arrangement of large faces allows any distant chain repair
 -/
 namespace FourColor.Augment.Local.Port.Height
 open SimpleGraph Mettapedia.GraphTheory.FourColor
@@ -41,9 +41,13 @@ theorem rim_small (small : SmallBall H 3 d.fst) (i) : SmallBall H 1 (ring i) := 
   obtain ⟨_,v,e,f⟩ := L.outermost geo d deg s ord i
   exact small.edge (.inr e) f
 
-theorem clear_rim [Fintype W] (thin : Thin H) (small : SmallBall H 3 d.fst) (marks : Fin k → Prop) :
-    Clear H (Support hole ring marks) (Ports hole) := by
-  apply thin.clear
+theorem clear_rim [Fintype W] (space : ¬CrowdedHigh H) (small : SmallBall H 3 d.fst)
+    (marks : Fin k → Prop) :
+    Access H (Support hole ring marks) (Ports hole) := by
+  refine .inr ⟨sides geo,square geo,broad_wheel (twice geo) d,?_⟩
+  rintro ⟨X,fort⟩
+  apply space
+  apply fort.crowded
   · intro a pin
     obtain ⟨i,_,rfl⟩ := unpin pin
     obtain ⟨_,v,e,f⟩ := L.outermost geo d deg s ord i
@@ -52,7 +56,7 @@ theorem clear_rim [Fintype W] (thin : Thin H) (small : SmallBall H 3 d.fst) (mar
   have t : x ∈ hole := not_not.mp (mt port_iff.mpr n)
   exact (small.edge t f.symm).step g.symm
 
-theorem distant_wheel (surf : Surface H) (thin : Thin H) (small : SmallBall H 3 d.fst)
+theorem distant_wheel (surf : Surface H) (space : ¬CrowdedHigh H) (small : SmallBall H 3 d.fst)
     (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
     (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) ring) :
     ∃ full : H.Coloring Color, ∃ p q,
@@ -61,7 +65,7 @@ theorem distant_wheel (surf : Surface H) (thin : Thin H) (small : SmallBall H 3 
       ∀ v ∉ hole, palette (full v) = q v := by
   let _ := Fintype.ofFinite W
   exact open_wheel geo d deg s ord surf (fun i => (rim_small geo d deg s ord small i).here)
-    (clear_rim geo d deg s ord thin small _) pick pins sides solve divide
+    (clear_rim geo d deg s ord space small _) pick pins sides solve divide
 
 end Flood
 

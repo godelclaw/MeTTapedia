@@ -32,7 +32,7 @@ local notation "ray" => fun i : Index 0 => petal R d (-i)
 
 open PhysicalKempeBoundary
 
-theorem distant_seam (surf : Surface H) (thin : Thin H) (near : SmallBall H 3 d.fst)
+theorem distant_seam (surf : Surface H) (space : ¬CrowdedHigh H) (near : SmallBall H 3 d.fst)
     (pl : Divides (Wheel.puncture H d.fst) rim) (x : Fin 10)
     (even : EvenSite x) (small : H.degree (rim x) ≤ 5) :
     ∃ full : H.Coloring Color, ∃ p q,
@@ -46,7 +46,7 @@ theorem distant_seam (surf : Surface H) (thin : Thin H) (near : SmallBall H 3 d.
   have sides : Flanks EvenSite := by unfold Flanks EvenSite Near; decide +kernel
   obtain ⟨p,h⟩ := begin_wheel geo d deg s decagon_order surf
     (fun i => (rim_small geo d deg s decagon_order near i).here)
-    (clear_rim geo d deg s decagon_order thin near _) even_spaced even_first
+    (clear_rim geo d deg s decagon_order space near _) even_spaced even_first
     even_double sides active (chain_rank even)
   have ok : Vertex.Proper (Wheel.puncture H d.fst) p :=
     fun {_ _} g => h.1 g.2.2 (port_iff.mpr g.1) (port_iff.mpr g.2.1)
