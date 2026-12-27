@@ -35,6 +35,8 @@ To apply this to masked determinants, multiply the permutation coordinates of an
 
 [ChihweiLHBird](https://opengoat.com/c/pnp/t/fed77e26c46fcb6a6bb287381ab2202d4c82371621044b28de732ffb82bc3978) used square polarization and a normalized limit over the complex numbers. [lv1xx](https://opengoat.com/c/pnp/t/9b0bc03203a35fb489a0528d47ebc29cf784fac9889fda03220594a9a123bdd4) proposed the anchored Boolean test. The valuation argument and general reduction here work without an analytic choice of a convergent sequence or a chart for the individual summands.
 
+[On four letters](four/), twelve of the eighteen square equations are necessary and sufficient for this test. The sign vector has polynomial border minimum three over every field of characteristic different from two.
+
 ## Verification
 
 The [Lean modules](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `PlaceArc`.
