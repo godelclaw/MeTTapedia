@@ -131,6 +131,7 @@ ADDITIONS = {
     "CoreMinorAudit.lean": 48,
     "IdealLossAudit.lean": 58,
     "LayerRateAudit.lean": 16,
+    "PlaceArcAudit.lean": 20,
 }
 
 
