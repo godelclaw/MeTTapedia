@@ -4004,3 +4004,20 @@ shows why the actual link has six places. The combined proof
 passed both checkers with 8,338 instructions, 77,237 bytes or
 43,646 bytes with Zstandard. Median replay over five runs took
 1.10 ms.
+
+## An anchor opposite a pentagon
+
+Use `phase_pivot_laws.py --axial` with the usual four arguments.
+The marks now include the private site opposite a pentagon. On
+565656 the input is `0120a0b0c`. On 565666 it is `0120a0bc0d`.
+Letters stand for nonzero colours, with unequal neighbours. No
+rotation of either word is used.
+
+The first challenge covers 27 words, 10 needing an exchange. The
+second covers 54 words, 35 needing an exchange. Deleting the
+delayed input `0120103201` from the longer rim breaks coverage.
+Both checkers accepted the combined proof of 58,864 instructions,
+556,973 raw bytes or 405,271 bytes with Zstandard. Median replay
+over five runs took 3.63 ms. These are entry tests. [Lean checks
+the actual exchange strategies](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodAxialStrategy.lean)
+and supplies the geometry.

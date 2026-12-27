@@ -80,6 +80,7 @@ import MettapediaFourColor.LocalPortFloodJoinedGain
 import MettapediaFourColor.LocalPortFloodBeltGain
 import MettapediaFourColor.LocalPortFloodRayGain
 import MettapediaFourColor.LocalPortFloodFourthGain
+import MettapediaFourColor.LocalPortFloodTwoLargeGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3318,6 +3319,52 @@ run_cmd do
      ``Port.Height.Flood.fourth_crowns,
      ``Port.Height.Flood.fourth_remaining_iff,
      ``Port.Height.Flood.onePair_of_fourth]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Colouring with at most one face larger than six"
+    [``Port.Height.Flood.Band.free_hot_of_cold,
+     ``Port.Height.Flood.Band.two_ends_of_cold,
+     ``Port.Height.Flood.Band.open_ends_of_cold,
+     ``Port.Height.Flood.start_ends_of_cold,
+     ``Port.Height.Flood.Ray.opposite,
+     ``Port.Height.Flood.Ray.unique,
+     ``Port.Height.Flood.StraightThree.unique,
+     ``Port.Height.Flood.BackSeat.unique,
+     ``Port.Height.Flood.Belt.straight,
+     ``Port.Height.Flood.Belt.accounted,
+     ``Port.Height.Flood.occupied_both,
+     ``Port.Height.Flood.double_count,
+     ``Port.Height.Flood.Accounted.doubled,
+     ``Port.Height.Flood.sole_high_doubled,
+     ``Port.Height.Flood.sole_high_either_flank,
+     ``Port.Height.Flood.Ray.seat,
+     ``Port.Height.Flood.paired_seat,
+     ``Port.Height.Flood.Ray.reverse,
+     ``Port.Height.Flood.read_hex,
+     ``Port.Height.Flood.Ray.side,
+     ``Port.Height.Flood.axis565656,
+     ``Port.Height.Flood.axis565666,
+     ``Port.Height.Flood.axis566656,
+     ``Port.Height.Flood.axisTurns565656,
+     ``Port.Height.Flood.axisTurns565666,
+     ``Port.Height.Flood.axialPlay565656,
+     ``Port.Height.Flood.axialPlay565666,
+     ``Port.Height.Flood.axialPlay566656,
+     ``Port.Height.Flood.axial_wheel,
+     ``Port.Height.Flood.axial_profile,
+     ``Port.Height.Flood.Ray.profile,
+     ``Port.Height.Flood.axial_colour,
+     ``Port.Height.Flood.paired_direction_colour,
+     ``Port.Height.Flood.sole_large_colour,
+     ``Port.Height.Flood.at_most_one_large,
+     ``Port.Height.Flood.two_large_iff,
+     ``Port.Height.Flood.onePair_of_two_large]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

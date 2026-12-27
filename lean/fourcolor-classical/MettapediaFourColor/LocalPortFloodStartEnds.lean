@@ -33,12 +33,12 @@ open PhysicalKempeBoundary
 
 variable {A : Set (Fin k)}
 
-theorem start_ends [Fintype W] (surf : Surface H)
+theorem start_ends_of_cold [Fintype W] (surf : Surface H)
     (low : ∀ i, i ∉ A → H.degree (L.z geo d deg s ord i) ≤ 6)
     (fields : WheelFields H)
     (clear : ¬BlockedEnds H (L.z geo d deg s ord) (· ∈ A))
     (gap : Layout.Spaced A) (early : First L (· ∈ A))
-    (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
+    (pins : ∀ i ∈ A, ¬Hot H (L.z geo d deg s ord) i → Twin L i) (sides : Flanks (· ∈ A))
     {h : Fin k → ℕ} (rank : Order (· ∈ A) h) :
     ∃ p, Holds H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
       (Ports (Wheel.core H d.fst)) p := by
@@ -57,12 +57,24 @@ theorem start_ends [Fintype W] (surf : Surface H)
     · exact .inr r.symm
     exact .inl r.symm
   obtain ⟨p,hp⟩ := fields d
-  exact B.open_ends surf low ⟨p,fun _ _ e l r => hp e (port_iff.mp l) (port_iff.mp r)⟩ rim
-    (fun i a => twin geo d deg s ord (pins i a)) sides (connected_core H d.fst)
+  exact B.open_ends_of_cold surf low ⟨p,fun _ _ e l r => hp e (port_iff.mp l) (port_iff.mp r)⟩ rim
+    (fun i a n => twin geo d deg s ord (pins i a n)) sides (connected_core H d.fst)
     inside pair (show Sparse H (L.z geo d deg s ord) (· ∈ A) from fun i a j b =>
       (L.spaced_layer geo d deg s ord gap).independent _ ⟨i,a,rfl⟩ _ ⟨j,b,rfl⟩)
     (launch geo d deg s ord early)
     rank clear
+
+theorem start_ends [Fintype W] (surf : Surface H)
+    (low : ∀ i, i ∉ A → H.degree (L.z geo d deg s ord i) ≤ 6)
+    (fields : WheelFields H)
+    (clear : ¬BlockedEnds H (L.z geo d deg s ord) (· ∈ A))
+    (gap : Layout.Spaced A) (early : First L (· ∈ A))
+    (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
+    {h : Fin k → ℕ} (rank : Order (· ∈ A) h) :
+    ∃ p, Holds H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+      (Ports (Wheel.core H d.fst)) p :=
+  start_ends_of_cold geo d deg s ord surf low fields clear gap early
+    (fun i a _ => pins i a) sides rank
 
 end Flood
 

@@ -17,10 +17,10 @@ variable {k : ℕ} [NeZero k] {K : Set W} {z : Fin k → W} {T : Fin k → Prop}
   {a b i : Fin k} {r s v : W} {U : Finset W} {S : Set W}
 variable [H.LocallyFinite] [Fintype W]
 
-theorem Band.open_ends (g : Band H K z) (surf : Surface H)
+theorem Band.open_ends_of_cold (g : Band H K z) (surf : Surface H)
     (low : ∀ i, ¬T i → H.degree (z i) ≤ 6) (field : FieldOn H (Ports K))
     (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
-    (pins : ∀ i, T i → Double H K (z i)) (sides : Flanks T)
+    (pins : ∀ i, T i → ¬Hot H z i → Double H K (z i)) (sides : Flanks T)
     (net : Linked H K) (inside : ∀ i, ∃ t ∈ K, H.Adj (z i) t)
     (pair : ∀ i ∈ K, ∃ j ∈ K, H.Adj i j)
     (sep : Sparse H z T) (start : Release H K z T)
@@ -47,8 +47,20 @@ theorem Band.open_ends (g : Band H K z) (surf : Surface H)
     obtain ⟨i,_,rfl⟩ := unpin (up p)
     obtain ⟨t,m,e⟩ := inside i
     exact ⟨t,e,seed t m,quiet t m⟩
-  exact clear (g.two_ends surf.around surf.twice ind pins sides sub hard gone sep
+  exact clear (g.two_ends_of_cold surf.around surf.twice ind pins sides sub hard gone sep
     safe entry quiet field bad rank)
+
+theorem Band.open_ends (g : Band H K z) (surf : Surface H)
+    (low : ∀ i, ¬T i → H.degree (z i) ≤ 6) (field : FieldOn H (Ports K))
+    (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
+    (pins : ∀ i, T i → Double H K (z i)) (sides : Flanks T)
+    (net : Linked H K) (inside : ∀ i, ∃ t ∈ K, H.Adj (z i) t)
+    (pair : ∀ i ∈ K, ∃ j ∈ K, H.Adj i j)
+    (sep : Sparse H z T) (start : Release H K z T)
+    {h : Fin k → ℕ} (rank : Order T h) (clear : ¬BlockedEnds H z T) :
+    ∃ p, Holds H (Support K z T) (Ports K) p :=
+  g.open_ends_of_cold surf low field ind (fun i a _ => pins i a) sides net inside pair
+    sep start rank clear
 
 end Flood
 

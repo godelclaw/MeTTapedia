@@ -33,17 +33,23 @@ THIRD = {
     "566555": ("ThirdTurns", "0120a0bc", 18),
     "566655": ("ThirdTurns", "0120a0b0c", 27),
 }
+AXIAL = {
+    "565656": ("AxialShort", "0120a0b0c", 27),
+    "565666": ("AxialLong", "0120a0bc0d", 54),
+}
+AXIAL_OMIT = {"565666": "0120103201"}
 LAYOUTS = {**PROFILES, **TIES, **SEAMS, **THIRD}
 OMIT = {"565656": "012023031", "56566": "01201201", "566665": "0120101023",
         "566655": "012020301"}
 
 
-def choices(profile):
-    name, mask, _ = LAYOUTS[profile]
-    suffix = name + "Turns" if profile in PROFILES else name
+def choices(profile, axial):
+    name, mask, _ = (AXIAL if axial else LAYOUTS)[profile]
+    suffix = name + "Turns" if profile in PROFILES and not axial else name
     text = (LEAN / f"LocalPortFlood{suffix}.lean").read_text()
     result = []
-    for kind, width in (("stops", len(profile) + 1), ("stalls", len(mask))):
+    names = ("axialEnds", "axialWait") if axial else ("stops", "stalls")
+    for kind, width in zip(names, (len(profile) + 1, len(mask))):
         found = re.findall(rf"^def {kind}{profile} : List ℕ := \[([0-3,\s]+)\]", text, re.M)
         require(len(found) == 1, "unique input list")
         rows = [s.strip() for s in found[0].split(",")]
@@ -53,12 +59,13 @@ def choices(profile):
 
 
 class Pivot(Law):
-    def __init__(self, terms, profile):
+    def __init__(self, terms, profile, axial):
         super().__init__(terms, "rim" + profile)
         require(len(terms.inputs) == 10, "ten input bits")
         self.profile = profile
-        stops, stalls = choices(profile)
-        _, mask, _ = LAYOUTS[profile]
+        stops, stalls = choices(profile, axial)
+        _, mask, _ = (AXIAL if axial else LAYOUTS)[profile]
+        omit = AXIAL_OMIT if axial else OMIT
 
         def colour(x):
             return tuple(1 if (x >> i) & 1 else -1 for i in range(2))
@@ -93,7 +100,7 @@ class Pivot(Law):
             return self.both(live, -same(x, b)), self.both(live, -same(x, a))
 
         words = [row]
-        if profile == "565656":
+        if profile == "565656" and not axial:
             words.extend(rename(row[i:] + row[:i]) for i in (3, 6))
         if profile in ("565565", "566665"):
             words.append(rename(row[:1] + row[:0:-1]))
@@ -108,20 +115,21 @@ class Pivot(Law):
 
         exchange = later(stalls)
         self.fields = list(map(self.sym, (valid, -immediate, -exchange)))
-        if profile in OMIT:
-            rest = [u for u in stalls if u != tuple(map(int, OMIT[profile]))]
+        if profile in omit:
+            rest = [u for u in stalls if u != tuple(map(int, omit[profile]))]
             self.broken = terms.neg(terms.conjoin(
                 [self.sym(valid), self.sym(-immediate), self.sym(-later(rest))]))
         self.finish([valid, -immediate, -exchange])
 
 
-def readback(raw, cases, profiles):
+def readback(raw, cases, profiles, axial):
+    omit = AXIAL_OMIT if axial else OMIT
     read, neg, parts, full = decode(raw, cases)
     require([c.profile for c in cases] == list(profiles), "layouts")
     for case in cases:
         tag = case.profile
         _, mask, count = profiles[tag]
-        stops, stalls = choices(tag)
+        stops, stalls = choices(tag, axial)
         a, b = parts(neg(case.goal))
         require((*parts(a), b) == tuple(case.fields), "three tests")
         fields = list(map(read, case.fields))
@@ -136,7 +144,7 @@ def readback(raw, cases, profiles):
                 continue
             legal.add(w)
             orbit = [w]
-            if tag == "565656":
+            if tag == "565656" and not axial:
                 for i in (3, 6):
                     names = {}
                     orbit.append(tuple(names.setdefault(x, len(names)) for x in w[i:] + w[:i]))
@@ -162,19 +170,19 @@ def readback(raw, cases, profiles):
             require([(r >> u) & 1 for r in fields[1:]] == [not direct, not exchange], tag)
             if not direct:
                 delayed.add(w)
-            if tag in OMIT:
-                require((read(case.broken) >> u) & 1 == (tuple(map(int, OMIT[tag])) not in orbit),
+            if tag in omit:
+                require((read(case.broken) >> u) & 1 == (tuple(map(int, omit[tag])) not in orbit),
                         "omitted orbit")
         require(len(legal) == count and 0 < len(delayed) < count, "layout counts")
         require(read(case.goal) == full, "coverage")
         print(tag, len(legal), "distinct words,", len(delayed), "need an exchange")
 
 
-def main(um, bridge, dk, folder, ties=False, seams=False, third=False):
-    profiles = THIRD if third else SEAMS if seams else TIES if ties else PROFILES
+def main(um, bridge, dk, folder, ties=False, seams=False, third=False, axial=False):
+    profiles = AXIAL if axial else THIRD if third else SEAMS if seams else TIES if ties else PROFILES
     prove_laws(um, bridge, dk, folder, 4,
-               lambda t: [Pivot(t, tag) for tag in profiles],
-               lambda raw, cs: readback(raw, cs, profiles), lambda cs: cs[-1].broken)
+               lambda t: [Pivot(t, tag, axial) for tag in profiles],
+               lambda raw, cs: readback(raw, cs, profiles, axial), lambda cs: cs[-1].broken)
     measure(um, folder)
 
 
@@ -186,5 +194,7 @@ if __name__ == "__main__":
     group.add_argument("--ties", action="store_true", help="allow unmarked sites of colour zero")
     group.add_argument("--seams", action="store_true", help="two consecutive pentagonal petals")
     group.add_argument("--third", action="store_true", help="seam between hexagons after a pentagon")
+    group.add_argument("--axial", action="store_true", help="large face on a private rim site")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output, args.ties, args.seams, args.third)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.ties, args.seams, args.third,
+         args.axial)

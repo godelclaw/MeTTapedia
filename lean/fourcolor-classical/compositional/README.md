@@ -6687,6 +6687,63 @@ has one within four which has a second large face within five
 steps of itself. Nearby pairs of large faces can still obstruct
 the argument.
 
+### One large face of arbitrary size
+
+[At most one face larger than six](../MettapediaFourColor/LocalPortFloodSoleLargeColour.lean)
+suffices for a Tait colouring under the spherical, cubic, internal
+six-connectivity and geometry assumptions above. There is no input
+colouring, minimal counterexample or upper bound on the size of
+the large face. With no large face use the five/six result. Here
+is the argument with a single large face V of size d.
+
+Euler gives d + 6 pentagons. Suppose all repairs fail. The belt
+around V and the two-wheel result put every pentagon in one of
+two places.
+
+* At distance two, it sits across an edge between successive
+  neighbours of V. Charge it to the first end of that oriented
+  edge. No two such pentagons can use the same end.
+* At distance three, a path V–S–X–P goes straight through both
+  hexagons S and X. At each turn the next face occupies the
+  opposite place of a six-cycle, so S determines P uniquely.
+
+There are only d positions around V. Thus at least six positions
+carry **both** charges. One suffices. At such a position S, call
+the first pentagon A. Reading around S, the seam puts A next
+to X. Around X start at P. S is at 3 and A is at 2 or 4.
+Both immediate neighbours of P are hexagons. Reflect if needed.
+
+```text
+  around X       P  ·  A  S  ·  ·     rim anchors
+                 5  6  5  6  5  6     0  3  5  7
+                 5  6  5  6  6  6     0  3  5  8
+```
+
+Why mark position 5? It is the private site of S, occupied by V.
+Indeed S is the only common neighbour of X and V. In the proof
+that a stalled chain would have two exposed ends, a marked site
+needs two petal contacts only **when it has no large face at or
+beyond it**. This follows by inspecting the [loss at a free flank](../MettapediaFourColor/LocalPortFloodFreeHot.lean).
+All the other marks have those two contacts. V itself is the
+only possible obstruction, so it cannot block two distinct ends.
+We obtain one actual exterior colouring with the chosen sites
+equal, then [play the exchanges and restore the whole wheel](../MettapediaFourColor/LocalPortFloodAxialWheel.lean).
+
+**Computer checks.** Name the first three colours 012. Of 27
+starts on the shorter rim, 17 fill directly. Of 54 on the longer
+rim, 19 do. [Micromath checks these entry tests](../../../tools/fourcolor/micromath/embedded/README.md#an-anchor-opposite-a-pentagon).
+Lean checks the 14 and 71 exchange rows, including intermediate
+words, and proves that a reply for the actual exterior exists at
+each step. The two word calculations remain finite obligations.
+
+The [remaining gain statement](../MettapediaFourColor/LocalPortFloodTwoLargeGain.lean)
+can consequently assume at least two distinct large faces.
+The local exchange itself is still applicable when other large
+faces are present, provided the displayed geometry and exterior
+fields hold and there is no second large face within five steps
+of V. The count that supplies the geometry uses the single large
+face assumption.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

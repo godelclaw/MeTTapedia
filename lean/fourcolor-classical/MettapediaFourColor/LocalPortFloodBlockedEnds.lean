@@ -35,9 +35,9 @@ theorem BlockedEnds.two (e : BlockedEnds H z T) :
   · exact ⟨i,b,fun t => x (t.symm ▸ g),h,s⟩
   exact ⟨i,j,m,h,s⟩
 
-theorem Band.two_ends (g : Band H K z) (row : Around H) (dual : Twice H)
+theorem Band.two_ends_of_cold (g : Band H K z) (row : Around H) (dual : Twice H)
     (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
-    (pins : ∀ i, T i → Double H K (z i)) (sides : Flanks T)
+    (pins : ∀ i, T i → ¬Hot H z i → Double H K (z i)) (sides : Flanks T)
     (sub : U ⊆ Ports K) (h : Stalled H S₀ U) (gone : ∀ i, ¬T i → z i ∉ U)
     (sparse : Sparse H z T) (apart : Apart H S₀ U) (entry : Entry H S₀ U)
     (quiet : ∀ i ∈ K, ¬OpenAt H S₀ U i)
@@ -52,7 +52,7 @@ theorem Band.two_ends (g : Band H K z) (row : Around H) (dual : Twice H)
     obtain ⟨i,_,rfl⟩ := unpin (show Pin S₀ (Ports K) v from ⟨sub m.1.1,m.1.2⟩)
     exact ⟨_,mem.mpr m,rfl⟩
   have hot {a i} (l : FreeSide A a i) : Hot H z a ∨ Hot H z i :=
-    g.free_hot row dual ind pins sides sub h gone apart entry quiet
+    g.free_hot_of_cold row dual ind pins sides sub h gone apart entry quiet
       (mem.mp l.1) l.2.1 (fun _ m e => l.2.2 _ (mem.mpr m) e)
   have no {a i} (l : FreeSide A a i) (t : T i) : False :=
     sparse a (pin a l.1) i t (g.edge l.2.1)
@@ -75,6 +75,18 @@ theorem Band.two_ends (g : Band H K z) (row : Around H) (dual : Twice H)
     exact congrArg z (e k s)
   exact ⟨a,b,i,j,pin _ l.1,pin _ r.1,no l,no r,ne,n,l.2.1,r.2.1,
     fun v => ne (l.2.2 b r.1 v).symm,fun v => ne (r.2.2 a l.1 v),hot l,hot r⟩
+
+theorem Band.two_ends (g : Band H K z) (row : Around H) (dual : Twice H)
+    (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
+    (pins : ∀ i, T i → Double H K (z i)) (sides : Flanks T)
+    (sub : U ⊆ Ports K) (h : Stalled H S₀ U) (gone : ∀ i, ¬T i → z i ∉ U)
+    (sparse : Sparse H z T) (apart : Apart H S₀ U) (entry : Entry H S₀ U)
+    (quiet : ∀ i ∈ K, ¬OpenAt H S₀ U i)
+    (field : FieldOn H (Ports K)) (bad : ¬∃ p, Holds H S₀ U p)
+    {f : Fin k → ℕ} (rank : Order T f) :
+    BlockedEnds H z T :=
+  g.two_ends_of_cold row dual ind (fun i a _ => pins i a) sides sub h gone sparse apart
+    entry quiet field bad rank
 
 end Flood
 
