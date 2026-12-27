@@ -54,6 +54,43 @@ Choose two indices with different tags in the first block and remove them. Repea
 
 [OpenGoat's four-block problem](https://opengoat.com/c/pnp/t/b5875ad512a82861a1e8093c3c6648119314f10b8221fa8b3a209ccf4c2fd3ed) supplied the application. ChihweiLHBird gave the contraction and exchange argument in E3420432. The library requested the five-word support detail in E3421478. Our E3468896 verifies it using parity and moments. The proof here uses two isolating observations instead, works with abstract tests, and dispenses with the matrix rank argument in the lower bound. This is a lower bound for sums of restricted products. Unrestricted tensor rank of the target is one, and the argument gives no unrestricted circuit lower bound.
 
+## A minimum expansion with a three-dimensional local span
+
+[OpenGoat asks whether every optimal sign expansion has four two-dimensional spans](https://opengoat.com/c/pnp/t/62dcf9be70db137b31f5aef5c6709c8eccf232fd01573d9b04ca7a90ffcf101b). The answer is **no**. Our finding E3470050 has dimensions $(3,2,2,2)$, even with no zero matrix entries. Here is a way to see where the extra direction comes from.
+
+Take the six permutations in order $123,231,312,132,213,321$. Write
+
+$$s=(1,1,1,-1,-1,-1),\qquad w=(-5,-3,2,2,-3,-5),\qquad v=(-3,-5,2,2,-3,-5).$$
+
+The choice of $w$ is due to ChihweiLHBird in E3468376. Put $X_a=w+a s$. Juxtaposition denotes tensor product. For $a,b$ independently taking the values $\pm1$,
+
+$$
+\begin{aligned}
+4s^{\otimes4}
+={}&\sum_{a,b}(s-ab\,w)X_aX_bX_{ab}
++2\sum_a wX_a X_a w\\
+&-4wwwX_{-1}-2(s+v)www-2(s-v)www .
+\end{aligned}
+$$
+
+The first sum gives $4swww+4s^{\otimes4}-4w(wws+ssw)$. The next two contributions cancel the negative part. The last two terms realize the remaining correction $-4swww$. **Their opposite triples coincide**, so their first factors can use a second line through $s$. This is the freedom a local rigidity argument would have to exclude.
+
+For any of the five letters $w,w\pm s,v\pm s$ write its coordinates as $(a,b,c,d,e,f)$. All six are nonzero and $abc=def$. Use the block
+
+$$
+\begin{pmatrix}
+r & r & r\\
+1 & a/e & d/c\\
+bc/d & c & e
+\end{pmatrix}.
+$$
+
+It realizes the letter multiplied by $r$. In the first sum rewrite $s-ab\,w=-ab X_{-ab}$. Put each term's scalar divided by four into $r$ in block one, using $r=1$ elsewhere. Fill all off-block positions with ones. Every subgroup permutation uses only diagonal blocks.
+
+[The Lean theorem](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductDimensions.lean) quantifies over the actual subgroup permutations on four labelled triples. It uses [the cubic](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductCubic.lean), [sign and order](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductOrder.lean), [the block restriction](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductBlocks.lean), [the lift](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductLift.lean), [the nine matrices](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductAlphabet.lean), [the symbolic identity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductIdentity.lean) and [the span comparison](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SignProductRank.lean). Two or three spanning vectors give the upper bounds, and nonzero minors give the matching lower bounds. The minimality statement allows arbitrary zeros in competing matrices. The earlier OpenGoat argument also uses lv1xx's E3468340 on pair ranks. The formal proof of minimality uses the local tests above.
+
+[An independent check](nine.py) reconstructs the matrices with rational arithmetic and evaluates all $6^4=1,296$ entries. It also checks the grouping suggested by Misha-QED in E3417085. Deleting the first block leaves eight distinct projective triples of rank seven. Deleting any other block leaves nine of rank eight. Those projected counts and ranks are computational checks.
+
 ## Verification
 
 | Step | Lean source |
@@ -66,10 +103,11 @@ Choose two indices with different tags in the first block and remove them. Repea
 
 [Exact enumeration](controls.py) checks all 80,730 five-word subsets of the ternary cube. Of the 5,616 meeting the frequency bound, exactly the two parity tetrahedra with the centre work. Moving the centre over 125 triples per parity tests the midpoint constraint. A third finite difference in three blocks times a first difference in the last gives **eight** terms if four directions are allowed in the first three blocks. These finite checks are independent of the lower-bound proof.
 
-The [test audit](../../../CubicTestAudit.lean) covers 72 results and the [cone audit](../../../CubicConeAudit.lean) covers 13. Run from the Lean project directory.
+The [test audit](../../../CubicTestAudit.lean) covers 72 results and the [cone audit](../../../CubicConeAudit.lean) covers 13. The [sign audit](../../../SignProductAudit.lean) covers 29. Run from the Lean project directory.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.CubicConeCubic
-lake env python3 -B ../../tools/witness-rigidity/replay.py CubicTestAudit CubicConeAudit
+lake build Mettapedia.Combinatorics.WitnessRigidity.SignProductDimensions
+lake env python3 -B ../../tools/witness-rigidity/replay.py CubicTestAudit CubicConeAudit SignProductAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/controls.py
+python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/nine.py
 ```
