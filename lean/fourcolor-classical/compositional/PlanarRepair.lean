@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryPairPieces
 import MettapediaFourColor.StraightSecondGain
 import MettapediaFourColor.StraightCoupledHigh
 import MettapediaFourColor.LocalPortDiamondDigits
@@ -4088,6 +4089,57 @@ run_cmd do
     [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
      ``FourColor.Hypermap.MinimalCounterExample.minimal]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Two poles and the complete two-vertex source induction"
+    [``Straight.Sphere.two_cost,
+     ``Straight.Surround.rings,
+     ``Straight.Surround.Rings.outside,
+     ``Straight.Surround.column_step,
+     ``Straight.Surround.rim_choice,
+     ``Straight.Surround.install_rim,
+     ``Straight.Surround.exhaust,
+     ``Straight.Surround.steps,
+     ``Straight.Surround.left_right,
+     ``Straight.Surround.along,
+     ``Straight.Surround.pole,
+     ``Straight.Surround.ends,
+     ``Straight.Surround.restore_poles,
+     ``Straight.Sphere.poles,
+     ``Straight.Sphere.at_most_two,
+     ``FourColor.ShortBoundary.inherited_pair,
+     ``FourColor.ShortBoundary.two_poles,
+     ``FourColor.ShortBoundary.pair_colourable,
+     ``FourColor.ShortBoundary.pair_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Region.supply, ``FourColor.Hypermap.MinimalCounterExample.minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.pair_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.four_cycle, ``FourColor.FiveCycleChoice.pentagon,
+      ``FourColor.ShortBoundary.peel, ``FourColor.ShortBoundary.fan, ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable, ``FourColor.ShortBoundary.inherited_pair,
+      ``Straight.Sphere.two_cost, ``Straight.Sphere.covered, ``Straight.Sphere.poles,
+      ``Straight.Surround.restore_poles, ``Straight.Surround.column_step, ``Port.Wheel.Parallel.Fixed.ten,
+      ``Port.Height.Flood.at_most_one_large, ``Port.Height.Flood.sole_large_colour] do
+    unless seen.contains n do
+      throwError m!"Missing source construction {n}"
+  logInfo m!"Both pole repairs and source descent verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

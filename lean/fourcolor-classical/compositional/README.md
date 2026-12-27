@@ -176,6 +176,9 @@ now supplies the inputs to the matching problem.
   forces a large face immediately next to every coupled pentagon.
 * [Two large faces near each pentagon](#two-large-faces-near-each-pentagon)
   proves that pairwise distance at least four suffices.
+* [Two poles of arbitrary degrees](#two-poles-of-arbitrary-degrees)
+  colours every spherical triangulation with at most two vertices
+  of degree above six, and allows a different pair in each piece.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8039,6 +8042,79 @@ with the direct fillings, the counts still outside the growing set are
 One round can change many components. A close pair of large faces
 is a necessary condition for failure here. Its presence does not
 imply that a repair fails.
+
+### Two poles of arbitrary degrees
+
+Take a finite simple connected graph with a spherical triangular
+rotation. Suppose at most two vertices have more than six neighbours.
+Then [the graph is four-colourable](../MettapediaFourColor/ShortBoundaryPair.lean).
+The vertices can be adjacent or arbitrarily far apart. We can
+[choose a different pair in every maximal piece](../MettapediaFourColor/ShortBoundaryPairPieces.lean)
+after clique separation. The earlier options for small pieces,
+even pieces and capped antiprisms are also available.
+
+#### How the two rings are forced
+
+Use the [short boundary induction](#one-large-vertex-per-piece).
+Its cuts decrease the dart count and assign different surviving
+vertices to different original vertices of at least the same degree.
+So **the bound of two is inherited**. At the reduced stage we have
+the internally six-connected dual setting of the wheel argument.
+The earlier theorem deals with zero or one large face. Suppose there
+are two, V and W. The geometric construction of exterior fields
+applies because neither can have two distinct large companions.
+
+Suppose the map admits no Tait colouring. By the preceding argument
+every pentagon must touch a large face. A pentagon touching neither
+would require three. Now count the places around V and W. Euler
+gives
+
+    number of pentagons = 12 + (degree V − 6) + (degree W − 6)
+                        = degree V + degree W.
+
+[Every place is occupied](../MettapediaFourColor/StraightPoleRings.lean)
+by a pentagon, and there is no duplication. In particular V and W
+are disjoint and have no common neighbour. Around V label the
+pentagons Xᵢ. Across the edge from Xᵢ₋₁ to Xᵢ let Zᵢ be the
+other common neighbour. These are the seams of the wheel.
+Zᵢ lies outside the wheel. It cannot be W because it touches Xᵢ.
+It touches a pentagon, so the low wheel rule forces a large neighbour.
+Only W is available. Thus Zᵢ is itself a pentagon.
+
+Each Zᵢ has five known neighbours. They are Xᵢ₋₁, Xᵢ, W and the
+previous and next seams. The [incidence proof](../MettapediaFourColor/StraightPoleEnds.lean)
+shows these five are distinct and exhaust the degree. No unknown
+edge can disturb the following construction.
+
+#### The whole colouring on two lines
+
+Keep colour C at W and use three other names A, B and D. Put A at V.
+At position zero use (B,D) for (X₀,Z₀). At positive positions
+alternate the following pairs according to the length m of the ring.
+
+```
+                   0   1   2   3   4    ...   m−1
+
+    even m    X    B   C   D   C   D           C
+              Z    D   A   B   A   B           A
+
+    odd m     X    B   D   C   D   C           C
+              Z    D   A   B   A   B           B
+```
+
+Check one column and its successor. X avoids A, Z avoids C, each
+row changes colour, and X differs from both its own Z and the next Z.
+The last X is always C, so the same check works on returning to
+column zero. Keep the entire earlier field beyond these two rows.
+[Lean proves the formula for all lengths](../MettapediaFourColor/StraightPoleWord.lean)
+and [Micromath checks the three kinds of join](../../../tools/fourcolor/micromath/embedded/README.md#two-rows-between-poles).
+The reconstruction contradicts the assumed failure.
+
+The count and two-row colouring are hand-checkable. The full proof
+still uses the earlier finite wheel calculations, including the
+nine- and eleven-site searches. The construction uses no enumeration
+of spherical maps. Three or more large vertices in a reduced piece
+remain outside this theorem.
 
 ### When can all the useful choices coexist?
 

@@ -4298,3 +4298,26 @@ occupied 595,507 bytes and 418,444 bytes with Zstandard. The
 second median over five checks was 3.87 ms. The geometric cut,
 [ten rounds and the distance bound](../../../../lean/fourcolor-classical/compositional/README.md#two-large-faces-near-each-pentagon)
 are proved in Lean.
+
+### Two rows between poles
+
+Run `python3 -B pole_column.py MICROMATH CURRICULUM DK OUTPUT`.
+The [column rule](pole_column.py) checks the first join, an
+arbitrary interior join and the wrap. Inputs give all four
+two-bit colour names and the parities of the index and ring length.
+The four names must be distinct. The six edge tests check the
+two poles, the rows, the current seam and the forward diagonal.
+Using D for the current petal at every step fails.
+
+Readback checks each serialized edge test, the palette and the
+conflict predicate on all 1,024 inputs to each join. Dedukti checks
+the composition. Both checkers accepted the 168,764-instruction
+proof, 1,619,688 bytes before compression and 1,262,667 bytes with
+Zstandard. Two runs agreed byte for byte. The second median over
+five checks was 9.16 ms.
+
+[Lean proves](../../../../lean/fourcolor-classical/compositional/README.md#two-poles-of-arbitrary-degrees)
+that these are the actual incidences, that the index cases cover
+every ring length and that the two-row filling extends the
+exterior in the spherical induction. The Micromath stream checks
+the local colour rule only.

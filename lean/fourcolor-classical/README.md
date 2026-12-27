@@ -97,6 +97,11 @@ The [six-petal extension](compositional/README.md#two-large-faces-near-each-pent
 forces two distinct large faces near **every** pentagon if improvement
 fails. For internally six-connected duals, pairwise distance at least
 four between large faces now suffices for colourability.
+The [two-pole theorem](compositional/README.md#two-poles-of-arbitrary-degrees)
+lifts the separation restriction for two large faces. In the original
+simple spherical triangulation, two vertices of arbitrary degree are
+allowed in each maximal piece, with all other degrees at most six.
+A two-row pattern handles the tight case for both parities.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
