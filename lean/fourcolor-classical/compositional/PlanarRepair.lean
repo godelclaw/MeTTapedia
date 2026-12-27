@@ -52,6 +52,7 @@ import MettapediaFourColor.LocalPortIslandGain
 import MettapediaFourColor.LocalPortLabelNative
 import MettapediaFourColor.LocalPortHaloNative
 import MettapediaFourColor.LocalPortResidueSupply
+import MettapediaFourColor.LocalPortResidueAlternatives
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -1769,6 +1770,62 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.test,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.gain_six,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.remaining]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Eight groups and a change of side at a pentagon"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Block.third_direction,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.ratio_shift,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Block.third_shift,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.once_more,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.total_third,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Block.count_third,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.third_row,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.third_total,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.cube_sum,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.positive_gap,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.more,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.incompatible,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Block.nine,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.eight,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.eight_after,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.nine_needed,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.another,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.holds_exact,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.enlarge,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.touches,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.unshifted,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.reserved,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.reserve_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.four_choices,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.singletons,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.one_shift,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.every_name,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.three_slides,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.gain_eight,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.reserve_eight,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.core_or_zero,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.maximal_here,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.projection,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.seen,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.equal_tips,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.pinch,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.exclude,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.subset_filter,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.no_class,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.exhaust,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.limits,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.pentagon,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.hexagon,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.gap,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.regions,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.Diamonds.displaced,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Residues.all_projections]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

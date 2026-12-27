@@ -3417,6 +3417,42 @@ is checked on every original edge. These are program checks. The
 general theorem does not depend on these marking choices or on the
 small search for an explicit witness.
 
+## Which end of a contact?
+
+Run `python3 -B phase_residue_contacts.py`. On the 40-step pentagon
+walk, keeping a non-gap class unchanged gives three choices per
+position. In 59 of 120 tests a zero is forced, 39 finish within eight
+groups and 22 remain wider after the greedy moves. At positions
+5 and 7 modulo 10, all three fail. Moving one representative to the
+centre solves each of these eight positions with two groups. Across
+all 80 slide tests, 39 finish, 24 force zero and 17 remain wide.
+Wide tests are undecided by this procedure.
+
+The second replay uses [the Lean edge list](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortResidueWindow.lean).
+It also constructs the same graph by flipping 10–11 to 5–20 on
+the third input of `phase_odd_moves.py`. The program checks the
+embedding, short separators and both fields on the 52-vertex cubic
+graph. Two perfect matchings meet just at 43–44. The four ports all
+have name 3. A shortest finish needs three switches. Thirteen recorded
+whole-component switches reach the specific successful field in Lean,
+with the component computed afresh on each step.
+
+Lean checks the obstruction for the closed pentagon neighbourhood
+and a positive witness for the closed hexagon neighbourhood. It
+does not use a program verdict about the embedding. The [argument
+and scope](../../../../lean/fourcolor-classical/compositional/README.md#eight-groups-and-the-choice-of-a-neighbourhood)
+include a two-step example.
+
+Run `phase_residue_contacts_laws.py` with the four arguments of
+`phase_layer_bend.py`. Its four local rules cover equality of the
+diamond tips, edge transport on identification, exclusion of the
+reserved colour at a neighbour, and composition of two class
+agreements. The proof uses 71,007 instructions, 673,889 bytes raw,
+480,175 Zstandard bytes and a median of 4.34 ms over five checks.
+Removing the common edge gives 24 counterassignments. These are
+local Boolean laws. Lean carries the induction over identifications
+and the application to all nine cases.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

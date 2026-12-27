@@ -4903,6 +4903,89 @@ is to find a successful marking or a way through a larger obstruction.
 [Finite replays](../../../tools/fourcolor/micromath/embedded/README.md#residue-motions)
 supply examples independently of this universal question.
 
+### Eight groups and the choice of a neighbourhood
+
+The counting argument extends from six groups to eight. Use the same
+slice with the distinguished coordinate i fixed and nonzero. Any three
+different remaining ratios agree at most one time in nine. To see why,
+take a point of triple agreement if one exists. The three evaluations
+are linearly independent. A dependence would either duplicate a group
+or force an equality during tightening. Hence a motion can leave the
+first two unchanged while varying the third. Subtract a multiple of
+the point of agreement to make the motion zero at i. This preserves the
+effect on differences of the three ratios. Among points where the first
+two agree, translation by this motion gives triples with just one full
+agreement.
+
+Let a,b,c count the three residues among the m other demands. Set
+P = a²+b²+c² and Q = a³+b³+c³. Counting ordered pairs and triples,
+including repetitions, gives
+
+```
+E P = m(m+2)/3
+E Q ≤ m + m(m−1) + m(m−1)(m−2)/9.
+```
+
+If all three counts are positive, expanding (a−1)(b−1)(c−1) ≥ 0 gives
+
+```
+2Q ≥ −m³ + (3m−3)P + 3m² − 6m + 6.
+```
+
+At m = 6 and 7 the lower bound on 2 E Q exceeds its upper bound
+by 30/9 and 12/9 respectively. This excludes both possible new sizes
+of a smallest blocking set. See [the count](../MettapediaFourColor/LocalPortResidueNine.lean)
+and [the eight-group criterion](../MettapediaFourColor/LocalPortResidueEight.lean).
+
+**Which set should receive the fourth name?** Integrate one actual
+single-gap flow. On the triangulation the two ends of the gap have
+equal names and every other edge is proper. At a pentagonal end,
+a name missing on the link gives an immediate filling. Otherwise
+the four multiplicities are 2,1,1,1. Any of the three singletons
+can move to the centre, vacating its old place. This gives
+[three independent sets](../MettapediaFourColor/LocalPortResidueDisplace.lean),
+each a separate candidate for the residue test.
+
+More generally, preserve just the membership of one class outside
+a chosen region. Inside, allow that class to change freely. Check
+only its maximal independent extensions there. Enlarging the class
+only deletes vertices from the graph needing three colours. Thus
+[the test is exact](../MettapediaFourColor/LocalPortResidueProjection.lean).
+Under failure, after every tightening to stability and every valid
+deletion schedule, each candidate has a forced zero or a live
+blocking set of size at least nine. [All these alternatives](../MettapediaFourColor/LocalPortResidueAlternatives.lean)
+apply to the same integrated flow.
+
+**A pentagon can be the wrong end.** On [this 28-vertex triangulation](../MettapediaFourColor/LocalPortResidueWindow.lean)
+the gap joins 19 and 27. The pentagon around 19 has cyclic order
+27,20,11,18,25 and names 0,3,1,2,3. There is no proper colouring
+preserving even one class beyond the closed neighbourhood of 19,
+even allowing the preserved class to change its name. Here are all
+the maximal choices inside that neighbourhood.
+
+| Outside class | Maximal additions | Diamond steps to a loop, in order |
+|---|---|---|
+| 0 | {19}, {25}, {27} | 8, 6, 11 |
+| 1 | {11}, {19} | 11, 2 |
+| 2 | {18}, {19} | 6, 6 |
+| 3 | {19}, {20,25} | 4, 11 |
+
+Each row uses the same [short rule](../MettapediaFourColor/LocalPortResidueDiamonds.lean).
+In the remaining graph both tips across an edge must take the third
+colour. Identify them. For example, reserve name 1 at 19 with its
+outside class. Vertices 3 and 5 see both ends of edge 1–4, so
+identify 5 with 3. Now 9 and 11 see both ends of edge 3–4 but are
+adjacent, a contradiction. All nine lists of identifications are
+given in the linked file. Lean checks the finite coverage, the
+individual steps and the resulting contradiction.
+
+Use the hexagon around 27 instead. Moving membership of class 1
+from 21 to 24 permits a complete colouring. The other three names
+can change far away. The [embedded replay](../../../tools/fourcolor/micromath/embedded/README.md#which-end-of-a-contact)
+checks the spherical embedding, the matching pair and a route to
+the very same colouring. Whether one can always find a successful
+region or contact remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

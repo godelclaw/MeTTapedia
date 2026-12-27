@@ -92,15 +92,16 @@ def sweep(forms):
     raise ValueError("no one- or two-group move")
 
 
-def solve(rows, forms):
+def solve(rows, forms, limit=6):
+    check(limit in (6, 8))
     todo = forms
     moves = []
-    while len(todo) > 6:
+    while len(todo) > limit:
         keep, p = sweep(todo)
         moves.append((todo, keep, p))
         todo = keep
     # The counting proof supplies existence. Recover a witness by
-    # setting at most six independent row values, up to global reversal.
+    # setting the independent row values, up to global reversal.
     base = Rows(rows.n)
     independent = []
     for r in todo:
