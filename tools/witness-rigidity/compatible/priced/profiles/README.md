@@ -91,6 +91,10 @@ For all large sizes, take tagged copies and pad with fewer than one block of iso
 
 [Local comparison inequalities](mixing) give upper and lower bounds on the number of proper right colourings under a weighted condition on directed edges. They allow different spacing between branch vertices.
 
+## A sharp criterion for private leaves
+
+With $N$ right vertices before padding, the [forest theorem](forests) characterizes when binary rank and ordered representative width attain $2^N$. This happens exactly for forests. For a connected right graph, even constant prices give at least two thirds of the number of proper right words.
+
 ## What this measures
 
 The logarithm of $D$ measures the message needed to identify a nonempty residual language exactly in this order. The logarithm of rank measures the dimension cost of a linear representation on a logarithmic scale. A linear combination can represent many distinct residuals. Converting a count of residuals directly into the same lower bound on linear width can lose an exponential factor. Even here the argument gives no unrestricted circuit lower bound or separation of P and NP.

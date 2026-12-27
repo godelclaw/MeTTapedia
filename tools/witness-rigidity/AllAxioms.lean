@@ -1,3 +1,6 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ForestCutClassification
+import Mettapedia.Combinatorics.WitnessRigidity.BinaryGridLeaves
+import Mettapedia.Combinatorics.WitnessRigidity.MenuForceRank
 import Mettapedia.Combinatorics.WitnessRigidity.ProfileLiftExplicit
 import Mettapedia.Combinatorics.WitnessRigidity.BranchCountSeparation
 import Mettapedia.Combinatorics.WitnessRigidity.TreeBiasLower
@@ -232,6 +235,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 2193 do throwError "Expected 2193 modules, found {modules}"
+  unless modules == 2211 do throwError "Expected 2211 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

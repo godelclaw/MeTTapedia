@@ -70,6 +70,9 @@ ADDITIONS = {
     "TreeBiasAudit.lean": 28,
     "BranchCountAudit.lean": 30,
     "ProfileLiftAudit.lean": 34,
+    "MenuForceAudit.lean": 27,
+    "BinaryGridAudit.lean": 27,
+    "ForestCutAudit.lean": 27,
 }
 
 
