@@ -161,6 +161,7 @@ ADDITIONS = {
     "MaskOptimalAudit.lean": 1,
     "VertexLiftAudit.lean": 23,
     "MirrorPriceAudit.lean": 38,
+    "ParityPriceAudit.lean": 70,
 }
 
 

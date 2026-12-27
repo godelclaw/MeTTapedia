@@ -92,11 +92,22 @@ The stronger argument uses the identification of the diagonal classes across the
 
 ## Verification boundary
 
-The [Lean modules](../../../../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) prove the general price change (`MirrorPrice.bound`), extraction and counting of blocks (`Split.count`, `sizes` and `square`), closure and disjointness after three-face reservation (`Split.extended`) and the clique implication (`Split.needed`). The finite classification and triple checks are external integer computations. The complete numerical conclusion uses those computations. From the Lean project directory run
+The [Lean modules](../../../../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) prove the general price change (`MirrorPrice.bound`), extraction and counting of blocks (`Split.count`, `sizes` and `square`), closure and disjointness after three-face reservation (`Split.extended`) and the clique implication (`Split.needed`). The **40-leaf upper bound** is unconditional in `ParityPrice.upper`, `leaves` and `correct`. The **lower bound** is reduced to exactly two finite statements in `ParityPriceChecks.lean`. The reduction uses `Fin 6 → Bool` and permits empty rectangles. The two remaining hypotheses quantify only over finite word partitions. Neither contains a global rectangle cover, its cardinality, or a protocol.
+
+| Declaration | Role |
+|---|---|
+| `ParityPrice.OneTest` | At one direction, costs are at least 752 in the regular case, and at least 648 ordinarily and 720 after the price change in the mixed case. |
+| `ParityPrice.ThreeTest` | For three regular directions with disjoint forced cells and ordered costs $a,b,c$ satisfying $a+b+2c\le3056$, every unused side has a conflict clique of four. |
+| `ParityPrice.book` | From a hypothetical small partition obtain all area and price budgets. |
+| `ParityPrice.Budget.cheapest` | Extract an ordered triple with the required cost under those budgets. |
+| `ParityPrice.reduction` | Deduce at least 40 rectangles assuming the two checks. |
+| `ParityPrice.minimum` and `protocol_minimum` | Combine the reduction with the upper bound for both integral minima. |
+
+Lean retains the full cell weights throughout, so all costs are twice those used by the classifiers. In particular $3056=4\cdot752+48$. The finite classification and triple checks are external integer computations. The complete numerical conclusion uses those computations. From the Lean project directory run
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.MirrorPriceConflict
-lake env python3 -B ../../tools/witness-rigidity/replay.py MirrorPriceAudit
+lake build Mettapedia.Combinatorics.WitnessRigidity.ParityPriceChecks
+lake env python3 -B ../../tools/witness-rigidity/replay.py MirrorPriceAudit ParityPriceAudit
 ```
 
 From this directory run
