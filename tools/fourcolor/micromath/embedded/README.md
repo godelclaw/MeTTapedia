@@ -3836,3 +3836,32 @@ thresholds. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/Loca
 proves the geometric contact condition and the result for general
 ordered anchor sets by removing the earliest anchor. The Micromath
 proof covers the finite transition, finish and colour laws.
+
+## One seven seen from two directions
+
+`phase_clasp_laws.py` checks the same set of contacts in both
+orientations of a rim. The anchors in the first orientation are
+
+| Length | Anchors |
+| --- | --- |
+| 7 | 0, 3, 5 |
+| 9 | 0, 3, 5, 7 |
+| 10 | 0, 3, 5, 8 |
+| 11 | 0, 3, 5, 7, 9 |
+
+Reflect the anchors by sending i to 1 − i modulo the rim length.
+Keep the contacts fixed. In at least one orientation, the contacts
+outside the anchors cannot consist of exactly two consecutive
+sites. Position 3 is always an anchor, so ten input bits suffice.
+The [geometric argument](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodClasp.lean)
+in Lean explains why these would be the contacts of a blocking
+seven. Micromath checks the exclusion on the four rims.
+
+Run with the four arguments of `phase_leveling_laws.py`. Both
+checkers accept the joined proof with 14,404 instructions, 134,788
+bytes or 70,508 bytes with Zstandard. Median replay took 1.54 ms
+over five runs. Readback tests both predicates on all 1,024 inputs
+per length. Reflecting the contacts as well as the anchors gives
+64, 32, 32 and 16 failures respectively, including unused input
+bits. This deliberately broken claim is also tested against the
+checker on the seven-site rim.

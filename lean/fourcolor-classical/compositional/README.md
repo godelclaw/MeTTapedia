@@ -6253,6 +6253,68 @@ The [restricted problem](../MettapediaFourColor/LocalPortFloodSplitGain.lean)
 is equivalent to residual gain. The restrictions are necessary
 conditions for failure. They do not yet exclude it.
 
+### When a single seven cannot hold the ends together
+
+Suppose a pentagon touches another pentagon and sees only
+pentagons and hexagons within two dual steps. Under the
+single-gap assumptions, **one seven at distance three still
+allows repair** if every other face there has size at most six.
+Farther faces are unrestricted. For an isolated pentagon with no
+large face within three steps, the same test can instead be made
+from any one of its neighbouring hexagons.
+
+Here is why. Call the seven V. A surviving ordinary vertex with
+two deleted neighbours must be large. V can lose only two
+neighbours. If it loses two, it cannot also touch two surviving
+anchors, since those count as one position on restoration.
+
+Consider the two ends from the open-chain argument. At each end
+write A for the anchor and I for its private flank. Tracing the
+frontier charges V in [one of two ways](../MettapediaFourColor/LocalPortFloodFreeLoss.lean).
+
+* V touches A. Both common neighbours of this edge are deleted.
+  This happens when every ordinary survivor touching A is already
+  marked for two losses. Only V can be such a survivor.
+* Otherwise the two exits at A are its flanks. Walk around I from
+  a deletion to an ordinary survivor, skipping A. No other active
+  anchor touches I. The transition therefore gives a survivor
+  with two losses, I and a deletion adjacent to I. That survivor
+  must be V.
+
+The first alternative cannot happen twice. Nor can it combine
+with the second, since the opposite private flank would have to
+touch A. Hence the two private flanks are precisely the two losses
+of V. They are consecutive, and every other unanchored rim
+position is absent from the contacts of V. An end anchor must
+share its other flank with another anchor, or we could repeat the
+argument with a third private flank.
+
+This [restriction](../MettapediaFourColor/LocalPortFloodClasp.lean)
+settles the two eight-site rims. On one there is no possible
+consecutive pair flanked by distinct anchors. On the other the
+anchors are 0, 3, 5. Each possible pair uses anchor 0, which
+shares neither flank. Three consecutive pentagonal neighbours
+already admit the earlier overlap repair.
+
+On the other four rims [reverse the anchors](../MettapediaFourColor/LocalPortFloodFlipTests.lean)
+while keeping V and its neighbours fixed. For example, on nine
+sites the anchors are 0, 3, 5, 7. The only possible losses are 1
+and 2. After reflection the anchors are 1, 3, 5, 7 and the only
+possible losses are 8 and 0. Contact at 2 is now forbidden.
+Choose the unblocked orientation and reconstruct one whole
+colouring. The two orientations need never supply compatible
+intermediate colourings.
+
+**Computer checks.** [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#one-seven-seen-from-two-directions)
+checks those four contact comparisons. Lean checks the finite
+positions and the five flags, then reuses the earlier response
+rows. The [remaining gain statement](../MettapediaFourColor/LocalPortFloodMultipleGain.lean)
+retains both restrictions. Failure at a tested wheel requires
+two distinct rim contacts and either two distinct large faces
+beyond them or one face of size at least eight. The restrictions
+do not by themselves ensure a repair when several large faces
+are close to every pentagon.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

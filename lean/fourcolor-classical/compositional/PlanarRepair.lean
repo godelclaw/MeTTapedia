@@ -72,6 +72,7 @@ import MettapediaFourColor.LocalPortFloodRestriction
 import MettapediaFourColor.LocalPortFloodTwoContacts
 import MettapediaFourColor.LocalPortFloodNearGain
 import MettapediaFourColor.LocalPortFloodSplitGain
+import MettapediaFourColor.LocalPortFloodMultipleGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2958,6 +2959,57 @@ run_cmd do
      ``Port.Height.Flood.light_isolated,
      ``Port.Height.Flood.light_gap,
      ``Port.Height.Flood.light_touch]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "One lone seven cannot stop both anchor orientations"
+    [``Port.Height.Flood.three,
+     ``Port.Height.Flood.PairLoss.fixed,
+     ``Port.Height.Flood.PairLoss.one_anchor,
+     ``Port.Height.Flood.Reach.contacts,
+     ``Port.Height.Flood.PairLoss.high,
+     ``Port.Height.Flood.Solo.exposed,
+     ``Port.Height.Flood.Band.free_loss,
+     ``Port.Height.Flood.Bill.on_flank,
+     ``Port.Height.Flood.Bill.adjacent,
+     ``Port.Height.Flood.Band.clasp,
+     ``Port.Height.Flood.Band.open_solo,
+     ``Port.Height.Flood.start_solo,
+     ``Port.Height.Flood.flip_disk,
+     ``Port.Height.Flood.Flip.ready,
+     ``Port.Height.Flood.Flip.strategy,
+     ``Port.Height.Flood.DisjointGaps.choose,
+     ``Port.Height.Flood.solo_wheel,
+     ``Port.Height.Flood.flip_member,
+     ``Port.Height.Flood.Near.mirror,
+     ``Port.Height.Flood.Near.back,
+     ``Port.Height.Flood.Flip.twin,
+     ``Port.Height.Flood.Flip.early,
+     ``Port.Height.Flood.flip_order,
+     ``Port.Height.Flood.OptionAt.reverse,
+     ``Port.Height.Flood.OptionAt.reflect,
+     ``Port.Height.Flood.solo_one,
+     ``Port.Height.Flood.solo_three,
+     ``Port.Height.Flood.solo_opposite,
+     ``Port.Height.Flood.solo_hex,
+     ``Port.Height.Flood.solo_gap,
+     ``Port.Height.Flood.only_seven,
+     ``Port.Height.Flood.solo_colour,
+     ``Port.Height.Flood.seven_isolated,
+     ``Port.Height.Flood.solo_triangle,
+     ``Port.Height.Flood.clear_flags,
+     ``Port.Height.Flood.read_clear,
+     ``Port.Height.Flood.seven_touch,
+     ``Port.Height.Flood.single_seven_touch,
+     ``Port.Height.Flood.single_seven_hex,
+     ``Port.Height.Flood.multiple_crowns,
+     ``Port.Height.Flood.multiple_remaining_iff,
+     ``Port.Height.Flood.onePair_of_multiple]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
