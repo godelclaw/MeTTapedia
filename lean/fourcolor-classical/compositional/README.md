@@ -191,6 +191,9 @@ now supplies the inputs to the matching problem.
 * [A budget for branching faces](#a-budget-for-branching-faces)
   permits branching and gives a necessary alternative for
   residual failure in terms of short cycles and face lengths.
+* [When branches cost nothing](#when-branches-cost-nothing)
+  permits arbitrarily many branches and drops the forest
+  condition when the companions are sufficiently far apart.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8473,6 +8476,66 @@ geometric field construction therefore applies.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#five-labels-and-a-rim-budget)
 checks two of the local counting rules. The hand argument
 uses the previous computer-checked wheel repairs.
+
+### When branches cost nothing
+
+For each large face V call the other large faces within
+three steps of V its companions. Distances use the full dual
+graph. Consider this condition.
+
+> Distinct companions of the same large face have distance
+> at least six from one another.
+
+[The original triangulation has a four-colouring](../MettapediaFourColor/ShortBoundaryNarrow.lean)
+under the same sphere, core and cap hypotheses as before and
+this distance condition. There is no bound on the number of
+large faces, the number of branches or the size of the graph.
+The argument does not require the graph of companions to be a
+forest. Cycles must obey the same metric condition.
+
+Here is why. Assume first that the separation is at least
+**five**. A crowded set would give two companions reachable in
+two steps from its centre, at most four steps apart. Likewise,
+a pentagon without a large neighbour would have a ring of
+labels as above. Each label has two companions among the labels,
+yet all labels lie within two steps of the same pentagon.
+[Both possibilities are excluded](../MettapediaFourColor/StraightPoleFour.lean).
+Thus we have initial fields for the exchanges and every
+pentagon can assign its unit to the large faces touching it.
+
+Now focus on just one branching face V whose companions have
+separation at least **six**. Each must be exactly three steps
+from V. A shorter arm and any other arm would together give a
+walk of length at most five. Thus all pentagons on V are
+private. Use the same spacing argument as for a single
+companion, with one change. The two pentagons P and Q under
+comparison might point to different companions W and U.
+
+    rim gap     path between the companions     length
+       Y              W A Y B U                    4
+       Y X            W A Y X B U                  5
+
+Here A and B are the respective neighbours of P and Q across
+the gap, outside the rim. They have to touch a large face by
+the low-face rule. [The walks force W and U to coincide](../MettapediaFourColor/StraightPoleGap.lean).
+That is the only agreement the gap argument needs. There is
+no need to choose one companion on the entire rim. We recover
+the previous spacing bound and the seven-petal repair, so
+the branch costs nothing.
+
+Consequently [only branches with two companions at distance
+exactly five](../MettapediaFourColor/StraightPoleNarrow.lean)
+can cost anything under the weaker separation. Use the
+preceding table on these centres alone, counting each centre
+once. A sum below twelve still gives a colouring. With
+separation six the sum is zero.
+
+In the residual setting this gives a necessary alternative
+[on failure of an improving exchange](../MettapediaFourColor/StraightPoleNarrowGain.lean).
+Either some companions of a common centre are within four
+steps of one another, or the remaining cost is at least twelve.
+Both alternatives leave the existence of an exchange open.
+The argument reuses the earlier computer-assisted wheel steps.
 
 ### When can all the useful choices coexist?
 

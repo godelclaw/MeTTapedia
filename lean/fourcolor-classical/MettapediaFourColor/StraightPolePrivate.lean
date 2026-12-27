@@ -22,7 +22,12 @@ variable (cov : Covered G) (only : Only G v w) (ap : Apart G v w)
   (no : ¬Fan G v)
 include geo cov only ap no
 
-theorem private_price (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
+section
+omit only ap
+variable (wide : FanDistance G v 5) (far : Distant G v)
+include wide far
+
+theorem distant_price (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
     (rim_fives G v).card + 6 ≤ G.degree v := by
   classical
   obtain ⟨x,e⟩ := (degree_pos_iff_exists_adj (G := G) (v := v)).mp (by omega)
@@ -34,7 +39,7 @@ theorem private_price (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
   have adj := petal_edge_iff R d geo.cyclic (n := n) deg geo.triangular geo.triangle_facial
   have near (i) : G.Adj v (z i) := petal_adjacent R d i
   have edge (i) : G.Adj (z i) (z (i + 1)) := (adj _ _).mpr (.inl rfl)
-  have h : Spaced f := spaced_rim geo cov only ap no z near edge
+  have h : Spaced f := spaced_wide geo cov no wide far z near edge
     (petal_injective R d geo.cyclic deg)
   have sub : rim_fives G v ⊆ (Finset.univ.filter f).image z := by
     intro a ha
@@ -46,7 +51,13 @@ theorem private_price (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
   have card := (Finset.card_le_card sub).trans Finset.card_image_le
   by_contra! pos
   obtain ⟨eq,i,a,b⟩ := contributing f h (by omega) (by omega)
-  exact bad ⟨by omega,fun _ e => at_most_six only ap e,_,_,near i,near _,edge i,a,b⟩
+  exact bad ⟨by omega,fun _ e => far.low e,_,_,near i,near _,edge i,a,b⟩
+
+end
+
+theorem private_price (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
+    (rim_fives G v).card + 6 ≤ G.degree v :=
+  distant_price geo cov no only.wide (only.distant ap) high bad
 
 end
 end FourColor.Augment.Local.Straight.Surround

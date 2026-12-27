@@ -4419,3 +4419,12 @@ checks the join. Both checkers accepted the same ordinary
 stream in two runs, with 28,812 instructions, 272,416 bytes,
 and 190,192 bytes with Zstandard. The second median over five
 checks was 2.17 ms.
+
+### Reusing the spacing and price laws
+
+The [separated companions argument](../../../../lean/fourcolor-classical/compositional/README.md#when-branches-cost-nothing)
+uses the same [spacing implications](#petal-transfer-and-spacing)
+and [rim budget](#five-labels-and-a-rim-budget). The new step
+in Lean supplies their geometric hypotheses by comparing paths
+of lengths four and five. There is no new Micromath certificate
+for that geometric step.

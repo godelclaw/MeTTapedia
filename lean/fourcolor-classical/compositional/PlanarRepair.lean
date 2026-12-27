@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryNarrow
 import MettapediaFourColor.ShortBoundaryForest
 import MettapediaFourColor.ShortBoundaryPaired
 import MettapediaFourColor.StraightPoleFork
@@ -4344,6 +4345,73 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing forest source construction {n}"
   logInfo m!"Forest source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Separated companions and the remaining cost"
+    [``Straight.Surround.Only.wide,
+     ``Straight.Surround.Only.distant,
+     ``Straight.Surround.FanDistance.weaken,
+     ``Straight.Surround.FanDistance.distant,
+     ``Straight.Surround.Distant.low,
+     ``Straight.Surround.Distant.outside,
+     ``Straight.Surround.one_gap_wide,
+     ``Straight.Surround.two_gap_wide,
+     ``Straight.Surround.reach_two_wide,
+     ``Straight.Surround.spaced_wide,
+     ``Straight.Surround.distant_price,
+     ``Straight.Surround.Separated.free,
+     ``Straight.Surround.FanDistance.via,
+     ``Straight.Surround.Separated.clear,
+     ``Straight.Surround.Separated.touch,
+     ``Straight.Surround.mem_narrow,
+     ``Straight.Surround.Separated.four,
+     ``Straight.Surround.Separated.zero,
+     ``Straight.Surround.narrow_charge,
+     ``Straight.Surround.narrow_rule,
+     ``Straight.Sphere.narrow_colour,
+     ``Straight.Sphere.wide_colour,
+     ``Straight.Sphere.narrow_gain,
+     ``Straight.Sphere.narrow_forced,
+     ``Straight.Surround.distance_map,
+     ``Straight.Surround.separated_map,
+     ``Straight.Surround.narrow_map,
+     ``FourColor.ShortBoundary.narrow_original,
+     ``FourColor.ShortBoundary.wide_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.wide_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.narrow_colour, ``Straight.Surround.narrow_rule,
+      ``Straight.Surround.Separated.zero,
+      ``Straight.Surround.distant_price, ``Straight.Surround.two_gap_wide,
+      ``Straight.Surround.apart_no_fan, ``Straight.Surround.ring_branch,
+      ``Straight.Surround.single_total, ``Straight.Surround.behind_fan,
+      ``Straight.Surround.sparse_of_clear, ``Straight.Surround.arc_field,
+      ``Straight.Surround.finish_arc, ``Port.Height.Flood.arc_divides,
+      ``Port.Wheel.Parallel.Fixed.layer_sound, ``Port.Wheel.Parallel.Fixed.prescript_sound,
+      ``Port.Wheel.Parallel.Fixed.four_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing separated source construction {n}"
+  logInfo m!"Separated source reconstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

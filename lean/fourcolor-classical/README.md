@@ -119,6 +119,10 @@ with twelve exceptional patterns.
 allows forests of nearby large faces. A residual failure needs
 a cycle on at most five of those faces or at least twelve units
 from branching faces of length seven through fifteen.
+[Distances between companions](compositional/README.md#when-branches-cost-nothing)
+remove the forest condition and the upper bound on the number
+of branches when each centre's companions stay six steps apart.
+With separation five, only exact five-step pairs can cost anything.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
