@@ -39,6 +39,8 @@ Substitution into the signed formula collects the factor $a(S\setminus T)$ indep
 
 **Failure tests.** On two singleton fibres take both singleton charges equal to one, and require a full cover. With joint charge one the two orders and the joint block give $2-1=1$. At joint charge two they give zero. Omitting the joint block gives two. The formula needs both multiplicativity and the specified block family. If the terminal observation distinguishes two orders with the same unused set, a single $g(U)$ cannot describe it. These equalities concern weighted sums, with no transfer to arbitrary circuit complexity.
 
+[Masked determinants](masks/) apply the full-cover formula to an explicit permanent identity over every commutative ring.
+
 ## Reproduction
 
 ```sh
