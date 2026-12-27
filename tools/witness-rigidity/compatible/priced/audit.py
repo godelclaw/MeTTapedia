@@ -173,6 +173,8 @@ ADDITIONS = {
     "SortedPriceAudit.lean": 42,
     "TournamentOrderAudit.lean": 26,
     "BlockGluingAudit.lean": 47,
+    "ShortHingeAudit.lean": 25,
+    "LocalDistributionAudit.lean": 26,
 }
 
 
