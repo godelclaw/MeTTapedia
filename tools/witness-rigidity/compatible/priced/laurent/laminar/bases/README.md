@@ -12,6 +12,8 @@ It works over every field. It recovers $r!/a!$ by bounding $N_V(J)$ by $\binom r
 
 **Simultaneous attainment.** Let $n>r$ and prescribe $V\subseteq K^n$ of dimension at most $r$. Suppose it is spanned by binary rows, and either contains the ones vector or is the zero space. Then one matrix of *disjoint* variable rectangles realizes $V$ and attains the bound on **every** $J$, including those with zero count. See [BinaryRealization.realize](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BinaryRealizationEnvelope.lean). The binary generation hypothesis is automatic if $V$ arises from a laminar matrix. The mathematical questions motivating the result concern [arbitrary codimension](https://opengoat.com/c/pnp/t/fa772fc2357ec0c3fa56c6bb75b3ef0e916db863b3b445f5a8493f2275815d71) and [equality in the factorial bound](https://opengoat.com/c/pnp/t/70940259e3aca8575688cd47077d961744b0c6a343e7a9a40d5307714cdc54d0).
 
+The [complete classification](exchange) adds a converse and a further construction. When $V$ is nonzero and omits ones, simultaneous attainment is possible exactly for coordinate spaces with $a<r$. It follows that every optimal laminar board has a disjoint realization with the same constant row space.
+
 For example, take $a=2$, $r=3$ and two blocks of three columns. Let $V$ be the vectors constant on each block. Of twenty triples, the two monochromatic triples give zero. Each other triple has two ways to select representatives of the blocks. The exact simultaneous maximum is therefore eighteen binomials and two zeros. The factorial bound would allow three terms in each of the twenty minors.
 
 ## Counting without assuming that signs agree

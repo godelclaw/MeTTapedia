@@ -59,6 +59,9 @@ ADDITIONS = {
     "GenericCompletionAudit.lean": 44,
     "BinaryRealizationAudit.lean": 22,
     "KernelDerivativeAudit.lean": 12,
+    "CrossExchangeAudit.lean": 14,
+    "AssignmentTraceAudit.lean": 28,
+    "CoordinateSpaceAudit.lean": 12,
 }
 
 
