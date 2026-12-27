@@ -109,6 +109,7 @@ ADDITIONS = {
     "SchurNormalizeAudit.lean": 14,
     "SchurEntryAudit.lean": 6,
     "SignFiveAudit.lean": 15,
+    "PatternRateAudit.lean": 31,
 }
 
 
