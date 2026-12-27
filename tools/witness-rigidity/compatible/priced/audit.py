@@ -142,6 +142,7 @@ ADDITIONS = {
     "BlockLiftAudit.lean": 25,
     "CubePriceAudit.lean": 30,
     "BalancedCoverAudit.lean": 30,
+    "IntegerThreeAudit.lean": 29,
 }
 
 

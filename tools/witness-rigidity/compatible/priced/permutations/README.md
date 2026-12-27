@@ -17,6 +17,8 @@ These are exact computational results. The exclusions use exhaustive finite enum
 
 [Valuation places](places/) convert the two-term border question, including cancellation of poles, into a finite test on equalities of residual observations.
 
+[Integer decompositions](three/) give the exact rank of the three-by-three permanent at every scale, including the obstruction modulo four.
+
 ## The orbit table
 
 Number rows and columns from zero. Give a minus sign at $(i,j)$ weight $2^{4i+j}$. Use the least sum in the orbit, in hexadecimal. The group consists of row and column permutations, transpose and **global** negation. A common odd postcomposition of all labels realizes global negation by renaming variables. The table covers all 21,504 sign matrices of absolute determinant eight.
