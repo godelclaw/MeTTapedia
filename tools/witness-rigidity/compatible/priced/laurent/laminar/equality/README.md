@@ -12,9 +12,32 @@ Let $m(d)$ be the largest size of a set of vertices of the Boolean $d$-cube such
 
 This is a finite decision criterion even without a formula for $m$. For the middle row, prepend a row of ones to every binary $(a-1)$ by $r$ array. For each array take the product of the squares of all $a$ by $a$ minors. The sum of the products is positive exactly in the attainable cases.
 
-**Proof status.** Lean proves the necessity of the Boolean configuration, the exceptional obstruction and the general slice and parity bounds. The construction below is a mathematical proof. The small maxima are separate exact computations. The asymptotic existence statement uses an external random matrix theorem.
+**Proof status.** Lean proves both directions of the table, including the construction. [SharpCofactors.rational](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SharpCofactorsPairs.lean) works for any prescribed deletion. Its [hypothesis](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SharpCofactorsPrimitive.lean) records the common polynomial gcd, the primitive quotients before and after signing and the dimension of their signed relations. The theorem `disjoint` in the same family converts any successful finite laminar family to a disjoint realization. The small maxima are separate exact computations. The asymptotic existence statement uses an external random matrix theorem.
 
-## Necessity
+## Arbitrary fields and more columns
+
+Here is a second proof that works in every characteristic. Fix a field $K$, $0\le a\le r<n$ and a prescribed $r$-set $J$ of columns. Require that every maximal minor is nonzero. The [exact criterion](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SharpPairsEquivalence.lean) for factorial equality on $J$ is the existence of an $a$ by $n$ binary matrix $B$ with the following properties.
+
+* There is a row of ones if $a>0$.
+* Every $a$-set of columns in $J$ is a basis.
+* Every $r$-set of columns contains a basis.
+
+The [basis count](../bases) forces every $a$-set in $J$ to be a basis. For necessity of ones, suppose $a>0$ and ones is absent from the constant subspace $V$. Then $a<r$ and the [exchange argument](../bases/exchange) forces $V$ to vanish on $J$ outside each basis. For every position of $J$ there is a basis missing it. Thus $V$ vanishes on all of $J$, a contradiction. [Extending ones](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SharpPairsRoot.lean) to a binary basis for $V$ gives the array. Every other $r$-set must contain a basis by the same count and nonvanishing. Conversely the generic completion in the construction below attains the basis count on every set. This works even if $a=0$, when the empty set is a basis.
+
+When $n+a\le 2r$, [every two selections](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SharpPairsOverlap.lean) of $r$ columns intersect in at least $a$ positions. Hence for $a>0$ one may simply repeat an existing column outside the target until the width is $n$. At $a=r>0$ every $r$ columns of the entire array must be independent.
+
+For $n=r+1$ and characteristic different from two the opening table holds with affine independence taken over $K$. In characteristic two, the [complete list](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BooleanEndpointPairs.lean) for this width is
+
+$$
+a=0,\qquad a=1\le r,\qquad\text{or}\qquad
+a\ge3\text{ odd and }r\in\{a,a+1\}.
+$$
+
+To see the obstruction, take any $a+1$ columns of a binary array in which every $a$ columns are independent. In characteristic two all signed deletion minors are one. Indeed [squaring](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BooleanEndpointBinary.lean) fixes the entries and hence the minors. A nonzero field element equal to its square is one. The cofactor identity gives a zero sum of the selected columns, so the ones row forces $a$ odd. Two different selections with $a$ common columns would force their two remaining columns to coincide. This is impossible for $a\ge2$.
+
+The width obstruction also follows from [Tutte's binary matroid characterization, Theorem 2.1 here](https://www.math.lsu.edu/~oxley/BinOrTernV5.pdf#page=4). The uniform matroid of rank $a\ge2$ on $a+2$ points has a $U_{2,4}$ minor. The parity condition uses the additional ones row. [Alexeev, Cahill and Mixon](https://borisalexeev.com/pdf/spark.pdf#page=16) prove density of full spark frames in the continuous setting. Here both the Boolean restriction and the passage back to laminar polynomial matrices matter.
+
+## An independent necessity argument in characteristic zero
 
 In fact the [necessary condition](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsNecessary.lean) works in arbitrary codimension over any field of characteristic zero. Only one nonzero maximal minor is required. Fix a target column list $J$ at equality. Write $b=r-a$, assume $a>0$, and work in the independent increment coordinates of the [primitive presentation](..).
 
@@ -45,6 +68,8 @@ Realize each binary row except the first by putting a fresh variable on its supp
 
 For $a=r\ge3$ use ones and the indicators of pairs $\{i,r\}$ for $1\le i<r$ on $r+1$ columns. The kernel consists of multiples of $(1,\ldots,1,-1,2-r)$, with every coordinate nonzero. Use the same realization. When $a=r=1$ the ones row alone suffices.
 
+For general $K$ take $a=r=m+2\ge3$. Designate two central columns, $m$ leaves and one isolated column. Use the row of ones, the indicator of the central pair and one indicator for each leaf paired with either central column. A kernel vector takes opposite values $x,-x$ at the central columns, and the negative of its neighbour's value at each leaf. Its remaining coordinate is minus the sum of the leaf values. All maximal minors survive when the imbalance of leaf counts is nonzero in $K$, by the [kernel test](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BooleanEndpointImbalance.lean). Placing every leaf on one side and moving just one leaf give imbalances $m$ and $m-2$. [One works](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BooleanEndpointEndpoint.lean) whenever $2\ne0$ or $r$ is odd.
+
 ## How large is the cube configuration?
 
 Two parallel coordinate slices each contain at most $d$ points, so $m(d)\le 2d$. If equality holds then each bit is balanced, and each pair of bits agrees on exactly half the points by slicing with the two hyperplanes $x_i=x_j$ and $x_i+x_j=1$. The sum of pairwise Hamming distances of three binary rows is even. Applying this to two bit rows and the all-ones row gives $3d$ even when $d\ge2$. Lean proves the [strict bound for odd dimensions at least three](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsParity.lean).
@@ -68,20 +93,31 @@ A lower bound follows from [Tikhomirov's singularity theorem](https://arxiv.org/
 * Row weights and pairwise distances obey both slice bounds. The rows already present must be independent on every $a$-column set. This check uses fraction-free elimination after subtracting one column and expanding along the ones row. Exact divisions are checked. The entries at each stage are signed subdeterminants of matrices of order at most nine with entries of magnitude at most one. Hadamard's inequality bounds them by $9^{9/2}$, so signed 64-bit arithmetic suffices even before cancellation.
 * At $a=8$ and width 11 the extra pivot and ordering tests cut the number of six-bit-row prefixes inspected after rank filtering from 150213 to 434. Both runs were negative. These are counts of surviving prefixes.
 
+[The field checks](../fields.py) enumerate all subsets of size $d+2$ of the Boolean cube, directly testing determinants. They also check 638 maximal minors of the two-centre constructions through height 12 and compute polynomial gcds and coefficient ranks for ten examples. At height five, the one-sided tree fails in characteristic three. Moving a single leaf gives primitive minors of size one. Duplicating the isolated column and adding a free row then gives support sizes $6,2,2,2,2,2,6$.
+
+| $d$ | $\mathbb Q$ | $\mathbb F_2$ | $\mathbb F_3$ | $\mathbb F_5$ |
+|---|---:|---:|---:|---:|
+| 1 | 0 | 0 | 0 | 0 |
+| 2 | 1 | 1 | 1 | 1 |
+| 3 | 8 | 0 | 8 | 8 |
+| 4 | 1088 | 448 | 912 | 1088 |
+
 ## Verification
 
 Run the following from this directory. The positive controls use Python with SymPy and the second enumeration uses C++20.
 
 ```sh
 python3 -B cube.py
+python3 -B ../fields.py
 g++ -std=c++20 -O3 -Wall -Wextra -Werror -pedantic slices.cpp -o slices
 ./slices
 ```
 
-Run the Lean audits from `lean/mettapedia`. The [injection](../../../../../TightWeightsAudit.lean), [reachability](../../../../../ReachableRowsAudit.lean) and [coset](../../../../../DisjointCosetsAudit.lean) audits cover 19, 23 and 36 results.
+Run the Lean audits from `lean/mettapedia`. The [injection](../../../../../TightWeightsAudit.lean), [reachability](../../../../../ReachableRowsAudit.lean) and [coset](../../../../../DisjointCosetsAudit.lean) audits cover 19, 23 and 36 results. The [rectangular equality](../../../../../SharpPairsAudit.lean), [endpoint](../../../../../BooleanEndpointAudit.lean) and [primitive cofactor](../../../../../SharpCofactorsAudit.lean) audits cover 16, 17 and 10 further results.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.DisjointCosetsFull
+lake build Mettapedia.Combinatorics.WitnessRigidity.SharpCofactorsPairs
+lake env python3 -B ../../tools/witness-rigidity/replay.py SharpPairsAudit BooleanEndpointAudit SharpCofactorsAudit
 for family in TightWeights ReachableRows DisjointCosets
 do
   lake env python3 -B ../../tools/witness-rigidity/replay.py "$family"Audit

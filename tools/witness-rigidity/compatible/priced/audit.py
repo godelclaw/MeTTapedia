@@ -62,6 +62,9 @@ ADDITIONS = {
     "CrossExchangeAudit.lean": 14,
     "AssignmentTraceAudit.lean": 28,
     "CoordinateSpaceAudit.lean": 12,
+    "SharpPairsAudit.lean": 16,
+    "BooleanEndpointAudit.lean": 17,
+    "SharpCofactorsAudit.lean": 10,
 }
 
 
