@@ -4,6 +4,8 @@ Suppose a homogeneous layered algebraic branching program over a field reads $n$
 
 The statement covers arbitrary nonzero weights on permutations whenever the vertex bound is attained. For a generic matrix with variables $x_{ij}$ one can restrict layer $i$ to the letters $x_{ij}$ of that row. This leaves every coefficient on a row-ordered word unchanged and needs no extra edges.
 
+[The subset construction](subset/) attains the edge and vertex bounds simultaneously for all nonzero subset weights. It includes the row-ordered permanent, Cayley determinant and inversion twists.
+
 ## A local inequality
 
 Choose $r>0$ histories. Denote the residual matrix at history $d$ by $F_d(x,y)$ where $x$ is one new letter and $y$ is a future observation. Assume the histories have minimum rank distance $b>0$. This means **every** nonzero coefficient vector gives a combination of the $F_d$ of rank at least $b$. A transition with $m$ left states factors the entries as

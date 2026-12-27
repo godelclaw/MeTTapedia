@@ -148,6 +148,7 @@ ADDITIONS = {
     "CutChainAudit.lean": 31,
     "PermutationCutsAudit.lean": 33,
     "EdgeWidthAudit.lean": 30,
+    "SubsetABPAudit.lean": 45,
 }
 
 
