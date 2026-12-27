@@ -122,6 +122,7 @@ ADDITIONS = {
     "GaussianCoverAudit.lean": 13,
     "GaussianSharpAudit.lean": 13,
     "FixedWitnessAudit.lean": 73,
+    "EdgePackingAudit.lean": 65,
 }
 
 
