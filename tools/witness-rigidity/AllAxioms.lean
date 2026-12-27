@@ -1,3 +1,4 @@
+import Mettapedia.Combinatorics.WitnessRigidity.SquarePairTest
 import Mettapedia.Combinatorics.WitnessRigidity.TestTensorFive
 import Mettapedia.Combinatorics.WitnessRigidity.ResidualKernelPairs
 import Mettapedia.Combinatorics.WitnessRigidity.SubsetTestExponential
@@ -291,6 +292,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 2577 do throwError "Expected 2577 modules, found {modules}"
+  unless modules == 2588 do throwError "Expected 2588 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

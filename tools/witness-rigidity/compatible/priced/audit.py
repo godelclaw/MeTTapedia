@@ -127,6 +127,7 @@ ADDITIONS = {
     "SubsetTestAudit.lean": 59,
     "ResidualKernelAudit.lean": 33,
     "TestTensorAudit.lean": 25,
+    "SquarePairAudit.lean": 37,
 }
 
 

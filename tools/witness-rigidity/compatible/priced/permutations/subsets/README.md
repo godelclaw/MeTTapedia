@@ -67,6 +67,8 @@ After clearing factorials and comparing successive values the difference polynom
 
 [The tensor theorem](tensor/) proves repetition on unrestricted global masks, including tests over field extensions, and the five-letter border bound in every characteristic except two.
 
+[The block theorem](blocks/) combines different small rank certificates into one large test over a rational function field.
+
 ## Verification
 
 The [Lean modules](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `SubsetTest`.
