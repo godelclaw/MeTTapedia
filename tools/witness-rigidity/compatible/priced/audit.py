@@ -45,6 +45,8 @@ ADDITIONS = {
     "CoverChoiceAudit.lean": 27,
     "SymmetricChainsAudit.lean": 16,
     "InversionBatchesAudit.lean": 33,
+    "CirculationRoundingAudit.lean": 19,
+    "BalancedChainsAudit.lean": 24,
 }
 
 

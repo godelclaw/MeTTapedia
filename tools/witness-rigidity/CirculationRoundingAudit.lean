@@ -1,0 +1,24 @@
+import Mettapedia.Combinatorics.WitnessRigidity.CirculationRoundingBalanced
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.active_next
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.round
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Rounded.all
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Rounded.near
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Rounded.floor_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Rounded.ceil_bound
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.portion_bounds
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.started
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.total
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.share_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.share_total
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.supported
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.reverse
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.between_out
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.transport_out
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.transport_in
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.transport_nonneg
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.CirculationRounding.Flow.permutation
