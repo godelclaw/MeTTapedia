@@ -8,6 +8,8 @@ A path of $n$ edges has unit capacity at each vertex. Pack weights on edges subj
 
 [Conditional resampling](refinement) characterizes the least observers that retain joint costs and the hidden tests that can remain balanced under those observations.
 
+[Conditioning on all but one coordinate](cube) characterizes the joint law of two fair binary vectors and gives a sharp total variation bound for approximate tests.
+
 ## Ordered packings
 
 Let $S$ be a finite set of outcomes closed under meet and join in a lattice. An outcome $x$ uses one unit of each resource in a finite nonempty set $D(x)$. Assume
