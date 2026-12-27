@@ -4,6 +4,8 @@ Let $H$ be a simple graph on the $N$ right vertices. Each left vertex is a leaf 
 
 Use all left colour words as rows and all right words as columns. A one means the combined colouring is proper. Write $D$ for the number of distinct nonzero rows, $r_K$ for rank over a field $K$, and $W_p$ for [representative width](../..) with a fixed linearly ordered price on each row. This is the worst over all offers of the minimum number of retained rows preserving every continuation and budget test. Write $W_0$ for tied prices.
 
+The [sharp ratio at every size](maximum) holds for every field and for optimized ordered palettes with at least two prices. A single square is enough to see why allowing a second price matters.
+
 ## Two exact thresholds
 
 | Quantity | Upper bound | Necessary and sufficient condition for equality |
