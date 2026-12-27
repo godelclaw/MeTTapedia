@@ -153,6 +153,7 @@ ADDITIONS = {
     "BlockMobiusAudit.lean": 17,
     "CycleMaskAudit.lean": 29,
     "InvariantMaskAudit.lean": 26,
+    "MaskUniqueAudit.lean": 25,
 }
 
 
