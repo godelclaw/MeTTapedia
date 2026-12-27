@@ -3453,6 +3453,28 @@ Removing the common edge gives 24 counterassignments. These are
 local Boolean laws. Lean carries the induction over identifications
 and the application to all nine cases.
 
+## Two starts at the same opening
+
+Run `python3 -B phase_pipe.py`. It builds the cubic graph by the
+[strip formula](../../../../lean/fourcolor-classical/compositional/README.md#when-the-starting-choice-costs-an-entire-tube)
+for 2, 3, 10 and 31 joins. The graphs have 34, 46, 130 and 382 vertices.
+The program checks the spherical rotation, the 5–6 contact, the twelve
+pentagons and the short separators on each instance. At both starts
+two perfect matchings meet only at the given edge. The switches are
+replayed on the graph with four separate leaves. Omitting the starting
+edge of a proposed switch fails the component test.
+
+Run `phase_pipe_laws.py` with the four arguments of `phase_layer_bend.py`.
+The four Micromath results give the missing colour of a live wire,
+charge a wire change to a changed incident edge, force the next active
+edge of a two-colour change, and fill two split sides of equal sum.
+Removing the live-wire condition gives 96 counterassignments on the
+common ten-bit interface. Both checkers accept the linked proof with
+75,607 instructions, 715,951 raw bytes and 502,105 Zstandard bytes.
+Median time over five checks was 4.71 ms. Lean handles the induction,
+actual components and the three optimality results. These local
+proof sizes do not measure a change to the full Four Colour proof.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -4986,6 +4986,109 @@ checks the spherical embedding, the matching pair and a route to
 the very same colouring. Whether one can always find a successful
 region or contact remains open.
 
+### When the starting choice costs an entire tube
+
+Open one fixed edge. Count a port as one edge, and omit the open
+edge itself. The width of a walk is the most edges changed by any one
+whole two-colour component switch. For every L ≥ 2 the following three
+minima hold on the **same graph at the same opening**.
+
+| Choice | Minimum | Attained by |
+|---|---:|---|
+| Edges differing from the specified start at a finish | 4L+3 | One path |
+| Width from that start, unlimited switches | 4L | A circuit and a short path, with an optional cap flip |
+| Width with a free choice of equal-arm start | 5 | The short path |
+
+**Construction.** Use a 5-cycle P and an 11-cycle T. Spoke i joins
+P[i] to T[2i] for i = 0,…,4. Open spoke 0, keeping both other
+arms at each end. The six remaining outlets of T are 1,3,5,7,9,10
+in that order. Run six parallel wires to a 6-cycle Q, interposing
+L−1 polygons of length twelve. Around each polygon, incoming and
+outgoing positions alternate. Call them D[i], U[i], in order, and
+join U[i] to D[i] of the next polygon. The first six wires start at
+the six outlets. The last six end at Q in order. This gives L joins.
+
+```
+   P ---- four spokes ---- T == six wires == (D,U) == ... == Q
+   5                      11                   12             6
+```
+
+All suffixes on a cycle are cyclic, starting at zero. The specified
+start has red spokes and wires. Colour every circumference edge
+from position i to i+1 blue for even i and purple for odd i. The
+four open arms are blue.
+
+**Why a long move is compulsory.** If the six wires at any join
+are red, the edges meeting them on the next polygon must be blue
+or purple. This accounts for the whole circumference, so every wire
+out is red too. The implication works in reverse. At T the outlets
+meet every circumference edge, so all four spokes are red. On P
+the colours alternate along the open path and the two arms agree.
+They cannot be filled.
+
+Look at the first step leaving this condition. It changes wires on
+every join. The sum of the six wire colours in the Klein group is
+zero by conservation on the cap side. So at least two wires change
+per join. On each intermediate polygon the two altered incoming
+wires require changes to at least two distinct circumference edges.
+At least one edge changes on T and one on Q. This gives
+
+```
+2L + 2(L−1) + 1 + 1 = 4L.
+```
+
+A direct comparison with any finish costs three more. An edge of P
+and a spoke must change. T needs at least two changes because one
+edge touching its open end cannot account for two changed outlets.
+
+**How to attain the bounds.** For the direct exit exchange red and
+blue, starting along the arm to P[1]. The path takes spoke 1, goes
+out on column 1, crosses Q and comes back on column 0 to the other
+open end. It has 4L+3 edges.
+
+For the narrower walk start at the edge between outlets 4 and 5
+of T, namely T[9]–T[10]. Exchange red and purple. The two tracks
+both lose one column per intermediate polygon. Flip the blue and
+purple edges of Q first if necessary so the tracks join there.
+The circuit uses exactly 4L edges. All four arms are still blue.
+Exchange red and blue on
+
+```
+P[0] — P[4] — T[8] — T[9] — T[10] — T[0].
+```
+
+This last five-edge path works immediately if we choose the
+post-circuit field as our equal-arm start. To see optimality,
+consider a first change touching any arm with a budget of four.
+Changing a wire on the first join would use at least two wires and
+two edges of the next polygon, leaving no room for an arm.
+With those wires unchanged the edges of T must change in blocks
+of lengths 2,2,2,2,3 between successive spokes. If no spoke changes,
+a change on P or T would require the whole cycle. Otherwise at least
+one spoke, one P edge and a T block change. Only the detour
+P[0]–P[1]–T[2]–T[1]–T[0] fits. Four alternating edges have different
+end colours, whereas the starting arms agree.
+
+**Verification.** Lean proves the [physical graph](../MettapediaFourColor/LocalPortPipeGraph.lean),
+[edge count and cubicity](../MettapediaFourColor/LocalPortPipeCubic.lean),
+[whole-component exchanges](../MettapediaFourColor/LocalPortPipeNative.lean),
+[both specified-start minima](../MettapediaFourColor/LocalPortPipeOptimal.lean),
+[best-start minimum](../MettapediaFourColor/LocalPortPipeBest.lean)
+and [complete Tait colouring](../MettapediaFourColor/LocalPortPipeColour.lean).
+A two-colour change is checked by extracting the component of a
+specified changed edge. The resulting legal subchange already forces
+the entire proposed change. Thus a shortcut through disconnected
+components cannot explain the upper bounds.
+
+The cycle layout gives a drawing by concentric polygons. Embedding and
+short-separator tests on [four instances](../../../tools/fourcolor/micromath/embedded/README.md#two-starts-at-the-same-opening)
+are program checks. The Lean results use the explicit abstract cubic
+graphs. They do not assume a spherical embedding or certify internal
+six-connectivity for every length. The free choice is among equal-arm
+fields. A maximum-cut constraint would be a different question.
+The proof gives a starting choice on these strips. A general selection
+law for other contacts remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
