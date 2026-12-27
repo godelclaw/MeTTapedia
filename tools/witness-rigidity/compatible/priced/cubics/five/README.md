@@ -107,6 +107,22 @@ In $C$ kill one triple together with an outsider. In $B$ kill a different triple
 
 Consequently no three distinct directions in either slot are collinear. After keeping one representative per common direction class, at least eight positions remain including $o$. The preceding plane-code argument with $h=3$ rules this out.
 
+### How the geometric tests arise from codes
+
+The [formal implication for equal partitions](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurNineSix.lean) only needs equality of the two equivalence relations on column indices. The two alphabets may have unrelated coordinates.
+
+Normalize each single code $A$ to contain the constant word. Its cubic hypothesis is exactly that $A^3$ can isolate $o$. For a cone given by a homogeneous cubic, this follows by evaluating the polynomial one monomial at a time. Choose $v\in A$ with $v_o=0$ and all other entries nonzero. This is possible by finite avoidance, since any column identical to the target on $A$ would also be identical on $A^3$. For $i\ne o$ the [chart](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurLetterChart.lean) records
+
+$$
+\mathrm{tag}_i(x)=(x_i-x_o)/v_i,\qquad \mathrm{height}_i=1/v_i.
+$$
+
+On a fixed tag, each $x_i/v_i$ is affine in height with slope $x_o$. Hence for a cubic word $z$ the values $z_i/v_i^3$ are cubic in height with leading coefficient $z_o$. The separating word gives [at most three heights](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurLetterCubic.lean). Taking tests with $x_o=1$ recovers the [four-slot interface](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurLetterProbe.lean). The [contraction lemmas](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurLetterContraction.lean) absorb the common scale factors into the coefficients.
+
+The counting step uses [a saturated direction or uniform slack](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurShapeSeven.lean). If a direction attains $n-10$ copies then every direction off its target line occurs once. Otherwise each has at most $n-11$ copies. Both alternatives give at least seven ordinary directions. In the nine-position case the [survivor proof](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurNineSurvivor.lean) fixes any outsider. Each ordinary position can be kept together with that outsider, forcing a common tag across the whole relation.
+
+The [independent control](lines.py) uses a two-line configuration with the stated multiplicities. It realizes local rank three and square rank five, but the cube cannot isolate the target. Its 18 possible five-position survivor sets link every position to each chosen outsider.
+
 ## The equality cases force one slot to be simple
 
 For any split $C,H,U$ into one slot and two pairs,
@@ -160,11 +176,12 @@ The dimension proof is a rational specialization of the linear transform method 
 
 The [finite checks](check.py) reconstruct the fourteen terms from rational blocks and test all 7,776 entries. They enumerate 16, 80 and 449 multiplicity profiles for 11, 12 and 13 terms, respectively. They check all local incidence patterns on two and three coincident positions, retaining 4 and 82 patterns respectively under the rank and independence conditions. These patterns are necessary local conditions only. The tests include a conic on eight points whose square and cube have dimensions five and seven, a perturbation whose square has dimension six, and a disconnected product of two dimension-three codes with product dimension four and stabilizer dimension two.
 
-The [product audit](../../../../SchurCodeAudit.lean) covers 38 results. The [restriction](../../../../SchurCutAudit.lean), [square](../../../../SchurSquareAudit.lean) and [general position](../../../../SchurMDSAudit.lean) audits cover another 60, 13 and 21. The [pairing](../../../../SchurPairAudit.lean) and [merge](../../../../SchurMergeAudit.lean) audits cover 36 and 33. Run from the Lean project directory.
+The [product audit](../../../../SchurCodeAudit.lean) covers 38 results. The [restriction](../../../../SchurCutAudit.lean), [square](../../../../SchurSquareAudit.lean) and [general position](../../../../SchurMDSAudit.lean) audits cover another 60, 13 and 21. The [pairing](../../../../SchurPairAudit.lean) and [merge](../../../../SchurMergeAudit.lean) audits cover 36 and 33. The [letter](../../../../SchurLetterAudit.lean), [shape](../../../../SchurShapeAudit.lean) and [nine-position](../../../../SchurNineAudit.lean) audits cover 37, 30 and 26. Run from the Lean project directory.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.SchurMergeBound Mettapedia.Combinatorics.WitnessRigidity.SignProductDimensions
-lake env python3 -B ../../tools/witness-rigidity/replay.py SchurCodeAudit SchurCutAudit SchurSquareAudit SchurMDSAudit SchurPairAudit SchurMergeAudit
+lake build Mettapedia.Combinatorics.WitnessRigidity.SchurNineSix Mettapedia.Combinatorics.WitnessRigidity.SignProductDimensions
+lake env python3 -B ../../tools/witness-rigidity/replay.py SchurCodeAudit SchurCutAudit SchurSquareAudit SchurMDSAudit SchurPairAudit SchurMergeAudit SchurLetterAudit SchurShapeAudit SchurNineAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/lines.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/merge.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/check.py
 ```
