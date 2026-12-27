@@ -56,6 +56,12 @@ such vertex is allowed in **each** maximal piece. The proof derives
 internal six-connectivity when it needs it. It does not impose that
 condition on the input.
 
+The [straight return](compositional/README.md#a-straight-return-to-a-five)
+contracts a whole row at once. A two-bit colour difference tells us
+exactly when one complete colouring of the smaller map lifts. Parity
+and the edges at the turn guarantee the lift for the stated returns.
+A separate exchange rule can rescue rows with a different end.
+
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.

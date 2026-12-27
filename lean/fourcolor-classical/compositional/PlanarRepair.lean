@@ -89,6 +89,8 @@ import MettapediaFourColor.LocalPortFloodOriginalSource
 import MettapediaFourColor.FourCyclePieces
 import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
+import MettapediaFourColor.StraightExclude
+import MettapediaFourColor.StraightLocked
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3752,6 +3754,26 @@ run_cmd do
   logInfo m!"Degree descent, short dual cuts and the single large face argument verified in {seen.toList.length} declarations."
 
 run_cmd do
+  checkRepairRoots "Straight returns"
+    [``Straight.extend, ``Straight.forced, ``Straight.fill_iff, ``Straight.alternating,
+     ``Straight.same_pair, ``Straight.release, ``Straight.Strip.grouped,
+     ``Straight.Strip.read, ``Straight.Strip.descend, ``Straight.Strip.exchange,
+     ``Straight.Strip.lock, ``Straight.Strip.necessary,
+     ``Straight.obstruction, ``Straight.end_triangle, ``Straight.odd_loop,
+     ``Straight.fourth_end, ``Straight.from_back,
+     ``Straight.Strip.unique_cell, ``Straight.Strip.patch, ``Straight.Strip.disks,
+     ``Straight.Strip.paint, ``Straight.Strip.side, ``Straight.Strip.off_diff,
+     ``Straight.Strip.set, ``Straight.Strip.keep, ``Straight.Strip.next_diff,
+     ``Straight.Strip.rails, ``Straight.Strip.start, ``Straight.Strip.station,
+     ``Straight.Strip.restore, ``Straight.Strip.free, ``Straight.Strip.reconstruct,
+     ``Straight.Strip.colour, ``Straight.rim_adj, ``Straight.twins, ``Straight.position,
+     ``Straight.across, ``Straight.start_five, ``Straight.Run.outside, ``Straight.Run.once,
+     ``Straight.Run.exclusive, ``Straight.Run.pairs, ``Straight.Run.extra_off,
+     ``Straight.Run.last_side, ``Straight.Run.recognize, ``Straight.Run.colour]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
+
+run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
     [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
      ``Port.Ring.Critical.agree, ``Port.Ring.fill, ``Port.Ring.palette, ``Port.Ring.restore,
@@ -4096,6 +4118,9 @@ run_cmd do
        ``Port.Wheel.Fan.Tie.disk, ``Port.Wheel.Fan.Tie.Row.reopen, ``Port.Wheel.Fan.Tie.Row.restore,
        ``Port.Wheel.Fan.Tie.solve, ``Port.Wheel.Fan.Tie.Tied.released, ``Port.Wheel.Fan.Tie.tail,
        ``Port.Dual.realize, ``Port.Wheel.Thread.path])) ++
+    [(``Straight.excluded,base ++ [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
+      ``Straight.Run.recognize, ``Straight.Run.once, ``Straight.Run.last_side,
+      ``Straight.Strip.restore, ``Straight.fill_iff, ``Straight.alternating])] ++
     [(``Port.Wheel.mobile_entry,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
       ``Port.Dual.PlanarCuts.Bridge.pin, ``Port.Dual.Cycle.Native.backwards,
       ``Port.Dual.Cycle.mobile_of_pin, ``Port.Dual.Cycle.four_of_pair,

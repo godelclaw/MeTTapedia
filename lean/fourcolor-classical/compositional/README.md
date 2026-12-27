@@ -158,6 +158,8 @@ now supplies the inputs to the matching problem.
   keeps the same degree bounds when neither shore is a single cap.
 * [One large vertex per piece](#one-large-vertex-per-piece)
   gives a closed induction with no upper bound on that degree.
+* [A straight return to a five](#a-straight-return-to-a-five)
+  gives a joint contraction and a test for restoring a row of any length.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7188,6 +7190,98 @@ The new induction leaves capped pieces with two or more large
 vertices open. The separated-face result applies at the reduced
 stage. A distance bound on the initial sphere need not survive
 the insertion of a diagonal.
+
+### A straight return to a five
+
+Follow sixes straight ahead from a vertex of degree five. What if
+the path comes back to a neighbour of its starting point? Under two
+short distance tests we can contract the entire row together, then
+restore it from **one** colouring. There is no upper bound on the length.
+
+```text
+        u0     u1               un
+       /  \   /  \             /  \
+      A----t1-----t2-- ... --tn----B
+       \  /   \  /             \  /
+        v0     v1               vn
+
+      B is also adjacent to A.
+```
+
+**Recognition.** Work in a finite connected triangular sphere of
+minimum degree five with facial triangles, a chord in every four-cycle
+and a degree-five centre in every induced pentagon. Look for an induced
+cycle `A,t1,...,tn,B,A`, with `n ≥ 4`. Its vertices at cyclic distance
+at least three must have no common neighbour. At each `ti` require
+degree six and a straight passage, meaning that its predecessor and
+successor have no other common neighbour. For even `n` the degree of
+`B` is unrestricted. For odd `n` require straight passage at a six-valent
+`B` as well. [Run](../MettapediaFourColor/StraightRun.lean) encodes
+these tests. They do not mention the colours.
+
+**One smaller map.** Write `t0 = A`, `t(n+1) = B`. Each forward edge has
+two triangle tips `ui,vi`. Both are off the cycle. A tip shared by
+consecutive edges would bend the passage, and one shared farther along
+would give a forbidden shortcut. The [recognition proof](../MettapediaFourColor/StraightRecognize.lean)
+also handles the short distances across the closing edge. Simultaneously
+contract each three-vertex star `{ti,ui,vi}` for `0 ≤ i ≤ n`. The regions
+are disjoint disks. The planar quotient has strictly fewer darts. At a
+reference minimal counterexample the existing smaller-map argument
+therefore supplies a complete colouring.
+
+**The hand calculation.** Keep the colours off the row. Each pair of
+tips now has one colour `xi`. Successive colours differ because at least
+one rail edge survives between successive stars. Give `A` any colour
+`a` different from `x0` and the colours of its other two neighbours
+`B,Z` behind the row. Write `b,z` for their colours. Use bitwise XOR on
+the four colours and set `c = a XOR x0`.
+
+* Arriving at the next vertex, avoid the previous row colour and both
+  side colours `xi,x(i+1)`. While the row stays forced, its colour
+  at position `i` is `xi XOR c`. Indeed, if the three forbidden colours
+  differ, the fourth is their XOR.
+* When `xi XOR x(i+1) = c`, the previous colour is already forbidden
+  by the sides. Both remaining colours are possible. Once two endings
+  are possible, either new colour allowed by the next sides differs
+  from at least one of them. Thus each new ending has a **whole**
+  compatible prefix, and at the end one can avoid `b`.
+* Hence [failure](../MettapediaFourColor/StraightRow.lean) requires
+  both no such repeated difference and `b XOR xn = c`. Together they
+  are also sufficient for failure at this fixed start.
+
+Without a repeat, the side colours alternate between the pair
+`{a,x0}` and its complement. At even length failure would put `b`
+inside that pair, impossible since `A` sees `B` both before and after
+contraction. At odd length the two back edges to `Z` force `x0,b,z`
+all different. Thus failure forces `xn = z`. Straightness at `B`
+joins `Z` to a last tip and rules that out. This proves
+[exclusion](../MettapediaFourColor/StraightExclude.lean) in the reference
+minimal-counterexample setting. It does not assume smaller-map
+colourings for arbitrary sign fields.
+
+**When the end turns.** There is another way to free a row. On the
+quotient choose a nonzero difference `d ≠ c`. Take one entire connected
+component of the edges of difference `d` meeting a contracted star
+but missing the first star and both back neighbours. Exchange its two
+colours. If both assignments failed, alternation would keep each side
+colour in its original pair. The exchange moves a touched colour to the
+other pair. Thus [one of the two assignments works](../MettapediaFourColor/StraightExchange.lean).
+A [permanent obstruction](../MettapediaFourColor/StraightLocked.lean)
+must connect every such station to an anchor for both differences,
+for every quotient colouring and every legal start. The existence of
+a suitable return or an escaping component on every remaining sphere
+is open.
+
+Run `python3 -B tools/fourcolor/constructive/straight_return.py` from
+the repository root. The [three examples](../../../tools/fourcolor/constructive/straight_return.py)
+check the rotation links, short cycles, contractions and complete
+colourings. The even example goes from 39 vertices to 29 and the odd
+one from 65 to 45. A 37-vertex example has five intermediate sixes and
+ends at a ten. Its selected colouring on 25 vertices cannot lift with
+the exterior fixed. Swapping 0 and 2 on a three-vertex component gives
+the row `323023`. These are executable examples. Lean proves the
+general implications. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#colour-differences-on-a-straight-row)
+checks the finite palette identities.
 
 ### When can all the useful choices coexist?
 

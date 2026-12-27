@@ -4107,3 +4107,22 @@ before export. The complete stream used 59,701 instructions,
 runs took 3.74 ms. Lean supplies the embedded geometry and actual
 colourings in [FiveCycleDescent](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleDescent.lean).
 The stream measures only the finite intersection arguments.
+
+## Colour differences on a straight row
+
+Run `python3 -B straight_law.py MICROMATH CURRICULUM DK OUTPUT`
+in this directory with the stock tree, the curriculum bridge, the
+Dedukti checker and a fresh output directory. The [six laws](straight_law.py)
+explain how a forced row propagates, why two choices stay available,
+how the two pairs of colours alternate, how either end condition
+prevents failure and how one exchange breaks alternation.
+
+Each formula has five two-bit colour slots. Readback compares every
+serialized premise and the proposed failure with the direct colour
+test on all 1,024 assignments. Removing distinctness of the two
+previous choices makes the spreading rule false. Both checkers
+accepted the linked proof, with 172,128 instructions in 1,656,892
+bytes, or 1,228,388 with Zstandard. Median replay over five runs
+took 8.91 ms. This measures the six palette laws together. The
+[proof for arbitrary lengths](../../../../lean/fourcolor-classical/compositional/README.md#a-straight-return-to-a-five),
+the geometry and the selection of whole components are in Lean.
