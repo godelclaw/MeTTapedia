@@ -146,6 +146,7 @@ ADDITIONS = {
     "FrameCountAudit.lean": 34,
     "IntegralPermanentAudit.lean": 24,
     "CutChainAudit.lean": 31,
+    "PermutationCutsAudit.lean": 33,
 }
 
 

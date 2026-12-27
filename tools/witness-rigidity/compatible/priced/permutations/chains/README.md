@@ -12,6 +12,8 @@ such that each difference $S_{i+1}\setminus S_i$ excludes products,
 \]
 There is no exclusion condition on the starting cut. No symmetry, graded algebra or exchange of positions is needed. A version for ordinary prefixes uses the same matrices as the branching program theory.
 
+For [tensors supported on permutations](matching/), a matching of exchanges suffices for an exponential lower bound.
+
 ## Why the dimensions add
 
 Write $E_S\subseteq K^R$ for the span of the partial evaluations of all terms on inputs to $S$. Mask every coordinate of a term with an identically zero factor. Completing a partial evaluation in all possible ways gives a linear map with image dimension exactly $w(S)$. Call its kernel on $E_S$ the invisible subspace.

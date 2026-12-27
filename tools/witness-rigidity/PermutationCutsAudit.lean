@@ -1,0 +1,43 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PermutationCutsAlternating
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.compose_perm
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.alternating_supported
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.alternating_exchange
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.determinant
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.partial_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.even_sum
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.matched
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.perfect
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.scaled
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.half_floor
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.clears
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.unscaled
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.exact_rank
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.rational_four
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.front_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.front_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.front_pair
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.paired_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.exchange_bound
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.glynn_full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.value_compl
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.twice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.side_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.glynn
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.realize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.agree
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.minor
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.odd_modulus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.modulus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.eight_three
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.nine_three
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.pair_ratios
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PermutationCuts.permanent
