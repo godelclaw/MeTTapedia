@@ -47,15 +47,39 @@ theorem back_five (five : G.degree a = 5) (first : G.Adj a y)
   obtain ⟨k,rfl⟩ := rim.covers h
   fin_cases k <;> simp
 
-theorem contact (five : G.degree a = 5) (six : G.degree y = 6) (edge : G.Adj a y) :
-    ∃ s : Strip G 1, s.c 0 = a ∧ s.c 1 = y ∧ s.Seat := by
+open ExceptionalCoreOrientation ExceptionalCoreCollision
+
+theorem oriented_contact (five : G.degree a = 5) (six : G.degree y = 6) (edge : G.Adj a y) :
+    ∃ s : Strip G 1, s.c 0 = a ∧ s.c 1 = y ∧ s.Seat ∧
+      RimAt R a ![s.l 0,y,s.r 0,s.z,s.w] ∧
+      RimAt R y ![a,s.l 0,s.l 1,s.last,s.r 1,s.r 0] := by
   obtain ⟨f,rim,rfl⟩ := RimAt.around geo six edge.symm
   have step (i j) := rim_adj geo rim i j
   have au := (step 0 1).mpr (by decide)
   have av := (step 0 5).mpr (by decide)
   have uj := (step 1 2).mpr (by decide)
-  obtain ⟨z,w,az,aw,yz,yw,vz,zw,wu,back⟩ :=
-    back_five geo five edge au (rim.spoke _) av (rim.spoke _) (rim.dist.ne (by decide))
+  have tri := geo.triangular
+  have corner : Corner R (f 0) y (f 1) := Corner.rotate _ tri (Corner.rotate _ tri (rim.order 0))
+  obtain ⟨p,h,p0,p1⟩ := RimAt.start geo five corner
+  have p2 : p 2 = f 5 := by
+    have e : Corner R (f 0) (p 2) (p 1) := h.order 1
+    rw [p1] at e
+    exact corner_left_unique e (Corner.rotate _ tri (rim.order 5))
+  let z := p 3
+  let w := p 4
+  have az := h.spoke 3
+  have aw := h.spoke 4
+  have yz : y ≠ z := by rw [←p1]; exact h.dist.ne (by decide)
+  have yw : y ≠ w := by rw [←p1]; exact h.dist.ne (by decide)
+  have vz : G.Adj (f 5) z := by rw [←p2]; exact h.edge tri 2
+  have zw := h.edge tri 3
+  have wu : G.Adj w (f 1) := by rw [←p0]; exact h.edge tri 4
+  have back (t : V) (adj : G.Adj (f 0) t) :
+      t = y ∨ t = f 1 ∨ t = f 5 ∨ t = z ∨ t = w := by
+    obtain ⟨i,rfl⟩ := h.covers adj
+    fin_cases i
+    exacts [.inr (.inl p0),.inl p1,.inr (.inr (.inl p2)),
+      .inr (.inr (.inr (.inl rfl))),.inr (.inr (.inr (.inr rfl)))]
   let s : Strip G 1 := {
     c := fun i => if i = 0 then f 0 else y
     l := fun i => if i = 0 then f 1 else f 2
@@ -109,8 +133,24 @@ theorem contact (five : G.degree a = 5) (six : G.degree y = 6) (edge : G.Adj a y
       subst i
       obtain ⟨k,rfl⟩ := rim.covers e
       fin_cases k <;> simp }
-  exact ⟨s,rfl,rfl,edge,az,aw,rim.spoke 1,rim.spoke 5,rim.spoke 3,uj,
-    (step 2 3).mpr (by decide),(step 3 4).mpr (by decide),(step 4 5).mpr (by decide),vz,zw,wu⟩
+  refine ⟨s,rfl,rfl,⟨edge,az,aw,rim.spoke 1,rim.spoke 5,rim.spoke 3,uj,
+    (step 2 3).mpr (by decide),(step 3 4).mpr (by decide),
+    (step 4 5).mpr (by decide),vz,zw,wu⟩,?_,?_⟩
+  · have eq : p = ![s.l 0,y,s.r 0,s.z,s.w] := by
+      funext i
+      fin_cases i
+      exacts [p0,p1,p2,rfl,rfl]
+    rw [←eq]
+    exact h
+  have eq : f = ![f 0,s.l 0,s.l 1,s.last,s.r 1,s.r 0] := by
+    funext i
+    fin_cases i <;> rfl
+  exact eq ▸ rim
+
+theorem contact (five : G.degree a = 5) (six : G.degree y = 6) (edge : G.Adj a y) :
+    ∃ s : Strip G 1, s.c 0 = a ∧ s.c 1 = y ∧ s.Seat := by
+  obtain ⟨s,l,r,b,_⟩ := oriented_contact geo five six edge
+  exact ⟨s,l,r,b⟩
 
 end
 end FourColor.Augment.Local.Straight

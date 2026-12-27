@@ -164,6 +164,8 @@ now supplies the inputs to the matching problem.
   decide whether any sequence using one split of the palette can work.
 * [Four tips on reopening](#four-tips-on-reopening) gives all simultaneous
   switch choices when the quotient colouring is stationary.
+* [Five switches and a count](#five-switches-and-a-count) restores the
+  tips or finishes, and turns an imbalance into a short repair.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7457,6 +7459,96 @@ all 16 choices in the first row work, yet none fills the centres.
 The switches also move colours at other sites. The table controls only
 the four tips. To restore the centres the next split has to use the
 new connections in the resulting exterior.
+
+### Five switches and a count
+
+Keep the same five beside a six. Start with **any** colouring of the
+contracted map. Open both pairs. Either we can finish in at most five
+whole-component switches, or we can get back to the same smaller map
+in exactly five with the four contracted tips restored and the agreement
+at the other three sites reversed. The new colouring cannot be a
+permutation of the old one. This [alternative](../MettapediaFourColor/StraightAlternativeReading.lean)
+also works when the smaller colouring is stationary.
+
+**How to check it by hand.** Fill immediately if possible. Otherwise
+use the normal form above, with the rim read as `u j b k v z w`.
+In the following table `bz/13` asks whether a path of colours 1 and 3
+joins b to z. When the answer is no, swap those colours on the
+component of the **first** letter and fill A and Y as shown. When
+the answer is yes, take the indicated switch instead and go down
+one row. Always recompute connectivity in the new field.
+
+```text
+rim       path     no       A Y      yes       new rim
+0212012   bz/13    b/13     3 1      v/02      0210212
+0210212   zu/01    z/01     1 3      w/23      0210213
+0210213   vu/02    v/02     2 3      b/13      0230213
+0230213   wv/23    w/23     3 1      z/01      0230203
+0230203   bw/13    b/13     1 3      v/02      0232023
+```
+
+Why are the yes switches so specific? Two paths using disjoint
+colour pairs cannot link alternating points of a disk boundary.
+The five paths down the table separate, in order,
+
+* v from u in 02,
+* w from j and v in 23,
+* b from z and w in 13,
+* z from u and k in 01,
+* v from u in 02.
+
+Adjacent rim vertices belonging to the chosen pair move together.
+For example the first v switch takes k with it. The last v switch
+takes both k and z. On a no branch other sites may move too. On
+the second row, swapping through z can move b and k together, but
+neither can take colour 3. A still has colour 1 available. The other
+rows can be checked in the same way using just the two neighbour
+lists. The [disk construction](../MettapediaFourColor/StraightWindowDisk.lean)
+justifies the order, the [five moves](../MettapediaFourColor/StraightFiveMoves.lean)
+keep one actual field, and [refolding](../MettapediaFourColor/StraightRefold.lean)
+gives the new colouring. At first b agrees with z. At the end it
+agrees with w instead.
+
+**Why counting helps.** Fix the palette names and one exterior Kempe
+class. Count actual colourings with boundary `0212012` and those
+with boundary `0232023`. Among the former, every start with no
+completion in at most five switches must follow the yes column.
+No two such starts give the same result. [Undo](../MettapediaFourColor/StraightRewind.lean)
+the switches in reverse order, using the same roots and colour
+pairs. A switch preserves its own two-colour components. The same
+argument in the mirror image with 1 and 3 exchanged bounds failures
+in the other direction. Thus the surplus on either side is a lower
+bound on how many starts on that side can finish within five moves.
+
+This [count](../MettapediaFourColor/StraightBalance.lean) works in
+every family closed under exchanges. An [imbalance](../MettapediaFourColor/StraightBalanceGain.lean)
+supplies strict gain in the original problem. A [least counterexample](../MettapediaFourColor/StraightOppositeReadings.lean)
+would have a smaller colouring at each such contact and exact
+balance within every class. We have no general argument forcing an
+imbalance, or guaranteeing a finish when the counts agree.
+
+**Two checks of the limits.** Run
+`python3 -B tools/fourcolor/constructive/five_switches.py`.
+The [replay](../../../tools/fourcolor/constructive/five_switches.py)
+uses two rotations and two stationary starts. A stage may switch
+any union of components of one colour split.
+
+| Vertices | Fewest switches | Fewest stages | Table result | Paired counts |
+|---:|---:|---:|---|---:|
+| 17 | 3 | 3 | Fill on move five | 1 and 2 |
+| 21 | 3 | 2 | Reverse the reading | 7 and 1 |
+
+The counts use one representative per palette orbit in the opened
+class, omitting the two isolated centres. Each counted row uses three
+distinct colours, so the three names fix a unique representative.
+All palette permutations are available by switching entire pairs,
+and the two isolated vertices of the Lean representation contribute
+the same factor of sixteen on both sides. On the second example the
+returned colouring admits changes on the smaller map, yet no sequence
+there can fill by direct lifting. Reopen the pairs and three switches
+suffice again. These distances are program checks. The
+[Micromath replay](../../../tools/fourcolor/micromath/embedded/README.md#five-switches)
+checks the ten colour rules separately from the geometry.
 
 ### When can all the useful choices coexist?
 

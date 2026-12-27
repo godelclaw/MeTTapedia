@@ -4150,3 +4150,23 @@ instructions, 481,657 bytes or 329,585 with Zstandard. Median replay
 over five runs took 3.20 ms. Lean handles actual connectivity,
 arbitrary sequences, projection and the converse. The stream
 measures the obstruction for the three palette splits.
+
+### Five switches
+
+Run `python3 -B five_switches.py MICROMATH CURRICULUM DK OUTPUT` here.
+The [ten laws](five_switches.py) check both branches of each row of
+the [five-switch table](../../../../lean/fourcolor-classical/compositional/README.md#five-switches-and-a-count).
+Seven flags select the rim sites in the switched component. The
+selected set must contain the root, avoid the specified separated
+sites, stay inside the pair and agree along rim edges in the pair.
+Each exit allows its stated centre colours. Each continuation gives
+its stated next rim. The remaining three input bits are unused.
+
+Readback checks every serialized premise on all 1,024 assignments,
+checks that each row has a permitted switch and finds a counterexample
+to every rule when the separation conditions are dropped. Both
+checkers accept the joined stream. The last weakened continuation
+is the negative checker control. The proof uses 24,941 instructions
+and 230,308 bytes, or 105,055 bytes with Zstandard. Median replay
+over five runs took 1.85 ms. Planar separation, actual component
+switches, reversal and counting are proved in Lean.

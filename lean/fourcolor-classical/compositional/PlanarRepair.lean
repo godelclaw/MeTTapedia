@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightOppositeReadings
 import MettapediaFourColor.StraightTipControl
 import MettapediaFourColor.StraightAllContacts
 import MettapediaFourColor.StraightUnfold
@@ -3814,6 +3815,26 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
 
 run_cmd do
+  checkRepairRoots "Five switches restore or reverse the boundary"
+    [``Straight.Window.pivot_step, ``Straight.Window.crossed_obstruction,
+     ``Straight.Window.finish_crossed, ``Straight.Window.pivot_back, ``Straight.Window.pivot_iff,
+     ``Straight.Window.pivot_repair, ``Straight.Window.Disk.reverse,
+     ``Straight.Window.apart_of_back, ``Straight.Window.Names.match_diff,
+     ``Straight.Window.separated_switch, ``Straight.Window.second, ``Straight.Window.third,
+     ``Straight.Window.fourth, ``Straight.Window.fifth, ``Straight.Window.Travel.route,
+     ``Straight.Window.Short.mirror_iff, ``Straight.Window.five_moves, ``Straight.Window.rewind_pass,
+     ``Straight.Window.reading, ``Straight.Window.short_bound, ``Straight.Window.one_side,
+     ``Straight.Window.balance, ``Straight.Window.imbalance, ``Straight.oriented_contact,
+     ``Straight.Strip.outside, ``Straight.Strip.Facing.outer, ``Straight.Strip.Facing.sector,
+     ``Straight.Strip.Facing.account, ``Straight.Strip.Facing.distinct, ``Straight.joined_centres,
+     ``Straight.facing_disk, ``Straight.window_disk, ``Straight.Strip.pair_restore,
+     ``Straight.Strip.refold, ``Straight.Window.change_side, ``Straight.Strip.finish,
+     ``Straight.Strip.repair_or_return, ``Straight.of_finish, ``Straight.balance_of_failure,
+     ``Straight.window_supply, ``Straight.imbalance_gain]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
+
+run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
     [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
      ``Port.Ring.Critical.agree, ``Port.Ring.fill, ``Port.Ring.palette, ``Port.Ring.restore,
@@ -4169,6 +4190,11 @@ run_cmd do
       ``Straight.Strip.control, ``Straight.Strip.opening_count, ``Straight.Strip.surface_count,
       ``Straight.Strip.unlock, ``Straight.Strip.lists, ``Straight.Rigid.budget, ``Straight.Rigid.root_count,
       ``Straight.Window.compatible, ``Straight.Window.prescribed, ``Straight.Window.schedule])] ++
+    [(``Straight.opposite_readings,base ++ [``Straight.oriented_contact, ``Straight.Strip.repair_or_return,
+      ``Straight.Window.balance, ``Straight.Window.short_bound, ``Straight.Window.rewind_pass,
+      ``Straight.Window.five_moves, ``Straight.Window.apart_of_back, ``Straight.Window.third,
+      ``Straight.Window.fourth, ``Straight.Window.fifth, ``Straight.Strip.refold,
+      ``Straight.Strip.Facing.distinct])] ++
     [(``Port.Wheel.mobile_entry,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
       ``Port.Dual.PlanarCuts.Bridge.pin, ``Port.Dual.Cycle.Native.backwards,
       ``Port.Dual.Cycle.mobile_of_pin, ``Port.Dual.Cycle.four_of_pair,

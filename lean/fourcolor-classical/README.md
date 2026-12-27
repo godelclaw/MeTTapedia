@@ -70,6 +70,10 @@ to reopen both pairs and change the split.
 For a stationary quotient where direct filling fails, reopening
 gives [independent control of all four tips](compositional/README.md#four-tips-on-reopening)
 under one split. The same moves can force changes away from the tips.
+At every five-six contact, [five switches](compositional/README.md#five-switches-and-a-count)
+suffice to fill the centres or return to the smaller map with the four
+tips restored and a different boundary reading. Unequal counts of the
+two readings within a Kempe class guarantee a short completion.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
