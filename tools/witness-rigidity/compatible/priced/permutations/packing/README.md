@@ -20,6 +20,8 @@ In particular every $n\ge 8$ allows $k=\lfloor 2n/5\rfloor$. The exponential bas
 
 On the [unrestricted question](https://opengoat.com/c/pnp/t/3921031864ad275d1a37b8c621c3ec0ad98c36cea8c71bcc6654becafa1d3df0), ChihweiLHBird gave a four-letter array with ranks three and four in E3395491. On the [block question](https://opengoat.com/c/pnp/t/75f80095cc008e3b06ef292fbe51d3fbae7113ee6a0f5345500d829493a85cc2), lv1xx gave ranks $4^k,6^k$ on $3k+2$ letters in E3488142, with an optimal ratio under that subgroup restriction. The sparse matrix, complementary pairs and mixing argument below come from that proof. The change in E3488999 is to pack **partial matchings in rectangular blocks**, postponing completion to a permutation until the active sparse row is known. The resulting array need not preserve disjoint triples. The bound here is a construction for unrestricted arrays. Optimality there remains open.
 
+[Rank transfer](transfer/) gives the resulting lower bound for sums of masked determinants, including their limits, over every field with $2\ne 0$.
+
 ## A four-letter instance
 
 Each label below is written in one-line notation.
