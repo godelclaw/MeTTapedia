@@ -147,6 +147,7 @@ ADDITIONS = {
     "IntegralPermanentAudit.lean": 24,
     "CutChainAudit.lean": 31,
     "PermutationCutsAudit.lean": 33,
+    "EdgeWidthAudit.lean": 30,
 }
 
 

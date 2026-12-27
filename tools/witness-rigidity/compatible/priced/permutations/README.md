@@ -23,6 +23,8 @@ These are exact computational results. The exclusions use exhaustive finite enum
 
 [Rank addition along chains](chains/) bounds the product count by a sum of cut ranks when intervening blocks exclude products.
 
+[Transition bounds](edges/) give a lower bound on the number of edges at each state of a vertex-minimal algebraic branching program with permutation support.
+
 ## The orbit table
 
 Number rows and columns from zero. Give a minus sign at $(i,j)$ weight $2^{4i+j}$. Use the least sum in the orbit, in hexadecimal. The group consists of row and column permutations, transpose and **global** negation. A common odd postcomposition of all labels realizes global negation by renaming variables. The table covers all 21,504 sign matrices of absolute determinant eight.
