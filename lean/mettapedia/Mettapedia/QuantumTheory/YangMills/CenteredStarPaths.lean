@@ -3,11 +3,11 @@ import Mettapedia.QuantumTheory.YangMills.CenteredExterior
 /-!
 # Ordered paths through a single centered vertex
 
-A link field supported on the edges of a star has eight outward
-values, with no commutation hypothesis. For crossings from that
-center, a translated straight segment can return to the center
-only on the opposite axis. Its first passage cancels the value
-of the outgoing connector in group order.
+Changes to the eight outward links act by a single left factor
+on each ordered path from the center, at arbitrary background.
+A translated straight segment can return to the center only on
+the opposite axis. Its first passage cancels the entire connector
+in group order.
 -/
 
 set_option autoImplicit false
@@ -107,64 +107,37 @@ private lemma prefix_zero {p : Choice} (hp : p ∈ paths k)
 
 variable {U : Field (Box (dilate k n)) E} {p : Choice}
 
-theorem connector_head (h : Agree {0} U 1) (hp : p ∈ paths k)
+variable {W : Field (Box (dilate k n)) E}
+
+theorem connector_tail (h : Agree {0} U W) (hp : p ∈ paths k)
     {a : Letter} {w : Word} (he : connector p = a :: w) :
-    run (unit (dilate k n)) U 0 (connector p) =
-      CenteredWords.read (unit (dilate k n)) U 0 a := by
-  rw [he,run, h.run_eq _ _ ?_, run_one,mul_one]
+    run (unit _) U (0 + delta (unit _) a) w =
+      run (unit _) W (0 + delta (unit _) a) w := by
+  apply h.run_eq
   intro l r hw
   change _ ≠ 0
   simpa only [lengthVec,List.map_cons,List.sum_cons,zero_add] using
     prefix_zero (n := n) hp (u := a::l) (v := r) (by rw [he,hw]; rfl) (by simp)
 
+theorem connector_head (h : Agree {0} U 1) (hp : p ∈ paths k)
+    {a : Letter} {w : Word} (he : connector p = a :: w) :
+    run (unit _) U 0 (connector p) = CenteredWords.read (unit _) U 0 a := by
+  rw [he,run,connector_tail h hp he,run_one,mul_one]
+
 omit [∀ i, NeZero (n i)] in
-private theorem straight_miss {U : Field (Box n) E} (h : Agree {0} U 1)
+private theorem straight_miss {U W : Field (Box n) E} (h : Agree {0} U W)
     (x : Box n) (a : Letter) (d : ℕ)
     (hx : ∀ j ≤ d, x + j • delta (unit n) a ≠ 0) :
-    run (unit n) U x (List.replicate d a) = 1 := by
+    run (unit n) U x (List.replicate d a) =
+      run (unit n) W x (List.replicate d a) := by
   induction d generalizing x with
   | zero => rfl
   | succ d ih =>
     have hh (j : ℕ) (hj : j ≤ d) : x + delta (unit n) a + j • delta (unit n) a ≠ 0 := by
       simpa only [add_smul,one_smul,add_comm (_ • _),← add_assoc] using
         hx (j+1) (by omega)
-    rw [List.replicate_succ,run,ih _ hh,h.read_eq x a
+    rw [List.replicate_succ,run,run,ih _ hh,h.read_eq x a
       (by simpa using hx 0 (by omega)) (by simpa using hh 0 (by omega))]
-    simp [CenteredWords.read]
-
-omit [∀ i, NeZero (n i)] in
-private theorem straight_hit {U : Field (Box n) E} (h : Agree {0} U 1)
-    (x : Box n) (a : Letter) (d l : ℕ) (hl : l < d)
-    (hx : ∀ j ≤ d, x + j • delta (unit n) a = 0 ↔ j = l) :
-    run (unit n) U x (List.replicate d a) =
-      (if l = 0 then 1 else (CenteredWords.read (unit n) U 0 (back a))⁻¹) *
-        CenteredWords.read (unit n) U 0 a := by
-  induction d generalizing x l with
-  | zero => omega
-  | succ d ih =>
-    have hh (j : ℕ) (hj : j ≤ d) : x + delta (unit n) a + j • delta (unit n) a = 0 ↔ j+1 = l := by
-      simpa only [add_smul,one_smul,add_comm (_ • _),← add_assoc] using
-        hx (j+1) (by omega)
-    rw [List.replicate_succ,run]
-    cases l with
-    | zero =>
-      rw [straight_miss h _ _ d (fun j hj => mt (hh j hj).mp (by omega))]
-      have hz : x = 0 := by simpa using (hx 0 (by omega)).mpr rfl
-      simp [hz]
-    | succ l =>
-      have hn : x ≠ 0 := by simpa using (hx 0 (by omega))
-      rw [ih _ l (by omega) (by simpa using hh), ite_eq_right (by omega : l+1 ≠ 0)]
-      by_cases hl' : l = 0
-      · subst l
-        have h0 : x + delta (unit n) a = 0 := by simpa using (hh 0 (by omega)).mpr rfl
-        have hb : (CenteredWords.read (unit n) U 0 (back a))⁻¹ =
-            CenteredWords.read (unit n) U x a := by
-          conv => lhs; rw [← h0]
-          rcases a with ⟨i,_|_⟩ <;> simp [CenteredWords.read,delta,back,← sub_eq_add_neg]
-        rw [ite_eq_left rfl,one_mul,hb]
-      · have hy : x + delta (unit n) a ≠ 0 := by simpa [hl'] using hh 0 (by omega)
-        rw [ite_eq_right hl',h.read_eq x a hn hy]
-        simp [CenteredWords.read]
 
 variable (hn : ∀ i, 2 ≤ n i)
 include hn
@@ -199,9 +172,10 @@ private theorem at_zero (u : Word) (hu : lengthVec basis u ∈ tile k) (a : Lett
     rw [he,hm,sub_self,Int.cast_zero,Pi.zero_apply]
 
 omit [∀ i, NeZero (n i)] in
-private theorem other_connector (h : Agree {0} U 1) (hp : p ∈ paths k) (a : Letter) :
-    run (unit (dilate k n)) U (vector (unit (dilate k n)) k a) (connector p) = 1 := by
-  rw [h.run_eq _ _ ?_,run_one]
+private theorem other_connector (h : Agree {0} U W) (hp : p ∈ paths k) (a : Letter) :
+    run (unit (dilate k n)) U (vector (unit (dilate k n)) k a) (connector p) =
+      run (unit _) W (vector (unit _) k a) (connector p) := by
+  apply h.run_eq
   intro u v he
   change _ ≠ 0
   rw [add_comm]
@@ -218,22 +192,10 @@ private theorem return_iff (hp : p ∈ paths k) (a : Letter) {j : ℕ} (hj : j �
   rw [at_zero hn _ (by rw [displacement]; exact (mem_product.mp hp).1) a hj,displacement]
 
 omit [∀ i, NeZero (n i)] in
-private theorem cross_hit (h : Agree {0} U 1) (hp : p ∈ paths k) (a : Letter)
-    {l : ℕ} (hl : l ≤ k) (he : p.1 = step a.1 (-sign a * l)) :
-    run (unit (dilate k n)) U (lengthVec (unit (dilate k n)) (connector p)) (cross k a) =
-      (if l = 0 then 1 else (CenteredWords.read (unit (dilate k n)) U 0 (back a))⁻¹) *
-        CenteredWords.read (unit (dilate k n)) U 0 a := by
-  apply straight_hit h _ _ _ l (by omega)
-  intro j hj
-  rw [return_iff hn hp a hj,he]
-  refine ⟨fun h => ?_,fun h => by rw [h]⟩
-  have := congrFun h a.1
-  rcases sign_cases a with hs|hs <;> simp [step,hs] at this <;> omega
-
-omit [∀ i, NeZero (n i)] in
-private theorem cross_miss (h : Agree {0} U 1) (hp : p ∈ paths k) (a : Letter)
+private theorem cross_miss (h : Agree {0} U W) (hp : p ∈ paths k) (a : Letter)
     (hz : p.1 ≠ 0) (hr : p ∉ reversals k a.1 (-sign a)) :
-    run (unit (dilate k n)) U (lengthVec (unit (dilate k n)) (connector p)) (cross k a) = 1 := by
+    run (unit (dilate k n)) U (lengthVec (unit (dilate k n)) (connector p)) (cross k a) =
+      run (unit _) W (lengthVec (unit _) (connector p)) (cross k a) := by
   apply straight_miss h
   intro j hj
   rw [ne_eq,return_iff hn hp a hj]
@@ -273,6 +235,96 @@ theorem slot_injective : Function.Injective slot := by
   rintro ⟨i,_|_⟩ ⟨j,_|_⟩ h <;> have hh := congrArg Fin.val h <;>
     simp [slot] at hh ⊢ <;> omega
 
+
+omit hn [∀ i, NeZero (n i)] in
+private lemma axial_word (a : Letter) (l : ℕ)
+    (he : p.1 = step a.1 (-sign a * l)) :
+    connector p = List.replicate l (back a) := by
+  have ha (d : Letter) (hd : d ∈ connector p) : d = back a := by
+    obtain ⟨i,_,hi⟩ := List.mem_flatMap.mp hd
+    rw [he] at hi
+    have hu := List.mem_replicate.mp hi
+    by_cases h : i = a.1
+    · subst i
+      rw [hu.2]
+      rcases a with ⟨i,_|_⟩ <;> simp [step,sign,WilsonPathDispersion.back] at hu ⊢
+      omega
+    · simp [step,h] at hu
+  have hr : connector p = List.replicate (connector p).length (back a) :=
+    List.eq_replicate_iff.mpr ⟨rfl,ha⟩
+  have ht := displacement p
+  rw [hr,he,lengthVec,List.map_replicate,List.sum_replicate,← back_step] at ht
+  have hh := congrFun ht a.1
+  rcases sign_cases a with h|h <;> simp [step,h] at hh <;> exact hr.trans (by congr 1)
+
+omit hn [∀ i, NeZero (n i)] in
+private lemma straight_join {X : Type*} [AddCommGroup X] (e : Axis → X) (F : Field X E)
+    (x : X) (a : Letter) (l r : ℕ) :
+    run e F x (List.replicate (l+r) a) =
+      run e F x (List.replicate l a) * run e F (x + l • delta e a) (List.replicate r a) := by
+  induction l generalizing x with
+  | zero => simp [run]
+  | succ l ih =>
+    rw [Nat.succ_add,List.replicate_succ,run,ih,List.replicate_succ,run,
+      add_smul,one_smul,add_comm (_ • _),← add_assoc,mul_assoc]
+
+omit hn [∀ i, NeZero (n i)] in
+private lemma cancel_axial {X : Type*} [AddCommGroup X] (e : Axis → X) (F : Field X E)
+    (a : Letter) {l : ℕ} (hl : l ≤ k) (he : p.1 = step a.1 (-sign a * l)) :
+    run e F 0 (connector p) * run e F (lengthVec e (connector p)) (cross k a) =
+      CenteredWords.read e F 0 a *
+        run e F (0 + delta e a) (List.replicate (2*k-l) a) := by
+  let z := lengthVec e (connector p)
+  have hz : z + l • delta e a = 0 := by
+    have hh : delta e (back a) = -delta e a := by
+      rcases a with ⟨i,_|_⟩ <;> simp [delta,WilsonPathDispersion.back]
+    simp [z,axial_word a l he,lengthVec,hh]
+  have hs : run e F 0 (connector p) = (run e F z (List.replicate l a))⁻¹ := by
+    simpa only [hz,axial_word a l he] using straight_back e F a z l
+  change _ * run e F z _ = _
+  rw [hs,cross,show 2*k+1 = l + (2*k-l+1) by omega,straight_join,hz,
+    inv_mul_cancel_left,List.replicate_succ,run]
+
+omit [∀ i, NeZero (n i)] in
+private theorem after_axial (h : Agree {0} U W) (a : Letter) {l : ℕ} :
+    run (unit _) U (0 + delta (unit _) a) (List.replicate (2*k-l) a) =
+      run (unit _) W (0 + delta (unit _) a) (List.replicate (2*k-l) a) := by
+  apply straight_miss h
+  intro j hj hh
+  have hh' : lengthVec (unit (dilate k n)) [] + (j+1) • delta (unit _) a = 0 := by
+    simpa [lengthVec,add_smul,add_comm] using hh
+  have he := (at_zero hn [] (k := k) (mem_tile.mpr (by simp [lengthVec]))
+    a (by omega : j+1 ≤ 2*k+1)).mp hh'
+  have hu := congrFun he a.1
+  rcases sign_cases a with hs|hs <;> simp [lengthVec,step,hs] at hu <;> omega
+
+/-- At fixed exterior, each path depends on the incident links
+through one outward head multiplied by an unchanged suffix. -/
+theorem relative_path (h : Agree {0} U W) (hp : p ∈ paths k) (a : Letter) :
+    let out := fun b => CenteredWords.read (unit _) U 0 b *
+      (CenteredWords.read (unit _) W 0 b)⁻¹
+    let y := path (unit _) k U 0 a p * (path (unit _) k W 0 a p)⁻¹
+    if p.1 = 0 ∨ p ∈ reversals k a.1 (-sign a) then y = out a
+    else ∃ b, p ∈ hitting k (direction (slot b)) ∧ y = out b := by
+  simp only [path,zero_add,other_connector hn h hp]
+  split
+  next hh =>
+    obtain ⟨l,hl,he⟩ : ∃ l : ℕ, l ≤ k ∧ p.1 = step a.1 (-sign a * l) := by
+      rcases hh with hz|hr
+      · exact ⟨0,Nat.zero_le k,by rw [hz]; funext i; simp [step]⟩
+      obtain ⟨l,hl,hr'⟩ := mem_image.mp (mem_product.mp hr).1
+      obtain ⟨hl1,hl2⟩ := mem_Icc.mp hl
+      exact ⟨l.toNat,by omega,by rw [Int.toNat_of_nonneg (by omega : 0 ≤ l)]; exact hr'.symm⟩
+    rw [cancel_axial _ U a hl he,cancel_axial _ W a hl he,after_axial hn h a]
+    group
+  next hh =>
+    obtain ⟨hz,hr⟩ := not_or.mp hh
+    obtain ⟨b,w,he,hd⟩ := departure hp hz
+    refine ⟨b,hd,?_⟩
+    rw [cross_miss hn h hp a hz hr,he,run,connector_tail h hp he]
+    simp only [run]
+    group
+
 /-- An empty translate or an axial return gives just the requested
 outward value. On every other path only the initial departure remains. -/
 theorem ordered_path (h : Agree {0} U 1) (hp : p ∈ paths k) (a : Letter) :
@@ -280,32 +332,7 @@ theorem ordered_path (h : Agree {0} U 1) (hp : p ∈ paths k) (a : Letter) :
     let y := path (unit (dilate k n)) k U 0 a p
     if p.1 = 0 ∨ p ∈ reversals k a.1 (-sign a) then y = out a
     else ∃ b, p ∈ hitting k (direction (slot b)) ∧ y = out b := by
-  simp only [path,zero_add,other_connector hn h hp,inv_one,mul_one]
-  by_cases hz : p.1 = 0
-  · have hc : connector p = [] := by
-      by_contra hh
-      exact prefix_ne (p := p) (u := connector p) (v := []) (by simp) hh
-        ((displacement p).trans hz)
-    have hh := cross_hit hn h hp a (Nat.zero_le k) (by rw [hz]; funext i; simp [step])
-    rw [hh]
-    simp [hc,hz,run]
-  obtain ⟨b,w,he,hd⟩ := departure hp hz
-  rw [connector_head h hp he]
-  by_cases hr : p ∈ reversals k a.1 (-sign a)
-  · have hs : -sign a = 1 ∨ -sign a = -1 := by rcases sign_cases a with h|h <;> simp [h]
-    have he' : b = back a := by
-      apply slot_injective
-      refine unique_departure hd ?_
-      rw [slot_eq, ← back_step]
-      exact reversal_departure k a.1 hs hr
-    obtain ⟨l,hl,hr'⟩ := mem_image.mp (mem_product.mp hr).1
-    obtain ⟨hl1,hl2⟩ := mem_Icc.mp hl
-    have hh := cross_hit hn h hp a (show l.toNat ≤ k by omega)
-      (by rw [Int.toNat_of_nonneg (by omega : 0 ≤ l)]; exact hr'.symm)
-    rw [hh,ite_eq_right (by omega : l.toNat ≠ 0), he',mul_inv_cancel_left]
-    simp [hr]
-  · rw [cross_miss hn h hp a hz hr, mul_one, ite_eq_right (not_or.mpr ⟨hz,hr⟩)]
-    exact ⟨b,hd,rfl⟩
+  simpa [path,run_one,CenteredWords.read] using relative_path hn h hp a
 
 omit hn [∀ i, NeZero (n i)] in
 theorem slot_bijective : Function.Bijective slot :=
