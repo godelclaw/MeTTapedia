@@ -4526,6 +4526,69 @@ are allowed. This does not give a two-switch bound for Kempe moves.
 The [examples and Boolean proofs](../../../tools/fourcolor/micromath/embedded/README.md#recognizing-the-opposite-faces)
 separate the roles of the two geometric tests.
 
+### When large faces need their own colours
+
+Keep the disconnected jump graph test. Mark the component containing
+an odd face. Now **up to two unmarked faces of any length at least
+eight are allowed**, even if they share an edge. More generally the
+number can be arbitrary if distinct large unmarked faces are never
+adjacent or joined by a path of length three in the unmarked graph.
+In particular distance at least four suffices.
+
+Here is a hand argument. The remaining graph has no triangles.
+It also has no squares. A dual four-cycle cuts off two adjacent
+vertices in the cubic graph, by cyclic five-edge connectivity and
+the cubic degree count. Their common edge gives a diagonal, which
+would create a triangle. All remaining vertices except the large
+ones have degree at most three.
+
+1. Pin a colour at each large vertex. With at most two pins, give
+   adjacent pins different colours and otherwise use one colour.
+   Two adjacent pins have no common neighbour. Thus each unpinned
+   vertex sees at most one pin colour. With many separated pins
+   one common colour works.
+2. Remove the pins and delete the colour seen at each neighbour.
+   Each list has at least two colours and at least as many colours
+   as remaining neighbours. Ignoring the lists, Brooks' theorem
+   gives an ordinary three-colouring.
+3. Suppose some smallest set T cannot use its lists. Every vertex
+   in T has exactly as many neighbours in T as names on its list.
+   Otherwise colour the others first. Choose a smallest nonempty
+   piece C of T with only one allowed attachment vertex b outside C.
+   Start, for instance, with all but one vertex.
+4. Lists agree throughout C. If x in C can use a colour unavailable
+   at its neighbour y in C, give x that colour. A new minimal failure
+   would exclude y, which lost a neighbour without losing a name.
+   It is closed under adjacency apart from x, by tightness.
+   It also touches x, since otherwise it was already a smaller
+   failure. The side away from b would cut off a smaller nonempty
+   piece inside C attached only at x. This is impossible.
+   The same minimality makes C connected.
+5. A common list of three suffices. Colour C together with b using
+   the ordinary three-colouring. Permute the names throughout the
+   piece to match the colour at b in a colouring of T minus C.
+   For a common list of two, every vertex of C has degree two
+   in T. There must be three consecutive vertices inside C,
+   since a shorter piece would need a triangle through b.
+   Their identical lists mean each is next to a pin of the same
+   colour. The three pins are distinct, since a repeated pin
+   gives a triangle or square.
+
+The last step excludes failure for two pins. It also excludes it
+for the separated case, since two consecutive vertices give a
+length-three path between pins. More generally
+[`EndPiece.fill_pins`](../MettapediaFourColor/LocalPortEndSmall.lean)
+only needs a proper assignment with no conflicting readings at
+a low vertex and no monochromatic triple in that arrangement.
+[`gain_two` and `necessary`](../MettapediaFourColor/LocalPortEndGain.lean)
+use the actual rotation. If strict gain fails, either the jump
+graph is connected or at least three even faces of length at
+least eight are unreachable from every odd face.
+
+The [replays](../../../tools/fourcolor/micromath/embedded/README.md#joining-an-end-piece)
+check four actual repairs. They illustrate the argument and are
+not needed by the Lean proof.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

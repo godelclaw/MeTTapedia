@@ -47,6 +47,7 @@ import MettapediaFourColor.LocalPortJunctionSupply
 import MettapediaFourColor.LocalPortOddGain
 import MettapediaFourColor.LocalPortMeshPlay
 import MettapediaFourColor.LocalPortOppositeGain
+import MettapediaFourColor.LocalPortEndGain
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1433,6 +1434,55 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.gain,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.obstruction,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.seven]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Colouring beyond the subcubic limit by end pieces"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.smaller,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.closed,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.deleting,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.avoids,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.touches,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.select,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.no_separation,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.contained,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.same,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.align,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.cannot_align,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.extract,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.consecutive,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.constant_palette,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.forced_run,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.mem_low,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.option_iff,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.option_size,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.room,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.compatible,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.nearby,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.read_equal,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.three_pins,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.without_pins,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.obstruction,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.fill_pins,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.mem_pins,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.many,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.two_pins,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.pair_colour,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.side,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.diagonal,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.no_short,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.small_elsewhere,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.arbitrary,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.up_to_two,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.separated,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.mem_missed,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.gain_two,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.necessary]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

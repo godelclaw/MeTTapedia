@@ -3267,6 +3267,28 @@ Smoothing the ends of one transversal of the mesh gives a sphere
 with one **unmarked** octagon. It exceeds the degree limit of
 the subcubic argument. The dodecahedron has a connected jump graph.
 
+## Joining an end piece
+
+Run `phase_end_piece_laws.py` with the four arguments of
+`phase_layer_bend.py`. The first four pairs of bits encode two
+names a,b for the shared vertex and two interior colours x,y.
+Transposing a and b sends a to b, keeps x different from b
+when x differs from a, and preserves every internal inequality.
+Skipping the transposition at x breaks the join on 192 of 1,024
+assignments. Two further checks cover common readings and a choice
+which preserves the next list. The linked proof took 79,020
+instructions, 750,776 raw bytes, 529,309 Zstandard bytes and
+a median of 4.87 ms over five checks.
+
+Run `python3 -B phase_end_piece.py` to colour the 142-vertex sphere
+with a remaining octagon, two 212-vertex spheres with two octagons
+at distances one and three, and a 354-vertex sphere with three at
+distances five, five and ten. One choice creates room for greedy
+completion in these examples. The replay verifies every edge.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-large-faces-need-their-own-colours)
+handles the general selection of an end piece and the required
+geometry, including the case of adjacent large faces.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
