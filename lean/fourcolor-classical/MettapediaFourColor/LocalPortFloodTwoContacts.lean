@@ -39,6 +39,7 @@ theorem pair_colour {p : Face D} (five : ShortFaces.size D.toRotationSystem p = 
     (i j : Face D) (high : ∀ a, 7 ≤ ShortFaces.size D.toRotationSystem a → a = i ∨ a = j) :
     TaitColorable G := by
   apply distant_five D sph g six _ five ((no_large_iff D sph g six).mp far)
+  left
   apply (loose_of_pair i j _).uncrowded
   intro a m
   exact high a (m.trans (dual_degree D sph (unique_edges D sph g six.1) a).le)
@@ -47,13 +48,13 @@ include g six in
 theorem loose_contact {e : G.Dart} (five : ShortFaces.size D.toRotationSystem (left D e) = 5)
     (touch : ShortFaces.across D.toRotationSystem e = 5)
     (loose : Loose (dual D sph)) (far : ¬NearLarge D sph (left D e) 3) : TaitColorable G :=
-  distant_touch D sph g six loose.uncrowded five
+  distant_touch D sph g six (.inl loose.uncrowded) five
     ((no_large_iff D sph g six).mp far) (e := e) rfl touch
 
 include g six in
 theorem large_contacts {r : V → F2} {U : Finset V} (state : Narrow G r U)
     (no : ¬∃ q, Better G r q) : CrowdedHigh (dual D sph) ∨ CrownsClose D sph :=
-  or_iff_not_imp_left.mpr fun h => close_crowns D sph g six h state no
+  or_iff_not_imp_left.mpr fun h => close_crowns D sph g six (.inl h) state no
 
 def CrowdedRemaining : Prop :=
   ∀ {W : Type} [Fintype W] [DecidableEq W] (H : SimpleGraph W) [DecidableRel H.Adj]

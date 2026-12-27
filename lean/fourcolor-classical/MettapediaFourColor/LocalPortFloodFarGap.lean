@@ -30,7 +30,7 @@ variable [Finite W] [H.LocallyFinite] {R : Data H}
 
 local notation "ring" => shell.z geo d deg s order
 
-theorem distant_gap (surf : Surface H) (space : ¬CrowdedHigh H) (small : SmallBall H 3 d.fst)
+theorem distant_gap (surf : Surface H) (space : Startable H) (small : SmallBall H 3 d.fst)
     (divide : Divides (Wheel.puncture H d.fst) ring) :
     ∃ full : H.Coloring Color, ∃ p q,
       Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, shell.Entry pick (p ∘ ring) c) ∧

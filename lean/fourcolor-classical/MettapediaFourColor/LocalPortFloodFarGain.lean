@@ -34,7 +34,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (space : ¬CrowdedHigh (dual D sph))
+variable (space : Startable (dual D sph))
 
 include g six space in
 theorem distant_isolated_gain {p : Face D}

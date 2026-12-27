@@ -34,7 +34,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (space : ¬CrowdedHigh (dual D sph))
+variable (space : Startable (dual D sph))
 
 def CrownsClose : Prop :=
   ∀ p : Face D, ShortFaces.size D.toRotationSystem p = 5 →

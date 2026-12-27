@@ -6170,6 +6170,45 @@ so it is never needed to connect two other sites.
 and [their colouring consequences](../MettapediaFourColor/LocalPortFloodTwoContacts.lean)
 use no additional colouring tables.
 
+### Keeping the colouring outside one wheel
+
+[The residual problem](../MettapediaFourColor/LocalPortFloodNearGain.lean)
+already supplies a field with one gap at any chosen edge. This
+removes the restriction on clusters of large faces in the preceding
+argument. Pick an edge incident with the hub. Integrating its field
+gives [one proper colouring](../MettapediaFourColor/LocalPortFloodWheelFields.lean)
+outside the wheel, with no agreement assumed at the anchors.
+
+Suppose the exterior cannot be coloured with all the anchors alike.
+Peel ordinary vertices whenever the four-neighbour restoration rule
+allows. Failure persists after each removal. On the surviving set
+some anchor must touch an ordinary survivor. Otherwise keep the
+integrated colouring on the ordinary survivors and give every anchor
+the same arbitrary colour. This works since the anchors are
+independent.
+
+For tracing the frontier only, also mark each ordinary survivor with
+two or more lost neighbours. None of these extra marks can touch
+the rim if every face within three steps of the hub has size at
+most six. Such a neighbour would have at most four survivors next
+to it and could still be peeled. Thus the
+[walk along the rim](../MettapediaFourColor/LocalPortFloodTrusted.lean)
+still reaches a real anchor at each step. The same ordering argument
+rules out the exposed anchor. The remote marks never have to agree
+on a colour.
+
+It follows that in any unresolved case **every pentagon** satisfies
+at least one of the following conditions.
+
+* A face of size at least seven lies within three dual steps.
+* All five neighbours are hexagons and each has a face of size at
+  least seven within three dual steps.
+
+In particular four steps suffice from any pentagon. For touching
+pentagons three suffice. The equivalence `near_iff` keeps the
+single-gap hypotheses throughout. Finding a gain in the remaining
+geometry is open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

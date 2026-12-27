@@ -46,7 +46,7 @@ theorem crowns_iff : ResidualGain ↔ CrownsRemaining := by
   apply no
   refine rest H data sphere internal count geom all ?_ r U state
   by_cases thin : Thin (dual data sphere)
-  · exact .inr (close_crowns data sphere geom internal thin.uncrowded state.narrow no)
+  · exact .inr (close_crowns data sphere geom internal (.inl thin.uncrowded) state.narrow no)
   exact .inl (dense_iff.mpr thin)
 
 end Flood

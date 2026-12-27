@@ -32,7 +32,7 @@ local notation "ray" => fun i : Index 0 => petal R d (-i)
 
 open PhysicalKempeBoundary
 
-theorem distant_seam (surf : Surface H) (space : ¬CrowdedHigh H) (near : SmallBall H 3 d.fst)
+theorem distant_seam (surf : Surface H) (space : Startable H) (near : SmallBall H 3 d.fst)
     (pl : Divides (Wheel.puncture H d.fst) rim) (x : Fin 10)
     (even : EvenSite x) (small : H.degree (rim x) ≤ 5) :
     ∃ full : H.Coloring Color, ∃ p q,

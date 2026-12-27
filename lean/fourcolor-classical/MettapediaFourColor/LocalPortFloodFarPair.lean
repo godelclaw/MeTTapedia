@@ -34,7 +34,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
   (six : CubicDualInternallySixConnected G)
 
 
-variable (space : ¬CrowdedHigh (dual D sph))
+variable (space : Startable (dual D sph))
 
 include g six space in
 theorem distant_pair {p : Face D} (small : SmallBall (dual D sph) 3 p) (h : Isolated (dual D sph) p)

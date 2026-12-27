@@ -1,7 +1,7 @@
-import MettapediaFourColor.LocalPortFloodFortClose
+import MettapediaFourColor.LocalPortFloodWheelFields
 
 /-!
-# A sparse arrangement of large faces allows any distant chain repair
+# A wheel can start from a sparse exterior or a supplied opening
 -/
 namespace FourColor.Augment.Local.Port.Height
 open SimpleGraph Mettapedia.GraphTheory.FourColor
@@ -41,10 +41,15 @@ theorem rim_small (small : SmallBall H 3 d.fst) (i) : SmallBall H 1 (ring i) := 
   obtain ⟨_,v,e,f⟩ := L.outermost geo d deg s ord i
   exact small.edge (.inr e) f
 
-theorem clear_rim [Fintype W] (space : ¬CrowdedHigh H) (small : SmallBall H 3 d.fst)
+theorem clear_rim [Fintype W] (space : Startable H) (small : SmallBall H 3 d.fst)
     (marks : Fin k → Prop) :
-    Access H (Support hole ring marks) (Ports hole) := by
-  refine .inr ⟨sides geo,square geo,broad_wheel (twice geo) d,?_⟩
+    Supply H (Support hole ring marks) (Ports hole) ring := by
+  rcases space with space|field
+  case inr =>
+    obtain ⟨p,h⟩ := field d
+    exact .inr ⟨⟨p,fun _ _ e u v => h e (port_iff.mp u) (port_iff.mp v)⟩,
+      fun i _ e => ((rim_small geo d deg s ord small i).step e).here⟩
+  refine .inl (.inr ⟨sides geo,square geo,broad_wheel (twice geo) d,?_⟩)
   rintro ⟨X,fort⟩
   apply space
   apply fort.crowded
@@ -56,7 +61,7 @@ theorem clear_rim [Fintype W] (space : ¬CrowdedHigh H) (small : SmallBall H 3 d
   have t : x ∈ hole := not_not.mp (mt port_iff.mpr n)
   exact (small.edge t f.symm).step g.symm
 
-theorem distant_wheel (surf : Surface H) (space : ¬CrowdedHigh H) (small : SmallBall H 3 d.fst)
+theorem distant_wheel (surf : Surface H) (space : Startable H) (small : SmallBall H 3 d.fst)
     (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
     (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) ring) :
     ∃ full : H.Coloring Color, ∃ p q,

@@ -70,6 +70,7 @@ import MettapediaFourColor.LocalPortFloodHigh
 import MettapediaFourColor.LocalPortFloodFarGain
 import MettapediaFourColor.LocalPortFloodRestriction
 import MettapediaFourColor.LocalPortFloodTwoContacts
+import MettapediaFourColor.LocalPortFloodNearGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2898,6 +2899,28 @@ run_cmd do
      ``Port.Height.Flood.loose_contact,
      ``Port.Height.Flood.large_contacts,
      ``Port.Height.Flood.crowded_iff]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Only pentagons close to large faces remain under the single gap hypotheses"
+    [``Port.Height.Flood.FieldOn.isolate,
+     ``Port.Height.Flood.retained,
+     ``Port.Height.Flood.Trusted.openAt,
+     ``Port.Height.Flood.Band.forward_rim,
+     ``Port.Height.Flood.Band.seam_local,
+     ``Port.Height.Flood.Stalled.near,
+     ``Port.Height.Flood.supply_core,
+     ``Port.Height.Flood.wheel_fields,
+     ``Port.Height.Flood.distant_of_singles,
+     ``Port.Height.Flood.touch_of_singles,
+     ``Port.Height.Flood.stalled_near,
+     ``Port.Height.Flood.near_iff,
+     ``Port.Height.Flood.onePair_of_near]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
