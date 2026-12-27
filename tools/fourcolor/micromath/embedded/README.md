@@ -4191,3 +4191,25 @@ the joined proof with 543,043 instructions and 5,994,019 bytes, or
 31.54 ms. Lean supplies palette transport, the planar cut, the
 actual component and the iteration. The separate counting argument
 for a prescribed axis is proved in Lean.
+
+### Diamond moves
+
+Run `python3 -B diamond_moves.py MICROMATH CURRICULUM DK OUTPUT` here.
+The [ten laws](diamond_moves.py) cover the switch rows in the
+[diamond count](../../../../lean/fourcolor-classical/compositional/README.md#two-hexagons-between-two-pentagons).
+Eight bits mark the open-closed interval between two gaps. The interval
+excludes site zero, has exactly two transitions, changes at the named
+gap and changes only between different pair labels. For each of the
+three possible choices of pairs to swap inside, the circuit tests the
+actual colour inequalities for a filling or the equality pattern of
+an earlier row in all four orientations.
+
+The reader compares every constraint on every mask with direct
+enumeration of colour assignments, including all values of the two
+unused inputs. Across ten rows there are 46 legal gap replies.
+Removing the arc conditions makes each rule false. Two builds gave
+the same joined proof, accepted by both checkers, with 124,096
+instructions in 1,171,030 bytes (717,708 with Zstandard). The second
+build took a median 6.49 ms over five checks. Lean supplies a second
+gap on a sphere, realizes the moves by actual component switches
+and proves the signed cancellations and the resulting count.

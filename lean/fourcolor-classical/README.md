@@ -79,6 +79,11 @@ At a six with two nonopposite neighbours of degree five,
 supply the paired field or finish. At consecutive fives a separate
 count selects the first axis from an opening opposite it. Turning a
 return on the smaller map into strict progress remains open.
+At a six with neighbours of degrees 5,6,5 in succession,
+[the diamond identity](compositional/README.md#two-hexagons-between-two-pentagons)
+adds the counts of both openings. A chain back to one input forces
+a complete colouring from the other. The geometry supplies such
+returns for the patterns 5655** and 56565* and their reflections.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

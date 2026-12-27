@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightDiamondGain
 import MettapediaFourColor.StraightAxisGain
 import MettapediaFourColor.StraightOppositeReadings
 import MettapediaFourColor.StraightTipControl
@@ -3854,6 +3855,56 @@ run_cmd do
      ``Straight.Sphere.play, ``Straight.Sphere.three_then_five, ``Straight.Sphere.prescribe,
      ``Straight.Sphere.open_edge, ``Straight.Sphere.from_colour, ``Straight.Sphere.enter,
      ``Straight.Sphere.aim]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]
+
+run_cmd do
+  checkRepairRoots "Diamond counts and return paths"
+    [``Port.Dual.Moment.Diamond.form,
+     ``Port.Dual.Moment.Diamond.changes,
+     ``Port.Dual.Moment.Diamond.same,
+     ``Port.Dual.Moment.Diamond.use_cut,
+     ``Port.Dual.Moment.Diamond.follow,
+     ``Port.Dual.Moment.Diamond.exclude3,
+     ``Port.Dual.Moment.Diamond.exclude7,
+     ``Port.Dual.Moment.Diamond.evade,
+     ``Port.Dual.Moment.Diamond.joint_name,
+     ``Port.Dual.Moment.Diamond.vanishes,
+     ``Port.Dual.Moment.Diamond.total_zero,
+     ``Port.Dual.Moment.Diamond.valid_first,
+     ``Port.Dual.Moment.Diamond.valid_second,
+     ``Port.Dual.Moment.Diamond.positive_first,
+     ``Port.Dual.Moment.Diamond.positive_second,
+     ``Port.Dual.Moment.Diamond.apply_law,
+     ``Port.Dual.Moment.Diamond.pointwise,
+     ``Port.Dual.Moment.Diamond.equations,
+     ``Port.Dual.Moment.Diamond.free,
+     ``Port.Dual.Moment.Diamond.glue,
+     ``Port.Dual.Moment.Diamond.Rows.xy,
+     ``Port.Dual.Moment.Diamond.Rows.distinct,
+     ``Port.Dual.Moment.Diamond.Rows.sector,
+     ``Port.Dual.Moment.Diamond.Rows.account,
+     ``Port.Dual.Moment.Diamond.Rows.restore,
+     ``Port.Dual.Moment.Diamond.Rows.exterior,
+     ``Port.Dual.Moment.Diamond.Rows.empty,
+     ``Port.Dual.Moment.Diamond.Rows.avoids,
+     ``Port.Dual.Moment.Diamond.Rows.flux,
+     ``Port.Dual.Moment.Diamond.Site.identity,
+     ``Port.Dual.Moment.Diamond.Site.exits,
+     ``Port.Dual.Moment.Diamond.Toward.compare,
+     ``Port.Dual.Moment.Diamond.Toward.carry,
+     ``Port.Dual.Moment.Diamond.Site.returns,
+     ``Port.Dual.Moment.Diamond.relay,
+     ``Port.Dual.Moment.Diamond.Site.left_six,
+     ``Port.Dual.Moment.Diamond.Site.right_six,
+     ``Port.Dual.Moment.Diamond.Site.local_return,
+     ``Straight.Sphere.basic_atlas,
+     ``Straight.Sphere.diamond_atlas,
+     ``Straight.Sphere.diamond_escape,
+     ``Straight.Sphere.diamond_move,
+     ``Straight.Sphere.diamond_gain,
+     ``Straight.Sphere.diamond_petal]
     [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
      ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]

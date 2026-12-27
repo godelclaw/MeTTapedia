@@ -168,6 +168,8 @@ now supplies the inputs to the matching problem.
   tips or finishes, and turns an imbalance into a short repair.
 * [Three switches to line up a six](#three-switches-to-line-up-a-six)
   supplies a paired field directly and gives a count for a specified axis.
+* [Two hexagons between two pentagons](#two-hexagons-between-two-pentagons)
+  forces a repair whenever a chain of comparisons returns to one input.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7645,6 +7647,148 @@ and 2 X₅ = 2 X₀ + X₃, hence X₂ + X₅ = 3 X₀.
 Thus the opening at 3 supplies an actual
 [aligned field in that orbit](../MettapediaFourColor/StraightAxisPrescribe.lean).
 Both arguments keep the shared colouring throughout.
+
+### Two hexagons between two pentagons
+
+Imagine opening one edge of a map by allowing its ends to have the
+same colour. How many different ways can the rest of the map adjust?
+Two adjacent hexagons with a pentagon on either side give an addition
+rule for these numbers.
+
+Work on the simple dual with the
+[wheel hypotheses](../MettapediaFourColor/WheelGeometricDomain.lean).
+Write the cyclic neighbours of the hexagon centres as
+
+```
+h    x t y s r q
+t    y h x b u c
+```
+
+Here x and y have degree five. Their remaining neighbours give the
+outer rim `u c d s r q a b`. The middle four vertices are x,t,y,h.
+The [geometric proof](../MettapediaFourColor/StraightDiamondDisk.lean)
+establishes the disk cuts used below. In particular the eight sites
+are distinct. We allow arbitrary degrees at the outer sites.
+
+Free the four centres, and optionally more vertices, by erasing the
+edges incident to them. Fix **one** class of complete label assignments
+under two-colour component swaps on this exterior. Count assignments
+proper on the original graph except for one equal-colour edge. Write
+Xᵢ for the count when that edge joins h to neighbour i, numbering from
+zero. If the class contains no proper colouring of the original graph,
+[the six counts](../MettapediaFourColor/LocalPortDiamondAtlas.lean) are
+
+```
+neighbour     x     t     y     s     r     q
+count         A    2T     B    T+A    T    T+B       T = A+B
+```
+
+Thus **each** of the four other spokes carries at least the sum of
+the two inputs. Suppose comparisons along other pieces show that
+one of those four counts is at most A. Then B must vanish. Given an
+actual opening at y, that is impossible. The class therefore contains
+a complete colouring. This conclusion includes a route to it from
+the given opening. We never choose the colours on two overlapping
+pieces independently.
+
+#### Where the comparisons come from
+
+[Chains](../MettapediaFourColor/LocalPortDiamondChain.lean) keep one
+exterior throughout. They can concatenate, follow a diamond from either
+input to any exit, or fork when both branches reach the same destination
+and the sum of their counts is at least three times the entering count.
+There is no bound on chain length. Only the initial opening is required.
+
+Two [geometric returns](../MettapediaFourColor/LocalPortDiamondOverlap.lean)
+are especially short.
+
+* If s has degree five, its count equals the count at y via the edge
+  sy. All openings around a pentagon have equal counts in a blocked
+  class. This gives T+A = B. An opening at x forces a completion.
+* If s has degree six and r has degree five, the second diamond starts
+  at y,s,r. Its input r leads to x, so T is at most A. Now an opening
+  at y forces a completion.
+
+Reflection exchanges s and q. With a single defect available on each
+edge of the original cubic graph, these patterns give a strict gain
+from a narrow state by
+[`diamond_petal`](../MettapediaFourColor/StraightDiamondGain.lean).
+This argument leaves open how to supply a return or another gain in
+the remaining geometries.
+
+#### Checking the addition rule
+
+First work on the eight-site rim. The centre t avoids b,u,c and h
+avoids s,r,q. They must differ. Then x avoids q,a,b and both centres,
+and y avoids c,d,s and both centres. This is the entire filling test.
+When the graph off h is already coloured, two troublesome patterns
+around h are `012313` and `012123`, up to renaming. We can rule out both
+inside a class without a complete colouring.
+
+Number the colours by two bits. A move pairs colours by exclusive-or
+with d. A gap after site i is a turn when the next site is in the
+other pair. The disk supplies a second turn j such that each two-colour
+component meets at most one shore. In the interval from the smaller
+gap to the larger one, interchange the first pair, the other pair
+or both. One choice fills the diamond or reaches the indicated
+earlier word, up to renaming, reversal about site zero and half-turn.
+These are the [switch rows](../MettapediaFourColor/LocalPortDiamondTen.lean)
+in proof order. The two rows marked by sums use cancellation instead.
+
+```
+label    word       d   i    earlier option
+   36    01021231   3   2    fill only
+   41    01021321   1   2    36
+   38    01021301   2   5    41
+   28    01020203   2   0    38
+    3    01010123            first sum
+   17    01012123   2   1    3
+   35    01021213   3   0    17
+   12    01012023   2   0    35
+   32    01021023   3   2    12
+    7    01010213            second sum
+   44    01023023   2   4    32
+   46    01023123   3   6    7
+```
+
+Each term in a sum selects a pair pattern and four alternating
+sites. Its sign is the product of two signs, one for each pair of
+opposite sites. Equality gives +1 and inequality gives −1. The cut
+separates at least one of these pairs of sites. Swap the component
+at one separated end. This reverses the sign and preserves the
+component partition. Choosing the first separated pair each time
+makes the swap an involution. Hence every term sums to zero over the
+actual labelled fields. The [first and second sums](../MettapediaFourColor/LocalPortDiamondSigns.lean)
+include all three colour splits and four orientations with multiplicity.
+Among unfilled words the first can be negative only at 28 and 41
+and is positive at 3. The second can be negative only at 32 and is
+positive at 7. Earlier exclusions thus force the two cancellations.
+
+An unfilled rim supporting one of the troublesome patterns must have
+label 3, 7, 17, 38, 44 or 46. All six have been excluded. Return to the
+six neighbours of h. Their word uses all four colours, since otherwise
+h could take the missing one. Of 20 words up to renaming, 18 remain.
+Writing eᵢ for the indicator of a colour occurring only at i,
+[two more sums](../MettapediaFourColor/LocalPortDiamondScores.lean)
+on these words give
+
+```
+2(e₁ − 2(e₀+e₂))      2(e₄ − (e₀+e₂)).
+```
+
+Their totals vanish. A singleton permits exactly one defect colour
+for h. While h is free, all four labels of h occur with equal multiplicity.
+Consequently X₁ = 2T and X₄ = T. The hexagon identity
+X₃ − X₀ = X₁ − X₄ = X₅ − X₂ gives the remaining counts.
+
+**Computer checks.** Lean checks the finite inequalities and the
+passage to real exterior colourings. The
+[short arithmetic replay](../../../tools/fourcolor/constructive/diamond_counts.py)
+uses 274 proper cyclic words up to renaming, including 193 unfilled
+words in 64 shapes. The switch rows have 46 gap replies, also checked
+[in Micromath](../../../tools/fourcolor/micromath/embedded/README.md#diamond-moves).
+The finite sign checks are still part of the proof. Counting types
+as if each occurred equally often would invalidate the argument.
 
 ### When can all the useful choices coexist?
 
