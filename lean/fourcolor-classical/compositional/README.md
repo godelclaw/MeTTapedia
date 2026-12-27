@@ -5089,6 +5089,124 @@ fields. A maximum-cut constraint would be a different question.
 The proof gives a starting choice on these strips. A general selection
 law for other contacts remains open.
 
+### Ten paths and six protected openings
+
+One set of edges plays two roles. It gives a way to colour the entire
+graph and it can make a change at **any one** of those edges expensive.
+For the spherical results assume the simple cubic geometry of
+`Local.Geometry` and a bridgeless spherical rotation. Mark a matching
+$C$ such that every face has an even number of unmarked boundary edges.
+Give the vertices signs, changing sign across each unmarked edge and
+retaining it across each mark. The facial condition makes this consistent
+by the spherical potential theorem. Call the ends of marks pins.
+
+**A sufficient test.** With $m$ marks, draw $2m-2$ edge-disjoint odd
+paths in the unmarked graph between pins, allowing shared endpoints.
+When the lower bound is negative the empty collection suffices.
+[The path criterion](../MettapediaFourColor/LocalPortHeightLines.lean)
+and [its spherical application](../MettapediaFourColor/LocalPortHeightTen.lean)
+give a perfect matching containing the marks. All remaining circuits
+alternate signs. Colour the matching red and alternate the other two
+colours on each circuit. This supplies strict gain for every narrow input.
+
+Here is why two missing paths are affordable. For a chosen sign let
+$P$ be its pin count. A shore contains precisely the pins of that sign
+and any free vertices, subject to all edges leaving from the chosen sign.
+If it contains $A$ vertices of that sign and $B$ of the other, edge
+counting gives
+
+$$ |\partial R|+3B+P=3A. $$
+
+The free bipartite graph has a perfect matching exactly when
+$A-P\ge B$ on every such shore for both signs. Indeed every opposite
+vertex in the shore needs its own free neighbour there. Conversely a
+Hall-deficient set of free opposite vertices, its free neighbours and
+the chosen pins give a violating shore. So [the exact test](../MettapediaFourColor/LocalPortHeightCompletion.lean)
+is $|\partial R|\ge 2P$. Each odd path crosses each shore. Applying this
+to just the pins gives $2P\ge 2m-2$ for either sign. The two counts
+sum to $2m$ and their difference is divisible by three, by counting
+unmarked incidences across the whole graph. Thus both are $m$.
+A violation would now have at most $2m-3$ edges by the displayed
+identity. The paths rule it out.
+
+If the faces are pentagons and hexagons and the marks pair the
+pentagons, [Euler gives six marks](../MettapediaFourColor/LocalPortHeightEuler.lean).
+Ten paths suffice. With six pins per sign and internal six-connectivity,
+failure at these prescribed signs would require a directed shore
+of exactly six or nine edges. Neither the pairing nor the ten paths
+are assumed in the general Four Colour problem.
+
+**A necessary cost.** Open a mark $xy$ with all four arms of colour $c$.
+Suppose both ends are at distance at least $d$ from all other pins.
+Even with arbitrary disconnected edits through legal open fields, one
+edit must change at least $2d+1$ edges to obtain a split. Assign a weight
+of magnitude $1+2\max(0,d-\operatorname{dist}(v,\{x,y\}))$ at each
+vertex, positive on the sign of $x$ and negative on the other. The
+weights at the ends of every edge except $xy$ sum to at most two in
+absolute value. Consider the first edit changing an arm. The number of
+incident copies of $c$ stays one at every interior vertex. The total
+loss at the ends is positive and even by double counting. Hence the
+weighted loss is at least $2(2d+1)$, while each changed edge pays at
+most two. This [argument](../MettapediaFourColor/LocalPortHeightWalk.lean)
+allows arbitrarily many preparatory edits. More generally the greatest
+possible common positive end weight with this slope constraint is the
+shortest odd walk from either end to either end avoiding the opened edge,
+when one exists. [The converse](../MettapediaFourColor/LocalPortHeightDistance.lean)
+uses the difference of the two parity distances truncated at the desired
+weight.
+
+**A drawing by hand.** Take two disks, $a=0,1$, each with rings of
+length $8k$ for $1\le k\le n$, $n\ge3$. Number a ring from zero.
+Repeat the following instructions in both halves, adding $4k$ to
+positions in the second half. Join the initial zeros of the two halves
+of the innermost ring by a chord. Outward positions in each half are
+
+$$1,\quad 2,4,\ldots,2k,\quad 2k+1,2k+3,\ldots,4k-1.$$
+
+Send these three groups to positions shifted by $-1,+1,+3$ respectively
+in the corresponding half of the next ring. At the seam join each
+outward position of disk zero to the next outward position of disk one
+in cyclic order. Draw the disks with opposite orientations. The radial
+wires match the unused positions in order. The two ring gaps along
+each intermediate face sum to four. At the seam the consecutive gaps
+are one or two, with isolated ones following positions $1,2n$ in each
+half, hence the four wires there and the two chords pair the pentagons.
+An independent colouring uses red wires and chords and alternating
+blue and purple around the rings.
+
+The ten paths have a short description. Use both halves separately,
+always taking local indices modulo the **whole** ring, so $-1$ is the
+last position of the preceding half.
+
+* In each disk take the outer arc from $1+a$ to $2n+a$.
+* In disk zero ascend through positions $(0,1)$ at each level.
+* Also ascend there through $(0,-1)$ at level one and $(-2,-1)$
+  at every later level. Cross the seam to positions $(1,2)$ of disk one.
+* Descend in disk one through $(2k+1,2k+2)$.
+
+These lists use disjoint edges and have $2n$ or $2n+2$ vertices each.
+To check spacing, shift the whole circular index by $-a$, then take
+its half index $j$ in $[0,4k)$. Clip $j-k$ and $j-3k$ to $[1-k,k]$.
+In the second half replace each clipped coordinate $b$ by $1-b$.
+Use a third coordinate $(-1)^a(2(n-k)+t)$ where $t$ is zero at
+outward positions and one elsewhere. Each coordinate changes by at
+most one per edge. For the first two coordinates the ordinary radial
+shifts follow the two slopes, the exceptional wire goes between flat
+ends and the seam shifts the adjusted index by zero or one.
+The third coordinate alternates two consecutive levels on each ring
+where a wire goes inward. The four seam marks sit at distinct corners
+of a square of side $2n-1$, while the chords have third coordinate
+$\pm(2n-1)$. Thus $d=2n-1$ works at every mark, giving width at least
+$4n-1$ for any successful equal-arm start there.
+
+The ring formulas above are a hand argument. Lean proves the general
+criteria. The [finite replays](../../../tools/fourcolor/micromath/embedded/README.md#ten-paths-and-six-openings)
+check the charts, short separators and successful starts on three
+spheres. The all-length width implication does not by itself produce
+an equal-arm start. Other openings, including pentagon–hexagon
+contacts, remain available. No assertion about a universal switch
+count or all possible local proof methods follows.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

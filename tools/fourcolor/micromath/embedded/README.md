@@ -3475,6 +3475,32 @@ Median time over five checks was 4.71 ms. Lean handles the induction,
 actual components and the three optimality results. These local
 proof sizes do not measure a change to the full Four Colour proof.
 
+## Ten paths and six openings
+
+Run `python3 -B phase_height.py` with NetworkX. On spheres with 160,
+336 and 576 vertices the program checks the rotation and short cuts,
+routes [ten odd paths](../../../../lean/fourcolor-classical/compositional/README.md#ten-paths-and-six-protected-openings)
+without a flow search, and constructs a complete colouring by matching
+the unpinned vertices. Separately it reverses three whole switches
+from a ring colouring to obtain equal arms at each of six contacts.
+It checks both matchings and replays the switches forward with four
+separate leaves. A truncated component fails the test. The guaranteed
+lower bounds on the largest single edit are 15, 23 and 31 respectively,
+for any successful equal-arm start at any of the six marks. The
+particular switch sequences give upper bounds, with no optimality claim.
+
+Run `phase_height_laws.py` with the four arguments of `phase_layer_bend.py`.
+The four Micromath implications check that a live interior triple
+contains any chosen live colour, the four ports contain an even number
+of its copies, path parities compose, and opposite cycle phases with
+a common sign offset give the other two colours at a matched vertex.
+Allowing a zero target gives 96 failures on the ten-bit interface.
+Both checkers accepted the linked proof with 72,927 instructions,
+692,603 raw bytes and 485,756 Zstandard bytes. Median check time over
+five runs was 4.81 ms. The global Hall argument, spherical potential,
+Euler count and weighted edit bound are Lean results. The sizes above
+measure only the four local statements.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
