@@ -168,6 +168,7 @@ ADDITIONS = {
     "PrivateCutAudit.lean": 26,
     "ChainGraphAudit.lean": 33,
     "ClauseGraphAudit.lean": 26,
+    "LatticePackingAudit.lean": 42,
 }
 
 
