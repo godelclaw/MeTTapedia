@@ -166,6 +166,8 @@ ADDITIONS = {
     "ComparisonAudit.lean": 43,
     "ProofPullbackAudit.lean": 39,
     "PrivateCutAudit.lean": 26,
+    "ChainGraphAudit.lean": 33,
+    "ClauseGraphAudit.lean": 26,
 }
 
 
