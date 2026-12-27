@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryQuarter
 import MettapediaFourColor.ShortBoundaryLoad
 import MettapediaFourColor.StraightPoleLoadRemaining
 import MettapediaFourColor.ShortBoundaryMiddle
@@ -4781,6 +4782,127 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing joined-wing construction {n}"
   logInfo m!"Joint-wing source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Four distinct large contacts and terminal positions"
+    [``Straight.Surround.free_run,
+     ``Straight.Surround.rim_run,
+     ``Straight.Surround.alone_pair,
+     ``Straight.Surround.diameter_site,
+     ``Straight.Surround.cross_pair,
+     ``Straight.Surround.SeparateStars.no_cross,
+     ``Straight.Surround.SeparateStars.clear,
+     ``Straight.Surround.SeparateStars.empty,
+     ``Straight.Surround.cross_load_eq,
+     ``Straight.Surround.cross_map,
+     ``Straight.Surround.cross_load_map,
+     ``Straight.Sphere.twelve_cross,
+     ``Straight.Sphere.cross_colour,
+     ``Straight.Sphere.cross_gain,
+     ``Straight.Sphere.cross_iff,
+     ``Straight.Sphere.onePair_of_cross,
+     ``FourColor.ShortBoundary.cross_original,
+     ``FourColor.ShortBoundary.separate_load_original,
+     ``FourColor.ShortBoundary.separate_few_original,
+     ``FourColor.ShortBoundary.separate_seven_original,
+     ``Port.Wheel.Parallel.Ternary.soloSeven_order,
+     ``Port.Wheel.Parallel.Ternary.soloSeven_test,
+     ``Port.Wheel.Parallel.Ternary.soloSeven_repair,
+     ``Straight.Surround.hidden_pair,
+     ``Straight.Surround.far_touches,
+     ``Straight.Surround.bare_hex,
+     ``Straight.Surround.one_bare,
+     ``Straight.Surround.no_next_single,
+     ``Straight.Surround.single_after,
+     ``Straight.Surround.no_three_last,
+     ``Straight.Surround.not_three,
+     ``Straight.Surround.last_for,
+     ``Straight.Surround.mem_holes,
+     ``Straight.Surround.upper_incidence,
+     ``Straight.Surround.lower_incidence,
+     ``Straight.Surround.bare_budget,
+     ``Straight.Surround.rim_or_hole,
+     ``Straight.Surround.single_seven,
+     ``Straight.Surround.isolated_empty,
+     ``Straight.Surround.quarter_charge,
+     ``Straight.Surround.forty_eight,
+     ``Straight.Surround.LowSeven.zero,
+     ``Straight.Surround.quarter_at_map,
+     ``Straight.Surround.quarter_map,
+     ``Straight.Sphere.forty_eight_needed,
+     ``Straight.Sphere.quarter_colour,
+     ``Straight.Sphere.quarter_gain,
+     ``Straight.Sphere.low_seven_gain,
+     ``Straight.Sphere.quarter_iff,
+     ``Straight.Sphere.onePair_of_quarters,
+     ``FourColor.ShortBoundary.quarter_original,
+     ``FourColor.ShortBoundary.low_seven_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.forest_gaps, ``FourColor.ShortBoundary.forest_seven_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.separate_seven_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.rim_run,
+      ``Straight.Surround.diameter_site,
+      ``Straight.Surround.cross_pair,
+      ``Straight.Sphere.twelve_left,
+      ``Straight.Sphere.cross_colour,
+      ``Straight.Sphere.touching_tait,
+      ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable] do
+    unless seen.contains n do
+      throwError m!"Missing incidence construction {n}"
+  logInfo m!"separate_seven_original verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.low_seven_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.rim_run,
+      ``Straight.Surround.diameter_site,
+      ``Straight.Surround.one_bare,
+      ``Straight.Surround.lower_incidence,
+      ``Straight.Surround.upper_incidence,
+      ``Straight.Surround.forty_eight,
+      ``Port.Wheel.Parallel.Ternary.soloSeven_repair,
+      ``Straight.Sphere.fits_tait,
+      ``Straight.Sphere.quarter_colour,
+      ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable,
+      ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing incidence construction {n}"
+  logInfo m!"low_seven_original verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

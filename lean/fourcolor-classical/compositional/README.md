@@ -206,6 +206,8 @@ now supplies the inputs to the matching problem.
 * [Two wings with one exterior](#two-wings-with-one-exterior)
   handles touching large vertices and proves a forest theorem
   with no contribution from degree seven.
+* [Four contacts per bare pentagon](#four-contacts-per-bare-pentagon)
+  uses two-step incidence counts even when large stars overlap.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8915,6 +8917,111 @@ contributes at most three, which proves the theorem.
 The [residual equivalence](../MettapediaFourColor/StraightPoleLoadRemaining.lean)
 keeps the previous cluster and two-path requirements too.
 Close triangles and the cases reaching twelve remain open.
+
+### Four contacts per bare pentagon
+
+Call a degree-five vertex **bare** if none of its neighbours is
+large. Join distinct large vertices at distance at most three,
+as above. This argument allows cycles in that graph. It excludes
+triangles in it.
+
+**Result for the residual problem.** On a reduced piece with
+degrees five, six and seven, suppose no two sevens are adjacent
+in the triangulation. The supplied single-edge colourings then
+suffice for [strict improvement](../MettapediaFourColor/StraightPoleQuarterGain.lean).
+The neighbourhoods of the sevens may overlap.
+
+**Direct colouring.** Under the same assumptions, ruling out
+the crowded subsets defined above supplies the initial fields
+and gives [a complete colouring](../MettapediaFourColor/ShortBoundaryQuarter.lean).
+With disjoint large neighbourhoods there is a second argument
+that [also permits arbitrary degrees of at least sixteen](../MettapediaFourColor/ShortBoundaryCross.lean)
+and up to three of the exceptional gaps at intermediate degrees.
+
+#### Counting from the pentagon
+
+Imagine a failure. The earlier wheel argument says every low
+neighbour of a pentagon touches a large vertex. Consequently a
+bare pentagon P has five hexagonal neighbours. If one were
+a pentagon it would force P itself to touch a large vertex.
+
+Mark an edge of the five-site rim if both endpoints touch the
+same large vertex. Two sites two places apart cannot touch the
+same large vertex. Together with P they would make a square
+with neither diagonal. Two disjoint marked edges would therefore
+give three distinct large vertices, counting one seen from the
+fifth site. Consecutive sites give a walk of length at most
+three between their large neighbours. The three large vertices
+would form a forbidden triangle.
+
+There are [three consecutive unmarked edges](../MettapediaFourColor/StraightPoleFreeRun.lean).
+Their four sites reach four distinct large vertices, since each
+pair of sites is consecutive or separated by just one site.
+At each of the two middle sites P lies opposite the large
+vertex on the hexagonal link. A gap of two positions instead
+would mark an incident edge. Looking across the middle edge
+now shows that [the two large vertices have a common neighbour](../MettapediaFourColor/StraightPoleCrossPair.lean).
+This already proves the assertion needed for disjoint stars.
+
+#### Counting from the large vertex
+
+A hexagon Z cannot touch two bare pentagons P and Q. In its
+cyclic list, start with a large neighbour A. Neither pentagon
+touches A or the other pentagon, so they occupy positions two
+and four, counting from zero. The vertex R between them sees
+both and is a hexagon too. Repeat the argument at R with large
+neighbour B. Its middle must be Z. On the link of P the order
+up to reversal is
+
+    D    Z    R    E    M    (D)
+    |    |    |    |    |
+    A    A    B    B    C
+
+Here C is a large neighbour of M. A and B differ by the opposite
+positions at Z. A and C differ by the square through Z and M,
+and likewise B and C. The three walks through ZR, DM and EM
+contradict the triangle restriction. This proves
+[uniqueness at each hexagon](../MettapediaFourColor/StraightPoleOneBare.lean).
+
+Around a large vertex A, mark the **last** site touching each
+bare pentagon seen in two steps. The sites for one pentagon are
+a singleton or a consecutive pair by the square argument.
+Three consecutive marks would make the last two of them
+singletons. Each corresponding pentagon would lie opposite A
+on its hexagon. The far face at the edge between the two
+hexagons would then touch both pentagons. We just ruled this
+out. Thus each run of three positions has at most two marks.
+[Adding around the circle](../MettapediaFourColor/StraightPoleUpper.lean)
+gives at most floor(2d/3) different bare pentagons for degree d.
+
+#### Euler closes the count
+
+In the specified five-six-seven case, a seven touching any
+pentagon gives the [single-pentagon wheel repair](../MettapediaFourColor/LocalPortTernarySolo.lean).
+Hence under failure all pentagons are bare. Each needs four
+large contacts and each seven serves at most four pentagons.
+Euler says there are twelve more pentagons than sevens.
+
+In general let f be the number of pentagons adjacent to a large
+vertex of degree d. Charge zero at a seven with no large neighbour.
+At each other large vertex charge
+
+    max(0, 4f + floor(2d/3) − 4(d − 6)).
+
+[The total must reach 48 under failure](../MettapediaFourColor/StraightPoleQuarter.lean).
+We count four units per pentagon and Euler contributes 4 × 12.
+The [residual equivalence](../MettapediaFourColor/StraightPoleQuarterGain.lean)
+retains the earlier conditions as well. This leaves close
+triangles, or cases with sufficient charge and the earlier
+obstructions. The count alone gives no starting fields on
+arbitrary crowded pieces.
+
+**Computer-assisted steps.** The new seven-site repair uses
+seven kernel-checked sweeps over thirteen boundary positions.
+The three successive calculations contain two, two and three
+sweeps. The short cyclic arguments above can be checked by hand.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#counting-contacts)
+checks the pentagon and heptagon bounds separately.
 
 ### When can all the useful choices coexist?
 

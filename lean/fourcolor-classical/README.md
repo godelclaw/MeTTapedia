@@ -138,6 +138,12 @@ settles the positive touching rims in the absence of close triangles.
 For a forest of large vertices in a reduced piece, at most three
 isolated centres of degree eight through fifteen with a 5, 6, 5
 rim segment suffice for four-colourability.
+[Four contacts per bare pentagon](compositional/README.md#four-contacts-per-bare-pentagon)
+allows cyclic networks of nonadjacent sevens on reduced pieces.
+It assumes no triangle of large vertices at pairwise distance
+at most three. The direct colouring also needs the absence of
+a crowded subset, while the residual improvement uses the
+given single-edge colourings.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

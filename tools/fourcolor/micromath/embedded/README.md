@@ -4518,3 +4518,23 @@ build took a median of 2.58 ms per check over five runs.
 proves how the masks arise on the sphere and why exchanges
 reach a successful choice. The Boolean proof covers the
 selection rules only.
+
+### Counting contacts
+
+Run `python3 -B pentagon_incidence.py MICROMATH CURRICULUM DK OUTPUT`.
+The [cyclic bounds](pentagon_incidence.py) refer to edges at
+a pentagon and last positions at a heptagon. If every pair of
+marked pentagon edges meets, three consecutive edges are free.
+If three successive positions are never all marked on the
+heptagon, it has at most four marks. A prefix counter tracks
+whether the number of marks so far has reached each threshold.
+
+Readback checked both hypotheses and conclusions over all 1,024
+assignments including unused positions. The control tightening
+four marks to three failed as required. Dedukti checked the join.
+Both runs produced 21,153 instructions and 199,552 bytes, or
+132,752 bytes with Zstandard. Both checkers accepted the stream.
+The second run took a median 1.91 ms per check over five checks.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#four-contacts-per-bare-pentagon)
+supplies the geometric hypotheses, arbitrary-degree bound and
+Euler comparison.
