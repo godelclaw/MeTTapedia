@@ -179,6 +179,9 @@ now supplies the inputs to the matching problem.
 * [Two poles of arbitrary degrees](#two-poles-of-arbitrary-degrees)
   colours every spherical triangulation with at most two vertices
   of degree above six, and allows a different pair in each piece.
+* [A fork or four short rims](#a-fork-or-four-short-rims)
+  locates positive curvature among nearby large faces when
+  residual improvement fails.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8115,6 +8118,71 @@ still uses the earlier finite wheel calculations, including the
 nine- and eleven-site searches. The construction uses no enumeration
 of spherical maps. Three or more large vertices in a reduced piece
 remain outside this theorem.
+
+### A fork or four short rims
+
+Work with a residual state, including the single-edge fields.
+Call faces of size at least seven large. Draw an auxiliary graph
+on them, joining two whenever they are within three dual steps.
+A **fork** is a vertex of degree at least two in this graph.
+
+[If improvement fails](../MettapediaFourColor/StraightPoleLimit.lean),
+either there is a fork or at least four large faces satisfy all of
+the following.
+
+* Their lengths lie between 7 and 15.
+* Each has a unique companion within three steps.
+* At most five places on each rim are occupied by non-pentagons.
+* No three consecutive places on a rim are pentagons.
+
+Here is why. Assume no fork and no improvement. One earlier rule
+says that a pentagon cannot have four pentagonal neighbours. The
+six-petal rule says that every low face touching a pentagon must
+touch a large face. Both apply here because a Tait colouring
+would improve the state.
+
+First, every pentagon touches a large face. Otherwise assign a
+large neighbour to each of its five neighbours. Labels two apart
+are different by the four-cycle chord property. Mark changes
+between consecutive labels. No two unmarked edges are consecutive,
+so two marked edges meet, by oddness. The three labels there
+are distinct. [The middle one has a fork](../MettapediaFourColor/StraightPoleTurn.lean).
+
+Now suppose Q, P, R are consecutive pentagons on the rim of V.
+A place of P opposite the edge VQ in its five-cycle leads to a
+second large face W within three steps of V. By assumption W is
+the only one. If P misses W, so must Q. Indeed that opposite place
+must touch W. If Q touched W we would have a chordless square.
+This argument works in either direction and also for P and R.
+The three cannot all touch W, since Q and R would have two common
+neighbours V and W in the five-cycle around P.
+
+Thus all three miss W. Choose the places X, Y opposite VQ at P
+and VP at Q. Both touch W. Then
+
+    W — X — P — Q — Y — W
+
+is an induced five-cycle. An edge XY would force a missing chord
+of XPQY. Internal six-connectivity now supplies a pentagon touching
+all five. Repeat for P and R. The two new pentagons differ, since
+a shared one would again give Q and R two common neighbours in
+the link of P. Neither is Q or R, because both touch W. This gives
+[four pentagonal neighbours of P](../MettapediaFourColor/StraightPoleFan.lean),
+a contradiction.
+
+Finally, if a large rim has length d and f pentagons, summing
+over consecutive triples gives 3f ≤ 2d. Its contribution f + 6 − d
+is at most three. It can be positive only for d ≤ 15 with at
+most five non-pentagons. [Euler and the rim count](../MettapediaFourColor/StraightPoleTwelve.lean)
+give at least twelve units in total, even if a pentagon is counted
+on two rims. At least four rims therefore contribute. More precisely,
+the sum of the ceilings of d/3 over all large faces, plus twelve,
+is at most six times the number of large faces.
+
+[Micromath checks three five-cycle facts](../../../tools/fourcolor/micromath/embedded/README.md#pentagon-links)
+used here. Lean applies the previous wheel proofs, including
+their finite machine checks. Neither alternative alone supplies
+an improvement.
 
 ### When can all the useful choices coexist?
 

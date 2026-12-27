@@ -4321,3 +4321,24 @@ that these are the actual incidences, that the index cases cover
 every ring length and that the two-row filling extends the
 exterior in the spherical induction. The Micromath stream checks
 the local colour rule only.
+
+### Pentagon links
+
+Run `python3 -B pentagon_link.py MICROMATH CURRICULUM DK OUTPUT`.
+The [link laws](pentagon_link.py) express three facts about a
+five-cycle. Two vertices cannot have two common neighbours.
+An edge has a place outside the closed neighbourhoods of its
+ends. Marks meeting every edge must include an adjacent pair.
+Specifying which adjacent pair fails.
+
+The inputs are two five-bit masks. Readback checks each serialized
+hypothesis and failure predicate over all 1,024 inputs per law.
+Dedukti checked their composition. Both checkers accepted the
+43,630-instruction stream, 411,324 bytes raw and 283,250 bytes
+with Zstandard. Two runs agreed byte for byte. The second median
+over five checks was 3.04 ms.
+
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#a-fork-or-four-short-rims)
+identifies the link, forces the additional pentagons and sums
+the curvature contributions. This stream covers the five-cycle
+steps.

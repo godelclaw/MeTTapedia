@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleLimit
 import MettapediaFourColor.ShortBoundaryPairPieces
 import MettapediaFourColor.StraightSecondGain
 import MettapediaFourColor.StraightCoupledHigh
@@ -4140,6 +4141,36 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing source construction {n}"
   logInfo m!"Both pole repairs and source descent verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Three consecutive pentagons and the paired charge bound"
+    [``Straight.Surround.far_side,
+     ``Straight.Surround.unique_middle,
+     ``Straight.Surround.beyond,
+     ``Straight.Surround.private_next,
+     ``Straight.Surround.private_edge,
+     ``Straight.Surround.fan_blocked,
+     ``Straight.Surround.companion,
+     ``Straight.Surround.fan_fork,
+     ``Straight.Sphere.sparse,
+     ``Straight.Sphere.fan_gain,
+     ``Straight.Surround.turn_twice,
+     ``Straight.Surround.bare_fork,
+     ``Straight.Surround.thirds,
+     ``Straight.Surround.third_bound,
+     ``Straight.Surround.all_touch,
+     ``Straight.Surround.rim_count,
+     ``Straight.Surround.rim_price,
+     ``Straight.Surround.price_count,
+     ``Straight.Surround.pay_count,
+     ``Straight.Surround.pays_only,
+     ``Straight.Sphere.pair_limits,
+     ``Straight.Sphere.gain_of_price,
+     ``Straight.Sphere.fork_or_four]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

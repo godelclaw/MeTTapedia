@@ -102,6 +102,10 @@ lifts the separation restriction for two large faces. In the original
 simple spherical triangulation, two vertices of arbitrary degree are
 allowed in each maximal piece, with all other degrees at most six.
 A two-row pattern handles the tight case for both parities.
+The [paired rim count](compositional/README.md#a-fork-or-four-short-rims)
+shows where residual improvement could still fail. A large face
+has two large companions within three steps, or four large faces
+have length at most fifteen and at most five non-pentagonal neighbours each.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
