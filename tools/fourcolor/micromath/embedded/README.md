@@ -3865,3 +3865,36 @@ per length. Reflecting the contacts as well as the anchors gives
 64, 32, 32 and 16 failures respectively, including unused input
 bits. This deliberately broken claim is also tested against the
 checker on the seven-site rim.
+
+## Choosing an origin on a hexagon
+
+`phase_pivot_laws.py` reads the direct fillings and the words
+requiring an exchange from the three Lean files
+[QuadTurns](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodQuadTurns.lean),
+[PairTurns](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodPairTurns.lean)
+and [ThreeTurns](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodThreeTurns.lean).
+The challenge proves that each admissible rim word either takes
+one of those fillings or reaches the start of a listed exchange
+by choosing an origin and naming the colours. On 565656 the
+three origins are the beginning of each 56 block. On the other
+two layouts the origin stays fixed.
+
+| Petals | Named rim | Starts | Need an exchange |
+| --- | --- | ---: | ---: |
+| 565556 | 0120a0bc | 18 | 8 |
+| 565666 | 0120ab0c0d | 54 | 23 |
+| 565656 | 0120ab0cd | 36 | 25 |
+
+Letters are nonzero and adjacent letters differ. Each petal of
+degree five sees two consecutive rim sites. A six sees three.
+Consecutive petals share an end site. Lean proves the subsequent
+component exchanges and the supply of the anchored rim. The
+parser connecting the input lists to the challenge is external.
+
+Run with the four arguments of `phase_leveling_laws.py`. Readback
+compares the inputs and both alternatives on the admissible words
+using the cyclic intervals directly. Omitting 012023031 leaves a
+start uncovered and the altered challenge rejects the proof.
+Both checkers accepted the original, with 118,169 instructions,
+1,118,659 bytes or 829,629 bytes with Zstandard. Median replay
+took 6.45 ms over five runs.

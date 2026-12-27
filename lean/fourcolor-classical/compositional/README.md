@@ -6381,6 +6381,50 @@ can assume every large neighbour of a pentagon has a second
 large face nearby or one of the pentagon contacts excluded above.
 There is no bound here on the number of such surviving contacts.
 
+### When two pentagons have common neighbours
+
+The restriction on common neighbours in the preceding argument
+can be dropped. A pentagon P with no pentagonal neighbour,
+touching a large face V with no other large face within four
+steps, now suffices. The two alternatives for the starting
+colouring are unchanged.
+
+Start again at a hexagon X two steps around P from V. This time
+look only at the two faces flanking P around X. They touch P,
+so they are hexagons. The other three petals may each be a five
+or a six. In fact the [pivot argument](../MettapediaFourColor/LocalPortFloodPivotColour.lean)
+just needs these two hexagonal flanks, X missing V, and no
+large face other than V within three steps of X. A pentagon
+could even touch P elsewhere.
+
+* The cases 566666 and 566566 were settled above.
+* For 565566 and 566556 the rim starts with 56, then uses one
+  pair 55 and two single sixes. The ribbon rule applies.
+* Turning through two petals and three rim positions takes
+  566656 to 565666. The other cases are 565556 and 565656.
+
+[Reflection](../MettapediaFourColor/LocalPortFloodFlipOrder.lean)
+takes a strategy with anchor 0 for the reversed profile to one
+with anchor 1 in the original. This changes the numbering in
+which the same exterior is read. The colouring, its changes on
+whole components, and the filling are transported together.
+
+On the alternating ring write the three blocks as 012, 0ab, 0cd.
+The two letters in each block differ and are nonzero. Any block
+may be put first. Rename its letters 1 and 2, using the same
+permutation everywhere. The 36 starts reduce to 14 representatives.
+Five fill directly. Nine have short exchange strategies, including
+012023031 which takes five turns in this construction.
+
+**Computer checks.** Lean checks the eight layouts, finite words,
+fillings, and all returns in 11, 28 and 31 exchange rows for
+565556, 565666 and 565656 respectively. The
+[Micromath challenge](../../../tools/fourcolor/micromath/embedded/README.md#choosing-an-origin-on-a-hexagon)
+checks the split between direct fillings and starts of exchanges.
+The [new residual statement](../MettapediaFourColor/LocalPortFloodPivotGain.lean)
+still allows nearby large faces or pentagons at the pivot or
+its flanks. Their simultaneous exclusion is open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

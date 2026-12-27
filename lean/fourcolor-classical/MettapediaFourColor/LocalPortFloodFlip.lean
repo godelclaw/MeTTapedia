@@ -21,6 +21,11 @@ set_option maxSynthPendingDepth 10
 
 variable {n k : ℕ} [NeZero k] {L : Layout n k} {A B : Set (Fin k)}
 
+variable {M : Layout n k}
+
+def Mirror (L M : Layout n k) :=
+  ∀ i j, L.Joined i j → M.Joined (-i) (1 - j)
+
 def Flip (L : Layout n k) :=
   ∀ i j, L.Joined i j → L.Joined (-i) (1 - j)
 
@@ -29,8 +34,8 @@ theorem flip_disk {z : Fin k → W} (dv : Divides H z) :
   simpa only [sub_eq_add_neg,add_comm (1 : Fin k)] using
     (PlanarCuts.reverse_divides (shift_divides dv 1))
 
-theorem Flip.ready (sym : Flip L) {w : Word k}
-    (r : L.Ready (fun i => w (1 - i))) : L.Ready w := by
+theorem Mirror.ready (sym : Mirror L M) {w : Word k}
+    (r : M.Ready (fun i => w (1 - i))) : L.Ready w := by
   obtain ⟨a,x,f⟩ := r
   refine ⟨a,fun i => x (-i),fun i => ⟨(f _).1,?_,?_⟩⟩
   · have eq : -(i+1)+1 = -i := by rw [neg_add,add_assoc,neg_add_cancel,add_zero]
@@ -41,8 +46,8 @@ theorem Flip.ready (sym : Flip L) {w : Word k}
   obtain ⟨u,h⟩ := sym i _ ⟨t,rfl⟩
   simpa only [h,sub_sub_cancel] using (f (-i)).2.2 u
 
-theorem Flip.strategy (sym : Flip L)
-    (marks : ∀ i, 1 - i ∈ B ↔ i ∈ A) (play : L.Strategy A) : L.Strategy B := by
+theorem Mirror.strategy (sym : Mirror L M)
+    (marks : ∀ i, 1 - i ∈ B ↔ i ∈ A) (play : M.Strategy A) : L.Strategy B := by
   intro w ok a tie
   have prop : Proper (fun i => w (1 - i)) := by
     intro i
@@ -55,6 +60,14 @@ theorem Flip.strategy (sym : Flip L)
   obtain ⟨q,m,r⟩ := play _ prop _ anchor (flip_disk cuts) p use
     (congrArg (fun l : Word k => fun i => l (1 - i)) agree)
   exact ⟨q,m,sym.ready (w := q ∘ z) r⟩
+
+theorem Flip.ready (sym : Flip L) {w : Word k}
+    (r : L.Ready (fun i => w (1 - i))) : L.Ready w :=
+  Mirror.ready (M := L) sym r
+
+theorem Flip.strategy (sym : Flip L)
+    (marks : ∀ i, 1 - i ∈ B ↔ i ∈ A) (play : L.Strategy A) : L.Strategy B :=
+  Mirror.strategy sym marks play
 
 /-- Each gap for A has a flank unmarked under B that cannot
 belong to any gap for B, or vice versa. -/

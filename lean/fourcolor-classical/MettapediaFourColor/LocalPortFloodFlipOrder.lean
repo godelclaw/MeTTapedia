@@ -36,11 +36,13 @@ theorem Near.mirror {i j : Fin k} (h : Near i j) : Near (1 - i) (1 - j) := by
 theorem Near.back {i j : Fin k} (h : Near (1 - i) j) : Near i (1 - j) := by
   simpa only [sub_sub_cancel] using h.mirror
 
-theorem Flip.twin (s : Flip L) {i : Fin k} (t : Twin L i) : Twin L (1 - i) := by
+variable {M : Layout n k}
+
+theorem Mirror.twin (s : Mirror L M) {i : Fin k} (t : Twin L i) : Twin M (1 - i) := by
   obtain ⟨a,b,n,u,w⟩ := t
   exact ⟨-a,-b,fun e => n (neg_injective e),s _ _ u,s _ _ w⟩
 
-theorem Flip.early (s : Flip L) (f : First L (· ∈ A)) : First L (· ∈ flipSet A) := by
+theorem Mirror.early (s : Mirror L M) (f : First L (· ∈ A)) : First M (· ∈ flipSet A) := by
   intro i x
   rcases f (1 - i) x with t|⟨j,l,n,r⟩|⟨a,b,m,p,q,u,v⟩
   · exact .inl (by simpa only [sub_sub_cancel] using s.twin t)
@@ -57,9 +59,16 @@ theorem flip_order {h : Fin k → ℕ} (f : Order (· ∈ A) h) :
     exact ⟨l.mirror,1 - b,q,fun t => r (sub_right_inj.mp t),x,z.mirror⟩
   exact sub_right_inj.mp (f _ m _ _ (turn u) (turn v))
 
-theorem OptionAt.reverse (o : OptionAt L A) (s : Flip L) : OptionAt L (flipSet A) := by
+theorem Flip.twin (s : Flip L) {i : Fin k} (t : Twin L i) : Twin L (1 - i) :=
+  Mirror.twin s t
+
+theorem Flip.early (s : Flip L) (f : First L (· ∈ A)) : First L (· ∈ flipSet A) :=
+  Mirror.early s f
+
+theorem OptionAt.mirror (o : OptionAt L A) (s : Mirror L M) (b : Mirror M L) :
+    OptionAt M (flipSet A) := by
   obtain ⟨_,f⟩ := o.test.order
-  refine ⟨⟨?_,?_,s.early o.test.early,_,flip_order f⟩,?_,?_,s.strategy
+  refine ⟨⟨?_,?_,s.early o.test.early,_,flip_order f⟩,?_,?_,b.strategy
     (fun _ => flip_member) o.strategy⟩
   · intro j p q
     apply o.test.gap (1 - (j+1)) q
@@ -73,6 +82,9 @@ theorem OptionAt.reverse (o : OptionAt L A) (s : Flip L) : OptionAt L (flipSet A
   obtain ⟨i,j,n,u,v,x,y⟩ := o.sides (1 - a) m
   exact ⟨1 - i,1 - j,fun e => n (sub_right_inj.mp e),u.back,v.back,
     mt flip_member.mp x,mt flip_member.mp y⟩
+
+theorem OptionAt.reverse (o : OptionAt L A) (s : Flip L) : OptionAt L (flipSet A) :=
+  o.mirror s s
 
 theorem OptionAt.reflect (o : OptionAt L A) (s : Flip L)
     (test : DisjointGaps A (flipSet A)) : Alternatives L :=
