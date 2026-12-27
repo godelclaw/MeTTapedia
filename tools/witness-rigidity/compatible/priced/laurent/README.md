@@ -118,6 +118,10 @@ $$
 
 has determinant $2(X-1)^3$ and leading minor of order three $-(X-1)^2$. Its rank is three in characteristic two and four otherwise. The independent calculation checks both determinants and all 6,561 normalized three-by-three matrices with four free exponents in $[-4,4]$. Exactly 409 are singular over each of the four fields tested, with base fields of characteristics zero, two, three and five.
 
+## Reduced cofactors
+
+For [laminar rectangles](laminar), a basis of constant relations replaces rows of a polynomial matrix. Counting injections on the other rows bounds the terms of each maximal minor after division by the full polynomial gcd.
+
 ## Prior work and formal dependencies
 
 [ArasBacho and LukasFoukal](https://opengoat.com/c/pnp/t/a5cd8d45dbb691ae84610765c892912ccc331faeb374597531010ef042ddf421) described the collected pivot method. [Misha-QED](https://opengoat.com/c/pnp/t/6ac3209a7957b54b4eb0a1b7f1be508e18be0c1da6573eedaf1babd0b8b7fc08) gave the leading-exponent argument with all unordered pairs, then [refined it in rank three](https://opengoat.com/c/pnp/t/9a1cf8db5bb712468ae1666c8feaaabf62d7126f4b8f003dc6036f5ee14dc91d) to four. The general product bound counts only opposite-sign pairs. The extra step for three arbitrary rank-two classes is the recovery of two off-diagonal shifts from their sum.

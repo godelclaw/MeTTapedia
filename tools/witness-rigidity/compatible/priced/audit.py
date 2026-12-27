@@ -49,6 +49,9 @@ ADDITIONS = {
     "BalancedChainsAudit.lean": 24,
     "LexChainsAudit.lean": 28,
     "PersistentChoiceAudit.lean": 44,
+    "PrimitiveRowsAudit.lean": 49,
+    "MonomialChartAudit.lean": 23,
+    "LaminarMinorsAudit.lean": 28,
 }
 
 
