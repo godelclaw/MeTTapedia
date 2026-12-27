@@ -63,6 +63,8 @@ import MettapediaFourColor.LocalPortFloodGain
 import MettapediaFourColor.LocalPortFloodImprove
 import MettapediaFourColor.LocalPortFloodResidual
 import MettapediaFourColor.LocalPortFloodDense
+import MettapediaFourColor.LocalPortFloodDistinct
+import MettapediaFourColor.LocalPortFloodAllOpposite
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2623,6 +2625,61 @@ run_cmd do
      ``Port.Height.Flood.sparse_gain,
      ``Port.Height.Flood.dense_of_no_gain,
      ``Port.Height.Flood.dense_sufficient]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "A fifth seam from two shared hexagons"
+    [``Port.Height.Flood.two_left,
+     ``Port.Height.Flood.unexposed,
+     ``Port.Height.Flood.add_anchor,
+     ``Port.Height.Flood.even_spaced,
+     ``Port.Height.Flood.even_first,
+     ``Port.Height.Flood.even_double,
+     ``Port.Height.Flood.chain_first,
+     ``Port.Height.Flood.chain_paths,
+     ``Port.Height.Flood.chain_rank,
+     ``Port.Height.Flood.decagon_inside,
+     ``Port.Height.Flood.even_sparse,
+     ``Port.Height.Flood.chain_colour,
+     ``Port.Height.Flood.four_losses,
+     ``Port.Height.Flood.tie_fifth,
+     ``Port.Height.Flood.shift_divides,
+     ``Port.Height.Flood.decagon_ready,
+     ``Port.Height.Flood.tied_route,
+     ``Port.Height.Flood.seam_repair,
+     ``Port.Height.Flood.twin_even,
+     ``Port.Height.Flood.seam_site,
+     ``Port.Height.Flood.paired_colour,
+     ``Port.Height.Flood.paired_gain,
+     ``Port.Height.Flood.triple_two,
+     ``Port.Height.Flood.separate_of_no_gain,
+     ``Port.Height.Flood.separate_sufficient]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Only perimeter losses at exposed seams"
+    [``Port.Height.Flood.saturated,
+     ``Port.Height.Flood.Band.rim_loss,
+     ``Port.Height.Flood.Band.boundary_gate,
+     ``Port.Height.Flood.Band.seam_clear,
+     ``Port.Height.Flood.Band.seam_start,
+     ``Port.Height.Flood.seam_wheel,
+     ``Port.Height.Flood.plain_paint,
+     ``Port.Height.Flood.plain_colour,
+     ``Port.Height.Flood.plain_gain,
+     ``Port.Height.Flood.only_opposite,
+     ``Port.Height.Flood.opposed_profile,
+     ``Port.Height.Flood.force_opposite]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

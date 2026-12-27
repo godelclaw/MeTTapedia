@@ -5930,6 +5930,86 @@ therefore allows only crowded isolated pentagons in the five/six
 case, alongside the earlier triple condition. It still includes
 maps with larger faces.
 
+### Two pentagons sharing two hexagons
+
+In the same geometric domain, take a pentagon surrounded by
+hexagons. If a second pentagon shares two of those hexagons, the
+map has a [complete Tait colouring](../MettapediaFourColor/LocalPortFloodPaired.lean).
+The second pentagon is one of the five even sites, or seams, of
+the decagon. Its two contacts determine that position.
+
+**Tie four seams first.** Leave out the pentagonal seam. The other
+four form an open chain, so the deletion argument gives a proper
+exterior in which all four have the same colour. Tying the fifth
+would close the chain and the order argument would fail.
+
+**Insert the last seam.** Erase it, give it the common name, and
+allow ordinary vertices to peel again. In any set stuck under
+peeling, all five odd sites are absent. Each loses a petal and
+sees two seams which count as one, or loses a seam too. Thus
+the last seam loses two petals and its two rim neighbours.
+It has degree five, leaving room for at most one survivor.
+
+But if an ordinary neighbour survives, both triangles on the
+edge to it supply distinct common neighbours. The survivor can
+lose at most one neighbour, so at least one of those two must
+also survive. This contradiction [allows the fifth seam to join](../MettapediaFourColor/LocalPortFloodFifth.lean).
+Restore all ordinary vertices in reverse. The switches preserve
+the common name through the hole.
+
+**Fill the wheel.** Start reading one site later. This lands
+exactly in the [five-hat repair](../MettapediaFourColor/LocalPortHats.lean).
+A nonconstant list on the other sites permits a greedy fill.
+The alternating case needs the existing whole-component exchanges.
+The [change of origin](../MettapediaFourColor/LocalPortFloodOrigin.lean)
+preserves every separator. The resulting colouring agrees with
+the last field on the entire exterior.
+
+In the [remaining problem](../MettapediaFourColor/LocalPortFloodDistinct.lean)
+an isolated pentagon has at least three distinct pentagons at
+distance two. Indeed at least three of the five sectors are
+blocked, since two free ones cannot be consecutive. The same
+pentagon can no longer block two sectors. In the decagon test
+only the pattern containing odd sites 1, 3, 7 up to rotation,
+with no marked seam, remains. Larger faces are unrestricted.
+
+### From two free sectors to one
+
+The degree bound gives a stronger argument on an induced perimeter.
+Use independent anchors, each shared by two petals. Assume the
+ordinary rim sites peel and each anchor has two distinct unmarked
+rim neighbours. Put the anchors in an order so each has at most
+one rim neighbour leading to a later anchor in two rim steps.
+There is no condition on short paths through the rest of the map.
+
+Suppose some ordinary vertices survive. As before, an exposed
+anchor exists. It has lost both petals and both rim neighbours.
+It needs two survivors, so [all six positions are accounted
+for](../MettapediaFourColor/LocalPortFloodRimLoss.lean).
+In particular, each exposed deletion next to it and outside the
+hole lies on the rim. Take the earliest exposed anchor. Walking
+in the two directions around it forces two distinct exposed
+deletions, each leading to a later exposed anchor. The rim is
+induced, so both contacts follow rim edges. That contradicts
+the order. [Restoring the deletions](../MettapediaFourColor/LocalPortFloodChainRule.lean)
+again gives one exterior for the entire repair.
+
+Apply this to a hexagon with one pentagon and five hexagons around
+it. Positions 3, 5, 7, 9, 0 form just such an open chain. This
+[one free sector](../MettapediaFourColor/LocalPortFloodPlainGain.lean)
+suffices even if the pentagon touches other pentagons.
+
+**Consequence for an isolated pentagon.** Every adjacent hexagon
+in an unresolved five/six map must see a second pentagon. It cannot
+be next to the first, by isolation. It cannot be two positions
+away either, because the intervening face would give a second
+shared neighbour. Thus [all five hexagons must have opposite
+pentagons](../MettapediaFourColor/LocalPortFloodAllOpposite.lean).
+These are five distinct second pentagons. Of the 1,024 decagon
+masks, the only one still possible has all five odd positions
+marked and no even positions marked. This necessary condition
+at an isolated pentagon says nothing about how many such maps exist.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
