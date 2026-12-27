@@ -160,6 +160,7 @@ ADDITIONS = {
     "ProfileTilingAudit.lean": 20,
     "MaskOptimalAudit.lean": 1,
     "VertexLiftAudit.lean": 23,
+    "MirrorPriceAudit.lean": 38,
 }
 
 

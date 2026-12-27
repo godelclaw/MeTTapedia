@@ -55,6 +55,8 @@ The [critical block sensitivity method](https://arxiv.org/abs/1311.2355) relates
 
 [Returning only a vertex](vertex) takes exactly seven bits. The signed rectangle bound changes when a leaf can leave the selectors and values unspecified.
 
+[The six-bit parity game](parity) illustrates a way past the ordinary signed score bound. Changing prices after reserving three-faces leaves 16 triples to check for the exact partition number 40.
+
 ## Verification
 
 The [Lean modules](../../../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) are organized as follows.
