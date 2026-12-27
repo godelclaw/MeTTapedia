@@ -110,6 +110,9 @@ ADDITIONS = {
     "SchurEntryAudit.lean": 6,
     "SignFiveAudit.lean": 15,
     "PatternRateAudit.lean": 31,
+    "CostDualAudit.lean": 11,
+    "TropicalMenuAudit.lean": 35,
+    "PriceRegisterAudit.lean": 10,
 }
 
 

@@ -41,7 +41,80 @@ Choose a maximum private family with one distinguishing continuation per row. Fo
 
 For equality, use pairs $(a,i)$ as both rows and columns. Compatibility reads only $a$. A static price forces at most one row per $a$. The column with second label $i$ charges zero for that label and one otherwise. Every row becomes indispensable, an exact factor of the number of labels. On universal support for length $n$ words, the same binary price forces $|W|^n$ rows while even the best static order forces only one.
 
-## Verification
+## Costs that depend on the continuation
+
+Consider prices on the accepted entries of this complete table.
+
+| Witness | Continuation A | Continuation B |
+|---|---:|---:|
+| First | 0 | 0 |
+| Second | 2 | 1 |
+
+The first row is always cheaper. Every offer has a representative of size at most one. Yet the unique cheapest assignment of the two columns to distinct witnesses has cost one and uses both rows. Charging the first row an additional $3/2$ makes both choices strictly necessary on the two-row offer. Even with **no** additional charge the two independent words First–Second and Second–First now win at A–B and B–A respectively. In the limit this table has representative growth rate two.
+
+### A finite identity
+
+Let $A(w,x)$ be a real charge for an accepted pair and $+\infty$ otherwise. Write $D(A)$ for the maximum, over finite offers from a fixed finite row set, of the minimum representative count preserving all budgets. The column set may be infinite. Write $t(A)$ for tropical rank in the min convention. This is the size of the largest square submatrix having a unique minimum-cost bijection of finite cost, with value zero if no entry is available. For a row charge $u$ write $(A+u)(w,x)=A(w,x)+u(w)$. Then
+
+$$
+D(A) \le t(A) = \max_u D(A+u).
+$$
+
+To see the equality, number the rows and columns of a minor so its winning assignment is diagonal. Form the differences $d(i,j)=A(j,i)-A(i,i)$ where available. Uniform advantage $\epsilon$ after adding row charges means
+
+$$
+\epsilon + u(i)\le d(i,j)+u(j)
+\quad\text{for every allowed }j\ne i.
+$$
+
+This holds for some $u$ exactly when every feasible reassignment $\sigma$ has excess cost at least $\epsilon$ times its number of moved positions. Necessity follows by summing. For sufficiency, subtract $\epsilon$ from the off-diagonal differences. Every simple cycle has nonnegative cost, since rotating its vertices gives a reassignment. At each vertex take the least cost of a simple path starting there, allowing a path of length zero. Prepending one edge and excising a cycle if necessary gives the inequalities. In particular a unique optimum permits some $\epsilon>0$. With no alternative feasible assignment, every finite margin is possible.
+
+The adjusted rows form a private family. Conversely, choose one private column per row of such a family. Strict inequalities imply distinct rows and columns and make the diagonal the unique cheapest assignment after summing and cancelling the row charges. This also proves invariance of $t$ under arbitrary row and column offsets. For zero accepted costs the tropical rank is exactly the triangular size.
+
+### An asymptotic identity
+
+Let $A^{\otimes n}$ use independent words, summed charges and coordinatewise feasibility. Put $D_n=D(A^{\otimes n})$ and $t_n=t(A^{\otimes n})$. There is $b\ge 0$ such that
+
+$$
+ D_n\le t_n\le b^n\quad(n>0),
+ \qquad \lim_n D_n^{1/n}=\lim_n t_n^{1/n}=b.
+$$
+
+For a fixed $n$, take an optimal minor. Subtract the smallest row adjustment from all adjustments and round down to the grid of step $\epsilon$. Every rounding error is strictly smaller than the certified margin, so strict preference remains. Let $k$ bound the largest resulting integer label. In $m$ independent copies, restrict the rows to a largest class of equal total label. The adjustments cancel for comparisons inside this class. Flattening the words gives
+
+$$
+t_n^m\le(mk+1)D_{mn}.
+$$
+
+Here $k$ depends on the chosen minor and $n$, and may be large. The proof fixes $n$ before sending $m$ to infinity. The product of two private families is private for summed charges, so Fekete's lemma and the same linear-loss argument apply. In particular adding **fixed** row and column offsets to the one-copy table leaves the rate unchanged. Absolute threshold answers need not stay equal.
+
+### How shared history changes the answer
+
+Use all words of length $m+n$ with Hamming distance as price. The unadjusted representative count and tropical rank both equal $|W|^{m+n}$. Assign distinct nonnegative integer labels to the prefixes of length $m$. Add the row charge $(m+n+1)$ times the prefix label. The count becomes **exactly** $|W|^n$ for a nonempty alphabet, while the tropical rank stays $|W|^{m+n}$.
+
+Indeed, a cheaper label beats a more expensive one at every continuation. Within a label each word wins at itself. Thus the largest private family is exactly a largest label class. These charges can depend on the whole prefix and have exponentially many levels. The effect survives in the limit when the prefix occupies a fixed positive fraction of the word. The example concerns the size of an explicit menu. A device seeing the whole input can use another representation.
+
+### Prior work and checks
+
+The tropical rank definition is from [Develin, Santos and Sturmfels](https://arxiv.org/abs/math/0312114). Related unique assignment and scaling arguments appear in [Akian, Gaubert and Guterman, §4.3](https://www.cmap.polytechnique.fr/~gaubert/COURSM2/SCHEDULINGGAMES/FURTHERREADING/AkianGaubertGutermanIJACfinal.pdf). The dual inequality is the classical potential characterization of the minimum cycle mean, as in [Végh's notes, Chapter 1](https://www.laszlovegh.eu/bonn/Bonn-stronglypoly.pdf). The mathematical connection developed here is the interpretation by priced representatives and the finite loss estimate relating that interpretation to independent tropical tensor powers. The powers used here have exponentially many rows. Ordinary iterated matrix composition has different dimensions.
+
+| Lean source | Results |
+|---|---|
+| [Paths](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CostDualPaths.lean), [minima](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CostDualMinimum.lean), [margin](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CostDualMargin.lean) | Cycles as permutations, simple path minima, exact margin criterion |
+| [Model](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuModel.lean), [rank](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuRank.lean) | Local inequalities, unique assignment, sharp maximum over row charges |
+| [Grid](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuDiscrete.lean), [offsets](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuOffsets.lean) | Quantization, invariance, zero-cost identification |
+| [Tensor](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuTensor.lean), [repetition](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuRepeat.lean), [capacity](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TropicalMenuCapacity.lean) | Finite and asymptotic identities including empty support |
+| [Hamming distance](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceRegisterHamming.lean), [prefix](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceRegisterPrefix.lean) | Exact loss from a prefix charge |
+
+The [dual](../../../CostDualAudit.lean), [tropical](../../../TropicalMenuAudit.lean) and [register](../../../PriceRegisterAudit.lean) audits cover 11, 35 and 10 results. A separate [finite test](tropical.py) enumerates all 19,683 three-by-three tables with entries absent, zero or one. Of these, 11,082 have tropical rank three. Their unadjusted counts are one in 1,692 cases, two in 8,640 and three in 750. The test enumerates assignments and directly searches for adjustments attaining the best finite margin or a positive margin when it is unbounded. It also checks 256 two-by-two tables and their squares, and all four prefix lengths on three binary letters.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PriceRegisterPrefix
+lake env python3 -B ../../tools/witness-rigidity/replay.py CostDualAudit TropicalMenuAudit PriceRegisterAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/rates/tropical.py
+```
+
+## Verification of the order bounds
 
 | Lean source | Results |
 |---|---|
