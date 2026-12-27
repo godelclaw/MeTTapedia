@@ -3378,6 +3378,45 @@ The gap is measured from the independent maximum to the largest
 colour class. The lower bound holds for every colouring. The
 displayed colouring need not minimize the gap.
 
+## Residue motions
+
+Run `phase_residue_laws.py` with the four arguments of
+`phase_layer_bend.py`. Each bit pair means its low bit minus
+its high bit modulo three. The five implications check the
+three-unit relation, simultaneous avoidance of two zeros, the
+one-in-three collision, a blank triangle turn and the difference
+of the two vertex readings. Readback tests every ten-bit input
+against residue arithmetic. Dropping the third unit condition
+gives 64 failures including unused bits. The linked proof used
+135,837 instructions, 1,292,315 bytes raw and 952,670 Zstandard
+bytes, with a median of 7.10 ms over five checks.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-six-independent-tests-give-one-common-colouring)
+carries the geometry, elimination and counting argument.
+
+Run `python3 -B phase_residue.py`. The first four cases use the
+embedded inputs of `phase_odd_moves.py` in order. The next two
+use other markings of the first and third inputs. The last case
+is the seven-position disk chain with one block. Its maximum
+marking forces a zero, so a different marking is used.
+
+| Vertices | Marks | Geometric groups | Linear groups | After forced equalities | After moves | Edges checked |
+|---:|---:|---:|---:|---:|---:|---:|
+| 28 | 6 | 6 | 3 | 1 | 1 | 78 |
+| 29 | 5 | 4 | 1 | 1 | 1 | 81 |
+| 28 | 5 | 5 | 1 | 1 | 1 | 78 |
+| 29 | 5 | 3 | 1 | 1 | 1 | 81 |
+| 28 | 6 | 11 | 10 | 10 | 6 | 78 |
+| 28 | 6 | 11 | 10 | 7 | 5 | 78 |
+| 86 | 18 | 28 | 23 | 6 | 6 | 252 |
+
+The replay uses the displayed graph constructions and fixed marking
+choices. It reduces linear forms on the vertex variables, records
+the actual motion directions, finds values on a basis of at most
+six remaining demands and reverses the moves. The final assignment
+is checked on every original edge. These are program checks. The
+general theorem does not depend on these marking choices or on the
+small search for an explicit witness.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

@@ -4812,6 +4812,97 @@ argument is on adjacency, with [embedding checks](../../../tools/fourcolor/micro
 on particular inputs. The obstruction concerns the choice of a
 colour class. It places no lower bound on the length of a proof.
 
+### When six independent tests give one common colouring
+
+Choose an independent set A of vertices on the triangulated sphere
+and reserve the fourth colour for it. The remaining names are
+residues modulo three. Here is a sufficient condition that tests
+one edge at a time after a linear calculation.
+
+**Write the differences.** Give the directed edge from i to j the
+value `w(j) − w(i)` when both ends are unmarked and zero otherwise.
+Call the former edges free. Reversing an edge negates the value.
+On a triangle missing A all three differences in cyclic order must
+agree, since three distinct residues have sum zero. Around each
+mark the differences along its link must add to zero. Call any
+solution of these homogeneous equations a motion. The extra demand
+for a colouring is that every free edge be nonzero.
+
+These rules are exact, including the zero values of intermediate
+motions. On the sphere one can integrate along the unmarked edges.
+The blank triangles and the holes around marks give the closed
+walk equations. [Lean](../MettapediaFourColor/LocalPortResidueCoordinates.lean)
+uses the spherical edge-to-corner exactness theorem on the actual
+darts and recovers the *same* differences. Equivalently one can work
+on vertex variables with just the sum-zero rows of the blank
+triangles, allowing all three names to coincide in an intermediate
+motion.
+
+**Tighten the equations.** Whenever three demanded evaluations,
+with either choice of sign on each, always sum to zero, require
+these three signed evaluations to be equal. Indeed three nonzero
+residues sum to zero only if they agree. This preserves every
+successful assignment. Each strict change lowers dimension. Stop
+when all these equalities already hold. If a demanded evaluation
+now vanishes identically this choice of A fails.
+
+**Remove easy groups.** Group edges that vanish together on the
+entire current space. Reversals and turns through blank triangles
+are examples. Proportional functions have the same zero set.
+If a direction hits only one or two groups among those still
+required, remove them. In reverse order add a multiple of that
+direction. Each group forbids just one of the three multiples
+and every edge still required at removal keeps its value.
+[Schedule.lift](../MettapediaFourColor/LocalPortResidueSweep.lean)
+works for every solution of the last set.
+
+**Six groups suffice.** Suppose each remaining group can be made
+nonzero individually, yet simultaneous success is impossible.
+Choose a smallest impossible subset of demands, one representative
+per group. Pick one demand i. Some motion p vanishes at i and
+nowhere else on this subset. Restrict attention to motions x
+taking one fixed nonzero value at i. There are m other demands.
+The ratios `x(j)/p(j)` must run through all three residues. If one
+is missing, subtract that multiple of p and finish.
+
+Any pair of these ratios agrees exactly one time in three over
+this slice. Otherwise their difference would be constant on the
+slice, hence proportional to evaluation at i on the whole space.
+A zero constant would put them in the same group. A nonzero
+constant would give a three-term relation, so tightening would
+already have grouped the demands. Thus there is a direction
+preserving i and varying the difference. Its three translates
+give exactly one agreement.
+
+| Other demands m | Most agreeing unordered pairs if all residues occur | Mean required |
+|---:|---:|---:|
+| 3 | 0 | 1 |
+| 4 | 1 | 2 |
+| 5 | 3 | 10/3 |
+
+Fewer than three cannot display three residues. This proves the
+[lower bound of seven](../MettapediaFourColor/LocalPortResidueSeven.lean).
+The formal count includes the diagonal and both orders.
+For at most six remaining groups, individual nonvanishing is
+therefore **equivalent** to a common solution. This conclusion
+about individual tests depends on the forced equations and the
+width bound. It gives no general permission to paste marginal
+colouring witnesses.
+
+**Geometric use.** Count one group per side-connected component
+of blank triangles and one per free edge in no blank triangle.
+This upper bound is independent of component sizes. It can drop
+further through the linear equations. [Native gain and the residual
+obstruction](../MettapediaFourColor/LocalPortResidueSupply.lean)
+use a single field for both coordinate layers. Under failure, for
+every marking and every completed tightening and deletion sequence,
+either a remaining demand vanishes identically or at least seven
+projectively different demands obstruct success. Each motion hitting
+one of that set must hit two others. The unresolved supply problem
+is to find a successful marking or a way through a larger obstruction.
+[Finite replays](../../../tools/fourcolor/micromath/embedded/README.md#residue-motions)
+supply examples independently of this universal question.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
