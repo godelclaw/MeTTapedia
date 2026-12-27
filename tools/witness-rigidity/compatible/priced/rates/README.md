@@ -114,6 +114,52 @@ lake env python3 -B ../../tools/witness-rigidity/replay.py CostDualAudit Tropica
 python3 -B ../../tools/witness-rigidity/compatible/priced/rates/tropical.py
 ```
 
+## How accurately must a shared charge be known?
+
+Suppose the independent table $A$ has representative capacity $b$. At length $n$, replace the price by
+
+$$
+A^{\otimes n}(w,x)+u_n(w)+v_n(x).
+$$
+
+The row charge can inspect the complete history $w$. The column charge is arbitrary. Let $k_n$ unit intervals cover all values of $u_n$, and assume $k_n^{1/n}\to\gamma>0$. Write $D'_n$ for the adjusted worst minimum representative count. Then
+
+$$
+\frac b\gamma \le \liminf_n (D'_n)^{1/n}
+\le \limsup_n (D'_n)^{1/n}\le b.
+$$
+
+In fact $D'_n\le b^n$ at each positive length. Subexponentially many intervals preserve the rate, even if every history has a different price. Intervals can lie arbitrarily far apart.
+
+**Why precision matters.** A private row has some strict advantage over every feasible rival at its chosen column. Call the family stable at resolution $\delta>0$ if each such advantage is at least $\delta$. For fixed resolution, two stable families concatenate at the same resolution. Their maximal sizes therefore have an exponential rate $b_\delta$ by the same growth argument as before.
+
+These rates approach $b$ arbitrarily closely. Given $l<b$, pick a finite length whose unrestricted count has root greater than $l$. A maximizing family at that length has finitely many comparisons. Choose a positive gap small enough to preserve them all. Repetition now gives $b_\delta>l$. This avoids assuming any uniform spacing of the original real costs.
+
+**The transfer.** Group rows so that a price difference of at least $\delta$ in a column still gives a strict preference within its group. One group holds at least a $1/K$ fraction of any stable family if there are $K$ groups. This works even for a general change of charges. For the displayed adjustment, subdivide each unit interval into a fixed number of pieces of diameter less than $\delta$, independent of $n$. The number of groups has root limit $\gamma$, giving the lower bound. Tropical rank ignores both offsets and gives the upper bound. Without the offset assumption even an arbitrarily small entrywise change can raise the rate. On universal support, charge zero for equality of words and $\eta>0$ otherwise. All words now win at themselves for every $\eta$, however small, where a constant price required only one.
+
+**Exact test.** On words of length $n$ over a finite alphabet $W$ with Hamming cost, there exists a row charge taking at most $k$ distinct values that reduces the representative count to at most $r$ if and only if
+
+$$
+ |W|^n\le kr.
+$$
+
+Rows with a common charge remain private at their own columns. Conversely partition the words into $k$ groups of size at most $r$ and space the charges by $n+1$. The prefix example realizes this tradeoff for powers of $|W|$.
+
+| Lean source | Results |
+|---|---|
+| [Model](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionModel.lean), [rate](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionRate.lean) | Recovery by a finite margin and approximation from below |
+| [Loss](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionLoss.lean), [transfer](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionTransfer.lean) | Finite grouping bound and eventual lower bound at every level below $b/\gamma$ |
+| [Intervals](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionIntervals.lean) | Subdivision, upper bound at every length, invariance at rate one |
+| [Sharpness](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionSharp.lean), [controls](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PriceResolutionControls.lean) | Finite tradeoff and sensitivity to entrywise changes |
+
+The [audit](../../../PriceResolutionAudit.lean) covers 25 results. The [finite tests](resolution.py) verify 5,832 margin comparisons using exact prices. They also check five charge budgets and an entrywise perturbation of $10^{-40}$. The comparison with the tropical assignment argument above isolates the added hypothesis needed for a lower bound with history-dependent charges.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.PriceResolutionControls
+lake env python3 -B ../../tools/witness-rigidity/replay.py PriceResolutionAudit
+python3 -B ../../tools/witness-rigidity/compatible/priced/rates/resolution.py
+```
+
 ## Verification of the order bounds
 
 | Lean source | Results |
