@@ -35,6 +35,14 @@ Both branches return complete Tait colourings on the native dual. The
 [bounded Micromath comparison](../../tools/fourcolor/micromath/selection/README.md)
 remain separate constructions.
 
+The [degree-preserving induction](MettapediaFourColor/FourCycleAssembly.lean)
+also permits degrees below five. Cut along triangles and induced squares,
+keeping both possible diagonal fillings on each side of a square.
+Each smaller graph inherits the original upper degree bound. This proves
+colourability for every such sphere of maximum degree six. Different
+[pieces](MettapediaFourColor/FourCyclePieces.lean) can also use different
+laws, with degrees measured before gluing.
+
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.

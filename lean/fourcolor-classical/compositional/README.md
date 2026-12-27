@@ -151,6 +151,9 @@ now supplies the inputs to the matching problem.
 * [Every original five/six sphere](#all-original-fivesix-spheres)
   is four-colourable, with no bound on its size. A cyclic cut and
   the wheel argument cover complementary cases.
+* [Cuts that preserve the degree bound](#cutting-without-raising-a-degree)
+  extend this to maximum degree six and to mixtures with Eulerian
+  pieces and capped antiprisms.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -6990,6 +6993,52 @@ final theorem. The finite cap and wheel strategy checks remain
 computer-assisted. Micromath checks selected component laws and
 bounded constructions. This is a Lean proof of the whole class.
 It does not settle geometric supply on arbitrary triangulations.
+
+### Cutting without raising a degree
+
+[FourCycleDescent.colourable](../MettapediaFourColor/FourCycleAssembly.lean)
+extends the source theorem to **all finite connected simple spherical
+triangulations of maximum degree six**. Only the upper bound is needed.
+Here is the induction on the number of darts (directed edges).
+
+1. At most four vertices can be coloured separately. A clique separator
+   of size at most three gives smaller induced pieces. Match the colours
+   of the shared clique by one permutation on a complete colouring.
+2. With no such separator, a larger sphere has minimum degree four.
+   At degree four the neighbours form a square in cyclic order.
+   A chord would give a separating triangle through the centre.
+3. At any induced square, cut along it and try **both diagonals on
+   each side**. Each filled side is a smaller simple spherical
+   triangulation. Each boundary vertex lost at least one incident edge
+   on the discarded side and gains at most one diagonal. No degree
+   can increase. This is the [degree estimate](../MettapediaFourColor/FourCycleDegreeDescent.lean)
+   that permits all four recursive calls.
+4. Write colours as pairs of bits and read successive differences
+   around the square. Up to renaming the three nonzero differences,
+   the relevant words are `aabb`, `abba` and `abab` with `a ≠ b`.
+   The two diagonals give the first or third and the second or third,
+   respectively. If both yield only the third, a noncrossing Kempe
+   pairing joins adjacent positions. Swapping that component gives
+   the first or second. Each side now has at least two of three
+   [joint types](../MettapediaFourColor/FourCycleKempeStates.lean).
+   Their intersection gives a whole colouring on each side.
+   Align all four vertices at once and glue.
+5. The remaining degrees are five and six. Apply the source theorem.
+
+The induction also works with a different final step. Its
+[remaining graphs](../MettapediaFourColor/FourCycleCore.lean) have no
+small clique separator or induced square, minimum degree at least five
+and a vertex of degree at least seven. Their vertices inject back into
+the input with each degree bounded by its original value. This last
+case is open in general.
+
+The [assembly theorem](../MettapediaFourColor/FourCyclePieces.lean)
+allows different maximal pieces in one sphere. Each may be small,
+have maximum degree six, have all degrees even or be a capped
+antiprism. The degrees are measured inside each piece. There is no
+upper bound on the degree after gluing. The argument uses the
+Gonthier–Emery Kempe machinery and inherits the computer-assisted
+steps of the five/six result.
 
 ### When can all the useful choices coexist?
 

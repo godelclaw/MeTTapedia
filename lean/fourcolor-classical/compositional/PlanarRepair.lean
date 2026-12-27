@@ -86,6 +86,7 @@ import MettapediaFourColor.LocalPortFloodPressureGain
 import MettapediaFourColor.LocalPortFloodClusteredGain
 import MettapediaFourColor.LocalPortFloodSpokeWheel
 import MettapediaFourColor.LocalPortFloodOriginalSource
+import MettapediaFourColor.FourCyclePieces
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3550,6 +3551,60 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing five-six construction {n}"
   logInfo m!"Both constructions and original integration verified in {seen.toList.length} declarations."
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Degree bounds across triangular and quadrilateral cuts"
+    [``FourColor.FourCycleDescent.simple,
+     ``FourColor.FourCycleDescent.degree_le,
+     ``FourColor.FourCycleDescent.ncardDegree,
+     ``FourColor.FourCycleDescent.Smaller.native,
+     ``FourColor.FourCycleDescent.fill,
+     ``FourColor.FourCycleDescent.four_cycle,
+     ``FourColor.FourCycleDescent.induced_below,
+     ``FourColor.FourCycleDescent.clique,
+     ``FourColor.FourCycleDescent.no_cut,
+     ``FourColor.FourCycleDescent.no_three,
+     ``FourColor.FourCycleDescent.minimum_four,
+     ``FourColor.FourCycleDescent.no_chord,
+     ``FourColor.FourCycleDescent.induced,
+     ``FourColor.FourCycleDescent.Below.trans,
+     ``FourColor.FourCycleDescent.core,
+     ``FourColor.FourCycleDescent.induction_below,
+     ``FourColor.FourCycleDescent.assemble,
+     ``FourColor.FourCycleDescent.colourable,
+     ``FourColor.FourCycleDescent.pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.FourCycleDescent.colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.degree_le, ``FourColor.FourCycleDescent.four_cycle,
+      ``FourColor.FourCycleGeometricGluing.colourable, ``FourColor.FourCycleKempeStates.common_state,
+      ``FourColor.IntrinsicSphericalAssembly.reconstruct, ``FourColor.NativeFiveSixComplete.colourable,
+      ``FourColor.NativeFiveSixDual.cyclic_five,
+      ``FourColor.NativeFivePortSourceColouring.tait_of_cut,
+      ``FourColor.NativeFivePortShoreSupport.nonterminal,
+      ``FourColor.CompleteShoreGluing.glue,
+      ``Port.Height.Flood.five_six_colour,
+      ``Port.Height.Flood.at_cluster, ``Port.Height.Flood.away_colour,
+      ``FourColor.NativeFivePortSourceColouring.original_colourable] do
+    unless seen.contains n do
+      throwError m!"Missing degree descent construction {n}"
+  logInfo m!"Clique gluing, both diagonals and both five-six branches verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
