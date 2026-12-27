@@ -171,6 +171,8 @@ ADDITIONS = {
     "LatticePackingAudit.lean": 42,
     "QuantileAudit.lean": 55,
     "SortedPriceAudit.lean": 42,
+    "TournamentOrderAudit.lean": 26,
+    "BlockGluingAudit.lean": 47,
 }
 
 
