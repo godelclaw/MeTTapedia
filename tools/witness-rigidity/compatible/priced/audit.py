@@ -179,6 +179,9 @@ ADDITIONS = {
     "IntegralSectionAudit.lean": 87,
     "RectangleLawAudit.lean": 70,
     "compatible/priced/agreement/coupling/Bridge.lean": 23,
+    "LinearBudgetAudit.lean": 30,
+    "SortedBudgetAudit.lean": 24,
+    "ThreePointAudit.lean": 95,
 }
 
 

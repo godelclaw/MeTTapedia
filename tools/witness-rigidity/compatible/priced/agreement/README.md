@@ -4,6 +4,8 @@ A path of $n$ edges has unit capacity at each vertex. Pack weights on edges subj
 
 [The path proof](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LatticePackingPath.lean) works at every length. A cover of each prefix pairs the last two edges at their common vertex and continues backwards. This example attains the following stability bounds everywhere at once.
 
+[A different threshold problem](threshold) asks when sorting preserves the pass or fail boundary of a loss with fixed marginals. Three input atoms suffice to detect every failure. Two can miss one. The local test also characterizes which observations suffice on any finite lattice.
+
 ## Ordered packings
 
 Let $S$ be a finite set of outcomes closed under meet and join in a lattice. An outcome $x$ uses one unit of each resource in a finite nonempty set $D(x)$. Assume

@@ -1,3 +1,6 @@
+import Mettapedia.Combinatorics.WitnessRigidity.ThreePointSharp
+import Mettapedia.Combinatorics.WitnessRigidity.SortedBudgetLive
+import Mettapedia.Combinatorics.WitnessRigidity.LinearBudgetContact
 import Mettapedia.Combinatorics.WitnessRigidity.RectangleLawAgreement
 import Mettapedia.Combinatorics.WitnessRigidity.IntegralSectionMissing
 import Mettapedia.Combinatorics.WitnessRigidity.SignedMarginalLocalPrice
@@ -345,6 +348,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 3040 do throwError "Expected 3040 modules, found {modules}"
+  unless modules == 3079 do throwError "Expected 3079 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"
