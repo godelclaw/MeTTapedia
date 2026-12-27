@@ -3219,6 +3219,30 @@ are all zero. Matchings are counted per direction. The replay
 constructs both fields and checks every incidence in each success.
 It makes no claim about all starts or longer sequences.
 
+## Shared choices for several gaps
+
+Run `phase_mesh_laws.py` with the four arguments of
+`phase_layer_bend.py`. The first six of ten inputs are x, y,
+u, v, p, q. For splicing, the constraints are x+y=p and u+v=q
+modulo two. The common component has one choice y=u, so x+v=p+q.
+Omitting that equality gives 128 failures in 1,024 assignments.
+The other four laws read the port difference, propagate a switch
+through a cubic vertex, add cuts and close a path.
+The linked proof took 78,312 instructions, 742,778 raw bytes,
+506,135 Zstandard bytes and a median of 4.67 ms over five checks.
+These are Boolean implications. The arbitrary finite geometry
+and existence of compatible choices are proved in
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortMeshPlay.lean).
+
+Run `python3 -B phase_mesh.py` for the separate truncated spheres.
+The graphs have 72, 144, 216 and 720 vertices. The reduced sets
+have 6, 10, 14 and 42 gaps. One changed request takes respectively
+1, 2, 3 and 10 complementary cycle switches. The replay verifies
+actual fields before and after each switch, an independent full
+colouring, and the short cuts on the first three examples.
+The [family argument](../../../../lean/fourcolor-classical/compositional/README.md#can-several-gaps-request-different-port-patterns)
+explains the exact distance in this move model.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

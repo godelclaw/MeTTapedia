@@ -4382,6 +4382,99 @@ some choice always works remains open. Under failure the
 forces nonzero demand on a component after every such move and
 every joint subset, for every possible second direction.
 
+### Can several gaps request different port patterns?
+
+**Yes, after reducing the set of gaps with a fixed perfect
+matching.** This is an existence theorem for every perfect
+matching on the cubic sphere. It includes a rule for choosing
+which gaps remain. It does not assert that every matching
+admits a gap-free field.
+
+Name the three nonzero colours 10, 01 and 11. Keep one perfect
+matching M. Its edges carry 10 or zero. All other edges carry
+01 or 11. At a zero the other two edges at each end agree.
+Ask for the same colour on all four ports or a different
+colour at the two ends. These are binary requests. They do
+not prescribe an absolute colour.
+
+The [reduction](../MettapediaFourColor/LocalPortMeshControl.lean)
+starts from any conserved field of this kind. One always exists,
+for example put zero on M and 01 elsewhere. Use changes by 10
+to shrink the set of zeros by inclusion until no further
+nonempty subset can be cleared without creating a new zero.
+One reduced set suffices for **every** binary request vector.
+The matching values can now stay fixed throughout. Each switch
+exchanges 01 and 11 on a whole component of the complement
+of M, which is a cycle.
+
+**Hand proof.** Contract those cycles and draw only the remaining
+zeros as edges, keeping loops and parallel edges. A circuit of zeros
+would give a repair. In each visited component join its two used
+ends along the cycle. Adding 10 around the resulting closed route
+clears the circuit of zeros. The traversed cycle edges stay nonzero.
+Thus we have a forest. Choose a root in each tree. At a tree edge,
+the parent's choice and the desired equality determine whether
+to switch the child. No second parent can conflict. The changes
+also work together when an entire branch must change.
+
+**Face version proved in Lean.** A second description is useful
+when two patches share faces. Integrate the matching into two
+palettes. An edge belongs to M exactly when its incident faces
+use the same palette. At each end its third face, the tip, has
+the other palette. Choose gaps whose incident faces belong to B
+and draw the rims of A as a trace. Add the chosen gaps.
+
+* If the ends of a chosen gap are joined even with that gap
+  removed, toggle the first bit around a return. Integrate the
+  change and use it only on B. It closes that gap and possibly
+  other chosen gaps. No other comparison of equality changes.
+* Otherwise each chosen edge separates the trace with these edges
+  added. For each desired change, take the cut on one side of
+  that edge. Add the cuts modulo two. The result is constant
+  around every A face, and changes just the requested differences
+  at the tips. Reversing the argument gives the
+  [exact alternative](../MettapediaFourColor/LocalPortMeshChoice.lean).
+  Its two outcomes are mutually exclusive.
+
+Take an inclusion minimum on the entire map. The two sets of
+requests act on different palettes, so they give one full field.
+[Conservation](../MettapediaFourColor/LocalPortMeshPlay.lean)
+forces the change on every complementary cycle to be constant.
+A hypothetical failure of residual gain now requires a nonempty
+reduced set on **each** perfect matching, with a blocked further
+phase even after **any** simultaneous choice. Finding a matching
+or a change of direction which avoids this remains open.
+
+**A long dependency with a short solution.** Take 2n rings of
+length six. Join successive rings by vertical edges and one
+consistent diagonal per square, and cap each end by a pole.
+Truncate every vertex to a polygon. Match the polygons along
+the old edges. There are 72n vertices in the cubic graph.
+Use as zeros the vertical paths in columns 0 and 3, and edges
+12 and 45 on both end rings, with indices from 0. This forest
+has 4n+2 edges. Alternate on each polygon but repeat at a zero.
+This closes up since the number of repetitions has the parity
+of the polygon length. A subset repair keeping this matching
+would have even incidence at every polygon, impossible in a
+forest. Inclusion minimality allows smaller sets elsewhere.
+
+Make all requests equal, then reverse only the middle request
+on the first path. The changes on the 2n polygons of that path
+must be constant on each of the two halves and opposite across
+the middle. Exactly n whole polygon switches suffice and are
+necessary. This counts single complementary-cycle switches
+with the matching values fixed. It gives no lower bound for
+unrestricted recolouring or proof length.
+
+In fact the whole graph has a short independent colouring.
+Give the old polygons 0. On the faces from old triangles,
+assign 3 to each band triangle touching a horizontal edge above
+and 1 to each touching one below. On the top cap alternate
+1 and 2, and on the bottom cap alternate 2 and 3.
+Take differences across the edges. This family argument is
+by hand with [finite replays](../../../tools/fourcolor/micromath/embedded/phase_mesh.py).
+The general control theorem is kernel checked.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
