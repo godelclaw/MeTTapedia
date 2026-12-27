@@ -183,6 +183,7 @@ ADDITIONS = {
     "SortedBudgetAudit.lean": 24,
     "ThreePointAudit.lean": 95,
     "ConditionalGridAudit.lean": 36,
+    "KernelLiftAudit.lean": 78,
 }
 
 

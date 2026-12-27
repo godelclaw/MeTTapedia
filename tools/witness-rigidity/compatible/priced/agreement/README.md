@@ -6,6 +6,8 @@ A path of $n$ edges has unit capacity at each vertex. Pack weights on edges subj
 
 [A different threshold problem](threshold) asks when sorting preserves the pass or fail boundary of a loss with fixed marginals. Three input atoms suffice to detect every failure. Two can miss one. The local test also characterizes which observations suffice on any finite lattice.
 
+[Conditional resampling](refinement) characterizes the least observers that retain joint costs and the hidden tests that can remain balanced under those observations.
+
 ## Ordered packings
 
 Let $S$ be a finite set of outcomes closed under meet and join in a lattice. An outcome $x$ uses one unit of each resource in a finite nonempty set $D(x)$. Assume
