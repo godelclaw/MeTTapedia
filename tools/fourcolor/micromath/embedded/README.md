@@ -3349,6 +3349,35 @@ complete smaller colouring and every original edge. These are
 program replays. The general theorems use the incidence hypotheses
 and do not call the selector or the graph matcher.
 
+## An independent set that is too large
+
+Run `phase_halo_laws.py` with the four arguments of
+`phase_layer_bend.py`. Five Boolean implications cover the forced
+period, the disk fill, the shift at a join, independence on a
+pentagon and the equality condition at R. Omitting the shared
+avoided colour from the first law gives 24 counterassignments.
+The linked proof took 99,703 instructions, 946,848 bytes raw,
+674,208 bytes with Zstandard and a median of 5.63 ms over five
+checks. The [Lean proof](../../../../lean/fourcolor-classical/compositional/README.md#when-the-largest-independent-set-cannot-be-a-colour-class)
+handles arbitrary lengths, sums, quotients and reconstruction.
+
+Run `python3 -B phase_halo.py`. The finite replay checks planarity,
+facial triangles, minimum degree five, absence of chordless
+quadrilaterals, the degree-five links at chordless pentagons and
+the explicit colouring against all edges. The second row also
+checks the primal cuts directly.
+
+| Rim | Blocks | Vertices | Independent maximum | Colour sizes in this construction | Proven minimum gap |
+|---:|---:|---:|---:|:---|---:|
+| 6 | 1 | 74 | 26 | 16, 16, 16, 26 | 0 |
+| 7 | 1 | 86 | 30 | 18, 18, 25, 25 | ≥ 1 |
+| 8 | 3 | 290 | 98 | 60, 60, 85, 85 | ≥ 3 |
+| 7 | 9 | 758 | 254 | 162, 162, 217, 217 | ≥ 9 |
+
+The gap is measured from the independent maximum to the largest
+colour class. The lower bound holds for every colouring. The
+displayed colouring need not minimize the gap.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

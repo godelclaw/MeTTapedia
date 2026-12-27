@@ -4728,6 +4728,90 @@ choice of A, or a different operation on the remaining maps.
 The [examples and Boolean proofs](../../../tools/fourcolor/micromath/embedded/README.md#reading-pins-from-a-smaller-graph)
 separate recognition on individual inputs from the general lifting law.
 
+### When the largest independent set cannot be a colour class
+
+A tempting way to pick one of the four colours is to mark as many
+pairwise nonadjacent vertices as possible, then three-colour the rest.
+This can fail by an arbitrarily large margin, even though the same
+short construction colours the whole family.
+
+Take a belt of two staggered rings of length `n ≥ 5`. In zigzag order
+each vertex sees its neighbours one and two places away. Put a disk
+on each side. From its boundary U inwards the rows are
+
+```
+U_i      U_{i+1}
+Y_i  X_i Y_{i+1}
+R_i  Q_i R_{i+1}
+     C_i
+     pole
+```
+
+Indices wrap around. Join consecutive vertices in each row. Between
+rows, X touches both U above it and Y touches its own U. Q touches
+both Y above it and X, R touches its own Y. C touches both R above it
+and Q. The pole touches every C. See [the edge list](../MettapediaFourColor/LocalPortHaloDisk.lean).
+To join blocks, omit the two poles at the join and make the two
+exposed C rings a staggered belt. Keep just the two outside poles.
+
+**Counting by hand.** In a block with its poles omitted, X and R
+give an independent set of size `4n`. Give each X and R position
+four units. For any independent set, pay each chosen X or R its own
+four units. Otherwise pay the following amounts per chosen neighbour.
+
+| Paying position | U | Y | Q | C |
+|---|---:|---:|---:|---:|
+| X | 2 | 2 | 2 | – |
+| R | – | 0 | 1 | 2 |
+
+Each chosen vertex receives four. The neighbours of each payer form
+a pentagon, so at most two collect. An unchosen R pays strictly less
+than four since its two C neighbours are adjacent. Equality thus
+forces every R, excluding all Y, Q and C. Then every X is required
+since the two U above it are adjacent. Thus the optimum misses the
+belt. The extra edges at joins do not disturb this optimum.
+
+On a single capped block even maximizing the number of incident
+triangles gives the same answer. Use twenty units at X and R, and
+`4n` at each pole. Change the X row to `14,6,6,–`, the R row to
+`–,12,9,8` and pay eight per chosen C from an unchosen pole. Each
+chosen vertex gets four times its degree. A tight omitted R now
+requires a Y and a C. Choosing a C forces both neighbouring R to
+be omitted, hence both Y above it to be chosen. Their common X
+then pays only twelve. Equality again forces R, X and the poles.
+
+**Why the colour fails.** On a belt missing any colour, each three
+consecutive positions must use the other three. The fourth repeats
+the first. This word closes only if three divides `2n`. Otherwise
+every colour meets each central belt, losing at least one position
+per block. With `b ≥ 1` blocks the maximum independent size is
+`4nb + 2` and each colour class has size at most `4nb + 2 − b`.
+[The deficit](../MettapediaFourColor/LocalPortHaloDeficit.lean) and
+[the converse](../MettapediaFourColor/LocalPortHaloSharp.lean)
+hold for the indexed graphs in Lean.
+
+**What works.** Start with a coloured star, rim word `w` and centre
+`h`. Keep U and the pole. Put `h` at X and R, copy `w(i+1)` to
+Y and C, and use the fourth colour beside `h, w(i+1), w(i+2)`
+at Q. This checks every edge. Both new outer words shift by one,
+so the same two words fit the next belt. Start with the capped
+antiprism colouring. When three divides `n`, use the three-periodic
+word and give both poles the omitted colour, attaining the optimum.
+
+[Pack](../MettapediaFourColor/LocalPortHaloPack.lean) allows different
+disk sizes and shared rim vertices. The interiors are embedded,
+disjoint from the other disks and have exactly the stated incident
+edges. Contract each interior to a centre. Every proper colouring
+of the quotient lifts with the same exterior. Lean proves connectivity
+of the required shores and strict descent, with the native planar
+reduction used separately under reference minimality. [The direct
+gain](../MettapediaFourColor/LocalPortHaloGain.lean) needs only a
+graph map into a chain or the stated construction. It supplies
+a complete field through two coordinate layers. The general chain
+argument is on adjacency, with [embedding checks](../../../tools/fourcolor/micromath/embedded/README.md#an-independent-set-that-is-too-large)
+on particular inputs. The obstruction concerns the choice of a
+colour class. It places no lower bound on the length of a proof.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

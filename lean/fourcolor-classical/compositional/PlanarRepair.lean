@@ -50,6 +50,8 @@ import MettapediaFourColor.LocalPortOppositeGain
 import MettapediaFourColor.LocalPortEndGain
 import MettapediaFourColor.LocalPortIslandGain
 import MettapediaFourColor.LocalPortLabelNative
+import MettapediaFourColor.LocalPortHaloNative
+import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1599,6 +1601,91 @@ run_cmd do
      ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
      ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
 
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Maximum marks and compatible disk chains"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.fourth,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Star.fill,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Star.retains,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.standard,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.front,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.back,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.tight_back,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.tight_front,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.tight_pair,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.tight_cycle,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.standard_score,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.conservation,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.budget,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.cycle,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.end_bound,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.bound,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.unique,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.third,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Belt.period,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Belt.lap,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Belt.all,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.full_lap,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Rail.edge,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.marks,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.chosen.side,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.belt,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.chosen.upper,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.chosen.only,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.independent,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.shortfall,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.together,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.restore,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.coloured,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.conflict,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.disjoint,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.boundary,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.connected,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.exterior,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.regions,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.star,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.agree,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.lift,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.reduce,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.open_bound,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Picks.open_off,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.at_point,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.internal,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.takes,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.repeat_colour,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.chain_colour,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.sub_belt,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.choice.read,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.half,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.tally,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.mark_count,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.choice.bound,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.choice.maximum,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.legal,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.attainable,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.loss,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.deficit,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.gap_chain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.coincide,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.shrink,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.project,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.descend,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Construct.colour,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Construct.enlarge,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.field,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.chain_gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.phase_ne,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.aligned,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.spread_zero,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.achieve,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.criterion]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
     [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
@@ -1876,6 +1963,12 @@ run_cmd do
     ``Port.Region.contract, ``Port.Wheel.single_side, ``Port.Wheel.routes_for_claims,
     ``Port.Dual.Moment.Native.impossible]
   let checks :=
+    [(``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.excluded,
+      [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.lift,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.reduce,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Star.fill,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Halo.Pack.exterior])] ++
     [(``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.excluded,
       [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
        ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.reconstruction,
