@@ -25,6 +25,8 @@ a(k+1,j+1)=a(k,j)+j a(k,j)-(j+1)a(k,j+1).
 $$
 The last two terms telescope. The proof of the mask identity runs independently through observable subsets.
 
+[Marked rows](invariants/) give a closed formula for every map, with arbitrary observations of the covered rows. The specialization at one yields the full determinant identity.
+
 ## Counting conventions
 
 The number of integer summands after expanding the absolute weights into copies is $T_2(n)$ from the [first-block formula](../). Its first values are $1,1,2,5,18,77,408$. The number of distinct partial partitions is $1,1,2,5,15,52,203$. The two counts already differ at four. On a permutation with two transpositions, omitting the factorial gives zero in place of the required sign $+1$. This construction gives an upper bound for these particular expansions. It has no implication of optimality or of a general circuit lower bound.
