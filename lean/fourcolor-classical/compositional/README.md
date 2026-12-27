@@ -5477,6 +5477,113 @@ The ring and cap construction here is a hand proof with
 Universal supply of a successful mask or an alternative balanced
 repair remains open.
 
+### Sorting through hexagonal rings
+
+Long zigzag belts can join **arbitrary caps**. Here is a sufficient
+geometric test for the cubic graphs of `Local.Geometry`. A belt of
+width $k$ has $k$ input wires and $k$ output wires per ring. The ring
+itself has $2k$ vertices. Walk around it and meet an input, an output,
+an input, an output, and so on. The output of one ring feeds the
+corresponding input of the next. There are no other edges through
+the belt.
+
+**Theorem.** Take $k\ge 5$ and at least $k(k-1)$ rings. A proper
+three-edge-colouring on each cap, including its dangling wires, suffices
+to colour the whole graph. The choices on the caps may change. In
+particular, a conserved field with just one zero edge internal to the
+belt [suffices](../MettapediaFourColor/LocalPortZigzagEscape.lean).
+In the domain of `ResidualGain` such a field is available on every
+edge. [The result gives strict gain](../MettapediaFourColor/LocalPortZigzagRecognize.lean).
+The bound is sufficient. No optimality is claimed.
+
+**First balance the counts.** The two ends together form one
+[frame](../MettapediaFourColor/LocalShoreInk.lean) with two banks.
+Each colour occurs equally often modulo two on the banks by counting
+incidences. If colour A is in excess on the left and B in deficit,
+some two-colour path has two A ends on the left or two B ends on
+the right. Otherwise the A ends on the left and B ends on the right
+could be injected into the remaining ends. Exchange along the whole
+path. This is the earlier [balance argument](../MettapediaFourColor/LocalShoreBalance.lean).
+It ends with identical counts on the two banks.
+
+If a colour is now missing, some other colour occurs at least three
+times on each bank. On each cap a path of those two colours connects
+two occurrences of the abundant colour. Switch it on each side.
+Both counts change in the same way, and at least one occurrence of
+the abundant colour survives. Repeat until
+[all three occur](../MettapediaFourColor/LocalPortZigzagPrepare.lean).
+
+**A ring as a carry.** Read pairs of consecutive vertices in order.
+The colour $a$ arriving round the ring must differ from the input
+$x$. Their shared edge gets the third colour. At the second vertex
+we can send $a,x$ out in either order, one onto the output wire and
+one along the ring as the new carry. The last carry must equal the
+first. Every ring preserves the colour counts.
+
+**A swap costs two rings.** Compare two input words that differ
+only in an adjacent pair AB versus BA. Begin there with carry C.
+Output C on the first wire in both cases. The next vertex pair sees
+A and B in some order. We can emit the same colour in both cases
+and leave either A or B as the common carry. From here on the two
+inputs agree. With two possible carries we keep both and gain
+every encountered colour. For a requested carry different from the
+input, pass it through. For a requested carry equal to the input,
+arrive with another colour. C occurs somewhere in the rest of the
+word, so we can [close the ring](../MettapediaFourColor/LocalPortZigzagSwap.lean)
+with C. Every choice keeps the two witnesses for the same output.
+
+Reverse the second realization of that common output. Its old output
+vertices now come first in the pairs. The new outputs are the old
+inputs shifted by one place. Thus two rings perform the swap followed
+by one known shift. They can also perform the shift alone. With an
+odd number of rings, take one legal step first. Such a step always
+exists by starting with a carry different from the first input and
+retaining both options after that input. Compensate for all remaining
+shifts in the target order and [sort by insertion](../MettapediaFourColor/LocalPortZigzagSorting.lean).
+At most $k(k-1)/2$ adjacent swaps suffice. Use the spare pairs of rings
+for shifts alone.
+
+The third colour matters. With only A and B on the wires, a carry of
+C cannot leave the ring since counts are preserved. It forces the
+identity. Otherwise each carry must be the opposite of the current
+input, so each output equals the next input. Across arbitrarily many
+rings only rotations are possible. Thus AABB cannot reach ABAB.
+[The exact reachability test](../MettapediaFourColor/LocalPortZigzagEscape.lean)
+is equal counts and either all three colours present or a rotation.
+
+**How the geometry supplies the rings.** An alternative to exhibiting
+the belt is to give integer levels from $0$ to $2m+1$ for $m$ rings
+and an ordering of the first level. Check the following
+[profile](../MettapediaFourColor/LocalPortZigzagFront.lean).
+
+* Edges change level by at most one. Every interior vertex has
+  neighbours one level below and one above. Each odd interior
+  level has at least $k$ vertices.
+* The first level has exactly $k$ vertices. Consecutive ones in
+  cyclic order share a neighbour at level two.
+* Whenever two distinct upward neighbours of an odd-level vertex
+  have two more interior levels available, they each have an upward
+  neighbour and these share a further upward neighbour. This is the
+  local hexagon condition.
+
+The shared neighbours of consecutive pairs are distinct. Each already
+has two predecessors and must have a successor, so identifying two
+would identify the pairs. Cubicity now accounts for every neighbour
+of each first-level vertex. This accounts for the whole second level,
+since every vertex there has a predecessor. Its $k$ successors exhaust
+the next odd level and [cannot merge](../MettapediaFourColor/LocalPortZigzagHex.lean)
+by the lower bound on its size. The hexagons restore the same cyclic
+order. Induction supplies the whole belt. The proof derives the
+[intermediate cuts](../MettapediaFourColor/LocalPortZigzagCut.lean),
+[installs the edge colours](../MettapediaFourColor/LocalPortZigzagFill.lean)
+and retains one field on all previously coloured vertices.
+
+The [two executable examples](../../../tools/fourcolor/micromath/embedded/README.md#zigzag-ring-transfer)
+also check the individual output edges. The general proof needs no
+catalogue or search over boundary words. A short belt, a merging
+front or a failure of the local hexagon condition can prevent this
+test from applying. No universal supply of these levels is known.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

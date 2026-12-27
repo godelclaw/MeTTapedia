@@ -3565,6 +3565,35 @@ instructions, 434,709 raw bytes and 295,241 Zstandard bytes.
 Median check time was 3.00 ms over five runs. These are Boolean
 implications. The geometric and matching arguments are separate.
 
+## Zigzag ring transfer
+
+Run `python3 -B phase_zigzag.py`. The two examples start with a
+six-cycle at each end of 31 rings and the two different nine-wire
+cap fields from `phase_shore.py` at the ends of 72 rings. Only the
+first rim is ordered for the level check. The first example introduces
+both missing colours on the caps by entire component switches. The
+second uses the same multiplicities at both ends in different orders.
+The script checks every physical edge in the resulting 384- and
+1,334-vertex graphs. These examples use four and three adjacent
+swaps respectively. Those are construction counts, without a
+minimality claim.
+
+Run `phase_zigzag_laws.py` with the four arguments of
+`phase_layer_bend.py`. The five Boolean implications prove the
+local reversal, the third colour on the shared edge, the exchange
+of consecutive inputs, propagation of two possible carries, and the
+restriction when one colour is missing. In the encoding 1, 2 and 3
+are the three colours, so the third is the XOR of the other two.
+Readback checks the hypotheses and bad outputs on all 1,024 settings
+of the five two-bit inputs. Removing the second vertex condition
+in reversal gives 42 failures.
+
+The linked proof passed both Micromath checkers with 161,206
+instructions, 1,541,049 bytes and 1,133,529 Zstandard bytes. Median
+check time was 8.84 ms in five runs. This measures the five local
+laws. [Lean carries the counting, sorting and geometry](../../../../lean/fourcolor-classical/compositional/README.md#sorting-through-hexagonal-rings).
+There is no full-proof size comparison here.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
