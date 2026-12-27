@@ -3289,6 +3289,31 @@ completion in these examples. The replay verifies every edge.
 handles the general selection of an end piece and the required
 geometry, including the case of adjacent large faces.
 
+## Allowing blank corners
+
+Run `phase_island_laws.py` with the four arguments of
+`phase_layer_bend.py`. Between consecutive independent marks
+x,y with blank flag u, the sum x+y+u is odd. Allow adjacent marks
+and this breaks on 128 of the 1,024 assignments including unused
+bits. Four further implications propagate a jump, join two arcs,
+close a rim and restore a precoloured edge. These are local Boolean
+claims. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-ordinary-jumps-connect-every-face)
+proves propagation, the supply test and reconstruction over
+arbitrary finite maps in its domain. The linked proof took 42,091
+instructions, 398,265 raw bytes, 275,847 Zstandard bytes and a
+median of 2.82 ms over five checks.
+
+Run `python3 -B phase_island.py`. The construction flips dual
+edges of truncated spheres, then discards the original marking.
+All three ordinary jump graphs are connected. The modified rule
+recovers 26, 38 and 50 marks on the 144, 216 and 288 vertex maps.
+It leaves one, two and three triangles respectively. The replay
+independently names the triangles and verifies the entire colouring.
+A separate midpoint refinement of the icosahedron has 80 cubic
+vertices. There the rule tries to mark every face. Marking just
+the twelve odd faces leaves twenty blank corners and degree four
+at each remaining face. This is a failure of the recognition test.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

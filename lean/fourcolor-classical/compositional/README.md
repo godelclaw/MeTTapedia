@@ -4589,6 +4589,66 @@ The [replays](../../../tools/fourcolor/micromath/embedded/README.md#joining-an-e
 check four actual repairs. They illustrate the argument and are
 not needed by the Lean proof.
 
+### When ordinary jumps connect every face
+
+A jump normally connects the two tip faces at an edge of the
+cubic sphere. Ignore the jump if either endpoint meets three
+odd faces. Start from the odd faces having no such corner and
+mark everything reachable by the remaining jumps.
+[This selection](../MettapediaFourColor/LocalPortIslandPropagation.lean)
+uses just lengths and incidences. In particular it can work when
+the ordinary jump graph has only one component.
+
+**What forces these marks?** Consider any independent marking.
+A corner is blank when none of its three faces is marked.
+For an unmarked face let d be its length, b the number of unmarked
+neighbour positions around it, and u its number of blank corners.
+Two marked neighbours cannot be consecutive. The unmarked
+positions and their one-step shift cover the rim. They overlap
+in exactly the blank corners. Thus
+
+    d + u = 2b.
+
+If each unmarked face has at most one blank, every face at a
+blank corner is odd. An odd face without an all-odd corner must
+be marked. At either end of a retained jump exactly one face
+is marked, so the two tips agree. This proves that every marking
+of this kind must contain the selected set.
+
+**How to colour.** Use the selected set, or any independent set
+of marks. The following sufficient test allows multiple blanks
+on a face. It does not assume the one-blank condition.
+
+1. Delete the marks from the adjacency graph of faces. Pin every
+   remaining vertex on a triangle or with original length at least
+   eight. Require the graph on the pins to have maximum degree
+   at most three and no four-clique. Colour it by Brooks' theorem.
+2. Require each unpinned vertex to see at most one pin. For each
+   three-vertex path of unpinned vertices touching three distinct
+   pins in order, require two of these pins to be adjacent.
+   This last test holds automatically if the pins form at most
+   two cliques, and also for many separated triangles.
+3. An unpinned and unmarked face has alternating neighbours, hence
+   at most three remaining neighbours. Set aside edges joining
+   two pins. The outside graph has no triangles. A square would
+   have a diagonal in the original dual, giving a triangle with
+   an unpinned vertex. The end-piece argument now applies. Its
+   only possible failing triple would ask for the same colour
+   at three pins, two of which are adjacent.
+4. Restore the edges between pins with the same colours. Give
+   the marks the fourth colour and take differences. In fact
+   [every proper pin colouring extends](../MettapediaFourColor/LocalPortIslandRestore.lean).
+
+[`Islands.canonical_gain`](../MettapediaFourColor/LocalPortIslandGain.lean)
+concludes strict gain from this test on the canonical marks.
+The same module proves a limit. When ordinary jumps connect
+all faces and no vertex meets three odd faces, **every** independent
+marking leaves at least two blank corners on some unmarked even
+face. Otherwise exact coverage would disconnect the jumps.
+This rules out universal selection by isolated blank corners.
+The [physical examples](../../../tools/fourcolor/micromath/embedded/README.md#allowing-blank-corners)
+include an 80-vertex instance of this obstruction.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

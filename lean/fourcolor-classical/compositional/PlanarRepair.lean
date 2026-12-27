@@ -48,6 +48,7 @@ import MettapediaFourColor.LocalPortOddGain
 import MettapediaFourColor.LocalPortMeshPlay
 import MettapediaFourColor.LocalPortOppositeGain
 import MettapediaFourColor.LocalPortEndGain
+import MettapediaFourColor.LocalPortIslandGain
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1483,6 +1484,51 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.mem_missed,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.gain_two,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.EndPiece.necessary]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Parity propagation around uncovered triangles"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.absent,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.clear,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.low_degree,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.transport,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.lift_triple,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.extended,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.select_names,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.any_colours,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.supplied,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.one_group,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.turns,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.alternating,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.automatic_degree,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.test,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.restore_all,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.keep,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.full_field,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.at_bare,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.at_blank,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.count,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.odd_corner,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.turn_blank,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.triple_odd,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.one_or_none,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.usual,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.exact_or_repeat,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.seed,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.constant,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.forced,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.collision,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.repeat_even,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.exposed,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.shared_face,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.canonical_gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.canonical_colour]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
