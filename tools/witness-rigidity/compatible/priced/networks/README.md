@@ -43,6 +43,8 @@ Then the following three numbers agree.
 
 Choose one valid representative per trace. Pairing representatives with themselves gives an identity minor and a private continuation for each row, even with arbitrary prices. Conversely any nonzero row has a valid completion. Its trace determines that row, so the chosen rows span all nonzero rows. For fixed ordered prices the [triangular rank bound](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SpokeFitRank.lean) supplies the matching upper bound. This connects rank directly to the [priced representative theorem](..). For incomparable prices or prices depending on the continuation the private lower bound still holds.
 
+[Several compatible states](shared/) lead to a different formula. Each nonempty set of states that can succeed together contributes at most the product of their local ranks. The sum is sharp with independent offers and requests.
+
 ### Local tests and network saturation
 
 Sites can be linked in any graph. Each site chooses an allowed local symbol, and each link tests equality of a state read at its two ends. A valid word's trace consists of exactly the states on the links crossing the cut. Uncut links and local tests are inherited from one of the two words. Crossing links pass precisely when the states agree.

@@ -133,6 +133,7 @@ ADDITIONS = {
     "LayerRateAudit.lean": 16,
     "PlaceArcAudit.lean": 20,
     "FourPlaceAudit.lean": 33,
+    "JointRankAudit.lean": 39,
 }
 
 
