@@ -85,6 +85,10 @@ The ratio lower bound per ten vertices tends to $3^5/(3^2(4/3)^3)=(3/2)^6$. Fix 
 
 For all large sizes, take tagged copies and pad with fewer than one block of isolated vertices divided between the two sides. The slack in the rate absorbs the padding. The required starting size can be enormous. [ProfileBlocks.lean](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ProfileBlocks.lean) proves the finite inequality and [ProfileRate.lean](../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ProfileRate.lean) proves the quantified limit statement.
 
+## A two-sided estimate for other graphs
+
+[Local comparison inequalities](mixing) give upper and lower bounds on the number of proper right colourings under a weighted condition on directed edges. They allow different spacing between branch vertices.
+
 ## What this measures
 
 The logarithm of $D$ measures the message needed to identify a nonempty residual language exactly in this order. The logarithm of rank measures the dimension cost of a linear representation on a logarithmic scale. A linear combination can represent many distinct residuals. Converting a count of residuals directly into the same lower bound on linear width can lose an exponential factor. Even here the argument gives no unrestricted circuit lower bound or separation of P and NP.

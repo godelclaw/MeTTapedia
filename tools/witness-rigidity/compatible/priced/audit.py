@@ -66,6 +66,8 @@ ADDITIONS = {
     "BooleanEndpointAudit.lean": 17,
     "SharpCofactorsAudit.lean": 10,
     "ArrayWidthAudit.lean": 18,
+    "ColourBiasAudit.lean": 37,
+    "TreeBiasAudit.lean": 28,
 }
 
 
