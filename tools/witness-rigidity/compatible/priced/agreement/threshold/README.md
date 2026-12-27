@@ -78,3 +78,36 @@ On the last grid an independent difference-constraints check on maximal chains a
 lake build Mettapedia.Combinatorics.WitnessRigidity.ThreePointSharp Mettapedia.Combinatorics.WitnessRigidity.SortedBudgetLive Mettapedia.Combinatorics.WitnessRigidity.LinearBudgetContact
 lake env python3 -B ../../tools/witness-rigidity/replay.py LinearBudgetAudit SortedBudgetAudit ThreePointAudit
 ```
+
+## A conditional event has at most one interior breakpoint
+
+Fix an event $S$ and a conditioning event $C$. Require $\Pr(S\mid C)\le b$, vacuously on null conditions. Let $E=1_{S\cap C}$, $G=1_C$. The loss is $E-bG$. Changing $b$ changes which inputs pass. A separate question is **whether sorting preserves passing**. In the open range $0<b<1$ this second answer can change only at $1/2$.
+
+Let $\Delta$ be the sum at meet and join minus the sum on the input pair. [The spectrum theorem](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ConditionalGridSpectrum.lean) gives exactly three checks.
+
+* The three-atom test passes at $1/2$.
+* If some pair has $(\Delta E,\Delta G)=(1,2)$, require $b\ge1/2$.
+* If some pair has $(\Delta E,\Delta G)=(-1,-2)$, require $b\le1/2$.
+
+Indeed every point keeps its sign in this open interval. The local test depends only on the point signs and which exchanges rise. A rise satisfies $\Delta E>b\Delta G$. Both changes are integers between $-2$ and $2$. Only the two listed cases can change status in the interior. Any additional rise in the first case starts with two zeros. One in the second case starts with opposite signs. Either contradicts the local test. For a general affine family, the [interpolation lemma](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ConditionalGridSign.lean) shows the passing parameters form an interval within each fixed sign pattern.
+
+On two ordered sets there is no two-unit change in $G$ precisely when the [rows of the conditioning relation are nested by inclusion](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ConditionalGridRows.lean). This condition is independent of the orders. In particular every rectangle has a single answer throughout the open range. At zero use the forbidden-pair test. At one the upper comparison is automatic.
+
+For equality, one can ask whether every plan satisfying the exact target survives sorting. [This is equivalent](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ConditionalGridEquality.lean) to the two separate one-sided transfer properties. If a nonpositive plan could sort to a positive one, mix them in proportions making the loss zero. The same positive sorted law would witness failure of equality. Reverse signs for the other direction. The result holds for arbitrary recorded statistics and sorted outputs, including without uniqueness.
+
+[All five cases](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ConditionalGridSharp.lean) occur on a $3\times3$ grid. Here $+$ means inside both events, $-$ means conditioned but outside $S$, and a dot means unconditioned. Rows run from low to high.
+
+| Safe interior budgets | Rows | Number of tables |
+|---|---|---:|
+| None | `... ... ..+` | 17,437 |
+| Only $1/2$ | `..- +.. .--` | 88 |
+| $b\ge1/2$ | `... +.. .--` | 162 |
+| $b\le1/2$ | `... ..- +..` | 384 |
+| All | `+++ --- ---` | 1,612 |
+
+The counts come from `python3 -B spectrum.py` in this directory. The script tests five interior rationals on each table by the independent path price criterion and compares them with the switch conditions. Exactly 10,395 tables have nested conditioning rows. Lean proves the classification over real budgets and the five examples. The enumeration is external. To check the extension from the Lean project directory run
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.ConditionalGridEquality
+lake env python3 -B ../../tools/witness-rigidity/replay.py ConditionalGridAudit
+```
