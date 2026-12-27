@@ -164,6 +164,7 @@ ADDITIONS = {
     "ParityPriceAudit.lean": 70,
     "RepeatChainAudit.lean": 75,
     "ComparisonAudit.lean": 43,
+    "ProofPullbackAudit.lean": 39,
 }
 
 
