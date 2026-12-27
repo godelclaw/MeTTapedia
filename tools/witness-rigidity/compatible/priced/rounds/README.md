@@ -82,6 +82,8 @@ A branch may also make additional observations that are already determined by it
 
 The measured resource is access to the hidden set through the specified interface. An unrestricted circuit receiving an explicit input need not respect the interface. The theorem supplies no lower bound for such circuits and no separation of P from NP.
 
+[Shared negations](negations) give an exact interpolation between monotone and unrestricted questions. With $m$ reply bits and $k$ shared NOT gates the batch contributes $\sum_{j=0}^m \min(2^k,\binom mj)$ choices. These factors multiply if only reported bits persist between rounds.
+
 ### Relation to prior results
 
 [Katona](https://www.renyi.hu/~ohkatona/paper_127.pdf) studied finding an excellent element with subset tests. [Gerbner and Vizer](https://arxiv.org/abs/1611.10133) give near-exact bounds for a fixed number of rounds in Theorem 1. Their Lemmas 4 and 5 already contain the nested floors giving the product obstruction for intersection tests. Retaining those floors through the last round and balancing the integral list yields the exact threshold in that model. The argument here also gives a transcript theorem for directed balls, arbitrary monotone questions, and a reduction from overlapping acceptable answers to minimum cover.

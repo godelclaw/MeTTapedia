@@ -43,6 +43,8 @@ ADDITIONS = {
     "AdviceAlgebraAudit.lean": 15,
     "RoundCapacityAudit.lean": 57,
     "CoverChoiceAudit.lean": 27,
+    "SymmetricChainsAudit.lean": 16,
+    "InversionBatchesAudit.lean": 33,
 }
 
 
