@@ -6575,6 +6575,59 @@ large face and [any restriction fails](../MettapediaFourColor/LocalPortFloodBelt
 the graph admits a Tait colouring without a prior colouring
 hypothesis.
 
+### Two directions into a pentagon
+
+In the same spherical domain, suppose any two large faces are
+at least six steps apart. **Two touching pentagons suffice for
+a complete Tait colouring.** This includes a single large face
+of arbitrary size. The separation gives the exterior fields by
+the thinness criterion. There is also a local version with the
+exterior fields supplied. It suffices that every large face
+within three steps of one of the pentagons has no second large
+face within five steps of itself.
+
+Here is the obstruction to a failed repair. Call the pentagon P.
+
+1. If a large face V is within two steps, the belt forces P
+   to be shared and every neighbour of P to be hexagonal.
+2. Otherwise the earlier open-chain argument on P requires
+   two distinct rim sites S and T each touching a large face.
+   Follow one path V–S–X–P. X cannot be shared, since then
+   P would be hexagonal. In the hexagon S, V and X therefore
+   lie opposite. The neighbours common to X and S are shared
+   sites of V.
+3. S and P must also be opposite in the hexagon X. Otherwise
+   another common neighbour of S and P touches X by the square
+   condition, giving P a shared neighbour. Each of the two faces
+   flanking X around P now touches one of those shared sites.
+   Thus [X and both flanks](../MettapediaFourColor/LocalPortFloodRaySpread.lean)
+   are hexagonal.
+4. The path through T must enter P at a different neighbour
+   Y, nonadjacent to X. For two different large faces, equality
+   or adjacency would connect those faces in at most five steps.
+   For the same V, equality contradicts uniqueness of the middle
+   site. Adjacency produces a five-cycle V–S–X–Y–T. The
+   [short-cycle condition](../MettapediaFourColor/LocalPortFloodPrivateRays.lean)
+   forces another common neighbour of X and V.
+
+On a pentagon the two triples of neighbours cover all five
+positions. For example, entering at 0 and 2 forces 4,0,1 and
+1,2,3. There is no place for the second pentagon.
+[Micromath checks this last implication and its converse](../../../tools/fourcolor/micromath/embedded/README.md#which-directions-cover-a-pentagon).
+Lean supplies the directions from the actual embedding and
+[recovers the colouring](../MettapediaFourColor/LocalPortFloodLargePair.lean).
+
+A separate count applies to **each** V with no other large
+face within five steps. If V has size d, Euler gives at least
+d + 6 pentagons. At most d can be shared. Indeed orient a
+link edge of V for each shared site on its opposite side.
+[The oriented edge determines the site](../MettapediaFourColor/LocalPortFloodSharedCapacity.lean).
+Thus failure leaves [at least six pentagons beyond distance two](../MettapediaFourColor/LocalPortFloodSixBeyond.lean).
+They need not be distinct across different choices of V.
+The [remaining gain problem](../MettapediaFourColor/LocalPortFloodRayGain.lean)
+retains both conclusions. It still allows isolated pentagons
+and clusters of large faces.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

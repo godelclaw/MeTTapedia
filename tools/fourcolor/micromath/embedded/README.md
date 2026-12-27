@@ -3968,3 +3968,21 @@ Zstandard. Median replay over five runs took 2.32 ms.
 [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodThirdTurns.lean)
 checks the exchange replies. The geometric argument locating the
 seam also runs in Lean.
+
+## Which directions cover a pentagon?
+
+Run `phase_ray_laws.py` with the same four arguments. The first
+five bits mark the directions of incoming paths around a pentagon.
+The next five say which neighbours are hexagons. Each path forces
+its own position and both adjacent positions to be hexagons.
+
+Two nonadjacent directions force all five. Conversely if all
+directions lie in a single adjacent pair, their forced positions
+miss at least one site. Deleting the nonadjacency requirement
+leaves exactly five failures, one per rotation of two adjacent
+directions and a single uncovered pentagonal neighbour.
+[Lean supplies the path geometry](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodTwoRays.lean).
+
+The two implications took 20,850 instructions, 196,573 bytes
+or 130,664 bytes with Zstandard. Both checkers accepted the
+combined proof. Median replay over five runs took 1.74 ms.

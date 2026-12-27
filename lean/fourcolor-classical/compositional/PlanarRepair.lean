@@ -78,6 +78,7 @@ import MettapediaFourColor.LocalPortFloodPivotGain
 import MettapediaFourColor.LocalPortFloodTiedGain
 import MettapediaFourColor.LocalPortFloodJoinedGain
 import MettapediaFourColor.LocalPortFloodBeltGain
+import MettapediaFourColor.LocalPortFloodRayGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3252,6 +3253,39 @@ run_cmd do
      ``Port.Height.Flood.belt_crowns,
      ``Port.Height.Flood.belt_remaining_iff,
      ``Port.Height.Flood.onePair_of_belt]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Rays from separated large faces and six distant pentagons"
+    [``Port.Height.Flood.seat_of_shared,
+     ``Port.Height.Flood.Seat.unique,
+     ``Port.Height.Flood.shared_capacity,
+     ``Port.Height.Flood.enough_fives,
+     ``Port.Height.Flood.Belt.near,
+     ``Port.Height.Flood.Belt.outside,
+     ``Port.Height.Flood.six_beyond,
+     ``Port.Height.Flood.few_beyond,
+     ``Port.Height.Flood.Ray.disjoint,
+     ``Port.Height.Flood.Ray.apart,
+     ``Port.Height.Flood.Belt.ray,
+     ``Port.Height.Flood.Ray.wing,
+     ``Port.Height.Flood.Ray.next,
+     ``Port.Height.Flood.Ray.spread,
+     ``Port.Height.Flood.two_rays,
+     ``Port.Height.Flood.isolated_of_sites,
+     ``Port.Height.Flood.rays_isolated,
+     ``Port.Height.Flood.sole_high_touch,
+     ``Port.Height.Flood.thin_of_no_pair,
+     ``Port.Height.Flood.fork_of_touch,
+     ``Port.Height.Flood.separated_touch,
+     ``Port.Height.Flood.rays_crowns,
+     ``Port.Height.Flood.rays_remaining_iff,
+     ``Port.Height.Flood.onePair_of_rays]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
