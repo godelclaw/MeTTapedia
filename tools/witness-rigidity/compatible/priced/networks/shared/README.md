@@ -47,6 +47,8 @@ The AND composition identity relating communication rank and monomial sparsity i
 
 Rank constrains the number of rectangles in an unambiguous accepting partition. A lower bound on that number does not charge a shared gate once per accepting transcript. All bounds here refer to specified cuts and observations.
 
+[More than two players](intersection/) can force a growing number of disjoint boxes even when the tensor rank stays fixed. Counting many two-player sections at once makes the extra cost visible.
+
 ## Verification
 
 The [Lean modules](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `JointRank`.
