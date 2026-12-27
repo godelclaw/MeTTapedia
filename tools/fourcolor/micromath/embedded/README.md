@@ -4038,3 +4038,23 @@ accepted the positive proof with 14,342 instructions, 134,681
 bytes or 90,982 bytes with Zstandard. Median replay over five
 runs took 1.4 ms. Lean supplies the embedded links and the
 global count.
+
+## An anchor beside a pentagon
+
+Use `phase_pivot_laws.py --flanks` with the four usual arguments.
+The first edge is named 01, leaving a possible swap of 2 and 3.
+A letter may equal zero if the rim stays proper.
+
+| Petals | Rim | Words | Need an exchange |
+| --- | --- | ---: | ---: |
+| 565666 | 010abc0d0e | 189 | 68 |
+| 566566 | 010ab0cd0e | 108 | 70 |
+| 566666 | 010ab0c0d0e | 162 | 64 |
+
+Dropping 01012010302 and its colour mate fails the last test.
+Both checkers accepted the 217,123 instructions in the positive
+proof. The stream used 2,099,769 bytes, 1,599,677 with Zstandard.
+Median replay over five runs took 10.79 ms. This checks direct
+fillings and admission to exchange lists. [Lean supplies the
+geometry](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodFlankColour.lean)
+and checks the actual exchanges and restoration.

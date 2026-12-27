@@ -82,6 +82,7 @@ import MettapediaFourColor.LocalPortFloodRayGain
 import MettapediaFourColor.LocalPortFloodFourthGain
 import MettapediaFourColor.LocalPortFloodTwoLargeGain
 import MettapediaFourColor.LocalPortFloodDistantLimit
+import MettapediaFourColor.LocalPortFloodPressureGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3412,6 +3413,39 @@ run_cmd do
      ``Port.Height.Flood.distant_limit,
      ``Port.Height.Flood.separated_many_distant,
      ``Port.Height.Flood.two_large_distant]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Flank anchors and the perimeter bound"
+    [``Port.Height.Flood.private_wheel,
+     ``Port.Height.Flood.flank565666,
+     ``Port.Height.Flood.flank566666,
+     ``Port.Height.Flood.flank566566,
+     ``Port.Height.Flood.flankTurns565666,
+     ``Port.Height.Flood.flankTurns566566,
+     ``Port.Height.Flood.flankTurns566666,
+     ``Port.Height.Flood.playSide565666,
+     ``Port.Height.Flood.playSide566566,
+     ``Port.Height.Flood.playSide566666,
+     ``Port.Height.Flood.Mirror.accepts,
+     ``Port.Height.Flood.FlankTest.mirror,
+     ``Port.Height.Flood.flank_profile,
+     ``Port.Height.Flood.ray_across,
+     ``Port.Height.Flood.across_hex,
+     ``Port.Height.Flood.Ray.flank,
+     ``Port.Height.Flood.short_path,
+     ``Port.Height.Flood.separated_near,
+     ``Port.Height.Flood.distant_all,
+     ``Port.Height.Flood.perimeter_limit,
+     ``Port.Height.Flood.separated_perimeter,
+     ``Port.Height.Flood.separated_four,
+     ``Port.Height.Flood.pressure_case_iff,
+     ``Port.Height.Flood.onePair_of_pressure_case]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

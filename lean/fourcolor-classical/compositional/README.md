@@ -6783,6 +6783,51 @@ faces. We just proved p + f ≤ d. [Euler's identity](../MettapediaFourColor/Loc
 gives p + 6h = d + 12. Subtraction gives the stated threshold.
 The argument applies the earlier finite exchange checks. It adds
 no new colouring tables.
+
+### A pentagon across a seam supplies its own repair
+
+Assume distinct large faces have dual distance at least six.
+The [new wheel repair](../MettapediaFourColor/LocalPortFloodFlankColour.lean)
+handles any pentagon within two steps of a large face. For a
+proof by contradiction the belt result leaves just a pentagon
+A across a seam between two hexagonal neighbours S and T of a
+large face V.
+
+Look straight across S from V to X. Only S can be adjacent to
+both V and X. A second common neighbour would complete a square
+and force a chord or a common neighbour of opposite points
+within the hexagonal link. The belt makes X a hexagon. In the
+link of S the seam puts A next to X. In the link of X put A
+first and read towards S, reflecting if necessary.
+
+```text
+    A S                 tied rim positions
+    5 6 5 6 6 6            0 2   6 8
+    5 6 6 5 6 6            0 2 5   8
+    5 6 6 6 6 6            0 2 5 7 9
+```
+
+These three lines suffice. A pentagon opposite S gives the
+previous axial repair. Pentagons cannot touch one another in
+an uncoloured example. Position 2 is V itself in all three
+lines. It is the only possible obstruction, so the two ends of
+a stalled chain cannot both be obstructed. This supplies one
+exterior field with the marked sites equal. Other sites are
+allowed to have that same colour.
+
+**Computer checks.** [The three entry tests](../../../tools/fourcolor/micromath/embedded/README.md#an-anchor-beside-a-pentagon)
+cover 459 words after naming the first edge. Lean checks
+41, 61 and 46 exchange rows respectively, including intermediate
+steps, and transports each strategy to the reflected wheel.
+
+Consequently every pentagon in a surviving case is distant.
+If d is the sum of the large perimeters, the [direction bound
+and Euler](../MettapediaFourColor/LocalPortFloodPerimeterLimit.lean)
+give d + 24 ≤ 12h. Since d ≥ 7h, at least five large faces are
+necessary. In particular **up to four pairwise separated large
+faces of any sizes** are covered. [The residual gain problem](../MettapediaFourColor/LocalPortFloodPressureGain.lean)
+still includes nearby large faces and the remaining separated
+cases.
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
