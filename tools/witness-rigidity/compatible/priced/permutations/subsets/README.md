@@ -63,6 +63,8 @@ $$
 
 After clearing factorials and comparing successive values the difference polynomial has nonnegative coefficients. For $n=5t+i$, the five cases $0\le i<5$ use layer $t$ for $i\le2$ and $t+1$ otherwise. The same coefficient comparison gives the uniform bound. The finite theorem needs no asymptotic approximation.
 
+[The cover theorem](loss/) bounds the rank attainable in small characteristic even with arbitrary residual edge weights. It explains both losses in characteristic three for ChihweiLHBird's two-subset matrices.
+
 ## Verification
 
 The [Lean modules](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `SubsetTest`.

@@ -125,6 +125,7 @@ ADDITIONS = {
     "EdgePackingAudit.lean": 65,
     "EdgeRankAudit.lean": 31,
     "SubsetTestAudit.lean": 59,
+    "ResidualKernelAudit.lean": 33,
 }
 
 
