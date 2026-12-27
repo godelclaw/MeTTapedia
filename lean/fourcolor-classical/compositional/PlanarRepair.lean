@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleFork
 import MettapediaFourColor.StraightPoleLimit
 import MettapediaFourColor.ShortBoundaryPairPieces
 import MettapediaFourColor.StraightSecondGain
@@ -4171,6 +4172,50 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
      ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
      ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable]
+
+run_cmd do
+  checkRepairRoots "The seven-petal repair and forced fork"
+    [``Port.Wheel.Parallel.Fixed.read_petal,
+     ``Port.Wheel.Parallel.Fixed.read_segment,
+     ``Port.Wheel.Parallel.Fixed.close_chain,
+     ``Port.Wheel.Parallel.Fixed.fitting_sound,
+     ``Port.Wheel.Parallel.Fixed.axis_mem,
+     ``Port.Wheel.Parallel.Fixed.sweep_sound,
+     ``Port.Wheel.Parallel.Fixed.sweep_route,
+     ``Port.Wheel.Parallel.Fixed.seven_order,
+     ``Port.Wheel.Parallel.Fixed.seven_sweep,
+     ``Port.Wheel.Parallel.Fixed.seven_repair,
+     ``Straight.Surround.turn_pair,
+     ``Straight.Sphere.seven_route,
+     ``Straight.Sphere.seven_tait,
+     ``Straight.Surround.private_apart,
+     ``Straight.Surround.opposite_site,
+     ``Straight.Surround.at_most_six,
+     ``Straight.Surround.one_gap,
+     ``Straight.Surround.two_gap,
+     ``Straight.Surround.fifths,
+     ``Straight.Surround.no_clash,
+     ``Straight.Surround.contributing,
+     ``Straight.Surround.reach_two,
+     ``Straight.Surround.spaced_rim,
+     ``Straight.Surround.private_price,
+     ``Straight.Surround.shared_nonedge,
+     ``Straight.Surround.shared_two,
+     ``Straight.Surround.shared_or_private,
+     ``Straight.Surround.mem_owners,
+     ``Straight.Surround.flip_sum,
+     ``Straight.Surround.pentagon_total,
+     ``Straight.Surround.rim_total,
+     ``Straight.Surround.seven_supplied,
+     ``Straight.Sphere.seven_colour,
+     ``Straight.Sphere.paired_tait,
+     ``Straight.Sphere.paired_gain,
+     ``Straight.Sphere.fork_forced]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.fork_or_four]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

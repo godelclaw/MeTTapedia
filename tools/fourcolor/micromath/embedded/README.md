@@ -4342,3 +4342,26 @@ over five checks was 3.04 ms.
 identifies the link, forces the additional pentagons and sums
 the curvature contributions. This stream covers the five-cycle
 steps.
+
+### Petal transfer and spacing
+
+Run `python3 -B petal_step.py MICROMATH CURRICULUM DK OUTPUT`.
+The [step law](petal_step.py) takes two arbitrary four-bit sets
+of colours and a proposed successor. One common colour must differ
+from that successor. The intersection must therefore be nonempty
+and different from the singleton containing just the successor.
+Checking separate nonemptiness fails. Three further laws test
+the five-place window and the remaining rings of sizes seven and
+eight when marks at distances two and three are forbidden.
+
+Readback checks the predicates over all 1,024 inputs to each law.
+Dedukti checks the join. Both checkers accepted the same ordinary
+stream in two runs, with 69,528 instructions, 658,206 bytes raw
+and 466,446 bytes with Zstandard. The second median over five checks
+was 4.10 ms.
+
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#a-fork-is-necessary)
+supplies the geometric spacing proof, counts the contributions,
+constructs a path of arbitrary length from the step relation and
+checks the 81 requests at the seven-petal wheel. The stream
+checks the four stated local laws.

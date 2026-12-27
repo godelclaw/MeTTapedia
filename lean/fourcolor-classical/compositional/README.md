@@ -182,6 +182,9 @@ now supplies the inputs to the matching problem.
 * [A fork or four short rims](#a-fork-or-four-short-rims)
   locates positive curvature among nearby large faces when
   residual improvement fails.
+* [A fork is necessary](#a-fork-is-necessary) shows that a residual
+  failure requires a large face with two other large faces within
+  three steps. It uses a seven-petal repair and split curvature.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8183,6 +8186,112 @@ is at most six times the number of large faces.
 used here. Lean applies the previous wheel proofs, including
 their finite machine checks. Neither alternative alone supplies
 an improvement.
+
+### A fork is necessary
+
+In the same residual setting, [failure forces a fork](../MettapediaFourColor/StraightPoleFork.lean).
+Equivalently, if every large face has at most one other large
+face within three dual steps, an improvement exists. The number
+of pairs and their degrees are unrestricted. This argument uses
+the single-edge witnesses of the residual hypothesis.
+
+#### Partition the curvature
+
+Assume no fork and no improvement. We have seen that every
+pentagon touches a large face. No pentagon can touch three.
+Give a private pentagon one unit on its only large face. Split
+a shared pentagon into halves on the two large faces it touches.
+Euler says the total assigned exceeds the sum of d − 6 over
+large faces by twelve. Fix a face V of length d that receives
+more than d − 6. It has a pentagonal neighbour, so it has a
+unique large companion W within three steps.
+
+If every pentagon incident to V is shared, all are shared
+with W. The two large faces cannot touch. Otherwise a pentagon
+incident to both has a place opposite their edge, requiring a
+third large face. When V and W are nonadjacent any two common
+neighbours are adjacent, by the four-cycle chord property.
+There can be at most two common pentagons. Three would give
+two common neighbours in a pentagonal link. Thus V receives
+at most one unit, which does not suffice.
+
+So V has a private pentagon P. Take a neighbour Z of P that
+misses V and differs from it. Z touches W by the low-face rule.
+If V and W touch then V–P–Z–W has no chord. If they have a common
+neighbour C it cannot touch P, by the propagation argument above.
+It cannot touch Z either, by the square V–P–Z–C. Then the induced
+pentagon V–P–Z–W–C has a filler touching V, W and P, again
+impossible. Thus [V and W are three steps apart](../MettapediaFourColor/StraightPoleApart.lean).
+All the neighbours of V are low, and every pentagon there is private.
+
+#### How far apart the marks must be
+
+Mark the pentagons on V's rim. No three are consecutive.
+Suppose P, Y, Q occur in order with P and Q marked. Y must be
+hexagonal. In the six-cycle around Y the order is
+
+    V    P    A    ·    ·    Q
+
+where A touches W by the low-face rule at P. The corresponding
+place next to Q also touches W. Those two places are nonadjacent,
+so they give a chordless square with Y and W.
+
+Now try P, Y, Z, Q with P and Q marked. Both Y and Z must be
+hexagons by the preceding argument. Take A opposite Z in the
+link of Y, and B opposite Y in the link of Z. Both touch W.
+There is no edge AB by the square Y–Z–B–A. The induced pentagon
+
+    Y — Z — B — W — A — Y
+
+would force a filler touching Y, Z and A. But Z and A are
+opposite in the six-cycle around Y. They have no common
+neighbour in that link. This [excludes both gaps](../MettapediaFourColor/StraightPoleGap.lean).
+
+Every five consecutive places contain at most two marks.
+Indeed the forbidden distances two and three form a five-cycle
+on those positions. Thus 5f ≤ 2d for f marks. Since f > d − 6,
+only d = 7 and 8 remain. On eight sites, a mark at zero permits
+only 1, 4 and 7, which exclude each other. Two marks cannot pay
+for eight. On seven sites any two marks must be adjacent, and
+at least two are required.
+
+#### The wheel that pays
+
+We have forced a [seven-sided face](../MettapediaFourColor/StraightPoleEuler.lean)
+with two consecutive pentagons and all other neighbours of
+size at most six. For its repair fix the hub colour and the
+first petal colour. At each step intersect the possible next
+colours from the previous step with those allowed by the
+exterior at this petal. An empty intersection kills the path.
+One colour excludes just that colour at the next petal.
+Two or more leave all choices available, apart from the hub.
+At the end require the first colour itself to remain possible.
+
+The [path lemma](../MettapediaFourColor/LocalPortFixedChain.lean)
+keeps the common choice and produces the whole sequence.
+The [exterior reconstruction](../MettapediaFourColor/StraightSevenWheel.lean)
+uses a single route of actual component exchanges for all petals.
+Shortening handles any further pentagons.
+
+**Computer-assisted step.** For the upper profile 5,5,6,6,6,6,6
+there are twelve boundary sites. Keep sites 0 and 11 fixed as
+before. A [schedule of 81 requests](../MettapediaFourColor/LocalPortFixedSeven.lean)
+suffices. Each number is twelve times a pairing index plus
+a gap index. Each step adds the words for which this request
+works for every possible return. The choice of order was made
+by taking the request adding the most words at the time.
+Optimality is not needed. Lean checks the given schedule and
+the absence of uncovered legal words.
+
+[Set replay](../../../tools/fourcolor/constructive/heptagon_repair.py)
+starts with 44,287 proper anchored words. Of these 37,667 need
+an exchange. After 80 requests six remain, and the last request
+covers them. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#petal-transfer-and-spacing)
+checks the local transfer and spacing rules. The exchange
+schedule and its geometric interpretation are proved in Lean.
+
+A fork is a necessary meeting of three large-face neighbourhoods.
+It does not itself tell us how to choose simultaneous exchanges.
 
 ### When can all the useful choices coexist?
 
