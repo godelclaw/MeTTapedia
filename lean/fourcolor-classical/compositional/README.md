@@ -188,6 +188,9 @@ now supplies the inputs to the matching problem.
 * [Colouring separated pairs from geometry](#colouring-separated-pairs-from-geometry)
   removes the initial colouring hypothesis for that class and
   gives a twelve-pattern strategy with one exposed neighbour.
+* [A budget for branching faces](#a-budget-for-branching-faces)
+  permits branching and gives a necessary alternative for
+  residual failure in terms of short cycles and face lengths.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8392,6 +8395,84 @@ at edge 0. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#an-
 checks the explicit choices above. These checks cover one
 opening. The larger five-, six- and seven-petal repairs in the
 geometric argument still use computer calculations.
+
+### A budget for branching faces
+
+Use the same internally six-connected setting. Join faces of
+length at least seven whenever their dual distance is at most
+three. The degree of a vertex in this auxiliary graph counts
+companions. Its length d still refers to the original face.
+
+The graph may now branch. Call a vertex with at least two
+companions a branch. Add up the following contributions of
+the branches only.
+
+    face length d         7–9     10–12     13–15     16 or more
+    contribution           3        2         1           0
+
+[The map has a Tait colouring](../MettapediaFourColor/StraightPoleBudgetGain.lean)
+if the auxiliary graph is a forest and the sum is below twelve.
+In particular, at most three branches suffice if there is no
+triangle. A cycle of length at least four would already have
+four branches. [The original graph theorem](../MettapediaFourColor/ShortBoundaryForest.lean)
+uses the same hypotheses on the triangulation as the
+[separated pairs result](#colouring-separated-pairs-from-geometry),
+with this new condition replacing the restriction to pairs.
+The map from dual faces back to vertices preserves degrees
+exactly. That matters because the contribution decreases as
+d increases.
+
+For the residual problem, where the edge witnesses are already
+given, a short cycle or a large enough sum is necessary for
+failure. Precisely, the formal test for a short cycle is a
+nonempty set of at most five large faces, each having two
+different companions in the set. Longer cycles are allowed.
+
+#### Why the other faces cost nothing
+
+Suppose no repair works and there is no short cycle. A pentagon
+missing all large faces would give a cyclic list of five labels
+as in the [earlier ring argument](#two-large-faces-near-each-pentagon).
+The same label cannot occur two positions apart. Each constant
+block therefore has length one or two. The labels immediately
+before and after a block are different, since they are two or
+three positions apart in a five-cycle. Thus every label has
+[two different companions among the labels](../MettapediaFourColor/StraightPoleRingBranch.lean).
+This would be a short cycle.
+
+Every pentagon now has a large neighbour. Give it a unit,
+or split the unit equally if there are two large neighbours.
+Three such neighbours would form a triangle. At a large face
+with at most one companion the earlier paired argument applies
+unchanged. Its receipts are at most d − 6, provided the
+seven-petal repair is unavailable.
+
+#### Why branching has a price
+
+Let P be a pentagon on a large face V. The two neighbours of
+P opposite V touch one another. Each either is large or touches
+a large face. Both choices differ from V and are companions of V.
+Two different choices would be within three steps of one another,
+making a triangle with V. Therefore one choice works across both
+positions. Consecutive pentagons on V have one such position in
+common, so [the same choice works on the whole run](../MettapediaFourColor/StraightPoleShadow.lean).
+This is a local conclusion. A run elsewhere can use a different
+large face. The [three-pentagon argument](../MettapediaFourColor/StraightPoleApartFan.lean)
+now applies on a branching rim as well.
+
+At most two of every three consecutive places on that rim are
+pentagons. Hence its receipts exceed d − 6 by at most
+6 − ceil(d/3). Replacing a negative bound by zero gives the
+table above. [Euler requires twelve](../MettapediaFourColor/StraightPoleBudget.lean),
+so a smaller sum forces a repair.
+
+To start without edge witnesses, a forest excludes every
+crowded set. Each member of a crowded set would have two
+companions in that set already within two steps. The earlier
+geometric field construction therefore applies.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#five-labels-and-a-rim-budget)
+checks two of the local counting rules. The hand argument
+uses the previous computer-checked wheel repairs.
 
 ### When can all the useful choices coexist?
 

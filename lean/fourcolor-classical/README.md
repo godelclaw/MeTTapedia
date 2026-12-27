@@ -115,6 +115,10 @@ supplies the colouring directly from geometry on internally
 six-connected maps. Each large face may have one large companion
 within three steps. A six-site boundary has a four-round strategy
 with twelve exceptional patterns.
+[A branching budget](compositional/README.md#a-budget-for-branching-faces)
+allows forests of nearby large faces. A residual failure needs
+a cycle on at most five of those faces or at least twelve units
+from branching faces of length seven through fifteen.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -51,16 +51,12 @@ theorem same_vertex (d e : G.Dart)
   rw [face_step] at cycle
   exact GoertzelV24StellarRotationSystem.vertOf_eq_of_rho_sameCycle R cycle
 
-theorem paired_original (cap : Capped G) (pairs : Straight.Surround.PairedOnly G) :
-    G.Colorable 4 := by
-  have conn := six rotation sphere core cap
-  have g := geometry_of_lower (D) (S) conn.1 (fun f => by
-    obtain ⟨d,_,size⟩ := sizes rotation sphere core f
-    exact (core.2.2.1 d.fst).trans_eq size.symm)
-  apply original_colourable rotation sphere core
-  apply (rotationSystemTaitColorable_iff_graphTaitColorable (D)).mpr
-  apply Straight.Sphere.paired_colour (D) (S) g conn
-  have uniq := unique_edges (D) (S) g conn.1
+/-- Return every native face to its original vertex without changing
+its degree. In particular three-step contacts remain contacts. -/
+theorem project_faces
+    (uniq : PairwiseUniqueSharedInteriorEdges (orbitFaceBoundary (RS)) Finset.univ) :
+    ∃ f : dual (D) (S) →g G, Function.Injective f ∧
+      ∀ a, @SimpleGraph.degree _ (dual (D) (S)) a (perimeterNeighbours _ a) = G.degree (f a) := by
   choose i face count using sizes rotation sphere core
   have home (d : G.Dart) :
       (i (dartOrbitFace (RS) (P d))).fst = d.fst :=
@@ -76,12 +72,25 @@ theorem paired_original (cap : Capped G) (pairs : Straight.Surround.PairedOnly G
         (i (dartOrbitFace (RS) (P d).symm)).fst
       rw [flip,home,home]
       exact d.adj }
-  refine @Straight.Surround.paired_map V G _ _ (dual (D) (S))
-    (fun v => perimeterNeighbours _ v) f ?_ ?_ pairs
+  refine ⟨f,?_,?_⟩
   · intro a b eq
     exact (face a).symm.trans ((same_face rotation sphere core (i a) (i b) eq).trans (face b))
   intro a
-  exact ((dual_degree (D) (S) uniq a).trans (count a)).le
+  exact (dual_degree (D) (S) uniq a).trans (count a)
+
+theorem paired_original (cap : Capped G) (pairs : Straight.Surround.PairedOnly G) :
+    G.Colorable 4 := by
+  have conn := six rotation sphere core cap
+  have g := geometry_of_lower (D) (S) conn.1 (fun f => by
+    obtain ⟨d,_,size⟩ := sizes rotation sphere core f
+    exact (core.2.2.1 d.fst).trans_eq size.symm)
+  apply original_colourable rotation sphere core
+  apply (rotationSystemTaitColorable_iff_graphTaitColorable (D)).mpr
+  apply Straight.Sphere.paired_colour (D) (S) g conn
+  have uniq := unique_edges (D) (S) g conn.1
+  obtain ⟨f,inj,deg⟩ := project_faces rotation sphere core uniq
+  exact @Straight.Surround.paired_map V G _ _ (dual (D) (S))
+    (fun v => perimeterNeighbours _ v) f inj (fun a => (deg a).le) pairs
 
 end
 end FourColor.ShortBoundary

@@ -54,12 +54,13 @@ variable (geo : WheelGeometricDomain.Data R) (cov : Covered G)
   (pairs : PairedOnly G)
 include geo cov pairs
 
-theorem pentagon_total :
+omit geo cov pairs in
+theorem covered_total (touch : ∀ a, G.degree a = 5 → Touch G a) :
     2 * (Fives G).card ≤ ∑ v ∈ LargeFaces G, ∑ p ∈ rim_fives G v, share G p := by
   rw [← flip_sum]
   have pay (p) (h : p ∈ Fives G) : 2 ≤ (owners G p).card * share G p := by
     have d : G.degree p = 5 := (Finset.mem_filter.mp h).2
-    obtain ⟨v,e,a⟩ := all_touch geo cov pairs d
+    obtain ⟨v,e,a⟩ := touch p d
     have pos := Finset.card_pos.mpr (show (owners G p).Nonempty from
       ⟨v,mem_owners a e.symm d⟩)
     unfold share
@@ -67,9 +68,15 @@ theorem pentagon_total :
   have t := Finset.sum_le_sum (s := Fives G) pay
   rwa [Finset.sum_const,smul_eq_mul,mul_comm] at t
 
-theorem rim_total (sparse : Sparse G) (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
+theorem pentagon_total :
+    2 * (Fives G).card ≤ ∑ v ∈ LargeFaces G, ∑ p ∈ rim_fives G v, share G p :=
+  covered_total (fun _ => all_touch geo cov pairs)
+
+omit pairs in
+theorem single_total (noFork : ¬Fork G v) (sparse : Sparse G)
+    (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
     (∑ p ∈ rim_fives G v, share G p) + 12 ≤ 2 * G.degree v := by
-  rcases shared_or_private geo cov pairs sparse high bad with price|⟨few,w,t,both⟩
+  rcases single_price geo cov noFork sparse high bad with price|⟨few,w,t,both⟩
   · have h := Finset.sum_le_sum (s := rim_fives G v) (fun p _ =>
       show share G p ≤ 2 by unfold share; split <;> omega)
     rw [Finset.sum_const,smul_eq_mul] at h
@@ -84,6 +91,10 @@ theorem rim_total (sparse : Sparse G) (high : 7 ≤ G.degree v) (bad : ¬Seven G
   have h := Finset.sum_le_sum (s := rim_fives G v) cost
   rw [Finset.sum_const,smul_eq_mul] at h
   omega
+
+theorem rim_total (sparse : Sparse G) (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
+    (∑ p ∈ rim_fives G v, share G p) + 12 ≤ 2 * G.degree v :=
+  single_total geo cov (pairs v high) sparse high bad
 
 end
 end FourColor.Augment.Local.Straight.Surround

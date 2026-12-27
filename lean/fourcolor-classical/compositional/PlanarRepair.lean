@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryForest
 import MettapediaFourColor.ShortBoundaryPaired
 import MettapediaFourColor.StraightPoleFork
 import MettapediaFourColor.StraightPoleLimit
@@ -4269,6 +4270,80 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing paired source construction {n}"
   logInfo m!"Paired source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Branching budget and closed clusters"
+    [``Straight.Surround.behind_only,
+     ``Straight.Surround.behind_next,
+     ``Straight.Surround.behind_edge,
+     ``Straight.Surround.behind_fan,
+     ``Straight.Surround.single_price,
+     ``Straight.Surround.covered_total,
+     ``Straight.Surround.single_total,
+     ``FourColor.ShortBoundary.project_faces,
+     ``Straight.Surround.outer_edge,
+     ``Straight.Surround.outer_close,
+     ``Straight.Surround.outer_light,
+     ``Straight.Surround.same_shadow,
+     ``Straight.Surround.shadow_extend,
+     ``Straight.Surround.shadow_next,
+     ``Straight.Surround.Shadow.behind,
+     ``Straight.Surround.apart_no_fan,
+     ``Straight.Surround.mem_branches,
+     ``Straight.Surround.PartnerOf.back,
+     ``Straight.Surround.three_only,
+     ``Straight.Surround.apart_partner,
+     ``Straight.Surround.ClosedSet.branch,
+     ``Straight.Surround.NoShort.free,
+     ``Straight.Surround.Acyclic.short,
+     ``Straight.Surround.Acyclic.clear,
+     ``Straight.Surround.small_forest,
+     ``Straight.Surround.ring_branch,
+     ``Straight.Surround.touching,
+     ``Straight.Surround.low_budget,
+     ``Straight.Surround.branch_cost,
+     ``Straight.Surround.budget_rule,
+     ``Straight.Sphere.budget_tait,
+     ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.three_branches_colour,
+     ``Straight.Sphere.budget_gain,
+     ``Straight.Sphere.budget_forced,
+     ``Straight.Surround.forest_map,
+     ``Straight.Surround.budget_map,
+     ``FourColor.ShortBoundary.forest_original,
+     ``FourColor.ShortBoundary.three_branches_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.forest_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.forest_colour, ``Straight.Surround.budget_rule,
+      ``Straight.Surround.apart_no_fan, ``Straight.Surround.ring_branch,
+      ``Straight.Surround.single_total, ``Straight.Surround.behind_fan,
+      ``Straight.Surround.sparse_of_clear, ``Straight.Surround.arc_field,
+      ``Straight.Surround.finish_arc, ``Port.Height.Flood.arc_divides,
+      ``Port.Wheel.Parallel.Fixed.layer_sound, ``Port.Wheel.Parallel.Fixed.prescript_sound,
+      ``Port.Wheel.Parallel.Fixed.four_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing forest source construction {n}"
+  logInfo m!"Forest source reconstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -30,20 +30,23 @@ def Fork (G : SimpleGraph W) [G.LocallyFinite] (v : W) :=
 variable (cov : Covered G)
 include geo cov
 
-theorem fan_blocked (sparse : Sparse G) (high : 7 ≤ G.degree v)
-    (only : Only G v w) (fan : Fan G v) : False := by
-  obtain ⟨p,q,r,pv,qv,rv,pq,pr,qr,dp,dq,dr⟩ := fan
+omit cov in
+theorem behind_fan (sparse : Sparse G) (high : 7 ≤ G.degree v)
+    (pv : G.Adj v p) (qv : G.Adj v q) (rv : G.Adj v r)
+    (pq : G.Adj p q) (pr : G.Adj p r) (qr : q ≠ r)
+    (dp : G.degree p = 5) (dq : G.degree q = 5) (dr : G.degree r = 5)
+    (s : Behind G v p w) (t : Behind G v q w) (u : Behind G v r w) : False := by
   have far : ¬G.Adj w p := by
     intro wp
     have wq := Classical.byContradiction fun h =>
-      private_next geo cov only qv pv pq.symm dq h wp
+      behind_next geo t qv pv pq.symm dq h wp
     have wr := Classical.byContradiction fun h =>
-      private_next geo cov only rv pv pr.symm dr h wp
-    exact only.1.1 (unique_middle geo dp pv wp pq pr qr qv rv wq wr)
-  have wq := private_next geo cov only pv qv pq dp far
-  have wr := private_next geo cov only pv rv pr dp far
-  obtain ⟨a,da,ap,aq,aw⟩ := private_edge geo cov only pv qv pq dp dq far
-  obtain ⟨b,db,bp,br,bw⟩ := private_edge geo cov only pv rv pr dp dr far
+      behind_next geo u rv pv pr.symm dr h wp
+    exact s.1.1 (unique_middle geo dp pv wp pq pr qr qv rv wq wr)
+  have wq := behind_next geo s pv qv pq dp far
+  have wr := behind_next geo s pv rv pr dp far
+  obtain ⟨a,da,ap,aq,aw⟩ := behind_edge geo s t pv qv pq dp dq far
+  obtain ⟨b,db,bp,br,bw⟩ := behind_edge geo s u pv rv pr dp dr far
   have ab : a ≠ b := by
     rintro rfl
     have eq := unique_middle geo dp pv ap pq pr qr qv rv aq br
@@ -52,6 +55,12 @@ theorem fan_blocked (sparse : Sparse G) (high : 7 ≤ G.degree v)
   exact sparse dp pq pr ap.symm bp.symm dq dr da db qr
     (fun e => wq (e.symm ▸ aw.symm)) (fun e => wq (e.symm ▸ bw.symm))
     (fun e => wr (e.symm ▸ aw.symm)) (fun e => wr (e.symm ▸ bw.symm)) ab
+
+theorem fan_blocked (sparse : Sparse G) (high : 7 ≤ G.degree v)
+    (only : Only G v w) (fan : Fan G v) : False := by
+  obtain ⟨p,q,r,pv,qv,rv,pq,pr,qr,dp,dq,dr⟩ := fan
+  exact behind_fan geo sparse high pv qv rv pq pr qr dp dq dr
+    (behind_only cov only pv dp) (behind_only cov only qv dq) (behind_only cov only rv dr)
 
 theorem companion (pv : G.Adj v p) (dp : G.degree p = 5) : ∃ w, PartnerOf G v w := by
   let e : G.Dart := ⟨(p,v),pv.symm⟩

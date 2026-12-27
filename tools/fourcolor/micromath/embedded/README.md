@@ -4388,3 +4388,34 @@ It has 198,670 instructions and 1,914,915 bytes, or 1,509,473
 with Zstandard. The second median over five checks was 10.57 ms.
 Lean supplies the geometric division, the actual component
 exchanges and the return to a complete colouring.
+
+### Five labels and a rim budget
+
+Run `python3 -B branch_budget.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](branch_budget.py) use equality flags and a short
+integer sum. For the first, the five flags say which consecutive
+labels agree. No two adjacent flags can both hold. The law checks
+the three possible positions of the constant block containing
+site zero. Lean uses the full distance-two exclusion to show
+the neighbouring blocks have different labels.
+
+For the second, give a mark two coins if private and one if
+shared. A state retains the preceding two marks. Let r count
+consecutive marks at the end of that state. When there is no
+run of three, the coins paid in four steps satisfy
+
+    3 × paid + 2 × r(before) ≤ 16 + 2 × r(after).
+
+The endpoint terms cancel under composition. Four trips around
+any cyclic rim can be grouped into blocks of four. Marking all
+sites with pentagons as private recovers the bound of two thirds
+on their number. Lean uses overlapping triples and counts the
+shared pentagons separately in its
+[geometric argument](../../../../lean/fourcolor-classical/compositional/README.md#a-budget-for-branching-faces).
+
+Readback checks both laws on all 1,024 inputs. The control
+omitting the block extending right from zero fails. Dedukti
+checks the join. Both checkers accepted the same ordinary
+stream in two runs, with 28,812 instructions, 272,416 bytes,
+and 190,192 bytes with Zstandard. The second median over five
+checks was 2.17 ms.

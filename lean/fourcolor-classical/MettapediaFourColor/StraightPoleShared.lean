@@ -46,7 +46,7 @@ theorem shared_two (shared : ∀ p ∈ rim_fives G v, G.Adj w p) :
     (adj t) (adj s) (shared b t) (shared c s))
 
 omit only in
-theorem shared_or_private (pairs : PairedOnly G) (sparse : Sparse G)
+theorem single_price (noFork : ¬Fork G v) (sparse : Sparse G)
     (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
     (rim_fives G v).card + 6 ≤ G.degree v ∨
     (rim_fives G v).card ≤ 2 ∧
@@ -57,14 +57,22 @@ theorem shared_or_private (pairs : PairedOnly G) (sparse : Sparse G)
   obtain ⟨a,d⟩ := Finset.mem_filter.mp h
   obtain ⟨w,e⟩ := companion geo cov ((G.mem_neighborFinset _ _).mp a) d
   have single : Only G v w :=
-    ⟨e,fun z t => Classical.byContradiction fun ne => pairs v high ⟨z,w,t,e,ne⟩⟩
+    ⟨e,fun z t => Classical.byContradiction fun ne => noFork ⟨z,w,t,e,ne⟩⟩
   have shared (q) (m : q ∈ rim_fives G v) : G.Adj w q := by
     by_contra away
     obtain ⟨t,s⟩ := Finset.mem_filter.mp m
     have ap := private_apart geo cov single ((G.mem_neighborFinset _ _).mp t) s away
-    have no : ¬Fan G v := fun f => pairs v high (fan_fork geo cov sparse high f)
+    have no : ¬Fan G v := fun f => noFork (fan_fork geo cov sparse high f)
     exact pos (private_price geo cov single ap no high bad)
   exact ⟨shared_two geo cov single shared,w,e,shared⟩
+
+omit only in
+theorem shared_or_private (pairs : PairedOnly G) (sparse : Sparse G)
+    (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
+    (rim_fives G v).card + 6 ≤ G.degree v ∨
+    (rim_fives G v).card ≤ 2 ∧
+      ∃ w, PartnerOf G v w ∧ ∀ p ∈ rim_fives G v, G.Adj w p :=
+  single_price geo cov (pairs v high) sparse high bad
 
 end
 end FourColor.Augment.Local.Straight.Surround
