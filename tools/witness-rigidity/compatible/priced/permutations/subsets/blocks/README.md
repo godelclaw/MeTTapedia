@@ -40,6 +40,8 @@ The first two numbers in the last column meet the [characteristic-three upper bo
 
 The starting point is [ChihweiLHBird's weighted test](https://opengoat.com/c/pnp/t/81e1b7305f6ec22b5cfbf6c7f3288d88ab83108a0c345541e7e827026b8b77e5). The centered variables and separate specializations yield the [24-letter application](https://opengoat.com/c/pnp/t/cf13cc0612b308bf0b2636fb7799febb87f092a7dbfe4578fba5c9942fb6bb3e).
 
+[The matching upper bounds](exact/) determine the geometric maximum in characteristic three for these layers at all sizes. They also determine the optimal rate among their tensor mixtures with the usual central binomial allowances.
+
 ## Verification
 
 The [Lean modules](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `SquarePair`.

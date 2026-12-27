@@ -129,6 +129,8 @@ ADDITIONS = {
     "TestTensorAudit.lean": 25,
     "SquarePairAudit.lean": 37,
     "CoreMinorAudit.lean": 48,
+    "IdealLossAudit.lean": 58,
+    "LayerRateAudit.lean": 16,
 }
 
 
