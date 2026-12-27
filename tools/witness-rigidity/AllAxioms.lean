@@ -1,3 +1,7 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PersistentChoiceGap
+import Mettapedia.Combinatorics.WitnessRigidity.PersistentChoiceOscillation
+import Mettapedia.Combinatorics.WitnessRigidity.LexChainsCode
+import Mettapedia.Combinatorics.WitnessRigidity.LexChainsDistribution
 import Mettapedia.Combinatorics.WitnessRigidity.BalancedChainsExistence
 import Mettapedia.Combinatorics.WitnessRigidity.CirculationRoundingBalanced
 import Mettapedia.Combinatorics.WitnessRigidity.InversionBatchesThreshold
@@ -205,6 +209,6 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "Unexpected axiom {ax} in {c.name} from {mod.module}"
         used := used.insert ax
-  unless modules == 2034 do throwError "Expected 2034 modules, found {modules}"
+  unless modules == 2050 do throwError "Expected 2050 modules, found {modules}"
   logInfo m!"{modules} modules, {constants} constant entries, {theorems} theorem entries"
   logInfo m!"Axioms: {used.toArray.qsort Name.lt}"

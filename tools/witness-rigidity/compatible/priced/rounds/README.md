@@ -86,6 +86,8 @@ The measured resource is access to the hidden set through the specified interfac
 
 [Balanced maximal chains](balanced) control the multiplicity of each reply at every rank when a continuation can distinguish several visits to that reply.
 
+[Persistent negations](persistent) have an exponential advantage over expiring ones for the same fixed visible schedule. The proof gives an exact criterion for selection from any partially ordered alphabet and a closed formula for bit histories.
+
 ### Relation to prior results
 
 [Katona](https://www.renyi.hu/~ohkatona/paper_127.pdf) studied finding an excellent element with subset tests. [Gerbner and Vizer](https://arxiv.org/abs/1611.10133) give near-exact bounds for a fixed number of rounds in Theorem 1. Their Lemmas 4 and 5 already contain the nested floors giving the product obstruction for intersection tests. Retaining those floors through the last round and balancing the integral list yields the exact threshold in that model. The argument here also gives a transcript theorem for directed balls, arbitrary monotone questions, and a reduction from overlapping acceptable answers to minimum cover.

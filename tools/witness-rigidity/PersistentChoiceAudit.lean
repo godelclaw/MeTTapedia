@@ -1,0 +1,54 @@
+import Mettapedia.Combinatorics.WitnessRigidity.PersistentChoiceGap
+import Mettapedia.Combinatorics.WitnessRigidity.PersistentChoiceOscillation
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.Read.label
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.read_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.read_of_label
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.read_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.later_allows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.later_limits
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.need
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.priority
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.suffice
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.criterion
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.ranked
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.exact_threshold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.finite_threshold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.early_threshold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.later_threshold
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.move_early
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.priced
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.uniform
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.example_capacity
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.fresh_bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.fresh_max
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.fresh_attained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.fresh_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.retained
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.pow_gap
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.separates
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.hidden_alternating
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.two_descents
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.scale
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.two_front
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.step
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.full
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.complement
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.half
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.shared_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.early_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.early_allows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.early_limits
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.join_parts
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.le_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.visible_mono
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.visible_extension
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.PersistentChoice.visible_iff
