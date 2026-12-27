@@ -19,6 +19,8 @@ Equality is attainable for every such $F$ and every list of local relations. Giv
 * **Budgets.** At $i$ the left letter is a price, the right letter a budget in the same finite partially ordered set. The test is $a\le b$. Its matrix has determinant one by triangularity in a linear extension. Thus $r_i$ is exactly the number of levels, even for incomparable levels. With $r$ levels at each state and at most $d$ successes the summands in the binomial formula acquire a factor $r^j$. Without a multiplicity restriction the answer is $\prod_i(1+r_i)-1$.
 * **Shared information.** If the right side needs the left history as well as the state, that dependence needs its own rank bound. Calling everything one state and testing equality on the two full inputs would allow arbitrary identity matrices at that state.
 
+[A shared budget](budgets/) changes the calculation. When every state offers a price in the same finite poset, each nonempty permitted set contributes just the number of prices. The exact menu size is additive across individually available states.
+
 ## Why the product contributions add
 
 A more general observation is a multilinear polynomial

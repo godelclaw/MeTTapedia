@@ -134,6 +134,7 @@ ADDITIONS = {
     "PlaceArcAudit.lean": 20,
     "FourPlaceAudit.lean": 33,
     "JointRankAudit.lean": 39,
+    "MenuSumAudit.lean": 25,
 }
 
 
