@@ -29,8 +29,13 @@ SEAMS = {
     "565665": ("SewnTurns565665", "0120ab0cd", 36),
     "566665": ("SewnTurns566665", "0120a0b0cd", 54),
 }
-LAYOUTS = {**PROFILES, **TIES, **SEAMS}
-OMIT = {"565656": "012023031", "56566": "01201201", "566665": "0120101023"}
+THIRD = {
+    "566555": ("ThirdTurns", "0120a0bc", 18),
+    "566655": ("ThirdTurns", "0120a0b0c", 27),
+}
+LAYOUTS = {**PROFILES, **TIES, **SEAMS, **THIRD}
+OMIT = {"565656": "012023031", "56566": "01201201", "566665": "0120101023",
+        "566655": "012020301"}
 
 
 def choices(profile):
@@ -165,8 +170,8 @@ def readback(raw, cases, profiles):
         print(tag, len(legal), "distinct words,", len(delayed), "need an exchange")
 
 
-def main(um, bridge, dk, folder, ties=False, seams=False):
-    profiles = SEAMS if seams else TIES if ties else PROFILES
+def main(um, bridge, dk, folder, ties=False, seams=False, third=False):
+    profiles = THIRD if third else SEAMS if seams else TIES if ties else PROFILES
     prove_laws(um, bridge, dk, folder, 4,
                lambda t: [Pivot(t, tag) for tag in profiles],
                lambda raw, cs: readback(raw, cs, profiles), lambda cs: cs[-1].broken)
@@ -180,5 +185,6 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ties", action="store_true", help="allow unmarked sites of colour zero")
     group.add_argument("--seams", action="store_true", help="two consecutive pentagonal petals")
+    group.add_argument("--third", action="store_true", help="seam between hexagons after a pentagon")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output, args.ties, args.seams)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.ties, args.seams, args.third)

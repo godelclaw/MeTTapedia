@@ -6524,6 +6524,57 @@ steps, or both common neighbours must themselves be pentagons
 which each see another large face within four steps. The other
 large faces may differ.
 
+### Two layers around a large face
+
+Let V be a face of size at least seven. Suppose there is no
+other large face within five dual steps of V. Use the same
+source of exterior fields as above. If the repair fails, the
+first two layers around V satisfy the [following restrictions](../MettapediaFourColor/LocalPortFloodBelt.lean).
+
+* Every neighbour S is a hexagon, by the preceding contact law.
+* At distance two, call a site X shared if there are two
+  different two-step paths from V to X. Every neighbour of
+  a shared site is a hexagon. X itself can still be a pentagon.
+* Every other site at distance two is a hexagon.
+
+To see the second assertion, suppose X touches a pentagon.
+The two paths give two hexagons S and Y around X. They touch
+by the chord condition on quadrilaterals. The rim of the wheel
+at X therefore has V at a seam between two hexagonal petals.
+All other large faces are too far away to interfere. Start
+reading the petals with a five just before a run of at least
+two sixes. Count rim positions from zero, advancing one step
+for a five and two for a six. The [same marks](../MettapediaFourColor/LocalPortFloodThirdProfile.lean)
+catch **every** seam between two sixes in the chosen row.
+
+| Petals | Marks | Petals | Marks |
+| --- | --- | --- | --- |
+| 56655 | 035 | 566555 | 035 |
+| 56656 | 035 | 566556 | 0357 |
+| 56665 | 035 | 566565 | 036 |
+| 56666 | 0357 | 566566 | 0358 |
+| | | 566655 | 0357 |
+| | | 566656 | 0357 |
+| | | 566665 | 0357 |
+| | | 566666 | 03579 |
+
+Ten rows reuse earlier plays. For 566555 and 566655,
+37 of the 45 normalized starts fill directly and each of
+the other eight takes [one exchange](../MettapediaFourColor/LocalPortFloodThirdTurns.lean).
+The finite layout checks and word checks use computation.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#marking-the-seam-between-hexagons)
+checks the entry cases of these two plays. Lean applies the
+plays to [the actual wheel](../MettapediaFourColor/LocalPortFloodTwoHexagons.lean).
+
+For the last assertion take a site P with only one path
+V–S–P. V and P must be opposite around S, since a shorter
+arc gives adjacency or a second path. Write one half of
+the link as P–X–Y–V. Then X is shared via S and Y, so its
+neighbour P has size six. In particular, if V is the sole
+large face and [any restriction fails](../MettapediaFourColor/LocalPortFloodBeltCrowns.lean),
+the graph admits a Tait colouring without a prior colouring
+hypothesis.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

@@ -3948,3 +3948,23 @@ challenge. Removing 0120101023 from the last layout breaks it.
 The stream has 123,104 instructions and 1,165,444 bytes or
 865,958 bytes with Zstandard. Median replay took 6.99 ms over
 five runs.
+
+## Marking the seam between hexagons
+
+Run `phase_pivot_laws.py` with `--third` and the same four arguments.
+These two plays start with a pentagon followed by two hexagons.
+Mark the seam between them. The letters range over nonzero colours
+subject to unequal neighbours.
+
+| Petals | Rim | Starts | Need an exchange |
+| --- | --- | ---: | ---: |
+| 566555 | 0120a0bc | 18 | 6 |
+| 566655 | 0120a0b0c | 27 | 2 |
+
+Both checkers accepted the direct fillings or entry to an exchange.
+Deleting 012020301 from the second play breaks coverage. The proof
+uses 32,312 instructions and 305,542 bytes or 209,277 bytes with
+Zstandard. Median replay over five runs took 2.32 ms.
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodThirdTurns.lean)
+checks the exchange replies. The geometric argument locating the
+seam also runs in Lean.

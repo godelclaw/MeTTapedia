@@ -77,6 +77,7 @@ import MettapediaFourColor.LocalPortFloodAnchoredGain
 import MettapediaFourColor.LocalPortFloodPivotGain
 import MettapediaFourColor.LocalPortFloodTiedGain
 import MettapediaFourColor.LocalPortFloodJoinedGain
+import MettapediaFourColor.LocalPortFloodBeltGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3211,6 +3212,46 @@ run_cmd do
      ``Port.Height.Flood.joined_crowns,
      ``Port.Height.Flood.joined_remaining_iff,
      ``Port.Height.Flood.onePair_of_joined]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Hexagonal belt at an isolated large face"
+    [``Port.Height.Flood.order56655,
+     ``Port.Height.Flood.order56656,
+     ``Port.Height.Flood.order566555,
+     ``Port.Height.Flood.third566555,
+     ``Port.Height.Flood.order566655,
+     ``Port.Height.Flood.third566655,
+     ``Port.Height.Flood.third56655,
+     ``Port.Height.Flood.third56656,
+     ``Port.Height.Flood.turns566555,
+     ``Port.Height.Flood.turns566655,
+     ``Port.Height.Flood.play566555,
+     ``Port.Height.Flood.play566655,
+     ``Port.Height.Flood.third566556,
+     ``Port.Height.Flood.third566565,
+     ``Port.Height.Flood.third566656,
+     ``Port.Height.Flood.third566665,
+     ``Port.Height.Flood.third_hex,
+     ``Port.Height.Flood.Tie.long,
+     ``Port.Height.Flood.across_five,
+     ``Port.Height.Flood.across_six,
+     ``Port.Height.Flood.opposite_side,
+     ``Port.Height.Flood.begin_long_run,
+     ``Port.Height.Flood.run_dart,
+     ``Port.Height.Flood.long_play,
+     ``Port.Height.Flood.two_hexagons,
+     ``Port.Height.Flood.belt,
+     ``Port.Height.Flood.private_pentagon,
+     ``Port.Height.Flood.unique_large_belt,
+     ``Port.Height.Flood.belt_crowns,
+     ``Port.Height.Flood.belt_remaining_iff,
+     ``Port.Height.Flood.onePair_of_belt]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
