@@ -33,3 +33,30 @@ lake build Mettapedia.Combinatorics.WitnessRigidity.FairCubeBlocks
 lake env python3 -B ../../tools/witness-rigidity/replay.py FairCubeAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
 ```
+
+## How many windows must an observer buy?
+
+Put $N=2^n$. A window fixes all pairs except one and returns the two signed marginal imbalances of the four unnormalized cell masses. There are $nN^2/4$ windows. A schedule is a list of them, possibly with repetitions. Its score is the sum of the larger absolute imbalance at each request.
+
+| Goal | Sharp count or lower bound |
+|---|---|
+| Decide exact fairness by windows | $N(N-1)/2$ windows |
+| Decide exactly by adaptive linear requests of dimension $r$ | At least $N(N-1)/r$ requests on the uniform law |
+| Guarantee a fair table at unhalved $L^1$ distance at most $C$ times the score | $4C\cdot\#\text{windows}\ge nN^2$ |
+| As above with $C=1$ | Exactly the full count is needed and sufficient |
+| Any minimum complete fixed schedule, $n>0$ | $C\ge (N-1)/n$ |
+
+All lower bounds persist for strictly positive normalized inputs with uniform disagreement. In the robustness model the output may be any fair real table, with no normalization, positivity or disagreement constraint. The upper bound for the full count preserves all three. No bound limits the cost-free computation a protocol may perform on the replies. The adaptive theorem requires linear information about the table and exact deterministic decisions. The robustness bounds are for fixed schedules of windows.
+
+**Exact detection.** In each disagreement class label the cells by their first vector. Choose a parent for each nonzero label by clearing one set bit. For each such edge take all windows with that left edge and the right bit initially zero. Each window tests one edge in each of two classes, so this covers the tree in every class. For the converse follow an arbitrary adaptive protocol on the uniform law, giving it even the disagreement probabilities for free. Append those $N$ readings to the linear requests on this path. A nonzero common kernel vector would keep every reply unchanged after a small perturbation preserving positivity and mass. A fair table with those disagreement probabilities is unique, so this contradicts correctness. This dimension argument uses the invisible perturbation method familiar from [adaptive information bounds](https://arxiv.org/pdf/1604.00261#page=4).
+
+**The price of throwing out redundancy.** At the minimum count the linear map to the disagreement totals and all tested diagonal differences is square and injective. Thus a single edge difference can be varied in isolation. Each class must be connected and its measured edges form a tree. For each edge mark the endpoint in the smaller component after deletion, breaking ties arbitrarily. Some vertex remains unmarked. Its at most $n$ incident branches cover the other $N-1$ vertices, and each has size at most $N/2$. Choose a large one. Perturb the uniform law on this class by a small multiple of the branch indicator minus its mean. Only one measured difference changes. Any constant approximation on that class pays at least the branch size times this change. This is a cut obstruction of the kind used in [$L^1$ Poincaré bounds](https://arxiv.org/pdf/1707.02151#page=25).
+
+A different test applies even with redundant readings. Bias all cells according to the same bit of their first label. Only windows testing that direction see a change. Sum the resulting lower bounds over directions to obtain the count for a given $C$. Thus deleting even a single window from the full schedule sacrifices its sharp constant, although many deletions preserve every exact implication.
+
+Run `python3 -B tests.py` here. Direct rational row reduction and the connectivity test agree on every schedule without repetitions in dimensions one and two. In dimension two, 8 of the 28 six-window schedules work and all eight have loss 2. Among all 384 cube trees in dimension three, 96 have loss 3 and the others have loss 4. In dimension four the script checks all cuts of the full cube and two trees. With the same number of readings, their best unconstrained losses are 8 and 4. Requiring the class mean gives 8 and 6. The cut calculation is exact since a real function is a constant plus a positive sum of nested threshold indicators, with edge variations adding exactly.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.BalanceTreeRobust
+lake env python3 -B ../../tools/witness-rigidity/replay.py BalanceTreeAudit
+```
