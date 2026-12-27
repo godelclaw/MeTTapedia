@@ -61,6 +61,48 @@ At each extra site in $S$, discard the least total weight among the three colour
 
 A mark in each component is sufficient to isolate every proper word. It is not necessary. On the unmarked diamond, the two nonadjacent vertices have the same colour in every proper word. Two different pair lists force their common colour. The remaining two vertices each have two possibilities, so one pair list at each suffices to isolate the target. Conversely, in an unmarked connected bipartite graph with at least one edge, a given two-colour word cannot be isolated. Either a list permits a switch at one vertex to the unused colour or all lists consist of the two colours and the global swap survives.
 
+## The sharp growth constant with full row count
+
+Let $n$ count **all** vertices on both sides, $u=N-k$ the unmarked sites, and suppose $D=3^N2^k$. For every integer $C$ between $W_0$ and $Z$, including $r_K$ and every $W_p$ above,
+
+$$
+81^k13^u\le W_0^4,\qquad D^3\le 2^n C^3.
+$$
+
+**Equality in the second bound holds exactly for disjoint unions of two-leaf stars** with the centres on the right. The empty graph is included. Each star contributes six rows, three witnesses and three vertices. Hence the sharp exponential base of $D/C$ is $2^{1/3}$ under the stated hypothesis. For just one leaf at each site this improves the [previous estimate](../gap) to $D/C\le (81/13)^{n/8}$.
+
+The [20-vertex example](..) with chords has $D=31{,}704<3^{10}$ and $Z=300$, giving $D^3>2^{20}Z^3$. Thus a smaller row count can beat the sharp base even when all sites have a single leaf. For arbitrarily large balanced cuts the [weighted lifts](../lifts) also beat it.
+
+### Two ways around the same cycle
+
+A single fixed exposure order loses too much on a four-cycle. For every cycle of length $m\ge3$, take all proper words with initial colour 0 or 1. Add the proper words beginning with 2 whose second and final colours are 0 and 1, respectively. Their union has size
+
+$$
+\frac23(2^m+2(-1)^m)+\frac{2^{m-2}-(-1)^m}{3}
+=3\cdot 2^{m-2}+(-1)^m .
+$$
+
+The second term counts walks of length $m-2$ between two different colours in the triangle. The [formal count](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CycleIsolationNine.lean) splits the allowed initial, second and final colours into four triples with equal endpoints of the remaining path and five with different endpoints.
+
+Each target has its own row that accepts only that target **among the selected words**.
+
+* If the target begins with 1, exclude 0 at the initial site. Every remaining candidate has second colour different from 1. Read the rest forwards, starting with 1 as the excluded neighbour colour. Each new site has at most two choices. Exclude the one other than the desired letter. Finally the last colour is 1 exactly when the candidate began with 2.
+* If the target begins with 0 or 2, exclude 1 at the initial site. Every remaining candidate has final colour different from 0. Read the rest backwards, starting with 0 as the excluded neighbour colour. At the end, second colour 0 identifies initial colour 2 and the other possibility identifies 0.
+
+This certifies an identity minor. For the square its size 13 improves on 12 from simply dropping one initial colour. Every even cycle gives fourth power at least $13^m$, by the square case and doubling the lower estimate $3\cdot2^{m-2}$ at each step from $m=6$.
+
+### Why equality is rigid
+
+Use the full row classification above. Each unmarked site restored by pruning multiplies the identity minor by two. Each isolated mark multiplies it by three. Cycles supply the preceding minors, and separated components multiply. This proves the first inequality. Each marked site costs at least three vertices, each unmarked site two. Raise the desired comparison to the fourth power. The contributions to $D^{12}$ obey
+
+$$
+6^{12}=2^{12}81^3,\qquad 3^{12}<2^8 13^3.
+$$
+
+Thus equality requires $u=0$ and $n=3k$. Every site has exactly two leaves. Adjacent marks are forbidden by full row count, so there are no right edges. Conversely all these stars have $W_0=Z=3^k$.
+
+The [ratio theorem](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MarkedVolumeStars.lean) only uses the two inequalities $W_0\le C\le Z$. The [range lemmas](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MarkedVolumeRange.lean) check this hypothesis for ranks and fixed ordered prices separately.
+
 ## Comparison and scope
 
 [Erdős, Rubin and Taylor](https://old.renyi.hu/~p_erdos/1980-07.pdf) study feasibility for lists of prescribed sizes. [Ganjali et al.](https://yuba.stanford.edu/~yganjali/research/publications/Uniquely-2-list-colorable-graphs.pdf) ask whether some list assignment yields a unique colouring and study palette size. Here full row count requires all permitted assignments to give distinct nonempty solution sets. Full column isolation asks for a separate list assignment for every prescribed proper word. These are different quantifiers. The split by a mark uses direct sums and [matrix representatives](https://arxiv.org/abs/2312.03859).
@@ -71,17 +113,22 @@ All results concern one cut, with witnesses restricted to actual rows. They do n
 
 The [independent census](marked.py) tests all 33,867 labelled graph and mark configurations on zero through five right vertices. It counts solution sets, eliminates binary vectors, checks singleton rows, and classifies components by their edge surplus and bipartiteness. Of these configurations 3,374 are universally feasible, 3,364 reach the distinct-row ceiling, and 3,271 reach the binary-rank ceiling. In 271 cases $Z>0$ and all $Z$ singleton rows occur despite a component with no mark. The script also compares 150 actual leaf tables through three right vertices with the list predictions, including three leaves per mark.
 
+The [cycle and ratio check](extremal.py) evaluates every selected row against every selected word at lengths 3 through 12. It rules out a 14-column identity minor on the square by testing all 3,060 subsets. It checks the binary-rank inequalities and the equality condition for all 3,364 cases with full row count, including one extra leaf where possible. It also recomputes the 20-vertex counterexample.
+
 | Lean dependency | Checked results |
 |---|---|
 | [MarkedLists](../../../../MarkedListsAudit.lean) | 41 on extensions, pruning, walk obstructions and connected components |
 | [TableRestriction](../../../../TableRestrictionAudit.lean) | 17 on zero padding, restriction, repetition and price comparisons |
 | [MarkedTable](../../../../MarkedTableAudit.lean) | 41 on multiplicities, projection and the simultaneous interpolation criterion |
 | [MarkedWidth](../../../../MarkedWidthAudit.lean) | 38 on identity minors, rank, price thresholds and weighted exposure |
+| [CycleIsolation](../../../../CycleIsolationAudit.lean) | 25 on path exposure, the count and the even-cycle estimate |
+| [MarkedVolume](../../../../MarkedVolumeAudit.lean) | 22 on mixed products, the sharp growth constant and equality |
 
 Run from the Lean project directory.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.MarkedListsComponents Mettapedia.Combinatorics.WitnessRigidity.MarkedWidthAll
-lake env python3 -B ../../tools/witness-rigidity/replay.py MarkedListsAudit TableRestrictionAudit MarkedTableAudit MarkedWidthAudit
+lake build Mettapedia.Combinatorics.WitnessRigidity.MarkedVolumeStars
+lake env python3 -B ../../tools/witness-rigidity/replay.py MarkedListsAudit TableRestrictionAudit MarkedTableAudit MarkedWidthAudit CycleIsolationAudit MarkedVolumeAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/profiles/marks/marked.py
+python3 -B ../../tools/witness-rigidity/compatible/priced/profiles/marks/extremal.py
 ```

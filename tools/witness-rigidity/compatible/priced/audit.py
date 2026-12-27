@@ -85,6 +85,8 @@ ADDITIONS = {
     "TableRestrictionAudit.lean": 17,
     "MarkedTableAudit.lean": 41,
     "MarkedWidthAudit.lean": 38,
+    "CycleIsolationAudit.lean": 25,
+    "MarkedVolumeAudit.lean": 22,
 }
 
 
