@@ -103,3 +103,35 @@ lake build Mettapedia.Computability.PNP.PNPv13JointRigidity
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/agreement/coupling/replay_neutral.py
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
 ```
+
+## How much of the actual catalogue can sorting handle?
+
+Fix independent total orders on the two positive phase supports. A comparison is safe if every passing input plan remains passing in the sorted plan with the same marginals. Here the guarantee ranges over **all weights** on the given supports, including smaller supports. Feasibility at the actual phase masses is a separate condition.
+
+[The largest individual class](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointOrdered.lean) for these orders consists exactly of the catalogue items passing the [three-atom test](../threshold) on their centered loss. For this class the existence of a single coupling is equivalent to separate feasibility of each item once both phases are defined. This includes arbitrary collections of items, even infinite ones.
+
+There are two ways to cover a whole catalogue. Check the criterion directly on every demand, or [bundle the neutrality requirements](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointBundle.lean) into one forbidden-pair relation. In the second case that relation must be safe. Each remaining demand must either be safe or already follow from the bundled requirement and the phase marginals. This can help even on three labels. When public inputs are identical and signatures identify the three labels in increasing order, equality of signatures is closed under meet and join. Excluding just the single disagreement $(1,2)$ on labels $0,1,2$ fails that closure, as the legal inputs $(0,2),(1,0)$ sort to $(0,0),(1,2)$.
+
+[The full record theorem](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointReduce.lean) uses either form of coverage separately at each coordinate. Given coverage and the prescribed nonnegative leakage bound, existence of the D.48 record with the selected coherence requirement is equivalent to defined phases, the appropriate neutral histogram criterion above and individual feasibility of every comparison. The proof constructs a single coupling at each coordinate and uses the existing faithful record equivalence.
+
+### Five kinds of comparisons
+
+* For both kinds of neutral exclusion test closure of the allowed pairs under meet and join, on the positive supports only.
+* For [buffers](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointBuffer.lean), test the mismatch under the actual pair of prefix conditions. With leakage bound $b=0$ this is a forbidden-pair test. For $1<\exp b<2$ use the same local sorting criterion as for conditional mismatch at most $1/2$, because the condition is rectangular. If $\exp b\ge2$ sorting always preserves the budget. The actual probability limit stays $\exp b-1$ throughout.
+* For [gauge fairness](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointFair.lean) let $U,V$ be the two live prefix events. The empty gauge set always passes. For nonempty $J$ the entire left family of tests, over all assignments and both signs, is safe precisely when $V$ is constant, or both of the following hold. The values of the gauges in $J$ are constant on $U$, and no pair in $U\times V$ is comparable with any pair in $U^c\times V^c$. Interchange sides for the right family. The equality criterion is unchanged if one insists on a single initial plan meeting both signs.
+
+### A limit of direct sorting
+
+[Full or null](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointDichotomy.lean). Take a **valid** coupling, nonempty $J$ unsupported by both prefixes, and a positive probability of $U\times V$. Sorting is universally safe for every gauge assignment on both sides **if and only if** both prefix events contain their entire positive phase support. Indeed if $V$ varies, the left test forces the gauges on $U$ to be constant. An assignment of probability one would have to be bounded by $2^{-|J|}<1$ on this positive event. The right test gives the other implication. Thus under direct safety the conditioning probability is always zero or one.
+
+This limits the method. A perfectly valid conditional equality can hold at probability $2/3$ and fail after sorting. On three equally likely labels use the whole left side and the first two right labels as prefix events. The left gauge is $0,0,1$ and the right gauge $0,1,0$. The permutation $0,2,1$ of the right labels makes each gauge fair on the event. The increasing permutation makes the left gauge constantly zero there. This is a control for the gauge clause in isolation.
+
+Run `python3 -B ordered.py` here. Of 4,096 pairs of masks and binary labelings, 1,504 pass direct safety. Among those, testing every positive-marginal joint histogram of total size three through six on the grid (1,413 histograms) gives 1,486,492 fair instances. Exactly 1,980 have full conditioning and the rest have null conditioning. The price test checks both signs independently. The histogram census is external to Lean.
+
+From the Lean project directory the updated bridge, including the original impossibility theorem, runs with
+
+```sh
+lake build Mettapedia.Computability.PNP.PNPv13JointDichotomy
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/agreement/coupling/replay_neutral.py
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
+```
