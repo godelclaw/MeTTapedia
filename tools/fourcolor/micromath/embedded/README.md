@@ -4126,3 +4126,27 @@ bytes, or 1,228,388 with Zstandard. Median replay over five runs
 took 8.91 ms. This measures the six palette laws together. The
 [proof for arbitrary lengths](../../../../lean/fourcolor-classical/compositional/README.md#a-straight-return-to-a-five),
 the geometry and the selection of whole components are in Lean.
+
+## Three paths at a five beside a six
+
+Run `python3 -B three_paths.py MICROMATH CURRICULUM DK OUTPUT` here.
+Use the same stock tree, curriculum bridge and Dedukti executable
+as for the straight row. In the [boundary order](../../../../lean/fourcolor-classical/compositional/README.md#three-paths-at-a-five-beside-a-six)
+`u j b k v z w`, a paired failure reads `0212012` after reflection
+if needed and a permutation of the colours. Use one fixed nonzero
+XOR difference throughout. Translating all colours by that difference
+if necessary, leave the first site fixed.
+
+The [three formulas](three_paths.py) test the six remaining switches
+and two proposed two-bit centre colours. They rule out a proper
+filling when the specified paths keep the indicated switches equal.
+Readback checks each premise on every ten-bit assignment. Removing
+the first path for difference 1 or the path for difference 2 allows
+a filling. The first weakening is also a negative checker control.
+
+The three producers used 19,382, 14,277 and 17,257 instructions
+before export. Both checkers accepted the joined stream of 50,929
+instructions, 481,657 bytes or 329,585 with Zstandard. Median replay
+over five runs took 3.20 ms. Lean handles actual connectivity,
+arbitrary sequences, projection and the converse. The stream
+measures the obstruction for the three palette splits.

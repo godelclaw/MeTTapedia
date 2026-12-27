@@ -62,6 +62,12 @@ exactly when one complete colouring of the smaller map lifts. Parity
 and the edges at the turn guarantee the lift for the stated returns.
 A separate exchange rule can rescue rows with a different end.
 
+At [a five beside a six](compositional/README.md#three-paths-at-a-five-beside-a-six),
+three paths decide an unbounded exchange question. For one fixed split
+of the palette, every successful sequence can be replaced by at most
+one exchange on the quotient. A 17-vertex sphere shows why it matters
+to reopen both pairs and change the split.
+
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.

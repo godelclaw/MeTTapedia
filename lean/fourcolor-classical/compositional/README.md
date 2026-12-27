@@ -160,6 +160,8 @@ now supplies the inputs to the matching problem.
   gives a closed induction with no upper bound on that degree.
 * [A straight return to a five](#a-straight-return-to-a-five)
   gives a joint contraction and a test for restoring a row of any length.
+* [Three paths at a five beside a six](#three-paths-at-a-five-beside-a-six)
+  decide whether any sequence using one split of the palette can work.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7282,6 +7284,116 @@ the exterior fixed. Swapping 0 and 2 on a three-vertex component gives
 the row `323023`. These are executable examples. Lean proves the
 general implications. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#colour-differences-on-a-straight-row)
 checks the finite palette identities.
+
+### Three paths at a five beside a six
+
+Take adjacent vertices A and Y of degrees five and six. Remove them,
+keeping the rest of the map. Read the seven sites on the boundary.
+
+```text
+        u ----- j
+       / \     / \
+      w---A---Y---b
+      |  / \ / \ /
+      z-----v---k
+
+      A sees u,v,z,w and Y.
+      Y sees u,j,b,k,v and A.
+```
+
+[The link proof](../MettapediaFourColor/StraightContact.lean)
+finds this order at **every** such edge in the triangular geometry
+above. Contract the stars centred at A and Y with leaves `u,v` and
+`j,k` respectively. A proper colouring of this smaller map gives
+a proper exterior colouring with both pairs equal. The quotient is
+also exactly what one gets by [identifying those pairs](../MettapediaFourColor/StraightProject.lean)
+after deleting the centres.
+
+**Question.** Release both equalities. Can we restore the centres
+after any number of whole-component exchanges, if we fix one
+partition of the four colours into two pairs? We may use either
+pair, repeatedly, and choose the partition to suit this colouring.
+
+**Answer.** If this works, at most **one** exchange already works
+on the quotient. It can leave all four paired sites fixed. To
+decide the question without searching any sequences, try a direct
+fill first. If it fails, run three connectivity tests.
+
+Here is the calculation. Each centre has at most three different
+colours among its exterior neighbours. Failure means both lists
+consist of the same single colour. Thus the two exterior triples
+are identical. Reflect across the line AY if necessary
+and name the colours so that the boundary reads
+
+```text
+      u j b k v z w       both centres need 3
+      0 2 1 2 0 1 2
+```
+
+All three questions concern this **same exterior colouring**.
+
+1. Does b reach either u or v through colours 0 and 1?
+2. Does w reach either j or k through colours 2 and 3?
+3. Does b reach z through colours 1 and 3?
+
+A missing path suffices. For test 1 swap the 0,1 component of b.
+It misses z too, because z touches v. Give A colour 3 and Y colour
+1. For test 2 swap the 2,3 component of w. Give A colour 2 and Y
+colour 3. For test 3 swap the 1,3 component of b. Give A colour 3
+and Y colour 1. In all three cases the component misses both paired
+sets, so it [lifts unchanged](../MettapediaFourColor/StraightLift.lean)
+through the identification.
+
+**Why all three paths suffice to block a split.** In any proper
+recolouring that keeps each vertex in its designated pair, an edge
+inside one pair forces its ends to switch together. The same holds
+along a path in that pair.
+
+* With pairs 01 and 23, A sees both 0 and 1 on vz. Y sees both
+  through test 1. Test 2 supplies a third common forbidden colour
+  at w and one of j,k.
+* With pairs 02 and 13, A sees both 0 and 2 on uw, and Y sees both
+  on uj. Test 3 keeps z and b equal.
+* With pairs 03 and 12, A sees 1 and 2 on zw, Y sees both on jb,
+  and both see u.
+
+The centres have at most the same one colour left. This proves
+[the obstruction](../MettapediaFourColor/StraightSealed.lean)
+even for a final assignment with no history supplied. The
+[exact equivalence](../MettapediaFourColor/StraightSplit.lean)
+relates that assignment, actual exchanges and one complete
+reconstructed colouring. In a reference least counterexample the
+smaller-map argument supplies a quotient colouring. At every such
+contact [every quotient colouring](../MettapediaFourColor/StraightAllContacts.lean)
+must pass all three path tests in its own orientation. This does
+not supply a common colouring across different contacts.
+
+**Why changing the split matters.** There is a 17-vertex sphere
+with a 13-vertex quotient on which every pair of colours gives a
+connected subgraph. Every exchange there merely permutes the
+palette. No number of quotient exchanges can repair this start,
+even with changes of split. Yet on reopening the pairs, two
+exchanges suffice. In the example the removed centres are a,c.
+Swap 0 and 2 on b,f,h. In the resulting colouring swap 1 and 2
+on b,g. Fill a,c with 2,3. Reading a through q gives
+`21301020123230301`. The two steps overlap at b.
+
+Run `python3 -B tools/fourcolor/constructive/three_paths.py` from
+the repository root. The [replay](../../../tools/fourcolor/constructive/three_paths.py)
+checks the spherical rotation and the match with the explicit Lean
+graphs. Lean checks the projection, [six spanning trees and the
+permanent quotient obstruction](../MettapediaFourColor/StraightFrozen.lean),
+[the three paths, both complete components and the filling](../MettapediaFourColor/StraightUnfold.lean).
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#three-paths-at-a-five-beside-a-six)
+checks the three finite colour arguments.
+
+A **second contact** a,d on the same sphere needs three exchanges
+when both pairs may separate. Keeping the closer pair equal after
+each exchange prevents success. Keeping the farther pair equal
+allows success in four. These last distances and the rotation
+check are program results. Both examples concern particular starts.
+The general problem of choosing a successful sequence when the
+split may change remains open.
 
 ### When can all the useful choices coexist?
 

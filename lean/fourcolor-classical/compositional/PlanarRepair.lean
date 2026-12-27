@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightAllContacts
+import MettapediaFourColor.StraightUnfold
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3774,6 +3776,29 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
 
 run_cmd do
+  checkRepairRoots "Five-six paths and fixed colour splits"
+    [``Straight.Window.flip_fill, ``Straight.Window.obstruction, ``Straight.Window.Clear.paired,
+     ``Straight.Window.Quick.result, ``Straight.Window.front, ``Straight.Window.rear,
+     ``Straight.Rigid.transport, ``Straight.Rigid.swap, ``Straight.Rigid.route,
+     ``Straight.Rigid.blocked, ``Straight.Rigid.reaches, ``Straight.Rigid.together,
+     ``Straight.Rigid.step, ``Straight.Rigid.Seventeen.projected,
+     ``Straight.Rigid.Seventeen.valid, ``Straight.Rigid.Seventeen.bad,
+     ``Straight.Rigid.Seventeen.frozen, ``Straight.Rigid.Seventeen.trapped,
+     ``Straight.Rigid.Seventeen.three, ``Straight.Rigid.Seventeen.one_split_fails,
+     ``Straight.Rigid.Seventeen.reopened,
+     ``Straight.Window.links, ``Straight.Window.walk, ``Straight.Window.Within.preserve,
+     ``Straight.Window.Within.transfer, ``Straight.Window.Within.blocks, ``Straight.Window.sealed,
+     ``Straight.Window.quick_of_within, ``Straight.Window.quick_iff, ``Straight.Window.aligned_test,
+     ``Straight.Window.decision, ``Straight.Strip.exposed, ``Straight.Strip.fit_of_complete,
+     ``Straight.Strip.recover, ``Straight.back_five, ``Straight.contact, ``Straight.Strip.project,
+     ``Straight.Strip.edge_iff, ``Straight.Strip.alone, ``Straight.Strip.lifts,
+     ``Straight.Strip.flip_lifts, ``Straight.Strip.agrees, ``Straight.Strip.fixed_iff,
+     ``Straight.Strip.compress, ``Straight.Strip.once_iff, ``Straight.Strip.confined,
+     ``Straight.Strip.single_split, ``Straight.Strip.test_iff, ``Straight.Strip.obtain_colour]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply]
+
+run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
     [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
      ``Port.Ring.Critical.agree, ``Port.Ring.fill, ``Port.Ring.palette, ``Port.Ring.restore,
@@ -4121,6 +4146,9 @@ run_cmd do
     [(``Straight.excluded,base ++ [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
       ``Straight.Run.recognize, ``Straight.Run.once, ``Straight.Run.last_side,
       ``Straight.Strip.restore, ``Straight.fill_iff, ``Straight.alternating])] ++
+    [(``Straight.all_contacts,base ++ [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
+      ``Straight.contact, ``Straight.Strip.obtain_colour, ``Straight.Strip.compress, ``Straight.Strip.lifts,
+      ``Straight.Strip.recover, ``Straight.Window.decision, ``Straight.Window.sealed])] ++
     [(``Port.Wheel.mobile_entry,[``Port.Region.supply, ``Port.Region.contract, ``Port.Region.pair,
       ``Port.Dual.PlanarCuts.Bridge.pin, ``Port.Dual.Cycle.Native.backwards,
       ``Port.Dual.Cycle.mobile_of_pin, ``Port.Dual.Cycle.four_of_pair,
