@@ -135,3 +135,24 @@ lake build Mettapedia.Computability.PNP.PNPv13JointDichotomy
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/agreement/coupling/replay_neutral.py
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
 ```
+
+## Sort only the observations
+
+A proper conditioning event can work if the order is applied **before** restoring the hidden information. Let $i,j$ be observations of the two phases. Fix a [resampling kernel](../refinement) in every cell with the prescribed one-sided conditional laws. A view keeps a test if projecting any passing coupling and lifting the resulting table still passes it. This is automatic for prices visible up to separate unary terms. The finite moment certificate in the resampling theory also allows one-sided slack.
+
+[View.reduce](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointObserved.lean) assumes that all lifted plans meet the gauge equalities and that the view keeps the bundled neutral demand and every legal buffer demand. Then the full catalogue is feasible exactly when a single observed table, with the two observed marginals, meets just those neutral and buffer demands at the cell-averaged prices. This equivalence uses no order. The neutral demand includes Definition 7.4 precisely when requested. Individual guarded demands follow from the bundled one, so even an arbitrary relation on fine worlds in D.50 needs no separate observation.
+
+If these averaged prices pass the three-point test for one pair of orders, the remaining demands can be checked **separately**. [View.sorted and observed_record](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointLifted.lean) lift the sorted plan and reconstruct the actual record across the scales. Views and orders may vary with the target. Existence of suitable views is an assumption.
+
+### Which gauges survive?
+
+On the left use $a(x)=1_U(x)(1_{g_J=γ}(x)-2^{-|J|})$. On the right let $V$ be the opposite public-prefix event.
+
+* If the opposite observation reads $V$ and its probability is strictly between zero and one, the left equality on every lifted plan holds exactly when $a$ is centered in each left class. The same applies with the roles reversed. No conditional independence of hidden variables is needed. See [left_robust](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointCentered.lean) and [right_robust](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointConceal.lean).
+* With independent hidden draws the opposite prefix may itself depend on hidden data. The exact test for all observed couplings is that $E[a]P(V)=0$ and at least one of $E[a∣i]$ and $P(V∣j)$ is constant. Thus centering on the charged side still suffices. See [product_test and independent](../../../../../../lean/mettapedia/Computability/PNP/PNPv13JointResample.lean).
+
+Take two equally likely public labels with a fair hidden bit in each. Require equal public labels and condition on label zero on both sides. A sorted public coupling followed by equal or opposite hidden bits passes the two fair tests on a half-mass event. The earlier full-or-null theorem precludes direct universal safety for that event. If the opposite event instead selects the first hidden bit value in class zero, equal hidden draws bias the left bit. Independent draws retain fairness there.
+
+Run `python3 -B resample.py` here for the finite controls. Of 4,096 tests with independent restoration, 966 are robust and 170 of these use a nonempty opposite window with constant conditional frequency despite failure of left centering. The readable proper case checks 8,192 combinations with correlated hidden draws. The two extreme public couplings suffice by linearity. These are controls of the gauge clauses. They make no rigidity assumption about messages.
+
+The update builds with `lake build Mettapedia.Computability.PNP.PNPv13JointLifted`. The bridge and combined audit commands above include these results.

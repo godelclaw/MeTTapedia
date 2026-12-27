@@ -1,4 +1,4 @@
-import Mettapedia.Computability.PNP.PNPv13JointDichotomy
+import Mettapedia.Computability.PNP.PNPv13JointLifted
 
 #print axioms Mettapedia.Computability.PNP.V13Joint.guarded_iff
 #print axioms Mettapedia.Computability.PNP.V13Joint.unconditional_iff
@@ -76,3 +76,29 @@ import Mettapedia.Computability.PNP.PNPv13JointDichotomy
 
 #print axioms Mettapedia.Computability.PNP.V13Joint.Valid.live_iff
 #print axioms Mettapedia.Computability.PNP.V13Joint.Valid.dichotomy
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.lift
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.project
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.alone
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.left_loss
+#print axioms Mettapedia.Computability.PNP.V13Joint.right_loss
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.signs
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.left_robust
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.right_robust
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.hidden_left
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.hidden_right
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.readable
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.product_cost
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.product_test
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.independent
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.Valid.public_cost
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.assemble
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.reduce
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.View.sorted
+#print axioms Mettapedia.Computability.PNP.V13Joint.by_observation
+#print axioms Mettapedia.Computability.PNP.V13Joint.observed_record
