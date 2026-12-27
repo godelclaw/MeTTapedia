@@ -4452,3 +4452,69 @@ identical ordinary proof twice, with 141,170 instructions,
 of five checks in the second run was 7.51 ms. This measures
 classification. Lean supplies the geometry and the argument
 for longer rims. Repairing a positive rim is a separate step.
+
+### One edge of an exchange
+
+Run `python3 -B ternary_edge.py MICROMATH CURRICULUM DK OUTPUT`.
+The [edge laws](ternary_edge.py) encode two endpoint colours,
+two arc membership flags and the choice of half of a pairing.
+Each of the three pairings has its own law. The endpoints
+must differ and an arc cut must separate the two halves.
+The updated endpoints still differ, retain their pair labels
+and give the predicted ternary difference. Omitting the
+inside endpoint test fails the control.
+
+The decoder compares both hypotheses and failure predicate
+on all 1,024 assignments per axis. Dedukti checked the join.
+Both checkers accepted the same ordinary proof twice, with
+105,960 instructions, 1,012,346 bytes and 754,255 bytes with
+Zstandard. The median of five checks in the second run was
+5.75 ms. This measures the local law. The
+[whole-word invariant, scans and geometric supply](../../../../lean/fourcolor-classical/compositional/README.md#five-steps-between-companions)
+are checked in Lean.
+
+### Two middle vertices
+
+Run `python3 -B middle_edge.py MICROMATH CURRICULUM DK OUTPUT`.
+The [pentagon test](middle_edge.py) uses one bit for each
+equality of consecutive labels. If two consecutive equalities
+are forbidden then some pair of consecutive comparisons are
+both changes. The same assertion fails on a four-cycle.
+The hexagon test fixes vertex zero, chooses its two distinct
+neighbours and takes one more step away from zero on each
+side. Site three is adjacent to both reached sites.
+
+Readback checks both halves of each claim on all 1,024
+assignments. Dedukti checked the join. The two checkers
+accepted the same proof twice, with 17,283 instructions,
+163,789 bytes and 109,203 bytes with Zstandard. The median
+of five checks in the second run was 1.63 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#two-paths-through-adjacent-middles)
+supplies the input labels, connects these observations to
+geodesics and proves the colouring consequence.
+
+### Choosing both wings
+
+Run `python3 -B wing_choice.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two Boolean laws](wing_choice.py) take two four-bit masks.
+
+* In a wing, select a colour in the first mask which leaves
+  a different colour in the second. Both lists being nonempty
+  and their union having at least two colours suffice.
+* At the join, bit i in each mask records acceptance of the
+  same ordered pair of central colours. Select the first bit
+  present on both sides. The negative control allows the two
+  diagonal pairs on one side and the two off-diagonal pairs
+  on the other. Each projection is full but the intersection
+  is empty.
+
+Readback checks the conditions and the actual first successful
+choice on all 1,024 assignments including unused inputs.
+Dedukti checked the join. Two builds produced the same
+35,726 instructions and 338,166 bytes, or 235,302 bytes with
+Zstandard. Both checkers accepted the stream. The second
+build took a median of 2.58 ms per check over five runs.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#two-wings-with-one-exterior)
+proves how the masks arise on the sphere and why exchanges
+reach a successful choice. The Boolean proof covers the
+selection rules only.

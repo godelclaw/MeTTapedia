@@ -126,6 +126,18 @@ With separation five, only exact five-step pairs can cost anything.
 [Only four rim patterns](compositional/README.md#four-possible-positive-rims)
 can contribute to failure with separation five. Six distinct
 centres carrying such patterns would be necessary.
+[Five steps between companions](compositional/README.md#five-steps-between-companions)
+now suffice on the reduced sphere. A common rule on the
+three nonzero edge differences repairs all four profiles.
+[Two paths through adjacent middles](compositional/README.md#two-paths-through-adjacent-middles)
+sharpen the four-step exception. In the residual exchange
+problem, failure forces this geometry or three large
+vertices pairwise within three steps.
+[Two wings with one exterior](compositional/README.md#two-wings-with-one-exterior)
+settles the positive touching rims in the absence of close triangles.
+For a forest of large vertices in a reduced piece, at most three
+isolated centres of degree eight through fifteen with a 5, 6, 5
+rim segment suffice for four-colourability.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

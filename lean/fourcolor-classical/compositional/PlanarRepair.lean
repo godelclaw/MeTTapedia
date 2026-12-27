@@ -91,6 +91,11 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryLoad
+import MettapediaFourColor.StraightPoleLoadRemaining
+import MettapediaFourColor.ShortBoundaryMiddle
+import MettapediaFourColor.StraightPoleMeeting
+import MettapediaFourColor.ShortBoundaryHot
 import MettapediaFourColor.ShortBoundaryShort
 import MettapediaFourColor.ShortBoundaryNarrow
 import MettapediaFourColor.ShortBoundaryForest
@@ -4483,6 +4488,299 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing short rim source construction {n}"
   logInfo m!"Short rim source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Ternary edge updates and five steps between companions"
+    [``Port.Wheel.Parallel.Ternary.small,
+     ``Port.Wheel.Parallel.Ternary.faithful,
+     ``Port.Wheel.Parallel.Ternary.bound,
+     ``Port.Wheel.Parallel.Ternary.short,
+     ``Port.Wheel.Parallel.Ternary.block,
+     ``Port.Wheel.Parallel.Ternary.edit,
+     ``Port.Wheel.Parallel.Ternary.read_full,
+     ``Port.Wheel.Parallel.Ternary.read_cell,
+     ``Port.Wheel.Parallel.Ternary.read_or,
+     ``Port.Wheel.Parallel.Ternary.read_and,
+     ``Port.Wheel.Parallel.Ternary.read_away,
+     ``Port.Wheel.Parallel.Ternary.read_some,
+     ``Port.Wheel.Parallel.Ternary.read_all,
+     ``Port.Wheel.Parallel.Ternary.read_swap,
+     ``Port.Wheel.Parallel.Ternary.next,
+     ``Port.Wheel.Parallel.Ternary.proper_steps,
+     ``Port.Wheel.Parallel.Ternary.read_along,
+     ``Port.Wheel.Parallel.Ternary.Half.order,
+     ``Port.Wheel.Parallel.Ternary.Half.edge,
+     ``Port.Wheel.Parallel.Ternary.side_step,
+     ``Port.Wheel.Parallel.Ternary.onArc_proper,
+     ``Port.Wheel.Parallel.Ternary.tick_test,
+     ``Port.Wheel.Parallel.Ternary.read_tick,
+     ``Port.Wheel.Parallel.Ternary.reading,
+     ``Port.Wheel.Parallel.Ternary.read_pass,
+     ``Port.Wheel.Parallel.Ternary.seen_and,
+     ``Port.Wheel.Parallel.Ternary.seen_or,
+     ``Port.Wheel.Parallel.Ternary.seen_away,
+     ``Port.Wheel.Parallel.Ternary.seen_some,
+     ``Port.Wheel.Parallel.Ternary.seen_all,
+     ``Port.Wheel.Parallel.Ternary.seen_mark,
+     ``Port.Wheel.Parallel.Ternary.seen_turn,
+     ``Port.Wheel.Parallel.Ternary.answer_sound,
+     ``Port.Wheel.Parallel.Ternary.ask_sound,
+     ``Port.Wheel.Parallel.Ternary.sweep_sound,
+     ``Port.Wheel.Parallel.Ternary.read_petal,
+     ``Port.Wheel.Parallel.Ternary.read_segment,
+     ``Port.Wheel.Parallel.Ternary.fitting_sound,
+     ``Port.Wheel.Parallel.Ternary.last_free,
+     ``Port.Wheel.Parallel.Ternary.route,
+     ``Port.Wheel.Parallel.Ternary.repair,
+     ``Port.Wheel.Parallel.Ternary.splitSeven_order,
+     ``Port.Wheel.Parallel.Ternary.splitSeven_test,
+     ``Port.Wheel.Parallel.Ternary.splitSeven_repair,
+     ``Port.Wheel.Parallel.Ternary.splitEight_order,
+     ``Port.Wheel.Parallel.Ternary.splitEight_test,
+     ``Port.Wheel.Parallel.Ternary.splitEight_repair,
+     ``Port.Wheel.Parallel.Ternary.mirrorEight_order,
+     ``Port.Wheel.Parallel.Ternary.mirrorEight_test,
+     ``Port.Wheel.Parallel.Ternary.mirrorEight_repair,
+     ``Port.Wheel.Parallel.Ternary.splitNine_order,
+     ``Port.Wheel.Parallel.Ternary.splitNine_test,
+     ``Port.Wheel.Parallel.Ternary.splitNine_repair,
+     ``Straight.Surround.petal_turn,
+     ``Straight.Surround.fit_rim,
+     ``Straight.Surround.fit_hot,
+     ``Straight.Sphere.hot_route,
+     ``Straight.Sphere.hot_tait,
+     ``Straight.Sphere.five_apart_colour,
+     ``Straight.Sphere.five_apart_gain,
+     ``FourColor.ShortBoundary.five_apart_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles, ``FourColor.ShortBoundary.short_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.five_apart_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.five_apart_colour, ``Straight.Sphere.hot_route,
+      ``Straight.Surround.petal_turn, ``Straight.Surround.fit_hot,
+      ``Port.Wheel.Parallel.Ternary.splitSeven_repair, ``Port.Wheel.Parallel.Ternary.splitEight_repair,
+      ``Port.Wheel.Parallel.Ternary.mirrorEight_repair, ``Port.Wheel.Parallel.Ternary.splitNine_repair,
+      ``Port.Wheel.Parallel.Ternary.Half.edge, ``Port.Wheel.Parallel.Ternary.read_pass,
+      ``Port.Wheel.Parallel.Ternary.fitting_sound, ``Port.Wheel.Parallel.Ternary.sweep_sound,
+      ``Port.Wheel.Parallel.Ternary.route, ``Straight.Sphere.short_colour, ``Straight.Surround.short_rule,
+      ``Straight.Surround.price_and_profile, ``Straight.Surround.forbid_gap,
+      ``Straight.Surround.ten_bound, ``Straight.Surround.seven_bound,
+      ``Straight.Surround.distant_price, ``Straight.Surround.two_gap_wide,
+      ``Straight.Surround.apart_no_fan, ``Straight.Surround.ring_branch,
+      ``Straight.Surround.single_total, ``Straight.Surround.behind_fan,
+      ``Straight.Surround.sparse_of_clear, ``Straight.Surround.arc_field,
+      ``Straight.Surround.finish_arc, ``Port.Height.Flood.arc_divides,
+      ``Port.Wheel.Parallel.Fixed.layer_sound, ``Port.Wheel.Parallel.Fixed.prescript_sound,
+      ``Port.Wheel.Parallel.Fixed.four_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing five-step source construction {n}"
+  logInfo m!"Five-step source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Two routes between companions"
+    [``Straight.Surround.Separated.openRims,
+     ``Straight.Surround.OpenRims.obstruction,
+     ``Straight.Surround.three_labels,
+     ``Straight.Surround.marked_five,
+     ``Straight.Surround.hex_common,
+     ``Straight.Surround.OpenRims.align,
+     ``Straight.Surround.middle_gap,
+     ``Straight.Surround.no_corner_five,
+     ``Straight.Surround.corner_clear,
+     ``Straight.Surround.low_profile,
+     ``Straight.Surround.overpaid,
+     ``Straight.Surround.middle_supply,
+     ``Straight.Sphere.middle_tait,
+     ``Straight.Sphere.middle_colour,
+     ``Straight.Sphere.middle_gain,
+     ``Straight.Sphere.middle_forced,
+     ``Straight.Sphere.meeting_of_closed,
+     ``Straight.Sphere.meeting_iff,
+     ``Straight.Sphere.onePair_of_meeting,
+     ``Straight.Surround.middle_map,
+     ``Straight.Surround.crowd_map,
+     ``FourColor.ShortBoundary.middle_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.middle_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.middle_colour, ``Straight.Sphere.hot_route, ``Straight.Sphere.seven_colour,
+      ``Straight.Surround.crowd_map, ``Straight.Surround.middle_map, ``Straight.Surround.middle_supply,
+      ``Straight.Surround.marked_five, ``Straight.Surround.corner_clear, ``Straight.Surround.middle_gap,
+      ``Straight.Surround.low_profile, ``Straight.Surround.hex_common, ``Straight.Surround.apart_no_fan,
+      ``Port.Wheel.Parallel.Ternary.splitNine_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing adjacent-middle construction {n}"
+  logInfo m!"Adjacent-middle source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Joint wings and residual curvature"
+    [``Port.Wheel.Parallel.Wings.read_triple,
+     ``Port.Wheel.Parallel.Wings.read_branch,
+     ``Port.Wheel.Parallel.Wings.joined_sound,
+     ``Port.Wheel.Parallel.Wings.complete,
+     ``Port.Wheel.Parallel.Wings.repair,
+     ``Port.Wheel.Parallel.Wings.pos,
+     ``Port.Wheel.Parallel.Wings.distinct_next,
+     ``Port.Wheel.Parallel.Wings.Chart.adj,
+     ``Port.Wheel.Parallel.Wings.Chart.corner,
+     ``Port.Wheel.Parallel.Wings.Chart.injective_row,
+     ``Port.Wheel.Parallel.Wings.Chart.cover,
+     ``Port.Wheel.Parallel.Wings.Chart.read,
+     ``Port.Wheel.Parallel.Wings.Chart.different,
+     ``Port.Wheel.Parallel.Wings.Chart.lift,
+     ``Port.Wheel.Parallel.Wings.Chart.no_chord,
+     ``Port.Wheel.Parallel.Wings.Chart.short,
+     ``Port.Wheel.Parallel.Wings.classify,
+     ``Port.Wheel.Parallel.Wings.Chart.link,
+     ``Port.Wheel.Parallel.Wings.Chart.inj,
+     ``Port.Wheel.Parallel.Wings.order,
+     ``Port.Wheel.Parallel.Wings.list_all,
+     ``Port.Wheel.Parallel.Wings.rim_inj,
+     ``Port.Wheel.Parallel.Wings.outside,
+     ``Port.Wheel.Parallel.Wings.Chart.sides,
+     ``Port.Wheel.Parallel.Wings.Chart.perimeter,
+     ``Port.Height.Flood.wings_inside,
+     ``Port.Height.Flood.wings_divides,
+     ``Port.Wheel.Parallel.Wings.paint,
+     ``Port.Wheel.Parallel.Wings.Chart.restore,
+     ``Port.Wheel.Parallel.Wings.Chart.route,
+     ``Port.Height.Flood.wings_tait,
+     ``Straight.Surround.no_second_five,
+     ``Straight.Surround.lone_large,
+     ``Straight.Surround.two_six,
+     ``Straight.Surround.inner_run,
+     ``Straight.Surround.run_size,
+     ``Straight.Surround.seven_row,
+     ``Straight.Surround.turn_back,
+     ``Straight.Surround.turn_over,
+     ``Straight.Surround.distant,
+     ``Port.Wheel.Parallel.Ternary.sideQ_order,
+     ``Port.Wheel.Parallel.Ternary.sideQ_test,
+     ``Port.Wheel.Parallel.Ternary.sideQ_repair,
+     ``Port.Wheel.Parallel.Ternary.sideP_order,
+     ``Port.Wheel.Parallel.Ternary.sideP_test,
+     ``Port.Wheel.Parallel.Ternary.sideP_repair,
+     ``Straight.Surround.five_sites,
+     ``Straight.Surround.finish_five,
+     ``Straight.Surround.fifth_place,
+     ``Straight.Surround.short_wing,
+     ``Straight.Surround.side_degree,
+     ``Straight.Surround.far_miss,
+     ``Straight.Surround.open_wings,
+     ``Straight.Surround.finish_six,
+     ``Straight.Surround.MiddleStar.chart,
+     ``Straight.Sphere.short_wing_tait,
+     ``Straight.Sphere.touching_tait,
+     ``Port.Wheel.Parallel.Ternary.gap_order,
+     ``Port.Wheel.Parallel.Ternary.gap_test,
+     ``Port.Wheel.Parallel.Ternary.gap_repair,
+     ``Straight.Surround.gap_lone,
+     ``Straight.Surround.fit_gap,
+     ``Straight.Surround.remaining_twelve,
+     ``Straight.Surround.load_bound,
+     ``Straight.Sphere.fits_tait,
+     ``Straight.Sphere.twelve_left,
+     ``Straight.Sphere.load_colour,
+     ``Straight.Sphere.load_gain,
+     ``Straight.Surround.touch_pull,
+     ``Straight.Surround.unpaid_map,
+     ``Straight.Surround.load_map,
+     ``Straight.Surround.triangle_pull,
+     ``Straight.Surround.load_sum_map,
+     ``Straight.Surround.remaining_map,
+     ``Straight.Surround.few_gaps,
+     ``Straight.Surround.gaps_empty,
+     ``Straight.Surround.holes_empty,
+     ``Straight.Sphere.forest_gaps,
+     ``FourColor.ShortBoundary.load_original,
+     ``FourColor.ShortBoundary.forest_load_original,
+     ``FourColor.ShortBoundary.forest_few_original,
+     ``FourColor.ShortBoundary.forest_seven_original,
+     ``Straight.Sphere.load_iff,
+     ``Straight.Sphere.onePair_of_load]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.forest_seven_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.forest_gaps, ``Straight.Sphere.twelve_left, ``Straight.Surround.load_bound,
+      ``Straight.Surround.low_profile, ``Straight.Surround.split_gap, ``Straight.Surround.fit_gap,
+      ``Straight.Surround.seven_row, ``Straight.Surround.MiddleStar.chart,
+      ``Straight.Sphere.touching_tait, ``Straight.Sphere.short_wing_tait,
+      ``Port.Height.Flood.wings_tait, ``Port.Height.Flood.wings_divides,
+      ``Port.Wheel.Parallel.Wings.Chart.inj, ``Port.Wheel.Parallel.Wings.repair,
+      ``Port.Wheel.Parallel.Wings.Chart.restore, ``Port.Wheel.Parallel.Wings.paint,
+      ``Port.Wheel.Parallel.Ternary.splitNine_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing joined-wing construction {n}"
+  logInfo m!"Joint-wing source reconstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

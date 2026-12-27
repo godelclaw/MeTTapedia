@@ -15,8 +15,10 @@ variable {W : Type} {G : SimpleGraph W} [G.LocallyFinite] {R : Data G}
 variable [Finite W] (geo : WheelGeometricDomain.Data R) {v w p q r : W}
 
 include geo in
-theorem price_and_profile (cov : Covered G) (wid : FanDistance G v 4)
-    (branch : Fork G v) (no : ¬Fan G v)
+theorem low_profile (low : ∀ {y}, G.Adj v y → G.degree y ≤ 6)
+    (gap : ∀ {p y q}, G.Adj v p → G.Adj v y → G.Adj v q → G.Adj y p → G.Adj y q →
+      p ≠ q → G.degree p = 5 → G.degree y = 6 → G.degree q = 5 → False)
+    (no : ¬Fan G v)
     (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
     (rim_fives G v).card + 6 ≤ G.degree v + fee (G.degree v) ∧
       (G.degree v < (rim_fives G v).card + 6 → HotRim R v) := by
@@ -43,12 +45,12 @@ theorem price_and_profile (cov : Covered G) (wid : FanDistance G v 4)
       exact edge _
     have six : G.degree (z (i+1)) = 6 := by
       have l := geo.minimum_degree (z (i+1))
-      have t := wid.low branch (near (i+1))
+      have t := low (near (i+1))
       by_contra x
       exact no ⟨_,_,_,near (i+1),near i,near (i+2),(edge i).symm,k,ne,by omega,a,b⟩
-    exact forbid_gap geo cov wid (near i) (near _) (near _) (edge i).symm k ne a six b
+    exact gap (near i) (near _) (near _) (edge i).symm k ne a six b
   have miss (t : n = 2) (i) (a : f i) (b : f (i+1)) : False :=
-    bad ⟨by omega,fun _ e => wid.low branch e,_,_,near i,near _,edge i,a,b⟩
+    bad ⟨by omega,fun _ e => low e,_,_,near i,near _,edge i,a,b⟩
   have sub : rim_fives G v ⊆ (Finset.univ.filter f).image z := by
     intro a ha
     obtain ⟨m,s⟩ := Finset.mem_filter.mp ha
@@ -64,10 +66,18 @@ theorem price_and_profile (cov : Covered G) (wid : FanDistance G v 4)
   intro pos
   refine ⟨d,n,rfl,deg,?_,hot_of_positive f skip (by omega) miss (by omega)⟩
   intro i
-  have h := wid.low branch (near i)
+  have h := low (near i)
   have l := geo.minimum_degree (z i)
   change G.degree (z i) = 5 ∨ G.degree (z i) = 6
   omega
+
+include geo in
+theorem price_and_profile (cov : Covered G) (wid : FanDistance G v 4)
+    (branch : Fork G v) (no : ¬Fan G v)
+    (high : 7 ≤ G.degree v) (bad : ¬Seven G v) :
+    (rim_fives G v).card + 6 ≤ G.degree v + fee (G.degree v) ∧
+      (G.degree v < (rim_fives G v).card + 6 → HotRim R v) :=
+  low_profile geo (fun e => wid.low branch e) (forbid_gap geo cov wid) no high bad
 
 end
 end FourColor.Augment.Local.Straight.Surround

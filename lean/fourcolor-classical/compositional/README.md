@@ -197,6 +197,15 @@ now supplies the inputs to the matching problem.
 * [Four possible positive rims](#four-possible-positive-rims)
   reduces the cost to three face lengths and forces six
   actual occurrences if improvement fails under separation five.
+* [Five steps between companions](#five-steps-between-companions)
+  repairs every positive profile with a common edge update
+  and removes the remaining cost under this separation.
+* [Two paths through adjacent middles](#two-paths-through-adjacent-middles)
+  allows many four-step paths and singles out the special
+  pair of routes needed in the remaining problem.
+* [Two wings with one exterior](#two-wings-with-one-exterior)
+  handles touching large vertices and proves a forest theorem
+  with no contribution from degree seven.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8614,6 +8623,298 @@ with such lists. This conclusion allows overlap between rims.
 [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#four-positive-rims)
 checks the finite pattern classification separately. Neither
 the classification nor the count supplies the missing repairs.
+
+### Five steps between companions
+
+In a spherical triangulation call a vertex large if its degree
+is at least seven. The companions of a large vertex V are the
+other large vertices within three steps of V.
+
+**Theorem.** Suppose any two distinct companions of the same
+large vertex are at least five steps apart. Then the
+[reduced sphere is four-colourable](../MettapediaFourColor/ShortBoundaryHot.lean).
+Here the sphere is an atom of minimum degree five with no
+induced four-cycle and every induced five-cycle filled by a
+degree-five vertex. If all degrees are at most six, the earlier
+five/six proof already applies. The separation is measured
+inside the reduced piece. A new diagonal introduced while
+cutting a larger map can shorten distances.
+
+#### What to remember during an exchange
+
+Name the four colours 00, 01, 10, 11 and add by exclusive or.
+Fix the first and last boundary colours to 00 and 01 by renaming.
+On a ring of length b, record the successive differences up
+to the penultimate site. These b − 2 nonzero digits recover
+the word by running sums. Only the penultimate colour still
+needs to be checked against the last one. At length fourteen
+the [address space](../MettapediaFourColor/LocalPortTernaryAddress.lean)
+has 531,441 entries instead of 16,777,216.
+
+Take the axis 01, with pairs {00,01} and {10,11}. Exchange
+one pair on an arc whose ends are gaps between pairs.
+
+    edge position           effect on its difference
+    outside                 unchanged
+    inside                  exchange 10 and 11
+    crossing an end         do that exchange exactly when the
+                            inside endpoint has the chosen pair
+
+Indeed, changing one endpoint adds 01. Changing both adds
+zero. An internal edge of difference 01 has both endpoints
+in the same pair and keeps its difference. The other axes
+just rename the digits. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#one-edge-of-an-exchange)
+and [Lean](../MettapediaFourColor/LocalPortTernaryEdge.lean)
+both check this law.
+
+To test a target set of words, work backwards through the
+changes from the last digit to the first. The prefix needed
+to recover the colour at an arc end is still intact.
+[Lean proves this invariant](../MettapediaFourColor/LocalPortTernaryPass.lean)
+even partway through the exchange.
+
+#### One schedule, four profiles
+
+Start with the words that already admit a common choice
+of hub and petal colours. Scan the gaps in cyclic order,
+trying all three pairings at each gap. For a request to
+succeed, **every** possible return gap must admit a change
+of the first pair, the second pair, or both, into the current
+set. The answer can depend on the return gap. This
+[backwards construction](../MettapediaFourColor/LocalPortTernarySweep.lean)
+gives an actual path of component exchanges in the exterior.
+All decisions use the same complete field.
+
+    upper profile     sites     sufficient passes
+    5665666             12              4
+    55665666            13              4
+    55666566            13              5
+    556655666           14              5
+
+The two octagons allow either orientation of three marked
+positions. The case 55665566 fits beneath an octagon since
+an extra pentagon shortens the required interval.
+[Reanchoring the dart](../MettapediaFourColor/StraightPoleHotCover.lean)
+matches every positive profile. The previous counting
+argument forces one if colouring fails. Its
+[repair](../MettapediaFourColor/StraightPoleHotGain.lean)
+then colours the map and gives a strict improvement for
+the residual sign problem. Overlapping rims are harmless
+because only one repair is needed.
+
+**Computer-assisted step.** The four terminal set equalities
+use Lean kernel reduction. The [longest check](../MettapediaFourColor/LocalPortTernaryNine.lean)
+shares intermediate values. The kernel checks each value
+against one sweep before the next sweep can use its proof.
+The edge rule and counting argument explain the construction.
+A hand argument that these scans exhaust the words is still
+missing. So is coverage when some companions are closer.
+
+### Two paths through adjacent middles
+
+The [residual exchange problem](../MettapediaFourColor/StraightPoleMeeting.lean)
+can be restricted further. In addition to the earlier cluster
+condition, at least one of two events must occur if improvement
+fails.
+
+* Three distinct large vertices are pairwise within three steps.
+* Two distinct companions A and B of V have distance four.
+  They have shortest paths with the same first and last edges
+  and adjacent middle vertices P and Q. Both middle vertices
+  have degree at most six. V touches P.
+
+```
+               P
+             / | \
+    A ----- X  |  Y ----- B
+             \ | /
+               Q
+```
+
+The centre V can itself be X or Y. This condition on the
+middle edge is more restrictive than the mere existence of
+a four-step path. It leaves the right to choose a repair
+anywhere on the graph. The original size, single-edge and
+spherical hypotheses are retained.
+
+#### Why the middle edge matters
+
+Exclude both events. Use the earlier low-face rule under failure.
+A vertex of degree at most six touching a pentagon touches a
+large vertex. Here a pentagon means a vertex of degree five
+in the triangulation.
+
+1. **Every pentagon touches a large vertex.** Otherwise label
+   its five neighbours by large vertices they touch. Two labels
+   two places apart cannot coincide. The square they would form
+   with the pentagon needs a diagonal. Somewhere three successive
+   labels are pairwise different, since otherwise equalities and
+   changes would alternate on an odd cycle. Take the middle label
+   as V. The first and last are companions of V. The original
+   pentagon and the middle neighbour give the
+   [two adjacent middles](../MettapediaFourColor/StraightPoleBareEdge.lean).
+
+2. **Choose a large vertex V with more than d − 6 pentagons
+   on its rim.** This is possible by [Euler's count](../MettapediaFourColor/StraightPoleMiddleSupply.lean).
+   Counting a pentagon on more than one rim cannot lower the total.
+
+3. **V has no large neighbour W.** A rim pentagon P cannot
+   touch W. If it did, its neighbour opposite the edge VW
+   would be large or touch a third large vertex, giving the
+   first event. Take a rim neighbour Q of P and the opposite
+   vertex Y across edge PQ from V. Y is large or touches a
+   large companion B of V. B differs from W, since a square
+   through V, W, Y, P would otherwise need a missing diagonal.
+   Now W–V–P–Y–B and W–V–Q–Y–B give the
+   [two paths](../MettapediaFourColor/StraightPoleCornerFive.lean).
+   If a path shortens or Q is large we already have the first event.
+
+4. **No two pentagons are two positions apart.** Three
+   consecutive pentagons are excluded by the previous fan
+   argument. Otherwise the intervening hexagon has neighbours
+   V, P, X, Q, Y, T in cyclic order, where P and T are the
+   pentagons. Each of X and Y is large or touches a large
+   companion. If those companions differ, the hexagon and Q
+   are the [two middles](../MettapediaFourColor/StraightPoleHexCommon.lean).
+   A shortened path, or a large Q, would force a close triangle.
+   Hence the companions coincide, and the previous square
+   argument [excludes the gap](../MettapediaFourColor/StraightPoleMiddleGap.lean).
+
+The earlier seven-petal repair or one of the four positive
+rims now applies. This proves [strict improvement](../MettapediaFourColor/StraightPoleMiddleGain.lean)
+without any extra assumption on the initial fields in the
+residual setting. For a [direct colouring of the reduced sphere](../MettapediaFourColor/ShortBoundaryMiddle.lean)
+we also exclude a crowded set of large vertices, which supplies
+the starting fields geometrically. A crowded set is nonempty
+and each member has two others within two steps and two
+different neighbours shared with other members.
+
+The short rim scans remain computer-assisted. The new
+geometric steps use no additional colouring search.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#two-middle-vertices)
+checks the two cyclic observations separately. Neither
+remaining event proves that an exchange is impossible.
+
+### Two wings with one exterior
+
+Work in a [reduced spherical triangulation](../MettapediaFourColor/ShortBoundaryLoad.lean).
+As above, there is no induced four-cycle, and every induced
+five-cycle is capped by a degree-five vertex. Join large vertices
+(degree at least seven) in an auxiliary graph when their distance
+in the triangulation is at most three.
+
+**Theorem.** Suppose the auxiliary graph is a forest. There is
+no limit on the number of large vertices, their degrees or the
+number of branches. It suffices that at most three vertices have
+all three of the following properties.
+
+* Their degree is between eight and fifteen inclusive.
+* No neighbour is large in the triangulation.
+* Their cyclic list of neighbours includes degrees 5, 6, 5 in succession.
+
+In particular, under the forest hypothesis degrees 5, 6 and 7
+alone suffice. Degrees of sixteen or more may be included too.
+These statements concern the reduced piece. Taking a smaller
+piece can change both distances and degrees.
+
+#### Why touching large vertices help
+
+Write f for the number of pentagons touching a large vertex V
+of degree d. The interesting case is **f + 6 > d**. Suppose V
+touches a second large vertex W. Assume throughout that the
+auxiliary graph has no triangle and that the preceding repairs
+have failed.
+
+1. Neither of the next two positions on either side of W can
+   be a pentagon. On the first site a pentagon would require a
+   third nearby large vertex. On the second site the
+   [forced common neighbour](../MettapediaFourColor/StraightPoleSecondFive.lean)
+   would give a chordless four-cycle. These four sites must be
+   hexagons. A second large neighbour would give a triangle.
+2. Those four sites and W exhaust the allowance of five
+   nonpentagons. Three consecutive pentagons are already excluded,
+   so [the only rim](../MettapediaFourColor/StraightPoleSevenRow.lean)
+   is W, β, R, Q, P, L, α with Q and P pentagons.
+3. The other vertex X across PQ is itself a pentagon. It has a
+   [large neighbour B](../MettapediaFourColor/StraightPoleDistant.lean)
+   at least four steps from W. A pentagonal side gives a
+   [shorter wheel](../MettapediaFourColor/StraightPoleShortWing.lean).
+   Otherwise the two exposed sides are hexagonal.
+
+```
+                  W
+             α    V    β
+          e    L     R    e'
+          d      P Q      d'
+               U  X  T
+             b    B    b'
+```
+
+The [eight cyclic rows](../MettapediaFourColor/LocalPortWingsChart.lean)
+give the exact edges of this schematic picture. The inside is
+P, Q, V, X, L, U, R, T. The ten exterior sites in order are
+β, W, α, e, d, b, B, b', d', e'. The two sides give the
+[same vertices](../MettapediaFourColor/StraightPoleWingChart.lean)
+on their common seams because the rotation prescribes a unique
+next edge. Short paths through the inside, facial triangles and
+four-cycle diagonals rule out all unintended identifications
+except e with b' and b with e'. Either identification would
+give a three-step walk from W to B. The [cut proof](../MettapediaFourColor/LocalPortWingsDivide.lean)
+accounts for every turn between two exterior sites and proves
+that the inside is connected.
+
+#### The joint choice
+
+Keep one field of colours on the exterior. Fix different colours
+at P and Q. Each of V and X now has two possible colours before
+checking its exterior neighbours. There are four **ordered pairs**
+to test. Keep a pair only when both sides accept that very pair.
+For the left side, L must avoid the colours at V, P, α, e, d.
+U must avoid X, P, d, b, B. The two remaining lists must admit
+different colours. This happens precisely when both are nonempty
+and their union has at least two elements. Apply the same rule
+on the right. [Micromath checks these two choices](../../../tools/fourcolor/micromath/embedded/README.md#choosing-both-wings).
+
+[Lean proves](../MettapediaFourColor/LocalPortWingsRoute.lean)
+that actual component exchanges from any proper field on the
+punctured graph reach this joint condition. The original vertex
+names are preserved. Filling both sides leaves the last exterior
+field unchanged. The starting field exists by the earlier
+puncture argument. A forest excludes a crowded subset of large
+vertices, since such a subset would have minimum degree two.
+In the residual problem the given single-edge fields suffice.
+
+**Computer-assisted steps.** The ten-site strategy uses five
+kernel-checked sweeps. The short sides use two reflected
+eight-site checks. A separate eleven-site check handles the
+5, 7, 5 segment around the hexagon between two pentagons.
+These and the earlier wheel checks still need hand replacements.
+
+#### What a remaining obstruction must pay
+
+Every pentagon not touching a large vertex contributes one.
+At each large vertex with the three properties above, contribute
+the smaller of the two numbers
+
+    max(0, f + 6 − d)         and         6 − ceil(d / 3).
+
+If the auxiliary graph has no triangle and the residual exchange
+fails, [the sum is at least twelve](../MettapediaFourColor/StraightPoleLoadGain.lean).
+Indeed Euler gives twelve before counting repeated rim incidences.
+No three consecutive pentagons means at least ceil(d / 3)
+nonpentagons on each large rim. The touching case has just
+been settled. At degree seven a 5, 6, 5 segment exposes a
+[hexagonal wheel](../MettapediaFourColor/StraightPoleFitGap.lean)
+whose only large neighbour is the original degree-seven centre.
+Without that segment the earlier positive-rim argument applies.
+
+For a forest every pentagon must touch a large vertex under
+failure. Otherwise its five neighbours supply a closed set of
+large vertices with minimum degree two. Each remaining site
+contributes at most three, which proves the theorem.
+The [residual equivalence](../MettapediaFourColor/StraightPoleLoadRemaining.lean)
+keeps the previous cluster and two-path requirements too.
+Close triangles and the cases reaching twelve remain open.
 
 ### When can all the useful choices coexist?
 
