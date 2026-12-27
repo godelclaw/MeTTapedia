@@ -154,6 +154,8 @@ ADDITIONS = {
     "CycleMaskAudit.lean": 29,
     "InvariantMaskAudit.lean": 26,
     "MaskUniqueAudit.lean": 25,
+    "SignedSearchAudit.lean": 18,
+    "ClauseLiftAudit.lean": 44,
 }
 
 

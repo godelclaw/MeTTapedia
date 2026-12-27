@@ -26,6 +26,8 @@ For example, with three services and two ordered prices there are 27 distinct of
 
 The proof of communication depth works whenever all nonzero columns are independent and both a blank row and a blank column are present. It applies even with unlimited local reuse. The tree counts bits exchanged after the inputs are separated. A circuit reading the inputs together is outside this model.
 
+[Signed rectangle certificates](search) extend the cost argument to relations. For the lifted clause search on the complete graph of order four, disjointness raises the minimum count from 128 to 512.
+
 ## Checks and sources
 
 For $q=1$ and all subsets, this gives the intersection and disjointness cases of [Supernito's small tables on OpenGoat](https://opengoat.com/c/pnp/t/b4106fdccbcf2e12384569fde7c39d07690cb8d0bf6d5e9f1a7a09a10ea9feb4). The rank method and fooling sets are classical, see [Chou's communication notes](https://cnchou.github.io/notes/communication.html). The formulas here keep the price set and permitted requests as parameters.
