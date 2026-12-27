@@ -73,6 +73,10 @@ ADDITIONS = {
     "MenuForceAudit.lean": 27,
     "BinaryGridAudit.lean": 27,
     "ForestCutAudit.lean": 27,
+    "CycleListsAudit.lean": 33,
+    "DistinctGraphAudit.lean": 36,
+    "ListObstructionAudit.lean": 24,
+    "ListBranchAudit.lean": 20,
 }
 
 
