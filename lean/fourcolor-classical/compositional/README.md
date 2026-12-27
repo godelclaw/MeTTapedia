@@ -6315,6 +6315,72 @@ beyond them or one face of size at least eight. The restrictions
 do not by themselves ensure a repair when several large faces
 are close to every pentagon.
 
+### Letting the large face be an anchor
+
+Here is a way to handle a neighbour of **arbitrary size**. Use
+the same spherical, cubic and internal connectivity assumptions.
+Work in the dual, and take a pentagon P next to a large face V.
+Assume the following local conditions.
+
+* V is the only large face within four steps of P.
+* P touches no other pentagon. No other pentagon shares two
+  neighbours with P.
+
+For the starting colourings it suffices to have the single-gap
+fields used in the gain problem. There is also a purely geometric
+version. It suffices that [no cluster of large faces](../MettapediaFourColor/LocalPortFloodCrowded.lean)
+satisfies both multiplicity tests above. This includes the case
+where V is the only large face in the entire graph.
+
+Walk two steps round the five neighbours of P from V to X.
+The link has no chord, so X misses V and is a hexagon. In the
+wheel about X, P is a petal. Any other pentagonal petal would
+have to be opposite P. One step round would give adjacency,
+and two would give the common neighbours X and the intervening
+petal. This leaves 566666 and 566566.
+
+V lies on the outer rim because it touches P. The pentagonal
+petal meets exactly two rim positions, 0 and 1. The earlier
+strategies mark 0. [Reflecting the wheel](../MettapediaFourColor/LocalPortFloodTurnAnchor.lean)
+marks 1 instead, so choose the orientation that marks V.
+
+All unmarked sites have degree at most six. For an open chain
+to fail it needs two distinct rim sites that are large or
+meet a large face outside the rim. Only the marked position V
+qualifies. This gives the common colour and the earlier repairs
+restore a complete colouring. The same argument applies when
+X is a pentagon or hexagon with P its only pentagonal neighbour,
+provided X misses V and no other large face lies within three
+steps of X.
+
+**Obtaining the exterior from geometry.** More generally, remove
+a nonempty patch in which each removed vertex belongs to a
+connected triple of removed vertices. Suppose the ordinary
+remaining graph cannot be coloured. Apply deletion and
+restoration with no prescribed equalities. As in the two-gateway
+argument, ignore deleted components of size one or two when
+tracing the frontier. The original hole survives this step.
+
+With no anchors, intermediate sites can be anywhere. Every
+blocking endpoint must belong to the surviving exterior.
+If there is a blocker, the two-gateway argument gives a nonempty
+set of large exterior faces, each reaching at least two others
+within two steps and having at least two neighbours shared with
+other members of that set. Otherwise every survivor loses at
+most one neighbour. Walking from the hole to a survivor then
+forces an exposed anchor, impossible since none were prescribed.
+Thus [the exterior is colourable](../MettapediaFourColor/LocalPortFloodExteriorField.lean)
+whenever such a set is absent, in particular when at most two
+large faces remain outside the patch.
+
+**Checks and scope.** The [native applications](../MettapediaFourColor/LocalPortFloodGeometryFields.lean)
+use the existing finite rim replies. Lean checks the positions
+and reflection on the three layouts. The remaining
+[gain problem](../MettapediaFourColor/LocalPortFloodAnchoredGain.lean)
+can assume every large neighbour of a pentagon has a second
+large face nearby or one of the pentagon contacts excluded above.
+There is no bound here on the number of such surviving contacts.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

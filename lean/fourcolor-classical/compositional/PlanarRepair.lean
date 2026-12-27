@@ -73,6 +73,7 @@ import MettapediaFourColor.LocalPortFloodTwoContacts
 import MettapediaFourColor.LocalPortFloodNearGain
 import MettapediaFourColor.LocalPortFloodSplitGain
 import MettapediaFourColor.LocalPortFloodMultipleGain
+import MettapediaFourColor.LocalPortFloodAnchoredGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3010,6 +3011,45 @@ run_cmd do
      ``Port.Height.Flood.multiple_crowns,
      ``Port.Height.Flood.multiple_remaining_iff,
      ``Port.Height.Flood.onePair_of_multiple]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "An anchor can have arbitrary size"
+    [``Port.Height.Flood.loss_or_bank_fort,
+     ``Port.Height.Flood.separated_opposite,
+     ``Port.Height.Flood.ExceptBall.here,
+     ``Port.Height.Flood.ExceptBall.low,
+     ``Port.Height.Flood.ExceptBall.step,
+     ``Port.Height.Flood.ExceptBall.of_global,
+     ``Port.Height.Flood.anchor_wheel,
+     ``Port.Height.Flood.OptionAt.cover,
+     ``Port.Height.Flood.anchor_toward,
+     ``Port.Height.Flood.pins_first_split,
+     ``Port.Height.Flood.pins_first_hex,
+     ``Port.Height.Flood.pins_first_one,
+     ``Port.Height.Flood.anchor_colour,
+     ``Port.Height.Flood.separated_neighbour,
+     ``Port.Height.Flood.anchor_single,
+     ``Port.Height.Flood.anchor_lonely,
+     ``Port.Height.Flood.CrowdedOn.global,
+     ``Port.Height.Flood.Fort.empty,
+     ``Port.Height.Flood.exterior_field,
+     ``Port.Height.Flood.fields_of_outside,
+     ``Port.Height.Flood.Startable.fields,
+     ``Port.Height.Flood.one_large,
+     ``Port.Height.Flood.not_except_iff,
+     ``Port.Height.Flood.fields_from_geometry,
+     ``Port.Height.Flood.large_neighbour,
+     ``Port.Height.Flood.one_large_neighbour,
+     ``Port.Height.Flood.large_beyond,
+     ``Port.Height.Flood.anchored_crowns,
+     ``Port.Height.Flood.anchored_remaining_iff,
+     ``Port.Height.Flood.onePair_of_anchored]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

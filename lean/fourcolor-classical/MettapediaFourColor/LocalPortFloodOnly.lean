@@ -24,19 +24,19 @@ variable
   [Finite W] [H.LocallyFinite] {R : Data H}
   (geo : WheelGeometricDomain.Data R) (d : H.Dart)
   (deg : H.degree d.fst = 6)
-  (iso : Isolated H d.snd)
+  (sep : ∀ i, H.Adj d.snd i → H.degree i ≠ 5)
   (unique : ¬Paired H d.snd)
 local notation "ray" => fun i : Index 1 => petal R d (-i)
 
-include geo deg iso unique in
-theorem only_opposite {i : Index 1} (five : H.degree (ray i) = 5) : i = 0 ∨ i = 3 := by
+include geo deg sep unique in
+theorem separated_opposite {i : Index 1} (five : H.degree (ray i) = 5) : i = 0 ∨ i = 3 := by
   by_cases z : i = 0
   · exact .inl z
   have far : ray i ≠ d.snd := by
     intro e
     have v : -i = 0 := petal_injective R d geo.cyclic (n := 1) deg e
     exact z (neg_eq_zero.mp v)
-  have miss : ¬ H.Adj d.snd (ray i) := fun e => by have := iso.2 _ e; omega
+  have miss : ¬ H.Adj d.snd (ray i) := fun e => sep _ e five
   have adj {j k : Index 1} (next : j = k + 1 ∨ k = j + 1) :
       H.Adj (ray j) (ray k) := by
     have s : ∀ a b : Index 1, (a = b + 1 ∨ b = a + 1) →
@@ -52,6 +52,11 @@ theorem only_opposite {i : Index 1} (five : H.degree (ray i) = 5) : i = 0 ∨ i 
   have l := petal_adjacent R d (-i)
   have t := petal_adjacent R d (-j)
   exact (unique ⟨_,⟨five,miss,far,_,d.adj.symm,l⟩,_,_,d.adj.symm,l,adj f,adj k,t.ne⟩).elim
+
+include geo deg in
+theorem only_opposite (iso : Isolated H d.snd) (away : ¬Paired H d.snd)
+    {i : Index 1} (five : H.degree (ray i) = 5) : i = 0 ∨ i = 3 :=
+  separated_opposite geo d deg (fun _ e => by rw [iso.2 _ e]; decide) away (i := i) five
 
 end Flood
 

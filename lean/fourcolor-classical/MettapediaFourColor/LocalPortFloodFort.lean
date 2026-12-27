@@ -17,11 +17,11 @@ variable {S : Set W} {U Y X : Finset W} {a b d v i j w : W}
 
 variable [H.LocallyFinite] [Fintype W]
 
-theorem loss_or_fort (row : Around H) (side : Sides H) (sq : Square H)
+theorem loss_or_bank_fort (row : Around H) (side : Sides H) (sq : Square H)
     (sub : bank H U ⊆ Y) (hard : Stalled H S U)
     (quiet : ∀ i, i ∉ Y → ¬OpenAt H S (bank H U) i)
     (tight : Tight H S Y (bank H U)) :
-    Single H S (bank H U) ∨ ∃ X, Fort H S Y X := by
+    Single H S (bank H U) ∨ ∃ X ⊆ bank H U, Fort H S Y X := by
   classical
   by_cases none : ¬∃ i, Block H S (bank H U) i
   · left
@@ -32,7 +32,7 @@ theorem loss_or_fort (row : Around H) (side : Sides H) (sq : Square H)
   let X := Finset.univ.filter (Block H S (bank H U))
   have mem {i} : i ∈ X ↔ Block H S (bank H U) i := by simp [X]
   right
-  refine ⟨X,⟨⟨b,mem.mpr t⟩,?_⟩,?_⟩
+  refine ⟨X,fun _ n => (mem.mp n).1,⟨⟨b,mem.mpr t⟩,?_⟩,?_⟩
   · intro a m
     have p := mem.mp m
     obtain ⟨size,many⟩ := p.bank_large hard
@@ -55,6 +55,14 @@ theorem loss_or_fort (row : Around H) (side : Sides H) (sq : Square H)
   have p := mem.mp m
   exact land_twice row side sq broad_bank sub quiet tight p (p.bank_large hard).2
     (fun _ => mem.mpr)
+
+theorem loss_or_fort (row : Around H) (side : Sides H) (sq : Square H)
+    (sub : bank H U ⊆ Y) (hard : Stalled H S U)
+    (quiet : ∀ i, i ∉ Y → ¬OpenAt H S (bank H U) i)
+    (tight : Tight H S Y (bank H U)) :
+    Single H S (bank H U) ∨ ∃ X, Fort H S Y X := by
+  exact (loss_or_bank_fort row side sq sub hard quiet tight).imp_right
+    fun ⟨X,_,f⟩ => ⟨X,f⟩
 
 end Flood
 
