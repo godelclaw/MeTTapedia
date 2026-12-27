@@ -170,6 +170,7 @@ ADDITIONS = {
     "ClauseGraphAudit.lean": 26,
     "LatticePackingAudit.lean": 42,
     "QuantileAudit.lean": 55,
+    "SortedPriceAudit.lean": 42,
 }
 
 
