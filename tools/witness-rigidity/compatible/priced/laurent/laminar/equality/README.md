@@ -37,6 +37,32 @@ To see the obstruction, take any $a+1$ columns of a binary array in which every 
 
 The width obstruction also follows from [Tutte's binary matroid characterization, Theorem 2.1 here](https://www.math.lsu.edu/~oxley/BinOrTernV5.pdf#page=4). The uniform matroid of rank $a\ge2$ on $a+2$ points has a $U_{2,4}$ minor. The parity condition uses the additional ones row. [Alexeev, Cahill and Mixon](https://borisalexeev.com/pdf/spark.pdf#page=16) prove density of full spark frames in the continuous setting. Here both the Boolean restriction and the passage back to laminar polynomial matrices matter.
 
+## Why a second spare column always fails in characteristic two
+
+[ArrayWidth.classification](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayWidthClassification.lean) completes the list at **every** $n>r$ in characteristic two. The cases $a=0$ and $a=1\le r$ work at every width. For $a\ge2$ the only possibilities are
+
+$$
+n=r+1,\qquad a\ge3\text{ odd},\qquad r\in\{a,a+1\}.
+$$
+
+The previous obstruction settles $a=r$. If $a<r$, applying the same obstruction just to the target gives $r=a+1$ and $a$ odd. Here only the target has to be in general position. The other selections need only span. This weaker requirement needs a separate argument.
+
+1. Choose $a$ target columns as a basis and [normalize](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayWidthNormalize.lean) them to the identity. All coordinates remain binary since squaring fixes both sides of the basis equations. The remaining target column is ones by the zero sum. Every column has coordinate sum one since the original array had a row of ones.
+2. Adjoin a zero row for comparison. Index the rows by the target columns, with zero corresponding to the ones column. Any two rows agree on all target columns except their two labels.
+3. Suppose there are two extra columns. Their [pairs of entries](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayWidthTwo.lean) must distinguish every pair of rows. Otherwise remove the two target labels and insert the extras. The resulting $r$ columns have two equal rows or a zero row in the normalized array, so they cannot span.
+4. There are at least four rows including zero. The only possible injection into the four binary pairs uses all four. But then the first extra column [sums to zero](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ArrayWidthFour.lean). This contradicts step 1.
+
+[An independent enumeration](extensions.py) chooses an unordered target of distinct cube vertices, then an unordered pair of extra vertices with repetitions allowed. It checks every $r$-set containing both extras directly. For $a=5,r=6,n=8$ the counts are as follows.
+
+| Field | Passing targets | Extensions tested | Extensions passing |
+|---|---:|---:|---:|
+| $\mathbb Q$ | 1088 | 147968 | 9600 |
+| $\mathbb F_2$ | 448 | 60928 | 0 |
+| $\mathbb F_3$ | 912 | 124032 | 6720 |
+| $\mathbb F_5$ | 1088 | 147968 | 9600 |
+
+For example, write each number on four bits and prepend a one. Over the rationals, the target $0,1,2,4,9,14$ admits extras $7,10$. The enumeration also verifies this example by direct matrix ranks.
+
 ## An independent necessity argument in characteristic zero
 
 In fact the [necessary condition](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsNecessary.lean) works in arbitrary codimension over any field of characteristic zero. Only one nonzero maximal minor is required. Fix a target column list $J$ at equality. Write $b=r-a$, assume $a>0$, and work in the independent increment coordinates of the [primitive presentation](..).
@@ -109,14 +135,16 @@ Run the following from this directory. The positive controls use Python with Sym
 ```sh
 python3 -B cube.py
 python3 -B ../fields.py
+python3 -B extensions.py
 g++ -std=c++20 -O3 -Wall -Wextra -Werror -pedantic slices.cpp -o slices
 ./slices
 ```
 
-Run the Lean audits from `lean/mettapedia`. The [injection](../../../../../TightWeightsAudit.lean), [reachability](../../../../../ReachableRowsAudit.lean) and [coset](../../../../../DisjointCosetsAudit.lean) audits cover 19, 23 and 36 results. The [rectangular equality](../../../../../SharpPairsAudit.lean), [endpoint](../../../../../BooleanEndpointAudit.lean) and [primitive cofactor](../../../../../SharpCofactorsAudit.lean) audits cover 16, 17 and 10 further results.
+Run the Lean audits from `lean/mettapedia`. The [injection](../../../../../TightWeightsAudit.lean), [reachability](../../../../../ReachableRowsAudit.lean) and [coset](../../../../../DisjointCosetsAudit.lean) audits cover 19, 23 and 36 results. The [rectangular equality](../../../../../SharpPairsAudit.lean), [endpoint](../../../../../BooleanEndpointAudit.lean) and [primitive cofactor](../../../../../SharpCofactorsAudit.lean) audits cover 16, 17 and 10 further results. The [width audit](../../../../../ArrayWidthAudit.lean) adds 18.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.SharpCofactorsPairs
+lake build Mettapedia.Combinatorics.WitnessRigidity.ArrayWidthClassification
+lake env python3 -B ../../tools/witness-rigidity/replay.py ArrayWidthAudit
 lake env python3 -B ../../tools/witness-rigidity/replay.py SharpPairsAudit BooleanEndpointAudit SharpCofactorsAudit
 for family in TightWeights ReachableRows DisjointCosets
 do

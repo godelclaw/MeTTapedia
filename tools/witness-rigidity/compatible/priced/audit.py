@@ -65,6 +65,7 @@ ADDITIONS = {
     "SharpPairsAudit.lean": 16,
     "BooleanEndpointAudit.lean": 17,
     "SharpCofactorsAudit.lean": 10,
+    "ArrayWidthAudit.lean": 18,
 }
 
 
