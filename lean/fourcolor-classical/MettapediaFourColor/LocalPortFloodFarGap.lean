@@ -30,7 +30,7 @@ variable [Finite W] [H.LocallyFinite] {R : Data H}
 
 local notation "ring" => shell.z geo d deg s order
 
-theorem distant_gap (surf : Surface H) (space : Startable H) (small : SmallBall H 3 d.fst)
+theorem light_gap (surf : Surface H) (space : Startable H) (small : Light H d.fst)
     (divide : Divides (Wheel.puncture H d.fst) ring) :
     ∃ full : H.Coloring Color, ∃ p q,
       Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, shell.Entry pick (p ∘ ring) c) ∧
@@ -48,12 +48,19 @@ theorem distant_gap (surf : Surface H) (space : Startable H) (small : SmallBall 
   have sides : Flanks twoApart := by
     unfold Flanks twoApart Near
     decide +kernel
-  have low (i) := (rim_small geo d deg s order small i).here
+  have low (i) := low_two geo d deg s order small.low i
   obtain ⟨_,f⟩ := twoApart_pattern.order
-  obtain ⟨p,old⟩ := begin_wheel geo d deg s order surf low
-    (clear_rim geo d deg s order space small _)
-    gap twoApart_pattern.early pins sides (fun _ m _ => m) f
+  obtain ⟨p,old⟩ := light_start geo d deg s order surf space small
+    gap twoApart_pattern.early pins sides f
   exact finish_gap geo d deg s order surf low twoApart_pattern old solve divide
+
+theorem distant_gap (surf : Surface H) (space : Startable H) (small : SmallBall H 3 d.fst)
+    (divide : Divides (Wheel.puncture H d.fst) ring) :
+    ∃ full : H.Coloring Color, ∃ p q,
+      Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, shell.Entry pick (p ∘ ring) c) ∧
+      Vertex.Route (Wheel.puncture H d.fst) p q ∧
+      ∀ v ∉ Wheel.core H d.fst, palette (full v) = q v :=
+  light_gap geo d deg s surf space (.inl small) divide
 
 end Flood
 

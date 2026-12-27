@@ -46,7 +46,7 @@ theorem touched_flags : ∀ w : Fin 5 → Bool, w 0 = true →
 
 include sph g six in
 theorem read_near {p : Face D} {d : Fin 5 → G.Dart} (cy : Cycle D p d)
-    (small : SmallBall (dual D sph) 3 p) (a : Fin 5)
+    (small : SmallBall (dual D sph) 2 p) (a : Fin 5)
     {k : ℕ} [NeZero k] {L : Layout 0 k} (width : ∀ i, L.width i = 1 ∨ L.width i = 2)
     (h : ReadsFlags L (flags D d) a) (i : Index 0) :
     ShortFaces.across D.toRotationSystem ((advance D)^[(-i).val] (d a)) = L.width i + 4 := by

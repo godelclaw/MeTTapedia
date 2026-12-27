@@ -6209,6 +6209,50 @@ pentagons three suffice. The equivalence `near_iff` keeps the
 single-gap hypotheses throughout. Finding a gain in the remaining
 geometry is open.
 
+### Why a single contact cannot stop an open chain
+
+Look at a pentagon touching a second pentagon. Suppose the faces
+within two steps of the first have size at most six. Mark each face
+at distance two that touches a face of size at least seven. If
+**at most one position is marked**, the
+[wheel can be repaired](../MettapediaFourColor/LocalPortFloodSplitCrowns.lean)
+under the same single-gap hypotheses. Two marked positions could
+touch the same large face.
+
+Here is the argument on the rim. It works for any length with the
+stated ordering of the anchors. Call an anchor active when it
+survives peeling and touches an ordinary survivor.
+
+1. With only one active anchor keep its original colour. Copy
+   that colour to all the other anchors. No surviving edge can
+   object. With none, use any common colour.
+2. With two or more, [two different active anchors](../MettapediaFourColor/LocalPortFloodFreeSides.lean)
+   each have a flank shared with no other active anchor. To see
+   this remove the earliest active anchor. The order lets it share
+   at most one flank with the remaining anchors. Putting it back
+   can spoil at most one of their two ends and gives a new end of
+   its own. A single remaining anchor starts with two free flanks.
+3. For each such end, either its anchor or its free flank must
+   be marked. Otherwise trace the frontier from the anchor. There
+   are two exits, one through each flank, since four losses and
+   two survivors fill all six places. The free flank would have
+   to lead to another active anchor, contradicting its choice.
+
+The two ends use disjoint pairs of positions. Thus failure forces
+at least two marks. The [full local law](../MettapediaFourColor/LocalPortFloodOpenEnds.lean)
+also allows large anchors when the two obstructed ends are still
+impossible. The [Micromath path calculation](../../../tools/fourcolor/micromath/embedded/README.md#two-ends-of-an-open-chain)
+checks the count on a linear chain.
+
+For a pentagon with no large face within three steps, all five
+neighbours in a failed case must be hexagons. No other pentagon
+can share two of these neighbours with it. Centre the open-chain
+argument at each of the five hexagons in turn. Each must have
+two different second-layer positions touching large faces.
+The [restricted problem](../MettapediaFourColor/LocalPortFloodSplitGain.lean)
+is equivalent to residual gain. The restrictions are necessary
+conditions for failure. They do not yet exclude it.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

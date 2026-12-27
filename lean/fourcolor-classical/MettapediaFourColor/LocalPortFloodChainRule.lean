@@ -65,12 +65,11 @@ theorem begin_wheel [Fintype W] (surf : Surface H)
     (launch geo d deg s ord early)
     active rank
 
-theorem open_wheel [Fintype W] (surf : Surface H)
-    (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
-    (clear : Supply H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
-      (Ports (Wheel.core H d.fst)) (L.z geo d deg s ord))
-    (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
-    (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
+theorem finish_ties [Fintype W]
+    (start : ∃ p, Holds H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+      (Ports (Wheel.core H d.fst)) p)
+    (pick : Test L A) (solve : L.Strategy A)
+    (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
     ∃ full : H.Coloring Color, ∃ p q,
       Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, Layout.Takes A (p ∘ L.z geo d deg s ord) c) ∧
       Vertex.Route (Wheel.puncture H d.fst) p q ∧
@@ -78,9 +77,7 @@ theorem open_wheel [Fintype W] (surf : Surface H)
   classical
   let z := L.z geo d deg s ord
   have B := band geo d deg s ord
-  obtain ⟨h,f⟩ := pick.order
-  obtain ⟨p,ok⟩ := begin_wheel geo d deg s ord surf low clear pick.gap pick.early pins sides
-    (fun _ m _ => m) f
+  obtain ⟨p,ok⟩ := start
   let c := p d.fst
   have name {j} (t : j ∈ A) : p (z j) = c := ok.2 (B.pinned.mpr t) (.inl (.inl rfl))
   have entry : Layout.Takes A (p ∘ z) c := by
@@ -95,6 +92,21 @@ theorem open_wheel [Fintype W] (surf : Surface H)
   obtain ⟨q,r,t⟩ := solve _ (L.proper geo d deg s ord proper) _ entry divide p proper rfl
   obtain ⟨full,agrees⟩ := L.restore geo d deg s ord (Vertex.route_proper proper r) t
   exact ⟨full,p,q,proper,⟨c,entry⟩,r,agrees⟩
+
+theorem open_wheel [Fintype W] (surf : Surface H)
+    (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
+    (clear : Supply H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+      (Ports (Wheel.core H d.fst)) (L.z geo d deg s ord))
+    (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
+    (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
+    ∃ full : H.Coloring Color, ∃ p q,
+      Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, Layout.Takes A (p ∘ L.z geo d deg s ord) c) ∧
+      Vertex.Route (Wheel.puncture H d.fst) p q ∧
+      ∀ v ∉ Wheel.core H d.fst, palette (full v) = q v := by
+  obtain ⟨h,f⟩ := pick.order
+  exact finish_ties geo d deg s ord
+    (begin_wheel geo d deg s ord surf low clear pick.gap pick.early pins sides
+      (fun _ m _ => m) f) pick solve divide
 
 theorem seam_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
     (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))

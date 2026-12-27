@@ -71,6 +71,7 @@ import MettapediaFourColor.LocalPortFloodFarGain
 import MettapediaFourColor.LocalPortFloodRestriction
 import MettapediaFourColor.LocalPortFloodTwoContacts
 import MettapediaFourColor.LocalPortFloodNearGain
+import MettapediaFourColor.LocalPortFloodSplitGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2921,6 +2922,42 @@ run_cmd do
      ``Port.Height.Flood.stalled_near,
      ``Port.Height.Flood.near_iff,
      ``Port.Height.Flood.onePair_of_near]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Two separate rim contacts required for residual failure"
+    [``Port.Height.Flood.FreeSide.insert,
+     ``Port.Height.Flood.ends,
+     ``Port.Height.Flood.FieldOn.one_pin,
+     ``Port.Height.Flood.Near.pair,
+     ``Port.Height.Flood.Stalled.guarded,
+     ``Port.Height.Flood.Stalled.ordinary,
+     ``Port.Height.Flood.Band.free_hot,
+     ``Port.Height.Flood.BlockedEnds.two,
+     ``Port.Height.Flood.Band.two_ends,
+     ``Port.Height.Flood.Band.open_ends,
+     ``Port.Height.Flood.start_ends,
+     ``Port.Height.Flood.Light.low,
+     ``Port.Height.Flood.Light.of_one,
+     ``Port.Height.Flood.low_two,
+     ``Port.Height.Flood.two_sites,
+     ``Port.Height.Flood.light_start,
+     ``Port.Height.Flood.light_wheel,
+     ``Port.Height.Flood.light_colour,
+     ``Port.Height.Flood.one_site_touch,
+     ``Port.Height.Flood.one_site_hex,
+     ``Port.Height.Flood.split_crowns,
+     ``Port.Height.Flood.split_remaining_iff,
+     ``Port.Height.Flood.onePair_of_split,
+     ``Port.Height.Flood.finish_ties,
+     ``Port.Height.Flood.light_isolated,
+     ``Port.Height.Flood.light_gap,
+     ``Port.Height.Flood.light_touch]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

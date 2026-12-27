@@ -1,4 +1,4 @@
-import MettapediaFourColor.LocalPortFloodFarPair
+import MettapediaFourColor.LocalPortFloodLightColour
 
 /-!
 # Only the opposite pentagon can remain across a hexagon
@@ -37,8 +37,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRe
 variable (space : Startable (dual D sph))
 
 include g six space in
-theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
-    {x} (near : (dual D sph).Adj p x) (small : SmallBall (dual D sph) 3 x)
+theorem light_isolated {p : Face D} (h : Isolated (dual D sph) p)
+    {x} (near : (dual D sph).Adj p x) (small : Light (dual D sph) x)
     (centre : SmallBall (dual D sph) 3 p) : TaitColorable G := by
   by_cases e : Paired (dual D sph) p
   · exact distant_pair D sph g six space centre h e
@@ -52,12 +52,12 @@ theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
       (dual D sph).degree (y i) = 6 := by
     have low : 5 ≤ (dual D sph).degree (y i) := geo.minimum_degree (y i)
     have hi : (dual D sph).degree (y i) ≤ 6 :=
-      (small.step (petal_adjacent (turn D sph u) d (-i))).here
+      (small.low.step (petal_adjacent (turn D sph u) d (-i))).here
     omega
   have other (i : Index 1) (n : i ≠ 0) (m : i ≠ 3) : (dual D sph).degree (y i) = 6 :=
     away i (fun s => (only_opposite geo d size h e (i := i) s).elim n m)
   by_cases opposite : (dual D sph).degree (y 3) = 5
-  · refine distant_colour D sph u g six space d small size ?_ Partition.Rim566566.order
+  · refine light_colour D sph u g six space d small size ?_ Partition.Rim566566.order
       split_test split_pins split_flanks split_strategy
     intro i
     fin_cases i
@@ -67,7 +67,7 @@ theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
     · exact opposite
     · exact other 4 (by decide) (by decide)
     exact other 5 (by decide) (by decide)
-  refine distant_colour D sph u g six space d small size ?_ hex_order east_test ?_ ?_ hex_east
+  refine light_colour D sph u g six space d small size ?_ hex_order east_test ?_ ?_ hex_east
   · intro i
     fin_cases i
     · exact zero
@@ -82,6 +82,12 @@ theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
   unfold Flanks Near
   simp only [east,Set.mem_ofPred_eq]
   decide +kernel
+
+include g six space in
+theorem distant_isolated {p : Face D} (h : Isolated (dual D sph) p)
+    {x} (near : (dual D sph).Adj p x) (small : SmallBall (dual D sph) 3 x)
+    (centre : SmallBall (dual D sph) 3 p) : TaitColorable G :=
+  light_isolated D sph g six space h near (.inl small) centre
 
 end Flood
 

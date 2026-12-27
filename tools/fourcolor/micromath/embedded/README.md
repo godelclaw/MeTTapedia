@@ -3805,3 +3805,34 @@ among the 1,024 encodings, including copies from unused bits.
 [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodBlock.lean)
 uses paths of arbitrary length and proves where the exits lead in the
 embedded graph. This Boolean proof covers the summary laws alone.
+
+## Two ends of an open chain
+
+Read a path of alternating flanks and anchors from left to right.
+A hot site is marked. An active cold anchor needs a mark on each
+adjacent flank or an active anchor beyond that flank, independently
+on the two sides. There are no anchors beyond the two ends of the
+path. An anchor can itself be hot.
+
+Keep two counts saturated at two, the numbers of active anchors
+and of hot sites. Remember whether the last anchor is active and
+whether it still needs its right side justified. The invariant is
+
+* One or more active anchors require at least one mark.
+* The mark count plus the pending right side covers the active count.
+
+`phase_frontier_laws.py` proves preservation when appending one
+flank and one anchor, then closes the last flank. The empty prefix
+has zero counts and no pending side. Two active anchors require at
+least two marks. Dropping the right-side check fails on two of
+1,024 encodings. The third law retains the original colour of a
+sole active anchor on a pair of boundary incidences, using both
+bits of each colour.
+
+Run with the four arguments of `phase_leveling_laws.py`. Both checkers
+accept 33,283 instructions, 314,218 bytes or 212,769 bytes with
+Zstandard. Readback compares the operands even on malformed
+thresholds. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodBlockedEnds.lean)
+proves the geometric contact condition and the result for general
+ordered anchor sets by removing the earliest anchor. The Micromath
+proof covers the finite transition, finish and colour laws.
