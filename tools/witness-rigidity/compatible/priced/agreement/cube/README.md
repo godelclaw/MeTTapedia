@@ -60,3 +60,30 @@ Run `python3 -B tests.py` here. Direct rational row reduction and the connectivi
 lake build Mettapedia.Combinatorics.WitnessRigidity.BalanceTreeRobust
 lake env python3 -B ../../tools/witness-rigidity/replay.py BalanceTreeAudit
 ```
+
+## Both sharp losses at minimum count
+
+For $n>0$ set $K=\lceil (N-1)/n\rceil$. Among schedules using the minimum number of windows, one schedule attains **both** optima.
+
+| Required fair output | Best possible worst-case ratio of distance to score |
+|---|---|
+| Any real table | $K$ |
+| A table of the same total mass | $2K(N-K)/N$ |
+| Preserve every disagreement probability | $2K(N-K)/N$ |
+
+The first repair sets every entry of a class to its value at the zero label. It keeps entries nonnegative if they started nonnegative, but can change the total. The second repair takes the class mean and preserves positivity and every class mass. Both estimates hold for all signed inputs. The matching lower examples are strictly positive probabilities with uniform disagreement. Thus requiring a probability output in the last two rows gives the same answer.
+
+[Balanced trees on cubes](https://doi.org/10.1137/0910038) have been studied for communication schedules. Here the exact quantity needed is the largest branch at a root. Remove zero and assign the remaining labels to the $n$ singleton roots, with one connected part per root, each of size at most $K$. Use the [rooted packing theorem](../packing) and attach the roots directly to zero.
+
+Why does its boundary condition hold? In any nonempty set avoiding the roots choose a point $x$ of least weight. Each set bit gives a distinct outside neighbor by clearing it. For each missing bit $i$, first try adding it to $x$. If this stays inside, minimize weight inside among points with precisely $i$ set outside the support of $x$. Since the singleton is excluded, clear a different bit. This goes outside while retaining the unique tag $i$. These $n$ witnesses are distinct.
+
+Each point of a branch has a parent. Pair up the tests along its parent edge as before. In each disagreement class the measured differences are the coefficients in an expansion of the input minus its value at zero. Each basis vector is the indicator of a subtree of size $m\le K$. Its norm is $m$, or $2m(N-m)/N$ after centering. Both are increasing up to $K\le N/2$. The triangle inequality proves the two upper bounds.
+
+For the converse use the single-edge perturbation above with branch size $m\ge K$. For any mass-preserving repair, distance is at least twice the absolute mass discrepancy on **any** subset. Within the affected class write the error as $d+a$ on the branch and $d$ on its complement in the class, where the score is $a>0$. Distance is at least both $2m(d+a)$ and $-2(N-m)d$. Average these with weights $(N-m)/N$ and $m/N$ to cancel $d$. Moving mass to other classes therefore gives no advantage.
+
+[The simultaneous optimum](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/BalancedCubeOptimum.lean) is stated with a least integer satisfying $nk\ge N-1$. Its lower bounds even allow signed outputs. Run `python3 -B attain.py` for actual marginal readings, extremizers and signed controls. In seven dimensions the 8,128 windows give free loss 19 and normalized loss $2071/64$. The controls use cyclic orbits in prime dimension and an explicit four-dimensional partition. The proof covers all dimensions.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.BalancedCubeOptimum
+lake env python3 -B ../../tools/witness-rigidity/replay.py BalancedCubeAudit
+```
