@@ -6425,6 +6425,62 @@ The [new residual statement](../MettapediaFourColor/LocalPortFloodPivotGain.lean
 still allows nearby large faces or pentagons at the pivot or
 its flanks. Their simultaneous exclusion is open.
 
+### When a large face touches both a pentagon and a hexagon
+
+Walk around the large face V. Somewhere the neighbours change from
+a pentagon P to a hexagon Y. Assume there is no other large face
+within four steps of P. As before we need exterior fields, supplied
+either by the single gaps or by the absence of a crowded cluster.
+In particular [one large face with mixed neighbours](../MettapediaFourColor/LocalPortFloodMixedLink.lean)
+suffices with no colouring hypothesis.
+
+Read the neighbours of P in order as V, Y, X, Z, W.
+Neither X nor Z touches V. If either is a pentagon, take it
+as centre with P as a petal. Otherwise they are hexagons.
+Centre the wheel at X. The two flanks of P are Y and Z,
+so the earlier hexagon argument applies.
+
+**Why the pentagonal centre works.** The short petal P sees two
+sites of the outer rim. V is one of them. We can now insist that
+either site we specify receives the common colour, without
+limiting the other four petals beyond their sizes five or six.
+The key is to [allow the same colour at unmarked sites](../MettapediaFourColor/LocalPortFloodTie.lean).
+For example on 55556, positions 0 and 2 can be marked together
+even if position 4 also receives their colour. An extra occurrence
+of the colour need not have been forced in the exterior.
+
+[Seven cyclic patterns](../MettapediaFourColor/LocalPortFloodAllShort.lean)
+suffice. Number rim sites starting just before the first petal.
+An anchor string lists the marked sites. For each string also
+allow the image under reflection sending i to s minus i, modulo
+the rim length.
+
+| Petals | Anchor strings | s |
+| --- | --- | --- |
+| 55555 | 03 | 1 or 2 |
+| 55556 | 03, 02 | 4 |
+| 55566 | 025 | 3 |
+| 56556 | 035, 04 | 1 |
+| 56665 | 035, 357 | 0 |
+| 56566 | 036 | 4 |
+| 56666 | 0357 | 1 |
+
+A five advances one rim site and a six advances two. Thus one
+can check coverage by marking the two ends of each five and
+comparing with the union of the listed choices. Only one
+choice is used at a time. Reflection carries the whole exterior
+and the entire history of changes. The proof of
+[reconstruction](../MettapediaFourColor/LocalPortFloodPentagonPivot.lean)
+returns a complete colouring.
+
+**Computer checks.** Lean checks the seven patterns, the open
+chain conditions and all returns in 40 additional exchange rows.
+The [Micromath tests](../../../tools/fourcolor/micromath/embedded/README.md#allowing-additional-occurrences-of-the-common-colour)
+cover entry to those exchanges or a direct filling. In the
+[residual problem](../MettapediaFourColor/LocalPortFloodTiedGain.lean)
+a large face with no second large face within five steps must
+therefore have all pentagonal or all hexagonal neighbours.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

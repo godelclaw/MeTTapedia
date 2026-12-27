@@ -75,6 +75,7 @@ import MettapediaFourColor.LocalPortFloodSplitGain
 import MettapediaFourColor.LocalPortFloodMultipleGain
 import MettapediaFourColor.LocalPortFloodAnchoredGain
 import MettapediaFourColor.LocalPortFloodPivotGain
+import MettapediaFourColor.LocalPortFloodTiedGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3112,6 +3113,62 @@ run_cmd do
      ``Port.Height.Flood.pivot_crowns,
      ``Port.Height.Flood.pivot_remaining_iff,
      ``Port.Height.Flood.onePair_of_pivot]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Supplied pentagon pivot"
+    [``Port.Height.Flood.OptionAt.tie,
+     ``Port.Height.Flood.Axis.play,
+     ``Port.Height.Flood.Near.reflect,
+     ``Port.Height.Flood.Axis.twin,
+     ``Port.Height.Flood.Near.reflect_back,
+     ``Port.Height.Flood.Axis.tie,
+     ``Port.Height.Flood.Tie.at_either,
+     ``Port.Height.Flood.Rebase.play,
+     ``Port.Height.Flood.Choice.apply,
+     ``Port.Height.Flood.name_edge,
+     ``Port.Height.Flood.turns55556,
+     ``Port.Height.Flood.accept55556,
+     ``Port.Height.Flood.turns55566,
+     ``Port.Height.Flood.accept55566,
+     ``Port.Height.Flood.turns56566,
+     ``Port.Height.Flood.accept56566,
+     ``Port.Height.Flood.turns56556,
+     ``Port.Height.Flood.accept56556,
+     ``Port.Height.Flood.turns55666,
+     ``Port.Height.Flood.accept55666,
+     ``Port.Height.Flood.last_accepts,
+     ``Port.Height.Flood.chain55556,
+     ``Port.Height.Flood.chain55566,
+     ``Port.Height.Flood.chain55666,
+     ``Port.Height.Flood.chain56556,
+     ``Port.Height.Flood.chain56566,
+     ``Port.Height.Flood.ChainTest.tie,
+     ``Port.Height.Flood.cover_axis,
+     ``Port.Height.Flood.cover_two,
+     ``Port.Height.Flood.all55555,
+     ``Port.Height.Flood.all55556,
+     ``Port.Height.Flood.all55566,
+     ``Port.Height.Flood.all56556,
+     ``Port.Height.Flood.all56665,
+     ``Port.Height.Flood.all56566,
+     ``Port.Height.Flood.all56666,
+     ``Port.Height.Flood.tie_wheel,
+     ``Port.Height.Flood.pentagon_pivot,
+     ``Port.Height.Flood.step_round,
+     ``Port.Height.Flood.touching_transition,
+     ``Port.Height.Flood.link_propagation,
+     ``Port.Height.Flood.entire_link,
+     ``Port.Height.Flood.mixed_link,
+     ``Port.Height.Flood.sole_high_mixed,
+     ``Port.Height.Flood.tied_crowns,
+     ``Port.Height.Flood.tied_remaining_iff,
+     ``Port.Height.Flood.onePair_of_tied]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

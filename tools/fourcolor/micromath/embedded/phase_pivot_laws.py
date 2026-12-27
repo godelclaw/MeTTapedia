@@ -1,4 +1,4 @@
-"""Direct fillings or earlier exchanges for three hexagon layouts."""
+"""Direct fillings or earlier exchanges for anchored pentagons and hexagons."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -17,13 +17,23 @@ PROFILES = {
     "565666": ("Pair", "0120ab0c0d", 54),
     "565656": ("Three", "0120ab0cd", 36),
 }
+TIES = {
+    "55556": ("TieTurns55556", "010abc", 21),
+    "55566": ("TieTurns55566", "010ab0c", 18),
+    "56556": ("TieTurns56556", "01ab0cd", 42),
+    "55666": ("TieTurns55666", "01ab0c0d", 63),
+    "56566": ("TieTurns56566", "01a0bc0d", 36),
+}
+LAYOUTS = {**PROFILES, **TIES}
+OMIT = {"565656": "012023031", "56566": "01201201"}
 
 
 def choices(profile):
-    name, mask, _ = PROFILES[profile]
-    text = (LEAN / f"LocalPortFlood{name}Turns.lean").read_text()
+    name, mask, _ = LAYOUTS[profile]
+    suffix = name if profile in TIES else name + "Turns"
+    text = (LEAN / f"LocalPortFlood{suffix}.lean").read_text()
     result = []
-    for kind, width in (("stops", 7), ("stalls", len(mask))):
+    for kind, width in (("stops", len(profile) + 1), ("stalls", len(mask))):
         found = re.findall(rf"^def {kind}{profile} : List ℕ := \[([0-3,\s]+)\]", text, re.M)
         require(len(found) == 1, "unique input list")
         rows = [s.strip() for s in found[0].split(",")]
@@ -38,7 +48,7 @@ class Pivot(Law):
         require(len(terms.inputs) == 10, "ten input bits")
         self.profile = profile
         stops, stalls = choices(profile)
-        _, mask, _ = PROFILES[profile]
+        _, mask, _ = LAYOUTS[profile]
 
         def colour(x):
             return tuple(1 if (x >> i) & 1 else -1 for i in range(2))
@@ -48,8 +58,8 @@ class Pivot(Law):
 
         xs = {c: (2 + 2*i, 3 + 2*i) for i, c in enumerate("abcd")}
         row = [colour(int(c)) if c.isdigit() else xs[c] for c in mask]
-        valid = -self.any([same(u, colour(0)) for u in xs.values() if u in row] +
-                          [same(u, v) for u, v in zip(row, row[1:] + row[:1])])
+        forbidden = [] if profile in TIES else [same(u, colour(0)) for u in xs.values() if u in row]
+        valid = -self.any(forbidden + [same(u, v) for u, v in zip(row, row[1:] + row[:1])])
         # Each petal reads both end positions of its interval.
         ends = [0]
         for x in profile:
@@ -75,6 +85,9 @@ class Pivot(Law):
         words = [row]
         if profile == "565656":
             words.extend(rename(row[i:] + row[:i]) for i in (3, 6))
+        if profile in TIES:
+            # The first edge is 01. The other naming exchanges 2 with 3.
+            words.append([(self.xor(a, b), b) for a, b in row])
         immediate = self.any([opens(w, f) for w in words for f in stops])
 
         def later(allowed):
@@ -83,19 +96,19 @@ class Pivot(Law):
 
         exchange = later(stalls)
         self.fields = list(map(self.sym, (valid, -immediate, -exchange)))
-        if profile == "565656":
-            rest = [u for u in stalls if u != tuple(map(int, "012023031"))]
+        if profile in OMIT:
+            rest = [u for u in stalls if u != tuple(map(int, OMIT[profile]))]
             self.broken = terms.neg(terms.conjoin(
                 [self.sym(valid), self.sym(-immediate), self.sym(-later(rest))]))
         self.finish([valid, -immediate, -exchange])
 
 
-def readback(raw, cases):
+def readback(raw, cases, profiles):
     read, neg, parts, full = decode(raw, cases)
-    require([c.profile for c in cases] == list(PROFILES), "layouts")
+    require([c.profile for c in cases] == list(profiles), "layouts")
     for case in cases:
         tag = case.profile
-        _, mask, count = PROFILES[tag]
+        _, mask, count = profiles[tag]
         stops, stalls = choices(tag)
         a, b = parts(neg(case.goal))
         require((*parts(a), b) == tuple(case.fields), "three tests")
@@ -103,8 +116,9 @@ def readback(raw, cases):
         legal, delayed = set(), set()
         for u in range(1024):
             w = tuple(int(c) if c.isdigit() else (u >> (2 * "abcd".index(c))) & 3 for c in mask)
-            valid = all(x != 0 for x, c in zip(w, mask) if c.isalpha()) and all(
-                w[i] != w[i-1] for i in range(len(w)))
+            valid = all(w[i] != w[i-1] for i in range(len(w)))
+            if tag not in TIES:
+                valid &= all(x != 0 for x, c in zip(w, mask) if c.isalpha())
             require((fields[0] >> u) & 1 == valid, "admissible words")
             if not valid:
                 continue
@@ -114,6 +128,9 @@ def readback(raw, cases):
                 for i in (3, 6):
                     names = {}
                     orbit.append(tuple(names.setdefault(x, len(names)) for x in w[i:] + w[:i]))
+
+            if tag in TIES:
+                orbit.append(tuple((0, 1, 3, 2)[i] for i in w))
 
             def accepts(v, fill):
                 start, *petals = fill
@@ -130,18 +147,19 @@ def readback(raw, cases):
             require([(r >> u) & 1 for r in fields[1:]] == [not direct, not exchange], tag)
             if not direct:
                 delayed.add(w)
-            if tag == "565656":
-                require((read(case.broken) >> u) & 1 == (w != tuple(map(int, "012023031"))),
+            if tag in OMIT:
+                require((read(case.broken) >> u) & 1 == (tuple(map(int, OMIT[tag])) not in orbit),
                         "omitted orbit")
         require(len(legal) == count and 0 < len(delayed) < count, "layout counts")
         require(read(case.goal) == full, "coverage")
         print(tag, len(legal), "distinct words,", len(delayed), "need an exchange")
 
 
-def main(um, bridge, dk, folder):
+def main(um, bridge, dk, folder, ties=False):
+    profiles = TIES if ties else PROFILES
     prove_laws(um, bridge, dk, folder, 4,
-               lambda t: [Pivot(t, tag) for tag in PROFILES],
-               readback, lambda cs: cs[-1].broken)
+               lambda t: [Pivot(t, tag) for tag in profiles],
+               lambda raw, cs: readback(raw, cs, profiles), lambda cs: cs[-1].broken)
     measure(um, folder)
 
 
@@ -149,5 +167,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("micromath", "curriculum", "dk", "output"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
+    parser.add_argument("--ties", action="store_true", help="allow unmarked sites of colour zero")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.ties)

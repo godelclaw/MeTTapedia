@@ -3898,3 +3898,29 @@ start uncovered and the altered challenge rejects the proof.
 Both checkers accepted the original, with 118,169 instructions,
 1,118,659 bytes or 829,629 bytes with Zstandard. Median replay
 took 6.45 ms over five runs.
+
+## Allowing additional occurrences of the common colour
+
+Run `phase_pivot_laws.py` with `--ties` and the same four arguments.
+The first edge has colours 0 and 1. The two possible names for
+the remaining colours are interchanged together on the whole
+rim. A letter can be any colour subject to properness, including
+0 where its neighbours permit it.
+
+| Petals | Rim | Starts | Need an exchange |
+| --- | --- | ---: | ---: |
+| 55556 | 010abc | 21 | 5 |
+| 55566 | 010ab0c | 18 | 4 |
+| 56556 | 01ab0cd | 42 | 18 |
+| 55666 | 01ab0c0d | 63 | 13 |
+| 56566 | 01a0bc0d | 36 | 18 |
+
+The challenge reads the fillings and exchange starts from
+`LocalPortFloodTieTurns` followed by the five digits of the
+layout. Omitting 01201201 on the last layout loses both names
+of the same obstruction to direct filling. Both checkers
+accepted the original challenge and the altered target fails.
+The stream has 153,927 instructions and 1,469,438 bytes or
+1,058,612 bytes with Zstandard. Median replay took 8.12 ms
+over five runs. Lean handles the subsequent exchanges and
+[selection on a large face](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodMixedLink.lean).
