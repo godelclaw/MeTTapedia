@@ -96,6 +96,8 @@ ADDITIONS = {
     "SchurCutAudit.lean": 60,
     "SchurSquareAudit.lean": 13,
     "SchurMDSAudit.lean": 21,
+    "SchurPairAudit.lean": 36,
+    "SchurMergeAudit.lean": 33,
 }
 
 
