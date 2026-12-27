@@ -5712,6 +5712,105 @@ The argument above can be checked by hand. The general theorems use
 no table of words. [Executable constructions and local Micromath laws](../../../tools/fourcolor/micromath/embedded/README.md#balanced-prefixes)
 are separate checks.
 
+### When identifying the anchors leaves a colourable exterior
+
+A wheel repair can ask several vertices outside the hole to share
+one colour. Where does that colouring come from? The following
+argument constructs it. It makes no appeal to colourability of a
+smaller planar graph.
+
+**Restore one vertex.** Give the four colours two bits each. Retain
+a label even at deleted vertices. Require the whole connected region
+consisting of the hole and its selected neighbours (the anchors) to
+have one label. Only live edges have to be properly coloured.
+
+Delete an ordinary vertex if its live neighbours have at most four
+positions after counting all adjacent anchors as one. Work backwards.
+If all four colours occur on restoration, read one representative of
+each position in circular order. The two opposite pairs have the
+same nonzero XOR difference. Partition the palette into pairs with
+that difference. The [disk cut](../MettapediaFourColor/LocalPortFloodShift.lean)
+separates the first two representatives, taking one interval on the
+rim and never splitting an edge whose ends belong to the same pair.
+If neither opposite pair were split, the four marks would alternate.
+An interval cannot do that. Adding the difference on the selected
+side therefore makes two representatives equal. A colour is free.
+
+This move preserves both equality and inequality along every edge
+of the punctured graph. In particular it keeps the anchors equal
+through the deleted hole. This is why a single colouring works even
+when several anchors occur around the vertex being restored.
+
+**Why deletion finishes.** In a connected spherical triangulation
+let the hole be connected, contain an edge and touch each of the
+independent anchors. Require degree at most six only for ordinary
+vertices outside the hole. Suppose every ordinary neighbour of the
+hole peels. Order the anchors so that each has at most one neighbour
+outside the hole through which it can reach a later anchor in two
+steps. Several later anchors reached through the same vertex count
+once.
+
+Suppose ordinary survivors remain after all possible deletions.
+Each has at most one deleted neighbour. Call any vertex exposed
+if it touches an ordinary survivor.
+
+1. An exposed deletion touching another deletion must touch two
+   exposed anchors. Walk round it from the deleted neighbour to a
+   survivor, avoiding any one proposed anchor. At the first
+   transition to a survivor the preceding vertex cannot be deleted,
+   since this would give the survivor two losses. It must be an
+   exposed anchor. The same argument works after skipping the first
+   such anchor.
+2. Some anchor is exposed. Otherwise the anchors and deletions
+   touching another deletion form a nonempty closed set. Indeed all
+   neighbours of an anchor are deleted and touch another deletion
+   round its link. An ordinary survivor next to the set contradicts
+   step 1 or exposes an anchor. Connectedness rules this out.
+3. At an exposed anchor walk from the hole to a survivor in both
+   directions. The neighbours immediately before the first survivors
+   are exposed deletions, each touching a deletion. They are distinct
+   since the starting neighbour in the hole is unexposed. By step 1
+   both lead to other exposed anchors. For the earliest exposed anchor
+   both lead forward, contradicting the order condition.
+
+The [general lemma](../MettapediaFourColor/LocalPortFloodFill.lean)
+includes this deletion argument and reconstruction.
+
+**Two applications.** Delete a degree-five centre and its five
+neighbours. In the two rows below the neighbouring degrees are in
+cyclic order. Each petal of degree five contributes one step,
+each six contributes two. Position zero is the first seam.
+
+| Petals | Rim length | Anchors in order of elimination |
+| --- | ---: | --- |
+| 56666 | 9 | 3, 5, 7, 0 |
+| 55566 | 7 | 3, 5, 0 |
+
+An unmarked seam loses two petals. Each remaining unmarked position
+loses a petal and either such a seam or one position because two
+anchors count as one. Every unmarked position touches an anchor,
+so the common colour occurs exactly at the marks.
+
+The [short-path argument](../MettapediaFourColor/LocalPortFloodShort.lean)
+explains the order. For anchors sharing a petal, a common exterior
+neighbour must touch that petal by the four-cycle chord condition.
+Facial triangles put it between the anchors on the rim. Each other
+pair touches adjacent petals and has no two-step rim path. An
+exterior shortcut would form a five-cycle through the petals.
+A chord or the centre of an induced pentagon would again force a
+two-step rim path. Thus the possible contacts run along the paths
+in the table.
+
+[The native application](../MettapediaFourColor/LocalPortFloodTait.lean)
+uses the actual spherical exterior and the earlier finite rim repairs.
+For these two profiles it suffices to have the short-cycle hypotheses
+of `WheelGeometricDomain.Data` and all dual degrees at most six.
+The finite position checks and the existing short-word classifications
+remain computer checked. The proof gives a complete Tait colouring
+and hence [strict gain](../MettapediaFourColor/LocalPortFloodGain.lean)
+on a narrow state. No assertion that every sphere supplies one of
+these profiles is used.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

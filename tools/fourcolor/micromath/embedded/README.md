@@ -3626,6 +3626,24 @@ was 4.45 ms in five runs. These are local statements. The unbounded
 induction, graph geometry and common colouring are proved in Lean.
 No full-proof compression is claimed.
 
+## Restoring a deleted vertex with linked anchors
+
+`phase_flood_laws.py` proves four local steps for the reverse deletion
+argument in [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodShift.lean).
+A two-bit translation on one side preserves comparison on an edge
+when vertices in the same colour pair move together. An interval
+separating the first two of four circular marks splits an opposite
+pair. With all four colours present, translating across that split
+makes an opposite pair equal. A repeated colour leaves a spare.
+
+Run the script with the same four arguments as `phase_leveling_laws.py`.
+The linked proof takes 93,418 instructions, 890,073 bytes or 641,428
+bytes with Zstandard. The decoder compares the premises and failure
+bits on every input. Dropping the component condition from the edge
+law gives 192 failing inputs. These are local Boolean proofs. The
+existence of a planar cut, the peeling argument, the geometric
+hypotheses and the whole-graph reconstruction are proved in Lean.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric

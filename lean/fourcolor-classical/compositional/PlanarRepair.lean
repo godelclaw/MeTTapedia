@@ -59,6 +59,7 @@ import MettapediaFourColor.LocalPortSpreadSupply
 import MettapediaFourColor.LocalPortShoreSupply
 import MettapediaFourColor.LocalPortZigzagEscape
 import MettapediaFourColor.LocalPortLevelingCaps
+import MettapediaFourColor.LocalPortFloodGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2436,6 +2437,71 @@ run_cmd do
      ``Port.Height.Leveling.legal,
      ``Port.Height.Leveling.eventual,
      ``Port.Height.Leveling.fresh]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Acyclic anchor contacts and ambient wheel repair"
+    [``Port.Height.Flood.Preserves.refl,
+     ``Port.Height.Flood.turn_mask,
+     ``Port.Height.Flood.split,
+     ``Port.Height.Flood.release,
+     ``Port.Height.Flood.positions,
+     ``Port.Height.Flood.spare,
+     ``Port.Height.Flood.restore,
+     ``Port.Height.Flood.core,
+     ``Port.Height.Flood.one,
+     ``Port.Height.Flood.two,
+     ``Port.Height.Flood.Reach.forward,
+     ``Port.Height.Flood.Reach.risk,
+     ``Port.Height.Flood.first_risk,
+     ``Port.Height.Flood.AtRisk.crossing,
+     ``Port.Height.Flood.AtRisk.onward,
+     ``Port.Height.Flood.obstruction,
+     ``Port.Height.Flood.single_loss,
+     ``Port.Height.Flood.fill,
+     ``Port.Height.Flood.Near.flip,
+     ``Port.Height.Flood.port_iff,
+     ``Port.Height.Flood.Band.pinned,
+     ``Port.Height.Flood.Band.shortcut,
+     ``Port.Height.Flood.unpin,
+     ``Port.Height.Flood.Sparse.apart,
+     ``Port.Height.Flood.Band.rank,
+     ``Port.Height.Flood.Band.launch,
+     ``Port.Height.Flood.extend_link,
+     ``Port.Height.Flood.Band.supply,
+     ``Port.Height.Flood.square,
+     ``Port.Height.Flood.across,
+     ``Port.Height.Flood.band,
+     ``Port.Height.Flood.joined,
+     ``Port.Height.Flood.twin,
+     ``Port.Height.Flood.launch,
+     ``Port.Height.Flood.paths,
+     ``Port.Height.Flood.connected_core,
+     ``Port.Height.Flood.spaced,
+     ``Port.Height.Flood.apply_wheel,
+     ``Port.Height.Flood.oneRun_pattern,
+     ``Port.Height.Flood.threeRun_pattern,
+     ``Port.Height.Flood.line,
+     ``Port.Height.Flood.around,
+     ``Port.Height.Flood.twice,
+     ``Port.Height.Flood.connected,
+     ``Port.Height.Flood.disks,
+     ``Port.Height.Flood.actual,
+     ``Port.Height.Flood.wire_inj,
+     ``Port.Height.Flood.corner,
+     ``Port.Height.Flood.read_corner,
+     ``Port.Height.Flood.inside,
+     ``Port.Height.Flood.divides,
+     ``Port.Height.Flood.colour,
+     ``Port.Height.Flood.one_five,
+     ``Port.Height.Flood.three_fives,
+     ``Port.Height.Flood.single_gain,
+     ``Port.Height.Flood.triple_gain]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
