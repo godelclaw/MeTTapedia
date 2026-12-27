@@ -89,6 +89,8 @@ ADDITIONS = {
     "MarkedVolumeAudit.lean": 22,
     "TwoPriceAudit.lean": 33,
     "LeafExtremumAudit.lean": 29,
+    "CubicTestAudit.lean": 72,
+    "CubicConeAudit.lean": 13,
 }
 
 
