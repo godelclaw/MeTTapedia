@@ -60,6 +60,7 @@ import MettapediaFourColor.LocalPortShoreSupply
 import MettapediaFourColor.LocalPortZigzagEscape
 import MettapediaFourColor.LocalPortLevelingCaps
 import MettapediaFourColor.LocalPortFloodGain
+import MettapediaFourColor.LocalPortFloodImprove
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2502,6 +2503,42 @@ run_cmd do
      ``Port.Height.Flood.three_fives,
      ``Port.Height.Flood.single_gain,
      ``Port.Height.Flood.triple_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Short cycles and actual facial runs"
+    [``Port.Height.Flood.unique_edges,
+     ``Port.Height.Flood.triangle_faces,
+     ``Port.Height.Flood.triangle_facial,
+     ``Port.Height.Flood.diagonal,
+     ``Port.Height.Flood.chord,
+     ``Port.Height.Flood.face_mem,
+     ``Port.Height.Flood.crossing_left,
+     ``Port.Height.Flood.crossing_right,
+     ``Port.Height.Flood.missing_at_vertex,
+     ``Port.Height.Flood.crossing_eq_of_incident,
+     ``Port.Height.Flood.walk_cycle,
+     ``Port.Height.Flood.walk_length,
+     ``Port.Height.Flood.crossing_eq,
+     ``Port.Height.Flood.crossing_mem,
+     ``Port.Height.Flood.removed_card,
+     ``Port.Height.Flood.removed_matching,
+     ``Port.Height.Flood.five_le_side,
+     ``Port.Height.Flood.exists_small_shore,
+     ``Port.Height.Flood.pure_face_count,
+     ``Port.Height.Flood.dual_degree,
+     ``Port.Height.Flood.pure_face_geometry,
+     ``Port.Height.Flood.common_neighbor,
+     ``Port.Height.Flood.geometry,
+     ``Port.Height.Flood.transport,
+     ``Port.Height.Flood.read_run,
+     ``Port.Height.Flood.run_colour,
+     ``Port.Height.Flood.run_gain]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

@@ -5811,6 +5811,40 @@ and hence [strict gain](../MettapediaFourColor/LocalPortFloodGain.lean)
 on a narrow state. No assertion that every sphere supplies one of
 these profiles is used.
 
+### Obtaining the short-cycle hypotheses on the original map
+
+The [facial run theorem](../MettapediaFourColor/LocalPortFloodImprove.lean)
+starts with a bridgeless cubic sphere in the geometric domain of
+`ResidualGain`. In particular the graph is simple, connected, has
+girth at least five and is cyclically five-edge-connected. Every
+cyclic five-edge cut has a shore of at most five vertices. All faces
+have length at most six. Starting at an actual dart of a pentagon,
+read the neighbours across its edges in reverse boundary order.
+Either 56666 or 55566 suffices for a Tait colouring and thus strict
+improvement from any narrow state. No information about the colours
+is needed to find the run.
+
+Here is why the dual meets the [wheel conditions](../MettapediaFourColor/LocalPortFloodGeometry.lean).
+Cyclic connectivity gives unique shared edges and facial triangles.
+A four-cycle cuts off an adjacent pair of cubic vertices, giving a
+diagonal. For an induced pentagon the five crossed edges must be
+disjoint. Two meeting at a vertex would use three incident faces,
+forming a triangle in the pentagon. Thus either shore contains at
+least five vertices. A cubic forest on that many vertices would
+have at least seven outgoing edges. Both shores contain cycles,
+so one has exactly five vertices.
+
+On that shore each vertex has one outgoing edge. The internal
+edges form a five-cycle. Connected-side Euler counting gives one
+whole face on the shore. Its length is at least five and its
+boundary visits each shore vertex only once, so it is pentagonal.
+Each crossed edge meets it, giving the required common dual neighbour.
+The [dart equivalence](../MettapediaFourColor/LocalPortFloodDegree.lean)
+counts the full face lengths, and the rotation carries the same
+successive darts to the petal indices. This specializes the earlier
+induced-cycle arguments to the geometric cut hypothesis directly.
+The proof never needs a vertex-minimal counterexample.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a
