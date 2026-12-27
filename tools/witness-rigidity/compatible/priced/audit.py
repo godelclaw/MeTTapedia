@@ -126,6 +126,7 @@ ADDITIONS = {
     "EdgeRankAudit.lean": 31,
     "SubsetTestAudit.lean": 59,
     "ResidualKernelAudit.lean": 33,
+    "TestTensorAudit.lean": 25,
 }
 
 

@@ -65,6 +65,8 @@ After clearing factorials and comparing successive values the difference polynom
 
 [The cover theorem](loss/) bounds the rank attainable in small characteristic even with arbitrary residual edge weights. It explains both losses in characteristic three for ChihweiLHBird's two-subset matrices.
 
+[The tensor theorem](tensor/) proves repetition on unrestricted global masks, including tests over field extensions, and the five-letter border bound in every characteristic except two.
+
 ## Verification
 
 The [Lean modules](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `SubsetTest`.
