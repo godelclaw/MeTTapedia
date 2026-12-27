@@ -170,6 +170,8 @@ now supplies the inputs to the matching problem.
   supplies a paired field directly and gives a count for a specified axis.
 * [Two hexagons between two pentagons](#two-hexagons-between-two-pentagons)
   forces a repair whenever a chain of comparisons returns to one input.
+* [Following the pentagons](#following-the-pentagons) shows where
+  a failed repair forces two large faces across the same edge.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7789,6 +7791,94 @@ words in 64 shapes. The switch rows have 46 gap replies, also checked
 [in Micromath](../../../tools/fourcolor/micromath/embedded/README.md#diamond-moves).
 The finite sign checks are still part of the proof. Counting types
 as if each occurred equally often would invalidate the argument.
+
+### Following the pentagons
+
+Why should two comparisons add up to a repair? Imagine a patch
+of touching pentagons. Under a failed repair the count is constant
+throughout the patch. A particular way out of the patch at least
+**doubles** it. We can follow these exits without guessing a good
+starting colouring at each one.
+
+Use the same geometry and the same class of exterior colourings as
+in the [diamond argument](#two-hexagons-between-two-pentagons).
+A pentagon is *coupled* if it touches another pentagon. An exit
+uses two adjacent hexagons h,t whose common neighbours x,y are
+pentagons. Think of going from x to y across ht. The following
+picture shows the central triangles and the order around y.
+
+```
+       y             neighbours of y, cyclically
+      / \
+     h---t           h   t   c   d   s
+      \ /            6   6   ?   ?   ?
+       x
+```
+
+If y is coupled and at most one neighbour of y is large (degree
+at least seven), this exit doubles the count or a completion is
+possible. To check this by hand let A and B be the respective
+counts at x and y.
+
+1. At any hexagon with consecutive pentagons, the two outside
+   flanks have sum three times the common pentagon count. Each
+   is at least that count. Hence [neither exceeds twice that
+   count](../MettapediaFourColor/LocalPortDiamondCap.lean).
+2. If c is a pentagon, apply this upper bound at t to the flank
+   th. Its count is 2(A+B) by the diamond identity, so 2(A+B) ≤ 2B.
+   This leaves A = 0. The same applies to s by reflection. Thus
+   an opening at x already gives a completion in these cases.
+3. Otherwise d must be a pentagon. At least one of c and s is a
+   hexagon. Suppose s is a hexagon. Its neighbours y,d are
+   consecutive pentagons, so the count on sh is at most 2B.
+   The diamond at h gives that same edge count as B+2A. Thus
+   **2A ≤ B**. For c use t instead. The
+   [proof from adjacency](../MettapediaFourColor/LocalPortDiamondSeam.lean)
+   derives the order in either orientation.
+
+Allow any walk on adjacent pentagons before each such crossing.
+[Take a maximum](../MettapediaFourColor/LocalPortDiamondTerminal.lean)
+of the opening counts over all spokes at reachable pentagons.
+One opening makes this maximum positive. A further crossing from
+its patch would produce a count at least twice as large. Consequently
+either the original class contains a complete colouring or a terminal
+patch is reached. The proof gives an actual opening in that patch
+in the same class. If both tips of one crossing qualify, or the far
+tip qualifies and has a pentagon path back to the near one, this
+already [supplies a repair](../MettapediaFourColor/LocalPortDiamondPair.lean).
+The exterior for a chain may be chosen locally, provided all the
+centres used are free together.
+
+#### What a remaining obstruction must look like
+
+In the residual gain problem an initial opening is available on
+every edge. Free all vertices of degree at most six and keep every
+edge between large vertices. If no gain is possible, each coupled
+pentagon can reach a terminal patch. For **every** crossing from
+that patch towards a coupled pentagon y, the order at y must be
+
+```
+     h   t   c    d    s
+     6   6   7+   5    7+
+```
+
+Indeed c and s cannot be pentagons by step 2. Hence d is the only
+pentagon. To avoid step 3 both c and s must be large. They cannot
+be adjacent, since every triangle is facial and they are
+nonconsecutive at y. They are at distance exactly two and each
+touches both ends of the edge yd. The
+[geometric consumer](../MettapediaFourColor/StraightDiamondChoice.lean)
+proves a gain in particular when there is a coupled pentagon, every
+coupled patch has a crossing to a coupled pentagon, and there is no
+pair of large vertices at distance exactly two.
+
+The existence of such crossings in general is open. An isolated
+pentagon or a patch without a hexagon pair supplies no such crossing.
+The conclusion also permits the displayed arrangement of large
+vertices. The earlier finite rim checks still enter through the
+diamond identity. The [binary version](../../../tools/fourcolor/micromath/embedded/README.md#adding-one-column-at-a-time)
+checks the arithmetic one column at a time, independently of the
+number of digits in an opening count.
 
 ### When can all the useful choices coexist?
 

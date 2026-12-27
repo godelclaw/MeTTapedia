@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.LocalPortDiamondDigits
+import MettapediaFourColor.StraightDiamondChoice
 import MettapediaFourColor.StraightDiamondGain
 import MettapediaFourColor.StraightAxisGain
 import MettapediaFourColor.StraightOppositeReadings
@@ -3908,6 +3910,75 @@ run_cmd do
     [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
      ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]
+
+run_cmd do
+  checkRepairRoots "Diamond growth and guarded pentagon patches"
+    [``Port.Dual.Moment.Diamond.ceiling,
+     ``Port.Dual.Moment.Diamond.Cap.bound,
+     ``Port.Dual.Moment.Diamond.Rise.double,
+     ``Port.Dual.Moment.Diamond.circumference,
+     ``Port.Dual.Moment.Diamond.orient,
+     ``Port.Dual.Moment.Diamond.Wing.rise,
+     ``Port.Dual.Moment.Diamond.Seam.flip,
+     ``Port.Dual.Moment.Diamond.Seam.reverse,
+     ``Port.Dual.Moment.Diamond.Seam.extend,
+     ``Port.Dual.Moment.Diamond.Seam.find,
+     ``Port.Dual.Moment.Diamond.Seam.wing,
+     ``Port.Dual.Moment.Diamond.Along.endpoints,
+     ``Port.Dual.Moment.Diamond.Along.equal,
+     ``Port.Dual.Moment.Diamond.Wing.twice,
+     ``Port.Dual.Moment.Diamond.Seam.twice,
+     ``Port.Dual.Moment.Diamond.gain_count,
+     ``Port.Dual.Moment.Diamond.terminal,
+     ``Port.Dual.Moment.Diamond.finish_or_terminal,
+     ``Port.Dual.Moment.Diamond.finish,
+     ``Port.Dual.Moment.Diamond.Seam.pair,
+     ``Port.Dual.Moment.Diamond.Seam.repair,
+     ``Port.Dual.Moment.Diamond.Seam.path,
+     ``Port.Dual.Moment.Diamond.Seam.sum,
+     ``Port.Dual.Moment.Diamond.Seam.block_cap,
+     ``Port.Dual.Moment.Diamond.Guard.flip,
+     ``Port.Dual.Moment.Diamond.Seam.guard_order,
+     ``Port.Dual.Moment.Diamond.Seam.guard,
+     ``Port.Dual.Moment.Diamond.Across.coupled,
+     ``Port.Dual.Moment.Diamond.stays,
+     ``Port.Dual.Moment.Diamond.reached,
+     ``Port.Dual.Moment.Diamond.at_sink,
+     ``Port.Dual.Moment.Diamond.Guard.wall,
+     ``Port.Dual.Moment.Diamond.Sheltered.wall,
+     ``Straight.Sphere.patch_route,
+     ``Straight.Sphere.patch_gain,
+     ``Straight.Sphere.exposed_pair,
+     ``Straight.Sphere.exposed_path,
+     ``Straight.Sphere.patch_end,
+     ``Straight.Sphere.no_tip,
+     ``Straight.Sphere.sheltered,
+     ``Straight.Sphere.every_patch,
+     ``Straight.Sphere.wall_or_gain,
+     ``Straight.Sphere.patch_selection,
+     ``Straight.Sphere.near_or_far,
+     ``Straight.Sphere.patch_obstruction]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]
+
+run_cmd do
+  checkRepairRoots "Binary columns of a capped diamond"
+    [``Port.Dual.Moment.Diamond.Binary.next_bits,
+     ``Port.Dual.Moment.Diamond.Binary.column,
+     ``Port.Dual.Moment.Diamond.Binary.advance,
+     ``Port.Dual.Moment.Diamond.Binary.low,
+     ``Port.Dual.Moment.Diamond.Binary.finite_columns,
+     ``Port.Dual.Moment.Diamond.Binary.Stream.read,
+     ``Port.Dual.Moment.Diamond.Binary.read_zero,
+     ``Port.Dual.Moment.Diamond.Binary.of_flanks,
+     ``Port.Dual.Moment.Diamond.Binary.witness,
+     ``Port.Dual.Moment.Diamond.Binary.digits,
+     ``Port.Dual.Moment.Diamond.Binary.replay]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Port.Dual.Moment.Diamond.Rise.double]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

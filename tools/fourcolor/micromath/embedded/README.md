@@ -4213,3 +4213,38 @@ instructions in 1,171,030 bytes (717,708 with Zstandard). The second
 build took a median 6.49 ms over five checks. Lean supplies a second
 gap on a sphere, realizes the moves by actual component switches
 and proves the signed cancellations and the resulting count.
+
+### Adding one column at a time
+
+Run `python3 -B diamond_carry.py MICROMATH CURRICULUM DK OUTPUT` here.
+The [three carry rules](diamond_carry.py) are the arithmetic part of the
+[pentagon path argument](../../../../lean/fourcolor-classical/compositional/README.md#following-the-pentagons).
+They check the same digit equation as
+[`Binary.column`](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortDiamondColumn.lean).
+
+Take nonnegative counts A and B. Let C be the nonnegative excess of
+the other flank over B. Add T = A+B, L = T+A, M = B+C, D = L+M,
+E = B+B, F = E+B. The geometry gives D = F. At each bit let δ be
+the sum of the four incoming carries on the left minus the sum of
+the last two. For each δ in {0,1,2}, given equality of the bits of
+D and F, the next δ′ lies in the same range and
+
+```
+                2a + c + δ = b + 2δ′.
+```
+
+Here a,b,c are the current bits of A,B,C. All three are arbitrary,
+as are the six incoming carry bits. The two uses of each intermediate
+wire share its value. Direct division with remainder checks all
+serialized conditions over all 512 assignments and both values of
+the unused bit. Removing agreement of D and F falsifies each rule.
+
+Both checkers accepted the same 152,125-instruction proof in two
+runs, with 1,452,085 bytes before compression and 1,081,414 with
+Zstandard. The median of five checks in the second run was 7.78 ms.
+Lean proves that the [columns compose](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortDiamondStream.lean)
+for arbitrarily large counts and
+[connects the calculation to graph witnesses](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortDiamondDigits.lean).
+The correspondence between the two systems uses a program to read
+back the Boolean formulas. The checker for each system accepts its
+own proof independently.

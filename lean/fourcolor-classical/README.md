@@ -84,6 +84,11 @@ At a six with neighbours of degrees 5,6,5 in succession,
 adds the counts of both openings. A chain back to one input forces
 a complete colouring from the other. The geometry supplies such
 returns for the patterns 5655** and 56565* and their reflections.
+The [pentagon path argument](compositional/README.md#following-the-pentagons)
+lets these counts travel through arbitrary connected patches of
+pentagons. A particular crossing doubles them. At a terminal patch
+every crossing towards another touching pair has two large faces
+across a common edge between pentagons.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
