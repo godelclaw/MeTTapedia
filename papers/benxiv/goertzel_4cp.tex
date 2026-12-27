@@ -105,67 +105,43 @@
 \title{Compositional Colouring and the Four Colour Theorem:\\
 \large Verified Reconstructions, Interface Limits and Geometric Coverage}
 \author{The MeTTapedia formalization effort}
-\date{23 December 2026}
+\date{27 December 2026}
 
 \begin{document}
 \maketitle
 \sloppy
 
 \begin{abstract}
-Goertzel and Fable's programme seeks a compact Four Colour proof from
-uniform operations, compatible complete colouring witnesses and geometric
-supply. A catalogue-independent Lean theorem closes spherical triangulations
-whose maximal pieces without small clique separators are Eulerian,
-tetrahedral or recognized antiprisms. Joint polygonal reductions also have
-geometrically supplied unbounded consumers on original and refined maps.
+Can a few operations explain both how to colour a map and why the map
+always offers a place to use them? We study Goertzel and Fable's
+proposal by keeping complete colourings through each cut, exchange
+and reconstruction.
 
-A complete native shore induction colours every original five/six sphere
-whose cubic dual has a nontrivial cyclic five-edge cut. Actual annular
-charts also supply strict original-map shortening with fixed cap colours;
-universal chart supply is not assumed.
+We prove in Lean that a finite connected simple spherical triangulation
+is four-colourable if at most one vertex has degree greater than six.
+There is no bound on its degree or on the order of the graph. The same
+result holds with a different exceptional vertex in each maximal piece
+after clique separation. Pieces of even degrees and recognized capped
+antiprisms can be mixed into this assembly. In particular every
+triangulation with degrees five and six is covered. The proof uses
+short cuts that control individual degrees and a geometric argument
+that directs a pentagon to a repairable wheel. Finite wheel responses
+remain computer-assisted.
 
-For original spherical triangulations with degrees five and six, Euler
-supplies an all-six star above 72 vertices. The exact initial quotient
-cannot itself satisfy the saturated native frontier. All four-ear cases, including
-adjacent tips, now have complete reconstructions through strict descent.
-One induction on actual darts supplies both the original-source and
-native continuation interfaces from two explicit residual theorems.
+Exchanges explain both the promise and the difficulty of extending the
+construction. At an edge joining a five to a six, three paths decide
+whether any sequence respecting a fixed partition into colour pairs
+can restore the two vertices. If so, one exchange suffices. A small
+sphere shows why we must sometimes release the identifications and
+change the partition. A separate argument restores straight rows
+of arbitrary length from one smaller colouring.
 
-Every original five/six source with at most 18 vertices is independently
-coloured. When a pentagonal strip separates two disks, two prescribed
-fan fillings and one periodic row reconstruct the sphere at every
-positive interior height.
-The all-six star threshold falls to 28 when the twelve fives are connected,
-and to 48 if each has a five-valent neighbour.
-When each midpoint has two opposite
-marked corners, the actual rotations recognize a simple coarse sphere
-with one quarter of the darts. Every complete coarse colouring lifts,
-including across added corner--midpoint contacts. This operation also
-closes recognized native ear children.
-
-Triangle propagation now selects or excludes sites for colour four and
-extends one field across compatible changes of adjacency. On capped
-five-column cylinders of $h\geq2$ rows, a repeating pair of row patterns
-and one end correction attain the exact minimum of $\lfloor h/2\rfloor+2$
-joint polygonal holes. No fixed number of closed neighbourhoods contains
-the required sites throughout this family.
-
-The full five/six theorem still requires universal supply on the remaining
-one-to-three-ear maps and colouring the original 19--72-vertex remainder.
-Higher-degree coverage remains a separate mathematical obligation.
-
-A different approach studies exchanges between perfect matchings on
-the cubic map. In a hypothetical least obstruction at least twelve
-pentagons each supply a contact with four distinct choices of a new
-mark. At a fixed matching and mark, pairwise compatibility of
-edge requests guarantees one partner for the entire family.
-Whether one can force eventual success remains open.
-
-The separate complete classical theorem reuses Robertson--Sanders--Seymour--Thomas,
-Gonthier--Werner and Chris Emery. Its assembly retains 633 coverage entries,
-473 original certificate dependencies and 32 rules. The constructive results
-exclude that theorem, original certificates and discharging from their
-proof dependencies and receive no additional classical removal credit.
+For the general proof, the open step is to force progress when close
+pairs of large faces cover all pentagons in the reduced cubic map.
+Micromath checks selected composition laws and finite colour arguments.
+The separate complete proof, based on Robertson--Sanders--Seymour--Thomas,
+Gonthier--Werner and Chris Emery, retains 633 coverage entries, 473
+original certificate dependencies and 32 rules.
 \end{abstract}
 
 \setcounter{tocdepth}{1}

@@ -1,0 +1,443 @@
+\clearpage
+\subsection{Cutting without creating a second high vertex}
+\label{sec:cut-budget}
+
+Count directed edges, called darts. In the induction every smaller
+sphere $H$ has fewer darts and comes with an injection $i$ into the
+original vertices satisfying
+\[
+             \deg_H(x)\leq\deg_G(i(x)).
+\]
+Such injections compose. In particular two distinct high vertices
+in a child would need two distinct high vertices in the parent.
+The injection need not preserve edges.
+
+At most four vertices pose no difficulty. A clique separator gives
+smaller induced pieces. In the absence of such a separator a larger
+triangulation has minimum degree four. The four neighbours of a
+degree-four vertex form a square without a diagonal, since a diagonal
+would give a separating triangle through the vertex.
+
+\paragraph{Square.}
+Cut at any such square, even without a degree-four centre. On each
+shore, try each diagonal separately. At every boundary vertex the
+discarded side cost at least one incident edge. The new diagonal costs
+at most one. All four smaller spheres fit the induction.
+
+Represent the four colours by two bits, with addition given by XOR.
+Read the differences along the four successive boundary edges. They
+are nonzero and sum to zero. A colouring using a diagonal must give
+its ends distinct colours. Up to renaming differences, the possibilities
+from these calls are
+\[
+        aabb,\qquad abba,\qquad abab\qquad (a\ne b).
+\]
+The two diagonals allow respectively the first or third and the
+second or third. If both give only the third, pair the alternating
+edges by following the two-colour paths in the cubic disk. The paths
+do not cross, so the two ends of a path are consecutive. Swapping
+along it gives one of the first two patterns. Each shore consequently
+supports at least two of the three patterns. They share one.
+
+A permutation of the three nonzero differences extends to a linear
+change of the two bits. Translate the vertex colours to agree at the
+first corner. Reading the successive differences now gives agreement
+at \emph{every} corner. Apply the same permutation to the entire shore
+and glue. The proof never asks separate colourings of that shore to
+realize different corners simultaneously.
+
+\paragraph{Pentagon.}
+The remaining sphere has minimum degree five. Cut along a chordless
+pentagon unless a vertex of degree five already fills it. The five
+nonzero differences again sum to zero. The counts of the three
+differences have the same parity, hence are $3,1,1$. Record only the
+two positions occurring once. They determine the pattern up to renaming.
+Each shore gives a graph on the five positions with an edge for every
+pair so realized. We need a common edge.
+
+\clearpage
+\subsection{Why two pentagon supports meet}
+\label{sec:shore-proof}
+Number the vertices modulo five. Edge $i$ runs from $i$ to $i+1$.
+Write the ten possible edges of a support graph as
+\[
+ A_i=\{i-1,i\},\qquad B_i=\{i-2,i+1\},\qquad
+ F_i=\{A_i,B_i,B_{i-2},B_{i+2}\}.
+\]
+In $F_i$ the colour at vertex $i$ occurs only once. The geometric
+content is captured by four rules.
+
+\begin{description}
+\item[Cone.] Cap each shore by a new vertex. The cap can use the
+degree budget of a discarded vertex. Each rim vertex loses at least
+one neighbour on the discarded side. The call is smaller because
+that side was not a single filling vertex. The rim avoids the cap
+colour, so each support has an $A$.
+\item[Balance.] Fix one singleton at position $i$. The four other
+positions pair without crossing in the other two differences.
+Switching the path through the second singleton moves it to an
+adjacent position in this cyclic list of four. Thus each active
+position has incident edges of both odd and even offsets in
+$1,2,3,4$.
+\item[One ear.] If one support misses $F_i$, vertex $i$ has at most
+three neighbours on the opposite shore. Otherwise adding two diagonals
+from $i$ to the first shore would fit the degree budget and force
+$F_i$. In a $B_i$ colouring of the opposite shore the two rim
+neighbours of $i$ agree. At most two neighbour colours occur. Changing
+$i$ to a spare colour yields $A_{i-2}$ or $A_{i+2}$.
+\item[Two ears.] If the first support misses $F_{i-1}$ and $F_{i+1}$,
+both vertices have degree at most four in the opposite cone. A flip
+and fold there identifies them with degree at most $4+4+1-4=5$.
+Split any resulting digon before gluing. The equality forces
+$B_i$, $A_{i-2}$ or $A_{i+2}$ on the opposite shore.
+\end{description}
+
+Suppose the supports are disjoint. At any shared active position
+each takes two edges, one of each parity, exhausting all four.
+Three active positions require a triangle on consecutive positions,
+say $0,1,2$. It misses $F_3,F_0$, so the two-ear rule forces the other
+shore into that very triangle. With four active positions each, their
+missing positions must differ. Each exclusive position must join all
+three shared positions. The degree sum $3+2+2+2$ is impossible.
+
+With four against five, let the first miss position 2. Balance and
+degree two force $04,30,14,13$, precisely $F_0$. The one-ear rule
+applied to $B_0$ now requires an edge at 2. With five against five
+each takes exactly one of $A_{i+1},B_{i+2}$ and one of $A_i,B_{i-1}$
+at every $i$. Hence $A$ membership repeats at step two. Both contain
+all five $A$'s, a contradiction.
+
+\clearpage
+\subsection{How the embedding supplies a repair}
+\label{sec:one-high-wheel}
+
+After the cuts, every triangle bounds a face, every four-cycle has a
+chord and every chordless pentagon surrounds a five. In the cubic dual
+a cut of at most four edges leaves at most two vertices on one shore.
+With five edges the corresponding bound is five. To see this, mark the
+separating edges in the triangulation. Marks have even degree. If two
+turn along a triangle, toggle that face, decreasing the boundary. Without
+a turn, following unused marks must give a chordless pentagon. Toggle
+its five inner triangles at once. The spokes cancel. A nonempty boundary
+needs three edges, so at most two toggles suffice from four marks.
+Connectedness of the dual determines the shore up to complement.
+This proves the internal connectivity needed below.
+
+\paragraph{How to make several sites agree.}
+A wheel consists of a hub and its cyclic list of neighbours, the petals.
+Some wheel repairs prescribe one colour at several independent sites
+just outside it. Regard these anchors and the hole as one region.
+Peel an ordinary vertex if it sees at most four remaining positions,
+counting adjacent anchors as one. Restore in reverse order. If all four
+colours are present, choose one representative of each in cyclic order.
+The two opposite pairs have the same XOR difference. If both pairs
+were joined by their respective two-colour paths, the paths would
+cross. Exchange on a separated component to make one opposite pair
+agree. The full disk argument keeps the anchors together.
+
+Why should peeling finish? In degree at most six a survivor can lose
+at most one neighbour. Once every ordinary neighbour of the hole has
+peeled, a surviving patch would expose some anchor. Following its link
+from the hole in the two directions gives two distinct approaches to
+other exposed anchors. An open chain of anchors has an end where this
+is impossible. The precise order test counts distinct intermediate
+vertices on paths of length two to later anchors. In the one-large-face
+argument a single exceptional site can obstruct only one end.
+
+\paragraph{Where to start.}
+If there is no high vertex, Euler gives twelve fives. With a single
+high vertex $V$ of degree $d$ it gives
+\[
+           \sum_x (6-\deg x)=12,\qquad
+           \#\{\text{fives}\}=d+6 .
+\]
+The following counting argument explains why an unbounded $d$ causes
+no unbounded list of new wheel types. It uses the wheel and belt
+lemmas for the reduced sphere. Those lemmas constrain a five when the
+nearby repairs fail. The next page separates the count from the finite
+colour checks.
+
+\clearpage
+\subsection{Six more pentagons than directions}
+
+Suppose there is one high vertex $V$ and that no repair succeeds.
+The belt lemmas leave two ways for a five to approach $V$.
+\begin{enumerate}
+\item It lies opposite an edge between successive neighbours of
+$V$. Assign it to the first end of the edge in the oriented link.
+\item It lies at the end of a path $V,S,X,P$ straight through two
+sixes. At each six the next edge is opposite the incoming edge.
+Assign it to $S$.
+\end{enumerate}
+Each assignment is separately injective. For the first, the far
+triangle at an edge is unique. For the second, opposite continuation
+is unique. There are $d+6$ assignments into $d$ positions, so at least
+six positions have both kinds.
+
+Pick one. The first five lies beside $X$. Start the cyclic list around
+$X$ at $P$, so $S$ is opposite at position 3. Reflect if needed.
+The possible degrees and the corresponding equal-colour positions
+on the \emph{exterior} rim are
+\[
+\begin{array}{c|c|c|c}
+ \text{petals around }X& \text{anchors}&\text{direct fills}&
+       \text{response rows}\\ \hline
+ 5\,6\,5\,6\,5\,6&0,3,5,7&17/27&14\\
+ 5\,6\,5\,6\,6\,6&0,3,5,8&19/54&71
+\end{array}
+\]
+Rim position 5 is $V$, on the far side of the petal $S$. This puts
+the only potential obstruction to peeling at a prescribed site.
+The response argument starts with an actual colouring of the exterior.
+Choose a difference and the start of a two-colour path. The embedding
+gives its other end. For each possible return the rule specifies a
+change on whole components that gives a filling or an earlier row.
+Subsequent moves use that same modified colouring.
+
+With no high vertex one starts directly at a pentagon. For example,
+the six-petal pattern $566566$ needs four anchor positions.
+Its normalized rim reads $0120a0bc0d$, with $a,b,c,d$ nonzero and
+$b\ne c$. Of 54 words, 33 fill immediately. The others take at most
+four successive cuts. The complete proof handles adjacent pentagons
+and triples as well.
+
+\paragraph{Checking boundary.}
+The count of six double assignments is a hand argument. The geometric
+belt lemmas, rotation transport and all replies are proved in Lean.
+The finite response lists still require computer checking in this
+presentation. The \href{../../lean/fourcolor-classical/compositional/README.md}{proof guide}
+gives the individual claims, lists and their dependencies. In particular
+the $19$--$72$ vertex remainder of the earlier induction is covered
+without enumerating maps.
+
+\clearpage
+\subsection{An opening can be trapped even when its face offers an exit}
+\label{sec:four-open}
+
+Delete the ends $x,y$ of an edge of a cubic map, leaving four
+separate dangling edges. Keep one proper three-edge-colouring
+everywhere else. A pair of perfect matchings meeting exactly at $xy$
+gives a start. Use $A,B$ on the two matchings and $C$ elsewhere.
+The arms at the two ends read $CC\mid CC$. Conversely, given this
+word, adding $xy$ to each of the $A$ and $B$ classes restores the
+two perfect matchings.
+
+Identify $A,B,C$ with the nonzero two-bit differences. Their sum
+at every remaining cubic vertex is zero. In the total sum, internal
+edges cancel. The two pairs of arms therefore have the same sum.
+A nonzero sum gives the missing edge colour and finishes. A zero sum
+allows the pairs to be monochrome in \emph{different} colours.
+Such states let us travel farther than the matching description.
+For example, exchange two colours along an entire component at each
+arrow, recomputing the components each time.
+\[
+ CC\mid CC\ \longrightarrow\ BB\mid CC\ \longrightarrow\
+ BB\mid AA\ \longrightarrow\ BB\mid BB\ \longrightarrow\ CB\mid CB .
+\]
+This is one verified path. The words alone cannot certify a path.
+
+\paragraph{The counterexample to staying put.}
+On three test openings all 501 initial matching pairs admitted
+solutions within four moves. Other examples need five. More strongly,
+at edge $1$--$3$ on another 52-vertex sphere, a specified start stays
+inside a set of 36 named fields. None finishes. The proof checks closure
+under every legal component move, covering arbitrarily long sequences.
+Yet keeping the first matching and moving to $0$--$2$ on the same
+pentagon allows escape. The obstruction concerns that start at that
+opening. It gives no obstruction to colouring the sphere.
+
+\paragraph{Why the two pictures communicate.}
+On the sphere the edge differences integrate to face colours, unique
+up to translation. At an opening the four arms around dual corners
+$u,w,v,z$ read
+\[
+           (u+w,\ w+v)\mid(u+z,\ z+v).
+\]
+The hole closes exactly when $u\ne v$ in colour. With one difference
+fixed, the other two alternate along paths or cycles. On each component
+there are just two orders. This proves the equivalence of reachability
+with the corresponding changes of vertex colours on the dual disk.
+One move can require several moves on the other side. The proof uses
+whole fields and allows a common translation.
+
+\clearpage
+\subsection{Three paths decide every fixed partition}
+\label{sec:three-paths}
+
+Here is a second way to open a map. Take neighbours $A,Y$ of degrees
+five and six in the reduced triangulation. Delete both. The exterior
+retains seven rim vertices, shown here in their cyclic order.
+
+\begin{center}
+\begin{minipage}{0.43\linewidth}
+\centering
+\setlength{\unitlength}{1.08pt}
+\begin{picture}(148,88)
+\put(52,80){\line(1,0){44}}
+\put(110,74){\line(1,-1){24}}
+\put(134,38){\line(-1,-1){24}}
+\put(96,8){\line(-1,0){44}}
+\put(36,12){\line(-2,1){20}}
+\put(8,34){\line(0,1){20}}
+\put(16,66){\line(2,1){20}}
+\put(44,52){\line(0,1){20}}
+\put(44,36){\line(0,-1){20}}
+\put(36,40){\line(-2,-1){20}}
+\put(36,48){\line(-2,1){20}}
+\put(52,44){\line(1,0){20}}
+\put(74,50){\line(-1,1){24}}
+\put(74,38){\line(-1,-1){24}}
+\put(86,53){\line(2,3){12}}
+\put(86,35){\line(2,-3){12}}
+\put(88,44){\line(1,0){44}}
+\put(44,80){\makebox(0,0){$u$}}
+\put(104,80){\makebox(0,0){$j$}}
+\put(140,44){\makebox(0,0){$b$}}
+\put(104,8){\makebox(0,0){$k$}}
+\put(44,8){\makebox(0,0){$v$}}
+\put(8,26){\makebox(0,0){$z$}}
+\put(8,62){\makebox(0,0){$w$}}
+\put(44,44){\makebox(0,0){$A$}}
+\put(80,44){\makebox(0,0){$Y$}}
+\end{picture}
+\end{minipage}%
+\begin{minipage}{0.52\linewidth}
+$A$ sees $u,v,z,w$ and $Y$.\\
+$Y$ sees $u,j,b,k,v$ and $A$.
+
+\smallskip
+Contract $A$ with $u,v$ and $Y$ with $j,k$.
+The two stars are disjoint. Both contractions are made in the same map.
+\end{minipage}
+\end{center}
+
+In a least counterexample among all planar maps, strict descent
+supplies a colouring of this smaller map. Equivalently, on the exterior
+we start with $u=v$ and $j=k$ in colour.
+
+If direct restoration fails, both vertices require the same single
+colour. Reflect the rim if necessary and permute the palette.
+\[
+\begin{array}{ccccccc|c}
+u&j&b&k&v&z&w&\text{both need}\\
+0&2&1&2&0&1&2&3
+\end{array}
+\]
+Now release both equalities. Can we complete after choosing one
+partition of the colours into pairs and moving each vertex only
+within its pair? Test three connections in the same exterior.
+\[
+\begin{array}{c|c|c|c}
+\text{start}&\text{target}&\text{colours on path}&
+           (A,Y)\text{ if absent}\\\hline
+ b&u\text{ or }v&0,1&(3,1)\\
+ w&j\text{ or }k&2,3&(2,3)\\
+ b&z&1,3&(3,1)
+\end{array}
+\]
+If a path is absent, exchange the indicated pair on the component
+of the start. In the first row $z$ is missed too, since it touches $v$.
+In all three rows the component misses $u,v,j,k$, so one exchange works
+even on the smaller map.
+
+If all the paths exist, in a proper recolouring within pairs the two
+ends of an edge inside a pair must switch together. Hence so must the
+ends of a path. For $01/23$, $vz$ and the first path forbid both
+$0,1$ at each centre. The second path keeps the same third colour
+forbidden at both. For $02/13$, use $uw,uj$ and the third path. For
+$03/12$, use $zw,jb$ and the common neighbour $u$. In each case at
+most the same single colour remains for the two adjacent centres.
+
+This decides even the existence of a final field without a supplied
+history. A successful fixed partition always reduces to at most one
+exchange. To go further, we need to change the partition.
+
+\clearpage
+\subsection{Reopening the pairs and restoring a whole row}
+
+On one 17-vertex sphere the contracted map has 13 vertices. For a
+certain colouring each of its six bichromatic graphs is connected,
+as witnessed by six spanning trees. Every exchange simply renames
+colours. No sequence on this quotient finishes. But after releasing
+both pairs, swap 0 and 2 on vertices $b,f,h$, then 1 and 2 on $b,g$.
+The new component overlaps the old one at $b$. Put colours 2 and 3
+at the deleted vertices $a,c$. The complete field in alphabetical
+order is \texttt{21301020123230301}. Here the letters are the
+\href{../../tools/fourcolor/constructive/three_paths.py}{fixture's vertex labels}.
+Lean checks the explicit graphs, the lock and both moves. A program
+checks the link to the spherical rotation. Micromath checks the
+three finite palette arguments on the preceding page.
+
+\paragraph{A row of unbounded length.}
+Take an induced cycle $A,t_1,\ldots,t_n,B,A$, with $n\geq4$ and
+$A$ a five. Require that vertices at cyclic distance at least three
+have no common neighbour. At every $t_i$ pass straight through a six,
+so its predecessor and successor have no other common neighbour.
+For odd $n$ require the same at $B$. Set $t_0=A$, $t_{n+1}=B$.
+Contract $t_i$ with the two triangle tips of $t_it_{i+1}$ for
+$0\leq i\leq n$. Straightness and the distance condition make the
+stars disjoint. A single colouring of the smaller planar map gives
+the two tips a common colour $x_i$, with $x_i\ne x_{i+1}$.
+\begin{center}
+\setlength{\unitlength}{1.04pt}
+\begin{picture}(288,72)
+\put(17,36){\line(1,0){44}}
+\put(77,36){\line(1,0){44}}
+\put(19,44){\line(5,4){10}}
+\put(19,28){\line(5,-4){10}}
+\put(59,44){\line(-5,4){10}}
+\put(59,28){\line(-5,-4){10}}
+\put(79,44){\line(5,4){10}}
+\put(79,28){\line(5,-4){10}}
+\put(119,44){\line(-5,4){10}}
+\put(119,28){\line(-5,-4){10}}
+\put(47,60){\line(1,0){44}}
+\put(47,12){\line(1,0){44}}
+\put(107,60){\line(1,0){44}}
+\put(107,12){\line(1,0){44}}
+\put(137,36){\line(1,0){29}}
+\put(182,36){\line(1,0){29}}
+\put(167,60){\line(1,0){74}}
+\put(167,12){\line(1,0){74}}
+\put(229,44){\line(5,4){10}}
+\put(229,28){\line(5,-4){10}}
+\put(227,36){\line(1,0){44}}
+\put(269,44){\line(-5,4){10}}
+\put(269,28){\line(-5,-4){10}}
+\put(9,36){\makebox(0,0){$A$}}
+\put(69,36){\makebox(0,0){$t_1$}}
+\put(129,36){\makebox(0,0){$t_2$}}
+\put(39,60){\makebox(0,0){$x_0$}}
+\put(39,12){\makebox(0,0){$x_0$}}
+\put(99,60){\makebox(0,0){$x_1$}}
+\put(99,12){\makebox(0,0){$x_1$}}
+\put(159,60){\makebox(0,0){$\cdots$}}
+\put(159,12){\makebox(0,0){$\cdots$}}
+\put(174,36){\makebox(0,0){$\cdots$}}
+\put(219,36){\makebox(0,0){$t_n$}}
+\put(249,60){\makebox(0,0){$x_n$}}
+\put(249,12){\makebox(0,0){$x_n$}}
+\put(279,36){\makebox(0,0){$B$}}
+\end{picture}
+\end{center}
+
+Give $A$ a colour $a$ avoiding $x_0$ and the colours $b,z$ of its
+two back neighbours $B,Z$. Set $c=a+x_0$ in two-bit arithmetic.
+As long as the next row vertex is forced, its colour is $x_i+c$ at
+position $i$. Indeed the fourth colour is the sum of the three
+forbidden colours. If $x_i+x_{i+1}=c$, two endings become possible.
+They stay possible since either new ending allowed by the sides
+differs from at least one previous ending. Each ending has an entire
+compatible prefix. At the end we can avoid $b$.
+
+Failure thus requires no such repeat and $b=x_n+c$. The $x_i$ must
+alternate between $\{a,x_0\}$ and its complement. At even $n$ this
+puts $b$ in $\{a,x_0\}$, impossible by the edge $AB$ before and
+after contraction. At odd $n$, $x_0,b,z$ are distinct, so $x_n=z$.
+Straightness at $B$ joins $Z$ to a last tip and rules this out.
+
+This is an exclusion under full planar minimality. It does not
+assume availability of smaller-map colourings in the matching problem.
+The \href{../../tools/fourcolor/constructive/straight_return.py}{row replay}
+also exhibits a turn where a fixed colouring fails and a single
+component exchange repairs it.

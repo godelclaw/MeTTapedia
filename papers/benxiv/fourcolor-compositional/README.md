@@ -1,13 +1,46 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 14 December 2026. The current geometric target is a closed colouring
-proof for original simple spherical triangulations of degrees five and six.
-The complete classical theorem remains separate, at **633 coverage entries /
-473 original certificates / 32 rules**.
+Updated 27 December 2026.
 
-## Which operation must occur?
+## What is covered?
 
-Pages 4–8 of the [overview](../goertzel_4cp.pdf#page=4) give the hand argument.
+The [source theorem](../../../lean/fourcolor-classical/MettapediaFourColor/ShortBoundaryAssembly.lean)
+colours every finite connected simple spherical triangulation in which
+at most one vertex has degree above six. Its degree can be arbitrarily
+large. The same condition can hold separately in every maximal piece
+after splitting at clique separators of at most three vertices. Small
+pieces, pieces with even degrees and recognized capped antiprisms can
+be mixed into the assembly.
+
+* [Pages 3–7](../goertzel_4cp.pdf#page=3) explain the degree budget,
+  why the two sides of a pentagon agree, and why the embedding
+  supplies a repair. With one high vertex of degree d, there are d+6
+  pentagons but just d directions to assign them to. A direction used
+  in two ways leads to a wheel we can restore. The [wheel
+  responses](../../../lean/fourcolor-classical/compositional/README.md#one-large-face-of-arbitrary-size)
+  still include computer-checked finite cases.
+* [Pages 8–10](../goertzel_4cp.pdf#page=8) show a permanent lock at
+  a fixed opening, an escape by moving the opening, and a three-path
+  test for exchanges using one partition of the palette. The
+  [17-vertex sphere](../../../tools/fourcolor/constructive/three_paths.py)
+  needs a change of partition. The [straight-row law](../../../lean/fourcolor-classical/compositional/README.md#a-straight-return-to-a-five)
+  works at unbounded length under its two distance tests and end conditions.
+* [The remaining theorem](../goertzel_4cp.pdf#page=85) asks for a
+  strict improvement on a reduced cubic sphere where every pentagon
+  lies within four steps of a large face having a second large face
+  within five steps. The [formal statement](../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodClusterCover.lean)
+  keeps the geometry, one-zero flows and residual matching data.
+
+Lean carries the geometric proofs. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#three-paths-at-a-five-beside-a-six)
+checks selected colour laws. The complete classical theorem is separate,
+at **633 coverage entries / 473 original certificates / 32 rules**.
+The earlier ear reductions below still have unresolved auxiliary cases.
+[All original five/six spheres](../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodOriginalSource.lean)
+are now covered independently, at every order.
+
+## An independent small-order proof
+
+[Pages 11–15](../goertzel_4cp.pdf#page=11) give the hand argument.
 Draw just the edges between vertices of degree six. For a group of at
 most four such vertices with no further six-neighbours, some vertex
 has mutually adjacent contacts. This supplies a matched wheel or a
@@ -54,7 +87,7 @@ checks every discovery-ordered input through eighteen vertices. Ten
 deterministic ways of extending one complete prefix suffice. The Dedukti
 consumer joins seven size proofs in one stream. On a nineteen-vertex
 example the choice of initial spoke changes the outcome. See
-[page 9](../goertzel_4cp.pdf#page=9).
+[page 16](../goertzel_4cp.pdf#page=16).
 
 ### What can be checked by hand?
 
@@ -130,7 +163,7 @@ original five/six spherical geometry
   -> every remaining saturated case reduces             open
   -> common strict induction                             proved given the two residual clauses
   -> independent original small bases                    proved through 18
-  -> all residual sources at 19–72 vertices             open
+  -> all residual sources at 19–72 vertices             covered independently
   -> complete colouring reconstructs                    proved for each operation
 ```
 
@@ -265,9 +298,8 @@ induction-dependent colouring consumers.
 The original five/six five-cut theorem cannot be applied to the ten-valent
 auxiliary hub.
 
-Both strict induction hypotheses remain explicit; this is not yet the full
-five/six colouring theorem. The 72-vertex bound is not a base colouring
-proof. Higher-degree coverage remains further work. The
+This reduction still takes two strict induction hypotheses. The sphere
+theorem supplies the original five/six side. The
 [attachment-cut receipt](../../../tools/fourcolor/classical/hat-chord-supply-measurements.json)
 records fresh checks and the dependency audit of the cut supplier. The
 [pentagonal-cone receipt](../../../tools/fourcolor/classical/native-five-shore-cone-measurements.json)
@@ -340,9 +372,9 @@ hub four-cycle for this branch. [Geometric separation theorem](../../../lean/fou
   [Whole-branch theorem](../../../lean/fourcolor-classical/MettapediaFourColor/TwoTipSeparatedContinuation.lean)
 
 The original-source theorem combines both cases with the shared-extra
-quadrilateral continuation. The remaining native cases have up to three
-ears or four ears with adjacent tips. Both strict induction hypotheses and
-the independent colouring of sources of at most 72 vertices remain open.
+quadrilateral continuation. The adjacent-tip continuation also succeeds. The native cases with up
+to three ears remain open in this approach. The original source
+colourings follow from the independent theorem above.
 The dependency audit checks geometry and full reconstruction separately.
 The classical ledger stays at 633 coverage entries, 473 original
 certificates and 32 rules.
@@ -975,7 +1007,7 @@ five-vertex witness with the same reconstructed colouring. All-input
 selection, varying internal constructors and independent coverage supply
 remain open.
 
-## Current account
+## Earlier account at the 629-certificate stage
 
 - The audited classical endpoint retains 633 coverage configurations and 629
   original certificate dependencies. Four dependencies and 619 independent

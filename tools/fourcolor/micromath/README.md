@@ -42,7 +42,7 @@ It takes more instructions to verify in the current encoding.
 give an exact test for completing one bit of a colouring. At width
 five, any pair of starting vertices fails on sufficiently long tubes.
 One marked column and a repeating rule supply the starts instead.
-The [hand argument](../../../papers/benxiv/goertzel_4cp.pdf#page=36)
+The [hand argument](../../../papers/benxiv/goertzel_4cp.pdf#page=42)
 also explains the six saved applications and their verification boundaries.
 
 ## Try the constructive proof
@@ -157,7 +157,7 @@ in `FourColor.FiveRingCodes`.
 The constructive proofs are independent of the complete Four Colour
 theorem, classical configuration certificates and discharging. They
 require a geometric occurrence. Universal supply remains open. See
-[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=29).
+[the living paper, Section 9.3](../../../papers/benxiv/goertzel_4cp.pdf#page=36).
 
 ## Micromath proofs
 

@@ -1,17 +1,18 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-12-14. Four Colour entry updated: 2026-12-14.
+Yang–Mills entry updated: 2026-12-14. Four Colour entry updated: 2026-12-27.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
-The [Four Colour overview](goertzel_4cp.pdf) develops catalogue-independent
-operations, shared complete colouring witnesses and geometric supply.
-Pages 4–5 give the counting proof for five/six spheres through seventeen
-vertices and a periodic repair of a sharp eighteen-vertex example. The
-[Micromath replay](../../tools/fourcolor/micromath/selection/README.md)
-compares two proofs on the same field. Native shore induction closes
-nontrivial cyclic five-cuts. Unresolved geometry includes one to three
-ears and the original sources left at 18–72 vertices. The complete classical proof remains
-separate at 633 coverage entries / 473 original certificates / 32 rules.
+The [Four Colour overview](goertzel_4cp.pdf#page=3) gives a geometric
+proof for spherical triangulations with at most one vertex of degree
+above six per maximal piece. Every original five/six sphere is included.
+Pages 3–7 explain the induction and the remaining computer checks.
+Pages 8–10 show how a trapped opening can be changed and how one
+colouring restores a row of arbitrary length. [The remaining
+problem](goertzel_4cp.pdf#page=85) is to guarantee progress when
+pairs of large faces cover every pentagon in the reduced cubic map.
+The classical proof retains 633 coverage entries, 473 original
+certificates and 32 rules.
 
 This is the living index for MeTTapedia's formal review of Ben Goertzel's proof
 attempts concerning the Four-Color Theorem, P versus NP, three-dimensional
@@ -28,7 +29,7 @@ structure fields or passed as named premises.
 
 | Route | Original proof idea | Current formal verdict | Companion |
 |---|---|---|---|
-| Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | Intrinsic and unbounded family theorems are complete on their stated domains. Every original five/six sphere through 17 vertices has an independent colouring. Joint induction leaves one-to-three-ear maps and residual sources of orders 18–72. Higher-degree coverage is further work. The classical theorem retains 633 entries / 473 originals / 32 rules. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
+| Four Colour, compositional programme | Uniform operations, shared colouring witnesses and geometric supply | One vertex of unbounded degree per maximal piece is covered, including all original five/six spheres. Universal geometric supply with several nearby high vertices remains open. The classical ledger is 633 / 473 / 32. | [overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [guide](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, evolving geometry and one original reserve controlling complete actual histories | Conditional evolution and continuation implications are Lean-certified with their stated hypotheses. Analytic kinetic-energy banks pay specified source observations, including the weak force of an angular Fourier tail; actual compact data create mean-vorticity parents. The critical shrinking test cost and original-data Cauchy exponential history remain unpaid. The announced unforced collapsing construction has a separate numerical-certificate obligation not validated here. No unconditional arbitrary-data regularity theorem is established. Earlier SG obstructions and physical mechanisms are retained. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
 | Yang–Mills, Wilson/RG route | Extended extraction, stopping-scale polymer clustering and transport of physical observables | Lean verifies exact averaged SU(2) transport, quadratic stiffness at flat retention and a strong-coupling transfer gap. A small-β expansion controls a generated interaction through any finite depth and compares two volumes. In the weak-coupling bulk window six faces defeat uniform removal after projection. A local correction restores the one-cycle bound at all connected orders. Two successive extractions share an energy reserve. The mixed response is small and linear, with a long-range dependence on earlier marks. A repeatable weak step, the continuum box bound and the continuum gap remain open. | [overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |

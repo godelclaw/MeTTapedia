@@ -20,7 +20,7 @@ finishes in the discovery order below. Every choice of the initial five,
 first spoke and direction works. The ten attempts are sufficient. Minimality
 of this set has not been investigated.
 
-The [one-page explanation](../../../../papers/benxiv/goertzel_4cp.pdf#page=9)
+The [one-page explanation](../../../../papers/benxiv/goertzel_4cp.pdf#page=16)
 gives the argument. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixEighteen.lean)
 obtains colourability independently by geometric reductions and a simultaneous
 induction on smaller spherical maps. Here the induction extends colourings
@@ -854,7 +854,7 @@ other decompositions follows.
 
 ## Distance layers and shared choices
 
-[Hand proof and diagrams](../../../../papers/benxiv/goertzel_4cp.pdf#page=36)
+[Hand proof and diagrams](../../../../papers/benxiv/goertzel_4cp.pdf#page=42)
 · [Lean audit](../../../../lean/fourcolor-classical/MettapediaFourColor/LayerAudit.lean)
 · [Rotation tests](layers.py) · [Micromath replay](layer_laws.py)
 
@@ -986,7 +986,7 @@ the discharging assembly.
 
 ## Joint matching exchanges
 
-The [hand argument and square diagram](../../../../papers/benxiv/goertzel_4cp.pdf#page=44)
+The [hand argument and square diagram](../../../../papers/benxiv/goertzel_4cp.pdf#page=50)
 start with a partial matching M and alternating signs on the remaining
 edges of a cubic map. Delete both M and a proposed new matching N. The
 surviving pieces each have a single sign flip available. Every edge
@@ -1111,7 +1111,7 @@ by the Boolean streams.
 
 ## Local moves, one remaining pair and exact boundary transfer
 
-[Hand proofs](../../../../papers/benxiv/goertzel_4cp.pdf#page=51)
+[Hand proofs](../../../../papers/benxiv/goertzel_4cp.pdf#page=57)
 · [Lean audit](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalAudit.lean)
 · [Conditional endpoint](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalResidual.lean)
 

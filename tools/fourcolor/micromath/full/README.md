@@ -13,7 +13,7 @@ alternative proof of the complete challenge. It uses the actual
 cf035 repair theorem to derive the cf027 repair. The direct proof
 does not take cf027 witness data or check a list of projected moves.
 The geometric and matching argument fits on
-[page 36](../../../../papers/benxiv/goertzel_4cp.pdf#page=36).
+[page 46](../../../../papers/benxiv/goertzel_4cp.pdf#page=46).
 
 | Complete stream | Instructions | Raw bytes | Zstandard bytes |
 |---|---:|---:|---:|

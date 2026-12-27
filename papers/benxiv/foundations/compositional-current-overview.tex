@@ -1,93 +1,76 @@
 \section{The mechanism and the current result}
 \label{sec:current-overview}
 
-The programme starts with operations on embedded graphs. Geometry must
-supply a usable operation; it must produce a smaller spherical map; and
-one complete smaller colouring must reconstruct the original. Shared
-choices remain coupled throughout the reconstruction.
+A useful test of a compositional proof is to hide the interior of a
+coloured disk. Which information lets someone else put the disk into
+a larger map? A list of colours available at each boundary vertex can
+give the wrong answer. Two choices on the list may need different
+colourings of the same interior. We keep the patterns that occur
+\emph{together}, each backed by a complete colouring.
 
-There is now a closed, catalogue-independent theorem for a class defined
-by the graph itself. In a finite connected simple spherical triangulation,
-consider the maximal induced pieces with no clique separator of size at
-most three. If every piece with more than four vertices has even degrees,
-the whole graph is four-colourable. The global embedding supplies each
-piece's spherical embedding. No decomposition tree, per-piece rotation,
-colouring or successful move history is an input.
+\paragraph{Theorem.}
+Let $G$ be a finite connected simple graph with a spherical embedding
+whose faces are triangles. If at most one vertex has degree greater
+than six, $G$ has a proper four-colouring. No bound on the exceptional
+degree is required.
+
+More generally, split at clique separators of at most three vertices.
+In each maximal induced piece with more than four vertices, allow
+one of the following three conditions, measured inside the piece.
+\begin{enumerate}
+\item At most one vertex has degree greater than six.
+\item Every degree is even.
+\item The piece is a capped antiprism of the form in
+Section~\ref{sec:antiprism-family}.
+\end{enumerate}
+Then $G$ has a proper four-colouring. Distinct pieces may use different
+conditions. A permutation matches the colours on a shared clique,
+so high degrees created by assembling the pieces are harmless.
+
+The Lean statements are \path{FourColor.ShortBoundary.colourable}
+and \path{FourColor.ShortBoundary.pieces_colourable}. The spherical
+rotation is an input. The maximal pieces need no supplied embedding,
+decomposition tree or history of successful moves.
 \[
-\boxed{\begin{gathered}
-\text{intrinsic piece-degree condition}\\
-\Downarrow\\
-\text{native triangle cuts and Eulerian reductions}\\
-\Downarrow\\
-\text{strict descent and compatible complete colourings}.
-\end{gathered}}
+\begin{array}{c}
+\text{Cut at a short boundary and keep whole colourings}\\
+\downarrow\\
+\text{Match their patterns, or reach a piece without such a cut}\\
+\downarrow\\
+\text{Use curvature to locate a wheel and repair it.}
+\end{array}
 \]
-The principal theorem is
-\path{FourColor.IntrinsicParityColouring.four_colourable}.
-Its condition \path{AtomParity} concerns degrees in maximal induced pieces.
-The checked equivalence \path{recognition_iff} connects that test to the
-geometric recognition predicate. The theorem imposes no width or size bound.
 
-Joint pentagonal and hexagonal fan filling now also reaches minimum-degree-five
-pieces. Geometric selection is proved for every capped antiprism with rim
-length at least five and for six-column capped cylinders of arbitrary length.
-The antiprisms extend the intrinsic assembly class. A further supplied
-transport theorem covers frequency-$3m$ refinements of every simple
-spherical degree-five/six triangulation, for $m\geq2$, including bends and
-interacting corridor boundaries. Arbitrary polygon fillings now also
-supply reductions on several unbounded classes without further refining
-the input, as detailed below. Universal unrefined supply remains open.
-Sections~\ref{sec:layer-law}--\ref{sec:layer-results} give a two-bit
-test and a geometric source rule for every straight capped cylinder.
-Section~\ref{sec:matching-repair} changes the induction measure to
-unmatched vertices of a cubic map. It proves a uniform improvement
-above a density threshold and exhibits arbitrarily many forced
-phase changes handled by one repeating augmentation.
-Section~\ref{sec:locality} proves that six edge changes per move
-connect all legal states if rank may rise freely. The changes may
-need two distant neighbourhoods (Section~\ref{sec:folded-starts}). A pentagon argument
-reduces the remaining existence problem in a minimal map to one
-unmatched pair. It is still open how to remove that pair in general.
-Section~\ref{sec:short-contacts} proves that a least obstruction
-supplies at least twelve pentagons with four-way exchanges. The
-argument explains which choices can be kept compatible.
-The separate complete classical endpoint remains
-\path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}, with
-\[
-633\text{ coverage entries}\quad/\quad
-473\text{ retained original certificates}\quad/\quad32\text{ rules}.
-\]
-It reuses Robertson--Sanders--Seymour--Thomas through Gonthier--Werner and
-Chris Emery. It is not a premise of the intrinsic theorem.
+\paragraph{What remains.}
+The difficult case has several high vertices in one piece. A different
+way to measure progress uses two matchings on the cubic dual. It leads
+to a precise restriction on the remaining maps. Every pentagon has to
+be near two large faces that are themselves close together. This gives
+a testable geometric target for a new operation. Neither the existence
+of a successful operation there nor an impossibility of short proofs
+is established.
 
-Original geometry supplies a smaller marked sphere. Actual short cuts,
-low-degree stars and matched wheels supply continuation operations.
-The four-ear continuation handles both separated and adjacent tips. A
-shared outer neighbour supplies a quadrilateral cut. Distinct neighbours
-give a simple outer boundary and either admissible pentagonal caps or a
-connected-region quotient. A single well-founded induction on actual
-darts supplies both strict smaller-map interfaces from the two residual
-theorems stated below. Both now accept a reduction by forced colours
-from a retained triangle. Section~\ref{sec:five-band-minimum} gives a
-family where the number of required sites grows without bound, even
-though the construction uses just a repeated pair of rows and a cap rule.
-Section~\ref{sec:five-ring-return} explains the shift and proves that
-three colour pairings give the exact interface across seven or more bands.
-With two separate caps, one periodic row and two fixed fan roots
-already handle every positive number of interior rings
-(Section~\ref{sec:two-fan-return}).
+The separate complete proof is
+\path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}.
+It uses 633 coverage entries, 473 original certificates and 32 rules.
+The new argument draws on the planar map and Kempe machinery of
+Gonthier--Werner and Emery. Its dependency check excludes the complete
+theorem, the original configurations' repair certificates and
+classical discharging.
 
-The earlier cap, corridor and palette constructions remain available on
-their stated domains. A minimum connected defect region has an exceptional
-core of at most 64 region vertices, with proved corridor constraints. The
-fixed-field and capacity obstructions below explain why neither a bounded
-core nor independently compatible ends supplies a universal colouring.
+\input{foundations/compositional-coverage}
 
 \clearpage
 \subsection{How far can we get just by looking at the sixes?}
 \label{sec:contacts-seventeen}
 
-\textbf{Result.} Every finite connected simple spherical triangulation
+\paragraph{An independent small-order proof.}
+The next sections develop alternative reductions on the input sphere
+and on auxiliary spheres with marked vertices. Their open induction
+cases describe those reductions. The proof in
+Section~\ref{sec:one-high-wheel} bypasses them.
+
+Every finite connected simple spherical triangulation
 with degrees five and six and at most eighteen vertices has a complete
 four-colouring. The Lean theorem \texttt{FiveSixEighteen.colourable}
 needs neither an induction premise nor a list of spherical maps.
@@ -646,10 +629,10 @@ colour values reconstruct, and the deletion removes exactly six darts.
 The source-return theorem is \path{NativeSingleEarSourceReturn.supplied}.
 It assumes no colouring of the returned source.
 
-To consume the second alternative, the current frontier makes two
-induction interfaces explicit: colouring admitted strictly smaller native
-maps, and colouring strictly smaller original five/six sources. Neither
-is silently treated as an established theorem. With those interfaces,
+This particular reduction takes two induction hypotheses. It uses
+colourings of smaller admitted native maps and of smaller original
+five/six sources. The latter are now available independently.
+With those interfaces,
 \path{NativeSourceReturnFrontier.remaining_cases} proves that every
 remaining native case satisfies
 \[
@@ -1006,7 +989,9 @@ off-core vertices supply at most twelve.
 \text{two residual supply clauses}
 \end{array}
 \]
-\path{FiveSixSeventeen.jointly} sharpens the common induction. The
+\path{FiveSixSeventeen.jointly} sharpens this particular induction.
+The independent theorem \path{NativeFiveSixComplete.colourable}
+covers the original side outright. For the earlier approach the
 original terminal has 19--72 vertices, every induced five-cycle filled,
 no all-six or matched six-rim, and no recognized midpoint subdivision.
 Every six has two nonadjacent six neighbours. Each contact component
@@ -1018,8 +1003,8 @@ chordless rim of length $m+6$ with paired pentagons and at least two
 six-valent neighbours. When $m=1$ another six occurs at distance two.
 The native terminal excludes the midpoint,
 subcubic rim and mixed fan continuations below. Both terminals also exclude
-successful triangle propagation. A proof of the two residual clauses
-would supply \path{FiveSixSeventeen.jointly} at every dart count.
+successful triangle propagation. The auxiliary ear cases remain open for
+this choice of joint induction.
 
 \paragraph{Two covers from the same geometry.}
 Call a vertex a five or a six according to its degree. Euler gives exactly
@@ -1471,6 +1456,7 @@ sufficient condition, not a universal supply theorem. The following two
 geometric laws supply that condition without a colouring premise.
 
 \subsection{All capped antiprisms}
+\label{sec:antiprism-family}
 
 Take two $n$-cycles, join consecutive columns by alternating triangles,
 and cone each end to its own pole, where $n\geq5$. The $2n$ ring vertices
@@ -3171,56 +3157,63 @@ The classical counts are unchanged.
 \input{foundations/compositional-locality}
 
 \section{The remaining universal gap}
+\label{sec:remaining-clusters}
 
-The programme has complete geometry-to-colouring chains on the intrinsic
-and supplied families described above. The original-source and native
-branches now share actual dart induction. Two geometric obligations
-remain for five/six closure:
-\begin{enumerate}
-\item On every remaining one-to-three-ear native case, prove an
-applicable reduction or prove a source-inherited invariant that excludes
-the case and is preserved by every recursive call.
-\item Colour the original 19--72-vertex cases left by the short-cut,
-wheel, midpoint, contact and cycle operations. The independent base covers
-every original source through eighteen vertices.
-\end{enumerate}
+A high face in a cubic map has length at least seven. Measure distance
+by the number of face adjacencies. Here is the current restriction on
+a possible obstruction in the matching argument.
 
-Both residual clauses now require failure of every eligible triangle
-start from Section~\ref{sec:triangle-front}. For each independent choice
-that removes an incident dart, every retained seed triangle must lead to
-a clash or leave a remainder that resists peeling. It remains to derive
-a successful choice from the embedding or handle that remainder.
+\begin{quote}
+Every pentagon $P$ has a high face $V$ within four steps and a
+different high face $W$ within five steps of $V$. In fact every
+high face within three steps of $P$ has such a companion.
+\end{quote}
 
-The chart-growth approach remains another possible supplier. Its cone,
-corner, strip and palette laws preserve complete witnesses on their proved
-domains. The bounded defect core and shortest-connector inequalities
-constrain encounters, but do not supply a compatible colouring or a total
-first-collision alternative on every sphere. A minimum-region obstruction
-rules out treating cardinal minimality as an extension guard. Absorbing
-the whole graph merely restates the colouring problem. The native cut
-operations supply useful alternatives at specified collisions, not an
-exhaustive classification of chart failures.
+The precise hypotheses matter. The graph is finite, simple, cubic
+and bridgeless with a spherical rotation. It satisfies the internal
+six-connectivity and geometry conditions, has at least twenty vertices
+and admits a one-zero flow at each edge. These flows need not agree
+at different openings. They supply the exterior fields for the wheel
+argument. If a Tait colouring exists we already get a gain. Otherwise
+the proved lemma \path{cluster_cover} gives the stated restriction.
 
-The preserved 42-vertex child now has two independent Lean colourings.
-One comes from eleven jointly filled fans, and the other from restoring
-the midpoint sphere and using the small coarse base. The literal native
-examples test availability of the operations on the stated auxiliary
-geometry. Whether those examples are reached by the original wheel
-entry remains open.
+The outstanding theorem \path{CoveredRemaining} asks, under these
+conditions, for an improvement from every residual sign field $p$ with
+its specified deficient set $D$. Find a legal field $q$ with smaller
+deficiency, or with the same deficiency and fewer compulsory edges.
+The input deficiency is two. A Tait colouring suffices. The exact
+interface is in
+\href{../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodClusterCover.lean}{\texttt{LocalPortFloodClusterCover}}.
+The reductions to the two endpoints have been checked in Lean:
+\[
+\begin{array}{c}
+\texttt{CoveredRemaining}\ \Longleftrightarrow\
+   \texttt{ResidualGain}\ \Longrightarrow\ \texttt{OnePair}\\[3pt]
+\Downarrow\\
+\text{Four Colour theorem and the plane-drawing statement.}
+\end{array}
+\]
+The problem is to select a successful contact or a different gain
+using those actual data. A failed start at one opening leaves others
+available. Conversely, paths supplied at separate openings cannot be
+combined without transporting a common colouring.
 
-Even a complete five/six theorem would leave higher-degree geometric
-coverage before the general planar endpoint. Any extension must preserve
-actual spherical output, strict descent and one compatible complete
-colouring. No whole-proof speedup or recognition runtime is established.
+The source induction in Section~\ref{sec:cut-budget} permits smaller
+spheres with individual degree bounds. Under full planar minimality
+the straight-row contraction can use still other smaller maps.
+Neither induction premise is present in \path{ResidualGain}. Nor does
+a distance bound between high vertices automatically survive a cut
+that adds diagonals. These distinctions keep the three conclusions
+separate.
 
-The classical proof remains complete. Its boundary-triangle law removed
-154 original dependencies from the earlier 628-certificate assembly;
-the native degree-seven fan removed one more. Compatible chains account
-for 56 removals from the 529-certificate stage. Those counts describe
-overlapping stages, not additional removals to sum. The current native
-continuation receives no further classical removal credit.
+The classical proof remains complete. Boundary-triangle repair
+removed 154 original dependencies from the earlier 628-certificate
+assembly. The native degree-seven fan removed one more. The 56
+removals from the 529-certificate stage overlap these counts.
+The new geometric constructions leave the classical ledger unchanged.
 
 \clearpage
+
 \section{Evidence and accounting}
 \label{sec:current-evidence}
 {\small
@@ -3268,11 +3261,14 @@ Single-ear core-six/seven return & Actual smaller simple source or native cap co
 Saturated frontier & $1\leq m\leq3$, odd count 12, core degree $2m+6$; chordless mixed rim after ear deletion \\
 Independent original base & Through 18 vertices by contact selection and strict dart induction \\
 Midpoint coarsening & Fourfold actual dart decrease and complete shared lift \\
-Original terminal & 19--72 vertices after short cuts, wheel, midpoint, contact and cycle operations \\
+Original terminal of the ear reduction & Covered independently at every order \\
 Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bounds and two ear lifts \\
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
 Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq4$ interior rows \\
-Whole recursive five/six theorem & Open \\
+Original five/six spheres & All orders by the dual wheel and shore arguments \\
+One vertex above degree six per piece & Proved by degree-controlled induction and wheel repairs \\
+Fixed partition at a five beside a six & Exact three-path test and one-exchange reconstruction \\
+General matching improvement & Open where close pairs of large faces cover every pentagon \\
 Whole-proof speedup or algorithmic runtime & Not established \\
 \bottomrule
 \end{longtable}
