@@ -49,6 +49,7 @@ import MettapediaFourColor.LocalPortMeshPlay
 import MettapediaFourColor.LocalPortOppositeGain
 import MettapediaFourColor.LocalPortEndGain
 import MettapediaFourColor.LocalPortIslandGain
+import MettapediaFourColor.LocalPortLabelNative
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1535,6 +1536,69 @@ run_cmd do
      ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
      ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
 
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Lifting the sides of touching triangles"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Side.value,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.nonzero,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Touch.separate,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.decoded,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Touch.different,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.of_contacts,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.fill,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Frame.small,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Frame.lift,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.unique,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Spans.patch,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Spans.read,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Spans.disks,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Spans.reduce,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.choices,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.flip_bit,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.same_ban,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.split_name,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.read,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.incident,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.thin,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.ends,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.phase,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.assign,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.lift,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.blank.swap,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.blank.turn,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.pins.off,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.label.link,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Across.flip,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Corners.pair,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Corners.linked,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Corners.labels,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Labels.span,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.label.pin,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Labels.side,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Labels.touch,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Front.edge,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Rim.supply,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.BoundaryRead.sameSide,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.BoundaryRead.chain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Labels.frame,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.reconstruction,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.shrink,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Labels.reads,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.restore,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.descend,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.contract,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Capped.colour,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Capped.refine,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Layers.colour,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.sound,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.gain_at]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
     [``Port.Ring.Critical.full, ``Port.Ring.Critical.covers, ``Port.Ring.even_sum, ``Port.Ring.even_drop,
@@ -1812,6 +1876,12 @@ run_cmd do
     ``Port.Region.contract, ``Port.Wheel.single_side, ``Port.Wheel.routes_for_claims,
     ``Port.Dual.Moment.Native.impossible]
   let checks :=
+    [(``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.excluded,
+      [``Port.Region.supply, ``Port.Region.contract, ``Port.Region.family,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.reconstruction,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Spans.reduce,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Chain.lift,
+       ``Port.Dual.Moment.Chamber.SideBit.Junction.Islands.Sides.Frame.lift])] ++
     [(``Port.Wheel.reach_boundary,rings),
      (``Port.Wheel.five_routes,rings ++ [``Port.Wheel.eleven_supply, ``Port.Wheel.crossing_or_fork,
        ``Port.Wheel.reach_boundary, ``Port.Wheel.separated_neighbours])] ++

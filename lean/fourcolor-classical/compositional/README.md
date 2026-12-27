@@ -4649,6 +4649,85 @@ This rules out universal selection by isolated blank corners.
 The [physical examples](../../../tools/fourcolor/micromath/embedded/README.md#allowing-blank-corners)
 include an 80-vertex instance of this obstruction.
 
+### When blank triangles touch
+
+The 80-vertex example above has a useful feature. Each unmarked
+face belongs to two blank triangles. The two triangles need the
+same name there. The way to arrange that agreement is to read
+the name from **one edge of a smaller graph**.
+
+Start in the facial dual. Choose an independent set A of marks.
+Call the vertices on triangles outside A pins. For each such
+triangle look across its three edges. Require three distinct
+opposite marks, one per edge. A pin collects the marks across
+the two incident sides. Require at most two labels altogether
+at that pin, even when it belongs to several triangles.
+[These pairs are forced](../MettapediaFourColor/LocalPortLabelCorner.lean).
+
+The smaller graph has vertex set A. Put an edge between the
+two labels of each pin. Read their colour difference in the
+two-bit group as the name of the pin. Give every mark zero.
+
+    smaller triangle      pin names
+
+         a                 ab = p(a) + p(b)
+        / \                ac = p(a) + p(c)
+       b---c               ab + ac = p(b) + p(c) ≠ 0
+
+Each name is nonzero. Two pins on the same triangle have
+different names by the third edge. At a contact between pins
+that lie on no common blank triangle, test that the two pairs
+share one label and their other labels form a smaller edge.
+That edge may be supplied by a distant pin.
+
+There are two ways to fill the rest.
+
+* [Rings and paths](../MettapediaFourColor/LocalPortLabelRim.lean).
+  Each remaining vertex outside A borrows a pair from a neighbouring
+  pin. All neighbouring pins must offer the same pair. Adjacent
+  borrowers share exactly one label, and consecutive contacts use
+  different labels at the middle vertex. This bounds the number
+  of such neighbours by two. Each borrower has two available
+  names after excluding zero and the borrowed difference.
+* [Branching regions](../MettapediaFourColor/LocalPortLabelSupply.lean).
+  Use the outside test of the preceding section, allowing three
+  neighbours. In a three-pin obstruction two of the three pin
+  readings must be separated by the third-edge test. The pins
+  themselves can have arbitrarily many neighbours.
+
+Why do the rings close? A failure with two-element lists on a
+graph of maximum degree two requires a critical piece with
+identical lists. This follows by fixing a name across an edge
+where the lists differ, then going around the cycle. With identical
+lists the excluded nonzero difference d is constant. Choose a bit
+in which d is one. Read this bit of the smaller colouring at the
+common label of each consecutive pair. The two ends of each
+borrowed edge have opposite bits, so those readings alternate.
+[No odd cycle can survive](../MettapediaFourColor/LocalPortLabelCycle.lean).
+No orientation or starting point is needed.
+
+[Reconstruction](../MettapediaFourColor/LocalPortLabelCoarse.lean)
+works for every colouring of the smaller graph. Any pin witnesses
+strict decrease in vertex count. The tests can be iterated down
+to a subgraph of a capped antiprism, whose independent fan proof
+supplies a colouring. [Strict gain](../MettapediaFourColor/LocalPortLabelGain.lean)
+for these layers uses no minimality hypothesis. The two changes
+are whole coordinate layers and may involve many components.
+
+There is a separate [minimal-counterexample argument](../MettapediaFourColor/LocalPortLabelNative.lean).
+Contract each pin to either of its labels, simultaneously. The
+fibres are partial stars. Each other endpoint remains across a
+surviving edge. The disk quotient theorem gives a planar smaller
+map with strictly fewer darts as soon as there is a pin. Its
+colouring therefore supplies all required differences together.
+This argument uses minimality once.
+
+The tests can fail. Every pin must have at least two marked
+neighbours. In particular the method still needs a suitable
+choice of A, or a different operation on the remaining maps.
+The [examples and Boolean proofs](../../../tools/fourcolor/micromath/embedded/README.md#reading-pins-from-a-smaller-graph)
+separate recognition on individual inputs from the general lifting law.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

@@ -3314,6 +3314,41 @@ vertices. There the rule tries to mark every face. Marking just
 the twelve odd faces leaves twenty blank corners and degree four
 at each remaining face. This is a failure of the recognition test.
 
+## Reading pins from a smaller graph
+
+Run `phase_label_laws.py` with the four arguments of
+`phase_layer_bend.py`. The five Boolean results distinguish
+two readings by a third side, reverse a side, alternate a
+nonzero coordinate and check both the legal list names and
+their separation. The shared endpoint is essential. Detaching
+it makes the first implication fail on 144 of 1,024 assignments,
+including unused bits. The linked proof used 59,106 instructions,
+560,972 raw bytes, 377,307 Zstandard bytes and a median of 3.99 ms
+over five checks. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-blank-triangles-touch)
+handles the geometry, whole cycles and simultaneous reconstruction.
+
+Run `python3 -B phase_label.py`. The examples subdivide capped
+antiprisms and rotate zero, one or an entire cap of diagonals.
+After discarding the construction labels, try roots at eccentricity
+six. Mark the root and layer six. In layer two select vertices
+with one parent. In layer four select those with two distinct
+selected grandparents. Check the incidence test and recover the
+coarse graph before using a colouring. The distance rule is an
+experimental selector for these inputs.
+
+| Cubic vertices | Faces | Coarse vertices | Pins | Blank triangles | Exposed ring |
+|---:|---:|---:|---:|---:|---:|
+| 80 | 42 | 12 | 30 | 20 | none |
+| 112 | 58 | 16 | 42 | 27 | none |
+| 144 | 74 | 20 | 45 | 27 | 9 |
+
+The middle example has two contacts needing the third-side test
+outside a blank triangle. The last has a pole isolated in the
+coarse graph. The script checks the recovered subgraph, the
+complete smaller colouring and every original edge. These are
+program replays. The general theorems use the incidence hypotheses
+and do not call the selector or the graph matcher.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
