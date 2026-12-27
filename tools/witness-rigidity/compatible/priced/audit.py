@@ -93,6 +93,9 @@ ADDITIONS = {
     "CubicConeAudit.lean": 13,
     "SignProductAudit.lean": 29,
     "SchurCodeAudit.lean": 38,
+    "SchurCutAudit.lean": 60,
+    "SchurSquareAudit.lean": 13,
+    "SchurMDSAudit.lean": 21,
 }
 
 

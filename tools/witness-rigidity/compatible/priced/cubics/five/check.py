@@ -165,6 +165,34 @@ def quadratic():
     print("conic square/cube ranks 5/7, seven sites allow a cubic spike")
 
 
+def distance():
+    def times(a, b):
+        return [[x * y for x, y in zip(u, v, strict=True)] for u in a for v in b]
+
+    def keep(rows, t):
+        return [[row[k] for k in t] for row in rows]
+
+    for h in range(3, 10):
+        t = range(h + 5)
+        p = [[x**k for x in t] for k in range(h)]
+        e = [int(x == 0) for x in t]
+        q = [int(x < 2) for x in t]
+        a = [v.copy() for v in p[:3]]
+        a[2][0] = 1
+        assert all(rank(keep(a, s)) == 3 for s in combinations(t, 3))
+        cube = times(times(a, a), a)
+        assert rank(cube + [e]) == rank(cube)
+        two = p[:-1] + [q]
+        one = p[:-1] + [e]
+        # Check distance at least two by puncturing at every site.
+        assert rank(two) == rank(one) == h
+        assert all(rank(keep(two, [x for x in t if x != i])) == h for i in t)
+        assert rank(keep(one, t[1:])) == h - 1
+        assert rank(times(a, two)) == rank(times(a, p)) == h + 3
+        assert rank(times(a, one)) == rank(times(p[:3], p)) == h + 2
+    print("ranks h=3..9, sharp h+3 for distance two, h+2 for distance one")
+
+
 if __name__ == "__main__":
     fourteen()
     profiles()
@@ -172,3 +200,4 @@ if __name__ == "__main__":
     same_class(3)
     quadratic()
     splitting()
+    distance()
