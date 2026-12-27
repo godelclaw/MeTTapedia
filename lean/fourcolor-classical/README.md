@@ -123,6 +123,9 @@ from branching faces of length seven through fifteen.
 remove the forest condition and the upper bound on the number
 of branches when each centre's companions stay six steps apart.
 With separation five, only exact five-step pairs can cost anything.
+[Only four rim patterns](compositional/README.md#four-possible-positive-rims)
+can contribute to failure with separation five. Six distinct
+centres carrying such patterns would be necessary.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

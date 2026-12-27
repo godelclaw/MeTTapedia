@@ -4428,3 +4428,27 @@ and [rim budget](#five-labels-and-a-rim-budget). The new step
 in Lean supplies their geometric hypotheses by comparing paths
 of lengths four and five. There is no new Micromath certificate
 for that geometric step.
+
+### Four positive rims
+
+Run `python3 -B positive_rims.py MICROMATH CURRICULUM DK OUTPUT`.
+The [four laws](positive_rims.py) use one bit per place on a
+cyclic rim of length seven through ten. No two set bits can
+be two places apart. At seven, adjacent set bits are excluded
+as well. There must be more than d − 6 set bits.
+
+The output predicate for lengths seven to nine recognizes the
+exact [four profiles](../../../../lean/fourcolor-classical/compositional/README.md#four-possible-positive-rims)
+under the dihedral action. Each law rules out satisfying the
+hypotheses and missing the listed profiles. At ten the
+hypotheses are already contradictory. The control dropping
+the heptagon profile fails. Readback tests every law and the
+presence of every claimed orbit on all 1,024 inputs using
+canonical representatives.
+
+Dedukti checked the join. The two checkers accepted the
+identical ordinary proof twice, with 141,170 instructions,
+1,338,052 bytes and 994,967 bytes with Zstandard. The median
+of five checks in the second run was 7.51 ms. This measures
+classification. Lean supplies the geometry and the argument
+for longer rims. Repairing a positive rim is a separate step.

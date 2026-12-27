@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryShort
 import MettapediaFourColor.ShortBoundaryNarrow
 import MettapediaFourColor.ShortBoundaryForest
 import MettapediaFourColor.ShortBoundaryPaired
@@ -4412,6 +4413,76 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing separated source construction {n}"
   logInfo m!"Separated source reconstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Four positive profiles and six actual occurrences"
+    [``Straight.Surround.FanDistance.low,
+     ``Straight.Surround.Outside.via_rim,
+     ``Straight.Surround.forbid_gap,
+     ``Straight.Surround.half_bound,
+     ``Straight.Surround.ten_bound,
+     ``Straight.Surround.isolated_bound,
+     ``Straight.Surround.seven_bound,
+     ``Straight.Surround.fee_bound,
+     ``Straight.Surround.hot_seven,
+     ``Straight.Surround.hot_eight,
+     ``Straight.Surround.hot_nine,
+     ``Straight.Surround.hot_of_positive,
+     ``Straight.Surround.price_and_profile,
+     ``Straight.Surround.FanDistance.of_single,
+     ``Straight.Surround.shortCost_le,
+     ``Straight.Surround.shortCost_small,
+     ``Straight.Surround.six_due,
+     ``Straight.Surround.fee_charge,
+     ``Straight.Surround.due_profile,
+     ``Straight.Surround.short_rule,
+     ``Straight.Sphere.short_profiles,
+     ``Straight.Sphere.short_colour,
+     ``Straight.Sphere.five_short_colour,
+     ``Straight.Sphere.short_gain,
+     ``Straight.Sphere.short_forced,
+     ``Straight.Sphere.six_profiles,
+     ``Straight.Surround.due_map,
+     ``Straight.Surround.short_map,
+     ``FourColor.ShortBoundary.short_original,
+     ``FourColor.ShortBoundary.five_short_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.short_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.short_colour, ``Straight.Surround.short_rule,
+      ``Straight.Surround.price_and_profile, ``Straight.Surround.forbid_gap,
+      ``Straight.Surround.ten_bound, ``Straight.Surround.seven_bound,
+      ``Straight.Surround.distant_price, ``Straight.Surround.two_gap_wide,
+      ``Straight.Surround.apart_no_fan, ``Straight.Surround.ring_branch,
+      ``Straight.Surround.single_total, ``Straight.Surround.behind_fan,
+      ``Straight.Surround.sparse_of_clear, ``Straight.Surround.arc_field,
+      ``Straight.Surround.finish_arc, ``Port.Height.Flood.arc_divides,
+      ``Port.Wheel.Parallel.Fixed.layer_sound, ``Port.Wheel.Parallel.Fixed.prescript_sound,
+      ``Port.Wheel.Parallel.Fixed.four_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing short rim source construction {n}"
+  logInfo m!"Short rim source reconstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

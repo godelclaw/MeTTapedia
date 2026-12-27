@@ -194,6 +194,9 @@ now supplies the inputs to the matching problem.
 * [When branches cost nothing](#when-branches-cost-nothing)
   permits arbitrarily many branches and drops the forest
   condition when the companions are sufficiently far apart.
+* [Four possible positive rims](#four-possible-positive-rims)
+  reduces the cost to three face lengths and forces six
+  actual occurrences if improvement fails under separation five.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8536,6 +8539,81 @@ Either some companions of a common centre are within four
 steps of one another, or the remaining cost is at least twelve.
 Both alternatives leave the existence of an exchange open.
 The argument reuses the earlier computer-assisted wheel steps.
+
+### Four possible positive rims
+
+Suppose distinct companions of a common centre are at least
+five steps apart. We can [sharpen the original graph bound](../MettapediaFourColor/ShortBoundaryShort.lean).
+Only centres with a pair at distance exactly five need to be
+charged. For each such centre of degree d, let m count its
+degree-five neighbours.
+
+    d           7      8      9      all other degrees
+    limit       1      2      1              0
+
+Count the smaller of this limit and max(0, m + 6 − d).
+A sum below twelve suffices. For example, five or fewer such
+centres in the three sizes always work. The charge is an
+upper bound, even if a pentagon is shared.
+
+#### One hexagon is impossible
+
+Suppose there is no colouring. The previous proof already
+handles centres without a pair at distance five. At a remaining
+centre V, none of its neighbours is large. Otherwise this
+one-step companion and any other companion would be within
+four steps of each other. As before, three consecutive
+pentagons are impossible.
+
+Consider consecutive neighbours P, Y, Q of V with P and Q
+pentagons. So Y is a hexagon. In the cyclic list around Y write
+
+    V    P    A    C    B    Q
+
+A and B each either are large or touch a large face. Both
+choices differ from V and are companions of V. The two
+choices are within four steps via Y, so they coincide at W.
+W cannot equal A or B since the two are distinct and
+nonadjacent. The square Y–A–W–B forces Y to touch W.
+Thus W occupies site C and misses Q.
+
+Now use the [propagation across an edge](../MettapediaFourColor/StraightPoleAcross.lean).
+W is the common choice across both outer sites of Q, since
+those sites are adjacent. If Q misses W, Y must miss W as well.
+This gives the [contradiction](../MettapediaFourColor/StraightPoleNoGap.lean).
+
+#### Counting and recognizing the rims
+
+Mark the pentagons. No two marks are two places apart. Shifting
+the marks by two gives a disjoint set, so at most half the
+positions are marked. At length ten this shift has two orbits
+of length five, each with at most two marks. At length seven
+the previous wheel repair also excludes adjacent marks, so
+each triple contains at most one. These [bounds](../MettapediaFourColor/StraightPoleHalf.lean)
+give the table.
+
+Only four positive patterns remain up to rotation and reflection.
+
+    degree    cyclic degrees     upper charge
+       7        5665666               1
+       8        55665666              1
+       8        55665566              2
+       9        556655666             1
+
+At seven, two marks have to be three steps apart in one
+direction. At eight or nine there must be adjacent marks, since
+otherwise the triple bound would give at most two or three,
+respectively. Put this pair at positions 0 and 1. At eight only
+4 and 5 are still available. At nine two more marks must lie in
+4, 5, 6 and the outside two cannot both be taken.
+
+Lean [recognizes these patterns](../MettapediaFourColor/StraightPoleProfiles.lean)
+on the actual cyclic lists. In the residual problem a failure
+under the stated separation [requires six distinct centres](../MettapediaFourColor/StraightPoleShortGain.lean)
+with such lists. This conclusion allows overlap between rims.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#four-positive-rims)
+checks the finite pattern classification separately. Neither
+the classification nor the count supplies the missing repairs.
 
 ### When can all the useful choices coexist?
 
