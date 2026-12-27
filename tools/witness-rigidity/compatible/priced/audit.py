@@ -81,6 +81,10 @@ ADDITIONS = {
     "NearlyFullAudit.lean": 26,
     "TaggedWitnessAudit.lean": 48,
     "TaggedChainAudit.lean": 13,
+    "MarkedListsAudit.lean": 41,
+    "TableRestrictionAudit.lean": 17,
+    "MarkedTableAudit.lean": 41,
+    "MarkedWidthAudit.lean": 38,
 }
 
 

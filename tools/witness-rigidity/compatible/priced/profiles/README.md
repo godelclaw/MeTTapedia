@@ -95,6 +95,8 @@ For all large sizes, take tagged copies and pad with fewer than one block of iso
 
 With $N$ right vertices before padding, the [forest theorem](forests) characterizes when binary rank and ordered representative width attain $2^N$. This happens exactly for forests. The [list recovery theorem](recovery) shows that the distinct row count reaches $3^N$ exactly for bipartite pseudoforests. This restriction [costs an exponential factor in the attainable ratio](gap) even compared with a single sequence on which the distinct row count has maximal exponential growth. For a connected right graph, even constant prices give at least two thirds of the number of proper right words.
 
+[Arbitrary positive leaf multiplicities](marks) give a more general threshold. A right vertex with two or more leaves is marked. For $k$ marks the full row count $3^N 2^k$ requires a bipartite pseudoforest with every marked component a tree containing exactly one mark. Full binary rank $3^k2^{N-k}$ further excludes unmarked cycles. Every component with a mark allows full isolation of its proper colourings, even in the presence of cycles.
+
 ## What this measures
 
 The logarithm of $D$ measures the message needed to identify a nonempty residual language exactly in this order. The logarithm of rank measures the dimension cost of a linear representation on a logarithmic scale. A linear combination can represent many distinct residuals. Converting a count of residuals directly into the same lower bound on linear width can lose an exponential factor. Even here the argument gives no unrestricted circuit lower bound or separation of P and NP.
