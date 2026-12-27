@@ -6628,6 +6628,65 @@ The [remaining gain problem](../MettapediaFourColor/LocalPortFloodRayGain.lean)
 retains both conclusions. It still allows isolated pentagons
 and clusters of large faces.
 
+### Two neighbouring wheels at a distant pentagon
+
+Suppose large faces are at least six dual steps apart. A pentagon
+P with **no large face within three steps** now gives a complete
+colouring. In particular this covers a sole large face four steps
+away. The argument compares the reasons two different repairs
+would fail. It needs a successful colouring from just one of them.
+
+If two pentagons touch, the preceding argument applies. If P
+shares two neighbours with another pentagon, use the earlier
+fifth-seam repair. Otherwise take two consecutive hexagons X
+and Y around P. Across their common edge, opposite P, is another
+hexagon A. Indeed, a pentagon there would share X and Y with P.
+
+1. Around X start the link at P. Only the opposite petal could
+   also be pentagonal, giving 566666 or 566566. On either rim
+   failure requires two **nonadjacent** sites touching large
+   faces. For if all such sites touch one another, at most two
+   consecutive ones are available. The two blocked ends must
+   then use the two unmarked flanks, since an anchor and the
+   opposite flank cannot touch. Reflecting the anchors moves
+   the gap away from those sites. [One orientation works](../MettapediaFourColor/LocalPortFloodCliqueWheel.lean).
+2. Call a face lit if it touches a large face. Mark each face
+   that touches a lit face. The two nonadjacent lit sites S,T
+   have to reach two distinct, nonadjacent marked petals of X.
+   Otherwise the large faces are joined in at most five steps.
+   If they are the same face V, a meeting gives a square with
+   no chord. Adjacency gives a five-cycle through V. A chord
+   would give a shorter connection or make S and T adjacent.
+   The [required pentagonal centre](../MettapediaFourColor/LocalPortFloodShortReturn.lean)
+   would touch V, contrary to its hexagonal belt.
+3. P and its neighbours are too far away to be marked. Of
+   the six positions around X only 2,3,4 remain. Hence the
+   marked petals include 2 and 4. Position 3 must be unmarked.
+   Indeed, any lit site there must equal or touch each of S,T
+   by the preceding separation argument. Equality is impossible.
+   The two squares then make it touch both 2 and 4. Since those
+   are nonadjacent, it must touch X, too close to P.
+4. In the link of X, A is one of 2 and 4. The same holds for
+   Y. Thus A is marked, and the two middle positions from X
+   and Y are unmarked. Look around A, starting with X,Y.
+   A lit neighbour of A cannot equal or touch either X or Y.
+   Its only places are 3 and 4, touching position 2 or 5
+   respectively. Those are exactly the two middle positions
+   just proved unmarked. [This is impossible](../MettapediaFourColor/LocalPortFloodIndependentOpening.lean).
+
+```text
+around X       P  Y  A  middle  other seam  neighbour of P
+around A       X  Y  middle of Y  ?  ?  middle of X
+```
+
+[Micromath checks the two six-position calculations](../../../tools/fourcolor/micromath/embedded/README.md#two-wheels-at-a-shared-hexagon).
+Lean establishes their geometric hypotheses and reconstructs
+the winning colouring. More locally, in the [remaining gain problem](../MettapediaFourColor/LocalPortFloodFourthGain.lean)
+every pentagon either has a large face within three steps or
+has one within four which has a second large face within five
+steps of itself. Nearby pairs of large faces can still obstruct
+the argument.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

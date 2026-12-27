@@ -3986,3 +3986,21 @@ directions and a single uncovered pentagonal neighbour.
 The two implications took 20,850 instructions, 196,573 bytes
 or 130,664 bytes with Zstandard. Both checkers accepted the
 combined proof. Median replay over five runs took 1.74 ms.
+
+## Two wheels at a shared hexagon
+
+Run `phase_two_wheel_laws.py` with the four usual arguments.
+The first implication places two nonadjacent directions in the
+three available places of a six-cycle. Both extremes must occur.
+The second reads around the shared hexagon, putting the two
+wheel centres at 0 and 1. A contact missing both centres and
+their neighbours forces a marked middle position of at least
+one wheel, in either orientation.
+
+On a seven-cycle position 4 would miss both middle positions.
+Both orientations fail this negative control. This is a local
+statement about positions. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodSplitSeam.lean)
+shows why the actual link has six places. The combined proof
+passed both checkers with 8,338 instructions, 77,237 bytes or
+43,646 bytes with Zstandard. Median replay over five runs took
+1.10 ms.

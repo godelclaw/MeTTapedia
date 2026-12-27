@@ -79,6 +79,7 @@ import MettapediaFourColor.LocalPortFloodTiedGain
 import MettapediaFourColor.LocalPortFloodJoinedGain
 import MettapediaFourColor.LocalPortFloodBeltGain
 import MettapediaFourColor.LocalPortFloodRayGain
+import MettapediaFourColor.LocalPortFloodFourthGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3286,6 +3287,37 @@ run_cmd do
      ``Port.Height.Flood.rays_crowns,
      ``Port.Height.Flood.rays_remaining_iff,
      ``Port.Height.Flood.onePair_of_rays]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Two consecutive openings near distant pentagons"
+    [``Port.Height.Flood.BlockedEnds.gap,
+     ``Port.Height.Flood.HotClique.choose,
+     ``Port.Height.Flood.hot_clique,
+     ``Port.Height.Flood.clique_wheel,
+     ``Port.Height.Flood.clique_colour,
+     ``Port.Height.Flood.clique_isolated,
+     ``Port.Height.Flood.no_short_return,
+     ``Port.Height.Flood.SmallBall.unlit,
+     ``Port.Height.Flood.detached,
+     ``Port.Height.Flood.Detached.middle,
+     ``Port.Height.Flood.SmallBall.not_second,
+     ``Port.Height.Flood.hex_link,
+     ``Port.Height.Flood.split_directions,
+     ``Port.Height.Flood.split_seam,
+     ``Port.Height.Flood.around_seam,
+     ``Port.Height.Flood.independent_opening,
+     ``Port.Height.Flood.detached_colour,
+     ``Port.Height.Flood.fourth_fork,
+     ``Port.Height.Flood.separated_distant,
+     ``Port.Height.Flood.fourth_crowns,
+     ``Port.Height.Flood.fourth_remaining_iff,
+     ``Port.Height.Flood.onePair_of_fourth]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
