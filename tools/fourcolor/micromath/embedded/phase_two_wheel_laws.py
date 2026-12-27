@@ -1,4 +1,4 @@
-"""Two local steps in comparing consecutive wheels at a pentagon."""
+"""Compare consecutive wheels at a pentagon and find their openings."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -20,7 +20,15 @@ class TwoWheels(Law):
         def all_of(*args):
             return -self.any([-k for k in args])
 
-        if name == "directions":
+        if name == "openings":
+            # A marked position has a path of two edges to a large face.
+            several = self.any([self.both(site[i], site[j])
+                                for i in range(5) for j in range(i)])
+            windows = [self.any([site[(i + j) % 5] for j in (-1, 0, 1, 2)])
+                       for i in range(5)]
+            given, bad = -several, all_of(*windows)
+            self.broken = terms.neg(terms.conjoin([self.sym(bad), self.sym(site[0])]))
+        elif name == "directions":
             # The centre lies at position 0. No selected neighbour
             # can equal it or be adjacent to it.
             separated = self.any([self.both(site[i], site[(i + j) % 6])
@@ -36,7 +44,7 @@ class TwoWheels(Law):
                 return all_of(self.any(site[:n]), -site[0], -site[1], -site[2], -site[n - 1],
                               self.any([-site[3], right]), self.any([-site[n - 2], left]))
 
-            given, bad = test(6), all_of(-x, -y)
+            given, bad = test(5 if name == "short" else 6), all_of(-x, -y)
             self.broken = terms.neg(terms.conjoin([self.sym(test(7)), self.sym(bad)]))
         self.fields = list(map(self.sym, (given, bad)))
         self.finish([given, bad])
@@ -44,7 +52,7 @@ class TwoWheels(Law):
 
 def readback(raw, cases):
     read, neg, parts, full = decode(raw, cases)
-    require(tuple(case.n for case in cases) == ("directions", "seam"), "case order")
+    require(tuple(case.n for case in cases) in (("directions", "seam"), ("openings", "short")), "case order")
     for case in cases:
         require(parts(neg(case.goal)) == tuple(case.fields), "statement shape")
         fields = list(map(read, case.fields))
@@ -62,7 +70,16 @@ def readback(raw, cases):
                 return all(flags[j] or not (targets & {(i - 1) % n, (i + 1) % n})
                            for j, i in enumerate((n - 1, 2)))
 
-            if case.n == "directions":
+            if case.n == "openings":
+                lit = sel & set(range(5))
+                given = len(lit) < 2
+                clear = {i for i in range(5) if all((i - j) % 5 in (2, 3) for j in lit)}
+                bad = all((i + 1) % 5 not in clear for i in clear)
+                if bad and 0 in lit:
+                    broken |= 1 << word
+            elif case.n == "short":
+                given, bad = valid(5), not any(flags)
+            elif case.n == "directions":
                 moving = sel - {6}
                 given = moving <= {2, 3, 4} and any(abs(i - j) >= 2 for i in moving for j in moving)
                 bad = not {2, 4} <= moving
@@ -74,16 +91,20 @@ def readback(raw, cases):
             require(tuple((r >> word) & 1 for r in fields) == (given, bad), case.n)
             count += given
         require(count > 0 and read(case.goal) == full, "law")
+        if case.n == "openings":
+            require(read(case.broken) ^ full == broken and broken.bit_count() == 480,
+                    "the presence of one marked direction permits additional marks")
         if case.n == "seam":
             require(read(case.broken) ^ full == broken and broken.bit_count() == 2,
                     "both orientations fail with a seventh position")
         print(case.n, count, "applicable assignments")
 
 
-def main(um, bridge, dk, folder):
+def main(um, bridge, dk, folder, openings=False):
+    names = ("openings", "short") if openings else ("directions", "seam")
     prove_laws(um, bridge, dk, folder, 4,
-               lambda t: [TwoWheels(t, name) for name in ("directions", "seam")],
-               readback, lambda cs: cs[1].broken)
+               lambda t: [TwoWheels(t, name) for name in names],
+               readback, lambda cs: cs[0 if openings else 1].broken)
     measure(um, folder)
 
 
@@ -91,5 +112,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("micromath", "curriculum", "dk", "output"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
+    parser.add_argument("--openings", action="store_true")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.openings)

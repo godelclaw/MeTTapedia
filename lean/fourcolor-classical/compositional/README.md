@@ -6744,6 +6744,45 @@ fields hold and there is no second large face within five steps
 of V. The count that supplies the geometry uses the single large
 face assumption.
 
+
+### Counting directions around several large faces
+
+Assume distinct large faces have dual distance at least six.
+Write h for their number and f for the number of pentagons
+whose distance from every large face exceeds two. The [direction
+bound](../MettapediaFourColor/LocalPortFloodDistantLimit.lean)
+gives a complete Tait colouring whenever
+
+```text
+                  f + 12 > 6h.
+```
+
+For example, with two such large faces a single distant
+pentagon suffices. No bounds on the two perimeters are needed.
+
+Suppose the map has no colouring. The two-wheel argument now
+works when **at most one** of a pentagon's neighbours is two
+steps from a large face. Put that neighbour at 0, or pick any
+origin if there is none. Positions 2 and 3 have clear flanks.
+The common seam opposite the pentagon can itself be pentagonal.
+In a five-cycle its only remaining position touches both of
+the flanks. In a six-cycle either remaining position touches
+one of them. In either case the obstruction on both wheels would
+put a large face too close to a clear flank.
+
+Thus every distant pentagon needs two different straight
+approaches. They start at distinct directed edges leaving large
+faces, since two opposite moves along hexagonal links are
+determined by the first edge. Each remaining pentagon needs
+one place at a seam, as in the one-face argument. A place cannot
+be claimed twice. Two straight claims or two seam claims identify
+the same pentagon, and a mixed claim permits the axial repair.
+
+Let p count all pentagons and d sum the perimeters of the large
+faces. We just proved p + f ≤ d. [Euler's identity](../MettapediaFourColor/LocalPortFloodDirectionBalance.lean)
+gives p + 6h = d + 12. Subtraction gives the stated threshold.
+The argument applies the earlier finite exchange checks. It adds
+no new colouring tables.
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

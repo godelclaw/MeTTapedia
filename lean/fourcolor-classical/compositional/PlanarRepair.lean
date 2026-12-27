@@ -81,6 +81,7 @@ import MettapediaFourColor.LocalPortFloodBeltGain
 import MettapediaFourColor.LocalPortFloodRayGain
 import MettapediaFourColor.LocalPortFloodFourthGain
 import MettapediaFourColor.LocalPortFloodTwoLargeGain
+import MettapediaFourColor.LocalPortFloodDistantLimit
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3365,6 +3366,52 @@ run_cmd do
      ``Port.Height.Flood.at_most_one_large,
      ``Port.Height.Flood.two_large_iff,
      ``Port.Height.Flood.onePair_of_two_large]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Two clear neighbours and global direction count"
+    [``Port.Height.Flood.SmallBall.dark,
+     ``Port.Height.Flood.SeparateSteps.middle,
+     ``Port.Height.Flood.Detached.window,
+     ``Port.Height.Flood.Window.split,
+     ``Port.Height.Flood.Window.seam,
+     ``Port.Height.Flood.HotClique.alternate,
+     ``Port.Height.Flood.usable565656,
+     ``Port.Height.Flood.usable565666,
+     ``Port.Height.Flood.usable566656,
+     ``Port.Height.Flood.two565656,
+     ``Port.Height.Flood.two565666,
+     ``Port.Height.Flood.two566656,
+     ``Port.Height.Flood.two566566,
+     ``Port.Height.Flood.two566666,
+     ``Port.Height.Flood.plays_for,
+     ``Port.Height.Flood.choose_wheel,
+     ``Port.Height.Flood.open_neighbour,
+     ``Port.Height.Flood.separate_steps,
+     ``Port.Height.Flood.ClearAt.window,
+     ``Port.Height.Flood.pentagon_link,
+     ``Port.Height.Flood.around_short_seam,
+     ``Port.Height.Flood.window_opening,
+     ``Port.Height.Flood.OneSpoke.openings,
+     ``Port.Height.Flood.OneSpoke.free,
+     ``Port.Height.Flood.one_spoke_colour,
+     ``Port.Height.Flood.separated_belts,
+     ``Port.Height.Flood.separated_one_spoke,
+     ``Port.Height.Flood.mem_directions,
+     ``Port.Height.Flood.straight_of_light,
+     ``Port.Height.Flood.two_directions,
+     ``Port.Height.Flood.seat_or_clear,
+     ``Port.Height.Flood.unique_approach,
+     ``Port.Height.Flood.pressure,
+     ``Port.Height.Flood.direction_balance,
+     ``Port.Height.Flood.distant_limit,
+     ``Port.Height.Flood.separated_many_distant,
+     ``Port.Height.Flood.two_large_distant]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

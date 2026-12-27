@@ -25,12 +25,12 @@ variable [Finite W] [H.LocallyFinite] {R : Data H}
   (geo : WheelGeometricDomain.Data R) {p x y s t v w a b m : W}
 
 include geo in
-theorem split_seam (f : Detached H p) (low : SmallBall H 3 p) (iso : Isolated H p)
+theorem Window.seam (f : Window H p x) (iso : Isolated H p)
     (px : H.Adj p x) (py : H.Adj p y) (xy : H.Adj x y)
     (xa : H.Adj x a) (ya : H.Adj y a) (other : a ≠ p) (spread : SpreadSites H x) :
     SecondLight H a ∧ ∀ m, H.Adj x m → H.Adj a m → m ≠ y → ¬SecondLight H m := by
   obtain ⟨z,order⟩ := hex_link geo (iso.2 _ px) px
-  obtain ⟨l,c,r⟩ := split_directions geo f low px spread order
+  obtain ⟨l,c,r⟩ := Window.split geo f spread order
   obtain ⟨first,inj,_,list,adj⟩ := order
   obtain ⟨i,rfl⟩ := list _ xy
   obtain ⟨j,rfl⟩ := list _ xa
@@ -48,6 +48,13 @@ theorem split_seam (f : Detached H p) (low : SmallBall H 3 p) (iso : Isolated H 
   obtain ⟨k,rfl⟩ := list _ u
   rw [only k ((adj _ _).mp h) (fun d => o (congrArg z d))]
   exact c
+
+include geo in
+theorem split_seam (f : Detached H p) (low : SmallBall H 3 p) (iso : Isolated H p)
+    (px : H.Adj p x) (py : H.Adj p y) (xy : H.Adj x y)
+    (xa : H.Adj x a) (ya : H.Adj y a) (other : a ≠ p) (spread : SpreadSites H x) :
+    SecondLight H a ∧ ∀ m, H.Adj x m → H.Adj a m → m ≠ y → ¬SecondLight H m :=
+  Window.seam geo (Detached.window f low px) iso px py xy xa ya other spread
 
 include geo in
 theorem around_seam (size : H.degree a = 6) (xa : H.Adj x a) (ya : H.Adj y a)

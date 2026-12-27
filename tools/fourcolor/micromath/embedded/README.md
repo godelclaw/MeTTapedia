@@ -4021,3 +4021,20 @@ Both checkers accepted the combined proof of 58,864 instructions,
 over five runs took 3.63 ms. These are entry tests. [Lean checks
 the actual exchange strategies](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodAxialStrategy.lean)
 and supplies the geometry.
+
+## Openings at a pentagon
+
+Add `--openings` to the two-wheel command to check the choice
+of a pair of neighbouring wheel centres and the shorter seam.
+One mark or fewer leaves two consecutive centres with both
+flanks clear. On a five-cycle the only site missing both
+centres and their other neighbours meets both flanks.
+
+The challenge builder checks both statements on all 1,024
+inputs, including unused bits and the two orientations.
+Replacing the upper bound by a mark at position 0 allows
+additional marks and fails on 480 assignments. Both checkers
+accepted the positive proof with 14,342 instructions, 134,681
+bytes or 90,982 bytes with Zstandard. Median replay over five
+runs took 1.4 ms. Lean supplies the embedded links and the
+global count.
