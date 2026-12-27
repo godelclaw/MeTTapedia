@@ -2,6 +2,8 @@
 
 A prefix can be summarized by the set of suffixes it accepts. How much more information does it take to name that set than to communicate through a linear space? For the compatibility matrix of proper three-colourings, the numbers of states can differ by an exponential factor.
 
+The [weighted construction](lifts) raises the achievable base to every $1\le c<(3/2)^{57/92}$, including $1.28558$. The fully subdivided construction below gives a shorter proof of a first separation.
+
 **Theorem.** Write $D$ for the number of distinct nonzero rows and $r_K$ for rank over a field $K$. For every $1\le c < (3/2)^{3/5}$ and all sufficiently large $n$, there exists a simple graph with a cut of sizes $\lfloor n/2\rfloor,\lceil n/2\rceil$ such that, simultaneously over every field,
 
 $$

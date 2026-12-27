@@ -179,13 +179,16 @@ def main():
     print("two marked spokes", *check_stars())
     print("cube insertions and partition count", *check_marks())
     print("finite rate", finite_rate())
-    for n, extra in [(1, []), (3, []), (10, [(0, 4), (2, 7), (5, 9)])]:
+    chords = [(0, 4), (2, 7), (5, 9)]
+    for n, extra in [(1, []), (3, []), (10, chords), (12, chords + [(8, 11)])]:
         edges = ([(i, (i + 1) % n) for i in range(n)] if n > 1 else []) + extra
         d, y, r, f = compare_rows(n, edges)
         assert direct(n, edges) == d
         print("right vertices, rows, columns, binary rank, full", n, d, y, r, f)
+        if n == 12:
+            assert (d, y, r, f) == (235467, 852, 852, 49254)
         if n == 10:
-            assert (d, y) == (31704, 300)
+            assert (d, y, r, f) == (31704, 300, 300, 8070)
             assert d**3 > 2 ** (2 * n) * y**3
         if n == 1:
             assert (d, y, r) == (3, 3, 2)

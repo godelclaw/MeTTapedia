@@ -68,6 +68,8 @@ ADDITIONS = {
     "ArrayWidthAudit.lean": 18,
     "ColourBiasAudit.lean": 37,
     "TreeBiasAudit.lean": 28,
+    "BranchCountAudit.lean": 30,
+    "ProfileLiftAudit.lean": 34,
 }
 
 
