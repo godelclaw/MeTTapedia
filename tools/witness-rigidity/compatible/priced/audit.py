@@ -79,6 +79,8 @@ ADDITIONS = {
     "ListBranchAudit.lean": 20,
     "CycleVolumeAudit.lean": 27,
     "NearlyFullAudit.lean": 26,
+    "TaggedWitnessAudit.lean": 48,
+    "TaggedChainAudit.lean": 13,
 }
 
 
