@@ -156,3 +156,47 @@ Take two equally likely public labels with a fair hidden bit in each. Require eq
 Run `python3 -B resample.py` here for the finite controls. Of 4,096 tests with independent restoration, 966 are robust and 170 of these use a nonempty opposite window with constant conditional frequency despite failure of left centering. The readable proper case checks 8,192 combinations with correlated hidden draws. The two extreme public couplings suffice by linearity. These are controls of the gauge clauses. They make no rigidity assumption about messages.
 
 The update builds with `lake build Mettapedia.Computability.PNP.PNPv13JointLifted`. The bridge and combined audit commands above include these results.
+
+## The concrete D.48 problem has an exact support criterion
+
+The [D.48 record](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13FaithfulM4Spec.lean) asks for legality in its buffer clause. Its unsupported-gauge clause ranges over **every** pair of prefixes. In the [concrete scaffold](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/V13FaithfulM4ConcreteObject.lean) the recorded observations and the charged support are separate fields. They are reconciled on legal prefixes.
+
+**The original concrete scaffold admits no D.48 record.** This already fails at each size and every coordinate, independently of the leakage bound and Definition 7.4. A prefix can read a raw gauge bit yet report empty support. It is consistent with a positive-mass world in the left phase. Couple that world with any right world to which it sends positive mass. Use the actual public labels and the blank right prefix. The paired event is live. The left bit has a specified value with conditional probability one, while D.48 demands one half. See [the general revelation lemma](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointReveal.lean) and [the concrete obstruction](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointNecessity.lean).
+
+### Exactly how much needs to change?
+
+Keep the scaffold, replace its support function by $s$ and charge its cardinality. Assume the blank prefix has empty support. The following are equivalent.
+
+1. Some D.48 record exists.
+2. Every $s(u)$ contains every raw gauge location read in $u$.
+3. D.48 is attainable with zero leakage and Definition 7.4 coherence.
+
+The [least extensive correction](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointExact.lean) preserving all legal prefixes takes the union of the **reported** support and the **raw gauge observations**. Both the support and its charged size stay unchanged on legal prefixes. The original source definitions remain available. This theorem concerns a parameterized variant of the ensemble. It does not impose a new legality premise on D.48.
+
+For sufficiency, sample the left phase, flip the target message bit and translate the gauge vector by any prescribed binary vector $δ$. Keep the neutral token, quotient and buffer fixed. This involution exchanges the two uniform phase laws. All neutral primitive readings and safe buffer outputs agree pointwise. On a paired prefix event, any simultaneous translation supported outside both charged sets preserves the event, even for an inconsistent support annotation that overcharges. It permutes all assignments of the free bits transitively. The proof uses the existing [invariant-event lemma](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/V13FaithfulM4AdaptiveGaugeProduct.lean) on the source event of the [graph coupling](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointGraph.lean). See [the joint orbit argument](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointOrbits.lean).
+
+The correction leaves the two distinct lock completions for the same public input intact. [still_not_rigid](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointSupport.lean) transfers the D.8 obstruction for every support choice. The [joint D.31 and Definition 7.4 obstruction](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13NeutralSyntaxCouplingObstruction.lean) remains in the audit. No conclusion about unrestricted computation follows from these conditional laws.
+
+### All possible hidden correlations on a live window
+
+The following implication applies to arbitrary ensembles. Assume a prefix can be extended by a requested unread bit value while adding at most that location to the support. The extension must have exactly the corresponding consistency event. The corrected scaffold satisfies this [closure property](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointClosure.lean).
+
+For an unsupported set $J$, reveal all its coordinates except one on each side by extending both prefixes. Apply just the singleton fairness test in each such window. The [binary table theorem](../cube) now implies the exact joint law. For $X,Y$ the two vectors on $J$, any window $C$ and assignments $a,b$,
+
+$$
+P(C,X=a,Y=b)=2^{-|J|}P(C,X⊕Y=a⊕b).
+$$
+
+Thus the two product marginals required in D.48 follow entirely from singleton tests, **provided the tests range over the extended prefixes**. The formula describes a potentially arbitrary distribution of disagreements within a window. Different windows must still come from the same coupling. [single_iff and Valid.pair_law](../../../../../../lean/mettapedia/Mettapedia/Computability/PNP/PNPv13JointConditional.lean) include zero-mass windows without dividing by zero. The stated closure condition and the singletons are both used. Separate fair bits at the initial prefix alone allow the two-bit vector supported on $00,11$.
+
+### Checks
+
+Run `python3 -B support.py` here. For one through four bits it enumerates all raw observation patterns, support annotations and paired raw windows with every fixed disagreement. At four bits 1,040 of 1,296 annotations fail, and the 38,416 live windows give 104,976 block assignments per side. A separate one-bit enumeration checks the full worlds with both translations and all 5,832 pairs of prefixed public events including the quotient, buffer and target phases. There are 196 live tests with an unread bit. These counts are independent of Lean.
+
+From the Lean project directory run
+
+```sh
+lake build Mettapedia.Computability.PNP.PNPv13JointClosure
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/agreement/coupling/replay_neutral.py
+lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
+```

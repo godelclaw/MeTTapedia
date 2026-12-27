@@ -1,4 +1,4 @@
-import Mettapedia.Computability.PNP.PNPv13JointLifted
+import Mettapedia.Computability.PNP.PNPv13JointClosure
 
 #print axioms Mettapedia.Computability.PNP.V13Joint.guarded_iff
 #print axioms Mettapedia.Computability.PNP.V13Joint.unconditional_iff
@@ -102,3 +102,64 @@ import Mettapedia.Computability.PNP.PNPv13JointLifted
 #print axioms Mettapedia.Computability.PNP.V13Joint.View.sorted
 #print axioms Mettapedia.Computability.PNP.V13Joint.by_observation
 #print axioms Mettapedia.Computability.PNP.V13Joint.observed_record
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.Valid.revealed
+
+#print axioms Mettapedia.Computability.PNP.V13Support.covers_closed
+#print axioms Mettapedia.Computability.PNP.V13Support.closed_le
+#print axioms Mettapedia.Computability.PNP.V13Support.legal
+#print axioms Mettapedia.Computability.PNP.V13Support.blank_legal
+#print axioms Mettapedia.Computability.PNP.V13Support.model_reported
+#print axioms Mettapedia.Computability.PNP.V13Support.still_not_rigid
+
+#print axioms Mettapedia.Computability.PNP.V13Support.consistent
+#print axioms Mettapedia.Computability.PNP.V13Support.necessary
+#print axioms Mettapedia.Computability.PNP.V13Support.uncovered
+#print axioms Mettapedia.Computability.PNP.V13Support.original
+#print axioms Mettapedia.Computability.PNP.V13Support.no_original_record
+
+#print axioms Mettapedia.Computability.PNP.V13Support.symmetry
+#print axioms Mettapedia.Computability.PNP.V13Support.graph
+#print axioms Mettapedia.Computability.PNP.V13Support.aligned.prob
+#print axioms Mettapedia.Computability.PNP.V13Support.aligned.avoids
+#print axioms Mettapedia.Computability.PNP.V13Support.aligned.condition
+#print axioms Mettapedia.Computability.PNP.V13Support.aligned.zero
+
+#print axioms Mettapedia.Computability.PNP.V13Support.involution
+#print axioms Mettapedia.Computability.PNP.V13Support.available
+#print axioms Mettapedia.Computability.PNP.V13Support.matched
+
+#print axioms Mettapedia.Computability.PNP.V13Support.commute
+#print axioms Mettapedia.Computability.PNP.V13Support.free
+#print axioms Mettapedia.Computability.PNP.V13Support.invariant
+#print axioms Mettapedia.Computability.PNP.V13Support.translate
+
+#print axioms Mettapedia.Computability.PNP.V13Support.orbit_law
+#print axioms Mettapedia.Computability.PNP.V13Support.sufficient
+
+#print axioms Mettapedia.Computability.PNP.V13Support.exact_at
+#print axioms Mettapedia.Computability.PNP.V13Support.build
+#print axioms Mettapedia.Computability.PNP.V13Support.forced
+#print axioms Mettapedia.Computability.PNP.V13Support.exact_record
+#print axioms Mettapedia.Computability.PNP.V13Support.exact_strong
+#print axioms Mettapedia.Computability.PNP.V13Support.least
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.ReadsBits.many
+#print axioms Mettapedia.Computability.PNP.V13Joint.ReadsBits.except
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.Valid.gauges
+#print axioms Mettapedia.Computability.PNP.V13Joint.Single.test
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.one_fair
+#print axioms Mettapedia.Computability.PNP.V13Joint.GaugeTests.single
+
+#print axioms Mettapedia.Computability.PNP.V13Joint.values_iff
+#print axioms Mettapedia.Computability.PNP.V13Joint.block_price
+#print axioms Mettapedia.Computability.PNP.V13Joint.Single.all
+#print axioms Mettapedia.Computability.PNP.V13Joint.single_iff
+#print axioms Mettapedia.Computability.PNP.V13Joint.Valid.pair_law
+
+#print axioms Mettapedia.Computability.PNP.V13Support.note_rule
+#print axioms Mettapedia.Computability.PNP.V13Support.note_support
+#print axioms Mettapedia.Computability.PNP.V13Support.reads
+#print axioms Mettapedia.Computability.PNP.V13Support.single_tests
