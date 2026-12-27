@@ -15,12 +15,12 @@ namespace Mettapedia.Combinatorics.WitnessRigidity.PrimitiveRows
 open Finset Matrix MvPolynomial
 open scoped Classical
 
-variable {r : ℕ} {σ K R S : Type*}
+variable {I R : Type*}
 
-variable [CommRing R] [IsDomain R] {p q : Row r R}
+variable [CommRing R] [IsDomain R] {p q : I → R}
 
 /-- No choice of normalization is needed in the statement. -/
-def Content (p : Row r R) (g : R) :=
+def Content (p : I → R) (g : R) :=
   (∀ i, g ∣ p i) ∧ ∀ d, (∀ i, d ∣ p i) → d ∣ g
 
 theorem Content.quotient {g : R} (h : Content p g) (nonzero : ∃ i, p i ≠ 0)
@@ -40,10 +40,10 @@ theorem Content.reduced {g : R} (h : Content p g) (nonzero : ∃ i, p i ≠ 0) :
   choose q eq using h.1
   exact ⟨q,eq,h.quotient nonzero eq⟩
 
-variable [UniqueFactorizationMonoid R]
+variable [Fintype I] [UniqueFactorizationMonoid R]
 
 omit [IsDomain R] in
-theorem exists_content (p : Row r R) : ∃ g, Content p g := by
+theorem exists_content (p : I → R) : ∃ g, Content p g := by
   let _ : StrongNormalizationMonoid R := UniqueFactorizationMonoid.strongNormalizationMonoid
   let _ := UniqueFactorizationMonoid.toNormalizedGCDMonoid R
   exact ⟨univ.gcd p,fun i => gcd_dvd (mem_univ i),fun _ h => dvd_gcd (fun i _ => h i)⟩

@@ -63,9 +63,9 @@ theorem Saturated.expansion (sat : Saturated A s B) (big : Full A) (h : Reductio
   rw [← sum_subtype s (fun _ => Iff.rfl) (fun i => c i • B i), sum_subset (subset_univ s) out]
   exact e
 
-theorem descend {I : Type*} [Fintype I] (v : Row r K) (w : I → Row r K)
+theorem descend {I J : Type*} [Fintype I] (v : J → K) (w : I → J → K)
     {d : Poly σ K} (hd : d ≠ 0) {c : I → Poly σ K}
-    (eq : ∑ i, c i • (C ∘ w i : Row r (Poly σ K)) = d • (C ∘ v : Row r (Poly σ K))) :
+    (eq : ∑ i, c i • (C ∘ w i : J → (Poly σ K)) = d • (C ∘ v : J → (Poly σ K))) :
     v ∈ Submodule.span K (Set.range w) := by
   obtain ⟨m,hm⟩ := Finset.nonempty_iff_ne_empty.mpr (mt support_eq_empty.mp hd)
   have ne := mem_support_iff.mp hm

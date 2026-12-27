@@ -12,13 +12,13 @@ namespace Mettapedia.Combinatorics.WitnessRigidity.PrimitiveRows
 open Finset Matrix MvPolynomial
 open scoped Classical
 
-variable {r : ℕ} {σ K R S : Type*}
+variable {r : ℕ} {σ K R S J : Type*}
 
 variable [Field K]
 
-def Constant (x : Row r (Poly σ K)) := ∃ v : Row r K, x = C ∘ v
+def Constant (x : J → Poly σ K) := ∃ v : J → K, x = C ∘ v
 
-theorem Constant.fixed {x : Row r (Poly σ K)} (h : Constant x) (e : σ) :
+theorem Constant.fixed {x : J → Poly σ K} (h : Constant x) (e : σ) :
     suppress e ∘ x = x := by
   obtain ⟨v,rfl⟩ := h
   ext j
@@ -39,10 +39,10 @@ theorem border_map [CommRing R] [CommRing S] (A : ArrayM r R) (x : Row r R) (f :
 
 variable {A : ArrayM r (Poly σ K)} {v : Row r (Poly σ K)} {e : σ}
 
-def Moves (A : ArrayM r (Poly σ K)) (e : σ) (v : Row r (Poly σ K)) :=
+def Moves (A : Matrix (Fin r) J (Poly σ K)) (e : σ) (v : J → Poly σ K) :=
   ∀ i, ∃ c : Poly σ K, (A.map (suppress e)) i = A i + c • v
 
-def Directions (A : ArrayM r (Poly σ K)) :=
+def Directions (A : Matrix (Fin r) J (Poly σ K)) :=
   ∀ e : σ, ∃ v, Constant v ∧ Moves A e v
 
 theorem Moves.invariant (move : Moves A e v) (hv : Constant v) :

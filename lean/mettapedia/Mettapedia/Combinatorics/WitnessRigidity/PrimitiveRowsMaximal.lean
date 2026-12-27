@@ -13,7 +13,7 @@ open scoped Classical
 
 variable {r : ℕ} {σ K R S : Type*}
 
-def Primitive [CommRing R] (p : Row r R) :=
+def Primitive {I : Type*} [CommRing R] (p : I → R) :=
   ∀ g, (∀ j, g ∣ p j) → IsUnit g
 
 variable [Field K]

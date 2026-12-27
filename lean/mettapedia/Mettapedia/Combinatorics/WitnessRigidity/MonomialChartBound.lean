@@ -15,7 +15,7 @@ variable {r : ℕ} {σ τ K R I : Type*}
 
 variable [Field K] {f : Poly σ K →+* Poly τ K}
 
-def Monomials (A : ArrayM r (Poly τ K)) :=
+def Monomials (A : Matrix (Fin r) I (Poly τ K)) :=
   ∀ i j, ∃ m c, A i j = monomial m c
 
 theorem reduced_injections {A B : ArrayM r (Poly σ K)} {s : Finset (Fin r)}

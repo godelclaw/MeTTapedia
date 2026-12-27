@@ -1,5 +1,6 @@
 """Direct polynomial gcd, coefficient rank and support controls for laminar minors."""
 
+from collections import Counter
 from functools import reduce
 from itertools import combinations
 from math import factorial
@@ -38,6 +39,34 @@ def check(label, A, dim, expected, domain=s.QQ):
     return g.as_expr()
 
 
+def wide(label, A, dim, profile, domain=s.QQ):
+    # Collect coefficient equations of the determinants obtained by
+    # adjoining an arbitrary constant row on each (r+1)-column set.
+    g, H = reduce_minors(A, domain)
+    p = dict(zip(combinations(range(A.cols), A.rows), H))
+    rows = []
+    for J in combinations(range(A.cols), A.rows + 1):
+        block = {j: p[tuple(k for k in J if k != j)] for j in J}
+        for m in set().union(*(h.as_dict() for h in block.values())):
+            eq = [domain.zero] * A.cols
+            for i, j in enumerate(J):
+                eq[j] = domain.convert((-1) ** i * block[j].coeff_monomial(m))
+            rows.append(eq)
+    a = A.cols - len(DomainMatrix(rows, (len(rows), A.cols), domain).rref()[1])
+    counts = Counter(len(h.as_dict()) for h in H)
+    assert a == dim and counts == profile, (a, counts, g)
+    assert factorial(a) * max(counts) <= factorial(A.rows)
+    print(
+        label,
+        domain,
+        "constant relations",
+        a,
+        "histogram",
+        dict(sorted(counts.items())),
+    )
+    return g.as_expr()
+
+
 def main():
     a, b, c, d = s.symbols("a b c d")
     e = s.symbols("e:5")
@@ -61,6 +90,18 @@ def main():
         [4, 2, 2, 2, 4],
     )
     check("generic", s.Matrix(3, 4, s.symbols("t:12")), 0, [6] * 4)
+
+    # The first three columns alone have an extra constant relation and gcd.
+    Y = s.Matrix([[x, x, x, 1], e[:4]])
+    assert check("restricted", Y[:, :3], 1, [2] * 3) == x
+    assert wide("all columns", Y, 0, {2: 6}) == 1
+    assert wide("single basis row", s.Matrix([[1] * 5, e, f]), 1, {6: 10}) == 1
+    t = s.symbols("t:6")
+    Z = s.Matrix([[a, a, a, b, b, b], [c, c, c, d, d, d], t])
+    for domain in [s.QQ, s.GF(2), s.GF(5)]:
+        wide("three plus three", Z, 2, {0: 2, 2: 18}, domain)
+    Q = s.Matrix([[1] * 6, [1, 1, x, x, 1, x], [1, y, 1, y, 1, y], t])
+    wide("two duplicate pairs", Q, 3, {0: 1, 2: 10, 4: 4})
 
     # A variable changing two independent directions can divide all
     # determinants even in the absence of constant relations.

@@ -13,24 +13,24 @@ namespace Mettapedia.Combinatorics.WitnessRigidity.LaminarMinors
 open Finset Matrix MvPolynomial PrimitiveRows MonomialChart
 open scoped Classical
 
-variable {r : ℕ} {σ K R I : Type*}
+variable {r : ℕ} {σ K R I J : Type*}
 
 abbrev Cell (r : ℕ) := Fin r × Fin (r+1)
 
-def Rectangles (U : σ → Set (Cell r)) :=
-  ∀ e, ∃ (s : Set (Fin r)) (t : Set (Fin (r+1))), U e = s ×ˢ t
+def Rectangles (U : σ → Set (Fin r × J)) :=
+  ∀ e, ∃ (s : Set (Fin r)) (t : Set J), U e = s ×ˢ t
 
-variable [Field K] [Fintype σ] {U : σ → Set (Cell r)}
+variable [Field K] [Fintype σ] {U : σ → Set (Fin r × J)}
 
-noncomputable def board (K : Type*) [Field K] (U : σ → Set (Cell r)) :
-    ArrayM r (Poly σ K) :=
+noncomputable def board (K : Type*) [Field K] (U : σ → Set (Fin r × J)) :
+    Matrix (Fin r) J (Poly σ K) :=
   Matrix.of fun i j => ∏ e ∈ through U (i,j), X e
 
-noncomputable def linear (K : Type*) [Field K] (U : σ → Set (Cell r)) :
-    ArrayM r (Poly σ K) :=
+noncomputable def linear (K : Type*) [Field K] (U : σ → Set (Fin r × J)) :
+    Matrix (Fin r) J (Poly σ K) :=
   Matrix.of fun i j => pathSum K (through U (i,j))
 
-theorem board_terms (K : Type*) [Field K] (U : σ → Set (Cell r)) :
+theorem board_terms (K : Type*) [Field K] (U : σ → Set (Fin r × J)) :
     Monomials (board K U) := by
   intro i j
   have term : Single (board K U i j) :=
@@ -64,7 +64,7 @@ theorem Rectangles.directions (h : Rectangles U) (K : Type*) [Field K] :
     Directions (linear K U) := by
   intro e
   obtain ⟨s,t,rect⟩ := h e
-  let v : Row r K := fun j => if j ∈ t then 1 else 0
+  let v : J → K := fun j => if j ∈ t then 1 else 0
   refine ⟨C ∘ v, ⟨v,rfl⟩,fun i => ⟨if i ∈ s then -X e else 0,?_⟩⟩
   funext j
   simp only [Matrix.map_apply,linear,of_apply,erase_at,through_iff,rect,Set.mem_prod,

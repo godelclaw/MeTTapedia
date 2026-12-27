@@ -52,6 +52,7 @@ ADDITIONS = {
     "PrimitiveRowsAudit.lean": 49,
     "MonomialChartAudit.lean": 23,
     "LaminarMinorsAudit.lean": 28,
+    "WideMinorsAudit.lean": 44,
 }
 
 

@@ -16,7 +16,7 @@ variable {r : ℕ} {σ τ K R I : Type*}
 
 variable [Field K] {f : Poly σ K →+* Poly τ K}
 
-theorem Chart.divisor (h : Chart f) {p : Row r (Poly σ K)} (prim : Primitive p)
+theorem Chart.divisor [Fintype I] (h : Chart f) {p : I → Poly σ K} (prim : Primitive p)
     {g : Poly τ K} (div : ∀ j, g ∣ f (p j)) : Single g := by
   choose q eq using div
   obtain ⟨a,u,ha,eu⟩ := h.clear g

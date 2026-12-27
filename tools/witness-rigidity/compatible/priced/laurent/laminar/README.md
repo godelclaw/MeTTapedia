@@ -24,6 +24,20 @@ Before division the determinant expansion gives $r!$ summands. After division th
 
 The first step uses both geometric hypotheses. The third step would fail for a variable moving two independent directions. For rows $(x,0,1)$ and $(0,x,y)$ the minors have gcd $x$ and there are no constant relations. The fourth step matters even for laminar examples. The rows $(x,x,1)$ and $(xy,xz,w)$ have gcd $x$ too, despite the lack of constant relations. A common monomial can be acquired on changing variables.
 
+## Arbitrarily many columns
+
+For an $r$ by $n$ matrix of full row rank, take $a$ to be the dimension over the ground field of the constant rows in its row space over the fraction field. Divide every maximal minor by the gcd of **all** maximal minors. The same $r!/a!$ bound holds for each quotient. This gives an all-field form of [the rectangular follow-up](https://opengoat.com/c/pnp/t/fa772fc2357ec0c3fa56c6bb75b3ef0e916db863b3b445f5a8493f2275815d71), answered over the rationals in OpenGoat finding 3445930. The written argument differentiates a kernel basis. The [Lean statement](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WideMinorsStandard.lean) uses ordinary matrix rank, the row span in the fraction field and a gcd taken over any collection covering the maximal column sets.
+
+The change in codimension matters. Take rows $(x,x,x,1)$ and $(y_1,y_2,y_3,y_4)$. On the first three columns there is a constant all-ones row in the span and a common factor $x$. On all four, the constant space is zero and the gcd is one. Proving bounds for individual subarrays with their own divisors does not address the global quotient.
+
+The proof uses a single replacement matrix for all columns. A vector $v$ passes a test on $r+1$ columns if the corresponding bordered determinant vanishes. Take a nonzero pivot minor $\Delta$ on a column list $c$. On each extra column the test gives the same expansion
+
+$$
+\Delta v=\sum_i \det\big((A[i\leftarrow v])_c\big)\, A_i.
+$$
+
+This proves membership in the fraction-field span. Conversely any such membership forces every test to vanish. Applying the formula to each replacement row gives a single transition matrix and proportionality of **all** maximal minors, including the zero ones. In step 3 above the variable's direction must pass every test, so saturation again forces primitivity. No assumption on which minor survives the projection is needed.
+
 ## Dependency map
 
 | Lean family | Main conclusion | Dependencies |
@@ -31,21 +45,25 @@ The first step uses both geometric hypotheses. The third step would fail for a v
 | [PrimitiveRows.presentation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/PrimitiveRowsPresentation.lean) | A constant basis and primitive minors in one matrix | Cofactor identities, specialization, maximal replacement, coefficient extraction |
 | [MonomialChart.support_bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/MonomialChartBound.lean) | Denominator clearing preserves term counts up to translation, then injections bound the counts | PrimitiveRows and a monomial denominator for each target variable |
 | [LaminarMinors.improved](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaminarMinorsFactorial.lean) | The exact factorial inequality for each reduced deletion | MonomialChart and the chain of sets through each cell |
+| [WideMinors.member_field](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WideMinorsSpace.lean) | Cofactor tests are equivalent to membership over a fraction field | Cramer's rule on one pivot |
+| [WideMinors.presentation](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WideMinorsTransfer.lean) | One primitive presentation for every column list | Global saturation and proportionality |
+| [WideMinors.standard](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WideMinorsStandard.lean) | A bound for any reduced minor of a rectangular matrix | [Rank](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WideMinorsRank.lean), [column sets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/WideMinorsLists.lean) and monomial change of coordinates |
 
 This gives a bound on explicit polynomial witnesses in a specified representation. A circuit can share intermediate products, and the number of terms gives no general lower bound on the cost of computing the polynomial. No P versus NP conclusion follows.
 
 ## Verification
 
-Run the following from the repository root. The [independent check](check.py) uses SymPy (tested with 1.9) to compute determinants, polynomial gcds and coefficient ranks directly. Two constant blocks remove the common binomial $ad-bc$ over the rationals and in characteristics two and five. The five support sizes are $6,6,8,8,8$. The four corners of a square with one repeated column and one generic row give $4,2,2,2,4$ at $r=4,a=3$. The checks also include coincident roots, a zero minor, the two-direction failure and generic equality.
+Run the following from the repository root. The [independent check](check.py) uses SymPy (tested with 1.9) to compute determinants, polynomial gcds and coefficient ranks directly. Two constant blocks remove the common binomial $ad-bc$ over the rationals and in characteristics two and five. The five support sizes are $6,6,8,8,8$. The four corners of a square with one repeated column and one generic row give $4,2,2,2,4$ at $r=4,a=3$. For a three-by-six matrix with two blocks of three columns the reduced family has two zero minors and eighteen binomials in all three fields. The rectangular controls compute the dimension from the coefficient equations on every set of $r+1$ columns. The checks also include coincident roots, a zero minor, the two-direction failure and generic equality.
 
 ```sh
 python3 -B tools/witness-rigidity/compatible/priced/laurent/laminar/check.py
 cd lean/mettapedia
-lake build Mettapedia.Combinatorics.WitnessRigidity.LaminarMinorsFactorial
-for family in PrimitiveRows MonomialChart LaminarMinors
+lake build Mettapedia.Combinatorics.WitnessRigidity.LaminarMinorsFactorial \
+  Mettapedia.Combinatorics.WitnessRigidity.WideMinorsStandard
+for family in PrimitiveRows MonomialChart LaminarMinors WideMinors
 do
   lake env python3 -B ../../tools/witness-rigidity/replay.py "$family"Audit
 done
 ```
 
-The [primitive](../../../../PrimitiveRowsAudit.lean), [change of coordinates](../../../../MonomialChartAudit.lean) and [laminar](../../../../LaminarMinorsAudit.lean) checks list 49, 23 and 28 results respectively.
+The [primitive](../../../../PrimitiveRowsAudit.lean), [change of coordinates](../../../../MonomialChartAudit.lean) and [laminar](../../../../LaminarMinorsAudit.lean) checks list 49, 23 and 28 results respectively. The [rectangular audit](../../../../WideMinorsAudit.lean) adds 44.
