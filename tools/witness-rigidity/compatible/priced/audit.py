@@ -114,6 +114,7 @@ ADDITIONS = {
     "TropicalMenuAudit.lean": 35,
     "PriceRegisterAudit.lean": 10,
     "PriceResolutionAudit.lean": 25,
+    "PhaseChoiceAudit.lean": 21,
 }
 
 
