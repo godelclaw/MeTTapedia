@@ -51,6 +51,8 @@ For each coordinate Alice tests equality of the three selectors. Bob has a zero 
 
 The [critical block sensitivity method](https://arxiv.org/abs/1311.2355) relates search and communication for suitable gadgets. Here the gadget and the exact output specification are part of the proof. Returning just a vertex permits more rectangles. The tally does not apply to a circuit sharing gates across paths, and gives no unrestricted complexity separation.
 
+[Seven tests on the six-vertex lift](fractional) bound the power of every normalized signed rectangle proof for that instance.
+
 ## Verification
 
 The [Lean modules](../../../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) are organized as follows.
