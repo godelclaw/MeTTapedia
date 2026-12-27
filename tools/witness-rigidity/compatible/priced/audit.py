@@ -175,6 +175,7 @@ ADDITIONS = {
     "BlockGluingAudit.lean": 47,
     "ShortHingeAudit.lean": 25,
     "LocalDistributionAudit.lean": 26,
+    "SignedMarginalAudit.lean": 128,
 }
 
 
