@@ -4058,3 +4058,27 @@ Median replay over five runs took 10.79 ms. This checks direct
 fillings and admission to exchange lists. [Lean supplies the
 geometry](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodFlankColour.lean)
 and checks the actual exchanges and restoration.
+
+## Two sites, one common neighbour
+
+Use `phase_two_wheel_laws.py --arms` with the four usual arguments.
+The first law tracks surviving conflicts at 0, 3, 5, 7 and 9.
+Exclude 0 and 3. A conflict at 9 implies one at 0. A conflict
+at 5 either sees one at 3 or has at most one neighbour besides
+6. The same holds for 7 and 9. Thus only 5 and 7 can survive,
+both with the stated bound. Omitting the exclusion at 0 fails.
+
+The second law reads three two-bit colours, one for site 6
+and one additional neighbour on each side. At least one of
+the four colours is missing. Allowing a fourth independent
+neighbour fails on 24 permutations of the palette. Readback
+checks all 1,024 assignments per law, including unused bits.
+The checkers reject the joined proof against the weakened
+hypotheses of the first law.
+
+Both checkers accepted the ordinary 18,996-instruction stream.
+It used 179,832 bytes, 119,473 with Zstandard. Median replay
+over five runs took 1.90 ms. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodStraightPaint.lean)
+proves that the actual rim supplies the hypotheses, selects a
+common colour and reconstructs the whole field. These sizes
+measure only the two Boolean laws.

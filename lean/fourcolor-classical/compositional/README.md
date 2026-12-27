@@ -140,6 +140,17 @@ now supplies the inputs to the matching problem.
   A [residual obstruction](../MettapediaFourColor/LocalGeometric.lean)
   survives every disjoint choice of a second matching, satisfies the
   pentagonal constraints and lacks several types of reducible bands.
+* The [separated-face theorem](#two-sites-can-borrow-one-colour)
+  covers any number of large faces at pairwise dual distance at
+  least six. A remaining obstruction has two distinct faces of
+  size at least seven within five steps.
+* [Every pentagon must approach a pair](#every-pentagon-must-approach-a-pair).
+  Given the exterior fields supplied in the residual problem,
+  each pentagon in an unresolved map is within four dual steps
+  of a large face which has a second large face within five.
+* [Every original five/six sphere](#all-original-fivesix-spheres)
+  is four-colourable, with no bound on its size. A cyclic cut and
+  the wheel argument cover complementary cases.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -6828,6 +6839,158 @@ necessary. In particular **up to four pairwise separated large
 faces of any sizes** are covered. [The residual gain problem](../MettapediaFourColor/LocalPortFloodPressureGain.lean)
 still includes nearby large faces and the remaining separated
 cases.
+
+### Two sites can borrow one colour
+
+**[Separated large faces](../MettapediaFourColor/LocalPortFloodClusteredGain.lean).**
+In the bridgeless spherical cubic setting with the stated geometry
+and internal six-connectivity, suppose any two distinct faces of
+size at least seven have dual distance at least six. Then the edges
+admit a Tait colouring. There is no bound on the number of large
+faces or their sizes. The proof needs no starting matching.
+
+Assume failure. Euler gives a pentagon P. The belt and seam
+arguments above leave P isolated and more than two steps from
+every large face. If at most one neighbour of P sees a large face
+within two steps, the [opening argument](../MettapediaFourColor/LocalPortFloodOneSpokeColour.lean)
+already works. Otherwise pick such a neighbour X. The belt
+forces a straight path P–X–S–V, with X and S hexagons and V
+large. The neighbours of X other than P are hexagons. Each is
+either S, adjacent to P, or adjacent to S and thus at most two
+steps from V. For the last group the same distance test excludes
+a pentagon. No second large face lies within three steps of X.
+
+Delete X and its petals. In the eleven-site rim the private
+position 6 is V. To use the existing wheel rule we need a
+single colour on the five starred positions.
+
+```text
+     0*  1  2  3*  4  5*  6  7*  8  9*  10   (cyclic)
+     --->      ------>    V  <-------    <--- 0*
+```
+
+Try to remove ordinary sites with at most four remaining
+neighbour colours, counting the starred sites together.
+The earlier planar extension argument restores these deletions.
+In a stalled remainder, call a star at risk if it still sees
+an ordinary vertex. Every unstarred rim site except V has
+already gone. It loses two neighbours, or loses one and sees
+two stars required to agree.
+
+* Look at an end of the chain of risks. Across its free flank,
+  a surviving ordinary neighbour would force a second risk
+  there by the [cyclic neighbour argument](../MettapediaFourColor/LocalPortFloodOrdinarySide.lean).
+  Hence the exterior triangle on that flank has lost its tip.
+* This star has lost two petals, the free flank and the tip.
+  Of its at most six neighbours, at most **one** remains
+  besides its other flank. Away from V that flank has gone
+  too. An ordinary survivor there would force a second survivor
+  by the two triangles on its edge, a contradiction.
+* [Peel from the gap](../MettapediaFourColor/LocalPortFloodOutward.lean).
+  Stars 0 and 3 cannot be at risk. This clears 9 through 0.
+  Only 5 and 7 remain possible, each with at most one neighbour
+  besides **the same V**.
+
+Keep one proper exterior colouring on the ordinary survivors.
+At most three actual colours now forbid a choice at the stars.
+[Give them all one remaining colour](../MettapediaFourColor/LocalPortFloodSharedColour.lean)
+and restore the deleted sites. The existing wheel strategy
+then fills the patch with actual component exchanges.
+
+**Computer checks.** Lean checks the small cyclic orders,
+the earlier repair lists and the geometric implications.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#two-sites-one-common-neighbour)
+checks the last conflict implications and spare colour rule.
+No new list of wheel replies is required. The argument leaves
+open maps with two large faces at distance at most five.
+
+### Every pentagon must approach a pair
+
+Use the same geometry, allowing large faces to touch. Assume a
+proper exterior field is available for each wheel. The single-gap
+fields of the residual problem supply this. Alternatively the
+[uncrowded condition](../MettapediaFourColor/LocalPortFloodCrowded.lean)
+suffices without starting fields.
+
+Suppose there is no Tait colouring. [Every pentagon P](../MettapediaFourColor/LocalPortFloodClusterCover.lean)
+has a large face V within four steps and a **different** large
+face within five steps of V. In fact **every** large face within
+three steps of P has such a companion. Large means size at least
+seven. All distances are in the dual graph.
+
+To see why, place V more than five steps from every other large
+face. The two-layer argument already excludes a pentagon next to V.
+A pentagon at distance two must occupy a shared site. Pick one
+of its approaches V–S–P. Straight across S from V lies X. Read
+the six petals of X starting at S.
+
+    Position       0   1   2   3   4   5
+    Petal          S   P   6   ?   6   ?
+    Size           6   5   6  5/6  6  5/6
+
+We can reverse the reading to put P first after S. Both wings
+1 and 5 are shared sites. **Their neighbours are hexagons**, so
+2 and 4 are forced. If 3 is a pentagon, both its common neighbours
+with X are hexagons and we have the axial repair. If 3 is a
+hexagon, all pentagons on this wheel are separated, and the
+flank repair works. [This argument](../MettapediaFourColor/LocalPortFloodBeltPentagon.lean)
+uses no assumptions on other neighbours of P.
+
+At distance three the [straight approach](../MettapediaFourColor/LocalPortFloodShortApproach.lean)
+P–X–S–V now has only hexagons on the other five petals of X.
+The petals next to S cannot be pentagons by the previous step.
+The two petals next to P are forced by the hexagonal link at S
+and the shared sites. Apply the common-colour repair above.
+
+If P has no large face within three steps, the earlier
+[fourth-step fork](../MettapediaFourColor/LocalPortFloodFourthFork.lean)
+supplies the pair. This proves the claim without any induction
+hypothesis. It permits arbitrary clusters elsewhere on the map.
+
+There is also a [wheel consequence](../MettapediaFourColor/LocalPortFloodSpokeWheel.lean).
+Opposite **each** neighbour S of a solitary V is a hexagon X
+surrounded entirely by hexagons. Thus if every hexagon must
+touch a large face, every large face must have a companion.
+The latter implication uses the extra condition explicitly.
+The residual theorem assumes no such condition. The remaining
+problem is to obtain a gain when close pairs cover all pentagons.
+
+### All original five/six spheres
+
+The [source theorem](../MettapediaFourColor/LocalPortFloodOriginalSource.lean)
+`FourColor.NativeFiveSixComplete.colourable` takes a finite connected
+simple graph, a cyclic rotation at every vertex, Euler characteristic
+two, triangular faces and vertex degrees in {5, 6}. It gives a proper
+four-colouring for **every order**.
+
+Pass to the actual cubic dual. Its face sizes are the original degrees.
+The [cyclic connectivity theorem](../MettapediaFourColor/NativeFiveSixDual.lean)
+excludes a cut of fewer than five edges with a cycle on each side.
+
+* If a cyclic five-edge cut leaves at least six dual vertices on
+  **each** side, use the [two shore fields](../MettapediaFourColor/NativeFivePortSourceColouring.lean).
+  Each side supports at least eight of the same ten types of
+  ordered boundary word. Choose one common type and glue the
+  actual colourings edge by edge.
+* Otherwise the dual meets the internal six-connectivity condition.
+  With n dual vertices and f faces, cubicity and Euler give
+  `2f = n + 4`. Counting the darts gives `5f ≤ 3n`, so n ≥ 20.
+  Cyclic connectivity excludes triangles and quadrilaterals here.
+  [The wheel argument](../MettapediaFourColor/LocalPortFloodOriginalOrbits.lean)
+  now applies without a supplied colouring or a smaller-map premise.
+
+Both constructions give a Tait colouring on the same dual rotation.
+Integrating the edge differences returns a single proper colouring
+of the original graph. This proves the source result independently
+of the earlier induction on auxiliary maps with ears. The open ear
+lemmas concern that specific reduction.
+
+**Checks.** Lean audits both branches in the dependencies of the
+final theorem. The finite cap and wheel strategy checks remain
+computer-assisted. Micromath checks selected component laws and
+bounded constructions. This is a Lean proof of the whole class.
+It does not settle geometric supply on arbitrary triangulations.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

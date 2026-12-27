@@ -38,10 +38,12 @@ variable (fields : WheelFields (dual D sph))
 
 
 include g six fields in
-theorem axial_colour {v s x p a : Face D}
+theorem axial_colour_at {v s x p a : Face D}
     (high : 7 ≤ (dual D sph).degree v) (ball : ExceptBall (dual D sph) v 5 v)
     (l : Ray (dual D sph) v s x) (r : Ray (dual D sph) s x p)
-    (iso : Isolated (dual D sph) p) (five : (dual D sph).degree a = 5)
+    (size_p : (dual D sph).degree p = 5)
+    (side : ∀ i, (dual D sph).Adj x i → (dual D sph).Adj p i → (dual D sph).degree i = 6)
+    (five : (dual D sph).degree a = 5)
     (e : (dual D sph).Adj x a) (f : (dual D sph).Adj s a) : TaitColorable G := by
   by_contra no
   let H := dual D sph
@@ -52,7 +54,8 @@ theorem axial_colour {v s x p a : Face D}
   have size : H.degree d.fst = 1 + 5 := b.single x s l.stem l.edge l.far l.one
   have small := (ball.step l.edge.symm).step l.stem.symm
   have link := read_hex geo d size
-  obtain ⟨k,inst,L,A,ord,test,play,w⟩ := Ray.profile geo l r b small iso five e f link
+  obtain ⟨k,inst,L,A,ord,test,play,w⟩ :=
+    Ray.profile_at geo l r b small size_p side five e f link
   have ray : Ray H v (petal (turn D sph u) d (- (3 : Index 1))) d.fst := by
     have eq : s = petal (turn D sph u) d (- (3 : Index 1)) :=
       r.reverse.opposite (z := fun i => petal (turn D sph u) d (-i)) link
@@ -64,6 +67,14 @@ theorem axial_colour {v s x p a : Face D}
   apply Moment.Chamber.colour (D := D) (q := fun i => PhysicalKempeBoundary.palette (col i)) sph g
   exact fun l w => col.valid (show H.Adj (left D l) (outer D l) from
     ⟨l,rfl,rfl⟩) (PhysicalKempeBoundary.palette.injective w)
+
+include g six fields in
+theorem axial_colour {v s x p a : Face D}
+    (high : 7 ≤ (dual D sph).degree v) (ball : ExceptBall (dual D sph) v 5 v)
+    (l : Ray (dual D sph) v s x) (r : Ray (dual D sph) s x p)
+    (iso : Isolated (dual D sph) p) (five : (dual D sph).degree a = 5)
+    (e : (dual D sph).Adj x a) (f : (dual D sph).Adj s a) : TaitColorable G :=
+  axial_colour_at D sph g six fields high ball l r iso.1 (fun i _ => iso.2 i) five e f
 
 include g six in
 theorem paired_direction_colour {v s : Face D}

@@ -83,6 +83,9 @@ import MettapediaFourColor.LocalPortFloodFourthGain
 import MettapediaFourColor.LocalPortFloodTwoLargeGain
 import MettapediaFourColor.LocalPortFloodDistantLimit
 import MettapediaFourColor.LocalPortFloodPressureGain
+import MettapediaFourColor.LocalPortFloodClusteredGain
+import MettapediaFourColor.LocalPortFloodSpokeWheel
+import MettapediaFourColor.LocalPortFloodOriginalSource
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3451,6 +3454,102 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
      ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
      ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "A shared fourth colour for arbitrary separated large faces"
+    [``Port.Height.Flood.OneOther.represent,
+     ``Port.Height.Flood.four_spent,
+     ``Port.Height.Flood.FieldOn.arms,
+     ``Port.Height.Flood.Stalled.low_watch,
+     ``Port.Height.Flood.Stalled.low_ordinary,
+     ``Port.Height.Flood.Stalled.live_pair,
+     ``Port.Height.Flood.Stalled.free_flank,
+     ``Port.Height.Flood.Band.spend,
+     ``Port.Height.Flood.Band.peel,
+     ``Port.Height.Flood.Pruned.gone,
+     ``Port.Height.Flood.Pruned.left,
+     ``Port.Height.Flood.Pruned.leaf,
+     ``Port.Height.Flood.OneException.restore,
+     ``Port.Height.Flood.Pruned.towards,
+     ``Port.Height.Flood.OneException.outward,
+     ``Port.Height.Flood.rim_triangle,
+     ``Port.Height.Flood.one_exception,
+     ``Port.Height.Flood.OneException.finish,
+     ``Port.Height.Flood.east_outward,
+     ``Port.Height.Flood.hex_single,
+     ``Port.Height.Flood.hex_double,
+     ``Port.Height.Flood.east_unmarked,
+     ``Port.Height.Flood.east_exception,
+     ``Port.Height.Flood.straight_width,
+     ``Port.Height.Flood.straight_hit,
+     ``Port.Height.Flood.straight_paint,
+     ``Port.Height.Flood.separated_pentagon,
+     ``Port.Height.Flood.separated_large_colour,
+     ``Port.Height.Flood.clustered_iff,
+     ``Port.Height.Flood.onePair_of_clustered]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Every pentagon approaches a pair of large faces"
+    [``Port.Height.Flood.Ray.profile_at,
+     ``Port.Height.Flood.axial_colour_at,
+     ``Port.Height.Flood.near_cluster_iff,
+     ``Port.Height.Flood.Ray.seam_play,
+     ``Port.Height.Flood.belt_pentagon,
+     ``Port.Height.Flood.belt_three,
+     ``Port.Height.Flood.short_approach,
+     ``Port.Height.Flood.cluster_cover,
+     ``Port.Height.Flood.uncrowded_far_colour,
+     ``Port.Height.Flood.covered_iff,
+     ``Port.Height.Flood.onePair_of_cover,
+     ``Port.Height.Flood.spoke_wheel,
+     ``Port.Height.Flood.large_companion]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Original five-six spheres with and without a cyclic five-cut"
+    [``Port.Height.Flood.twenty_of_lower, ``Port.Height.Flood.geometry_of_lower,
+     ``Port.Height.Flood.five_six_orbits, ``FourColor.NativeFiveSixComplete.side_count,
+     ``FourColor.NativeFiveSixComplete.tait, ``FourColor.NativeFiveSixComplete.colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.NativeFiveSixComplete.colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.NativeFiveSixDual.cyclic_five,
+      ``FourColor.NativeFivePortSourceColouring.tait_of_cut,
+      ``FourColor.NativeFivePortShoreSupport.nonterminal,
+      ``FourColor.CompleteShoreGluing.glue,
+      ``Port.Height.Flood.five_six_colour,
+      ``Port.Height.Flood.at_cluster, ``Port.Height.Flood.away_colour,
+      ``FourColor.NativeFivePortSourceColouring.original_colourable] do
+    unless seen.contains n do
+      throwError m!"Missing five-six construction {n}"
+  logInfo m!"Both constructions and original integration verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

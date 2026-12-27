@@ -45,14 +45,19 @@ theorem axial_profile (a : Index 1 → ℕ)
   omega
 
 include geo in
-theorem Ray.profile {z} (h : Ray H v s x) (t : Ray H s x p)
-    (b : Belt H v) (ball : ExceptBall H v 3 x) (iso : Isolated H p)
+theorem Ray.profile_at {z} (h : Ray H v s x) (t : Ray H s x p)
+    (b : Belt H v) (ball : ExceptBall H v 3 x) (size : H.degree p = 5)
+    (side : ∀ i, H.Adj x i → H.Adj p i → H.degree i = 6)
     (five : H.degree a = 5) (e : H.Adj x a) (f : H.Adj s a)
     (link : HexLink H x p z) : AxialProfile (fun i => H.degree (z i)) := by
   have far (i) : z i ≠ v := fun eq => h.far (.inr (eq ▸ link.2.2.1 i))
-  refine axial_profile _ (link.1.symm ▸ iso.1) ?_ ?_ ?_ ?_ ?_
-  · exact iso.2 _ (by rw [← link.1]; exact (link.2.2.2.2 _ _).mpr (by unfold Near; decide))
-  · exact iso.2 _ (by rw [← link.1]; exact (link.2.2.2.2 _ _).mpr (by unfold Near; decide))
+  refine axial_profile _ (link.1.symm ▸ size) ?_ ?_ ?_ ?_ ?_
+  · apply side _ (link.2.2.1 _)
+    rw [← link.1]
+    exact (link.2.2.2.2 _ _).mpr (by unfold Near; decide)
+  · apply side _ (link.2.2.1 _)
+    rw [← link.1]
+    exact (link.2.2.2.2 _ _).mpr (by unfold Near; decide)
   · rw [← t.reverse.opposite link]
     exact b.first s h.edge.symm
   · rcases Ray.side t e f link with u|u
@@ -62,6 +67,13 @@ theorem Ray.profile {z} (h : Ray H v s x) (t : Ray H s x p)
   have mn : 5 ≤ H.degree (z i) := geo.minimum_degree _
   have mx := (ball.step (link.2.2.1 i)).low (far i)
   omega
+
+include geo in
+theorem Ray.profile {z} (h : Ray H v s x) (t : Ray H s x p)
+    (b : Belt H v) (ball : ExceptBall H v 3 x) (iso : Isolated H p)
+    (five : H.degree a = 5) (e : H.Adj x a) (f : H.Adj s a)
+    (link : HexLink H x p z) : AxialProfile (fun i => H.degree (z i)) :=
+  Ray.profile_at geo h t b ball iso.1 (fun i _ => iso.2 i) five e f link
 
 end Flood
 

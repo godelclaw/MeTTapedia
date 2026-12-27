@@ -25,14 +25,15 @@ explains why a pentagon may require a change of mark before a finishing
 exchange. The open premise is a geometric improvement for one exposed
 pair. The complete classical assembly still uses Lean 4.34.
 
-The [contact argument](MettapediaFourColor/FiveSixSeventeen.lean) independently
-colours all connected simple spherical triangulations of degrees five and six
-through 17 vertices. At order 18, [a contact belt](MettapediaFourColor/FiveSixEighteen.lean)
-handles the remaining geometry. The [joint induction audit](MettapediaFourColor/FiveSixJointAudit.lean)
-checks the unconditional bound of **18 vertices** separately from the
-remaining auxiliary and 19–72 vertex source obligations.
-See the [hand argument](../../papers/benxiv/goertzel_4cp.pdf) on pages 4–5 and
-[Micromath comparison](../../tools/fourcolor/micromath/selection/README.md).
+The [source theorem](MettapediaFourColor/LocalPortFloodOriginalSource.lean)
+colours every finite connected simple spherical triangulation with vertex
+degrees five and six, at **all orders**. A nontrivial cyclic five-edge cut
+gives compatible shore colourings. Otherwise the dual satisfies the
+internal connectivity condition of the [wheel argument](compositional/README.md#all-original-fivesix-spheres).
+Both branches return complete Tait colourings on the native dual. The
+[older induction](MettapediaFourColor/FiveSixJointAudit.lean) and
+[bounded Micromath comparison](../../tools/fourcolor/micromath/selection/README.md)
+remain separate constructions.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

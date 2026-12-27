@@ -1,4 +1,4 @@
-"""Compare consecutive wheels at a pentagon and find their openings."""
+"""Find openings at a pentagon and resolve the two surviving boundary sites."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -13,14 +13,32 @@ from readback import require
 class TwoWheels(Law):
     def __init__(self, terms, name):
         super().__init__(terms, name)
-        require(len(terms.inputs) == 10, "six positions, seventh control, two flags and orientation")
+        require(len(terms.inputs) == 10, "ten Boolean input variables")
         site = list(range(2, 9))
         x, y, orientation = range(9, 12)
 
         def all_of(*args):
             return -self.any([-k for k in args])
 
-        if name == "openings":
+        if name == "arms":
+            # Flags mark surviving risks at 0,3,5,7,9. The next two
+            # assert at most one neighbour besides the shared site.
+            a, b, c, d, e, left, right = site
+            steps = [-b, self.any([-e, a]), self.any([-c, b, left]), self.any([-d, e, right])]
+            given = all_of(-a, *steps)
+            bad = self.any([a, b, e, self.both(c, -left), self.both(d, -right)])
+            self.broken = terms.neg(terms.conjoin([self.sym(all_of(*steps)), self.sym(bad)]))
+        elif name == "spare":
+            # Three actual colours, each encoded low bit first.
+            def occupied(n):
+                def match(j, i):
+                    lo, hi = 2 + 2 * j, 3 + 2 * j
+                    return self.both(lo if i & 1 else -lo, hi if i & 2 else -hi)
+                return all_of(*(self.any([match(j, i) for j in range(n)]) for i in range(4)))
+
+            given, bad = 1, occupied(3)
+            self.broken = terms.neg(self.sym(occupied(4)))
+        elif name == "openings":
             # A marked position has a path of two edges to a large face.
             several = self.any([self.both(site[i], site[j])
                                 for i in range(5) for j in range(i)])
@@ -52,7 +70,8 @@ class TwoWheels(Law):
 
 def readback(raw, cases):
     read, neg, parts, full = decode(raw, cases)
-    require(tuple(case.n for case in cases) in (("directions", "seam"), ("openings", "short")), "case order")
+    modes = (("directions", "seam"), ("openings", "short"), ("arms", "spare"))
+    require(tuple(case.n for case in cases) in modes, "case order")
     for case in cases:
         require(parts(neg(case.goal)) == tuple(case.fields), "statement shape")
         fields = list(map(read, case.fields))
@@ -70,7 +89,21 @@ def readback(raw, cases):
                 return all(flags[j] or not (targets & {(i - 1) % n, (i + 1) % n})
                            for j, i in enumerate((n - 1, 2)))
 
-            if case.n == "openings":
+            if case.n == "arms":
+                risk = {i for j, i in enumerate((0, 3, 5, 7, 9)) if j in sel}
+                bounded = {i for j, i in enumerate((5, 7), start=5) if j in sel}
+                step = (3 not in risk and (9 not in risk or 0 in risk)
+                        and (5 not in risk or 3 in risk or 5 in bounded)
+                        and (7 not in risk or 9 in risk or 7 in bounded))
+                given, bad = 0 not in risk and step, not risk <= bounded
+                if step and bad:
+                    broken |= 1 << word
+            elif case.n == "spare":
+                colours = [(word >> (2 * j)) & 3 for j in range(4)]
+                given, bad = True, len(set(colours[:3])) == 4
+                if len(set(colours)) == 4:
+                    broken |= 1 << word
+            elif case.n == "openings":
                 lit = sel & set(range(5))
                 given = len(lit) < 2
                 clear = {i for i in range(5) if all((i - j) % 5 in (2, 3) for j in lit)}
@@ -94,17 +127,24 @@ def readback(raw, cases):
         if case.n == "openings":
             require(read(case.broken) ^ full == broken and broken.bit_count() == 480,
                     "the presence of one marked direction permits additional marks")
+        if case.n == "arms":
+            require(read(case.broken) ^ full == broken and broken, "omitted first end")
+        if case.n == "spare":
+            require(read(case.broken) ^ full == broken and broken.bit_count() == 96,
+                    "four distinct neighbours may use every colour")
         if case.n == "seam":
             require(read(case.broken) ^ full == broken and broken.bit_count() == 2,
                     "both orientations fail with a seventh position")
         print(case.n, count, "applicable assignments")
 
 
-def main(um, bridge, dk, folder, openings=False):
+def main(um, bridge, dk, folder, openings=False, arms=False):
     names = ("openings", "short") if openings else ("directions", "seam")
+    if arms:
+        names = ("arms", "spare")
     prove_laws(um, bridge, dk, folder, 4,
                lambda t: [TwoWheels(t, name) for name in names],
-               readback, lambda cs: cs[0 if openings else 1].broken)
+               readback, lambda cs: cs[0 if openings or arms else 1].broken)
     measure(um, folder)
 
 
@@ -112,6 +152,8 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("micromath", "curriculum", "dk", "output"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
-    parser.add_argument("--openings", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--openings", action="store_true")
+    mode.add_argument("--arms", action="store_true")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output, args.openings)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.openings, args.arms)
