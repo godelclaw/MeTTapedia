@@ -46,6 +46,7 @@ import MettapediaFourColor.LocalPortSideCentres
 import MettapediaFourColor.LocalPortJunctionSupply
 import MettapediaFourColor.LocalPortOddGain
 import MettapediaFourColor.LocalPortMeshPlay
+import MettapediaFourColor.LocalPortOppositeGain
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
 import MettapediaFourColor.LocalPortSevenNative
@@ -1375,6 +1376,63 @@ run_cmd do
      ``Port.Dual.Moment.Chamber.SideBit.Junction.agree_pair,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.whole_cycles,
      ``Port.Dual.Moment.Chamber.SideBit.Junction.play]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Escape from a matching with at least six forced gaps"
+    [``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.reverse,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.turn_back,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.round_vertex,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.propagate,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.jump,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.coherent_component,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.coherent_cover,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.follows,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.split_link,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.from_jump,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.recognize,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.alternate,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.count_alternating,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.double_count,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.even_outside,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.residual_degree,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.at_tip,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.unique_end,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.middle_mirrors,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.middle_full,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.disjoint,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.no_triangle,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.no_clique,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.subcubic,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.colour_rest,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.complete,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.from_cover,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.from_contact,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.crossing,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.odd_forced,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.odd_choice,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.odd_component,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.determined,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.odd_mark,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.unavoidable,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.no_first,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.two_changes,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.restore_field,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.change_matching,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.two_flanks,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.twelve_odd,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.count_marks,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.some_odd,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.short_of_room,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.escape,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.gain,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.obstruction,
+     ``Port.Dual.Moment.Chamber.SideBit.Junction.Opposite.seven]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

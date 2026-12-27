@@ -4475,6 +4475,57 @@ Take differences across the edges. This family argument is
 by hand with [finite replays](../../../tools/fourcolor/micromath/embedded/phase_mesh.py).
 The general control theorem is kernel checked.
 
+### Escaping a matching that cannot finish
+
+Work in the cubic spherical geometry of `ResidualGain`, with cyclic
+five-edge connectivity. For each edge, join the two faces at its tips
+that do not contain the edge. Call this new graph on faces the jump
+graph. The following test uses only the embedding.
+
+* The jump graph is disconnected.
+* From an odd face one can reach every even face of length at least
+  eight by jumps. This is automatic if all lengths are at most seven.
+
+Then the sphere has a Tait colouring. At the same time it supplies
+a perfect matching for which **every** conserved field keeping the
+matching bit has at least six zero edges.
+
+Here is the argument. Mark the jump component of an odd face.
+On crossing an edge, two incident faces are shared and the third
+has unchanged membership. The number of marks at a vertex is
+therefore constant. It is one or two since some faces are marked
+and some are unmarked. In a system with exactly one mark per vertex
+the neighbours of an unmarked face alternate, so all odd faces
+must be marked. This rules out two marks by taking the complement.
+In fact the one-mark system, if it exists, is unique.
+
+Reserve one colour for the marks. An unmarked face has half its
+neighbours unmarked and hence at most three by the second test.
+These remaining adjacencies have no triangle. A triangle in the
+dual bounds a three-edge cut, so one shore is a vertex by cyclic
+connectivity and cubicity. That vertex needs a mark. Apply the
+[subcubic case of Brooks' theorem](../../mettapedia/Mettapedia/GraphTheory/SubcubicThreeColouring.lean)
+to the remainder. Differences across edges of the resulting four
+face colours give the required nonzero conserved field.
+
+Why did we need to change the matching? Take the edges between
+two unmarked faces. Exactly one is incident at each vertex.
+Fix the coordinate that vanishes on this matching and is one off
+it. If all the matching edges leaving an odd marked rim were
+nonzero, conservation would make the other bit alternate around
+that rim. Thus each odd face demands a zero. There are at least
+twelve pentagons and each edge serves at most two demands.
+Even joint control of every tip comparison at an inclusion-minimal
+set of gaps does not suffice in this fixed coordinate.
+
+[Opposite.escape and Opposite.gain](../MettapediaFourColor/LocalPortOppositeGain.lean)
+construct the new field and give strict progress. From any conserved
+field one can replace the two coordinates in turn. Each replacement
+is a whole layer, potentially many cycles, and intermediate zeros
+are allowed. This does not give a two-switch bound for Kempe moves.
+The [examples and Boolean proofs](../../../tools/fourcolor/micromath/embedded/README.md#recognizing-the-opposite-faces)
+separate the roles of the two geometric tests.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

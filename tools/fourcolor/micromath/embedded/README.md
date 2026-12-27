@@ -3243,6 +3243,30 @@ colouring, and the short cuts on the first three examples.
 The [family argument](../../../../lean/fourcolor-classical/compositional/README.md#can-several-gaps-request-different-port-patterns)
 explains the exact distance in this move model.
 
+## Recognizing the opposite faces
+
+Run `phase_jump_cover_laws.py` with the four arguments of
+`phase_layer_bend.py`. The inputs x,y,u,v are membership flags
+for two shared faces and the two tips of an edge. If exactly one
+of x,y,u holds and u=v, then exactly one of x,y,v holds. Removing
+the tip equality breaks the implication on 192 of 1,024 assignments
+including unused inputs. The other laws check alternation, selection
+of one matching edge, the reserved colour and conservation of the
+two mixed coordinates. Each truth table is read back separately.
+The linked proof took 52,031 instructions, 493,031 raw bytes,
+327,231 Zstandard bytes and a median of 3.37 ms over five checks.
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortOppositeGain.lean)
+handles connectivity, counting and global colouring.
+
+Run `python3 -B phase_jump_cover.py` to recover face incidences, check
+short cuts and test the geometry. The truncated icosahedron, a
+144-vertex mesh and a 96-vertex belt with two marked octagons
+admit the repair. The program precolours two neighbours alike,
+colours in reverse breadth-first order and checks all edges.
+Smoothing the ends of one transversal of the mesh gives a sphere
+with one **unmarked** octagon. It exceeds the degree limit of
+the subcubic argument. The dodecahedron has a connected jump graph.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
