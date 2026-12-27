@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightSecondGain
 import MettapediaFourColor.StraightCoupledHigh
 import MettapediaFourColor.LocalPortDiamondDigits
 import MettapediaFourColor.StraightDiamondChoice
@@ -4036,6 +4037,57 @@ run_cmd do
     [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
      ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]
+
+run_cmd do
+  checkRepairRoots "Two anchored colours and large face pairs"
+    [``Port.Wheel.Parallel.numbered,
+     ``Port.Wheel.Parallel.Fixed.first,
+     ``Port.Wheel.Parallel.Fixed.seen_and,
+     ``Port.Wheel.Parallel.Fixed.seen_or,
+     ``Port.Wheel.Parallel.Fixed.seen_away,
+     ``Port.Wheel.Parallel.Fixed.seen_some,
+     ``Port.Wheel.Parallel.Fixed.seen_all,
+     ``Port.Wheel.Parallel.Fixed.seen_mark,
+     ``Port.Wheel.Parallel.Fixed.keep,
+     ``Port.Wheel.Parallel.Fixed.seen_pass,
+     ``Port.Wheel.Parallel.Fixed.safe_pairs,
+     ``Port.Wheel.Parallel.Fixed.fits_by_side,
+     ``Port.Wheel.Parallel.Fixed.unchanged,
+     ``Port.Wheel.Parallel.Fixed.adjust_legal,
+     ``Port.Wheel.Parallel.Fixed.combine,
+     ``Port.Wheel.Parallel.Fixed.answer_sound,
+     ``Port.Wheel.Parallel.Fixed.seen_turn,
+     ``Port.Wheel.Parallel.Fixed.ask_sound,
+     ``Port.Wheel.Parallel.Fixed.grow_sound,
+     ``Port.Wheel.Parallel.Fixed.seen_legal,
+     ``Port.Wheel.Parallel.Fixed.route,
+     ``Port.Wheel.Parallel.Fixed.seen_strip,
+     ``Port.Wheel.Parallel.Fixed.hex_sound,
+     ``Port.Wheel.Parallel.Fixed.ten,
+     ``Port.Wheel.Parallel.Fixed.hex_repair,
+     ``Straight.Sphere.hex_route,
+     ``Straight.Sphere.near_route,
+     ``Straight.Sphere.near_tait,
+     ``Straight.Surround.sees,
+     ``Straight.Surround.ring,
+     ``Straight.Surround.third,
+     ``Straight.Surround.Two.near,
+     ``Straight.Surround.close_bare,
+     ``Straight.Surround.close_touch,
+     ``Straight.Surround.close,
+     ``Straight.Sphere.covered,
+     ``Straight.Sphere.second_obstruction]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Port.Wheel.Rim56666.solve, ``Port.Height.Flood.one_five]
+
+run_cmd do
+  checkRepairRoots "Large faces at pairwise distance four"
+    [``Straight.Sphere.separated_four]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

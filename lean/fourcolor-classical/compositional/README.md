@@ -174,6 +174,8 @@ now supplies the inputs to the matching problem.
   a failed repair forces two large faces across the same edge.
 * [A wheel with a pentagonal neighbour](#a-wheel-with-a-pentagonal-neighbour)
   forces a large face immediately next to every coupled pentagon.
+* [Two large faces near each pentagon](#two-large-faces-near-each-pentagon)
+  proves that pairwise distance at least four suffices.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7963,6 +7965,80 @@ obtains the correct boundary, cyclic order and cuts from the original
 rotation. It reconstructs a proper field in the same exterior class.
 The claim of seven rounds concerns the upper profile. It is neither
 a bound of seven individual switches nor a fixed four-port diameter.
+
+### Two large faces near each pentagon
+
+Work on the spherical cubic map with its internally six-connected
+dual. Call faces of size at least seven large. If the large faces
+are pairwise at distance at least four in the dual, the map has a
+[Tait colouring](../MettapediaFourColor/StraightSecondGain.lean).
+Their sizes and number are unrestricted. This improves the earlier
+sufficient distance of six.
+
+#### From a local repair to the distance bound
+
+Assume a proper exterior field is available for each wheel. A
+pentagon or hexagon touching a pentagon either touches a large face
+or [the wheel can be repaired](../MettapediaFourColor/StraightHexWheel.lean).
+Assume no repair succeeds and consider a pentagon P.
+
+* If P has no large neighbour, each of its five neighbours must
+  see some large face. Two neighbours two places apart cannot choose
+  the same one. Otherwise they make a quadrilateral with P and that
+  face. Neither diagonal exists, contrary to the chord property.
+  Following positions 0, 2, 4, 1, 3, 0 makes an odd cycle, so there
+  are at least three distinct choices. Somewhere two **consecutive**
+  neighbours also make different choices. Those two large faces
+  are at distance at most three from each other.
+* If P touches a large face A, look two positions around P from A.
+  This neighbour is neither A nor adjacent to A. It is large itself
+  or touches a second large face. Again the distance from A to that
+  face is at most three.
+
+Thus [both faces lie within two steps of P](../MettapediaFourColor/StraightSecondPair.lean).
+In the residual problem the single-gap hypotheses supply the
+exterior fields. In the separated case the earlier geometric
+construction supplies them independently, since no two large
+faces have a common neighbour. Euler supplies a pentagon. This
+last argument needs no initial colouring or minimality assumption.
+
+#### The extra petal and the computer check
+
+The new upper profile has a hexagonal centre, a pentagonal first
+petal and five hexagonal petals. Its eleven outer sites are read as
+
+```
+0 1   1 2 3   3 4 5   5 6 7   7 8 9   9 10 0
+```
+
+The previous shortening argument handles any additional pentagons.
+For the longer rim, fix colours 0 and 1 at sites 0 and 10. Only nine
+positions remain free. A set of words takes 4^9 bits. What happens
+when an interval exchange would move the last colour?
+
+Switch the pair containing 1 on the complementary side instead.
+This amounts to the original exchange followed by a uniform
+relabelling. The two sides can be chosen independently for the
+two pairs because the separating cut works for both. When 0 and 1
+are in the same pair, the gap after site 10 cannot be a change
+of pair, so that interval never contains site 10. Thus both
+anchors stay fixed. [Lean checks this choice](../MettapediaFourColor/LocalPortFixedJoint.lean)
+and [Micromath checks the local relabelling](../../../tools/fourcolor/micromath/embedded/README.md#keeping-an-edge-fixed).
+
+The remaining finite calculation is computer-assisted.
+[Kernel evaluation](../MettapediaFourColor/LocalPortParallelTen.lean)
+proves that ten rounds cover every proper anchored word.
+The separate [set replay](../../../tools/fourcolor/constructive/coupled_wheel.py)
+works up to colour permutation. It finds 7,381 proper words. Starting
+with the direct fillings, the counts still outside the growing set are
+
+```
+6000  4950  4399  3951  3406  2722  1855  945  374  27  0
+```
+
+One round can change many components. A close pair of large faces
+is a necessary condition for failure here. Its presence does not
+imply that a repair fails.
 
 ### When can all the useful choices coexist?
 

@@ -93,6 +93,10 @@ In the residual problem every pentagon touching another pentagon
 must [touch a face of size at least seven](compositional/README.md#a-wheel-with-a-pentagonal-neighbour)
 or a strict gain is possible. One rule for a nine-site rim covers
 all the shorter profiles. It starts with any proper exterior field.
+The [six-petal extension](compositional/README.md#two-large-faces-near-each-pentagon)
+forces two distinct large faces near **every** pentagon if improvement
+fails. For internally six-connected duals, pairwise distance at least
+four between large faces now suffices for colourability.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

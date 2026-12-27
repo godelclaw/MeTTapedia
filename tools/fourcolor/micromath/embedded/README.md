@@ -4274,3 +4274,27 @@ seven rounds on a nine-site wheel, geometric supply of cuts and
 reconstruction. The Micromath result covers the single-digit
 permutation with all other colours fixed. No implication between
 the two checkers is assumed.
+
+### Keeping an edge fixed
+
+Run `python3 -B fixed_edge.py MICROMATH CURRICULUM DK OUTPUT`
+here. For each of the three pairings, the [exchange rule](fixed_edge.py)
+takes a site colour, its side of the cut, the side of the final
+site, two switches and a proposed report of the new colour and
+whether either anchor moves.
+
+The first site is outside the interval. Its colour is zero and
+the last colour is one. When the last site is inside, reverse
+the side for the pair containing one. For the pairing of zero
+with one this case would violate the turn condition and is
+excluded. A correct report agrees with the ordinary switch and
+a uniform relabelling, with neither anchor moving. Omitting the
+relabelling fails for both pairings that can move the last colour.
+
+Readback checks the two report predicates on all 1,024 inputs
+per pairing. Dedukti checks the join. Both Micromath checkers
+accepted the same 62,621-instruction stream on two runs. It
+occupied 595,507 bytes and 418,444 bytes with Zstandard. The
+second median over five checks was 3.87 ms. The geometric cut,
+[ten rounds and the distance bound](../../../../lean/fourcolor-classical/compositional/README.md#two-large-faces-near-each-pentagon)
+are proved in Lean.
