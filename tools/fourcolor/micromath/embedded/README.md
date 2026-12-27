@@ -4248,3 +4248,29 @@ for arbitrarily large counts and
 The correspondence between the two systems uses a program to read
 back the Boolean formulas. The checker for each system accepts its
 own proof independently.
+
+### Moving one digit through a set
+
+Run `python3 -B interval_pullback.py MICROMATH CURRICULUM DK OUTPUT`
+here. The [three laws](interval_pullback.py) are for the three ways
+to divide the four colours into pairs. Each law sees one colour,
+an interval membership flag, two pair switches, a claimed membership
+bit and four arbitrary bits giving the accepted set at that digit
+with the other digits fixed.
+
+Exchange the chosen entries in the set and read the original digit.
+The result agrees with exchanging the digit and reading the original
+set. The proof tests agreement with an arbitrary claimed bit. Reading
+the unchanged set at the unchanged digit gives a false control.
+Readback compares the serialized formulas on all 1,024 inputs per law.
+Dedukti checks the join. Two runs produced the same 96,191-instruction
+proof, with 915,639 bytes before compression and 677,407 with Zstandard.
+Both checkers accepted it. The second median over five checks was
+5.49 ms.
+
+The [Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#a-wheel-with-a-pentagonal-neighbour)
+also proves the address calculation, composition across sites,
+seven rounds on a nine-site wheel, geometric supply of cuts and
+reconstruction. The Micromath result covers the single-digit
+permutation with all other colours fixed. No implication between
+the two checkers is assumed.

@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightCoupledHigh
 import MettapediaFourColor.LocalPortDiamondDigits
 import MettapediaFourColor.StraightDiamondChoice
 import MettapediaFourColor.StraightDiamondGain
@@ -3979,6 +3980,62 @@ run_cmd do
      ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
      ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
      ``Port.Dual.Moment.Diamond.Rise.double]
+
+run_cmd do
+  checkRepairRoots "Parallel cuts and uncontracted pentagon wheels"
+    [``Port.Wheel.Parallel.small,
+     ``Port.Wheel.Parallel.inject,
+     ``Port.Wheel.Parallel.bound,
+     ``Port.Wheel.Parallel.short,
+     ``Port.Wheel.Parallel.block,
+     ``Port.Wheel.Parallel.edit,
+     ``Port.Wheel.Parallel.read_ones,
+     ``Port.Wheel.Parallel.read_full,
+     ``Port.Wheel.Parallel.tiles,
+     ``Port.Wheel.Parallel.read_cell,
+     ``Port.Wheel.Parallel.read_or,
+     ``Port.Wheel.Parallel.read_and,
+     ``Port.Wheel.Parallel.read_away,
+     ``Port.Wheel.Parallel.read_some,
+     ``Port.Wheel.Parallel.read_all,
+     ``Port.Wheel.Parallel.read_swap,
+     ``Port.Wheel.Parallel.zero_off,
+     ``Port.Wheel.Parallel.zero_unchanged,
+     ``Port.Wheel.Parallel.read_pass,
+     ``Port.Wheel.Parallel.read_gap,
+     ``Port.Wheel.Parallel.nested,
+     ``Port.Wheel.Parallel.pairs,
+     ``Port.Wheel.Parallel.fit,
+     ``Port.Wheel.Parallel.read_turn,
+     ``Port.Wheel.Parallel.answer_sound,
+     ``Port.Wheel.Parallel.ask_sound,
+     ``Port.Wheel.Parallel.grow_sound,
+     ``Port.Wheel.Parallel.contains,
+     ``Port.Wheel.Parallel.read_legal,
+     ``Port.Wheel.Parallel.route,
+     ``Port.Wheel.Parallel.read_sector,
+     ``Port.Wheel.Parallel.seed_sound,
+     ``Port.Wheel.Parallel.seven,
+     ``Port.Wheel.Parallel.wheel,
+     ``Port.Wheel.Parallel.smaller,
+     ``Port.Wheel.Parallel.select,
+     ``Port.Wheel.Parallel.finish,
+     ``Straight.Sphere.wheel_route,
+     ``Straight.Sphere.coupled_route,
+     ``Straight.Sphere.coupled_tait,
+     ``Straight.Sphere.coupled_gain,
+     ``Straight.Sphere.coupled_high]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Port.Wheel.Rim56666.solve, ``Port.Height.Flood.one_five]
+
+run_cmd do
+  checkRepairRoots "Coupled pentagons and terminal patches"
+    [``Straight.Sphere.guarded_residual]
+    [``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint]
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

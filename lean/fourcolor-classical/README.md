@@ -89,6 +89,10 @@ lets these counts travel through arbitrary connected patches of
 pentagons. A particular crossing doubles them. At a terminal patch
 every crossing towards another touching pair has two large faces
 across a common edge between pentagons.
+In the residual problem every pentagon touching another pentagon
+must [touch a face of size at least seven](compositional/README.md#a-wheel-with-a-pentagonal-neighbour)
+or a strict gain is possible. One rule for a nine-site rim covers
+all the shorter profiles. It starts with any proper exterior field.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

@@ -172,6 +172,8 @@ now supplies the inputs to the matching problem.
   forces a repair whenever a chain of comparisons returns to one input.
 * [Following the pentagons](#following-the-pentagons) shows where
   a failed repair forces two large faces across the same edge.
+* [A wheel with a pentagonal neighbour](#a-wheel-with-a-pentagonal-neighbour)
+  forces a large face immediately next to every coupled pentagon.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7879,6 +7881,88 @@ vertices. The earlier finite rim checks still enter through the
 diamond identity. The [binary version](../../../tools/fourcolor/micromath/embedded/README.md#adding-one-column-at-a-time)
 checks the arithmetic one column at a time, independently of the
 number of digits in an opening count.
+
+### A wheel with a pentagonal neighbour
+
+Pick a pentagon x which touches a pentagon y. If all the other
+neighbours of x have size at most six, we can colour the whole map
+from **any proper colouring outside the six faces**. The hypothesis
+is local. Large faces may touch the outside of the wheel.
+
+This is a [strict gain in the residual problem](../MettapediaFourColor/StraightCoupledHigh.lean).
+The original single-gap condition supplies a field on the outside.
+Consequently if no progress is possible **every coupled pentagon
+touches a large face**. This improves the earlier distance of three
+to one, with no change in the assumptions. The result combines
+with the preceding restriction on terminal patches. It gives no
+such distance bound on an isolated pentagon.
+
+#### The nine-site argument
+
+Work first with the largest profile. The centre has degree five
+and its neighbours, called petals, have degrees 5,6,6,6,6 in order.
+Remove the centre and petals, and read the outer rim from the seam
+before the first petal. These are the sites seen by each petal.
+
+```
+         y     a       b       c       d
+        0 1   1 2 3   3 4 5   5 6 7   7 8 0
+```
+
+A word is ready when the five petals can be given cyclically proper
+colours missing from their respective sectors and leaving a colour
+for the centre. We can enlarge the ready set by one rule.
+
+1. Split the four colours into two pairs. Choose a gap where the word
+   changes pair.
+2. Allow the exterior to answer with **any other gap** where the
+   pair changes. Keep the interval from just after the earlier
+   gap through the site at the later gap.
+3. On this interval interchange the colours of the first pair, the
+   second pair or both. Accept the word if for every answer at least
+   one of these three new words is already accepted.
+
+The [separation theorem](../MettapediaFourColor/LocalPortDivide.lean)
+supplies an answer such that no component of either pair crosses
+from the chosen interval to its complement on the rim. Thus we can
+use the indicated exchanges on whole components of the *actual*
+exterior. The choice can depend on the answer. All other surviving
+sites are carried along in the resulting complete field. Reapply the
+argument to that field. The [round number decreases](../MettapediaFourColor/LocalPortParallelRound.lean),
+even if a round takes many component swaps.
+
+**Computer check.** Start with 820 proper cyclic words up to colour
+renaming, keeping the sites fixed. The [set replay](../../../tools/fourcolor/constructive/coupled_wheel.py)
+gives the following numbers still unaccepted.
+
+```
+round    0    1    2    3    4    5    6    7
+left   563  461  385  317  235  110    3    0
+```
+
+The [Lean proof](../MettapediaFourColor/LocalPortParallelSeven.lean)
+only normalizes the first colour to zero. This can be done by
+component exchanges. It uses one bit at the base-four address
+of the other eight colours, so the set fits in 65,536 bits. To
+test the effect of a swap at one site, keep all other digits fixed.
+The four possible values of this digit give four bits. Swap the
+corresponding bits of the set. Looking up the old word in the new
+set is the same as looking up the new word in the old set.
+[Lean proves this](../MettapediaFourColor/LocalPortParallelSwap.lean)
+and [composes it along an interval](../MettapediaFourColor/LocalPortParallelInterval.lean)
+of arbitrary length. [Micromath checks the local rule](../../../tools/fourcolor/micromath/embedded/README.md#moving-one-digit-through-a-set).
+Lean generates the initial set from the petal constraints and checks
+the seven rounds with kernel arithmetic. No stored strategy is used.
+
+For each additional pentagonal petal the actual rim has one fewer
+site. The [shortening theorem](../MettapediaFourColor/LocalPortProfile.lean)
+transports the strategy to the shorter rim. It keeps both seams of
+each petal and restricts a successful filling to the sites still
+present. [The spherical proof](../MettapediaFourColor/StraightCoupledWheel.lean)
+obtains the correct boundary, cyclic order and cuts from the original
+rotation. It reconstructs a proper field in the same exterior class.
+The claim of seven rounds concerns the upper profile. It is neither
+a bound of seven individual switches nor a fixed four-port diameter.
 
 ### When can all the useful choices coexist?
 
