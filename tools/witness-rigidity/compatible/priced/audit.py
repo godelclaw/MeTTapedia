@@ -159,6 +159,7 @@ ADDITIONS = {
     "FractionalSearchAudit.lean": 8,
     "ProfileTilingAudit.lean": 20,
     "MaskOptimalAudit.lean": 1,
+    "VertexLiftAudit.lean": 23,
 }
 
 
