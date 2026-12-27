@@ -169,6 +169,7 @@ ADDITIONS = {
     "ChainGraphAudit.lean": 33,
     "ClauseGraphAudit.lean": 26,
     "LatticePackingAudit.lean": 42,
+    "QuantileAudit.lean": 55,
 }
 
 
