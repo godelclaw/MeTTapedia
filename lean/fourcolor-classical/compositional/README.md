@@ -5845,6 +5845,39 @@ successive darts to the petal indices. This specializes the earlier
 induced-cycle arguments to the geometric cut hypothesis directly.
 The proof never needs a vertex-minimal counterexample.
 
+### A pentagon without a triple
+
+Suppose a pentagon touches another pentagon, but at none of its
+corners do three pentagons meet. With all faces of size five or
+six the neighbours then read 56666 or 56566, up to orientation
+and starting edge. Indeed the two neighbours on either side of
+the marked one must be hexagons, and at most one of the last two
+can be pentagonal. The [dart proof](../MettapediaFourColor/LocalPortFloodCluster.lean)
+makes this choice on the embedded map.
+
+For 56566, number the outside ring from 0 to 7, with seams
+0, 1, 3, 4, 6. Give 4, 6, 0 a common name in this order. The
+only possible short contacts between them go through 5 and 7.
+They form a path, so the preceding construction gives an exterior
+colouring. Every other position except 2 already sees a marked
+position. What if 2 received the common name too?
+
+Temporarily put back the petal facing 1, 2, 3 with the common
+name. To make room, [remove 1 and 3, then 2](../MettapediaFourColor/LocalPortFloodGap.lean).
+Each end loses one inward neighbour and sees the common name
+twice. The middle loses both ends. This leaves at most four
+effective neighbours at each removal. Restoring in reverse
+order with the four-neighbour rule forces 2 to differ as well.
+Withdraw the temporary petal. The exterior now has exactly the
+required marked positions, and the 56566 exchanges and filling
+give a complete colouring.
+
+Consequently, in [the remaining problem](../MettapediaFourColor/LocalPortFloodResidual.lean)
+with faces of size at most six, every pentagon touching another
+must participate in a triple. The 55566 run is already excluded.
+An isolated pentagon meets neither test. Larger faces remain
+unrestricted.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

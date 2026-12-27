@@ -61,6 +61,7 @@ import MettapediaFourColor.LocalPortZigzagEscape
 import MettapediaFourColor.LocalPortLevelingCaps
 import MettapediaFourColor.LocalPortFloodGain
 import MettapediaFourColor.LocalPortFloodImprove
+import MettapediaFourColor.LocalPortFloodResidual
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2539,6 +2540,33 @@ run_cmd do
      ``Port.Height.Flood.read_run,
      ``Port.Height.Flood.run_colour,
      ``Port.Height.Flood.run_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Opening a gap and forcing a pentagonal triple"
+    [``Port.Height.Flood.promote,
+     ``Port.Height.Flood.End.peels,
+     ``Port.Height.Flood.close_gap,
+     ``Port.Height.Flood.Band.initial,
+     ``Port.Height.Flood.flanked,
+     ``Port.Height.Flood.exact_field,
+     ``Port.Height.Flood.separated_pins,
+     ``Port.Height.Flood.gap_wheel,
+     ``Port.Height.Flood.twoApart_pattern,
+     ``Port.Height.Flood.apart_colour,
+     ``Port.Height.Flood.apart_gain,
+     ``Port.Height.Flood.offset,
+     ``Port.Height.Flood.separated_word,
+     ``Port.Height.Flood.profile,
+     ``Port.Height.Flood.unclustered,
+     ``Port.Height.Flood.clustered,
+     ``Port.Height.Flood.necessary,
+     ``Port.Height.Flood.sufficient]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
