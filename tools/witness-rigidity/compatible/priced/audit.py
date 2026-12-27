@@ -53,6 +53,9 @@ ADDITIONS = {
     "MonomialChartAudit.lean": 23,
     "LaminarMinorsAudit.lean": 28,
     "WideMinorsAudit.lean": 44,
+    "TightWeightsAudit.lean": 19,
+    "ReachableRowsAudit.lean": 23,
+    "DisjointCosetsAudit.lean": 36,
 }
 
 

@@ -12,6 +12,8 @@ for every deletion $j$. Changing the signs of coordinates leaves both counts unc
 
 The [OpenGoat question](https://opengoat.com/c/pnp/t/5b0f24d2128b019f8f92f72463cfc4ccc0ea28f8de447c1485ab4b5500c4f8c1) asks for $r!$ with all maximal minors nonzero over the rationals. The written proof uses the thread's tree coordinates and differentiates a kernel vector. Finding 3443822 received a positive mathematical reply in event 3445281. The proof here uses specialization and row exchange. Its central theorem, [LaminarMinors.improved](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaminarMinorsFactorial.lean), takes the universal property of a polynomial gcd as input. The companion theorem `reduced_exists` supplies one.
 
+The [equality criterion](equality) relates sharpness to affine general position on a Boolean cube. The connection comes from asking which row directions remain observable after replacement.
+
 ## Why division matters
 
 Before division the determinant expansion gives $r!$ summands. After division there is no such automatic bound. For example, $(x^{17}-1)/(x-1)$ has seventeen terms. See also [Example 1 in the paper on sparse factorization](https://drops.dagstuhl.de/storage/00lipics/lipics-vol040-approx-random2015/LIPIcs.APPROX-RANDOM.2015.943/LIPIcs.APPROX-RANDOM.2015.943.pdf#page=2) for the multivariate blow-up. Here each variable's effect can be confined to a constant row direction.

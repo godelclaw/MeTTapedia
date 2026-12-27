@@ -1,0 +1,91 @@
+# When does the factorial bound become an equality?
+
+The [bound](..) for laminar variable rectangles counts injections from $r-a$ retained rows into $r$ columns. In a full spark $r$ by $r+1$ matrix over the rationals, can one maximal minor really have $r!/a!$ monomials after division by the common polynomial gcd? The [OpenGoat follow-up](https://opengoat.com/c/pnp/t/70940259e3aca8575688cd47077d961744b0c6a343e7a9a40d5307714cdc54d0) asks for the pairs $(r,a)$, where $a$ is the dimension of the constant row space over the base field. The written answer is finding 3446321.
+
+Let $m(d)$ be the largest size of a set of vertices of the Boolean $d$-cube such that every $d+1$ of them are affinely independent over the rationals.
+
+| Parameters | Equality attainable |
+|---|---|
+| $a=0$ or $a=1$, with $a\le r$ | Always |
+| $2\le a<r$ | Exactly when $r\le m(a-1)$ |
+| $a=r\ge2$ | Exactly when $r\ge3$ |
+
+This is a finite decision criterion even without a formula for $m$. For the middle row, prepend a row of ones to every binary $(a-1)$ by $r$ array. For each array take the product of the squares of all $a$ by $a$ minors. The sum of the products is positive exactly in the attainable cases.
+
+**Proof status.** Lean proves the necessity of the Boolean configuration, the exceptional obstruction and the general slice and parity bounds. The construction below is a mathematical proof. The small maxima are separate exact computations. The asymptotic existence statement uses an external random matrix theorem.
+
+## Necessity
+
+In fact the [necessary condition](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsNecessary.lean) works in arbitrary codimension over any field of characteristic zero. Only one nonzero maximal minor is required. Fix a target column list $J$ at equality. Write $b=r-a$, assume $a>0$, and work in the independent increment coordinates of the [primitive presentation](..).
+
+* Let $V$ consist of constant rows in the fraction-field row space. Define $U$ to contain the constant output directions $u$ for which $Ay=d u$ for some polynomial vector $y$ and nonzero polynomial $d$, with $vy=0$ for every $v\in V$. These vectors form a subspace. Replacing $a$ original rows by a basis of $V$ while preserving rank shows that the remaining $b$ row positions detect $U$. Any output vanishing on those positions is zero.
+* Each rectangle contributes an increment times $u_i v_i^T$, with both vectors binary. Either $v_i\in V$ or $u_i\in U$. Indeed, if $v_i$ is outside, take a kernel vector seen by $v_i$. Negate the corresponding increment in that vector. The result still reads zero on $V$, while its image under the original matrix is a nonzero polynomial multiple of $u_i$. Negating **all** increments does the same for the constant all-ones term. In particular either the column ones vector is in $V$ or the row ones vector is in $U$.
+* These alternatives yield a [binary generating set](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/ReachableRowsBinary.lean) for $V$. Expand any constant relation as a polynomial combination of rows after clearing a denominator. The combination annihilates all reachable directions by definition. Thus only terms with column indicators in $V$ are needed. Extracting a nonzero coefficient of the denominator descends the expression to the ground field.
+* Equality forces every injection to have a distinct exponent and a completing permutation without a zero factor. Every nonzero vector in $V$ can serve as one of the replacement rows. If it is supported on at most $b$ target columns, an injection can occupy all of them. Thus every $a$ target positions detect $V$. Each retained row has pairwise distinct entries on $J$, since a repeated entry would let a free row exchange columns with a constant row without changing the exponent.
+
+The key extra restriction is that **ones belongs to $V$**. Assume the contrary. Then $U$ contains ones, so every original row can be retained in some maximal presentation by [row exchange](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/TightWeightsExchange.lean). Thus all rows separate the paths through the target columns.
+
+Choose a minimal nonempty rectangle $R\times T$ with row indicator outside $U$. Such a rectangle exists by the generating argument and $a>0$. Its column indicator belongs to $V$, so $k=|J\cap T|\ge b+1$. For each of these $k$ columns remove from $R$ all rows covered there by strict subrectangles. The remaining sets $S_j$ have indicators congruent to $\mathbf{1}_R$ modulo $U$. This follows by taking the union of a laminar family of subsets with indicators in $U$. Each $S_j$ is nonempty. They are pairwise disjoint, since two surviving cells in the same row would have the same ancestor rectangles.
+
+The following [diagonal argument](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsDiagonal.lean) is independent of the matrix problem. The $k$ vectors
+
+$$
+w_j=\mathbf{1}+\sum_\ell(\mathbf{1}_{S_j}-\mathbf{1}_{S_\ell})
+$$
+
+belong to $U$. On a point of $S_i$, the vector $w_j$ takes the value $k$ for $j=i$ and zero otherwise. They are independent, contradicting detection by $b$ coordinates. The assumption $k\ne0$ in the field matters. In characteristic two the two singleton indicators in two coordinates lie in one nonzero coset modulo the span of ones.
+
+Extend ones to a binary basis for $V$ and restrict to the target columns. Every maximal minor survives, giving the required affine general position. If $a=r$ and every original maximal minor is nonzero, the basis has to work on **all** columns by [proportionality](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsFull.lean). Three points cannot fit this condition on a one-dimensional Boolean cube, ruling out $a=r=2$.
+
+## Construction
+
+For $1\le a<r$ take a passing array with the leading ones row and duplicate one column. For $a=1$ the array is just ones. Use these $a$ binary rows as constants and fill $b$ additional rows with independent variables, one per cell. For $a=0$ start directly with the variable rows. Every column deletion leaves constant rank $a$. Expanding on the variable rows gives at least one nonzero term per deletion. For the deletion of the duplicate every injection contributes, with coefficient the corresponding signed minor of the constant basis. Different injections give distinct terms. The minors are primitive because omitting a variable's column gives a nonzero determinant independent of it. A constant row outside the binary span would give a nonzero bordered minor by the same expansion, so the dimension is exactly $a$.
+
+Realize each binary row except the first by putting a fresh variable on its support and ones elsewhere. Subtracting the first row and dividing by the variable minus one recovers the binary row. All determinants acquire the same factor. All nonempty variable rectangles are disjoint.
+
+For $a=r\ge3$ use ones and the indicators of pairs $\{i,r\}$ for $1\le i<r$ on $r+1$ columns. The kernel consists of multiples of $(1,\ldots,1,-1,2-r)$, with every coordinate nonzero. Use the same realization. When $a=r=1$ the ones row alone suffices.
+
+## How large is the cube configuration?
+
+Two parallel coordinate slices each contain at most $d$ points, so $m(d)\le 2d$. If equality holds then each bit is balanced, and each pair of bits agrees on exactly half the points by slicing with the two hyperplanes $x_i=x_j$ and $x_i+x_j=1$. The sum of pairwise Hamming distances of three binary rows is even. Applying this to two bit rows and the all-ones row gives $3d$ even when $d\ge2$. Lean proves the [strict bound for odd dimensions at least three](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/DisjointCosetsParity.lean).
+
+A lower bound follows from [Tikhomirov's singularity theorem](https://arxiv.org/abs/1812.09016). Fix $c>1$ with $c^c/(c-1)^{c-1}<2$, for example $1.293$. For $a$ sufficiently large, $m(a-1)\ge\lfloor ca\rfloor$. Take a random $a$ by $\lfloor ca\rfloor$ matrix of independent uniform signs. Each $a$-column minor is singular with probability $(1/2+o(1))^a$. Stirling's formula and the union bound make the probability that any such minor is singular tend to zero. Multiply each column by its first entry, then replace each later row by half its sum with the first. The resulting array has the required binary form. This argument gives no effective small threshold.
+
+## Exact finite controls
+
+| Cube dimension $d$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Maximum $m(d)$ | 2 | 4 | 5 | 6 | 7 | 9 | 10 | 12 |
+| Sets of size $d+1$ | 1 | 4 | 58 | 3008 | 556192 | | | |
+| Sets of size $d+2$ | 0 | 1 | 8 | 1088 | 309056 | | | |
+
+[The vertex enumeration](cube.py) translates a point to zero by complementing coordinates. It checks all simplices through zero by integer Laplace expansion, then extends each sorted set one vertex at a time. Double counting pairs of a set and a marked vertex converts the counts through zero to counts of all subsets. This enumerates dimensions one through five. It also checks the larger positive witnesses independently with SymPy, including all 220 minors at $d=8$.
+
+[The row enumeration](slices.cpp) checks the maxima through dimension eight. Its first three output columns are $a$, the tested width, and one for existence or zero for impossibility. They are followed by visit counts by depth and the witness rows as integer bit masks. The leading ones row is implicit. The width-12 example at $a=9$ is supplied directly and verified. Each negative search is exhaustive, and deleting columns preserves the property.
+
+* In sign coordinates each row can be complemented and any row can become the all-ones row by multiplying columns by signs. In bit coordinates this last operation is XOR with the chosen pivot, including the formerly constant row in the new list. All these operations preserve every independence test. Orient each bit row to have at most half the bits set.
+* Among all equivalent arrays take a lexicographically greatest tuple of row masks. The masks strictly decrease. Columns read from high to low are lexicographically decreasing, with ties allowed on a prefix. A prefix cannot be improved by changing its pivot, reordering its rows, flipping their orientations and sorting columns. Any such improvement extends to the rest of the matrix by using the same pivot and column permutation and orienting the remaining rows afresh. The search tries every possible next mask consistent with these facts.
+* Row weights and pairwise distances obey both slice bounds. The rows already present must be independent on every $a$-column set. This check uses fraction-free elimination after subtracting one column and expanding along the ones row. Exact divisions are checked. The entries at each stage are signed subdeterminants of matrices of order at most nine with entries of magnitude at most one. Hadamard's inequality bounds them by $9^{9/2}$, so signed 64-bit arithmetic suffices even before cancellation.
+* At $a=8$ and width 11 the extra pivot and ordering tests cut the number of six-bit-row prefixes inspected after rank filtering from 150213 to 434. Both runs were negative. These are counts of surviving prefixes.
+
+## Verification
+
+Run the following from this directory. The positive controls use Python with SymPy and the second enumeration uses C++20.
+
+```sh
+python3 -B cube.py
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -pedantic slices.cpp -o slices
+./slices
+```
+
+Run the Lean audits from `lean/mettapedia`. The [injection](../../../../../TightWeightsAudit.lean), [reachability](../../../../../ReachableRowsAudit.lean) and [coset](../../../../../DisjointCosetsAudit.lean) audits cover 19, 23 and 36 results.
+
+```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.DisjointCosetsFull
+for family in TightWeights ReachableRows DisjointCosets
+do
+  lake env python3 -B ../../tools/witness-rigidity/replay.py "$family"Audit
+done
+```
+
+The result controls the size of an expanded witness in a specified representation. It gives no lower bound for a computation that shares subexpressions or chooses a different presentation.
