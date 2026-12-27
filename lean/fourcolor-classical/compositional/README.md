@@ -6481,6 +6481,49 @@ cover entry to those exchanges or a direct filling. In the
 a large face with no second large face within five steps must
 therefore have all pentagonal or all hexagonal neighbours.
 
+### When two pentagons touch the same large face and each other
+
+Suppose a pentagon P touches a large face V with no other large
+face within five steps of V. As above, take exterior fields from
+the single gaps or from the absence of a crowded cluster.
+Pick either common neighbour Y. If it is a hexagon, the previous
+argument applies. Here is why the other case works.
+
+* Let Y be a pentagon. On the other side of the P–Y edge is
+  a face X. It misses V. If X has size five it serves as the
+  pentagonal centre with P as a petal.
+* Otherwise X has size six. Put P and Y at positions 0 and 5
+  around X, in either order. The flanks in positions 1 and 4
+  both miss V. Indeed, the [short cycle argument](../MettapediaFourColor/LocalPortFloodMissingFlank.lean)
+  would force a chord among the six neighbours of X. A pentagonal
+  flank can therefore serve as the centre in the same way.
+* This leaves the pattern **56ab65** around X, where a and b
+  independently have size five or six. V must occupy the shared
+  end of petals 5 and 0. Start the new rim there. This is the
+  one position where a large face could obstruct a chain, and
+  [every choice marks it](../MettapediaFourColor/LocalPortFloodDoubleWheel.lean).
+
+| Petals | Marked positions |
+| --- | --- |
+| 565565 | 035 |
+| 565665 | 036 |
+| 566665 | 0357 |
+
+For 566565 read 565665 backwards from position 0. The reflection
+moves every exchange on the same exterior. These three finite
+plays use 75 exchange rows in Lean, including the later replies.
+The [Micromath checks](../../../tools/fourcolor/micromath/embedded/README.md#two-pentagons-at-a-common-seam)
+cover direct fillings and entry to a play.
+
+Thus [a single large face touching any pentagon](../MettapediaFourColor/LocalPortFloodJoinedCrowns.lean)
+suffices without a colouring hypothesis. More locally, the
+two-pentagon case needs only that P and Y each have no other
+large face within four steps. In the [remaining problem](../MettapediaFourColor/LocalPortFloodJoinedGain.lean)
+every pentagon touching V must see another large face within four
+steps, or both common neighbours must themselves be pentagons
+which each see another large face within four steps. The other
+large faces may differ.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

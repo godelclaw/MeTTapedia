@@ -3924,3 +3924,27 @@ The stream has 153,927 instructions and 1,469,438 bytes or
 1,058,612 bytes with Zstandard. Median replay took 8.12 ms
 over five runs. Lean handles the subsequent exchanges and
 [selection on a large face](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodMixedLink.lean).
+
+## Two pentagons at a common seam
+
+Run `phase_pivot_laws.py` with `--seams` and the same four arguments.
+Position 0 is shared by the first and last petals. The first
+three colours are named 0, 1, 2. Each letter is nonzero and
+neighbours have different colours.
+
+| Petals | Rim | Starts | Need an exchange |
+| --- | --- | ---: | ---: |
+| 565565 | 0120a0bc | 18 | 8 |
+| 565665 | 0120ab0cd | 36 | 25 |
+| 566665 | 0120a0b0cd | 54 | 23 |
+
+On the first and last layouts, reading backwards from position
+0 and renaming all colours together reduces the starts to 12
+and 33 representatives. On the middle layout the reflected
+play handles 566565. Lean checks the subsequent exchanges
+and the [shared position in the actual graph](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodDoubleWheel.lean).
+Both checkers accepted the direct filling or exchange entry
+challenge. Removing 0120101023 from the last layout breaks it.
+The stream has 123,104 instructions and 1,165,444 bytes or
+865,958 bytes with Zstandard. Median replay took 6.99 ms over
+five runs.

@@ -76,6 +76,7 @@ import MettapediaFourColor.LocalPortFloodMultipleGain
 import MettapediaFourColor.LocalPortFloodAnchoredGain
 import MettapediaFourColor.LocalPortFloodPivotGain
 import MettapediaFourColor.LocalPortFloodTiedGain
+import MettapediaFourColor.LocalPortFloodJoinedGain
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3169,6 +3170,47 @@ run_cmd do
      ``Port.Height.Flood.tied_crowns,
      ``Port.Height.Flood.tied_remaining_iff,
      ``Port.Height.Flood.onePair_of_tied]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Two pentagons at a common seam"
+    [``Port.Height.Flood.order565565,
+     ``Port.Height.Flood.anchor565565,
+     ``Port.Height.Flood.order565665,
+     ``Port.Height.Flood.anchor565665,
+     ``Port.Height.Flood.order566665,
+     ``Port.Height.Flood.anchor566665,
+     ``Port.Height.Flood.order566565,
+     ``Port.Height.Flood.anchor566565,
+     ``Port.Height.Flood.turns565565,
+     ``Port.Height.Flood.turns565665,
+     ``Port.Height.Flood.turns566665,
+     ``Port.Height.Flood.SeamFlip.ready,
+     ``Port.Height.Flood.SeamFlip.route,
+     ``Port.Height.Flood.SeamFlip.strategy,
+     ``Port.Height.Flood.SeamFlip.names,
+     ``Port.Height.Flood.play565565,
+     ``Port.Height.Flood.play565665,
+     ``Port.Height.Flood.play566665,
+     ``Port.Height.Flood.play566565,
+     ``Port.Height.Flood.seam_profile,
+     ``Port.Height.Flood.outside_edge,
+     ``Port.Height.Flood.common_dart,
+     ``Port.Height.Flood.missing_flank,
+     ``Port.Height.Flood.shared_end,
+     ``Port.Height.Flood.double_wheel,
+     ``Port.Height.Flood.paired_pentagons,
+     ``Port.Height.Flood.isolated_contact,
+     ``Port.Height.Flood.large_contact,
+     ``Port.Height.Flood.sole_high_contact,
+     ``Port.Height.Flood.joined_crowns,
+     ``Port.Height.Flood.joined_remaining_iff,
+     ``Port.Height.Flood.onePair_of_joined]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

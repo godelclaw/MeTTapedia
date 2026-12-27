@@ -24,13 +24,18 @@ TIES = {
     "55666": ("TieTurns55666", "01ab0c0d", 63),
     "56566": ("TieTurns56566", "01a0bc0d", 36),
 }
-LAYOUTS = {**PROFILES, **TIES}
-OMIT = {"565656": "012023031", "56566": "01201201"}
+SEAMS = {
+    "565565": ("SewnTurns565565", "0120a0bc", 18),
+    "565665": ("SewnTurns565665", "0120ab0cd", 36),
+    "566665": ("SewnTurns566665", "0120a0b0cd", 54),
+}
+LAYOUTS = {**PROFILES, **TIES, **SEAMS}
+OMIT = {"565656": "012023031", "56566": "01201201", "566665": "0120101023"}
 
 
 def choices(profile):
     name, mask, _ = LAYOUTS[profile]
-    suffix = name if profile in TIES else name + "Turns"
+    suffix = name + "Turns" if profile in PROFILES else name
     text = (LEAN / f"LocalPortFlood{suffix}.lean").read_text()
     result = []
     for kind, width in (("stops", len(profile) + 1), ("stalls", len(mask))):
@@ -85,6 +90,8 @@ class Pivot(Law):
         words = [row]
         if profile == "565656":
             words.extend(rename(row[i:] + row[:i]) for i in (3, 6))
+        if profile in ("565565", "566665"):
+            words.append(rename(row[:1] + row[:0:-1]))
         if profile in TIES:
             # The first edge is 01. The other naming exchanges 2 with 3.
             words.append([(self.xor(a, b), b) for a, b in row])
@@ -129,6 +136,9 @@ def readback(raw, cases, profiles):
                     names = {}
                     orbit.append(tuple(names.setdefault(x, len(names)) for x in w[i:] + w[:i]))
 
+            if tag in SEAMS and tag == tag[::-1]:
+                names = {}
+                orbit.append(tuple(names.setdefault(w[-i], len(names)) for i in range(len(w))))
             if tag in TIES:
                 orbit.append(tuple((0, 1, 3, 2)[i] for i in w))
 
@@ -155,8 +165,8 @@ def readback(raw, cases, profiles):
         print(tag, len(legal), "distinct words,", len(delayed), "need an exchange")
 
 
-def main(um, bridge, dk, folder, ties=False):
-    profiles = TIES if ties else PROFILES
+def main(um, bridge, dk, folder, ties=False, seams=False):
+    profiles = SEAMS if seams else TIES if ties else PROFILES
     prove_laws(um, bridge, dk, folder, 4,
                lambda t: [Pivot(t, tag) for tag in profiles],
                lambda raw, cs: readback(raw, cs, profiles), lambda cs: cs[-1].broken)
@@ -167,6 +177,8 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     for name in ("micromath", "curriculum", "dk", "output"):
         parser.add_argument(name, type=lambda s: Path(s).resolve())
-    parser.add_argument("--ties", action="store_true", help="allow unmarked sites of colour zero")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--ties", action="store_true", help="allow unmarked sites of colour zero")
+    group.add_argument("--seams", action="store_true", help="two consecutive pentagonal petals")
     args = parser.parse_args()
-    main(args.micromath, args.curriculum, args.dk, args.output, args.ties)
+    main(args.micromath, args.curriculum, args.dk, args.output, args.ties, args.seams)
