@@ -5359,6 +5359,124 @@ Lean proves the distance penalty from its stated separation, the
 refinement colouring, the intrinsic recognition and the native
 gain. General supply of a successful marking is open.
 
+### When two defects force a cut
+
+Consider the simple cubic graphs of `Local.Geometry`. For signs $p$
+call the same-sign edges marks. Suppose they lie in a matching and the
+best such matching leaves exactly two vertices free. Write $m$ for the
+number of marks. A pin is an end of a mark. A directed shore $R$ contains
+all the plus pins, no minus pins, and every edge out goes from plus to
+minus. Choose either sign as plus.
+
+**Finding the cut.** [Counting the two signs](../MettapediaFourColor/LocalPortShoreTight.lean)
+gives one defect of each sign and equal numbers of plus and minus
+vertices. There are $m$ pins of each sign. If $R$ contains $A$ plus and
+$D$ minus vertices, count the three incidences at each vertex with
+opposite signs. Interior edges cancel except for the marks. Counting
+again with just a best matching $M$ gives
+
+$$
+ 3(A-D) = |\partial R|+m,\qquad
+ A-D = m+|\partial_M R| + f_+ - f_- ,
+$$
+
+where $f_+,f_-$ count free vertices of each sign inside. Therefore
+$|\partial R| \ge 2m-3$. Hall's theorem on the unpinned vertices
+gives a shore of width at most $2m-3$ since the marks cannot be
+completed. At equality $M$ never crosses, and the minus defect is
+inside, the plus defect outside. This holds for **every** optimal
+$M$ at these signs on **every** tight shore. In particular every
+[exposable vertex](../MettapediaFourColor/LocalPortShoreSites.lean)
+has a prescribed side.
+
+**The gates.** For any perfect matching $B$ its crossings plus the
+number of plus pins paired on marked edges of $B$ total $m-1$.
+If $B$ avoids $M$ it uses $m-1$ crossing edges. There are $m-2$
+left in $E=G\setminus B$. In a union of components of $E$ restricted
+to $R$, the [number of pins](../MettapediaFourColor/LocalPortShorePiece.lean)
+equals the number of outgoing $E$ edges plus twice the number of
+defects there. Indeed the signed incidence calculation on that piece
+applies to $M$ and $E$, of degrees one except at the defect, and two
+everywhere, respectively. Thus an ordinary path from gate to gate has
+one mark, a path through the defect two. A closed circuit has one
+mark if it contains the defect and zero otherwise.
+
+**What to send across the cut.** Specify the exact set of crossing
+edges used by $B$. Each side chooses its own matching covering its own
+vertices and agreeing with that set. A remaining gate is offered if its
+local end belongs to the unique odd component on that side after removing
+the chosen matching. Equivalently a union of local components has odd
+size exactly when it contains that end. In the disjoint case one can
+[walk there from the defect](../MettapediaFourColor/LocalPortShoreRead.lean).
+Take the union of offers over the local choices, retaining a witness for
+each offer. One common gate suffices. Select its two witnessing matchings,
+[combine their rows](../MettapediaFourColor/LocalPortShoreJoin.lean)
+and reserve that gate as the only crossing of a second colour. With all
+other crossings removed, every component has even order since the two
+ends of the reserved gate lie together. Alternation gives the second
+matching. The remaining edges give the third. The converse follows by
+reading the colour with [just one crossing](../MettapediaFourColor/LocalPortShoreUnique.lean).
+
+When $m=6$, the cut has nine edges. This includes the case where every
+face length plus its number of marked edges is six. Each colour crosses
+an odd number of times, at most five, so the only distributions up to
+permutation are $1,3,5$ and $3,3,3$. A colour with five crossings misses
+all six marks. Thus [one common gate is equivalent](../MettapediaFourColor/LocalPortShoreOmission.lean)
+to some colouring omitting a colour on the marks. The tests can range
+over all perfect matchings avoiding the marks, even those overlapping
+the optional part of $M$. For each such mask there are just four live
+gates. A nonempty offer set contains at least two gates since its odd
+component has even boundary in $E$. Hence a third offer on either side
+and any offer opposite suffice. [Failure of this test](../MettapediaFourColor/LocalPortShoreSupply.lean)
+forces, at each mask, a silent side or exactly two complementary
+pairs of offers. This leaves the balanced distribution available.
+For arbitrary $m$ the count still holds, but more gates may be needed.
+
+**A family with interchangeable caps.** Draw a 15-cycle numbered
+from zero. For $i=0,1,2$ attach vertex $15+i$ to $5i-1,5i+2$
+modulo 15 and to a central vertex 18. The nine outlets in order are
+$0,1,3,5,6,8,10,11,13$. Their slot numbers start at zero. Use two
+copies and any positive number of rings of 18 vertices. At each ring
+wire slot $i$ to $2i$ and use $2i+1$ as the next outlet. At the far cap
+connect $i$ to slot $t-i$ modulo nine. Rotation by three slots preserves
+the cap, so $t=0,1,2$ suffice. The drawing has three pentagons and three
+hexagons inside each cap, three pentagons and six hexagons at each end
+join, and nine hexagons at each ring join.
+
+Mark the three edges $(5i,5i+1)$ at each end. Give the first cap's
+outlets and vertices 15 through 17 plus signs, the other vertices minus
+signs. Alternate along the wires and rings and reverse signs at the
+far cap. These are exactly the six marks. The first cap has seven
+minus vertices with just six unpinned neighbours. To expose both
+centres, keep the marks, match $15+i$ to $5i+2$ and $5i+3$ to $5i+4$
+at both ends, and pair $2i$ with $2i+1$ in the rings. This proves
+deficiency two. The cap itself is a tight shore.
+
+Leave slots $2,4,6,8$ live. Use the other five wires in the first
+colour and pair $2i$ with $2i+1$ in that colour at each live slot.
+The remaining paths through one ring have even order and carry each
+live slot to the preceding live slot. The cap choices for the first
+colour can be checked by tracing the unused edges.
+
+| Internal pairs | Live slots | Offers |
+|---|---|---|
+| 2–3, 4–16, 6–7, 9–10, 12–13, 14–15, 17–18 | 2,4,6,8 | 6,8 |
+| 1–2, 4–5, 7–8, 9–17, 11–12, 14–15, 16–18 | 1,3,5,7 | 1,3 |
+
+Reflect by $j\mapsto 1-j$ on the 15-cycle and $i\mapsto-i$ on
+the three central spokes. This sends slot $s$ to $1-s$. The first
+row and its reflection offer all four live slots between them.
+At the far end use the second row, the first row, or the reflection
+of the second row for $t=0,1,2$, respectively. Carry one offer back
+through the rings and select the corresponding first cap. The same
+rule works at every length.
+
+The general counting, gluing and obstruction theorems are in Lean.
+The ring and cap construction here is a hand proof with
+[finite graph checks](../../../tools/fourcolor/micromath/embedded/README.md#matching-offers-across-a-cut).
+Universal supply of a successful mask or an alternative balanced
+repair remains open.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

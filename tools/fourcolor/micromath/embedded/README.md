@@ -3534,6 +3534,37 @@ Both checkers accepted the linked proof with 46,437 instructions,
 over five runs was 3.23 ms. The geometric recognition, matching
 existence and global counting are separate Lean proofs.
 
+## Matching offers across a cut
+
+Run `python3 -B phase_shore.py` here. The script constructs both
+matching witnesses and checks the third colour, faces, signs, short
+separators and local parities on spheres of orders 56, 74, 164 and
+254. On the 74- and 254-vertex spheres two failing complete first
+matchings exchange their cap choices and both resulting matchings
+extend. Every crossing edge of the first colour stays fixed.
+[The argument for arbitrary length](../../../../lean/fourcolor-classical/compositional/README.md#when-two-defects-force-a-cut)
+uses only two cap patterns and reflection.
+
+There is a limit to the single-gate argument. On each saved
+36-vertex input of `pair_complement.py`, the twelve marks give a
+tight cut of size 21. Of the 108 perfect matchings with bipartite
+complement, none uses more than eight marks. The crossing law
+therefore forces at least three crossings of every colour. The
+first input still has four successful matchings avoiding all
+marks. The second has none. These are fixed sign fields on
+colourable graphs.
+
+Run `phase_shore_laws.py` with the four arguments of
+`phase_layer_bend.py`. The statements cover overlap with three
+and two offers, complementary pairs under disjointness, parity
+cancellation at the shared gate and two successive colour changes
+on a strand. Readback tests every ten-bit input. Weakening three
+to two allows six disjoint ordered pairs, each with four settings
+of the spare bits. Both Micromath checkers accepted 45,974 linked
+instructions, 434,709 raw bytes and 295,241 Zstandard bytes.
+Median check time was 3.00 ms over five runs. These are Boolean
+implications. The geometric and matching arguments are separate.
+
 ## A returning set of contacts and a diagonal flip
 
 Run `python3 -B port_belt.py` with NetworkX. These are geometric
