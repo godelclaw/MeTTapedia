@@ -59,6 +59,8 @@ Here the width of the price poset means the largest antichain, by [the single un
 
 The price bound counts retained offers. It puts no lower bound on the number of gates in a program allowed to read the entire request, store arbitrary intermediate values and choose a new representation.
 
+[Communication protocols](protocols/) give exact deterministic, nondeterministic and unambiguous costs for this problem. With three services and two ordered prices the six accepting certificates become fourteen when each yes input needs a unique certificate.
+
 ## Verification
 
 The [Lean modules](../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use the prefix `MenuSum`.

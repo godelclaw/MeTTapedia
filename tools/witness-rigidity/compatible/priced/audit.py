@@ -135,6 +135,7 @@ ADDITIONS = {
     "FourPlaceAudit.lean": 33,
     "JointRankAudit.lean": 39,
     "MenuSumAudit.lean": 25,
+    "BinaryCutAudit.lean": 30,
 }
 
 
