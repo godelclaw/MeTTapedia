@@ -145,6 +145,20 @@ This gives a dependence on at most four columns of $C$ times the other pair. A r
 
 Finally take any pair $H$ outside $C$. No word of $H$ has weight one or two since it would give a dependence among at most two columns in the complementary triple including $C$. Apply the plane-code argument with $h=6$ and $\dim CH=8$. Shortening leaves eleven positions. This final contradiction proves the bound.
 
+### Why the equality argument works for abstract codes
+
+The [minimality condition](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCircuitModel.lean) is taken over all five-tuples of codes on the same positions, each containing the constant word and admitting a cubic spike at $o$. An alternative relation with a nonzero coefficient at $o$ and a zero coefficient elsewhere would allow [deletion of a position](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCircuitDelete.lean). This gives both [independence on proper subsets](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCircuitIndependent.lean) and the [two-term replacement rule](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurCircuitCombine.lean). Reassigning an ordinary direction to another ordinary direction preserves the cubic spike.
+
+Here is the key step of the [puncturing proof](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurRepeatPuncture.lean). Kill one repeated direction at $k$ with a word $f$ that vanishes nowhere else except at its copies. Choose a second word $g$ killing it and an outsider but missing $o$. If the punctured ranks saturated orthogonality, the mask of the zero set of $g/f$ would preserve the punctured code. The same mask works for **every** contraction vanishing at $k$. On the resulting one or two outside sites the first contraction gives a dependence in the other four factors. One site is impossible. On two sites $i,j$ the other four factors have identical columns since they contain the constant word. Applying the masked relation to $x-x_k 1$ for each word $x$ of the first factor gives
+
+$$w_i x_i+w_j x_j=(w_i+w_j)x_k.$$
+
+Thus a single ordinary direction replaces the two sites. This proves strictness and gives the [local ranks](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurRepeatLocal.lean). The [pair bound and global equalities](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurRepeatSix.lean) follow.
+
+The [triple proof](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurTripleExclude.lean) uses a shorter route to the spanning pair. If no pair spans three positions, every pair product there has dimension at most two. Each such product equals one of its factors. Indeed, both factors are contained in the product and if the first has rank one it consists of constants. Choosing one factor from each of the two opposite pairs would then recover the entire four-factor product on those positions. Its dimension is three by circuit independence, a contradiction. The spanning pair gives a [valid merge](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SchurTripleMerge.lean) and the rank bound rules out the triple.
+
+The [nonminimal control](lines.py) has six positions and product rank four. After puncturing a repeated direction, the ranks saturate the bound $2+2=4$. Both remaining pairs merge at the repeated direction, illustrating why minimality is used.
+
 ## The matching upper bound for sign
 
 For the specific [five-triple question](https://opengoat.com/c/pnp/t/42e9f4462688866159d0f40a7c7c6c3e1f1df2d30daba1888e01ef396e6008ba), Emenowicz E3422348 gives the reduction to the cubic. Only necessity of the cubic equation is needed for the lower bound. For the upper bound we use points with full support, where the [rational lift](..) is explicit.
@@ -176,11 +190,11 @@ The dimension proof is a rational specialization of the linear transform method 
 
 The [finite checks](check.py) reconstruct the fourteen terms from rational blocks and test all 7,776 entries. They enumerate 16, 80 and 449 multiplicity profiles for 11, 12 and 13 terms, respectively. They check all local incidence patterns on two and three coincident positions, retaining 4 and 82 patterns respectively under the rank and independence conditions. These patterns are necessary local conditions only. The tests include a conic on eight points whose square and cube have dimensions five and seven, a perturbation whose square has dimension six, and a disconnected product of two dimension-three codes with product dimension four and stabilizer dimension two.
 
-The [product audit](../../../../SchurCodeAudit.lean) covers 38 results. The [restriction](../../../../SchurCutAudit.lean), [square](../../../../SchurSquareAudit.lean) and [general position](../../../../SchurMDSAudit.lean) audits cover another 60, 13 and 21. The [pairing](../../../../SchurPairAudit.lean) and [merge](../../../../SchurMergeAudit.lean) audits cover 36 and 33. The [letter](../../../../SchurLetterAudit.lean), [shape](../../../../SchurShapeAudit.lean) and [nine-position](../../../../SchurNineAudit.lean) audits cover 37, 30 and 26. Run from the Lean project directory.
+The [product audit](../../../../SchurCodeAudit.lean) covers 38 results. The [restriction](../../../../SchurCutAudit.lean), [square](../../../../SchurSquareAudit.lean) and [general position](../../../../SchurMDSAudit.lean) audits cover another 60, 13 and 21. The [pairing](../../../../SchurPairAudit.lean) and [merge](../../../../SchurMergeAudit.lean) audits cover 36 and 33. The [letter](../../../../SchurLetterAudit.lean), [shape](../../../../SchurShapeAudit.lean) and [nine-position](../../../../SchurNineAudit.lean) audits cover 37, 30 and 26. The [circuit](../../../../SchurCircuitAudit.lean), [repetition](../../../../SchurRepeatAudit.lean) and [triple](../../../../SchurTripleAudit.lean) audits cover 31, 21 and 13. Run from the Lean project directory.
 
 ```sh
-lake build Mettapedia.Combinatorics.WitnessRigidity.SchurNineSix Mettapedia.Combinatorics.WitnessRigidity.SignProductDimensions
-lake env python3 -B ../../tools/witness-rigidity/replay.py SchurCodeAudit SchurCutAudit SchurSquareAudit SchurMDSAudit SchurPairAudit SchurMergeAudit SchurLetterAudit SchurShapeAudit SchurNineAudit
+lake build Mettapedia.Combinatorics.WitnessRigidity.SchurTripleExclude Mettapedia.Combinatorics.WitnessRigidity.SignProductDimensions
+lake env python3 -B ../../tools/witness-rigidity/replay.py SchurCodeAudit SchurCutAudit SchurSquareAudit SchurMDSAudit SchurPairAudit SchurMergeAudit SchurLetterAudit SchurShapeAudit SchurNineAudit SchurCircuitAudit SchurRepeatAudit SchurTripleAudit
 python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/lines.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/merge.py
 python3 -B ../../tools/witness-rigidity/compatible/priced/cubics/five/check.py

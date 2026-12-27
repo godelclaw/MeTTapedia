@@ -51,5 +51,39 @@ def saturated():
     )
 
 
+def puncture():
+    # A nonminimal relation. Removing two equal columns saturates
+    # orthogonality, and each remaining pair combines at that direction.
+    a = [(1,) * 6, (0, 0, 1, 2, 0, 0), (0, 0, 0, 0, 1, 2)]
+    h = [(1, 0, 1, 1, 0, 0), (0, 1, 0, 0, 1, 1)]
+    w = (-1, -1, 2, -1, 2, -1)
+    words = [
+        [r * x * y for r, x, y in zip(row, b, c, strict=True)]
+        for row in a
+        for b in h
+        for c in h
+    ]
+    assert rank(words) == 4
+
+    def total(v):
+        return sum(x * y for x, y in zip(w, v, strict=True))
+
+    assert all(total(v) == 0 for v in words)
+    f = [x + y for x, y in zip(a[1], a[2], strict=True)]
+    assert all(f[2:])
+    assert 2 * rank([x[2:] for x in h]) == 4
+    assert all(
+        total([x * y * z for x, y, z in zip(f, b, c, strict=True)]) == 0
+        for b in h
+        for c in h
+    )
+    for k, i, j in [(0, 2, 3), (1, 4, 5)]:
+        assert all(w[i] * x[i] + w[j] * x[j] == (w[i] + w[j]) * x[k] for x in words)
+    print(
+        "nonminimal relation, punctured ranks 2+2=4, both pairs merge at the repeated direction"
+    )
+
+
 if __name__ == "__main__":
     saturated()
+    puncture()

@@ -101,6 +101,9 @@ ADDITIONS = {
     "SchurLetterAudit.lean": 37,
     "SchurShapeAudit.lean": 30,
     "SchurNineAudit.lean": 26,
+    "SchurCircuitAudit.lean": 31,
+    "SchurRepeatAudit.lean": 21,
+    "SchurTripleAudit.lean": 13,
 }
 
 
