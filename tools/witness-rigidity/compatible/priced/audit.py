@@ -137,6 +137,7 @@ ADDITIONS = {
     "MenuSumAudit.lean": 25,
     "BinaryCutAudit.lean": 30,
     "CommonItemAudit.lean": 37,
+    "PublicBitsAudit.lean": 26,
 }
 
 

@@ -10,6 +10,8 @@ Each of $k\ge2$ players has a private subset of the same $m\ge1$ items. The answ
 
 The partition bounds coincide for two players and for at most two items. In particular with two items the full partition number is $k^2+k+1$. The sum of the two field ranks stays at seven. The ranks allow arbitrary local factors with cancellation.
 
+[Public protocols](depth/) require exactly $k+2$ bits on two items for $k\ge3$. At three players, four bits can name a box but five bits are needed to determine the answer.
+
 ## Proof
 
 **Covers.** Name one common item. Inputs where every player holds just the same singleton require different boxes for different singletons, since one can mix two players' letters. On the other side, for each item name the first player missing it. Earlier players check that they have it. All these conditions are local. To force the $k^m$ boxes, for every assignment of one player to each item, let just that player lack the item. If assignments disagree anywhere, one can mix their letters to make that item common. This proves matching fooling set bounds on both sides.
