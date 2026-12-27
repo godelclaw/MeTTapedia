@@ -140,6 +140,8 @@ ADDITIONS = {
     "PublicBitsAudit.lean": 26,
     "IntervalBoxesAudit.lean": 13,
     "BlockLiftAudit.lean": 25,
+    "CubePriceAudit.lean": 30,
+    "BalancedCoverAudit.lean": 30,
 }
 
 

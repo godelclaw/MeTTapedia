@@ -44,6 +44,8 @@ Theorem 1.1 of [Biró, Howard, Keller, Trotter and Young](https://posets.tcs.uj.
 
 For three items, the three rotations of $10{*}$ and the word $111$ partition the nonempty sets. A nonconstant cyclic string of length three has just one transition from one to zero. The [pair bound](../) proves optimality even with arbitrary local predicates for $k\ge2$. For five items use the five rotations of each of $1{*}{*}00$ and $11{*}10$, together with $11111$. Fixing the last coordinate to zero gives the four-item construction. At ten players the five-item counts are 551 and 11,111. These are counts of labels, independent of how fast a circuit can compute an answer.
 
+[The exact price formula](optimum/) gives $W_{\rm OR}(s)$ for all block counts at integer $s\ge2$ and includes a Lean proof of the required interval construction.
+
 ## Verification
 
 The [Lean modules](../../../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity) use two prefixes.
