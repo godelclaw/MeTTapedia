@@ -93,7 +93,7 @@ For all large sizes, take tagged copies and pad with fewer than one block of iso
 
 ## A sharp criterion for private leaves
 
-With $N$ right vertices before padding, the [forest theorem](forests) characterizes when binary rank and ordered representative width attain $2^N$. This happens exactly for forests. The [list recovery theorem](recovery) shows that the distinct row count reaches $3^N$ exactly for bipartite pseudoforests. For a connected right graph, even constant prices give at least two thirds of the number of proper right words.
+With $N$ right vertices before padding, the [forest theorem](forests) characterizes when binary rank and ordered representative width attain $2^N$. This happens exactly for forests. The [list recovery theorem](recovery) shows that the distinct row count reaches $3^N$ exactly for bipartite pseudoforests. This restriction [costs an exponential factor in the attainable ratio](gap) even compared with a single sequence on which the distinct row count has maximal exponential growth. For a connected right graph, even constant prices give at least two thirds of the number of proper right words.
 
 ## What this measures
 

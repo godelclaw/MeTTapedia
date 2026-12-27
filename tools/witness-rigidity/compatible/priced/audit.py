@@ -77,6 +77,8 @@ ADDITIONS = {
     "DistinctGraphAudit.lean": 36,
     "ListObstructionAudit.lean": 24,
     "ListBranchAudit.lean": 20,
+    "CycleVolumeAudit.lean": 27,
+    "NearlyFullAudit.lean": 26,
 }
 
 
