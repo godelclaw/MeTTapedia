@@ -138,6 +138,8 @@ ADDITIONS = {
     "BinaryCutAudit.lean": 30,
     "CommonItemAudit.lean": 37,
     "PublicBitsAudit.lean": 26,
+    "IntervalBoxesAudit.lean": 13,
+    "BlockLiftAudit.lean": 25,
 }
 
 

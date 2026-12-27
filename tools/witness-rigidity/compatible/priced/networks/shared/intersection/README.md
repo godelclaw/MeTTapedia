@@ -12,6 +12,8 @@ The partition bounds coincide for two players and for at most two items. In part
 
 [Public protocols](depth/) require exactly $k+2$ bits on two items for $k\ge3$. At three players, four bits can name a box but five bits are needed to determine the answer.
 
+[Weighted interval partitions](intervals/) sharpen the yes partition count to exactly $3k+1$ for three items. For fixed $m$ they give the growth exponent $\lfloor m/2\rfloor$ using the interval theorem of Biró and colleagues.
+
 ## Proof
 
 **Covers.** Name one common item. Inputs where every player holds just the same singleton require different boxes for different singletons, since one can mix two players' letters. On the other side, for each item name the first player missing it. Earlier players check that they have it. All these conditions are local. To force the $k^m$ boxes, for every assignment of one player to each item, let just that player lack the item. If assignments disagree anywhere, one can mix their letters to make that item common. This proves matching fooling set bounds on both sides.
