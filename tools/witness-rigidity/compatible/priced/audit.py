@@ -149,6 +149,8 @@ ADDITIONS = {
     "PermutationCutsAudit.lean": 33,
     "EdgeWidthAudit.lean": 30,
     "SubsetABPAudit.lean": 45,
+    "OrderedBlocksAudit.lean": 19,
+    "BlockMobiusAudit.lean": 17,
 }
 
 
