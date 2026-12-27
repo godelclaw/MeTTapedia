@@ -9,6 +9,8 @@ Let $V$ be $n$-dimensional over a field with $q$ elements. A frame is an ordered
 \]
 The lower bound for covers permits reuse of tests and arbitrary overlap. For binary bases, any cover by products of this form requires at least $2^n-n$ products.
 
+The [integer permanent theorem](integer/) uses the cover bound, proves its attainment and gives the exact product count for all odd scales.
+
 ## Proof by extending one frame
 
 Fix a new nonzero test $g$ and put $H=\ker g$. Each passing $k$-frame spans a space $W$ of size $q^k$. There are $(q-1)q^{n-1}$ choices of the new vector outside $H$. Of these, the forbidden vectors in $W$ number $(q-1)q^{k-1}$ if $W$ is not contained in $H$, and zero otherwise. Counting the exceptional frames inside $H$ gives an exact recurrence before taking any maximum.

@@ -144,6 +144,7 @@ ADDITIONS = {
     "BalancedCoverAudit.lean": 30,
     "IntegerThreeAudit.lean": 29,
     "FrameCountAudit.lean": 34,
+    "IntegralPermanentAudit.lean": 24,
 }
 
 

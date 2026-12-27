@@ -1,0 +1,31 @@
+import Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanentResidue
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.form_apply
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.evaluate
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.expansion
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.kept_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.shortened
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.odd_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.four
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.binary_exact
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.contribution
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.signed
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.determinant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.cover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.binary_floor
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.cast_formula
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.odd_floor
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.reduce
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.any_upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.residue_exact
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.even_modulus
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.mod_four
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.flip
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.missing
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.IntegralPermanent.singleton_zero
