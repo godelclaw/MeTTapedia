@@ -43,6 +43,12 @@ colourability for every such sphere of maximum degree six. Different
 [pieces](MettapediaFourColor/FourCyclePieces.lean) can also use different
 laws, with degrees measured before gluing.
 
+The [pentagon step](MettapediaFourColor/FiveCycleDescent.lean) works in
+minimum degree five with no upper bound. An induced pentagon without a
+common degree-five neighbour can be cut and reassembled, preserving
+injective degree bounds on all recursive calls. The [hand argument](compositional/README.md#a-joint-choice-across-a-pentagon)
+explains why the two sets of complete boundary colourings must intersect.
+
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.

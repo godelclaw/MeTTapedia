@@ -87,6 +87,7 @@ import MettapediaFourColor.LocalPortFloodClusteredGain
 import MettapediaFourColor.LocalPortFloodSpokeWheel
 import MettapediaFourColor.LocalPortFloodOriginalSource
 import MettapediaFourColor.FourCyclePieces
+import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3605,6 +3606,74 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing degree descent construction {n}"
   logInfo m!"Clique gluing, both diagonals and both five-six branches verified in {seen.toList.length} declarations."
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Degree bounds across pentagonal cuts"
+    [``FourColor.FiveCycleChoice.reverse_pair,
+     ``FourColor.FiveCycleChoice.translate,
+     ``FourColor.FiveCycleChoice.parity,
+     ``FourColor.FiveCycleChoice.balance,
+     ``FourColor.FiveCycleChoice.junction,
+     ``FourColor.FiveCycleChoice.common,
+     ``FourColor.FiveCycleChoice.classify,
+     ``FourColor.FiveCycleChoice.proper,
+     ``FourColor.FiveCycleChoice.named,
+     ``FourColor.FiveCycleChoice.of_cone,
+     ``FourColor.FiveCycleChoice.of_fan,
+     ``FourColor.FiveCycleChoice.of_pair,
+     ``FourColor.FiveCycleChoice.compatible,
+     ``FourColor.FiveCycleChoice.repeated,
+     ``FourColor.FiveCycleChoice.spare,
+     ``FourColor.FiveCycleChoice.ear,
+     ``FourColor.DegreeParallel.raw_colour,
+     ``FourColor.DegreeParallel.supplied,
+     ``FourColor.DegreeParallel.simple_or_colourable,
+     ``FourColor.FourCycleDescent.smaller_rotation,
+     ``FourColor.FourCycleDescent.Smaller.on_rotation,
+     ``FourColor.PairHoleStar.fourth_corner,
+     ``FourColor.PairHoleStar.first_corner,
+     ``FourColor.PairHoleStar.raised,
+     ``FourColor.PairHoleStar.merged_le,
+     ``FourColor.PairHoleStar.retained_le,
+     ``FourColor.PairHoleStar.bound,
+     ``FourColor.FiveCycleChoice.steps,
+     ``FourColor.FiveCycleChoice.cap_embedding,
+     ``FourColor.FiveCycleChoice.cone_state,
+     ``FourColor.FiveCycleChoice.small_endpoints,
+     ``FourColor.FiveCycleChoice.pair_state,
+     ``FourColor.FiveCycleChoice.fan_bound,
+     ``FourColor.FiveCycleChoice.fan_state,
+     ``FourColor.FiveCycleChoice.ear_size,
+     ``FourColor.FiveCycleChoice.responses,
+     ``FourColor.FiveCycleChoice.both_responses,
+     ``FourColor.FiveCycleChoice.reconstruct,
+     ``FourColor.FiveCycleChoice.pentagon]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.FiveCycleChoice.pentagon]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FiveCycleChoice.common, ``FourColor.FiveCycleChoice.junction,
+      ``FourColor.FiveCycleChoice.spare, ``FourColor.FiveCycleChoice.fan_state,
+      ``FourColor.FiveCycleChoice.pair_state, ``FourColor.PairHoleStar.merged_le,
+      ``FourColor.DegreeParallel.supplied, ``FourColor.FiveCycleNativeReconstruction.glue] do
+    unless seen.contains n do
+      throwError m!"Missing pentagonal construction {n}"
+  logInfo m!"Switch, paired ears and strict pentagonal reconstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

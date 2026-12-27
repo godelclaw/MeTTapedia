@@ -59,13 +59,14 @@ class Closure(Law):
             self.broken = terms.neg(terms.conjoin([self.sym(t) for t in (guard, even, -good)]))
 
 
-def decode(raw, cases):
+def decode(raw, cases, width=10):
+    require(width in (10, 20), "two equal input trees")
     end = 24 + 32*unpack_from("<Q", raw, 16)[0]
     goal = unpack_from("<QQQ", raw, end)[2]
     definitions = {t: (op, x, y) for t, op, x, y in
                    iter_unpack("<4Q", raw[24 + 32*22:end])}
-    full = (1 << 1024) - 1
-    bits = list(columns(10))
+    full = (1 << (1 << width)) - 1
+    bits = list(columns(width))
 
     def tree(row):
         if len(row) == 1:
@@ -85,7 +86,8 @@ def decode(raw, cases):
 
     joint(goal, cases)
     require(len({c.goal for c in cases}) == len(cases), "distinct pairings")
-    memo = {0: tree(bits[:5]), 1: tree(bits[5:]), TRUE: full, FALSE: 0}
+    half = width // 2
+    memo = {0: tree(bits[:half]), 1: tree(bits[half:]), TRUE: full, FALSE: 0}
 
     def read(t):
         if t not in memo:

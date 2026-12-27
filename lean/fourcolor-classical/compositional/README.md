@@ -154,6 +154,8 @@ now supplies the inputs to the matching problem.
 * [Cuts that preserve the degree bound](#cutting-without-raising-a-degree)
   extend this to maximum degree six and to mixtures with Eulerian
   pieces and capped antiprisms.
+* [A joint choice across a pentagon](#a-joint-choice-across-a-pentagon)
+  keeps the same degree bounds when neither shore is a single cap.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7039,6 +7041,94 @@ antiprism. The degrees are measured inside each piece. There is no
 upper bound on the degree after gluing. The argument uses the
 Gonthier–Emery Kempe machinery and inherits the computer-assisted
 steps of the five/six result.
+
+### A joint choice across a pentagon
+
+Take a simple triangulated sphere of minimum degree five. Cut along
+an induced pentagon with no common neighbour of degree five. Suppose
+we can colour every sphere with fewer darts whose vertices inject
+back into this sphere with no increase of degree. Then we can
+[colour the original sphere](../MettapediaFourColor/FiveCycleDescent.lean).
+The point of the degree condition is that a bound on the number of
+large vertices survives every recursive call.
+
+**What crosses the cut?** Number the rim vertices cyclically and
+label the edge from i to i+1 by i. Write colours as pairs of bits.
+The five edge differences are nonzero and sum to zero. Consequently
+each of the three nonzero differences occurs an odd number of times.
+The multiplicities are 3, 1, 1. Draw an edge between the two singleton
+positions. This gives a graph on five positions for each shore, with
+an edge for each pattern realized by a *complete* colouring of that
+shore. A common edge lets us name the differences alike, translate
+one vertex colour and glue the two whole colourings.
+
+Use subscripts modulo five. The ten edges have two forms.
+
+    A_i = {i-1,i}       three rim colours, i alone in its colour
+    B_i = {i-2,i+1}     four rim colours, i-1 and i+1 alike
+
+The following facts drive the argument.
+
+1. **Cone.** Capping either shore by a vertex joined to all five
+   ports gives a smaller sphere. The new vertex can map to a vertex
+   on the discarded side and each port loses at least one neighbour
+   there. The cap colour is absent from the rim, so each support
+   contains some A.
+2. **Balance.** Hold one singleton at i. The other four positions
+   pair without crossing in the complementary two differences.
+   Switching the pair through the other singleton moves it to a
+   neighbour in that four-cycle. Thus every active position has
+   incident edges at both odd and even offsets among 1,2,3,4.
+   This uses the Gonthier–Emery [Kempe matching machinery](../MettapediaFourColor/FiveCycleBalance.lean).
+3. **One ear.** Write F_i = {A_i,B_i,B_(i-2),B_(i+2)} for the
+   patterns with i alone in its colour. If one shore misses F_i,
+   the opposite shore has at most three neighbours at i. Otherwise
+   the two diagonals from i fit the first shore's degree budget,
+   and colouring this fan realizes F_i. On the opposite shore a
+   B_i colouring then has at most two colours among the neighbours
+   of i. Switch i alone to the spare colour. This gives A_(i-2)
+   or A_(i+2).
+4. **Two ears.** If the first shore misses both F_(i-1) and F_(i+1),
+   identify the two ears on the other side. Their cone degrees are
+   at most four. The [flip and fold](../MettapediaFourColor/PairHoleBound.lean)
+   give a merged degree at most 4+4+1−4 = 5. All remaining degrees
+   respect their budgets. A parallel edge can be handled by
+   [splitting the digon](../MettapediaFourColor/DegreeParallel.lean).
+   The resulting colouring agrees at i−1 and i+1, so it realizes
+   one of {B_i,A_(i-2),A_(i+2)}.
+
+**Why must the two support graphs meet?** Suppose they share no
+edge. Each has at least three active positions. At every position
+active in both, balance forces each graph to take exactly two edges,
+one of each offset parity, exhausting all four.
+
+* Three active positions force a triangle. Its positions must be
+  consecutive by balance. Rotate them to 0,1,2. Its edges are
+  A_1,A_2,B_4, and it misses F_3 and F_0. The two-ear rule forces
+  the other support to meet this very triangle.
+* If each has four active positions, the inactive positions must
+  differ since a shared active position needs four neighbours in
+  the union. At each of the three shared positions, the edge to a
+  position unique to one graph must belong to that graph. Its
+  degrees would therefore sum to 2+2+2+3, an odd number.
+* If one has four and the other five, rotate the missing position
+  to 2. In the first graph the even offsets at 0 and 3 force edges
+  04 and 30. The odd offset at 1 forces 14. Completing degree two
+  forces 13. These are precisely F_0. The second graph misses F_0,
+  so the one-ear rule converts B_0 in the first into A_2 or A_3,
+  both incident to the missing position.
+* If both use all five positions, each graph takes exactly one of
+  A_(i+1),B_(i+2) and exactly one of A_i,B_(i-1) for every i.
+  Hence membership of A_i is invariant under a shift by two. Each
+  graph has an A by the cone rule and thus contains all five.
+
+Every case contradicts disjointness. Lean checks the
+[choice](../MettapediaFourColor/FiveCycleChoice.lean) by propositional
+reasoning and proves the geometric moves and reconstruction.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#square-and-pentagon-shore-choices)
+checks the finite choice separately. A pentagon already filled by
+one vertex need not give two strictly smaller cones. Finding progress
+in the remaining geometry is a separate problem.
 
 ### When can all the useful choices coexist?
 

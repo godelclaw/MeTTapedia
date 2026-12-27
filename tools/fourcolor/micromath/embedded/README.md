@@ -4082,3 +4082,28 @@ over five runs took 1.90 ms. [Lean](../../../../lean/fourcolor-classical/Mettape
 proves that the actual rim supplies the hypotheses, selects a
 common colour and reconstructs the whole field. These sizes
 measure only the two Boolean laws.
+
+## Square and pentagon shore choices
+
+Run [shore_choice.py](shore_choice.py) with the Micromath tree,
+curriculum bridge, Dedukti executable and an output directory.
+Each input bit records a whole boundary pattern attainable by one
+complete colouring of one shore. The square uses three bits per
+shore and the pentagon ten. Each law concludes that the two shores
+share at least one pattern.
+
+The [hand argument](../../../../lean/fourcolor-classical/compositional/README.md#a-joint-choice-across-a-pentagon)
+explains the cone, balance, one-ear and two-ear premises. Evaluating
+the serialized expressions on all twenty-bit inputs gives 90 ordered
+pairs of disjoint pentagon supports satisfying cone and balance. Adding
+the one-ear condition leaves 40, adding the two-ear condition alone
+leaves 10, and imposing both leaves none. These are abstract supports.
+The negative check removes the two-ear implication.
+
+Both checkers accepted the linked proof of the two choice laws.
+The square and pentagon producers used 8,502 and 51,188 instructions
+before export. The complete stream used 59,701 instructions,
+565,563 bytes or 420,540 with Zstandard. Median replay over five
+runs took 3.74 ms. Lean supplies the embedded geometry and actual
+colourings in [FiveCycleDescent](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveCycleDescent.lean).
+The stream measures only the finite intersection arguments.
