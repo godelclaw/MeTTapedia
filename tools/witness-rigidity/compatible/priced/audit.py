@@ -56,6 +56,9 @@ ADDITIONS = {
     "TightWeightsAudit.lean": 19,
     "ReachableRowsAudit.lean": 23,
     "DisjointCosetsAudit.lean": 36,
+    "GenericCompletionAudit.lean": 44,
+    "BinaryRealizationAudit.lean": 22,
+    "KernelDerivativeAudit.lean": 12,
 }
 
 

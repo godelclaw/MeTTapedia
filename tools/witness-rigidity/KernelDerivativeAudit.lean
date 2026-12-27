@@ -1,0 +1,15 @@
+import Mettapedia.Combinatorics.WitnessRigidity.KernelDerivativeRectangles
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.scalar
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.leibniz
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.blind
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.residual
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.alternative
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.modulo_rows
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.partial_path
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.euler_path
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.rectangle
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.root
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.alternatives
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.KernelDerivative.generators

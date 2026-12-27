@@ -12,6 +12,8 @@ for every deletion $j$. Changing the signs of coordinates leaves both counts unc
 
 The [OpenGoat question](https://opengoat.com/c/pnp/t/5b0f24d2128b019f8f92f72463cfc4ccc0ea28f8de447c1485ab4b5500c4f8c1) asks for $r!$ with all maximal minors nonzero over the rationals. The written proof uses the thread's tree coordinates and differentiates a kernel vector. Finding 3443822 received a positive mathematical reply in event 3445281. The proof here uses specialization and row exchange. Its central theorem, [LaminarMinors.improved](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/LaminarMinorsFactorial.lean), takes the universal property of a polynomial gcd as input. The companion theorem `reduced_exists` supplies one.
 
+The [column matroid bound](bases) refines the factorial to $(r-a)!$ times the number of column bases contained in the selected minor. When the constant space contains ones, a single disjoint realization attains these bounds simultaneously in positive codimension.
+
 The [equality criterion](equality) relates sharpness to affine general position on a Boolean cube. The connection comes from asking which row directions remain observable after replacement.
 
 ## Why division matters

@@ -1,0 +1,57 @@
+import Mettapedia.Combinatorics.WitnessRigidity.GenericCompletionPrimitive
+import Mettapedia.Combinatorics.WitnessRigidity.GenericCompletionBound
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.unused
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.assignment
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.free_iff
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.upper
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.bound
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.standard
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.product
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.specialize_member
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.spare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.closed
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.formula
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.label
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.positive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.sharp
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.vacant_fill
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.fiber
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.collect
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.directions
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.fixed_rows
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.frame
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.primitive
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.span
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.dim
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.exact_count
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.independent_iff
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.intrinsic
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.pad_row
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.pad_span
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.Reader.inj
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.Reader.scalar
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.Reader.coefficient
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.Reader.support
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.Reader.count
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.tiny_mul
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.tiny_pow
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.tiny_prod
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.substitute
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.specialize
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.mem_vacant
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.vacant_card
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.sample_hit
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.sample_miss
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.sample_kernel
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.GenericCompletion.nonsingular

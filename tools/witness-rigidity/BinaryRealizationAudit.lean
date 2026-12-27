@@ -1,0 +1,28 @@
+import Mettapedia.Combinatorics.WitnessRigidity.BinaryRealizationEnvelope
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.realize_basis
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.realize
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.envelope
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.constants_eq
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.factor
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.quotient_size
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.optimal
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.extend_list
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.extend_basis
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.extend_large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.place
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.compare
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.live
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.large
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.recover
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.Anchored.within
+
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.apart
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.laminar
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.rectangles
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.entry
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.fixed
+#print axioms Mettapedia.Combinatorics.WitnessRigidity.BinaryRealization.free
