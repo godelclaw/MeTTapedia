@@ -88,6 +88,7 @@ import MettapediaFourColor.LocalPortFloodSpokeWheel
 import MettapediaFourColor.LocalPortFloodOriginalSource
 import MettapediaFourColor.FourCyclePieces
 import MettapediaFourColor.FiveCycleDescent
+import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -3674,6 +3675,81 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing pentagonal construction {n}"
   logInfo m!"Switch, paired ears and strict pentagonal reconstruction verified in {seen.toList.length} declarations."
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Short boundaries and one unbounded vertex"
+    [``FourColor.ShortBoundary.tip_face,
+     ``FourColor.ShortBoundary.tip_away,
+     ``FourColor.ShortBoundary.third,
+     ``FourColor.ShortBoundary.flip_arc,
+     ``FourColor.ShortBoundary.Filled.add,
+     ``FourColor.ShortBoundary.point_value,
+     ``FourColor.ShortBoundary.face_edges,
+     ``FourColor.ShortBoundary.distinct,
+     ``FourColor.ShortBoundary.ordered,
+     ``FourColor.ShortBoundary.triangle,
+     ``FourColor.ShortBoundary.double,
+     ``FourColor.ShortBoundary.Filled.glue,
+     ``FourColor.ShortBoundary.fan,
+     ``FourColor.ShortBoundary.trace_card,
+     ``FourColor.ShortBoundary.on_edge,
+     ``FourColor.ShortBoundary.exists_on,
+     ``FourColor.ShortBoundary.valid,
+     ``FourColor.ShortBoundary.turn,
+     ``FourColor.ShortBoundary.binary,
+     ``FourColor.ShortBoundary.trace_injective,
+     ``FourColor.ShortBoundary.peel,
+     ``FourColor.ShortBoundary.peel_filled,
+     ``FourColor.ShortBoundary.square,
+     ``FourColor.ShortBoundary.apart,
+     ``FourColor.ShortBoundary.distant,
+     ``FourColor.ShortBoundary.ring,
+     ``FourColor.ShortBoundary.exact_ring,
+     ``FourColor.ShortBoundary.induced_five,
+     ``FourColor.ShortBoundary.caps,
+     ``FourColor.ShortBoundary.Filled.weaken,
+     ``FourColor.ShortBoundary.straight_filling,
+     ``FourColor.ShortBoundary.fill_short,
+     ``FourColor.ShortBoundary.low,
+     ``FourColor.ShortBoundary.width,
+     ``FourColor.ShortBoundary.shore,
+     ``FourColor.ShortBoundary.three,
+     ``FourColor.ShortBoundary.six,
+     ``FourColor.ShortBoundary.sizes,
+     ``FourColor.ShortBoundary.same_face,
+     ``FourColor.ShortBoundary.original_colourable,
+     ``FourColor.ShortBoundary.one,
+     ``FourColor.ShortBoundary.inherited,
+     ``FourColor.ShortBoundary.induction_below,
+     ``FourColor.ShortBoundary.assemble,
+     ``FourColor.ShortBoundary.colourable,
+     ``FourColor.ShortBoundary.pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.FourCycleDescent.four_cycle, ``FourColor.FiveCycleChoice.pentagon,
+      ``FourColor.ShortBoundary.peel, ``FourColor.ShortBoundary.fan, ``FourColor.ShortBoundary.six,
+      ``FourColor.ShortBoundary.original_colourable, ``FourColor.ShortBoundary.inherited,
+      ``Port.Height.Flood.at_most_one_large, ``Port.Height.Flood.sole_large_colour] do
+    unless seen.contains n do
+      throwError m!"Missing source construction {n}"
+  logInfo m!"Degree descent, short dual cuts and the single large face argument verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

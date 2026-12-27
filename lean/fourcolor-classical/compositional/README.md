@@ -156,6 +156,8 @@ now supplies the inputs to the matching problem.
   pieces and capped antiprisms.
 * [A joint choice across a pentagon](#a-joint-choice-across-a-pentagon)
   keeps the same degree bounds when neither shore is a single cap.
+* [One large vertex per piece](#one-large-vertex-per-piece)
+  gives a closed induction with no upper bound on that degree.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -7129,6 +7131,63 @@ reasoning and proves the geometric moves and reconstruction.
 checks the finite choice separately. A pentagon already filled by
 one vertex need not give two strictly smaller cones. Finding progress
 in the remaining geometry is a separate problem.
+
+### One large vertex per piece
+
+**[Source theorem](../MettapediaFourColor/ShortBoundaryAssembly.lean).**
+A finite simple graph with a connected spherical triangular rotation
+is four-colourable if at most one vertex has degree above six.
+There is no bound on that degree. More generally, each maximal
+piece after clique separation can have its own exceptional vertex.
+Pieces of at most four vertices, even-degree pieces and capped
+antiprisms are also permitted.
+
+The upper bound survives the triangle, square and pentagon cuts because
+two different large vertices in a recursive problem would need
+two different large vertices in the input. All recursive calls
+decrease the actual dart count. Suppose a smallest failure remains.
+It has minimum degree five, no separating triangle, no chordless
+square, and every induced pentagon surrounds a degree-five vertex.
+
+**Why does the wheel theorem now apply?** In the cubic dual take
+a set of faces of the triangulation on one side of an edge cut.
+Mark precisely the primal edges that separate the two sides. There
+are an even number of marks at every vertex, since going around it
+returns to the starting side.
+
+* If two marks turn along two sides of a triangle, toggle the
+  triangular face. This removes two marks and adds at most one.
+  Every triangle really is a face by [absence of a separator](../MettapediaFourColor/ShortBoundaryAtom.lean).
+* If no such turn exists and at most five marks remain, follow
+  the marks without immediately reversing. One cannot close in
+  three steps. A four-step return needs a chord and would give
+  a triangular turn. With just five available edges the walk
+  therefore closes as an [induced pentagon](../MettapediaFourColor/ShortBoundaryRing.lean).
+  Its five triangular faces toggle the five marks away together.
+  Every spoke occurs twice and cancels.
+
+With at most four marks the pentagon case cannot arise.
+A nonzero even boundary needs at least three edges, so at most
+two face toggles suffice. With five marks at most five suffice.
+Two face selections with the same boundary agree up to exchanging
+the sides, by connectedness of the dual. Thus one side really has
+at most two or five vertices of the cubic graph respectively.
+
+A side with at most two vertices has no cycle. This proves
+[internal six-connectivity](../MettapediaFourColor/ShortBoundarySix.lean)
+in the exact form used by the wheel argument. The dual face lengths
+are the original degrees. Apply [the single large face construction](#one-large-face-of-arbitrary-size)
+and integrate its edge colours back on the original triangulation.
+The proof inherits the finite wheel reply checks. No enumeration
+of spherical maps or upper bound on their order is needed.
+
+This argument starts from a degree restriction on the input.
+It differs from excluding a least counterexample among *all*
+planar maps, where recursive calls may increase degrees.
+The new induction leaves capped pieces with two or more large
+vertices open. The separated-face result applies at the reduced
+stage. A distance bound on the initial sphere need not survive
+the insertion of a diagonal.
 
 ### When can all the useful choices coexist?
 

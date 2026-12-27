@@ -49,6 +49,13 @@ common degree-five neighbour can be cut and reassembled, preserving
 injective degree bounds on all recursive calls. The [hand argument](compositional/README.md#a-joint-choice-across-a-pentagon)
 explains why the two sets of complete boundary colourings must intersect.
 
+The [one-large-vertex theorem](MettapediaFourColor/ShortBoundaryAssembly.lean)
+extends the result to all simple spherical triangulations with at most
+one degree above six. The degree can be arbitrarily large, and one
+such vertex is allowed in **each** maximal piece. The proof derives
+internal six-connectivity when it needs it. It does not impose that
+condition on the input.
+
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
 boundary parity, one actual spherical output and six fewer darts per centre.
