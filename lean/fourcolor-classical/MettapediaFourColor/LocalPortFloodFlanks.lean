@@ -45,7 +45,7 @@ structure Gap (L : Layout n k) (T : Fin k → Prop) (r : Index n)
   exact_marks : ∀ i, ¬T i → L.Joined r i ∨ ∃ j, T j ∧ Near i j
 
 theorem flanked {r : Index n} {i : Fin k}
-    (low : ∀ v, H.degree v ≤ 6) (p : Flanked L T r i) :
+    (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6) (p : Flanked L T r i) :
     End H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) T) (Ports (Wheel.core H d.fst))
       (petal R d (-r)) (L.z geo d deg s ord i) := by
   obtain ⟨off,f,⟨j,diff,h⟩,c,m,nc⟩ := p

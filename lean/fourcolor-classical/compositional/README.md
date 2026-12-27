@@ -6064,6 +6064,71 @@ least seven. Such a face can lose two neighbours and still have
 five left. That is exactly where the deletion argument needs more
 geometry. The classical coverage and repair ledger is unchanged.
 
+### When larger faces can be present
+
+Keep the same spherical, cubic and connectivity hypotheses. Call a
+face **large** if it has size at least seven. Work in the simple
+dual, so distance is measured by crossing edges between faces.
+
+* In every nonempty selection of large faces, suppose one member
+  has at most one neighbour shared with other members of that
+  selection. [This condition](../MettapediaFourColor/LocalPortFloodThin.lean)
+  holds, for example, if the large faces are pairwise at distance
+  at least three. Neither their number nor their sizes are bounded.
+* Suppose some pentagon sees no large face at distance at most
+  four. If the pentagon touches another pentagon, three suffices.
+
+[These two conditions give a complete Tait colouring](../MettapediaFourColor/LocalPortFloodFarTouching.lean).
+The argument starts at one wheel. It needs no initial pair of
+matchings. The following explains why distant large faces cannot
+stop the deletion and restoration argument.
+
+1. Suppose deletion stalls. For tracing the frontier only, ignore
+   isolated deletions. Every remaining deletion now touches
+   another deletion, and no isolated deletion could have touched
+   them. The original hole stays deleted.
+2. Watch the protected anchors and every other survivor that lost
+   two or more neighbours. Each such additional survivor must be
+   large. Otherwise it had at most four neighbours left and we
+   could restore it. Call these additional vertices blockers.
+3. At a blocker walk around the neighbours from a deletion to a
+   survivor. At the change the deleted vertex gives a gateway. If
+   the survivor is watched, it is the endpoint. Otherwise walk
+   around the gateway, avoiding the starting blocker, from another
+   deletion toward that survivor. An unwatched survivor can have
+   only one deleted neighbour, so we meet another watched vertex.
+   Cutting the first circle at the first gateway still leaves a
+   deletion and a survivor. This gives
+   [two different gateways](../MettapediaFourColor/LocalPortFloodBarricade.lean),
+   possibly to the same endpoint.
+4. A gateway to an anchor requires the blocker to touch the anchor
+   or the wheel rim. Indeed an anchor exposed to an unwatched
+   survivor has lost two petals and its two flanking rim sites.
+   The triangles on the edge to that survivor force a second live
+   neighbour. All six positions are accounted for. A blocker
+   cannot touch the rim when there is no large face within three
+   steps of the hub. Hence each blocker shares two neighbours with
+   other blockers, contrary to the first condition.
+
+The earlier ordered restoration now applies. A five-sided anchor
+with four losses cannot be exposed in this way, so it can be left
+out of the ordering. This permits a single pass through the five
+seams when one of them is pentagonal. For an isolated pentagon with
+no such seam, start at a neighbouring hexagon. The possible profiles
+there are 566666 and 566566. Moving the hub costs the fourth step.
+
+**Finite work.** For a nonisolated pentagon Lean checks the seven
+nonempty cyclic flags and reuses the earlier filling and response
+rules. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#cutting-a-link-at-one-proposed-exit)
+checks the path summary calculations and the flag split.
+
+[The remaining problem](../MettapediaFourColor/LocalPortFloodRestriction.lean)
+is exactly residual gain restricted to either a selection violating
+the first condition or the following situation. Every pentagon has
+a large face within three steps, or is surrounded by hexagons each
+of which has a large face within three steps. These are necessary
+alternatives for failure. Neither one proves that a repair fails.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

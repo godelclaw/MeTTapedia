@@ -30,7 +30,7 @@ variable {B : Set (Index n)} {T : Fin k → Prop}
 
 variable {r : Index n} {a x b : Fin k}
 
-theorem exact_field (pl : Disks H) (low : ∀ v, H.degree v ≤ 6)
+theorem exact_field (pl : Disks H) (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
     (link : Linked H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) T))
     (p : Gap L T r a x b)
     (old : Holds H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) T)

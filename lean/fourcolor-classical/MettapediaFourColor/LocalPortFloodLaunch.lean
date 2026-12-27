@@ -27,8 +27,8 @@ def Release (H : SimpleGraph W) (K : Set W) (z : Fin k → W) (T : Fin k → Pro
 
 variable [Fintype W] [H.LocallyFinite]
 
-theorem Band.launch (g : Band H K z) (start : Release H K z T)
-    (low : ∀ i ∈ Ports K, i ∉ Support K z T → H.degree i ≤ 6) :
+theorem Band.launch_rim (g : Band H K z) (start : Release H K z T)
+    (low : ∀ i, ¬T i → H.degree (z i) ≤ 6) :
     Exposed H (Support K z T) (Ports K) := by
   intro U sub hard
   have gone {t} (m : t ∈ K) : t ∉ U := fun e => port_iff.mp (sub e) m
@@ -36,19 +36,24 @@ theorem Band.launch (g : Band H K z) (start : Release H K z T)
     intro m
     obtain ⟨p,h,q,l,n,e,f⟩ := d
     have off := mt g.pinned.mp c
-    exact hard _ m off (two (low _ (sub m) off) (gone h) e.symm n f.symm (.inl (gone l)))
+    exact hard _ m off (two (low _ c) (gone h) e.symm n f.symm (.inl (gone l)))
   intro u d
   have r : u ∈ K := Classical.byContradiction (fun o => d (port_iff.mpr o))
   rintro ⟨v,e,m,off⟩
   obtain ⟨i,rfl⟩ := g.covers r e (port_iff.mp (sub m))
   have c := mt g.pinned.mpr off
-  have step (t : W) := two (a := t) (S := Support K z T) (low _ (sub m) off) (gone r) e.symm
+  have step (t : W) := two (a := t) (S := Support K z T) (low _ c) (gone r) e.symm
   have dist (j) : z j ≠ u := fun h => g.outer j (h.symm ▸ r)
   rcases start i c with p|⟨j,f,n,l⟩|⟨a,b,t,h,l,f,q⟩
   · exact early c p m
   · exact hard _ m off (step _ (dist _) (g.edge f) (.inl (early n l)))
   exact hard _ m off (step _ (dist _) (g.edge f) (.inr
     ⟨g.pinned.mpr h,_,g.pinned.mpr l,g.edge q,dist _,g.inj.ne (Ne.symm t)⟩))
+
+theorem Band.launch (g : Band H K z) (start : Release H K z T)
+    (low : ∀ i ∈ Ports K, i ∉ Support K z T → H.degree i ≤ 6) :
+    Exposed H (Support K z T) (Ports K) :=
+  g.launch_rim start fun i f => low _ (port_iff.mpr (g.outer i)) (mt g.pinned.mp f)
 
 end Flood
 

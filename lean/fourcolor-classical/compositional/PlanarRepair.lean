@@ -67,6 +67,8 @@ import MettapediaFourColor.LocalPortFloodDistinct
 import MettapediaFourColor.LocalPortFloodAllOpposite
 import MettapediaFourColor.LocalPortFloodTriples
 import MettapediaFourColor.LocalPortFloodHigh
+import MettapediaFourColor.LocalPortFloodFarGain
+import MettapediaFourColor.LocalPortFloodRestriction
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2780,6 +2782,80 @@ run_cmd do
      ``Port.Height.Flood.five_six_gain,
      ``Port.Height.Flood.high_iff,
      ``Port.Height.Flood.onePair_of_high]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "High vertices need two distinct gateways to stop a wheel"
+    [``Port.Height.Flood.off_shore,
+     ``Port.Height.Flood.on_shore,
+     ``Port.Height.Flood.under_shore,
+     ``Port.Height.Flood.edge_shore,
+     ``Port.Height.Flood.shore_subset,
+     ``Port.Height.Flood.quiet_shore,
+     ``Port.Height.Flood.watch_loss,
+     ``Port.Height.Flood.Block.leads,
+     ``Port.Height.Flood.Block.actual,
+     ``Port.Height.Flood.Block.large,
+     ``Port.Height.Flood.Block.neighbour,
+     ``Port.Height.Flood.shore_loss,
+     ``Port.Height.Flood.loss_or_barricade,
+     ``Port.Height.Flood.clear_low,
+     ``Port.Height.Flood.clear_core,
+     ``Port.Height.Flood.thin_of_order,
+     ``Port.Height.Flood.thin_of_separated,
+     ``Port.Height.Flood.Thin.clear,
+     ``Port.Height.Flood.SmallBall.here,
+     ``Port.Height.Flood.SmallBall.step,
+     ``Port.Height.Flood.SmallBall.down,
+     ``Port.Height.Flood.SmallBall.edge,
+     ``Port.Height.Flood.rim_small,
+     ``Port.Height.Flood.clear_rim,
+     ``Port.Height.Flood.distant_wheel,
+     ``Port.Height.Flood.distant_colour,
+     ``Port.Height.Flood.distant_seam,
+     ``Port.Height.Flood.distant_pair,
+     ``Port.Height.Flood.distant_isolated,
+     ``Port.Height.Flood.distant_isolated_gain,
+     ``Port.Height.Flood.Band.launch_rim,
+     ``Port.Height.Flood.Band.boundary_gate,
+     ``Port.Height.Flood.Band.seam_clear,
+     ``Port.Height.Flood.Band.open_seam,
+     ``Port.Height.Flood.begin_wheel,
+     ``Port.Height.Flood.open_wheel]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Distant pentagons and the obstruction at high faces"
+    [``Port.Height.Flood.three_run_strategy,
+     ``Port.Height.Flood.one_run_strategy,
+     ``Port.Height.Flood.three_run_test,
+     ``Port.Height.Flood.one_run_test,
+     ``Port.Height.Flood.touched_flags,
+     ``Port.Height.Flood.read_near,
+     ``Port.Height.Flood.distant_gap,
+     ``Port.Height.Flood.distant_touch,
+     ``Port.Height.Flood.distant_five,
+     ``Port.Height.Flood.distant_gain,
+     ``Port.Height.Flood.not_small_iff,
+     ``Port.Height.Flood.concentrated,
+     ``Port.Height.Flood.dense_iff,
+     ``Port.Height.Flood.breakdown,
+     ``Port.Height.Flood.no_large_iff,
+     ``Port.Height.Flood.close_crowns,
+     ``Port.Height.Flood.crowns_iff,
+     ``Port.Height.Flood.Band.tight,
+     ``Port.Height.Flood.finish_gap,
+     ``Port.Height.Flood.exact_field]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,

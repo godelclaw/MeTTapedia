@@ -3779,3 +3779,29 @@ proof      46ddddd033d1e0bd64310e113fee6c20d08382a6bb81331a38a237a292818877
 
 A common proof can still branch on the requested interior or stop
 at different times. The obstruction concerns a common final colouring.
+
+## Cutting a link at one proposed exit
+
+Write one bit per neighbour of a vertex in the triangulation. A one
+means deleted. Suppose at least two neighbours are deleted and at
+least one survives. Mark any deleted neighbour and cut it out of the
+circle. The remaining path still contains both kinds, so it has a
+change between consecutive entries. The deleted endpoint is a second
+possible exit.
+
+`phase_gateway_laws.py` checks the summary of a nonempty path. Keep
+the first and last bits, whether a change occurs and whether at least
+two entries are deleted. For concatenation, count the join itself
+as a change if the endpoint bits differ. The threshold is reached
+if either part already reaches it or both parts contain a deletion.
+The laws check preservation of both kinds of presence, reassociation
+of the threshold calculation, the cut argument and the seven cyclic
+pentagon profiles with at least one pentagonal neighbour.
+
+Run with the four arguments of `phase_leveling_laws.py`. Both checkers
+accept 71,624 instructions, 679,129 bytes or 482,623 bytes with
+Zstandard. Dropping the second deletion gives 32 failing inputs
+among the 1,024 encodings, including copies from unused bits.
+[Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodBlock.lean)
+uses paths of arbitrary length and proves where the exits lead in the
+embedded graph. This Boolean proof covers the summary laws alone.

@@ -44,6 +44,30 @@ theorem separated_pins (allow : L.Allowed B) (pick : Opening L B T) :
     exact ⟨_,e,rfl⟩
   exact fun _ l _ r => (L.layer geo d deg s ord allow).independent _ (put l) _ (put r)
 
+theorem finish_gap [Fintype W] (surf : Surface H) (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
+    (pick : Opening L B T) {q : W → Ink}
+    (old : Holds H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) T)
+      (Ports (Wheel.core H d.fst)) q)
+    (solve : L.Solves B) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
+    ∃ full : H.Coloring Color, ∃ p q,
+      Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, L.Entry B (p ∘ L.z geo d deg s ord) c) ∧
+      Vertex.Route (Wheel.puncture H d.fst) p q ∧
+      ∀ v ∉ Wheel.core H d.fst, palette (full v) = q v := by
+  classical
+  have inside (i) : ∃ t ∈ Wheel.core H d.fst, H.Adj (L.z geo d deg s ord i) t := by
+    obtain ⟨_,v,e,f⟩ := L.outermost geo d deg s ord i
+    exact ⟨v,.inr e,f.symm⟩
+  obtain ⟨r,a,x,b,u⟩ := pick.gap
+  obtain ⟨p,ok,c,e⟩ := exact_field geo d deg s ord surf.planar low
+    (extend_link (connected_core H d.fst) inside T) u old
+  have entry : L.Entry B (p ∘ L.z geo d deg s ord) c :=
+    fun i => (e i).trans (pick.choice i)
+  have proper : Vertex.Proper (Wheel.puncture H d.fst) p :=
+    fun {_ _} g => ok.1 g.2.2 (port_iff.mpr g.1) (port_iff.mpr g.2.1)
+  obtain ⟨q,r,t⟩ := solve _ (L.proper geo d deg s ord proper) _ entry divide p proper rfl
+  obtain ⟨full,agrees⟩ := L.restore geo d deg s ord (Vertex.route_proper proper r) t
+  exact ⟨full,p,q,proper,⟨c,entry⟩,r,agrees⟩
+
 theorem gap_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
     (pick : Opening L B T) (allow : L.Allowed B)
     (solve : L.Solves B) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
@@ -65,16 +89,7 @@ theorem gap_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
     surf.twice (square geo) (across geo) (fun i _ _ => low i) (connected_core H d.fst)
     inside pair (separated_pins geo d deg s ord allow pick) (launch geo d deg s ord pick.early)
     (paths geo d deg s ord pick.near) f
-  obtain ⟨r,a,x,b,u⟩ := pick.gap
-  obtain ⟨p,ok,c,e⟩ := exact_field geo d deg s ord surf.planar low
-    (extend_link (connected_core H d.fst) inside T) u old
-  have entry : L.Entry B (p ∘ L.z geo d deg s ord) c :=
-    fun i => (e i).trans (pick.choice i)
-  have proper : Vertex.Proper (Wheel.puncture H d.fst) p :=
-    fun {_ _} g => ok.1 g.2.2 (port_iff.mpr g.1) (port_iff.mpr g.2.1)
-  obtain ⟨q,r,t⟩ := solve _ (L.proper geo d deg s ord proper) _ entry divide p proper rfl
-  obtain ⟨full,agrees⟩ := L.restore geo d deg s ord (Vertex.route_proper proper r) t
-  exact ⟨full,p,q,proper,⟨c,entry⟩,r,agrees⟩
+  exact finish_gap geo d deg s ord surf (fun _ => low _) pick old solve divide
 
 end Flood
 

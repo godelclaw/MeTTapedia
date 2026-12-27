@@ -21,7 +21,7 @@ def Flanks (T : Fin k → Prop) :=
   ∀ a, T a → ∃ i j, i ≠ j ∧ Near a i ∧ Near a j ∧ ¬T i ∧ ¬T j
 
 theorem Band.boundary_gate (g : Band H K z) (dual : Twice H)
-    (low : ∀ i, H.degree i ≤ 6) (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
+    (low : ∀ i, T i → H.degree (z i) ≤ 6) (ind : ∀ i j, H.Adj (z i) (z j) → Near i j)
     (pins : ∀ i, T i → Double H K (z i)) (sides : Flanks T)
     (sub : U ⊆ Ports K) (single : Single H (Support K z T) U)
     (gone : ∀ i, ¬T i → z i ∉ U)
@@ -30,7 +30,7 @@ theorem Band.boundary_gate (g : Band H K z) (dual : Twice H)
     ∃ t, Near a t ∧ Near b t ∧ z t = v := by
   have ta := g.pinned.mp l.1.2
   obtain ⟨i,j,n,p,q,x,y⟩ := sides a ta
-  obtain ⟨t,h,rfl⟩ := g.rim_loss dual single (low _) l.2 (pins a ta)
+  obtain ⟨t,h,rfl⟩ := g.rim_loss dual single (low _ ta) l.2 (pins a ta)
     (fun _ m w => port_iff.mp (sub w) m) ⟨i,j,n,p,q,gone i x,gone j y⟩ e dead out
   exact ⟨t,h,ind b t f.symm,rfl⟩
 

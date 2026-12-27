@@ -34,15 +34,17 @@ open PhysicalKempeBoundary
 
 variable {A : Set (Fin k)}
 
-theorem seam_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
-    (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
-    (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
-    ∃ full : H.Coloring Color, ∃ p q,
-      Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, Layout.Takes A (p ∘ L.z geo d deg s ord) c) ∧
-      Vertex.Route (Wheel.puncture H d.fst) p q ∧
-      ∀ v ∉ Wheel.core H d.fst, palette (full v) = q v := by
+theorem begin_wheel [Fintype W] (surf : Surface H)
+    (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
+    (clear : Clear H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+      (Ports (Wheel.core H d.fst)))
+    (gap : Layout.Spaced A) (early : First L (· ∈ A))
+    (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
+    {P : Fin k → Prop} (active : ∀ i ∈ A, 6 ≤ H.degree (L.z geo d deg s ord i) → P i)
+    {h : Fin k → ℕ} (rank : Order P h) :
+    ∃ p, Holds H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+      (Ports (Wheel.core H d.fst)) p := by
   classical
-  let _ := Fintype.ofFinite W
   have inside (i) : ∃ t ∈ Wheel.core H d.fst, H.Adj (L.z geo d deg s ord i) t := by
     obtain ⟨_,v,e,f⟩ := L.outermost geo d deg s ord i
     exact ⟨v,.inr e,f.symm⟩
@@ -50,19 +52,35 @@ theorem seam_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
     rcases m with v|v
     · exact ⟨_,.inr d.adj,v.symm ▸ d.adj⟩
     exact ⟨_,.inl rfl,v.symm⟩
-  obtain ⟨h,f⟩ := pick.order
   let z := L.z geo d deg s ord
   have B := band geo d deg s ord
   have rim (i j) (e : H.Adj (z i) (z j)) : Near i j := by
     rcases L.consecutive geo d deg s ord i j e with r|r
     · exact .inr r.symm
     exact .inl r.symm
-  obtain ⟨p,ok⟩ := B.seam_start surf low rim
+  exact B.open_seam surf low clear rim
     (fun i a => twin geo d deg s ord (pins i a)) sides (connected_core H d.fst)
     inside pair (show Sparse H (L.z geo d deg s ord) (· ∈ A) from fun i a j b =>
-      (L.spaced_layer geo d deg s ord pick.gap).independent _ ⟨i,a,rfl⟩ _ ⟨j,b,rfl⟩)
-    (launch geo d deg s ord pick.early)
-    f
+      (L.spaced_layer geo d deg s ord gap).independent _ ⟨i,a,rfl⟩ _ ⟨j,b,rfl⟩)
+    (launch geo d deg s ord early)
+    active rank
+
+theorem open_wheel [Fintype W] (surf : Surface H)
+    (low : ∀ i, H.degree (L.z geo d deg s ord i) ≤ 6)
+    (clear : Clear H (Support (Wheel.core H d.fst) (L.z geo d deg s ord) (· ∈ A))
+      (Ports (Wheel.core H d.fst)))
+    (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
+    (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
+    ∃ full : H.Coloring Color, ∃ p q,
+      Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, Layout.Takes A (p ∘ L.z geo d deg s ord) c) ∧
+      Vertex.Route (Wheel.puncture H d.fst) p q ∧
+      ∀ v ∉ Wheel.core H d.fst, palette (full v) = q v := by
+  classical
+  let z := L.z geo d deg s ord
+  have B := band geo d deg s ord
+  obtain ⟨h,f⟩ := pick.order
+  obtain ⟨p,ok⟩ := begin_wheel geo d deg s ord surf low clear pick.gap pick.early pins sides
+    (fun _ m _ => m) f
   let c := p d.fst
   have name {j} (t : j ∈ A) : p (z j) = c := ok.2 (B.pinned.mpr t) (.inl (.inl rfl))
   have entry : Layout.Takes A (p ∘ z) c := by
@@ -77,6 +95,18 @@ theorem seam_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
   obtain ⟨q,r,t⟩ := solve _ (L.proper geo d deg s ord proper) _ entry divide p proper rfl
   obtain ⟨full,agrees⟩ := L.restore geo d deg s ord (Vertex.route_proper proper r) t
   exact ⟨full,p,q,proper,⟨c,entry⟩,r,agrees⟩
+
+theorem seam_wheel (surf : Surface H) (low : ∀ i, H.degree i ≤ 6)
+    (pick : Test L A) (pins : ∀ i ∈ A, Twin L i) (sides : Flanks (· ∈ A))
+    (solve : L.Strategy A) (divide : Divides (Wheel.puncture H d.fst) (L.z geo d deg s ord)) :
+    ∃ full : H.Coloring Color, ∃ p q,
+      Vertex.Proper (Wheel.puncture H d.fst) p ∧ (∃ c, Layout.Takes A (p ∘ L.z geo d deg s ord) c) ∧
+      Vertex.Route (Wheel.puncture H d.fst) p q ∧
+      ∀ v ∉ Wheel.core H d.fst, palette (full v) = q v := by
+  classical
+  let _ := Fintype.ofFinite W
+  exact open_wheel geo d deg s ord surf (fun _ => low _)
+    (clear_low fun _ _ _ => low _) pick pins sides solve divide
 
 end Flood
 
