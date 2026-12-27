@@ -6010,6 +6010,60 @@ masks, the only one still possible has all five odd positions
 marked and no even positions marked. This necessary condition
 at an isolated pentagon says nothing about how many such maps exist.
 
+### A complete constructive five/six argument
+
+[The conclusion](../MettapediaFourColor/LocalPortFloodComplete.lean)
+is a Tait colouring of a finite simple connected cubic graph with
+a bridgeless spherical rotation, girth at least five, more than ten
+vertices, the project's internal six-connectivity hypothesis and
+no face larger than six. There is no smaller-map colouring premise,
+starting matching or noncolourability assumption. The contribution
+is the construction and its proof for this domain. Colourability
+itself is already known from the Four Colour Theorem.
+
+Euler supplies a pentagon. If it is isolated, the preceding argument
+either colours the graph or finds a hexagon with cyclic neighbours
+566566. In that last case keep four equal anchors at rim positions
+0, 3, 5 and 8. The open chains allow the exterior to be coloured by
+deletion and restoration. After renaming colours the word is
+
+    0 1 2 0 a 0 b c 0 d
+
+where the letters are nonzero and b differs from c. Of 54 starts,
+33 fill directly. The others take at most four successive cuts.
+The [response rule](../MettapediaFourColor/LocalPortFloodTurn.lean)
+chooses a nonzero difference and a first change of pair. The disk
+supplies a second change. For every possible return we can change
+whole components on the resulting sides to reach a direct filling
+or an earlier row. The next cut uses that same recoloured exterior.
+A cut can affect arbitrarily many vertices and components.
+
+If the pentagon touches another but belongs to no triple of mutually
+adjacent pentagons, the earlier one-neighbour or separated-neighbour
+repair applies. Otherwise start at a pair of consecutive pentagonal
+neighbours. The [five flags](../MettapediaFourColor/LocalPortFloodFlags.lean)
+give just five cyclic profiles. The old rules cover 55566, 56556 and
+55555. The two remaining cases use the same response rule.
+
+| Neighbours | Equal positions | Normalized words | Direct | Response rows including intermediate words | Maximum successive cuts |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 566566 | 0, 3, 5, 8 | 54 | 33 | 30 | 4 |
+| 56665 | 0, 3, 5 | 18 | 9 | 11 | 3 |
+| 55556 | 0, 3 | 6 | 3 | 3 | 2 |
+
+**Computer checks.** Lean checks the finite flag and word splits,
+the rim positions, the response lists for all possible returns
+and the indicated fillings. The three new sets of rows contain
+98, 29 and 6 replies respectively. Each filling lists the hub
+colour followed by the petals. The cut argument and the geometric
+supply apply to arbitrarily large exteriors.
+
+[The remaining gain problem](../MettapediaFourColor/LocalPortFloodHigh.lean)
+is equivalent to its restriction to maps with a face of size at
+least seven. Such a face can lose two neighbours and still have
+five left. That is exactly where the deletion argument needs more
+geometry. The classical coverage and repair ledger is unchanged.
+
 ### When can all the useful choices coexist?
 
 Let F be a perfect matching of the cubic sphere. A partner N is a

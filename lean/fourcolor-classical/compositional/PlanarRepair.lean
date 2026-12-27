@@ -65,6 +65,8 @@ import MettapediaFourColor.LocalPortFloodResidual
 import MettapediaFourColor.LocalPortFloodDense
 import MettapediaFourColor.LocalPortFloodDistinct
 import MettapediaFourColor.LocalPortFloodAllOpposite
+import MettapediaFourColor.LocalPortFloodTriples
+import MettapediaFourColor.LocalPortFloodHigh
 import MettapediaFourColor.LocalPortHaloSharp
 import MettapediaFourColor.LocalPortBridgeNative
 import MettapediaFourColor.LocalPortSevenClosed
@@ -2680,6 +2682,104 @@ run_cmd do
      ``Port.Height.Flood.only_opposite,
      ``Port.Height.Flood.opposed_profile,
      ``Port.Height.Flood.force_opposite]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Isolated pentagons and opposite returns"
+    [``Port.Height.Flood.one_turn,
+     ``Port.Height.Flood.way0120101201,
+     ``Port.Height.Flood.way0120101202,
+     ``Port.Height.Flood.way0120101203,
+     ``Port.Height.Flood.way0120102101,
+     ``Port.Height.Flood.way0120103202,
+     ``Port.Height.Flood.way0120201201,
+     ``Port.Height.Flood.way0120202102,
+     ``Port.Height.Flood.way0120202103,
+     ``Port.Height.Flood.way0120203102,
+     ``Port.Height.Flood.way0120203203,
+     ``Port.Height.Flood.way0120301201,
+     ``Port.Height.Flood.way0120302101,
+     ``Port.Height.Flood.way0120302303,
+     ``Port.Height.Flood.way0120102303,
+     ``Port.Height.Flood.way0121013201,
+     ``Port.Height.Flood.way0120103201,
+     ``Port.Height.Flood.way0120103203,
+     ``Port.Height.Flood.way0120203103,
+     ``Port.Height.Flood.way3120303230,
+     ``Port.Height.Flood.way0120303203,
+     ``Port.Height.Flood.way0121020101,
+     ``Port.Height.Flood.way0121212301,
+     ``Port.Height.Flood.way0121202301,
+     ``Port.Height.Flood.way0121202101,
+     ``Port.Height.Flood.way0120202101,
+     ``Port.Height.Flood.way0123102103,
+     ``Port.Height.Flood.way0123202103,
+     ``Port.Height.Flood.way0123202303,
+     ``Port.Height.Flood.way0120202303,
+     ``Port.Height.Flood.way0120203101,
+     ``Port.Height.Flood.split_marks,
+     ``Port.Height.Flood.gap_1,
+     ``Port.Height.Flood.gap_2,
+     ``Port.Height.Flood.gap_3,
+     ``Port.Height.Flood.split_solve,
+     ``Port.Height.Flood.split_strategy,
+     ``Port.Height.Flood.split_test,
+     ``Port.Height.Flood.split_pins,
+     ``Port.Height.Flood.split_flanks,
+     ``Port.Height.Flood.opposite_colour,
+     ``Port.Height.Flood.isolated_colour,
+     ``Port.Height.Flood.away_colour,
+     ``Port.Height.Flood.away_gain,
+     ``Port.Height.Flood.triple_cover,
+     ``Port.Height.Flood.triple_sufficient]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
+     ``ReturnMap.rescued, ``ReturnMap.coloured, ``ReturnMap.Turn.from_locked, ``ReturnMap.Turn.restored,
+     ``ReturnMap.Seam.repaired, ``ReturnMap.Seam.one_exchange, ``ReturnMap.Chord.repaired]
+
+open Port.Dual.Moment.Chamber.SideBit.Junction in
+run_cmd do
+  checkRepairRoots "Colour every internally six-connected five-six sphere"
+    [``Port.Height.Flood.arcEight_order,
+     ``Port.Height.Flood.arcSix_order,
+     ``Port.Height.Flood.read_marks,
+     ``Port.Height.Flood.way01201021,
+     ``Port.Height.Flood.way01201023,
+     ``Port.Height.Flood.way01202021,
+     ``Port.Height.Flood.way01203021,
+     ``Port.Height.Flood.way01203023,
+     ``Port.Height.Flood.way10201013,
+     ``Port.Height.Flood.way01201013,
+     ``Port.Height.Flood.way01201031,
+     ``Port.Height.Flood.way21202030,
+     ``Port.Height.Flood.way01202032,
+     ``Port.Height.Flood.way01202023,
+     ``Port.Height.Flood.way012021,
+     ``Port.Height.Flood.way012031,
+     ``Port.Height.Flood.way012013,
+     ``Port.Height.Flood.tri_marks,
+     ``Port.Height.Flood.tri_strategy,
+     ``Port.Height.Flood.four_marks,
+     ``Port.Height.Flood.four_strategy,
+     ``Port.Height.Flood.rim7_strategy,
+     ``Port.Height.Flood.rim5_strategy,
+     ``Port.Height.Flood.rim8_test,
+     ``Port.Height.Flood.rim7_test,
+     ``Port.Height.Flood.rim6_test,
+     ``Port.Height.Flood.rim5_test,
+     ``Port.Height.Flood.cluster_rule,
+     ``Port.Height.Flood.cluster_flags,
+     ``Port.Height.Flood.at_cluster,
+     ``Port.Height.Flood.five_six_colour,
+     ``Port.Height.Flood.five_six_gain,
+     ``Port.Height.Flood.high_iff,
+     ``Port.Height.Flood.onePair_of_high]
     [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
      ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
      ``Port.Dual.Moment.Native.impossible, ``ReturnMap.trapped, ``ReturnMap.shifted, ``ReturnMap.escape,
