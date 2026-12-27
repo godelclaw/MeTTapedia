@@ -36,7 +36,7 @@ Consequently different private sets pair to zero. A common private set $H$ gives
 | 6 | 20, 9, 4, 1 | 12 | 612 |
 | 8 | 70, 29, 13, 5, 1 | 16 | 6714 |
 
-The first two numbers in the last column meet the [characteristic-three upper bounds](../loss/). The finite calculations are distinct from the general Lean theorem. The ranks refer to a linear test of sign against products of entries. They do not measure unrestricted circuit size.
+The first two numbers in the last column meet the [characteristic-three upper bounds](../loss/). [The integer certificates](minors/) prove all these lower bounds in Lean and yield the mixed border bound, including for pointwise limits. The ranks refer to a linear test of sign against products of entries. They do not measure unrestricted circuit size.
 
 The starting point is [ChihweiLHBird's weighted test](https://opengoat.com/c/pnp/t/81e1b7305f6ec22b5cfbf6c7f3288d88ab83108a0c345541e7e827026b8b77e5). The centered variables and separate specializations yield the [24-letter application](https://opengoat.com/c/pnp/t/cf13cc0612b308bf0b2636fb7799febb87f092a7dbfe4578fba5c9942fb6bb3e).
 
