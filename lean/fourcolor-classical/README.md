@@ -110,6 +110,11 @@ The [seven-petal repair](compositional/README.md#a-fork-is-necessary)
 rules out the paired alternative for residual failures. One large
 face must have at least two other large faces within three steps.
 The number of large faces is unrestricted.
+The [separated pairs theorem](compositional/README.md#colouring-separated-pairs-from-geometry)
+supplies the colouring directly from geometry on internally
+six-connected maps. Each large face may have one large companion
+within three steps. A six-site boundary has a four-round strategy
+with twelve exceptional patterns.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

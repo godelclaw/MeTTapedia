@@ -4365,3 +4365,26 @@ supplies the geometric spacing proof, counts the contributions,
 constructs a path of arbitrary length from the step relation and
 checks the 81 requests at the seven-petal wheel. The stream
 checks the four stated local laws.
+
+### An exposed neighbour
+
+Run `python3 -B exposed_petal.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](exposed_petal.py) verify the
+[six-site repair](../../../../lean/fourcolor-classical/compositional/README.md#a-four-round-strategy-on-six-sites).
+Seven bits specify a word after fixing the first two names
+and restricting the third to 0 or 2. Three bits specify a possible
+exit. The first law classifies every proper normalized word as
+either directly fillable or one of twelve requests, exclusively.
+The second law proves each request starts at a crossing and every
+legal return leaves a proper boundary of lower rank. Testing the
+new word uses all pairwise equalities, so the test is invariant
+under a joint permutation of the four colours.
+
+Readback checks all 1,024 inputs against explicit choices of the
+four petals and the swap formulas. The control claiming direct
+extension for every legal word fails. Dedukti checks the join.
+Both checkers accepted the same ordinary stream on two runs.
+It has 198,670 instructions and 1,914,915 bytes, or 1,509,473
+with Zstandard. The second median over five checks was 10.57 ms.
+Lean supplies the geometric division, the actual component
+exchanges and the return to a complete colouring.

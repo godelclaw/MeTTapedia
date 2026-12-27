@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryPaired
 import MettapediaFourColor.StraightPoleFork
 import MettapediaFourColor.StraightPoleLimit
 import MettapediaFourColor.ShortBoundaryPairPieces
@@ -4216,6 +4217,58 @@ run_cmd do
      ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
      ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
      ``Straight.Sphere.fork_or_four]
+
+run_cmd do
+  checkRepairRoots "Colour all separated pairs without single-edge fields"
+    [``Port.Height.Flood.arc_inside,
+     ``Port.Height.Flood.arc_divides,
+     ``Port.Wheel.Parallel.Fixed.exposed_sound,
+     ``Port.Wheel.Parallel.Fixed.four_span,
+     ``Port.Wheel.Parallel.Fixed.four_repair,
+     ``Straight.Surround.broad_arc,
+     ``Straight.Surround.arc_field,
+     ``Straight.Surround.fill_erased,
+     ``Straight.Surround.finish_arc,
+     ``Straight.Surround.exposed_route,
+     ``Straight.Surround.not_crowded,
+     ``Straight.Surround.orient_four,
+     ``Straight.Surround.sparse_of_clear,
+     ``Straight.Sphere.uncrowded_sparse,
+     ``Straight.Sphere.paired_colour,
+     ``Port.Wheel.Parallel.Fixed.prescript_sound,
+     ``Port.Wheel.Parallel.Fixed.layer_sound,
+     ``Straight.Surround.partner_map,
+     ``Straight.Surround.paired_map,
+     ``FourColor.ShortBoundary.same_vertex,
+     ``FourColor.ShortBoundary.paired_original]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.sparse, ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.paired_original]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.six, ``FourColor.ShortBoundary.original_colourable,
+      ``Straight.Sphere.paired_colour, ``Straight.Surround.seven_supplied,
+      ``Straight.Surround.sparse_of_clear, ``Straight.Surround.arc_field,
+      ``Straight.Surround.finish_arc, ``Port.Height.Flood.arc_divides,
+      ``Port.Wheel.Parallel.Fixed.layer_sound, ``Port.Wheel.Parallel.Fixed.prescript_sound,
+      ``Port.Wheel.Parallel.Fixed.four_repair, ``Port.Height.Flood.fields_from_geometry] do
+    unless seen.contains n do
+      throwError m!"Missing paired source construction {n}"
+  logInfo m!"Paired source reconstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

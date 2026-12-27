@@ -185,6 +185,9 @@ now supplies the inputs to the matching problem.
 * [A fork is necessary](#a-fork-is-necessary) shows that a residual
   failure requires a large face with two other large faces within
   three steps. It uses a seven-petal repair and split curvature.
+* [Colouring separated pairs from geometry](#colouring-separated-pairs-from-geometry)
+  removes the initial colouring hypothesis for that class and
+  gives a twelve-pattern strategy with one exposed neighbour.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -8292,6 +8295,103 @@ schedule and its geometric interpretation are proved in Lean.
 
 A fork is a necessary meeting of three large-face neighbourhoods.
 It does not itself tell us how to choose simultaneous exchanges.
+
+### Colouring separated pairs from geometry
+
+[The spherical cubic result](../MettapediaFourColor/StraightPolePairs.lean)
+now uses only the geometric hypotheses of the internally
+six-connected setting. Suppose each face of length at least
+seven has at most one other such face within three dual steps.
+There is a Tait colouring. The number of pairs and their face
+lengths have no upper bound in the argument. No prior colouring
+of a map with an edge removed is assumed.
+
+[On the original triangulation](../MettapediaFourColor/ShortBoundaryPaired.lean),
+take a finite simple connected graph with spherical triangular
+rotation, no clique split, no induced four-cycle, minimum degree
+five and at least one vertex of degree above six. Every induced
+five-cycle must have a common neighbour of degree five. Suppose
+each vertex of degree above six has at most one other such vertex
+within three steps. Then the graph admits a proper four-colouring.
+The proof maps faces of the dual back to distinct original vertices,
+preserving degrees and sending each path to a walk of equal length.
+It reconstructs the original colouring from the Tait colouring.
+
+The earlier theorem for **at most two** large vertices still has
+a use. It covers the short separating cycles as well. The cut
+induction there bounds each surviving degree. It does not show
+that a new diagonal preserves distances between large vertices.
+
+#### Where the first field comes from
+
+A crowded set needs two other large faces within two steps of
+each member. Our hypothesis excludes this. The earlier geometric
+field construction therefore works for every punctured wheel.
+To apply the counting proof above, one further fact is needed.
+If a pentagon touches four pentagons, the map is colourable.
+
+Open the central pentagon and those four neighbours. The fifth
+neighbour stays visible and can have any degree. In the dual
+triangulation the four deleted neighbours form a path. Around
+the hole there are six sites, starting with the visible neighbour.
+The hub has at least two deleted neighbours besides itself.
+[The field construction](../MettapediaFourColor/StraightPoleArcField.lean)
+therefore reaches this opening as well.
+[Division of the boundary](../MettapediaFourColor/LocalPortFloodArc.lean)
+and [reconstruction](../MettapediaFourColor/StraightPoleArcFinish.lean)
+use a single exterior colouring all the way through.
+
+#### A four-round strategy on six sites
+
+Name the four colours 0, 1, 2, 3 in order of appearance.
+The visible neighbour is site 0. For a direct fill choose
+a hub colour other than 0. In order along the path, petal
+i for i = 1 to 4 must differ from the hub, sites i and i+1,
+and the preceding petal. The first and last petals also
+differ from 0. Keep **all** possible last colours until the
+end, separately for each chosen hub. Of the 31 proper equality
+patterns on a six-cycle, 19 fill directly. Here are the others.
+
+    rank    difference    words
+      1         2         010123  012121  012303
+      1         3         010201
+      2         1         012313
+      2         2         012021  012132
+      3         1         012032
+      3         2         012131
+      3         3         012012  012013
+      4         2         012031
+
+Write a colour as two bits. Difference d divides the colours
+into the pair {0,d} and its complement. Edge i goes from site i
+to site i+1 modulo six. Ask for the dividing path from edge 1
+if d = 1, otherwise from edge 0. These edges cross the division.
+The path returns at a different crossing edge j. Number the
+requested edge i. Use the sites strictly after the smaller of
+i,j through the larger, inclusive at the latter end.
+
+* Above rank one, swap both colour pairs on this interval.
+* At rank one, swap just the complementary pair there unless
+  j = 5. In that case swap just {0,d}.
+
+The operation on the exterior acts on whole components.
+Renaming colours globally after the move is harmless. There
+are 44 possible returns across the twelve rows. All leave
+a proper boundary and strictly decrease the rank, counting
+direct fills as zero. For example, 012031 requests difference
+2 at edge 0. Returns at 1, 3 and 5 give 032031, 030231 and
+030213. The first normalizes to 012013 of rank three.
+The other two fill immediately.
+
+[Lean](../MettapediaFourColor/LocalPortFixedPrescript.lean)
+checks the two move rules with fixed endpoint names, allowing
+either starting edge for the preliminary moves. Keeping an
+endpoint fixed can mean swapping a pair on the complementary
+side, which differs by a global renaming. The final move starts
+at edge 0. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#an-exposed-neighbour)
+checks the explicit choices above. These checks cover one
+opening. The larger five-, six- and seven-petal repairs in the
+geometric argument still use computer calculations.
 
 ### When can all the useful choices coexist?
 
