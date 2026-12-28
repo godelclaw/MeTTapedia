@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
 import MettapediaFourColor.StraightPoleBondRemaining
@@ -10973,6 +10974,74 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing overlap construction {n}"
   logInfo m!"Straight.Sphere.overlap_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Unrestricted pairwise repairs without a shared target"
+    [``Port.Dual.Flank.unique,
+     ``Port.Dual.Flank.either,
+     ``Port.Dual.Flank.Fan.alternate,
+     ``Port.Dual.Flank.centre,
+     ``Port.Dual.Flank.Fan.hit,
+     ``Port.Dual.Flank.span,
+     ``Port.Dual.Flank.across,
+     ``Port.Dual.Flank.invariant,
+     ``Port.Dual.Flank.rim,
+     ``Port.Dual.Flank.dart,
+     ``Port.Dual.Flank.upper,
+     ``Port.Dual.Flank.lower,
+     ``Port.Dual.Flank.flanks,
+     ``Port.Dual.Flank.check_gap,
+     ``Port.Dual.Flank.check_full,
+     ``Port.Dual.Flank.move,
+     ``Port.Dual.Flank.initial,
+     ``Port.Dual.Flank.defect,
+     ``Port.Dual.Flank.spoke,
+     ``Port.Dual.Flank.consecutive,
+     ``Port.Dual.Flank.separate,
+     ``Port.Dual.Flank.link01,
+     ``Port.Dual.Flank.link02,
+     ``Port.Dual.Flank.link12,
+     ``Port.Dual.Flank.obstruction]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Port.Dual.Flank.obstruction]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Port.Dual.Flank.invariant,
+      ``Port.Dual.Flank.centre,
+      ``Port.Dual.Flank.rim,
+      ``Port.Dual.Flank.move,
+      ``Port.Dual.Flank.link01,
+      ``Port.Dual.Flank.link02,
+      ``Port.Dual.Flank.link12,
+      ``Port.Dual.Flank.check_gap,
+      ``Port.Dual.Flank.check_full,
+      ``FourColor.FiniteAntiprism.sphere,
+      ``FourColor.FiniteAntiprism.minimum_five] do
+    unless seen.contains n do
+      throwError m!"Missing flanks construction {n}"
+  logInfo m!"Port.Dual.Flank.obstruction verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -323,6 +323,8 @@ now supplies the inputs to the matching problem.
   of simultaneous edge requests to one or two incompatible demands.
 * [Shared targets](#shared-targets) test arbitrary overlaps by component parity.
   Three opened spokes suffice to certify a complete repair.
+* [When every pair succeeds](#when-every-pair-succeeds) isolates a
+  permanent obstruction to combining three repairs.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -13419,6 +13421,69 @@ is checked separately. What remains [open](../MettapediaFourColor/StraightPoleOv
 is to force a successful choice somewhere in an arbitrary residual,
 or to improve it by another operation. The results here preserve the
 classical counts.
+
+### When every pair succeeds
+
+Three repairs can agree in pairs but fail to share a target even
+with **unlimited** Kempe moves. Use the same icosahedron as in
+[Shared targets](#shared-targets) with three different starts.
+Positions 0 and 11 are the poles. Upper and lower pentagons
+are numbered 1–5 and 6–10, with vertex 6 seeing 1 and 2, and
+so on cyclically.
+
+| Open spoke | Start | Required in every reachable field |
+|---|---|---|
+| 0–1 | 001212203031 | 2 and 5 different |
+| 0–2 | 010123323021 | 1 and 3 equal |
+| 0–3 | 012012013032 | 2 and 4 different |
+
+#### Why the constraint is permanent
+
+A proper colouring off 0–1 in which 2 and 5 have colour X connects
+them by an X,Y path for each other colour Y. Here is a short proof.
+
+* If 0 or 1 has Y, use that vertex. Otherwise Y occurs on 3 or 4,
+  and on 6 or 10. Each of these pairs forms a triangle with its
+  endpoint, avoiding X on both members.
+* Consider the paths 7,3,4,9 and 7,6,10,9. They avoid X and
+  their respective centres 8 and 11. If a centre has a colour
+  other than X, the corresponding path alternates, so 7 and 9
+  differ. If both centres differed from X, then 7 and 9 would
+  both have to take the fourth colour, since 8 and 11 are adjacent.
+* Suppose 8 has X. The other case interchanges the two paths.
+  Vertex 11 sees Y on the second path. The ends 7 and 9 have
+  different colours and avoid X and the colour of 11. One has Y.
+  Consequently 3 and 9 or 7 and 4 have Y, since 3 sees 7 and
+  4 sees 9. Use 2,3,8,9,5 or 2,7,8,4,5 respectively.
+
+An exchange therefore changes both equal flanks together or neither.
+Exchanges are reversible, so unequal flanks also stay unequal.
+Rotate the argument at the other two spokes. In any shared target
+the vertices 1,2,4,5 would use all four colours, leaving none for 0.
+
+#### Checking the positive side by hand
+
+Each row below gives the two routes to one complete target.
+A step in direction d changes colours by XOR with d at a set of
+vertices. Check that the fields are proper away from the listed
+spoke and that each changed digit differs by d. That suffices.
+Across an edge of difference d changing just one end would create
+a clash, so the chosen set is a union of whole components.
+
+| Pair of spokes by tip | From the first start | From the second start |
+|---|---|---|
+| 1 and 2 | 1→001213303021, 3→002123303021, 1→012123303021 | 2→012123303021 |
+| 1 and 3 | 2→003212203031, 3→003212103032, 1→012313012023 | 1→012013012023, 3→012313012023 |
+| 2 and 3 | 1→010132232130, 2→012132030132 | 2→012032031032, 1→012132030132 |
+
+[Lean](../MettapediaFourColor/LocalPortFlankLast.lean) checks the
+sphere, initial defects, routes and impossibility together.
+The [two-fan lemma](../MettapediaFourColor/LocalPortFlankRoute.lean)
+also holds in an arbitrary ambient graph containing the indicated
+edges. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#flank-invariance)
+checks two local steps. The obstruction concerns these three
+specified starts. Every one repairs individually, and no assertion
+about three starts obtained from a single punctured field follows.
 
 ### When can all the useful choices coexist?
 

@@ -5526,3 +5526,18 @@ check times over five runs were 2.27 and 2.37 ms. Both checkers
 accepted the proof and rejected the false target.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#shared-targets)
 supplies the paths, parity intersections and embedded applications.
+
+### Flank invariance
+
+`flank.py` proves two implications used in the two-fan argument.
+Vertices avoiding the same three distinct colours agree. On a
+two-edge path restricted to two colours, properness makes the
+ends agree. Weakening either guard fails. Readback checked both
+guards and both conclusions for all 1,024 inputs each.
+
+Dedukti checked the join. The two lowerings gave identical proofs
+with 67,202 instructions, 639,024 bytes and 469,635 bytes at zstd
+level 3. Median checking time over five trials was 3.99 ms for each.
+Both checkers accepted the proof and rejected the false target.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-every-pair-succeeds)
+supplies the paths, exchange induction and three actual openings.
