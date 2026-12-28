@@ -5423,3 +5423,23 @@ lowerings emitted byte-identical streams of 26,021 instructions,
 246,900 raw bytes or 170,820 with zstd level 3. Median stock
 check times over five runs were 2.03 and 2.09 ms. The arbitrary
 graph argument and the geometric application are in Lean.
+
+### Prescribing a second coordinate
+
+Run `python3 -B batch_coordinates.py MICROMATH CURRICULUM DK OUTPUT`.
+The [coordinate rules](batch_coordinates.py) use distinct nonzero
+differences d and e. On each end of an edge, add d exactly when
+the e-bit differs from the requested value. This keeps the d-bit,
+realizes the new e-bit and leaves a proper edge precisely if
+one of those two bits separates the ends. Repeating the operation
+with a new request has the same result as making only that request.
+
+Readback checks both guards and failures over all 1,024 inputs.
+Allowing equal directions fails each control. Dedukti checks the join.
+Stock and independent checkers accept the linked proof and reject
+the false target. The two lowerings gave identical streams of 144,707
+instructions, 1,396,288 bytes or 1,072,576 with zstd level 3. Median
+stock times over five checks were 7.82 and 7.75 ms.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#a-distance-law-for-component-switches)
+proves that the changed vertices are whole components, the exact
+round count, the odd-walk criterion and the application on spheres.

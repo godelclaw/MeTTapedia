@@ -313,6 +313,8 @@ now supplies the inputs to the matching problem.
   counts twelve connected subgraphs and exhibits a sharp example.
 * [Paths and barriers for shared switches](#paths-and-barriers-for-shared-switches)
   reconstructs one joint choice from binary implications.
+* [A distance law for component switches](#a-distance-law-for-component-switches)
+  gives an exact binary description of whole Kempe classes and repairs.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -12895,6 +12897,85 @@ checks separate the scope of the tests.
 checks the edge identity and exact elimination of one common
 choice. Lean handles arbitrary implication paths, simultaneous
 selection, the embedded moves and the gain consumer.
+
+### A distance law for component switches
+
+Write the four vertex colours as pairs of bits. An edge is
+proper exactly when at least one of the two bits separates
+its endpoints. This gives a description of a whole Kempe
+class using **one cut at a time**.
+
+Take a finite graph G and any spanning subgraph H. For instance
+H can keep the deleted vertices as isolated sites. Start with a
+proper colouring p of H. A round picks one nonzero difference d
+and switches any subset of whole two-colour components of that
+difference. Empty rounds are allowed. Write $b_d$ for the bit
+with value zero on $0,d$ and one on the other two colours.
+
+1. Begin at the cut $b_d(p)$ for your first direction d.
+2. Join two cuts when together they separate every edge of H.
+3. Accept a cut when each of its two sides induces a bipartite
+   graph in **G**, including the edges to be restored.
+
+[Exactly k + 1 rounds](../MettapediaFourColor/LocalPortBatchSchedule.lean)
+suffice, allowing padding, if and only if a walk of k joins
+reaches an accepting cut. Adjacent directions must be distinct
+in this statement. Repetitions merge. After fixing the first
+direction, **all** such schedules of equal length work whenever
+one does. The resulting complete colourings may differ.
+
+**Hand proof.** A d-round keeps $b_d$ fixed. Conversely, if
+two proper fields agree on this bit, their differences at each
+vertex are zero or d. On an edge of difference d the choices
+must coincide, or the new ends would agree. Thus the changes
+are exactly a union of whole components. Next, two distinct
+nonzero directions give independent coordinates on the four
+colours. Keep the first coordinate and prescribe the second
+by the next cut. The join condition makes this unique field
+proper. The last round uses a bipartition on each side as
+the complementary bit. This constructs a single field through
+every join. Reading the fixed bits from an actual sequence
+proves necessity.
+
+With unlimited rounds even the starting and ending directions
+are arbitrary. [Two prescribed proper fields](../MettapediaFourColor/LocalPortBatchClass.lean)
+are connected by whole component switches exactly when their
+chosen cuts lie in the same connected component of the cut
+graph. Each join of cuts is a complete proper field, and
+two successive fields share a coordinate. This also handles
+prescribed colour names at both ends.
+
+#### What a permanent obstruction must do
+
+Every reachable cut has bipartite sides on H. If only edges
+incident to a deleted set are missing, permanent failure means
+[every reachable cut has an odd closed walk](../MettapediaFourColor/LocalPortBatchOdd.lean)
+on one side in G visiting that set. For one deleted vertex x,
+[on each side](../MettapediaFourColor/LocalPortBatchPair.lean)
+two neighbours of x must already be joined in H by an odd walk
+on that side. Indeed the bit of isolated x can be reassigned.
+If one side lacks such a walk, orient the bipartition in each
+component there so that all neighbours of x have the same second
+bit, and give x the opposite one. This produces an actual
+[improvement on the sphere](../MettapediaFourColor/StraightPoleBatchGain.lean).
+The [remaining implication](../MettapediaFourColor/StraightPoleBatchRemaining.lean)
+retains this necessary condition at every low neighbour of
+a large vertex. Existence of an escape in general is open.
+
+**Computer checks.** Run
+`python3 -B tools/fourcolor/constructive/batch_distance.py`
+from the repository root. For the [four examples](#paths-and-barriers-for-shared-switches)
+the respective minimum numbers of rounds from the specified
+starts at 49, 61, 64 and 88 vertices are 2, 3, 3 and 2.
+On 64 vertices the second cut must separate the old d-edges.
+There are respectively 16, 64 and 64 candidates up to complement,
+including all assignments at the three missing vertices.
+None passes the two bipartition tests together. On both three-round
+examples the replay reconstructs all four schedules starting in the
+successful first direction, checking each switched component.
+This is a lower bound for those starts alone.
+[Micromath](../../../tools/fourcolor/micromath/embedded/README.md#prescribing-a-second-coordinate)
+checks the edge algebra. The graph and spherical results are in Lean.
 
 ### When can all the useful choices coexist?
 

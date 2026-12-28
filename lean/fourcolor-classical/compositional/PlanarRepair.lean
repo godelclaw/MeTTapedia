@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPoleBatchRemaining
 import MettapediaFourColor.StraightPolePhaseRemaining
 import MettapediaFourColor.StraightPoleReturnRemaining
 import MettapediaFourColor.StraightPoleNetworkRemaining
@@ -10275,6 +10276,123 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing joint phase construction {n}"
   logInfo m!"Straight.Sphere.phase_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Batch distance and odd pairs"
+    [``Port.Dual.Moment.Chamber.Layer.Batch.Round.preserves,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Round.route,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Round.fixed,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.round_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Round.restrict,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Round.single,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.coordinates,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Round.separates,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.realize,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.lift_bit,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.two_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Two.repair,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Together.symm,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Together.left,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Together.right,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Together.paint,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.reads,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.cut_viable,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.one_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.transfer,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Reduced.nonzero,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.run_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Run.retime,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Run.finish,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.Round.merge,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.WalkTo.mono,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.same_field,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.of_route,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.path_to_walk,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.alternating,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.from_path,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.route_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.read_path,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.same_class,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.outside_le,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.away_parity,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.hit_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.viable_path,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.trapped_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.parity,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.align,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.restore_side,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.side_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.reassign,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.single_site_iff,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.site_repair,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.odd_supply,
+     ``Port.Dual.Moment.Chamber.Layer.Batch.OddSupply.every,
+     ``Straight.Sphere.batch_supply,
+     ``Straight.Sphere.cut_gain,
+     ``Straight.Sphere.side_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Batch residual equivalence"
+    [``Straight.Sphere.batch_iff, ``Straight.Sphere.onePair_of_batch]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.side_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Port.Dual.Moment.Chamber.Layer.Batch.site_repair,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.align,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.from_path,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.run_iff,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.Round.route,
+      ``Port.Dual.Moment.Chamber.colour] do
+    unless seen.contains n do
+      throwError m!"Missing cut path construction {n}"
+  logInfo m!"Straight.Sphere.side_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.batch_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.phase_supply,
+      ``Straight.Sphere.leaf_iff,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.odd_supply,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.single_site_iff,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.route_iff,
+      ``Port.Dual.Moment.Chamber.Layer.Batch.restore_side] do
+    unless seen.contains n do
+      throwError m!"Missing cut path construction {n}"
+  logInfo m!"Straight.Sphere.batch_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

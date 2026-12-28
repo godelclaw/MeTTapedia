@@ -308,6 +308,9 @@ or to return to the identical rim with a new equality pattern.
 [Shared switches](compositional/README.md#paths-and-barriers-for-shared-switches)
 use binary implications to test a proposed path or pair of barriers
 and reconstruct a single exterior colouring.
+[Binary cuts](compositional/README.md#a-distance-law-for-component-switches)
+encode both exact reachability and the number of rounds when each
+round can switch arbitrarily many components of one difference.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared
