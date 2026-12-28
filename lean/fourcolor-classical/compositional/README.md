@@ -262,6 +262,8 @@ now supplies the inputs to the matching problem.
   proves a second adjacent-sevens rule with only two specified pentagons.
 * [Why eight large vertices suffice](#why-eight-large-vertices-suffice)
   reads a second pentagon across a shared edge when all costs tie.
+* [Why a pentagon branch needs a leaf](#why-a-pentagon-branch-needs-a-leaf)
+  goes beyond rules that transfer charge across just two triangles.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10784,6 +10786,89 @@ improvement problem the existing single-edge witnesses suffice.
 The [remaining implication](../MettapediaFourColor/StraightPoleNineLargeRemaining.lean)
 now requires at least nine large vertices. The counting argument
 does not ensure that two tied links meet in that range.
+
+### Why a pentagon branch needs a leaf
+
+Join two pentagons when they share an edge. In the triangulation
+this is the graph induced by the vertices of degree five. In a
+remaining obstruction each vertex in this graph has at most three
+neighbours. **Every vertex of degree three has a leaf neighbour
+or touches a vertex of degree at least eight in the triangulation.**
+Here degree three and degree one refer to the pentagon graph.
+The proof uses the native spherical hypotheses and the existing
+input at low edges.
+
+#### Why look beyond an edge?
+
+Start with charge 6 − degree. Allow an arbitrary integer transfer
+from u to v determined by the four degrees at u,v and at the
+other two corners of the incident triangles, in order. Even
+allowing different rules on the two orientations, a rule of this
+form cannot give nonpositive final charge at all three links
+below and their mirrors.
+
+| Centre | Neighbours in cyclic order | Copies of each orientation |
+|---|---|---:|
+| 5 | 7 5 7 5 5 | 1 |
+| 5 | 7 7 7 5 5 | 2 |
+| 7 | 7 7 5 7 5 5 5 | 2 |
+
+Check by hand. Including the mirrors cancels equal-degree
+transfers. Before doubling, the first row sees two sevens
+flanked by 5,5. The second sees two flanked by 5,7 and one
+flanked by 7,7. The last row sees four fives, one flanked by
+5,5, two by 5,7 and one by 7,7. The weighted counts match.
+Transfers cancel with their receipts, while the initial sum
+including both orientations is 2. Hence [some final charge is
+positive](../MettapediaFourColor/StraightPoleEdgeBudget.lean).
+The list is a formal sum of local views. Realizing those views
+together requires more information.
+
+#### What the adjacent link tells us
+
+Let p have three pentagonal neighbours. Three consecutive fives
+would already give a repair. In a five-cycle the only remaining
+arrangement consists of a pair and an isolated position y. Each
+gap touches a pentagon on both sides. The earlier small-link
+rules force at least one large neighbour, then two. Unless p
+sees degree eight or higher, its [ordered link](../MettapediaFourColor/StraightPoleBranchShape.lean)
+is therefore
+
+    y(5), A(7), b(5), c(5), B(7).
+
+Suppose y touches another pentagon t. In the link of y,
+the neighbours of p are A and B. The two remaining positions
+[touch A or B](../MettapediaFourColor/StraightPoleBranchSide.lean).
+Thus t lies across yA or yB from p. Move the corresponding
+boundary position, carry out the exchanges, then restore the
+same t and fill the wheel of p. The [nine-position check](../MettapediaFourColor/LocalPortTernaryTwig.lean)
+uses three sweeps in one orientation and reflection in the
+other. This is the computer step alongside the earlier
+small-link repairs. Without a repair, [y is a leaf](../MettapediaFourColor/StraightPolePentagonLeaf.lean).
+
+The first row of the table therefore forces a leaf or a repair.
+Neither pentagon row could describe that leaf. This explains
+precisely why cancellation in the local accounting does not
+supply a trapped graph.
+
+#### Two consequences of the same exchange
+
+* Delete all original leaves and isolated pentagons. Any remaining
+  branch has a neighbour of degree at least eight in the original
+  triangulation. Where the maximum degree is seven, what remains
+  has only paths, isolated vertices and cycles.
+* In **any** induced set S of pentagons count each internal edge
+  twice. The count is at most twice the size of S plus the number
+  in S touching degree eight or higher. Each degree-three vertex
+  in S with no such contact [uses a different leaf](../MettapediaFourColor/StraightPolePentagonCount.lean)
+  in S. The two degrees sum to four.
+
+Violating either bound [gives a strict improvement](../MettapediaFourColor/StraightPolePentagonGain.lean).
+The [remaining problem](../MettapediaFourColor/StraightPolePruned.lean)
+retains the lower bound of nine large vertices and permits
+branches near higher degrees. The bounds alone leave even
+unbranched clusters unresolved. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#matching-incidences-at-pentagon-branches)
+checks the incidence identity and the shape test.
 
 ### When can all the useful choices coexist?
 

@@ -232,6 +232,10 @@ six to five free neighbours.
 [Eight large vertices](compositional/README.md#why-eight-large-vertices-suffice)
 now suffice, with no bound on their degrees. In the only equality
 case one seven supplies the pentagon needed to repair its neighbour.
+[Pruning the pentagon graph](compositional/README.md#why-a-pentagon-branch-needs-a-leaf)
+gives an obstruction of unbounded size. A branch surviving leaf
+deletion forces a repair unless its centre sees a vertex of degree
+at least eight.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

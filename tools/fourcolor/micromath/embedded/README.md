@@ -4932,3 +4932,38 @@ Two runs gave the same proof bytes. The median of five checks
 was 69.62 ms with the staged lowerer. Both checkers accepted the
 combined proof. Link geometry, the exchanges and induction are
 in Lean. These figures measure just the four finite implications.
+
+### Matching incidences at pentagon branches
+
+Run `python3 -B branch_links.py MICROMATH CURRICULUM DK OUTPUT`
+and repeat with a fresh output directory and `--addition` to
+compare two encodings. The [construction](branch_links.py) uses
+three cyclic links, their mirrors and multiplicities 1, 2 and 2.
+The two directed implications compare the counts of each ordered
+four-degree observation at the sending and receiving ends. A
+third implication identifies the possible pentagon branch up to
+rotation.
+
+The direct version adds one indicator at a time in two six-bit
+counters. The shorter one numbers occurrences of each observation
+starting at zero. There are more than k occurrences exactly when
+one has number k. It forms the disjunction over the original
+positions and the appropriate rank at each position. The
+external builder computes these ranks. Readback decodes the
+emitted expressions and checks both operands on all 1,024
+inputs against counts obtained directly from the links. A
+missing incoming occurrence breaks the control.
+
+| Encoding | Joined instructions | Bytes | Zstandard bytes | Median of five |
+|---|---:|---:|---:|---:|
+| Counters | 1,099,790 | 13,603,998 | 8,078,400 | 67.42 ms |
+| Occurrence ranks | 41,854 | 395,571 | 273,077 | 2.91 ms |
+
+Both checkers accepted both streams. Repetition gave identical
+proof bytes within each encoding. The 96.2% instruction saving
+compares equivalent Boolean observations with different
+challenge syntax. It includes a change in how the count is
+represented. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-a-pentagon-branch-needs-a-leaf)
+also proves the integer charge obstruction, the geometric move
+and the native consequences for arbitrary pentagon clusters.
+Those results are outside this size comparison.

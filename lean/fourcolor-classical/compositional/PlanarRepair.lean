@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPolePruned
+import MettapediaFourColor.StraightPoleEdgeBudget
 import MettapediaFourColor.ShortBoundaryEightLargePieces
 import MettapediaFourColor.StraightPoleNineLargeRemaining
 import MettapediaFourColor.StraightPoleWithoutTip
@@ -7192,6 +7194,119 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing tight link construction {n}"
   logInfo m!"Straight.Sphere.nine_large_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Pentagon branch and edge transfer obstruction"
+    [``Port.Wheel.Parallel.Ternary.twig_order,
+     ``Port.Wheel.Parallel.Ternary.twig_left,
+     ``Port.Wheel.Parallel.Ternary.twig_right,
+     ``Straight.Surround.branch_test,
+     ``Straight.Surround.step_five,
+     ``Straight.Surround.mem_atFives,
+     ``Straight.Surround.branch_number,
+     ``Straight.Surround.branch_shape,
+     ``Straight.Surround.next_side,
+     ``Straight.Surround.twig_supplies,
+     ``Straight.Surround.branch_leaf,
+     ``Straight.Surround.inFive_subset,
+     ``Straight.Surround.inFive_branch,
+     ``Straight.Surround.inFive_branches,
+     ``Straight.Surround.inFive_total,
+     ``Straight.Surround.inFive_core,
+     ``Straight.Surround.EdgeBudget.sum_links,
+     ``Straight.Surround.EdgeBudget.one_positive,
+     ``Straight.Sphere.pruned_of_failure,
+     ``Straight.Sphere.unpruned_gain,
+     ``Straight.Sphere.cluster_gain,
+     ``Straight.Sphere.pentagon_core_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original,
+     ``Straight.Sphere.eight_large_gain, ``FourColor.ShortBoundary.eight_large_colourable]
+
+run_cmd do
+  checkRepairRoots "Pruned pentagon residual equivalence"
+    [``Straight.Sphere.pruned_iff, ``Straight.Sphere.onePair_of_pruned]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.pentagon_core_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.unpruned_gain,
+      ``Straight.Sphere.pruned_of_failure,
+      ``Straight.Surround.inFive_core,
+      ``Straight.Surround.branch_leaf,
+      ``Straight.Surround.branch_shape,
+      ``Straight.Surround.branch_test,
+      ``Straight.Surround.twig_supplies,
+      ``Straight.Surround.next_side,
+      ``Straight.Surround.step_five,
+      ``Port.Wheel.Parallel.Ternary.twig_left,
+      ``Port.Wheel.Parallel.Ternary.twig_right,
+      ``Port.Wheel.Layout.short_colour,
+      ``Straight.Sphere.erase_single] do
+    unless seen.contains n do
+      throwError m!"Missing branch construction {n}"
+  logInfo m!"Straight.Sphere.pentagon_core_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.cluster_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Surround.inFive_total,
+      ``Straight.Surround.inFive_branches,
+      ``Straight.Sphere.unpruned_gain] do
+    unless seen.contains n do
+      throwError m!"Missing branch construction {n}"
+  logInfo m!"Straight.Sphere.cluster_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.pruned_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.without_shared_tip_iff,
+      ``Straight.Sphere.eight_large_gain,
+      ``Straight.Sphere.sole_turn_gain,
+      ``Straight.Sphere.unpruned_gain] do
+    unless seen.contains n do
+      throwError m!"Missing branch construction {n}"
+  logInfo m!"Straight.Sphere.pruned_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"
