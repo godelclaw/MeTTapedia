@@ -200,6 +200,7 @@ ADDITIONS = {
     "SkipHostsAudit.lean": 47,
     "SharedNotAudit.lean": 33,
     "SwitchMenuAudit.lean": 22,
+    "SwitchFaceAudit.lean": 48,
 }
 
 

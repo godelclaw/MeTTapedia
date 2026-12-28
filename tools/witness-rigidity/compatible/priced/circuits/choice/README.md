@@ -86,14 +86,62 @@ The fixed-function inversion criterion is classical [Markov inversion complexity
 
 [Kardeş](https://arxiv.org/abs/2612.00464) studies size with a limited number of negations, including the significance of the budget one below Fischer's for single-output families. Here the output is a vector, the encoding matters and the number of positive gates is unrestricted. In the example one can inspect both input sets and choose the first allowed label in a fixed order in polynomial time. The separation is about inversions and consistency across observations. It gives no superpolynomial size or time lower bound.
 
+## The sharp refinement by endpoint labels
+
+Choose any finite subfamily $S$ of the labels covering all inputs. Let $q=|S|$, and let $m$ of these labels be invalid at **both** the least and greatest input. Then a selector exists with
+
+$$
+q+\max(m-1,0)
+$$
+
+phases. Indeed, charge one for each label available at an endpoint and two for each other label. Use a label of maximum cost as the fallback. Add one to the remaining sum for the initial phase. [SwitchFace.select_cover](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SwitchFaceBound.lean) gives this bound for a one-NOT verifier. A label valid at both endpoints would suffice by itself.
+
+The bound is sharp for each choice of positive numbers $l,r$ of bottom and top labels with no label in common, and **every** $m\ge0$. Here $q=l+r+m$. All examples below have total Boolean inputs. Labels are encoded by any antichain with a spare all-ones string.
+
+### What testing on chains can certify
+
+Suppose each label has an order-convex validity region on a bounded input order. The following are equivalent.
+
+* Every finite increasing chain has a selector with at most two phases.
+* This holds just on triples consisting of the bottom, any point and the top.
+* Every input can be served by some label valid at one endpoint.
+
+In the triple, the middle answer must agree with at least one endpoint. Conversely take the last place in a chain where a bottom label works. One such label handles the entire prefix by convexity. A top label working at the next point handles the suffix. This proof includes the cases of an empty prefix or suffix. See [SwitchFaceLocal](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SwitchFaceLocal.lean). By the endpoint bound, passing these tests guarantees at most $q$ phases globally. It need not guarantee two.
+
+### Sharpness when all labels occur at the endpoints
+
+Take an $l$ by $r$ array of bits. Allow any empty row as an answer. Once every row is nonempty, allow any column containing a one. Row and column labels are distinct. These are downward and upward closed regions respectively.
+
+Start at the all-ones array and delete the entire column just chosen, repeating until one full column remains. This forces $r-1$ changes. Now start at zero and, within that surviving column, fill the row just chosen. Each of the $l$ steps changes the answer. Both paths meet at the **same input**. Thus some increasing chain forces $l+r-1$ changes for every fixed selector. The cost is exactly $l+r$ phases, even though a fixed chain admits a single negation. With one column this is the full $n+1$ phases for $n=l$ bits. See [SwitchFaceGap](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SwitchFaceGap.lean).
+
+### Sharpness with interior labels
+
+Use an $l$ by $m$ array $X$ and an $r$ by $m$ array $Y$. Write $Z$ for the bitwise complement of $Y$. Allow an empty row of $X$ or an empty row of $Z$, with separate labels. Call column $t$ ready for an array when every row is nonempty and the column contains a one. The $m$ further labels are the columns $t$ satisfying
+
+$$
+(\text{ready for }X\ \lor\ Y\ne 0)
+\quad\land\quad
+(\text{ready for }Z\ \lor\ X\ne 1).
+$$
+
+Here 0 and 1 denote entire constant arrays. This is an intersection of an increasing and a decreasing condition. If no row answer is available, choose a ready column of $X$ when $X\ne1$, or a ready column of $Z$ otherwise.
+
+On $Y=0$ the preceding one-array argument forces at least $l+m-1$ changes up to $(1,0)$. On $X=1$ the same argument in reverse forces at least $r+m-1$ more starting there. The combined cost is $l+r+2m-1$ phases, attaining the bound. [SwitchFaceRestriction](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SwitchFaceRestriction.lean) proves the restriction law for arbitrary label injections on increasing and decreasing faces. [SwitchFaceSharp](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SwitchFaceSharp.lean) gives the circuit statement with the two sets of array bits as the only input wires.
+
+This proof uses the same adaptive deletion principle as [selection among active requests](../../rounds/negations). The key issue here is consistency of the two forced parts of a chain in a single shared output circuit. Only the common input needs to agree, and the selector itself determines the chain.
+
 ## Verification
 
 Run the following from the Lean project.
 
 ```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SwitchFaceGap
+lake env python3 -B ../../tools/witness-rigidity/replay.py SwitchFaceAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.SwitchMenuChain
 lake env python3 -B ../../tools/witness-rigidity/replay.py SharedNotAudit SwitchMenuAudit
 lake env python3 -B ../../tools/witness-rigidity/compatible/priced/audit.py
 ```
 
 Run `python3 -B check.py` in this directory. The independent computation examines 53,107 total relations on two input bits with two to four labels. It checks the one-NOT test directly on the full verification table and enumerates every selector on the 20,175 qualifying relations. It also checks 1,046 maximal chains in the explicit family, all 1,024 selectors for the four-bit example, and the two coding controls.
+
+Run `python3 -B faces.py` for the chain criterion and the array controls. The three-bit cube has 459 ordered two-label convex covers and 20,994 three-label convex covers up to reordering, of which 17,065 pass the triple test. The script enumerates all selectors for these covers, then checks the two face arguments against every priority order at five parameter triples.
