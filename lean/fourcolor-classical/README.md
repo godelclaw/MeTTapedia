@@ -236,6 +236,9 @@ case one seven supplies the pentagon needed to repair its neighbour.
 gives an obstruction of unbounded size. A branch surviving leaf
 deletion forces a repair unless its centre sees a vertex of degree
 at least eight.
+[Adjacent tight links](compositional/README.md#why-tight-links-cannot-touch)
+give a repair even if the other large neighbours have unbounded
+degree. The argument keeps one visible throughout the exchanges.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

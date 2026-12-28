@@ -4967,3 +4967,25 @@ represented. [Lean](../../../../lean/fourcolor-classical/compositional/README.md
 also proves the integer charge obstruction, the geometric move
 and the native consequences for arbitrary pentagon clusters.
 Those results are outside this size comparison.
+
+### Contacts between two tight links
+
+Run `python3 -B gap_reading.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two laws](gap_reading.py) read seven positions with one bit
+per position, plus a three-bit contact index. A one denotes a
+large neighbour and a zero a pentagon. The premise requires
+exactly two large neighbours at cyclic distance three, including
+the contact. The unused index seven makes the premise false.
+
+One law puts the other large neighbour last, leaving the contact
+at position two or three, counting from zero. The other shows
+that both positions at distance two from the contact are
+pentagonal. Readback checks both operands on all 1,024 inputs.
+Restricting to one orientation fails the control.
+
+The joined proof has 94,894 instructions, 898,589 bytes and
+675,584 Zstandard bytes. Both checkers accepted it. The median
+of five checks was 5.36 ms. A second lowering produced identical
+bytes. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#why-tight-links-cannot-touch)
+proves that the two readings fit the actual adjacent links
+and checks the exchanges on the ten-position boundary.

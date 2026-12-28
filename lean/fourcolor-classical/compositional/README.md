@@ -264,6 +264,8 @@ now supplies the inputs to the matching problem.
   reads a second pentagon across a shared edge when all costs tie.
 * [Why a pentagon branch needs a leaf](#why-a-pentagon-branch-needs-a-leaf)
   goes beyond rules that transfer charge across just two triangles.
+* [Why tight links cannot touch](#why-tight-links-cannot-touch)
+  combines a movable seam with one visible neighbour of arbitrary degree.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -10869,6 +10871,65 @@ retains the lower bound of nine large vertices and permits
 branches near higher degrees. The bounds alone leave even
 unbranched clusters unresolved. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#matching-incidences-at-pentagon-branches)
 checks the incidence identity and the shape test.
+
+### Why tight links cannot touch
+
+Write H for a neighbour of degree at least seven. A tight link
+here has centre A of degree seven and cyclic order
+
+    H 5 5 H 5 5 5
+
+The earlier equality proof assumed that every large vertex had
+this form. **Two adjacent tight links anywhere suffice.** In fact
+one of the two, at B, can be replaced by a single arc of its link.
+The arc must read A,p,t, in either direction, with B of degree
+seven and t of degree five. Assume the native spherical hypotheses
+and the existing erasure input at low edges.
+
+#### Expose one neighbour
+
+Call the other large neighbour of A C. Retain C and every edge
+from C to the exterior. Reading from just after C gives either
+
+    5 5 B 5 5 5 [C]           5 5 5 B 5 5 [C].
+
+In either case p flanks B in this row. The outside vertex
+across the edge pB is t. If B itself is tight, both positions
+two steps away from A in B's link have degree five, so either
+[arc supplies the move](../MettapediaFourColor/StraightPoleNextFive.lean).
+
+A boundary of ten positions now suffices. Slot zero reads C.
+The remaining nine start with one position, advance one place
+per pentagon and advance three at B. The two possible seams
+beside B in the first reading have indices 3 and 6. Reversing
+the reading gives 7 and 4 in the second. [Reflection](../MettapediaFourColor/LocalPortArcReverseMove.lean)
+keeps the graph and reverses the order in which the same
+field is read.
+
+#### Move one position
+
+The seam t is strictly internal to the retained arc. In
+particular, t cannot be adjacent to C. Its [three exterior
+neighbours](../MettapediaFourColor/LocalPortArcPocket.lean) remain
+exactly its two flanks and the replacement vertex. Erase t,
+move this slot, make whole-component exchanges, restore one
+colour for t, and make the second round of exchanges on the
+restored exterior. The [full colouring](../MettapediaFourColor/LocalPortArcMove.lean)
+agrees with that final exterior field, including at C. The first
+round need not be a sequence on the restored graph.
+
+The computer step is [two exchange tests](../MettapediaFourColor/LocalPortTernaryBranchArc.lean)
+on this ten-position rim. Both use three sweeps. The reflected
+cases require no further tests. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#contacts-between-two-tight-links)
+checks the finite cyclic observations.
+
+Consequently any adjacent large vertices in a remaining obstruction
+have [combined value at least 451](../MettapediaFourColor/StraightPolePairValue.lean).
+Both values are at least 225 and equality would force two tight
+links. Thus the vertices of value 225 form an independent set.
+The [new residual implication](../MettapediaFourColor/StraightPoleSpacedRemaining.lean)
+excludes the one-sided contact above. It still permits many
+large vertices with other link shapes.
 
 ### When can all the useful choices coexist?
 

@@ -1,0 +1,70 @@
+import MettapediaFourColor.LocalPortArcMove
+import MettapediaFourColor.StraightPoleOpenField
+
+/-!
+# Colouring through a moved seam of an open wheel
+-/
+namespace FourColor.Augment.Local.Straight.Surround
+open SimpleGraph Mettapedia.GraphTheory.FourColor SimpleGraphDartRotation
+open ExceptionalCoreOrientation ExceptionalOverlap EvenWheelBoundaryReading
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option synthInstance.maxSize 4096
+variable {W : Type} {G : SimpleGraph W} [G.LocallyFinite] {R : Data G}
+  {x y : W}
+
+variable [Fintype W] (geo : WheelGeometricDomain.Data R) {v w p q r : W}
+
+open Port.Height.Flood
+
+attribute [local instance] Classical.propDecidable
+
+variable {a b z t : W}
+
+variable {c d u : W}
+
+open Port Port.Wheel Parallel.Ternary Dual
+
+open GeometricWheelIndependentHats (seam)
+
+def OpenMove (geo : WheelGeometricDomain.Data R) :=
+  ∃ (n : ℕ) (e : G.Dart) (deg : G.degree e.fst = n + 5), G.degree e.snd ≤ 6 ∧
+  ∃ (s : ℕ) (O : Layout n (s + 2)) (i : Index n) (j : ℕ), Arc.Span O ∧
+    (∀ m : Index n, m ≠ Arc.last n → G.degree (petal R e (-m)) = O.width m + 4) ∧
+    Row.count O.width i.val = j ∧ 0 < j ∧ j < s ∧
+    G.degree (seam R geo e deg (-i)) = 5 ∧ Arc.Via O j
+
+theorem open_move_field (arcs : LowArcs G) (disks : ArcDisks geo)
+    (test : OpenMove geo) : ∃ z, Vertex.Proper G z := by
+  obtain ⟨n,e,deg,low,s,O,i,j,span,run,count,lo,hi,five,win⟩ := test
+  have ne : e.snd ≠ petal R e (-Arc.last n) := by
+    intro h
+    have same := petal_injective R e geo.cyclic (n := n) deg
+      (show petal R e (0 : Index n) = petal R e (-Arc.last n) from h)
+    rw [Arc.neg_last] at same
+    have := congrArg Fin.val same
+    change 0 = 1 % (n+5) at this
+    rw [Nat.mod_eq_of_lt (by omega)] at this
+    contradiction
+  obtain ⟨p,hp⟩ := arcs (petal_adjacent R e _) e.adj ne low
+  let u := fun i : Index n => G.degree (petal R e (-i)) - 4
+  have low (i : Index n) : 5 ≤ G.degree (petal R e (-i)) := geo.minimum_degree _
+  have pos (i) : 0 < u i := by
+    have := low i
+    unfold u
+    omega
+  have same (i) (hi : i ≠ Arc.last n) : u i = O.width i := by
+    unfold u
+    rw [run i hi,Nat.add_sub_cancel]
+  obtain ⟨k,nz,L,eq,a⟩ := Arc.fit O span u pos same
+  have prof (i : Index n) : G.degree (petal R e (-i)) = L.width i + 4 := by
+    rw [eq]
+    exact (Nat.sub_add_cancel (le_trans (by decide : 4 ≤ 5) (low i))).symm
+  rw [← L.seam_eq geo e deg prof a.order i] at five
+  obtain ⟨q,hq,field,_⟩ :=
+    Arc.via_colour a geo e deg prof i count lo hi five win (disks e deg O (by omega) a prof) hp
+  exact ⟨fun v => PhysicalKempeBoundary.palette (field v),
+    fun _ _ h eq => field.valid h (PhysicalKempeBoundary.palette.injective eq)⟩
+
+end
+end FourColor.Augment.Local.Straight.Surround
