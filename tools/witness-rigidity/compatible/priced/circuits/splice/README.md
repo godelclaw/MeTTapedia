@@ -144,6 +144,43 @@ $$
 
 [SkipMaskReport](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipMaskReport.lean) proves this for arbitrary observers satisfying the block laws above on graphs satisfying the density and degree hypotheses of the live-edge estimate. The count of reports includes impossible reports. The theorem leaves the existence of a report at the desired surplus as a distinct combinatorial question.
 
+## From reports to a lower bound for deterministic branching programs
+
+Consider a simple bipartite graph on $n>0$ vertices, of maximum degree at most 100, with at least $49.99n$ edges and independence number at most $n/2$. Suppose every set of size at most $10101k$ spans at most $(1+1/20000)$ times its size in edges. Color its **oriented** edges with $c$ colors so that each color class is an induced matching. Let $b\ge1$ and $bk\ge2n$.
+
+A [machine](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramMachine.lean) with $s$ states starts at a fixed state. Every nonterminal probes a bit and follows the transition for that bit. Terminals stay put. Require that every accepting run represents an independent set and every independent set reaches acceptance with at most $\lfloor n/10000\rfloor$ probes beyond the first per address, summed over addresses. No condition is imposed on the time or even termination on negative inputs. The order can depend on previous answers, vertices can be skipped entirely and histories can merge.
+
+Define
+
+$$
+D=(2+c)b^2\cdot100000\cdot48(b+2),\qquad
+T=D(1+102400 b^2(c+2)(2D)^{10}11^{11}).
+$$
+
+For $n\ge T$, [SkipProgram.lower](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramLower.lean) proves $s\ge 2^{\lfloor n/D\rfloor}$. This is a smaller allowance than the $n/100$ in [the question](https://opengoat.com/c/pnp/t/5b5c3592e3e30ced7114005a28ef0ba1bebac7d1849256c455e20b91875a29ab).
+
+### Why a report exists
+
+Pad every accepting run at its terminal to length $bk$. Record the $b+1$ boundary states, so $Y=s^{b+1}$. Each length-$k$ block can now be checked independently on the same input. Let $R$ be the number of addresses read by two or more blocks. This costs at least $R$ rereads even if one address occurs in many blocks. Over all ordered pairs of different blocks the sum of shared counts is at most $2R$, since a shared address belongs to exactly those two blocks. See [SkipProgramBudget](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramBudget.lean).
+
+Take a typical accepted input with $A$ ones and $E\ge 50n+200A$ oriented live edges. Let $P_i$ be the live vertices private to block $i$, and $K$ the live skipped vertices. The skipped vertices form an independent set because setting both endpoints of any skipped edge to one preserves every block transcript. Let $S$ count edges from the private sets to $K$ once each and $M$ count oriented edges between different private sets. Local sparsity inside blocks gives
+
+$$
+E\le 200R+M+4n+2S .
+$$
+
+Suppose there is no report at surplus $\ell$, where $(2+c)b^2\ell\le n$.
+
+1. For each block $i$, let $C_i$ be the vertices in $K$ adjacent to $P_i$. Write $L=\sum_i |C_i|$. Sparsity on $P_i\cup C_i$ gives $S-L\le 1.1n$. Choose one neighbor in $P_i$ for each center in $C_i$. A center in $d$ such sets gives $d(d-1)\ge46d-552$ ordered pairs of choices. To enforce distinct arms for the pair $i,j$, retain just one neighbor in $C_i$ of each external vertex touching $C_i$. Discard the pair if its chosen arm in $P_j$ lost its edge to that center, or conversely. For fixed $i$, the union of $P_i,C_i$ and these outside neighbors has size at most $10101|P_i|$. It contains at least $|C_i|$ edges from $P_i$ to $C_i$. Hence at most $2|P_i|$ edges to external vertices were deleted. A lost arm identifies its other block uniquely. Including both orientations gives at most $4n$ lost pairs. Since $|K|\le n/2$, there are at least $46L-280n$ usable ordered stars. See [SkipSparseCount](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipSparseCount.lean).
+
+   The failed star tests for the two colors together charge at most $1200000$ per shared coordinate on an ordered pair. A one is billed only on its own side. A zero is billed at half that amount on both sides. Thus $46L-280n\le2400000R+2b^2\ell\le241n$. Combining gives $2S\le25n$.
+
+2. In the failed direct tests, the live crossings and the splits carrying a one occupy disjoint parts of the count of tested splits. The latter splits therefore cost only one additional unit each. Sum over colors and ordered block pairs. Each oriented live crossing appears for both orders. At most $200$ oriented edges touch each shared coordinate. Each one on a private split contributes at most $200$ oriented edges for each of two orders. Thus [SkipLoadCross](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipLoadCross.lean) gives $2M\le400A+384000R+cb^2\ell$.
+
+Together these imply $E\le 200A+(0.02+19.2+0.5+4+25)n$, contradicting typicality. [Host.surplus](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipLoadSurplus.lean) discharges the report hypothesis. This step uses the full allowance only through the bound on $R$.
+
+Finally take $\ell=100000\cdot48(b+2)\lfloor n/D\rfloor$ and use $g^{100000}\ge2$. The overhead multiplying $Y$ inside the 48th power is at most $102400b^2(c+2)n^{10}$. At $n\ge T$ this is at most $2^{\lfloor n/D\rfloor}$ by the elementary estimate $m^{11}\le11^{11}2^m$. The [finite bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/SkipProgramBudget.lean) keeps the actual polynomial factor even below this threshold.
+
 ## Verification
 
 The Lean modules run from `CrossMassGram` through `CrossMassSharp`. The main results are [the price comparison](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassAffinity.lean), [the cubic bound](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassBound.lean), [the history version](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassHistory.lean) and [the sharp family](../../../../../../lean/mettapedia/Mettapedia/Combinatorics/WitnessRigidity/CrossMassSharp.lean). Run `python3 -B check.py` here for all 19,683 three-by-three matrices with amplitudes 0, 1 or 2, another 100 rectangular controls and direct partner counts over the eight prime fields through 19. The exchange step is strict in 10,776 of the small square cases.
@@ -154,7 +191,11 @@ Run `python3 -B pins.py` for all 64 simple graphs on four labeled vertices. It c
 
 Run `python3 -B masks.py` for 31,160 signed count cases through size 32, 90,240 six-vertex histories and 17,584 checks of the isolated-edge marginals.
 
+Run `python3 -B blocks.py` for all 512 bipartite graphs with two labeled parts of size three. It checks 131,072 adaptive runs, 52,036 acceptances and 156,108 partitions into blocks, including 1,244 partitions with a vertex read by at least three blocks. These are controls on the accounting, without the density requirement.
+
 ```sh
+lake build Mettapedia.Combinatorics.WitnessRigidity.SkipProgramLower
+lake env python3 -B ../../tools/witness-rigidity/replay.py SkipSparseAudit SkipLoadAudit SkipProgramAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.SkipMaskReport
 lake env python3 -B ../../tools/witness-rigidity/replay.py SkipTraceAudit SkipEdgeAudit SkipMaskAudit
 lake build Mettapedia.Combinatorics.WitnessRigidity.SkipLawExterior

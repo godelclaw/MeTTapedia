@@ -194,6 +194,9 @@ ADDITIONS = {
     "SkipTraceAudit.lean": 37,
     "SkipEdgeAudit.lean": 33,
     "SkipMaskAudit.lean": 31,
+    "SkipSparseAudit.lean": 43,
+    "SkipLoadAudit.lean": 37,
+    "SkipProgramAudit.lean": 29,
 }
 
 
