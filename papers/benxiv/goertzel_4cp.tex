@@ -105,7 +105,7 @@
 \title{Compositional Colouring and the Four Colour Theorem:\\
 \large Verified Reconstructions, Interface Limits and Geometric Coverage}
 \author{The MeTTapedia formalization effort}
-\date{27 December 2026}
+\date{28 December 2026}
 
 \begin{document}
 \maketitle
@@ -118,28 +118,28 @@ proposal by keeping complete colourings through each cut, exchange
 and reconstruction.
 
 We prove in Lean that a finite connected simple spherical triangulation
-is four-colourable if at most one vertex has degree greater than six.
-There is no bound on its degree or on the order of the graph. The same
-result holds with a different exceptional vertex in each maximal piece
-after clique separation. Pieces of even degrees and recognized capped
-antiprisms can be mixed into this assembly. In particular every
-triangulation with degrees five and six is covered. The proof uses
-short cuts that control individual degrees and a geometric argument
-that directs a pentagon to a repairable wheel. Finite wheel responses
-remain computer-assisted.
+is four-colourable if at most nine vertices have degree greater than six.
+There is no bound on their degrees or on the order of the graph.
+A weighted neighbourhood test also allows arbitrarily many such
+vertices. We can apply the test separately in each maximal piece
+after clique separation. Pieces of even degrees and recognized
+capped antiprisms can be mixed into this assembly. The proof uses
+cuts with controlled degrees, a local count and repair laws for
+wheels and their neighbours. Finite boundary checks remain
+computer-assisted.
 
-Exchanges explain both the promise and the difficulty of extending the
-construction. At an edge joining a five to a six, three paths decide
-whether any sequence respecting a fixed partition into colour pairs
-can restore the two vertices. If so, one exchange suffices. A small
-sphere shows why we must sometimes release the identifications and
-change the partition. A separate argument restores straight rows
-of arbitrary length from one smaller colouring.
+At a vertex of degree five we show how to follow a successful
+recolouring of the punctured graph. Each two successive rounds
+before a colour becomes available can keep one spoke open.
+The last round works at every remaining opening. By contrast,
+on the icosahedron three independently chosen starts can agree
+in pairs but cannot all reach the same complete colouring, even
+with arbitrarily many exchanges.
 
-For the general proof, the open step is to force progress when close
-pairs of large faces cover all pentagons in the reduced cubic map.
-Micromath checks selected composition laws and finite colour arguments.
-The separate complete proof, based on Robertson--Sanders--Seymour--Thomas,
+The universal question is how to supply a successful route or
+another improvement in every remaining map. Micromath checks
+selected composition laws and finite colour arguments. The
+separate complete proof, based on Robertson--Sanders--Seymour--Thomas,
 Gonthier--Werner and Chris Emery, retains 633 coverage entries, 473
 original certificate dependencies and 32 rules.
 \end{abstract}

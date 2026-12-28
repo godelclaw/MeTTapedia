@@ -324,6 +324,8 @@ when several repairs can meet. A sharp bound on odd bipyramids
 separates fixed schedules from schedules chosen at the seam.
 [Three openings](compositional/README.md#when-every-pair-succeeds)
 can each pair up successfully without ever reaching one shared colouring.
+[Persistent openings](compositional/README.md#keeping-a-spoke)
+follow a common five-neighbour exterior for two rounds at a time.
 
 An earlier ground-up extension is [joint polygon filling](MettapediaFourColor/PolygonHoleBatchOutput.lean):
 independent holes use explicit ear-removal/fan-filling programs, with shared

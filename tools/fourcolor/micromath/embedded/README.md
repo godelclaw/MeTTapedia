@@ -20,7 +20,7 @@ finishes in the discovery order below. Every choice of the initial five,
 first spoke and direction works. The ten attempts are sufficient. Minimality
 of this set has not been investigated.
 
-The [one-page explanation](../../../../papers/benxiv/goertzel_4cp.pdf#page=16)
+The [one-page explanation](../../../../papers/benxiv/goertzel_4cp.pdf#page=20)
 gives the argument. [Lean](../../../../lean/fourcolor-classical/MettapediaFourColor/FiveSixEighteen.lean)
 obtains colourability independently by geometric reductions and a simultaneous
 induction on smaller spherical maps. Here the induction extends colourings
@@ -854,7 +854,7 @@ other decompositions follows.
 
 ## Distance layers and shared choices
 
-[Hand proof and diagrams](../../../../papers/benxiv/goertzel_4cp.pdf#page=42)
+[Hand proof and diagrams](../../../../papers/benxiv/goertzel_4cp.pdf#page=46)
 · [Lean audit](../../../../lean/fourcolor-classical/MettapediaFourColor/LayerAudit.lean)
 · [Rotation tests](layers.py) · [Micromath replay](layer_laws.py)
 
@@ -986,7 +986,7 @@ the discharging assembly.
 
 ## Joint matching exchanges
 
-The [hand argument and square diagram](../../../../papers/benxiv/goertzel_4cp.pdf#page=50)
+The [hand argument and square diagram](../../../../papers/benxiv/goertzel_4cp.pdf#page=54)
 start with a partial matching M and alternating signs on the remaining
 edges of a cubic map. Delete both M and a proposed new matching N. The
 surviving pieces each have a single sign flip available. Every edge
@@ -1111,7 +1111,7 @@ by the Boolean streams.
 
 ## Local moves, one remaining pair and exact boundary transfer
 
-[Hand proofs](../../../../papers/benxiv/goertzel_4cp.pdf#page=57)
+[Hand proofs](../../../../papers/benxiv/goertzel_4cp.pdf#page=61)
 · [Lean audit](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalAudit.lean)
 · [Conditional endpoint](../../../../lean/fourcolor-classical/MettapediaFourColor/LocalResidual.lean)
 
@@ -5541,3 +5541,23 @@ level 3. Median checking time over five trials was 3.99 ms for each.
 Both checkers accepted the proof and rejected the false target.
 [Lean](../../../../lean/fourcolor-classical/compositional/README.md#when-every-pair-succeeds)
 supplies the paths, exchange induction and three actual openings.
+
+### Keeping a spoke
+
+`persistent.py` takes the nonzero difference to 01 by labelling
+the two colour pairs. If a previously unique site now agrees
+with another, that other site and any witness to the opposite
+low bit in the same pair both had its old partner colour. For
+the last round, updating just the low bits in one pair preserves
+properness on an edge. A selected colour absent after the round
+is already absent at that end after the partial change.
+
+Readback checked both premises and both failure predicates on
+all 1,024 inputs each. Both weakened guards failed. Dedukti
+checked the join. The two lowerings gave the same 35,816
+instructions, 339,062 bytes and 235,694 bytes at zstd level 3.
+Median stock checks over five runs took 2.44 and 2.51 ms.
+Both checkers accepted the stream and rejected the false target.
+[Lean](../../../../lean/fourcolor-classical/compositional/README.md#keeping-a-spoke)
+proves the counting argument, lifting, composition and geometric
+application.

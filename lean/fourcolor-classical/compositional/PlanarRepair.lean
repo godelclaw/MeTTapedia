@@ -91,6 +91,7 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.StraightPolePersistRemaining
 import MettapediaFourColor.LocalPortFlankLast
 import MettapediaFourColor.StraightPoleOverlapRemaining
 import MettapediaFourColor.StraightPoleContourRemaining
@@ -11042,6 +11043,84 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing flanks construction {n}"
   logInfo m!"Port.Dual.Flank.obstruction verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Persistence of actual marks through an exterior walk"
+    [``Port.Dual.Persist.repeated,
+     ``Port.Dual.Persist.solo,
+     ``Port.Dual.Persist.supply,
+     ``Port.Dual.Persist.partner,
+     ``Port.Dual.Persist.lost,
+     ``Port.Dual.Persist.loss,
+     ``Port.Dual.Persist.restore,
+     ``Port.Dual.Persist.at_spoke,
+     ``Port.Dual.Persist.lift_round,
+     ``Port.Dual.Persist.reset,
+     ``Port.Dual.Persist.stays,
+     ``Port.Dual.Persist.partial_round,
+     ``Port.Dual.Persist.clean,
+     ``Port.Dual.Persist.finish,
+     ``Port.Dual.Persist.source,
+     ``Port.Dual.Persist.target,
+     ``Port.Dual.Persist.retain,
+     ``Port.Dual.Persist.repair,
+     ``Port.Dual.Persist.hold,
+     ``Port.Dual.Persist.split_walk,
+     ``Port.Dual.Persist.pack,
+     ``Port.Dual.Persist.schedule,
+     ``Port.Dual.Persist.first_exit,
+     ``Port.Dual.Persist.exit_iff,
+     ``Port.Dual.Persist.mark,
+     ``Straight.Sphere.neighbors,
+     ``Straight.Sphere.common_field,
+     ``Straight.Sphere.field_or_gain,
+     ``Straight.Sphere.gain_schedule,
+     ``Straight.Sphere.gain_vacancy,
+     ``Straight.Sphere.persist_or_gain]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Persistence residual equivalence"
+    [``Straight.Sphere.persist_iff, ``Straight.Sphere.onePair_of_persistence]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.persist_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.field_or_gain,
+      ``Straight.Sphere.common_field,
+      ``Straight.Sphere.gain_schedule,
+      ``Port.Dual.Persist.exit_iff,
+      ``Port.Dual.Persist.schedule,
+      ``Port.Dual.Persist.retain,
+      ``Port.Dual.Persist.loss,
+      ``Port.Dual.Persist.finish,
+      ``Straight.Sphere.overlap_iff] do
+    unless seen.contains n do
+      throwError m!"Missing persistence construction {n}"
+  logInfo m!"Straight.Sphere.persist_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

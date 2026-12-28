@@ -10,15 +10,16 @@ colourings of the same interior. We keep the patterns that occur
 
 \paragraph{Theorem.}
 Let $G$ be a finite connected simple graph with a spherical embedding
-whose faces are triangles. If at most one vertex has degree greater
-than six, $G$ has a proper four-colouring. No bound on the exceptional
-degree is required.
+whose faces are triangles. Call a vertex high if its degree is at
+least seven. If at most nine vertices are high, $G$ has a proper
+four-colouring. The nine degrees can be arbitrarily large.
 
 More generally, split at clique separators of at most three vertices.
 In each maximal induced piece with more than four vertices, allow
 one of the following three conditions, measured inside the piece.
 \begin{enumerate}
-\item At most one vertex has degree greater than six.
+\item At most nine vertices are high, or the cover test in
+Section~\ref{sec:mixed-high} holds.
 \item Every degree is even.
 \item The piece is a capped antiprism of the form in
 Section~\ref{sec:antiprism-family}.
@@ -27,9 +28,10 @@ Then $G$ has a proper four-colouring. Distinct pieces may use different
 conditions. A permutation matches the colours on a shared clique,
 so high degrees created by assembling the pieces are harmless.
 
-The Lean statements are \path{FourColor.ShortBoundary.colourable}
-and \path{FourColor.ShortBoundary.pieces_colourable}. The spherical
-rotation is an input. The maximal pieces need no supplied embedding,
+Lean proves both claims in \path{FourColor.ShortBoundary}.
+The single-map theorem is \mbox{\path{nine_large_colourable}}.
+The assembly theorem is \mbox{\path{mixed_pieces_colourable}}.
+The spherical rotation is an input. The maximal pieces need no supplied embedding,
 decomposition tree or history of successful moves.
 \[
 \begin{array}{c}
@@ -42,16 +44,15 @@ decomposition tree or history of successful moves.
 \]
 
 \paragraph{What remains.}
-The difficult case has several high vertices in one piece. A different
-way to measure progress uses two matchings on the cubic dual. It leads
-to a precise restriction on the remaining maps. Every pentagon has to
-be near two large faces that are themselves close together. This gives
-a testable geometric target for a new operation. Neither the existence
-of a successful operation there nor an impossibility of short proofs
-is established.
+The difficult case has at least ten high vertices in one piece.
+The matching argument on the cubic dual forces every pentagon
+near two high faces that are themselves close together.
+The challenge is to find one successful repair there.
+Section~\ref{sec:follow-opening} shows how to follow a route once
+it is found.
 
-The separate complete proof is
-\path{FourColor.TriangleChainComplete.colorable_of_planeDrawing}.
+The complete proof is \path{colorable_of_planeDrawing} in
+\path{FourColor.TriangleChainComplete}.
 It uses 633 coverage entries, 473 original certificates and 32 rules.
 The new argument draws on the planar map and Kempe machinery of
 Gonthier--Werner and Emery. Its dependency check excludes the complete
@@ -3160,8 +3161,8 @@ The classical counts are unchanged.
 \label{sec:remaining-clusters}
 
 A high face in a cubic map has length at least seven. Measure distance
-by the number of face adjacencies. Here is the current restriction on
-a possible obstruction in the matching argument.
+by the number of face adjacencies. The following restriction holds
+for a possible obstruction in the matching argument.
 
 \begin{quote}
 Every pentagon $P$ has a high face $V$ within four steps and a
@@ -3184,10 +3185,12 @@ deficiency, or with the same deficiency and fewer compulsory edges.
 The input deficiency is two. A Tait colouring suffices. The exact
 interface is in
 \href{../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodClusterCover.lean}{\texttt{LocalPortFloodClusterCover}}.
-The reductions to the two endpoints have been checked in Lean:
+A second equivalent form, \path{PersistRemaining}, allows the
+three coherent openings at each pentagon and their two-round
+persistence from Section~\ref{sec:follow-opening}. Lean proves
 \[
 \begin{array}{c}
-\texttt{CoveredRemaining}\ \Longleftrightarrow\
+\texttt{PersistRemaining}\ \Longleftrightarrow\
    \texttt{ResidualGain}\ \Longrightarrow\ \texttt{OnePair}\\[3pt]
 \Downarrow\\
 \text{Four Colour theorem and the plane-drawing statement.}
@@ -3266,7 +3269,7 @@ Triangle propagation & Shared reconstruction, two sharp finite neighbourhood bou
 Five-column cylinders & Exact minimum joint hole count at every height and unbounded neighbourhood requirement \\
 Five-column seam & Three exact states from seven bands onward. One-band native reduction saves $30n$ darts for $n\geq4$ interior rows \\
 Original five/six spheres & All orders by the dual wheel and shore arguments \\
-One vertex above degree six per piece & Proved by degree-controlled induction and wheel repairs \\
+Nine high vertices per piece & Proved, also for neighbourhood covers of cost below 1056 \\
 Fixed partition at a five beside a six & Exact three-path test and one-exchange reconstruction \\
 General matching improvement & Open where close pairs of large faces cover every pentagon \\
 Whole-proof speedup or algorithmic runtime & Not established \\

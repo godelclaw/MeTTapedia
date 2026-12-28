@@ -1,16 +1,17 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-12-14. Four Colour entry updated: 2026-12-27.
+Yang–Mills entry updated: 2026-12-14. Four Colour entry updated: 2026-12-28.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf#page=3) gives a geometric
-proof for spherical triangulations with at most one vertex of degree
+proof for spherical triangulations with at most nine vertices of degree
 above six per maximal piece. Every original five/six sphere is included.
-Pages 3–7 explain the induction and the remaining computer checks.
-Pages 8–10 show how a trapped opening can be changed and how one
-colouring restores a row of arbitrary length. [The remaining
-problem](goertzel_4cp.pdf#page=85) is to guarantee progress when
-pairs of large faces cover every pentagon in the reduced cubic map.
+[Pages 8–9](goertzel_4cp.pdf#page=8) explain the count, the stronger
+neighbourhood test and the finite checks. [Pages 10–11](goertzel_4cp.pdf#page=10)
+show how one exterior colouring lets several repairs agree, and why
+independent starts can obstruct agreement even on the icosahedron.
+[The remaining problem](goertzel_4cp.pdf#page=89) is to guarantee
+progress when close pairs of large faces cover every pentagon.
 The classical proof retains 633 coverage entries, 473 original
 certificates and 32 rules.
 

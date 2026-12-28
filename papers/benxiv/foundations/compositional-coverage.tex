@@ -211,6 +211,284 @@ the $19$--$72$ vertex remainder of the earlier induction is covered
 without enumerating maps.
 
 \clearpage
+\subsection{From one high vertex to nine}
+\label{sec:nine-high}
+
+The cuts above preserve an upper bound on the number of high
+vertices. We now need enough repairs to cover the larger class.
+For this argument call a vertex of degree five a pentagon and
+one of degree six a hexagon. The following count locates a repair
+without bounding how many hexagons can intervene.
+
+Give each vertex of degree $d$ a balance $88(6-d)$. Euler's formula
+makes the sum $1056$. The local argument assumes that all the
+available repairs fail. Under that assumption we can redistribute
+the balances along edges so that
+\[
+  \text{final balance}\ \leq
+    \begin{cases}
+      0 & d=5,6,\\
+      116 & d\geq 7 .
+    \end{cases}
+\]
+Nine high vertices would then account for at most $1044$.
+Every payment has a recipient, so twelve units would have vanished.
+
+\paragraph{How to check the count.}
+Write $A$ for a high vertex, $X$ for a hexagon, $S$ for a pentagon
+with exactly one high neighbour and $J$ for any other pentagon.
+Among the two vertices flanking an edge let $m$ count high vertices
+and $x$ count hexagons. Use the first applicable entry. Omitted
+transfers are zero.
+\[
+\begin{array}{c|ccc|c}
+\text{flow}&\text{first}&\text{next}&\text{next}&\text{default}\\ \hline
+J\to A &m=2:\ 18&m=1:\ 39&x=2:\ 35&44\\
+S\to A &&&&44+12x\\
+X\to A &m=0:\ 20+2x&m+x=2:\ 16&&12\\
+J\to X &m=1:\ 10&&&0\\
+S\to X &m=1:\ 10+10x&x=1:\ 12&&0
+\end{array}
+\]
+An additional 18 travels from each pentagon without high neighbours
+to each neighbour. There is a further six-unit transfer along
+each directed request from a heptagon, as specified in the
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/fourcolor-classical/compositional/README.md\#directed-requests}{request rule}.
+
+For a high centre with $h$ high neighbours the ordinary receipts
+are bounded by $44(d-h)$. Give each low rim site 44 and let each
+hexagon pass 12 to each of its two rim neighbours. What remains
+at each site bounds its ordinary payment. Even allowing $6h$ in
+net requests, $44d-38h\leq88d-412$ suffices. This handles $d\geq10$
+and parts of the three shorter rims.
+
+\paragraph{Computer-assisted part.}
+The short-rim inequalities and exclusions used at degrees five and
+six require finite word checks and colour repairs. See the
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/fourcolor-classical/compositional/README.md\#nine-large-vertices}{local argument}
+and \href{../../lean/fourcolor-classical/MettapediaFourColor/ShortBoundaryNineLarge.lean}{spherical induction}.
+Micromath also checks the finite fee comparisons. The count alone
+does not verify a repair.
+
+\clearpage
+\subsection{Covering high vertices in groups}
+\label{sec:mixed-high}
+
+A count of high vertices loses information. A hundred of them on
+one rim compete for the same payments. A dispersed set of high
+vertices can have a very different balance.
+
+Cover the high vertices by sets of high vertices with rational
+weights $w\geq0$. The total weight at each high vertex must be
+at least one. For each set $S$, choose an applicable price.
+\[
+\begin{array}{l|r}
+\text{description}&\text{price}\\ \hline
+\text{individual sites}&116|S|\\
+\text{largest independent subset of size at most }r&261r\\
+\text{contained in a closed neighbourhood}&464
+\end{array}
+\]
+If the weighted cost is strictly below $1056$, the sphere is
+four-colourable. For instance, any number inside one closed
+neighbourhood and five exceptions cost at most $464+580=1044$.
+Nine neighbourhoods covering each high vertex four times work too.
+
+\paragraph{Why a whole neighbourhood has a fixed price.}
+Let $b$ be the final balance at high vertices and zero elsewhere.
+Write $u=\max(b,0)$. At a centre of degree $d$ with $h$ high
+neighbours let $S'$ be the sum of $u$ on its rim. The local bounds give
+\[
+ S'\leq116h,\qquad S'\leq98d-31h,\qquad
+ S'\leq48d+20h\quad\text{for a high centre}.
+\]
+The last two count each high rim site as a flank twice. A high
+rim site between two other high sites has $u\leq67$. With a high
+centre and one high flank it has $u\leq87$. These short-rim
+inequalities include finite computation.
+
+For $d\leq6$, split at $h=4$ and use the first two bounds.
+For a high centre add $b\leq528-44d-44h$ to the first and third
+bounds. Their average with weights $1/4,3/4$ is $528-8d$,
+at most 464 for $d\geq8$. At seven use the first bound when
+$h\leq3$ and the third otherwise.
+
+\paragraph{Overlaps and smaller maps.}
+Clear denominators and reduce to a minimal $n$-fold cover after
+expanding the neighbourhoods. Each centre occurs as a centre at
+most $n$ times. Thus a negative centre balance is charged at most
+$n$ times and positive balances at least $n$ times. The independent
+set estimate and the other prices are proved in the
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/fourcolor-classical/compositional/README.md\#mixed-neighbourhood-covers}{cover argument}.
+Under a cut, surviving high vertices preserve their original mutual
+edges. A neighbourhood survives as a neighbourhood or has at most
+four remaining high vertices, which still cost at most 464.
+This last step is essential for induction.
+
+\clearpage
+\subsection{How long can we keep one spoke open?}
+\label{sec:follow-opening}
+
+Let $x$ have five neighbours. Colour the graph with $x$ removed.
+If one colour is missing from those neighbours, put it on $x$.
+Otherwise the multiplicities are $2,1,1,1$. For any singleton $y$,
+copy its colour to $x$ and leave just the spoke $xy$ open.
+The three possible starts agree everywhere off $x$.
+
+Write colours as two bits. A round with nonzero difference $d$
+adds $d$ by exclusive-or on any union of whole components of
+the edges of difference $d$. It can take many component switches.
+Here is a useful recognition test. If the starting and ending
+colourings are proper and each change is either zero or $d$, the
+round is legal. Changing just one end of an edge of difference $d$
+would have made its ends equal.
+
+\paragraph{One lost choice per round.}
+Suppose all four colours are still present. If a previously unique
+site $y$ loses uniqueness, take a second site with its new colour
+and a third with the partner colour. Those sites and $y$ remained
+in the same pair throughout the round. Both other sites must have
+had the old partner of $y$. This identifies $y$ by the unique
+repeated colour before the round. At most one singleton was lost.
+
+Two rounds therefore leave a common opening. Keep $x$ copying
+that same singleton. The recognition test proves that this is a
+genuine exchange with the spoke fixed, even if a component reaches
+through the rest of the map.
+
+\paragraph{The last round.}
+If colour $m$ becomes available, first switch only the components
+in its colour pair. When $x$ belongs to that pair, take it to $m$
+in this step. Otherwise its singleton is unchanged, so $x$ can
+now take $m$ alone. Perform the remaining exchanges with $x$ fixed.
+Every initial opening for this last round leads to the same full
+colouring.
+
+\[
+ \underbrace{p_0\longrightarrow p_1\longrightarrow p_2}_{\text{one spoke}}
+ \ \underbrace{\longrightarrow p_3\longrightarrow p_4}_{\text{one spoke}}
+ \ \longrightarrow\text{restore }x .
+\]
+At a change of opening only $x$ is renamed. For a first vacancy
+after $k\geq1$ rounds, at most
+$\max(0,\lfloor(k-2)/2\rfloor)$ changes suffice. At least $4-k$
+initial openings work throughout when $k\leq3$.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/fourcolor-classical/compositional/README.md\#keeping-a-spoke}{proof and example}
+give a prescribed four-round sequence needing a change. A different
+sequence is free to do better. The missing geometric assertion is
+that some puncture admits a successful sequence or some other
+operation gives progress.
+
+\clearpage
+\subsection{Why pairwise agreement can fail}
+\label{sec:flank-obstruction}
+
+The same exterior mattered. Here are three independently chosen
+starts on the icosahedron. Every pair can reach a common full
+colouring, yet all three cannot, regardless of the number of
+Kempe exchanges.
+
+Number the poles 0 and 11. The upper and lower pentagons are
+$1,\ldots,5$ and $6,\ldots,10$. Vertex 6 sees 1 and 2, and the
+others follow cyclically. Digits give the colours in vertex order.
+\[
+\begin{array}{c|c|c}
+\text{open spoke}&\text{start}&\text{necessary relation at the end}\\ \hline
+0\text{--}1&\texttt{001212203031}&c_2\ne c_5\\
+0\text{--}2&\texttt{010123323021}&c_1=c_3\\
+0\text{--}3&\texttt{012012013032}&c_2\ne c_4
+\end{array}
+\]
+Here are all six routes. Read each entry from left to right, ending
+at the common target in its row. The changing digits in each step
+have the same nonzero difference. Check properness off the open
+spoke and apply the round test of Section~\ref{sec:follow-opening}.
+\[
+\begin{array}{c|c|c|c}
+\text{rows}&\text{first start via}&\text{second start via}&\text{target}\\ \hline
+1,2&001213303021,\ 002123303021&\text{direct}&012123303021\\
+1,3&003212203031,\ 003212103032&012013012023&012313012023\\
+2,3&010132232130&012032031032&012132030132
+\end{array}
+\]
+
+\begin{center}
+\setlength{\unitlength}{0.92pt}
+\begin{picture}(200,137)
+\scriptsize
+\qbezier(95.01,7.33)(52.00,36.00)(8.99,64.67)
+\qbezier(69.47,45.93)(59.00,55.00)(48.53,64.07)
+\qbezier(96.61,8.95)(87.00,23.00)(77.39,37.05)
+\qbezier(9.62,65.91)(39.00,55.00)(68.38,44.09)
+\qbezier(79.37,44.68)(87.00,48.50)(92.84,51.42)
+\qbezier(95.01,128.67)(52.00,100.00)(8.99,71.33)
+\qbezier(9.62,70.09)(39.00,81.00)(68.38,91.91)
+\qbezier(49.84,69.36)(72.00,74.50)(94.16,79.64)
+\qbezier(10.00,68.00)(24.00,68.00)(38.00,68.00)
+\qbezier(69.47,90.07)(59.00,81.00)(48.53,71.93)
+\qbezier(49.84,66.64)(72.00,61.50)(92.21,56.81)
+\qbezier(96.61,127.05)(87.00,113.00)(77.39,98.95)
+\qbezier(80.00,94.00)(100.00,94.00)(120.00,94.00)
+\qbezier(105.84,79.64)(128.00,74.50)(150.16,69.36)
+\qbezier(79.37,91.32)(87.00,87.50)(94.63,83.68)
+\qbezier(120.63,91.32)(113.00,87.50)(105.37,83.68)
+\qbezier(100.00,75.00)(100.00,68.00)(100.00,63.00)
+\qbezier(103.39,127.05)(113.00,113.00)(122.61,98.95)
+\qbezier(131.62,91.91)(161.00,81.00)(190.38,70.09)
+\qbezier(151.47,64.07)(141.00,55.00)(132.05,47.24)
+\qbezier(130.53,90.07)(141.00,81.00)(151.47,71.93)
+\qbezier(190.00,68.00)(176.00,68.00)(162.00,68.00)
+\qbezier(150.16,66.64)(128.00,61.50)(107.79,56.81)
+\qbezier(104.99,128.67)(148.00,100.00)(191.01,71.33)
+\qbezier(191.01,64.67)(148.00,36.00)(104.99,7.33)
+\qbezier(118.00,42.00)(100.00,42.00)(80.00,42.00)
+\qbezier(190.38,65.91)(161.00,55.00)(133.50,44.79)
+\qbezier(103.39,8.95)(113.00,23.00)(121.48,35.40)
+\qbezier(118.84,45.58)(113.00,48.50)(107.16,51.42)
+\put(100,132){\makebox(0,0){0}}
+\put(100,4){\makebox(0,0){1}}
+\put(4,68){\makebox(0,0){2}}
+\put(74,94){\makebox(0,0){3}}
+\put(126,94){\makebox(0,0){4}}
+\put(196,68){\makebox(0,0){5}}
+\put(74,42){\makebox(0,0){6}}
+\put(44,68){\makebox(0,0){7}}
+\put(100,81){\makebox(0,0){8}}
+\put(156,68){\makebox(0,0){9}}
+\put(126,42){\makebox(0,0){10}}
+\put(100,55){\makebox(0,0){11}}
+\end{picture}
+
+{\small The two fans after opening $0$--$1$. Their centres are 8 and 11.}
+\end{center}
+
+\paragraph{Why the flanks stay together.}
+Open $0$--$1$. Suppose the flanks 2 and 5 have colour $X$. For each
+other colour $Y$, they are joined by an alternating $X,Y$ path.
+If 0 or 1 has $Y$ this takes two edges. Otherwise $Y$ occurs on
+one of 3 and 4 and on one of 6 and 10.
+
+Look at $7,3,4,9$ and $7,6,10,9$. Each path avoids $X$ and the
+colour of its centre, respectively 8 and 11. If a centre has a
+colour other than $X$, its path alternates, so 7 and 9 differ.
+If both centres differed from $X$, then 7 and 9 would both have
+the fourth colour, since 8 and 11 see each other. Suppose 8 has
+$X$, interchanging the paths if necessary. Vertex 11 sees $Y$.
+Exactly one of 7 and 9 has $Y$, so use $2,3,8,9,5$ or $2,7,8,4,5$.
+
+No exchange can separate equal flanks. By reversibility no exchange
+can join unequal ones. Rotation gives the other two constraints.
+Together the constraints force 1, 2, 4 and 5 to have four different
+colours. Nothing remains for 0.
+
+Lean verifies the sphere, the
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/fourcolor-classical/compositional/README.md\#when-every-pair-succeeds}{three pairs and the obstruction}.
+Micromath checks the local colour implications in this argument
+and in Section~\ref{sec:follow-opening}. The example rules out
+one test for joint compatibility. It leaves every single start
+repairable.
+
+\clearpage
 \subsection{An opening can be trapped even when its face offers an exit}
 \label{sec:four-open}
 

@@ -325,6 +325,8 @@ now supplies the inputs to the matching problem.
   Three opened spokes suffice to certify a complete repair.
 * [When every pair succeeds](#when-every-pair-succeeds) isolates a
   permanent obstruction to combining three repairs.
+* [Keeping a spoke](#keeping-a-spoke) lifts exterior rounds from one
+  shared colouring with a bound on changes of opening.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -13484,6 +13486,82 @@ edges. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#flank-i
 checks two local steps. The obstruction concerns these three
 specified starts. Every one repairs individually, and no assertion
 about three starts obtained from a single punctured field follows.
+
+### Keeping a spoke
+
+Use the **same exterior field** for all starts. Remove a vertex x
+of degree five, leaving its five neighbours in place. A colouring
+with a colour missing on those neighbours finishes immediately.
+Otherwise one colour occurs twice and the others once. At any of
+the three singletons y we may restore x in the colour of y and
+leave just xy open.
+
+A round adds one fixed nonzero two-bit difference d to any
+collection of entire components with edge difference d. Allow
+arbitrarily many such rounds on the punctured graph.
+
+**Fixed-spoke law.** Suppose the first vacancy occurs after k
+rounds, k positive. At least 4−k of the initial openings can follow
+the repair with their edge fixed, reaching the same complete
+colouring. At arbitrary length we can use at most
+max(0, floor((k−2)/2)) changes of opening. These bounds refer to
+the given exterior sequence. One round can encode many switches.
+
+1. [Persistence](../MettapediaFourColor/LocalPortPersistLoss.lean).
+   Suppose a singleton y loses uniqueness but all four colours
+   still occur. Take another site with its new colour and a third
+   site with the paired colour. Both had to carry the old partner
+   of y. Hence the old colour at y was the partner of the unique
+   repeated colour. Only one singleton can be lost.
+2. [Lift](../MettapediaFourColor/LocalPortPersistLift.lean).
+   If y stays unique, make x copy it. The two lifted fields are
+   proper away from xy. They differ pointwise by zero or d, so
+   across an edge of difference d both ends change together.
+   This proves legality on the actual graph with xy open.
+3. [Last round](../MettapediaFourColor/LocalPortPersistFinish.lean).
+   Suppose m goes missing. First do the part of the round on
+   the colour pair containing m. If the hub belongs to that
+   pair, move it to m in this round. Otherwise y stays unique
+   and its colour stays put. Now x can take m by itself on the
+   open graph. Do the rest on the full graph with x fixed.
+   All choices give exactly the prescribed exterior and x in m.
+4. [Composition](../MettapediaFourColor/LocalPortPersistPack.lean).
+   The first k−1 rounds cost at most k−1 of the three positions.
+   For long sequences group these rounds in twos. Each group can
+   keep one spoke. Between groups only the hub changes name and
+   the exterior is literally identical. Use the last group's
+   opening for the final round, or any opening when k is one.
+
+[Geometric supply](../MettapediaFourColor/StraightPolePersistField.lean)
+starts from the actual one-defect hypothesis. At every pentagon
+it gives a gain or three different openings on one field. An
+[arbitrary successful Kempe sequence](../MettapediaFourColor/StraightPolePersistGain.lean)
+now yields strict improvement. Under permanent failure all
+reachable fields are saturated and each consecutive two rounds
+admits one fixed spoke. This strengthens the hypotheses of the
+[remaining implication](../MettapediaFourColor/StraightPolePersistRemaining.lean).
+Existence of a successful path somewhere, or another gain, is open.
+
+**Sharpness along a prescribed sequence.** Take three pentagonal
+rings 1–5, 6–10 and 11–15, with poles 0 and 16. Each lower vertex
+sees its upper counterpart and that vertex's successor. Flip the
+diagonal 6–7 to 2–11. This spherical triangulation has minimum
+degree five. With 0 removed, use directions 1,3,1,3.
+
+    exterior          openings     surviving since start
+    1230231210030312  1 3 4        1 3 4
+    1320221310020213  1 2 4        1 4
+    2023111020323120  2 4 5        4
+    3023111020323120  2 3 5        none
+    3013112020313120  restore 0 in colour 2
+
+The [replay](../../../tools/fourcolor/constructive/persistent.py)
+checks the embedding, fields, legal marks and whole-component changes.
+Going back and forth along the first three transitions before
+finishing forces arbitrarily many changes for a follower of that
+trace. This says nothing about a shortest repair or an optimally
+chosen starting field. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md#keeping-a-spoke)
+checks the local loss and split rules.
 
 ### When can all the useful choices coexist?
 

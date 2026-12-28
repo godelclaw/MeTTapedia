@@ -1,13 +1,14 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 27 December 2026.
+Updated 28 December 2026.
 
 ## What is covered?
 
-The [source theorem](../../../lean/fourcolor-classical/MettapediaFourColor/ShortBoundaryAssembly.lean)
+The [source theorem](../../../lean/fourcolor-classical/MettapediaFourColor/ShortBoundaryNineLarge.lean)
 colours every finite connected simple spherical triangulation in which
-at most one vertex has degree above six. Its degree can be arbitrarily
-large. The same condition can hold separately in every maximal piece
+at most nine vertices have degree above six. Their degrees are unrestricted.
+The [assembly](../../../lean/fourcolor-classical/MettapediaFourColor/ShortBoundaryMixedPieces.lean)
+allows this test or a weighted neighbourhood cover in each maximal piece
 after splitting at clique separators of at most three vertices. Small
 pieces, pieces with even degrees and recognized capped antiprisms can
 be mixed into the assembly.
@@ -19,13 +20,21 @@ be mixed into the assembly.
   in two ways leads to a wheel we can restore. The [wheel
   responses](../../../lean/fourcolor-classical/compositional/README.md#one-large-face-of-arbitrary-size)
   still include computer-checked finite cases.
-* [Pages 8–10](../goertzel_4cp.pdf#page=8) show a permanent lock at
+* [Pages 8–9](../goertzel_4cp.pdf#page=8) give the nine-vertex count
+  and a weighted test that also covers a whole neighbourhood with
+  five exceptions. The [price of a neighbourhood](../../../lean/fourcolor-classical/compositional/README.md#mixed-neighbourhood-covers)
+  accounts for overlap and for what happens after a cut.
+* [Pages 10–11](../goertzel_4cp.pdf#page=10) explain how to keep
+  a single spoke open through two successive rounds. A diagram
+  and six short routes show why pairwise compatibility of
+  independent starts is insufficient even with unlimited moves.
+* [Pages 12–14](../goertzel_4cp.pdf#page=12) show a permanent lock at
   a fixed opening, an escape by moving the opening, and a three-path
   test for exchanges using one partition of the palette. The
   [17-vertex sphere](../../../tools/fourcolor/constructive/three_paths.py)
   needs a change of partition. The [straight-row law](../../../lean/fourcolor-classical/compositional/README.md#a-straight-return-to-a-five)
   works at unbounded length under its two distance tests and end conditions.
-* [The remaining theorem](../goertzel_4cp.pdf#page=85) asks for a
+* [The remaining theorem](../goertzel_4cp.pdf#page=89) asks for a
   strict improvement on a reduced cubic sphere where every pentagon
   lies within four steps of a large face having a second large face
   within five steps. The [formal statement](../../../lean/fourcolor-classical/MettapediaFourColor/LocalPortFloodClusterCover.lean)
@@ -40,7 +49,7 @@ are now covered independently, at every order.
 
 ## An independent small-order proof
 
-[Pages 11–15](../goertzel_4cp.pdf#page=11) give the hand argument.
+[Pages 15–19](../goertzel_4cp.pdf#page=15) give the hand argument.
 Draw just the edges between vertices of degree six. For a group of at
 most four such vertices with no further six-neighbours, some vertex
 has mutually adjacent contacts. This supplies a matched wheel or a
@@ -87,7 +96,7 @@ checks every discovery-ordered input through eighteen vertices. Ten
 deterministic ways of extending one complete prefix suffice. The Dedukti
 consumer joins seven size proofs in one stream. On a nineteen-vertex
 example the choice of initial spoke changes the outcome. See
-[page 16](../goertzel_4cp.pdf#page=16).
+[page 20](../goertzel_4cp.pdf#page=20).
 
 ### What can be checked by hand?
 
