@@ -91,6 +91,8 @@ import MettapediaFourColor.FiveCycleDescent
 import MettapediaFourColor.ShortBoundaryAssembly
 import MettapediaFourColor.StraightExclude
 import MettapediaFourColor.StraightLocked
+import MettapediaFourColor.ShortBoundaryMixedPieces
+import MettapediaFourColor.StraightPoleMixedRemaining
 import MettapediaFourColor.ShortBoundaryFourChoicePieces
 import MettapediaFourColor.StraightPoleFiveChoicesRemaining
 import MettapediaFourColor.ShortBoundaryNineLargePieces
@@ -8669,6 +8671,133 @@ run_cmd do
     unless seen.contains n do
       throwError m!"Missing independence construction {n}"
   logInfo m!"Straight.Sphere.five_choices_iff verified in {seen.toList.length} declarations."
+
+run_cmd do
+  checkRepairRoots "Overlapping neighbourhoods and remote sites"
+    [``Straight.Surround.Balance.between_seven,
+     ``Straight.Surround.Balance.between_eight,
+     ``Straight.Surround.Balance.seven_between,
+     ``Straight.Surround.Balance.eight_between,
+     ``Straight.Surround.Balance.two_sides,
+     ``Straight.Surround.Centre.low_middle,
+     ``Straight.Surround.Centre.rim_total_for,
+     ``Straight.Surround.Centre.rim_total,
+     ``Straight.Surround.Balance.part_eq,
+     ``Straight.Surround.Balance.mass_total,
+     ``Straight.Surround.Balance.site_cap,
+     ``Straight.Surround.Balance.one_side,
+     ``Straight.Surround.Balance.middle,
+     ``Straight.Surround.Balance.subset_credit,
+     ``Straight.Surround.Balance.thin_cost,
+     ``Straight.Surround.Balance.column,
+     ``Straight.Surround.Balance.cover_sum,
+     ``Straight.Surround.Balance.plain_entry,
+     ``Straight.Surround.Balance.centre_entry,
+     ``Straight.Surround.Balance.site_sum,
+     ``Straight.Surround.Balance.near_cap,
+     ``Straight.Surround.Balance.neighbourhood_cap,
+     ``Straight.Surround.Balance.choose_row,
+     ``Straight.Surround.Balance.no_cover,
+     ``FourColor.ShortBoundary.mixed_kept,
+     ``Straight.Surround.Balance.single_row,
+     ``Straight.Surround.Balance.one_centre,
+     ``Straight.Surround.Balance.remote_five,
+     ``Straight.Surround.Balance.remote_two,
+     ``Straight.Surround.Balance.repeated,
+     ``Straight.Sphere.uncovered_of_failure,
+     ``Straight.Sphere.mixed_tait,
+     ``Straight.Sphere.mixed_gain,
+     ``FourColor.ShortBoundary.mixed_reduced,
+     ``FourColor.ShortBoundary.mixed_descent,
+     ``FourColor.ShortBoundary.mixed_colourable,
+     ``FourColor.ShortBoundary.five_remote_colourable,
+     ``FourColor.ShortBoundary.remote_pair_colourable,
+     ``FourColor.ShortBoundary.repeated_colourable,
+     ``FourColor.ShortBoundary.mixed_pieces_colourable]
+    [``Mettapedia.GraphTheory.FourColor.GoertzelV24TwoEdgeCutMinimality.GraphBackedVertexMinimalTaitCounterexample,
+     ``FourColor.ActualDualContract.not_colorable, ``single_of_minimal,
+     ``Port.Dual.Moment.Native.impossible, ``Port.Region.supply,
+     ``FourColor.Hypermap.MinimalCounterExample.minimal, ``Straight.Strip.paint,
+     ``Straight.Sphere.at_most_two, ``FourColor.ShortBoundary.pair_colourable,
+     ``Straight.Sphere.paired_gain, ``Straight.Sphere.fork_forced,
+     ``Straight.Sphere.paired_colour, ``FourColor.ShortBoundary.paired_original,
+     ``Straight.Surround.seven_supplied, ``Straight.Sphere.forest_colour,
+     ``Straight.Sphere.budget_tait, ``FourColor.ShortBoundary.forest_original,
+     ``Straight.Sphere.narrow_colour, ``FourColor.ShortBoundary.narrow_original,
+     ``Straight.Sphere.six_profiles,  ``FourColor.ShortBoundary.short_original,
+     ``Straight.Sphere.five_apart_gain, ``Straight.Sphere.five_apart_colour,
+     ``FourColor.ShortBoundary.five_apart_original]
+
+run_cmd do
+  checkRepairRoots "Mixed cover residual equivalence"
+    [``Straight.Sphere.mixed_iff, ``Straight.Sphere.onePair_of_mixed]
+    [``FourColor.Hypermap.MinimalCounterExample.minimal, ``Port.Dual.Moment.Native.impossible,
+     ``Straight.Strip.paint, ``Port.Region.supply, ``single_of_minimal]
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``FourColor.ShortBoundary.mixed_pieces_colourable]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``FourColor.ShortBoundary.mixed_colourable,
+      ``FourColor.ShortBoundary.mixed_descent,
+      ``FourColor.ShortBoundary.mixed_kept,
+      ``FourColor.ShortBoundary.faithful_tracks,
+      ``Straight.Sphere.quiet_of_erase,
+      ``Straight.Surround.Balance.thin_cost,
+      ``Straight.Surround.Balance.cover_sum,
+      ``Straight.Surround.Centre.rim_total_for,
+      ``Straight.Surround.Balance.between_seven,
+      ``Straight.Surround.Balance.between_eight] do
+    unless seen.contains n do
+      throwError m!"Missing mixed construction {n}"
+  logInfo m!"FourColor.ShortBoundary.mixed_pieces_colourable verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.mixed_gain]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.uncovered_of_failure,
+      ``Straight.Surround.Balance.no_cover,
+      ``Straight.Surround.Balance.neighbourhood_cap,
+      ``Straight.Surround.Balance.mass_total] do
+    unless seen.contains n do
+      throwError m!"Missing mixed construction {n}"
+  logInfo m!"Straight.Sphere.mixed_gain verified in {seen.toList.length} declarations."
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let mut seen : NameSet := {}
+  let mut todo := [``Straight.Sphere.mixed_iff]
+  while !todo.isEmpty do
+    let n := todo.head!
+    todo := todo.tail!
+    unless seen.contains n do
+      seen := seen.insert n
+      if let some d := env.find? n then
+        todo := d.getUsedConstantsAsSet.toList ++ todo
+  for n in [``Straight.Sphere.five_choices_iff,
+      ``Straight.Sphere.uncovered_of_failure,
+      ``Straight.Surround.Balance.repeated] do
+    unless seen.contains n do
+      throwError m!"Missing mixed construction {n}"
+  logInfo m!"Straight.Sphere.mixed_iff verified in {seen.toList.length} declarations."
 
 run_cmd do
   checkRepairRoots "Colour all rings with one field of hub names"

@@ -46,10 +46,10 @@ theorem low_middle (ax : G.Adj a x)
     omega
 
 omit h noTurn in
-theorem rim_total (u v w : ℤ)
+theorem rim_total_for (amount : W → ℤ) (u v w : ℤ)
     (per : ∀ x y z, G.Adj a x → G.Adj x y → G.Adj x z → G.Adj a y → G.Adj a z → y ≠ z →
-      bill G x + u * (flag G y + flag G z) ≤ v + w * flag G x) :
-    neighbourBill G a + (2*u-w) * largeDegree G a ≤ v * G.degree a := by
+      amount x + u * (flag G y + flag G z) ≤ v + w * flag G x) :
+    (∑ y ∈ G.neighborFinset a, amount y) + (2*u-w) * largeDegree G a ≤ v * G.degree a := by
   obtain ⟨x,e⟩ := (degree_pos_iff_exists_adj (G := G) (v := a)).mp
     (lt_of_lt_of_le (by decide : 0 < 5) (geo.minimum_degree a))
   let d : G.Dart := ⟨(a,x),e⟩
@@ -74,11 +74,17 @@ theorem rim_total (u v w : ℤ)
     rw [Finset.card_univ,Fintype.card_fin]
     exact num.symm
   rw [card] at total
-  change (∑ y ∈ G.neighborFinset d.fst, bill G y) + _ ≤ _
+  change (∑ y ∈ G.neighborFinset d.fst, amount y) + _ ≤ _
   rw [around_sum d num geo.cyclic]
   unfold pos at total
   linarith
 
+omit h noTurn in
+theorem rim_total (u v w : ℤ)
+    (per : ∀ x y z, G.Adj a x → G.Adj x y → G.Adj x z → G.Adj a y → G.Adj a z → y ≠ z →
+      bill G x + u * (flag G y + flag G z) ≤ v + w * flag G x) :
+    neighbourBill G a + (2*u-w) * largeDegree G a ≤ v * G.degree a := by
+  exact rim_total_for geo (bill G) u v w per
 
 end Centre
 

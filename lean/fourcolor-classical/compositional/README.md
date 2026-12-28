@@ -289,6 +289,8 @@ now supplies the inputs to the matching problem.
   erasure, directed requests and a local balance on edges.
 * [Five independent large vertices](#five-independent-large-vertices)
   gives a hereditary bound by sharing the cost at an overlap.
+* [Mixed neighbourhood covers](#mixed-neighbourhood-covers)
+  combines overlapping stars, independent sets and isolated exceptions.
 
 **Open step.** Supply a new sign field on this residual geometry that
 reduces the number of free vertices or ties that number with fewer
@@ -11818,6 +11820,79 @@ Only independence is carried through the [induction](../MettapediaFourColor/Shor
 An edge between surviving large vertices in the original sphere
 must still be present in the smaller sphere, so independence
 pulls back. The number of large neighbours can change.
+
+### Mixed neighbourhood covers
+
+A large vertex has degree at least seven. Cover the large vertices
+by sets with nonnegative rational weights. At each large vertex
+the weights of the sets containing it must add to at least one.
+For a set S multiply its weight by any applicable price below.
+
+| What is known about S | Price |
+|---|---:|
+| Its size | 116 times its size |
+| Its largest independent subset has size at most r | 261 times r |
+| Some vertex is equal or adjacent to every member | 464 |
+
+A total **strictly below 1,056** gives a [four-colouring](../MettapediaFourColor/ShortBoundaryMixedColouring.lean)
+of a connected simple spherical triangulation. Weights here are
+bookkeeping. Clear denominators to get n-fold coverage by repeated
+sets of total price below 1,056n, the [definition in Lean](../MettapediaFourColor/StraightPoleLocalCover.lean).
+The proof works [piece by piece](../MettapediaFourColor/ShortBoundaryMixedPieces.lean).
+Examples include one closed neighbourhood with five exceptions
+(464 + 580), one with no three pairwise nonadjacent exceptions
+(464 + 522), and nine closed neighbourhoods covering each large
+vertex at least four times (9 × 464 / 4). The remote vertices can be
+any distance from the centre.
+
+**Why one neighbourhood costs four sites.** In a reduced obstruction
+let m be the signed balance after the [cyclic transfers](#five-independent-large-vertices)
+at each large vertex and zero elsewhere. Its sum is at least 1,056.
+Put u = max(m,0). The individual bound u ≤ 116 and the independent
+set estimate applied to any subset give the first two prices.
+Let a centre have degree d and h large neighbours, and write S
+for the sum of u on its rim. Then
+
+    S ≤ 116h,       S ≤ 98d − 31h,
+    S ≤ 48d + 20h   if the centre is large.
+
+To check these, mark each large rim vertex. At a marked site with
+two marked flanks, [u is at most 67](../MettapediaFourColor/StraightPoleTwinCredit.lean).
+With a large centre and one marked flank the site lies on a large
+triangle and u ≤ 87. If i is the site's mark (zero or one) and
+j counts its marked flanks, these statements give
+
+    u + 49j ≤ 98 + 67i,
+    u + 24j ≤ 48 + 68i   for a large centre.
+
+Summing counts each mark twice as a flank. For d ≤ 6 the first
+two bounds on S suffice, splitting at h = 4. For d ≥ 7 the centre
+itself has m ≤ 528 − 44d − 44h. Adding this to the first and third
+bounds gives two estimates for m + S. Their weighted average
+in ratio 1 to 3 is 528 − 8d, at most 464 for d ≥ 8. At d = 7
+use the first for h ≤ 3 and the third for h ≥ 4. This proves the
+[neighbourhood bound](../MettapediaFourColor/StraightPoleNeighbourCredit.lean)
+for all degrees.
+
+**Why overlaps are safe.** The potentially negative term at the
+centre matters. Expand each centre set to its whole neighbourhood,
+then discard redundant sets until the cover is minimal. A given
+centre occurs at most n times since its expanded sets are identical.
+Hence positive balances count at least n times and negative ones
+at most n times. The [sum](../MettapediaFourColor/StraightPoleCoverSum.lean)
+would be both at least 1,056n and strictly below it.
+
+[Transport](../MettapediaFourColor/ShortBoundaryTransferCover.lean)
+uses one injection for all sets. Edges between surviving large
+vertices persist, and each former neighbourhood remains covered
+by one neighbourhood or has at most four surviving large vertices.
+The price 464 works in either case. The [remaining case](../MettapediaFourColor/StraightPoleMixedRemaining.lean)
+requires failure of every such cover. It remains open.
+
+The two marked-flank bounds at degrees seven and eight use finite
+kernel evaluation. [Micromath](../../../tools/fourcolor/micromath/embedded/README.md)
+checks these cyclic inequalities separately. Neither computation
+establishes geometric coverage on its own.
 
 ### When can all the useful choices coexist?
 

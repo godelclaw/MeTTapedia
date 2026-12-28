@@ -5173,3 +5173,23 @@ bytes. The median of five checks with the migrated lowerer was
 instructions. Both the fee and the claims changed here. The [Lean argument](../../../../lean/fourcolor-classical/compositional/README.md#five-independent-large-vertices)
 supplies the geometric restrictions, arbitrary-degree bound,
 actual repairs, global conservation, selection and induction.
+
+### Marked flanks
+
+Run `python3 -B mixed_cover.py MICROMATH CURRICULUM DK OUTPUT`.
+The [two circuits](mixed_cover.py) bound the bill at a large
+rim site between large neighbours. They walk around the site
+itself, with the original centre at position zero and the two
+flanks at positions plus and minus one. The centre is arbitrary.
+The bounds are 155 at degree seven without four consecutive
+pentagons, and 240 at degree eight. Readback checks both operands
+against integer sums on 8,192 bit patterns and all padding choices.
+Lowering either bound by one fails. So does dropping the pentagon
+restriction at seven or allowing a flank to be five at eight.
+
+Dedukti checked the join. Both lowerings produced the same
+454,919 instructions, 4,769,948 bytes or 3,540,142 Zstandard bytes.
+Both checkers accepted the proof. The migrated run took a median
+25.59 ms per check over five checks. [Lean](../../../../lean/fourcolor-classical/compositional/README.md#mixed-neighbourhood-covers)
+supplies the two flanks in the rotation, the remaining degrees,
+the signed sum over overlapping sets and colouring by descent.
